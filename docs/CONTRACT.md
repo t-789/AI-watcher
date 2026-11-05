@@ -214,3 +214,40 @@ AI 只允许为**已定序**的候选写 `why`（一句话），不得增删条�
 首屏只保留：**结论**（alerts 标题 + narrative 首句合并）、**主题分布百分比**、**建议**（≤3 条，链接必须显示标题而非裸 URL）、**推荐区块**、**我的目标输入**。
 熵、重复率、来源集中度、D 值、阈值、样本数一律**不在首屏显示**（后端字段全部保留，可 `/api/export` 或折叠区查看）。
 底部保留一行**不可省略**的小字：`data_mode` + 样本数 + 「为什么不下结论」（证据不足时必须说清，这条不许砍）。
+
+## 11. 增补（v1.2）：屏幕字幕与观看覆盖
+
+> 只记录**用户屏幕上显示过的字幕**和**用户真的播放过的区间**。不取字幕文件、不读网络请求、不读音视频流。字幕不计曝光、不计行为，不进 P / U / G 的任何统计。
+
+### 11.1 `POST /api/ingest` 新增可选字段 `transcript`（只增不改）
+```js
+transcript: {
+  url,                      // 视频页地址（服务端 canonicalize 后定位 content_id；内容必须已在库里，否则跳过）
+  segments: [{ t, t_end, text }],   // t/t_end 为视频内秒数；text ≤200 字；一次最多 120 句
+  watched: [[start, end]],          // 用户连续播放过的区间（秒）；拖动进度条处断开
+  duration_s,                       // 视频时长（秒），未知为 null
+  subtitle_seen                     // 本次访问是否见到过字幕
+}
+```
+响应在带 `transcript` 时多一个 `transcript: { stored, segments, watched_s }`；不带时响应形状与之前完全一致。
+
+服务端：句子按 `(content_id, t_ms)` 去重（同句再报只延长 `t_end`，`text` 以最新为准），每条内容最多存 2000 句，超出的新句丢弃；区间与库里已有的取**并集**（相邻 ≤1.5s 合并，最多 200 段），并按时长截断；非法条目丢弃、不修补。
+
+### 11.2 存储（只增）
+`transcript_segments(content_id, t_ms, t_end_ms, text, observed_at, origin)`，主键 `(content_id, t_ms)`；`watch_coverage(content_id, intervals JSON, duration_s, subtitle_seen, updated_at)`。`/api/reset` 一并清空；`/api/export` 多两种行 `type:"transcript"` / `type:"coverage"`（`--replay` 加载器能读回）。
+
+### 11.3 `GET /api/verify?content_id=`（阶段 1：不联网检索）
+```js
+{
+  ok, content_id, enabled,            // enabled=false：未注入核验模块（如实说未启用）
+  gate: { status: "eligible"|"not_applicable"|"pending", reason },
+  coverage: { ratio, watched_s, duration_s, gaps },   // ratio/gaps 在时长未知时为 null（不猜）
+  transcript: { segments, chars, subtitle_seen },
+  basis: "metadata_only"|"partial_transcript"|"transcript",
+  claims: [{ text, kind, source, t, query, in_skipped_part }],   // 仅 gate=eligible 时才可能非空，最多 3 条
+  degraded, truncated, search: { mode: "disabled" }
+}
+```
+- `claims[].text` 必须是标题/简介/热评/字幕里的**逐字子串**，否则整条丢弃；`t` 由服务端按字幕位置回填。
+- `in_skipped_part`：该断言所在字幕落在用户没看过的区间；`t` 为空时为 null。**注意**：字幕只来自屏幕上显示过的部分，所以这个值在实践中几乎恒为 false（实测 523 句中 5 句），不要据此做产品承诺；保留字段是因为边缘情况下仍可能为真。
+- 打标得到的 `content_type` 从本版起并入 `items.value_notes.content_type`（门控要用；旧数据没有，门控退回只按主题）。

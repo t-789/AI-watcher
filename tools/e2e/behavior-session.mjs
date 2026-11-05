@@ -1,5 +1,5 @@
 // 真实会话补证：连续点开 10 个不同视频，验证 behavior.available 与 D(U,P) 在真实数据上成立。
-// 用法：bash -lc 'source ~/.zshrc; node tools/e2e/behavior-session.mjs'
+// 用法：zsh -c 'source ~/.zshrc; node tools/e2e/behavior-session.mjs'
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";

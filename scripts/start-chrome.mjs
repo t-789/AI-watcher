@@ -93,7 +93,7 @@ if (extensionId) {
   console.log("未能自动装载扩展。请手动操作：chrome://extensions → 打开「开发者模式」→「加载已解压的扩展程序」→ " + EXT_DIR);
   console.log("（本窗口会保持打开，关掉 Chrome 即结束。）");
 }
-console.log("本地服务需要另开一个终端：bash -lc 'source ~/.zshrc; npm start'");
+console.log("本地服务需要另开一个终端：zsh -c 'source ~/.zshrc; npm start'");
 
 let done = false;
 const finish = async (reason) => {

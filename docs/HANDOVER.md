@@ -10,7 +10,7 @@
 一个能在**真实 B 站**上跑通的功能 demo：用户刷视频时，扩展采集"屏幕上看得见的内容"，本地服务做确定性统计 + DeepSeek 打标，右下角悬浮球点开就是**三画像对照**（平台给的 / 你点的 / 你写的目标）＋六条证据式提醒 ＋ 一组"可以点开看看"的推荐。
 
 - 代码：62 个文件，10 次提交，工作区干净。
-- 测试：`npm test` **212 / 212**；扩展静态检查 **17/17**。
+- 测试：`npm test` **260 / 260**；扩展静态检查 **17/17**。
 - 真机验收：`tools/e2e/acceptance.mjs` **21/21**；刷新策略 `refresh-check.mjs` **11/12**；行为门槛补证 `behavior-session.mjs`（10 个视频 → `sample_n=10`、`D(U,P)=0.2427`）。
 - 线上库（用户真实浏览）：243 条内容 / 307 次曝光 / 7 次行为；AI 缓存 217 条（打标按内容哈希复用）。
 
@@ -18,7 +18,7 @@
 
 | 能力 | 用户看到的 | 说明 |
 | --- | --- | --- |
-| 采集 | 悬浮球上的"已采集 N 条 + 当前集中主题" | 只读 DOM：标题 / UP 主 / 时长 / 播放量 / 简介 / 热评；不读视频内容、不拦截网络 |
+| 采集 | 悬浮球上的"已采集 N 条 + 当前集中主题" | 只读 DOM：标题 / UP 主 / 时长 / 播放量 / 简介 / 热评 / 已显示的字幕句；不取字幕文件、不读音视频流、不拦截网络 |
 | 行为记录 | 抽屉「行为 vs 曝光」 | 只在用户**真的点开**视频时记 `open`，播放 ≥5s 才补 `watch`，搜索页记 `search`；同会话去重 |
 | 目标 | 抽屉「我的目标」 | 一句话 + 意图模式 → AI 结构化成主题权重；关键词兜底；「放松」类诉求有确定性兜底（`applyRelaxIntent`，游戏/动漫/影视合计 0.4） |
 | 画像 | 「主题分布」百分比条 + 折叠区里的熵 / 重复率 / 来源集中度 / `D(U,P)` / `D(G,P)` | 首屏只留结论、分布、建议、推荐、目标；其余收进「展开细节」 |
@@ -34,7 +34,7 @@
 | `src/adapters/` | 平台适配器（唯一与平台绑定的一层） | `bilibili/extract.js`（纯函数：`extractHomeFeed/extractSearch/extractVideoPage/canonicalizeUrl/parseCount/parseDuration`）、`replay/generate.js`（固定种子合成日志） |
 | `src/core/` | 分析核心：纯函数、无 I/O、不读时钟 | `ring.js`（手写环形队列+计数表）、`heap.js`（手写小根堆）、`metrics.js`（熵/重复率/距离）、`analyze.js`（`buildSnapshot` 六条规则 + `parseGoalText` + `applyRelaxIntent`）、`recommend.js`（`rankRecommendations`）、`constants.js`（主题表/阈值/权重集中在此） |
 | `src/server/` | 本地服务（零依赖） | `app.js`（`createApp(deps)`，全注入）、`store.js`（`node:sqlite` WAL）、`ai.js`（**唯一** LLM 出口）、`labeler.js`（标注队列 + 叙述缓存 + 建议清洗）、`main.js`（CLI） |
-| `tests/` | 212 条单测 | `core/` 103、`server/` 104、`ext/` 5 |
+| `tests/` | 260 条单测 | `core/` 118、`server/` 125、`ext/` 17 |
 | `tools/` | 验收工具 | `check-extension.mjs`（静态检查）、`e2e/acceptance.mjs`、`e2e/refresh-check.mjs`、`e2e/behavior-session.mjs` |
 | `fixtures/` | 合成回放数据 | `replay-14d.jsonl`（680 曝光，逐字节可复现） |
 
@@ -51,7 +51,7 @@
 
 ```bash
 # 服务（3789，真实库 data/）
-bash -lc 'source ~/.zshrc; npm start'
+zsh -c 'source ~/.zshrc; npm start'
 
 # 装扩展：手动（持久，推荐）：chrome://extensions → 开发者模式 → 加载已解压 → 选 extension/
 #           或一次性：npm run chrome（CDP 装载，不跨浏览器重启）
@@ -61,7 +61,7 @@ npm run demo
 
 # 质量
 npm test && node tools/check-extension.mjs
-bash -lc 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
+zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 ```
 
 **端口纪律（踩过的坑）**：3789 是用户真实使用的端口，任何自验/子任务一律用 3790 以上。曾有一次测试服务占用 3789，把用户真实浏览数据写进了临时库。
@@ -142,6 +142,12 @@ bash -lc 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 3. 检索源范围与来源可信度分级（否则"多来源一致"这句话站不住）。
 
 ---
+
+### 8.7 进度（2026-11-05）
+
+已实现（未做真机验证，待 `docs/TEST-SUBTITLE.md` 的结果）：**屏幕字幕与观看覆盖采集**（契约 §11；字幕只读屏幕上显示的那一句，并记录用户真的看过的区间。注意：因为只拿得到显示过的字幕，**无法**告诉用户"跳过的部分说了什么"，只能说"你只看了 X%"，见 `docs/VERIFY-SPEC.md` §3）、**核验阶段 1**（门控 + 断言抽取，`GET /api/verify`，不联网检索）。
+未做：检索出口、立场判断与档位聚合、视频页浮层 UI。口径草案见 `docs/VERIFY-SPEC.md`；平台协议核查与使用纪律见 `docs/COMPLIANCE.md`。
+一个修正：本文 §8.3 说门控可用"打标得到的 `content_type`"，但此前 `content_type` 并没有落库；现已并入 `items.value_notes.content_type`（旧数据没有，门控退回只按主题）。
 
 ## 9. 接手清单
 

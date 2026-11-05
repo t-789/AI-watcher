@@ -13,9 +13,9 @@
 - 本地 Node 服务（`127.0.0.1:3789`，零依赖，`node:sqlite`）做确定性统计 + DeepSeek 打标；
 - 右下角悬浮球 → 抽屉里给出**三画像对照**：平台给的 P（曝光）/ 你点的 U（行为）/ 你写的 G（目标），六条证据式提醒，建议，以及"可以点开看看"的推荐。
 
-核心承诺（也是答辩口径）：**不读视频内容、不拦截网络、不调平台内部接口、不做任何账号操作**；结论只对"已观察样本"负责，证据不足就明说"暂不判断"，不冒充平台内部画像，不做心理诊断。
+核心承诺（也是答辩口径）：**只读屏幕上已经显示的文字（含用户自己打开的字幕里此刻显示的那一句），不取字幕文件、不读音视频流、不拦截网络、不调平台内部接口、不做任何账号操作**；平台协议 5.6(3) 禁止未经许可的自动化获取，风险与使用纪律见 `docs/COMPLIANCE.md`；结论只对"已观察样本"负责，证据不足就明说"暂不判断"，不冒充平台内部画像，不做心理诊断。
 
-下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）与 `docs/PLAN-VERIFY.md`；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。
+下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）、`docs/PLAN-VERIFY.md`（开发计划）、`docs/VERIFY-SPEC.md`（口径草案）；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。已实现：屏幕字幕与观看覆盖采集（契约 §11）、核验阶段 1（门控 + 断言抽取，不联网）；真机验证见 `docs/TEST-SUBTITLE.md`。
 
 ## 常用命令
 
@@ -23,10 +23,10 @@
 npm test                                   # 全部单测（node --test tests/）
 node tools/check-extension.mjs             # 扩展静态检查
 npm run check                              # 上面两个
-bash -lc 'source ~/.zshrc; npm start'      # 真实服务：3789 + data/（key 在 ~/.zshrc 的 DEEPSEEK_API_KEY）
+zsh -c 'source ~/.zshrc; npm start'      # 真实服务：3789 + data/（key 在 ~/.zshrc 的 DEEPSEEK_API_KEY）
 npm run demo                               # 合成数据演示：data-demo/，断网无 key 可用
 node src/server/main.js --port 3790 --data-dir <临时目录>   # 自验一律这样起
-bash -lc 'source ~/.zshrc; node tools/e2e/acceptance.mjs'   # 真机验收（需 puppeteer-core）
+zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'   # 真机验收（需 puppeteer-core）
 ```
 
 Node ≥ 22.5。没有构建步骤，没有 npm 依赖（puppeteer-core 只给 e2e 用，装在 `ignore/temp/e2e-deps`）。
@@ -41,7 +41,7 @@ Node ≥ 22.5。没有构建步骤，没有 npm 依赖（puppeteer-core 只给 e
 | ④ AI | `src/server/ai.js`（**唯一** LLM 出口）、`labeler.js` | 打标按内容哈希缓存；叙述+建议+推荐理由合并成一次请求、按数据指纹缓存；无 key 自动降级为关键词 + 模板句 |
 | ⑤ 呈现 | `extension/content/overlay.js` | Shadow DOM 悬浮球 + 抽屉，只吃 `/api/profile` 的 JSON；`background.js` 是扩展里**唯一** fetch 出口 |
 
-API：`/api/status | ingest | profile | goal | feedback | pause | export | reset`。主题表固定 10 个：`tech science game anime film_tv music study life sports news`。
+API：`/api/status | ingest | profile | goal | feedback | pause | export | reset | verify`。主题表固定 10 个：`tech science game anime film_tv music study life sports news`。
 
 ## 不可违反的规则
 
@@ -52,7 +52,8 @@ API：`/api/status | ingest | profile | goal | feedback | pause | export | reset
 5. **口径**（详见 HANDOVER §4）：P 只算 `home`/`video_related`，搜索页另计；曝光按 `(session, page_context, canonical url)` 去重；视频页 `page` 只补元信息不算曝光；`open`+`watch` 同一内容合并为 1 个行为样本，`minBehavior=10`，样本不足时界面写"缺多少"而不是硬给数字；阈值是**演示校准值**，界面原样披露。
 6. **合成数据标 `origin="synthetic"`**，演示库 `data-demo/` 与真实库 `data/` 不混用；`--seed` 会清空目标库。
 7. **扩展约束**（`tools/check-extension.mjs`）：fetch 只在 background 且带超时；链接必须带标题；首屏不显示指标数字；搜索地址一律由服务端给，扩展里不硬编码。改 `overlay.js` 后先 `node --check`，CSS 写错会让整个悬浮球不渲染。
-8. **隐私**：key 只从环境变量读，绝不进日志/响应/文件；发给模型的只有标题、简介前 300 字、UP 主、前 3 条评论、时长。
+8. **隐私**：key 只从环境变量读，绝不进日志/响应/文件；发给模型的只有标题、简介前 300 字、UP 主、前 3 条评论、时长（断言抽取时加已显示的字幕句）。
+9. **账号纪律**：自动化脚本（`tools/e2e/*`、`npm run chrome`）只用 `ignore/temp/profile-*` 下的独立未登录 profile，绝不在登录了真实账号的浏览器里跑；用真实账号时只人工浏览（见 `docs/COMPLIANCE.md` §4）。
 
 ## 改代码的习惯
 

@@ -1,5 +1,5 @@
 // AI Watcher 真机验收 v2：CDP 装载扩展 → 真点击进入视频（产生行为）→ 叙述缓存 → 冷启动离线降级。
-// 用法：bash -lc 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
+// 用法：zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

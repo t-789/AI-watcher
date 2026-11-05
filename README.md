@@ -2,7 +2,7 @@
 
 > 刷 B 站的时候，右下角有个悬浮球。它把你**屏幕上本来就看得见**的东西（标题、UP 主、时长、播放量、简介、热评）记下来，交给本地服务做统计 + DeepSeek 打标，点开悬浮球就能看到：**平台在喂你什么、你主动点了什么、和你想看的差多远**。
 >
-> 它不读视频内容、不拦截网络、不调平台内部接口、不做任何账号操作（不点赞、不关注、不自动播放）。
+> 它只读页面上**已经显示出来的文字**（含用户自己打开的字幕里此刻显示的那一句），不取字幕文件、不读音视频流、不拦截网络、不调平台内部接口、不做任何账号操作（不点赞、不关注、不自动播放）。平台协议与风险见 `docs/COMPLIANCE.md`。
 
 它能做四件事：**看**你刷到的内容与主题分布、**比**平台给的（曝光 P）与你点的（行为 U）与你写的（目标 G）、**查**分布是否异常（集中/重复/单一来源/与目标差距），以及**推荐**你没点开但可能值得看的（确定性排序，见下）。
 
@@ -16,7 +16,7 @@
 
 ```bash
 # 1. 服务端（默认 3789 端口，数据落在 ./data/）
-export DEEPSEEK_API_KEY=sk-xxxx          # 已在 ~/.zshrc 里 export 的话：bash -lc 'source ~/.zshrc; npm start'
+export DEEPSEEK_API_KEY=sk-xxxx          # 已在 ~/.zshrc 里 export 的话：zsh -c 'source ~/.zshrc; npm start'
 npm start
 
 # 2. 装扩展（二选一）
@@ -57,7 +57,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 ## 数据与隐私
 
 - 全部本地：`data/aiwatcher.db`（SQLite/WAL）+ `data/ai-cache.jsonl`（AI 打标缓存）。没有云端账号，没有遥测。
-- 发给 DeepSeek 的只有：标题、简介前 300 字、UP 主名、前 3 条评论、时长。**不发页面其它内容**，不发 URL 之外的标识。
+- 发给 DeepSeek 的只有：标题、简介前 300 字、UP 主名、前 3 条评论、时长；做断言抽取（`GET /api/verify`）时另加用户屏幕上显示过的字幕句（≤4000 字）。**不发页面其它内容**，不发 URL 之外的标识。
 - Key 只从环境变量读，日志只打端口/数据目录/AI 模式/模型名。
 - 想清空：抽屉里的"清空"，或 `curl -X POST 127.0.0.1:3789/api/reset -d '{"confirm":true}' -H 'Content-Type: application/json'`；想搬走：`curl 127.0.0.1:3789/api/export > my-log.jsonl`。
 
