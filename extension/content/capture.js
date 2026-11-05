@@ -5,6 +5,11 @@
   const WATCH_MIN_SECONDS = 5;
   const WATCH_SAMPLE_MS = 1000;
   const WATCH_SEEK_GUARD = 3;
+  // 字幕 / 观看覆盖：只记屏幕上此刻显示的那一句 + 用户真的连续播放过的区间（契约 §11）。
+  const TRANSCRIPT_FLUSH_MS = 15000;
+  const TRANSCRIPT_MAX_SEGMENTS = 120;
+  const TRANSCRIPT_MAX_INTERVALS = 200;
+  const TRANSCRIPT_MERGE_GAP = 1.5;
   const EXTRACT_URL = chrome.runtime.getURL("extract.js");
   const state = {
     sessionId: newSessionId(),
@@ -24,6 +29,7 @@
     pendingActions: [],
     actionsCount: 0,
     watch: null,
+    tr: null,
   };
   const listeners = new Set();
 
@@ -171,6 +177,114 @@
     }
   }
 
+
+  // ---- 字幕与观看覆盖（契约 §11）----
+  // 只在用户真的在看的视频页、且未暂停采集时记录；不取字幕文件、不读音视频流。
+  function newTranscript(key) {
+    return {
+      key,
+      url: location.href,
+      segments: [],
+      watched: [],
+      cur: null,
+      lastT: null,
+      lastAt: 0,
+      duration_s: null,
+      subtitleSeen: false,
+      sentIdx: 0,
+      lastFlush: Date.now(),
+      dirty: false,
+    };
+  }
+
+  function closeInterval(tr) {
+    if (!tr.cur) return;
+    const [a, b] = tr.cur;
+    tr.cur = null;
+    if (!(b > a)) return;
+    const last = tr.watched[tr.watched.length - 1];
+    if (last && a <= last[1] + TRANSCRIPT_MERGE_GAP && a >= last[0]) last[1] = Math.max(last[1], b);
+    else tr.watched.push([a, b]);
+    if (tr.watched.length > TRANSCRIPT_MAX_INTERVALS) tr.watched.shift();
+  }
+
+  function trackTranscript(video, key, now) {
+    if (!state.extractor) return;
+    if (location.href !== state.href) return; // 路由刚变：等 scan 先把旧视频的尾巴冲出去
+    let tr = state.tr;
+    if (!tr || tr.key !== key) {
+      tr = state.tr = newTranscript(key);
+    }
+    const t = video.currentTime;
+    if (Number.isFinite(video.duration) && video.duration > 0) tr.duration_s = Math.round(video.duration);
+    if (tr.lastT !== null) {
+      const dt = Math.max(0, (now - tr.lastAt) / 1000);
+      const dT = t - tr.lastT;
+      const playing = dT > 0 && dT <= Math.max(WATCH_SEEK_GUARD, dt * WATCH_SEEK_GUARD);
+      if (playing) {
+        if (tr.cur) tr.cur[1] = t;
+        else tr.cur = [tr.lastT, t];
+        tr.dirty = true;
+      } else if (tr.cur) {
+        closeInterval(tr); // 暂停或拖动进度条：区间在这里断开
+        tr.dirty = true;
+      }
+    }
+    tr.lastT = t;
+    tr.lastAt = now;
+    let line = "";
+    try {
+      line = state.extractor.extractSubtitleLine ? state.extractor.extractSubtitleLine(document) : "";
+    } catch {
+      line = "";
+    }
+    if (line) {
+      tr.subtitleSeen = true;
+      const last = tr.segments[tr.segments.length - 1];
+      if (last && last.text === line && t >= last.t && t - last.t_end <= 3) {
+        if (t > last.t_end) {
+          last.t_end = t;
+          tr.dirty = true;
+        }
+      } else {
+        tr.segments.push({ t, t_end: t, text: line });
+        tr.dirty = true;
+      }
+    }
+    if (tr.dirty && now - tr.lastFlush >= TRANSCRIPT_FLUSH_MS) dirty = true; // 唤醒 scan 去上报
+  }
+
+  // force=true 用于换页前把尾巴冲出去。返回 null 表示这拍没有要报的。
+  function takeTranscript(force) {
+    const tr = state.tr;
+    if (!tr || !tr.dirty) return null;
+    const now = Date.now();
+    if (!force && now - tr.lastFlush < TRANSCRIPT_FLUSH_MS) return null;
+    const start = tr.sentIdx;
+    const segments = tr.segments.slice(start, start + TRANSCRIPT_MAX_SEGMENTS);
+    const watched = tr.cur ? [...tr.watched, [tr.cur[0], tr.cur[1]]] : tr.watched.slice();
+    const prev = { sentIdx: tr.sentIdx, lastFlush: tr.lastFlush };
+    if (segments.length) tr.sentIdx = start + segments.length - 1; // 最后一句可能还在延长，下次连它一起重发
+    tr.lastFlush = now;
+    tr.dirty = start + segments.length < tr.segments.length; // 还有积压就保持 dirty
+    return {
+      payload: {
+        url: tr.url,
+        segments: segments.map((s) => ({ t: Math.round(s.t * 10) / 10, t_end: Math.round(s.t_end * 10) / 10, text: s.text })),
+        watched: watched.map(([a, b]) => [Math.round(a * 10) / 10, Math.round(b * 10) / 10]),
+        duration_s: tr.duration_s,
+        subtitle_seen: tr.subtitleSeen,
+      },
+      restore() {
+        if (state.tr === tr) {
+          tr.sentIdx = prev.sentIdx;
+          tr.lastFlush = prev.lastFlush;
+          tr.dirty = true;
+        }
+      },
+    };
+  }
+
   // 观看时长按"可见播放的前进量"累计：拖动进度条造成的跳变不计入，且不超过视频时长。
   function tickWatch() {
     if (state.paused || state.stopping || state.pageContext !== "video_related") return;
@@ -181,6 +295,7 @@
       return;
     }
     const key = canonicalOf(location.href);
+    trackTranscript(video, key, now);
     let w = state.watch;
     if (!w || w.key !== key) {
       state.watch = { key, seconds: 0, lastT: video.currentTime, lastAt: now, video };
@@ -211,6 +326,22 @@
   async function scan() {
     if (state.paused || state.stopping || !state.extractor) return;
     if (location.href !== state.href) {
+      // SPA 路由变化：先把旧视频的字幕/覆盖尾巴冲出去（用旧会话上报），再开新会话
+      const tail = takeTranscript(true);
+      if (tail) {
+        send({
+          session_id: state.sessionId,
+          page_context: state.pageContext,
+          url: state.href,
+          observed_at: Date.now(),
+          cards: [],
+          page: null,
+          transcript: tail.payload,
+        }).then((ok) => {
+          if (!ok) tail.restore();
+        });
+      }
+      state.tr = null;
       // SPA 路由变化：新会话 + visit 序号推进，去重表清空（契约里的 visit_seq 语义）
       state.href = location.href;
       state.sessionId = newSessionId();
@@ -245,7 +376,8 @@
     reportPageActions(page);
     const changed = freshCards(cards);
     const actions = state.pendingActions.splice(0);
-    if (changed.length === 0 && !page && actions.length === 0) return;
+    const taken = state.pageContext === "video_related" ? takeTranscript(false) : null;
+    if (changed.length === 0 && !page && actions.length === 0 && !taken) return;
     const ok = await send({
       session_id: state.sessionId,
       page_context: state.pageContext,
@@ -254,8 +386,10 @@
       cards: changed,
       actions,
       page: page || null,
+      transcript: taken ? taken.payload : undefined,
     });
     if (!ok && actions.length) state.pendingActions.unshift(...actions);
+    if (!ok && taken) taken.restore();
   }
 
   // 平台自己的 SPA 路由由页面主世界执行，isolated world 里 patch history 看不到，

@@ -94,3 +94,23 @@ export const RELAX_INTENT_RE = /放松|轻松|休息|解压|消遣|休闲|娱乐
 
 // 环形队列表（RingWindow）的计数键前缀：同一张计数表同时维护主题权重、主题出现次数、来源次数。
 export const COUNTER_PREFIX = { topicWeight: "tw:", topicCount: "tc:", source: "src:" };
+
+// ---- 字幕 / 观看覆盖（契约 §11）与内容核验（docs/VERIFY-SPEC.md）----
+// 只记录用户屏幕上真实显示过的字幕；这些上限是防御性的，不是产品口径。
+export const TRANSCRIPT = {
+  maxLineChars: 200, // 单句字幕上限
+  maxSegmentsPerIngest: 120, // 一次上报最多带多少句
+  maxSegmentsPerContent: 2000, // 一条内容最多存多少句
+  maxIntervals: 200, // 观看区间最多存多少段（合并后）
+  mergeGapSeconds: 1.5, // 相邻观看区间间隔不超过它就合并（对应 1 秒采样节拍）
+};
+
+// 核验门控：只有"事关对错"的内容才值得核验。阈值全部是待校准的设计参数。
+export const VERIFY = {
+  eligibleTypes: ["资讯", "教程", "评测"],
+  ineligibleTypes: ["观点", "娱乐", "vlog"],
+  eligibleTopics: ["news", "science", "tech", "study"],
+  maxClaims: 3,
+  maxTranscriptChars: 4000, // 送去抽断言的字幕总长上限
+  minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
+};

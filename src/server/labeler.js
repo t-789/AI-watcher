@@ -91,7 +91,8 @@ export function createLabeler(options = {}) {
         store.upsertItem({
           ...item,
           topics: Array.isArray(label.topics) ? label.topics : item.topics ?? [],
-          value_notes: label.value_notes ?? null,
+          // content_type 此前打标有产出但没落库；核验门控要用，所以并进 value_notes（该字段此前只存不读）
+          value_notes: label.content_type ? { ...(label.value_notes ?? {}), content_type: label.content_type } : label.value_notes ?? null,
           annotation: {
             status: fromModel ? "ai" : "unknown",
             model: label.model ?? ai.model ?? null,

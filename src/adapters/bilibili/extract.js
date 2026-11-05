@@ -5,6 +5,20 @@ const BILIBILI_ORIGIN = "https://www.bilibili.com";
 const VIDEO_ID = /(BV[0-9A-Za-z]{8,})|(av\d+)/i;
 const MAX_DESC = 800;
 const MAX_COMMENTS = 8;
+const MAX_SUBTITLE_LINE = 200;
+// 播放器字幕层的候选选择器（按优先级）。B 站改版后这里最先失效：失效时 extractSubtitleLine 返回 ""，
+// 采集退化为只记观看区间，不会报错。选择器以真机实测为准（见 docs/TEST-SUBTITLE.md）。
+// 播放器在用户打开「字幕设置」时会临时显示的预览句，不是视频内容
+const SUBTITLE_PLACEHOLDERS = new Set(["字幕样式测试"]);
+const SUBTITLE_SELECTORS = [
+  // 2026-11 真机实测（AI 字幕）：每行字幕一个节点，class 形如
+  // "bili-subtitle-x-subtitle-panel-text bili-subtitle-…-mouse-move-cursor"；主/副字幕各一组，多行按顺序合并
+  ".bili-subtitle-x-subtitle-panel-text",
+  ".bpx-player-subtitle-panel-text",
+  ".bpx-player-subtitle-wrap .bpx-player-subtitle-panel-text",
+  ".bilibili-player-video-subtitle .subtitle-item-text",
+  ".bilibili-player-video-subtitle-text",
+];
 
 function text(el) {
   if (!el) return "";
@@ -254,4 +268,28 @@ export function extractVideoPage(doc) {
   const duration = parseDuration(text(doc.querySelector(".video-info-meta .duration, .duration")));
   if (duration != null) page.duration_s = duration;
   return page;
+}
+
+/**
+ * 播放器字幕层「此刻屏幕上显示的那一句」。只读 DOM 里已渲染的文字：
+ * 不取字幕文件、不读网络请求、不读音视频流。用户没开字幕或选择器失效时返回 ""。
+ */
+export function extractSubtitleLine(doc) {
+  if (!doc || typeof doc.querySelectorAll !== "function") return "";
+  for (const selector of SUBTITLE_SELECTORS) {
+    let nodes;
+    try {
+      nodes = doc.querySelectorAll(selector);
+    } catch {
+      continue;
+    }
+    if (!nodes || !nodes.length) continue;
+    const parts = [];
+    for (const node of nodes) {
+      const line = text(node);
+      if (line && !SUBTITLE_PLACEHOLDERS.has(line)) parts.push(line);
+    }
+    if (parts.length) return [...parts.join(" ")].slice(0, MAX_SUBTITLE_LINE).join("");
+  }
+  return "";
 }

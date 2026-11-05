@@ -52,7 +52,7 @@ test("SQLite 文件落盘 + WAL 模式 + 五张表就位", async (t) => {
     .filter((name) => !name.startsWith("sqlite_"));
   raw.close();
   assert.equal(mode, "wal");
-  assert.deepEqual(tables, ["actions", "config", "exposures", "goal", "items"]);
+  assert.deepEqual(tables, ["actions", "config", "exposures", "goal", "items", "transcript_segments", "watch_coverage"]);
   assert.deepEqual(store.counts(), { items: 0, exposures: 0, actions: 0 });
   assert.equal(store.dataMode(), "empty");
 });

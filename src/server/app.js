@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 // TOPICS 是契约 §1 冻结的表（数据，不是行为模块）；store / labeler / analyze / clock 全部走 deps 注入。
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
+import { mergeIntervals } from "../core/coverage.js";
+import { TRANSCRIPT } from "../core/constants.js";
 
 const MAX_WHY_CHARS = 40; // 与 ai.js 的 reasons 同口径
 
@@ -189,6 +191,8 @@ export function createApp(deps = {}) {
       else deduped.actions += 1;
     }
 
+    const transcriptResult = body.transcript && typeof body.transcript === "object" ? ingestTranscript(body.transcript, { origin, at: observedAt }) : null;
+
     let aiPending = safeLabelerStatus(labeler).pending ?? 0;
     if (!state.paused && fresh.length) {
       const result = labeler.enqueue(fresh);
@@ -201,7 +205,55 @@ export function createApp(deps = {}) {
       deduped,
       new_items: newItemCount,
       ai_pending: aiPending,
+      ...(transcriptResult ? { transcript: transcriptResult } : {}),
     });
+  }
+
+  // 契约 §11：字幕句 + 观看区间。只挂到已经在库里的内容上（页面上报会先建 item），
+  // 不为字幕单独造内容、不计曝光、不计行为。非法条目丢弃，不修补。
+  function ingestTranscript(raw, meta) {
+    const key = canonicalizeUrl(typeof raw.url === "string" ? raw.url : "");
+    const contentId = key ? contentIdFor(PLATFORM, key) : null;
+    const result = { stored: false, segments: 0, watched_s: 0 };
+    if (!contentId || typeof store.upsertSegments !== "function" || !store.getItem(contentId)) return result;
+
+    const segments = [];
+    for (const seg of (Array.isArray(raw.segments) ? raw.segments : []).slice(0, TRANSCRIPT.maxSegmentsPerIngest)) {
+      if (!seg || typeof seg !== "object") continue;
+      const text = clip(seg.text, TRANSCRIPT.maxLineChars);
+      const t = Number(seg.t);
+      if (!text || !Number.isFinite(t) || t < 0) continue;
+      const tEnd = Number(seg.t_end);
+      segments.push({ t, t_end: Number.isFinite(tEnd) && tEnd >= t ? tEnd : t, text });
+    }
+    result.segments = store.upsertSegments(contentId, segments, { observed_at: meta.at, origin: meta.origin, maxPerContent: TRANSCRIPT.maxSegmentsPerContent });
+
+    const previous = store.getCoverage(contentId);
+    const duration = finiteOrNull(raw.duration_s) > 0 ? finiteOrNull(raw.duration_s) : previous?.duration_s ?? null;
+    const merged = mergeIntervals([...(previous?.intervals ?? []), ...(Array.isArray(raw.watched) ? raw.watched : [])]);
+    const clipped = duration ? merged.filter(([a]) => a < duration).map(([a, b]) => [a, Math.min(b, duration)]) : merged;
+    store.setCoverage({
+      content_id: contentId,
+      intervals: clipped,
+      duration_s: duration,
+      subtitle_seen: raw.subtitle_seen === true || previous?.subtitle_seen === true,
+      updated_at: meta.at,
+    });
+    result.watched_s = Math.round(clipped.reduce((acc, [a, b]) => acc + (b - a), 0));
+    result.stored = true;
+    return result;
+  }
+
+  // 内容核验（阶段 1：门控 + 断言抽取，不联网检索）。verifier 由 deps 注入，没注入就如实报告未启用。
+  async function handleVerify(req, res, url) {
+    const contentId = String(url.searchParams.get("content_id") ?? "").trim();
+    if (!contentId) throw new HttpError(400, "BAD_REQUEST", "需要 content_id");
+    if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
+    if (!deps.verifier || typeof deps.verifier.verify !== "function") {
+      return sendJSON(res, 200, { ok: true, content_id: contentId, enabled: false, reason: "核验模块未启用" });
+    }
+    const result = await deps.verifier.verify(contentId);
+    sendJSON(res, 200, { ok: true, content_id: contentId, enabled: true, ...result });
   }
 
   async function handleProfile(req, res, url) {
@@ -386,6 +438,7 @@ export function createApp(deps = {}) {
   add("POST", "/api/goal", handleGoal);
   add("POST", "/api/feedback", handleFeedback);
   add("POST", "/api/pause", handlePause);
+  add("GET", "/api/verify", handleVerify);
   add("GET", "/api/export", handleExport);
   add("POST", "/api/reset", handleReset);
 

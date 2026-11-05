@@ -31,6 +31,14 @@ const SCHEMA = [
   "  exclusions TEXT, exploration_level REAL, updated_at INTEGER, version INTEGER, source TEXT",
   ");",
   "CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT);",
+  // 契约 §11：屏幕上显示过的字幕句 + 用户真的播放过的区间。不计曝光、不计行为。
+  "CREATE TABLE IF NOT EXISTS transcript_segments (",
+  "  content_id TEXT NOT NULL, t_ms INTEGER NOT NULL, t_end_ms INTEGER, text TEXT,",
+  "  observed_at INTEGER, origin TEXT, PRIMARY KEY (content_id, t_ms)",
+  ");",
+  "CREATE TABLE IF NOT EXISTS watch_coverage (",
+  "  content_id TEXT PRIMARY KEY, intervals TEXT, duration_s REAL, subtitle_seen INTEGER, updated_at INTEGER",
+  ");",
 ].join("\n");
 
 const ITEM_COLUMNS = [
@@ -82,6 +90,23 @@ export function createStore(options = {}) {
     clearActions: db.prepare("DELETE FROM actions"),
     clearGoal: db.prepare("DELETE FROM goal"),
     clearConfig: db.prepare("DELETE FROM config"),
+    clearSegments: db.prepare("DELETE FROM transcript_segments"),
+    clearCoverage: db.prepare("DELETE FROM watch_coverage"),
+    upsertSegment: db.prepare(
+      "INSERT INTO transcript_segments (content_id,t_ms,t_end_ms,text,observed_at,origin) VALUES (?,?,?,?,?,?)" +
+      " ON CONFLICT(content_id,t_ms) DO UPDATE SET t_end_ms=MAX(COALESCE(transcript_segments.t_end_ms,0), excluded.t_end_ms), text=excluded.text, observed_at=excluded.observed_at",
+    ),
+    segmentExists: db.prepare("SELECT 1 AS x FROM transcript_segments WHERE content_id = ? AND t_ms = ?"),
+    countSegments: db.prepare("SELECT COUNT(*) AS n FROM transcript_segments WHERE content_id = ?"),
+    segmentsFor: db.prepare("SELECT * FROM transcript_segments WHERE content_id = ? ORDER BY t_ms ASC"),
+    allSegments: db.prepare("SELECT * FROM transcript_segments ORDER BY content_id ASC, t_ms ASC"),
+    getCoverage: db.prepare("SELECT * FROM watch_coverage WHERE content_id = ?"),
+    allCoverage: db.prepare("SELECT * FROM watch_coverage ORDER BY content_id ASC"),
+    setCoverage: db.prepare(
+      "INSERT INTO watch_coverage (content_id,intervals,duration_s,subtitle_seen,updated_at) VALUES (?,?,?,?,?)" +
+      " ON CONFLICT(content_id) DO UPDATE SET intervals=excluded.intervals, duration_s=COALESCE(excluded.duration_s, watch_coverage.duration_s)," +
+      " subtitle_seen=MAX(watch_coverage.subtitle_seen, excluded.subtitle_seen), updated_at=excluded.updated_at",
+    ),
     getConfig: db.prepare("SELECT value FROM config WHERE key = ?"),
     setConfig: db.prepare("INSERT INTO config (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value"),
   };
@@ -185,12 +210,65 @@ export function createStore(options = {}) {
       stmts.clearActions.run();
       stmts.clearGoal.run();
       stmts.clearConfig.run();
+      stmts.clearSegments.run();
+      stmts.clearCoverage.run();
       db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");
       throw error;
     }
     return cleared;
+  }
+
+
+  // ---- 字幕与观看覆盖（契约 §11）----
+  // 每条内容最多存 maxPerContent 句；超过的新句子直接丢（不挤掉旧的，保证先看到的先留下）。
+  function upsertSegments(contentId, segments, meta = {}) {
+    if (!contentId) throw new TypeError("contentId is required");
+    const cap = Number.isInteger(meta.maxPerContent) ? meta.maxPerContent : 2000;
+    let stored = 0;
+    db.exec("BEGIN");
+    try {
+      let have = stmts.countSegments.get(contentId).n;
+      for (const seg of Array.isArray(segments) ? segments : []) {
+        const text = textOrNull(seg?.text);
+        const t = Number(seg?.t);
+        if (!text || !Number.isFinite(t) || t < 0) continue;
+        const tEnd = Number.isFinite(Number(seg?.t_end)) && Number(seg.t_end) >= t ? Number(seg.t_end) : t;
+        const tMs = Math.round(t * 1000);
+        const exists = stmts.segmentExists.get(contentId, tMs);
+        if (!exists && have >= cap) continue;
+        stmts.upsertSegment.run(contentId, tMs, Math.round(tEnd * 1000), text, numOrNull(meta.observed_at), textOrNull(meta.origin));
+        if (!exists) have += 1;
+        stored += 1;
+      }
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+    return stored;
+  }
+
+  function getSegments(contentId) {
+    return stmts.segmentsFor.all(contentId).map(rowToSegment);
+  }
+
+  function getCoverage(contentId) {
+    const row = stmts.getCoverage.get(contentId);
+    return row ? rowToCoverage(row) : null;
+  }
+
+  function setCoverage(entry) {
+    if (!entry?.content_id) throw new TypeError("coverage.content_id is required");
+    stmts.setCoverage.run(
+      entry.content_id,
+      JSON.stringify(Array.isArray(entry.intervals) ? entry.intervals : []),
+      numOrNull(entry.duration_s),
+      entry.subtitle_seen ? 1 : 0,
+      numOrNull(entry.updated_at),
+    );
+    return getCoverage(entry.content_id);
   }
 
   function counts() {
@@ -238,6 +316,8 @@ export function createStore(options = {}) {
     for (const action of getActions()) lines.push(JSON.stringify({ type: "action", ...action }));
     const goal = getGoal();
     if (goal) lines.push(JSON.stringify({ type: "goal", ...goal }));
+    for (const row of stmts.allSegments.all()) lines.push(JSON.stringify({ type: "transcript", ...rowToSegment(row) }));
+    for (const row of stmts.allCoverage.all()) lines.push(JSON.stringify({ type: "coverage", ...rowToCoverage(row) }));
     return lines.length ? lines.join("\n") + "\n" : "";
   }
 
@@ -286,6 +366,10 @@ export function createStore(options = {}) {
     addAction,
     setGoal,
     ensureItemForObservation,
+    upsertSegments,
+    getSegments,
+    getCoverage,
+    setCoverage,
     stats,
     counts,
     labelCounts,
@@ -295,6 +379,27 @@ export function createStore(options = {}) {
     getConfig: (key) => stmts.getConfig.get(key)?.value ?? null,
     setConfig: (key, value) => stmts.setConfig.run(key, String(value)),
     close: () => db.close(),
+  };
+}
+
+function rowToSegment(row) {
+  return {
+    content_id: row.content_id,
+    t: row.t_ms / 1000,
+    t_end: (row.t_end_ms ?? row.t_ms) / 1000,
+    text: row.text ?? "",
+    observed_at: row.observed_at,
+    origin: row.origin ?? "real",
+  };
+}
+
+function rowToCoverage(row) {
+  return {
+    content_id: row.content_id,
+    intervals: parseJson(row.intervals, []),
+    duration_s: row.duration_s,
+    subtitle_seen: row.subtitle_seen === 1,
+    updated_at: row.updated_at,
   };
 }
 

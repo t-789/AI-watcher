@@ -4,6 +4,7 @@ import {
   canonicalizeUrl,
   extractHomeFeed,
   extractSearch,
+  extractSubtitleLine,
   extractVideoPage,
   parseCount,
   parseDuration,
@@ -52,4 +53,47 @@ test("extract* 对缺失 / 非 DOM 输入返回空结构", () => {
   assert.deepEqual(page.comments, []);
   assert.deepEqual(page.related, []);
   assert.equal(page.title, "");
+});
+
+// 假 doc：只实现 querySelectorAll(selector) → 节点数组，节点只有 textContent。
+function fakeDoc(map) {
+  return {
+    querySelectorAll(selector) {
+      if (selector === "THROW") throw new Error("bad selector");
+      return (map[selector] ?? []).map((textContent) => ({ textContent }));
+    },
+  };
+}
+
+test("extractSubtitleLine：读到当前显示的那一句，多行合并、空白折叠", () => {
+  const doc = fakeDoc({ ".bpx-player-subtitle-panel-text": ["  今年   GDP ", "增长了 5%  "] });
+  assert.equal(extractSubtitleLine(doc), "今年 GDP 增长了 5%");
+});
+
+test("extractSubtitleLine：真机实测的新版播放器 class（bili-subtitle-x-…）", () => {
+  const doc = fakeDoc({ ".bili-subtitle-x-subtitle-panel-text": ["就感觉嘶拔不动了"] });
+  assert.equal(extractSubtitleLine(doc), "就感觉嘶拔不动了");
+});
+
+test("extractSubtitleLine：字幕设置面板的预览句「字幕样式测试」不算字幕", () => {
+  assert.equal(extractSubtitleLine(fakeDoc({ ".bili-subtitle-x-subtitle-panel-text": ["字幕样式测试"] })), "");
+  assert.equal(extractSubtitleLine(fakeDoc({ ".bili-subtitle-x-subtitle-panel-text": ["字幕样式测试", "真正的字幕"] })), "真正的字幕");
+});
+
+test("extractSubtitleLine：第一个选择器没有就退到后面的候选", () => {
+  const doc = fakeDoc({ ".bilibili-player-video-subtitle .subtitle-item-text": ["旧版播放器的字幕"] });
+  assert.equal(extractSubtitleLine(doc), "旧版播放器的字幕");
+});
+
+test("extractSubtitleLine：没开字幕/选择器失效/非法入参 → 空串，不抛错", () => {
+  assert.equal(extractSubtitleLine(fakeDoc({})), "");
+  assert.equal(extractSubtitleLine(fakeDoc({ ".bpx-player-subtitle-panel-text": ["   "] })), "");
+  assert.equal(extractSubtitleLine(null), "");
+  assert.equal(extractSubtitleLine({}), "");
+});
+
+test("extractSubtitleLine：超长一句被截断到 200 字（按字符，不拆代理对）", () => {
+  const long = "字".repeat(500) + "😀";
+  const out = extractSubtitleLine(fakeDoc({ ".bpx-player-subtitle-panel-text": [long] }));
+  assert.equal([...out].length, 200);
 });

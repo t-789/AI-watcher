@@ -90,6 +90,31 @@ const GOAL_SYSTEM_PROMPT = [
   "（这部分服务端另有确定性兜底，你不必勉强凑，按语义给出即可。）",
 ].join("\n");
 
+const VERIFY_LIMITS = Object.freeze({
+  maxClaims: Number.isInteger(coreConstants?.VERIFY?.maxClaims) ? coreConstants.VERIFY.maxClaims : 3,
+  maxTranscriptChars: Number.isInteger(coreConstants?.VERIFY?.maxTranscriptChars) ? coreConstants.VERIFY.maxTranscriptChars : 4000,
+});
+const CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
+const MAX_CLAIM_CHARS = 120;
+const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
+// 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
+const CLAIM_PROMPT_VERSION = "v2";
+const MAX_CLAIM_QUERY_CHARS = 60;
+
+// 断言抽取：只抽「可被外部核验的具体陈述」。观点、预测、评价不是断言。
+const CLAIM_SYSTEM_PROMPT = [
+  "你是断言抽取器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
+  '输入：{"title":标题,"desc":简介,"comments":[热评],"lines":[{"i":序号,"text":视频字幕里屏幕上显示过的一句}]}',
+  '输出：{"claims":[{"text":"逐字摘自输入的原句或原句片段","kind":"number|time|event|causal|quote","is_opinion":false,"query":"用于检索的关键词，不超过30字"}]}',
+  "只抽可以被外部资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。",
+  "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。",
+  "只要完整的、有核对价值的陈述（主语+谓语+具体数值/时间/对象）。不要抽：没说完的半句、单独的产品名/人名/专有名词、「我们之前讲过」「今天来聊聊」这类自我引用或开场白。",
+  "有核对价值的优先：带数字的、说明因果的、引用他人或数据来源的。",
+  "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
+  "text 必须逐字复制输入里的原文，不得改写、概括或补全；最多 5 条；没有可核验的陈述就输出 {\"claims\":[]}。",
+  "不要判断真假，只抽取。",
+].join("\n");
+
 export function createAI(options = {}) {
   const apiKey = String(options.apiKey ?? process.env.DEEPSEEK_API_KEY ?? "").trim();
   const model = options.model ?? DEFAULT_MODEL;
@@ -97,7 +122,7 @@ export function createAI(options = {}) {
   const now = options.now ?? (() => Date.now());
   const cachePath = options.cachePath ?? null;
   const cache = loadCache(cachePath);
-  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0 };
+  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
   const mode = apiKey ? "live" : "degraded";
@@ -263,15 +288,123 @@ export function createAI(options = {}) {
     return { ...validated, reasons, model, cached: false, degraded: false };
   }
 
+
+  // 断言抽取：1 次请求，按「标题+简介+热评+字幕」内容哈希缓存。
+  // 无 key / 请求失败 → degraded，不写缓存、不冒充「没有断言」。
+  async function extractClaims(input) {
+    const sources = prepareClaimSources(input);
+    const empty = { claims: [], model, cached: false, degraded: true, truncated: sources.truncated };
+    if (!sources.hasText) return { ...empty, degraded: false };
+    const key = claimCacheKey(sources);
+    const hit = cache.get(key);
+    if (hit && Array.isArray(hit.claims)) {
+      counters.cache_hits += 1;
+      return { claims: hit.claims, model, cached: true, degraded: false, truncated: sources.truncated };
+    }
+    if (mode === "degraded") return empty;
+    counters.claims += 1;
+    const payload = {
+      title: sources.title,
+      desc: sources.desc,
+      comments: sources.comments,
+      lines: sources.lines.map((line, index) => ({ i: index, text: line.text })),
+    };
+    let parsed = null;
+    try {
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload));
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || !Array.isArray(parsed.claims)) return empty;
+    const claims = validateClaims(parsed.claims, sources);
+    const value = { claims };
+    cache.set(key, value);
+    appendCache(cachePath, key, value, model, now);
+    return { claims, model, cached: false, degraded: false, truncated: sources.truncated };
+  }
+
   return {
     mode,
     model,
     label,
     narrative,
+    extractClaims,
     structureGoal,
     stats: () => ({ ...counters }),
     cacheSize: () => cache.size,
   };
+}
+
+
+// ---- 断言抽取：来源整理与校验（导出供单测）----
+export function prepareClaimSources(input) {
+  const title = clipText(input?.title, 120) ?? "";
+  const desc = clipText(input?.desc, 300) ?? "";
+  const comments = (Array.isArray(input?.comments) ? input.comments : []).slice(0, 3).map((c) => clipText(c, 100) ?? "").filter(Boolean);
+  const lines = [];
+  let total = 0;
+  let truncated = false;
+  const raw = (Array.isArray(input?.segments) ? input.segments : [])
+    .filter((seg) => seg && typeof seg.text === "string" && Number.isFinite(Number(seg.t)))
+    .sort((a, b) => Number(a.t) - Number(b.t));
+  for (const seg of raw) {
+    const text = normaliseSpace(seg.text);
+    if (!text) continue;
+    if (total + text.length > VERIFY_LIMITS.maxTranscriptChars) {
+      truncated = true;
+      break;
+    }
+    total += text.length;
+    lines.push({ t: Number(seg.t), text });
+  }
+  return { title, desc, comments, lines, truncated, hasText: Boolean(title || desc || comments.length || lines.length) };
+}
+
+export function claimCacheKey(sources) {
+  return sha1(["claims", CLAIM_PROMPT_VERSION, sources.title, sources.desc, ...sources.comments, sources.lines.map((l) => l.text).join("\n")].join("|"));
+}
+
+// 逐条校验：text 必须是来源原文的子串（防编造）；观点丢弃；kind 白名单；去重；最多 maxClaims 条。
+// 时间戳 t 由服务端按字幕位置回填，不信模型。
+export function validateClaims(rawClaims, sources) {
+  const joined = sources.lines.map((l) => l.text).join(" ");
+  const starts = [];
+  let offset = 0;
+  for (const line of sources.lines) {
+    starts.push(offset);
+    offset += line.text.length + 1;
+  }
+  const out = [];
+  const seen = new Set();
+  for (const entry of Array.isArray(rawClaims) ? rawClaims.slice(0, 12) : []) {
+    if (!entry || typeof entry !== "object") continue;
+    if (entry.is_opinion === true) continue;
+    const text = normaliseSpace(typeof entry.text === "string" ? entry.text : "");
+    const size = [...text].length;
+    if (!text || size < MIN_CLAIM_CHARS || size > MAX_CLAIM_CHARS || seen.has(text)) continue;
+    const kind = typeof entry.kind === "string" && CLAIM_KINDS.has(entry.kind.trim()) ? entry.kind.trim() : null;
+    if (!kind) continue;
+    let source = null;
+    let t = null;
+    const at = joined.indexOf(text);
+    if (at !== -1) {
+      source = "transcript";
+      let index = 0;
+      for (let i = 0; i < starts.length; i += 1) if (starts[i] <= at) index = i;
+      t = Math.round(sources.lines[index].t * 10) / 10;
+    } else if (sources.title.includes(text)) source = "title";
+    else if (sources.desc.includes(text)) source = "desc";
+    else if (sources.comments.some((c) => c.includes(text))) source = "comment";
+    if (!source) continue; // 原文里找不到：整条丢弃
+    seen.add(text);
+    out.push({ text, kind, source, t, query: clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text });
+    if (out.length >= VERIFY_LIMITS.maxClaims) break;
+  }
+  return out;
+}
+
+function normaliseSpace(value) {
+  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
 }
 
 // 缓存键 = sha1(title|desc|comments[0..2])，契约 §6。
