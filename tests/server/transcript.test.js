@@ -177,3 +177,16 @@ test("GET /api/verify：没有字幕 → basis=metadata_only；参数缺失 400�
   const off = await callHttp(plain.url, "GET", "/api/verify?content_id=" + ID1);
   assert.equal(off.json.enabled, false);
 });
+
+test("GET /api/verify：search 字段如实反映检索模块状态（未注入=disabled；注入=live+额度，且不含 key）", async (t) => {
+  const store = createStore();
+  await seedEligible(store);
+  const fakeSearch = { status: () => ({ mode: "live", provider: "searxng", reason: null, budget: { day: "2026-11-06", used: 3, limit: 50 }, secret: "x" }) };
+  const mk = (search) => createApp({ store, labeler: createFakeLabeler(), clock: { now: () => NOW }, verifier: createVerifier({ store, ai: fakeAI([]), search }) });
+  const a = await startServer(mk(null));
+  const b = await startServer(mk(fakeSearch));
+  t.after(() => Promise.all([a.close(), b.close()]));
+  assert.deepEqual((await callHttp(a.url, "GET", "/api/verify?content_id=" + ID1)).json.search, { mode: "disabled" });
+  const live = (await callHttp(b.url, "GET", "/api/verify?content_id=" + ID1)).json.search;
+  assert.deepEqual(live, { mode: "live", provider: "searxng", reason: null, budget: { day: "2026-11-06", used: 3, limit: 50 } });
+});

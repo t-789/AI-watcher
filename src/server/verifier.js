@@ -6,6 +6,7 @@ import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 export function createVerifier(deps = {}) {
   const store = deps.store;
   const ai = deps.ai;
+  const search = deps.search ?? null; // 阶段 2：只如实显示检索是否可用；立场判断是阶段 3
   if (!store || !ai) throw new TypeError("createVerifier requires store and ai");
 
   async function verify(contentId) {
@@ -29,7 +30,7 @@ export function createVerifier(deps = {}) {
       chars: segments.reduce((acc, seg) => acc + seg.text.length, 0),
       subtitle_seen: cov?.subtitle_seen === true,
     };
-    const base = { gate, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: { mode: "disabled" } };
+    const base = { gate, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search) };
     if (gate.status !== "eligible") return base;
 
     const extracted = await ai.extractClaims({ title: item.title, desc: item.desc, comments: item.comments, segments });
@@ -43,4 +44,10 @@ export function createVerifier(deps = {}) {
   }
 
   return { verify };
+}
+
+function searchStatus(search) {
+  if (!search || typeof search.status !== "function") return { mode: "disabled" };
+  const st = search.status();
+  return { mode: st.mode, provider: st.provider, reason: st.reason ?? null, budget: st.budget };
 }

@@ -7,6 +7,7 @@ import { createStore } from "./store.js";
 import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
+import { createSearch } from "./search.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -100,7 +101,16 @@ async function runServer({ dataDir: dir, port: listenPort }) {
     log: (...parts) => console.error(...parts),
   });
   const clock = makeDatasetClock(store);
-  const verifier = createVerifier({ store, ai });
+  // 检索：SEARCH_PROVIDER=searxng(默认)|bocha|none；SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY
+  const providerName = String(process.env.SEARCH_PROVIDER ?? "searxng").toLowerCase();
+  const search = providerName === "none"
+    ? null
+    : createSearch({
+        provider: providerName === "bocha" ? "bocha" : "searxng",
+        baseUrl: process.env.SEARXNG_URL || undefined,
+        cachePath: join(dir, "search-cache.jsonl"),
+      });
+  const verifier = createVerifier({ store, ai, search });
   const app = createApp({
     store,
     labeler,

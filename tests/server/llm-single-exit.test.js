@@ -63,6 +63,31 @@ test("LLM 唯一出口：全仓库只有 src/server/ai.js 出现 chat/completion
   }
 });
 
+// 1b) 外部请求只有两个出口：LLM 在 ai.js，检索在 search.js；且仓库里不得有 Google 搜索地址（组内约定不用 Google 系）
+test("外部请求唯一出口：src 里只有 ai.js 与 search.js 发起 fetch", () => {
+  const hits = [];
+  for (const file of walk(SRC)) {
+    const text = readFileSync(file, "utf8");
+    if (/\bfetchImpl\(|\bfetch\(|globalThis\.fetch/.test(text)) hits.push(file.replace(SRC + "/", ""));
+  }
+  assert.deepEqual(hits.sort(), ["server/ai.js", "server/search.js"], "实际：" + hits.join(","));
+});
+
+test("检索唯一出口：博查地址只在 search.js；src 里没有任何 Google 搜索地址或 google 引擎白名单项", () => {
+  const bocha = [];
+  const google = [];
+  for (const file of walk(SRC)) {
+    const text = readFileSync(file, "utf8");
+    const rel = file.replace(SRC + "/", "");
+    if (text.includes("api.bocha.cn")) bocha.push(rel);
+    // search.js 里的 BANNED_* 正则是"禁用 google"的保险，不算使用
+    const stripped = rel === "server/search.js" ? text.replace(/BANNED_[A-Z_]+ = [^\n]*\n/g, "") : text;
+    if (/google\.com\/search|googleapis|google cse|engines?:\s*\[[^\]]*google/i.test(stripped)) google.push(rel);
+  }
+  assert.deepEqual(bocha, ["server/search.js"]);
+  assert.deepEqual(google, [], "出现了 Google 搜索相关代码：" + google.join(","));
+});
+
 // 2) 一次请求同时拿到叙述 / 建议 / 理由
 test("合并请求：一次调用同时产出 narrative + suggestions + reasons", async (t) => {
   const dir = tempDir("llm-merge");

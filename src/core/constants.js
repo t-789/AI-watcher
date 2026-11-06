@@ -114,3 +114,19 @@ export const VERIFY = {
   maxTranscriptChars: 4000, // 送去抽断言的字幕总长上限
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
 };
+
+// ---- 外部检索（src/server/search.js，docs/PLAN-VERIFY.md 阶段 2）----
+// 这些数字全是实测踩坑后的设计参数：限速管的是「对外」请求，SearXNG 自带的 limiter 管不了。
+export const SEARCH = {
+  timeoutMs: 8000,
+  minIntervalMs: { searxng: 3000, bocha: 1000 }, // 博查免费档 1 QPS / 30 QPM / 1000 次每天
+  dailyBudget: 50,
+  cacheTtlMs: 3 * DAY_MS,
+  maxResults: 8,
+  snippetMaxChars: 200,
+  minRelevance: 0.3, // 查询词与标题+摘要的重合度低于它的结果丢弃
+  maxQueryChars: 80,
+  breaker: { captchaMs: 60 * 60 * 1000, rateLimitMs: 3 * 60 * 1000 }, // 与 SearXNG 自身 suspended_times 一致
+  // SearXNG 引擎白名单。组内约定：不用 Google 系（对爬虫敏感）；搜狗(崩溃)、DuckDuckGo(一直验证码)已剔除。
+  engines: ["baidu", "bing", "360search", "brave", "wikipedia"],
+};
