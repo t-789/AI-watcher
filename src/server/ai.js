@@ -115,6 +115,28 @@ const CLAIM_SYSTEM_PROMPT = [
   "不要判断真假，只抽取。",
 ].join("\n");
 
+// ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
+// 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
+const STANCE_PROMPT_VERSION = "v2";
+const STANCES = new Set(["support", "contradict", "irrelevant"]);
+const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
+const MAX_STANCE_QUOTE_CHARS = 120;
+const MAX_STANCE_SOURCES = 8;
+
+const STANCE_SYSTEM_PROMPT = [
+  "你是来源比对器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
+  '输入：{"claim":"视频里的一句话","kind":"number|time|event|causal|quote","sources":[{"source_id":"s1","title":标题,"snippet":搜索结果摘要,"site":站点,"published_at":日期或null}]}',
+  '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","diff":"number|time|scope|other|null"}]}',
+  "只根据给出的 title 与 snippet 判断，不要用你自己的知识去判断断言的对错。",
+  "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
+  "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
+  "contradict：来源明确陈述了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
+  "irrelevant：来源没有明确涉及这句话。拿不准的一律判 irrelevant。",
+  "support 和 contradict 必须给 quote：逐字复制该来源标题或摘要里支撑你判断的那一段，不得改写；给不出 quote 就判 irrelevant。",
+  "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
+  "每个来源输出一条，不得新增来源，不要输出总体结论。",
+].join("\n");
+
 export function createAI(options = {}) {
   const apiKey = String(options.apiKey ?? process.env.DEEPSEEK_API_KEY ?? "").trim();
   const model = options.model ?? DEFAULT_MODEL;
@@ -122,7 +144,7 @@ export function createAI(options = {}) {
   const now = options.now ?? (() => Date.now());
   const cachePath = options.cachePath ?? null;
   const cache = loadCache(cachePath);
-  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0 };
+  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
   const mode = apiKey ? "live" : "degraded";
@@ -323,12 +345,53 @@ export function createAI(options = {}) {
     return { claims, model, cached: false, degraded: false, truncated: sources.truncated };
   }
 
+
+  // 立场判断：每条断言 1 次请求；输入只有断言与来源的标题/摘要（公开网页内容），按内容哈希缓存。
+  // 无 key / 请求失败 / 输出不是合法 JSON → degraded，不写缓存、不冒充「没有立场」。
+  async function judgeStances(input) {
+    const claim = input?.claim ?? {};
+    const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((x) => x && typeof x.source_id === "string").slice(0, MAX_STANCE_SOURCES);
+    if (!sources.length) return { stances: [], model, cached: false, degraded: false };
+    const key = stanceCacheKey(claim, sources);
+    const hit = cache.get(key);
+    if (hit && Array.isArray(hit.stances)) {
+      counters.cache_hits += 1;
+      return { stances: hit.stances, model, cached: true, degraded: false };
+    }
+    if (mode === "degraded") return { stances: [], model, cached: false, degraded: true };
+    counters.stances += 1;
+    const payload = {
+      claim: clipText(claim.text, 200) ?? "",
+      kind: typeof claim.kind === "string" ? claim.kind : null,
+      sources: sources.map((x) => ({
+        source_id: x.source_id,
+        title: clipText(x.title, 120) ?? "",
+        snippet: clipText(x.snippet, 200) ?? "",
+        site: clipText(x.site, 40) ?? "",
+        published_at: typeof x.published_at === "string" ? x.published_at : null,
+      })),
+    };
+    let parsed = null;
+    try {
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload));
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model, cached: false, degraded: true };
+    const stances = validateStances(parsed.stances, payload.sources);
+    const value = { stances };
+    cache.set(key, value);
+    appendCache(cachePath, key, value, model, now);
+    return { stances, model, cached: false, degraded: false };
+  }
+
   return {
     mode,
     model,
     label,
     narrative,
     extractClaims,
+    judgeStances,
     structureGoal,
     stats: () => ({ ...counters }),
     cacheSize: () => cache.size,
@@ -405,6 +468,39 @@ export function validateClaims(rawClaims, sources) {
 
 function normaliseSpace(value) {
   return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+}
+
+
+// ---- 立场判断：校验与缓存键（导出供单测）----
+export function stanceCacheKey(claim, sources) {
+  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
+}
+
+// 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：
+// - source_id 不在输入里 → 丢弃；同一 source_id 只认第一条；模型没提到的来源 → irrelevant；
+// - stance 非法 → irrelevant；support/contradict 的 quote 必须是该来源标题或摘要的逐字子串，否则降级为 irrelevant；
+// - diff 只允许出现在 contradict 上。不信模型给的任何总体结论。
+export function validateStances(rawStances, sources) {
+  const byId = new Map();
+  for (const entry of Array.isArray(rawStances) ? rawStances.slice(0, MAX_STANCE_SOURCES * 2) : []) {
+    if (!entry || typeof entry !== "object") continue;
+    const id = typeof entry.source_id === "string" ? entry.source_id.trim() : "";
+    if (!id || byId.has(id)) continue;
+    byId.set(id, entry);
+  }
+  return sources.map((source) => {
+    const entry = byId.get(source.source_id);
+    const none = { source_id: source.source_id, stance: "irrelevant", quote: null, diff: null };
+    if (!entry) return none;
+    const stance = typeof entry.stance === "string" ? entry.stance.trim() : "";
+    if (!STANCES.has(stance) || stance === "irrelevant") return none;
+    const quote = normaliseSpace(typeof entry.quote === "string" ? entry.quote : "");
+    const hay = [normaliseSpace(source.title), normaliseSpace(source.snippet)];
+    if (!quote || !hay.some((text) => text.includes(quote))) return none; // 引文不是来源原文：降级，不采信
+    const out = { source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null };
+    if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();
+    return out;
+  });
 }
 
 // 缓存键 = sha1(title|desc|comments[0..2])，契约 §6。

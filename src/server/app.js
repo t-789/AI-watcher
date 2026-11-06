@@ -244,7 +244,31 @@ export function createApp(deps = {}) {
     return result;
   }
 
-  // 内容核验（阶段 1：门控 + 断言抽取，不联网检索）。verifier 由 deps 注入，没注入就如实报告未启用。
+  // 核验：POST 启动后台流程（检索 + 立场判断 + 聚合 + 落库），GET 读取阶段 1 结果与已存结论（不触发检索）。
+  async function handleVerifyStart(req, res) {
+    const body = await readJSON(req);
+    const contentId = requireString(body.content_id, "content_id");
+    if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
+    if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
+    const out = await deps.verifier.start(contentId, { force: body.force === true });
+    sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, status: out.status });
+  }
+
+  // 用户对弹出结论的反馈：wrong=判错了 / mute=不再提示这类。用来统计误报率（VERIFY-SPEC §9）。
+  async function handleVerifyFeedback(req, res) {
+    const body = await readJSON(req);
+    const contentId = requireString(body.content_id, "content_id");
+    const claimText = requireString(body.claim_text, "claim_text");
+    const kind = String(body.kind ?? "");
+    if (kind !== "wrong" && kind !== "mute") throw new HttpError(400, "BAD_REQUEST", "kind 必须是 wrong 或 mute");
+    if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
+    const known = typeof store.getVerifications === "function" && store.getVerifications(contentId).some((v) => v?.claim?.text === claimText);
+    if (!known) throw new HttpError(404, "NOT_FOUND", "没有这条断言的核验结论");
+    store.addVerifyFeedback({ content_id: contentId, claim_text: claimText, kind, at: clock.now() });
+    sendJSON(res, 200, { ok: true });
+  }
+
+  // 内容核验。verifier 由 deps 注入，没注入就如实报告未启用。
   async function handleVerify(req, res, url) {
     const contentId = String(url.searchParams.get("content_id") ?? "").trim();
     if (!contentId) throw new HttpError(400, "BAD_REQUEST", "需要 content_id");
@@ -439,6 +463,8 @@ export function createApp(deps = {}) {
   add("POST", "/api/feedback", handleFeedback);
   add("POST", "/api/pause", handlePause);
   add("GET", "/api/verify", handleVerify);
+  add("POST", "/api/verify", handleVerifyStart);
+  add("POST", "/api/verify/feedback", handleVerifyFeedback);
   add("GET", "/api/export", handleExport);
   add("POST", "/api/reset", handleReset);
 

@@ -113,6 +113,44 @@ export const VERIFY = {
   maxClaims: 3,
   maxTranscriptChars: 4000, // 送去抽断言的字幕总长上限
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
+  // 档位聚合阈值（docs/VERIFY-SPEC.md §7，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。
+  thresholds: {
+    minIndependentSupport: 2, // consistent 需要的独立有效支持来源数
+    minIndependentContradict: 2, // contradicted 需要的独立有效反驳来源数
+    maxJudgedSources: 6, // 每条断言最多送去判断的来源数
+    maxRelatedLinks: 5, // 只作相关链接展示的来源数（档位 4）
+    similarityJaccard: 0.6, // 标题+摘要相似度达到它视为同一篇转载
+    staleDays: 365, // 所有有效来源都早于此天数 → 提示来源较旧
+  },
+  staleKinds: ["number", "event", "time"],
+  // 我们自己写的文案里不得出现的定性词（来源原文与断言原句的引用不受限）
+  bannedWords: ["虚假", "谣言", "错误", "造谣", "不实", "假的", "假新闻", "骗局", "欺骗"],
+};
+
+// 来源分级（SPEC §10，初版，待校准）。按完整主机名做「最长后缀」匹配，表外一律档位 4。
+export const SOURCE_TIERS = {
+  1: ["gov.cn", "edu.cn", "ac.cn", "who.int", "un.org", "arxiv.org", "nature.com", "science.org"],
+  2: ["xinhuanet.com", "news.cn", "people.com.cn", "cctv.com", "chinanews.com.cn", "thepaper.cn", "caixin.com", "yicai.com", "wikipedia.org", "baike.baidu.com"],
+  3: ["ifeng.com", "sina.com.cn", "sina.cn", "sohu.com", "163.com", "qq.com", "ithome.com", "smzdm.com", "17173.com"],
+  // 自媒体 / 论坛 / 视频站；也用来压过上面门户域名下的自媒体子站（最长后缀优先）
+  4: ["zhihu.com", "bilibili.com", "weibo.com", "douban.com", "tieba.baidu.com", "csdn.net", "baijiahao.baidu.com", "toutiao.com", "xiaohongshu.com",
+      "mp.weixin.qq.com", "mp.sohu.com", "dy.163.com", "blog.sina.com.cn", "k.sina.com.cn"],
+};
+
+// 厂商官网只对「该厂商自家产品」的断言算档位 1（断言或查询里出现关键词才算）；其余情形降为档位 3。
+export const VENDOR_SITES = {
+  "mi.com": ["小米", "xiaomi", "redmi", "红米"],
+  "huawei.com": ["华为", "huawei"],
+  "honor.com": ["荣耀", "honor"],
+  "apple.com": ["苹果", "apple", "iphone", "ipad", "macbook", "airpods"],
+  "nvidia.com": ["nvidia", "英伟达", "geforce", "rtx"],
+  "amd.com": ["amd", "锐龙", "ryzen", "radeon"],
+  "intel.com": ["intel", "英特尔", "酷睿"],
+  "qualcomm.com": ["qualcomm", "高通", "骁龙", "snapdragon"],
+  "arm.com": ["arm", "cortex"],
+  "samsung.com": ["三星", "samsung", "galaxy"],
+  "asus.com": ["华硕", "asus"],
+  "lenovo.com": ["联想", "lenovo", "thinkpad"],
 };
 
 // ---- 外部检索（src/server/search.js，docs/PLAN-VERIFY.md 阶段 2）----
@@ -124,7 +162,8 @@ export const SEARCH = {
   cacheTtlMs: 3 * DAY_MS,
   maxResults: 8,
   snippetMaxChars: 200,
-  minRelevance: 0.3, // 查询词与标题+摘要的重合度低于它的结果丢弃
+  minRelevance: 0.2, // 查询词与标题+摘要的重合度低于它的结果丢弃（真机：相关页在长查询下常只有 0.25，垃圾页 ≤0.12）
+  minFullTerms: 1, // 且至少要有这么多个查询词在标题+摘要里整词命中（挡住只靠"部分字符重合"蒙混过关的词条）
   maxQueryChars: 80,
   breaker: { captchaMs: 60 * 60 * 1000, rateLimitMs: 3 * 60 * 1000 }, // 与 SearXNG 自身 suspended_times 一致
   // SearXNG 引擎白名单。组内约定：不用 Google 系（对爬虫敏感）；搜狗(崩溃)、DuckDuckGo(一直验证码)已剔除。

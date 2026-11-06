@@ -27,3 +27,93 @@ export function gateVerification(item) {
   if (VERIFY.eligibleTypes.includes(contentType)) return { status: "eligible", reason: "「" + contentType + "」类且主题相关" };
   return { status: "not_applicable", reason: "「" + contentType + "」类内容不做事实核验" };
 }
+
+// ---- 档位聚合（docs/VERIFY-SPEC.md §7）----
+// 纯函数：不读时钟（now 是参数）、无 I/O；输入顺序打乱结果不变。取向：严——弹窗代表我们很有把握。
+//
+// judged  : 已去重、档位 1–3、已标好 stance 的独立来源 [{source_id,title,url,site,tier,published_at,stance,quote,diff}]
+// related : 档位 4 等不参与判定的来源，只作相关链接
+// search  : { ok, reason }  检索是否可用（不可用 → 一律 undetermined，绝不假装核验过）
+// judgeOk : 立场判断是否成功（模型降级/失败 → undetermined）
+export function aggregateVerdict({ claim, judged = [], related = [], search = { ok: true }, judgeOk = true, now, checkedAt = null, thresholds } = {}) {
+  const T = { ...VERIFY.thresholds, ...(thresholds ?? {}) };
+  const byOrder = (a, b) => a.tier - b.tier || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+  const sources = (Array.isArray(judged) ? judged : []).map((s) => ({
+    source_id: s.source_id ?? null,
+    title: s.title,
+    url: s.url,
+    site: s.site,
+    tier: s.tier,
+    stance: s.stance === "support" || s.stance === "contradict" ? s.stance : "irrelevant",
+    quote: s.quote ?? null,
+    diff: s.diff ?? null,
+    published_at: s.published_at ?? null,
+  })).sort(byOrder);
+  const relatedOut = (Array.isArray(related) ? related : []).map((s) => ({ title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null })).sort(byOrder);
+
+  const supporting = sources.filter((s) => s.stance === "support");
+  const contradicting = sources.filter((s) => s.stance === "contradict");
+  const S = supporting.length;
+  const C = contradicting.length;
+  const counts = { S, C, independent: sources.length };
+
+  const diffs = [...new Set(contradicting.map((s) => s.diff).filter((d) => d === "number" || d === "time" || d === "scope"))].sort();
+  const dated = [...supporting, ...contradicting];
+  const staleMs = T.staleDays * 86400000;
+  const stale =
+    VERIFY.staleKinds.includes(claim?.kind) &&
+    Number.isFinite(now) &&
+    dated.length > 0 &&
+    dated.every((s) => Number.isFinite(Date.parse(s.published_at ?? "")) && now - Date.parse(s.published_at) > staleMs);
+
+  let verdict = "undetermined";
+  let reason = null;
+  let detail = null;
+  if (!search?.ok) {
+    reason = "search_unavailable";
+    detail = search?.reason ?? "unreachable";
+  } else if (sources.length > 0 && !judgeOk) {
+    reason = "judge_unavailable";
+  } else if (sources.length === 0) {
+    reason = relatedOut.length > 0 ? "only_low_tier" : "no_sources";
+  } else if (C >= T.minIndependentContradict && S === 0 && contradicting.some((s) => s.tier <= 2)) {
+    verdict = "contradicted";
+  } else if ((C >= 1 && S >= 1) || (C >= T.minIndependentContradict && S === 0)) {
+    verdict = "partially_off"; // 来源之间有分歧；或反驳只来自档位 3（可信度不够下「不一致」的结论）
+  } else if (S >= T.minIndependentSupport && C === 0) {
+    verdict = "consistent";
+  } else if (C >= 1 && S === 0) {
+    reason = "conflict_unclear"; // 有来源提出不同说法，但不足以下结论（如只有 1 个）：误报比漏报伤人
+  } else if (S === 1 && C === 0) {
+    reason = "single_source";
+  } else if (S >= 1 && C === 0) {
+    reason = "insufficient_support"; // 有多个支持来源但没到阈值（阈值被调高时才会出现）
+  } else {
+    reason = "no_relevant"; // S = 0 且 C = 0：来源都与断言无关
+  }
+
+  return {
+    verdict,
+    reason,
+    detail,
+    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null },
+    sources,
+    related: relatedOut,
+    counts,
+    diffs: verdict === "contradicted" || verdict === "partially_off" ? diffs : [],
+    stale,
+    thresholds_used: { ...T },
+    checked_at: checkedAt,
+  };
+}
+
+// 视频级：有 contradicted / partially_off 时选出应主动提示的那一条（contradicted 优先，同档取 t 最早）。没有则 null。
+const SEVERITY = { contradicted: 0, partially_off: 1 };
+export function pickPopup(verifications) {
+  const hits = (Array.isArray(verifications) ? verifications : [])
+    .map((v, index) => ({ v, index }))
+    .filter(({ v }) => v && v.verdict in SEVERITY);
+  if (!hits.length) return null;
+  hits.sort((a, b) => SEVERITY[a.v.verdict] - SEVERITY[b.v.verdict] || (a.v.claim?.t ?? Infinity) - (b.v.claim?.t ?? Infinity) || a.index - b.index);
+  return hits[0].index;
+}

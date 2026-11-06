@@ -285,3 +285,32 @@ test("数据早于本机时钟时不打印提示，且服务用真实时钟", as
   }
 });
 
+
+test("导出的 JSONL 含字幕/覆盖/核验结论/反馈，--replay --seed 能原样读回（不计入 bad）", async () => {
+  const src = tempDir("seed-roundtrip-src");
+  const dst = tempDir("seed-roundtrip-dst");
+  try {
+    const store = openStore(src);
+    store.upsertItem({ content_id: "c1", platform: "bilibili", canonical_key: "c1", title: "视频", url: "https://www.bilibili.com/video/BV1", origin: "synthetic", fetched_at: 1_700_000_000_000 });
+    store.upsertSegments("c1", [{ t: 3, t_end: 5, text: "一句字幕" }], { origin: "synthetic" });
+    store.setCoverage({ content_id: "c1", intervals: [[0, 30]], duration_s: 60, subtitle_seen: true, updated_at: 1 });
+    store.upsertVerification({ content_id: "c1", claim_text: "断言", claim_kind: "number", claim_t: 3, verdict: "consistent", reason: null, result: { claim: { text: "断言" }, verdict: "consistent" }, thresholds_used: { a: 1 }, checked_at: 9, model: "m", search_provider: "p" });
+    store.addVerifyFeedback({ content_id: "c1", claim_text: "断言", kind: "wrong", at: 10 });
+    const jsonl = join(src, "export.jsonl");
+    writeFileSync(jsonl, store.exportJSONL());
+    store.close();
+
+    const result = await runCli(["--replay", "--seed", "--data-dir", dst, "--fixtures", jsonl]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /bad[:=]\s*[1-9]/i);
+    const back = openStore(dst);
+    assert.equal(back.getSegments("c1")[0].text, "一句字幕");
+    assert.deepEqual(back.getCoverage("c1").intervals, [[0, 30]]);
+    assert.equal(back.getVerifications("c1")[0].verdict, "consistent");
+    assert.deepEqual(back.getVerifyFeedback("c1").map((f) => f.kind), ["wrong"]);
+    back.close();
+  } finally {
+    cleanup(src);
+    cleanup(dst);
+  }
+});

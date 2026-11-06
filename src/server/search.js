@@ -28,6 +28,7 @@ export function createSearch(options = {}) {
     cacheTtlMs: options.cacheTtlMs ?? SEARCH.cacheTtlMs,
     maxResults: options.maxResults ?? SEARCH.maxResults,
     minRelevance: options.minRelevance ?? SEARCH.minRelevance,
+    minFullTerms: options.minFullTerms ?? SEARCH.minFullTerms,
   };
   const engines = Array.isArray(options.engines) ? options.engines.filter((e) => !BANNED_ENGINE.test(e)) : SEARCH.engines;
 
@@ -234,7 +235,8 @@ export function postProcess(rawResults, query, limits = SEARCH) {
       continue;
     }
     const snippet = cleanSnippet(r?.snippet, SEARCH.snippetMaxChars);
-    if (relevance(query, title + " " + snippet) < (limits.minRelevance ?? SEARCH.minRelevance)) {
+    const hay = title + " " + snippet;
+    if (relevance(query, hay) < (limits.minRelevance ?? SEARCH.minRelevance) || fullTermHits(query, hay) < (limits.minFullTerms ?? SEARCH.minFullTerms)) {
       dropped.irrelevant += 1;
       continue;
     }
@@ -272,6 +274,12 @@ export function relevance(query, text) {
     }
   }
   return total / terms.length;
+}
+
+// 在文本里整词命中的查询词个数（不含部分字符重合的情形）
+export function fullTermHits(query, text) {
+  const hay = String(text ?? "").toLowerCase();
+  return String(query ?? "").toLowerCase().split(/\s+/).filter((term) => term && hay.includes(term)).length;
 }
 
 // 样式代码（如萌娘百科的 mw-parser-output）、HTML 标签、多余空白

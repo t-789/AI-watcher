@@ -39,6 +39,15 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS watch_coverage (",
   "  content_id TEXT PRIMARY KEY, intervals TEXT, duration_s REAL, subtitle_seen INTEGER, updated_at INTEGER",
   ");",
+  // 契约 §12：核验结论（每条断言一行）与用户对弹出结论的反馈（wrong=判错了 / mute=不再提示这类）
+  "CREATE TABLE IF NOT EXISTS verifications (",
+  "  content_id TEXT NOT NULL, claim_text TEXT NOT NULL, claim_kind TEXT, claim_t REAL, verdict TEXT, reason TEXT,",
+  "  result TEXT, thresholds_used TEXT, checked_at INTEGER, model TEXT, search_provider TEXT,",
+  "  PRIMARY KEY (content_id, claim_text)",
+  ");",
+  "CREATE TABLE IF NOT EXISTS verify_feedback (",
+  "  feedback_id INTEGER PRIMARY KEY AUTOINCREMENT, content_id TEXT NOT NULL, claim_text TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER",
+  ");",
 ].join("\n");
 
 const ITEM_COLUMNS = [
@@ -90,6 +99,18 @@ export function createStore(options = {}) {
     clearActions: db.prepare("DELETE FROM actions"),
     clearGoal: db.prepare("DELETE FROM goal"),
     clearConfig: db.prepare("DELETE FROM config"),
+    clearVerifications: db.prepare("DELETE FROM verifications"),
+    clearVerifyFeedback: db.prepare("DELETE FROM verify_feedback"),
+    upsertVerification: db.prepare(
+      "INSERT INTO verifications (content_id,claim_text,claim_kind,claim_t,verdict,reason,result,thresholds_used,checked_at,model,search_provider) VALUES (?,?,?,?,?,?,?,?,?,?,?)" +
+      " ON CONFLICT(content_id,claim_text) DO UPDATE SET claim_kind=excluded.claim_kind, claim_t=excluded.claim_t, verdict=excluded.verdict, reason=excluded.reason," +
+      " result=excluded.result, thresholds_used=excluded.thresholds_used, checked_at=excluded.checked_at, model=excluded.model, search_provider=excluded.search_provider",
+    ),
+    verificationsFor: db.prepare("SELECT * FROM verifications WHERE content_id = ? ORDER BY COALESCE(claim_t, 1e12) ASC, claim_text ASC"),
+    allVerifications: db.prepare("SELECT * FROM verifications ORDER BY content_id ASC, COALESCE(claim_t, 1e12) ASC, claim_text ASC"),
+    insertVerifyFeedback: db.prepare("INSERT OR IGNORE INTO verify_feedback (feedback_id,content_id,claim_text,kind,at) VALUES (?,?,?,?,?)"),
+    verifyFeedbackFor: db.prepare("SELECT * FROM verify_feedback WHERE content_id = ? ORDER BY feedback_id ASC"),
+    allVerifyFeedback: db.prepare("SELECT * FROM verify_feedback ORDER BY feedback_id ASC"),
     clearSegments: db.prepare("DELETE FROM transcript_segments"),
     clearCoverage: db.prepare("DELETE FROM watch_coverage"),
     upsertSegment: db.prepare(
@@ -212,6 +233,8 @@ export function createStore(options = {}) {
       stmts.clearConfig.run();
       stmts.clearSegments.run();
       stmts.clearCoverage.run();
+      stmts.clearVerifications.run();
+      stmts.clearVerifyFeedback.run();
       db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");
@@ -271,6 +294,38 @@ export function createStore(options = {}) {
     return getCoverage(entry.content_id);
   }
 
+  // ---- 核验结论与反馈（契约 §12）----
+  function upsertVerification(entry) {
+    if (!entry?.content_id || !entry?.claim_text) throw new TypeError("content_id and claim_text are required");
+    stmts.upsertVerification.run(
+      entry.content_id,
+      entry.claim_text,
+      textOrNull(entry.claim_kind),
+      numOrNull(entry.claim_t),
+      textOrNull(entry.verdict),
+      textOrNull(entry.reason),
+      JSON.stringify(entry.result ?? null),
+      JSON.stringify(entry.thresholds_used ?? null),
+      numOrNull(entry.checked_at),
+      textOrNull(entry.model),
+      textOrNull(entry.search_provider),
+    );
+  }
+
+  function getVerifications(contentId) {
+    return stmts.verificationsFor.all(contentId).map((row) => rowToVerification(row)); // 不能写 .map(rowToVerification)：下标会被当成 flat 参数
+  }
+
+  function addVerifyFeedback(entry) {
+    if (!entry?.content_id || !entry?.claim_text || !entry?.kind) throw new TypeError("content_id, claim_text and kind are required");
+    const info = stmts.insertVerifyFeedback.run(entry.feedback_id ?? null, entry.content_id, entry.claim_text, entry.kind, numOrNull(entry.at));
+    return info.changes > 0;
+  }
+
+  function getVerifyFeedback(contentId) {
+    return (contentId ? stmts.verifyFeedbackFor.all(contentId) : stmts.allVerifyFeedback.all()).map(rowToFeedback);
+  }
+
   function counts() {
     return {
       items: stmts.countItems.get().n,
@@ -318,6 +373,8 @@ export function createStore(options = {}) {
     if (goal) lines.push(JSON.stringify({ type: "goal", ...goal }));
     for (const row of stmts.allSegments.all()) lines.push(JSON.stringify({ type: "transcript", ...rowToSegment(row) }));
     for (const row of stmts.allCoverage.all()) lines.push(JSON.stringify({ type: "coverage", ...rowToCoverage(row) }));
+    for (const row of stmts.allVerifications.all()) lines.push(JSON.stringify({ type: "verification", ...rowToVerification(row, true) }));
+    for (const row of stmts.allVerifyFeedback.all()) lines.push(JSON.stringify({ type: "verify_feedback", ...rowToFeedback(row) }));
     return lines.length ? lines.join("\n") + "\n" : "";
   }
 
@@ -370,6 +427,10 @@ export function createStore(options = {}) {
     getSegments,
     getCoverage,
     setCoverage,
+    upsertVerification,
+    getVerifications,
+    addVerifyFeedback,
+    getVerifyFeedback,
     stats,
     counts,
     labelCounts,
@@ -391,6 +452,29 @@ function rowToSegment(row) {
     observed_at: row.observed_at,
     origin: row.origin ?? "real",
   };
+}
+
+// 默认返回完整结论对象（result）；export=true 时返回带元数据的扁平行，便于重放读回
+function rowToVerification(row, flat = false) {
+  const result = parseJson(row.result, null);
+  if (!flat) return result;
+  return {
+    content_id: row.content_id,
+    claim_text: row.claim_text,
+    claim_kind: row.claim_kind,
+    claim_t: row.claim_t,
+    verdict: row.verdict,
+    reason: row.reason,
+    result,
+    thresholds_used: parseJson(row.thresholds_used, null),
+    checked_at: row.checked_at,
+    model: row.model,
+    search_provider: row.search_provider,
+  };
+}
+
+function rowToFeedback(row) {
+  return { feedback_id: row.feedback_id, content_id: row.content_id, claim_text: row.claim_text, kind: row.kind, at: row.at };
 }
 
 function rowToCoverage(row) {

@@ -321,3 +321,29 @@ test("status 如实报告额度、熔断与计数，且不含 key", async () => 
   assert.equal(st.requests, 1);
   assert.deepEqual(st.suspended.map((x) => x.engine), ["baidu"]);
 });
+
+// ---- 2026-11-06 真机端到端发现：LLM 写的长查询下，相关页只有 0.25 分，被 0.3 的阈值误杀 ----
+import { fullTermHits } from "../../src/server/search.js";
+
+test("相关度过滤（真机样本）：长查询下得分偏低但整词命中的相关页保留；0 分的垃圾页与只靠部分字符蒙混的词条被丢弃", () => {
+  const q = "Cortex-X1 解码器 4宽度 5宽度";
+  const raw = [
+    { title: "Arm透露Cortex-X1及Cortex-A78C更多细节", url: "https://www.163.com/a", snippet: "透露Cortex-X1及Cortex-A78C更多细节,处理器", engines: ["bing"] }, // 0.25，整词命中 cortex-x1
+    { title: "MyJFrog - Login", url: "https://my.jfrog.com/", snippet: "Securely access and manage your JFrog account", engines: ["bing"] }, // 0
+    { title: "Prediction Timers", url: "https://docs.jfrog.com/x", snippet: "JFrog ML prediction timers help troubleshoot", engines: ["bing"] }, // 0
+  ];
+  const out = postProcess(raw, q);
+  assert.deepEqual(out.results.map((r) => r.site), ["163.com"]);
+  assert.equal(out.dropped.irrelevant, 2);
+
+  // 均值分够（部分字符重合），但没有任何查询词整词命中 → 仍丢弃
+  const sneaky = postProcess([{ title: "乱序执行窗", url: "https://a.com/1", snippet: "乱序执行窗的介绍与解码", engines: ["bing"] }], "乱序执行窗口 解码器");
+  assert.ok(relevance("乱序执行窗口 解码器", "乱序执行窗 乱序执行窗的介绍与解码") >= 0.2, "均值分本身是够的");
+  assert.equal(sneaky.results.length, 0);
+});
+
+test("fullTermHits：只数整词命中的查询词", () => {
+  assert.equal(fullTermHits("Cortex-X1 解码器 5宽度", "arm cortex-x1 的解码器"), 2);
+  assert.equal(fullTermHits("骁龙865 A77", "骁（汉语汉字）"), 0);
+  assert.equal(fullTermHits("", "x"), 0);
+});
