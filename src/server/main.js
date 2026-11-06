@@ -7,7 +7,7 @@ import { createStore } from "./store.js";
 import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
-import { createSearch } from "./search.js";
+import { createSearch, createSearchChain } from "./search.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -101,15 +101,22 @@ async function runServer({ dataDir: dir, port: listenPort }) {
     log: (...parts) => console.error(...parts),
   });
   const clock = makeDatasetClock(store);
-  // 检索：SEARCH_PROVIDER=searxng(默认)|bocha|none；SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY
-  const providerName = String(process.env.SEARCH_PROVIDER ?? "searxng").toLowerCase();
-  const search = providerName === "none"
-    ? null
-    : createSearch({
-        provider: providerName === "bocha" ? "bocha" : "searxng",
-        baseUrl: process.env.SEARXNG_URL || undefined,
-        cachePath: join(dir, "search-cache.jsonl"),
-      });
+  // 检索：SEARCH_PROVIDER=auto(默认)|bocha|searxng|none。
+  //   auto：设置了 BOCHA_API_KEY → 博查为主、本机 SearXNG 兜底（两边覆盖互补）；没设 → 只用 SearXNG。
+  //   SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY。各服务商的缓存与额度分开存，互不混算。
+  const makeSearch = (name) =>
+    createSearch({
+      provider: name,
+      baseUrl: name === "searxng" ? process.env.SEARXNG_URL || undefined : undefined,
+      cachePath: join(dir, name === "bocha" ? "search-cache-bocha.jsonl" : "search-cache.jsonl"),
+    });
+  const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
+  const search =
+    choice === "none" ? null
+    : choice === "bocha" ? makeSearch("bocha")
+    : choice === "searxng" ? makeSearch("searxng")
+    : process.env.BOCHA_API_KEY ? createSearchChain([makeSearch("bocha"), makeSearch("searxng")])
+    : makeSearch("searxng");
   const verifier = createVerifier({ store, ai, search, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const app = createApp({
     store,

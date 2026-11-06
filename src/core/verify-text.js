@@ -25,6 +25,10 @@ const SEARCH_DETAIL = {
   engines_unresponsive: "部分检索引擎暂时无响应，未能完成检索。",
   timeout: "检索超时，未能检索。",
   disabled: "未启用检索，未能核验。",
+  auth_failed: "检索服务的密钥无效，未能检索。",
+  quota_exhausted: "检索服务余额不足，未能检索。",
+  rate_limited: "检索请求过于频繁，暂时未能检索。",
+  upstream_error: "检索服务暂时出错，未能检索。",
   bad_query: "没有可用的检索词，未能检索。",
 };
 

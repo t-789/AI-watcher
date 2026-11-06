@@ -300,13 +300,18 @@ test("博查：没有 key → disabled，不发请求；有 key → POST 带 Bea
   assert.equal((await bare.search("q")).results.length, 1, "不带 data 包装也能解析");
 });
 
-test("博查的最小间隔是 1 秒（免费档 1 QPS）", async () => {
+test("博查的最小间隔：默认 500ms（累计充值 ¥10 起 5 QPS）；免费档 1 QPS 时可通过 minIntervalMs 调回 1 秒", async () => {
   const f = searxFetch((u, n) => ok({ webPages: { value: [{ name: "t q" + n, url: "https://a.com/" + n, snippet: "q" + n }] } }));
   const time = fakeTime();
   const s = createSearch({ provider: "bocha", fetchImpl: f, apiKey: "k", now: time.nowFn, sleep: time.sleep });
   await s.search("q1");
   await s.search("q2");
-  assert.deepEqual(time.sleeps, [1000]);
+  assert.deepEqual(time.sleeps, [500]);
+  const t2 = fakeTime();
+  const free = createSearch({ provider: "bocha", fetchImpl: f, apiKey: "k", now: t2.nowFn, sleep: t2.sleep, minIntervalMs: 1000 });
+  await free.search("q3");
+  await free.search("q4");
+  assert.deepEqual(t2.sleeps, [1000]);
 });
 
 test("status 如实报告额度、熔断与计数，且不含 key", async () => {
@@ -346,4 +351,179 @@ test("fullTermHits：只数整词命中的查询词", () => {
   assert.equal(fullTermHits("Cortex-X1 解码器 5宽度", "arm cortex-x1 的解码器"), 2);
   assert.equal(fullTermHits("骁龙865 A77", "骁（汉语汉字）"), 0);
   assert.equal(fullTermHits("", "x"), 0);
+});
+
+// ---- 博查官方错误码（docs/Bocha.md §七）与服务商级熔断 ----
+import { createSearchChain } from "../../src/server/search.js";
+
+const bochaOk = (n = 1, q = "q") => ok({ code: 200, data: { webPages: { value: Array.from({ length: n }, (_, i) => ({ name: q + " 标题" + i, url: "https://site" + i + ".com/p" + n, snippet: q + " 摘要内容" + i, summary: q + " 摘要内容" + i, siteName: "站点", datePublished: "2026-09-24T10:00:00+08:00" })) } } });
+const httpErr = (status, message) => ({ ok: false, status, json: async () => ({ code: String(status), message, log_id: "x" }) });
+function bocha(fetchImpl, extra = {}) {
+  const time = fakeTime();
+  return { search: createSearch({ provider: "bocha", fetchImpl, apiKey: "sk-test", now: time.nowFn, sleep: time.sleep, ...extra }), time };
+}
+
+test("博查错误码映射：401→auth_failed、403(余额不足)→quota_exhausted、429→rate_limited、500→upstream_error", async () => {
+  for (const [status, reason] of [[401, "auth_failed"], [403, "quota_exhausted"], [429, "rate_limited"], [500, "upstream_error"]]) {
+    const f = searxFetch(() => httpErr(status, "x"));
+    const { search } = bocha(f);
+    const out = await search.search("q " + status);
+    assert.equal(out.ok, false, String(status));
+    assert.equal(out.notes.reason, reason, String(status));
+  }
+});
+
+test("博查：HTTP 200 但响应体 code 非 200（官方错误体 code 是字符串）也按错误码处理", async () => {
+  const f = searxFetch(() => ok({ code: "403", message: "You do not have enough money", log_id: "x" }));
+  const { search } = bocha(f);
+  assert.equal((await search.search("q")).notes.reason, "quota_exhausted");
+  assert.equal(search.status().failures, 1);
+});
+
+test("服务商级熔断：余额不足/密钥无效后 1 小时内不再请求；频率超限只停 1 分钟；到期自动恢复", async () => {
+  let call = 0;
+  const f = searxFetch(() => (++call === 1 ? httpErr(403, "money") : bochaOk(1, "q")));
+  const { search, time } = bocha(f);
+  assert.equal((await search.search("q1")).notes.reason, "quota_exhausted");
+  const again = await search.search("q2");
+  assert.equal(again.notes.reason, "quota_exhausted", "熔断中直接返回原因");
+  assert.equal(f.calls.length, 1, "熔断期间没有再发请求");
+  assert.equal(search.status().blocked.reason, "quota_exhausted");
+  time.now += 61 * 60 * 1000;
+  assert.equal((await search.search("q3")).ok, true, "1 小时后恢复");
+  assert.equal(search.status().blocked, null);
+
+  let n = 0;
+  const f2 = searxFetch(() => (++n === 1 ? httpErr(429, "limit") : bochaOk(1, "q")));
+  const r = bocha(f2);
+  await r.search.search("a");
+  r.time.now += 61 * 1000;
+  assert.equal((await r.search.search("b")).ok, true, "频率超限只熔断 1 分钟");
+});
+
+test("博查：日期用 datePublished 的日历日（官方说明 dateLastCrawled 的 Z 有误导）；用 summary 作摘要；请求体字段符合官方文档", async () => {
+  const f = searxFetch(() => ok({ code: 200, data: { webPages: { value: [{ name: "t q", url: "https://a.com/1", snippet: "短 q", summary: "更完整的摘要 q", siteName: "A", datePublished: "2025-02-23T08:18:30+08:00", dateLastCrawled: "2025-02-22T23:59:00Z" }] } } }));
+  const { search } = bocha(f);
+  const out = await search.search("q");
+  assert.equal(out.results[0].published_at, "2025-02-23");
+  assert.equal(out.results[0].snippet, "更完整的摘要 q");
+  const body = JSON.parse(f.calls[0].init.body);
+  assert.deepEqual(Object.keys(body).sort(), ["count", "freshness", "query", "summary"]);
+  assert.equal(body.freshness, "noLimit");
+  assert.equal(body.summary, true);
+  assert.ok(body.count >= 1 && body.count <= 50);
+});
+
+test("博查与 SearXNG 的额度、缓存相互独立：各自默认额度不同", () => {
+  const b = createSearch({ provider: "bocha", fetchImpl: searxFetch(() => bochaOk()), apiKey: "k" });
+  const s = createSearch({ provider: "searxng", fetchImpl: searxFetch(() => sx([])) });
+  assert.equal(b.status().budget.limit, 100);
+  assert.equal(s.status().budget.limit, 50);
+});
+
+// ---- 备用链 ----
+function chainOf({ bochaFetch, searxFetchImpl, bochaKey = "k" }) {
+  const time = fakeTime();
+  const mk = (provider, fetchImpl, extra = {}) => createSearch({ provider, fetchImpl, now: time.nowFn, sleep: time.sleep, ...extra });
+  const primary = mk("bocha", bochaFetch, { apiKey: bochaKey });
+  const fallback = mk("searxng", searxFetchImpl);
+  return { chain: createSearchChain([primary, fallback]), primary, fallback, time };
+}
+
+test("备用链：主服务商有结果就不碰兜底", async () => {
+  const bf = searxFetch(() => bochaOk(2, "q"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  const out = await chain.search("q");
+  assert.equal(out.ok, true);
+  assert.equal(out.provider, "bocha");
+  assert.equal(out.notes.fallback, false);
+  assert.equal(sf.calls.length, 0);
+});
+
+test("备用链：主服务商失败（余额不足 / 限流 / 不可达）→ 自动用兜底，并记录尝试过程", async () => {
+  for (const status of [403, 429, 500]) {
+    const sf = searxFetch(() => sx([row("兜底结果 q", "https://x.com/1", "q")]));
+    const { chain } = chainOf({ bochaFetch: searxFetch(() => httpErr(status, "x")), searxFetchImpl: sf });
+    const out = await chain.search("q");
+    assert.equal(out.ok, true, String(status));
+    assert.equal(out.provider, "searxng");
+    assert.equal(out.notes.fallback, true);
+    assert.deepEqual(out.notes.attempts.map((a) => [a.provider, a.ok]), [["bocha", false], ["searxng", true]]);
+  }
+});
+
+test("备用链：主服务商成功但过滤后 0 条（两边覆盖互补）→ 也转兜底；真机样本：博查搜不到的 Cortex-X1 查询", async () => {
+  const irrelevant = ok({ code: 200, data: { webPages: { value: [{ name: "乱序执行文档资源-CSDN文库", url: "https://download.csdn.net/1", snippet: "喵V64 MeowV64是可综合和可配置的超标量RISC-V CPU", summary: "喵V64 MeowV64是可综合和可配置的超标量RISC-V CPU", siteName: "CSDN", datePublished: "2024-01-01T00:00:00+08:00" }] } } });
+  const sf = searxFetch(() => sx([row("ARM Cortex-X1 - 维基百科", "https://zh.wikipedia.org/wiki/X1", "乱序执行窗口大小为224位，Cortex-X1 拥有5条超标量", ["bing"])]));
+  const { chain } = chainOf({ bochaFetch: searxFetch(() => irrelevant), searxFetchImpl: sf });
+  const out = await chain.search("Cortex-X1 ROB 160 224 乱序执行窗口");
+  assert.equal(out.provider, "searxng");
+  assert.equal(out.results[0].site, "wikipedia.org");
+  assert.equal(out.notes.attempts[0].results, 0);
+});
+
+test("备用链：没配博查 key（disabled）直接走兜底，不发博查请求", async () => {
+  const bf = searxFetch(() => bochaOk(1, "q"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf, bochaKey: "" });
+  const out = await chain.search("q");
+  assert.equal(out.provider, "searxng");
+  assert.equal(bf.calls.length, 0);
+  assert.equal(chain.mode, "live");
+});
+
+test("备用链：都失败 → ok:false，报最需要人处理的原因（博查余额不足优先于兜底的 unreachable），attempts 完整", async () => {
+  const { chain } = chainOf({ bochaFetch: searxFetch(() => httpErr(403, "money")), searxFetchImpl: async () => { throw new Error("ECONNREFUSED"); } });
+  const out = await chain.search("q");
+  assert.equal(out.ok, false);
+  assert.equal(out.notes.reason, "quota_exhausted");
+  assert.deepEqual(out.notes.attempts.map((a) => a.reason), ["quota_exhausted", "unreachable"]);
+});
+
+test("备用链：两边都成功但都没可用结果 → ok:true 空结果，并把引擎无响应等信息带出去（交给上层判断是不是『没搜成』）", async () => {
+  const empty = ok({ code: 200, data: { webPages: { value: [] } } });
+  const sf = searxFetch(() => sx([], [["bing", "HTTP connection error"]]));
+  const { chain } = chainOf({ bochaFetch: searxFetch(() => empty), searxFetchImpl: sf });
+  const out = await chain.search("q");
+  assert.equal(out.ok, true);
+  assert.deepEqual(out.results, []);
+  assert.deepEqual(out.notes.unresponsive_engines.map((u) => u.engine), ["bing"]);
+});
+
+test("备用链：不合格的查询不会换服务商重试；status 汇总各服务商（不含 key）；单个服务商时直接返回它本身", async () => {
+  const bf = searxFetch(() => bochaOk());
+  const sf = searxFetch(() => sx([]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  assert.equal((await chain.search("   ")).notes.reason, "bad_query");
+  assert.equal(bf.calls.length + sf.calls.length, 0);
+  const st = chain.status();
+  assert.equal(st.provider, "bocha>searxng");
+  assert.deepEqual(st.providers.map((p) => p.provider), ["bocha", "searxng"]);
+  assert.equal(JSON.stringify(st).includes("sk-"), false);
+  const only = createSearch({ provider: "searxng", fetchImpl: sf });
+  assert.equal(createSearchChain([only]), only);
+  assert.throws(() => createSearchChain([]), /at least one/);
+});
+
+test("博查长摘要：默认保留到 600 字（不再截到 200 字），样式清洗与空白折叠仍生效", async () => {
+  const body = "原生 180Hz 刷新率。".repeat(80); // 约 720 字
+  const f = searxFetch(() => ok({ code: 200, data: { webPages: { value: [{ name: "标题 180Hz", url: "https://a.com/1", snippet: "短摘要", summary: body, siteName: "A", datePublished: "2026-09-24T10:00:00+08:00" }] } } }));
+  const { search } = bocha(f);
+  const out = await search.search("180Hz");
+  assert.equal([...out.results[0].snippet].length, 600);
+});
+
+test("备用链 only 选项：只问指定的服务商，不动其它家；providerNames 暴露顺序", async () => {
+  const bf = searxFetch(() => bochaOk(1, "q"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  assert.deepEqual(chain.providerNames, ["bocha", "searxng"]);
+  const out = await chain.search("q", { only: ["searxng"] });
+  assert.equal(out.provider, "searxng");
+  assert.deepEqual(out.notes.attempts.map((a) => a.provider), ["searxng"]);
+  assert.equal(bf.calls.length, 0);
+  assert.equal(sf.calls.length, 1);
+  const none = await chain.search("q2", { only: ["nonexistent"] });
+  assert.equal(none.ok, false);
 });

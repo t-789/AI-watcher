@@ -291,3 +291,111 @@ test("store：核验结论按 (content_id, claim_text) 更新而不是重复；�
   assert.deepEqual(got.map((v) => [v.claim.text, v.verdict]), [["先", "undetermined"], ["后", "contradicted"]]);
   assert.deepEqual(got[1].nested, { a: [1, 2] });
 });
+
+// ---- 结论不确定时补问另一家服务商（两家覆盖互补，见 docs/PLAN-VERIFY.md「博查与备用链」）----
+// 假备用链：不带 only 时只问博查；带 only 时问指定的家。记录每次调用。
+function fakeChain(handlers) {
+  const calls = [];
+  return {
+    calls,
+    provider: "bocha>searxng",
+    providerNames: ["bocha", "searxng"],
+    mode: "live",
+    status: () => ({ mode: "live", provider: "bocha>searxng", reason: null, budget: { day: "2026-11-06", used: calls.length, limit: 50 } }),
+    search: async (q, options = {}) => {
+      const names = options.only ?? ["bocha"];
+      calls.push({ q, only: options.only ?? null });
+      const name = names[0];
+      const out = handlers[name](q);
+      return { ...out, provider: name, notes: { ...out.notes, attempts: [{ provider: name, ok: out.ok, results: out.results?.length ?? 0 }] } };
+    },
+  };
+}
+const res = (items) => ({ ok: true, query: "q", results: items, notes: { from_cache: false, fetched_at: T0, unresponsive_engines: [], dropped: {} } });
+const BOCHA_JUNK = () => res([
+  R("门户甲：电视选购指南与价格", "https://www.sina.com.cn/a", "各种电视的选购建议与价格走势，与具体参数无关的泛泛介绍内容", "sina.com.cn"),
+  R("门户乙：2026 年电视市场回顾", "https://www.sohu.com/b", "全年电视出货量与品牌格局的回顾分析，没有提到任何具体型号", "sohu.com"),
+]);
+const SEARX_FACTS = () => res([
+  R("新华网：小米电视 S Pro 参数披露", "https://www.xinhuanet.com/c", "官方披露的详细参数包括控色分区数量与刷新率等关键指标说明", "xinhuanet.com"),
+  R("IT之家：小米电视 S Pro 上手评测", "https://www.ithome.com/d", "上手体验与实测数据，包含背光分区与峰值亮度的测试结果记录", "ithome.com"),
+]);
+const oneClaim = [{ text: "新款标称3744个控色分区", kind: "number", source: "transcript", t: 107.4, query: "小米电视 3744 控色分区" }];
+
+test("补问：博查的结果都与断言无关 → 结论 no_relevant → 补问 SearXNG，合并后重判；记录来源与补问过程", async (t) => {
+  const search = fakeChain({ bocha: BOCHA_JUNK, searxng: SEARX_FACTS });
+  const ai = fakeAI({ claims: oneClaim, stanceFor: (c, s) => (["xinhuanet.com", "ithome.com"].includes(s.site) ? "support" : "irrelevant") });
+  const h = await harness({ search, ai });
+  t.after(() => h.close());
+  await post(h);
+  const v = (await settled(h)).claims[0].verification;
+  assert.equal(v.verdict, "consistent", "补问后拿到 2 个独立支持");
+  assert.deepEqual(search.calls, [{ q: "小米电视 3744 控色分区", only: null }, { q: "小米电视 3744 控色分区", only: ["searxng"] }]);
+  assert.equal(ai.calls.stances.length, 2, "第一轮 + 合并后的第二轮各判断一次");
+  assert.equal(v.search_provider, "bocha+searxng");
+  assert.deepEqual([v.search_notes.escalation.asked, v.search_notes.escalation.added, v.search_notes.escalation.before_reason], [["searxng"], 2, "no_relevant"]);
+  assert.deepEqual(ai.calls.stances[1].ids.length, 4, "第二轮看到的是合并后的 4 个来源");
+});
+
+test("补问也是确认：博查只有 1 个反驳（conflict_unclear）→ 补问后又有来源反驳 → 才升级成 contradicted", async (t) => {
+  const bochaOne = () => res([R("新华网：参数公告", "https://www.xinhuanet.com/x", "公告中列明的分区数量与视频所说的不同，数量更少一些的说明文字", "xinhuanet.com"), ...BOCHA_JUNK().results]);
+  const search = fakeChain({ bocha: bochaOne, searxng: SEARX_FACTS });
+  const ai = fakeAI({ claims: oneClaim, stanceFor: (c, s) => (["xinhuanet.com", "ithome.com"].includes(s.site) ? "contradict" : "irrelevant") });
+  const h = await harness({ search, ai });
+  t.after(() => h.close());
+  await post(h);
+  const out = await settled(h);
+  // 合并去重后 xinhuanet.com 仍只算 1 个独立来源（同域名），加上 ithome.com 共 2 个有效反驳且含档位 2
+  assert.equal(out.claims[0].verification.verdict, "contradicted");
+  assert.equal(out.popup, 0);
+  assert.equal(search.calls.length, 2);
+});
+
+test("不补问：结论已经确定（consistent / contradicted / partially_off）只检索一次", async (t) => {
+  const search = fakeChain({ bocha: SEARX_FACTS, searxng: () => { throw new Error("不应被调用"); } });
+  const h = await harness({ search, ai: fakeAI({ claims: oneClaim, stanceFor: () => "support" }) });
+  t.after(() => h.close());
+  await post(h);
+  assert.equal((await settled(h)).claims[0].verification.verdict, "consistent");
+  assert.equal(search.calls.length, 1);
+});
+
+test("不补问：备用链已经问过两家（主服务商失败/空 → 兜底已用过），或服务不可用（search_unavailable）", async (t) => {
+  const asked = fakeChain({ bocha: BOCHA_JUNK, searxng: SEARX_FACTS });
+  const original = asked.search;
+  asked.search = async (q, o) => { const out = await original(q, o); return { ...out, notes: { ...out.notes, attempts: [{ provider: "bocha", ok: true, results: 0 }, { provider: "searxng", ok: true, results: 2 }] } }; };
+  const h = await harness({ search: asked, ai: fakeAI({ claims: oneClaim, stanceFor: () => "irrelevant" }) });
+  t.after(() => h.close());
+  await post(h);
+  assert.equal((await settled(h)).claims[0].verification.reason, "no_relevant");
+  assert.equal(asked.calls.length, 1, "两家都问过了，没有可补问的");
+
+  const down = fakeChain({ bocha: (q) => ({ ok: false, query: q, results: [], notes: { reason: "quota_exhausted" } }), searxng: SEARX_FACTS });
+  const h2 = await harness({ search: down, ai: fakeAI({ claims: oneClaim }) });
+  t.after(() => h2.close());
+  await post(h2);
+  assert.equal((await settled(h2)).claims[0].verification.reason, "search_unavailable");
+  assert.equal(down.calls.length, 1, "服务故障不走补问（故障由备用链自己处理）");
+});
+
+test("补问失败或没有结果 → 保留原结论，记录补问情况，不多花一次判断", async (t) => {
+  const search = fakeChain({ bocha: BOCHA_JUNK, searxng: (q) => ({ ok: false, query: q, results: [], notes: { reason: "unreachable" } }) });
+  const ai = fakeAI({ claims: oneClaim, stanceFor: () => "irrelevant" });
+  const h = await harness({ search, ai });
+  t.after(() => h.close());
+  await post(h);
+  const v = (await settled(h)).claims[0].verification;
+  assert.equal(v.reason, "no_relevant");
+  assert.equal(v.search_provider, "bocha");
+  assert.deepEqual([v.search_notes.escalation.added, v.search_notes.escalation.reason], [0, "unreachable"]);
+  assert.equal(ai.calls.stances.length, 1);
+});
+
+test("只有一个检索服务商（没有 providerNames）时不补问", async (t) => {
+  const search = fakeSearch((q) => goodResults(q));
+  const h = await harness({ search, ai: fakeAI({ claims: oneClaim, stanceFor: () => "irrelevant" }) });
+  t.after(() => h.close());
+  await post(h);
+  assert.equal((await settled(h)).claims[0].verification.reason, "no_relevant");
+  assert.equal(search.queries.length, 1);
+});

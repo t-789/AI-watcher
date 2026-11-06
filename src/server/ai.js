@@ -117,10 +117,11 @@ const CLAIM_SYSTEM_PROMPT = [
 
 // ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
-const STANCE_PROMPT_VERSION = "v2";
+const STANCE_PROMPT_VERSION = "v4";
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
+const MAX_STANCE_SNIPPET_CHARS = 600; // 与 SEARCH.snippetMaxChars 同口径：摘要里才有关键事实，别截太短
 const MAX_STANCE_SOURCES = 8;
 
 const STANCE_SYSTEM_PROMPT = [
@@ -130,7 +131,9 @@ const STANCE_SYSTEM_PROMPT = [
   "只根据给出的 title 与 snippet 判断，不要用你自己的知识去判断断言的对错。",
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
   "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
-  "contradict：来源明确陈述了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
+  "contradict：来源针对**同一对象、同一指标**明确给出了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
+  "来源讲的是同一系列里的其它型号、尺寸、规格、版本、年份（例如断言说 85 英寸款的分区数，来源说的是 65 英寸款），不算 contradict，判 irrelevant。",
+  "统计口径或测试条件不同的数字（平均 vs 最高/峰值、含税 vs 不含税、不同软件版本或负载下的测试）不算 contradict，判 irrelevant。",
   "irrelevant：来源没有明确涉及这句话。拿不准的一律判 irrelevant。",
   "support 和 contradict 必须给 quote：逐字复制该来源标题或摘要里支撑你判断的那一段，不得改写；给不出 quote 就判 irrelevant。",
   "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
@@ -366,7 +369,7 @@ export function createAI(options = {}) {
       sources: sources.map((x) => ({
         source_id: x.source_id,
         title: clipText(x.title, 120) ?? "",
-        snippet: clipText(x.snippet, 200) ?? "",
+        snippet: clipText(x.snippet, MAX_STANCE_SNIPPET_CHARS) ?? "",
         site: clipText(x.site, 40) ?? "",
         published_at: typeof x.published_at === "string" ? x.published_at : null,
       })),

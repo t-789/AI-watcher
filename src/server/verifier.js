@@ -9,6 +9,8 @@ import { SEARCH } from "../core/constants.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
+// 这些"不确定"原因值得补问另一家服务商：证据不够，而不是服务故障（故障由备用链自己处理）
+const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant", "single_source", "insufficient_support", "conflict_unclear"]);
 
 export function createVerifier(deps = {}) {
   const store = deps.store;
@@ -66,40 +68,86 @@ export function createVerifier(deps = {}) {
     return final;
   }
 
-  // 单条断言：检索 → 选来源 → 判断立场 → 聚合 → 文案 → 落库
-  async function verifyClaim(contentId, claim, ctx) {
-    const found = search ? await search.search(claim.query) : { ok: false, notes: { reason: "disabled" } };
-    const t = now();
-    let verdict;
-    let model = null;
-    let notes = null;
+  // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
+  async function evaluate(claim, found, t) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
     if (!found.ok || enginesDown) {
       const reason = enginesDown ? "engines_unresponsive" : found.notes?.reason ?? "unreachable";
-      verdict = aggregateVerdict({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t });
-    } else {
-      const { judged, related, dropped } = selectForJudgement(found.results, claim);
-      let judgeOk = true;
-      let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
-      if (judged.length) {
-        const out = await ai.judgeStances({ claim, sources: judged });
-        model = out.model ?? null;
-        if (out.degraded) judgeOk = false;
-        else {
-          const byId = new Map(out.stances.map((s) => [s.source_id, s]));
-          withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
+      return { verdict: aggregateVerdict({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: null };
+    }
+    const { judged, related, dropped } = selectForJudgement(found.results, claim);
+    let model = null;
+    let judgeOk = true;
+    let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
+    if (judged.length) {
+      const out = await ai.judgeStances({ claim, sources: judged });
+      model = out.model ?? null;
+      if (out.degraded) judgeOk = false;
+      else {
+        const byId = new Map(out.stances.map((s) => [s.source_id, s]));
+        withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
+      }
+    }
+    const verdict = aggregateVerdict({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
+    const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, attempts: found.notes?.attempts ?? null };
+    return { verdict, model, notes };
+  }
+
+  // 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前
+  function mergeResults(a, b) {
+    const seen = new Set();
+    const out = [];
+    for (const r of [...(a ?? []), ...(b ?? [])]) {
+      let key = r?.url ?? "";
+      try {
+        const u = new URL(key);
+        key = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "");
+      } catch {
+        // 非法 URL 交给 selectForJudgement 去丢弃
+      }
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(r);
+    }
+    return out;
+  }
+
+  // 单条断言：检索 → 评估 →（结论不确定且还有没问过的服务商时）补问一次、合并重判 → 文案 → 落库
+  async function verifyClaim(contentId, claim, ctx) {
+    const found = search ? await search.search(claim.query) : { ok: false, notes: { reason: "disabled" } };
+    const t = now();
+    let { verdict, model, notes } = await evaluate(claim, found, t);
+    let provider = found.provider ?? search?.provider ?? null; // 备用链里是实际给出结果的那一家
+    let escalation = null;
+
+    // 两家覆盖互补（真机：「3744 控色分区」只有 SearXNG 搜得到印证页，「Cortex-X1」只有 SearXNG 搜得到维基百科）。
+    // 只有在结论**不确定**时才补问另一家：多花这些断言的一次检索与一次判断，换更完整的证据。
+    if (verdict.verdict === "undetermined" && ESCALATE_REASONS.has(verdict.reason) && Array.isArray(search?.providerNames) && found.ok) {
+      const asked = (found.notes?.attempts ?? [{ provider: found.provider }]).map((a) => a.provider);
+      const remaining = search.providerNames.filter((name) => !asked.includes(name));
+      if (remaining.length) {
+        const alt = await search.search(claim.query, { only: remaining });
+        if (alt.ok && alt.results.length > 0) {
+          const merged = { ...found, results: mergeResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
+          const beforeReason = verdict.reason;
+          const second = await evaluate(claim, merged, now());
+          verdict = second.verdict;
+          model = second.model ?? model;
+          notes = second.notes;
+          provider = [provider, alt.provider].filter(Boolean).join("+");
+          escalation = { from: found.provider ?? null, asked: remaining, added: alt.results.length, before_reason: beforeReason };
+        } else {
+          escalation = { from: found.provider ?? null, asked: remaining, added: 0, reason: alt.ok ? "no_results" : alt.notes?.reason ?? "failed" };
         }
       }
-      const checkedAt = found.notes?.fetched_at ?? t;
-      verdict = aggregateVerdict({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt });
-      notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped } };
     }
+
     verdict.text = renderVerdict(verdict, { basis: ctx.basis, coverage: ctx.coverage });
     verdict.model = model;
-    verdict.search_provider = search?.provider ?? null;
-    verdict.search_notes = notes;
+    verdict.search_provider = provider;
+    verdict.search_notes = notes ? { ...notes, escalation } : escalation ? { escalation } : null;
     store.upsertVerification({
       content_id: contentId,
       claim_text: claim.text,
@@ -162,5 +210,7 @@ export function createVerifier(deps = {}) {
 function searchStatus(search) {
   if (!search || typeof search.status !== "function") return { mode: "disabled" };
   const st = search.status();
-  return { mode: st.mode, provider: st.provider, reason: st.reason ?? null, budget: st.budget };
+  const out = { mode: st.mode, provider: st.provider, reason: st.reason ?? null, budget: st.budget };
+  if (Array.isArray(st.providers)) out.providers = st.providers.map((p) => ({ provider: p.provider, mode: p.mode, reason: p.reason ?? null, budget: p.budget, blocked: p.blocked ?? null }));
+  return out;
 }

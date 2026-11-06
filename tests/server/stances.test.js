@@ -158,3 +158,34 @@ test("立场判断提示词：明确要求「印证全部关键事实」，只�
   assert.match(system, /只印证了断言的一部分/);
   assert.match(system, /不要用你自己的知识/);
 });
+
+test("立场判断提示词 v3：同一系列的其它型号/尺寸/版本不算反驳（真机误判样本：65 英寸款 2160 分区 vs 断言 3744 分区）", async () => {
+  const f = recordingFetch(GOOD);
+  await createAI({ apiKey: "k", fetchImpl: f }).judgeStances({ claim: CLAIM, sources: SOURCES });
+  const system = f.calls[0].messages[0].content;
+  assert.match(system, /同一对象、同一指标/);
+  assert.match(system, /其它型号、尺寸、规格、版本/);
+});
+
+test("发给模型的来源摘要最多 600 字（博查 summary 平均 568 字，截到 200 会丢掉大部分证据）；标题仍限 120 字", async () => {
+  const f = recordingFetch(GOOD);
+  const long = { ...SOURCES[0], title: "标".repeat(300), snippet: "字".repeat(900) };
+  await createAI({ apiKey: "k", fetchImpl: f }).judgeStances({ claim: CLAIM, sources: [long] });
+  const user = JSON.parse(f.calls[0].messages[1].content);
+  assert.equal([...user.sources[0].snippet].length, 600);
+  assert.equal([...user.sources[0].title].length, 120);
+});
+
+test("quote 只要出现在被发送的 600 字内即可采信；落在被截掉部分的引文不采信（与模型实际看到的一致）", () => {
+  const sourcesSent = [{ source_id: "s1", title: "T", snippet: "前面的内容 " + "x".repeat(10) + " 原生4K 180Hz 在这里" }];
+  assert.equal(validateStances([{ source_id: "s1", stance: "support", quote: "原生4K 180Hz" }], sourcesSent)[0].stance, "support");
+  assert.equal(validateStances([{ source_id: "s1", stance: "support", quote: "不在摘要里的话" }], sourcesSent)[0].stance, "irrelevant");
+});
+
+test("立场判断提示词 v4：统计口径不同（平均 vs 最高）不算反驳（真机误判样本：平均 76 tokens/s vs 来源「每秒最高 75 个词」）", async () => {
+  const f = recordingFetch(GOOD);
+  await createAI({ apiKey: "k", fetchImpl: f }).judgeStances({ claim: CLAIM, sources: SOURCES });
+  const system = f.calls[0].messages[0].content;
+  assert.match(system, /平均 vs 最高/);
+  assert.match(system, /统计口径或测试条件不同/);
+});

@@ -24,7 +24,7 @@ export function createSearch(options = {}) {
   const limits = {
     timeoutMs: options.timeoutMs ?? SEARCH.timeoutMs,
     minIntervalMs: options.minIntervalMs ?? SEARCH.minIntervalMs[provider],
-    dailyBudget: options.dailyBudget ?? SEARCH.dailyBudget,
+    dailyBudget: options.dailyBudget ?? SEARCH.dailyBudget[provider],
     cacheTtlMs: options.cacheTtlMs ?? SEARCH.cacheTtlMs,
     maxResults: options.maxResults ?? SEARCH.maxResults,
     minRelevance: options.minRelevance ?? SEARCH.minRelevance,
@@ -56,6 +56,7 @@ export function createSearch(options = {}) {
   const usage = new Map(); // "YYYY-MM-DD" -> 次数
   loadState(cachePath, cache, usage);
   const suspended = new Map(); // engine -> 解除时间戳
+  let blocked = null; // 服务商级熔断 { reason, until }：密钥无效/余额不足/频率超限后一段时间内不再请求
   const inflight = new Map(); // key -> Promise（同一查询并发只发一次）
   let tail = Promise.resolve(); // 串行队列
   let lastRequestAt = 0;
@@ -95,12 +96,30 @@ export function createSearch(options = {}) {
 
   async function fetchJson(url, init) {
     const response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(limits.timeoutMs) });
-    if (!response.ok) throw new Error("upstream " + response.status);
+    if (!response.ok) {
+      const error = new Error("upstream " + response.status);
+      error.status = response.status;
+      throw error;
+    }
     return response.json();
+  }
+
+  // 失败原因分类。博查官方错误码（docs/Bocha.md §七）：401 密钥无效 / 403 余额不足 / 429 频率超限 / 400、500 其它。
+  // SearXNG 的非 2xx 一律算 unreachable（它没有这种语义）。
+  function failureReason(error) {
+    if (error?.name === "TimeoutError") return "timeout";
+    if (provider !== "bocha") return "unreachable";
+    const status = Number(error?.status ?? error?.code);
+    if (status === 401) return "auth_failed";
+    if (status === 403) return "quota_exhausted";
+    if (status === 429) return "rate_limited";
+    if (status >= 500 || status === 400) return "upstream_error";
+    return "unreachable";
   }
 
   // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封
   async function runLive(query) {
+    if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason }; // 熔断中：不再请求
     if (usedToday() >= limits.dailyBudget) {
       counters.budget_blocked += 1;
       return { ok: false, reason: "budget_exhausted" };
@@ -122,6 +141,12 @@ export function createSearch(options = {}) {
           headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
           body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
         });
+        // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
+        if (body?.code !== undefined && Number(body.code) !== 200) {
+          const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
+          error.status = Number(body.code);
+          throw error;
+        }
         raw = parseBocha(body);
       } else {
         const params = new URLSearchParams({ q: query, format: "json", language: "zh-CN" });
@@ -131,7 +156,10 @@ export function createSearch(options = {}) {
       }
     } catch (error) {
       counters.failures += 1;
-      return { ok: false, reason: error?.name === "TimeoutError" ? "timeout" : "unreachable" };
+      const reason = failureReason(error);
+      const ms = SEARCH.providerBlockMs[reason];
+      if (ms) blocked = { reason, until: now() + ms };
+      return { ok: false, reason };
     }
     return { ok: true, raw };
   }
@@ -185,10 +213,63 @@ export function createSearch(options = {}) {
       reason: disabledReason,
       budget: { day: dayKey(), used: usedToday(), limit: limits.dailyBudget },
       suspended: suspendedList(),
+      blocked: blocked && blocked.until > now() ? { ...blocked } : null,
       engines,
       ...counters,
       cached: cache.size,
     }),
+  };
+}
+
+// 失败原因里最需要人去处理的，按优先级排
+const ACTIONABLE = ["quota_exhausted", "auth_failed", "budget_exhausted", "rate_limited"];
+
+// ---- 备用链：按顺序尝试多个服务商，第一个「成功且有可用结果」的胜出 ----
+// 典型用法：博查（稳定、付费）为主，本机 SearXNG（免费、易被封）兜底。
+// 触发兜底的情形：主服务商失败（余额不足/限流/不可达/未配置/当日额度用完）或检索成功但过滤后 0 条（两边覆盖的内容互补）。
+// 对外接口与 createSearch 一致（provider / mode / search / status），所以 verifier 无需关心背后是几个。
+export function createSearchChain(providers) {
+  const list = (Array.isArray(providers) ? providers : []).filter(Boolean);
+  if (!list.length) throw new TypeError("createSearchChain requires at least one provider");
+  if (list.length === 1) return list[0];
+  const label = list.map((p) => p.provider).join(">");
+
+  // options.only：只问这几家（核验里"结论不确定时补问另一家"用）。缺省按顺序问全部，第一个有可用结果的胜出。
+  async function search(query, options = {}) {
+    const targets = Array.isArray(options?.only) ? list.filter((p) => options.only.includes(p.provider)) : list;
+    const attempts = [];
+    let emptyOk = null; // 成功但没有可用结果的那次（可能是引擎无响应，需要把 notes 带出去）
+    const failures = [];
+    for (const p of targets) {
+      if (p.mode === "disabled") {
+        attempts.push({ provider: p.provider, ok: false, reason: p.status().reason ?? "disabled", results: 0 });
+        continue;
+      }
+      const out = await p.search(query);
+      attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true });
+      if (out.ok && out.results.length > 0) return { ...out, provider: p.provider, notes: { ...out.notes, attempts, fallback: attempts.length > 1 } };
+      if (out.ok) emptyOk = out;
+      else if (out.notes?.reason !== "bad_query") failures.push(out);
+      if (!out.ok && out.notes?.reason === "bad_query") break; // 查询本身不合格，换服务商也没用
+    }
+    if (emptyOk) return { ...emptyOk, notes: { ...emptyOk.notes, attempts } };
+    // 都失败时报「最需要人处理」的原因（如博查余额不足），而不是简单取最后一个
+    const pick = ACTIONABLE.map((r) => failures.find((f) => f.notes?.reason === r)).find(Boolean) ?? failures.at(-1) ?? null;
+    return { ok: false, provider: label, mode: pick?.mode ?? "disabled", query, results: [], notes: { ...(pick?.notes ?? {}), reason: pick?.notes?.reason ?? attempts.at(-1)?.reason ?? "disabled", attempts } };
+  }
+
+  return {
+    provider: label,
+    providerNames: list.map((p) => p.provider),
+    get mode() {
+      return list.some((p) => p.mode === "live") ? "live" : "disabled";
+    },
+    search,
+    status: () => {
+      const sts = list.map((p) => p.status());
+      const live = sts.some((st) => st.mode === "live");
+      return { provider: label, mode: live ? "live" : "disabled", reason: live ? null : sts[0]?.reason ?? null, budget: sts[0].budget, providers: sts };
+    },
   };
 }
 
@@ -202,7 +283,8 @@ function parseSearxng(body) {
   return { results, unresponsive: body?.unresponsive_engines ?? [] };
 }
 
-// 字段按第三方文档写（webPages.value[]，可能外包一层 data）；没有真 key 验证过，见 docs/IDEAS.md
+// 官方文档 docs/Bocha.md：data.webPages.value[]，字段 name/url/snippet/summary/siteName/datePublished。
+// 注意：dateLastCrawled 其实是发布时间且带误导性的 Z，必须用 datePublished（官方文档明说）。已用真 key 验证（2026-11-06）。
 function parseBocha(body) {
   const list = body?.data?.webPages?.value ?? body?.webPages?.value ?? [];
   const results = [];

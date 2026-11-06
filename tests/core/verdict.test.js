@@ -115,7 +115,7 @@ const allVerdicts = () => {
   out.push(run(base));
   out.push(run([...base, src("sina.cn", 3, "support")]));
   out.push(run([src("sina.cn", 3, "support"), src("ithome.com", 3, "support", { published_at: "2020-01-01" })]));
-  for (const reason of ["budget_exhausted", "all_engines_suspended", "unreachable", "timeout", "disabled", "bad_query"]) out.push(run([], { search: { ok: false, reason } }));
+  for (const reason of ["budget_exhausted", "all_engines_suspended", "unreachable", "timeout", "disabled", "bad_query", "engines_unresponsive", "auth_failed", "quota_exhausted", "rate_limited", "upstream_error"]) out.push(run([], { search: { ok: false, reason } }));
   out.push(run([]), run([], { related: [{ title: "t", url: "https://zhihu.com/1", site: "zhihu.com", tier: 4 }] }));
   out.push(run([src("sina.cn", 3, "irrelevant")]), run([src("sina.cn", 3, "contradict")]), run([src("sina.cn", 3, "support")]), run([src("a.com", 3, "support")], { judgeOk: false }));
   out.push(run([src("a.com", 3, "support"), src("b.com", 3, "support")], { thresholds: { minIndependentSupport: 3 } }));

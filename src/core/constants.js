@@ -157,11 +157,15 @@ export const VENDOR_SITES = {
 // 这些数字全是实测踩坑后的设计参数：限速管的是「对外」请求，SearXNG 自带的 limiter 管不了。
 export const SEARCH = {
   timeoutMs: 8000,
-  minIntervalMs: { searxng: 3000, bocha: 1000 }, // 博查免费档 1 QPS / 30 QPM / 1000 次每天
-  dailyBudget: 50,
+  // 博查按累计充值分档限速（docs/IDEAS.md §3）：免费档 1 QPS / 30 QPM / 1000 次每天；累计充值 ¥10 起 5 QPS / 200 QPM / 10000 次每天
+  minIntervalMs: { searxng: 3000, bocha: 500 },
+  dailyBudget: { searxng: 50, bocha: 100 }, // 我们自己的成本闸门：博查约 ¥0.036/次，100 次 ≈ ¥3.6/天
+  // 服务商级熔断（博查官方错误码，docs/Bocha.md §七）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟
+  providerBlockMs: { auth_failed: 60 * 60 * 1000, quota_exhausted: 60 * 60 * 1000, rate_limited: 60 * 1000 },
   cacheTtlMs: 3 * DAY_MS,
   maxResults: 8,
-  snippetMaxChars: 200,
+  // 博查的 snippet 只有 100 字而 summary 平均 568 字（实测 28 条）：截到 200 字会丢掉约 65% 的证据，所以放到 600
+  snippetMaxChars: 600,
   minRelevance: 0.2, // 查询词与标题+摘要的重合度低于它的结果丢弃（真机：相关页在长查询下常只有 0.25，垃圾页 ≤0.12）
   minFullTerms: 1, // 且至少要有这么多个查询词在标题+摘要里整词命中（挡住只靠"部分字符重合"蒙混过关的词条）
   maxQueryChars: 80,
