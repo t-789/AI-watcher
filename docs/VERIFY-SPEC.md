@@ -68,7 +68,7 @@
 ## 5. 检索（已实现，`src/server/search.js`）
 
 - 每条断言 1 次检索，查询词用断言的 `query` 字段（**不带账号、URL、视频标题以外的任何标识**）。一次核验最多 3 次检索。
-- 串行 + 最小间隔、缓存、每日额度（默认 50 次）、引擎熔断、相关度过滤、**不用 Google 系**（细节见 PLAN-VERIFY 与 IDEAS §3.1）。
+- 串行 + 最小间隔、缓存、每日额度、引擎熔断、相关度过滤、**不用 Google 系**（细节见 PLAN-VERIFY 与 IDEAS §3.1）。默认**博查为主、本机 SearXNG 兜底**（主服务商失败或过滤后 0 条时转兜底）；某条断言结论是"证据不够"的 `undetermined` 时，再**补问另一家**并合并去重后重新判断（两家覆盖互补）。
 - 额度用完 / 引擎全被熔断 / 服务不可达 → 该断言直接落 `undetermined`，原因写进 `reason`（`budget_exhausted` / `all_engines_suspended` / `unreachable`），**不假装核验过**。
 
 ## 6. 立场判断（阶段 3，`ai.js` 新增 `judgeStances`）

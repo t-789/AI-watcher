@@ -10,7 +10,7 @@
 一个能在**真实 B 站**上跑通的功能 demo：用户刷视频时，扩展采集"屏幕上看得见的内容"，本地服务做确定性统计 + DeepSeek 打标，右下角悬浮球点开就是**三画像对照**（平台给的 / 你点的 / 你写的目标）＋六条证据式提醒 ＋ 一组"可以点开看看"的推荐。
 
 - 代码：62 个文件，10 次提交，工作区干净。
-- 测试：`npm test` **340 / 340**；扩展静态检查 **17/17**。
+- 测试：`npm test` **364 / 364**；扩展静态检查 **17/17**。
 - 真机验收：`tools/e2e/acceptance.mjs` **21/21**；刷新策略 `refresh-check.mjs` **11/12**；行为门槛补证 `behavior-session.mjs`（10 个视频 → `sample_n=10`、`D(U,P)=0.2427`）。
 - 线上库（用户真实浏览）：243 条内容 / 307 次曝光 / 7 次行为；AI 缓存 217 条（打标按内容哈希复用）。
 
@@ -34,7 +34,7 @@
 | `src/adapters/` | 平台适配器（唯一与平台绑定的一层） | `bilibili/extract.js`（纯函数：`extractHomeFeed/extractSearch/extractVideoPage/canonicalizeUrl/parseCount/parseDuration`）、`replay/generate.js`（固定种子合成日志） |
 | `src/core/` | 分析核心：纯函数、无 I/O、不读时钟 | `ring.js`（手写环形队列+计数表）、`heap.js`（手写小根堆）、`metrics.js`（熵/重复率/距离）、`analyze.js`（`buildSnapshot` 六条规则 + `parseGoalText` + `applyRelaxIntent`）、`recommend.js`（`rankRecommendations`）、`constants.js`（主题表/阈值/权重集中在此） |
 | `src/server/` | 本地服务（零依赖） | `app.js`（`createApp(deps)`，全注入）、`store.js`（`node:sqlite` WAL）、`ai.js`（**唯一** LLM 出口）、`labeler.js`（标注队列 + 叙述缓存 + 建议清洗）、`main.js`（CLI） |
-| `tests/` | 340 条单测 | `core/` 141、`server/` 180、`ext/` 19 |
+| `tests/` | 364 条单测 | `core/` 141、`server/` 204、`ext/` 19 |
 | `tools/` | 验收工具 | `check-extension.mjs`（静态检查）、`e2e/acceptance.mjs`、`e2e/refresh-check.mjs`、`e2e/behavior-session.mjs` |
 | `fixtures/` | 合成回放数据 | `replay-14d.jsonl`（680 曝光，逐字节可复现） |
 

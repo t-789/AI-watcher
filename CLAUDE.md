@@ -38,7 +38,7 @@ Node ≥ 22.5。没有构建步骤，没有 npm 依赖（puppeteer-core 只给 e
 | ① 采集（唯一平台相关） | `extension/content/capture.js`、`src/adapters/bilibili/extract.js` | `extension/extract.js` 是**软链接**到 adapters，DOM 规则只有一份 |
 | ② 契约 / 落库 | `src/server/app.js`（`createApp(deps)` 全注入）、`store.js` | 契约冻结在 `docs/CONTRACT.md`，schema 只增不改 |
 | ③ 分析核心 | `src/core/*` | **纯函数**：无 I/O、不读时钟（`now` 是参数）、无 console；手写 `ring.js` 环形队列、`heap.js` 小根堆；阈值/主题/权重全在 `constants.js` |
-| ④ AI / 检索 | `src/server/ai.js`（**唯一** LLM 出口）、`search.js`（**唯一**检索出口）、`labeler.js`、`verifier.js` | 打标按内容哈希缓存；叙述+建议+推荐理由合并成一次请求、按数据指纹缓存；无 key 自动降级为关键词 + 模板句。检索：串行 + 最小间隔、缓存、每日额度、引擎熔断、相关度过滤（环境变量 `SEARCH_PROVIDER` / `SEARXNG_URL` / `BOCHA_API_KEY`；SearXNG 在本机 Docker，部署见 `docs/IDEAS.md` §3.1） |
+| ④ AI / 检索 | `src/server/ai.js`（**唯一** LLM 出口）、`search.js`（**唯一**检索出口）、`labeler.js`、`verifier.js` | 打标按内容哈希缓存；叙述+建议+推荐理由合并成一次请求、按数据指纹缓存；无 key 自动降级为关键词 + 模板句。检索：串行 + 最小间隔、缓存、每日额度、引擎熔断、相关度过滤（环境变量 `SEARCH_PROVIDER=auto|bocha|searxng|none` / `SEARXNG_URL` / `BOCHA_API_KEY`；默认博查为主、本机 SearXNG（Docker，部署见 `docs/IDEAS.md` §3.1）兜底；博查官方接口文档在 `docs/Bocha.md`） |
 | ⑤ 呈现 | `extension/content/overlay.js` | Shadow DOM 悬浮球 + 抽屉，只吃 `/api/profile` 的 JSON；`background.js` 是扩展里**唯一** fetch 出口 |
 
 API：`/api/status | ingest | profile | goal | feedback | pause | export | reset | verify | verify/feedback`（`POST /api/verify` 启动核验，`GET` 读取）。主题表固定 10 个：`tech science game anime film_tv music study life sports news`。

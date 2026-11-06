@@ -267,14 +267,16 @@ transcript: {
   verdict: "contradicted"|"partially_off"|"consistent"|"undetermined",
   reason: null | "no_sources"|"only_low_tier"|"no_relevant"|"conflict_unclear"|"single_source"|"insufficient_support"
         | "search_unavailable"|"judge_unavailable",
-  detail: null | "budget_exhausted"|"all_engines_suspended"|"unreachable"|"timeout"|"engines_unresponsive"|"disabled"|"bad_query",
+  detail: null | "budget_exhausted"|"all_engines_suspended"|"unreachable"|"timeout"|"engines_unresponsive"|"auth_failed"|"quota_exhausted"|"rate_limited"|"upstream_error"|"disabled"|"bad_query",
   claim: { text, kind, t, query },
   sources: [{ title, url, site, tier, stance:"support"|"contradict"|"irrelevant", quote, diff, published_at }],  // 参与判定的独立来源（档位 1–3）
   related: [{ title, url, site, tier, published_at }],                                                      // 档位 4 与未参与判定的，只作相关链接
   counts: { S, C, independent },
   diffs: ["number"|"time"|"scope"],  stale: boolean,
   text: "固定模板拼出的展示文案",
-  thresholds_used: {...}, checked_at, search_provider, model
+  thresholds_used: {...}, checked_at, model,
+  search_provider,   // 备用链里实际给出结果的服务商；补问过则为 "bocha+searxng"
+  search_notes: { from_cache, unresponsive_engines, dropped, attempts, escalation: null | { from, asked, added, before_reason?, reason? } }
 }
 ```
 
