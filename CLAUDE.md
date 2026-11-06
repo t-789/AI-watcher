@@ -15,7 +15,7 @@
 
 核心承诺（也是答辩口径）：**只读屏幕上已经显示的文字（含用户自己打开的字幕里此刻显示的那一句），不取字幕文件、不读音视频流、不拦截网络、不调平台内部接口、不做任何账号操作**；平台协议 5.6(3) 禁止未经许可的自动化获取，风险与使用纪律见 `docs/COMPLIANCE.md`；结论只对"已观察样本"负责，证据不足就明说"暂不判断"，不冒充平台内部画像，不做心理诊断。
 
-下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）、`docs/PLAN-VERIFY.md`（开发计划）、`docs/VERIFY-SPEC.md`（口径草案）；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。已实现：屏幕字幕与观看覆盖采集（契约 §11）、核验阶段 1（门控 + 断言抽取，不联网）；真机验证见 `docs/TEST-SUBTITLE.md`。
+下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）、`docs/PLAN-VERIFY.md`（开发计划）、`docs/VERIFY-SPEC.md`（口径草案）；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。已实现：屏幕字幕与观看覆盖采集（契约 §11）、核验阶段 1（门控 + 断言抽取）、检索适配器（尚未接入核验流程）；真机验证见 `docs/TEST-SUBTITLE.md`。
 
 ## 常用命令
 
@@ -38,7 +38,7 @@ Node ≥ 22.5。没有构建步骤，没有 npm 依赖（puppeteer-core 只给 e
 | ① 采集（唯一平台相关） | `extension/content/capture.js`、`src/adapters/bilibili/extract.js` | `extension/extract.js` 是**软链接**到 adapters，DOM 规则只有一份 |
 | ② 契约 / 落库 | `src/server/app.js`（`createApp(deps)` 全注入）、`store.js` | 契约冻结在 `docs/CONTRACT.md`，schema 只增不改 |
 | ③ 分析核心 | `src/core/*` | **纯函数**：无 I/O、不读时钟（`now` 是参数）、无 console；手写 `ring.js` 环形队列、`heap.js` 小根堆；阈值/主题/权重全在 `constants.js` |
-| ④ AI | `src/server/ai.js`（**唯一** LLM 出口）、`labeler.js` | 打标按内容哈希缓存；叙述+建议+推荐理由合并成一次请求、按数据指纹缓存；无 key 自动降级为关键词 + 模板句 |
+| ④ AI / 检索 | `src/server/ai.js`（**唯一** LLM 出口）、`search.js`（**唯一**检索出口）、`labeler.js`、`verifier.js` | 打标按内容哈希缓存；叙述+建议+推荐理由合并成一次请求、按数据指纹缓存；无 key 自动降级为关键词 + 模板句。检索：串行 + 最小间隔、缓存、每日额度、引擎熔断、相关度过滤（环境变量 `SEARCH_PROVIDER` / `SEARXNG_URL` / `BOCHA_API_KEY`；SearXNG 在本机 Docker，部署见 `docs/IDEAS.md` §3.1） |
 | ⑤ 呈现 | `extension/content/overlay.js` | Shadow DOM 悬浮球 + 抽屉，只吃 `/api/profile` 的 JSON；`background.js` 是扩展里**唯一** fetch 出口 |
 
 API：`/api/status | ingest | profile | goal | feedback | pause | export | reset | verify`。主题表固定 10 个：`tech science game anime film_tv music study life sports news`。
@@ -46,7 +46,7 @@ API：`/api/status | ingest | profile | goal | feedback | pause | export | reset
 ## 不可违反的规则
 
 1. **端口纪律**：3789 是用户真实数据（`data/`）。任何自验、测试、子任务一律用 **3790+** 和临时 `--data-dir`。曾经因此把用户真实浏览数据写进临时库。
-2. **LLM 单一出口**：只有 `src/server/ai.js` 能发 LLM 请求（`tests/server/llm-single-exit.test.js` 锁住）。新增外部能力（如检索）也要走同样的"单一出口 + 可注入 fetch + 可降级"模式。
+2. **外部请求只有两个出口**：LLM 只在 `src/server/ai.js`，检索只在 `src/server/search.js`（`tests/server/llm-single-exit.test.js` 锁住）。新增外部能力也要走同样的"单一出口 + 可注入 fetch + 可降级"模式。**不用 Google 系搜索**（组内约定，对爬虫敏感）：SearXNG 里不得启用 google / google cse，检索请求必须显式带引擎白名单。
 3. **AI 不做判断，代码做判断**：统计、窗口、阈值、排序都由确定性代码完成；AI 只做标注草稿与文字表达。AI 输出逐字段校验，非法字段丢弃、绝不补编；只允许引用传入的 id，不得编造链接、标题、引文。降级结果**不写缓存**、不冒充 AI 结果。
 4. **确定性**：同一 JSONL + goal + now → `buildSnapshot` 逐字节一致（`tests/core/determinism.test.js`）。`fixtures/replay-14d.jsonl` 由固定种子生成，不得漂移；`generate.js` 已与目标解析解耦，**不要接回去**。
 5. **口径**（详见 HANDOVER §4）：P 只算 `home`/`video_related`，搜索页另计；曝光按 `(session, page_context, canonical url)` 去重；视频页 `page` 只补元信息不算曝光；`open`+`watch` 同一内容合并为 1 个行为样本，`minBehavior=10`，样本不足时界面写"缺多少"而不是硬给数字；阈值是**演示校准值**，界面原样披露。

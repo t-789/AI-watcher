@@ -123,6 +123,34 @@
 
 ---
 
+## 检索适配器 `src/server/search.js`（阶段 2）——**已实现（2026-11-06）**，以下为任务清单与验收记录
+
+> 背景与实测见 `docs/IDEAS.md` §3、§3.1。决定：**不用 Google 系引擎**；开发先接本机 SearXNG（`127.0.0.1:8888`，已部署，引擎白名单：360/百度/必应/Brave/维基百科），再接博查；两者可切换。
+
+**接口**：`createSearch({ provider, fetchImpl, now, sleep, cachePath, ... })` → `search(query)` 返回
+`{ ok, mode: "live"|"disabled", results: [{ title, url, snippet, site, published_at, engine }], notes: { unresponsive_engines, from_cache, dropped } }`。结构照抄 `ai.js`：可注入 fetch、有超时（8s）、可降级；服务不可达时 `mode:"disabled"`，**绝不假装核验过**。
+
+**必须实现（都因为实测踩过）**
+1. **串行 + 最小间隔**：同一时间只发一个检索，相邻至少隔 3 秒（SearXNG）/ 1 秒（博查免费档限 1 QPS、30 QPM、1000 次/天）。`limiter` 配置只管入站，管不了出站，所以限速必须在这里做。
+2. **缓存**：按 `sha1(provider|query)` 落 `jsonl`，带 TTL（先定 3 天）和 `fetched_at`，同一断言不重复搜。
+3. **每日额度**：默认 50 次/天，超了返回 `{ok:false, reason:"budget_exhausted"}`，由上层落到 `undetermined`。
+4. **引擎熔断**：读取响应里的 `unresponsive_engines`；验证码类本地停用该引擎 1 小时，429/403 类停用 3 分钟（与 SearXNG 自身的 `suspended_times` 一致），停用期间不再指望它出结果，并把状态写进 `notes`。
+5. **确定性相关度过滤**：查询词与标题/摘要的词重合度低于阈值的丢弃（挡「骁龙865」查询里出现的百度百科「骁」字词条、汉典这类噪声；阈值放 `constants.js`，丢了多少记在 `notes.dropped`）。
+6. **摘要清洗**：去掉样式代码（如 `mw-parser-output`）、折叠空白、截断到 200 字。
+7. **site 字段**：取注册域名；来源分级表属于阶段 3（`VERIFY-SPEC.md` §5），这里只提供 `site`。
+8. **隐私**：只发断言的 `query`，不带账号、URL、视频标题以外的任何标识。
+
+**博查适配器**：端点 `https://api.bocha.cn/v1/web-search`（来自第三方文档，**实现前先对官方文档核对**），Bearer key 只读环境变量 `BOCHA_API_KEY`，没有 key 就 `disabled`；参数 `query / freshness / summary / count`。输出映射到同一结构。
+
+**接线**：`main.js` 用环境变量选 provider（`SEARXNG_URL` 默认 `http://127.0.0.1:8888`，`SEARCH_PROVIDER=searxng|bocha`）；本阶段只让 `GET /api/verify` 的 `search.mode` 如实显示 live/disabled，**不**做立场判断（那是阶段 3）。
+
+**测试**（假 fetch、可注入时钟与 sleep，全部离线）：字段映射、缓存命中与过期、额度耗尽、间隔确实被遵守、熔断与恢复、相关度过滤（含「骁」字噪声样例）、摘要清洗、服务不可达→`disabled`。并把 `tests/server/llm-single-exit.test.js` 扩展为"检索请求只出现在 `search.js`"。
+
+**验收**：`npm test` 与 `node tools/check-extension.mjs` 全绿；用本机 SearXNG 把 5 条真实断言查询跑一遍，确认噪声被过滤、没有任何请求发往 Google 域名。
+
+**验收结果（2026-11-06）**：`npm test` 288/288、静态检查 17/17。5 条真实查询：请求间隔 3.0–4.2 秒；请求只发往 `127.0.0.1:8888`，`engines` 参数恒为白名单（无 google）；百度第 1 次就弹验证码，之后 4 次请求自动不再带它（熔断生效），第 5 次 Brave 限流同样被剔除；「骁」字词条等噪声被相关度过滤挡掉；「3744 个控色分区」「乱序执行窗口 224」「2.84GHz」都有直接印证的来源。
+**已知局限**：①熔断状态只在内存里，服务重启后第一次查询仍会去碰一次已被验证码的百度；百度近期持续要验证码，可考虑从白名单去掉（`src/core/constants.js` 的 `SEARCH.engines`）。②博查适配器按第三方文档写，**没有真 key 验证过**，有 key 后要用一次真实请求核对响应字段。③相关度过滤的阈值（0.3）只在 5 条查询上看过，评测集建好后要再校准。
+
 ## 成本粗估（每次核验）
 
 | 步骤 | 次数 | 备注 |
