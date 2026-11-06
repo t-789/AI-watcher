@@ -10,7 +10,7 @@
 一个能在**真实 B 站**上跑通的功能 demo：用户刷视频时，扩展采集"屏幕上看得见的内容"，本地服务做确定性统计 + DeepSeek 打标，右下角悬浮球点开就是**三画像对照**（平台给的 / 你点的 / 你写的目标）＋六条证据式提醒 ＋ 一组"可以点开看看"的推荐。
 
 - 代码：62 个文件，10 次提交，工作区干净。
-- 测试：`npm test` **288 / 288**；扩展静态检查 **17/17**。
+- 测试：`npm test` **340 / 340**；扩展静态检查 **17/17**。
 - 真机验收：`tools/e2e/acceptance.mjs` **21/21**；刷新策略 `refresh-check.mjs` **11/12**；行为门槛补证 `behavior-session.mjs`（10 个视频 → `sample_n=10`、`D(U,P)=0.2427`）。
 - 线上库（用户真实浏览）：243 条内容 / 307 次曝光 / 7 次行为；AI 缓存 217 条（打标按内容哈希复用）。
 
@@ -34,7 +34,7 @@
 | `src/adapters/` | 平台适配器（唯一与平台绑定的一层） | `bilibili/extract.js`（纯函数：`extractHomeFeed/extractSearch/extractVideoPage/canonicalizeUrl/parseCount/parseDuration`）、`replay/generate.js`（固定种子合成日志） |
 | `src/core/` | 分析核心：纯函数、无 I/O、不读时钟 | `ring.js`（手写环形队列+计数表）、`heap.js`（手写小根堆）、`metrics.js`（熵/重复率/距离）、`analyze.js`（`buildSnapshot` 六条规则 + `parseGoalText` + `applyRelaxIntent`）、`recommend.js`（`rankRecommendations`）、`constants.js`（主题表/阈值/权重集中在此） |
 | `src/server/` | 本地服务（零依赖） | `app.js`（`createApp(deps)`，全注入）、`store.js`（`node:sqlite` WAL）、`ai.js`（**唯一** LLM 出口）、`labeler.js`（标注队列 + 叙述缓存 + 建议清洗）、`main.js`（CLI） |
-| `tests/` | 288 条单测 | `core/` 118、`server/` 151、`ext/` 19 |
+| `tests/` | 340 条单测 | `core/` 141、`server/` 180、`ext/` 19 |
 | `tools/` | 验收工具 | `check-extension.mjs`（静态检查）、`e2e/acceptance.mjs`、`e2e/refresh-check.mjs`、`e2e/behavior-session.mjs` |
 | `fixtures/` | 合成回放数据 | `replay-14d.jsonl`（680 曝光，逐字节可复现） |
 
@@ -116,7 +116,7 @@ zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 1. **门控**：先判断这条内容该不该被核验。娱乐、vlog、纯观点、玩梗类的"对错"没有意义，核验它们只会制造噪音和误报。判断依据可以来自已有的 `topics` 与打标得到的 `content_type`，而不是再引入一个新模型。
 2. **抽断言**：从标题、简介、热评里抽出**可被外部核验的具体陈述**（数字、时间、事件、因果、引用），而不是对整条内容给一个笼统的"真/假"。一条视频里可能只有一两句话是可核验的，其余是作者观点——这个区分必须在输出里体现。
 3. **求证**：拿这些断言去检索，找**多个独立来源**，看它们是否一致。关键不是"搜到了什么"，而是"**是否互相矛盾**、是否只有单一来源、是否明显偏离常识或官方口径"。
-4. **分档输出**：与事实不符 / 部分偏离 / 信息不完整（这个事件还有别的维度没讲）/ **无法判定** / 未发现问题。前两档才主动打扰用户，后两档静默，用户点开才看得到。
+4. **分档输出**：与事实不符 / 部分偏离 / **无法判定** / 未发现问题。前两档才主动打扰用户，后两档静默，用户点开才看得到。（原设想的"信息不完整"档位已于 2026-11-06 去掉，理由见 `docs/VERIFY-SPEC.md` §2.1。）
 
 ### 8.4 必须提前想清楚的边界（不排期，但会影响设计）
 
@@ -146,8 +146,9 @@ zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 ### 8.7 进度（2026-11-05）
 
 已实现（未做真机验证，待 `docs/TEST-SUBTITLE.md` 的结果）：**屏幕字幕与观看覆盖采集**（契约 §11；字幕只读屏幕上显示的那一句，并记录用户真的看过的区间。注意：因为只拿得到显示过的字幕，**无法**告诉用户"跳过的部分说了什么"，只能说"你只看了 X%"，见 `docs/VERIFY-SPEC.md` §3）、**核验阶段 1**（门控 + 断言抽取，`GET /api/verify`，不联网检索）。
-已实现：**检索适配器** `src/server/search.js`（SearXNG / 博查可切换；串行+最小间隔、缓存、每日额度、引擎熔断、相关度过滤、摘要清洗；不用 Google 系，见 `docs/IDEAS.md` §3.1 与 `docs/PLAN-VERIFY.md`）。**尚未接入核验流程**：`GET /api/verify` 目前只显示 `search` 的状态。
-未做：立场判断与档位聚合（阶段 3）、视频页浮层 UI。口径草案见 `docs/VERIFY-SPEC.md`；平台协议核查与使用纪律见 `docs/COMPLIANCE.md`。
+已实现：**检索适配器** `src/server/search.js`（SearXNG / 博查可切换；串行+最小间隔、缓存、每日额度、引擎熔断、相关度过滤、摘要清洗；不用 Google 系，见 `docs/IDEAS.md` §3.1 与 `docs/PLAN-VERIFY.md`）。
+已实现（2026-11-06）：**立场判断、档位聚合、落库与接口**（`POST /api/verify` 启动、`GET /api/verify` 读取、`POST /api/verify/feedback`；口径 `docs/VERIFY-SPEC.md`，契约 §12）。真机首批结果与发现见 `docs/PLAN-VERIFY.md`「阶段 3 + 4 已实现」。
+未做：视频页浮层 UI（阶段 5）、评测集与阈值校准（阶段 6）。口径草案见 `docs/VERIFY-SPEC.md`；平台协议核查与使用纪律见 `docs/COMPLIANCE.md`。
 一个修正：本文 §8.3 说门控可用"打标得到的 `content_type`"，但此前 `content_type` 并没有落库；现已并入 `items.value_notes.content_type`（旧数据没有，门控退回只按主题）。
 
 ## 9. 接手清单

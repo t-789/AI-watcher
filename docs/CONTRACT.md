@@ -251,3 +251,33 @@ transcript: {
 - `claims[].text` 必须是标题/简介/热评/字幕里的**逐字子串**，否则整条丢弃；`t` 由服务端按字幕位置回填。
 - `in_skipped_part`：该断言所在字幕落在用户没看过的区间；`t` 为空时为 null。**注意**：字幕只来自屏幕上显示过的部分，所以这个值在实践中几乎恒为 false（实测 523 句中 5 句），不要据此做产品承诺；保留字段是因为边缘情况下仍可能为真。
 - 打标得到的 `content_type` 从本版起并入 `items.value_notes.content_type`（门控要用；旧数据没有，门控退回只按主题）。
+
+## 12. 增补（v1.3）：核验结论、落库与接口
+
+> 口径见 `docs/VERIFY-SPEC.md`。AI 只做断言抽取与逐来源立场判断；档位由 `src/core/verify.js` 的 `aggregateVerdict` 按确定性规则给出。
+
+### 12.1 接口
+- `POST /api/verify {content_id, force?}`：后台启动核验（同一内容已在跑则复用），立即返回 `{ok, status:"running"|"done"}`。`force=true` 忽略已存结果重跑。
+- `GET /api/verify?content_id=`：**阶段 1 的响应形状不变**（`gate / coverage / transcript / basis / claims / search`），新增 `status`（`idle|running|done`）与 `verifications`；每条 `claims[i].verification` 为该断言的核验结论，顶层 `popup` 为应主动提示的那一条（没有则 null）。
+- `POST /api/verify/feedback {content_id, claim_text, kind}`，`kind ∈ wrong|mute`；内容或断言不存在返回 404。（`/api/feedback` 仍是主题纠正，不变。）
+
+### 12.2 单条断言的核验结论 `verification`
+```js
+{
+  verdict: "contradicted"|"partially_off"|"consistent"|"undetermined",
+  reason: null | "no_sources"|"only_low_tier"|"no_relevant"|"conflict_unclear"|"single_source"|"insufficient_support"
+        | "search_unavailable"|"judge_unavailable",
+  detail: null | "budget_exhausted"|"all_engines_suspended"|"unreachable"|"timeout"|"engines_unresponsive"|"disabled"|"bad_query",
+  claim: { text, kind, t, query },
+  sources: [{ title, url, site, tier, stance:"support"|"contradict"|"irrelevant", quote, diff, published_at }],  // 参与判定的独立来源（档位 1–3）
+  related: [{ title, url, site, tier, published_at }],                                                      // 档位 4 与未参与判定的，只作相关链接
+  counts: { S, C, independent },
+  diffs: ["number"|"time"|"scope"],  stale: boolean,
+  text: "固定模板拼出的展示文案",
+  thresholds_used: {...}, checked_at, search_provider, model
+}
+```
+
+### 12.3 存储（只增）
+`verifications(content_id, claim_text, claim_kind, claim_t, verdict, reason, result JSON, thresholds_used JSON, checked_at, model, search_provider)`，主键 `(content_id, claim_text)`；`verify_feedback(feedback_id, content_id, claim_text, kind, at)`。`/api/reset` 清空；`/api/export` 多 `type:"verification"` / `type:"verify_feedback"` 行（`--replay` 加载器能读回）。
+

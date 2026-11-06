@@ -57,7 +57,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 ## 数据与隐私
 
 - 全部本地：`data/aiwatcher.db`（SQLite/WAL）+ `data/ai-cache.jsonl`（AI 打标缓存）。没有云端账号，没有遥测。
-- 发给 DeepSeek 的只有：标题、简介前 300 字、UP 主名、前 3 条评论、时长；做断言抽取（`GET /api/verify`）时另加用户屏幕上显示过的字幕句（≤4000 字）。**不发页面其它内容**，不发 URL 之外的标识。
+- 发给 DeepSeek 的只有：标题、简介前 300 字、UP 主名、前 3 条评论、时长；做断言抽取（`GET /api/verify`）时另加用户屏幕上显示过的字幕句（≤4000 字）；做核验（`POST /api/verify`）时还会把**检索到的公开网页的标题与摘要**连同断言发给模型。**不发页面其它内容**，不发 URL 之外的标识。
 - Key 只从环境变量读，日志只打端口/数据目录/AI 模式/模型名。
 - 想清空：抽屉里的"清空"，或 `curl -X POST 127.0.0.1:3789/api/reset -d '{"confirm":true}' -H 'Content-Type: application/json'`；想搬走：`curl 127.0.0.1:3789/api/export > my-log.jsonl`。
 

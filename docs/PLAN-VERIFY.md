@@ -23,7 +23,7 @@
 
 ## 阶段 0 · 先定口径（S，必须先做，不写代码）
 
-把 HANDOVER §8.6 的三件事落成 `docs/VERIFY-SPEC.md`，组内（需求/验收同学）确认后冻结：
+把 HANDOVER §8.6 的三件事落成 `docs/VERIFY-SPEC.md`，组内（需求/验收同学）确认后冻结。**以下是最初的建议，最终口径以 VERIFY-SPEC 为准**（已去掉 `incomplete` 档位，见其 §2.1）：
 
 1. **档位与文案**（建议）：
 
@@ -31,7 +31,6 @@
    | --- | --- | --- |
    | `contradicted` | "检索到的来源与视频中的这句说法不一致" | 是 |
    | `partially_off` | "这句说法与来源部分一致，但有出入（数字/时间/范围）" | 是（可被用户设置关掉） |
-   | `incomplete` | "这件事还有其他角度，视频未提及" | 否，浮层角标 |
    | `undetermined` | "未检索到足够的独立来源，无法判断" | 否，点开才看到 |
    | `consistent` | "检索到的来源与视频说法一致" | 否，点开才看到 + 相关链接 |
    | `not_applicable` | "这类内容不做事实核验"（娱乐/vlog/观点） | 否 |
@@ -81,13 +80,7 @@
 ## 阶段 3 · 立场判断 + 档位聚合（L，本功能的核心）
 
 - **立场判断**（`ai.js` 新增 `judgeStances`）：一次请求输入 1 条断言 + ≤ 6 个检索片段（每个带 `source_id`），输出每个来源的 `stance: support|contradict|irrelevant` 和 `quote`（必须是该片段的子串）。不允许模型输出总体结论。
-- **档位聚合**（`src/core/verify.js` 纯函数 `aggregateVerdict(stances, sourceTiers, now)`）：
-  - 先按注册域名 + 相似度去重成"独立来源"；
-  - `contradicted`：≥ 2 个独立、高可信档来源反驳，且 0 个同档来源支持；
-  - `partially_off`：有高档反驳但也有支持，或只有数字/时间上的出入；
-  - `consistent`：≥ 2 个独立来源支持，0 反驳；
-  - 其余一律 `undetermined`（**搜不到 ≠ 错**）；
-  - 输出带 `thresholds_used`、`checked_at`、每个来源的链接与标题。
+- **档位聚合**（`src/core/verify.js` 纯函数 `aggregateVerdict(stances, sourceTiers, now)`）：规则、来源去重与分级、`undetermined` 原因码、时效、输出结构**全部以 `docs/VERIFY-SPEC.md` §6–§8、§10 为准**（立场判断只给 support/contradict/irrelevant + 子串 quote；单一来源反驳不下结论；档位 4 不参与判定）。
 - 阈值明显偏向"不打扰"：宁可多给 `undetermined`。
 
 **验收**：`aggregateVerdict` 单测覆盖每一档的正反例、单一来源转载不算一致、确定性（输入顺序打乱结果不变）；评测集上 `contradicted/partially_off` 的误报 ≤ 1/20。
@@ -107,7 +100,7 @@
 ## 阶段 5 · 视频页浮层（M）
 
 - 新内容脚本模块（或 `overlay.js` 内独立组件），只在 `/video/` 页出现，与抽屉**互不嵌套**。
-- 状态：核验中 / 有提示（红点，自动展开一次）/ 无提示（灰色角标，点开看 `consistent / undetermined / incomplete`）/ 不适用（不显示）。
+- 状态：核验中 / 有提示（红点，自动展开一次）/ 无提示（灰色角标，点开看 `consistent / undetermined`）/ 不适用（不显示）。
 - 每条结论显示：原句 → 档位文案 → 来源链接（带标题）→ 检索时间 → "判错了"按钮。
 - 请求一律经 `background.js`；`check-extension.mjs` 新增断言：浮层不出现定性词表里的词。
 
@@ -150,6 +143,27 @@
 
 **验收结果（2026-11-06）**：`npm test` 288/288、静态检查 17/17。5 条真实查询：请求间隔 3.0–4.2 秒；请求只发往 `127.0.0.1:8888`，`engines` 参数恒为白名单（无 google）；百度第 1 次就弹验证码，之后 4 次请求自动不再带它（熔断生效），第 5 次 Brave 限流同样被剔除；「骁」字词条等噪声被相关度过滤挡掉；「3744 个控色分区」「乱序执行窗口 224」「2.84GHz」都有直接印证的来源。
 **已知局限**：①熔断状态只在内存里，服务重启后第一次查询仍会去碰一次已被验证码的百度；百度近期持续要验证码，可考虑从白名单去掉（`src/core/constants.js` 的 `SEARCH.engines`）。②博查适配器按第三方文档写，**没有真 key 验证过**，有 key 后要用一次真实请求核对响应字段。③相关度过滤的阈值（0.3）只在 5 条查询上看过，评测集建好后要再校准。
+
+## 阶段 3 + 4 已实现（2026-11-06）：立场判断、档位聚合、落库与接口
+
+实现：`src/core/sources.js`（来源分级/去重/选来源）、`src/core/verify.js`（`aggregateVerdict` / `pickPopup`）、`src/core/verify-text.js`（固定文案）、`ai.js` 的 `judgeStances` / `validateStances`、`verifier.js` 编排、`store.js` 的 `verifications` / `verify_feedback`、`POST/GET /api/verify` 与 `POST /api/verify/feedback`（契约 §12）。`npm test` 340/340，静态检查 17/17。
+
+**真机端到端首批结果**（用 5 个真实视频的复制库，3791 端口，本机 SearXNG + 真实 DeepSeek；4 个视频可核验，共 11 条断言，11 次检索、8 次 LLM 请求）：
+- 档位分布：`consistent` 2、`undetermined` 9（`no_relevant` 6、`no_sources` 3）；**`contradicted` / `partially_off` 0，没有弹窗，没有禁用词**——符合"严"的取向。娱乐视频被门控拦下，没检索。
+- 正面样本：「新款标称 3744 个控色分区」→ 新浪 / 什么值得买 / 搜狐三个独立来源逐字印证；「小人儿叫阿米娅，是明日方舟的看板娘」→ 搜狐 / 17173 印证；同一篇通稿被多家转载的被去重成 1 个。
+- **审阅时发现并已修复的 3 个问题**：
+  1. **相关度过滤过严（阶段 2 缺陷）**：LLM 写的长查询下，真正相关的页面只有 0.25 分，被 0.3 阈值误杀。改为均值阈值 0.2 **且**至少 1 个查询词整词命中（继续挡「骁」字词条与 JFrog 这类 0 分页面）。
+  2. **引擎失败被说成"没搜到"**：必应连接失败、Brave 限流时结果是 0 条，却落成 `no_sources`（"没有检索到相关来源"）。现在原始结果 0 条且有引擎无响应 → `search_unavailable / engines_unresponsive`，文案写"部分检索引擎暂时无响应，未能完成检索"，且下次会重试。
+  3. **`consistent` 判得太宽**：「从 165Hz 提高到 180Hz」被只确认了 165Hz 的来源判成支持。立场提示词升 v2：必须印证断言里**全部**关键事实，只印证一部分判 `irrelevant`。
+- **另一个 bug（单测抓到）**：`store.js` 里 `.map(rowToVerification)` 把数组下标当成了 `flat` 参数，第 2 条起返回导出用的扁平结构；多于一条断言时才暴露。已改成显式箭头函数。
+
+**对后期调阈值有用的观察**
+- **检索质量是主要瓶颈，不是聚合规则。** 本机在反复测试后，百度被验证码封、Brave 限流、必应偶尔连接失败，剩下的引擎常只返回无关页面，所以大量断言落在 `no_relevant` / `no_sources`。博查（有免费额度）可能显著改善，值得在演示前对比。
+- **断言质量参差**：仍会抽出"我们六月份的时候就已经在理论层面解读了这颗处理器"这种自我引用句（提示词已禁止，模型仍偶尔选中）。品牌重名也会误导检索（"RTX Spark" 搜出 RTX Corporation）。
+- **没有任何 `contradicted` 样本**，所以"严"的规则在真实数据上还没被检验；需要评测集里放一批已知有出入的断言才能校准。
+- 「只用标题 + 摘要判断」目前看是合理的保守：摘要不含关键信息时判 `irrelevant`，最终 `undetermined`。
+
+**未做（阶段 5）**：视频页浮层（红点、弹出、"判错了"按钮、字幕提示）。接口已就绪：`GET /api/verify` 返回 `popup`（应弹出的断言下标）与每条断言的固定文案 `verification.text`。
 
 ## 成本粗估（每次核验）
 
