@@ -9,3 +9,4 @@ dist/
 *.sqlite
 *.sqlite3
 npm-debug.log*
+/雏雁2026/*
