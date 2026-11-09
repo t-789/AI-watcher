@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildSnapshot } from "../../src/core/index.js";
-import { THRESHOLDS, TOPICS } from "../../src/core/constants.js";
+import { PROFILE_TONE, THRESHOLDS, TOPICS } from "../../src/core/constants.js";
 import { DAY, HOUR, MIN, NOW, mkAction, mkExposure, mkItem } from "./helpers.js";
 
 const T = THRESHOLDS;
@@ -178,6 +178,11 @@ test("alerts 结构：字段齐全、证据可回溯、阈值原样披露", () =
     for (const key of ["title", "detail", "suggestion"]) {
       assert.equal(typeof alert[key], "string");
       assert.ok(alert[key].length > 0, key + " 不应为空");
+    }
+    // 画像文案口径：只客观描述，不评价用户行为（ARCHITECTURE §5.3）
+    for (const key of ["title", "detail", "suggestion"]) {
+      const hit = PROFILE_TONE.bannedPhrases.find((w) => alert[key].includes(w));
+      assert.equal(hit, undefined, alert.rule_id + "." + key + " 含禁用短语「" + hit + "」");
     }
     assert.ok(Array.isArray(alert.evidence) && alert.evidence.length > 0);
     assert.ok(alert.evidence.length <= 5, "证据条数应受 ALERT_EVIDENCE_LIMIT 限制");

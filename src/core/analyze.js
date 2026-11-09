@@ -443,7 +443,7 @@ export function buildSnapshot(input = {}) {
         "窗口内 " + exp.recs.length + " 次曝光（已知主题 " + exp.knownCount + " 条）的主题熵为 " + exp.entropy +
         "，低于门槛 " + T.outputConcentrationEntropy + "；占比最高：" + percentilePair(top2) + "。",
       evidence: buildEvidence(exp.recs, (r) => Boolean(r.topics) && topicSet.some((t) => r.topics.has(t))),
-      suggestion: "主动搜索与当前目标相关的主题，或在推荐流里对不需要的内容使用平台「不感兴趣」，再观察下一个窗口的分布变化。",
+      suggestion: "如果想看看别的主题，可以用目标相关的关键词搜索；不想再看到的内容，可以使用平台的「不感兴趣」。下一个窗口的分布会反映变化。",
       thresholds_used: {
         minExposure: T.minExposure,
         minKnownTopicRatio: T.minKnownTopicRatio,
@@ -474,7 +474,7 @@ export function buildSnapshot(input = {}) {
             ? "；曝光占比最高、目标却没提到的是 " + label(gap.t) + " " + pct(gap.p) + "。"
             : "；曝光占比最高、但目标里只占 " + pct(gapG) + " 的是 " + label(gap.t) + "（曝光 " + pct(gap.p) + "）。"),
       evidence: buildEvidence(exp.recs, (r) => Boolean(r.topics) && gap !== null && r.topics.has(gap.t)),
-      suggestion: "用目标关键词主动搜索并停留，或把目标描述改成你实际想看的主题；系统只描述已记录的样本差异。",
+      suggestion: "可以用目标里的关键词搜索；如果目标和实际想看的不一样，也可以改写目标。这里只描述已记录的样本差异。",
       thresholds_used: {
         minExposure: T.minExposure,
         minKnownTopicRatio: T.minKnownTopicRatio,
@@ -495,7 +495,7 @@ export function buildSnapshot(input = {}) {
           " 的曝光占比 " + pct(gap.p) + " 比行为占比 " + pct(gap.u) + " 高 " + pct(gap.diff) +
           "（门槛 " + T.topDomination + "），合并后有效正向行为共 " + behavior.sampleN + " 条。",
         evidence: buildEvidence(exp.recs, (r) => Boolean(r.topics) && r.topics.has(gap.t)),
-        suggestion: "对不需要的内容使用明确的负反馈，对想看的主题主动搜索，减少被动曝光带来的偏移。",
+        suggestion: "这些主题主要来自推荐，而不是你的点击。不想看的可以使用平台的负反馈，想看的主题可以直接搜索。",
         thresholds_used: {
           minExposure: T.minExposure,
           minKnownTopicRatio: T.minKnownTopicRatio,
@@ -520,7 +520,7 @@ export function buildSnapshot(input = {}) {
         "重复曝光率 " + exp.repeatRate + "（门槛 " + T.repeatRate + "）：窗口内 " + exp.recs.length +
         " 次曝光只对应 " + exp.uniqueItems + " 条不同内容。",
       evidence: buildEvidence(exp.recs, (r) => repeated.has(r.canonical_key)),
-      suggestion: "对重复出现的内容使用「不感兴趣」，或主动搜索尚未覆盖的主题。",
+      suggestion: "重复出现又不想再看的内容，可以使用「不感兴趣」；也可以搜索还没覆盖到的主题。",
       thresholds_used: { minExposure: T.minExposure, repeatRate: T.repeatRate },
     });
   }
@@ -536,7 +536,7 @@ export function buildSnapshot(input = {}) {
         " 的已知来源曝光（门槛 " + T.topSourceShare + "），共 " + exp.topSource.n + " 次；窗口内已知来源 " +
         exp.sourceCount + " 个。",
       evidence: buildEvidence(exp.recs, (r) => r.source_id === topId),
-      suggestion: "在搜索结果里主动选择其他作者，别只依赖单一 UP 主的推荐流。",
+      suggestion: "如果想听听其他作者的说法，可以在搜索结果里选别的 UP 主。",
       thresholds_used: { minExposure: T.minExposure, topSourceShare: T.topSourceShare },
     });
   }
@@ -551,7 +551,7 @@ export function buildSnapshot(input = {}) {
         "主题熵从 " + trend.prev_entropy + " 降到 " + exp.entropy + "（下降 " + Math.abs(trend.entropy_delta) +
         "，门槛 " + T.narrowingEntropyDrop + "）；只能说明本记录的样本范围变窄，不等于平台整体行为。",
       evidence: buildEvidence(exp.recs, (r) => Boolean(r.topics) && topicSet.some((t) => r.topics.has(t))),
-      suggestion: "刻意浏览与当前主题不同的内容，观察下一个窗口的熵是否回升。",
+      suggestion: "如果想看看别的主题，可以浏览一些与当前主题不同的内容；下一个窗口的熵会反映变化。",
       thresholds_used: {
         minExposure: T.minExposure,
         minKnownTopicRatio: T.minKnownTopicRatio,

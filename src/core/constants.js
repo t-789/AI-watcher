@@ -127,6 +127,15 @@ export const VERIFY = {
   bannedWords: ["虚假", "谣言", "错误", "造谣", "不实", "假的", "假新闻", "骗局", "欺骗"],
 };
 
+// 画像文案口径（ARCHITECTURE §5.3，2026-11-09 组内决定）：只客观描述分布、不评价用户行为。
+// 我们自己写的提醒文案、以及模型写的叙述 / 建议，都不得出现这些短语；模型输出命中即丢弃该字段（不改写）。
+export const PROFILE_TONE = Object.freeze({
+  bannedPhrases: Object.freeze([
+    "沉迷", "上瘾", "成瘾", "失控", "自控", "被控制", "被操控", "操纵", "浪费时间", "信息茧房",
+    "你应该", "你必须", "不要再", "别再", "别只", "刻意",
+  ]),
+});
+
 // 来源分级（SPEC §10，初版，待校准）。按完整主机名做「最长后缀」匹配，表外一律档位 4。
 export const SOURCE_TIERS = {
   1: ["gov.cn", "edu.cn", "ac.cn", "who.int", "un.org", "arxiv.org", "nature.com", "science.org"],

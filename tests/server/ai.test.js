@@ -216,6 +216,32 @@ test("叙述输出校验：evidence_ids 只能来自传入证据，非法枚举/
   assert.ok(!JSON.stringify(fetchImpl.calls[0].body).includes("sk-test-not-a-real-key"));
 });
 
+test("语气校验：叙述 / 建议 / 推荐理由含禁用短语即丢弃，不改写", async (t) => {
+  const dir = tempDir("ai-narrative-tone");
+  t.after(() => cleanup(dir));
+  const fetchImpl = recordingFetch([() => okResponse({
+    narrative: "你已经沉迷游戏，应该少刷。",
+    suggestions: [
+      { title: "别再刷游戏了", why: "太多", action: "keep", evidence_ids: ["c1"] },
+      { title: "换个来源", why: "你应该看看别的", action: "watch_other_source", evidence_ids: ["c1"] },
+      { title: "搜索科技内容", why: "目标里有科技，可以搜一下", action: "search", evidence_ids: ["c1"] },
+    ],
+    reasons: [
+      { content_id: "r1", why: "帮你摆脱信息茧房" },
+      { content_id: "r2", why: "和你的目标相关" },
+    ],
+  })]);
+  const ai = createAI({ apiKey: "sk-test-not-a-real-key", cachePath: join(dir, "n.jsonl"), fetchImpl });
+  const result = await ai.narrative({
+    evidence: [{ content_id: "c1", title: "显卡评测", at: 1 }],
+    summary: {},
+    candidates: [{ content_id: "r1", title: "a" }, { content_id: "r2", title: "b" }],
+  });
+  assert.equal(result.narrative, "", "含禁用短语的叙述整段丢弃");
+  assert.deepEqual(result.suggestions.map((entry) => entry.title), ["搜索科技内容"]);
+  assert.deepEqual(result.reasons.map((entry) => entry.content_id), ["r2"]);
+});
+
 test("无 key 时叙述降级：不请求、narrative 为空、degraded=true", async (t) => {
   const dir = tempDir("ai-narrative-degraded");
   t.after(() => cleanup(dir));

@@ -23,6 +23,12 @@ export const TOPICS = Object.freeze(Array.isArray(coreConstants?.TOPICS) ? [...c
 // 主题中文名只用于发给模型当提示，不参与任何判断；缺失时退回主题 id。
 const TOPIC_LABELS = Object.freeze({ ...(coreConstants?.TOPIC_LABELS ?? {}) });
 const labelOf = (t) => TOPIC_LABELS[t] ?? t;
+// 画像语气（不评价用户行为）：命中禁用短语的叙述 / 建议整段丢弃，不改写。
+const TONE_BANNED = Object.freeze([...(coreConstants?.PROFILE_TONE?.bannedPhrases ?? [])]);
+export function toneViolation(text) {
+  if (typeof text !== "string" || !text) return null;
+  return TONE_BANNED.find((w) => text.includes(w)) ?? null;
+}
 const GOAL_TOPIC_LIMIT = Number.isInteger(coreConstants?.GOAL_TOPIC_LIMIT) ? coreConstants.GOAL_TOPIC_LIMIT : 4;
 export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 
@@ -76,6 +82,7 @@ const NARRATIVE_SYSTEM_PROMPT = [
   "每条建议必须说明它针对哪个主题(topic)；说不清主题、也没有重复曝光依据的，就整条不要给。",
   "evidence_ids 必须是与该 topic 同主题的内容；如果窗口里根本没有这个主题的内容，把 evidence_ids 留空即可，服务端会改成一个搜索链接。",
   "只描述统计现象，不做心理诊断，不夸大平台因果。",
+  "语气：客观描述分布与数字，不评价用户的行为好坏；建议写成可选项（\"可以……\"），不用命令式。禁止出现：" + TONE_BANNED.join("、") + "。",
 ].join("\n");
 
 // 目标结构化：把用户一句话拆成主题权重。允许（并要求）多主题——单主题塌陷是本模块存在的理由。
@@ -618,7 +625,7 @@ export function validateReasons(raw, allowedIds) {
     const id = typeof row.content_id === "string" ? row.content_id.trim() : "";
     if (!id || !allowedIds.has(id) || seen.has(id)) continue;
     const why = clipText(row.why, MAX_WHY_CHARS);
-    if (!why) continue;
+    if (!why || toneViolation(why)) continue;
     seen.add(id);
     out.push({ content_id: id, why });
   }
@@ -626,13 +633,16 @@ export function validateReasons(raw, allowedIds) {
 }
 
 function validateNarrative(raw, allowed) {
-  const narrative = clipText(raw?.narrative, 200) ?? "";
+  const clipped = clipText(raw?.narrative, 200) ?? "";
+  // 语气违规：丢弃叙述（上层会用模板句并标降级），不替模型改写
+  const narrative = toneViolation(clipped) ? "" : clipped;
   const suggestions = [];
   // 先逐条校验再截断到 3 条：否则前三条里只要有非法的，合法建议就被挤掉了
   for (const entry of (Array.isArray(raw?.suggestions) ? raw.suggestions : []).slice(0, 10)) {
     if (!entry || typeof entry !== "object") continue;
     const title = clipText(entry.title, 20);
     if (!title) continue;
+    if (toneViolation(title) || toneViolation(typeof entry.why === "string" ? entry.why : "")) continue; // 语气违规：整条丢弃
     const action = typeof entry.action === "string" && SUGGESTION_ACTIONS.has(entry.action.trim()) ? entry.action.trim() : null;
     if (!action) continue; // 枚举非法：丢弃该建议而不是替它编一个动作
     const ids = [...new Set((Array.isArray(entry.evidence_ids) ? entry.evidence_ids : []).filter((id) => typeof id === "string" && allowed.has(id)))];
