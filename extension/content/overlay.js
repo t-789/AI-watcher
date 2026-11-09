@@ -236,6 +236,7 @@
       const modeName = (INTENT_MODES.find((m) => m[0] === goal.intent_mode) || [goal.intent_mode, goal.intent_mode])[1];
       sec.appendChild(h("div", null, goal.text));
       sec.appendChild(h("div", "aw-muted", "意图：" + modeName + (topics ? " · 主题：" + topics : "")));
+      if (goal.unmatched_hint) sec.appendChild(h("div", "aw-muted", goal.unmatched_hint));
     } else {
       sec.appendChild(h("div", "aw-muted", "还没有设置目标。没有目标就无法做「目标 vs 曝光」的对照。"));
     }
@@ -569,6 +570,8 @@
     const recs = (ui.profile && ui.profile.recommendations) || [];
     if (!recs.length) return;
     const sec = section("可以点开看看");
+    const g = ui.profile && ui.profile.goal;
+    if (g && g.present && !g.unmatched_hint) sec.appendChild(h("div", "aw-muted", "按你的目标，从刷到过、还没点开的内容里挑选"));
     for (const rec of recs.slice(0, 3)) {
       const item = h("div", "aw-rec");
       const a = link(rec.url, rec.title || rec.content_id);

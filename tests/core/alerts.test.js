@@ -241,3 +241,15 @@ test("goal_gap 文案：gap 主题目标里已占 25% → 点明「只占 25%」
     assert.equal(hit, undefined);
   }
 });
+
+test("目标对不上已知主题：goal.unmatched_hint 如实说明；对得上或没有目标时不出现", () => {
+  const unmatched = snap({ goal: { goal_text: "完全不想刷视频", intent_mode: "relax", goal_topics: [] } });
+  assert.equal(unmatched.goal.present, true);
+  assert.equal(typeof unmatched.goal.unmatched_hint, "string");
+  assert.ok(unmatched.goal.unmatched_hint.length > 0);
+  assert.equal(PROFILE_TONE.bannedPhrases.find((w) => unmatched.goal.unmatched_hint.includes(w)), undefined);
+
+  const matched = snap({ goal: { goal_text: "备考", intent_mode: "exam", goal_topics: [{ t: "study", w: 1 }] } });
+  assert.equal("unmatched_hint" in matched.goal, false);
+  assert.equal("unmatched_hint" in snap({}).goal, false);
+});

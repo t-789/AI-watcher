@@ -87,7 +87,7 @@ export function parseGoalText(text, intentMode): GoalProfile  // 无 AI 的关�
   generated_at: ms,
   window: { start, end, days, exposure_count, unique_items, action_count, session_count,
             unknown_topic_ratio, known_topic_ratio, page_contexts: {home:n, video_related:n, search:n} },
-  goal: { present: bool, text, intent_mode, topics: [{t,w}], source },
+  goal: { present: bool, text, intent_mode, topics: [{t,w}], source, unmatched_hint? },   // unmatched_hint：目标对不上已知主题时才出现（v1.4 只增）
   exposure: { available: bool, topics: [{t,w,n}], entropy, repeat_rate, unique_items,
               top_source: { id, name, n, share } | null, source_count },
   behavior: { available: bool, topics: [{t,w,n}], sample_n, reason?: string },

@@ -415,6 +415,8 @@ export function buildSnapshot(input = {}) {
     topics: goalTopics,
     source: goal && typeof goal.source === "string" ? goal.source : null,
   };
+  // Q1.20（DECISIONS §2）：目标对不上已知主题时如实告诉用户，不敷衍、不硬算。只在这种情况下出现（只增）。
+  if (goalPresent && !goalReady) goalBlock.unmatched_hint = GOAL_UNMATCHED_HINT;
 
   const exposureBlock = {
     available: exposureReady,
@@ -611,6 +613,9 @@ export function buildSnapshot(input = {}) {
     notes,
   };
 }
+
+const GOAL_UNMATCHED_HINT =
+  "这个目标没能对应到我们能识别的主题，所以暂时做不了「目标 vs 曝光」的对照。可以写成想看的具体内容，比如「想了解芯片行业的新闻」；其它观察和建议照常给出。";
 
 // ---------- 目标文本兜底解析（无 AI） ----------
 
