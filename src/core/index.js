@@ -8,6 +8,7 @@ export { rankRecommendations, RECO_WEIGHTS } from "./recommend.js";
 // 字幕 / 观看覆盖与核验门控（契约 §11）
 export { coverageRatio, gaps, mergeIntervals, watchedSeconds } from "./coverage.js";
 export { gateVerification } from "./verify.js";
+export { describeDwell } from "./dwell.js";
 // 核验：来源分级/去重、档位聚合、固定文案（docs/VERIFY-SPEC.md）
 export { aggregateVerdict, pickPopup } from "./verify.js";
 export { selectForJudgement, tierFor, tierOfHost, similarity, hostOf } from "./sources.js";

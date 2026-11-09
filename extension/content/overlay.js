@@ -605,6 +605,30 @@
     body.appendChild(sec);
   }
 
+  // 观看时长：只客观描述，不下结论（ARCHITECTURE §5.4）
+  function renderDwell(body) {
+    const dw = ui.profile && ui.profile.dwell;
+    if (!dw) return;
+    const sec = section("观看时长");
+    const th = dw.thresholds_used || {};
+    const clock = (t) => {
+      const d = new Date(t);
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    };
+    const line = (st) =>
+      "看了 " + st.videos + " 个视频，其中 " + st.short_count + " 个播放不到 " + th.shortSeconds + " 秒；播放时长中位数 " +
+      Math.round(st.median_watched_s) + " 秒" +
+      (st.median_completion != null ? "，完播率中位数 " + Math.round(st.median_completion * 100) + "%" : "") + "。";
+    if (!dw.available) {
+      sec.appendChild(h("div", "aw-muted", dw.reason || "播放记录还不够，暂不描述。"));
+    } else {
+      if (dw.recent) sec.appendChild(h("div", null, "最近一段连续浏览（" + clock(dw.recent.start) + "–" + clock(dw.recent.end) + "）：" + line(dw.recent)));
+      sec.appendChild(h("div", null, "近 " + ((ui.profile.window && ui.profile.window.days) || 7) + " 天：" + line(dw.window)));
+    }
+    sec.appendChild(h("div", "aw-muted", "只描述播放时长，不评价内容或你的状态；打开后完全没播放的视频不计入；间隔超过 " + th.gapMinutes + " 分钟算新的一段；数字是演示值。"));
+    body.appendChild(sec);
+  }
+
   function renderDetails(body) {
     const d = document.createElement("details");
     d.className = "aw-details";
@@ -619,6 +643,7 @@
       renderConditions(inner);
       renderExposureMetrics(inner);
       renderCompare(inner);
+      renderDwell(inner);
       renderAlerts(inner);
     }
     body.appendChild(d);
@@ -653,6 +678,7 @@
       p.ai && p.ai.narrative ? String(p.ai.narrative.length) + (p.ai.narrative_cached ? "c" : "") : "0",
       (p.recommendations || []).map((r) => r.content_id).join(","),
       p.goal && p.goal.present ? String(p.goal.updated_at || "") + "|" + String(p.goal.text || "") : "none",
+      p.dwell ? String(p.dwell.window && p.dwell.window.videos) + "|" + String(p.dwell.recent && p.dwell.recent.videos) : "nodwell",
     ].join("~");
   }
 

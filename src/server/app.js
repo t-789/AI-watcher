@@ -191,7 +191,7 @@ export function createApp(deps = {}) {
       else deduped.actions += 1;
     }
 
-    const transcriptResult = body.transcript && typeof body.transcript === "object" ? ingestTranscript(body.transcript, { origin, at: observedAt }) : null;
+    const transcriptResult = body.transcript && typeof body.transcript === "object" ? ingestTranscript(body.transcript, { origin, at: observedAt, sessionId }) : null;
 
     let aiPending = safeLabelerStatus(labeler).pending ?? 0;
     if (!state.paused && fresh.length) {
@@ -240,6 +240,15 @@ export function createApp(deps = {}) {
       updated_at: meta.at,
     });
     result.watched_s = Math.round(clipped.reduce((acc, [a, b]) => acc + (b - a), 0));
+    // 这次访问自己的播放秒数（扩展上报的是本次访问的累计区间）→ watch_visits（契约 §11.2.1）
+    if (meta.sessionId && typeof store.upsertVisit === "function") {
+      const own = mergeIntervals(Array.isArray(raw.watched) ? raw.watched : []);
+      const ownClipped = duration ? own.filter(([a]) => a < duration).map(([a, b]) => [a, Math.min(b, duration)]) : own;
+      const ownSeconds = ownClipped.reduce((acc, [a, b]) => acc + (b - a), 0);
+      if (ownSeconds > 0) {
+        store.upsertVisit({ session_id: meta.sessionId, content_id: contentId, watched_s: Math.round(ownSeconds * 10) / 10, duration_s: duration, first_at: meta.at, last_at: meta.at, origin: meta.origin });
+      }
+    }
     result.stored = true;
     return result;
   }
@@ -302,7 +311,8 @@ export function createApp(deps = {}) {
 
     let snapshot;
     try {
-      snapshot = analyze({ items, exposures, actions, goal, now, windowDays: days });
+      const visits = typeof store.getVisits === "function" ? store.getVisits() : [];
+      snapshot = analyze({ items, exposures, actions, goal, now, windowDays: days, visits });
     } catch (error) {
       return sendCoreUnavailable(res, error);
     }

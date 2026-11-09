@@ -1,4 +1,5 @@
 // 分析核心：buildSnapshot 是纯函数——不读时钟（now 由参数传入）、不读文件、不联网、不打印。
+import { describeDwell } from "./dwell.js";
 import {
   ALERT_EVIDENCE_LIMIT,
   BEHAVIOR_WEIGHTS,
@@ -611,6 +612,8 @@ export function buildSnapshot(input = {}) {
     trend,
     alerts,
     notes,
+    // 观看时长：只描述、不判定（ARCHITECTURE §5.4）；没有播放记录时为 null
+    dwell: describeDwell({ visits: input.visits, now: generatedAt, windowDays: days }),
   };
 }
 

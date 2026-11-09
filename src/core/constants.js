@@ -127,6 +127,13 @@ export const VERIFY = {
   bannedWords: ["虚假", "谣言", "错误", "造谣", "不实", "假的", "假新闻", "骗局", "欺骗"],
 };
 
+// 观看时长的客观描述（ARCHITECTURE §5.4）。都是演示值，未经真实数据校准（OPEN-QUESTIONS A3）。
+export const DWELL = Object.freeze({
+  shortSeconds: 10, // 播放不足这么多秒的视频单独计数
+  gapMs: 30 * 60 * 1000, // 相邻两次访问间隔不超过它，算同一段连续浏览
+  minVideos: 5, // 窗口内少于这么多个有播放记录的视频，不描述
+});
+
 // 画像文案口径（ARCHITECTURE §5.3，2026-11-09 组内决定）：只客观描述分布、不评价用户行为。
 // 我们自己写的提醒文案、以及模型写的叙述 / 建议，都不得出现这些短语；模型输出命中即丢弃该字段（不改写）。
 export const PROFILE_TONE = Object.freeze({

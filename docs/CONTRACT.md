@@ -236,6 +236,17 @@ transcript: {
 ### 11.2 存储（只增）
 `transcript_segments(content_id, t_ms, t_end_ms, text, observed_at, origin)`，主键 `(content_id, t_ms)`；`watch_coverage(content_id, intervals JSON, duration_s, subtitle_seen, updated_at)`。`/api/reset` 一并清空；`/api/export` 多两种行 `type:"transcript"` / `type:"coverage"`（`--replay` 加载器能读回）。
 
+### 11.2.1 增补（v1.4）：每次访问的播放时长（只增）
+`watch_visits(session_id, content_id, watched_s, duration_s, first_at, last_at, origin)`，主键 `(session_id, content_id)`。服务端在处理带 `transcript` 的 ingest 时，用这次上报的 `watched`（扩展上报的是本次访问的累计区间）合并后求播放秒数，按主键取最大值写入。`/api/reset` 清空；`/api/export` 多 `type:"visit"` 行（`--replay` 加载器能读回）。`buildSnapshot` 新增可选输入 `visits` 与输出块 `dwell`（口径见 `ARCHITECTURE.md` §5.4；没有访问记录时为 `null`）：
+```js
+dwell: null | {
+  available: bool, reason?: string,                       // 窗口内视频数不足 DWELL.minVideos 时 available=false 并写明差多少
+  window: DwellStats, recent: DwellStats & { start, end },   // recent = 最近一段连续浏览
+  thresholds_used: { shortSeconds, gapMinutes, minVideos }
+}
+DwellStats = { videos, short_count, median_watched_s, median_completion /* 时长都未知时为 null */ }
+```
+
 ### 11.3 `GET /api/verify?content_id=`（阶段 1：不联网检索）
 ```js
 {

@@ -40,6 +40,11 @@ const SCHEMA = [
   "  content_id TEXT PRIMARY KEY, intervals TEXT, duration_s REAL, subtitle_seen INTEGER, updated_at INTEGER",
   ");",
   // 契约 §12：核验结论（每条断言一行）与用户对弹出结论的反馈（wrong=判错了 / mute=不再提示这类）
+  // 契约 §11.2.1：每次视频页访问的播放秒数（session_id + content_id 一行，取最大值）
+  "CREATE TABLE IF NOT EXISTS watch_visits (",
+  "  session_id TEXT NOT NULL, content_id TEXT NOT NULL, watched_s REAL, duration_s REAL, first_at INTEGER, last_at INTEGER, origin TEXT,",
+  "  PRIMARY KEY (session_id, content_id)",
+  ");",
   "CREATE TABLE IF NOT EXISTS verifications (",
   "  content_id TEXT NOT NULL, claim_text TEXT NOT NULL, claim_kind TEXT, claim_t REAL, verdict TEXT, reason TEXT,",
   "  result TEXT, thresholds_used TEXT, checked_at INTEGER, model TEXT, search_provider TEXT,",
@@ -113,6 +118,14 @@ export function createStore(options = {}) {
     allVerifyFeedback: db.prepare("SELECT * FROM verify_feedback ORDER BY feedback_id ASC"),
     clearSegments: db.prepare("DELETE FROM transcript_segments"),
     clearCoverage: db.prepare("DELETE FROM watch_coverage"),
+    clearVisits: db.prepare("DELETE FROM watch_visits"),
+    upsertVisit: db.prepare(
+      "INSERT INTO watch_visits (session_id,content_id,watched_s,duration_s,first_at,last_at,origin) VALUES (?,?,?,?,?,?,?)" +
+      " ON CONFLICT(session_id,content_id) DO UPDATE SET watched_s=MAX(COALESCE(watch_visits.watched_s,0), excluded.watched_s)," +
+      " duration_s=COALESCE(excluded.duration_s, watch_visits.duration_s), first_at=MIN(watch_visits.first_at, excluded.first_at)," +
+      " last_at=MAX(watch_visits.last_at, excluded.last_at)",
+    ),
+    allVisits: db.prepare("SELECT * FROM watch_visits ORDER BY first_at ASC, session_id ASC, content_id ASC"),
     upsertSegment: db.prepare(
       "INSERT INTO transcript_segments (content_id,t_ms,t_end_ms,text,observed_at,origin) VALUES (?,?,?,?,?,?)" +
       " ON CONFLICT(content_id,t_ms) DO UPDATE SET t_end_ms=MAX(COALESCE(transcript_segments.t_end_ms,0), excluded.t_end_ms), text=excluded.text, observed_at=excluded.observed_at",
@@ -233,6 +246,7 @@ export function createStore(options = {}) {
       stmts.clearConfig.run();
       stmts.clearSegments.run();
       stmts.clearCoverage.run();
+      stmts.clearVisits.run();
       stmts.clearVerifications.run();
       stmts.clearVerifyFeedback.run();
       db.exec("COMMIT");
@@ -292,6 +306,24 @@ export function createStore(options = {}) {
       numOrNull(entry.updated_at),
     );
     return getCoverage(entry.content_id);
+  }
+
+  function upsertVisit(entry) {
+    if (!entry?.session_id || !entry?.content_id) throw new TypeError("visit.session_id and content_id are required");
+    const first = numOrNull(entry.first_at) ?? numOrNull(entry.last_at) ?? 0;
+    stmts.upsertVisit.run(
+      String(entry.session_id),
+      entry.content_id,
+      numOrNull(entry.watched_s) ?? 0,
+      numOrNull(entry.duration_s),
+      first,
+      numOrNull(entry.last_at) ?? first,
+      entry.origin ?? "real",
+    );
+  }
+
+  function getVisits() {
+    return stmts.allVisits.all().map(rowToVisit);
   }
 
   // ---- 核验结论与反馈（契约 §12）----
@@ -373,6 +405,7 @@ export function createStore(options = {}) {
     if (goal) lines.push(JSON.stringify({ type: "goal", ...goal }));
     for (const row of stmts.allSegments.all()) lines.push(JSON.stringify({ type: "transcript", ...rowToSegment(row) }));
     for (const row of stmts.allCoverage.all()) lines.push(JSON.stringify({ type: "coverage", ...rowToCoverage(row) }));
+    for (const row of stmts.allVisits.all()) lines.push(JSON.stringify({ type: "visit", ...rowToVisit(row) }));
     for (const row of stmts.allVerifications.all()) lines.push(JSON.stringify({ type: "verification", ...rowToVerification(row, true) }));
     for (const row of stmts.allVerifyFeedback.all()) lines.push(JSON.stringify({ type: "verify_feedback", ...rowToFeedback(row) }));
     return lines.length ? lines.join("\n") + "\n" : "";
@@ -427,6 +460,8 @@ export function createStore(options = {}) {
     getSegments,
     getCoverage,
     setCoverage,
+    upsertVisit,
+    getVisits,
     upsertVerification,
     getVerifications,
     addVerifyFeedback,
@@ -475,6 +510,18 @@ function rowToVerification(row, flat = false) {
 
 function rowToFeedback(row) {
   return { feedback_id: row.feedback_id, content_id: row.content_id, claim_text: row.claim_text, kind: row.kind, at: row.at };
+}
+
+function rowToVisit(row) {
+  return {
+    session_id: row.session_id,
+    content_id: row.content_id,
+    watched_s: row.watched_s,
+    duration_s: row.duration_s,
+    first_at: row.first_at,
+    last_at: row.last_at,
+    origin: row.origin,
+  };
 }
 
 function rowToCoverage(row) {

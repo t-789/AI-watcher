@@ -318,7 +318,7 @@ function basicStats({ items, exposures, actions, now, windowDays }) {
 
 function loadReplay(store, file, options = {}) {
   const text = readFileSync(file, "utf8");
-  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], verifications: [], verifyFeedback: [], goal: null, bad: 0 };
+  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], verifyFeedback: [], goal: null, bad: 0 };
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -340,6 +340,7 @@ function loadReplay(store, file, options = {}) {
     else if (kind === "goal") buckets.goal = record;
     else if (kind === "transcript") buckets.transcripts.push(record);
     else if (kind === "coverage") buckets.coverages.push(record);
+    else if (kind === "visit") buckets.visits.push(record);
     else if (kind === "verification") buckets.verifications.push(record);
     else if (kind === "verify_feedback") buckets.verifyFeedback.push(record);
     else buckets.bad += 1;
@@ -349,6 +350,7 @@ function loadReplay(store, file, options = {}) {
   for (const record of buckets.actions) store.addAction(record);
   for (const record of buckets.transcripts) store.upsertSegments(record.content_id, [record], { observed_at: record.observed_at, origin: record.origin });
   for (const record of buckets.coverages) store.setCoverage(record);
+  for (const record of buckets.visits) store.upsertVisit(record);
   for (const record of buckets.verifications) store.upsertVerification(record);
   for (const record of buckets.verifyFeedback) store.addVerifyFeedback(record);
   if (buckets.goal) {

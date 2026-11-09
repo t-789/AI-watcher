@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createStore } from "../../src/server/store.js";
 import { createApp, canonicalizeUrl, contentIdFor } from "../../src/server/app.js";
 import { createVerifier } from "../../src/server/verifier.js";
+import { buildSnapshot } from "../../src/core/index.js";
 import { createFakeLabeler, startServer, callHttp } from "./_helpers.mjs";
 
 const NOW = 1700000000000;
@@ -11,7 +12,7 @@ const ID1 = contentIdFor("bilibili", canonicalizeUrl(URL1));
 
 async function harness(options = {}) {
   const store = createStore();
-  const app = createApp({ store, labeler: createFakeLabeler(), clock: { now: () => NOW }, verifier: options.verifier, windowDays: 7 });
+  const app = createApp({ store, labeler: createFakeLabeler(), clock: { now: () => NOW }, verifier: options.verifier, analyze: options.analyze, windowDays: 7 });
   const server = await startServer(app);
   return { ...server, store };
 }
@@ -189,4 +190,27 @@ test("GET /api/verify：search 字段如实反映检索模块状态（未注入=
   assert.deepEqual((await callHttp(a.url, "GET", "/api/verify?content_id=" + ID1)).json.search, { mode: "disabled" });
   const live = (await callHttp(b.url, "GET", "/api/verify?content_id=" + ID1)).json.search;
   assert.deepEqual(live, { mode: "live", provider: "searxng", reason: null, budget: { day: "2026-11-06", used: 3, limit: 50 } });
+});
+
+test("ingest transcript：按 (session, 内容) 记这次访问的播放秒数，取最大值；profile 输出 dwell；reset 清空、export 带上", async (t) => {
+  const app = await harness({ analyze: buildSnapshot });
+  t.after(() => app.close());
+  await callHttp(app.url, "POST", "/api/ingest", body({ observed_at: NOW - 60000, transcript: transcript({ watched: [[0, 8]] }) }));
+  await callHttp(app.url, "POST", "/api/ingest", body({ observed_at: NOW - 60000, transcript: transcript({ watched: [[0, 8], [8.5, 20]] }) }));
+  await callHttp(app.url, "POST", "/api/ingest", body({ observed_at: NOW - 60000, session_id: "s2", transcript: transcript({ watched: [[0, 5]] }) }));
+  // 没有播放的上报不记
+  await callHttp(app.url, "POST", "/api/ingest", body({ observed_at: NOW - 60000, session_id: "s3", transcript: transcript({ watched: [] }) }));
+  const visits = app.store.getVisits();
+  assert.deepEqual(visits.map((v) => [v.session_id, v.watched_s, v.duration_s]), [["s1", 20, 300], ["s2", 5, 300]]);
+  assert.equal(app.store.getCoverage(ID1).intervals.length, 1, "覆盖仍是多次访问的并集");
+
+  const profile = await callHttp(app.url, "GET", "/api/profile");
+  assert.equal(profile.json.dwell.available, false, "2 个视频不足门槛");
+  assert.equal(profile.json.dwell.window.videos, 2);
+
+  const exported = await callHttp(app.url, "GET", "/api/export");
+  const text = typeof exported.json === "string" ? exported.json : exported.text ?? exported.body ?? "";
+  assert.ok(String(text).includes('"type":"visit"'), "export 带 visit 行");
+  await callHttp(app.url, "POST", "/api/reset", { confirm: true });
+  assert.deepEqual(app.store.getVisits(), []);
 });
