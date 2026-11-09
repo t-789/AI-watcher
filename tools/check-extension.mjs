@@ -36,6 +36,7 @@ test("content_scripts 覆盖 *://*.bilibili.com/*", () => {
   const js = scripts.flatMap((cs) => cs.js || []);
   assert(js.includes("content/capture.js"), "缺少 content/capture.js");
   assert(js.includes("content/overlay.js"), "缺少 content/overlay.js");
+  assert(js.includes("content/verify-panel.js"), "缺少 content/verify-panel.js");
   return JSON.stringify(js);
 });
 
@@ -51,6 +52,7 @@ test("必需文件存在", () => {
     "extension/background.js",
     "extension/content/capture.js",
     "extension/content/overlay.js",
+    "extension/content/verify-panel.js",
     "extension/extract.js",
     "src/adapters/bilibili/extract.js",
   ];
@@ -91,7 +93,7 @@ test("内容脚本用 chrome.runtime.getURL 动态 import 抽取模块", () => {
 
 test("扩展里没有复制 DOM 抽取规则", () => {
   const banned = /bili-video-card|video-page-card-small|reply-content|stats__duration|desc-info-text/;
-  const hits = ["extension/content/capture.js", "extension/content/overlay.js", "extension/background.js"].filter((rel) => banned.test(read(rel)));
+  const hits = ["extension/content/capture.js", "extension/content/overlay.js", "extension/content/verify-panel.js", "extension/background.js"].filter((rel) => banned.test(read(rel)));
   assert(hits.length === 0, "以下文件出现平台选择器：" + hits.join(", "));
   return "clean";
 });
@@ -109,7 +111,7 @@ test("capture.js 上报真实 behavior actions（open/watch/search），不写�
 });
 
 test("到 127.0.0.1 的请求只从 background 发出，且带超时", () => {
-  for (const rel of ["extension/content/capture.js", "extension/content/overlay.js"]) {
+  for (const rel of ["extension/content/capture.js", "extension/content/overlay.js", "extension/content/verify-panel.js"]) {
     const src = read(rel);
     assert(!/\bfetch\s*\(/.test(src), rel + " 里出现了 fetch(");
     assert(!/https?:\/\/127\.0\.0\.1/.test(src), rel + " 里出现了直达 127.0.0.1 的 URL");
@@ -191,6 +193,20 @@ test("建议的搜索链接与视频链接分开渲染，且不硬编码搜索�
   // 建议区的证据必须经 titleMap 命中才渲染，不能拿 alert 证据兜底冒充"你看过的"
   assert(/const map = titleMap\(p\);/.test(src), "建议区未使用 titleMap 校验证据");
   return "搜索链接独立样式 + 地址来自服务端";
+});
+
+test("核验浮层：外链带标题、不出现定性词、不自己发请求、默认安静", async () => {
+  const src = read("extension/content/verify-panel.js");
+  assert(/function link\(url, title\)/.test(src) && /trunc\(title \|\| url, 26\)/.test(src), "浮层外链未统一用 link()（标题优先）");
+  const bare = [...src.matchAll(/h\("a", null, ([^)]*)\)/g)].map((m) => m[1].trim()).filter((arg) => !/trunc\(title \|\| url/.test(arg));
+  assert(bare.length === 0, "浮层有裸 URL 做链接文本：" + bare.join(" | "));
+  const { VERIFY } = await import(pathToFileURL(path.join(ROOT, "src/core/constants.js")).href);
+  const hit = VERIFY.bannedWords.find((w) => src.includes(w));
+  assert(!hit, "浮层文案出现定性词「" + hit + "」");
+  assert(/POPUP_VERDICTS = \["contradicted", "partially_off"\]/.test(src), "自动展开应只限 contradicted / partially_off");
+  assert(/DAILY_POPUPS = 3/.test(src), "缺少每天最多 3 次的限制");
+  assert(!/\.click\(\)/.test(src), "浮层不应代用户点平台按钮");
+  return "link() + 无定性词 + 两档自动展开 + 每日 3 次";
 });
 
 const failures = [];

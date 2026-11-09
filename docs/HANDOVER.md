@@ -148,7 +148,7 @@ zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 已实现（未做真机验证，待 `docs/TEST-SUBTITLE.md` 的结果）：**屏幕字幕与观看覆盖采集**（契约 §11；字幕只读屏幕上显示的那一句，并记录用户真的看过的区间。注意：因为只拿得到显示过的字幕，**无法**告诉用户"跳过的部分说了什么"，只能说"你只看了 X%"，见 `docs/VERIFY-SPEC.md` §3）、**核验阶段 1**（门控 + 断言抽取，`GET /api/verify`，不联网检索）。
 已实现：**检索适配器** `src/server/search.js`（SearXNG / 博查可切换；串行+最小间隔、缓存、每日额度、引擎熔断、相关度过滤、摘要清洗；不用 Google 系，见 `docs/IDEAS.md` §3.1 与 `docs/PLAN-VERIFY.md`）。
 已实现（2026-11-06）：**立场判断、档位聚合、落库与接口**（`POST /api/verify` 启动、`GET /api/verify` 读取、`POST /api/verify/feedback`；口径 `docs/VERIFY-SPEC.md`，契约 §12）。真机首批结果与发现见 `docs/PLAN-VERIFY.md`「阶段 3 + 4 已实现」。
-未做：视频页浮层 UI（阶段 5）、评测集与阈值校准（阶段 6）。口径草案见 `docs/VERIFY-SPEC.md`；平台协议核查与使用纪律见 `docs/COMPLIANCE.md`。
+已实现（2026-11-09）：视频页核验浮层（阶段 5，`extension/content/verify-panel.js`，见 `docs/PLAN-VERIFY.md`）。未做：评测集与阈值校准（阶段 6）。口径草案见 `docs/VERIFY-SPEC.md`；平台协议核查与使用纪律见 `docs/COMPLIANCE.md`。
 一个修正：本文 §8.3 说门控可用"打标得到的 `content_type`"，但此前 `content_type` 并没有落库；现已并入 `items.value_notes.content_type`（旧数据没有，门控退回只按主题）。
 
 ## 9. 接手清单

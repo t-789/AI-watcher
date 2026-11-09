@@ -433,6 +433,11 @@
 
   globalThis.__aiWatcher = {
     getState: snapshot,
+    // 核验浮层用：当前视频已经真的播放了多少秒（与 watch 行为同一口径：拖动不计、暂停不计）
+    watchSeconds() {
+      const w = state.watch;
+      return w && w.key === canonicalOf(location.href) ? w.seconds : 0;
+    },
     subscribe(fn) {
       listeners.add(fn);
       fn(snapshot());

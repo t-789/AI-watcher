@@ -399,3 +399,36 @@ test("只有一个检索服务商（没有 providerNames）时不补问", async 
   assert.equal((await settled(h)).claims[0].verification.reason, "no_relevant");
   assert.equal(search.queries.length, 1);
 });
+
+test("浮层用：url 代替 content_id 定位内容；peek=1 只读已存结论，不调模型、不检索", async (t) => {
+  const search = fakeSearch((q) => goodResults(q));
+  const h = await harness({ search });
+  t.after(() => h.close());
+  const pageUrl = "https://www.bilibili.com/video/BV1wcxi6zEsG/?spm_id_from=333.788&vd_source=x";
+  const peekPath = "/api/verify?peek=1&url=" + encodeURIComponent(pageUrl);
+
+  const before = await callHttp(h.url, "GET", peekPath);
+  assert.equal(before.status, 200);
+  assert.equal(before.json.content_id, ID1, "带参数的页面地址按入库同一套规范化定位");
+  assert.equal(before.json.gate.status, "eligible");
+  assert.equal(before.json.status, "idle");
+  assert.deepEqual(before.json.verifications, []);
+  assert.equal(before.json.transcript.subtitle_seen, true);
+  assert.equal(h.ai.calls.claims, 0, "peek 不抽断言");
+
+  const started = await callHttp(h.url, "POST", "/api/verify", { url: pageUrl });
+  assert.equal(started.json.content_id, ID1);
+  await settled(h);
+  const claimCalls = h.ai.calls.claims;
+  const after = await callHttp(h.url, "GET", peekPath);
+  assert.equal(after.json.status, "done");
+  assert.equal(after.json.verifications.length, 2);
+  assert.equal(after.json.popup, null);
+  assert.equal(h.ai.calls.claims, claimCalls, "peek 不抽断言");
+  assert.equal(search.queries.length, 2, "peek 不检索");
+
+  const fb = await callHttp(h.url, "POST", "/api/verify/feedback", { url: pageUrl, claim_text: CLAIMS[0].text, kind: "wrong" });
+  assert.equal(fb.status, 200);
+  assert.equal((await callHttp(h.url, "GET", "/api/verify?peek=1")).status, 400, "既没有 content_id 也没有 url → 400");
+  assert.equal((await callHttp(h.url, "GET", "/api/verify?peek=1&url=" + encodeURIComponent("https://www.bilibili.com/video/BVnope/"))).status, 404);
+});

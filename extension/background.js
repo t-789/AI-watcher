@@ -5,9 +5,9 @@ const TIMEOUT_MS = 3000;
 const PAUSE_KEY = "aiwatcher_paused";
 let offlineWarned = false;
 
-async function request(path, init = {}) {
+async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(BASE + path, {
       ...init,
@@ -44,6 +44,11 @@ const routes = {
   goal: (msg) => request("/api/goal", { method: "POST", body: JSON.stringify(msg.body || {}) }),
   export: () => request("/api/export"),
   reset: () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
+  // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
+  verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
+  // 启动时若已有结论，服务端会先复核一遍（可能调模型），给更长的超时；超时也不影响服务端继续跑
+  verifyStart: (msg) => request("/api/verify", { method: "POST", body: JSON.stringify({ url: msg.url || "" }) }, 15000),
+  verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
   async pause(msg) {
     const paused = msg.paused === true;
     await chrome.storage.local.set({ [PAUSE_KEY]: paused });

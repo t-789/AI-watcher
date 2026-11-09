@@ -68,6 +68,28 @@ export function createVerifier(deps = {}) {
     return final;
   }
 
+  // 只读已存结论：浮层轮询用。不调模型、不检索（GET 默认路径会按当前字幕重新抽断言，字幕在增长时每次都是新请求）。
+  function peek(contentId) {
+    const item = store.getItem(contentId);
+    if (!item) return { gate: { status: "not_found", reason: "没有这条内容" }, verifications: [], popup: null, status: "idle" };
+    const gate = gateVerification(item);
+    const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
+    const duration = cov?.duration_s ?? item.duration_s ?? null;
+    const intervals = cov?.intervals ?? [];
+    const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
+    const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+    const status = running.has(contentId) ? "running" : verifications.length ? "done" : "idle";
+    return {
+      gate,
+      coverage: { ratio: coverageRatio(intervals, duration), watched_s: watchedSeconds(intervals), duration_s: duration },
+      transcript: { segments: segments.length, subtitle_seen: cov?.subtitle_seen === true },
+      status,
+      verifications,
+      popup: pickPopup(verifications),
+      peek: true,
+    };
+  }
+
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
   async function evaluate(claim, found, t) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
@@ -204,7 +226,7 @@ export function createVerifier(deps = {}) {
     return { status: "running" };
   }
 
-  return { verify, run, start, isRunning: (contentId) => running.has(contentId) };
+  return { verify, peek, run, start, isRunning: (contentId) => running.has(contentId) };
 }
 
 function searchStatus(search) {

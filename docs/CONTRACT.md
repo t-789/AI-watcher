@@ -283,3 +283,6 @@ transcript: {
 ### 12.3 存储（只增）
 `verifications(content_id, claim_text, claim_kind, claim_t, verdict, reason, result JSON, thresholds_used JSON, checked_at, model, search_provider)`，主键 `(content_id, claim_text)`；`verify_feedback(feedback_id, content_id, claim_text, kind, at)`。`/api/reset` 清空；`/api/export` 多 `type:"verification"` / `type:"verify_feedback"` 行（`--replay` 加载器能读回）。
 
+### 12.4 增补（v1.4）：浮层用的定位与只读模式（只增）
+- 三个核验接口都可用 `url` 代替 `content_id`（`content_id` 优先）：服务端按入库同一套 `canonicalizeUrl` → `contentIdFor` 求出 `content_id`；两者都没有返回 400。响应带 `content_id`。
+- `GET /api/verify?peek=1&(content_id|url)=`：**只读已存结论**，不抽断言、不检索。返回 `{ ok, content_id, enabled, gate, coverage:{ratio,watched_s,duration_s}, transcript:{segments,subtitle_seen}, status:"idle"|"running"|"done", verifications, popup, peek:true }`；`verifications` 为该内容已存的全部结论（按 `t` 排序），`popup` 为其中应主动提示的下标。浮层轮询只用这个模式——默认 GET 会按当前字幕重新抽断言，字幕在增长时每次都会产生新的模型请求。

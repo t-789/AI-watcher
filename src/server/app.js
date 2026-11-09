@@ -247,7 +247,7 @@ export function createApp(deps = {}) {
   // 核验：POST 启动后台流程（检索 + 立场判断 + 聚合 + 落库），GET 读取阶段 1 结果与已存结论（不触发检索）。
   async function handleVerifyStart(req, res) {
     const body = await readJSON(req);
-    const contentId = requireString(body.content_id, "content_id");
+    const contentId = verifyTarget(body.content_id, body.url);
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
     const out = await deps.verifier.start(contentId, { force: body.force === true });
@@ -257,7 +257,7 @@ export function createApp(deps = {}) {
   // 用户对弹出结论的反馈：wrong=判错了 / mute=不再提示这类。用来统计误报率（VERIFY-SPEC §9）。
   async function handleVerifyFeedback(req, res) {
     const body = await readJSON(req);
-    const contentId = requireString(body.content_id, "content_id");
+    const contentId = verifyTarget(body.content_id, body.url);
     const claimText = requireString(body.claim_text, "claim_text");
     const kind = String(body.kind ?? "");
     if (kind !== "wrong" && kind !== "mute") throw new HttpError(400, "BAD_REQUEST", "kind 必须是 wrong 或 mute");
@@ -268,15 +268,25 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true });
   }
 
+  // 核验接口定位内容：content_id 优先；扩展只知道页面地址时传 url，按入库同一套规范化求 content_id（契约 §12.4）。
+  function verifyTarget(rawId, rawUrl) {
+    const id = typeof rawId === "string" ? rawId.trim() : "";
+    if (id) return id;
+    const key = typeof rawUrl === "string" ? canonicalizeUrl(rawUrl) : "";
+    if (!key) throw new HttpError(400, "BAD_REQUEST", "需要 content_id 或 url");
+    return contentIdFor(PLATFORM, key);
+  }
+
   // 内容核验。verifier 由 deps 注入，没注入就如实报告未启用。
   async function handleVerify(req, res, url) {
-    const contentId = String(url.searchParams.get("content_id") ?? "").trim();
-    if (!contentId) throw new HttpError(400, "BAD_REQUEST", "需要 content_id");
+    const contentId = verifyTarget(url.searchParams.get("content_id"), url.searchParams.get("url"));
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.verify !== "function") {
       return sendJSON(res, 200, { ok: true, content_id: contentId, enabled: false, reason: "核验模块未启用" });
     }
-    const result = await deps.verifier.verify(contentId);
+    // peek=1：只读已存结论，不调模型、不检索（契约 §12.4）
+    const peek = url.searchParams.get("peek") === "1" && typeof deps.verifier.peek === "function";
+    const result = peek ? deps.verifier.peek(contentId) : await deps.verifier.verify(contentId);
     sendJSON(res, 200, { ok: true, content_id: contentId, enabled: true, ...result });
   }
 

@@ -17,7 +17,7 @@
 
 产品立场（2026-11-09 组内决定，详见 `docs/DECISIONS.md`）：**帮助用户、给出建议，但不负责引导用户**；只评价视频内容本身，不评价平台和用户；默认安静，只有很有把握内容有问题时才主动弹窗；假阳性最不可接受。未决问题与实现差距见 `docs/OPEN-QUESTIONS.md`，改实现前先过组内。
 
-下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）、`docs/PLAN-VERIFY.md`（开发计划）、`docs/VERIFY-SPEC.md`（核验口径，已确认）；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。已实现：屏幕字幕与观看覆盖采集（契约 §11）、核验阶段 1–4（门控、断言抽取、检索适配器、立场判断 + 档位聚合 + 落库与接口；**浮层 UI 未做**）；真机验证见 `docs/TEST-SUBTITLE.md`。
+下一步方向见 `docs/HANDOVER.md` §8（内容可信度核验）、`docs/PLAN-VERIFY.md`（开发计划）、`docs/VERIFY-SPEC.md`（核验口径，已确认）；"陪用户看视频"的低成本思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。已实现：屏幕字幕与观看覆盖采集（契约 §11）、核验阶段 1–5（门控、断言抽取、检索适配器、立场判断 + 档位聚合 + 落库与接口、视频页浮层 `verify-panel.js`；**评测与阈值校准未做**）；真机验证见 `docs/TEST-SUBTITLE.md`。
 
 ## 常用命令
 
@@ -29,6 +29,7 @@ zsh -c 'source ~/.zshrc; npm start'      # 真实服务：3789 + data/（key 在
 npm run demo                               # 合成数据演示：data-demo/，断网无 key 可用
 node src/server/main.js --port 3790 --data-dir <临时目录>   # 自验一律这样起
 zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'   # 真机验收（需 puppeteer-core）
+node tools/e2e/verify-check.mjs            # 核验浮层验收（本机 3791 静态页 + 桩，不连 B 站）
 ```
 
 Node ≥ 22.5。没有构建步骤，没有 npm 依赖（puppeteer-core 只给 e2e 用，装在 `ignore/temp/e2e-deps`）。
