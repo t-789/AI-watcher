@@ -1,0 +1,40 @@
+# 会话、窗口、采样、保留
+version: 1
+session:
+  idle_split_min: 15       # 相邻事件间隔超过此值切新会话
+window:
+  items: 30                # "当前" = 最近 30 条曝光
+  minutes: 30              # 或 30 分钟，取先到者
+sample:
+  interval_ms: 500
+  visible_ratio_min: 0.50
+  visible_ms_min: 300
+retention:
+  raw_events_days: 30
+  snapshots: keep_all
+metric:
+  js_alpha: 0.001
+  entropy_base: 2
+  short_dwell_s: 3
+
+warnings:
+  # 频率档位（依据 L12：注意衰减有实证支持，故不提供"每条必报"）
+  # 计时器按分钟计；其余按"有效暴露次数"计
+  timer:
+    enabled_default: true
+    options_min: [15, 30, 60]
+    default_min: 30
+  extreme:
+    enabled_default: true
+    options: {high: "1/hour", mid: "3/day", low: "1/day"}
+    default: mid
+  one_sided:
+    enabled_default: false        # 事件簇未建成前不得开启（见 11 §12.5）
+    options: {high: "1/hour", mid: "3/day", low: "1/day"}
+    default: low
+  custom:
+    enabled_default: false
+    global_cap_per_day: 5
+  suggestion_hint:
+    enabled_default: false        # 建议外显，默认关（见 11 §12.10）
+    display: action_word_only

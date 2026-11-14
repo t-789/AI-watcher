@@ -1,0 +1,11 @@
+# 四种建议的判定参数
+version: 1
+actions: [watch_long, skip_fast, like, not_interested]
+rules:
+  theta_high: 0.5          # 目标权重 >= 此值视为"高权重类"
+  like_after_n: 2          # 同类已点赞 N 次后，从 watch_long 升级为 like
+  neutral_when_over: true  # 中性内容在"推送超过目标"时给 skip_fast
+display:
+  one_action_per_item: true
+  dedup_hours: 24          # 同一条视频同一条建议的冷却
+  judge_takes_priority: true   # strong 判定时只弹警告、不给建议

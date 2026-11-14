@@ -1,0 +1,144 @@
+# 阈值：初值 + 依据 + 校准方法
+# 规则：所有阈值都必须有「初值」「依据」「校准法」三样，缺一不可。
+# 标注 TBD 的表示初值只是占位，必须用真实数据替换后才能上线判定。
+
+meta:
+  version: 1
+  updated: 2026-11-10
+  note: 初值来自同类研究的常见量级与我们的量纲推算，未经本数据校准。
+
+goal_parsing:
+  embed_similarity_min:      # 文本→类别，第三级回退的接受阈值
+    value: 0.62
+    basis: 中文句向量短句语义匹配的经验区间 0.6–0.7
+    calibrate: 100 句人工标注目标描述，画 ROC，取 F1 最大点
+  reject_is_ok:
+    value: true
+    basis: 错映射危害大于不映射（T12 §2）
+  min_matched_terms:
+    value: 1
+    basis: 至少命中一个类才出转换结果，否则追问
+
+event_cluster:
+  join_threshold:
+    value: 0.42
+    basis: TF-IDF 余弦在同一事件不同表述上的常见区间 0.35–0.5
+    calibrate: 200 对人工标注，取 F1 最大点
+  centroid_alpha:
+    value: 0.2
+    basis: 滑动平均，新成员权重需足够低以免质心漂移
+  expire_hours:
+    value: 72
+    basis: 多数网络热点的传播半衰期在 1–3 天
+  max_cluster_entropy:
+    value: 0.6
+    basis: 簇内类别熵过高说明混入了不同事件，触发拆簇
+
+one_sided_judge:
+  min_elements_present:
+    value: 2
+    basis: 四要素至少有一半才算"有内容的表述"
+  source_count_threshold:
+    value: 2
+    basis: 少于两个独立来源判为单方
+  enabled:
+    value: false
+    basis: 依赖事件簇，事件簇未上线前不得启用
+  krippendorff_alpha_min:
+    value: 0.60
+    basis: 内容分析编码的可接受下限
+
+warning:
+  vulnerable_skip_streak:
+    value: 10
+    basis: 连续无停留划过 10 条，是"机械滑动"的保守门槛
+  vulnerable_night_share:
+    value: 0.30
+    basis: 深夜使用占比超过三成，视为时段异常
+  receptive_min_active_ratio:
+    value: 0.00
+    basis: 只要有主动行为就算可接受；无主动行为时靠冷却保护
+  cooldown_minutes:
+    value: 10
+    basis: 低于十分钟会明显增加打扰感
+  dedup_hours:
+    value: 24
+    basis: 同一条视频不重复提示
+
+interest:
+  half_life_days:
+    formula: "clamp(7, 45, 30 / log10(会话数+1))"
+    basis: 活跃用户兴趣漂移更快
+    calibrate: 用前 21 天预测后 7 天，比较不同半衰期的 JS 散度，取最小
+  shift_reset_factor:
+    value: 0.30
+    basis: 检测到突变时，旧权重整体打折
+  min_samples_conf:
+    value: 50
+    basis: 有效样本低于 50 时不给结论
+  conf_low:
+    value: 0.30
+    basis: 置信度低于此值只显示"数据不足"
+
+activity:
+  long_dwell_progress:
+    value: 0.80
+    basis: 播放到八成视为看完
+  short_dwell_seconds:
+    value: 3
+    basis: 三秒内划过视为未观看
+  session_split_minutes:
+    value: 15
+    basis: 常见会话切分间隔
+  window_items:
+    value: 30
+    basis: 一屏到两屏的曝光量
+  window_minutes:
+    value: 30
+
+change_detection:
+  cusum_slack_k:
+    value: 0.5
+    basis: 以 0.5σ 为松弛量的常规设置
+  cusum_threshold_h:
+    value: 4.0
+    basis: 4σ 的告警阈值，控制误报
+  failure_patience_days:
+    value: 5
+    basis: 连续五天无上升信号判定"改不动"
+
+advisor:
+  theta_high:
+    value: 0.50
+    basis: 目标权重过半视为"高权重类"
+  like_after_n:
+    value: 2
+    basis: 同类已点赞两次才升级为 like
+  score_like:
+    value: 0.70
+  score_watch:
+    value: 0.40
+  score_skip:
+    value: 0.20
+  weight_goal_match:
+    value: 1.00
+  weight_overpush:
+    value: 0.80
+  weight_repeat:
+    value: 0.30
+  weights_basis: 目标匹配为主，超推为次，重复为轻罚；需用 E01 数据回归校准
+
+display:
+  ci_samples_min:
+    value: 100
+    basis: 低于 100 条时点估计不可靠，改显示区间
+  bootstrap_iters:
+    value: 1000
+
+metric:
+  js_alpha:
+    value: 0.001
+    basis: 实测选定，见 11 §2.3（α=0.5 会把距离压扁到不可用）
+  simhash_hamming:
+    value: 3
+    basis: 64 位指纹的常规去重阈值
