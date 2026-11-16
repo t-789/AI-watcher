@@ -10,7 +10,8 @@
   - 提示词 v2 补六类判定（转述/报道/评论已发生的新闻政策数据事件=资讯；只有主体是作者主张、预测、价值判断且无可核对事实才算观点；语气与标题党程度不参与判定）。
   - 提示词版本进 `labelCacheKey`，`annotation.prompt_version` 落库；版本不一致的条目在 `labeler.enqueue` 里视为待标并重新入队；`store.labelCounts(version)` 把它们计入 `pending/stale`；新增 `tools/relabel.mjs`（默认只统计，`--yes` 才重标，模型不可用时拒绝用关键词兜底覆盖）。
   - 手动越过门控：`POST /api/verify {override_gate:true}` 只在 `trigger=manual` 时生效，自动轮次服务端忽略；结论与轮次打 `gate_override`，`pickPopup` 先过滤它们 → **永不自动弹窗**，自动展开限额不变；`peek` 的 `gate.status` 仍是真实判定。
-  - 浮层在 `not_applicable` 页面给安静的「手动核验」入口（不自动启动、不自动展开、不加徽标）。
+  - 浮层在 `not_applicable` 页面给安静的「手动核验」入口（不自动启动、不自动展开、不加徽标）；`pending` 仍走原有重试后隐藏，`not_found`（内容还没入库）继续隐藏——那是死按钮。子代理实现时发现 `extension/background.js` 的 `verifyStart` relay 会把 `override_gate` 丢掉（hand_back 出来，由我补上，只转发手动触发，15 秒超时保留）。
+  - 浮层验收（本人独立重跑）：`E2E_NO_SANDBOX=1 node tools/e2e/verify-check.mjs` → **64/64**；同一脚本用改动前浮层 → **54/64**，失败的 10 条正是手动核验的新断言。Before/After 截图同场景（`not_applicable`、1280×800）、逐张核对，且收窄前后三张 After 的 sha256 完全一致（说明收窄对 `not_applicable` 渲染零影响）。
 - 证据：数据库**副本**上单条对照（同一模型 deepseek-chat，只换提示词）——「11.16全网炸锅！央M怒批…年轻人开始摆烂…」改前 `观点/not_applicable`，改后 `资讯/eligible`；`node tools/relabel.mjs --data-dir ignore/temp/e2e-manual-MqGrnv/data` 报 **417 条**旧版本标注。这是单条对照，不是准确率评测。
 - **未做**：417 条没有实际重标（要花 417 次模型调用，等用户定时机），所以重标前旧视频仍按旧类型决定门控；类型判定准确率、`观点/资讯` 边界整体质量都没有评测数字。
 

@@ -73,11 +73,15 @@ window.chrome = {
     if (msg.type === "verify") {
       peeks += 1; window.__peeks = peeks;
       const started = S.initial_done || window.__msgs.some((m) => m.type === "verifyStart");
-      const base = { ok: true, content_id: "c1", enabled: true, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true, strategy, deferred };
+      // 越过门控：本次 run 之前发过带 override_gate 的启动，或已存结论本身带 gate_override
+      const over = window.__msgs.some((m) => m.type === "verifyStart" && m.override_gate === true)
+        || (window.__results || []).some((r) => r.gate_override === true);
+      const live = over && Array.isArray(S.override_results) ? S.override_results : window.__results;
+      const base = { ok: true, content_id: "c1", enabled: S.enabled !== false, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true, strategy, deferred };
       if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null, last_round: null } };
-      const done = !hold && (S.initial_done || window.__msgs.filter((m) => m.type === "verify").length >= 3);
-      if (!done) return { ok: true, status: 200, data: { ...base, status: "running", verifications: S.live_results ? window.__results : [], popup: null, last_round: round } };
-      return { ok: true, status: 200, data: { ...base, status: S.outcome || "done", verifications: window.__results, popup: S.popup, last_round: round || { status: S.outcome || "done", received_chars: 160 } } };
+      const done = !hold && (S.initial_done === true || (over && S.override_immediate === true) || window.__msgs.filter((m) => m.type === "verify").length >= 3);
+      if (!done) return { ok: true, status: 200, data: { ...base, status: "running", verifications: S.live_results || over ? live : [], popup: null, last_round: round } };
+      return { ok: true, status: 200, data: { ...base, status: S.outcome || "done", verifications: live, popup: S.popup, last_round: round || { status: S.outcome || "done", received_chars: 160 } } };
     }
     if (msg.type === "verifyStart") return { ok: true, status: 200, data: { status: "running" } };
     if (msg.type === "sourceLink") return { ok: true, status: 200, data: { state: "restricted", http_status: 403 } };
@@ -127,11 +131,22 @@ const shadowText = (p) => p.evaluate(() => {
   return host ? { shown: host.style.display !== "none", text: host.shadowRoot.querySelector(".vp").textContent, cardOpen: !host.shadowRoot.querySelector(".vp-card").hidden, alert: host.shadowRoot.querySelector(".vp-pill").dataset.alert } : null;
 });
 const msgs = (p) => p.evaluate(() => window.__msgs.map((m) => m.type + (m.kind ? ":" + m.kind : "")));
+// 启动核验消息的实际字段（含手动越门控）
+const starts = (p) => p.evaluate(() => window.__msgs.filter((m) => m.type === "verifyStart").map((m) => ({ trigger: m.trigger, force: m.force === true, override_gate: m.override_gate === true })));
 // 卡片顶部那行进度提示（.vp-hint 的第一个就是 statusHint）
 const hintText = (p) => p.evaluate(() => {
   const node = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-hint");
   return node ? node.textContent : "";
 });
+// 超时只返回 false，让断言自己记 FAIL：未改动浮层上跑 Before 时这些条件本来就等不到
+const waitFor = async (p, fn, timeout = 20000) => {
+  try {
+    await p.waitForFunction(fn, { timeout });
+    return true;
+  } catch {
+    return false;
+  }
+};
 // 超时只返回 false，让断言自己记 FAIL：未改动浮层上跑 Before 时这里本来就等不到 agent 文案
 const waitHint = async (p, part) => {
   try {
@@ -146,12 +161,82 @@ const waitHint = async (p, part) => {
 };
 
 try {
-  // 1. 不适用：不显示
+  // 1. 不适用（娱乐 / vlog / 观点等）：不再整块隐藏，只给安静的「手动核验」入口
   {
     const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [], popup: null });
-    await sleep(3500);
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
+    await sleep(1500);
     const st = await shadowText(p);
-    check("不适用的内容不显示浮层", st && !st.shown, JSON.stringify(st && { shown: st.shown }));
+    check("不适用的内容保留安静的「手动核验」入口", st && st.shown && st.text.includes("手动核验"), JSON.stringify(st && { shown: st.shown, pill: st.text.slice(-6) }));
+    check("不适用：不自动展开、不标红", st && !st.cardOpen && st.alert === "0", JSON.stringify({ cardOpen: st && st.cardOpen, alert: st && st.alert }));
+    check("不适用：不会自动启动核验", !(await msgs(p)).includes("verifyStart"));
+    await p.close();
+  }
+  // 1b. 面板被关掉（enabled:false）时才真的不显示
+  {
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [], popup: null, enabled: false });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
+    await sleep(1200);
+    const st = await shadowText(p);
+    check("核验被关掉时不显示浮层", st && !st.shown, JSON.stringify(st && { shown: st.shown }));
+    await p.close();
+  }
+  // 1c. 手动越门控（P4）：入口 → 说明 → 点击带 override_gate → 结论照常渲染但不进自动展开
+  {
+    const SHOT = RUN + "/manual-" + (PANEL.includes("手动核验") ? "after" : "before");
+    const overItem = { ...contradicted, gate_override: true };
+    const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [], popup: null, override_results: [overItem], override_immediate: true });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
+    await sleep(1200);
+    await p.screenshot({ path: SHOT + "-closed.png" });
+    let st = await shadowText(p);
+    check("手动核验：胶囊文案是「手动核验」且未标红", st && st.shown && st.text.includes("手动核验") && st.alert === "0", st && st.text.slice(-8));
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await sleep(400);
+    st = await shadowText(p);
+    check("手动核验：卡片说明「这类内容默认不做核验；你点了才会查。」", st.cardOpen && st.text.includes("这类内容默认不做核验；你点了才会查。"), st.text.slice(0, 40));
+    check("手动核验：主按钮沿用「现在核验」", await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll("button")].some((b) => b.dataset.primary === "1" && b.textContent === "现在核验")));
+    await p.screenshot({ path: SHOT + "-card.png" });
+    await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll("button")].find((b) => b.dataset.primary === "1").click());
+    await sleep(800);
+    const sent = await starts(p);
+    check("点击后发出的 verifyStart 带 override_gate:true、trigger:manual", sent.length === 1 && sent[0].override_gate === true && sent[0].trigger === "manual" && sent[0].force === false, JSON.stringify(sent));
+    await waitFor(p, () => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-claim").length === 1, 25000);
+    st = await shadowText(p);
+    check("越过门控后的结论照常渲染", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("有出入"));
+    check("手动结论下说明行改成「默认不会自动提示」", st.text.includes("这是你手动核验过的内容；默认不会自动提示这类视频。"));
+    await p.screenshot({ path: SHOT + "-results.png" });
+    check("手动核验不写自动展开额度", await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined));
+    await p.close();
+  }
+  // 1d. 已有手动结论 + 服务端给了 popup 序号：也不自动展开、不标红、不占额度
+  {
+    const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [{ ...contradicted, gate_override: true }], popup: 0, initial_done: true });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    const st = await shadowText(p);
+    check("已有手动结论也不自动展开（即使服务端给了 popup 序号）", st && !st.cardOpen && st.alert === "0", JSON.stringify({ cardOpen: st && st.cardOpen, alert: st && st.alert }));
+    check("已有手动结论不消耗自动展开额度", await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined), JSON.stringify(await p.evaluate(() => window.__store.aiwatcher_verify_popups ?? null)));
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await sleep(400);
+    const opened = await shadowText(p);
+    check("点开能看到手动结论与「不会再自动提示」说明", opened.cardOpen && opened.text.includes("这是你手动核验过的内容；默认不会自动提示这类视频。") && opened.text.includes("有出入"));
+    await p.close();
+  }
+  // 1e. 入口只对 not_applicable 开口：pending 仍按重试隐藏、not_found（内容没入库）仍隐藏
+  {
+    const p = await open({ gate: "pending", subtitle_seen: true, verifications: [], popup: null });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    const st = await shadowText(p);
+    check("打标未完成（pending）不开手动入口，仍按重试隐藏", st && !st.shown, JSON.stringify(st && { shown: st.shown }));
+    await p.close();
+  }
+  {
+    const p = await open({ gate: "not_found", subtitle_seen: true, verifications: [], popup: null });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
+    await sleep(1200);
+    const st = await shadowText(p);
+    check("内容还没入库（not_found）不显示手动入口", st && !st.shown, JSON.stringify(st && { shown: st.shown }));
     await p.close();
   }
   // 2. 可核验：先安静显示，满 30 秒自动启动，结论为「不一致」→ 自动展开一次 + 反馈
@@ -160,6 +245,7 @@ try {
     await sleep(5000);
     let st = await shadowText(p);
     check("可核验：显示安静的「核验」入口，不自动展开", st && st.shown && !st.cardOpen && st.text.includes("核验"), JSON.stringify(st));
+    check("可核验页面不出现手动核验文案", !st.text.includes("手动核验"));
     check("没满 30 秒不启动核验", !(await msgs(p)).includes("verifyStart"));
     await p.evaluate(() => { window.__watch = 31; });
     await sleep(14000);

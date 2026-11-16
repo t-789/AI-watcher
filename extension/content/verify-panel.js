@@ -252,7 +252,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   let v = null;
   function fresh(key) {
     return {
-      key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | hidden
+      key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
       peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
       data: null, open: false, autoChecked: false, feedback: new Map(), nextAutoAt: 0, autoRuns: 0, filter: "all", sourceStates: new Map(), issueText: "记录问题",
     };
@@ -271,9 +271,11 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 
   function renderPill() {
     const alertHit = popupVerification();
-    pill.dataset.alert = alertHit ? "1" : "0";
+    // 门控不通过时只给一个明确的「手动核验」入口：不标红、不带条数
+    const manual = v.phase === "manual";
+    pill.dataset.alert = !manual && alertHit ? "1" : "0";
     const n = (v.data && v.data.verifications ? v.data.verifications.length : 0);
-    const text = {
+    const text = manual ? "手动核验" : {
       idle: "核验",
       running: "核验中…",
       done: alertHit ? "有出入" : "已核验 " + n + " 条",
@@ -306,16 +308,19 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       entry.button.setAttribute("aria-pressed", String(v.filter === key));
     }
     tabs.hidden = !items.length;
+    // 门控不通过时的说明：有手动结论就说清"不会再自动提示"，没有就说清"点了才查"
+    const manualDone = items.some((item) => item.gate_override === true);
     const hint = {
       running: runningHint(d),
       none: "本轮没有找到可查证的具体说法。出现新字幕后会继续核验。",
       timeout: "本轮核验未完成，可以重试；已有结果仍保留。",
       idle: "达到观看门槛后自动核验，也可点“现在核验”。",
+      manual: manualDone ? "这是你手动核验过的内容；默认不会自动提示这类视频。" : "这类内容默认不做核验；你点了才会查。",
     }[v.phase];
     statusHint.hidden = !hint;
     statusHint.textContent = hint || "";
     subHint.hidden = subtitleHintOff || d.transcript?.subtitle_seen !== false;
-    primary.textContent = v.phase === "running" ? "核验中…" : v.phase === "timeout" ? "重试" : v.phase === "idle" ? "现在核验" : "核验新内容";
+    primary.textContent = v.phase === "running" ? "核验中…" : v.phase === "timeout" ? "重试" : ["idle", "manual"].includes(v.phase) ? "现在核验" : "核验新内容";
     primary.disabled = v.phase === "running";
     retry.hidden = !["done", "none"].includes(v.phase);
     issue.textContent = v.issueText;
@@ -548,6 +553,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const current = v;
     const hit = popupVerification();
     if (!hit) return;
+    // 用户手动越过门控得到的结论永不自动展开：服务端也不会放进 popup，这里再兜一层
+    if (hit.gate_override === true || v.phase === "manual") return;
     const muted = await getLocal(STORE_MUTED, []);
     if (hit.claim && muted.includes(hit.claim.kind)) return;
     const rec = await getLocal(STORE_POPUPS, null);
@@ -590,8 +597,16 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
       return;
     }
+    // 门控判定不变：只有"这类内容不做核验"（not_applicable）才留一个「手动核验」入口，
+    // 不自作主张开跑、不自动展开；用户点了才带 override_gate 越过一次。
+    // pending 走上面的重试、重试用尽后隐藏；not_found（内容还没入库）照旧隐藏——那是个死按钮。
+    if (gate === "not_applicable") {
+      v.phase = d.status === "running" ? "running" : "manual";
+      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
+      return;
+    }
     if (gate !== "eligible") {
-      v.phase = "hidden"; // 不适用（娱乐 / vlog / 观点等）：不显示
+      v.phase = "hidden";
       return;
     }
     if (d.status === "running") v.phase = "running";
@@ -606,6 +621,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   async function startVerify(trigger = "manual", force = false) {
     if (!v || v.phase === "running" || v.phase === "hidden") return;
     const current = v;
+    // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
+    const overrideGate = current.phase === "manual" && trigger === "manual";
     v.startedAt = Date.now();
     v.nextAutoAt = Date.now() + (v.data?.schedule?.cooldown_ms || 60000);
     v.phase = "running";
@@ -614,7 +631,9 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const flushed = api?.flushForVerify ? await api.flushForVerify() : true;
     if (v !== current || pageKey() !== current.key) return;
     if (!flushed) { v.phase = "timeout"; draw(); return; }
-    const res = await send({ type: "verifyStart", url: current.url, trigger, force });
+    const payload = { type: "verifyStart", url: current.url, trigger, force };
+    if (overrideGate) payload.override_gate = true;
+    const res = await send(payload);
     if (v !== current || pageKey() !== current.key) return;
     if (!res?.ok) v.phase = "timeout";
     else if (res.data?.status === "waiting") v.phase = "idle";

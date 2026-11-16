@@ -71,7 +71,13 @@ const routes = {
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
   // 启动时若已有结论，服务端会先复核一遍（可能调模型），给更长的超时；超时也不影响服务端继续跑
-  verifyStart: (msg) => request("/api/verify", { method: "POST", body: JSON.stringify({ url: msg.url || "", force: msg.force === true, trigger: msg.trigger === "auto" ? "auto" : "manual" }) }, 15000),
+  // override_gate：用户手动越过门控（VERIFY-SPEC §3.2）。只有手动触发才转发，自动轮次永远不带；
+  // 服务端也会再判一次 trigger，两边都不放行自动越过。
+  verifyStart: (msg) => {
+    const body = { url: msg.url || "", force: msg.force === true, trigger: msg.trigger === "auto" ? "auto" : "manual" };
+    if (body.trigger === "manual" && msg.override_gate === true) body.override_gate = true;
+    return request("/api/verify", { method: "POST", body: JSON.stringify(body) }, 15000);
+  },
   sourceLink: (msg) => request("/api/verify/source-link", { method: "POST", body: JSON.stringify({ url: msg.url || "", source_url: msg.source_url || "" }) }, 9000),
   verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
   async pause(msg) {
