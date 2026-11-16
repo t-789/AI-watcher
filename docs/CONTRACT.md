@@ -320,3 +320,25 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - 新 `debug_records.kind=source_link`：`source_url,result` 与内容关联，同一内容同一 URL 更新一条，最多 2000 条；导出/回放/清空沿用 debug 机制，Markdown 报告新增链接检查摘要。
 - 结论增加 `source_policy_version`，来源分级变更后主动重核不复用旧策略；阈值数值未改变，`thresholds_used` 继续原样披露。
 - 前端 keyed 更新原句条目，无变化轮询不清空面板；条目变化保留展开与焦点。来源折叠、筛选和进度折叠仅属展示状态，不改变服务端排序或结论。
+
+## 14. 增补（v1.5）：核验策略与搜索计划（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §16。默认 `VERIFY_SEARCH_STRATEGY=legacy`，显式 `agent` 才启用新链路；旧字段一个都不变，旧数据（不含策略与计划）照旧可读、可导出、可复用为 legacy 记录。
+
+### 14.1 `GET /api/verify`（非 peek）
+- 顶层新增 `strategy: "legacy"|"agent"`、`plan_version: string|null`、`deferred: [{quote,reason,missing,from,i,t}]`。
+- `claims[]` 每条在 agent 下多一个 `plan: { question, evidence_needed, anchors:[{quote,kind,from,i,t}], query, query_source:"model"|"fallback", problem: string|null }`；`claim.query` 保持旧语义（确定性去重查询），agent 实际检索的是 `plan.query`。
+
+### 14.2 `GET /api/verify?peek=1`
+- 仍只读（不调模型、不检索）。新增 `strategy` 与 `deferred`（取最近一轮的有界累计，每条内容最多 10 条）。
+- `last_round` 在 agent 下多出 `strategy, steps:[{claim,step,query?,ok?,requests?,from_cache?,reason?,action?,added?,queries?,at_ms?}], gaps:[{claim,gap,stop_reason,queries}], deferred, requests:{external,cached,model,per_claim,refines,limits,started_at,deadline_at}, plan_limits, deadline_exceeded`。
+
+### 14.3 单条结论 `verification`（只增）
+- `strategy: "agent"`（legacy 结论不带该字段，等价于 `"legacy"`）；**复用身份包含策略**。
+- `search_notes` 增补 `strategy, plan_version, plan:{question,query,query_source,evidence_needed,anchors}, gap, steps, stop_reason, refine:{query,ok,added,reason,before_reason}|null, requests:{external,cached,model}`；agent 下 `escalation` 恒为 `null`（不再叠加旧的"补问另一家"链）。
+- `reason` 与 `detail` 的取值范围不变；`undetermined` 新增 `detail="cancelled"`（总期限用尽时取消在途检索）。
+
+### 14.4 输入与外部调用
+- `src/server/search.js` 的 `search(query, {signal, maxRequests, only})` 增补可选的取消信号与调用方额度；返回值 `notes.requests` 为本次真正发出的外部请求数（缓存命中、熔断、额度用尽、取消都是 0），`notes.attempts[].requests` 逐家记录。备用链在 `maxRequests` 用尽后不再问下一家。
+- 没有新增环境变量之外的外部出口；`VERIFY_SEARCH_STRATEGY` 只影响新轮次。
+

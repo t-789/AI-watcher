@@ -2,6 +2,16 @@
 
 > 交接日期：2026-11-02。本文只写**已经跑起来的东西**与**下一步想做什么**（下一步只叙述，不做排期与实现规划）。
 > 相关文档：`README.md`（怎么跑）、`docs/ARCHITECTURE.md`（架构与算法）、`docs/MOBILE-PATH.md`（移动端迁移）、`docs/CONTRACT.md`（集成契约）。
+## 2026-11-16 单 Agent 核验：搜索计划与有界补查（P1–P3 已实现，质量未评测）
+
+- 用户要求按 [实施计划](PLAN-AGENT-SEARCH.md) 开发，并强调这次动的是事实核对逻辑、注意版本控制。已把文档基线提交到 `main`，新工作全部在 `feat/agent-search` 分支按三个提交推进（计划契约与模型出口 → agent 编排 → 检索预算/取消/请求计数）。
+- **默认仍是 legacy**，只有 `VERIFY_SEARCH_STRATEGY=agent` 才走新链路。两类结论的复用身份带 `strategy`，互不冒充；不删历史结论、不清真实库、不改旧字段。
+- 新增 `src/core/verify-plan.js`（纯函数：计划结构、锚点/查询校验、缺口码、预算/期限、补查动作校验）；`ai.planVerification`（一次调用给出断言+问题+锚点+首个查询）与 `ai.refineSearchPlan`（只允许 search|stop）；`search.js` 支持调用方额度、取消信号与真实请求计数；`verifier.js` 负责编排、合并去重、降级与 `deferred` 有界累计；诊断报告新增「检索计划与缺口」；浮层展示进度、待核验问题、停止原因与待解析提示。
+- 口径与契约同步：`VERIFY-SPEC.md` §16、`CONTRACT.md` §14、`ARCHITECTURE.md` §10、README（环境变量与已知限制）。策略版本 `sourcePolicyVersion` 未改（默认策略没换，不无故让用户现有结论失效）。
+- 回归：`npm run check` 全绿（单测 446 项 + 静态 18/18，agent 链路 13 项流程测试覆盖指代放弃、每轮 6 次外部请求上限、120 秒期限、重复查询与锚点丢失拒绝、越界动作不执行、规划失败不冒充 `no_claims`、两策略不复用、peek 只读）。
+- 真实链路小规模冒烟（用户授权的 key，`zsh -c 'source ~/.zshrc'` 注入；数据在系统临时目录、`origin=synthetic`、不碰 3789 与 `data/`）：DeepSeek 与博查均为 live，一轮 3 条断言、外部检索 5 次、模型逻辑调用 7 次、耗时 9.8 秒、状态 `done`；两条断言各补查一次后合并重判，`deferred` 为空。**同一批输入两次运行结论不同**（一条 `consistent` / 一条 `undetermined·single_source`），因为真实检索结果本身会变——这不是评测数字。
+- **未做**：P0（人工复核样本与 legacy 基线冻结）与 P4（A/B/C 对照评测）都需要人工标注；指代解析准确率、有效证据覆盖、错误提醒比例、请求费用**全部没有数字**，不能据本轮改动宣称核验率或准确率提高。冒烟用的是自编字幕文本，不代表 B 站采集与真实视频验收。
+
 
 ---
 

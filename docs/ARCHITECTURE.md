@@ -148,3 +148,18 @@ AI **只**为已定序的候选写一句 `why`（≤40 字），不得增删条�
 - 合成回放（138 个行为样本）→ `D(U,P)=0.0877`，用于演示与对照。
 
 验收时不要把"单会话 U 不可用"当成缺陷；判定标准是：**要么给出 D，要么显式说明还缺多少证据**。
+
+## 10. 核验策略开关：legacy 与 agent（2026-11-16 已实现，未评测）
+
+核验默认走 `legacy`（抽断言 → 每条断言一次检索 → 不确定时补问另一家服务商）。设置 `VERIFY_SEARCH_STRATEGY=agent` 才切到"先规划、再检索、按缺口有界补查一次"的链路，口径见 `VERIFY-SPEC.md` §16。
+
+| 位置 | 职责 |
+| --- | --- |
+| `src/core/verify-plan.js`（新增） | 纯函数：计划结构、锚点与查询校验、缺口码、预算/期限、补查动作校验。无 I/O、不读时钟（`nowMs` 是参数）、无 console |
+| `src/core/constants.js` 的 `VERIFY_PLAN` | 全部预算上限与期限集中在此，改这里要同步 VERIFY-SPEC §16 与诊断里的实际值 |
+| `src/server/ai.js` | `planVerification`（抽取+问题+锚点+首个查询，一次逻辑调用）与 `refineSearchPlan`（补查动作）；仍是唯一 LLM 出口，提示词版本 `v1`，逐字段校验后按内容哈希缓存 |
+| `src/server/search.js` | `search(query, {signal, maxRequests})`：调用方额度与取消信号；`notes.requests` 如实报告真正发出的外部请求数（备用链的兜底也算） |
+| `src/server/verifier.js` | 编排：策略开关、轮次预算与总期限（到点 `AbortController` 取消在途请求）、合并去重、降级、`deferred` 有界累计、轮次诊断 |
+
+三条边界：**模型只提问题与动作，能不能做由代码判**（越界动作落 `model_stop`）；**预算与期限在代码里执行**（兜底与改写共用同一份额度）；**两条策略的结论互不复用**（结论带 `strategy`，切回只影响新轮次，不删历史结论）。
+

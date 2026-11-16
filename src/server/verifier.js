@@ -442,7 +442,7 @@ export function createVerifier(deps = {}) {
             if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
             const trace = verdict.search_notes;
             if (trace?.strategy === "agent") {
-              round.gaps.push({ claim: index, gap: trace.gap ?? null, stop_reason: trace.stop_reason ?? null, queries: (trace.steps ?? []).filter((s) => s.query).map((s) => s.query) });
+              round.gaps.push({ claim: index, gap: trace.gap ?? null, stop_reason: trace.stop_reason ?? null, queries: [...new Set((trace.steps ?? []).filter((s) => s.query).map((s) => s.query))] });
               for (const step of trace.steps ?? []) round.steps.push({ claim: index, ...step });
             }
           } catch {
