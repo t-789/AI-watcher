@@ -15,8 +15,8 @@ export const GAPS = Object.freeze([
 // 这些缺口值得再查一次；服务故障、阈值类缺口与"判断没跑成"不靠改写查询解决。
 export const REFINABLE_GAPS = Object.freeze(["no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition"]);
 export const STOP_REASONS = Object.freeze([
-  "model_stop", "not_refinable", "empty_query", "url_in_query", "banned_word", "lost_anchor", "duplicate_query",
-  "over_budget", "deadline", "rewrite_used", "result_settled",
+  "model_stop", "model_unavailable", "not_refinable", "empty_query", "url_in_query", "banned_word", "lost_anchor",
+  "duplicate_query", "over_budget", "deadline", "rewrite_used", "no_added_evidence", "refine_failed",
 ]);
 
 const GAP_OF_REASON = Object.freeze({
@@ -184,14 +184,16 @@ export function budgetCheck(budget, { kind, claimIndex = 0, nowMs = 0 } = {}) {
   return { ok: true, reason: null };
 }
 
-export function budgetSpend(budget, { kind, claimIndex = 0 } = {}) {
+export function budgetSpend(budget, { kind, claimIndex = 0, count = 1 } = {}) {
   if (!budget) return budget;
+  const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
   if (kind === "model") budget.model += 1;
   else if (kind === "refine") budget.refines[claimIndex] = (budget.refines[claimIndex] ?? 0) + 1;
   else if (kind === "cache") budget.cached += 1;
   else if (kind === "search") {
-    budget.external += 1;
-    budget.per_claim[claimIndex] = (budget.per_claim[claimIndex] ?? 0) + 1;
+    if (!n) return budget;
+    budget.external += n;
+    budget.per_claim[claimIndex] = (budget.per_claim[claimIndex] ?? 0) + n;
   }
   return budget;
 }
