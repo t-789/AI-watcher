@@ -239,6 +239,53 @@ try {
     check("内容还没入库（not_found）不显示手动入口", st && !st.shown, JSON.stringify(st && { shown: st.shown }));
     await p.close();
   }
+  // 1f. 用户已标记「判错了」的结论：说明生效、按钮进完成态、不再自动展开，其余不变
+  {
+    const SHOT = RUN + "/disputed-" + (PANEL.includes("你已标记这条判错了") ? "after" : "before");
+    const disputedItem = { ...contradicted, user_disputed: true, user_disputed_at: Date.parse("2026-11-16T09:00:00Z") };
+    const unmarked = { ...contradicted, claim: { ...CLAIM, text: "充电功率提高到了120W", t: 120 },
+      text: contradicted.text.replace("原生刷新率提高到了180Hz", "充电功率提高到了120W") };
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [disputedItem, unmarked], popup: 0, initial_done: true });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    let st = await shadowText(p);
+    check("已标记判错的结论不因 popup 指向它而自动展开", st && !st.cardOpen && st.alert === "0", JSON.stringify({ cardOpen: st && st.cardOpen, alert: st && st.alert }));
+    check("已标记判错的结论不写自动展开额度", await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined));
+    await p.screenshot({ path: SHOT + "-closed.png" });
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      if (root.querySelector(".vp-card").hidden) root.querySelector(".vp-pill").click();
+    });
+    await sleep(400);
+    st = await shadowText(p);
+    const tabs = await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-tab")].map((b) => b.textContent).join("|"));
+    check("徽标与 tabs 数字不因标记变化", tabs === "全部 2|有出入 2|待补证 0", tabs);
+    const boxes = await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      return [...root.querySelectorAll(".vp-claim")].map((node) => ({
+        quote: node.querySelector(".vp-quote").textContent,
+        note: node.querySelector(".vp-disputed") ? node.querySelector(".vp-disputed").textContent : null,
+        buttons: [...node.querySelectorAll(".vp-feedback .vp-btn")].map((b) => ({ text: b.textContent, disabled: b.disabled })),
+        sources: !!node.querySelector('[data-key="sources"]'),
+        badges: node.querySelectorAll(".vp-badge").length,
+      }));
+    });
+    const disputedBox = boxes.find((b) => b.quote.includes("原生刷新率提高到了180Hz"));
+    const plainBox = boxes.find((b) => b.quote.includes("充电功率提高到了120W"));
+    check("已标记判错的结论显示「你已标记这条判错了」", disputedBox && disputedBox.note === "你已标记这条判错了；这类结论不会再自动提示。", disputedBox && disputedBox.note);
+    check("该结论的「判错了」改成已标记的禁用态", disputedBox && disputedBox.buttons.length === 1 && disputedBox.buttons[0].text === "已标记判错" && disputedBox.buttons[0].disabled === true, JSON.stringify(disputedBox && disputedBox.buttons));
+    check("已标记的结论仍保留来源与档位标签", disputedBox && disputedBox.sources && disputedBox.badges === 1);
+    check("未标记的结论仍有可点的「判错了」（回归）", plainBox && plainBox.buttons.some((b) => b.text === "判错了" && b.disabled === false) && !plainBox.note, JSON.stringify(plainBox && plainBox.buttons));
+    await p.screenshot({ path: SHOT + "-card.png" });
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const node = [...root.querySelectorAll(".vp-claim")].find((n) => n.textContent.includes("充电功率提高到了120W"));
+      [...node.querySelectorAll(".vp-feedback .vp-btn")].find((b) => b.textContent === "判错了").click();
+    });
+    await sleep(600);
+    check("未标记结论点「判错了」仍发出 wrong 反馈", (await msgs(p)).includes("verifyFeedback:wrong"));
+    await p.close();
+  }
   // 2. 可核验：先安静显示，满 30 秒自动启动，结论为「不一致」→ 自动展开一次 + 反馈
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: 0 });

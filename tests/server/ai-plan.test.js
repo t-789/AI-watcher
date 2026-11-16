@@ -58,6 +58,7 @@ test("planVerification：指代不明进 deferred，而不是像 legacy 那样�
   ], deferred: [{ quote: "下面说甲牌X2标准版", reason: "missing_condition", missing: "型号版本" }] });
   const ai = createAI({ apiKey: "test", fetchImpl });
   const out = await ai.planVerification(INPUT);
+  // 型号里带数字（X2）= 可检索的锚点，所以这条照旧进检索；指代不明的那条才进 deferred
   assert.deepEqual(out.claims.map((c) => c.text), ["下面说甲牌X2标准版"]);
   assert.equal(out.deferred[0].quote, "下面说甲牌X2标准版");
   assert.equal(out.deferred[0].reason, "missing_condition");

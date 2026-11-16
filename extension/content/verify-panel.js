@@ -96,6 +96,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 .vp-foot .vp-btns { margin-top: 0; }
 .vp-feedback { margin-top: 9px; }
 .vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: 10px; padding: 3px 6px; }
+.vp-disputed { flex-basis: 100%; font-size: 11px; }
 .vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
 .vp-empty { padding: 12px 0; color: #748094; }
 @media (max-height: 500px) { .vp { bottom: 120px; } .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
@@ -266,7 +267,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const d = v && v.data;
     if (!d || d.popup == null) return null;
     const hit = (d.verifications || [])[d.popup];
-    return hit && POPUP_VERDICTS.includes(hit.verdict) ? hit : null;
+    // 用户已标记"判错了"的结论不再自动提示：服务端不会放进 popup，这里再兜一层
+    return hit && POPUP_VERDICTS.includes(hit.verdict) && hit.user_disputed !== true ? hit : null;
   }
 
   function renderPill() {
@@ -517,8 +519,15 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     box.appendChild(scope);
     if (item.verdict) {
       const row = h("div", "vp-btns vp-feedback");
+      const disputed = item.user_disputed === true;
       const done = v.feedback.get(claim.text);
-      if (done) row.appendChild(h("div", "vp-muted", done));
+      if (disputed) {
+        // 服务端已经记下这次「判错了」：按钮进完成态，并说清楚它生效了
+        const marked = feedbackButton("已标记判错", "wrong", claim, "");
+        marked.disabled = true;
+        row.appendChild(marked);
+        row.appendChild(h("div", "vp-muted vp-disputed", "你已标记这条判错了；这类结论不会再自动提示。"));
+      } else if (done) row.appendChild(h("div", "vp-muted", done));
       else {
         row.appendChild(feedbackButton("判错了", "wrong", claim, "已记录，谢谢。会用来校准判断。"));
         if (POPUP_VERDICTS.includes(item.verdict)) row.appendChild(feedbackButton("不再提示这类", "mute", claim, "这类说法以后不会再自动弹出。"));

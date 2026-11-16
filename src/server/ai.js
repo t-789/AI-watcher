@@ -118,11 +118,12 @@ const CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
 const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
-const CLAIM_PROMPT_VERSION = "v4";
+// v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
+const CLAIM_PROMPT_VERSION = "v5";
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // legacy 抽取保持 v4 不动，A/B 对照才有可比基线。
-const PLAN_PROMPT_VERSION = "v1";
+const PLAN_PROMPT_VERSION = "v2";
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -141,6 +142,9 @@ const CLAIM_SYSTEM_PROMPT = [
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
+  "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节（谁坐在哪、穿什么）、没有公开记录的私人对话。这类问题搜不到答案，只会白白消耗检索额度。",
+  "自检：如果你说不出「哪一类公开资料能证明它对不对」，就不要抽这一条。",
+  "query 只放核对这条事实必需的关键词（对象、年份、型号、指标、条件）；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
 ].join("\n");
 
 // 搜索计划：把"抽断言"和"提可核验问题、给首个查询"合并成一次逻辑调用。
@@ -158,6 +162,8 @@ const PLAN_SYSTEM_PROMPT = [
   "query 用于检索：保留对象、年份、型号和适用条件，中性表述，不超过 30 字，不要写网址、不要带引号或搜索语法。",
   "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
   "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
+  "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节、没有公开记录的私人对话。说不出「哪类公开资料能核对它」就不要抽。",
+  "query 只放核对这条事实必需的关键词；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
   "不要判断真假，不要输出总体结论或档位。",
 ].join("\n");
 
@@ -630,6 +636,9 @@ export function validateClaims(rawClaims, sources) {
     const entity = exact(entry.entity) ? entry.entity.trim() : null;
     const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter((v) => exact(v)).slice(0, 6).map((s) => s.trim());
     if (PRONOUN_RE.test(text) && !entity) continue;
+    // 没有任何可对上公开记录的检索锚点（无数字/百分比，对象也不在标题里）：不花检索额度。
+    // 断言本身出自标题/简介时不算——它讲的就是这条内容的公开主体。
+    if (source === "transcript" && !worthSearching({ text, entity, qualifiers }, sources)) continue;
     // 对象是从本句/邻近字幕来的，还是只在标题里（后者是"拿视频主题的型号套一句讲另一款的话"的入口，
     // 真机样本：标题 WIN2、字幕讲的是 WIN RT2）。记下来给诊断；判定侧另有 subject 校验兜底。
     const entitySource = entity ? (near.some((s) => s.includes(entity)) ? "local" : sources.title.includes(entity) ? "title" : "desc") : null;
@@ -639,6 +648,18 @@ export function validateClaims(rawClaims, sources) {
     if (out.length >= VERIFY_LIMITS.maxClaims) break;
   }
   return out;
+}
+
+// 这条断言值不值得花一次检索（docs/VERIFY-SPEC.md §4）：至少要有一个"能对上公开记录"的检索锚点。
+// 反例（真机）：2026-11-16「早上六点就会起床」「其中卢小青和小唐两个人不只是老乡」——
+// 私人作息与关系推断，公开资料里没有，搜出来的全是无关的学校案例与法院通报。
+const QUANTITY_RE = /\d|百分之[零一二三四五六七八九十百千万两]+/;
+export function worthSearching(claim, sources) {
+  const hay = [claim?.text ?? "", ...(Array.isArray(claim?.qualifiers) ? claim.qualifiers : [])].join(" ");
+  if (QUANTITY_RE.test(hay)) return true; // 有任何数字/百分比：公开资料里通常查得到
+  // 对象命中视频标题 = 这条陈述属于一个有公开记录的公开事件/产品主体
+  const entity = typeof claim?.entity === "string" ? claim.entity.trim() : "";
+  return Boolean(entity) && String(sources?.title ?? "").includes(entity);
 }
 
 // 去掉重复关键词后再按完整词截断，给对象、指标和条件留出检索预算。
@@ -706,11 +727,20 @@ export function validatePlanClaims(rawClaims, sources, rawDeferred) {
   });
   const allLines = { claimText: "", title: sources.title, desc: sources.desc, neighbors: sources.lines.map((line, index) => ({ i: index, t: line.t, text: line.text })) };
   const pronoun = [];
+  const checked = new Set(claims.map((claim) => claim.text));
   for (const entry of prepared) {
     const text = normaliseSpace(typeof entry?.text === "string" ? entry.text : "");
-    if (!text || !entitlement(text) || !PRONOUN_RE.test(text)) continue;
-    if (typeof entry?.entity === "string" && entry.entity.trim()) continue;
-    pronoun.push({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" });
+    if (!text || !entitlement(text) || checked.has(text)) continue;
+    const pronounHit = PRONOUN_RE.test(text) && !(typeof entry?.entity === "string" && entry.entity.trim());
+    if (pronounHit) {
+      pronoun.push({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" });
+      continue;
+    }
+    // 被"没有可核对锚点"挡下的断言记成待解析，而不是静默消失：用户能看到为什么没查
+    const entity = typeof entry?.entity === "string" ? entry.entity.trim() : "";
+    if (entry?.is_opinion !== true && !worthSearching({ text, entity, qualifiers: entry?.qualifiers }, sources)) {
+      pronoun.push({ quote: text, reason: "missing_condition", missing: "公开资料里没有可核对的记录" });
+    }
   }
   return {
     claims,
