@@ -8,7 +8,7 @@ import { selectForJudgement } from "../core/sources.js";
 import { renderVerdict } from "../core/verify-text.js";
 import { SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
 import {
-  PLAN_VERSION, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
+  PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
 } from "../core/verify-plan.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
@@ -46,8 +46,18 @@ export function createVerifier(deps = {}) {
       memoryRounds.set(round.content_id, rows);
     }
   }
-  // 越过门控的结论（gate_override）不参与自动弹窗挑选
-  const openable = (list) => (Array.isArray(list) ? list : []).filter((v) => v && v.gate_override !== true);
+  // 越过门控的结论（gate_override）与用户已标记「判错了」的结论都不参与自动弹窗挑选
+  const openable = (list) => (Array.isArray(list) ? list : []).filter((v) => v && v.gate_override !== true && v.user_disputed !== true);
+
+  // 这条断言的核对对象（硬锚点）：对象 + 年份/型号锚点。立场判断据此校验引文讲的是不是同一个对象。
+  function anchorsOf(claim) {
+    const out = [];
+    if (typeof claim?.context?.entity === "string" && claim.context.entity) out.push(claim.context.entity);
+    for (const anchor of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
+      if (HARD_ANCHOR_KINDS.includes(anchor?.kind) && typeof anchor.quote === "string" && anchor.quote) out.push(anchor.quote);
+    }
+    return [...new Set(out)];
+  }
   const segmentKey = (seg) => createHash("sha1").update(JSON.stringify([seg.t, seg.text])).digest("hex");
   function inputSnapshot(contentId, retry = false) {
     const all = store.getSegments?.(contentId) ?? [];
@@ -146,7 +156,10 @@ export function createVerifier(deps = {}) {
     const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const rounds = roundsFor(contentId);
     const last = rounds.at(-1) ?? null;
-    const status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");
+    let status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");
+    // 后续轮次只处理新字幕，可能刚好没抽到新断言（no_claims）；但已有结论还在，
+    // 界面不能因此退回"没有可核验的说法"——那是最后一轮的结论，不是这条内容的结论。
+    if (status === "no_claims" && verifications.length) status = "done";
     return {
       strategy,
       gate,
@@ -180,7 +193,7 @@ export function createVerifier(deps = {}) {
     let judgeOk = true;
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
     if (judged.length) {
-      const out = await ai.judgeStances({ claim, sources: judged });
+      const out = await ai.judgeStances({ claim, sources: judged, anchors: anchorsOf(claim) });
       model = out.model ?? null;
       if (out.degraded) judgeOk = false;
       else {

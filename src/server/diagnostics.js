@@ -11,7 +11,7 @@ export function captureSummary(raw = {}) {
   return out;
 }
 
-export function diagnosticReport({ items = [], visits = [], records = [] } = {}) {
+export function diagnosticReport({ items = [], visits = [], records = [], verifications = [] } = {}) {
   const names = new Map(items.map((i) => [i.content_id, i.title]));
   const clean = (s) => String(s ?? "").replace(/[\n\r|<>`]/g, " ").slice(0, 200);
   const rounds = records.filter((r) => r.kind === "verify_round");
@@ -37,6 +37,12 @@ export function diagnosticReport({ items = [], visits = [], records = [] } = {})
       lines.push("", "待解析（指代/缺条件，本轮不猜也不检索）：", "");
       for (const d of waiting.slice(-10)) lines.push(`- ${clean(d.quote)} · ${clean(d.reason)} · ${clean(d.missing || "缺什么未记录")}`);
     }
+  }
+  // 用户点过「判错了」的结论：这是最直接的误报线索，单独列出来（结论本身不改写）
+  const disputed = (Array.isArray(verifications) ? verifications : []).filter((v) => v?.user_disputed === true);
+  if (disputed.length) {
+    lines.push("", "## 用户标记「判错了」(" + disputed.length + " 条)", "", "只统计用户主动标记的；未标记不代表没有误报。", "");
+    for (const v of disputed) lines.push(`- ${clean(names.get(v.content_id) || v.content_id)} · ${clean(v.claim?.text)} · ${clean(v.verdict)}`);
   }
   lines.push("", "## 问题标记", "");
   for (const r of issues) {

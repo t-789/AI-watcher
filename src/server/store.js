@@ -348,7 +348,21 @@ export function createStore(options = {}) {
   }
 
   function getVerifications(contentId) {
-    return stmts.verificationsFor.all(contentId).map((row) => rowToVerification(row)); // 不能写 .map(rowToVerification)：下标会被当成 flat 参数
+    // 不传 contentId = 全库（诊断报告用）
+    const rows = contentId ? stmts.verificationsFor.all(contentId) : stmts.allVerifications.all();
+    return rows.map((row) => rowToVerification(row)); // 不能写 .map(rowToVerification)：下标会被当成 flat 参数
+  }
+
+  // 「判错了」不只是记一笔：把这条结论标成 user_disputed，之后不再自动弹（VERIFY-SPEC §9）。
+  // 结论本身不改写——用户仍能点开看到它是怎么来的，以及自己标记过。
+  function markVerificationDisputed(contentId, claimText, at = null) {
+    const rows = stmts.verificationsFor.all(contentId);
+    const row = rows.find((entry) => entry.claim_text === claimText);
+    if (!row) return false;
+    const result = { ...(parseJson(row.result, {}) ?? {}), user_disputed: true, user_disputed_at: numOrNull(at) };
+    stmts.upsertVerification.run(contentId, row.claim_text, row.claim_kind, row.claim_t, row.verdict, row.reason,
+      JSON.stringify(result), row.thresholds_used, row.checked_at, row.model, row.search_provider);
+    return true;
   }
 
   function addVerifyFeedback(entry) {
@@ -491,6 +505,7 @@ export function createStore(options = {}) {
     upsertVerification,
     getVerifications,
     addVerifyFeedback,
+    markVerificationDisputed,
     getVerifyFeedback,
     stats,
     counts,

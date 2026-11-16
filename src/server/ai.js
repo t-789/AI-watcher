@@ -176,7 +176,7 @@ const REFINE_SYSTEM_PROMPT = [
 
 // ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
-const STANCE_PROMPT_VERSION = "v5";
+const STANCE_PROMPT_VERSION = "v6";
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -186,7 +186,7 @@ const MAX_STANCE_SOURCES = 8;
 const STANCE_SYSTEM_PROMPT = [
   "你是来源比对器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"claim":"视频里的一句话","kind":"number|time|event|causal|quote","sources":[{"source_id":"s1","title":标题,"snippet":搜索结果摘要,"site":站点,"published_at":日期或null}]}',
-  '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","diff":"number|time|scope|other|null"}]}',
+  '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","subject":"这段引文讲的对象，逐字取自引文","diff":"number|time|scope|other|null"}]}',
   "只根据给出的 title 与 snippet 判断，不要用你自己的知识去判断断言的对错。",
   "context 是断言出现处的原文和对象限定。先结合 context 明确对象/年份/型号/条件；存在歧义判 irrelevant。标题只是视频主题，不能据此覆盖邻近字幕中明确的旧型号。支持和反驳都必须符合全部限定，不能把不同型号/年份的事实当成支持。",
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
@@ -196,6 +196,8 @@ const STANCE_SYSTEM_PROMPT = [
   "统计口径或测试条件不同的数字（平均 vs 最高/峰值、含税 vs 不含税、不同软件版本或负载下的测试）不算 contradict，判 irrelevant。",
   "irrelevant：来源没有明确涉及这句话。拿不准的一律判 irrelevant。",
   "support 和 contradict 必须给 quote：逐字复制该来源标题或摘要里支撑你判断的那一段，不得改写；给不出 quote 就判 irrelevant。",
+  "support 和 contradict 还必须给 subject：这段引文在讲哪个对象（型号/版本/年份），逐字取引自文。引文里同时出现多个型号时，选真正被这句话描述的那一个；分不清是谁的数据，判 irrelevant。",
+  "subject 与断言的核对对象不是同一个型号/版本/年份时（哪怕同一系列、数字就写在同一句里），一律判 irrelevant——不能把另一款的参数当成这款的反驳或支持。",
   "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
   "每个来源输出一条，不得新增来源，不要输出总体结论。",
 ].join("\n");
@@ -415,7 +417,7 @@ export function createAI(options = {}) {
     const claim = input?.claim ?? {};
     const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((x) => x && typeof x.source_id === "string").slice(0, MAX_STANCE_SOURCES);
     if (!sources.length) return { stances: [], model, cached: false, degraded: false };
-    const key = stanceCacheKey(claim, sources);
+    const key = stanceCacheKey(claim, sources, input?.anchors ?? null);
     const hit = cache.get(key);
     if (hit && Array.isArray(hit.stances)) {
       counters.cache_hits += 1;
@@ -442,7 +444,7 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model, cached: false, degraded: true };
-    const stances = validateStances(parsed.stances, payload.sources);
+    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors });
     const value = { stances };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
@@ -559,9 +561,15 @@ export function prepareClaimSources(input) {
   const raw = (Array.isArray(input?.segments) ? input.segments : [])
     .filter((seg) => seg && typeof seg.text === "string" && Number.isFinite(Number(seg.t)))
     .sort((a, b) => Number(a.t) - Number(b.t));
+  let previous = null;
   for (const seg of raw) {
     const text = normaliseSpace(seg.text);
     if (!text) continue;
+    // 同一条字幕常被相邻两帧重复上报（「WIN RT2则是更进一步」238.1/238.2、0.1 秒；240.3/240.7、0.4 秒）。
+    // 不去重的话，±3 行的上下文窗口会被重复行占满，真正的主语行被挤出去——
+    // 这就是"标题型号套到局部句子"的来源之一。只合并 1 秒内的同文本，正常的重复台词不动。
+    if (previous && text === previous.text && Number(seg.t) - previous.t < 1) continue;
+    previous = { text, t: Number(seg.t) };
     if (total + text.length > VERIFY_LIMITS.maxTranscriptChars) {
       truncated = true;
       break;
@@ -616,12 +624,16 @@ export function validateClaims(rawClaims, sources) {
     if (/^(这|那)(是|就是|是一台|是一款)/.test(text) && /款|型号/.test(text) && !/采用|搭载|支持|引入|配备/.test(text)) continue;
     const index = sources.lines.findIndex((line) => line.t === t);
     const neighbors = index >= 0 ? sources.lines.slice(Math.max(0, index - 3), index + 4) : [];
-    const allowed = [sources.title, source === "desc" ? sources.desc : "", ...neighbors.map((l) => l.text), text];
-    const exact = (value) => typeof value === "string" && value.trim() && value.length <= 80 && allowed.some((s) => s.includes(value.trim()));
+    const near = [text, ...neighbors.map((line) => line.text)];
+    const allowed = [...near, sources.title, source === "desc" ? sources.desc : ""];
+    const exact = (value, pool = allowed) => typeof value === "string" && value.trim() && value.length <= 80 && pool.some((s) => s.includes(value.trim()));
     const entity = exact(entry.entity) ? entry.entity.trim() : null;
-    const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter(exact).slice(0, 6).map((s) => s.trim());
+    const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter((v) => exact(v)).slice(0, 6).map((s) => s.trim());
     if (PRONOUN_RE.test(text) && !entity) continue;
-    const context = { entity, qualifiers, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
+    // 对象是从本句/邻近字幕来的，还是只在标题里（后者是"拿视频主题的型号套一句讲另一款的话"的入口，
+    // 真机样本：标题 WIN2、字幕讲的是 WIN RT2）。记下来给诊断；判定侧另有 subject 校验兜底。
+    const entitySource = entity ? (near.some((s) => s.includes(entity)) ? "local" : sources.title.includes(entity) ? "title" : "desc") : null;
+    const context = { entity, qualifiers, entity_source: entitySource, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
     const query = buildClaimQuery(entity, qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text);
     out.push({ text, kind, source, t, query, context });
     if (out.length >= VERIFY_LIMITS.maxClaims) break;
@@ -723,15 +735,17 @@ function normaliseSpace(value) {
 
 
 // ---- 立场判断：校验与缓存键（导出供单测）----
-export function stanceCacheKey(claim, sources) {
-  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null), ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
+export function stanceCacheKey(claim, sources, anchors = null) {
+  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null), JSON.stringify(anchors ?? null), ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
 }
 
 // 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：
 // - source_id 不在输入里 → 丢弃；同一 source_id 只认第一条；模型没提到的来源 → irrelevant；
 // - stance 非法 → irrelevant；support/contradict 的 quote 必须是该来源标题或摘要的逐字子串，否则降级为 irrelevant；
 // - diff 只允许出现在 contradict 上。不信模型给的任何总体结论。
-export function validateStances(rawStances, sources) {
+export function validateStances(rawStances, sources, options = {}) {
+  // 断言的核对对象（硬锚点）：引文讲的不是它，就不能算支持或反驳。
+  const anchors = (Array.isArray(options.anchors) ? options.anchors : []).map((a) => normaliseSpace(a)).filter(Boolean);
   const byId = new Map();
   for (const entry of Array.isArray(rawStances) ? rawStances.slice(0, MAX_STANCE_SOURCES * 2) : []) {
     if (!entry || typeof entry !== "object") continue;
@@ -748,7 +762,16 @@ export function validateStances(rawStances, sources) {
     const quote = normaliseSpace(typeof entry.quote === "string" ? entry.quote : "");
     const hay = [normaliseSpace(source.title), normaliseSpace(source.snippet)];
     if (!quote || !hay.some((text) => text.includes(quote))) return none; // 引文不是来源原文：降级，不采信
-    const out = { source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null };
+    // subject 同样要逐字出自来源；断言有核对对象时，引文讲的对象必须和它对得上。
+    // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
+    // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
+    const subject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
+    const subjectValid = Boolean(subject) && hay.some((text) => text.includes(subject));
+    if (anchors.length) {
+      const sameTarget = subjectValid && anchors.some((anchor) => subject.includes(anchor) || anchor.includes(subject));
+      if (!sameTarget) return { ...none, subject: subjectValid ? subject : null, downgraded: "subject_mismatch" };
+    }
+    const out = { source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null, ...(subjectValid ? { subject } : {}) };
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();
     return out;
   });

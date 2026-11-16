@@ -353,4 +353,15 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - `store.labelCounts(version?)` 新增可选参数：传当前版本时，版本不一致的 `ai` 标注计入 `pending`/`stale`（即"要重标"），不传时行为与旧版一致。
 - 新增工具 `node tools/relabel.mjs --data-dir <目录> [--limit 50] [--yes]`：默认只统计旧版本标注条数；加 `--yes` 才真正重标，模型不可用时直接退出（不用关键词兜底覆盖已有标注）。
 
+## 16. 增补（v1.7）：立场对象的确定性校验、上下文修订与「判错了」生效（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §4、§6、§9。
+
+- 结论 `sources[]` 新增可选 `subject`（该引文讲的对象，逐字出自来源标题或摘要）。`validateStances(raw, sources, {anchors})` 新增第三个参数：断言有核对对象（`context.entity` 或硬锚点）而 `subject` 与它对不上时，`stance` 降级为 `irrelevant` 并带 `downgraded: "subject_mismatch"`。提示词版本 `v6`，旧立场缓存随之作废。
+- `claim.context` 新增可选 `entity_source: "local"|"title"|"desc"`：对象来自本句/邻近字幕还是只在标题里。只用于诊断，不参与档位判定。
+- `POST /api/verify/feedback {kind:"wrong"}` 现在会同时把那条结论标成 `user_disputed: true` + `user_disputed_at`（结论内容不改写）；它与 `gate_override` 一样被排除在 `popup` 之外，不再自动弹。
+- `store.getVerifications()` 不传 `contentId` 时返回全库（诊断用）；新增 `store.markVerificationDisputed(contentId, claimText, at)`。
+- `GET /api/diagnostics` 新增「用户标记『判错了』(N 条)」一节，只列用户主动标记的结论。
+- 抽取：同一句字幕在不足 1 秒内重复上报时合并后再送模型（`prepareClaimSources`），±3 行的上下文窗口不再被重复行占满。
+
 
