@@ -448,3 +448,22 @@ test("来源分级规则更新后，手动核验不会复用旧策略结论", as
   assert.ok(search.queries.length > before);
   assert.ok(h.store.getVerifications(ID1).every((v) => v.source_policy_version !== "old-policy"));
 });
+
+test("peek：后续轮次没抽到新断言时，已有结论仍算 done，不能退回「没有可核验的说法」", async () => {
+  const store = createStore();
+  seed(store);
+  const options = {};
+  const ai = fakeAI(options);
+  const clock = { t: T0 };
+  const verifier = createVerifier({ store, ai, search: fakeSearch(goodResults), now: () => clock.t });
+  await verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(verifier.peek(ID1).status, "done");
+  // 新字幕进来，但这一轮抽不出新的可核验陈述
+  store.upsertSegments(ID1, [{ t: 40, t_end: 42, text: "这里是一句新字幕但没有可核验的具体陈述" }]);
+  options.claims = [];
+  await verifier.run(ID1, { trigger: "manual" });
+  const out = verifier.peek(ID1);
+  assert.equal(out.last_round.status, "no_claims", "最后一轮确实没抽到新断言");
+  assert.equal(out.verifications.length, 2);
+  assert.equal(out.status, "done", "但已有结论还在，界面不能说「没有可核验的说法」");
+});

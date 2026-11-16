@@ -32,7 +32,10 @@ test("增量字幕突破首 4000 字；每轮只抽取一次，peek 不触发模
   await resumed.run("c");
   const second = h.store.getDebug("verify_round", "c")[1];
   assert.ok(second.input_keys.every((key) => !first.input_keys.includes(key)));
-  assert.ok(h.inputs[1].segments.at(-1).t > h.inputs[0].segments.at(-1).t);
+  // 送的是整条视频的字幕（模型需要完整上下文），但"本轮新字幕"的范围必须往后推进
+  assert.ok(second.input_range[1] > first.input_range[1]);
+  assert.ok(h.inputs[1].segments.length >= h.inputs[0].segments.length);
+  assert.ok(h.inputs[1].segments.some((seg) => seg.is_new === true));
   assert.equal(h.inputs.length, 2);
 });
 

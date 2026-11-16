@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createAI, prepareClaimSources, validateClaims } from "../../src/server/ai.js";
+import { buildPassages, createAI, prepareClaimSources, validateClaims } from "../../src/server/ai.js";
 import { tempDir, cleanup } from "./_helpers.mjs";
 
 const ok = (payload) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }) });
@@ -26,10 +26,11 @@ const INPUT = { title: "新能源车销量盘点", desc: "整理数据", comment
 test("prepareClaimSources：字幕按时间排序，总长受限并标 truncated", () => {
   const s = prepareClaimSources(INPUT);
   assert.deepEqual(s.lines.map((l) => l.t), [3, 12, 40]);
-  const big = { ...INPUT, segments: Array.from({ length: 400 }, (_, i) => ({ t: i, text: "字".repeat(30) })) };
+  // 上限现在是 12000 字（送整条视频的字幕）
+  const big = { ...INPUT, segments: Array.from({ length: 600 }, (_, i) => ({ t: i, text: "字".repeat(30) })) };
   const b = prepareClaimSources(big);
   assert.equal(b.truncated, true);
-  assert.ok(b.lines.reduce((a, l) => a + l.text.length, 0) <= 4000);
+  assert.ok(b.lines.reduce((a, l) => a + l.text.length, 0) <= 12000);
 });
 
 test("validateClaims：原文子串才收；t 由服务端按字幕位置回填，不信模型给的 t", () => {
@@ -94,13 +95,27 @@ test("extractClaims：成功 → 校验后返回；同样输入第二次命中�
   assert.equal(ai.stats().requests, 1);
 });
 
-test("extractClaims：发给模型的字幕是编号行，且不含 URL/UP 主等多余字段", async () => {
+test("extractClaims：发给模型的是按时间相邻拼好的段落，且不含 URL/UP 主等多余字段", async () => {
   const fetchImpl = recordingFetch({ claims: [] });
   const ai = createAI({ apiKey: "k", fetchImpl });
   await ai.extractClaims(INPUT);
   const user = JSON.parse(fetchImpl.calls[0].messages[1].content);
-  assert.deepEqual(Object.keys(user).sort(), ["comments", "desc", "lines", "title"]);
-  assert.deepEqual(user.lines.map((l) => l.i), [0, 1, 2]);
+  assert.deepEqual(Object.keys(user).sort(), ["comments", "desc", "passages", "title"]);
+  // 3s 与 12s 相隔 9 秒 → 同一段；40s 与 12s 相隔 28 秒 → 另起一段（跨跳转不拼）
+  assert.deepEqual(user.passages.map((p) => [p.i, p.t, p.text]), [
+    [0, 3, "大家好今天聊聊新能源车 据统计 2024 年全国新能源车销量达到 1000 万辆"],
+    [1, 40, "我认为明年会更好"],
+  ]);
+});
+
+test("buildPassages：只按时间相邻拼段，跨 12 秒分开；标出段落里有没有新内容", async () => {
+  const passages = buildPassages([
+    { t: 10, text: "前十秒" },
+    { t: 12, text: "十二秒", is_new: true },
+    { t: 30, text: "三十秒" },
+  ]);
+  assert.deepEqual(passages.map((p) => p.text), ["前十秒 十二秒", "三十秒"]);
+  assert.deepEqual(passages.map((p) => p.is_new), [true, false]);
 });
 
 test("extractClaims：模型合法地返回「没有断言」→ 缓存这个结果（它不是降级）", async () => {

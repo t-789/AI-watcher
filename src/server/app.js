@@ -267,7 +267,10 @@ export function createApp(deps = {}) {
     const contentId = verifyTarget(body.content_id, body.url);
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
-    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger: body.trigger === "auto" ? "auto" : "manual" });
+    // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md §3）。只接受手动触发，自动轮次永远走门控。
+    const trigger = body.trigger === "auto" ? "auto" : "manual";
+    const overrideGate = body.override_gate === true && trigger === "manual";
+    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate });
     sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
   }
 
@@ -304,7 +307,7 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true, id: issue.id });
   }
   function handleDiagnostics(req, res) {
-    const report = diagnosticReport({ items: store.getItems(), visits: store.getVisits?.() ?? [], records: store.getDebug?.() ?? [] });
+    const report = diagnosticReport({ items: store.getItems(), visits: store.getVisits?.() ?? [], records: store.getDebug?.() ?? [], verifications: store.getVerifications?.() ?? [] });
     res.writeHead(200, { "content-type": "text/markdown; charset=utf-8" });
     res.end(report);
   }
@@ -320,6 +323,8 @@ export function createApp(deps = {}) {
     const known = typeof store.getVerifications === "function" && store.getVerifications(contentId).some((v) => v?.claim?.text === claimText);
     if (!known) throw new HttpError(404, "NOT_FOUND", "没有这条断言的核验结论");
     store.addVerifyFeedback({ content_id: contentId, claim_text: claimText, kind, at: clock.now() });
+    // 判错了的那条结论不再自动弹（口径见 VERIFY-SPEC §9）；结论本身不改写
+    if (kind === "wrong" && typeof store.markVerificationDisputed === "function") store.markVerificationDisputed(contentId, claimText, clock.now());
     sendJSON(res, 200, { ok: true });
   }
 

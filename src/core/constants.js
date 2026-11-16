@@ -111,8 +111,9 @@ export const VERIFY = {
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
-  maxClaims: 3,
-  maxTranscriptChars: 4000, // 送去抽断言的字幕总长上限
+  maxClaims: 3, // 每轮最终核验的断言上限
+  candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
+  maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
   // 档位聚合阈值（docs/VERIFY-SPEC.md §7，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。
   thresholds: {
@@ -126,6 +127,26 @@ export const VERIFY = {
   staleKinds: ["number", "event", "time"],
   // 我们自己写的文案里不得出现的定性词（来源原文与断言原句的引用不受限）
   bannedWords: ["虚假", "谣言", "错误", "造谣", "不实", "假的", "假新闻", "骗局", "欺骗"],
+};
+
+// 单 Agent 核验的搜索计划与有界补查（docs/PLAN-AGENT-SEARCH.md §3–§4）。
+// 预算全部在代码里执行：模型只能提"改写查询"这类动作，能不能做由这里的上限和期限决定。
+// 全部是待评测校准参数；改这里必须同步 docs/VERIFY-SPEC.md §16 与诊断里的实际值。
+export const VERIFY_PLAN = {
+  version: "1",
+  maxQueryChars: 60, // 与旧 query 同口径：按完整词截断
+  maxQuestionChars: 120,
+  maxEvidenceChars: 80,
+  maxAnchors: 6, // 每条断言最多几个对象/限定锚点
+  maxDeferred: 10, // 每条内容最多保留多少条待解析记录（指代/缺条件）
+  maxDeferredPerRound: 3, // 单轮最多接受多少条，防模型一次性倾倒
+  budgets: {
+    maxExternalRequestsPerRound: 6, // 所有断言合计的真实外部检索请求（兜底、改写都算）
+    maxExternalRequestsPerClaim: 2, // 首次 + 合并后 1 次
+    maxRefinesPerClaim: 1, // 每条断言最多改写 1 次，改写后不再循环
+    maxModelCallsPerRound: 12, // 逻辑调用（含缓存命中）：规划 1 + 每断言判断 ≤2
+    roundDeadlineMs: 120000, // 整轮总期限；超时终止新请求并取消在途
+  },
 };
 
 // 观看时长的客观描述（ARCHITECTURE §5.4）。都是演示值，未经真实数据校准（OPEN-QUESTIONS A3）。

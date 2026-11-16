@@ -527,3 +527,75 @@ test("备用链 only 选项：只问指定的服务商，不动其它家；provi
   const none = await chain.search("q2", { only: ["nonexistent"] });
   assert.equal(none.ok, false);
 });
+
+// ---- 调用方预算、取消信号与实际请求计数（docs/PLAN-AGENT-SEARCH.md §4）----
+test("真实请求计数：首次 1 次，缓存命中 0 次外部请求", async () => {
+  const f = searxFetch(() => sx([row("标题 q", "https://a.com/x", "q")]));
+  const { search } = make(f);
+  assert.equal((await search.search("q")).notes.requests, 1);
+  const cached = await search.search("q");
+  assert.deepEqual([cached.notes.requests, cached.notes.cache_hits], [0, 1]);
+  assert.equal(f.calls.length, 1);
+});
+
+test("服务不可用时也算 0 次：熔断与额度用完没有对外发出请求", async () => {
+  const { search } = make(async () => { throw new Error("ECONNREFUSED"); });
+  const out = await search.search("q");
+  assert.equal(out.ok, false);
+  assert.equal(out.notes.requests, 1, "连不上的那次仍然发出过请求");
+});
+
+test("备用链：maxRequests 守住兜底，不把隐藏的第二家请求算成免费", async () => {
+  const bf = searxFetch(() => httpErr(403, "money"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  const out = await chain.search("q", { maxRequests: 1 });
+  assert.equal(out.ok, false);
+  assert.equal(sf.calls.length, 0, "额度已用完就不再问兜底");
+  assert.equal(out.notes.requests, 1);
+  assert.deepEqual(out.notes.attempts.map((a) => [a.provider, a.reason]), [["bocha", "quota_exhausted"], ["searxng", "budget_exhausted"]]);
+});
+
+test("备用链：给了足够额度时照旧兜底，并把两次请求如实记账", async () => {
+  const bf = searxFetch(() => httpErr(403, "money"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  const out = await chain.search("q", { maxRequests: 2 });
+  assert.equal(out.provider, "searxng");
+  assert.equal(out.notes.requests, 2);
+  assert.deepEqual(out.notes.attempts.map((a) => a.requests), [1, 1]);
+});
+
+test("取消信号：已取消时不发请求，原因记为 cancelled（不是服务故障）", async () => {
+  const f = searxFetch(() => sx([row("标题 q", "https://a.com/x", "q")]));
+  const { search } = make(f);
+  const controller = new AbortController();
+  controller.abort();
+  const out = await search.search("q", { signal: controller.signal });
+  assert.equal(out.ok, false);
+  assert.deepEqual([out.notes.reason, out.notes.requests], ["cancelled", 0]);
+  assert.equal(f.calls.length, 0);
+});
+
+test("取消信号：在途请求被中断时如实报 cancelled", async () => {
+  const { search } = make(async () => {
+    const error = new Error("aborted");
+    error.name = "AbortError";
+    throw error;
+  });
+  const out = await search.search("q");
+  assert.equal(out.ok, false);
+  assert.equal(out.notes.reason, "cancelled");
+});
+
+test("备用链：取消后不再问下一家", async () => {
+  const bf = searxFetch(() => httpErr(403, "money"));
+  const sf = searxFetch(() => sx([row("兜底 q", "https://x.com/1", "q")]));
+  const { chain } = chainOf({ bochaFetch: bf, searxFetchImpl: sf });
+  const controller = new AbortController();
+  controller.abort();
+  const out = await chain.search("q", { signal: controller.signal });
+  assert.equal(out.ok, false);
+  assert.equal(sf.calls.length, 0);
+});
+

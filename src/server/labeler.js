@@ -37,11 +37,15 @@ export function createLabeler(options = {}) {
   // 叙述缓存：同一份数据连续请求不应重复付钱，指纹由数据本身决定。
   const narrativeCache = { key: null, value: null, at: null, lastCached: false };
 
+  // 当前打标提示词版本；标注里记的不是它，就说明规则更新过、这条要重标。
+  const promptVersion = typeof ai.labelPromptVersion === "string" ? ai.labelPromptVersion : null;
+  const isStale = (item) => Boolean(promptVersion) && item?.annotation?.status === "ai" && item.annotation.prompt_version !== promptVersion;
+
   function enqueue(items) {
     for (const item of Array.isArray(items) ? items : []) {
       if (!item || !item.content_id) continue;
       const status = item.annotation?.status ?? "pending";
-      if (status !== "pending") continue;
+      if (status !== "pending" && !isStale(item)) continue;
       if (inflight.has(item.content_id)) continue;
       queued.set(item.content_id, item);
     }
@@ -97,6 +101,8 @@ export function createLabeler(options = {}) {
             status: fromModel ? "ai" : "unknown",
             model: label.model ?? ai.model ?? null,
             at: clock.now(),
+            // 只有模型/缓存产出的标注才记版本；关键词兜底不算"已按规则标注过"
+            ...(fromModel && promptVersion ? { prompt_version: promptVersion } : {}),
           },
         });
       } catch (error) {
@@ -253,7 +259,7 @@ export function createLabeler(options = {}) {
 
   function annotationCounts() {
     try {
-      const counts = typeof store.labelCounts === "function" ? store.labelCounts() : null;
+      const counts = typeof store.labelCounts === "function" ? store.labelCounts(promptVersion) : null;
       if (counts) return counts;
     } catch (error) {
       log("[labeler] label counts failed:", error?.message ?? error);

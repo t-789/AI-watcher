@@ -1,0 +1,225 @@
+// 搜索计划与有界补查：纯函数，无 I/O、不读系统时钟（nowMs 是参数）、无 console。
+// docs/PLAN-AGENT-SEARCH.md §3–§4：模型提"问题、锚点、查询、缺口动作"，
+// 这个模块决定计划是否合法、动作能不能执行、什么时候必须停。模型不执行任何动作，也不能改写断言原文。
+import { VERIFY, VERIFY_PLAN } from "./constants.js";
+
+export const PLAN_VERSION = VERIFY_PLAN.version;
+export const ANCHOR_KINDS = Object.freeze(["entity", "year", "model", "unit", "condition"]);
+// 硬锚点：改写查询时不许丢掉的对象/年份/型号——丢了就是换了核对对象，不是"改写"。
+export const HARD_ANCHOR_KINDS = Object.freeze(["entity", "model", "year"]);
+// common_knowledge：模型判断为公认常识、且不含可错的量 → 不花检索（2026-11-16）
+export const DEFERRED_REASONS = Object.freeze(["ambiguous_entity", "missing_condition", "common_knowledge"]);
+// 缺口码：由判定结果的原因映射而来，模型只看到码，不看我们的内部措辞。
+export const GAPS = Object.freeze([
+  "no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition", "thin_support", "service_failure", "judge_failure",
+]);
+// 这些缺口值得再查一次；服务故障、阈值类缺口与"判断没跑成"不靠改写查询解决。
+export const REFINABLE_GAPS = Object.freeze(["no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition"]);
+export const STOP_REASONS = Object.freeze([
+  "model_stop", "model_unavailable", "not_refinable", "empty_query", "url_in_query", "banned_word", "lost_anchor",
+  "duplicate_query", "over_budget", "deadline", "rewrite_used", "no_added_evidence", "refine_failed",
+]);
+
+const GAP_OF_REASON = Object.freeze({
+  no_sources: "no_sources",
+  only_low_tier: "low_tier_only",
+  no_relevant: "no_relevant",
+  single_source: "single_source",
+  conflict_unclear: "conflict_condition",
+  insufficient_support: "thin_support",
+  search_unavailable: "service_failure",
+  judge_unavailable: "judge_failure",
+});
+
+const URL_LIKE = /https?:\/\/|www\.|[a-z0-9-]+\.(?:com|cn|net|org|io|edu)(?:\/|$)/i;
+
+const norm = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
+// 比对用的键：忽略大小写、空白与标点，避免"65W"与"65 W"被判成丢失锚点。
+const key = (value) => norm(value).toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "");
+
+export function bannedWordIn(text) {
+  const t = norm(text);
+  return VERIFY.bannedWords.find((w) => t.includes(w)) ?? null;
+}
+
+export function normaliseQuery(value) {
+  const text = norm(value).replace(/[\u0000-\u001f]/g, "");
+  return text ? [...text].slice(0, VERIFY_PLAN.maxQueryChars).join("") : "";
+}
+
+// 这段文字出现在输入的哪一处（回填来源与时间戳，不信模型给的 from/i）
+export function sourceOf(quote, input = {}) {
+  const text = norm(quote);
+  if (!text) return null;
+  if (norm(input.claimText).includes(text)) return { from: "claim", i: null, t: null };
+  for (const line of Array.isArray(input.neighbors) ? input.neighbors : []) {
+    if (norm(line?.text).includes(text)) return { from: "line", i: Number.isInteger(line?.i) ? line.i : null, t: Number.isFinite(line?.t) ? line.t : null };
+  }
+  if (norm(input.title).includes(text)) return { from: "title", i: null, t: null };
+  if (norm(input.desc).includes(text)) return { from: "desc", i: null, t: null };
+  return null;
+}
+
+function buildAnchors(raw, input) {
+  const out = [];
+  const seen = new Set();
+  for (const entry of Array.isArray(raw) ? raw.slice(0, VERIFY_PLAN.maxAnchors * 2) : []) {
+    const quote = norm(typeof entry === "string" ? entry : entry?.quote);
+    const size = [...quote].length;
+    if (!quote || size > 80 || seen.has(quote)) continue;
+    const at = sourceOf(quote, input);
+    if (!at) continue; // 锚点回不到输入：丢弃，不猜
+    // 没标种类就当软锚点（condition）：宁可少拦一次改写，也不因为凭空假定"这是对象"而拒绝合法查询。
+    const kind = typeof entry === "object" && ANCHOR_KINDS.includes(String(entry?.kind ?? "").trim()) ? String(entry.kind).trim() : "condition";
+    seen.add(quote);
+    out.push({ quote, kind, from: at.from, i: at.i, t: at.t });
+    if (out.length >= VERIFY_PLAN.maxAnchors) break;
+  }
+  return out;
+}
+
+// 待解析记录：原文里有指代/缺条件，本轮不猜也不检索，等后续字幕给出依据。
+export function buildDeferred(raw, input) {
+  const out = [];
+  const seen = new Set();
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    const quote = norm(entry?.quote);
+    const size = [...quote].length;
+    if (!quote || size > 120 || seen.has(quote)) continue; // 与断言原句同上限：待解析记录引用的就是原句
+    const reason = String(entry?.reason ?? "").trim();
+    if (!DEFERRED_REASONS.includes(reason)) continue;
+    const at = sourceOf(quote, input);
+    if (!at) continue;
+    const missing = norm(entry?.missing);
+    seen.add(quote);
+    out.push({ quote, reason, missing: missing && missing.length <= 60 ? missing : null, from: at.from, i: at.i, t: at.t });
+    if (out.length >= VERIFY_PLAN.maxDeferredPerRound) break;
+  }
+  return out;
+}
+
+// 同一条内容的待解析记录有界保存：同一句只留一条，新的在前，总数不超过上限。
+export function mergeDeferred(existing, incoming, max = VERIFY_PLAN.maxDeferred) {
+  const out = [];
+  const seen = new Set();
+  for (const entry of [...(Array.isArray(incoming) ? incoming : []), ...(Array.isArray(existing) ? existing : [])]) {
+    const quote = norm(entry?.quote);
+    if (!quote || seen.has(quote)) continue;
+    seen.add(quote);
+    out.push({ quote, reason: DEFERRED_REASONS.includes(entry?.reason) ? entry.reason : "missing_condition", missing: norm(entry?.missing) || null, from: entry?.from ?? null, i: Number.isInteger(entry?.i) ? entry.i : null, t: Number.isFinite(entry?.t) ? entry.t : null });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+export function hardAnchors(anchors) {
+  return (Array.isArray(anchors) ? anchors : []).filter((a) => HARD_ANCHOR_KINDS.includes(a?.kind));
+}
+
+// 改写后的查询丢了哪几个硬锚点（返回缺失的引文，空数组表示没丢）
+export function lostAnchors(query, anchors) {
+  const text = key(query);
+  if (!text) return hardAnchors(anchors).map((a) => a.quote);
+  return hardAnchors(anchors).filter((a) => !text.includes(key(a.quote))).map((a) => a.quote);
+}
+
+// null = 可以检索；否则返回拒绝原因码
+export function queryProblem(query, options = {}) {
+  const text = norm(query);
+  if (!text) return "empty_query";
+  if (URL_LIKE.test(text)) return "url_in_query"; // 模型不许把任意网址塞进检索词
+  if (bannedWordIn(text)) return "banned_word";
+  if (lostAnchors(text, options.anchors).length) return "lost_anchor";
+  const target = key(text);
+  for (const seen of Array.isArray(options.seenQueries) ? options.seenQueries : []) {
+    if (target && target === key(seen)) return "duplicate_query";
+  }
+  return null;
+}
+
+function sanitiseText(value, max) {
+  const text = norm(value).replace(/[\u0000-\u001f]/g, "");
+  if (!text || bannedWordIn(text)) return null;
+  return [...text].slice(0, max).join("");
+}
+
+// 计划的结构化与逐字段校验（ai.js 传入已验证的输入片段，这里只做纯逻辑）。
+// 返回 { question, evidence_needed, anchors, query, problem }：
+//   problem 非 null 表示模型给的查询不可用；调用方按确定性旧查询兜底，并记录来源，不凭空补。
+export function buildPlan(raw, input = {}) {
+  const entry = raw && typeof raw === "object" ? raw : {};
+  const anchors = buildAnchors(entry.anchors, input);
+  const query = normaliseQuery(entry.query);
+  return {
+    question: sanitiseText(entry.question, VERIFY_PLAN.maxQuestionChars),
+    evidence_needed: sanitiseText(entry.evidence_needed, VERIFY_PLAN.maxEvidenceChars),
+    anchors,
+    query,
+    problem: queryProblem(query, { anchors }),
+  };
+}
+
+// ---- 判定结果 → 缺口码 ----
+export function gapOf(verdict) {
+  if (!verdict || verdict.verdict !== "undetermined") return null;
+  return GAP_OF_REASON[verdict.reason] ?? "no_relevant";
+}
+
+// ---- 预算与期限（纯计数，时间由调用方传入）----
+export function createBudget(options = {}) {
+  const limits = { ...VERIFY_PLAN.budgets, ...(options.limits ?? {}) };
+  const startedAt = Number.isFinite(options.startedAt) ? options.startedAt : 0;
+  return { limits, started_at: startedAt, deadline_at: startedAt + limits.roundDeadlineMs, external: 0, cached: 0, model: 0, per_claim: {}, refines: {} };
+}
+
+// kind: "search" 真实外部检索 | "cache" 缓存命中（不计外部请求）| "model" 逻辑模型调用
+export function budgetCheck(budget, { kind, claimIndex = 0, nowMs = 0 } = {}) {
+  if (!budget) return { ok: true, reason: null };
+  if (Number.isFinite(nowMs) && nowMs >= budget.deadline_at) return { ok: false, reason: "deadline" };
+  if (kind === "model") {
+    return budget.model >= budget.limits.maxModelCallsPerRound ? { ok: false, reason: "over_budget" } : { ok: true, reason: null };
+  }
+  if (kind === "cache") return { ok: true, reason: null };
+  if (budget.external >= budget.limits.maxExternalRequestsPerRound) return { ok: false, reason: "over_budget" };
+  if ((budget.per_claim[claimIndex] ?? 0) >= budget.limits.maxExternalRequestsPerClaim) return { ok: false, reason: "over_budget" };
+  return { ok: true, reason: null };
+}
+
+export function budgetSpend(budget, { kind, claimIndex = 0, count = 1 } = {}) {
+  if (!budget) return budget;
+  const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+  if (kind === "model") budget.model += 1;
+  else if (kind === "refine") budget.refines[claimIndex] = (budget.refines[claimIndex] ?? 0) + 1;
+  else if (kind === "cache") budget.cached += 1;
+  else if (kind === "search") {
+    if (!n) return budget;
+    budget.external += n;
+    budget.per_claim[claimIndex] = (budget.per_claim[claimIndex] ?? 0) + n;
+  }
+  return budget;
+}
+
+export function budgetSummary(budget) {
+  if (!budget) return null;
+  return { external: budget.external, cached: budget.cached, model: budget.model, per_claim: { ...budget.per_claim }, refines: { ...budget.refines }, limits: { ...budget.limits }, started_at: budget.started_at, deadline_at: budget.deadline_at };
+}
+
+// 该不该问模型"要不要补查"：null = 可以问；否则给出停止原因（不再花一次模型调用）
+export function refineStopReason({ gap, budget, claimIndex = 0, nowMs = 0 } = {}) {
+  if (!gap || !REFINABLE_GAPS.includes(gap)) return "not_refinable";
+  if (!budget) return null;
+  if (Number.isFinite(nowMs) && nowMs >= budget.deadline_at) return "deadline";
+  if ((budget.refines[claimIndex] ?? 0) >= budget.limits.maxRefinesPerClaim) return "rewrite_used";
+  if (budgetCheck(budget, { kind: "search", claimIndex, nowMs }).ok === false) return "over_budget";
+  return null;
+}
+
+// 模型提出的补查动作：stop / search。search 的查询必须过 queryProblem，否则按拒绝原因改成 stop。
+export function validateRefine(raw, options = {}) {
+  const entry = raw && typeof raw === "object" ? raw : {};
+  if (String(entry.action ?? "").trim() !== "search") return { action: "stop", query: "", reason: "model_stop" };
+  const query = normaliseQuery(entry.query);
+  const problem = queryProblem(query, options);
+  if (problem) return { action: "stop", query: "", reason: problem };
+  return { action: "search", query, reason: null };
+}

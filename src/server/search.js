@@ -98,8 +98,10 @@ export function createSearch(options = {}) {
     lastRequestAt = now();
   }
 
-  async function fetchJson(url, init) {
-    const response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(limits.timeoutMs) });
+  // 调用方给的取消信号与单请求超时同时生效：期限到了先取消在途请求，别等它自己超时。
+  async function fetchJson(url, init, cancel) {
+    const timeout = AbortSignal.timeout(limits.timeoutMs);
+    const response = await fetchImpl(url, { ...init, signal: cancel ? AbortSignal.any([cancel, timeout]) : timeout });
     if (!response.ok) {
       const error = new Error("upstream " + response.status);
       error.status = response.status;
@@ -111,6 +113,7 @@ export function createSearch(options = {}) {
   // 失败原因分类。博查官方错误码（docs/Bocha.md §七）：401 密钥无效 / 403 余额不足 / 429 频率超限 / 400、500 其它。
   // SearXNG 的非 2xx 一律算 unreachable（它没有这种语义）。
   function failureReason(error) {
+    if (error?.name === "AbortError") return "cancelled"; // 调用方取消了（总期限到了），不是服务故障
     if (error?.name === "TimeoutError") return "timeout";
     if (provider !== "bocha") return "unreachable";
     const status = Number(error?.status ?? error?.code);
@@ -121,19 +124,22 @@ export function createSearch(options = {}) {
     return "unreachable";
   }
 
-  // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封
-  async function runLive(query) {
-    if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason }; // 熔断中：不再请求
+  // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封。
+  // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
+  async function runLive(query, cancel) {
+    if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason, requests: 0 }; // 熔断中：不再请求
     if (usedToday() >= limits.dailyBudget) {
       counters.budget_blocked += 1;
-      return { ok: false, reason: "budget_exhausted" };
+      return { ok: false, reason: "budget_exhausted", requests: 0 };
     }
     let useEngines = null;
     if (provider === "searxng") {
       useEngines = activeEngines();
-      if (!useEngines.length) return { ok: false, reason: "all_engines_suspended" };
+      if (!useEngines.length) return { ok: false, reason: "all_engines_suspended", requests: 0 };
     }
+    if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     await waitTurn();
+    if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
     appendLine(cachePath, { u: dayKey() });
@@ -144,7 +150,7 @@ export function createSearch(options = {}) {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
           body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
-        });
+        }, cancel);
         // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
         if (body?.code !== undefined && Number(body.code) !== 200) {
           const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
@@ -156,37 +162,40 @@ export function createSearch(options = {}) {
         const params = new URLSearchParams({ q: query, format: "json", language: "zh-CN" });
         // 永远显式传白名单：即使 SearXNG 那边的配置漂移（又开了 Google），也只会用我们允许的引擎
         params.set("engines", useEngines.join(","));
-        raw = parseSearxng(await fetchJson(baseUrl + "/search?" + params, { method: "GET" }));
+        raw = parseSearxng(await fetchJson(baseUrl + "/search?" + params, { method: "GET" }, cancel));
       }
     } catch (error) {
       counters.failures += 1;
       const reason = failureReason(error);
       const ms = SEARCH.providerBlockMs[reason];
       if (ms) blocked = { reason, until: now() + ms };
-      return { ok: false, reason };
+      return { ok: false, reason, requests: 1 }; // 失败的那次也真的发出去了，同样要计预算
     }
-    return { ok: true, raw };
+    return { ok: true, raw, requests: 1 };
   }
 
-  async function search(rawQuery) {
+  // options.signal：调用方取消（总期限到了）；options.maxRequests 由备用链使用，单服务商不看。
+  // notes.requests = 本次真正发出的外部请求数（缓存命中、熔断、额度用完都是 0），核验据此计预算。
+  async function search(rawQuery, options = {}) {
+    const cancel = options?.signal ?? null;
     const query = cleanQuery(rawQuery);
     const base = { provider, mode, query, results: [] };
-    if (!query) return { ...base, ok: false, notes: { reason: "bad_query" } };
-    if (mode === "disabled") return { ...base, ok: false, notes: { reason: disabledReason } };
+    if (!query) return { ...base, ok: false, notes: { reason: "bad_query", requests: 0 } };
+    if (mode === "disabled") return { ...base, ok: false, notes: { reason: disabledReason, requests: 0 } };
 
     const key = sha1(provider + "|" + query);
     const hit = cache.get(key);
     if (hit && now() - hit.at < limits.cacheTtlMs) {
       counters.cache_hits += 1;
-      return { ...base, ok: true, results: hit.results, notes: { from_cache: true, fetched_at: hit.at } };
+      return { ...base, ok: true, results: hit.results, notes: { from_cache: true, fetched_at: hit.at, requests: 0, cache_hits: 1 } };
     }
     if (inflight.has(key)) return inflight.get(key);
 
     const job = (async () => {
-      const run = tail.then(() => runLive(query));
+      const run = tail.then(() => runLive(query, cancel));
       tail = run.then(() => {}, () => {});
       const live = await run;
-      if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList() } };
+      if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
       const unresponsive = noteUnresponsive(live.raw.unresponsive);
       const processed = postProcess(live.raw.results, query, limits);
       if (processed.results.length) {
@@ -198,7 +207,7 @@ export function createSearch(options = {}) {
         ...base,
         ok: true,
         results: processed.results,
-        notes: { from_cache: false, fetched_at: now(), unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList() },
+        notes: { from_cache: false, fetched_at: now(), unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList(), requests: live.requests ?? 1 },
       };
     })().finally(() => inflight.delete(key));
     inflight.set(key, job);
@@ -239,27 +248,44 @@ export function createSearchChain(providers) {
   const label = list.map((p) => p.provider).join(">");
 
   // options.only：只问这几家（核验里"结论不确定时补问另一家"用）。缺省按顺序问全部，第一个有可用结果的胜出。
+  // options.maxRequests：本次调用最多允许多少个真实外部请求——兜底不是免费的，调用方给了额度就要守住。
+  // options.signal：调用方取消（总期限到了）。
+  // notes.requests 是本链实际发出的外部请求总数，核验据此扣预算，避免"隐藏兜底"超额。
   async function search(query, options = {}) {
     const targets = Array.isArray(options?.only) ? list.filter((p) => options.only.includes(p.provider)) : list;
+    const cancel = options?.signal ?? null;
+    const maxRequests = Number.isFinite(options?.maxRequests) ? Math.max(0, Math.floor(options.maxRequests)) : Infinity;
     const attempts = [];
+    let spent = 0;
     let emptyOk = null; // 成功但没有可用结果的那次（可能是引擎无响应，需要把 notes 带出去）
     const failures = [];
     for (const p of targets) {
       if (p.mode === "disabled") {
-        attempts.push({ provider: p.provider, ok: false, reason: p.status().reason ?? "disabled", results: 0 });
+        attempts.push({ provider: p.provider, ok: false, reason: p.status().reason ?? "disabled", results: 0, requests: 0 });
         continue;
       }
-      const out = await p.search(query);
-      attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true });
-      if (out.ok && out.results.length > 0) return { ...out, provider: p.provider, notes: { ...out.notes, attempts, fallback: attempts.length > 1 } };
+      if (spent >= maxRequests) {
+        attempts.push({ provider: p.provider, ok: false, reason: "budget_exhausted", results: 0, requests: 0 });
+        break;
+      }
+      if (cancel?.aborted) {
+        attempts.push({ provider: p.provider, ok: false, reason: "cancelled", results: 0, requests: 0 });
+        break;
+      }
+      const out = await p.search(query, { signal: cancel });
+      const used = Number.isFinite(out.notes?.requests) ? out.notes.requests : out.notes?.from_cache ? 0 : 1;
+      spent += used;
+      attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true, requests: used });
+      if (out.ok && out.results.length > 0) return { ...out, provider: p.provider, notes: { ...out.notes, attempts, requests: spent, fallback: attempts.length > 1 } };
       if (out.ok) emptyOk = out;
       else if (out.notes?.reason !== "bad_query") failures.push(out);
       if (!out.ok && out.notes?.reason === "bad_query") break; // 查询本身不合格，换服务商也没用
+      if (!out.ok && out.notes?.reason === "cancelled") break;
     }
-    if (emptyOk) return { ...emptyOk, notes: { ...emptyOk.notes, attempts } };
+    if (emptyOk) return { ...emptyOk, notes: { ...emptyOk.notes, attempts, requests: spent } };
     // 都失败时报「最需要人处理」的原因（如博查余额不足），而不是简单取最后一个
     const pick = ACTIONABLE.map((r) => failures.find((f) => f.notes?.reason === r)).find(Boolean) ?? failures.at(-1) ?? null;
-    return { ok: false, provider: label, mode: pick?.mode ?? "disabled", query, results: [], notes: { ...(pick?.notes ?? {}), reason: pick?.notes?.reason ?? attempts.at(-1)?.reason ?? "disabled", attempts } };
+    return { ok: false, provider: label, mode: pick?.mode ?? "disabled", query, results: [], notes: { ...(pick?.notes ?? {}), reason: pick?.notes?.reason ?? attempts.at(-1)?.reason ?? "disabled", attempts, requests: spent } };
   }
 
   return {

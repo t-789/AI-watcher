@@ -92,7 +92,15 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 `acceptance`、`behavior-session`、`refresh-check` 和 `tests/ext/behavior-e2e.mjs` 默认使用 3790；核验静态页验收默认 3791。它们每次在 `ignore/temp/e2e-…/` 下生成全新的数据库目录、未登录 profile 和扩展副本，副本的后台地址及 manifest 权限同步改到测试端口。设置 `E2E_PORT=3795` 可换端口，`E2E_CDP_PORT` 可换调试端口；端口被占用会直接退出，不接管已有服务。原扩展仍连接真实环境 3789。
 
+受限环境（没有特权沙箱的容器/CI）里 Chrome 自带沙箱起不来，会报 `Requesting main frame too early!`；这时加 `E2E_NO_SANDBOX=1` 重跑即可（默认不加，仍然只用一次性未登录 profile）。`node tools/e2e/verify-check.mjs` 另支持 `PANEL_PATH=/路径/panel.js` 指定要加载的核验浮层，用来跑"改动前"的对照截图。
+
 人工测试先运行 `node tools/prepare-test.mjs`，按输出启动隔离服务并手动加载测试扩展。选样、判分、记录表和汇总口径见 [人工评测工作文档](docs/MANUAL-EVALUATION.md)。`node tools/e2e/isolation-check.mjs` 是仅访问本机的扩展连接验收，不调用 AI/检索。
+
+核验入口：只有**资讯 / 教程 / 评测**类视频会出现核验面板；其它类型（观点、娱乐、vlog）默认不核验，但可以在视频页的胶囊上点「手动核验」由你主动查一次——这样得到的结论不会自动弹出，也不占自动展开额度（口径见 `docs/VERIFY-SPEC.md` §3.2）。
+
+改了打标规则后，已有内容可以用 `node tools/relabel.mjs --data-dir <数据目录>` 查看有多少条是旧版本标注，加 `--yes` 才会真正重标（会调用模型；默认一次最多 50 条）。
+
+核验策略的环境变量：`VERIFY_SEARCH_STRATEGY=legacy|agent`（默认 `legacy`，现行流程；设成 `agent` 才启用"先规划、按证据缺口有界补查一次"的新链路，口径见 `docs/VERIFY-SPEC.md` §16。两种策略的结论互不复用，切回只影响新轮次，不删历史结论）。
 
 检索（仅核验用，可选）的环境变量：`SEARCH_PROVIDER=auto|bocha|searxng|none`（默认 `auto`：设了 `BOCHA_API_KEY` 就**博查为主、本机 SearXNG 兜底**，没设就只用 SearXNG）、`SEARXNG_URL`（默认 `http://127.0.0.1:8888`）、`BOCHA_API_KEY`。SearXNG 的本机部署方法与注意事项见 `docs/IDEAS.md` §3.1。
 
@@ -120,7 +128,8 @@ tools/              check-extension.mjs · e2e/acceptance.mjs
 6. **AI 会抖动**：同一内容打标结果可能不同；缓存按内容哈希，所以重复曝光不会重复花钱。无 key / 断网时自动降级为关键词词典 + 模板句，标注状态写 `unknown`，不冒充 AI 结果。
 7. **不做**：事件维度覆盖与互补参考推荐、平台评测报告、手机跨 App 监测（这些在规划书里是 P1/P2，见 `docs/MOBILE-PATH.md`）。
 8. **手动刷新会丢焦点**：抽屉"刷新"按钮重绘后输入框内容保留，但焦点不回到输入框（打字期间的自动重绘已被草稿保护挡住，不会发生）；可接受的残留。
-9. **符号链接**：`extension/extract.js` 是指向 `src/adapters/bilibili/extract.js` 的 symlink，macOS/Linux 正常，Windows 上 clone 会成为断链（需要把文件复制过去，或改构建步骤）。
+9. **agent 核验策略未评测**：`VERIFY_SEARCH_STRATEGY=agent` 实现了"规划 + 有界补查"，但指代解析准确率、有效证据覆盖、错误提醒比例都**还没有评测数字**，条数上限（每断言 2 次、每轮 6 次外部检索、120 秒总期限）是待校准的设计值。默认仍走 legacy，不要据此宣称核验率提高。
+10. **符号链接**：`extension/extract.js` 是指向 `src/adapters/bilibili/extract.js` 的 symlink，macOS/Linux 正常，Windows 上 clone 会成为断链（需要把文件复制过去，或改构建步骤）。
 
 ## 边界声明（答辩口径）
 

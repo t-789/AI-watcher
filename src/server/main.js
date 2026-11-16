@@ -95,7 +95,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     : choice === "searxng" ? makeSearch("searxng")
     : process.env.BOCHA_API_KEY ? createSearchChain([makeSearch("bocha"), makeSearch("searxng")])
     : makeSearch("searxng");
-  const verifier = createVerifier({ store, ai, search, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  // 核验策略：VERIFY_SEARCH_STRATEGY=legacy(默认)|agent。研发阶段默认 legacy；agent 只在显式启用时生效，
+  // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
+  const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
+  const verifier = createVerifier({ store, ai, search, strategy, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const app = createApp({
     store,
     labeler,

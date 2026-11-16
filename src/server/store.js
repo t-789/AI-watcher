@@ -348,7 +348,21 @@ export function createStore(options = {}) {
   }
 
   function getVerifications(contentId) {
-    return stmts.verificationsFor.all(contentId).map((row) => rowToVerification(row)); // 不能写 .map(rowToVerification)：下标会被当成 flat 参数
+    // 不传 contentId = 全库（诊断报告用）
+    const rows = contentId ? stmts.verificationsFor.all(contentId) : stmts.allVerifications.all();
+    return rows.map((row) => rowToVerification(row)); // 不能写 .map(rowToVerification)：下标会被当成 flat 参数
+  }
+
+  // 「判错了」不只是记一笔：把这条结论标成 user_disputed，之后不再自动弹（VERIFY-SPEC §9）。
+  // 结论本身不改写——用户仍能点开看到它是怎么来的，以及自己标记过。
+  function markVerificationDisputed(contentId, claimText, at = null) {
+    const rows = stmts.verificationsFor.all(contentId);
+    const row = rows.find((entry) => entry.claim_text === claimText);
+    if (!row) return false;
+    const result = { ...(parseJson(row.result, {}) ?? {}), user_disputed: true, user_disputed_at: numOrNull(at) };
+    stmts.upsertVerification.run(contentId, row.claim_text, row.claim_kind, row.claim_t, row.verdict, row.reason,
+      JSON.stringify(result), row.thresholds_used, row.checked_at, row.model, row.search_provider);
+    return true;
   }
 
   function addVerifyFeedback(entry) {
@@ -380,11 +394,18 @@ export function createStore(options = {}) {
   }
 
   // 标注进度：unknown（关键词兜底/未标）与 pending（还没跑）都算未标，界面据此说"AI 标注中"。
-  function labelCounts() {
-    const tally = { labeled: 0, pending: 0, unknown: 0, manual: 0, unlabeled: 0 };
+  // version：当前打标提示词版本。这之前标注的条目算"版本过旧"，按待标计（要重标），
+  // 否则改了提示词，库里的旧判定会一直挂着不走。
+  function labelCounts(version = null) {
+    const tally = { labeled: 0, pending: 0, unknown: 0, manual: 0, unlabeled: 0, stale: 0 };
     for (const row of stmts.allAnnotations.all()) {
-      const status = parseJson(row.annotation, {})?.status ?? "pending";
-      if (status === "ai") tally.labeled += 1;
+      const annotation = parseJson(row.annotation, {});
+      const status = annotation?.status ?? "pending";
+      const stale = Boolean(version) && status === "ai" && annotation?.prompt_version !== version;
+      if (stale) {
+        tally.stale += 1;
+        tally.pending += 1;
+      } else if (status === "ai") tally.labeled += 1;
       else if (status === "manual") tally.manual += 1;
       else if (status === "unknown") tally.unknown += 1;
       else tally.pending += 1;
@@ -484,6 +505,7 @@ export function createStore(options = {}) {
     upsertVerification,
     getVerifications,
     addVerifyFeedback,
+    markVerificationDisputed,
     getVerifyFeedback,
     stats,
     counts,

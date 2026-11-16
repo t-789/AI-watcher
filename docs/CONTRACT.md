@@ -320,3 +320,57 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - 新 `debug_records.kind=source_link`：`source_url,result` 与内容关联，同一内容同一 URL 更新一条，最多 2000 条；导出/回放/清空沿用 debug 机制，Markdown 报告新增链接检查摘要。
 - 结论增加 `source_policy_version`，来源分级变更后主动重核不复用旧策略；阈值数值未改变，`thresholds_used` 继续原样披露。
 - 前端 keyed 更新原句条目，无变化轮询不清空面板；条目变化保留展开与焦点。来源折叠、筛选和进度折叠仅属展示状态，不改变服务端排序或结论。
+
+## 14. 增补（v1.5）：核验策略与搜索计划（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §16。默认 `VERIFY_SEARCH_STRATEGY=legacy`，显式 `agent` 才启用新链路；旧字段一个都不变，旧数据（不含策略与计划）照旧可读、可导出、可复用为 legacy 记录。
+
+### 14.1 `GET /api/verify`（非 peek）
+- 顶层新增 `strategy: "legacy"|"agent"`、`plan_version: string|null`、`deferred: [{quote,reason,missing,from,i,t}]`。
+- `claims[]` 每条在 agent 下多一个 `plan: { question, evidence_needed, anchors:[{quote,kind,from,i,t}], query, query_source:"model"|"fallback", problem: string|null }`；`claim.query` 保持旧语义（确定性去重查询），agent 实际检索的是 `plan.query`。
+
+### 14.2 `GET /api/verify?peek=1`
+- 仍只读（不调模型、不检索）。新增 `strategy` 与 `deferred`（取最近一轮的有界累计，每条内容最多 10 条）。
+- `last_round` 在 agent 下多出 `strategy, steps:[{claim,step,query?,ok?,requests?,from_cache?,reason?,action?,added?,queries?,at_ms?}], gaps:[{claim,gap,stop_reason,queries}], deferred, requests:{external,cached,model,per_claim,refines,limits,started_at,deadline_at}, plan_limits, deadline_exceeded`。
+
+### 14.3 单条结论 `verification`（只增）
+- `strategy: "agent"`（legacy 结论不带该字段，等价于 `"legacy"`）；**复用身份包含策略**。
+- `search_notes` 增补 `strategy, plan_version, plan:{question,query,query_source,evidence_needed,anchors}, gap, steps, stop_reason, refine:{query,ok,added,reason,before_reason}|null, requests:{external,cached,model}`；agent 下 `escalation` 恒为 `null`（不再叠加旧的"补问另一家"链）。
+- `reason` 与 `detail` 的取值范围不变；`undetermined` 新增 `detail="cancelled"`（总期限用尽时取消在途检索）。
+
+### 14.4 输入与外部调用
+- `src/server/search.js` 的 `search(query, {signal, maxRequests, only})` 增补可选的取消信号与调用方额度；返回值 `notes.requests` 为本次真正发出的外部请求数（缓存命中、熔断、额度用尽、取消都是 0），`notes.attempts[].requests` 逐家记录。备用链在 `maxRequests` 用尽后不再问下一家。
+- 没有新增环境变量之外的外部出口；`VERIFY_SEARCH_STRATEGY` 只影响新轮次。
+
+## 15. 增补（v1.6）：手动越过门控与打标提示词版本（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §3.1–§3.2。门控规则本身没有放宽。
+
+- `POST /api/verify` 新增可选 `override_gate: true`：**只在 `trigger=manual` 时生效**，自动轮次会被服务端忽略（`overrideGate=false`）。越过门控的这一轮会真的抽取、检索并落库。
+- 结论 `verification` 新增 `gate_override: true`（只在越过门控时出现，缺省等价于 `false`）；`GET /api/verify?peek=1` 的 `last_round` 同样新增 `gate_override`，而 `gate.status` 保持真实判定（`not_applicable`）。
+- `pickPopup` 先过滤 `gate_override` 结论再挑：这类结论**不会**成为 `popup`，自动展开的去重与每日限额不变。
+- 打标：`annotation` 新增 `prompt_version`（由 `ai.labelPromptVersion` 给出，当前 `"v2"`）；`labelCacheKey` 并入提示词版本，规则变更后旧缓存不再命中。
+- `store.labelCounts(version?)` 新增可选参数：传当前版本时，版本不一致的 `ai` 标注计入 `pending`/`stale`（即"要重标"），不传时行为与旧版一致。
+- 新增工具 `node tools/relabel.mjs --data-dir <目录> [--limit 50] [--yes]`：默认只统计旧版本标注条数；加 `--yes` 才真正重标，模型不可用时直接退出（不用关键词兜底覆盖已有标注）。
+
+## 16. 增补（v1.7）：立场对象的确定性校验、上下文修订与「判错了」生效（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §4、§6、§9。
+
+- 结论 `sources[]` 新增可选 `subject`（该引文讲的对象，逐字出自来源标题或摘要）。`validateStances(raw, sources, {anchors})` 新增第三个参数：断言有核对对象（`context.entity` 或硬锚点）而 `subject` 与它对不上时，`stance` 降级为 `irrelevant` 并带 `downgraded: "subject_mismatch"`。提示词版本 `v6`，旧立场缓存随之作废。
+- `claim.context` 新增可选 `entity_source: "local"|"title"|"desc"`：对象来自本句/邻近字幕还是只在标题里。只用于诊断，不参与档位判定。
+- `POST /api/verify/feedback {kind:"wrong"}` 现在会同时把那条结论标成 `user_disputed: true` + `user_disputed_at`（结论内容不改写）；它与 `gate_override` 一样被排除在 `popup` 之外，不再自动弹。
+- `store.getVerifications()` 不传 `contentId` 时返回全库（诊断用）；新增 `store.markVerificationDisputed(contentId, claimText, at)`。
+- `GET /api/diagnostics` 新增「用户标记『判错了』(N 条)」一节，只列用户主动标记的结论。
+- 抽取：同一句字幕在不足 1 秒内重复上报时合并后再送模型（`prepareClaimSources`），±3 行的上下文窗口不再被重复行占满。
+
+## 17. 增补（v1.8）：两段式核验对象选择（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §4。抽取与选择拆成两次模型调用。
+
+- 抽取阶段放宽召回上限：`VERIFY.candidateClaims = 8`（`maxClaims = 3` 仍是每轮最终核验上限）；`validateClaims(raw, sources, { limit })` 新增可选 `limit`。
+- `ai.selectClaims({ title, claims })`（提示词版本 `v1`，内容哈希缓存）返回 `{ picked: number[], reasons, cached, degraded }`：序号逐条校验（必须存在、不重复、保留模型排在前面的 ≤3 条，输出按候选序号排序）；理由含定性词则置空。
+- `GET /api/verify` 与轮次 `verify_round` 新增可选 `selection: { degraded, candidate_count, picked, reasons, cached }`。
+- 选择失败 / 无 key → 保留原候选前 3 条并记 `selection.degraded = true`。**不会因为筛选器不可用就少核。**
+
+
