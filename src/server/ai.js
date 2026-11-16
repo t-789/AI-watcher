@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
 // docs/CONTRACT.md §1 冻结的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
@@ -108,6 +109,12 @@ const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价�
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 const CLAIM_PROMPT_VERSION = "v4";
 const MAX_CLAIM_QUERY_CHARS = 60;
+// 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
+// legacy 抽取保持 v4 不动，A/B 对照才有可比基线。
+const PLAN_PROMPT_VERSION = "v1";
+const REFINE_PROMPT_VERSION = "v1";
+const MAX_REFINE_SOURCES = 6;
+const MAX_REFINE_SNIPPET_CHARS = 200;
 
 // 断言抽取：只抽「可被外部核验的具体陈述」。观点、预测、评价不是断言。
 const CLAIM_SYSTEM_PROMPT = [
@@ -123,6 +130,37 @@ const CLAIM_SYSTEM_PROMPT = [
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
+].join("\n");
+
+// 搜索计划：把"抽断言"和"提可核验问题、给首个查询"合并成一次逻辑调用。
+// 模型只提问题与查询；锚点、时间戳、查询是否可用由服务端回填与校验（src/core/verify-plan.js）。
+const PLAN_SYSTEM_PROMPT = [
+  "你是事实核验的检索规划器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
+  '输入：{"title":标题,"desc":简介,"comments":[热评],"lines":[{"i":序号,"text":视频字幕里屏幕上显示过的一句,"is_new":true|false}]}',
+  '输出：{"claims":[{"text":"逐字摘自输入的原句或原句片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}]}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition","missing":"缺的是什么"}]}',
+  "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。观点、预测、评价、情绪不抽，拿不准的标 is_opinion=true。",
+  "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。只要完整的、有核对价值的陈述；没说完的半句、单独的产品名、开场白不抽。",
+  "text 必须逐字复制输入里的原文，不得改写、概括或补全；最多 3 条；每条只包含一个核心可核对事实，不把多个测试或多个百分比捆成一句。",
+  "字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
+  "question 是一个具体、可由外部资料回答的事实问题，不能捆绑多个独立事实。",
+  "anchors 是这句话里决定核对对象的片段：对象、年份、型号、单位、条件，必须逐字摘自标题、原句或邻近字幕，不要把画面里的实物当证据。",
+  "query 用于检索：保留对象、年份、型号和适用条件，中性表述，不超过 30 字，不要写网址、不要带引号或搜索语法。",
+  "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
+  "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
+  "不要判断真假，不要输出总体结论或档位。",
+].join("\n");
+
+// 补查规划：首次证据不够时，模型只能提一个"换查询再查一次"或"停止"的动作。
+// 预算、期限、重复查询与锚点丢失由代码拒绝（src/core/verify-plan.js 的 validateRefine）。
+const REFINE_SYSTEM_PROMPT = [
+  "你是检索计划修订器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
+  '输入：{"claim":"视频中的一句话","context":断言出现处的原文与对象限定,"question":待核验的事实问题,"evidence_needed":需要核对的指标或条件,"gap":"缺口码","queries":["已经搜过的查询"],"sources":[{"source_id":"s1","stance":"support|contradict|irrelevant","title":标题,"snippet":摘要,"site":站点}]}',
+  '输出：{"action":"search|stop","query":"新的检索词或空字符串","reason":"一句话说明理由"}',
+  "只有能提出一个具体的、与已搜查询不同的新查询时才选 search；否则 stop。",
+  "缺口码含义：no_sources 没有相关结果（去掉无关词、保留对象与限定）、no_relevant 摘要与断言无关、low_tier_only 只有低档来源、single_source 只有一个独立来源、conflict_condition 来源互相冲突但条件不明。",
+  "改写要求：必须保留对象、年份、型号；不得引入输入里没有的实体、数字、年份或条件；不得写网址、搜索语法或与原查询重复的查询。",
+  "结果多是其它型号或年份时加强型号/版本限定；摘要缺指标或条件时改查规格、说明或测试口径；只有一个来源或大量转载时换更独立的来源；来源冲突时核对时间与统计条件，不要只去找支持某一方的页面。",
+  "不要判断真假，不要输出结论、档位或解释性长文。",
 ].join("\n");
 
 // ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
@@ -158,7 +196,7 @@ export function createAI(options = {}) {
   const now = options.now ?? (() => Date.now());
   const cachePath = options.cachePath ?? null;
   const cache = loadCache(cachePath);
-  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0 };
+  const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
   const mode = apiKey ? "live" : "degraded";
@@ -400,6 +438,87 @@ export function createAI(options = {}) {
     return { stances, model, cached: false, degraded: false };
   }
 
+  // 搜索计划：一次逻辑调用给出断言、问题、锚点与首个查询（docs/PLAN-AGENT-SEARCH.md §3）。
+  // 无 key / 请求失败 / 输出非法 → degraded：不能伪装成"没有可核验事实"，也不写缓存。
+  async function planVerification(input) {
+    const sources = prepareClaimSources(input);
+    const empty = { claims: [], deferred: [], plan_version: PLAN_VERSION, model, cached: false, degraded: true, truncated: sources.truncated };
+    if (!sources.hasText) return { ...empty, degraded: false };
+    const key = planCacheKey(sources);
+    const hit = cache.get(key);
+    if (hit && Array.isArray(hit.claims)) {
+      counters.cache_hits += 1;
+      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, model, cached: true, degraded: false, truncated: sources.truncated };
+    }
+    if (mode === "degraded") return empty;
+    counters.plans += 1;
+    const payload = {
+      title: sources.title,
+      desc: sources.desc,
+      comments: sources.comments,
+      lines: sources.lines.map((line, index) => ({ i: index, text: line.text, ...(line.is_new != null ? { is_new: line.is_new } : {}) })),
+    };
+    let parsed = null;
+    try {
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload));
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || !Array.isArray(parsed.claims)) return empty;
+    const planned = validatePlanClaims(parsed.claims, sources, parsed.deferred);
+    // 空计划也缓存：与 extractClaims 一致，避免同一输入反复花模型调用。
+    const value = { claims: planned.claims, deferred: planned.deferred, plan_version: PLAN_VERSION };
+    cache.set(key, value);
+    appendCache(cachePath, key, value, model, now);
+    return { ...value, model, cached: false, degraded: false, truncated: sources.truncated };
+  }
+
+  // 补查规划：首次证据不够时问一次"换查询还是停"。模型只提动作，执行与拒绝都在服务端。
+  async function refineSearchPlan(input) {
+    const claim = input?.claim ?? {};
+    const plan = input?.plan ?? {};
+    const gap = typeof input?.gap === "string" ? input.gap : "no_relevant";
+    const asked = (Array.isArray(input?.asked) ? input.asked : []).filter((q) => typeof q === "string" && q);
+    const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((s) => s && typeof s.source_id === "string").slice(0, MAX_REFINE_SOURCES);
+    const anchors = Array.isArray(plan.anchors) ? plan.anchors : [];
+    const refused = { action: "stop", query: "", reason: "degraded", model, cached: false, degraded: true };
+    const key = refineCacheKey({ claim, plan, gap, asked, sources });
+    const hit = cache.get(key);
+    if (hit && typeof hit.action === "string") {
+      counters.cache_hits += 1;
+      return { ...hit, model, cached: true, degraded: false };
+    }
+    if (mode === "degraded") return refused;
+    counters.refines += 1;
+    const payload = {
+      claim: clipText(claim.text, 200) ?? "",
+      context: claim.context ?? null,
+      question: clipText(plan.question, 120) ?? "",
+      evidence_needed: clipText(plan.evidence_needed, 80) ?? "",
+      gap,
+      queries: asked.map((q) => clipText(q, 80) ?? ""),
+      sources: sources.map((s) => ({
+        source_id: s.source_id,
+        stance: s.stance === "support" || s.stance === "contradict" ? s.stance : "irrelevant",
+        title: clipText(s.title, 120) ?? "",
+        snippet: clipText(s.snippet, MAX_REFINE_SNIPPET_CHARS) ?? "",
+        site: clipText(s.site, 40) ?? "",
+      })),
+    };
+    let parsed = null;
+    try {
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload));
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || typeof parsed !== "object") return refused;
+    const decision = validateRefine(parsed, { anchors, seenQueries: asked });
+    const value = { action: decision.action, query: decision.query, reason: decision.reason };
+    cache.set(key, value);
+    appendCache(cachePath, key, value, model, now);
+    return { ...value, model, cached: false, degraded: false };
+  }
+
   return {
     mode,
     model,
@@ -407,6 +526,8 @@ export function createAI(options = {}) {
     narrative,
     extractClaims,
     judgeStances,
+    planVerification,
+    refineSearchPlan,
     structureGoal,
     stats: () => ({ ...counters }),
     cacheSize: () => cache.size,
@@ -486,7 +607,7 @@ export function validateClaims(rawClaims, sources) {
     const exact = (value) => typeof value === "string" && value.trim() && value.length <= 80 && allowed.some((s) => s.includes(value.trim()));
     const entity = exact(entry.entity) ? entry.entity.trim() : null;
     const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter(exact).slice(0, 6).map((s) => s.trim());
-    if (/(这代|那代|这个|那个|该款|这款|它)/.test(text) && !entity) continue;
+    if (PRONOUN_RE.test(text) && !entity) continue;
     const context = { entity, qualifiers, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
     const query = buildClaimQuery(entity, qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text);
     out.push({ text, kind, source, t, query, context });
@@ -512,6 +633,75 @@ export function buildClaimQuery(entity, qualifiers, rawQuery) {
     kept.push(word);
   }
   return kept.join(" ");
+}
+
+// 指代：没有可定位的对象就不能当作断言（docs/VERIFY-SPEC.md §14）。
+// 计划模式下这类原句会进 deferred，而不是像 legacy 那样静默丢弃。
+const PRONOUN_RE = /(这代|那代|这个|那个|该款|这款|它)/;
+
+// 计划模式下逐条回填：问题、锚点、查询来源。查询不合法时用确定性旧查询兜底并记下原因，
+// 不凭空补一个查询，也不因此丢掉这条断言。
+export function validatePlanClaims(rawClaims, sources, rawDeferred) {
+  const entitlement = (text) => {
+    const quote = normaliseSpace(typeof text === "string" ? text : "");
+    return [...quote].length > 0 && [...quote].length <= MAX_CLAIM_CHARS;
+  };
+  // 计划模式下对象来自硬锚点：模型给不出 entity 时用它补，避免"有锚点却因为缺 entity 被丢"。
+  const prepared = (Array.isArray(rawClaims) ? rawClaims : []).map((entry) => {
+    if (!entry || typeof entry !== "object") return entry;
+    if (typeof entry.entity === "string" && entry.entity.trim()) return entry;
+    const anchor = (Array.isArray(entry.anchors) ? entry.anchors : [])
+      .find((a) => a && typeof a.quote === "string" && HARD_ANCHOR_KINDS.includes(String(a.kind ?? "").trim()));
+    return anchor ? { ...entry, entity: anchor.quote } : entry;
+  });
+  const byText = new Map();
+  for (const entry of prepared) {
+    const text = normaliseSpace(typeof entry?.text === "string" ? entry.text : "");
+    if (text && !byText.has(text)) byText.set(text, entry);
+  }
+  const claims = validateClaims(prepared, sources).map((claim) => {
+    const index = sources.lines.findIndex((line) => line.t === claim.t);
+    const start = index >= 0 ? Math.max(0, index - 3) : -1;
+    const neighbors = index >= 0
+      ? sources.lines.slice(start, index + 4).map((line, offset) => ({ i: start + offset, t: line.t, text: line.text }))
+      : [];
+    const plan = buildPlan(byText.get(claim.text), { claimText: claim.text, title: sources.title, desc: sources.desc, neighbors });
+    const keep = plan.problem === null;
+    return {
+      ...claim,
+      plan: {
+        question: plan.question,
+        evidence_needed: plan.evidence_needed,
+        anchors: plan.anchors,
+        query: keep ? plan.query : claim.query,
+        query_source: keep ? "model" : "fallback",
+        problem: plan.problem,
+      },
+    };
+  });
+  const allLines = { claimText: "", title: sources.title, desc: sources.desc, neighbors: sources.lines.map((line, index) => ({ i: index, t: line.t, text: line.text })) };
+  const pronoun = [];
+  for (const entry of prepared) {
+    const text = normaliseSpace(typeof entry?.text === "string" ? entry.text : "");
+    if (!text || !entitlement(text) || !PRONOUN_RE.test(text)) continue;
+    if (typeof entry?.entity === "string" && entry.entity.trim()) continue;
+    pronoun.push({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" });
+  }
+  return {
+    claims,
+    deferred: mergeDeferred(buildDeferred(pronoun, allLines), buildDeferred(rawDeferred, allLines)),
+  };
+}
+
+// 计划与补查的缓存键：提示词版本、计划版本与全部输入都算进身份（提示词/规则改了旧结果自动作废）。
+export function planCacheKey(sources) {
+  return sha1(["plan", PLAN_PROMPT_VERSION, PLAN_VERSION, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
+}
+
+export function refineCacheKey({ claim, plan, gap, asked, sources }) {
+  return sha1(["refine", REFINE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null),
+    gap, plan?.question ?? "", plan?.evidence_needed ?? "", JSON.stringify(plan?.anchors ?? []), JSON.stringify(asked ?? []),
+    ...(Array.isArray(sources) ? sources : []).map((s) => [s.source_id, s.stance ?? "", s.title ?? "", s.snippet ?? ""].join("¦"))].join("|"));
 }
 
 function normaliseSpace(value) {

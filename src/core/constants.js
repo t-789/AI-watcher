@@ -128,6 +128,26 @@ export const VERIFY = {
   bannedWords: ["虚假", "谣言", "错误", "造谣", "不实", "假的", "假新闻", "骗局", "欺骗"],
 };
 
+// 单 Agent 核验的搜索计划与有界补查（docs/PLAN-AGENT-SEARCH.md §3–§4）。
+// 预算全部在代码里执行：模型只能提"改写查询"这类动作，能不能做由这里的上限和期限决定。
+// 全部是待评测校准参数；改这里必须同步 docs/VERIFY-SPEC.md §16 与诊断里的实际值。
+export const VERIFY_PLAN = {
+  version: "1",
+  maxQueryChars: 60, // 与旧 query 同口径：按完整词截断
+  maxQuestionChars: 120,
+  maxEvidenceChars: 80,
+  maxAnchors: 6, // 每条断言最多几个对象/限定锚点
+  maxDeferred: 10, // 每条内容最多保留多少条待解析记录（指代/缺条件）
+  maxDeferredPerRound: 3, // 单轮最多接受多少条，防模型一次性倾倒
+  budgets: {
+    maxExternalRequestsPerRound: 6, // 所有断言合计的真实外部检索请求（兜底、改写都算）
+    maxExternalRequestsPerClaim: 2, // 首次 + 合并后 1 次
+    maxRefinesPerClaim: 1, // 每条断言最多改写 1 次，改写后不再循环
+    maxModelCallsPerRound: 12, // 逻辑调用（含缓存命中）：规划 1 + 每断言判断 ≤2
+    roundDeadlineMs: 120000, // 整轮总期限；超时终止新请求并取消在途
+  },
+};
+
 // 观看时长的客观描述（ARCHITECTURE §5.4）。都是演示值，未经真实数据校准（OPEN-QUESTIONS A3）。
 export const DWELL = Object.freeze({
   shortSeconds: 10, // 播放不足这么多秒的视频单独计数
