@@ -10,6 +10,9 @@
 - 口径与契约同步：`VERIFY-SPEC.md` §16、`CONTRACT.md` §14、`ARCHITECTURE.md` §10、README（环境变量与已知限制）。策略版本 `sourcePolicyVersion` 未改（默认策略没换，不无故让用户现有结论失效）。
 - 回归：`npm run check` 全绿（单测 446 项 + 静态 18/18，agent 链路 13 项流程测试覆盖指代放弃、每轮 6 次外部请求上限、120 秒期限、重复查询与锚点丢失拒绝、越界动作不执行、规划失败不冒充 `no_claims`、两策略不复用、peek 只读）。
 - 真实链路小规模冒烟（用户授权的 key，`zsh -c 'source ~/.zshrc'` 注入；数据在系统临时目录、`origin=synthetic`、不碰 3789 与 `data/`）：DeepSeek 与博查均为 live，一轮 3 条断言、外部检索 5 次、模型逻辑调用 7 次、耗时 9.8 秒、状态 `done`；两条断言各补查一次后合并重判，`deferred` 为空。**同一批输入两次运行结论不同**（一条 `consistent` / 一条 `undetermined·single_source`），因为真实检索结果本身会变——这不是评测数字。
+- 浮层（P3 展示层，由子代理实现、本人复核）：运行中按 `last_round.steps` 说「正在分析待核验内容…／正在查找资料…／正在补充查证…」（legacy 文案一字不动）；结论折叠区补「待核验的问题／补充查证补到 N 条来源／证据缺口／停止原因」；结果区新增一行安静的待解析提示（不是结论、不带标签、不占自动展开名额）；预算与期限写进原有「采集与核验进度」。服务端配套修了一处：轮次原先只在开跑前与收尾各落库一次，运行中 peek 看不到步骤——改为步骤生成/更新时即落库（同一条步骤按对象身份就地更新，不重复记），`deferred` 也在规划后先落一次。
+- 验收证据（本人独立重跑，不采信子代理自报）：`npm run check` → 单测 **448 项**、静态 **18/18**；`node tools/e2e/verify-check.mjs` → **48/48**（`verify-check-report.json`）；同一脚本用 `PANEL_PATH` 指向改动前的浮层 → **37/48**，失败的正是 11 条新增 agent 断言，原有 37 条全 PASS（说明新断言不是空转、老行为没退化）。Before/After 截图同场景、1280×800、同主题，已逐张对照（`ignore/temp/e2e-verify-mdswgs/agent-before-*.png` 与 `ignore/temp/e2e-verify-p0cst9/agent-after-*.png`）。
+- 验收中发现的环境问题：本容器里 Chrome 自带沙箱起不来（`Requesting main frame too early!`），`verify-check.mjs` 的 `--no-sandbox` 改为只在 `E2E_NO_SANDBOX=1` 时加（默认行为不变，机器上本来不需要）；`acceptance.mjs` / `isolation-check.mjs` 同样问题**未改**，等真机验收时按需处理。`verify-check.mjs` 另加 `PANEL_PATH`，用来复现「改动前浮层」的对照；两处既有竞态（固定 sleep → 条件等待）一并修掉，断言未放宽。
 - **未做**：P0（人工复核样本与 legacy 基线冻结）与 P4（A/B/C 对照评测）都需要人工标注；指代解析准确率、有效证据覆盖、错误提醒比例、请求费用**全部没有数字**，不能据本轮改动宣称核验率或准确率提高。冒烟用的是自编字幕文本，不代表 B 站采集与真实视频验收。
 
 

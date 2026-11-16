@@ -17,6 +17,28 @@
   const STORE_MUTED = "aiwatcher_verify_muted_kinds";
   const STORE_SUBHINT = "aiwatcher_verify_subhint_off";
   const STANCE = { support: "一致", contradict: "不一致", irrelevant: "无关" };
+  // agent 策略的固定中文（docs/PLAN-AGENT-SEARCH.md §4）：停止原因、缺口、待解析原因都由服务端给码，这里只翻译
+  const STOP_REASON = {
+    model_stop: "按现有证据停止补充查证",
+    model_unavailable: "补充查证没跑完，保留已找到的来源",
+    not_refinable: "证据不足不是换查询能解决的，未再补查",
+    over_budget: "本次核验的检索额度已用完",
+    deadline: "本次核验的时间已用完",
+    duplicate_query: "建议的新查询与已用查询重复，未执行",
+    lost_anchor: "建议的新查询不合格，未执行",
+    url_in_query: "建议的新查询不合格，未执行",
+    empty_query: "建议的新查询不合格，未执行",
+    banned_word: "建议的新查询不合格，未执行",
+    rewrite_used: "本轮已经补充查证过一次",
+    no_added_evidence: "补充查证没有找到新来源",
+    refine_failed: "补充查证失败，保留首次结果",
+  };
+  const GAP = {
+    no_sources: "没有相关结果", no_relevant: "摘要与这句说法无关", low_tier_only: "只有可信度较低的来源",
+    single_source: "只有 1 个独立来源", conflict_condition: "来源条件不一致", thin_support: "支持来源不足",
+    service_failure: "检索服务暂时不可用", judge_failure: "未能完成来源比对",
+  };
+  const DEFERRED_REASON = { ambiguous_entity: "指代对象不明确", missing_condition: "条件信息不完整" };
 
   const STYLE = `
 :host { all: initial; }
@@ -74,6 +96,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 .vp-foot .vp-btns { margin-top: 0; }
 .vp-feedback { margin-top: 9px; }
 .vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: 10px; padding: 3px 6px; }
+.vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
 .vp-empty { padding: 12px 0; color: #748094; }
 @media (max-height: 500px) { .vp { bottom: 120px; } .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
 `;
@@ -184,7 +207,14 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   subHint.appendChild(dismiss);
   const resultList = h("div", "vp-results");
   const empty = h("div", "vp-empty");
-  body.append(statusHint, subHint, resultList, empty);
+  // 待解析（指代/条件不明确）：只在结果区占一行，不是结论，也没有标签
+  const deferBox = h("details", "vp-details vp-defer");
+  deferBox.dataset.key = "deferred";
+  deferBox.hidden = true;
+  const deferSummary = h("summary");
+  const deferList = h("div");
+  deferBox.append(deferSummary, deferList);
+  body.append(statusHint, subHint, deferBox, resultList, empty);
   const footer = h("div", "vp-foot");
   const actions = h("div", "vp-btns");
   const primary = h("button", "vp-btn");
@@ -208,13 +238,15 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   progressDetails.dataset.key = "progress";
   progressDetails.appendChild(h("summary", null, "采集与核验进度"));
   const progressText = h("div", "vp-scope");
-  progressDetails.appendChild(progressText);
+  const budgetText = h("div", "vp-scope");
+  progressDetails.append(progressText, budgetText);
   footer.append(actions, progressDetails);
   card.append(head, tabs, body, footer);
   let subtitleHintOff = false;
   getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; if (v) renderCard(); });
   const renderedClaims = new Map();
   let renderedVideo = null;
+  let deferFp = "";
 
   // 每个视频一份状态；换视频（SPA 路由）就重来
   let v = null;
@@ -261,6 +293,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       renderedVideo = v;
       renderedClaims.clear();
       resultList.replaceChildren();
+      deferFp = "";
       body.scrollTop = 0;
       progressDetails.open = false;
     }
@@ -274,7 +307,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
     tabs.hidden = !items.length;
     const hint = {
-      running: "正在检索并比对来源，可以继续阅读已有结果。",
+      running: runningHint(d),
       none: "本轮没有找到可查证的具体说法。出现新字幕后会继续核验。",
       timeout: "本轮核验未完成，可以重试；已有结果仍保留。",
       idle: "达到观看门槛后自动核验，也可点“现在核验”。",
@@ -289,6 +322,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const progress = captureApi()?.progress?.() || {};
     const threshold = Math.max(30, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
     progressText.textContent = "前台已播放 " + Math.floor(progress.watched_s ?? 0) + " 秒，首轮门槛 " + Math.ceil(threshold) + " 秒。倍速按媒体秒、重复区间去重。接收字幕 " + (d.transcript?.chars || 0) + " 字，待核验 " + (d.pending_chars || 0) + " 字。";
+    budgetText.replaceChildren(...budgetLines(d).map((line) => h("div", null, line)));
+    renderDeferred(d.deferred);
 
     // 轮询只更新变化的说法，保持 DOM 身份、展开状态、焦点和滚动锚点。
     const scroll = body.scrollTop;
@@ -327,6 +362,53 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     empty.textContent = items.length ? "这一组暂无说法。" : "核验结果会显示在这里。";
     if (anchor?.isConnected && !anchor.hidden) body.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
     else body.scrollTop = scroll;
+  }
+
+  // 只看服务端已记录的字段说进度：不推断、不展示提示词与内部措辞
+  function runningHint(d) {
+    const round = d.last_round || null;
+    if (!(d.strategy === "agent" || round?.strategy === "agent")) return "正在检索并比对来源，可以继续阅读已有结果。";
+    const steps = Array.isArray(round?.steps) ? round.steps : [];
+    if (steps.some((step) => step?.step === "refine_search")) return "正在补充查证…";
+    if (steps.some((step) => step?.step === "search")) return "正在查找资料…";
+    return "正在分析待核验内容…";
+  }
+
+  // 预算、期限与逐条缺口：只写在折叠的「采集与核验进度」里，不占首屏
+  function budgetLines(d) {
+    const round = d.last_round || null;
+    if (!round || !(d.strategy === "agent" || round.strategy === "agent")) return [];
+    const lines = [];
+    const requests = round.requests;
+    if (requests) lines.push("本轮外部检索 " + (requests.external ?? 0) + " 次（缓存命中 " + (requests.cached ?? 0) + " 次），模型调用 " + (requests.model ?? 0) + " 次。");
+    const limits = round.plan_limits;
+    if (limits) lines.push("本轮上限：外部检索 " + (limits.maxExternalRequestsPerRound ?? "-") + " 次，时间 " + Math.round((limits.roundDeadlineMs ?? 0) / 1000) + " 秒。");
+    if (round.deadline_exceeded) lines.push("本轮已到时间上限，未再发起新请求。");
+    for (const gap of Array.isArray(round.gaps) ? round.gaps : []) {
+      const parts = [];
+      if (gap && GAP[gap.gap]) parts.push("缺口 " + GAP[gap.gap]);
+      if (gap && STOP_REASON[gap.stop_reason]) parts.push("停止原因 " + STOP_REASON[gap.stop_reason]);
+      if (parts.length) lines.push("第 " + (Number(gap.claim) + 1) + " 条：" + parts.join("；"));
+    }
+    return lines;
+  }
+
+  // 待解析记录：一行安静提示，可展开看原句与原因。不是结论，不带标签，也不占自动展开名额。
+  function renderDeferred(list) {
+    const items = Array.isArray(list) ? list : [];
+    deferBox.hidden = !items.length;
+    if (!items.length) {
+      deferSummary.textContent = "";
+      deferFp = "";
+      deferList.replaceChildren();
+      return;
+    }
+    deferSummary.textContent = "有 " + items.length + " 句指代或条件不明确，暂不判断（等后续字幕给出依据）";
+    const fingerprint = JSON.stringify(items);
+    if (fingerprint === deferFp) return;
+    deferFp = fingerprint;
+    deferList.replaceChildren(...items.map((item) => h("div", "vp-scope",
+      "「" + trunc(item?.quote || "", 60) + "」· " + (DEFERRED_REASON[item?.reason] || "依据不明确") + (item?.missing ? "（缺 " + item.missing + "）" : ""))));
   }
 
   function detailsSection(label, key) {
@@ -418,6 +500,15 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const scope = detailsSection("依据与上下文", "scope");
     if (claim.context?.entity) scope.appendChild(h("div", "vp-scope", "对象与限定：" + [claim.context.entity, ...(claim.context.qualifiers || [])].join(" · ")));
     for (const line of lines) if (/^(来源较旧|依据范围|检索时间)/.test(line)) scope.appendChild(h("div", "vp-scope", line));
+    // agent 策略的附加行也只写在这个折叠区里：问题、补查结果、缺口、停止原因
+    const notes = item.search_notes || null;
+    if (notes) {
+      if (notes.plan && notes.plan.question) scope.appendChild(h("div", "vp-scope", "待核验的问题：" + notes.plan.question));
+      const added = Number(notes.refine?.added) || 0;
+      if (added > 0) scope.appendChild(h("div", "vp-scope", "补充查证补到 " + added + " 条来源"));
+      if (GAP[notes.gap]) scope.appendChild(h("div", "vp-scope", "证据缺口：" + GAP[notes.gap]));
+      if (STOP_REASON[notes.stop_reason]) scope.appendChild(h("div", "vp-scope", "停止原因：" + STOP_REASON[notes.stop_reason]));
+    }
     box.appendChild(scope);
     if (item.verdict) {
       const row = h("div", "vp-btns vp-feedback");

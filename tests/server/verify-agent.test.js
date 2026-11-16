@@ -249,6 +249,32 @@ test("策略隔离：legacy 结论不会被 agent 复用，切回 legacy 也不�
   assert.equal(back.last_round.reused, 0, "agent 结论也不能被 legacy 复用");
 });
 
+test("运行中：步骤逐条落库，peek 能看到「正在查找资料…」而不是空白", async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const search = {
+    queries: [], provider: "bocha", mode: "live",
+    status: () => ({ mode: "live", provider: "bocha", reason: null, budget: {} }),
+    search: async (q) => { search.queries.push(q); await gate; return good(q); },
+  };
+  const store = createStore();
+  seed(store);
+  const clock = { t: T0 };
+  const verifier = createVerifier({ store, ai: fakeAI(), search, now: () => clock.t, strategy: "agent" });
+  const job = verifier.run(ID1, { force: true, trigger: "manual" });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const mid = verifier.peek(ID1);
+  assert.equal(mid.status, "running");
+  assert.equal(mid.last_round.strategy, "agent");
+  assert.deepEqual([mid.last_round.steps[0].step, mid.last_round.steps[0].ok], ["search", null]);
+  release();
+  await job;
+  const after = verifier.peek(ID1);
+  assert.equal(after.last_round.status, "done");
+  assert.equal(after.last_round.steps[0].ok, true);
+  assert.equal(after.last_round.steps.length, 1, "同一条步骤只记一次，发起与完成合并成一条");
+});
+
 test("诊断报告：agent 轮次带策略、外部请求和缺口/停止原因，待解析记录单列", () => {
   const report = diagnosticReport({ records: [{
     kind: "verify_round", content_id: ID1, at: T0, trigger: "manual", status: "failed", strategy: "agent",

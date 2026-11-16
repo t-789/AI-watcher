@@ -19,7 +19,8 @@ try {
 }
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const OVERLAY = readFileSync(ROOT + "/extension/content/overlay.js", "utf8");
-const PANEL = readFileSync(ROOT + "/extension/content/verify-panel.js", "utf8");
+// 想用未改动的旧浮层跑 Before 对照：git show HEAD:extension/content/verify-panel.js > ignore/temp/panel-before.js，再用 PANEL_PATH 指过去
+const PANEL = readFileSync(process.env.PANEL_PATH || ROOT + "/extension/content/verify-panel.js", "utf8");
 const { VERIFY } = await import(ROOT + "/src/core/constants.js");
 
 const CLAIM = { text: "原生刷新率提高到了180Hz", kind: "number", t: 97.4, query: "小米电视 180Hz" };
@@ -48,6 +49,15 @@ window.__peeks = 0;
 window.__watch = 0;
 window.__chars = 160;
 window.__flushed = 0;
+// 策略、进度步骤、待解析记录和「保持运行」都做成运行时可改：同一个页面里要能观察到进度文案逐级变化
+let strategy = S.strategy || "legacy";
+let round = S.round || null;
+let deferred = S.deferred || [];
+let hold = S.hold === true;
+window.__setStrategy = (v) => { strategy = v; };
+window.__setRound = (v) => { round = v; };
+window.__setDeferred = (v) => { deferred = v; };
+window.__setHold = (v) => { hold = v; };
 globalThis.__aiWatcher = { getState: () => ({ paused: false }), watchSeconds: () => window.__watch,
   progress: () => ({ watched_s: window.__watch, duration_s: S.duration || null, chars: window.__chars, visibility: "visible" }),
   flushForVerify: async () => { window.__flushed++; return S.flush !== false; },
@@ -63,10 +73,11 @@ window.chrome = {
     if (msg.type === "verify") {
       peeks += 1; window.__peeks = peeks;
       const started = S.initial_done || window.__msgs.some((m) => m.type === "verifyStart");
-      const base = { ok: true, content_id: "c1", enabled: true, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true };
-      if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null } };
-      const done = S.initial_done || window.__msgs.filter((m) => m.type === "verify").length >= 3;
-      return { ok: true, status: 200, data: done ? { ...base, status: S.outcome || "done", verifications: window.__results, popup: S.popup, last_round: { status: S.outcome || "done", received_chars: 160 } } : { ...base, status: "running", verifications: [], popup: null } };
+      const base = { ok: true, content_id: "c1", enabled: true, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true, strategy, deferred };
+      if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null, last_round: null } };
+      const done = !hold && (S.initial_done || window.__msgs.filter((m) => m.type === "verify").length >= 3);
+      if (!done) return { ok: true, status: 200, data: { ...base, status: "running", verifications: S.live_results ? window.__results : [], popup: null, last_round: round } };
+      return { ok: true, status: 200, data: { ...base, status: S.outcome || "done", verifications: window.__results, popup: S.popup, last_round: round || { status: S.outcome || "done", received_chars: 160 } } };
     }
     if (msg.type === "verifyStart") return { ok: true, status: 200, data: { status: "running" } };
     if (msg.type === "sourceLink") return { ok: true, status: 200, data: { state: "restricted", http_status: 403 } };
@@ -91,7 +102,9 @@ await new Promise((r, reject) => { server.once("error", reject); server.listen(P
 
 let browser;
 try {
-  browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", userDataDir: PROFILE, args: ["--no-first-run", "--lang=zh-CN"] });
+  // 受限环境（无特权沙箱的容器/CI）里 Chrome 自带沙箱起不来，渲染进程不启动就永远拿不到主框架，
+  // 报错是 "Requesting main frame too early!"。默认不加，需要时设 E2E_NO_SANDBOX=1；profile 仍是一次性未登录的。
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", userDataDir: PROFILE, args: ["--no-first-run", ...(process.env.E2E_NO_SANDBOX === "1" ? ["--no-sandbox"] : []), "--lang=zh-CN"] });
 } catch (error) {
   server.close();
   throw error;
@@ -114,6 +127,23 @@ const shadowText = (p) => p.evaluate(() => {
   return host ? { shown: host.style.display !== "none", text: host.shadowRoot.querySelector(".vp").textContent, cardOpen: !host.shadowRoot.querySelector(".vp-card").hidden, alert: host.shadowRoot.querySelector(".vp-pill").dataset.alert } : null;
 });
 const msgs = (p) => p.evaluate(() => window.__msgs.map((m) => m.type + (m.kind ? ":" + m.kind : "")));
+// 卡片顶部那行进度提示（.vp-hint 的第一个就是 statusHint）
+const hintText = (p) => p.evaluate(() => {
+  const node = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-hint");
+  return node ? node.textContent : "";
+});
+// 超时只返回 false，让断言自己记 FAIL：未改动浮层上跑 Before 时这里本来就等不到 agent 文案
+const waitHint = async (p, part) => {
+  try {
+    await p.waitForFunction((want) => {
+      const node = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-hint");
+      return !!node && node.textContent.includes(want);
+    }, { timeout: 15000 }, part);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 try {
   // 1. 不适用：不显示
@@ -141,6 +171,7 @@ try {
     check("来源链接显示标题而不是网址", links.length === 3 && links.every((l) => !l.text.startsWith("http")), links.map((l) => l.text).join(" | "));
     const banned = VERIFY.bannedWords.find((w) => st.text.includes(w));
     check("浮层文本不含定性词", !banned, banned || "");
+    check("legacy 结论不出现 agent 专属行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证补到"));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
     check("自动展开计入当天次数", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
     await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-btn")].find((b) => b.textContent === "判错了").click());
@@ -236,8 +267,10 @@ try {
       text: i % 3 ? consistent.text : consistent.text.replace("检索到的来源与这句说法一致。", "已找到 1 个独立来源支持这句说法，仍需交叉验证。"), counts: { S: i % 3 ? 2 : 1, C: 0 },
     }));
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: many, popup: null, initial_done: true });
-    await sleep(3500);
+    // 等第一次 peek 落地再点开：定时器在冷启动的 headless 里会比 1 秒慢，固定 sleep 会抢在 probe 阶段点空
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await p.waitForFunction(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-claim").length === 9, { timeout: 15000 });
     await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
       const claims = [...root.querySelectorAll(".vp-claim")];
@@ -313,6 +346,119 @@ try {
       check("展开面板在 " + width + "px 内完整显示", layout.left >= 0 && layout.right <= width && layout.top >= 0 && layout.noOverflow, JSON.stringify(layout));
       await p.screenshot({ path: RUN + "/reader-" + width + ".png" });
     }
+    await p.close();
+  }
+  // agent 策略（P3 展示层）：进度文案逐级变化、待核验的问题、停止原因中文、缺口与预算只进折叠区、
+  // deferred 安静提示。同场景、同视口 1280×800、同主题；截图按浮层是否已改分 before/after，两次运行各留一份。
+  {
+    const SHOT = RUN + "/agent-" + (PANEL.includes("正在分析待核验内容") ? "after" : "before");
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, live_results: true, hold: true });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.evaluate(() => { window.__watch = 31; });
+    await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verifyStart"), { timeout: 30000 });
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await waitHint(p, "正在检索并比对来源");
+    let st = await shadowText(p);
+    check("legacy 运行中沿用原有进度文案", st.cardOpen && st.text.includes("正在检索并比对来源") && !st.text.includes("正在分析待核验内容"), st.text.slice(0, 80));
+    await p.evaluate(() => { window.__setStrategy("agent"); window.__setRound({ status: "running", strategy: "agent", steps: [] }); });
+    await waitHint(p, "正在分析待核验内容…");
+    st = await shadowText(p);
+    check("agent 运行中先说正在分析待核验内容…", st.text.includes("正在分析待核验内容…") && !st.text.includes("正在检索并比对来源"), st.text.slice(0, 80));
+    await p.screenshot({ path: SHOT + "-progress.png" });
+    await p.evaluate(() => window.__setRound({ status: "running", strategy: "agent", steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true }] }));
+    await waitHint(p, "正在查找资料…");
+    st = await shadowText(p);
+    check("agent 已发起检索：正在查找资料…", st.text.includes("正在查找资料…") && !st.text.includes("正在分析待核验内容"), st.text.slice(0, 80));
+    await p.evaluate(() => window.__setRound({ status: "running", strategy: "agent", steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true }, { claim: 0, step: "refine", action: "search", query: "小米电视 165Hz 官方参数" }, { claim: 0, step: "refine_search", query: "小米电视 165Hz 官方参数", ok: true }] }));
+    await waitHint(p, "正在补充查证…");
+    st = await shadowText(p);
+    check("agent 已补查：正在补充查证…", st.text.includes("正在补充查证…") && !st.text.includes("正在查找资料"), st.text.slice(0, 80));
+    await p.close();
+  }
+  {
+    const SHOT = RUN + "/agent-" + (PANEL.includes("正在分析待核验内容") ? "after" : "before");
+    const notes = {
+      strategy: "agent", plan_version: 1,
+      plan: { question: "小米电视的原生刷新率是 180Hz 还是 165Hz？", query: "小米电视 刷新率 官方参数", query_source: "model", evidence_needed: "官方参数", anchors: [{ quote: "小米电视", kind: "entity", from: "title", i: null, t: null }] },
+      gap: "thin_support",
+      steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true, requests: 1 }],
+      stop_reason: "no_added_evidence",
+      refine: { query: "小米电视 165Hz 官方参数", ok: true, added: 2, reason: null, before_reason: "thin_support" },
+      requests: { external: 2, cached: 0, model: 3 }, escalation: null,
+    };
+    const round = {
+      status: "done", strategy: "agent", deadline_exceeded: false,
+      steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true, at_ms: 900 }],
+      gaps: [{ claim: 0, gap: "thin_support", stop_reason: "no_added_evidence", queries: ["小米电视 刷新率 官方参数"] }],
+      requests: { external: 2, cached: 1, model: 3, per_claim: { 0: 2 }, refines: { 0: 1 }, limits: { maxExternalRequestsPerRound: 6 }, started_at: 0, deadline_at: 120000 },
+      plan_limits: { maxExternalRequestsPerRound: 6, roundDeadlineMs: 120000 },
+    };
+    const deferred = [
+      { quote: "它最高支持 65W 充电", reason: "ambiguous_entity", missing: null, from: "line", i: 3, t: 41.2 },
+      { quote: "售价只要三千多", reason: "missing_condition", missing: "型号", from: "claim", i: null, t: null },
+    ];
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [{ ...contradicted, search_notes: notes }], popup: 0, strategy: "agent", round, deferred, initial_done: true });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => {
+      const card = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-card");
+      return !!card && !card.hidden && document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-claim").length === 1;
+    }, { timeout: 30000 });
+    const st = await shadowText(p);
+    check("agent 折叠区显示待核验的问题", st.cardOpen && st.text.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？"));
+    check("agent 折叠区显示停止原因中文", st.text.includes("停止原因：补充查证没有找到新来源"));
+    check("补查补到的来源数写在折叠区", st.text.includes("补充查证补到 2 条来源"));
+    check("缺口与预算写在折叠详情里", st.text.includes("证据缺口：支持来源不足") && st.text.includes("本轮外部检索 2 次"));
+    const folded = await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const scope = root.querySelector('.vp-claim [data-key="scope"]');
+      const progress = root.querySelector('[data-key="progress"]');
+      return { scope: scope ? scope.open : null, progress: progress ? progress.open : null };
+    });
+    check("停止原因、缺口与预算默认折起，不占首屏", folded.scope === false && folded.progress === false, JSON.stringify(folded));
+    const tabs = await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-tab")].map((b) => b.textContent));
+    check("首屏徽标数字不因 agent 数据变化", tabs.join("|") === "全部 1|有出入 1|待补证 0", tabs.join("|"));
+    const deferBox = await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const box = root.querySelector(".vp-defer");
+      if (!box) return null;
+      return { hidden: box.hidden, open: box.open, summary: box.querySelector("summary").textContent,
+        inClaim: !!box.closest(".vp-claim"), badges: box.querySelectorAll(".vp-badge").length,
+        claims: root.querySelectorAll(".vp-claim").length, tabHits: root.querySelectorAll(".vp-tab[data-defer]").length };
+    });
+    check("deferred：结果区一行安静提示", deferBox && !deferBox.hidden && !deferBox.open && deferBox.summary === "有 2 句指代或条件不明确，暂不判断（等后续字幕给出依据）", deferBox ? deferBox.summary : "无提示行");
+    check("deferred 提示不是结论：无标签、不算说法", deferBox && !deferBox.inClaim && deferBox.badges === 0 && deferBox.claims === 1 && deferBox.tabHits === 0, JSON.stringify(deferBox));
+    await p.screenshot({ path: SHOT + "-card.png" });
+    await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer");
+      if (box) box.open = true;
+    });
+    await sleep(200);
+    const deferText = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer");
+      return box ? box.textContent : "";
+    });
+    check("deferred 展开看到原句与原因中文", ["它最高支持 65W 充电", "指代对象不明确", "售价只要三千多", "条件信息不完整", "缺 型号"].every((part) => deferText.includes(part)), deferText.slice(0, 120));
+    await p.screenshot({ path: SHOT + "-card-deferred.png" });
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      root.querySelector('.vp-claim [data-key="scope"]').open = true;
+      root.querySelector('[data-key="progress"]').open = true;
+      root.querySelector(".vp-body").scrollTop = 0;
+    });
+    await sleep(200);
+    await p.screenshot({ path: SHOT + "-card-details.png" });
+    check("折叠区展开后是问题、补查、缺口、停止原因与预算", await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const scope = root.querySelector('.vp-claim [data-key="scope"]');
+      const progress = root.querySelector('[data-key="progress"]');
+      return scope.open && progress.open && scope.textContent.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？")
+        && scope.textContent.includes("停止原因：补充查证没有找到新来源") && scope.textContent.includes("补充查证补到 2 条来源")
+        && progress.textContent.includes("本轮上限：外部检索 6 次");
+    }));
+    const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
+    check("deferred 不占自动展开名额", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
+    const bannedAgent = VERIFY.bannedWords.find((w) => st.text.includes(w));
+    check("agent 文案同样不含定性词", !bannedAgent, bannedAgent || "");
     await p.close();
   }
 } finally {

@@ -208,8 +208,8 @@ export function createVerifier(deps = {}) {
   }
 
   // 单条断言走哪条链路由策略决定；两者都落同一张结论表，但复用身份带 strategy，互不冒充。
-  async function verifyClaim(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null) {
-    if (strategy === "agent") return verifyClaimAgent(contentId, claim, ctx, budget, claimIndex, signal);
+  async function verifyClaim(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null, onStep = null) {
+    if (strategy === "agent") return verifyClaimAgent(contentId, claim, ctx, budget, claimIndex, signal, onStep);
     return verifyClaimLegacy(contentId, claim, ctx);
   }
 
@@ -269,7 +269,8 @@ export function createVerifier(deps = {}) {
 
   // agent：计划查询 → 检索 → 判断聚合 →（未定且预算允许）模型提一次改写 → 合并去重 → 重新判断 → 落库。
   // 预算、期限、重复查询、锚点丢失与"改写后不再循环"都由代码执行（src/core/verify-plan.js）。
-  async function verifyClaimAgent(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null) {
+  // onStep：一条步骤生成/更新时就交给编排层落库，peek 才能在轮次运行中看到「正在查找资料 / 正在补充查证」。
+  async function verifyClaimAgent(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null, onStep = null) {
     const startedAt = now();
     const scratch = budget ?? createBudget({ startedAt, limits: planLimits });
     const plan = claim.plan ?? {};
@@ -283,17 +284,25 @@ export function createVerifier(deps = {}) {
     let judgeCalls = 0;
     let refineCalls = 0;
 
+    // 步骤分两次落库：发起前记 ok:null（浮层据此显示进度），完成后同一条对象补上结果
+    const record = (entry) => {
+      steps.push(entry);
+      if (onStep) onStep(entry);
+      return entry;
+    };
+
     async function fetchOnce(query, step) {
       if (!search) return { ok: false, notes: { reason: "disabled", requests: 0 }, blocked: null };
       const check = budgetCheck(scratch, { kind: "search", claimIndex, nowMs: now() });
       if (!check.ok) {
-        steps.push({ step, query, ok: false, requests: 0, reason: check.reason, at_ms: now() - startedAt });
+        record({ step, query, ok: false, requests: 0, reason: check.reason, at_ms: now() - startedAt });
         return { ok: false, notes: { reason: check.reason, requests: 0 }, blocked: check.reason };
       }
       const left = Math.min(
         scratch.limits.maxExternalRequestsPerRound - scratch.external,
         scratch.limits.maxExternalRequestsPerClaim - (scratch.per_claim[claimIndex] ?? 0),
       );
+      const entry = record({ step, query, ok: null, requests: 0, from_cache: false, reason: null, at_ms: now() - startedAt });
       const found = await search.search(query, { maxRequests: Math.max(1, left), signal });
       const used = Number.isFinite(found.notes?.requests) ? found.notes.requests : found.notes?.from_cache ? 0 : 1;
       if (used) budgetSpend(scratch, { kind: "search", claimIndex, count: used });
@@ -302,7 +311,8 @@ export function createVerifier(deps = {}) {
         budgetSpend(scratch, { kind: "cache" });
       }
       if (found.provider) providers.push(found.provider);
-      steps.push({ step, query, ok: found.ok === true, requests: used, from_cache: found.notes?.from_cache === true, reason: found.ok ? null : found.notes?.reason ?? "unreachable", at_ms: now() - startedAt });
+      Object.assign(entry, { ok: found.ok === true, requests: used, from_cache: found.notes?.from_cache === true, reason: found.ok ? null : found.notes?.reason ?? "unreachable", at_ms: now() - startedAt });
+      if (onStep) onStep(entry);
       return { ...found, blocked: null };
     }
 
@@ -328,7 +338,7 @@ export function createVerifier(deps = {}) {
         asked: seen,
         sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
       });
-      steps.push({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
+      record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
       if (decision.degraded === true) stopReason = "model_unavailable";
       else if (decision.action !== "search") stopReason = decision.reason ?? "model_stop";
       else {
@@ -354,7 +364,7 @@ export function createVerifier(deps = {}) {
           verdict = again.verdict;
           model = again.model ?? model;
           notes = again.notes;
-          steps.push({ step: "merge", queries: [...seen], added: refine.added, at_ms: now() - startedAt });
+          record({ step: "merge", queries: [...seen], added: refine.added, at_ms: now() - startedAt });
         } else {
           // 补查失败或没有新结果：保留首次证据与结论，只记录降级原因
           stopReason = second.ok ? "no_added_evidence" : "refine_failed";
@@ -424,6 +434,7 @@ export function createVerifier(deps = {}) {
         roundsFor(contentId).filter((r) => r.id !== round.id).flatMap((r) => r.deferred ?? []),
         base.deferred ?? [],
       );
+      if (round.deferred.length) saveRound(round); // 先落一次：歧义样本在轮次运行中就该看得见
       if (base.gate.status !== "eligible") round.status = base.gate.status;
       else if (base.degraded) { round.status = "failed"; round.errors.push(strategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
@@ -435,15 +446,26 @@ export function createVerifier(deps = {}) {
             if (!round.errors.includes("deadline")) round.errors.push("deadline");
             break;
           }
+          // 同一条步骤对象可能被写两次（发起时 ok:null、完成时补结果）：按对象身份就地更新，不重复记
+          const written = new Map();
+          const onStep = (step) => {
+            const existing = written.get(step);
+            if (existing) Object.assign(existing, step);
+            else {
+              const entry = { claim: index, ...step };
+              written.set(step, entry);
+              round.steps.push(entry);
+            }
+            saveRound(round);
+          };
           try {
-            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage }, budget, index, controller.signal);
+            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage }, budget, index, controller.signal, onStep);
             round.checked++;
             round.results.push(verdict);
             if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
             const trace = verdict.search_notes;
             if (trace?.strategy === "agent") {
               round.gaps.push({ claim: index, gap: trace.gap ?? null, stop_reason: trace.stop_reason ?? null, queries: [...new Set((trace.steps ?? []).filter((s) => s.query).map((s) => s.query))] });
-              for (const step of trace.steps ?? []) round.steps.push({ claim: index, ...step });
             }
           } catch {
             round.errors.push("claim_failed");
