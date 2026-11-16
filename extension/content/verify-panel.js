@@ -38,7 +38,7 @@
     single_source: "只有 1 个独立来源", conflict_condition: "来源条件不一致", thin_support: "支持来源不足",
     service_failure: "检索服务暂时不可用", judge_failure: "未能完成来源比对",
   };
-  const DEFERRED_REASON = { ambiguous_entity: "指代对象不明确", missing_condition: "条件信息不完整" };
+  const DEFERRED_REASON = { ambiguous_entity: "指代对象不明确", missing_condition: "条件信息不完整", common_knowledge: "公认常识，未检索" };
 
   const STYLE = `
 :host { all: initial; }
@@ -400,6 +400,14 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     return lines;
   }
 
+  // 待解析提示的汇总文案：全是公认常识、混着两类原因、纯指代/条件问题，三种说法分开
+  function deferSummaryText(items) {
+    const common = items.filter((item) => item?.reason === "common_knowledge").length;
+    if (!common) return "有 " + items.length + " 句指代或条件不明确，暂不判断（等后续字幕给出依据）";
+    if (common === items.length) return "有 " + items.length + " 句是公认常识，未做检索";
+    return "有 " + items.length + " 句没有核验（指代/条件不明确，或属公认常识）";
+  }
+
   // 待解析记录：一行安静提示，可展开看原句与原因。不是结论，不带标签，也不占自动展开名额。
   function renderDeferred(list) {
     const items = Array.isArray(list) ? list : [];
@@ -410,12 +418,16 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       deferList.replaceChildren();
       return;
     }
-    deferSummary.textContent = "有 " + items.length + " 句指代或条件不明确，暂不判断（等后续字幕给出依据）";
+    deferSummary.textContent = deferSummaryText(items);
     const fingerprint = JSON.stringify(items);
     if (fingerprint === deferFp) return;
     deferFp = fingerprint;
-    deferList.replaceChildren(...items.map((item) => h("div", "vp-scope",
-      "「" + trunc(item?.quote || "", 60) + "」· " + (DEFERRED_REASON[item?.reason] || "依据不明确") + (item?.missing ? "（缺 " + item.missing + "）" : ""))));
+    deferList.replaceChildren(...items.map((item) => {
+      const reason = DEFERRED_REASON[item?.reason] || "依据不明确";
+      // 公认常识的 missing 是一句理由，别的两类是"缺什么"，所以只有前者不加「缺」
+      const extra = item?.missing ? (item.reason === "common_knowledge" ? "（" + item.missing + "）" : "（缺 " + item.missing + "）") : "";
+      return h("div", "vp-scope", "「" + trunc(item?.quote || "", 60) + "」· " + reason + extra);
+    }));
   }
 
   function detailsSection(label, key) {

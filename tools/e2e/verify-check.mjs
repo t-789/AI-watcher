@@ -286,6 +286,59 @@ try {
     check("未标记结论点「判错了」仍发出 wrong 反馈", (await msgs(p)).includes("verifyFeedback:wrong"));
     await p.close();
   }
+  // 1g. 待解析三类混合：公认常识那条说清"未做检索"，仍是安静一行，不计入 tabs、不自动展开
+  {
+    const SHOT = RUN + "/deferred-" + (PANEL.includes("公认常识，未检索") ? "after" : "before");
+    const mixed = [
+      { quote: "地球绕太阳一圈是一年", reason: "common_knowledge", missing: "教材里的基础事实，无需检索", from: "line", i: 2, t: 20 },
+      { quote: "它最高支持 65W 充电", reason: "ambiguous_entity", missing: null, from: "line", i: 3, t: 41.2 },
+      { quote: "售价只要三千多", reason: "missing_condition", missing: "型号", from: "claim", i: null, t: null },
+    ];
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, deferred: mixed, initial_done: true });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    const st = await shadowText(p);
+    check("待解析提示仍是一行、不自动展开、不占自动展开额度", !st.cardOpen && (await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined)));
+    await p.screenshot({ path: SHOT + "-closed.png" });
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      if (root.querySelector(".vp-card").hidden) root.querySelector(".vp-pill").click();
+    });
+    await sleep(300);
+    await p.screenshot({ path: SHOT + "-card.png" });
+    // 卡片关着时浮层不渲染结果区，所以文案要在打开之后读
+    const summary = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-defer");
+      return box ? box.querySelector("summary").textContent : "";
+    });
+    check("三类混合的待解析提示用中性说法", summary === "有 3 句没有核验（指代/条件不明确，或属公认常识）", summary);
+    await p.evaluate(() => { document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer").open = true; });
+    await sleep(200);
+    const deferText = await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer").textContent);
+    check("展开后能看到「公认常识，未检索」与原句", deferText.includes("「地球绕太阳一圈是一年」· 公认常识，未检索"), deferText.slice(0, 90));
+    check("公认常识的理由不加「缺」字", deferText.includes("（教材里的基础事实，无需检索）") && !deferText.includes("缺 教材里的基础事实"), deferText.slice(0, 140));
+    check("另外两类原因仍按「缺 xxx」渲染", deferText.includes("指代对象不明确") && deferText.includes("条件信息不完整（缺 型号）"));
+    const tabs = await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-tab")].map((b) => b.textContent).join("|"));
+    check("待解析条目不进入 tabs 数字", tabs === "全部 1|有出入 1|待补证 0", tabs);
+    await p.screenshot({ path: SHOT + "-expanded.png" });
+    await p.close();
+  }
+  // 1h. 只有公认常识：提示行说"都是公认常识，未做检索"
+  {
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, initial_done: true, deferred: [
+      { quote: "地球绕太阳一圈是一年", reason: "common_knowledge", missing: null, from: "line", i: 2, t: 20 },
+      { quote: "水在一百摄氏度沸腾", reason: "common_knowledge", missing: "基础物理常识", from: "line", i: 4, t: 33 },
+    ] });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await sleep(300);
+    const summary = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-defer");
+      return box ? box.querySelector("summary").textContent : "";
+    });
+    check("只有公认常识时提示「有 N 句是公认常识，未做检索」", summary === "有 2 句是公认常识，未做检索", summary);
+    await p.close();
+  }
   // 2. 可核验：先安静显示，满 30 秒自动启动，结论为「不一致」→ 自动展开一次 + 反馈
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: 0 });
