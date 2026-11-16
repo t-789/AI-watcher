@@ -106,7 +106,7 @@ const CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
 const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
-const CLAIM_PROMPT_VERSION = "v2";
+const CLAIM_PROMPT_VERSION = "v3";
 const MAX_CLAIM_QUERY_CHARS = 60;
 
 // 断言抽取：只抽「可被外部核验的具体陈述」。观点、预测、评价不是断言。
@@ -117,15 +117,17 @@ const CLAIM_SYSTEM_PROMPT = [
   "只抽可以被外部资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。",
   "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。",
   "只要完整的、有核对价值的陈述（主语+谓语+具体数值/时间/对象）。不要抽：没说完的半句、单独的产品名/人名/专有名词、「我们之前讲过」「今天来聊聊」这类自我引用或开场白。",
-  "有核对价值的优先：带数字的、说明因果的、引用他人或数据来源的。",
+  "按重要性、具体性、可查证性选取，不优先数字；事件经过、时间、因果、引用同样重要，不强行凑类型。",
   "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
-  "text 必须逐字复制输入里的原文，不得改写、概括或补全；最多 5 条；没有可核验的陈述就输出 {\"claims\":[]}。",
-  "不要判断真假，只抽取。",
+  "text 必须逐字复制输入里的原文，不得改写、概括或补全；最多 3 条；没有可核验的陈述就输出 {\"claims\":[]}。",
+  "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
+  '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
+  "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
 ].join("\n");
 
 // ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
-const STANCE_PROMPT_VERSION = "v4";
+const STANCE_PROMPT_VERSION = "v5";
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -137,6 +139,7 @@ const STANCE_SYSTEM_PROMPT = [
   '输入：{"claim":"视频里的一句话","kind":"number|time|event|causal|quote","sources":[{"source_id":"s1","title":标题,"snippet":搜索结果摘要,"site":站点,"published_at":日期或null}]}',
   '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","diff":"number|time|scope|other|null"}]}',
   "只根据给出的 title 与 snippet 判断，不要用你自己的知识去判断断言的对错。",
+  "context 是断言出现处的原文和对象限定。先结合 context 明确对象/年份/型号/条件；存在歧义判 irrelevant。标题只是视频主题，不能据此覆盖邻近字幕中明确的旧型号。支持和反驳都必须符合全部限定，不能把不同型号/年份的事实当成支持。",
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
   "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
   "contradict：来源针对**同一对象、同一指标**明确给出了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
@@ -340,7 +343,7 @@ export function createAI(options = {}) {
       title: sources.title,
       desc: sources.desc,
       comments: sources.comments,
-      lines: sources.lines.map((line, index) => ({ i: index, text: line.text })),
+      lines: sources.lines.map((line, index) => ({ i: index, text: line.text, ...(line.is_new != null ? { is_new: line.is_new } : {}) })),
     };
     let parsed = null;
     try {
@@ -373,6 +376,7 @@ export function createAI(options = {}) {
     counters.stances += 1;
     const payload = {
       claim: clipText(claim.text, 200) ?? "",
+      context: claim.context ?? null,
       kind: typeof claim.kind === "string" ? claim.kind : null,
       sources: sources.map((x) => ({
         source_id: x.source_id,
@@ -429,24 +433,26 @@ export function prepareClaimSources(input) {
       break;
     }
     total += text.length;
-    lines.push({ t: Number(seg.t), text });
+    lines.push({ t: Number(seg.t), text, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) });
   }
   return { title, desc, comments, lines, truncated, hasText: Boolean(title || desc || comments.length || lines.length) };
 }
 
 export function claimCacheKey(sources) {
-  return sha1(["claims", CLAIM_PROMPT_VERSION, sources.title, sources.desc, ...sources.comments, sources.lines.map((l) => l.text).join("\n")].join("|"));
+  return sha1(["claims", CLAIM_PROMPT_VERSION, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
 }
 
 // 逐条校验：text 必须是来源原文的子串（防编造）；观点丢弃；kind 白名单；去重；最多 maxClaims 条。
 // 时间戳 t 由服务端按字幕位置回填，不信模型。
 export function validateClaims(rawClaims, sources) {
-  const joined = sources.lines.map((l) => l.text).join(" ");
+  let joined = "";
   const starts = [];
-  let offset = 0;
+  let previous = null;
   for (const line of sources.lines) {
-    starts.push(offset);
-    offset += line.text.length + 1;
+    if (previous) joined += line.t - previous.t > 12 ? " \u0000 " : " ";
+    starts.push(joined.length);
+    joined += line.text;
+    previous = line;
   }
   const out = [];
   const seen = new Set();
@@ -465,13 +471,25 @@ export function validateClaims(rawClaims, sources) {
       source = "transcript";
       let index = 0;
       for (let i = 0; i < starts.length; i += 1) if (starts[i] <= at) index = i;
+      // 旧字幕只作上下文；允许跨边界原句，但不能只从旧行重复选断言。
+      if (sources.lines.some((l) => l.is_new === true) && !sources.lines.some((line, i) => line.is_new === true && starts[i] < at + text.length && starts[i] + line.text.length > at)) continue;
       t = Math.round(sources.lines[index].t * 10) / 10;
     } else if (sources.title.includes(text)) source = "title";
     else if (sources.desc.includes(text)) source = "desc";
     else if (sources.comments.some((c) => c.includes(text))) source = "comment";
     if (!source) continue; // 原文里找不到：整条丢弃
     seen.add(text);
-    out.push({ text, kind, source, t, query: clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text });
+    if (/^(这|那)(是|就是|是一台|是一款)/.test(text) && /款|型号/.test(text) && !/采用|搭载|支持|引入|配备/.test(text)) continue;
+    const index = sources.lines.findIndex((line) => line.t === t);
+    const neighbors = index >= 0 ? sources.lines.slice(Math.max(0, index - 3), index + 4) : [];
+    const allowed = [sources.title, source === "desc" ? sources.desc : "", ...neighbors.map((l) => l.text), text];
+    const exact = (value) => typeof value === "string" && value.trim() && value.length <= 80 && allowed.some((s) => s.includes(value.trim()));
+    const entity = exact(entry.entity) ? entry.entity.trim() : null;
+    const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter(exact).slice(0, 6).map((s) => s.trim());
+    if (/(这代|那代|这个|那个|该款|这款|它)/.test(text) && !entity) continue;
+    const context = { entity, qualifiers, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
+    const query = clipText([entity, ...qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text].filter(Boolean).join(" "), MAX_CLAIM_QUERY_CHARS);
+    out.push({ text, kind, source, t, query, context });
     if (out.length >= VERIFY_LIMITS.maxClaims) break;
   }
   return out;
@@ -484,7 +502,7 @@ function normaliseSpace(value) {
 
 // ---- 立场判断：校验与缓存键（导出供单测）----
 export function stanceCacheKey(claim, sources) {
-  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
+  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null), ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
 }
 
 // 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：

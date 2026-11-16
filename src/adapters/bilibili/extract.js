@@ -2,7 +2,7 @@
 // 不复制副本。本模块的顶层不得触碰 document，以便在 node 里被 import 做契约校验。
 
 const BILIBILI_ORIGIN = "https://www.bilibili.com";
-const VIDEO_ID = /(BV[0-9A-Za-z]{8,})|(av\d+)/i;
+const VIDEO_ID = /^(BV[0-9A-Za-z]{10}|av\d+)$/i;
 const MAX_DESC = 800;
 const MAX_COMMENTS = 8;
 const MAX_SUBTITLE_LINE = 200;
@@ -47,18 +47,11 @@ export function canonicalizeUrl(url) {
   } catch {
     return "";
   }
-  if (!/(^|\.)bilibili\.com$/i.test(parsed.hostname)) {
-    return (parsed.origin + parsed.pathname).replace(/\/$/, "");
-  }
-  const bvid = VIDEO_ID.exec(parsed.pathname);
-  if (bvid) {
-    return BILIBILI_ORIGIN + "/video/" + (bvid[1] || bvid[2]) + "/";
-  }
-  const queryBv = VIDEO_ID.exec(parsed.search || "");
-  if (queryBv) {
-    return BILIBILI_ORIGIN + "/video/" + (queryBv[1] || queryBv[2]) + "/";
-  }
-  return BILIBILI_ORIGIN + (parsed.pathname.replace(/\/$/, "") || "/");
+  if (!/^https?:$/.test(parsed.protocol) || !/^(www\.|m\.|search\.)?bilibili\.com$/i.test(parsed.hostname)) return "";
+  const path = /^\/video\/(BV[0-9A-Za-z]{10}|av\d+)\/?$/i.exec(parsed.pathname);
+  const param = parsed.searchParams.get("bvid");
+  const id = path?.[1] || (/^\/(festival|blackboard)\//.test(parsed.pathname) && VIDEO_ID.test(param || "") ? param : null);
+  return id ? BILIBILI_ORIGIN + "/video/" + id + "/" : "";
 }
 
 /** "44.8万" / "1.2亿" / "3,456" / "10万+" → 整数；无法解析返回 null（不猜 0）。 */
@@ -122,8 +115,17 @@ function statsOf(card) {
   return out;
 }
 
+// 只看卡片结构/标记，不用标题中的“广告”一词猜测内容。
+function isAdvertisement(card) {
+  const selector = ".bili-video-card__info--ad, .bili-video-card__info--creative-ad, .ad-tag, .ad-badge, [data-is-ad='true'], [data-is-ad='1']";
+  if (card.matches?.(selector) || card.querySelector(selector)) return true;
+  return [...card.querySelectorAll(".bili-video-card__info--bottom span, .bili-video-card__info--icon, .ad-label")]
+    .some((el) => /^(广告|推广)$/.test(text(el)));
+}
+
 /** 单张视频卡（首页 / 搜索页复用同一套 class）→ 契约 §5 cards[] 元素；不合格返回 null。 */
 function cardFrom(card) {
+  if (isAdvertisement(card)) return null;
   const titleEl = card.querySelector(".bili-video-card__info--tit");
   const title = text(titleEl) || attr(titleEl, "title");
   const linkEl =
@@ -212,6 +214,7 @@ function relatedCards(doc) {
   const seen = new Set();
   const out = [];
   for (const el of doc.querySelectorAll(".video-page-card-small")) {
+    if (isAdvertisement(el)) continue;
     const link = el.querySelector("a[href*='/video/'], a[href*='BV']");
     const titleEl = el.querySelector(".info .title, .title");
     const url = canonicalizeUrl(attr(link, "href"));
@@ -265,7 +268,8 @@ export function extractVideoPage(doc) {
   if (dm != null) page.danmaku_count = dm;
   const published = epochFromLocal(text(doc.querySelector(".pubdate-ip-text")));
   if (published) page.published_at = published;
-  const duration = parseDuration(text(doc.querySelector(".video-info-meta .duration, .duration")));
+  const player = doc.querySelector("#bilibili-player video, .bpx-player-container video, .bilibili-player-video video");
+  const duration = Number.isFinite(player?.duration) && player.duration > 0 ? Math.round(player.duration) : parseDuration(text(doc.querySelector(".bpx-player-ctrl-time-duration, .bilibili-player-video-time-total")));
   if (duration != null) page.duration_s = duration;
   return page;
 }

@@ -72,3 +72,9 @@ test("observationFor 截断 desc/comments 并落 annotation=pending", () => {
 test("observationFor 没有 url 时返回 null（无法算 canonical_key 就不落库）", () => {
   assert.equal(observationFor({ title: "没有链接" }, { origin: "real", at: 1 }), null);
 });
+
+test("观测入口拒绝广告跳转及畸形 BV，不能绕过扩展污染推荐库", () => {
+  for (const url of ["https://cm.bilibili.com/ad?token=BV1GJ411x7h7", "https://www.bilibili.com/video/BV1GJ411x7h7extra", "https://example.org/video/BV1GJ411x7h7"]) {
+    assert.equal(observationFor({ url, title: "广告" }, { at: 1, origin: "real" }), null);
+  }
+});

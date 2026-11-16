@@ -94,7 +94,7 @@ test("judgeStances：1 次请求拿到所有来源的立场；发给模型的只
   assert.deepEqual(out.stances.map((s) => s.stance), ["support", "contradict", "irrelevant"]);
   assert.equal(fetchImpl.calls.length, 1);
   const user = JSON.parse(fetchImpl.calls[0].messages[1].content);
-  assert.deepEqual(Object.keys(user).sort(), ["claim", "kind", "sources"]);
+  assert.deepEqual(Object.keys(user).sort(), ["claim", "context", "kind", "sources"]);
   assert.deepEqual(Object.keys(user.sources[0]).sort(), ["published_at", "site", "snippet", "source_id", "title"], "来源里没有 url 之外的任何标识（连 url 也不发）");
   assert.equal(JSON.stringify(user).includes("https://"), false);
 });

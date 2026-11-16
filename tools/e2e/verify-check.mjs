@@ -18,6 +18,7 @@ try {
   process.exit(2);
 }
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const OVERLAY = readFileSync(ROOT + "/extension/content/overlay.js", "utf8");
 const PANEL = readFileSync(ROOT + "/extension/content/verify-panel.js", "utf8");
 const { VERIFY } = await import(ROOT + "/src/core/constants.js");
 
@@ -43,7 +44,13 @@ window.__store = ${JSON.stringify(scenario.storage || {})};
 const S = ${JSON.stringify(scenario)};
 let peeks = 0;
 window.__watch = 0;
-globalThis.__aiWatcher = { getState: () => ({ paused: false }), watchSeconds: () => window.__watch };
+window.__chars = 160;
+window.__flushed = 0;
+globalThis.__aiWatcher = { getState: () => ({ paused: false }), watchSeconds: () => window.__watch,
+  progress: () => ({ watched_s: window.__watch, duration_s: S.duration || null, chars: window.__chars, visibility: "visible" }),
+  flushForVerify: async () => { window.__flushed++; return S.flush !== false; },
+  reportIssue: async () => { window.__msgs.push({ type: "issue" }); return { ok: true, data: { queued: false } }; }
+};
 window.chrome = {
   storage: { local: {
     get: async (k) => (k in window.__store ? { [k]: window.__store[k] } : {}),
@@ -57,7 +64,7 @@ window.chrome = {
       const base = { ok: true, content_id: "c1", enabled: true, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true };
       if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null } };
       const done = window.__msgs.filter((m) => m.type === "verify").length >= 3;
-      return { ok: true, status: 200, data: done ? { ...base, status: "done", verifications: S.verifications, popup: S.popup } : { ...base, status: "running", verifications: [], popup: null } };
+      return { ok: true, status: 200, data: done ? { ...base, status: S.outcome || "done", verifications: S.verifications, popup: S.popup, last_round: { status: S.outcome || "done", received_chars: 160 } } : { ...base, status: "running", verifications: [], popup: null } };
     }
     if (msg.type === "verifyStart") return { ok: true, status: 200, data: { status: "running" } };
     if (msg.type === "verifyFeedback") return { ok: true, status: 200, data: { ok: true } };
@@ -65,7 +72,7 @@ window.chrome = {
   } },
 };
 </script>
-<script>${PANEL}</script></body></html>`;
+<script>${OVERLAY}</script><script>${PANEL}</script></body></html>`;
 }
 
 let current = null;
@@ -162,6 +169,60 @@ try {
     await sleep(500);
     st = await shadowText(p);
     check("点开后看到结论与字幕提示", st.cardOpen && st.text.includes("一致") && st.text.includes("开启字幕后"));
+    await p.close();
+  }
+  // 真实两个浮层脚本共同加载，检查长文案、窄屏、缩放和抽屉避让。
+  {
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [], popup: null, outcome: "no_claims", duration: 600 });
+    await p.evaluate(() => { window.__watch = 31; });
+    await sleep(4000);
+    check("600 秒视频在 31 秒时尚未达到 20% 门槛", !(await msgs(p)).includes("verifyStart"));
+    await p.evaluate(() => { window.__watch = 121; });
+    await sleep(14000);
+    check("达到 20% 自动核验前先冲洗字幕", await p.evaluate(() => window.__flushed === 1));
+    for (const [width, height, scale] of [[1365, 900, 1], [390, 844, 1], [683, 450, 2]]) {
+      await p.setViewport({ width, height, deviceScaleFactor: scale });
+      const rects = await p.evaluate(() => {
+        const verify = document.getElementById("ai-watcher-verify-host").shadowRoot;
+        const overlay = document.getElementById("ai-watcher-overlay-host") || [...document.querySelectorAll("div")].find((e) => e.shadowRoot?.querySelector(".aw-caption"));
+        const pill = verify.querySelector(".vp-pill").getBoundingClientRect();
+        const caption = overlay.shadowRoot.querySelector(".aw-caption").getBoundingClientRect();
+        return { left: pill.left, right: pill.right, height: pill.height, bottom: pill.bottom, captionTop: caption.top, text: verify.querySelector(".vp-pill").textContent };
+      });
+      check("长文案不逐字换行且避开状态条 " + width + "px", rects.left >= 0 && rects.right <= width && rects.height < 40 && rects.bottom < rects.captionTop, JSON.stringify(rects));
+      await p.screenshot({ path: RUN + "/layout-" + width + ".png" });
+    }
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await sleep(200);
+    check("无断言仍有新内容、重试和记录问题入口", await p.evaluate(() => {
+      const text = document.getElementById("ai-watcher-verify-host").shadowRoot.textContent;
+      return text.includes("核验新内容") && text.includes("重新核验") && text.includes("记录问题");
+    }));
+    await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll("button")].find((b) => b.textContent === "记录问题").click());
+    check("无结果也能记录问题", (await msgs(p)).includes("issue"));
+    await p.evaluate(() => {
+      const overlay = [...document.querySelectorAll("div")].find((e) => e.shadowRoot?.querySelector(".aw-ball"));
+      overlay.shadowRoot.querySelector(".aw-ball").click();
+    });
+    check("抽屉展开时核验浮层避让", await p.evaluate(() => document.getElementById("ai-watcher-verify-host").style.visibility === "hidden"));
+    await p.evaluate(() => {
+      const overlay = [...document.querySelectorAll("div")].find((e) => e.shadowRoot?.querySelector(".aw-ball"));
+      overlay.shadowRoot.querySelector(".aw-close").click();
+      const originalNow = Date.now;
+      Date.now = () => originalNow() + 61000;
+      window.__chars = 400;
+    });
+    await sleep(6500);
+    check("无断言后新增字幕会自动启动下一轮", await p.evaluate(() => window.__msgs.filter((m) => m.type === "verifyStart").length === 2));
+    await p.close();
+  }
+  {
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [], popup: null, flush: false });
+    await p.evaluate(() => { window.__watch = 31; });
+    await sleep(4500);
+    check("字幕冲洗失败不会启动核验", !(await msgs(p)).includes("verifyStart"));
+    const st = await shadowText(p);
+    check("冲洗失败显示可重试状态", st.text.includes("核验未完成"));
     await p.close();
   }
 } finally {

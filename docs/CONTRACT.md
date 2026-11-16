@@ -297,3 +297,18 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 ### 12.4 增补（v1.4）：浮层用的定位与只读模式（只增）
 - 三个核验接口都可用 `url` 代替 `content_id`（`content_id` 优先）：服务端按入库同一套 `canonicalizeUrl` → `contentIdFor` 求出 `content_id`；两者都没有返回 400。响应带 `content_id`。
 - `GET /api/verify?peek=1&(content_id|url)=`：**只读已存结论**，不抽断言、不检索。返回 `{ ok, content_id, enabled, gate, coverage:{ratio,watched_s,duration_s}, transcript:{segments,subtitle_seen}, status:"idle"|"running"|"done", verifications, popup, peek:true }`；`verifications` 为该内容已存的全部结论（按 `t` 排序），`popup` 为其中应主动提示的下标。浮层轮询只用这个模式——默认 GET 会按当前字幕重新抽断言，字幕在增长时每次都会产生新的模型请求。
+
+
+## 13. 日常诊断与增量核验增补（2026-11-16）
+
+旧表与导出类型保留；新增 `debug_records(id TEXT PRIMARY KEY, kind, content_id, at, payload JSON)`，启动时兼容建表，无需迁移旧数据。
+
+- `kind=verify_round`：轮次输入版本、`input_keys`、字幕原文/范围、触发 `auto|manual`、状态、覆盖、接收字符数、缓存/截断、耗时、错误代码、复用/核验数量、`results` 历史结论、检索状态。`running` 但进程无任务时，peek 报 `interrupted`。每种诊断保留最近 2000 条，问题 `issue` 保留 500 条；按记录数量截断，非无限日志。
+- `kind=capture`：成功接收批次中的 `capture` 摘要与接收结果。数值非负有界；字段白名单为 `watched_s,duration_s,chars,segments,pending_segments,send_failures,subtitle_seen,visibility,last_error,capture_version`。不保存整页、密钥、请求头、原始异常。播放与字幕上报失败次数在恢复后的批次中带回。
+- `POST /api/issues`：`{id?,url,title?,category?,note?,phase?,capture?,observed_at?}`；分类 `capture|layout|claim|verdict|timing|other`；说明最多 500 字。页面可没有内容/核验结果，服务附上已有覆盖和最近轮次 ID。URL 限 B 站 http(s)，只保存 origin+pathname；重复 id 幂等。扩展离线最多暂存 100 条，恢复后补交。
+- `GET /api/diagnostics`：`text/markdown` 本地摘要，包括访问记录、核验轮次、问题标记。完整证据通过原 JSONL 导出读取。
+- `GET /api/verify?peek=1` 增补 `transcript.chars,last_round,rounds,pending_chars,schedule,search`；状态增加 `no_claims,failed,interrupted`，原有 gate/status 字段保留。普通 GET 仍可抽断言，不用于轮询。
+- `POST /api/verify` 增补 `trigger=auto|manual`（默认 manual），返回 `status` 与可选 `reason`；自动门槛未到返回 `waiting`，原因 `need_watch|cooldown|need_new_text|auto_daily_limit`。`force` 保留。`schedule` 给出首轮比例/上下限、冷却、最少新增字数和自动轮次上限。
+- `claim.context={entity,qualifiers,title,lines:[{t,text}]}` 为兼容可选字段；均依据已输入原文，与原文断言一起送立场模型，不用检索 query 代替上下文。立场/抽取提示词缓存版本已升级，旧版结果不冒充新版结果。
+- `/api/export` 增加 `{type:"debug",...记录}`；`--replay` 可读回。`/api/reset` 一并清空服务端诊断；不会替用户清空扩展本地尚未提交的问题队列。
+- 新采集只接纳严格的 B 站完整视频路径（BV 固定长度或 av 数字），以及 festival/blackboard 的显式 bvid；广告结构标记在 DOM 层剔除，服务端拒绝畸形/外部视频 URL。历史广告记录不自动删除。

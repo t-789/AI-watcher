@@ -1,6 +1,7 @@
 // 内容核验编排（docs/VERIFY-SPEC.md）。
 // 薄的一层：确定性的部分（门控、覆盖、来源分级与去重、档位聚合、文案）走 src/core；
 // AI 只负责抽断言与逐来源判断立场（ai.js 是唯一 LLM 出口），检索只走 search.js（唯一检索出口）。
+import { createHash, randomUUID } from "node:crypto";
 import { gateVerification, aggregateVerdict, pickPopup } from "../core/verify.js";
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 import { selectForJudgement } from "../core/sources.js";
@@ -21,15 +22,55 @@ export function createVerifier(deps = {}) {
   const ttlMs = deps.ttlMs ?? SEARCH.cacheTtlMs; // 已存结论的有效期，与检索缓存一致
   if (!store || !ai) throw new TypeError("createVerifier requires store and ai");
 
+  const config = deps.schedule ?? {};
+  const bounded = (key, fallback, min, max) => Number.isFinite(Number(config[key])) ? Math.max(min, Math.min(max, Number(config[key]))) : fallback;
+  const schedule = { fraction: bounded("fraction", 0.2, 0.05, 1), min_seconds: 30, max_seconds: 180,
+    cooldown_ms: bounded("cooldown_ms", 60000, 30000, 600000), min_new_chars: bounded("min_new_chars", 120, 40, 1000), auto_daily_limit: 6 };
   const running = new Map(); // content_id -> Promise（同一内容并发只跑一次）
 
+  const memoryRounds = new Map();
+  const roundsFor = (id) => store.getDebug?.("verify_round", id) ?? memoryRounds.get(id) ?? [];
+  function saveRound(round) {
+    if (store.putDebug) store.putDebug(round);
+    else {
+      const rows = memoryRounds.get(round.content_id) ?? [];
+      const i = rows.findIndex((r) => r.id === round.id);
+      if (i >= 0) rows[i] = { ...round }; else rows.push({ ...round });
+      memoryRounds.set(round.content_id, rows);
+    }
+  }
+  const segmentKey = (seg) => createHash("sha1").update(JSON.stringify([seg.t, seg.text])).digest("hex");
+  function inputSnapshot(contentId, retry = false) {
+    const all = store.getSegments?.(contentId) ?? [];
+    const rounds = roundsFor(contentId);
+    const processed = new Set(rounds.filter((r) => ["done", "no_claims"].includes(r.status)).flatMap((r) => r.input_keys ?? []));
+    let pending = all.filter((s) => !processed.has(segmentKey(s)));
+    if (retry && !pending.length) {
+      const keys = new Set(rounds.at(-1)?.input_keys ?? []);
+      pending = all.filter((s) => keys.has(segmentKey(s)));
+    }
+    const chosen = []; let chars = 0;
+    for (const seg of pending) {
+      if (chars + seg.text.length > 3300) break;
+      chosen.push(seg); chars += seg.text.length;
+    }
+    const ids = new Set(chosen.map(segmentKey));
+    // 只补时间相邻的上下文，不把不同跳转区间拼接成完整句子。
+    let contextChars = 0;
+    const context = all.filter((s) => chosen.some((c) => Math.abs(c.t - s.t) <= 12) && !ids.has(segmentKey(s)))
+      .filter((s) => { contextChars += s.text.length; return contextChars <= 700; });
+    const segments = [...chosen.map((s) => ({ ...s, is_new: true })), ...context.map((s) => ({ ...s, is_new: false }))].sort((a, b) => a.t - b.t);
+    const item = store.getItem(contentId);
+    return { segments, input_keys: [...ids], new_chars: chars, input_version: createHash("sha1").update(JSON.stringify([item?.title, item?.desc, segments])).digest("hex") };
+  }
+
   // 阶段 1 + 已存的核验结论：GET 用，不触发检索
-  async function verify(contentId) {
+  async function verify(contentId, snapshot = null) {
     const item = store.getItem(contentId);
     if (!item) return { gate: { status: "not_found", reason: "没有这条内容" }, claims: [] };
 
     const gate = gateVerification(item);
-    const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
+    const segments = snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
     const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
@@ -53,7 +94,7 @@ export function createVerifier(deps = {}) {
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const claims = extracted.claims.map((claim) => {
-      const verification = stored.find((v) => v?.claim?.text === claim.text) ?? null;
+      const verification = stored.find((v) => v?.claim?.text === claim.text && JSON.stringify(v.claim.context ?? null) === JSON.stringify(claim.context ?? null)) ?? null;
       return {
         ...claim,
         // 断言出现在用户没看的区间里：字幕只来自屏幕上显示过的部分，所以实践中几乎恒为 false（见 VERIFY-SPEC §4）
@@ -62,7 +103,7 @@ export function createVerifier(deps = {}) {
       };
     });
     const verifications = claims.map((c) => c.verification).filter(Boolean);
-    const final = { ...base, claims, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, verifications };
+    const final = { ...base, claims, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, cached: extracted.cached === true, verifications };
     final.popup = pickPopup(claims.map((c) => c.verification));
     if (verifications.length && status === "idle") final.status = "done";
     return final;
@@ -78,15 +119,22 @@ export function createVerifier(deps = {}) {
     const intervals = cov?.intervals ?? [];
     const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
     const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
-    const status = running.has(contentId) ? "running" : verifications.length ? "done" : "idle";
+    const rounds = roundsFor(contentId);
+    const last = rounds.at(-1) ?? null;
+    const status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");
     return {
       gate,
       coverage: { ratio: coverageRatio(intervals, duration), watched_s: watchedSeconds(intervals), duration_s: duration },
-      transcript: { segments: segments.length, subtitle_seen: cov?.subtitle_seen === true },
+      transcript: { segments: segments.length, chars: segments.reduce((n, s) => n + s.text.length, 0), subtitle_seen: cov?.subtitle_seen === true },
       status,
       verifications,
       popup: pickPopup(verifications),
       peek: true,
+      last_round: last,
+      rounds: rounds.length,
+      pending_chars: inputSnapshot(contentId).new_chars,
+      search: searchStatus(search),
+      schedule,
     };
   }
 
@@ -97,7 +145,7 @@ export function createVerifier(deps = {}) {
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
     if (!found.ok || enginesDown) {
       const reason = enginesDown ? "engines_unresponsive" : found.notes?.reason ?? "unreachable";
-      return { verdict: aggregateVerdict({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: null };
+      return { verdict: aggregateVerdict({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
     }
     const { judged, related, dropped } = selectForJudgement(found.results, claim);
     let model = null;
@@ -191,38 +239,75 @@ export function createVerifier(deps = {}) {
   const fresh = (stored) => Boolean(stored) && !TRANSIENT.has(stored.reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
 
   // 完整流程：已存且未过期的断言直接复用（force 忽略）；其余顺序跑（检索本身就是串行 + 限速的）
-  async function runPipeline(contentId, force) {
-    const base = await verify(contentId);
-    if (base.gate.status !== "eligible") return base;
-    for (const claim of base.claims) {
-      if (!force && fresh(claim.verification)) continue;
-      try {
-        await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage });
-      } catch (error) {
-        log("[verifier] claim failed:", error?.message ?? error); // 单条失败不拖垮其它断言，也不写半成品
+  async function runPipeline(contentId, options) {
+    const snapshot = inputSnapshot(contentId, true);
+    const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
+      trigger: options.trigger === "auto" ? "auto" : "manual", status: "running",
+      input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
+      input_range: snapshot.segments.length ? [snapshot.segments[0].t, snapshot.segments.at(-1).t] : null,
+      input_segments: snapshot.segments.map((s) => ({ t: s.t, text: s.text })),
+      received_chars: (store.getSegments?.(contentId) ?? []).reduce((n, s) => n + s.text.length, 0),
+      reused: 0, checked: 0, errors: [], results: [],
+      title: store.getItem(contentId)?.title ?? "",
+    };
+    saveRound(round);
+    try {
+      const base = await verify(contentId, snapshot);
+      round.coverage = base.coverage;
+      round.basis = base.basis;
+      round.claim_count = base.claims.length;
+      round.extract_cached = base.cached === true;
+      round.extract_truncated = base.truncated === true;
+      if (base.gate.status !== "eligible") round.status = base.gate.status;
+      else if (base.degraded) { round.status = "failed"; round.errors.push("extract_unavailable"); }
+      else {
+        for (const claim of base.claims) {
+          if (!options.force && fresh(claim.verification)) { round.reused++; round.results.push(claim.verification); continue; }
+          try {
+            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage });
+            round.checked++;
+            round.results.push(verdict);
+            if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
+          } catch {
+            round.errors.push("claim_failed");
+          }
+        }
+        round.status = round.errors.length ? "failed" : base.claims.length ? "done" : "no_claims";
       }
+    } catch {
+      round.status = "failed";
+      round.errors.push("pipeline_failed");
+    } finally {
+      round.finished_at = now();
+      round.elapsed_ms = Math.max(0, round.finished_at - round.at);
+      round.search = searchStatus(search);
+      saveRound(round);
     }
-    return verify(contentId);
+    return { ...peek(contentId), status: round.status };
   }
 
   function run(contentId, options = {}) {
     if (running.has(contentId)) return running.get(contentId);
-    const job = runPipeline(contentId, options.force === true).finally(() => running.delete(contentId));
+    const job = runPipeline(contentId, options).finally(() => running.delete(contentId));
     running.set(contentId, job);
     return job;
   }
 
-  // POST 用：立即返回状态，后台跑。已有未过期结论且不 force → 直接 done
   async function start(contentId, options = {}) {
     if (running.has(contentId)) return { status: "running" };
-    if (options.force !== true) {
-      const stored = store.getVerifications(contentId);
-      if (stored.length) {
-        const current = await verify(contentId);
-        if (current.claims.length && current.claims.every((c) => fresh(c.verification))) return { status: "done" };
-      }
+    const rounds = roundsFor(contentId);
+    const last = rounds.at(-1);
+    if (options.trigger === "auto") {
+      const coverage = store.getCoverage?.(contentId);
+      const threshold = Math.max(schedule.min_seconds, Math.min(schedule.max_seconds, (coverage?.duration_s || 150) * schedule.fraction));
+      if (watchedSeconds(coverage?.intervals ?? []) < threshold) return { status: "waiting", reason: "need_watch" };
+      const recent = rounds.filter((r) => r.trigger === "auto" && now() - r.at < 86400000);
+      if (recent.length >= schedule.auto_daily_limit) return { status: "waiting", reason: "auto_daily_limit" };
+      if (last && now() - last.at < schedule.cooldown_ms) return { status: "waiting", reason: "cooldown" };
+      if (last && inputSnapshot(contentId).new_chars < schedule.min_new_chars) return { status: "waiting", reason: "need_new_text" };
     }
-    run(contentId, options).catch((error) => log("[verifier] run failed:", error?.message ?? error));
+    if (!options.force && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars) return { status: last.status };
+    run(contentId, options).catch(() => log("[verifier] run failed"));
     return { status: "running" };
   }
 

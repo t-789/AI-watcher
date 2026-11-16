@@ -319,6 +319,7 @@ test("导出的 JSONL 含字幕/覆盖/核验结论/反馈，--replay --seed 能
     store.setCoverage({ content_id: "c1", intervals: [[0, 30]], duration_s: 60, subtitle_seen: true, updated_at: 1 });
     store.upsertVerification({ content_id: "c1", claim_text: "断言", claim_kind: "number", claim_t: 3, verdict: "consistent", reason: null, result: { claim: { text: "断言" }, verdict: "consistent" }, thresholds_used: { a: 1 }, checked_at: 9, model: "m", search_provider: "p" });
     store.addVerifyFeedback({ content_id: "c1", claim_text: "断言", kind: "wrong", at: 10 });
+    store.putDebug({ id: "roundtrip-debug", kind: "issue", content_id: "c1", at: 10, category: "layout" });
     const jsonl = join(src, "export.jsonl");
     writeFileSync(jsonl, store.exportJSONL());
     store.close();
@@ -327,6 +328,7 @@ test("导出的 JSONL 含字幕/覆盖/核验结论/反馈，--replay --seed 能
     assert.equal(result.code, 0, result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /bad[:=]\s*[1-9]/i);
     const back = openStore(dst);
+    assert.equal(back.getDebug("issue")[0].id, "roundtrip-debug");
     assert.equal(back.getSegments("c1")[0].text, "一句字幕");
     assert.deepEqual(back.getCoverage("c1").intervals, [[0, 30]]);
     assert.equal(back.getVerifications("c1")[0].verdict, "consistent");

@@ -6,6 +6,8 @@ const DEFAULT_PROFILE_ID = "local-default";
 const JSON_FIELDS = ["comments", "topics", "facets", "value_notes", "annotation"];
 
 const SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS debug_records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, content_id TEXT, at INTEGER NOT NULL, payload TEXT NOT NULL);",
+  "CREATE INDEX IF NOT EXISTS idx_debug_content ON debug_records(content_id, at);",
   "CREATE TABLE IF NOT EXISTS items (",
   "  content_id TEXT PRIMARY KEY, platform TEXT NOT NULL, canonical_key TEXT NOT NULL,",
   "  title TEXT, url TEXT, source_id TEXT, source_name TEXT,",
@@ -239,6 +241,7 @@ export function createStore(options = {}) {
     const cleared = counts();
     db.exec("BEGIN");
     try {
+      db.exec("DELETE FROM debug_records");
       stmts.clearItems.run();
       stmts.clearExposures.run();
       stmts.clearActions.run();
@@ -396,8 +399,22 @@ export function createStore(options = {}) {
     return { counts: base, data_mode: dataMode(), goal_present: Boolean(goal) };
   }
 
+  // 有界的本地诊断记录。只接受调用方已白名单化的数据；不保存请求头、密钥或原始异常。
+  function putDebug(entry) {
+    if (!entry?.id || !["verify_round", "issue", "capture"].includes(entry.kind)) throw new TypeError("invalid debug record");
+    db.prepare("INSERT OR REPLACE INTO debug_records VALUES (?,?,?,?,?)").run(entry.id, entry.kind, entry.content_id ?? null, entry.at, JSON.stringify(entry));
+    const cap = entry.kind === "issue" ? 500 : 2000;
+    db.prepare("DELETE FROM debug_records WHERE kind=? AND id NOT IN (SELECT id FROM debug_records WHERE kind=? ORDER BY at DESC, rowid DESC LIMIT ?)").run(entry.kind, entry.kind, cap);
+    return entry;
+  }
+  function getDebug(kind, contentId) {
+    return db.prepare("SELECT payload FROM debug_records WHERE (? IS NULL OR kind=?) AND (? IS NULL OR content_id=?) ORDER BY at ASC, rowid ASC")
+      .all(kind ?? null, kind ?? null, contentId ?? null, contentId ?? null).map((r) => JSON.parse(r.payload));
+  }
+
   function exportJSONL() {
     const lines = [];
+    for (const entry of getDebug()) lines.push(JSON.stringify({ type: "debug", ...entry }));
     for (const item of getItems()) lines.push(JSON.stringify({ type: "item", ...item }));
     for (const exposure of getExposures()) lines.push(JSON.stringify({ type: "exposure", ...exposure }));
     for (const action of getActions()) lines.push(JSON.stringify({ type: "action", ...action }));
@@ -445,6 +462,8 @@ export function createStore(options = {}) {
 
   return {
     file,
+    putDebug,
+    getDebug,
     getItems,
     getItem,
     getExposures,

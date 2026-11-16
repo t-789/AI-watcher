@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { readFileSync, realpathSync, existsSync } from "node:fs";
+import { readFileSync, realpathSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { ROOT, testPort, assertPortAvailable, createTestWorkspace, startTestServer } from "../../tools/e2e/harness.mjs";
@@ -52,4 +52,22 @@ test("就绪判断能报告子进程启动失败", async () => {
   const { waitForChildOutput } = await import("../../tools/e2e/harness.mjs");
   const child = spawn(process.execPath, ["-e", "process.exit(7)"], { stdio: ["ignore", "pipe", "pipe"] });
   await assert.rejects(waitForChildOutput(child, /ready/), /退出：7/);
+});
+
+
+test("升级人工扩展保留数据库、profile 和端口，拒绝真实项目路径", async () => {
+  const { updateTestExtension } = await import("../../tools/update-test.mjs");
+  const env = createTestWorkspace({ name: "manual", port: 3799 });
+  try {
+    writeFileSync(join(env.dataDir, "keep.txt"), "keep-data");
+    writeFileSync(join(env.profile, "keep.txt"), "keep-profile");
+    writeFileSync(join(env.extensionDir, "content/verify-panel.js"), "old");
+    const out = updateTestExtension(env.runDir);
+    assert.equal(out.port, 3799);
+    assert.equal(readFileSync(join(env.dataDir, "keep.txt"), "utf8"), "keep-data");
+    assert.equal(readFileSync(join(env.profile, "keep.txt"), "utf8"), "keep-profile");
+    assert.match(readFileSync(join(env.extensionDir, "content/verify-panel.js"), "utf8"), /核验新内容/);
+    assert.match(readFileSync(join(env.extensionDir, "background.js"), "utf8"), /127\.0\.0\.1:3799/);
+    assert.throws(() => updateTestExtension(ROOT), /只升级/);
+  } finally { cleanup(env.runDir); }
 });

@@ -37,17 +37,41 @@ async function isPaused() {
   return got[PAUSE_KEY] === true;
 }
 
+const ISSUE_QUEUE = "aiwatcher_pending_issues";
+let issueJob = Promise.resolve();
+function issueQueue(body = null) {
+  issueJob = issueJob.catch(() => {}).then(async () => {
+    const saved = await chrome.storage.local.get(ISSUE_QUEUE);
+    const queue = Array.isArray(saved[ISSUE_QUEUE]) ? saved[ISSUE_QUEUE] : [];
+    if (body && !queue.some((i) => i.id === body.id)) {
+      if (queue.length >= 100) return { ok: false, error: { message: "离线反馈已满，请连接服务后重试" } };
+      queue.push(body);
+      await chrome.storage.local.set({ [ISSUE_QUEUE]: queue });
+    }
+    while (queue.length) {
+      const res = await request("/api/issues", { method: "POST", body: JSON.stringify(queue[0]) });
+      if (!res.ok) return { ok: true, data: { queued: true, id: body?.id } };
+      queue.shift();
+      await chrome.storage.local.set({ [ISSUE_QUEUE]: queue });
+    }
+    return { ok: true, data: { queued: false, id: body?.id } };
+  });
+  return issueJob;
+}
+
 const routes = {
   ingest: (msg) => request("/api/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }),
   status: () => request("/api/status"),
   profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7)),
   goal: (msg) => request("/api/goal", { method: "POST", body: JSON.stringify(msg.body || {}) }),
+  diagnostics: () => request("/api/diagnostics"),
+  issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
   reset: () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
   // 启动时若已有结论，服务端会先复核一遍（可能调模型），给更长的超时；超时也不影响服务端继续跑
-  verifyStart: (msg) => request("/api/verify", { method: "POST", body: JSON.stringify({ url: msg.url || "" }) }, 15000),
+  verifyStart: (msg) => request("/api/verify", { method: "POST", body: JSON.stringify({ url: msg.url || "", force: msg.force === true, trigger: msg.trigger === "auto" ? "auto" : "manual" }) }, 15000),
   verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
   async pause(msg) {
     const paused = msg.paused === true;
@@ -67,7 +91,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   handler(msg)
     .then((result) => {
-      if (result.ok) offlineWarned = false;
+      if (result.ok) {
+        offlineWarned = false;
+        if (msg.type !== "issue") issueQueue().catch(() => {});
+      }
       sendResponse(result);
     })
     .catch((e) => sendResponse({ ok: false, status: 0, error: { code: "worker_error", message: String((e && e.message) || e) } }));

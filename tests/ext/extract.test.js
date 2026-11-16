@@ -23,7 +23,7 @@ test("canonicalizeUrl 对无法解析的输入返回空串而不是抛错", () =
   assert.equal(canonicalizeUrl(""), "");
   assert.equal(canonicalizeUrl(null), "");
   assert.equal(canonicalizeUrl("not a url"), "");
-  assert.equal(canonicalizeUrl("https://example.com/a/?b=1"), "https://example.com/a");
+  assert.equal(canonicalizeUrl("https://example.com/a/?b=1"), "");
 });
 
 test("parseCount 解析中文计数，无法解析时返回 null（不猜 0）", () => {
@@ -96,4 +96,37 @@ test("extractSubtitleLine：超长一句被截断到 200 字（按字符，不�
   const long = "字".repeat(500) + "😀";
   const out = extractSubtitleLine(fakeDoc({ ".bpx-player-subtitle-panel-text": [long] }));
   assert.equal([...out].length, 200);
+});
+
+test("广告跳转参数、超长 BV、伪造主机不能成为视频地址", () => {
+  for (const url of ["https://cm.bilibili.com/cm/api?token=BV1wcxi6zEsGxxx", "https://www.bilibili.com/video/BV1wcxi6zEsGextra", "https://evilbilibili.com/video/BV1wcxi6zEsG", "https://www.bilibili.com/?random=BV1wcxi6zEsG", "javascript:alert(1)"]) assert.equal(canonicalizeUrl(url), "", url);
+});
+
+function cardNode({ ad = false, url = "/video/BV1wcxi6zEsG/", related = false } = {}) {
+  return {
+    querySelector(selector) {
+      if (selector.includes("data-is-ad")) return ad ? {} : null;
+      if (selector.includes("tit") || selector === ".info .title, .title") return { textContent: "普通技术介绍" };
+      if (selector.includes("href")) return { getAttribute: () => url };
+      return null;
+    },
+    querySelectorAll: () => [],
+  };
+}
+
+test("首页/搜索/相关推荐均剔除带广告结构的有效 BV 视频", () => {
+  const normal = cardNode(); const ad = cardNode({ ad: true });
+  const external = cardNode({ url: "https://cm.bilibili.com/ad?token=BV1wcxi6zEsG" });
+  const doc = { location: { href: "https://www.bilibili.com/video/BV1wcxi6zEsG/" }, querySelector: () => null,
+    querySelectorAll: (selector) => [".bili-video-card", ".video-list .bili-video-card", ".video-page-card-small"].includes(selector) ? [normal, ad, external] : [] };
+  assert.equal(extractHomeFeed(doc).length, 1);
+  assert.equal(extractSearch(doc).length, 1);
+  assert.equal(extractVideoPage(doc).related.length, 1);
+});
+
+test("视频页时长只取主播放器，推荐卡片 duration 不参与", () => {
+  const doc = { querySelectorAll: () => [], querySelector: (selector) => selector.includes(".video-info-meta") ? { textContent: "99:59" } : selector.includes("#bilibili-player") ? { duration: 123 } : null };
+  assert.equal(extractVideoPage(doc).duration_s, 123);
+  doc.querySelector = () => ({ textContent: "" });
+  assert.equal(extractVideoPage(doc).duration_s, undefined);
 });

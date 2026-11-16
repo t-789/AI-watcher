@@ -96,7 +96,7 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     verdict,
     reason,
     detail,
-    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null },
+    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.context ? { context: claim.context } : {}) },
     sources,
     related: relatedOut,
     counts,

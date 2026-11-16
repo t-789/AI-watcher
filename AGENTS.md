@@ -93,6 +93,7 @@ Node.js ≥22.5，ES modules，`node:http` + `node:sqlite`（WAL）；无构建�
 - 核验输出维持 `contradicted / partially_off / consistent / undetermined`，门控另有 `not_applicable / pending`。不能把没搜到当成反驳。
 - 来源须去重与分级；单个反驳来源不能给 contradicted，档位 4 仅作相关链接。具体规则见 VERIFY-SPEC 和 core 实现。
 - 只有 contradicted / partially_off 自动展开，同视频去重、每天最多 3 次；其它结果点开查看。未完成校准不得宣称低误报率已获验证。
+- 增量核验默认首轮 20%（30–180 媒体秒）、后续 60 秒+120 新字、每内容滚动 24 小时最多 6 次自动轮次；轮次诊断有界存储，人工环境可复用并用 `tools/update-test.mjs` 升级扩展。
 - 核验轮询用 `GET /api/verify?peek=1`，它不调模型；普通 GET 可能重新抽断言；POST 启动完整核验。
 - 核验与窗口级六条 alerts 分开；不承诺知道用户跳过部分的内容。
 - 保留画像禁用短语及核验定性词检查；阈值和口径修改同步更新代码、规范和展示字段。

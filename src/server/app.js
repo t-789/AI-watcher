@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { canonicalizeUrl as videoUrl } from "../adapters/bilibili/extract.js";
+import { captureSummary, diagnosticReport } from "./diagnostics.js";
 // TOPICS 是契约 §1 冻结的表（数据，不是行为模块）；store / labeler / analyze / clock 全部走 deps 注入。
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
@@ -175,6 +177,7 @@ export function createApp(deps = {}) {
           contentId = observation.content_id;
         }
       }
+      if (actionType !== "search" && !contentId) continue;
       const action = {
         action_id: sha1([sessionId, actionType, at, canonicalKey ?? rawAction.title ?? ""].join("|")),
         profile_id: profileId,
@@ -193,6 +196,11 @@ export function createApp(deps = {}) {
 
     const transcriptResult = body.transcript && typeof body.transcript === "object" ? ingestTranscript(body.transcript, { origin, at: observedAt, sessionId }) : null;
 
+    if (body.capture && store.putDebug) {
+      const key = canonicalizeUrl(body.transcript?.url || body.page?.url || body.url || "");
+      store.putDebug({ id: randomUUID(), kind: "capture", content_id: key ? contentIdFor(PLATFORM, key) : null,
+        at: clock.now(), capture: captureSummary(body.capture), accepted, transcript: transcriptResult });
+    }
     let aiPending = safeLabelerStatus(labeler).pending ?? 0;
     if (!state.paused && fresh.length) {
       const result = labeler.enqueue(fresh);
@@ -259,8 +267,34 @@ export function createApp(deps = {}) {
     const contentId = verifyTarget(body.content_id, body.url);
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
-    const out = await deps.verifier.start(contentId, { force: body.force === true });
-    sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, status: out.status });
+    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger: body.trigger === "auto" ? "auto" : "manual" });
+    sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
+  }
+
+  async function handleIssue(req, res) {
+    const body = await readJSON(req);
+    if (!store.putDebug) throw new HttpError(503, "UNAVAILABLE", "诊断存储未启用");
+    let url;
+    try { url = new URL(body.url); } catch { throw new HttpError(400, "BAD_REQUEST", "需要页面地址"); }
+    if (!/^https?:$/.test(url.protocol) || !/(^|\.)bilibili\.com$/.test(url.hostname)) throw new HttpError(400, "BAD_REQUEST", "仅接受 B 站页面");
+    // 不保存追踪参数、搜索词和账号参数。
+    const safeUrl = url.origin + url.pathname;
+    const contentId = contentIdFor(PLATFORM, canonicalizeUrl(safeUrl));
+    const round = store.getDebug?.("verify_round", contentId).at(-1);
+    const issue = { id: typeof body.id === "string" && /^[a-zA-Z0-9-]{8,80}$/.test(body.id) ? body.id : randomUUID(),
+      kind: "issue", content_id: contentId, at: Number.isFinite(body.observed_at) && body.observed_at > 0 ? Math.min(body.observed_at, clock.now()) : clock.now(), received_at: clock.now(), url: safeUrl,
+      title: clip(body.title, 120), note: clip(body.note, 500),
+      category: ["capture", "layout", "claim", "verdict", "timing", "other"].includes(body.category) ? body.category : "other",
+      phase: ["probe", "idle", "running", "done", "none", "timeout", "hidden"].includes(body.phase) ? body.phase : null,
+      capture: captureSummary(body.capture), round_id: round?.id ?? null,
+      coverage: store.getCoverage?.(contentId) ?? null };
+    store.putDebug(issue);
+    sendJSON(res, 200, { ok: true, id: issue.id });
+  }
+  function handleDiagnostics(req, res) {
+    const report = diagnosticReport({ items: store.getItems(), visits: store.getVisits?.() ?? [], records: store.getDebug?.() ?? [] });
+    res.writeHead(200, { "content-type": "text/markdown; charset=utf-8" });
+    res.end(report);
   }
 
   // 用户对弹出结论的反馈：wrong=判错了 / mute=不再提示这类。用来统计误报率（VERIFY-SPEC §9）。
@@ -486,6 +520,8 @@ export function createApp(deps = {}) {
   add("POST", "/api/verify", handleVerifyStart);
   add("POST", "/api/verify/feedback", handleVerifyFeedback);
   add("GET", "/api/export", handleExport);
+  add("POST", "/api/issues", handleIssue);
+  add("GET", "/api/diagnostics", handleDiagnostics);
   add("POST", "/api/reset", handleReset);
 
   async function dispatch(req, res) {
@@ -606,6 +642,7 @@ export function exposureIdFor(sessionId, contentId, pageContext, visitSeq) {
 export function observationFor(raw, meta) {
   if (!raw || typeof raw !== "object") return null;
   const url = typeof raw.url === "string" ? raw.url.trim() : "";
+  if (!videoUrl(url) || raw.is_ad === true) return null;
   const canonicalKey = canonicalizeUrl(url);
   if (!canonicalKey) return null;
   const author = clip(raw.author, 80);
@@ -653,8 +690,8 @@ function normalizePath(pathname) {
 }
 
 function bilibiliVideoId(url, host) {
-  if (!host.endsWith("bilibili.com")) return null;
-  const fromPath = String(url.pathname ?? "").match(/\/video\/(BV[0-9A-Za-z]{10}|av\d+)/i);
+  if (!/^(?:[a-z0-9-]+\.)*bilibili\.com$/.test(host)) return null;
+  const fromPath = String(url.pathname ?? "").match(/^\/video\/(BV[0-9A-Za-z]{10}|av\d+)\/?$/i);
   if (fromPath) return normalizeVideoId(fromPath[1]);
   const fromQuery = url.searchParams.get("bvid") ?? url.searchParams.get("bvid_") ?? url.searchParams.get("aid");
   if (fromQuery && /^(BV[0-9A-Za-z]{10}|av\d+|\d+)$/i.test(fromQuery.trim())) {

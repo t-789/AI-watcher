@@ -95,7 +95,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     : choice === "searxng" ? makeSearch("searxng")
     : process.env.BOCHA_API_KEY ? createSearchChain([makeSearch("bocha"), makeSearch("searxng")])
     : makeSearch("searxng");
-  const verifier = createVerifier({ store, ai, search, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const verifier = createVerifier({ store, ai, search, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const app = createApp({
     store,
     labeler,
@@ -290,7 +290,7 @@ function basicStats({ items, exposures, actions, now, windowDays }) {
 
 function loadReplay(store, file, options = {}) {
   const text = readFileSync(file, "utf8");
-  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], verifyFeedback: [], goal: null, bad: 0 };
+  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], debug: [], verifyFeedback: [], goal: null, bad: 0 };
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -313,6 +313,7 @@ function loadReplay(store, file, options = {}) {
     else if (kind === "transcript") buckets.transcripts.push(record);
     else if (kind === "coverage") buckets.coverages.push(record);
     else if (kind === "visit") buckets.visits.push(record);
+    else if (kind === "debug") buckets.debug.push(record);
     else if (kind === "verification") buckets.verifications.push(record);
     else if (kind === "verify_feedback") buckets.verifyFeedback.push(record);
     else buckets.bad += 1;
@@ -323,6 +324,7 @@ function loadReplay(store, file, options = {}) {
   for (const record of buckets.transcripts) store.upsertSegments(record.content_id, [record], { observed_at: record.observed_at, origin: record.origin });
   for (const record of buckets.coverages) store.setCoverage(record);
   for (const record of buckets.visits) store.upsertVisit(record);
+  for (const record of buckets.debug) store.putDebug(record);
   for (const record of buckets.verifications) store.upsertVerification(record);
   for (const record of buckets.verifyFeedback) store.addVerifyFeedback(record);
   if (buckets.goal) {

@@ -16,13 +16,14 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   let nowMs = 1_700_000_000_000;
   const video = { currentTime: 0, duration: 300, paused: false, clientWidth: 800, clientHeight: 450 };
   let subtitle = "";
+  let online = true;
   const location = { href };
   const document = {
     title: "测试视频_哔哩哔哩_bilibili",
     location,
     documentElement: {},
     querySelectorAll(selector) {
-      if (selector === "video") return [video];
+      if (selector === "#bilibili-player video, .bpx-player-container video, .bilibili-player-video video") return [video];
       if (selector === ".bpx-player-subtitle-panel-text") return subtitle ? [{ textContent: subtitle }] : [];
       return [];
     },
@@ -36,7 +37,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
         getURL: () => EXTRACT_URL,
         sendMessage: async (msg) => {
           sent.push(msg.body);
-          return { ok: true };
+          return { ok: online };
         },
       },
     },
@@ -64,6 +65,8 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   const scan = timers.find((t) => t.ms === 1500).fn;
   return {
     sent,
+    document,
+    setOnline: (value) => { online = value; },
     video,
     location,
     api: g.__aiWatcher,
@@ -72,7 +75,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
     play(sec, { playing = true } = {}) {
       for (let i = 0; i < sec; i += 1) {
         nowMs += 1000;
-        if (playing) video.currentTime += 1;
+        if (playing) video.currentTime += video.playbackRate || 1;
         tick();
       }
     },
@@ -198,4 +201,38 @@ test("只在视频页记录：首页不会产生 transcript", async () => {
   h.play(10);
   await h.flush();
   assert.deepEqual(h.transcripts(), []);
+});
+
+test("后台不记观看；恢复前台不跨后台区间；倍速按媒体秒且重复区间去重", async () => {
+  const h = await boot();
+  h.video.playbackRate = 2;
+  h.play(6);
+  assert.equal(h.api.progress().watched_s, 10);
+  h.document.visibilityState = "hidden";
+  h.play(20);
+  assert.equal(h.api.progress().watched_s, 10);
+  h.document.visibilityState = "visible";
+  h.seek(0); h.play(6);
+  assert.equal(h.api.progress().watched_s, 10, "重复播放同一段不抬高首轮门槛计数");
+  h.play(5);
+  assert.equal(h.api.progress().watched_s, 20);
+});
+
+test("核验前强制冲洗不足 15 秒的字幕；失败不确认、恢复后补交", async () => {
+  const h = await boot();
+  h.setSubtitle("刚出现的新字幕"); h.play(4);
+  h.setOnline(false);
+  assert.equal(await h.api.flushForVerify(), false);
+  h.setOnline(true);
+  assert.equal(await h.api.flushForVerify(), true);
+  assert.equal(h.transcripts().at(-1).segments[0].text, "刚出现的新字幕");
+  assert.ok(h.api.progress().send_failures >= 1);
+});
+
+test("离线跨视频后旧字幕保留重试，保持原 URL", async () => {
+  const h = await boot();
+  h.setSubtitle("离线前旧字幕"); h.play(4); h.setOnline(false);
+  await h.route("https://www.bilibili.com/video/BV1xxxxxxxxx/");
+  h.setOnline(true); await h.api.scanNow();
+  assert.ok(h.transcripts().some((r) => r.url.includes("BV1wcxi6zEsG") && r.segments.some((s) => s.text === "离线前旧字幕")));
 });

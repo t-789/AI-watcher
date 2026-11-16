@@ -24,6 +24,8 @@
     stopping: false,
     extractor: null,
     loadFailed: false,
+    sendFailures: 0,
+    lastError: null,
     pageTitle: "",
     actionsSent: new Set(),
     pendingActions: [],
@@ -68,6 +70,8 @@
       paused: state.paused,
       ready: !!state.extractor,
       loadFailed: state.loadFailed,
+      sendFailures: state.sendFailures,
+      lastError: state.lastError,
     };
   }
 
@@ -81,7 +85,6 @@
       if (!card || !card.url || !card.title) continue;
       const sig = signature(card);
       if (state.reported.get(card.url) === sig) continue;
-      state.reported.set(card.url, sig);
       out.push(card);
     }
     return out;
@@ -89,16 +92,21 @@
 
   async function send(body) {
     try {
-      const res = await chrome.runtime.sendMessage({ type: "ingest", body });
+      const res = await chrome.runtime.sendMessage({ type: "ingest", body: { ...body, capture: progress() } });
       if (res && res.ok) {
+        state.lastError = null;
         state.lastReportAt = Date.now();
         state.count += (body.cards || []).length;
         state.actionsCount += (body.actions || []).length;
         emit();
         return true;
       }
+      state.sendFailures++;
+      state.lastError = "ingest_failed";
       return false;
     } catch {
+      state.sendFailures++;
+      state.lastError = "worker_unavailable";
       /* service worker 暂时不可用：下一轮扫描会自然重试，不刷屏 */
       return false;
     }
@@ -152,7 +160,7 @@
     let bestScore = -1;
     let videos;
     try {
-      videos = document.querySelectorAll("video");
+      videos = document.querySelectorAll("#bilibili-player video, .bpx-player-container video, .bilibili-player-video video");
     } catch {
       return null;
     }
@@ -220,7 +228,7 @@
     if (tr.lastT !== null) {
       const dt = Math.max(0, (now - tr.lastAt) / 1000);
       const dT = t - tr.lastT;
-      const playing = dT > 0 && dT <= Math.max(WATCH_SEEK_GUARD, dt * WATCH_SEEK_GUARD);
+      const playing = !video.paused && !video.seeking && dt <= 3 && dT > 0 && dT <= Math.max(WATCH_SEEK_GUARD, dt * (video.playbackRate || 1) + 1);
       if (playing) {
         if (tr.cur) tr.cur[1] = t;
         else tr.cur = [tr.lastT, t];
@@ -287,7 +295,11 @@
 
   // 观看时长按"可见播放的前进量"累计：拖动进度条造成的跳变不计入，且不超过视频时长。
   function tickWatch() {
-    if (state.paused || state.stopping || state.pageContext !== "video_related") return;
+    if (state.paused || state.stopping || document.visibilityState === "hidden" || state.pageContext !== "video_related") {
+      if (state.tr) { closeInterval(state.tr); state.tr.lastT = null; }
+      if (state.watch) state.watch.lastT = null;
+      return;
+    }
     const video = activeVideo();
     const now = Date.now();
     if (!video) {
@@ -301,7 +313,7 @@
       state.watch = { key, seconds: 0, lastT: video.currentTime, lastAt: now, video };
       return;
     }
-    if (w.video !== video) {
+    if (w.video !== video || w.lastT === null) {
       w.video = video;
       w.lastT = video.currentTime;
       w.lastAt = now;
@@ -311,7 +323,7 @@
     const dT = video.currentTime - w.lastT;
     w.lastT = video.currentTime;
     w.lastAt = now;
-    if (dT > 0 && dT <= Math.max(WATCH_SEEK_GUARD, dt * WATCH_SEEK_GUARD)) w.seconds += dT;
+    if (!video.paused && !video.seeking && dt <= 3 && dT > 0 && dT <= Math.max(WATCH_SEEK_GUARD, dt * (video.playbackRate || 1) + 1)) w.seconds += dT;
     if (w.seconds < WATCH_MIN_SECONDS) return;
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
     queueAction({
@@ -323,23 +335,29 @@
     });
   }
 
-  async function scan() {
+  let operation = Promise.resolve();
+  function serial(fn) {
+    const next = operation.then(fn);
+    operation = next.catch(() => {});
+    return next;
+  }
+  const tails = [];
+  let scanJob = null;
+  function scan() {
+    if (scanJob) return scanJob;
+    scanJob = serial(scanOnce).finally(() => { scanJob = null; });
+    return scanJob;
+  }
+  async function scanOnce() {
     if (state.paused || state.stopping || !state.extractor) return;
     if (location.href !== state.href) {
       // SPA 路由变化：先把旧视频的字幕/覆盖尾巴冲出去（用旧会话上报），再开新会话
       const tail = takeTranscript(true);
-      if (tail) {
-        send({
-          session_id: state.sessionId,
-          page_context: state.pageContext,
-          url: state.href,
-          observed_at: Date.now(),
-          cards: [],
-          page: null,
-          transcript: tail.payload,
-        }).then((ok) => {
-          if (!ok) tail.restore();
-        });
+      const actions = state.pendingActions.splice(0);
+      if (tail || actions.length) {
+        const body = { session_id: state.sessionId, page_context: state.pageContext, url: state.href,
+          observed_at: Date.now(), cards: [], page: null, actions, transcript: tail?.payload };
+        if (!(await send(body))) tails.push(body);
       }
       state.tr = null;
       // SPA 路由变化：新会话 + visit 序号推进，去重表清空（契约里的 visit_seq 语义）
@@ -353,6 +371,8 @@
       state.watch = null;
       emit();
     }
+    if (tails.length && await send(tails[0])) tails.shift();
+    if (tails.length > 50) tails.shift(); // 内存重试有界；页面关闭前仍离线的采集可能丢失
     const mod = state.extractor;
     let cards = [];
     let page = null;
@@ -361,8 +381,7 @@
         const info = mod.extractVideoPage(document);
         const { related, ...rest } = info;
         cards = related || [];
-        if (rest.title && state.pageSent !== rest.title) {
-          state.pageSent = rest.title;
+        if (rest.title && state.pageSent !== JSON.stringify(rest)) {
           page = rest;
         }
       } else if (state.pageContext === "search") {
@@ -388,6 +407,10 @@
       page: page || null,
       transcript: taken ? taken.payload : undefined,
     });
+    if (ok) {
+      for (const card of changed) state.reported.set(card.url, signature(card));
+      if (page) state.pageSent = JSON.stringify(page);
+    } else dirty = true;
     if (!ok && actions.length) state.pendingActions.unshift(...actions);
     if (!ok && taken) taken.restore();
   }
@@ -404,7 +427,7 @@
     /* documentElement 还没就绪时下一拍再来 */
   }
   setInterval(() => {
-    if (!dirty) return;
+    if (!dirty && !tails.length) return;
     dirty = false;
     scan();
   }, SCAN_MS);
@@ -431,8 +454,43 @@
       emit();
     });
 
+  function progress() {
+    const tr = state.tr;
+    const intervals = tr ? [...tr.watched, ...(tr.cur ? [tr.cur] : [])].sort((a, b) => a[0] - b[0]) : [];
+    let end = -1, seconds = 0;
+    for (const [a, b] of intervals) { seconds += Math.max(0, b - Math.max(a, end)); end = Math.max(end, b); }
+    return { capture_version: "2026-11-16.1", watched_s: seconds, duration_s: tr?.duration_s ?? null, chars: tr?.segments.reduce((n, s) => n + s.text.length, 0) ?? 0,
+      segments: tr?.segments.length ?? 0, subtitle_seen: tr?.subtitleSeen === true, pending_segments: tr ? Math.max(0, tr.segments.length - tr.sentIdx) : 0,
+      visibility: document.visibilityState === "hidden" ? "hidden" : "visible", send_failures: state.sendFailures, last_error: state.lastError };
+  }
+  // 先确认采集/元信息，再串行冲完字幕；失败时不启动核验。
+  async function flushForVerify() {
+    await scan();
+    return serial(flushTranscript);
+  }
+  async function flushTranscript() {
+    const href = location.href;
+    if (state.paused || state.stopping || href !== state.href) return false;
+    for (let i = 0; i < 20; i++) {
+      const taken = takeTranscript(true);
+      if (!taken) return !state.lastError && href === location.href;
+      const ok = await send({ session_id: state.sessionId, page_context: state.pageContext, url: state.href, observed_at: Date.now(), cards: [], transcript: taken.payload });
+      if (!ok) { taken.restore(); return false; }
+      if (href !== location.href) return false;
+    }
+    return false;
+  }
+
   globalThis.__aiWatcher = {
     getState: snapshot,
+    progress,
+    flushForVerify,
+    async reportIssue(category = "other", note = "", phase = null) {
+      const url = new URL(location.href);
+      return chrome.runtime.sendMessage({ type: "issue", body: { id: newSessionId(), url: url.origin + url.pathname,
+        title: String(document.title || "").slice(0, 120), category, note: String(note).slice(0, 500), phase,
+        observed_at: Date.now(), capture: progress() } });
+    },
     // 核验浮层用：当前视频已经真的播放了多少秒（与 watch 行为同一口径：拖动不计、暂停不计）
     watchSeconds() {
       const w = state.watch;
