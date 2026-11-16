@@ -271,6 +271,18 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
   }
 
+  async function handleSourceLink(req, res) {
+    const body = await readJSON(req);
+    const contentId = verifyTarget(body.content_id, body.url);
+    const sourceUrl = typeof body.source_url === "string" ? body.source_url : "";
+    const known = (store.getVerifications?.(contentId) ?? []).some((v) => [...(v?.sources ?? []), ...(v?.related ?? [])].some((s) => s.url === sourceUrl));
+    if (!known) throw new HttpError(404, "NOT_FOUND", "来源不在这条内容的核验结果中");
+    if (!deps.sourceLinks) throw new HttpError(503, "UNAVAILABLE", "链接检查未启用");
+    const result = await deps.sourceLinks.check(sourceUrl);
+    store.putDebug?.({ id: createHash("sha1").update("source-link|" + contentId + "|" + sourceUrl).digest("hex"), kind: "source_link", content_id: contentId, at: clock.now(), source_url: sourceUrl, result });
+    sendJSON(res, 200, { ok: true, ...result });
+  }
+
   async function handleIssue(req, res) {
     const body = await readJSON(req);
     if (!store.putDebug) throw new HttpError(503, "UNAVAILABLE", "诊断存储未启用");
@@ -519,6 +531,7 @@ export function createApp(deps = {}) {
   add("GET", "/api/verify", handleVerify);
   add("POST", "/api/verify", handleVerifyStart);
   add("POST", "/api/verify/feedback", handleVerifyFeedback);
+  add("POST", "/api/verify/source-link", handleSourceLink);
   add("GET", "/api/export", handleExport);
   add("POST", "/api/issues", handleIssue);
   add("GET", "/api/diagnostics", handleDiagnostics);

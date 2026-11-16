@@ -179,3 +179,13 @@ test("打标后 content_type 并入 value_notes 落库，门控据此放行/拦�
   assert.equal(gateVerification(store.getItem("a")).status, "eligible");
   assert.equal(gateVerification(store.getItem("b")).status, "not_applicable");
 });
+
+test("检索关键词去重，保留对象、条件和完整指标词，避免重复词占满预算", async () => {
+  const { buildClaimQuery } = await import("../../src/server/ai.js");
+  const query = buildClaimQuery("M6", ["NPU", "FP16", "53.8TOPs"], "Mac mini M6 NPU FP16 算力 53.8TOPs");
+  assert.equal(query, "M6 NPU FP16 53.8TOPs Mac mini 算力");
+  assert.equal(query.match(/M6/g).length, 1);
+  const long = buildClaimQuery("设备", ["年份", "条件"], "长词".repeat(30) + " 测试");
+  assert.ok(long.length <= 60);
+  assert.match(long, /测试$/);
+});

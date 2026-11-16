@@ -106,7 +106,7 @@ const CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
 const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
-const CLAIM_PROMPT_VERSION = "v3";
+const CLAIM_PROMPT_VERSION = "v4";
 const MAX_CLAIM_QUERY_CHARS = 60;
 
 // 断言抽取：只抽「可被外部核验的具体陈述」。观点、预测、评价不是断言。
@@ -117,7 +117,7 @@ const CLAIM_SYSTEM_PROMPT = [
   "只抽可以被外部资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。",
   "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。",
   "只要完整的、有核对价值的陈述（主语+谓语+具体数值/时间/对象）。不要抽：没说完的半句、单独的产品名/人名/专有名词、「我们之前讲过」「今天来聊聊」这类自我引用或开场白。",
-  "按重要性、具体性、可查证性选取，不优先数字；事件经过、时间、因果、引用同样重要，不强行凑类型。",
+  "每条只包含一个核心可核对事实；不要把多个测试、多个百分比或不同条件捆成一句。按重要性、具体性、可查证性选取，不优先数字；事件经过、时间、因果、引用同样重要，不强行凑类型。",
   "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；最多 3 条；没有可核验的陈述就输出 {\"claims\":[]}。",
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
@@ -488,11 +488,30 @@ export function validateClaims(rawClaims, sources) {
     const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter(exact).slice(0, 6).map((s) => s.trim());
     if (/(这代|那代|这个|那个|该款|这款|它)/.test(text) && !entity) continue;
     const context = { entity, qualifiers, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
-    const query = clipText([entity, ...qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text].filter(Boolean).join(" "), MAX_CLAIM_QUERY_CHARS);
+    const query = buildClaimQuery(entity, qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text);
     out.push({ text, kind, source, t, query, context });
     if (out.length >= VERIFY_LIMITS.maxClaims) break;
   }
   return out;
+}
+
+// 去掉重复关键词后再按完整词截断，给对象、指标和条件留出检索预算。
+export function buildClaimQuery(entity, qualifiers, rawQuery) {
+  const words = [entity, ...qualifiers, rawQuery].filter(Boolean).join(" ").split(/\s+/);
+  const seen = new Set(), kept = [];
+  let size = 0;
+  for (const word of words) {
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (size + word.length + (kept.length ? 1 : 0) > MAX_CLAIM_QUERY_CHARS) {
+      if (!kept.length) return clipText(word, MAX_CLAIM_QUERY_CHARS);
+      continue;
+    }
+    size += word.length + (kept.length ? 1 : 0);
+    kept.push(word);
+  }
+  return kept.join(" ");
 }
 
 function normaliseSpace(value) {

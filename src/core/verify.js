@@ -103,6 +103,7 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     diffs: verdict === "contradicted" || verdict === "partially_off" ? diffs : [],
     stale,
     thresholds_used: { ...T },
+    source_policy_version: VERIFY.sourcePolicyVersion,
     checked_at: checkedAt,
   };
 }

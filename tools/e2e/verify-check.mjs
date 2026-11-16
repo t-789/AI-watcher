@@ -43,6 +43,8 @@ window.__msgs = [];
 window.__store = ${JSON.stringify(scenario.storage || {})};
 const S = ${JSON.stringify(scenario)};
 let peeks = 0;
+window.__results = S.verifications;
+window.__peeks = 0;
 window.__watch = 0;
 window.__chars = 160;
 window.__flushed = 0;
@@ -59,14 +61,15 @@ window.chrome = {
   runtime: { sendMessage: async (msg) => {
     window.__msgs.push(msg);
     if (msg.type === "verify") {
-      peeks += 1;
-      const started = window.__msgs.some((m) => m.type === "verifyStart");
+      peeks += 1; window.__peeks = peeks;
+      const started = S.initial_done || window.__msgs.some((m) => m.type === "verifyStart");
       const base = { ok: true, content_id: "c1", enabled: true, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true };
       if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null } };
-      const done = window.__msgs.filter((m) => m.type === "verify").length >= 3;
-      return { ok: true, status: 200, data: done ? { ...base, status: S.outcome || "done", verifications: S.verifications, popup: S.popup, last_round: { status: S.outcome || "done", received_chars: 160 } } : { ...base, status: "running", verifications: [], popup: null } };
+      const done = S.initial_done || window.__msgs.filter((m) => m.type === "verify").length >= 3;
+      return { ok: true, status: 200, data: done ? { ...base, status: S.outcome || "done", verifications: window.__results, popup: S.popup, last_round: { status: S.outcome || "done", received_chars: 160 } } : { ...base, status: "running", verifications: [], popup: null } };
     }
     if (msg.type === "verifyStart") return { ok: true, status: 200, data: { status: "running" } };
+    if (msg.type === "sourceLink") return { ok: true, status: 200, data: { state: "restricted", http_status: 403 } };
     if (msg.type === "verifyFeedback") return { ok: true, status: 200, data: { ok: true } };
     return { ok: false, status: 0 };
   } },
@@ -134,7 +137,7 @@ try {
     check("满 30 秒自动启动核验", (await msgs(p)).includes("verifyStart"));
     check("「不一致」自动展开并标红", st.cardOpen && st.alert === "1", "alert=" + st.alert);
     check("展开内容含原句、档位文案、依据范围", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("不一致") && st.text.includes("依据范围"));
-    const links = await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll("a")].map((a) => ({ text: a.textContent, href: a.href })));
+    const links = await p.evaluate(() => [...document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-src-row > a")].map((a) => ({ text: a.textContent, href: a.href })));
     check("来源链接显示标题而不是网址", links.length === 3 && links.every((l) => !l.text.startsWith("http")), links.map((l) => l.text).join(" | "));
     const banned = VERIFY.bannedWords.find((w) => st.text.includes(w));
     check("浮层文本不含定性词", !banned, banned || "");
@@ -223,6 +226,93 @@ try {
     check("字幕冲洗失败不会启动核验", !(await msgs(p)).includes("verifyStart"));
     const st = await shadowText(p);
     check("冲洗失败显示可重试状态", st.text.includes("核验未完成"));
+    await p.close();
+  }
+  // 面板阅读回归：真实轮询经过多次后不重建节点、跳滚动或合上详情。
+  {
+    const many = Array.from({ length: 9 }, (_, i) => ({ ...consistent,
+      claim: { ...CLAIM, text: "第" + (i + 1) + "条参数说明：原生刷新率提高到了180Hz", t: i * 15 },
+      verdict: i % 3 ? "consistent" : "undetermined", reason: i % 3 ? null : "single_source",
+      text: i % 3 ? consistent.text : consistent.text.replace("检索到的来源与这句说法一致。", "已找到 1 个独立来源支持这句说法，仍需交叉验证。"), counts: { S: i % 3 ? 2 : 1, C: 0 },
+    }));
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: many, popup: null, initial_done: true });
+    await sleep(3500);
+    await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const claims = [...root.querySelectorAll(".vp-claim")];
+      claims[3].querySelector('[data-key="sources"]').open = true;
+      claims[3].querySelector('[data-key="scope"]').open = true;
+      root.querySelector(".vp-body").scrollTop = claims[3].offsetTop - claims[0].offsetTop;
+      const focus = claims[3].querySelector(".vp-src-row > a"); focus.focus({ preventScroll: true });
+      window.__reader = { nodes: claims, scroll: root.querySelector(".vp-body").scrollTop, focus, peeks: window.__peeks };
+    });
+    await p.waitForFunction(() => window.__peeks - window.__reader.peeks >= 2, { timeout: 25000 });
+    const unchanged = await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      return { same: [...root.querySelectorAll(".vp-claim")].every((node, i) => node === window.__reader.nodes[i]),
+        scroll: Math.abs(root.querySelector(".vp-body").scrollTop - window.__reader.scroll),
+        open: window.__reader.nodes[3].querySelector('[data-key="sources"]').open,
+        focus: root.activeElement === window.__reader.focus, peeks: window.__peeks - window.__reader.peeks };
+    });
+    check("连续轮询保留滚动、展开状态、节点和焦点", unchanged.same && unchanged.scroll < 1 && unchanged.open && unchanged.focus && unchanged.peeks >= 2, JSON.stringify(unchanged));
+    await p.evaluate(() => { window.__results[8] = { ...window.__results[8], text: window.__results[8].text + "\n检索时间：2026-11-16" }; });
+    await p.waitForFunction(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      return root.querySelectorAll(".vp-claim")[8] !== window.__reader.nodes[8];
+    }, { timeout: 15000 });
+    check("新结果更新不重建正在阅读的其他说法", await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      return root.querySelectorAll(".vp-claim")[3] === window.__reader.nodes[3] && Math.abs(root.querySelector(".vp-body").scrollTop - window.__reader.scroll) < 1;
+    }));
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      window.__reader.nodes[3].querySelector(".vp-src-row .vp-btn").click();
+    });
+    await sleep(300);
+    check("403 明确标注并提供按标题查找入口", await p.evaluate(() => {
+      const node = window.__reader.nodes[3];
+      return node.textContent.includes("站点限制访问") && node.textContent.includes("403") && node.querySelector(".vp-fallback").href.startsWith("https://www.bing.com/search?");
+    }));
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      root.querySelectorAll(".vp-tab")[2].click();
+    });
+    check("待补证筛选只显示对应说法，单一支持与确认结论分开", await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const shown = [...root.querySelectorAll(".vp-claim")].filter((node) => !node.hidden);
+      return shown.length === 3 && shown.every((node) => node.dataset.verdict === "undetermined" && node.textContent.includes("单一来源支持"));
+    }));
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      root.querySelectorAll(".vp-tab")[0].click();
+      const node = root.querySelectorAll(".vp-claim")[3];
+      node.querySelector('[data-key="sources"]').open = true;
+      node.querySelector(".vp-src-row > a").focus({ preventScroll: true });
+      window.__selfUpdate = { node, scroll: root.querySelector(".vp-body").scrollTop };
+      window.__results[3] = { ...window.__results[3], checked_at: window.__results[3].checked_at + 1000 };
+    });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelectorAll(".vp-claim")[3] !== window.__selfUpdate.node, { timeout: 15000 });
+    check("当前说法更新保留展开、焦点和阅读位置", await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      const node = root.querySelectorAll(".vp-claim")[3];
+      return node.querySelector('[data-key="sources"]').open && root.activeElement === node.querySelector(".vp-src-row > a") && Math.abs(root.querySelector(".vp-body").scrollTop - window.__selfUpdate.scroll) < 1;
+    }));
+    for (const [width, height] of [[1365, 900], [390, 844]]) {
+      await p.setViewport({ width, height });
+      await p.evaluate(() => {
+        const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+        root.querySelectorAll(".vp-tab")[0].click();
+        root.querySelector(".vp-body").scrollTop = 0;
+      });
+      const layout = await p.evaluate(() => {
+        const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+        const box = root.querySelector(".vp-card").getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top, noOverflow: root.querySelector(".vp-body").scrollWidth <= root.querySelector(".vp-body").clientWidth };
+      });
+      check("展开面板在 " + width + "px 内完整显示", layout.left >= 0 && layout.right <= width && layout.top >= 0 && layout.noOverflow, JSON.stringify(layout));
+      await p.screenshot({ path: RUN + "/reader-" + width + ".png" });
+    }
     await p.close();
   }
 } finally {

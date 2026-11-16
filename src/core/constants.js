@@ -107,6 +107,7 @@ export const TRANSCRIPT = {
 
 // 核验门控：只有"事关对错"的内容才值得核验。阈值全部是待校准的设计参数。
 export const VERIFY = {
+  sourcePolicyVersion: "2026-11-16b",
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
@@ -147,10 +148,10 @@ export const PROFILE_TONE = Object.freeze({
 export const SOURCE_TIERS = {
   1: ["gov.cn", "edu.cn", "ac.cn", "who.int", "un.org", "arxiv.org", "nature.com", "science.org"],
   2: ["xinhuanet.com", "news.cn", "people.com.cn", "cctv.com", "chinanews.com.cn", "thepaper.cn", "caixin.com", "yicai.com", "wikipedia.org", "baike.baidu.com"],
-  3: ["ifeng.com", "sina.com.cn", "sina.cn", "sohu.com", "163.com", "qq.com", "ithome.com", "smzdm.com", "17173.com"],
+  3: ["ifeng.com", "sina.com.cn", "sina.cn", "sohu.com", "163.com", "qq.com", "ithome.com", "smzdm.com", "17173.com", "notebookcheck.net", "notebookcheck-cn.com", "macworld.com", "cnet.com"],
   // 自媒体 / 论坛 / 视频站；也用来压过上面门户域名下的自媒体子站（最长后缀优先）
   4: ["zhihu.com", "bilibili.com", "weibo.com", "douban.com", "tieba.baidu.com", "csdn.net", "baijiahao.baidu.com", "toutiao.com", "xiaohongshu.com",
-      "mp.weixin.qq.com", "mp.sohu.com", "dy.163.com", "blog.sina.com.cn", "k.sina.com.cn"],
+      "mp.weixin.qq.com", "mp.sohu.com", "dy.163.com", "blog.sina.com.cn", "k.sina.com.cn", "forum.notebookcheck.net", "forums.macworld.com"],
 };
 
 // 厂商官网只对「该厂商自家产品」的断言算档位 1（断言或查询里出现关键词才算）；其余情形降为档位 3。

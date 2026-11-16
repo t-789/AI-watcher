@@ -312,3 +312,11 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - `claim.context={entity,qualifiers,title,lines:[{t,text}]}` 为兼容可选字段；均依据已输入原文，与原文断言一起送立场模型，不用检索 query 代替上下文。立场/抽取提示词缓存版本已升级，旧版结果不冒充新版结果。
 - `/api/export` 增加 `{type:"debug",...记录}`；`--replay` 可读回。`/api/reset` 一并清空服务端诊断；不会替用户清空扩展本地尚未提交的问题队列。
 - 新采集只接纳严格的 B 站完整视频路径（BV 固定长度或 av 数字），以及 festival/blackboard 的显式 bvid；广告结构标记在 DOM 层剔除，服务端拒绝畸形/外部视频 URL。历史广告记录不自动删除。
+
+
+### 13.1 来源链接与阅读体验增补
+
+- `POST /api/verify/source-link {content_id|url, source_url}`：只接受该内容已有结论中的 sources/related 地址，否则 404。仅做公开 URL 的 HEAD 检查，返回 `{ok,state,http_status,checked_at,method:"HEAD",cached,elapsed_ms?}`；`state` 为 `reachable|restricted|missing|unconfirmed|blocked|budget_exhausted`。无检查依赖返回 503。检查结果不等同于正文事实证据。
+- 新 `debug_records.kind=source_link`：`source_url,result` 与内容关联，同一内容同一 URL 更新一条，最多 2000 条；导出/回放/清空沿用 debug 机制，Markdown 报告新增链接检查摘要。
+- 结论增加 `source_policy_version`，来源分级变更后主动重核不复用旧策略；阈值数值未改变，`thresholds_used` 继续原样披露。
+- 前端 keyed 更新原句条目，无变化轮询不清空面板；条目变化保留展开与焦点。来源折叠、筛选和进度折叠仅属展示状态，不改变服务端排序或结论。

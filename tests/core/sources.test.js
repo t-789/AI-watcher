@@ -98,3 +98,15 @@ test("selectForJudgement：按档位升序、同档按检索排名；最多 6 �
   assert.equal(judged[0].tier, 2, "档位 2 的维基排在档位 3 的前面，尽管检索排名靠后");
   assert.equal(dropped.invalid, 2);
 });
+
+test("评测媒体按行业媒体参与比对，论坛不升级；中英文 Notebookcheck 只算同一出版方", () => {
+  for (const host of ["notebookcheck.net", "www.notebookcheck-cn.com", "macworld.com", "cnet.com"]) assert.equal(tierOfHost(host), 3);
+  for (const host of ["forum.notebookcheck.net", "forums.macworld.com", "unknown-health.example", "notnotebookcheck.net"]) assert.equal(tierOfHost(host), 4);
+  const result = selectForJudgement([
+    R("中文独立测试文章", "https://www.notebookcheck-cn.com/a", "关于机身设计与键盘的中文描述", { site: "notebookcheck-cn.com" }),
+    R("English lab review", "https://www.notebookcheck.net/b", "Battery life measurements and stress tests", { site: "notebookcheck.net" }),
+    R("论坛交流", "https://forum.notebookcheck.net/a", "用户讨论内容", { site: "notebookcheck.net" }),
+  ], claim);
+  assert.equal(result.judged.length, 1);
+  assert.equal(result.dropped.same_site, 2);
+});

@@ -6,7 +6,7 @@ import { gateVerification, aggregateVerdict, pickPopup } from "../core/verify.js
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 import { selectForJudgement } from "../core/sources.js";
 import { renderVerdict } from "../core/verify-text.js";
-import { SEARCH } from "../core/constants.js";
+import { SEARCH, VERIFY } from "../core/constants.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -236,7 +236,7 @@ export function createVerifier(deps = {}) {
 
   // 运行时故障（检索/判断不可用）是临时的，不能当作"已核验"缓存住，下次点核验要重试
   const TRANSIENT = new Set(["search_unavailable", "judge_unavailable"]);
-  const fresh = (stored) => Boolean(stored) && !TRANSIENT.has(stored.reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
+  const fresh = (stored) => Boolean(stored) && stored.source_policy_version === VERIFY.sourcePolicyVersion && !TRANSIENT.has(stored.reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
 
   // 完整流程：已存且未过期的断言直接复用（force 忽略）；其余顺序跑（检索本身就是串行 + 限速的）
   async function runPipeline(contentId, options) {
@@ -306,7 +306,7 @@ export function createVerifier(deps = {}) {
       if (last && now() - last.at < schedule.cooldown_ms) return { status: "waiting", reason: "cooldown" };
       if (last && inputSnapshot(contentId).new_chars < schedule.min_new_chars) return { status: "waiting", reason: "need_new_text" };
     }
-    if (!options.force && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars) return { status: last.status };
+    if (!options.force && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && (last.status === "no_claims" || (store.getVerifications?.(contentId) ?? []).every(fresh))) return { status: last.status };
     run(contentId, options).catch(() => log("[verifier] run failed"));
     return { status: "running" };
   }

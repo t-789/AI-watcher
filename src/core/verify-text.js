@@ -10,10 +10,10 @@ const HEADLINE = {
 
 const UNDETERMINED = {
   no_sources: "没有检索到相关来源，无法判断。",
-  only_low_tier: "只检索到自媒体、论坛等来源，不足以判断。",
-  no_relevant: "检索到的来源与这句说法无关，无法判断。",
+  only_low_tier: "找到的来源尚不足以作为判断依据，可展开相关链接查看。",
+  no_relevant: "检索摘要没有提供足够的对应信息，暂时无法判断。",
   conflict_unclear: "有来源给出了不同的说法，但不足以下结论。",
-  single_source: "只有 1 个独立来源支持这句说法，不足以确认。",
+  single_source: "已找到 1 个独立来源支持这句说法，仍需交叉验证。",
   insufficient_support: "支持这句说法的独立来源数量不足，不足以确认。",
   judge_unavailable: "未能完成来源比对，无法判断。",
 };

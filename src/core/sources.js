@@ -85,8 +85,10 @@ export function selectForJudgement(results, claim, options = {}) {
   const byOrder = (a, b) => a.tier - b.tier || a.rank - b.rank;
   const bySite = new Map();
   for (const c of [...candidates].sort(byOrder)) {
-    if (bySite.has(c.site)) dropped.same_site += 1;
-    else bySite.set(c.site, c);
+    // Notebookcheck 中文/英文属于同一出版方，不能翻译一篇就算两个独立来源。
+    const publisher = /(^|\.)notebookcheck(?:-cn\.com|\.net)$/.test(hostOf(c.url)) ? "notebookcheck.net" : c.site;
+    if (bySite.has(publisher)) dropped.same_site += 1;
+    else bySite.set(publisher, c);
   }
   const kept = [];
   for (const c of [...bySite.values()].sort(byOrder)) {

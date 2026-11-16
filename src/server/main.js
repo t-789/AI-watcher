@@ -7,7 +7,7 @@ import { createStore } from "./store.js";
 import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
-import { createSearch, createSearchChain } from "./search.js";
+import { createSearch, createSearchChain, createSourceLinkChecker } from "./search.js";
 import { createClock } from "./clock.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -100,6 +100,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     store,
     labeler,
     verifier,
+    sourceLinks: createSourceLinkChecker(),
     analyze,
     clock,
     parseGoal: typeof core?.parseGoalText === "function" ? core.parseGoalText : null,

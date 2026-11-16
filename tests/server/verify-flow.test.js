@@ -432,3 +432,19 @@ test("浮层用：url 代替 content_id 定位内容；peek=1 只读已存结论
   assert.equal((await callHttp(h.url, "GET", "/api/verify?peek=1")).status, 400, "既没有 content_id 也没有 url → 400");
   assert.equal((await callHttp(h.url, "GET", "/api/verify?peek=1&url=" + encodeURIComponent("https://www.bilibili.com/video/BVnope/"))).status, 404);
 });
+
+test("来源分级规则更新后，手动核验不会复用旧策略结论", async (t) => {
+  const search = fakeSearch((q) => goodResults(q));
+  const h = await harness({ search });
+  t.after(() => h.close());
+  await post(h); await settled(h);
+  for (const result of h.store.getVerifications(ID1)) {
+    const old = { ...result, source_policy_version: "old-policy" };
+    h.store.upsertVerification({ content_id: ID1, claim_text: old.claim.text, result: old, checked_at: old.checked_at });
+  }
+  const before = search.queries.length;
+  assert.equal((await post(h)).json.status, "running");
+  await settled(h);
+  assert.ok(search.queries.length > before);
+  assert.ok(h.store.getVerifications(ID1).every((v) => v.source_policy_version !== "old-policy"));
+});

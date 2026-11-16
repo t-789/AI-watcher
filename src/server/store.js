@@ -401,7 +401,7 @@ export function createStore(options = {}) {
 
   // 有界的本地诊断记录。只接受调用方已白名单化的数据；不保存请求头、密钥或原始异常。
   function putDebug(entry) {
-    if (!entry?.id || !["verify_round", "issue", "capture"].includes(entry.kind)) throw new TypeError("invalid debug record");
+    if (!entry?.id || !["verify_round", "issue", "capture", "source_link"].includes(entry.kind)) throw new TypeError("invalid debug record");
     db.prepare("INSERT OR REPLACE INTO debug_records VALUES (?,?,?,?,?)").run(entry.id, entry.kind, entry.content_id ?? null, entry.at, JSON.stringify(entry));
     const cap = entry.kind === "issue" ? 500 : 2000;
     db.prepare("DELETE FROM debug_records WHERE kind=? AND id NOT IN (SELECT id FROM debug_records WHERE kind=? ORDER BY at DESC, rowid DESC LIMIT ?)").run(entry.kind, entry.kind, cap);
