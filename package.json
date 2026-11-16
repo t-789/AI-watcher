@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server/main.js",
-    "demo": "node src/server/main.js --replay --seed --data-dir data-demo && node src/server/main.js --data-dir data-demo",
+    "demo": "node src/server/main.js --replay --seed --data-dir data-demo && node src/server/main.js --data-dir data-demo --clock dataset",
     "replay": "node src/server/main.js --replay",
     "chrome": "node scripts/start-chrome.mjs",
     "test": "node --test tests/",

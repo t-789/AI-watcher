@@ -2,25 +2,20 @@
 // 用法：zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
 
-// 验收需要真实 AI：优先用环境变量，其次从 ~/.zshrc 取（本机 DSH 进程里通常没有）。
+// key 只从已配置的环境变量读，不读取 shell 配置文件。
 // AIWATCHER_NO_KEY=1 可强制 degraded，用来验降级路径。
 function resolveKey() {
   if (process.env.AIWATCHER_NO_KEY === "1") return { key: "", from: "强制降级" };
   if (process.env.DEEPSEEK_API_KEY) return { key: process.env.DEEPSEEK_API_KEY, from: "环境变量" };
-  try {
-    const rc = readFileSync(process.env.HOME + "/.zshrc", "utf8");
-    const m = rc.match(/export\s+DEEPSEEK_API_KEY\s*=\s*(.+)/);
-    if (m) return { key: m[1].trim().replace(/^["']|["']$/g, ""), from: "~/.zshrc" };
-  } catch {}
   return { key: "", from: "未找到" };
 }
 const KEY = resolveKey();
-console.log("key 来源: " + KEY.from + (KEY.key ? " (len=" + KEY.key.length + ")" : ""));
+console.log("key 来源: " + KEY.from);
 
-const ROOT = "/Users/liuzy/Desktop/AI-watcher";
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 try { require.resolve("puppeteer-core"); } catch {
   console.error("缺少 puppeteer-core。任选其一：\n  mkdir -p ignore/temp/e2e-deps && cd ignore/temp/e2e-deps && npm i puppeteer-core\n  npm i -D puppeteer-core");
@@ -28,12 +23,8 @@ try { require.resolve("puppeteer-core"); } catch {
 }
 const puppeteer = require("puppeteer-core");
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const EXT = ROOT + "/extension";
-const PORT = 3789, CDP_PORT = 9411;
-const BASE = "http://127.0.0.1:" + PORT;
-const DATA = ROOT + "/ignore/temp/data-e2e";
-const PROFILE = ROOT + "/ignore/temp/profile-accept";
-const SHOTS = ROOT + "/ignore/temp/shots";
+const { port: PORT, cdpPort: CDP_PORT, base: BASE, dataDir: DATA, profile: PROFILE,
+  extensionDir: EXT, shots: SHOTS, runDir: RUN } = await setupE2E({ name: "accept", defaultCdpPort: 9411 });
 const results = [];
 const check = (n, ok, d = "") => { results.push({ name: n, ok, detail: d }); console.log((ok ? "PASS  " : "FAIL  ") + n + (d ? "  — " + d : "")); };
 const api = async (p) => (await fetch(BASE + p)).json();
@@ -45,15 +36,16 @@ const chromeArgs = (extra) => ["--headless=new", "--no-sandbox", "--disable-gpu"
 
 async function launch(extra) {
   const proc = spawn(CHROME, chromeArgs(extra), { stdio: ["ignore", "pipe", "pipe"] });
-  let log = ""; proc.stdout.on("data", (d) => (log += d)); proc.stderr.on("data", (d) => (log += d));
-  let ws = null;
-  for (let i = 0; i < 60; i++) {
-    try { ws = (await fetch("http://127.0.0.1:" + CDP_PORT + "/json/version").then((r) => r.json())).webSocketDebuggerUrl; if (ws) break; } catch {}
-    await sleep(300);
+  const { match } = await waitForChildOutput(proc, /DevTools listening on (ws:\/\/[^\s]+)/, { timeout: 20000 });
+  proc.stdout.resume(); proc.stderr.resume();
+  const ws = match[1];
+  try {
+    const browser = await puppeteer.connect({ browserWSEndpoint: ws, defaultViewport: null });
+    return { proc, browser };
+  } catch (error) {
+    proc.kill("SIGTERM");
+    throw error;
   }
-  if (!ws) throw new Error("Chrome CDP 未起来: " + log.slice(-300));
-  const browser = await puppeteer.connect({ browserWSEndpoint: ws, defaultViewport: null });
-  return { proc, browser };
 }
 async function installExt(browser) {
   const cdp = await browser.target().createCDPSession();
@@ -73,21 +65,14 @@ const ballOf = (page) => page.evaluate(() => {
 
 let serverProc = null, c1 = null, c2 = null, srvLog = "";
 const startServer = async () => {
-  const p = spawn(process.execPath, ["src/server/main.js", "--port", String(PORT), "--data-dir", DATA],
-    { cwd: ROOT, env: { ...process.env, DEEPSEEK_API_KEY: KEY.key }, stdio: ["ignore", "pipe", "pipe"] });
-  p.stdout.on("data", (d) => (srvLog += d)); p.stderr.on("data", (d) => (srvLog += d));
-  for (let i = 0; i < 40; i++) { try { await api("/api/status"); return p; } catch { await sleep(250); } }
-  return p;
+  return startTestServer({ port: PORT, dataDir: DATA,
+    env: { ...process.env, DEEPSEEK_API_KEY: KEY.key }, onLog: (text) => { srvLog += text; } });
 };
 
 try {
-  rmSync(PROFILE, { recursive: true, force: true });
-  rmSync(DATA, { recursive: true, force: true });
-  mkdirSync(SHOTS, { recursive: true }); mkdirSync(DATA, { recursive: true });
-
   serverProc = await startServer();
   const st = await api("/api/status");
-  check("本地服务在 3789 启动", st?.ok === true, "ai.mode=" + st?.ai?.mode + " model=" + st?.ai?.model);
+  check("本地服务在测试端口 " + PORT + " 启动", st?.ok === true && st.port === PORT, "ai.mode=" + st?.ai?.mode + " model=" + st?.ai?.model);
   check("启动日志不含 key", !/sk-|authorization|api_key/i.test(srvLog), srvLog.trim().replace(/\n/g, " | ").slice(0, 140));
 
   c1 = await launch(["--enable-unsafe-extension-debugging"]);
@@ -145,7 +130,7 @@ try {
   await fetch(BASE + "/api/pause", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paused: true }) });
   await sleep(3000);
   const prof1 = await api("/api/profile?days=7");
-  writeFileSync(ROOT + "/ignore/temp/e2e-profile.json", JSON.stringify(prof1, null, 2));
+  writeFileSync(RUN + "/e2e-profile.json", JSON.stringify(prof1, null, 2));
   check("GET /api/profile 返回真实快照", !!prof1?.window && prof1.data_mode === "real",
     "data_mode=" + prof1?.data_mode + " exposures=" + prof1?.window?.exposure_count + " actions=" + prof1?.window?.action_count + " alerts=" + prof1?.alerts?.length);
   check("三画像结构齐备（P 可用 / G 存在 / U 有结论或显式门槛原因）",
@@ -192,7 +177,7 @@ try {
   check("冷启动+服务未启动：悬浮球降级而不是崩掉", !!off && (off.offline === "1" || /未启动/.test(off.text)), JSON.stringify(off) + " id=" + inst2.id);
   await p2.screenshot({ path: SHOTS + "/b4-offline.png" });
 
-  writeFileSync(ROOT + "/ignore/temp/e2e-report.json", JSON.stringify({ results, page_errors: errors, server_log: srvLog, drawer_head: drawer.slice(0, 2500), ai_before: before, ai_after: after }, null, 2));
+  writeFileSync(RUN + "/e2e-report.json", JSON.stringify({ results, page_errors: errors, server_log: srvLog, drawer_head: drawer.slice(0, 2500), ai_before: before, ai_after: after }, null, 2));
 } catch (e) {
   check("harness 未崩溃", false, String((e && e.stack) || e).slice(0, 400));
 } finally {

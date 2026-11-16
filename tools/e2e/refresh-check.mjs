@@ -1,30 +1,28 @@
 // 验收 UI 刷新策略：打字不被清空 / 数据没变不重绘 / 重绘不打断状态 / 手动刷新可用
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-const ROOT = "/Users/liuzy/Desktop/AI-watcher";
+import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 const puppeteer = require("puppeteer-core");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BASE = "http://127.0.0.1:3789", CDP = 9414;
-const DATA = ROOT + "/ignore/temp/data-refresh", PROFILE = ROOT + "/ignore/temp/profile-refresh";
+const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
+  extensionDir: EXT } = await setupE2E({ name: "refresh", defaultCdpPort: 9414 });
 const res = [];
 const check = (n, ok, d = "") => { res.push({ n, ok }); console.log((ok ? "PASS  " : "FAIL  ") + n + (d ? "  — " + d : "")); };
 const api = async (p) => (await fetch(BASE + p)).json();
 
-rmSync(DATA, { recursive: true, force: true }); rmSync(PROFILE, { recursive: true, force: true });
-mkdirSync(DATA, { recursive: true });
-const srv = spawn(process.execPath, ["src/server/main.js", "--port", "3789", "--data-dir", DATA], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
-for (let i = 0; i < 40; i++) { try { await api("/api/status"); break; } catch { await sleep(250); } }
-const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-breakpad", "--disable-crash-reporter",
+const srv = await startTestServer({ port: PORT, dataDir: DATA });
+let chrome = null, browser = null;
+try {
+chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-breakpad", "--disable-crash-reporter",
   "--disable-dev-shm-usage", "--no-first-run", "--window-size=1440,900", "--remote-debugging-port=" + CDP,
   "--user-data-dir=" + PROFILE, "--enable-unsafe-extension-debugging", "about:blank"], { stdio: ["ignore", "pipe", "pipe"] });
-let ws = null;
-for (let i = 0; i < 60; i++) { try { ws = (await fetch("http://127.0.0.1:" + CDP + "/json/version").then(r => r.json())).webSocketDebuggerUrl; if (ws) break; } catch {} await sleep(300); }
-const browser = await puppeteer.connect({ browserWSEndpoint: ws, defaultViewport: null });
+const { match } = await waitForChildOutput(chrome, /DevTools listening on (ws:\/\/[^\s]+)/, { timeout: 20000 });
+chrome.stdout.resume(); chrome.stderr.resume();
+browser = await puppeteer.connect({ browserWSEndpoint: match[1], defaultViewport: null });
 const cdp = await browser.target().createCDPSession();
-await cdp.send("Extensions.loadUnpacked", { path: ROOT + "/extension" });
+await cdp.send("Extensions.loadUnpacked", { path: EXT });
 await sleep(1500);
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
@@ -104,7 +102,9 @@ const afterC = await inputState();
 check("C 手动刷新后草稿不被清空", afterC.value === "游戏引擎", "value=" + JSON.stringify(afterC.value));
 check("C 手动刷新后焦点仍在输入框", afterC.focused === true, "focused=" + afterC.focused);
 
-await browser.close(); chrome.kill("SIGTERM"); srv.kill("SIGTERM"); await sleep(400);
 const bad = res.filter(r => !r.ok);
 console.log("\n=== " + (res.length - bad.length) + "/" + res.length + " 通过" + (bad.length ? " · 失败：" + bad.map(b => b.n).join(" / ") : ""));
-process.exit(bad.length ? 1 : 0);
+process.exitCode = bad.length ? 1 : 0;
+} finally {
+  try { await browser?.close(); } finally { chrome?.kill("SIGTERM"); srv.kill("SIGTERM"); }
+}

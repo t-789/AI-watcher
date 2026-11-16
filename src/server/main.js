@@ -8,6 +8,7 @@ import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
 import { createSearch, createSearchChain } from "./search.js";
+import { createClock } from "./clock.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -18,6 +19,7 @@ const USAGE = [
   "用法: node src/server/main.js [选项]",
   "  --port <n>        监听端口（默认 3789）",
   "  --data-dir <path> 数据目录（默认 <repo>/data）",
+  "  --clock <mode>    real（默认，真实时钟）或 dataset（冻结在启动时数据末尾，仅供演示）",
   "  --replay          读 fixtures/replay-14d.jsonl 灌入独立 replay.db 并打印文本报告",
   "  --seed            与 --replay 合用：灌进服务同款 aiwatcher.db（悬浮窗可直接读），默认先清空既有记录",
   "  --append          与 --seed 合用：保留既有记录并追加，不清空",
@@ -54,7 +56,7 @@ if (args.replay) {
     append: args.append,
   });
 } else {
-  await runServer({ dataDir, port });
+  await runServer({ dataDir, port, clockMode: args.clock });
 }
 
 async function loadCore() {
@@ -65,42 +67,18 @@ async function loadCore() {
   }
 }
 
-// 窗口基准 now = max(真实时钟, 最后一条记录时间)。
-// 理由（规划书 §6.3）：回放/演示数据的时间戳可能晚于程序运行当天，用真实时钟会把它们全部排除在
-// [now-days, now) 之外，画像变成空的。数据比现在旧时 max 取真实时钟，行为与 Date.now() 完全一致。
-// 启动日志第 5 行：让人一眼看出窗口基准是"今天"还是"数据末尾"。
-function describeClock(clockNow, realNow) {
-  const iso = new Date(clockNow).toISOString();
-  if (clockNow > realNow) return "now: " + iso + " (virtual, +" + ((clockNow - realNow) / 86400000).toFixed(1) + "d)";
-  return "now: " + iso + " (real)";
-}
-
-function makeDatasetClock(store, realNow = () => Date.now()) {
-  let signature = null;
-  let latest = 0;
-  return {
-    now() {
-      const counts = store.stats().counts;
-      const next = counts.items + "|" + counts.exposures + "|" + counts.actions;
-      if (next !== signature) {
-        const ts = latestTimestamp(store.getItems(), store.getExposures(), store.getActions());
-        latest = Number.isFinite(ts) ? ts : 0;
-        signature = next;
-      }
-      return Math.max(realNow(), latest);
-    },
-  };
-}
-
-async function runServer({ dataDir: dir, port: listenPort }) {
+async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const store = createStore({ file: join(dir, "aiwatcher.db"), profileId: constants.PROFILE_ID });
+  const clock = createClock({
+    mode: clockMode,
+    latest: clockMode === "dataset" ? latestTimestamp(store.getItems(), store.getExposures(), store.getActions()) : null,
+  });
   const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl") });
   const labeler = createLabeler({
     store,
     ai,
     log: (...parts) => console.error(...parts),
   });
-  const clock = makeDatasetClock(store);
   // 检索：SEARCH_PROVIDER=auto(默认)|bocha|searxng|none。
   //   auto：设置了 BOCHA_API_KEY → 博查为主、本机 SearXNG 兜底（两边覆盖互补）；没设 → 只用 SearXNG。
   //   SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY。各服务商的缓存与额度分开存，互不混算。
@@ -144,7 +122,7 @@ async function runServer({ dataDir: dir, port: listenPort }) {
   console.log("data: " + dir);
   console.log("ai.mode: " + ai.mode);
   console.log("model: " + ai.model);
-  console.log(describeClock(clock.now(), Date.now()));
+  console.log("now: " + new Date(clock.now()).toISOString() + " (" + (clock.mode === "dataset" ? "dataset, frozen" : "real") + ")");
 
   const shutdown = () => {
     server.close(() => {
@@ -200,7 +178,8 @@ async function runReplay({ dataDir: dir, fixtures, analyze: analyzeFn, windowDay
   const exposures = store.getExposures();
   const actions = store.getActions();
   const goal = store.getGoal();
-  const now = latestTimestamp(items, exposures, actions) ?? Date.now();
+  const latest = latestTimestamp(items, exposures, actions);
+  const now = Number.isFinite(latest) ? latest + 1 : Date.now();
 
   const lines = [];
   lines.push("=== AI Watcher replay report ===");
@@ -233,16 +212,9 @@ async function runReplay({ dataDir: dir, fixtures, analyze: analyzeFn, windowDay
   }
   console.log(lines.join("\n"));
 
-  // 数据时间戳晚于本机时钟时，服务会以虚拟时钟运行——这件事必须让用户看见，不能只写在文档里。
+  // seed 只灌数据；后续服务是否冻结时间由显式参数决定，不依赖运行日期。
   if (seed) {
-    const realNow = Date.now();
-    const latest = latestTimestamp(items, exposures, actions);
-    if (Number.isFinite(latest) && latest > realNow) {
-      console.log(
-        "提示：合成数据比本机时钟晚 " + ((latest - realNow) / 86400000).toFixed(1) +
-          " 天，服务将以虚拟时钟运行；演示请用独立 --data-dir，避免与真实观察混在一个库里",
-      );
-    }
+    console.log("提示：演示服务请加 --clock dataset，将窗口冻结在数据末尾；默认 real 使用真实时钟。请使用独立 --data-dir，避免混入真实观察。");
   }
   store.close();
 }
@@ -392,13 +364,22 @@ function formatTime(ms) {
 }
 
 function parseArgs(argv) {
-  const out = { port: null, dataDir: null, replay: false, fixtures: null, help: false, seed: false, append: false };
+  const out = { port: null, dataDir: null, clock: "real", replay: false, fixtures: null, help: false, seed: false, append: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--port") out.port = Number(argv[++index]);
     else if (arg.startsWith("--port=")) out.port = Number(arg.slice(7));
     else if (arg === "--data-dir") out.dataDir = argv[++index];
     else if (arg.startsWith("--data-dir=")) out.dataDir = arg.slice(11);
+    else if (arg === "--clock") {
+      const value = argv[index + 1];
+      if (value == null || value.startsWith("--")) {
+        console.error("--clock 只支持 real 或 dataset");
+        process.exit(1);
+      }
+      out.clock = argv[++index];
+    }
+    else if (arg.startsWith("--clock=")) out.clock = arg.slice(8);
     else if (arg === "--replay") out.replay = true;
     else if (arg === "--seed") out.seed = true;
     else if (arg === "--append") out.append = true;
@@ -413,6 +394,10 @@ function parseArgs(argv) {
   }
   if (out.port != null && !Number.isInteger(out.port)) {
     console.error("--port 必须是整数");
+    process.exit(1);
+  }
+  if (!["real", "dataset"].includes(out.clock)) {
+    console.error("--clock 只支持 real 或 dataset");
     process.exit(1);
   }
   if (out.seed && !out.replay) {

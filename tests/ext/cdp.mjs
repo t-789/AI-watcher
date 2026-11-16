@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+import { assertPortAvailable, waitForChildOutput } from "../../tools/e2e/harness.mjs";
 
 export const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -11,9 +12,11 @@ export async function launch({ profile, port, headless = false, extensionDirs = 
   const root = process.env.AIWATCHER_ROOT || process.cwd();
   const { default: puppeteer } = await import(root + "/ignore/temp/e2e-deps/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js");
 
-  fs.rmSync(profile, { recursive: true, force: true });
+  await assertPortAvailable(port);
+  // 复用旧 profile 可能带登录状态；调用者必须传入全新目录。
+  if (fs.existsSync(profile) && fs.readdirSync(profile).length) throw new Error("拒绝复用非空浏览器 profile：" + profile);
   fs.mkdirSync(profile, { recursive: true });
-  const logFd = fs.openSync(profile + "-chrome.log", "w");
+  const log = fs.createWriteStream(profile + "-chrome.log");
   const proc = spawn(CHROME, [
     headless ? "--headless=new" : "--window-size=1440,900",
     "--no-first-run", "--no-default-browser-check", "--no-sandbox",
@@ -22,21 +25,14 @@ export async function launch({ profile, port, headless = false, extensionDirs = 
     "--remote-debugging-port=" + port,
     "--user-data-dir=" + profile,
     "about:blank",
-  ], { stdio: ["ignore", logFd, logFd] });
+  ], { stdio: ["ignore", "pipe", "pipe"] });
+  proc.stdout.pipe(log, { end: false }); proc.stderr.pipe(log, { end: false });
+  proc.once("close", () => log.end());
+  const { match } = await waitForChildOutput(proc, /DevTools listening on (ws:\/\/[^\s]+)/, { timeout: 30000 });
 
-  let version = null;
-  for (let i = 0; i < 150; i++) {
-    try {
-      version = await (await fetch("http://127.0.0.1:" + port + "/json/version")).json();
-      break;
-    } catch {
-      await sleep(200);
-    }
-  }
-  if (!version) throw new Error("CDP 端口 " + port + " 没起来");
-
+  try {
   const browser = await puppeteer.connect({
-    browserWSEndpoint: version.webSocketDebuggerUrl,
+    browserWSEndpoint: match[1],
     defaultViewport: { width: 1440, height: 900 },
   });
 
@@ -67,6 +63,10 @@ export async function launch({ profile, port, headless = false, extensionDirs = 
       }
     },
   };
+  } catch (error) {
+    proc.kill("SIGTERM");
+    throw error;
+  }
 }
 
 /** 真实鼠标点击：CDP Input 域派发，事件是 trusted 的，和用户点击走同一条路径。 */

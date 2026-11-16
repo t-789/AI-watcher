@@ -53,10 +53,12 @@ API：`/api/status | ingest | profile | goal | feedback | pause | export | reset
 3. **AI 不做判断，代码做判断**：统计、窗口、阈值、排序都由确定性代码完成；AI 只做标注草稿与文字表达。AI 输出逐字段校验，非法字段丢弃、绝不补编；只允许引用传入的 id，不得编造链接、标题、引文。降级结果**不写缓存**、不冒充 AI 结果。
 4. **确定性**：同一 JSONL + goal + now → `buildSnapshot` 逐字节一致（`tests/core/determinism.test.js`）。`fixtures/replay-14d.jsonl` 由固定种子生成，不得漂移；`generate.js` 已与目标解析解耦，**不要接回去**。
 5. **口径**（详见 HANDOVER §4）：P 只算 `home`/`video_related`，搜索页另计；曝光按 `(session, page_context, canonical url)` 去重；视频页 `page` 只补元信息不算曝光；`open`+`watch` 同一内容合并为 1 个行为样本，`minBehavior=10`，样本不足时界面写"缺多少"而不是硬给数字；阈值是**演示校准值**，界面原样披露。
-6. **合成数据标 `origin="synthetic"`**，演示库 `data-demo/` 与真实库 `data/` 不混用；`--seed` 会清空目标库。
+6. **合成数据标 `origin="synthetic"`**，演示库 `data-demo/` 与真实库 `data/` 不混用；`--seed` 会清空目标库。`npm run demo` 显式使用 `--clock dataset` 冻结在数据末尾，真实使用默认 `--clock real`。
 7. **扩展约束**（`tools/check-extension.mjs`）：fetch 只在 background 且带超时；链接必须带标题；首屏不显示指标数字；搜索地址一律由服务端给，扩展里不硬编码。改 `overlay.js` 后先 `node --check`，CSS 写错会让整个悬浮球不渲染。
 8. **隐私**：key 只从环境变量读，绝不进日志/响应/文件；发给模型的只有标题、简介前 300 字、UP 主、前 3 条评论、时长（断言抽取时加已显示的字幕句；核验时还会把**检索到的公开网页的标题与摘要**连同断言发给模型）。
 9. **账号纪律**：自动化脚本（`tools/e2e/*`、`npm run chrome`）只用 `ignore/temp/profile-*` 下的独立未登录 profile，绝不在登录了真实账号的浏览器里跑；用真实账号时只人工浏览（见 `docs/COMPLIANCE.md` §4）。
+
+2026-11-16 补充：验收脚本现统一走 `tools/e2e/harness.mjs`，每次在 `ignore/temp/e2e-…/` 创建新数据、未登录 profile 和指向测试端口的扩展副本。默认 3790（verify-check 为 3791），可设 `E2E_PORT` / `E2E_CDP_PORT`；占用端口直接拒绝。人工评测入口 `node tools/prepare-test.mjs`，工作表见 `docs/MANUAL-EVALUATION.md`。后续跨代理规范见根目录 `AGENTS.md`。
 
 ## 改代码的习惯
 

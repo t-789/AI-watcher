@@ -6,20 +6,16 @@
 // 注意：--mode=real 的 behavior.available 受 src/core 的 THRESHOLDS.minBehavior(=10) 约束；
 // open 与 watch 同一会话同一内容会合并成 1 个行为样本，所以"点一条视频"必然只得到 1 个样本，
 // 单个会话的 demo 里 behavior_cmp.D 会是 null（这是"证据不足不下结论"，不是采集缺失）。
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { clickElement, launch } from "./cdp.mjs";
+import { ROOT, setupE2E, startTestServer } from "../../tools/e2e/harness.mjs";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 process.env.AIWATCHER_ROOT = ROOT;
-const PORT = 3789;
-const BASE = "http://127.0.0.1:" + PORT;
-const TMP = path.join(ROOT, "ignore/temp");
-const SHOTS = path.join(TMP, "shots");
-const PROFILE = path.join(TMP, "profile-behavior");
+const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
+  extensionDir: EXT, shots: SHOTS, runDir: TMP } = await setupE2E({ name: "behavior-ext", defaultCdpPort: 9480 });
 const mode = (process.argv.find((a) => a.startsWith("--mode=")) || "--mode=fake").split("=")[1];
 const KEYWORDS = ["游戏", "攻略", "评测", "AI", "人工智能", "电影", "学习", "考研", "科技", "数码", "动画", "音乐", "科普", "体育", "新闻", "手机"];
 
@@ -70,24 +66,15 @@ function fakeServer() {
     }
     return { ok: true };
   });
-  return new Promise((resolve) => server.listen(PORT, "127.0.0.1", resolve));
+  return new Promise((resolve, reject) => { server.once("error", reject); server.listen(PORT, "127.0.0.1", resolve); });
 }
 
 async function realServer() {
-  const dataDir = path.join(TMP, "data-behavior");
-  fs.rmSync(dataDir, { recursive: true, force: true });
   const env = { ...process.env };
   delete env.DEEPSEEK_API_KEY;
-  server = spawn(process.execPath, ["src/server/main.js", "--port", String(PORT), "--data-dir", dataDir], { cwd: ROOT, env, stdio: "ignore" });
-  for (let i = 0; i < 60; i++) {
-    try {
-      if ((await fetch(BASE + "/api/status")).ok) return;
-    } catch {
-      /* 等启动 */
-    }
-    await sleep(250);
-  }
-  throw new Error("本地服务未启动");
+  delete env.BOCHA_API_KEY;
+  env.SEARCH_PROVIDER = "none";
+  server = await startTestServer({ port: PORT, dataDir: DATA, env });
 }
 
 try {
@@ -95,7 +82,7 @@ try {
   if (mode === "fake" || mode === "search") await fakeServer();
   else await realServer();
 
-  h = await launch({ profile: PROFILE, port: 9480, headless: false, extensionDirs: [path.join(ROOT, "extension")] });
+  h = await launch({ profile: PROFILE, port: CDP, headless: false, extensionDirs: [EXT] });
   const page = h.page;
   check("扩展通过 Extensions.loadUnpacked 装载", !!h.ids[0], "id=" + h.ids[0]);
 

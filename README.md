@@ -43,7 +43,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 打开 B 站，点悬浮球，抽屉里就是一份**完整**的画像（315 次曝光 / 56 条内容 / 熵 0.386 / 重复率 82% / 单一来源 73% / 5 条提醒）。界面会明确标 `data_mode = synthetic`，不会拿合成数据冒充真实观察。
 
-> 演示库（`data-demo/`）和真实库（`data/`）分开：在演示库里刷真实视频会把两种数据混在一起，`data_mode` 会变成 `mixed`。
+> 演示库（`data-demo/`）和真实库（`data/`）分开。`npm run demo` 使用 `--clock dataset`，把统计时间冻结在启动时的数据末尾，固定数据不会随日历过期；该模式只供演示，真实采集使用默认的 `--clock real`。演示仍使用默认 3789 端口，须先停下自己启动的真实服务；自动自验请使用下文独立测试环境。
 
 ## 悬浮球里有什么
 
@@ -74,13 +74,19 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 | `npm run demo` | 灌合成回放数据到 `data-demo/` 并起服务（断网/无 key 可演示） |
 | `npm run replay` | 只跑回放：打印窗口、主题分布、熵、重复率、来源集中度、触发的提醒清单 |
 | `npm run chrome` | 用独立 profile 启动一个装好本扩展的 Chrome |
-| `npm test` | 全部单测（196 条：core 103 / server 88 / ext 5） |
+| `npm test` | 全部单测（2026-11-16：382/382） |
 | `npm run check` | 单测 + 扩展静态检查（manifest / 单一事实来源 / fetch 只在 background） |
 | `npm run accept` | 真机端到端验收：装扩展 → 真 B 站 → 悬浮球/抽屉/画像 → 停机降级（需 puppeteer-core：`mkdir -p ignore/temp/e2e-deps && cd ignore/temp/e2e-deps && npm i puppeteer-core`，或 `npm i -D puppeteer-core`） |
 | `node tools/e2e/behavior-session.mjs` | 行为门槛补证：连续点开 10 个视频，验证 `behavior.available` 与 `D(U,P)` 真的能算出来 |
 | `node tools/e2e/refresh-check.mjs` | 刷新策略验收：打字后等 25 秒输入不丢、数据没变不重绘、重绘保住展开态与滚动、手动刷新保草稿 |
 
-服务端参数：`--port`、`--data-dir`、`--replay`、`--seed`（配 `--replay`，灌进服务同款库）、`--append`、`--fixtures`。
+服务端参数：`--port`、`--data-dir`、`--clock real|dataset`、`--replay`、`--seed`（配 `--replay`，灌进服务同款库）、`--append`、`--fixtures`。
+
+### 隔离验收与人工评测
+
+`acceptance`、`behavior-session`、`refresh-check` 和 `tests/ext/behavior-e2e.mjs` 默认使用 3790；核验静态页验收默认 3791。它们每次在 `ignore/temp/e2e-…/` 下生成全新的数据库目录、未登录 profile 和扩展副本，副本的后台地址及 manifest 权限同步改到测试端口。设置 `E2E_PORT=3795` 可换端口，`E2E_CDP_PORT` 可换调试端口；端口被占用会直接退出，不接管已有服务。原扩展仍连接真实环境 3789。
+
+人工测试先运行 `node tools/prepare-test.mjs`，按输出启动隔离服务并手动加载测试扩展。选样、判分、记录表和汇总口径见 [人工评测工作文档](docs/MANUAL-EVALUATION.md)。`node tools/e2e/isolation-check.mjs` 是仅访问本机的扩展连接验收，不调用 AI/检索。
 
 检索（仅核验用，可选）的环境变量：`SEARCH_PROVIDER=auto|bocha|searxng|none`（默认 `auto`：设了 `BOCHA_API_KEY` 就**博查为主、本机 SearXNG 兜底**，没设就只用 SearXNG）、`SEARXNG_URL`（默认 `http://127.0.0.1:8888`）、`BOCHA_API_KEY`。SearXNG 的本机部署方法与注意事项见 `docs/IDEAS.md` §3.1。
 

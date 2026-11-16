@@ -26,15 +26,17 @@ const FIXTURE_COUNTS = (() => {
 })();
 
 const TOTAL_FIXTURE = FIXTURE_COUNTS.items + FIXTURE_COUNTS.exposures + FIXTURE_COUNTS.actions;
+const FIXTURE_END = Math.max(...readFileSync(FIXTURES, "utf8").trim().split("\n")
+  .map((line) => JSON.parse(line)).flatMap((r) => [r.fetched_at, r.published_at, r.exposed_at, r.occurred_at]).filter(Number.isFinite)) + 1;
 
 // 子进程环境：明确去掉 key，保证测试不触网、不受开发机 key 影响。
 function childEnv() {
   const env = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (key === "DEEPSEEK_API_KEY") continue;
+    if (key === "DEEPSEEK_API_KEY" || key === "BOCHA_API_KEY") continue;
     env[key] = value;
   }
-  return env;
+  return { ...env, SEARCH_PROVIDER: "none" };
 }
 
 function runCli(args) {
@@ -177,7 +179,7 @@ test("灌完后服务能直接读到演示画像（窗口锚在数据末尾，�
   const dir = tempDir("seed-serve");
   try {
     await runCli(["--replay", "--seed", "--data-dir", dir]);
-    const child = spawn(process.execPath, [MAIN, "--port", "0", "--data-dir", dir], { cwd: ROOT, env: childEnv() });
+    const child = spawn(process.execPath, [MAIN, "--port", "0", "--data-dir", dir, "--clock", "dataset"], { cwd: ROOT, env: childEnv() });
     let stdout = "";
     child.stdout.on("data", (chunk) => (stdout += chunk));
     let port = null;
@@ -191,7 +193,9 @@ test("灌完后服务能直接读到演示画像（窗口锚在数据末尾，�
       const profile = await fetch("http://127.0.0.1:" + port + "/api/profile?days=7").then((r) => r.json());
       assert.equal(profile.data_mode, "synthetic");
       assert.ok(profile.window.exposure_count > 280, "演示窗口应有完整曝光量，实际 " + profile.window.exposure_count);
-      assert.ok(profile.window.end > Date.now(), "窗口应锚在数据末尾（合成数据晚于真实时钟）");
+      assert.equal(profile.window.end, FIXTURE_END, "窗口冻结在数据末尾，与当前日期无关");
+      const again = await fetch("http://127.0.0.1:" + port + "/api/profile?days=7").then((r) => r.json());
+      assert.equal(again.window.end, FIXTURE_END);
       assert.ok(Array.isArray(profile.alerts) && profile.alerts.length >= 3);
       assert.ok(typeof profile.ai?.narrative === "string" && profile.ai.narrative.length > 0);
     } finally {
@@ -218,14 +222,14 @@ async function readStartupLog(args) {
   return out;
 }
 
-test("启动日志第 5 行标注虚拟时钟（数据时间戳晚于本机时钟）", async () => {
+test("启动日志第 5 行明确标注冻结的数据时钟", async () => {
   const dir = tempDir("clock-virtual");
   try {
     await runCli(["--replay", "--seed", "--data-dir", dir]);
-    const log = await readStartupLog(["--port", "0", "--data-dir", dir]);
+    const log = await readStartupLog(["--port", "0", "--data-dir", dir, "--clock=dataset"]);
     const lines = log.split("\n").filter((line) => line.trim());
     assert.equal(lines.length, 5, "启动日志应正好 5 行：" + JSON.stringify(lines));
-    assert.match(lines[4], /^now: \d{4}-\d{2}-\d{2}T[\d:.]+Z \(virtual, \+\d+\.\dd\)$/, "第 5 行：" + lines[4]);
+    assert.equal(lines[4], "now: " + new Date(FIXTURE_END).toISOString() + " (dataset, frozen)");
     assert.doesNotMatch(log, /sk-|authorization|api_key/i, "启动日志不得含 key");
   } finally {
     cleanup(dir);
@@ -245,14 +249,14 @@ test("启动日志第 5 行标注真实时钟（空库）", async () => {
   }
 });
 
-test("--seed 在合成数据晚于本机时钟时打印虚拟时钟提示", async () => {
+test("--seed 总是提示显式选择演示时钟，不依赖运行日期", async () => {
   const dir = tempDir("seed-hint");
   try {
     const result = await runCli(["--replay", "--seed", "--data-dir", dir]);
     assert.equal(result.code, 0, result.stderr);
     const hint = result.stdout.split("\n").find((line) => line.startsWith("提示："));
-    assert.ok(hint, "应打印虚拟时钟提示：" + result.stdout.slice(0, 200));
-    assert.match(hint, /^提示：合成数据比本机时钟晚 \d+\.\d 天，服务将以虚拟时钟运行；演示请用独立 --data-dir，避免与真实观察混在一个库里$/);
+    assert.ok(hint, "应打印演示时钟提示：" + result.stdout.slice(0, 200));
+    assert.match(hint, /--clock dataset.*默认 real.*独立 --data-dir/);
     // 提示必须在报告之后
     assert.ok(result.stdout.indexOf("提示：") > result.stdout.indexOf("=== AI Watcher replay report ==="));
   } finally {
@@ -260,7 +264,7 @@ test("--seed 在合成数据晚于本机时钟时打印虚拟时钟提示", asyn
   }
 });
 
-test("数据早于本机时钟时不打印提示，且服务用真实时钟", async () => {
+test("旧数据既可用默认真实时钟，也可显式冻结在 2020 年", async () => {
   const dir = tempDir("seed-old");
   try {
     const fixtures = join(dir, "old.jsonl");
@@ -275,11 +279,30 @@ test("数据早于本机时钟时不打印提示，且服务用真实时钟", as
     );
     const result = await runCli(["--replay", "--seed", "--fixtures", fixtures, "--data-dir", dir]);
     assert.equal(result.code, 0, result.stderr);
-    assert.doesNotMatch(result.stdout, /提示：合成数据比本机时钟晚/);
+    assert.match(result.stdout, /--clock dataset/);
 
     const log = await readStartupLog(["--port", "0", "--data-dir", dir]);
     const lines = log.split("\n").filter((line) => line.trim());
     assert.match(lines[4], /\(real\)$/, "第 5 行：" + lines[4]);
+    const frozen = await readStartupLog(["--port", "0", "--data-dir", dir, "--clock", "dataset"]);
+    assert.ok(frozen.includes("now: " + new Date(old + 1).toISOString() + " (dataset, frozen)"));
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("CLI 拒绝无效时钟与空库演示模式", async () => {
+  const dir = tempDir("clock-invalid");
+  try {
+    for (const args of [["--clock", "auto"], ["--clock"]]) {
+      const result = await runCli([...args, "--data-dir", dir]);
+      assert.equal(result.code, 1);
+      assert.match(result.stderr, /--clock 只支持/);
+    }
+    const empty = await runCli(["--port", "0", "--data-dir", dir, "--clock", "dataset"]);
+    assert.notEqual(empty.code, 0);
+    assert.match(empty.stderr, /请先/);
+    assert.doesNotMatch(empty.stdout, /port:/);
   } finally {
     cleanup(dir);
   }

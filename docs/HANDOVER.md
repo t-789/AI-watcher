@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-11-16 接手修复与继续点
+
+- 时钟：默认 `--clock real` 使用系统时间；新增 `--clock dataset` 冻结于启动时数据末尾 +1ms，`npm run demo` 已接入。不再按数据是否晚于今天自动切换。CLI 与回放边界的回归测试已补，fixture 未改动。
+- 验收隔离：`tools/e2e/harness.mjs` 统一新建数据库、profile 和扩展副本，后台地址和 manifest 权限同步替换到 3790+；拒绝真实端口和已占用端口，只等待本次子进程就绪。acceptance、behavior-session、refresh-check、behavior-e2e、verify-check 已接入。AI key 只读环境变量。
+- 人工评测：`docs/MANUAL-EVALUATION.md` 已写，`node tools/prepare-test.mjs` 可准备人工测试扩展和空目录。
+- 已运行完整 `npm run check`：**382/382 单测、18/18 静态检查通过**；首次沙箱内监听 EPERM 后，获准在沙箱外完成检查。日志 `/private/tmp/ai-watcher-fixes-check.log`。
+- 仅本机 Chrome 隔离验收 **已通过**：`node tools/e2e/isolation-check.mjs` 实际加载 MV3 扩展，通过 runtime 消息访问真实 background，确认只连 3792、空测试库、AI 降级；未访问 B 站或调用 AI/检索。报告 `ignore/temp/e2e-isolation-lvF8ZE/isolation-report.json`。此前 `ERR_BLOCKED_BY_CLIENT` 的原因是 Puppeteer 默认加入 `--disable-extensions`，已用 `enableExtensions: true` 修正测试启动选项。测试完成已关闭临时浏览器与服务。真实 B 站采集链路仍需人工评测。
+- 原接手报告保留初次审阅的历史失败结果；本节为修复后的进度。
+
 ## 1. 一句话现状
 
 一个能在**真实 B 站**上跑通的功能 demo：用户刷视频时，扩展采集"屏幕上看得见的内容"，本地服务做确定性统计 + DeepSeek 打标，右下角悬浮球点开就是**三画像对照**（平台给的 / 你点的 / 你写的目标）＋六条证据式提醒 ＋ 一组"可以点开看看"的推荐。
@@ -96,7 +105,7 @@ zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 1. **`extension/extract.js` 是软链接**指向 `src/adapters/bilibili/extract.js`（DOM 规则只有一份）。macOS/Linux 正常，Windows clone 会断链。
 2. **合成日志生成器已与目标解析解耦**：`generate.js` 自带冻结的目标向量。以后可以放心改目标算法，不会带偏 `fixtures/`（这个坑踩过一次，两个 determinism 测试红）。
 3. **`--seed` 会清空服务同款库**（默认行为，会打印清了多少条）；`--append` 才追加。演示库务必独立 `--data-dir`。
-4. **虚拟时钟**：合成数据时间戳晚于本机时钟时，服务用 `now = max(真实时钟, 最后一条记录时间)`，启动日志第 5 行会标 `(virtual, +12.9d)`。真实数据不受影响。
+4. **时钟（2026-11-16 更新）**：默认 `--clock real` 使用系统时间。演示显式指定 `--clock dataset`，冻结在启动时数据末尾 +1ms，包含半开窗口的最后一条记录；启动日志标 `(dataset, frozen)`。空库不能启用 dataset，需先在独立目录灌数据。冻结模式不适合持续采集。
 5. **建议 schema 在演进**：`topic / basis / evidence[{content_id,title,url,count}] / search{keyword,url}` 是后来加的（只增），扩展里不得硬编码搜索地址（地址一律由服务端给）。
 
 ## 8. 下一步：内容可信度核验（只叙述）

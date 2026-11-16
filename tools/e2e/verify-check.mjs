@@ -4,11 +4,11 @@
 // 用法：node tools/e2e/verify-check.mjs
 import http from "node:http";
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+import { ROOT, setupE2E } from "./harness.mjs";
 
-const ROOT = "/Users/liuzy/Desktop/AI-watcher";
-const PORT = 3791;
+const { port: PORT, profile: PROFILE, runDir: RUN } = await setupE2E({ name: "verify", defaultPort: 3791 });
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 let puppeteer;
 try {
@@ -18,7 +18,6 @@ try {
   process.exit(2);
 }
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const PROFILE = ROOT + "/ignore/temp/profile-verify";
 const PANEL = readFileSync(ROOT + "/extension/content/verify-panel.js", "utf8");
 const { VERIFY } = await import(ROOT + "/src/core/constants.js");
 
@@ -78,11 +77,15 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   res.end(page(current));
 });
-await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
+await new Promise((r, reject) => { server.once("error", reject); server.listen(PORT, "127.0.0.1", r); });
 
-rmSync(PROFILE, { recursive: true, force: true });
-mkdirSync(PROFILE, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", userDataDir: PROFILE, args: ["--no-first-run", "--lang=zh-CN"] });
+let browser;
+try {
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", userDataDir: PROFILE, args: ["--no-first-run", "--lang=zh-CN"] });
+} catch (error) {
+  server.close();
+  throw error;
+}
 
 const results = [];
 function check(name, ok, detail) {
@@ -164,7 +167,7 @@ try {
 } finally {
   await browser.close();
   server.close();
-  writeFileSync(ROOT + "/ignore/temp/verify-check-report.json", JSON.stringify(results, null, 2));
+  writeFileSync(RUN + "/verify-check-report.json", JSON.stringify(results, null, 2));
 }
 
 const failed = results.filter((r) => !r.ok);
