@@ -183,7 +183,7 @@ test("agent：改写预算每条 1 次，用完即停；模型调用失败如实
   assert.equal(h.store.getVerifications(ID1)[0].search_notes.stop_reason, "model_unavailable");
 });
 
-test("agent：每轮外部请求上限 6 次，超出的断言不再检索", async () => {
+test("agent：每轮最多核 3 条断言，且外部请求不超过 6 次", async () => {
   const claims = [0, 1, 2, 3].map((i) => plannedClaim({
     text: "第" + i + "条原生刷新率提高到了180Hz", query: "小米电视S Pro 180Hz 第" + i + "条",
     context: { entity: "小米电视S Pro", qualifiers: [], title: "小米电视S Pro评测", lines: [] },
@@ -192,11 +192,12 @@ test("agent：每轮外部请求上限 6 次，超出的断言不再检索", asy
   const search = fakeSearch(() => none("q"));
   const ai = fakeAI({ claims, refine: () => ({ action: "search", query: "小米电视S Pro 180Hz 改查", reason: "x", degraded: false }) });
   const h = await run({ ai, search });
-  assert.equal(search.queries.length, 6, "6 次之后不再发起任何外部请求");
+  // 每轮最终核验上限 3 条（第四条候选不进入核验），每条最多 2 次外部请求 → 上限正好 6
+  assert.equal(h.out.last_round.claim_count, 3);
+  assert.ok(search.queries.length <= 6, "外部请求不超过 6 次，实际 " + search.queries.length);
   const round = h.out.last_round;
-  assert.equal(round.requests.external, 6);
-  assert.equal(round.gaps.length, 4);
-  assert.equal(round.gaps[3].stop_reason, "over_budget");
+  assert.ok(round.requests.external <= 6);
+  assert.equal(round.gaps.length, 3);
 });
 
 test("agent：总期限到了就不再发起新请求，轮次记失败而不是核验成功", async () => {

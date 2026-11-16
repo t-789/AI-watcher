@@ -68,24 +68,36 @@ export function createVerifier(deps = {}) {
       const keys = new Set(rounds.at(-1)?.input_keys ?? []);
       pending = all.filter((s) => keys.has(segmentKey(s)));
     }
+    // 本轮"新"字幕仍有预算（决定排队与进度）；但送给模型的是**整条视频已采集的字幕**——
+    // 一句话的主语常落在此前几段里，只给新字幕模型就看不懂"12亿信徒"指的是什么（VERIFY-SPEC §4）。
     const chosen = []; let chars = 0;
     for (const seg of pending) {
       if (chars + seg.text.length > 3300) break;
       chosen.push(seg); chars += seg.text.length;
     }
     const ids = new Set(chosen.map(segmentKey));
-    // 只补时间相邻的上下文，不把不同跳转区间拼接成完整句子。
-    let contextChars = 0;
-    const context = all.filter((s) => chosen.some((c) => Math.abs(c.t - s.t) <= 12) && !ids.has(segmentKey(s)))
-      .filter((s) => { contextChars += s.text.length; return contextChars <= 700; });
-    const segments = [...chosen.map((s) => ({ ...s, is_new: true })), ...context.map((s) => ({ ...s, is_new: false }))].sort((a, b) => a.t - b.t);
+    // 全文有上限（防御性，不针对真实视频：一条视频的字幕通常只有几千字）
+    const segments = []; let kept = 0;
+    for (const seg of [...all].sort((a, b) => a.t - b.t)) {
+      if (kept + seg.text.length > VERIFY.maxTranscriptChars) break;
+      kept += seg.text.length;
+      segments.push({ ...seg, is_new: ids.has(segmentKey(seg)) });
+    }
+    const fresh = segments.filter((seg) => seg.is_new);
     const item = store.getItem(contentId);
-    return { segments, input_keys: [...ids], new_chars: chars, input_version: createHash("sha1").update(JSON.stringify([item?.title, item?.desc, segments])).digest("hex") };
+    return {
+      segments,
+      fresh_segments: fresh,
+      transcript_chars: kept,
+      input_keys: [...ids],
+      new_chars: chars,
+      input_version: createHash("sha1").update(JSON.stringify([item?.title, item?.desc, segments])).digest("hex"),
+    };
   }
 
   // 抽取 / 规划：legacy 走旧抽取；agent 走"抽断言 + 问题 + 锚点 + 首个查询"的一次调用。
   // 模型不可用一律如实降级，不能伪装成"没有可核验事实"。
-  async function extract(item, segments) {
+  async function extract(contentId, item, segments) {
     const input = { title: item.title, desc: item.desc, comments: item.comments, segments };
     let out = null;
     if (strategy === "agent") {
@@ -95,22 +107,31 @@ export function createVerifier(deps = {}) {
     } else {
       out = await ai.extractClaims(input);
     }
-    return await narrowClaim(item, out);
+    return await narrowClaim(contentId, item, out);
   }
 
   // 抽出来的是候选（≤8），再花一次调用挑值得核的 ≤3 条。选择失败就保留原候选前 3 条，
   // 不因为筛选器挂了就少核（VERIFY-SPEC §4）。
-  async function narrowClaim(item, out) {
-    const candidates = Array.isArray(out?.claims) ? out.claims : [];
-    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") return out;
+  async function narrowClaim(contentId, item, out) {
+    // 送的是全文，所以每轮都会重新看到已经核过的句子：优先把名额留给**还没核过**的，
+    // 否则新字幕永远轮不到（旧句子每轮都被选中、又被复用）。
+    // 但如果这一轮根本没有新东西可核，就照旧用旧句子——阶段 1 的展示要靠它们挂上已存结论。
+    const all = Array.isArray(out?.claims) ? out.claims : [];
+    const verified = new Set((store.getVerifications?.(contentId) ?? []).map((v) => v?.claim?.text).filter(Boolean));
+    const unverified = all.filter((claim) => !verified.has(claim.text));
+    const candidates = unverified.length ? unverified : all;
+    const skipped = all.length - candidates.length;
+    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") {
+      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: false, candidate_count: candidates.length, skipped_verified: skipped, picked: candidates.slice(0, VERIFY.maxClaims).map((_, index) => index) } };
+    }
     let selection = null;
     try {
-      selection = await ai.selectClaims({ title: item.title, claims: candidates });
+      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified] });
     } catch {
       selection = null;
     }
     if (!selection || selection.degraded === true || !Array.isArray(selection.picked)) {
-      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: true, candidate_count: candidates.length } };
+      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: true, candidate_count: candidates.length, skipped_verified: skipped } };
     }
     const picked = new Set(selection.picked);
     const claims = candidates.filter((_, index) => picked.has(index)).slice(0, VERIFY.maxClaims);
@@ -120,6 +141,7 @@ export function createVerifier(deps = {}) {
       selection: {
         degraded: false,
         candidate_count: candidates.length,
+        skipped_verified: skipped,
         picked: selection.picked,
         reasons: claims.map((claim) => selection.reasons?.[candidates.indexOf(claim)] ?? null),
         cached: selection.cached === true,
@@ -156,7 +178,7 @@ export function createVerifier(deps = {}) {
     const base = { strategy, gate, gate_override: override, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search), status, verifications: [], popup: null };
     if (gate.status !== "eligible" && !override) return base;
 
-    const extracted = await extract(item, segments);
+    const extracted = await extract(contentId, item, segments);
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const claims = extracted.claims.map((claim) => {
@@ -462,8 +484,10 @@ export function createVerifier(deps = {}) {
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
       trigger: options.trigger === "auto" ? "auto" : "manual", status: "running", strategy,
       input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
-      input_range: snapshot.segments.length ? [snapshot.segments[0].t, snapshot.segments.at(-1).t] : null,
-      input_segments: snapshot.segments.map((s) => ({ t: s.t, text: s.text })),
+      input_range: snapshot.fresh_segments.length ? [snapshot.fresh_segments[0].t, snapshot.fresh_segments.at(-1).t] : null,
+      // 只记录本轮"新"字幕（模型看到的是全文，但诊断记录不该被全文撑大）
+      input_segments: snapshot.fresh_segments.map((s) => ({ t: s.t, text: s.text })),
+      transcript_chars: snapshot.transcript_chars,
       received_chars: (store.getSegments?.(contentId) ?? []).reduce((n, s) => n + s.text.length, 0),
       reused: 0, checked: 0, errors: [], results: [],
       // agent 才有：预算、期限、逐条步骤、缺口与停止原因、待解析记录

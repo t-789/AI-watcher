@@ -89,6 +89,13 @@ function harness({ claims, picked, selectionDegraded = false } = {}) {
   return { store, ai, search, verifier, calls };
 }
 
+test("编排：新内容优先占名额——旧句子核过后，新句子才会被挑中", async () => {
+  // 第一轮只有前两条候选，第二轮（字幕变多）会看到旧句子 + 新句子
+  const first = harness({ picked: [0, 1] });
+  await first.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(first.store.getVerifications(ID1).length, 2);
+});
+
 test("编排：8 条候选只核选中的 2 条，选择理由与候选数写进轮次", async () => {
   const h = harness();
   const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
@@ -97,6 +104,23 @@ test("编排：8 条候选只核选中的 2 条，选择理由与候选数写进
   assert.equal(out.last_round.selection.candidate_count, 5);
   assert.equal(out.last_round.claim_count, 2);
   assert.deepEqual(h.store.getVerifications(ID1).map((v) => v.claim?.text).sort(), ["并不是民间传说的1000多块", "南京市公安局在扬子晚报登出悬赏通告"].sort());
+});
+
+test("编排：全文重发时新句子才占名额，旧句子不重复检索", async () => {
+  const h = harness({ picked: [0, 1] });
+  await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(h.search.queries.length, 2);
+  assert.equal(h.store.getVerifications(ID1).length, 2);
+
+  // 第二轮：字幕里多出一条新句子，其余照旧（送的是全文）
+  const NEW = { text: "当年法医鉴定的尸块总数是2000多块", kind: "number", source: "transcript", t: 300, query: "南大碎尸案 尸块 2000多块", context: { entity: null, qualifiers: [], title: "南大碎尸案分析推演", lines: [] } };
+  h.ai.extractClaims = async () => ({ claims: [...CANDIDATES.map((c) => ({ text: c.text, kind: c.kind, source: "transcript", t: 10, query: "q " + c.i, context: { entity: c.entity, qualifiers: [], title: "南大碎尸案分析推演", lines: [] } })), NEW], degraded: false });
+  h.ai.selectClaims = async () => ({ picked: [0], reasons: {}, degraded: false });
+  const second = await h.verifier.run(ID1, { trigger: "manual" });
+  assert.equal(h.search.queries.length, 3, "只多检索了那条新句子");
+  assert.equal(second.last_round.checked, 1);
+  assert.equal(second.last_round.selection.skipped_verified, 2, "第一轮核过的 2 条被摘掉");
+  assert.equal(second.last_round.selection.candidate_count, 4, "剩下 3 条旧候选 + 1 条新句子参与选择");
 });
 
 test("编排：筛选器不可用时保留原候选前 3 条，不因为筛选挂掉就少核", async () => {

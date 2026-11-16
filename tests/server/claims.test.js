@@ -26,10 +26,11 @@ const INPUT = { title: "新能源车销量盘点", desc: "整理数据", comment
 test("prepareClaimSources：字幕按时间排序，总长受限并标 truncated", () => {
   const s = prepareClaimSources(INPUT);
   assert.deepEqual(s.lines.map((l) => l.t), [3, 12, 40]);
-  const big = { ...INPUT, segments: Array.from({ length: 400 }, (_, i) => ({ t: i, text: "字".repeat(30) })) };
+  // 上限现在是 12000 字（送整条视频的字幕）
+  const big = { ...INPUT, segments: Array.from({ length: 600 }, (_, i) => ({ t: i, text: "字".repeat(30) })) };
   const b = prepareClaimSources(big);
   assert.equal(b.truncated, true);
-  assert.ok(b.lines.reduce((a, l) => a + l.text.length, 0) <= 4000);
+  assert.ok(b.lines.reduce((a, l) => a + l.text.length, 0) <= 12000);
 });
 
 test("validateClaims：原文子串才收；t 由服务端按字幕位置回填，不信模型给的 t", () => {

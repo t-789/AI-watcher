@@ -91,7 +91,7 @@ const LABEL_PROMPT_VERSION = "v2";
 const SELECT_PROMPT_VERSION = "v1";
 const SELECT_SYSTEM_PROMPT = [
   "你是核验对象筛选器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
-  '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null"}]}',
+  '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null"}],"skip":["已经核验过的句子，不要重复挑"]}',
   '输出：{"picked":[{"i":序号,"why":"不超过20字"}]}',
   "从 candidates 里挑出最值得花一次公开检索去核对的句子，最多 3 条；宁少不滥；一条都不值得就输出 {\"picked\":[]}。",
   "优先级从高到低：①视频在更正或反驳一个流传说法（例如「并不是网上说的 X」「常说是 A，其实是 B」）；②具体的数量、地点、时间线与判决结果；③官方通报、文件、判决书、报纸；④对事件的因果解释。",
@@ -163,6 +163,9 @@ const CLAIM_SYSTEM_PROMPT = [
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节（谁坐在哪、穿什么）、没有公开记录的私人对话。这类问题搜不到答案，只会白白消耗检索额度。",
   "自检：如果你说不出「哪一类公开资料能证明它对不对」，就不要抽这一条。",
+  // 一个正例、一个反例：交给模型的是"取舍标准"和"中性查询"，不是模板
+  '示例一（比喻里确有事实）：段落「你是一株普通的烟草 却在全世界拥有12亿信徒」→ {"claims":[{"text":"你是一株普通的烟草 却在全世界拥有12亿信徒","kind":"number","is_opinion":false,"query":"全球吸烟人口 12亿"}]}',
+  '示例二（纯修辞，不抽）：段落「你是1万多年前生活在美洲大陆上的印第安人 那时人类刚刚学会用火」→ {"claims":[]}',
   "query 只放核对这条事实必需的关键词（对象、年份、型号、指标、条件）；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
 ].join("\n");
 
@@ -184,6 +187,8 @@ const PLAN_SYSTEM_PROMPT = [
   "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节、没有公开记录的私人对话。说不出「哪类公开资料能核对它」就不要抽。",
   "query 只放核对这条事实必需的关键词；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
+  '示例（比喻里确有事实）：「你是一株普通的烟草 却在全世界拥有12亿信徒」→ question「全球吸烟人口大约有多少」、query「全球吸烟人口 12亿」、evidence_needed「官方或权威统计的烟民人数」、anchors「12亿」。',
+  '示例（纯修辞）： 「你是1万多年前生活在美洲大陆上的印第安人」→ 放进 deferred（reason=missing_condition，missing=可核对的公开事实），不要建查询。',
   "不要判断真假，不要输出总体结论或档位。",
 ].join("\n");
 
@@ -565,7 +570,9 @@ export function createAI(options = {}) {
       .map((claim, index) => ({ i: index, text: claim.text, kind: claim.kind ?? null, entity: claim.context?.entity ?? null }));
     if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), reasons: {}, model, cached: false, degraded: false };
     const title = clipText(input?.title, 120) ?? "";
-    const key = selectCacheKey(title, candidates);
+    // 已经核验过的句子告诉选择器跳过，否则它会把名额花在重复内容上
+    const skip = (Array.isArray(input?.skip) ? input.skip : []).filter((text) => typeof text === "string" && text).slice(0, 40);
+    const key = selectCacheKey(title, candidates, skip);
     const hit = cache.get(key);
     if (hit && Array.isArray(hit.picked)) {
       counters.cache_hits += 1;
@@ -575,7 +582,7 @@ export function createAI(options = {}) {
     counters.selections += 1;
     let parsed = null;
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates }));
+      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }));
     } catch {
       parsed = null;
     }
@@ -844,8 +851,8 @@ export function validateSelection(rawPicked, candidates, limit = 3) {
   return out.sort((a, b) => a.i - b.i);
 }
 
-export function selectCacheKey(title, candidates) {
-  return sha1(["select", SELECT_PROMPT_VERSION, title ?? "", ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? ""].join("¦"))].join("|"));
+export function selectCacheKey(title, candidates, skip = []) {
+  return sha1(["select", SELECT_PROMPT_VERSION, title ?? "", ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? ""].join("¦")), ...(Array.isArray(skip) ? skip : [])].join("|"));
 }
 
 // 计划与补查的缓存键：提示词版本、计划版本与全部输入都算进身份（提示词/规则改了旧结果自动作废）。
