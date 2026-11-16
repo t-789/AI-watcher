@@ -135,9 +135,16 @@ export function createVerifier(deps = {}) {
     }
     const picked = new Set(selection.picked);
     const claims = candidates.filter((_, index) => picked.has(index)).slice(0, VERIFY.maxClaims);
+    // 模型判断为公认常识、且不含可错的量：不花检索，但仍然留痕（面板按"待解析"展示，不伪装成已核验）
+    const knownIndices = new Set((selection.skipped_known ?? []).map((entry) => entry.i));
+    const known = candidates
+      .map((claim, index) => ({ claim, index, why: (selection.skipped_known ?? []).find((e) => e.i === index)?.why ?? null }))
+      .filter((entry) => knownIndices.has(entry.index))
+      .map((entry) => ({ quote: entry.claim.text, reason: "common_knowledge", missing: entry.why ?? "模型判断为公认常识", from: "claim", i: null, t: entry.claim.t ?? null }));
     return {
       ...out,
       claims,
+      deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...known],
       selection: {
         degraded: false,
         candidate_count: candidates.length,

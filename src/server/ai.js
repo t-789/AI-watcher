@@ -88,14 +88,16 @@ const LABEL_PROMPT_VERSION = "v2";
 // 核验对象选择器（2026-11-16）：抽取放宽召回，再由这一次调用挑出真正值得核的 ≤3 条。
 // 起因：一次调用同时干四件事（抽断言/选 3 条/写查询/判歧义），提示词里加多少"不要抽"，
 // 模型都会挑最"具体"的那几句（日落时间、下雪），而漏掉"视频在更正一个流传说法"这类最有价值的。
-const SELECT_PROMPT_VERSION = "v1";
+const SELECT_PROMPT_VERSION = "v2"; // v2：同时回答 skipped_known（公认常识、不必检索）
 const SELECT_SYSTEM_PROMPT = [
   "你是核验对象筛选器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null"}],"skip":["已经核验过的句子，不要重复挑"]}',
-  '输出：{"picked":[{"i":序号,"why":"不超过20字"}]}',
+  '输出：{"picked":[{"i":序号,"why":"不超过20字"}],"skipped_known":[{"i":序号,"why":"不超过20字"}]}',
   "从 candidates 里挑出最值得花一次公开检索去核对的句子，最多 3 条；宁少不滥；一条都不值得就输出 {\"picked\":[]}。",
   "优先级从高到低：①视频在更正或反驳一个流传说法（例如「并不是网上说的 X」「常说是 A，其实是 B」）；②具体的数量、地点、时间线与判决结果；③官方通报、文件、判决书、报纸；④对事件的因果解释。",
   "不要挑：气氛与环境描写（天气、光线、日落、时间流逝）、场景铺垫、「一个多月以后」这类时间推进叙述、个人感受与评论、私人作息与关系、纯名词短语。",
+  "skipped_known 只放**公认常识/教科书级机理**：你用已有知识就能确定它几乎不可能错、而且查也只会查到同一套解释（例如「地下水溶解岩层矿物质所以味道苦咸」）。",
+  "下面这些**绝不能**放进 skipped_known，必须照常选进 picked 或干脆不选：带具体数字/年份/标准限值的、关于具体事件或单位的、对某个人或机构的指控、以及你自己也说不太准的。",
   "只能从 candidates 里挑，不得新增；不要改写句子；不要判断真假。",
 ].join("\n");
 
@@ -568,7 +570,7 @@ export function createAI(options = {}) {
     const candidates = (Array.isArray(input?.claims) ? input.claims : []).filter((claim) => claim && typeof claim.text === "string")
       .slice(0, VERIFY_LIMITS.candidateClaims)
       .map((claim, index) => ({ i: index, text: claim.text, kind: claim.kind ?? null, entity: claim.context?.entity ?? null }));
-    if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), reasons: {}, model, cached: false, degraded: false };
+    if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), skipped_known: [], reasons: {}, model, cached: false, degraded: false };
     const title = clipText(input?.title, 120) ?? "";
     // 已经核验过的句子告诉选择器跳过，否则它会把名额花在重复内容上
     const skip = (Array.isArray(input?.skip) ? input.skip : []).filter((text) => typeof text === "string" && text).slice(0, 40);
@@ -578,7 +580,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { ...hit, model, cached: true, degraded: false };
     }
-    if (mode === "degraded") return { picked: [], reasons: {}, model, cached: false, degraded: true };
+    if (mode === "degraded") return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
     counters.selections += 1;
     let parsed = null;
     try {
@@ -586,9 +588,13 @@ export function createAI(options = {}) {
     } catch {
       parsed = null;
     }
-    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], reasons: {}, model, cached: false, degraded: true };
+    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
     const picked = validateSelection(parsed.picked, candidates, VERIFY_LIMITS.maxClaims);
-    const value = { picked: picked.map((entry) => entry.i), reasons: Object.fromEntries(picked.map((entry) => [entry.i, entry.why])) };
+    // 模型说"这是常识"的候选：只接受没被 picked 的、且确实不含可错的量（数字/年份由代码再卡一道）
+    const pickedSet = new Set(picked.map((entry) => entry.i));
+    const skippedKnown = validateSelection(parsed.skipped_known, candidates, candidates.length)
+      .filter((entry) => !pickedSet.has(entry.i) && !hasCheckableQuantity(candidates.find((c) => c.i === entry.i)?.text));
+    const value = { picked: picked.map((entry) => entry.i), skipped_known: skippedKnown.map((entry) => ({ i: entry.i, why: entry.why })), reasons: Object.fromEntries(picked.map((entry) => [entry.i, entry.why])) };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
     return { ...value, model, cached: false, degraded: false };
@@ -849,6 +855,11 @@ export function validateSelection(rawPicked, candidates, limit = 3) {
     if (out.length >= limit) break;
   }
   return out.sort((a, b) => a.i - b.i);
+}
+
+// 带数字/年份/百分比的句子一律不能以"这是常识"为由跳过：那正是最该核的那类。
+export function hasCheckableQuantity(text) {
+  return /\d|百分之[零一二三四五六七八九十百千万两]+|[零一二三四五六七八九十两]+年/.test(normaliseSpace(text));
 }
 
 export function selectCacheKey(title, candidates, skip = []) {

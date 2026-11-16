@@ -130,3 +130,50 @@ test("编排：筛选器不可用时保留原候选前 3 条，不因为筛选�
   assert.equal(h.search.queries.length, 3);
   assert.equal(out.last_round.claim_count, 3);
 });
+
+test("selectClaims：模型说「这是常识」只对不含数字的句子生效，带数值的一律强制检索", async () => {
+  const claims = [
+    { text: "地下水与岩层长期接触 大量矿物质溶入水中 所以味道苦咸", kind: "causal", context: null },
+    { text: "国标规定溶解性总固体不超过1000mg/L", kind: "number", context: null },
+  ];
+  const payload = { picked: [], skipped_known: [{ i: 0, why: "教科书级机理" }, { i: 1, why: "常识" }] };
+  const ai = createAI({ apiKey: "test", fetchImpl: recordingFetch(payload) });
+  const out = await ai.selectClaims({ title: "自来水的怪味", claims });
+  assert.deepEqual(out.skipped_known.map((entry) => entry.i), [0], "带 1000mg/L 的那条不许被常识跳过");
+  assert.deepEqual(out.picked, []);
+});
+
+test("selectClaims：同一句既被 picked 又被 claimed 成常识 → 以 picked 为准", async () => {
+  const claims = [{ text: "地下水与岩层长期接触 味道苦咸", kind: "causal", context: null }];
+  const ai = createAI({ apiKey: "test", fetchImpl: recordingFetch({ picked: [{ i: 0, why: "值得核" }], skipped_known: [{ i: 0, why: "常识" }] }) });
+  const out = await ai.selectClaims({ title: "t", claims });
+  assert.deepEqual([out.picked, out.skipped_known.length], [[0], 0]);
+});
+
+test("编排：被判定为常识的断言不检索，但仍作为待解析留痕", async () => {
+  const claims = CANDIDATES.map((c) => ({ text: c.text, kind: c.kind, source: "transcript", t: 10, query: "q " + c.i, context: { entity: c.entity, qualifiers: [], title: "南大碎尸案分析推演", lines: [] } }));
+  const store = createStore();
+  store.upsertItem({ content_id: ID1, platform: "bilibili", canonical_key: canonicalizeUrl(URL1), title: "南大碎尸案分析推演", url: URL1, desc: "", comments: [], duration_s: 600,
+    topics: [{ t: "news", w: 1 }], value_notes: { content_type: "资讯" }, annotation: { status: "ai", model: "m", at: 1 } });
+  store.upsertSegments(ID1, [{ t: 10, t_end: 12, text: "并不是民间传说的1000多块" }]);
+  const ai = {
+    model: "fake",
+    extractClaims: async () => ({ claims, degraded: false }),
+    selectClaims: async () => ({ picked: [1], skipped_known: [{ i: 0, why: "教科书级机理" }], reasons: {}, degraded: false }),
+    judgeStances: async ({ sources }) => ({ stances: sources.map((s) => ({ source_id: s.source_id, stance: "support", quote: s.title.slice(0, 5), diff: null })), model: "fake", degraded: false }),
+  };
+  const search = { queries: [], provider: "fake", mode: "live", status: () => ({ mode: "live", provider: "fake", reason: null, budget: {} }),
+    search: async (q) => { search.queries.push(q); return { ok: true, provider: "fake", mode: "live", query: q, notes: { from_cache: false, fetched_at: T0, dropped: {}, requests: 1 }, results: [
+      { title: "南大碎尸案 报道", url: "https://www.xinhuanet.com/a/1", snippet: "案件细节", site: "xinhuanet.com", published_at: "2016-01-10", engines: ["bing"] },
+    ] }; } };
+  const verifier = createVerifier({ store, ai, search, now: () => T0 });
+  const out = await verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(search.queries.length, 1, "只检索被选中的那条");
+  assert.equal(out.last_round.claimed_count ?? out.last_round.claim_count, 1);
+  const known = (out.deferred ?? []).find((entry) => entry.reason === "common_knowledge");
+  assert.ok(known, "常识跳过要留痕：" + JSON.stringify(out.deferred));
+  assert.equal(known.quote, CANDIDATES[0].text);
+  assert.equal(known.missing, "教科书级机理");
+  assert.equal(store.getVerifications(ID1).length, 1);
+});
+
