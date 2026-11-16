@@ -96,6 +96,10 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 人工测试先运行 `node tools/prepare-test.mjs`，按输出启动隔离服务并手动加载测试扩展。选样、判分、记录表和汇总口径见 [人工评测工作文档](docs/MANUAL-EVALUATION.md)。`node tools/e2e/isolation-check.mjs` 是仅访问本机的扩展连接验收，不调用 AI/检索。
 
+核验入口：只有**资讯 / 教程 / 评测**类视频会出现核验面板；其它类型（观点、娱乐、vlog）默认不核验，但可以在视频页的胶囊上点「手动核验」由你主动查一次——这样得到的结论不会自动弹出，也不占自动展开额度（口径见 `docs/VERIFY-SPEC.md` §3.2）。
+
+改了打标规则后，已有内容可以用 `node tools/relabel.mjs --data-dir <数据目录>` 查看有多少条是旧版本标注，加 `--yes` 才会真正重标（会调用模型；默认一次最多 50 条）。
+
 核验策略的环境变量：`VERIFY_SEARCH_STRATEGY=legacy|agent`（默认 `legacy`，现行流程；设成 `agent` 才启用"先规划、按证据缺口有界补查一次"的新链路，口径见 `docs/VERIFY-SPEC.md` §16。两种策略的结论互不复用，切回只影响新轮次，不删历史结论）。
 
 检索（仅核验用，可选）的环境变量：`SEARCH_PROVIDER=auto|bocha|searxng|none`（默认 `auto`：设了 `BOCHA_API_KEY` 就**博查为主、本机 SearXNG 兜底**，没设就只用 SearXNG）、`SEARXNG_URL`（默认 `http://127.0.0.1:8888`）、`BOCHA_API_KEY`。SearXNG 的本机部署方法与注意事项见 `docs/IDEAS.md` §3.1。

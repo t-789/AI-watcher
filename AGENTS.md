@@ -106,6 +106,7 @@ node tools/check-extension.mjs
 npm run check
 node tools/eval-claims.mjs --check
 node tools/prepare-test.mjs
+node tools/relabel.mjs --data-dir <临时数据目录>   # 打标规则改版后查旧标注条数；加 --yes 才真正重标
 node src/server/main.js --port 3790 --data-dir /private/tmp/ai-watcher-dev
 node src/server/main.js --replay --data-dir /private/tmp/ai-watcher-replay
 ```

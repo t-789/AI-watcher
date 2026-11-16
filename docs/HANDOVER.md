@@ -2,6 +2,18 @@
 
 > 交接日期：2026-11-02。本文只写**已经跑起来的东西**与**下一步想做什么**（下一步只叙述，不做排期与实现规划）。
 > 相关文档：`README.md`（怎么跑）、`docs/ARCHITECTURE.md`（架构与算法）、`docs/MOBILE-PATH.md`（移动端迁移）、`docs/CONTRACT.md`（集成契约）。
+## 2026-11-16 类型误判修正与「手动核验」入口
+
+- 用户反馈：一条时事评论视频被标成「观点」→ 门控 `not_applicable` → 浮层整块隐藏，找不到核验入口，且认为该视频确需核验。查库确认属实（`topics=news`、`content_type=观点`、note=「标题党社会评论，情绪化强」）。
+- 根因：`LABEL_SYSTEM_PROMPT` v1 只给了 `评测|教程|资讯|vlog|娱乐|观点` 六个枚举名，**没有一条判定定义**，模型看到"情绪化社会评论"就自由发挥。影响面：主题落在可核验范围（news/tech/science/study）的 218 条里 **61 条（28%）** 被判成观点。
+- 用户选择：改打标提示词 **+** 加手动核验入口；旧标注作废重标。已实现：
+  - 提示词 v2 补六类判定（转述/报道/评论已发生的新闻政策数据事件=资讯；只有主体是作者主张、预测、价值判断且无可核对事实才算观点；语气与标题党程度不参与判定）。
+  - 提示词版本进 `labelCacheKey`，`annotation.prompt_version` 落库；版本不一致的条目在 `labeler.enqueue` 里视为待标并重新入队；`store.labelCounts(version)` 把它们计入 `pending/stale`；新增 `tools/relabel.mjs`（默认只统计，`--yes` 才重标，模型不可用时拒绝用关键词兜底覆盖）。
+  - 手动越过门控：`POST /api/verify {override_gate:true}` 只在 `trigger=manual` 时生效，自动轮次服务端忽略；结论与轮次打 `gate_override`，`pickPopup` 先过滤它们 → **永不自动弹窗**，自动展开限额不变；`peek` 的 `gate.status` 仍是真实判定。
+  - 浮层在 `not_applicable` 页面给安静的「手动核验」入口（不自动启动、不自动展开、不加徽标）。
+- 证据：数据库**副本**上单条对照（同一模型 deepseek-chat，只换提示词）——「11.16全网炸锅！央M怒批…年轻人开始摆烂…」改前 `观点/not_applicable`，改后 `资讯/eligible`；`node tools/relabel.mjs --data-dir ignore/temp/e2e-manual-MqGrnv/data` 报 **417 条**旧版本标注。这是单条对照，不是准确率评测。
+- **未做**：417 条没有实际重标（要花 417 次模型调用，等用户定时机），所以重标前旧视频仍按旧类型决定门控；类型判定准确率、`观点/资讯` 边界整体质量都没有评测数字。
+
 ## 2026-11-16 单 Agent 核验：搜索计划与有界补查（P1–P3 已实现，质量未评测）
 
 - 用户要求按 [实施计划](PLAN-AGENT-SEARCH.md) 开发，并强调这次动的是事实核对逻辑、注意版本控制。已把文档基线提交到 `main`，新工作全部在 `feat/agent-search` 分支按三个提交推进（计划契约与模型出口 → agent 编排 → 检索预算/取消/请求计数）。

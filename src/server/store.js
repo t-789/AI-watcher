@@ -380,11 +380,18 @@ export function createStore(options = {}) {
   }
 
   // 标注进度：unknown（关键词兜底/未标）与 pending（还没跑）都算未标，界面据此说"AI 标注中"。
-  function labelCounts() {
-    const tally = { labeled: 0, pending: 0, unknown: 0, manual: 0, unlabeled: 0 };
+  // version：当前打标提示词版本。这之前标注的条目算"版本过旧"，按待标计（要重标），
+  // 否则改了提示词，库里的旧判定会一直挂着不走。
+  function labelCounts(version = null) {
+    const tally = { labeled: 0, pending: 0, unknown: 0, manual: 0, unlabeled: 0, stale: 0 };
     for (const row of stmts.allAnnotations.all()) {
-      const status = parseJson(row.annotation, {})?.status ?? "pending";
-      if (status === "ai") tally.labeled += 1;
+      const annotation = parseJson(row.annotation, {});
+      const status = annotation?.status ?? "pending";
+      const stale = Boolean(version) && status === "ai" && annotation?.prompt_version !== version;
+      if (stale) {
+        tally.stale += 1;
+        tally.pending += 1;
+      } else if (status === "ai") tally.labeled += 1;
       else if (status === "manual") tally.manual += 1;
       else if (status === "unknown") tally.unknown += 1;
       else tally.pending += 1;

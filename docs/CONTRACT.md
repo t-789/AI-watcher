@@ -342,3 +342,15 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - `src/server/search.js` 的 `search(query, {signal, maxRequests, only})` 增补可选的取消信号与调用方额度；返回值 `notes.requests` 为本次真正发出的外部请求数（缓存命中、熔断、额度用尽、取消都是 0），`notes.attempts[].requests` 逐家记录。备用链在 `maxRequests` 用尽后不再问下一家。
 - 没有新增环境变量之外的外部出口；`VERIFY_SEARCH_STRATEGY` 只影响新轮次。
 
+## 15. 增补（v1.6）：手动越过门控与打标提示词版本（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §3.1–§3.2。门控规则本身没有放宽。
+
+- `POST /api/verify` 新增可选 `override_gate: true`：**只在 `trigger=manual` 时生效**，自动轮次会被服务端忽略（`overrideGate=false`）。越过门控的这一轮会真的抽取、检索并落库。
+- 结论 `verification` 新增 `gate_override: true`（只在越过门控时出现，缺省等价于 `false`）；`GET /api/verify?peek=1` 的 `last_round` 同样新增 `gate_override`，而 `gate.status` 保持真实判定（`not_applicable`）。
+- `pickPopup` 先过滤 `gate_override` 结论再挑：这类结论**不会**成为 `popup`，自动展开的去重与每日限额不变。
+- 打标：`annotation` 新增 `prompt_version`（由 `ai.labelPromptVersion` 给出，当前 `"v2"`）；`labelCacheKey` 并入提示词版本，规则变更后旧缓存不再命中。
+- `store.labelCounts(version?)` 新增可选参数：传当前版本时，版本不一致的 `ai` 标注计入 `pending`/`stale`（即"要重标"），不传时行为与旧版一致。
+- 新增工具 `node tools/relabel.mjs --data-dir <目录> [--limit 50] [--yes]`：默认只统计旧版本标注条数；加 `--yes` 才真正重标，模型不可用时直接退出（不用关键词兜底覆盖已有标注）。
+
+

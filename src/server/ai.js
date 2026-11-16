@@ -72,7 +72,18 @@ const LABEL_SYSTEM_PROMPT = [
   '输出：{"results":[{"i":序号,"topics":[{"t":主题,"w":权重}],"content_type":"评测|教程|资讯|vlog|娱乐|观点","clickbait":0到1,"emotionality":0到1,"info_density":0到1,"value_notes":{"evidence":"weak|medium|strong","timeliness":"recent|dated|unknown","note":"不超过40字"},"summary":"不超过40字"}]}',
   "主题 t 只能取其一：" + CONTRACT.TOPICS.join(" "),
   '无法判断主题时输出 "topics":[]，不要瞎猜。同一内容的多个主题权重 w ∈ [0,1] 且和为 1。',
+  "content_type 六选一，看「内容主体在做什么」，不看语气、不看标题党程度：",
+  "资讯 = 转述、报道或评论已经发生的新闻/政策/数据/事件（含时事评论、媒体社评、围绕具体事件的分析与追问）；标题夸张、情绪强烈、评论区吵起来，都不改变它属于资讯。",
+  "评测 = 以实测、对比、参数或上手体验为核心的数码/商品/工具测评。",
+  "教程 = 以教会具体操作、知识或方法为主体。",
+  "观点 = 主体是作者的主张、预测或价值判断，且**没有**可供外部核对的具体事实；",
+  "娱乐 = 以搞笑、玩梗、明星八卦、影视剧情为主要目的；vlog = 以个人生活记录、日常流水为主要形式。",
+  "只有内容主体确实是纯表态、找不到可核对的具体陈述时才用观点；报道、数据、政策、事件经过一律不要标成观点。",
 ].join("\n");
+
+// 打标提示词/校验规则一变就把版本加一：它进 labelCacheKey，旧标注自动失效（labeler 会重新入队）。
+// 2026-11-16 v2：补上 content_type 六类的判定定义（v1 只给了枚举名，时事评论被大量误判成「观点」）。
+const LABEL_PROMPT_VERSION = "v2";
 
 const NARRATIVE_SYSTEM_PROMPT = [
   "你是推荐内容观察助手，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -522,6 +533,8 @@ export function createAI(options = {}) {
   return {
     mode,
     model,
+    // 标注由哪个提示词版本产出：写进 annotation，版本不匹配的条目视为未标（要重标）
+    labelPromptVersion: LABEL_PROMPT_VERSION,
     label,
     narrative,
     extractClaims,
@@ -744,7 +757,7 @@ export function validateStances(rawStances, sources) {
 // 缓存键 = sha1(title|desc|comments[0..2])，契约 §6。
 export function labelCacheKey(item) {
   const comments = (Array.isArray(item?.comments) ? item.comments : []).slice(0, 3);
-  return sha1([item?.title ?? "", item?.desc ?? "", ...comments].join("|"));
+  return sha1(["label", LABEL_PROMPT_VERSION, item?.title ?? "", item?.desc ?? "", ...comments].join("|"));
 }
 
 // 模型输出必须 w ∈ [0,1]（契约 §6）；用户/兜底输入是相对权重，归一化后即可，故允许 maxWeight=Infinity。

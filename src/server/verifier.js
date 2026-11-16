@@ -46,6 +46,8 @@ export function createVerifier(deps = {}) {
       memoryRounds.set(round.content_id, rows);
     }
   }
+  // 越过门控的结论（gate_override）不参与自动弹窗挑选
+  const openable = (list) => (Array.isArray(list) ? list : []).filter((v) => v && v.gate_override !== true);
   const segmentKey = (seg) => createHash("sha1").update(JSON.stringify([seg.t, seg.text])).digest("hex");
   function inputSnapshot(contentId, retry = false) {
     const all = store.getSegments?.(contentId) ?? [];
@@ -83,8 +85,10 @@ export function createVerifier(deps = {}) {
     return await ai.extractClaims(input);
   }
 
-  // 阶段 1 + 已存的核验结论：GET 用，不触发检索
-  async function verify(contentId, snapshot = null) {
+  // 阶段 1 + 已存的核验结论：GET 用，不触发检索。
+  // options.overrideGate：用户手动越过门控（docs/VERIFY-SPEC.md §3）。只由手动点击触发，
+  // 结论打 gate_override，永不进入自动弹窗。
+  async function verify(contentId, snapshot = null, options = {}) {
     const item = store.getItem(contentId);
     if (!item) return { gate: { status: "not_found", reason: "没有这条内容" }, claims: [] };
 
@@ -106,8 +110,9 @@ export function createVerifier(deps = {}) {
       subtitle_seen: cov?.subtitle_seen === true,
     };
     const status = running.has(contentId) ? "running" : "idle";
-    const base = { strategy, gate, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search), status, verifications: [], popup: null };
-    if (gate.status !== "eligible") return base;
+    const override = options.overrideGate === true && gate.status !== "eligible";
+    const base = { strategy, gate, gate_override: override, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search), status, verifications: [], popup: null };
+    if (gate.status !== "eligible" && !override) return base;
 
     const extracted = await extract(item, segments);
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
@@ -123,7 +128,8 @@ export function createVerifier(deps = {}) {
     });
     const verifications = claims.map((c) => c.verification).filter(Boolean);
     const final = { ...base, claims, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, cached: extracted.cached === true, plan_version: extracted.plan_version ?? null, deferred: extracted.deferred ?? [], verifications };
-    final.popup = pickPopup(claims.map((c) => c.verification));
+    // 越过门控得到的结论只给用户看，永不主动弹（取向：默认安静、假阳性最不可接受）
+    final.popup = pickPopup(openable(claims.map((c) => c.verification)));
     if (verifications.length && status === "idle") final.status = "done";
     return final;
   }
@@ -148,7 +154,7 @@ export function createVerifier(deps = {}) {
       transcript: { segments: segments.length, chars: segments.reduce((n, s) => n + s.text.length, 0), subtitle_seen: cov?.subtitle_seen === true },
       status,
       verifications,
-      popup: pickPopup(verifications),
+      popup: pickPopup(openable(verifications)),
       peek: true,
       last_round: last,
       // 待解析记录（指代/缺条件）：只展示，不猜测；有界保存，新依据来了按轮次重新考虑
@@ -264,6 +270,7 @@ export function createVerifier(deps = {}) {
     verdict.model = model;
     verdict.search_provider = provider;
     verdict.search_notes = notes ? { ...notes, escalation } : escalation ? { escalation } : null;
+    if (ctx.gateOverride) verdict.gate_override = true;
     return persistVerdict(contentId, claim, verdict);
   }
 
@@ -394,6 +401,7 @@ export function createVerifier(deps = {}) {
       requests: { external: scratch.external - externalBefore, cached: cachedHits, model: judgeCalls + refineCalls },
       escalation: null, // agent 不再叠加旧的"无感补问另一家"链：兜底与补查共用同一份预算
     };
+    if (ctx.gateOverride) verdict.gate_override = true;
     return persistVerdict(contentId, claim, verdict);
   }
 
@@ -423,7 +431,8 @@ export function createVerifier(deps = {}) {
     const timer = budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
     if (timer && typeof timer.unref === "function") timer.unref();
     try {
-      const base = await verify(contentId, snapshot);
+      const base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true });
+      round.gate_override = base.gate_override === true;
       round.coverage = base.coverage;
       round.basis = base.basis;
       round.claim_count = base.claims.length;
@@ -435,7 +444,7 @@ export function createVerifier(deps = {}) {
         base.deferred ?? [],
       );
       if (round.deferred.length) saveRound(round); // 先落一次：歧义样本在轮次运行中就该看得见
-      if (base.gate.status !== "eligible") round.status = base.gate.status;
+      if (base.gate.status !== "eligible" && base.gate_override !== true) round.status = base.gate.status;
       else if (base.degraded) { round.status = "failed"; round.errors.push(strategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
         for (const [index, claim] of base.claims.entries()) {
@@ -459,7 +468,7 @@ export function createVerifier(deps = {}) {
             saveRound(round);
           };
           try {
-            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage }, budget, index, controller.signal, onStep);
+            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true }, budget, index, controller.signal, onStep);
             round.checked++;
             round.results.push(verdict);
             if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
