@@ -137,11 +137,11 @@ const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
-const CLAIM_PROMPT_VERSION = "v6";
+const CLAIM_PROMPT_VERSION = "v7"; // v7：送段落而不是裸行 + 修辞/比喻规则
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // legacy 抽取保持 v4 不动，A/B 对照才有可比基线。
-const PLAN_PROMPT_VERSION = "v3";
+const PLAN_PROMPT_VERSION = "v4"; // v4：同上（段落 + 中性查询）
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -149,10 +149,11 @@ const MAX_REFINE_SNIPPET_CHARS = 200;
 // 断言抽取：只抽「可被外部核验的具体陈述」。观点、预测、评价不是断言。
 const CLAIM_SYSTEM_PROMPT = [
   "你是断言抽取器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
-  '输入：{"title":标题,"desc":简介,"comments":[热评],"lines":[{"i":序号,"text":视频字幕里屏幕上显示过的一句}]}',
-  '输出：{"claims":[{"text":"逐字摘自输入的原句或原句片段","kind":"number|time|event|causal|quote","is_opinion":false,"query":"用于检索的关键词，不超过30字"}]}',
+  '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"query":"用于检索的关键词，不超过30字"}]}',
   "只抽可以被外部资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。",
-  "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。",
+  "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得把不同段落的内容拼在一起。",
+  "先读懂整段再决定抽哪句：只有上下文齐全、对象明确的陈述才抽。修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，用中性表述写 query（例如把「12亿信徒」写成「全球吸烟人口 12亿」），不要把比喻词放进查询。",
   "只要完整的、有核对价值的陈述（主语+谓语+具体数值/时间/对象）。不要抽：没说完的半句、单独的产品名/人名/专有名词、「我们之前讲过」「今天来聊聊」这类自我引用或开场白。",
   "每条只包含一个核心可核对事实；不要把多个测试、多个百分比或不同条件捆成一句。按重要性、具体性、可查证性选取，不优先数字；事件经过、时间、因果、引用同样重要，不强行凑类型。",
   "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
@@ -169,10 +170,11 @@ const CLAIM_SYSTEM_PROMPT = [
 // 模型只提问题与查询；锚点、时间戳、查询是否可用由服务端回填与校验（src/core/verify-plan.js）。
 const PLAN_SYSTEM_PROMPT = [
   "你是事实核验的检索规划器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
-  '输入：{"title":标题,"desc":简介,"comments":[热评],"lines":[{"i":序号,"text":视频字幕里屏幕上显示过的一句,"is_new":true|false}]}',
-  '输出：{"claims":[{"text":"逐字摘自输入的原句或原句片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}]}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition","missing":"缺的是什么"}]}',
+  '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}]}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition","missing":"缺的是什么"}]}',
   "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。观点、预测、评价、情绪不抽，拿不准的标 is_opinion=true。",
-  "字幕每行只有两三秒，一句完整的话常跨相邻两行；text 可以连续摘录相邻两行，两行之间用一个空格连接。只要完整的、有核对价值的陈述；没说完的半句、单独的产品名、开场白不抽。",
+  "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得跨段落拼接。先读懂整段再决定抽哪句。",
+  "修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，question 与 query 用中性表述（例如把「12亿信徒」写成「全球吸烟人口 12亿」），不要把比喻词放进查询。没说完的半句、单独的产品名、开场白不抽。",
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上可核对的都列出来，最多 8 条（服务端会再筛）；每条只包含一个核心可核对事实，不把多个测试或多个百分比捆成一句。",
   "字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   "question 是一个具体、可由外部资料回答的事实问题，不能捆绑多个独立事实。",
@@ -418,7 +420,7 @@ export function createAI(options = {}) {
       title: sources.title,
       desc: sources.desc,
       comments: sources.comments,
-      lines: sources.lines.map((line, index) => ({ i: index, text: line.text, ...(line.is_new != null ? { is_new: line.is_new } : {}) })),
+      passages: passagesForPrompt(sources),
     };
     let parsed = null;
     try {
@@ -493,7 +495,7 @@ export function createAI(options = {}) {
       title: sources.title,
       desc: sources.desc,
       comments: sources.comments,
-      lines: sources.lines.map((line, index) => ({ i: index, text: line.text, ...(line.is_new != null ? { is_new: line.is_new } : {}) })),
+      passages: passagesForPrompt(sources),
     };
     let parsed = null;
     try {
@@ -631,7 +633,32 @@ export function prepareClaimSources(input) {
     total += text.length;
     lines.push({ t: Number(seg.t), text, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) });
   }
-  return { title, desc, comments, lines, truncated, hasText: Boolean(title || desc || comments.length || lines.length) };
+  // 字幕是按两三秒切开的，单行常常只是半句主语或半句谓语。送给模型时按时间相邻（间隔 ≤12 秒）
+  // 拼成段落，模型才能看懂"12亿信徒"说的是吸烟人口、"想象你是…"只是修辞。
+  // 段落只是**呈现**方式：原句仍必须逐字出自段落，跨 12 秒跳转仍然不能拼成一句（VERIFY-SPEC §4/§14）。
+  return { title, desc, comments, lines, passages: buildPassages(lines), truncated, hasText: Boolean(title || desc || comments.length || lines.length) };
+}
+
+// 相邻字幕拼段：只按时间相邻，不跨跳转；段落内部行与行之间用一个空格连接。
+export function buildPassages(lines, maxGapSeconds = 12) {
+  const out = [];
+  let current = null;
+  for (const line of Array.isArray(lines) ? lines : []) {
+    if (!current || line.t - current.end > maxGapSeconds) {
+      current = { i: out.length, t: line.t, end: line.t, lines: [], is_new: false };
+      out.push(current);
+    }
+    current.lines.push(line);
+    current.end = line.t;
+    if (line.is_new === true) current.is_new = true;
+  }
+  return out.map((passage) => ({ i: passage.i, t: passage.t, end: passage.end, is_new: passage.is_new, lines: passage.lines, text: passage.lines.map((line) => line.text).join(" ") }));
+}
+
+// 发给模型的段落视图：只给段落号、开始时间、拼好的文本与新内容标记。
+function passagesForPrompt(sources) {
+  const list = Array.isArray(sources?.passages) && sources.passages.length ? sources.passages : buildPassages(sources?.lines ?? []);
+  return list.map((passage) => ({ i: passage.i, t: passage.t, text: passage.text, ...(passage.is_new ? { is_new: true } : {}) }));
 }
 
 export function claimCacheKey(sources) {
@@ -642,14 +669,18 @@ export function claimCacheKey(sources) {
 // 时间戳 t 由服务端按字幕位置回填，不信模型。
 export function validateClaims(rawClaims, sources, options = {}) {
   const limit = Number.isInteger(options.limit) ? options.limit : VERIFY_LIMITS.maxClaims;
+  // 拼接按"段落"来：段落内部用空格连接（相邻字幕本来就是一句话），段落之间用分隔符，
+  // 因此跨 12 秒跳转的原句匹配不上——这是原有的硬规则，拼段没有放宽它。
   let joined = "";
   const starts = [];
-  let previous = null;
-  for (const line of sources.lines) {
-    if (previous) joined += line.t - previous.t > 12 ? " \u0000 " : " ";
-    starts.push(joined.length);
-    joined += line.text;
-    previous = line;
+  const passageList = Array.isArray(sources.passages) && sources.passages.length ? sources.passages : buildPassages(sources.lines);
+  for (const [index, passage] of passageList.entries()) {
+    if (index > 0) joined += " \u0000 ";
+    for (const line of passage.lines) {
+      if (joined && !joined.endsWith(" ") && !joined.endsWith("\u0000 ")) joined += " ";
+      starts.push(joined.length);
+      joined += line.text;
+    }
   }
   const out = [];
   const seen = new Set();
