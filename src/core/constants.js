@@ -111,7 +111,8 @@ export const VERIFY = {
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
-  maxClaims: 3,
+  maxClaims: 3, // 每轮最终核验的断言上限
+  candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 4000, // 送去抽断言的字幕总长上限
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
   // 档位聚合阈值（docs/VERIFY-SPEC.md §7，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。

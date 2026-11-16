@@ -87,12 +87,44 @@ export function createVerifier(deps = {}) {
   // 模型不可用一律如实降级，不能伪装成"没有可核验事实"。
   async function extract(item, segments) {
     const input = { title: item.title, desc: item.desc, comments: item.comments, segments };
+    let out = null;
     if (strategy === "agent") {
       if (typeof ai.planVerification !== "function") return { claims: [], deferred: [], degraded: true };
-      const out = await ai.planVerification(input);
-      return { ...out, claims: Array.isArray(out.claims) ? out.claims : [], deferred: Array.isArray(out.deferred) ? out.deferred : [] };
+      out = await ai.planVerification(input);
+      out = { ...out, claims: Array.isArray(out.claims) ? out.claims : [], deferred: Array.isArray(out.deferred) ? out.deferred : [] };
+    } else {
+      out = await ai.extractClaims(input);
     }
-    return await ai.extractClaims(input);
+    return await narrowClaim(item, out);
+  }
+
+  // 抽出来的是候选（≤8），再花一次调用挑值得核的 ≤3 条。选择失败就保留原候选前 3 条，
+  // 不因为筛选器挂了就少核（VERIFY-SPEC §4）。
+  async function narrowClaim(item, out) {
+    const candidates = Array.isArray(out?.claims) ? out.claims : [];
+    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") return out;
+    let selection = null;
+    try {
+      selection = await ai.selectClaims({ title: item.title, claims: candidates });
+    } catch {
+      selection = null;
+    }
+    if (!selection || selection.degraded === true || !Array.isArray(selection.picked)) {
+      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: true, candidate_count: candidates.length } };
+    }
+    const picked = new Set(selection.picked);
+    const claims = candidates.filter((_, index) => picked.has(index)).slice(0, VERIFY.maxClaims);
+    return {
+      ...out,
+      claims,
+      selection: {
+        degraded: false,
+        candidate_count: candidates.length,
+        picked: selection.picked,
+        reasons: claims.map((claim) => selection.reasons?.[candidates.indexOf(claim)] ?? null),
+        cached: selection.cached === true,
+      },
+    };
   }
 
   // 阶段 1 + 已存的核验结论：GET 用，不触发检索。
@@ -137,7 +169,7 @@ export function createVerifier(deps = {}) {
       };
     });
     const verifications = claims.map((c) => c.verification).filter(Boolean);
-    const final = { ...base, claims, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, cached: extracted.cached === true, plan_version: extracted.plan_version ?? null, deferred: extracted.deferred ?? [], verifications };
+    const final = { ...base, claims, selection: extracted.selection ?? null, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, cached: extracted.cached === true, plan_version: extracted.plan_version ?? null, deferred: extracted.deferred ?? [], verifications };
     // 越过门控得到的结论只给用户看，永不主动弹（取向：默认安静、假阳性最不可接受）
     final.popup = pickPopup(openable(claims.map((c) => c.verification)));
     if (verifications.length && status === "idle") final.status = "done";
@@ -449,6 +481,7 @@ export function createVerifier(deps = {}) {
       round.coverage = base.coverage;
       round.basis = base.basis;
       round.claim_count = base.claims.length;
+      round.selection = base.selection ?? null;
       round.extract_cached = base.cached === true;
       round.extract_truncated = base.truncated === true;
       // 待解析记录有界累计：新输入排前面，同一句只留一条，超过上限就丢最旧的

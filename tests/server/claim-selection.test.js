@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createAI, selectCacheKey, validateSelection } from "../../src/server/ai.js";
+import { createStore } from "../../src/server/store.js";
+import { canonicalizeUrl, contentIdFor } from "../../src/server/app.js";
+import { createVerifier } from "../../src/server/verifier.js";
+
+const T0 = Date.parse("2026-11-16T08:00:00Z");
+const URL1 = "https://www.bilibili.com/video/BV1wcxi6zEsG/";
+const ID1 = contentIdFor("bilibili", canonicalizeUrl(URL1));
+const ok = (payload) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }) });
+function recordingFetch(payload) {
+  const calls = [];
+  const fn = async (url, init) => { calls.push(JSON.parse(init.body)); return ok(payload); };
+  fn.calls = calls;
+  return fn;
+}
+
+const CANDIDATES = [
+  { i: 0, text: "那天南京的日落是下午5.17分", kind: "time", entity: "南京" },
+  { i: 1, text: "并不是民间传说的1000多块", kind: "number", entity: null },
+  { i: 2, text: "17号18号下雪", kind: "time", entity: null },
+  { i: 3, text: "南京市公安局在扬子晚报登出悬赏通告", kind: "event", entity: "南京市公安局" },
+  { i: 4, text: "网上常说是1月10日", kind: "time", entity: null },
+];
+
+test("validateSelection：序号必须在候选里、去重、按候选顺序、最多 limit 条", () => {
+  // 保留模型自己排在前面的 limit 条（它的优先级顺序有效），最终按候选序号输出，保证确定性
+  const out = validateSelection([{ i: 3, why: "官方通报" }, { i: 99 }, { i: 3 }, { i: 1, why: "更正说法" }, { i: 0 }, { i: 2 }], CANDIDATES, 3);
+  assert.deepEqual(out.map((e) => e.i), [0, 1, 3]);
+  assert.equal(out[1].why, "更正说法");
+});
+
+test("validateSelection：理由里出现定性词就丢掉理由，但仍采纳这条", () => {
+  const out = validateSelection([{ i: 1, why: "这是谣言" }], CANDIDATES, 3);
+  assert.deepEqual(out.map((e) => [e.i, e.why]), [[1, null]]);
+});
+
+test("selectClaims：按候选序号挑，第二次命中缓存；空/单候选不调用模型", async () => {
+  const fetchImpl = recordingFetch({ picked: [{ i: 1, why: "视频在更正流传说法" }, { i: 3, why: "官方通告" }] });
+  const ai = createAI({ apiKey: "test", fetchImpl });
+  const first = await ai.selectClaims({ title: "南大碎尸案分析推演", claims: CANDIDATES });
+  assert.deepEqual(first.picked, [1, 3]);
+  assert.equal(first.degraded, false);
+  assert.equal(first.reasons[1], "视频在更正流传说法");
+  const second = await ai.selectClaims({ title: "南大碎尸案分析推演", claims: CANDIDATES });
+  assert.equal(second.cached, true);
+  assert.equal(fetchImpl.calls.length, 1);
+  const single = await ai.selectClaims({ title: "t", claims: [CANDIDATES[1]] });
+  assert.deepEqual([single.picked, single.degraded], [[0], false]);
+});
+
+test("selectClaims：请求失败如实降级（调用方保留原候选，不因此少核）", async () => {
+  const ai = createAI({ apiKey: "test", fetchImpl: async () => { throw new Error("network"); } });
+  const out = await ai.selectClaims({ title: "t", claims: CANDIDATES });
+  assert.equal(out.degraded, true);
+  assert.deepEqual(out.picked, []);
+  assert.equal(ai.cacheSize(), 0);
+});
+
+test("selectCacheKey：标题或候选变了就不复用", () => {
+  const a = selectCacheKey("t", CANDIDATES);
+  assert.notEqual(a, selectCacheKey("t2", CANDIDATES));
+  assert.notEqual(a, selectCacheKey("t", [{ ...CANDIDATES[0], text: "那天南京的日落是下午5.18分" }, ...CANDIDATES.slice(1)]));
+});
+
+// ---- 编排：只核选中的 ----
+function harness({ claims, picked, selectionDegraded = false } = {}) {
+  const store = createStore();
+  store.upsertItem({ content_id: ID1, platform: "bilibili", canonical_key: canonicalizeUrl(URL1), title: "南大碎尸案分析推演", url: URL1, desc: "", comments: [], duration_s: 600,
+    topics: [{ t: "news", w: 1 }], value_notes: { content_type: "资讯" }, annotation: { status: "ai", model: "m", at: 1 } });
+  store.upsertSegments(ID1, [{ t: 10, t_end: 12, text: "并不是民间传说的1000多块" }]);
+  const calls = { selections: 0, stances: 0 };
+  const ai = {
+    model: "fake",
+    extractClaims: async () => ({ claims: claims ?? CANDIDATES.map((c) => ({ text: c.text, kind: c.kind, source: "transcript", t: 10, query: "q " + c.i, context: { entity: c.entity, qualifiers: [], title: "南大碎尸案分析推演", lines: [] } })), degraded: false }),
+    selectClaims: async () => {
+      calls.selections += 1;
+      if (selectionDegraded) return { picked: [], degraded: true, reasons: {} };
+      return { picked: picked ?? [1, 3], reasons: {}, degraded: false };
+    },
+    judgeStances: async ({ sources }) => { calls.stances += 1; return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "support", quote: s.title.slice(0, 5), diff: null })), model: "fake", degraded: false }; },
+  };
+  const search = { queries: [], provider: "fake", mode: "live", status: () => ({ mode: "live", provider: "fake", reason: null, budget: {} }),
+    search: async (q) => { search.queries.push(q); return { ok: true, provider: "fake", mode: "live", query: q, notes: { from_cache: false, fetched_at: T0, dropped: {}, requests: 1 }, results: [
+      { title: "南大碎尸案 报道", url: "https://www.xinhuanet.com/a/1", snippet: "案件细节", site: "xinhuanet.com", published_at: "2016-01-10", engines: ["bing"] },
+    ] }; } };
+  const verifier = createVerifier({ store, ai, search, now: () => T0 });
+  return { store, ai, search, verifier, calls };
+}
+
+test("编排：8 条候选只核选中的 2 条，选择理由与候选数写进轮次", async () => {
+  const h = harness();
+  const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(h.search.queries.length, 2, "只核选中的两条");
+  assert.deepEqual(out.last_round.selection.picked, [1, 3]);
+  assert.equal(out.last_round.selection.candidate_count, 5);
+  assert.equal(out.last_round.claim_count, 2);
+  assert.deepEqual(h.store.getVerifications(ID1).map((v) => v.claim?.text).sort(), ["并不是民间传说的1000多块", "南京市公安局在扬子晚报登出悬赏通告"].sort());
+});
+
+test("编排：筛选器不可用时保留原候选前 3 条，不因为筛选挂掉就少核", async () => {
+  const h = harness({ selectionDegraded: true });
+  const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(out.last_round.selection.degraded, true);
+  assert.equal(h.search.queries.length, 3);
+  assert.equal(out.last_round.claim_count, 3);
+});

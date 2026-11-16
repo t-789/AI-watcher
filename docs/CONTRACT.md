@@ -364,4 +364,13 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - `GET /api/diagnostics` 新增「用户标记『判错了』(N 条)」一节，只列用户主动标记的结论。
 - 抽取：同一句字幕在不足 1 秒内重复上报时合并后再送模型（`prepareClaimSources`），±3 行的上下文窗口不再被重复行占满。
 
+## 17. 增补（v1.8）：两段式核验对象选择（2026-11-16，只增不改）
+
+口径见 `docs/VERIFY-SPEC.md` §4。抽取与选择拆成两次模型调用。
+
+- 抽取阶段放宽召回上限：`VERIFY.candidateClaims = 8`（`maxClaims = 3` 仍是每轮最终核验上限）；`validateClaims(raw, sources, { limit })` 新增可选 `limit`。
+- `ai.selectClaims({ title, claims })`（提示词版本 `v1`，内容哈希缓存）返回 `{ picked: number[], reasons, cached, degraded }`：序号逐条校验（必须存在、不重复、保留模型排在前面的 ≤3 条，输出按候选序号排序）；理由含定性词则置空。
+- `GET /api/verify` 与轮次 `verify_round` 新增可选 `selection: { degraded, candidate_count, picked, reasons, cached }`。
+- 选择失败 / 无 key → 保留原候选前 3 条并记 `selection.degraded = true`。**不会因为筛选器不可用就少核。**
+
 
