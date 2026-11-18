@@ -96,7 +96,8 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     verdict,
     reason,
     detail,
-    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.context ? { context: claim.context } : {}) },
+    // 语用语义跟着结论一起落库：结论匹配、去重与缓存都不能只按 claim.text 认领旧结果
+    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.context ? { context: claim.context } : {}), ...(claim?.semantic ? { semantic: claim.semantic } : {}) },
     sources,
     related: relatedOut,
     counts,

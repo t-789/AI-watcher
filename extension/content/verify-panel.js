@@ -38,7 +38,14 @@
     single_source: "只有 1 个独立来源", conflict_condition: "来源条件不一致", thin_support: "支持来源不足",
     service_failure: "检索服务暂时不可用", judge_failure: "未能完成来源比对",
   };
-  const DEFERRED_REASON = { ambiguous_entity: "指代对象不明确", missing_condition: "条件信息不完整", common_knowledge: "公认常识，未检索" };
+  const DEFERRED_REASON = {
+    ambiguous_entity: "指代对象不明确",
+    missing_condition: "条件信息不完整",
+    common_knowledge: "公认常识，未检索",
+    // 这两种不是"没核"，是"没排上/不当主张"：必须与"已核验"和"缺依据"分开说（PLAN-VERIFY-IMPROVEMENTS §8）
+    pending_budget: "本轮名额已满，未安排检索",
+    not_assertion: "提问或猜测，不作为主张",
+  };
 
   const STYLE = `
 :host { all: initial; }
@@ -328,7 +335,11 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     issue.textContent = v.issueText;
     const progress = captureApi()?.progress?.() || {};
     const threshold = Math.max(30, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
-    progressText.textContent = "前台已播放 " + Math.floor(progress.watched_s ?? 0) + " 秒，首轮门槛 " + Math.ceil(threshold) + " 秒。倍速按媒体秒、重复区间去重。接收字幕 " + (d.transcript?.chars || 0) + " 字，待核验 " + (d.pending_chars || 0) + " 字。";
+    // pending_chars 是"下一批多大"，pending_total_chars 是"还剩多少没处理"：两者不能混说
+    const pendingBatch = d.pending_chars || 0;
+    const pendingTotal = Number(d.pending_total_chars) || pendingBatch;
+    const pendingText = pendingTotal > pendingBatch ? "待核验 " + pendingBatch + " 字（共 " + pendingTotal + " 字待处理）" : "待核验 " + pendingBatch + " 字";
+    progressText.textContent = "前台已播放 " + Math.floor(progress.watched_s ?? 0) + " 秒，首轮门槛 " + Math.ceil(threshold) + " 秒。倍速按媒体秒、重复区间去重。接收字幕 " + (d.transcript?.chars || 0) + " 字，" + pendingText + "。";
     budgetText.replaceChildren(...budgetLines(d).map((line) => h("div", null, line)));
     renderDeferred(d.deferred);
 
@@ -402,7 +413,20 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 
   // 待解析提示的汇总文案：全是公认常识、混着两类原因、纯指代/条件问题，三种说法分开
   function deferSummaryText(items) {
-    const common = items.filter((item) => item?.reason === "common_knowledge").length;
+    const countOf = (reason) => items.filter((item) => item?.reason === reason).length;
+    const common = countOf("common_knowledge");
+    const pending = countOf("pending_budget");
+    const notAssertion = countOf("not_assertion");
+    const rest = items.length - common - pending - notAssertion;
+    // 新增的两种去向要单独点名，否则用户会把"名额已满"和"常识跳过"都当成核验过
+    if (pending || notAssertion) {
+      const parts = [];
+      if (rest) parts.push(rest + " 句指代或条件不明确");
+      if (common) parts.push(common + " 句公认常识，未检索");
+      if (pending) parts.push(pending + " 句本轮名额已满，未安排检索");
+      if (notAssertion) parts.push(notAssertion + " 句是提问或猜测");
+      return "有 " + items.length + " 句没有核验：" + parts.join("；");
+    }
     if (!common) return "有 " + items.length + " 句指代或条件不明确，暂不判断（等后续字幕给出依据）";
     if (common === items.length) return "有 " + items.length + " 句是公认常识，未做检索";
     return "有 " + items.length + " 句没有核验（指代/条件不明确，或属公认常识）";
@@ -424,8 +448,9 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     deferFp = fingerprint;
     deferList.replaceChildren(...items.map((item) => {
       const reason = DEFERRED_REASON[item?.reason] || "依据不明确";
-      // 公认常识的 missing 是一句理由，别的两类是"缺什么"，所以只有前者不加「缺」
-      const extra = item?.missing ? (item.reason === "common_knowledge" ? "（" + item.missing + "）" : "（缺 " + item.missing + "）") : "";
+      // 公认常识、名额已满、提问/猜测的 missing 是一句理由；指代与条件两类才是"缺什么"，只有它们加「缺」
+      const reasonLike = item?.reason === "common_knowledge" || item?.reason === "pending_budget" || item?.reason === "not_assertion";
+      const extra = item?.missing ? (reasonLike ? "（" + item.missing + "）" : "（缺 " + item.missing + "）") : "";
       return h("div", "vp-scope", "「" + trunc(item?.quote || "", 60) + "」· " + reason + extra);
     }));
   }

@@ -1,0 +1,14 @@
+{"id":"R01","origin":"synthetic","category":"聚合规则","tiers_stances":[],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"no_sources"}
+{"id":"R02","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"support"]],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"single_source"}
+{"id":"R03","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"contradict"]],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"conflict_unclear"}
+{"id":"R04","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"support"],[3,"support"]],"search_ok":true,"judge_ok":true,"expected_verdict":"consistent","expected_reason":null}
+{"id":"R05","origin":"synthetic","category":"聚合规则","tiers_stances":[[3,"support"],[3,"support"]],"search_ok":true,"judge_ok":true,"expected_verdict":"consistent","expected_reason":null}
+{"id":"R06","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"contradict"],[3,"contradict"]],"search_ok":true,"judge_ok":true,"expected_verdict":"contradicted","expected_reason":null}
+{"id":"R07","origin":"synthetic","category":"聚合规则","tiers_stances":[[3,"contradict"],[3,"contradict"]],"search_ok":true,"judge_ok":true,"expected_verdict":"partially_off","expected_reason":null}
+{"id":"R08","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"support"],[3,"contradict"]],"search_ok":true,"judge_ok":true,"expected_verdict":"partially_off","expected_reason":null}
+{"id":"R09","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"irrelevant"],[2,"irrelevant"]],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"no_relevant"}
+{"id":"R10","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"support"],[2,"support"]],"search_ok":false,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"search_unavailable"}
+{"id":"R11","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"support"],[2,"support"]],"search_ok":true,"judge_ok":false,"expected_verdict":"undetermined","expected_reason":"judge_unavailable"}
+{"id":"R12","origin":"synthetic","category":"聚合规则","tiers_stances":[[4,"support"],[4,"contradict"]],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"only_low_tier"}
+{"id":"R13","origin":"synthetic","category":"聚合规则","tiers_stances":[[2,"contradict"],[3,"contradict"],[3,"support"]],"search_ok":true,"judge_ok":true,"expected_verdict":"partially_off","expected_reason":null}
+{"id":"R14","origin":"synthetic","category":"聚合规则","tiers_stances":[[1,"contradict"],[3,"irrelevant"]],"search_ok":true,"judge_ok":true,"expected_verdict":"undetermined","expected_reason":"conflict_unclear"}

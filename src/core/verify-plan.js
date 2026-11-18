@@ -8,7 +8,9 @@ export const ANCHOR_KINDS = Object.freeze(["entity", "year", "model", "unit", "c
 // 硬锚点：改写查询时不许丢掉的对象/年份/型号——丢了就是换了核对对象，不是"改写"。
 export const HARD_ANCHOR_KINDS = Object.freeze(["entity", "model", "year"]);
 // common_knowledge：模型判断为公认常识、且不含可错的量 → 不花检索（2026-11-16）
-export const DEFERRED_REASONS = Object.freeze(["ambiguous_entity", "missing_condition", "common_knowledge"]);
+// pending_budget（2026-11-18）：候选合法但本轮三条上限没排上——有明确去向，不是"已核验"
+// not_assertion（2026-11-18）：原句是提问或猜测，不是作者主张——要能看见，不能被静默丢掉
+export const DEFERRED_REASONS = Object.freeze(["ambiguous_entity", "missing_condition", "common_knowledge", "pending_budget", "not_assertion"]);
 // 缺口码：由判定结果的原因映射而来，模型只看到码，不看我们的内部措辞。
 export const GAPS = Object.freeze([
   "no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition", "thin_support", "service_failure", "judge_failure",

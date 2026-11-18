@@ -1,5 +1,76 @@
 # AI Watcher 交接说明
 
+## 2026-11-18 第三轮审核 C01–C03 修复与提交验收
+
+- **C01**：立场缓存 `STANCE_PROMPT_VERSION` 升至 **v9**，结论策略 `sourcePolicyVersion` 升至 **2026-11-18c**。旧 v8 对象/标题/年份校验缓存不再复用，旧 b 结论退出 fresh 与自动提示资格。持久缓存重启复用和「旧缓存 + 旧结论」同时存在的完整编排均有回归。
+- **C02**：引文、来源标题和竞争对象共用中文短版本边界（可选分隔符、1–4 汉字 +「版」）。模型隐去青春版/标准版/增强版等后缀时不能把另一版本参数计入本款；两个独立高档模拟来源全链路验证为 undetermined、不自动弹窗。普通容量/配备/内置/支持及品牌前缀省略正例保留。
+- **C03**：选择器非法输出、抛错、降级或未提供时，第 4–8 条及合并溢出均写待办和 `deferred(pending_budget)`；下一轮即使未再抽出旧句也能恢复，检索暂时失败不释放。每轮三条、待办 20 条/7 天约束不变。
+- 新回归 `tests/server/verify-final-fixes.test.js` 共 **9 例**；修复前先记录失败，再验证通过。原始 C01–C03 反例已全部通过，未反改业务预期。
+- 最终 `npm run check`：**565/565 单测、18/18 静态检查通过**；A01–A07 独立探针全部通过；评测格式抽取 32/立场 24/聚合 14 通过；离线聚合 **14/14**；`git diff --check` 通过。
+- 隔离浏览器验收：`E2E_NO_SANDBOX=1 node tools/e2e/verify-check.mjs`，**82/82 通过**。使用 harness 的 3791 端口、全新未登录 profile 与扩展副本，仅本机静态页和桩；**不是实际 B 站采集验证**。结果位于 `ignore/temp/e2e-verify-yduuTs/`，工程日志为 `/private/tmp/ai-watcher-final-check.log`、浏览器日志为 `/private/tmp/ai-watcher-final-browser.log`。
+- 评测目录中的已有报告保留为修复前历史证据；本次没有重新调用真实模型或检索。文档当前版本表已同步，历史审核与进度段保留当时状态。
+- **边界与未完成项**：同名产品无法消歧；别名只支持中文品牌前缀省略；年份“款”表达未扩展；待办容量、追溯期、窗口预算仍待真实数据校准。T6 全链路取消/独立核验策略版本/来源快照、T7 人工复核/冻结保留集/真实检索与 B 站评测未做。不得据工程回归宣称低误报率已验证。
+- 本次提交范围包含此前未提交的 T1–T5 改进、模拟评测工具/数据与历轮审核修复；未操作真实 3789 服务或 `data/`，未包含临时浏览器截图/profile。
+
+## 2026-11-18 第二轮审核 N01–N07（已实现，未评测）
+
+- 依据：[第二轮审核](VERIFY-IMPLEMENTATION-REREVIEW-2026-11-18.md)。上一节（F01–F10）修完后仍能复现七类问题：标题辅助用错了标题来源、别名过宽、年份误判、故障结论释放待办、合并溢出无去向、紧邻上一版策略仍可能弹窗、待办快照装不下就丢字段。本轮逐条修，回归在 `tests/server/verify-rereview-fixes.test.js`（6 例）。
+- **N01 标题辅助归属**：取消 `claimTitle` / 待核视频标题路径——对象出处只能是**这条来源自己的标题与摘要**。`validateStances` 把 `source.title` 传给 `bindQuote` 的 `title` 参数，且先验对象身份（identity 锚点）再验参数归属；`basis:"title"` 的成立条件固定为「来源标题含对象 + 引文含该指标 + 引文无竞争对象」（`ai.js:1048-1065`、`claim-context.js:208-236`）。
+- **N02 别名收紧**：删除 `sameObjectLoose`（任意包含），改为 `sameObjectStrict` = 逐字相同 或 `omittedBrandAlias`。该别名只有一种形态：短名是长名的**后缀**、多出来的前缀是**纯中文**品牌名、短名自身含字母或数字（「荣耀WIN2」=「WIN2」）。`AX2`（拉丁前缀）、`青岚X2青春版`（中文后缀）、`X2 Pro`（型号后缀）、`X20`（非后缀）都判为不同对象。**已知限制**：同名不同产品会按同一对象处理，这一层没有实体消歧（`claim-context.js:114-127`）。
+- **N03 年份识别**：分两层——**来源文本**必须有「年」或区间分隔（`/(?:19|20)\d{2}(?=\s*(?:年|[-–~至]))/`），**锚点**可以是裸四位年份。于是 `2000mAh`、`1999元`、`X2000` 不再被当成「另一个时点」，只记 `unknown`（`claim-context.js:154-183`）。
+- **N04 故障不释放待办**：`releasePending` 只释放非 `TRANSIENT`（`search_unavailable` / `judge_unavailable`）的结论；`narrowClaim` 的「已核过」集合也排除 `TRANSIENT`，避免一次检索失败把断言永久排除在候选之外（`verifier.js:164-172`、`207-211`、`624`）。
+- **N05 合并溢出**：送选择器的上限是 `VERIFY.candidateClaims`（8）。抽出候选 + 待办恢复合并后超出的尾部进入 `selection.overflow`，同时作为 `deferred(reason=pending_budget, missing="本轮候选上限已满，未送选择器")` 留痕并继续留在待办；`selection` 新增 `extracted / restored / sent_to_selector / overflow / skipped_verified` 计数（`skipped_verified` 恒非负）（`verifier.js:228-230`、`263-265`）。
+- **N06 结论策略版本**：`VERIFY.sourcePolicyVersion` 由 `2026-11-18a` 升到 **`2026-11-18b`**。上一轮（a）落库的结论不再 fresh、也不参与自动提示，必须重新核验后才恢复弹窗资格——紧邻的上一版同样失效，不是只拦更早的版本（`constants.js:112`；`verifier.js:52` 的 `openable` 与 `627` 的 `fresh` 都按当前值比较）。
+- **N07 待办快照上限**：`PENDING_CLAIM_MAX_CHARS` 由 800 升到 **4000**（容纳合法 agent 候选：断言 + 4 锚点 + context + plan 实测约 1KB）；新增 `claim_state: "full" | "minimal" | "unsaved"`——装不下先退到最小集（`text/kind/query/t/context`）记 `minimal`，仍装不下记 `unsaved` 但**保留条目**，不无声丢字段；`verifier` 只恢复带 `claim` 的条目（`store.js:761-791`、`verifier.js:219`）。
+- 本次实跑（同一工作树）：`npm test` → **556/556** 通过（含 `tests/server/verify-rereview-fixes.test.js` 6 例）；`node tools/check-extension.mjs` → **18/18**；`node tools/audit-verify.mjs` → A01–A07 全 PASS；`node tools/eval-claims.mjs --check` 32 条格式通过、`node tools/eval-verify.mjs --check` 抽取 32 / 立场 24 / 聚合 14 条样本检查通过。仍是工程回归结论，**不是**准确率或误报率结论。
+- 文档同步：契约 §18.1（版本 b）、§18.3（selection 计数）、§18.5（来源标题 / 严格身份 / 年份两层）、§18.6（`claim_state`、4000）、§18.8（N01–N07 表）、§18.9（故障不释放、溢出）、§18.10（紧邻上一版失效）；规范 §6/§17；架构 §11 数据流与速查表。
+- **未做不变**：T6.1 整轮期限与全链路取消、T6.2 独立 `verification_policy_version`、T6.3 来源快照诊断；T7 人工复核、冻结保留集、真实博查与真实 B 站评测。未提交 git、未操作真实 3789 服务与 `data/`。
+## 2026-11-18 审核后修复 F01–F10（已实现，未评测）
+
+- 依据：[核验改进编码审核](VERIFY-IMPLEMENTATION-REVIEW-2026-11-18.md)。审核结论是「七项探针已过，但新增反例仍能复现错误提示、未消解歧义、旧缓存绕过新校验、进度与待办异常」。本轮按 F01–F10 修代码，回归集中在 `tests/server/verify-review-fixes.test.js`（9 条用例，覆盖下列 F01–F08，另有受控别名用例）。
+- **F01 引文归属**（`src/core/claim-context.js`）：`clauseOf` 改用完整分句范围（`clauseBounds`），竞争对象写在前面的分句不再被截掉；新增 `sameObjectLoose`（允许「荣耀WIN2」/「WIN2」这类品牌前缀同指，多出数字或型号后缀就算另一款）与 `competingMentions`（引文里出现同族另一款或另一个对象锚点）。`bindQuote` 现在的语义是：条件明确冲突 → `condition_mismatch`；引文里出现别的对象 → `ambiguous_subject`（多对象整段不再因为「含 subject」就采信）；被采信的指标不在对象所在分句 → `value_mismatch`；标题提供对象、摘要提供指标且无竞争对象 → `basis:"title"`。
+- **F02 语义冲突**（`src/server/ai.js`）：`validatePlanClaims` 消解 claim/deferred 冲突——同一依据跨度存在 `ambiguous_entity` 待解析时，对应 claim 被暂缓（不检索），条数进 `dropped.ambiguous_conflict`；新增 `GENERIC_OBJECT_RE`，「这款设备/它/该款」这类泛指即使模型自称 `object_state=resolved` 也不算解析完成，丢弃原因 `generic_object` 并进 `deferred(ambiguous_entity)`。
+- **F03 缓存版本**：`CLAIM_PROMPT_VERSION v7→v8`、`PLAN_PROMPT_VERSION v4→v5`、`STANCE_PROMPT_VERSION v7→v8`；`claimCacheKey(sources, version)` 与 `planCacheKey(sources, version)` 增加可测 `version` 参数，旧缓存因此彻底失效，不会绕过新的语义与候选校验。
+- **F04 自动提示资格**（`src/server/verifier.js`）：`popup` 只为 `source_policy_version === VERIFY.sourcePolicyVersion`、且未被 `gate_override` / 用户标记「判错了」的结论挑选；旧版本与缺版本结论仍可查看但不能自动弹。`popup` 改为在完整数组上把不合格项置 `null` 后取下标，与返回数组一一对应（此前先过滤再取下标是错的）。
+- **F05 条件冲突**（`claim-context.js` + `ai.js` + `verifier.anchorsOf`）：`scopeMatch` 从两分改三分 `matched/mismatched/unknown`；来源写了另一个年份 → `mismatched` → 立场降级 `condition_mismatch` 且不计票；`anchorsOf` 把 legacy `claim.context.qualifiers` 也纳入（四位年份 → `year`，其余 → `condition`）。
+- **F06 待办**（`verifier.js` + `store.js`）：待办条目保存候选快照（text/kind/query/t/source/context，可选 semantic/plan）与 `policy_version`；`narrowClaim` 把待办候选并进本轮候选集，新字幕轮次也能补核；只有真的核出结论（`releasePending(round.results)`）或按常识明确处置后才释放——进入选择结果不算完成；键统一为 `claimKey(claim)`（文本 + 对象 + 限定 + 语用）。
+- **F07 去重帧**（`ai.js` `prepareClaimSources`）：1 秒内同文本去重时记录「原始键 → 代表帧键」，代表帧被接受时重复帧的原始键也计入 `accepted_keys`；被去重的新帧把 `is_new` 让给代表帧。`windowSegments` 的 `pending_total_chars` 改为只统计真正未确认的字幕（重试/强制重核回放不算待处理）。
+- **F08 规划缓存命中**：`planVerification` 的 cached 分支回传当前准备结果的 `accepted_keys`，不再让编排层退回全量 `fresh_input_keys`。
+- **F09 进度容量**（`store.js`）：`processed_keys` 上限 1500 → **4000**，必须大于每条内容 2000 段字幕上限，否则长期使用会确定性遗忘已确认字幕。
+- **F10 版本切换**（`store.js` `putVerifyProgress`）：`policy_version` 变化时不再把旧版本 `processed_keys` 并进新版本（从空集合重建），同版本内仍取并集；待办条目自带 `policy_version`，读侧只认当前版本。
+- 另有语义修正：`validateStances` 接受 `options.claimText`，标题辅助归属成立时输出 `basis:"title"`（此时不回传 `subject`；标题来源当时仍可来自 `claimTitle`，已在第二轮审核 N01 收紧为「只用来源自己的标题」，见上一节）；`bindQuote` 的 reason 集合固定为 `quote_subject_mismatch | subject_mismatch | ambiguous_subject | value_mismatch | condition_mismatch`。
+- 本次实跑（同一工作树）：`npm test` → **550/550** 通过（上一节记的 538/538 是审核前那一次）；`node tools/check-extension.mjs` → **18/18**；`node tools/audit-verify.mjs` → A01–A07 全 PASS；`git diff --check` 干净。这些仍是工程回归与缺陷场景复现结果，**不是准确率或误报率结论**。
+- 文档同步：契约 §18.1/18.3–18.10（版本表、`extract_dropped` 新原因、`scope` 三分、`basis`、待办快照、popup 资格、F01–F10 表）、规范 §4/§6/§17、架构 §11 数据流。
+- **未做不变**：T6.1 整轮期限与全链路取消、T6.2 独立 `verification_policy_version`、T6.3 来源快照诊断；T7 人工复核、冻结保留集、真实博查与真实 B 站评测；来源独立性、厂商升档、`partially_off` 文案、健康/运动门控仍停在「先评测再决定」。未提交 git、未操作真实 3789 服务与 `data/`。
+## 2026-11-18 核验改进 S1–S5：对象归属、输入窗口、语用语义与候选去向（已实现，未评测）
+
+- 范围：按 [改进计划](PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md) 的 T1–T5 修改运行代码，T6/T7 **未做**。下一节「2026-11-18 视频核验审核与首批测试」里「产品运行代码本轮未改」是审核那一轮的结论；本轮已改 `src/`。
+- 新增两个纯函数模块（口径见 [VERIFY-SPEC](VERIFY-SPEC.md) §17、数据流见 [ARCHITECTURE](ARCHITECTURE.md) §11）：
+  - `src/core/claim-context.js`：对象身份与引文归属。`entity`/`model` 是身份，`year`/`unit`/`condition` 是条件；`X2 ≠ X2 Pro`、`X2` 不匹配 `X20`；`bindQuote` 要求 `subject` 真在引文里，同一分句出现同族另一款型号记 `ambiguous_subject`。`verifier.anchorsOf` 改为传类型化锚点 `[{kind,quote,from,t}]`。
+  - `src/core/transcript-window.js`：新字幕先占 3300 字预算、字幕总长上限 12000 字、剩余预算补最近上下文，返回实际送模型的键与 `pending_total_chars`。进度只确认真正送出去的新字幕。
+- `verifier.js`：轮次新增 `input_policy_version / sent_input_keys / fresh_input_keys / processed_input_keys / pending_total_chars / omitted_context_chars / truncation_reason / extract_dropped / extract_raw_count / input_retry`（`processed_input_keys` 初始化即 `[]`，失败/降级轮次是空数组而非字段缺失）；peek 新增 `pending_total_chars / input_truncated / input_policy_version`（`pending_chars` 语义明确为「下一批大小」）；结论身份改为 `claimIdentity`（文本 + 对象 + 限定 + 语用语义），不再只按 `claim.text` 认领旧结论；`verify()` 把 `dropped`/`raw_count`/`accepted_keys` 交给编排层，进度确认取 `accepted_keys ∩ fresh_keys`（`verifier.js:700-702`）。
+- `store.js`：新增 `verify_progress` 表与 `putVerifyProgress/getVerifyProgress/clearVerifyProgress`（`processed_keys ≤1500`，审核后升到 4000，见上一节；`pending ≤20`），`putVerifyProgress` 支持 `pending_replace: true`（本次清单即全部待办）；接入 `exportJSONL`（`type:"verify_progress"`）、`reset` 与 `main.js` 的 `--replay` 分桶。verifier 的 `syncPending` 在单候选、降级、正常选择三条路径都带 `pending_replace` 写入，已排上的候选核完即从待办移除，不必等 7 天 TTL。
+- `ai.js`：抽取宽召回 8 条（`candidateClaims`），最终核验仍 3 条；`worthSearching` 只排除第一人称私人陈述（其余直接 `return true`，已无恒真三元写法）；`hasCheckableQuantity` 覆盖中文数量+单位；`selectClaims` 返回 `pending_budget`/`unselected` 并把被拒绝的「常识跳过」回填；`claim.semantic = {expression, attitude, object_state}`；问句/猜测进 `deferred(not_assertion)` 并计入 `extract_dropped.not_assertion`、`author_rejected` 丢弃、`ambiguous/missing` 对象进 `deferred(ambiguous_entity)`；`validateStances` 把 `subject` 锚定到引文。`extractClaims`/`planVerification` 的所有返回分支都带 `accepted_keys`（含缓存命中、空输入与降级）。
+- 版本：`STANCE_PROMPT_VERSION v7`、`SELECT_PROMPT_VERSION v3`、`VERIFY.sourcePolicyVersion 2026-11-18a`、`VERIFY.inputPolicyVersion 2026-11-18a`、`DEFERRED_REASONS` 增加 `pending_budget` 与 `not_assertion`（`src/core/verify-plan.js:13`）。
+- 本次实跑（同一工作树）：`node tools/audit-verify.mjs` → A01–A07 **全 PASS**（改动前 7 项失败）；`npm test` → **538/538** 通过；`node tools/check-extension.mjs` → **18/18**；`node tools/eval-claims.mjs --check` 32 条格式通过、`node tools/eval-verify.mjs --check` 抽取 32 / 立场 24 / 聚合 14 条样本检查通过。这些只说明工程回归与七个已知缺陷场景不再复现，**不是准确率或误报率结论**：评测集仍是模拟开发数据，标签待人工复核。
+- 本轮曾列为缺口、现已补上的三处（文档此前写成「待决定/未修」，以代码为准已更新）：
+  - `not_assertion` 进入 `DEFERRED_REASONS`，问句/猜测在 `deferred[]` 里可见（`reason=not_assertion`、`missing` 写明原因），不再只是 `extract_dropped` 里的计数。
+  - `accepted_keys` 从 AI 层全分支回传，`verify()` 转交编排层，进度确认按 `accepted_keys ∩ fresh_keys` 计算（`verifier.js:700-702`）。
+  - `worthSearching` 收尾清理：排除第一人称私人陈述后直接 `return true`，恒真三元已有意去掉。
+- 新增回归：`tests/core/claim-context.test.js`、`tests/core/transcript-window.test.js`、`tests/server/verify-round-fields.test.js`（锁住「抽取统计进轮次」「待办核完即移除」）、`tests/server/verify-progress.test.js`、`tests/server/verify-guards.test.js`。
+- 仍待校准（无真实数据支撑，不是缺陷）：`pending` 20 条上限、7 天追溯期、3300/12000 预算切分、`claimIdentity` 的成分选择，以及 `PRIVATE_TOPIC_RE` 的私人陈述词表。
+- **未做**：T6.1 整轮统一期限/全链路取消、T6.2 独立 `verification_policy_version`、T6.3 来源快照式诊断；T7 人工复核、冻结保留集、真实博查与真实 B 站评测；来源独立性、厂商升档、`partially_off` 文案、健康/运动门控仍停在「先评测再决定」。因此**不能**声称误报率已下降或核验准确率提高。
+- 未提交 git，未操作真实 3789 服务与 `data/`；自验一律临时库。
+
+## 2026-11-18 视频核验审核与首批测试
+
+- 用户要求审核视频内容正确性评估并构建用例。已新增 [审核报告](VERIFY-REVIEW-2026-11-18.md) 与 [测试集说明](../fixtures/verify-eval/README.md)：32条抽取、24条立场（25来源对）、14条聚合，全为模拟开发数据，AI草稿标签尚待人工复核。
+- `tools/audit-verify.mjs` 使用固定模型响应与内存库复现7个反例：对象/引文护栏3例、候选提前截断、数字常识跳过、无数字事实被过滤、长字幕未送模型却确认完成。当前退出1是发现未修问题，不应改预期“刷绿”。产品运行代码本轮未改。
+- `tools/eval-verify.mjs` 默认只校验，支持无网络聚合、显式真实模型固定资料及 legacy/agent 抽取对照，结果保存JSON/Markdown；`eval-claims` 修正空集成功、失败丢分母和宽松包含计分。新增18项数据/计分/聚合测试。
+- 最终 `npm run check`：493/493 单测、18/18 扩展静态检查通过；样本两入口 `--check`、工具语法与 `git diff --check` 均通过。独立缺陷探针仍是7项失败，含义与工程回归通过不同。
+- 真实 DeepSeek：legacy 56次逻辑调用，抽取严格样本匹配25/32、断言命中19/24、来源立场25/25；agent初次规划/选择34次调用，样本匹配26/32、断言命中21/24。模型运行均无失败，但存在歧义猜测、问句、转述归因问题；不是准确率验收，也不证明agent更好。
+- 未做：修复运行逻辑、真实博查对照、真实B站验收、人工独立复核、保留集与自然场景误报率。未操作真实3789服务/数据库、未提交。数据和模型输出均为自编模拟内容，可复现命令见测试集README。
+
 ## 2026-11-16 公认常识不花检索（模型先验 + 代码护栏）
 
 - 用户第五例（「霉味，腥味，锈味……自来水的怪味是哪来的？」）：「比如地下水家族从开始就与土壤岩层为伴，大量矿物质渗入体内，所以你天生带有苦咸的味道」——拟人化的科普机理，用户问"要不要核"。判断：不需要（可错性低、信息增益低、搜不到就是噪声）。用户随后给出更好的做法：**LLM 本身有知识库，非常确定的常识就不搜，有一点疑点才搜**。

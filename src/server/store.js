@@ -4,6 +4,11 @@ import { dirname } from "node:path";
 
 const DEFAULT_PROFILE_ID = "local-default";
 const JSON_FIELDS = ["comments", "topics", "facets", "value_notes", "annotation"];
+// 核验进度的存储上限：超出丢最早的，只保留末尾这么多条（PLAN-VERIFY-IMPROVEMENTS §5.2 / §8）。
+// 必须 > 每条内容的字幕上限（upsertSegments 的 maxPerContent=2000）：否则确认集合比字幕集合还小，
+// 日志/诊断淘汰后会被确定性地重新当成待处理（审核 F09）。
+const VERIFY_PROGRESS_MAX_PROCESSED = 4000;
+const VERIFY_PROGRESS_MAX_PENDING = 20;
 
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS debug_records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, content_id TEXT, at INTEGER NOT NULL, payload TEXT NOT NULL);",
@@ -54,6 +59,10 @@ const SCHEMA = [
   ");",
   "CREATE TABLE IF NOT EXISTS verify_feedback (",
   "  feedback_id INTEGER PRIMARY KEY AUTOINCREMENT, content_id TEXT NOT NULL, claim_text TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER",
+  ");",
+  // PLAN-VERIFY-IMPROVEMENTS §5.2 / §8：每条内容的核验输入进度 + 本轮没安排上的候选待办（有界，只存不判断）
+  "CREATE TABLE IF NOT EXISTS verify_progress (",
+  "  content_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER",
   ");",
 ].join("\n");
 
@@ -118,6 +127,13 @@ export function createStore(options = {}) {
     insertVerifyFeedback: db.prepare("INSERT OR IGNORE INTO verify_feedback (feedback_id,content_id,claim_text,kind,at) VALUES (?,?,?,?,?)"),
     verifyFeedbackFor: db.prepare("SELECT * FROM verify_feedback WHERE content_id = ? ORDER BY feedback_id ASC"),
     allVerifyFeedback: db.prepare("SELECT * FROM verify_feedback ORDER BY feedback_id ASC"),
+    getVerifyProgress: db.prepare("SELECT * FROM verify_progress WHERE content_id = ?"),
+    allVerifyProgress: db.prepare("SELECT * FROM verify_progress ORDER BY content_id ASC"),
+    upsertVerifyProgress: db.prepare(
+      "INSERT INTO verify_progress (content_id,payload,updated_at) VALUES (?,?,?)" +
+      " ON CONFLICT(content_id) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at",
+    ),
+    clearVerifyProgress: db.prepare("DELETE FROM verify_progress"),
     clearSegments: db.prepare("DELETE FROM transcript_segments"),
     clearCoverage: db.prepare("DELETE FROM watch_coverage"),
     clearVisits: db.prepare("DELETE FROM watch_visits"),
@@ -252,6 +268,7 @@ export function createStore(options = {}) {
       stmts.clearVisits.run();
       stmts.clearVerifications.run();
       stmts.clearVerifyFeedback.run();
+      stmts.clearVerifyProgress.run();
       db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");
@@ -375,6 +392,39 @@ export function createStore(options = {}) {
     return (contentId ? stmts.verifyFeedbackFor.all(contentId) : stmts.allVerifyFeedback.all()).map(rowToFeedback);
   }
 
+  // ---- 核验输入进度与候选待办（PLAN-VERIFY-IMPROVEMENTS §5.2 / §8）----
+  // 只做存储：不读系统时钟、不做业务判断、不调外部服务。合并规则与上限写在本文件末尾的纯函数里。
+  function putVerifyProgress(contentId, patch = {}) {
+    if (!contentId) throw new TypeError("contentId is required");
+    const current = getVerifyProgress(contentId);
+    // 版本变化 = 确认规则变了：旧键是旧规则下确认的，不能并进新版本（审核 F10）。
+    // 旧进度作为历史留在原记录里没有意义，直接以新版本重新开始；待办按条目的 policy_version 逐条判断。
+    const versionChanged = Boolean(current && patch.policy_version && current.policy_version && current.policy_version !== patch.policy_version);
+    const payload = {
+      processed_keys: mergeProcessedKeys(versionChanged ? [] : current?.processed_keys, patch.processed_keys),
+      // pending_replace=true：本次给的清单就是全部待办（用于"已排上的从待办里移除"）；缺省仍是并集
+      pending: patch.pending_replace === true ? mergePending([], patch.pending) : mergePending(current?.pending, patch.pending),
+      policy_version: typeof patch.policy_version === "string"
+        ? textOrNull(patch.policy_version)
+        : current?.policy_version ?? null,
+    };
+    // at 只用调用方传入的值（缺省 0，不读时钟）；重放导出行时退回行里的 updated_at，保证往返不丢时间戳。
+    const updatedAt = numOrNull(patch.at) ?? numOrNull(patch.updated_at) ?? 0;
+    stmts.upsertVerifyProgress.run(contentId, JSON.stringify(payload), updatedAt);
+    return { content_id: contentId, ...payload, updated_at: updatedAt };
+  }
+
+  // payload 解析失败时不抛异常，按"无记录"处理（测试里固定这一选择）。
+  function getVerifyProgress(contentId) {
+    if (!contentId) return null;
+    const row = stmts.getVerifyProgress.get(contentId);
+    return row ? rowToVerifyProgress(row) : null;
+  }
+
+  function clearVerifyProgress() {
+    return Number(stmts.clearVerifyProgress.run().changes ?? 0);
+  }
+
   function counts() {
     return {
       items: stmts.countItems.get().n,
@@ -446,6 +496,10 @@ export function createStore(options = {}) {
     for (const row of stmts.allVisits.all()) lines.push(JSON.stringify({ type: "visit", ...rowToVisit(row) }));
     for (const row of stmts.allVerifications.all()) lines.push(JSON.stringify({ type: "verification", ...rowToVerification(row, true) }));
     for (const row of stmts.allVerifyFeedback.all()) lines.push(JSON.stringify({ type: "verify_feedback", ...rowToFeedback(row) }));
+    for (const row of stmts.allVerifyProgress.all()) {
+      const progress = rowToVerifyProgress(row);
+      if (progress) lines.push(JSON.stringify({ type: "verify_progress", ...progress }));
+    }
     return lines.length ? lines.join("\n") + "\n" : "";
   }
 
@@ -507,6 +561,9 @@ export function createStore(options = {}) {
     addVerifyFeedback,
     markVerificationDisputed,
     getVerifyFeedback,
+    putVerifyProgress,
+    getVerifyProgress,
+    clearVerifyProgress,
     stats,
     counts,
     labelCounts,
@@ -673,6 +730,82 @@ function columnValue(item, column) {
     default:
       return item[column] ?? null;
   }
+}
+
+// 核验进度的纯逻辑：合并、覆盖、截断。只处理入参，不读时钟、不碰 db。
+// processed_keys 取并集且保序（已有的在前，新键追加），超上限保留末尾；pending 按 key 覆盖且保位，同样保留末尾。
+function mergeProcessedKeys(existing, incoming) {
+  const merged = [];
+  const seen = new Set();
+  for (const key of [...(Array.isArray(existing) ? existing : []), ...(Array.isArray(incoming) ? incoming : [])]) {
+    if (typeof key !== "string" || !key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(key);
+  }
+  return trimOldest(merged, VERIFY_PROGRESS_MAX_PROCESSED);
+}
+
+function mergePending(existing, incoming) {
+  const byKey = new Map();
+  for (const entry of [...(Array.isArray(existing) ? existing : []), ...(Array.isArray(incoming) ? incoming : [])]) {
+    const normalized = normalizePendingEntry(entry);
+    // 同 key 覆盖内容但保留首次插入的位置，顺序因此只取决于第一次出现的顺序
+    if (normalized) byKey.set(normalized.key, normalized);
+  }
+  return trimOldest([...byKey.values()], VERIFY_PROGRESS_MAX_PENDING);
+}
+
+// 待办条目：key/quote/reason/at 之外，还保存经过校验的候选快照与规则版本，
+// 这样下一轮新字幕到来时能把候选恢复进选择集（审核 F06）。
+// 上限必须容得下合法的 agent 候选（断言 + 4 个锚点 + context + plan 约 1KB，审核 N07 实测 988 字符）。
+const PENDING_CLAIM_MAX_CHARS = 4000;
+function normalizePendingEntry(entry) {
+  if (!entry || typeof entry !== "object") return null;
+  const key = textOrNull(entry.key);
+  if (!key) return null;
+  const claim = entry.claim && typeof entry.claim === "object" ? entry.claim : null;
+  const full = claim ? JSON.stringify(claim) : null;
+  // 装不下就退到"恢复最小集"（文本/对象/限定/查询），并明确标记被裁剪——绝不无声丢字段；
+  // 真装不下时记 claim_unsaved，调用方与诊断能看到这条待办恢复不了（审核 N07）。
+  const minimal = claim ? {
+    text: textOrNull(claim.text),
+    kind: textOrNull(claim.kind),
+    query: textOrNull(claim.query),
+    t: numOrNull(claim.t),
+    ...(claim.context && typeof claim.context === "object" ? { context: claim.context } : {}),
+  } : null;
+  const stored = !claim
+    ? {}
+    : full.length <= PENDING_CLAIM_MAX_CHARS
+      ? { claim, claim_state: "full" }
+      : JSON.stringify(minimal).length <= PENDING_CLAIM_MAX_CHARS
+        ? { claim: minimal, claim_state: "minimal" }
+        : { claim_state: "unsaved" };
+  return {
+    key,
+    quote: textOrNull(entry.quote),
+    reason: textOrNull(entry.reason),
+    at: numOrNull(entry.at),
+    ...(textOrNull(entry.policy_version) ? { policy_version: textOrNull(entry.policy_version) } : {}),
+    ...stored,
+  };
+}
+
+function trimOldest(list, cap) {
+  return list.length > cap ? list.slice(list.length - cap) : list;
+}
+
+// 解析失败返回 null（不抛异常），调用方按"无记录"处理；导出行据此跳过坏行。
+function rowToVerifyProgress(row) {
+  const payload = parseJson(row.payload, null);
+  if (!payload || typeof payload !== "object") return null;
+  return {
+    content_id: row.content_id,
+    processed_keys: mergeProcessedKeys(payload.processed_keys, []),
+    pending: mergePending(payload.pending, []),
+    policy_version: textOrNull(payload.policy_version),
+    updated_at: numOrNull(row.updated_at) ?? 0,
+  };
 }
 
 function parseJson(value, fallback) {

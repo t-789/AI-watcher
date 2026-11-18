@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-18T02:12:50.034Z",
+  "mode": "offline_injected_model",
+  "limitations": "这是实现护栏反例，不是模型实际误判率；模拟响应故意含错配。",
+  "results": [
+    {
+      "id": "A01",
+      "title": "X2 Pro 不应通过 X2 对象护栏",
+      "expected": "irrelevant",
+      "actual": "contradict",
+      "pass": false
+    },
+    {
+      "id": "A02",
+      "title": "只匹配年份不能替代对象匹配",
+      "expected": "irrelevant",
+      "actual": "contradict",
+      "pass": false
+    },
+    {
+      "id": "A03",
+      "title": "主体在另一句出现不能给当前引文的参数背书",
+      "expected": "irrelevant",
+      "actual": "contradict",
+      "pass": false
+    },
+    {
+      "id": "A04",
+      "title": "选择前应保留最多八条候选",
+      "expected": 8,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "id": "A05",
+      "title": "数字候选误标常识后应回到待核验列表",
+      "expected": true,
+      "actual": false,
+      "pass": false
+    },
+    {
+      "id": "A06",
+      "title": "自足的无数字事实不应仅因标题未提对象被丢弃",
+      "expected": 1,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "id": "A07",
+      "title": "未送模型的尾部字幕不能被标记处理完",
+      "expected": true,
+      "actual": false,
+      "pass": false,
+      "diagnostic": {
+        "delivered": false,
+        "pending_chars": 0,
+        "recorded_new_chars": 17,
+        "input_range": null,
+        "truncated": false
+      }
+    }
+  ]
+}

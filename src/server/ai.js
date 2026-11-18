@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
+import { bindQuote, identityAnchors, normaliseAnchors, scopeMatch } from "../core/claim-context.js";
+import { segmentKey, windowSegments } from "../core/transcript-window.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
 // docs/CONTRACT.md §1 冻结的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
@@ -88,7 +90,7 @@ const LABEL_PROMPT_VERSION = "v2";
 // 核验对象选择器（2026-11-16）：抽取放宽召回，再由这一次调用挑出真正值得核的 ≤3 条。
 // 起因：一次调用同时干四件事（抽断言/选 3 条/写查询/判歧义），提示词里加多少"不要抽"，
 // 模型都会挑最"具体"的那几句（日落时间、下雪），而漏掉"视频在更正一个流传说法"这类最有价值的。
-const SELECT_PROMPT_VERSION = "v2"; // v2：同时回答 skipped_known（公认常识、不必检索）
+const SELECT_PROMPT_VERSION = "v3"; // v3：候选带语用语义与限定；被拒绝的常识跳过要能回到待核
 const SELECT_SYSTEM_PROMPT = [
   "你是核验对象筛选器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null"}],"skip":["已经核验过的句子，不要重复挑"]}',
@@ -135,15 +137,24 @@ const VERIFY_LIMITS = Object.freeze({
 // 我们自己的措辞不得出现的定性词（与 core/constants.js 的 VERIFY.bannedWords 同源）
 const VERIFY_BANNED = Object.freeze([...(coreConstants?.VERIFY?.bannedWords ?? [])]);
 const CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
+// 语用语义（PLAN-VERIFY-IMPROVEMENTS §6）：表达类型 / 作者态度 / 对象解析状态。
+// 缺字段按"未知"处理（不填成"作者认可"），也不能凭一个问号正则覆盖所有语言情况。
+const EXPRESSIONS = new Set(["assertion", "question", "speculation", "reported"]);
+const ATTITUDES = new Set(["endorsed", "rejected", "unknown"]);
+const OBJECT_STATES = new Set(["resolved", "ambiguous", "missing"]);
+const enumOf = (set, value) => (typeof value === "string" && set.has(value.trim()) ? value.trim() : null);
+// 泛指对象（这款/那个/它/该设备…）：即使模型自称 object_state=resolved，也不能当成已解析的对象。
+const GENERIC_OBJECT_RE = /^(这|那|它|该|此|其|本)(款|个|台|代|些|类|种)?(设备|机型|手机|产品|机器|电脑|电视|平板|款|代|东西)?$/;
 const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
-const CLAIM_PROMPT_VERSION = "v7"; // v7：送段落而不是裸行 + 修辞/比喻规则
+// v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
+const CLAIM_PROMPT_VERSION = "v8"; // v7：送段落而不是裸行 + 修辞/比喻规则
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // legacy 抽取保持 v4 不动，A/B 对照才有可比基线。
-const PLAN_PROMPT_VERSION = "v4"; // v4：同上（段落 + 中性查询）
+const PLAN_PROMPT_VERSION = "v5"; // v5：同上 + 语用语义字段与 claim/deferred 冲突消解
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -152,7 +163,7 @@ const MAX_REFINE_SNIPPET_CHARS = 200;
 const CLAIM_SYSTEM_PROMPT = [
   "你是断言抽取器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
-  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"query":"用于检索的关键词，不超过30字"}]}',
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"query":"用于检索的关键词，不超过30字","expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}]}',
   "只抽可以被外部资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。",
   "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得把不同段落的内容拼在一起。",
   "先读懂整段再决定抽哪句：只有上下文齐全、对象明确的陈述才抽。修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，用中性表述写 query（例如把「12亿信徒」写成「全球吸烟人口 12亿」），不要把比喻词放进查询。",
@@ -162,6 +173,7 @@ const CLAIM_SYSTEM_PROMPT = [
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上「可核对」的都列出来，最多 8 条（服务端还会再筛掉不重要的，宁可多列）；没有可核验的陈述就输出 {\"claims\":[]}。",
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
+  '三个语用字段必须如实标注：expression 是这句话在干什么（assertion 陈述、question 提问、speculation 猜测或假设、reported 转述别人的说法）；attitude 是作者的态度（endorsed 认可、rejected 引用后否定或纠正、unknown 看不出）；object_state 是对象是否已解析（resolved 明确、ambiguous 有指代但不清楚、missing 没提对象）。问句、猜测、以及作者引用后否定的说法都不算作者主张：「有人说X，实际是Y」里的 X 标 attitude=rejected，Y 另抽一条。',
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节（谁坐在哪、穿什么）、没有公开记录的私人对话。这类问题搜不到答案，只会白白消耗检索额度。",
   "自检：如果你说不出「哪一类公开资料能证明它对不对」，就不要抽这一条。",
@@ -176,7 +188,7 @@ const CLAIM_SYSTEM_PROMPT = [
 const PLAN_SYSTEM_PROMPT = [
   "你是事实核验的检索规划器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
-  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}]}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition","missing":"缺的是什么"}]}',
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition|not_assertion","missing":"缺的是什么"}]}',
   "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。观点、预测、评价、情绪不抽，拿不准的标 is_opinion=true。",
   "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得跨段落拼接。先读懂整段再决定抽哪句。",
   "修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，question 与 query 用中性表述（例如把「12亿信徒」写成「全球吸烟人口 12亿」），不要把比喻词放进查询。没说完的半句、单独的产品名、开场白不抽。",
@@ -188,6 +200,7 @@ const PLAN_SYSTEM_PROMPT = [
   "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
   "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节、没有公开记录的私人对话。说不出「哪类公开资料能核对它」就不要抽。",
+  '每条同时标注语用：expression（assertion 陈述 / question 提问 / speculation 猜测假设 / reported 转述）、attitude（endorsed 认可 / rejected 引用后否定或纠正 / unknown 看不出）、object_state（resolved 明确 / ambiguous 有指代但不清楚 / missing 没提对象）。问句与猜测不建查询，放进 deferred（reason=not_assertion）。「有人说X，实际是Y」：X 标 attitude=rejected，核实的是 Y。',
   "query 只放核对这条事实必需的关键词；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
   '示例（比喻里确有事实）：「你是一株普通的烟草 却在全世界拥有12亿信徒」→ question「全球吸烟人口大约有多少」、query「全球吸烟人口 12亿」、evidence_needed「官方或权威统计的烟民人数」、anchors「12亿」。',
   '示例（纯修辞）： 「你是1万多年前生活在美洲大陆上的印第安人」→ 放进 deferred（reason=missing_condition，missing=可核对的公开事实），不要建查询。',
@@ -209,7 +222,9 @@ const REFINE_SYSTEM_PROMPT = [
 
 // ---- 立场判断：逐个来源判断它对这条断言是 支持 / 反驳 / 无关（只读标题与摘要）----
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
-const STANCE_PROMPT_VERSION = "v6";
+// v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
+// 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
+const STANCE_PROMPT_VERSION = "v9";
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -413,13 +428,13 @@ export function createAI(options = {}) {
   // 无 key / 请求失败 → degraded，不写缓存、不冒充「没有断言」。
   async function extractClaims(input) {
     const sources = prepareClaimSources(input);
-    const empty = { claims: [], model, cached: false, degraded: true, truncated: sources.truncated };
-    if (!sources.hasText) return { ...empty, degraded: false };
+    const empty = { claims: [], deferred: [], accepted_keys: [], model, cached: false, degraded: true, truncated: sources.truncated };
+    if (!sources.hasText) return { ...empty, accepted_keys: sources.accepted_keys, degraded: false };
     const key = claimCacheKey(sources);
     const hit = cache.get(key);
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
-      return { claims: hit.claims, model, cached: true, degraded: false, truncated: sources.truncated };
+      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
     }
     if (mode === "degraded") return empty;
     counters.claims += 1;
@@ -436,11 +451,16 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.claims)) return empty;
-    const claims = validateClaims(parsed.claims, sources);
-    const value = { claims };
+    // 抽取是宽召回（≤candidateClaims=8），核验条数由选择阶段按 maxClaims=3 收——
+    // 入口就截成 3 条，第 4–8 条的重要事实永远不会被选中（PLAN-VERIFY-IMPROVEMENTS §7）。
+    const dropped = {};
+    const notes = [];
+    const claims = validateClaims(parsed.claims, sources, { limit: VERIFY_LIMITS.candidateClaims, stats: dropped, notes });
+    const deferred = buildDeferred(notes, { claimText: "", title: sources.title, desc: sources.desc, neighbors: sources.lines.map((line, index) => ({ i: index, t: line.t, text: line.text })) });
+    const value = { claims, deferred };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
-    return { claims, model, cached: false, degraded: false, truncated: sources.truncated };
+    return { claims, deferred, accepted_keys: sources.accepted_keys, model, cached: false, degraded: false, truncated: sources.truncated, dropped, raw_count: parsed.claims.length };
   }
 
 
@@ -477,7 +497,7 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model, cached: false, degraded: true };
-    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors });
+    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors, claimText: claim.text ?? "" });
     const value = { stances };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
@@ -494,7 +514,7 @@ export function createAI(options = {}) {
     const hit = cache.get(key);
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
-      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, model, cached: true, degraded: false, truncated: sources.truncated };
+      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
     }
     if (mode === "degraded") return empty;
     counters.plans += 1;
@@ -513,10 +533,10 @@ export function createAI(options = {}) {
     if (!parsed || !Array.isArray(parsed.claims)) return empty;
     const planned = validatePlanClaims(parsed.claims, sources, parsed.deferred);
     // 空计划也缓存：与 extractClaims 一致，避免同一输入反复花模型调用。
-    const value = { claims: planned.claims, deferred: planned.deferred, plan_version: PLAN_VERSION };
+    const value = { claims: planned.claims, deferred: planned.deferred, plan_version: PLAN_VERSION, dropped: planned.dropped, accepted_keys: sources.accepted_keys };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
-    return { ...value, model, cached: false, degraded: false, truncated: sources.truncated };
+    return { ...value, accepted_keys: sources.accepted_keys, model, cached: false, degraded: false, truncated: sources.truncated };
   }
 
   // 补查规划：首次证据不够时问一次"换查询还是停"。模型只提动作，执行与拒绝都在服务端。
@@ -569,7 +589,17 @@ export function createAI(options = {}) {
   async function selectClaims(input) {
     const candidates = (Array.isArray(input?.claims) ? input.claims : []).filter((claim) => claim && typeof claim.text === "string")
       .slice(0, VERIFY_LIMITS.candidateClaims)
-      .map((claim, index) => ({ i: index, text: claim.text, kind: claim.kind ?? null, entity: claim.context?.entity ?? null }));
+      .map((claim, index) => ({
+        i: index,
+        text: claim.text,
+        kind: claim.kind ?? null,
+        entity: claim.context?.entity ?? null,
+        // 语义与限定必须一起给选择器：只留 text/kind/entity 会让问句、转述、带条件的断言失去身份
+        qualifiers: Array.isArray(claim.context?.qualifiers) ? claim.context.qualifiers.slice(0, 6) : [],
+        expression: claim.semantic?.expression ?? null,
+        attitude: claim.semantic?.attitude ?? null,
+        object_state: claim.semantic?.object_state ?? null,
+      }));
     if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), skipped_known: [], reasons: {}, model, cached: false, degraded: false };
     const title = clipText(input?.title, 120) ?? "";
     // 已经核验过的句子告诉选择器跳过，否则它会把名额花在重复内容上
@@ -588,13 +618,31 @@ export function createAI(options = {}) {
     } catch {
       parsed = null;
     }
-    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
+    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], skipped_known: [], pending_budget: [], unselected: [], reasons: {}, model, cached: false, degraded: true };
     const picked = validateSelection(parsed.picked, candidates, VERIFY_LIMITS.maxClaims);
-    // 模型说"这是常识"的候选：只接受没被 picked 的、且确实不含可错的量（数字/年份由代码再卡一道）
     const pickedSet = new Set(picked.map((entry) => entry.i));
-    const skippedKnown = validateSelection(parsed.skipped_known, candidates, candidates.length)
-      .filter((entry) => !pickedSet.has(entry.i) && !hasCheckableQuantity(candidates.find((c) => c.i === entry.i)?.text));
-    const value = { picked: picked.map((entry) => entry.i), skipped_known: skippedKnown.map((entry) => ({ i: entry.i, why: entry.why })), reasons: Object.fromEntries(picked.map((entry) => [entry.i, entry.why])) };
+    // 模型说"这是常识"的候选：picked 优先；带可错的量（数字/年份/中文数量+单位）的一律不能按常识跳过，
+    // 它们要回到待核验列表——不能因为模型标错就静默消失（PLAN-VERIFY-IMPROVEMENTS §8）。
+    const skippedKnown = [];
+    const restored = [];
+    for (const entry of validateSelection(parsed.skipped_known, candidates, candidates.length)) {
+      if (pickedSet.has(entry.i)) continue;
+      const text = candidates.find((c) => c.i === entry.i)?.text ?? "";
+      if (hasCheckableQuantity(text)) restored.push(entry.i);
+      else skippedKnown.push(entry);
+    }
+    // 有空位就立即回填（按候选序号，稳定顺序）；满额则明确记为"预算未安排"，不悄悄删掉
+    const room = Math.max(0, VERIFY_LIMITS.maxClaims - picked.length);
+    const filled = restored.slice(0, room);
+    const pendingBudget = restored.slice(room).map((i) => ({ i, reason: "pending_budget" }));
+    const claimed = new Set([...pickedSet, ...filled, ...skippedKnown.map((entry) => entry.i), ...pendingBudget.map((entry) => entry.i)]);
+    const value = {
+      picked: [...pickedSet, ...filled].sort((a, b) => a - b),
+      skipped_known: skippedKnown.map((entry) => ({ i: entry.i, why: entry.why })),
+      pending_budget: pendingBudget,
+      unselected: candidates.map((c) => c.i).filter((i) => !claimed.has(i)),
+      reasons: Object.fromEntries(picked.map((entry) => [entry.i, entry.why])),
+    };
     cache.set(key, value);
     appendCache(cachePath, key, value, model, now);
     return { ...value, model, cached: false, degraded: false };
@@ -631,25 +679,54 @@ export function prepareClaimSources(input) {
     .filter((seg) => seg && typeof seg.text === "string" && Number.isFinite(Number(seg.t)))
     .sort((a, b) => Number(a.t) - Number(b.t));
   let previous = null;
+  const merged = []; // 被去重掉的原始帧：键 → 代表帧的键（代表帧处理完，它们就是等价处理，不能一直挂着）
   for (const seg of raw) {
     const text = normaliseSpace(seg.text);
     if (!text) continue;
+    const key = segmentKey({ t: Number(seg.t), text: seg.text });
     // 同一条字幕常被相邻两帧重复上报（「WIN RT2则是更进一步」238.1/238.2、0.1 秒；240.3/240.7、0.4 秒）。
     // 不去重的话，±3 行的上下文窗口会被重复行占满，真正的主语行被挤出去——
     // 这就是"标题型号套到局部句子"的来源之一。只合并 1 秒内的同文本，正常的重复台词不动。
-    if (previous && text === previous.text && Number(seg.t) - previous.t < 1) continue;
-    previous = { text, t: Number(seg.t) };
-    if (total + text.length > VERIFY_LIMITS.maxTranscriptChars) {
-      truncated = true;
-      break;
+    if (previous && text === previous.text && Number(seg.t) - previous.t < 1) {
+      merged.push({ key, of: previous.key });
+      // 新内容标记不能因为被去重就丢掉
+      if (seg.is_new === true && previous.line && previous.line.is_new !== true) previous.line.is_new = true;
+      continue;
     }
-    total += text.length;
-    lines.push({ t: Number(seg.t), text, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) });
+    const line = { t: Number(seg.t), text, key, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) };
+    previous = { text, t: Number(seg.t), key, line };
+    // key 按**原始**字幕算：规范化只改文本，不该改这一段的身份（编排层用同一个键确认进度）
+    lines.push(line);
   }
+  // 预算按"新字幕优先"分配（与编排层的窗口同一套规则）：规范化、去重之后才裁，
+  // 裁掉的是离新字幕最远的旧上下文，而不是把末尾的新字幕挤出去。
+  const kept = windowSegments({
+    segments: lines,
+    processedKeys: lines.filter((line) => line.is_new !== true).map((line) => line.key),
+    limits: { maxChars: VERIFY_LIMITS.maxTranscriptChars, newChars: VERIFY_LIMITS.maxTranscriptChars },
+  });
+  const acceptedKeys = new Set(kept.sent_keys);
+  const keptLines = lines.filter((line) => acceptedKeys.has(line.key));
+  // 代表帧被接受 → 它的重复帧也算等价处理（否则这些原键永远确认不了，每轮都当新字幕重送）
+  const acceptedInputKeys = [...keptLines.map((line) => line.key), ...merged.filter((entry) => acceptedKeys.has(entry.of)).map((entry) => entry.key)];
+  lines.length = 0;
+  for (const line of keptLines) {
+    const { key, ...rest } = line;
+    lines.push(rest);
+  }
+  total = keptLines.reduce((n, line) => n + line.text.length, 0);
+  truncated = kept.truncation_reason !== null;
   // 字幕是按两三秒切开的，单行常常只是半句主语或半句谓语。送给模型时按时间相邻（间隔 ≤12 秒）
   // 拼成段落，模型才能看懂"12亿信徒"说的是吸烟人口、"想象你是…"只是修辞。
   // 段落只是**呈现**方式：原句仍必须逐字出自段落，跨 12 秒跳转仍然不能拼成一句（VERIFY-SPEC §4/§14）。
-  return { title, desc, comments, lines, passages: buildPassages(lines), truncated, hasText: Boolean(title || desc || comments.length || lines.length) };
+  return {
+    title, desc, comments, lines,
+    passages: buildPassages(lines),
+    truncated,
+    accepted_keys: acceptedInputKeys,
+    merged_keys: merged.map((entry) => entry.key),
+    hasText: Boolean(title || desc || comments.length || lines.length),
+  };
 }
 
 // 相邻字幕拼段：只按时间相邻，不跨跳转；段落内部行与行之间用一个空格连接。
@@ -674,14 +751,21 @@ function passagesForPrompt(sources) {
   return list.map((passage) => ({ i: passage.i, t: passage.t, text: passage.text, ...(passage.is_new ? { is_new: true } : {}) }));
 }
 
-export function claimCacheKey(sources) {
-  return sha1(["claims", CLAIM_PROMPT_VERSION, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
+// version 参数只为可测：缓存键必须包含校验/提示词版本，规则一变旧结果自动作废（审核 F03）
+export function claimCacheKey(sources, version = CLAIM_PROMPT_VERSION) {
+  return sha1(["claims", version, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
 }
 
 // 逐条校验：text 必须是来源原文的子串（防编造）；观点丢弃；kind 白名单；去重；最多 maxClaims 条。
 // 时间戳 t 由服务端按字幕位置回填，不信模型。
+// options.limit：候选上限（抽取阶段是 candidateClaims=8，最终核验仍是 maxClaims=3）。
+// options.stats：可选累加器，按阶段记录丢弃原因（诊断用，不改返回值形状）。
 export function validateClaims(rawClaims, sources, options = {}) {
   const limit = Number.isInteger(options.limit) ? options.limit : VERIFY_LIMITS.maxClaims;
+  const stats = options.stats && typeof options.stats === "object" ? options.stats : null;
+  const notes = Array.isArray(options.notes) ? options.notes : null;
+  const drop = (reason) => { if (stats) stats[reason] = (stats[reason] ?? 0) + 1; };
+  const note = (entry) => { if (notes) notes.push(entry); };
   // 拼接按"段落"来：段落内部用空格连接（相邻字幕本来就是一句话），段落之间用分隔符，
   // 因此跨 12 秒跳转的原句匹配不上——这是原有的硬规则，拼段没有放宽它。
   let joined = "";
@@ -697,14 +781,18 @@ export function validateClaims(rawClaims, sources, options = {}) {
   }
   const out = [];
   const seen = new Set();
-  for (const entry of Array.isArray(rawClaims) ? rawClaims.slice(0, 12) : []) {
-    if (!entry || typeof entry !== "object") continue;
-    if (entry.is_opinion === true) continue;
+  const raw = Array.isArray(rawClaims) ? rawClaims : [];
+  if (raw.length > 12) drop("over_raw_limit");
+  for (const entry of raw.slice(0, 12)) {
+    if (!entry || typeof entry !== "object") { drop("not_an_object"); continue; }
+    if (entry.is_opinion === true) { drop("opinion"); continue; }
     const text = normaliseSpace(typeof entry.text === "string" ? entry.text : "");
     const size = [...text].length;
-    if (!text || size < MIN_CLAIM_CHARS || size > MAX_CLAIM_CHARS || seen.has(text)) continue;
+    if (!text || size < MIN_CLAIM_CHARS) { drop("too_short"); continue; }
+    if (size > MAX_CLAIM_CHARS) { drop("too_long"); continue; }
+    if (seen.has(text)) { drop("duplicate"); continue; }
     const kind = typeof entry.kind === "string" && CLAIM_KINDS.has(entry.kind.trim()) ? entry.kind.trim() : null;
-    if (!kind) continue;
+    if (!kind) { drop("unknown_kind"); continue; }
     let source = null;
     let t = null;
     const at = joined.indexOf(text);
@@ -718,9 +806,9 @@ export function validateClaims(rawClaims, sources, options = {}) {
     } else if (sources.title.includes(text)) source = "title";
     else if (sources.desc.includes(text)) source = "desc";
     else if (sources.comments.some((c) => c.includes(text))) source = "comment";
-    if (!source) continue; // 原文里找不到：整条丢弃
+    if (!source) { drop("not_in_source"); continue; } // 原文里找不到：整条丢弃
     seen.add(text);
-    if (/^(这|那)(是|就是|是一台|是一款)/.test(text) && /款|型号/.test(text) && !/采用|搭载|支持|引入|配备/.test(text)) continue;
+    if (/^(这|那)(是|就是|是一台|是一款)/.test(text) && /款|型号/.test(text) && !/采用|搭载|支持|引入|配备/.test(text)) { drop("boilerplate"); continue; }
     const index = sources.lines.findIndex((line) => line.t === t);
     const neighbors = index >= 0 ? sources.lines.slice(Math.max(0, index - 3), index + 4) : [];
     const near = [text, ...neighbors.map((line) => line.text)];
@@ -728,17 +816,43 @@ export function validateClaims(rawClaims, sources, options = {}) {
     const exact = (value, pool = allowed) => typeof value === "string" && value.trim() && value.length <= 80 && pool.some((s) => s.includes(value.trim()));
     const entity = exact(entry.entity) ? entry.entity.trim() : null;
     const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter((v) => exact(v)).slice(0, 6).map((s) => s.trim());
-    if (PRONOUN_RE.test(text) && !entity) continue;
-    // 没有任何可对上公开记录的检索锚点（无数字/百分比，对象也不在标题里）：不花检索额度。
+    // 语用语义（PLAN-VERIFY-IMPROVEMENTS §6）：问句、猜测、作者自己否定的引用都不是作者主张。
+    // 字段缺失按"未知"处理，不默认成"作者认可"；这条规则不接受模型自报的置信度。
+    const semantic = {
+      expression: enumOf(EXPRESSIONS, entry.expression),
+      attitude: enumOf(ATTITUDES, entry.attitude),
+      object_state: enumOf(OBJECT_STATES, entry.object_state),
+    };
+    if (semantic.expression === "question" || semantic.expression === "speculation") {
+      drop("not_assertion");
+      note({ quote: text, reason: "not_assertion", missing: semantic.expression === "question" ? "原句是提问，不是作者主张" : "原句是猜测或假设" });
+      continue;
+    }
+    if (semantic.attitude === "rejected") { drop("author_rejected"); continue; }
+    // 泛指对象：模型填"这款设备"并自称 resolved 也不算解析完成（不能只信模型自报的歧义）
+    if (entity && GENERIC_OBJECT_RE.test(normaliseSpace(entity))) {
+      drop("generic_object");
+      note({ quote: text, reason: "ambiguous_entity", missing: "对象是泛指，原文没有给出具体是哪一款" });
+      continue;
+    }
+    if (semantic.object_state === "ambiguous" || semantic.object_state === "missing") {
+      drop("ambiguous_object");
+      note({ quote: text, reason: "ambiguous_entity", missing: "原句的对象没有解析出来" });
+      continue;
+    }
+    if (PRONOUN_RE.test(text) && !entity) { drop("pronoun_unresolved"); note({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" }); continue; }
+    // 能不能核对不再由"有没有数字/对象在不在标题"决定（那会丢掉无数字的机制、事件与否定陈述）：
+    // 只排除公开资料无从核对的私人陈述，其余交给选择阶段排序（PLAN-VERIFY-IMPROVEMENTS §7）。
     // 断言本身出自标题/简介时不算——它讲的就是这条内容的公开主体。
-    if (source === "transcript" && !worthSearching({ text, entity, qualifiers }, sources)) continue;
+    if (source === "transcript" && !worthSearching({ text, entity, qualifiers }, sources)) { drop("not_public_checkable"); continue; }
     // 对象是从本句/邻近字幕来的，还是只在标题里（后者是"拿视频主题的型号套一句讲另一款的话"的入口，
     // 真机样本：标题 WIN2、字幕讲的是 WIN RT2）。记下来给诊断；判定侧另有 subject 校验兜底。
     const entitySource = entity ? (near.some((s) => s.includes(entity)) ? "local" : sources.title.includes(entity) ? "title" : "desc") : null;
     const context = { entity, qualifiers, entity_source: entitySource, title: sources.title, lines: neighbors.map((l) => ({ t: l.t, text: l.text })) };
     const query = buildClaimQuery(entity, qualifiers, clipText(entry.query, MAX_CLAIM_QUERY_CHARS) ?? text);
-    out.push({ text, kind, source, t, query, context });
-    if (out.length >= limit) break;
+    if (out.length >= limit) { drop("over_candidate_limit"); continue; }
+    const hasSemantics = semantic.expression || semantic.attitude || semantic.object_state;
+    out.push({ text, kind, source, t, query, context, ...(hasSemantics ? { semantic } : {}) });
   }
   return out;
 }
@@ -746,13 +860,18 @@ export function validateClaims(rawClaims, sources, options = {}) {
 // 这条断言值不值得花一次检索（docs/VERIFY-SPEC.md §4）：至少要有一个"能对上公开记录"的检索锚点。
 // 反例（真机）：2026-11-16「早上六点就会起床」「其中卢小青和小唐两个人不只是老乡」——
 // 私人作息与关系推断，公开资料里没有，搜出来的全是无关的学校案例与法院通报。
-const QUANTITY_RE = /\d|百分之[零一二三四五六七八九十百千万两]+/;
+// "我每天6点起床"这类只有当事人自己知道的陈述：公开资料核对不了，不进候选。
+// 这是唯一还剩下的入口硬条件——数字与"对象出现在标题"都只是优先级信号，不是可核对性的证明。
+const PRIVATE_RE = /^(我|我们|咱|咱们|俺)/;
+const PRIVATE_TOPIC_RE = /(起床|睡觉|睡醒|吃饭|作息|习惯|几点|我老婆|我老公|我爸妈|我儿子|我女儿|我同事)/;
 export function worthSearching(claim, sources) {
   const hay = [claim?.text ?? "", ...(Array.isArray(claim?.qualifiers) ? claim.qualifiers : [])].join(" ");
-  if (QUANTITY_RE.test(hay)) return true; // 有任何数字/百分比：公开资料里通常查得到
-  // 对象命中视频标题 = 这条陈述属于一个有公开记录的公开事件/产品主体
-  const entity = typeof claim?.entity === "string" ? claim.entity.trim() : "";
-  return Boolean(entity) && String(sources?.title ?? "").includes(entity);
+  const text = normaliseSpace(claim?.text ?? "");
+  if (PRIVATE_RE.test(text) && PRIVATE_TOPIC_RE.test(hay)) return false;
+  // 数字、"对象出现在标题"只是优先级信号，不再是进入候选的必要条件：
+  // 无数字的机制/事件/否定陈述同样可以核对，先查哪条交给选择阶段（PLAN-VERIFY-IMPROVEMENTS §7）。
+  void sources;
+  return true;
 }
 
 // 去掉重复关键词后再按完整词截断，给对象、指标和条件留出检索预算。
@@ -798,7 +917,9 @@ export function validatePlanClaims(rawClaims, sources, rawDeferred) {
     const text = normaliseSpace(typeof entry?.text === "string" ? entry.text : "");
     if (text && !byText.has(text)) byText.set(text, entry);
   }
-  const claims = validateClaims(prepared, sources).map((claim) => {
+  const dropped = {};
+  const notes = [];
+  const claims = validateClaims(prepared, sources, { limit: VERIFY_LIMITS.candidateClaims, stats: dropped, notes }).map((claim) => {
     const index = sources.lines.findIndex((line) => line.t === claim.t);
     const start = index >= 0 ? Math.max(0, index - 3) : -1;
     const neighbors = index >= 0
@@ -835,10 +956,13 @@ export function validatePlanClaims(rawClaims, sources, rawDeferred) {
       pronoun.push({ quote: text, reason: "missing_condition", missing: "公开资料里没有可核对的记录" });
     }
   }
-  return {
-    claims,
-    deferred: mergeDeferred(buildDeferred(pronoun, allLines), buildDeferred(rawDeferred, allLines)),
-  };
+  const deferred = mergeDeferred(buildDeferred([...pronoun, ...notes], allLines), buildDeferred(rawDeferred, allLines));
+  // 同一依据跨度既有未解歧义、又有已确定 claim：保守暂缓这条 claim（不检索）。
+  // 只按"依据跨度互相包含"判定，不按整段文本包含关系误伤别的句子。
+  const ambiguous = deferred.filter((entry) => entry.reason === "ambiguous_entity").map((entry) => entry.quote);
+  const kept = claims.filter((claim) => !ambiguous.some((quote) => quote && (claim.text.includes(quote) || quote.includes(claim.text))));
+  if (kept.length !== claims.length) dropped.ambiguous_conflict = claims.length - kept.length;
+  return { claims: kept, deferred, dropped };
 }
 
 // 选择结果逐条校验：序号必须在候选里、不重复、按候选顺序、最多 limit 条；why 含定性词就丢掉理由。
@@ -858,17 +982,23 @@ export function validateSelection(rawPicked, candidates, limit = 3) {
 }
 
 // 带数字/年份/百分比的句子一律不能以"这是常识"为由跳过：那正是最该核的那类。
+const CN_NUMBER = "零〇一二三四五六七八九十百千万亿两";
+const CN_QUANTITY_RE = new RegExp("[" + CN_NUMBER + "]+(?:毫安时|毫安|瓦时|瓦|英寸|寸|分钟|小时|公斤|千克|毫升|摄氏|度|倍|元|米|克|年|月|日|天|秒|人|块|层|核|帧|赫兹)");
 export function hasCheckableQuantity(text) {
-  return /\d|百分之[零一二三四五六七八九十百千万两]+|[零一二三四五六七八九十两]+年/.test(normaliseSpace(text));
+  const t = normaliseSpace(text);
+  // 阿拉伯数字、百分比、中文数量+单位（"五千毫安时"）、"百分之…" 都算；"一般/一定/统一"不算
+  return /\d/.test(t) || /百分之/.test(t) || CN_QUANTITY_RE.test(t);
 }
 
 export function selectCacheKey(title, candidates, skip = []) {
-  return sha1(["select", SELECT_PROMPT_VERSION, title ?? "", ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? ""].join("¦")), ...(Array.isArray(skip) ? skip : [])].join("|"));
+  return sha1(["select", SELECT_PROMPT_VERSION, title ?? "",
+    ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? "", (c.qualifiers ?? []).join("、"), c.expression ?? "", c.attitude ?? "", c.object_state ?? ""].join("¦")),
+    ...(Array.isArray(skip) ? skip : [])].join("|"));
 }
 
 // 计划与补查的缓存键：提示词版本、计划版本与全部输入都算进身份（提示词/规则改了旧结果自动作废）。
-export function planCacheKey(sources) {
-  return sha1(["plan", PLAN_PROMPT_VERSION, PLAN_VERSION, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
+export function planCacheKey(sources, version = PLAN_PROMPT_VERSION) {
+  return sha1(["plan", version, PLAN_VERSION, sources.title, sources.desc, ...sources.comments, JSON.stringify(sources.lines)].join("|"));
 }
 
 export function refineCacheKey({ claim, plan, gap, asked, sources }) {
@@ -892,8 +1022,10 @@ export function stanceCacheKey(claim, sources, anchors = null) {
 // - stance 非法 → irrelevant；support/contradict 的 quote 必须是该来源标题或摘要的逐字子串，否则降级为 irrelevant；
 // - diff 只允许出现在 contradict 上。不信模型给的任何总体结论。
 export function validateStances(rawStances, sources, options = {}) {
-  // 断言的核对对象（硬锚点）：引文讲的不是它，就不能算支持或反驳。
-  const anchors = (Array.isArray(options.anchors) ? options.anchors : []).map((a) => normaliseSpace(a)).filter(Boolean);
+  // 断言的核对对象（硬锚点，可带 kind）：引文讲的不是它，就不能算支持或反驳。
+  // 对象与条件的比对规则在 src/core/claim-context.js（纯函数）；这里只决定降级与留痕。
+  const anchors = normaliseAnchors(options.anchors);
+  const identity = identityAnchors(anchors);
   const byId = new Map();
   for (const entry of Array.isArray(rawStances) ? rawStances.slice(0, MAX_STANCE_SOURCES * 2) : []) {
     if (!entry || typeof entry !== "object") continue;
@@ -915,11 +1047,30 @@ export function validateStances(rawStances, sources, options = {}) {
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
     const subject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
     const subjectValid = Boolean(subject) && hay.some((text) => text.includes(subject));
-    if (anchors.length) {
-      const sameTarget = subjectValid && anchors.some((anchor) => subject.includes(anchor) || anchor.includes(subject));
-      if (!sameTarget) return { ...none, subject: subjectValid ? subject : null, downgraded: "subject_mismatch" };
+    // 标题提供对象、摘要提供参数：这个"标题"只能是**来源自己的标题**（hay 已含来源标题），
+    // 不能用待核内容的标题替外部证据证明对象（审核 N01）。参数归属另由 bindQuote 校验。
+    // 条件（年份/单位/口径）只能分"出现/没出现"：缺失记 unknown，不自动认定一致。
+    const scope = scopeMatch(quote, anchors);
+    const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length ? { scope } : {};
+    // 条件明确冲突（来源写了另一个年份）不计票：这不是"缺条件"，是"讲的是另一个时点"
+    if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
+    if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+    let basis = null;
+    if (identity.length || subjectValid) {
+      // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
+      // title 传来源标题：只有它才能替摘要补对象
+      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText: options.claimText ?? "", title: source.title ?? "" });
+      if (!bound.ok) {
+        return { ...none, subject: subjectValid ? subject : null, downgraded: bound.reason, ...(bound.basis ? { basis: bound.basis } : {}), ...scopeField };
+      }
+      basis = bound.basis ?? null;
     }
-    const out = { source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null, ...(subjectValid ? { subject } : {}) };
+    const out = {
+      source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null,
+      ...(subjectValid ? { subject } : {}),
+      ...(basis ? { basis } : {}),
+      ...scopeField,
+    };
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();
     return out;
   });

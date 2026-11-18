@@ -339,6 +339,31 @@ try {
     check("只有公认常识时提示「有 N 句是公认常识，未做检索」", summary === "有 2 句是公认常识，未做检索", summary);
     await p.close();
   }
+  // 1i. 新增的两类去向必须与"已核验/缺依据"分开说：本轮名额已满、提问或猜测（PLAN-VERIFY-IMPROVEMENTS §8）
+  {
+    const SHOT = RUN + "/deferred-destinations-" + (PANEL.includes("本轮名额已满，未安排检索") ? "after" : "before");
+    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, initial_done: true, deferred: [
+      { quote: "电池容量是五千毫安时", reason: "pending_budget", missing: "本轮核验上限已满，未安排检索", from: "claim", i: null, t: 12 },
+      { quote: "它是不是比上一代更强", reason: "not_assertion", missing: "原句是提问，不是作者主张", from: "claim", i: null, t: 18 },
+      { quote: "售价只要三千多", reason: "missing_condition", missing: "型号", from: "claim", i: null, t: null },
+    ] });
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.evaluate(() => { const root = document.getElementById("ai-watcher-verify-host").shadowRoot; if (root.querySelector(".vp-card").hidden) root.querySelector(".vp-pill").click(); });
+    await sleep(300);
+    const summary = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-verify-host")?.shadowRoot?.querySelector(".vp-defer");
+      return box ? box.querySelector("summary").textContent : "";
+    });
+    check("deferred 提示点名「名额已满」与「提问或猜测」", summary.includes("1 句本轮名额已满，未安排检索") && summary.includes("1 句是提问或猜测"), summary);
+    await p.evaluate(() => { document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer").open = true; });
+    await sleep(200);
+    const deferText = await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-defer").textContent);
+    check("deferred 展开显示两类新原因的中文", deferText.includes("本轮名额已满，未安排检索") && deferText.includes("提问或猜测，不作为主张"), deferText.slice(0, 160));
+    check("新原因的理由不加「缺」字", !deferText.includes("缺 本轮核验上限已满") && !deferText.includes("缺 原句是提问"), deferText.slice(0, 160));
+    await p.screenshot({ path: SHOT + "-expanded.png" });
+    await p.close();
+  }
   // 2. 可核验：先安静显示，满 30 秒自动启动，结论为「不一致」→ 自动展开一次 + 反馈
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: 0 });

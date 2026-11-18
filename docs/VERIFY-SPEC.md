@@ -81,17 +81,18 @@ v2 的判定口径：**看内容主体在做什么，不看语气、不看标题
 - `text` 必须是来源（标题 / 简介 / 热评 / 屏幕上显示过的字幕）的**逐字子串**，否则整条丢弃；每轮最多 3 条，按重要性、具体性和可查证性选取，不优先数字，也不强凑类型。
 - 来源是字幕时，时间戳 `t` 由服务端回填；只看过一部分时 `basis=partial_transcript`，如实说明"断言只基于你看过的部分"。
 - **公认常识不花检索（2026-11-16）**：选择器在同一次调用里额外回答 `skipped_known`——**模型用已有知识就能确定、查了也只会查到同一套解释的常识/教科书级机理**（例：「地下水溶解岩层矿物质，所以味道苦咸」）。这类断言**不检索**，记为待解析 `reason=common_knowledge`（面板一行"有 N 句是公认常识，未做检索"），不产生档位、不计 tabs、不参与自动展开。
-  代码侧两道护栏（模型的自信心不能直接当结论）：①**含数字/年份/百分比的句子一律不许以"常识"为由跳过**（`hasCheckableQuantity`，那正是最该核的一类）；②同一条既被 `picked` 又被标成常识时以 `picked` 为准。
+  代码侧三道护栏（模型的自信心不能直接当结论）：①**含数字/年份/百分比的句子一律不许以"常识"为由跳过**（`hasCheckableQuantity`，那正是最该核的一类）；②同一条既被 `picked` 又被标成常识时以 `picked` 为准；③**被拒绝的常识跳过不得静默消失**（2026-11-18）：含可错量的候选回到待核验列表，有空位就在本轮补位，满额则记 `deferred(reason=pending_budget)`（`ai.js` 的 `selectClaims`）。`hasCheckableQuantity` 覆盖阿拉伯数字、百分比与中文数量+单位（如「五千毫安时」），不把「一般」「一定」当数字。
   *取向*：这解决的是"**能查到但没意义**"——核出来一定是"一致"，白白花预算，搜不到还会变成"待补证"噪声。判据依次是：可错性（有没有可能被公开资料证伪）、信息增益（核出来会不会改变判断）、误报成本。
 - **送整条视频的字幕（2026-11-16）**：送给模型的是该内容**已采集的全部字幕**（按时间相邻拼段，总长上限 12000 字），不再只给本轮新字幕 + 少量上下文——主语常落在此前几段里。本轮"新"字幕仍按 3300 字预算决定排队、进度与轮次范围（诊断里只记新字幕，不记全文），因此增量口径没有变。
 - **已核验的句子不占名额**：全文重发意味着每轮都会重新看到核过的句子；候选先摘掉已存结论的，优先把 ≤3 条名额留给新内容；若这一轮确实没有新东西可核，就照旧用旧句子（阶段 1 的展示靠它们挂上已存结论）。空转保护有单测。
 - **提示词的正例/反例**：抽取与规划各带一组示例——①比喻里确有事实（「你是一株普通的烟草 却在全世界拥有12亿信徒」→ query「全球吸烟人口 12亿」）、②纯修辞不抽（「你是1万多年前生活在美洲大陆上的印第安人」→ 不抽 / 进 deferred）。示例只示范取舍与中性查询，不是模板；选择器保持规则式说明，不加示例。
 - **字幕拼段（2026-11-16）**：字幕按两三秒切开，单行常常只有半句。送模型前按**时间相邻**（间隔 ≤12 秒）拼成段落（`buildPassages`），段落内行间用一个空格连接、段落之间用分隔符；因此**跨 12 秒跳转仍然不能拼成一句**（§14 的硬规则没有放宽）。模型看到的是 `passages[]`（段落号、开始秒、拼好的文本、是否含新内容），`text` 必须逐字出自**某一个**段落。提示词同时要求先读懂整段再抽，并明确"修辞与比喻不是断言"（「想象你是…」「为你献上数百万条生命」不抽；确有事实时用中性表述写 query，例如把「12亿信徒」写成「全球吸烟人口 12亿」）。
   *真机对照（同一段字幕、只换拼段，真实模型）*：拼段前抽出「却在全世界拥有12亿信徒」（拿比喻词去搜，全是无关结果）与「你是1万多年前生活在美洲大陆上的印第安人」（纯修辞）；拼段后抽出「你是一株普通的烟草 却在全世界拥有12亿信徒」→ query「烟草 全球吸烟人口 12亿」，修辞那句由选择器丢掉、不再发起检索。
-- **两段式选择（2026-11-16）**：抽取先**放宽召回**（≤8 条候选，`VERIFY.candidateClaims`），再由一次独立的选择调用（提示词 `v1`）挑出真正值得核的 ≤3 条。选择优先级：①视频在更正/反驳一个流传说法 > ②具体数量、地点、时间线与判决 > ③官方通报、文件、报纸 > ④因果解释；排除气氛与环境描写（天气、光线、日落、时间流逝）、场景铺垫、「一个多月以后」这类推进叙述、个人感受与评论、私人作息与关系。选择失败/无 key → **保留原候选前 3 条**（不因筛选器挂掉就少核），轮次记 `selection.degraded`。
+- **两段式选择（2026-11-16）**：抽取先**放宽召回**（≤8 条候选，`VERIFY.candidateClaims`），再由一次独立的选择调用（提示词 `v3`，2026-11-18 起）挑出真正值得核的 ≤3 条。选择优先级：①视频在更正/反驳一个流传说法 > ②具体数量、地点、时间线与判决 > ③官方通报、文件、报纸 > ④因果解释；排除气氛与环境描写（天气、光线、日落、时间流逝）、场景铺垫、「一个多月以后」这类推进叙述、个人感受与评论、私人作息与关系。选择失败/无 key → **保留原候选前 3 条**（不因筛选器挂掉就少核），轮次记 `selection.degraded`。选择输出同时区分 `pending_budget`（合法但名额已满）与 `unselected`（选择器落选，只在诊断里计数），两者都不算已完成核验。`pending_budget` 候选会连同候选快照存进待办，下一轮（包括有新字幕的轮次）并回候选集重新评估；只有真的核出结论或按常识明确处置才出待办（`verifier.js:199-270`、`164-170`）。
   *起因*：一次调用同时干四件事（抽断言 + 选 3 条 + 写查询 + 判歧义）时，模型总挑最"具体"的那几句——真机样本「那天南京的日落是下午5.17分」「17号18号下雪」「南京市公交局…悬赏通告」，而同一段里最有价值的「并不是民间传说的1000多块」（视频在更正流传说法）被漏掉。
   *附带的诚实*：选得准也不等于查得到——那期视频本身就是靠美国气象数据库与旧报纸档案做的推演，公开检索里没有对应摘要时只能是"待补证"，不能硬给结论。
-- **值不值得查（2026-11-16）**：只有"公开资料真能核对"的陈述才算断言。提示词明确排除当事人的作息习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡）、现场细节、没有公开记录的私人对话，并要求模型自检"说不出哪类公开资料能证明它对错就不要抽"。代码侧再加一道确定性门槛 `worthSearching`：断言至少要有一个能对上公开记录的检索锚点——**任何数字/百分比**，或**对象命中视频标题**（说明它属于一个有公开记录的公开事件/产品主体）；出自标题/简介的断言不受此限。经此门槛挡下的断言在 agent 策略下记入 `deferred`（`missing_condition`），不静默消失。真机反例：「早上六点就会起床」「其中卢小青和小唐两个人不只是老乡」——私人作息与关系推断，检索出来的是无关的学校案例与法院通报。
+- **泛指对象与语义冲突（2026-11-18 审核后补）**：`entity` 是「这款设备 / 它 / 该款」这类泛指时，即使模型自报 `object_state=resolved` 也不算解析完成——丢弃并计数 `extract_dropped.generic_object`，同时进 `deferred(ambiguous_entity)`（`GENERIC_OBJECT_RE`，`ai.js:147`、`832-836`）。agent 规划里同一依据跨度既有未解歧义、又有已确定 claim 时，**保守暂缓这条 claim**（不检索），条数记 `extract_dropped.ambiguous_conflict`；只按「依据跨度互相包含」判定，不按整段文本包含关系误伤别的句子（`ai.js:961-963`）。
+- **值不值得查（2026-11-16）**：只有"公开资料能核对"的陈述才算断言。提示词明确排除当事人的作息习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡）、现场细节、没有公开记录的私人对话，并要求模型自检"说不出哪类公开资料能证明它对错就不要抽"。代码侧再加一道确定性门槛 `worthSearching`（2026-11-18 收窄）：只排除第一人称的私人陈述（「我/我们」开头且涉作息、习惯、家人、同事等，`PRIVATE_RE`/`PRIVATE_TOPIC_RE`，`src/server/ai.js:866-874`）。数字与「对象命中视频标题」**不再是必要条件**——它们只是「更该先查」的优先级信号，交给选择阶段排序；否则无数字的机制、事件与否定陈述会被入口全部丢掉。出自标题/简介的断言不受此限。经此门槛挡下的断言在 agent 策略下记入 `deferred`（`missing_condition`），不静默消失。真机反例：「早上六点就会起床」「其中卢小青和小唐两个人不只是老乡」——私人作息与关系推断，检索出来的是无关的学校案例与法院通报。
 - 查询词不再机械拼接视频标题里的案件名/主题词，只保留核对这条事实必需的关键词。
 - 上下文（2026-11-16 两处修订）：①同一句字幕在**不足 1 秒**内被重复上报时合并（「WIN RT2则是更进一步」238.1s/238.2s），否则 ±3 行的上下文窗口会被重复行占满、把真正的主语行挤出去；②`context.entity_source` 记录对象来自本句/邻近字幕（`local`）还是只在标题里（`title`）——后者正是"标题型号套到一句讲另一款的话"的入口，诊断里可见，判定侧另有 §6 的 `subject` 校验兜底。
 - **已知局限**：我们只读屏幕上显示过的字幕，没看的部分没有任何文本，所以无法提示"这句话在你跳过的部分"（`in_skipped_part` 实测恒为 false）。能诚实说的只有"你只看了 X%"（见 `docs/IDEAS.md` §2）。
@@ -116,7 +117,15 @@ v2 的判定口径：**看内容主体在做什么，不看语气、不看标题
 - `source_id` 必须在输入里，否则丢弃；
 - `stance` 只能取三值；
 - `support` / `contradict` 必须带 `quote`，且 `quote` 是该来源 `title` 或 `snippet` 的**逐字子串**，否则**降级为 `irrelevant`**；
-- `support` / `contradict` 还必须带 `subject`（这段引文讲的对象，逐字出自来源）。**断言有核对对象时**（`context.entity` 或硬锚点），`subject` 必须与它对得上，否则**降级为 `irrelevant`** 并记 `subject_mismatch`；给不出 `subject` 同样降级（与 `quote` 同一条规则：宁可少报）。提示词版本 `v6`。
+- `support` / `contradict` 还必须带 `subject`（这段引文讲的对象，逐字出自来源）。**断言有核对对象时**（`context.entity` 或硬锚点），`subject` 必须与它对得上，否则**降级为 `irrelevant`** 并记 `subject_mismatch`；给不出 `subject` 同样降级（与 `quote` 同一条规则：宁可少报）。提示词版本 `v8`（2026-11-18，审核后升版；比对规则在 `src/core/claim-context.js` 的 `bindQuote`）。降级原因（写进 `sources[].downgraded`，`stance` 一律为 `irrelevant`、不计票）：
+  - `quote_subject_mismatch`：引文里找不到 `subject`，且标题辅助归属也不成立；
+  - `subject_mismatch`：锚点与 `subject` 不是同一个对象；
+  - `ambiguous_subject`：引文里出现**别的对象**（同族另一款型号，或身份锚点里的另一个对象）——多对象整段不因为「里面提到 subject」就被采信；
+  - `value_mismatch`：被采信的指标不在对象所在的分句里；
+  - `condition_mismatch`：条件明确冲突（来源写了另一个年份）。
+- 条件是**三分**：`scope.matched`（出现）/ `scope.mismatched`（明确冲突）/ `scope.unknown`（没写，不自动算一致）。年份分两层识别（N03）：**来源文本**里的年份必须带「年」或区间分隔（`/(?:19|20)\d{2}(?=\s*(?:年|[-–~至]))/`，`claim-context.js:154`），所以 `2000mAh`、`1999元`、`X2000` 不会被当成另一个时点；**锚点**自身可以是裸四位年份（它来自断言的限定）。
+- 标题辅助归属（N01）：只能用**这条来源自己的标题**补对象——`validateStances` 把 `source.title` 传给 `bindQuote` 的 `title` 参数，待核视频的标题不参与。成立条件是「来源标题含对象 + 引文含该指标 + 引文无竞争对象」，此时立场带 `basis:"title"` 且不回传 `subject`；对象身份（identity 锚点）先于参数归属校验（`ai.js:1048-1065`、`claim-context.js:208-232`）。
+- 编排层把 legacy 的 `claim.context.qualifiers` 也纳入锚点（四位年份 → `year`，其余 → `condition`），否则「来源写了另一个年份」完全看不见（`verifier.js:68-87`）。`condition_mismatch` 只由「来源文本有年份 + 锚点年份全不匹配」触发，缺年份仍记 `unknown`。
 - `diff` 只允许出现在 `contradict` 上；
 - **不允许**模型输出总体结论或档位，输出里多出的字段一律忽略。
 
@@ -217,7 +226,7 @@ v2 的判定口径：**看内容主体在做什么，不看语气、不看标题
 ## 14. 增量轮次与日常诊断（2026-11-16）
 
 - 初轮与手动轮次先等待客户端字幕上传完成。后续自动轮次需新增至少 120 字，间隔至少 60 秒，每内容滚动 24 小时至多 6 次；参数见人工指南。UI 与服务端共同约束，手动提前核验不受自动门槛约束。
-- 服务端一次抽取固定输入快照；3300 字新字幕预算 + 最多 700 字附近上下文，按已成功处理的 `(t,text)` 哈希推进。不再每轮只看历史前 4000 字。相隔超过 12 秒的字幕不允许作为一个连续原句拼接。每轮限 3 条是抽样上限，不宣称覆盖全部陈述。
+- 服务端一次抽取固定输入快照（`src/core/transcript-window.js` 的 `windowSegments`）：**新字幕先占 3300 字预算，字幕总长上限 12000 字**（`VERIFY.maxTranscriptChars`）；剩余预算从紧贴新字幕的已采集句向两侧扩散补齐，不再从全文开头截取，也不再是「3300 + 700」。送模型的整份清单记在轮次的 `sent_input_keys`，本轮真正送出去的新字幕记在 `fresh_input_keys`，进度只确认后者（`verifier.js` 的 `inputSnapshot` 与轮次落库）。相隔超过 12 秒的字幕不允许作为一个连续原句拼接。每轮限 3 条是抽样上限，不宣称覆盖全部陈述。
 - `context` 与逐字 `text` 分开：对象/年份/型号/指标/条件必须能在标题、原句或附近字幕找到；记录原文与时间。无依据指代丢弃；画面实物身份不做外部文本核验。上下文同时进入查询和立场判断缓存键，禁止拿其它年份/型号的事实当支持。
 - 状态区分 `running / done / no_claims / failed / interrupted`。失败不消耗成功输入进度；中断可重试；轮询只读。不追加一次收尾抽取。未过期且上下文相同的结论可复用，过期重跑；手动 force 忽略结论有效期（有新字幕时优先处理新字幕，否则重跑最近一轮），不绕过 AI/检索自身缓存。
 - 持久 `verify_round` 保存触发、输入版本/范围/原文、覆盖、接收字数、耗时、抽取缓存/截断、复用数、逐条结果与检索记录。当前结论沿用原主键，历史版本保存在轮次中。
@@ -255,7 +264,7 @@ v2 的判定口径：**看内容主体在做什么，不看语气、不看标题
 | `claims[].plan.query` | ≤60 字；空查询、含网址、含定性词、**丢掉硬锚点**（`entity/model/year`）一律判为不可用 |
 | `claims[].plan.evidence_needed` | ≤80 字，可选 |
 | `claims[].plan.query_source` | `model` = 用模型查询；`fallback` = 模型查询不可用，退回确定性去重查询并记录 `problem` |
-| `deferred[]` | `quote` 回不到原文就丢；`reason ∈ ambiguous_entity / missing_condition`；单轮 ≤3 条，每条内容累计 ≤10 条 |
+| `deferred[]` | `quote` 回不到原文就丢；`reason ∈ ambiguous_entity / missing_condition / common_knowledge / pending_budget / not_assertion`（`DEFERRED_REASONS`，`src/core/verify-plan.js:13`）；单轮 ≤3 条，每条内容累计 ≤10 条 |
 | `plan_version` | 参与缓存与诊断，规则改了旧结果自动作废 |
 
 - 指代不明（这代/那个/它/该款）且给不出对象：**进 `deferred`，不检索、不判定**（legacy 是直接丢弃，这里明确记录）。
@@ -316,3 +325,74 @@ v2 的判定口径：**看内容主体在做什么，不看语气、不看标题
 - 指代解析准确率、有效证据覆盖、错误提醒比例、请求数与费用：**全部未测**。§11 的验收线仍然只对 legacy 有历史记录。
 - 每断言 2 次外部请求是硬上限：预算耗尽的断言仍是 `undetermined`，不能因为换策略就宣称核验率提高。
 
+## 17. 对象归属、输入窗口与候选去向（2026-11-18 已实现，未评测）
+
+状态：**已实现，有离线探针与单测；没有人工评测，也没有真实检索质量结论**。任务口径见 [PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md](PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md) 的 T1–T5，评审来源见 [VERIFY-REVIEW-2026-11-18.md](VERIFY-REVIEW-2026-11-18.md)。本节只写代码里已有的东西；标「待校准」的是参数与策略，标「待决定」的是还没有产品结论的部分。
+
+### 17.1 输入窗口：新字幕优先，进度以实际送出为准
+
+- 纯函数模块 `src/core/transcript-window.js`，`windowSegments()` 一轮只回答两件事：送给模型的清单（按时间升序），以及本轮真正送出去的新字幕。
+- 预算：新字幕 3300 字（`WINDOW_LIMITS.newChars`），字幕总长 12000 字（编排层用 `VERIFY.maxTranscriptChars` 覆盖 `WINDOW_LIMITS.maxChars`）。新字幕先占预算；剩余预算从紧贴新字幕的已采集句开始向两侧扩散补齐，**不从全文开头截取**。单条字幕自身超预算时仍送出一条，避免永久卡住，并如实记 `truncation_reason`。
+- 返回 `sent_keys`、`fresh_keys`、`batch_new_chars`、`pending_total_chars`（全部剩余量，含本批）、`omitted_context_chars`、`truncation_reason ∈ new_over_budget / transcript_budget / null`、`retry`、`pending_count`。
+- 进度只确认 `fresh_keys` 中被接受的新字幕，落库为轮次与进度记录的 `processed_input_keys`；上下文旧字幕不重复确认（`verifier.js:698-706`）。该记录带 `input_policy_version`，版本不一致的进度不继承。`processed_input_keys` 恒为数组：失败或降级的轮次写 `[]`，字段不缺失（`verifier.js:632`）。模型失败、降级、未送出的片段不推进进度。
+- `pending_total_chars` 只统计**真正未确认**的字幕：重试或强制重核回放的是已确认内容，不算待处理（`transcript-window.js:33-34`）。
+- 被去重掉的重复帧不会永久挂着（F07）：`prepareClaimSources` 记录「原始键 → 代表帧键」，代表帧被接受时重复帧的原始键也计入 `accepted_keys`；被去重的新帧把 `is_new` 让给代表帧（`ai.js:681-690`、`710`）。
+- 编排层（`verifier.inputSnapshot`，`verifier.js:139`）与 `ai.prepareClaimSources`（`ai.js:670`）共用同一套窗口规则；AI 层把实际接受的键放在 `accepted_keys` 里（`ai.js:725`），`extractClaims` / `planVerification` 的每个返回分支都带回它（含抽取与规划缓存命中、空输入与降级，`ai.js:430-462`、`516`、`535-538`），`verify()` 再把它与 `dropped`、`raw_count` 一起交给编排层（`verifier.js:322-324`）。
+- 进度确认用的是 `accepted_keys` 与 `fresh_keys` 的交集（`verifier.js:700-702`）：AI 层再裁一次后，只有真正送出去的新字幕才算处理完。回归在 `tests/server/verify-round-fields.test.js`、`tests/server/verify-progress.test.js`、`tests/server/verify-review-fixes.test.js`。
+- 进度容量与版本（F09/F10）：`verify_progress.processed_keys` 上限 **4000**，必须大于每条内容 2000 段的字幕存量（`store.js:8-11`、`285`）；`policy_version` 变化时**不**把旧版本确认键并入新版本，从空集合重新开始，同版本内仍取并集（`store.js:402-404`）。
+
+### 17.2 对象身份与引文归属
+
+- 纯函数模块 `src/core/claim-context.js`。锚点分角色：`entity` / `model` 决定「是谁」，`year` / `unit` / `condition` 决定「什么条件下」（`ANCHOR_ROLES`，`claim-context.js:6`）。
+- `verifier.anchorsOf`（`verifier.js:68-87`）传类型化锚点 `[{kind, quote, from, t}]`，并把 legacy 的 `claim.context.qualifiers` 一并纳入：四位年份 → `year`，其余 → `condition`（F05）。
+- 比较统一 NFKC、空白、大小写与标点，但保留影响身份的后缀与型号边界：`X2` 与 `X2 Pro/Max` 不等价，`X2` 也不匹配 `X20`（`findMentions` 与 `SUFFIX_RE`）。别名不做推测，证明不了的同指按「不是同一个对象」处理。
+- 身份判定是**严格**的（N02）：`sameObjectStrict` = 逐字相同 或 唯一允许的「品牌前缀省略」`omittedBrandAlias`（`claim-context.js:114-127`）。该别名只在「短名是长名的**后缀** + 多出的前缀是**纯中文**品牌名 + 短名自身含字母或数字」时成立（「荣耀WIN2」=「WIN2」）。其它形态一律算另一款：`AX2`（拉丁前缀）、`青岚X2青春版`（中文后缀）、`X2 Pro`（型号后缀）、`X20`（非后缀）。不做「任意包含」匹配——字号相近不等于同一个东西。**已知限制**：同名不同产品（不同厂商的同型号名）会按同一对象处理，这一层没有实体消歧。
+- `bindQuote()`（`claim-context.js:208-236`）的判定顺序：①条件明确冲突 → `condition_mismatch`；②引文里没有 subject → 只有「标题含 subject + 引文含该指标 + 摘要无竞争对象」才采信，并返回 `basis:"title"`，否则 `quote_subject_mismatch`；③锚点与 subject 不是同一个对象 → `subject_mismatch`；④引文里出现**别的对象**（`competingMentions`：同族另一款，或身份锚点里的另一个对象）→ `ambiguous_subject`，多对象整段不因为「里面提到 subject」就被采信；⑤被采信的指标不在对象所在的分句里 → `value_mismatch`。
+- 分句范围用 `clauseBounds`/`clauseOf`（`claim-context.js:127-140`）覆盖对象**之前**的部分：竞争对象写在前面的那句同样参与校验（F01）。
+- 条件是三分（`scopeMatch()`，`claim-context.js:156-172`）：`matched`（出现）、`mismatched`（来源明确写了另一个年份）、`unknown`（没写，不自动认定一致）。只有年份有可靠的「明确冲突」判据，地区/单位/口径目前只落 `matched` 或 `unknown`。`mismatched` 的立场降级为 `condition_mismatch`、不计票。
+- 立场校验的降级原因写进 `sources[].downgraded`：`quote_subject_mismatch` / `subject_mismatch` / `ambiguous_subject` / `value_mismatch` / `condition_mismatch`（`ai.js` 的 `validateStances`，`1023-1077`）；标题辅助成立时另带 `basis:"title"`。
+
+### 17.3 语用语义：作者主张、问句与转述分开
+
+- `claim.semantic = {expression, attitude, object_state}`；枚举 `assertion|question|speculation|reported`、`endorsed|rejected|unknown`、`resolved|ambiguous|missing`。字段非法或缺失置 `null`，不默认成「作者认可」（`ai.js:806-812`）。
+- 抽取校验的处置（`ai.js:820-845`）：问句 / 猜测 → 进 `deferred(reason=not_assertion)`，同时计入 `extract_dropped.not_assertion`，不检索；`attitude=rejected` 的引用丢弃（`author_rejected`）；泛指对象（`GENERIC_OBJECT_RE`）即使自称 `resolved` 也丢弃（`generic_object`）并进 `deferred(ambiguous_entity)`；对象 `ambiguous` / `missing` 与未解析指代同样进 `deferred(ambiguous_entity)`。
+- 规划侧冲突消解（F02）：同一依据跨度既有未解歧义、又有一条已确定 claim 时，暂缓这条 claim（`dropped.ambiguous_conflict`），不检索；按「依据跨度互相包含」判定，不按整段文本包含（`ai.js:961-963`）。
+- `semantic` 随结论一起落库（`src/core/verify.js` 的 `aggregateVerdict`），并进入结论身份与选择缓存键。
+- `not_assertion` 已是 `DEFERRED_REASONS` 的成员（`src/core/verify-plan.js:13`），问句/猜测会出现在 `deferred[]` 里，理由形如 `reason=not_assertion`、`missing="原句是提问，不是作者主张"`，面板可解释为「待解析」而不是「已核验」。
+
+### 17.4 候选去向：每条候选都能说明为什么没核
+
+- 抽取宽召回 `VERIFY.candidateClaims = 8`，最终核验仍 `VERIFY.maxClaims = 3`（`constants.js:117-118`）。
+- `worthSearching`（`ai.js:846-854`）只排除第一人称私人陈述，其余直接 `return true`；数字与标题命中不再是入口条件。**待校准**：这条「私人陈述」名单本身（`PRIVATE_TOPIC_RE` 的作息/家人/同事词表）没有评测支撑，扩大或缩小都要真实样本。
+- `hasCheckableQuantity`（`ai.js:965`）覆盖阿拉伯数字、百分比、中文数量+单位。
+- 选择输出 `picked` / `skipped_known` / `pending_budget` / `unselected` / `reasons`（`ai.js:585-646`）：`picked` 优先；被拒绝的常识跳过若含可错量，按候选序号回填进 `picked`，满额则进 `pending_budget`；`unselected` 只记诊断，不进 `deferred`。
+- `pending_budget` 候选进 `deferred(reason=pending_budget)`，并按 `(text, entity)` 哈希登记到 `verify_progress.pending`（上限 20 条，7 天后不再追溯，`verifier.js:92`、`113-120`）；下一轮同条件优先重新评估，不为待办额外突破自动轮次限额。
+- 待办随轮次真实同步（`syncPending`，`verifier.js:172-181`）：单候选、选择器降级、正常选择三条路径都以 `pending_replace: true` 写入「这份清单就是全部待办」，不必等 7 天过期。
+- 待办存的是**候选快照**（`verifier.js:103-112`：text/kind/query/t/source/context，可选 semantic/plan）加 `policy_version`；`narrowClaim` 会把待办候选并回本轮候选集（`verifier.js:211-215`），所以新字幕轮次也能补核上一轮没排上的候选。
+- 释放条件更严（F06 + N04）：**进入选择结果不算完成**——只有真的核出结论（`releasePending(contentId, round.results)`，`verifier.js:164-172`）或按常识明确处置（`common_knowledge`）才从待办移除；`search_unavailable` / `judge_unavailable` 这类临时故障（`TRANSIENT`，`verifier.js:624`）**不释放**，下一轮还能补。同一份 `TRANSIENT` 名单也用于「已核过」集合（`verifier.js:207-211`），避免一次检索失败把断言永久排除在候选之外。
+- 合并溢出的去向（N05）：送选择器的候选上限是 `VERIFY.candidateClaims`（8）。抽出候选 + 待办恢复合并后超出上限的尾部不会静默消失——进入 `selection.overflow`，同时作为 `deferred(reason=pending_budget, missing="本轮候选上限已满，未送选择器")` 留痕并继续留在待办里（`verifier.js:228-230`、`263`、`265`）。
+- `selection` 还记计数 `extracted / restored / sent_to_selector / overflow / skipped_verified`（`skipped_verified = 抽出数 - 未核过数`，恒非负；`verifier.js:230`）。
+- 待办快照的容量与三态（N07）：单条候选快照上限 `PENDING_CLAIM_MAX_CHARS = 4000`（`store.js:761`，实测合法 agent 候选约 1KB）。装不下时先退到最小集（`text/kind/query/t/context`）并记 `claim_state:"minimal"`；仍装不下记 `claim_state:"unsaved"`，条目本身保留——不无声丢字段。`verifier` 只恢复带 `claim` 的条目（`verifier.js:219`），所以 `unsaved` 的待办在诊断里可见但无法自动补核。
+- 待办键统一为 `claimKey(claim)` = 文本 + 对象 + 限定 + 语用语义（`verifier.js:94-102`），登记与恢复用同一套键。
+
+### 17.5 结论身份与版本
+
+- `claimIdentity = sha1(text, context.entity, context.qualifiers, semantic.*)`（`verifier.js:54`）：认领已存结论、判重都不再只按 `claim.text`。升级后「句子相同、对象不同」的旧结论不会被当成已核过，会重新走核验。
+- 版本：`STANCE_PROMPT_VERSION = v9`、`CLAIM_PROMPT_VERSION = v8`、`PLAN_PROMPT_VERSION = v5`、`SELECT_PROMPT_VERSION = v3`、`VERIFY.sourcePolicyVersion = 2026-11-18c`（第三轮审核 C01/C02：旧 b 结论及旧 v8 立场缓存失效，重新核验后恢复资格）、`VERIFY.inputPolicyVersion = 2026-11-18a`；`DEFERRED_REASONS` 增加 `pending_budget` 与 `not_assertion`（`src/core/verify-plan.js:13`）。抽取/规划版本必须升级，否则旧缓存会绕过新的语义与候选校验（F03）；`claimCacheKey(sources, version)` 与 `planCacheKey(sources, version)` 的 version 参数可测（`ai.js:754`、`999`）。
+- 自动提示资格（F04）：`popup` 只为 `source_policy_version === VERIFY.sourcePolicyVersion` 且未被 `gate_override` / 判错了的结论挑选；旧版本结论仍可查看但不自动展开；`popup` 下标在完整数组上计算，与返回的 `claims[]` 一一对应（`verifier.js:52-53`、`327`）。
+- 输入进度按 `inputPolicyVersion` 隔离（`verifier.js:123-132`）：旧版本确认过的字幕不继承，旧轮次记录保留可查，但那份字幕重新变成待处理。这是「进度待重核」的实现方式，数据里没有单独的「待重核」标记字段。
+
+### 17.6 本轮没做（不要读成已完成）
+
+- T6.1 整轮统一期限与全链路取消（agent 的 120 秒期限仍不覆盖规划/选择/等待的重试）、T6.2 独立的 `verification_policy_version`、T6.3 与模型所见一致的来源快照式诊断。
+- T7 人工独立复核、冻结保留集、真实博查与真实 B 站评测；来源独立性、厂商升档、`partially_off` 文案、健康/运动门控仍停在「先评测再决定」。
+- 审核报告 [VERIFY-IMPLEMENTATION-REVIEW-2026-11-18.md](VERIFY-IMPLEMENTATION-REVIEW-2026-11-18.md) 的 F01–F10 已按本节口径修复（归属、条件三分、语义冲突、缓存版本、popup 资格、待办恢复与释放、去重帧、进度容量与版本切换），回归在 `tests/server/verify-review-fixes.test.js`；这仍属工程修复，不是质量结论。
+- 所以本轮**不能**声称误报率下降或核验准确率提高。`node tools/audit-verify.mjs` 的 A01–A07 全通过只说明七个已识别缺陷的场景不再复现；评测集仍是模拟开发数据，标签待人工复核。
+
+
+
+### 第三轮护栏补充（C01–C03）
+
+立场校验版本与结论来源策略同步升级为 v9/c，避免最终结论重算时复用旧规则立场。中文对象名后的短版本修饰（1–4 汉字 +「版」，允许分隔符）属于不同版本；引文、来源标题辅助和竞争对象识别使用相同边界，不能由模型省略后缀绕过。此规则不扩展品牌前缀省略以外的别名支持。
+
+选择器不可用时仍按顺序核前 3 条，第 4–8 条及候选合并溢出均作为 `pending_budget` 暂缓并存待办；字幕进度确认不能使这些候选丢失。后续从待办恢复，实际完成非临时故障结论后才释放；容量 20 条、7 天追溯期不变。

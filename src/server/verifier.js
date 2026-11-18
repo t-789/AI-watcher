@@ -10,6 +10,7 @@ import { SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
 } from "../core/verify-plan.js";
+import { segmentKey, windowSegments } from "../core/transcript-window.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -46,53 +47,140 @@ export function createVerifier(deps = {}) {
       memoryRounds.set(round.content_id, rows);
     }
   }
-  // 越过门控的结论（gate_override）与用户已标记「判错了」的结论都不参与自动弹窗挑选
-  const openable = (list) => (Array.isArray(list) ? list : []).filter((v) => v && v.gate_override !== true && v.user_disputed !== true);
+  // 越过门控、用户标记「判错了」、以及**规则版本已过期**的结论都不参与自动弹窗（可以查看，不能自己弹）。
+  // 索引必须与最终返回的数组一一对应：不能先过滤再取下标（审核 F04）。
+  const openable = (value) => Boolean(value) && value.gate_override !== true && value.user_disputed !== true && value.source_policy_version === VERIFY.sourcePolicyVersion;
+  const popupIndexOf = (list) => pickPopup((Array.isArray(list) ? list : []).map((value) => (openable(value) ? value : null)));
+
+  // 结论身份：文本 + 对象/限定 + 语用语义。只按 claim.text 认领旧结论，会把"句子抽对、对象换了"当成已核过。
+  function claimIdentity(claim) {
+    return createHash("sha1").update(JSON.stringify([
+      claim?.text ?? "",
+      claim?.context?.entity ?? null,
+      Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : [],
+      claim?.semantic?.expression ?? null,
+      claim?.semantic?.attitude ?? null,
+      claim?.semantic?.object_state ?? null,
+    ])).digest("hex");
+  }
 
   // 这条断言的核对对象（硬锚点）：对象 + 年份/型号锚点。立场判断据此校验引文讲的是不是同一个对象。
   function anchorsOf(claim) {
     const out = [];
-    if (typeof claim?.context?.entity === "string" && claim.context.entity) out.push(claim.context.entity);
-    for (const anchor of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
-      if (HARD_ANCHOR_KINDS.includes(anchor?.kind) && typeof anchor.quote === "string" && anchor.quote) out.push(anchor.quote);
+    const seen = new Set();
+    const push = (kind, quote, extra = {}) => {
+      const text = typeof quote === "string" ? quote.trim() : "";
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      out.push({ kind, quote: text, ...extra });
+    };
+    if (claim?.context?.entity) push("entity", claim.context.entity);
+    // legacy 断言的限定（年份/型号/单位/条件）也进比对：只保留硬锚点会让"另一个年份"完全看不见
+    for (const qualifier of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) {
+      const text = typeof qualifier === "string" ? qualifier.trim() : "";
+      if (!text) continue;
+      push(/^(?:19|20)\d{2}$/.test(text) ? "year" : "condition", text);
     }
-    return [...new Set(out)];
+    for (const anchor of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
+      if (HARD_ANCHOR_KINDS.includes(anchor?.kind) && anchor.quote) {
+        push(anchor.kind, anchor.quote, { from: anchor.from ?? null, t: Number.isFinite(anchor.t) ? anchor.t : null });
+      }
+    }
+    return out;
   }
-  const segmentKey = (seg) => createHash("sha1").update(JSON.stringify([seg.t, seg.text])).digest("hex");
+  // 候选待办：上一轮"预算没安排"的候选，有界（存储层 20 条）、按 key 去重、7 天后不再追溯。
+  const PENDING_TTL_MS = 7 * 86400000;
+  // 待办身份 = 断言语义身份（文本 + 对象 + 限定 + 语用），登记与恢复用同一个键（审核 F06：键必须统一）
+  const claimKey = (claim) => createHash("sha1").update(JSON.stringify([
+    claim?.text ?? "",
+    claim?.context?.entity ?? null,
+    Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : [],
+    claim?.semantic?.expression ?? null,
+    claim?.semantic?.attitude ?? null,
+    claim?.semantic?.object_state ?? null,
+  ])).digest("hex");
+  // 待办里的候选快照：只留恢复与检索必需的有界字段，不存整段字幕
+  const claimSnapshot = (claim) => ({
+    text: claim.text,
+    kind: claim.kind ?? null,
+    query: claim.query ?? null,
+    t: Number.isFinite(claim.t) ? claim.t : null,
+    source: claim.source ?? null,
+    ...(claim.context ? { context: { entity: claim.context.entity ?? null, qualifiers: Array.isArray(claim.context.qualifiers) ? claim.context.qualifiers : [], title: claim.context.title ?? null } } : {}),
+    ...(claim.semantic ? { semantic: claim.semantic } : {}),
+    ...(claim.plan ? { plan: claim.plan } : {}),
+  });
+  function pendingFor(contentId) {
+    const record = store.getVerifyProgress?.(contentId);
+    const list = Array.isArray(record?.pending) ? record.pending : [];
+    const cutoff = now() - PENDING_TTL_MS;
+    return list.filter((entry) => entry && typeof entry.key === "string"
+      && (!entry.policy_version || entry.policy_version === VERIFY.inputPolicyVersion)
+      && !(Number.isFinite(entry.at) && entry.at > 0 && entry.at < cutoff));
+  }
+
+  // 已确认处理过的输入：以独立进度记录为准（不被调试记录淘汰影响），旧版本确认的一律不继承。
+  function processedKeysFor(contentId) {
+    const out = new Set();
+    const progress = store.getVerifyProgress?.(contentId);
+    if (progress && progress.policy_version === VERIFY.inputPolicyVersion) {
+      for (const key of Array.isArray(progress.processed_keys) ? progress.processed_keys : []) out.add(key);
+    }
+    for (const round of roundsFor(contentId)) {
+      if (!["done", "no_claims"].includes(round.status)) continue;
+      if (round.input_policy_version !== VERIFY.inputPolicyVersion) continue;
+      for (const key of Array.isArray(round.processed_input_keys) ? round.processed_input_keys : []) out.add(key);
+    }
+    return [...out];
+  }
+
+  // 这一轮实际送模型的清单：新字幕优先占 3300 字预算，剩余预算补最近的上下文（不是从全文开头截）。
+  // 进度只认"真正送出去的新字幕"——没送出去的一律留在待处理里（PLAN-VERIFY-IMPROVEMENTS §5）。
   function inputSnapshot(contentId, retry = false) {
     const all = store.getSegments?.(contentId) ?? [];
     const rounds = roundsFor(contentId);
-    const processed = new Set(rounds.filter((r) => ["done", "no_claims"].includes(r.status)).flatMap((r) => r.input_keys ?? []));
-    let pending = all.filter((s) => !processed.has(segmentKey(s)));
-    if (retry && !pending.length) {
-      const keys = new Set(rounds.at(-1)?.input_keys ?? []);
-      pending = all.filter((s) => keys.has(segmentKey(s)));
-    }
-    // 本轮"新"字幕仍有预算（决定排队与进度）；但送给模型的是**整条视频已采集的字幕**——
-    // 一句话的主语常落在此前几段里，只给新字幕模型就看不懂"12亿信徒"指的是什么（VERIFY-SPEC §4）。
-    const chosen = []; let chars = 0;
-    for (const seg of pending) {
-      if (chars + seg.text.length > 3300) break;
-      chosen.push(seg); chars += seg.text.length;
-    }
-    const ids = new Set(chosen.map(segmentKey));
-    // 全文有上限（防御性，不针对真实视频：一条视频的字幕通常只有几千字）
-    const segments = []; let kept = 0;
-    for (const seg of [...all].sort((a, b) => a.t - b.t)) {
-      if (kept + seg.text.length > VERIFY.maxTranscriptChars) break;
-      kept += seg.text.length;
-      segments.push({ ...seg, is_new: ids.has(segmentKey(seg)) });
-    }
-    const fresh = segments.filter((seg) => seg.is_new);
+    const last = rounds.at(-1) ?? null;
+    const retryKeys = retry ? (Array.isArray(last?.sent_input_keys) ? last.sent_input_keys : Array.isArray(last?.input_keys) ? last.input_keys : []) : null;
+    const win = windowSegments({ segments: all, processedKeys: processedKeysFor(contentId), retryKeys, limits: { maxChars: VERIFY.maxTranscriptChars } });
     const item = store.getItem(contentId);
     return {
-      segments,
-      fresh_segments: fresh,
-      transcript_chars: kept,
-      input_keys: [...ids],
-      new_chars: chars,
-      input_version: createHash("sha1").update(JSON.stringify([item?.title, item?.desc, segments])).digest("hex"),
+      segments: win.segments,
+      fresh_segments: win.fresh,
+      transcript_chars: win.segments.reduce((n, seg) => n + seg.text.length, 0),
+      // 兼容旧字段：input_keys 仍是"本轮的新字幕"（旧读取方只看它）；送模型的整份清单另记 sent_input_keys
+      input_keys: win.fresh_keys,
+      sent_input_keys: win.sent_keys,
+      fresh_input_keys: win.fresh_keys,
+      new_chars: win.batch_new_chars,
+      pending_total_chars: win.pending_total_chars,
+      omitted_context_chars: win.omitted_context_chars,
+      truncation_reason: win.truncation_reason,
+      retry: win.retry,
+      input_version: createHash("sha1").update(JSON.stringify([item?.title, item?.desc, win.segments])).digest("hex"),
     };
+  }
+
+  // 核完才释放：本轮真的跑出结论的候选从待办里移除（失败/取消/未生效的继续留着，下一轮还能补）
+  function releasePending(contentId, verified) {
+    if (!store.putVerifyProgress) return;
+    const claims = (Array.isArray(verified) ? verified : [])
+      // 检索/判断不可用是临时故障，不是"处理完了"：留着待办，下一轮还能补（审核 N04）
+      .filter((verdict) => verdict && !TRANSIENT.has(verdict.reason))
+      .map((verdict) => verdict.claim)
+      .filter((claim) => claim && typeof claim.text === "string");
+    if (!claims.length) return;
+    syncPending(contentId, { handled: claims, pending: [] });
+  }
+
+  // 待办与本次安排的同步：明确处置的候选从待办里移除，没排上的登记进去（有界、按 key 去重、7 天后不再追溯）。
+  function syncPending(contentId, { handled = [], pending = [] } = {}) {
+    if (!store.putVerifyProgress) return;
+    const handledKeys = new Set(handled.map((claim) => claimKey(claim)));
+    const stillPending = pendingFor(contentId).filter((entry) => !handledKeys.has(entry.key));
+    const fresh = pending.map((claim) => ({ key: claimKey(claim), quote: claim.text, reason: "pending_budget", at: now(), policy_version: VERIFY.inputPolicyVersion, claim: claimSnapshot(claim) }));
+    // 没什么可记的、库里也没有这条内容的记录：不写空行（模型失败的一轮不该留下"进度"痕迹）
+    if (!stillPending.length && !fresh.length && !store.getVerifyProgress?.(contentId)) return;
+    store.putVerifyProgress(contentId, { pending: [...stillPending, ...fresh], pending_replace: true, policy_version: VERIFY.inputPolicyVersion, at: now() });
   }
 
   // 抽取 / 规划：legacy 走旧抽取；agent 走"抽断言 + 问题 + 锚点 + 首个查询"的一次调用。
@@ -117,13 +205,43 @@ export function createVerifier(deps = {}) {
     // 否则新字幕永远轮不到（旧句子每轮都被选中、又被复用）。
     // 但如果这一轮根本没有新东西可核，就照旧用旧句子——阶段 1 的展示要靠它们挂上已存结论。
     const all = Array.isArray(out?.claims) ? out.claims : [];
-    const verified = new Set((store.getVerifications?.(contentId) ?? []).map((v) => v?.claim?.text).filter(Boolean));
-    const unverified = all.filter((claim) => !verified.has(claim.text));
-    const candidates = unverified.length ? unverified : all;
-    const skipped = all.length - candidates.length;
-    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") {
-      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: false, candidate_count: candidates.length, skipped_verified: skipped, picked: candidates.slice(0, VERIFY.maxClaims).map((_, index) => index) } };
+    // 已存结论里，检索/判断暂时失败的不能算"已核过"，否则这条断言会被永久排除在候选之外（审核 N04）
+    const verified = new Set((store.getVerifications?.(contentId) ?? [])
+      .filter((v) => !TRANSIENT.has(v?.reason))
+      .map((v) => claimIdentity(v?.claim))
+      .filter(Boolean));
+    const unverified = all.filter((claim) => !verified.has(claimIdentity(claim)));
+    // 上一轮"预算没安排"的候选优先重新评估（有界、按 key 去重；过期的不再追溯）
+    const pending = pendingFor(contentId);
+    const pendingKeys = new Set(pending.map((entry) => entry.key));
+    const candidateList = unverified.length ? unverified : all;
+    // 待办候选先并进候选集（上一轮没排上、或这一轮根本没从旧字幕里再抽到它），再统一按待办优先排序
+    const restored = pending.map((entry) => entry.claim).filter((claim) => claim && typeof claim.text === "string");
+    const merged = [...candidateList];
+    for (const claim of restored) {
+      if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
     }
+    const ordered = pendingKeys.size
+      ? [...merged].sort((a, b) => Number(!pendingKeys.has(claimKey(a))) - Number(!pendingKeys.has(claimKey(b))))
+      : merged;
+    // 选择器一轮只看得到 candidateClaims 条：合并（尤其是待办恢复）后的尾部必须有去向，不能静默消失（审核 N05）
+    const candidates = ordered.slice(0, VERIFY.candidateClaims);
+    const overflow = ordered.slice(VERIFY.candidateClaims);
+    const counts = { extracted: all.length, restored: restored.length, sent_to_selector: candidates.length, overflow: overflow.length, skipped_verified: all.length - unverified.length };
+    // 没有选择器或选择失败时仍核前三条，但其余候选都必须进入待办；
+    // 新字幕可在本轮被确认，不能依赖下轮再次抽到这些句子（审核 C03）。
+    const fallbackSelection = (degraded) => {
+      const picked = candidates.slice(0, VERIFY.maxClaims);
+      const pending = [...candidates.slice(VERIFY.maxClaims), ...overflow];
+      syncPending(contentId, { handled: [], pending });
+      const deferred = pending.map((claim) => ({ quote: claim.text, reason: "pending_budget", missing: "按候选顺序回退，本轮上限已满，未安排检索", from: "claim", i: null, t: claim.t ?? null }));
+      return {
+        ...out, claims: picked,
+        deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...deferred],
+        selection: { degraded, candidate_count: candidates.length, ...counts, picked: picked.map((_, index) => index), pending_budget: candidates.slice(VERIFY.maxClaims).map((_, index) => index + VERIFY.maxClaims) },
+      };
+    };
+    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
     let selection = null;
     try {
       selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified] });
@@ -131,26 +249,39 @@ export function createVerifier(deps = {}) {
       selection = null;
     }
     if (!selection || selection.degraded === true || !Array.isArray(selection.picked)) {
-      return { ...out, claims: candidates.slice(0, VERIFY.maxClaims), selection: { degraded: true, candidate_count: candidates.length, skipped_verified: skipped } };
+      return fallbackSelection(true);
     }
     const picked = new Set(selection.picked);
     const claims = candidates.filter((_, index) => picked.has(index)).slice(0, VERIFY.maxClaims);
-    // 模型判断为公认常识、且不含可错的量：不花检索，但仍然留痕（面板按"待解析"展示，不伪装成已核验）
+    // 每条合法候选都要能说明去向：按常识不检索（common_knowledge）、本轮三条上限没排上（pending_budget）、
+    // 选择器没选（unselected，只在诊断里计数）。只有前两种进 deferred 留痕。
     const knownIndices = new Set((selection.skipped_known ?? []).map((entry) => entry.i));
     const known = candidates
       .map((claim, index) => ({ claim, index, why: (selection.skipped_known ?? []).find((e) => e.i === index)?.why ?? null }))
       .filter((entry) => knownIndices.has(entry.index))
       .map((entry) => ({ quote: entry.claim.text, reason: "common_knowledge", missing: entry.why ?? "模型判断为公认常识", from: "claim", i: null, t: entry.claim.t ?? null }));
+    const pendingIndices = new Set((selection.pending_budget ?? []).map((entry) => entry.i));
+    const pendingBudget = candidates
+      .map((claim, index) => ({ claim, index }))
+      .filter((entry) => pendingIndices.has(entry.index))
+      .map((entry) => ({ quote: entry.claim.text, reason: "pending_budget", missing: "本轮核验上限已满，未安排检索", from: "claim", i: null, t: entry.claim.t ?? null }));
+    // 待办落库：本轮没排上的登记进去（同 key 覆盖），本轮已排上的从待办里移除；容量与淘汰由存储层执行。
+    const overflowDeferred = overflow.map((claim) => ({ quote: claim.text, reason: "pending_budget", missing: "本轮候选上限已满，未送选择器", from: "claim", i: null, t: claim.t ?? null }));
+    // 进入选择结果不算完成：只有按常识明确处置的（known）此刻移除，被选中的等真的核出结论后再释放
+    syncPending(contentId, { handled: known, pending: [...candidates.filter((_, index) => pendingIndices.has(index)), ...overflow] });
     return {
       ...out,
       claims,
-      deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...known],
+      deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...known, ...pendingBudget, ...overflowDeferred],
       selection: {
         degraded: false,
         candidate_count: candidates.length,
-        skipped_verified: skipped,
+        ...counts,
         picked: selection.picked,
         reasons: claims.map((claim) => selection.reasons?.[candidates.indexOf(claim)] ?? null),
+        known_skipped: [...knownIndices],
+        pending_budget: [...pendingIndices],
+        unselected: Array.isArray(selection.unselected) ? selection.unselected : [],
         cached: selection.cached === true,
       },
     };
@@ -189,7 +320,9 @@ export function createVerifier(deps = {}) {
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const claims = extracted.claims.map((claim) => {
-      const verification = stored.find((v) => v?.claim?.text === claim.text && JSON.stringify(v.claim.context ?? null) === JSON.stringify(claim.context ?? null)) ?? null;
+      // 认领已存结论按身份（文本 + 对象/限定 + 语用语义），不按裸文本
+      const identity = claimIdentity(claim);
+      const verification = stored.find((v) => claimIdentity(v?.claim) === identity) ?? null;
       return {
         ...claim,
         // 断言出现在用户没看的区间里：字幕只来自屏幕上显示过的部分，所以实践中几乎恒为 false（见 VERIFY-SPEC §4）
@@ -198,9 +331,18 @@ export function createVerifier(deps = {}) {
       };
     });
     const verifications = claims.map((c) => c.verification).filter(Boolean);
-    const final = { ...base, claims, selection: extracted.selection ?? null, basis, degraded: extracted.degraded === true, truncated: extracted.truncated === true, model: extracted.model, cached: extracted.cached === true, plan_version: extracted.plan_version ?? null, deferred: extracted.deferred ?? [], verifications };
+    const final = {
+      ...base, claims, selection: extracted.selection ?? null, basis,
+      degraded: extracted.degraded === true, truncated: extracted.truncated === true,
+      model: extracted.model, cached: extracted.cached === true, plan_version: extracted.plan_version ?? null,
+      deferred: extracted.deferred ?? [], verifications,
+      // 抽取层的丢弃原因与实际被接受的输入，要能传回编排层（轮次诊断与进度确认都靠它）
+      dropped: extracted.dropped ?? null,
+      raw_count: Number.isFinite(extracted.raw_count) ? extracted.raw_count : null,
+      accepted_keys: Array.isArray(extracted.accepted_keys) ? extracted.accepted_keys : null,
+    };
     // 越过门控得到的结论只给用户看，永不主动弹（取向：默认安静、假阳性最不可接受）
-    final.popup = pickPopup(openable(claims.map((c) => c.verification)));
+    final.popup = popupIndexOf(claims.map((c) => c.verification));
     if (verifications.length && status === "idle") final.status = "done";
     return final;
   }
@@ -221,6 +363,7 @@ export function createVerifier(deps = {}) {
     // 后续轮次只处理新字幕，可能刚好没抽到新断言（no_claims）；但已有结论还在，
     // 界面不能因此退回"没有可核验的说法"——那是最后一轮的结论，不是这条内容的结论。
     if (status === "no_claims" && verifications.length) status = "done";
+    const snapshot = inputSnapshot(contentId);
     return {
       strategy,
       gate,
@@ -228,13 +371,17 @@ export function createVerifier(deps = {}) {
       transcript: { segments: segments.length, chars: segments.reduce((n, s) => n + s.text.length, 0), subtitle_seen: cov?.subtitle_seen === true },
       status,
       verifications,
-      popup: pickPopup(openable(verifications)),
+      popup: popupIndexOf(verifications),
       peek: true,
       last_round: last,
       // 待解析记录（指代/缺条件）：只展示，不猜测；有界保存，新依据来了按轮次重新考虑
       deferred: Array.isArray(last?.deferred) ? last.deferred : [],
       rounds: rounds.length,
-      pending_chars: inputSnapshot(contentId).new_chars,
+      // pending_chars 兼容旧浮层：表示"下一批多大"；pending_total_chars 才是"还剩多少没处理"
+      pending_chars: snapshot.new_chars,
+      pending_total_chars: snapshot.pending_total_chars,
+      input_truncated: snapshot.truncation_reason,
+      input_policy_version: VERIFY.inputPolicyVersion,
       search: searchStatus(search),
       schedule,
     };
@@ -491,12 +638,16 @@ export function createVerifier(deps = {}) {
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
       trigger: options.trigger === "auto" ? "auto" : "manual", status: "running", strategy,
       input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
+      input_policy_version: VERIFY.inputPolicyVersion,
+      sent_input_keys: snapshot.sent_input_keys, fresh_input_keys: snapshot.fresh_input_keys,
+      pending_total_chars: snapshot.pending_total_chars, omitted_context_chars: snapshot.omitted_context_chars,
+      truncation_reason: snapshot.truncation_reason, input_retry: snapshot.retry === true,
       input_range: snapshot.fresh_segments.length ? [snapshot.fresh_segments[0].t, snapshot.fresh_segments.at(-1).t] : null,
       // 只记录本轮"新"字幕（模型看到的是全文，但诊断记录不该被全文撑大）
       input_segments: snapshot.fresh_segments.map((s) => ({ t: s.t, text: s.text })),
       transcript_chars: snapshot.transcript_chars,
       received_chars: (store.getSegments?.(contentId) ?? []).reduce((n, s) => n + s.text.length, 0),
-      reused: 0, checked: 0, errors: [], results: [],
+      reused: 0, checked: 0, errors: [], results: [], processed_input_keys: [],
       // agent 才有：预算、期限、逐条步骤、缺口与停止原因、待解析记录
       steps: [], gaps: [], deferred: [], requests: null, plan_limits: null, deadline_exceeded: false,
       title: store.getItem(contentId)?.title ?? "",
@@ -515,6 +666,8 @@ export function createVerifier(deps = {}) {
       round.selection = base.selection ?? null;
       round.extract_cached = base.cached === true;
       round.extract_truncated = base.truncated === true;
+      round.extract_dropped = base.dropped ?? null;
+      round.extract_raw_count = Number.isFinite(base.raw_count) ? base.raw_count : null;
       // 待解析记录有界累计：新输入排前面，同一句只留一条，超过上限就丢最旧的
       round.deferred = mergeDeferred(
         roundsFor(contentId).filter((r) => r.id !== round.id).flatMap((r) => r.deferred ?? []),
@@ -558,6 +711,19 @@ export function createVerifier(deps = {}) {
           }
         }
         round.status = round.errors.length ? "failed" : base.claims.length ? "done" : "no_claims";
+        releasePending(contentId, round.results);
+        // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；
+        // 模型失败/取消/未送出的片段不推进，未排上检索的候选仍留在 deferred 里（pending_budget）。
+        if (["done", "no_claims"].includes(round.status) && !base.degraded) {
+          const accepted = new Set(Array.isArray(base.accepted_keys) ? base.accepted_keys : snapshot.fresh_input_keys);
+          const confirmed = snapshot.fresh_input_keys.filter((key) => accepted.has(key));
+          round.processed_input_keys = confirmed;
+          if (confirmed.length && store.putVerifyProgress) {
+            store.putVerifyProgress(contentId, { processed_keys: confirmed, policy_version: VERIFY.inputPolicyVersion, at: now() });
+          }
+        } else {
+          round.processed_input_keys = [];
+        }
       }
     } catch {
       round.status = "failed";

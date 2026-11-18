@@ -107,10 +107,14 @@ export const TRANSCRIPT = {
 
 // 核验门控：只有"事关对错"的内容才值得核验。阈值全部是待校准的设计参数。
 export const VERIFY = {
-  sourcePolicyVersion: "2026-11-16b",
+  // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
+  // 2026-11-18c：中文版本边界与立场缓存 v9 同步升级；a/b 旧结论须重核（审核 C01/C02）。
+  sourcePolicyVersion: "2026-11-18c",
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
+  // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
+  inputPolicyVersion: "2026-11-18a",
   maxClaims: 3, // 每轮最终核验的断言上限
   candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）

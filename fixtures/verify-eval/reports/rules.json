@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "at": "2026-11-18T02:11:17.781Z",
+  "mode": "rules",
+  "strategy": "legacy",
+  "data_hash": "a41f2f828e96c62b1d73120b92404e7977ea0ac375f60a8ab632d120b868d0b9",
+  "origin": "synthetic",
+  "review": "draft",
+  "limitations": "固定模拟资料、AI 起草标签；不代表真实检索/B站采集/真实视频准确率。规则测试不衡量模型判断能力。",
+  "results": [
+    {
+      "id": "R01",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "no_sources",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R02",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "single_source",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R03",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "conflict_unclear",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R04",
+      "stage": "rules",
+      "expected": "consistent",
+      "actual": "consistent",
+      "reason": null,
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R05",
+      "stage": "rules",
+      "expected": "consistent",
+      "actual": "consistent",
+      "reason": null,
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R06",
+      "stage": "rules",
+      "expected": "contradicted",
+      "actual": "contradicted",
+      "reason": null,
+      "pass": true,
+      "popup": true
+    },
+    {
+      "id": "R07",
+      "stage": "rules",
+      "expected": "partially_off",
+      "actual": "partially_off",
+      "reason": null,
+      "pass": true,
+      "popup": true
+    },
+    {
+      "id": "R08",
+      "stage": "rules",
+      "expected": "partially_off",
+      "actual": "partially_off",
+      "reason": null,
+      "pass": true,
+      "popup": true
+    },
+    {
+      "id": "R09",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "no_relevant",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R10",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "search_unavailable",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R11",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "judge_unavailable",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R12",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "only_low_tier",
+      "pass": true,
+      "popup": false
+    },
+    {
+      "id": "R13",
+      "stage": "rules",
+      "expected": "partially_off",
+      "actual": "partially_off",
+      "reason": null,
+      "pass": true,
+      "popup": true
+    },
+    {
+      "id": "R14",
+      "stage": "rules",
+      "expected": "undetermined",
+      "actual": "undetermined",
+      "reason": "conflict_unclear",
+      "pass": true,
+      "popup": false
+    }
+  ],
+  "summary": {
+    "cases": 14,
+    "passed": 14,
+    "claims": {
+      "samples": 0,
+      "exact": 0,
+      "degraded": 0,
+      "expected": 0,
+      "hits": 0,
+      "returned": 0,
+      "opinion_leaks": 0
+    },
+    "stances": {
+      "pairs": 0,
+      "correct": 0,
+      "confusion": {}
+    },
+    "failures": 0
+  }
+}

@@ -294,7 +294,7 @@ function basicStats({ items, exposures, actions, now, windowDays }) {
 
 function loadReplay(store, file, options = {}) {
   const text = readFileSync(file, "utf8");
-  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], debug: [], verifyFeedback: [], goal: null, bad: 0 };
+  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], debug: [], verifyFeedback: [], verifyProgress: [], goal: null, bad: 0 };
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -320,6 +320,7 @@ function loadReplay(store, file, options = {}) {
     else if (kind === "debug") buckets.debug.push(record);
     else if (kind === "verification") buckets.verifications.push(record);
     else if (kind === "verify_feedback") buckets.verifyFeedback.push(record);
+    else if (kind === "verify_progress") buckets.verifyProgress.push(record);
     else buckets.bad += 1;
   }
   for (const record of buckets.items) store.upsertItem(record);
@@ -331,6 +332,7 @@ function loadReplay(store, file, options = {}) {
   for (const record of buckets.debug) store.putDebug(record);
   for (const record of buckets.verifications) store.upsertVerification(record);
   for (const record of buckets.verifyFeedback) store.addVerifyFeedback(record);
+  for (const record of buckets.verifyProgress) store.putVerifyProgress(record.content_id, record);
   if (buckets.goal) {
     if (options.keepGoal && store.getGoal()) {
       console.log("[seed] 库里已有目标，保留原目标未覆盖（--append 不覆盖用户设置）");

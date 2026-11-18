@@ -131,7 +131,7 @@ test("编排：筛选器不可用时保留原候选前 3 条，不因为筛选�
   assert.equal(out.last_round.claim_count, 3);
 });
 
-test("selectClaims：模型说「这是常识」只对不含数字的句子生效，带数值的一律强制检索", async () => {
+test("selectClaims：模型说「这是常识」只对不含可错数量的句子成立，带数值的回到待核验列表", async () => {
   const claims = [
     { text: "地下水与岩层长期接触 大量矿物质溶入水中 所以味道苦咸", kind: "causal", context: null },
     { text: "国标规定溶解性总固体不超过1000mg/L", kind: "number", context: null },
@@ -140,7 +140,9 @@ test("selectClaims：模型说「这是常识」只对不含数字的句子生�
   const ai = createAI({ apiKey: "test", fetchImpl: recordingFetch(payload) });
   const out = await ai.selectClaims({ title: "自来水的怪味", claims });
   assert.deepEqual(out.skipped_known.map((entry) => entry.i), [0], "带 1000mg/L 的那条不许被常识跳过");
-  assert.deepEqual(out.picked, []);
+  // 被拒绝的常识跳过不能静默消失：有空位就回填成"待核验"（旧行为是 picked 与 skipped 都为空）
+  assert.deepEqual(out.picked, [1], "带数值的候选要回到待核验列表");
+  assert.deepEqual(out.pending_budget, []);
 });
 
 test("selectClaims：同一句既被 picked 又被 claimed 成常识 → 以 picked 为准", async () => {
