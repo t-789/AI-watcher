@@ -48,6 +48,10 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     quote: s.quote ?? null,
     diff: s.diff ?? null,
     published_at: s.published_at ?? null,
+    ...(s.subject ? { subject: s.subject } : {}),
+    ...(s.downgraded ? { downgraded: s.downgraded } : {}),
+    ...(s.basis ? { basis: s.basis } : {}),
+    ...(s.scope ? { scope: s.scope } : {}),
   })).sort(byOrder);
   const relatedOut = (Array.isArray(related) ? related : []).map((s) => ({ title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null })).sort(byOrder);
 

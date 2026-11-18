@@ -17,6 +17,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   const video = { currentTime: 0, duration: 300, paused: false, clientWidth: 800, clientHeight: 450 };
   let subtitle = "";
   let online = true;
+  let onMutation;
   const location = { href };
   const document = {
     title: "测试视频_哔哩哔哩_bilibili",
@@ -45,6 +46,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
     location,
     crypto: { randomUUID: () => "sess-" + sent.length + "-" + Math.random().toString(16).slice(2) },
     MutationObserver: class {
+      constructor(callback) { onMutation = callback; }
       observe() {}
       disconnect() {}
     },
@@ -71,6 +73,12 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
     location,
     api: g.__aiWatcher,
     setSubtitle: (s) => { subtitle = s; },
+    mutateSubtitle(s, advanceMs = 200) {
+      nowMs += advanceMs;
+      video.currentTime += advanceMs / 1000;
+      subtitle = s;
+      onMutation();
+    },
     // 推进 sec 秒：每秒一拍；playing=true 时视频进度同步前进
     play(sec, { playing = true } = {}) {
       for (let i = 0; i < sec; i += 1) {
@@ -235,4 +243,34 @@ test("离线跨视频后旧字幕保留重试，保持原 URL", async () => {
   await h.route("https://www.bilibili.com/video/BV1xxxxxxxxx/");
   h.setOnline(true); await h.api.scanNow();
   assert.ok(h.transcripts().some((r) => r.url.includes("BV1wcxi6zEsG") && r.segments.some((s) => s.text === "离线前旧字幕")));
+});
+
+test("两次定时采样之间的短字幕由 DOM 更新捕获，不额外累计观看", async () => {
+  const h = await boot();
+  h.play(2);
+  const watched = h.api.progress().watched_s;
+  h.mutateSubtitle("每月平均使用量");
+  h.mutateSubtitle("下降到了42分钟");
+  h.mutateSubtitle("");
+  assert.equal(h.api.progress().watched_s, watched);
+  await h.api.flushForVerify();
+  assert.deepEqual(h.transcripts().at(-1).segments.map((s) => s.text), ["每月平均使用量", "下降到了42分钟"]);
+  assert.equal(h.api.progress().capture_version, "2026-11-18.1");
+});
+
+test("DOM 字幕补采遵循暂停、后台和换页隔离，同句变动不重复", async () => {
+  const h = await boot();
+  h.play(2);
+  h.api.setPaused(true);
+  h.mutateSubtitle("暂停不采集");
+  h.api.setPaused(false);
+  h.document.visibilityState = "hidden";
+  h.mutateSubtitle("后台不采集");
+  h.document.visibilityState = "visible";
+  h.mutateSubtitle("当前字幕");
+  h.mutateSubtitle("当前字幕");
+  h.location.href = "https://www.bilibili.com/video/BV1xxxxxxxxx/";
+  h.mutateSubtitle("新页不混入旧页");
+  await h.api.flushForVerify();
+  assert.deepEqual(h.transcripts().at(-1).segments.map((s) => s.text), ["当前字幕"]);
 });

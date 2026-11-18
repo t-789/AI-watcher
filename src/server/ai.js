@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import { bindQuote, identityAnchors, normaliseAnchors, scopeMatch } from "../core/claim-context.js";
-import { segmentKey, windowSegments } from "../core/transcript-window.js";
+import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
 // docs/CONTRACT.md §1 冻结的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
@@ -150,11 +150,11 @@ const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价�
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
 // v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
-const CLAIM_PROMPT_VERSION = "v8"; // v7：送段落而不是裸行 + 修辞/比喻规则
+const CLAIM_PROMPT_VERSION = "v9"; // 相邻重看字幕去重规则更新，淘汰重复输入抽取缓存
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
-// legacy 抽取保持 v4 不动，A/B 对照才有可比基线。
-const PLAN_PROMPT_VERSION = "v5"; // v5：同上 + 语用语义字段与 claim/deferred 冲突消解
+// 抽取与规划各自维护版本；共享输入校验变化时同步失效。
+const PLAN_PROMPT_VERSION = "v6"; // 与抽取层同步更新相邻字幕去重
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -224,7 +224,7 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v9";
+const STANCE_PROMPT_VERSION = "v11"; // 有事实佐证的案件名叠字漏字匹配
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -245,6 +245,8 @@ const STANCE_SYSTEM_PROMPT = [
   "irrelevant：来源没有明确涉及这句话。拿不准的一律判 irrelevant。",
   "support 和 contradict 必须给 quote：逐字复制该来源标题或摘要里支撑你判断的那一段，不得改写；给不出 quote 就判 irrelevant。",
   "support 和 contradict 还必须给 subject：这段引文在讲哪个对象（型号/版本/年份），逐字取引自文。引文里同时出现多个型号时，选真正被这句话描述的那一个；分不清是谁的数据，判 irrelevant。",
+  "subject 只写对象名，数量修饰属于指标：例如「42余万条设备记录」的 subject 写「设备记录」。数量是否一致仍需比较；不得省略型号、尺寸、年份或版本来冒充同一对象。",
+  "字幕中的案件名可能漏掉人名的叠字。只有同一金额及多项具体案情相符时才能识别为同案，subject 仍逐字复制来源人名，quote 必须包含金额和关键事实；不能仅凭相似名字判断。原始断言不可改写。",
   "subject 与断言的核对对象不是同一个型号/版本/年份时（哪怕同一系列、数字就写在同一句里），一律判 irrelevant——不能把另一款的参数当成这款的反驳或支持。",
   "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
   "每个来源输出一条，不得新增来源，不要输出总体结论。",
@@ -678,25 +680,20 @@ export function prepareClaimSources(input) {
   const raw = (Array.isArray(input?.segments) ? input.segments : [])
     .filter((seg) => seg && typeof seg.text === "string" && Number.isFinite(Number(seg.t)))
     .sort((a, b) => Number(a.t) - Number(b.t));
-  let previous = null;
   const merged = []; // 被去重掉的原始帧：键 → 代表帧的键（代表帧处理完，它们就是等价处理，不能一直挂着）
   for (const seg of raw) {
     const text = normaliseSpace(seg.text);
     if (!text) continue;
     const key = segmentKey({ t: Number(seg.t), text: seg.text });
-    // 同一条字幕常被相邻两帧重复上报（「WIN RT2则是更进一步」238.1/238.2、0.1 秒；240.3/240.7、0.4 秒）。
-    // 不去重的话，±3 行的上下文窗口会被重复行占满，真正的主语行被挤出去——
-    // 这就是"标题型号套到局部句子"的来源之一。只合并 1 秒内的同文本，正常的重复台词不动。
-    if (previous && text === previous.text && Number(seg.t) - previous.t < 1) {
-      merged.push({ key, of: previous.key });
-      // 新内容标记不能因为被去重就丢掉
-      if (seg.is_new === true && previous.line && previous.line.is_new !== true) previous.line.is_new = true;
-      continue;
-    }
     const line = { t: Number(seg.t), text, key, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) };
-    previous = { text, t: Number(seg.t), key, line };
     // key 按**原始**字幕算：规范化只改文本，不该改这一段的身份（编排层用同一个键确认进度）
     lines.push(line);
+  }
+  const samples = mergeSubtitleSamples(lines);
+  lines.length = 0;
+  for (const { sample_keys, ...line } of samples) {
+    lines.push(line);
+    for (const key of sample_keys.slice(1)) merged.push({ key, of: line.key });
   }
   // 预算按"新字幕优先"分配（与编排层的窗口同一套规则）：规范化、去重之后才裁，
   // 裁掉的是离新字幕最远的旧上下文，而不是把末尾的新字幕挤出去。
@@ -1059,7 +1056,7 @@ export function validateStances(rawStances, sources, options = {}) {
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText: options.claimText ?? "", title: source.title ?? "" });
+      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText: options.claimText ?? "", title: source.title ?? "", evidence: hay.join(" ") });
       if (!bound.ok) {
         return { ...none, subject: subjectValid ? subject : null, downgraded: bound.reason, ...(bound.basis ? { basis: bound.basis } : {}), ...scopeField };
       }

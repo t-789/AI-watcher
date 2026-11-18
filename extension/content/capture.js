@@ -240,6 +240,12 @@
     }
     tr.lastT = t;
     tr.lastAt = now;
+    recordSubtitle(video, tr);
+    if (tr.dirty && now - tr.lastFlush >= TRANSCRIPT_FLUSH_MS) dirty = true; // 唤醒 scan 去上报
+  }
+
+  function recordSubtitle(video, tr) {
+    const t = video.currentTime;
     let line = "";
     try {
       line = state.extractor.extractSubtitleLine ? state.extractor.extractSubtitleLine(document) : "";
@@ -259,7 +265,18 @@
         tr.dirty = true;
       }
     }
-    if (tr.dirty && now - tr.lastFlush >= TRANSCRIPT_FLUSH_MS) dirty = true; // 唤醒 scan 去上报
+  }
+
+  // 短字幕可能完整落在两次 1 秒采样之间；DOM 更新时立即读当前字幕。
+  // 只补字幕，不累计观看时长，避免页面频繁变动改变观看区间口径。
+  function sampleSubtitle() {
+    if (!state.extractor || state.paused || state.stopping || document.visibilityState === "hidden"
+      || state.pageContext !== "video_related" || location.href !== state.href) return;
+    const video = activeVideo();
+    if (!video) return;
+    const key = canonicalOf(location.href);
+    if (!state.tr || state.tr.key !== key) state.tr = newTranscript(key);
+    recordSubtitle(video, state.tr);
   }
 
   // force=true 用于换页前把尾巴冲出去。返回 null 表示这拍没有要报的。
@@ -420,9 +437,10 @@
   let dirty = false;
   const observer = new MutationObserver(() => {
     dirty = true;
+    sampleSubtitle();
   });
   try {
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer.observe(document.documentElement, { childList: true, characterData: true, subtree: true });
   } catch {
     /* documentElement 还没就绪时下一拍再来 */
   }
@@ -459,7 +477,7 @@
     const intervals = tr ? [...tr.watched, ...(tr.cur ? [tr.cur] : [])].sort((a, b) => a[0] - b[0]) : [];
     let end = -1, seconds = 0;
     for (const [a, b] of intervals) { seconds += Math.max(0, b - Math.max(a, end)); end = Math.max(end, b); }
-    return { capture_version: "2026-11-16.1", watched_s: seconds, duration_s: tr?.duration_s ?? null, chars: tr?.segments.reduce((n, s) => n + s.text.length, 0) ?? 0,
+    return { capture_version: "2026-11-18.1", watched_s: seconds, duration_s: tr?.duration_s ?? null, chars: tr?.segments.reduce((n, s) => n + s.text.length, 0) ?? 0,
       segments: tr?.segments.length ?? 0, subtitle_seen: tr?.subtitleSeen === true, pending_segments: tr ? Math.max(0, tr.segments.length - tr.sentIdx) : 0,
       visibility: document.visibilityState === "hidden" ? "hidden" : "visible", send_failures: state.sendFailures, last_error: state.lastError };
   }

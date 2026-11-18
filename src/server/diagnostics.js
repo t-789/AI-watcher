@@ -4,7 +4,7 @@ export function captureSummary(raw = {}) {
   for (const key of ["watched_s", "duration_s", "chars", "segments", "pending_segments", "send_failures"]) {
     if (Number.isFinite(raw[key]) && raw[key] >= 0) out[key] = Math.min(raw[key], 1e7);
   }
-  out.capture_version = raw.capture_version === "2026-11-16.1" ? raw.capture_version : null;
+  out.capture_version = ["2026-11-16.1", "2026-11-18.1"].includes(raw.capture_version) ? raw.capture_version : null;
   out.subtitle_seen = raw.subtitle_seen === true;
   out.visibility = raw.visibility === "hidden" ? "hidden" : "visible";
   out.last_error = ["ingest_failed", "worker_unavailable"].includes(raw.last_error) ? raw.last_error : null;

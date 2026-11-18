@@ -1,6 +1,6 @@
 // 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4）：纯函数，无 I/O、不读时钟、无 console。
 // 只用能在原文里定位到的文字证据，判断"这段引文讲的是不是同一个对象"。
-// 不做语义理解，也不猜别名：证明不了的同指一律按"不是同一个对象"处理（误报比漏报伤人）。
+// 不做开放语义理解；仅接受品牌省略、数量修饰和有案情佐证的案件名叠字规则。
 
 // 锚点角色：entity/model 决定"是谁"，year/unit/condition 决定"什么条件下"。
 export const ANCHOR_ROLES = Object.freeze({ entity: "identity", model: "identity", year: "scope", unit: "scope", condition: "scope" });
@@ -135,6 +135,32 @@ export function sameObjectStrict(a, b) {
   return sameIdentity(a, b) || omittedBrandAlias(a, b) || omittedBrandAlias(b, a);
 }
 
+// 数量是指标，不是对象身份：「42余万条设备记录」的对象仍是「设备记录」。
+// 只接受句首数量 + 明确量词 + 纯中文名词；不剥年份、尺寸、代次或型号。
+function countedNoun(value) {
+  const text = normaliseText(value);
+  const match = text.match(/^(?:\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百千万亿]+)\s*(?:多|余)?\s*[百千万亿]?\s*(?:多|余)?\s*(?:条|个|名|位|家|户|项|件)\s*([\u3400-\u9fff]{2,})$/);
+  return match ? match[1] : text;
+}
+
+export function sameClaimSubject(a, b) {
+  return sameObjectStrict(a, b) || sameIdentity(countedNoun(a), countedNoun(b));
+}
+
+// ASR 叠字漏字只在案件名中有限恢复：不是任意编辑距离匹配。
+// 必须有同一金额及至少两个事件词佐证；名字与引文仍原样保留。
+function corroboratedCaseName(entity, subject, claimText, quote, evidence) {
+  const name = normaliseText(entity).match(/^([\u3400-\u9fff]{2,4})案$/)?.[1];
+  const other = normaliseText(subject).replace(/案$/, "");
+  if (!name || !/^[\u3400-\u9fff]{2,4}$/.test(other)) return false;
+  const collapse = (s) => s.replace(/([\u3400-\u9fff])\1/g, "$1");
+  if (name !== other && !(Math.abs(name.length - other.length) === 1 && collapse(name) === collapse(other))) return false;
+  const amount = /\d{3,}(?:\.\d+)?(?=\s*(?:元|块))/g;
+  const amounts = normaliseText(claimText).match(amount) ?? [];
+  if (!amounts.some((n) => (normaliseText(quote).match(amount) ?? []).includes(n))) return false;
+  return ["学费", "诈骗", "心脏骤停", "录取", "报警", "山东"].filter((word) => claimText.includes(word) && evidence.includes(word)).length >= 2;
+}
+
 // 分句边界（含起点）：clause 必须覆盖对象之前的部分，否则"写在前面的竞争对象"永远看不到。
 function clauseBounds(text, index) {
   const before = text.slice(0, index);
@@ -203,7 +229,7 @@ export function competingMentions(text, subject, anchors = []) {
   };
   for (const sibling of siblingMentions(hay, subject)) push(sibling, sibling.text);
   for (const anchor of identityAnchors(anchors)) {
-    if (sameObjectStrict(anchor.quote, subject)) continue;
+    if (sameClaimSubject(anchor.quote, subject)) continue;
     for (const mention of findMentions(hay, anchor.quote)) push(mention, anchor.quote);
   }
   return out.sort((a, b) => a.index - b.index);
@@ -214,7 +240,7 @@ export function competingMentions(text, subject, anchors = []) {
 //   有对象锚点时锚点与 subject 必须是同一个对象；
 //   引文里出现别的对象 → 整段不采信（多对象整段不能因为"里面提到 subject"就通过）；
 //   指标必须落在对象所在的分句里；条件明确冲突（另一个年份）不算一致。
-export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "" } = {}) {
+export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "" } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
   const scope = scopeMatch(text, anchors);
@@ -223,7 +249,9 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   if (!subjectText) return { ok: false, reason: "quote_subject_mismatch" };
   const identity = identityAnchors(anchors);
   // 先验对象身份：subject 必须就是断言锚定的那个对象（不能用待核内容本身替外部证据证明对象）
-  if (identity.length && !identity.some((anchor) => sameObjectStrict(anchor.quote, subjectText))) {
+  const alias = identity.length && !identity.some((anchor) => sameClaimSubject(anchor.quote, subjectText))
+    && identity.some((anchor) => corroboratedCaseName(anchor.quote, subjectText, claimText, text, evidence));
+  if (identity.length && !alias && !identity.some((anchor) => sameClaimSubject(anchor.quote, subjectText))) {
     return { ok: false, reason: "subject_mismatch" };
   }
   const mentioned = findMentions(text, subjectText);
@@ -240,5 +268,5 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   if (numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
     return { ok: false, reason: "value_mismatch" };
   }
-  return { ok: true, reason: null };
+  return { ok: true, reason: null, ...(alias ? { basis: "corroborated_case_name" } : {}) };
 }

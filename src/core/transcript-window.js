@@ -19,6 +19,33 @@ function usable(seg) {
 // 调用方可以自带标识（例如按原始字幕文本算的键）：规范化只改文本，不该改身份。
 const keyOf = (seg) => (typeof seg?.key === "string" && seg.key ? seg.key : segmentKey(seg));
 
+// 重看时同一句的采样起点会偏移；仅合并同文且起点相差 ≤3 秒的记录。
+// 不做全文去重：不同时间真正重复的台词必须保留；原始键供进度等价确认。
+export function mergeSubtitleSamples(segments = []) {
+  const out = [];
+  const lastByText = new Map();
+  for (const seg of [...segments].filter(usable).sort((a, b) => Number(a.t) - Number(b.t))) {
+    const prior = lastByText.get(seg.text);
+    if (prior && Number(seg.t) - prior.t <= 3) {
+      prior.sample_keys.push(keyOf(seg));
+      if (seg.is_new === true) prior.is_new = true;
+      continue;
+    }
+    const row = { ...seg, t: Number(seg.t), key: keyOf(seg), sample_keys: [keyOf(seg)] };
+    out.push(row);
+    lastByText.set(seg.text, row);
+  }
+  return out;
+}
+
+export function transcriptSummary(segments = []) {
+  const raw = segments.filter(usable);
+  const merged = mergeSubtitleSamples(raw);
+  const chars = raw.reduce((n, s) => n + s.text.length, 0);
+  const uniqueChars = merged.reduce((n, s) => n + s.text.length, 0);
+  return { segments: raw.length, chars, deduplicated_segments: merged.length, deduplicated_chars: uniqueChars, duplicate_chars: chars - uniqueChars };
+}
+
 // 返回 { segments, fresh, sent_keys, fresh_keys, batch_new_chars, pending_total_chars,
 //        omitted_context_chars, dropped_pending_chars, truncation_reason, retry, pending_count }
 // segments 是送模型的清单（按时间升序，带 is_new 与 key）；顺序即模型看到的顺序。

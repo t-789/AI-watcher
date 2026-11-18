@@ -27,7 +27,7 @@ test("prepareClaimSources：字幕按时间排序，总长受限并标 truncated
   const s = prepareClaimSources(INPUT);
   assert.deepEqual(s.lines.map((l) => l.t), [3, 12, 40]);
   // 上限现在是 12000 字（送整条视频的字幕）
-  const big = { ...INPUT, segments: Array.from({ length: 600 }, (_, i) => ({ t: i, text: "字".repeat(30) })) };
+  const big = { ...INPUT, segments: Array.from({ length: 600 }, (_, i) => ({ t: i, text: String(i).padEnd(30, "字") })) };
   const b = prepareClaimSources(big);
   assert.equal(b.truncated, true);
   assert.ok(b.lines.reduce((a, l) => a + l.text.length, 0) <= 12000);

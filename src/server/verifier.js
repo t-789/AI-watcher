@@ -10,7 +10,7 @@ import { SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
 } from "../core/verify-plan.js";
-import { segmentKey, windowSegments } from "../core/transcript-window.js";
+import { segmentKey, windowSegments, transcriptSummary } from "../core/transcript-window.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -206,8 +206,9 @@ export function createVerifier(deps = {}) {
     // 但如果这一轮根本没有新东西可核，就照旧用旧句子——阶段 1 的展示要靠它们挂上已存结论。
     const all = Array.isArray(out?.claims) ? out.claims : [];
     // 已存结论里，检索/判断暂时失败的不能算"已核过"，否则这条断言会被永久排除在候选之外（审核 N04）
-    const verified = new Set((store.getVerifications?.(contentId) ?? [])
-      .filter((v) => !TRANSIENT.has(v?.reason))
+    const stored = store.getVerifications?.(contentId) ?? [];
+    const verified = new Set(stored
+      .filter((v) => fresh(v))
       .map((v) => claimIdentity(v?.claim))
       .filter(Boolean));
     const unverified = all.filter((claim) => !verified.has(claimIdentity(claim)));
@@ -218,16 +219,25 @@ export function createVerifier(deps = {}) {
     // 待办候选先并进候选集（上一轮没排上、或这一轮根本没从旧字幕里再抽到它），再统一按待办优先排序
     const restored = pending.map((entry) => entry.claim).filter((claim) => claim && typeof claim.text === "string");
     const merged = [...candidateList];
+    // 规则升级后，旧输入可能已确认而不会再抽出旧句；必须把旧结论自身恢复成重核候选。
+    // 下一次获准的轮次重新安排；不靠清缓存或要求用户再次看到相同字幕。
+    const staleClaims = [];
+    for (const verdict of stored) {
+      const claim = verdict?.claim;
+      if (verdict.source_policy_version === VERIFY.sourcePolicyVersion || !claim?.text) continue;
+      staleClaims.push(claim);
+      if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
+    }
     for (const claim of restored) {
       if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
     }
-    const ordered = pendingKeys.size
-      ? [...merged].sort((a, b) => Number(!pendingKeys.has(claimKey(a))) - Number(!pendingKeys.has(claimKey(b))))
-      : merged;
+    const staleKeys = new Set(staleClaims.map(claimKey));
+    const priority = (claim) => staleKeys.has(claimKey(claim)) ? 0 : pendingKeys.has(claimKey(claim)) ? 1 : 2;
+    const ordered = [...merged].sort((a, b) => priority(a) - priority(b));
     // 选择器一轮只看得到 candidateClaims 条：合并（尤其是待办恢复）后的尾部必须有去向，不能静默消失（审核 N05）
     const candidates = ordered.slice(0, VERIFY.candidateClaims);
     const overflow = ordered.slice(VERIFY.candidateClaims);
-    const counts = { extracted: all.length, restored: restored.length, sent_to_selector: candidates.length, overflow: overflow.length, skipped_verified: all.length - unverified.length };
+    const counts = { extracted: all.length, restored: restored.length, revalidation: staleClaims.length, sent_to_selector: candidates.length, overflow: overflow.length, skipped_verified: all.length - unverified.length };
     // 没有选择器或选择失败时仍核前三条，但其余候选都必须进入待办；
     // 新字幕可在本轮被确认，不能依赖下轮再次抽到这些句子（审核 C03）。
     const fallbackSelection = (degraded) => {
@@ -241,7 +251,8 @@ export function createVerifier(deps = {}) {
         selection: { degraded, candidate_count: candidates.length, ...counts, picked: picked.map((_, index) => index), pending_budget: candidates.slice(VERIFY.maxClaims).map((_, index) => index + VERIFY.maxClaims) },
       };
     };
-    if (candidates.length <= 1 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
+    // 已有结论的规则升级重核优先占本轮名额，不能再被选择器落选；其余候选完整进入待办。
+    if (staleClaims.length || candidates.length <= 1 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
     let selection = null;
     try {
       selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified] });
@@ -307,8 +318,7 @@ export function createVerifier(deps = {}) {
       gaps: skipped, // null = 时长未知，无法判断跳过了哪里
     };
     const transcript = {
-      segments: segments.length,
-      chars: segments.reduce((acc, seg) => acc + seg.text.length, 0),
+      ...transcriptSummary(segments),
       subtitle_seen: cov?.subtitle_seen === true,
     };
     const status = running.has(contentId) ? "running" : "idle";
@@ -356,7 +366,9 @@ export function createVerifier(deps = {}) {
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
     const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
-    const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+    const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId).map((v) => ({
+      ...v, needs_reverification: v.source_policy_version !== VERIFY.sourcePolicyVersion,
+    })) : [];
     const rounds = roundsFor(contentId);
     const last = rounds.at(-1) ?? null;
     let status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");
@@ -368,7 +380,7 @@ export function createVerifier(deps = {}) {
       strategy,
       gate,
       coverage: { ratio: coverageRatio(intervals, duration), watched_s: watchedSeconds(intervals), duration_s: duration },
-      transcript: { segments: segments.length, chars: segments.reduce((n, s) => n + s.text.length, 0), subtitle_seen: cov?.subtitle_seen === true },
+      transcript: { ...transcriptSummary(segments), subtitle_seen: cov?.subtitle_seen === true },
       status,
       verifications,
       popup: popupIndexOf(verifications),

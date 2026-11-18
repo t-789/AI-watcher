@@ -108,8 +108,8 @@ export const TRANSCRIPT = {
 // 核验门控：只有"事关对错"的内容才值得核验。阈值全部是待校准的设计参数。
 export const VERIFY = {
   // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
-  // 2026-11-18c：中文版本边界与立场缓存 v9 同步升级；a/b 旧结论须重核（审核 C01/C02）。
-  sourcePolicyVersion: "2026-11-18c",
+  // 2026-11-18e：案件名叠字漏字的有限佐证匹配；旧结论进入重核候选。
+  sourcePolicyVersion: "2026-11-18e",
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
