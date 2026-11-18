@@ -339,7 +339,9 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const pendingBatch = d.pending_chars || 0;
     const pendingTotal = Number(d.pending_total_chars) || pendingBatch;
     const pendingText = pendingTotal > pendingBatch ? "待核验 " + pendingBatch + " 字（共 " + pendingTotal + " 字待处理）" : "待核验 " + pendingBatch + " 字";
-    progressText.textContent = "前台已播放 " + Math.floor(progress.watched_s ?? 0) + " 秒，首轮门槛 " + Math.ceil(threshold) + " 秒。倍速按媒体秒、重复区间去重。接收字幕 " + (d.transcript?.chars || 0) + " 字，" + pendingText + "。";
+    const subtitleCount = d.transcript?.deduplicated_chars == null ? String(d.transcript?.chars || 0)
+      : d.transcript.deduplicated_chars + "（原始 " + (d.transcript.chars || 0) + "，相邻重复 " + (d.transcript.duplicate_chars || 0) + "）";
+    progressText.textContent = "前台已播放 " + Math.floor(progress.watched_s ?? 0) + " 秒，首轮门槛 " + Math.ceil(threshold) + " 秒。倍速按媒体秒、重复区间去重。字幕 " + subtitleCount + " 字，" + pendingText + "。";
     budgetText.replaceChildren(...budgetLines(d).map((line) => h("div", null, line)));
     renderDeferred(d.deferred);
 
@@ -475,6 +477,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const original = link(source.url, source.title);
     if (original) { original.dataset.role = "source-" + source.url; row.appendChild(original); }
     if (source.quote) row.appendChild(h("div", "vp-scope", "「" + source.quote + "」"));
+    if (source.basis === "corroborated_case_name") row.appendChild(h("div", "vp-scope", "字幕案件名疑似漏字，按金额与案情对应来源人名「" + (source.subject || "") + "」；原始字幕保留。"));
     const tools = h("div", "vp-btns");
     // 使用来源原始标题定位；不伪造替代文章地址，不把搜索页作为证据。
     const fallback = link("https://www.bing.com/search?q=" + encodeURIComponent((source.site || "") + " " + (source.title || "")), source.title || "按标题查找");
@@ -521,10 +524,11 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     box.dataset.verdict = item.verdict || "";
     const claim = item.claim || {};
     const header = h("div", "vp-claim-head");
-    const label = item.verdict === "undetermined" && item.counts?.S === 1 ? "单一来源支持 · 待补证" : ({ consistent: "来源一致", contradicted: "有出入", partially_off: "部分有出入", undetermined: "待补证" }[item.verdict] || "处理中");
+    const label = item.needs_reverification ? "旧结果 · 待重新核验" : item.verdict === "undetermined" && item.counts?.S === 1 ? "单一来源支持 · 待补证" : ({ consistent: "来源一致", contradicted: "有出入", partially_off: "部分有出入", undetermined: "待补证" }[item.verdict] || "处理中");
     header.appendChild(h("span", "vp-badge", label));
     if (Number.isFinite(claim.t)) header.appendChild(h("span", "vp-time", Math.floor(claim.t / 60) + ":" + String(Math.floor(claim.t % 60)).padStart(2, "0")));
     box.append(header, h("div", "vp-quote", "「" + (claim.text || "") + "」"));
+    if (item.needs_reverification) box.appendChild(h("div", "vp-scope", "规则已更新，此结果尚未重核；点击“现在核验”可重新安排。"));
     const lines = String(item.text || "").split("\n");
     if (lines[1]) box.appendChild(h("div", "vp-verdict", lines[1]));
     const sources = item.sources || [];

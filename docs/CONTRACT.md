@@ -517,7 +517,22 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 ### 18.11 第三轮审核修复（C01–C03）
 
-- 当前 `STANCE_PROMPT_VERSION=v9`、`sourcePolicyVersion=2026-11-18c`；两层同时失效，旧 v8 立场缓存不能被重新标成 c 结论。旧 b 结论可查看，重新核验前不复用、不自动提示。输入进度版本仍为 a，缺少该输入版本的旧轮次确认记录不继承。
+- 第三轮审核时 `STANCE_PROMPT_VERSION=v9`、`sourcePolicyVersion=2026-11-18c`；两层同时失效，旧 v8 立场缓存不能被重新标成 c 结论。旧 b 结论可查看，重新核验前不复用、不自动提示。输入进度版本仍为 a，缺少该输入版本的旧轮次确认记录不继承。
 - 中文版本边界：对象名后紧跟可选分隔符及 1–4 个汉字加「版」（如青春版、标准版、增强版）按另一版本处理。引文、来源标题和竞争对象均使用此边界；模型省略版本后缀也不能采信。普通谓语（容量、配备、内置、支持）不触发此规则。它仍是文字护栏，不解决同名产品消歧或任意自然语言别名。
 - 选择器异常、降级或未提供时，按候选顺序核前 3 条，其余第 4–8 条和合并溢出全部进入待办，并输出 `deferred(reason=pending_budget)`。`selection.picked/pending_budget` 记录候选序号，`overflow` 另记合并溢出数量；待办仍受 20 条/7 天限制，暂时检索失败不释放。
 - 回归：`tests/server/verify-final-fixes.test.js` 覆盖旧持久缓存升级、中文版本全链路聚合、选择器非法输出/抛错/缺失与后续恢复。
+
+### 18.12 数量修饰对象与字幕补采（2026-11-18，首轮修复）
+
+- 首轮版本：`STANCE_PROMPT_VERSION=v10`、`VERIFY.sourcePolicyVersion=2026-11-18d`；旧 v9 立场缓存与旧 c 结论不再复用。`VERIFY.inputPolicyVersion` 保持 a，已确认的字幕输入无需全部重送。
+- 对象身份允许剥离句首数量 + 明确量词 + 纯中文名词的数量前缀（如「42余万条设备记录」→「设备记录」），只用于对象匹配；原文、引文、数量比较和模型立场保留。型号、尺寸、年份、版本及地域不能用此规则省略。
+- 聚合后的 `sources[]` 透传既有可选诊断字段 `subject/downgraded/basis/scope`，供存储、导出和排查使用；没有这些字段的历史结果仍兼容。
+- `capture.capture_version=2026-11-18.1`：每秒采样外，DOM 子节点和文本更新时立即读取当前字幕；补采遵守可见、暂停采集与路由限制，不改变观看时长、上报节拍或 transcript 字段。
+
+### 18.13 案件名漏字、旧结论重核与字幕去重统计（2026-11-18，追加反馈）
+
+- 当前 `STANCE_PROMPT_VERSION=v11`、`VERIFY.sourcePolicyVersion=2026-11-18e`、`CLAIM_PROMPT_VERSION=v9`、`PLAN_PROMPT_VERSION=v6`；输入进度版本仍为 a。
+- 仅对中文 2–4 字人名 +「案」，允许来源 subject 省略「案」或比字幕多/少一个相邻叠字；引文必须含断言中的同一金额（数字 ≥3 位且带元/块），且该来源标题/摘要至少有两项与断言共有的事件词。年份明确冲突仍拒绝，不做任意编辑距离或拼音纠错；不改写原始断言、对象、来源或引文。成立时 `sources[].basis="corroborated_case_name"`，UI 展示识别依据和来源人名。这是有界启发式，未验证真实误匹配率。
+- `peek.verifications[].needs_reverification` 标记旧策略结论；面板显示「旧结果 · 待重新核验」。下次获准轮次直接恢复旧结论为候选，优先核前三条，剩余候选进入待办，避免新字幕进度已确认或选择器落选使旧结论一直残留。轮次 `selection.revalidation` 记录恢复数量；自动轮次的门槛、冷却和每日限额保持原有规则。
+- `transcript.chars/segments` 保留原始接收总量，新增 `deduplicated_chars/deduplicated_segments/duplicate_chars`；按同文且起点距代表段 ≤3 媒体秒合并，隔有其它字幕仍可合并，不同时间的重复台词保留。AI 准备层使用同一规则，合并帧的原始键一并确认；不删除或迁移数据库原始字幕。窗口/待处理字数仍按原始段计算，不能与去重字数相减推算进度。
+- `captureSummary` 接受已有版本 `2026-11-16.1` 与 `2026-11-18.1`，不再把新版采集标识写成 null。

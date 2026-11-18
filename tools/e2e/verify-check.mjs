@@ -77,7 +77,7 @@ window.chrome = {
       const over = window.__msgs.some((m) => m.type === "verifyStart" && m.override_gate === true)
         || (window.__results || []).some((r) => r.gate_override === true);
       const live = over && Array.isArray(S.override_results) ? S.override_results : window.__results;
-      const base = { ok: true, content_id: "c1", enabled: S.enabled !== false, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen }, peek: true, strategy, deferred };
+      const base = { ok: true, content_id: "c1", enabled: S.enabled !== false, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen, ...(S.transcript || {}) }, peek: true, strategy, deferred };
       if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null, last_round: null } };
       const done = !hold && (S.initial_done === true || (over && S.override_immediate === true) || window.__msgs.filter((m) => m.type === "verify").length >= 3);
       if (!done) return { ok: true, status: 200, data: { ...base, status: "running", verifications: S.live_results || over ? live : [], popup: null, last_round: round } };
@@ -161,6 +161,7 @@ const waitHint = async (p, part) => {
 };
 
 try {
+  if (process.env.VERIFY_UI_FOLLOWUP_ONLY !== "1") {
   // 1. 不适用（娱乐 / vlog / 观点等）：不再整块隐藏，只给安静的「手动核验」入口
   {
     const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [], popup: null });
@@ -670,6 +671,24 @@ try {
     check("deferred 不占自动展开名额", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
     const bannedAgent = VERIFY.bannedWords.find((w) => st.text.includes(w));
     check("agent 文案同样不含定性词", !bannedAgent, bannedAgent || "");
+    await p.close();
+  }
+  }
+  // 旧版结果必须可辨认；字幕去重数与原始接收量分开，避免把重看重复当成新文字。
+  {
+    const p = await open({ gate: "eligible", subtitle_seen: true, initial_done: true,
+      transcript: { chars: 3600, deduplicated_chars: 2900, duplicate_chars: 700 },
+      verifications: [{ ...consistent, needs_reverification: true, sources: [{ ...consistent.sources[0], basis: "corroborated_case_name", subject: "林珊珊" }] }], popup: null });
+    await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verify"), { timeout: 15000 });
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-verify-host").shadowRoot;
+      root.querySelector(".vp-pill").click();
+    });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-verify-host")?.shadowRoot?.textContent.includes("旧结果 · 待重新核验"), { timeout: 15000 });
+    const content = await shadowText(p);
+    check("旧结论显示规则更新与待重核", content.text.includes("旧结果 · 待重新核验") && content.text.includes("规则已更新"), content.text.slice(0, 120));
+    check("字幕区分去重、原始与相邻重复字数", content.text.includes("2900（原始 3600，相邻重复 700）"));
+    check("案件名漏字匹配披露依据与来源人名", content.text.includes("字幕案件名疑似漏字") && content.text.includes("林珊珊"));
     await p.close();
   }
 } finally {
