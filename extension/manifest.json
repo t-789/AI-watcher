@@ -19,6 +19,7 @@
         "*://*.bilibili.com/*"
       ],
       "js": [
+        "content/visibility.js",
         "content/mine-collect.js",
         "content/mine-panel.js",
         "content/capture.js",

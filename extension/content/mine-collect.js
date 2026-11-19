@@ -1,16 +1,20 @@
-// mine 采集器：只做"这一页现在长什么样 + 我有没有在看"，不归类、不判断。
+// 推荐流采集器：只做"这一页现在长什么样 + 我有没有在看"，不归类、不判断。
 //
 // 与主模块的关系：
 //   · 基础字段复用 src/adapters/bilibili/extract.js（不维护第二份抽取规则）
 //   · 额外只读两样他的抽取器没有的：发布时间文本、广告标记
-//   · 会话身份复用 globalThis.__aiWatcher.getState()（sessionId/visitSeq/pageContext），
-//     这样两边的数据能用 session_id 直接对上
-//   · 与 capture.js 并行运行（他有 1.5s 轮询，我们走 IntersectionObserver 事件驱动）
+//   · 会话身份复用 globalThis.__aiWatcher.getState()（sessionId/visitSeq/pageContext）
+//   · 可见性计时复用 content/visibility.js（纯状态机，可单测）
+//   · 暂停状态复用主模块的 chrome.storage.local["aiwatcher_paused"]
 //
-// 关键口径（counter/02 §3）：
-//   impression = 可见面积 ≥50% ∧ 连续可见 ≥300ms
-//   gazed      = impression ∧ 连续可见 ≥1000ms ∧ 前台 ∧ 可见期间有输入事件
-//   两者分开算，否则"平台给了什么"和"你看了什么"会变成同一张图。
+// 口径（counter/02 §3）：
+//   impression = 达标可见累计 ≥300ms 且 最大可见比 ≥0.5
+//   gazed      = impression ∧ 累计 ≥1000ms ∧ 前台 ∧ 指针在那张卡上
+//
+// 组员审查修复点：
+//   P1-1 暂停期间不再采集/上报
+//   P1-3 可见时长只在"连续达标"期间累加（见 visibility.js）
+//   P2-1 只有收到成功响应后才把卡片元数据标记为已发送
 
 (() => {
   if (window.top !== window) return; // 只在顶层文档采集
@@ -18,17 +22,20 @@
 
   const SCAN_MS = 1500;
   const FLUSH_MS = 2000;
+  const TICK_MS = 500;
+  const CHECKPOINT_MS = 4000;
   const WATCH_MS = 1000;
   const MAX_BATCH = 200;
   const LEAVE_GAP_MS = 5000;
+  const PAUSE_KEY = "aiwatcher_paused";
 
-  // 门槛从配置来（拉不到就用 counter/02 的默认值，但绝不"凭感觉"）
   const cfg = (NS.cfg = NS.cfg || {
     visibleRatioMin: 0.5,
     visibleMsMin: 300,
     gazeMsMin: 1000,
-    leaveGapMs: LEAVE_GAP_MS,
   });
+
+  const V = globalThis.__mineVisibility;
 
   const state = {
     sessionId: null,
@@ -36,17 +43,17 @@
     pageContext: "home",
     href: location.href,
     extractor: null,
-    extractFailed: false,
+    paused: false,
     lastInputAt: 0,
-    anyHover: false,
-    anyInput: false,
     pointer: null,
     pointerOnCard: false,
-    items: new Map(), // bvid -> item payload（本页见过就发一次）
+    anyHover: false,
+    items: new Map(), // bvid -> 元数据（发送成功前一直保留，便于重发）
     events: [],
     sentItems: new Set(),
-    observations: new Map(), // bvid -> { el, enteredAt, visibleMs, ratioMax, inputWhileVisible, entryIndex, lastLeftAt }
-    play: null, // { bvid, lastT, lastAt, seconds, progress }
+    observations: new Map(), // bvid -> { el, v, lastRatio, hovered, entryIndex, lastLeftAt, rank }
+    opened: new Set(),
+    play: null,
     timers: [],
   };
 
@@ -59,26 +66,36 @@
     }
   };
 
-  // ---------- 与主模块共享会话身份 ----------
+  // ---------- 暂停状态（P1-1） ----------
 
-  function syncSession() {
-    const api = globalThis.__aiWatcher;
-    if (!api || typeof api.getState !== "function") return;
-    try {
-      const st = api.getState();
-      if (!st) return;
-      if (st.sessionId && st.sessionId !== state.sessionId) state.sessionId = st.sessionId;
-      if (Number.isInteger(st.visitSeq)) state.visitSeq = st.visitSeq;
-      if (st.pageContext) state.pageContext = st.pageContext;
-    } catch {
-      /* 主模块还没就绪 */
+  function applyPause(paused) {
+    const next = paused === true;
+    if (next === state.paused) return;
+    state.paused = next;
+    if (next) {
+      // 暂停时把"正在计时"的卡片结账掉，避免恢复后把暂停这段时间算进停留时长
+      const ts = now();
+      for (const [bvid, obs] of state.observations) settle(bvid, ts, obs);
+      state.events.length = 0;
+      state.play = null;
     }
   }
 
-  function ensureSession() {
-    if (state.sessionId) return state.sessionId;
-    state.sessionId = "mine-" + now() + "-" + Math.random().toString(16).slice(2, 8);
-    return state.sessionId;
+  async function refreshPause() {
+    try {
+      const got = await chrome.storage.local.get(PAUSE_KEY);
+      applyPause(got && got[PAUSE_KEY] === true);
+    } catch {
+      /* storage 不可用时按未暂停处理 */
+    }
+  }
+
+  try {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes[PAUSE_KEY]) applyPause(changes[PAUSE_KEY].newValue === true);
+    });
+  } catch {
+    /* 没有 onChanged 就靠轮询 */
   }
 
   // ---------- DOM 读取（只读，不点击） ----------
@@ -93,13 +110,10 @@
       return "";
     }
   }
-
-  /** 从 URL 里取 bvid；取不到返回 ""。 */
   function bvidOf(url) {
     const m = String(url || "").match(/(BV[0-9A-Za-z]{10,})/);
     return m ? m[1] : "";
   }
-
   function normalizeUrl(url) {
     const raw = String(url || "");
     if (!raw) return "";
@@ -112,29 +126,32 @@
       return raw;
     }
   }
-
+  function parseCount(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return null;
+    const m = s.match(/^([\d.]+)\s*(万|亿)?/);
+    if (!m) return null;
+    const n = Number(m[1]);
+    if (!Number.isFinite(n)) return null;
+    if (m[2] === "万") return Math.round(n * 10000);
+    if (m[2] === "亿") return Math.round(n * 100000000);
+    return Math.round(n);
+  }
   function isAdCard(el) {
     if (!el) return false;
     try {
       if (el.className && /\bis-ad\b|\bis_ad\b/.test(String(el.className))) return true;
       if (el.querySelector && el.querySelector('a[href*="cm.bilibili.com"]')) return true;
       if (el.querySelector && el.querySelector('[class*="info--ad"]')) return true;
-      const badge = el.querySelector && el.querySelector('[class*="ad-tag"], [class*="adBadge"]');
-      if (badge) return true;
       return false;
     } catch {
       return false;
     }
   }
-
-  /** 补充字段：他的抽取器没有发布时间与广告标记。 */
   function extrasOf(el) {
     const dateEl = el.querySelector ? el.querySelector(".bili-video-card__info--date") : null;
     const raw = text(dateEl).replace(/^[·\s]+/, "");
-    return {
-      pubdate_raw: raw || null,
-      is_ad: isAdCard(el) ? true : false,
-    };
+    return { pubdate_raw: raw || null, is_ad: isAdCard(el) };
   }
 
   /** 用他的抽取器取基础字段，再用 URL 关联回元素（避免维护第二份规则）。 */
@@ -154,10 +171,9 @@
       if (url) byUrl.set(url, card);
     }
 
-    // 元素顺序即卡片顺序；用 URL 反查基础字段
     const out = [];
     const seen = new Set();
-    const nodes = document.querySelectorAll(".bili-video-card, .bili-video-card__wrap, .video-page-card-small, .feed-card");
+    const nodes = document.querySelectorAll(".bili-video-card, .video-page-card-small, .feed-card");
     let index = 0;
     for (const el of nodes) {
       const link = el.querySelector && el.querySelector('a[href*="/video/"]');
@@ -181,9 +197,9 @@
         item: {
           bvid,
           url,
-          title: card.title || text(el.querySelector && el.querySelector(".bili-video-card__info--tit")) || attr(link, "title") || null,
+          title: card.title || text(el.querySelector(".bili-video-card__info--tit")) || attr(link, "title") || null,
           up_mid: midMatch ? midMatch[1] : null,
-          up_name: card.author || text(el.querySelector && el.querySelector(".bili-video-card__info--author")) || null,
+          up_name: card.author || text(el.querySelector(".bili-video-card__info--author")) || null,
           duration_s: typeof card.duration_s === "number" ? card.duration_s : null,
           view_count: parseCount(stats[0]),
           danmaku_count: parseCount(stats[1]),
@@ -195,58 +211,8 @@
     return out;
   }
 
-  /** "9.3万" / "1.2亿" / "816" → 数字；认不出返回 null。 */
-  function parseCount(raw) {
-    const s = String(raw || "").trim();
-    if (!s) return null;
-    const m = s.match(/^([\d.]+)\s*(万|亿)?/);
-    if (!m) return null;
-    const n = Number(m[1]);
-    if (!Number.isFinite(n)) return null;
-    if (m[2] === "万") return Math.round(n * 10000);
-    if (m[2] === "亿") return Math.round(n * 100000000);
-    return Math.round(n);
-  }
+  // ---------- 可见性与注视 ----------
 
-  // ---------- 可见性观测 ----------
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const ts = now();
-      for (const entry of entries) {
-        const el = entry.target;
-        const bvid = el.__mineBvid;
-        if (!bvid) continue;
-        const obs = state.observations.get(bvid);
-        if (!obs) continue;
-        if (entry.isIntersecting && entry.intersectionRatio >= cfg.visibleRatioMin) {
-          if (!obs.enteredAt) obs.enteredAt = ts;
-          obs.ratioMax = Math.max(obs.ratioMax, entry.intersectionRatio);
-        } else if (entry.isIntersecting) {
-          // 部分可见但不够：不算曝光，但也不立刻结束（滚回来看得见一点）
-          obs.ratioMax = Math.max(obs.ratioMax, entry.intersectionRatio);
-        } else if (obs.enteredAt) {
-          // 完全离开视口 → 结账
-          closeObservation(bvid, ts, obs);
-        }
-      }
-    },
-    { threshold: [0, 0.5, 0.75, 1] },
-  );
-
-  // 注视判定：桌面端能拿到的"注意力"证据其实只有"鼠标在哪张卡上"。
-  //   有鼠标行为时：只有被悬停过的卡才算注视（网格一屏 6–9 张，不分就全成了"看了"）；
-  //   完全没鼠标时（键盘/自动化）：退化成"前台且连续可见 ≥3 倍门槛"，否则会一律算出 0%。
-  function isGazed(obs, visibleMs, focused) {
-    if (!focused || visibleMs < cfg.gazeMsMin) return false;
-    // 有指针时：**指针下面那张卡**才算被看（网格一屏 6–9 张，不分就全成了"看了"）。
-    // 指针不在任何卡上（比如停侧边栏）时，退化成"长时间可见"这一粗判据，
-    // 否则会出现"明明在看却算出 0%"的坏结果。
-    if (state.pointerOnCard) return pointerOnCard(obs.el);
-    return visibleMs >= cfg.gazeMsMin * 3;
-  }
-
-  /** 指针此刻是不是落在这张卡上（用坐标实时算，不依赖 mousemove 事件频率）。 */
   function pointerOnCard(el) {
     if (!el || !state.pointer) return false;
     try {
@@ -257,50 +223,85 @@
     }
   }
 
-  function closeObservation(bvid, ts, obs) {
-    const visibleMs = Math.max(0, ts - (obs.enteredAt || ts));
-    const lastLeftAt = obs.lastLeftAt || 0;
-    if (visibleMs >= cfg.visibleMsMin && obs.ratioMax >= cfg.visibleRatioMin) {
-      // 5 秒内离开又回来 = 同一次曝光；超过则 entry_index +1
-      if (lastLeftAt && ts - lastLeftAt > cfg.leaveGapMs) obs.entryIndex += 1;
-      const focused = typeof document.hasFocus === "function" ? document.hasFocus() : true;
-      const gazed = isGazed(obs, visibleMs, focused);
+  /** 注视 = 累计达标够久 ∧ 前台 ∧ 指针落在这张卡上（无指针信息时不算，避免整屏都算"看了"）。 */
+  function isGazed(obs, focused) {
+    if (!focused || !V) return false;
+    if (!V.gazed(obs.v, { gazeMsMin: cfg.gazeMsMin })) return false;
+    if (obs.hovered) return true;
+    if (state.pointerOnCard) return pointerOnCard(obs.el);
+    return false;
+  }
+
+  /** 结账：够格就产生一条曝光事件，然后重置计时（下一段重新开始）。 */
+  function settle(bvid, ts, obs) {
+    const focused = typeof document.hasFocus === "function" ? document.hasFocus() : true;
+    if (V && V.qualifies(obs.v, { visibleMsMin: cfg.visibleMsMin, ratioMin: cfg.visibleRatioMin })) {
       state.events.push({
         kind: "impression",
         bvid,
-        at: obs.enteredAt,
-        visible_ms: Math.round(visibleMs),
-        visible_ratio: Number(obs.ratioMax.toFixed(2)),
-        gazed: !!gazed,
+        at: obs.v.enteredAt ?? ts,
+        visible_ms: Math.round(obs.v.visibleMs),
+        visible_ratio: Number(obs.v.ratioMax.toFixed(2)),
+        gazed: !!isGazed(obs, focused),
         focused: !!focused,
         rank: obs.rank,
         entry_index: obs.entryIndex,
       });
     }
-    obs.enteredAt = null;
-    obs.visibleMs = 0;
-    obs.ratioMax = 0;
-    obs.inputWhileVisible = false;
+    obs.v = V ? V.createState() : null;
+    obs.lastRatio = 0;
+    obs.hovered = false;
     obs.lastLeftAt = ts;
   }
 
-  // 仍在视口里的卡片也要定期结算：否则用户不滚动时，屏幕上的内容永远不上报。
-  // 服务端对同一条曝光做 upsert（可见时长取最大值），所以重复上报不会重复计数。
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (state.paused || !V) return;
+      const ts = now();
+      for (const entry of entries) {
+        const el = entry.target;
+        const bvid = el.__mineBvid;
+        if (!bvid) continue;
+        const obs = state.observations.get(bvid);
+        if (!obs) continue;
+        const ratio = entry.isIntersecting ? entry.intersectionRatio : 0;
+        obs.lastRatio = ratio;
+
+        // 离开超过 5 秒又回来 = 新的一次曝光（entry_index +1）
+        if (ratio >= cfg.visibleRatioMin && obs.v.enteredAt == null && obs.lastLeftAt && ts - obs.lastLeftAt > LEAVE_GAP_MS) {
+          obs.entryIndex += 1;
+        }
+        V.tick(obs.v, { ts, ratio, threshold: cfg.visibleRatioMin });
+
+        if (!entry.isIntersecting) settle(bvid, ts, obs);
+      }
+    },
+    { threshold: [0, 0.5, 0.75, 1] },
+  );
+
+  /** 定时采样：卡片一直挂在视口里时，也要把达标时长累加进去。 */
+  function tickVisible() {
+    if (state.paused || !V) return;
+    const ts = now();
+    for (const obs of state.observations.values()) {
+      if (obs.lastRatio > 0) V.tick(obs.v, { ts, ratio: obs.lastRatio, threshold: cfg.visibleRatioMin });
+    }
+  }
+
+  /** 定期把"仍在视口里"的曝光结算一次（服务端对同一曝光取最大停留，不会重复计数）。 */
   function checkpoint() {
+    if (state.paused || !V) return;
     const ts = now();
     const focused = typeof document.hasFocus === "function" ? document.hasFocus() : true;
     for (const [bvid, obs] of state.observations) {
-      if (!obs.enteredAt) continue;
-      const visibleMs = ts - obs.enteredAt;
-      if (visibleMs < cfg.visibleMsMin) continue;
-      const gazed = isGazed(obs, visibleMs, focused);
+      if (!V.qualifies(obs.v, { visibleMsMin: cfg.visibleMsMin, ratioMin: cfg.visibleRatioMin })) continue;
       state.events.push({
         kind: "impression",
         bvid,
-        at: obs.enteredAt,
-        visible_ms: Math.round(visibleMs),
-        visible_ratio: Number(obs.ratioMax.toFixed(2)),
-        gazed: !!gazed,
+        at: obs.v.enteredAt ?? ts,
+        visible_ms: Math.round(obs.v.visibleMs),
+        visible_ratio: Number(obs.v.ratioMax.toFixed(2)),
+        gazed: !!isGazed(obs, focused),
         focused: !!focused,
         rank: obs.rank,
         entry_index: obs.entryIndex,
@@ -308,49 +309,72 @@
     }
   }
 
-  function scan() {
-    if (!state.extractor) return;
-    syncSession();
-    if (location.href !== state.href) {
-      state.href = location.href;
-      state.observations.clear();
-      state.play = null;
-      observer.disconnect();
-      syncSession();
-    }
-    const cards = readCards();
-    for (const { el, item, index } of cards) {
-      if (!el || !item.bvid) continue;
-      if (!state.items.has(item.bvid)) {
-        state.items.set(item.bvid, item);
-        state.observations.set(item.bvid, {
-          el,
-          enteredAt: null,
-          visibleMs: 0,
-          hovered: false,
-          ratioMax: 0,
-          inputWhileVisible: false,
-          entryIndex: 0,
-          lastLeftAt: 0,
-          rank: index + 1,
-        });
-        el.__mineBvid = item.bvid;
-        try {
-          observer.observe(el);
-        } catch {
-          /* 元素不可观测 */
-        }
-      }
-    }
-    updateContext();
-  }
+  // ---------- 会话身份与页面上下文 ----------
 
-  /** 页面上下文用于区分"首页推荐 / 搜索结果 / 视频页相关"。 */
+  function syncSession() {
+    const api = globalThis.__aiWatcher;
+    if (!api || typeof api.getState !== "function") return;
+    try {
+      const st = api.getState();
+      if (!st) return;
+      if (st.sessionId && st.sessionId !== state.sessionId) state.sessionId = st.sessionId;
+      if (Number.isInteger(st.visitSeq)) state.visitSeq = st.visitSeq;
+      if (st.pageContext) state.pageContext = st.pageContext;
+    } catch {
+      /* 主模块还没就绪 */
+    }
+  }
+  function ensureSession() {
+    if (state.sessionId) return state.sessionId;
+    state.sessionId = "mine-" + now() + "-" + Math.random().toString(16).slice(2, 8);
+    return state.sessionId;
+  }
   function updateContext() {
     const host = location.hostname;
     if (host === "search.bilibili.com") state.pageContext = "search";
     else if (/^\/video\/|^\/bangumi\/play\//.test(location.pathname)) state.pageContext = "video_related";
     else state.pageContext = "home";
+  }
+
+  // ---------- 扫描 ----------
+
+  function scan() {
+    if (state.paused) return;
+    if (!state.extractor || !V) return;
+    syncSession();
+    updateContext();
+    if (location.href !== state.href) {
+      state.href = location.href;
+      for (const obs of state.observations.values()) {
+        try {
+          observer.unobserve(obs.el);
+        } catch {
+          /* 忽略 */
+        }
+      }
+      state.observations.clear();
+      state.play = null;
+    }
+    for (const entry of readCards()) {
+      const { el, item, index } = entry;
+      if (!item.bvid || state.observations.has(item.bvid)) continue;
+      state.items.set(item.bvid, item);
+      state.observations.set(item.bvid, {
+        el,
+        v: V.createState(),
+        lastRatio: 0,
+        hovered: false,
+        entryIndex: 0,
+        lastLeftAt: 0,
+        rank: index + 1,
+      });
+      el.__mineBvid = item.bvid;
+      try {
+        observer.observe(el);
+      } catch {
+        /* 不可观测 */
+      }
+    }
   }
 
   // ---------- 播放与打开 ----------
@@ -371,6 +395,7 @@
   }
 
   function tickPlay() {
+    if (state.paused) return;
     const bvid = bvidOf(location.href);
     if (!bvid) {
       state.play = null;
@@ -381,7 +406,7 @@
     const ts = now();
     const t = video.currentTime;
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
-    let p = state.play;
+    const p = state.play;
     if (!p || p.bvid !== bvid) {
       state.play = { bvid, lastT: t, lastAt: ts, seconds: 0, duration: dur };
       return;
@@ -403,87 +428,75 @@
     });
   }
 
-  const opened = new Set();
   function detectOpen() {
-    const bvid = bvidOf(location.href);
-    if (!bvid) return;
-    // 同一会话里同一个 bvid 只记一次"打开"
-    if (opened.has(bvid)) return;
-    // 只有真的在视频页（已经在播或页面标题就是这条）才记，避免把"相关推荐里出现"误当打开
+    if (state.paused) return;
     if (!/\/video\//.test(location.pathname)) return;
-    opened.add(bvid);
+    const bvid = bvidOf(location.href);
+    if (!bvid || state.opened.has(bvid)) return;
+    state.opened.add(bvid);
     state.events.push({ kind: "open", bvid, at: now() });
   }
 
   function detectSearch() {
+    if (state.paused) return;
     if (location.hostname !== "search.bilibili.com") return;
     try {
       const kw = new URL(location.href).searchParams.get("keyword");
       if (!kw) return;
       const key = "search:" + kw;
-      if (state.sentItems.has(key)) return;
-      state.sentItems.add(key);
+      if (state.opened.has(key)) return;
+      state.opened.add(key);
       state.events.push({ kind: "search", keyword: kw.trim().slice(0, 60), at: now() });
     } catch {
       /* 忽略 */
     }
   }
 
-  // ---------- 上报 ----------
+  // ---------- 上报（P2-1：成功后才标记元数据已发送） ----------
 
-  async function flush(force = false) {
-    if (!state.extractor) return;
-    if (state.events.length === 0 && state.items.size === 0) return;
-    const items = [];
+  async function flush() {
+    if (state.paused || !state.extractor) return;
+    const pendItems = [];
     for (const [bvid, item] of state.items) {
       if (state.sentItems.has(bvid)) continue;
-      state.sentItems.add(bvid);
-      items.push({
-        bvid: item.bvid,
-        url: item.url,
-        title: item.title,
-        up_mid: item.up_mid,
-        up_name: item.up_name,
-        duration_s: item.duration_s,
-        view_count: item.view_count,
-        danmaku_count: item.danmaku_count,
-        pubdate_raw: item.pubdate_raw,
-        is_ad: item.is_ad,
-      });
+      pendItems.push(item);
+      if (pendItems.length >= 100) break;
     }
     const events = state.events.splice(0, MAX_BATCH);
-    if (items.length === 0 && events.length === 0) return;
+    if (pendItems.length === 0 && events.length === 0) return;
+
     const body = {
       session_id: ensureSession(),
       page_context: state.pageContext,
       url: location.href,
       observed_at: now(),
-      items,
+      items: pendItems,
       events,
     };
+
+    let ok = false;
     try {
       const res = await chrome.runtime.sendMessage({ type: "mineIngest", body });
-      if (!res || !res.ok) {
-        // 失败就把事件放回去，下一拍重试（但不超过上限，避免内存膨胀）
-        state.events.unshift(...events.slice(0, MAX_BATCH));
-        if (force) log("上报失败", res && res.error);
-      }
+      ok = !!(res && res.ok);
+      // 服务端处于暂停态：视为送达，丢弃这批，不重试
+      if (res && res.data && res.data.paused === true) ok = true;
     } catch {
+      ok = false;
+    }
+
+    if (ok) {
+      for (const item of pendItems) state.sentItems.add(item.bvid);
+    } else {
       state.events.unshift(...events.slice(0, MAX_BATCH));
     }
   }
 
-  // ---------- 输入活跃度（判断"人在不在"） ----------
+  // ---------- 输入与悬停 ----------
 
   function markInput() {
     state.lastInputAt = now();
-    state.anyInput = true;
-    for (const obs of state.observations.values()) {
-      if (obs.enteredAt) obs.inputWhileVisible = true;
-    }
   }
 
-  /** 鼠标落在哪张卡上 = 这次最可能的"在看哪条"。只记录，不触发任何平台行为。 */
   function markHover(event) {
     markInput();
     if (typeof event.clientX === "number" && typeof event.clientY === "number") {
@@ -491,7 +504,7 @@
     }
     const target = event && event.target;
     if (!target || typeof target.closest !== "function") return;
-    const card = target.closest(".bili-video-card, .bili-video-card__wrap, .video-page-card-small, .feed-card");
+    const card = target.closest(".bili-video-card, .video-page-card-small, .feed-card");
     if (!card || !card.__mineBvid) {
       state.pointerOnCard = false;
       return;
@@ -501,7 +514,6 @@
     state.anyHover = true;
     if (!obs) return;
     obs.hovered = true;
-    if (obs.enteredAt) obs.inputWhileVisible = true;
   }
 
   // ---------- 启动 ----------
@@ -509,39 +521,36 @@
   function boot() {
     syncSession();
     updateContext();
-    const url = chrome.runtime.getURL("extract.js");
-    import(url)
+    refreshPause();
+
+    import(chrome.runtime.getURL("extract.js"))
       .then((mod) => {
         state.extractor = mod;
         scan();
       })
-      .catch((e) => {
-        state.extractFailed = true;
-        log("抽取模块加载失败", e && e.message);
-      });
+      .catch((e) => log("抽取模块加载失败", e && e.message));
 
     for (const evt of ["mousemove", "wheel", "keydown", "scroll", "touchstart"]) {
       window.addEventListener(evt, markInput, { passive: true });
     }
-    // mousemove/mouseover 再挂一次：除了记"有输入"，还要算"鼠标在哪张卡上"
     window.addEventListener("mousemove", markHover, { passive: true });
     window.addEventListener("mouseover", markHover, { passive: true });
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
-        checkpoint();
         const ts = now();
-        for (const [bvid, obs] of state.observations) {
-          if (obs.enteredAt) closeObservation(bvid, ts, obs);
-        }
-        flush(true).catch(() => {});
+        for (const [bvid, obs] of state.observations) settle(bvid, ts, obs);
+        flush().catch(() => {});
       }
     });
 
     state.timers.push(setInterval(scan, SCAN_MS));
+    state.timers.push(setInterval(tickVisible, TICK_MS));
+    state.timers.push(setInterval(checkpoint, CHECKPOINT_MS));
     state.timers.push(setInterval(tickPlay, WATCH_MS));
-    state.timers.push(setInterval(() => checkpoint(), 4000));
     state.timers.push(setInterval(detectOpen, 800));
     state.timers.push(setInterval(detectSearch, 1500));
+    state.timers.push(setInterval(refreshPause, 3000));
     state.timers.push(
       setInterval(() => {
         flush().catch(() => {});
@@ -549,16 +558,22 @@
     );
   }
 
-  // 对外暴露一点状态，便于面板显示"采集是否正常"
+  // 仅测试用：让单测能绕过动态 import 直接注入抽取器（生产路径不会调用）
+  NS.__testSetExtractor = (mod) => {
+    state.extractor = mod;
+  };
+
   NS.collector = {
     getState: () => ({
       sessionId: state.sessionId,
       pageContext: state.pageContext,
+      paused: state.paused,
       items: state.items.size,
+      observations: state.observations.size,
       pending: state.events.length,
-      extractFailed: state.extractFailed,
+      sent: state.sentItems.size,
     }),
-    flush: () => flush(true),
+    flush: () => flush(),
     scan: () => scan(),
   };
 
