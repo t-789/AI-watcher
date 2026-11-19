@@ -11,7 +11,6 @@ import { createHash } from "node:crypto";
 import { createMineStore } from "./store.js";
 import { loadMineConfig, checkMineConfig } from "./config.js";
 import { normalizeIngest, IngestError } from "./ingest.js";
-import { createEnricher, startEnricher } from "./enrich.js";
 import { createProfileService } from "./profile.js";
 import { createLlmJoin } from "./llm-join.js";
 
@@ -67,7 +66,8 @@ export function createMine(opts = {}) {
   if (!dataDir) throw new TypeError("createMine requires dataDir");
   const log = opts.log ?? (() => {});
   const now = opts.now ?? (() => Date.now());
-  const fetchImpl = opts.fetchImpl ?? null; // 真正的默认值收敛在 enrich.js（唯一外部出口）
+  // P1-1：主模块的暂停状态（store.config.paused）。暂停期间 mine 一律不写库。
+  const isPaused = typeof opts.isPaused === "function" ? opts.isPaused : () => false;
   const ai = opts.ai ?? null;
 
   let loaded;
@@ -112,8 +112,6 @@ export function createMine(opts = {}) {
   });
   if (existing) log("[mine] 新的运行开始，上一个 run: " + existing);
 
-  const enricher = createEnricher({ store, classifier: loaded.classifier, cfg, fetchImpl, log, now });
-
   // AI 开关：默认关闭（counter/08 §1）
   let aiEnabled = store.metaGet("ai_enabled");
   aiEnabled = aiEnabled == null ? !!cfg.ai?.enabled_default : aiEnabled === "1";
@@ -135,10 +133,20 @@ export function createMine(opts = {}) {
     log,
   });
 
-  const stopEnricher = startEnricher(enricher, 1200, log);
-
   async function handleIngest(req, res) {
     const body = await readJSON(req);
+    // P1-1 第二道闸：暂停时拒绝写入（采集器那边也会停，这里防重放/防漏网）
+    if (isPaused()) {
+      json(res, 200, {
+        ok: true,
+        paused: true,
+        accepted: { events: 0, plays: 0 },
+        deduped: { events: 0 },
+        new_items: 0,
+        skipped: "paused",
+      });
+      return;
+    }
     const normalized = normalizeIngest(body, {
       runId,
       now: now(),
@@ -178,7 +186,8 @@ export function createMine(opts = {}) {
       config_hash: loaded.configHash,
       taxonomy_version: loaded.taxonomyVersion,
       counts: stats,
-      enrich: enricher.status(),
+      // 分区补全已移除（组员审查 P1-2）：不再调用平台接口，分类只靠页面信息 + 标题推断
+      enrich: { enabled: false },
       ai: { enabled: llm.enabled, mode: llm.mode, model: llm.model },
       classes: loaded.cfg.classes,
       calibration_tier: "T0",
@@ -284,8 +293,20 @@ export function createMine(opts = {}) {
     }
   }
 
+  /** P1-1：清空数据时一并清掉 mine 的库（由 main.js 在主模块 /api/reset 成功后调用） */
+  function resetAll() {
+    try {
+      const before = store.stats();
+      store.resetAll();
+      return before;
+    } catch (e) {
+      log("[mine] reset 失败：" + (e && e.message));
+      return null;
+    }
+  }
+
   function close() {
-    stopEnricher();
+
     try {
       store.saveRun({
         run_id: runId,
@@ -302,7 +323,7 @@ export function createMine(opts = {}) {
     store.close();
   }
 
-  return { handle, matches, close, runId, status: () => store.stats(), store, cfg: loaded.cfg };
+  return { handle, matches, close, resetAll, runId, status: () => store.stats(), store, cfg: loaded.cfg };
 }
 
 export const MINE_PREFIX = PREFIX;

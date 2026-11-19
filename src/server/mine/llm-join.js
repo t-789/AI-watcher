@@ -11,6 +11,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+// 复用主模块的禁用短语表：AI 改写不得绕过"成瘾/被控制"这类词的检查（组员审查 P2）
+import { toneViolation } from "../ai.js";
 
 const MAX_CHARS = 120;
 const SYSTEM_PROMPT = [
@@ -115,6 +117,11 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     if (!text || text.length > MAX_CHARS) return null;
     if (!digitsClosed(text, allowedNumbers(profile))) {
       log("[mine] llm 输出含输入里没有的数字，已丢弃");
+      return null;
+    }
+    const banned = toneViolation(text);
+    if (banned) {
+      log("[mine] llm 输出含禁用短语「" + banned + "」，已丢弃");
       return null;
     }
     remember(cacheKey, text);

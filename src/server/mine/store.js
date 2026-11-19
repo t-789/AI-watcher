@@ -222,26 +222,7 @@ export function createMineStore(file) {
       return selectItem.get(bvid) ?? null;
     },
 
-    /**
-     * 待补全分区号的内容。
-     *   1. 包括"完全未知"和"只有标题推断"两种：推断是临时的，拿到真实 tid 就覆盖；
-     *   2. **优先补真正曝光过的**：屏幕外渲染出来但没人看见的卡排在后面，
-     *      否则额度会被一堆没进视口的卡片吃掉，界面上"归类率"长时间上不去。
-     */
-    pendingEnrich(limit = 50) {
-      return db.prepare(
-        `SELECT i.bvid, i.url
-           FROM mine_items i
-           LEFT JOIN (SELECT DISTINCT bvid FROM mine_events WHERE kind = 'impression') e ON e.bvid = i.bvid
-          WHERE i.cat_tid IS NULL
-            AND (i.cat_l1 IS NULL OR i.cat_source = 'inferred')
-            AND i.status = 'ok'
-          ORDER BY (e.bvid IS NULL) ASC, i.first_seen ASC
-          LIMIT ?`,
-      ).all(limit);
-    },
-
-    markEnriched(bvid, patch, now) {
+    __unusedMarkEnriched(bvid, patch, now) {
       db.prepare(
         `UPDATE mine_items SET cat_tid = ?, cat_tid_v2 = ?, cat_l1 = ?, cat_source = ?, cat_conf = ?, taxonomy_version = ?, pubdate_ts = COALESCE(?, pubdate_ts), enriched_at = ? WHERE bvid = ?`,
       ).run(

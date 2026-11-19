@@ -67,17 +67,14 @@ test("LLM 唯一出口：全仓库只有 src/server/ai.js 出现 chat/completion
   }
 });
 
-// 1b) 外部请求只有三个出口：LLM 在 ai.js，检索在 search.js，平台元数据补全在 mine/enrich.js；
-//     且仓库里不得有 Google 搜索地址（组内约定不用 Google 系）。
-//     mine/enrich.js 是新增的"平台元数据只读查询"（只取 tid/pubdate/stat，不取评论/字幕/播放地址），
-//     同样实现了"可注入 fetch + 超时 + 限速 + 缓存 + 降级"，所以只放宽文件名白名单，不放宽约束。
-test("外部请求唯一出口：src 里只有 ai.js / search.js / mine/enrich.js 发起 fetch", () => {
+// 1b) 外部请求只有两个出口：LLM 在 ai.js，检索在 search.js；且仓库里不得有 Google 搜索地址（组内约定不用 Google 系）
+test("外部请求唯一出口：src 里只有 ai.js 与 search.js 发起 fetch", () => {
   const hits = [];
   for (const file of walk(SRC)) {
     const text = readFileSync(file, "utf8");
     if (/\bfetchImpl\(|\bfetch\(|globalThis\.fetch/.test(text)) hits.push(relOf(file));
   }
-  assert.deepEqual(hits.sort(), ["server/ai.js", "server/mine/enrich.js", "server/search.js"], "实际：" + hits.join(","));
+  assert.deepEqual(hits.sort(), ["server/ai.js", "server/search.js"], "实际：" + hits.join(","));
 });
 
 test("检索唯一出口：博查地址只在 search.js；src 里没有任何 Google 搜索地址或 google 引擎白名单项", () => {

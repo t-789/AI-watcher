@@ -17,6 +17,22 @@ export const BLOCKS = [
   { id: "C", title: "平台在给你什么", limit: 6 },
 ];
 
+// C 块标题随主上下文变化：只有首页推荐才叫"平台在给你什么"。
+// 只刷了搜索结果却说"平台在给你什么/推荐"，是把分母说错了（组员审查 P1-3）。
+const BLOCK_C_TITLE = {
+  home: "平台在给你什么",
+  video_related: "相关推荐里有什么",
+  search: "搜索结果里有什么",
+};
+
+/** 主上下文对应的"内容"叫法，用于句子里的名词。 */
+function contentNoun(ctx) {
+  const m = ctx?.platform?.main_context;
+  if (m === "search") return "搜索结果";
+  if (m === "video_related") return "相关推荐";
+  return "推荐";
+}
+
 const BLOCK_RANK = new Map(BLOCKS.map((b, i) => [b.id, i]));
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -28,7 +44,7 @@ const SENTENCES = [
   {
     key: "imp_count", block: "A", prio: 0, level: 0,
     gate: (c) => c.activity.impCount >= 1,
-    build: (c) => ({ text: `这次一共出现 ${count(c.activity.impCount)} 条推荐。`, vars: { n: c.activity.impCount } }),
+    build: (c) => ({ text: `这次一共出现 ${count(c.activity.impCount)} 条${contentNoun(c)}。`, vars: { n: c.activity.impCount } }),
   },
   {
     key: "gaze_ratio", block: "A", prio: 1, level: 0,
@@ -422,7 +438,8 @@ export function buildSentences(ctx) {
     const list = emitted.filter((s) => s.block === b.id);
     const kept = list.slice(0, b.limit);
     for (const s of list.slice(b.limit)) dropped.push({ key: s.key, reason: "truncated" });
-    return { id: b.id, title: b.title, sentences: kept };
+    const title = b.id === "C" ? (BLOCK_C_TITLE[ctx?.platform?.main_context] ?? BLOCK_C_TITLE.home) : b.title;
+    return { id: b.id, title, sentences: kept };
   }).filter((b) => b.sentences.length > 0);
 
   return { blocks, all: emitted, dropped };

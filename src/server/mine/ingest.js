@@ -59,10 +59,11 @@ export function normalizeIngest(body, ctx) {
     const tid = num(raw?.tid);
     const tidV2 = num(raw?.tid_v2);
     const title = str(raw?.title, 200);
+    const upName = str(raw?.up_name, 80);
     let cls = ctx.classifier.classify({ tid, tid_v2: tidV2, tname: str(raw?.tname, 40) });
     // 第三层兜底：标题推断（来源标 inferred、置信度低、后续会被分区号补全覆盖）
-    if (!cls.cat_l1 && ctx.inferencer && title) {
-      const guess = ctx.inferencer.infer(title);
+    if (!cls.cat_l1 && ctx.inferencer && (title || upName)) {
+      const guess = ctx.inferencer.infer({ title, upName });
       if (guess.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred", cat_conf: guess.cat_conf };
     }
     items.push({
@@ -70,7 +71,7 @@ export function normalizeIngest(body, ctx) {
       url: str(raw?.url, 200),
       title,
       up_mid: raw?.up_mid != null ? String(raw.up_mid).slice(0, 40) : null,
-      up_name: str(raw?.up_name, 60),
+      up_name: upName,
       duration_s: num(raw?.duration_s),
       view_count: num(raw?.view_count),
       danmaku_count: num(raw?.danmaku_count),
@@ -105,7 +106,9 @@ export function normalizeIngest(body, ctx) {
       if (!bvid) continue;
       const entry = Number.isInteger(raw?.entry_index) ? raw.entry_index : 0;
       pushEvent({
-        event_id: sha1(["imp", ctx.runId, sessionId, bvid, entry].join("|")),
+        // 同一会话里同一条视频在「首页」和「视频页相关推荐」各出现一次 = 两次不同来源的曝光，
+        // 去重键必须带 page_context，否则第二次会被当成重复丢掉（组员审查 P1-3）。
+        event_id: sha1(["imp", ctx.runId, sessionId, pageContext, bvid, entry].join("|")),
         run_id: ctx.runId,
         kind: "impression",
         bvid,

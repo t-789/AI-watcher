@@ -8,14 +8,15 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeExtensionCopy } from "./ext-copy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 const EXT = join(ROOT, "extension");
-const OUT = join(ROOT, "_artifacts");
+const OUT = join(ROOT, "ignore", "temp", "mine-artifacts");
 const CHROME = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = Number(process.env.CDP_PORT || 9334);
-const SERVER = process.env.MINE_SERVER || "http://127.0.0.1:3789";
+const SERVER = process.env.MINE_SERVER || "http://127.0.0.1:3790";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -76,6 +77,7 @@ async function main() {
   );
 
   let ws = null;
+  let extCopy = null;
   const shots = [];
   try {
     const info = await waitJson("http://127.0.0.1:" + PORT + "/json/version");
@@ -85,7 +87,8 @@ async function main() {
       ws.addEventListener("error", bad, { once: true });
     });
     const cdp = new Cdp(ws);
-    await cdp.send("Extensions.loadUnpacked", { path: EXT });
+    extCopy = makeExtensionCopy(EXT, new URL(SERVER).port);
+    await cdp.send("Extensions.loadUnpacked", { path: extCopy.dir });
 
     const { targetId } = await cdp.send("Target.createTarget", { url: "https://www.bilibili.com/" });
     const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
@@ -198,13 +201,68 @@ async function main() {
     }
     await shot("06-home-again");
 
+    // ---- 第 5 段：验证「暂停采集」真的停得下来（组员审查 P1-1） ----
+    const postJson = async (path, body) => {
+      const r = await fetch(SERVER + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return r.status;
+    };
+    const pauseChecks = {};
+    {
+      const beforePause = (await (await fetch(SERVER + "/api/mine/status")).json()).counts;
+      await postJson("/api/pause", { paused: true });
+      await sleep(1200);
+      for (let i = 0; i < 3; i += 1) {
+        await evalJs("window.scrollBy(0, 800)");
+        await sleep(900);
+        await hoverCard(i + 5);
+        await sleep(1500);
+      }
+      await sleep(3000);
+      const afterPause = (await (await fetch(SERVER + "/api/mine/status")).json()).counts;
+      pauseChecks.paused_events_delta = afterPause.events - beforePause.events;
+      pauseChecks.paused_items_delta = afterPause.items - beforePause.items;
+
+      await postJson("/api/pause", { paused: false });
+      await sleep(1500);
+      for (let i = 0; i < 2; i += 1) {
+        await evalJs("window.scrollBy(0, 900)");
+        await sleep(900);
+        await hoverCard(i + 7);
+        await sleep(1800);
+      }
+      await sleep(2500);
+      const afterResume = (await (await fetch(SERVER + "/api/mine/status")).json()).counts;
+      pauseChecks.resumed_events_delta = afterResume.events - afterPause.events;
+    }
+
+    // 先抓一份"清空前"的服务端状态，用于最终报告（清空会把库清掉）
+    const snapshotBeforeReset = {
+      mineStatus: await (await fetch(SERVER + "/api/mine/status")).json(),
+      mineProfile: await (await fetch(SERVER + "/api/mine/profile")).json(),
+      hisStatus: await (await fetch(SERVER + "/api/status")).json(),
+      hisProfile: await (await fetch(SERVER + "/api/profile?days=7")).json(),
+    };
+
+    // ---- 第 6 段：验证「清空数据」会把分析库一起清掉（组员审查 P1-1） ----
+    const resetChecks = {};
+    {
+      const before = (await (await fetch(SERVER + "/api/mine/status")).json()).counts;
+      await postJson("/api/reset", { confirm: true });
+      await sleep(1200);
+      const after = (await (await fetch(SERVER + "/api/mine/status")).json()).counts;
+      resetChecks.before = before;
+      resetChecks.after = after;
+    }
+
     // ---- 服务端视角 ----
-    const mineStatus = await (await fetch(SERVER + "/api/mine/status")).json();
-    const mineProfile = await (await fetch(SERVER + "/api/mine/profile")).json();
-    const hisStatus = await (await fetch(SERVER + "/api/status")).json();
-    const hisProfile = await (await fetch(SERVER + "/api/profile?days=7")).json();
+    const mineStatus = snapshotBeforeReset.mineStatus;
+    const mineProfile = snapshotBeforeReset.mineProfile;
+    const hisStatus = snapshotBeforeReset.hisStatus;
+    const hisProfile = snapshotBeforeReset.hisProfile;
 
     const report = {
+      pauseChecks,
+      resetChecks,
       screenshots: shots.map((s) => s.replace(ROOT + "\\", "")),
       panelText,
       mine: {
@@ -237,6 +295,11 @@ async function main() {
     }
     chrome.kill();
     await sleep(800);
+    try {
+      extCopy?.cleanup();
+    } catch {
+      /* 忽略 */
+    }
     try {
       rmSync(profile, { recursive: true, force: true });
     } catch {

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { createMine } from "../../src/server/mine/index.js";
 import { normalizeIngest, bvidOf } from "../../src/server/mine/ingest.js";
 import { loadMineConfig, checkMineConfig } from "../../src/server/mine/config.js";
-import { digitsClosed } from "../../src/server/mine/llm-join.js";
+import { digitsClosed, createLlmJoin } from "../../src/server/mine/llm-join.js";
 import { parsePublishTime } from "../../src/core/mine/pubdate.js";
 
 const T0 = 1794900000000;
@@ -267,4 +267,100 @@ test("AI：默认关闭；开启但无 key 仍然降级为模板段", async () =
     mine.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------- 组员审查回归（PR #2） ----------
+
+test("P1-3 曝光去重键带页面上下文：同会话同视频在首页与相关推荐各算一次", async () => {
+  const dir = tempDir("ctx-key");
+  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {} });
+  const { base, close } = await start(mine);
+  try {
+    const items = makeItems(1);
+    const ev = [{ kind: "impression", bvid: items[0].bvid, at: T0, visible_ms: 5000, visible_ratio: 1, gazed: false, focused: true, rank: 1, entry_index: 0 }];
+    const home = { ...makePayload([], {}), items, events: ev, page_context: "home" };
+    const rel = { ...makePayload([], {}), items, events: ev, page_context: "video_related" };
+
+    await post(base, "/api/mine/ingest", home);
+    await post(base, "/api/mine/ingest", rel);
+
+    const st = await get(base, "/api/mine/status");
+    assert.equal(st.json.counts.events, 2, "两次不同来源的曝光都应留下，实际：" + st.json.counts.events);
+  } finally {
+    await close();
+    mine.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P1-1 暂停采集：暂停期间 ingest 一律不写库", async () => {
+  const dir = tempDir("paused");
+  let paused = true;
+  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {}, isPaused: () => paused });
+  const { base, close } = await start(mine);
+  try {
+    const res = await post(base, "/api/mine/ingest", makePayload(makeItems(5)));
+    assert.equal(res.status, 200);
+    assert.equal(res.json.paused, true, "应明确告诉采集器：现在是暂停态");
+    const st = await get(base, "/api/mine/status");
+    assert.equal(st.json.counts.events, 0, "暂停期间不应写入任何事件");
+    assert.equal(st.json.counts.items, 0, "暂停期间不应写入任何内容");
+
+    paused = false;
+    await post(base, "/api/mine/ingest", makePayload(makeItems(5)));
+    const st2 = await get(base, "/api/mine/status");
+    assert.ok(st2.json.counts.events > 0, "恢复后应正常写入");
+  } finally {
+    await close();
+    mine.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P1-1 清空数据：resetAll 会把分析库一起清掉", async () => {
+  const dir = tempDir("reset-all");
+  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {} });
+  const { base, close } = await start(mine);
+  try {
+    await post(base, "/api/mine/ingest", makePayload(makeItems(8)));
+    const before = await get(base, "/api/mine/status");
+    assert.ok(before.json.counts.events > 0);
+
+    const cleared = mine.resetAll();
+    assert.ok(cleared, "resetAll 应返回清空前的计数");
+
+    const after = await get(base, "/api/mine/status");
+    assert.equal(after.json.counts.items, 0, "内容元数据也应为空");
+    assert.equal(after.json.counts.events, 0, "事件应为空");
+    assert.equal(after.json.counts.plays, 0, "播放应为空");
+  } finally {
+    await close();
+    mine.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P2-2 AI 改写：模型输出含禁用短语时整段丢弃，且不写缓存", async () => {
+  const dir = tempDir("tone");
+  const cachePath = join(dir, "cache.jsonl");
+  const fakeAi = {
+    mode: "live",
+    model: "stub",
+    rawChat: async () => ({ summary: "你已经成瘾，停不下来。" }),
+  };
+  const join1 = createLlmJoin({ enabled: true, ai: fakeAi, timeoutMs: 2000, cachePath, log: () => {} });
+  const profile = {
+    sentences: [{ key: "a", text: "一共 10 条。", vars: { n: 10 } }],
+    summary: { text: "一共 10 条。", vars: { n: 10 } },
+  };
+  const out = await join1.join(profile);
+  assert.equal(out, null, "含「成瘾」的改写必须丢弃");
+
+  // 第二次仍会重新请求（因为没进缓存）
+  let called = 0;
+  const fakeAi2 = { mode: "live", model: "stub", rawChat: async () => { called += 1; return { summary: "你已经成瘾。" }; } };
+  const join2 = createLlmJoin({ enabled: true, ai: fakeAi2, timeoutMs: 2000, cachePath, log: () => {} });
+  await join2.join(profile);
+  await join2.join(profile);
+  assert.equal(called, 2, "被丢弃的结果不得写缓存");
 });

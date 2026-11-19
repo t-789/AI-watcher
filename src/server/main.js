@@ -124,6 +124,14 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     mine = createMine({
       dataDir: dir,
       ai,
+      // P1-1：暂停状态来自主模块的 store.config.paused，暂停期间 mine 一律不写库
+      isPaused: () => {
+        try {
+          return store.getConfig("paused") === "true";
+        } catch {
+          return false;
+        }
+      },
       log: (...parts) => console.error(...parts),
       now: () => clock.now(),
     });
@@ -136,6 +144,13 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     if (mine && mine.matches(req.url)) {
       mine.handle(req, res);
       return;
+    }
+    // P1-1：「清空数据」必须同时清掉 mine 的库。主模块的 /api/reset 成功后同步清，
+    // 这样两个库不会出现"一个空、一个还有"的状态。
+    if (mine && String(req.url || "").split("?")[0].replace(/\/+$/, "") === "/api/reset") {
+      res.on("finish", () => {
+        if (res.statusCode === 200) mine.resetAll();
+      });
     }
     app(req, res);
   };

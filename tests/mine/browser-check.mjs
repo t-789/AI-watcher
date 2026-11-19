@@ -9,13 +9,14 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeExtensionCopy } from "./ext-copy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 const EXT = join(ROOT, "extension");
 const CHROME = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = Number(process.env.CDP_PORT || 9333);
-const SERVER = process.env.MINE_SERVER || "http://127.0.0.1:3789";
+const SERVER = process.env.MINE_SERVER || "http://127.0.0.1:3790";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,6 +76,7 @@ async function main() {
   );
 
   let ws = null;
+  let extCopy = null;
   try {
     const info = await waitPort("http://127.0.0.1:" + PORT + "/json/version");
     ws = new WebSocket(info.webSocketDebuggerUrl);
@@ -86,7 +88,8 @@ async function main() {
 
     // 1) 装扩展（Chrome 126+ 的 CDP 命令；失败就明确报出来）
     try {
-      const loaded = await cdp.send("Extensions.loadUnpacked", { path: EXT });
+      extCopy = makeExtensionCopy(EXT, new URL(SERVER).port);
+      const loaded = await cdp.send("Extensions.loadUnpacked", { path: extCopy.dir });
       console.log("loadUnpacked ok:", JSON.stringify(loaded));
     } catch (e) {
       console.log("loadUnpacked 失败（需要 Chrome 126+ 且开启开发者模式）：", e.message);
@@ -240,6 +243,11 @@ async function main() {
     }
     chrome.kill();
     await sleep(800);
+    try {
+      extCopy?.cleanup();
+    } catch {
+      /* 忽略 */
+    }
     try {
       rmSync(profile, { recursive: true, force: true });
     } catch {

@@ -9,7 +9,10 @@
   },
   "context": {
     "main": "home",
-    "separate": ["video_related", "search"],
+    "separate": [
+      "video_related",
+      "search"
+    ],
     "note": "平台侧分布只算 main（默认首页推荐）。视频页的相关推荐是『你选了这条之后平台才追加给你』，产生条件不同，混算会让熵/重复率/UP 集中度失真，所以单独计数、不进主分布。"
   },
   "decision_window": {
@@ -31,14 +34,5 @@
   "retention": {
     "events_days": 30
   },
-  "enrich": {
-    "enabled": true,
-    "rate_per_sec": 1,
-    "burst_count": 20,
-    "burst_gap_ms": 250,
-    "normal_gap_ms": 900,
-    "max_per_session": 300,
-    "timeout_ms": 4000,
-    "api": "https://api.bilibili.com/x/web-interface/view"
-  }
+  "_enrich_removed": "分区补全已移除（组员审查 P1-2）：本项目不使用平台内部接口；类目只来自页面信息与标题推断"
 }
