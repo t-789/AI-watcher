@@ -106,7 +106,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 核验策略的环境变量：`VERIFY_SEARCH_STRATEGY=legacy|agent`（默认 `legacy`，现行流程；设成 `agent` 才启用"先规划、按证据缺口有界补查一次"的新链路，口径见 `docs/VERIFY-SPEC.md` §16。两种策略的结论互不复用，切回只影响新轮次，不删历史结论）。
 
-检索（仅核验用，可选）的环境变量：`SEARCH_PROVIDER=auto|bocha|searxng|none`（默认 `auto`：设了 `BOCHA_API_KEY` 就**博查为主、本机 SearXNG 兜底**，没设就只用 SearXNG）、`SEARXNG_URL`（默认 `http://127.0.0.1:8888`）、`BOCHA_API_KEY`。SearXNG 的本机部署方法与注意事项见 `docs/IDEAS.md` §3.1。
+检索（核验与启用后的多视角共用，可选）的环境变量：`SEARCH_PROVIDER=auto|bocha|searxng|none`（默认 `auto`：设了 `BOCHA_API_KEY` 就**博查为主、本机 SearXNG 兜底**，没设就只用 SearXNG）、`SEARXNG_URL`（默认 `http://127.0.0.1:8888`）、`BOCHA_API_KEY`。SearXNG 的本机部署方法与注意事项见 `docs/IDEAS.md` §3.1。
 
 ## 目录
 
@@ -121,6 +121,12 @@ fixtures/           回放-14d.jsonl（合成，可提交，重复生成逐字�
 docs/               CONTRACT.md（集成契约）· ARCHITECTURE.md · MOBILE-PATH.md
 tools/              check-extension.mjs · e2e/acceptance.mjs
 ```
+
+## 多视角（首版，默认关闭）
+
+在已配置模型和检索的环境中，可用 `PERSPECTIVES_ENABLED=1 npm start` 启用，并重新加载扩展。前台观看达到门槛后自动识别事件、补充背景/经过/相关方回应及影响，不需按按钮或先打开抽屉；不会自动弹窗。原抽屉的专业评价固定显示在相关内容上方，一次只生成/展示一位，使用下拉框切换八类既定框架。未识别事件时保留标题、已观察片段、进度和专业阅读提示，不编结论。默认12秒且60字线索起步，无字幕但标题明确时20秒后尝试；后续有新线索、冷却和每视频24小时6次自动限额，可暂停或手动更新。单方说法、争议和信息空白分开呈现，不宣称还原全部经过。当前设计见 [自动与界面说明](docs/PERSPECTIVES-AUTO-DESIGN.md)，隔离测试及限制见 [模块说明](src/features/perspectives/README.md)。
+
+此功能尚未完成真实模型速度/准确性评测或浏览器视觉验收，不能将设计目标当成已验证效果。
 
 ## 已知限制（都实测过，不打算藏）
 

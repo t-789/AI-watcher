@@ -70,7 +70,7 @@
     '<button class="aw-close" data-role="close" type="button" aria-label="收起">×</button></div>' +
     '<div class="aw-chips" data-role="chips"></div>' +
     "</div>" +
-    '<div class="aw-body" data-role="body"></div>' +
+    '<div class="aw-body"><div data-role="perspectives-slot"></div><div data-role="body"></div></div>' +
     '<div class="aw-footer" data-role="footer"></div>' +
     "</aside>";
 
