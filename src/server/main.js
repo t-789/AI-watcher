@@ -9,6 +9,7 @@ import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
 import { createSearch, createSearchChain, createSourceLinkChecker } from "./search.js";
 import { createClock } from "./clock.js";
+import { createMine } from "./mine/index.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -115,7 +116,31 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     windowDays: constants.WINDOW_DAYS,
   });
 
-  const server = createServer(app);
+  // ---- mine 模块（我们新增）：独立库、独立路由前缀，任何失败都不影响主模块 ----
+  // 启动日志必须正好 5 行（tests/server/seed.test.js 锁住），所以成功时不打印，
+  // 只有初始化失败才打一行警告（那种情况下主模块照常起，日志行数问题也就不重要了）。
+  let mine = null;
+  try {
+    mine = createMine({
+      dataDir: dir,
+      ai,
+      log: (...parts) => console.error(...parts),
+      now: () => clock.now(),
+    });
+  } catch (e) {
+    console.error("[mine] 初始化失败，主模块照常运行：" + (e && e.message));
+    mine = null;
+  }
+  // 只有 /api/mine/* 走 mine，其余原样交给主模块的 app
+  const handler = (req, res) => {
+    if (mine && mine.matches(req.url)) {
+      mine.handle(req, res);
+      return;
+    }
+    app(req, res);
+  };
+
+  const server = createServer(handler);
   await new Promise((onReady, onError) => {
     server.once("error", onError);
     server.listen(listenPort, "127.0.0.1", onReady);
@@ -130,6 +155,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
 
   const shutdown = () => {
     server.close(() => {
+      if (mine) mine.close();
       store.close();
       process.exit(0);
     });

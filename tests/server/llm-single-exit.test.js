@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createAI } from "../../src/server/ai.js";
 import { createLabeler } from "../../src/server/labeler.js";
@@ -38,8 +38,7 @@ const CANDIDATES = [
   { content_id: "i_game", title: "上分攻略", page_context: "video_related", basis: { goal_match: 0, fills_gap: 0.9, source_diversity: 0.8, novelty: 0.2 } },
 ];
 
-function walk(dir) {
-  const out = [];
+function walk(dir) {  const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(full));
@@ -48,12 +47,17 @@ function walk(dir) {
   return out;
 }
 
+// 跨平台相对路径（统一成 POSIX 风格 "server/ai.js"），供断言使用
+function relOf(file) {
+  return relative(SRC, file).split(sep).join("/");
+}
+
 // 1) 唯一出口：只有 ai.js 允许出现 chat/completions
 test("LLM 唯一出口：全仓库只有 src/server/ai.js 出现 chat/completions", () => {
   const hits = [];
   for (const file of walk(SRC)) {
     const text = readFileSync(file, "utf8");
-    if (text.includes("chat/completions")) hits.push(file.replace(SRC + "/", ""));
+    if (text.includes("chat/completions")) hits.push(relOf(file));
   }
   assert.deepEqual(hits, ["server/ai.js"], "只允许 ai.js 一处出口，实际：" + hits.join(","));
   // app.js 不得再自带 base_url / 超时 / 提示词
@@ -63,14 +67,17 @@ test("LLM 唯一出口：全仓库只有 src/server/ai.js 出现 chat/completion
   }
 });
 
-// 1b) 外部请求只有两个出口：LLM 在 ai.js，检索在 search.js；且仓库里不得有 Google 搜索地址（组内约定不用 Google 系）
-test("外部请求唯一出口：src 里只有 ai.js 与 search.js 发起 fetch", () => {
+// 1b) 外部请求只有三个出口：LLM 在 ai.js，检索在 search.js，平台元数据补全在 mine/enrich.js；
+//     且仓库里不得有 Google 搜索地址（组内约定不用 Google 系）。
+//     mine/enrich.js 是新增的"平台元数据只读查询"（只取 tid/pubdate/stat，不取评论/字幕/播放地址），
+//     同样实现了"可注入 fetch + 超时 + 限速 + 缓存 + 降级"，所以只放宽文件名白名单，不放宽约束。
+test("外部请求唯一出口：src 里只有 ai.js / search.js / mine/enrich.js 发起 fetch", () => {
   const hits = [];
   for (const file of walk(SRC)) {
     const text = readFileSync(file, "utf8");
-    if (/\bfetchImpl\(|\bfetch\(|globalThis\.fetch/.test(text)) hits.push(file.replace(SRC + "/", ""));
+    if (/\bfetchImpl\(|\bfetch\(|globalThis\.fetch/.test(text)) hits.push(relOf(file));
   }
-  assert.deepEqual(hits.sort(), ["server/ai.js", "server/search.js"], "实际：" + hits.join(","));
+  assert.deepEqual(hits.sort(), ["server/ai.js", "server/mine/enrich.js", "server/search.js"], "实际：" + hits.join(","));
 });
 
 test("检索唯一出口：博查地址只在 search.js；src 里没有任何 Google 搜索地址或 google 引擎白名单项", () => {
@@ -78,7 +85,7 @@ test("检索唯一出口：博查地址只在 search.js；src 里没有任何 Go
   const google = [];
   for (const file of walk(SRC)) {
     const text = readFileSync(file, "utf8");
-    const rel = file.replace(SRC + "/", "");
+    const rel = relOf(file);
     if (text.includes("api.bocha.cn")) bocha.push(rel);
     // search.js 里的 BANNED_* 正则是"禁用 google"的保险，不算使用
     const stripped = rel === "server/search.js" ? text.replace(/BANNED_[A-Z_]+ = [^\n]*\n/g, "") : text;
