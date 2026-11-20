@@ -12,8 +12,8 @@
     "demo": "node src/server/main.js --replay --seed --data-dir data-demo && node src/server/main.js --data-dir data-demo --clock dataset",
     "replay": "node src/server/main.js --replay",
     "chrome": "node scripts/start-chrome.mjs",
-    "test": "node --test tests/",
-    "check": "node --test tests/ && node tools/check-extension.mjs",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "check": "npm test && node tools/check-extension.mjs",
     "accept": "node tools/e2e/acceptance.mjs"
   }
 }

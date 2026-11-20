@@ -22,7 +22,7 @@
 ## 常用命令
 
 ```bash
-npm test                                   # 全部单测（node --test tests/）
+npm test                                   # 全部单测（tests/ 下的 *.test.js）
 node tools/check-extension.mjs             # 扩展静态检查
 npm run check                              # 上面两个
 zsh -c 'source ~/.zshrc; npm start'      # 真实服务：3789 + data/（key 在 ~/.zshrc 的 DEEPSEEK_API_KEY）

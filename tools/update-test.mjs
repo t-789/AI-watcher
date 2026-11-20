@@ -1,8 +1,8 @@
 // 升级现有人工测试扩展；保留数据库、浏览器 profile 和历史记录。
-import { cpSync, readFileSync, writeFileSync, realpathSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, realpathSync, existsSync } from "node:fs";
 import { resolve, join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT, testPort } from "./e2e/harness.mjs";
+import { ROOT, copyTestExtension, testPort } from "./e2e/harness.mjs";
 
 export function updateTestExtension(directory) {
   const root = realpathSync(join(ROOT, "ignore/temp"));
@@ -15,7 +15,7 @@ export function updateTestExtension(directory) {
   if (!match) throw new Error("无法确定测试端口");
   const port = testPort(match[1]);
   // 同一目录重载，不改变扩展路径和测试端口。
-  cpSync(join(ROOT, "extension"), extensionDir, { recursive: true, dereference: true });
+  copyTestExtension(join(ROOT, "extension"), extensionDir);
   for (const file of ["background.js", "manifest.json"]) {
     const path = join(extensionDir, file);
     writeFileSync(path, readFileSync(path, "utf8").replaceAll("127.0.0.1:3789", "127.0.0.1:" + port));
