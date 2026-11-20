@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "meta": {
+    "note": "mine 模块的时间与采样口径；与主模块 window.yaml 的对应关系在 docs/MINE-SPEC.md。",
+    "design_source": "工作区 config/window.yaml + counter/02_本次版本口径与字段规格.md §3/§4"
+  },
+  "session": {
+    "idle_split_min": 15
+  },
+  "context": {
+    "main": "home",
+    "separate": [
+      "video_related",
+      "search"
+    ],
+    "note": "平台侧分布只算 main（默认首页推荐）。视频页的相关推荐是『你选了这条之后平台才追加给你』，产生条件不同，混算会让熵/重复率/UP 集中度失真，所以单独计数、不进主分布。"
+  },
+  "decision_window": {
+    "items": 30,
+    "max_span_min": 10,
+    "min_span_min": 3
+  },
+  "sample": {
+    "visible_ratio_min": 0.5,
+    "visible_ms_min": 300,
+    "gaze_ms_min": 1000,
+    "gaze_input_window_s": 15,
+    "leave_gap_s": 5
+  },
+  "flush": {
+    "interval_ms": 2000,
+    "max_batch": 200
+  },
+  "retention": {
+    "events_days": 30
+  },
+  "_enrich_removed": "分区补全已移除（组员审查 P1-2）：本项目不使用平台内部接口；类目只来自页面信息与标题推断"
+}

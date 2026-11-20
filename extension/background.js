@@ -88,6 +88,13 @@ const routes = {
   async state() {
     return { ok: true, status: 200, data: { paused: await isPaused() } };
   },
+  // ---- mine 模块（我们新增）：独立前缀 /api/mine/*，服务端另开一个库，互不影响 ----
+  mineIngest: (msg) => request("/api/mine/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }, 6000),
+  mineProfile: () => request("/api/mine/profile", {}, 9000),
+  mineStatus: () => request("/api/mine/status"),
+  mineWalkthrough: (msg) => request("/api/mine/walkthrough", { method: "POST", body: JSON.stringify(msg.body || {}) }),
+  mineAi: (msg) => request("/api/mine/ai", { method: "POST", body: JSON.stringify(msg.body || {}) }, 9000),
+  mineReset: () => request("/api/mine/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
 };
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
