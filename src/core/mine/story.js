@@ -18,7 +18,10 @@ export const STORIES = [
   {
     id: "empty",
     gate: (c) => c.situation.S === "S0",
-    build: () => ({ text: "还没攒够样本，先刷几分钟再说。", vars: {} }),
+    build: (c) => ({
+      text: c.platform?.ctx_counts?.search > 0 ? "本次已有搜索结果记录，推荐样本暂不足。" : "本次推荐样本暂不足。",
+      vars: {},
+    }),
   },
   {
     id: "blind",

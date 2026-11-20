@@ -18,7 +18,12 @@ const makeCard=(id)=>({role_id:id,focus:'实施条件',facts:[{text:'报道提�
 window.__progress={watched_s:0,chars:0};
 window.__aiWatcher={progress:()=>window.__progress,getState:()=>({paused:false}),flushForVerify:async()=>true};
 let record={status:'idle',roles,recommended_role:'engineering',fallback:{title:'当前合成视频线索',excerpt:'尚未核实的视频文字',questions:['哪些信息有直接证据？']}};
-window.chrome={runtime:{sendMessage:async(msg)=>{
+window.chrome={runtime:{sendMessage:async(msg, callback)=>{
+  if(msg.type==='mineProfile') {
+    const response={ok:true,data:{samples:{},notes:[],blocks:[],summary:{text:'合成推荐流分析'}}};
+    callback?.(response);
+    return response;
+  }
   if(msg.type==='perspectives') return {ok:true,data:{ok:true,enabled:true,...record,roles}};
   if(msg.type==='perspectivesStart'||msg.type==='perspectivesAuto'){
     if(msg.type==='perspectivesAuto'&&record.run_id)return {ok:true,data:{enabled:true,...record,automatic:{state:'waiting_new_material'}}};
@@ -36,9 +41,13 @@ window.chrome={runtime:{sendMessage:async(msg)=>{
   return {ok:false,error:{message:'隔离界面测试，不连接真实服务'}};
 }}};`;
 const server = createServer((req, res) => {
-  const file = req.url === "/overlay.js" ? "overlay.js" : req.url === "/perspectives.js" ? "perspectives-panel.js" : null;
+  const file = {
+    "/overlay.js": "overlay.js",
+    "/perspectives.js": "perspectives-panel.js",
+    "/mine-panel.js": "mine-panel.js",
+  }[req.url];
   res.setHeader("content-type", file ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8");
-  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/overlay.js"></script><script src="/perspectives.js"></script></body></html>`);
+  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/mine-panel.js"></script><script src="/overlay.js"></script><script src="/perspectives.js"></script></body></html>`);
 });
 let browser;
 try {
@@ -67,6 +76,26 @@ try {
   assert.equal(await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".aw-persp img").length), 0, "外部内容不能成为 HTML");
   const component = await page.evaluateHandle(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-persp"));
   await component.asElement().screenshot({ path: join(ws.shots, "perspectives-desktop.png") });
+  const tabs = await page.evaluate(() => {
+    const shadow = document.getElementById("ai-watcher-host").shadowRoot;
+    const profile = shadow.querySelector('[data-role="profilePane"]');
+    const analysis = shadow.querySelector('[data-role="bodyMine"]');
+    const perspectives = shadow.querySelector(".aw-persp");
+    profile.style.maxHeight = "160px";
+    profile.scrollTop = 100;
+    const scroll = profile.scrollTop;
+    shadow.querySelector('[data-tab="mine"]').click();
+    const analysisVisible = analysis.getClientRects().length > 0;
+    const perspectivesHidden = perspectives.getClientRects().length === 0;
+    shadow.querySelector('[data-tab="profile"]').click();
+    const restored = profile.scrollTop;
+    profile.style.maxHeight = "";
+    return { scroll, restored, analysisVisible, perspectivesHidden, analysisHidden: analysis.hidden,
+      perspectivesVisible: perspectives.getClientRects().length > 0 };
+  });
+  assert.ok(tabs.scroll > 0 && tabs.restored === tabs.scroll, "返回画像页签应恢复滚动位置");
+  assert.ok(tabs.analysisVisible && tabs.perspectivesHidden && tabs.analysisHidden && tabs.perspectivesVisible,
+    "画像与分析页签应各自完整显示，切至分析时隐藏多视角");
   await page.setViewport({ width: 320, height: 800 });
   assert.equal(await page.evaluate(() => { const s = document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-persp"); return s.scrollWidth <= s.clientWidth + 1; }), true);
   await component.asElement().screenshot({ path: join(ws.shots, "perspectives-narrow.png") });

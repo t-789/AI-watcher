@@ -71,7 +71,7 @@
     '<div class="aw-chips" data-role="chips"></div>' +
     '<div class="mine-tabs" data-role="tabs" hidden></div>' +
     "</div>" +
-    '<div class="aw-body"><div data-role="perspectives-slot"></div><div data-role="body"></div></div>' +
+    '<div class="aw-body" data-role="profilePane"><div data-role="perspectives-slot"></div><div data-role="body"></div></div>' +
     '<div class="aw-body" data-role="bodyMine" hidden></div>' +
     '<div class="aw-footer" data-role="footer"></div>' +
     "</aside>";
@@ -81,6 +81,7 @@
   // ---- mine：在同一个抽屉里加一个「分析」页签（我们新增） ----
   // 设计约束：mine 面板脚本没加载/报错时，页签不出现，看到的就是原样的主模块（counter/04 §2.2）。
   let mineTab = "profile";
+  let profileScroll = 0;
   function mineApi() {
     const api = globalThis.__aiWatcherMine;
     return api && typeof api.render === "function" ? api : null;
@@ -88,7 +89,10 @@
   function switchTab(id) {
     mineTab = id === "mine" ? "mine" : "profile";
     const showMine = mineTab === "mine";
-    if (nodes.body) nodes.body.hidden = showMine;
+    const wasHidden = nodes.profilePane.hidden;
+    if (showMine && !wasHidden) profileScroll = nodes.profilePane.scrollTop;
+    nodes.profilePane.hidden = showMine;
+    if (!showMine && wasHidden) nodes.profilePane.scrollTop = profileScroll;
     if (nodes.bodyMine) nodes.bodyMine.hidden = !showMine;
     if (nodes.tabs) {
       for (const btn of nodes.tabs.children) btn.dataset.active = btn.dataset.tab === mineTab ? "1" : "0";
@@ -773,7 +777,8 @@
     ui.drawing = true;
     try {
       const body = nodes.body;
-      const scroll = body.scrollTop;
+      const pane = nodes.profilePane;
+      const scroll = pane.scrollTop;
       const prevDetails = body.querySelector("details");
       const detailsOpen = prevDetails ? prevDetails.open : false;
       ui.renderSeq += 1;
@@ -790,7 +795,7 @@
       renderFooter();
       const nextDetails = body.querySelector("details");
       if (nextDetails) nextDetails.open = detailsOpen;
-      body.scrollTop = scroll;
+      if (!pane.hidden) pane.scrollTop = scroll;
       ui.renderedFp = profileFingerprint(ui.profile);
       renderBall();
     } finally {

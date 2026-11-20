@@ -323,3 +323,21 @@ test("上下文：相关推荐不足 5 条时不单独出句子（避免噪音�
   const p = profileOf({ items, impressions: [...home, ...related] });
   assert.ok(!p.sentences.some((s) => s.key === "related_count"));
 });
+test("搜索曝光只计数，不单独生成推荐画像，也不改变混合样本的推荐分母", () => {
+  const items = makeItems(30);
+  const search = withContext(makeImpressions(items, { gazeRatio: 1 }), "search");
+  const onlySearch = profileOf({ items, impressions: search });
+  assert.equal(onlySearch.samples.search_impressions, 30);
+  assert.equal(onlySearch.samples.impressions, 0);
+  assert.equal(onlySearch.samples.gazed, 0);
+  assert.equal(onlySearch.diagnostics.platform.main_context, null);
+  assert.equal(onlySearch.diagnostics.platform.entropy, null);
+  assert.equal(onlySearch.blocks.length, 0);
+  assert.match(onlySearch.summary.text, /推荐样本暂不足/);
+
+  const related = withContext(makeImpressions(items.slice(0, 5)), "video_related");
+  const mixed = profileOf({ items, impressions: [...search, ...related] });
+  assert.equal(mixed.diagnostics.platform.main_context, "video_related");
+  assert.equal(mixed.samples.impressions, related.length);
+  assert.equal(mixed.samples.search_impressions, search.length);
+});

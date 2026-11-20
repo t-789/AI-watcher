@@ -152,7 +152,8 @@
     const span = profile.run?.span_min;
     const pills = [
       { text: "本次" },
-      { text: "曝光 " + (s.impressions ?? 0) },
+      { text: "推荐曝光 " + (s.impressions ?? 0) },
+      { text: "搜索结果 " + (s.search_impressions ?? 0) },
       { text: "注视 " + (s.gazed ?? 0) },
       { text: "打开 " + (s.opens ?? 0) },
       { text: "内容 " + (s.unique_contents ?? 0) },

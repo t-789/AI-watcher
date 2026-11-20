@@ -55,12 +55,20 @@ function buildEnv({ sendResults }) {
     addEventListener: () => {},
     elementFromPoint: () => null,
   };
+  let time = 10000;
+  let observeCount = 0;
+  let observe;
+  let onChanged;
+  const timers = new Map();
+  sandbox.Date = { now: () => time };
   sandbox.IntersectionObserver = class {
-    observe() {}
+    constructor(callback) { observe = callback; }
+    observe() { observeCount += 1; }
+    takeRecords() { return []; }
     unobserve() {}
     disconnect() {}
   };
-  sandbox.setInterval = () => 0;
+  sandbox.setInterval = (callback, ms) => timers.set(ms, callback);
   sandbox.clearInterval = () => {};
   sandbox.chrome = {
     runtime: {
@@ -74,7 +82,7 @@ function buildEnv({ sendResults }) {
     },
     storage: {
       local: { get: async () => ({}) },
-      onChanged: { addListener: () => {} },
+      onChanged: { addListener: (callback) => { onChanged = callback; } },
     },
   };
   sandbox.console = { warn: () => {} };
@@ -82,7 +90,14 @@ function buildEnv({ sendResults }) {
   vm.createContext(sandbox);
   vm.runInContext(VIS, sandbox);
   vm.runInContext(COL, sandbox);
-  return { sandbox, calls };
+  return {
+    sandbox, calls,
+    appear: () => observe([{ target: cards[0], isIntersecting: true, intersectionRatio: 0.6 }]),
+    advance: (ms) => { time += ms; timers.get(500)(); },
+    checkpoint: () => timers.get(4000)(),
+    observed: () => observeCount,
+    setPaused: (value) => onChanged({ aiwatcher_paused: { newValue: value } }, "local"),
+  };
 }
 
 const EXTRACTOR = {
@@ -129,4 +144,61 @@ test("P2-1：成功响应后才标记已发送，失败不标记", async () => {
   assert.equal(N.collector.getState().sent, 0, "连续失败仍不应标记");
   await N.collector.flush();
   assert.equal(N.collector.getState().sent, 1, "成功后才标记");
+});
+
+test("跨页后首页曝光保留原上下文和访问序号，失败时原样重试", async () => {
+  const { sandbox, calls, appear, advance } = buildEnv({
+    sendResults: [{ ok: false }, { ok: true }],
+  });
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  __testSetExtractor(EXTRACTOR);
+  collector.scan();
+  appear();
+  advance(500);
+
+  sandbox.location.href += "video/BV1bbbbbbbbb/";
+  sandbox.location.pathname = "/video/BV1bbbbbbbbb/";
+  collector.scan();
+  await collector.flush();
+  await collector.flush();
+  assert.equal(calls[0].body.page_context, "home");
+  assert.equal(calls[0].body.visit_seq, 1);
+  assert.equal(calls[0].body.url, "https://www.bilibili.com/");
+  assert.equal(calls[0].body.events[0].kind, "impression");
+  assert.deepEqual(calls[1].body.events, calls[0].body.events);
+  assert.equal(calls[1].body.page_context, "home");
+  assert.equal(calls[1].body.visit_seq, 1);
+});
+
+test("恢复采集会重新观察原地卡片，并丢弃暂停前的未发曝光", async () => {
+  const { sandbox, calls, appear, advance, checkpoint, observed, setPaused } = buildEnv({ sendResults: [{ ok: true }] });
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  __testSetExtractor(EXTRACTOR);
+  collector.scan();
+  appear();
+  advance(500);
+  checkpoint();
+  setPaused(true);
+  advance(6000);
+  await collector.flush();
+  assert.equal(calls.length, 0);
+
+  setPaused(false);
+  assert.equal(observed(), 2);
+  appear();
+  advance(500);
+  checkpoint();
+  await collector.flush();
+  assert.deepEqual(Array.from(calls[0].body.events, (event) => event.visible_ms), [500]);
+});
+
+test("服务端暂停时丢弃的批次，恢复后仍发送卡片元数据", async () => {
+  const { sandbox, calls } = buildEnv({ sendResults: [{ ok: true, data: { paused: true } }, { ok: true }] });
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  __testSetExtractor(EXTRACTOR);
+  collector.scan();
+  await collector.flush();
+  assert.equal(collector.getState().sent, 0);
+  await collector.flush();
+  assert.equal(calls[1].body.items.length, 1);
 });

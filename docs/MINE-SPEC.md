@@ -16,7 +16,7 @@
 | 数据库 | **独立文件** `<dataDir>/mine.db`，不碰主库的任何表 |
 | 路由 | 独立前缀 `/api/mine/*`，在 `main.js` 里用一层分派；`app.js` **一行未改** |
 | 扩展 | 同一个 content script 世界；新增两个脚本，`manifest.json` 里排在 `capture.js` 之前 |
-| UI | 同一个悬浮球、同一个抽屉；`aw-head` 里多一条 tab 条，默认停在「画像」 |
+| UI | 同一个悬浮球、同一个抽屉；`aw-head` 里多一条 tab 条，默认停在「画像」；多视角随画像页签显示，返回画像时恢复滚动位置 |
 | LLM | 不自己发请求，复用 `src/server/ai.js` 的唯一出口（`ai.rawChat`） |
 | 外部请求 | mine 不发起任何外部请求：类目只来自页面信息与标题推断（不调平台内部接口） |
 | 失败隔离 | 任何异常都被挡在 `/api/mine/*` 内；mine 初始化失败时主模块照常启动 |
@@ -109,9 +109,9 @@ mine-panel.js 渲染：观察条件 / 一句话 / A 这次我看了什么 / B �
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/api/mine/ingest` | 收观测（items + events） |
+| POST | `/api/mine/ingest` | 接收观测（items + events），可附带本批事件的 `visit_seq` |
 | GET | `/api/mine/profile` | 出可直接渲染的 profile |
-| GET | `/api/mine/status` | 计数、补全状态、AI 状态、分类表 |
+| GET | `/api/mine/status` | 计数、AI 状态、分类表 |
 | POST | `/api/mine/walkthrough` | 写入界面结构五项（人工走查一次） |
 | POST | `/api/mine/ai` | 开关 AI 改写（默认关） |
 | POST | `/api/mine/reset` | 清本次 run（需 `{confirm:true}`），保留内容元数据 |
@@ -123,8 +123,8 @@ mine-panel.js 渲染：观察条件 / 一句话 / A 这次我看了什么 / B �
 
 | 概念 | 实现 |
 |---|---|
-| **曝光** | 可见面积 ≥50% ∧ 连续可见 ≥300ms，按 `(run, session, bvid, entry_index)` 去重 |
-| **注视** | 曝光 ∧ ≥1s ∧ 前台 ∧ **指针落在该卡上**；指针不在任何卡上时退化为"≥3s 可见" |
+| **曝光** | 可见面积 ≥50% ∧ 连续可见 ≥300ms，按 `(run, session, page_context, visit_seq, bvid, entry_index)` 去重，事件跨页或重试保留原访问；旧客户端可省略 `visit_seq` |
+| **注视** | 曝光 ∧ 连续达标 ≥1s ∧ 前台 ∧ **卡片被指针悬停或指针在卡片上** |
 | **曝光可重复结算** | 卡片一直挂在视口里时每 4s 上报一次累计停留，服务端 upsert 取最大值 → 不重复计数 |
 | **平台侧用曝光、用户侧用注视** | `P.*` 用 impression；`U.*`（注意力）用 gazed，按可见时长加权 |
 | **类别三来源** | `query`（分区号，B）/ `inferred`（标题推断，C）/ `unknown`；界面显示"归类率"，推断占比 >40% 时额外说明 |
@@ -145,8 +145,8 @@ mine-panel.js 渲染：观察条件 / 一句话 / A 这次我看了什么 / B �
 | `video_related` 视频页相关推荐 | 你点开一条之后平台追加的 | 单独计数，不进主分布；≥5 条时出一句"另外在视频页的相关推荐里看到 N 条，单独计数、不计入上面的分布" |
 | `search` 搜索结果 | 你主动搜的 | 只计数 |
 
-- 退化规则：只刷了视频页时，`main_context` 退化为曝光最多的上下文，并在口径说明里写明。
-- 用户侧（注意力）仍统计全部上下文；但对比句 `dist_diff` 用与平台侧同口径的那份（`attentionMain`）。
+- 退化规则：优先使用首页，只有相关推荐时用相关推荐独立计算。两类都没有时，`main_context` 为 `null`，显示推荐样本不足。
+- 推荐曝光和注意力只统计推荐上下文，对比句 `dist_diff` 使用与平台侧相同的上下文。搜索结果另记为 `samples.search_impressions`，搜索次数保留在 `samples.searches`。
 - 原因：混算会抬高熵、虚高重复率与 UP 集中度，并把"你自己的选择"算成"平台喂你"。
 
 详见工作区 `counter/09_页面上下文口径.md`。

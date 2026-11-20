@@ -125,6 +125,17 @@ test("ingest：缺 session_id 抛错；重复事件被去重", () => {
   assert.deepEqual(a.events.map((e) => e.event_id), b.events.map((e) => e.event_id), "同一批数据事件 id 必须稳定");
 });
 
+test("同批结算保留最长可见时长和注视记录", () => {
+  const { classifier } = loadMineConfig();
+  const bvid = makeItems(1)[0].bvid;
+  const base = { kind: "impression", bvid, at: T0, visible_ms: 300, gazed: false };
+  const body = { session_id: "s", visit_seq: 1, events: [base, { ...base, visible_ms: 1500, gazed: true }] };
+  const { events } = normalizeIngest(body, { classifier, runId: "r", now: T0 });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].visible_ms, 1500);
+  assert.equal(events[0].gazed, 1);
+});
+
 test("llm 数字闭包：输入里没有的数字必须判不合格", () => {
   const allowed = [0.62, 187, 41];
   assert.ok(digitsClosed("这次 62% 是游戏", allowed));
@@ -284,8 +295,12 @@ test("P1-3 曝光去重键带页面上下文：同会话同视频在首页与相
     await post(base, "/api/mine/ingest", home);
     await post(base, "/api/mine/ingest", rel);
 
+    const revisit = { ...home, visit_seq: 2 };
+    await post(base, "/api/mine/ingest", revisit);
+    await post(base, "/api/mine/ingest", revisit);
+
     const st = await get(base, "/api/mine/status");
-    assert.equal(st.json.counts.events, 2, "两次不同来源的曝光都应留下，实际：" + st.json.counts.events);
+    assert.equal(st.json.counts.events, 3, "跨上下文或新访问应各算一次，重试不重复计数");
   } finally {
     await close();
     mine.close();
