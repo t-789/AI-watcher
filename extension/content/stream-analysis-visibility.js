@@ -11,7 +11,7 @@
 //   · 只有 ratio ≥ threshold 的时间段才计入 visibleMs；曝光和注视门槛按最长连续达标时长判断
 
 (() => {
-  const NS = (globalThis.__mineVisibility = globalThis.__mineVisibility || {});
+  const NS = (globalThis.__streamAnalysisVisibility = globalThis.__streamAnalysisVisibility || {});
 
   function createState() {
     return {

@@ -2,7 +2,7 @@
 // 只做校验与整形，不做判断（判断在 core）。
 
 import { createHash } from "node:crypto";
-import { parsePublishTime } from "../../core/mine/pubdate.js";
+import { parsePublishTime } from "../../core/stream-analysis/pubdate.js";
 
 const BVID = /^BV[0-9A-Za-z]{10,}$/;
 const MAX_ITEMS = 200;

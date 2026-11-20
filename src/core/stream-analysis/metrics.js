@@ -1,5 +1,5 @@
 // mine 指标层：把归一化后的事件/内容算成"可出句子的量"。
-// 属 src/core/mine：纯函数。now / cfg 全部由参数传入。
+// 属 src/core/stream-analysis：纯函数。now / cfg 全部由参数传入。
 //
 // 三组指标对应三块界面（counter/07 §4）：
 //   A 这次我看了什么   —— 曝光、注视、停留、会话、节奏

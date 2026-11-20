@@ -8,8 +8,8 @@
 
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { createMineStore } from "./store.js";
-import { loadMineConfig, checkMineConfig } from "./config.js";
+import { createStreamAnalysisStore } from "./store.js";
+import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./config.js";
 import { normalizeIngest, IngestError } from "./ingest.js";
 import { createProfileService } from "./profile.js";
 import { createLlmJoin } from "./llm-join.js";
@@ -61,9 +61,9 @@ async function readJSON(req) {
  *   now       时间函数（测试用）
  *   configDir 覆盖配置目录（测试用）
  */
-export function createMine(opts = {}) {
+export function createStreamAnalysis(opts = {}) {
   const dataDir = opts.dataDir;
-  if (!dataDir) throw new TypeError("createMine requires dataDir");
+  if (!dataDir) throw new TypeError("createStreamAnalysis requires dataDir");
   const log = opts.log ?? (() => {});
   const now = opts.now ?? (() => Date.now());
   // P1-1：主模块的暂停状态（store.config.paused）。暂停期间 mine 一律不写库。
@@ -72,12 +72,12 @@ export function createMine(opts = {}) {
 
   let loaded;
   try {
-    loaded = loadMineConfig(opts.configDir);
+    loaded = loadStreamAnalysisConfig(opts.configDir);
   } catch (e) {
     log("[mine] 配置装载失败，mine 模块不启用：" + (e && e.message));
     return null;
   }
-  const problems = checkMineConfig(loaded);
+  const problems = checkStreamAnalysisConfig(loaded);
   if (problems.length) {
     log("[mine] 配置有问题，mine 模块不启用：" + problems.join("；"));
     return null;
@@ -85,7 +85,7 @@ export function createMine(opts = {}) {
 
   let store;
   try {
-    store = createMineStore(join(dataDir, "mine.db"));
+    store = createStreamAnalysisStore(join(dataDir, "mine.db"));
   } catch (e) {
     log("[mine] 存储打开失败，mine 模块不启用：" + (e && e.message));
     return null;
@@ -326,4 +326,4 @@ export function createMine(opts = {}) {
   return { handle, matches, close, resetAll, runId, status: () => store.stats(), store, cfg: loaded.cfg };
 }
 
-export const MINE_PREFIX = PREFIX;
+export const STREAM_ANALYSIS_PREFIX = PREFIX;

@@ -10,7 +10,7 @@ import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
 import { createSearch, createSearchChain, createSourceLinkChecker } from "./search.js";
 import { createClock } from "./clock.js";
-import { createMine } from "./mine/index.js";
+import { createStreamAnalysis } from "./stream-analysis/index.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -119,15 +119,15 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     windowDays: constants.WINDOW_DAYS,
   });
 
-  // ---- mine 模块（我们新增）：独立库、独立路由前缀，任何失败都不影响主模块 ----
+  // ---- 推荐流分析：独立库、独立路由前缀，任何失败都不影响主模块 ----
   // 启动日志必须正好 5 行（tests/server/seed.test.js 锁住），所以成功时不打印，
   // 只有初始化失败才打一行警告（那种情况下主模块照常起，日志行数问题也就不重要了）。
-  let mine = null;
+  let streamAnalysis = null;
   try {
-    mine = createMine({
+    streamAnalysis = createStreamAnalysis({
       dataDir: dir,
       ai,
-      // P1-1：暂停状态来自主模块的 store.config.paused，暂停期间 mine 一律不写库
+      // P1-1：暂停状态来自主模块的 store.config.paused，暂停期间推荐流分析停止写入
       isPaused: () => {
         try {
           return store.getConfig("paused") === "true";
@@ -139,20 +139,20 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       now: () => clock.now(),
     });
   } catch (e) {
-    console.error("[mine] 初始化失败，主模块照常运行：" + (e && e.message));
-    mine = null;
+    console.error("[推荐流分析] 初始化失败，主模块照常运行：" + (e && e.message));
+    streamAnalysis = null;
   }
-  // 只有 /api/mine/* 走 mine，其余原样交给主模块的 app
+  // 只有 /api/mine/* 走 streamAnalysis，其余原样交给主模块的 app
   const handler = (req, res) => {
-    if (mine && mine.matches(req.url)) {
-      mine.handle(req, res);
+    if (streamAnalysis && streamAnalysis.matches(req.url)) {
+      streamAnalysis.handle(req, res);
       return;
     }
-    // P1-1：「清空数据」必须同时清掉 mine 的库。主模块的 /api/reset 成功后同步清，
+    // P1-1：「清空数据」必须同时清掉推荐流分析的数据。主模块的 /api/reset 成功后同步清，
     // 这样两个库不会出现"一个空、一个还有"的状态。
-    if (mine && String(req.url || "").split("?")[0].replace(/\/+$/, "") === "/api/reset") {
+    if (streamAnalysis && String(req.url || "").split("?")[0].replace(/\/+$/, "") === "/api/reset") {
       res.on("finish", () => {
-        if (res.statusCode === 200) mine.resetAll();
+        if (res.statusCode === 200) streamAnalysis.resetAll();
       });
     }
     app(req, res);
@@ -173,7 +173,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
 
   const shutdown = () => {
     server.close(() => {
-      if (mine) mine.close();
+      if (streamAnalysis) streamAnalysis.close();
       store.close();
       process.exit(0);
     });

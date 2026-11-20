@@ -1,5 +1,5 @@
 // mine 核心入口：把事件与内容组装成"可以直接渲染的 profile"。
-// 属 src/core/mine：纯函数（不读文件、不读时钟、不联网、不写 console）。
+// 属 src/core/stream-analysis：纯函数（不读文件、不读时钟、不联网、不写 console）。
 //
 // 分层（counter/07 §2）：
 //   指标 metrics → 情形 situation → 句子 wording → 故事 story
@@ -82,7 +82,7 @@ function windowSkipRate(rows, cfg) {
  *   cfg          thresholds.json 内容（合并 window 后）
  *   walkthrough  界面结构五项走查结果（可空）
  */
-export function buildMineProfile(input) {
+export function buildStreamAnalysisProfile(input) {
   const cfg = input.cfg ?? {};
   const K = cfg.categoryCount ?? 12;
   const run = input.run ?? { runId: null, startedAt: null, now: null };

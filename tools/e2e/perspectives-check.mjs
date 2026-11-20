@@ -44,10 +44,10 @@ const server = createServer((req, res) => {
   const file = {
     "/overlay.js": "overlay.js",
     "/perspectives.js": "perspectives-panel.js",
-    "/mine-panel.js": "mine-panel.js",
+    "/stream-analysis-panel.js": "stream-analysis-panel.js",
   }[req.url];
   res.setHeader("content-type", file ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8");
-  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/mine-panel.js"></script><script src="/overlay.js"></script><script src="/perspectives.js"></script></body></html>`);
+  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/stream-analysis-panel.js"></script><script src="/overlay.js"></script><script src="/perspectives.js"></script></body></html>`);
 });
 let browser;
 try {
@@ -79,12 +79,12 @@ try {
   const tabs = await page.evaluate(() => {
     const shadow = document.getElementById("ai-watcher-host").shadowRoot;
     const profile = shadow.querySelector('[data-role="profilePane"]');
-    const analysis = shadow.querySelector('[data-role="bodyMine"]');
+    const analysis = shadow.querySelector('[data-role="analysisPane"]');
     const perspectives = shadow.querySelector(".aw-persp");
     profile.style.maxHeight = "160px";
     profile.scrollTop = 100;
     const scroll = profile.scrollTop;
-    shadow.querySelector('[data-tab="mine"]').click();
+    shadow.querySelector('[data-tab="analysis"]').click();
     const analysisVisible = analysis.getClientRects().length > 0;
     const perspectivesHidden = perspectives.getClientRects().length === 0;
     shadow.querySelector('[data-tab="profile"]').click();

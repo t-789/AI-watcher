@@ -88,7 +88,7 @@ const ITEM_COLUMNS = [
   "cat_conf", "taxonomy_version", "status", "first_seen", "last_seen", "enriched_at",
 ];
 
-export function createMineStore(file) {
+export function createStreamAnalysisStore(file) {
   mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL");

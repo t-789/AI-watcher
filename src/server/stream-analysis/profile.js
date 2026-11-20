@@ -1,7 +1,7 @@
 // mine profile 装配：从库里取出本次运行的数据，交给 core 生成可渲染的 profile。
 // 这一层只做 I/O 与可选 AI 改写；所有判断都在 core。
 
-import { buildMineProfile } from "../../core/mine/index.js";
+import { buildStreamAnalysisProfile } from "../../core/stream-analysis/index.js";
 
 /** 把 DB 行整形回 core 认识的形状（is_ad 是 0/1，core 用真值判断）。 */
 function itemRowToInput(row) {
@@ -47,7 +47,7 @@ export function createProfileService({ store, cfg, configHash, taxonomyVersion, 
       now: now(),
     };
 
-    const profile = buildMineProfile({
+    const profile = buildStreamAnalysisProfile({
       items,
       impressions,
       opens,

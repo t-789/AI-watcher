@@ -1,7 +1,7 @@
 {
   "version": 1,
   "meta": {
-    "note": "mine 模块的时间与采样口径；与主模块 window.yaml 的对应关系在 docs/MINE-SPEC.md。",
+    "note": "推荐流分析的时间与采样口径见 docs/STREAM-ANALYSIS-SPEC.md。",
     "design_source": "工作区 config/window.yaml + counter/02_本次版本口径与字段规格.md §3/§4"
   },
   "session": {

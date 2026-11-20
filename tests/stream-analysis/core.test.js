@@ -4,21 +4,21 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildMineProfile } from "../../src/core/mine/index.js";
-import { createClassifier, knownRate } from "../../src/core/mine/category.js";
-import { normalizedEntropy, median, quantile, hhi, variationDistance, toDistribution } from "../../src/core/mine/metrics.js";
-import { describeSituation, sampleLevel, knownLevel } from "../../src/core/mine/situation.js";
-import { buildSentences, sentenceKeys, EMPTY_SENTENCE } from "../../src/core/mine/wording.js";
-import { pickStory, storyIds } from "../../src/core/mine/story.js";
-import { pct, secs, mins, entropy as fmtEntropy, clip } from "../../src/core/mine/format.js";
+import { buildStreamAnalysisProfile } from "../../src/core/stream-analysis/index.js";
+import { createClassifier, knownRate } from "../../src/core/stream-analysis/category.js";
+import { normalizedEntropy, median, quantile, hhi, variationDistance, toDistribution } from "../../src/core/stream-analysis/metrics.js";
+import { describeSituation, sampleLevel, knownLevel } from "../../src/core/stream-analysis/situation.js";
+import { buildSentences, sentenceKeys, EMPTY_SENTENCE } from "../../src/core/stream-analysis/wording.js";
+import { pickStory, storyIds } from "../../src/core/stream-analysis/story.js";
+import { pct, secs, mins, entropy as fmtEntropy, clip } from "../../src/core/stream-analysis/format.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 
-const category = readJSON("config/mine/category.json");
-const thresholds = readJSON("config/mine/thresholds.json");
-const windowCfg = readJSON("config/mine/window.json");
+const category = readJSON("config/stream-analysis/category.json");
+const thresholds = readJSON("config/stream-analysis/thresholds.json");
+const windowCfg = readJSON("config/stream-analysis/window.json");
 const cfg = { ...thresholds, window: windowCfg.decision_window, categoryCount: category.count };
 
 // ---------- 造数据的小工具 ----------
@@ -65,7 +65,7 @@ function makeImpressions(items, opts = {}) {
 }
 
 function profileOf({ items, impressions, opens = [], plays = [], run, walkthrough = null }) {
-  return buildMineProfile({
+  return buildStreamAnalysisProfile({
     items,
     impressions,
     opens,

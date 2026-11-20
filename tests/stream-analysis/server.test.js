@@ -5,11 +5,11 @@ import { mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createMine } from "../../src/server/mine/index.js";
-import { normalizeIngest, bvidOf } from "../../src/server/mine/ingest.js";
-import { loadMineConfig, checkMineConfig } from "../../src/server/mine/config.js";
-import { digitsClosed, createLlmJoin } from "../../src/server/mine/llm-join.js";
-import { parsePublishTime } from "../../src/core/mine/pubdate.js";
+import { createStreamAnalysis } from "../../src/server/stream-analysis/index.js";
+import { normalizeIngest, bvidOf } from "../../src/server/stream-analysis/ingest.js";
+import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "../../src/server/stream-analysis/config.js";
+import { digitsClosed, createLlmJoin } from "../../src/server/stream-analysis/llm-join.js";
+import { parsePublishTime } from "../../src/core/stream-analysis/pubdate.js";
 
 const T0 = 1794900000000;
 const MIN = 60000;
@@ -114,8 +114,8 @@ test("ingest：bvid 从 URL 里也能取出来，非法则丢", () => {
 });
 
 test("ingest：缺 session_id 抛错；重复事件被去重", () => {
-  const loaded = loadMineConfig();
-  assert.equal(checkMineConfig(loaded).length, 0);
+  const loaded = loadStreamAnalysisConfig();
+  assert.equal(checkStreamAnalysisConfig(loaded).length, 0);
   const ctx = { runId: "r1", now: T0, classifier: loaded.classifier, taxonomyVersion: 2 };
   assert.throws(() => normalizeIngest({}, ctx), /session_id/);
   const payload = makePayload(makeItems(3));
@@ -126,7 +126,7 @@ test("ingest：缺 session_id 抛错；重复事件被去重", () => {
 });
 
 test("同批结算保留最长可见时长和注视记录", () => {
-  const { classifier } = loadMineConfig();
+  const { classifier } = loadStreamAnalysisConfig();
   const bvid = makeItems(1)[0].bvid;
   const base = { kind: "impression", bvid, at: T0, visible_ms: 300, gazed: false };
   const body = { session_id: "s", visit_seq: 1, events: [base, { ...base, visible_ms: 1500, gazed: true }] };
@@ -148,8 +148,8 @@ test("llm 数字闭包：输入里没有的数字必须判不合格", () => {
 
 test("端到端：上报 → profile 出句子 → 状态/导出/重置", async () => {
   const dir = tempDir("e2e");
-  const mine = createMine({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
-  assert.ok(mine, "createMine 应当成功");
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  assert.ok(mine, "createStreamAnalysis 应当成功");
   const { base, close } = await start(mine);
   try {
     const items = makeItems(120);
@@ -204,7 +204,7 @@ test("端到端：上报 → profile 出句子 → 状态/导出/重置", async 
 
 test("隔离：mine 只写 mine.db，不创建主模块的 aiwatcher.db", async () => {
   const dir = tempDir("iso");
-  const mine = createMine({ dataDir: dir, now: () => T0, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0, fetchImpl: async () => ({ ok: false, status: 404 }) });
   const { base, close } = await start(mine);
   try {
     await post(base, "/api/mine/ingest", makePayload(makeItems(10)));
@@ -220,7 +220,7 @@ test("隔离：mine 只写 mine.db，不创建主模块的 aiwatcher.db", async 
 
 test("走查：写入界面五项后 profile 出现 structure_steps", async () => {
   const dir = tempDir("walk");
-  const mine = createMine({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
   const { base, close } = await start(mine);
   try {
     await post(base, "/api/mine/ingest", makePayload(makeItems(60)));
@@ -239,7 +239,7 @@ test("走查：写入界面五项后 profile 出现 structure_steps", async () =
 
 test("容错：坏 JSON / 未知路径 / 非法 page_context 都不 500", async () => {
   const dir = tempDir("err");
-  const mine = createMine({ dataDir: dir, now: () => T0, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0, fetchImpl: async () => ({ ok: false, status: 404 }) });
   const { base, close } = await start(mine);
   try {
     const badJson = await fetch(base + "/api/mine/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: "{oops" });
@@ -260,7 +260,7 @@ test("容错：坏 JSON / 未知路径 / 非法 page_context 都不 500", async 
 
 test("AI：默认关闭；开启但无 key 仍然降级为模板段", async () => {
   const dir = tempDir("ai");
-  const mine = createMine({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
   const { base, close } = await start(mine);
   const saved = process.env.DEEPSEEK_API_KEY;
   delete process.env.DEEPSEEK_API_KEY;
@@ -284,7 +284,7 @@ test("AI：默认关闭；开启但无 key 仍然降级为模板段", async () =
 
 test("P1-3 曝光去重键带页面上下文：同会话同视频在首页与相关推荐各算一次", async () => {
   const dir = tempDir("ctx-key");
-  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {} });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0, log: () => {} });
   const { base, close } = await start(mine);
   try {
     const items = makeItems(1);
@@ -311,7 +311,7 @@ test("P1-3 曝光去重键带页面上下文：同会话同视频在首页与相
 test("P1-1 暂停采集：暂停期间 ingest 一律不写库", async () => {
   const dir = tempDir("paused");
   let paused = true;
-  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {}, isPaused: () => paused });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0, log: () => {}, isPaused: () => paused });
   const { base, close } = await start(mine);
   try {
     const res = await post(base, "/api/mine/ingest", makePayload(makeItems(5)));
@@ -334,7 +334,7 @@ test("P1-1 暂停采集：暂停期间 ingest 一律不写库", async () => {
 
 test("P1-1 清空数据：resetAll 会把分析库一起清掉", async () => {
   const dir = tempDir("reset-all");
-  const mine = createMine({ dataDir: dir, now: () => T0, log: () => {} });
+  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0, log: () => {} });
   const { base, close } = await start(mine);
   try {
     await post(base, "/api/mine/ingest", makePayload(makeItems(8)));

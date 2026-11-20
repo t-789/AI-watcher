@@ -10,12 +10,12 @@ import vm from "node:vm";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const VIS = readFileSync(join(ROOT, "extension/content/visibility.js"), "utf8");
-const COL = readFileSync(join(ROOT, "extension/content/mine-collect.js"), "utf8");
+const VIS = readFileSync(join(ROOT, "extension/content/stream-analysis-visibility.js"), "utf8");
+const COL = readFileSync(join(ROOT, "extension/content/stream-analysis-collect.js"), "utf8");
 
 function fakeCard(bvid) {
   const el = {
-    __mineBvid: bvid,
+    __streamAnalysisBvid: bvid,
     className: "bili-video-card",
     textContent: "标题 " + bvid,
     getAttribute: () => "",
@@ -109,7 +109,7 @@ test("P2-1：上报失败时卡片元数据必须重发，不能只重发事件"
   const { sandbox, calls } = buildEnv({
     sendResults: [{ ok: false, error: { message: "网络断了" } }, { ok: true, data: {} }],
   });
-  const N = sandbox.__aiWatcherMine;
+  const N = sandbox.__aiWatcherStreamAnalysis;
   N.__testSetExtractor(EXTRACTOR);
   N.collector.scan();
 
@@ -134,7 +134,7 @@ test("P2-1：成功响应后才标记已发送，失败不标记", async () => {
       { ok: true, data: {} },
     ],
   });
-  const N = sandbox.__aiWatcherMine;
+  const N = sandbox.__aiWatcherStreamAnalysis;
   N.__testSetExtractor(EXTRACTOR);
   N.collector.scan();
 
@@ -150,7 +150,7 @@ test("跨页后首页曝光保留原上下文和访问序号，失败时原样�
   const { sandbox, calls, appear, advance } = buildEnv({
     sendResults: [{ ok: false }, { ok: true }],
   });
-  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherStreamAnalysis;
   __testSetExtractor(EXTRACTOR);
   collector.scan();
   appear();
@@ -172,7 +172,7 @@ test("跨页后首页曝光保留原上下文和访问序号，失败时原样�
 
 test("恢复采集会重新观察原地卡片，并丢弃暂停前的未发曝光", async () => {
   const { sandbox, calls, appear, advance, checkpoint, observed, setPaused } = buildEnv({ sendResults: [{ ok: true }] });
-  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherStreamAnalysis;
   __testSetExtractor(EXTRACTOR);
   collector.scan();
   appear();
@@ -194,7 +194,7 @@ test("恢复采集会重新观察原地卡片，并丢弃暂停前的未发曝�
 
 test("服务端暂停时丢弃的批次，恢复后仍发送卡片元数据", async () => {
   const { sandbox, calls } = buildEnv({ sendResults: [{ ok: true, data: { paused: true } }, { ok: true }] });
-  const { collector, __testSetExtractor } = sandbox.__aiWatcherMine;
+  const { collector, __testSetExtractor } = sandbox.__aiWatcherStreamAnalysis;
   __testSetExtractor(EXTRACTOR);
   collector.scan();
   await collector.flush();

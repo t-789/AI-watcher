@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildMineProfile } from "../../src/core/mine/index.js";
-import { sentenceKeys } from "../../src/core/mine/wording.js";
-import { storyIds } from "../../src/core/mine/story.js";
+import { buildStreamAnalysisProfile } from "../../src/core/stream-analysis/index.js";
+import { sentenceKeys } from "../../src/core/stream-analysis/wording.js";
+import { storyIds } from "../../src/core/stream-analysis/story.js";
 
 // 覆盖率测试：每个句子模板、每个摘要故事都必须至少能被一种"情形"触发。
 // 对应"直接一部分永远不触发不太好"——它保证没有死模板。
@@ -14,9 +14,9 @@ import { storyIds } from "../../src/core/mine/story.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-const category = readJSON("config/mine/category.json");
-const thresholds = readJSON("config/mine/thresholds.json");
-const windowCfg = readJSON("config/mine/window.json");
+const category = readJSON("config/stream-analysis/category.json");
+const thresholds = readJSON("config/stream-analysis/thresholds.json");
+const windowCfg = readJSON("config/stream-analysis/window.json");
 const cfg = { ...thresholds, window: windowCfg.decision_window, categoryCount: category.count };
 
 const T0 = 1794900000000;
@@ -58,7 +58,7 @@ function impressions(count, opts = {}) {
 }
 
 function run(scenario) {
-  return buildMineProfile({
+  return buildStreamAnalysisProfile({
     items: scenario.items ?? [],
     impressions: scenario.impressions ?? [],
     opens: scenario.opens ?? [],

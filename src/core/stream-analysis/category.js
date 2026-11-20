@@ -1,5 +1,5 @@
 // 12 类归并：平台分区号（tid / tid_v2）→ 我们自己的分类尺子。
-// 属 src/core/mine：纯函数；配置通过参数传入，不读文件。
+// 属 src/core/stream-analysis：纯函数；配置通过参数传入，不读文件。
 //
 // 口径（counter/00 C-6、counter/01 §1.5）：
 //   1. 主键是平台稳定的数字 tid；tname 只作回退（实测 view 接口 tname 常为空）。

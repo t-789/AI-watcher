@@ -4,7 +4,7 @@
 //   · 基础字段复用 src/adapters/bilibili/extract.js（不维护第二份抽取规则）
 //   · 额外只读两样他的抽取器没有的：发布时间文本、广告标记
 //   · 会话身份复用 globalThis.__aiWatcher.getState() 的 sessionId，访问序号由本采集器管理
-//   · 可见性计时复用 content/visibility.js（纯状态机，可单测）
+//   · 可见性计时复用 content/stream-analysis-visibility.js（纯状态机，可单测）
 //   · 暂停状态复用主模块的 chrome.storage.local["aiwatcher_paused"]
 //
 // 口径（counter/02 §3）：
@@ -18,7 +18,7 @@
 
 (() => {
   if (window.top !== window) return; // 只在顶层文档采集
-  const NS = (globalThis.__aiWatcherMine = globalThis.__aiWatcherMine || {});
+  const NS = (globalThis.__aiWatcherStreamAnalysis = globalThis.__aiWatcherStreamAnalysis || {});
 
   const SCAN_MS = 1500;
   const FLUSH_MS = 2000;
@@ -36,7 +36,7 @@
     gazeMsMin: 1000,
   });
 
-  const V = globalThis.__mineVisibility;
+  const V = globalThis.__streamAnalysisVisibility;
 
   const state = {
     sessionId: null,
@@ -271,7 +271,7 @@
     if (state.paused || document.hidden || !V || location.href !== state.href) return;
     for (const entry of entries) {
       const el = entry.target;
-      const bvid = el.__mineBvid;
+      const bvid = el.__streamAnalysisBvid;
       const obs = state.observations.get(bvid);
       if (!obs || obs.el !== el) continue;
       const ts = Number.isFinite(entry.time) ? performance.timeOrigin + entry.time : visibilityNow();
@@ -373,7 +373,7 @@
         lastLeftAt: 0,
         rank: index + 1,
       });
-      el.__mineBvid = item.bvid;
+      el.__streamAnalysisBvid = item.bvid;
       try {
         observer.observe(el);
       } catch {
@@ -524,11 +524,11 @@
     const target = event && event.target;
     if (!target || typeof target.closest !== "function") return;
     const card = target.closest(".bili-video-card, .video-page-card-small, .feed-card");
-    if (!card || !card.__mineBvid) {
+    if (!card || !card.__streamAnalysisBvid) {
       state.pointerOnCard = false;
       return;
     }
-    const obs = state.observations.get(card.__mineBvid);
+    const obs = state.observations.get(card.__streamAnalysisBvid);
     state.pointerOnCard = true;
     state.anyHover = true;
     if (!obs) return;

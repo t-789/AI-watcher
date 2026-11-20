@@ -10,14 +10,14 @@ import vm from "node:vm";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const SRC = readFileSync(join(ROOT, "extension/content/visibility.js"), "utf8");
+const SRC = readFileSync(join(ROOT, "extension/content/stream-analysis-visibility.js"), "utf8");
 
 function load() {
   const sandbox = { globalThis: {} };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(SRC, sandbox);
-  return sandbox.__mineVisibility;
+  return sandbox.__streamAnalysisVisibility;
 }
 
 const V = load();

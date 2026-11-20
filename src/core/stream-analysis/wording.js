@@ -1,5 +1,5 @@
 // mine 句子层：32 条模板 + 闸门 + 互斥 + 排序 + 截断（counter/06 §3、counter/07 §4.5、counter/08 §4）。
-// 属 src/core/mine：纯函数。
+// 属 src/core/stream-analysis：纯函数。
 //
 // 六条硬规则（counter/07 §3.2）：
 //   1. 一句话只说一件事
