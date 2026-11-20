@@ -92,6 +92,8 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 服务端参数：`--port`、`--data-dir`、`--clock real|dataset`、`--replay`、`--seed`（配 `--replay`，灌进服务同款库）、`--append`、`--fixtures`。
 
+推送提交、打开或更新 PR 时，GitHub Actions 会在 Ubuntu 上用 Node.js 22 检查 JavaScript 语法，并运行 `npm run check`。项目源码由 Node.js 和 Chrome 直接加载，无需编译产物。检查结果可在仓库的 Actions 页面和 PR 的 Checks 页签中查看。[工作流配置](.github/workflows/ci.yml)
+
 ### 隔离验收与人工评测
 
 `acceptance`、`behavior-session`、`refresh-check` 和 `tests/ext/behavior-e2e.mjs` 默认使用 3790；核验静态页验收默认 3791。它们每次在 `ignore/temp/e2e-…/` 下生成全新的数据库目录、未登录 profile 和扩展副本，副本的后台地址及 manifest 权限同步改到测试端口。设置 `E2E_PORT=3795` 可换端口，`E2E_CDP_PORT` 可换调试端口；端口被占用会直接退出，不接管已有服务。原扩展仍连接真实环境 3789。

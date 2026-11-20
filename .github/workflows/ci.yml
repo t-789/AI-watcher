@@ -1,0 +1,32 @@
+name: 测试与语法检查
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node.js 22 检查
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 配置 Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: 检查 JavaScript 语法
+        run: |
+          find src extension scripts tools -type f \( -name '*.js' -o -name '*.mjs' \) \
+            -exec bash -e -c 'for file; do node --check "$file"; done' bash {} +
+
+      - name: 运行单测与扩展静态检查
+        run: npm run check
