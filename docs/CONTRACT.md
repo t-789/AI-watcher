@@ -536,3 +536,27 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 - `peek.verifications[].needs_reverification` 标记旧策略结论；面板显示「旧结果 · 待重新核验」。下次获准轮次直接恢复旧结论为候选，优先核前三条，剩余候选进入待办，避免新字幕进度已确认或选择器落选使旧结论一直残留。轮次 `selection.revalidation` 记录恢复数量；自动轮次的门槛、冷却和每日限额保持原有规则。
 - `transcript.chars/segments` 保留原始接收总量，新增 `deduplicated_chars/deduplicated_segments/duplicate_chars`；按同文且起点距代表段 ≤3 媒体秒合并，隔有其它字幕仍可合并，不同时间的重复台词保留。AI 准备层使用同一规则，合并帧的原始键一并确认；不删除或迁移数据库原始字幕。窗口/待处理字数仍按原始段计算，不能与去重字数相减推算进度。
 - `captureSummary` 接受已有版本 `2026-11-16.1` 与 `2026-11-18.1`，不再把新版采集标识写成 null。
+
+## 19. 多视角首版（2026-11-19，兼容增补）
+
+当前策略为 `perspectives-2026-11-19.3-auto`，自动和界面规则见 `PERSPECTIVES-AUTO-DESIGN.md`。事件识别/资料字段沿用下述事件版，不再要求用户按钮或展开专业区才运行。
+
+默认不启用；`PERSPECTIVES_ENABLED=1` 才在 main 装配服务，未注入时多视角路由返回 `{ok:true,enabled:false}`。不改 SCHEMA_VERSION、既有核验状态与接口含义。实现说明见 `src/features/perspectives/README.md`，设计依据见 `docs/PERSPECTIVES-V2-DESIGN.md`。
+
+- `POST /api/perspectives {content_id|url, scope?:"core"|"experts", run_id?, role_ids?, event_id?, claim_id?, with_expert?, force?, consumer_id?}`：显式启动，立即返回本轮快照。默认 core；with_expert=true 时核心完成后衔接一位专家，专家失败保留核心。experts 必须给匹配且有效、已有对应事件资料的核心 run_id，只扩展专业卡，不重新搜索；新字幕不妨碍对这份仍有效事件资料的评价。角色最多一类且必须来自固定注册表。event_id 选择事件，claim_id 仅作附加观点选择。未采集内容 404，角色/范围非法 400，核心资料不适用或过期 409，全局任务忙 429。采集暂停时不新建任务。
+- `POST /api/perspectives/auto {content_id|url,foreground,watched_s,role_id?,consumer_id?}`：独立自动门控。使用本次前端观看秒数与入库区间并集的较小值；默认12秒+60字，或20秒且明确标题的尝试门槛。后续100新字+60秒冷却；上下文不足新线索20秒可重试，故障至少退避120秒；每内容24小时最多6次，故障占次数。返回 automatic（state/scheduled/remaining/next_at/watched_s/chars）。预算和输入指纹在现有 config.perspectives_auto 中保存，最多最近200内容，reset一并清除。重复文字/重看不计新线索。
+- `GET /api/perspectives?content_id=...`（也支持 url）：严格只读；无轮次返回 idle，不抽观点、不检索。运行轮次给 stage/result_version；重启后孤立 running 显示 interrupted。附固定角色列表和 stale；旧结果有片段范围，不冒充新材料分析。
+- `POST /api/perspectives/cancel {content_id|url,run_id?,consumer_id?}`：幂等释放本消费者，最后消费者离开才取消共享任务；不取消核验在途请求。未指定 consumer_id 的直接调用视为 manual。
+- `POST /api/perspectives/feedback {content_id|url,run_id,kind,role_id?}`：校验轮次归属和角色，kind 为 wrong_quote / already_explained / irrelevant / unsupported / less_role；不自动修改全局判断门槛。
+
+只读快照增补 fallback（视频标题、最新片段、进度、固定阅读问题、视频材料说明）、recommended_role、必要时 previous_result（仅作旧资料保留），角色列表带 version/questions；GET 返回 paused。轮次增补 trigger、core_elapsed_ms 和有界 expert_cache。expert_cards 一次最多一张，切回已生成角色复用同轮次同版本缓存；前端只展示所选一位。没有事件时的框架问题不叫专家评价，不添加未知事实。
+
+结果字段包括 run_id、content_id、input_hash、policy_version、status、stage、core_status、expert_status、eligibility、assessment、summary、claim/claims、angles、evidence、expert_cards、related_picks、observed、checked_at、reason_codes、thresholds_used、role_ids、model、requests、result_version、created_at/updated_at；模型请求的逻辑次数为 requests.model_calls，实际发起次数为 requests.model。
+
+事件版策略 `perspectives-2026-11-19.2-event` 增补 `event/events`（主体、原文定位、查询、限定、input_basis）、`context`（kind/status/text/evidence/at）、`coverage`（covered/missing/search_complete）、`open_questions`、`requested_event_id` 和可选 `claim_assessment`。`assessment=event_context` 表示已有对应事件的补充资料；不是完整性或真假判断。context.kind=background/timeline/stakeholders/response/impact；status=reported/party_statement/disputed/general_context，text 为来源逐字引文；at 仅取引文中的明确发生日期。标题/简介只定位主题，metadata_only 会向用户披露；通用背景不算已覆盖事件维度。专业卡增补 evaluation（text/basis_fact_indices/value_premises/assumptions），有效评价必须绑定本卡事实并通过整卡复核。原 limited_scope 只在 claim_assessment 表示对具体原句的附加提示，不与 verify 档位混用。只有背景或检索失败时降级，有可用事件资料则可部分完成。事件版完整口径见 `docs/PERSPECTIVES-EVENT-DESIGN.md`。
+
+新增 `perspective_runs(run_id,content_id,updated_at,record)` 与 `perspective_feedback(id,content_id,run_id,at,record)`，主库同连接。轮次每视频最多 12、全局最多 1000，反馈最多 1000；reset 清空，export/replay 支持 perspective_run / perspective_feedback 行。证据快照随轮次保存，底层检索缓存复用而非另开数据库。
+
+启用时模型网络共享并发为 2，多视角最多占 1；关闭时原 AI 调度不变。核心 20 秒、专业 25 秒期限含等待；检索最多三个实际请求（含备用）。search 增补可选 maxCacheAgeMs / isolationKey，原调用默认规则保持；读取缓存真实 fetched_at，不把旧来源改标为本轮新检索。
+
+本次模块及直接请求分派测试不代表真实 HTTP/浏览器验收。当前环境端口权限阻断了完整测试，真实模型的准确性与延迟仍待评测。

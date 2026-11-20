@@ -185,11 +185,14 @@ export function createSearch(options = {}) {
 
     const key = sha1(provider + "|" + query);
     const hit = cache.get(key);
-    if (hit && now() - hit.at < limits.cacheTtlMs) {
+    const maxCacheAge = Number.isFinite(options.maxCacheAgeMs) ? Math.max(0, Math.min(limits.cacheTtlMs, options.maxCacheAgeMs)) : limits.cacheTtlMs;
+    if (hit && now() - hit.at >= 0 && now() - hit.at < maxCacheAge) {
       counters.cache_hits += 1;
       return { ...base, ok: true, results: hit.results, notes: { from_cache: true, fetched_at: hit.at, requests: 0, cache_hits: 1 } };
     }
-    if (inflight.has(key)) return inflight.get(key);
+    // 独占取消的消费者不加入核验的共享在途请求；持久检索缓存仍复用。
+    const inflightKey = options.isolationKey ? key + "|" + options.isolationKey : key;
+    if (inflight.has(inflightKey)) return inflight.get(inflightKey);
 
     const job = (async () => {
       const run = tail.then(() => runLive(query, cancel));
@@ -209,8 +212,8 @@ export function createSearch(options = {}) {
         results: processed.results,
         notes: { from_cache: false, fetched_at: now(), unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList(), requests: live.requests ?? 1 },
       };
-    })().finally(() => inflight.delete(key));
-    inflight.set(key, job);
+    })().finally(() => inflight.delete(inflightKey));
+    inflight.set(inflightKey, job);
     return job;
   }
 
@@ -272,7 +275,7 @@ export function createSearchChain(providers) {
         attempts.push({ provider: p.provider, ok: false, reason: "cancelled", results: 0, requests: 0 });
         break;
       }
-      const out = await p.search(query, { signal: cancel });
+      const out = await p.search(query, { signal: cancel, maxCacheAgeMs: options.maxCacheAgeMs, isolationKey: options.isolationKey });
       const used = Number.isFinite(out.notes?.requests) ? out.notes.requests : out.notes?.from_cache ? 0 : 1;
       spent += used;
       attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true, requests: used });

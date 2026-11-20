@@ -70,6 +70,14 @@ const routes = {
   reset: () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
+  perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
+  perspectivesAuto: (msg) => request("/api/perspectives/auto", { method: "POST", body: JSON.stringify({ url: msg.url || "",
+    foreground: msg.foreground === true, watched_s: msg.watched_s, role_id: msg.role_id, consumer_id: msg.consumer_id }) }),
+  perspectivesStart: (msg) => request("/api/perspectives", { method: "POST", body: JSON.stringify({
+    url: msg.url || "", scope: msg.scope === "experts" ? "experts" : "core", run_id: msg.run_id,
+    role_ids: msg.role_ids, event_id: msg.event_id, claim_id: msg.claim_id, with_expert: msg.with_expert === true, force: msg.force === true, consumer_id: msg.consumer_id }) }),
+  perspectivesCancel: (msg) => request("/api/perspectives/cancel", { method: "POST", body: JSON.stringify({ url: msg.url || "", run_id: msg.run_id, consumer_id: msg.consumer_id }) }),
+  perspectivesFeedback: (msg) => request("/api/perspectives/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", run_id: msg.run_id, kind: msg.kind, role_id: msg.role_id }) }),
   // 启动时若已有结论，服务端会先复核一遍（可能调模型），给更长的超时；超时也不影响服务端继续跑
   // override_gate：用户手动越过门控（VERIFY-SPEC §3.2）。只有手动触发才转发，自动轮次永远不带；
   // 服务端也会再判一次 trigger，两边都不放行自动越过。

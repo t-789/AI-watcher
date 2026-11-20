@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { promptFor } from "../features/perspectives/prompts.js";
+import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import { bindQuote, identityAnchors, normaliseAnchors, scopeMatch } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
@@ -261,16 +263,25 @@ export function createAI(options = {}) {
   const cache = loadCache(cachePath);
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
+  const chatQueue = createRequestQueue(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
   const mode = apiKey ? "live" : "degraded";
 
-  async function callChat(system, user) {
+  function callChat(system, user, requestOptions = {}) {
+    // 未启用模块时保留既有调度；开启后统一约束网络并发，给其他任务留槽。
+    if (!options.perspectiveQueue && !requestOptions.perspective) return sendChat(system, user, requestOptions);
+    return chatQueue(() => sendChat(system, user, requestOptions), requestOptions);
+  }
+
+  async function sendChat(system, user, requestOptions = {}) {
     if (!apiKey) throw new Error("no api key");
+    requestOptions.signal?.throwIfAborted();
     const body = JSON.stringify({
       model,
       temperature: 0,
       response_format: { type: "json_object" },
       stream: false,
+      ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -278,13 +289,15 @@ export function createAI(options = {}) {
     });
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
     let lastError = null;
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    for (let attempt = 0; attempt < (requestOptions.maxAttempts ?? MAX_ATTEMPTS); attempt += 1) {
+      requestOptions.signal?.throwIfAborted();
       try {
+        requestOptions.onRequest?.();
         const response = await fetchImpl(BASE_URL, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
           body,
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
         });
         if (response.status >= 500) {
           lastError = new Error("upstream " + response.status);
@@ -298,6 +311,7 @@ export function createAI(options = {}) {
         const content = payload?.choices?.[0]?.message?.content ?? "";
         return parseJsonObject(content);
       } catch (error) {
+        if (requestOptions.signal?.aborted) throw error;
         lastError = error; // 网络/超时 → 重试
       }
     }
@@ -650,9 +664,24 @@ export function createAI(options = {}) {
     return { ...value, model, cached: false, degraded: false };
   }
 
+  // 只允许四个固定阶段；输入由模块白名单构造，验证和缓存由编排层负责。
+  async function perspective(stage, input, requestOptions = {}) {
+    if (mode === "degraded") return { value: null, degraded: true, model };
+    const system = promptFor(stage, requestOptions.roles);
+    try {
+      const value = await callChat(system, JSON.stringify(input), { signal: requestOptions.signal,
+        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "experts" ? 1800 : 1400 });
+      return { value, degraded: !value, model };
+    } catch (error) {
+      if (requestOptions.signal?.aborted) throw error;
+      return { value: null, degraded: true, model };
+    }
+  }
+
   return {
     mode,
     model,
+    perspective,
     // 标注由哪个提示词版本产出：写进 annotation，版本不匹配的条目视为未标（要重标）
     labelPromptVersion: LABEL_PROMPT_VERSION,
     label,

@@ -1,0 +1,105 @@
+// 用最小 DOM 与可控时钟运行真实内容脚本，验证交互和异步边界，不代替浏览器布局验收。
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const source = readFileSync(new URL("../../extension/content/perspectives-panel.js", import.meta.url), "utf8");
+class Element {
+  constructor(tag = "div") { this.tagName = tag; this.children = []; this.dataset = {}; this.attributes = {}; this.events = {}; this._text = ""; this.className = ""; }
+  set textContent(s) { this._text = String(s); this.children = []; }
+  get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
+  append(...items) { for (const c of items) { c.parentElement = this; this.children.push(c); } }
+  replaceChildren(...items) { this.children = []; this.append(...items); }
+  setAttribute(key, value) { this.attributes[key] = value; }
+  addEventListener(name, fn) { (this.events[name] ??= []).push(fn); }
+  async trigger(name) { for (const fn of this.events[name] || []) await fn(); }
+  focus() {}
+  matches(selector) {
+    const attr = selector.match(/\[([^=\]]+)(?:="([^"]+)")?\]/);
+    const bare = selector.replace(/\[[^\]]*\]/g, "");
+    if (bare.startsWith(".") && !this.className.split(" ").includes(bare.slice(1))) return false;
+    if (bare && !bare.startsWith(".") && bare !== this.tagName) return false;
+    if (attr) {
+      const key = attr[1].replace(/^data-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      const value = attr[1].startsWith("data-") ? this.dataset[key] : this.attributes[attr[1]];
+      if (value == null || attr[2] != null && value !== attr[2]) return false;
+    }
+    return true;
+  }
+  querySelectorAll(selector) { return this.children.flatMap((c) => [...(selector.split(",").some((s) => c.matches(s)) ? [c] : []), ...c.querySelectorAll(selector)]); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+}
+function boot({ empty = false, delayAuto = false } = {}) {
+  let now = 1000000, watched = 0, chars = 0, paused = false, record;
+  const roles = [{ id: "engineering", title: "工程与系统视角", version: "2-event", questions: ["实际使用条件是什么？"] },
+    { id: "economics", title: "经济与成本视角", version: "2-event", questions: ["收益和成本由谁承担？"] }];
+  const fallback = { title: "视频线索标题", excerpt: "收到一段尚未核实的视频字幕", chars: 80, watched_s: 15, questions: ["哪些信息有直接证据？"] };
+  const evidence = [{ source_id: "s1", title: "合成来源 <img onerror=alert(1)>", snippet: "星河公司正在协商夜班安排。", url: "https://example.org/source", site: "example.org" }];
+  const card = (id) => ({ role_id: id, focus: id === "engineering" ? "工程条件" : "成本分担", facts: [{ text: "报道提到正在协商", evidence: [{ source_id: "s1", quote: evidence[0].snippet }] }],
+    analysis: [], evaluation: { text: id === "engineering" ? "先确认实施条件" : "应关注成本承担者", value_premises: ["可解释的评价标准"] }, conditions: [] });
+  const initial = () => ({ status: "idle", roles, recommended_role: "engineering", fallback });
+  const complete = () => empty ? { ...initial(), run_id: "r", status: "done", core_status: "done", expert_status: "idle", summary: "尚未定位事件", context: [] }
+    : { ...initial(), run_id: "r", status: "done", core_status: "done", expert_status: "done", summary: "找到补充信息", role_ids: ["engineering"], event: { entity: "星河公司", anchors: [], input_basis: "observed_excerpt" },
+      evidence, observed: { passages: [] }, context: [{ kind: "response", label: "各方回应", status: "party_statement", text: evidence[0].snippet, evidence: [{ source_id: "s1", quote: evidence[0].snippet }] }],
+      expert_cards: [card("engineering")], expert_cache: { engineering: { card: card("engineering"), version: "2-event" } }, related_picks: [{ title: "相关视频", url: "https://bilibili.com/video/BVtest" }] };
+  record = initial();
+  const shadow = new Element(), slot = new Element(), drawer = new Element(); slot.dataset.role = "perspectives-slot"; drawer.dataset.role = "drawer"; drawer.hidden = true;
+  shadow.append(drawer, slot); const documentEvents = {}, windowEvents = {}, messages = []; let interval, releaseAuto;
+  const document = { hidden: false, title: "当前视频标题", getElementById: () => ({ shadowRoot: shadow }), createElement: (tag) => new Element(tag),
+    addEventListener: (name, fn) => { documentEvents[name] = fn; } };
+  const location = { origin: "https://www.bilibili.com", pathname: "/video/BVtest/" };
+  const sessionStorage = { getItem: () => null, setItem() {} };
+  const g = { document, location, sessionStorage, crypto: { randomUUID: () => "consumer" }, URL,
+    Date: class extends Date { static now() { return now; } }, setInterval: (fn) => { interval = fn; },
+    addEventListener: (name, fn) => { windowEvents[name] = fn; },
+    __aiWatcher: { progress: () => ({ watched_s: watched, chars }), getState: () => ({ paused }), flushForVerify: async () => true },
+    chrome: { runtime: { sendMessage: async (msg) => {
+      messages.push(msg);
+      if (msg.type === "perspectivesAuto") { if (delayAuto) await new Promise((r) => { releaseAuto = r; }); record = complete(); }
+      if (msg.type === "perspectivesStart" && msg.scope === "experts") {
+        const id = msg.role_ids[0]; record = { ...record, expert_cards: [card(id)], role_ids: [id], expert_cache: { ...record.expert_cache, [id]: { card: card(id), version: "2-event" } } };
+      }
+      return { ok: true, data: { enabled: true, ...record } };
+    } } } };
+  g.globalThis = g; g.window = g;
+  new Function(...Object.keys(g), source)(...Object.values(g));
+  const settle = async () => { await new Promise((r) => setImmediate(r)); };
+  return { slot, drawer, messages, document, location, setProgress(s, n = 100) { watched = s; chars = n; }, setPaused(v) { paused = v; },
+    async tick(ms = 5000) { now += ms; interval(); await settle(); }, async hidden(v) { document.hidden = v; documentEvents.visibilitychange?.(); await settle(); },
+    async release() { releaseAuto(); await settle(); } };
+}
+test("前台观看后无需按钮或打开抽屉就自动补充，不会自动打开窗口", async () => {
+  const h = boot(); await h.tick(); assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false);
+  h.setProgress(15); await h.tick();
+  assert.equal(h.messages.filter((m) => m.type === "perspectivesAuto").length, 1); assert.equal(h.drawer.hidden, true);
+  assert.equal(h.slot.querySelectorAll(".ps-card").length, 1); assert.equal(h.slot.querySelectorAll("img").length, 0);
+});
+test("专业评价常驻于相关内容前，下拉切换只显示一位，切回缓存不请求", async () => {
+  const h = boot(); await h.tick(); h.setProgress(15); await h.tick();
+  const root = h.slot.children[0]; const expertIndex = root.children.findIndex((n) => n.className === "ps-experts");
+  assert.ok(expertIndex >= 0); assert.ok(expertIndex < root.children.findIndex((n) => n.dataset.key === "related"));
+  const choose = async (id) => { const select = h.slot.querySelectorAll("select").find((s) => s.dataset.focusKey === "roles"); select.value = id; await select.trigger("change"); await h.tick(1000); };
+  await choose("economics"); assert.equal(h.slot.querySelectorAll(".ps-card").length, 1); assert.match(h.slot.querySelector(".ps-card").textContent, /成本承担者/);
+  await choose("engineering"); assert.match(h.slot.querySelector(".ps-card").textContent, /实施条件/);
+  assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 1);
+});
+test("未识别事件仍有视频线索、观看进度和所选框架的问题，不伪造专家结论", async () => {
+  const h = boot({ empty: true }); await h.tick(); h.setProgress(15); await h.tick();
+  assert.match(h.slot.querySelector(".ps-fallback").textContent, /尚未核实/);
+  assert.match(h.slot.querySelector(".ps-fallback").textContent, /15 秒/);
+  assert.ok(h.slot.querySelector(".ps-experts")); assert.equal(h.slot.querySelectorAll(".ps-card").length, 0);
+  const select = h.slot.querySelector("select"); select.value = "economics"; await select.trigger("change");
+  assert.match(h.slot.querySelector(".ps-experts").textContent, /收益和成本/);
+  assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 0);
+});
+test("后台与采集暂停不自动启动，用户暂停自动后仍可阅读", async () => {
+  const h = boot(); h.setProgress(15); await h.hidden(true); await h.tick();
+  assert.equal(h.messages.length, 0); await h.hidden(false); h.setPaused(true); await h.tick();
+  assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false);
+  h.setPaused(false); const pause = h.slot.querySelectorAll("button").find((b) => b.textContent === "暂停自动"); await pause.trigger("click"); await h.tick();
+  assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false); assert.ok(h.slot.querySelector(".ps-experts"));
+});
+test("自动请求发出后切页，迟到结果不会填入下一视频", async () => {
+  const h = boot({ delayAuto: true }); await h.tick(); h.setProgress(15); await h.tick();
+  h.location.pathname = "/video/BVnext/"; await h.tick(); await h.release();
+  assert.equal(h.slot.textContent.includes("找到补充信息"), false);
+});

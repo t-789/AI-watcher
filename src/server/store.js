@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { createPerspectiveStorage } from "../features/perspectives/storage.js";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -81,6 +82,7 @@ export function createStore(options = {}) {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA busy_timeout = 2000");
   db.exec(SCHEMA);
+  const perspectives = createPerspectiveStorage(db);
 
   const stmts = {
     insertItem: db.prepare(
@@ -269,6 +271,7 @@ export function createStore(options = {}) {
       stmts.clearVerifications.run();
       stmts.clearVerifyFeedback.run();
       stmts.clearVerifyProgress.run();
+      perspectives.clearPerspectives();
       db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");
@@ -484,7 +487,7 @@ export function createStore(options = {}) {
   }
 
   function exportJSONL() {
-    const lines = [];
+    const lines = perspectives.exportPerspectives().map((r) => JSON.stringify(r));
     for (const entry of getDebug()) lines.push(JSON.stringify({ type: "debug", ...entry }));
     for (const item of getItems()) lines.push(JSON.stringify({ type: "item", ...item }));
     for (const exposure of getExposures()) lines.push(JSON.stringify({ type: "exposure", ...exposure }));
@@ -536,6 +539,7 @@ export function createStore(options = {}) {
   }
 
   return {
+    ...perspectives,
     file,
     putDebug,
     getDebug,

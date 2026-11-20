@@ -7,6 +7,7 @@ import { createStore } from "./store.js";
 import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
+import { createPerspectives } from "../features/perspectives/service.js";
 import { createSearch, createSearchChain, createSourceLinkChecker } from "./search.js";
 import { createClock } from "./clock.js";
 import { createMine } from "./mine/index.js";
@@ -74,7 +75,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     mode: clockMode,
     latest: clockMode === "dataset" ? latestTimestamp(store.getItems(), store.getExposures(), store.getActions()) : null,
   });
-  const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl") });
+  const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: process.env.PERSPECTIVES_ENABLED === "1" });
   const labeler = createLabeler({
     store,
     ai,
@@ -100,10 +101,12 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
   const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
   const verifier = createVerifier({ store, ai, search, strategy, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const perspectives = process.env.PERSPECTIVES_ENABLED === "1" ? createPerspectives({ store, ai, search, now: () => clock.now() }) : null;
   const app = createApp({
     store,
     labeler,
     verifier,
+    perspectives,
     sourceLinks: createSourceLinkChecker(),
     analyze,
     clock,
@@ -335,7 +338,7 @@ function basicStats({ items, exposures, actions, now, windowDays }) {
 
 function loadReplay(store, file, options = {}) {
   const text = readFileSync(file, "utf8");
-  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], debug: [], verifyFeedback: [], verifyProgress: [], goal: null, bad: 0 };
+  const buckets = { items: [], exposures: [], actions: [], transcripts: [], coverages: [], visits: [], verifications: [], debug: [], verifyFeedback: [], verifyProgress: [], perspectiveRuns: [], perspectiveFeedback: [], goal: null, bad: 0 };
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -361,6 +364,8 @@ function loadReplay(store, file, options = {}) {
     else if (kind === "debug") buckets.debug.push(record);
     else if (kind === "verification") buckets.verifications.push(record);
     else if (kind === "verify_feedback") buckets.verifyFeedback.push(record);
+    else if (kind === "perspective_run") buckets.perspectiveRuns.push(record);
+    else if (kind === "perspective_feedback") buckets.perspectiveFeedback.push(record);
     else if (kind === "verify_progress") buckets.verifyProgress.push(record);
     else buckets.bad += 1;
   }
@@ -374,6 +379,8 @@ function loadReplay(store, file, options = {}) {
   for (const record of buckets.verifications) store.upsertVerification(record);
   for (const record of buckets.verifyFeedback) store.addVerifyFeedback(record);
   for (const record of buckets.verifyProgress) store.putVerifyProgress(record.content_id, record);
+  for (const record of buckets.perspectiveRuns) store.putPerspectiveRun(record);
+  for (const record of buckets.perspectiveFeedback) store.addPerspectiveFeedback(record);
   if (buckets.goal) {
     if (options.keepGoal && store.getGoal()) {
       console.log("[seed] 库里已有目标，保留原目标未覆盖（--append 不覆盖用户设置）");
