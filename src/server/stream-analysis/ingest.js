@@ -2,7 +2,7 @@
 // 只做校验与整形，不做判断（判断在 core）。
 
 import { createHash } from "node:crypto";
-import { parsePublishTime } from "../../core/mine/pubdate.js";
+import { parsePublishTime } from "../../core/stream-analysis/pubdate.js";
 
 const BVID = /^BV[0-9A-Za-z]{10,}$/;
 const MAX_ITEMS = 200;
@@ -47,6 +47,7 @@ export function normalizeIngest(body, ctx) {
   const sessionId = str(body.session_id, 80);
   if (!sessionId) throw new IngestError("缺少 session_id");
   const pageContext = str(body.page_context, 20) ?? "home";
+  const visitSeq = Number.isSafeInteger(body.visit_seq) && body.visit_seq > 0 ? body.visit_seq : null;
   const at = isNum(body.observed_at) ? body.observed_at : ctx.now;
 
   const items = [];
@@ -90,12 +91,19 @@ export function normalizeIngest(body, ctx) {
 
   const events = [];
   const plays = [];
-  const seenEvent = new Set();
+  const byEventId = new Map();
 
   const pushEvent = (row) => {
-    if (seenEvent.has(row.event_id)) return;
-    seenEvent.add(row.event_id);
-    events.push(row);
+    const prev = byEventId.get(row.event_id);
+    if (!prev) {
+      byEventId.set(row.event_id, row);
+      events.push(row);
+    } else if (row.kind === "impression") {
+      // 同一批次里的多次结算和跨批次 upsert 一样，保留最大的有效观测值。
+      for (const key of ["visible_ms", "visible_ratio", "gazed", "focused"]) {
+        if (row[key] != null && (prev[key] == null || row[key] > prev[key])) prev[key] = row[key];
+      }
+    }
   };
 
   for (const raw of (Array.isArray(body.events) ? body.events : []).slice(0, MAX_EVENTS)) {
@@ -105,10 +113,12 @@ export function normalizeIngest(body, ctx) {
       const bvid = bvidOf(raw?.bvid) ?? bvidOf(raw?.url);
       if (!bvid) continue;
       const entry = Number.isInteger(raw?.entry_index) ? raw.entry_index : 0;
+      const eventKey = ["imp", ctx.runId, sessionId, pageContext, bvid, entry];
+      if (visitSeq != null) eventKey.push(visitSeq);
       pushEvent({
         // 同一会话里同一条视频在「首页」和「视频页相关推荐」各出现一次 = 两次不同来源的曝光，
         // 去重键必须带 page_context，否则第二次会被当成重复丢掉（组员审查 P1-3）。
-        event_id: sha1(["imp", ctx.runId, sessionId, pageContext, bvid, entry].join("|")),
+        event_id: sha1(eventKey.join("|")),
         run_id: ctx.runId,
         kind: "impression",
         bvid,

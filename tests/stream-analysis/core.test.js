@@ -4,21 +4,21 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildMineProfile } from "../../src/core/mine/index.js";
-import { createClassifier, knownRate } from "../../src/core/mine/category.js";
-import { normalizedEntropy, median, quantile, hhi, variationDistance, toDistribution } from "../../src/core/mine/metrics.js";
-import { describeSituation, sampleLevel, knownLevel } from "../../src/core/mine/situation.js";
-import { buildSentences, sentenceKeys, EMPTY_SENTENCE } from "../../src/core/mine/wording.js";
-import { pickStory, storyIds } from "../../src/core/mine/story.js";
-import { pct, secs, mins, entropy as fmtEntropy, clip } from "../../src/core/mine/format.js";
+import { buildStreamAnalysisProfile } from "../../src/core/stream-analysis/index.js";
+import { createClassifier, knownRate } from "../../src/core/stream-analysis/category.js";
+import { normalizedEntropy, median, quantile, hhi, variationDistance, toDistribution } from "../../src/core/stream-analysis/metrics.js";
+import { describeSituation, sampleLevel, knownLevel } from "../../src/core/stream-analysis/situation.js";
+import { buildSentences, sentenceKeys, EMPTY_SENTENCE } from "../../src/core/stream-analysis/wording.js";
+import { pickStory, storyIds } from "../../src/core/stream-analysis/story.js";
+import { pct, secs, mins, entropy as fmtEntropy, clip } from "../../src/core/stream-analysis/format.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 
-const category = readJSON("config/mine/category.json");
-const thresholds = readJSON("config/mine/thresholds.json");
-const windowCfg = readJSON("config/mine/window.json");
+const category = readJSON("config/stream-analysis/category.json");
+const thresholds = readJSON("config/stream-analysis/thresholds.json");
+const windowCfg = readJSON("config/stream-analysis/window.json");
 const cfg = { ...thresholds, window: windowCfg.decision_window, categoryCount: category.count };
 
 // ---------- 造数据的小工具 ----------
@@ -65,7 +65,7 @@ function makeImpressions(items, opts = {}) {
 }
 
 function profileOf({ items, impressions, opens = [], plays = [], run, walkthrough = null }) {
-  return buildMineProfile({
+  return buildStreamAnalysisProfile({
     items,
     impressions,
     opens,
@@ -322,4 +322,22 @@ test("上下文：相关推荐不足 5 条时不单独出句子（避免噪音�
   const related = withContext(makeImpressions(items.slice(50, 53)), "video_related");
   const p = profileOf({ items, impressions: [...home, ...related] });
   assert.ok(!p.sentences.some((s) => s.key === "related_count"));
+});
+test("搜索曝光只计数，不单独生成推荐画像，也不改变混合样本的推荐分母", () => {
+  const items = makeItems(30);
+  const search = withContext(makeImpressions(items, { gazeRatio: 1 }), "search");
+  const onlySearch = profileOf({ items, impressions: search });
+  assert.equal(onlySearch.samples.search_impressions, 30);
+  assert.equal(onlySearch.samples.impressions, 0);
+  assert.equal(onlySearch.samples.gazed, 0);
+  assert.equal(onlySearch.diagnostics.platform.main_context, null);
+  assert.equal(onlySearch.diagnostics.platform.entropy, null);
+  assert.equal(onlySearch.blocks.length, 0);
+  assert.match(onlySearch.summary.text, /推荐样本暂不足/);
+
+  const related = withContext(makeImpressions(items.slice(0, 5)), "video_related");
+  const mixed = profileOf({ items, impressions: [...search, ...related] });
+  assert.equal(mixed.diagnostics.platform.main_context, "video_related");
+  assert.equal(mixed.samples.impressions, related.length);
+  assert.equal(mixed.samples.search_impressions, search.length);
 });

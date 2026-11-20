@@ -1,5 +1,5 @@
 // 真机自检（手动运行，不进单测套件）：
-//   node tests/mine/browser-check.mjs
+//   node tests/stream-analysis/browser-check.mjs
 // 用独立未登录 profile 启动 Chrome，通过 CDP 的 Extensions.loadUnpacked 装载扩展，
 // 打开 B 站首页，检查：悬浮球存在 → 抽屉有「画像/分析」两个页签 → 分析页能取到 profile。
 // 全程不登录、不点击任何平台按钮，跑完关掉临时 Chrome。
@@ -58,7 +58,7 @@ class Cdp {
 }
 
 async function main() {
-  const profile = mkdtempSync(join(tmpdir(), "mine-cdp-"));
+  const profile = mkdtempSync(join(tmpdir(), "stream-analysis-cdp-"));
   const chrome = spawn(
     CHROME,
     [
@@ -154,17 +154,17 @@ async function main() {
           if (!host || !host.shadowRoot) return { host: false };
           const root = host.shadowRoot;
           const tabs = root.querySelector('[data-role="tabs"]');
-          const bodyMine = root.querySelector('[data-role="bodyMine"]');
+          const analysisPane = root.querySelector('[data-role="analysisPane"]');
           const captions = root.querySelector('[data-role="caption"]');
           return {
             host: true,
             hasTabs: !!tabs,
             tabsHidden: tabs ? tabs.hidden : null,
             tabLabels: tabs ? [...tabs.children].map((b) => b.textContent) : [],
-            hasMineBody: !!bodyMine,
+            hasMineBody: !!analysisPane,
             caption: captions ? captions.textContent : null,
-            mineApi: !!globalThis.__aiWatcherMine,
-            collector: globalThis.__aiWatcherMine?.collector?.getState?.() ?? null,
+            analysisApi: !!globalThis.__aiWatcherStreamAnalysis,
+            collector: globalThis.__aiWatcherStreamAnalysis?.collector?.getState?.() ?? null,
           };
         })()`,
         returnByValue: true,
@@ -198,7 +198,7 @@ async function main() {
           expression: `(() => {
             const root = document.getElementById('ai-watcher-host').shadowRoot;
             const tabs = root.querySelector('[data-role="tabs"]');
-            const mineBtn = tabs && [...tabs.children].find(b => b.dataset.tab === 'mine');
+            const mineBtn = tabs && [...tabs.children].find(b => b.dataset.tab === 'analysis');
             if (mineBtn) mineBtn.click();
             return !!mineBtn;
           })()`,
@@ -214,13 +214,13 @@ async function main() {
       {
         expression: `(() => {
           const root = document.getElementById('ai-watcher-host').shadowRoot;
-          const bodyMine = root.querySelector('[data-role="bodyMine"]');
-          const bodyHis = root.querySelector('[data-role="body"]');
+          const analysisPane = root.querySelector('[data-role="analysisPane"]');
+          const profilePane = root.querySelector('[data-role="profilePane"]');
           return {
-            mineHidden: bodyMine ? bodyMine.hidden : null,
-            hisHidden: bodyHis ? bodyHis.hidden : null,
-            mineText: bodyMine ? bodyMine.textContent.slice(0, 600) : null,
-            sections: bodyMine ? [...bodyMine.querySelectorAll('section h2')].map(h => h.textContent) : [],
+            mineHidden: analysisPane ? analysisPane.hidden : null,
+            hisHidden: profilePane ? profilePane.hidden : null,
+            mineText: analysisPane ? analysisPane.textContent.slice(0, 600) : null,
+            sections: analysisPane ? [...analysisPane.querySelectorAll('section h2')].map(h => h.textContent) : [],
           };
         })()`,
         returnByValue: true,
@@ -231,7 +231,7 @@ async function main() {
 
     // 7) 服务端到底收到了什么
     const status = await (await fetch(SERVER + "/api/mine/status")).json();
-    console.log("服务端 mine 计数:", JSON.stringify(status.counts), "run:", status.run_id);
+    console.log("服务端推荐流分析 计数:", JSON.stringify(status.counts), "run:", status.run_id);
     const prof = await (await fetch(SERVER + "/api/mine/profile")).json();
     console.log("服务端 profile: 曝光=", prof.samples.impressions, "注视=", prof.samples.gazed, "块=", prof.blocks.length);
     console.log("摘要:", prof.summary.text);

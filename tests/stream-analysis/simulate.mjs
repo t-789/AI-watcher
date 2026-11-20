@@ -1,5 +1,5 @@
 // 真实模拟"用户刷 B 站"：不登录、独立 profile，全程只读。
-//   node tests/mine/simulate.mjs
+//   node tests/stream-analysis/simulate.mjs
 // 会做：滚首页 → 悬停卡片 → 打开抽屉 → 切到「分析」→ 进一个视频页 → 滚相关推荐 → 回首页。
 // 同时把关键画面截图到 _artifacts/，并把服务端 profile 打印出来。
 
@@ -13,7 +13,7 @@ import { makeExtensionCopy } from "./ext-copy.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 const EXT = join(ROOT, "extension");
-const OUT = join(ROOT, "ignore", "temp", "mine-artifacts");
+const OUT = join(ROOT, "ignore", "temp", "stream-analysis-artifacts");
 const CHROME = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = Number(process.env.CDP_PORT || 9334);
 const SERVER = process.env.MINE_SERVER || "http://127.0.0.1:3790";
@@ -59,7 +59,7 @@ class Cdp {
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  const profile = mkdtempSync(join(tmpdir(), "mine-sim-"));
+  const profile = mkdtempSync(join(tmpdir(), "stream-analysis-sim-"));
   const chrome = spawn(
     CHROME,
     [
@@ -147,7 +147,7 @@ async function main() {
     await evalJs(`(() => {
       const r = document.getElementById('ai-watcher-host').shadowRoot;
       const tabs = r.querySelector('[data-role="tabs"]');
-      const b = tabs && [...tabs.children].find(x => x.dataset.tab === 'mine');
+      const b = tabs && [...tabs.children].find(x => x.dataset.tab === 'analysis');
       if (b) b.click();
       return !!b;
     })()`);
@@ -155,7 +155,7 @@ async function main() {
     await shot("03-drawer-mine");
     const panelText = await evalJs(`(() => {
       const r = document.getElementById('ai-watcher-host').shadowRoot;
-      const b = r.querySelector('[data-role="bodyMine"]');
+      const b = r.querySelector('[data-role="analysisPane"]');
       return b ? b.textContent.replace(/\\s+/g, ' ').slice(0, 1200) : null;
     })()`);
 
@@ -185,7 +185,7 @@ async function main() {
       // 打开抽屉看分析（视频页）
       await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; r.querySelector('[data-role="ball"]')?.click(); return true; })()`);
       await sleep(1200);
-      await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; const t = r.querySelector('[data-role="tabs"]'); const b = t && [...t.children].find(x => x.dataset.tab === 'mine'); if (b) b.click(); return !!b; })()`);
+      await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; const t = r.querySelector('[data-role="tabs"]'); const b = t && [...t.children].find(x => x.dataset.tab === 'analysis'); if (b) b.click(); return !!b; })()`);
       await sleep(2500);
       await shot("05-video-page-mine");
     }

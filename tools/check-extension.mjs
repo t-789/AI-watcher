@@ -168,7 +168,7 @@ test("重绘受指纹与编辑态保护（不打断用户、不白刷 DOM）", (
   assert(/\}, 20000\);/.test(src), "画像轮询未放宽到 20s");
   assert(!/if \(ui\.open\) refreshProfile\(\)\.catch\(\(\) => \{\}\);\n  \}, 10000\);/.test(src), "画像轮询仍是 10s");
   assert(/const detailsOpen = prevDetails \? prevDetails\.open : false/.test(src) && /nextDetails\.open = detailsOpen/.test(src), "重绘未保留 <details> 展开态");
-  assert(/const scroll = body\.scrollTop/.test(src) && /body\.scrollTop = scroll/.test(src), "重绘未保留滚动位置");
+  assert(/const scroll = pane\.scrollTop/.test(src) && /pane\.scrollTop = scroll/.test(src), "重绘未保留滚动位置");
   return "指纹 + 脏标记 + 焦点三重短路，保 details/scroll";
 });
 

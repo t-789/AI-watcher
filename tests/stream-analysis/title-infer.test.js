@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createTitleInferencer } from "../../src/core/mine/title-infer.js";
+import { createTitleInferencer } from "../../src/core/stream-analysis/title-infer.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const lexicon = JSON.parse(readFileSync(join(ROOT, "config/mine/lexicon.json"), "utf8"));
+const lexicon = JSON.parse(readFileSync(join(ROOT, "config/stream-analysis/lexicon.json"), "utf8"));
 const infer = createTitleInferencer(lexicon);
 const cat = (t) => infer.infer(t).cat_l1;
 

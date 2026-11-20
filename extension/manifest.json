@@ -19,9 +19,9 @@
         "*://*.bilibili.com/*"
       ],
       "js": [
-        "content/visibility.js",
-        "content/mine-collect.js",
-        "content/mine-panel.js",
+        "content/stream-analysis-visibility.js",
+        "content/stream-analysis-collect.js",
+        "content/stream-analysis-panel.js",
         "content/capture.js",
         "content/overlay.js",
         "content/perspectives-panel.js",

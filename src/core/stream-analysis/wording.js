@@ -1,5 +1,5 @@
 // mine 句子层：32 条模板 + 闸门 + 互斥 + 排序 + 截断（counter/06 §3、counter/07 §4.5、counter/08 §4）。
-// 属 src/core/mine：纯函数。
+// 属 src/core/stream-analysis：纯函数。
 //
 // 六条硬规则（counter/07 §3.2）：
 //   1. 一句话只说一件事
@@ -22,16 +22,7 @@ export const BLOCKS = [
 const BLOCK_C_TITLE = {
   home: "平台在给你什么",
   video_related: "相关推荐里有什么",
-  search: "搜索结果里有什么",
 };
-
-/** 主上下文对应的"内容"叫法，用于句子里的名词。 */
-function contentNoun(ctx) {
-  const m = ctx?.platform?.main_context;
-  if (m === "search") return "搜索结果";
-  if (m === "video_related") return "相关推荐";
-  return "推荐";
-}
 
 const BLOCK_RANK = new Map(BLOCKS.map((b, i) => [b.id, i]));
 
@@ -44,7 +35,7 @@ const SENTENCES = [
   {
     key: "imp_count", block: "A", prio: 0, level: 0,
     gate: (c) => c.activity.impCount >= 1,
-    build: (c) => ({ text: `这次一共出现 ${count(c.activity.impCount)} 条${contentNoun(c)}。`, vars: { n: c.activity.impCount } }),
+    build: (c) => ({ text: `这次一共记录了 ${count(c.activity.impCount)} 次推荐曝光。`, vars: { n: c.activity.impCount } }),
   },
   {
     key: "gaze_ratio", block: "A", prio: 1, level: 0,

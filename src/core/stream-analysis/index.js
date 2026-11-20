@@ -1,5 +1,5 @@
 // mine 核心入口：把事件与内容组装成"可以直接渲染的 profile"。
-// 属 src/core/mine：纯函数（不读文件、不读时钟、不联网、不写 console）。
+// 属 src/core/stream-analysis：纯函数（不读文件、不读时钟、不联网、不写 console）。
 //
 // 分层（counter/07 §2）：
 //   指标 metrics → 情形 situation → 句子 wording → 故事 story
@@ -36,18 +36,13 @@ export function joinItems(impressions, items) {
   return rows;
 }
 
-/**
- * 选"主上下文"：优先配置里指定的（默认 home）；
- * 如果这次根本没刷首页（比如一直在视频页），退化为曝光最多的那个上下文，
- * 并在口径说明里写明——绝不假装是首页。
- */
+/** 平台侧优先使用首页推荐，只有相关推荐时单独用相关推荐。 */
 function pickMainContext(counts, cfg) {
-  const preferred = cfg?.context?.main ?? "home";
-  if ((counts[preferred] ?? 0) > 0) return preferred;
-  const entries = Object.entries(counts)
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return entries.length ? entries[0][0] : preferred;
+  const preferred = cfg?.context?.main;
+  if ((preferred === "home" || preferred === "video_related") && counts[preferred] > 0) return preferred;
+  if (counts.home > 0) return "home";
+  if (counts.video_related > 0) return "video_related";
+  return null;
 }
 
 /** 前半段 vs 后半段的注意力分布差异（TV 距离）；样本不足返回 null。 */
@@ -87,12 +82,13 @@ function windowSkipRate(rows, cfg) {
  *   cfg          thresholds.json 内容（合并 window 后）
  *   walkthrough  界面结构五项走查结果（可空）
  */
-export function buildMineProfile(input) {
+export function buildStreamAnalysisProfile(input) {
   const cfg = input.cfg ?? {};
   const K = cfg.categoryCount ?? 12;
   const run = input.run ?? { runId: null, startedAt: null, now: null };
 
-  const impressions = joinItems(input.impressions ?? [], input.items ?? []);
+  const observed = joinItems(input.impressions ?? [], input.items ?? []);
+  const impressions = observed.filter((e) => !e.page_context || e.page_context === "home" || e.page_context === "video_related");
   const opens = (input.opens ?? []).map((o) => {
     const it = (input.items ?? []).find((x) => String(x.bvid) === String(o.bvid));
     return { ...o, cat_l1: it?.cat_l1 ?? null, up_mid: it?.up_mid ?? null, up_name: it?.up_name ?? null };
@@ -103,15 +99,15 @@ export function buildMineProfile(input) {
   // 平台侧口径：只统计"主上下文"（默认首页推荐）。
   // 视频页的相关推荐不混进来——它是"你选了这条之后平台追加的"，混算会让分布失真。
   const ctxCounts = { home: 0, search: 0, video_related: 0 };
-  for (const e of impressions) {
+  for (const e of observed) {
     const c = e.page_context || "home";
-    ctxCounts[c] = (ctxCounts[c] ?? 0) + 1;
+    if (Object.hasOwn(ctxCounts, c)) ctxCounts[c] += 1;
   }
   const mainContext = pickMainContext(ctxCounts, cfg);
   const mainImps = impressions.filter((e) => (e.page_context || "home") === mainContext);
 
   const activity = computeActivity({ impressions, opens, plays, searches, run, cfg });
-  // 注意力分两份：全部上下文（"你实际看了什么"）和主上下文（与平台侧同口径对比用）
+  // 注意力分两份：全部推荐上下文、与平台侧使用同一上下文的样本。
   const attention = computeAttention({ impressions }, K);
   const attentionMain = computeAttention({ impressions: mainImps }, K);
   const platform = computePlatform({ impressions: mainImps, run, cfg }, K);
@@ -151,6 +147,7 @@ export function buildMineProfile(input) {
       opens: activity.openCount,
       plays: activity.playCount,
       searches: activity.searchCount,
+      search_impressions: ctxCounts.search,
       unique_contents: platform.uniqueCount,
       known_rate: platform.knownRate,
       sessions: activity.sessionCount,
@@ -211,20 +208,21 @@ function buildNotes(ctx) {
       text: "结论依据的是本次运行的数据；参数还没用真实数据校准，所以只做描述、不做判断。",
     },
   ];
-  const otherCtx = (ctx.platform?.other_contexts ?? []).reduce((a, b) => a + b.count, 0);
-  if (otherCtx > 0 || (ctx.platform?.main_context && ctx.platform.main_context !== "home")) {
-    notes.push({
-      key: "context_note",
-      text: "上面的分布只算" + ctxLabel(ctx.platform?.main_context) + "；视频页的相关推荐和搜索结果单独计数，不混进来。",
-    });
+  const main = ctx.platform.main_context;
+  const searchCount = ctx.platform.ctx_counts.search;
+  if (main) {
+    notes.push({ key: "context_note", text: "平台侧分布只统计" + ctxLabel(main) + "。" });
+  }
+  if (searchCount > 0) {
+    notes.push({ key: "search_count", text: `另记录了 ${searchCount} 次搜索结果曝光，搜索结果单独计数。` });
   }
   if (isNum(ctx.platform?.inferredRate) && ctx.platform.inferredRate > 0.4) {
     notes.push({
       key: "inferred_note",
-      text: "有相当一部分类别是从标题猜出来的（分区号还没补齐），可能有偏差；补全会随后台查询逐步替换掉推断值。",
+      text: "有相当一部分类别是从标题猜出来的，可能有偏差。",
     });
   }
-  if (ctx.situation.K === "K0" || (isNum(ctx.platform?.knownRate) && ctx.platform.knownRate < (ctx.cfg?.gates?.known_rate_high ?? 0.8))) {
+  if (main && (ctx.situation.K === "K0" || (isNum(ctx.platform?.knownRate) && ctx.platform.knownRate < (ctx.cfg?.gates?.known_rate_high ?? 0.8)))) {
     notes.push({
       key: "known_note",
       text: "类别来自分区号 + 标题推断，冷门类更容易缺；分布只在能归类的那部分上估。",

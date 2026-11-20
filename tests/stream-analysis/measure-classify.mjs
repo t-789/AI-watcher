@@ -1,5 +1,5 @@
 // 分类覆盖率测量 + 词表迭代工具（手动运行）
-//   node tests/mine/measure-classify.mjs <mine.db 路径> [lexicon.json 路径]
+//   node tests/stream-analysis/measure-classify.mjs <mine.db 路径> [lexicon.json 路径]
 // 作用：拿真实采集到的标题，看当前分类器能认出多少、认不出的是哪些、错在哪。
 
 import { DatabaseSync } from "node:sqlite";
@@ -8,21 +8,21 @@ import { join, resolve } from "node:path";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createTitleInferencer } from "../../src/core/mine/title-infer.js";
-import { createClassifier } from "../../src/core/mine/category.js";
+import { createTitleInferencer } from "../../src/core/stream-analysis/title-infer.js";
+import { createClassifier } from "../../src/core/stream-analysis/category.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 
 const dbPath = process.argv[2];
-const lexPath = process.argv[3] ?? join(ROOT, "config/mine/lexicon.json");
+const lexPath = process.argv[3] ?? join(ROOT, "config/stream-analysis/lexicon.json");
 if (!dbPath) {
-  console.error("用法: node tests/mine/measure-classify.mjs <mine.db> [lexicon.json]");
+  console.error("用法: node tests/stream-analysis/measure-classify.mjs <mine.db> [lexicon.json]");
   process.exit(1);
 }
 
 const lexicon = JSON.parse(readFileSync(lexPath, "utf8"));
-const category = JSON.parse(readFileSync(join(ROOT, "config/mine/category.json"), "utf8"));
+const category = JSON.parse(readFileSync(join(ROOT, "config/stream-analysis/category.json"), "utf8"));
 const infer = createTitleInferencer(lexicon);
 const clf = createClassifier(category);
 

@@ -10,14 +10,14 @@ import vm from "node:vm";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const SRC = readFileSync(join(ROOT, "extension/content/visibility.js"), "utf8");
+const SRC = readFileSync(join(ROOT, "extension/content/stream-analysis-visibility.js"), "utf8");
 
 function load() {
   const sandbox = { globalThis: {} };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(SRC, sandbox);
-  return sandbox.__mineVisibility;
+  return sandbox.__streamAnalysisVisibility;
 }
 
 const V = load();
@@ -74,4 +74,21 @@ test("异常输入不炸：ratio 缺失按 0 处理", () => {
   V.tick(s, { ts: 0, ratio: undefined, threshold: THRESHOLD });
   assert.equal(s.qualifying, false);
   assert.equal(s.visibleMs, 0);
+});
+
+test("两段各 200ms 的可见时间不能凑成连续 300ms 曝光", () => {
+  const s = V.createState();
+  for (const [ts, ratio] of [[0, 0.6], [200, 0.1], [350, 0.6], [550, 0.1]]) {
+    V.tick(s, { ts, ratio, threshold: THRESHOLD, transition: true });
+  }
+  assert.equal(s.visibleMs, 400);
+  assert.equal(V.qualifies(s), false);
+});
+
+test("观察器在 300ms 时报告离开，短于固定采样间隔也能记为一次曝光", () => {
+  const s = V.createState();
+  V.tick(s, { ts: 0, ratio: 0.6, threshold: THRESHOLD, transition: true });
+  V.tick(s, { ts: 300, ratio: 0.4, threshold: THRESHOLD, transition: true });
+  assert.equal(s.visibleMs, 300);
+  assert.equal(V.qualifies(s), true);
 });

@@ -1,5 +1,5 @@
 // mine 摘要层：10 个预设故事，按固定顺序选一个（counter/07 §5 + counter/08 §4）。
-// 属 src/core/mine：纯函数。
+// 属 src/core/stream-analysis：纯函数。
 //
 // 为什么是"选故事"而不是"拼句子"：
 //   1. 摘要必须稳定（同数据同故事），LLM 只能改写，不能换故事；
@@ -18,7 +18,10 @@ export const STORIES = [
   {
     id: "empty",
     gate: (c) => c.situation.S === "S0",
-    build: () => ({ text: "还没攒够样本，先刷几分钟再说。", vars: {} }),
+    build: (c) => ({
+      text: c.platform?.ctx_counts?.search > 0 ? "本次已有搜索结果记录，推荐样本暂不足。" : "本次推荐样本暂不足。",
+      vars: {},
+    }),
   },
   {
     id: "blind",

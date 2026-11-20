@@ -8,14 +8,16 @@
 // 约定：
 //   · state 由调用方持有（每张卡一个）
 //   · tick(state, { ts, ratio, threshold }) 每次采样调一次（IntersectionObserver 回调 + 定时器）
-//   · 只有 ratio ≥ threshold 的时间段才计入 visibleMs
+//   · 只有 ratio ≥ threshold 的时间段才计入 visibleMs；曝光和注视门槛按最长连续达标时长判断
 
 (() => {
-  const NS = (globalThis.__mineVisibility = globalThis.__mineVisibility || {});
+  const NS = (globalThis.__streamAnalysisVisibility = globalThis.__streamAnalysisVisibility || {});
 
   function createState() {
     return {
       visibleMs: 0, // 累计"达标可见"时长
+      continuousMs: 0,
+      longestMs: 0,
       lastTs: null, // 上次采样时刻
       qualifying: false, // 上次采样时是否达标
       enteredAt: null, // 首次达标时刻（作为这条曝光的 at）
@@ -27,7 +29,7 @@
   /**
    * 采样一次。
    * @param {object} state createState() 的返回
-   * @param {{ts:number, ratio:number, threshold:number}} input
+   * @param {{ts:number, ratio:number, threshold:number, transition?:boolean}} input
    */
   function tick(state, input) {
     const ts = Number(input && input.ts);
@@ -39,13 +41,15 @@
 
     const nowQualifying = safeRatio >= safeThreshold;
 
-    // 1) 只累计"上一次与这一次都达标"的区间——这是修 P1-3 的核心。
-    //    为什么要求两次都达标：区间末端掉出视口时，我们只知道"此刻不达标"，
-    //    不知道具体掉出的时刻；计入这段会高估。宁可少算一点，也不要多算。
-    if (state.lastTs != null && state.qualifying && nowQualifying) {
+    // 观察器的离开通知带阈值跨越时刻，可以结算到该时刻。普通采样只计两次均达标之间的时间。
+    if (state.lastTs != null && ts < state.lastTs) return state;
+    if (state.lastTs != null && state.qualifying && (nowQualifying || input.transition)) {
       const delta = ts - state.lastTs;
-      if (delta > 0) state.visibleMs += delta;
+      state.visibleMs += delta;
+      state.continuousMs += delta;
+      state.longestMs = Math.max(state.longestMs, state.continuousMs);
     }
+    if (!nowQualifying) state.continuousMs = 0;
     state.lastTs = ts;
     state.samples += 1;
 
@@ -58,17 +62,17 @@
     return state;
   }
 
-  /** 这条曝光够不够格上报：累计达标时长与最大可见比都要过线。 */
+  /** 这条曝光够不够格上报：最长连续达标时长与最大可见比都要过线。 */
   function qualifies(state, opts) {
     const visibleMsMin = (opts && opts.visibleMsMin) || 300;
     const ratioMin = (opts && opts.ratioMin) || 0.5;
-    return state.visibleMs >= visibleMsMin && state.ratioMax >= ratioMin;
+    return state.longestMs >= visibleMsMin && state.ratioMax >= ratioMin;
   }
 
-  /** 够不够格算"注视"：累计达标时长要更长（默认 1 秒）。 */
+  /** 够不够格算"注视"：连续达标时长要更长（默认 1 秒）。 */
   function gazed(state, opts) {
     const gazeMsMin = (opts && opts.gazeMsMin) || 1000;
-    return state.visibleMs >= gazeMsMin;
+    return state.longestMs >= gazeMsMin;
   }
 
   NS.createState = createState;

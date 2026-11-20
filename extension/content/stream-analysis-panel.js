@@ -1,4 +1,4 @@
-// mine 面板：抽屉里"分析"页签的内容。
+// 推荐流分析面板。
 //
 // 设计（counter/06 §3、counter/08 §3）：
 //   · 四个区块：A 看了什么 / B 注意力 / C 平台 / 摘要
@@ -11,36 +11,33 @@
 // 只额外注入一小段我们自己的样式（不动 overlay.js 的 STYLE）。
 
 (() => {
-  const NS = (globalThis.__aiWatcherMine = globalThis.__aiWatcherMine || {});
+  const NS = (globalThis.__aiWatcherStreamAnalysis = globalThis.__aiWatcherStreamAnalysis || {});
   if (NS.__panelLoaded) return;
   NS.__panelLoaded = true;
 
   const HOST_ID = "ai-watcher-host";
   const REFRESH_MS = 2000;
-  const STYLE_ID = "mine-panel-style";
+  const STYLE_ID = "stream-analysis-panel-style";
 
   const CSS = `
-.mine-wrap { display: flex; flex-direction: column; gap: 8px; }
-.mine-meta { display: flex; flex-wrap: wrap; gap: 5px; }
-.mine-pill { border-radius: 4px; padding: 1px 6px; font-size: 10px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
-.mine-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
-.mine-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
-.mine-summary { border: 1px solid #e6ded0; border-radius: 8px; padding: 8px 10px; background: #fbf7f0; color: #2b2f38; line-height: 1.6; }
-.mine-summary-mark { display: block; margin-top: 4px; font-size: 10px; color: #99917f; }
-.mine-sent { padding: 3px 0; border-top: 1px dashed #f0eade; }
-.mine-sent:first-child { border-top: 0; }
-.mine-sent-text { color: #262c36; }
-.mine-sent-reading { color: #857c6c; font-size: 11px; margin-top: 2px; }
-.mine-sent-toggle { border: 0; background: transparent; color: #8a8272; font-size: 10px; cursor: pointer; padding: 0 2px; }
-.mine-vars { margin-top: 3px; font-size: 10px; color: #857c6c; font-variant-numeric: tabular-nums; }
-.mine-notes { font-size: 10px; color: #857c6c; line-height: 1.5; }
-.mine-notes li { margin-left: 14px; }
-.mine-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; border-top: 1px solid #ece7de; }
-.mine-empty { color: #6d6558; padding: 6px 0; }
-.mine-err { color: #9a3412; padding: 6px 0; }
-.mine-tabs { display: flex; gap: 4px; margin-top: 6px; }
-.mine-tab { border: 1px solid #ddd6c8; background: #fff; color: #4a4438; border-radius: 6px; padding: 3px 10px; font-size: 11px; cursor: pointer; font-family: inherit; }
-.mine-tab[data-active="1"] { background: #2b5dd7; border-color: #2b5dd7; color: #fff; }
+.stream-analysis-wrap { display: flex; flex-direction: column; gap: 8px; }
+.stream-analysis-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 10px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
+.stream-analysis-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
+.stream-analysis-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
+.stream-analysis-summary { border: 1px solid #e6ded0; border-radius: 8px; padding: 8px 10px; background: #fbf7f0; color: #2b2f38; line-height: 1.6; }
+.stream-analysis-summary-mark { display: block; margin-top: 4px; font-size: 10px; color: #99917f; }
+.stream-analysis-sent { padding: 3px 0; border-top: 1px dashed #f0eade; }
+.stream-analysis-sent:first-child { border-top: 0; }
+.stream-analysis-sent-text { color: #262c36; }
+.stream-analysis-sent-reading { color: #857c6c; font-size: 11px; margin-top: 2px; }
+.stream-analysis-sent-toggle { border: 0; background: transparent; color: #8a8272; font-size: 10px; cursor: pointer; padding: 0 2px; }
+.stream-analysis-vars { margin-top: 3px; font-size: 10px; color: #857c6c; font-variant-numeric: tabular-nums; }
+.stream-analysis-notes { font-size: 10px; color: #857c6c; line-height: 1.5; }
+.stream-analysis-notes li { margin-left: 14px; }
+.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; border-top: 1px solid #ece7de; }
+.stream-analysis-empty { color: #6d6558; padding: 6px 0; }
+.stream-analysis-err { color: #9a3412; padding: 6px 0; }
 `;
 
   function shadowRootOf() {
@@ -103,16 +100,16 @@
     const root = shadowRootOf();
     if (root) ensureStyle(root);
     container.textContent = "";
-    const wrap = h("div", "mine-wrap");
+    const wrap = h("div", "stream-analysis-wrap");
 
     if (!lastProfile && lastError) {
-      wrap.appendChild(h("div", "mine-err", "分析服务连不上：" + lastError));
+      wrap.appendChild(h("div", "stream-analysis-err", "分析服务连不上：" + lastError));
       wrap.appendChild(metaRow([{ text: "注意：这里的「分析」是我们新加的模块；它停了不影响上面的「画像」" }]));
       container.appendChild(wrap);
       return;
     }
     if (!lastProfile) {
-      wrap.appendChild(h("div", "mine-empty", "正在读取本次数据…"));
+      wrap.appendChild(h("div", "stream-analysis-empty", "正在读取本次数据…"));
       container.appendChild(wrap);
       return;
     }
@@ -126,7 +123,7 @@
     if ((lastProfile.blocks ?? []).length === 0) {
       const empty = h("section", "aw-sec");
       empty.appendChild(h("h2", null, "这次还没有可分析的内容"));
-      empty.appendChild(h("div", "mine-empty", lastProfile.summary?.text ?? "还没攒够样本，先刷几分钟再说。"));
+      empty.appendChild(h("div", "stream-analysis-empty", lastProfile.summary?.text ?? "还没攒够样本，先刷几分钟再说。"));
       wrap.appendChild(empty);
     }
 
@@ -136,9 +133,9 @@
   }
 
   function metaRow(pills) {
-    const row = h("div", "mine-meta");
+    const row = h("div", "stream-analysis-meta");
     for (const p of pills) {
-      const el = h("span", "mine-pill", p.text);
+      const el = h("span", "stream-analysis-pill", p.text);
       if (p.tone) el.dataset.tone = p.tone;
       row.appendChild(el);
     }
@@ -152,7 +149,8 @@
     const span = profile.run?.span_min;
     const pills = [
       { text: "本次" },
-      { text: "曝光 " + (s.impressions ?? 0) },
+      { text: "推荐曝光 " + (s.impressions ?? 0) },
+      { text: "搜索结果 " + (s.search_impressions ?? 0) },
       { text: "注视 " + (s.gazed ?? 0) },
       { text: "打开 " + (s.opens ?? 0) },
       { text: "内容 " + (s.unique_contents ?? 0) },
@@ -168,9 +166,9 @@
     const sec = h("section", "aw-sec");
     sec.appendChild(h("h2", null, "一句话"));
     const text = profile.summary?.text ?? "";
-    const box = h("div", "mine-summary", text);
+    const box = h("div", "stream-analysis-summary", text);
     const src = profile.summary?.source === "llm" ? "AI 改写（数字已校验）" : "本地模板";
-    box.appendChild(h("span", "mine-summary-mark", "来源：" + src));
+    box.appendChild(h("span", "stream-analysis-summary-mark", "来源：" + src));
     sec.appendChild(box);
     return sec;
   }
@@ -185,13 +183,13 @@
   }
 
   function renderSentence(s) {
-    const row = h("div", "mine-sent");
-    const line = h("div", "mine-sent-text");
+    const row = h("div", "stream-analysis-sent");
+    const line = h("div", "stream-analysis-sent-text");
     line.appendChild(document.createTextNode(s.text));
     if (s.vars && Object.keys(s.vars).length) {
-      const toggle = h("button", "mine-sent-toggle", "依据");
+      const toggle = h("button", "stream-analysis-sent-toggle", "依据");
       toggle.type = "button";
-      const vars = h("div", "mine-vars", formatVars(s.vars));
+      const vars = h("div", "stream-analysis-vars", formatVars(s.vars));
       vars.hidden = true;
       toggle.addEventListener("click", () => {
         vars.hidden = !vars.hidden;
@@ -204,7 +202,7 @@
       row.appendChild(line);
     }
     if (showReading && s.reading) {
-      row.appendChild(h("div", "mine-sent-reading", s.reading));
+      row.appendChild(h("div", "stream-analysis-sent-reading", s.reading));
     }
     return row;
   }
@@ -221,7 +219,7 @@
   function renderNotes(profile) {
     const sec = h("section", "aw-sec");
     sec.appendChild(h("h2", null, "口径说明"));
-    const ul = h("ul", "mine-notes");
+    const ul = h("ul", "stream-analysis-notes");
     for (const n of profile.notes ?? []) ul.appendChild(h("li", null, n.text));
     sec.appendChild(ul);
     return sec;
@@ -229,7 +227,7 @@
 
   function renderFoot(profile) {
     const sec = h("section", "aw-sec");
-    const foot = h("div", "mine-foot");
+    const foot = h("div", "stream-analysis-foot");
 
     const readingBtn = h("button", "aw-btn", showReading ? "隐藏解读" : "显示解读");
     readingBtn.type = "button";
@@ -262,7 +260,7 @@
     foot.appendChild(refreshBtn);
 
     const mode = aiOn ? (profile.ai.mode === "live" ? "AI 在线" : "AI 降级") : "本地模式";
-    foot.appendChild(h("span", "mine-notes", mode));
+    foot.appendChild(h("span", "stream-analysis-notes", mode));
     sec.appendChild(foot);
     return sec;
   }

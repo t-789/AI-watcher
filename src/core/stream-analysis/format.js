@@ -1,5 +1,5 @@
 // 确定性数字格式化：同一份输入必须得到同一串文本（counter/07 §6）。
-// 本文件属 src/core/mine：纯函数、无 I/O、不读时钟、不写 console。
+// 本文件属 src/core/stream-analysis：纯函数、无 I/O、不读时钟、不写 console。
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
