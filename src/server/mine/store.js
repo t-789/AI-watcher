@@ -1,0 +1,313 @@
+// mine 存储层：独立 SQLite 文件（默认 <dataDir>/mine.db），不碰主模块的任何一张表。
+// 为什么另开一个库：主模块的 store.js 一行都不用改，两个库互不污染（counter/04 §4）。
+//
+// 三张核心表：
+//   mine_items  内容元数据（跨 run 复用，tid 不会变，终身缓存）
+//   mine_events 本次运行的原始事件（曝光/打开/搜索），按 run 隔离
+//   mine_plays  播放累计（按 run+session+bvid 取最大值）
+//   mine_runs   每次运行的汇总快照（不可变）
+
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS mine_items (
+  bvid TEXT PRIMARY KEY,
+  url TEXT,
+  title TEXT,
+  up_mid TEXT,
+  up_name TEXT,
+  duration_s REAL,
+  view_count INTEGER,
+  danmaku_count INTEGER,
+  pubdate_raw TEXT,
+  pubdate_ts INTEGER,
+  is_ad INTEGER NOT NULL DEFAULT 0,
+  cat_tid INTEGER,
+  cat_tid_v2 INTEGER,
+  cat_l1 TEXT,
+  cat_source TEXT,
+  cat_conf REAL,
+  taxonomy_version INTEGER,
+  status TEXT NOT NULL DEFAULT 'ok',
+  first_seen INTEGER,
+  last_seen INTEGER,
+  enriched_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_mine_items_cat ON mine_items (cat_l1);
+
+CREATE TABLE IF NOT EXISTS mine_events (
+  event_id TEXT PRIMARY KEY,
+  run_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  bvid TEXT,
+  session_id TEXT,
+  page_context TEXT,
+  at INTEGER NOT NULL,
+  visible_ms INTEGER,
+  visible_ratio REAL,
+  gazed INTEGER,
+  focused INTEGER,
+  rank INTEGER,
+  entry_index INTEGER,
+  keyword TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_mine_events_run ON mine_events (run_id, at);
+CREATE INDEX IF NOT EXISTS idx_mine_events_bvid ON mine_events (bvid);
+
+CREATE TABLE IF NOT EXISTS mine_plays (
+  run_id TEXT NOT NULL,
+  session_id TEXT,
+  bvid TEXT NOT NULL,
+  at INTEGER,
+  play_seconds REAL,
+  progress_ratio REAL,
+  PRIMARY KEY (run_id, session_id, bvid)
+);
+
+CREATE TABLE IF NOT EXISTS mine_runs (
+  run_id TEXT PRIMARY KEY,
+  started_at INTEGER,
+  ended_at INTEGER,
+  summary TEXT,
+  config_hash TEXT,
+  code_ver TEXT,
+  taxonomy_version INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS mine_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+`;
+
+const ITEM_COLUMNS = [
+  "bvid", "url", "title", "up_mid", "up_name", "duration_s", "view_count", "danmaku_count",
+  "pubdate_raw", "pubdate_ts", "is_ad", "cat_tid", "cat_tid_v2", "cat_l1", "cat_source",
+  "cat_conf", "taxonomy_version", "status", "first_seen", "last_seen", "enriched_at",
+];
+
+export function createMineStore(file) {
+  mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec("PRAGMA journal_mode = WAL");
+  db.exec("PRAGMA busy_timeout = 2000");
+  db.exec(SCHEMA);
+
+  const selectItem = db.prepare("SELECT * FROM mine_items WHERE bvid = ?");
+  const insertItem = db.prepare(
+    `INSERT INTO mine_items (${ITEM_COLUMNS.join(",")}) VALUES (${ITEM_COLUMNS.map(() => "?").join(",")})`,
+  );
+  const updateItem = db.prepare(
+    `UPDATE mine_items SET ${ITEM_COLUMNS.filter((c) => c !== "bvid" && c !== "first_seen")
+      .map((c) => `${c} = ?`).join(", ")} WHERE bvid = ?`,
+  );
+  const insertEvent = db.prepare(
+    "INSERT OR IGNORE INTO mine_events (event_id, run_id, kind, bvid, session_id, page_context, at, visible_ms, visible_ratio, gazed, focused, rank, entry_index, keyword) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  );
+  // 曝光是"可以反复结算"的量：卡片一直挂在视口里时，每几秒上报一次累计停留；
+  // 同一条曝光（event_id 相同）只把可见时长/比值/注视按最大值更新，绝不重复计数。
+  const upsertImpression = db.prepare(
+    `INSERT INTO mine_events (event_id, run_id, kind, bvid, session_id, page_context, at, visible_ms, visible_ratio, gazed, focused, rank, entry_index, keyword)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(event_id) DO UPDATE SET
+       visible_ms = MAX(COALESCE(mine_events.visible_ms, 0), COALESCE(excluded.visible_ms, 0)),
+       visible_ratio = MAX(COALESCE(mine_events.visible_ratio, 0), COALESCE(excluded.visible_ratio, 0)),
+       gazed = MAX(COALESCE(mine_events.gazed, 0), COALESCE(excluded.gazed, 0)),
+       focused = MAX(COALESCE(mine_events.focused, 0), COALESCE(excluded.focused, 0))`,
+  );
+  const insertPlay = db.prepare(
+    `INSERT INTO mine_plays (run_id, session_id, bvid, at, play_seconds, progress_ratio) VALUES (?,?,?,?,?,?)
+     ON CONFLICT(run_id, session_id, bvid) DO UPDATE SET
+       play_seconds = MAX(COALESCE(mine_plays.play_seconds, 0), COALESCE(excluded.play_seconds, 0)),
+       progress_ratio = MAX(COALESCE(mine_plays.progress_ratio, 0), COALESCE(excluded.progress_ratio, 0)),
+       at = COALESCE(mine_plays.at, excluded.at)`,
+  );
+  const selectRun = db.prepare("SELECT * FROM mine_runs WHERE run_id = ?");
+  const insertRun = db.prepare(
+    "INSERT INTO mine_runs (run_id, started_at, ended_at, summary, config_hash, code_ver, taxonomy_version) VALUES (?,?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET ended_at = excluded.ended_at, summary = excluded.summary",
+  );
+
+  const LOOKUP = new Map(["open", "search"].map((k) => [k, true]));
+
+  /** 合并写入一条内容：已存在的字段不因新来的 null 被清空（补全信息只增不减）。 */
+  function upsertItem(next, now) {
+    const prev = selectItem.get(next.bvid);
+    const merged = { ...next };
+    if (prev) {
+      for (const col of ITEM_COLUMNS) {
+        if (merged[col] == null && prev[col] != null) merged[col] = prev[col];
+      }
+      merged.first_seen = prev.first_seen ?? now;
+    } else {
+      merged.first_seen = merged.first_seen ?? now;
+    }
+    merged.last_seen = now;
+    merged.status = merged.status ?? "ok";
+    merged.is_ad = merged.is_ad ? 1 : 0;
+    if (prev) {
+      const values = ITEM_COLUMNS.filter((c) => c !== "bvid" && c !== "first_seen").map((c) => (merged[c] === undefined ? null : merged[c]));
+      updateItem.run(...values, merged.bvid);
+      return false;
+    }
+    insertItem.run(...ITEM_COLUMNS.map((c) => (merged[c] === undefined ? null : merged[c])));
+    return true;
+  }
+
+  return {
+    /** 批量写内容；返回新建条数。 */
+    upsertItems(items, now) {
+      let created = 0;
+      db.exec("BEGIN");
+      try {
+        for (const it of items ?? []) if (it && it.bvid) created += upsertItem(it, now) ? 1 : 0;
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+      return created;
+    },
+
+    /** 追加事件；返回 {accepted, deduped}。event_id 由调用方保证稳定。 */
+    addEvents(rows) {
+      let accepted = 0;
+      let deduped = 0;
+      db.exec("BEGIN");
+      try {
+        for (const r of rows ?? []) {
+          if (!r || !r.event_id) continue;
+          if (LOOKUP.has(r.kind) && r.play_seconds != null) continue;
+          const stmt = r.kind === "impression" ? upsertImpression : insertEvent;
+          const info = stmt.run(
+            r.event_id, r.run_id, r.kind, r.bvid ?? null, r.session_id ?? null, r.page_context ?? null,
+            r.at, r.visible_ms ?? null, r.visible_ratio ?? null, r.gazed ? 1 : 0, r.focused ? 1 : 0,
+            r.rank ?? null, r.entry_index ?? null, r.keyword ?? null,
+          );
+          if (info.changes > 0) accepted += 1;
+          else deduped += 1;
+        }
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+      return { accepted, deduped };
+    },
+
+    /** 播放累计：同一 (run, session, bvid) 只保留最大值。 */
+    upsertPlays(rows) {
+      let n = 0;
+      db.exec("BEGIN");
+      try {
+        for (const r of rows ?? []) {
+          if (!r || !r.bvid) continue;
+          insertPlay.run(r.run_id, r.session_id ?? null, r.bvid, r.at ?? null, r.play_seconds ?? null, r.progress_ratio ?? null);
+          n += 1;
+        }
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+      return n;
+    },
+
+    getItems() {
+      return db.prepare("SELECT * FROM mine_items").all();
+    },
+
+    getItem(bvid) {
+      return selectItem.get(bvid) ?? null;
+    },
+
+    __unusedMarkEnriched(bvid, patch, now) {
+      db.prepare(
+        `UPDATE mine_items SET cat_tid = ?, cat_tid_v2 = ?, cat_l1 = ?, cat_source = ?, cat_conf = ?, taxonomy_version = ?, pubdate_ts = COALESCE(?, pubdate_ts), enriched_at = ? WHERE bvid = ?`,
+      ).run(
+        patch.cat_tid ?? null, patch.cat_tid_v2 ?? null, patch.cat_l1 ?? null, patch.cat_source ?? null,
+        patch.cat_conf ?? null, patch.taxonomy_version ?? null, patch.pubdate_ts ?? null, now, bvid,
+      );
+    },
+
+    getImpressions(runId) {
+      return db.prepare(
+        "SELECT event_id, bvid, session_id, page_context, at, visible_ms, visible_ratio, gazed, focused, rank, entry_index FROM mine_events WHERE run_id = ? AND kind = 'impression' ORDER BY at ASC",
+      ).all(runId);
+    },
+
+    getEvents(runId, kind) {
+      return db.prepare(
+        "SELECT event_id, bvid, session_id, page_context, at, keyword FROM mine_events WHERE run_id = ? AND kind = ? ORDER BY at ASC",
+      ).all(runId, kind);
+    },
+
+    getPlays(runId) {
+      return db.prepare(
+        "SELECT bvid, session_id, at, play_seconds, progress_ratio FROM mine_plays WHERE run_id = ? ORDER BY at ASC",
+      ).all(runId);
+    },
+
+    getRun(runId) {
+      return selectRun.get(runId) ?? null;
+    },
+
+    saveRun(row) {
+      insertRun.run(row.run_id, row.started_at ?? null, row.ended_at ?? null, row.summary ?? null, row.config_hash ?? null, row.code_ver ?? null, row.taxonomy_version ?? null);
+    },
+
+    /** 只清本次 run 的事件与播放；内容元数据保留（重建太贵）。 */
+    resetRun(runId) {
+      const a = db.prepare("DELETE FROM mine_events WHERE run_id = ?").run(runId);
+      const b = db.prepare("DELETE FROM mine_plays WHERE run_id = ?").run(runId);
+      const c = db.prepare("DELETE FROM mine_runs WHERE run_id = ?").run(runId);
+      return { events: a.changes ?? 0, plays: b.changes ?? 0, runs: c.changes ?? 0 };
+    },
+
+    resetAll() {
+      db.exec("DELETE FROM mine_events; DELETE FROM mine_plays; DELETE FROM mine_runs; DELETE FROM mine_items;");
+    },
+
+    stats() {
+      const one = (sql) => db.prepare(sql).get()?.n ?? 0;
+      return {
+        items: one("SELECT COUNT(*) AS n FROM mine_items"),
+        events: one("SELECT COUNT(*) AS n FROM mine_events"),
+        plays: one("SELECT COUNT(*) AS n FROM mine_plays"),
+        runs: one("SELECT COUNT(*) AS n FROM mine_runs"),
+        unclassified: one("SELECT COUNT(*) AS n FROM mine_items WHERE cat_l1 IS NULL"),
+      };
+    },
+
+    metaGet(key) {
+      return db.prepare("SELECT value FROM mine_meta WHERE key = ?").get(key)?.value ?? null;
+    },
+
+    metaSet(key, value) {
+      db.prepare(
+        "INSERT INTO mine_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      ).run(key, String(value));
+    },
+
+    /** 导出：JSONL 三表 + 本次 run 的行。 */
+    exportRows(runId) {
+      return {
+        items: this.getItems(),
+        impressions: this.getImpressions(runId),
+        opens: this.getEvents(runId, "open"),
+        searches: this.getEvents(runId, "search"),
+        plays: this.getPlays(runId),
+        runs: db.prepare("SELECT * FROM mine_runs ORDER BY started_at DESC LIMIT 50").all(),
+      };
+    },
+
+    close() {
+      try {
+        db.close();
+      } catch {
+        /* 已经关掉就算了 */
+      }
+    },
+  };
+}

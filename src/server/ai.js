@@ -692,6 +692,11 @@ export function createAI(options = {}) {
     planVerification,
     refineSearchPlan,
     structureGoal,
+    // 【mine 增补 · 只增不改】把唯一的 LLM 出口暴露给新模块复用：
+    // 新模块（推荐流分析）需要自己的提示词，但绝不能自己再发一次外部请求
+    // （tests/server/llm-single-exit.test.js 锁住"LLM 唯一出口"）。
+    // 参数仍由本文件统一控制：model / temperature 0 / json_object / 超时 / 重试。
+    rawChat: callChat,
     stats: () => ({ ...counters }),
     cacheSize: () => cache.size,
   };

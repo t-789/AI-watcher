@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "meta": {
+    "note": "本文件是 mine 模块的参数表。全部为演示校准值，界面必须原样披露（沿用主模块 thresholds_used 的做法）。",
+    "design_source": "工作区 config/thresholds.yaml + counter/02、07、08 的口径；本文件是仓库内运行副本。"
+  },
+  "sample": {
+    "s1_max": 19,
+    "s2_max": 99,
+    "s3_min": 100
+  },
+  "gates": {
+    "impression_min": 20,
+    "gaze_min": 20,
+    "play_min": 5,
+    "session_min": 2,
+    "pace_min": 50,
+    "dwell_min": 10,
+    "known_min": 20,
+    "known_rate_floor": 0.6,
+    "known_rate_high": 0.8,
+    "conclusion_min": 100,
+    "night_min_impressions": 30,
+    "structural_min": 30,
+    "dist_diff_gaze_min": 10
+  },
+  "window": {
+    "items": 30,
+    "max_span_min": 10,
+    "min_span_min": 3
+  },
+  "structure": {
+    "cat_dominant": 0.6,
+    "cat_two_sum": 0.75,
+    "entropy_low": 0.45,
+    "entropy_high": 0.75,
+    "repeat_none": 0.05,
+    "repeat_high": 0.35,
+    "author_hhi_high": 0.4,
+    "author_run_min": 3,
+    "author_run_high": 5,
+    "fresh_share_high": 0.7,
+    "fresh_24h_hours": 24,
+    "fresh_old_days": 7,
+    "head_top_pct": 0.1,
+    "head_high": 0.5,
+    "head_low": 0.2,
+    "short_stay_ms": 3000,
+    "short_ratio_high": 0.6,
+    "complete_progress": 0.8,
+    "complete_ratio_high": 0.5,
+    "conv_high": 0.6,
+    "conv_low": 0.2,
+    "attention_strong": 0.25,
+    "attention_weak": 0.1,
+    "shift_session": 0.15,
+    "night_ratio_min": 0.1,
+    "continuous_min_minutes": 30,
+    "pause_gap_minutes": 3
+  },
+  "persona": {
+    "impression_min": 100,
+    "known_rate_min": 0.5,
+    "share_min": 0.3
+  },
+  "display": {
+    "sentences_per_block": { "A": 5, "B": 5, "C": 6 },
+    "reading_default_visible": false,
+    "max_summary_chars": 120
+  },
+  "ai": {
+    "enabled_default": false,
+    "timeout_ms": 8000,
+    "max_chars": 120
+  },
+  "format": {
+    "ratio_digits": 0,
+    "entropy_digits": 2,
+    "seconds_digits": 0,
+    "minutes_digits": 0
+  }
+}
