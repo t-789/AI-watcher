@@ -71,7 +71,7 @@
     '<div class="aw-chips" data-role="chips"></div>' +
     '<div class="mine-tabs" data-role="tabs" hidden></div>' +
     "</div>" +
-    '<div class="aw-body" data-role="body"></div>' +
+    '<div class="aw-body"><div data-role="perspectives-slot"></div><div data-role="body"></div></div>' +
     '<div class="aw-body" data-role="bodyMine" hidden></div>' +
     '<div class="aw-footer" data-role="footer"></div>' +
     "</aside>";
