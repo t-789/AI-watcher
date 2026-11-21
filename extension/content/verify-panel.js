@@ -505,7 +505,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const hint = {
       running: runningHint(d),
       none: "本轮没有找到可查证的具体说法。出现新字幕后会继续核验。",
-      timeout: "本轮核验未完成，可以重试；已有结果仍保留。",
+      timeout: v.failure || "本轮核验未完成，可以重试；已有结果仍保留。",
       idle: "达到观看门槛后自动核验，也可点“现在核验”。",
       manual: manualDone ? "这是你手动核验过的内容；默认不会自动提示这类视频。" : "这类内容默认不做核验；你点了才会查。",
     }[v.phase];
@@ -831,6 +831,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
         return;
       }
       v.phase = "timeout";
+      v.failure = res?.status === 404 ? "还没收到这条视频的信息，稍后再试。"
+        : res?.status === 0 ? "暂时连不上本地服务，检查连接后可以重试。" : "暂时无法读取核验进度，请重试。";
       return;
     }
     const d = res.data || {};
@@ -859,7 +861,10 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
     if (d.status === "running") v.phase = "running";
     else if (d.status === "done") v.phase = "done";
-    else if (["failed", "interrupted"].includes(d.status)) v.phase = "timeout";
+    else if (["failed", "interrupted"].includes(d.status)) {
+      v.phase = "timeout";
+      v.failure = "本轮核验已中断，可以重试；已有结果仍保留。";
+    }
     else if (d.status === "no_claims") v.phase = "none";
     else v.phase = "idle";
     if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
@@ -870,20 +875,32 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     if (!v || v.phase === "running" || v.phase === "hidden") return;
     const current = v;
     // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
-    const overrideGate = current.phase === "manual" && trigger === "manual";
+    const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
     v.startedAt = Date.now();
     v.nextAutoAt = Date.now() + (v.data?.schedule?.cooldown_ms || 60000);
     v.phase = "running";
+    v.failure = "";
     draw();
     const api = captureApi();
-    const flushed = api?.flushForVerify ? await api.flushForVerify() : true;
+    const flushed = api?.flushForVerify ? await api.flushForVerify().catch(() => false) : true;
     if (v !== current || pageKey() !== current.key) return;
-    if (!flushed) { v.phase = "timeout"; draw(); return; }
+    if (!flushed) {
+      v.phase = "timeout";
+      v.failure = api?.getState?.()?.paused ? "采集已暂停，恢复后可核验。"
+        : "视频信息或字幕暂未送到本地服务，请检查连接后重试。";
+      draw();
+      return;
+    }
     const payload = { type: "verifyStart", url: current.url, trigger, force };
     if (overrideGate) payload.override_gate = true;
     const res = await send(payload);
     if (v !== current || pageKey() !== current.key) return;
-    if (!res?.ok) v.phase = "timeout";
+    if (!res?.ok) {
+      v.phase = "timeout";
+      v.failure = res?.status === 404 ? "这条视频尚未入库，继续播放片刻后再试。"
+        : res?.status === 0 ? "未收到启动确认。若服务仍在运行，进度会自动更新。"
+        : "本地服务未能启动本轮核验，请重试。";
+    }
     else if (res.data?.status === "waiting") v.phase = "idle";
     else if (res.data?.status === "done") v.phase = "done";
     else if (res.data?.status === "no_claims") v.phase = "none";
@@ -930,7 +947,11 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       const now = Date.now();
       host.style.visibility = globalThis.__aiWatcherDrawerOpen ? "hidden" : "visible";
       if (now >= v.nextPeekAt) {
-        if (v.phase === "running" && v.startedAt && now - v.startedAt > RUN_GIVE_UP_MS) v.phase = "timeout";
+        if (v.phase === "running" && v.startedAt && now - v.startedAt > RUN_GIVE_UP_MS) {
+          v.phase = "timeout";
+          v.failure = "本轮等待时间较长，仍会检查进度。已有结果可继续查看。";
+          v.startedAt = 0;
+        }
         else await peek();
         draw();
       }

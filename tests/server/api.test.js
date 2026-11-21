@@ -28,7 +28,7 @@ async function seed(url) {
   });
 }
 
-test("POST /api/pause 切换 paused，status 同步且 pause 期间不再入队打标", async (t) => {
+test("POST /api/pause 同步状态，暂停期间不写入其他页面的采集数据", async (t) => {
   const labeler = createFakeLabeler();
   const app = await harness({ labeler });
   t.after(() => app.close());
@@ -46,11 +46,17 @@ test("POST /api/pause 切换 paused，status 同步且 pause 期间不再入队�
     cards: [biliCard(1)],
     actions: [],
   });
-  assert.equal(ingest.json.ok, true, "暂停只停 AI，不丢观测数据");
+  assert.equal(ingest.json.paused, true);
+  assert.deepEqual(ingest.json.accepted, { exposures: 0, actions: 0 });
+  assert.equal(app.store.getItems().length, 0);
   assert.equal(labeler.state.enqueued.length, 0);
 
   await callHttp(app.url, "POST", "/api/pause", { paused: false });
   assert.equal((await callHttp(app.url, "GET", "/api/status")).json.paused, false);
+  const resumed = await callHttp(app.url, "POST", "/api/ingest", {
+    session_id: "s1", page_context: "home", observed_at: NOW, cards: [biliCard(1)],
+  });
+  assert.equal(resumed.json.accepted.exposures, 1);
 
   const bad = await callHttp(app.url, "POST", "/api/pause", { paused: "yes" });
   assert.equal(bad.status, 400);

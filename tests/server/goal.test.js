@@ -6,6 +6,24 @@ import { createFakeLabeler, createFakeStore, fakeSnapshot, startServer, callHttp
 
 const NOW = 1700000000000;
 
+test("异步分析先确认保存，旧请求完成后也不会覆盖新目标", async (t) => {
+  const jobs = [];
+  const app = await harness({ structureGoal: () => new Promise((resolve) => jobs.push(resolve)) });
+  t.after(() => app.close());
+  const first = await callHttp(app.url, "POST", "/api/goal", { goal_text: "第一个目标", defer_analysis: true });
+  assert.equal(first.json.analysis_pending, true);
+  assert.equal(app.store.getGoal().goal_text, "第一个目标");
+  const second = await callHttp(app.url, "POST", "/api/goal", { goal_text: "第二个目标", defer_analysis: true });
+  assert.equal(second.json.version, 2);
+  assert.equal(second.json.analysis_pending, true);
+  jobs[1]({ topics: [{ t: "study", w: 1 }] });
+  jobs[0]({ topics: [{ t: "tech", w: 1 }] });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(app.store.getGoal().goal_text, "第二个目标");
+  assert.equal(app.store.getGoal().source, "ai");
+  assert.deepEqual(app.store.getGoal().goal_topics, [{ t: "study", w: 1 }]);
+});
+
 async function harness(options = {}) {
   const store = createFakeStore();
   const app = createApp({

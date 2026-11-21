@@ -40,6 +40,8 @@ const inputState = () => page.evaluate(() => {
 });
 
 // A. 打字 + 等 25 秒（跨过旧 10s 与 20s 轮询）
+const editGoal = () => page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=edit-goal]").click());
+await editGoal();
 const seq0 = await seq();
 await page.evaluate(() => { const sr = document.getElementById("ai-watcher-host").shadowRoot; sr.querySelector("[data-role=goal-input]").focus(); });
 await page.keyboard.type("想刷懂游戏引擎", { delay: 90 });
@@ -53,15 +55,16 @@ check("A 25 秒后焦点仍在输入框", after25.focused === true, "focused=" +
 check("A 数据未变时未重绘", seq0 === seq1, "renderSeq " + seq0 + " -> " + seq1);
 
 // B. 改数据 → 应重绘，且不打断 details/滚动
+await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=cancel-goal]").click());
 await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
   const d = sr.querySelector("details"); if (d) d.open = true;
-  const panel = sr.querySelector("[data-role=body]") || sr.querySelector(".aw-panel");
+  const panel = sr.querySelector("[data-role=profilePane]");
   if (panel) panel.scrollTop = 200;
 });
 const preB = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=body]") || sr.querySelector(".aw-panel");
+  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=profilePane]");
   return { open: d ? d.open : null, scroll: panel ? panel.scrollTop : null };
 });
 const seqB0 = await seq();
@@ -69,34 +72,33 @@ await fetch(BASE + "/api/ingest", { method: "POST", headers: { "Content-Type": "
   session_id: "refresh-check", page_context: "home", url: "https://www.bilibili.com/", observed_at: Date.now(),
   cards: [{ title: "刷新验收用新内容", url: "https://www.bilibili.com/video/BVrefresh1/", author: "验收UP", rank: 1, view_count: 1, duration_s: 60 }],
   actions: [], page: null }) });
-// 先清掉草稿 —— 有未保存草稿时"禁止自动重绘"是设计行为，不清掉就等于在验另一条规则。
-await page.evaluate(() => {
-  const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const el = sr.querySelector("[data-role=goal-input]");
-  if (el) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); el.blur(); }
-});
 await sleep(24000);
 const postB = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=body]") || sr.querySelector(".aw-panel");
+  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=profilePane]");
   return { open: d ? d.open : null, scroll: panel ? panel.scrollTop : null, goal: sr.querySelector("[data-role=goal-input]")?.value ?? null };
 });
 const seqB1 = await seq();
 check("B 数据变化触发了重绘", seqB1 > seqB0, "renderSeq " + seqB0 + " -> " + seqB1);
 check("B 重绘后 details 仍展开", postB.open === true, "open=" + postB.open);
 check("B 重绘后滚动位置保住", preB.scroll == null || Math.abs((postB.scroll ?? 0) - preB.scroll) <= 4, preB.scroll + " -> " + postB.scroll);
-check("B 重绘没有把旧草稿复活", postB.goal === "", "goal=" + JSON.stringify(postB.goal));
+check("B 重绘没有把旧草稿复活", postB.goal === null, "goal=" + JSON.stringify(postB.goal));
 
 // C. 手动刷新按钮：先打一个草稿，再点刷新 —— 这就是用户报的场景
+await editGoal();
 await page.evaluate(() => { const sr = document.getElementById("ai-watcher-host").shadowRoot; sr.querySelector("[data-role=goal-input]").focus(); });
 await page.keyboard.type("游戏引擎", { delay: 80 });
 const seqC0 = await seq();
 const clicked = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const btn = [...sr.querySelectorAll("button")].find((b) => /刷新/.test(b.textContent || ""));
+  sr.querySelector("[data-role=controls]").open = true;
+  const btn = sr.querySelector("[data-role=refresh]");
   if (!btn) return false; btn.click(); return true;
 });
-await sleep(3000);
+await page.waitForFunction(() => {
+  const sr = document.getElementById("ai-watcher-host").shadowRoot;
+  return sr.querySelector("[data-role=refresh]")?.disabled === false;
+}, { timeout: 40000 });
 check("C 存在手动刷新按钮并可点", clicked === true, "found=" + clicked);
 check("C 手动刷新会重绘", (await seq()) > seqC0, "renderSeq " + seqC0 + " -> " + (await seq()));
 const afterC = await inputState();

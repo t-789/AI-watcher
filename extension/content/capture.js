@@ -91,9 +91,11 @@
   }
 
   async function send(body) {
+    if (state.paused) return true;
     try {
       const res = await chrome.runtime.sendMessage({ type: "ingest", body: { ...body, capture: progress() } });
       if (res && res.ok) {
+        if (state.paused || res.data?.paused) return true;
         state.lastError = null;
         state.lastReportAt = Date.now();
         state.count += (body.cards || []).length;
@@ -389,6 +391,7 @@
       emit();
     }
     if (tails.length && await send(tails[0])) tails.shift();
+    if (state.paused) return;
     if (tails.length > 50) tails.shift(); // 内存重试有界；页面关闭前仍离线的采集可能丢失
     const mod = state.extractor;
     let cards = [];
@@ -457,7 +460,38 @@
   // 播放进度变化不产生 DOM 变更，所以 watch 必须自己按节拍采样。
   setInterval(tickWatch, WATCH_SAMPLE_MS);
 
-  import(EXTRACT_URL)
+  const PAUSE_KEY = "aiwatcher_paused";
+  let localPaused = false;
+  let serverPaused = false;
+  let pauseChanged = false;
+  function applyPause() {
+    const paused = localPaused || serverPaused;
+    if (state.paused === paused) return;
+    state.paused = paused;
+    if (paused) {
+      state.watch = null;
+      state.tr = null;
+      state.pendingActions.length = 0;
+      tails.length = 0;
+    }
+    emit();
+    if (!paused) scan();
+  }
+
+  const storage = globalThis.chrome?.storage;
+  storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== "local" || !changes[PAUSE_KEY]) return;
+    pauseChanged = true;
+    localPaused = changes[PAUSE_KEY].newValue === true;
+    applyPause();
+  });
+  const initialPause = Promise.resolve(storage?.local?.get(PAUSE_KEY)).then((values) => {
+    if (pauseChanged) return;
+    localPaused = values?.[PAUSE_KEY] === true;
+    applyPause();
+  }).catch(() => {});
+
+  initialPause.then(() => import(EXTRACT_URL))
     .then((mod) => {
       state.extractor = mod;
       emit();
@@ -520,9 +554,12 @@
       return () => listeners.delete(fn);
     },
     setPaused(paused) {
-      state.paused = paused === true;
-      emit();
-      if (!state.paused) scan();
+      localPaused = paused === true;
+      applyPause();
+    },
+    setServerPaused(paused) {
+      serverPaused = paused === true;
+      applyPause();
     },
     scanNow() {
       dirty = true;

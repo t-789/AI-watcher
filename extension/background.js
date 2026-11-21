@@ -4,6 +4,12 @@ const BASE = "http://127.0.0.1:3789";
 const TIMEOUT_MS = 3000;
 const PAUSE_KEY = "aiwatcher_paused";
 let offlineWarned = false;
+let captureChange = Promise.resolve();
+
+function changeCaptureState(operation) {
+  captureChange = captureChange.catch(() => {}).then(operation);
+  return captureChange;
+}
 
 async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
   const ctrl = new AbortController();
@@ -60,14 +66,25 @@ function issueQueue(body = null) {
 }
 
 const routes = {
-  ingest: (msg) => request("/api/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }),
-  status: () => request("/api/status"),
-  profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7)),
+  async ingest(msg) {
+    if (await isPaused()) return { ok: true, data: { paused: true } };
+    return request("/api/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) });
+  },
+  async status() {
+    const res = await request("/api/status");
+    if (res.ok) res.data = { ...res.data, server_paused: res.data.paused, paused: res.data.paused || await isPaused() };
+    return res;
+  },
+  profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7), {}, 35000),
   goal: (msg) => request("/api/goal", { method: "POST", body: JSON.stringify(msg.body || {}) }),
   diagnostics: () => request("/api/diagnostics"),
   issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
-  reset: () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
+  reset: () => changeCaptureState(async () => {
+    const res = await request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: true }) });
+    if (res.ok) await chrome.storage.local.set({ [PAUSE_KEY]: false });
+    return res;
+  }),
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
   perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
@@ -88,11 +105,14 @@ const routes = {
   },
   sourceLink: (msg) => request("/api/verify/source-link", { method: "POST", body: JSON.stringify({ url: msg.url || "", source_url: msg.source_url || "" }) }, 9000),
   verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
-  async pause(msg) {
+  pause: (msg) => changeCaptureState(async () => {
     const paused = msg.paused === true;
-    await chrome.storage.local.set({ [PAUSE_KEY]: paused });
-    return request("/api/pause", { method: "POST", body: JSON.stringify({ paused }) });
-  },
+    if (paused) await chrome.storage.local.set({ [PAUSE_KEY]: true });
+    const res = await request("/api/pause", { method: "POST", body: JSON.stringify({ paused }) });
+    if (res.ok && !paused) await chrome.storage.local.set({ [PAUSE_KEY]: false });
+    if (!res.ok && paused) return { ...res, data: { paused: true } };
+    return res;
+  }),
   async state() {
     return { ok: true, status: 200, data: { paused: await isPaused() } };
   },

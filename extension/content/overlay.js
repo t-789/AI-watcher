@@ -19,7 +19,8 @@
 
   const ui = {
     open: false, status: null, profile: null, online: null, goalBusy: false, actionMsg: "",
-    goalDraft: "", goalDirty: false, goalMode: null,
+    goalDraft: "", goalMode: null, goalEditing: false, goalMessage: "", savedGoal: null,
+    profileSeq: 0, profileBusy: false, profileUnavailable: false, refreshBusy: false,
     renderedFp: "", renderSeq: 0, drawing: false,
   };
 
@@ -61,7 +62,7 @@
   const nodes = {};
   wrap.innerHTML =
     '<div class="aw-fixed">' +
-    '<div class="aw-caption" data-role="caption">服务未启动 · data_mode — · 样本 — · 窗口 —</div>' +
+    '<div class="aw-caption" data-role="caption">正在连接本地服务…</div>' +
     '<button class="aw-ball" data-role="ball" type="button" data-offline="1"></button>' +
     "</div>" +
     '<aside class="aw-drawer" data-role="drawer" hidden>' +
@@ -209,51 +210,45 @@
     return api && typeof api.getState === "function" ? api.getState() : null;
   }
 
+  function isPaused() {
+    return ui.status?.paused === true || captureState()?.paused === true;
+  }
+
   // ---- ball ----
   function renderBall() {
-    const st = ui.status;
-    const online = ui.online !== false;
+    const online = ui.online === true;
     const cap = captureState();
     const ball = nodes.ball;
     ball.dataset.offline = online ? "0" : "1";
     ball.textContent = "";
     if (!online) {
       ball.appendChild(h("span", "aw-ball-off", "服务"));
-      ball.appendChild(h("span", "aw-ball-off", "未启动"));
+      ball.appendChild(h("span", "aw-ball-off", ui.online === null ? "连接中" : "未连接"));
     } else {
       ball.appendChild(h("span", "aw-ball-count", cap ? cap.count : 0));
       const topics = ui.profile && ui.profile.exposure && ui.profile.exposure.available ? ui.profile.exposure.topics : null;
       const top = topics && topics.length ? label(topics[0].t) : "待样本";
       ball.appendChild(h("span", "aw-ball-topic", top));
     }
-    const mode = ui.profile ? ui.profile.data_mode : null;
-    const win = ui.profile ? ui.profile.window : null;
-    nodes.caption.textContent =
-      (online ? (st && st.paused ? "已暂停" : "采集中") : "服务未启动") +
-      " · data_mode " + (mode || "—") +
-      " · 样本 " + (win ? count(win.exposure_count) : "—") +
-      " · 窗口 " + (win ? win.days + "天" : "—");
+    nodes.caption.textContent = ui.online === null ? "正在连接本地服务…" : !online ? "本地服务未连接"
+      : isPaused() ? "采集已暂停" : cap?.loadFailed ? "采集模块加载失败，请刷新页面" : "采集中";
   }
 
   // ---- header chips ----
   function renderChips() {
     nodes.chips.textContent = "";
     const p = ui.profile;
-    const st = ui.status;
-    if (!p) {
-      nodes.chips.appendChild(h("span", "aw-chip", ui.online === false ? "服务未启动" : "等待画像"));
-      return;
-    }
-    const mode = h("span", "aw-chip", "data_mode " + p.data_mode);
-    mode.dataset.mode = p.data_mode || "empty";
-    nodes.chips.appendChild(mode);
-    nodes.chips.appendChild(h("span", "aw-chip", "窗口 " + count(p.window && p.window.days) + "天 " + localTime(p.window && p.window.start) + "→" + localTime(p.window && p.window.end)));
-    if (st && st.paused) {
-      const c = h("span", "aw-chip", "采集已暂停");
+    const source = { synthetic: "演示数据", mixed: "含演示数据" }[p?.data_mode];
+    if (source) nodes.chips.appendChild(h("span", "aw-chip", source));
+    const hint = ui.online === false ? (p ? "本地服务未连接，正在显示上次结果" : "本地服务未连接")
+      : isPaused() ? "采集已暂停" : captureState()?.loadFailed ? "采集模块加载失败，请刷新页面"
+      : ui.profileUnavailable && p ? "暂时无法更新，正在显示上次结果" : "";
+    if (hint) {
+      const c = h("span", "aw-chip", hint);
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
-    if (p.ai && p.ai.degraded) {
+    if (p?.window?.exposure_count && p.ai?.degraded) {
       const c = h("span", "aw-chip", "AI 降级（关键词兜底）");
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
@@ -285,17 +280,33 @@
 
   // ---- 我的目标 ----
   function renderGoal(body) {
-    const p = ui.profile;
     const sec = section("我的目标");
-    const goal = p && p.goal;
-    if (goal && goal.present) {
+    const goal = ui.savedGoal || ui.profile?.goal;
+    if (goal?.present && !ui.goalEditing) {
       const topics = (goal.topics || []).map((t) => label(t.t)).slice(0, 3).join("、");
       const modeName = (INTENT_MODES.find((m) => m[0] === goal.intent_mode) || [goal.intent_mode, goal.intent_mode])[1];
       sec.appendChild(h("div", null, goal.text));
       sec.appendChild(h("div", "aw-muted", "意图：" + modeName + (topics ? " · 主题：" + topics : "")));
       if (goal.unmatched_hint) sec.appendChild(h("div", "aw-muted", goal.unmatched_hint));
-    } else {
-      sec.appendChild(h("div", "aw-muted", "还没有设置目标。没有目标就无法做「目标 vs 曝光」的对照。"));
+    }
+    const status = h("div", "aw-status", ui.goalMessage || (goal?.analysis_pending ? "正在理解目标…" : ""));
+    status.setAttribute("role", "status");
+    if (!ui.goalEditing) {
+      const edit = h("button", "aw-btn", goal?.present ? "修改目标" : "设置目标");
+      edit.type = "button";
+      edit.dataset.role = "edit-goal";
+      edit.addEventListener("click", () => {
+        ui.goalEditing = true;
+        ui.goalDraft = goal?.text || "";
+        ui.goalMode = goal?.intent_mode || "relax";
+        ui.goalMessage = "";
+        render();
+        nodes.body.querySelector('[data-role="goal-input"]')?.focus();
+      });
+      sec.appendChild(edit);
+      if (status.textContent) sec.appendChild(status);
+      body.appendChild(sec);
+      return;
     }
     const form = h("div", "aw-field");
     const area = h("textarea", "aw-input");
@@ -303,47 +314,61 @@
     area.dataset.role = "goal-input";
     area.placeholder = "用一句话写下你这次想达成什么，例如：两周内搞懂注意力机制，少刷纯娱乐";
     area.value = ui.goalDraft;
-    area.addEventListener("input", () => {
-      ui.goalDraft = area.value;
-      const saved = goal && goal.present ? String(goal.text || "").trim() : "";
-      ui.goalDirty = area.value.trim() !== saved;
-    });
+    area.addEventListener("input", () => { ui.goalDraft = area.value; });
     const row = h("div", "aw-row");
     const sel = h("select", "aw-select");
     sel.style.maxWidth = "150px";
-    if (ui.goalMode) sel.value = ui.goalMode;
-    sel.addEventListener("change", () => { ui.goalMode = sel.value; });
     for (const [value, textValue] of INTENT_MODES) {
       const opt = h("option", null, textValue);
       opt.value = value;
       sel.appendChild(opt);
     }
+    sel.value = ui.goalMode || "relax";
+    sel.addEventListener("change", () => { ui.goalMode = sel.value; });
     const btn = h("button", "aw-btn", "保存目标");
     btn.type = "button";
     btn.dataset.primary = "1";
-    const status = h("div", "aw-status");
+    const cancel = h("button", "aw-btn", "取消");
+    cancel.type = "button";
+    cancel.dataset.role = "cancel-goal";
+    cancel.addEventListener("click", () => {
+      ui.goalEditing = false;
+      ui.goalMessage = "";
+      render();
+      nodes.body.querySelector('[data-role="edit-goal"]')?.focus();
+    });
+    for (const control of [area, sel, btn, cancel]) control.disabled = ui.goalBusy;
     btn.addEventListener("click", async () => {
       const text = area.value.trim();
       if (!text) {
         status.textContent = "先写一句目标再保存。";
         return;
       }
-      btn.disabled = true;
+      ui.goalBusy = true;
+      for (const control of [area, sel, btn, cancel]) control.disabled = true;
       status.textContent = "提交中…";
-      const res = await send({ type: "goal", body: { goal_text: text, intent_mode: sel.value } });
-      btn.disabled = false;
+      const res = await send({ type: "goal", body: { goal_text: text, intent_mode: ui.goalMode, defer_analysis: true } });
+      ui.goalBusy = false;
       if (res && res.ok) {
-        status.textContent = "已保存：" + (res.data && res.data.intent_mode ? res.data.intent_mode : sel.value);
+        const saved = res.data;
+        ui.savedGoal = { present: true, text: saved.goal_text, intent_mode: saved.intent_mode,
+          topics: saved.goal_topics, analysis_pending: saved.analysis_pending };
+        ui.goalMessage = saved.analysis_pending ? "已保存，正在理解目标…" : "目标已保存。";
+        ui.goalEditing = false;
         ui.goalDraft = "";
-        ui.goalDirty = false;
-        area.value = "";
+        render();
+        nodes.body.querySelector('[data-role="edit-goal"]')?.focus({ preventScroll: true });
         await refreshProfile({ force: true });
       } else {
-        status.textContent = "保存失败：" + ((res && res.error && res.error.message) || "本地服务未启动");
+        ui.goalMessage = res?.status === 0 ? "暂时无法确认是否保存，请检查连接后刷新。草稿已保留。"
+          : "未能保存：" + (res?.error?.message || "请重试");
+        render();
+        nodes.body.querySelector('[data-role="goal-input"]')?.focus({ preventScroll: true });
       }
     });
     row.appendChild(sel);
     row.appendChild(btn);
+    row.appendChild(cancel);
     form.appendChild(area);
     form.appendChild(row);
     form.appendChild(status);
@@ -490,31 +515,43 @@
   // ---- 操作 ----
   function renderActions(body) {
     const sec = section("操作");
-    const st = ui.status;
-    const paused = !!(st && st.paused);
+    const paused = isPaused();
     const row = h("div", "aw-row");
     const pauseBtn = h("button", "aw-btn", paused ? "继续采集" : "暂停采集");
     pauseBtn.type = "button";
+    pauseBtn.dataset.role = "pause";
     pauseBtn.addEventListener("click", async () => {
       pauseBtn.disabled = true;
-      const next = !paused;
+      const next = !isPaused();
       const res = await send({ type: "pause", paused: next });
       pauseBtn.disabled = false;
       const api = globalThis.__aiWatcher;
-      if (api && typeof api.setPaused === "function") api.setPaused(next);
-      ui.status = { ...(ui.status || {}), paused: next };
-      ui.actionMsg = res && res.ok ? (next ? "采集已暂停。" : "采集已恢复。") : "切换失败：" + ((res && res.error && res.error.message) || "服务未启动");
+      if (res?.ok || res?.data?.paused === true) {
+        api?.setPaused?.(next);
+        if (res.ok) api?.setServerPaused?.(next);
+        ui.status = { ...(ui.status || {}), paused: next };
+      }
+      ui.actionMsg = res?.ok ? (next ? "采集已暂停。" : "采集已恢复。")
+        : res?.data?.paused ? "浏览器已暂停采集，本地服务暂未响应。" : "未能切换采集状态，请检查本地服务。";
       render();
     });
     const refreshBtn = h("button", "aw-btn", "刷新");
     refreshBtn.type = "button";
     refreshBtn.dataset.role = "refresh";
     refreshBtn.addEventListener("click", async () => {
+      if (ui.refreshBusy) return;
+      ui.refreshBusy = true;
       refreshBtn.disabled = true;
-      await refreshStatus();
-      ui.actionMsg = "已刷新。";
-      await refreshProfile({ force: true });
+      refreshBtn.textContent = "刷新中…";
+      void refreshStatus();
+      const res = await refreshProfile({ force: true });
+      ui.refreshBusy = false;
+      ui.actionMsg = res?.ok ? "已刷新。" : ui.profile ? "刷新失败，正在显示上次结果。" : "刷新失败，请检查本地服务。";
+      render();
+      if (ui.goalEditing) nodes.body.querySelector('[data-role="goal-input"]')?.focus({ preventScroll: true });
     });
+    refreshBtn.disabled = ui.refreshBusy;
+    if (ui.refreshBusy) refreshBtn.textContent = "刷新中…";
     const exportBtn = h("button", "aw-btn", "导出 JSONL");
     exportBtn.type = "button";
     exportBtn.addEventListener("click", async () => {
@@ -543,7 +580,15 @@
       const res = await send({ type: "reset" });
       resetBtn.disabled = false;
       ui.actionMsg = res && res.ok ? "已清空。" : "清空失败：" + ((res && res.error && res.error.message) || "服务未启动");
-      await refreshProfile();
+      if (res?.ok) {
+        ui.savedGoal = null;
+        ui.goalDraft = "";
+        ui.goalEditing = false;
+        ui.goalMessage = "";
+        ui.profile = null;
+        globalThis.__aiWatcher?.setServerPaused?.(false);
+      }
+      await refreshProfile({ force: true });
     });
     row.appendChild(pauseBtn);
     row.appendChild(refreshBtn);
@@ -576,7 +621,7 @@
     issueRow.append(category, note, issueBtn);
     sec.appendChild(issueRow);
     sec.appendChild(row);
-    sec.appendChild(h("div", "aw-status", ui.actionMsg || (ui.online === false ? "本地服务未启动（127.0.0.1:3789）。" : "采集与状态都来自本地服务，不做本地推断。")));
+    if (ui.actionMsg) sec.appendChild(h("div", "aw-status", ui.actionMsg));
     body.appendChild(sec);
   }
 
@@ -737,12 +782,13 @@
     const el = nodes.footer;
     if (!el) return;
     const p = ui.profile;
-    if (!p) {
-      el.textContent = (ui.online === false ? "本地服务未启动" : "等待画像") + " · data_mode — · 样本 —";
+    if (!p?.window?.exposure_count) {
+      el.hidden = true;
       return;
     }
+    el.hidden = false;
     const w = p.window || {};
-    const bits = ["data_mode " + (p.data_mode || "—"), "样本 " + count(w.exposure_count) + " 次曝光"];
+    const bits = [count(w.exposure_count) + " 次推荐曝光"];
     let reason = "";
     if (p.behavior && p.behavior.available === false && p.behavior.reason) reason = p.behavior.reason;
     else if (!(p.alerts || []).length && p.notes && p.notes[0]) reason = p.notes[0];
@@ -754,15 +800,14 @@
   function profileFingerprint(p) {
     if (!p) return "";
     const w = p.window || {};
-    return [
+    return JSON.stringify([
       p.data_mode,
       w.start, w.exposure_count, w.unique_items, w.action_count,
-      (p.alerts || []).map((a) => a.rule_id).join(","),
-      p.ai && p.ai.narrative ? String(p.ai.narrative.length) + (p.ai.narrative_cached ? "c" : "") : "0",
-      (p.recommendations || []).map((r) => r.content_id).join(","),
-      p.goal && p.goal.present ? String(p.goal.updated_at || "") + "|" + String(p.goal.text || "") : "none",
-      p.dwell ? String(p.dwell.window && p.dwell.window.videos) + "|" + String(p.dwell.recent && p.dwell.recent.videos) : "nodwell",
-    ].join("~");
+      w.session_count, w.known_topic_ratio, w.page_contexts,
+      p.exposure, p.behavior, p.behavior_cmp, p.goal_cmp, p.alerts, p.notes,
+      p.ai?.narrative, p.ai?.suggestions, p.ai?.degraded,
+      p.recommendations, p.goal, p.dwell,
+    ]);
   }
 
   // 用户正在输入/选择时不许重绘，否则文字会被清空。
@@ -779,21 +824,37 @@
       const body = nodes.body;
       const pane = nodes.profilePane;
       const scroll = pane.scrollTop;
-      const prevDetails = body.querySelector("details");
+      const prevDetails = body.querySelector('details:not([data-role="controls"])');
       const detailsOpen = prevDetails ? prevDetails.open : false;
+      const controlsOpen = body.querySelector('[data-role="controls"]')?.open ?? false;
       ui.renderSeq += 1;
       host.dataset.renderSeq = String(ui.renderSeq);
       renderChips();
       body.textContent = "";
-      renderConclusion(nodes.body);
-      renderExposure(nodes.body);
-      renderSuggestions(nodes.body);
-      renderRecommendations(nodes.body);
+      const hasSamples = ui.profile?.window?.exposure_count > 0;
+      if (hasSamples) {
+        renderConclusion(nodes.body);
+        renderExposure(nodes.body);
+        renderSuggestions(nodes.body);
+        renderRecommendations(nodes.body);
+      } else {
+        const empty = section(ui.profile ? "等待推荐样本" : "浏览观察");
+        const message = ui.profile ? "继续浏览 B 站首页或视频推荐，收集到样本后就能看到分布。"
+          : ui.online === false ? "启动本地服务后可以开始采集。"
+          : ui.profileUnavailable ? "暂时无法读取数据，可以刷新重试。" : "正在读取数据…";
+        empty.appendChild(h("div", "aw-muted", message));
+        body.appendChild(empty);
+      }
       renderGoal(nodes.body);
-      renderDetails(nodes.body);
-      renderActions(nodes.body);
+      if (hasSamples) renderDetails(nodes.body);
+      const controls = h("details", "aw-details");
+      controls.dataset.role = "controls";
+      controls.open = controlsOpen;
+      controls.appendChild(h("summary", null, "采集设置与数据"));
+      renderActions(controls);
+      body.appendChild(controls);
       renderFooter();
-      const nextDetails = body.querySelector("details");
+      const nextDetails = body.querySelector('details:not([data-role="controls"])');
       if (nextDetails) nextDetails.open = detailsOpen;
       if (!pane.hidden) pane.scrollTop = scroll;
       ui.renderedFp = profileFingerprint(ui.profile);
@@ -811,20 +872,38 @@
     const res = await send({ type: "status" });
     ui.online = !!(res && res.ok);
     ui.status = res && res.ok ? res.data : null;
+    if (res?.ok) globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
     renderBallOnly();
     if (ui.open) renderChips();
+    const pauseBtn = nodes.body.querySelector('[data-role="pause"]');
+    if (pauseBtn) pauseBtn.textContent = isPaused() ? "继续采集" : "暂停采集";
     return ui.online;
   }
 
   async function refreshProfile(options) {
     const force = !!(options && options.force);
+    if (ui.profileBusy && !force) return;
+    const seq = ++ui.profileSeq;
+    ui.profileBusy = true;
     const res = await send({ type: "profile", days: 7 });
-    if (res && res.ok) ui.profile = res.data;
-    else if (res && res.status === 0) ui.online = false;
+    if (seq !== ui.profileSeq) return res;
+    ui.profileBusy = false;
+    const unavailable = !res?.ok;
+    const availabilityChanged = ui.profileUnavailable !== unavailable;
+    ui.profileUnavailable = unavailable;
+    if (res?.ok) {
+      ui.profile = res.data;
+      const justSaved = ui.savedGoal !== null || ui.goalMessage === "已保存，正在理解目标…";
+      ui.savedGoal = null;
+      if (justSaved && !res.data.goal?.analysis_pending) {
+        ui.goalMessage = res.data.recommendations?.length ? "目标已保存，推荐已更新。" : "目标已保存。";
+      }
+    }
     const fp = profileFingerprint(ui.profile);
     // 指纹没变、或用户正在编辑 → 完全不碰 DOM（球上的数字照常刷新）。
-    if (!force && (fp === ui.renderedFp || ui.goalDirty || isEditing())) {
+    if (!force && ((!availabilityChanged && fp === ui.renderedFp) || ui.goalEditing || isEditing())) {
       renderBall();
+      renderChips();
       return res;
     }
     render();

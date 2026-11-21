@@ -119,7 +119,7 @@ setGoal(g) reset() exportJSONL() stats() ensureItemForObservation(obs)`
 | GET | `/api/status` | – | `{ ok, version, port, data_mode, window, counts:{items,exposures,actions}, ai:{mode:"live"|"degraded"|"off", cached, pending, model}, paused }` |
 | POST | `/api/ingest` | §5 | `{ ok, accepted:{exposures,actions}, deduped:{exposures,actions}, new_items, ai_pending }` |
 | GET | `/api/profile?days=7` | – | `Snapshot` + `ai:{narrative, suggestions[], model, cached, degraded}` |
-| POST | `/api/goal` | `{ goal_text, intent_mode, exclusions?: [] }` | `GoalProfile` |
+| POST | `/api/goal` | `{ goal_text, intent_mode, exclusions?: [], defer_analysis?: bool }` | `GoalProfile`，延后分析时另含 `analysis_pending` |
 | POST | `/api/feedback` | `{ content_id, correction:"topic"|"unknown", topics?: [] }` | `{ ok }`（人工更正，标 annotation=manual） |
 | POST | `/api/pause` | `{ paused: bool }` | `{ ok, paused }` |
 | GET | `/api/export` | – | JSONL（`text/plain`，含三类记录 + goal） |

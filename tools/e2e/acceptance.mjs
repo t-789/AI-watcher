@@ -110,18 +110,18 @@ try {
   await page.screenshot({ path: SHOTS + "/b2-video.png" });
 
   await page.evaluate(() => document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector("[data-role=ball]")?.click());
-  // 抽屉先渲染占位符，等 /api/profile 真回来（footer 出现 data_mode real）再断言，最多等 25s。
+  // 等画像加载，底部显示推荐曝光数后再断言。
   let drawer = "";
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < 40; i++) {
     await sleep(1000);
     drawer = await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.textContent.replace(/\s+/g, " "));
-    if (/data_mode\s*(real|synthetic|mixed|empty)/.test(drawer)) break;
+    if (/次推荐曝光/.test(drawer)) break;
   }
   await page.screenshot({ path: SHOTS + "/b3-drawer.png" });
   const first = ["结论", "主题分布", "建议", "我的目标"];
   check("抽屉首屏四块齐备（精简版结构）", first.every((k) => drawer.includes(k)), first.filter((k) => !drawer.includes(k)).join(",") || "all present");
   check("细节收进折叠区", /展开细节/.test(drawer) && /观察条件/.test(drawer), "含'展开细节'与'观察条件'");
-  check("底部固定行披露 data_mode 与样本", /data_mode\s*(real|synthetic|mixed|empty)/.test(drawer) && /样本/.test(drawer), drawer.slice(0, 60));
+  check("底部固定行展示推荐曝光数，细节保留数据模式", /次推荐曝光/.test(drawer) && /data_mode\s*real/.test(drawer), drawer.slice(0, 60));
 
   const goal = await fetch(BASE + "/api/goal", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ goal_text: "这个月想搞懂大模型在自己电脑上怎么跑起来", intent_mode: "skill" }) }).then((r) => r.json());

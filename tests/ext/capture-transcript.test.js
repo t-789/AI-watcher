@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SOURCE = readFileSync(join(ROOT, "extension/content/capture.js"), "utf8");
 const EXTRACT_URL = pathToFileURL(join(ROOT, "src/adapters/bilibili/extract.js")).href;
 
-async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = {}) {
+async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/", paused = false } = {}) {
   const timers = [];
   const sent = [];
   let nowMs = 1_700_000_000_000;
@@ -18,6 +18,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   let subtitle = "";
   let online = true;
   let onMutation;
+  let onStorageChanged;
   const location = { href };
   const document = {
     title: "测试视频_哔哩哔哩_bilibili",
@@ -34,6 +35,10 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   };
   const g = {
     chrome: {
+      storage: {
+        local: { get: async () => ({ aiwatcher_paused: paused }) },
+        onChanged: { addListener: (fn) => { onStorageChanged = fn; } },
+      },
       runtime: {
         getURL: () => EXTRACT_URL,
         sendMessage: async (msg) => {
@@ -67,6 +72,7 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
   const scan = timers.find((t) => t.ms === 1500).fn;
   return {
     sent,
+    changePause: (value) => onStorageChanged({ aiwatcher_paused: { newValue: value } }, "local"),
     document,
     setOnline: (value) => { online = value; },
     video,
@@ -102,6 +108,23 @@ async function boot({ href = "https://www.bilibili.com/video/BV1wcxi6zEsG/" } = 
     transcripts: () => sent.filter((b) => b && b.transcript).map((b) => b.transcript),
   };
 }
+
+test("新标签页继承暂停，其他标签页切换后立即同步", async () => {
+  const page = await boot({ paused: true });
+  assert.equal(page.api.getState().paused, true);
+  page.setSubtitle("暂停期间");
+  page.play(4);
+  await page.flush();
+  assert.equal(page.sent.length, 0);
+  page.changePause(false);
+  assert.equal(page.api.getState().paused, false);
+  page.setSubtitle("恢复以后");
+  page.play(4);
+  assert.ok(page.api.progress().chars > 0);
+  page.changePause(true);
+  assert.equal(page.api.getState().paused, true);
+  assert.equal(page.api.progress().chars, 0);
+});
 
 test("连续播放：区间按 [起,止] 累积，字幕逐句记录，同一句只记一次并延长 t_end", async () => {
   const h = await boot();

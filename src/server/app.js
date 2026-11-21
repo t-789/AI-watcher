@@ -49,6 +49,8 @@ export function createApp(deps = {}) {
   // 同一 session+page_context+url 视为同一次访问，曝光 id 因此稳定 → 重复上报自动去重。
   const visits = new Map();
   const state = { paused: readPaused(store) };
+  let goalAnalysis = null;
+  let goalAttempt = 0;
 
   function visitSeqFor(sessionId, pageContext, rawUrl, explicit) {
     if (Number.isInteger(explicit) && explicit > 0) return explicit;
@@ -113,6 +115,9 @@ export function createApp(deps = {}) {
 
   async function handleIngest(req, res) {
     const body = await readJSON(req);
+    if (state.paused) return sendJSON(res, 200, {
+      ok: true, paused: true, accepted: { exposures: 0, actions: 0 }, deduped: { exposures: 0, actions: 0 }, new_items: 0,
+    });
     const sessionId = requireString(body.session_id, "session_id");
     const pageContext = String(body.page_context ?? "");
     if (!PAGE_CONTEXTS.has(pageContext)) throw new HttpError(400, "BAD_REQUEST", "page_context 必须是 home|search|video_related");
@@ -396,6 +401,7 @@ export function createApp(deps = {}) {
     const exposures = store.getExposures();
     const actions = store.getActions();
     const goal = store.getGoal();
+    const pendingGoal = goalAnalysis !== null && goalAnalysis.version === goal?.version;
 
     if (!analyze) return sendCoreUnavailable(res);
 
@@ -448,6 +454,7 @@ export function createApp(deps = {}) {
     const progress = safeLabelerStatus(labeler);
     sendJSON(res, 200, {
       ...snapshot,
+      ...(pendingGoal && snapshot.goal?.present ? { goal: { ...snapshot.goal, analysis_pending: true } } : {}),
       recommendations,
       ai: {
         ...ai,
@@ -464,21 +471,53 @@ export function createApp(deps = {}) {
     const body = await readJSON(req);
     const goalText = requireString(body.goal_text, "goal_text");
     const intentMode = INTENT_MODES.has(body.intent_mode) ? body.intent_mode : "relax";
-    const previous = store.getGoal();
-    let goalTopics = normaliseTopics(body.goal_topics, { maxWeight: Infinity }) ?? [];
-    let goalSource = goalTopics.length ? "user" : "fallback";
-    if (structureGoal) {
-      try {
-        const structured = await structureGoal({ text: goalText, intentMode });
-        const fromAI = normaliseTopics(structured?.topics, { maxWeight: Infinity });
-        if (fromAI && fromAI.length) {
-          goalTopics = fromAI;
-          goalSource = "ai";
-        }
-      } catch {
-        // 模型调用失败不影响保存：下面还会走关键词兜底
-      }
+    const attempt = ++goalAttempt;
+    const deferred = body.defer_analysis === true;
+    const goalTopics = normaliseTopics(body.goal_topics, { maxWeight: Infinity }) ?? [];
+    const aiTopics = !deferred ? await interpretGoal(goalText, intentMode) : [];
+    const { topics, source } = resolveGoalTopics(goalText, intentMode, goalTopics, aiTopics);
+    if (res.destroyed) return;
+    if (attempt !== goalAttempt) throw new HttpError(409, "GOAL_SUPERSEDED", "已有更新的目标变更");
+    const goal = {
+      profile_id: profileId,
+      goal_text: goalText,
+      intent_mode: intentMode,
+      goal_topics: topics,
+      exclusions: (Array.isArray(body.exclusions) ? body.exclusions : [])
+        .filter((entry) => typeof entry === "string" && entry.trim())
+        .map((entry) => entry.trim())
+        .slice(0, MAX_EXCLUSIONS),
+      exploration_level: clampUnit(body.exploration_level, 0.5),
+      updated_at: clock.now(),
+      version: (store.getGoal()?.version ?? 0) + 1,
+      source,
+    };
+    store.setGoal(goal);
+    const job = deferred && structureGoal ? { version: goal.version } : null;
+    goalAnalysis = job;
+    sendJSON(res, 200, deferred ? { ...goal, analysis_pending: !!job } : goal);
+    if (job) {
+      void interpretGoal(goalText, intentMode).then((result) => {
+        if (goalAnalysis !== job || !result.length) return;
+        const resolved = resolveGoalTopics(goalText, intentMode, goalTopics, result);
+        store.setGoal({ ...goal, goal_topics: resolved.topics, source: resolved.source });
+      }).catch(() => {}).finally(() => { if (goalAnalysis === job) goalAnalysis = null; });
     }
+  }
+
+  async function interpretGoal(text, intentMode) {
+    if (!structureGoal) return [];
+    try {
+      const structured = await structureGoal({ text, intentMode });
+      return normaliseTopics(structured?.topics, { maxWeight: Infinity }) ?? [];
+    } catch {
+      return [];
+    }
+  }
+
+  function resolveGoalTopics(goalText, intentMode, inputTopics, aiTopics) {
+    let goalTopics = aiTopics.length ? aiTopics : inputTopics;
+    let goalSource = aiTopics.length ? "ai" : inputTopics.length ? "user" : "fallback";
     if (goalSource !== "ai" && parseGoal) {
       try {
         const parsed = parseGoal(goalText, intentMode);
@@ -499,23 +538,7 @@ export function createApp(deps = {}) {
         // 兜底失败保留原有主题表，不影响保存
       }
     }
-    const goal = {
-      profile_id: profileId,
-      goal_text: goalText,
-      intent_mode: intentMode,
-      goal_topics: goalTopics,
-      exclusions: (Array.isArray(body.exclusions) ? body.exclusions : [])
-        .filter((entry) => typeof entry === "string" && entry.trim())
-        .map((entry) => entry.trim())
-        .slice(0, MAX_EXCLUSIONS),
-      exploration_level: clampUnit(body.exploration_level, 0.5),
-      updated_at: clock.now(),
-      version: (previous?.version ?? 0) + 1,
-      // source 只增不改：ai / keyword 表示主题表怎么来的，user 表示客户端直接给了主题表，fallback 表示没解析出来。
-      source: goalSource,
-    };
-    store.setGoal(goal);
-    sendJSON(res, 200, goal);
+    return { topics: goalTopics, source: goalSource };
   }
 
   async function handleFeedback(req, res) {
@@ -558,6 +581,8 @@ export function createApp(deps = {}) {
     if (body.confirm !== true) throw new HttpError(400, "CONFIRM_REQUIRED", "需要 {confirm:true} 才清空数据");
     deps.perspectives?.reset();
     const cleared = store.reset();
+    goalAnalysis = null;
+    goalAttempt++;
     state.paused = false;
     visits.clear();
     sendJSON(res, 200, { ok: true, cleared });
