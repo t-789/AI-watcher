@@ -20,6 +20,8 @@ AI Watcher 是数据结构课程项目：面向个性化推荐的信息环境监
 6. 采集和浏览器相关：`docs/COMPLIANCE.md`、`docs/TEST-SUBTITLE.md`。
 7. 本次接手快照：`docs/PROJECT-REVIEW-2026-11-16.md`；人工评测：`docs/MANUAL-EVALUATION.md`。
 
+中期检查的展示与汇报资料放在 `midterm-pre/`。截至 2026-11-21，该目录已有三张实际使用截图；准备演示时可从这里选图。
+
 资料存在版本差异：
 
 - `CLAUDE.md` 是原开发入口，可作为背景；本文件面向后续跨代理协作。
