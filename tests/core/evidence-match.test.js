@@ -140,6 +140,49 @@ test("反例仍被挡住：别款的数字归到这款名下（荣耀 WIN RT2 vs
   assert.equal(out.downgraded, "subject_mismatch");
 });
 
+// ---- 11/21 审核 P1：数值比对 ----
+const STAT_SOURCE = {
+  source_id: "s1",
+  title: "统计局：2024年中国全国出生人口954万人",
+  snippet: "1月17日国家统计局公布，2024年中国全国出生人口954万人，人口出生率为6.77‰。",
+};
+const STAT_ANCHORS = [{ kind: "entity", quote: "中国" }, { kind: "year", quote: "2024年" }];
+const statStance = (claimText, entry, extraAnchors = []) => {
+  const out = validateStances([{ source_id: "s1", ...entry }], [STAT_SOURCE], { anchors: [...STAT_ANCHORS, ...extraAnchors], claimText })[0];
+  return { stance: out.stance, downgraded: out.downgraded ?? null, diff: out.diff ?? null };
+};
+
+test("数值按完整数字+单位比对：正确支持 / 正确反驳 / 模型误给支持三种情况", () => {
+  const quote = "中国全国出生人口954万人";
+  // 1) 正确支持
+  assert.deepEqual(statStance("2024年中国出生人口为954万人", { stance: "support", subject: "全国出生人口", quote }), { stance: "support", downgraded: null, diff: null });
+  assert.deepEqual(statStance("2024年中国人口出生率为6.77‰", { stance: "support", subject: "出生率", quote: "人口出生率为6.77‰" }), { stance: "support", downgraded: null, diff: null });
+  // 2) 正确反驳：断言的值本来就不在材料里，但同指标同单位给了另一个数 → 保留反驳
+  assert.deepEqual(statStance("2024年中国出生人口为1093万人", { stance: "contradict", subject: "全国出生人口", quote, diff: "number" }), { stance: "contradict", downgraded: null, diff: "number" });
+  // 3) 模型误给支持：断言 1093万 / 54万，材料只有 954万 → 不许采信（54万 是 954万 的子串）
+  assert.equal(statStance("2024年中国出生人口为1093万人", { stance: "support", subject: "全国出生人口", quote }).stance, "irrelevant");
+  assert.equal(statStance("2024年中国出生人口为54万人", { stance: "support", subject: "全国出生人口", quote }).stance, "irrelevant");
+  assert.equal(statStance("2024年中国出生人口为54万人", { stance: "support", subject: "全国出生人口", quote }, [{ kind: "condition", quote: "54万" }]).stance, "irrelevant");
+  // 4) 单位不同不算同一个数：6.77% ≠ 6.77‰
+  assert.equal(statStance("2024年中国人口出生率为6.77%", { stance: "support", subject: "出生率", quote: "人口出生率为6.77‰" }).stance, "irrelevant");
+  assert.equal(statStance("2024年中国人口出生率为9.54%", { stance: "support", subject: "出生率", quote: "人口出生率为9.54‰" }).stance, "irrelevant");
+});
+
+test("排他性说法（未被触及/首次/唯一）在材料里没有对应说法时不算支持", () => {
+  const source = { source_id: "s1", title: "嫦娥六号成功着陆月球背面南极-艾特肯盆地", snippet: "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区。" };
+  const quote = "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区";
+  const anchors = [{ kind: "entity", quote: "嫦娥六号" }];
+  const judged = (claimText) => validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote }], [source], { anchors, claimText })[0];
+  // 「未被触及」是断言自己加的限定，材料只说落在该盆地 → 不给支持票
+  assert.deepEqual([judged("这个未被触及的区域 南极的艾肯盆地").stance, judged("这个未被触及的区域 南极的艾肯盆地").downgraded], ["irrelevant", "partial_coverage"]);
+  // 没有这层限定时，同一来源仍可支持
+  assert.equal(judged("嫦娥六号着陆在月球背面南极-艾特肯盆地").stance, "support");
+  // 材料自己写了「首次」就够
+  const firstMarker = { source_id: "s1", title: "嫦娥六号实现世界首次月球背面采样返回", snippet: "嫦娥六号实现世界首次月球背面采样返回。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote: "嫦娥六号实现世界首次月球背面采样返回" }], [firstMarker], { anchors, claimText: "嫦娥六号成为第一个从月球背面返回样本的探测器" })[0];
+  assert.equal(out.stance, "support");
+});
+
 test("missing 只在与本题相关时采信，且不改变立场", () => {
   const source = { source_id: "s1", title: "电视选购指南", snippet: "如何挑选一台合适的电视" };
   const out = validateStances([{ source_id: "s1", stance: "irrelevant", missing: "number" }], [source], { anchors: [{ kind: "entity", quote: "小米电视" }], claimText: "小米电视的原生刷新率是180Hz" })[0];

@@ -1143,7 +1143,7 @@ export function validateStances(rawStances, sources, options = {}) {
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" ") });
+      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), stance });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。

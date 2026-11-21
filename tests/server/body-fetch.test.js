@@ -156,6 +156,26 @@ test("正文与摘要说法矛盾：不据此给结论，记 evidence_conflict �
   assert.equal(source.evidence, "web_body");
 });
 
+test("引文出自摘要而不是正文：不标「网页正文」，也不计入正文新增支持（11/21 审核 P1）", async () => {
+  const store = seed();
+  const summaryQuote = "2024年全年出生人口 954万人"; // 只在摘要里，正文段落里没有
+  const { ai } = routedAI([CLAIM], {
+    summary: (sources) => ({ stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", missing: "date" })) }),
+    body: (sources) => ({ stances: sources.map((s) => ({ source_id: s.source_id, stance: "support", subject: "2024年全年出生人口", quote: summaryQuote })) }),
+  });
+  const reader = fakePageReader(page);
+  const verifier = createVerifier({ store, ai, search: fakeSearch(), pageReader: reader, now: () => T0 });
+  const out = await verifier.run(ID, { force: true, trigger: "manual" });
+  assert.equal(out.last_round.status, "done", JSON.stringify(out.last_round.errors));
+  assert.equal(reader.reads.length, 1, "确实读了正文");
+  assert.equal(out.last_round.body_fetch.items[0].outcome, "quote_not_in_body");
+  assert.equal(out.last_round.body_fetch.changed, 0, "没有可回指的正文段落就不算正文新增支持");
+  const source = store.getVerifications(ID)[0].sources[0];
+  assert.equal(source.stance, "irrelevant", "保留摘要判定");
+  assert.equal(source.evidence, undefined, "不能把摘要引文署名成「网页正文」");
+  assert.equal(source.paragraph, undefined);
+});
+
 test("读取失败或正文无相关段落：保留摘要判定，只记原因", async () => {
   for (const [result, outcome] of [
     [{ ok: false, reason: "restricted" }, "fetch_failed"],

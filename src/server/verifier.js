@@ -115,10 +115,18 @@ export function createVerifier(deps = {}) {
       return { stances: null, note: { ...item, paragraph_index: first.index, outcome: "judge_failed" } };
     }
     const next = judged.stances[0];
-    // 落库的段号必须是**引文真正所在的那一段**：定位排第一的常常只是导语邻段，
-    // 用它冒充引文出处会让"回指原文"变成假证据（阶段 C 实测发现的偏差）。
+    // 只有**模型这次标成网页正文、而且能在选中的正文段落里逐字找到**的引文，才算正文证据：
+    // 引文其实出自标题/摘要时不能署名为"网页正文"，也不能计入正文新增支持（11/21 审核 P1）。
     const quoteText = typeof next.quote === "string" ? next.quote.replace(/\s+/g, " ").trim() : "";
-    const owner = (quoteText ? picked.find((entry) => entry.text.replace(/\s+/g, " ").includes(quoteText)) : null) ?? picked[0] ?? { index: first.index, text };
+    const owner = next.evidence === "web_body" && quoteText
+      ? picked.find((entry) => entry.text.replace(/\s+/g, " ").includes(quoteText)) ?? null
+      : null;
+    const trace = { ...item, paragraph_index: owner?.index ?? null, published_at: page.published_at ?? null, fetched_at: page.fetched_at ?? t, quote: next.quote ?? null };
+    if (!owner) {
+      // 引文落在标题/摘要里（或定位不到所选段落）：保留摘要判定，不记正文证据。
+      ledger.items.push({ ...trace, outcome: next.quote ? "quote_not_in_body" : "no_change" });
+      return { stances: null, note: { ...trace, outcome: next.quote ? "quote_not_in_body" : "no_change" } };
+    }
     const paragraph = {
       index: owner.index,
       url: page.final_url ?? page.url ?? target.url,
@@ -126,7 +134,6 @@ export function createVerifier(deps = {}) {
       fetched_at: page.fetched_at ?? t,
       clause: [...owner.text].slice(0, 120).join(""),
     };
-    const trace = { ...item, paragraph_index: paragraph.index, published_at: paragraph.published_at, fetched_at: paragraph.fetched_at, quote: next.quote ?? null };
     if (!next.quote || next.stance === "irrelevant") {
       // 正文也没给出对应证据：保留摘要判定，只在轮次里留下"已核过正文"。
       ledger.items.push({ ...trace, outcome: "no_change" });

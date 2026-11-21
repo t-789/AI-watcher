@@ -379,6 +379,7 @@ function metricBefore(text, index, window = 30) {
   return { noun, key: metricKey(noun) };
 }
 
+// 数值必须按**完整数字+单位**比对：`54万` 不能从 `954万` 里截出来，`6.77` 也不能从 `66.77` 里截出来。
 function valueOccurrences(text, value) {
   const hay = normaliseText(text);
   const out = [];
@@ -388,6 +389,10 @@ function valueOccurrences(text, value) {
     const at = hay.indexOf(needle, from);
     if (at < 0) break;
     from = at + 1;
+    const before = at > 0 ? hay[at - 1] : "";
+    const after = hay[at + needle.length] ?? "";
+    if (before && /[0-9.]/.test(before)) continue; // 前面还是数字：954万 里的 54万
+    if (after && /[0-9]/.test(after)) continue; // 后面续数字：9540万 里的 954万
     out.push({ index: at, length: needle.length });
   }
   return out;
@@ -395,7 +400,7 @@ function valueOccurrences(text, value) {
 
 // 统计资料的逐项绑定：指标必须出现；每个带单位的数值要么落在同一指标旁边，要么至少不与别的指标并列。
 // 返回 { ok, reason }：指标缺席 = 缺证据（scope_unknown）；数值挂到别的指标 = 对不上（metric_mismatch）。
-export function bindStatistic({ text, claimText, evidence = "", subject = "" } = {}) {
+export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support" } = {}) {
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
   const keys = metricKeysOf(subject, claimText);
@@ -404,6 +409,21 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "" } =
   const pool = normaliseText(evidence) || hay;
   if (!keys.some((key) => hasMention(hay, key) || hasMention(pool, key)) && !hasMention(pool, subject)) {
     return { ok: false, reason: "metric_mismatch" };
+  }
+  // 反驳：断言里的数值本来就不该出现在材料里。只要同一指标下出现**同单位的另一个数值**，
+  // 这条反驳就成立——否则"来源写了 954 万、断言说 1093 万"会被当成缺证据丢掉（11/21 审核 P1）。
+  if (stance === "contradict") {
+    const present = values.every((value) => valueOccurrences(pool, value).length > 0);
+    if (present) return { ok: true }; // 数值都对得上：反驳要由模型给出的别的不相容内容支撑
+    const units = new Set(values.map((value) => value.unit));
+    const claims = new Set(values.map((value) => value.number));
+    const rival = [...pool.matchAll(QUANTITY_RE)]
+      .filter((match) => units.has(match[2]) && !claims.has(match[1]))
+      .some((match) => {
+        const near = metricBefore(pool, match.index);
+        return !near || keys.includes(near.key);
+      });
+    return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
   for (const value of values) {
     const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
@@ -433,6 +453,16 @@ export function temporalState(value) {
 export function stateIncompatible(claimState, sourceState) {
   if (!claimState || claimState === "done") return false;
   return sourceState === "done";
+}
+
+// 排他性/首次类说法（未被触及、首次、唯一、第一个…）是断言自己加的限定：
+// 材料里没有同类说法时，只能证明"地点/对象对得上"，不能证明这条限定（11/21 审核：嫦娥「未被触及」被算成整句支持）。
+export const EXCLUSIVE_MARK = /未被|从未|尚无|首次|第一次|第一个|唯一|首个|前所未有|世界首/;
+
+export function exclusiveClaimUnbacked(claimText, sourceText) {
+  const claim = normaliseText(claimText);
+  if (!EXCLUSIVE_MARK.test(claim)) return false;
+  return !EXCLUSIVE_MARK.test(normaliseText(sourceText));
 }
 
 // 疑似转写差异：长度相同、只差一个汉字的数量短语（「一车一电」与「一车一池」）。
@@ -530,7 +560,7 @@ export function competingMentions(text, subject, anchors = []) {
 //   指标：统计资料要逐项绑定地域/年份/指标/数值/单位，数值不能挂到材料里的别的指标上；
 //   时点：断言讲"正在进行/将来"，来源讲"已完成"，只算覆盖了后来的结果（partial），不是支持；
 //   条件明确冲突（另一个年份、另一个地域）不算一致。
-export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "" } = {}) {
+export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", stance = "support" } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
@@ -566,7 +596,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     }
   }
 
-  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText });
+  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText, stance });
   if (!statistic.ok) return { ok: false, reason: statistic.reason };
 
   let partial = false;
@@ -593,6 +623,8 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   const claimState = temporalState(claimText);
   const sourceState = temporalState(text + " " + normaliseText(title));
   if (stateIncompatible(claimState, sourceState)) partial = true;
+  // 排他性说法（未被触及/首次/唯一…）在材料里没有对应说法：只覆盖了对象，不足以算支持。
+  if (exclusiveClaimUnbacked(claimText, reportText)) partial = true;
 
   return { ok: true, reason: null, ...(basis ? { basis } : {}), ...(partial ? { partial: true } : {}) };
 }
