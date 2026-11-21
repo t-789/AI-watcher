@@ -85,6 +85,26 @@ const REGION_ALIASES = Object.freeze({
 const REGION_ENTRIES = Object.entries(REGION_ALIASES)
   .flatMap(([region, aliases]) => aliases.map((alias) => ({ region, alias })))
   .sort((a, b) => b.alias.length - a.alias.length);
+// 弱别名：只在没有点名具体国家时才有意义（「全国」在中文里既可能是中国统计口径，
+// 也可能是一篇中韩对照文章里韩国那一句的修饰语——所以它从所在分句继承国家）。
+const WEAK_REGION_ALIASES = new Set(["全国"]);
+const SUB_REGIONS = new Set(["台湾", "香港", "澳门"]);
+function regionTokensIn(text) {
+  const hay = normaliseText(text);
+  return REGION_ENTRIES.filter(({ alias }) => hasMention(hay, alias))
+    .map(({ region, alias }) => ({ region, alias, weak: WEAK_REGION_ALIASES.has(alias) }));
+}
+// 本国有明确名字 → matched；只有别国 → mismatched；只有弱别名 → matched；都没有 → unknown。
+function resolveRegion(claimRegion, text, context = "") {
+  const pool = [...regionTokensIn(text), ...regionTokensIn(context)]
+    .filter((token) => !(claimRegion === "中国" && SUB_REGIONS.has(token.region)));
+  const strong = pool.filter((token) => !token.weak);
+  if (strong.some((token) => token.region === claimRegion)) return { state: "matched" };
+  const rival = strong.find((token) => token.region !== claimRegion);
+  if (rival) return { state: "mismatched", near: rival.alias };
+  if (pool.some((token) => token.region === claimRegion)) return { state: "matched" };
+  return { state: "unknown" };
+}
 
 export function regionOf(value) {
   const text = normaliseText(value);
@@ -401,7 +421,40 @@ function valueOccurrences(text, value) {
 
 // 统计资料的逐项绑定：指标必须出现；每个带单位的数值要么落在同一指标旁边，要么至少不与别的指标并列。
 // 返回 { ok, reason }：指标缺席 = 缺证据（scope_unknown）；数值挂到别的指标 = 对不上（metric_mismatch）。
-export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support" } = {}) {
+// 反驳用的"另一个数值"：必须落在同一对象/同一年/同一指标/同一单位上。
+// 同一句里写着同一个数值、或者数值属于另一个年份（2023 年的 902 万）都不算。
+export function numericRival({ quote, context = "", value, claimText = "", anchors = [], keys = [] } = {}) {
+  const hay = normaliseText(quote);
+  const claimNumbers = new Set(claimValues(claimText).map((entry) => entry.number));
+  const claimYears = new Set([...anchorYearsIn(claimText)]);
+  for (const anchor of normaliseAnchors(anchors)) for (const year of anchorYearsIn(anchor.quote)) claimYears.add(year);
+  const claimRegion = scopeAnchorsOrIdentityRegion(anchors);
+  for (const match of hay.matchAll(QUANTITY_RE)) {
+    if (match[2] !== value.unit) continue;
+    if (claimNumbers.has(match[1])) continue; // 同一个数值：不是反驳
+    const before = match.index > 0 ? hay[match.index - 1] : "";
+    if (before && /[0-9.]/.test(before)) continue;
+    const clause = clauseOf(hay, match.index);
+    const years = yearsIn(clause);
+    if (claimYears.size && years.size && ![...years].some((year) => claimYears.has(year))) continue; // 另一个年份
+    const near = metricBefore(hay, match.index);
+    if (near && keys.length && !keys.includes(near.key)) continue; // 挂在别的指标上
+    if (claimRegion && resolveRegion(claimRegion, clause, "").state === "mismatched") continue; // 分句讲的是另一个国家
+    return { number: match[1], unit: match[2], clause };
+  }
+  return null;
+}
+
+// 让数值/地域断言对上：区域来自身份锚点（「中国」「韩国全国」都算）。
+function scopeAnchorsOrIdentityRegion(anchors) {
+  for (const anchor of identityAnchors(anchors)) {
+    const region = splitRegion(anchor.quote).region;
+    if (region) return region;
+  }
+  return null;
+}
+
+export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support", diff = null, anchors = [] } = {}) {
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
   const keys = metricKeysOf(subject, claimText);
@@ -411,20 +464,15 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "", st
   if (!keys.some((key) => hasMention(hay, key) || hasMention(pool, key)) && !hasMention(pool, subject)) {
     return { ok: false, reason: "metric_mismatch" };
   }
-  // 反驳：断言里的数值本来就不该出现在材料里。只要同一指标下出现**同单位的另一个数值**，
-  // 这条反驳就成立——否则"来源写了 954 万、断言说 1093 万"会被当成缺证据丢掉（11/21 审核 P1）。
+  // 反驳：断言里的数值本来就不该出现在材料里，但必须有**同对象、同年、同指标、同单位**的另一个数值，
+  // 否则"来源写着 954 万、模型却判反驳"这种误判会直接进聚合（11/21 复核 P1）。
   if (stance === "contradict") {
+    if (diff === "number") {
+      const rival = values.map((value) => numericRival({ quote: hay, context: pool, value, claimText, anchors, keys })).find(Boolean);
+      return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
+    }
     const present = values.every((value) => valueOccurrences(pool, value).length > 0);
-    if (present) return { ok: true }; // 数值都对得上：反驳要由模型给出的别的不相容内容支撑
-    const units = new Set(values.map((value) => value.unit));
-    const claims = new Set(values.map((value) => value.number));
-    const rival = [...pool.matchAll(QUANTITY_RE)]
-      .filter((match) => units.has(match[2]) && !claims.has(match[1]))
-      .some((match) => {
-        const near = metricBefore(pool, match.index);
-        return !near || keys.includes(near.key);
-      });
-    return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
+    return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
   for (const value of values) {
     const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
@@ -460,10 +508,22 @@ export function stateIncompatible(claimState, sourceState) {
 // 材料里没有同类说法时，只能证明"地点/对象对得上"，不能证明这条限定（11/21 审核：嫦娥「未被触及」被算成整句支持）。
 export const EXCLUSIVE_MARK = /未被|从未|尚无|首次|第一次|第一个|唯一|首个|前所未有|世界首/;
 
-export function exclusiveClaimUnbacked(claimText, sourceText) {
+// 排他性说法必须在**引文**里、而且落在提到该对象的同一分句：只介绍"首次展示国旗"的标题
+// 不能给"这个区域未被触及"作保（11/21 复核 P2）。
+export function exclusiveClaimUnbacked(claimText, quoteText, options = {}) {
   const claim = normaliseText(claimText);
   if (!EXCLUSIVE_MARK.test(claim)) return false;
-  return !EXCLUSIVE_MARK.test(normaliseText(sourceText));
+  const hay = normaliseText(quoteText);
+  if (!hay) return true;
+  const targets = [options.subject, ...(Array.isArray(options.anchors) ? options.anchors : [])]
+    .map((value) => normaliseText(value)).filter(Boolean);
+  if (!targets.length) return !EXCLUSIVE_MARK.test(hay);
+  const pattern = new RegExp(EXCLUSIVE_MARK.source, "g");
+  for (const match of hay.matchAll(pattern)) {
+    const clause = clauseOf(hay, match.index);
+    if (targets.some((target) => clause.includes(target))) return false;
+  }
+  return true;
 }
 
 // 疑似转写差异：长度相同、只差一个汉字的数量短语（「一车一电」与「一车一池」）。
@@ -492,7 +552,7 @@ export function isValueLike(token) {
   return /[\d零〇一二两三四五六七八九十百千]/.test(text);
 }
 
-export function scopeReport(text, raw) {
+export function scopeReport(text, raw, options = {}) {
   const hay = normaliseText(text);
   const components = { region: [], year: [], unit: [], value: [], condition: [] };
   const years = yearsIn(hay);
@@ -509,16 +569,8 @@ export function scopeReport(text, raw) {
   for (const anchor of identityAnchors(raw)) {
     const split = splitRegion(anchor.quote);
     if (!split.region) continue;
-    const aliases = REGION_ALIASES[split.region] ?? [split.region];
-    // 港澳台是中国内部地区，不与中国互相当"另一个国家"（统计局数据里常一起出现）。
-    const SUB_REGIONS = new Set(["台湾", "香港", "澳门"]);
-    const rivals = Object.entries(REGION_ALIASES)
-      .filter(([name]) => name !== split.region && !(split.region === "中国" && SUB_REGIONS.has(name)))
-      .flatMap(([, list]) => list);
-    const rival = rivals.find((alias) => hasMention(hay, alias));
-    if (rival) { components.region.push({ quote: split.region, state: "mismatched", near: rival }); continue; }
-    if (aliases.some((alias) => hasMention(hay, alias))) { components.region.push({ quote: split.region, state: "matched" }); continue; }
-    components.region.push({ quote: split.region, state: "unknown" });
+    const resolved = resolveRegion(split.region, hay, options.context ?? "");
+    components.region.push({ quote: split.region, ...resolved });
   }
   const matched = [];
   const mismatched = [];
@@ -564,7 +616,7 @@ export function competingMentions(text, subject, anchors = []) {
 //   指标：统计资料要逐项绑定地域/年份/指标/数值/单位，数值不能挂到材料里的别的指标上；
 //   时点：断言讲"正在进行/将来"，来源讲"已完成"，只算覆盖了后来的结果（partial），不是支持；
 //   条件明确冲突（另一个年份、另一个地域）不算一致。
-export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", stance = "support" } = {}) {
+export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", stance = "support", diff = null } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
@@ -600,7 +652,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     }
   }
 
-  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText, stance });
+  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
   if (!statistic.ok) return { ok: false, reason: statistic.reason };
 
   let partial = false;
@@ -628,7 +680,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   const sourceState = temporalState(text + " " + normaliseText(title));
   if (stateIncompatible(claimState, sourceState)) partial = true;
   // 排他性说法（未被触及/首次/唯一…）在材料里没有对应说法：只覆盖了对象，不足以算支持。
-  if (exclusiveClaimUnbacked(claimText, reportText)) partial = true;
+  if (exclusiveClaimUnbacked(claimText, text, { subject: subjectText, anchors: identity })) partial = true;
 
   return { ok: true, reason: null, ...(basis ? { basis } : {}), ...(partial ? { partial: true } : {}) };
 }

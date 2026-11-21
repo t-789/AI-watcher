@@ -140,11 +140,12 @@ test("正文与摘要说法矛盾：不据此给结论，记 evidence_conflict �
   // 摘要判支持但缺条件（被降级为 scope_unknown，prior_stance=support），正文给出相反数字
   const { ai } = routedAI([CLAIM], {
     summary: () => ({ stances: [{ source_id: "s1", stance: "support", subject: "2024年全年出生人口", quote: "2024年全年出生人口 954万人", missing: "number" }] }),
-    body: () => ({ stances: [{ source_id: "s1", stance: "contradict", subject: "2024年全年出生人口", quote: BODY_SUPPORT_QUOTE, diff: "number" }] }),
+    body: () => ({ stances: [{ source_id: "s1", stance: "contradict", subject: "2024年全年出生人口", quote: "2024年全年出生人口1043万人，人口出生率为6.77‰", diff: "number" }] }),
   });
   // 想办法让摘要先被降级：摘要里没有 52万 与 6.77‰，只写 954万 → scope_unknown(prior support)
   const sparse = { ...SEARCH_RESULT, snippet: "2024年全年出生人口 954万人" };
-  const reader = fakePageReader(page);
+  // 正文给出**另一个数值**（1043万）才算数值反驳：同一数值的"反驳"现在会被判缺依据
+  const reader = fakePageReader({ ...page, paragraphs: [{ index: 0, text: "国家统计局今日公布数据：2024年全年出生人口1043万人，人口出生率为6.77‰；相比2023年，我国出生人口增加了52万人。" }] });
   const verifier = createVerifier({ store, ai, search: fakeSearch([sparse]), pageReader: reader, now: () => T0 });
   const out = await verifier.run(ID, { force: true, trigger: "manual" });
   assert.equal(out.last_round.status, "done", JSON.stringify(out.last_round.errors));

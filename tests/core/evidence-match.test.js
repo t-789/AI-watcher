@@ -171,6 +171,43 @@ test("数值按完整数字+单位比对：正确支持 / 正确反驳 / 模型�
   assert.equal(statStance("2024年中国人口出生率为9.54%", { stance: "support", subject: "出生率", quote: "人口出生率为9.54‰" }).stance, "irrelevant");
 });
 
+test("数值反驳必须有依据：同值误判、前一年数值都不算反驳（11/21 复核 P1）", () => {
+  const quote = "2024年中国全国出生人口954万人，人口出生率为6.77‰。";
+  const same = statStance("2024年中国出生人口为954万人", { stance: "contradict", subject: "全国出生人口", quote, diff: "number" });
+  assert.equal(same.stance, "irrelevant", "来源写的是同一个数值，不能当反驳");
+  assert.equal(same.downgraded, "scope_unknown");
+  // 引文给的是上一年的数值（2023 年 902 万），不能拿来反驳 2024 年的数据
+  const prevYear = statStance("2024年中国出生人口为954万人", { stance: "contradict", subject: "全国出生人口", quote: "2023年中国出生人口902万人", diff: "number" });
+  assert.equal(prevYear.stance, "irrelevant");
+  // 同一年、同一指标、同一单位的另一个数值才算反驳
+  const real = statStance("2024年中国出生人口为1093万人", { stance: "contradict", subject: "全国出生人口", quote, diff: "number" });
+  assert.deepEqual([real.stance, real.diff], ["contradict", "number"]);
+});
+
+test("地域判定：「全国」从所在分句继承国家，比较报道按引文判断（11/21 复核 P2）", () => {
+  // 韩国的统计公告也写「全国」，不能因此算成中国
+  const korea = { source_id: "s1", title: "韩国统计厅：2024年全国出生人口24万人", snippet: "韩国统计厅公布，2024年全国出生人口24万人。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "全国出生人口", quote: "2024年全国出生人口24万人" }], [korea], { anchors: [{ kind: "entity", quote: "韩国" }, { kind: "year", quote: "2024年" }], claimText: "2024年韩国全国出生人口为24万人" })[0];
+  assert.equal(out.downgraded, undefined, "不该判成 condition_mismatch：" + JSON.stringify(out.scope?.components?.region ?? null));
+  assert.equal(out.stance, "support");
+  // 中韩对照文章：标题提到韩国，但引文写的是中国 → 仍算中国
+  const compare = { source_id: "s1", title: "中韩出生人口对比：韩国24万、中国954万", snippet: "2024年中国出生人口954万人，韩国24万人。" };
+  const cn = validateStances([{ source_id: "s1", stance: "support", subject: "全国出生人口", quote: "2024年中国出生人口954万人" }], [compare], { anchors: [{ kind: "entity", quote: "中国" }, { kind: "year", quote: "2024年" }], claimText: "2024年中国出生人口为954万人" })[0];
+  assert.equal(cn.downgraded, undefined, "比较报道不能因为标题提到别国就判冲突：" + JSON.stringify(cn.scope?.components?.region ?? null));
+  assert.equal(cn.stance, "support");
+});
+
+test("排他性说法只看引文、且要落在同一分句：标题说「首次展示国旗」不能给「未被触及」作保", () => {
+  const source = { source_id: "s1", title: "嫦娥六号首次展示国旗", snippet: "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区。" };
+  const quote = "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区";
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote }], [source], { anchors: [{ kind: "entity", quote: "嫦娥六号" }], claimText: "这个未被触及的区域 南极的艾肯盆地" })[0];
+  assert.deepEqual([out.stance, out.downgraded], ["irrelevant", "partial_coverage"]);
+  // 同一段引文里写到该区域的排他性说法才算数
+  const backed = { source_id: "s1", title: "嫦娥六号着陆月背", snippet: "嫦娥六号着陆在人类从未到达的月球背面南极-艾特肯盆地。" };
+  const ok = validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote: "嫦娥六号着陆在人类从未到达的月球背面南极-艾特肯盆地" }], [backed], { anchors: [{ kind: "entity", quote: "嫦娥六号" }], claimText: "这个未被触及的区域 南极的艾肯盆地" })[0];
+  assert.equal(ok.stance, "support");
+});
+
 test("排他性说法（未被触及/首次/唯一）在材料里没有对应说法时不算支持", () => {
   const source = { source_id: "s1", title: "嫦娥六号成功着陆月球背面南极-艾特肯盆地", snippet: "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区。" };
   const quote = "嫦娥六号着陆器和上升器组合体成功着陆在月球背面南极-艾特肯盆地预选着陆区";
