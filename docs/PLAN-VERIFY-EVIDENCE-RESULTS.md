@@ -162,6 +162,8 @@ node tools/eval-evidence.mjs --stage C
 
 未做（按审核说的"待验"）：多家转载同一份民政部统计仍按站点去重、不按"同一新闻稿"合并，独立来源数可能偏高；这块要动来源独立性模型，未在本轮范围。
 
+**旧结论批量重核（2026-11-21）**：`node tools/reverify-stale.mjs --data-dir <人工测试库> [--content <id 前缀>]...` 按轮把落后版本的结论重跑（每轮 3 条），输出跑前/跑后逐条对照。四个复测视频实测：27 条旧结论 → 10 轮、22 次模型请求，全部重核完成（新出现支持票 2 条、整句档位变化 5 条）；逐条表见 [VERIFY-STALE-RERUN-2026-11-21.md](VERIFY-STALE-RERUN-2026-11-21.md)。其中嫦娥「未被触及」由 `consistent` 降为 `no_relevant`、结婚登记 474.7 万那条由 `no_relevant` 升为 `consistent`（含 `derived_ratio` 来源）。
+
 ### 4.4 逐条数据表
 
 完整的「原始 vs 改进后」逐来源数据（查询、来源标题/摘要、立场与降级码、整句结论、正文段落、取文记账）见 [VERIFY-RETEST-DATA-2026-11-21.md](VERIFY-RETEST-DATA-2026-11-21.md)。那一轮 C 模式（正文补查开启）另有两个值得记下的结果：
