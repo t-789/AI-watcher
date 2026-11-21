@@ -8,7 +8,8 @@ import { request as httpRequest } from "node:http";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { SEARCH } from "../core/constants.js";
+import { FETCH, SEARCH } from "../core/constants.js";
+import { htmlToParagraphs } from "../core/page-text.js";
 
 const BOCHA_URL = "https://api.bocha.cn/v1/web-search";
 // 组内约定：不用 Google 系。配置漂移（SearXNG 里又被打开了）时，这里是最后一道保险。
@@ -555,6 +556,290 @@ export function createSourceLinkChecker(options = {}) {
     return task;
   }
   return { check };
+}
+
+// ---- 网页正文补查：读公开 HTML 正文（与 createSourceLinkChecker 同级的唯一出口，PLAN-VERIFY-EVIDENCE-IMPL §2.4）----
+// 与链接检查分开：这里要正文，所以要 GET + 有界读取，但仍然只读公开页、匿名、不执行脚本。
+// 安全约束与 createSourceLinkChecker 一致：仅 http/https、拒账号密码与非 80/443 端口、DNS 先解析且地址必须公开、
+// 连接固定到已校验地址（节点 http(s) 的 lookup 被改写）、每次跳转重新校验、不带 cookie/认证。
+// fetchImpl 只给测试与上层注入用：undici 的 redirect:"manual" 是 opaque 响应，取不到 location，
+// 真实跳转走下面的 requestPinned（node:http(s)）路径。
+const PAGE_HEADERS = {
+  accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
+  "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
+  "accept-encoding": "identity", // 自己解压等于多一条出错路径，直接要原文
+  "user-agent": "AI-Watcher/0.1 (page-read)",
+};
+const REDIRECT_STATUS = [301, 302, 303, 307, 308];
+const RESTRICTED_STATUS = [401, 403, 407, 429, 451];
+
+export function createPageReader(options = {}) {
+  const now = options.now ?? (() => Date.now());
+  const resolve = options.lookupImpl ?? dnsLookup;
+  const fetchImpl = typeof options.fetchImpl === "function" ? options.fetchImpl : null;
+  const raw = options.limits ?? {};
+  const limits = {
+    maxBodyBytes: boundedLimit(raw.maxBodyBytes, FETCH.maxBodyBytes, 1),
+    maxRedirects: Math.min(boundedLimit(raw.maxRedirects, FETCH.maxRedirects, 0), FETCH.maxRedirects),
+    timeoutMs: boundedLimit(raw.timeoutMs, FETCH.timeoutMs, 1),
+    maxParagraphs: boundedLimit(raw.maxParagraphs, FETCH.maxParagraphs, 1),
+    maxParagraphChars: boundedLimit(raw.maxParagraphChars, FETCH.maxParagraphChars, 1),
+    minParagraphChars: boundedLimit(raw.minParagraphChars, FETCH.minParagraphChars, 0),
+    cacheTtlMs: boundedLimit(raw.cacheTtlMs, FETCH.cacheTtlMs, 0),
+  };
+  // 同一 URL 的正文缓存（LRU，最多 200 条）：只缓存读成功的页，失败的下次还要能重试。
+  // 放在唯一出口里，编排层就不用自己再存一份 HTML。
+  const cache = new Map();
+  const cacheLimit = 200;
+  // at 只记真实抓取时间：命中只挪 LRU 位置，不刷新 TTL，否则陈旧正文会被一直续期
+  const cacheStore = (key, result) => {
+    cache.delete(key);
+    cache.set(key, { at: now(), result });
+    while (cache.size > cacheLimit) cache.delete(cache.keys().next().value);
+  };
+  const cacheTouch = (key, entry) => {
+    cache.delete(key);
+    cache.set(key, entry);
+  };
+
+  async function read(rawUrl) {
+    const started = now();
+    const elapsed = () => Math.max(0, now() - started);
+    const fail = (reason, extra = {}) => ({
+      ok: false, reason, url: typeof rawUrl === "string" ? rawUrl : String(rawUrl ?? ""),
+      final_url: null, bytes: 0, paragraphs: [], published_at: null, fetched_at: now(), elapsed_ms: elapsed(), from_cache: false, ...extra,
+    });
+
+    let url;
+    try {
+      url = new URL(String(rawUrl));
+    } catch {
+      return fail("blocked");
+    }
+    const finalUrl = () => url.href;
+    const cacheKey = url.href;
+    const hit = cache.get(cacheKey);
+    if (hit && now() - hit.at >= 0 && now() - hit.at < limits.cacheTtlMs) {
+      cacheTouch(cacheKey, hit); // 命中挪到最新（LRU），但不延长正文的有效期
+      return { ...hit.result, from_cache: true, elapsed_ms: elapsed() };
+    }
+    const signal = AbortSignal.timeout(limits.timeoutMs);
+
+    for (let hop = 0; hop <= limits.maxRedirects; hop += 1) {
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password || (url.port && !["80", "443"].includes(url.port))) {
+        return fail("blocked", { final_url: finalUrl() });
+      }
+      const host = url.hostname.replace(/^\[|\]$/g, "");
+      let addresses;
+      try {
+        addresses = await raceLookup(resolve, host, signal);
+      } catch (error) {
+        return fail(signal.aborted || error?.name === "TimeoutError" ? "timeout" : "unreachable", { final_url: finalUrl() });
+      }
+      // 解析到任何一个非公开地址就整页放弃：不给"公共域名指向内网"留后门
+      if (!Array.isArray(addresses) || !addresses.length || addresses.some((entry) => !isPublicAddress(entry?.address))) {
+        return fail("blocked", { final_url: finalUrl() });
+      }
+      let response;
+      try {
+        response = fetchImpl
+          ? await fetchImpl(url.href, { method: "GET", redirect: "manual", headers: { ...PAGE_HEADERS }, signal })
+          : await requestPinned(url, addresses[0], signal);
+      } catch (error) {
+        return fail(signal.aborted || error?.name === "TimeoutError" ? "timeout" : "unreachable", { final_url: finalUrl() });
+      }
+
+      const status = Number(response?.status ?? 0);
+      if (REDIRECT_STATUS.includes(status)) {
+        discardBody(response);
+        const location = response?.headers?.get?.("location");
+        if (!location) return fail("unreachable", { final_url: finalUrl() });
+        if (hop === limits.maxRedirects) return fail("redirect_limit", { final_url: finalUrl() });
+        try {
+          url = new URL(String(location), url);
+        } catch {
+          return fail("unreachable", { final_url: finalUrl() });
+        }
+        continue; // 下一跳从协议/端口/DNS/地址校验重新走一遍
+      }
+      if (RESTRICTED_STATUS.includes(status)) {
+        discardBody(response);
+        return fail("restricted", { final_url: finalUrl() });
+      }
+      if (status < 200 || status > 299) {
+        discardBody(response);
+        return fail("unreachable", { final_url: finalUrl() });
+      }
+      const contentType = String(response?.headers?.get?.("content-type") ?? "").toLowerCase();
+      if (!/^text\/html|^application\/xhtml\+xml/.test(contentType)) {
+        discardBody(response);
+        return fail("not_html", { final_url: finalUrl() });
+      }
+      const body = response?.body ?? null;
+      if (!body) return fail("empty", { final_url: finalUrl() });
+      let payload;
+      try {
+        payload = await readBodyCapped(body, limits.maxBodyBytes);
+      } catch (error) {
+        return fail(signal.aborted || error?.name === "TimeoutError" ? "timeout" : "unreachable", { final_url: finalUrl() });
+      }
+      if (payload.tooLarge) return fail("too_large", { final_url: finalUrl(), bytes: payload.bytes });
+      const html = decodeBody(payload.buffer, contentType);
+      const paragraphs = htmlToParagraphs(html, {
+        maxParagraphs: limits.maxParagraphs,
+        maxParagraphChars: limits.maxParagraphChars,
+        minParagraphChars: limits.minParagraphChars,
+      });
+      if (!paragraphs.length) return fail("empty", { final_url: finalUrl(), bytes: payload.bytes });
+      const result = {
+        ok: true, reason: null,
+        url: typeof rawUrl === "string" ? rawUrl : String(rawUrl ?? ""),
+        final_url: finalUrl(), bytes: payload.bytes, paragraphs,
+        published_at: readPublishedAt(html), fetched_at: now(), elapsed_ms: elapsed(), from_cache: false,
+      };
+      cacheStore(cacheKey, result);
+      return result;
+    }
+    return fail("redirect_limit", { final_url: finalUrl() });
+  }
+
+  return { read, limits: { ...limits } };
+}
+
+function boundedLimit(value, fallback, min) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  const floored = Math.floor(n);
+  return floored >= min ? floored : fallback;
+}
+
+// DNS 与总期限赛跑：解析卡住也算 timeout，不让一次读取无限等
+function raceLookup(resolve, host, signal) {
+  return Promise.race([
+    Promise.resolve().then(() => resolve(host, { all: true })),
+    new Promise((_, reject) => {
+      if (signal.aborted) reject(Object.assign(new Error("timeout"), { name: "TimeoutError" }));
+      else signal.addEventListener("abort", () => reject(Object.assign(new Error("timeout"), { name: "TimeoutError" })), { once: true });
+    }),
+  ]);
+}
+
+// 有界读取：超过上限立刻停并让出连接，不做"先读满再判断"
+async function readBodyCapped(body, maxBodyBytes) {
+  if (typeof body === "string") {
+    const buffer = Buffer.from(body, "utf8");
+    return buffer.length > maxBodyBytes ? { tooLarge: true, bytes: buffer.length, buffer: null } : { tooLarge: false, bytes: buffer.length, buffer };
+  }
+  if (typeof body?.[Symbol.asyncIterator] !== "function") return { tooLarge: false, bytes: 0, buffer: Buffer.alloc(0) };
+  const iterator = body[Symbol.asyncIterator]();
+  const chunks = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const step = await iterator.next();
+      if (step.done) break;
+      const chunk = Buffer.isBuffer(step.value) ? step.value : Buffer.from(step.value);
+      bytes += chunk.length;
+      if (bytes > maxBodyBytes) return { tooLarge: true, bytes, buffer: null };
+      chunks.push(chunk);
+    }
+  } finally {
+    try {
+      await iterator.return?.();
+    } catch {
+      // 中断读取时的清理失败不影响结论
+    }
+  }
+  return { tooLarge: false, bytes, buffer: Buffer.concat(chunks) };
+}
+
+function discardBody(response) {
+  try {
+    response?.body?.cancel?.();
+  } catch {
+    // 放弃连接失败就算了，结论已经定了
+  }
+}
+
+// 文本编码按 Content-Type 的 charset 走；解不了就退回 UTF-8（不引入 iconv 之类的依赖）
+function decodeBody(buffer, contentType) {
+  const charset = /charset\s*=\s*["']?([\w-]+)/i.exec(contentType)?.[1]?.toLowerCase() ?? "";
+  if (charset && charset !== "utf-8" && charset !== "utf8") {
+    try {
+      return new TextDecoder(charset).decode(buffer);
+    } catch {
+      // 未知编码：按 UTF-8 尽力而为
+    }
+  }
+  return new TextDecoder("utf-8").decode(buffer);
+}
+
+// 文章日期只从页面自己声明的地方取：meta（article:published_time / og:published_time 等）与 <time datetime>。
+// 正文里的任意日期不采信——那是内容里提到的日期，不是这篇的发布日期。取不到就是 null，不猜。
+function readPublishedAt(html) {
+  if (typeof html !== "string" || !html) return null;
+  const head = html.slice(0, 200000);
+  const metas = new Map();
+  const metaRe = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+  for (let match = metaRe.exec(head); match; match = metaRe.exec(head)) {
+    const attrs = attributesOf(match[1]);
+    const key = String(attrs.get("property") ?? attrs.get("name") ?? attrs.get("itemprop") ?? "").trim().toLowerCase();
+    const content = String(attrs.get("content") ?? "").trim();
+    if (key && content && !metas.has(key)) metas.set(key, content);
+  }
+  for (const key of ["article:published_time", "og:published_time", "article.published_time", "pubdate", "publishdate", "publish_date", "date"]) {
+    const value = strictDate(metas.get(key));
+    if (value) return value;
+  }
+  const timeRe = /<time\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+  for (let match = timeRe.exec(head); match; match = timeRe.exec(head)) {
+    const value = strictDate(attributesOf(match[1]).get("datetime"));
+    if (value) return value;
+  }
+  return null;
+}
+
+function attributesOf(source) {
+  const attrs = new Map();
+  const attrRe = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+  for (let match = attrRe.exec(String(source ?? "")); match; match = attrRe.exec(String(source ?? ""))) {
+    attrs.set(match[1].toLowerCase(), match[2] ?? match[3] ?? match[4] ?? "");
+  }
+  return attrs;
+}
+
+// 只接受明确写成日期的字符串（不经过 Date 解析，结果与本机时区无关）
+function strictDate(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const match = text.match(/^(\d{4})\s*[-/年]\s*(\d{1,2})\s*[-/月]\s*(\d{1,2})/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1990 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return match[1] + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+}
+
+function requestPinned(url, address, signal) {
+  return new Promise((resolvePromise, reject) => {
+    const transport = url.protocol === "https:" ? httpsRequest : httpRequest;
+    const req = transport(url, {
+      method: "GET",
+      signal,
+      // 连接固定到已经校验过的地址，解析结果不再参与
+      lookup: (_hostname, lookupOptions, callback) => lookupOptions?.all ? callback(null, [address]) : callback(null, address.address, address.family),
+      headers: PAGE_HEADERS,
+    }, (res) => {
+      resolvePromise({
+        status: res.statusCode,
+        headers: { get: (key) => res.headers[String(key).toLowerCase()] ?? null },
+        body: res, // IncomingMessage 本身就是异步可迭代的字节流
+      });
+    });
+    req.on("error", reject);
+    req.end();
+  });
 }
 
 function requestHead(url, address, signal) {

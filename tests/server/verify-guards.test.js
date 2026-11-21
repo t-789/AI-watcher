@@ -88,7 +88,8 @@ test("A3 validateStances：唯一对象的标题+参数摘要算同一个对象�
   // 只有年份锚点：对象身份不参与校验，年份只记"出现/没出现"
   const yearOnly = validateStances([{ source_id: "s1", stance: "contradict", quote: "荣耀WIN2内置10100mAh电池", diff: "number" }], sources, { anchors: [{ kind: "year", quote: "2024年" }] });
   assert.equal(yearOnly[0].stance, "contradict");
-  assert.deepEqual(yearOnly[0].scope, { matched: [], mismatched: [], unknown: ["2024年"] });
+  // scope 增补 components（2026-11-21 计划第 3 步要用分项状态决定来源卡文案）；判定口径不变。
+  assert.deepEqual(yearOnly[0].scope, { matched: [], mismatched: [], unknown: ["2024年"], components: { year: [{ quote: "2024年", state: "unknown" }] } });
   // 审核 N01：标题辅助只能用**来源自己的标题**补对象（视频标题不算外部证据）
   const titleAssisted = validateStances(
     [{ source_id: "s1", stance: "contradict", quote: "配备10100mAh电池", subject: "荣耀WIN2", diff: "number" }],

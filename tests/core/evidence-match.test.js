@@ -1,0 +1,148 @@
+// 来源匹配修复的回归锁（docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 2 步）。
+// 用例文本全部来自公开来源的标题/摘要（2026-11-21 现场），只有断言与对象关系被固定下来。
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  blockingConditionMissing, bindQuote, bindStatistic, claimValues, metricKeysOf, normaliseNumerals,
+  sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf,
+} from "../../src/core/claim-context.js";
+import { validateStances } from "../../src/server/ai.js";
+
+test("专名里的中文数字做有界归一：嫦娥六号=嫦娥6号、三代=3代，但一车一电不动", () => {
+  assert.equal(normaliseNumerals("嫦娥六号"), "嫦娥6号");
+  assert.equal(normaliseNumerals("十二代酷睿"), "12代酷睿");
+  assert.equal(normaliseNumerals("二十四期"), "24期");
+  assert.equal(normaliseNumerals("一车一电"), "一车一电");
+  assert.equal(sameNamedObject("嫦娥六号", "嫦娥6号"), true);
+  // 归一不外扩：型号后缀与不同数码仍算另一款
+  assert.equal(sameNamedObject("X2 Pro", "X2"), false);
+  assert.equal(sameNamedObject("X20", "X2"), false);
+});
+
+test("区域前缀是条件不是对象身份；公司名不拆", () => {
+  assert.deepEqual(splitRegion("中国嫦娥6号"), { region: "中国", rest: "嫦娥6号" });
+  assert.deepEqual(splitRegion("中国"), { region: "中国", rest: "" });
+  assert.deepEqual(splitRegion("中国联通"), { region: null, rest: "中国联通" });
+  assert.equal(regionOf("我国"), "中国");
+  // 「全国」不当中国：中文里它指文章所在国
+  assert.equal(regionOf("全国"), null);
+});
+
+test("政策名可以更具体，但只见于有界限定词；换一个限定对象仍算另一个", () => {
+  assert.equal(specifierSubject("电动自行车CCC认证新规", "电动自行车新规"), true);
+  assert.equal(specifierSubject("电动自行车充电器新规", "电动自行车新规"), false);
+  assert.equal(specifierSubject("小米电视6", "小米电视"), false);
+});
+
+test("统计资料逐项绑定：地域/年份/指标/每个数值都要对上", () => {
+  const claimText = "全年新出生人口是954万 比上一年增加了52万 人口出生率是6.77‰";
+  assert.deepEqual(claimValues(claimText).map((v) => v.raw), ["954万", "52万", "6.77‰"]);
+  assert.ok(metricKeysOf("2024年全年出生人口", claimText).includes("出生人口"));
+  const evidence = "国家统计局发布的数据显示 2024年全年出生人口 954万人 人口出生率为 6.77‰ 相比2023年 我国出生人口增加了 52万人! 死亡人口1093万人,人口死亡率为7.76‰";
+  assert.deepEqual(bindStatistic({ text: "2024年全年出生人口 954万人 人口出生率为 6.77‰ 相比2023年 我国出生人口增加了 52万人!", claimText, evidence, subject: "2024年全年出生人口" }), { ok: true });
+  // 数值挂到同一材料里的另一指标（死亡人口）下 → 对不上，不是支持
+  assert.deepEqual(bindStatistic({ text: "死亡人口1093万人", claimText: "全年新出生人口是1093万", evidence: "死亡人口1093万人,人口死亡率为7.76‰", subject: "全年出生人口" }), { ok: false, reason: "metric_mismatch" });
+  // 数值压根没出现 → 缺证据
+  assert.deepEqual(bindStatistic({ text: "2024年出生人口数据公布", claimText, evidence: "2024年出生人口数据公布", subject: "2024年全年出生人口" }), { ok: false, reason: "scope_unknown" });
+});
+
+test("疑似转写差异只差一个字；多/余 是同义修饰，不算差异", () => {
+  const anchors = [{ kind: "condition", quote: "一车一电" }, { kind: "condition", quote: "一充一码" }];
+  const report = scopeReport("11月1日起,电动自行车新规实施:“一车一池一充一码”", anchors);
+  assert.deepEqual(report.components.value.map((x) => [x.quote, x.state, x.near ?? null]), [
+    ["一车一电", "suspected_transcription", "一车一池"],
+    ["一充一码", "matched", null],
+  ]);
+  assert.deepEqual(blockingConditionMissing(report), ["一车一池"]);
+  const tolerant = scopeReport("42余万条设备记录被倒卖", [{ kind: "condition", quote: "42多万条" }]);
+  assert.equal(tolerant.components.value[0].state, "unknown");
+  assert.deepEqual(blockingConditionMissing(tolerant), []);
+});
+
+test("时点：断言讲进行/将来、来源讲已完成 → 只覆盖后来的结果", () => {
+  assert.equal(temporalState("中国月球探测器在返回地球的途中"), "ongoing");
+  assert.equal(temporalState("这将使中国成为第一个从月球背面返回样本的国家"), "future");
+  assert.equal(temporalState("嫦娥六号返回器安全着陆 实现世界首次月球背面采样返回"), "done");
+  assert.equal(stateIncompatible("ongoing", "done"), true);
+  assert.equal(stateIncompatible("future", "done"), true);
+  assert.equal(stateIncompatible(null, "done"), false);
+  assert.equal(stateIncompatible("done", "done"), false);
+});
+
+// ---- 端到端：11/21 的六个现场来源 ----
+const POP = {
+  claimText: "全年新出生人口是954万 比上一年增加了52万 人口出生率是6.77‰",
+  anchors: [{ kind: "entity", quote: "中国" }, { kind: "year", quote: "2024年" }, { kind: "condition", quote: "954万" }, { kind: "condition", quote: "6.77‰" }],
+  source: { source_id: "s1", title: "最新！2024年出生人口，数据公布！", snippet: "国家统计局发布的数据显示 2024年全年出生人口 954万人 人口出生率为 6.77‰ 相比2023年 我国出生人口增加了 52万人! 死亡人口1093万人,人口死亡率为7.76‰" },
+};
+const CHANG_E = {
+  claimText: "中国月球探测器在返回地球的途中 在月球采集土壤和岩石样本后 这将使中国成为第一个从月球背面返回样本的国家",
+  anchors: [{ kind: "entity", quote: "中国嫦娥6号" }, { kind: "condition", quote: "月球背面" }],
+  source: { source_id: "s1", title: "嫦娥六号返回器安全着陆 实现世界首次月球背面采样返回", snippet: "今天,嫦娥六号返回器准确着陆于内蒙古四子王旗预定区域,标志着探月工程嫦娥六号任务取得圆满成功,实现世界首次月球背面采样返回" },
+};
+const EBIKE = {
+  claimText: "11月1日以后生产的电动自行车 将会实行一车一电 一充一码绑定",
+  anchors: [{ kind: "entity", quote: "电动自行车新规" }, { kind: "condition", quote: "11月1日" }, { kind: "condition", quote: "一车一电" }, { kind: "condition", quote: "一充一码" }],
+  source: { source_id: "s1", title: "11月1日起,电动自行车新规实施:“一车一池一充一码”", snippet: "市场监管总局今年全面升级CCC认证实施规则,电动自行车、玩具、童车三类产品CCC认证新规将于11月1日起实施。其中,电动自行车CCC认证新规要求严格实施“一车一池一充一码”,生产企业出厂时必须配齐全部必需部件" },
+};
+
+test("人口 954万：地域/年份/指标/三个数值逐项对上 → 该来源可记支持", () => {
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "2024年全年出生人口", quote: "2024年全年出生人口 954万人 人口出生率为 6.77‰ 相比2023年 我国出生人口增加了 52万人!" }], [POP.source], { anchors: POP.anchors, claimText: POP.claimText })[0];
+  assert.equal(out.stance, "support");
+  assert.equal(out.downgraded, undefined);
+  assert.equal(out.scope.components.region[0].state, "matched");
+});
+
+test("反例：数字相同但来源讲的是另一个国家 → 地域对不上，不给支持票", () => {
+  const source = { source_id: "s1", title: "韩国2024年出生人口数据", snippet: "韩国统计厅数据显示 2024年全年出生人口 954万人 比上一年增加了52万" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "2024年全年出生人口", quote: "2024年全年出生人口 954万人 比上一年增加了52万" }], [source], { anchors: POP.anchors, claimText: POP.claimText })[0];
+  assert.equal(out.stance, "irrelevant");
+  assert.ok(["condition_mismatch", "scope_unknown"].includes(out.downgraded));
+});
+
+test("嫦娥六号：两种名称对应同一任务，但着陆报道只覆盖后来的结果 → 不是整句支持", () => {
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote: "嫦娥六号返回器准确着陆于内蒙古四子王旗预定区域" }], [CHANG_E.source], { anchors: CHANG_E.anchors, claimText: CHANG_E.claimText })[0];
+  assert.equal(out.stance, "irrelevant");
+  assert.equal(out.downgraded, "partial_coverage");
+  assert.equal(out.basis, "cjk_number");
+});
+
+test("电动自行车：政策名更具体不再直接拒绝，但条款字面差异保留为缺证据", () => {
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "电动自行车CCC认证新规", quote: "电动自行车CCC认证新规要求严格实施“一车一池一充一码”" }], [EBIKE.source], { anchors: EBIKE.anchors, claimText: EBIKE.claimText })[0];
+  assert.equal(out.stance, "irrelevant");
+  assert.equal(out.downgraded, "scope_unknown");
+  assert.equal(out.basis, "policy_specifier");
+  const suspect = out.scope.components.value.find((x) => x.quote === "一车一电");
+  assert.equal(suspect.state, "suspected_transcription");
+  assert.equal(suspect.near, "一车一池");
+});
+
+test("Python 3.6：摘要逐字同句、锚定对象就在引文里 → 支持；f-string 不算另一个对象", () => {
+  const source = { source_id: "s1", title: "超好用的 f-string_腾讯新闻", snippet: "Python 中有个非常好用的字符串格式化方法:f-string。什么是f-string?它是python在3.6版本中新增的一种字符串格式化方法。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "f-string", quote: "它是python在3.6版本中新增的一种字符串格式化方法" }], [source], { anchors: [{ kind: "entity", quote: "Python" }, { kind: "condition", quote: "3.6" }], claimText: "它是Python在3.6版本中新增的一种 字符串格式化方法" })[0];
+  assert.equal(out.stance, "support");
+  assert.equal(out.basis, "anchor_in_quote");
+});
+
+test("Python 3.12：只提到 3.6 的摘要记成「题目相关、缺 3.12 证据」，不冒充支持也不冒充反驳", () => {
+  const source = { source_id: "s1", title: "超好用的 f-string_腾讯新闻", snippet: "它是python在3.6版本中新增的一种字符串格式化方法。" };
+  const out = validateStances([{ source_id: "s1", stance: "irrelevant", missing: "number" }], [source], { anchors: [{ kind: "entity", quote: "python3.12" }, { kind: "condition", quote: "3.12" }, { kind: "condition", quote: "f-string" }], claimText: "python3.12的新特性之一 就是扩展了f string的语法" })[0];
+  assert.equal(out.stance, "irrelevant");
+  assert.equal(out.relevant, true, "题目相关，才谈得上「缺对应证据」");
+  assert.equal(out.missing, "number");
+  assert.ok(out.scope.unknown.includes("3.12"));
+});
+
+test("反例仍被挡住：别款的数字归到这款名下（荣耀 WIN RT2 vs WIN2）", () => {
+  const source = { source_id: "s1", title: "12070mAh电池塞进手机?荣耀WIN2系列今日登场", snippet: "荣耀WIN RT2首发12070mAh电池,支持90W快充;荣耀WIN2则内置10100mAh电池" };
+  const out = validateStances([{ source_id: "s1", stance: "contradict", subject: "荣耀WIN RT2", quote: "荣耀WIN RT2首发12070mAh电池", diff: "number" }], [source], { anchors: [{ kind: "entity", quote: "荣耀WIN2" }], claimText: "荣耀WIN2用上了12070mAh电池" })[0];
+  assert.equal(out.stance, "irrelevant");
+  assert.equal(out.downgraded, "subject_mismatch");
+});
+
+test("missing 只在与本题相关时采信，且不改变立场", () => {
+  const source = { source_id: "s1", title: "电视选购指南", snippet: "如何挑选一台合适的电视" };
+  const out = validateStances([{ source_id: "s1", stance: "irrelevant", missing: "number" }], [source], { anchors: [{ kind: "entity", quote: "小米电视" }], claimText: "小米电视的原生刷新率是180Hz" })[0];
+  assert.equal(out.missing, undefined, "与本题无关的来源不能靠 missing 进补查");
+  assert.equal(out.relevant, undefined);
+});

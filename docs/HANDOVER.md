@@ -1,5 +1,17 @@
 # AI Watcher 交接说明
 
+## 2026-11-21 来源匹配修复（v13）+ 可选正文补查（默认关闭）
+
+- 按 [PLAN-VERIFY-EVIDENCE-2026-11-21.md](PLAN-VERIFY-EVIDENCE-2026-11-21.md) 做完四步：冻结 11/21 基线 → 修来源匹配 → 判据展示 → 正文补查（试验开关）。实施边界与接缝见 [IMPL](PLAN-VERIFY-EVIDENCE-IMPL.md)，实测数字见 [RESULTS](PLAN-VERIFY-EVIDENCE-RESULTS.md)，口径见 [VERIFY-SPEC §17](VERIFY-SPEC.md)。
+- 来源匹配三处有界归一：区域前缀是条件不是身份（中国嫦娥6号 = 嫦娥六号，区域表外不猜、「全国」不当中国）、专名里的中文数字（仅号/代/届/期/版）、政策限定名（去限定词后等于原对象名）。统计资料逐项绑定地域/年份/指标/数值，数值只看最近的前置指标名词。断言讲进行/将来、来源讲已完成 → `partial_coverage`，不给支持票。
+- 新增降级码 `metric_mismatch` / `scope_unknown` / `partial_coverage` / `evidence_conflict`，新增可缺省字段 `scope.components` / `evidence` / `paragraph` / `missing` / `relevant` / `prior_stance`。旧记录照常渲染。
+- 正文补查：`VERIFY_FETCH_BODY=1` 才装配 `createPageReader`，默认关闭；每条断言最多 1 个来源、每轮最多 2 页；只读匿名公开 HTML（DNS 校验 + 固定连接地址 + 每次跳转复核 + 体积/超时/跳转上限），只在 `search.js`；同源一票（正文判定替换摘要判定）；摘要与正文矛盾记 `evidence_conflict` 不给结论。第三方读取口径已写进 [COMPLIANCE §4bis](COMPLIANCE.md)。
+- 基线工具：`tools/freeze-evidence.mjs`（重跑冻结）、`tools/eval-evidence.mjs --stage A|B|C`（现行规则 / 修复后 / 固定页面正文补查逐例回放）、`tools/round-report.mjs <data-dir>`（只读打印最近几轮核验记账，含正文补查 pages/ok_pages/changed/items 与段落号）；用例 `fixtures/verify-eval/evidence-2026-11-21/`；标注工作表 `docs/ANNOTATION-WORKSHEET-2026-11-21.md`（第二标注者判定列留空）。
+- `--stage B` 结果：恢复 2 · 丢失支持 0 · 新误支持 0 · 新误提醒 0 · 期望违反 0（分母 6 例 / 8 来源）。**回放输入是重建的**（原始模型引文未落库），`--stage A` 逐来源复现现场是重建可信度的自证。
+- 测试：`npm test` 全绿，新增 `tests/core/evidence-match.test.js`（14 例）与 `tests/server/body-fetch.test.js`（5 例，全注入、不联网）。未跑真实博查/真实模型/真实 B 站，未接管 3789 与 `data/`。
+- 阶段 C（固定页面）：`node tools/eval-evidence.mjs --stage C`，5 个合成页面覆盖「摘要缺数值/正文也无/正文另一年份/受限页/多站转载同稿」。计数：触发 5/5 · 成功取文 4 页 · 失败 1（restricted）· 改变立场 2 · 净新增支持 2 · 期望违反 0。跑的是真实现（`createPageReader` → `htmlToParagraphs` → 定位 → verifier 编排 → `validateStances`），只有取数/检索/模型是桩。此过程发现并修了 `paragraph.index` 记成"定位第一段"的偏差（现在落到引文所在段，有回归）。`--stage A/B` 输出未变。
+- 仍待：真实页面复测与修复前后截图（人口/Python/电动车）、第二标注者独立标注、正文补查的真实取文成功率与收益。
+
 ## 2026-11-20 合并后推荐流回归修复
 
 - 「多视角」随画像页签显示。切换到「分析」时隐藏整个画像滚动容器，切回恢复滚动位置。

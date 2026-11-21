@@ -1,0 +1,215 @@
+// 网页正文抽取与段落定位：纯函数（无 I/O、不读时钟、无 console）。
+// 契约见 docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.4：
+//   htmlToParagraphs(html) -> [{index, text}]，locateParagraphs(paragraphs, {anchors, numbers, metric}) -> [{index, score, reasons}]
+// 手写有界抽取，不引入 HTML 解析库：只做"去掉标签 + 整块跳过噪声"，不建 DOM，也不保证覆盖全部畸形 HTML。
+import { FETCH } from "./constants.js";
+
+// 整块丢弃的标签：脚本、样式、页面框架、表单控件、页头页脚侧栏
+const SKIP_TAGS = new Set([
+  "script", "style", "noscript", "template", "svg", "math", "iframe", "object", "embed", "canvas",
+  "head", "nav", "header", "footer", "aside", "form", "button", "select", "option", "textarea", "label",
+]);
+// 用 div 拼出来的噪声块：导航、面包屑、评论、相关推荐、分享栏、登录框、分页……
+// 用 \b 而不是子串匹配，"commentary" 这类正文类名不会被误杀。
+const NOISE_ATTR = /(?:class|id|role|aria-label|data-component|data-module)\s*=\s*["'][^"']*\b(?:nav|menu|breadcrumb|comment|footer|sidebar|share|social|related|recommend|advert|ads?|banner|popup|modal|login|subscribe|pagination|toolbar|hotlist)\b/i;
+// 显式隐藏的节点不该出现在"用户能看到的正文"里
+const HIDDEN_ATTR = /(?:^|[\s"'=])hidden(?:[\s"'>/]|$)|aria-hidden\s*=\s*["']true["']|display\s*:\s*none/i;
+// 段落边界标签
+const BLOCK_TAGS = new Set([
+  "p", "div", "li", "ul", "ol", "dl", "dt", "dd", "tr", "td", "th", "table", "tbody", "thead", "tfoot",
+  "section", "article", "main", "blockquote", "pre", "figure", "figcaption", "address", "details", "summary",
+  "fieldset", "legend", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+]);
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+
+const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+
+const NAMED_ENTITIES = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’",
+  hellip: "…", mdash: "—", ndash: "–", middot: "·", times: "×", deg: "°", permil: "‰", yen: "¥",
+};
+
+export function htmlToParagraphs(html, options = {}) {
+  if (typeof html !== "string" || !html) return [];
+  const maxParagraphs = positiveInt(options.maxParagraphs, FETCH.maxParagraphs);
+  const maxParagraphChars = positiveInt(options.maxParagraphChars, FETCH.maxParagraphChars);
+  const minParagraphChars = nonNegativeInt(options.minParagraphChars, FETCH.minParagraphChars);
+
+  // 注释、CDATA 与 <!doctype> 之类的声明不属于正文
+  const source = html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, " ")
+    .replace(/<![^>]*>/g, " ");
+  const paragraphs = [];
+  const seen = new Set();
+  let buffer = "";
+  let skip = null; // { tag, depth }：当前整块跳过区域的标签与同名嵌套深度
+  let cursor = 0;
+
+  const flush = () => {
+    const text = cleanText(buffer);
+    buffer = "";
+    if (!text) return;
+    const chars = [...text];
+    if (chars.length < minParagraphChars) return;
+    const bounded = chars.length > maxParagraphChars ? chars.slice(0, maxParagraphChars).join("") : text;
+    const key = bounded.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (paragraphs.length >= maxParagraphs) return;
+    paragraphs.push({ index: paragraphs.length, text: bounded });
+  };
+
+  TAG_RE.lastIndex = 0;
+  for (let match = TAG_RE.exec(source); match; match = TAG_RE.exec(source)) {
+    const before = source.slice(cursor, match.index);
+    cursor = TAG_RE.lastIndex;
+    const name = match[2].toLowerCase();
+    const closing = match[1] === "/";
+    if (skip) {
+      // 只跟踪同名标签的嵌套；跳过的内容一个字节都不进正文
+      if (name === skip.tag) {
+        if (closing) {
+          skip.depth -= 1;
+          if (skip.depth <= 0) skip = null;
+        } else if (!VOID_TAGS.has(name) && !/\/\s*$/.test(match[3])) {
+          skip.depth += 1;
+        }
+      }
+      continue;
+    }
+    buffer += before;
+    if (closing) {
+      if (BLOCK_TAGS.has(name)) flush();
+      continue;
+    }
+    if (SKIP_TAGS.has(name) || NOISE_ATTR.test(match[3]) || HIDDEN_ATTR.test(match[3])) {
+      if (!VOID_TAGS.has(name) && !/\/\s*$/.test(match[3])) skip = { tag: name, depth: 1 };
+      continue;
+    }
+    if (name === "br" || BLOCK_TAGS.has(name)) flush();
+  }
+  if (!skip) buffer += source.slice(cursor);
+  flush();
+  return paragraphs;
+}
+
+// 在已抽取的段落里定位 1–2 段：分值越高的段落越可能承载断言要求的对象/指标/数值。
+// 第二条只在"相邻段"里取（邻句补上下文），取不到就只返回一段。顺序按段落序，结果确定。
+const ANCHOR_WEIGHT = 3;
+const NUMBER_WEIGHT = 4;
+const METRIC_WEIGHT = 2;
+
+export function locateParagraphs(paragraphs, options = {}) {
+  const list = Array.isArray(paragraphs) ? paragraphs : [];
+  if (!list.length) return [];
+  const anchors = uniqueNeedles(options?.anchors);
+  const numbers = uniqueNeedles(options?.numbers).map(normaliseNumberText).filter(Boolean);
+  const metric = typeof options?.metric === "string" ? options.metric.trim() : "";
+
+  const scored = [];
+  for (let position = 0; position < list.length; position += 1) {
+    const raw = list[position];
+    const text = typeof raw === "string" ? raw : String(raw?.text ?? "");
+    if (!text) continue;
+    const hay = text.toLowerCase();
+    const hayNumber = normaliseNumberText(hay);
+    const reasons = [];
+    let score = 0;
+    for (const needle of anchors) {
+      if (hay.includes(needle.toLowerCase())) {
+        score += ANCHOR_WEIGHT;
+        reasons.push("anchor:" + needle);
+      }
+    }
+    for (const needle of numbers) {
+      if (containsNumber(hayNumber, needle.toLowerCase())) {
+        score += NUMBER_WEIGHT;
+        reasons.push("number:" + needle);
+      }
+    }
+    if (metric && hay.includes(metric.toLowerCase())) {
+      score += METRIC_WEIGHT;
+      reasons.push("metric:" + metric);
+    }
+    if (!score) continue;
+    const index = Number.isInteger(raw?.index) ? raw.index : position;
+    scored.push({ index, position, score, reasons });
+  }
+  if (!scored.length) return [];
+  scored.sort((a, b) => b.score - a.score || a.position - b.position);
+  const best = scored[0];
+  const chosen = [best];
+  const neighbours = scored.filter((entry) => Math.abs(entry.position - best.position) === 1);
+  if (neighbours.length) {
+    neighbours.sort((a, b) => b.score - a.score || a.position - b.position);
+    chosen.push(neighbours[0]);
+  }
+  chosen.sort((a, b) => a.position - b.position);
+  return chosen.map(({ index, score, reasons }) => ({ index, score, reasons }));
+}
+
+function uniqueNeedles(values) {
+  const out = [];
+  const seen = new Set();
+  for (const value of Array.isArray(values) ? values : []) {
+    const text = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+    if (!text) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+  }
+  return out;
+}
+
+// 数字比对前把全角数字转半角、去掉千分位逗号与空白："1,234" 与 "1234"、"９５４" 与 "954" 视为同一个值
+function normaliseNumberText(value) {
+  return String(value ?? "")
+    .replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
+    .replace(/[,\s]/g, "");
+}
+
+// 纯数字必须整段命中：hay 里的"1"不能靠"2024"里的 1 蒙到分数，"52"也不能算进"521"
+function containsNumber(hay, needle) {
+  if (!needle) return false;
+  if (!/^[0-9]+$/.test(needle)) return hay.includes(needle);
+  let from = 0;
+  for (;;) {
+    const at = hay.indexOf(needle, from);
+    if (at < 0) return false;
+    const before = hay[at - 1] ?? "";
+    const after = hay[at + needle.length] ?? "";
+    if (!/[0-9]/.test(before) && !/[0-9]/.test(after)) return true;
+    from = at + 1;
+  }
+}
+
+function cleanText(value) {
+  return decodeEntities(String(value ?? ""))
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ")
+    .replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function decodeEntities(text) {
+  return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (whole, body) => {
+    if (body[0] === "#") {
+      const code = /^#[xX]/.test(body) ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    const named = NAMED_ENTITIES[body.toLowerCase()];
+    return named === undefined ? whole : named;
+  });
+}
+
+function positiveInt(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+
+function nonNegativeInt(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}

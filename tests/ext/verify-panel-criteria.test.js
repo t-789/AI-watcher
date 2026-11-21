@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { SOURCE_CLASS, SOURCE_CLASS_ORDER, SOURCE_WHY, MISMATCH_CODES, MISSING_LABEL, SHORT_STANCE } from "../../src/core/verify-text.js";
+
+// 浮层是经典脚本，不能 import src/core（MV3 content script 没有模块），所以四类文案是抄过去的。
+// 这里把两份锁在一起：措辞、降级码、分组顺序一漂移，npm test 直接失败。
+const PANEL = readFileSync(new URL("../../extension/content/verify-panel.js", import.meta.url), "utf8");
+
+test("浮层抄走的四类文案与服务端真源逐字一致", () => {
+  for (const label of Object.values(SOURCE_CLASS)) {
+    assert.ok(PANEL.includes('"' + label + '"'), "浮层缺少分类文案：" + label);
+  }
+});
+
+test("浮层的判据短句与服务端真源逐字一致", () => {
+  for (const text of Object.values(SOURCE_WHY)) {
+    assert.ok(PANEL.includes('"' + text + '"'), "浮层缺少判据短句：" + text);
+  }
+});
+
+test("浮层的缺口标签与立场简称与服务端真源逐字一致", () => {
+  for (const label of [...Object.values(MISSING_LABEL), ...Object.values(SHORT_STANCE)]) {
+    assert.ok(PANEL.includes('"' + label + '"'), "浮层缺少措辞：" + label);
+  }
+  const scopeCodes = PANEL.match(/const SCOPE_CODES = \[([^\]]*)\]/);
+  assert.ok(scopeCodes, "浮层缺少 SCOPE_CODES");
+  assert.deepEqual([...scopeCodes[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]), ["scope_unknown", "partial_coverage", "evidence_conflict"]);
+});
+
+test("两侧用同一套判据结构（转写差异、段落号、缺哪一类）", () => {
+  const CORE = readFileSync(new URL("../../src/core/verify-text.js", import.meta.url), "utf8");
+  const literals = ["字幕写「", "」，", "来源写「", "，疑似转写差异", "第 ", " 段", "（缺：", "suspected_transcription"];
+  for (const literal of literals) assert.ok(PANEL.includes(literal), "浮层缺少结构：" + literal);
+  for (const literal of literals) assert.ok(CORE.includes(literal), "服务端真源缺少结构：" + literal);
+});
+
+test("浮层的降级码与分组顺序与服务端真源一致", () => {
+  const codes = PANEL.match(/const MISMATCH_CODES = \[([^\]]*)\]/);
+  assert.ok(codes, "浮层缺少 MISMATCH_CODES");
+  assert.deepEqual([...codes[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]), [...MISMATCH_CODES]);
+  const order = PANEL.match(/const SOURCE_CLASS_ORDER = \[([^\]]*)\]/);
+  assert.ok(order, "浮层缺少 SOURCE_CLASS_ORDER");
+  assert.deepEqual([...order[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]), [...SOURCE_CLASS_ORDER]);
+  // 顺序断言用 kind 判断，浮层里不能只按 stance 二分
+  assert.ok(/data-class/.test(PANEL) && /function classifySource\(source, entity\)/.test(PANEL), "浮层未按四类标注来源");
+});
+
+test("浮层只读服务端字段：不自己发外部请求、也不替用户点平台按钮", () => {
+  assert.doesNotMatch(PANEL, /\b(fetch|XMLHttpRequest|WebSocket|EventSource)\b/, "浮层不得自己发请求（唯一出口是 background.js）");
+  assert.doesNotMatch(PANEL, /\.click\(\)/, "浮层不得代用户点平台按钮");
+  assert.ok(PANEL.includes("检查链接") && PANEL.includes("按标题查找"), "来源卡的人工核验入口要保留");
+});

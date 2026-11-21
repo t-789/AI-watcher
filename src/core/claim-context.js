@@ -1,13 +1,13 @@
-// 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4）：纯函数，无 I/O、不读时钟、无 console。
-// 只用能在原文里定位到的文字证据，判断"这段引文讲的是不是同一个对象"。
-// 不做开放语义理解；仅接受品牌省略、数量修饰和有案情佐证的案件名叠字规则。
+// 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4、docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 2 步）。
+// 纯函数，无 I/O、不读时钟、无 console。只用能在原文里定位到的文字证据，判断"这段引文讲的是不是同一个对象、同一个指标"。
+// 不做开放语义理解：只接受有界归一——区域前缀、专名里的中文数字、政策名的限定词、指标词的尾部核心。
 
 // 锚点角色：entity/model 决定"是谁"，year/unit/condition 决定"什么条件下"。
 export const ANCHOR_ROLES = Object.freeze({ entity: "identity", model: "identity", year: "scope", unit: "scope", condition: "scope" });
 const IDENTITY_KINDS = Object.freeze(["entity", "model"]);
 // 型号后缀：写在同一处时是另一款（X2 ≠ X2 Pro），不是同一个对象。
 const SUFFIX_WORDS = Object.freeze(["promax", "proplus", "pro", "max", "plus", "ultra", "mini", "lite", "neo", "turbo", "air"]);
-const SUFFIX_RE = new RegExp(`^[\\s\\-_/·]*(?:${SUFFIX_WORDS.join("|")})(?![a-z0-9])`, "i");
+const SUFFIX_RE = new RegExp("^[\\s\\-_/·]*(?:" + SUFFIX_WORDS.join("|") + ")(?![a-z0-9])", "i");
 // 中文版本紧跟对象名；只识别短版本修饰 +「版」，不把容量、配备、内置等普通谓语当后缀。
 const CJK_SUFFIX_RE = /^[\s\-_/·]*([\u3400-\u9fff]{1,4}版)/;
 const YEAR_RE = /^(?:\d{4}|[零一二三四五六七八九十百]{4})年?$/;
@@ -61,6 +61,125 @@ export function scopeAnchors(raw) {
 export function sameIdentity(a, b) {
   const key = identityKey(a);
   return Boolean(key) && key === identityKey(b);
+}
+
+// ---- 有界归一 1：区域前缀是条件，不是对象身份（「中国嫦娥6号」与「嫦娥六号」是同一任务）----
+// 只认下表里的区域词；别名只收语言上的同指写法（我国/中国大陆）。不把「全国」当中国：
+// 中文里「全国」常指该文章所在国，用它换地域会平白把别的国家算成中国。
+const REGION_ALIASES = Object.freeze({
+  中国: ["中国", "我国", "中国大陆"],
+  韩国: ["韩国", "南韩", "大韩民国"],
+  日本: ["日本"],
+  美国: ["美国", "美利坚"],
+  英国: ["英国"],
+  德国: ["德国"],
+  法国: ["法国"],
+  俄罗斯: ["俄罗斯", "俄国"],
+  印度: ["印度"],
+  欧盟: ["欧盟", "欧洲联盟"],
+  台湾: ["台湾地区", "台湾"],
+  香港: ["香港"],
+  澳门: ["澳门"],
+});
+const REGION_ENTRIES = Object.entries(REGION_ALIASES)
+  .flatMap(([region, aliases]) => aliases.map((alias) => ({ region, alias })))
+  .sort((a, b) => b.alias.length - a.alias.length);
+
+export function regionOf(value) {
+  const text = normaliseText(value);
+  for (const { region, alias } of REGION_ENTRIES) {
+    if (text === alias) return region;
+    if (text.startsWith(alias)) {
+      const rest = text.slice(alias.length).replace(/^[\s的]+/, "");
+      // 只把「区域 + 至少 3 字的专名」拆开：中国联通、中国移动这类公司名不拆。
+      if (rest.length >= 3) return region;
+    }
+  }
+  return null;
+}
+
+// 把一个身份锚点拆成 {region, rest}：区域进条件，剩下的才是对象。
+export function splitRegion(value) {
+  const text = normaliseText(value);
+  const region = regionOf(text);
+  if (!region) return { region: null, rest: text };
+  const alias = [...REGION_ALIASES[region]].sort((a, b) => b.length - a.length).find((word) => text === word || text.startsWith(word));
+  if (text === alias) return { region, rest: "" };
+  const rest = alias ? text.slice(alias.length).replace(/^[\s的]+/, "") : "";
+  return { region, rest: rest.length >= 3 ? rest : text };
+}
+
+// ---- 有界归一 2：同一专名里的中文数字与阿拉伯数字（嫦娥六号／嫦娥6号）----
+// 只转换紧跟「号 / 代 / 届 / 期 / 版」的中文数字；「一车一电」「一般来说」这类不在范围内。
+const CJK_DIGITS = Object.freeze({ 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 });
+const CJK_NUM_RUN = /([零〇一二两三四五六七八九十]{1,4})(?=(?:号|代|届|期|版))/g;
+
+function cjkRunToArabic(run) {
+  if (!run.includes("十")) {
+    const digits = [...run].map((ch) => CJK_DIGITS[ch]);
+    return digits.every((n) => n !== undefined) ? digits.join("") : run;
+  }
+  const [head, tail] = run.split("十");
+  const tens = head === "" ? 1 : CJK_DIGITS[head];
+  const ones = tail === "" ? 0 : CJK_DIGITS[tail];
+  if (tens === undefined || ones === undefined) return run;
+  return String(tens * 10 + ones);
+}
+
+export function normaliseNumerals(value) {
+  return normaliseText(value).replace(CJK_NUM_RUN, (match, run) => cjkRunToArabic(run));
+}
+
+// 身份键（含数字归一）：写法不同的同一专名落到同一个键。
+export function objectKey(value) {
+  return identityKey(normaliseNumerals(value));
+}
+
+// 同一个专名：逐字相同、品牌前缀省略、数量修饰，或只有中文数字写法的差异。
+export function sameNamedObject(a, b) {
+  if (sameClaimSubject(a, b)) return true;
+  const left = objectKey(a);
+  return Boolean(left) && left === objectKey(b);
+}
+
+// ---- 有界归一 3：同一条款的更具体名称（电动自行车新规 → 电动自行车CCC认证新规）----
+// 只接受下面这些「限定词」：去掉它们之后必须只剩原对象名。多一个型号、年份或子条款就仍算另一个对象。
+const SPECIFIER_WORDS = Object.freeze(["强制性产品认证", "ccc认证", "3c认证", "实施规则", "认证", "新标准", "新规", "国标", "强标", "标准", "规定", "细则", "办法", "通知", "方案", "试行"]);
+
+function stripSpecifiers(key) {
+  let out = key;
+  for (const word of [...SPECIFIER_WORDS].sort((a, b) => b.length - a.length)) out = out.split(word).join("");
+  return out;
+}
+
+export function specifierSubject(subject, anchor) {
+  const left = objectKey(subject);
+  const right = objectKey(anchor);
+  if (!left || !right || left === right) return false;
+  // 逐词剥离、每一步都比一次：一次剥光会把锚点自己带的「新规」也削掉。
+  let current = left;
+  for (const word of [...SPECIFIER_WORDS].sort((a, b) => b.length - a.length)) {
+    if (current === right) return true;
+    current = current.split(word).join("");
+    if (current === right) return true;
+  }
+  return false;
+}
+
+// subject 在 anchor 之外是否还带来了新的身份特征（数字、型号后缀、中文版本）。
+// 「f-string」相对「Python」不算新身份；「小米电视6」相对「小米电视」算，「X2 Pro」相对「X2」也算。
+function extraIdentity(subject, anchor) {
+  const left = objectKey(subject);
+  const right = objectKey(anchor);
+  if (!left || !right) return true;
+  const rest = left.includes(right) ? left.split(right).join("") : left;
+  if (!rest) return false;
+  // 数字只在原对象名没有数字时才算新身份：「小米电视6」相对「小米电视」是另一款，
+  // 「f-string」相对「Python」不是。型号后缀只看开头（同 SUFFIX_RE 口径），不做全文子串。
+  if (/\d/.test(rest) && !/\d/.test(right)) return true;
+  if (SUFFIX_RE.test(rest)) return true;
+  if (/[\u3400-\u9fff]版/.test(rest)) return true;
+  return false;
 }
 
 // name 在 text 里出现的所有"有效"位置：落在更长的型号里（X2 落在 X20 / X2 Pro 里）不算一次提及。
@@ -198,7 +317,7 @@ function anchorYearsIn(text) {
 }
 
 // 条件（年份/地区/单位/口径）分三种情况：出现 = matched；来源明确写了另一年 = mismatched；
-// 没写 = unknown（不自动认定一致）。只有年份有可靠的"明确冲突"判据，其余保持 unknown。
+// 没写 = unknown（不自动认定一致）。只有年份与地域有可靠的"明确冲突"判据，其余保持 unknown。
 export function scopeMatch(text, raw) {
   const hay = normaliseText(text);
   const matched = [];
@@ -217,6 +336,171 @@ export function scopeMatch(text, raw) {
   return { matched, mismatched, unknown };
 }
 
+// ---- 条件分项（地域/年份/指标/数值/单位）----
+// 计划第 2 步要求「分别绑定地域、年份、指标、数值及单位」。这里是纯登记：谁出现、谁缺席、谁疑似转写差异。
+const QUANTITY_RE = /(\d+(?:\.\d+)?)\s*(万|亿|‰|%|％|人|名|位|元|块|吨|公斤|千克|克|公里|千米|米|秒|分钟|小时|天|岁|台|辆|条|件|次|倍|个百分点)/g;
+const METRIC_NOUN_RE = /[\u4e00-\u9fff]{2,8}(?:人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价)/g;
+
+// 断言里带单位的数值（"954万"、"6.77‰"）：只有这类才算"统计资料"，硬件参数（mAh/Hz）走原路径。
+export function claimValues(claimText) {
+  const text = normaliseText(claimText).replace(/\s+/g, "");
+  return [...text.matchAll(QUANTITY_RE)].map((m) => ({ number: m[1], unit: m[2], raw: m[0] }));
+}
+
+// 指标词的核心：去掉「全年/全国/累计」这类修饰，再取「标记词 + 前两个字」。
+export function metricKey(value) {
+  const core = normaliseText(value).replace(/^(?:全年|全国|我国|今年|去年|年度|累计|总计|上年|同比)/, "");
+  const tail = core.match(/([\u4e00-\u9fff]{2})(人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价)$/);
+  return tail ? tail[1] + tail[2] : core;
+}
+
+// 断言在核对哪些指标：来源给的 subject 与断言原句里的指标名词，各自收核心形式。
+export function metricKeysOf(subject, claimText) {
+  const out = new Set();
+  const scan = (text) => {
+    for (const match of normaliseText(text).matchAll(METRIC_NOUN_RE)) {
+      out.add(match[0]);
+      out.add(metricKey(match[0]));
+    }
+  };
+  scan(subject);
+  scan(claimText);
+  return [...out].filter((key) => key.length >= 2).sort((a, b) => b.length - a.length);
+}
+
+// 数值归属最近的**前置**指标名词（计划第 2 步的"逐项绑定"）：只看数值前面，且只取最近的那个。
+// 取窗口里全部指标名词会把下一句的"总人口""死亡人口"也算成并列，平白否掉正确归属。
+function metricBefore(text, index, window = 30) {
+  const hay = normaliseText(text);
+  const slice = hay.slice(Math.max(0, index - window), index);
+  const hits = [...slice.matchAll(METRIC_NOUN_RE)];
+  if (!hits.length) return null;
+  const noun = hits[hits.length - 1][0];
+  return { noun, key: metricKey(noun) };
+}
+
+function valueOccurrences(text, value) {
+  const hay = normaliseText(text);
+  const out = [];
+  const needle = value.number + value.unit;
+  let from = 0;
+  while (from < hay.length) {
+    const at = hay.indexOf(needle, from);
+    if (at < 0) break;
+    from = at + 1;
+    out.push({ index: at, length: needle.length });
+  }
+  return out;
+}
+
+// 统计资料的逐项绑定：指标必须出现；每个带单位的数值要么落在同一指标旁边，要么至少不与别的指标并列。
+// 返回 { ok, reason }：指标缺席 = 缺证据（scope_unknown）；数值挂到别的指标 = 对不上（metric_mismatch）。
+export function bindStatistic({ text, claimText, evidence = "", subject = "" } = {}) {
+  const values = claimValues(claimText);
+  if (!values.length) return { ok: true };
+  const keys = metricKeysOf(subject, claimText);
+  if (!keys.length) return { ok: true };
+  const hay = normaliseText(text);
+  const pool = normaliseText(evidence) || hay;
+  if (!keys.some((key) => hasMention(hay, key) || hasMention(pool, key)) && !hasMention(pool, subject)) {
+    return { ok: false, reason: "metric_mismatch" };
+  }
+  for (const value of values) {
+    const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
+    if (!found.length) return { ok: false, reason: "scope_unknown" };
+    // 至少有一处出现是归属到断言自己的指标上的：挂在别的指标名下就是"对不上"。
+    const clean = found.some((occ) => !occ.near || keys.includes(occ.near.key));
+    if (!clean) return { ok: false, reason: "metric_mismatch" };
+  }
+  return { ok: true };
+}
+
+// ---- 时点与状态：报道当时的进行态 vs 后来完成的结果，不是同一件事 ----
+const STATE_FUTURE = /将会|将要|将成为|将使|即将|预计|有望|计划于|拟于/;
+const STATE_ONGOING = /正在|在[\u3400-\u9fff]{0,10}途中|尚未|还未/;
+const STATE_DONE = /已成功|已经|已完成|已实现|成功|完成|实现|着陆|圆满|取得|正式实施|落地/;
+
+export function temporalState(value) {
+  const text = normaliseText(value);
+  if (!text) return null;
+  if (STATE_FUTURE.test(text)) return "future";
+  if (STATE_ONGOING.test(text)) return "ongoing";
+  if (STATE_DONE.test(text)) return "done";
+  return null;
+}
+
+// 断言讲的是"还没发生/正在进行"，来源讲的是"已经完成" → 来源只覆盖后来的结果。
+export function stateIncompatible(claimState, sourceState) {
+  if (!claimState || claimState === "done") return false;
+  return sourceState === "done";
+}
+
+// 疑似转写差异：长度相同、只差一个汉字的数量短语（「一车一电」与「一车一池」）。
+// 「42多万条」与「42余万条」是同义修饰，不算转写差异：先剥掉多/余再比。
+const stripQuantityModifier = (value) => value.replace(/[多余]/g, "");
+function transcriptionNear(text, token) {
+  const hay = normaliseText(text);
+  const needle = normaliseText(token);
+  if (!/[\u3400-\u9fff]/.test(needle) || needle.length < 3) return null;
+  if (stripQuantityModifier(hay).includes(stripQuantityModifier(needle))) return null;
+  for (let i = 0; i + needle.length <= hay.length; i += 1) {
+    const window = hay.slice(i, i + needle.length);
+    if (window === needle) continue;
+    let diff = 0;
+    for (let j = 0; j < needle.length; j += 1) if (window[j] !== needle[j]) diff += 1;
+    if (diff === 1 && /[\u3400-\u9fff]/.test(window)) return window;
+  }
+  return null;
+}
+
+// 一个限定项是不是"具体断言内容"：含数字或中文数量。具体项缺席要挡住支持；单位类缺席只记 unknown。
+export function isValueLike(token) {
+  const text = normaliseText(token);
+  if (!text) return false;
+  if (/^[a-zA-Z%‰]+$/.test(text)) return false;
+  return /[\d零〇一二两三四五六七八九十百千]/.test(text);
+}
+
+export function scopeReport(text, raw) {
+  const hay = normaliseText(text);
+  const components = { region: [], year: [], unit: [], value: [], condition: [] };
+  const years = yearsIn(hay);
+  for (const anchor of scopeAnchors(raw)) {
+    const bucket = isYearLike(anchor.quote) ? "year" : (isValueLike(anchor.quote) ? "value" : "unit");
+    if (hasMention(hay, anchor.quote)) components[bucket].push({ quote: anchor.quote, state: "matched" });
+    else if (isYearLike(anchor.quote) && anchorYearsIn(anchor.quote).size && years.size && [...years].some((year) => !anchorYearsIn(anchor.quote).has(year))) {
+      components.year.push({ quote: anchor.quote, state: "mismatched" });
+    } else {
+      const near = transcriptionNear(hay, anchor.quote);
+      components[bucket].push({ quote: anchor.quote, state: near ? "suspected_transcription" : "unknown", ...(near ? { near } : {}) });
+    }
+  }
+  for (const anchor of identityAnchors(raw)) {
+    const split = splitRegion(anchor.quote);
+    if (!split.region) continue;
+    const aliases = REGION_ALIASES[split.region] ?? [split.region];
+    if (aliases.some((alias) => hasMention(hay, alias))) { components.region.push({ quote: split.region, state: "matched" }); continue; }
+    const rivals = Object.entries(REGION_ALIASES)
+      .filter(([name]) => name !== split.region)
+      .flatMap(([, list]) => list);
+    const rival = rivals.find((alias) => hasMention(hay, alias));
+    components.region.push({ quote: split.region, state: rival ? "mismatched" : "unknown", ...(rival ? { near: rival } : {}) });
+  }
+  const matched = [];
+  const mismatched = [];
+  const unknown = [];
+  for (const list of Object.values(components)) {
+    for (const item of list) {
+      const label = item.near && item.state === "suspected_transcription" ? item.near : item.quote;
+      if (item.state === "matched") matched.push(item.quote);
+      else if (item.state === "mismatched") mismatched.push(label);
+      else unknown.push(label);
+    }
+  }
+  const detail = Object.fromEntries(Object.entries(components).filter(([, list]) => list.length));
+  return { matched, mismatched, unknown, ...(Object.keys(detail).length ? { components: detail } : {}) };
+}
+
 // 引文里出现的"别的对象"：同族另一款型号，或身份锚点里的另一个对象。
 export function competingMentions(text, subject, anchors = []) {
   const hay = normaliseText(text);
@@ -229,44 +513,104 @@ export function competingMentions(text, subject, anchors = []) {
   };
   for (const sibling of siblingMentions(hay, subject)) push(sibling, sibling.text);
   for (const anchor of identityAnchors(anchors)) {
-    if (sameClaimSubject(anchor.quote, subject)) continue;
-    for (const mention of findMentions(hay, anchor.quote)) push(mention, anchor.quote);
+    const { rest } = splitRegion(anchor.quote);
+    if (!rest || sameClaimSubject(rest, subject)) continue;
+    // 与 subject 同一对象（含中文数字、政策限定名、不引入新身份）的锚点不是"竞争对象"：
+    // 「Python」出现在讲 f-string 的句子里，不代表这句话讲的是 Python 的别的参数。
+    if (specifierSubject(subject, rest) || !extraIdentity(subject, rest)) continue;
+    const names = new Set([rest, normaliseNumerals(rest)]);
+    for (const name of names) for (const mention of findMentions(hay, name)) push(mention, name);
   }
   return out.sort((a, b) => a.index - b.index);
 }
 
-// 引文归属（docs/PLAN-VERIFY-IMPROVEMENTS §4 + 审核 F01/F05）：
-//   subject 必须真在引文里，或由标题提供对象且引文里有该指标；
-//   有对象锚点时锚点与 subject 必须是同一个对象；
-//   引文里出现别的对象 → 整段不采信（多对象整段不能因为"里面提到 subject"就通过）；
-//   指标必须落在对象所在的分句里；条件明确冲突（另一个年份）不算一致。
+// 引文归属（docs/PLAN-VERIFY-IMPROVEMENTS §4 + 审核 F01/F05 + 11/21 来源匹配修复）：
+//   对象：subject 与锚定对象是同一个专名（逐字 / 品牌省略 / 中文数字 / 政策限定词），
+//         或锚定对象就在引文（或来源标题）里出现且 subject 没有引入新的身份特征；
+//   指标：统计资料要逐项绑定地域/年份/指标/数值/单位，数值不能挂到材料里的别的指标上；
+//   时点：断言讲"正在进行/将来"，来源讲"已完成"，只算覆盖了后来的结果（partial），不是支持；
+//   条件明确冲突（另一个年份、另一个地域）不算一致。
 export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "" } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
-  const scope = scopeMatch(text, anchors);
-  if (scope.mismatched.length) return { ok: false, reason: "condition_mismatch" };
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
   if (!subjectText) return { ok: false, reason: "quote_subject_mismatch" };
-  const identity = identityAnchors(anchors);
-  // 先验对象身份：subject 必须就是断言锚定的那个对象（不能用待核内容本身替外部证据证明对象）
-  const alias = identity.length && !identity.some((anchor) => sameClaimSubject(anchor.quote, subjectText))
-    && identity.some((anchor) => corroboratedCaseName(anchor.quote, subjectText, claimText, text, evidence));
-  if (identity.length && !alias && !identity.some((anchor) => sameClaimSubject(anchor.quote, subjectText))) {
-    return { ok: false, reason: "subject_mismatch" };
+  const raw = Array.isArray(anchors) ? anchors : [];
+  // 条件的"可追溯相邻上下文"= 引文 + 来源标题（都是这条来源自己写的字），不含整段摘要。
+  const reportText = normaliseText(title) ? text + " " + normaliseText(title) : text;
+  const report = scopeReport(reportText, raw);
+  if (report.mismatched.length) return { ok: false, reason: "condition_mismatch" };
+
+  // 区域前缀从身份锚点里拆出去：地域是条件，「中国嫦娥6号」的对象是「嫦娥6号」。
+  const identity = [];
+  for (const anchor of identityAnchors(raw)) {
+    const { rest } = splitRegion(anchor.quote);
+    if (rest && !identity.includes(rest)) identity.push(rest);
   }
-  const mentioned = findMentions(text, subjectText);
-  const numbers = numbersOf(claimText, subjectText);
-  if (!mentioned.length) {
-    // 标题辅助：只能用**来源自己的标题**补对象（title 参数由调用方传来源标题），
-    // 且引文里没有别的对象、指标确实出现在引文里。
-    const titleHasSubject = Boolean(normaliseText(title)) && findMentions(title, subjectText).length > 0;
-    const bound = titleHasSubject && !competingMentions(text, subjectText, anchors).length && numbers.some((n) => text.includes(n));
-    return bound ? { ok: true, reason: null, basis: "title" } : { ok: false, reason: "quote_subject_mismatch" };
+
+  let basis = null;
+  if (identity.length) {
+    if (identity.some((anchor) => sameNamedObject(anchor, subjectText))) {
+      const numeric = identity.some((anchor) => identityKey(anchor) !== identityKey(subjectText) && objectKey(anchor) === objectKey(subjectText));
+      basis = numeric ? "cjk_number" : null;
+    } else if (identity.some((anchor) => specifierSubject(subjectText, anchor))) {
+      basis = "policy_specifier";
+    } else if (identity.some((anchor) => hasMention(text, anchor) && !extraIdentity(subjectText, anchor))) {
+      // 锚定对象就在这段材料里，且 subject 没有引入型号/数字/版本：算同一对象。
+      // 「荣耀WIN2」不会走到这里——引文里的「荣耀WIN RT2」不算一次 WIN2 的提及。
+      basis = "anchor_in_quote";
+    } else if (identity.some((anchor) => corroboratedCaseName(anchor, subjectText, claimText, text, evidence))) {
+      basis = "corroborated_case_name";
+    } else {
+      return { ok: false, reason: "subject_mismatch" };
+    }
   }
-  if (competingMentions(text, subjectText, anchors).length) return { ok: false, reason: "ambiguous_subject" };
-  // 被采信的指标要在对象所在的证据跨度里：写在别的分句里就是归属不明
-  if (numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
-    return { ok: false, reason: "value_mismatch" };
+
+  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText });
+  if (!statistic.ok) return { ok: false, reason: statistic.reason };
+
+  let partial = false;
+  if (!claimValues(claimText).length) {
+    const mentioned = findMentions(text, subjectText);
+    const numbers = numbersOf(claimText, subjectText);
+    if (!mentioned.length) {
+      // 标题辅助：只能用**来源自己的标题**补对象（title 参数由调用方传来源标题），
+      // 且引文里没有别的对象、指标确实出现在引文里。
+      const titleHasSubject = Boolean(normaliseText(title)) && findMentions(title, subjectText).length > 0;
+      const bound = titleHasSubject && !competingMentions(text, subjectText, raw).length && numbers.some((n) => text.includes(n));
+      if (!bound) return { ok: false, reason: "quote_subject_mismatch" };
+      basis = basis ?? "title";
+    } else if (competingMentions(text, subjectText, raw).length) {
+      return { ok: false, reason: "ambiguous_subject" };
+    } else if (numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
+      // 被采信的指标要在对象所在的证据跨度里：写在别的分句里就是归属不明
+      return { ok: false, reason: "value_mismatch" };
+    }
+  } else if (competingMentions(text, subjectText, raw).length) {
+    return { ok: false, reason: "ambiguous_subject" };
   }
-  return { ok: true, reason: null, ...(alias ? { basis: "corroborated_case_name" } : {}) };
+
+  const claimState = temporalState(claimText);
+  const sourceState = temporalState(text + " " + normaliseText(title));
+  if (stateIncompatible(claimState, sourceState)) partial = true;
+
+  return { ok: true, reason: null, ...(basis ? { basis } : {}), ...(partial ? { partial: true } : {}) };
+}
+
+// 支持的额外门槛。沿用旧口径：材料里"完全没提"只记 unknown，不反向清票（真机：来源参数页
+// 不写型号年份，仍算支持）。真正挡住支持的是两种"材料里确实说了别的"：
+//   1) 地域对不上（断言是中国，来源讲的是另一个国家/完全没提地域）；
+//   2) 出现只差一个字的邻近写法（字幕「一车一电」vs 来源「一车一池」）——疑似转写差异，需人工确认。
+export function blockingConditionMissing(report) {
+  if (!report?.components) return [];
+  const out = [];
+  for (const item of report.components.region ?? []) {
+    if (item.state !== "matched") out.push(item.quote);
+  }
+  for (const bucket of ["value", "condition", "year"]) {
+    for (const item of report.components[bucket] ?? []) {
+      if (item.state === "suspected_transcription") out.push(item.near ?? item.quote);
+    }
+  }
+  return [...new Set(out)];
 }

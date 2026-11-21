@@ -6,7 +6,9 @@ import { gateVerification, aggregateVerdict, pickPopup } from "../core/verify.js
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 import { selectForJudgement } from "../core/sources.js";
 import { renderVerdict } from "../core/verify-text.js";
-import { SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
+import { locateParagraphs } from "../core/page-text.js";
+import { claimValues, metricKeysOf } from "../core/claim-context.js";
+import { FETCH, SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
 } from "../core/verify-plan.js";
@@ -35,6 +37,113 @@ export function createVerifier(deps = {}) {
   const schedule = { fraction: bounded("fraction", 0.2, 0.05, 1), min_seconds: 30, max_seconds: 180,
     cooldown_ms: bounded("cooldown_ms", 60000, 30000, 600000), min_new_chars: bounded("min_new_chars", 120, 40, 1000), auto_daily_limit: 6 };
   const running = new Map(); // content_id -> Promise（同一内容并发只跑一次）
+
+  // ---- 正文补查（docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 4 步）----
+  // 试验开关：deps.pageReader 为空就是关闭（main.js 按 VERIFY_FETCH_BODY 决定给不给）。
+  // 预算是试验值：每条断言最多 1 个来源、每轮最多 2 页；只在"对象对得上、模型指出了缺哪类证据"
+  // 且摘要本身没有给出立场时启动，绝不为了把结论抬高而补查。
+  const pageReader = deps.pageReader ?? null;
+  const bodyFetch = {
+    enabled: Boolean(pageReader),
+    maxPagesPerRound: Number.isFinite(deps.bodyFetch?.maxPagesPerRound) ? Math.max(1, Math.min(4, deps.bodyFetch.maxPagesPerRound)) : FETCH.maxPagesPerRound,
+    maxPerClaim: 1,
+    evidencePolicyVersion: FETCH.evidencePolicyVersion ?? 1,
+  };
+  function bodyLedger() {
+    return { pages: 0, attempts: 0, ok_pages: 0, changed: 0, elapsed_ms: 0, claims: new Set(), items: [] };
+  }
+  // 候选：摘要判"无关"、但对象与题目相符、模型明确指出了缺哪类证据，且不是因为对象/条件对不上。
+  // 摘要已给出立场的不补查（"摘要已经足够时直接结束"）。
+  function pickBodyTarget(list) {
+    const candidates = (Array.isArray(list) ? list : []).filter((s) => s
+      && s.stance === "irrelevant"
+      && s.relevant === true
+      && typeof s.missing === "string"
+      && s.missing
+      && (!s.downgraded || s.downgraded === "scope_unknown"));
+    return candidates.sort((a, b) => (a.tier ?? 4) - (b.tier ?? 4) || (a.rank ?? 0) - (b.rank ?? 0))[0] ?? null;
+  }
+  function bodyLocator(claim) {
+    const anchors = (Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []).map((a) => String(a?.quote ?? "")).filter(Boolean);
+    for (const entry of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) if (entry) anchors.push(String(entry));
+    const numbers = [...new Set([...(claimValues(claim?.text ?? "").map((v) => v.number)), ...(String(claim?.text ?? "").match(/\d+(?:\.\d+)?/g) ?? [])])].slice(0, 6);
+    return { anchors: [...new Set(anchors)].slice(0, 8), numbers, metric: metricKeysOf("", claim?.text ?? "")[0] ?? "" };
+  }
+  // 一条断言最多补一页；同一来源的摘要判定被正文判定**替换**（不新增来源票）。
+  async function fetchBodyForClaim(claim, list, ledger, t) {
+    const key = claim?.text ?? "";
+    if (!bodyFetch.enabled || !ledger) return null;
+    if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
+    const target = pickBodyTarget(list);
+    if (!target) return null;
+    ledger.claims.add(key);
+    ledger.pages += 1;
+    ledger.attempts += 1;
+    const started = now();
+    let page = null;
+    try {
+      page = await pageReader.read(target.url);
+    } catch {
+      page = { ok: false, reason: "unreachable" };
+    }
+    const elapsed = Math.max(0, now() - started);
+    ledger.elapsed_ms += elapsed;
+    const item = { claim: key.slice(0, 40), source_id: target.source_id, url: target.url, ok: page?.ok === true, reason: page?.reason ?? null, elapsed_ms: page?.elapsed_ms ?? elapsed, from_cache: page?.from_cache === true };
+    if (!page?.ok) {
+      ledger.items.push({ ...item, outcome: "fetch_failed" });
+      return { stances: null, note: { ...item, outcome: "fetch_failed" } };
+    }
+    ledger.ok_pages += 1;
+    const paragraphs = Array.isArray(page.paragraphs) ? page.paragraphs : [];
+    const located = locateParagraphs(paragraphs, bodyLocator(claim));
+    const first = located[0];
+    // 定位到的段落 + 必要邻段（最多两段，试验值）：只送选中的数据，不外发整页。
+    const picked = located.slice(0, 2).map((entry) => paragraphs.find((p) => p.index === entry.index)).filter(Boolean);
+    const text = picked.map((entry) => entry.text).join(" ");
+    if (!picked.length || !text) {
+      ledger.items.push({ ...item, outcome: "no_relevant_paragraph" });
+      return { stances: null, note: { ...item, outcome: "no_relevant_paragraph" } };
+    }
+    let judged = null;
+    try {
+      judged = await ai.judgeStances({ claim, sources: [{ ...target, body: text }], anchors: anchorsOf(claim) });
+    } catch {
+      judged = null;
+    }
+    if (!judged || judged.degraded || !judged.stances?.length) {
+      ledger.items.push({ ...item, paragraph_index: first.index, outcome: "judge_failed" });
+      return { stances: null, note: { ...item, paragraph_index: first.index, outcome: "judge_failed" } };
+    }
+    const next = judged.stances[0];
+    // 落库的段号必须是**引文真正所在的那一段**：定位排第一的常常只是导语邻段，
+    // 用它冒充引文出处会让"回指原文"变成假证据（阶段 C 实测发现的偏差）。
+    const quoteText = typeof next.quote === "string" ? next.quote.replace(/\s+/g, " ").trim() : "";
+    const owner = (quoteText ? picked.find((entry) => entry.text.replace(/\s+/g, " ").includes(quoteText)) : null) ?? picked[0] ?? { index: first.index, text };
+    const paragraph = {
+      index: owner.index,
+      url: page.final_url ?? page.url ?? target.url,
+      published_at: page.published_at ?? null,
+      fetched_at: page.fetched_at ?? t,
+      clause: [...owner.text].slice(0, 120).join(""),
+    };
+    const trace = { ...item, paragraph_index: paragraph.index, published_at: paragraph.published_at, fetched_at: paragraph.fetched_at, quote: next.quote ?? null };
+    if (!next.quote || next.stance === "irrelevant") {
+      // 正文也没给出对应证据：保留摘要判定，只在轮次里留下"已核过正文"。
+      ledger.items.push({ ...trace, outcome: "no_change" });
+      return { stances: null, note: { ...trace, outcome: "no_change" } };
+    }
+    const merged = { ...target, ...next, source_id: target.source_id, stance: next.stance, evidence: "web_body", paragraph };
+    const prior = target.prior_stance ?? null;
+    if (prior && prior !== next.stance) {
+      // 摘要与正文说法不一致：显式记录，不据此给整句结论（同源仍只算一票）。
+      ledger.items.push({ ...trace, outcome: "evidence_conflict" });
+      const conflicted = { ...merged, stance: "irrelevant", downgraded: "evidence_conflict", summary_stance: prior };
+      return { stances: list.map((s) => (s.source_id === target.source_id ? conflicted : s)), note: { ...trace, outcome: "evidence_conflict" } };
+    }
+    ledger.changed += 1;
+    ledger.items.push({ ...trace, outcome: "stance_" + next.stance });
+    return { stances: list.map((s) => (s.source_id === target.source_id ? merged : s)), note: { ...trace, outcome: "stance_" + next.stance } };
+  }
 
   const memoryRounds = new Map();
   const roundsFor = (id) => store.getDebug?.("verify_round", id) ?? memoryRounds.get(id) ?? [];
@@ -400,7 +509,7 @@ export function createVerifier(deps = {}) {
   }
 
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
-  async function evaluate(claim, found, t) {
+  async function evaluate(claim, found, t, ledger = null) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
@@ -421,8 +530,14 @@ export function createVerifier(deps = {}) {
         withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
       }
     }
+    // 正文补查：换了更具体的证据再判一次；同源一票（替换摘要判定，不新增来源）。
+    let body = null;
+    if (judged.length) {
+      body = await fetchBodyForClaim(claim, withStance, ledger, t);
+      if (body?.stances) withStance = body.stances;
+    }
     const verdict = aggregateVerdict({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
-    const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, attempts: found.notes?.attempts ?? null };
+    const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, attempts: found.notes?.attempts ?? null, ...(body?.note ? { body: body.note } : {}) };
     // judged 带 snippet 与 stance：补查规划要看"摘要到底缺什么"，不能只看结论
     return { verdict, model, notes, judged: withStance };
   }
@@ -473,7 +588,8 @@ export function createVerifier(deps = {}) {
   async function verifyClaimLegacy(contentId, claim, ctx) {
     const found = search ? await search.search(claim.query) : { ok: false, notes: { reason: "disabled" } };
     const t = now();
-    let { verdict, model, notes } = await evaluate(claim, found, t);
+    const ledger = ctx.bodyLedger ?? null;
+    let { verdict, model, notes } = await evaluate(claim, found, t, ledger);
     let provider = found.provider ?? search?.provider ?? null; // 备用链里是实际给出结果的那一家
     let escalation = null;
 
@@ -487,7 +603,7 @@ export function createVerifier(deps = {}) {
         if (alt.ok && alt.results.length > 0) {
           const merged = { ...found, results: mergeResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
           const beforeReason = verdict.reason;
-          const second = await evaluate(claim, merged, now());
+          const second = await evaluate(claim, merged, now(), ledger);
           verdict = second.verdict;
           model = second.model ?? model;
           notes = second.notes;
@@ -664,6 +780,7 @@ export function createVerifier(deps = {}) {
       steps: [], gaps: [], deferred: [], requests: null, plan_limits: null, deadline_exceeded: false,
       title: store.getItem(contentId)?.title ?? "",
     };
+    const ledger = bodyFetch.enabled ? bodyLedger() : null;
     saveRound(round);
     const budget = strategy === "agent" ? createBudget({ startedAt: now(), limits: planLimits }) : null;
     const controller = new AbortController();
@@ -710,7 +827,7 @@ export function createVerifier(deps = {}) {
             saveRound(round);
           };
           try {
-            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true }, budget, index, controller.signal, onStep);
+            const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger }, budget, index, controller.signal, onStep);
             round.checked++;
             round.results.push(verdict);
             if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
@@ -744,6 +861,10 @@ export function createVerifier(deps = {}) {
       if (timer) clearTimeout(timer);
       round.requests = budgetSummary(budget);
       round.plan_limits = budget ? { ...budget.limits } : null;
+      // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
+      round.body_fetch = ledger
+        ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }
+        : { enabled: false };
       round.finished_at = now();
       round.elapsed_ms = Math.max(0, round.finished_at - round.at);
       round.search = searchStatus(search);

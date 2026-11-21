@@ -215,3 +215,17 @@ export const SEARCH = {
   // SearXNG 引擎白名单。组内约定：不用 Google 系（对爬虫敏感）；搜狗(崩溃)、DuckDuckGo(一直验证码)已剔除。
   engines: ["baidu", "bing", "360search", "brave", "wikipedia"],
 };
+
+// ---- 网页正文补查（src/server/search.js 的 createPageReader，docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.4）----
+// 试验预算：全部可被 createPageReader 的 limits 覆盖；跳转上限是硬上限，limits 只能往小调。
+export const FETCH = {
+  maxBodyBytes: 512 * 1024, // 响应体上限：超了立刻中断读取，记 too_large，不先读满再判断
+  maxRedirects: 3, // 跳转次数上限，每次跳转都要重新校验地址
+  timeoutMs: 8000, // 单次读取的总期限（含 DNS 解析与所有跳转）
+  maxParagraphs: 40, // 交给模型的正文段落数上限
+  maxParagraphChars: 600, // 单段字符上限
+  minParagraphChars: 12, // 短于此的碎片（按钮文字、导航残留）丢弃
+  maxPagesPerRound: 2, // 每轮最多读取 2 页（编排侧预算，不在读取器里记账）
+  cacheTtlMs: 10 * 60 * 1000, // 同一 URL 的正文在 10 分钟内复用，不再发请求
+  evidencePolicyVersion: 1, // 立场缓存键里的策略版本：正文补查的取数/定位规则变了就升，旧结论按待重核处理
+};

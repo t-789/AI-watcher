@@ -8,7 +8,7 @@ import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
-import { createSearch, createSearchChain, createSourceLinkChecker } from "./search.js";
+import { createSearch, createSearchChain, createSourceLinkChecker, createPageReader } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 
@@ -100,7 +100,11 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 核验策略：VERIFY_SEARCH_STRATEGY=legacy(默认)|agent。研发阶段默认 legacy；agent 只在显式启用时生效，
   // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
   const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
-  const verifier = createVerifier({ store, ai, search, strategy, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  // 正文补查是试验功能：默认关闭，只有显式 VERIFY_FETCH_BODY=1 才会去读第三方网页正文。
+  // 读取仍走 search.js 这一个出口（DNS 校验 + 固定连接地址 + 每次跳转复核 + 体积/超时上限）。
+  const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "").trim() === "1";
+  const pageReader = fetchBody ? createPageReader() : null;
+  const verifier = createVerifier({ store, ai, search, strategy, pageReader, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = process.env.PERSPECTIVES_ENABLED === "1" ? createPerspectives({ store, ai, search, now: () => clock.now() }) : null;
   const app = createApp({
     store,

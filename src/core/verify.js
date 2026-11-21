@@ -52,6 +52,16 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     ...(s.downgraded ? { downgraded: s.downgraded } : {}),
     ...(s.basis ? { basis: s.basis } : {}),
     ...(s.scope ? { scope: s.scope } : {}),
+    // 证据类型与判据留痕（2026-11-21 计划第 3、4 步）：旧记录没有这些字段，一律可缺省。
+    // 没给票的来源（无关/被降级）要能在来源卡上说清"参与判断的材料是哪一段"：
+    // 只存有界的摘要前缀，支持/反驳本来就有 quote，不必重复存。
+    ...(s.snippet && (s.stance === "irrelevant" || s.downgraded) ? { snippet: [...String(s.snippet)].slice(0, 200).join("") } : {}),
+    ...(s.evidence ? { evidence: s.evidence } : {}),
+    ...(s.paragraph ? { paragraph: s.paragraph } : {}),
+    ...(s.missing ? { missing: s.missing } : {}),
+    ...(s.relevant === true ? { relevant: true } : {}),
+    ...(s.prior_stance ? { prior_stance: s.prior_stance } : {}),
+    ...(s.summary_stance ? { summary_stance: s.summary_stance } : {}),
   })).sort(byOrder);
   const relatedOut = (Array.isArray(related) ? related : []).map((s) => ({ title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null })).sort(byOrder);
 

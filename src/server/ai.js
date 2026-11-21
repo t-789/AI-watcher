@@ -4,7 +4,9 @@ import { dirname } from "node:path";
 import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
-import { bindQuote, identityAnchors, normaliseAnchors, scopeMatch } from "../core/claim-context.js";
+import {
+  bindQuote, blockingConditionMissing, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, scopeReport, splitRegion,
+} from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
@@ -226,7 +228,7 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v11"; // 有事实佐证的案件名叠字漏字匹配
+const STANCE_PROMPT_VERSION = "v13"; // v12 + 网页正文段落（paragraph）作为可选证据
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -236,8 +238,9 @@ const MAX_STANCE_SOURCES = 8;
 const STANCE_SYSTEM_PROMPT = [
   "你是来源比对器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"claim":"视频里的一句话","kind":"number|time|event|causal|quote","sources":[{"source_id":"s1","title":标题,"snippet":搜索结果摘要,"site":站点,"published_at":日期或null}]}',
-  '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","subject":"这段引文讲的对象，逐字取自引文","diff":"number|time|scope|other|null"}]}',
-  "只根据给出的 title 与 snippet 判断，不要用你自己的知识去判断断言的对错。",
+  '输出：{"stances":[{"source_id":"s1","stance":"support|contradict|irrelevant","quote":"逐字摘自该来源标题或摘要的一段话","subject":"这段引文讲的对象，逐字取自引文","diff":"number|time|scope|other|null","missing":"number|date|condition|metric|null"}]}',
+  "只根据给出的 title、snippet（以及可选 paragraph）判断，不要用你自己的知识去判断断言的对错。",
+  "paragraph 是这条来源网页正文里被选出来的一段：title 与 snippet 都没有你要的事实时才用它；quote 仍必须逐字取自 title、snippet 或 paragraph 之一。",
   "context 是断言出现处的原文和对象限定。先结合 context 明确对象/年份/型号/条件；存在歧义判 irrelevant。标题只是视频主题，不能据此覆盖邻近字幕中明确的旧型号。支持和反驳都必须符合全部限定，不能把不同型号/年份的事实当成支持。",
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
   "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
@@ -251,6 +254,9 @@ const STANCE_SYSTEM_PROMPT = [
   "字幕中的案件名可能漏掉人名的叠字。只有同一金额及多项具体案情相符时才能识别为同案，subject 仍逐字复制来源人名，quote 必须包含金额和关键事实；不能仅凭相似名字判断。原始断言不可改写。",
   "subject 与断言的核对对象不是同一个型号/版本/年份时（哪怕同一系列、数字就写在同一句里），一律判 irrelevant——不能把另一款的参数当成这款的反驳或支持。",
   "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
+  "missing 只用来指出「这条来源还缺哪一类证据」：数字 number、日期 date、适用范围或条件 condition、指标 metric；不缺就填 null。它不改变 stance，也不能用来替来源补内容。",
+  "统计类断言（人口、人数、比率这类）要逐项核对：地域、年份、指标、每个数值及单位都要在材料里对得上。材料只写了其中一个指标（例如只写死亡人口）就不算这条断言的支持。",
+  "来源名称比断言更具体时（例如断言说「电动自行车新规」、来源写「电动自行车CCC认证新规」），只要条款、适用对象和生效条件都对得上就算同一事项；条件没写全就判 irrelevant 并在 missing 里说明缺什么，不要为了「看起来一致」降格。",
   "每个来源输出一条，不得新增来源，不要输出总体结论。",
 ].join("\n");
 
@@ -504,6 +510,8 @@ export function createAI(options = {}) {
         snippet: clipText(x.snippet, MAX_STANCE_SNIPPET_CHARS) ?? "",
         site: clipText(x.site, 40) ?? "",
         published_at: typeof x.published_at === "string" ? x.published_at : null,
+        // 正文段落只在开启正文补查时出现；这是公开网页正文里被选中的一段，不外发整页。
+        ...(typeof x.body === "string" && x.body ? { paragraph: clipText(x.body, MAX_STANCE_SNIPPET_CHARS) ?? "" } : {}),
       })),
     };
     let parsed = null;
@@ -1044,8 +1052,29 @@ function normaliseSpace(value) {
 
 
 // ---- 立场判断：校验与缓存键（导出供单测）----
+// 缓存身份带证据类型与**实际正文文本的摘要值**：同一 URL 的摘要判定与正文判定不互相冒充，
+// 正文改了就重算（计划第 4 步的"缓存键包括证据类型、实际文本摘要值和策略版本"）。
 export function stanceCacheKey(claim, sources, anchors = null) {
-  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null), JSON.stringify(anchors ?? null), ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? ""].join("¦"))].join("|"));
+  return sha1(["stances", STANCE_PROMPT_VERSION, claim?.text ?? "", claim?.kind ?? "", JSON.stringify(claim?.context ?? null), JSON.stringify(anchors ?? null),
+    ...sources.map((x) => [x.url ?? x.source_id, x.title ?? "", x.snippet ?? "", x.body ? sha1(x.body) : "-"].join("¦"))].join("|"));
+}
+
+// 这些降级码表示"对象对得上、但条件/数值/指标没对上"：来源仍与本题相关。
+const SOFT_DOWNGRADES = new Set(["condition_mismatch", "value_mismatch", "metric_mismatch", "scope_unknown"]);
+
+// 模型自报的"还缺哪类证据"：只认四个枚举值，且只在该来源与本题确实相关时才采信。
+// 它只用于决定"值不值得补查正文"，绝不参与档位计算。
+const MISSING = new Set(["number", "date", "condition", "metric"]);
+function sourceOnTopic(hay, anchors, claimText) {
+  const text = hay.filter(Boolean).join(" ");
+  const targets = normaliseAnchors(anchors).map((anchor) => splitRegion(anchor.quote).rest).filter(Boolean);
+  targets.push(...metricKeysOf("", claimText));
+  return targets.some((target) => hasMention(text, target));
+}
+function takeMissing(entry, hay, anchors, claimText) {
+  const value = typeof entry?.missing === "string" ? entry.missing.trim() : "";
+  if (!MISSING.has(value)) return null;
+  return sourceOnTopic(hay, anchors, claimText) ? value : null;
 }
 
 // 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：
@@ -1056,7 +1085,10 @@ export function validateStances(rawStances, sources, options = {}) {
   // 断言的核对对象（硬锚点，可带 kind）：引文讲的不是它，就不能算支持或反驳。
   // 对象与条件的比对规则在 src/core/claim-context.js（纯函数）；这里只决定降级与留痕。
   const anchors = normaliseAnchors(options.anchors);
-  const identity = identityAnchors(anchors);
+  // 区域前缀是条件而不是对象身份：「中国」与「2024年全年出生人口」不是两个对象，
+  // 前者是地域条件，后者是指标——分项绑定在 bindQuote/scopeReport 里做。
+  const identity = identityAnchors(anchors).map((anchor) => splitRegion(anchor.quote).rest).filter(Boolean);
+  const claimText = options.claimText ?? "";
   const byId = new Map();
   for (const entry of Array.isArray(rawStances) ? rawStances.slice(0, MAX_STANCE_SOURCES * 2) : []) {
     if (!entry || typeof entry !== "object") continue;
@@ -1067,12 +1099,29 @@ export function validateStances(rawStances, sources, options = {}) {
   return sources.map((source) => {
     const entry = byId.get(source.source_id);
     const none = { source_id: source.source_id, stance: "irrelevant", quote: null, diff: null };
-    if (!entry) return none;
+    // 正文段落对外字段名是 paragraph（发给模型的那一份），内部一律按 body 处理。
+    const bodyText = normaliseSpace(source.body ?? source.paragraph);
+    const hay = [normaliseSpace(source.title), normaliseSpace(source.snippet), bodyText];
+    // 模型只说"无关"时，仍记录它指出的缺口与本题相关性：界面上「缺少对应证据」与
+    // 「当前材料不足」是两件事，不能靠猜。
+    const missingTaken = takeMissing(entry, hay, anchors, claimText);
+    const idle = { ...none, ...(missingTaken ? { missing: missingTaken } : {}) };
+    if (!entry) return idle;
     const stance = typeof entry.stance === "string" ? entry.stance.trim() : "";
-    if (!STANCES.has(stance) || stance === "irrelevant") return none;
+    if (!STANCES.has(stance) || stance === "irrelevant") {
+      const topic = sourceOnTopic(hay, anchors, claimText);
+      const scope = scopeReport(hay.filter(Boolean).join(" "), anchors);
+      const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
+        ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
+        : {};
+      return { ...idle, ...(topic ? { relevant: true } : {}), ...scopeField };
+    }
     const quote = normaliseSpace(typeof entry.quote === "string" ? entry.quote : "");
-    const hay = [normaliseSpace(source.title), normaliseSpace(source.snippet)];
-    if (!quote || !hay.some((text) => text.includes(quote))) return none; // 引文不是来源原文：降级，不采信
+    if (!quote || !hay.some((text) => text.includes(quote))) return idle; // 引文不是来源原文：降级，不采信
+    // 证据类型：从标题/摘要里取到的记 search_snippet，只有正文段落里才有的记 web_body。
+    // 两者都不改变"引文必须逐字出自该来源"这条。
+    const head = [normaliseSpace(source.title), normaliseSpace(source.snippet)].filter(Boolean);
+    const evidenceType = head.some((text) => text.includes(quote)) ? "search_snippet" : "web_body";
     // subject 同样要逐字出自来源；断言有核对对象时，引文讲的对象必须和它对得上。
     // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
@@ -1081,8 +1130,12 @@ export function validateStances(rawStances, sources, options = {}) {
     // 标题提供对象、摘要提供参数：这个"标题"只能是**来源自己的标题**（hay 已含来源标题），
     // 不能用待核内容的标题替外部证据证明对象（审核 N01）。参数归属另由 bindQuote 校验。
     // 条件（年份/单位/口径）只能分"出现/没出现"：缺失记 unknown，不自动认定一致。
-    const scope = scopeMatch(quote, anchors);
-    const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length ? { scope } : {};
+    // 条件在"引文 + 来源标题 + 选中的正文段落"里定位：这三处都是这条来源自己的话
+    // （可追溯的相邻上下文）。正文段落是定位到的证据跨度，地域/年份/数值本来就该在它里面。
+    const scope = scopeReport([quote, normaliseSpace(source.title), bodyText].filter(Boolean).join(" "), anchors);
+    const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
+      ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
+      : {};
     // 条件明确冲突（来源写了另一个年份）不计票：这不是"缺条件"，是"讲的是另一个时点"
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
@@ -1090,16 +1143,36 @@ export function validateStances(rawStances, sources, options = {}) {
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText: options.claimText ?? "", title: source.title ?? "", evidence: hay.join(" ") });
+      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" ") });
       if (!bound.ok) {
-        return { ...none, subject: subjectValid ? subject : null, downgraded: bound.reason, ...(bound.basis ? { basis: bound.basis } : {}), ...scopeField };
+        // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
+        // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。
+        const soft = SOFT_DOWNGRADES.has(bound.reason);
+        return {
+          ...none, subject: subjectValid ? subject : null, downgraded: bound.reason,
+          ...(soft ? { relevant: true, prior_stance: stance } : {}),
+          ...(missingTaken ? { missing: missingTaken } : {}),
+          ...(bound.basis ? { basis: bound.basis } : {}), ...scopeField,
+        };
       }
       basis = bound.basis ?? null;
+      // 支持要比"对不上"更严：断言里的具体条件（地域/年份/数值）必须在材料里真找到，
+      // 报道时点讲的是后来结果的也只算覆盖了一部分。两种都进「缺少对应证据」，不给支持票。
+      if (stance === "support") {
+        if (bound.partial) {
+          return { ...none, subject, downgraded: "partial_coverage", prior_stance: "support", relevant: true, ...(missingTaken ? { missing: missingTaken } : {}), ...(basis ? { basis } : {}), ...scopeField };
+        }
+        const absent = blockingConditionMissing(scope);
+        if (absent.length) {
+          return { ...none, subject, downgraded: "scope_unknown", prior_stance: "support", relevant: true, ...(missingTaken ? { missing: missingTaken } : {}), ...(basis ? { basis } : {}), ...scopeField };
+        }
+      }
     }
     const out = {
       source_id: source.source_id, stance, quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""), diff: null,
       ...(subjectValid ? { subject } : {}),
       ...(basis ? { basis } : {}),
+      ...(evidenceType === "web_body" ? { evidence: evidenceType } : {}),
       ...scopeField,
     };
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();

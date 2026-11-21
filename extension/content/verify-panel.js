@@ -16,7 +16,49 @@
   const STORE_POPUPS = "aiwatcher_verify_popups";
   const STORE_MUTED = "aiwatcher_verify_muted_kinds";
   const STORE_SUBHINT = "aiwatcher_verify_subhint_off";
-  const STANCE = { support: "一致", contradict: "不一致", irrelevant: "无关" };
+  // 来源卡的四类判据（真源 src/core/verify-text.js §2.2；措辞与判定由 tests/ext/verify-panel-criteria.test.js 对照锁定）
+  const SOURCE_CLASS = {
+    support: "支持这句",
+    contradict: "与这句有出入",
+    mismatch: "对象或条件对不上",
+    scope_unknown: "题目相关，缺少对应证据",
+    insufficient: "当前材料不足",
+  };
+  // 分组顺序：先看有出入，再看对不上，最后才是支持与材料不足
+  const SOURCE_CLASS_ORDER = ["contradict", "mismatch", "scope_unknown", "support", "insufficient"];
+  const MISMATCH_CODES = ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch"];
+  const WHY = {
+    support: "引文在对象与条件上对得上这句",
+    support_title: "对象取自这条来源的标题，引文带对应数值",
+    support_case_name: "字幕案件名疑似漏字，按金额与案情对上来源人名",
+    support_anchor: "对象锚点在引文里逐字对上",
+    support_cjk_number: "数字写法不同但数值相同",
+    support_policy: "来源用的是更完整的政策名称",
+    contradict_number: "来源写的数字与这句不同",
+    contradict_time: "来源写的是另一个时间",
+    contradict_scope: "来源的范围与这句不同",
+    contradict_other: "来源明确写了与这句不相容的内容",
+    subject_mismatch: "引文讲的对象与这句的核对对象不同",
+    quote_subject_mismatch: "引文里找不到这句说的对象",
+    ambiguous_subject: "引文里同时出现别的对象，无法确定归属",
+    condition_mismatch: "来源写的是另一个年份",
+    value_mismatch: "来源里这个数值不在讲该对象的那句里",
+    metric_mismatch: "来源的数字属于同一材料里的另一个指标",
+    unknown_code: "来源与这句在对象或条件上对不上",
+    scope_unknown: "材料缺少这项条件/数值",
+    partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
+    evidence_conflict: "摘要与正文说法不一致，未据此判断",
+    transcription: "，疑似转写差异",
+    material_missing: "这条来源没有保存摘要或引文",
+    web_body: "网页正文",
+    material_used: "参与判断的材料",
+  };
+  // 「缺：数值/日期/条件/指标」——模型只指出缺哪一类，不替来源补内容
+  const MISSING_LABEL = { number: "数值", date: "日期", condition: "条件", metric: "指标" };
+  // evidence_conflict 说明里回述两条证据各自的结论（不做判定）
+  const SHORT_STANCE = { support: "支持", contradict: "有出入", irrelevant: "不相关" };
+  const SCOPE_CODES = ["scope_unknown", "partial_coverage", "evidence_conflict"];
+  const TEXT_MAX = 40;
   // agent 策略的固定中文（docs/PLAN-AGENT-SEARCH.md §4）：停止原因、缺口、待解析原因都由服务端给码，这里只翻译
   const STOP_REASON = {
     model_stop: "按现有证据停止补充查证",
@@ -93,6 +135,14 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 .vp-tag { display: inline-block; margin-right: 6px; color: #707d91; }
 .vp-tag[data-stance="contradict"] { color: #a24925; }
 .vp-tag[data-stance="support"] { color: #327254; }
+.vp-tag[data-class="mismatch"] { color: #8a5a12; }
+.vp-tag[data-class="scope_unknown"] { color: #6f6435; }
+.vp-tag[data-class="insufficient"] { color: #707d91; }
+.vp-evid, .vp-para { display: inline-block; margin-left: 6px; font-size: 10px; color: #4a6584; background: #eef3fb; border-radius: 3px; padding: 0 4px; }
+.vp-src-note { color: #6b5a3d; }
+.vp-src-why { font-size: 11px; color: #5d6878; }
+.vp-src-group { font-size: 11px; font-weight: 600; color: #596477; margin: 8px 0 2px; }
+.vp-src-group:first-child { margin-top: 0; }
 .vp-link-state { font-size: 10px; color: #7a6870; }
 .vp-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .vp-btn { font-family: inherit; font-size: 11px; border: 1px solid #d8dfe9; background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
@@ -126,6 +176,112 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   function trunc(value, n) {
     const chars = [...String(value == null ? "" : value)];
     return chars.length > n ? chars.slice(0, n).join("") + "…" : chars.join("");
+  }
+  // 判据短句与材料摘要都要单行有界（≤40 字）；clip 与 src/core/verify-text.js 的 clipChars 同口径
+  function clip(value, max = TEXT_MAX) {
+    const chars = [...String(value == null ? "" : value)];
+    return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : chars.join("");
+  }
+  function flatText(value) {
+    return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+  }
+  function quoteList(list, max = 2) {
+    const items = (Array.isArray(list) ? list : []).map(flatText).filter(Boolean).slice(0, max);
+    return items.length ? items.map((item) => "「" + item + "」").join("") : "";
+  }
+  // 实际参与判断的材料：摘要（送去比对的那段）优先，旧记录没有摘要就用引文，再退到标题
+  function materialOf(source) {
+    for (const value of [source && source.snippet, source && source.quote, source && source.title]) {
+      const text = flatText(value);
+      if (text) return clip(text);
+    }
+    return "";
+  }
+  function missingOf(value) {
+    return MISSING_LABEL[flatText(value)] || "";
+  }
+  // 字幕与来源的字面差异（「一车一电」/「一车一池」）：并排显示两边的原文，不自己下判断
+  function transcriptionNotes(source) {
+    const components = source && source.scope && source.scope.components;
+    if (!components || typeof components !== "object") return [];
+    const out = [];
+    for (const key of ["region", "year", "unit", "value", "condition"]) {
+      for (const item of Array.isArray(components[key]) ? components[key] : []) {
+        if (!item || item.state !== "suspected_transcription") continue;
+        const quote = flatText(item.quote);
+        const near = flatText(item.near);
+        if (!near) continue;
+        out.push(clip((quote ? "字幕写「" + quote + "」，" : "") + "来源写「" + near + "」" + WHY.transcription));
+      }
+    }
+    return out.slice(0, 2);
+  }
+  function paragraphOf(source) {
+    const index = source && source.paragraph && source.paragraph.index;
+    return Number.isInteger(index) && index >= 0 ? "第 " + (index + 1) + " 段" : null;
+  }
+  // 缺证据的三种情形文案分开写：材料缺条件/数值、只覆盖后来的结果、摘要与正文互相矛盾
+  function scopeWhy(code, source, missing, notes) {
+    if (code === "partial_coverage") return WHY.partial_coverage;
+    if (code === "evidence_conflict") {
+      const stance = SHORT_STANCE[flatText(source && source.summary_stance) || flatText(source && source.prior_stance)] || "";
+      return WHY.evidence_conflict + (stance ? "（摘要原判" + stance + "）" : "");
+    }
+    const unknown = notes.length ? "" : quoteList(source && source.scope && source.scope.unknown);
+    return WHY.scope_unknown + (unknown ? "（" + unknown + "）" : "") + (missing ? "（缺：" + missing + "）" : "");
+  }
+  // 逐条来源的判定：只用服务端已存的字段，不推测、不发请求（口径见 docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.2）
+  function classifySource(source, entity) {
+    const code = flatText(source && source.downgraded);
+    const scope = source && source.scope && typeof source.scope === "object" ? source.scope : null;
+    const mismatched = scope && Array.isArray(scope.mismatched) ? scope.mismatched.filter((item) => flatText(item)) : [];
+    const unknown = scope && Array.isArray(scope.unknown) ? scope.unknown.filter((item) => flatText(item)) : [];
+    const evidence = source && source.evidence === "web_body" ? "web_body" : "search_snippet";
+    const missing = missingOf(source && source.missing);
+    const base = {
+      code: code || null, evidence, evidenceLabel: evidence === "web_body" ? WHY.web_body : null,
+      paragraph: paragraphOf(source), missing: missing || null, notes: transcriptionNotes(source), why: null, material: materialOf(source),
+    };
+    const subject = flatText(source && source.subject);
+    const anchor = flatText(entity);
+    if (source && source.stance === "support" && !code) {
+      const basis = flatText(source.basis);
+      let why = WHY.support;
+      if (basis === "title") why = WHY.support_title;
+      else if (basis === "corroborated_case_name") why = subject ? WHY.support_case_name + "「" + subject + "」" : WHY.support_case_name;
+      else if (basis === "anchor_in_quote") why = WHY.support_anchor;
+      else if (basis === "cjk_number") why = WHY.support_cjk_number;
+      else if (basis === "policy_specifier") why = WHY.support_policy;
+      return { ...base, kind: "support", label: SOURCE_CLASS.support, why: clip(why) };
+    }
+    if (source && source.stance === "contradict" && !code) {
+      const diff = flatText(source.diff);
+      const why = diff === "number" ? WHY.contradict_number : diff === "time" ? WHY.contradict_time : diff === "scope" ? WHY.contradict_scope : WHY.contradict_other;
+      return { ...base, kind: "contradict", label: SOURCE_CLASS.contradict, why: clip(why) };
+    }
+    if (MISMATCH_CODES.includes(code)) {
+      let why = WHY.unknown_code;
+      if (code === "subject_mismatch") why = subject && anchor ? "对象是「" + subject + "」，这句锚定「" + anchor + "」" : WHY.subject_mismatch;
+      else if (code === "quote_subject_mismatch") why = anchor ? WHY.quote_subject_mismatch + "「" + anchor + "」" : WHY.quote_subject_mismatch;
+      else if (code === "ambiguous_subject") why = subject ? WHY.ambiguous_subject + "（「" + subject + "」）" : WHY.ambiguous_subject;
+      else if (code === "condition_mismatch") why = quoteList(mismatched) ? WHY.condition_mismatch + "（这句写的是" + quoteList(mismatched) + "）" : WHY.condition_mismatch;
+      else if (code === "value_mismatch") why = WHY.value_mismatch;
+      else if (code === "metric_mismatch") why = WHY.metric_mismatch;
+      return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(why) };
+    }
+    // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
+    if (!code && mismatched.length) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : "")) };
+    if (SCOPE_CODES.includes(code)) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy(code, source, base.missing, base.notes)) };
+    if (!mismatched.length && unknown.length) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes)) };
+    // 代码自己核过这条来源在讲本题（relevant），只是模型没给降级码：仍是缺对应证据，不是材料不足
+    if (source && source.relevant === true) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes)) };
+    // 以上都不成立：模型只给了笼统的「无关」，或旧记录没有判据字段——只显示材料，不猜原因
+    return { ...base, kind: "insufficient", label: SOURCE_CLASS.insufficient };
+  }
+  function groupSources(sources, entity) {
+    const all = (Array.isArray(sources) ? sources : []).map((source) => ({ source, criteria: classifySource(source, entity) }));
+    return SOURCE_CLASS_ORDER.map((kind) => ({ kind, label: SOURCE_CLASS[kind], entries: all.filter((entry) => entry.criteria.kind === kind) }))
+      .filter((group) => group.entries.length);
   }
   // 外链一律显示标题，标题缺失才回退 URL（与 overlay.js 同一规则）
   function link(url, title) {
@@ -464,20 +620,30 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     return details;
   }
 
-  function renderSource(source, related) {
+  function renderSource(source, related, criteria) {
     const row = h("div", "vp-src-row");
     const meta = h("div", "vp-src-meta");
     if (!related) {
-      const tag = h("span", "vp-tag", STANCE[source.stance] || "未比对");
+      // 标签写这一条来源属于哪一类，标题行为它为什么（都由服务端字段推出）
+      const tag = h("span", "vp-tag", criteria.label);
       tag.dataset.stance = source.stance || "";
+      tag.dataset.class = criteria.kind;
       meta.appendChild(tag);
     }
     meta.appendChild(document.createTextNode((source.site || "") + (source.published_at ? " · " + source.published_at : "")));
+    if (!related && criteria.evidenceLabel) meta.appendChild(h("span", "vp-evid", criteria.evidenceLabel));
+    if (!related && criteria.paragraph) meta.appendChild(h("span", "vp-para", criteria.paragraph));
     row.appendChild(meta);
     const original = link(source.url, source.title);
     if (original) { original.dataset.role = "source-" + source.url; row.appendChild(original); }
+    if (!related) {
+      // 材料不足时不写原因，只给实际参与判断的那段材料
+      const why = criteria.why || (criteria.material ? WHY.material_used + "：「" + criteria.material + "」" : WHY.material_missing);
+      row.appendChild(h("div", "vp-src-why", why));
+      // 字面差异（疑似转写）另外一行：并排原文，不合并进上面那句
+      for (const note of criteria.notes) row.appendChild(h("div", "vp-src-why vp-src-note", note));
+    }
     if (source.quote) row.appendChild(h("div", "vp-scope", "「" + source.quote + "」"));
-    if (source.basis === "corroborated_case_name") row.appendChild(h("div", "vp-scope", "字幕案件名疑似漏字，按金额与案情对应来源人名「" + (source.subject || "") + "」；原始字幕保留。"));
     const tools = h("div", "vp-btns");
     // 使用来源原始标题定位；不伪造替代文章地址，不把搜索页作为证据。
     const fallback = link("https://www.bing.com/search?q=" + encodeURIComponent((source.site || "") + " " + (source.title || "")), source.title || "按标题查找");
@@ -536,10 +702,15 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     if (sources.length || related.length) {
       const evidence = detailsSection("查看来源（" + sources.length + " 条比对 · " + related.length + " 条相关）", "sources");
       const list = h("div", "vp-src");
-      for (const source of sources) list.appendChild(renderSource(source, false));
+      // 按四类分组：一组之内全是同一个判定；只有一组时不加分组标题，避免标题比内容多
+      const groups = groupSources(sources, claim.context && claim.context.entity);
+      for (const group of groups) {
+        if (groups.length > 1) list.appendChild(h("div", "vp-src-group", group.label + " · " + group.entries.length + " 条"));
+        for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));
+      }
       if (related.length) {
         const more = detailsSection("相关链接 · 不作为判断依据（" + related.length + "）", "related");
-        for (const source of related) more.appendChild(renderSource(source, true));
+        for (const source of related) more.appendChild(renderSource(source, true, null));
         list.appendChild(more);
       }
       evidence.appendChild(list);
