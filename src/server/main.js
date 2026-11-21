@@ -84,11 +84,15 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 检索：SEARCH_PROVIDER=auto(默认)|bocha|searxng|none。
   //   auto：设置了 BOCHA_API_KEY → 博查为主、本机 SearXNG 兜底（两边覆盖互补）；没设 → 只用 SearXNG。
   //   SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY。各服务商的缓存与额度分开存，互不混算。
+  // SEARCH_DAILY_BUDGET：覆盖每日检索额度；0 = 不限（仍记账）。留空用 constants.js 的默认值。
+  const dailyBudgetRaw = String(process.env.SEARCH_DAILY_BUDGET ?? "").trim();
+  const dailyBudget = /^\d+$/.test(dailyBudgetRaw) ? Number(dailyBudgetRaw) : undefined;
   const makeSearch = (name) =>
     createSearch({
       provider: name,
       baseUrl: name === "searxng" ? process.env.SEARXNG_URL || undefined : undefined,
       cachePath: join(dir, name === "bocha" ? "search-cache-bocha.jsonl" : "search-cache.jsonl"),
+      ...(dailyBudget === undefined ? {} : { dailyBudget }),
     });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
   const search =
@@ -111,6 +115,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     labeler,
     verifier,
     perspectives,
+    search,
     sourceLinks: createSourceLinkChecker(),
     analyze,
     clock,

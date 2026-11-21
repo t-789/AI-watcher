@@ -129,7 +129,9 @@ export function createSearch(options = {}) {
   // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
   async function runLive(query, cancel) {
     if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason, requests: 0 }; // 熔断中：不再请求
-    if (usedToday() >= limits.dailyBudget) {
+    // dailyBudget = 0 表示这一档不限额（研发/评测期用 SEARCH_DAILY_BUDGET=0 打开）：
+    // 仍然会记账，只是不再拦截。生产默认值仍在 constants.js 里。
+    if (limits.dailyBudget > 0 && usedToday() >= limits.dailyBudget) {
       counters.budget_blocked += 1;
       return { ok: false, reason: "budget_exhausted", requests: 0 };
     }
@@ -228,7 +230,7 @@ export function createSearch(options = {}) {
       provider,
       mode,
       reason: disabledReason,
-      budget: { day: dayKey(), used: usedToday(), limit: limits.dailyBudget },
+      budget: { day: dayKey(), used: usedToday(), limit: limits.dailyBudget, unlimited: limits.dailyBudget === 0 },
       suspended: suspendedList(),
       blocked: blocked && blocked.until > now() ? { ...blocked } : null,
       engines,

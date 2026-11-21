@@ -106,6 +106,8 @@ export function createApp(deps = {}) {
         model: ai.model ?? null,
       },
       paused: state.paused,
+      // 检索状态与当日额度：只看不改。provider=null 表示没配检索。
+      search: typeof deps.search?.status === "function" ? deps.search.status() : null,
     });
   }
 

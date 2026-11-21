@@ -160,6 +160,18 @@ test("每日额度：用完返回 budget_exhausted 且不发请求；隔天重�
   assert.equal((await search.search("q3")).ok, true);
 });
 
+test("dailyBudget=0 表示不限：照样发请求、照样记账，只是不拦截", async () => {
+  const f = searxFetch((url, n) => sx([row("结果 q" + n, "https://a.com/" + n, "q" + n)]));
+  const { search } = make(f, { dailyBudget: 0 });
+  for (let i = 1; i <= 5; i += 1) {
+    const out = await search.search("q" + i);
+    assert.equal(out.ok, true, "第 " + i + " 次不该被额度拦住");
+  }
+  assert.equal(f.calls.length, 5);
+  assert.deepEqual(search.status().budget, { day: search.status().budget.day, used: 5, limit: 0, unlimited: true });
+  assert.equal(search.status().budget_blocked, 0);
+});
+
 test("引擎熔断：验证码引擎本地停用 1 小时，之后的请求不再带它；到期恢复", async () => {
   const f = searxFetch((url, n) => n === 1
     ? sx([row("结果 q", "https://a.com/1", "q")], [["baidu", "CAPTCHA"], ["brave", "too many requests"]])

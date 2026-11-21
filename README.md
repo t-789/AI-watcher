@@ -142,8 +142,9 @@ tools/              check-extension.mjs · e2e/acceptance.mjs
 8. **手动刷新会丢焦点**：抽屉"刷新"按钮重绘后输入框内容保留，但焦点不回到输入框（打字期间的自动重绘已被草稿保护挡住，不会发生）；可接受的残留。
 9. **agent 核验质量仍待正式评测**：`VERIFY_SEARCH_STRATEGY=agent` 实现了"规划 + 有界补查"。2026-11-18 新增 [70条模拟用例](fixtures/verify-eval/README.md)，初步比较了两策略的抽取与固定摘要立场；标签尚待人工复核，未测试真实检索与自然场景误报率。条数上限（每断言 2 次、每轮 6 次外部检索、120 秒期限）是待校准设计值。默认仍走 legacy，不要据此宣称核验率提高。对象护栏和漏核问题已完成工程修复，当前验证与边界见 [交接记录](docs/HANDOVER.md)；修复前证据见 [审核报告](docs/VERIFY-REVIEW-2026-11-18.md)。
 10. **符号链接**：`extension/extract.js` 是指向 `src/adapters/bilibili/extract.js` 的 symlink，macOS/Linux 正常，Windows 上 clone 会成为断链（需要把文件复制过去，或改构建步骤）。
-11. **来源匹配 2026-11-21 版仍缺真实对照**：对象身份（区域前缀/中文数字/政策限定名）、统计指标逐项绑定、时点不一致都已完成工程修复与单测回归（`tests/core/evidence-match.test.js`），并用 11/21 的 6 条现场来源做了逐例回放（`node tools/eval-evidence.mjs --stage A|B`）。但**原始模型引文没有落库**，回放输入是按已记录的 subject/立场与来源原文重建的引文，不是原始模型输出；A→B 只说明"判据从拒绝变成接受/继续拒绝"，不说明真实误报率下降。详见 [核验规范 §17](docs/VERIFY-SPEC.md) 与 [实测记录](docs/PLAN-VERIFY-EVIDENCE-RESULTS.md)。
-12. **正文补查是试验功能，默认关闭**：`VERIFY_FETCH_BODY=1` 才会匿名读取公开网页正文（每条断言最多 1 个来源、每轮最多 2 页）。只跑过固定合成页面与注入桩，**没有**真实网页成功率、耗时或收益数据；同源只算一票，摘要与正文矛盾时记 `evidence_conflict` 不给结论。第三方读取口径见 [COMPLIANCE §4bis](docs/COMPLIANCE.md)。
+11. **每日检索额度是本地成本闸门，不是平台限制**：默认博查 100 次/天、本机 SearXNG 50 次/天（博查约 ¥0.036/次，100 次 ≈ ¥3.6/天）。用完当天该服务商一律返回 `budget_exhausted`，核验会落成 `search_unavailable`——那是"没查成"，不是判定结论。查看当日用量：`node tools/search-budget.mjs <data-dir>`，或 `GET /api/status` 的 `search.budget`。研发/评测期想放开：启动时加 `SEARCH_DAILY_BUDGET=0`（0 = 不限，仍记账），改完需要重启服务。
+12. **来源匹配 2026-11-21 版仍缺真实对照**：对象身份（区域前缀/中文数字/政策限定名）、统计指标逐项绑定、时点不一致都已完成工程修复与单测回归（`tests/core/evidence-match.test.js`），并用 11/21 的 6 条现场来源做了逐例回放（`node tools/eval-evidence.mjs --stage A|B`）。但**原始模型引文没有落库**，回放输入是按已记录的 subject/立场与来源原文重建的引文，不是原始模型输出；A→B 只说明"判据从拒绝变成接受/继续拒绝"，不说明真实误报率下降。详见 [核验规范 §17](docs/VERIFY-SPEC.md) 与 [实测记录](docs/PLAN-VERIFY-EVIDENCE-RESULTS.md)。
+13. **正文补查是试验功能，默认关闭**：`VERIFY_FETCH_BODY=1` 才会匿名读取公开网页正文（每条断言最多 1 个来源、每轮最多 2 页）。只跑过固定合成页面与注入桩，**没有**真实网页成功率、耗时或收益数据；同源只算一票，摘要与正文矛盾时记 `evidence_conflict` 不给结论。第三方读取口径见 [COMPLIANCE §4bis](docs/COMPLIANCE.md)。
 
 ## 边界声明（答辩口径）
 
