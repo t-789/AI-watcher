@@ -433,20 +433,19 @@ function metricBefore(text, index, window = 30) {
 }
 
 // 数值必须按**完整数字+单位**比对：`54万` 不能从 `954万` 里截出来，`6.77` 也不能从 `66.77` 里截出来。
+const REGEX_SPECIAL = "\\^$.*+?()[]{}|";
+const escapeRegex = (part) => [...part].map((ch) => (REGEX_SPECIAL.includes(ch) ? "\\" + ch : ch)).join("");
 function valueOccurrences(text, value) {
   const hay = normaliseText(text);
+  // 数字与单位之间允许空白（"882 万人" 是同一处证据），但整个数值与单位必须对上。
+  const pattern = new RegExp(escapeRegex(value.number) + "\\s*" + escapeRegex(value.unit), "g");
   const out = [];
-  const needle = value.number + value.unit;
-  let from = 0;
-  while (from < hay.length) {
-    const at = hay.indexOf(needle, from);
-    if (at < 0) break;
-    from = at + 1;
-    const before = at > 0 ? hay[at - 1] : "";
-    const after = hay[at + needle.length] ?? "";
+  for (const match of hay.matchAll(pattern)) {
+    const before = match.index > 0 ? hay[match.index - 1] : "";
+    const after = hay[match.index + match[0].length] ?? "";
     if (before && /[0-9.]/.test(before)) continue; // 前面还是数字：954万 里的 54万
     if (after && /[0-9]/.test(after)) continue; // 后面续数字：9540万 里的 954万
-    out.push({ index: at, length: needle.length });
+    out.push({ index: match.index, length: match[0].length });
   }
   return out;
 }
@@ -486,6 +485,16 @@ function scopeAnchorsOrIdentityRegion(anchors) {
   return null;
 }
 
+// 「比 2023 年还少了 20 万」这种比较差：主数值核得上、只差比较基数时，不算"缺证据"，
+// 记成"支持这句，但这半句尚缺基数"（11/21 复核：图 2 的网易来源被误降成缺证据）。
+const DELTA_BEFORE = /(?:减少|增加|增长|下降|下跌|上升|回落|少了|多了|净增|净减)[^0-9]{0,4}$/;
+export function isComparisonDelta(claimText, value) {
+  const text = normaliseText(claimText).replace(/s+/g, "");
+  const at = text.indexOf(value.raw);
+  if (at <= 0) return false;
+  return DELTA_BEFORE.test(text.slice(Math.max(0, at - 8), at));
+}
+
 // 同期降幅可以算：材料给出「本期 474.7 万对」和「减少 94.3 万对」时，16.6% 是算出来的，
 // 不该因为字面上没有 "16.6%" 就记成缺证据（11/21 复核：图 1 漏判）。
 const RATIO_UNITS = new Set(["%", "％", "‰"]);
@@ -494,6 +503,7 @@ export function derivedRatio(quote, value) {
   const entries = [...hay.matchAll(QUANTITY_RE)].filter((match) => !(match.index > 0 && /[0-9.]/.test(hay[match.index - 1])));
   const target = (Number(value.number) / 100) * (value.unit === "‰" ? 0.1 : 1);
   if (!Number.isFinite(target) || target <= 0) return null;
+  let computable = false;
   for (const a of entries) {
     for (const b of entries) {
       if (a.index === b.index) continue;
@@ -508,6 +518,7 @@ export function derivedRatio(quote, value) {
       ];
       for (const candidate of candidates) {
         if (!Number.isFinite(candidate.ratio) || candidate.ratio <= 0) continue;
+        computable = true;
         if (Math.abs(candidate.ratio - target) <= Math.max(0.0005, target * 0.03)) {
           return {
             value: Math.round(candidate.ratio * 1000) / 10,
@@ -518,7 +529,8 @@ export function derivedRatio(quote, value) {
       }
     }
   }
-  return null;
+  // 材料能算出比例、但算出来不是这个数：这是"对不上"，不是"缺证据"。
+  return computable ? { conflict: true } : null;
 }
 
 export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support", diff = null, anchors = [] } = {}) {
@@ -544,23 +556,29 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "", st
     return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
   let derived = null;
+  const uncovered = [];
+  let boundCount = 0;
   for (const value of values) {
     const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
     if (!found.length) {
       // 百分比可以由材料里的两个同口径数值算出来（同比降幅）
       if (RATIO_UNITS.has(value.unit)) {
         const computed = derivedRatio(hay, value);
-        if (computed) { derived = computed; continue; }
+        if (computed?.note) { derived = computed; continue; }
+        if (computed?.conflict) return { ok: false, reason: "ratio_mismatch" };
       }
+      // 主体数值已经核上、只差一个"比去年少 N"的差值：记下缺哪半句，不推翻这条支持
+      if (boundCount > 0 && isComparisonDelta(claimText, value)) { uncovered.push(value.raw); continue; }
       return { ok: false, reason: "scope_unknown" };
     }
+    boundCount += 1;
     // 至少有一处出现是归属到断言自己的指标上的：挂在别的指标名下就是"对不上"。
     const clean = found.some((occ) => !occ.near || keys.includes(occ.near.key));
     if (!clean) return { ok: false, reason: "metric_mismatch" };
   }
   // 统计单位不同的提醒（字幕说「结婚人数」、来源说「结婚登记…万对」）
   const unitNote = /万对/.test(pool) && /人数/.test(normaliseText(claimText)) ? "来源统计单位为万对" : null;
-  return { ok: true, ...(derived ? { derived } : {}), ...(unitNote ? { unitNote } : {}) };
+  return { ok: true, ...(derived ? { derived } : {}), ...(uncovered.length ? { uncovered } : {}), ...(unitNote ? { unitNote } : {}) };
 }
 
 // ---- 时点与状态：报道当时的进行态 vs 后来完成的结果，不是同一件事 ----
@@ -774,6 +792,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     ...(basis ? { basis } : {}),
     ...(partial ? { partial: true } : {}),
     ...(statistic.derived ? { derived: statistic.derived } : {}),
+    ...(statistic.uncovered?.length ? { uncovered: statistic.uncovered } : {}),
     ...(statistic.unitNote ? { unitNote: statistic.unitNote } : {}),
   };
 }

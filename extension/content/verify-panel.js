@@ -26,7 +26,7 @@
   };
   // 分组顺序：先看有出入，再看对不上，最后才是支持与材料不足
   const SOURCE_CLASS_ORDER = ["contradict", "mismatch", "scope_unknown", "support", "insufficient"];
-  const MISMATCH_CODES = ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch"];
+  const MISMATCH_CODES = ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch", "ratio_mismatch"];
   const WHY = {
     support: "引文在对象与条件上对得上这句",
     support_title: "对象取自这条来源的标题，引文带对应数值",
@@ -46,6 +46,7 @@
     condition_mismatch: "来源写的是另一个年份",
     value_mismatch: "来源里这个数值不在讲该对象的那句里",
     metric_mismatch: "来源的数字属于同一材料里的另一个指标",
+    ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
     unknown_code: "来源与这句在对象或条件上对不上",
     scope_unknown: "材料缺少这项条件/数值",
     partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -237,7 +238,12 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     if (note) out.push(clip(note));
     const unit = String(source && source.unit_note ? source.unit_note : "").replace(/\s+/g, " ").trim();
     if (unit) out.push(clip(unit));
-    return out.slice(0, 2);
+    // 主句支持、比较基数未核到的那半句
+    for (const raw of Array.isArray(source && source.uncovered) ? source.uncovered : []) {
+      const text = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+      if (text) out.push(clip(WHY.compare_base + "（「" + text + "」）"));
+    }
+    return out.slice(0, 3);
   }
 
   function scopeWhy(code, source, missing, notes, claimText) {

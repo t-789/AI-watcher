@@ -7,6 +7,7 @@ import {
   sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf, isPublisherEntity,
 } from "../../src/core/claim-context.js";
 import { validateStances } from "../../src/server/ai.js";
+import { classifySource } from "../../src/core/verify-text.js";
 
 test("专名里的中文数字做有界归一：嫦娥六号=嫦娥6号、三代=3代，但一车一电不动", () => {
   assert.equal(normaliseNumerals("嫦娥六号"), "嫦娥6号");
@@ -244,12 +245,18 @@ test("发布/预测方不是核对对象（11/21 复核：图 2）", () => {
   assert.equal(isPublisherEntity("荣耀WIN2", "荣耀WIN2用上了12070mAh电池"), false);
   // 去掉发布方锚点后，来源不再被判成"对象对不上"，而是缺比较基数
   const source = { source_id: "s1", title: "联合国预计中国 2024 年出生人口为 882 万", snippet: "联合国《世界人口展望 2024 版》中方案预计中国 2024 年出生人口为 882 万人。" };
+  const claimText = "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万 比2023年还少了20万";
   const out = validateStances([{ source_id: "s1", stance: "support", subject: "中国", quote: "中国 2024 年出生人口为 882 万人" }], [source], {
     anchors: [{ kind: "year", quote: "2024年" }, { kind: "condition", quote: "882万" }, { kind: "condition", quote: "20万" }],
-    claimText: "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万 比2023年还少了20万",
+    claimText,
   })[0];
   assert.notEqual(out.downgraded, "subject_mismatch");
-  assert.deepEqual([out.stance, out.downgraded], ["irrelevant", "scope_unknown"], "缺的是 2023 年比较基数");
+  // 主数值核得上、只差"比 2023 年少 20 万"的基数：记支持 + 缺哪半句，不是"缺证据"
+  assert.deepEqual([out.stance, out.downgraded], ["support", undefined]);
+  assert.deepEqual(out.uncovered, ["20万"]);
+  const card = classifySource({ source_id: "s1", title: source.title, snippet: source.snippet, site: "163.com", tier: 3, ...out }, { claimText });
+  assert.equal(card.kind, "support");
+  assert.ok(card.notes.some((note) => note.includes("尚缺比较基数")), "卡片要说清哪半句没核到：" + JSON.stringify(card.notes));
 });
 
 test("引文里的国家优先于标题：引文写韩国时不能给「中国」投支持票", () => {

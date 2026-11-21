@@ -23,8 +23,8 @@ test("四类：与这句有出入（stance=contradict），why 跟着 diff 变",
   assert.equal(classifySource(source({ stance: "contradict" })).kind, "contradict");
 });
 
-test("四类：对象或条件对不上（六个降级码都归这一类）", () => {
-  assert.deepEqual([...MISMATCH_CODES], ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch"]);
+test("四类：对象或条件对不上（七个降级码都归这一类）", () => {
+  assert.deepEqual([...MISMATCH_CODES], ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch", "ratio_mismatch"]);
   for (const code of MISMATCH_CODES) {
     const got = classifySource(source({ downgraded: code }));
     assert.equal(got.kind, "mismatch", code);

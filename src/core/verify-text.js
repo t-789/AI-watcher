@@ -50,7 +50,7 @@ export const SOURCE_CLASS = Object.freeze({
 export const SOURCE_CLASS_ORDER = Object.freeze(["contradict", "mismatch", "scope_unknown", "support", "insufficient"]);
 
 // 判成「对象或条件对不上」的降级码（§2.2）
-export const MISMATCH_CODES = Object.freeze(["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch"]);
+export const MISMATCH_CODES = Object.freeze(["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch", "ratio_mismatch"]);
 
 // 「为什么」的固定短句。浮层照抄同一份措辞（漂移由 tests/ext/verify-panel-criteria.test.js 锁定）；
 // 带变量的句子只在上面接一句原文引用，整句仍有界（WHY_MAX 字）。
@@ -73,6 +73,7 @@ export const SOURCE_WHY = Object.freeze({
   condition_mismatch: "来源写的是另一个年份",
   value_mismatch: "来源里这个数值不在讲该对象的那句里",
   metric_mismatch: "来源的数字属于同一材料里的另一个指标",
+  ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
   unknown_code: "来源与这句在对象或条件上对不上",
   scope_unknown: "材料缺少这项条件/数值",
   partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -165,6 +166,7 @@ function mismatchWhy(code, source, entity) {
   }
   if (code === "value_mismatch") return SOURCE_WHY.value_mismatch;
   if (code === "metric_mismatch") return SOURCE_WHY.metric_mismatch;
+  if (code === "ratio_mismatch") return SOURCE_WHY.ratio_mismatch;
   return SOURCE_WHY.unknown_code;
 }
 
@@ -219,12 +221,17 @@ export function sourceParagraphLabel(source) {
 }
 
 // 由材料算出来的比例（"94.3万 ÷ (94.3万+474.7万) = 16.6%"）与统计单位提醒，都只回述来源原文的算式。
-export function sourceDerivedNotes(source, max = 2) {
+export function sourceDerivedNotes(source, max = 3) {
   const out = [];
   const note = flatText(source?.derived?.note);
   if (note) out.push(clipChars(note, WHY_MAX));
   const unit = flatText(source?.unit_note);
   if (unit) out.push(clipChars(unit, WHY_MAX));
+  // 支持了主句、但这半句的比较基数还没核到：写清是哪半句，不推翻这条支持。
+  for (const raw of Array.isArray(source?.uncovered) ? source.uncovered : []) {
+    const text = flatText(raw);
+    if (text) out.push(clipChars(SOURCE_WHY.compare_base + "（「" + text + "」）", WHY_MAX));
+  }
   return out.slice(0, max);
 }
 
