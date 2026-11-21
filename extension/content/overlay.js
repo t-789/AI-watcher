@@ -283,10 +283,9 @@
     const sec = section("我的目标");
     const goal = ui.savedGoal || ui.profile?.goal;
     if (goal?.present && !ui.goalEditing) {
-      const topics = (goal.topics || []).map((t) => label(t.t)).slice(0, 3).join("、");
       const modeName = (INTENT_MODES.find((m) => m[0] === goal.intent_mode) || [goal.intent_mode, goal.intent_mode])[1];
       sec.appendChild(h("div", null, goal.text));
-      sec.appendChild(h("div", "aw-muted", "意图：" + modeName + (topics ? " · 主题：" + topics : "")));
+      if (modeName) sec.appendChild(h("div", "aw-muted", modeName));
       if (goal.unmatched_hint) sec.appendChild(h("div", "aw-muted", goal.unmatched_hint));
     }
     const status = h("div", "aw-status", ui.goalMessage || (goal?.analysis_pending ? "正在理解目标…" : ""));
@@ -312,11 +311,13 @@
     const area = h("textarea", "aw-input");
     area.rows = 2;
     area.dataset.role = "goal-input";
-    area.placeholder = "用一句话写下你这次想达成什么，例如：两周内搞懂注意力机制，少刷纯娱乐";
+    area.setAttribute("aria-label", "想看什么");
+    area.placeholder = "例如：两周内搞懂注意力机制";
     area.value = ui.goalDraft;
     area.addEventListener("input", () => { ui.goalDraft = area.value; });
     const row = h("div", "aw-row");
     const sel = h("select", "aw-select");
+    sel.setAttribute("aria-label", "浏览意图");
     sel.style.maxWidth = "150px";
     for (const [value, textValue] of INTENT_MODES) {
       const opt = h("option", null, textValue);
@@ -352,8 +353,8 @@
       if (res && res.ok) {
         const saved = res.data;
         ui.savedGoal = { present: true, text: saved.goal_text, intent_mode: saved.intent_mode,
-          topics: saved.goal_topics, analysis_pending: saved.analysis_pending };
-        ui.goalMessage = saved.analysis_pending ? "已保存，正在理解目标…" : "目标已保存。";
+          analysis_pending: saved.analysis_pending };
+        ui.goalMessage = "";
         ui.goalEditing = false;
         ui.goalDraft = "";
         render();
@@ -817,6 +818,18 @@
     return el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.tagName === "SELECT";
   }
 
+  function renderEmptyMessage() {
+    const message = nodes.body.querySelector('[data-role="empty-message"]');
+    if (!message) return;
+    const text = ui.online === false ? "启动本地服务后可以开始采集。"
+      : isPaused() ? "恢复采集后，继续浏览 B 站即可积累样本。"
+      : captureState()?.loadFailed ? "请刷新 B 站页面，重新加载采集模块。"
+      : ui.profileUnavailable ? "暂时无法读取数据，可在「采集设置与数据」中刷新。"
+      : ui.profile ? "继续浏览 B 站首页或视频推荐，收集到样本后就能看到分布。"
+      : "正在读取数据…";
+    if (message.textContent !== text) message.textContent = text;
+  }
+
   function render() {
     if (ui.drawing) return;
     ui.drawing = true;
@@ -824,6 +837,7 @@
       const body = nodes.body;
       const pane = nodes.profilePane;
       const scroll = pane.scrollTop;
+      const restoreGoalFocus = shadow.activeElement?.dataset.role === "edit-goal";
       const prevDetails = body.querySelector('details:not([data-role="controls"])');
       const detailsOpen = prevDetails ? prevDetails.open : false;
       const controlsOpen = body.querySelector('[data-role="controls"]')?.open ?? false;
@@ -839,11 +853,12 @@
         renderRecommendations(nodes.body);
       } else {
         const empty = section(ui.profile ? "等待推荐样本" : "浏览观察");
-        const message = ui.profile ? "继续浏览 B 站首页或视频推荐，收集到样本后就能看到分布。"
-          : ui.online === false ? "启动本地服务后可以开始采集。"
-          : ui.profileUnavailable ? "暂时无法读取数据，可以刷新重试。" : "正在读取数据…";
-        empty.appendChild(h("div", "aw-muted", message));
+        const message = h("div", "aw-muted");
+        message.dataset.role = "empty-message";
+        message.setAttribute("role", "status");
+        empty.appendChild(message);
         body.appendChild(empty);
+        renderEmptyMessage();
       }
       renderGoal(nodes.body);
       if (hasSamples) renderDetails(nodes.body);
@@ -856,6 +871,7 @@
       renderFooter();
       const nextDetails = body.querySelector('details:not([data-role="controls"])');
       if (nextDetails) nextDetails.open = detailsOpen;
+      if (restoreGoalFocus) body.querySelector('[data-role="edit-goal"]')?.focus({ preventScroll: true });
       if (!pane.hidden) pane.scrollTop = scroll;
       ui.renderedFp = profileFingerprint(ui.profile);
       renderBall();
@@ -875,6 +891,7 @@
     if (res?.ok) globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
     renderBallOnly();
     if (ui.open) renderChips();
+    renderEmptyMessage();
     const pauseBtn = nodes.body.querySelector('[data-role="pause"]');
     if (pauseBtn) pauseBtn.textContent = isPaused() ? "继续采集" : "暂停采集";
     return ui.online;
@@ -893,17 +910,14 @@
     ui.profileUnavailable = unavailable;
     if (res?.ok) {
       ui.profile = res.data;
-      const justSaved = ui.savedGoal !== null || ui.goalMessage === "已保存，正在理解目标…";
       ui.savedGoal = null;
-      if (justSaved && !res.data.goal?.analysis_pending) {
-        ui.goalMessage = res.data.recommendations?.length ? "目标已保存，推荐已更新。" : "目标已保存。";
-      }
     }
     const fp = profileFingerprint(ui.profile);
     // 指纹没变、或用户正在编辑 → 完全不碰 DOM（球上的数字照常刷新）。
-    if (!force && ((!availabilityChanged && fp === ui.renderedFp) || ui.goalEditing || isEditing())) {
+    if (ui.goalEditing || isEditing() || (!force && !availabilityChanged && fp === ui.renderedFp)) {
       renderBall();
       renderChips();
+      renderEmptyMessage();
       return res;
     }
     render();
@@ -958,6 +972,9 @@
 
   const api = globalThis.__aiWatcher;
   if (api && typeof api.subscribe === "function") {
-    api.subscribe(() => renderBallOnly());
+    api.subscribe(() => {
+      renderBallOnly();
+      renderEmptyMessage();
+    });
   }
 })();

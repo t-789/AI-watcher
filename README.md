@@ -143,7 +143,7 @@ tools/              check-extension.mjs · e2e/acceptance.mjs
 5. **行为门槛要够样本**：`open`+`watch` 对同一视频合并成 1 个行为样本，算法要求 ≥10 个才计算 `D(U,P)`。单次会话点 1—3 个视频时界面会写"有效正向行为 N 条，低于门槛 10"而不是硬给一个数。实测连续点开 10 个视频后 `sample_n=10`、`D(U,P)=0.2427`（脚本：`node tools/e2e/behavior-session.mjs`）。
 6. **AI 会抖动**：同一内容打标结果可能不同；缓存按内容哈希，所以重复曝光不会重复花钱。无 key / 断网时自动降级为关键词词典 + 模板句，标注状态写 `unknown`，不冒充 AI 结果。
 7. **不做**：事件维度覆盖与互补参考推荐、平台评测报告、手机跨 App 监测（这些在规划书里是 P1/P2，见 `docs/MOBILE-PATH.md`）。
-8. **手动刷新会丢焦点**：抽屉"刷新"按钮重绘后输入框内容保留，但焦点不回到输入框（打字期间的自动重绘已被草稿保护挡住，不会发生）；可接受的残留。
+8. **编辑保护**：后台刷新会等待目标表单关闭后重绘，手动刷新会保留草稿并将焦点交还输入框。
 9. **agent 核验质量仍待正式评测**：`VERIFY_SEARCH_STRATEGY=agent` 实现了"规划 + 有界补查"。2026-11-18 新增 [70条模拟用例](fixtures/verify-eval/README.md)，初步比较了两策略的抽取与固定摘要立场；标签尚待人工复核，未测试真实检索与自然场景误报率。条数上限（每断言 2 次、每轮 6 次外部检索、120 秒期限）是待校准设计值。默认仍走 legacy，不要据此宣称核验率提高。对象护栏和漏核问题已完成工程修复，当前验证与边界见 [交接记录](docs/HANDOVER.md)；修复前证据见 [审核报告](docs/VERIFY-REVIEW-2026-11-18.md)。
 10. **扩展安装目录**：Git 在未启用符号链接的环境中会把 `extension/extract.js` 检出为文本占位文件。安装时使用 `npm run prepare-extension` 生成的 `dist/extension/`，其中的抽取模块直接复制自 `src/adapters/bilibili/extract.js`。
 11. **每日检索额度是本地成本闸门，不是平台限制**：默认博查 1000 次/天、本机 SearXNG 500 次/天（博查约 ¥0.036/次，1000 次 ≈ ¥36/天；研发期上调过，历史值是 100/50）。用完当天该服务商一律返回 `budget_exhausted`，核验会落成 `search_unavailable`——那是"没查成"，不是判定结论。查看当日用量：`node tools/search-budget.mjs <data-dir>`，或 `GET /api/status` 的 `search.budget`。研发/评测期想放开：启动时加 `SEARCH_DAILY_BUDGET=0`（0 = 不限，仍记账），改完需要重启服务。

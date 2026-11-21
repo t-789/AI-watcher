@@ -99,12 +99,13 @@
     if (!container) return;
     const root = shadowRootOf();
     if (root) ensureStyle(root);
+    const previousDetailsOpen = container.querySelector(".stream-analysis-wrap > details")?.open ?? false;
     container.textContent = "";
     const wrap = h("div", "stream-analysis-wrap");
 
     if (!lastProfile && lastError) {
-      wrap.appendChild(h("div", "stream-analysis-err", "分析服务连不上：" + lastError));
-      wrap.appendChild(metaRow([{ text: "注意：这里的「分析」是我们新加的模块；它停了不影响上面的「画像」" }]));
+      wrap.appendChild(h("div", "stream-analysis-err", "暂时无法读取分析，请检查本地服务后重试。"));
+      wrap.appendChild(refreshButton("重试"));
       container.appendChild(wrap);
       return;
     }
@@ -114,22 +115,45 @@
       return;
     }
 
-    wrap.appendChild(renderMeta(lastProfile));
-    wrap.appendChild(renderSummary(lastProfile));
-
-    for (const block of lastProfile.blocks ?? []) {
-      wrap.appendChild(renderBlock(block));
-    }
-    if ((lastProfile.blocks ?? []).length === 0) {
+    const blocks = lastProfile.blocks ?? [];
+    if (lastError) wrap.appendChild(h("div", "stream-analysis-err", "更新失败，正在显示上次结果。"));
+    if (!blocks.length) {
       const empty = h("section", "aw-sec");
-      empty.appendChild(h("h2", null, "这次还没有可分析的内容"));
-      empty.appendChild(h("div", "stream-analysis-empty", lastProfile.summary?.text ?? "还没攒够样本，先刷几分钟再说。"));
+      empty.appendChild(h("h2", null, "等待浏览样本"));
+      empty.appendChild(h("div", "stream-analysis-empty", "继续浏览 B 站，积累样本后即可查看分析。"));
       wrap.appendChild(empty);
+      const settings = h("details", "aw-details");
+      settings.open = previousDetailsOpen;
+      settings.append(h("summary", null, "分析设置"), renderFoot(lastProfile, false));
+      wrap.appendChild(settings);
+      container.appendChild(wrap);
+      return;
     }
 
-    wrap.appendChild(renderNotes(lastProfile));
+    wrap.appendChild(renderSummary(lastProfile));
+    for (const block of blocks) wrap.appendChild(renderBlock(block));
+    const details = h("details", "aw-details");
+    details.open = previousDetailsOpen;
+    details.append(h("summary", null, "样本与口径"), renderMeta(lastProfile), renderNotes(lastProfile));
+    wrap.appendChild(details);
     wrap.appendChild(renderFoot(lastProfile));
     container.appendChild(wrap);
+  }
+
+  function refreshButton(label) {
+    const button = h("button", "aw-btn", label);
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "读取中…";
+      try {
+        await refresh();
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+    return button;
   }
 
   function metaRow(pills) {
@@ -225,17 +249,19 @@
     return sec;
   }
 
-  function renderFoot(profile) {
+  function renderFoot(profile, canRead = true) {
     const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
 
-    const readingBtn = h("button", "aw-btn", showReading ? "隐藏解读" : "显示解读");
-    readingBtn.type = "button";
-    readingBtn.addEventListener("click", () => {
-      showReading = !showReading;
-      renderInto();
-    });
-    foot.appendChild(readingBtn);
+    if (canRead) {
+      const readingBtn = h("button", "aw-btn", showReading ? "隐藏解读" : "显示解读");
+      readingBtn.type = "button";
+      readingBtn.addEventListener("click", () => {
+        showReading = !showReading;
+        renderInto();
+      });
+      foot.appendChild(readingBtn);
+    }
 
     const aiOn = !!(profile.ai && profile.ai.enabled);
     const aiBtn = h("button", "aw-btn", aiOn ? "AI 改写：开" : "AI 改写：关");
@@ -254,10 +280,7 @@
     });
     foot.appendChild(aiBtn);
 
-    const refreshBtn = h("button", "aw-btn", "刷新");
-    refreshBtn.type = "button";
-    refreshBtn.addEventListener("click", () => refresh());
-    foot.appendChild(refreshBtn);
+    foot.appendChild(refreshButton("刷新"));
 
     const mode = aiOn ? (profile.ai.mode === "live" ? "AI 在线" : "AI 降级") : "本地模式";
     foot.appendChild(h("span", "stream-analysis-notes", mode));
