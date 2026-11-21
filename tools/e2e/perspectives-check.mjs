@@ -88,7 +88,7 @@ try {
     shadow.querySelector('[data-tab="analysis"]').click();
     const analysisVisible = analysis.getClientRects().length > 0;
     const perspectivesHidden = perspectives.getClientRects().length === 0;
-    shadow.querySelector('[data-tab="profile"]').click();
+    shadow.querySelector('[data-role="observationTabs"] [data-tab="profile"]').click();
     const restored = profile.scrollTop;
     profile.style.maxHeight = "";
     return { scroll, restored, analysisVisible, perspectivesHidden, analysisHidden: analysis.hidden,

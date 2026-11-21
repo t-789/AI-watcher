@@ -60,6 +60,28 @@ test("窗口是半开区间 [start, end)", () => {
   assert.equal(s.exposure.unique_items, 1);
 });
 
+test("近期列表只展示窗口中最近三个不同视频，搜索曝光和非观看行为各自排除", () => {
+  const items = ["a", "b", "c", "d", "e"].map((id) => mkItem(id, []));
+  const exposures = [
+    mkExposure("e1", "a", NOW - 6), mkExposure("e2", "b", NOW - 5),
+    mkExposure("e3", "c", NOW - 4), mkExposure("e4", "d", NOW - 3),
+    mkExposure("e5", "b", NOW - 2, { pageContext: "video_related", origin: "synthetic" }),
+    mkExposure("e6", "e", NOW - 1, { pageContext: "search" }),
+    mkExposure("e7", "e", NOW),
+  ];
+  const actions = [
+    mkAction("a1", "a", "open", NOW - 7 * DAY_MS - 1),
+    mkAction("a2", "b", "open", NOW - 6), mkAction("a3", "c", "open", NOW - 5),
+    mkAction("a4", "b", "watch", NOW - 4), mkAction("a5", "d", "open", NOW - 3),
+    mkAction("a6", "e", "search", NOW - 2), mkAction("a7", "e", "open", NOW),
+  ];
+  const { recent } = snap({ items, exposures, actions });
+  assert.deepEqual(recent.recommendations.map((entry) => entry.content_id), ["b", "d", "c"]);
+  assert.equal(recent.recommendations[0].page_context, "video_related");
+  assert.equal(recent.recommendations[0].origin, "synthetic");
+  assert.deepEqual(recent.activity.map(({ content_id, action_type }) => [content_id, action_type]), [["d", "open"], ["b", "watch"], ["c", "open"]]);
+});
+
 test("多主题内容：权重和为 1，曝光分布按权重累加", () => {
   const items = [
     mkItem("i_mix", [{ t: "tech", w: 0.7 }, { t: "game", w: 0.3 }], { sourceId: "s1" }),

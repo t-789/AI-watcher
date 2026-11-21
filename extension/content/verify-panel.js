@@ -1,9 +1,11 @@
-// 视频页核验浮层（PLAN-VERIFY 阶段 5；口径 docs/VERIFY-SPEC.md §8–9）。
-// 只在视频页出现，与抽屉互不嵌套；只展示服务端给的结论与固定文案，不做任何判断。
+// 抽屉内的内容核验页（口径 docs/VERIFY-SPEC.md §8–9）。
+// 仅核对当前视频，按服务端结论和阶段更新界面。
 // 默认安静：只有「不一致 / 部分偏离」两档会自动展开一次（同一视频一次、每天最多 3 次），其余点开才看到。
 (() => {
-  const HOST_ID = "ai-watcher-verify-host";
-  if (document.getElementById(HOST_ID)) return;
+  const shadow = document.getElementById("ai-watcher-host")?.shadowRoot;
+  const pane = shadow?.querySelector('[data-role="verifyPane"]');
+  const drawer = globalThis.__aiWatcherDrawer;
+  if (!pane || !drawer || pane.firstChild) return;
 
   const TRIGGER_SECONDS = 30; // 时长未知时的保守下限；已知时长按 20%，夹在 30–180 秒
   const DAILY_POPUPS = 3;
@@ -93,79 +95,64 @@
   };
 
   const STYLE = `
-:host { all: initial; }
-.vp, .vp * { box-sizing: border-box; margin: 0; padding: 0; }
-.vp { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 12px; line-height: 1.6; color: #252a34; text-align: left; position: absolute; right: 18px; bottom: 130px;
-  width: min(400px, calc(100vw - 36px)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.vp-pill { cursor: pointer; border: 1px solid #d9dde5; background: #fff; color: #424b5c; border-radius: 999px;
-  max-width: 100%; white-space: nowrap; padding: 5px 12px; font-size: 11px; font-family: inherit;
-  box-shadow: 0 4px 12px rgba(24,28,36,.12); display: flex; align-items: center; gap: 5px; }
-.vp-dot { width: 7px; height: 7px; border-radius: 50%; background: #bc592d; display: none; }
-.vp-pill[data-alert="1"] { border-color: #e8c3b1; color: #9a3412; }
-.vp-pill[data-alert="1"] .vp-dot { display: inline-block; }
-.vp-card { width: 100%; max-height: min(70vh, calc(100vh - 180px)); display: flex; flex-direction: column;
-  background: #fff; border: 1px solid #dfe3ea; border-radius: 14px; box-shadow: 0 12px 36px rgba(24,28,36,.18); overflow: hidden; }
-.vp-card[hidden], [hidden] { display: none !important; }
+.vp { height: 100%; color: #252a34; }
+.vp [hidden] { display: none !important; }
+.vp-card { height: 100%; display: flex; flex-direction: column; background: #fff; }
 .vp-head { flex-shrink: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px 10px; }
-.vp-title { font-size: 14px; font-weight: 650; }
-.vp-subtitle { font-size: 11px; color: #6c7686; margin-top: 3px; }
-.vp-close { border: 0; background: transparent; cursor: pointer; font-size: 17px; color: #6c7686; padding: 0 3px; }
-.vp-tabs { display: flex; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid #edf0f4; }
+.vp-title { font-size: 16px; font-weight: 650; }
+.vp-subtitle { font-size: 13px; color: #6c7686; margin-top: 3px; }
+.vp-tabs { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid #edf0f4; }
 .vp-tab { font: inherit; cursor: pointer; border: 0; border-radius: 5px; padding: 3px 8px; background: #f3f5f8; color: #657084; }
 .vp-tab[aria-pressed="true"] { background: #eaf0ff; color: #3157a5; }
-.vp-body { overflow-y: auto; overflow-anchor: none; padding: 12px 16px; min-height: 0; overscroll-behavior: contain; }
+.vp-body { flex: 1; overflow-y: auto; overflow-anchor: none; padding: 12px 16px; min-height: 0; overscroll-behavior: contain; }
 .vp-muted, .vp-scope { color: #6c7686; }
-.vp-scope { font-size: 11px; margin-top: 6px; }
+.vp-scope { font-size: 13px; margin-top: 6px; }
 .vp-hint { background: #f3f6fb; border-radius: 7px; padding: 9px 10px; margin-bottom: 10px; color: #52617a; }
 .vp-claim { border: 1px solid #e4e8ee; border-radius: 9px; padding: 11px 12px; margin-bottom: 10px; }
 .vp-claim:last-child { margin-bottom: 0; }
 .vp-claim-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-.vp-badge { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
+.vp-badge { font-size: 13px; font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
 .vp-claim[data-verdict="consistent"] .vp-badge { color: #27664b; background: #eaf5ee; }
 .vp-claim[data-verdict="contradicted"] .vp-badge, .vp-claim[data-verdict="partially_off"] .vp-badge { color: #9a451e; background: #fff0e8; }
-.vp-time { color: #7b8491; font-variant-numeric: tabular-nums; font-size: 11px; }
-.vp-quote { font-size: 13px; line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
+.vp-time { color: #7b8491; font-variant-numeric: tabular-nums; font-size: 13px; }
+.vp-quote { font-size: 15px; line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
 .vp-verdict { margin-top: 7px; color: #5d6878; }
 .vp-details { border-top: 1px solid #edf0f4; margin-top: 9px; padding-top: 7px; }
-summary { cursor: pointer; color: #53637d; font-size: 11px; }
+.vp summary { cursor: pointer; color: #53637d; font-size: 13px; }
 .vp-src-row { padding: 8px 0; border-bottom: 1px solid #f0f2f5; overflow-wrap: anywhere; }
 .vp-src-row:last-child { border-bottom: 0; }
-.vp-src-meta { color: #7b8491; font-size: 10px; margin-bottom: 3px; }
-.vp-src a { color: #365fa8; text-decoration: none; font-size: 12px; }
+.vp-src-meta { color: #7b8491; font-size: 12px; margin-bottom: 3px; }
+.vp-src a { color: #365fa8; text-decoration: none; font-size: 14px; }
 .vp-src a:hover { text-decoration: underline; }
-.vp-src .vp-fallback { font-size: 11px; color: #667b9c; }
+.vp-src .vp-fallback { font-size: 13px; color: #667b9c; }
 .vp-tag { display: inline-block; margin-right: 6px; color: #707d91; }
 .vp-tag[data-stance="contradict"] { color: #a24925; }
 .vp-tag[data-stance="support"] { color: #327254; }
 .vp-tag[data-class="mismatch"] { color: #8a5a12; }
 .vp-tag[data-class="scope_unknown"] { color: #6f6435; }
 .vp-tag[data-class="insufficient"] { color: #707d91; }
-.vp-evid, .vp-para { display: inline-block; margin-left: 6px; font-size: 10px; color: #4a6584; background: #eef3fb; border-radius: 3px; padding: 0 4px; }
+.vp-evid, .vp-para { display: inline-block; margin-left: 6px; font-size: 12px; color: #4a6584; background: #eef3fb; border-radius: 3px; padding: 0 4px; }
 .vp-src-note { color: #6b5a3d; }
-.vp-src-why { font-size: 11px; color: #5d6878; }
-.vp-src-group { font-size: 11px; font-weight: 600; color: #596477; margin: 8px 0 2px; }
+.vp-src-why { font-size: 13px; color: #5d6878; }
+.vp-src-group { font-size: 13px; font-weight: 600; color: #596477; margin: 8px 0 2px; }
 .vp-src-group:first-child { margin-top: 0; }
-.vp-link-state { font-size: 10px; color: #7a6870; }
+.vp-link-state { font-size: 12px; color: #7a6870; }
 .vp-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
-.vp-btn { font-family: inherit; font-size: 11px; border: 1px solid #d8dfe9; background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.vp-btn { font-family: inherit; font-size: 13px; border: 1px solid #d8dfe9; background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 .vp-btn:hover { background: #f3f6fb; }
 .vp-btn:disabled { opacity: .6; cursor: default; }
 .vp-btn[data-primary="1"] { color: #fff; background: #3b62a8; border-color: #3b62a8; }
-.vp-foot { flex-shrink: 0; padding: 10px 16px 12px; border-top: 1px solid #edf0f4; background: #fafbfd; }
-.vp-foot .vp-btns { margin-top: 0; }
+.vp-controls { margin-bottom: 12px; }
+.vp-controls .vp-btns { margin-top: 0; }
 .vp-feedback { margin-top: 9px; }
-.vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: 10px; padding: 3px 6px; }
-.vp-disputed { flex-basis: 100%; font-size: 11px; }
+.vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: 12px; padding: 3px 6px; }
+.vp-disputed { flex-basis: 100%; font-size: 13px; }
 .vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
+.vp-unavailable { margin: 10px 14px; }
 .vp-empty { padding: 12px 0; color: #748094; }
-@media (max-height: 500px) { .vp { bottom: 120px; } .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
+@media (max-height: 500px) { .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
 `;
 
-  const host = document.createElement("div");
-  host.id = HOST_ID;
-  host.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;z-index:2147482999;display:none;";
-  const shadow = host.attachShadow({ mode: "open" });
   const style = document.createElement("style");
   style.textContent = STYLE;
   shadow.appendChild(style);
@@ -359,27 +346,19 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
 
   const wrap = h("div", "vp");
   const card = h("div", "vp-card");
+  const unavailable = h("p", "vp-unavailable aw-sec");
+  unavailable.setAttribute("role", "status");
   card.hidden = true;
-  const pill = h("button", "vp-pill");
-  pill.type = "button";
-  const dot = h("span", "vp-dot");
-  const pillText = h("span", null, "核验");
-  pill.appendChild(dot);
-  pill.appendChild(pillText);
-  wrap.appendChild(card);
-  wrap.appendChild(pill);
-  shadow.appendChild(wrap);
+  unavailable.textContent = "当前页面可打开视频后使用内容核验。";
+  wrap.append(unavailable, card);
+  pane.appendChild(wrap);
 
   const head = h("div", "vp-head");
   const heading = h("div");
-  heading.appendChild(h("div", "vp-title", "内容核验"));
+  heading.appendChild(h("div", "vp-title", "当前视频"));
   const summary = h("div", "vp-subtitle");
   heading.appendChild(summary);
-  const close = h("button", "vp-close", "×");
-  close.type = "button";
-  close.setAttribute("aria-label", "关闭内容核验");
-  close.addEventListener("click", () => { if (v) { v.open = false; draw(); } });
-  head.append(heading, close);
+  head.appendChild(heading);
   const tabs = h("div", "vp-tabs");
   const filters = new Map();
   for (const [key, label] of [["all", "全部"], ["alerts", "有出入"], ["pending", "待补证"]]) {
@@ -405,8 +384,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   const deferSummary = h("summary");
   const deferList = h("div");
   deferBox.append(deferSummary, deferList);
-  body.append(statusHint, subHint, deferBox, resultList, empty);
-  const footer = h("div", "vp-foot");
+  const controls = h("div", "vp-controls");
   const actions = h("div", "vp-btns");
   const primary = h("button", "vp-btn");
   primary.dataset.primary = "1";
@@ -431,10 +409,11 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   const progressText = h("div", "vp-scope");
   const budgetText = h("div", "vp-scope");
   progressDetails.append(progressText, budgetText);
-  footer.append(actions, progressDetails);
-  card.append(head, tabs, body, footer);
+  controls.append(actions, progressDetails);
+  body.append(statusHint, subHint, controls, deferBox, resultList, empty);
+  card.append(head, tabs, body);
   let subtitleHintOff = false;
-  getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; if (v) renderCard(); });
+  getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; draw(); });
   const renderedClaims = new Map();
   let renderedVideo = null;
   let deferFp = "";
@@ -445,12 +424,8 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     return {
       key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
       peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
-      data: null, open: false, autoChecked: false, feedback: new Map(), nextAutoAt: 0, autoRuns: 0, filter: "all", sourceStates: new Map(), issueText: "记录问题",
+      data: null, sending: false, autoChecked: false, feedback: new Map(), nextAutoAt: 0, autoRuns: 0, filter: "all", sourceStates: new Map(), issueText: "记录问题",
     };
-  }
-
-  function setVisible(show) {
-    host.style.display = show ? "block" : "none";
   }
 
   function popupVerification() {
@@ -461,28 +436,17 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     return hit && POPUP_VERDICTS.includes(hit.verdict) && hit.user_disputed !== true ? hit : null;
   }
 
-  function renderPill() {
-    const alertHit = popupVerification();
-    // 门控不通过时只给一个明确的「手动核验」入口：不标红、不带条数
-    const manual = v.phase === "manual";
-    pill.dataset.alert = !manual && alertHit ? "1" : "0";
-    const n = (v.data && v.data.verifications ? v.data.verifications.length : 0);
-    const text = manual ? "手动核验" : {
-      idle: "核验",
-      running: "核验中…",
-      done: alertHit ? "有出入" : "已核验 " + n + " 条",
-      none: "没有可核验的说法",
-      timeout: "核验未完成",
-    }[v.phase] || "核验";
-    pillText.textContent = text;
-    pill.title = "点开查看进度、核验新内容或记录问题";
-  }
-
   function renderCard() {
-    if (!v) return;
-    card.hidden = !v.open;
-    pill.setAttribute("aria-expanded", String(v.open));
-    if (!v.open) return;
+    const paused = captureApi()?.getState?.()?.paused === true;
+    const current = v?.key === pageKey() ? v : null;
+    const message = !isVideoPage() ? "打开 B 站视频后，可在这里核对视频中的具体说法。"
+      : paused ? "采集已暂停，恢复后可核验。"
+      : !current || current.phase === "probe" ? "正在等待本地服务收到视频信息…"
+      : current.phase === "hidden" ? current.failure : "";
+    unavailable.hidden = !message;
+    if (unavailable.textContent !== message) unavailable.textContent = message;
+    card.hidden = Boolean(message);
+    if (message) return;
     if (renderedVideo !== v) {
       renderedVideo = v;
       renderedClaims.clear();
@@ -517,7 +481,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     retry.hidden = !["done", "none"].includes(v.phase);
     issue.textContent = v.issueText;
     const progress = captureApi()?.progress?.() || {};
-    const threshold = Math.max(30, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
+    const threshold = Math.max(TRIGGER_SECONDS, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
     // pending_chars 是"下一批多大"，pending_total_chars 是"还剩多少没处理"：两者不能混说
     const pendingBatch = d.pending_chars || 0;
     const pendingTotal = Number(d.pending_total_chars) || pendingBatch;
@@ -565,6 +529,14 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     empty.textContent = items.length ? "这一组暂无说法。" : "核验结果会显示在这里。";
     if (anchor?.isConnected && !anchor.hidden) body.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
     else body.scrollTop = scroll;
+    if (v.highlight) {
+      const node = renderedClaims.get(v.highlight)?.node;
+      if (node && (node.getBoundingClientRect().top < body.getBoundingClientRect().top ||
+          node.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom)) {
+        body.scrollTop += node.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      }
+      v.highlight = null;
+    }
   }
 
   // 只看服务端已记录的字段说进度：不推断、不展示提示词与内部措辞
@@ -806,22 +778,25 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const muted = await getLocal(STORE_MUTED, []);
     if (hit.claim && muted.includes(hit.claim.kind)) return;
     const rec = await getLocal(STORE_POPUPS, null);
-    if (v !== current) return;
+    if (v !== current || pageKey() !== current.key || current.phase !== "done" || popupVerification() !== hit) return;
     const day = today();
     const book = rec && rec.day === day ? rec : { day, count: 0, shown: (rec && rec.shown) || [] };
     if (book.shown.includes(v.key) || book.count >= DAILY_POPUPS) return;
     book.count += 1;
     book.shown = [...book.shown, v.key].slice(-200);
     await setLocal(STORE_POPUPS, book);
-    if (v !== current) return;
+    if (v !== current || pageKey() !== current.key) return;
     v.autoChecked = true;
-    v.open = true;
+    v.filter = "all";
+    v.highlight = hit.claim?.text;
+    drawer.openVerify();
   }
 
   async function peek() {
     const current = v;
-    const res = await send({ type: "verify", url: v.url });
-    if (v !== current || pageKey() !== current.key) return;
+    const startedAt = current.startedAt;
+    const res = await send({ type: "verify", url: current.url });
+    if (v !== current || pageKey() !== current.key || current.sending || startedAt !== current.startedAt) return;
     v.nextPeekAt = Date.now() + POLL_MS;
     if (!res || !res.ok) {
       // 404：内容还没入库（采集稍后才上报），过一会儿再看；其余（离线等）先隐藏
@@ -838,10 +813,12 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const d = res.data || {};
     if (d.enabled === false) {
       v.phase = "hidden";
+      v.failure = "本地服务未启用内容核验。";
       return;
     }
     v.data = d;
     const gate = d.gate && d.gate.status;
+    if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
     if (gate === "pending" && v.peekTries < PEEK_RETRY_MAX) {
       v.peekTries += 1;
       v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
@@ -849,7 +826,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
     // 门控判定不变：只有"这类内容不做核验"（not_applicable）才留一个「手动核验」入口，
     // 不自作主张开跑、不自动展开；用户点了才带 override_gate 越过一次。
-    // pending 走上面的重试、重试用尽后隐藏；not_found（内容还没入库）照旧隐藏——那是个死按钮。
+    // pending 用尽重试后提示等待，手动核验只在门控有结论后开放。
     if (gate === "not_applicable") {
       v.phase = d.status === "running" ? "running" : "manual";
       if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
@@ -857,6 +834,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
     if (gate !== "eligible") {
       v.phase = "hidden";
+      v.failure = "视频分类尚未完成，请稍后再试。";
       return;
     }
     if (d.status === "running") v.phase = "running";
@@ -872,10 +850,12 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   }
 
   async function startVerify(trigger = "manual", force = false) {
-    if (!v || v.phase === "running" || v.phase === "hidden") return;
+    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase)) return;
     const current = v;
     // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
     const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
+    v.sending = true;
+    v.flushFailed = false;
     v.startedAt = Date.now();
     v.nextAutoAt = Date.now() + (v.data?.schedule?.cooldown_ms || 60000);
     v.phase = "running";
@@ -885,6 +865,9 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const flushed = api?.flushForVerify ? await api.flushForVerify().catch(() => false) : true;
     if (v !== current || pageKey() !== current.key) return;
     if (!flushed) {
+      v.sending = false;
+      v.flushFailed = true;
+      v.nextPeekAt = Date.now() + POLL_MS;
       v.phase = "timeout";
       v.failure = api?.getState?.()?.paused ? "采集已暂停，恢复后可核验。"
         : "视频信息或字幕暂未送到本地服务，请检查连接后重试。";
@@ -895,6 +878,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     if (overrideGate) payload.override_gate = true;
     const res = await send(payload);
     if (v !== current || pageKey() !== current.key) return;
+    v.sending = false;
     if (!res?.ok) {
       v.phase = "timeout";
       v.failure = res?.status === 404 ? "这条视频尚未入库，继续播放片刻后再试。"
@@ -910,21 +894,13 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
   }
 
   function draw() {
-    if (!v || v.phase === "hidden" || v.phase === "probe") {
-      setVisible(false);
-      return;
-    }
-    setVisible(true);
-    host.style.visibility = globalThis.__aiWatcherDrawerOpen ? "hidden" : "visible";
-    renderPill();
-    renderCard();
+    const showCount = v && !["manual", "probe", "hidden"].includes(v.phase);
+    const count = showCount ? (v.data?.verifications || []).filter((item) => !item.gate_override).length : 0;
+    drawer.setVerifyCount(count);
+    if (drawer.isVerifyVisible()) renderCard();
   }
 
-  pill.addEventListener("click", () => {
-    if (!v) return;
-    v.open = !v.open;
-    draw();
-  });
+  drawer.mountVerify(draw);
 
   let busy = false;
   async function tick() {
@@ -935,7 +911,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       const st = api && typeof api.getState === "function" ? api.getState() : null;
       if (!isVideoPage() || (st && st.paused)) {
         v = null;
-        setVisible(false);
+        draw();
         return;
       }
       const key = pageKey();
@@ -945,7 +921,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       }
       v.url = location.href;
       const now = Date.now();
-      host.style.visibility = globalThis.__aiWatcherDrawerOpen ? "hidden" : "visible";
+      if (v.sending) return;
       if (now >= v.nextPeekAt) {
         if (v.phase === "running" && v.startedAt && now - v.startedAt > RUN_GIVE_UP_MS) {
           v.phase = "timeout";
@@ -956,7 +932,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
         draw();
       }
       const progress = api?.progress?.() || { watched_s: api?.watchSeconds?.() || 0, duration_s: null, chars: 0 };
-      const threshold = Math.max(30, Math.min(180, (progress.duration_s || 150) * (v.data?.schedule?.fraction || 0.2)));
+      const threshold = Math.max(TRIGGER_SECONDS, Math.min(180, (progress.duration_s || 150) * (v.data?.schedule?.fraction || 0.2)));
       const last = v.data?.last_round;
       const enoughNew = !last || (v.data?.pending_chars || 0) >= (v.data?.schedule?.min_new_chars || 120) || progress.chars - (last.received_chars || 0) >= (v.data?.schedule?.min_new_chars || 120);
       if (["idle", "done", "none", "timeout"].includes(v.phase) && v.data?.gate?.status === "eligible" &&
@@ -968,7 +944,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
   }
 
-  document.documentElement.appendChild(host);
+  draw();
   setInterval(() => {
     tick().catch(() => {});
   }, TICK_MS);

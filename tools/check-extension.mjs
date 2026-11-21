@@ -140,24 +140,28 @@ test("外链一律显示视频标题，标题缺失才回退 URL", () => {
   return "link() 统一渲染 + title 优先 + 26 字截断";
 });
 
-test("抽屉首屏结构：结论/分布/建议/推荐/目标 + 折叠区 + 底部固定行", () => {
+test("统一抽屉：三个主入口、折叠统计与固定数据披露", () => {
   const src = read("extension/content/overlay.js");
   for (const fn of ["renderConclusion", "renderExposure", "renderSuggestions", "renderRecommendations", "renderGoal", "renderDetails", "renderFooter"]) {
     assert(new RegExp("function " + fn + "\\(").test(src), "缺少 " + fn);
   }
-  const order = ["renderConclusion(nodes.body)", "renderExposure(nodes.body)", "renderSuggestions(nodes.body)", "renderRecommendations(nodes.body)", "renderGoal(nodes.body)", "renderDetails(nodes.body)"];
-  const idxs = order.map((s) => src.indexOf(s));
-  assert(idxs.every((i) => i > 0), "render() 未按首屏顺序调用：" + JSON.stringify(idxs));
-  for (let i = 1; i < idxs.length; i += 1) assert(idxs[i] > idxs[i - 1], "首屏顺序不对：" + order[i] + " 应在 " + order[i - 1] + " 之后");
+  for (const [tab, label] of [["profile", "推荐观察"], ["verify", "内容核验"], ["settings", "用户设置"]]) {
+    assert(src.includes('tabButton(nodes.tabs, tabs, "' + tab + '", "' + label + '"'), "缺少入口：" + label);
+  }
+  for (const [fn, slot] of [["renderGoal", "goalSlot"], ["renderActions", "dataSlot"], ["renderFeedback", "feedbackSlot"]]) {
+    assert(src.includes(fn + "(nodes." + slot + ")"), "设置未挂载：" + fn);
+  }
+  const panel = read("extension/content/verify-panel.js");
+  assert(panel.includes("verifyPane") && panel.includes("drawer.openVerify()"), "核验未挂到统一抽屉");
   assert(/createElement\("details"\)/.test(src), "折叠区未使用原生 <details>");
-  for (const inner of ["renderConditions(inner)", "renderExposureMetrics(inner)", "renderCompare(inner)", "renderAlerts(inner)"]) {
+  for (const inner of ["renderConditions(inner)", "renderExposure(inner)", "renderExposureMetrics(inner)", "renderCompare(inner)", "renderAlerts(inner)"]) {
     assert(src.includes(inner), "折叠区未包含 " + inner);
   }
   assert(/data-role="footer"/.test(src), "缺少底部固定小字容器");
-  return "首屏 5 块 + <details> 折叠 + 固定底部行";
+  return "推荐观察 / 内容核验 / 用户设置 + 折叠细节 + 固定底部行";
 });
 
-test("首屏只保留比例数字：条形不带条数、目标不带权重", () => {
+test("分布只显示百分比、目标摘要不显示权重", () => {
   const src = read("extension/content/overlay.js");
   assert(!/pct\(r\[key\]\) \+ \(r\.n != null/.test(src), "条形仍在拼接条数");
   assert(/aw-bar-val", pct\(r\[key\]\)/.test(src), "条形数值应只有百分比");

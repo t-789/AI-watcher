@@ -1,7 +1,7 @@
 // 真机自检（手动运行，不进单测套件）：
 //   node tests/stream-analysis/browser-check.mjs
 // 用独立未登录 profile 启动 Chrome，通过 CDP 的 Extensions.loadUnpacked 装载扩展，
-// 打开 B 站首页，检查：悬浮球存在 → 抽屉有「画像/分析」两个页签 → 分析页能取到 profile。
+// 打开 B 站首页，检查：悬浮球存在 → 「推荐观察」里可打开「浏览分析」→ 分析页能取到 profile。
 // 全程不登录、不点击任何平台按钮，跑完关掉临时 Chrome。
 
 import { spawn } from "node:child_process";
@@ -153,7 +153,7 @@ async function main() {
           const host = document.getElementById('ai-watcher-host');
           if (!host || !host.shadowRoot) return { host: false };
           const root = host.shadowRoot;
-          const tabs = root.querySelector('[data-role="tabs"]');
+          const tabs = root.querySelector('[data-role="observationTabs"]');
           const analysisPane = root.querySelector('[data-role="analysisPane"]');
           const captions = root.querySelector('[data-role="caption"]');
           return {
@@ -174,7 +174,7 @@ async function main() {
 
     console.log("页面探针:", JSON.stringify(probe.result.value, null, 2));
 
-    // 6) 打开抽屉并切到"分析"页签
+    // 6) 打开抽屉并切到「浏览分析」
     await cdp
       .send(
         "Runtime.evaluate",
@@ -197,7 +197,7 @@ async function main() {
         {
           expression: `(() => {
             const root = document.getElementById('ai-watcher-host').shadowRoot;
-            const tabs = root.querySelector('[data-role="tabs"]');
+            const tabs = root.querySelector('[data-role="observationTabs"]');
             const mineBtn = tabs && [...tabs.children].find(b => b.dataset.tab === 'analysis');
             if (mineBtn) mineBtn.click();
             return !!mineBtn;

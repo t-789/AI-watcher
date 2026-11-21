@@ -22,18 +22,18 @@
   const CSS = `
 .stream-analysis-wrap { display: flex; flex-direction: column; gap: 8px; }
 .stream-analysis-meta { display: flex; flex-wrap: wrap; gap: 5px; }
-.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 10px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
+.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 12px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
 .stream-analysis-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
 .stream-analysis-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
 .stream-analysis-summary { border: 1px solid #e6ded0; border-radius: 8px; padding: 8px 10px; background: #fbf7f0; color: #2b2f38; line-height: 1.6; }
-.stream-analysis-summary-mark { display: block; margin-top: 4px; font-size: 10px; color: #99917f; }
+.stream-analysis-summary-mark { display: block; margin-top: 4px; font-size: 12px; color: #99917f; }
 .stream-analysis-sent { padding: 3px 0; border-top: 1px dashed #f0eade; }
 .stream-analysis-sent:first-child { border-top: 0; }
 .stream-analysis-sent-text { color: #262c36; }
-.stream-analysis-sent-reading { color: #857c6c; font-size: 11px; margin-top: 2px; }
-.stream-analysis-sent-toggle { border: 0; background: transparent; color: #8a8272; font-size: 10px; cursor: pointer; padding: 0 2px; }
-.stream-analysis-vars { margin-top: 3px; font-size: 10px; color: #857c6c; font-variant-numeric: tabular-nums; }
-.stream-analysis-notes { font-size: 10px; color: #857c6c; line-height: 1.5; }
+.stream-analysis-sent-reading { color: #857c6c; font-size: 13px; margin-top: 2px; }
+.stream-analysis-sent-toggle { border: 0; background: transparent; color: #8a8272; font-size: 12px; cursor: pointer; padding: 0 2px; }
+.stream-analysis-vars { margin-top: 3px; font-size: 12px; color: #857c6c; font-variant-numeric: tabular-nums; }
+.stream-analysis-notes { font-size: 12px; color: #857c6c; line-height: 1.5; }
 .stream-analysis-notes li { margin-left: 14px; }
 .stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; border-top: 1px solid #ece7de; }
 .stream-analysis-empty { color: #6d6558; padding: 6px 0; }

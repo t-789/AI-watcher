@@ -39,6 +39,7 @@ const TOPIC_ORDER = new Map(TOPICS.map((t, i) => [t, i]));
 // 契约 §10.1：搜索页是用户主动拉取的内容，不进"平台推荐曝光" P，也不进熵/重复率/来源集中度的分母。
 // 它仍然入库、仍然计入 window.page_contexts.search 与 window.search_pull_count。
 const P_PAGE_CONTEXTS = ["home", "video_related"];
+const RECENT_CONTENT_LIMIT = 3;
 
 function pct(x) {
   return round(x * 100, 1) + "%";
@@ -279,6 +280,21 @@ function dataModeOf(recs) {
   if (kinds.has("synthetic")) return "synthetic";
   // origin="reference"（人工参考集）在 data_mode 枚举里没有独立取值，只能归入"非单一真实观察"。
   return "mixed";
+}
+
+// 输入已按时间升序排列。倒序收集每个内容的最近一条记录，最多展示三条。
+function recentContent(records, describe) {
+  const seen = new Set();
+  const result = [];
+  for (let i = records.length - 1; i >= 0 && result.length < RECENT_CONTENT_LIMIT; i--) {
+    const record = records[i];
+    if (!record.content_id || seen.has(record.content_id)) continue;
+    const entry = describe(record);
+    if (!entry?.title) continue;
+    seen.add(record.content_id);
+    result.push(entry);
+  }
+  return result;
 }
 
 function buildEvidence(recs, predicate) {
@@ -607,6 +623,21 @@ export function buildSnapshot(input = {}) {
     goal: goalBlock,
     exposure: exposureBlock,
     behavior: behaviorBlock,
+    recent: {
+      recommendations: recentContent(exp.recs, (r) => ({
+        content_id: r.content_id, title: r.title, url: r.url, at: r.at,
+        page_context: r.page_context, origin: r.origin,
+      })),
+      activity: recentContent(actionsInWindow, (a) => {
+        if (a.action_type !== "open" && a.action_type !== "watch") return null;
+        const item = itemsById.get(String(a.content_id));
+        if (!item) return null;
+        return {
+          content_id: item.content_id, title: item.title, url: item.url, at: a.occurred_at,
+          action_type: a.action_type, origin: a.origin ?? item.origin ?? "real",
+        };
+      }),
+    },
     behavior_cmp: behaviorCmp,
     goal_cmp: goalCmp,
     trend,

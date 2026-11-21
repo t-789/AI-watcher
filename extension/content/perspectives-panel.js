@@ -9,8 +9,8 @@
   const style = document.createElement("style");
   style.textContent = `
     .aw-persp{font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#252a33;border-bottom:1px solid #ded8ce;padding:8px 0 16px;margin-bottom:14px;overflow-wrap:anywhere}
-    .aw-persp h2{font-size:14px;margin:0 0 8px}.aw-persp p{margin:8px 0}.aw-persp blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid #d4d9e2;color:#4b5360}
-    .aw-persp .ps-note{font-size:12px;color:#626875}.aw-persp .ps-result{font-weight:600}.aw-persp .ps-warn{color:#805315}
+    .aw-persp h2{font-size: 16px;margin:0 0 8px}.aw-persp p{margin:8px 0}.aw-persp blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid #d4d9e2;color:#4b5360}
+    .aw-persp .ps-note{font-size: 14px;color:#626875}.aw-persp .ps-result{font-weight:600}.aw-persp .ps-warn{color:#805315}
     .aw-persp button,.aw-persp summary,.aw-persp select{font:inherit;min-height:40px;cursor:pointer}.aw-persp button{border:0;border-radius:8px;padding:7px 12px;background:#eef2fa;color:#294e9d;margin:4px 8px 4px 0}
     .aw-persp button.ps-primary{background:#2b5dd7;color:white}.aw-persp button:disabled{opacity:.55;cursor:default}
     .aw-persp :focus-visible{outline:2px solid #2b5dd7;outline-offset:2px}.aw-persp details{margin:8px 0}.aw-persp summary{display:list-item;padding:6px 0;color:#384b73}

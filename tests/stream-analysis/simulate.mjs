@@ -1,6 +1,6 @@
 // 真实模拟"用户刷 B 站"：不登录、独立 profile，全程只读。
 //   node tests/stream-analysis/simulate.mjs
-// 会做：滚首页 → 悬停卡片 → 打开抽屉 → 切到「分析」→ 进一个视频页 → 滚相关推荐 → 回首页。
+// 会做：滚首页 → 悬停卡片 → 打开抽屉 → 切到「浏览分析」→ 进一个视频页 → 滚相关推荐 → 回首页。
 // 同时把关键画面截图到 _artifacts/，并把服务端 profile 打印出来。
 
 import { spawn } from "node:child_process";
@@ -139,14 +139,14 @@ async function main() {
     }
     await shot("01-home");
 
-    // ---- 第 2 段：打开抽屉，看两个页签 ----
+    // ---- 第 2 段：打开抽屉，查看推荐概览和浏览分析 ----
     await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; r.querySelector('[data-role="ball"]').click(); return true; })()`);
     await sleep(1500);
     await shot("02-drawer-profile");
 
     await evalJs(`(() => {
       const r = document.getElementById('ai-watcher-host').shadowRoot;
-      const tabs = r.querySelector('[data-role="tabs"]');
+      const tabs = r.querySelector('[data-role="observationTabs"]');
       const b = tabs && [...tabs.children].find(x => x.dataset.tab === 'analysis');
       if (b) b.click();
       return !!b;
@@ -185,7 +185,7 @@ async function main() {
       // 打开抽屉看分析（视频页）
       await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; r.querySelector('[data-role="ball"]')?.click(); return true; })()`);
       await sleep(1200);
-      await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; const t = r.querySelector('[data-role="tabs"]'); const b = t && [...t.children].find(x => x.dataset.tab === 'analysis'); if (b) b.click(); return !!b; })()`);
+      await evalJs(`(() => { const r = document.getElementById('ai-watcher-host').shadowRoot; const b = r.querySelector('[data-role="observationTabs"] [data-tab="analysis"]'); if (b) b.click(); return !!b; })()`);
       await sleep(2500);
       await shot("05-video-page-mine");
     }

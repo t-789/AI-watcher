@@ -1,6 +1,6 @@
 // 核验浮层「判据展示」验收（PLAN-VERIFY-EVIDENCE 第 3 步）：四类标签 + 材料不足 + 网页正文 + 旧记录缺字段。
 // 不连 B 站、不碰 3789：本机 3791 起一个只有 /video/BVtest/ 的静态页，页面里用桩模拟 chrome.runtime / chrome.storage，
-// 再加载真实的 extension/content/verify-panel.js（可用 PANEL_PATH 指到旧版本做 Before 对照）。
+// 再加载真实的 extension/content/verify-panel.js（PANEL_PATH 可指定兼容统一抽屉的版本做对照）。
 // 用法：node tests/ext/verify-panel-criteria.mjs
 //       PANEL_PATH=ignore/temp/panel-before-t3.js SHOT_TAG=before node tests/ext/verify-panel-criteria.mjs
 import http from "node:http";
@@ -135,23 +135,26 @@ try {
   p.on("console", (msg) => { if (msg.type() === "error") pageErrors.push("console: " + msg.text()); });
   await p.setViewport({ width: 1280, height: 800 });
   await p.goto("http://127.0.0.1:" + PORT + "/video/BVtest/", { waitUntil: "domcontentloaded" });
-  const root = () => document.getElementById("ai-watcher-verify-host").shadowRoot;
   const opened = await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verify"), { timeout: 30000 }).catch(() => false);
   check("浮层发起只读 peek（不自动开跑）", opened && !(await p.evaluate(() => window.__msgs.some((m) => m.type === "verifyStart"))));
   await sleep(1200);
   await p.screenshot({ path: SHOTS + "/" + TAG + "-closed.png" });
-  await p.evaluate(() => document.getElementById("ai-watcher-verify-host").shadowRoot.querySelector(".vp-pill").click());
+  await p.evaluate(() => {
+    const root = document.getElementById("ai-watcher-host").shadowRoot;
+    root.querySelector('[data-role="ball"]').click();
+    root.querySelector('[data-role="tabs"] [data-tab="verify"]').click();
+  });
   await sleep(400);
   // 展开三条断言的来源区与其中第一条的「依据与上下文」
   await p.evaluate(() => {
-    const shadow = document.getElementById("ai-watcher-verify-host").shadowRoot;
+    const shadow = document.getElementById("ai-watcher-host").shadowRoot;
     for (const node of shadow.querySelectorAll('.vp-claim [data-key="sources"]')) node.open = true;
     const scope = shadow.querySelector('.vp-claim [data-key="scope"]');
     if (scope) scope.open = true;
   });
   await sleep(400);
   const state = await p.evaluate(() => {
-    const shadow = document.getElementById("ai-watcher-verify-host").shadowRoot;
+    const shadow = document.getElementById("ai-watcher-host").shadowRoot;
     const claims = [...shadow.querySelectorAll(".vp-claim")];
     const groups = [...shadow.querySelectorAll(".vp-src-group")].map((node) => node.textContent);
     const why = [...shadow.querySelectorAll(".vp-src-why")].map((node) => node.textContent);
@@ -184,7 +187,7 @@ try {
   check("聚合档位与独立支持数照旧显示", state.badges.some((b) => b === "部分有出入") && state.badges.some((b) => b === "单一来源支持 · 待补证"), state.badges.join(" / "));
   check("文案不含定性词", !VERIFY.bannedWords.find((w) => state.text.includes(w)), state.text.slice(0, 40));
   const layout = await p.evaluate(() => {
-    const shadow = document.getElementById("ai-watcher-verify-host").shadowRoot;
+    const shadow = document.getElementById("ai-watcher-host").shadowRoot;
     const card = shadow.querySelector(".vp-card");
     const box = card.getBoundingClientRect();
     const row = shadow.querySelector(".vp-src-row");

@@ -118,8 +118,8 @@ try {
     if (/次推荐曝光/.test(drawer)) break;
   }
   await page.screenshot({ path: SHOTS + "/b3-drawer.png" });
-  const first = ["结论", "主题分布", "建议", "我的目标"];
-  check("抽屉首屏四块齐备（精简版结构）", first.every((k) => drawer.includes(k)), first.filter((k) => !drawer.includes(k)).join(",") || "all present");
+  const first = ["推荐观察", "内容核验", "用户设置", "我的目标"];
+  check("抽屉三页齐备，用户设置提供我的目标", first.every((k) => drawer.includes(k)), first.filter((k) => !drawer.includes(k)).join(",") || "all present");
   check("细节收进折叠区", /展开细节/.test(drawer) && /观察条件/.test(drawer), "含'展开细节'与'观察条件'");
   check("底部固定行展示推荐曝光数，细节保留数据模式", /次推荐曝光/.test(drawer) && /data_mode\s*real/.test(drawer), drawer.slice(0, 60));
 
@@ -151,7 +151,7 @@ try {
   check("标注队列已落定（等待上限 60s）", settled?.pending === 0, "pending=" + settled?.pending + " labeled=" + settled?.labeled + " unlabeled=" + settled?.unlabeled);
   // 抽屉开着会每 20s 自己拉一次 profile；并发两次 profile 必有一次是"先到先算"。
   // 关掉抽屉再验缓存，才是能重复的验证。
-  await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=ball]").click());
+  await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=close]").click());
   await sleep(1500);
   const before = (await api("/api/status")).ai;
   const prof2 = await api("/api/profile?days=7");

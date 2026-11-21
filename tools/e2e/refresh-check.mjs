@@ -11,7 +11,6 @@ const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
   extensionDir: EXT } = await setupE2E({ name: "refresh", defaultCdpPort: 9414 });
 const res = [];
 const check = (n, ok, d = "") => { res.push({ n, ok }); console.log((ok ? "PASS  " : "FAIL  ") + n + (d ? "  — " + d : "")); };
-const api = async (p) => (await fetch(BASE + p)).json();
 
 const srv = await startTestServer({ port: PORT, dataDir: DATA });
 let chrome = null, browser = null;
@@ -40,7 +39,11 @@ const inputState = () => page.evaluate(() => {
 });
 
 // A. 打字 + 等 25 秒（跨过旧 10s 与 20s 轮询）
-const editGoal = () => page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=edit-goal]").click());
+const editGoal = () => page.evaluate(() => {
+  const root = document.getElementById("ai-watcher-host").shadowRoot;
+  root.querySelector('[data-role="tabs"] [data-tab="settings"]').click();
+  root.querySelector("[data-role=edit-goal]").click();
+});
 await editGoal();
 const seq0 = await seq();
 await page.evaluate(() => { const sr = document.getElementById("ai-watcher-host").shadowRoot; sr.querySelector("[data-role=goal-input]").focus(); });
@@ -58,6 +61,7 @@ check("A 数据未变时未重绘", seq0 === seq1, "renderSeq " + seq0 + " -> " 
 await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector("[data-role=cancel-goal]").click());
 await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
+  sr.querySelector('[data-role="tabs"] [data-tab="profile"]').click();
   const d = sr.querySelector("details"); if (d) d.open = true;
   const panel = sr.querySelector("[data-role=profilePane]");
   if (panel) panel.scrollTop = 200;
@@ -68,11 +72,13 @@ const preB = await page.evaluate(() => {
   return { open: d ? d.open : null, scroll: panel ? panel.scrollTop : null };
 });
 const seqB0 = await seq();
-await fetch(BASE + "/api/ingest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-  session_id: "refresh-check", page_context: "home", url: "https://www.bilibili.com/", observed_at: Date.now(),
-  cards: [{ title: "刷新验收用新内容", url: "https://www.bilibili.com/video/BVrefresh1/", author: "验收UP", rank: 1, view_count: 1, duration_s: 60 }],
-  actions: [], page: null }) });
-await sleep(24000);
+const added = await fetch(BASE + "/api/ingest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+  session_id: "refresh-check", origin: "synthetic", page_context: "home", url: "https://www.bilibili.com/", observed_at: Date.now(),
+  cards: [{ title: "刷新验收用新内容", url: "https://www.bilibili.com/video/BVrefresh001/", author: "验收UP", rank: 1, view_count: 1, duration_s: 60 }],
+  actions: [], page: null }) }).then((response) => response.json());
+if (added.accepted?.exposures !== 1) throw new Error("刷新用的合成记录未入库：" + JSON.stringify(added));
+await page.waitForFunction((before) => Number(document.getElementById("ai-watcher-host").dataset.renderSeq) > before,
+  { timeout: 30000 }, seqB0).catch(() => {});
 const postB = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
   const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=profilePane]");
@@ -91,7 +97,6 @@ await page.keyboard.type("游戏引擎", { delay: 80 });
 const seqC0 = await seq();
 const clicked = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  sr.querySelector("[data-role=controls]").open = true;
   const btn = sr.querySelector("[data-role=refresh]");
   if (!btn) return false; btn.click(); return true;
 });
