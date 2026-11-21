@@ -1,7 +1,8 @@
 // 批量重核旧结论：把 source_policy_version 落后于当前策略的结论按轮重跑，并给出跑前后逐条对照。
 // 用法（DEEPSEEK_API_KEY 在环境里）：
 //   node tools/reverify-stale.mjs --data-dir <人工测试库目录> [--content <content_id 前缀>]... [--max-rounds 20]
-//                                  [--report <json>] [--markdown <md>] [--fetch-body]
+//                                  [--report <json>] [--markdown <md>] [--fetch-body] [--all]
+//   --all：不看策略版本，把选中的视频整体重跑一遍（用于整体体检）
 //   node tools/reverify-stale.mjs --from-report <json> --markdown <md>     # 只用已有报告重建表格，不重跑
 // 只读打开数据库做快照；写回仍走产品自己的 store/verifier。拒绝在仓库根的 data/ 上运行。
 import { DatabaseSync } from "node:sqlite";
@@ -20,6 +21,8 @@ const options = { contents: [], maxRounds: 20, fetchBody: false };
 for (let i = 0; i < args.length; i += 1) {
   const key = args[i];
   if (key === "--fetch-body") { options.fetchBody = true; continue; }
+  if (key === "--all") { options.all = true; continue; }
+  if (key === "--intro") { options.intro = args[i + 1]; i += 1; continue; }
   if (!["--data-dir", "--content", "--max-rounds", "--report", "--markdown", "--from-report"].includes(key)) throw new Error("未知参数：" + key);
   const value = args[i + 1];
   if (!value || value.startsWith("--")) throw new Error(key + " 缺值");
@@ -36,38 +39,56 @@ const clip = (value, max) => { const chars = [...String(value ?? "").replace(/\s
 const stanceOf = (s) => s.stance + (s.downgraded ? "/" + s.downgraded : "") + (s.basis ? "(" + s.basis + ")" : "") + (s.evidence === "web_body" ? "·正文" : "");
 const verdictOf = (v) => (v ? v.verdict + (v.reason ? " / " + v.reason : "") : "-");
 
-function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary }) {
-  const lines = ["# 旧结论批量重核：跑前 / 跑后逐条状态", "",
+function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intro = "" }) {
+  const lines = ["# 全库核验复跑：跑前 / 跑后逐条状态", "",
     "时间：" + at + "；策略版本 " + policyVersion + "；每轮最多 3 条断言；" + dbNote + "。",
-    "「状态」列：**已重核** = 这条结论已按新规则重算；**仍是旧记录** = 这一轮没排到（或超出轮次上限）。",
+    "「状态」列：**本次重核** = 这一趟按新规则重算；**已是当前规则** = 上一趟已重算过（无需再跑）；**仍是旧记录** = 没排到（或超出轮次上限）。",
+    "标签（只回述判定依据，不判断对错）：**multi_repost** 判「一致」但支持来源不足 2 个域名（转载存疑）· **derived** 比例由材料算出 · **partial** 有时点/排他说法被降级 · **identity** 靠对象归一/标题补对象 · **conflict** 材料间不一致 · **body** 用了网页正文 · **unavailable** 检索或判断不可用。",
     "已知限制：同一份通报被多家转载时仍按站点去重，独立来源数可能偏高——本表的「一致」档位也要按这条读。", "",
     "## 汇总", "", "| 项 | 数量 |", "| --- | ---: |",
-    "| 待重核结论 | " + summary.total + " |",
-    "| 已重核 | " + summary.revalidated + " |",
+    "| 复核结论 | " + summary.total + " |",
+    "| 本次重核 | " + summary.revalidated + " |",
+    "| 已是当前规则（上一趟重核） | " + (summary.already_current ?? 0) + " |",
     "| 仍是旧记录 | " + summary.still_old + " |",
     "| 新出现支持票 | " + summary.recovered_support + " |",
     "| 整句档位变化 | " + summary.verdict_changed + " |", "",
+    ...(intro ? [intro.trim(), ""] : []),
     "## 轮次记账", "",
     "| 视频 | 轮 | 状态 | 已核 | 剩余旧结论 | 耗时 |", "| --- | ---: | --- | ---: | ---: | ---: |"];
   for (const round of rounds) lines.push("| " + clip(round.title, 22) + " | " + round.round + " | " + (round.error ? "失败 " + round.error : round.status ?? "-") + " | " + (round.checked ?? "-") + " | " + round.remaining + " | " + round.elapsed_s + "s |");
   lines.push("", "## 逐条对照", "");
   for (const video of [...new Set(rows.map((row) => row.title))]) {
-    lines.push("### " + clip(video, 34), "", "| 断言 | 跑前 | 跑后 | 来源变化 | 状态 |", "| --- | --- | --- | --- | --- |");
+    lines.push("### " + clip(video, 34), "", "| 断言 | 跑前 | 跑后 | 来源变化 | 标签 | 状态 |", "| --- | --- | --- | --- | --- | --- |");
     for (const row of rows.filter((item) => item.title === video)) {
       const changes = row.srcDiff ?? row.sources ?? [];
-      lines.push("| " + clip(row.claim, 30) + " | " + verdictOf(row.before) + " | " + verdictOf(row.after) + " | " + (changes.join("；") || "无来源判定变化") + " | " + (row.changed ? "已重核" : "仍是旧记录") + " |");
+      const state = row.changed ? "本次重核" : row.after?.policy_version === policyVersion ? "已是当前规则" : "仍是旧记录";
+      lines.push("| " + clip(row.claim, 30) + " | " + verdictOf(row.before) + " | " + verdictOf(row.after) + " | " + (changes.join("；") || "无来源判定变化") + " | " + ((row.flags ?? []).join(" ") || "-") + " | " + state + " |");
     }
     lines.push("");
   }
   return lines.join("\n").replace(/\n+$/, "") + "\n";
 }
 
-function summarize(rows) {
+// 扫读标签：只把判定依据回述成短标签，不判断对错（对错留给人工）
+const FLAGS = [
+  ["multi_repost", (row) => row.after?.verdict === "consistent" && new Set((row.after?.sources ?? []).filter((s) => s.stance === "support").map((s) => (s.url ?? "").replace(/^https?:\/\/([^/]+).*$/, "$1"))).size < 2],
+  ["derived", (row) => (row.after?.sources ?? []).some((s) => s.basis === "derived_ratio")],
+  ["partial", (row) => (row.after?.sources ?? []).some((s) => s.downgraded === "partial_coverage")],
+  ["identity", (row) => (row.after?.sources ?? []).some((s) => ["cjk_number", "anchor_in_quote", "policy_specifier", "corroborated_case_name", "title"].includes(s.basis))],
+  ["conflict", (row) => (row.after?.sources ?? []).some((s) => s.downgraded === "evidence_conflict" || s.downgraded === "ratio_mismatch" || s.downgraded === "metric_mismatch")],
+  ["body", (row) => (row.after?.sources ?? []).some((s) => s.evidence === "web_body")],
+  ["unavailable", (row) => ["only_low_tier", "no_sources", "judge_unavailable", "search_unavailable", "engines_unresponsive"].includes(row.after?.reason)],
+];
+const flagsOf = (row) => FLAGS.filter(([, test]) => test(row)).map(([name]) => name);
+
+function summarize(rows, policyVersion = VERIFY.sourcePolicyVersion) {
   const count = (predicate) => rows.filter(predicate).length;
+  const current = (row) => row.after?.policy_version === policyVersion;
   return {
     total: rows.length,
     revalidated: count((row) => row.changed),
-    still_old: count((row) => !row.changed),
+    already_current: count((row) => !row.changed && current(row)),
+    still_old: count((row) => !row.changed && !current(row)),
     recovered_support: count((row) => row.changed && (row.after?.sources ?? []).some((s) => s.stance === "support") && !(row.before.sources ?? []).some((s) => s.stance === "support")),
     verdict_changed: count((row) => row.changed && (row.before.verdict !== row.after?.verdict || row.before.reason !== row.after?.reason)),
   };
@@ -77,10 +98,11 @@ function summarize(rows) {
 if (options.fromReport) {
   const report = JSON.parse(readFileSync(resolve(options.fromReport), "utf8"));
   const rows = report.rows ?? [];
-  const summary = summarize(rows);
+  const summary = summarize(rows, report.policy_version ?? VERIFY.sourcePolicyVersion);
   if (options.markdown) {
     mkdirSync(dirname(resolve(options.markdown)), { recursive: true });
-    writeFileSync(resolve(options.markdown), renderMarkdown({ at: report.at ?? new Date().toISOString(), policyVersion: report.policy_version ?? VERIFY.sourcePolicyVersion, dbNote: report.db ?? "-", rounds: report.rounds ?? [], rows, summary }));
+    const intro = options.intro ? readFileSync(resolve(options.intro), "utf8") : "";
+    writeFileSync(resolve(options.markdown), renderMarkdown({ at: report.at ?? new Date().toISOString(), policyVersion: report.policy_version ?? VERIFY.sourcePolicyVersion, dbNote: report.db ?? "-", rounds: report.rounds ?? [], rows, summary, intro }));
     console.log("对照：" + resolve(options.markdown));
   }
   console.log("汇总：" + JSON.stringify(summary));
@@ -113,8 +135,10 @@ function snapshot() {
 }
 
 const before = snapshot();
-const staleRows = [...before.values()].filter((entry) => entry.policy_version !== VERIFY.sourcePolicyVersion
-  && (!options.contents.length || options.contents.some((prefix) => entry.content_id.startsWith(prefix))));
+const selected = [...before.values()].filter((entry) => options.contents.length
+  ? options.contents.some((prefix) => entry.content_id.startsWith(prefix))
+  : options.all || entry.policy_version !== VERIFY.sourcePolicyVersion);
+const staleRows = options.all ? selected : selected.filter((entry) => entry.policy_version !== VERIFY.sourcePolicyVersion);
 const staleIds = [...new Set(staleRows.map((entry) => entry.content_id))];
 if (!staleIds.length) {
   console.log("没有需要重核的旧结论（策略版本 " + VERIFY.sourcePolicyVersion + "）。");
@@ -131,7 +155,9 @@ const store = createStore({ file: dbPath, profileId: "ai-watcher" });
 // 让"已处理字幕"与历史轮次不挡路：从全部已存字幕重新抽取；旧结论自身也会被 verifier 恢复成候选。
 const fresh = { ...store, getVerifyProgress: () => null, getDebug: (kind, id) => (kind === "verify_round" ? [] : store.getDebug(kind, id)) };
 const verifier = createVerifier({ store: fresh, ai, search, pageReader: options.fetchBody ? createPageReader() : null, now: () => Date.now() });
-const remainingFor = (contentId) => [...snapshot().values()].filter((entry) => entry.content_id === contentId && entry.policy_version !== VERIFY.sourcePolicyVersion).length;
+// 每一轮到底核了哪些断言：以轮次记录里的 results 为准（不靠策略版本推断，--all 时也能用）
+const doneKeys = new Set();
+const remainingFor = (contentId) => staleRows.filter((entry) => entry.content_id === contentId && !doneKeys.has(entry.content_id + "|" + entry.claim_text)).length;
 
 const rounds = [];
 for (const contentId of staleIds) {
@@ -144,10 +170,18 @@ for (const contentId of staleIds) {
     catch (e) { error = String(e?.message ?? e).slice(0, 200); }
     // verifier 的 peek 被屏蔽了，轮次状态从真实库里读
     const last = (store.getDebug?.("verify_round", contentId) ?? []).at(-1) ?? null;
+    const beforeDone = doneKeys.size;
+    for (const verdict of Array.isArray(last?.results) ? last.results : []) {
+      const text = verdict?.claim?.text;
+      if (typeof text === "string" && text) doneKeys.add(contentId + "|" + text);
+    }
+    const progressed = doneKeys.size > beforeDone;
     remaining = remainingFor(contentId);
     rounds.push({ content_id: contentId, title, round, status: last?.status ?? null, checked: last?.checked ?? null, body_fetch: last?.body_fetch ?? null, remaining, elapsed_s: Math.round((Date.now() - started) / 1000), error });
     console.log("  " + String(title ?? "").slice(0, 24) + " · 第 " + round + " 轮 → " + (error ? "失败 " + error : (last?.status ?? "-") + " · 已核 " + (last?.checked ?? "-")) + " · 剩 " + remaining + " 条");
     if (error) break;
+    // 这一轮没把任何一条旧结论变成新规则（抽取/选择每次抽到的句子不同）就停：继续跑只是空转。
+    if (!progressed) { console.log("    （本轮没有新完成的旧结论，停止该视频）"); break; }
   }
 }
 console.log("模型请求：" + JSON.stringify(ai.stats()));
@@ -155,7 +189,7 @@ console.log("模型请求：" + JSON.stringify(ai.stats()));
 const after = snapshot();
 const rows = staleRows.map((old) => {
   const now = after.get(old.content_id + "|" + old.claim_text) ?? null;
-  const changed = Boolean(now) && now.policy_version === VERIFY.sourcePolicyVersion;
+  const changed = doneKeys.has(old.content_id + "|" + old.claim_text) && Boolean(now);
   const srcDiff = [];
   for (const a of old.sources ?? []) {
     const b = (now?.sources ?? []).find((s) => s.url === a.url) ?? null;
@@ -163,9 +197,9 @@ const rows = staleRows.map((old) => {
     if (stanceOf(a) === stanceOf(b)) continue;
     srcDiff.push(clip(a.title, 14) + "：" + stanceOf(a) + " → " + stanceOf(b));
   }
-  return { title: old.title, claim: old.claim_text, changed, before: old, after: now, srcDiff };
+  return { title: old.title, claim: old.claim_text, changed, before: old, after: now, srcDiff, flags: flagsOf({ after: now }) };
 });
-const summary = summarize(rows);
+const summary = summarize(rows, VERIFY.sourcePolicyVersion);
 const at = new Date().toISOString();
 const dbNote = "数据目录 " + dbPath + (options.fetchBody ? "（正文补查开启）" : "（正文补查关闭）");
 console.log("汇总：" + JSON.stringify(summary));
@@ -177,6 +211,7 @@ if (options.report) {
 }
 if (options.markdown) {
   mkdirSync(dirname(resolve(options.markdown)), { recursive: true });
-  writeFileSync(resolve(options.markdown), renderMarkdown({ at, policyVersion: VERIFY.sourcePolicyVersion, dbNote, rounds, rows, summary }));
+  const intro = options.intro ? readFileSync(resolve(options.intro), "utf8") : "";
+  writeFileSync(resolve(options.markdown), renderMarkdown({ at, policyVersion: VERIFY.sourcePolicyVersion, dbNote, rounds, rows, summary, intro }));
   console.log("对照：" + resolve(options.markdown));
 }
