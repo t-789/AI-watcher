@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ROOT, setupE2E } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 
 const { port: PORT, profile: PROFILE, runDir: RUN } = await setupE2E({ name: "verify", defaultPort: 3791 });
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
@@ -17,7 +18,7 @@ try {
   console.error("缺少 puppeteer-core：mkdir -p ignore/temp/e2e-deps && cd ignore/temp/e2e-deps && npm i puppeteer-core");
   process.exit(2);
 }
-const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = findChrome();
 const OVERLAY = readFileSync(ROOT + "/extension/content/overlay.js", "utf8");
 // 想用未改动的旧浮层跑 Before 对照：git show HEAD:extension/content/verify-panel.js > ignore/temp/panel-before.js，再用 PANEL_PATH 指过去
 const PANEL = readFileSync(process.env.PANEL_PATH || ROOT + "/extension/content/verify-panel.js", "utf8");

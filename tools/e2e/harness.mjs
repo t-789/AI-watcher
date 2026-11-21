@@ -1,9 +1,10 @@
 // 真机验收共用隔离层：每次全新目录，扩展只连接测试端口，等待自己启动的进程。
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { copyFileSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { installExtension } from "../prepare-extension.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -23,21 +24,8 @@ export function assertPortAvailable(port) {
   });
 }
 
-export function copyTestExtension(extensionSource, extensionDir) {
-  const extractSource = join(extensionSource, "extract.js");
-  const extractDest = join(extensionDir, "extract.js");
-  // 单独复制链接目标，确保测试扩展中的 extract.js 是普通文件。
-  cpSync(extensionSource, extensionDir, {
-    recursive: true,
-    dereference: true,
-    filter: (source) => source !== extractSource,
-  });
-  if (lstatSync(extractDest, { throwIfNoEntry: false })?.isSymbolicLink()) unlinkSync(extractDest);
-  copyFileSync(extractSource, extractDest);
-}
-
 export function createTestWorkspace({ name, port, root = ROOT }) {
-  testPort(port);
+  port = testPort(port);
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error("测试名称只能含小写字母、数字和连字符");
   const parent = join(root, "ignore/temp");
   mkdirSync(parent, { recursive: true });
@@ -47,17 +35,7 @@ export function createTestWorkspace({ name, port, root = ROOT }) {
   const extensionDir = join(runDir, "extension");
   const shots = join(runDir, "shots");
   for (const dir of [dataDir, profile, shots]) mkdirSync(dir);
-  copyTestExtension(join(root, "extension"), extensionDir);
-  for (const file of ["background.js", "manifest.json"]) {
-    const path = join(extensionDir, file);
-    const source = readFileSync(path, "utf8");
-    if (!source.includes("127.0.0.1:3789")) throw new Error(file + " 的本地地址已改变，请更新测试扩展生成逻辑");
-    writeFileSync(path, source.replaceAll("127.0.0.1:3789", "127.0.0.1:" + port));
-  }
-  const manifestPath = join(extensionDir, "manifest.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  manifest.name += " · 测试 " + port;
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  installExtension(root, extensionDir, { port });
   return { port, base: "http://127.0.0.1:" + port, runDir, dataDir, profile, extensionDir, shots };
 }
 

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { ROOT, setupE2E } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 let puppeteer;
 try { puppeteer = require("puppeteer-core"); } catch { console.error("缺少已有可选依赖 puppeteer-core，未启动浏览器。"); process.exit(2); }
@@ -52,7 +53,7 @@ const server = createServer((req, res) => {
 let browser;
 try {
   await new Promise((resolve, reject) => { server.once("error", reject); server.listen(ws.port, "127.0.0.1", resolve); });
-  browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  browser = await puppeteer.launch({ headless: true, executablePath: findChrome(),
     userDataDir: ws.profile, args: ["--no-first-run", "--no-default-browser-check", "--disable-background-networking"] });
   const page = await browser.newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));

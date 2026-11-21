@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 try { require.resolve("puppeteer-core"); } catch {
@@ -12,7 +13,7 @@ try { require.resolve("puppeteer-core"); } catch {
   process.exit(2);
 }
 const puppeteer = require("puppeteer-core");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = findChrome();
 const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
   extensionDir: EXT, runDir: RUN } = await setupE2E({ name: "behavior", defaultCdpPort: 9413 });
 const api = async (p) => (await fetch(BASE + p)).json();

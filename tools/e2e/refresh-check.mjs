@@ -3,9 +3,10 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 const puppeteer = require("puppeteer-core");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = findChrome();
 const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
   extensionDir: EXT } = await setupE2E({ name: "refresh", defaultCdpPort: 9414 });
 const res = [];

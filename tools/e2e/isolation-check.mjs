@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { ROOT, setupE2E, startTestServer } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 const puppeteer = require("puppeteer-core");
@@ -14,7 +15,7 @@ try {
   // 仅测试副本增加扩展内页面，用真实 runtime 消息调用真实 background。
   writeFileSync(env.extensionDir + "/test.html", "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
   browser = await puppeteer.launch({
-    executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    executablePath: findChrome(),
     // Puppeteer 默认带 --disable-extensions，CDP 返回 id 也不代表扩展页面可用。
     enableExtensions: true,
     headless: "new", userDataDir: env.profile,

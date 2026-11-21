@@ -1,5 +1,12 @@
 # AI Watcher 交接说明
 
+## Windows 扩展安装与测试
+
+- `npm run prepare-extension` 生成 `dist/extension/`，直接从抽取源码复制模块，兼容 Windows 将符号链接检出为文本的情况。测试扩展的生成和原地升级使用相同的复制逻辑；升级保留原路径、端口、数据库和测试 profile。
+- 人工测试准备命令在 Windows 输出 PowerShell 写法。Chrome 启动脚本兼容 Windows 路径，并允许用 `CHROME_PATH` 覆盖浏览器位置。
+- 生成及更新扩展时先在临时目录复制校验，测试扩展的地址和权限设置一致后才替换旧目录。生成目录随源码刷新，已删除脚本不会留在副本中。Chrome 一键启动每次使用新个人资料，调试端口被占用时退出，只使用本次进程输出的调试地址。
+- 已在 Windows 验证生成的抽取模块可导入、测试扩展可原地升级，以及隔离服务的 `/api/status` 和 `/api/profile` 返回 200。Chrome/B 站页面仍待人工验证。
+
 ## 2026-11-21 中期展示前的核验调整
 
 - 立场缓存升至 `v17`，结论策略为 `2026-11-21d`。同比按证据明确标注的本期量和同比变化量还原上年同期值，再按字幕末位精度的两倍给容差。
@@ -367,7 +374,7 @@ zsh -c 'source ~/.zshrc; node tools/e2e/acceptance.mjs'
 
 **影响维护**
 
-1. **`extension/extract.js` 是软链接**指向 `src/adapters/bilibili/extract.js`（DOM 规则只有一份）。macOS/Linux 正常，Windows clone 会断链。
+1. **`extension/extract.js` 是软链接**指向 `src/adapters/bilibili/extract.js`。Git 可能将它检出为文本占位文件，Chrome 手动安装使用 `npm run prepare-extension` 生成的目录。
 2. **合成日志生成器已与目标解析解耦**：`generate.js` 自带冻结的目标向量。以后可以放心改目标算法，不会带偏 `fixtures/`（这个坑踩过一次，两个 determinism 测试红）。
 3. **`--seed` 会清空服务同款库**（默认行为，会打印清了多少条）；`--append` 才追加。演示库务必独立 `--data-dir`。
 4. **时钟（2026-11-16 更新）**：默认 `--clock real` 使用系统时间。演示显式指定 `--clock dataset`，冻结在启动时数据末尾 +1ms，包含半开窗口的最后一条记录；启动日志标 `(dataset, frozen)`。空库不能启用 dataset，需先在独立目录灌数据。冻结模式不适合持续采集。

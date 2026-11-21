@@ -60,13 +60,19 @@ test("必需文件存在", () => {
   return files.length + " 个";
 });
 
-test("extension/extract.js 与 src/adapters/bilibili/extract.js 是同一份（单一事实来源）", () => {
+test("抽取模块链接指向唯一源码，兼容 Git 的文本占位文件", () => {
   const link = path.join(ROOT, "extension/extract.js");
-  const target = fs.realpathSync(link);
-  const canonical = fs.realpathSync(path.join(ROOT, "src/adapters/bilibili/extract.js"));
-  assert(fs.readFileSync(target, "utf8") === read("src/adapters/bilibili/extract.js"), "两份内容不一致");
-  const kind = fs.lstatSync(link).isSymbolicLink() ? "symlink" : "同内容副本";
-  return kind + " → " + path.relative(ROOT, canonical);
+  const canonical = path.join(ROOT, "src/adapters/bilibili/extract.js");
+  if (fs.lstatSync(link).isSymbolicLink()) {
+    assert(fs.realpathSync(link) === fs.realpathSync(canonical), "符号链接目标不是抽取源码");
+    return "符号链接";
+  }
+  const content = fs.readFileSync(link, "utf8");
+  if (content.trim() === "../src/adapters/bilibili/extract.js") {
+    return "Git 文本占位文件，安装请使用 npm run prepare-extension";
+  }
+  assert(content === fs.readFileSync(canonical, "utf8"), "文件内容与抽取源码不一致");
+  return "同内容副本";
 });
 
 test("extract.js 在 node 里可 import 且顶层不访问 document", async () => {

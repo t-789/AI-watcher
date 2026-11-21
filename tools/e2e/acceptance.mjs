@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 
 // key 只从已配置的环境变量读，不读取 shell 配置文件。
 // AIWATCHER_NO_KEY=1 可强制 degraded，用来验降级路径。
@@ -22,7 +23,7 @@ try { require.resolve("puppeteer-core"); } catch {
   process.exit(2);
 }
 const puppeteer = require("puppeteer-core");
-const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = findChrome();
 const { port: PORT, cdpPort: CDP_PORT, base: BASE, dataDir: DATA, profile: PROFILE,
   extensionDir: EXT, shots: SHOTS, runDir: RUN } = await setupE2E({ name: "accept", defaultCdpPort: 9411 });
 const results = [];

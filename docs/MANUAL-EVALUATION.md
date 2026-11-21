@@ -65,6 +65,8 @@ node tools/prepare-test.mjs
 E2E_PORT=3795 node tools/prepare-test.mjs
 ```
 
+Windows PowerShell 先执行 `$env:E2E_PORT = '3795'`，再执行 `node tools/prepare-test.mjs`。生成的启动命令可直接在 PowerShell 中运行；扩展副本会自动包含可执行的抽取模块。
+
 执行工具打印的启动命令。终端应有 `port: 3790`、测试数据路径和 `(real)`。API key 需事先配置在当前终端环境变量中，**不要把 key 填入本记录**。事实核验需要 DeepSeek 和可用检索服务；无 key 的降级模式适合测采集/UI，不能用来评核验准确率。
 
 在 Chrome 新建测试个人资料，进入 `chrome://extensions`，打开开发者模式，点“加载已解压的扩展程序”，选择工具打印的**测试扩展目录**。确认其名字带“测试 3790”（或你选的端口）。本次测试窗口只装这一份 AI Watcher。

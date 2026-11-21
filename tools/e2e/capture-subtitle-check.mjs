@@ -4,6 +4,7 @@ import http from "node:http";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { ROOT, setupE2E } from "./harness.mjs";
+import { findChrome } from "../chrome-path.mjs";
 
 const run = await setupE2E({ name: "capture-subtitle", defaultPort: 3792 });
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
@@ -17,7 +18,7 @@ await new Promise((resolve) => server.listen(run.port, "127.0.0.1", resolve));
 let browser;
 try {
   browser = await puppeteer.launch({
-    executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    executablePath: findChrome(),
     headless: "new", userDataDir: run.profile, args: ["--no-first-run"],
   });
   const page = await browser.newPage();

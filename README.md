@@ -22,12 +22,16 @@ export DEEPSEEK_API_KEY=sk-xxxx          # 已在 ~/.zshrc 里 export 的话：z
 npm start
 
 # 2. 装扩展（二选一）
-#    手动（持久生效）：Chrome → chrome://extensions → 打开"开发者模式" → "加载已解压的扩展程序" → 选本仓库的 extension/ 目录
+#    手动（持久生效）：先生成可加载的目录
+npm run prepare-extension
+#    Chrome → chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 dist/extension/
 #    一键（每次自动装载，适合演示/自动化）：
 npm run chrome
 
 # 3. 打开 https://www.bilibili.com ，正常刷
 ```
+
+Windows PowerShell 中可用 `$env:DEEPSEEK_API_KEY = '你的 key'` 设置当前终端的环境变量；用 `npm.cmd start` 启动服务，另开一个终端运行 `npm.cmd run prepare-extension`。已加载源码目录 `extension/` 的 Windows 用户，请改为加载 `dist/extension/`，并停用同一 Chrome 个人资料中的旧扩展，避免重复采集。以后代码更新时重新运行生成命令，在 Chrome 重载扩展后刷新 B 站页面。
 
 刷几十秒后，右下角的球上会出现"已采集 N 条 + 当前最集中的主题"。**点球**打开抽屉。
 
@@ -83,7 +87,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 | `npm start` | 起本地服务（3789）+ 真实库 `data/` |
 | `npm run demo` | 灌合成回放数据到 `data-demo/` 并起服务（断网/无 key 可演示） |
 | `npm run replay` | 只跑回放：打印窗口、主题分布、熵、重复率、来源集中度、触发的提醒清单 |
-| `npm run chrome` | 用独立 profile 启动一个装好本扩展的 Chrome |
+| `npm run chrome` | 生成扩展副本，用全新未登录的 Chrome 个人资料启动并装载；可通过 `CHROME_PATH` 指定可执行文件 |
 | `npm test` | 全部单测（2026-11-16：382/382） |
 | `npm run check` | 单测 + 扩展静态检查（manifest / 单一事实来源 / fetch 只在 background） |
 | `npm run accept` | 真机端到端验收：装扩展 → 真 B 站 → 悬浮球/抽屉/画像 → 停机降级（需 puppeteer-core：`mkdir -p ignore/temp/e2e-deps && cd ignore/temp/e2e-deps && npm i puppeteer-core`，或 `npm i -D puppeteer-core`） |
@@ -92,7 +96,7 @@ npm run demo     # 把 fixtures/replay-14d.jsonl（14 天合成日志，680 条�
 
 服务端参数：`--port`、`--data-dir`、`--clock real|dataset`、`--replay`、`--seed`（配 `--replay`，灌进服务同款库）、`--append`、`--fixtures`。
 
-推送提交、打开或更新 PR 时，GitHub Actions 会在 Ubuntu 上用 Node.js 22 检查 JavaScript 语法，并运行 `npm run check`。项目源码由 Node.js 和 Chrome 直接加载，无需编译产物。检查结果可在仓库的 Actions 页面和 PR 的 Checks 页签中查看。[工作流配置](.github/workflows/ci.yml)
+推送提交、打开或更新 PR 时，GitHub Actions 会在 Ubuntu 上用 Node.js 22 检查 JavaScript 语法，并运行 `npm run check`。扩展准备命令只复制源码，无需编译或安装依赖。检查结果可在仓库的 Actions 页面和 PR 的 Checks 页签中查看。[工作流配置](.github/workflows/ci.yml)
 
 ### 隔离验收与人工评测
 
@@ -141,7 +145,7 @@ tools/              check-extension.mjs · e2e/acceptance.mjs
 7. **不做**：事件维度覆盖与互补参考推荐、平台评测报告、手机跨 App 监测（这些在规划书里是 P1/P2，见 `docs/MOBILE-PATH.md`）。
 8. **手动刷新会丢焦点**：抽屉"刷新"按钮重绘后输入框内容保留，但焦点不回到输入框（打字期间的自动重绘已被草稿保护挡住，不会发生）；可接受的残留。
 9. **agent 核验质量仍待正式评测**：`VERIFY_SEARCH_STRATEGY=agent` 实现了"规划 + 有界补查"。2026-11-18 新增 [70条模拟用例](fixtures/verify-eval/README.md)，初步比较了两策略的抽取与固定摘要立场；标签尚待人工复核，未测试真实检索与自然场景误报率。条数上限（每断言 2 次、每轮 6 次外部检索、120 秒期限）是待校准设计值。默认仍走 legacy，不要据此宣称核验率提高。对象护栏和漏核问题已完成工程修复，当前验证与边界见 [交接记录](docs/HANDOVER.md)；修复前证据见 [审核报告](docs/VERIFY-REVIEW-2026-11-18.md)。
-10. **符号链接**：`extension/extract.js` 是指向 `src/adapters/bilibili/extract.js` 的 symlink，macOS/Linux 正常，Windows 上 clone 会成为断链（需要把文件复制过去，或改构建步骤）。
+10. **扩展安装目录**：Git 在未启用符号链接的环境中会把 `extension/extract.js` 检出为文本占位文件。安装时使用 `npm run prepare-extension` 生成的 `dist/extension/`，其中的抽取模块直接复制自 `src/adapters/bilibili/extract.js`。
 11. **每日检索额度是本地成本闸门，不是平台限制**：默认博查 1000 次/天、本机 SearXNG 500 次/天（博查约 ¥0.036/次，1000 次 ≈ ¥36/天；研发期上调过，历史值是 100/50）。用完当天该服务商一律返回 `budget_exhausted`，核验会落成 `search_unavailable`——那是"没查成"，不是判定结论。查看当日用量：`node tools/search-budget.mjs <data-dir>`，或 `GET /api/status` 的 `search.budget`。研发/评测期想放开：启动时加 `SEARCH_DAILY_BUDGET=0`（0 = 不限，仍记账），改完需要重启服务。
 12. **来源匹配 2026-11-21 版仍缺真实对照**：对象身份（区域前缀/中文数字/政策限定名）、统计指标逐项绑定、时点不一致都已完成工程修复与单测回归（`tests/core/evidence-match.test.js`），并用 11/21 的 6 条现场来源做了逐例回放（`node tools/eval-evidence.mjs --stage A|B`）。但**原始模型引文没有落库**，回放输入是按已记录的 subject/立场与来源原文重建的引文，不是原始模型输出；A→B 只说明"判据从拒绝变成接受/继续拒绝"，不说明真实误报率下降。详见 [核验规范 §17](docs/VERIFY-SPEC.md) 与 [实测记录](docs/PLAN-VERIFY-EVIDENCE-RESULTS.md)。
 13. **正文补查是试验功能，默认关闭**：`VERIFY_FETCH_BODY=1` 才会匿名读取公开网页正文（每条断言最多 1 个来源、每轮最多 2 页）。只跑过固定合成页面与注入桩，**没有**真实网页成功率、耗时或收益数据；同源只算一票，摘要与正文矛盾时记 `evidence_conflict` 不给结论。第三方读取口径见 [COMPLIANCE §4bis](docs/COMPLIANCE.md)。

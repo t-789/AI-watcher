@@ -8,6 +8,7 @@
     "node": ">=22.5"
   },
   "scripts": {
+    "prepare-extension": "node tools/prepare-extension.mjs",
     "start": "node src/server/main.js",
     "demo": "node src/server/main.js --replay --seed --data-dir data-demo && node src/server/main.js --data-dir data-demo --clock dataset",
     "replay": "node src/server/main.js --replay",
