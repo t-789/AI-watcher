@@ -392,7 +392,12 @@ export function scopeMatch(text, raw) {
 // ---- 条件分项（地域/年份/指标/数值/单位）----
 // 计划第 2 步要求「分别绑定地域、年份、指标、数值及单位」。这里是纯登记：谁出现、谁缺席、谁疑似转写差异。
 const QUANTITY_RE = /(\d+(?:\.\d+)?)\s*(万|亿|‰|%|％|人|名|位|元|块|吨|公斤|千克|克|公里|千米|米|秒|分钟|小时|天|岁|台|辆|条|件|次|倍|个百分点)/g;
-const METRIC_NOUN_RE = /[\u4e00-\u9fff]{2,8}(?:人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价)/g;
+const COUNT_SUFFIX = /^\s*(公斤|千克|公里|千米|分钟|小时|对(?!比|照|应|于|象)|人|名|位|个|户|元|块|吨|克|米|秒|天|岁|台|辆|条|件|次)/;
+
+function displayedUnit(unit, after) {
+  return /^(?:万|亿)$/.test(unit) ? unit + (after.match(COUNT_SUFFIX)?.[1] ?? "") : unit;
+}
+const METRIC_NOUN_RE = /(?:结婚|离婚)登记|[\u4e00-\u9fff]{2,8}(?:人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价)/g;
 
 // 断言里带单位的数值（"954万"、"6.77‰"）：只有这类才算"统计资料"，硬件参数（mAh/Hz）走原路径。
 export function claimValues(claimText) {
@@ -444,8 +449,8 @@ function valueOccurrences(text, value) {
     const before = match.index > 0 ? hay[match.index - 1] : "";
     const after = hay[match.index + match[0].length] ?? "";
     if (before && /[0-9.]/.test(before)) continue; // 前面还是数字：954万 里的 54万
-    if (after && /[0-9]/.test(after)) continue; // 后面续数字：9540万 里的 954万
-    out.push({ index: match.index, length: match[0].length });
+    if (after && /[0-9万亿]/.test(after)) continue;
+    out.push({ index: match.index, unit: displayedUnit(value.unit, hay.slice(match.index + match[0].length)) });
   }
   return out;
 }
@@ -489,7 +494,7 @@ function scopeAnchorsOrIdentityRegion(anchors) {
 // 记成"支持这句，但这半句尚缺基数"（11/21 复核：图 2 的网易来源被误降成缺证据）。
 const DELTA_BEFORE = /(?:减少|增加|增长|下降|下跌|上升|回落|少了|多了|净增|净减)[^0-9]{0,4}$/;
 export function isComparisonDelta(claimText, value) {
-  const text = normaliseText(claimText).replace(/s+/g, "");
+  const text = normaliseText(claimText).replace(/\s+/g, "");
   const at = text.indexOf(value.raw);
   if (at <= 0) return false;
   return DELTA_BEFORE.test(text.slice(Math.max(0, at - 8), at));
@@ -498,42 +503,64 @@ export function isComparisonDelta(claimText, value) {
 // 同期降幅可以算：材料给出「本期 474.7 万对」和「减少 94.3 万对」时，16.6% 是算出来的，
 // 不该因为字面上没有 "16.6%" 就记成缺证据（11/21 复核：图 1 漏判）。
 const RATIO_UNITS = new Set(["%", "％", "‰"]);
-export function derivedRatio(quote, value) {
-  const hay = normaliseText(quote);
-  const entries = [...hay.matchAll(QUANTITY_RE)].filter((match) => !(match.index > 0 && /[0-9.]/.test(hay[match.index - 1])));
-  const target = (Number(value.number) / 100) * (value.unit === "‰" ? 0.1 : 1);
-  if (!Number.isFinite(target) || target <= 0) return null;
-  let computable = false;
-  for (const a of entries) {
-    for (const b of entries) {
-      if (a.index === b.index) continue;
-      if (a[2] !== b[2] || RATIO_UNITS.has(a[2])) continue; // 同单位、且不拿百分数再算
-      const x = Number(a[1]);
-      const y = Number(b[1]);
-      if (!Number.isFinite(x) || !Number.isFinite(y) || y <= 0) continue;
-      const candidates = [
-        { ratio: x / (x + y), note: x + a[2] + " ÷ (" + x + a[2] + "+" + y + b[2] + ")" },
-        { ratio: x / y, note: x + a[2] + " ÷ " + y + b[2] },
-        { ratio: x / Math.abs(y - x), note: x + a[2] + " ÷ (" + y + b[2] + "−" + x + a[2] + ")" },
-      ];
-      for (const candidate of candidates) {
-        if (!Number.isFinite(candidate.ratio) || candidate.ratio <= 0) continue;
-        computable = true;
-        if (Math.abs(candidate.ratio - target) <= Math.max(0.0005, target * 0.03)) {
-          return {
-            value: Math.round(candidate.ratio * 1000) / 10,
-            note: candidate.note + " = " + (candidate.ratio * 100).toFixed(1) + "%",
-            from: [x + a[2], y + b[2]],
-          };
-        }
-      }
+const CHANGE = "(减少|下降|下跌|降低|回落|少了?|增加|增长|上升|上涨|多了?)";
+const COMPARISON = new RegExp("(?:同比|较上年同期|较去年同期|比上年同期|比去年同期)\\s*" + CHANGE + "了?约?\\s*$");
+const DECREASE = /^(?:减|降|下|回|少)/;
+
+function derivedRatio(materials, value, claimText, keys) {
+  const claim = normaliseText(claimText).replace(/\s+/g, "");
+  const at = claim.indexOf(value.raw);
+  const direction = claim.slice(0, at).match(COMPARISON);
+  if (!direction) return null;
+  const decrease = DECREASE.test(direction[1]);
+  const target = Number(value.number);
+  const decimals = (value.number.split(".")[1] ?? "").length;
+  const tolerance = 2 * 10 ** -decimals;
+  const quantities = claimValues(claim).filter((item) => !RATIO_UNITS.has(item.unit));
+  const currentClaim = quantities.find((item) => !isComparisonDelta(claim, item));
+  const deltaClaim = quantities.find((item) => isComparisonDelta(claim, item));
+  for (const material of materials) {
+    const hay = normaliseText(material);
+    const amounts = [...hay.matchAll(QUANTITY_RE)];
+    const derived = [];
+    for (let i = 1; i < amounts.length; i += 1) {
+      const current = amounts[i - 1];
+      const delta = amounts[i];
+      if (RATIO_UNITS.has(current[2])) continue;
+      if (currentClaim && (Number(current[1]) !== Number(currentClaim.number) || current[2] !== currentClaim.unit)) continue;
+      if (deltaClaim && (Number(delta[1]) !== Number(deltaClaim.number) || delta[2] !== deltaClaim.unit)) continue;
+      const end = current.index + current[0].length;
+      const unit = displayedUnit(current[2], hay.slice(end));
+      if (unit !== displayedUnit(delta[2], hay.slice(delta.index + delta[0].length))) continue;
+      // 只取同一统计短语里的「本期数量 + 同比增减量」，禁止枚举碰巧算得上的两个数。
+      const between = hay.slice(end, delta.index).trim().slice(unit.length - current[2].length).trim();
+      const change = between.replace(/^[,，、\s]*/, "").match(COMPARISON);
+      if (!change || change.index !== 0) continue;
+      const prefix = clauseOf(hay, current.index).split(current[0])[0];
+      if (!keys.some((key) => prefix.includes(key) || prefix.includes(key.slice(0, 2)))) continue;
+      const changeAmount = Number(delta[1]);
+      const sourceDecrease = DECREASE.test(change[1]);
+      const base = Number(current[1]) + (sourceDecrease ? changeAmount : -changeAmount);
+      if (!Number.isFinite(base) || base <= 0) continue;
+      const exact = changeAmount / base * (value.unit === "‰" ? 1000 : 100);
+      const shown = exact.toFixed(Math.min(12, Math.max(decimals, 1)));
+      const from = [delta[1] + unit, current[1] + unit];
+      const op = sourceDecrease ? "+" : "−";
+      const note = from[0] + " ÷ (" + from[1] + op + from[0] + ") = " + shown + value.unit
+        + (Number(shown) === target ? "" : "（与字幕值的差在容差内）");
+      const matches = sourceDecrease === decrease && Math.abs(exact - target) <= tolerance + Number.EPSILON * Math.max(1, target, exact);
+      derived.push({ value: Number(shown), note, from, matches });
+    }
+    if (derived.length) {
+      if (derived.some((entry) => !entry.matches)) return { conflict: true };
+      const { value, note, from } = derived[0];
+      return { value, note, from };
     }
   }
-  // 材料能算出比例、但算出来不是这个数：这是"对不上"，不是"缺证据"。
-  return computable ? { conflict: true } : null;
+  return null;
 }
 
-export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support", diff = null, anchors = [] } = {}) {
+export function bindStatistic({ text, claimText, evidence = "", materials = [], subject = "", stance = "support", diff = null, anchors = [] } = {}) {
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
   const keys = metricKeysOf(subject, claimText);
@@ -556,28 +583,34 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "", st
     return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
   let derived = null;
+  let unitNote = null;
   const uncovered = [];
   let boundCount = 0;
   for (const value of values) {
+    if (RATIO_UNITS.has(value.unit)) {
+      const computed = derivedRatio([hay, ...materials], value, claimText, keys);
+      if (computed?.note) { derived = computed; continue; }
+      if (computed?.conflict) return { ok: false, reason: "ratio_mismatch" };
+    }
     const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
     if (!found.length) {
-      // 百分比可以由材料里的两个同口径数值算出来（同比降幅）
-      if (RATIO_UNITS.has(value.unit)) {
-        const computed = derivedRatio(hay, value);
-        if (computed?.note) { derived = computed; continue; }
-        if (computed?.conflict) return { ok: false, reason: "ratio_mismatch" };
-      }
       // 主体数值已经核上、只差一个"比去年少 N"的差值：记下缺哪半句，不推翻这条支持
       if (boundCount > 0 && isComparisonDelta(claimText, value)) { uncovered.push(value.raw); continue; }
       return { ok: false, reason: "scope_unknown" };
     }
     boundCount += 1;
     // 至少有一处出现是归属到断言自己的指标上的：挂在别的指标名下就是"对不上"。
-    const clean = found.some((occ) => !occ.near || keys.includes(occ.near.key));
-    if (!clean) return { ok: false, reason: "metric_mismatch" };
+    const clean = found.filter((occ) => !occ.near || keys.includes(occ.near.key));
+    if (!clean.length) return { ok: false, reason: "metric_mismatch" };
+    if (/^(?:万|亿)$/.test(value.unit)) {
+      const spoken = displayedUnit(value.unit, claimText.replace(/\s+/g, "").split(value.raw)[1] ?? "");
+      const named = clean.map((occ) => occ.unit).filter((unit) => unit !== value.unit);
+      if (named.length && !named.includes(spoken)) {
+        if (spoken !== value.unit) unitNote = "字幕单位为" + spoken + "，来源统计单位为" + named[0] + "，请对照原音";
+        else if (/人数/.test(claimText) && named[0] === value.unit + "对") unitNote ??= "来源统计单位为" + named[0];
+      }
+    }
   }
-  // 统计单位不同的提醒（字幕说「结婚人数」、来源说「结婚登记…万对」）
-  const unitNote = /万对/.test(pool) && /人数/.test(normaliseText(claimText)) ? "来源统计单位为万对" : null;
   return { ok: true, ...(derived ? { derived } : {}), ...(uncovered.length ? { uncovered } : {}), ...(unitNote ? { unitNote } : {}) };
 }
 
@@ -630,6 +663,8 @@ function transcriptionNear(text, token) {
   const hay = normaliseText(text);
   const needle = normaliseText(token);
   if (!/[\u3400-\u9fff]/.test(needle) || needle.length < 3) return null;
+  // 年份后的普通文字不是日期或报告版本的替代词，例如「2024年世」。
+  if (/^(?:19|20)\d{2}\s*年/.test(needle)) return null;
   if (stripQuantityModifier(hay).includes(stripQuantityModifier(needle))) return null;
   for (let i = 0; i + needle.length <= hay.length; i += 1) {
     const window = hay.slice(i, i + needle.length);
@@ -721,7 +756,7 @@ export function competingMentions(text, subject, anchors = []) {
 //   指标：统计资料要逐项绑定地域/年份/指标/数值/单位，数值不能挂到材料里的别的指标上；
 //   时点：断言讲"正在进行/将来"，来源讲"已完成"，只算覆盖了后来的结果（partial），不是支持；
 //   条件明确冲突（另一个年份、另一个地域）不算一致。
-export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", stance = "support", diff = null } = {}) {
+export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", materials = [], stance = "support", diff = null } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
@@ -756,7 +791,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     }
   }
 
-  const statistic = bindStatistic({ text, claimText, evidence, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
+  const statistic = bindStatistic({ text, claimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
   if (!statistic.ok) return { ok: false, reason: statistic.reason };
 
   let partial = false;

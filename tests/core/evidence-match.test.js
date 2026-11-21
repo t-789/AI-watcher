@@ -8,6 +8,11 @@ import {
 } from "../../src/core/claim-context.js";
 import { validateStances } from "../../src/server/ai.js";
 import { classifySource } from "../../src/core/verify-text.js";
+import { aggregateVerdict } from "../../src/core/verify.js";
+
+function aggregatedSource(source, result) {
+  return aggregateVerdict({ judged: [{ ...source, ...result }], now: 0 }).sources[0];
+}
 
 test("专名里的中文数字做有界归一：嫦娥六号=嫦娥6号、三代=3代，但一车一电不动", () => {
   assert.equal(normaliseNumerals("嫦娥六号"), "嫦娥6号");
@@ -233,11 +238,40 @@ test("同比降幅可以由材料里的两个同口径数值算出来（11/21 �
   })[0];
   assert.equal(out.stance, "support", "16.6% 能由 474.7 万与 94.3 万算出，不该记成缺证据");
   assert.equal(out.basis, "derived_ratio");
-  assert.match(out.derived.note, /94\.3万 ÷ \(94\.3万\+474\.7万\) = 16\.6%/);
+  assert.equal(out.derived.note, "94.3万对 ÷ (474.7万对+94.3万对) = 16.6%");
   assert.equal(out.unit_note, "来源统计单位为万对", "字幕说「人数」、来源说「万对」，要提示统计单位");
-  // 百分比算不出来时仍然记缺证据
-  const far = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: "2024年前三季度全国结婚登记474.7万对，同比减少94.3万对" }], [source], { anchors: [{ kind: "condition", quote: "3.1%" }], claimText: "2024年前三个季度 结婚人数是474.7万 同比下跌了3.1%" })[0];
-  assert.equal(far.stance, "irrelevant");
+  const card = classifySource(aggregatedSource(source, out), { claimText });
+  assert.ok(card.notes.includes(out.derived.note));
+  assert.ok(card.notes.includes(out.unit_note));
+  for (const [rate, expected] of [["16.4", "support"], ["16.2", "irrelevant"], ["16.8", "irrelevant"], ["19.9", "irrelevant"]]) {
+    // 模型仅引用本期值时，可由同一来源的摘要或标题补齐同比差值。
+    const result = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: "全国结婚登记474.7万对" }], [source], { claimText: claimText.replace("16.6", rate) })[0];
+    assert.equal(result.stance, expected, rate);
+    if (expected === "irrelevant") assert.equal(result.downgraded, "ratio_mismatch");
+    else assert.match(result.derived.note, /容差内/);
+  }
+  const unrelated = "全国结婚登记474.7万对，离婚登记94.3万对";
+  const result = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: unrelated }], [{ source_id: "s1", title: unrelated }], { claimText })[0];
+  assert.equal(result.stance, "irrelevant");
+  assert.equal(result.downgraded, "metric_mismatch");
+  const increase = "全国结婚登记120万对，同比增长20万对";
+  for (const [direction, expected] of [["增长", "support"], ["减少", "irrelevant"]]) {
+    const result = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: increase }], [{ source_id: "s1", title: increase }], {
+      claimText: "全国结婚登记120万对，同比" + direction + "20%",
+    })[0];
+    assert.equal(result.stance, expected);
+    if (expected === "support") assert.equal(result.derived.note, "20万对 ÷ (120万对−20万对) = 20.0%");
+  }
+});
+
+test("数字和量级一致时允许字幕单位误听，并在最终来源卡显示差异", () => {
+  const claimText = "2026年上半年 结婚登记327.5万吨 降幅7.46%";
+  const quote = "2026年上半年结婚登记327.5万对，降幅7.46%";
+  const source = { source_id: "s1", title: quote };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote }], [source], { claimText })[0];
+  assert.equal(out.stance, "support");
+  const card = classifySource(aggregatedSource(source, out), { claimText });
+  assert.ok(card.notes.includes("字幕单位为万吨，来源统计单位为万对，请对照原音"));
 });
 
 test("发布/预测方不是核对对象（11/21 复核：图 2）", () => {
@@ -254,7 +288,7 @@ test("发布/预测方不是核对对象（11/21 复核：图 2）", () => {
   // 主数值核得上、只差"比 2023 年少 20 万"的基数：记支持 + 缺哪半句，不是"缺证据"
   assert.deepEqual([out.stance, out.downgraded], ["support", undefined]);
   assert.deepEqual(out.uncovered, ["20万"]);
-  const card = classifySource({ source_id: "s1", title: source.title, snippet: source.snippet, site: "163.com", tier: 3, ...out }, { claimText });
+  const card = classifySource(aggregatedSource(source, out), { claimText });
   assert.equal(card.kind, "support");
   assert.ok(card.notes.some((note) => note.includes("尚缺比较基数")), "卡片要说清哪半句没核到：" + JSON.stringify(card.notes));
 });
@@ -271,6 +305,7 @@ test("数字不同不算「疑似转写差异」：20万 vs 882万、2024年版 
   const out = validateStances([{ source_id: "s1", stance: "irrelevant", missing: "number" }], [source], { anchors: [{ kind: "condition", quote: "20万" }, { kind: "condition", quote: "2024年版" }], claimText: "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万 比2023年还少了20万" })[0];
   const states = (out.scope?.components?.value ?? []).map((item) => item.state);
   assert.ok(states.every((state) => state !== "suspected_transcription"), "数字差异不是听错，不能提示疑似转写");
+  assert.deepEqual(scopeReport("联合国于2024年世界人口日发布报告", [{ kind: "condition", quote: "2024年版" }]).unknown, ["2024年版"]);
 });
 
 test("missing 只在与本题相关时采信，且不改变立场", () => {

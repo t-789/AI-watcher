@@ -62,6 +62,9 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     ...(s.relevant === true ? { relevant: true } : {}),
     ...(s.prior_stance ? { prior_stance: s.prior_stance } : {}),
     ...(s.summary_stance ? { summary_stance: s.summary_stance } : {}),
+    ...(s.derived?.note ? { derived: s.derived } : {}),
+    ...(s.unit_note ? { unit_note: s.unit_note } : {}),
+    ...(s.uncovered?.length ? { uncovered: s.uncovered } : {}),
   })).sort(byOrder);
   const relatedOut = (Array.isArray(related) ? related : []).map((s) => ({ title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null })).sort(byOrder);
 

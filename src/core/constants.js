@@ -109,7 +109,7 @@ export const TRANSCRIPT = {
 export const VERIFY = {
   // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
   // 2026-11-18e：案件名叠字漏字的有限佐证匹配；旧结论进入重核候选。
-  sourcePolicyVersion: "2026-11-21c", // 2026-11-21：来源匹配 v16（比较差只记缺基数、比例冲突记对不上、数值可含空白）
+  sourcePolicyVersion: "2026-11-21d", // 2026-11-21：同比基数、字幕单位提示和来源判据落库
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
