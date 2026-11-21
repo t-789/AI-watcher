@@ -7,7 +7,7 @@ import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 import { selectForJudgement } from "../core/sources.js";
 import { renderVerdict } from "../core/verify-text.js";
 import { locateParagraphs } from "../core/page-text.js";
-import { claimValues, metricKeysOf } from "../core/claim-context.js";
+import { claimValues, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
 import { FETCH, SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
@@ -190,7 +190,9 @@ export function createVerifier(deps = {}) {
       seen.add(text);
       out.push({ kind, quote: text, ...extra });
     };
-    if (claim?.context?.entity) push("entity", claim.context.entity);
+    // 发布/预测方（「联合国发布了…」）不是核对对象：把它当身份锚点会让"它预测的中国数据"
+    // 全被记成对象对不上（11/21 复核：图 2）。
+    if (claim?.context?.entity && !isPublisherEntity(claim.context.entity, claim.text)) push("entity", claim.context.entity);
     // legacy 断言的限定（年份/型号/单位/条件）也进比对：只保留硬锚点会让"另一个年份"完全看不见
     for (const qualifier of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) {
       const text = typeof qualifier === "string" ? qualifier.trim() : "";

@@ -228,7 +228,7 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v14"; // v13 + 反驳的数值/地域/年份归属校验（改校验必须升版本，旧缓存不得复用）
+const STANCE_PROMPT_VERSION = "v15"; // v14 + 分句优先的地域归属、可算比例、发布方不作对象、转写差异只认汉字差异
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -1132,7 +1132,7 @@ export function validateStances(rawStances, sources, options = {}) {
     // 条件（年份/单位/口径）只能分"出现/没出现"：缺失记 unknown，不自动认定一致。
     // 条件在"引文 + 来源标题 + 选中的正文段落"里定位：这三处都是这条来源自己的话
     // （可追溯的相邻上下文）。正文段落是定位到的证据跨度，地域/年份/数值本来就该在它里面。
-    const scope = scopeReport([quote, normaliseSpace(source.title), bodyText].filter(Boolean).join(" "), anchors);
+    const scope = scopeReport(quote, anchors, { context: [normaliseSpace(source.title), bodyText].filter(Boolean).join(" "), subject });
     const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
       ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
       : {};
@@ -1140,10 +1140,11 @@ export function validateStances(rawStances, sources, options = {}) {
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
     let basis = null;
+    let bound = null;
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      const bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null });
+      bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。
@@ -1173,6 +1174,8 @@ export function validateStances(rawStances, sources, options = {}) {
       ...(subjectValid ? { subject } : {}),
       ...(basis ? { basis } : {}),
       ...(evidenceType === "web_body" ? { evidence: evidenceType } : {}),
+      ...(bound?.derived ? { derived: bound.derived } : {}),
+      ...(bound?.unitNote ? { unit_note: bound.unitNote } : {}),
       ...scopeField,
     };
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();

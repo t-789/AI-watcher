@@ -34,6 +34,8 @@
     support_anchor: "对象锚点在引文里逐字对上",
     support_cjk_number: "数字写法不同但数值相同",
     support_policy: "来源用的是更完整的政策名称",
+    support_derived: "同比比例由来源的两个数值算得一致",
+    compare_base: "尚缺比较基数",
     contradict_number: "来源写的数字与这句不同",
     contradict_time: "来源写的是另一个时间",
     contradict_scope: "来源的范围与这句不同",
@@ -221,17 +223,35 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     return Number.isInteger(index) && index >= 0 ? "第 " + (index + 1) + " 段" : null;
   }
   // 缺证据的三种情形文案分开写：材料缺条件/数值、只覆盖后来的结果、摘要与正文互相矛盾
-  function scopeWhy(code, source, missing, notes) {
+  function compareBaseNote(claimText) {
+    const text = clip(String(claimText == null ? "" : claimText), 400);
+    const match = text.match(/比(?:上年|去年|前一年|(\d{4})年)/);
+    if (!match) return "";
+    return match[1] ? WHY.compare_base + "（" + match[1] + " 年）" : WHY.compare_base;
+  }
+
+  // 来源算出来的比例与统计单位：只回述原文，不做推断
+  function derivedNotes(source) {
+    const out = [];
+    const note = String(source && source.derived && source.derived.note ? source.derived.note : "").replace(/\s+/g, " ").trim();
+    if (note) out.push(clip(note));
+    const unit = String(source && source.unit_note ? source.unit_note : "").replace(/\s+/g, " ").trim();
+    if (unit) out.push(clip(unit));
+    return out.slice(0, 2);
+  }
+
+  function scopeWhy(code, source, missing, notes, claimText) {
     if (code === "partial_coverage") return WHY.partial_coverage;
     if (code === "evidence_conflict") {
       const stance = SHORT_STANCE[flatText(source && source.summary_stance) || flatText(source && source.prior_stance)] || "";
       return WHY.evidence_conflict + (stance ? "（摘要原判" + stance + "）" : "");
     }
     const unknown = notes.length ? "" : quoteList(source && source.scope && source.scope.unknown);
-    return WHY.scope_unknown + (unknown ? "（" + unknown + "）" : "") + (missing ? "（缺：" + missing + "）" : "");
+    const base = compareBaseNote(claimText);
+    return WHY.scope_unknown + (unknown ? "（" + unknown + "）" : "") + (base ? "；" + base : "") + (missing ? "（缺：" + missing + "）" : "");
   }
   // 逐条来源的判定：只用服务端已存的字段，不推测、不发请求（口径见 docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.2）
-  function classifySource(source, entity) {
+  function classifySource(source, entity, claimText) {
     const code = flatText(source && source.downgraded);
     const scope = source && source.scope && typeof source.scope === "object" ? source.scope : null;
     const mismatched = scope && Array.isArray(scope.mismatched) ? scope.mismatched.filter((item) => flatText(item)) : [];
@@ -240,7 +260,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     const missing = missingOf(source && source.missing);
     const base = {
       code: code || null, evidence, evidenceLabel: evidence === "web_body" ? WHY.web_body : null,
-      paragraph: paragraphOf(source), missing: missing || null, notes: transcriptionNotes(source), why: null, material: materialOf(source),
+      paragraph: paragraphOf(source), missing: missing || null, notes: [...transcriptionNotes(source), ...derivedNotes(source)], why: null, material: materialOf(source),
     };
     const subject = flatText(source && source.subject);
     const anchor = flatText(entity);
@@ -252,6 +272,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       else if (basis === "anchor_in_quote") why = WHY.support_anchor;
       else if (basis === "cjk_number") why = WHY.support_cjk_number;
       else if (basis === "policy_specifier") why = WHY.support_policy;
+      else if (basis === "derived_ratio") why = WHY.support_derived;
       return { ...base, kind: "support", label: SOURCE_CLASS.support, why: clip(why) };
     }
     if (source && source.stance === "contradict" && !code) {
@@ -271,15 +292,15 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
     }
     // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
     if (!code && mismatched.length) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : "")) };
-    if (SCOPE_CODES.includes(code)) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy(code, source, base.missing, base.notes)) };
-    if (!mismatched.length && unknown.length) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes)) };
+    if (SCOPE_CODES.includes(code)) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy(code, source, base.missing, base.notes, claimText)) };
+    if (!mismatched.length && unknown.length) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes, claimText)) };
     // 代码自己核过这条来源在讲本题（relevant），只是模型没给降级码：仍是缺对应证据，不是材料不足
-    if (source && source.relevant === true) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes)) };
+    if (source && source.relevant === true) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy("scope_unknown", source, base.missing, base.notes, claimText)) };
     // 以上都不成立：模型只给了笼统的「无关」，或旧记录没有判据字段——只显示材料，不猜原因
     return { ...base, kind: "insufficient", label: SOURCE_CLASS.insufficient };
   }
-  function groupSources(sources, entity) {
-    const all = (Array.isArray(sources) ? sources : []).map((source) => ({ source, criteria: classifySource(source, entity) }));
+  function groupSources(sources, entity, claimText) {
+    const all = (Array.isArray(sources) ? sources : []).map((source) => ({ source, criteria: classifySource(source, entity, claimText) }));
     return SOURCE_CLASS_ORDER.map((kind) => ({ kind, label: SOURCE_CLASS[kind], entries: all.filter((entry) => entry.criteria.kind === kind) }))
       .filter((group) => group.entries.length);
   }
@@ -703,7 +724,7 @@ summary { cursor: pointer; color: #53637d; font-size: 11px; }
       const evidence = detailsSection("查看来源（" + sources.length + " 条比对 · " + related.length + " 条相关）", "sources");
       const list = h("div", "vp-src");
       // 按四类分组：一组之内全是同一个判定；只有一组时不加分组标题，避免标题比内容多
-      const groups = groupSources(sources, claim.context && claim.context.entity);
+      const groups = groupSources(sources, claim.context && claim.context.entity, claim.text);
       for (const group of groups) {
         if (groups.length > 1) list.appendChild(h("div", "vp-src-group", group.label + " · " + group.entries.length + " 条"));
         for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));

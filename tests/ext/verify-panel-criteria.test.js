@@ -43,7 +43,7 @@ test("浮层的降级码与分组顺序与服务端真源一致", () => {
   assert.ok(order, "浮层缺少 SOURCE_CLASS_ORDER");
   assert.deepEqual([...order[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]), [...SOURCE_CLASS_ORDER]);
   // 顺序断言用 kind 判断，浮层里不能只按 stance 二分
-  assert.ok(/data-class/.test(PANEL) && /function classifySource\(source, entity\)/.test(PANEL), "浮层未按四类标注来源");
+  assert.ok(/data-class/.test(PANEL) && /function classifySource\(source, entity/.test(PANEL), "浮层未按四类标注来源");
 });
 
 test("浮层只读服务端字段：不自己发外部请求、也不替用户点平台按钮", () => {

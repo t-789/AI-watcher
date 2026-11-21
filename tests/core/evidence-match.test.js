@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   blockingConditionMissing, bindQuote, bindStatistic, claimValues, metricKeysOf, normaliseNumerals,
-  sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf,
+  sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf, isPublisherEntity,
 } from "../../src/core/claim-context.js";
 import { validateStances } from "../../src/server/ai.js";
 
@@ -221,6 +221,49 @@ test("排他性说法（未被触及/首次/唯一）在材料里没有对应说
   const firstMarker = { source_id: "s1", title: "嫦娥六号实现世界首次月球背面采样返回", snippet: "嫦娥六号实现世界首次月球背面采样返回。" };
   const out = validateStances([{ source_id: "s1", stance: "support", subject: "嫦娥六号", quote: "嫦娥六号实现世界首次月球背面采样返回" }], [firstMarker], { anchors, claimText: "嫦娥六号成为第一个从月球背面返回样本的探测器" })[0];
   assert.equal(out.stance, "support");
+});
+
+test("同比降幅可以由材料里的两个同口径数值算出来（11/21 复核：图 1 漏判）", () => {
+  const claimText = "2024年前三个季度 结婚人数是474.7万 对比去年少了94.3万对 同比下跌了16.6%";
+  const source = { source_id: "s1", title: "今年前三季度中国结婚登记474.7万对 同比减少94.3万对", snippet: "民政部数据显示，2024年前三季度全国结婚登记474.7万对，同比减少94.3万对。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: "2024年前三季度全国结婚登记474.7万对，同比减少94.3万对" }], [source], {
+    anchors: [{ kind: "year", quote: "2024年" }, { kind: "condition", quote: "474.7万" }, { kind: "condition", quote: "16.6%" }],
+    claimText,
+  })[0];
+  assert.equal(out.stance, "support", "16.6% 能由 474.7 万与 94.3 万算出，不该记成缺证据");
+  assert.equal(out.basis, "derived_ratio");
+  assert.match(out.derived.note, /94\.3万 ÷ \(94\.3万\+474\.7万\) = 16\.6%/);
+  assert.equal(out.unit_note, "来源统计单位为万对", "字幕说「人数」、来源说「万对」，要提示统计单位");
+  // 百分比算不出来时仍然记缺证据
+  const far = validateStances([{ source_id: "s1", stance: "support", subject: "结婚登记", quote: "2024年前三季度全国结婚登记474.7万对，同比减少94.3万对" }], [source], { anchors: [{ kind: "condition", quote: "3.1%" }], claimText: "2024年前三个季度 结婚人数是474.7万 同比下跌了3.1%" })[0];
+  assert.equal(far.stance, "irrelevant");
+});
+
+test("发布/预测方不是核对对象（11/21 复核：图 2）", () => {
+  assert.equal(isPublisherEntity("联合国", "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万"), true);
+  assert.equal(isPublisherEntity("荣耀WIN2", "荣耀WIN2用上了12070mAh电池"), false);
+  // 去掉发布方锚点后，来源不再被判成"对象对不上"，而是缺比较基数
+  const source = { source_id: "s1", title: "联合国预计中国 2024 年出生人口为 882 万", snippet: "联合国《世界人口展望 2024 版》中方案预计中国 2024 年出生人口为 882 万人。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "中国", quote: "中国 2024 年出生人口为 882 万人" }], [source], {
+    anchors: [{ kind: "year", quote: "2024年" }, { kind: "condition", quote: "882万" }, { kind: "condition", quote: "20万" }],
+    claimText: "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万 比2023年还少了20万",
+  })[0];
+  assert.notEqual(out.downgraded, "subject_mismatch");
+  assert.deepEqual([out.stance, out.downgraded], ["irrelevant", "scope_unknown"], "缺的是 2023 年比较基数");
+});
+
+test("引文里的国家优先于标题：引文写韩国时不能给「中国」投支持票", () => {
+  const source = { source_id: "s1", title: "中韩出生人口对照：中国954万、韩国24万", snippet: "2024年中国出生人口954万人，2024年韩国出生人口为954万人。" };
+  const out = validateStances([{ source_id: "s1", stance: "support", subject: "出生人口", quote: "2024年韩国出生人口为954万人" }], [source], { anchors: [{ kind: "entity", quote: "中国" }, { kind: "year", quote: "2024年" }], claimText: "2024年中国出生人口为954万人" })[0];
+  assert.equal(out.downgraded, "condition_mismatch", "数值所在分句已写明韩国 → 以分句为准");
+  assert.equal(out.stance, "irrelevant");
+});
+
+test("数字不同不算「疑似转写差异」：20万 vs 882万、2024年版 vs 2024年7", () => {
+  const source = { source_id: "s1", title: "联合国预计中国 2024 年出生人口为 882 万", snippet: "联合国预计中国 2024 年出生人口为 882 万人。" };
+  const out = validateStances([{ source_id: "s1", stance: "irrelevant", missing: "number" }], [source], { anchors: [{ kind: "condition", quote: "20万" }, { kind: "condition", quote: "2024年版" }], claimText: "联合国发布了世界人口展望 2024年版预测 中国2024年的出生人口是882万 比2023年还少了20万" })[0];
+  const states = (out.scope?.components?.value ?? []).map((item) => item.state);
+  assert.ok(states.every((state) => state !== "suspected_transcription"), "数字差异不是听错，不能提示疑似转写");
 });
 
 test("missing 只在与本题相关时采信，且不改变立场", () => {

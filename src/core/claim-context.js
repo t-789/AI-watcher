@@ -26,6 +26,20 @@ export function isYearLike(value) {
   return YEAR_RE.test(normaliseText(value));
 }
 
+// 发布/预测方不是核对对象：「联合国发布了世界人口展望…」里的联合国是**谁在说**，
+// 对象是它预测的那个国家与指标。只认紧跟在名字后面的发布类动词。
+const PUBLISHER_VERB = /^(?:发布|公布|表示|预计|预测|宣称|报道|通报|指出|称)/;
+export function isPublisherEntity(entity, claimText) {
+  const name = normaliseText(entity);
+  const text = normaliseText(claimText);
+  if (!name || !text) return false;
+  for (const mention of findMentions(text, name)) {
+    const after = text.slice(mention.end).replace(/^[\s的：:，,]+/, "");
+    if (PUBLISHER_VERB.test(after)) return true;
+  }
+  return false;
+}
+
 // 一个锚点是"对象"还是"条件"：模型给的 kind 优先；只有字符串时按形状推断（四位年份不是对象）。
 export function anchorRole(anchor) {
   const kind = anchor && typeof anchor === "object" ? String(anchor.kind ?? "").trim() : "";
@@ -94,16 +108,34 @@ function regionTokensIn(text) {
   return REGION_ENTRIES.filter(({ alias }) => hasMention(hay, alias))
     .map(({ region, alias }) => ({ region, alias, weak: WEAK_REGION_ALIASES.has(alias) }));
 }
-// 本国有明确名字 → matched；只有别国 → mismatched；只有弱别名 → matched；都没有 → unknown。
-function resolveRegion(claimRegion, text, context = "") {
-  const pool = [...regionTokensIn(text), ...regionTokensIn(context)]
-    .filter((token) => !(claimRegion === "中国" && SUB_REGIONS.has(token.region)));
+function verdictForRegion(claimRegion, pool) {
   const strong = pool.filter((token) => !token.weak);
   if (strong.some((token) => token.region === claimRegion)) return { state: "matched" };
   const rival = strong.find((token) => token.region !== claimRegion);
   if (rival) return { state: "mismatched", near: rival.alias };
   if (pool.some((token) => token.region === claimRegion)) return { state: "matched" };
   return { state: "unknown" };
+}
+
+// 本国有明确名字 → matched；只有别国 → mismatched；只有弱别名 → matched；都没有 → unknown。
+// **分句优先**：数值/对象所在的分句已经点名国家时，以那一句为准——引文写韩国、标题写中国，
+// 不能因为标题里出现过中国就给"韩国出生人口"投支持票。
+function resolveRegion(claimRegion, text, context = "", subject = "") {
+  const hay = normaliseText(text);
+  const keep = (token) => !(claimRegion === "中国" && SUB_REGIONS.has(token.region));
+  const inText = regionTokensIn(hay).filter(keep);
+  const inContext = regionTokensIn(context).filter(keep);
+  // 「全国」不锁定国家：材料里只有一个具体国家时继承它，否则按断言自己的国家看。
+  const strong = [...inText, ...inContext].filter((token) => !token.weak);
+  const inherit = strong.length && strong.every((token) => token.region === strong[0].region) ? strong[0].region : claimRegion;
+  const resolve = (tokens) => tokens.map((token) => (token.weak ? { ...token, region: inherit } : token));
+  const mention = subject ? findMentions(hay, subject)[0] : null;
+  if (mention) {
+    const clause = resolve(regionTokensIn(clauseOf(hay, mention.index)).filter(keep));
+    if (clause.length) return verdictForRegion(claimRegion, clause);
+  }
+  if (inText.length) return verdictForRegion(claimRegion, resolve([...inText, ...inContext]));
+  return verdictForRegion(claimRegion, resolve(inContext));
 }
 
 export function regionOf(value) {
@@ -454,6 +486,41 @@ function scopeAnchorsOrIdentityRegion(anchors) {
   return null;
 }
 
+// 同期降幅可以算：材料给出「本期 474.7 万对」和「减少 94.3 万对」时，16.6% 是算出来的，
+// 不该因为字面上没有 "16.6%" 就记成缺证据（11/21 复核：图 1 漏判）。
+const RATIO_UNITS = new Set(["%", "％", "‰"]);
+export function derivedRatio(quote, value) {
+  const hay = normaliseText(quote);
+  const entries = [...hay.matchAll(QUANTITY_RE)].filter((match) => !(match.index > 0 && /[0-9.]/.test(hay[match.index - 1])));
+  const target = (Number(value.number) / 100) * (value.unit === "‰" ? 0.1 : 1);
+  if (!Number.isFinite(target) || target <= 0) return null;
+  for (const a of entries) {
+    for (const b of entries) {
+      if (a.index === b.index) continue;
+      if (a[2] !== b[2] || RATIO_UNITS.has(a[2])) continue; // 同单位、且不拿百分数再算
+      const x = Number(a[1]);
+      const y = Number(b[1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || y <= 0) continue;
+      const candidates = [
+        { ratio: x / (x + y), note: x + a[2] + " ÷ (" + x + a[2] + "+" + y + b[2] + ")" },
+        { ratio: x / y, note: x + a[2] + " ÷ " + y + b[2] },
+        { ratio: x / Math.abs(y - x), note: x + a[2] + " ÷ (" + y + b[2] + "−" + x + a[2] + ")" },
+      ];
+      for (const candidate of candidates) {
+        if (!Number.isFinite(candidate.ratio) || candidate.ratio <= 0) continue;
+        if (Math.abs(candidate.ratio - target) <= Math.max(0.0005, target * 0.03)) {
+          return {
+            value: Math.round(candidate.ratio * 1000) / 10,
+            note: candidate.note + " = " + (candidate.ratio * 100).toFixed(1) + "%",
+            from: [x + a[2], y + b[2]],
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 export function bindStatistic({ text, claimText, evidence = "", subject = "", stance = "support", diff = null, anchors = [] } = {}) {
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
@@ -461,7 +528,9 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "", st
   if (!keys.length) return { ok: true };
   const hay = normaliseText(text);
   const pool = normaliseText(evidence) || hay;
-  if (!keys.some((key) => hasMention(hay, key) || hasMention(pool, key)) && !hasMention(pool, subject)) {
+  // 指标是否出现：整体命中，或至少共享前两个字（「结婚人数」与「结婚登记…万对」是同一指标族）。
+  const metricSeen = (text) => keys.some((key) => hasMention(text, key) || (key.length >= 3 && hasMention(text, key.slice(0, 2))));
+  if (!metricSeen(hay) && !metricSeen(pool) && !hasMention(pool, subject)) {
     return { ok: false, reason: "metric_mismatch" };
   }
   // 反驳：断言里的数值本来就不该出现在材料里，但必须有**同对象、同年、同指标、同单位**的另一个数值，
@@ -474,14 +543,24 @@ export function bindStatistic({ text, claimText, evidence = "", subject = "", st
     const present = values.every((value) => valueOccurrences(pool, value).length > 0);
     return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
+  let derived = null;
   for (const value of values) {
     const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
-    if (!found.length) return { ok: false, reason: "scope_unknown" };
+    if (!found.length) {
+      // 百分比可以由材料里的两个同口径数值算出来（同比降幅）
+      if (RATIO_UNITS.has(value.unit)) {
+        const computed = derivedRatio(hay, value);
+        if (computed) { derived = computed; continue; }
+      }
+      return { ok: false, reason: "scope_unknown" };
+    }
     // 至少有一处出现是归属到断言自己的指标上的：挂在别的指标名下就是"对不上"。
     const clean = found.some((occ) => !occ.near || keys.includes(occ.near.key));
     if (!clean) return { ok: false, reason: "metric_mismatch" };
   }
-  return { ok: true };
+  // 统计单位不同的提醒（字幕说「结婚人数」、来源说「结婚登记…万对」）
+  const unitNote = /万对/.test(pool) && /人数/.test(normaliseText(claimText)) ? "来源统计单位为万对" : null;
+  return { ok: true, ...(derived ? { derived } : {}), ...(unitNote ? { unitNote } : {}) };
 }
 
 // ---- 时点与状态：报道当时的进行态 vs 后来完成的结果，不是同一件事 ----
@@ -538,8 +617,14 @@ function transcriptionNear(text, token) {
     const window = hay.slice(i, i + needle.length);
     if (window === needle) continue;
     let diff = 0;
-    for (let j = 0; j < needle.length; j += 1) if (window[j] !== needle[j]) diff += 1;
-    if (diff === 1 && /[\u3400-\u9fff]/.test(window)) return window;
+    let cjkPair = true;
+    for (let j = 0; j < needle.length; j += 1) {
+      if (window[j] === needle[j]) continue;
+      diff += 1;
+      // 只有"两个汉字写法不同"才像转写差异；数字/单位不同是另一个值，不能提示成听错。
+      if (!/[\u3400-\u9fff]/.test(window[j]) || !/[\u3400-\u9fff]/.test(needle[j])) cjkPair = false;
+    }
+    if (diff === 1 && cjkPair) return window;
   }
   return null;
 }
@@ -554,8 +639,10 @@ export function isValueLike(token) {
 
 export function scopeReport(text, raw, options = {}) {
   const hay = normaliseText(text);
+  // 年份可以来自来源自己的标题（"2024年出生人口数据公布"），地域则按分句/引文优先。
+  const yearHay = normaliseText([hay, options.context].filter(Boolean).join(" "));
   const components = { region: [], year: [], unit: [], value: [], condition: [] };
-  const years = yearsIn(hay);
+  const years = yearsIn(yearHay);
   for (const anchor of scopeAnchors(raw)) {
     const bucket = isYearLike(anchor.quote) ? "year" : (isValueLike(anchor.quote) ? "value" : "unit");
     if (hasMention(hay, anchor.quote)) components[bucket].push({ quote: anchor.quote, state: "matched" });
@@ -569,7 +656,7 @@ export function scopeReport(text, raw, options = {}) {
   for (const anchor of identityAnchors(raw)) {
     const split = splitRegion(anchor.quote);
     if (!split.region) continue;
-    const resolved = resolveRegion(split.region, hay, options.context ?? "");
+    const resolved = resolveRegion(split.region, hay, options.context ?? "", options.subject ?? "");
     components.region.push({ quote: split.region, ...resolved });
   }
   const matched = [];
@@ -623,8 +710,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   if (!subjectText) return { ok: false, reason: "quote_subject_mismatch" };
   const raw = Array.isArray(anchors) ? anchors : [];
   // 条件的"可追溯相邻上下文"= 引文 + 来源标题（都是这条来源自己写的字），不含整段摘要。
-  const reportText = normaliseText(title) ? text + " " + normaliseText(title) : text;
-  const report = scopeReport(reportText, raw);
+  const report = scopeReport(text, raw, { context: normaliseText(title), subject: subjectText });
   if (report.mismatched.length) return { ok: false, reason: "condition_mismatch" };
 
   // 区域前缀从身份锚点里拆出去：地域是条件，「中国嫦娥6号」的对象是「嫦娥6号」。
@@ -682,7 +768,14 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   // 排他性说法（未被触及/首次/唯一…）在材料里没有对应说法：只覆盖了对象，不足以算支持。
   if (exclusiveClaimUnbacked(claimText, text, { subject: subjectText, anchors: identity })) partial = true;
 
-  return { ok: true, reason: null, ...(basis ? { basis } : {}), ...(partial ? { partial: true } : {}) };
+  if (statistic.derived) basis = basis ?? "derived_ratio";
+  return {
+    ok: true, reason: null,
+    ...(basis ? { basis } : {}),
+    ...(partial ? { partial: true } : {}),
+    ...(statistic.derived ? { derived: statistic.derived } : {}),
+    ...(statistic.unitNote ? { unitNote: statistic.unitNote } : {}),
+  };
 }
 
 // 支持的额外门槛。沿用旧口径：材料里"完全没提"只记 unknown，不反向清票（真机：来源参数页

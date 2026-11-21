@@ -9,7 +9,7 @@
 - 基线工具：`tools/freeze-evidence.mjs`（重跑冻结）、`tools/eval-evidence.mjs --stage A|B|C`（现行规则 / 修复后 / 固定页面正文补查逐例回放）、`tools/round-report.mjs <data-dir>`（只读打印最近几轮核验记账，含正文补查 pages/ok_pages/changed/items 与段落号）；用例 `fixtures/verify-eval/evidence-2026-11-21/`；标注工作表 `docs/ANNOTATION-WORKSHEET-2026-11-21.md`（第二标注者判定列留空）。
 - `--stage B` 结果：恢复 2 · 丢失支持 0 · 新误支持 0 · 新误提醒 0 · 期望违反 0（分母 6 例 / 8 来源）。**回放输入是重建的**（原始模型引文未落库），`--stage A` 逐来源复现现场是重建可信度的自证。
 - 测试：`npm test` 759/759、`check-extension` 18/18；新增 `tests/core/evidence-match.test.js`（19 例）与 `tests/server/body-fetch.test.js`（7 例，全注入、不联网）。未接管 3789 与 `data/`（真模型/真检索只在 3790 + 人工测试库上跑过）。
-- 两轮审核后的修订：数值按完整数字+单位比对（54万 ≠ 954万）、反驳必须有同对象/同年/同指标/同单位的另一数值、正文引文只有能逐字定位到选中段落才标 `web_body`、排他性说法只看引文同分句、「全国」降为弱别名。**版本已升**：立场提示词 `v14`、`VERIFY.sourcePolicyVersion = 2026-11-21a`——测试库 97 条旧结论因此标「待重新核验」、不再自动弹、也不被复用；服务需重启才加载新常量。
+- 三轮审核后的修订：数值按完整数字+单位比对、反驳必须有同对象/同年/同指标/同单位的另一数值、正文引文只有能逐字定位到选中段落才标 `web_body`、排他性说法只看引文同分句、「全国」为弱别名且地域**分句优先**、同比百分比可由材料两个数值算出（`derived_ratio` + 算式 + 统计单位提醒）、发布方（联合国/统计局）不作核对对象、转写差异只认汉字差异。**版本再升**：立场提示词 `v15`、`VERIFY.sourcePolicyVersion = 2026-11-21b`——旧结论标待重核、不自动弹、不复用；服务需重启才加载。
 - 阶段 C（固定页面）：`node tools/eval-evidence.mjs --stage C`，5 个合成页面覆盖「摘要缺数值/正文也无/正文另一年份/受限页/多站转载同稿」。计数：触发 5/5 · 成功取文 4 页 · 失败 1（restricted）· 改变立场 2 · 净新增支持 2 · 期望违反 0。跑的是真实现（`createPageReader` → `htmlToParagraphs` → 定位 → verifier 编排 → `validateStances`），只有取数/检索/模型是桩。此过程发现并修了 `paragraph.index` 记成"定位第一段"的偏差（现在落到引文所在段，有回归）。`--stage A/B` 输出未变。
 - 仍待：真实页面复测与修复前后截图（人口/Python/电动车）、第二标注者独立标注、正文补查的真实取文成功率与收益。
 

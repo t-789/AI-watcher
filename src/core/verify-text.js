@@ -61,6 +61,8 @@ export const SOURCE_WHY = Object.freeze({
   support_anchor: "对象锚点在引文里逐字对上",
   support_cjk_number: "数字写法不同但数值相同",
   support_policy: "来源用的是更完整的政策名称",
+  support_derived: "同比比例由来源的两个数值算得一致",
+  compare_base: "尚缺比较基数",
   contradict_number: "来源写的数字与这句不同",
   contradict_time: "来源写的是另一个时间",
   contradict_scope: "来源的范围与这句不同",
@@ -130,6 +132,7 @@ function supportWhy(source) {
   if (basis === "anchor_in_quote") return SOURCE_WHY.support_anchor;
   if (basis === "cjk_number") return SOURCE_WHY.support_cjk_number;
   if (basis === "policy_specifier") return SOURCE_WHY.support_policy;
+  if (basis === "derived_ratio") return SOURCE_WHY.support_derived;
   return SOURCE_WHY.support;
 }
 
@@ -170,7 +173,15 @@ function missingLabel(value) {
 }
 
 // 缺证据的三种情形文案分开写：材料缺条件/数值、只覆盖后来的结果、摘要与正文互相矛盾
-function scopeWhy(code, source, missing, notes = []) {
+function compareBaseNote(claimText) {
+  const text = flatText(claimText);
+  const match = text.match(/比(?:上年|去年|前一年|(\d{4})年)/);
+  if (!match) return "";
+  const year = match[1];
+  return year ? SOURCE_WHY.compare_base + "（" + year + " 年）" : SOURCE_WHY.compare_base;
+}
+
+function scopeWhy(code, source, missing, notes = [], claimText = "") {
   if (code === "partial_coverage") return SOURCE_WHY.partial_coverage;
   if (code === "evidence_conflict") {
     const stance = SHORT_STANCE[flatText(source?.summary_stance) || flatText(source?.prior_stance)] ?? "";
@@ -178,7 +189,8 @@ function scopeWhy(code, source, missing, notes = []) {
   }
   // 有字面差异时由下面那行并排原文来说，这里只讲缺哪一项，避免同一处重复两遍
   const unknown = notes.length ? "" : quoteList(source?.scope?.unknown);
-  return SOURCE_WHY.scope_unknown + (unknown ? "（" + unknown + "）" : "") + (missing ? "（缺：" + missing + "）" : "");
+  const base = compareBaseNote(claimText);
+  return SOURCE_WHY.scope_unknown + (unknown ? "（" + unknown + "）" : "") + (base ? "；" + base : "") + (missing ? "（缺：" + missing + "）" : "");
 }
 
 // 字幕与来源的字面差异（如「一车一电」/「一车一池」）：不是我们自己下的判断，只是把两边原文并排显示
@@ -206,6 +218,16 @@ export function sourceParagraphLabel(source) {
   return Number.isInteger(index) && index >= 0 ? "第 " + (index + 1) + " 段" : null;
 }
 
+// 由材料算出来的比例（"94.3万 ÷ (94.3万+474.7万) = 16.6%"）与统计单位提醒，都只回述来源原文的算式。
+export function sourceDerivedNotes(source, max = 2) {
+  const out = [];
+  const note = flatText(source?.derived?.note);
+  if (note) out.push(clipChars(note, WHY_MAX));
+  const unit = flatText(source?.unit_note);
+  if (unit) out.push(clipChars(unit, WHY_MAX));
+  return out.slice(0, max);
+}
+
 export function classifySource(source, options = {}) {
   const code = flatText(source?.downgraded);
   const scope = source?.scope && typeof source.scope === "object" ? source.scope : null;
@@ -215,7 +237,7 @@ export function classifySource(source, options = {}) {
   const missing = missingLabel(source?.missing);
   const base = {
     code: code || null, evidence, evidenceLabel: sourceEvidenceLabel(source), paragraph: sourceParagraphLabel(source),
-    missing: missing || null, notes: transcriptionNotes(source), material: sourceMaterial(source),
+    missing: missing || null, notes: [...transcriptionNotes(source), ...sourceDerivedNotes(source)], material: sourceMaterial(source),
   };
   const why = (kind, text) => ({ ...base, kind, label: SOURCE_CLASS[kind], why: clipChars(text, WHY_MAX) });
   if (source?.stance === "support" && !code) return why("support", supportWhy(source));
@@ -223,10 +245,10 @@ export function classifySource(source, options = {}) {
   if (MISMATCH_CODES.includes(code)) return why("mismatch", mismatchWhy(code, source, options.entity));
   // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
   if (!code && mismatched.length) return why("mismatch", SOURCE_WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : ""));
-  if (SCOPE_CODES.includes(code)) return why("scope_unknown", scopeWhy(code, source, missing, base.notes));
-  if (!mismatched.length && unknown.length) return why("scope_unknown", scopeWhy("scope_unknown", source, missing, base.notes));
+  if (SCOPE_CODES.includes(code)) return why("scope_unknown", scopeWhy(code, source, missing, base.notes, options.claimText));
+  if (!mismatched.length && unknown.length) return why("scope_unknown", scopeWhy("scope_unknown", source, missing, base.notes, options.claimText));
   // 代码自己核过「这条来源在讲本题」（relevant），只是模型没给降级码：仍是缺对应证据，不是材料不足
-  if (source?.relevant === true) return why("scope_unknown", scopeWhy("scope_unknown", source, missing, base.notes));
+  if (source?.relevant === true) return why("scope_unknown", scopeWhy("scope_unknown", source, missing, base.notes, options.claimText));
   // 以上都不成立（模型只给了笼统的 irrelevant，或旧记录没有判据字段）：不下结论，也不猜原因
   return { ...base, kind: "insufficient", label: SOURCE_CLASS.insufficient, why: null };
 }
