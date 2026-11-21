@@ -24,8 +24,11 @@ test("区域前缀是条件不是对象身份；公司名不拆", () => {
   assert.deepEqual(splitRegion("中国"), { region: "中国", rest: "" });
   assert.deepEqual(splitRegion("中国联通"), { region: null, rest: "中国联通" });
   assert.equal(regionOf("我国"), "中国");
-  // 「全国」不当中国：中文里它指文章所在国
-  assert.equal(regionOf("全国"), null);
+  // 「全国」按中文统计口径指本国（统计局公告就是这个写法）；出现别的国家时仍判冲突
+  assert.equal(regionOf("全国"), "中国");
+  const korea = { source_id: "s1", title: "韩国统计厅：全国出生人口 954万人", snippet: "韩国统计厅公布，全国出生人口 954万人。" };
+  const blocked = validateStances([{ source_id: "s1", stance: "support", subject: "出生人口", quote: "全国出生人口 954万人" }], [korea], { anchors: [{ kind: "entity", quote: "中国" }, { kind: "year", quote: "2024年" }], claimText: "2024年中国出生人口为954万人" })[0];
+  assert.equal(blocked.stance, "irrelevant", "材料里有别的国家时不能因为「全国」就算中国");
 });
 
 test("政策名可以更具体，但只见于有界限定词；换一个限定对象仍算另一个", () => {

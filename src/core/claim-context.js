@@ -64,10 +64,11 @@ export function sameIdentity(a, b) {
 }
 
 // ---- 有界归一 1：区域前缀是条件，不是对象身份（「中国嫦娥6号」与「嫦娥六号」是同一任务）----
-// 只认下表里的区域词；别名只收语言上的同指写法（我国/中国大陆）。不把「全国」当中国：
-// 中文里「全国」常指该文章所在国，用它换地域会平白把别的国家算成中国。
+// 只认下表里的区域词；别名只收语言上的同指写法（我国/中国大陆/全国）。
+// 「全国」按中文统计口径指本国；若同一材料里出现别的国家（如「韩国统计厅…全国」），
+// 仍按"另一个地域"判冲突（scope.mismatched），不会两边都算中国。
 const REGION_ALIASES = Object.freeze({
-  中国: ["中国", "我国", "中国大陆"],
+  中国: ["中国", "我国", "中国大陆", "全国"],
   韩国: ["韩国", "南韩", "大韩民国"],
   日本: ["日本"],
   美国: ["美国", "美利坚"],
@@ -509,12 +510,15 @@ export function scopeReport(text, raw) {
     const split = splitRegion(anchor.quote);
     if (!split.region) continue;
     const aliases = REGION_ALIASES[split.region] ?? [split.region];
-    if (aliases.some((alias) => hasMention(hay, alias))) { components.region.push({ quote: split.region, state: "matched" }); continue; }
+    // 港澳台是中国内部地区，不与中国互相当"另一个国家"（统计局数据里常一起出现）。
+    const SUB_REGIONS = new Set(["台湾", "香港", "澳门"]);
     const rivals = Object.entries(REGION_ALIASES)
-      .filter(([name]) => name !== split.region)
+      .filter(([name]) => name !== split.region && !(split.region === "中国" && SUB_REGIONS.has(name)))
       .flatMap(([, list]) => list);
     const rival = rivals.find((alias) => hasMention(hay, alias));
-    components.region.push({ quote: split.region, state: rival ? "mismatched" : "unknown", ...(rival ? { near: rival } : {}) });
+    if (rival) { components.region.push({ quote: split.region, state: "mismatched", near: rival }); continue; }
+    if (aliases.some((alias) => hasMention(hay, alias))) { components.region.push({ quote: split.region, state: "matched" }); continue; }
+    components.region.push({ quote: split.region, state: "unknown" });
   }
   const matched = [];
   const mismatched = [];
