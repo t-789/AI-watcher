@@ -203,7 +203,7 @@ export const SEARCH = {
   minIntervalMs: { searxng: 3000, bocha: 500 },
   // 我们自己的成本闸门：博查约 ¥0.036/次，100 次 ≈ ¥3.6/天。可用 env SEARCH_DAILY_BUDGET 覆盖，
   // 0 = 不限（研发/评测期），负数与非数字按默认值处理。
-  dailyBudget: { searxng: 50, bocha: 100 },
+  dailyBudget: { searxng: 500, bocha: 1000 },
   // 服务商级熔断（博查官方错误码，docs/Bocha.md §七）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟
   providerBlockMs: { auth_failed: 60 * 60 * 1000, quota_exhausted: 60 * 60 * 1000, rate_limited: 60 * 1000 },
   cacheTtlMs: 3 * DAY_MS,

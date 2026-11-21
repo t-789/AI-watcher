@@ -23,6 +23,7 @@ for (let i = 0; i < args.length; i += 1) {
   if (key === "--fetch-body") { options.fetchBody = true; continue; }
   if (key === "--all") { options.all = true; continue; }
   if (key === "--intro") { options.intro = args[i + 1]; i += 1; continue; }
+  if (key === "--refresh") { options.refresh = true; continue; }
   if (!["--data-dir", "--content", "--max-rounds", "--report", "--markdown", "--from-report"].includes(key)) throw new Error("未知参数：" + key);
   const value = args[i + 1];
   if (!value || value.startsWith("--")) throw new Error(key + " 缺值");
@@ -42,7 +43,9 @@ const verdictOf = (v) => (v ? v.verdict + (v.reason ? " / " + v.reason : "") : "
 function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intro = "" }) {
   const lines = ["# 全库核验复跑：跑前 / 跑后逐条状态", "",
     "时间：" + at + "；策略版本 " + policyVersion + "；每轮最多 3 条断言；" + dbNote + "。",
-    "「状态」列：**本次重核** = 这一趟按新规则重算；**已是当前规则** = 上一趟已重算过（无需再跑）；**仍是旧记录** = 没排到（或超出轮次上限）。",
+    ...(rows[0]?.refreshed
+      ? ["「状态」列（刷新模式）：**当前规则** = 这条结论现在已是当前策略版本；**仍是旧记录** = 还没轮到。", ""]
+      : ["「状态」列：**本次重核** = 这一趟按新规则重算；**已是当前规则** = 上一趟已重算过（无需再跑）；**仍是旧记录** = 没排到（或超出轮次上限）。", ""]),
     "标签（只回述判定依据，不判断对错）：**multi_repost** 判「一致」但支持来源不足 2 个域名（转载存疑）· **derived** 比例由材料算出 · **partial** 有时点/排他说法被降级 · **identity** 靠对象归一/标题补对象 · **conflict** 材料间不一致 · **body** 用了网页正文 · **unavailable** 检索或判断不可用。",
     "已知限制：同一份通报被多家转载时仍按站点去重，独立来源数可能偏高——本表的「一致」档位也要按这条读。", "",
     "## 汇总", "", "| 项 | 数量 |", "| --- | ---: |",
@@ -61,7 +64,9 @@ function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intr
     lines.push("### " + clip(video, 34), "", "| 断言 | 跑前 | 跑后 | 来源变化 | 标签 | 状态 |", "| --- | --- | --- | --- | --- | --- |");
     for (const row of rows.filter((item) => item.title === video)) {
       const changes = row.srcDiff ?? row.sources ?? [];
-      const state = row.changed ? "本次重核" : row.after?.policy_version === policyVersion ? "已是当前规则" : "仍是旧记录";
+      const state = row.refreshed
+        ? (row.after?.policy_version === policyVersion ? "当前规则" : "仍是旧记录")
+        : row.changed ? "本次重核" : row.after?.policy_version === policyVersion ? "已是当前规则" : "仍是旧记录";
       lines.push("| " + clip(row.claim, 30) + " | " + verdictOf(row.before) + " | " + verdictOf(row.after) + " | " + (changes.join("；") || "无来源判定变化") + " | " + ((row.flags ?? []).join(" ") || "-") + " | " + state + " |");
     }
     lines.push("");
@@ -92,6 +97,54 @@ function summarize(rows, policyVersion = VERIFY.sourcePolicyVersion) {
     recovered_support: count((row) => row.changed && (row.after?.sources ?? []).some((s) => s.stance === "support") && !(row.before.sources ?? []).some((s) => s.stance === "support")),
     verdict_changed: count((row) => row.changed && (row.before.verdict !== row.after?.verdict || row.before.reason !== row.after?.reason)),
   };
+}
+
+// ---- 刷新：按当前库重算 after（只读，不跑模型）----
+if (options.refresh) {
+  if (!options.fromReport || !options.dataDir) throw new Error("--refresh 需要 --from-report 与 --data-dir");
+  const report = JSON.parse(readFileSync(resolve(options.fromReport), "utf8"));
+  const dir = resolve(options.dataDir);
+  const dbPath = statSync(dir).isDirectory() ? join(dir, "aiwatcher.db") : dir;
+  const live = (() => {
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    const out = new Map();
+    for (const row of db.prepare("select content_id, claim_text, verdict, reason, checked_at, result from verifications").all()) {
+      let result = null;
+      try { result = JSON.parse(row.result); } catch {}
+      out.set(row.content_id + "|" + row.claim_text, {
+        claim_text: row.claim_text, verdict: row.verdict, reason: row.reason, checked_at: Number(row.checked_at),
+        policy_version: result?.source_policy_version ?? null,
+        sources: (result?.sources ?? []).map((s) => ({ source_id: s.source_id, url: s.url, title: s.title, stance: s.stance, downgraded: s.downgraded ?? null, basis: s.basis ?? null, evidence: s.evidence ?? null })),
+      });
+    }
+    db.close();
+    return out;
+  })();
+  const rows = (report.rows ?? []).map((row) => {
+    const key = row.before.content_id + "|" + row.claim;
+    const after = live.get(key) ?? null;
+    const srcDiff = [];
+    for (const a of row.before.sources ?? []) {
+      const b = (after?.sources ?? []).find((s) => s.url === a.url) ?? null;
+      if (!b) { srcDiff.push(clip(a.title, 14) + "：" + stanceOf(a) + " → 本轮未再出现"); continue; }
+      if (stanceOf(a) === stanceOf(b)) continue;
+      srcDiff.push(clip(a.title, 14) + "：" + stanceOf(a) + " → " + stanceOf(b));
+    }
+    const next = { ...row, after, srcDiff, refreshed: true };
+    next.flags = flagsOf({ after });
+    return next;
+  });
+  const summary = summarize(rows, report.policy_version ?? VERIFY.sourcePolicyVersion);
+  const at = report.at ?? new Date().toISOString();
+  if (options.report) writeFileSync(resolve(options.report), JSON.stringify({ ...report, refreshed_at: new Date().toISOString(), rows, summary }, null, 1));
+  if (options.markdown) {
+    const intro = options.intro ? readFileSync(resolve(options.intro), "utf8") : "";
+    mkdirSync(dirname(resolve(options.markdown)), { recursive: true });
+    writeFileSync(resolve(options.markdown), renderMarkdown({ at, policyVersion: report.policy_version ?? VERIFY.sourcePolicyVersion, dbNote: (report.db ?? "-") + "；表内「跑后」为当前库状态", rounds: report.rounds ?? [], rows, summary, intro }));
+    console.log("对照：" + resolve(options.markdown));
+  }
+  console.log("汇总：" + JSON.stringify(summary));
+  process.exit(0);
 }
 
 // ---- 只重建表格：不跑模型 ----

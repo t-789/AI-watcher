@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createSearch, postProcess, relevance, cleanSnippet, registrableDomain } from "../../src/server/search.js";
+import { SEARCH } from "../../src/core/constants.js";
 import { tempDir, cleanup } from "./_helpers.mjs";
 
 const T0 = Date.parse("2026-11-06T08:00:00Z");
@@ -426,11 +427,15 @@ test("博查：日期用 datePublished 的日历日（官方说明 dateLastCrawl
   assert.ok(body.count >= 1 && body.count <= 50);
 });
 
-test("博查与 SearXNG 的额度、缓存相互独立：各自默认额度不同", () => {
+test("博查与 SearXNG 的额度、缓存相互独立：默认额度取 constants，可被 options 覆盖", () => {
   const b = createSearch({ provider: "bocha", fetchImpl: searxFetch(() => bochaOk()), apiKey: "k" });
   const s = createSearch({ provider: "searxng", fetchImpl: searxFetch(() => sx([])) });
-  assert.equal(b.status().budget.limit, 100);
-  assert.equal(s.status().budget.limit, 50);
+  // 断言"取自 constants 且两家不同"，不写死具体数字：额度是可用 SEARCH_DAILY_BUDGET 调的运营参数
+  assert.equal(b.status().budget.limit, SEARCH.dailyBudget.bocha);
+  assert.equal(s.status().budget.limit, SEARCH.dailyBudget.searxng);
+  assert.notEqual(SEARCH.dailyBudget.bocha, SEARCH.dailyBudget.searxng);
+  const custom = createSearch({ provider: "bocha", fetchImpl: searxFetch(() => bochaOk()), apiKey: "k", dailyBudget: 7 });
+  assert.equal(custom.status().budget.limit, 7);
 });
 
 // ---- 备用链 ----
