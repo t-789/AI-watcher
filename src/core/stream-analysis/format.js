@@ -22,12 +22,6 @@ export function secs(value) {
   return String(Math.round(value));
 }
 
-/** 毫秒 → 整数秒（停留时长口径统一用秒）。 */
-export function msToSec(value) {
-  if (!isNum(value)) return null;
-  return String(Math.round(value / 1000));
-}
-
 /** 分钟 → 整数分钟字符串，最少 1（避免出现"0 分钟"这种没意义的表述）。 */
 export function mins(value) {
   if (!isNum(value)) return null;

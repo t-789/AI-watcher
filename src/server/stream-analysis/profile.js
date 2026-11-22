@@ -2,6 +2,7 @@
 // 这一层只做 I/O 与可选 AI 改写；所有判断都在 core。
 
 import { buildStreamAnalysisProfile } from "../../core/stream-analysis/index.js";
+import { buildHistory } from "../../core/stream-analysis/history.js";
 
 /** 把 DB 行整形回 core 认识的形状（is_ad 是 0/1，core 用真值判断）。 */
 function itemRowToInput(row) {
@@ -21,7 +22,7 @@ function itemRowToInput(row) {
   };
 }
 
-export function createProfileService({ store, cfg, configHash, taxonomyVersion, llm, now, log = () => {} }) {
+export function createProfileService({ store, cfg, configHash, taxonomyVersion, llm, now, log = () => {}, getGoal = null }) {
   const walkthrough = () => {
     const raw = store.metaGet("walkthrough");
     if (!raw) return null;
@@ -47,6 +48,22 @@ export function createProfileService({ store, cfg, configHash, taxonomyVersion, 
       now: now(),
     };
 
+    // 跨天事件（E17/E18）需要历史；旧记录的 summary 为 null 也能安全处理
+    let history = null;
+    try {
+      history = buildHistory(store.getRecentRuns(30), run.now, { excludeRunId: runId });
+    } catch (e) {
+      log("[mine] history build failed", e && e.message);
+    }
+
+    // 目标由主模块注入：拿不到就当作没设目标，相关事件自然不判定
+    let goal = null;
+    try {
+      goal = typeof getGoal === "function" ? getGoal() : null;
+    } catch (e) {
+      log("[mine] goal read failed", e && e.message);
+    }
+
     const profile = buildStreamAnalysisProfile({
       items,
       impressions,
@@ -56,17 +73,41 @@ export function createProfileService({ store, cfg, configHash, taxonomyVersion, 
       run,
       cfg,
       walkthrough: walkthrough(),
+      history,
+      goal,
     });
+
+    // 写入本次判定快照，供下次运行读取（复用 summary 列，零迁移）
+    try {
+      const firedIds = (profile.events ?? []).map((e) => e.id);
+      store.setRunSummary(
+        runId,
+        JSON.stringify({
+          v: 4,
+          events: firedIds,
+          main: profile.conclusion?.main_group ?? null,
+          imp: profile.samples?.impressions ?? 0,
+          gaze: profile.samples?.gazed ?? 0,
+        }),
+      );
+    } catch (e) {
+      log("[mine] summary write failed", e && e.message);
+    }
 
     profile.config_hash = configHash;
     profile.taxonomy_version = taxonomyVersion;
     profile.ai = { enabled: !!llm?.enabled, mode: llm?.mode ?? "local" };
 
+    // AI 只改措辞，不改判定：conclusion.kind / used / events 一律不动
     if (llm?.enabled) {
       try {
         const joined = await llm.join(profile);
-        if (joined && joined.text) {
-          profile.summary = { ...profile.summary, text: joined.text, source: joined.source ?? "llm" };
+        if (joined && Array.isArray(joined.lines) && joined.lines.length > 0) {
+          profile.conclusion = {
+            ...profile.conclusion,
+            lines: joined.lines,
+            source: joined.source ?? "llm",
+          };
           profile.ai = { ...profile.ai, mode: joined.degraded ? "degraded" : "live", cached: !!joined.cached };
         } else {
           profile.ai = { ...profile.ai, mode: "degraded" };

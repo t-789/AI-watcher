@@ -1,16 +1,48 @@
-// mine 核心入口：把事件与内容组装成"可以直接渲染的 profile"。
+// stream-analysis 核心入口：把事件与内容装配成"可以直接渲染的 profile"。
 // 属 src/core/stream-analysis：纯函数（不读文件、不读时钟、不联网、不写 console）。
 //
-// 分层（counter/07 §2）：
-//   指标 metrics → 情形 situation → 句子 wording → 故事 story
-// 本文件只做组装与口径声明，不含任何判断逻辑。
+// 分层（counter/10、counter/11）：
+//   指标 metrics → 情形 situation → 事件 events → 两套输出
+//                                                   ├ 机制 B conclusion（处境的判定，不含数字）
+//                                                   └ 机制 A display（证据，含数字）
+//
+// 本文件只做装配与口径声明，判断逻辑都在 events.js。
 
-import { computeActivity, computeAttention, computePlatform, takeDecisionWindow, toDistribution, variationDistance, median } from "./metrics.js";
+import {
+  computeActivity,
+  computeAttention,
+  computePlatform,
+  takeDecisionWindow,
+  toDistribution,
+  variationDistance,
+  median,
+  windowGrowth,
+} from "./metrics.js";
 import { describeSituation, isEmptySituation } from "./situation.js";
-import { buildSentences } from "./wording.js";
-import { pickStory } from "./story.js";
+import { EVENTS, evaluateEvents, phrasesOf } from "./events.js";
+import { buildConclusion } from "./conclusion.js";
+import { buildDisplay } from "./display.js";
+import { buildHistory } from "./history.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const num = (v, d) => (isNum(v) ? v : d);
+
+/**
+ * 主模块的 10 个主题 → 本模块的 12 个类目。
+ * 两组口径不同，必须映射后才能算"目标与供给的距离"。
+ */
+const GOAL_TOPIC_MAP = {
+  tech: "科技",
+  science: "知识",
+  study: "知识",
+  game: "游戏",
+  anime: "动画",
+  film_tv: "影视",
+  music: "音乐",
+  life: "生活",
+  sports: "资讯",
+  news: "资讯",
+};
 
 /** 把内容元数据挂到事件上（事件只有 bvid，指标需要 cat/up/时效/播放量）。 */
 export function joinItems(impressions, items) {
@@ -73,14 +105,53 @@ function windowSkipRate(rows, cfg) {
 }
 
 /**
+ * 目标分布：把主模块的 10 主题映射到本模块 12 类目。
+ * 兼容多种存储形态（数组 / 对象 / JSON 字符串），拿不到就返回 null。
+ */
+export function goalDistribution(goal, classes) {
+  if (!goal) return null;
+  const raw = goal.goal_topics ?? goal.topics ?? null;
+  let list = raw;
+  if (typeof raw === "string") {
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  const acc = new Map();
+  const add = (topic, weight) => {
+    if (typeof topic !== "string") return;
+    const cls = GOAL_TOPIC_MAP[topic.toLowerCase()];
+    if (!cls) return;
+    if (Array.isArray(classes) && classes.length > 0 && !classes.includes(cls)) return;
+    acc.set(cls, (acc.get(cls) ?? 0) + Math.max(0, num(weight, 1)));
+  };
+
+  if (Array.isArray(list)) {
+    for (const item of list) {
+      if (!item) continue;
+      if (typeof item === "string") add(item, 1);
+      else add(item.t ?? item.topic ?? item.name ?? item.label, item.w ?? item.weight ?? 1);
+    }
+  } else if (list && typeof list === "object") {
+    for (const [k, v] of Object.entries(list)) add(k, v);
+  }
+  if (acc.size === 0) return null;
+  return toDistribution(acc);
+}
+
+/**
  * 生成 profile。
  * @param {object} input
  *   items        内容元数据数组
  *   impressions  曝光事件（至少含 bvid/at/visible_ms/gazed/session_id）
  *   opens/plays/searches  行为事件
  *   run          { runId, startedAt, now }
- *   cfg          thresholds.json 内容（合并 window 后）
- *   walkthrough  界面结构五项走查结果（可空）
+ *   cfg          thresholds.json 内容（合并 window 与 events 后）
+ *   walkthrough  界面结构走查结果（可空）
+ *   history      buildHistory 的结果（可空）
+ *   goal         主模块 goal 行（可空）
  */
 export function buildStreamAnalysisProfile(input) {
   const cfg = input.cfg ?? {};
@@ -118,23 +189,71 @@ export function buildStreamAnalysisProfile(input) {
     .map(([k, v]) => ({ context: k, count: v }));
 
   const win = takeDecisionWindow(impressions, cfg);
-  const window = { ...win, skipRate: windowSkipRate(win.rows, cfg), rows: win.rows };
+  const window = {
+    ...win,
+    skipRate: windowSkipRate(win.rows, cfg),
+    rows: win.rows,
+    growth: windowGrowth(win.rows),
+  };
 
   const gazeImps = impressions.filter((e) => e.gazed);
   const attentionShift = attentionShiftOf(gazeImps);
 
-  const situation = describeSituation({ activity, attention, platform, cfg });
-  const ctx = { activity, attention, attentionMain, platform, situation, window, attentionShift, walkthrough: input.walkthrough ?? null, cfg, run };
+  // 目标：映射到 12 类目后与平台分布比距离（总变差距离）
+  const goalDist = goalDistribution(input.goal, cfg.classes);
+  const goal = goalDist
+    ? {
+        present: true,
+        dist: goalDist,
+        drift: variationDistance(goalDist, platform.dist),
+        mode: input.goal?.intent_mode ?? null,
+      }
+    : { present: false, dist: null, drift: null, mode: null };
 
-  const { blocks, all, dropped } = buildSentences(ctx);
-  const story = pickStory(ctx);
+  const history = input.history ?? buildHistory([], run.now ?? 0);
+
+  const situation = describeSituation({ activity, attention, platform, cfg });
+  const ctx = {
+    activity,
+    attention,
+    attentionMain,
+    platform,
+    situation,
+    window,
+    attentionShift,
+    walkthrough: input.walkthrough ?? null,
+    history,
+    goal,
+    cfg,
+    run,
+  };
+
+  // ---------- 事件层与两套输出 ----------
+  const evaluated = evaluateEvents(ctx, cfg);
+  const conclusion = buildConclusion(evaluated, ctx, cfg, EVENTS);
+  const display = buildDisplay(evaluated, ctx, cfg);
+
+  const events = evaluated.fired.map((f) => {
+    const { mech, state } = phrasesOf(f.def, ctx, cfg);
+    return {
+      id: f.def.id,
+      name: f.def.name,
+      family: f.def.family,
+      tier: f.def.tier,
+      state: f.state,
+      strength: f.strength,
+      mech,
+      state_text: state,
+    };
+  });
 
   const notes = buildNotes(ctx);
   const empty = isEmptySituation(situation);
+  const blockers = buildBlockers(ctx, evaluated, activity);
 
   return {
     ok: true,
-    generator: "mine/v1",
+    generator: "stream-analysis/v4",
     run: {
       id: run.runId ?? null,
       started_at: run.startedAt ?? null,
@@ -154,14 +273,34 @@ export function buildStreamAnalysisProfile(input) {
       empty,
     },
     situation,
-    blocks,
-    sentences: all,
-    summary: { story: story.id, text: story.text, vars: story.vars, source: "template" },
+
+    // 机制 B：处境的判定（不含数字）
+    conclusion,
+
+    // 机制 A：证据（含数字）
+    display,
+
+    // 判定明细（依据区展开用）
+    events,
     notes,
+    blockers,
+
     diagnostics: {
-      dropped,
-      window: { items: window.rows.length, span_min: window.spanMin, skip_rate: window.skipRate, truncated_by: window.truncatedBy },
+      window: {
+        items: window.rows.length,
+        span_min: window.spanMin,
+        skip_rate: window.skipRate,
+        growth: window.growth,
+        truncated_by: window.truncatedBy,
+      },
       attention_shift: attentionShift,
+      goal: { present: goal.present, drift: goal.drift },
+      history: {
+        days_active: history.daysActive,
+        prev_durations: history.prevDurations.length,
+        recur_streak: history.recurStreak,
+      },
+      events: { fired: evaluated.fired.length, off: evaluated.off.length, conflicts: evaluated.conflicts },
       platform: {
         main_context: platform.main_context,
         ctx_counts: platform.ctx_counts,
@@ -179,12 +318,14 @@ export function buildStreamAnalysisProfile(input) {
         known_rate: attention.knownRate,
         median_gaze_ms: median(gazeImps.map((e) => e.visible_ms)),
       },
+      missing_evidence: display.missing,
       thresholds_used: {
         short_stay_ms: cfg?.structure?.short_stay_ms ?? 3000,
         short_ratio_high: cfg?.structure?.short_ratio_high ?? 0.6,
         known_rate_floor: cfg?.gates?.known_rate_floor ?? 0.6,
         continuous_min_minutes: cfg?.structure?.continuous_min_minutes ?? 30,
         window_items: cfg?.window?.items ?? 30,
+        hint_ratio: cfg?.events?.hint_ratio ?? 0.6,
       },
       calibration_tier: "T0",
     },
@@ -196,7 +337,25 @@ function ctxLabel(key) {
   return CTX_LABEL[key] ?? "首页推荐";
 }
 
-/** 常显的说明性文字：这些不是"句子"，但必须一直在。 */
+/** 缺什么：给界面一个结构化的"为什么现在只能说这些"。 */
+function buildBlockers(ctx, evaluated, activity) {
+  const blockers = [];
+  if (num(activity.impCount, 0) < 20) {
+    blockers.push({ code: "need_samples", text: "曝光样本还不够，再刷一些会更准", need: 20 - num(activity.impCount, 0) });
+  }
+  if (!evaluated.fired.some((f) => f.def.family === "G4")) {
+    blockers.push({ code: "needs_goal", text: "没有设过想看什么，所以判断不了方向对不对", need: null });
+  }
+  if (!evaluated.fired.some((f) => f.def.family === "G6")) {
+    blockers.push({ code: "needs_walkthrough", text: "还没做界面走查，所以判断不了退出与切换的成本", need: null });
+  }
+  if (num(ctx.platform?.knownRate, 0) < 0.6) {
+    blockers.push({ code: "low_known_rate", text: "类别识别不足，分布只在能归类的那部分上估", need: null });
+  }
+  return blockers;
+}
+
+/** 常显的说明性文字：这些不是结论，但必须一直在。 */
 function buildNotes(ctx) {
   const notes = [
     {
@@ -205,7 +364,11 @@ function buildNotes(ctx) {
     },
     {
       key: "calibration_note",
-      text: "结论依据的是本次运行的数据；参数还没用真实数据校准，所以只做描述、不做判断。",
+      text: "判定用的是本次运行的数据；参数还没用真实数据校准，所以措辞留了余地。",
+    },
+    {
+      key: "boundary_note",
+      text: "这一页只说你的处境与依据，不判断内容本身对不对。",
     },
   ];
   const main = ctx.platform.main_context;
@@ -215,6 +378,14 @@ function buildNotes(ctx) {
   }
   if (searchCount > 0) {
     notes.push({ key: "search_count", text: `另记录了 ${searchCount} 次搜索结果曝光，搜索结果单独计数。` });
+  }
+  // 「你」那栏含首页与相关推荐，「它」那栏只算首页 —— 差多少要说清楚，否则两列看着对不上
+  const relCount = ctx.platform.other_contexts?.find?.((c) => c.context === "video_related")?.count ?? 0;
+  if (relCount > 0) {
+    notes.push({
+      key: "other_context_note",
+      text: `其中 ${relCount} 条来自视频页相关推荐，不计入平台侧分布；两栏的百分比都只看首页推荐。`,
+    });
   }
   if (isNum(ctx.platform?.inferredRate) && ctx.platform.inferredRate > 0.4) {
     notes.push({

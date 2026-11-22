@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "note": "事件层阈值。全部为演示校准值（T0），界面须原样披露。改动此文件不需要改代码。",
+  "hint_ratio": 0.6,
+  "conclusion": {
+    "max_sentences": 4,
+    "max_states_in_main": 2
+  },
+  "stuck": {
+    "skip_min": 0.6,
+    "continuous_min": 25,
+    "growth_min": 1,
+    "open_max": 0.3,
+    "complete_max": 0.5
+  },
+  "relaxing": {
+    "complete_min": 0.5,
+    "open_min": 0.3,
+    "skip_max": 0.5,
+    "continuous_max": 60
+  },
+  "fast_picking": {
+    "skip_min": 0.5,
+    "open_min": 0.3,
+    "complete_min": 0.2
+  },
+  "scroll_no_watch": {
+    "skip_min": 0.6,
+    "open_max": 0.2,
+    "span_min": 10
+  },
+  "supply_outpaces": {
+    "pace_max": 15,
+    "open_max": 0.2,
+    "imp_min": 50,
+    "skip_min": 0.4
+  },
+  "narrows": {
+    "entropy_max": 0.45,
+    "top_min": 0.5,
+    "cats_max": 4,
+    "known_min": 0.6,
+    "search_share_max": 0.3
+  },
+  "repeats": {
+    "repeat_min": 0.35,
+    "run_min": 3,
+    "imp_min": 20
+  },
+  "single_source": {
+    "hhi_min": 0.4,
+    "top_share_min": 0.3,
+    "authors_max": 20
+  },
+  "probing": {
+    "novel_min": 2,
+    "novel_share_min": 0.2
+  },
+  "only_hits": {
+    "head_min": 0.5,
+    "imp_min": 30,
+    "fresh_known_min": 0.5,
+    "open_max": 0.3
+  },
+  "goal": {
+    "drift_min": 0.3,
+    "aligned_max": 0.2
+  },
+  "attention_switch": {
+    "shift_min": 0.15,
+    "gaze_min": 40,
+    "known_min": 0.6
+  },
+  "accelerating": {
+    "imp_min": 30
+  },
+  "walkthrough": {
+    "steps_min": 3,
+    "entries_max": 3
+  },
+  "recurring": {
+    "days_min": 3,
+    "streak_min": 3
+  },
+  "longer": {
+    "records_min": 3,
+    "ratio_min": 1.5
+  },
+  "maybe_labeled": {
+    "imp_min": 100,
+    "known_min": 0.5,
+    "top_min": 0.3
+  }
+}

@@ -233,8 +233,25 @@ async function main() {
     const status = await (await fetch(SERVER + "/api/mine/status")).json();
     console.log("服务端推荐流分析 计数:", JSON.stringify(status.counts), "run:", status.run_id);
     const prof = await (await fetch(SERVER + "/api/mine/profile")).json();
-    console.log("服务端 profile: 曝光=", prof.samples.impressions, "注视=", prof.samples.gazed, "块=", prof.blocks.length);
-    console.log("摘要:", prof.summary.text);
+    console.log(
+      "服务端 profile: 曝光=",
+      prof.samples.impressions,
+      "注视=",
+      prof.samples.gazed,
+      "事件=",
+      (prof.events ?? []).length,
+    );
+    console.log("主结论:", (prof.conclusion?.lines ?? []).join(""));
+    console.log("事件:", (prof.events ?? []).map((e) => e.id + ":" + e.state).join(",") || "(无)");
+    console.log("数据区:", (prof.display?.you ?? []).length + " / " + (prof.display?.it ?? []).length);
+
+    // 断言：面板必须出现「主要结论」与「依据」，且结论非空
+    const labels = mineView.result.value?.sections ?? [];
+    if (!labels.includes("主要结论")) throw new Error("面板没有「主要结论」区块");
+    if (!labels.includes("依据")) throw new Error("面板没有「依据」区块");
+    if (!Array.isArray(prof.conclusion?.lines) || prof.conclusion.lines.length === 0) {
+      throw new Error("主结论为空");
+    }
   } finally {
     try {
       ws?.close();
