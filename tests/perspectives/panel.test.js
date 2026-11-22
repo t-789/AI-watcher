@@ -28,8 +28,8 @@ class Element {
   querySelectorAll(selector) { return this.children.flatMap((c) => [...(selector.split(",").some((s) => c.matches(s)) ? [c] : []), ...c.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
 }
-function boot({ empty = false, delayAuto = false } = {}) {
-  let now = 1000000, watched = 0, chars = 0, paused = false, record;
+function boot({ empty = false, delayAuto = false, autoEnabled = true } = {}) {
+  let now = 1000000, watched = 0, chars = 0, paused = false, record, flushes = 0;
   const roles = [{ id: "engineering", title: "工程与系统视角", version: "2-event", questions: ["实际使用条件是什么？"] },
     { id: "economics", title: "经济与成本视角", version: "2-event", questions: ["收益和成本由谁承担？"] }];
   const fallback = { title: "视频线索标题", excerpt: "收到一段尚未核实的视频字幕", chars: 80, watched_s: 15, questions: ["哪些信息有直接证据？"] };
@@ -51,22 +51,38 @@ function boot({ empty = false, delayAuto = false } = {}) {
   const g = { document, location, sessionStorage, crypto: { randomUUID: () => "consumer" }, URL,
     Date: class extends Date { static now() { return now; } }, setInterval: (fn) => { interval = fn; },
     addEventListener: (name, fn) => { windowEvents[name] = fn; },
-    __aiWatcher: { progress: () => ({ watched_s: watched, chars }), getState: () => ({ paused }), flushForVerify: async () => true },
+    __aiWatcher: { progress: () => ({ watched_s: watched, chars }), getState: () => ({ paused }), flushForVerify: async () => { flushes += 1; return true; } },
     chrome: { runtime: { sendMessage: async (msg) => {
       messages.push(msg);
+      if (msg.type === "perspectivesSettings") {
+        autoEnabled = msg.auto_enabled;
+        return { ok: true, data: { enabled: true, auto_enabled: autoEnabled } };
+      }
       if (msg.type === "perspectivesAuto") { if (delayAuto) await new Promise((r) => { releaseAuto = r; }); record = complete(); }
+      if (msg.type === "perspectivesStart" && msg.scope === "core") record = complete();
       if (msg.type === "perspectivesStart" && msg.scope === "experts") {
         const id = msg.role_ids[0]; record = { ...record, expert_cards: [card(id)], role_ids: [id], expert_cache: { ...record.expert_cache, [id]: { card: card(id), version: "2-event" } } };
       }
-      return { ok: true, data: { enabled: true, ...record } };
+      return { ok: true, data: { enabled: true, auto_enabled: autoEnabled, ...record } };
     } } } };
   g.globalThis = g; g.window = g;
   new Function(...Object.keys(g), source)(...Object.values(g));
   const settle = async () => { await new Promise((r) => setImmediate(r)); };
-  return { slot, drawer, messages, document, location, setProgress(s, n = 100) { watched = s; chars = n; }, setPaused(v) { paused = v; },
+  return { slot, drawer, messages, document, location, get flushes() { return flushes; }, setProgress(s, n = 100) { watched = s; chars = n; }, setPaused(v) { paused = v; },
     async tick(ms = 5000) { now += ms; interval(); await settle(); }, async hidden(v) { document.hidden = v; documentEvents.visibilitychange?.(); await settle(); },
     async release() { releaseAuto(); await settle(); } };
 }
+test("默认按需模式允许先选角色，观看达标也只在点击后提交片段并启动", async () => {
+  const h = boot({ autoEnabled: false }); h.setProgress(30); await h.tick(); await h.tick();
+  const select = h.slot.querySelector("select"); select.value = "economics"; await select.trigger("change");
+  assert.equal(h.flushes, 0);
+  assert.equal(h.messages.every((m) => m.type === "perspectives"), true);
+  await h.slot.querySelectorAll("button").find((b) => b.textContent === "分析当前视频").trigger("click");
+  assert.equal(h.flushes, 1);
+  const started = h.messages.find((m) => m.type === "perspectivesStart");
+  assert.deepEqual(started.role_ids, ["economics"]);
+  assert.equal(started.with_expert, true);
+});
 test("前台观看后无需按钮或打开抽屉就自动补充，不会自动打开窗口", async () => {
   const h = boot(); await h.tick(); assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false);
   h.setProgress(15); await h.tick();
@@ -91,12 +107,18 @@ test("未识别事件仍有视频线索、观看进度和所选框架的问题�
   assert.match(h.slot.querySelector(".ps-experts").textContent, /收益和成本/);
   assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 0);
 });
-test("后台与采集暂停不自动启动，用户暂停自动后仍可阅读", async () => {
+test("后台与采集暂停不自动启动，关闭自动后仍可阅读并重新开启", async () => {
   const h = boot(); h.setProgress(15); await h.hidden(true); await h.tick();
   assert.equal(h.messages.length, 0); await h.hidden(false); h.setPaused(true); await h.tick();
   assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false);
-  h.setPaused(false); const pause = h.slot.querySelectorAll("button").find((b) => b.textContent === "暂停自动"); await pause.trigger("click"); await h.tick();
+  const toggle = () => h.slot.querySelector('button[role="switch"]');
+  h.setPaused(false); assert.equal(toggle().attributes["aria-checked"], "true");
+  await toggle().trigger("click"); await h.tick();
   assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false); assert.ok(h.slot.querySelector(".ps-experts"));
+  assert.equal(toggle().attributes["aria-checked"], "false");
+  await toggle().trigger("click"); await h.tick();
+  assert.equal(toggle().attributes["aria-checked"], "true");
+  assert.equal(h.messages.filter((m) => m.type === "perspectivesAuto").length, 1);
 });
 test("自动请求发出后切页，迟到结果不会填入下一视频", async () => {
   const h = boot({ delayAuto: true }); await h.tick(); h.setProgress(15); await h.tick();

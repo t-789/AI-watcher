@@ -272,9 +272,16 @@ export function createApp(deps = {}) {
   async function handlePerspectives(req, res, url) {
     if (!deps.perspectives) return sendJSON(res, 200, { ok: true, enabled: false });
     const body = req.method === "GET" ? Object.fromEntries(url.searchParams) : await readJSON(req);
+    if (url.pathname.endsWith("/settings")) {
+      if (typeof body.auto_enabled !== "boolean") throw new HttpError(400, "BAD_REQUEST", "自动分析设置必须是布尔值");
+      store.setConfig("perspectives_auto_enabled", String(body.auto_enabled));
+      return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: body.auto_enabled });
+    }
     const id = verifyTarget(body.content_id, body.url);
     if (!store.getItem(id)) throw new HttpError(404, "NOT_FOUND", "请稍等当前视频采集完成后再试");
-    if (req.method === "GET") return sendJSON(res, 200, { ok: true, enabled: true, ...deps.perspectives.peek(id), paused: state.paused });
+    const savedAuto = store.getConfig?.("perspectives_auto_enabled");
+    const autoEnabled = savedAuto == null ? deps.perspectivesAutomatic === true : savedAuto === "true";
+    if (req.method === "GET") return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: autoEnabled, ...deps.perspectives.peek(id), paused: state.paused });
     const consumerId = typeof body.consumer_id === "string" && /^[\w-]{1,100}$/.test(body.consumer_id) ? body.consumer_id : "manual";
     if (url.pathname.endsWith("/cancel")) return sendJSON(res, 200, { ok: true, ...deps.perspectives.cancel(id, body.run_id, consumerId) });
     if (url.pathname.endsWith("/feedback")) {
@@ -289,6 +296,7 @@ export function createApp(deps = {}) {
     }
     try {
       if (url.pathname.endsWith("/auto")) {
+        if (!autoEnabled) return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: false, ...deps.perspectives.peek(id) });
         if (body.role_id != null && !deps.perspectives.roleList().some((v) => v.id === body.role_id)) throw new HttpError(400, "BAD_REQUEST", "专业视角选择无效");
         return sendJSON(res, 200, { ok: true, enabled: true, ...deps.perspectives.auto(id,
           { foreground: body.foreground === true, watched_s: body.watched_s }, { consumer_id: consumerId, role_id: body.role_id }) });
@@ -606,6 +614,7 @@ export function createApp(deps = {}) {
   add("GET", "/api/perspectives", handlePerspectives);
   add("POST", "/api/perspectives", handlePerspectives);
   add("POST", "/api/perspectives/auto", handlePerspectives);
+  add("POST", "/api/perspectives/settings", handlePerspectives);
   add("POST", "/api/perspectives/cancel", handlePerspectives);
   add("POST", "/api/perspectives/feedback", handlePerspectives);
   add("GET", "/api/export", handleExport);

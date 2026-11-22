@@ -21,8 +21,8 @@
   `;
   shadow.append(style);
   let page = "", data = null, error = "", busy = false, active = false, enabled = null, nextPoll = 0, requestSeq = 0, viewDeadline = 0, expiredRun = "";
+  let autoEnabled = false, savingAuto = false, autoSettingsVersion = 0, autoSettingsError = "";
   let nextAuto = 0, autoActive = false, automatic = null, selectedRole = "", queuedRole = false, deadlinePhase = "", pageSeq = 0, lastProgress = "";
-  let autoPaused = sessionStorage.getItem("aw-perspectives-auto-paused") === "1";
   const attemptedExperts = new Set();
   const openDetails = new Set();
   const running = () => ["running", "queued"].includes(data?.status);
@@ -68,9 +68,20 @@
     render();
   }
   async function start(scope = "core", roles = null, eventId = null, force = false) {
-    if (busy || running()) return;
+    if (enabled !== true || busy || running()) return;
     const url = page, seq = ++requestSeq, lease = currentConsumer;
     busy = true; error = ""; expiredRun = ""; render();
+    if (scope === "core") {
+      const flushed = await globalThis.__aiWatcher?.flushForVerify?.().catch(() => false);
+      if (url !== page || seq !== requestSeq) return;
+      if (flushed === false) {
+        busy = false;
+        error = "暂未收到最新视频片段，请稍后重试。";
+        render();
+        return;
+      }
+      queuedRole = false;
+    }
     const res = await send({ type: "perspectivesStart", url, scope, run_id: data?.run_id, role_ids: roles || [roleId()],
       event_id: eventId, consumer_id: lease, with_expert: scope === "core", force: force || scope === "core" && Boolean(data?.run_id) });
     if (url !== page || seq !== requestSeq) {
@@ -87,14 +98,17 @@
     await send({ type: "perspectivesCancel", url, run_id: runId, consumer_id: lease });
     if (url === page && runId !== expiredRun) nextPoll = 0;
   }
-  function toggleAuto() {
-    autoPaused = !autoPaused;
-    sessionStorage.setItem("aw-perspectives-auto-paused", autoPaused ? "1" : "0");
-    if (autoPaused && running()) cancel();
-    nextAuto = 0; render();
+  async function toggleAuto() {
+    if (savingAuto) return;
+    savingAuto = true; autoSettingsVersion += 1; autoSettingsError = ""; render();
+    const res = await send({ type: "perspectivesSettings", auto_enabled: !autoEnabled });
+    savingAuto = false;
+    if (res.ok && typeof res.data?.auto_enabled === "boolean") autoEnabled = res.data.auto_enabled;
+    else autoSettingsError = "无法确认设置已保存，请检查本地服务后重试。";
+    nextPoll = 0; nextAuto = 0; render();
   }
   function ensureExpert() {
-    if (!usefulCore() || busy || running() || document.hidden || (!queuedRole && autoPaused)) return;
+    if (!usefulCore() || busy || running() || document.hidden || (!queuedRole && (!autoEnabled || savingAuto))) return;
     if (data?.paused || globalThis.__aiWatcher?.getState?.().paused || (!queuedRole && (globalThis.__aiWatcher?.progress?.().watched_s || 0) < 12)) return;
     const id = roleId(), key = data.run_id + ":" + id;
     const cache = data.expert_cache?.[id];
@@ -104,17 +118,17 @@
   }
   async function autoTick() {
     const api = globalThis.__aiWatcher, progress = api?.progress?.(), capture = api?.getState?.();
-    if (autoActive || busy || running() || autoPaused || enabled === false || document.hidden || data?.paused || capture?.paused
+    if (autoActive || busy || running() || savingAuto || !autoEnabled || document.hidden || data?.paused || capture?.paused
       || !api || (progress?.watched_s || 0) < 12) return;
     autoActive = true; const url = page, seq = ++requestSeq, lease = currentConsumer;
     nextAuto = Date.now() + 5000;
     try {
       const flushed = typeof api.flushForVerify === "function" ? await api.flushForVerify() : false;
-      if (url !== page || seq !== requestSeq || document.hidden || autoPaused) return;
+      if (url !== page || seq !== requestSeq || document.hidden || savingAuto || !autoEnabled) return;
       if (!flushed) { error = "片段尚未上传完成，稍后会自动再检查。"; render(); return; }
       const res = await send({ type: "perspectivesAuto", url, foreground: true, watched_s: api.progress?.().watched_s || 0,
         role_id: selectedRole || undefined, consumer_id: lease });
-      if (url !== page || seq !== requestSeq || document.hidden || autoPaused || api.getState?.().paused) {
+      if (url !== page || seq !== requestSeq || document.hidden || api.getState?.().paused) {
         if (res.ok && res.data.run_id && ["running", "queued"].includes(res.data.status)) cancel(url, res.data.run_id, lease);
         return;
       }
@@ -123,7 +137,7 @@
     } finally { autoActive = false; }
   }
   function render() {
-    if (!page || enabled === false) { slot.replaceChildren(); return; }
+    if (!page) { slot.replaceChildren(); return; }
     const view = data?.previous_result && !data.context?.length ? { ...data, ...data.previous_result } : data;
     const progress = globalThis.__aiWatcher?.progress?.() || {};
     const role = data?.roles?.find((r) => r.id === roleId());
@@ -132,14 +146,25 @@
     const choices = new Map([...slot.querySelectorAll("select[data-focus-key]")].map((s) => [s.dataset.focusKey, s.value]));
     // 状态更新前保留用户实际展开状态，避免轮询将其折叠。
     for (const d of slot.querySelectorAll("details[data-key]")) { if (d.open) openDetails.add(d.dataset.key); else openDetails.delete(d.dataset.key); }
-    const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角"); section.append(node("h2", "多视角 · 事件补充"));
+    const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角");
+    const title = node("h2", "多视角 · 事件补充");
+    title.tabIndex = -1; title.dataset.focusKey = "heading";
+    section.append(title);
+    if (enabled !== true) {
+      const status = node("p", enabled === false ? "本地服务已停用专业视角。" : error || "正在等待当前视频信息。", "ps-note");
+      status.setAttribute("role", "status");
+      section.append(status);
+      slot.replaceChildren(section);
+      if (focus === "heading") title.focus({ preventScroll: true });
+      return;
+    }
     if (data?.previous_result && !data.context?.length) section.append(node("p", "保留上次有出处的资料，当前片段仍在整理。", "ps-note"));
     if (view?.event) section.append(node("p", "正在了解：" + view.event.entity));
     const autoLabels = { waiting_playback: "正在观察当前视频，积累线索后自动补充。", waiting_material: "正在接收片段；打开字幕能帮助定位事件。",
       waiting_new_material: "等待新的事件线索，收到足够片段后会自动更新。", cooldown: "已保留当前资料，新的片段会在稍后自动整理。",
       daily_limit: "本视频今天的自动分析已达上限，仍可手动更新。", model_disabled: "分析服务尚未配置；下方可先查看视频线索。", search_disabled: "检索暂不可用；下方保留视频线索和阅读提示。" };
     const phase = running() && data.core_status !== "done" ? ({ precheck: "正在准备片段…", extract: "正在识别事件与议题…", search: "正在查找背景和各方信息…", assess: "正在整理补充资料…" }[data.stage] || "正在分析…") : null;
-    const summary = busy ? "正在提交分析…" : phase || (data?.paused ? "采集已暂停，恢复后继续自动观察。" : data?.event ? data.summary : autoPaused ? "自动补充已暂停，已有线索仍可查看。" : autoLabels[automatic?.state] || data?.summary || "正在接收事件线索，观看后将自动补充。" );
+    const summary = busy ? "正在提交分析…" : phase || (data?.paused ? "采集已暂停，恢复后可分析。" : data?.event ? data.summary : (autoEnabled ? autoLabels[automatic?.state] : null) || data?.summary || (autoEnabled ? "正在接收事件线索，观看后将自动补充。" : "选择专业视角后，可分析当前视频涉及的事件。"));
     const status = node("p", summary, "ps-result");
     status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); section.append(status);
     if (view?.event) {
@@ -157,12 +182,9 @@
       waiting.append(node("p", fallback?.title || document.title || "当前视频", "ps-result"));
       if (fallback?.excerpt) waiting.append(node("blockquote", fallback.excerpt));
       waiting.append(node("p", `已观察 ${Math.floor(progress.watched_s || fallback?.watched_s || 0)} 秒 · 收到 ${progress.chars || fallback?.chars || 0} 字线索`, "ps-note"));
-      waiting.append(node("p", fallback?.excerpt ? "视频片段仅作为定位线索，尚未核实。" : "尚未收到字幕，可先打开视频字幕；有明确标题时也会尝试定位主题。", "ps-note"));
+      waiting.append(node("p", fallback?.excerpt ? "视频片段仅作为定位线索，尚未核实。" : "尚未收到字幕。打开字幕可补充线索，也可依据标题尝试定位事件。", "ps-note"));
       section.append(waiting);
     }
-    const actions = node("div", null, "ps-actions");
-    actions.append(button(autoPaused ? "恢复自动" : "暂停自动", toggleAuto));
-    section.append(actions);
     if (view?.next_action === "verify") section.append(node("p", "可使用现有的“内容核验”入口核对这句话。", "ps-note"));
     const statusLabels = { reported: "来源报道", party_statement: "当事方说法 · 待核实", disputed: "存在分歧 · 待核实", general_context: "通用背景 · 非事件事实" };
     const context = view?.context || [];
@@ -218,6 +240,18 @@
     select.addEventListener("change", () => { selectedRole = select.value; queuedRole = true;
       attemptedExperts.delete(data?.run_id + ":" + selectedRole); render(); ensureExpert(); });
     head.append(select); experts.append(head, node("p", "以下评价由系统生成，供参考。", "ps-note"));
+    const autoControls = node("div", null, "ps-actions");
+    const autoButton = button("自动分析", toggleAuto, false, "auto-analysis");
+    autoButton.disabled = false;
+    autoButton.setAttribute("aria-disabled", String(savingAuto));
+    autoButton.setAttribute("role", "switch");
+    autoButton.setAttribute("aria-checked", String(autoEnabled));
+    const autoStatus = node("span", autoSettingsError || (savingAuto ? "正在保存…" : autoEnabled ? "已开启" : "已关闭"), "ps-note");
+    autoStatus.setAttribute("role", "status");
+    autoControls.append(autoButton, autoStatus); experts.append(autoControls);
+    if (!running() && !data?.paused && (!data?.run_id || !autoEnabled)) {
+      experts.append(button(data?.run_id ? "更新事件资料" : "分析当前视频", () => start("core"), true, "analyze"));
+    }
     const cached = view?.expert_cache?.[roleId()];
     const card = view?.expert_cards?.find((c) => c.role_id === roleId()) || (cached && role && cached.version === role.version ? cached.card : null);
     if (card) {
@@ -252,8 +286,10 @@
       }
       section.append(details("相关内容", "related", related));
     }
-    const operations = node("div"); operations.append(button("现在更新资料", () => start("core", null, null, true)));
-    section.append(details("手动更新", "manual", operations));
+    if (autoEnabled) {
+      const operations = node("div"); operations.append(button("现在更新资料", () => start("core", null, null, true)));
+      section.append(details("手动更新", "manual", operations));
+    }
     if (data?.run_id && !data.previous_result && !running()) {
       const feedback = node("div");
       for (const [kind, label] of [["wrong_quote", "事件识别有误"], ["already_explained", "视频已经说明"], ["irrelevant", "补充不相关"], ["unsupported", "来源不支持"]]) {
@@ -270,13 +306,14 @@
     if (focus) [...slot.querySelectorAll("[data-focus-key]")].find((n) => n.dataset.focusKey === focus)?.focus({ preventScroll: true });
   }
   async function poll() {
-    if (active || busy || !page || document.hidden) return;
-    active = true; const url = page, seq = requestSeq;
+    if (active || busy || savingAuto || !page || document.hidden) return;
+    active = true; const url = page, seq = requestSeq, settingsVersion = autoSettingsVersion;
     try {
       const res = await send({ type: "perspectives", url });
-      if (url !== page || seq !== requestSeq) return;
+      if (url !== page || seq !== requestSeq || settingsVersion !== autoSettingsVersion) return;
       if (res.ok) {
         if (res.data.run_id === expiredRun && ["running", "queued"].includes(res.data.status)) return;
+        if (typeof res.data.auto_enabled === "boolean") autoEnabled = res.data.auto_enabled;
         accept(res.data); nextPoll = Date.now() + (running() ? 1000 : 5000);
       } else { error = res.error?.message || "本地服务暂时不可用。"; nextPoll = Date.now() + 5000; render(); }
     } finally { active = false; }
@@ -286,7 +323,7 @@
     if (next !== page) {
       if (running()) cancel(page, data.run_id, currentConsumer);
       page = next; pageSeq += 1; currentConsumer = consumer + "-" + pageSeq;
-      data = null; enabled = null; error = ""; busy = false; requestSeq += 1; openDetails.clear(); attemptedExperts.clear();
+      data = null; enabled = null; autoEnabled = false; error = ""; busy = false; requestSeq += 1; openDetails.clear(); attemptedExperts.clear();
       selectedRole = ""; queuedRole = false; automatic = null; nextPoll = 0; nextAuto = 0; viewDeadline = 0; deadlinePhase = ""; expiredRun = ""; render();
     }
     if (!page || document.hidden) return;

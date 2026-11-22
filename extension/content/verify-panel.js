@@ -359,6 +359,10 @@
   const summary = h("div", "vp-subtitle");
   heading.appendChild(summary);
   head.appendChild(heading);
+  const perspectivesButton = h("button", "vp-btn", "专业视角");
+  perspectivesButton.type = "button";
+  perspectivesButton.addEventListener("click", () => drawer.openPerspectives());
+  head.appendChild(perspectivesButton);
   const tabs = h("div", "vp-tabs");
   const filters = new Map();
   for (const [key, label] of [["all", "全部"], ["alerts", "有出入"], ["pending", "待补证"]]) {
@@ -437,6 +441,7 @@
   }
 
   function renderCard() {
+    perspectivesButton.hidden = !location.pathname.startsWith("/video/");
     const paused = captureApi()?.getState?.()?.paused === true;
     const current = v?.key === pageKey() ? v : null;
     const message = !isVideoPage() ? "打开 B 站视频后，可在这里核对视频中的具体说法。"

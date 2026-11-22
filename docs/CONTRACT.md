@@ -555,7 +555,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 当前策略为 `perspectives-2026-11-19.3-auto`，自动和界面规则见 `PERSPECTIVES-AUTO-DESIGN.md`。事件识别/资料字段沿用下述事件版，不再要求用户按钮或展开专业区才运行。
 
-默认不启用；`PERSPECTIVES_ENABLED=1` 才在 main 装配服务，未注入时多视角路由返回 `{ok:true,enabled:false}`。不改 SCHEMA_VERSION、既有核验状态与接口含义。实现说明见 `src/features/perspectives/README.md`，设计依据见 `docs/PERSPECTIVES-V2-DESIGN.md`。
+默认装配服务并支持手动分析。`GET /api/perspectives` 返回布尔字段 `auto_enabled`。`POST /api/perspectives/settings` 接受布尔字段 `auto_enabled`，将选择保存在当前本地数据库。已有选择优先，否则以 `PERSPECTIVES_ENABLED=1` 判定初始自动状态。关闭自动后，自动入口返回当前结果与 `auto_enabled:false`，在途任务可完成。`PERSPECTIVES_ENABLED=0` 时不装配，路由返回 `{ok:true,enabled:false}`。实现说明见 `src/features/perspectives/README.md`。
 
 - `POST /api/perspectives {content_id|url, scope?:"core"|"experts", run_id?, role_ids?, event_id?, claim_id?, with_expert?, force?, consumer_id?}`：显式启动，立即返回本轮快照。默认 core；with_expert=true 时核心完成后衔接一位专家，专家失败保留核心。experts 必须给匹配且有效、已有对应事件资料的核心 run_id，只扩展专业卡，不重新搜索；新字幕不妨碍对这份仍有效事件资料的评价。角色最多一类且必须来自固定注册表。event_id 选择事件，claim_id 仅作附加观点选择。未采集内容 404，角色/范围非法 400，核心资料不适用或过期 409，全局任务忙 429。采集暂停时不新建任务。
 - `POST /api/perspectives/auto {content_id|url,foreground,watched_s,role_id?,consumer_id?}`：独立自动门控。使用本次前端观看秒数与入库区间并集的较小值；默认12秒+60字，或20秒且明确标题的尝试门槛。后续100新字+60秒冷却；上下文不足新线索20秒可重试，故障至少退避120秒；每内容24小时最多6次，故障占次数。返回 automatic（state/scheduled/remaining/next_at/watched_s/chars）。预算和输入指纹在现有 config.perspectives_auto 中保存，最多最近200内容，reset一并清除。重复文字/重看不计新线索。

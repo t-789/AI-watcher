@@ -24,7 +24,9 @@ test("接口关闭零推理；启用后 GET 只读，参数/反馈/取消按轮�
   const disabled = createApp({ store: x.store });
   assert.equal((await invoke(disabled, "GET", "/api/perspectives")).data.enabled, false);
   const app = createApp({ store: x.store, perspectives: x.service });
-  const read = await invoke(app, "GET", "/api/perspectives?content_id=c1"); assert.equal(read.data.status, "idle"); assert.equal(x.calls.length, 0);
+  const read = await invoke(app, "GET", "/api/perspectives?content_id=c1"); assert.equal(read.data.status, "idle"); assert.equal(read.data.auto_enabled, false);
+  const automatic = await invoke(app, "POST", "/api/perspectives/auto", { content_id: "c1", foreground: true, watched_s: 30 });
+  assert.equal(automatic.data.auto_enabled, false); assert.equal(automatic.data.status, "idle"); assert.equal(x.calls.length, 0);
   assert.equal((await invoke(app, "POST", "/api/perspectives", { content_id: "c1", role_ids: ["invented"] })).status, 400);
   const started = await invoke(app, "POST", "/api/perspectives", { content_id: "c1" }); assert.equal(started.status, 200);
   await x.service.wait("c1"); const runId = x.service.peek("c1").run_id;
@@ -43,8 +45,21 @@ test("暂停拒绝新任务，reset 清除新表与在途状态", async (t) => {
   assert.ok(x.store.exportPerspectives().length);
   await invoke(app, "POST", "/api/reset", { confirm: true }); assert.deepEqual(x.store.exportPerspectives(), []);
 });
+test("自动分析设置独立于视频，保存后覆盖启动默认值", async (t) => {
+  const x = setup(t);
+  const makeApp = (automatic) => createApp({ store: x.store, perspectives: x.service, perspectivesAutomatic: automatic });
+  const app = makeApp(false);
+  const path = "/api/perspectives/settings";
+  const target = "/api/perspectives?content_id=c1";
+  assert.equal((await invoke(app, "POST", path, { auto_enabled: "true" })).status, 400);
+  assert.equal((await invoke(app, "POST", path, { auto_enabled: true })).data.auto_enabled, true);
+  assert.equal((await invoke(makeApp(false), "GET", target)).data.auto_enabled, true);
+  assert.equal((await invoke(app, "POST", path, { auto_enabled: false })).data.auto_enabled, false);
+  assert.equal((await invoke(makeApp(true), "GET", target)).data.auto_enabled, false);
+  assert.equal(x.calls.length, 0);
+});
 test("自动入口独立POST，服务端校验观看、前台和暂停，一次只接受一位专家", async (t) => {
-  const x = setup(t); const app = createApp({ store: x.store, perspectives: x.service });
+  const x = setup(t); const app = createApp({ store: x.store, perspectives: x.service, perspectivesAutomatic: true });
   x.store.setCoverage({ content_id: "c1", intervals: [[0, 30]] });
   x.store.upsertSegments("c1", [{ t: 5, text: "用于补充背景的字幕材料，尚不能当成已核实的事件事实。".repeat(4) }]);
   const body = { content_id: "c1", foreground: true, watched_s: 30, role_id: "economics" };

@@ -389,6 +389,13 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     mountVerify(render) { renderVerify = render; },
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
+    openPerspectives() {
+      observationView = "profile";
+      setOpen(true, "profile");
+      const heading = nodes.profilePane.querySelector(".aw-persp h2");
+      heading?.scrollIntoView({ block: "start" });
+      heading?.focus({ preventScroll: true });
+    },
     setVerifyCount(count) {
       const badge = count ? "1" : "0";
       if (nodes.ball.dataset.verify !== badge) {

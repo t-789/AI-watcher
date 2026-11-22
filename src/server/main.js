@@ -81,7 +81,8 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     credentialStorage = null;
     return {};
   }) ?? {};
-  const ai = createAI({ apiKey: savedKeys.deepseek, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: process.env.PERSPECTIVES_ENABLED === "1" });
+  const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
+  const ai = createAI({ apiKey: savedKeys.deepseek, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
   const labeler = createLabeler({
     store,
     ai,
@@ -134,12 +135,13 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "").trim() === "1";
   const pageReader = fetchBody ? createPageReader() : null;
   const verifier = createVerifier({ store, ai, search, strategy, pageReader, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
-  const perspectives = process.env.PERSPECTIVES_ENABLED === "1" ? createPerspectives({ store, ai, search, now: () => clock.now() }) : null;
+  const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const app = createApp({
     store,
     labeler,
     verifier,
     perspectives,
+    perspectivesAutomatic: perspectivesMode === "1",
     search,
     sourceLinks: createSourceLinkChecker(),
     analyze,

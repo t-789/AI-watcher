@@ -25,7 +25,7 @@ window.chrome={runtime:{sendMessage:async(msg, callback)=>{
     callback?.(response);
     return response;
   }
-  if(msg.type==='perspectives') return {ok:true,data:{ok:true,enabled:true,...record,roles}};
+  if(msg.type==='perspectives') return {ok:true,data:{ok:true,enabled:true,auto_enabled:true,...record,roles}};
   if(msg.type==='perspectivesStart'||msg.type==='perspectivesAuto'){
     if(msg.type==='perspectivesAuto'&&record.run_id)return {ok:true,data:{enabled:true,...record,automatic:{state:'waiting_new_material'}}};
     window.__starts.push(msg.type==='perspectivesAuto'?'auto':msg.scope);
