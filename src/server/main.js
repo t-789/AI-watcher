@@ -11,6 +11,7 @@ import { createPerspectives } from "../features/perspectives/service.js";
 import { createSearch, createSearchChain, createSourceLinkChecker, createPageReader } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
+import { createLocalCredentials, createCredentialHandler } from "./local-credentials.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -75,7 +76,12 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     mode: clockMode,
     latest: clockMode === "dataset" ? latestTimestamp(store.getItems(), store.getExposures(), store.getActions()) : null,
   });
-  const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: process.env.PERSPECTIVES_ENABLED === "1" });
+  let credentialStorage = createLocalCredentials(dir);
+  const savedKeys = await credentialStorage?.load().catch(() => {
+    credentialStorage = null;
+    return {};
+  }) ?? {};
+  const ai = createAI({ apiKey: savedKeys.deepseek, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: process.env.PERSPECTIVES_ENABLED === "1" });
   const labeler = createLabeler({
     store,
     ai,
@@ -83,24 +89,43 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   });
   // 检索：SEARCH_PROVIDER=auto(默认)|bocha|searxng|none。
   //   auto：设置了 BOCHA_API_KEY → 博查为主、本机 SearXNG 兜底（两边覆盖互补）；没设 → 只用 SearXNG。
-  //   SEARXNG_URL 默认 http://127.0.0.1:8888；博查 key 只读 BOCHA_API_KEY。各服务商的缓存与额度分开存，互不混算。
+  //   SEARXNG_URL 默认 http://127.0.0.1:8888。各服务商的缓存与额度分开存，互不混算。
   // SEARCH_DAILY_BUDGET：覆盖每日检索额度；0 = 不限（仍记账）。留空用 constants.js 的默认值。
   const dailyBudgetRaw = String(process.env.SEARCH_DAILY_BUDGET ?? "").trim();
   const dailyBudget = /^\d+$/.test(dailyBudgetRaw) ? Number(dailyBudgetRaw) : undefined;
   const makeSearch = (name) =>
     createSearch({
       provider: name,
+      apiKey: name === "bocha" ? savedKeys.bocha : undefined,
       baseUrl: name === "searxng" ? process.env.SEARXNG_URL || undefined : undefined,
       cachePath: join(dir, name === "bocha" ? "search-cache-bocha.jsonl" : "search-cache.jsonl"),
       ...(dailyBudget === undefined ? {} : { dailyBudget }),
     });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
+  const bocha = choice === "none" || choice === "searxng" ? null : makeSearch("bocha");
+  const bochaConfigured = () => bocha?.mode === "live";
+  const searxng = choice === "none" || choice === "bocha" ? null : makeSearch("searxng");
+  const chain = bocha && searxng ? createSearchChain([bocha, searxng]) : null;
+  const activeSearch = () => bochaConfigured() && chain ? chain : searxng;
   const search =
     choice === "none" ? null
-    : choice === "bocha" ? makeSearch("bocha")
-    : choice === "searxng" ? makeSearch("searxng")
-    : process.env.BOCHA_API_KEY ? createSearchChain([makeSearch("bocha"), makeSearch("searxng")])
-    : makeSearch("searxng");
+    : choice === "bocha" ? bocha
+    : choice === "searxng" ? searxng
+    : {
+      get mode() { return activeSearch().mode; },
+      get provider() { return activeSearch().provider; },
+      get providerNames() { return activeSearch().providerNames; },
+      search: (...args) => activeSearch().search(...args),
+      status: () => activeSearch().status(),
+    };
+  const credentials = createCredentialHandler({
+    storage: credentialStorage, initial: savedKeys,
+    enabled: (name) => name === "deepseek" ? ai.mode === "live" : bochaConfigured(),
+    canApply: (name) => name !== "bocha" || Boolean(bocha),
+    apply: (name, key) => name === "deepseek" ? ai.setApiKey(key) : bocha.setApiKey(key),
+  });
+  delete savedKeys.deepseek;
+  delete savedKeys.bocha;
   // 核验策略：VERIFY_SEARCH_STRATEGY=legacy(默认)|agent。研发阶段默认 legacy；agent 只在显式启用时生效，
   // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
   const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
@@ -153,6 +178,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   }
   // 只有 /api/mine/* 走 streamAnalysis，其余原样交给主模块的 app
   const handler = (req, res) => {
+    if (req.url === "/api/local-credentials") {
+      void credentials(req, res);
+      return;
+    }
     if (streamAnalysis && streamAnalysis.matches(req.url)) {
       streamAnalysis.handle(req, res);
       return;

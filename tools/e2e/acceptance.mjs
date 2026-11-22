@@ -120,8 +120,8 @@ try {
   await page.screenshot({ path: SHOTS + "/b3-drawer.png" });
   const first = ["推荐观察", "内容核验", "用户设置", "我的目标"];
   check("抽屉三页齐备，用户设置提供我的目标", first.every((k) => drawer.includes(k)), first.filter((k) => !drawer.includes(k)).join(",") || "all present");
-  check("细节收进折叠区", /展开细节/.test(drawer) && /观察条件/.test(drawer), "含'展开细节'与'观察条件'");
-  check("底部固定行展示推荐曝光数，细节保留数据模式", /次推荐曝光/.test(drawer) && /data_mode\s*real/.test(drawer), drawer.slice(0, 60));
+  check("统计依据有独立子页与指标解析", /查看统计依据/.test(drawer) && /指标解析/.test(drawer), "含「查看统计依据」与「指标解析」");
+  check("底部固定行展示推荐曝光数，细节保留数据来源", /次推荐曝光/.test(drawer) && /真实记录/.test(drawer), drawer.slice(0, 60));
 
   const goal = await fetch(BASE + "/api/goal", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ goal_text: "这个月想搞懂大模型在自己电脑上怎么跑起来", intent_mode: "skill" }) }).then((r) => r.json());

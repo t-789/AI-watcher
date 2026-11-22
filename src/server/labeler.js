@@ -355,6 +355,7 @@ function summarise(snapshot, goal) {
     start: window.start ?? null,
     end: window.end ?? null,
     exposure_count: window.exposure_count ?? null,
+    exposure_available: exposure.available === true,
     unique_items: window.unique_items ?? null,
     action_count: window.action_count ?? null,
     known_topic_ratio: window.known_topic_ratio ?? null,
@@ -369,22 +370,16 @@ function summarise(snapshot, goal) {
 }
 
 function templateNarrative(summary) {
-  const parts = [];
-  const days = summary.window_days ?? null;
-  if (days != null && summary.exposure_count != null) {
-    parts.push("近 " + days + " 天共记录 " + summary.exposure_count + " 次推荐曝光、");
-    parts.push((summary.unique_items ?? 0) + " 条不同内容");
-  } else {
-    parts.push("当前窗口内还没有足够的推荐曝光记录");
-  }
-  if (typeof summary.exposure_entropy === "number") parts.push("，主题熵 " + summary.exposure_entropy.toFixed(2));
-  if (typeof summary.repeat_rate === "number") parts.push("，重复曝光率 " + Math.round(summary.repeat_rate * 100) + "%");
-  const source = summary.top_source;
-  if (source && typeof source.share === "number") parts.push("，最大来源占比 " + Math.round(source.share * 100) + "%");
-  const alerted = (summary.alert_rule_ids ?? []).length;
-  parts.push(alerted ? "；触发 " + alerted + " 条规则提示。" : "；未触发规则提示。");
-  if (!(summary.goal?.text)) parts.push("设置目标后可以看到目标与推荐输出的差距。");
-  return parts.join("");
+  const observations = {
+    output_concentration: "最近的推荐主要集中在少数主题。",
+    goal_gap: "最近的推荐和你设置的目标有些不同。",
+    behavior_gap: "最近的推荐与你主动浏览的内容分布有所不同。",
+    repeat_heavy: "最近的推荐里多次出现相同的内容。",
+    source_concentration: "最近的推荐较多来自同一来源。",
+    narrowing: "与前一段时间相比，最近的推荐主题更集中。",
+  };
+  return (summary.alert_rule_ids ?? []).map((id) => observations[id]).find(Boolean)
+    || (summary.exposure_available ? "近期记录里暂未发现需要特别留意的推荐变化。" : "推荐记录还不够，暂时看不出分布特点。");
 }
 
 function searchFor(topic) {

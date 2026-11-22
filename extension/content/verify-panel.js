@@ -95,61 +95,61 @@
   };
 
   const STYLE = `
-.vp { height: 100%; color: #252a34; }
+.vp { height: 100%; color: var(--aw-ink); overflow-wrap: anywhere; }
 .vp [hidden] { display: none !important; }
-.vp-card { height: 100%; display: flex; flex-direction: column; background: #fff; }
+.vp-card { height: 100%; display: flex; flex-direction: column; background: var(--aw-bg); }
 .vp-head { flex-shrink: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px 10px; }
-.vp-title { font-size: 16px; font-weight: 650; }
-.vp-subtitle { font-size: 13px; color: #6c7686; margin-top: 3px; }
-.vp-tabs { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid #edf0f4; }
-.vp-tab { font: inherit; cursor: pointer; border: 0; border-radius: 5px; padding: 3px 8px; background: #f3f5f8; color: #657084; }
+.vp-title { font-size: var(--aw-heading); font-weight: 650; }
+.vp-subtitle { font-size: var(--aw-small); color: var(--aw-secondary); margin-top: 3px; }
+.vp-tabs { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid var(--aw-line); }
+.vp-tab { min-height: 36px; font: inherit; cursor: pointer; border: 0; border-radius: 5px; padding: 3px 8px; background: #f3f5f8; color: #657084; }
 .vp-tab[aria-pressed="true"] { background: #eaf0ff; color: #3157a5; }
 .vp-body { flex: 1; overflow-y: auto; overflow-anchor: none; padding: 12px 16px; min-height: 0; overscroll-behavior: contain; }
-.vp-muted, .vp-scope { color: #6c7686; }
-.vp-scope { font-size: 13px; margin-top: 6px; }
+.vp-muted, .vp-scope { color: var(--aw-secondary); }
+.vp-scope { font-size: var(--aw-small); margin-top: 6px; }
 .vp-hint { background: #f3f6fb; border-radius: 7px; padding: 9px 10px; margin-bottom: 10px; color: #52617a; }
-.vp-claim { border: 1px solid #e4e8ee; border-radius: 9px; padding: 11px 12px; margin-bottom: 10px; }
+.vp-claim { border-bottom: 1px solid var(--aw-line); padding: 12px 0 16px; margin-bottom: 12px; }
 .vp-claim:last-child { margin-bottom: 0; }
-.vp-claim-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-.vp-badge { font-size: 13px; font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
+.vp-claim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.vp-badge { font-size: var(--aw-small); font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
 .vp-claim[data-verdict="consistent"] .vp-badge { color: #27664b; background: #eaf5ee; }
 .vp-claim[data-verdict="contradicted"] .vp-badge, .vp-claim[data-verdict="partially_off"] .vp-badge { color: #9a451e; background: #fff0e8; }
-.vp-time { color: #7b8491; font-variant-numeric: tabular-nums; font-size: 13px; }
-.vp-quote { font-size: 15px; line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
+.vp-time { color: var(--aw-secondary); font-variant-numeric: tabular-nums; font-size: var(--aw-small); }
+.vp-quote { font-size: var(--aw-text); line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
 .vp-verdict { margin-top: 7px; color: #5d6878; }
-.vp-details { border-top: 1px solid #edf0f4; margin-top: 9px; padding-top: 7px; }
-.vp summary { cursor: pointer; color: #53637d; font-size: 13px; }
-.vp-src-row { padding: 8px 0; border-bottom: 1px solid #f0f2f5; overflow-wrap: anywhere; }
+.vp-details { border-top: 1px solid var(--aw-line); margin-top: 9px; padding-top: 7px; }
+.vp summary { min-height: 36px; padding: 4px 0; cursor: pointer; color: #53637d; font-size: var(--aw-small); }
+.vp-src-row { padding: 8px 0; border-bottom: 1px solid var(--aw-line); overflow-wrap: anywhere; }
 .vp-src-row:last-child { border-bottom: 0; }
-.vp-src-meta { color: #7b8491; font-size: 12px; margin-bottom: 3px; }
-.vp-src a { color: #365fa8; text-decoration: none; font-size: 14px; }
+.vp-src-meta { color: var(--aw-secondary); font-size: var(--aw-small); margin-bottom: 3px; }
+.vp-src a { color: #365fa8; text-decoration: none; font-size: var(--aw-text); }
 .vp-src a:hover { text-decoration: underline; }
-.vp-src .vp-fallback { font-size: 13px; color: #667b9c; }
-.vp-tag { display: inline-block; margin-right: 6px; color: #707d91; }
+.vp-src .vp-fallback { font-size: var(--aw-small); color: var(--aw-secondary); }
+.vp-tag { display: inline-block; margin-right: 6px; color: var(--aw-secondary); }
 .vp-tag[data-stance="contradict"] { color: #a24925; }
 .vp-tag[data-stance="support"] { color: #327254; }
 .vp-tag[data-class="mismatch"] { color: #8a5a12; }
 .vp-tag[data-class="scope_unknown"] { color: #6f6435; }
-.vp-tag[data-class="insufficient"] { color: #707d91; }
-.vp-evid, .vp-para { display: inline-block; margin-left: 6px; font-size: 12px; color: #4a6584; background: #eef3fb; border-radius: 3px; padding: 0 4px; }
+.vp-tag[data-class="insufficient"] { color: var(--aw-secondary); }
+.vp-evid, .vp-para { display: inline-block; margin-left: 6px; font-size: var(--aw-small); color: #4a6584; background: #eef3fb; border-radius: 3px; padding: 0 4px; }
 .vp-src-note { color: #6b5a3d; }
-.vp-src-why { font-size: 13px; color: #5d6878; }
-.vp-src-group { font-size: 13px; font-weight: 600; color: #596477; margin: 8px 0 2px; }
+.vp-src-why { font-size: var(--aw-small); color: #5d6878; }
+.vp-src-group { font-size: var(--aw-small); font-weight: 600; color: #596477; margin: 8px 0 2px; }
 .vp-src-group:first-child { margin-top: 0; }
-.vp-link-state { font-size: 12px; color: #7a6870; }
+.vp-link-state { font-size: var(--aw-small); color: #7a6870; }
 .vp-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
-.vp-btn { font-family: inherit; font-size: 13px; border: 1px solid #d8dfe9; background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.vp-btn { min-height: 36px; font-family: inherit; font-size: var(--aw-small); border: 1px solid var(--aw-control-line); background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 .vp-btn:hover { background: #f3f6fb; }
 .vp-btn:disabled { opacity: .6; cursor: default; }
-.vp-btn[data-primary="1"] { color: #fff; background: #3b62a8; border-color: #3b62a8; }
+.vp-btn[data-primary="1"] { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
 .vp-controls { margin-bottom: 12px; }
 .vp-controls .vp-btns { margin-top: 0; }
 .vp-feedback { margin-top: 9px; }
-.vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: 12px; padding: 3px 6px; }
-.vp-disputed { flex-basis: 100%; font-size: 13px; }
+.vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: var(--aw-small); padding: 3px 6px; }
+.vp-disputed { flex-basis: 100%; font-size: var(--aw-small); }
 .vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
 .vp-unavailable { margin: 10px 14px; }
-.vp-empty { padding: 12px 0; color: #748094; }
+.vp-empty { padding: 12px 0; color: var(--aw-secondary); }
 @media (max-height: 500px) { .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
 `;
 
@@ -355,7 +355,7 @@
 
   const head = h("div", "vp-head");
   const heading = h("div");
-  heading.appendChild(h("div", "vp-title", "当前视频"));
+  heading.appendChild(h("h2", "vp-title", "当前视频"));
   const summary = h("div", "vp-subtitle");
   heading.appendChild(summary);
   head.appendChild(heading);
@@ -555,7 +555,7 @@
     if (!round || !(d.strategy === "agent" || round.strategy === "agent")) return [];
     const lines = [];
     const requests = round.requests;
-    if (requests) lines.push("本轮外部检索 " + (requests.external ?? 0) + " 次（缓存命中 " + (requests.cached ?? 0) + " 次），模型调用 " + (requests.model ?? 0) + " 次。");
+    if (requests) lines.push("本轮查找资料 " + (requests.external ?? 0) + " 次。");
     const limits = round.plan_limits;
     if (limits) lines.push("本轮上限：外部检索 " + (limits.maxExternalRequestsPerRound ?? "-") + " 次，时间 " + Math.round((limits.roundDeadlineMs ?? 0) / 1000) + " 秒。");
     if (round.deadline_exceeded) lines.push("本轮已到时间上限，未再发起新请求。");
@@ -693,13 +693,13 @@
     header.appendChild(h("span", "vp-badge", label));
     if (Number.isFinite(claim.t)) header.appendChild(h("span", "vp-time", Math.floor(claim.t / 60) + ":" + String(Math.floor(claim.t % 60)).padStart(2, "0")));
     box.append(header, h("div", "vp-quote", "「" + (claim.text || "") + "」"));
-    if (item.needs_reverification) box.appendChild(h("div", "vp-scope", "规则已更新，此结果尚未重核；点击“现在核验”可重新安排。"));
+    if (item.needs_reverification) box.appendChild(h("div", "vp-scope", "此结果尚未按最新规则核验，可选择重新核验。"));
     const lines = String(item.text || "").split("\n");
     if (lines[1]) box.appendChild(h("div", "vp-verdict", lines[1]));
     const sources = item.sources || [];
     const related = item.related || [];
     if (sources.length || related.length) {
-      const evidence = detailsSection("查看来源（" + sources.length + " 条比对 · " + related.length + " 条相关）", "sources");
+      const evidence = detailsSection("查看来源 · " + sources.length + " 条比对 · " + related.length + " 条相关", "sources");
       const list = h("div", "vp-src");
       // 按四类分组：一组之内全是同一个判定；只有一组时不加分组标题，避免标题比内容多
       const groups = groupSources(sources, claim.context && claim.context.entity, claim.text);
@@ -708,7 +708,7 @@
         for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));
       }
       if (related.length) {
-        const more = detailsSection("相关链接 · 不作为判断依据（" + related.length + "）", "related");
+        const more = detailsSection("相关链接 " + related.length + " 条，仅供参考", "related");
         for (const source of related) more.appendChild(renderSource(source, true, null));
         list.appendChild(more);
       }
@@ -723,7 +723,7 @@
     if (notes) {
       if (notes.plan && notes.plan.question) scope.appendChild(h("div", "vp-scope", "待核验的问题：" + notes.plan.question));
       const added = Number(notes.refine?.added) || 0;
-      if (added > 0) scope.appendChild(h("div", "vp-scope", "补充查证补到 " + added + " 条来源"));
+      if (added > 0) scope.appendChild(h("div", "vp-scope", "补充查证找到 " + added + " 条来源"));
       if (GAP[notes.gap]) scope.appendChild(h("div", "vp-scope", "证据缺口：" + GAP[notes.gap]));
       if (STOP_REASON[notes.stop_reason]) scope.appendChild(h("div", "vp-scope", "停止原因：" + STOP_REASON[notes.stop_reason]));
     }

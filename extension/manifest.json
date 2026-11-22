@@ -32,6 +32,10 @@
   ],
   "web_accessible_resources": [
     {
+      "resources": ["service-settings.html"],
+      "matches": ["https://*.bilibili.com/*"]
+    },
+    {
       "resources": [
         "extract.js"
       ],

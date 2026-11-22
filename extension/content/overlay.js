@@ -8,6 +8,10 @@
     film_tv: "影视·剧集", music: "音乐", study: "学习·考试·求职", life: "生活·美食·旅行",
     sports: "体育·健身", news: "时事·社会·财经",
   };
+  const BALL_TOPIC_LABELS = {
+    tech: "科技", science: "科普", game: "游戏", anime: "动画", film_tv: "影视",
+    music: "音乐", study: "学习", life: "生活", sports: "体育", news: "时事",
+  };
   const INTENT_MODES = [
     ["relax", "放松 / 消磨"],
     ["learn_event", "了解事件"],
@@ -19,111 +23,185 @@
 :host { all: initial; }
 .aw-wrap, .aw-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
 .aw-wrap {
+  --aw-scale: 1;
+  --aw-title-size: calc(20px * var(--aw-scale));
+  --aw-heading: calc(17px * var(--aw-scale));
+  --aw-text: calc(15px * var(--aw-scale));
+  --aw-small: calc(13px * var(--aw-scale));
+  --aw-bg: #f6f8fa;
+  --aw-surface: #fff;
+  --aw-ink: #172136;
+  --aw-secondary: #4e5d71;
+  --aw-accent: #2550aa;
+  --aw-line: #b9c5d4;
+  --aw-hover: #e9eef5;
+  --aw-control-line: #697b92;
+  --aw-blue-wash: #eef5ff;
+  --aw-blue-panel: #e4efff;
+  --aw-blue-line: #a9bedc;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-size: 14px; line-height: 1.5; color: #1b1f27; text-align: left;
+  font-size: var(--aw-text); line-height: 1.6; color: var(--aw-ink); text-align: left;
 }
+.aw-wrap[data-text-size="large"] { --aw-scale: 1.15; }
+.aw-wrap[data-text-size="largest"] { --aw-scale: 1.3; }
 .aw-fixed { position: absolute; right: var(--ball-right, 18px); bottom: var(--ball-bottom, 18px); pointer-events: none; }
 .aw-fixed[data-open="1"] { visibility: hidden; }
-.aw-ball[data-verify="1"]::after { content: ""; position: absolute; top: 2px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #f3de94; border: 1px solid #fff; }
 .aw-caption {
   visibility: hidden; position: fixed;
   right: clamp(8px, var(--ball-right, 18px), max(8px, calc(100vw - 364px)));
   bottom: calc(var(--ball-bottom, 18px) + 73px); width: max-content; max-width: min(356px, calc(100vw - 16px));
   pointer-events: none; background: rgba(20, 24, 32, 0.82); color: #e9edf5; border-radius: 999px;
-  padding: 3px 9px; font-size: 12px; letter-spacing: .2px; overflow-wrap: anywhere; backdrop-filter: blur(4px); font-variant-numeric: tabular-nums;
+  padding: 4px 8px; font-size: var(--aw-small); overflow-wrap: anywhere; backdrop-filter: blur(4px); font-variant-numeric: tabular-nums;
 }
 .aw-fixed[data-caption-below="1"] .aw-caption { top: calc(var(--ball-top) + 73px); bottom: auto; }
+.aw-fixed:not([data-open="1"]):has(.aw-ball:focus-visible) .aw-caption { visibility: visible; }
 @media (hover: hover) {
   .aw-fixed:not([data-dragging="1"]):not([data-open="1"]):has(.aw-ball:hover) .aw-caption { visibility: visible; }
 }
 .aw-ball {
   position: relative; touch-action: none; user-select: none; pointer-events: auto; cursor: pointer; width: 66px; height: 66px; border-radius: 50%; border: 0;
+  --aw-ball-ring: #a6c9ff;
   background: radial-gradient(circle at 30% 25%, #4f8cff, #2b5dd7 60%, #1f43a3);
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  box-shadow: 0 8px 24px rgba(31, 67, 163, .35); font-size: 14px; transition: background .2s ease;
+  box-shadow: 0 6px 18px #1f43a34d; font-size: 14px;
 }
+.aw-ball::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--aw-ball-ring); border-radius: 50%; pointer-events: none; }
 .aw-ball:hover { background: radial-gradient(circle at 30% 25%, #6198ff, #2b5dd7 60%, #1f43a3); }
 .aw-fixed[data-dragging="1"] .aw-ball, .aw-title-row[data-dragging="1"] { cursor: grabbing; }
-.aw-ball[data-offline="1"] { background: radial-gradient(circle at 30% 25%, #9aa3af, #6b7482 60%, #4f5765); box-shadow: 0 6px 18px rgba(60, 66, 78, .3); }
-.aw-ball-count { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.aw-ball-topic { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; opacity: .9; }
-.aw-ball-off { font-size: 13px; font-weight: 600; text-align: center; line-height: 1.25; }
+.aw-ball[data-state="paused"] { --aw-ball-ring: #c5d0e1; background: radial-gradient(circle at 30% 25%, #7286a3, #4b6181 60%, #364967); }
+.aw-ball[data-state="connecting"]::before { border-style: dotted; }
+.aw-ball[data-state="offline"] { --aw-ball-ring: #d0d6df; background: radial-gradient(circle at 30% 25%, #788497, #546174 60%, #404d60); }
+.aw-ball[data-state="offline"]::before { border-inline-color: transparent; }
+.aw-ball[data-verify="1"]::after { content: ""; position: absolute; top: 4px; right: 5px; width: 11px; height: 11px; border-radius: 50%; background: #ffd179; border: 2px solid #234a9e; animation: aw-result-arrived .48s ease-out 1; }
+@keyframes aw-result-arrived { 0% { transform: scale(.65); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.aw-ball-count { font-size: 21px; font-weight: 730; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.aw-ball[data-value="999+"] .aw-ball-count { font-size: 17px; }
+.aw-ball-topic { white-space: nowrap; font-size: 11px; line-height: 1.35; }
 .aw-drawer {
-  position: absolute; right: var(--drawer-right, 0px); bottom: 0; width: min(396px, 100vw); height: 100vh; height: 100dvh; background: #fffdfa;
-  border-left: 1px solid #e6e1d8; box-shadow: -12px 0 32px rgba(24, 28, 36, .12);
-  display: flex; flex-direction: column; pointer-events: auto; z-index: 2;
+  position: absolute; right: var(--drawer-right, 0px); bottom: 0; width: min(var(--drawer-width, 396px), 100vw); height: 100vh; height: 100dvh; background: var(--aw-bg);
+  border-left: 1px solid var(--aw-line); box-shadow: -4px 0 16px rgba(24, 28, 36, .08);
+  display: flex; flex-direction: column; pointer-events: auto; z-index: 2; overflow-wrap: anywhere; container: aw-drawer / inline-size;
 }
 .aw-drawer[hidden] { display: none; }
-.aw-head { padding: 10px 14px; border-bottom: 1px solid #ece7de; background: #f7f3ec; }
+.aw-resize { position: absolute; inset: 0 auto 0 -5px; width: 10px; z-index: 1; cursor: ew-resize; touch-action: none; }
+.aw-resize:hover, .aw-resize[data-resizing], .aw-resize:focus-visible { background: var(--aw-blue-line); }
+.aw-head { background: var(--aw-blue-wash); color: var(--aw-ink); padding: 10px 16px 0; border-bottom: 1px solid var(--aw-blue-line); }
 .aw-title-row { cursor: grab; touch-action: none; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.aw-title { font-size: 15px; font-weight: 700; }
-.aw-close { border: 0; background: transparent; cursor: pointer; font-size: 17px; color: #6d6558; padding: 2px 4px; }
+.aw-title { font-size: var(--aw-title-size); line-height: 1.35; font-weight: 760; }
+.aw-brand-kicker { color: #45628c; font-size: var(--aw-small); line-height: 1.25; }
+.aw-close { border: 0; background: transparent; cursor: pointer; font: inherit; font-size: var(--aw-title-size); color: var(--aw-ink); min-width: 36px; min-height: 36px; }
 .aw-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.aw-chip { border-radius: 4px; padding: 1px 6px; font-size: 12px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
+.aw-chips:empty { display: none; }
+.aw-chip { border-radius: 4px; padding: 1px 6px; font-size: var(--aw-small); background: var(--aw-hover); color: var(--aw-secondary); font-variant-numeric: tabular-nums; }
 .aw-chip[data-mode="synthetic"] { background: #fde4c8; color: #8a4a08; }
 .aw-chip[data-mode="mixed"] { background: #e6e0fb; color: #45318f; }
 .aw-chip[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
-.aw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 18px; }
-.aw-sec { border: 1px solid #ece7de; border-radius: 8px; padding: 9px 10px; margin-bottom: 9px; background: #fff; }
-.aw-sec > h2 { font-size: 13px; font-weight: 700; color: #6d6558; letter-spacing: .6px; margin-bottom: 6px; }
-.aw-kv { display: grid; grid-template-columns: 84px 1fr; gap: 2px 8px; font-variant-numeric: tabular-nums; }
-.aw-kv dt { color: #857c6c; }
+.aw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 24px; }
+.aw-sec { padding: 0 0 16px; margin: 0 0 16px; border-bottom: 1px solid var(--aw-line); }
+.aw-sec > h2 { font-size: var(--aw-heading); line-height: 1.42; font-weight: 700; margin-bottom: 8px; text-wrap: balance; }
+.aw-kv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.aw-kv dt { color: var(--aw-secondary); }
 .aw-kv dd { color: #262c36; word-break: break-word; }
-.aw-muted { color: #857c6c; }
+.aw-muted { color: var(--aw-secondary); }
 .aw-warn { color: #9a3412; }
-.aw-bar-row { display: grid; grid-template-columns: minmax(0, 104px) minmax(0, 1fr) 54px; align-items: center; gap: 6px; margin: 3px 0; }
-.aw-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #40453f; }
-.aw-bar-track { background: #f0ece3; border-radius: 3px; height: 9px; overflow: hidden; }
-.aw-bar-fill { height: 100%; background: linear-gradient(90deg, #5b8def, #3454c8); border-radius: 3px; }
-.aw-bar-val { text-align: right; color: #6d6558; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.aw-diff { display: grid; grid-template-columns: minmax(0, 104px) minmax(0, 1fr) 54px; align-items: center; gap: 6px; margin: 3px 0; }
-.aw-diff-mid { position: relative; height: 9px; background: #f4f1ea; border-radius: 3px; }
-.aw-diff-mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #d7d2c7; }
+.aw-bar-row, .aw-diff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20px, 1fr) auto; align-items: center; gap: 8px; margin: 4px 0; }
+.aw-bar-label { color: var(--aw-ink); }
+.aw-bar-track { background: var(--aw-hover); border-radius: 3px; height: 9px; overflow: hidden; }
+.aw-bar-fill { height: 100%; background: var(--aw-accent); border-radius: 3px; }
+.aw-bar-val { text-align: right; color: var(--aw-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aw-diff-mid { position: relative; height: 9px; background: var(--aw-hover); border-radius: 3px; }
+.aw-diff-mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--aw-control-line); }
 .aw-diff-pos, .aw-diff-neg { position: absolute; top: 0; height: 100%; border-radius: 3px; }
 .aw-diff-pos { background: #4c9a63; left: 50%; }
 .aw-diff-neg { background: #c6663f; right: 50%; }
 .aw-alert { border-left: 3px solid #e0b34a; padding: 5px 0 5px 8px; margin-bottom: 7px; }
 .aw-alert[data-sev="warn"] { border-color: #c9622f; }
 .aw-alert-title { font-weight: 700; }
-.aw-alert-detail { color: #4a4438; }
+.aw-alert-detail { color: var(--aw-secondary); }
 .aw-alert-sug { color: #2c5f43; margin-top: 2px; }
 .aw-ev { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; }
-.aw-ev a { color: #2b5dd7; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aw-ev a { color: var(--aw-accent); text-decoration: underline; overflow-wrap: anywhere; }
 .aw-ev a:hover { text-decoration: underline; }
-.aw-notes { background: #f7f3ec; border-radius: 6px; padding: 6px 8px; color: #4a4438; }
+.aw-notes { background: var(--aw-hover); border-radius: 6px; padding: 6px 8px; color: var(--aw-secondary); }
 .aw-notes li { margin-left: 14px; }
 .aw-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .aw-field { display: flex; flex-direction: column; gap: 5px; }
 .aw-input, .aw-select {
-  width: 100%; border: 1px solid #ddd6c8; border-radius: 6px; padding: 5px 7px; font-size: 14px;
-  font-family: inherit; background: #fff; color: #1b1f27; resize: vertical;
+  width: 100%; max-width: 100%; min-height: 36px; border: 1px solid var(--aw-control-line); border-radius: 6px; padding: 4px 8px;
+  font: inherit; background: var(--aw-surface); color: var(--aw-ink); resize: vertical;
 }
 .aw-btn {
-  border: 1px solid #cfc7b7; background: #fff; color: #2c323c; border-radius: 6px; padding: 4px 9px;
-  font-size: 13px; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--aw-control-line); background: #fff; color: #2c323c; border-radius: 6px; padding: 4px 9px;
+  font: inherit; min-height: 36px; cursor: pointer;
 }
-.aw-btn:hover { background: #f4f1ea; }
-.aw-btn[data-primary="1"] { background: #2b5dd7; border-color: #2b5dd7; color: #fff; }
-.aw-btn[data-primary="1"]:hover { background: #244fb8; }
+.aw-btn:hover { background: var(--aw-hover); }
+.aw-btn[data-primary="1"] { background: var(--aw-accent); border-color: var(--aw-accent); color: #fff; }
+.aw-btn[data-primary="1"]:hover { background: #1e438f; }
 .aw-btn[data-danger="1"] { color: #9a3412; border-color: #e8c3b1; }
 .aw-btn:disabled { opacity: .55; cursor: default; }
-.aw-status { margin-top: 6px; font-size: 13px; color: #6d6558; min-height: 15px; }
-.aw-sug-item { border-top: 1px dashed #ece7de; padding-top: 5px; margin-top: 5px; }
+.aw-status { margin-top: 8px; font-size: var(--aw-small); color: var(--aw-secondary); }
+.aw-status:empty { margin: 0; }
+.aw-sug-item { border-top: 1px dashed var(--aw-line); padding-top: 5px; margin-top: 5px; }
 .aw-sug-title { font-weight: 700; }
-.aw-foot { font-size: 12px; color: #99917f; margin-top: 4px; }
+.aw-foot { font-size: var(--aw-small); color: var(--aw-secondary); margin-top: 4px; }
 .aw-body[hidden] { display: none; }
 .aw-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .aw-tabs[hidden] { display: none; }
-.aw-tab { flex: 1; white-space: nowrap; }
+.aw-tab { flex: 1 1 auto; max-width: 100%; }
 .aw-verify-pane { padding: 0; overflow: hidden; }
 .aw-recent { list-style: none; }
-.aw-recent li + li { border-top: 1px solid #ece7de; margin-top: 6px; padding-top: 6px; }
-.aw-recent a { color: #2b5dd7; text-underline-offset: .15em; }
+.aw-recent li + li { border-top: 1px solid var(--aw-line); }
+.aw-recent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 9px 4px; color: var(--aw-ink); }
+a.aw-recent-row { text-decoration: none; }
+a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hover); }
+.aw-recent-title { font-weight: 650; }
+.aw-recent-meta { grid-column: 1; color: var(--aw-secondary); font-size: var(--aw-small); }
+.aw-recent-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--aw-secondary); }
 .aw-goal-edit { margin-top: 7px; }
 .aw-kv code { font-size: inherit; }
 .aw-api-help { margin-top: 6px; overflow-wrap: anywhere; }
-.aw-tab { border: 1px solid #ddd6c8; background: #fff; color: #4a4438; border-radius: 6px; padding: 3px 10px; font-size: 13px; cursor: pointer; font-family: inherit; }
-.aw-tab[data-active="1"] { background: #2b5dd7; border-color: #2b5dd7; color: #fff; }
+.aw-tab { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--aw-secondary); padding: 4px 8px; font: inherit; font-size: var(--aw-small); min-height: 36px; cursor: pointer; }
+.aw-tab[data-active="1"] { border-color: var(--aw-accent); color: var(--aw-accent); font-weight: 700; }
+.aw-head [data-role="tabs"] .aw-tab:not([data-active="1"]) { color: #45628c; }
+.aw-head [data-role="observationTabs"] { background: var(--aw-bg); margin: 0 -16px; padding: 2px 16px 0; }
+.aw-head [data-role="tabs"] :focus-visible, .aw-head .aw-close:focus-visible { outline-offset: -2px; }
+.aw-wrap :focus-visible { outline: 2px solid var(--aw-accent); outline-offset: 2px; }
+.aw-size-options { border: 0; margin-top: 8px; }
+.aw-size-options legend { margin-bottom: 8px; }
+.aw-size-options label { display: inline-flex; gap: 8px; align-items: center; min-height: 36px; padding: 0 8px; cursor: pointer; }
+.aw-size-options input { accent-color: var(--aw-accent); }
+.aw-context { font-size: var(--aw-small); color: var(--aw-secondary); margin-bottom: 12px; }
+.aw-explanation { margin: 4px 0 12px; color: var(--aw-secondary); font-size: var(--aw-small); }
+.aw-comparison + .aw-comparison { margin-top: 16px; }
+.aw-observation { background: var(--aw-blue-panel); color: var(--aw-ink); border: 1px solid var(--aw-line); border-block-start: 3px solid #88aff0; padding: 16px; margin: 8px 0 24px; }
+.aw-observation > h2 { color: #45628c; font-size: var(--aw-small); font-weight: 650; }
+.aw-observation .aw-btn { margin-top: 10px; background: var(--aw-blue-wash); border-color: var(--aw-control-line); color: var(--aw-accent); }
+.aw-observation .aw-btn:hover { background: var(--aw-hover); }
+.aw-observation-freshness { margin-top: 4px; }
+.aw-observation-freshness:not(:empty) { color: var(--aw-secondary); }
+.aw-detail-body .aw-sec > h2 { padding-bottom: 8px; border-bottom: 1px solid var(--aw-line); }
+.aw-detail-body .aw-sec:focus { outline: 2px solid var(--aw-accent); outline-offset: -2px; }
+.aw-detail-body .aw-kv { row-gap: 8px; }
+.aw-detail-body .aw-kv + .aw-explanation { margin-top: 8px; }
+.aw-service-frame { display: block; width: 100%; height: 190px; border: 1px solid var(--aw-line); margin-top: 8px; }
+.aw-page-title { font-size: calc(26px * var(--aw-scale)); line-height: 1.3; margin: 4px 0 12px; }
+.aw-evidence-return { background: transparent; border: 0; color: var(--aw-accent); font: inherit; min-height: 36px; cursor: pointer; }
+.aw-evidence-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.aw-evidence-index .aw-btn { font-size: var(--aw-small); background: transparent; }
+.aw-evidence-top { display: none; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--aw-accent); font: inherit; font-size: 17px; cursor: pointer; }
+.aw-evidence-top:hover { background: var(--aw-hover); }
+.aw-footer[data-evidence] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-block: 4px; }
+.aw-footer[data-evidence] .aw-evidence-top { display: block; visibility: hidden; }
+.aw-footer[data-evidence][data-scrolled] .aw-evidence-top { visibility: visible; }
+.aw-evidence-pane [data-evidence] { scroll-margin-block-start: 12px; }
+.aw-metric-guide + .aw-metric-guide { border-top: 1px solid var(--aw-line); }
+.aw-metric-guide summary { cursor: pointer; padding-block: 8px; min-height: 36px; font-weight: 650; }
+.aw-metric-guide .aw-kv { margin-bottom: 12px; }
+@container aw-drawer (max-width: 360px) {
+  .aw-bar-row, .aw-diff { grid-template-columns: minmax(0, 1fr) auto; }
+  .aw-bar-track, .aw-diff-mid { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .aw-ball { transition: none; } .aw-ball::after { animation: none !important; } }
 
 .aw-ev a[data-role="search-link"] { color: #8a4a08; border-bottom: 1px dashed #c9a06a; }
 `;
@@ -146,22 +224,19 @@
 
   const styleEl2 = document.createElement("style");
   styleEl2.textContent = [
-    ".aw-concl { font-size: 15px; font-weight: 700; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
-    ".aw-concl.aw-muted { font-weight: 400; font-size: 14px; }",
-    ".aw-details { border: 1px solid #ece7de; border-radius: 8px; background: #fff; margin-bottom: 9px; }",
-    ".aw-details > summary { cursor: pointer; padding: 8px 10px; font-size: 13px; color: #6d6558; font-weight: 700; letter-spacing: .4px; list-style: none; }",
-    ".aw-details > summary::-webkit-details-marker { display: none; }",
-    ".aw-details > summary::before { content: '\\25B8  '; }",
-    ".aw-details[open] > summary::before { content: '\\25BE  '; }",
-    ".aw-detail-body { padding: 0 10px 10px; }",
-    ".aw-detail-body .aw-sec { border: 0; padding: 0 0 8px; margin-bottom: 8px; border-bottom: 1px dashed #ece7de; }",
-    ".aw-detail-body .aw-sec:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }",
-    ".aw-rec { border-top: 1px dashed #ece7de; padding-top: 6px; margin-top: 6px; }",
-    ".aw-rec a { display: block; color: #2b5dd7; text-decoration: none; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
-    ".aw-rec a:hover { text-decoration: underline; }",
-    ".aw-rec-src { font-size: 12px; color: #6d6558; margin-top: 1px; }",
-    ".aw-rec-why { font-size: 13px; margin-top: 1px; }",
-    ".aw-footer { border-top: 1px solid #ece7de; background: #f7f3ec; color: #857c6c; font-size: 12px; padding: 6px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+    ".aw-concl { font-size: calc(22px * var(--aw-scale)); font-weight: 750; line-height: 1.45; text-wrap: balance; }",
+    ".aw-concl.aw-muted { font-weight: 400; margin-top: 4px; }",
+    ".aw-details { border-block: 1px solid var(--aw-line); margin-bottom: 16px; }",
+    ".aw-details > summary { cursor: pointer; padding: 8px 0; min-height: 36px; color: var(--aw-accent); font-weight: 700; }",
+    ".aw-detail-body { padding: 8px 0 16px; }",
+    ".aw-detail-body .aw-sec { padding: 16px 12px; margin: 0 0 20px; background: var(--aw-surface); border: 1px solid var(--aw-line); }",
+    ".aw-detail-body .aw-sec:last-child { margin-bottom: 0; }",
+    ".aw-rec { border-top: 1px dashed var(--aw-line); padding-top: 6px; margin-top: 6px; }",
+    ".aw-rec a { display: block; color: var(--aw-ink); text-decoration: none; font-weight: 700; font-size: var(--aw-text); overflow-wrap: anywhere; }",
+    ".aw-rec a:hover, .aw-rec a:focus-visible { background: var(--aw-hover); }",
+    ".aw-rec-src { font-size: var(--aw-small); color: var(--aw-secondary); margin-top: 4px; }",
+    ".aw-rec-why { margin-top: 4px; }",
+    ".aw-footer { border-top: 1px solid var(--aw-line); color: var(--aw-secondary); font-size: var(--aw-small); padding: 8px 16px; }",
   ].join("\n");
   shadow.appendChild(styleEl2);
 
@@ -176,8 +251,9 @@
     '<button class="aw-ball" data-role="ball" type="button" aria-label="打开 AI Watcher" aria-describedby="aw-caption" aria-expanded="false" aria-controls="aw-drawer" data-offline="1"></button>' +
     "</div>" +
     '<aside class="aw-drawer" id="aw-drawer" data-role="drawer" aria-label="AI Watcher" hidden>' +
+    '<div class="aw-resize" data-role="resizeHandle" role="separator" aria-orientation="vertical" aria-label="调整抽屉宽度" aria-controls="aw-drawer" tabindex="0"></div>' +
     '<div class="aw-head">' +
-    '<div class="aw-title-row" data-role="dragHandle"><span class="aw-title">AI Watcher · 观察窗</span>' +
+    '<div class="aw-title-row" data-role="dragHandle"><div><p class="aw-brand-kicker">推荐与内容观察</p><h1 class="aw-title" translate="no">AI Watcher</h1></div>' +
     '<button class="aw-close" data-role="close" type="button" aria-label="收起">×</button></div>' +
     '<div class="aw-chips" data-role="chips"></div>' +
     '<nav class="aw-tabs" aria-label="观察窗页面" data-role="tabs"></nav>' +
@@ -185,17 +261,67 @@
     "</div>" +
     '<div class="aw-body" data-role="profilePane"><div data-role="body"></div><div data-role="perspectives-slot"></div></div>' +
     '<div class="aw-body" data-role="analysisPane" hidden></div>' +
+    '<div class="aw-body aw-evidence-pane" data-role="evidencePane" hidden></div>' +
     '<div class="aw-body aw-verify-pane" data-role="verifyPane" hidden></div>' +
-    '<div class="aw-body" data-role="settingsPane" hidden><div data-role="goalSlot"></div><div data-role="apiSlot"></div><div data-role="feedbackSlot"></div><div data-role="dataSlot"></div></div>' +
-    '<div class="aw-footer" data-role="footer"></div>' +
+    '<div class="aw-body" data-role="settingsPane" hidden><div data-role="goalSlot"></div><div data-role="displaySlot"></div><div data-role="apiSlot"></div><div data-role="dataSlot"></div><div data-role="feedbackSlot"></div></div>' +
+    '<div class="aw-footer" data-role="footer"><span data-role="footerText"></span>' +
+    '<button class="aw-evidence-top" data-role="evidence-top" type="button" aria-label="返回顶部" title="返回顶部">↑</button></div>' +
     "</aside>";
 
   for (const el of wrap.querySelectorAll("[data-role]")) nodes[el.dataset.role] = el;
 
+  const textSizes = { standard: "标准", large: "大", largest: "特大" };
+  const textSizeKey = "aiwatcher_text_size";
+
+  function renderDisplaySettings() {
+    const sec = section("显示设置");
+    const choices = h("fieldset", "aw-size-options");
+    choices.appendChild(h("legend", null, "文字大小"));
+    const status = h("p", "aw-status");
+    status.setAttribute("role", "status");
+    function apply(size) {
+      const valid = Object.hasOwn(textSizes, size) ? size : "standard";
+      wrap.dataset.textSize = valid;
+      serviceEditor?.frame.contentWindow?.postMessage({ type: "aw-service-size", size: valid }, serviceEditor.origin);
+      for (const input of choices.querySelectorAll("input")) input.checked = input.value === valid;
+    }
+    for (const [size, name] of Object.entries(textSizes)) {
+      const label = h("label");
+      const input = h("input");
+      Object.assign(input, { type: "radio", name: "aw-text-size", value: size });
+      label.append(input, document.createTextNode(name));
+      choices.appendChild(label);
+    }
+    let changed = false;
+    choices.addEventListener("change", async (event) => {
+      const size = event.target.value;
+      changed = true;
+      apply(size);
+      status.textContent = "";
+      try {
+        await chrome.storage.local.set({ [textSizeKey]: size });
+      } catch {
+        if (wrap.dataset.textSize === size) status.textContent = "文字大小已调整，暂时无法保存。";
+      }
+    });
+    apply("standard");
+    chrome.storage?.local?.get(textSizeKey).then((saved) => {
+      if (!changed) apply(saved[textSizeKey]);
+    }).catch(() => {});
+    chrome.storage?.onChanged?.addListener((changes, area) => {
+      if (area === "local" && changes[textSizeKey]) apply(changes[textSizeKey].newValue);
+    });
+    sec.append(choices, status);
+    nodes.displaySlot.appendChild(sec);
+  }
+
   let selectedTab = "profile";
   let observationView = "profile";
   let profileScroll = 0;
+  let evidencePageScroll = 0;
   let renderVerify = null;
+  let serviceEditor = null;
+  let serviceEditorPending = false;
   const analysisApi = globalThis.__aiWatcherStreamAnalysis;
   const tabs = new Map();
   const observationTabs = new Map();
@@ -228,7 +354,15 @@
     nodes.profilePane.hidden = hideProfile;
     if (wasHidden && !hideProfile) nodes.profilePane.scrollTop = profileScroll;
     nodes.analysisPane.hidden = !showingAnalysis;
+    const evidenceWasHidden = nodes.evidencePane.hidden;
+    const hideEvidence = !observing || observationView !== "evidence";
+    if (!evidenceWasHidden && hideEvidence) evidencePageScroll = nodes.evidencePane.scrollTop;
+    nodes.evidencePane.hidden = hideEvidence;
+    if (evidenceWasHidden && !hideEvidence) nodes.evidencePane.scrollTop = evidencePageScroll;
+    nodes.footer.toggleAttribute("data-evidence", !hideEvidence);
+    updateEvidenceTop();
     nodes.settingsPane.hidden = id !== "settings";
+    if (id !== "settings") closeServiceEditor();
     nodes.verifyPane.hidden = id !== "verify";
     updateNav(tabs, id);
     updateNav(observationTabs, observationView);
@@ -242,13 +376,12 @@
   tabButton(nodes.tabs, tabs, "profile", "推荐观察", () => switchTab("profile"));
   tabButton(nodes.tabs, tabs, "verify", "内容核验", () => switchTab("verify"));
   tabButton(nodes.tabs, tabs, "settings", "用户设置", () => switchTab("settings"));
-  if (typeof analysisApi?.render === "function") {
-    for (const [id, label] of [["profile", "推荐概览"], ["analysis", "浏览分析"]]) {
-      tabButton(nodes.observationTabs, observationTabs, id, label, () => {
-        observationView = id;
-        switchTab("profile");
-      });
-    }
+  for (const [id, label] of [["profile", "概览"], ["analysis", "浏览分析"], ["evidence", "统计依据"]]) {
+    if (id === "analysis" && typeof analysisApi?.render !== "function") continue;
+    tabButton(nodes.observationTabs, observationTabs, id, label, () => {
+      observationView = id;
+      switchTab("profile");
+    });
   }
   switchTab("profile");
 
@@ -260,7 +393,7 @@
       const badge = count ? "1" : "0";
       if (nodes.ball.dataset.verify !== badge) {
         nodes.ball.dataset.verify = badge;
-        nodes.ball.setAttribute("aria-label", count ? "打开 AI Watcher，有内容核验结果" : "打开 AI Watcher");
+        renderBall();
       }
       const text = count ? "内容核验（" + count + "）" : "内容核验";
       const tab = tabs.get("verify");
@@ -291,7 +424,7 @@
     return dl;
   }
 
-  const pct = (x) => (typeof x === "number" && isFinite(x) ? (x * 100).toFixed(0) + "%" : "—");
+  const pct = (x) => Number.isFinite(x) ? Number((x * 100).toFixed(2)) + "%" : "—";
   const fixed = (x, n = 2) => (typeof x === "number" && isFinite(x) ? x.toFixed(n) : "—");
   const count = (x) => (typeof x === "number" && isFinite(x) ? String(x) : "—");
   const label = (t) => TOPIC_LABELS[t] || t || "未知";
@@ -307,6 +440,7 @@
     a.target = "_blank";
     a.rel = "noreferrer noopener";
     a.title = title ? String(title) : String(url);
+    if (title && a.textContent !== a.title) a.setAttribute("aria-label", a.title);
     return a;
   }
   function titleMap(p) {
@@ -319,12 +453,15 @@
     return map;
   }
   const CONTEXT_LABELS = { home: "首页推荐", search: "搜索结果", video_related: "相关推荐" };
-  function firstSentence(text) {
-    const s = String(text || "").trim();
-    if (!s) return "";
-    const m = s.split(/[。！？!?；;]/)[0];
-    return m ? trunc(m, 42) : "";
-  }
+  const DATA_LABELS = { real: "真实记录", synthetic: "演示数据", mixed: "含演示数据", empty: "暂无记录" };
+  const observationByRule = {
+    output_concentration: ["最近的推荐主要集中在少数主题。", "distribution"],
+    goal_gap: ["最近的推荐和你设置的目标有些不同。", "comparison"],
+    behavior_gap: ["最近的推荐与你主动浏览的内容有所不同。", "comparison"],
+    repeat_heavy: ["最近的推荐里多次出现相同的内容。", "metrics"],
+    source_concentration: ["最近的推荐较多来自同一来源。", "metrics"],
+    narrowing: ["与前一段时间相比，最近的推荐主题更集中。", "alerts"],
+  };
   const localTime = (ms) => {
     if (!ms) return "—";
     const d = new Date(ms);
@@ -354,38 +491,38 @@
     const cap = captureState();
     const ball = nodes.ball;
     ball.dataset.offline = online ? "0" : "1";
-    ball.textContent = "";
-    if (!online) {
-      ball.appendChild(h("span", "aw-ball-off", "服务"));
-      ball.appendChild(h("span", "aw-ball-off", ui.online === null ? "连接中" : "未连接"));
-    } else {
-      ball.appendChild(h("span", "aw-ball-count", cap ? cap.count : 0));
-      const topics = ui.profile && ui.profile.exposure && ui.profile.exposure.available ? ui.profile.exposure.topics : null;
-      const top = topics && topics.length ? label(topics[0].t) : "待样本";
-      ball.appendChild(h("span", "aw-ball-topic", top));
+    const state = ui.online === null ? "connecting" : !online ? "offline"
+      : isPaused() ? "paused" : cap?.loadFailed ? "offline" : "online";
+    if (ball.dataset.state !== state) ball.dataset.state = state;
+    const stateMark = { connecting: ["…", "连接中"], offline: ["–", online ? "采集异常" : "未连接"], paused: ["Ⅱ", "已暂停"] }[state];
+    const visibleCount = Number(cap?.count) || 0;
+    const countText = stateMark?.[0] ?? (visibleCount > 999 ? "999+" : String(visibleCount));
+    const topic = ui.profile?.exposure?.available ? ui.profile.exposure.topics?.[0] : null;
+    const ballText = stateMark?.[1] ?? (topic ? BALL_TOPIC_LABELS[topic.t] || "其他" : "待样本");
+    if (ball.dataset.value !== countText || ball.dataset.label !== ballText) {
+      ball.dataset.value = countText;
+      ball.dataset.label = ballText;
+      ball.replaceChildren(h("span", "aw-ball-count", countText), h("span", "aw-ball-topic", ballText));
     }
     const status = ui.online === null ? "正在连接本地服务…" : !online ? "本地服务未连接"
-      : isPaused() ? "采集已暂停" : cap?.loadFailed ? "采集模块加载失败，请刷新页面" : "采集中";
+      : isPaused() ? "采集已暂停" : cap?.loadFailed ? "暂时无法记录浏览，请刷新页面" : "采集中";
     const mode = ui.profile?.data_mode ?? ui.status?.data_mode;
     const win = ui.profile?.window ?? ui.status?.window;
     const sampleCount = ui.profile?.window?.exposure_count ?? (mode === "empty" ? 0 : null);
-    nodes.caption.textContent = online && mode
-      ? status + " · data_mode " + mode + " · 样本 " + count(sampleCount) + " · 窗口 " + (win?.days ?? 7) + " 天"
-      : status;
+    const hasVerification = ball.dataset.verify === "1";
+    const mainTopic = state === "online" && topic ? " · 主要主题：" + label(topic.t) : "";
+    ball.setAttribute("aria-label", "打开 AI Watcher，" + status + mainTopic + (hasVerification ? "，有内容核验结果" : ""));
+    nodes.caption.textContent = (online && mode
+      ? status + " · " + (DATA_LABELS[mode] || "来源未知") + " · " + count(sampleCount) + " 次推荐曝光 · 近 " + (win?.days ?? 7) + " 天"
+      : status) + mainTopic + (hasVerification ? " · 有核验结果" : "");
   }
 
   // ---- header chips ----
   function renderChips() {
     nodes.chips.textContent = "";
     const p = ui.profile;
-    const source = { synthetic: "演示数据", mixed: "含演示数据" }[p?.data_mode];
-    if (source) {
-      const chip = h("span", "aw-chip", source);
-      chip.dataset.mode = p.data_mode;
-      nodes.chips.appendChild(chip);
-    }
     const hint = ui.online === false ? (p ? "本地服务未连接，正在显示上次结果" : "本地服务未连接")
-      : isPaused() ? "采集已暂停" : captureState()?.loadFailed ? "采集模块加载失败，请刷新页面"
+      : isPaused() ? "采集已暂停" : captureState()?.loadFailed ? "暂时无法记录浏览，请刷新页面"
       : ui.profileUnavailable && p ? "暂时无法更新，正在显示上次结果" : "";
     if (hint) {
       const c = h("span", "aw-chip", hint);
@@ -393,7 +530,7 @@
       nodes.chips.appendChild(c);
     }
     if (p?.window?.exposure_count && p.ai?.degraded) {
-      const c = h("span", "aw-chip", "AI 降级（关键词兜底）");
+      const c = h("span", "aw-chip", "当前使用基础分类");
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
@@ -403,22 +540,24 @@
   function renderConditions(body) {
     const p = ui.profile;
     const sec = section("观察条件");
+    sec.dataset.evidence = "samples";
     if (!p) {
-      sec.appendChild(h("div", "aw-muted", ui.online === false ? "本地服务未启动：没有可展示的观察条件。" : "尚未取到 /api/profile。"));
+      sec.appendChild(h("div", "aw-muted", ui.online === false ? "本地服务未启动：没有可展示的观察条件。" : "暂时无法读取统计数据。"));
       body.appendChild(sec);
       return;
     }
     const w = p.window || {};
     sec.appendChild(kv([
-      ["data_mode", p.data_mode],
-      ["观察窗口", count(w.days) + " 天（" + localTime(w.start) + " → " + localTime(w.end) + "）"],
-      ["样本数", count(w.exposure_count) + " 次曝光 / " + count(w.unique_items) + " 个内容"],
+      ["数据来源", (DATA_LABELS[p.data_mode] || "来源未知") + " · " + (p.data_mode || "—")],
+      ["观察窗口", count(w.days) + " 天 · " + localTime(w.start) + " 至 " + localTime(w.end)],
+      ["推荐样本", count(w.exposure_count) + " 次推荐曝光 · " + count(w.unique_items) + " 个不同内容"],
       ["会话数", count(w.session_count)],
       ["行为样本", count(w.action_count)],
-      ["主题已知率", pct(w.known_topic_ratio) + "（未知 " + pct(w.unknown_topic_ratio) + "）"],
+      ["已识别主题", pct(w.known_topic_ratio) + " · 未识别 " + pct(w.unknown_topic_ratio)],
       ["页面来源", "首页 " + count(w.page_contexts && w.page_contexts.home) + " / 视频页 " + count(w.page_contexts && w.page_contexts.video_related) + " / 搜索 " + count(w.page_contexts && w.page_contexts.search)],
     ]));
-    sec.appendChild(h("div", "aw-foot", "生成于 " + localTime(p.generated_at) + " · schema " + count(p.schema_version)));
+    sec.appendChild(h("p", "aw-explanation", "推荐曝光统计首页和视频相关推荐中已记录的卡片。搜索结果另计，曝光次数不等于实际观看次数。"));
+    sec.appendChild(h("div", "aw-foot", "生成时间 " + localTime(p.generated_at)));
     body.appendChild(sec);
   }
 
@@ -439,7 +578,7 @@
       if (modeName) sec.appendChild(h("div", "aw-muted", modeName));
       if (goal.unmatched_hint) sec.appendChild(h("div", "aw-muted", goal.unmatched_hint));
     }
-    const status = h("div", "aw-status", ui.goalMessage || (goal?.analysis_pending ? "正在理解目标…" : ""));
+    const status = h("div", "aw-status", [ui.goalMessage, goal?.analysis_pending && "正在更新目标对照…"].filter(Boolean).join(" "));
     status.setAttribute("role", "status");
     if (!ui.goalEditing) {
       const edit = h("button", "aw-btn aw-goal-edit", goal?.present ? "修改目标" : "设置目标");
@@ -454,13 +593,15 @@
         nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus();
       });
       sec.appendChild(edit);
-      if (status.textContent) sec.appendChild(status);
+      sec.appendChild(status);
       body.appendChild(sec);
       return;
     }
     const form = h("div", "aw-field");
     const area = h("textarea", "aw-input");
     area.rows = 2;
+    area.id = "aw-goal-text";
+    area.name = "goal_text";
     area.dataset.role = "goal-input";
     area.setAttribute("aria-label", "想看什么");
     area.placeholder = "例如：两周内搞懂注意力机制";
@@ -468,8 +609,9 @@
     area.addEventListener("input", () => { ui.goalDraft = area.value; });
     const row = h("div", "aw-row");
     const sel = h("select", "aw-select");
+    sel.id = "aw-goal-intent";
+    sel.name = "intent_mode";
     sel.setAttribute("aria-label", "浏览意图");
-    sel.style.maxWidth = "150px";
     for (const [value, textValue] of INTENT_MODES) {
       const opt = h("option", null, textValue);
       opt.value = value;
@@ -494,12 +636,12 @@
     btn.addEventListener("click", async () => {
       const text = area.value.trim();
       if (!text) {
-        status.textContent = "先写一句目标再保存。";
+        status.textContent = "请输入目标。";
         return;
       }
       ui.goalBusy = true;
       for (const control of [area, sel, btn, cancel]) control.disabled = true;
-      status.textContent = "提交中…";
+      status.textContent = "正在保存…";
       const res = await send({ type: "goal", body: { goal_text: text, intent_mode: ui.goalMode, defer_analysis: true } });
       ui.goalBusy = false;
       if (res && res.ok) {
@@ -509,7 +651,7 @@
         ui.profileBusy = false;
         ui.savedGoal = { present: true, text: saved.goal_text, intent_mode: saved.intent_mode,
           analysis_pending: saved.analysis_pending };
-        ui.goalMessage = "";
+        ui.goalMessage = "目标已保存。";
         ui.goalEditing = false;
         ui.goalDraft = "";
         renderGoalSlot();
@@ -517,15 +659,18 @@
         await refreshProfile({ force: true });
       } else {
         ui.goalMessage = res?.status === 0 ? "暂时无法确认是否保存，请检查连接后刷新。草稿已保留。"
-          : "未能保存：" + (res?.error?.message || "请重试");
+          : "未能保存，草稿已保留。请重试。";
         renderGoalSlot();
         nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus({ preventScroll: true });
       }
     });
-    row.appendChild(sel);
     row.appendChild(btn);
     row.appendChild(cancel);
-    form.appendChild(area);
+    const textLabel = h("label", null, "想看什么");
+    textLabel.htmlFor = area.id;
+    const intentLabel = h("label", null, "浏览意图");
+    intentLabel.htmlFor = sel.id;
+    form.append(textLabel, area, intentLabel, sel);
     form.appendChild(row);
     form.appendChild(status);
     sec.appendChild(form);
@@ -553,23 +698,25 @@
   function renderExposure(body) {
     const p = ui.profile;
     const sec = section("主题分布");
+    sec.dataset.evidence = "distribution";
     const e = p && p.exposure;
     if (!p || !e || !e.available) {
       const why = (p && p.notes && p.notes[0]) || "样本还不够看分布";
-      sec.appendChild(h("div", "aw-muted", why));
+      sec.appendChild(h("div", "aw-muted", profileNoteText(why)));
       body.appendChild(sec);
       return;
     }
-    const rows = (e.topics || []).slice(0, 6);
+    sec.appendChild(h("p", "aw-explanation", "这些占比显示已识别主题的推荐分布。条形按最高占比缩放，请以旁边的百分比为准。"));
+    const rows = e.topics || [];
     sec.appendChild(bars(rows, "w"));
     body.appendChild(sec);
   }
 
 
   // ---- 对照 ----
-  function diffRows(cmp, leftKey, leftName, rightName) {
+  function diffRows(cmp, comparedName, comparedKey) {
     const box = h("div");
-    box.appendChild(h("div", "aw-muted", leftName + "（左） vs " + rightName + "（右）· 每行是该主题的差值"));
+    box.appendChild(h("p", "aw-explanation", "每行用平台推荐的主题占比减去" + comparedName + "的占比。正值表示该主题在平台推荐中占比更高。"));
     const rows = (cmp && cmp.by_topic) || [];
     for (const r of rows) {
       const row = h("div", "aw-diff");
@@ -580,50 +727,67 @@
       bar.style.width = Math.min(50, Math.abs(diff) * 100) + "%";
       mid.appendChild(bar);
       row.appendChild(mid);
-      row.appendChild(h("span", "aw-bar-val", (diff >= 0 ? "+" : "") + fixed(diff)));
+      row.appendChild(h("span", "aw-bar-val", (diff > 0 ? "+" : "") + Number((diff * 100).toFixed(2)) + " 个百分点"));
+      mid.setAttribute("aria-hidden", "true");
       box.appendChild(row);
+      box.appendChild(h("p", "aw-explanation", "平台推荐 " + pct(r.p) + " · " + comparedName + " " + pct(r[comparedKey])));
     }
     return box;
   }
 
   function renderCompare(body) {
     const p = ui.profile;
-    const sec = section("行为 vs 曝光 · 目标 vs 曝光");
+    const sec = section("浏览与推荐对照");
+    sec.dataset.evidence = "comparison";
     if (!p) {
-      sec.appendChild(h("div", "aw-muted", "尚未取到画像。"));
+      sec.appendChild(h("div", "aw-muted", "暂时无法读取统计数据。"));
       body.appendChild(sec);
       return;
     }
-    const bc = p.behavior_cmp;
-    const gc = p.goal_cmp;
-    sec.appendChild(h("div", "aw-muted", "行为 vs 曝光"));
-    if (bc && typeof bc.D === "number") {
-      sec.appendChild(kv([["D 值", fixed(bc.D)]]));
-      sec.appendChild(diffRows(bc, "u", "行为", "曝光"));
-    } else {
-      const why = p.behavior && p.behavior.reason ? p.behavior.reason : "行为样本或主题样本不足";
-      sec.appendChild(h("div", "aw-muted", "不计算：" + why));
-    }
-    sec.appendChild(h("div", "aw-muted", "目标 vs 曝光"));
-    if (gc && typeof gc.D === "number") {
-      sec.appendChild(kv([["D 值", fixed(gc.D)]]));
-      sec.appendChild(diffRows(gc, "g", "目标", "曝光"));
-    } else {
-      sec.appendChild(h("div", "aw-muted", p.goal && p.goal.present ? "不计算：目标或主题样本不足" : "不计算：尚未设置目标"));
+    sec.appendChild(h("p", "aw-explanation", "主题分布差异用总变差距离 D 表示，范围是 0 到 1。0 表示两组主题占比相同，越接近 1，重合越少。"));
+    const comparisons = [
+      ["主动浏览", "u", p.behavior_cmp, p.behavior?.reason || "行为或主题样本不足，暂不能比较。"],
+      ["用户目标", "g", p.goal_cmp, p.goal?.present ? "目标或主题样本不足，暂不能比较。" : "设置目标后可查看对照。"],
+    ];
+    for (const [name, key, comparison, reason] of comparisons) {
+      const group = h("div", "aw-comparison");
+      group.appendChild(h("strong", null, name + "与平台推荐"));
+      if (name === "用户目标" && p.goal?.analysis_pending) {
+        group.appendChild(h("p", "aw-explanation", "正在更新目标对照。"));
+      }
+      if (typeof comparison?.D === "number") {
+        group.append(kv([["主题分布差异 D", count(comparison.D)]]), diffRows(comparison, name, key));
+      } else {
+        group.appendChild(h("p", "aw-explanation", reason));
+      }
+      sec.appendChild(group);
     }
     body.appendChild(sec);
   }
 
   // ---- 提醒 + 建议 ----
+  function profileNoteText(note) {
+    if (note.startsWith("阈值为演示校准值（")) return "结论仅适用于已记录的样本，不构成心理或社会诊断。";
+    if (note.startsWith("前一窗口曝光不足")) return "上一统计时段的推荐记录不足或主题识别率过低，暂时无法比较变化。";
+    if (note.startsWith("未启用前一窗口")) return "本次统计仅覆盖当前时段。";
+    if (note.startsWith("未设置目标")) return "设置目标后，可以查看推荐内容与目标的对照。";
+    if (note.startsWith("目标未匹配到已知主题")) return "暂未识别出目标对应的主题，无法与推荐内容对照。";
+    return note
+      .replace(/：(?:曝光画像|主题分布)不可用，.*不评估。$/, "，暂时无法分析推荐主题。")
+      .replace(/：behavior_gap 不评估。$/, "。")
+      .replace(/（你自己主动搜的），按契约 §10\.1 不计入曝光画像 P、熵、重复率与来源集中度。$/, "，搜索结果单独统计。");
+  }
+
   function renderAlerts(body) {
     const p = ui.profile;
-    const sec = section("提醒 · 建议");
+    const sec = section("统计口径与提醒依据");
+    sec.dataset.evidence = "alerts";
     const alerts = (p && p.alerts) || [];
+    const notes = (p?.notes || []).map(profileNoteText);
     if (alerts.length === 0) {
-      sec.appendChild(h("div", "aw-muted", "为什么不下结论："));
-      const notes = (p && p.notes) || [];
+      sec.appendChild(h("div", "aw-muted", "当前没有触发提醒。"));
       if (notes.length === 0) {
-        sec.appendChild(h("div", "aw-muted", p ? "服务端未返回 notes，暂不生成结论。" : "尚未取到画像。"));
+        sec.appendChild(h("div", "aw-muted", p ? "当前没有可展示的提醒。" : "暂时无法读取统计数据。"));
       } else {
         const ul = h("ul", "aw-notes");
         for (const note of notes) ul.appendChild(h("li", null, note));
@@ -633,7 +797,7 @@
       for (const alert of alerts) {
         const box = h("div", "aw-alert");
         box.dataset.sev = alert.severity || "info";
-        box.appendChild(h("div", "aw-alert-title", alert.title || alert.rule_id || "提醒"));
+        box.appendChild(h("div", "aw-alert-title", alert.title || "提醒"));
         if (alert.detail) box.appendChild(h("div", "aw-alert-detail", alert.detail));
         if (alert.suggestion) box.appendChild(h("div", "aw-alert-sug", "建议：" + alert.suggestion));
         const evs = alert.evidence || [];
@@ -650,21 +814,14 @@
           }
           if (list.childNodes.length) box.appendChild(list);
         }
-        if (alert.thresholds_used) {
-          const used = Object.entries(alert.thresholds_used).map(([k, v]) => k + "=" + v).join(" ");
-          box.appendChild(h("div", "aw-foot", "阈值：" + used + "（演示用阈值，非学术标准）"));
-        }
         sec.appendChild(box);
       }
     }
-    const notes = (p && p.notes) || [];
     if (alerts.length > 0 && notes.length) {
       const ul = h("ul", "aw-notes");
       for (const note of notes) ul.appendChild(h("li", null, note));
       sec.appendChild(ul);
     }
-    const ai = p && p.ai;
-    if (ai) sec.appendChild(h("div", "aw-foot", "AI " + (ai.model || "—") + (ai.degraded ? "（降级：关键词兜底）" : "") + (ai.cached ? "（缓存命中）" : "")));
     body.appendChild(sec);
   }
 
@@ -722,9 +879,9 @@
         a.download = "ai-watcher-" + new Date().toISOString().replace(/[:.]/g, "-") + ".jsonl";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        ui.actionMsg = "已导出 JSONL。";
+          ui.actionMsg = "浏览记录已导出。";
       } else {
-        ui.actionMsg = "导出失败：" + ((res && res.error && res.error.message) || "服务未启动");
+          ui.actionMsg = "无法导出浏览记录，请检查本地服务后重试。";
       }
       render();
     });
@@ -737,7 +894,7 @@
       resetBtn.disabled = true;
       const res = await send({ type: "reset" });
       resetBtn.disabled = false;
-      ui.actionMsg = res && res.ok ? "已清空。" : "清空失败：" + ((res && res.error && res.error.message) || "服务未启动");
+      ui.actionMsg = res?.ok ? "浏览记录与目标已清空。" : "清空未完成，请检查本地服务后重试。";
       if (res?.ok) {
         ui.savedGoal = null;
         ui.goalDraft = "";
@@ -795,21 +952,101 @@
     body.appendChild(sec);
   }
 
+  function closeServiceEditor({ restoreFocus = false } = {}) {
+    if (!serviceEditor) return;
+    const { frame, trigger, close, status } = serviceEditor;
+    serviceEditor = null;
+    frame.remove();
+    close.remove();
+    trigger.hidden = false;
+    trigger.setAttribute("aria-expanded", "false");
+    status.textContent = "";
+    if (restoreFocus) trigger.focus();
+  }
+
+  window.addEventListener("message", (event) => {
+    if (!serviceEditor || event.source !== serviceEditor.frame.contentWindow || event.origin !== serviceEditor.origin) return;
+    if (event.data?.type === "aw-service-resize" && Number.isFinite(event.data.height)) {
+      serviceEditor.status.textContent = "";
+      serviceEditor.frame.style.height = Math.min(760, Math.max(150, event.data.height)) + "px";
+    } else if (event.data?.type === "aw-service-close") {
+      closeServiceEditor({ restoreFocus: true });
+    } else if (event.data?.type === "aw-service-saved") {
+      void refreshStatus();
+    }
+  });
+
   function renderApiStatus() {
-    const sec = section("API 配置");
+    if (serviceEditor || serviceEditorPending) return;
+    const sec = section("服务状态");
     const st = ui.status;
-    const ai = { live: "已配置", degraded: "未配置密钥（降级中）", off: "未启用" }[st?.ai?.mode];
+    const ai = { live: "已配置", degraded: "当前使用基础分类", off: "未启用" }[st?.ai?.mode];
     const providers = { bocha: "博查", searxng: "SearXNG" };
     const search = st?.search;
     const names = search?.provider?.split(">").map((name) => providers[name] || name).join(" → ");
-    const searchStatus = names ? names + (search.mode === "live" ? " · 已启用" : " · 未启用") : "未启用";
+    const searchStatus = search?.mode === "live" ? "可用" : "未启用";
     const unreachable = ui.online === false ? "服务未连接" : "正在读取";
     sec.appendChild(kv([
-      ["DeepSeek", st ? (ai || "状态未知") + (st.ai?.model && ai === "已配置" ? " · " + st.ai.model : "") : unreachable],
+        ["内容分析", st ? ai || "状态未知" : unreachable],
       ["检索服务", st ? searchStatus : unreachable],
     ]));
-    sec.appendChild(h("p", "aw-api-help aw-muted", "在启动本地服务的终端设置 DEEPSEEK_API_KEY。检索可配置 BOCHA_API_KEY，或设置 SEARXNG_URL 使用 SearXNG。可用 SEARCH_PROVIDER 选择 auto、bocha、searxng 或 none。修改后重启本地服务。"));
-    if (!sec.isEqualNode(nodes.apiSlot.firstChild)) nodes.apiSlot.replaceChildren(sec);
+    const openSettings = h("button", "aw-btn", "配置 API Key");
+    const settingsStatus = h("p", "aw-status");
+    settingsStatus.setAttribute("role", "status");
+    openSettings.type = "button";
+    openSettings.setAttribute("aria-expanded", "false");
+    openSettings.addEventListener("click", async (event) => {
+      if (!event.isTrusted || serviceEditor || serviceEditorPending) return;
+      serviceEditorPending = true;
+      openSettings.setAttribute("aria-disabled", "true");
+      settingsStatus.textContent = "正在打开服务连接…";
+      const response = await send({ type: "openServiceSettings" });
+      serviceEditorPending = false;
+      openSettings.removeAttribute("aria-disabled");
+      if (!response?.ok || !response.url) {
+        settingsStatus.textContent = "无法打开服务设置，请重载扩展后重试。";
+        return;
+      }
+      if (!ui.open || selectedTab !== "settings") {
+        settingsStatus.textContent = "";
+        return;
+      }
+      settingsStatus.textContent = "正在加载配置表单…";
+      const frame = h("iframe", "aw-service-frame");
+      frame.title = "配置服务连接";
+      frame.src = response.url;
+      // Chrome 扩展 URL 在 Chromium 上可以有非标准的 URL.origin 序列化。
+      const origin = "chrome-extension://" + new URL(response.url).host;
+      const close = h("button", "aw-btn", "收起配置");
+      close.type = "button";
+      close.addEventListener("click", () => closeServiceEditor({ restoreFocus: true }));
+      serviceEditor = { frame, trigger: openSettings, close, origin, status: settingsStatus };
+      frame.addEventListener("load", () => {
+        if (serviceEditor?.frame === frame) {
+          frame.contentWindow?.postMessage({ type: "aw-service-init", token: response.token, size: wrap.dataset.textSize }, origin);
+        }
+      });
+      openSettings.hidden = true;
+      openSettings.setAttribute("aria-expanded", "true");
+      settingsStatus.after(close, frame);
+      setTimeout(() => {
+        if (serviceEditor?.frame === frame && settingsStatus.textContent) {
+          settingsStatus.textContent = "配置表单未能加载，请收起后重试。";
+        }
+      }, 4500);
+      close.focus();
+    });
+    sec.append(openSettings, settingsStatus);
+    const help = h("details", "aw-details");
+    help.dataset.role = "service-help";
+    help.open = nodes.apiSlot.querySelector("details")?.open ?? false;
+    help.append(h("summary", null, "查看配置说明"),
+      h("p", "aw-foot", "检索服务：" + (names || "未配置")),
+      h("p", "aw-api-help aw-foot", "在启动本地服务的终端设置 DEEPSEEK_API_KEY。检索可配置 BOCHA_API_KEY，或设置 SEARXNG_URL 使用 SearXNG。可用 SEARCH_PROVIDER 选择 auto、bocha、searxng 或 none。修改后重启本地服务。"));
+    sec.appendChild(help);
+    if (!sec.isEqualNode(nodes.apiSlot.firstChild) && !nodes.apiSlot.contains(shadow.activeElement)) {
+      nodes.apiSlot.replaceChildren(sec);
+    }
   }
 
   function renderRecent(body, title, rows, emptyText, describe) {
@@ -819,8 +1056,17 @@
       for (const entry of rows) {
         const item = h("li");
         const origin = entry.origin === "synthetic" ? " · 演示数据" : entry.origin && entry.origin !== "real" ? " · 参考数据" : "";
-        item.append(link(entry.url, entry.title) || h("div", null, entry.title),
-          h("div", "aw-muted", describe(entry) + " · " + localTime(entry.at) + origin));
+        const video = link(entry.url, entry.title);
+        const row = video || h("div");
+        row.className = "aw-recent-row";
+        row.replaceChildren(h("span", "aw-recent-title", entry.title || entry.url || "视频"),
+          h("span", "aw-recent-meta", describe(entry) + " · " + localTime(entry.at) + origin));
+        if (video) {
+          const arrow = h("span", "aw-recent-arrow", "↗");
+          arrow.setAttribute("aria-hidden", "true");
+          row.appendChild(arrow);
+        }
+        item.appendChild(row);
         list.appendChild(item);
       }
       sec.appendChild(list);
@@ -828,25 +1074,36 @@
     body.appendChild(sec);
   }
 
-  // ---- 首屏结论（提醒标题合并 + 叙述首句，最多两行）----
+  // 首屏只呈现已触发规则对应的现象，专业指标由统计依据展示。
   function renderConclusion(body) {
     const p = ui.profile;
-    const sec = section("结论");
-    if (!p) {
-      sec.appendChild(h("div", "aw-muted", ui.online === false ? "本地服务未启动。" : "正在取画像…"));
-      body.appendChild(sec);
-      return;
-    }
-    const titles = [];
-    for (const a of p.alerts || []) {
-      const t = a.title || a.rule_id;
-      if (t && titles.indexOf(t) < 0) titles.push(t);
-    }
-    sec.appendChild(h("div", "aw-concl", titles.length ? titles.slice(0, 2).join("；")
-      : p.exposure?.available ? "当前可评估的提醒均未触发" : "样本暂不足以评估推荐分布"));
-    const sent = firstSentence(p.ai && p.ai.narrative);
-    if (sent) sec.appendChild(h("div", "aw-concl aw-muted", sent));
+    const sec = section("观察结论");
+    sec.classList.add("aw-observation");
+    const observation = (p.alerts ?? []).map((alert) => observationByRule[alert.rule_id]).find(Boolean);
+    const conclusion = observation?.[0] || (p.exposure?.available
+      ? "近期记录里暂未发现需要特别留意的推荐变化。" : "推荐记录还不够，暂时看不出分布特点。");
+    sec.appendChild(h("p", "aw-concl", conclusion));
+    sec.appendChild(h("p", "aw-foot aw-observation-freshness"));
+    const more = h("button", "aw-btn", "查看统计依据");
+    more.type = "button";
+    more.dataset.role = "observation-evidence";
+    more.addEventListener("click", () => {
+      observationView = "evidence";
+      switchTab("profile");
+      focusEvidence(observation?.[1] || "samples", true);
+    });
+    sec.appendChild(more);
     body.appendChild(sec);
+    renderObservationFreshness();
+  }
+
+  function renderObservationFreshness() {
+    const status = nodes.body.querySelector(".aw-observation-freshness");
+    if (!status) return;
+    const at = ui.profile?.generated_at;
+    const text = ui.online === false || ui.profileUnavailable
+      ? "正在显示上次结果" + (at ? " · " + localTime(at) : "") : "";
+    if (status.textContent !== text) status.textContent = text;
   }
 
   // ---- 首屏 3：建议（最多 3 条，链接显示视频标题）----
@@ -854,11 +1111,7 @@
     const p = ui.profile;
     const sec = section("建议");
     const list = (p && p.ai && p.ai.suggestions) || [];
-    if (!list.length) {
-      sec.appendChild(h("div", "aw-muted", ui.online === false ? "服务未启动，暂时没有建议。" : "暂时没有建议。"));
-      body.appendChild(sec);
-      return;
-    }
+    if (!list.length) return;
     const map = titleMap(p);
     for (const sug of list.slice(0, 3)) {
       const item = h("div", "aw-sug-item");
@@ -901,7 +1154,7 @@
   function renderRecommendations(body) {
     const recs = (ui.profile && ui.profile.recommendations) || [];
     if (!recs.length) return;
-    const sec = section("可以点开看看");
+    const sec = section("延伸浏览");
     const g = ui.profile && ui.profile.goal;
     if (g && g.present && !g.unmatched_hint) sec.appendChild(h("div", "aw-muted", "按你的目标，从刷到过、还没点开的内容里挑选"));
     for (const rec of recs.slice(0, 3)) {
@@ -920,7 +1173,8 @@
   // ---- 折叠区（首屏之后）：指标、阈值、不下结论的理由 ----
   function renderExposureMetrics(body) {
     const p = ui.profile;
-    const sec = section("曝光指标");
+    const sec = section("重复内容、主题与来源");
+    sec.dataset.evidence = "metrics";
     const e = p && p.exposure;
     if (!e || !e.available) {
       sec.appendChild(h("div", "aw-muted", "样本不足，指标不计算。"));
@@ -929,11 +1183,12 @@
     }
     const src = e.top_source;
     sec.appendChild(kv([
-      ["归一化熵", fixed(e.entropy) + "（越接近 1 越分散）"],
+      ["主题分散程度", count(e.entropy)],
       ["重复曝光率", pct(e.repeat_rate)],
       ["单一来源占比", src ? (src.name || src.id || "未知") + " " + pct(src.share) + "（" + count(src.n) + " 次）" : "—"],
       ["内容数 / 来源数", count(e.unique_items) + " / " + count(e.source_count)],
     ]));
+    sec.appendChild(h("p", "aw-explanation", "主题分散程度使用归一化熵，越接近 1，已识别主题的占比越均匀。重复曝光率是重复出现的次数占全部推荐曝光的比例。单一来源占比表示出现最多的来源占推荐样本的比例。这些指标描述的是本观察窗口。"));
     body.appendChild(sec);
   }
 
@@ -942,13 +1197,14 @@
     const dw = ui.profile && ui.profile.dwell;
     if (!dw) return;
     const sec = section("观看时长");
+    sec.dataset.evidence = "dwell";
     const th = dw.thresholds_used || {};
     const clock = (t) => {
       const d = new Date(t);
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     };
     const line = (st) =>
-      "看了 " + st.videos + " 个视频，其中 " + st.short_count + " 个播放不到 " + th.shortSeconds + " 秒；播放时长中位数 " +
+      st.videos + " 个视频产生播放记录，其中 " + st.short_count + " 个播放不到 " + th.shortSeconds + " 秒。播放时长中位数 " +
       Math.round(st.median_watched_s) + " 秒" +
       (st.median_completion != null ? "，完播率中位数 " + Math.round(st.median_completion * 100) + "%" : "") + "。";
     if (!dw.available) {
@@ -957,20 +1213,53 @@
       if (dw.recent) sec.appendChild(h("div", null, "最近一段连续浏览（" + clock(dw.recent.start) + "–" + clock(dw.recent.end) + "）：" + line(dw.recent)));
       sec.appendChild(h("div", null, "近 " + ((ui.profile.window && ui.profile.window.days) || 7) + " 天：" + line(dw.window)));
     }
-    sec.appendChild(h("div", "aw-muted", "只描述播放时长，不评价内容或你的状态；打开后完全没播放的视频不计入；间隔超过 " + th.gapMinutes + " 分钟算新的一段；数字是演示值。"));
+    sec.appendChild(h("p", "aw-explanation", "中位数是按播放时长排序后的中间值。未播放的视频不计入。间隔超过 " + count(th.gapMinutes) + " 分钟划为下一段，分段和短播放阈值用于演示校准。"));
+    body.appendChild(sec);
+  }
+
+  function focusEvidence(key, scroll = false) {
+    const target = [...nodes.evidencePane.querySelectorAll("[data-evidence]")].find((el) => el.dataset.evidence === key);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    if (scroll) target.scrollIntoView({ block: "start" });
+  }
+
+  function renderMetricGuide(body) {
+    const sec = section("指标解析");
+    sec.dataset.evidence = "guide";
+    for (const [name, meaning, read, limit] of [
+      ["推荐曝光", "在首页和视频相关推荐中记录到的卡片次数。同一内容可以出现多次。", "结合不同内容数，可以判断推荐里有多少内容重复出现。", "这个数字不代表播放次数，也不代表内容一定被你看见。"],
+      ["重复曝光率", "推荐曝光中，同一内容首次出现以外的次数所占比例。", "数值越高，当前窗口里重复出现的内容越多。", "按窗口计算，无法据此判断平台为什么重复推荐。"],
+      ["主题分散程度", "用归一化熵衡量能识别主题的推荐分布。", "越接近 1，各主题占比越均匀。较低时，推荐相对集中于少数主题。", "未识别主题不进入分布；需要结合主题识别比例与样本数。"],
+      ["单一来源占比", "出现最多的来源占全部推荐样本的比例。", "数值越高，来自该来源的推荐越多。", "来源集中与主题集中是两个不同现象。"],
+      ["主题分布差异 D", "把两个主题分布逐项相减，取绝对值求和后除以 2。", "0 表示两组主题占比相同。数值越接近 1，两个分布重合越少。", "D 不显示差异方向；用下方逐主题占比判断哪一边更高。样本不足时不计算。"],
+      ["播放时长中位数", "将有播放记录的视频按时长排序，取中间位置对应的数值。", "少量特别长的播放对它的影响比对平均值小。", "没有播放的视频不计入，时长也不能直接用来判断兴趣或注意力。"],
+    ]) {
+      const item = h("details", "aw-metric-guide");
+      item.dataset.metric = name;
+      item.append(h("summary", null, name), kv([["含义", meaning], ["怎么读", read], ["使用限制", limit]]));
+      sec.appendChild(item);
+    }
     body.appendChild(sec);
   }
 
   function renderDetails(body) {
-    const d = document.createElement("details");
-    d.className = "aw-details";
-    const s = document.createElement("summary");
-    s.textContent = "展开细节（指标、阈值、不下结论的理由）";
-    d.appendChild(s);
+    const travel = h("button", "aw-evidence-return", "‹ 返回概览");
+    travel.type = "button";
+    travel.dataset.role = "evidence-back";
+    travel.addEventListener("click", () => {
+      observationView = "profile";
+      switchTab("profile");
+      (nodes.body.querySelector('[data-role="observation-evidence"]') || observationTabs.get("profile"))?.focus({ preventScroll: true });
+    });
+    const heading = h("h2", "aw-page-title", "统计依据");
+    heading.tabIndex = -1;
+    heading.dataset.role = "evidence-heading";
+    body.append(travel, heading);
     const inner = h("div", "aw-detail-body");
-    d.appendChild(inner);
     if (!ui.profile) {
-      inner.appendChild(h("div", "aw-muted", "尚未取到画像。"));
+      inner.appendChild(h("div", "aw-muted", "暂时无法读取统计数据。"));
     } else {
       renderConditions(inner);
       renderExposure(inner);
@@ -979,20 +1268,42 @@
       renderDwell(inner);
       renderAlerts(inner);
     }
-    body.appendChild(d);
+    renderMetricGuide(inner);
+    const index = h("nav", "aw-evidence-index");
+    index.setAttribute("aria-label", "统计依据目录");
+    for (const [key, label] of [["samples", "样本"], ["distribution", "主题"], ["metrics", "推荐指标"], ["comparison", "对照"], ["dwell", "观看"], ["alerts", "统计口径"], ["guide", "指标解析"]]) {
+      if (!inner.querySelector('[data-evidence="' + key + '"]')) continue;
+      const item = h("button", "aw-btn", label);
+      item.type = "button";
+      item.dataset.evidenceLink = key;
+      item.addEventListener("click", () => focusEvidence(key, true));
+      index.appendChild(item);
+    }
+    body.append(index, inner);
   }
+
+  function updateEvidenceTop() {
+    nodes.footer.toggleAttribute("data-scrolled", nodes.evidencePane.scrollTop > 80);
+  }
+
+  nodes.evidencePane.addEventListener("scroll", updateEvidenceTop);
+  nodes["evidence-top"].addEventListener("click", () => {
+    nodes.evidencePane.scrollTop = 0;
+    nodes.evidencePane.querySelector('[data-role="evidence-heading"]')?.focus({ preventScroll: true });
+    updateEvidenceTop();
+  });
 
   // 数据来源和样本量在抽屉打开期间始终可见。
   function renderFooter() {
-    const el = nodes.footer;
+    const el = nodes.footerText;
     if (!el) return;
     const p = ui.profile;
-    const bits = ["data_mode " + (p?.data_mode ?? ui.status?.data_mode ?? "—"),
+    const bits = [DATA_LABELS[p?.data_mode ?? ui.status?.data_mode] || "数据来源未确认",
       count(p?.window?.exposure_count ?? (ui.status?.data_mode === "empty" ? 0 : null)) + " 次推荐曝光"];
     let reason = "";
     if (p?.behavior && p.behavior.available === false && p.behavior.reason) reason = p.behavior.reason;
-    else if (!(p?.alerts || []).length && p?.notes?.[0]) reason = p.notes[0];
-    if (reason) bits.push(trunc(reason, 24));
+    else if (!(p?.alerts || []).length && p?.notes?.[0]) reason = profileNoteText(p.notes[0]);
+    if (reason) bits.push(reason);
     el.textContent = bits.join(" · ");
     el.title = reason || "";
   }
@@ -1037,8 +1348,15 @@
       const body = nodes.body;
       const pane = nodes.profilePane;
       const scroll = pane.scrollTop;
-      const prevDetails = body.querySelector("details");
-      const detailsOpen = prevDetails ? prevDetails.open : false;
+      const evidencePane = nodes.evidencePane;
+      const evidenceScroll = evidencePane.scrollTop;
+      const active = shadow.activeElement;
+      const evidenceFocus = evidencePane.contains(active) ? active?.dataset.evidence : null;
+      const evidenceLink = evidencePane.contains(active) ? active?.dataset.evidenceLink : null;
+      const evidenceControl = ["evidence-back", "evidence-heading"].find((role) => role === active?.dataset.role);
+      const focusedMetric = active?.closest("[data-metric]")?.dataset.metric;
+      const openMetrics = new Set([...evidencePane.querySelectorAll("details[open][data-metric]")].map((el) => el.dataset.metric));
+      const restoreEvidenceButton = active?.dataset.role === "observation-evidence";
       ui.renderSeq += 1;
       host.dataset.renderSeq = String(ui.renderSeq);
       renderChips();
@@ -1046,15 +1364,16 @@
       const hasSamples = ui.profile?.window?.exposure_count > 0;
       const activity = ui.profile?.recent?.activity ?? [];
       if (hasSamples || activity.length) {
+        body.appendChild(h("p", "aw-context", "近 " + (ui.profile?.window?.days ?? 7) + " 天的浏览记录"));
+      }
+      if (hasSamples) renderConclusion(body);
+      if (hasSamples || activity.length) {
         renderRecent(body, "最近点开或播放", activity, "这个窗口里还没有记录到点开或播放的视频。",
           (entry) => entry.action_type === "watch" ? "播放过" : "点开过");
       }
       if (hasSamples) {
         renderRecent(body, "B 站最近推荐", ui.profile.recent?.recommendations ?? [], "这个窗口里还没有可展示的推荐视频。",
           (entry) => CONTEXT_LABELS[entry.page_context] || "推荐");
-        renderConclusion(body);
-        renderSuggestions(body);
-        renderRecommendations(body);
       } else {
         const empty = section(ui.profile ? "等待推荐样本" : "推荐观察");
         const message = h("div", "aw-muted");
@@ -1064,13 +1383,26 @@
         body.appendChild(empty);
         renderEmptyMessage();
       }
-      if (hasSamples || activity.length) renderDetails(body);
+      evidencePane.replaceChildren();
+      renderDetails(evidencePane);
+      if (hasSamples) {
+        renderSuggestions(body);
+        renderRecommendations(body);
+      }
       if (!ui.goalEditing || !nodes.goalSlot.firstChild) renderGoalSlot();
       nodes.dataSlot.replaceChildren();
       renderActions(nodes.dataSlot);
       renderFooter();
-      const nextDetails = body.querySelector("details");
-      if (nextDetails) nextDetails.open = detailsOpen;
+      for (const detail of evidencePane.querySelectorAll("[data-metric]")) {
+        detail.open = openMetrics.has(detail.dataset.metric);
+        if (focusedMetric === detail.dataset.metric) detail.firstElementChild?.focus({ preventScroll: true });
+      }
+      if (evidenceFocus) focusEvidence(evidenceFocus);
+      if (evidenceLink) evidencePane.querySelector('[data-evidence-link="' + evidenceLink + '"]')?.focus({ preventScroll: true });
+      if (evidenceControl) evidencePane.querySelector('[data-role="' + evidenceControl + '"]')?.focus({ preventScroll: true });
+      if (!evidencePane.hidden) evidencePane.scrollTop = evidenceScroll;
+      updateEvidenceTop();
+      if (restoreEvidenceButton) body.querySelector('[data-role="observation-evidence"]')?.focus({ preventScroll: true });
       if (!pane.hidden) pane.scrollTop = scroll;
       ui.renderedFp = profileFingerprint(ui.profile);
       renderBall();
@@ -1095,6 +1427,7 @@
     }
     renderApiStatus();
     renderEmptyMessage();
+    renderObservationFreshness();
     const pauseBtn = nodes.dataSlot.querySelector('[data-role="pause"]');
     if (pauseBtn) pauseBtn.textContent = isPaused() ? "继续采集" : "暂停采集";
     return ui.online;
@@ -1121,6 +1454,7 @@
       renderBall();
       renderChips();
       renderEmptyMessage();
+      renderObservationFreshness();
       return res;
     }
     render();
@@ -1135,10 +1469,12 @@
     nodes.ball.setAttribute("aria-expanded", String(open));
     if (open) {
       positionDrawer();
+      updateDrawerResizeRange();
       switchTab(tab);
       if (changed) render();
       if (changed) void refreshStatus().then(() => refreshProfile());
     } else {
+      closeServiceEditor();
       try { analysisApi?.stop?.(); } catch { /* 抽屉仍可关闭 */ }
       nodes.ball.focus({ preventScroll: true });
     }
@@ -1214,6 +1550,79 @@
     return apply;
   }
 
+  function drawerResizeRange() {
+    const rect = nodes.drawer.getBoundingClientRect();
+    const max = Math.floor(rect.right);
+    return { width: Math.round(rect.width), min: Math.min(320, max), max };
+  }
+
+  function updateDrawerResizeRange() {
+    if (nodes.drawer.hidden) return;
+    const { width, min, max } = drawerResizeRange();
+    nodes.resizeHandle.setAttribute("aria-valuemin", String(min));
+    nodes.resizeHandle.setAttribute("aria-valuemax", String(max));
+    nodes.resizeHandle.setAttribute("aria-valuenow", String(width));
+    nodes.resizeHandle.setAttribute("aria-valuetext", width + " 像素");
+  }
+
+  function enableDrawerResize() {
+    const handle = nodes.resizeHandle;
+    const storageKey = "aiwatcher_drawer_width";
+    let gesture = null;
+    let changed = false;
+
+    function apply(width) {
+      wrap.style.setProperty("--drawer-width", width + "px");
+      positionDrawer();
+      updateDrawerResizeRange();
+    }
+
+    function save() {
+      try {
+        void chrome.storage.local.set({ [storageKey]: nodes.drawer.offsetWidth }).catch(() => {});
+      } catch { /* 扩展重载后仍可调整宽度 */ }
+    }
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (gesture || !event.isPrimary || event.button !== 0) return;
+      gesture = { id: event.pointerId, x: event.clientX, width: drawerResizeRange().width };
+      handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== gesture?.id || (!handle.dataset.resizing && event.clientX === gesture.x)) return;
+      const { min, max } = drawerResizeRange();
+      changed = true;
+      handle.dataset.resizing = "1";
+      apply(Math.max(min, Math.min(max, gesture.width + gesture.x - event.clientX)));
+    });
+    function finish(event) {
+      if (event.pointerId !== gesture?.id) return;
+      gesture = null;
+      if (!handle.dataset.resizing) return;
+      delete handle.dataset.resizing;
+      if (!nodes.drawer.hidden) save();
+    }
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) handle.addEventListener(name, finish);
+
+    handle.addEventListener("keydown", (event) => {
+      const { width, min, max } = drawerResizeRange();
+      const next = { ArrowLeft: width + 24, ArrowRight: width - 24, Home: min, End: max }[event.key];
+      if (!Number.isFinite(next)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      changed = true;
+      apply(Math.max(min, Math.min(max, next)));
+      save();
+    });
+    handle.addEventListener("focus", updateDrawerResizeRange);
+    window.addEventListener("resize", updateDrawerResizeRange);
+    try {
+      void chrome.storage.local.get(storageKey).then((data) => {
+        if (!changed && !gesture && Number.isFinite(data[storageKey])) apply(Math.max(320, data[storageKey]));
+      }).catch(() => {});
+    } catch { /* 未读到设置时沿用默认宽度 */ }
+  }
+
   nodes.ball.addEventListener("click", () => {
     setOpen(true);
     tabs.get(selectedTab).focus({ preventScroll: true });
@@ -1222,6 +1631,10 @@
   shadow.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !ui.open) return;
     event.stopPropagation();
+    if (serviceEditor) {
+      closeServiceEditor({ restoreFocus: true });
+      return;
+    }
     setOpen(false);
   });
 
@@ -1236,8 +1649,10 @@
   });
   const positionDrawer = makeDraggable(nodes.dragHandle, nodes.drawer, "horizontal", { right: 0, bottom: 0 },
     "aiwatcher_drawer_position", ({ right }) => wrap.style.setProperty("--drawer-right", right + "px"));
+  enableDrawerResize();
 
   renderFeedback(nodes.feedbackSlot);
+  renderDisplaySettings();
   renderApiStatus();
   renderBallOnly();
   refreshStatus()

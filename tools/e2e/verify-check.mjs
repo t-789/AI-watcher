@@ -413,7 +413,7 @@ try {
     check("来源链接显示标题而不是网址", links.length === 3 && links.every((l) => !l.text.startsWith("http")), links.map((l) => l.text).join(" | "));
     const banned = VERIFY.bannedWords.find((w) => st.text.includes(w));
     check("浮层文本不含定性词", !banned, banned || "");
-    check("legacy 结论不出现 agent 专属行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证补到"));
+    check("legacy 结论不出现 agent 专属行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证找到"));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
     check("自动展开计入当天次数", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
     await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-btn")].find((b) => b.textContent === "判错了").click());
@@ -656,7 +656,7 @@ try {
     const st = await shadowText(p);
     check("agent 折叠区显示待核验的问题", st.cardOpen && st.text.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？"));
     check("agent 折叠区显示停止原因中文", st.text.includes("停止原因：补充查证没有找到新来源"));
-    check("补查补到的来源数写在折叠区", st.text.includes("补充查证补到 2 条来源"));
+    check("补查找到的来源数写在折叠区", st.text.includes("补充查证找到 2 条来源"));
     check("缺口与预算写在折叠详情里", st.text.includes("证据缺口：支持来源不足") && st.text.includes("本轮外部检索 2 次"));
     const folded = await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
@@ -702,7 +702,7 @@ try {
       const scope = root.querySelector('.vp-claim [data-key="scope"]');
       const progress = root.querySelector('[data-key="progress"]');
       return scope.open && progress.open && scope.textContent.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？")
-        && scope.textContent.includes("停止原因：补充查证没有找到新来源") && scope.textContent.includes("补充查证补到 2 条来源")
+        && scope.textContent.includes("停止原因：补充查证没有找到新来源") && scope.textContent.includes("补充查证找到 2 条来源")
         && progress.textContent.includes("本轮上限：外部检索 6 次");
     }));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
@@ -733,6 +733,9 @@ try {
       profile: {
         data_mode: "synthetic", window: { days: 7, exposure_count: 1 },
         exposure: { available: true, topics: [{ t: "tech", w: 1 }] },
+        alerts: [{ rule_id: "repeat_heavy", title: "重复曝光率 53%", detail: "原始统计依据示例", thresholds_used: { minExposure: 20 } }],
+        notes: ["前一窗口曝光不足或主题未知：trend 为 null，narrowing 不评估。"],
+        ai: { narrative: "推荐曝光较多，主题熵 0.72，重复曝光率 53%。" },
         recent: {
           activity: [{ title: "近期播放样本", action_type: "watch" }],
           recommendations: [{ title: "近期推荐样本", page_context: "home", origin: "synthetic" }],
@@ -742,7 +745,7 @@ try {
     const sel = (role) => "#ai-watcher-host >>> [data-role=" + role + "]";
     await p.setViewport({ width: 1200, height: 800 });
     await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot
-      .querySelector('[data-role="caption"]').textContent.includes("样本 1"));
+      .querySelector('[data-role="caption"]').textContent.includes("1 次推荐曝光"));
     const visibility = () => p.$eval(sel("caption"), (el) => getComputedStyle(el).visibility);
     const ball = await p.$(sel("ball"));
     check("鼠标未悬停时隐藏状态条", await visibility() === "hidden");
@@ -772,12 +775,45 @@ try {
     const drawerSaved = await p.evaluate(() => window.__store.aiwatcher_drawer_position);
     check("拖动标题横移抽屉，保存位置且尺寸不变", sizeBefore.x - sizeAfter.x === 240
       && sizeAfter.width === 396 && sizeAfter.height === 800 && drawerSaved?.right === 240);
+    const resizeHandle = await p.$(sel("resizeHandle"));
+    await drag(resizeHandle, -120, 0);
+    const wider = await (await p.$(sel("drawer"))).boundingBox();
+    const widthSaved = await p.evaluate(() => window.__store.aiwatcher_drawer_width);
+    check("向左拖动边缘加宽，右缘保持原位", wider.width === 516 && wider.x + wider.width === sizeAfter.x + sizeAfter.width
+      && widthSaved === 516);
+    await drag(resizeHandle, 120, 0);
+    check("向右拖动边缘缩窄并保存", await p.evaluate(() => window.__store.aiwatcher_drawer_width) === 396);
     const observation = await p.$eval(sel("profilePane"), (pane) => ({
-      text: pane.textContent, collapsed: pane.querySelector("details")?.open === false,
+      text: pane.textContent,
     }));
-    check("推荐概览显示两种近期记录，详细统计默认收起", observation.text.includes("近期播放样本")
-      && observation.text.includes("近期推荐样本") && observation.collapsed);
+    check("推荐概览显示两种近期记录，统计内容留在独立子页", observation.text.includes("近期播放样本")
+      && observation.text.includes("近期推荐样本") && !observation.text.includes("原始统计依据示例"));
     await p.screenshot({ path: RUN + "/drawer-observation.png" });
+    const conclusion = await p.$eval("#ai-watcher-host >>> .aw-observation", (el) => el.textContent);
+    check("观察结论只描述现象，统计术语留在依据里", conclusion.includes("多次出现相同的内容")
+      && !/曝光|熵|53%/.test(conclusion));
+    await p.click(sel("observation-evidence"));
+    const focusedEvidence = await p.$eval(sel("evidencePane"), (el) => ({
+      group: el.getRootNode().activeElement?.dataset.evidence,
+      visible: !el.hidden,
+      content: el.textContent,
+    }));
+    check("结论入口切换统计子页并聚焦对应分组", focusedEvidence.visible && focusedEvidence.group === "metrics"
+      && focusedEvidence.content.includes("原始统计依据示例") && focusedEvidence.content.includes("指标解析"));
+    check("提醒依据保留原因并隐藏原始参数和内部标记", focusedEvidence.content.includes("暂时无法比较变化")
+      && !/minExposure|trend 为 null|narrowing 不评估/.test(focusedEvidence.content));
+    await p.click("#ai-watcher-host >>> [data-evidence-link=guide]");
+    await p.waitForSelector(sel("evidence-top"), { visible: true });
+    check("回顶箭头位于页脚，不遮挡统计正文", await p.$eval(sel("evidence-top"), (el) => {
+      const pane = el.getRootNode().querySelector('[data-role="evidencePane"]');
+      return el.textContent === "↑" && el.getAttribute("aria-label") === "返回顶部"
+        && el.getBoundingClientRect().top >= pane.getBoundingClientRect().bottom;
+    }));
+    await p.click(sel("evidence-top"));
+    check("返回顶部回到目录并聚焦统计依据标题", await p.$eval(sel("evidencePane"), (el) =>
+      el.scrollTop === 0 && el.getRootNode().activeElement?.dataset.role === "evidence-heading"));
+    await p.click(sel("evidence-back"));
+    check("返回概览后恢复按钮焦点", await p.$eval(sel("observation-evidence"), (el) => el === el.getRootNode().activeElement));
 
     await openVerify(p);
     let state = await shadowText(p);
@@ -785,7 +821,7 @@ try {
 
     await p.click("#ai-watcher-host >>> [data-role=tabs] [data-tab=settings]");
     const settings = await p.$eval(sel("settingsPane"), (pane) => pane.textContent);
-    check("用户设置提供四项功能与 API 状态", ["我的目标", "API 配置", "问题反馈", "数据管理", "未配置密钥"].every((text) => settings.includes(text)));
+    check("用户设置提供目标、文字大小、服务状态、问题反馈和数据管理", ["我的目标", "文字大小", "服务状态", "问题反馈", "数据管理", "当前使用基础分类"].every((text) => settings.includes(text)));
     await p.click(sel("edit-goal"));
     await p.$eval(sel("goal-input"), (input) => {
       input.value = "两周内搞懂注意力机制";
@@ -794,7 +830,7 @@ try {
     await p.evaluate(() => { window.__goalError = true; });
     await p.click(sel("save-goal"));
     await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot
-      .querySelector('[data-role="goalSlot"]').textContent.includes("测试保存失败"));
+      .querySelector('[data-role="goalSlot"]').textContent.includes("未能保存，草稿已保留"));
     check("目标保存失败时保留草稿", await p.$eval(sel("goal-input"), (input) => input.value) === "两周内搞懂注意力机制");
     await p.evaluate(() => { window.__goalError = false; });
     await p.click(sel("save-goal"));
@@ -803,6 +839,10 @@ try {
     check("目标保存后收起表单，展示当前目标和修改入口", goal.includes("两周内搞懂注意力机制")
       && goal.includes("修改目标") && !await p.$(sel("goal-input")));
     await p.screenshot({ path: RUN + "/drawer-settings.png" });
+    await p.click("#ai-watcher-host >>> [data-role=displaySlot] input[value=largest]");
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-wrap").dataset.textSize === "largest");
+    check("特大字号生效并保存到扩展本地设置", await p.$eval(sel("drawer"), (el) => parseFloat(getComputedStyle(el).fontSize)) === 19.5
+      && await p.evaluate(() => window.__store.aiwatcher_text_size) === "largest");
     await p.click(sel("edit-goal"));
     check("再次修改时表单预填原目标", await p.$eval(sel("goal-input"), (input) => input.value) === "两周内搞懂注意力机制");
     await p.keyboard.press("Escape");

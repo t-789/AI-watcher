@@ -25,7 +25,7 @@ export function createSearch(options = {}) {
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const cachePath = options.cachePath ?? null;
   const baseUrl = String(options.baseUrl ?? "http://127.0.0.1:8888").replace(/\/+$/, "");
-  const apiKey = String(options.apiKey ?? process.env.BOCHA_API_KEY ?? "").trim();
+  let apiKey = String(options.apiKey ?? process.env.BOCHA_API_KEY ?? "").trim();
   const limits = {
     timeoutMs: options.timeoutMs ?? SEARCH.timeoutMs,
     minIntervalMs: options.minIntervalMs ?? SEARCH.minIntervalMs[provider],
@@ -146,12 +146,13 @@ export function createSearch(options = {}) {
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
     appendLine(cachePath, { u: dayKey() });
+    const requestKey = apiKey;
     let raw;
     try {
       if (provider === "bocha") {
         const body = await fetchJson(BOCHA_URL, {
           method: "POST",
-          headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
+          headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
           body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
         }, cancel);
         // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
@@ -171,7 +172,7 @@ export function createSearch(options = {}) {
       counters.failures += 1;
       const reason = failureReason(error);
       const ms = SEARCH.providerBlockMs[reason];
-      if (ms) blocked = { reason, until: now() + ms };
+      if (ms && requestKey === apiKey) blocked = { reason, until: now() + ms };
       return { ok: false, reason, requests: 1 }; // 失败的那次也真的发出去了，同样要计预算
     }
     return { ok: true, raw, requests: 1 };
@@ -224,6 +225,13 @@ export function createSearch(options = {}) {
     provider,
     get mode() {
       return mode;
+    },
+    setApiKey(key) {
+      if (provider !== "bocha" || !key || key === apiKey) return;
+      apiKey = key;
+      mode = "live";
+      disabledReason = null;
+      blocked = null;
     },
     search,
     status: () => ({

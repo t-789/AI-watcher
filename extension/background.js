@@ -5,6 +5,10 @@ const TIMEOUT_MS = 3000;
 const PAUSE_KEY = "aiwatcher_paused";
 let offlineWarned = false;
 let captureChange = Promise.resolve();
+const SERVICE_GRANT_PREFIX = "aiwatcher_service_grant_";
+chrome.tabs?.onRemoved?.addListener((id) => {
+  void chrome.storage.session.remove(SERVICE_GRANT_PREFIX + id).catch(() => {});
+});
 
 function changeCaptureState(operation) {
   captureChange = captureChange.catch(() => {}).then(operation);
@@ -77,6 +81,32 @@ const routes = {
   },
   profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7), {}, 35000),
   goal: (msg) => request("/api/goal", { method: "POST", body: JSON.stringify(msg.body || {}) }),
+  async openServiceSettings(_msg, sender) {
+    const tab = sender?.tab?.id;
+    if (!Number.isInteger(tab) || sender.frameId !== 0 || !/^https:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(sender.url ?? "")) {
+      return { ok: false, status: 403 };
+    }
+    const key = SERVICE_GRANT_PREFIX + tab;
+    const token = crypto.randomUUID();
+    await chrome.storage.session.set({ [key]: { token, expires: Date.now() + 15 * 60 * 1000, frameId: null } });
+    return { ok: true, url: chrome.runtime.getURL("service-settings.html"), token };
+  },
+  async serviceCredentials(msg, sender) {
+    if (sender?.url !== chrome.runtime.getURL("service-settings.html") || !Number.isInteger(sender.tab?.id)
+      || !Number.isInteger(sender.frameId) || sender.frameId <= 0) return { ok: false, status: 403 };
+    const key = SERVICE_GRANT_PREFIX + sender.tab.id;
+    const grant = (await chrome.storage.session.get(key))[key];
+    if (!grant || grant.token !== msg.token || grant.expires <= Date.now()
+      || (grant.frameId !== null && grant.frameId !== sender.frameId)) {
+      return { ok: false, status: 403 };
+    }
+    if (grant.frameId === null) {
+      await chrome.storage.session.set({ [key]: { ...grant, frameId: sender.frameId } });
+    }
+    return request("/api/local-credentials", {
+      method: "POST", headers: { "x-ai-watcher-settings": "1" }, body: JSON.stringify(msg.body || {}),
+    }, 12000);
+  },
   diagnostics: () => request("/api/diagnostics"),
   issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
@@ -125,13 +155,13 @@ const routes = {
   mineReset: () => request("/api/mine/reset", { method: "POST", body: JSON.stringify({ confirm: true }) }),
 };
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handler = msg && routes[msg.type];
   if (!handler) {
     sendResponse({ ok: false, status: 0, error: { code: "unknown_message", message: "未知的消息类型" } });
     return false;
   }
-  handler(msg)
+  handler(msg, sender)
     .then((result) => {
       if (result.ok) {
         offlineWarned = false;

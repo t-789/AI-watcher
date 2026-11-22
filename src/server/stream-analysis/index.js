@@ -218,15 +218,8 @@ export function createStreamAnalysis(opts = {}) {
     const body = await readJSON(req);
     aiEnabled = body?.enabled === true;
     store.metaSet("ai_enabled", aiEnabled ? "1" : "0");
-    const next = createLlmJoin({
-      enabled: aiEnabled,
-      ai,
-      timeoutMs: cfg.ai?.timeout_ms ?? 8000,
-      cachePath: join(dataDir, "mine-ai-cache.jsonl"),
-      log,
-    });
-    Object.assign(llm, next);
-    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: !!process.env.DEEPSEEK_API_KEY } });
+    llm.setEnabled(aiEnabled);
+    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: ai?.mode === "live" } });
   }
 
   function handleExport(_req, res) {

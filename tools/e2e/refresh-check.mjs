@@ -62,13 +62,14 @@ await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.
 await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
   sr.querySelector('[data-role="tabs"] [data-tab="profile"]').click();
-  const d = sr.querySelector("details"); if (d) d.open = true;
-  const panel = sr.querySelector("[data-role=profilePane]");
+  sr.querySelector('[data-role="observationTabs"] [data-tab="evidence"]').click();
+  const d = sr.querySelector("[data-role=evidencePane] details[data-metric]"); if (d) d.open = true;
+  const panel = sr.querySelector("[data-role=evidencePane]");
   if (panel) panel.scrollTop = 200;
 });
 const preB = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=profilePane]");
+  const d = sr.querySelector("[data-role=evidencePane] details[data-metric]"); const panel = sr.querySelector("[data-role=evidencePane]");
   return { open: d ? d.open : null, scroll: panel ? panel.scrollTop : null };
 });
 const seqB0 = await seq();
@@ -81,7 +82,7 @@ await page.waitForFunction((before) => Number(document.getElementById("ai-watche
   { timeout: 30000 }, seqB0).catch(() => {});
 const postB = await page.evaluate(() => {
   const sr = document.getElementById("ai-watcher-host").shadowRoot;
-  const d = sr.querySelector("details"); const panel = sr.querySelector("[data-role=profilePane]");
+  const d = sr.querySelector("[data-role=evidencePane] details[data-metric]"); const panel = sr.querySelector("[data-role=evidencePane]");
   return { open: d ? d.open : null, scroll: panel ? panel.scrollTop : null, goal: sr.querySelector("[data-role=goal-input]")?.value ?? null };
 });
 const seqB1 = await seq();

@@ -178,7 +178,7 @@ test("叙述输出校验：evidence_ids 只能来自传入证据，非法枚举/
   const dir = tempDir("ai-narrative");
   t.after(() => cleanup(dir));
   const fetchImpl = recordingFetch([() => okResponse({
-    narrative: "近 7 天推荐集中在数码评测，重复曝光偏高。",
+    narrative: "最近的推荐主要是数码评测，也多次出现相同内容。",
     suggestions: [
       { title: "换来源看", why: "同一 UP 占比过高", action: "watch_other_source", evidence_ids: ["c1"] },
       { title: "凭空建议", why: "编造", action: "keep", evidence_ids: ["fake-id"] },
@@ -214,6 +214,21 @@ test("叙述输出校验：evidence_ids 只能来自传入证据，非法枚举/
   assert.equal(fetchImpl.calls[0].body.temperature, 0);
   assert.deepEqual(fetchImpl.calls[0].body.response_format, { type: "json_object" });
   assert.ok(!JSON.stringify(fetchImpl.calls[0].body).includes("sk-test-not-a-real-key"));
+});
+
+test("观察结论不能把统计依据直接当作用户文案", async () => {
+  const fetchImpl = recordingFetch([() => okResponse({
+    narrative: "推荐曝光较多，主题熵 0.72，重复曝光率 53%。",
+    suggestions: [{ title: "查看更多来源", action: "watch_other_source" }],
+  })]);
+  const ai = createAI({ apiKey: "", fetchImpl });
+  assert.equal(ai.mode, "degraded");
+  ai.setApiKey("synthetic-key");
+  const result = await ai.narrative({});
+  assert.equal(ai.mode, "live");
+  assert.equal(result.narrative, "");
+  assert.equal(result.suggestions.length, 1);
+  assert.match(fetchImpl.calls[0].body.messages[0].content, /原始数据由统计依据单独展示/);
 });
 
 test("语气校验：叙述 / 建议 / 推荐理由含禁用短语即丢弃，不改写", async (t) => {
@@ -274,7 +289,7 @@ test("labeler：enqueue → labelNow 写回 items（topics + annotation），sta
   assert.equal(status.pending, 0);
 });
 
-test("labeler 降级叙述：模板句 + 只用 alerts 的 evidence_ids", async (t) => {
+test("labeler 降级叙述：用自然语言描述现象，建议只用 alerts 的 evidence_ids", async (t) => {
   const dir = tempDir("labeler-narrative");
   t.after(() => cleanup(dir));
   const store = createFakeStore();
@@ -290,7 +305,8 @@ test("labeler 降级叙述：模板句 + 只用 alerts 的 evidence_ids", async 
   };
   const result = await labeler.narrative(snapshot, { goal_text: "学 AI" });
   assert.equal(result.degraded, true);
-  assert.ok(result.narrative.includes("120"), "模板句只用已有统计数字");
+  assert.equal(result.narrative, "最近的推荐较多来自同一来源。");
+  assert.doesNotMatch(result.narrative, /曝光|熵|[\d%]/);
   assert.equal(result.suggestions.length, 1, "没有 evidence 的 alert 不出建议");
   assert.equal(result.suggestions[0].action, "watch_other_source");
   assert.ok([...result.suggestions[0].title].length <= 20);

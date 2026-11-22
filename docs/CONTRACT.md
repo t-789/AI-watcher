@@ -27,7 +27,7 @@ export const TOPICS = ["tech","science","game","anime","film_tv","music","study"
 export const TOPIC_LABELS = { tech:"科技·AI·数码", science:"科学·科普", game:"游戏", anime:"动画·二次元",
   film_tv:"影视·剧集", music:"音乐", study:"学习·考试·求职", life:"生活·美食·旅行", sports:"体育·健身", news:"时事·社会·财经" };
 export const WINDOW_DAYS = 7;
-// 演示用阈值（不是学术标准，界面必须原样披露）
+// 演示用阈值（不是学术标准，接口通过 thresholds_used 返回实际使用的数值）
 export const THRESHOLDS = { minExposure: 20, minKnownTopicRatio: 0.6, minBehavior: 10,
   outputConcentrationEntropy: 0.45, gapDistance: 0.30, repeatRate: 0.35, topSourceShare: 0.40, narrowingEntropyDrop: 0.10, topDomination: 0.20 };
 ```
@@ -117,6 +117,7 @@ setGoal(g) reset() exportJSONL() stats() ensureItemForObservation(obs)`
 | 方法 | 路径 | 请求 | 响应 |
 | --- | --- | --- | --- |
 | GET | `/api/status` | – | `{ ok, version, port, data_mode, window, counts:{items,exposures,actions}, ai:{mode:"live"|"degraded"|"off", cached, pending, model}, paused }` |
+| POST | `/api/local-credentials` | 扩展后台发送 JSON，带 `X-AI-Watcher-Settings: 1`。`action` 为 `status` 或 `save`，保存时传 `provider` 与 `key` | 仅返回本机存储可用性与两类服务的配置状态。此路由没有跨域预检许可，不返回密钥。 |
 | POST | `/api/ingest` | §5 | `{ ok, accepted:{exposures,actions}, deduped:{exposures,actions}, new_items, ai_pending }` |
 | GET | `/api/profile?days=7` | – | `Snapshot` + `ai:{narrative, suggestions[], model, cached, degraded}` |
 | POST | `/api/goal` | `{ goal_text, intent_mode, exclusions?: [], defer_analysis?: bool }` | `GoalProfile`，延后分析时另含 `analysis_pending` |
@@ -212,7 +213,7 @@ AI 只允许为**已定序**的候选写 `why`（一句话），不得增删条�
 
 ### 10.4 统一抽屉与近期记录
 
-- 「推荐观察」显示近期行为、近期平台推荐记录、结论、建议和推荐清单。主题分布、熵、重复率、来源集中度、D 值、阈值和观察条件在「展开细节」显示。
+- 「推荐观察 → 概览」显示观察结论、近期行为、近期平台推荐记录、建议和推荐清单。主题分布、熵、重复率、来源集中度、D 值和观察条件在「统计依据」显示。提醒判断使用的原始参数在 `alerts[].thresholds_used` 返回。
 - 「内容核验」呈现当前视频的核验结果。符合 §12 提示条件时打开抽屉并切到此页。
 - 「用户设置」涵盖目标、API 配置说明与状态、问题反馈和数据管理。保存目标后用摘要和「修改目标」按钮结束编辑。
 - 抽屉底部常显 `data_mode`、推荐曝光样本数和证据不足时的原因。「展开细节」保留完整条件。球旁状态条仅在悬停时展示。

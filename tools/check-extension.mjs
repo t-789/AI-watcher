@@ -140,7 +140,7 @@ test("外链一律显示视频标题，标题缺失才回退 URL", () => {
   return "link() 统一渲染 + title 优先 + 26 字截断";
 });
 
-test("统一抽屉：三个主入口、折叠统计与固定数据披露", () => {
+test("统一抽屉：三个主入口、独立统计依据与固定数据披露", () => {
   const src = read("extension/content/overlay.js");
   for (const fn of ["renderConclusion", "renderExposure", "renderSuggestions", "renderRecommendations", "renderGoal", "renderDetails", "renderFooter"]) {
     assert(new RegExp("function " + fn + "\\(").test(src), "缺少 " + fn);
@@ -153,12 +153,12 @@ test("统一抽屉：三个主入口、折叠统计与固定数据披露", () =>
   }
   const panel = read("extension/content/verify-panel.js");
   assert(panel.includes("verifyPane") && panel.includes("drawer.openVerify()"), "核验未挂到统一抽屉");
-  assert(/createElement\("details"\)/.test(src), "折叠区未使用原生 <details>");
+  assert(src.includes('["evidence", "统计依据"]') && src.includes("renderDetails(evidencePane)"), "缺少独立统计依据子页");
   for (const inner of ["renderConditions(inner)", "renderExposure(inner)", "renderExposureMetrics(inner)", "renderCompare(inner)", "renderAlerts(inner)"]) {
-    assert(src.includes(inner), "折叠区未包含 " + inner);
+    assert(src.includes(inner), "统计子页未包含 " + inner);
   }
   assert(/data-role="footer"/.test(src), "缺少底部固定小字容器");
-  return "推荐观察 / 内容核验 / 用户设置 + 折叠细节 + 固定底部行";
+  return "推荐观察 / 内容核验 / 用户设置 + 独立统计子页 + 固定底部行";
 });
 
 test("分布只显示百分比、目标摘要不显示权重", () => {
@@ -177,8 +177,8 @@ test("重绘受指纹与编辑态保护（不打断用户、不白刷 DOM）", (
   assert(/ui\.renderedFp = profileFingerprint\(ui\.profile\)/.test(src), "render 结束时未记录已渲染指纹");
   assert(/\}, 20000\);/.test(src), "画像轮询未放宽到 20s");
   assert(!/if \(ui\.open\) refreshProfile\(\)\.catch\(\(\) => \{\}\);\n  \}, 10000\);/.test(src), "画像轮询仍是 10s");
-  assert(/const detailsOpen = prevDetails \? prevDetails\.open : false/.test(src) && /nextDetails\.open = detailsOpen/.test(src), "重绘未保留 <details> 展开态");
-  assert(/const scroll = pane\.scrollTop/.test(src) && /pane\.scrollTop = scroll/.test(src), "重绘未保留滚动位置");
+  assert(src.includes('details[open][data-metric]') && src.includes('detail.open = openMetrics.has(detail.dataset.metric)'), "重绘未保留指标解析展开态");
+  assert(src.includes("pane.scrollTop = scroll") && src.includes("evidencePane.scrollTop = evidenceScroll"), "重绘未保留两个视图的滚动位置");
   return "指纹 + 编辑态 + 焦点保护，保 details/scroll";
 });
 

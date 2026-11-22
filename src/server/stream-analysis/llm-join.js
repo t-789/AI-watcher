@@ -12,17 +12,17 @@ import { createHash } from "node:crypto";
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 // 复用主模块的禁用短语表：AI 改写不得绕过"成瘾/被控制"这类词的检查（组员审查 P2）
-import { toneViolation } from "../ai.js";
+import { observationCopyViolation } from "../ai.js";
 
 const MAX_CHARS = 120;
 const SYSTEM_PROMPT = [
   "你是中文写作助手。用户会给你一组已经算好的句子（每条带 key）和一段模板摘要。",
   "你的任务：把这些句子串成一段不超过 120 字的中文摘要，读起来自然、不重复。",
   "硬性要求：",
-  "1. 只能使用输入里出现过的数字，不得引入任何新数字；",
+  "1. 用自然语言说明推荐内容或浏览节奏有什么特点，不写指标术语、具体数值、比率及分数。数字和口径由界面单独展示；",
   "2. 不得新增事实、不得下结论、不得评价用户；",
   "3. 不得使用这些词：成瘾、上瘾、被控制、被操纵、茧房、焦虑、抑郁、心理问题；",
-  "4. 保持第二人称「你」，不用祈使句；",
+  "4. 使用客观的产品语言，不用祈使句，不推断平台画像或用户心理。资料不足就明说；",
   '5. 只输出 JSON：{"summary":"..."}',
 ].join("\n");
 
@@ -63,7 +63,7 @@ function withTimeout(promise, ms) {
  */
 export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, cachePath = null, log = () => {} } = {}) {
   const hasExit = !!(ai && typeof ai.rawChat === "function");
-  const isOn = !!enabled && hasExit && ai.mode === "live";
+  const isOn = () => !!enabled && hasExit && ai.mode === "live";
   let cache = new Map();
 
   if (cachePath && existsSync(cachePath)) {
@@ -99,12 +99,15 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
   }
 
   async function join(profile) {
-    if (!isOn) return null;
+    if (!isOn()) return null;
     const sentences = (profile.sentences ?? []).map((s) => ({ key: s.key, text: s.text }));
     if (sentences.length === 0) return null;
     const userPayload = { sentences, template: profile.summary?.text ?? "" };
     const cacheKey = sha1(JSON.stringify(userPayload));
-    if (cache.has(cacheKey)) return { text: cache.get(cacheKey), source: "llm", cached: true, degraded: false };
+    const cached = cache.get(cacheKey);
+    if (typeof cached === "string" && cached && !observationCopyViolation(cached)) {
+      return { text: cached, source: "llm", cached: true, degraded: false };
+    }
 
     let parsed;
     try {
@@ -119,9 +122,8 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
       log("[mine] llm 输出含输入里没有的数字，已丢弃");
       return null;
     }
-    const banned = toneViolation(text);
-    if (banned) {
-      log("[mine] llm 输出含禁用短语「" + banned + "」，已丢弃");
+    if (observationCopyViolation(text)) {
+      log("[mine] 摘要未通过用户文案检查，已丢弃");
       return null;
     }
     remember(cacheKey, text);
@@ -129,8 +131,9 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
   }
 
   return {
-    enabled: isOn,
-    mode: isOn ? "live" : "local",
+    get enabled() { return isOn(); },
+    get mode() { return isOn() ? "live" : "local"; },
+    setEnabled(value) { enabled = value === true; },
     model: ai?.model ?? null,
     join,
     _clearCache() {

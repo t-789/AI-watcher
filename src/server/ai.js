@@ -117,7 +117,9 @@ const NARRATIVE_SYSTEM_PROMPT = [
   "evidence_ids 必须是与该 topic 同主题的内容；如果窗口里根本没有这个主题的内容，把 evidence_ids 留空即可，服务端会改成一个搜索链接。",
   "有用户目标(goal)时，建议优先依据目标：先说与目标相关的，再说分布现象；没有目标时只依据分布。",
   "只描述统计现象，不做心理诊断，不夸大平台因果。",
-  "语气：客观描述分布与数字，不评价用户的行为好坏；建议写成可选项（\"可以……\"），不用命令式。禁止出现：" + TONE_BANNED.join("、") + "。",
+  "narrative 用一两句自然中文写用户能理解的观察结论。先说推荐里出现了什么现象，再说它与近期浏览或目标有什么关系。只用输入支持的事实。",
+  "narrative 不写统计术语、字段名、比率、分数、具体样本数。如输入有重复提醒，可写「最近的推荐里多次出现相同的视频」。原始数据由统计依据单独展示。样本不足或没有明确发现时直接说明。",
+  "语气：客观，不评价用户的行为好坏；建议写成可选项（\"可以……\"），不用命令式。禁止出现：" + TONE_BANNED.join("、") + "。",
 ].join("\n");
 
 // 目标结构化：把用户一句话拆成主题权重。允许（并要求）多主题——单主题塌陷是本模块存在的理由。
@@ -261,7 +263,7 @@ const STANCE_SYSTEM_PROMPT = [
 ].join("\n");
 
 export function createAI(options = {}) {
-  const apiKey = String(options.apiKey ?? process.env.DEEPSEEK_API_KEY ?? "").trim();
+  let apiKey = String(options.apiKey ?? process.env.DEEPSEEK_API_KEY ?? "").trim();
   const model = options.model ?? DEFAULT_MODEL;
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const now = options.now ?? (() => Date.now());
@@ -271,7 +273,7 @@ export function createAI(options = {}) {
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
-  const mode = apiKey ? "live" : "degraded";
+  const mode = () => apiKey ? "live" : "degraded";
 
   function callChat(system, user, requestOptions = {}) {
     // 未启用模块时保留既有调度；开启后统一约束网络并发，给其他任务留槽。
@@ -280,7 +282,8 @@ export function createAI(options = {}) {
   }
 
   async function sendChat(system, user, requestOptions = {}) {
-    if (!apiKey) throw new Error("no api key");
+    const requestKey = apiKey;
+    if (!requestKey) throw new Error("no api key");
     requestOptions.signal?.throwIfAborted();
     const body = JSON.stringify({
       model,
@@ -301,7 +304,7 @@ export function createAI(options = {}) {
         requestOptions.onRequest?.();
         const response = await fetchImpl(BASE_URL, {
           method: "POST",
-          headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
+          headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
           body,
           signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
         });
@@ -370,7 +373,7 @@ export function createAI(options = {}) {
       }
     }
     if (misses.length) {
-      if (mode === "degraded") {
+      if (mode() === "degraded") {
         for (const entry of misses) settled.set(entry.item.content_id, settle(entry.item, keywordLabel(entry.item), "keywords", false));
       } else {
         const batches = chunk(misses, MAX_BATCH);
@@ -386,7 +389,7 @@ export function createAI(options = {}) {
     const text = clipText(input?.text, 200) ?? "";
     const intentMode = typeof input?.intentMode === "string" ? input.intentMode : "relax";
     if (!text) return { topics: null, model, degraded: true };
-    if (mode === "degraded") return { topics: null, model, degraded: true };
+    if (mode() === "degraded") return { topics: null, model, degraded: true };
     const payload = {
       goal_text: text,
       intent_mode: intentMode,
@@ -414,7 +417,7 @@ export function createAI(options = {}) {
       .slice(0, MAX_CANDIDATES);
     const candidateIds = new Set(candidates.map((entry) => entry.content_id));
     const empty = { narrative: "", suggestions: [], reasons: [], model, cached: false, degraded: true };
-    if (mode === "degraded") return empty;
+    if (mode() === "degraded") return empty;
     counters.narratives += 1;
     const payload = {
       summary: input?.summary ?? {},
@@ -458,7 +461,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
     }
-    if (mode === "degraded") return empty;
+    if (mode() === "degraded") return empty;
     counters.claims += 1;
     const payload = {
       title: sources.title,
@@ -498,7 +501,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { stances: hit.stances, model, cached: true, degraded: false };
     }
-    if (mode === "degraded") return { stances: [], model, cached: false, degraded: true };
+    if (mode() === "degraded") return { stances: [], model, cached: false, degraded: true };
     counters.stances += 1;
     const payload = {
       claim: clipText(claim.text, 200) ?? "",
@@ -540,7 +543,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
     }
-    if (mode === "degraded") return empty;
+    if (mode() === "degraded") return empty;
     counters.plans += 1;
     const payload = {
       title: sources.title,
@@ -578,7 +581,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { ...hit, model, cached: true, degraded: false };
     }
-    if (mode === "degraded") return refused;
+    if (mode() === "degraded") return refused;
     counters.refines += 1;
     const payload = {
       claim: clipText(claim.text, 200) ?? "",
@@ -634,7 +637,7 @@ export function createAI(options = {}) {
       counters.cache_hits += 1;
       return { ...hit, model, cached: true, degraded: false };
     }
-    if (mode === "degraded") return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
+    if (mode() === "degraded") return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
     counters.selections += 1;
     let parsed = null;
     try {
@@ -674,7 +677,7 @@ export function createAI(options = {}) {
 
   // 只允许四个固定阶段；输入由模块白名单构造，验证和缓存由编排层负责。
   async function perspective(stage, input, requestOptions = {}) {
-    if (mode === "degraded") return { value: null, degraded: true, model };
+    if (mode() === "degraded") return { value: null, degraded: true, model };
     const system = promptFor(stage, requestOptions.roles);
     try {
       const value = await callChat(system, JSON.stringify(input), { signal: requestOptions.signal,
@@ -687,7 +690,8 @@ export function createAI(options = {}) {
   }
 
   return {
-    mode,
+    get mode() { return mode(); },
+    setApiKey(key) { apiKey = key; },
     model,
     perspective,
     // 标注由哪个提示词版本产出：写进 annotation，版本不匹配的条目视为未标（要重标）
@@ -1303,10 +1307,16 @@ export function validateReasons(raw, allowedIds) {
   return out;
 }
 
+const NARRATIVE_METRICS = /曝光|(?:主题|题|归一化)?熵|重复率|总变差|中位数|阈值|样本量|(?:占比|比例|分数|距离|差异度)\s*[:：=为达约]?\s*[\d０-９零一二三四五六七八九十两百]|[\d０-９]+(?:[.．][\d０-９]+)?\s*(?:[%％]|个?百分点|次|个|条|项|秒|分钟|小时|天|倍|分)|百分之|[零一二三四五六七八九十两百]+成|\d+[.．]\d+|\b(?:exposure_count|repeat_rate|entropy|data_mode)\b/i;
+
+export function observationCopyViolation(text) {
+  return toneViolation(text) || NARRATIVE_METRICS.test(text);
+}
+
 function validateNarrative(raw, allowed) {
   const clipped = clipText(raw?.narrative, 200) ?? "";
   // 语气违规：丢弃叙述（上层会用模板句并标降级），不替模型改写
-  const narrative = toneViolation(clipped) ? "" : clipped;
+  const narrative = observationCopyViolation(clipped) ? "" : clipped;
   const suggestions = [];
   // 先逐条校验再截断到 3 条：否则前三条里只要有非法的，合法建议就被挤掉了
   for (const entry of (Array.isArray(raw?.suggestions) ? raw.suggestions : []).slice(0, 10)) {

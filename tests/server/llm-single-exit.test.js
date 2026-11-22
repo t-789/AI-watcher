@@ -98,7 +98,7 @@ test("合并请求：一次调用同时产出 narrative + suggestions + reasons"
   t.after(() => cleanup(dir));
   const fetchImpl = recordingFetch([
     () => okResponse({
-      narrative: "近 7 天推荐集中在数码评测。",
+      narrative: "最近的推荐主要集中在数码评测。",
       suggestions: [{ title: "换来源看", why: "同一 UP 占比过高", action: "watch_other_source", topic: "tech", basis: "topic", evidence_ids: ["c1"] }],
       reasons: [
         { content_id: "i_tech", why: "和你想搞懂的方向最接近" },
