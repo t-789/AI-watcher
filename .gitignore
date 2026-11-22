@@ -9,4 +9,5 @@ dist/
 *.sqlite
 *.sqlite3
 npm-debug.log*
+/.agents/skills/
 /雏雁2026/*
