@@ -272,9 +272,12 @@ async function main() {
         main_context: mineProfile.diagnostics?.platform?.main_context,
         ctx_counts: mineProfile.diagnostics?.platform?.ctx_counts,
         samples: mineProfile.samples,
-        blocks: (mineProfile.blocks ?? []).map((b) => ({ id: b.id, title: b.title, count: b.sentences.length })),
-        sentences: (mineProfile.sentences ?? []).map((s) => s.key),
-        summary: mineProfile.summary,
+        conclusion: mineProfile.conclusion?.lines ?? [],
+        events: (mineProfile.events ?? []).map((e) => e.id + ":" + e.state),
+        display: {
+          you: (mineProfile.display?.you ?? []).map((r) => r.text),
+          it: (mineProfile.display?.it ?? []).map((r) => r.text),
+        },
         notes: (mineProfile.notes ?? []).map((n) => n.key),
       },
       his: {

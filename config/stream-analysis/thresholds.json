@@ -63,11 +63,6 @@
     "known_rate_min": 0.5,
     "share_min": 0.3
   },
-  "display": {
-    "sentences_per_block": { "A": 5, "B": 5, "C": 6 },
-    "reading_default_visible": false,
-    "max_summary_chars": 120
-  },
   "ai": {
     "enabled_default": false,
     "timeout_ms": 8000,

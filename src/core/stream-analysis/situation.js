@@ -152,7 +152,3 @@ export function isEmptySituation(situation) {
   return situation?.S === "S0";
 }
 
-/** 几乎全未知：类目已知率过低时，所有依赖类目的句子都要闭嘴。 */
-export function isCategoryBlind(situation) {
-  return situation?.K === "K0";
-}

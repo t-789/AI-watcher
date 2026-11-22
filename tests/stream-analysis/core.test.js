@@ -8,8 +8,10 @@ import { buildStreamAnalysisProfile } from "../../src/core/stream-analysis/index
 import { createClassifier, knownRate } from "../../src/core/stream-analysis/category.js";
 import { normalizedEntropy, median, quantile, hhi, variationDistance, toDistribution } from "../../src/core/stream-analysis/metrics.js";
 import { describeSituation, sampleLevel, knownLevel } from "../../src/core/stream-analysis/situation.js";
-import { buildSentences, sentenceKeys, EMPTY_SENTENCE } from "../../src/core/stream-analysis/wording.js";
-import { pickStory, storyIds } from "../../src/core/stream-analysis/story.js";
+import { EVENTS, evaluateEvents, eventById, triState } from "../../src/core/stream-analysis/events.js";
+import { buildConclusion, conclusionLines } from "../../src/core/stream-analysis/conclusion.js";
+import { buildDisplay, metaLine, SLOT_SIDE } from "../../src/core/stream-analysis/display.js";
+import { buildHistory } from "../../src/core/stream-analysis/history.js";
 import { pct, secs, mins, entropy as fmtEntropy, clip } from "../../src/core/stream-analysis/format.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,7 +21,8 @@ const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const category = readJSON("config/stream-analysis/category.json");
 const thresholds = readJSON("config/stream-analysis/thresholds.json");
 const windowCfg = readJSON("config/stream-analysis/window.json");
-const cfg = { ...thresholds, window: windowCfg.decision_window, categoryCount: category.count };
+const eventsCfg = readJSON("config/stream-analysis/events.json");
+const cfg = { ...thresholds, window: windowCfg.decision_window, categoryCount: category.count, classes: category.classes, events: eventsCfg };
 
 // ---------- 造数据的小工具 ----------
 
@@ -64,17 +67,27 @@ function makeImpressions(items, opts = {}) {
   return rows;
 }
 
-function profileOf({ items, impressions, opens = [], plays = [], run, walkthrough = null }) {
+function profileOf({ items, impressions, opens = [], plays = [], run, walkthrough = null, history = null, goal = null, searches = [] }) {
   return buildStreamAnalysisProfile({
     items,
     impressions,
     opens,
     plays,
-    searches: [],
+    searches,
     run: run ?? { runId: "run-1", startedAt: T0, now: T0 + 60 * MIN },
     cfg,
     walkthrough,
+    history,
+    goal,
   });
+}
+
+/** 构造一份"长时低参与 + 单一类目 + 重复供给"的典型场景。 */
+function heavyScenario(n = 200, gapSec = 9, opts = {}) {
+  const cats = opts.cats ?? ["游戏"];
+  const items = makeItems(n, { cats });
+  const impressions = makeImpressions(items, { gapSec, visibleMs: 1200, gazeRatio: 0.2 });
+  return { items, impressions };
 }
 
 // ---------- format ----------
@@ -147,197 +160,265 @@ test("situation：样本与已知率分档边界", () => {
   assert.equal(knownLevel(null, cfg), "K0");
 });
 
-// ---------- 空态 ----------
+// ---------- 输出层：profile v4 ----------
 
-test("空态：一条曝光都没有时，只有那句空态，且不报错", () => {
+test("空态：一条曝光都没有时，只说「看不出」+ 缺口，且不报错", () => {
   const p = profileOf({ items: [], impressions: [] });
+  assert.equal(p.ok, true);
   assert.equal(p.samples.empty, true);
   assert.equal(p.situation.S, "S0");
-  assert.deepEqual(p.blocks, []);
-  assert.equal(p.sentences.length, 1);
-  assert.equal(p.sentences[0].key, EMPTY_SENTENCE.key);
-  assert.equal(p.summary.story, "empty");
+  assert.equal(p.conclusion.kind, "insufficient");
+  assert.equal(p.conclusion.lines[0], "现在还看不出什么。");
+  assert.ok(p.conclusion.lines.length >= 1);
+  assert.equal(p.display.you.length, 0);
+  assert.equal(p.display.it.length, 0);
+  assert.ok(p.blockers.length >= 1, "空态必须说明缺什么");
   assert.ok(p.notes.length >= 2);
+  assert.deepEqual(p.events, []);
 });
 
-// ---------- 正常态 ----------
+test("正常态：结论 1–4 句、数据区有行、事件明细非空", () => {
+  const { items, impressions } = heavyScenario();
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
+  assert.equal(p.generator, "stream-analysis/v4");
+  assert.ok(p.conclusion.lines.length >= 1 && p.conclusion.lines.length <= 4);
+  assert.ok(p.events.length >= 1, "应有事件成立");
+  assert.ok(p.display.you.length + p.display.it.length >= 1, "应有数据行");
+  assert.ok(p.display.meta.impressions > 0);
+  assert.match(metaLine(p.display), /本次曝光/);
+});
 
-test("正常态：能出 A/B/C 三块，且句子顺序稳定", () => {
-  const items = makeItems(60);
-  const impressions = makeImpressions(items, { gazeRatio: 0.5 });
+test("契约：profile v4 字段齐全，行结构可渲染", () => {
+  const { items, impressions } = heavyScenario(120);
   const p = profileOf({ items, impressions });
-  assert.equal(p.situation.S, "S2");
-  assert.ok(p.blocks.length >= 2, "至少两块有内容");
-  const keys = p.sentences.map((s) => s.key);
-  assert.ok(keys.includes("imp_count"));
-  assert.ok(keys.includes("attention_top"));
-  // 每个块都有标题且不为空
-  for (const b of p.blocks) {
-    assert.ok(b.title && b.sentences.length > 0);
+  for (const key of ["ok", "generator", "run", "samples", "situation", "conclusion", "display", "events", "notes", "blockers", "diagnostics"]) {
+    assert.ok(Object.hasOwn(p, key), "缺字段 " + key);
   }
-  // 确定性：同样输入两次，逐字节相同
-  const p2 = profileOf({ items, impressions });
-  assert.equal(JSON.stringify(p.sentences), JSON.stringify(p2.sentences));
-  assert.equal(p.summary.text, p2.summary.text);
-});
+  assert.equal(Object.hasOwn(p, "blocks"), false, "旧字段 blocks 必须移除");
+  assert.equal(Object.hasOwn(p, "sentences"), false, "旧字段 sentences 必须移除");
+  assert.equal(Object.hasOwn(p, "summary"), false, "旧字段 summary 必须移除");
 
-test("句子契约：每条都有 key/block/text/vars，且 vars 能反算文本里的数字", () => {
-  const items = makeItems(120);
-  const impressions = makeImpressions(items, { gazeRatio: 0.5, visibleMs: 2000 });
-  const p = profileOf({ items, impressions });
-  for (const s of p.sentences) {
-    assert.ok(s.key && s.block && s.text, "缺少必需字段: " + JSON.stringify(s));
-    assert.equal(typeof s.vars, "object");
-    // 文本里的每个数字（百分比/条数/秒）都应当能在 vars 里找到来源
-    const nums = (s.text.match(/\d+/g) ?? []).map(Number);
-    const sources = Object.values(s.vars)
-      .map((v) => (typeof v === "number" && Number.isFinite(v) ? v : null))
-      .filter((v) => v != null);
-    for (const n of nums) {
-      const ok = sources.some((v) => {
-        const candidates = [v, v * 100, Math.round(v * 100), Math.round(v), Math.round(v / 1000), Math.round(v * 1000)];
-        return candidates.some((c) => Math.abs(c - n) <= 1);
-      });
-      assert.ok(ok, `句子 ${s.key} 的数字 ${n} 在 vars 里找不到来源: ${JSON.stringify(s.vars)}`);
-    }
+  for (const line of conclusionLines(p.conclusion)) {
+    assert.equal(typeof line, "string");
+    assert.ok(line.length > 0);
+  }
+  for (const row of [...p.display.you, ...p.display.it]) {
+    assert.equal(typeof row.text, "string");
+    assert.ok(row.text.length > 0);
+    assert.ok(SLOT_SIDE[row.slot], "未登记槽位 " + row.slot);
+    assert.ok(Number.isInteger(row.idx) && row.idx >= 1);
+    assert.ok(p.events.some((e) => e.id === row.eventId), "行指向未成立的事件 " + row.eventId);
   }
 });
 
-test("互斥：重复/作者各自只出一条", () => {
-  const items = makeItems(80); // 2 个类别交替
-  // 让 bvid 大量重复 → 重复率 > 0.35
-  const impressions = [];
-  for (let i = 0; i < 80; i += 1) {
-    const it = items[i % 20];
-    impressions.push({ bvid: it.bvid, at: T0 + i * 20000, visible_ms: 3000, gazed: i % 2 === 0, session_id: "s1" });
-  }
-  const p = profileOf({ items, impressions });
-  const repeatKeys = p.sentences.filter((s) => s.key.startsWith("repeat_")).map((s) => s.key);
-  assert.equal(repeatKeys.length, 1, "重复类句子只能出一条，实际：" + repeatKeys.join(","));
-  const authorKeys = p.sentences.filter((s) => s.key.startsWith("author_")).map((s) => s.key);
-  assert.ok(authorKeys.length <= 1, "作者类句子最多一条");
-});
-
-test("类别全未知：依赖类目的句子全部闭嘴，摘要切成 blind，口径说明里交代原因", () => {
-  const items = makeItems(60).map((it) => ({ ...it, cat_l1: null }));
-  const impressions = makeImpressions(items, { gazeRatio: 0.5 });
-  const p = profileOf({ items, impressions });
-  assert.equal(p.situation.K, "K0");
-  const catKeys = ["attention_top", "attention_second", "attention_level", "dist_diff", "gap_k", "persona", "novelty"];
-  for (const k of catKeys) {
-    assert.ok(!p.sentences.some((s) => s.key === k), "类别瞎时不该出 " + k);
-  }
-  assert.equal(p.summary.story, "blind");
-  assert.ok(p.notes.some((n) => n.key === "known_note"), "必须常显一句说明为什么没有分布");
-});
-
-test("截断：块内句子不超过上限", () => {
-  const items = makeItems(150);
-  const impressions = makeImpressions(items, { gazeRatio: 0.5 });
-  const p = profileOf({ items, impressions });
-  for (const b of p.blocks) {
-    const limit = { A: 6, B: 5, C: 6 }[b.id];
-    assert.ok(b.sentences.length <= limit, `块 ${b.id} 超限: ${b.sentences.length}`);
+test("语言纪律：非空态的结论正文不含阿拉伯数字", () => {
+  const { items, impressions } = heavyScenario(200);
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
+  assert.notEqual(p.conclusion.kind, "insufficient");
+  for (const line of p.conclusion.lines) {
+    assert.ok(!/[0-9]/.test(line), "结论出现数字：" + line);
   }
 });
 
-test("故事：窄且重复时选 narrow_repeat", () => {
-  const items = makeItems(120).map((it, i) => ({ ...it, cat_l1: i % 10 === 0 ? "知识" : "游戏" }));
-  const impressions = [];
-  for (let i = 0; i < 120; i += 1) {
-    const it = items[i % 30]; // 高度重复
-    impressions.push({ bvid: it.bvid, at: T0 + i * 15000, visible_ms: 2500, gazed: i % 3 === 0, session_id: "s1" });
-  }
+test("语言纪律：禁词不出现在结论里", () => {
+  const banned = ["成瘾", "上瘾", "茧房", "被控制", "被操纵", "试图", "故意", "自制力"];
+  const { items, impressions } = heavyScenario(200);
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
+  const text = conclusionLines(p.conclusion).join("");
+  for (const w of banned) assert.ok(!text.includes(w), "出现禁词「" + w + "」：" + text);
+});
+
+test("确定性：同一输入两次装配，结论与数据逐字节一致", () => {
+  const { items, impressions } = heavyScenario(150);
+  const run = { runId: "r", startedAt: T0, now: T0 + 30 * MIN };
+  const a = profileOf({ items, impressions, run });
+  const b = profileOf({ items, impressions, run });
+  assert.deepEqual(a.conclusion, b.conclusion);
+  assert.deepEqual(a.display, b.display);
+  assert.deepEqual(a.events, b.events);
+});
+
+test("类别全未知：依赖类目的事件闭嘴，但结论仍然成立（不空白）", () => {
+  const items = makeItems(60, { cats: ["游戏"] }).map((it) => ({ ...it, cat_l1: null }));
+  const impressions = makeImpressions(items, { gapSec: 9, visibleMs: 1200 });
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 20 * MIN } });
+  const ids = p.events.map((e) => e.id);
+  assert.ok(!ids.includes("E6"), "类别未知时不应判「只给一类」");
+  assert.ok(!ids.includes("E19"), "类别未知时不应判「可能被归类」");
+  assert.ok(p.conclusion.lines.length >= 1, "结论不能是空的");
+});
+
+test("走查：填了关闭步数才会出「想关不容易」", () => {
+  const { items, impressions } = heavyScenario(80);
+  const before = profileOf({ items, impressions });
+  assert.ok(!before.events.some((e) => e.id === "E15"));
+  assert.ok(before.blockers.some((b) => b.code === "needs_walkthrough"));
+
+  const after = profileOf({ items, impressions, walkthrough: { closeSteps: 4, entryCount: 2 } });
+  assert.ok(after.events.some((e) => e.id === "E15"), "填了走查应成立");
+  assert.ok(!after.blockers.some((b) => b.code === "needs_walkthrough"));
+});
+
+test("目标：没有目标时说明缺目标；有目标且方向差很大时判「对不上」", () => {
+  const { items, impressions } = heavyScenario(150, 9, { cats: ["游戏"] });
+  const noGoal = profileOf({ items, impressions });
+  assert.ok(noGoal.blockers.some((b) => b.code === "needs_goal"));
+  assert.equal(noGoal.diagnostics.goal.present, false);
+
+  const withGoal = profileOf({
+    items,
+    impressions,
+    goal: { goal_topics: [{ t: "music", w: 1 }] },
+  });
+  assert.equal(withGoal.diagnostics.goal.present, true);
+  assert.ok(withGoal.diagnostics.goal.drift > 0.3, "目标为音乐、供给全游戏，距离应很大");
+  assert.ok(withGoal.events.some((e) => e.id === "E11"), "应判「和想看的对不上」");
+});
+
+test("目标：主模块 10 主题能映射到本模块 12 类目", () => {
+  const { items, impressions } = heavyScenario(120, 9, { cats: ["游戏"] });
+  const p = profileOf({ items, impressions, goal: { goal_topics: [{ t: "game", w: 1 }] } });
+  assert.equal(p.diagnostics.goal.present, true);
+  assert.ok(p.diagnostics.goal.drift <= 0.3, "目标就是游戏、供给也全是游戏，距离应小");
+  assert.ok(p.events.some((e) => e.id === "E12"), "应判「基本对得上」");
+});
+
+test("历史：跨天记录能让「跨天反复」成立", () => {
+  const { items, impressions } = heavyScenario(200);
+  const now = T0 + 40 * MIN;
+  const rawRuns = [
+    { run_id: "r-2", started_at: T0 - 2 * 86400000, ended_at: T0 - 2 * 86400000 + 30 * MIN, summary: JSON.stringify({ v: 4, events: ["E1"] }) },
+    { run_id: "r-1", started_at: T0 - 1 * 86400000, ended_at: T0 - 1 * 86400000 + 30 * MIN, summary: JSON.stringify({ v: 4, events: ["E1"] }) },
+    { run_id: "r0", started_at: T0, ended_at: T0 + 30 * MIN, summary: JSON.stringify({ v: 4, events: ["E1"] }) },
+  ];
+  const history = buildHistory(rawRuns, now, { excludeRunId: "r" });
+  assert.ok(history.recurStreak >= 2, "历史连击应被识别，实际：" + history.recurStreak);
+
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now }, history });
+  assert.ok(p.diagnostics.history.days_active >= 2);
+  assert.ok(p.events.some((e) => e.id === "E17"), "连续三天同一事件应判「跨天反复」");
+});
+
+test("上下文：平台侧分布只算主上下文（默认首页）", () => {
+  const items = makeItems(60, { cats: ["游戏", "知识"] });
+  const impressions = [
+    ...makeImpressions(items.slice(0, 40), { gapSec: 9 }),
+    ...makeImpressions(items.slice(40), { gapSec: 9 }).map((e) => ({ ...e, session_id: "s2", page_context: "video_related" })),
+  ];
   const p = profileOf({ items, impressions });
-  assert.equal(p.situation.cat, "dominant");
-  assert.equal(p.situation.rep, "heavy");
-  assert.equal(p.summary.story, "narrow_repeat");
-});
-
-test("故事：正常数据落到 normal 或其它已知故事，绝不返回 undefined", () => {
-  const ids = new Set(storyIds());
-  const items = makeItems(40, { cats: ["游戏", "知识", "生活", "美食", "影视", "音乐"] });
-  const impressions = makeImpressions(items, { gazeRatio: 0.6, visibleMs: 6000, gapSec: 30 });
-  const p = profileOf({ items, impressions });
-  assert.ok(ids.has(p.summary.story), "未知故事 id: " + p.summary.story);
-  assert.ok(p.summary.text.length > 0);
-});
-
-test("结构走查：填了关闭步数才出 structure_steps", () => {
-  const items = makeItems(40);
-  const impressions = makeImpressions(items);
-  const without = profileOf({ items, impressions });
-  assert.ok(!without.sentences.some((s) => s.key === "structure_steps"));
-  const withWalk = profileOf({ items, impressions, walkthrough: { closeSteps: 3, entryCount: 2 } });
-  assert.ok(withWalk.sentences.some((s) => s.key === "structure_steps"));
-  assert.ok(withWalk.sentences.some((s) => s.key === "options_count"));
-});
-
-test("模板自检：所有 key 唯一，且每条 sentence 的 key 都在模板表里", () => {
-  const keys = sentenceKeys();
-  assert.equal(new Set(keys).size, keys.length, "模板 key 有重复");
-  const items = makeItems(120);
-  const impressions = makeImpressions(items, { gazeRatio: 0.5 });
-  const p = profileOf({ items, impressions, walkthrough: { closeSteps: 3, entryCount: 2 } });
-  for (const s of p.sentences) {
-    if (s.key === "empty_state") continue;
-    assert.ok(keys.includes(s.key), "出现了未注册的句子 key: " + s.key);
-  }
-});
-
-// ---------- 页面上下文：首页推荐 vs 视频页相关推荐 ----------
-
-function withContext(imps, ctx) {
-  return imps.map((e) => ({ ...e, page_context: ctx }));
-}
-
-test("上下文：平台侧分布只算主上下文（默认首页），视频页相关推荐不进主分布", () => {
-  const items = makeItems(60);
-  const home = withContext(makeImpressions(items.slice(0, 40), { gazeRatio: 0.5 }), "home");
-  const related = withContext(makeImpressions(items.slice(40, 60), { gazeRatio: 0.5 }), "video_related");
-  const p = profileOf({ items, impressions: [...home, ...related] });
-
-  assert.equal(p.diagnostics.platform.main_context, "home");
-  assert.equal(p.diagnostics.platform.ctx_counts.home, 40);
+  assert.equal(p.platform_ctx ?? p.diagnostics.platform.main_context, "home");
   assert.equal(p.diagnostics.platform.ctx_counts.video_related, 20);
-  // 平台侧指标分母只有 home 的 40 条
-  assert.equal(p.diagnostics.platform.repeat_rate, 0);
-  assert.ok(p.sentences.some((s) => s.key === "related_count"), "应单独报告相关推荐条数");
-  const rel = p.sentences.find((s) => s.key === "related_count");
-  assert.match(rel.text, /20 条/);
-  assert.ok(p.notes.some((n) => n.key === "context_note"), "必须说明分布只算哪一部分");
+  assert.equal(p.samples.impressions, 60, "总曝光含所有推荐上下文");
 });
 
-test("上下文：只刷了视频页时，主上下文退化为 video_related 而不是假装是首页", () => {
-  const items = makeItems(40);
-  const related = withContext(makeImpressions(items, { gazeRatio: 0.5 }), "video_related");
-  const p = profileOf({ items, impressions: related });
+test("上下文：只刷了视频页时，主上下文退化为 video_related", () => {
+  const items = makeItems(30, { cats: ["游戏", "知识"] });
+  const impressions = makeImpressions(items, { gapSec: 9 }).map((e) => ({ ...e, page_context: "video_related" }));
+  const p = profileOf({ items, impressions });
   assert.equal(p.diagnostics.platform.main_context, "video_related");
-  assert.ok(p.notes.some((n) => n.key === "context_note"));
 });
 
-test("上下文：相关推荐不足 5 条时不单独出句子（避免噪音）", () => {
-  const items = makeItems(60);
-  const home = withContext(makeImpressions(items.slice(0, 50)), "home");
-  const related = withContext(makeImpressions(items.slice(50, 53)), "video_related");
-  const p = profileOf({ items, impressions: [...home, ...related] });
-  assert.ok(!p.sentences.some((s) => s.key === "related_count"));
+test("搜索曝光只计数，不进推荐分布", () => {
+  const items = makeItems(40, { cats: ["游戏", "知识"] });
+  const impressions = makeImpressions(items, { gapSec: 9 });
+  const p = profileOf({ items, impressions, searches: [{ bvid: items[0].bvid, at: T0 + 1000 }] });
+  assert.equal(p.samples.search_impressions, 0, "搜索曝光不计入推荐曝光");
+  assert.equal(p.samples.searches, 1);
 });
-test("搜索曝光只计数，不单独生成推荐画像，也不改变混合样本的推荐分母", () => {
-  const items = makeItems(30);
-  const search = withContext(makeImpressions(items, { gazeRatio: 1 }), "search");
-  const onlySearch = profileOf({ items, impressions: search });
-  assert.equal(onlySearch.samples.search_impressions, 30);
-  assert.equal(onlySearch.samples.impressions, 0);
-  assert.equal(onlySearch.samples.gazed, 0);
-  assert.equal(onlySearch.diagnostics.platform.main_context, null);
-  assert.equal(onlySearch.diagnostics.platform.entropy, null);
-  assert.equal(onlySearch.blocks.length, 0);
-  assert.match(onlySearch.summary.text, /推荐样本暂不足/);
 
-  const related = withContext(makeImpressions(items.slice(0, 5)), "video_related");
-  const mixed = profileOf({ items, impressions: [...search, ...related] });
-  assert.equal(mixed.diagnostics.platform.main_context, "video_related");
-  assert.equal(mixed.samples.impressions, related.length);
-  assert.equal(mixed.samples.search_impressions, search.length);
+test("事件详解：state 与 strength 都合法，机制句与状态句成对", () => {
+  const { items, impressions } = heavyScenario(200);
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
+  for (const e of p.events) {
+    assert.ok(["on", "hint"].includes(e.state), e.id + " state 非法：" + e.state);
+    assert.ok(e.strength >= 0 && e.strength <= 1);
+    assert.ok(typeof e.state_text === "string" && e.state_text.length > 0, e.id + " 缺状态句");
+    if (e.tier === "C") assert.ok(!e.mech || e.mech.includes("可能"), e.id + " 为 C 级，机制句必须带「可能」");
+  }
+});
+
+test("一致性：结论里提到的事件都能在事件明细里找到", () => {
+  const { items, impressions } = heavyScenario(200);
+  const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
+  const ids = new Set(p.events.map((e) => e.id));
+  for (const id of p.conclusion.used) {
+    assert.ok(ids.has(id), "结论用了未成立的事件 " + id);
+  }
+  for (const id of p.conclusion.implied) {
+    assert.ok(ids.has(id), "蕴含降级的事件应仍在明细里 " + id);
+  }
+});
+
+test("口径：两栏同分母——「你」的注意力只算首页，不含视频页相关推荐", () => {
+  const home = makeItems(60, { cats: ["游戏"] });
+  const rel = Array.from({ length: 40 }, (_, i) => ({
+    ...makeItems(1, { cats: ["知识"] })[0],
+    bvid: "BVrel" + String(i).padStart(5, "0"),
+    cat_l1: "知识",
+  }));
+  const items = [...home, ...rel];
+  const homeImps = home.map((it, i) => ({
+    bvid: it.bvid, at: T0 + i * 9000, visible_ms: 1200, visible_ratio: 1, gazed: true,
+    focused: true, session_id: "s1", page_context: "home", rank: i + 1,
+  }));
+  const relImps = rel.map((it, i) => ({
+    bvid: it.bvid, at: T0 + i * 9000, visible_ms: 1200, visible_ratio: 1, gazed: true,
+    focused: true, session_id: "s2", page_context: "video_related", rank: i + 1,
+  }));
+  const p = profileOf({ items, impressions: [...homeImps, ...relImps] });
+
+  // 平台侧只算首页（60 条），你那栏的注意力也必须只看首页，否则两列分母不同
+  assert.equal(p.diagnostics.platform.main_context, "home");
+  const you = (p.display.you ?? []).find((r) => r.slot === "you.attention");
+  assert.ok(you, "应有一条注意力行");
+  assert.match(you.text, /「游戏」占 100%/, "你侧应是首页的 100%，实际：" + you.text);
+  assert.ok(!/「知识」/.test(you.text), "不得把相关推荐混进你侧：" + you.text);
+
+  // 差多少要写进口径说明
+  assert.ok((p.notes ?? []).some((n) => n.key === "other_context_note"), "应有相关推荐的口径说明");
+});
+test("数据区容量：行数超上限时被丢掉的事件计入 more，不能算成「重复覆盖」", () => {
+  // 造一份"十链叠加"的数据：单一类目 + 重复供给 + 作者集中 + 头部集中 + 走查
+  const n = 160;
+  const items = [];
+  const impressions = [];
+  for (let i = 0; i < 40; i += 1) {
+    items.push({
+      bvid: "BV1" + String(i).padStart(9, "0"),
+      title: "游戏 " + i,
+      up_mid: i < 30 ? "0" : String(i % 5),
+      up_name: "UP" + (i < 30 ? 0 : i % 5),
+      duration_s: 300,
+      view_count: i % 10 < 8 ? 2000000 : 500,
+      pubdate_ts: T0 - 3600000,
+      cat_l1: "游戏",
+    });
+  }
+  for (let i = 0; i < n; i += 1) {
+    impressions.push({
+      bvid: "BV1" + String(i % 40).padStart(9, "0"),
+      at: T0 + i * 11000,
+      visible_ms: 1200,
+      visible_ratio: 1,
+      gazed: i % 4 === 0,
+      focused: true,
+      session_id: "s1",
+      page_context: "home",
+      rank: (i % 10) + 1,
+    });
+  }
+  const p = profileOf({
+    items,
+    impressions,
+    walkthrough: { closeSteps: 5, entryCount: 1 },
+    run: { runId: "r", startedAt: T0, now: T0 + 60 * MIN },
+  });
+  assert.ok((p.display.it?.length ?? 0) >= 6, "它侧应已满 6 行");
+  assert.ok(p.display.more > 0, "应有事件因容量被丢掉，" + "实际 more=" + p.display.more);
+
+  // 不变量：成立的事件 = 展示的 + 重复覆盖的 + 缺证据的 + 因容量没展开的
+  const shown = new Set([...(p.display.you ?? []), ...(p.display.it ?? [])].map((r) => r.eventId));
+  const accounted = new Set([...shown, ...(p.display.covered ?? []), ...(p.display.missing ?? [])]);
+  const rest = (p.events ?? []).map((e) => e.id).filter((id) => !accounted.has(id));
+  assert.equal(p.display.more, rest.length, "more 应等于扣掉以上三类的剩余事件数");
 });

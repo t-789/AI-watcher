@@ -68,6 +68,8 @@ export function createStreamAnalysis(opts = {}) {
   const now = opts.now ?? (() => Date.now());
   // P1-1：主模块的暂停状态（store.config.paused）。暂停期间 mine 一律不写库。
   const isPaused = typeof opts.isPaused === "function" ? opts.isPaused : () => false;
+  // 目标来自主模块 store；读失败按未设目标处理
+  const getGoal = typeof opts.getGoal === "function" ? opts.getGoal : () => null;
   const ai = opts.ai ?? null;
 
   let loaded;
@@ -131,6 +133,7 @@ export function createStreamAnalysis(opts = {}) {
     llm,
     now,
     log,
+    getGoal,
   });
 
   async function handleIngest(req, res) {
@@ -218,8 +221,15 @@ export function createStreamAnalysis(opts = {}) {
     const body = await readJSON(req);
     aiEnabled = body?.enabled === true;
     store.metaSet("ai_enabled", aiEnabled ? "1" : "0");
-    llm.setEnabled(aiEnabled);
-    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: ai?.mode === "live" } });
+    const next = createLlmJoin({
+      enabled: aiEnabled,
+      ai,
+      timeoutMs: cfg.ai?.timeout_ms ?? 8000,
+      cachePath: join(dataDir, "mine-ai-cache.jsonl"),
+      log,
+    });
+    Object.assign(llm, next);
+    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: !!process.env.DEEPSEEK_API_KEY } });
   }
 
   function handleExport(_req, res) {

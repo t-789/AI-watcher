@@ -125,6 +125,10 @@ export function createStreamAnalysisStore(file) {
        at = COALESCE(mine_plays.at, excluded.at)`,
   );
   const selectRun = db.prepare("SELECT * FROM mine_runs WHERE run_id = ?");
+  const selectRecentRuns = db.prepare(
+    "SELECT run_id, started_at, ended_at, summary FROM mine_runs ORDER BY started_at DESC LIMIT ?",
+  );
+  const updateRunSummary = db.prepare("UPDATE mine_runs SET summary = ? WHERE run_id = ?");
   const insertRun = db.prepare(
     "INSERT INTO mine_runs (run_id, started_at, ended_at, summary, config_hash, code_ver, taxonomy_version) VALUES (?,?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET ended_at = excluded.ended_at, summary = excluded.summary",
   );
@@ -251,6 +255,24 @@ export function createStreamAnalysisStore(file) {
 
     getRun(runId) {
       return selectRun.get(runId) ?? null;
+    },
+
+    /**
+     * 最近若干次运行（按开始时间倒序）。
+     * 跨天事件（E17/E18）靠它拿到历史时长与判定快照。
+     */
+    getRecentRuns(limit = 30) {
+      const n = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 30;
+      return selectRecentRuns.all(n);
+    },
+
+    /**
+     * 写入本次运行的判定快照（JSON 字符串）。
+     * 复用 summary 列，避免表结构变更（counter/12 §5）。
+     */
+    setRunSummary(runId, text) {
+      const info = updateRunSummary.run(text == null ? null : String(text), runId);
+      return (info?.changes ?? 0) > 0;
     },
 
     saveRun(row) {

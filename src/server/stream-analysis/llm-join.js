@@ -1,45 +1,54 @@
-// mine 的 LLM 串句（可选件，默认关）。
+// 主结论的 LLM 改写（可选件，默认关）。
 //
-// 设计要点（counter/06 §2、counter/08 §1）：
-//   · 默认 enabled=false，用户显式开启才发请求
-//   · **不自己发请求**：复用 src/server/ai.js 的唯一 LLM 出口（ai.rawChat），
-//     这样"LLM 只有一个出口"这条约束在新模块上也成立（tests/server/llm-single-exit.test.js）
-//   · 输入是"已经拼好的句子 + 数字"，不是原始数据 → token 少、幻觉空间小
-//   · 输出必须过"数字闭包"校验：文中的每个数字都必须来自输入，否则整段丢弃
-//   · 超时/失败一律回落模板段，绝不阻塞界面
+// 立场（counter/10 §7、§8）：
+//   · 判定由代码完成，AI **只改措辞**，不能改事件集合、不能改档位、不能加事实
+//   · 主结论不允许出现数字，所以改写结果里出现任何数字一律丢弃
+//   · **不自己发请求**：复用 src/server/ai.js 的唯一出口（ai.rawChat），
+//     这样"LLM 只有一个出口"这条约束在新模块上也成立
+//   · 失败/超时/不合规一律回落本地模板，绝不阻塞界面
 
 import { createHash } from "node:crypto";
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-// 复用主模块的禁用短语表：AI 改写不得绕过"成瘾/被控制"这类词的检查（组员审查 P2）
-import { observationCopyViolation } from "../ai.js";
+// 复用主模块的禁用短语表：改写不得绕过"成瘾/被控制"这类词的检查
+import { toneViolation } from "../ai.js";
 
 const MAX_CHARS = 120;
+const MAX_LINES = 4;
+
 const SYSTEM_PROMPT = [
-  "你是中文写作助手。用户会给你一组已经算好的句子（每条带 key）和一段模板摘要。",
-  "你的任务：把这些句子串成一段不超过 120 字的中文摘要，读起来自然、不重复。",
+  "你是中文写作助手。用户会给你 1–4 句已经写好的中文句子，描述一个用户当前在推荐流里的处境。",
+  "你的任务：在不改变意思的前提下把它写得更顺口，不超过 120 字。",
   "硬性要求：",
-  "1. 用自然语言说明推荐内容或浏览节奏有什么特点，不写指标术语、具体数值、比率及分数。数字和口径由界面单独展示；",
-  "2. 不得新增事实、不得下结论、不得评价用户；",
-  "3. 不得使用这些词：成瘾、上瘾、被控制、被操纵、茧房、焦虑、抑郁、心理问题；",
-  "4. 使用客观的产品语言，不用祈使句，不推断平台画像或用户心理。资料不足就明说；",
-  '5. 只输出 JSON：{"summary":"..."}',
+  "1. 不得出现任何数字；",
+  "2. 不得新增事实、不得下结论、不得评价用户、不得猜测平台的意图；",
+  "3. 不得使用这些词：成瘾、上瘾、被控制、被操纵、茧房、焦虑、抑郁、心理问题、算法推荐系统；",
+  "4. 不得使用「不是……而是……」「你其实……」「你以为……」这类替用户下判断的句式；",
+  "5. 保持第二人称「你」，不用祈使句；",
+  "6. 只输出 JSON：{\"text\":\"...\"}",
 ].join("\n");
 
 const sha1 = (s) => createHash("sha1").update(s).digest("hex");
 
-function numbersIn(text) {
-  return (String(text).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
-}
+const hasDigit = (text) => /[0-9０-９]/.test(String(text));
 
-/** 输出里的每个数字都必须能在输入里找到（允许 ±1 的取整差）。 */
-export function digitsClosed(output, allowed) {
-  const pool = allowed.filter((v) => typeof v === "number" && Number.isFinite(v));
-  for (const n of numbersIn(output)) {
-    const ok = pool.some((v) => Math.abs(v - n) <= 1 || Math.abs(v * 100 - n) <= 1 || Math.abs(v / 100 - n) <= 1);
-    if (!ok) return false;
-  }
-  return true;
+/** 替用户下判断的句式（counter/10 §8.1）。 */
+const PRESUMPTIVE = [/不是[^。]{0,12}而是/, /你其实/, /你以为/];
+
+/**
+ * 改写结果的合规检查：返回 null 表示可用，否则返回原因代码。
+ * 导出是为了单测——这是"AI 不能改判定"的最后一道闸。
+ */
+export function checkRewrite(text) {
+  if (!text) return "empty";
+  if (text.length > MAX_CHARS) return "too_long";
+  if (hasDigit(text)) return "digits";
+  const banned = toneViolation(text);
+  if (banned) return "tone:" + banned;
+  for (const re of PRESUMPTIVE) if (re.test(text)) return "presumptive";
+  const lines = splitSentences(text);
+  if (lines.length === 0 || lines.length > MAX_LINES) return "line_count";
+  return null;
 }
 
 /** 带超时的等待：超时就放弃这段改写（底层请求交给 ai.js 自己的超时管）。 */
@@ -54,6 +63,23 @@ function withTimeout(promise, ms) {
   });
 }
 
+/** 把一段文本切成句子（按中文句号/问号/叹号），保留句末标点。 */
+export function splitSentences(text) {
+  const raw = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!raw) return [];
+  const out = [];
+  let buf = "";
+  for (const ch of raw) {
+    buf += ch;
+    if (ch === "。" || ch === "？" || ch === "！") {
+      out.push(buf.trim());
+      buf = "";
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.filter((s) => s.length > 0);
+}
+
 /**
  * @param {object} opts
  *   enabled  用户开关（默认 false）
@@ -63,7 +89,7 @@ function withTimeout(promise, ms) {
  */
 export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, cachePath = null, log = () => {} } = {}) {
   const hasExit = !!(ai && typeof ai.rawChat === "function");
-  const isOn = () => !!enabled && hasExit && ai.mode === "live";
+  const isOn = !!enabled && hasExit && ai.mode === "live";
   let cache = new Map();
 
   if (cachePath && existsSync(cachePath)) {
@@ -89,51 +115,40 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     }
   }
 
-  function allowedNumbers(profile) {
-    const out = [];
-    for (const s of profile.sentences ?? []) {
-      for (const v of Object.values(s.vars ?? {})) if (typeof v === "number" && Number.isFinite(v)) out.push(v);
-    }
-    for (const v of Object.values(profile.summary?.vars ?? {})) if (typeof v === "number" && Number.isFinite(v)) out.push(v);
-    return out;
-  }
-
   async function join(profile) {
-    if (!isOn()) return null;
-    const sentences = (profile.sentences ?? []).map((s) => ({ key: s.key, text: s.text }));
-    if (sentences.length === 0) return null;
-    const userPayload = { sentences, template: profile.summary?.text ?? "" };
+    if (!isOn) return null;
+    const lines = Array.isArray(profile?.conclusion?.lines) ? profile.conclusion.lines : [];
+    if (lines.length === 0) return null;
+    // 空态（"现在还看不出什么"）没有改写价值，直接跳过
+    if (profile?.conclusion?.kind === "insufficient") return null;
+
+    const userPayload = { lines };
     const cacheKey = sha1(JSON.stringify(userPayload));
-    const cached = cache.get(cacheKey);
-    if (typeof cached === "string" && cached && !observationCopyViolation(cached)) {
-      return { text: cached, source: "llm", cached: true, degraded: false };
+    if (cache.has(cacheKey)) {
+      return { lines: splitSentences(cache.get(cacheKey)), source: "llm", cached: true, degraded: false };
     }
 
     let parsed;
     try {
       parsed = await withTimeout(ai.rawChat(SYSTEM_PROMPT, JSON.stringify(userPayload)), timeoutMs);
     } catch (e) {
-      log("[mine] llm 改写失败/超时，回落模板段：" + (e && e.message));
+      log("[mine] llm 改写失败/超时，回落模板：" + (e && e.message));
       return null;
     }
-    const text = String(parsed?.summary ?? "").replace(/\s+/g, " ").trim();
-    if (!text || text.length > MAX_CHARS) return null;
-    if (!digitsClosed(text, allowedNumbers(profile))) {
-      log("[mine] llm 输出含输入里没有的数字，已丢弃");
-      return null;
-    }
-    if (observationCopyViolation(text)) {
-      log("[mine] 摘要未通过用户文案检查，已丢弃");
+
+    const text = String(parsed?.text ?? "").replace(/\s+/g, " ").trim();
+    const why = checkRewrite(text);
+    if (why) {
+      log("[mine] llm 输出不合规（" + why + "），已丢弃");
       return null;
     }
     remember(cacheKey, text);
-    return { text, source: "llm", cached: false, degraded: false };
+    return { lines: splitSentences(text), source: "llm", cached: false, degraded: false };
   }
 
   return {
-    get enabled() { return isOn(); },
-    get mode() { return isOn() ? "live" : "local"; },
-    setEnabled(value) { enabled = value === true; },
+    enabled: isOn,
+    mode: isOn ? "live" : "local",
     model: ai?.model ?? null,
     join,
     _clearCache() {
@@ -141,3 +156,5 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     },
   };
 }
+
+export { MAX_CHARS, MAX_LINES };

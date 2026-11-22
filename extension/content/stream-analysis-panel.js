@@ -1,5 +1,12 @@
 // 推荐流分析面板。
-// 分析口径由服务端决定，面板负责展示观察、解释和依据。
+//
+// 设计（counter/10、counter/11）：
+//   · 上方「主要结论」：抽象事件的判定，1–4 句，不含数字、不含术语
+//   · 下方两栏「这次我看了什么 | 平台正在推荐什么」：证据，含数字，行号对齐
+//   · 折叠区：观察条件、口径说明、命中的事件明细
+//   · 结论为空态时只说「看不出」+ 还差什么，绝不编造
+//
+// 复用主模块的抽屉样式（.aw-sec/.aw-btn 等），只额外注入本面板的一小段样式。
 
 (() => {
   const NS = (globalThis.__aiWatcherStreamAnalysis = globalThis.__aiWatcherStreamAnalysis || {});
@@ -11,17 +18,31 @@
   const STYLE_ID = "stream-analysis-panel-style";
 
   const CSS = `
-.stream-analysis-summary { font-weight: 700; }
-.stream-analysis-sent + .stream-analysis-sent { margin-top: 12px; }
-.stream-analysis-evidence { margin-top: 12px; }
-.stream-analysis-evidence summary { min-height: 36px; padding: 6px 0; color: var(--aw-accent); cursor: pointer; }
-.stream-analysis-evidence li + li { margin-top: 8px; }
-.stream-analysis-notes, .stream-analysis-vars { font-size: var(--aw-small); color: var(--aw-secondary); }
-.aw-kv.stream-analysis-vars { grid-template-columns: minmax(0, 1fr) fit-content(45%); margin-top: 4px; }
-.stream-analysis-unit { white-space: nowrap; }
+.stream-analysis-wrap { display: flex; flex-direction: column; gap: 8px; }
+.stream-analysis-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 12px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
+.stream-analysis-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
+.stream-analysis-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
+.stream-analysis-summary { border: 1px solid #e6ded0; border-radius: 8px; padding: 10px 12px; background: #fbf7f0; color: #23282f; line-height: 1.75; font-size: 15px; }
+.stream-analysis-summary p { margin: 0; }
+.stream-analysis-summary p + p { margin-top: 6px; }
+.stream-analysis-summary-mark { display: block; margin-top: 6px; font-size: 12px; color: #99917f; }
+.stream-analysis-caption { font-size: 12px; color: #857c6c; font-variant-numeric: tabular-nums; }
+.stream-analysis-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+.stream-analysis-col-head { font-size: 12px; color: #6d6558; border-bottom: 1px solid #ece7de; padding-bottom: 3px; }
+.stream-analysis-cell { font-size: 13px; color: #2b2f38; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.stream-analysis-cell[data-side="empty"] { color: transparent; }
+.stream-analysis-idx { color: #b0a894; font-size: 11px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.stream-analysis-more { font-size: 12px; color: #857c6c; padding-top: 4px; }
+.stream-analysis-notes { font-size: 12px; color: #857c6c; line-height: 1.5; }
 .stream-analysis-notes li { margin-left: 14px; }
-.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; }
-.stream-analysis-empty { color: var(--aw-secondary); padding: 4px 0; }
+.stream-analysis-events { font-size: 12px; color: #4a4438; line-height: 1.6; }
+.stream-analysis-events li { margin-left: 14px; }
+.stream-analysis-badge { display: inline-block; border-radius: 3px; padding: 0 4px; margin-right: 4px; font-size: 11px; }
+.stream-analysis-badge[data-state="on"] { background: #d8f0dd; color: #1c6b34; }
+.stream-analysis-badge[data-state="hint"] { background: #fff2cc; color: #7a5b00; }
+.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; border-top: 1px solid #ece7de; }
+.stream-analysis-empty { color: #6d6558; padding: 6px 0; }
 .stream-analysis-err { color: #9a3412; padding: 6px 0; }
 `;
 
@@ -46,17 +67,12 @@
     return el;
   }
 
-  // ---------- 数据 ----------
+  // ---------- 状态 ----------
 
   let lastProfile = null;
-  let showReading = true;
   let timer = null;
   let container = null;
   let lastError = null;
-  let pending = null;
-  let settingsBusy = false;
-  let settingsMessage = "";
-  let rendered = "";
 
   function send(msg) {
     return new Promise((resolve) => {
@@ -71,16 +87,15 @@
     });
   }
 
-  function refresh() {
-    if (pending) return pending;
-    pending = send({ type: "mineProfile" }).then((res) => {
-      if (res?.ok && res.data) {
-        lastProfile = res.data;
-        lastError = null;
-      } else lastError = true;
-      renderInto();
-    }).finally(() => { pending = null; });
-    return pending;
+  async function refresh() {
+    const res = await send({ type: "mineProfile" });
+    if (res && res.ok && res.data) {
+      lastProfile = res.data;
+      lastError = null;
+    } else {
+      lastError = (res && res.error && res.error.message) || "本地服务未响应";
+    }
+    renderInto();
   }
 
   // ---------- 渲染 ----------
@@ -89,281 +104,235 @@
     if (!container) return;
     const root = shadowRootOf();
     if (root) ensureStyle(root);
-    const span = lastProfile?.run?.span_min;
-    const next = JSON.stringify([lastError, showReading, settingsBusy, settingsMessage, lastProfile?.blocks,
-      lastProfile?.summary, lastProfile?.samples, lastProfile?.notes, lastProfile?.diagnostics?.calibration_tier,
-      lastProfile?.diagnostics?.thresholds_used, lastProfile?.ai, typeof span === "number" ? (span < 1 ? "<1" : Math.round(span)) : null]);
-    if (next === rendered && container.firstChild) return;
-    rendered = next;
-    const opened = new Set([...container.querySelectorAll("details[open]")].map((el) => el.dataset.viewKey));
-    const activeKey = root?.activeElement?.dataset.viewKey;
-    const scroll = container.scrollTop;
+    const previousDetailsOpen = container.querySelector(".stream-analysis-wrap > details")?.open ?? false;
+    container.textContent = "";
     const wrap = h("div", "stream-analysis-wrap");
-    const commit = () => {
-      for (const detail of wrap.querySelectorAll("details[data-view-key]")) detail.open = opened.has(detail.dataset.viewKey);
-      container.replaceChildren(wrap);
-      if (activeKey) {
-        [...wrap.querySelectorAll("[data-view-key]")].find((el) => el.dataset.viewKey === activeKey)?.focus({ preventScroll: true });
-      }
-      container.scrollTop = scroll;
-    };
 
     if (!lastProfile && lastError) {
-      const error = h("p", "stream-analysis-err", "暂时无法读取浏览分析，请检查本地服务后重试。");
-      error.setAttribute("role", "status");
-      wrap.appendChild(error);
+      wrap.appendChild(h("div", "stream-analysis-err", "暂时无法读取分析，请检查本地服务后重试。"));
       wrap.appendChild(refreshButton("重试"));
-      commit();
+      container.appendChild(wrap);
       return;
     }
     if (!lastProfile) {
-      const loading = h("p", "stream-analysis-empty", "正在读取浏览记录…");
-      loading.setAttribute("role", "status");
-      wrap.appendChild(loading);
-      commit();
+      wrap.appendChild(h("div", "stream-analysis-empty", "正在读取本次数据…"));
+      container.appendChild(wrap);
       return;
     }
 
-    const blocks = lastProfile.blocks ?? [];
-    if (lastError) {
-      const status = h("p", "stream-analysis-err", "更新失败，正在显示上次结果。");
-      status.setAttribute("role", "status");
-      wrap.appendChild(status);
-    }
-    if (!blocks.length) {
+    if (lastError) wrap.appendChild(h("div", "stream-analysis-err", "更新失败，正在显示上次结果。"));
+
+    const conclusion = lastProfile.conclusion ?? null;
+    const display = lastProfile.display ?? null;
+
+    // 完全没有样本：只说等样本，不出现空的两栏
+    if (!conclusion) {
       const empty = h("section", "aw-sec");
       empty.appendChild(h("h2", null, "等待浏览样本"));
       empty.appendChild(h("div", "stream-analysis-empty", "继续浏览 B 站，积累样本后即可查看分析。"));
       wrap.appendChild(empty);
-      wrap.appendChild(renderFoot(lastProfile, false));
-      commit();
-      return;
+    } else {
+      wrap.appendChild(renderConclusion(conclusion));
+      wrap.appendChild(renderData(display));
     }
 
-    wrap.appendChild(renderSummary(lastProfile));
-    for (const block of blocks) wrap.appendChild(renderBlock(block));
     const details = h("details", "aw-details");
-    details.dataset.viewKey = "sample-details";
-    const summary = h("summary", null, "样本与统计口径");
-    summary.dataset.viewKey = "samples";
-    const content = h("div", "aw-detail-body");
-    content.append(renderMeta(lastProfile), renderNotes(lastProfile));
-    details.append(summary, content);
+    details.open = previousDetailsOpen;
+    details.append(h("summary", null, "样本与口径"), renderMeta(lastProfile), renderNotes(lastProfile), renderEvents(lastProfile));
     wrap.appendChild(details);
     wrap.appendChild(renderFoot(lastProfile));
-    commit();
+    container.appendChild(wrap);
   }
 
   function refreshButton(label) {
     const button = h("button", "aw-btn", label);
     button.type = "button";
-    button.dataset.viewKey = "refresh";
     button.addEventListener("click", async () => {
-      if (button.getAttribute("aria-disabled") === "true") return;
-      button.setAttribute("aria-disabled", "true");
+      button.disabled = true;
       button.textContent = "读取中…";
       try {
         await refresh();
       } finally {
-        button.removeAttribute("aria-disabled");
+        button.disabled = false;
         button.textContent = label;
       }
     });
     return button;
   }
 
-  function evidenceRows(rows) {
-    const list = h("dl", "aw-kv stream-analysis-vars");
-    for (const [label, value] of rows) {
-      const unit = label.match(/（[^（）]+）$/);
-      const term = h("dt", null, unit ? label.slice(0, unit.index) : label);
-      if (unit) term.appendChild(h("span", "stream-analysis-unit", unit[0]));
-      list.append(term, h("dd", null, value ?? "—"));
+  function metaRow(pills) {
+    const row = h("div", "stream-analysis-meta");
+    for (const p of pills) {
+      const el = h("span", "stream-analysis-pill", p.text);
+      if (p.tone) el.dataset.tone = p.tone;
+      row.appendChild(el);
     }
-    return list;
+    return row;
   }
 
-  const percent = (value) => Number.isFinite(value) ? (value * 100).toFixed(1).replace(/\.0$/, "") + "%" : "—";
-  const number = (value) => Number.isFinite(value) ? Number(value.toFixed(4)) : value;
-  const blockTitles = { A: "浏览内容", B: "主题与停留", C: "推荐内容" };
-  const varLabels = {
-    n: "样本数", gaze: "停留达标次数", imp: "推荐曝光", ratio: "占比", shortStayMs: "短停留阈值（毫秒）",
-    minutes: "连续浏览分钟数", pauseMin: "分段间隔（分钟）", open: "打开次数", seconds: "秒数", bvid: "视频编号",
-    play: "播放样本", sessions: "浏览段数", longest: "最长一段（分钟）", dir: "变化方向", cat: "内容主题",
-    share: "占比", level: "阈值档位", platform: "推荐占比", user: "停留达标占比", diff: "原始差值",
-    total: "推荐曝光", unique: "不同内容数", rate: "重复曝光率", run: "连续出现条数", name: "UP 主",
-    authors: "UP 主数", hours: "发布时限（小时）", days: "发布时限（天）", topPct: "播放量排名分位",
-    gap: "间隔条数", every: "出现频率（每几条）", ads: "广告数", fromHour: "起始小时", toHour: "结束小时",
-    steps: "操作步数", entries: "内容入口数", unknown: "未识别占比", repeat: "重复曝光率", skip: "短停留占比",
-    short_stay_ms: "短停留阈值（毫秒）", short_ratio_high: "高短停留比例阈值", known_rate_floor: "已识别率下限",
-    continuous_min_minutes: "连续浏览门槛（分钟）", window_items: "近期样本窗口上限",
-  };
-
-  function formatVars(vars) {
-    return Object.entries(vars).map(([name, value]) => [varLabels[name] || name, String(number(value))]);
-  }
-
-  function renderMeta(profile) {
-    const s = profile.samples ?? {};
-    const span = profile.run?.span_min;
-    return evidenceRows([
-      ["推荐曝光", s.impressions ?? 0], ["搜索结果曝光", s.search_impressions ?? 0],
-      ["停留达标次数", s.gazed ?? 0], ["打开次数", s.opens ?? 0], ["播放记录", s.plays],
-      ["不同内容数", s.unique_contents ?? 0], ["已识别主题占比", percent(s.known_rate)],
-      ["记录时长", typeof span === "number" ? (span < 1 ? "不足 1" : Math.round(span)) + " 分钟" : "—"],
-      ["校准阶段", profile.diagnostics?.calibration_tier ?? "T0"],
-      ...formatVars(profile.diagnostics?.thresholds_used || {}),
-    ]);
-  }
-
-  function renderSummary(profile) {
+  // 机制 B：主要结论
+  function renderConclusion(conclusion) {
     const sec = h("section", "aw-sec");
-    sec.appendChild(h("h2", null, "浏览摘要"));
-    const summary = profile.summary;
-    const v = summary?.vars ?? {};
-    const summaries = {
-      empty: "推荐记录还不够，暂时看不出分布特点。",
-      blind: "部分内容的主题尚未识别，下方分布只反映已识别的内容。",
-      narrow_repeat: "最近的推荐集中在少数主题，也多次出现相同的内容。",
-      narrow_fresh: "最近的推荐主题较集中，其中不少内容是近期发布的。",
-      hot: "最近的推荐以近期发布的内容为主。",
-      head_only: "最近的推荐中，播放量较高的内容较常出现。",
-      stuck: "这次连续浏览的时间较长，近期记录中较多卡片在短时间内被划过。",
-      pushed: "近期记录中，较多卡片在短时间内被划过。",
-      quick_skip: "在这次浏览记录中，较多卡片的可见停留时间较短。",
-      normal: v.cat ? "能够识别主题的内容中，「" + v.cat + "」最常见。" : "当前记录还看不出明显的主题倾向。",
-    };
-    const modelText = summary?.source === "llm" && !/曝光|熵|重复率|总变差|中位数|阈值|\d|[%％]/.test(summary.text) ? summary.text : "";
-    const text = modelText || summaries[summary?.story] || "当前没有可展示的浏览摘要。";
-    sec.append(h("p", "stream-analysis-summary", text),
-      h("p", "aw-explanation", "摘要描述已记录的内容与可见停留，具体数字和适用范围见下方依据。"));
-    if (Object.keys(v).length) {
-      const detail = h("details", "stream-analysis-evidence");
-      detail.dataset.viewKey = "summary-details";
-      const label = h("summary", null, "查看摘要依据");
-      label.dataset.viewKey = "summary-evidence";
-      detail.append(label, evidenceRows(formatVars(v)));
-      sec.appendChild(detail);
+    sec.appendChild(h("h2", null, "主要结论"));
+    const box = h("div", "stream-analysis-summary");
+    const lines = Array.isArray(conclusion.lines) ? conclusion.lines : [];
+    if (lines.length === 0) {
+      box.appendChild(h("p", null, "现在还看不出什么。"));
+    } else {
+      for (const line of lines) box.appendChild(h("p", null, line));
+    }
+    const src = conclusion.source === "llm" ? "AI 改写（只改措辞，判定仍由本地完成）" : "本地判定";
+    box.appendChild(h("span", "stream-analysis-summary-mark", "来源：" + src));
+    sec.appendChild(box);
+    return sec;
+  }
+
+  // 机制 A：数据展示（两栏，行号对齐）
+  function renderData(display) {
+    const sec = h("section", "aw-sec");
+    const you = display?.you ?? [];
+    const it = display?.it ?? [];
+
+    if (you.length === 0 && it.length === 0) {
+      // 空态：不摆两个空栏，只说明记录得还不够
+      sec.appendChild(h("h2", null, "依据"));
+      sec.appendChild(h("div", "stream-analysis-caption", metaText(display)));
+      sec.appendChild(h("div", "stream-analysis-empty", "这次记录到的还不够，暂时给不出对照数据。"));
+      return sec;
+    }
+
+    sec.appendChild(h("h2", null, "依据"));
+    const cap = h("div", "stream-analysis-caption", metaText(display));
+    sec.appendChild(cap);
+
+    const grid = h("div", "stream-analysis-cols");
+    grid.appendChild(h("div", "stream-analysis-col-head", "这次我看了什么"));
+    grid.appendChild(h("div", "stream-analysis-col-head", "平台正在推荐什么"));
+
+    // 按行号把两侧对齐；同一行号可能各有多条
+    const idxList = [];
+    for (const r of [...you, ...it]) if (!idxList.includes(r.idx)) idxList.push(r.idx);
+    idxList.sort((a, b) => a - b);
+
+    for (const idx of idxList) {
+      const ys = you.filter((r) => r.idx === idx);
+      const ts = it.filter((r) => r.idx === idx);
+      const rows = Math.max(ys.length, ts.length);
+      for (let i = 0; i < rows; i += 1) {
+        grid.appendChild(dataCell(ys[i], idx, i === 0));
+        grid.appendChild(dataCell(ts[i], idx, i === 0));
+      }
+    }
+    sec.appendChild(grid);
+
+    if (display?.more > 0) {
+      sec.appendChild(h("div", "stream-analysis-more", "还有 " + display.more + " 项这次也出现了，展开下面的事件明细可以看到。"));
     }
     return sec;
   }
 
-  const readingNotes = {
-    imp_count: "同一内容可以在不同的推荐位置或浏览时段出现多次，曝光次数与不同内容数分别统计。",
-    gaze_ratio: "卡片在视口内达到可见范围和时间门槛，用于区分快速划过和较长停留。",
-    low_engage_continue: "这个比例越高，代表近期卡片更常在短时间内被划过。",
-    continuous_minutes: "连续时长按浏览记录之间的间隔划分，用于描述一段浏览延续了多久。",
-    play_median: "中位数是把有播放记录的视频按播放时长排序后取中间值。",
-    attention_top: "这一分布只统计达到可见停留门槛且已识别主题的记录。",
-    dist_diff: "两组占比使用同一页面范围。可见停留占比来自达到停留门槛的样本。",
-    repeat_heavy: "每个不同内容的首次曝光算一次，其余曝光计为重复。",
-    repeat_rate: "每个不同内容的首次曝光算一次，其余曝光计为重复。",
-    author_one: "这个比例越高，样本中的推荐越集中在同一个来源。",
-    attention_drag: "短停留比例描述划过的速度。",
-    night_span: "按本地时间统计记录时段。",
-    structure_steps: "该步数来自对页面设置的人工记录。",
-    options_count: "入口数来自对当前页面结构的人工记录。",
-  };
-
-  function displaySentence(s) {
-    const v = s.vars ?? {};
-    switch (s.key) {
-      case "gaze_ratio": return percent(v.ratio) + " 的推荐卡片达到可见停留门槛。";
-      case "low_engage_continue":
-      case "attention_drag": return "最近 " + v.n + " 条卡片中，" + percent(v.ratio) + " 的可见停留短于 " + number(v.shortStayMs / 1000) + " 秒。";
-      case "continuous_minutes": return "连续浏览 " + number(v.minutes) + " 分钟，期间未出现超过 " + v.pauseMin + " 分钟的间隔。";
-      case "pace_median": return "相邻记录间隔的中位数为 " + number(v.seconds) + " 秒。";
-      case "attention_top": return "停留达标且已识别的内容中，「" + v.cat + "」占比最高，为 " + percent(v.share) + "。";
-      case "attention_level": return "「" + v.cat + "」占 " + percent(v.share) + "，按当前阈值归为" + ({ 最强: "占比较高", 最弱: "占比较低", 居中: "占比居中" }[v.level] || "待评估") + "。";
-      case "attention_second": return "停留达标且已识别的内容中，「" + v.cat + "」占 " + percent(v.share) + "。";
-      case "dist_diff": return "「" + v.cat + "」占推荐样本的 " + percent(v.platform) + "，占停留达标样本的 " + percent(v.user) + "。";
-      case "persona": return "所记录的推荐中，「" + v.cat + "」占 " + percent(v.share) + "。";
-      case "night_span": return percent(v.ratio) + " 的推荐曝光记录于 " + v.fromHour + " 至 " + v.toHour + " 点。";
-      default: return s.text;
+  function dataCell(row, idx, showIdx) {
+    if (!row) {
+      const blank = h("div", "stream-analysis-cell");
+      blank.dataset.side = "empty";
+      blank.textContent = " ";
+      return blank;
     }
+    const cell = h("div", "stream-analysis-cell");
+    if (showIdx) cell.appendChild(h("span", "stream-analysis-idx", String(idx)));
+    cell.appendChild(document.createTextNode(row.text));
+    return cell;
   }
 
-  function renderBlock(block) {
+  function metaText(display) {
+    const meta = display?.meta;
+    if (!meta) return "";
+    const span = Number(meta.span_min);
+    const spanText = !Number.isFinite(span) || span < 1 ? "不足 1 分钟" : Math.round(span) + " 分钟";
+    const known = typeof meta.known_rate === "number" ? Math.round(meta.known_rate * 100) + "%" : "—";
+    return "本次曝光 " + (meta.impressions ?? 0) + " 条 · 时长 " + spanText + " · 归类率 " + known + " · 校准 " + (meta.tier ?? "T0");
+  }
+
+  function renderMeta(profile) {
     const sec = h("section", "aw-sec");
-    const title = blockTitles[block.id] || block.title;
-    sec.appendChild(h("h2", null, title));
-    const evidence = h("details", "stream-analysis-evidence");
-    evidence.dataset.viewKey = "block-" + block.id;
-    const summary = h("summary", null, "查看依据");
-    summary.dataset.viewKey = "evidence-" + block.id;
-    summary.setAttribute("aria-label", "查看依据：" + title);
-    const rows = h("ol", "stream-analysis-notes");
-    for (const s of block.sentences ?? []) {
-      const line = displaySentence(s);
-      const row = h("div", "stream-analysis-sent");
-      row.appendChild(h("p", null, line));
-      if (showReading && readingNotes[s.key]) row.appendChild(h("p", "aw-explanation", readingNotes[s.key]));
-      sec.appendChild(row);
-      if (s.vars && Object.keys(s.vars).length) {
-        const item = h("li");
-        item.append(h("p", null, line), evidenceRows(formatVars(s.vars)));
-        rows.appendChild(item);
-      }
-    }
-    if (rows.childElementCount) {
-      evidence.append(summary, rows);
-      sec.appendChild(evidence);
-    }
+    sec.appendChild(h("h2", null, "观察条件"));
+    const s = profile.samples ?? {};
+    const span = profile.run?.span_min;
+    const pills = [
+      { text: "推荐曝光 " + (s.impressions ?? 0) },
+      { text: "搜索结果 " + (s.search_impressions ?? 0) },
+      { text: "注视 " + (s.gazed ?? 0) },
+      { text: "打开 " + (s.opens ?? 0) },
+      { text: "内容 " + (s.unique_contents ?? 0) },
+      { text: "命中事件 " + ((profile.events ?? []).length || 0) },
+      {
+        text: "归类率 " + (s.known_rate == null ? "—" : Math.round(s.known_rate * 100) + "%"),
+        tone: (s.known_rate ?? 0) >= 0.8 ? "ok" : "warn",
+      },
+    ];
+    if (typeof span === "number") pills.push({ text: "时长 " + (span < 1 ? "不足 1" : Math.round(span)) + " 分钟" });
+    pills.push({ text: "校准 " + (profile.diagnostics?.calibration_tier ?? "T0"), tone: "warn" });
+    sec.appendChild(metaRow(pills));
     return sec;
   }
 
   function renderNotes(profile) {
+    const sec = h("section", "aw-sec");
+    sec.appendChild(h("h2", null, "口径说明"));
     const ul = h("ul", "stream-analysis-notes");
-    for (const n of profile.notes ?? []) {
-      const text = n.key === "scope_note" ? "统计范围为扩展记录的可见卡片，停留指标基于视口和时间门槛。"
-        : n.key === "inferred_note" ? "部分类别根据标题识别，分类可能有偏差。"
-        : n.key === "known_note" ? "分布仅统计能够识别主题的记录。部分类别可能未被识别。" : n.text;
-      ul.appendChild(h("li", null, text));
-    }
-    return ul;
+    for (const n of profile.notes ?? []) ul.appendChild(h("li", null, n.text));
+    sec.appendChild(ul);
+    return sec;
   }
 
-  function renderFoot(profile, canRead = true) {
-    const sec = h("div");
+  // 事件明细：把"凭什么这么说"摊开，用户可反驳
+  function renderEvents(profile) {
+    const sec = h("section", "aw-sec");
+    sec.appendChild(h("h2", null, "命中的事件"));
+    const list = h("ul", "stream-analysis-events");
+    const events = profile.events ?? [];
+    if (events.length === 0) {
+      list.appendChild(h("li", null, "这一次没有命中任何事件。"));
+    } else {
+      for (const e of events) {
+        const li = h("li");
+        const badge = h("span", "stream-analysis-badge", e.state === "on" ? "成立" : "有迹象");
+        badge.dataset.state = e.state;
+        li.appendChild(badge);
+        li.appendChild(document.createTextNode(e.name + "：" + (e.state_text ?? "")));
+        list.appendChild(li);
+      }
+    }
+    sec.appendChild(list);
+    return sec;
+  }
+
+  function renderFoot(profile) {
+    const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
 
-    if (canRead && profile.blocks?.some((block) => block.sentences?.some((s) => readingNotes[s.key]))) {
-      const readingBtn = h("button", "aw-btn", showReading ? "隐藏解读" : "显示解读");
-      readingBtn.type = "button";
-      readingBtn.dataset.viewKey = "reading";
-      readingBtn.setAttribute("aria-pressed", String(showReading));
-      readingBtn.addEventListener("click", () => {
-        showReading = !showReading;
-        renderInto();
-      });
-      foot.appendChild(readingBtn);
-    }
-
-    const aiOn = !!profile.ai?.enabled;
-    const aiBtn = h("button", "aw-btn", aiOn ? "关闭摘要润色" : "开启摘要润色");
+    const aiOn = !!(profile.ai && profile.ai.enabled);
+    const aiBtn = h("button", "aw-btn", aiOn ? "AI 改写：开" : "AI 改写：关");
     aiBtn.type = "button";
-    aiBtn.dataset.viewKey = "summary-setting";
-    aiBtn.setAttribute("aria-disabled", String(settingsBusy));
+    aiBtn.title = "需要自己配置 DEEPSEEK_API_KEY；只改措辞，不改判定；不开也能看全部内容";
     aiBtn.addEventListener("click", async () => {
-      if (settingsBusy) return;
-      settingsBusy = true;
-      settingsMessage = "正在更新设置…";
-      renderInto();
+      aiBtn.disabled = true;
       const res = await send({ type: "mineAi", body: { enabled: !aiOn } });
-      settingsBusy = false;
-      settingsMessage = !res?.ok ? "未能更新设置，请重试。"
-        : !aiOn && res.data?.has_key === false ? "摘要润色不可用，请检查服务配置。" : "设置已更新。";
-      if (pending) await pending;
-      if (res?.ok) await refresh();
-      else renderInto();
+      aiBtn.disabled = false;
+      if (res && res.ok) {
+        if (res.data && res.data.ai && res.data.ai.enabled === false && res.data.has_key === false) {
+          aiBtn.title = "没有检测到 DEEPSEEK_API_KEY，已保持本地判定";
+        }
+        await refresh();
+      }
     });
-    foot.append(aiBtn, refreshButton("刷新"));
-    const mode = aiOn && profile.ai.mode === "live" ? "摘要润色已开启"
-      : aiOn ? "暂用基础摘要" : "使用基础摘要";
+    foot.appendChild(aiBtn);
+
+    foot.appendChild(refreshButton("刷新"));
+
+    const mode = aiOn ? (profile.ai.mode === "live" ? "AI 在线" : "AI 降级") : "本地模式";
     foot.appendChild(h("span", "stream-analysis-notes", mode));
-    const status = h("p", "aw-status", settingsMessage);
-    status.setAttribute("role", "status");
-    sec.append(foot, status);
+    sec.appendChild(foot);
     return sec;
   }
 

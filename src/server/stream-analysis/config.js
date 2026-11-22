@@ -25,6 +25,7 @@ export function loadStreamAnalysisConfig(dir = join(ROOT, "config", "stream-anal
   const thresholds = readJSON(join(dir, "thresholds.json"));
   const windowCfg = readJSON(join(dir, "window.json"));
   const lexicon = readJSON(join(dir, "lexicon.json"));
+  const events = readJSON(join(dir, "events.json"));
 
   const cfg = {
     ...thresholds,
@@ -32,17 +33,18 @@ export function loadStreamAnalysisConfig(dir = join(ROOT, "config", "stream-anal
     window: windowCfg.decision_window,
     windowSample: windowCfg.sample,
     session: windowCfg.session,
-    enrich: windowCfg.enrich,
     retention: windowCfg.retention,
     flush: windowCfg.flush,
     categoryCount: category.count,
+    // 事件层阈值（counter/10 §3）：全部可在 events.json 调整，代码里不含魔法数
+    events,
     taxonomyVersion: category.taxonomy_version ?? TAXONOMY_VERSION_FALLBACK,
     classes: category.classes,
     default: category.default,
   };
 
   const hash = createHash("sha1")
-    .update(JSON.stringify([category, thresholds, windowCfg, lexicon]))
+    .update(JSON.stringify([category, thresholds, windowCfg, lexicon, events]))
     .digest("hex")
     .slice(0, 12);
 

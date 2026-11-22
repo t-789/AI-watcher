@@ -1,10 +1,26 @@
+> **v3 修订（2026-11-22）· 输出层已升级为事件层**
+>
+> 本文描述的是**数据展示**部分（下方两个板块）。
+> 输出层现在是**两套独立机制**：
+> - 主要结论 → [`docs/EVENT-LAYER-SPEC.md`](EVENT-LAYER-SPEC.md)
+> - 数据展示 → [`docs/DATA-DISPLAY-SPEC.md`](DATA-DISPLAY-SPEC.md)
+>
+> 主要变更：
+> 1. 句子层（34 条）降级为数据展示，不再是主输出；
+> 2. 10 个「摘要故事」退役，由 20 个事件取代；
+> 3. 主结论不含数字、不含术语，只讲处境；
+> 4. 多事件并存不再走「互斥 / 截断」，改为「按机制族合成」（见事件层规格 §4）。
+
 # 推荐流分析
 
 > 在主模块的同一个抽屉里新增一个「分析」页签：**这次刷到了什么 / 我的注意力在哪 / 平台在给我什么**。
 > 只做描述与统计，不评价、不建议、不操作平台。
 >
-> 口径来源（工作区）：`counter/02_本次版本口径与字段规格.md`、`counter/07_句式机制.md`、`counter/08_语义降级阶梯.md`。
+> 口径来源（工作区）：`counter/02_本次版本口径与字段规格.md`、`counter/10_事件层与结论机制.md`、`counter/11_数据展示机制.md`。
 > 本文件只写"代码里落地成了什么"。
+>
+> **2026-11-22 起输出层为 v4**：主结论与数据展示是两套独立机制，规格见
+> [`docs/EVENT-LAYER-SPEC.md`](EVENT-LAYER-SPEC.md) 与 [`docs/DATA-DISPLAY-SPEC.md`](DATA-DISPLAY-SPEC.md)。
 
 ---
 
@@ -18,7 +34,7 @@
 | 数据库 | **独立文件** `<dataDir>/mine.db`，不碰主库的任何表 |
 | 路由 | 独立前缀 `/api/mine/*`，在 `main.js` 里用一层分派；`app.js` **一行未改** |
 | 扩展 | 同一个 content script 世界；新增两个脚本，`manifest.json` 里排在 `capture.js` 之前 |
-| UI | 同一个悬浮球、同一个抽屉；「推荐观察」中的「浏览分析」呈现近期记录，返回概览时恢复滚动位置。当前视频的多视角补充在「内容核验」中 |
+| UI | 同一个悬浮球、同一个抽屉；`aw-head` 里多一条 tab 条，默认停在「画像」；多视角随画像页签显示，返回画像时恢复滚动位置 |
 | LLM | 不自己发请求，复用 `src/server/ai.js` 的唯一出口（`ai.rawChat`） |
 | 外部请求 | 推荐流分析的分类完全在本地进行：类目只来自页面信息与标题推断（不调平台内部接口） |
 | 失败隔离 | 任何异常都被挡在 `/api/mine/*` 内；推荐流分析初始化失败时主模块照常启动 |
@@ -34,22 +50,25 @@
 | 文件 | 职责 |
 |---|---|
 | `extension/content/stream-analysis-collect.js` | 采集：曝光/注视/卡驻留/播放/打开/搜索，复用主模块的会话 id 与 DOM 抽取 |
-| `extension/content/stream-analysis-panel.js` | 抽屉「分析」页签的渲染（四块 + 句子 + 依据展开 + 解读开关 + AI 开关） |
+| `extension/content/stream-analysis-panel.js` | 抽屉「浏览分析」页签的渲染（主要结论 + 两栏依据 + 口径 + 命中事件 + AI 开关） |
 | `src/core/stream-analysis/format.js` | 确定性数字格式化（百分比/秒/分钟/熵/截断） |
 | `src/core/stream-analysis/category.js` | 分区号 → 12 类；来源与置信度 |
 | `src/core/stream-analysis/title-infer.js` | 标题推断（类目补全第三层） |
 | `src/core/stream-analysis/pubdate.js` | 相对时间（"2天前"）→ 时间戳 |
 | `src/core/stream-analysis/metrics.js` | 指标：熵 / 重复率 / HHI / 连击 / 间隔 / 时效 / 头部度 / 驻留 / 转化 |
-| `src/core/stream-analysis/situation.js` | 16 维离散化（S/K/cat/H/rep/auth/fresh/head/dwell/conv/sess/shift/ad） |
-| `src/core/stream-analysis/wording.js` | 句子库（30 条模板 + 闸门 + 互斥 + 排序 + 截断） |
-| `src/core/stream-analysis/story.js` | 10 个摘要故事（按固定优先级选一个） |
+| `src/core/stream-analysis/situation.js` | 14 维离散化（S/K/gazeK/cat/H/rep/auth/fresh/head/dwell/conv/sess/shift/ad） |
+| `src/core/stream-analysis/events.js` | **事件层**：20 个事件定义、三值判定、反例、蕴含/互斥、缺口 |
+| `src/core/stream-analysis/conclusion.js` | **机制 B**：主结论合成（反吸收 R1–R5） |
+| `src/core/stream-analysis/display.js` | **机制 A**：十槽位两栏证据 |
+| `src/core/stream-analysis/history.js` | 跨天历史（由 `mine_runs.summary` 的快照还原） |
+| `config/stream-analysis/events.json` | 事件阈值（改动不需要改代码） |
 | `src/core/stream-analysis/index.js` | 组装 profile（纯函数入口） |
 | `src/server/stream-analysis/config.js` | 装载 `config/stream-analysis/*.json`，给配置指纹 |
 | `src/server/stream-analysis/store.js` | 独立 SQLite（4 张表）+ upsert/导出/重置 |
 | `src/server/stream-analysis/ingest.js` | 上报归一化与校验 |
 | `extension/content/stream-analysis-visibility.js` | 可见性计时纯状态机（只有「连续达标」的时间才计入） |
 | `src/server/stream-analysis/profile.js` | 取数 → core → 可选 AI 改写 |
-| `src/server/stream-analysis/llm-join.js` | LLM 串句（默认关；数字闭包校验；超时回落） |
+| `src/server/stream-analysis/llm-join.js` | LLM 改写**主结论**（默认关；禁数字/禁词/禁预设句式；超时回落） |
 | `src/server/stream-analysis/index.js` | 组装 + HTTP 处理器 + 生命周期 |
 | `config/stream-analysis/category.json` | 12 类 + 72 个 tid + 97 个 tname |
 | `config/stream-analysis/thresholds.json` | 门槛与档位阈值 |
@@ -58,7 +77,9 @@
 | `tests/stream-analysis/core.test.js` | 核心纯函数（20 个用例） |
 | `tests/stream-analysis/server.test.js` | 服务端端到端（9 个用例） |
 | `tests/stream-analysis/title-infer.test.js` | 标题推断（5 个用例） |
-| `tests/stream-analysis/coverage.test.js` | 句式覆盖率：保证 34 条句子 / 10 个故事都至少能被触发一次 |
+| `tests/stream-analysis/events.test.js` | 事件层：20 个事件的三态、反例、蕴含与互斥 |
+| `tests/stream-analysis/conclusion.test.js` | 主结论合成：反吸收 R1–R5 与可辨性 A1–A4 |
+| `tests/stream-analysis/display.test.js` | 数据展示：十槽位、行号对齐、容量与词表 |
 | `tests/stream-analysis/simulate.mjs` | 真实模拟"刷 B 站"（滚首页→悬停→进视频页→相关推荐），输出截图到 `_artifacts/` |
 | `tests/stream-analysis/browser-check.mjs` | 真机自检脚本（手动运行，不进单测） |
 | `docs/STREAM-ANALYSIS-SPEC.md` | 本文件 |
@@ -99,11 +120,33 @@ src/server/stream-analysis/index.js
   ├─ （无外部请求：类目来自页面 tid/tname + 标题推断）
   ▼ GET /api/mine/profile
 profile.js → core/stream-analysis/index.js（纯函数）
-  ├─ metrics → situation → wording → story
-  └─ llm-join（可选，默认关）
+  ├─ metrics → situation → events（20 个事件，三值判定）
+  ├─ conclusion（机制 B：处境的判定，不含数字）
+  ├─ display（机制 A：十槽位两栏证据，含数字）
+  ├─ 历史：store.getRecentRuns(30) → history.js（跨天事件用）
+  ├─ 目标：main.js 注入的 getGoal()（方向对不对用）
+  └─ llm-join（可选，默认关；只改结论措辞，不改判定）
   ▼
-stream-analysis-panel.js 渲染：观察条件 / 一句话 / A 这次我看了什么 / B 这次的注意力 / C 平台在给你什么 / 口径说明 / 页脚
+stream-analysis-panel.js 渲染：主要结论 / 依据（这次我看了什么 | 平台正在推荐什么）/ 样本与口径 / 命中的事件 / 页脚
 ```
+
+### 3.1 profile v4 输出契约
+
+| 字段 | 含义 | 是否含数字 |
+|---|---|---|
+| `conclusion.lines` | 主结论 1–4 句 | **否** |
+| `conclusion.kind` | `single / paired / multi / insufficient` | 否 |
+| `conclusion.used / implied / truncated` | 进正文的事件 / 被蕴含降级的事件 / 未进正文的条数 | 否 |
+| `display.meta` | 观察条件（曝光、时长、归类率、校准档） | 是 |
+| `display.you / it` | 两栏证据行，同一事件共用 `idx` | 是 |
+| `display.more` | 因容量/去重没进数据区的事件数 | 是 |
+| `events[]` | 命中事件明细（id/name/state/tier/strength/两句话） | 否 |
+| `blockers[]` | 缺什么（缺样本 / 缺目标 / 缺走查 / 归类率低） | 否 |
+
+**破坏性变更**：`blocks`、`sentences`、`summary` 三个字段已移除。
+
+**布局约定**：主结论在上，依据在下；依据分「这次我看了什么」「平台正在推荐什么」两栏，
+同一事件的两行 `idx` 相同，横向对齐后可对读。
 
 ---
 
@@ -131,7 +174,7 @@ stream-analysis-panel.js 渲染：观察条件 / 一句话 / A 这次我看了�
 | **平台侧用曝光、用户侧用注视** | `P.*` 用 impression；`U.*`（注意力）用 gazed，按可见时长加权 |
 | **类别三来源** | `query`（分区号，B）/ `inferred`（标题推断，C）/ `unknown`；界面显示"归类率"，推断占比 >40% 时额外说明 |
 | **决策窗口** | 最近 30 条曝光且跨度 ≤10 分钟 |
-| **措辞上限** | 除"平台可能归类"（"可能"）外，全部只描述数字；禁词表见 `wording` 与 `llm-join` 的 system prompt |
+| **措辞上限** | 机制 B 不含数字、不点破概念：禁用「成瘾/上瘾/茧房/被控制/被操纵/试图/故意」；C 级事件必带「可能」；禁词表见 `conclusion.js` 与 `llm-join.js` 的 prompt |
 | **AI** | 默认关；输入只有句子+数字；输出必须过"数字闭包"校验，否则整段丢弃回落模板 |
 | **校准档位** | 恒为 T0（参数未用真实数据校准）→ 只描述、不出警告 |
 
@@ -193,6 +236,12 @@ SOAK=1 node tests/stream-analysis/browser-check.mjs    # 多滚几轮，看更�
 - 移除补全链后，分类改为「页面信息 + 标题/UP 名推断」，并为此把词表从 231 词扩到 523 词、加入 UP 名作为第二证据、长词优先消歧。**三份独立的真实首页采集**实测：91.2% / 89.6% / 90.3% 可归类；一次完整交互模拟的**曝光口径 93.3%**；抽查 58 条里 2 条可疑（约 96% 准确）。仍不足以归类的按「未知」处理并如实说明。
 
 ## 7. 已知限制（必须如实写进报告）
+
+新增（v4）：
+
+- 事件阈值全部是演示校准值（`config/stream-analysis/events.json`），界面原样披露 `calibration_tier: T0`。
+- 「本次时长」取曝光数据自身的跨度，不取服务进程运行时长；补录历史数据时两者会不一致，界面以数据跨度为准。
+- 目标由主模块注入；没设目标时「和想看的对不上 / 基本对得上」两类事件一律不判定，并列入 `blockers`。
 
 1. **只看得到"屏幕上出现过的"**：未渲染的卡片拿不到，所以分布是"可见曝光"口径，不是"平台下发的全部"。
 2. **类别只能靠页面信息 + 标题/UP 名推断**：卡片 DOM 没有分区号，而查询分区属于项目禁止的平台内部接口，所以不补全。词表 523 词 + 长词优先 + UP 名弱证据。三份真实首页实测 89.6%–91.2%，曝光口径实测 93.3%；仍认不出的按「未知」处理（证据等级 C，置信度封顶 0.8，永远低于真实分区号）。

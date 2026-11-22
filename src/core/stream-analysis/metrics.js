@@ -193,7 +193,16 @@ export function computeActivity(input) {
     return h >= 0 && h < 6;
   }).length;
 
-  const runSpanMin = isNum(startedAt) && isNum(now) ? (now - startedAt) / 60000 : null;
+  // 本次时长 = 曝光数据自身的跨度。
+  // 为什么不用 (now - startedAt)：服务先启动、数据后补录时，进程只跑了几秒而数据横跨半小时，
+  // 会写出"时长不足 1 分钟"却同时判"你已经很难停下来"这种自相矛盾的话。
+  const atList = imp.map((e) => e.at).filter((v) => isNum(v));
+  const dataSpanMin = atList.length >= 2 ? (Math.max(...atList) - Math.min(...atList)) / 60000 : null;
+  const runSpanMin = isNum(dataSpanMin)
+    ? dataSpanMin
+    : isNum(startedAt) && isNum(now)
+      ? (now - startedAt) / 60000
+      : null;
 
   return {
     impCount: imp.length,
@@ -286,6 +295,12 @@ export function computePlatform(input, K) {
   const repeatRate = imp.length ? 1 - seen.size / imp.length : null;
 
   // 作者集中度（以曝光条数计）
+  // mid → 昵称：界面上必须说人话，不能把 "0" 这种 id 当名字（中期验证发现）
+  const nameByMid = new Map();
+  for (const e of imp) {
+    const key = e.up_mid ?? e.up_name ?? null;
+    if (key != null && e.up_name && !nameByMid.has(String(key))) nameByMid.set(String(key), String(e.up_name));
+  }
   const authorCounts = new Map();
   for (const e of imp) bump(authorCounts, e.up_mid ?? e.up_name ?? null);
   const authorHhi = authorCounts.size ? hhi([...authorCounts.values()]) : null;
@@ -386,9 +401,10 @@ export function computePlatform(input, K) {
     authorHhi,
     authorCount: authorCounts.size,
     topAuthorShare,
-    topAuthorName: topAuthor ? String(topAuthor[0]) : null,
+    // 取不到昵称就给 null，由展示层用「同一个 UP 主」这种中性说法，绝不回退成 id
+    topAuthorName: topAuthor ? (nameByMid.get(String(topAuthor[0])) ?? null) : null,
     authorRunMax: runMax || null,
-    authorRunName: runAuthor,
+    authorRunName: runAuthor != null ? (nameByMid.get(String(runAuthor)) ?? null) : null,
     fresh24Share,
     freshOldShare,
     freshKnown,
@@ -421,4 +437,26 @@ export function takeDecisionWindow(impressions, cfg) {
     spanMin: (within.length ? (within[within.length - 1].at - within[0].at) / 60000 : 0),
     truncatedBy: within.length < tail.length ? "span" : "items",
   };
+}
+
+/**
+ * 决策窗口内的曝光加速比：后 1/3 的出现速率 ÷ 前 1/3。
+ * 用于事件 E1/E4/E5 的「浏览仍在继续」判据（counter/10 §3）。
+ * 样本不足或跨度为零时返回 null（调用方据此判为不满足）。
+ */
+export function windowGrowth(rows) {
+  const list = (rows ?? []).filter((r) => isNum(r.at)).sort((a, b) => a.at - b.at);
+  if (list.length < 12) return null;
+  const third = Math.floor(list.length / 3);
+  if (third < 2) return null;
+  const rate = (seg) => {
+    if (seg.length < 2) return null;
+    const span = seg[seg.length - 1].at - seg[0].at;
+    if (!(span > 0)) return null;
+    return (seg.length - 1) / span;
+  };
+  const first = rate(list.slice(0, third));
+  const last = rate(list.slice(list.length - third));
+  if (!isNum(first) || !isNum(last) || first <= 0) return null;
+  return Number((last / first).toFixed(3));
 }
