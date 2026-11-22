@@ -8,7 +8,7 @@
   let currentConsumer = consumer;
   const style = document.createElement("style");
   style.textContent = `
-    .aw-persp{font:inherit;color:var(--aw-ink);border-bottom:1px solid var(--aw-line);padding:8px 0 16px;margin-bottom:14px;overflow-wrap:anywhere}
+    .aw-persp{font:inherit;color:var(--aw-ink);border-top:1px solid var(--aw-line);padding:12px 0 16px;margin-top:16px;overflow-wrap:anywhere}
     .aw-persp h2{font-size:var(--aw-heading);margin:0 0 8px}.aw-persp p{margin:8px 0}.aw-persp blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid #d4d9e2;color:#4b5360}
     .aw-persp .ps-note{font-size:var(--aw-small);color:var(--aw-secondary)}.aw-persp .ps-result{font-weight:600}.aw-persp .ps-warn{color:#805315}
     .aw-persp button,.aw-persp summary,.aw-persp select{font:inherit;min-height:40px;cursor:pointer}.aw-persp button{border:0;border-radius:8px;padding:7px 12px;background:#eef2fa;color:#294e9d;margin:4px 8px 4px 0}
@@ -147,15 +147,12 @@
     // 状态更新前保留用户实际展开状态，避免轮询将其折叠。
     for (const d of slot.querySelectorAll("details[data-key]")) { if (d.open) openDetails.add(d.dataset.key); else openDetails.delete(d.dataset.key); }
     const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角");
-    const title = node("h2", "多视角 · 事件补充");
-    title.tabIndex = -1; title.dataset.focusKey = "heading";
-    section.append(title);
+    section.append(node("h2", "多视角 · 事件补充"));
     if (enabled !== true) {
       const status = node("p", enabled === false ? "本地服务已停用专业视角。" : error || "正在等待当前视频信息。", "ps-note");
       status.setAttribute("role", "status");
       section.append(status);
       slot.replaceChildren(section);
-      if (focus === "heading") title.focus({ preventScroll: true });
       return;
     }
     if (data?.previous_result && !data.context?.length) section.append(node("p", "保留上次有出处的资料，当前片段仍在整理。", "ps-note"));
@@ -185,7 +182,7 @@
       waiting.append(node("p", fallback?.excerpt ? "视频片段仅作为定位线索，尚未核实。" : "尚未收到字幕。打开字幕可补充线索，也可依据标题尝试定位事件。", "ps-note"));
       section.append(waiting);
     }
-    if (view?.next_action === "verify") section.append(node("p", "可使用现有的“内容核验”入口核对这句话。", "ps-note"));
+    if (view?.next_action === "verify") section.append(node("p", "可在上方核对这条说法。", "ps-note"));
     const statusLabels = { reported: "来源报道", party_statement: "当事方说法 · 待核实", disputed: "存在分歧 · 待核实", general_context: "通用背景 · 非事件事实" };
     const context = view?.context || [];
     for (const c of context.filter((c) => c.status !== "general_context").slice(0, 2)) {

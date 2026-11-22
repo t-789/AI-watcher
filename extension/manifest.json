@@ -24,8 +24,8 @@
         "content/stream-analysis-panel.js",
         "content/capture.js",
         "content/overlay.js",
-        "content/perspectives-panel.js",
-        "content/verify-panel.js"
+        "content/verify-panel.js",
+        "content/perspectives-panel.js"
       ],
       "run_at": "document_idle"
     }

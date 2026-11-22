@@ -153,6 +153,10 @@ test("统一抽屉：三个主入口、独立统计依据与固定数据披露",
   }
   const panel = read("extension/content/verify-panel.js");
   assert(panel.includes("verifyPane") && panel.includes("drawer.openVerify()"), "核验未挂到统一抽屉");
+  const scripts = manifest.content_scripts.flatMap((entry) => entry.js || []);
+  const verify = scripts.indexOf("content/verify-panel.js");
+  assert(verify >= 0 && verify < scripts.indexOf("content/perspectives-panel.js"), "先挂载核验区域，再加载多视角");
+  assert(panel.includes('perspectives.dataset.role = "perspectives-slot"') && !src.includes("perspectives-slot"), "多视角应挂在核验页内");
   assert(src.includes('["evidence", "统计依据"]') && src.includes("renderDetails(evidencePane)"), "缺少独立统计依据子页");
   for (const inner of ["renderConditions(inner)", "renderExposure(inner)", "renderExposureMetrics(inner)", "renderCompare(inner)", "renderAlerts(inner)"]) {
     assert(src.includes(inner), "统计子页未包含 " + inner);

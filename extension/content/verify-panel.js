@@ -359,10 +359,6 @@
   const summary = h("div", "vp-subtitle");
   heading.appendChild(summary);
   head.appendChild(heading);
-  const perspectivesButton = h("button", "vp-btn", "专业视角");
-  perspectivesButton.type = "button";
-  perspectivesButton.addEventListener("click", () => drawer.openPerspectives());
-  head.appendChild(perspectivesButton);
   const tabs = h("div", "vp-tabs");
   const filters = new Map();
   for (const [key, label] of [["all", "全部"], ["alerts", "有出入"], ["pending", "待补证"]]) {
@@ -414,7 +410,13 @@
   const budgetText = h("div", "vp-scope");
   progressDetails.append(progressText, budgetText);
   controls.append(actions, progressDetails);
-  body.append(statusHint, subHint, controls, deferBox, resultList, empty);
+  const facts = h("div");
+  facts.append(statusHint, subHint, controls, deferBox, resultList, empty);
+  const factsStatus = h("p", "vp-hint");
+  factsStatus.setAttribute("role", "status");
+  const perspectives = h("div");
+  perspectives.dataset.role = "perspectives-slot";
+  body.append(factsStatus, facts, perspectives);
   card.append(head, tabs, body);
   let subtitleHintOff = false;
   getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; draw(); });
@@ -441,23 +443,31 @@
   }
 
   function renderCard() {
-    perspectivesButton.hidden = !location.pathname.startsWith("/video/");
+    const hasPerspectives = location.pathname.startsWith("/video/");
+    perspectives.hidden = !hasPerspectives;
     const paused = captureApi()?.getState?.()?.paused === true;
     const current = v?.key === pageKey() ? v : null;
     const message = !isVideoPage() ? "打开 B 站视频后，可在这里核对视频中的具体说法。"
       : paused ? "采集已暂停，恢复后可核验。"
       : !current || current.phase === "probe" ? "正在等待本地服务收到视频信息…"
       : current.phase === "hidden" ? current.failure : "";
-    unavailable.hidden = !message;
-    if (unavailable.textContent !== message) unavailable.textContent = message;
-    card.hidden = Boolean(message);
-    if (message) return;
+    unavailable.hidden = !message || hasPerspectives;
+    factsStatus.hidden = !message || !hasPerspectives;
+    card.hidden = Boolean(message) && !hasPerspectives;
+    facts.hidden = Boolean(message);
+    if (message) {
+      const status = hasPerspectives ? factsStatus : unavailable;
+      if (status.textContent !== message) status.textContent = message;
+      summary.textContent = "";
+      tabs.hidden = true;
+      return;
+    }
     if (renderedVideo !== v) {
       renderedVideo = v;
       renderedClaims.clear();
       resultList.replaceChildren();
       deferFp = "";
-      body.scrollTop = 0;
+      if (!perspectives.contains(shadow.activeElement)) body.scrollTop = 0;
       progressDetails.open = false;
     }
     const d = v.data || {};

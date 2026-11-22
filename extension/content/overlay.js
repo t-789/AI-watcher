@@ -259,7 +259,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     '<nav class="aw-tabs" aria-label="观察窗页面" data-role="tabs"></nav>' +
     '<nav class="aw-tabs" aria-label="推荐观察视图" data-role="observationTabs" hidden></nav>' +
     "</div>" +
-    '<div class="aw-body" data-role="profilePane"><div data-role="body"></div><div data-role="perspectives-slot"></div></div>' +
+    '<div class="aw-body" data-role="profilePane"><div data-role="body"></div></div>' +
     '<div class="aw-body" data-role="analysisPane" hidden></div>' +
     '<div class="aw-body aw-evidence-pane" data-role="evidencePane" hidden></div>' +
     '<div class="aw-body aw-verify-pane" data-role="verifyPane" hidden></div>' +
@@ -389,13 +389,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     mountVerify(render) { renderVerify = render; },
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
-    openPerspectives() {
-      observationView = "profile";
-      setOpen(true, "profile");
-      const heading = nodes.profilePane.querySelector(".aw-persp h2");
-      heading?.scrollIntoView({ block: "start" });
-      heading?.focus({ preventScroll: true });
-    },
     setVerifyCount(count) {
       const badge = count ? "1" : "0";
       if (nodes.ball.dataset.verify !== badge) {

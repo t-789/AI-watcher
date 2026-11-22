@@ -38,17 +38,19 @@ window.chrome={runtime:{sendMessage:async(msg, callback)=>{
     return {ok:true,data:{ok:true,enabled:true,...record}};
   }
   if(msg.type==='perspectivesFeedback'||msg.type==='perspectivesCancel')return {ok:true,data:{ok:true}};
+  if(msg.type==='verify')return {ok:true,data:{gate:{status:'eligible'},verifications:[]}};
   if(msg.type==='state')return {ok:true,data:{paused:false}};
   return {ok:false,error:{message:'隔离界面测试，不连接真实服务'}};
 }}};`;
 const server = createServer((req, res) => {
   const file = {
     "/overlay.js": "overlay.js",
+    "/verify.js": "verify-panel.js",
     "/perspectives.js": "perspectives-panel.js",
     "/stream-analysis-panel.js": "stream-analysis-panel.js",
   }[req.url];
   res.setHeader("content-type", file ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8");
-  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/stream-analysis-panel.js"></script><script src="/overlay.js"></script><script src="/perspectives.js"></script></body></html>`);
+  res.end(file ? readFileSync(join(ROOT, "extension/content", file)) : `<!doctype html><html lang="zh"><meta charset="utf-8"><title>多视角隔离验收</title><body><p>本地合成页面，不连接真实账号</p><script>${stub}</script><script src="/stream-analysis-panel.js"></script><script src="/overlay.js"></script><script src="/verify.js"></script><script src="/perspectives.js"></script></body></html>`);
 });
 let browser;
 try {
@@ -65,6 +67,14 @@ try {
   await page.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".ps-card"));
   assert.deepEqual(await page.evaluate(() => window.__starts), ["auto"], "不开抽屉、不按按钮也能补充与生成一位专业评价");
   await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="ball"]').click());
+  assert.ok(await page.evaluate(() => {
+    const shadow = document.getElementById("ai-watcher-host").shadowRoot;
+    const perspectives = shadow.querySelector(".aw-persp");
+    const verify = shadow.querySelector('[data-role="verifyPane"]');
+    if (!verify.contains(perspectives) || perspectives.getClientRects().length) return false;
+    shadow.querySelector('[data-tab="verify"]').click();
+    return !verify.hidden && perspectives.getClientRects().length > 0 && !verify.querySelector(".vp-head button");
+  }), "专业视角直接在核验页展示，页头无额外的跳转按钮");
   assert.equal(await page.evaluate(() => { const s=document.getElementById('ai-watcher-host').shadowRoot; const children=[...s.querySelector('.aw-persp').children]; return children.indexOf(s.querySelector('.ps-experts')) < children.findIndex(n=>n.dataset.key==='related'); }),true);
   assert.equal(await page.evaluate(() => document.getElementById('ai-watcher-host').shadowRoot.querySelectorAll('.ps-card').length),1);
   await page.evaluate(() => { const s=document.getElementById('ai-watcher-host').shadowRoot.querySelector('.ps-experts select');s.value='economics';s.dispatchEvent(new Event('change')); });
@@ -79,24 +89,19 @@ try {
   await component.asElement().screenshot({ path: join(ws.shots, "perspectives-desktop.png") });
   const tabs = await page.evaluate(() => {
     const shadow = document.getElementById("ai-watcher-host").shadowRoot;
-    const profile = shadow.querySelector('[data-role="profilePane"]');
     const analysis = shadow.querySelector('[data-role="analysisPane"]');
     const perspectives = shadow.querySelector(".aw-persp");
-    profile.style.maxHeight = "160px";
-    profile.scrollTop = 100;
-    const scroll = profile.scrollTop;
+    shadow.querySelector('[data-role="tabs"] [data-tab="profile"]').click();
     shadow.querySelector('[data-tab="analysis"]').click();
     const analysisVisible = analysis.getClientRects().length > 0;
     const perspectivesHidden = perspectives.getClientRects().length === 0;
     shadow.querySelector('[data-role="observationTabs"] [data-tab="profile"]').click();
-    const restored = profile.scrollTop;
-    profile.style.maxHeight = "";
-    return { scroll, restored, analysisVisible, perspectivesHidden, analysisHidden: analysis.hidden,
+    return { analysisVisible, perspectivesHidden, analysisHidden: analysis.hidden,
       perspectivesVisible: perspectives.getClientRects().length > 0 };
   });
-  assert.ok(tabs.scroll > 0 && tabs.restored === tabs.scroll, "返回画像页签应恢复滚动位置");
-  assert.ok(tabs.analysisVisible && tabs.perspectivesHidden && tabs.analysisHidden && tabs.perspectivesVisible,
-    "画像与分析页签应各自完整显示，切至分析时隐藏多视角");
+  assert.ok(tabs.analysisVisible && tabs.perspectivesHidden && tabs.analysisHidden && !tabs.perspectivesVisible,
+    "推荐观察的概览和浏览分析均不展示当前视频的专业视角");
+  await page.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-tab="verify"]').click());
   await page.setViewport({ width: 320, height: 800 });
   assert.equal(await page.evaluate(() => { const s = document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-persp"); return s.scrollWidth <= s.clientWidth + 1; }), true);
   await component.asElement().screenshot({ path: join(ws.shots, "perspectives-narrow.png") });
