@@ -10,11 +10,11 @@ const ITEMS = [
   { content_id: "c2", title: "考研数学复习方法", desc: "上岸笔记", source_name: "学习号", comments: ["有用"], duration_s: 300, url: "https://www.bilibili.com/video/BV1GJ411x7h2" },
 ];
 
-function okResponse(payload) {
+function okResponse(payload, usage) {
   return {
     ok: true,
     status: 200,
-    json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }),
+    json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }], usage }),
   };
 }
 
@@ -97,7 +97,8 @@ test("缓存命中零请求：同内容第二次打标 requests 不增，cache_h
   t.after(() => cleanup(dir));
   const cachePath = join(dir, "ai-cache.jsonl");
   const payload = { results: [{ i: 0, topics: [{ t: "tech", w: 1 }], summary: "缓存内容" }, { i: 1, topics: [{ t: "study", w: 1 }] }] };
-  const fetchImpl = recordingFetch([() => okResponse(payload)]);
+  const usage = { prompt_cache_hit_tokens: 320, prompt_cache_miss_tokens: 41, completion_tokens: 22 };
+  const fetchImpl = recordingFetch([() => okResponse(payload, usage)]);
   const ai = createAI({ apiKey: "sk-test-not-a-real-key", cachePath, fetchImpl });
 
   await ai.label(ITEMS);
@@ -109,14 +110,30 @@ test("缓存命中零请求：同内容第二次打标 requests 不增，cache_h
   assert.equal(ai.stats().cache_hits, 2);
   assert.equal(second[0].source, "cache");
   assert.equal(second[0].cached, true);
+  assert.deepEqual(ai.usageStats(), { http_attempts: 1, metered_responses: 1, ...usage });
 
   const revived = createAI({ apiKey: "sk-test-not-a-real-key", cachePath, fetchImpl: async () => { throw new Error("不该发请求"); } });
   const third = await revived.label(ITEMS);
   assert.equal(revived.stats().requests, 0, "落盘缓存跨进程仍然命中");
   assert.equal(revived.stats().cache_hits, 2);
+  assert.equal(revived.usageStats().http_attempts, 0);
   assert.equal(third[0].source, "cache");
   const key = labelCacheKey(ITEMS[0]);
   assert.equal(key.length, 40);
+});
+
+test("用量按 HTTP 尝试及完整 usage 计数，模型正文不可解析也计入", async () => {
+  const usage = { prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 126, completion_tokens: 13 };
+  const fetchImpl = recordingFetch([
+    () => ({ ok: false, status: 503 }),
+    () => okResponse("模型正文格式有误", usage),
+    () => okResponse({ answer: 1 }, { completion_tokens: 12 }),
+  ]);
+  const ai = createAI({ apiKey: "sk-test-not-a-real-key", fetchImpl });
+  assert.equal(await ai.rawChat("系统提示", "用户输入"), null);
+  assert.deepEqual(await ai.rawChat("系统提示", "另一条输入"), { answer: 1 });
+  assert.equal(ai.stats().requests, 2);
+  assert.deepEqual(ai.usageStats(), { http_attempts: 3, metered_responses: 1, ...usage });
 });
 
 test("模型输出逐字段校验：非法主题/枚举/权重被丢弃，权重归一化", () => {

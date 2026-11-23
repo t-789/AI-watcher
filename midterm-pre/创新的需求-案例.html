@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创新的需求｜AI Watcher 中期检查</title>
+<style>
+  :root{
+    --ink:#172136; --ink2:#3D4A60; --ink3:#697B92;
+    --line:#B9C5D4; --bg:#F6F8FA; --head:#EEF5FF; --blue:#2550AA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif}
+  .page{height:100vh; display:flex; flex-direction:column}
+
+  /* ---------- 页眉 ---------- */
+  .head{
+    background:var(--head);
+    padding:clamp(26px,4.2vh,46px) clamp(32px,5vw,78px) clamp(28px,7vh,86px);
+  }
+  .kicker{
+    font-size:clamp(11px,.86vw,12.5px); letter-spacing:.18em; color:var(--blue);
+    font-weight:600; margin-bottom:clamp(12px,2vh,20px);
+  }
+  h1{
+    font-size:clamp(30px,3.95vw,62px); line-height:1.22; font-weight:600;
+    letter-spacing:-.015em; max-width:22em;
+  }
+  h1 em{font-style:normal; color:var(--blue)}
+
+  /* ---------- 主体两栏 ---------- */
+  .body{
+    flex:1; display:grid; grid-template-columns:1.06fr .94fr;
+    gap:clamp(26px,3.4vw,56px);
+    padding:clamp(16px,2.4vh,28px) clamp(32px,5vw,78px) 0;
+    min-height:0;
+  }
+
+  /* 左：三个例子 */
+  .cases{display:flex; flex-direction:column; justify-content:center}
+  .body{border-top:1px solid transparent}
+  .case{
+    display:flex; gap:clamp(10px,1vw,16px);
+    padding:clamp(17px,3vh,28px) 0;
+    border-bottom:1px solid rgba(185,197,212,.6);
+  }
+  .case:first-child{padding-top:0}
+  .case:last-child{border-bottom:none; padding-bottom:0}
+  .badge{
+    flex:0 0 auto; width:28px; height:28px; margin-top:2px;
+    border:1px solid var(--blue); color:var(--blue); border-radius:2px;
+    display:grid; place-items:center; font-size:13.5px; font-weight:600;
+  }
+  .case h3{
+    font-size:clamp(16px,1.5vw,21px); font-weight:600; line-height:1.45; margin-bottom:4px;
+  }
+  .case h3 span{color:var(--ink3); font-weight:400}
+  .case p{font-size:clamp(13px,1.1vw,15.5px); line-height:1.62; color:var(--ink2)}
+
+  /* 右：数字 */
+  .stats{
+    align-self:center;
+    display:grid; grid-template-columns:1fr 1fr; gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  .stat{background:var(--bg); padding:clamp(16px,2.7vh,26px) clamp(14px,1.4vw,22px)}
+  .stat b{
+    display:block; font-size:clamp(26px,2.95vw,42px); font-weight:600;
+    letter-spacing:-.02em; line-height:1.1; white-space:nowrap;
+  }
+  .stat span{display:block; font-size:clamp(11px,.92vw,13px); color:var(--ink3); margin-top:7px; line-height:1.5}
+
+  /* ---------- 页脚 ---------- */
+  .foot{padding:clamp(22px,4vh,48px) clamp(32px,5vw,78px) clamp(18px,2.6vh,30px)}
+  .punch{
+    font-size:clamp(14.5px,1.42vw,19px); font-weight:600; line-height:1.6;
+    border-left:3px solid var(--blue); padding-left:14px; margin-bottom:10px;
+  }
+  .punch b{color:var(--blue); font-weight:600}
+  .src{font-size:clamp(9.5px,.75vw,11px); color:var(--ink3); line-height:1.65; padding-left:17px}
+
+  @media (max-height:620px){
+    .src{display:none}
+  }
+  @media print{
+    @page{size:A4 landscape;margin:10mm}
+    body{overflow:visible}
+    .page{height:auto}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <p class="kicker">中期检查 · 需求分析</p>
+    <h1 class="serif">内容的生产、分发和<em>核验</em>，<br>不在同一个速度上</h1>
+  </header>
+
+  <div class="body">
+
+    <div class="cases">
+      <div class="case">
+        <div class="badge">造</div>
+        <div>
+          <h3>“一氧化二氢”钓鱼 <span>· 反讽被当成科普</span></h3>
+          <p>菜农自嘲“我加了水”，一批百万粉科普号照搬同款文案，说它是“剧毒化工原料”。</p>
+        </div>
+      </div>
+      <div class="case">
+        <div class="badge">传</div>
+        <div>
+          <h3>“冷冻馒头致癌” <span>· 借一所大学的名义上热搜</span></h3>
+          <p>学校并未做过这项研究；新华社：这类内容辟谣多次后仍在传播。</p>
+        </div>
+      </div>
+      <div class="case">
+        <div class="badge">卖</div>
+        <div>
+          <h3>假专家直播 <span>· 头衔是买来的</span></h3>
+          <p>高中文化包装成“国家一级营养师”；“三甲医院”工牌 10 元、伪造医师证 150 元。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>4516</b><span>2025 年 5 月以来查办的老年人保健品虚假宣传案件（件）</span></div>
+      <div class="stat"><b>35%</b><span>中国科协科学辟谣内容中健康类占比，伪科普第一重灾区</span></div>
+      <div class="stat"><b>超千万</b><span>已多次辟谣、仍在传播的单条视频播放量（新华社）</span></div>
+      <div class="stat"><b>18 → 499</b><span>淮南案：普通胶囊的成本与直播间售价（元）</span></div>
+    </div>
+
+  </div>
+
+  <footer class="foot">
+    <p class="punch"><b>辟谣</b>跑不过谣言，<b>认证</b>挡不住包装，<b>查证</b>全压在用户身上。</p>
+    <p class="src">出处：新华社“新华视点”2025-12-10 ｜ 北京市违法和不良信息举报平台（转央视网） ｜ 大众健康报 ｜ 市场监管总局 2025-10-15</p>
+  </footer>
+
+</div>
+</body>
+</html>

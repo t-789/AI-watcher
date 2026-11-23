@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能体开发环境与分工 · AI Watcher</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172136;
+      --blue: #2550aa;
+      --muted: #465b76;
+      --line: #c8d5e5;
+      --pale: #e8f1ff;
+      --canvas: #f6f8fa;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #e5ebf3;
+      color: var(--ink);
+      font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .frame { width: min(100vw, 177.7778vh); container-type: inline-size; }
+    .slide {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4.1cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.6cqw 5.7cqw 4.7cqw;
+      border-top: .42cqw solid var(--blue);
+      background: var(--canvas);
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7cqw;
+      font-size: 1.26cqw;
+      font-weight: 690;
+    }
+    .brand::before {
+      content: "";
+      width: 1.08cqw;
+      height: .17cqw;
+      background: var(--blue);
+    }
+    h1 {
+      margin-top: 1.2cqw;
+      font-size: 4.08cqw;
+      line-height: 1.16;
+      letter-spacing: -.07cqw;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: 4fr 5.3fr;
+      gap: 4.05cqw;
+    }
+    h2 { font-size: 2.12cqw; line-height: 1.2; }
+    .environment {
+      padding: 2.15cqw 2.5cqw;
+      border-top: .27cqw solid var(--blue);
+      background: var(--pale);
+    }
+    .environment h2 { color: #274672; }
+    .environment dl { margin-top: 1.55cqw; }
+    .environment dt {
+      color: var(--muted);
+      font-size: 1.38cqw;
+      font-weight: 650;
+    }
+    .environment dd {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.12cqw;
+      row-gap: .35cqw;
+      margin-top: .58cqw;
+      color: #1e4496;
+      font-size: 1.96cqw;
+      font-weight: 720;
+      line-height: 1.28;
+    }
+    .environment dd span + span {
+      border-inline-start: .08cqw solid #a9bfdf;
+      padding-inline-start: 1.12cqw;
+    }
+    .environment .row + .row {
+      margin-top: 1.9cqw;
+      padding-top: 1.6cqw;
+      border-top: .08cqw solid #b9cbe5;
+    }
+    .roles { padding-top: .55cqw; }
+    .roles dl {
+      margin-top: 1.28cqw;
+      border-top: .08cqw solid var(--line);
+    }
+    .roles .row {
+      display: grid;
+      grid-template-columns: 8.8cqw 1fr;
+      gap: 1.12cqw;
+      align-items: baseline;
+      padding: 1.44cqw 0;
+      border-bottom: .08cqw solid var(--line);
+      font-size: 1.85cqw;
+      line-height: 1.3;
+    }
+    .roles dt { font-weight: 720; }
+    .roles dd { color: #354964; font-weight: 530; }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; padding: 8cqw 6cqw; gap: 7cqw; }
+      .brand { font-size: 3.2cqw; gap: 2cqw; }
+      .brand::before { width: 2.5cqw; height: .5cqw; }
+      h1 { margin-top: 3cqw; font-size: 6.7cqw; }
+      h2 { font-size: 5.2cqw; }
+      .columns { grid-template-columns: 1fr; gap: 6cqw; }
+      .environment { padding: 4cqw 5cqw; }
+      .environment dl, .roles dl { margin-top: 3cqw; }
+      .environment dt { font-size: 3.4cqw; }
+      .environment dd { font-size: 4.6cqw; margin-top: 1cqw; column-gap: 2.5cqw; }
+      .environment dd span + span { padding-inline-start: 2.5cqw; }
+      .environment .row + .row { margin-top: 3.5cqw; padding-top: 3cqw; }
+      .roles .row {
+        grid-template-columns: 19cqw 1fr;
+        gap: 3cqw;
+        padding: 3.2cqw 0;
+        font-size: 4.25cqw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide">
+      <header>
+        <p class="brand">AI Watcher · 中期答辩</p>
+        <h1>智能体开发环境与分工</h1>
+      </header>
+      <div class="columns">
+        <section class="environment" aria-labelledby="environment">
+          <h2 id="environment">开发环境</h2>
+          <dl>
+            <div class="row">
+              <dt>Harness</dt>
+              <dd><span>codex</span> <span>deepseek-harness</span></dd>
+            </div>
+            <div class="row">
+              <dt>模型</dt>
+              <dd><span>gpt-6.2</span> <span>deepseek-v4.1-flash</span></dd>
+            </div>
+          </dl>
+        </section>
+        <section class="roles" aria-labelledby="roles">
+          <h2 id="roles">团队分工</h2>
+          <dl>
+            <div class="row"><dt>刘正扬</dt><dd>事实核验·网络搜索Agent</dd></div>
+            <div class="row"><dt>曾弘远</dt><dd>画像分析</dd></div>
+            <div class="row"><dt>秦子宸</dt><dd>事实核验·专家Agent</dd></div>
+            <div class="row"><dt>吴秉宸</dt><dd>UI设计与用户体验评估</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

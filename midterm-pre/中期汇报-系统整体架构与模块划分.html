@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>系统整体架构与模块划分 · AI Watcher</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172136;
+      --muted: #415773;
+      --blue: #2550aa;
+      --edge: #c5d2e3;
+      --wire: #6983a8;
+      --canvas: #f6f8fa;
+      --pale: #e8f1ff;
+      --paper: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #e5ebf3;
+      color: var(--ink);
+      font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .frame { width: min(100vw, 177.7778vh); container-type: inline-size; }
+    .slide {
+      display: grid;
+      align-content: center;
+      gap: 4.25cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.2cqw 5cqw 4.3cqw;
+      border-top: .42cqw solid var(--blue);
+      background: var(--canvas);
+    }
+
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7cqw;
+      font-size: 1.26cqw;
+      font-weight: 690;
+    }
+    .brand::before {
+      content: "";
+      width: 1.08cqw;
+      height: .17cqw;
+      background: var(--blue);
+    }
+    h1 {
+      margin-top: 1.2cqw;
+      font-size: 4.08cqw;
+      line-height: 1.16;
+      letter-spacing: -.07cqw;
+    }
+
+    .diagram {
+      --row: 7.9cqw;
+      --gap: 1.5cqw;
+      --wire-width: max(1px, .12cqw);
+      --arrow: .5cqw;
+      display: grid;
+      grid-template-columns: 12.1cqw 3.1cqw 13.6cqw 3.1cqw 13.3cqw 4.3cqw 24.4cqw 4.3cqw 11.8cqw;
+      align-items: center;
+    }
+
+    .stage {
+      display: grid;
+      align-content: center;
+      gap: .8cqw;
+      min-height: 11.1cqw;
+      padding: 1.25cqw 1.1cqw 1.25cqw 1.3cqw;
+      border: 1px solid var(--edge);
+      border-top: .22cqw solid var(--blue);
+      border-radius: .42cqw;
+      background: var(--paper);
+    }
+    h2, h3 {
+      font-size: 1.69cqw;
+      line-height: 1.22;
+      font-weight: 720;
+    }
+    .stage h2 { white-space: nowrap; }
+    .stage ul {
+      display: grid;
+      gap: .29cqw;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 1.16cqw;
+      line-height: 1.35;
+    }
+    .drawer { background: var(--pale); }
+
+    .modules, .split, .join {
+      display: grid;
+      grid-template-rows: repeat(3, var(--row));
+      gap: var(--gap);
+    }
+    .module {
+      display: grid;
+      align-content: center;
+      gap: .68cqw;
+      padding: .9cqw 1.28cqw;
+      border: 1px solid var(--edge);
+      border-left: .22cqw solid var(--wire);
+      border-radius: .42cqw;
+      background: var(--paper);
+    }
+    .verify {
+      border-color: #b4c8e8;
+      border-left-color: var(--blue);
+      background: var(--pale);
+    }
+    .verify h3 { color: #21458e; }
+    .steps {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .28cqw;
+      padding: 0;
+      list-style: none;
+      font-size: 1.12cqw;
+      font-weight: 630;
+      line-height: 1.38;
+    }
+    .steps li { white-space: nowrap; }
+    .steps .step-arrow { color: var(--blue); }
+
+    .arrow, .split, .join { position: relative; color: var(--wire); }
+    .arrow::before, .arrow::after, .split::before, .split::after,
+    .join::before, .join::after, .branch::before, .branch::after {
+      content: "";
+      position: absolute;
+    }
+    .arrow::before, .split::before, .join::before, .branch::before {
+      top: 50%;
+      height: var(--wire-width);
+      background: currentColor;
+      transform: translateY(-50%);
+    }
+    .arrow::before { inset-inline: 0 var(--arrow); }
+    .arrow::after, .split .branch::after, .join .branch:nth-child(2)::after {
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      border-block: calc(var(--arrow) * .65) solid transparent;
+      border-left: var(--arrow) solid currentColor;
+    }
+    .split::before { left: 0; width: 50%; }
+    .join::before { left: 50%; right: var(--arrow); }
+    .split::after, .join::after {
+      top: calc(var(--row) / 2);
+      bottom: calc(var(--row) / 2);
+      left: 50%;
+      width: var(--wire-width);
+      background: currentColor;
+      transform: translateX(-50%);
+    }
+    .branch { position: relative; }
+    .split .branch::before { left: 50%; right: var(--arrow); }
+    .join .branch::before { left: 0; width: 50%; }
+
+    @media (max-width: 900px) and (orientation: portrait) {
+      .frame { width: min(100%, 600px); }
+      .slide {
+        aspect-ratio: auto;
+        gap: 28px;
+        padding: 30px 22px 36px;
+        border-top-width: 4px;
+      }
+      .brand { gap: 8px; font-size: 14px; }
+      .brand::before { width: 13px; height: 2px; }
+      h1 { margin-top: 12px; font-size: clamp(24px, 6cqw, 38px); }
+      h2, h3 { font-size: 21px; }
+      .diagram { grid-template-columns: minmax(0, 1fr); --wire-width: 2px; }
+      .stage, .module {
+        min-height: 0;
+        gap: 8px;
+        padding: 14px 16px;
+        border-radius: 6px;
+      }
+      .stage { border-top-width: 3px; }
+      .stage ul { gap: 3px; font-size: 16px; }
+      .modules { grid-template-rows: auto; gap: 8px; }
+      .module { border-left-width: 3px; }
+      .steps { gap: 4px; font-size: clamp(12px, 3.6cqw, 17px); }
+      .arrow, .split, .join { display: block; height: 24px; }
+      .split .branch, .join .branch { display: none; }
+      .arrow::before, .split::before, .join::before {
+        inset: 0 auto 7px 50%;
+        width: var(--wire-width);
+        height: auto;
+        transform: translateX(-50%);
+      }
+      .arrow::after, .split::after, .join::after {
+        inset: auto auto 0 50%;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border: 0;
+        border-inline: 4px solid transparent;
+        border-top: 7px solid currentColor;
+        background: none;
+      }
+    }
+
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      * { print-color-adjust: exact; }
+      .frame { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide">
+      <header>
+        <p class="brand">AI Watcher · 中期答辩</p>
+        <h1 id="title">系统整体架构与模块划分</h1>
+      </header>
+      <section class="diagram" aria-labelledby="title">
+        <section class="stage" aria-labelledby="source">
+          <h2 id="source">B 站网页</h2>
+          <ul role="list">
+            <li>已渲染的卡片</li>
+            <li>打开 / 播放 / 搜索</li>
+            <li>屏幕字幕</li>
+          </ul>
+        </section>
+        <span class="arrow" aria-hidden="true"></span>
+        <section class="stage" aria-labelledby="extension">
+          <h2 id="extension">Chrome 扩展</h2>
+          <ul role="list">
+            <li>内容脚本采集</li>
+            <li>扩展后台转发</li>
+          </ul>
+        </section>
+        <span class="arrow" aria-hidden="true"></span>
+        <section class="stage" aria-labelledby="service">
+          <h2 id="service">Node.js 服务</h2>
+          <ul role="list">
+            <li>本地 API</li>
+            <li>SQLite 存储</li>
+          </ul>
+        </section>
+        <div class="split" aria-hidden="true">
+          <span class="branch"></span><span class="branch"></span><span class="branch"></span>
+        </div>
+        <section class="modules" aria-label="功能模块">
+          <article class="module"><h3>推荐观察、浏览分析</h3></article>
+          <article class="module"><h3>信息补充&多专家视角</h3></article>
+          <article class="module verify">
+            <h3>事实核验</h3>
+            <ol class="steps" role="list" aria-label="事实核验流程">
+              <li>抽断言</li>
+              <li class="step-arrow" aria-hidden="true">→</li>
+              <li>检索来源</li>
+              <li class="step-arrow" aria-hidden="true">→</li>
+              <li>判断立场</li>
+              <li class="step-arrow" aria-hidden="true">→</li>
+              <li>规则聚合</li>
+            </ol>
+          </article>
+        </section>
+        <div class="join" aria-hidden="true">
+          <span class="branch"></span><span class="branch"></span><span class="branch"></span>
+        </div>
+        <section class="stage drawer" aria-labelledby="drawer">
+          <h2 id="drawer">抽屉展示</h2>
+          <ul role="list">
+            <li>B 站页内侧边栏</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

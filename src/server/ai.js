@@ -270,6 +270,7 @@ export function createAI(options = {}) {
   const cachePath = options.cachePath ?? null;
   const cache = loadCache(cachePath);
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
+  const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(MAX_CONCURRENCY);
   // key 只影响 mode，绝不出现在任何返回/log 里。
@@ -302,6 +303,7 @@ export function createAI(options = {}) {
       requestOptions.signal?.throwIfAborted();
       try {
         requestOptions.onRequest?.();
+        usage.http_attempts += 1;
         const response = await fetchImpl(BASE_URL, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
@@ -317,6 +319,14 @@ export function createAI(options = {}) {
           break; // 4xx 重试无意义
         }
         const payload = await response.json();
+        // 即使模型正文无法解析，服务商已经报告的用量也应计入。
+        const { prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens } = payload?.usage ?? {};
+        if ([prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens].every((n) => Number.isSafeInteger(n) && n >= 0)) {
+          usage.metered_responses += 1;
+          usage.prompt_cache_hit_tokens += prompt_cache_hit_tokens;
+          usage.prompt_cache_miss_tokens += prompt_cache_miss_tokens;
+          usage.completion_tokens += completion_tokens;
+        }
         const content = payload?.choices?.[0]?.message?.content ?? "";
         return parseJsonObject(content);
       } catch (error) {
@@ -710,6 +720,7 @@ export function createAI(options = {}) {
     // 参数仍由本文件统一控制：model / temperature 0 / json_object / 超时 / 重试。
     rawChat: callChat,
     stats: () => ({ ...counters }),
+    usageStats: () => ({ ...usage }),
     cacheSize: () => cache.size,
   };
 }

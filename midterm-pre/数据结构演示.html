@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三个结构，托住一条确定性链路 · AI Watcher</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172136;
+  --muted: #4e5d71;
+  --faint: #6b7c91;
+  --rule: #c8d5e5;
+  --line: #d8e2ef;
+  --blue: #2550aa;
+  --blue-deep: #1d3f87;
+  --blue-soft: #9dbdf0;
+  --pale: #eef5ff;
+  --pale-strong: #e4efff;
+  --canvas: #f6f8fa;
+  --surface: #ffffff;
+  --amber: #9a6700;
+  --amber-soft: #fff3d6;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #e5ebf3;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.frame {
+  width: min(100vw, 177.7778vh);
+  container-type: inline-size;
+}
+.slide {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 3.6cqw 5.2cqw 0;
+  background: var(--canvas);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .36cqw;
+  background: var(--blue);
+}
+h1, h2, h3, p, ul, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+code, .mono {
+  font-family: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .7cqw;
+  font-size: 1.06cqw;
+  font-weight: 680;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.brand::before {
+  content: "";
+  width: 1.05cqw;
+  height: .16cqw;
+  background: var(--blue);
+}
+h1 {
+  margin-top: .82cqw;
+  font-size: 3.05cqw;
+  line-height: 1.12;
+  letter-spacing: -.055cqw;
+  font-weight: 760;
+}
+.sub {
+  margin-top: .58cqw;
+  color: var(--muted);
+  font-size: 1.32cqw;
+  line-height: 1.4;
+}
+.sub b { color: var(--blue-deep); font-weight: 680; }
+
+.cards {
+  min-height: 0;
+  margin-top: 2.1cqw;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35cqw;
+}
+.card {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 13.5cqw minmax(0, 1fr) auto;
+  gap: 1.05cqw;
+  padding: 1.35cqw 1.4cqw 1.15cqw;
+  background: var(--surface);
+  border: .07cqw solid var(--line);
+  border-top: .28cqw solid var(--blue);
+  border-radius: 0 0 .28cqw .28cqw;
+  overflow: hidden;
+}
+.card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75cqw;
+}
+.num {
+  font-size: 2.05cqw;
+  line-height: .95;
+  font-weight: 770;
+  color: var(--blue);
+  letter-spacing: -.08cqw;
+  font-variant-numeric: tabular-nums;
+}
+.card h2 {
+  font-size: 1.46cqw;
+  line-height: 1.18;
+  letter-spacing: -.025cqw;
+  font-weight: 735;
+}
+.card h2 .plus { color: var(--blue); font-weight: 600; }
+.kicker {
+  margin-top: .28cqw;
+  color: var(--faint);
+  font-size: .96cqw;
+  line-height: 1.35;
+}
+.chip {
+  padding: .2cqw .48cqw;
+  border: .07cqw solid #b9cce9;
+  border-radius: .18cqw;
+  background: var(--pale);
+  color: var(--blue-deep);
+  font-size: .84cqw;
+  line-height: 1.25;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.visual {
+  min-height: 0;
+  height: 13.5cqw;
+  padding: 1.05cqw 1.1cqw .9cqw;
+  background: #fafcff;
+  border: .07cqw solid #dde7f3;
+  border-radius: .22cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.viz-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: .6cqw;
+  margin-top: .55cqw;
+  color: var(--faint);
+  font-size: .78cqw;
+  line-height: 1.3;
+}
+.viz-caption code { font-size: .78cqw; color: #38527a; }
+
+/* 01 ring + counts */
+.ring-figure {
+  display: grid;
+  grid-template-columns: 10.2cqw minmax(0, 1fr);
+  gap: 1.1cqw;
+  align-items: center;
+}
+.ring {
+  position: relative;
+  width: 10.2cqw;
+  height: 10.2cqw;
+}
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 1.35cqw;
+  border: .06cqw dashed #b9cce9;
+  border-radius: 50%;
+}
+.ring-core {
+  position: absolute;
+  inset: 3.55cqw;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--pale);
+  border: .07cqw solid #cfe0f8;
+  border-radius: 50%;
+}
+.ring-core b {
+  display: block;
+  color: var(--blue-deep);
+  font-size: 1.42cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ring-core span {
+  display: block;
+  margin-top: .18cqw;
+  color: var(--faint);
+  font-size: .68cqw;
+  line-height: 1;
+}
+.ring-cell {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.72cqw;
+  height: 1.72cqw;
+  display: grid;
+  place-items: center;
+  border-radius: .26cqw;
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 45deg)) translateY(-3.98cqw) rotate(calc(var(--i) * -45deg));
+  font-size: .62cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: #dbe9fc;
+  border: .06cqw solid #a9c5ec;
+  color: #2c4d7e;
+}
+.ring-cell.filled { background: #c4daf8; border-color: #8fb4e8; color: #1d3f87; }
+.ring-cell.empty { background: transparent; border-style: dashed; color: #9aabc0; }
+.ring-cell.head {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  font-weight: 750;
+  box-shadow: 0 0 0 .22cqw rgba(37, 80, 170, .14);
+}
+.ring-cell.head::after {
+  content: "H";
+  position: absolute;
+  top: -.62cqw;
+  right: -.25cqw;
+  min-width: .75cqw;
+  height: .75cqw;
+  padding: 0 .15cqw;
+  display: grid;
+  place-items: center;
+  border-radius: .12cqw;
+  background: var(--blue-deep);
+  color: #fff;
+  font-size: .48cqw;
+  font-weight: 700;
+}
+.counts {
+  min-width: 0;
+  border-top: .07cqw solid var(--rule);
+  border-bottom: .07cqw solid var(--rule);
+}
+.count-head, .count-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5cqw;
+  align-items: center;
+}
+.count-head {
+  padding: .32cqw 0 .28cqw;
+  color: var(--faint);
+  font-size: .68cqw;
+}
+.count-row {
+  padding: .28cqw 0;
+  border-top: .06cqw solid #e6edf6;
+  font-size: .8cqw;
+}
+.count-row code { color: #38527a; }
+.count-row b { color: var(--blue-deep); font-weight: 720; font-variant-numeric: tabular-nums; }
+.count-note {
+  padding-top: .38cqw;
+  color: var(--faint);
+  font-size: .66cqw;
+  text-align: right;
+}
+
+/* 02 fifo */
+.fifo-figure { display: grid; gap: .65cqw; }
+.fifo-row {
+  display: grid;
+  grid-template-columns: 3.8cqw minmax(0, 1fr) auto;
+  gap: .55cqw;
+  align-items: center;
+}
+.lane {
+  color: var(--faint);
+  font-size: .68cqw;
+  line-height: 1.2;
+}
+.lane b {
+  display: block;
+  color: #38527a;
+  font-size: .76cqw;
+  font-weight: 650;
+}
+.jobs { display: flex; gap: .34cqw; min-width: 0; }
+.job {
+  flex: 1;
+  min-width: 0;
+  height: 1.55cqw;
+  display: grid;
+  place-items: center;
+  background: #e8f0fb;
+  border: .06cqw solid #b9cce9;
+  border-radius: .16cqw;
+  color: #38527a;
+  font-size: .66cqw;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.job.live {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.job.idle {
+  background: transparent;
+  border-style: dashed;
+  color: #9aabc0;
+}
+.arrow {
+  color: var(--blue);
+  font-size: .8cqw;
+  line-height: 1;
+}
+.done {
+  color: var(--blue-deep);
+  font-size: .68cqw;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.fifo-note {
+  margin-top: .1cqw;
+  padding-top: .55cqw;
+  border-top: .06cqw solid #e6edf6;
+  color: var(--faint);
+  font-size: .72cqw;
+  line-height: 1.35;
+  display: flex;
+  justify-content: space-between;
+  gap: .4cqw;
+}
+.fifo-note code { color: #38527a; font-size: .72cqw; }
+
+/* 03 intervals */
+.interval-figure { display: grid; gap: .42cqw; }
+.iv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5cqw;
+  color: #38527a;
+  font-size: .72cqw;
+  font-weight: 650;
+}
+.iv-head .algo {
+  color: var(--faint);
+  font-size: .64cqw;
+  font-weight: 500;
+  font-family: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+}
+.track {
+  position: relative;
+  width: 100%;
+  background: #eef3f9;
+  border-radius: .12cqw;
+}
+.track.raw { height: 4.25cqw; }
+.track.merged { height: 2.15cqw; }
+.bar {
+  position: absolute;
+  height: .82cqw;
+  border-radius: .13cqw;
+  background: var(--blue-soft);
+}
+.track.raw .bar:nth-child(1) { top: .25cqw; }
+.track.raw .bar:nth-child(2) { top: 1.22cqw; }
+.track.raw .bar:nth-child(3) { top: 2.19cqw; }
+.track.raw .bar:nth-child(4) { top: 3.16cqw; }
+.track.merged .bar {
+  top: .4cqw;
+  height: 1.35cqw;
+  background: var(--blue);
+}
+.track .gap {
+  position: absolute;
+  top: .4cqw;
+  height: 1.35cqw;
+  display: grid;
+  place-items: center;
+  border: .06cqw dashed #d6a83e;
+  border-radius: .13cqw;
+  background: repeating-linear-gradient(135deg, #fff7e3 0, #fff7e3 .3cqw, #ffefc9 .3cqw, #ffefc9 .6cqw);
+  color: var(--amber);
+  font-size: .58cqw;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--faint);
+  font-size: .62cqw;
+  font-variant-numeric: tabular-nums;
+}
+.iv-legend {
+  display: flex;
+  gap: .7cqw;
+  padding-top: .32cqw;
+  border-top: .06cqw solid #e6edf6;
+  color: var(--faint);
+  font-size: .66cqw;
+  line-height: 1.3;
+}
+.iv-legend span { display: flex; align-items: center; gap: .25cqw; }
+.swatch { width: .5cqw; height: .5cqw; border-radius: .08cqw; background: var(--blue); }
+.swatch.gap { border: .06cqw dashed #d6a83e; background: #fff3d6; }
+
+.copy {
+  min-height: 0;
+  display: grid;
+  gap: .72cqw;
+  align-content: start;
+}
+.block h3 {
+  color: var(--blue-deep);
+  font-size: .8cqw;
+  line-height: 1.2;
+  font-weight: 720;
+  letter-spacing: .02em;
+}
+.where {
+  margin-top: .38cqw;
+  display: grid;
+  gap: .25cqw;
+}
+.where li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5cqw;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: .88cqw;
+  line-height: 1.35;
+}
+.where code {
+  min-width: 0;
+  color: #2c4d7e;
+  font-size: .84cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.where span { color: var(--faint); font-size: .76cqw; white-space: nowrap; }
+.why p {
+  margin-top: .36cqw;
+  color: var(--muted);
+  font-size: .92cqw;
+  line-height: 1.46;
+}
+.why p b { color: var(--ink); font-weight: 680; white-space: nowrap; }
+.boundary {
+  margin-top: .1cqw;
+  color: var(--faint);
+  font-size: .80cqw;
+  line-height: 1.4;
+}
+.boundary b { color: var(--blue-deep); font-weight: 700; }
+.card-foot {
+  padding-top: .55cqw;
+  border-top: .07cqw solid var(--rule);
+  color: var(--faint);
+  font-size: .78cqw;
+  line-height: 1.35;
+}
+.card-foot .ok { color: var(--blue); font-weight: 800; }
+
+footer {
+  margin-top: 1.1cqw;
+  padding: .72cqw 0 1.05cqw;
+  border-top: .07cqw solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2cqw;
+  color: var(--muted);
+  font-size: .86cqw;
+  line-height: 1.4;
+}
+footer b { color: var(--ink); font-weight: 650; }
+footer .right { text-align: right; color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+  </style>
+</head>
+<body>
+<div class="frame">
+  <main class="slide">
+    <header>
+      <p class="brand">AI Watcher · 中期答辩 · 数据结构</p>
+      <h1>三个结构，托住一条确定性链路</h1>
+      <p class="sub">Agent 负责读文字、写理由；<b>窗口、排队、覆盖率</b>由代码里的数据结构决定。</p>
+    </header>
+
+    <section class="cards" aria-label="三个实际使用的数据结构">
+
+      <article class="card" aria-labelledby="s1">
+        <div class="card-head">
+          <span class="num">01</span>
+          <div>
+            <h2 id="s1">循环队列 <span class="plus">+</span> 哈希计数表</h2>
+            <p class="kicker">7 天曝光窗口 · <code>RingWindow</code></p>
+          </div>
+          <span class="chip">均摊 O(1) / 条</span>
+        </div>
+
+        <div class="visual">
+          <div class="ring-figure">
+            <div class="ring" aria-hidden="true">
+              <span class="ring-cell filled" style="--i:0">01</span>
+              <span class="ring-cell filled" style="--i:1">02</span>
+              <span class="ring-cell filled head" style="--i:2">03</span>
+              <span class="ring-cell filled" style="--i:3">04</span>
+              <span class="ring-cell filled" style="--i:4">05</span>
+              <span class="ring-cell filled" style="--i:5">06</span>
+              <span class="ring-cell empty" style="--i:6">07</span>
+              <span class="ring-cell empty" style="--i:7">08</span>
+              <div class="ring-core"><b>6 / 8</b><span>窗口内</span></div>
+            </div>
+            <div class="counts" aria-label="窗口内三类计数共用一张哈希表">
+              <div class="count-head"><span>计数键</span><span>累计</span></div>
+              <div class="count-row"><code>tw:tech</code><b>0.42</b></div>
+              <div class="count-row"><code>tc:tech</code><b>3</b></div>
+              <div class="count-row"><code>src:UP</code><b>2</b></div>
+              <div class="count-note">push +w · evict −w</div>
+            </div>
+          </div>
+          <div class="viz-caption"><span><code>head + i mod 8</code></span><span>H = 队首 · 满则翻倍</span></div>
+        </div>
+
+        <div class="copy">
+          <section class="block">
+            <h3>用在哪</h3>
+            <ul class="where">
+              <li><code>src/core/ring.js</code><span>RingWindow</span></li>
+              <li><code>src/core/analyze.js</code><span>collectWindow</span></li>
+              <li><code>src/core/constants.js</code><span>COUNTER_PREFIX</span></li>
+            </ul>
+          </section>
+          <section class="block why">
+            <h3>为什么</h3>
+            <p>窗口要按时间淘汰。入窗 +w、出窗 −w，<b>主题 / 来源计数</b>随记录进出增量维护；一张表同时管权重、次数、来源。</p>
+          </section>
+          <p class="boundary"><b>边界</b> 窗口外记录不入计数；容量满时翻倍，不预分配 7 天全量。</p>
+        </div>
+
+
+        <div class="card-foot"><span class="ok">✓</span> 10⁴ 条随机操作 · 与朴素重扫逐步一致</div>
+      </article>
+
+      <article class="card" aria-labelledby="s2">
+        <div class="card-head">
+          <span class="num">02</span>
+          <div>
+            <h2 id="s2">FIFO 队列</h2>
+            <p class="kicker">AI 并发 · 打标批处理 · 离线重试</p>
+          </div>
+          <span class="chip">并发 2</span>
+        </div>
+
+        <div class="visual">
+          <div class="fifo-figure" aria-label="等待队列按先到先服务进入两个并发槽">
+            <div class="fifo-row">
+              <span class="lane"><b>queued</b>等待</span>
+              <div class="jobs">
+                <span class="job">01</span>
+                <span class="job">02</span>
+                <span class="job">03</span>
+                <span class="job">04</span>
+                <span class="job">05</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+            <div class="fifo-row">
+              <span class="lane"><b>inflight</b>在飞</span>
+              <div class="jobs">
+                <span class="job live">01</span>
+                <span class="job live">02</span>
+                <span class="job idle">空</span>
+              </div>
+              <span class="done">→ done</span>
+            </div>
+            <div class="fifo-note"><span>先到先服务 · 不插队</span><span><code>shift()</code> 出队</span></div>
+          </div>
+        </div>
+
+        <div class="copy">
+          <section class="block">
+            <h3>用在哪</h3>
+            <ul class="where">
+              <li><code>src/server/ai.js</code><span>createLimiter</span></li>
+              <li><code>src/server/labeler.js</code><span>queued / inflight</span></li>
+              <li><code>extension/background.js</code><span>issueQueue</span></li>
+            </ul>
+          </section>
+          <section class="block why">
+            <h3>为什么</h3>
+            <p>上游有速率和预算限制。<b>FIFO 先到先处理</b>，计数器把并发压在 2；queued 与 inflight 分开记，才说得清还有多少没标。</p>
+          </section>
+          <p class="boundary"><b>边界</b> 出队 shift() 是 O(n)；等待队列很短，没有硬做成 O(1)。</p>
+        </div>
+
+
+        <div class="card-foot"><span class="ok">✓</span> 并发 2 · 打标批 8 · 离线上限 100</div>
+      </article>
+
+      <article class="card" aria-labelledby="s3">
+        <div class="card-head">
+          <span class="num">03</span>
+          <div>
+            <h2 id="s3">区间合并</h2>
+            <p class="kicker">观看覆盖 · 跳过区间</p>
+          </div>
+          <span class="chip">O(m log m)</span>
+        </div>
+
+        <div class="visual">
+          <div class="interval-figure" aria-label="四条原始观看区间合并为两段并留下一个跳过区间">
+            <div class="iv-head"><span>原始区间</span><span class="algo">sort by start</span></div>
+            <div class="track raw" aria-hidden="true">
+              <span class="bar" style="left:0%; width:20%"></span>
+              <span class="bar" style="left:13.3%; width:30%"></span>
+              <span class="bar" style="left:60%; width:13.3%"></span>
+              <span class="bar" style="left:70%; width:26.7%"></span>
+            </div>
+            <div class="iv-head"><span>合并后</span><span class="algo">sweep → union</span></div>
+            <div class="track merged" aria-hidden="true">
+              <span class="bar" style="left:0%; width:43.3%"></span>
+              <span class="bar" style="left:60%; width:36.7%"></span>
+              <span class="gap" style="left:43.3%; width:16.7%">10s</span>
+            </div>
+            <div class="axis" aria-hidden="true"><span>0s</span><span>15</span><span>30</span><span>45</span><span>60</span></div>
+            <div class="iv-legend"><span><i class="swatch"></i>重叠 / 相邻 ≤1.5s 合并</span><span><i class="swatch gap"></i>空白 = 跳过</span></div>
+          </div>
+        </div>
+
+        <div class="copy">
+          <section class="block">
+            <h3>用在哪</h3>
+            <ul class="where">
+              <li><code>src/core/coverage.js</code><span>mergeIntervals</span></li>
+              <li><code>src/server/app.js</code><span>入库合并</span></li>
+              <li><code>src/server/verifier.js</code><span>coverageRatio / gaps</span></li>
+            </ul>
+          </section>
+          <section class="block why">
+            <h3>为什么</h3>
+            <p>回看、拖动、重复播放会产生重叠区间。<b>先合并成并集</b>，才能算看过多少、漏了哪段；200 段规模，排序 + 扫描足够。</p>
+          </section>
+          <p class="boundary"><b>边界</b> 非法区间直接丢弃；合并后超过 200 段按上限截断。</p>
+        </div>
+
+
+        <div class="card-foot"><span class="ok">✓</span> 重叠、相邻、非法输入均有单测</div>
+      </article>
+
+    </section>
+
+    <footer>
+      <span>复杂度与行号见 <b>midterm-pre/数据结构清单.md</b> · 图示为结构示意，非真实统计</span>
+      <span class="right">AI 只写理由 · 不改顺序 · 不新增链接 · 不越白名单</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

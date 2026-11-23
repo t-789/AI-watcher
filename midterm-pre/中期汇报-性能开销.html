@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>核验耗时与扩展开销 · AI Watcher</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172136;
+  --muted: #465b76;
+  --rule: #c8d5e5;
+  --blue: #2550aa;
+  --pale: #e8f1ff;
+  --canvas: #f6f8fa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #e5ebf3;
+  font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+}
+.frame { width: min(100vw, 177.7778vh); container-type: inline-size; }
+.slide {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 4.35cqw 5.7cqw 0;
+  background: var(--canvas);
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .42cqw;
+  background: var(--blue);
+}
+h1, h2, p, figure { margin: 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .7cqw;
+  font-size: 1.26cqw;
+  font-weight: 690;
+}
+.brand::before { content: ""; width: 1.08cqw; height: .17cqw; background: var(--blue); }
+h1 { margin-top: 1.2cqw; font-size: 4.08cqw; line-height: 1.12; letter-spacing: -.07cqw; }
+.sub { margin-top: .9cqw; color: var(--muted); font-size: 1.62cqw; }
+.content {
+  display: grid;
+  grid-template-columns: 2fr 2.68fr;
+  gap: 3.85cqw;
+  margin-top: 3cqw;
+  align-items: start;
+}
+.hero {
+  background: var(--pale);
+  border-top: .27cqw solid var(--blue);
+  padding: 2.05cqw 2.25cqw;
+  min-height: 25.5cqw;
+}
+.hero h2, .detail h2 { font-size: 1.85cqw; line-height: 1.2; }
+.hero h2 { color: #274672; }
+.number, td:nth-child(n+2), .benchmark-range { font-variant-numeric: tabular-nums; }
+.main-number {
+  display: block;
+  margin-top: .82cqw;
+  white-space: nowrap;
+  font-size: 5.2cqw;
+  line-height: 1.06;
+  letter-spacing: -.24cqw;
+  color: #1e4496;
+  font-weight: 760;
+}
+.main-number .unit { font-size: 2.18cqw; letter-spacing: 0; }
+.hero-note { margin-top: .85cqw; color: var(--muted); font-size: 1.42cqw; line-height: 1.38; }
+.detail { padding-top: .35cqw; }
+table { margin-top: 1.32cqw; border-collapse: collapse; width: 100%; font-size: 1.36cqw; }
+th, td { border-bottom: .07cqw solid var(--rule); padding: .85cqw 0; white-space: nowrap; text-align: right; font-weight: 510; }
+th { font-size: 1.19cqw; color: var(--muted); font-weight: 650; padding-top: .38cqw; padding-bottom: .62cqw; }
+th:first-child, td:first-child { text-align: left; }
+td:last-child { font-weight: 710; }
+footer {
+  position: absolute;
+  left: 5.7cqw;
+  right: 5.7cqw;
+  bottom: 3.3cqw;
+  padding-top: .92cqw;
+  border-top: .07cqw solid var(--rule);
+  font-size: 1.13cqw;
+  line-height: 1.48;
+  color: var(--muted);
+}
+footer a { text-decoration: none; color: #284f93; }
+.cost-split { margin-top: 2.25cqw; }
+.stack { height: .68cqw; display: flex; gap: .18cqw; }
+.stack span { background: #6c98eb; flex: 24.9; }
+.stack span:last-child { background: var(--blue); flex: 75.1; }
+.cost-split figcaption { display: flex; justify-content: space-between; gap: .4cqw; margin-top: .62cqw; font-size: 1.04cqw; color: #25426d; }
+.timeline { margin-top: 2.43cqw; position: relative; padding-top: .72cqw; }
+.track { position: relative; background: #b9ceee; height: .18cqw; }
+.measured { position: absolute; left: 13.2%; width: 75.6%; height: 100%; background: #2550aa; }
+.measured::before, .measured::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: .7cqw;
+  width: .14cqw;
+  background: #2550aa;
+  transform: translate(-50%, -50%);
+}
+.measured::after { left: 100%; }
+.midpoint { position: absolute; left: 44.5%; top: 50%; width: .72cqw; height: .72cqw; background: #1e4496; border-radius: 50%; transform: translate(-50%, -50%); }
+.timeline figcaption { margin-top: .64cqw; display: flex; justify-content: space-between; color: #365580; font-size: 1.13cqw; }
+.benchmark-intro { margin-top: .64cqw; color: var(--muted); font-size: 1.33cqw; }
+.metrics { margin: 1.28cqw 0 0; border-top: .07cqw solid var(--rule); }
+.metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25cqw;
+  padding: 1.16cqw 0;
+  border-bottom: .07cqw solid var(--rule);
+}
+.metric dt { font-size: 1.53cqw; font-weight: 670; }
+.metric dt span { display: block; margin-top: .32cqw; font-size: 1.14cqw; font-weight: 500; color: var(--muted); }
+.metric dd { margin: 0; color: #1e4496; font-size: 2.96cqw; line-height: 1.16; letter-spacing: -.1cqw; font-weight: 750; white-space: nowrap; }
+.metric dd small { font-size: 1.43cqw; letter-spacing: 0; }
+.detail-note { margin-top: 1.2cqw; font-size: 1.18cqw; line-height: 1.4; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <main class="slide">
+    <header>
+      <p class="brand">AI Watcher · 中期答辩</p>
+      <h1>核验耗时与扩展开销</h1>
+      <p class="sub">14 轮后端核验与 5 组浏览器对照 · 2026 年 11 月 23 日</p>
+    </header>
+    <div class="content">
+      <section class="hero" aria-labelledby="latency">
+        <h2 id="latency">后端核验耗时中位数</h2>
+        <strong class="main-number number">4.45 <span class="unit">秒</span></strong>
+        <p class="hero-note">14 段合成口播 · 真实 DeepSeek 与博查<br>单轮耗时范围 1.32–8.88 秒</p>
+        <figure class="timeline" aria-label="在 0 到 10 秒的刻度上，最短 1.32 秒，中位数 4.45 秒，最长 8.88 秒">
+          <div class="track" aria-hidden="true"><span class="measured"></span><span class="midpoint"></span></div>
+          <figcaption aria-hidden="true"><span>0</span><span>10 秒</span></figcaption>
+        </figure>
+      </section>
+      <section class="detail" aria-labelledby="resources">
+        <h2 id="resources">扩展在推荐页上的增量开销</h2>
+        <p class="benchmark-intro">固定合成页从 40 张卡片加载至 120 张，每轮约 4.93 秒。</p>
+        <dl class="metrics">
+          <div class="metric">
+            <dt>页面主线程 CPU 时间<span class="benchmark-range">5 组范围 +14.0–28.0 毫秒</span></dt>
+            <dd class="number">+19.1 <small>毫秒</small></dd>
+          </div>
+          <div class="metric">
+            <dt>垃圾回收后的页面 JS 堆<span class="benchmark-range">5 组范围 +0.70–0.78 MiB</span></dt>
+            <dd class="number">+0.72 <small>MiB</small></dd>
+          </div>
+        </dl>
+        <p class="detail-note">粗体为 5 组有无扩展配对差值的中位数，使用 Chrome 158 的计数器。</p>
+      </section>
+    </div>
+    <footer>核验耗时从后端启动核验计至轮次结束。资源指标覆盖页面主线程与 JS 堆，测试环境为 macOS arm64。<br>数据来源 · <a href="事实核验中期测试数据.md">事实核验中期测试数据</a></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>事实核验：比对 · 分级 · 定档 · AI Watcher</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172136;
+      --muted: #465b76;
+      --blue: #2550aa;
+      --edge: #c8d5e5;
+      --hair: #dbe3ee;
+      --canvas: #f6f8fa;
+      --amber: #7a4e00;
+      --amber-bg: #f4e8cf;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #e5ebf3;
+      color: var(--ink);
+      font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .frame { width: min(100vw, 177.7778vh); container-type: inline-size; }
+    .slide {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 1.9cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3cqw 5.4cqw 2.6cqw;
+      background: var(--canvas);
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: .42cqw;
+      background: var(--blue);
+    }
+
+    h1, h2, h3, p, ul, ol, li { margin: 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7cqw;
+      font-size: 1.24cqw;
+      font-weight: 690;
+    }
+    .brand::before { content: ""; width: 1.08cqw; height: .17cqw; background: var(--blue); }
+    h1 {
+      margin-top: .9cqw;
+      font-size: 3.5cqw;
+      line-height: 1.12;
+      letter-spacing: -.06cqw;
+    }
+    .sub {
+      margin-top: .62cqw;
+      color: var(--muted);
+      font-size: 1.3cqw;
+      line-height: 1.4;
+    }
+    .sub b { color: var(--ink); font-weight: 690; }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.06fr;
+      min-height: 0;
+    }
+    .col { min-width: 0; padding: 0 1.95cqw; }
+    .col:first-child { padding-left: 0; }
+    .col:last-child { padding-right: 0; }
+    .col + .col { border-left: 1px solid var(--hair); }
+
+    .col-head { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: .68cqw; }
+    .idx {
+      font-family: var(--mono);
+      font-size: .98cqw;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    h2 { font-size: 1.82cqw; line-height: 1.2; font-weight: 730; }
+    .col-note { grid-column: 2; margin-top: .3cqw; color: var(--muted); font-size: 1.04cqw; line-height: 1.38; }
+
+    /* ---- 01 比对 ---- */
+    .layers { margin-top: .85cqw; padding: 0; list-style: none; }
+    .layer {
+      display: grid;
+      grid-template-columns: 2.3cqw minmax(0, 1fr);
+      column-gap: .62cqw;
+      padding: .72cqw 0;
+      border-top: 1px solid var(--hair);
+    }
+    .layer:first-child { border-top: 1px solid var(--edge); }
+    .layer .n {
+      font-family: var(--mono);
+      font-size: .98cqw;
+      font-weight: 700;
+      color: var(--blue);
+      padding-top: .12cqw;
+    }
+    .layer h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .6cqw;
+      font-size: 1.18cqw;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .layer h3 .fail {
+      flex: none;
+      font-size: .92cqw;
+      font-weight: 600;
+      color: #6b5a3a;
+    }
+    .layer p { margin-top: .2cqw; color: var(--muted); font-size: 1.04cqw; line-height: 1.42; }
+
+    /* ---- 02 分级 ---- */
+    .tiers { margin-top: .85cqw; }
+    .tier {
+      display: grid;
+      grid-template-columns: 1.95cqw minmax(0, 1fr);
+      column-gap: .72cqw;
+      padding: .66cqw 0;
+      border-top: 1px solid var(--hair);
+    }
+    .tier:first-child { border-top: 1px solid var(--edge); }
+    .tno {
+      display: grid;
+      place-items: center;
+      width: 1.95cqw;
+      height: 1.95cqw;
+      border-radius: .24cqw;
+      font-family: var(--mono);
+      font-size: 1cqw;
+      font-weight: 700;
+      color: #fff;
+    }
+    .t1 .tno { background: #2550aa; }
+    .t2 .tno { background: #4b76c4; }
+    .t3 .tno { background: #91abd0; }
+    .t3 .tno, .t4 .tno { color: #10203a; }
+    .t4 .tno { background: #d5dfea; }
+    .tier h3 { font-size: 1.14cqw; line-height: 1.3; font-weight: 700; }
+    .tier p { margin-top: .12cqw; color: var(--muted); font-size: 1cqw; line-height: 1.38; }
+    .tier .use { color: var(--ink); }
+    .t4 .use { color: #5a6c84; }
+
+    .algo { margin-top: .9cqw; padding: 0; list-style: none; }
+    .algo li {
+      position: relative;
+      padding-left: 1.1cqw;
+      font-size: 1.02cqw;
+      line-height: 1.42;
+    }
+    .algo li + li { margin-top: .36cqw; }
+    .algo li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .56cqw;
+      width: .34cqw;
+      height: .34cqw;
+      background: var(--blue);
+    }
+    .mono { font-family: var(--mono); font-size: .94em; }
+
+    /* ---- 03 定档 ---- */
+    .counts {
+      margin-top: .72cqw;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .3cqw .7cqw;
+      font-size: 1.02cqw;
+      color: var(--muted);
+    }
+    .counts b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .verdicts { margin-top: .62cqw; padding: 0; list-style: none; }
+    .verdict {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: .6cqw;
+      row-gap: .16cqw;
+      padding: .74cqw 0 .72cqw .78cqw;
+      border-top: 1px solid var(--hair);
+      border-left: .2cqw solid var(--edge);
+    }
+    .verdict:first-child { border-top: 1px solid var(--edge); }
+    .verdict.v1 { border-left-color: #2550aa; }
+    .verdict.v2 { border-left-color: #7391bd; }
+    .verdict.v3 { border-left-color: #b9c7da; }
+    .verdict.v4 { border-left-color: #d5dfea; }
+    .verdict h3 { font-size: 1.14cqw; line-height: 1.3; font-weight: 700; }
+    .verdict h3 .code {
+      margin-left: .3cqw;
+      font-family: var(--mono);
+      font-size: .82em;
+      font-weight: 600;
+      color: #5a6c84;
+    }
+    .verdict p { grid-column: 1; color: var(--muted); font-size: 1cqw; line-height: 1.38; }
+    .verdict .tag {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      white-space: nowrap;
+      font-size: .96cqw;
+      color: #5a6c84;
+    }
+    .verdict.alert .tag {
+      padding: .14cqw .44cqw;
+      border-radius: .2cqw;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-weight: 650;
+    }
+    .reasons {
+      margin-top: .82cqw;
+      font-size: .98cqw;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .reasons b { color: var(--ink); }
+    .reasons .mono { font-size: .92em; }
+
+    /* ---- 页脚 ---- */
+    .foot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 1.6cqw;
+      padding-top: .78cqw;
+      border-top: 1px solid var(--edge);
+      color: var(--muted);
+      font-size: 1cqw;
+      line-height: 1.4;
+    }
+    .foot b { color: var(--ink); font-weight: 650; }
+    .foot .status { white-space: nowrap; color: #6b5a3a; }
+
+    @media (max-width: 900px) and (orientation: portrait) {
+      .frame { width: min(100%, 620px); }
+      .slide { aspect-ratio: auto; gap: 20px; padding: 24px 20px 28px; }
+      .slide::before { height: 4px; }
+      .brand { gap: 8px; font-size: 13px; }
+      .brand::before { width: 12px; height: 2px; }
+      h1 { font-size: clamp(26px, 7.4cqw, 34px); }
+      .sub { font-size: 15px; }
+      .cols { grid-template-columns: minmax(0, 1fr); }
+      .col { padding: 0; }
+      .col + .col { border-left: 0; border-top: 1px solid var(--hair); padding-top: 18px; margin-top: 18px; }
+      .idx, .layer .n, .tno, .layer h3 .fail, .verdict h3 .code, .counts .mono, .algo .mono, .reasons .mono { font-size: 13px; }
+      h2 { font-size: 21px; }
+      .col-note, .layer p, .tier p, .tier .use, .verdict p, .algo li, .counts, .reasons { font-size: 14px; }
+      .layer h3, .tier h3, .verdict h3 { font-size: 16px; }
+      .layer, .tier, .verdict { padding-top: 10px; padding-bottom: 10px; }
+      .tno { width: 26px; height: 26px; border-radius: 4px; }
+      .foot { grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: 13px; }
+      .foot .status { white-space: normal; }
+    }
+
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      * { print-color-adjust: exact; }
+      .frame { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide">
+      <header>
+        <p class="brand">AI Watcher · 中期答辩</p>
+        <h1>事实核验：怎么比、怎么分级、怎么定档</h1>
+        <p class="sub"><b>AI 只负责「读」，代码负责「判」</b>：模型抽断言、逐来源判立场；计票、档位与是否打扰，全部由确定性规则决定。</p>
+      </header>
+
+      <section class="cols" aria-label="事实核验的三段逻辑">
+        <section class="col" aria-labelledby="compare">
+          <div class="col-head">
+            <span class="idx">01</span>
+            <h2 id="compare">数据比对：一票过六层</h2>
+            <p class="col-note">一层不过就不计票；拿不准落「待补证」。</p>
+          </div>
+          <ol class="layers" role="list">
+            <li class="layer">
+              <span class="n">L1</span>
+              <div>
+                <h3>可核验性 <span class="fail">丢弃 / 待解析</span></h3>
+                <p>断言逐字出自输入；问句、修辞、私事不抽。</p>
+              </div>
+            </li>
+            <li class="layer">
+              <span class="n">L2</span>
+              <div>
+                <h3>引文 <span class="fail">不计票</span></h3>
+                <p>引文须是来源标题或摘要的逐字子串。</p>
+              </div>
+            </li>
+            <li class="layer">
+              <span class="n">L3</span>
+              <div>
+                <h3>对象 <span class="fail">对象对不上</span></h3>
+                <p>型号、版本不能换；同族另一款不算。</p>
+              </div>
+            </li>
+            <li class="layer">
+              <span class="n">L4</span>
+              <div>
+                <h3>条件 <span class="fail">条件冲突 / 缺条件</span></h3>
+                <p>地域、年份三分：出现、另一个、没写。</p>
+              </div>
+            </li>
+            <li class="layer">
+              <span class="n">L5</span>
+              <div>
+                <h3>指标与数值 <span class="fail">指标或数值不符</span></h3>
+                <p>指标、完整数字加单位逐项绑定；反驳要同年同指标。</p>
+              </div>
+            </li>
+            <li class="layer">
+              <span class="n">L6</span>
+              <div>
+                <h3>时点与排他 <span class="fail">只覆盖后来结果</span></h3>
+                <p>「正在 / 将要」≠「已完成」；首次须有对应说法。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="col" aria-labelledby="tier">
+          <div class="col-head">
+            <span class="idx">02</span>
+            <h2 id="tier">域名分级：四档</h2>
+            <p class="col-note">主机名最长后缀匹配；表外域名一律第 4 档。</p>
+          </div>
+          <div class="tiers">
+            <div class="tier t1">
+              <span class="tno">1</span>
+              <div>
+                <h3>官方 / 学术 / 统计 / 厂商自家产品页</h3>
+                <p><span class="mono">gov.cn · edu.cn · arxiv.org …</span></p>
+                <p class="use">可单独作为反驳依据之一</p>
+              </div>
+            </div>
+            <div class="tier t2">
+              <span class="tno">2</span>
+              <div>
+                <h3>主流媒体 / 百科</h3>
+                <p>新华网 · 人民网 · 澎湃 · 财新 · 维基 …</p>
+                <p class="use">需 ≥ 2 个独立来源</p>
+              </div>
+            </div>
+            <div class="tier t3">
+              <span class="tno">3</span>
+              <div>
+                <h3>门户 / 行业媒体</h3>
+                <p>新浪 · 搜狐 · 网易 · 腾讯 · IT之家 …</p>
+                <p class="use">仅辅助；反驳全在此档最高「部分有出入」</p>
+              </div>
+            </div>
+            <div class="tier t4">
+              <span class="tno">4</span>
+              <div>
+                <h3>自媒体 / 论坛 / 视频站 / 未知</h3>
+                <p>知乎 · B 站 · 微博 · 贴吧 · 公众号 …</p>
+                <p class="use">不判票，只作「相关链接」</p>
+              </div>
+            </div>
+          </div>
+          <ul class="algo" role="list">
+            <li>最长后缀优先：公众号 4 档，压过 <span class="mono">qq.com</span> 3 档。</li>
+            <li>厂商官网：讲自家产品算 1 档，讲别家降 3 档。</li>
+            <li>去重：同一注册域名只算 1 个来源。</li>
+            <li>相似度 ≥ 0.6 视为转载；取前 6 个送判断。</li>
+          </ul>
+        </section>
+
+        <section class="col" aria-labelledby="verdict">
+          <div class="col-head">
+            <span class="idx">03</span>
+            <h2 id="verdict">档位判断：按序命中</h2>
+            <p class="col-note">只数去重后第 1–3 档的来源：S 支持，C 反驳。</p>
+          </div>
+          <div class="counts">
+            <span>独立支持 <b>≥ 2</b></span>
+            <span>独立反驳 <b>≥ 2</b></span>
+            <span>反驳含 1–2 档</span>
+          </div>
+          <ol class="verdicts" role="list">
+            <li class="verdict v1 alert">
+              <h3>不一致 <span class="code">contradicted</span></h3>
+              <p>C ≥ 2 且 S = 0，且含第 1–2 档反驳。</p>
+              <span class="tag">主动提示</span>
+            </li>
+            <li class="verdict v2 alert">
+              <h3>部分有出入 <span class="code">partially_off</span></h3>
+              <p>C ≥ 1 且 S ≥ 1；或 C ≥ 2 全在第 3 档。</p>
+              <span class="tag">主动提示</span>
+            </li>
+            <li class="verdict v3">
+              <h3>一致 <span class="code">consistent</span></h3>
+              <p>S ≥ 2 且 C = 0，独立来源相互印证。</p>
+              <span class="tag">点开可见</span>
+            </li>
+            <li class="verdict v4">
+              <h3>待补证 <span class="code">undetermined</span></h3>
+              <p>其余：没搜到、只有 1 个来源、单一反驳。</p>
+              <span class="tag">点开可见</span>
+            </li>
+          </ol>
+          <p class="reasons"><b>原因码：</b><span class="mono">no_sources · only_low_tier ·<br>single_source · conflict_unclear</span><br><b>打扰：</b>只弹前两档，同视频 1 次、每天 ≤ 3 次。<br><b>口径：</b>没搜到 ≠ 错；单一反驳不下结论；档位 4 不投票。</p>
+        </section>
+      </section>
+
+      <footer class="foot">
+        <p><b>参数：</b>独立来源门槛 2 / 2 · 相似度 0.6 · 时效 365 天 · 每轮 ≤ 3 条断言 · 每条 ≤ 6 个来源 · 判断只用标题与摘要</p>
+        <p class="status">阈值、域名表与提示词规则待评测校准</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

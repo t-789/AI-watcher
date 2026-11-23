@@ -4,6 +4,12 @@
 
 正文即待测输入，**只含标题与字幕**。版本标签、参考出处、评分依据都留在原卡，不写进这里。
 
+## 耗时及费用评测
+
+- `node tools/benchmark-verify.mjs --check` 检查 14 份口播的格式和配对。
+- `node tools/benchmark-verify.mjs --live` 使用已有的 `DEEPSEEK_API_KEY` 和 `BOCHA_API_KEY` 环境变量。运行会产生 API 费用。脚本在隔离内存库中用正式核验逻辑逐份核验合成视频，关闭实验性正文补查。JSON 输出含逐轮耗时、用量和费用，适合重定向保存。
+- DeepSeek 按响应的 `usage` 汇总三类 token，应用缓存命中输入 0.02 元、未命中输入 1 元、输出 4 元每百万 token 的单价。博查按实际发出请求数和 3.6 元每千次估算。出现缺失 `usage` 的 HTTP 尝试或博查请求失败时，费用合计留空，可用服务商账单核对。
+
 ## 命名
 
 `F0x-<slug>-A.md` / `F0x-<slug>-B.md`，slug 与该卡文件名一致（如 `F01-C919-A.md`）。

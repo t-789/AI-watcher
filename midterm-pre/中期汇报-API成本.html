@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>事实核验的 API 成本 · AI Watcher</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172136;
+  --muted: #465b76;
+  --rule: #c8d5e5;
+  --blue: #2550aa;
+  --pale: #e8f1ff;
+  --canvas: #f6f8fa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #e5ebf3;
+  font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+}
+.frame { width: min(100vw, 177.7778vh); container-type: inline-size; }
+.slide {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 4.35cqw 5.7cqw 0;
+  background: var(--canvas);
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .42cqw;
+  background: var(--blue);
+}
+h1, h2, p, figure { margin: 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .7cqw;
+  font-size: 1.26cqw;
+  font-weight: 690;
+}
+.brand::before { content: ""; width: 1.08cqw; height: .17cqw; background: var(--blue); }
+h1 { margin-top: 1.2cqw; font-size: 4.08cqw; line-height: 1.12; letter-spacing: -.07cqw; }
+.sub { margin-top: .9cqw; color: var(--muted); font-size: 1.62cqw; }
+.content {
+  display: grid;
+  grid-template-columns: 2fr 2.68fr;
+  gap: 3.85cqw;
+  margin-top: 3cqw;
+  align-items: start;
+}
+.hero {
+  background: var(--pale);
+  border-top: .27cqw solid var(--blue);
+  padding: 2.05cqw 2.25cqw;
+  min-height: 25.5cqw;
+}
+.hero h2, .detail h2 { font-size: 1.85cqw; line-height: 1.2; }
+.hero h2 { color: #274672; }
+.number, td:nth-child(n+2), .benchmark-range { font-variant-numeric: tabular-nums; }
+.main-number {
+  display: block;
+  margin-top: .82cqw;
+  white-space: nowrap;
+  font-size: 5.2cqw;
+  line-height: 1.06;
+  letter-spacing: -.24cqw;
+  color: #1e4496;
+  font-weight: 760;
+}
+.main-number .unit { font-size: 2.18cqw; letter-spacing: 0; }
+.hero-note { margin-top: .85cqw; color: var(--muted); font-size: 1.42cqw; line-height: 1.38; }
+.detail { padding-top: .35cqw; }
+table { margin-top: 1.32cqw; border-collapse: collapse; width: 100%; font-size: 1.36cqw; }
+th, td { border-bottom: .07cqw solid var(--rule); padding: .85cqw 0; white-space: nowrap; text-align: right; font-weight: 510; }
+th { font-size: 1.19cqw; color: var(--muted); font-weight: 650; padding-top: .38cqw; padding-bottom: .62cqw; }
+th:first-child, td:first-child { text-align: left; }
+td:last-child { font-weight: 710; }
+footer {
+  position: absolute;
+  left: 5.7cqw;
+  right: 5.7cqw;
+  bottom: 3.3cqw;
+  padding-top: .92cqw;
+  border-top: .07cqw solid var(--rule);
+  font-size: 1.13cqw;
+  line-height: 1.48;
+  color: var(--muted);
+}
+footer a { text-decoration: none; color: #284f93; }
+.cost-split { margin-top: 2.25cqw; }
+.stack { height: .68cqw; display: flex; gap: .18cqw; }
+.stack span { background: #6c98eb; flex: 24.9; }
+.stack span:last-child { background: var(--blue); flex: 75.1; }
+.cost-split figcaption { display: flex; justify-content: space-between; gap: .4cqw; margin-top: .62cqw; font-size: 1.04cqw; color: #25426d; }
+.timeline { margin-top: 2.43cqw; position: relative; padding-top: .72cqw; }
+.track { position: relative; background: #b9ceee; height: .18cqw; }
+.measured { position: absolute; left: 13.2%; width: 75.6%; height: 100%; background: #2550aa; }
+.measured::before, .measured::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: .7cqw;
+  width: .14cqw;
+  background: #2550aa;
+  transform: translate(-50%, -50%);
+}
+.measured::after { left: 100%; }
+.midpoint { position: absolute; left: 44.5%; top: 50%; width: .72cqw; height: .72cqw; background: #1e4496; border-radius: 50%; transform: translate(-50%, -50%); }
+.timeline figcaption { margin-top: .64cqw; display: flex; justify-content: space-between; color: #365580; font-size: 1.13cqw; }
+.benchmark-intro { margin-top: .64cqw; color: var(--muted); font-size: 1.33cqw; }
+.metrics { margin: 1.28cqw 0 0; border-top: .07cqw solid var(--rule); }
+.metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25cqw;
+  padding: 1.16cqw 0;
+  border-bottom: .07cqw solid var(--rule);
+}
+.metric dt { font-size: 1.53cqw; font-weight: 670; }
+.metric dt span { display: block; margin-top: .32cqw; font-size: 1.14cqw; font-weight: 500; color: var(--muted); }
+.metric dd { margin: 0; color: #1e4496; font-size: 2.96cqw; line-height: 1.16; letter-spacing: -.1cqw; font-weight: 750; white-space: nowrap; }
+.metric dd small { font-size: 1.43cqw; letter-spacing: 0; }
+.detail-note { margin-top: 1.2cqw; font-size: 1.18cqw; line-height: 1.4; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <main class="slide">
+    <header>
+      <p class="brand">AI Watcher · 中期答辩</p>
+      <h1>事实核验的 API 成本</h1>
+      <p class="sub">14 段合成口播 · 真实 DeepSeek 与博查 · 2026 年 11 月 23 日</p>
+    </header>
+    <div class="content">
+      <section class="hero" aria-labelledby="cost">
+        <h2 id="cost">平均每轮 API 成本</h2>
+        <strong class="main-number number"><span class="unit">¥</span>0.0048</strong>
+        <p class="hero-note">14 轮合计约 <strong>¥0.06713</strong></p>
+        <figure class="cost-split" aria-label="成本构成">
+          <div class="stack" aria-hidden="true"><span></span><span></span></div>
+          <figcaption><span>DeepSeek 24.9%</span><span>博查 75.1%</span></figcaption>
+        </figure>
+      </section>
+      <section class="detail" aria-labelledby="usage">
+        <h2 id="usage">实测用量与费用明细</h2>
+        <table>
+          <thead><tr><th scope="col">计费项</th><th scope="col">用量</th><th scope="col">费用估算</th></tr></thead>
+          <tbody>
+            <tr><td>DeepSeek 缓存命中输入</td><td>24,696 token</td><td>¥0.000494</td></tr>
+            <tr><td>DeepSeek 缓存未命中输入</td><td>5,791 token</td><td>¥0.005791</td></tr>
+            <tr><td>DeepSeek 输出</td><td>2,611 token</td><td>¥0.010444</td></tr>
+            <tr><td>博查检索</td><td>14 次</td><td>¥0.050400</td></tr>
+          </tbody>
+        </table>
+        <p class="detail-note">DeepSeek 共 24 次请求，合计 33,098 token。</p>
+      </section>
+    </div>
+    <footer>费用按 DeepSeek 三档 token 单价和博查查询单价估算。资讯分类已预置，正文补查关闭。<br>数据来源 · <a href="事实核验中期测试数据.md">事实核验中期测试数据</a></footer>
+  </main>
+</div>
+</body>
+</html>
