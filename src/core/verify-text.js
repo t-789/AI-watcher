@@ -279,6 +279,22 @@ function headline(v) {
   return HEADLINE[v.verdict] ?? "";
 }
 
+export function renderAssessmentBasis(value) {
+  if (value.assessment === "undetermined") {
+    if (value.assessment_reason === "search_unavailable") return SEARCH_DETAIL[value.detail] ?? SEARCH_DETAIL.unreachable;
+    return UNDETERMINED[value.assessment_reason] ?? UNDETERMINED.no_relevant;
+  }
+  const { support, contradict } = value.assessment_counts;
+  const positive = support.tier1 + support.tier2;
+  const negative = contradict.tier1 + contradict.tier2;
+  if (positive && negative) return positive + " 份独立来源支持这句，" + negative + " 份给出了不相符的说法。";
+  const votes = positive ? support : contradict;
+  const parts = [];
+  if (votes.tier1) parts.push(votes.tier1 + " 份一手记录");
+  if (votes.tier2) parts.push(votes.tier2 + " 份独立报道或实测");
+  return parts.join("和") + (positive ? "支持这句。" : "给出了与这句不相符的说法。");
+}
+
 // ctx: { basis, coverage:{ratio} }。返回多行字符串。
 export function renderVerdict(v, ctx = {}) {
   const lines = [];
@@ -296,17 +312,26 @@ export function renderVerdict(v, ctx = {}) {
     lines.push("相关链接（不作为判断依据）：");
     for (const s of v.related) lines.push("· " + s.site + "｜" + s.title + "（" + s.url + "）" + (s.published_at ? "｜" + s.published_at : ""));
   }
-  if (v.stale) lines.push("来源较旧，数据可能已变化。");
-  const n = (v.sources?.length ?? 0) + (v.related?.length ?? 0);
-  // 有正文补查的结果时口径要跟着变：确实是「摘要 + 网页正文」，不能仍写只有摘要
-  const bodyUsed = (v.sources ?? []).some((s) => sourceEvidence(s) === "web_body");
-  let scope = "依据范围：仅基于检索到的 " + n + " 个来源的" + (bodyUsed ? "标题、摘要与网页正文" : "标题与摘要") + "，不代表全部信息。";
+  lines.push(...renderEvidenceScope(v, ctx));
+
+  return lines.join("\n");
+}
+
+export function renderEvidenceScope(value, ctx = {}, forAssessment = false) {
+  const sources = (forAssessment ? value.assessment_sources : value.sources) ?? [];
+  const related = (forAssessment ? value.assessment_related : value.related) ?? [];
+  const lines = [];
+  if (forAssessment ? value.assessment_stale : value.stale) lines.push("来源较旧，数据可能已变化。");
+  const count = sources.length + related.length;
+  const bodyUsed = sources.some((source) => sourceEvidence(source) === "web_body");
+  let scope = "依据范围：仅基于检索到的 " + count + " 个来源的" + (bodyUsed ? "标题、摘要与网页正文" : "标题与摘要") + "，不代表全部信息。";
   if (ctx.basis === "partial_transcript" && Number.isFinite(ctx.coverage?.ratio)) {
     scope += "（视频你只看了 " + Math.round(ctx.coverage.ratio * 100) + "%，只核验了你看过的部分。）";
   }
+  if (ctx.basis === "metadata_only") scope += "（本轮根据标题、简介和热评选取说法。）";
   lines.push(scope);
-  if (v.checked_at) lines.push("检索时间：" + new Date(v.checked_at).toISOString().slice(0, 10));
-  return lines.join("\n");
+  if (value.checked_at) lines.push("检索时间：" + new Date(value.checked_at).toISOString().slice(0, 10));
+  return lines;
 }
 
 // 返回命中的第一个禁用词（没有则 null）。用于单测遍历模板与 check 脚本。

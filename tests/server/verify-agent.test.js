@@ -147,6 +147,8 @@ test("agent：首次没有来源 → 改写一次 → 合并去重后重新判�
   assert.equal(stored.search_notes.refine.added, 3);
   assert.equal(stored.search_notes.refine.before_reason, "no_sources");
   assert.equal(stored.search_notes.requests.external, 2);
+  assert.deepEqual(stored.search_notes.search_runs.map(({ step, ok, provider, results }) => [step, ok, provider, results]),
+    [["search", true, "bocha", 0], ["refine_search", true, "bocha", 3]]);
   assert.deepEqual(stored.search_notes.steps.map((s) => s.step), ["search", "refine", "refine_search", "merge"]);
   assert.equal(stored.search_notes.stop_reason, null);
   assert.equal(h.out.last_round.requests.external, 2);

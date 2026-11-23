@@ -1,0 +1,224 @@
+// 事实核验三档来源。规则与候选由调用方提供，匹配与选源均为纯函数。
+import { VERIFY } from "./constants.js";
+import { hostMatches, hostOf, registrableDomain, similarity, tierFor } from "./sources.js";
+import { hasMention, isPublisherEntity, metricKeysOf, normaliseText, sameNamedObject, siblingMentions } from "./claim-context.js";
+
+const USER_AREA = /(?:^|\/)(?:forum|forums|bbs|blog|community|comments?|ask|opinion|profile|user|author|wenda)(?:\/|$)/i;
+const COMPARATIVE = /行业.{0,6}(?:最佳|领先|第一)|全网.{0,6}(?:最快|最强)|实测|跑分|基准测试|负载|(?:更长|更快|优于|优胜|领先于)|领先.{0,8}%|[提升降低]+.{0,8}%|compared\s+(?:to|with)|\bbenchmark\b/i;
+const CREDIT = /(?:^|[\s（【\[(。；;])(?:本文(?:转载|转自|来源)|稿件来源|原文(?:来源|出处)?|文章来源|转载自|转自|来源|供稿|source)\s*[：:]?\s*/giu;
+export function compileFactSources(tiers) {
+  const rules = [];
+  const publishers = new Map();
+  for (const [tier, entries] of Object.entries(tiers)) {
+    for (const entry of entries) {
+      if (!/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/.test(entry.host) || !entry.scope || !entry.reason ||
+          (Number(tier) < 3 && !entry.publisher && entry.category !== "agency_fallback")) throw new TypeError("核验来源名单规则不完整：" + entry.host);
+      const rule = {
+        ...entry,
+        tier: Number(tier),
+        id: tier + ":" + entry.host + (entry.path ? ":" + entry.path : ""),
+        path: entry.path ? new RegExp(entry.path, "i") : null,
+        title: entry.title ? new RegExp(entry.title, "i") : null,
+        claim: entry.claim ? new RegExp(entry.claim, "i") : null,
+        exclude: entry.exclude ? new RegExp(entry.exclude, "i") : null,
+      };
+      rules.push(rule);
+      for (const name of entry.aliases ?? []) publishers.set(name.toLowerCase(), entry.publisher);
+    }
+  }
+  rules.sort((a, b) => b.host.length - a.host.length || Number(Boolean(b.path)) - Number(Boolean(a.path)) || a.tier - b.tier);
+  const aliases = [...publishers].sort((a, b) => b[0].length - a[0].length);
+  return { rules: rules.filter((rule) => rule.category !== "agency_fallback"), aliases,
+    fallback: rules.filter((rule) => rule.category === "agency_fallback") };
+}
+
+function creditedPublisher(material, aliases) {
+  for (const match of material.toLowerCase().matchAll(CREDIT)) {
+    const credit = material.toLowerCase().slice(match.index + match[0].length).replace(/^[《「『“]/, "");
+    const hit = aliases.find(([alias]) => credit.startsWith(alias) && /^(?:$|[\s.,，。！!：:；;）)】\]》」”／/]|\d{1,4}[月日年])/.test(credit.slice(alias.length)));
+    if (hit) return hit[1];
+  }
+  return null;
+}
+
+function reportedPublisher(material, aliases) {
+  const text = material.toLowerCase();
+  for (const [alias, name] of aliases) {
+    const at = text.indexOf("据" + alias);
+    if (at >= 0 && /^(?:报道|发布|公布|的(?:统计公报|调查报告|原始文件))/.test(text.slice(at + 1 + alias.length))) return name;
+  }
+  return null;
+}
+
+const matchedHost = (host, rule) => rule.suffix ? hostMatches(host, rule.host) : host === rule.host;
+const applies = (rule, { path, title, context }) => (!rule.path || rule.path.test(path))
+  && (!rule.exclude || !rule.exclude.test(path)) && (!rule.title || rule.title.test(title))
+  && (!rule.claim || rule.claim.test(context));
+
+function identifyOrigin(material, catalog, sourceUrl) {
+  const explicit = creditedPublisher(material, catalog.aliases);
+  if (explicit) return explicit;
+  for (const [, original] of material.matchAll(/(?:原文链接|原文地址|来源链接)\s*[：:]\s*(https?:\/\/[^\s<>，。；、）)]+)/gi)) {
+    if (original === sourceUrl) continue;
+    const originalHost = hostOf(original);
+    if (!originalHost) continue;
+    const rule = catalog.rules.find((entry) => matchedHost(originalHost, entry) && entry.tier < 3 && !entry.attribution);
+    if (rule) return rule.publisher;
+    return registrableDomain(originalHost);
+  }
+  return reportedPublisher(material, catalog.aliases);
+}
+
+function sourceInfo(tier, publisher, group, rule, reason, scope, origin) {
+  return { tier, publisher, group, rule, reason, scope, ...(origin ? { origin } : {}) };
+}
+
+export function factSourceFor(source, claim, catalog) {
+  const host = hostOf(source?.url);
+  const group = registrableDomain(host);
+  const title = String(source?.title ?? "");
+  const material = title + " " + String(source?.snippet ?? "");
+  const context = [claim?.text, claim?.context?.entity, ...(claim?.context?.qualifiers ?? [])].filter(Boolean).join(" ");
+  if (!host) return sourceInfo(3, null, "", null, "无有效公开链接", null);
+  const u = new URL(source.url);
+  const path = u.pathname;
+  const registered = catalog.rules.filter((rule) => matchedHost(host, rule));
+  const candidates = registered.filter((rule) => applies(rule, { path, title, context }));
+  // 匹配到具体主机时，栏目未命中也不向父域借档。
+  const rule = candidates.find((entry) => entry.host === registered[0]?.host);
+  const publisher = rule?.publisher ?? registered[0]?.publisher ?? null;
+  const origin = identifyOrigin(material, catalog, source.url);
+  const fromOther = origin && origin !== publisher ? origin : null;
+  if (rule?.tier === 1 && !fromOther && !USER_AREA.test(path) &&
+      (rule.category !== "vendor" || !COMPARATIVE.test(context))) {
+    return sourceInfo(1, publisher, publisher, rule.id, rule.reason, rule.scope, null);
+  }
+  if (rule?.tier === 2 && (!USER_AREA.test(path) || rule.path) &&
+      (!rule.attribution || (origin && catalog.aliases.some(([, known]) => known === origin)))) {
+    return sourceInfo(2, publisher, origin ?? publisher, rule.id, rule.reason, rule.scope, fromOther);
+  }
+  const agency = catalog.fallback.find((entry) => matchedHost(host, entry) && host !== entry.host);
+  // 表外机构只给职责与地域经材料显式对应的原始公开记录。
+  const namedAgency = title.match(/^([\p{Script=Han}]{2,24}(?:人民法院|公安局|统计局|人民政府|管理局|委员会))[：:（(\s]/u)?.[1];
+  if (!registered.length && agency && applies(agency, { path, title, context }) &&
+      namedAgency && hasMention(context, namedAgency) && !origin && !USER_AREA.test(path)) {
+    return sourceInfo(1, namedAgency, namedAgency, agency.id, agency.reason, agency.scope, null);
+  }
+  const reason = rule?.tier === 3 ? rule.reason
+    : registered.length ? "页面栏目、出处或断言范围未满足名单规则"
+      : agency ? "政府机构渠道，原始发布与职责范围待核实" : "未命中可核实的来源规则";
+  return sourceInfo(3, publisher, origin ?? publisher ?? group, rule?.id ?? registered[0]?.id ?? null, reason, rule?.scope ?? null, fromOther);
+}
+
+// 只衡量材料是否覆盖要核对的对象、条件和谓词。比较数值去掉，单位和版本标识保留。
+const YEARS = /\b(?:19|20)\d{2}(?=年|\b)/g;
+const VERSIONS = /(?:\b(?:v|python\s*)|(?![\d.]))\d+\.\d+(?:\.\d+)?(?=\s*(?:版本|版|起支持|开始支持|引入|\b(?![.\d%]|\s*[a-z])))/gi;
+const UNITS = /百分(?:比|点)|百分点|(?:\d+(?:\.\d+)?)\s*(%|‰|GHz|MHz|Hz|mAh|Wh|W|GB|TB|ms|万|亿|人|名|位|元|吨|公斤|公里|千米|米|小时|分钟|秒|天|岁|台|辆|件|例|条|倍|英寸)/gi;
+const unique = (items) => [...new Set(items.filter(Boolean))];
+const evidenceWords = (value) => normaliseText(value).toLowerCase().replace(/\d+(?:\.\d+)*/g, " ");
+const matched = (text, target) => hasMention(text, target) || (/[\p{Script=Han}]/u.test(target) && text.includes(target));
+
+function coverageOf(source, claim) {
+  const text = normaliseText(claim?.text ?? "");
+  const title = normaliseText(source.title);
+  const material = [title, normaliseText(source.snippet)].join(" ");
+  const entity = claim?.context?.entity;
+  const identities = unique([
+    entity && !isPublisherEntity(entity, text) ? entity : null,
+    ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "entity" || a.kind === "model").map((a) => a.quote),
+  ]);
+  const versions = text.match(VERSIONS) ?? [];
+  const conditions = unique([
+    ...(claim?.context?.qualifiers ?? []),
+    ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "year" || a.kind === "condition").map((a) => a.quote),
+    ...(text.match(YEARS) ?? []),
+    ...versions,
+  ]).filter((value) => !/^\d+(?:\.\d+)?$/.test(value) || /^(?:19|20)\d{2}$/.test(value) || versions.includes(value))
+    .filter((value) => !/^\d+(?:\.\d+)?\s*(?:%|‰|万|亿|人|条|元|[a-z]+)$/i.test(value));
+  const keys = metricKeysOf("", text);
+  const units = unique([...text.matchAll(UNITS)].map((m) => (m[1] ?? m[0]).toLowerCase()));
+  const searchable = material.toLowerCase();
+  const inMaterial = (word) => matched(searchable, String(word).toLowerCase());
+  const objectCount = identities.filter(inMaterial).length;
+  const sameFamilyOther = identities.some((id) => !hasMention(material, id) &&
+    siblingMentions(material, id).some((other) => !sameNamedObject(other, id)));
+  const fit = sameFamilyOther ? -1 : objectCount;
+  const conditionCount = conditions.filter(inMaterial).length;
+  const materialUnits = new Set([...material.matchAll(UNITS)].map((m) => (m[1] ?? m[0]).toLowerCase()));
+  const metric = keys.filter(inMaterial).length + units.filter((unit) => materialUnits.has(unit)).length;
+  const predicate = evidenceWords(text);
+  const needs = evidenceWords([claim?.plan?.evidence_needed, claim?.plan?.question].filter(Boolean).join(" "));
+  const segments = [title, ...source.snippet.split(/[。！？；;\n]/)].map(evidenceWords);
+  const overlap = Math.max(...segments.map((line) => Math.max(similarity(predicate, line), similarity(needs, line))));
+  return [fit, conditionCount, metric, overlap];
+}
+
+const compareUrl = (a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0;
+const representativeOrder = (a, b) => b.coverage[0] - a.coverage[0] || b.coverage[1] - a.coverage[1]
+  || b.coverage[2] - a.coverage[2] || b.coverage[3] - a.coverage[3]
+  || a.fact_source.tier - b.fact_source.tier || a.rank - b.rank || compareUrl(a, b);
+
+// 原件归组可用于选源和送判后的计票。引文必须够长，免得短参数相同就误认为转载。
+export function sameFactOrigin(a, b, threshold = VERIFY.thresholds.similarityJaccard) {
+  if (a.fact_source?.group && a.fact_source.group === b.fact_source?.group) return true;
+  const normalized = (value) => normaliseText(value).replace(/[\p{P}\p{S}\s]/gu, "").toLowerCase();
+  const qa = normalized(a.quote);
+  const qb = normalized(b.quote);
+  if (qa.length >= 24 && qb.length >= 24 && (qa.includes(qb) || qb.includes(qa))) return true;
+  const left = normalized(a.title + " " + (a.snippet ?? ""));
+  const right = normalized(b.title + " " + (b.snippet ?? ""));
+  return Math.min(left.length, right.length) >= 16 && similarity(left, right) >= threshold;
+}
+
+export function selectFactSources(results, claim, catalog, options = {}) {
+  const thresholds = { ...VERIFY.thresholds, ...options.thresholds };
+  const dropped = { same_site: 0, similar: 0, invalid: 0, limit: 0 };
+  const omitted = [];
+  const candidates = [];
+  (Array.isArray(results) ? results : []).forEach((r, rank) => {
+    const host = hostOf(r?.url);
+    if (!host || !r?.title) { dropped.invalid += 1; return; }
+    const source = {
+      title: String(r.title), url: String(r.url), snippet: String(r.snippet ?? ""),
+      site: String(r.site ?? registrableDomain(host)), published_at: r.published_at ?? null,
+      tier: tierFor(r, claim), fact_source: factSourceFor(r, claim, catalog), rank,
+    };
+    candidates.push({ ...source, coverage: coverageOf(source, claim) });
+  });
+
+  const ranked = candidates.sort(representativeOrder);
+  const judged = [];
+  const related = [];
+  // 先保留可送判的代表，参考链接跳过已有代表的转载。
+  for (const { coverage, ...source } of [...ranked.filter((r) => r.fact_source.tier < 3), ...ranked.filter((r) => r.fact_source.tier === 3)]) {
+    const low = source.fact_source.tier === 3;
+    const list = low ? related : judged;
+    const limit = low ? thresholds.maxRelatedLinks : thresholds.maxJudgedSources;
+    const same = (low ? [...judged, ...related] : judged).find((kept) => sameFactOrigin(kept, source, thresholds.similarityJaccard));
+    const reason = same ? (same.fact_source.group === source.fact_source.group ? "same_site" : "similar") : list.length >= limit ? "limit" : null;
+    if (reason) {
+      dropped[reason] += 1;
+      omitted.push({ url: source.url, fact_source: source.fact_source, reason, representative_url: same?.url ?? null });
+    } else list.push(source);
+  }
+  return { judged: judged.map((source, i) => ({ ...source, source_id: "s" + (i + 1) })), related, dropped, omitted };
+}
+
+// 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前
+export function mergeSearchResults(a, b) {
+  const seen = new Set();
+  const out = [];
+  for (const r of [...(a ?? []), ...(b ?? [])]) {
+    let key = r?.url ?? "";
+    try {
+      const u = new URL(key);
+      key = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "");
+    } catch {
+      // 非法 URL 交给选源函数处理
+    }
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+  }
+  return out;
+}

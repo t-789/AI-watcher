@@ -1,6 +1,8 @@
 // 核验门控：纯函数。判断一条内容"该不该被核验"，不做核验本身。
 // 输入只用已有的打标结果（topics + content_type），不引入新模型。
 import { VERIFY } from "./constants.js";
+import { sameFactOrigin } from "./fact-sources.js";
+import { hasMention, normaliseText } from "./claim-context.js";
 
 // 返回 { status, reason }
 //   eligible        可以核验
@@ -28,17 +30,8 @@ export function gateVerification(item) {
   return { status: "not_applicable", reason: "「" + contentType + "」类内容不做事实核验" };
 }
 
-// ---- 档位聚合（docs/VERIFY-SPEC.md §7）----
-// 纯函数：不读时钟（now 是参数）、无 I/O；输入顺序打乱结果不变。取向：严——弹窗代表我们很有把握。
-//
-// judged  : 已去重、档位 1–3、已标好 stance 的独立来源 [{source_id,title,url,site,tier,published_at,stance,quote,diff}]
-// related : 档位 4 等不参与判定的来源，只作相关链接
-// search  : { ok, reason }  检索是否可用（不可用 → 一律 undetermined，绝不假装核验过）
-// judgeOk : 立场判断是否成功（模型降级/失败 → undetermined）
-export function aggregateVerdict({ claim, judged = [], related = [], search = { ok: true }, judgeOk = true, now, checkedAt = null, thresholds } = {}) {
-  const T = { ...VERIFY.thresholds, ...(thresholds ?? {}) };
-  const byOrder = (a, b) => a.tier - b.tier || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
-  const sources = (Array.isArray(judged) ? judged : []).map((s) => ({
+function sourceResults(judged) {
+  return (Array.isArray(judged) ? judged : []).map((s) => ({
     source_id: s.source_id ?? null,
     title: s.title,
     url: s.url,
@@ -65,8 +58,38 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     ...(s.derived?.note ? { derived: s.derived } : {}),
     ...(s.unit_note ? { unit_note: s.unit_note } : {}),
     ...(s.uncovered?.length ? { uncovered: s.uncovered } : {}),
-  })).sort(byOrder);
-  const relatedOut = (Array.isArray(related) ? related : []).map((s) => ({ title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null })).sort(byOrder);
+    ...(s.fact_source ? { fact_source: s.fact_source } : {}),
+    ...(s.fact_vote !== undefined ? { fact_vote: s.fact_vote } : {}),
+    ...(s.fact_exclusion ? { fact_exclusion: s.fact_exclusion } : {}),
+    ...(s.evidence_group ? { evidence_group: s.evidence_group } : {}),
+  }));
+}
+
+function relatedResults(related) {
+  return (Array.isArray(related) ? related : []).map((s) => ({
+    title: s.title, url: s.url, site: s.site, tier: s.tier, published_at: s.published_at ?? null,
+    ...(s.fact_source ? { fact_source: s.fact_source } : {}),
+  }));
+}
+
+function sourcesAreStale(sources, claim, now, days) {
+  const minAge = days * 86400000;
+  return VERIFY.staleKinds.includes(claim?.kind) && Number.isFinite(now) && sources.length > 0 &&
+    sources.every(({ published_at }) => Number.isFinite(Date.parse(published_at)) && now - Date.parse(published_at) > minAge);
+}
+
+// ---- 档位聚合（docs/VERIFY-SPEC.md §7）----
+// 纯函数：不读时钟（now 是参数）、无 I/O；输入顺序打乱结果不变。取向：严——弹窗代表我们很有把握。
+//
+// judged  : 已去重、档位 1–3、已标好 stance 的独立来源 [{source_id,title,url,site,tier,published_at,stance,quote,diff}]
+// related : 档位 4 等不参与判定的来源，只作相关链接
+// search  : { ok, reason }  检索是否可用（不可用 → 一律 undetermined，绝不假装核验过）
+// judgeOk : 立场判断是否成功（模型降级/失败 → undetermined）
+export function aggregateVerdict({ claim, judged = [], related = [], search = { ok: true }, judgeOk = true, now, checkedAt = null, thresholds } = {}) {
+  const T = { ...VERIFY.thresholds, ...(thresholds ?? {}) };
+  const byOrder = (a, b) => a.tier - b.tier || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+  const sources = sourceResults(judged).sort(byOrder);
+  const relatedOut = relatedResults(related).sort(byOrder);
 
   const supporting = sources.filter((s) => s.stance === "support");
   const contradicting = sources.filter((s) => s.stance === "contradict");
@@ -76,12 +99,7 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
 
   const diffs = [...new Set(contradicting.map((s) => s.diff).filter((d) => d === "number" || d === "time" || d === "scope"))].sort();
   const dated = [...supporting, ...contradicting];
-  const staleMs = T.staleDays * 86400000;
-  const stale =
-    VERIFY.staleKinds.includes(claim?.kind) &&
-    Number.isFinite(now) &&
-    dated.length > 0 &&
-    dated.every((s) => Number.isFinite(Date.parse(s.published_at ?? "")) && now - Date.parse(s.published_at) > staleMs);
+  const stale = sourcesAreStale(dated, claim, now, T.staleDays);
 
   let verdict = "undetermined";
   let reason = null;
@@ -126,13 +144,179 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
   };
 }
 
+export const ASSESSMENT_VERSION = 1;
+export const ASSESSMENT_LABELS = Object.freeze({
+  strong_contradict: "错误",
+  weak_contradict: "倾向错误",
+  conflicting: "来源矛盾",
+  weak_support: "倾向正确",
+  strong_support: "正确",
+  undetermined: "待补证",
+});
+
+export function hasAssessment(value) {
+  return value?.assessment_version === ASSESSMENT_VERSION && Object.hasOwn(ASSESSMENT_LABELS, value.assessment);
+}
+
+const isFactEligible = (source) => source.fact_source?.tier === 1 || source.fact_source?.tier === 2;
+const isVote = (source) => source.stance === "support" || source.stance === "contradict";
+const explicitYears = (text) => normaliseText(text).match(/(?<![0-9])(?:19|20)[0-9]{2}(?=年)/g) ?? [];
+// 版本按完整分段比对，例如 3.12、3.12.1 和 3.120 是三个不同版本。
+const VERSION_TOKEN = /(?<![a-z0-9.])(?:v(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)|(\d+(?:\.\d+)+)\s*(?:版本|版|(?:起|开始)?支持|(?:中)?引入|(?:的\s*)?(?:新增功能|发行说明|更新日志|文档)))/gi;
+const NAMED_VERSION = /(?<![a-z0-9_.-])([a-z][a-z0-9_.+#-]{1,39})\s+(?:version\s+|版本\s*)?(v?)(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)/gi;
+const VERSION_ACTION = /^(?:\s+(?:(?:(?:is|are|was|were)\s+)?supported|supports?|introduc(?:es|ed)|adds?|removes?|deprecat(?:es|ed)|release(?:d| notes)?|documentation)\b|\s*(?:可以使用|可使用|可以支持|支持|兼容|新增|引入|发布|修复))/i;
+const MEASUREMENT_UNIT = /^\s*(?:%|‰|万|亿|人|对|米|秒|元|吨|次|倍|(?:ms|s|m|km|kg|g|hz|mhz|ghz|w|wh|mah|mb|gb|tb|million|billion|percent)\b)/i;
+
+function statedVersions(value, knownProducts = new Set()) {
+  const text = normaliseText(value);
+  const versions = new Map();
+  for (const match of text.matchAll(VERSION_TOKEN)) {
+    const version = match[1] ?? match[2];
+    versions.set(match.index + match[0].indexOf(version), { product: null, version });
+  }
+  for (const match of text.matchAll(NAMED_VERSION)) {
+    const [, name, marker, version] = match;
+    const at = match.index + match[0].length - version.length;
+    const product = name.toLowerCase();
+    const tail = text.slice(at + version.length);
+    const namedReference = knownProducts.size && /[A-Z]/.test(name) && /^\s*(?:$|[,.，。;&]|and\b|or\b)/i.test(tail);
+    if (!marker && (MEASUREMENT_UNIT.test(tail) ||
+        (!versions.has(at) && !knownProducts.has(product) && !VERSION_ACTION.test(tail) && !namedReference))) continue;
+    versions.set(at, { product, version });
+  }
+  return [...versions.values()];
+}
+
+function versionExclusion(claimText, source) {
+  const required = statedVersions(claimText);
+  if (!required.length) return null;
+  const products = new Set(required.map(({ product }) => product).filter(Boolean));
+  const quoted = statedVersions(source.quote, products);
+  const context = statedVersions([source.title, source.paragraph?.clause].filter(Boolean).join("。"), products);
+  const material = quoted.length ? quoted : context;
+  const matches = ({ product, version }) => {
+    if (!product) return material.some((entry) => entry.version === version);
+    const attributed = material.filter((entry) => entry.product === product);
+    if (attributed.length) return attributed.some((entry) => entry.version === version);
+    return material.some((entry) => !entry.product && entry.version === version) &&
+      context.some((entry) => entry.product === product && entry.version === version);
+  };
+  if (required.every(matches)) return null;
+  return material.length ? "condition_mismatch" : "condition_missing";
+}
+
+function factExclusion(source, claim) {
+  if (!isVote(source)) return null;
+  if (!normaliseText(source.quote)) return "missing_quote";
+  if (source.downgraded || source.scope?.mismatched?.length) return "condition_mismatch";
+  if (!isFactEligible(source)) return "reference_only";
+  if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
+  if (source.stance === "support" && source.uncovered?.length) return "partial_coverage";
+  if (source.scope?.components?.region?.some((component) => component.state !== "matched")) return "condition_missing";
+  const qualifiers = [...(claim?.context?.qualifiers ?? []), ...(claim?.plan?.anchors ?? [])
+    .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.quote)];
+  const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");
+  const yearText = [claim?.text, ...qualifiers].filter(Boolean).join(" ");
+  const years = new Set([...explicitYears(yearText), ...qualifiers.filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
+  const conditions = qualifiers.filter((q) => /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
+  if ([...years].some((year) => !hasMention(material, year))) return explicitYears(material).length ? "condition_mismatch" : "condition_missing";
+  const versionMismatch = versionExclusion(yearText, source);
+  if (versionMismatch) return versionMismatch;
+  if (conditions.some((condition) => !hasMention(material, condition))) return "condition_missing";
+  return null;
+}
+
+// 对已经核过立场的材料按原件归组。重叠关系可传递，共用原件以一票为限。
+export function groupFactEvidence(sources) {
+  const groups = [];
+  for (const source of sources) {
+    const matching = groups.filter((group) => group.some((other) => sameFactOrigin(source, other)));
+    const combined = [...matching.flat(), source];
+    for (const group of matching) groups.splice(groups.indexOf(group), 1);
+    groups.push(combined);
+  }
+  return groups;
+}
+
+export function aggregateFactVerification(input = {}) {
+  const { claim, judged = [], related = [], search = { ok: true }, judgeOk = true } = input;
+  const sources = judged.map((source) => ({ ...source, fact_vote: false }));
+  const counts = { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } };
+  const legacyCandidates = [];
+  const voting = search.ok && judgeOk;
+  for (const group of groupFactEvidence(sources)) {
+    const identity = group.map((source) => source.fact_source?.group ?? source.url).sort()[0];
+    const rank = (a, b) => a.fact_source?.tier - b.fact_source?.tier || (a.rank ?? 0) - (b.rank ?? 0) || a.url.localeCompare(b.url);
+    const eligible = [];
+    for (const source of group) {
+      source.evidence_group = identity;
+      const exclusion = factExclusion(source, claim);
+      if (exclusion) source.fact_exclusion = exclusion;
+      else if (voting && isVote(source)) eligible.push(source);
+    }
+    const representative = eligible.sort(rank)[0];
+    if (representative && eligible.every((source) => representative.stance === source.stance)) {
+      representative.fact_vote = true;
+      counts[representative.stance]["tier" + representative.fact_source.tier] += 1;
+      for (const source of eligible) if (source !== representative) source.fact_exclusion = "same_origin";
+    } else if (representative) {
+      for (const source of eligible) source.fact_exclusion = "origin_conflict";
+    }
+    // 兼容投影只使用实际送判、引文可用且旧档有资格的页面。
+    const legacy = group.filter((source) => source.tier <= 3 && (!isVote(source) || !source.fact_exclusion || source.fact_exclusion === "same_origin"));
+    if (legacy.length) {
+      const best = legacy.sort((a, b) => Number(isVote(b)) - Number(isVote(a)) || a.tier - b.tier || rank(a, b))[0];
+      legacyCandidates.push(best);
+    } else {
+      const context = group.filter((source) => source.tier <= 3).sort(rank)[0];
+      if (context) legacyCandidates.push({ ...context, stance: "irrelevant", quote: null });
+    }
+  }
+  const compatibility = aggregateVerdict({
+    ...input,
+    judged: legacyCandidates.map((source) => ({ ...source, stance: voting ? source.stance : "irrelevant" })),
+    related: [...related, ...judged.filter((source) => source.tier > 3)],
+  });
+
+  const S = counts.support.tier1 + counts.support.tier2;
+  const C = counts.contradict.tier1 + counts.contradict.tier2;
+  let assessment = "undetermined";
+  let reason = null;
+  if (!search.ok) reason = "search_unavailable";
+  else if (!judgeOk) reason = "judge_unavailable";
+  else if (!judged.some(isFactEligible)) reason = judged.length || related.length ? "only_low_tier" : "no_sources";
+  else if (!S && !C) reason = "no_relevant";
+  else if (S && C) assessment = "conflicting";
+  else if (S) assessment = counts.support.tier1 || S >= 2 ? "strong_support" : "weak_support";
+  else assessment = counts.contradict.tier1 || C >= 2 ? "strong_contradict" : "weak_contradict";
+
+  return {
+    ...compatibility,
+    assessment_sources: sourceResults(sources.map((source) => ({ ...source, evidence: source.evidence ?? "search_snippet" }))),
+    assessment_related: relatedResults(related),
+    assessment_version: ASSESSMENT_VERSION,
+    assessment,
+    assessment_label: ASSESSMENT_LABELS[assessment],
+    assessment_reason: reason,
+    assessment_counts: counts,
+    assessment_stale: sourcesAreStale(sources.filter((source) => source.fact_vote), claim, input.now, input.thresholds?.staleDays ?? VERIFY.thresholds.staleDays),
+    auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && C >= 2),
+  };
+}
+
 // 视频级：有 contradicted / partially_off 时选出应主动提示的那一条（contradicted 优先，同档取 t 最早）。没有则 null。
 const SEVERITY = { contradicted: 0, partially_off: 1 };
+const ASSESSMENT_SEVERITY = { strong_contradict: 0, conflicting: 1 };
+const popupSeverity = (value) => {
+  if (!value) return undefined;
+  if (hasAssessment(value)) return value.auto_open_eligible === true ? ASSESSMENT_SEVERITY[value.assessment] : undefined;
+  return SEVERITY[value.verdict];
+};
 export function pickPopup(verifications) {
   const hits = (Array.isArray(verifications) ? verifications : [])
     .map((v, index) => ({ v, index }))
-    .filter(({ v }) => v && v.verdict in SEVERITY);
+    .filter(({ v }) => popupSeverity(v) !== undefined);
   if (!hits.length) return null;
-  hits.sort((a, b) => SEVERITY[a.v.verdict] - SEVERITY[b.v.verdict] || (a.v.claim?.t ?? Infinity) - (b.v.claim?.t ?? Infinity) || a.index - b.index);
+  hits.sort((a, b) => popupSeverity(a.v) - popupSeverity(b.v) || (a.v.claim?.t ?? Infinity) - (b.v.claim?.t ?? Infinity) || a.index - b.index);
   return hits[0].index;
 }

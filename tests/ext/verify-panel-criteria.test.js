@@ -49,5 +49,6 @@ test("浮层的降级码与分组顺序与服务端真源一致", () => {
 test("浮层只读服务端字段：不自己发外部请求、也不替用户点平台按钮", () => {
   assert.doesNotMatch(PANEL, /\b(fetch|XMLHttpRequest|WebSocket|EventSource)\b/, "浮层不得自己发请求（唯一出口是 background.js）");
   assert.doesNotMatch(PANEL, /\.click\(\)/, "浮层不得代用户点平台按钮");
-  assert.ok(PANEL.includes("检查链接") && PANEL.includes("按标题查找"), "来源卡的人工核验入口要保留");
+  assert.ok(PANEL.includes("按标题查找"), "保留按标题定位原件的入口");
+  assert.doesNotMatch(PANEL, /检查链接|打不开|记录问题|判错了|已标记判错/);
 });

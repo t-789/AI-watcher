@@ -16,9 +16,9 @@ const CLAIM = {
   context: { entity: "中国", qualifiers: ["2024年", "954万", "6.77‰"], title: "出生人口暴涨52万", lines: [] },
 };
 const SEARCH_RESULT = {
-  title: "最新！2024年出生人口，数据公布！", url: "https://www.sohu.com/a/1",
+  title: "最新！2024年出生人口，数据公布！", url: "https://www.chinanews.com.cn/a/1",
   snippet: "国家统计局发布的数据显示 2024年全年出生人口 954万人 人口出生率为 6.77‰ 相比2023年 我国出生人口增加了 52万人!",
-  site: "sohu.com", published_at: "2025-01-17", engines: ["bocha"],
+  site: "chinanews.com.cn", published_at: "2025-01-17", engines: ["bocha"],
 };
 const PARAGRAPH = "国家统计局今日公布数据：2024年全年出生人口954万人，人口出生率为6.77‰；相比2023年，我国出生人口增加了52万人。";
 const BODY_SUPPORT_QUOTE = "2024年全年出生人口954万人，人口出生率为6.77‰";

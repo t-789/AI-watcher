@@ -2,10 +2,11 @@
 // 薄的一层：确定性的部分（门控、覆盖、来源分级与去重、档位聚合、文案）走 src/core；
 // AI 只负责抽断言与逐来源判断立场（ai.js 是唯一 LLM 出口），检索只走 search.js（唯一检索出口）。
 import { createHash, randomUUID } from "node:crypto";
-import { gateVerification, aggregateVerdict, pickPopup } from "../core/verify.js";
+import { gateVerification, aggregateFactVerification, hasAssessment, pickPopup } from "../core/verify.js";
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
-import { selectForJudgement } from "../core/sources.js";
-import { renderVerdict } from "../core/verify-text.js";
+import { factSourceFor, mergeSearchResults, selectFactSources } from "../core/fact-sources.js";
+import { factSourceCatalog } from "./fact-source-catalog.js";
+import { renderAssessmentBasis, renderEvidenceScope, renderVerdict } from "../core/verify-text.js";
 import { locateParagraphs } from "../core/page-text.js";
 import { claimValues, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
 import { FETCH, SEARCH, VERIFY, VERIFY_PLAN } from "../core/constants.js";
@@ -17,12 +18,13 @@ import { segmentKey, windowSegments, transcriptSummary } from "../core/transcrip
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
 // 这些"不确定"原因值得补问另一家服务商：证据不够，而不是服务故障（故障由备用链自己处理）
-const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant", "single_source", "insufficient_support", "conflict_unclear"]);
+const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"]);
 
 export function createVerifier(deps = {}) {
   const store = deps.store;
   const ai = deps.ai;
   const search = deps.search ?? null;
+  const sourceCatalog = deps.sourceCatalog ?? factSourceCatalog;
   const now = deps.now ?? (() => Date.now());
   const log = typeof deps.log === "function" ? deps.log : () => {};
   const ttlMs = deps.ttlMs ?? SEARCH.cacheTtlMs; // 已存结论的有效期，与检索缓存一致
@@ -61,7 +63,7 @@ export function createVerifier(deps = {}) {
       && typeof s.missing === "string"
       && s.missing
       && (!s.downgraded || s.downgraded === "scope_unknown"));
-    return candidates.sort((a, b) => (a.tier ?? 4) - (b.tier ?? 4) || (a.rank ?? 0) - (b.rank ?? 0))[0] ?? null;
+    return candidates.sort((a, b) => (a.fact_source?.tier ?? 3) - (b.fact_source?.tier ?? 3) || (a.rank ?? 0) - (b.rank ?? 0))[0] ?? null;
   }
   function bodyLocator(claim) {
     const anchors = (Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []).map((a) => String(a?.quote ?? "")).filter(Boolean);
@@ -70,9 +72,9 @@ export function createVerifier(deps = {}) {
     return { anchors: [...new Set(anchors)].slice(0, 8), numbers, metric: metricKeysOf("", claim?.text ?? "")[0] ?? "" };
   }
   // 一条断言最多补一页；同一来源的摘要判定被正文判定**替换**（不新增来源票）。
-  async function fetchBodyForClaim(claim, list, ledger, t) {
+  async function fetchBodyForClaim(claim, list, ledger, t, budget) {
     const key = claim?.text ?? "";
-    if (!bodyFetch.enabled || !ledger) return null;
+    if (!bodyFetch.enabled || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
     if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
     const target = pickBodyTarget(list);
     if (!target) return null;
@@ -104,6 +106,8 @@ export function createVerifier(deps = {}) {
       ledger.items.push({ ...item, outcome: "no_relevant_paragraph" });
       return { stances: null, note: { ...item, outcome: "no_relevant_paragraph" } };
     }
+    if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
+    budgetSpend(budget, { kind: "model" });
     let judged = null;
     try {
       judged = await ai.judgeStances({ claim, sources: [{ ...target, body: text }], anchors: anchorsOf(claim) });
@@ -139,7 +143,8 @@ export function createVerifier(deps = {}) {
       ledger.items.push({ ...trace, outcome: "no_change" });
       return { stances: null, note: { ...trace, outcome: "no_change" } };
     }
-    const merged = { ...target, ...next, source_id: target.source_id, stance: next.stance, evidence: "web_body", paragraph };
+    const factSource = factSourceFor({ ...target, url: paragraph.url, snippet: target.snippet + " " + paragraph.clause }, claim, sourceCatalog);
+    const merged = { ...target, ...next, source_id: target.source_id, stance: next.stance, fact_source: factSource, evidence: "web_body", paragraph };
     const prior = target.prior_stance ?? null;
     if (prior && prior !== next.stance) {
       // 摘要与正文说法不一致：显式记录，不据此给整句结论（同源仍只算一票）。
@@ -165,7 +170,8 @@ export function createVerifier(deps = {}) {
   }
   // 越过门控、用户标记「判错了」、以及**规则版本已过期**的结论都不参与自动弹窗（可以查看，不能自己弹）。
   // 索引必须与最终返回的数组一一对应：不能先过滤再取下标（审核 F04）。
-  const openable = (value) => Boolean(value) && value.gate_override !== true && value.user_disputed !== true && value.source_policy_version === VERIFY.sourcePolicyVersion;
+  const isCurrent = (value) => value?.source_policy_version === VERIFY.sourcePolicyVersion && hasAssessment(value);
+  const openable = (value) => isCurrent(value) && value.gate_override !== true && value.user_disputed !== true;
   const popupIndexOf = (list) => pickPopup((Array.isArray(list) ? list : []).map((value) => (openable(value) ? value : null)));
 
   // 结论身份：文本 + 对象/限定 + 语用语义。只按 claim.text 认领旧结论，会把"句子抽对、对象换了"当成已核过。
@@ -283,7 +289,7 @@ export function createVerifier(deps = {}) {
     if (!store.putVerifyProgress) return;
     const claims = (Array.isArray(verified) ? verified : [])
       // 检索/判断不可用是临时故障，不是"处理完了"：留着待办，下一轮还能补（审核 N04）
-      .filter((verdict) => verdict && !TRANSIENT.has(verdict.reason))
+      .filter((verdict) => verdict && !TRANSIENT.has(verdict.assessment_reason ?? verdict.reason))
       .map((verdict) => verdict.claim)
       .filter((claim) => claim && typeof claim.text === "string");
     if (!claims.length) return;
@@ -342,7 +348,7 @@ export function createVerifier(deps = {}) {
     const staleClaims = [];
     for (const verdict of stored) {
       const claim = verdict?.claim;
-      if (verdict.source_policy_version === VERIFY.sourcePolicyVersion || !claim?.text) continue;
+      if (isCurrent(verdict) || !claim?.text) continue;
       staleClaims.push(claim);
       if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
     }
@@ -450,7 +456,8 @@ export function createVerifier(deps = {}) {
     const claims = extracted.claims.map((claim) => {
       // 认领已存结论按身份（文本 + 对象/限定 + 语用语义），不按裸文本
       const identity = claimIdentity(claim);
-      const verification = stored.find((v) => claimIdentity(v?.claim) === identity) ?? null;
+      const match = stored.find((v) => claimIdentity(v?.claim) === identity);
+      const verification = match ? { ...match, needs_reverification: !isCurrent(match) } : null;
       return {
         ...claim,
         // 断言出现在用户没看的区间里：字幕只来自屏幕上显示过的部分，所以实践中几乎恒为 false（见 VERIFY-SPEC §4）
@@ -484,9 +491,9 @@ export function createVerifier(deps = {}) {
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
     const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
-    const verifications = gate.status === "eligible" && typeof store.getVerifications === "function" ? store.getVerifications(contentId).map((v) => ({
-      ...v, needs_reverification: v.source_policy_version !== VERIFY.sourcePolicyVersion,
-    })) : [];
+    const stored = store.getVerifications?.(contentId) ?? [];
+    const verifications = stored.filter((value) => gate.status === "eligible" || (gate.status === "not_applicable" && value.gate_override === true))
+      .map((value) => ({ ...value, needs_reverification: !isCurrent(value) }));
     const rounds = roundsFor(contentId);
     const last = rounds.at(-1) ?? null;
     let status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");
@@ -518,19 +525,20 @@ export function createVerifier(deps = {}) {
   }
 
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
-  async function evaluate(claim, found, t, ledger = null) {
+  async function evaluate(claim, found, t, ledger = null, budget = null) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
     if (!found.ok || enginesDown) {
       const reason = enginesDown ? "engines_unresponsive" : found.notes?.reason ?? "unreachable";
-      return { verdict: aggregateVerdict({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
+      return { verdict: aggregateFactVerification({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
     }
-    const { judged, related, dropped } = selectForJudgement(found.results, claim);
+    const { judged, related, dropped, omitted } = selectFactSources(found.results, claim, sourceCatalog);
     let model = null;
-    let judgeOk = true;
+    let judgeOk = !judged.length || budgetCheck(budget, { kind: "model", nowMs: now() }).ok;
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
-    if (judged.length) {
+    if (judged.length && judgeOk) {
+      budgetSpend(budget, { kind: "model" });
       const out = await ai.judgeStances({ claim, sources: judged, anchors: anchorsOf(claim) });
       model = out.model ?? null;
       if (out.degraded) judgeOk = false;
@@ -541,33 +549,14 @@ export function createVerifier(deps = {}) {
     }
     // 正文补查：换了更具体的证据再判一次；同源一票（替换摘要判定，不新增来源）。
     let body = null;
-    if (judged.length) {
-      body = await fetchBodyForClaim(claim, withStance, ledger, t);
+    if (judged.length && judgeOk) {
+      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget);
       if (body?.stances) withStance = body.stances;
     }
-    const verdict = aggregateVerdict({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
-    const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, attempts: found.notes?.attempts ?? null, ...(body?.note ? { body: body.note } : {}) };
+    const verdict = aggregateFactVerification({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
+    const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, source_selection: omitted, attempts: found.notes?.attempts ?? null, ...(body?.note ? { body: body.note } : {}) };
     // judged 带 snippet 与 stance：补查规划要看"摘要到底缺什么"，不能只看结论
     return { verdict, model, notes, judged: withStance };
-  }
-
-  // 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前
-  function mergeResults(a, b) {
-    const seen = new Set();
-    const out = [];
-    for (const r of [...(a ?? []), ...(b ?? [])]) {
-      let key = r?.url ?? "";
-      try {
-        const u = new URL(key);
-        key = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "");
-      } catch {
-        // 非法 URL 交给 selectForJudgement 去丢弃
-      }
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(r);
-    }
-    return out;
   }
 
   // 单条断言走哪条链路由策略决定；两者都落同一张结论表，但复用身份带 strategy，互不冒充。
@@ -593,9 +582,18 @@ export function createVerifier(deps = {}) {
     return verdict;
   }
 
+  // 保留每次实际返回的查询、服务商与缓存时间，离线回放按该次结果对齐。
+  function searchRun(step, query, found) {
+    return {
+      step, query: found.query ?? query, provider: found.provider ?? null, ok: found.ok === true,
+      results: found.ok === true ? found.results?.length ?? 0 : 0, fetched_at: found.notes?.fetched_at ?? null,
+    };
+  }
+
   // legacy：检索 → 评估 →（结论不确定且还有没问过的服务商时）补问一次、合并重判 → 文案 → 落库
   async function verifyClaimLegacy(contentId, claim, ctx) {
     const found = search ? await search.search(claim.query) : { ok: false, notes: { reason: "disabled" } };
+    const searchRuns = search ? [searchRun("search", claim.query, found)] : [];
     const t = now();
     const ledger = ctx.bodyLedger ?? null;
     let { verdict, model, notes } = await evaluate(claim, found, t, ledger);
@@ -604,14 +602,15 @@ export function createVerifier(deps = {}) {
 
     // 两家覆盖互补（真机：「3744 控色分区」只有 SearXNG 搜得到印证页，「Cortex-X1」只有 SearXNG 搜得到维基百科）。
     // 只有在结论**不确定**时才补问另一家：多花这些断言的一次检索与一次判断，换更完整的证据。
-    if (verdict.verdict === "undetermined" && ESCALATE_REASONS.has(verdict.reason) && Array.isArray(search?.providerNames) && found.ok) {
+    if (verdict.assessment === "undetermined" && ESCALATE_REASONS.has(verdict.assessment_reason) && Array.isArray(search?.providerNames) && found.ok) {
       const asked = (found.notes?.attempts ?? [{ provider: found.provider }]).map((a) => a.provider);
       const remaining = search.providerNames.filter((name) => !asked.includes(name));
       if (remaining.length) {
         const alt = await search.search(claim.query, { only: remaining });
+        searchRuns.push(searchRun("escalation", claim.query, alt));
         if (alt.ok && alt.results.length > 0) {
-          const merged = { ...found, results: mergeResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
-          const beforeReason = verdict.reason;
+          const merged = { ...found, results: mergeSearchResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
+          const beforeReason = verdict.assessment_reason;
           const second = await evaluate(claim, merged, now(), ledger);
           verdict = second.verdict;
           model = second.model ?? model;
@@ -624,10 +623,12 @@ export function createVerifier(deps = {}) {
       }
     }
 
-    verdict.text = renderVerdict(verdict, { basis: ctx.basis, coverage: ctx.coverage });
+    verdict.assessment_basis = renderAssessmentBasis(verdict);
+    verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+    verdict.text = renderVerdict(verdict, ctx);
     verdict.model = model;
     verdict.search_provider = provider;
-    verdict.search_notes = notes ? { ...notes, escalation } : escalation ? { escalation } : null;
+    verdict.search_notes = { ...notes, escalation, search_runs: searchRuns };
     if (ctx.gateOverride) verdict.gate_override = true;
     return persistVerdict(contentId, claim, verdict);
   }
@@ -643,11 +644,11 @@ export function createVerifier(deps = {}) {
     const searchClaim = { ...claim, query: primaryQuery };
     const seen = [primaryQuery];
     const steps = [];
+    const searchRuns = [];
     const providers = [];
     const externalBefore = scratch.external;
     let cachedHits = 0;
-    let judgeCalls = 0;
-    let refineCalls = 0;
+    const modelBefore = scratch.model;
 
     // 步骤分两次落库：发起前记 ok:null（浮层据此显示进度），完成后同一条对象补上结果
     const record = (entry) => {
@@ -669,6 +670,7 @@ export function createVerifier(deps = {}) {
       );
       const entry = record({ step, query, ok: null, requests: 0, from_cache: false, reason: null, at_ms: now() - startedAt });
       const found = await search.search(query, { maxRequests: Math.max(1, left), signal });
+      searchRuns.push(searchRun(step, query, found));
       const used = Number.isFinite(found.notes?.requests) ? found.notes.requests : found.notes?.from_cache ? 0 : 1;
       if (used) budgetSpend(scratch, { kind: "search", claimIndex, count: used });
       if (found.notes?.from_cache === true) {
@@ -682,9 +684,7 @@ export function createVerifier(deps = {}) {
     }
 
     const first = await fetchOnce(primaryQuery, "search");
-    judgeCalls += 1;
-    budgetSpend(scratch, { kind: "model" });
-    let { verdict, model, notes, judged } = await evaluate(searchClaim, first, now());
+    let { verdict, model, notes, judged } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch);
     let stopReason = null;
     let refine = null;
 
@@ -692,9 +692,9 @@ export function createVerifier(deps = {}) {
     // 首次检索就没跑成（额度/期限）时，停止原因就是那个原因，不要盖成"不可补查"
     const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() });
     if (blocked) stopReason = blocked;
+    else if (scratch.model + 2 > scratch.limits.maxModelCallsPerRound) stopReason = "over_budget";
     else {
       budgetSpend(scratch, { kind: "refine", claimIndex });
-      refineCalls += 1;
       budgetSpend(scratch, { kind: "model" });
       const decision = await ai.refineSearchPlan({
         claim: searchClaim,
@@ -709,22 +709,20 @@ export function createVerifier(deps = {}) {
       else {
         seen.push(decision.query);
         const second = await fetchOnce(decision.query, "refine_search");
-        refine = { query: decision.query, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.reason ?? null };
+        refine = { query: decision.query, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null };
         if (second.blocked) stopReason = second.blocked;
         else if (second.ok && (second.results?.length ?? 0) > 0) {
           // 补查不删除首次的任何候选：两份结果合并去重后重新判断（来源选择仍是确定性规则）
           const merged = {
             ...second,
-            results: mergeResults(first.results, second.results),
+            results: mergeSearchResults(first.results, second.results),
             notes: {
               ...second.notes,
               attempts: [...(first.notes?.attempts ?? []), ...(second.notes?.attempts ?? [])],
               fetched_at: Math.min(first.notes?.fetched_at ?? startedAt, second.notes?.fetched_at ?? startedAt),
             },
           };
-          const again = await evaluate(searchClaim, merged, now());
-          judgeCalls += 1;
-          budgetSpend(scratch, { kind: "model" });
+          const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch);
           refine.added = second.results.length;
           verdict = again.verdict;
           model = again.model ?? model;
@@ -737,7 +735,9 @@ export function createVerifier(deps = {}) {
       }
     }
 
-    verdict.text = renderVerdict(verdict, { basis: ctx.basis, coverage: ctx.coverage });
+    verdict.assessment_basis = renderAssessmentBasis(verdict);
+    verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+    verdict.text = renderVerdict(verdict, ctx);
     verdict.model = model;
     verdict.strategy = "agent";
     verdict.search_provider = providers.length ? [...new Set(providers)].join("+") : search?.provider ?? null;
@@ -754,9 +754,10 @@ export function createVerifier(deps = {}) {
       },
       gap,
       steps,
+      search_runs: searchRuns,
       stop_reason: stopReason,
       refine,
-      requests: { external: scratch.external - externalBefore, cached: cachedHits, model: judgeCalls + refineCalls },
+      requests: { external: scratch.external - externalBefore, cached: cachedHits, model: scratch.model - modelBefore },
       escalation: null, // agent 不再叠加旧的"无感补问另一家"链：兜底与补查共用同一份预算
     };
     if (ctx.gateOverride) verdict.gate_override = true;
@@ -767,7 +768,7 @@ export function createVerifier(deps = {}) {
   const TRANSIENT = new Set(["search_unavailable", "judge_unavailable"]);
   // 复用身份带策略：agent 结论不会被 legacy 复用（反之亦然），切回只影响新轮次，不删历史结论。
   const strategyOf = (stored) => (stored?.strategy === "agent" ? "agent" : "legacy");
-  const fresh = (stored) => Boolean(stored) && strategyOf(stored) === strategy && stored.source_policy_version === VERIFY.sourcePolicyVersion && !TRANSIENT.has(stored.reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
+  const fresh = (stored) => Boolean(stored) && strategyOf(stored) === strategy && isCurrent(stored) && !TRANSIENT.has(stored.assessment_reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
 
   // 完整流程：已存且未过期的断言直接复用（force 忽略）；其余顺序跑（检索本身就是串行 + 限速的）
   async function runPipeline(contentId, options) {
@@ -839,7 +840,7 @@ export function createVerifier(deps = {}) {
             const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger }, budget, index, controller.signal, onStep);
             round.checked++;
             round.results.push(verdict);
-            if (TRANSIENT.has(verdict.reason)) round.errors.push(verdict.reason);
+            if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason)) round.errors.push(verdict.assessment_reason ?? verdict.reason);
             const trace = verdict.search_notes;
             if (trace?.strategy === "agent") {
               round.gaps.push({ claim: index, gap: trace.gap ?? null, stop_reason: trace.stop_reason ?? null, queries: [...new Set((trace.steps ?? []).filter((s) => s.query).map((s) => s.query))] });

@@ -14,6 +14,7 @@ import { createAI } from "../src/server/ai.js";
 import { createSearch, createSearchChain, createPageReader } from "../src/server/search.js";
 import { createVerifier } from "../src/server/verifier.js";
 import { VERIFY } from "../src/core/constants.js";
+import { hasAssessment } from "../src/core/verify.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -37,8 +38,23 @@ for (let i = 0; i < args.length; i += 1) {
 }
 
 const clip = (value, max) => { const chars = [...String(value ?? "").replace(/\s+/g, " ").trim()]; return chars.length > max ? chars.slice(0, max).join("") + "…" : chars.join(""); };
-const stanceOf = (s) => s.stance + (s.downgraded ? "/" + s.downgraded : "") + (s.basis ? "(" + s.basis + ")" : "") + (s.evidence === "web_body" ? "·正文" : "");
-const verdictOf = (v) => (v ? v.verdict + (v.reason ? " / " + v.reason : "") : "-");
+const stanceOf = (s) => s.stance + (s.fact_exclusion ? "/" + s.fact_exclusion : "") + (s.downgraded ? "/" + s.downgraded : "") + (s.basis ? "(" + s.basis + ")" : "") + (s.evidence === "web_body" ? "·正文" : "");
+const verdictOf = (v) => {
+  if (!v) return "-";
+  const reason = v.assessment ? v.assessment_reason : v.reason;
+  return (v.assessment ?? v.verdict) + (reason ? " / " + reason : "");
+};
+const supportVotes = (value) => (value?.sources ?? []).filter((source) => source.stance === "support" && source.fact_vote !== false);
+function resultSummary(value) {
+  const current = hasAssessment(value);
+  const sources = (current ? value.assessment_sources : value?.sources) ?? [];
+  return {
+    policy_version: value?.source_policy_version ?? null,
+    ...(current ? { assessment: value.assessment, assessment_reason: value.assessment_reason } : {}),
+    sources: sources.map(({ source_id, url, title, stance, downgraded, basis, evidence, fact_vote, fact_exclusion }) =>
+      ({ source_id, url, title, stance, downgraded, basis, evidence, fact_vote, fact_exclusion })),
+  };
+}
 
 function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intro = "" }) {
   const lines = ["# 全库核验复跑：跑前 / 跑后逐条状态", "",
@@ -47,7 +63,7 @@ function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intr
       ? ["「状态」列（刷新模式）：**当前规则** = 这条结论现在已是当前策略版本；**仍是旧记录** = 还没轮到。", ""]
       : ["「状态」列：**本次重核** = 这一趟按新规则重算；**已是当前规则** = 上一趟已重算过（无需再跑）；**仍是旧记录** = 没排到（或超出轮次上限）。", ""]),
     "标签（只回述判定依据，不判断对错）：**multi_repost** 判「一致」但支持来源不足 2 个域名（转载存疑）· **derived** 比例由材料算出 · **partial** 有时点/排他说法被降级 · **identity** 靠对象归一/标题补对象 · **conflict** 材料间不一致 · **body** 用了网页正文 · **unavailable** 检索或判断不可用。",
-    "已知限制：同一份通报被多家转载时仍按站点去重，独立来源数可能偏高——本表的「一致」档位也要按这条读。", "",
+    "已知限制：旧四档记录的来源独立性按当时规则记录。新结论按可识别的原件归组，无法识别的转载关系仍需复核。", "",
     "## 汇总", "", "| 项 | 数量 |", "| --- | ---: |",
     "| 复核结论 | " + summary.total + " |",
     "| 本次重核 | " + summary.revalidated + " |",
@@ -76,13 +92,13 @@ function renderMarkdown({ at, policyVersion, dbNote, rounds, rows, summary, intr
 
 // 扫读标签：只把判定依据回述成短标签，不判断对错（对错留给人工）
 const FLAGS = [
-  ["multi_repost", (row) => row.after?.verdict === "consistent" && new Set((row.after?.sources ?? []).filter((s) => s.stance === "support").map((s) => (s.url ?? "").replace(/^https?:\/\/([^/]+).*$/, "$1"))).size < 2],
+  ["multi_repost", (row) => !row.after?.assessment && row.after?.verdict === "consistent" && new Set((row.after?.sources ?? []).filter((s) => s.stance === "support").map((s) => (s.url ?? "").replace(/^https?:\/\/([^/]+).*$/, "$1"))).size < 2],
   ["derived", (row) => (row.after?.sources ?? []).some((s) => s.basis === "derived_ratio")],
   ["partial", (row) => (row.after?.sources ?? []).some((s) => s.downgraded === "partial_coverage")],
   ["identity", (row) => (row.after?.sources ?? []).some((s) => ["cjk_number", "anchor_in_quote", "policy_specifier", "corroborated_case_name", "title"].includes(s.basis))],
   ["conflict", (row) => (row.after?.sources ?? []).some((s) => s.downgraded === "evidence_conflict" || s.downgraded === "ratio_mismatch" || s.downgraded === "metric_mismatch")],
   ["body", (row) => (row.after?.sources ?? []).some((s) => s.evidence === "web_body")],
-  ["unavailable", (row) => ["only_low_tier", "no_sources", "judge_unavailable", "search_unavailable", "engines_unresponsive"].includes(row.after?.reason)],
+  ["unavailable", (row) => ["only_low_tier", "no_sources", "judge_unavailable", "search_unavailable", "engines_unresponsive"].includes(row.after?.assessment ? row.after.assessment_reason : row.after?.reason)],
 ];
 const flagsOf = (row) => FLAGS.filter(([, test]) => test(row)).map(([name]) => name);
 
@@ -94,8 +110,8 @@ function summarize(rows, policyVersion = VERIFY.sourcePolicyVersion) {
     revalidated: count((row) => row.changed),
     already_current: count((row) => !row.changed && current(row)),
     still_old: count((row) => !row.changed && !current(row)),
-    recovered_support: count((row) => row.changed && (row.after?.sources ?? []).some((s) => s.stance === "support") && !(row.before.sources ?? []).some((s) => s.stance === "support")),
-    verdict_changed: count((row) => row.changed && (row.before.verdict !== row.after?.verdict || row.before.reason !== row.after?.reason)),
+    recovered_support: count((row) => row.changed && supportVotes(row.after).length > 0 && supportVotes(row.before).length === 0),
+    verdict_changed: count((row) => row.changed && verdictOf(row.before) !== verdictOf(row.after)),
   };
 }
 
@@ -113,8 +129,7 @@ if (options.refresh) {
       try { result = JSON.parse(row.result); } catch {}
       out.set(row.content_id + "|" + row.claim_text, {
         claim_text: row.claim_text, verdict: row.verdict, reason: row.reason, checked_at: Number(row.checked_at),
-        policy_version: result?.source_policy_version ?? null,
-        sources: (result?.sources ?? []).map((s) => ({ source_id: s.source_id, url: s.url, title: s.title, stance: s.stance, downgraded: s.downgraded ?? null, basis: s.basis ?? null, evidence: s.evidence ?? null })),
+        ...resultSummary(result),
       });
     }
     db.close();
@@ -179,8 +194,7 @@ function snapshot() {
     out.set(row.content_id + "|" + row.claim_text, {
       content_id: row.content_id, title: titles.get(row.content_id) ?? null, claim_text: row.claim_text,
       verdict: row.verdict, reason: row.reason, checked_at: Number(row.checked_at),
-      policy_version: result?.source_policy_version ?? null,
-      sources: (result?.sources ?? []).map((s) => ({ source_id: s.source_id, url: s.url, title: s.title, stance: s.stance, downgraded: s.downgraded ?? null, basis: s.basis ?? null, evidence: s.evidence ?? null })),
+      ...resultSummary(result),
     });
   }
   db.close();

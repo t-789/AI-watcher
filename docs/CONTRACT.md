@@ -279,7 +279,7 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 
 ## 12. 增补（v1.3）：核验结论、落库与接口
 
-> 口径见 `docs/VERIFY-SPEC.md`。AI 只做断言抽取与逐来源立场判断；档位由 `src/core/verify.js` 的 `aggregateVerdict` 按确定性规则给出。
+> AI 负责断言抽取与逐来源立场判断。三档来源和新结论由代码确定。以下四档字段继续提供给旧客户端，版本化字段见 §12.5。 [事实核验规范](VERIFY-SPEC.md)
 
 ### 12.1 接口
 - `POST /api/verify {content_id, force?}`：后台启动核验（同一内容已在跑则复用），立即返回 `{ok, status:"running"|"done"}`。`force=true` 忽略已存结果重跑。
@@ -312,6 +312,24 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 - 三个核验接口都可用 `url` 代替 `content_id`（`content_id` 优先）：服务端按入库同一套 `canonicalizeUrl` → `contentIdFor` 求出 `content_id`；两者都没有返回 400。响应带 `content_id`。
 - `GET /api/verify?peek=1&(content_id|url)=`：**只读已存结论**，不抽断言、不检索。返回 `{ ok, content_id, enabled, gate, coverage:{ratio,watched_s,duration_s}, transcript:{segments,subtitle_seen}, status:"idle"|"running"|"done", verifications, popup, peek:true }`；`verifications` 为该内容已存的全部结论（按 `t` 排序），`popup` 为其中应主动提示的下标。浮层轮询只用这个模式——默认 GET 会按当前字幕重新抽断言，字幕在增长时每次都会产生新的模型请求。
 
+
+### 12.5 增补（2026-11-23）三档来源与核验结论
+
+自 `source_policy_version="2026-11-23a"` 起增补以下字段。当前策略 `2026-11-23d` 核对完整统计数词、否定阈值、展示精度区间与软件版本归属，结构版本沿用 `1`。缺少 `assessment_version` 或为未知版本时可看旧结果，客户端应提示重核。`peek` 只读，并返回 `needs_reverification`。老数据和 `/api/export`、回放继续使用同一结果 JSON。
+
+| 字段 | 含义 |
+| --- | --- |
+| `assessment_version` | 当前结构版本为 `1` |
+| `assessment` / `assessment_label` | `strong_contradict` 错误、`weak_contradict` 倾向错误、`conflicting` 来源矛盾、`weak_support` 倾向正确、`strong_support` 正确、`undetermined` 待补证 |
+| `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant`。有判定时为 null。检索故障详情沿用 `detail` |
+| `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
+| `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
+| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion` |
+| `auto_open_eligible` | 证据层的资格。顶层 `popup` 还排除旧版、越门控和历史判错。扩展执行分类静音、去重和每日限额 |
+| `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
+| `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, fetched_at}`。包含首查及实际调用的补查或备用检索，`provider` 为该次返回方，`results` 为返回条数，`fetched_at` 可定位对应缓存。旧记录可缺省 |
+
+`verdict`、`reason`、`counts`、`sources`、`related` 和 `text` 仍提供旧四档兼容视图。只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。
 
 ## 13. 日常诊断与增量核验增补（2026-11-16）
 

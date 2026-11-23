@@ -146,6 +146,24 @@ test("缓存与额度会落盘：重启后命中缓存、当天额度继续累�
   }
 });
 
+test("检索的取回时间与冻结缓存行一致，回放可定位同一次响应", async () => {
+  const dir = tempDir();
+  try {
+    let time = T0;
+    const cachePath = join(dir, "search-cache.jsonl");
+    const { search } = make(searxFetch(() => sx([row("q 测试", "https://a.com/1", "q 相关内容")])), {
+      now: () => time++, cachePath,
+    });
+    const first = await search.search("q");
+    const recorded = readFileSync(cachePath, "utf8").trim().split("\n").map(JSON.parse).find((entry) => entry.results);
+    assert.ok(recorded);
+    assert.equal(first.notes.fetched_at, recorded.at);
+    assert.equal((await search.search("q")).notes.fetched_at, recorded.at);
+  } finally {
+    cleanup(dir);
+  }
+});
+
 test("每日额度：用完返回 budget_exhausted 且不发请求；隔天重置；缓存命中不占额度", async () => {
   const f = searxFetch((url, n) => sx([row("结果 q" + n, "https://a.com/" + n, "q" + n)]));
   const { search, time } = make(f, { dailyBudget: 2 });

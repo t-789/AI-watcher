@@ -1,6 +1,6 @@
 // 抽屉内的内容核验页（口径 docs/VERIFY-SPEC.md §8–9）。
 // 仅核对当前视频，按服务端结论和阶段更新界面。
-// 默认安静：只有「不一致 / 部分偏离」两档会自动展开一次（同一视频一次、每天最多 3 次），其余点开才看到。
+// 仅按服务端提醒资格自动展开，同一视频一次、每天最多 3 次。
 (() => {
   const shadow = document.getElementById("ai-watcher-host")?.shadowRoot;
   const pane = shadow?.querySelector('[data-role="verifyPane"]');
@@ -14,7 +14,19 @@
   const PEEK_RETRY_MAX = 6;
   const POLL_MS = 5000;
   const RUN_GIVE_UP_MS = 180000;
-  const POPUP_VERDICTS = ["contradicted", "partially_off"];
+  const ASSESSMENT_VERSION = 1;
+  const ASSESSMENTS = ["strong_contradict", "weak_contradict", "conflicting", "weak_support", "strong_support", "undetermined"];
+  const ALERTS = ["strong_contradict", "weak_contradict", "conflicting"];
+  const LEGACY_ALERTS = ["contradicted", "partially_off"];
+  const ASSESSMENT_EXCLUSIONS = {
+    missing_quote: "缺少可定位的引文",
+    condition_mismatch: "证据与断言的对象或条件不同",
+    condition_missing: "证据缺少对应的年份、版本或适用条件",
+    partial_coverage: "引文只覆盖原句的一部分",
+    transcription_uncertain: "字幕与来源存在字面差异，需要核对原音",
+    same_origin: "与已采用的材料共用原件",
+    origin_conflict: "同一出处的材料说法不一致，未计入",
+  };
   const STORE_POPUPS = "aiwatcher_verify_popups";
   const STORE_MUTED = "aiwatcher_verify_muted_kinds";
   const STORE_SUBHINT = "aiwatcher_verify_subhint_off";
@@ -110,14 +122,18 @@
 .vp-hint { background: #f3f6fb; border-radius: 7px; padding: 9px 10px; margin-bottom: 10px; color: #52617a; }
 .vp-claim { border-bottom: 1px solid var(--aw-line); padding: 12px 0 16px; margin-bottom: 12px; }
 .vp-claim:last-child { margin-bottom: 0; }
-.vp-claim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-.vp-badge { font-size: var(--aw-small); font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
-.vp-claim[data-verdict="consistent"] .vp-badge { color: #27664b; background: #eaf5ee; }
-.vp-claim[data-verdict="contradicted"] .vp-badge, .vp-claim[data-verdict="partially_off"] .vp-badge { color: #9a451e; background: #fff0e8; }
+.vp-claim-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.vp-badge { flex: 0 0 auto; font-size: var(--aw-small); font-weight: 600; border-radius: 4px; padding: 1px 6px; color: #596477; background: #f0f3f7; }
+.vp-claim[data-assessment="strong_contradict"] .vp-badge { color: #fff; background: #8b242c; }
+.vp-claim[data-assessment="weak_contradict"] .vp-badge { color: #81252d; background: #fce6e8; }
+.vp-claim[data-assessment="conflicting"] .vp-badge { color: #654300; background: #ffedbd; }
+.vp-claim[data-assessment="strong_support"] .vp-badge { color: #fff; background: #215b42; }
+.vp-claim[data-assessment="weak_support"] .vp-badge { color: #215b42; background: #e5f4eb; }
 .vp-time { color: var(--aw-secondary); font-variant-numeric: tabular-nums; font-size: var(--aw-small); }
-.vp-quote { font-size: var(--aw-text); line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
+.vp-quote { flex: 1 1 10em; min-width: 0; font-size: var(--aw-text); line-height: 1.65; font-weight: 550; overflow-wrap: anywhere; }
 .vp-verdict { margin-top: 7px; color: #5d6878; }
 .vp-details { border-top: 1px solid var(--aw-line); margin-top: 9px; padding-top: 7px; }
+.vp summary:focus-visible { outline: 2px solid var(--aw-accent); outline-offset: 2px; }
 .vp summary { min-height: 36px; padding: 4px 0; cursor: pointer; color: #53637d; font-size: var(--aw-small); }
 .vp-src-row { padding: 8px 0; border-bottom: 1px solid var(--aw-line); overflow-wrap: anywhere; }
 .vp-src-row:last-child { border-bottom: 0; }
@@ -136,7 +152,6 @@
 .vp-src-why { font-size: var(--aw-small); color: #5d6878; }
 .vp-src-group { font-size: var(--aw-small); font-weight: 600; color: #596477; margin: 8px 0 2px; }
 .vp-src-group:first-child { margin-top: 0; }
-.vp-link-state { font-size: var(--aw-small); color: #7a6870; }
 .vp-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .vp-btn { min-height: 36px; font-family: inherit; font-size: var(--aw-small); border: 1px solid var(--aw-control-line); background: #fff; color: #52617a; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 .vp-btn:hover { background: #f3f6fb; }
@@ -144,9 +159,6 @@
 .vp-btn[data-primary="1"] { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
 .vp-controls { margin-bottom: 12px; }
 .vp-controls .vp-btns { margin-top: 0; }
-.vp-feedback { margin-top: 9px; }
-.vp-feedback .vp-btn { border: 0; background: #f4f6f8; font-size: var(--aw-small); padding: 3px 6px; }
-.vp-disputed { flex-basis: 100%; font-size: var(--aw-small); }
 .vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
 .vp-unavailable { margin: 10px 14px; }
 .vp-empty { padding: 12px 0; color: var(--aw-secondary); }
@@ -370,6 +382,8 @@
   }
   const body = h("div", "vp-body");
   const statusHint = h("div", "vp-hint");
+  statusHint.dataset.role = "verify-status";
+  statusHint.setAttribute("role", "status");
   const subHint = h("div", "vp-hint");
   subHint.appendChild(document.createTextNode("开启字幕后可以核对视频里的说法；目前只使用标题、简介和热评。"));
   const dismiss = h("button", "vp-btn", "不再提示");
@@ -391,18 +405,7 @@
   primary.addEventListener("click", () => startVerify("manual", v?.phase === "timeout"));
   const retry = h("button", "vp-btn", "重新核验");
   retry.addEventListener("click", () => startVerify("manual", true));
-  const issue = h("button", "vp-btn", "记录问题");
-  issue.addEventListener("click", async () => {
-    const current = v;
-    if (!current) return;
-    issue.disabled = true;
-    const res = await captureApi()?.reportIssue?.("other", "", current.phase);
-    if (v !== current) return;
-    current.issueText = res?.ok ? (res.data?.queued ? "已暂存，联网后补交" : "已记录") : "记录失败，请重试";
-    issue.textContent = current.issueText;
-    issue.disabled = false;
-  });
-  actions.append(primary, retry, issue);
+  actions.append(primary, retry);
   const progressDetails = h("details", "vp-details");
   progressDetails.dataset.key = "progress";
   progressDetails.appendChild(h("summary", null, "采集与核验进度"));
@@ -411,6 +414,7 @@
   progressDetails.append(progressText, budgetText);
   controls.append(actions, progressDetails);
   const facts = h("div");
+  facts.dataset.role = "verify-facts";
   facts.append(statusHint, subHint, controls, deferBox, resultList, empty);
   const factsStatus = h("p", "vp-hint");
   factsStatus.setAttribute("role", "status");
@@ -430,16 +434,28 @@
     return {
       key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
       peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
-      data: null, sending: false, autoChecked: false, feedback: new Map(), nextAutoAt: 0, autoRuns: 0, filter: "all", sourceStates: new Map(), issueText: "记录问题",
+      data: null, sending: false, autoChecked: false, nextAutoAt: 0, autoRuns: 0, filter: "all",
     };
   }
 
+  function assessmentOf(item) {
+    return item?.needs_reverification !== true && item?.assessment_version === ASSESSMENT_VERSION &&
+      ASSESSMENTS.includes(item.assessment) && typeof item.assessment_label === "string" ? item.assessment : null;
+  }
+
+  function matchesFilter(item, filter) {
+    const assessment = assessmentOf(item);
+    if (filter === "alerts") return assessment ? ALERTS.includes(assessment) : LEGACY_ALERTS.includes(item.verdict);
+    if (filter === "pending") return (assessment ?? item.verdict) === "undetermined";
+    return true;
+  }
+
   function popupVerification() {
-    const d = v && v.data;
-    if (!d || d.popup == null) return null;
-    const hit = (d.verifications || [])[d.popup];
-    // 用户已标记"判错了"的结论不再自动提示：服务端不会放进 popup，这里再兜一层
-    return hit && POPUP_VERDICTS.includes(hit.verdict) && hit.user_disputed !== true ? hit : null;
+    const d = v?.data;
+    if (d?.popup == null) return null;
+    const hit = d.verifications?.[d.popup];
+    return hit?.auto_open_eligible === true && ["strong_contradict", "conflicting"].includes(assessmentOf(hit)) &&
+      hit.user_disputed !== true && hit.gate_override !== true ? hit : null;
   }
 
   function renderCard() {
@@ -472,7 +488,7 @@
     }
     const d = v.data || {};
     const items = d.verifications || [];
-    const counts = { all: items.length, alerts: items.filter((i) => POPUP_VERDICTS.includes(i.verdict)).length, pending: items.filter((i) => i.verdict === "undetermined").length };
+    const counts = Object.fromEntries([...filters.keys()].map((key) => [key, items.filter((item) => matchesFilter(item, key)).length]));
     summary.textContent = items.length ? "已对照 " + items.length + " 条说法 · " + counts.pending + " 条待补证" : "只核对已接收内容中的具体说法";
     for (const [key, entry] of filters) {
       entry.button.textContent = entry.label + " " + counts[key];
@@ -489,12 +505,11 @@
       manual: manualDone ? "这是你手动核验过的内容；默认不会自动提示这类视频。" : "这类内容默认不做核验；你点了才会查。",
     }[v.phase];
     statusHint.hidden = !hint;
-    statusHint.textContent = hint || "";
+    if (statusHint.textContent !== (hint || "")) statusHint.textContent = hint || "";
     subHint.hidden = subtitleHintOff || d.transcript?.subtitle_seen !== false;
     primary.textContent = v.phase === "running" ? "核验中…" : v.phase === "timeout" ? "重试" : ["idle", "manual"].includes(v.phase) ? "现在核验" : "核验新内容";
     primary.disabled = v.phase === "running";
-    retry.hidden = !["done", "none"].includes(v.phase);
-    issue.textContent = v.issueText;
+    retry.hidden = !["done", "none"].includes(v.phase) && !(v.phase === "manual" && items.some((item) => !assessmentOf(item)));
     const progress = captureApi()?.progress?.() || {};
     const threshold = Math.max(TRIGGER_SECONDS, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
     // pending_chars 是"下一批多大"，pending_total_chars 是"还剩多少没处理"：两者不能混说
@@ -517,7 +532,7 @@
     for (const item of items) {
       const key = item.claim?.text || "";
       keys.add(key);
-      const fingerprint = JSON.stringify([item, v.feedback.get(key)]);
+      const fingerprint = JSON.stringify(item);
       let record = renderedClaims.get(key);
       if (!record) {
         record = { node: renderClaim(item), fingerprint };
@@ -535,12 +550,12 @@
         if (focusedRole) [...replacement.querySelectorAll("[data-role]")].find((n) => n.dataset.role === focusedRole)?.focus({ preventScroll: true });
       }
       const node = record.node;
-      node.hidden = v.filter === "alerts" ? !POPUP_VERDICTS.includes(item.verdict) : v.filter === "pending" ? item.verdict !== "undetermined" : false;
+      node.hidden = !matchesFilter(item, v.filter);
       if (node !== cursor) resultList.insertBefore(node, cursor);
       cursor = node.nextSibling;
     }
     for (const [key, record] of renderedClaims) if (!keys.has(key)) { record.node.remove(); renderedClaims.delete(key); }
-    empty.hidden = items.some((i) => v.filter === "all" || (v.filter === "alerts" ? POPUP_VERDICTS.includes(i.verdict) : i.verdict === "undetermined"));
+    empty.hidden = counts[v.filter] > 0;
     empty.textContent = items.length ? "这一组暂无说法。" : "核验结果会显示在这里。";
     if (anchor?.isConnected && !anchor.hidden) body.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
     else body.scrollTop = scroll;
@@ -630,7 +645,9 @@
   function detailsSection(label, key) {
     const details = h("details", "vp-details");
     details.dataset.key = key;
-    details.appendChild(h("summary", null, label));
+    const summary = h("summary", null, label);
+    summary.dataset.role = "summary-" + key;
+    details.appendChild(summary);
     return details;
   }
 
@@ -644,7 +661,7 @@
       tag.dataset.class = criteria.kind;
       meta.appendChild(tag);
     }
-    meta.appendChild(document.createTextNode((source.site || "") + (source.published_at ? " · " + source.published_at : "")));
+    meta.appendChild(document.createTextNode((source.fact_source?.publisher || source.site || "") + (source.published_at ? " · " + source.published_at : "")));
     if (!related && criteria.evidenceLabel) meta.appendChild(h("span", "vp-evid", criteria.evidenceLabel));
     if (!related && criteria.paragraph) meta.appendChild(h("span", "vp-para", criteria.paragraph));
     row.appendChild(meta);
@@ -657,45 +674,14 @@
       // 字面差异（疑似转写）另外一行：并排原文，不合并进上面那句
       for (const note of criteria.notes) row.appendChild(h("div", "vp-src-why vp-src-note", note));
     }
+    if (source.fact_source?.origin) row.appendChild(h("div", "vp-scope", "原出处 " + source.fact_source.origin));
+    if (ASSESSMENT_EXCLUSIONS[source.fact_exclusion]) row.appendChild(h("div", "vp-scope", ASSESSMENT_EXCLUSIONS[source.fact_exclusion]));
     if (source.quote) row.appendChild(h("div", "vp-scope", "「" + source.quote + "」"));
     const tools = h("div", "vp-btns");
     // 使用来源原始标题定位；不伪造替代文章地址，不把搜索页作为证据。
     const fallback = link("https://www.bing.com/search?q=" + encodeURIComponent((source.site || "") + " " + (source.title || "")), source.title || "按标题查找");
     if (fallback) { fallback.textContent = "按标题查找 ↗"; fallback.dataset.role = "fallback-" + source.url; fallback.className = "vp-fallback"; tools.appendChild(fallback); }
-    const check = h("button", "vp-btn", "检查链接");
-    check.type = "button";
-    check.dataset.role = "check-" + source.url;
-    const status = h("div", "vp-link-state");
-    const updateStatus = (result) => {
-      const code = result?.http_status ? "（" + result.http_status + "）" : "";
-      status.textContent = ({ reachable: "服务器可访问；浏览器仍可能受站点限制", missing: "站点返回不存在，可按标题查找原文", restricted: "站点限制访问，可按标题查找", blocked: "链接未通过公开地址检查", unconfirmed: "暂时无法确认；部分站点不接受 HEAD", budget_exhausted: "今日链接检查额度已用完" }[result?.state] || "") + code;
-      if (["missing", "restricted"].includes(result?.state) && fallback) fallback.textContent = "原链接受限，按标题查找 ↗";
-    };
-    updateStatus(v.sourceStates.get(source.url));
-    check.addEventListener("click", async () => {
-      const current = v;
-      check.disabled = true;
-      status.textContent = "正在检查…";
-      const res = await send({ type: "sourceLink", url: current.url, source_url: source.url });
-      if (v !== current) return;
-      const result = res?.ok ? res.data : { state: "unconfirmed", http_status: null };
-      current.sourceStates.set(source.url, result);
-      updateStatus(result);
-      check.disabled = false;
-    });
-    tools.appendChild(check);
-    const unavailable = h("button", "vp-btn", "打不开");
-    unavailable.dataset.role = "unavailable-" + source.url;
-    unavailable.addEventListener("click", async () => {
-      const current = v;
-      unavailable.disabled = true;
-      const res = await captureApi()?.reportIssue?.("verdict", "来源链接打不开：" + source.url, current.phase);
-      if (v !== current) return;
-      unavailable.textContent = res?.ok ? "已记录" : "记录失败，请重试";
-      unavailable.disabled = false;
-    });
-    tools.appendChild(unavailable);
-    row.append(tools, status);
+    if (tools.childNodes.length) row.appendChild(tools);
     return row;
   }
 
@@ -704,35 +690,36 @@
     box.dataset.verdict = item.verdict || "";
     const claim = item.claim || {};
     const header = h("div", "vp-claim-head");
-    const label = item.needs_reverification ? "旧结果 · 待重新核验" : item.verdict === "undetermined" && item.counts?.S === 1 ? "单一来源支持 · 待补证" : ({ consistent: "来源一致", contradicted: "有出入", partially_off: "部分有出入", undetermined: "待补证" }[item.verdict] || "处理中");
-    header.appendChild(h("span", "vp-badge", label));
-    if (Number.isFinite(claim.t)) header.appendChild(h("span", "vp-time", Math.floor(claim.t / 60) + ":" + String(Math.floor(claim.t % 60)).padStart(2, "0")));
-    box.append(header, h("div", "vp-quote", "「" + (claim.text || "") + "」"));
-    if (item.needs_reverification) box.appendChild(h("div", "vp-scope", "此结果尚未按最新规则核验，可选择重新核验。"));
+    const assessment = assessmentOf(item);
+    if (assessment) box.dataset.assessment = assessment;
+    header.append(h("div", "vp-quote", "「" + (claim.text || "") + "」"),
+      h("span", "vp-badge", assessment ? item.assessment_label : "旧结果 · 待重新核验"));
+    box.appendChild(header);
     const lines = String(item.text || "").split("\n");
-    if (lines[1]) box.appendChild(h("div", "vp-verdict", lines[1]));
-    const sources = item.sources || [];
-    const related = item.related || [];
-    if (sources.length || related.length) {
-      const evidence = detailsSection("查看来源 · " + sources.length + " 条比对 · " + related.length + " 条相关", "sources");
-      const list = h("div", "vp-src");
-      // 按四类分组：一组之内全是同一个判定；只有一组时不加分组标题，避免标题比内容多
-      const groups = groupSources(sources, claim.context && claim.context.entity, claim.text);
-      for (const group of groups) {
-        if (groups.length > 1) list.appendChild(h("div", "vp-src-group", group.label + " · " + group.entries.length + " 条"));
-        for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));
-      }
-      if (related.length) {
-        const more = detailsSection("相关链接 " + related.length + " 条，仅供参考", "related");
-        for (const source of related) more.appendChild(renderSource(source, true, null));
-        list.appendChild(more);
-      }
-      evidence.appendChild(list);
-      box.appendChild(evidence);
+    const sources = (assessment ? item.assessment_sources ?? item.sources : item.sources) || [];
+    const related = (assessment ? item.assessment_related ?? item.related : item.related) || [];
+    const evidence = detailsSection(sources.length || related.length ? "查看来源" : "查看原因", "sources");
+    evidence.appendChild(h("p", "vp-verdict", (assessment ? item.assessment_basis : lines[1]) || "已有资料不足以核对这句说法。"));
+    if (Number.isFinite(claim.t)) evidence.appendChild(h("div", "vp-time", "视频 " + Math.floor(claim.t / 60) + ":" + String(Math.floor(claim.t % 60)).padStart(2, "0")));
+
+    const list = h("div", "vp-src");
+    const groups = groupSources(sources.map((source) => assessment && source.fact_vote === false && source.stance !== "irrelevant"
+      ? { ...source, stance: "irrelevant" } : source), claim.context?.entity, claim.text);
+    for (const group of groups) {
+      const label = assessment && group.kind === "contradict" ? "与这句不符" : group.label;
+      if (groups.length > 1) list.appendChild(h("div", "vp-src-group", label));
+      for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));
     }
+    if (related.length) {
+      const more = detailsSection("参考链接 " + related.length + " 条", "related");
+      for (const source of related) more.appendChild(renderSource(source, true, null));
+      list.appendChild(more);
+    }
+    evidence.appendChild(list);
     const scope = detailsSection("依据与上下文", "scope");
     if (claim.context?.entity) scope.appendChild(h("div", "vp-scope", "对象与限定：" + [claim.context.entity, ...(claim.context.qualifiers || [])].join(" · ")));
-    for (const line of lines) if (/^(来源较旧|依据范围|检索时间)/.test(line)) scope.appendChild(h("div", "vp-scope", line));
+    const scopeLines = (assessment && item.assessment_scope) || lines.filter((line) => /^(来源较旧|依据范围|检索时间)/.test(line));
+    for (const line of scopeLines) scope.appendChild(h("div", "vp-scope", line));
     // agent 策略的附加行也只写在这个折叠区里：问题、补查结果、缺口、停止原因
     const notes = item.search_notes || null;
     if (notes) {
@@ -742,44 +729,9 @@
       if (GAP[notes.gap]) scope.appendChild(h("div", "vp-scope", "证据缺口：" + GAP[notes.gap]));
       if (STOP_REASON[notes.stop_reason]) scope.appendChild(h("div", "vp-scope", "停止原因：" + STOP_REASON[notes.stop_reason]));
     }
-    box.appendChild(scope);
-    if (item.verdict) {
-      const row = h("div", "vp-btns vp-feedback");
-      const disputed = item.user_disputed === true;
-      const done = v.feedback.get(claim.text);
-      if (disputed) {
-        // 服务端已经记下这次「判错了」：按钮进完成态，并说清楚它生效了
-        const marked = feedbackButton("已标记判错", "wrong", claim, "");
-        marked.disabled = true;
-        row.appendChild(marked);
-        row.appendChild(h("div", "vp-muted vp-disputed", "你已标记这条判错了；这类结论不会再自动提示。"));
-      } else if (done) row.appendChild(h("div", "vp-muted", done));
-      else {
-        row.appendChild(feedbackButton("判错了", "wrong", claim, "已记录，谢谢。会用来校准判断。"));
-        if (POPUP_VERDICTS.includes(item.verdict)) row.appendChild(feedbackButton("不再提示这类", "mute", claim, "这类说法以后不会再自动弹出。"));
-      }
-      box.appendChild(row);
-    }
+    if (scope.children.length > 1) evidence.appendChild(scope);
+    box.appendChild(evidence);
     return box;
-  }
-
-  function feedbackButton(label, kind, claim, thanks) {
-    const btn = h("button", "vp-btn", label);
-    btn.type = "button";
-    btn.dataset.role = "feedback-" + kind;
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      const current = v;
-      const res = await send({ type: "verifyFeedback", url: current.url, claim_text: claim.text, kind });
-      if (kind === "mute" && claim.kind) {
-        const muted = await getLocal(STORE_MUTED, []);
-        if (!muted.includes(claim.kind)) await setLocal(STORE_MUTED, [...muted, claim.kind]);
-      }
-      if (v !== current) return;
-      v.feedback.set(claim.text, res && res.ok ? thanks : "没能记录，服务可能没启动。");
-      renderCard();
-    });
-    return btn;
   }
 
   // 自动展开：只限两档、同一视频一次、每天最多 3 次、用户没有关掉这类
@@ -791,7 +743,7 @@
     // 用户手动越过门控得到的结论永不自动展开：服务端也不会放进 popup，这里再兜一层
     if (hit.gate_override === true || v.phase === "manual") return;
     const muted = await getLocal(STORE_MUTED, []);
-    if (hit.claim && muted.includes(hit.claim.kind)) return;
+    if (Array.isArray(muted) && muted.includes(hit.claim?.kind)) return;
     const rec = await getLocal(STORE_POPUPS, null);
     if (v !== current || pageKey() !== current.key || current.phase !== "done" || popupVerification() !== hit) return;
     const day = today();

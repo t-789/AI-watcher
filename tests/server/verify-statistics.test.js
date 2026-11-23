@@ -64,15 +64,19 @@ test("聚合与落库结果保留降级原因和条件诊断", () => {
   assert.equal(result.sources[0].subject, "X2青春版");
 });
 
-test("v9 的数量对象降级缓存不复用，新版结果可持久复用", async (t) => {
+test("旧统计立场缓存不复用，新版结果可持久复用", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "ai-watcher-statistics-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const { createHash } = await import("node:crypto");
   const source = { ...sources[0], source_id: "s" };
-  const oldKey = createHash("sha1").update(["stances", "v9", claim.text, claim.kind, JSON.stringify(claim.context), JSON.stringify(anchors), [source.url, source.title, source.snippet].join("¦")].join("|")).digest("hex");
-  assert.notEqual(stanceCacheKey(claim, [source], anchors), oldKey);
   const cachePath = join(dir, "ai.jsonl");
-  writeFileSync(cachePath, JSON.stringify({ k: oldKey, v: { stances: [{ source_id: "s", stance: "irrelevant" }] } }) + "\n");
+  const oldKeys = ["v9", "v17", "v18", "v19"].map((version) => {
+    const input = [source.url, source.title, source.snippet];
+    if (version !== "v9") input.push("-");
+    return createHash("sha1").update(["stances", version, claim.text, claim.kind, JSON.stringify(claim.context), JSON.stringify(anchors), input.join("¦")].join("|")).digest("hex");
+  });
+  for (const key of oldKeys) assert.notEqual(stanceCacheKey(claim, [source], anchors), key);
+  writeFileSync(cachePath, oldKeys.map((k) => JSON.stringify({ k, v: { stances: [{ source_id: "s", stance: "irrelevant" }] } })).join("\n") + "\n");
   let calls = 0;
   const options = { apiKey: "test-only", cachePath, fetchImpl: async () => {
     calls++;

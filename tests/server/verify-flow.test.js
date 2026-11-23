@@ -313,8 +313,8 @@ function fakeChain(handlers) {
 }
 const res = (items) => ({ ok: true, query: "q", results: items, notes: { from_cache: false, fetched_at: T0, unresponsive_engines: [], dropped: {} } });
 const BOCHA_JUNK = () => res([
-  R("门户甲：电视选购指南与价格", "https://www.sina.com.cn/a", "各种电视的选购建议与价格走势，与具体参数无关的泛泛介绍内容", "sina.com.cn"),
-  R("门户乙：2026 年电视市场回顾", "https://www.sohu.com/b", "全年电视出货量与品牌格局的回顾分析，没有提到任何具体型号", "sohu.com"),
+  R("门户甲：电视选购指南与价格", "https://www.people.com.cn/a", "各种电视的选购建议与价格走势，与具体参数无关的泛泛介绍内容", "people.com.cn"),
+  R("门户乙：2026 年电视市场回顾", "https://www.chinanews.com.cn/b", "全年电视出货量与品牌格局的回顾分析，没有提到任何具体型号", "chinanews.com.cn"),
 ]);
 const SEARX_FACTS = () => res([
   R("新华网：小米电视 S Pro 参数披露", "https://www.xinhuanet.com/c", "官方披露的详细参数包括控色分区数量与刷新率等关键指标说明", "xinhuanet.com"),
@@ -333,11 +333,13 @@ test("补问：博查的结果都与断言无关 → 结论 no_relevant → 补�
   assert.deepEqual(search.calls, [{ q: "小米电视 3744 控色分区", only: null }, { q: "小米电视 3744 控色分区", only: ["searxng"] }]);
   assert.equal(ai.calls.stances.length, 2, "第一轮 + 合并后的第二轮各判断一次");
   assert.equal(v.search_provider, "bocha+searxng");
+  assert.deepEqual(v.search_notes.search_runs.map(({ step, provider, ok }) => [step, provider, ok]),
+    [["search", "bocha", true], ["escalation", "searxng", true]]);
   assert.deepEqual([v.search_notes.escalation.asked, v.search_notes.escalation.added, v.search_notes.escalation.before_reason], [["searxng"], 2, "no_relevant"]);
   assert.deepEqual(ai.calls.stances[1].ids.length, 4, "第二轮看到的是合并后的 4 个来源");
 });
 
-test("补问也是确认：博查只有 1 个反驳（conflict_unclear）→ 补问后又有来源反驳 → 才升级成 contradicted", async (t) => {
+test("一个二档反驳结束本轮；旧客户端仍收到单方异议且不弹窗", async (t) => {
   const bochaOne = () => res([R("新华网：参数公告", "https://www.xinhuanet.com/x", "公告中列明的分区数量与视频所说的不同，数量更少一些的说明文字", "xinhuanet.com"), ...BOCHA_JUNK().results]);
   const search = fakeChain({ bocha: bochaOne, searxng: SEARX_FACTS });
   const ai = fakeAI({ claims: oneClaim, stanceFor: (c, s) => (["xinhuanet.com", "ithome.com"].includes(s.site) ? "contradict" : "irrelevant") });
@@ -345,10 +347,11 @@ test("补问也是确认：博查只有 1 个反驳（conflict_unclear）→ 补
   t.after(() => h.close());
   await post(h);
   const out = await settled(h);
-  // 合并去重后 xinhuanet.com 仍只算 1 个独立来源（同域名），加上 ithome.com 共 2 个有效反驳且含档位 2
-  assert.equal(out.claims[0].verification.verdict, "contradicted");
-  assert.equal(out.popup, 0);
-  assert.equal(search.calls.length, 2);
+  const result = out.claims[0].verification;
+  assert.equal(result.assessment, "weak_contradict");
+  assert.deepEqual([result.verdict, result.reason], ["undetermined", "conflict_unclear"]);
+  assert.equal(out.popup, null);
+  assert.equal(search.calls.length, 1);
 });
 
 test("不补问：结论已经确定（consistent / contradicted / partially_off）只检索一次", async (t) => {

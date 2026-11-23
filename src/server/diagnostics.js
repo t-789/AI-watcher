@@ -1,3 +1,5 @@
+import { hasAssessment } from "../core/verify.js";
+
 // 只收录诊断需要的有限字段，禁止透传页面、请求、环境变量或异常对象。
 export function captureSummary(raw = {}) {
   const out = {};
@@ -42,7 +44,7 @@ export function diagnosticReport({ items = [], visits = [], records = [], verifi
   const disputed = (Array.isArray(verifications) ? verifications : []).filter((v) => v?.user_disputed === true);
   if (disputed.length) {
     lines.push("", "## 用户标记「判错了」(" + disputed.length + " 条)", "", "只统计用户主动标记的；未标记不代表没有误报。", "");
-    for (const v of disputed) lines.push(`- ${clean(names.get(v.content_id) || v.content_id)} · ${clean(v.claim?.text)} · ${clean(v.verdict)}`);
+    for (const v of disputed) lines.push(`- ${clean(names.get(v.content_id) || v.content_id)} · ${clean(v.claim?.text)} · ${clean(hasAssessment(v) ? v.assessment : v.verdict)}`);
   }
   lines.push("", "## 问题标记", "");
   for (const r of issues) {

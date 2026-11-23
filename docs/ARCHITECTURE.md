@@ -261,3 +261,10 @@ popup 资格：source_policy_version === 当前版本，且非 gate_override / �
 
 
 第三轮修复（C01–C03）：立场缓存 v9 与结论策略 c 同步失效；中文短版本后缀在引文/来源标题/竞争对象中共用边界。`narrowClaim` 的无选择器与失败分支共用 `fallbackSelection`，一次生成前三条、其余候选待办和 deferred 诊断，避免已确认字幕中的新候选永久丢失。回归见 `tests/server/verify-final-fixes.test.js`。
+
+
+## 12. 事实核验三档来源与五种结论
+
+服务启动加载 `config/fact-verification/tier-*.json`，注入无网络访问的 `fact-sources.js`。legacy 与 agent 在检索后共用候选排序、原件归组和三档聚合。一、二档可送立场判断，三档作为参考。模型只读取既有允许的材料，切换档位不增加模型接口。新口径计票和旧四档兼容投影使用同一批立场数据，分别序列化到 `result` JSON，无需数据库迁移。
+
+页面使用已存的新版本结论和提醒资格。旧结果重核及 `peek` 沿用同一服务，历史争议继续影响打扰。名单和转载判据以留存资料为基础，隐去出处的转载、出版方识别和未覆盖栏目仍需人工复审。[事实核验规范](VERIFY-SPEC.md)

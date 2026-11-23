@@ -1,0 +1,296 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { factSourceFor, selectFactSources } from "../../src/core/fact-sources.js";
+import { ASSESSMENT_LABELS, aggregateFactVerification, pickPopup } from "../../src/core/verify.js";
+import { gapOf } from "../../src/core/verify-plan.js";
+import { renderAssessmentBasis } from "../../src/core/verify-text.js";
+import { factSourceCatalog as catalog } from "../../src/server/fact-source-catalog.js";
+import { validateStances } from "../../src/server/ai.js";
+
+const page = (url, title, snippet) => ({ url: "https://" + url, title, snippet });
+const python = { text: "Python 3.8 引入了 f-string 自记录语法", kind: "event", context: { entity: "f-string" } };
+const official = page("docs.python.org/3/whatsnew/3.8.html", "Python 3.8 的新增功能", "Python 3.8 引入了 f-string 自记录语法，等号后显示表达式和求值结果。");
+const community = page("discuss.python.org/t/f-string", "自记录语法什么时候加的", "有人猜是 Python 3.7。");
+const stats = { text: "2025年中国出生人口为950万人", kind: "number", context: { entity: "中国", qualifiers: ["2025年"] } };
+const labA = page("notebookcheck.net/bench/1", "甲机与乙机续航对照", "甲机和乙机用相同负载，甲机续航比乙机长20%。");
+const labB = page("servethehome.com/review/1", "自采能耗曲线与实测总时长", "团队在同等工作负载下记录甲机和乙机从满电到关机的时长，结果是60分钟和50分钟。");
+
+function selections(claim, results) {
+  return selectFactSources(results, claim, catalog);
+}
+
+function assess(claim, results, direction = "support") {
+  const { judged, related } = selections(claim, results);
+  return aggregateFactVerification({ claim, related, judged: judged.map((source) => ({
+    ...source, stance: direction, quote: source.snippet,
+  })) });
+}
+
+test("来源三档使用真实主机、正式栏目及断言范围，表外机构原件须对应本机构职责", () => {
+  assert.equal(factSourceFor(official, python, catalog).tier, 1);
+  for (const source of [
+    community,
+    { ...official, url: "https://docs.python.org.example.com/3/whatsnew/3.8.html" },
+    { ...official, url: "https://docs.python.org/community/t" },
+    { ...official, url: "https://a-personal-blog.org/python" },
+  ]) assert.equal(factSourceFor(source, python, catalog).tier, 3);
+  const notice = page("unknown-district.gov.cn/xxgk/a", "示例区统计局：2025年统计公报", "本区2025年数据");
+  assert.equal(factSourceFor(notice, { text: "示例区统计局公布了2025年统计公报" }, catalog).tier, 1);
+  assert.equal(factSourceFor(notice, stats, catalog).tier, 3);
+  const vendor = page("support.apple.com/en-us/121030", "iPhone 技术规格", "iPhone 的标称容量为 256GB");
+  assert.equal(factSourceFor(vendor, { text: "iPhone 的标称容量为 256GB" }, catalog).tier, 1);
+  assert.equal(factSourceFor(vendor, { text: "iPhone 续航行业最佳" }, catalog).tier, 3);
+  const portal = page("news.qq.com/rain/a/123", "官方：有了新进展", "账号自称官方发布。");
+  assert.equal(factSourceFor(portal, stats, catalog).tier, 3);
+  assert.equal(factSourceFor({ ...portal, snippet: "来源：腾讯新闻。记者采访并整理了资料。" }, stats, catalog).tier, 2);
+});
+
+test("Python 官方原件一票足以给正确，讨论帖只作参考，兼容四档只有实际旧档投票", () => {
+  const result = assess(python, [official, community]);
+  assert.deepEqual([result.assessment, result.assessment_label, result.verdict, result.reason], ["strong_support", "正确", "undetermined", "only_low_tier"]);
+  assert.deepEqual(result.assessment_counts.support, { tier1: 1, tier2: 0 });
+  assert.equal(result.assessment_sources[0].tier, 4);
+  assert.equal(result.assessment_related[0].fact_source.tier, 3);
+  assert.equal(gapOf(result), null);
+  assert.equal(renderAssessmentBasis(result), "1 份一手记录支持这句。");
+});
+
+test("同发布者优先条件完整的代表，选源分数不因对照数值等于断言而上升", () => {
+  const vague = page("docs.python.org/3/reference/lexical_analysis.html", "f-string", "文档介绍字符串和字面量。");
+  assert.equal(selections(python, [vague, official]).judged[0].url, official.url);
+  const claim = { text: "青岚 X2 的原生刷新率是 180Hz", kind: "number", context: { entity: "青岚 X2" } };
+  const wrongModel = page("ithome.com/a/1", "青岚 X2 Pro 规格", "青岚 X2 Pro 的原生刷新率是 180Hz。");
+  const comparison = page("ithome.com/a/2", "青岚 X2 规格", "青岚 X2 的原生刷新率是 165Hz。");
+  const { judged, omitted } = selections(claim, [wrongModel, comparison]);
+  assert.equal(judged[0].url, comparison.url);
+  assert.equal(omitted[0].representative_url, comparison.url);
+  const exact = { ...comparison, url: "https://ithome.com/a/3", snippet: comparison.snippet.replace("165", "180") };
+  assert.equal(selections(claim, [comparison, exact]).judged[0].url, comparison.url);
+});
+
+for (const [stance, weak, strong] of [
+  ["support", "weak_support", "strong_support"],
+  ["contradict", "weak_contradict", "strong_contradict"],
+]) {
+  test("同稿转载与独立实测按原件计票：" + stance, () => {
+    const claim = { text: "甲机在相同负载下比乙机多续航30%", kind: "number" };
+    const copy = page("news.cn/article/1", "转载甲乙对照测试", "来源：Notebookcheck。公开了甲机与乙机的续航结果。");
+    const mirror = page("notebookcheck-cn.com/test/5", "同一个团队用中文发布测试结果", "另一语言的版本，转载原测量。");
+    for (const pages of [[labA], [labA, copy, mirror], [labA, copy, mirror, labB]]) {
+      const result = assess(claim, pages, stance);
+      const count = pages.includes(labB) ? 2 : 1;
+      assert.deepEqual(result.assessment_counts[stance], { tier1: 0, tier2: count });
+      assert.equal(result.assessment, count === 1 ? weak : strong);
+      assert.equal(result.assessment_label, ASSESSMENT_LABELS[result.assessment]);
+      assert.equal(result.auto_open_eligible, stance === "contradict" && count === 2);
+      assert.equal(gapOf(result), null);
+    }
+  });
+}
+
+test("一手与二档同口径相反走矛盾，错年份、缺年份和同原件冲突都排除", () => {
+  const statsPage = page("stats.gov.cn/sj/tjgb/202601/a.html", "2025年全国统计公报", "2025年中国出生人口为950万人。");
+  const report = page("xinhuanet.com/a/2026-population", "人口年度汇总", "本报记者核对发现2025年中国出生人口为900万人。");
+  const { judged } = selections(stats, [statsPage, report]);
+  const votes = judged.map((source) => ({ ...source, stance: source.fact_source.tier === 1 ? "support" : "contradict", quote: source.snippet }));
+  const conflict = aggregateFactVerification({ claim: stats, judged: votes });
+  assert.equal(conflict.assessment, "conflicting");
+  assert.deepEqual(conflict.assessment_counts, { support: { tier1: 1, tier2: 0 }, contradict: { tier1: 0, tier2: 1 } });
+  assert.equal(pickPopup([conflict]), 0);
+  const opposite = votes.find((source) => source.stance === "contradict");
+  for (const quote of ["2024年中国出生人口为900万人。", "中国出生人口为900万人。"]) {
+    const result = aggregateFactVerification({ claim: stats, judged: votes.map((source) => source === opposite ? { ...source, quote } : source) });
+    assert.equal(result.assessment, "strong_support");
+    assert.equal(result.assessment_sources.find((source) => source.stance === "contradict").fact_exclusion, quote.startsWith("2024年") ? "condition_mismatch" : "condition_missing");
+  }
+  const sameOrigin = votes.map((source) => ({ ...source, fact_source: { ...source.fact_source, group: "共同原件" } }));
+  const undetermined = aggregateFactVerification({ claim: stats, judged: sameOrigin });
+  assert.equal(undetermined.assessment_reason, "no_relevant");
+  assert.ok(undetermined.assessment_sources.every((source) => source.fact_exclusion === "origin_conflict"));
+});
+
+test("单一一手反驳显示错误，无提醒；检索失败、参考链接与无来源保留各自原因", () => {
+  const contradict = assess(python, [official], "contradict");
+  assert.equal(contradict.assessment_label, "错误");
+  assert.equal(pickPopup([contradict]), null);
+  assert.equal(assess(python, [community]).assessment_reason, "only_low_tier");
+  assert.equal(assess(python, []).assessment_reason, "no_sources");
+  const failed = aggregateFactVerification({ claim: python, search: { ok: false, reason: "timeout" } });
+  assert.equal(failed.assessment_reason, "search_unavailable");
+  assert.match(renderAssessmentBasis(failed), /超时/);
+});
+
+test("实际引文校验不采信相邻机型，疑似字幕单位差异不给票", () => {
+  const claim = { text: "青岚 X2 的电池容量是 5000mAh", kind: "number", context: { entity: "青岚 X2" } };
+  const wrong = page("ithome.com/a/1", "青岚 X2 Pro 上手", "青岚 X2 Pro 的电池容量是 4500mAh。");
+  const [source] = selections(claim, [wrong]).judged;
+  const [stance] = validateStances([{ source_id: source.source_id, stance: "contradict", subject: "青岚 X2 Pro", quote: wrong.snippet, diff: "number" }], [source],
+    { claimText: claim.text, anchors: ["青岚 X2"] });
+  assert.equal(stance.downgraded, "subject_mismatch");
+  assert.equal(aggregateFactVerification({ claim, judged: [{ ...source, ...stance }] }).assessment_reason, "no_relevant");
+  const unit = aggregateFactVerification({ claim, judged: [{ ...source, stance: "support", quote: wrong.snippet, unit_note: "字幕单位为万，来源统计单位为千，请对照原音" }] });
+  assert.equal(unit.assessment_sources[0].fact_exclusion, "transcription_uncertain");
+  assert.equal(unit.assessment_reason, "no_relevant");
+});
+
+test("显式 v 版本在两个方向都要求完整匹配，且以引文中的版本为准", () => {
+  for (const [claimed, other] of [["3.12", "3.11"], ["3.11", "3.12"]]) {
+    const claim = { text: "Python v" + claimed + " 支持该语法", kind: "event" };
+    const source = page("docs.python.org/3/whatsnew/" + claimed + ".html", "Python v" + claimed + " 的版本说明", "");
+    for (const version of [other, claimed + ".1", claimed + "0"]) {
+      const material = { ...source, snippet: "Python v" + version + " 支持该语法。" };
+      for (const direction of ["support", "contradict"]) {
+        const result = assess(claim, [material], direction);
+        assert.equal(result.assessment_reason, "no_relevant", material.snippet);
+        assert.equal(result.assessment_sources[0].fact_exclusion, "condition_mismatch");
+      }
+    }
+    for (const snippet of ["Python v" + claimed + " 支持该语法。", "Python " + claimed + " 版本支持该语法。", "Python " + claimed + " 支持该语法。"]) {
+      assert.equal(assess(claim, [{ ...source, snippet }]).assessment, "strong_support");
+    }
+    const unversioned = assess(claim, [{ ...source, title: "Python 的语法说明", snippet: "示例数值为 " + claimed + " 万。" }]);
+    assert.equal(unversioned.assessment_sources[0].fact_exclusion, "condition_missing");
+  }
+});
+
+function reviewSourceVote(claim, source, direction, subject) {
+  const { judged } = selections(claim, [source]);
+  const stances = validateStances([{
+    source_id: "s1", stance: direction, subject, quote: source.snippet,
+    ...(direction === "contradict" ? { diff: "number" } : {}),
+  }], judged, { claimText: claim.text, anchors: claim.anchors ?? [] });
+  return aggregateFactVerification({ claim, judged: judged.map((entry, index) => ({ ...entry, ...stances[index] })) });
+}
+
+const annualRegistration = (phrase) => reviewClaim("2023年全国结婚登记" + phrase + "万对");
+function reviewClaim(text) {
+  return { text, kind: "number", anchors: [{ kind: "entity", quote: "结婚登记" }, { kind: "year", quote: "2023年" }] };
+}
+
+const yearbook = (amount, unit = "万对") => page("stats.gov.cn/sj/ndsj/2024/table", "2023年全国结婚登记统计",
+  "2023年全国结婚登记" + amount + unit + "。");
+
+test("较粗口径既不能支持更细精度也不能反驳，约数按明示位数核对", () => {
+  for (const direction of ["support", "contradict"]) {
+    assert.equal(reviewSourceVote(annualRegistration("768.21"), yearbook("768.2"), direction, "结婚登记").assessment, "undetermined");
+    assert.equal(reviewSourceVote(annualRegistration("768.2"), yearbook("约768.21"), direction, "结婚登记").assessment, "undetermined");
+    assert.equal(reviewSourceVote(annualRegistration("约768"), yearbook("768.21"), direction, "结婚登记").assessment,
+      direction === "support" ? "strong_support" : "undetermined");
+  }
+  assert.equal(reviewSourceVote(annualRegistration("约768"), yearbook("768.50"), "contradict", "结婚登记").assessment, "strong_contradict");
+  assert.equal(reviewSourceVote(annualRegistration("768.21"), yearbook("768.0"), "contradict", "结婚登记").assessment, "strong_contradict");
+});
+
+test("同指标阈值按大于、小于及含等号判断，满足关系的数值不能投反对票", () => {
+  const reported = ["768.19", "768.20", "768.21"];
+  for (const [relation, valid] of [
+    ["至少", [false, true, true]], ["至多", [true, true, false]],
+    ["大于", [false, false, true]], ["小于", [true, false, false]],
+    [">=", [false, true, true]], ["≤", [true, true, false]],
+  ]) {
+    const claim = annualRegistration(relation + "768.2");
+    for (const [index, number] of reported.entries()) {
+      const message = relation + "768.2 / " + number;
+      assert.equal(reviewSourceVote(claim, yearbook("精确值为" + number), "contradict", "结婚登记").assessment,
+        valid[index] ? "undetermined" : "strong_contradict", message);
+      assert.equal(reviewSourceVote(claim, yearbook("精确值为" + number), "support", "结婚登记").assessment,
+        valid[index] ? "strong_support" : "undetermined", message);
+    }
+  }
+  for (const [phrase, source] of [
+    ["至少768.2", yearbook("约768.19")], ["至少768.2", yearbook("768.19", "万人")],
+    ["达到至少约768.2", yearbook("768.19")], ["介于768.2万对和770", yearbook("768.19")],
+    ["至少768.2", { ...yearbook("768.19"), snippet: "结婚登记统计材料。该数字为768.19万对。" }],
+  ]) assert.equal(reviewSourceVote(annualRegistration(phrase), source, "contradict", "结婚登记").assessment, "undetermined", phrase);
+  const withoutSubject = { ...annualRegistration("至少768.2"), anchors: [] };
+  assert.equal(reviewSourceVote(withoutSubject, yearbook("768.19"), "contradict").assessment, "undetermined");
+});
+
+test("英文引文中的裸版本优先于标题，软件版本不会误认测量小数", () => {
+  for (const [version, wrong] of [["3.12", "3.11"], ["3.11", "3.12"]]) {
+    const claim = { text: "Python v" + version + " 支持该语法", kind: "event", anchors: [{ kind: "entity", quote: "Python" }] };
+    const source = page("docs.python.org/3/whatsnew/" + version + ".html", "Python v" + version + " 版本说明", "");
+    for (const [quotedVersion, expected] of [[wrong, "undetermined"], [version, "strong_support"], [version + ".1", "undetermined"]]) {
+      const snippet = "Python " + quotedVersion + " supports this syntax.";
+      const result = reviewSourceVote(claim, { ...source, snippet }, "support", "Python");
+      assert.equal(result.assessment, expected, snippet);
+      if (expected === "undetermined") assert.equal(result.assessment_sources[0].fact_exclusion, "condition_mismatch");
+    }
+    const noVersion = reviewSourceVote(claim, { ...source, title: "Python 语法说明", snippet: "The Python 3.12 ms figure is a measurement." }, "support", "Python");
+    assert.equal(noVersion.assessment_sources[0].fact_exclusion, "condition_missing");
+    const unrelatedDecimal = reviewSourceVote(claim, { ...source, snippet: "Python " + version + " supports syntax with a latency of 3.80 ms." }, "support", "Python");
+    assert.equal(unrelatedDecimal.assessment, "strong_support");
+  }
+});
+
+test("统计阈值的否定按完整短语解析，歧义留待补证", () => {
+  for (const [predicate, amount, valid] of [
+    ["不大于", "768.21", false], ["未超过", "768.19", true], ["没有超过", "768.2", true],
+    ["不小于", "768.19", false], ["大于", "768.21", true], ["超过", "768.19", false],
+  ]) {
+    const claim = annualRegistration(predicate + "768.2");
+    const source = yearbook("精确值为" + amount);
+    assert.equal(reviewSourceVote(claim, source, "support", "结婚登记").assessment, valid ? "strong_support" : "undetermined", predicate);
+    assert.equal(reviewSourceVote(claim, source, "contradict", "结婚登记").assessment, valid ? "undetermined" : "strong_contradict", predicate);
+  }
+  for (const predicate of ["不大于", "未超过"]) {
+    const source = yearbook(predicate + "768.2");
+    assert.equal(reviewSourceVote(annualRegistration("至多768.2"), source, "support", "结婚登记").assessment, "strong_support");
+    assert.equal(reviewSourceVote(annualRegistration("超过768.2"), source, "contradict", "结婚登记").assessment, "strong_contradict");
+    assert.equal(reviewSourceVote(annualRegistration("768.19"), source, "contradict", "结婚登记").assessment, "undetermined");
+  }
+  for (const direction of ["support", "contradict"]) {
+    const unclear = annualRegistration("不一定大于768.2");
+    assert.equal(reviewSourceVote(unclear, yearbook("精确值为768.21"), direction, "结婚登记").assessment, "undetermined");
+    assert.equal(reviewSourceVote(annualRegistration("至少768.2"), yearbook("不一定超过768.2"), direction, "结婚登记").assessment, "undetermined");
+  }
+});
+
+test("千位分组按完整数词核对，非法分组不会回退为小数尾部", () => {
+  assert.equal(reviewSourceVote(annualRegistration("768.2"), yearbook("1,768.2"), "support", "结婚登记").assessment, "undetermined");
+  assert.equal(reviewSourceVote({ ...annualRegistration("768.2"), anchors: [] }, yearbook("1,768.2"), "support").assessment, "undetermined");
+  assert.equal(reviewSourceVote(annualRegistration("768.2"), yearbook("1,768.2"), "contradict", "结婚登记").assessment, "strong_contradict");
+  assert.equal(reviewSourceVote(annualRegistration("1,768.2"), yearbook("1768.2"), "support", "结婚登记").assessment, "strong_support");
+  assert.equal(reviewSourceVote(annualRegistration("1,768.2"), yearbook("768.2"), "contradict", "结婚登记").assessment, "strong_contradict");
+  for (const malformed of ["12,76.2", "1, 768.2", "1,,768.2", "17.68.2"]) {
+    for (const direction of ["support", "contradict"]) {
+      assert.equal(reviewSourceVote(annualRegistration("768.2"), yearbook(malformed), direction, "结婚登记").assessment, "undetermined", malformed);
+      assert.equal(reviewSourceVote(annualRegistration(malformed), yearbook("768.2"), direction, "结婚登记").assessment, "undetermined", malformed);
+    }
+  }
+  const separate = { ...yearbook("1,768.2"), snippet: "2023年全国结婚登记1,768.2万对，离婚登记52.0万对。" };
+  assert.equal(reviewSourceVote(annualRegistration("1768.2"), separate, "support", "结婚登记").assessment, "strong_support");
+  const twoIndicators = reviewClaim("2023年全国结婚登记1,768.2万对，离婚登记52.0万对");
+  assert.equal(reviewSourceVote(twoIndicators, separate, "support", "结婚登记").assessment, "strong_support");
+});
+
+test("较粗展示值跨过阈值时两边都不能计票，已知精确计数和区间完全落在一侧时仍能判定", () => {
+  for (const direction of ["support", "contradict"]) {
+    assert.equal(reviewSourceVote(annualRegistration("不少于768.21"), yearbook("768.2"), direction, "结婚登记").assessment, "undetermined");
+    assert.equal(reviewSourceVote(annualRegistration("至多768.19"), yearbook("768.2"), direction, "结婚登记").assessment, "undetermined");
+    assert.equal(reviewSourceVote(annualRegistration("大于768.2"), yearbook("768.20"), direction, "结婚登记").assessment, "undetermined");
+  }
+  assert.equal(reviewSourceVote(annualRegistration("不少于768.1"), yearbook("768.2"), "support", "结婚登记").assessment, "strong_support");
+  assert.equal(reviewSourceVote(annualRegistration("不少于768.25"), yearbook("768.2"), "contradict", "结婚登记").assessment, "strong_contradict");
+  assert.equal(reviewSourceVote(annualRegistration("不少于768.21"), yearbook("精确值为768.2"), "contradict", "结婚登记").assessment, "strong_contradict");
+  const exact = reviewClaim("2023年全国结婚登记大于768对");
+  assert.equal(reviewSourceVote(exact, yearbook("768", "对"), "contradict", "结婚登记").assessment, "strong_contradict");
+  assert.equal(reviewSourceVote(reviewClaim("2023年全国结婚登记至少768对"), yearbook("768", "对"), "support", "结婚登记").assessment, "strong_support");
+});
+
+test("并列软件的同号版本不替代目标软件，中文裸版本也可约束引文", () => {
+  const source = page("docs.python.org/3/whatsnew/3.12.html", "Python v3.12 版本说明", "");
+  for (const text of ["Python v3.12 支持该语法", "Python 3.12 可以使用该语法"]) {
+    const claim = { text, kind: "event", anchors: [{ kind: "entity", quote: "Python" }] };
+    for (const snippet of [
+      "Python 3.11 and NumPy 3.12 support this syntax.",
+      "NumPy 3.12 and Python 3.11 support this syntax.",
+      "Python 3.11 supports this syntax.",
+      "Python 3.11.2 supports this syntax.",
+      "NumPy 3.12 supports this syntax for Python.",
+    ]) assert.equal(reviewSourceVote(claim, { ...source, snippet }, "support", "Python").assessment, "undetermined", snippet);
+    for (const snippet of ["Python 3.12 supports this syntax.", "Python 3.12 and NumPy 3.11 support this syntax.", "Python 3.12 可以使用该语法。"]) {
+      assert.equal(reviewSourceVote(claim, { ...source, snippet }, "support", "Python").assessment, "strong_support", snippet);
+    }
+  }
+});

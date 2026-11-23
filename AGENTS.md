@@ -20,7 +20,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 2. `docs/DECISIONS.md`、`docs/OPEN-QUESTIONS.md`：已确认立场与未决事项。
 3. `docs/HANDOVER.md`：统计口径和开发历史。修改 `src/core/` 前先读 §4。
 4. `docs/CONTRACT.md`、`docs/ARCHITECTURE.md`：数据契约和实现架构。
-5. 核验接口见 `docs/CONTRACT.md`，当前判定规则见下文「AI 与核验」。历史依据可查[中期核验规范](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/VERIFY-SPEC.md)和[阶段计划](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/PLAN-VERIFY.md)。陪看思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。动态核验门槛仍在讨论，尚未实施或校准。[讨论稿](docs/BRAINSTORM-VERIFY-THRESHOLDS.md)
+5. 核验接口见 `docs/CONTRACT.md`，当前判定规则见 [事实核验规范](docs/VERIFY-SPEC.md) 与下文「AI 与核验」。历史依据可查[中期核验规范](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/VERIFY-SPEC.md)和[阶段计划](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/PLAN-VERIFY.md)。陪看思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。动态核验门槛仍在讨论，尚未实施或校准。[讨论稿](docs/BRAINSTORM-VERIFY-THRESHOLDS.md)
 6. 采集和浏览器相关：`docs/COMPLIANCE.md`、`docs/TEST-SUBTITLE.md`。
 7. 11 月 16 日接手快照见 `docs/PROJECT-REVIEW-2026-11-16.md`，人工评测流程见 `docs/MANUAL-EVALUATION.md`。
 
@@ -134,14 +134,14 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 - 模型输出逐字段校验；断言和引文必须来自输入原文，只能引用给定 id。非法内容丢弃或按既定规则降级，不替模型补编。
 - 无 key / 断网 / 失败如实降级；降级输出不作为成功模型结果写缓存。
 - 打标按内容哈希缓存，画像叙述、建议与推荐理由合并请求并按数据指纹缓存。打标可降级为关键词规则，叙述使用本地模板。
-- 核验输出维持 `contradicted / partially_off / consistent / undetermined`，门控另有 `not_applicable / pending`。不能把没搜到当成反驳。
+- 事实核验使用结构化的新 `assessment`，界面显示「错误／倾向错误／来源矛盾／倾向正确／正确」，资料不足保留「待补证」。旧 `verdict` 是同批材料按原档位和计票规则计算的四档兼容投影。门控另有 `not_applicable / pending`。
 - 核验默认使用 `legacy` 检索策略。`VERIFY_SEARCH_STRATEGY=agent` 启用有预算上限的规划与补查。`VERIFY_FETCH_BODY=1` 单独控制第三方公开网页正文补查，默认关闭。
-- 来源须去重与分级；单个反驳来源不足以给出 `contradicted`，档位 4 仅作相关链接。来源选择见 `src/core/sources.js`，四档聚合见 `src/core/verify.js`，阈值见 `src/core/constants.js`。
-- 只有 `contradicted`、`partially_off` 可自动展开。手动越过门控、旧策略或用户已标记判错的结论排除在外。前端还检查该类提醒是否静音、同视频是否已展现及当天限额（最多 3 次）。未完成校准不得宣称低误报率已获验证。
+- 事实核验来源按一手原件、可追溯报道或实测、参考链接三档处理。名单分文件维护于 `config/fact-verification/`。按原件归组，参考链接不计票，保留主体、时间、指标与引文校验。新入口见 `src/core/fact-sources.js`，聚合见 `src/core/verify.js`。
+- 只有至少两份独立反驳形成的「错误」及双方均有票的「来源矛盾」可自动展开。手动越过门控、旧策略或用户已标记判错的结论排除在外。用户设置保留按断言类别的静音偏好，前端检查同视频去重及每日限额（最多 3 次）。未完成校准不得宣称低误报率已获验证。
 - 增量核验默认首轮 20%（30–180 媒体秒）、后续 60 秒+120 新字、每内容滚动 24 小时最多 6 次自动轮次；轮次诊断有界存储，人工环境可复用并用 `tools/update-test.mjs` 升级扩展。
 - 核验轮询用 `GET /api/verify?peek=1`，它不调模型；普通 GET 可能重新抽断言；POST 启动完整核验。
 - 核验与窗口级六条 alerts 分开；不承诺知道用户跳过部分的内容。
-- 保留画像禁用短语及核验定性词检查；阈值和口径修改同步更新代码、规范和展示字段。
+- 保留画像禁用短语及核验定性词检查。事实核验的固定结论标签以 `ASSESSMENT_LABELS` 为准，模型及其他文案仍受禁用词约束。阈值和口径修改同步更新代码、规范和展示字段。
 - 观察结论和浏览分析主结论使用自然语言描述有数据支持的现象和限制。浏览分析的 AI 改写默认关闭，开启后只改措辞，事件判定和依据由代码生成。生成提示、输出校验和本地模板都遵循上述产品边界。指标、数值、阈值和口径在相应依据中查阅。
 
 ## 开发、验证与交付

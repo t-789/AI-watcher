@@ -5,7 +5,7 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, scopeReport, splitRegion,
+  bindQuote, blockingConditionMissing, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 
@@ -230,7 +230,7 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v17"; // 同比基数按增减方向计算，立场校验变化后旧缓存不再复用
+const STANCE_PROMPT_VERSION = "v20"; // 完整数词与阈值区间校验；旧立场缓存不再复用
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -1154,6 +1154,7 @@ export function validateStances(rawStances, sources, options = {}) {
     // 条件明确冲突（来源写了另一个年份）不计票：这不是"缺条件"，是"讲的是另一个时点"
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+    if (!subjectValid && (requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
     let basis = null;
     let bound = null;
     if (identity.length || subjectValid) {

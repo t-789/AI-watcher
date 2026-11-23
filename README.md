@@ -124,6 +124,12 @@ docs/               CONTRACT.md（集成契约）· ARCHITECTURE.md · MOBILE-PA
 tools/              check-extension.mjs · e2e/acceptance.mjs
 ```
 
+## 事实核验
+
+在视频页打开「内容核验」可看原句、结论与来源。事实核验使用三档来源和五种结论文案，资料不足时显示「待补证」。当前策略以前的结果可以查看原依据或重新核验。自动展开的断言类别可在「用户设置 → 事实核验提醒」调整。
+
+各档域名、适用栏目与分类理由见 [来源名单](config/fact-verification/README.md)。编辑后重启本地服务，使用更新后的扩展目录时先运行 `npm run prepare-extension` 并在 Chrome 重新加载扩展。[判定规则](docs/VERIFY-SPEC.md)
+
 ## 多视角
 
 普通启动即可按需使用。配置模型和检索后，在 B 站视频页打开「内容核验 → 专业视角」，选好视角后点击「分析当前视频」。结果包含事件背景、经过、相关方回应及影响，以及所选专业框架下的评价。八类框架通过下拉框切换，每次展示一个视角。材料不足时保留已观察线索和阅读提示。
@@ -145,7 +151,7 @@ tools/              check-extension.mjs · e2e/acceptance.mjs
 9. **agent 核验质量仍待正式评测**：`VERIFY_SEARCH_STRATEGY=agent` 实现了"规划 + 有界补查"。2026-11-18 新增 [70条模拟用例](fixtures/verify-eval/README.md)，初步比较了两策略的抽取与固定摘要立场；标签尚待人工复核，未测试真实检索与自然场景误报率。条数上限（每断言 2 次、每轮 6 次外部检索、120 秒期限）是待校准设计值。默认仍走 legacy，不要据此宣称核验率提高。对象护栏和漏核问题已完成工程修复，当前验证与边界见 [交接记录](docs/HANDOVER.md)；修复前证据见 [审核报告](docs/VERIFY-REVIEW-2026-11-18.md)。
 10. **扩展安装目录**：Git 在未启用符号链接的环境中会把 `extension/extract.js` 检出为文本占位文件。安装时使用 `npm run prepare-extension` 生成的 `dist/extension/`，其中的抽取模块直接复制自 `src/adapters/bilibili/extract.js`。
 11. **每日检索额度是本地成本闸门，不是平台限制**：默认博查 1000 次/天、本机 SearXNG 500 次/天（博查约 ¥0.036/次，1000 次 ≈ ¥36/天；研发期上调过，历史值是 100/50）。用完当天该服务商一律返回 `budget_exhausted`，核验会落成 `search_unavailable`——那是"没查成"，不是判定结论。查看当日用量：`node tools/search-budget.mjs <data-dir>`，或 `GET /api/status` 的 `search.budget`。研发/评测期想放开：启动时加 `SEARCH_DAILY_BUDGET=0`（0 = 不限，仍记账），改完需要重启服务。
-12. **来源匹配 2026-11-21 版仍缺真实对照**：对象身份（区域前缀/中文数字/政策限定名）、统计指标逐项绑定、时点不一致都已完成工程修复与单测回归（`tests/core/evidence-match.test.js`），并用 11/21 的 6 条现场来源做了逐例回放（`node tools/eval-evidence.mjs --stage A|B`）。但**原始模型引文没有落库**，回放输入是按已记录的 subject/立场与来源原文重建的引文，不是原始模型输出；A→B 只说明"判据从拒绝变成接受/继续拒绝"，不说明真实误报率下降。详见 [核验规范 §17](docs/VERIFY-SPEC.md) 与 [实测记录](docs/PLAN-VERIFY-EVIDENCE-RESULTS.md)。
+12. **来源匹配 2026-11-21 版仍缺真实对照**：对象身份（区域前缀/中文数字/政策限定名）、统计指标逐项绑定、时点不一致都已完成工程修复与单测回归（`tests/core/evidence-match.test.js`），并用 11/21 的 6 条现场来源做了逐例回放（`node tools/eval-evidence.mjs --stage A|B`）。但**原始模型引文没有落库**，回放输入是按已记录的 subject/立场与来源原文重建的引文，不是原始模型输出；A→B 只说明"判据从拒绝变成接受/继续拒绝"，不说明真实误报率下降。三档来源上线后的离线四组对照与缺项见 [复审记录](docs/VERIFY-V2-REVIEW-2026-11-23.md)。
 13. **正文补查是试验功能，默认关闭**：`VERIFY_FETCH_BODY=1` 才会匿名读取公开网页正文（每条断言最多 1 个来源、每轮最多 2 页）。只跑过固定合成页面与注入桩，**没有**真实网页成功率、耗时或收益数据；同源只算一票，摘要与正文矛盾时记 `evidence_conflict` 不给结论。第三方读取口径见 [COMPLIANCE §4bis](docs/COMPLIANCE.md)。
 
 ## 边界声明（答辩口径）

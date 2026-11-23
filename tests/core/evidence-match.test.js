@@ -314,3 +314,28 @@ test("missing 只在与本题相关时采信，且不改变立场", () => {
   assert.equal(out.missing, undefined, "与本题无关的来源不能靠 missing 进补查");
   assert.equal(out.relevant, undefined);
 });
+
+test("统计小数等值及按字幕精度舍入不会变成数值反驳", () => {
+  const claimText = "2023年全国结婚登记768.2万对，比上年增加84.7万对";
+  const judge = (quote, stance, text = claimText) => validateStances([{
+    source_id: "s1", stance, quote, subject: "结婚登记", ...(stance === "contradict" ? { diff: "number" } : {}),
+  }], [{ source_id: "s1", title: "2023年结婚登记统计", snippet: quote }], {
+    claimText: text, anchors: [{ kind: "entity", quote: "结婚登记" }, { kind: "year", quote: "2023年" }],
+  })[0];
+  for (const [current, change] of [["768.20", "84.70"], ["768.21", "84.71"], ["768.24", "84.74"]]) {
+    const quote = "2023年全国结婚登记" + current + "万对，比上年增加" + change + "万对";
+    assert.equal(judge(quote, "contradict").stance, "irrelevant", quote);
+    assert.equal(judge(quote, "support").stance, "support", quote);
+  }
+  for (const [current, change] of [["768.0", "84.5"], ["768.25", "84.71"], ["768.21", "84.5"]]) {
+    const quote = "2023年全国结婚登记" + current + "万对，比上年增加" + change + "万对";
+    assert.equal(judge(quote, "contradict").stance, "contradict", quote);
+    const support = judge(quote, "support");
+    if (current === "768.21") assert.deepEqual(support.uncovered, ["84.7万"], "只覆盖本年总数，整句不会获支持票");
+    else assert.equal(support.stance, "irrelevant", quote);
+  }
+  assert.equal(judge("2023年全国结婚登记768.0万人", "contradict").stance, "irrelevant", "万人与万对属于不同单位");
+  assert.equal(judge("2023年全国结婚登记768.2万对", "support", "2023年全国结婚登记768.21万对").stance, "irrelevant", "不能补出来源未提供的精度");
+  assert.equal(judge("2023年全国结婚登记768.19万对", "support", "2023年全国结婚登记至少768.2万对").stance, "irrelevant", "断言阈值不做展示舍入");
+  assert.equal(judge("2023年全国结婚登记至少768.19万对", "support", "2023年全国结婚登记768.2万对").stance, "irrelevant", "来源阈值不做展示舍入");
+});

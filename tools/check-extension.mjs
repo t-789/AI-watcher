@@ -217,7 +217,7 @@ test("核验浮层：外链带标题、不出现定性词、不自己发请求�
   const { VERIFY } = await import(pathToFileURL(path.join(ROOT, "src/core/constants.js")).href);
   const hit = VERIFY.bannedWords.find((w) => src.includes(w));
   assert(!hit, "浮层文案出现定性词「" + hit + "」");
-  assert(/POPUP_VERDICTS = \["contradicted", "partially_off"\]/.test(src), "自动展开应只限 contradicted / partially_off");
+  assert(/hit\?\.auto_open_eligible === true && \["strong_contradict", "conflicting"\]/.test(src), "自动展开须采用服务端资格，仅允许错误或来源矛盾");
   assert(/DAILY_POPUPS = 3/.test(src), "缺少每天最多 3 次的限制");
   assert(!/\.click\(\)/.test(src), "浮层不应代用户点平台按钮");
   return "link() + 无定性词 + 两档自动展开 + 每日 3 次";

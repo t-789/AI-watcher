@@ -118,7 +118,11 @@ test("F04 peek：旧规则版本/缺版本的结论可以查看，但不进入�
   store.upsertVerification(legacyVerdict("上一轮版本", 25, "2026-11-18b"));
   assert.equal(verifier.peek(ID1).popup, null, "上一轮版本的结论同样不能自动弹");
   // 当前版本的结论加入后，popup 索引必须指向它在返回数组里的真实位置
-  store.upsertVerification({ ...legacyVerdict("新版结论", 30, VERIFY.sourcePolicyVersion), result: { ...legacyVerdict("新版结论", 30, VERIFY.sourcePolicyVersion).result } });
+  const current = legacyVerdict("新版结论", 30, VERIFY.sourcePolicyVersion);
+  store.upsertVerification(current);
+  assert.equal(verifier.peek(ID1).popup, null, "缺新结论字段仍按旧结果处理");
+  store.upsertVerification({ ...current, result: { ...current.result,
+    assessment_version: 1, assessment: "strong_contradict", auto_open_eligible: true } });
   const after = verifier.peek(ID1);
   const index = after.popup;
   assert.equal(Number.isInteger(index), true, "有新版结论时应当能选出提示项");

@@ -2,6 +2,7 @@
 // docs/PLAN-AGENT-SEARCH.md §3–§4：模型提"问题、锚点、查询、缺口动作"，
 // 这个模块决定计划是否合法、动作能不能执行、什么时候必须停。模型不执行任何动作，也不能改写断言原文。
 import { VERIFY, VERIFY_PLAN } from "./constants.js";
+import { hasAssessment } from "./verify.js";
 
 export const PLAN_VERSION = VERIFY_PLAN.version;
 export const ANCHOR_KINDS = Object.freeze(["entity", "year", "model", "unit", "condition"]);
@@ -163,8 +164,10 @@ export function buildPlan(raw, input = {}) {
 
 // ---- 判定结果 → 缺口码 ----
 export function gapOf(verdict) {
-  if (!verdict || verdict.verdict !== "undetermined") return null;
-  return GAP_OF_REASON[verdict.reason] ?? "no_relevant";
+  if (!verdict) return null;
+  const current = hasAssessment(verdict);
+  if ((current ? verdict.assessment : verdict.verdict) !== "undetermined") return null;
+  return GAP_OF_REASON[current ? verdict.assessment_reason : verdict.reason] ?? "no_relevant";
 }
 
 // ---- 预算与期限（纯计数，时间由调用方传入）----

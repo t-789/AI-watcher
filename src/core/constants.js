@@ -1,3 +1,5 @@
+import legacySources from "../../config/fact-verification/legacy-sources.json" with { type: "json" };
+
 // 契约 §1：常量集中在此文件，其他模块一律 import，禁止散落魔法数。
 
 export const PORT = 3789;
@@ -109,7 +111,7 @@ export const TRANSCRIPT = {
 export const VERIFY = {
   // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
   // 2026-11-18e：案件名叠字漏字的有限佐证匹配；旧结论进入重核候选。
-  sourcePolicyVersion: "2026-11-21d", // 2026-11-21：同比基数、字幕单位提示和来源判据落库
+  sourcePolicyVersion: "2026-11-23d", // 统计数词、阈值区间与软件版本归属
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
@@ -124,7 +126,7 @@ export const VERIFY = {
     minIndependentSupport: 2, // consistent 需要的独立有效支持来源数
     minIndependentContradict: 2, // contradicted 需要的独立有效反驳来源数
     maxJudgedSources: 6, // 每条断言最多送去判断的来源数
-    maxRelatedLinks: 5, // 只作相关链接展示的来源数（档位 4）
+    maxRelatedLinks: 5, // 只作相关链接展示的来源数
     similarityJaccard: 0.6, // 标题+摘要相似度达到它视为同一篇转载
     staleDays: 365, // 所有有效来源都早于此天数 → 提示来源较旧
   },
@@ -170,30 +172,9 @@ export const PROFILE_TONE = Object.freeze({
 });
 
 // 来源分级（SPEC §10，初版，待校准）。按完整主机名做「最长后缀」匹配，表外一律档位 4。
-export const SOURCE_TIERS = {
-  1: ["gov.cn", "edu.cn", "ac.cn", "who.int", "un.org", "arxiv.org", "nature.com", "science.org"],
-  2: ["xinhuanet.com", "news.cn", "people.com.cn", "cctv.com", "chinanews.com.cn", "thepaper.cn", "caixin.com", "yicai.com", "wikipedia.org", "baike.baidu.com"],
-  3: ["ifeng.com", "sina.com.cn", "sina.cn", "sohu.com", "163.com", "qq.com", "ithome.com", "smzdm.com", "17173.com", "notebookcheck.net", "notebookcheck-cn.com", "macworld.com", "cnet.com"],
-  // 自媒体 / 论坛 / 视频站；也用来压过上面门户域名下的自媒体子站（最长后缀优先）
-  4: ["zhihu.com", "bilibili.com", "weibo.com", "douban.com", "tieba.baidu.com", "csdn.net", "baijiahao.baidu.com", "toutiao.com", "xiaohongshu.com",
-      "mp.weixin.qq.com", "mp.sohu.com", "dy.163.com", "blog.sina.com.cn", "k.sina.com.cn", "forum.notebookcheck.net", "forums.macworld.com"],
-};
-
-// 厂商官网只对「该厂商自家产品」的断言算档位 1（断言或查询里出现关键词才算）；其余情形降为档位 3。
-export const VENDOR_SITES = {
-  "mi.com": ["小米", "xiaomi", "redmi", "红米"],
-  "huawei.com": ["华为", "huawei"],
-  "honor.com": ["荣耀", "honor"],
-  "apple.com": ["苹果", "apple", "iphone", "ipad", "macbook", "airpods"],
-  "nvidia.com": ["nvidia", "英伟达", "geforce", "rtx"],
-  "amd.com": ["amd", "锐龙", "ryzen", "radeon"],
-  "intel.com": ["intel", "英特尔", "酷睿"],
-  "qualcomm.com": ["qualcomm", "高通", "骁龙", "snapdragon"],
-  "arm.com": ["arm", "cortex"],
-  "samsung.com": ["三星", "samsung", "galaxy"],
-  "asus.com": ["华硕", "asus"],
-  "lenovo.com": ["联想", "lenovo", "thinkpad"],
-};
+export const SOURCE_TIERS = legacySources.tiers;
+export const VENDOR_SITES = legacySources.vendors;
+export const SOURCE_PUBLISHERS = legacySources.publishers;
 
 // ---- 外部检索（src/server/search.js，docs/PLAN-VERIFY.md 阶段 2）----
 // 这些数字全是实测踩坑后的设计参数：限速管的是「对外」请求，SearXNG 自带的 limiter 管不了。

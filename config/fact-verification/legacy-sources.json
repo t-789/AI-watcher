@@ -1,0 +1,128 @@
+{
+  "tiers": {
+    "1": [
+      "gov.cn",
+      "edu.cn",
+      "ac.cn",
+      "who.int",
+      "un.org",
+      "arxiv.org",
+      "nature.com",
+      "science.org"
+    ],
+    "2": [
+      "xinhuanet.com",
+      "news.cn",
+      "people.com.cn",
+      "cctv.com",
+      "chinanews.com.cn",
+      "thepaper.cn",
+      "caixin.com",
+      "yicai.com",
+      "wikipedia.org",
+      "baike.baidu.com"
+    ],
+    "3": [
+      "ifeng.com",
+      "sina.com.cn",
+      "sina.cn",
+      "sohu.com",
+      "163.com",
+      "qq.com",
+      "ithome.com",
+      "smzdm.com",
+      "17173.com",
+      "notebookcheck.net",
+      "notebookcheck-cn.com",
+      "macworld.com",
+      "cnet.com"
+    ],
+    "4": [
+      "zhihu.com",
+      "bilibili.com",
+      "weibo.com",
+      "douban.com",
+      "tieba.baidu.com",
+      "csdn.net",
+      "baijiahao.baidu.com",
+      "toutiao.com",
+      "xiaohongshu.com",
+      "mp.weixin.qq.com",
+      "mp.sohu.com",
+      "dy.163.com",
+      "blog.sina.com.cn",
+      "k.sina.com.cn",
+      "forum.notebookcheck.net",
+      "forums.macworld.com"
+    ]
+  },
+  "vendors": {
+    "mi.com": [
+      "小米",
+      "xiaomi",
+      "redmi",
+      "红米"
+    ],
+    "huawei.com": [
+      "华为",
+      "huawei"
+    ],
+    "honor.com": [
+      "荣耀",
+      "honor"
+    ],
+    "apple.com": [
+      "苹果",
+      "apple",
+      "iphone",
+      "ipad",
+      "macbook",
+      "airpods"
+    ],
+    "nvidia.com": [
+      "nvidia",
+      "英伟达",
+      "geforce",
+      "rtx"
+    ],
+    "amd.com": [
+      "amd",
+      "锐龙",
+      "ryzen",
+      "radeon"
+    ],
+    "intel.com": [
+      "intel",
+      "英特尔",
+      "酷睿"
+    ],
+    "qualcomm.com": [
+      "qualcomm",
+      "高通",
+      "骁龙",
+      "snapdragon"
+    ],
+    "arm.com": [
+      "arm",
+      "cortex"
+    ],
+    "samsung.com": [
+      "三星",
+      "samsung",
+      "galaxy"
+    ],
+    "asus.com": [
+      "华硕",
+      "asus"
+    ],
+    "lenovo.com": [
+      "联想",
+      "lenovo",
+      "thinkpad"
+    ]
+  },
+  "publishers": {
+    "notebookcheck.net": "notebookcheck.net",
+    "notebookcheck-cn.com": "notebookcheck.net"
+  }
+}

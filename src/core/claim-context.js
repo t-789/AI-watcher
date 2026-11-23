@@ -391,8 +391,14 @@ export function scopeMatch(text, raw) {
 
 // ---- 条件分项（地域/年份/指标/数值/单位）----
 // 计划第 2 步要求「分别绑定地域、年份、指标、数值及单位」。这里是纯登记：谁出现、谁缺席、谁疑似转写差异。
-const QUANTITY_RE = /(\d+(?:\.\d+)?)\s*(万|亿|‰|%|％|人|名|位|元|块|吨|公斤|千克|克|公里|千米|米|秒|分钟|小时|天|岁|台|辆|条|件|次|倍|个百分点)/g;
+const QUANTITY_RE = /(\d+(?:[.,][., \t]*\d+)*)\s*(万|亿|‰|%|％|人|名|位|对(?!比|照|应|于|象)|元|块|吨|公斤|千克|克|公里|千米|米|秒|分钟|小时|天|岁|台|辆|条|件|次|倍|个百分点)/g;
 const COUNT_SUFFIX = /^\s*(公斤|千克|公里|千米|分钟|小时|对(?!比|照|应|于|象)|人|名|位|个|户|元|块|吨|克|米|秒|天|岁|台|辆|条|件|次)/;
+
+// 先匹配整个数字串，再验证千位分组，防止把逗号后的尾部识别成另一个值。
+const VALID_QUANTITY = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/;
+const decimalNumber = (text) => text.replaceAll(",", "");
+const malformedQuantity = (match) => !VALID_QUANTITY.test(match[1]);
+const hasMalformedQuantity = (text) => [...text.matchAll(QUANTITY_RE)].some(malformedQuantity);
 
 function displayedUnit(unit, after) {
   return /^(?:万|亿)$/.test(unit) ? unit + (after.match(COUNT_SUFFIX)?.[1] ?? "") : unit;
@@ -401,8 +407,8 @@ const METRIC_NOUN_RE = /(?:结婚|离婚)登记|[\u4e00-\u9fff]{2,8}(?:人口|�
 
 // 断言里带单位的数值（"954万"、"6.77‰"）：只有这类才算"统计资料"，硬件参数（mAh/Hz）走原路径。
 export function claimValues(claimText) {
-  const text = normaliseText(claimText).replace(/\s+/g, "");
-  return [...text.matchAll(QUANTITY_RE)].map((m) => ({ number: m[1], unit: m[2], raw: m[0] }));
+  return [...normaliseText(claimText).matchAll(QUANTITY_RE)].filter((match) => !malformedQuantity(match))
+    .map((match) => ({ number: decimalNumber(match[1]), unit: match[2], raw: match[0].replace(/\s+/g, "") }));
 }
 
 // 指标词的核心：去掉「全年/全国/累计」这类修饰，再取「标记词 + 前两个字」。
@@ -437,46 +443,158 @@ function metricBefore(text, index, window = 30) {
   return { noun, key: metricKey(noun) };
 }
 
-// 数值必须按**完整数字+单位**比对：`54万` 不能从 `954万` 里截出来，`6.77` 也不能从 `66.77` 里截出来。
-const REGEX_SPECIAL = "\\^$.*+?()[]{}|";
-const escapeRegex = (part) => [...part].map((ch) => (REGEX_SPECIAL.includes(ch) ? "\\" + ch : ch)).join("");
-function valueOccurrences(text, value) {
+// 将十进制数移到共同精度，比较过程不经过二进制浮点。
+const decimalPlaces = (number) => (number.split(".")[1] ?? "").length;
+function scaledDecimal(number, places) {
+  return BigInt(number.replace(".", "")) * 10n ** BigInt(places - decimalPlaces(number));
+}
+
+function compareDecimal(left, right) {
+  const places = Math.max(decimalPlaces(left), decimalPlaces(right));
+  const a = scaledDecimal(left, places);
+  const b = scaledDecimal(right, places);
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function roundsTo(source, displayed) {
+  const places = decimalPlaces(displayed);
+  const [whole, fraction = ""] = source.split(".");
+  if (fraction.length <= places) return false;
+  const rounded = BigInt(whole + fraction.slice(0, places)) + (fraction[places] >= "5" ? 1n : 0n);
+  return rounded === BigInt(displayed.replace(".", ""));
+}
+
+const OPERATORS = [
+  ["ge", "至少|不低于|不少于|不小于|未低于|大于等于|≥|>="],
+  ["le", "至多|最多|不高于|不超过|不大于|(?:没有|并未|尚未|未)超过|小于等于|≤|<="],
+  ["gt", "严格大于|大于|高于|超过|>"],
+  ["lt", "严格小于|小于|低于|不足|不到|<"],
+];
+const LIMIT_PREFIX = new RegExp("(?:" + OPERATORS.map(([, words]) => "(" + words + ")").join("|") + ")\\s*$", "u");
+const AMBIGUOUS_LIMIT = /至少|至多|最多|最低|最高|门槛|阈值|达到|超过|不足|不到|介于|区间|不低于|不高于|不少于|不超过|高于|低于|大于|小于|第\s*\d+\s*名|位列\s*第|排名|[<>≤≥]|(?:到|至)\s*\d|[~–—-]/u;
+const APPROX_PREFIX = /(?:大约|约为|约有|约|近似于|大概)\s*$/u;
+const APPROX_SUFFIX = /^\s*(?:左右|上下)/u;
+const EXACT_COUNT_UNIT = /^(?:人|名|位|对|台|辆|条|件|次)$/u;
+const PRECISE_VALUE = /(?:精确值|未舍入(?:值|的数值)|未四舍五入(?:值|的数值))\s*(?:为|是|[:：=])?\s*$/u;
+
+function quantityOf(hay, match) {
+  const end = match.index + match[0].length;
+  const after = hay.slice(end);
+  if (malformedQuantity(match) || /[0-9.+−-]/.test(hay[match.index - 1] ?? "") || /^[0-9万亿]/.test(after)) return null;
+  const displayed = displayedUnit(match[2], after);
+  const tail = after.trimStart().slice(displayed.length - match[2].length);
+  const prefix = hay.slice(0, match.index).split(/[。！？；;，,、]/u).at(-1);
+  const operator = prefix.match(LIMIT_PREFIX);
+  const suffix = tail.match(/^\s*(?:及)?(以上|以下)/u)?.[1];
+  const relation = operator ? OPERATORS[operator.slice(1).findIndex(Boolean)][0]
+    : suffix === "以上" ? "ge" : suffix === "以下" ? "le" : null;
+  const approximate = APPROX_PREFIX.test(prefix) || APPROX_SUFFIX.test(tail);
+  const operatorContext = operator ? prefix.slice(0, operator.index) : "";
+  const unclearOperator = AMBIGUOUS_LIMIT.test(operatorContext) || /(?:或|不|未|没|没有|未曾|未能|不能|没能|不一定|可能不|并非|不是|未必|如果)\s*$/u.test(operatorContext);
+  const ambiguous = AMBIGUOUS_LIMIT.test(prefix) || /^\s*(?:[-~–—]|至\s*\d|到\s*\d|之间)/u.test(tail);
+  return {
+    index: match.index, number: decimalNumber(match[1]), unit: match[2], displayed,
+    exact: PRECISE_VALUE.test(prefix) || (!match[1].includes(".") && EXACT_COUNT_UNIT.test(displayed)),
+    relation: unclearOperator || (operator && suffix) || (relation && approximate) || (!relation && ambiguous) ? "unknown" : relation ?? "point",
+    approximate,
+  };
+}
+
+// 比较区间同样按整数缩放。未注明精确的测量展示值具有半个末位的舍入范围。
+function quantityInterval(amount, places, rounded) {
+  const center = 2n * scaledDecimal(amount.number, places);
+  if (amount.relation === "ge" || amount.relation === "gt") {
+    return { min: center, max: null, minOpen: amount.relation === "gt", maxOpen: true };
+  }
+  if (amount.relation === "le" || amount.relation === "lt") {
+    return { min: null, max: center, minOpen: true, maxOpen: amount.relation === "lt" };
+  }
+  const halfStep = rounded ? 10n ** BigInt(places - decimalPlaces(amount.number)) : 0n;
+  return { min: center > halfStep ? center - halfStep : 0n, max: center + halfStep, minOpen: false, maxOpen: rounded };
+}
+
+function thresholdRelation(source, claim) {
+  if (source.approximate || claim.approximate) return "compatible";
+  const places = Math.max(decimalPlaces(source.number), decimalPlaces(claim.number));
+  const observed = quantityInterval(source, places, !source.exact);
+  const required = quantityInterval(claim, places, false);
+  const apart = (a, b) => a.max !== null && b.min !== null &&
+    (a.max < b.min || (a.max === b.min && (a.maxOpen || b.minOpen)));
+  if (apart(observed, required) || apart(required, observed)) return "conflicts";
+  const lowerFits = required.min === null || (observed.min !== null &&
+    (observed.min > required.min || (observed.min === required.min && (!required.minOpen || observed.minOpen))));
+  const upperFits = required.max === null || (observed.max !== null &&
+    (observed.max < required.max || (observed.max === required.max && (!required.maxOpen || observed.maxOpen))));
+  return lowerFits && upperFits ? "supports" : "compatible";
+}
+
+// 相容的低精度证据不支持精确值，也不构成反驳。有明确关系符时按边界比较。
+function numericRelation(source, claim) {
+  if (source.relation === "unknown" || claim.relation === "unknown") return "compatible";
+  if (claim.relation !== "point" || source.relation !== "point") {
+    const relation = thresholdRelation(source, claim);
+    return claim.relation === "point" && relation === "supports" ? "compatible" : relation;
+  }
+  const order = compareDecimal(source.number, claim.number);
+  if (!order && (!source.approximate || claim.approximate)) return "supports";
+  if (roundsTo(source.number, claim.number) && (claim.approximate || decimalPlaces(claim.number) > 0)) {
+    return source.approximate && !claim.approximate ? "compatible" : "supports";
+  }
+  if (!order || roundsTo(claim.number, source.number)) return "compatible";
+  return "conflicts";
+}
+
+function valueOccurrences(text, value, claimAmount) {
   const hay = normaliseText(text);
-  // 数字与单位之间允许空白（"882 万人" 是同一处证据），但整个数值与单位必须对上。
-  const pattern = new RegExp(escapeRegex(value.number) + "\\s*" + escapeRegex(value.unit), "g");
   const out = [];
-  for (const match of hay.matchAll(pattern)) {
-    const before = match.index > 0 ? hay[match.index - 1] : "";
-    const after = hay[match.index + match[0].length] ?? "";
-    if (before && /[0-9.]/.test(before)) continue; // 前面还是数字：954万 里的 54万
-    if (after && /[0-9万亿]/.test(after)) continue;
-    out.push({ index: match.index, unit: displayedUnit(value.unit, hay.slice(match.index + match[0].length)) });
+  for (const match of hay.matchAll(QUANTITY_RE)) {
+    if (match[2] !== value.unit) continue;
+    const quantity = quantityOf(hay, match);
+    if (!quantity) continue;
+    const supports = claimAmount ? numericRelation(quantity, claimAmount) === "supports"
+      : quantity.relation === "point" && !quantity.approximate && compareDecimal(quantity.number, value.number) === 0;
+    if (supports) out.push({ index: quantity.index, unit: quantity.displayed });
   }
   return out;
 }
 
-// 统计资料的逐项绑定：指标必须出现；每个带单位的数值要么落在同一指标旁边，要么至少不与别的指标并列。
-// 返回 { ok, reason }：指标缺席 = 缺证据（scope_unknown）；数值挂到别的指标 = 对不上（metric_mismatch）。
-// 反驳用的"另一个数值"：必须落在同一对象/同一年/同一指标/同一单位上。
-// 同一句里写着同一个数值、或者数值属于另一个年份（2023 年的 902 万）都不算。
-export function numericRival({ quote, context = "", value, claimText = "", anchors = [], keys = [] } = {}) {
+function claimQuantities(text) {
+  const hay = normaliseText(text);
+  return [...hay.matchAll(QUANTITY_RE)].map((match) => quantityOf(hay, match)).filter(Boolean);
+}
+
+export function requiresQuantityBinding(text) {
+  return [...normaliseText(text).matchAll(QUANTITY_RE)].some((match) => malformedQuantity(match) || match[1].includes(",")) ||
+    claimQuantities(text).some((amount) => amount.relation !== "point");
+}
+
+// 反驳的数值必须能归到原句的对象、年份、指标、单位和关系符。
+export function numericRival({ quote, value, claimText = "", anchors = [], keys = [] } = {}) {
   const hay = normaliseText(quote);
-  const claimNumbers = new Set(claimValues(claimText).map((entry) => entry.number));
+  const claims = claimQuantities(claimText).filter((entry) => entry.unit === value.unit);
+  const claimed = claims.filter((entry) => entry.number === value.number);
+  if (claimed.length !== 1) return null;
+  const target = claimed[0];
+  const strict = claims.some((entry) => entry.relation !== "point");
+  if (strict && (!keys.length || claims.length !== 1 || target.relation === "unknown")) return null;
   const claimYears = new Set([...anchorYearsIn(claimText)]);
   for (const anchor of normaliseAnchors(anchors)) for (const year of anchorYearsIn(anchor.quote)) claimYears.add(year);
   const claimRegion = scopeAnchorsOrIdentityRegion(anchors);
   for (const match of hay.matchAll(QUANTITY_RE)) {
     if (match[2] !== value.unit) continue;
-    if (claimNumbers.has(match[1])) continue; // 同一个数值：不是反驳
-    const before = match.index > 0 ? hay[match.index - 1] : "";
-    if (before && /[0-9.]/.test(before)) continue;
-    const clause = clauseOf(hay, match.index);
+    const quantity = quantityOf(hay, match);
+    if (!quantity) continue;
+    if (quantity.displayed !== target.displayed && (strict || target.displayed !== target.unit)) continue;
+    if (claims.some((entry) => numericRelation(quantity, entry) !== "conflicts")) continue;
+    const clause = clauseOf(hay, quantity.index);
     const years = yearsIn(clause);
-    if (claimYears.size && years.size && ![...years].some((year) => claimYears.has(year))) continue; // 另一个年份
-    const near = metricBefore(hay, match.index);
-    if (near && keys.length && !keys.includes(near.key)) continue; // 挂在别的指标上
-    if (claimRegion && resolveRegion(claimRegion, clause, "").state === "mismatched") continue; // 分句讲的是另一个国家
-    return { number: match[1], unit: match[2], clause };
+    if (claimYears.size && years.size && ![...years].some((year) => claimYears.has(year))) continue;
+    const start = strict ? clauseBounds(hay, quantity.index).start : 0;
+    const near = metricBefore(hay.slice(start), quantity.index - start);
+    if (near ? keys.length && !keys.includes(near.key) : strict) continue;
+    if (strict && [...clause.matchAll(QUANTITY_RE)].filter((part) => part[2] === value.unit).length !== 1) continue;
+    if (claimRegion && resolveRegion(claimRegion, clause, "").state === "mismatched") continue;
+    return { number: quantity.number, unit: quantity.unit, clause };
   }
   return null;
 }
@@ -521,14 +639,14 @@ function derivedRatio(materials, value, claimText, keys) {
   const deltaClaim = quantities.find((item) => isComparisonDelta(claim, item));
   for (const material of materials) {
     const hay = normaliseText(material);
-    const amounts = [...hay.matchAll(QUANTITY_RE)];
+    const amounts = [...hay.matchAll(QUANTITY_RE)].filter((match) => !malformedQuantity(match));
     const derived = [];
     for (let i = 1; i < amounts.length; i += 1) {
       const current = amounts[i - 1];
       const delta = amounts[i];
       if (RATIO_UNITS.has(current[2])) continue;
-      if (currentClaim && (Number(current[1]) !== Number(currentClaim.number) || current[2] !== currentClaim.unit)) continue;
-      if (deltaClaim && (Number(delta[1]) !== Number(deltaClaim.number) || delta[2] !== deltaClaim.unit)) continue;
+      if (currentClaim && (Number(decimalNumber(current[1])) !== Number(currentClaim.number) || current[2] !== currentClaim.unit)) continue;
+      if (deltaClaim && (Number(decimalNumber(delta[1])) !== Number(deltaClaim.number) || delta[2] !== deltaClaim.unit)) continue;
       const end = current.index + current[0].length;
       const unit = displayedUnit(current[2], hay.slice(end));
       if (unit !== displayedUnit(delta[2], hay.slice(delta.index + delta[0].length))) continue;
@@ -538,9 +656,9 @@ function derivedRatio(materials, value, claimText, keys) {
       if (!change || change.index !== 0) continue;
       const prefix = clauseOf(hay, current.index).split(current[0])[0];
       if (!keys.some((key) => prefix.includes(key) || prefix.includes(key.slice(0, 2)))) continue;
-      const changeAmount = Number(delta[1]);
+      const changeAmount = Number(decimalNumber(delta[1]));
       const sourceDecrease = DECREASE.test(change[1]);
-      const base = Number(current[1]) + (sourceDecrease ? changeAmount : -changeAmount);
+      const base = Number(decimalNumber(current[1])) + (sourceDecrease ? changeAmount : -changeAmount);
       if (!Number.isFinite(base) || base <= 0) continue;
       const exact = changeAmount / base * (value.unit === "‰" ? 1000 : 100);
       const shown = exact.toFixed(Math.min(12, Math.max(decimals, 1)));
@@ -561,10 +679,17 @@ function derivedRatio(materials, value, claimText, keys) {
 }
 
 export function bindStatistic({ text, claimText, evidence = "", materials = [], subject = "", stance = "support", diff = null, anchors = [] } = {}) {
+  if (hasMalformedQuantity(normaliseText(claimText)) || hasMalformedQuantity(normaliseText(text))) return { ok: false, reason: "scope_unknown" };
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
-  const keys = metricKeysOf(subject, claimText);
-  if (!keys.length) return { ok: true };
+  const quantities = claimQuantities(claimText);
+  const threshold = quantities.some((entry) => entry.relation !== "point");
+  // 阈值的指标从断言绑定，来源自报的指标不能扩大允许范围。
+  const keys = metricKeysOf(threshold ? "" : subject, claimText);
+  if (!keys.length) {
+    const unbound = requiresQuantityBinding(claimText) || requiresQuantityBinding(text);
+    return unbound ? { ok: false, reason: "scope_unknown" } : { ok: true };
+  }
   const hay = normaliseText(text);
   const pool = normaliseText(evidence) || hay;
   // 指标是否出现：整体命中，或至少共享前两个字（「结婚人数」与「结婚登记…万对」是同一指标族）。
@@ -576,23 +701,30 @@ export function bindStatistic({ text, claimText, evidence = "", materials = [], 
   // 否则"来源写着 954 万、模型却判反驳"这种误判会直接进聚合（11/21 复核 P1）。
   if (stance === "contradict") {
     if (diff === "number") {
-      const rival = values.map((value) => numericRival({ quote: hay, context: pool, value, claimText, anchors, keys })).find(Boolean);
+      const rival = values.map((value) => numericRival({ quote: hay, value, claimText, anchors, keys })).find(Boolean);
       return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
     }
-    const present = values.every((value) => valueOccurrences(pool, value).length > 0);
+    const present = !threshold && values.every((value) => valueOccurrences(pool, value).length > 0);
     return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
+  const quotedAmounts = claimQuantities(hay);
   let derived = null;
   let unitNote = null;
   const uncovered = [];
   let boundCount = 0;
   for (const value of values) {
-    if (RATIO_UNITS.has(value.unit)) {
+    const amount = quantities.find((entry) => entry.number === value.number && entry.unit === value.unit);
+    if (amount?.relation === "point" && RATIO_UNITS.has(value.unit)) {
       const computed = derivedRatio([hay, ...materials], value, claimText, keys);
       if (computed?.note) { derived = computed; continue; }
       if (computed?.conflict) return { ok: false, reason: "ratio_mismatch" };
     }
-    const found = valueOccurrences(pool, value).map((occ) => ({ ...occ, near: metricBefore(pool, occ.index) }));
+    const quotedBound = quotedAmounts.some((entry) => entry.unit === value.unit && entry.relation !== "point");
+    const sourceText = amount?.relation === "point" && !quotedBound ? pool : hay;
+    const found = valueOccurrences(sourceText, value, amount).map((occ) => {
+      const start = amount?.relation === "point" ? 0 : clauseBounds(sourceText, occ.index).start;
+      return { ...occ, near: metricBefore(sourceText.slice(start), occ.index - start) };
+    }).filter((occ) => amount?.relation === "point" || (occ.near && occ.unit === amount?.displayed));
     if (!found.length) {
       // 主体数值已经核上、只差一个"比去年少 N"的差值：记下缺哪半句，不推翻这条支持
       if (boundCount > 0 && isComparisonDelta(claimText, value)) { uncovered.push(value.raw); continue; }

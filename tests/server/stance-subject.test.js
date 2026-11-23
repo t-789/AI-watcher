@@ -92,8 +92,8 @@ test("判错了：结论标 user_disputed、不再自动弹、诊断单列", asy
   };
   const search = { queries: [], provider: "fake", mode: "live", status: () => ({ mode: "live", provider: "fake", reason: null, budget: {} }),
     search: async (q) => ({ ok: true, provider: "fake", mode: "live", query: q, notes: { from_cache: false, fetched_at: T0, dropped: {}, requests: 1 }, results: [
-      { title: "参数汇总 WIN2", url: "https://www.ifeng.com/a/1", snippet: "荣耀WIN2内置10100mAh电池", site: "ifeng.com", published_at: "2026-09-23", engines: ["bing"] },
-      { title: "参数汇总 WIN2 二", url: "https://www.163.com/b/2", snippet: "荣耀WIN2电池容量 10100mAh 说明", site: "163.com", published_at: "2026-09-23", engines: ["bing"] },
+      { title: "参数汇总 WIN2", url: "https://www.xinhuanet.com/a/1", snippet: "荣耀WIN2内置10100mAh电池", site: "xinhuanet.com", published_at: "2026-09-23", engines: ["bing"] },
+      { title: "参数汇总 WIN2 二", url: "https://www.ithome.com/b/2", snippet: "荣耀WIN2电池容量 10100mAh 说明", site: "ithome.com", published_at: "2026-09-23", engines: ["bing"] },
     ] }) };
   const verifier = createVerifier({ store, ai, search, now: () => T0 });
   const app = createApp({ store, labeler: createFakeLabeler(), clock: { now: () => T0 }, verifier });
@@ -106,7 +106,7 @@ test("判错了：结论标 user_disputed、不再自动弹、诊断单列", asy
     assert.equal(res.status, 200);
     const stored = store.getVerifications(id);
     assert.equal(stored[0].user_disputed, true);
-    assert.ok(["contradicted", "partially_off"].includes(stored[0].verdict), "结论本身不改写（两个来源都是档位 3 时按规则落 partially_off）");
+    assert.ok(["contradicted", "partially_off"].includes(stored[0].verdict), "保留原核验结论");
     assert.equal(verifier.peek(id).popup, null, "标记过判错了就不再自动弹");
     const report = diagnosticReport({ items: [], records: [], verifications: store.getVerifications() });
     assert.match(report, /用户标记「判错了」\(1 条\)/);

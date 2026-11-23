@@ -1,5 +1,5 @@
 // 来源分级与去重：纯函数，无 I/O、不读时钟。规则见 docs/VERIFY-SPEC.md §7.1 与 §10。
-import { SOURCE_TIERS, VENDOR_SITES, VERIFY } from "./constants.js";
+import { SOURCE_TIERS, SOURCE_PUBLISHERS, VENDOR_SITES, VERIFY } from "./constants.js";
 
 // 扁平化成 [{domain, tier}]，匹配时取「最长后缀」，所以 mp.weixin.qq.com(4) 能压过 qq.com(3)
 const TIER_RULES = Object.entries(SOURCE_TIERS)
@@ -15,7 +15,14 @@ export function hostOf(url) {
   }
 }
 
-const hostMatches = (host, domain) => host === domain || host.endsWith("." + domain);
+export const hostMatches = (host, domain) => host === domain || host.endsWith("." + domain);
+
+const SECOND_LEVEL = new Set(["com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn", "ac.cn", "com.hk", "com.tw", "co.uk", "co.jp"]);
+
+export function registrableDomain(host) {
+  const labels = String(host ?? "").toLowerCase().replace(/^www\./, "").split(".").filter(Boolean);
+  return labels.slice(SECOND_LEVEL.has(labels.slice(-2).join(".")) ? -3 : -2).join(".");
+}
 
 export function tierOfHost(host) {
   const h = String(host ?? "").toLowerCase();
@@ -86,7 +93,8 @@ export function selectForJudgement(results, claim, options = {}) {
   const bySite = new Map();
   for (const c of [...candidates].sort(byOrder)) {
     // Notebookcheck 中文/英文属于同一出版方，不能翻译一篇就算两个独立来源。
-    const publisher = /(^|\.)notebookcheck(?:-cn\.com|\.net)$/.test(hostOf(c.url)) ? "notebookcheck.net" : c.site;
+    const alias = Object.keys(SOURCE_PUBLISHERS).find((domain) => hostMatches(hostOf(c.url), domain));
+    const publisher = SOURCE_PUBLISHERS[alias] ?? c.site;
     if (bySite.has(publisher)) dropped.same_site += 1;
     else bySite.set(publisher, c);
   }

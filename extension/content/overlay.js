@@ -263,7 +263,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     '<div class="aw-body" data-role="analysisPane" hidden></div>' +
     '<div class="aw-body aw-evidence-pane" data-role="evidencePane" hidden></div>' +
     '<div class="aw-body aw-verify-pane" data-role="verifyPane" hidden></div>' +
-    '<div class="aw-body" data-role="settingsPane" hidden><div data-role="goalSlot"></div><div data-role="displaySlot"></div><div data-role="apiSlot"></div><div data-role="dataSlot"></div><div data-role="feedbackSlot"></div></div>' +
+    '<div class="aw-body" data-role="settingsPane" hidden><div data-role="goalSlot"></div><div data-role="displaySlot"></div><div data-role="verifyReminderSlot"></div><div data-role="apiSlot"></div><div data-role="dataSlot"></div><div data-role="feedbackSlot"></div></div>' +
     '<div class="aw-footer" data-role="footer"><span data-role="footerText"></span>' +
     '<button class="aw-evidence-top" data-role="evidence-top" type="button" aria-label="返回顶部" title="返回顶部">↑</button></div>' +
     "</aside>";
@@ -272,6 +272,57 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   const textSizes = { standard: "标准", large: "大", largest: "特大" };
   const textSizeKey = "aiwatcher_text_size";
+
+  function renderVerifyReminderSettings() {
+    const key = "aiwatcher_verify_muted_kinds";
+    const sec = section("事实核验提醒");
+    const choices = h("fieldset", "aw-size-options");
+    choices.appendChild(h("legend", null, "允许自动展开的说法"));
+    const status = h("p", "aw-status");
+    status.setAttribute("role", "status");
+    const inputs = new Map();
+    let muted = [];
+    const apply = (value) => {
+      muted = Array.isArray(value) ? value : [];
+      for (const [kind, input] of inputs) input.checked = !muted.includes(kind);
+    };
+    for (const [kind, name] of [["number", "数字"], ["time", "时间"], ["event", "事件"], ["causal", "因果"], ["quote", "引述"]]) {
+      const label = h("label");
+      const input = h("input");
+      input.type = "checkbox";
+      input.value = kind;
+      inputs.set(kind, input);
+      label.append(input, document.createTextNode(name));
+      choices.appendChild(label);
+    }
+    choices.disabled = true;
+    choices.addEventListener("change", async ({ target }) => {
+      choices.disabled = true;
+      try {
+        const saved = (await chrome.storage.local.get(key))[key];
+        const next = new Set(Array.isArray(saved) ? saved : []);
+        if (target.checked) next.delete(target.value);
+        else next.add(target.value);
+        await chrome.storage.local.set({ [key]: [...next] });
+        apply([...next]);
+        status.textContent = "提醒设置已保存";
+      } catch {
+        apply(muted);
+        status.textContent = "提醒设置保存失败，请重试";
+      } finally {
+        choices.disabled = false;
+      }
+    });
+    chrome.storage.local.get(key).then((data) => {
+      apply(data[key]);
+      choices.disabled = false;
+    }).catch(() => { status.textContent = "暂时无法读取提醒设置"; });
+    chrome.storage.onChanged?.addListener((changes, area) => {
+      if (area === "local" && changes[key]) apply(changes[key].newValue);
+    });
+    sec.append(choices, status);
+    nodes.verifyReminderSlot.appendChild(sec);
+  }
 
   function renderDisplaySettings() {
     const sec = section("显示设置");
@@ -1653,6 +1704,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   renderFeedback(nodes.feedbackSlot);
   renderDisplaySettings();
+  renderVerifyReminderSettings();
   renderApiStatus();
   renderBallOnly();
   refreshStatus()

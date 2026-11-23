@@ -8,15 +8,17 @@ import { request as httpRequest } from "node:http";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { registrableDomain } from "../core/sources.js";
 import { FETCH, SEARCH } from "../core/constants.js";
 import { htmlToParagraphs } from "../core/page-text.js";
+
+export { registrableDomain };
 
 const BOCHA_URL = "https://api.bocha.cn/v1/web-search";
 // 组内约定：不用 Google 系。配置漂移（SearXNG 里又被打开了）时，这里是最后一道保险。
 const BANNED_ENGINE = /^google/i;
 const BANNED_BASE_HOST = /(^|\.)google\./i;
 // 常见的二级公共后缀：registrable domain 要多取一段
-const SECOND_LEVEL = new Set(["com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn", "ac.cn", "com.hk", "com.tw", "co.uk", "co.jp"]);
 
 export function createSearch(options = {}) {
   const provider = options.provider === "bocha" ? "bocha" : "searxng";
@@ -205,16 +207,16 @@ export function createSearch(options = {}) {
       if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
       const unresponsive = noteUnresponsive(live.raw.unresponsive);
       const processed = postProcess(live.raw.results, query, limits);
+      const fetchedAt = now();
       if (processed.results.length) {
-        const at = now();
-        cache.set(key, { at, results: processed.results });
-        appendLine(cachePath, { k: key, at, results: processed.results });
+        cache.set(key, { at: fetchedAt, results: processed.results });
+        appendLine(cachePath, { k: key, at: fetchedAt, results: processed.results });
       }
       return {
         ...base,
         ok: true,
         results: processed.results,
-        notes: { from_cache: false, fetched_at: now(), unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList(), requests: live.requests ?? 1 },
+        notes: { from_cache: false, fetched_at: fetchedAt, unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList(), requests: live.requests ?? 1 },
       };
     })().finally(() => inflight.delete(inflightKey));
     inflight.set(inflightKey, job);
@@ -428,13 +430,6 @@ export function cleanSnippet(value, max) {
   return chars.length > max ? chars.slice(0, max).join("") : text;
 }
 
-export function registrableDomain(host) {
-  const labels = String(host ?? "").toLowerCase().replace(/^www\./, "").split(".").filter(Boolean);
-  if (labels.length <= 2) return labels.join(".");
-  const lastTwo = labels.slice(-2).join(".");
-  return SECOND_LEVEL.has(lastTwo) ? labels.slice(-3).join(".") : lastTwo;
-}
-
 function hostOf(url) {
   try {
     const u = new URL(url);
@@ -450,7 +445,7 @@ function cleanText(value, max) {
   return chars.length > max ? chars.slice(0, max).join("") : text;
 }
 
-function cleanQuery(value) {
+export function cleanQuery(value) {
   // 只允许断言的 query：不带 URL、不带控制字符，限长（隐私：不外发账号/链接/标识）
   const text = typeof value === "string" ? value.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim() : "";
   if (!text || text.includes("://")) return "";
