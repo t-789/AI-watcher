@@ -160,7 +160,7 @@ test("situation：样本与已知率分档边界", () => {
   assert.equal(knownLevel(null, cfg), "K0");
 });
 
-// ---------- 输出层：profile v4 ----------
+// ---------- 输出层：profile v5 ----------
 
 test("空态：一条曝光都没有时，只说「看不出」+ 缺口，且不报错", () => {
   const p = profileOf({ items: [], impressions: [] });
@@ -180,7 +180,7 @@ test("空态：一条曝光都没有时，只说「看不出」+ 缺口，且不
 test("正常态：结论 1–4 句、数据区有行、事件明细非空", () => {
   const { items, impressions } = heavyScenario();
   const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
-  assert.equal(p.generator, "stream-analysis/v4");
+  assert.equal(p.generator, "stream-analysis/v5");
   assert.ok(p.conclusion.lines.length >= 1 && p.conclusion.lines.length <= 4);
   assert.ok(p.events.length >= 1, "应有事件成立");
   assert.ok(p.display.you.length + p.display.it.length >= 1, "应有数据行");
@@ -188,7 +188,7 @@ test("正常态：结论 1–4 句、数据区有行、事件明细非空", () =
   assert.match(metaLine(p.display), /本次曝光/);
 });
 
-test("契约：profile v4 字段齐全，行结构可渲染", () => {
+test("契约：profile v5 字段齐全，行结构可渲染", () => {
   const { items, impressions } = heavyScenario(120);
   const p = profileOf({ items, impressions });
   for (const key of ["ok", "generator", "run", "samples", "situation", "conclusion", "display", "events", "notes", "blockers", "diagnostics"]) {

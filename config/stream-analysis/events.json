@@ -4,7 +4,7 @@
   "hint_ratio": 0.6,
   "conclusion": {
     "max_sentences": 4,
-    "max_states_in_main": 2
+    "max_states_in_main": 3
   },
   "stuck": {
     "skip_min": 0.6,

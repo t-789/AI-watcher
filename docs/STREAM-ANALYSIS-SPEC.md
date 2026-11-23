@@ -58,10 +58,12 @@
 | `src/core/stream-analysis/metrics.js` | 指标：熵 / 重复率 / HHI / 连击 / 间隔 / 时效 / 头部度 / 驻留 / 转化 |
 | `src/core/stream-analysis/situation.js` | 14 维离散化（S/K/gazeK/cat/H/rep/auth/fresh/head/dwell/conv/sess/shift/ad） |
 | `src/core/stream-analysis/events.js` | **事件层**：20 个事件定义、三值判定、反例、蕴含/互斥、缺口 |
-| `src/core/stream-analysis/conclusion.js` | **机制 B**：主结论合成（反吸收 R1–R5） |
+| `src/core/stream-analysis/phrasing.js` | **措辞层**：档位词表（同一事件按量级说不同的话）、收束句、连接词、正向表述 |
+| `src/core/stream-analysis/conclusion.js` | **机制 B**：主结论合成（反吸收 R1–R5；三槽选入、蕴含延后、全绿分支） |
 | `src/core/stream-analysis/display.js` | **机制 A**：十槽位两栏证据 |
 | `src/core/stream-analysis/history.js` | 跨天历史（由 `mine_runs.summary` 的快照还原） |
-| `config/stream-analysis/events.json` | 事件阈值（改动不需要改代码） |
+| `config/stream-analysis/events.json` | 事件阈值与 `max_states_in_main`（改动不需要改代码） |
+| `tools/expr-sample.mjs` | 表达层抽样验收：随机 2000 组查病句、语言纪律与单射（可进 CI） |
 | `src/core/stream-analysis/index.js` | 组装 profile（纯函数入口） |
 | `src/server/stream-analysis/config.js` | 装载 `config/stream-analysis/*.json`，给配置指纹 |
 | `src/server/stream-analysis/store.js` | 独立 SQLite（4 张表）+ upsert/导出/重置 |
@@ -134,8 +136,8 @@ stream-analysis-panel.js 渲染：主要结论 / 依据（这次我看了什么 
 
 | 字段 | 含义 | 是否含数字 |
 |---|---|---|
-| `conclusion.lines` | 主结论 1–4 句 | **否** |
-| `conclusion.kind` | `single / paired / multi / insufficient` | 否 |
+| `conclusion.lines` | 主结论 1–4 句（最多三个事件 + 一句收束，按量级分档措辞） | **否** |
+| `conclusion.kind` | `single / paired / triple / multi / clear / insufficient` | 否 |
 | `conclusion.used / implied / truncated` | 进正文的事件 / 被蕴含降级的事件 / 未进正文的条数 | 否 |
 | `display.meta` | 观察条件（曝光、时长、归类率、校准档） | 是 |
 | `display.you / it` | 两栏证据行，同一事件共用 `idx` | 是 |
@@ -174,7 +176,7 @@ stream-analysis-panel.js 渲染：主要结论 / 依据（这次我看了什么 
 | **平台侧用曝光、用户侧用注视** | `P.*` 用 impression；`U.*`（注意力）用 gazed，按可见时长加权 |
 | **类别三来源** | `query`（分区号，B）/ `inferred`（标题推断，C）/ `unknown`；界面显示"归类率"，推断占比 >40% 时额外说明 |
 | **决策窗口** | 最近 30 条曝光且跨度 ≤10 分钟 |
-| **措辞上限** | 机制 B 不含数字、不点破概念：禁用「成瘾/上瘾/茧房/被控制/被操纵/试图/故意」；C 级事件必带「可能」；禁词表见 `conclusion.js` 与 `llm-join.js` 的 prompt |
+| **措辞上限** | 机制 B 不含数字、不点破概念：禁用「成瘾/上瘾/茧房/被控制/被操纵/试图/故意」；C 级事件必带「可能」；语言纪律统一实现在 `language.js`（模板/单测/抽样/AI 改写共用）。**遇到绝对说法改措辞、不丢句**：合成时先 `soften`（完全→几乎、一定→多半），AI 改写被拒只退回模板 |
 | **AI** | 默认关；输入只有句子+数字；输出必须过"数字闭包"校验，否则整段丢弃回落模板 |
 | **校准档位** | 恒为 T0（参数未用真实数据校准）→ 只描述、不出警告 |
 

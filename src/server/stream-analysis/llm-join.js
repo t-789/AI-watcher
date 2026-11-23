@@ -12,6 +12,7 @@ import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 // 复用主模块的禁用短语表：改写不得绕过"成瘾/被控制"这类词的检查
 import { toneViolation } from "../ai.js";
+import { checkLanguage, soften } from "../../core/stream-analysis/language.js";
 
 const MAX_CHARS = 120;
 const MAX_LINES = 4;
@@ -120,7 +121,10 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     const lines = Array.isArray(profile?.conclusion?.lines) ? profile.conclusion.lines : [];
     if (lines.length === 0) return null;
     // 空态（"现在还看不出什么"）没有改写价值，直接跳过
-    if (profile?.conclusion?.kind === "insufficient") return null;
+    // 空态（还看不出什么）与全绿态（没出现需要提醒的处境）都没有改写价值；
+    // 全绿态更不能被改写成评价或建议（counter/13 §3.3 禁忌）。
+    const kind = profile?.conclusion?.kind;
+    if (kind === "insufficient" || kind === "clear") return null;
 
     const userPayload = { lines };
     const cacheKey = sha1(JSON.stringify(userPayload));
@@ -137,7 +141,7 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     }
 
     const text = String(parsed?.text ?? "").replace(/\s+/g, " ").trim();
-    const why = checkRewrite(text);
+    const why = checkRewrite(soften(text));
     if (why) {
       log("[mine] llm 输出不合规（" + why + "），已丢弃");
       return null;

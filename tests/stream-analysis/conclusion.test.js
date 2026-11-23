@@ -29,13 +29,29 @@ test("空态：两句话，第一句固定，第二句给缺口", () => {
   assert.deepEqual(c.used, []);
 });
 
-test("空态：缺目标时缺口指向目标而不是样本", () => {
+test("全绿：样本够且一条负向都没成立时，改成正向表述，不再说「看不出」", () => {
   const { c } = run({
-    activity: { impCount: 60, runSpanMin: 30, skipRate: 0.1, openRatio: 0.1 },
-    platform: { entropy: 0.9, knownRate: 1, ranked: [["游戏", 0.2], ["知识", 0.2], ["生活", 0.2], ["美食", 0.2], ["影视", 0.2]] },
+    activity: { impCount: 60, runSpanMin: 30, skipRate: 0.1, openRatio: 0.1, completeRatio: 0.1 },
+    platform: {
+      entropy: 0.9,
+      knownRate: 1,
+      ranked: [["游戏", 0.2], ["知识", 0.2], ["生活", 0.2], ["美食", 0.2], ["影视", 0.2]],
+      repeatRate: 0.05,
+      authorCount: 30,
+      headShare: 0.1,
+    },
   });
+  assert.equal(c.kind, "clear");
+  assert.ok(c.lines[0].includes("没出现需要提醒的处境"), "全绿要有总述");
+  assert.ok(c.positive.length > 0, "应至少给出一条具体正向");
+  assert.ok(!c.lines.join("").includes(E20_TEXT), "全绿不应再说「看不出」");
+});
+
+test("空态：数据不足时仍然是「看不出」+ 缺什么，不能说「没事」", () => {
+  const { c } = run({ activity: { impCount: 8, runSpanMin: 3 } });
   assert.equal(c.kind, "insufficient");
-  assert.ok(c.lines[1].length > 0);
+  assert.ok(c.lines[0].startsWith(E20_TEXT));
+  assert.match(c.lines[1], /记录到的还不够/);
 });
 
 // ---------- 单事件 ----------
@@ -43,7 +59,7 @@ test("空态：缺目标时缺口指向目标而不是样本", () => {
 test("单事件：机制句 + 状态句，无收束句", () => {
   const { c, text } = run({ platform: { repeatRate: 0.5, authorRunMax: 4, uniqueCount: 20 } });
   assert.equal(c.kind, "single");
-  assert.equal(c.lines.length, 2);
+  assert.equal(c.lines.length, 1, "单事件只出一句（机制与状态合在句中）");
   assert.ok(!text.includes("这两件事"), "单事件不应出现组合收束句");
   assert.ok(!text.includes("同一个原因"), "单事件不应出现同族收束句");
 });
@@ -79,9 +95,9 @@ test("R2 同族两事件：两句状态都在，且收束为「同一个原因�
   });
   assert.equal(c.kind, "paired");
   assert.ok(c.used.includes("E6") && c.used.includes("E7"));
-  assert.match(text, /同一个原因/, "同族组合必须有收束句");
-  // 两句状态语义都要在（不共享、不吞并）
-  assert.ok(text.includes("这一类之外") || text.includes("同一类"), "E6 的状态应在");
+  assert.match(text, /这两件事是连在一起的/, "同族组合必须有收束句");
+  // 两句状态语义都要在（不共享、不吞并）；E6 的状态句按量级分档，可能说"更集中"也可能说"同一类"
+  assert.ok(/同一类|更集中/.test(text), "E6 的状态应在：" + text);
   assert.ok(text.includes("新东西"), "E7 的状态应在");
 });
 
@@ -89,13 +105,13 @@ test("R2 同族两事件：两句状态都在，且收束为「同一个原因�
 
 test("A3 异族两事件：出现「同时」与专属收束句", () => {
   const { c, text } = run({
-    activity: { skipRate: 0.8, continuousMin: 45, runSpanMin: 25 },
+    activity: { skipRate: 0.8, continuousMin: 45, runSpanMin: 25, openRatio: 0.1 },
     window: { growth: 1.2 },
     platform: { entropy: 0.3, ranked: [["游戏", 0.6], ["知识", 0.4]] },
   });
-  assert.equal(c.kind, "multi");
-  assert.match(text, /同时，/, "异族组合必须以「同时」引出次组");
-  assert.match(text, /这两件事是连在一起的|这几件事叠在一起/);
+  assert.equal(c.kind, "paired", "两件事就是 paired，不再用 multi 表示异族");
+  assert.match(text, /同时，|另一方面，/, "异族组合要用并列连接词引出第二件");
+  assert.match(text, /一件事在你这头|这两件事是连在一起的/);
   assert.ok(c.used.length >= 2);
 });
 
@@ -112,7 +128,11 @@ test("三事件：收束句升级，且超出正文的计入 truncated", () => {
     },
   });
   assert.ok(c.used.length >= 2);
-  assert.ok(text.includes("这几件事叠在一起") || text.includes("这两件事是连在一起的"));
+  assert.equal(c.kind, c.used.length === 3 ? "triple" : "paired");
+  assert.ok(
+    /三件事一起压过来|同一件事的三个面|这两件事是连在一起的|一起压过来/.test(text),
+    "三事件要有收束句：" + text,
+  );
   assert.ok(c.truncated >= 0);
 });
 

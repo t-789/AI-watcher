@@ -253,7 +253,7 @@ export function buildStreamAnalysisProfile(input) {
 
   return {
     ok: true,
-    generator: "stream-analysis/v4",
+    generator: "stream-analysis/v5",
     run: {
       id: run.runId ?? null,
       started_at: run.startedAt ?? null,

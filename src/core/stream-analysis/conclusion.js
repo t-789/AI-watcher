@@ -1,23 +1,41 @@
-// 机制 B：主结论合成（counter/10 §5）。
+// 机制 B：主结论合成（counter/10 §5 + counter/13 §2）。
 //
 // 输入是 evaluateEvents 的结果，输出 1–4 句抽象断言。
 // 纯函数：不读时钟、不做 I/O、不写 console。
 //
 // 五条反吸收规则（counter/10 §4）都落在这里：
 //   R1 机制句只由**已成立成员**的片段合成，未成立成员不参与
-//   R2 状态句绝不共享，逐事件各出一段
-//   R3 蕴含：上位成立时下位不进正文（它仍在 events 里，由数据区呈现）
+//   R2 状态句绝不共享，逐事件各出一段（现在还会按量级分档，见 phrasing.js）
+//   R3 蕴含：上位**进入正文**时下位不进正文；上位没进正文时下位保留（counter/13 §P2）
 //   R4 互斥已在 evaluateEvents 内解决
 //   R5 容量只砍正文，不砍记录；超出部分计入 truncated
+//
+// counter/13 新增的三件事：
+//   · 正文最多三个事件（原来两个），各带一个档位词
+//   · 连接词按关系选，且同一个连接词全篇不重复
+//   · 收束句按（事件数 × 是否同族 × 跨天 × 目标方向）生成，最多一句、修饰最多一个
+//   · 一条负向都没成立且数据充足时，改为正向表述（机制 D）
 //
 // 语言纪律（counter/10 §8）：机制句与状态句都**不含数字**，数字全部留给数据区。
 
 import { IMPLIES, gapOf, phrasesOf } from "./events.js";
+import { soften } from "./language.js";
+import {
+  POSITIVE_FLAT,
+  POSITIVE_HEAD,
+  POSITIVE_TAIL,
+  closerFor,
+  connectorFor,
+  evaluatePositive,
+} from "./phrasing.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const num = (v, d) => (isNum(v) ? v : d);
 
 export const E20_TEXT = "现在还看不出什么";
+
+/** 证据等级排序：A 直接观测 < B 组合推断 < C 单纯推断。 */
+const TIER_RANK = { A: 0, B: 1, C: 2 };
 
 /** 去掉句尾句号，便于拼接。 */
 function trimPeriod(s) {
@@ -31,9 +49,16 @@ function trimPeriod(s) {
 function joinClauses(parts) {
   const list = parts.map(trimPeriod).filter((x) => x.length > 0);
   if (list.length === 0) return "";
-  const out = [list[0]];
+  const head = list[0];
+  const headSubject = /^(它|你)/.exec(head)?.[1] ?? null;
+  const out = [head];
   for (let i = 1; i < list.length; i += 1) {
-    out.push(list[i].replace(/^(它|你)(?=[^，。])/, ""));
+    const part = list[i];
+    const subj = /^(它|你)/.exec(part)?.[1] ?? null;
+    // 只有主语相同、且后面不是"的"（领属结构）才省主语；
+    // 否则会拼出「内容在滚，在翻」「…换了方向，的注意力…」这种病句。
+    const canDrop = headSubject !== null && subj === headSubject && !/^(它|你)的/.test(part);
+    out.push(canDrop ? part.replace(/^(它|你)/, "") : part);
   }
   return out.join("，");
 }
@@ -116,6 +141,99 @@ export function renderGap(m, cfg, fired, allDefs) {
 }
 
 /**
+ * 选出要进正文的事件（counter/13 §P1 / §5-5）。
+ *
+ * 排序：证据等级 → on/hint → 量级档（重档优先）→ 具体度 → 强度。
+ * 为什么量级要压过具体度：否则一个"100% 单一类目"的强事实会被一个更"少见"但很轻的事件挤掉（§5-5）。
+ *
+ * @returns {Array<{def:object,state:string,strength:number,grade:number}>}
+ */
+function selectForMain(fired, m, cfg, maxStates) {
+  const scored = [];
+  for (const f of fired) {
+    if (!f?.def) continue;
+    const { grade } = phrasesOf(f.def, m, cfg);
+    scored.push({ ...f, grade });
+  }
+  scored.sort((a, b) => {
+    const k = (x) => [
+      TIER_RANK[x.def.tier] ?? 1,
+      // 门面事件（停不下来）：成立时就让它说第一句，否则它会被同族更"重"的事件长期挤掉
+      x.def.headline ? 0 : 1,
+      // 已成立(on)优先于只是够到门槛(hint)：别用一句话去说一件"大概成立"的事
+      x.state === "on" ? 0 : 1,
+      -(x.grade ?? 2),
+      num(x.def.prior, 99),
+      -num(x.strength, 0),
+      x.def.id,
+    ];
+    const ka = k(a);
+    const kb = k(b);
+    for (let i = 0; i < ka.length; i += 1) {
+      if (ka[i] < kb[i]) return -1;
+      if (ka[i] > kb[i]) return 1;
+    }
+    return 0;
+  });
+
+  const chosen = [];
+  const implied = new Set();
+
+  const take = (onlyOn) => {
+    for (const f of scored) {
+      if (chosen.length >= maxStates) return;
+      if (onlyOn && f.state !== "on") continue;
+      if (chosen.includes(f)) continue;
+      const id = f.def.id;
+      // C 级推断不盖过已选的直接观测（E19 尤其不能和 E6 并列，否则"集中"说了两遍，§5-4）
+      if (f.def.tier === "C" && chosen.some((c) => c.def.tier !== "C")) {
+        implied.add(id);
+        continue;
+      }
+      // R3（修正版）：只有上位**已经进入正文**时，下位才让位
+      if (chosen.some((c) => IMPLIES.some(([up, down]) => up === c.def.id && down === id))) {
+        implied.add(id);
+        continue;
+      }
+      chosen.push(f);
+    }
+  };
+
+  // 先只收"已成立"的事件；hint（只是够到门槛）只在不足两句时补位，
+  // 免得正文被三件"大概成立"的事占满。
+  take(true);
+  if (chosen.length < 2) take(false);
+
+  return { chosen, implied };
+}
+
+/** 全绿分支：一条负向都没成立，且样本足够（机制 D）。 */
+function buildClear(m, cfg, maxSentences) {
+  const pos = evaluatePositive(m);
+  const lines = [POSITIVE_HEAD + "。"];
+  if (pos.length > 0) lines.push(soften(pos.map((p) => p.text).join("；")) + "。");
+  else lines.push(POSITIVE_FLAT + "。");
+  lines.push(POSITIVE_TAIL + "。");
+  return {
+    kind: "clear",
+    source: "template",
+    lines: lines.slice(0, Math.max(2, maxSentences)),
+    truncated: 0,
+    used: [],
+    implied: [],
+    positive: pos.map((p) => p.id),
+    grades: {},
+  };
+}
+
+/** 样本是否足以说"没事"（不够就只能说"看不出"）。 */
+function dataSufficient(m) {
+  const imp = num(m?.activity?.impCount, 0);
+  const known = num(m?.platform?.knownRate, 0);
+  return imp >= 20 && known >= 0.6;
+}
+
+/**
  * 主结论合成。
  * @param {{states:object, fired:Array, conflicts:Array}} evaluated
  * @param {object} m 指标对象
@@ -124,99 +242,101 @@ export function renderGap(m, cfg, fired, allDefs) {
  */
 export function buildConclusion(evaluated, m, cfg, allDefs = null) {
   const F = cfg?.events?.conclusion ?? {};
-  const maxStates = num(F.max_states_in_main, 2);
+  const maxStates = num(F.max_states_in_main, 3);
   const maxSentences = num(F.max_sentences, 4);
   const fired = Array.isArray(evaluated?.fired) ? evaluated.fired : [];
 
-  // ---------- 空态 ----------
+  // ---------- 空态 / 全绿（两条完全不同的路，counter/13 §3.1 ③）----------
   if (fired.length === 0) {
+    if (dataSufficient(m)) return buildClear(m, cfg, maxSentences);
     const lines = [E20_TEXT + "。"];
     if (allDefs) lines.push(renderGap(m, cfg, fired, allDefs));
     return {
       kind: "insufficient",
       source: "template",
       lines,
-      main_group: null,
-      secondary_group: null,
       truncated: 0,
       used: [],
       implied: [],
-      left: 0,
+      positive: [],
+      grades: {},
     };
   }
 
-  // ---------- R3 蕴含 ----------
-  const firedIds = new Set(fired.map((f) => f.def.id));
-  const implied = new Set();
-  for (const [up, down] of IMPLIES) {
-    if (firedIds.has(up) && firedIds.has(down)) implied.add(down);
-  }
-  const usable = fired.filter((f) => !implied.has(f.def.id) && f.def.family);
+  // ---------- 选事件（R3 修正版 + C 级让位）----------
+  const { chosen, implied } = selectForMain(fired, m, cfg, maxStates);
 
-  // ---------- 分组（R1）----------
-  const byFamily = new Map();
-  for (const f of usable) {
-    if (!byFamily.has(f.def.family)) byFamily.set(f.def.family, []);
-    byFamily.get(f.def.family).push(f);
-  }
-  const mainGroup = usable.length > 0 ? usable[0].def.family : null;
-  const mainMembers = (byFamily.get(mainGroup) ?? []).slice(0, maxStates);
+  // ---------- 逐事件成句（R2：状态句不共享，按量级分档）----------
+  const lines = [];
+  const usedIds = [];
+  const grades = {};
+  let prevFamily = null;
+  let crossDay = false;
+  let goalDir = null;
+  let usedSame = 0;
+  let usedCross = 0;
+  const sides = new Set();
 
-  const rest = usable.filter((f) => f.def.family !== mainGroup);
-  const secondaryMember = rest.length > 0 ? rest[0] : null;
-  const secondaryGroup = secondaryMember ? secondaryMember.def.family : null;
-
-  // ---------- 句 1：机制（R1）----------
-  const mechParts = [];
-  for (const f of mainMembers) {
-    const { mech } = phrasesOf(f.def, m, cfg);
-    if (mech) mechParts.push(mech);
-  }
-  const mechLine = mechParts.length > 0 ? joinClauses(mechParts) + "。" : null;
-
-  // ---------- 句 2：状态（R2）----------
-  const stateParts = mainMembers.map((f) => phrasesOf(f.def, m, cfg).state).filter(Boolean);
-  const anyHint = mainMembers.some((f) => f.state === "hint");
-  const stateLine = stateParts.length > 0 ? (anyHint ? "大致上，" : "") + joinClauses(stateParts) + "。" : null;
-
-  // ---------- 句 3：次组只出状态 ----------
-  let secondaryLine = null;
-  if (secondaryMember) {
-    const { state } = phrasesOf(secondaryMember.def, m, cfg);
-    if (state) {
-      secondaryLine = "同时，" + (secondaryMember.state === "hint" ? "大致上，" : "") + trimPeriod(state) + "。";
+  // 事件落在"你"这一侧还是"它"这一侧：直接读事件自带的 evidence 槽位前缀，
+  // 不另建手写表（手写表迟早和事件定义走偏）。
+  const sidesOf = (def) => {
+    try {
+      const ev = def.evidence?.(m) ?? [];
+      return ev.map((e) => String(e?.slot ?? "").split(".")[0]).filter((x) => x === "you" || x === "it");
+    } catch {
+      return [];
     }
+  };
+
+  for (let i = 0; i < chosen.length; i += 1) {
+    const f = chosen[i];
+    const { mech, state, grade } = phrasesOf(f.def, m, cfg);
+    const body = mech ? joinClauses([mech, state]) : trimPeriod(state);
+    if (!body) continue;
+
+    const sameAsPrev = prevFamily !== null && prevFamily === f.def.family;
+    const conn = connectorFor(i, sameAsPrev, usedSame, usedCross);
+    if (i > 0) {
+      if (sameAsPrev) usedSame += 1;
+      else usedCross += 1;
+    }
+    for (const side of sidesOf(f.def)) sides.add(side);
+
+    const hint = f.state === "hint" ? "大致上，" : "";
+    // 软化而不是拦截：即使词表里出现了绝对说法，这句话也照发，只是语气留余地（counter/13 §11.14）
+    lines.push(conn + hint + soften(body) + "。");
+
+    usedIds.push(f.def.id);
+    grades[f.def.id] = grade;
+    prevFamily = f.def.family;
+    if (f.def.family === "G7") crossDay = true;
+    if (f.def.family === "G4") goalDir = f.def.id === "E11" ? "drift" : "aligned";
   }
 
-  // ---------- 句 4：收束（A3：组合态专属标记）----------
-  const usedIds = mainMembers.map((f) => f.def.id);
-  if (secondaryMember) usedIds.push(secondaryMember.def.id);
-  const usedCount = usedIds.length;
+  // ---------- 收束（C3）：最多一句，修饰最多一个 ----------
+  const families = new Set(chosen.map((f) => f.def.family));
+  const closer = closerFor({ count: usedIds.length, families: families.size, sides, crossDay, goal: goalDir });
+  if (closer && lines.length < maxSentences) lines.push(soften(closer));
 
-  let closing = null;
-  if (usedCount >= 3) closing = "这几件事叠在一起，比单独出现时更难自己察觉。";
-  else if (secondaryMember) closing = "这两件事是连在一起的。";
-  else if (mainMembers.length >= 2) closing = "这几种表现是同一个原因。";
-
-  // ---------- 容量（R5）----------
-  const body = [mechLine, stateLine, secondaryLine].filter(Boolean);
-  const budget = closing ? Math.max(1, maxSentences - 1) : maxSentences;
-  const lines = body.slice(0, budget);
-  if (closing && lines.length < maxSentences) lines.push(closing);
-
+  // ---------- R5 容量 ----------
   const inText = new Set(usedIds);
-  const truncated = usable.filter((f) => !inText.has(f.def.id)).length;
+  const truncated = fired.filter((f) => !inText.has(f.def.id) && !implied.has(f.def.id)).length;
+
+  // P4：kind 按正文里的事件数标，不再用"有没有第二组"当两件事
+  const n = usedIds.length;
+  const kind = n >= 4 ? "multi" : n === 3 ? "triple" : n === 2 ? "paired" : "single";
 
   return {
-    kind: secondaryMember ? "multi" : usedCount >= 2 ? "paired" : "single",
+    kind,
     source: "template",
     lines,
-    main_group: mainGroup,
-    secondary_group: secondaryGroup,
     truncated,
     used: usedIds,
     implied: [...implied],
-    left: truncated,
+    positive: [],
+    grades,
+    // 收束句依赖的三个关系量，暴露出来便于诊断与单射检查
+    relation: { crossDay, goal: goalDir, sides: [...sides].sort() },
   };
 }
 

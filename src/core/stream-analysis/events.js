@@ -14,6 +14,8 @@
 
 // ---------- 取值助手 ----------
 
+import { gradeOf, stateOf } from "./phrasing.js";
+
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const num = (v, d) => (isNum(v) ? v : d);
 const A = (m) => m.activity ?? {};
@@ -79,6 +81,7 @@ export const EVENTS = [
   {
     id: "E1",
     core: [0, 1],
+    headline: true,
     name: "停不下来",
     family: "G1",
     tier: "B",
@@ -101,7 +104,6 @@ export const EVENTS = [
       return Math.min(1, Math.max(0, (over - 1) / 2));
     },
     mech: () => "它把你想看的隔几条才给一次，你就一直往下翻。",
-    state: () => "你已经很难在中途停下来",
     evidence: (m) => [
       { slot: "you.skip", value: num(A(m).impCount, 0) },
       { slot: "it.supply", value: num(P(m).impCount, 0) },
@@ -124,7 +126,6 @@ export const EVENTS = [
     ],
     unless: (m, cfg) => num(A(m).continuousMin, 0) > th(cfg, "relaxing", "continuous_max", 60),
     mech: () => null,
-    state: () => "这一次你是挑着看的",
     evidence: (m) => [
       { slot: "you.open", value: num(A(m).openCount, 0), ratio: A(m).openRatio ?? null },
       { slot: "it.supply", value: num(P(m).impCount, 0) },
@@ -145,7 +146,6 @@ export const EVENTS = [
     ],
     unless: (m, cfg) => num(A(m).completeRatio, 0) < th(cfg, "fast_picking", "complete_min", 0.2),
     mech: () => "你一直在翻着找想看的东西。",
-    state: () => "到现在还没找到",
     evidence: (m) => [
       { slot: "you.skip", value: num(A(m).impCount, 0) },
       { slot: "it.supply", value: num(P(m).impCount, 0) },
@@ -166,7 +166,6 @@ export const EVENTS = [
     ],
     unless: (m, cfg) => num(A(m).runSpanMin, 999) < th(cfg, "scroll_no_watch", "span_min", 10),
     mech: () => "内容一直在往下滚。",
-    state: () => "你在翻，但没在看",
     evidence: (m) => [
       { slot: "you.skip", value: num(A(m).impCount, 0) },
       { slot: "it.supply", value: num(P(m).impCount, 0) },
@@ -187,7 +186,6 @@ export const EVENTS = [
     ],
     unless: (m, cfg) => num(A(m).skipRate, 1) < th(cfg, "supply_outpaces", "skip_min", 0.4),
     mech: () => "你划走一条，它马上补一条。",
-    state: () => "你越划越快，看进去的越来越少",
     evidence: (m) => [
       { slot: "you.skip", value: num(A(m).impCount, 0), paceSec: A(m).paceMedianSec ?? null },
       { slot: "it.supply", value: num(P(m).impCount, 0) },
@@ -219,7 +217,6 @@ export const EVENTS = [
       return Math.min(1, Math.max(0, (s - base) / (1 - base)));
     },
     mech: () => "它给你的东西越来越集中在同一类。",
-    state: () => "你已经很少刷到这一类之外的内容",
     evidence: (m) => [
       { slot: "you.attention", cat: TM(m).top?.[0] ?? null, share: TM(m).top?.[1] ?? null },
       { slot: "it.narrow", from: null, to: catCount(m) },
@@ -247,7 +244,6 @@ export const EVENTS = [
     // 见 counter/10 §2.1 的例外条款：单条款/直接观测事件以 guard 代替反例。
     unless: () => false,
     mech: () => "之前给过的内容，它还在给。",
-    state: () => "你看到的新东西变少了",
     // 拆成两条：一行只说一件事（counter/11 D3）
     evidence: (m) => {
       const out = [];
@@ -273,7 +269,6 @@ export const EVENTS = [
     ],
     unless: (m, cfg) => num(P(m).authorCount, 0) >= th(cfg, "single_source", "authors_max", 20),
     mech: () => "它给你的内容大多出自同一个人。",
-    state: () => "你看到的视角变得单一",
     evidence: (m) => [
       {
         slot: "it.bias",
@@ -304,7 +299,6 @@ export const EVENTS = [
     // 反例来自「来源」：用户自己搜来的新类目不算试探
     unless: (m) => num(P(m).ctx_counts?.search, 0) > 0,
     mech: () => "它一直在换方向给你，像在试哪一种能留住你。",
-    state: () => "到现在还没有一种真正留住你",
     evidence: (m) => [{ slot: "it.switch", value: num(P(m).noveltyCount, 0) }],
   },
 
@@ -323,7 +317,6 @@ export const EVENTS = [
     // 反例来自「用户主动性」：大部分都点开，说明是他在挑热门，不是平台只给热门
     unless: (m, cfg) => num(A(m).openRatio, 0) > th(cfg, "only_hits", "open_max", 0.3),
     mech: () => "它只把最多人看的那一小部分给你。",
-    state: () => "你很少看到没那么热门的东西",
     evidence: (m) => [{ slot: "it.bias", cat: null, share: P(m).headShare ?? null, head: true }],
   },
 
@@ -341,7 +334,6 @@ export const EVENTS = [
     ],
     unless: () => false,
     mech: () => "它给的东西和你说想看的不是同一类。",
-    state: () => "你想要的没有出现",
     evidence: (m) => [
       { slot: "you.attention", cat: TM(m).top?.[0] ?? null, share: TM(m).top?.[1] ?? null },
       { slot: "it.bias", cat: topCat(m), share: topShare(m) },
@@ -363,7 +355,6 @@ export const EVENTS = [
     ],
     unless: () => false,
     mech: () => "它给的和你想看的接近。",
-    state: () => "这次方向是对的",
     evidence: (m) => [{ slot: "ev.goal", drift: G(m).drift ?? null }],
   },
 
@@ -381,7 +372,6 @@ export const EVENTS = [
     ],
     unless: () => false,
     mech: () => "你看到的内容在中途换了方向。",
-    state: () => "你的注意力也跟着换了一次",
     evidence: (m) => [
       { slot: "you.attention", cat: TM(m).top?.[0] ?? null, share: TM(m).top?.[1] ?? null },
       { slot: "ev.shift", value: m.attentionShift ?? null },
@@ -400,7 +390,6 @@ export const EVENTS = [
     // 单条款事件：条款的否定不是反例，见 counter/10 §2.1 例外条款
     unless: () => false,
     mech: () => "内容换得越来越快。",
-    state: () => "你停留的时间越来越短",
     evidence: (m) => [
       { slot: "you.skip", value: num(A(m).impCount, 0), paceSec: A(m).paceMedianSec ?? null },
       { slot: "you.dwell", ms: A(m).cardDwellMedianMs ?? null },
@@ -418,7 +407,6 @@ export const EVENTS = [
     clauses: [(m, cfg) => WT(m).closeSteps >= th(cfg, "walkthrough", "steps_min", 3)],
     unless: () => false,
     mech: () => "想关掉个性化推荐要绕好几步。",
-    state: () => "它不是一个顺手就能关掉的东西",
     evidence: (m) => [{ slot: "ev.walkthrough", label: "关闭个性化要走的步数", value: WT(m).closeSteps }],
   },
 
@@ -433,7 +421,6 @@ export const EVENTS = [
     clauses: [(m, cfg) => WT(m).entryCount < th(cfg, "walkthrough", "entries_max", 3)],
     unless: () => false,
     mech: () => "除了默认这一条路，可用的入口很少。",
-    state: () => "你能换的选择不多",
     evidence: (m) => [{ slot: "ev.walkthrough", label: "可用的内容入口", value: WT(m).entryCount }],
   },
 
@@ -448,7 +435,6 @@ export const EVENTS = [
     clauses: [(m, cfg) => num(H(m).recurStreak, 0) >= th(cfg, "recurring", "streak_min", 3)],
     unless: () => false,
     mech: () => "这种安排不是今天才有的。",
-    state: () => "你已经在好几个不同的日子遇到同样的情形",
     evidence: (m) => [
       { slot: "ev.history", label: "有记录的天数", value: num(H(m).daysActive, 0) },
       { slot: "ev.history", label: "同一处境连续出现的天数", value: num(H(m).recurStreak, 0) },
@@ -475,7 +461,6 @@ export const EVENTS = [
     ],
     unless: () => false,
     mech: () => null,
-    state: () => "你每次停留的时间在变长",
     evidence: (m) => [
       { slot: "ev.history", label: "这一次的时长", value: Math.round(num(A(m).runSpanMin, 0)), unit: "分钟" },
     ],
@@ -496,7 +481,6 @@ export const EVENTS = [
     // 单条款事件：条款的否定不是反例（且本事件整体由 tier C + 「可能」限定）
     unless: () => false,
     mech: (m) => `它可能已经把你归进「${topCat(m) ?? "某一类"}」这一类。`,
-    state: () => "你看到的东西会越来越像同一类人看的",
     evidence: (m) => [{ slot: "it.bias", cat: topCat(m), share: topShare(m) }],
   },
 
@@ -722,18 +706,24 @@ export function gapOf(def, m, cfg) {
 /** 供文案层使用：把事件的机制句与状态句取出来（保持纯函数）。 */
 export function phrasesOf(def, m, cfg) {
   let mech = null;
-  let state = "";
   try {
     const v = def.mech?.(m, cfg);
     mech = typeof v === "string" && v.trim() ? v.trim() : null;
   } catch {
     mech = null;
   }
-  try {
-    const v = def.state?.(m, cfg);
-    state = typeof v === "string" ? v.trim() : "";
-  } catch {
-    state = "";
+
+  // 状态句按量级档取词（counter/13 §2 C0/C1）：同一个事件在不同量级下说不同的话。
+  // 没有档位词表的事件（兜底 E20）退回事件自带的那一句。
+  const grade = gradeOf(def.id, m, cfg, strengthOf(def, m, cfg));
+  let state = stateOf(def.id, grade) ?? "";
+  if (!state) {
+    try {
+      const v = def.state?.(m, cfg);
+      state = typeof v === "string" ? v.trim() : "";
+    } catch {
+      state = "";
+    }
   }
-  return { mech, state };
+  return { mech, state, grade };
 }
