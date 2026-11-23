@@ -10,5 +10,4 @@ dist/
 *.sqlite3
 npm-debug.log*
 /.agents/skills/
-/雏雁2026/*
-/midterm-pre/正式展示/*
+/verify-design-docs/*
