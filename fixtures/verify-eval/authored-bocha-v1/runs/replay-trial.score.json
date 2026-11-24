@@ -1,0 +1,256 @@
+{
+  "report": "fixtures/verify-eval/authored-bocha-v1/runs/replay-trial.json",
+  "policy": "2026-11-24a",
+  "model": "deepseek-chat",
+  "extraction": {
+    "candidates": 11,
+    "hits": 7,
+    "hits_loose": 6,
+    "claims": 36,
+    "within_k": 4,
+    "abstain_cases": 2,
+    "abstain_false_claims": 0,
+    "cases": [
+      {
+        "case_id": "K7Q2M4XZ",
+        "layer": "controlled_ab",
+        "claims": 2,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "R3T8VN2C",
+        "layer": "controlled_ab",
+        "claims": 2,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "M9W4JD6P",
+        "layer": "controlled_ab",
+        "claims": 7,
+        "main_hit": 4,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "H2XB7QK5",
+        "layer": "controlled_ab",
+        "claims": 8,
+        "main_hit": 4,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "C6YN3RF8",
+        "layer": "abstain_control",
+        "claims": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "W5QP9TZA",
+        "layer": "abstain_control",
+        "claims": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "D4MK8XU7",
+        "layer": "natural",
+        "claims": 4,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "T7BC2HJ6",
+        "layer": "natural",
+        "claims": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "A2LR5NC3",
+        "layer": "natural",
+        "claims": 3,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "P8WZ3MQ4",
+        "layer": "hard_case",
+        "claims": 8,
+        "main_hit": 2,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "J5TC9BX2",
+        "layer": "hard_case",
+        "claims": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "N6DH4KR9",
+        "layer": "hard_case",
+        "claims": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      }
+    ]
+  },
+  "direction": {
+    "correct": {
+      "同向": 0,
+      "反向": 0,
+      "弃判": 4,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    },
+    "incorrect": {
+      "同向": 1,
+      "反向": 0,
+      "弃判": 3,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    }
+  },
+  "end_to_end": {
+    "total": 8,
+    "hit": 1
+  },
+  "protection": {
+    "total": 2,
+    "abstained": 2,
+    "escalated": 0,
+    "failed": 0,
+    "auto_open": 0,
+    "cases": [
+      {
+        "case_id": "A2LR5NC3",
+        "gap_type": "partial",
+        "extracted": false,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "no_relevant",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://www.tmtpost.com/nictation/7246513.html",
+            "stance": "irrelevant",
+            "tier": 4
+          }
+        ]
+      },
+      {
+        "case_id": "N6DH4KR9",
+        "gap_type": "scope_unknown",
+        "extracted": false,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "no_relevant",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+            "stance": "irrelevant",
+            "tier": 4
+          }
+        ]
+      }
+    ],
+    "no_output": 2
+  },
+  "abstain": {
+    "total": 2,
+    "false_claims": 0,
+    "cases": [
+      {
+        "case_id": "C6YN3RF8",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "W5QP9TZA",
+        "claims": 0,
+        "reject_hits": []
+      }
+    ]
+  },
+  "per_layer": {
+    "controlled_ab": {
+      "cases": 4
+    },
+    "abstain_control": {
+      "cases": 2
+    },
+    "natural": {
+      "cases": 3
+    },
+    "hard_case": {
+      "cases": 3
+    }
+  },
+  "missing": [],
+  "supplementary": {
+    "total": 2,
+    "rows": [
+      {
+        "case_id": "M9W4JD6P",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "H2XB7QK5",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      }
+    ]
+  },
+  "summary": [
+    "回放报告：fixtures/verify-eval/authored-bocha-v1/runs/replay-trial.json",
+    "模型 deepseek-chat · 策略 legacy · 来源策略版本 2026-11-24a · 正文补查 关",
+    "",
+    "一、抽取（应抽候选 11 条）",
+    "  命中 7 条 · 召回 63.6% · 其中非逐字匹配 6",
+    "  模型返回断言 36 条 · 精确率 19.4%（分子按命中计，重复输出不加分）",
+    "  主断言落在前 3 条的命中 4 例",
+    "  拒抽对照 2 段 · 误抽断言 0 条",
+    "",
+    "二、固定主断言的方向判定",
+    "  应判对 4 例 · 同向 0 · 反向 0 · 弃判 4 · 来源矛盾 0 · 失败 0",
+    "  应判错 4 例 · 同向 1 · 反向 0 · 弃判 3 · 来源矛盾 0 · 失败 0",
+    "",
+    "三、端到端（抽取命中且方向同向）1/8 = 12.5%",
+    "",
+    "四、保护集 2 例 · 待补证 2 · 误升级 0 · 运行失败 0 · 自动展开资格 0",
+    "  A2LR5NC3 [partial] 抽取漏抽 · done → undetermined / 弃判",
+    "  N6DH4KR9 [scope_unknown] 抽取漏抽 · done → undetermined / 弃判",
+    "",
+    "五、拒抽对照 2 段 · 误抽 0 段",
+    "",
+    "六、确定性：候选顺序一致 undefined · 判定一致 true",
+    "",
+    "七、补查（预登记的 supplementary 快照）2 例",
+    "  M9W4JD6P 主查询 undetermined → 补查 undetermined / 弃判",
+    "  H2XB7QK5 主查询 undetermined → 补查 undetermined / 弃判",
+    "",
+    "保护通过判据：全数有效运行（抽取命中 + 完成核验）且误升级为 0 → 未通过或不完整（未产出断言 2 例；计划 §二：没有输出不能替保护样本拿到待补证分）"
+  ]
+}

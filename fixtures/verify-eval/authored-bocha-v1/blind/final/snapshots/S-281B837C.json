@@ -1,0 +1,262 @@
+{
+  "snapshot_id": "S-281B837C",
+  "query": "iPhone 16 技术规格 显示屏 亮度 尼特",
+  "clean_query": "iPhone 16 技术规格 显示屏 亮度 尼特",
+  "captured_at": "2026-11-24T05:27:03Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://support.apple.com/el-cy/121029",
+      "title": "iPhone 16 - Τεχνικές προδιαγραφές - Apple Support (CY)",
+      "snippet": "- Τεχνικές προδιαγραφές Έτος κυκλοφορίας: 2024 Σχεδιασμός από αλουμίνιο, Ceramic Shield τελευταίας γ",
+      "summary": "- Τεχνικές προδιαγραφές Έτος κυκλοφορίας: 2024 Σχεδιασμός από αλουμίνιο, Ceramic Shield τελευταίας γενιάς, Γυαλί εμποτισμένο με χρώμα στην πίσω όψη (Μαύρο, Ροζ, Πετρόλ, Βαθύ Μπλε Μαρέν) 128 GB 256 GB  χρωματική γκάμα (P3) Λόγος αντίθεσης 2.000.000:1 (τυπικός) 1000 nits μέγιστη φωτεινότητα (τυπική), 1600 nits μέγιστη φωτεινότητα (HDR), 2000 nits μέγιστη φωτεινότητα (σε εξωτερικό χώρο), 1 nit ελάχιστη φωτεινότητα Η οθόνη του iPhone 16 έχει στρογγυλεμένες γωνίες που ακολουθούν έναν όμορφο καμπυλωτό σχεδιασμό, και αυτές οι γωνίες βρp A18 chip Νέα 6-πύρηνη CPU με 2 πυρήνες απόδοσης και 4 πυρήνες αποδοτικότητας Νέα 5-πύρηνη GPU Νέο 16-πύρηνο Neural Engine Fusion 48 MP: 26 mm, διάφραγμα ƒ/1.6, οπτική σταθεροποίηση εικόνας με μετατόβίντεο (4K, 1080p και 720p) Face ID Ενεργοποιείται από την κάμερα",
+      "date_published": "2025-02-06T04:30:05+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 2,
+      "url": "https://support.apple.com/ro-ro/121029",
+      "title": "iPhone 16 - Specificații tehnice - Apple Support (RO)",
+      "snippet": "Anul lansării: 2024 Culoare Negru Alb Roz Turcoaz Ultramarin Design din aluminiu, Suprafață frontală",
+      "summary": "Anul lansării: 2024 Culoare Negru Alb Roz Turcoaz Ultramarin Design din aluminiu, Suprafață frontală Ceramic Shield, de ultimă generație Sticlă impregnată cu culoare pe partea posterioară (negru, alb, contrast de 2.000.000:1 (tipic) Luminozitate maximă de 1000 niți (tipică); luminozitate de vârf de 1600 niți (HDR); luminozitate de vârf de 2.000 niți (în exterior); luminozitate minimă de 1 nit Învefob anti-amprente Asistență pentru afișarea simultană a mai multor limbi și caractere Ecranul de pe iPhone 16 are colțuri rotunjite care urmează un superb design curbat, acestea înscriindu-se într-un dreptun din care 2 nuclee de performanță și 4 nuclee de eficiență GPU nou cu 5 nuclee Neural Engine nou cu 16 nuclee Cameră Sistem avansat, dual, de camere Cameră Fusion de 48 MP: 26 mm, diafragmă ƒ/1",
+      "date_published": "2024-12-09T18:18:07+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+      "title": "Apple iPhone 16 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\niPhone\n16SpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGHz\nApp",
+      "summary": "Apple\niPhone\n16SpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGHz\nApple\nA18\nE-CoreDisplay6.10\ninch\n19.5:9,\n2556\nx\n1179\npixel\n460\nPPI,\ncapacitive\ntouchscreen,\nSuper\nRetina\nXDR\nOLED,\n1600/2000\nnits\nmax.\nbrightness\n(HDR/outdoor),\n1\nnit\nmin.\nbrightness,\nglossy:\nyes,\nHDR,\n60\nHzStorageApple\n512GB\nNVMe,\n512\nGB\n,\n496\nGB\nfreeConnections1\nUSB\n2.0,\nUSB-C\nPower\nDelivery\n(PD),\nAudio\nConnections:\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometerNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.3,\n2G\n(850/900/1800/1900\nMHz),\n3G\n(850/900/1700/1900/2100\nMHz),\n4G\n(Band\n1/2/3/4/5/7/8/12/13/17/18/19/20/25/26/28/30/32/34/38/39/40/41/42/48/53/66),\n5G\n(Band\n1/2/3/",
+      "date_published": "2024-09-20T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.macdaxue.com/iphone-16/",
+      "title": "iPhone 16 和iPhone 16 Plus 技术规格详细参数列表对比-Mac大学",
+      "snippet": "iPhone 16 iPhone 16 Plus 外观 黑色、白色、粉色、深青色、 群青色 铝金属设计 新一代超瓷晶面板 融色玻璃背板 (黑色、粉色、深青色、 群青色) 容量 128GB 256GB ",
+      "summary": "iPhone 16 iPhone 16 Plus 外观 黑色、白色、粉色、深青色、 群青色 铝金属设计 新一代超瓷晶面板 融色玻璃背板 (黑色、粉色、深青色、 群青色) 容量 128GB 256GB 512GB 显示屏 超视网膜 XDR 显示屏 6.1 英寸 (对角线) OLED 全面屏 2556 x 1179 像素分辨率,460 ppi 灵动岛功能 HDR 显示 原彩显示 广色域 (P3) 触感触控 2000000:1 对比度 (典型) 1000 尼特最大亮度 (典型);1600 尼特峰值亮度 (HDR);2000 尼特峰值亮度 (户外);最小亮度为 1 尼特 采用防油渍防指纹涂层 支持多种语言文字同时显示 超视网膜 XDR 显示屏 6.7 英寸 (对角线) OLED 全面屏 2796 x 1290 像素分辨率,460 ppi 灵动岛功能 HDR 显示 原彩显示 广色域 (P3) 触感触控 2000000:1 对比度 (典型) 1000 尼特最大亮度 (典型);1600 尼特峰值亮度 (HDR);2000 尼特峰值亮度 (户外);最小亮度为 1 尼特 采用防油渍防指纹涂层 支持多种语言文字同时显示 芯片 A18 芯片 新一代 6 核中央处理器,具有 2 个性能核心和 4 个能效核心 新一代 5 核图形处理器 新一代 16 核神经网络引擎 摄像头 先进的双摄系统 4800 万像素融合式:26 毫米焦距,ƒ/1.6 光圈,传感器位移式光学图像防抖功能,100% Focus Pixels,支持超高分辨率照片 (2400 万像素和 4800 万像素) 同时支持 1200 万像素 2 倍长焦功能:52 毫米焦距,ƒ/1.6 光圈,传感器位移式光学图像防抖功能,100% Focus Pixels 1200 万像素超广角:13 毫米焦距,ƒ/2.2 光圈和 120° 视角,100% F",
+      "date_published": "2025-03-28T06:36:01+08:00",
+      "site_name": "Mac大学"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck-cn.com/Apple-iPhone-16.909913.0.html",
+      "title": "Apple iPhone 16 智能手机评测--创新超乎想象 - Notebookcheck CN",
+      "snippet": "iPhone\n16\n的\n6.1\n英寸\nOLED\n面板主要基于\niPhone\n15.它继续提供\n2,556\nx\n1,179\n像素,像素密度为\n460\nPPI。不过,它的一个新特性是,60\nHz\n屏幕现在",
+      "summary": "iPhone\n16\n的\n6.1\n英寸\nOLED\n面板主要基于\niPhone\n15.它继续提供\n2,556\nx\n1,179\n像素,像素密度为\n460\nPPI。不过,它的一个新特性是,60\nHz\n屏幕现在名义上可以暗淡到只有\n1\nnit。在我们的测试中,我们录得的亮度为\n1.64\ncd/m2,与制造商的规格相当接近。\nApple\nOLED\n面板的平均亮度为\n1,000\n尼特,在\nHDR\n内容中的最大亮度为\n1,600\n尼特。在测试中,屏幕的亮度更高一些。在纯白背景下,我们测得的亮度为\n1,102\ncd/m2。如果切换到图像的较小部分(APL20\n测量),OLED\n面板会产生更高的亮度。如果是\nSDR\n内容,亮度可达\n2,287\ncd/m2,如果是\nHDR\n内容,亮度可达\n2,362\ncd/m2。\n无论我们测量的亮度水平如何,OLED\n面板的闪烁频率都很低,仅为\n60\nHz。同时,我们测得的次要频率为\n487\n赫兹。PWM\n闪烁非常均匀,这意味着即使是敏感的用户也不会感到困扰。不过,如果有疑问,你应该在购买前亲自试用一下\niPhone\n16。",
+      "date_published": "2024-10-28T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/JBQ1T664051191D6.html",
+      "title": "iPhone 16系列显示屏有哪些新功能?这四点你得知道尼特电池容量appleiphone_网易订阅",
+      "snippet": "Apple仍在Pro型号上使用带有ProMotion的Super Retina XDR显示屏,亮度和峰值亮度没有变化。所有型号的最大亮度均为1000尼特,峰值HDR亮度为1600尼特,户外峰值亮度为2",
+      "summary": "Apple仍在Pro型号上使用带有ProMotion的Super Retina XDR显示屏,亮度和峰值亮度没有变化。所有型号的最大亮度均为1000尼特,峰值HDR亮度为1600尼特,户外峰值亮度为2000尼特。 iPhone 16 Pro - 分辨率2622×1206,460ppi iPhone 15 Pro - 分辨率2556×1179,460ppi iPhone 16 Pro Max - 2868×1220分辨率,460ppi iPhone 15 Pro Max - 分辨率2796×1290,460ppi 唯一的新功能是最低亮度低至1尼特。",
+      "date_published": "2024-09-11T18:10:09+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jiuphone.com/sjwt/36054.html",
+      "title": "苹果iPhone 16屏幕参数_九锋网",
+      "snippet": "在了解一款手机的相关配置的时候,这个屏幕是关键了,它不但影响着视觉体验,同时还影响了手感体验了,都是比较重要的,那这款苹果iPhone\n16在屏幕的配置上如何呢,下面带大家来看看详细的参数吧。\n苹果i",
+      "summary": "在了解一款手机的相关配置的时候,这个屏幕是关键了,它不但影响着视觉体验,同时还影响了手感体验了,都是比较重要的,那这款苹果iPhone\n16在屏幕的配置上如何呢,下面带大家来看看详细的参数吧。\n苹果iPhone\n16屏幕参数:尺寸是6.1英寸,OLED直屏,分辨率是2556\nx\n1179(属于1.5K级别),屏幕供应商是三星,不支持高刷新率(只有60Hz),超瓷晶玻璃面板,460ppi,对比度2000000:1,广色域显示\n(P3),手动亮度1000nit,全局峰值亮度1600nit,局部峰值亮度2000nit,最小亮度为1nit,480Hz低频PWM调光,不支持高频PWM调光,也不支持DC调光;\n外观上,这一代的iPhone\n16共有五种颜色可选,分别为黑色、白色、粉色、深青色和群青色,摄像头排列方式从此前的对角式分布变为垂直排列。\n并且iPhone\n16的屏幕尺寸与上一代保持一致,16为6.1英寸,Plus为6.7英寸,峰值亮度2000nit,最低1nit亮度。\n6.1英寸灵动岛屏幕相比刘海屏交互体验有了不小提升,IP68防尘防水大幅提升了手机防护能力,雨水风沙轻松阻挡在外。\n机身采用航空级铝材,屏幕盖板采用玻璃陶瓷配方,新一代超瓷晶玻璃的硬度比初代提升50%。\n手感方面苹果iPhone\n16和苹果iPhone\n15几乎保持了一致,7.8mm厚度和170g重量,单手操控体验不输给任何一款手机。",
+      "date_published": "2024-09-23T12:51:00+08:00",
+      "site_name": "九锋网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.imei.info/en/phonedatabase/apple-iphone-16/?",
+      "title": "APPLE iPhone 16 Specification - IMEI.info",
+      "snippet": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average:",
+      "summary": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average: No rates Comments: Positive: No comments Negative: No comments Neutral: No comments Device type: Smartphone Design: Classic Released: September2024 r. SIM card size: Nano Sim GSM: 850 900 1800 1900 HSDPA: 850 900 1700/2100 1900 2100 HSPA+ LTE: LTE-FDD: 700, 800, 850, 900, 1500, 1700/2100, 1800, 1900, 2100, 2300, 2600 LTE-TDD: 600, 1700, 1900, 2000, 2300, 2500, 2600, 3500, 3600 5G Dimensions (H/L/W): 147.6 x 71.6 x 7.8 mm, vol. 82.4 cm3 Display: OLED Color 1179x2556 px (6.1\") 461ppi Protection LCD: Ceramic Shield Glass Touch screen: Weight: 170 g Battery: Li-Ion 3561 mAh Non-removable battery: Built-in memory: 128 GB RAM Memory: 8 GB OS: iOS 18 Chipset: A18 Connections: GPRS: EDGE: HSCSD: Wi",
+      "date_published": "2024-09-25T23:19:18+08:00",
+      "site_name": "IMEI Info"
+    },
+    {
+      "index": 9,
+      "url": "https://www.jiuphone.com/sjwt/35826.html",
+      "title": "苹果iPhone 16 Plus屏幕亮度是多少_九锋网",
+      "snippet": "手机的屏幕配置上,亮度也是比较重要的,不同的屏幕亮度不一样的,特别是在暗光环境下,亮度对比也是最为明显的,那这次的苹果iPhone\n16\nPlus屏幕亮度是多少呢,下面为大家来介绍一下。\n苹果iPho",
+      "summary": "手机的屏幕配置上,亮度也是比较重要的,不同的屏幕亮度不一样的,特别是在暗光环境下,亮度对比也是最为明显的,那这次的苹果iPhone\n16\nPlus屏幕亮度是多少呢,下面为大家来介绍一下。\n苹果iPhone\n16\nPlus屏幕亮度是多少\n1000nit最大亮度(典型),1600nit全局峰值亮度,2000nit局部峰值亮度。\n从外观上看,iPhone\n16和iPhone\n16\nPlus与上代并没有太大不同,最大的区别主要是其新增上代Pro机型才配备的动作按钮,这意味着该功能在iPhone\n16系列上成为了标配。\n背部镜头模组不再使用“浴霸”双摄的设计语言,而是改成了类似iPhone\nX时代的竖排双摄设计,两个镜头呈竖向排列,外圈用椭圆修饰。\n屏幕尺寸方面,iPhone\n16标准版搭载一块6.1英寸屏幕,Plus屏幕则为6.7英寸,新的面板硬度提升50%,1000nit最大亮度(典型),1600nit全局峰值亮度,2000nit局部峰值亮度,最低1尼特。\n性能上搭载全新A18芯片,16核神经网络单元,第二代3nm工艺,6核CPU,比iPhone\n15快30%,5核GPU,比iPhone\n15快40%。\n另外,新机还优化了内部布局,改进了散热,提升了iPhone\n16的游戏表现。新机也将支持卫星通信。",
+      "date_published": "2024-09-13T15:13:00+08:00",
+      "site_name": "九锋网"
+    },
+    {
+      "index": 10,
+      "url": "https://product.yesky.com/product/1158/1158261/param.shtml",
+      "title": "苹果iPhone 16参数-配置-性能规格-参数对比-天极网",
+      "snippet": "全面屏 无线充电 快速充电 苹果CPU 移动联通电信全网通(TD-LTE/FDD-LTE) 八核 IOS LED闪光灯 距离传感器 光线传感器 陀螺仪 指南针 主要参数 屏幕尺寸 6.7英寸 CPU型",
+      "summary": "全面屏 无线充电 快速充电 苹果CPU 移动联通电信全网通(TD-LTE/FDD-LTE) 八核 IOS LED闪光灯 距离传感器 光线传感器 陀螺仪 指南针 主要参数 屏幕尺寸 6.7英寸 CPU型号 A16 识别方式 面容ID 基本参数 产品特性 快速充电,全面屏,全网通,无线充电 出品地区 美国 上市时间 2023年 手机类型 5G手机,智能手机,平板手机,拍照手机,游戏手机,快充手机,商务手机 屏幕参数 屏幕尺寸 6.7英寸 屏幕尺寸范围 5.6英寸及以上 屏幕材质 IPS LTPS 屏幕技术 144Hz 输入方式 虚拟按键 触摸屏类型 电容屏,多点触控 屏幕对比度 9943 硬件参数 CPU厂商 苹果CPU CPU型号 A16 处理器核心 八核 操作系统 IOS UI系统 iOS 16 电池类型 不可拆卸式电池 电池充电 支持快速充电,无线充电 网络制式 双卡双待 网络支持 联通2G/移动2G(GSM) 3G制式 移动TD-SCDMA,联通WCDMA,电信CDMA2000 4G制式 移动联通电信全网通(TD-LTE/FDD-LTE) 摄像头功能 自动对焦 视频拍摄 传感器类型 CMOS 闪光灯 LED闪光灯 外观参数 外观设计 直板 其他屏幕参数 全面屏 机身接口 lightning接口 数据功能 人脸识别 距离传感器 光线传感器 加速传感器 陀螺仪 指南针 气压传感器 蓝牙功能 感应器类型 气压计,三轴陀螺仪,加速感应器,距离感应器,环境光传感器,数字指南针 识别方式 面容ID 连接与共享 WLAN热点,蓝牙 WIFI功能 支持WIFI 导航功能 GPS导航 常用功能 常用功能 秒表,计算器,电子词典,备忘录,日程表,记事本 商务功能 飞行模式 娱乐功能 音乐播放 支持MIDI/MP3/AAC等格式 视频播放 支持3GP/MP4等格式 图形格式 支持JPEG等格",
+      "date_published": "2023-01-01T00:00:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 11,
+      "url": "https://m.iefans.net/info/v1460151.html",
+      "title": "iphone16屏幕分辨率多少-iphone16屏幕参数一览 - Iefans",
+      "snippet": "iPhone 16的屏幕表现令人瞩目,在显示效果、操作流畅度和护眼功能方面都表现出色,为用户带来细腻清晰的视觉体验。屏幕支持120Hz智能刷新率,无论是滑动屏幕还是浏览内容,都能感受到流畅如丝的操作感",
+      "summary": "iPhone 16的屏幕表现令人瞩目,在显示效果、操作流畅度和护眼功能方面都表现出色,为用户带来细腻清晰的视觉体验。屏幕支持120Hz智能刷新率,无论是滑动屏幕还是浏览内容,都能感受到流畅如丝的操作感。本期小编就为您分享一下iphone16屏幕参数。 iphone16屏幕分辨率多少 iPhone 16的屏幕峰值亮度为2000nit。 iPhone 16将使用一块6.1英寸灵动岛OLED直屏,分辨率与上代保持一致,PPI为460,显示精细度令人满意。屏幕峰值亮度达到2000nit,即使在户外阳光下也有很好的可视性。然而,iPhone 16的刷新率依旧只有60Hz,苹果这是为了区分产品定位,有意为之。此外,iPhone 16不会引入高频PWM调光和类DC调光,仍采用480Hz低频PWM调光,这会导致肉眼可见的屏闪,夜晚使用手机对眼睛的伤害较大。 iPhone16系列屏幕参数测评图文介绍 全新的iPhone16系列包括4种机型,分别是:iPhone 16标准版、iPhone 16 Plus、iPhone 16 Pro 和iPhone 16 Pro Max。相对于上一代版本,全新的iPhone16系列手机会在以下方面。 屏幕: 虽然全新的iPhone16系列仍然采用三星提供的屏幕材质外,还有一部分屏幕材质由我国京东方提供,在亮度和对比度方面都有相应的提升。机身的外屏主要由三星和LG提供,采用高强度的玻璃材质,相对于上一代版本,更加耐磨和耐刮。除此之外,iPhone16系列手机的屏幕尺寸的大小也做了提升。 其中iPhone16标准版的屏幕尺寸为6.1英寸;iPhone16 Plus版本的屏幕尺寸为6.7英寸;其中iPhone16 Pro版本的屏幕尺寸为6.3英寸;iPhone16 Pro Max版本的屏幕尺寸为6.9英寸。屏幕尺寸越大,相应的会带来更好的视觉冲击感,尤其是在玩手机游戏",
+      "date_published": "2024-08-30T17:00:40+08:00",
+      "site_name": "ieFans"
+    },
+    {
+      "index": 12,
+      "url": "https://product.pconline.com.cn/mobile/apple/1936067.html",
+      "title": "iPhone16_iPhone16参数配置_苹果16怎么样-太平洋产品报价",
+      "snippet": "性价比:5.0\n屏幕显示:4.0\n流畅度:5.0\n电池与续航:5.0\n拍照效果:4.0\niPhone\n16延续经典扁平机身,正面细边OLED灵动岛直屏,简约又时尚,背面全新竖排双摄模组搭配经典logo",
+      "summary": "性价比:5.0\n屏幕显示:4.0\n流畅度:5.0\n电池与续航:5.0\n拍照效果:4.0\niPhone\n16延续经典扁平机身,正面细边OLED灵动岛直屏,简约又时尚,背面全新竖排双摄模组搭配经典logo,辨识度超高。机身轻薄,只有7.80mm厚、170克重\n,铝金属中框和融色玻璃背板,手感绝佳,放口袋也毫无负担。屏幕显示效果十分出色。虽说只有60Hz刷新率,但触摸反应顺滑,自动亮度调节很智能,显示色彩鲜艳。特别是最低亮度能到1尼特,晚上使用眼睛也很舒适,强光下屏幕最高亮度可达2000尼特,内容显示依旧清晰\n阅读全文\n>>\n发表于:2025-04-28\n+1\n回复\n(0)",
+      "date_published": "2025-02-20T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.shoujishu.com/baike/62331227.html",
+      "title": "iPhone 16屏幕峰值亮度是多少_iPhone 16屏幕最高亮度介绍-手机鼠",
+      "snippet": "iPhone\n16屏幕峰值亮度是多少?\n作者:Jiong\n时间:2024-08-13\n09:48\niPhone\n16系列将于9月份正式发布,这次依旧带来了四款不同的机型。其中iPhone\n16标准版依",
+      "summary": "iPhone\n16屏幕峰值亮度是多少?\n作者:Jiong\n时间:2024-08-13\n09:48\niPhone\n16系列将于9月份正式发布,这次依旧带来了四款不同的机型。其中iPhone\n16标准版依旧采用的是60Hz刷新率的屏幕,让大家失望不已。当然屏幕素质是多方面决定的,出了屏幕刷新率以外,屏幕亮度、屏幕分辨率都有一定的影响。那么iPhone\n16的屏幕最高亮度是多少呢?\niPhone\n16屏幕峰值亮度是多少?\niPhone\n16的屏幕峰值亮度为2000nit。\niPhone\n16将使用一块6.1英寸灵动岛OLED直屏,分辨率与上代保持一致,PPI为460,显示精细度令人满意。屏幕峰值亮度达到2000nit,即使在户外阳光下也有很好的可视性。然而,iPhone\n16的刷新率依旧只有60Hz,苹果这是为了区分产品定位,有意为之。此外,iPhone\n16不会引入高频PWM调光和类DC调光,仍采用480Hz低频PWM调光,这会导致肉眼可见的屏闪,夜晚使用手机对眼睛的伤害较大。\niPhone\n16的屏幕峰值亮度达到了2000nit,这已经是非常不错的水平了。当然依旧是60Hz的屏幕刷新率让人很难接受,如果你对屏幕要求比较高的话,那么iPhone\n16\nPro系列明显更合适。",
+      "date_published": "2024-08-13T09:48:00+08:00",
+      "site_name": "www.shoujishu.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.apple.com/ae-ar/iphone-16/specs/",
+      "title": "‏iPhone 16 وiPhone 16 Plus - المواصفات التقنية - ‏Apple (الإمارات)",
+      "snippet": "16\niPhone‏\nأزرق\nعمق\nالبحر،\nفيروزي،\nوردي،\nأبيض،\nأسود\nتصميم\nمن\nالألومنيومدرع\nالسيراميك\nفي\nالجهة\nالأمام",
+      "summary": "16\niPhone‏\nأزرق\nعمق\nالبحر،\nفيروزي،\nوردي،\nأبيض،\nأسود\nتصميم\nمن\nالألومنيومدرع\nالسيراميك\nفي\nالجهة\nالأماميةسطح\nخلفي\nمن\nزجاج\nبلون\nمدمج\n(أسود،\nوردي،\nفيروزي،\nأزرق\nعمق\nالبحر)",
+      "date_published": "2025-12-20T01:45:14+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16-Plus.891565.0.html",
+      "title": "Apple iPhone 16 Plus - Notebookcheck Reviews Collection",
+      "snippet": "Apple\niPhone\n16\nPlusSpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGH",
+      "summary": "Apple\niPhone\n16\nPlusSpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGHz\nApple\nA18\nE-CoreDisplay6.70\ninch\n19.5:9,\n2796\nx\n1290\npixel\n460\nPPI,\ncapacitive\ntouchscreen,\nSuper\nRetina\nXDR\nOLED,\nglossy:\nyes,\nHDR,\n60\nHzStorage128\nGB\nNVMe,\n128\nGB\n,\n110\nGB\nfreeConnections1\nUSB\n2.0,\nUSB-C\nPower\nDelivery\n(PD),\nAudio\nConnections:\naudio\nvia\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometerNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.3,\n2G\n(850/​900/​1800/​1900),\n3G\n(B1/​B2/​B4/​B5/​B8),\n4G\n(B1/​B2/​B3/​B4/​B5/​B7/​B8/​B12/​B13/​B17/​B18/​B19/​B20/​B25/​B26/​B28/​B30/​B32/​B34/​B38/​B39/​B40/​B41/​B42/​B48/​B53/​B66),\n5G\n(n1/​n2/​n3/​n5/​n7/​n8/​n12/​n2",
+      "date_published": "2024-09-20T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://support.apple.com/el-cy/121029",
+      "title": "iPhone 16 - Τεχνικές προδιαγραφές - Apple Support (CY)",
+      "snippet": "- Τεχνικές προδιαγραφές Έτος κυκλοφορίας: 2024 Σχεδιασμός από αλουμίνιο, Ceramic Shield τελευταίας γενιάς, Γυαλί εμποτισμένο με χρώμα στην πίσω όψη (Μαύρο, Ροζ, Πετρόλ, Βαθύ Μπλε Μαρέν) 128 GB 256 GB χρωματική γκάμα (P3) Λόγος αντίθεσης 2.000.000:1 (τυπικός) 1000 nits μέγιστη φωτεινότητα (τυπική), 1600 nits μέγιστη φωτεινότητα (HDR), 2000 nits μέγιστη φωτεινότητα (σε εξωτερικό χώρο), 1 nit ελάχιστη φωτεινότητα Η οθόνη του iPhone 16 έχει στρογγυλεμένες γωνίες που ακολουθούν έναν όμορφο καμπυλωτό σχεδιασμό, και αυτές οι γωνίες βρp A18 chip Νέα 6-πύρηνη CPU με 2 πυρήνες απόδοσης και 4 πυρήνες απο",
+      "summary": null,
+      "date": "2025-02-06",
+      "site": "apple.com"
+    },
+    {
+      "index": 2,
+      "url": "https://support.apple.com/ro-ro/121029",
+      "title": "iPhone 16 - Specificații tehnice - Apple Support (RO)",
+      "snippet": "Anul lansării: 2024 Culoare Negru Alb Roz Turcoaz Ultramarin Design din aluminiu, Suprafață frontală Ceramic Shield, de ultimă generație Sticlă impregnată cu culoare pe partea posterioară (negru, alb, contrast de 2.000.000:1 (tipic) Luminozitate maximă de 1000 niți (tipică); luminozitate de vârf de 1600 niți (HDR); luminozitate de vârf de 2.000 niți (în exterior); luminozitate minimă de 1 nit Învefob anti-amprente Asistență pentru afișarea simultană a mai multor limbi și caractere Ecranul de pe iPhone 16 are colțuri rotunjite care urmează un superb design curbat, acestea înscriindu-se într-un ",
+      "summary": null,
+      "date": "2024-12-09",
+      "site": "apple.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+      "title": "Apple iPhone 16 - Notebookcheck Reviews Collection",
+      "snippet": "Apple iPhone 16SpecificationsProcessorApple A18 6c/6t, 2 x 4.0 GHz Apple A18 P-Core, 4 x 2.4 GHz Apple A18 E-CoreDisplay6.10 inch 19.5:9, 2556 x 1179 pixel 460 PPI, capacitive touchscreen, Super Retina XDR OLED, 1600/2000 nits max. brightness (HDR/outdoor), 1 nit min. brightness, glossy: yes, HDR, 60 HzStorageApple 512GB NVMe, 512 GB , 496 GB freeConnections1 USB 2.0, USB-C Power Delivery (PD), Audio Connections: USB-C, 1 Fingerprint Reader, NFC, Brightness Sensor, Sensors: accelerometer, gyro, proximity, compass, barometerNetworkingWi-Fi 7 (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6",
+      "summary": null,
+      "date": "2024-09-20",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.macdaxue.com/iphone-16/",
+      "title": "iPhone 16 和iPhone 16 Plus 技术规格详细参数列表对比-Mac大学",
+      "snippet": "iPhone 16 iPhone 16 Plus 外观 黑色、白色、粉色、深青色、 群青色 铝金属设计 新一代超瓷晶面板 融色玻璃背板 (黑色、粉色、深青色、 群青色) 容量 128GB 256GB 512GB 显示屏 超视网膜 XDR 显示屏 6.1 英寸 (对角线) OLED 全面屏 2556 x 1179 像素分辨率,460 ppi 灵动岛功能 HDR 显示 原彩显示 广色域 (P3) 触感触控 2000000:1 对比度 (典型) 1000 尼特最大亮度 (典型);1600 尼特峰值亮度 (HDR);2000 尼特峰值亮度 (户外);最小亮度为 1 尼特 采用防油渍防指纹涂层 支持多种语言文字同时显示 超视网膜 XDR 显示屏 6.7 英寸 (对角线) OLED 全面屏 2796 x 1290 像素分辨率,460 ppi 灵动岛功能 HDR 显示 原彩显示 广色域 (P3) 触感触控 2000000:1 对比度 (典型) 1000 尼特最大亮度 (典型);1600 尼特峰值亮度 (HDR);2000 尼特峰值亮度 (户外);最小亮度为 1 尼特 采用防油渍防指纹涂层 支持多种语言文字同时显示 芯片 A18 芯片 新一代 6 核中央处理器,具有 2 个性能核心和 4 个能效核心 新一代 5 核图形处理器 新一代 16 核神经网络引擎 摄像头 先进的双摄系统 4800 万像素融",
+      "summary": null,
+      "date": "2025-03-28",
+      "site": "macdaxue.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck-cn.com/Apple-iPhone-16.909913.0.html",
+      "title": "Apple iPhone 16 智能手机评测--创新超乎想象 - Notebookcheck CN",
+      "snippet": "iPhone 16 的 6.1 英寸 OLED 面板主要基于 iPhone 15.它继续提供 2,556 x 1,179 像素,像素密度为 460 PPI。不过,它的一个新特性是,60 Hz 屏幕现在名义上可以暗淡到只有 1 nit。在我们的测试中,我们录得的亮度为 1.64 cd/m2,与制造商的规格相当接近。 Apple OLED 面板的平均亮度为 1,000 尼特,在 HDR 内容中的最大亮度为 1,600 尼特。在测试中,屏幕的亮度更高一些。在纯白背景下,我们测得的亮度为 1,102 cd/m2。如果切换到图像的较小部分(APL20 测量),OLED 面板会产生更高的亮度。如果是 SDR 内容,亮度可达 2,287 cd/m2,如果是 HDR 内容,亮度可达 2,362 cd/m2。 无论我们测量的亮度水平如何,OLED 面板的闪烁频率都很低,仅为 60 Hz。同时,我们测得的次要频率为 487 赫兹。PWM 闪烁非常均匀,这意味着即使是敏感的用户也不会感到困扰。不过,如果有疑问,你应该在购买前亲自试用一下 iPhone 16。",
+      "summary": null,
+      "date": "2024-10-28",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/JBQ1T664051191D6.html",
+      "title": "iPhone 16系列显示屏有哪些新功能?这四点你得知道尼特电池容量appleiphone_网易订阅",
+      "snippet": "Apple仍在Pro型号上使用带有ProMotion的Super Retina XDR显示屏,亮度和峰值亮度没有变化。所有型号的最大亮度均为1000尼特,峰值HDR亮度为1600尼特,户外峰值亮度为2000尼特。 iPhone 16 Pro - 分辨率2622×1206,460ppi iPhone 15 Pro - 分辨率2556×1179,460ppi iPhone 16 Pro Max - 2868×1220分辨率,460ppi iPhone 15 Pro Max - 分辨率2796×1290,460ppi 唯一的新功能是最低亮度低至1尼特。",
+      "summary": null,
+      "date": "2024-09-11",
+      "site": "163.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jiuphone.com/sjwt/36054.html",
+      "title": "苹果iPhone 16屏幕参数_九锋网",
+      "snippet": "在了解一款手机的相关配置的时候,这个屏幕是关键了,它不但影响着视觉体验,同时还影响了手感体验了,都是比较重要的,那这款苹果iPhone 16在屏幕的配置上如何呢,下面带大家来看看详细的参数吧。 苹果iPhone 16屏幕参数:尺寸是6.1英寸,OLED直屏,分辨率是2556 x 1179(属于1.5K级别),屏幕供应商是三星,不支持高刷新率(只有60Hz),超瓷晶玻璃面板,460ppi,对比度2000000:1,广色域显示 (P3),手动亮度1000nit,全局峰值亮度1600nit,局部峰值亮度2000nit,最小亮度为1nit,480Hz低频PWM调光,不支持高频PWM调光,也不支持DC调光; 外观上,这一代的iPhone 16共有五种颜色可选,分别为黑色、白色、粉色、深青色和群青色,摄像头排列方式从此前的对角式分布变为垂直排列。 并且iPhone 16的屏幕尺寸与上一代保持一致,16为6.1英寸,Plus为6.7英寸,峰值亮度2000nit,最低1nit亮度。 6.1英寸灵动岛屏幕相比刘海屏交互体验有了不小提升,IP68防尘防水大幅提升了手机防护能力,雨水风沙轻松阻挡在外。 机身采用航空级铝材,屏幕盖板采用玻璃陶瓷配方,新一代超瓷晶玻璃的硬度比初代提升50%。 手感方面苹果iPhone 16和苹果iPhone 15几乎保持了一致,7.8mm厚度和170g重量,单手操控体验不输",
+      "summary": null,
+      "date": "2024-09-23",
+      "site": "jiuphone.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.imei.info/en/phonedatabase/apple-iphone-16/?",
+      "title": "APPLE iPhone 16 Specification - IMEI.info",
+      "snippet": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average: No rates Comments: Positive: No comments Negative: No comments Neutral: No comments Device type: Smartphone Design: Classic Released: September2024 r. SIM card size: Nano Sim GSM: 850 900 1800 1900 HSDPA: 850 900 1700/2100 1900 2100 HSPA+ LTE: LTE-FDD: 700, 800, 850, 900, 1500, 1700/2100, 1800, 1900, 2100, 2300, 2600 LTE-TDD: 600, 1700, 1900, 2000, 2300, 2500, 2600, 3500, 3600 5G Dimensions (H/L/W): 147.6 x 71.6 x 7.8 mm, vol. 82.4 cm3 Display: OLED Color 1179x2556 px (6.1\") 461ppi Protection L",
+      "summary": null,
+      "date": "2024-09-25",
+      "site": "imei.info"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.jiuphone.com/sjwt/35826.html",
+      "title": "苹果iPhone 16 Plus屏幕亮度是多少_九锋网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://product.yesky.com/product/1158/1158261/param.shtml",
+      "title": "苹果iPhone 16参数-配置-性能规格-参数对比-天极网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.iefans.net/info/v1460151.html",
+      "title": "iphone16屏幕分辨率多少-iphone16屏幕参数一览 - Iefans",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://product.pconline.com.cn/mobile/apple/1936067.html",
+      "title": "iPhone16_iPhone16参数配置_苹果16怎么样-太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.shoujishu.com/baike/62331227.html",
+      "title": "iPhone 16屏幕峰值亮度是多少_iPhone 16屏幕最高亮度介绍-手机鼠",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.apple.com/ae-ar/iphone-16/specs/",
+      "title": "‏iPhone 16 وiPhone 16 Plus - المواصفات التقنية - ‏Apple (الإمارات)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16-Plus.891565.0.html",
+      "title": "Apple iPhone 16 Plus - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

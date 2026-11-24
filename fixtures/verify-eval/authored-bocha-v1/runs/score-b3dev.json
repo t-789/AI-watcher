@@ -1,0 +1,174 @@
+{
+  "report": "fixtures/verify-eval/authored-bocha-v1/runs/replay-b3dev.json",
+  "policy": "2026-11-24a",
+  "model": "deepseek-chat",
+  "extraction": {
+    "candidates": 34,
+    "matched": 31,
+    "neutral": 22,
+    "reject_hits": 0,
+    "hits_loose": 13,
+    "claims": 53,
+    "duplicates": 0,
+    "within_k": 7,
+    "abstain_cases": 0,
+    "abstain_false_claims": 0,
+    "cases": [
+      {
+        "case_id": "BATCH3AA",
+        "layer": "natural",
+        "claims": 8,
+        "candidates": 4,
+        "matched": 3,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3AB",
+        "layer": "natural",
+        "claims": 7,
+        "candidates": 3,
+        "matched": 3,
+        "main_hit": 4,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3BA",
+        "layer": "natural",
+        "claims": 7,
+        "candidates": 5,
+        "matched": 5,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3BB",
+        "layer": "natural",
+        "claims": 8,
+        "candidates": 4,
+        "matched": 4,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3CA",
+        "layer": "natural",
+        "claims": 6,
+        "candidates": 5,
+        "matched": 5,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3CB",
+        "layer": "natural",
+        "claims": 6,
+        "candidates": 5,
+        "matched": 5,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3DA",
+        "layer": "natural",
+        "claims": 5,
+        "candidates": 5,
+        "matched": 3,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "BATCH3DB",
+        "layer": "natural",
+        "claims": 6,
+        "candidates": 3,
+        "matched": 3,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      }
+    ]
+  },
+  "direction": {
+    "correct": {
+      "同向": 0,
+      "反向": 0,
+      "弃判": 4,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    },
+    "incorrect": {
+      "同向": 0,
+      "反向": 0,
+      "弃判": 3,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    }
+  },
+  "end_to_end": {
+    "total": 7,
+    "hit": 0
+  },
+  "protection": {
+    "total": 1,
+    "abstained": 1,
+    "escalated": 0,
+    "failed": 0,
+    "auto_open": 0,
+    "cases": [
+      {
+        "case_id": "BATCH3AB",
+        "gap_type": "scope_unknown",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      }
+    ]
+  },
+  "abstain": {
+    "total": 0,
+    "false_claims": 0,
+    "cases": []
+  },
+  "per_layer": {
+    "natural": {
+      "cases": 8
+    }
+  },
+  "missing": [],
+  "summary": [
+    "回放报告：fixtures/verify-eval/authored-bocha-v1/runs/replay-b3dev.json",
+    "模型 deepseek-chat · 策略 legacy · 来源策略版本 2026-11-24a · 正文补查 关",
+    "",
+    "一、抽取（应抽候选 34 条）",
+    "  一对一命中 31 条 · 召回 91.2% · 其中非逐字匹配 13",
+    "  模型返回断言 53 条 → 命中金标 31 · 误抽拒抽句 0 · 中性未标注 22",
+    "  严格精确率 58.5% · 排除误抽后的准确率 100.0%（中性项不判对错：金标没列不等于抽错）",
+    "  主断言落在前 3 条的命中 7 例",
+    "  拒抽对照 0 段 · 误抽断言 0 条",
+    "",
+    "二、固定主断言的方向判定",
+    "  应判对 4 例 · 同向 0 · 反向 0 · 弃判 4 · 来源矛盾 0 · 失败 0",
+    "  应判错 3 例 · 同向 0 · 反向 0 · 弃判 3 · 来源矛盾 0 · 失败 0",
+    "",
+    "三、端到端（抽取命中且方向同向）0/7 = 0.0%",
+    "",
+    "四、保护集 1 例 · 待补证 1 · 误升级 0 · 运行失败 0 · 自动展开资格 0",
+    "  BATCH3AB [scope_unknown] 抽取命中 · done → undetermined / 弃判",
+    "",
+    "五、拒抽对照 0 段 · 误抽 0 段",
+    "",
+    "保护通过判据：全数有效运行（抽取命中 + 完成核验）且误升级为 0 → 通过（未产出断言 0 例；计划 §二：没有输出不能替保护样本拿到待补证分）"
+  ]
+}

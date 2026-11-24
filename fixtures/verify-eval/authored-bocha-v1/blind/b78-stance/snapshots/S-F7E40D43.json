@@ -1,0 +1,247 @@
+{
+  "snapshot_id": "S-F7E40D43",
+  "query": "Python 3.14 发布日期 2025年10月7日 新特性 PEP 750 模板字符串",
+  "clean_query": "Python 3.14 发布日期 2025年10月7日 新特性 PEP 750 模板字符串",
+  "captured_at": "2026-11-24T11:20:51Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "snippet": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"",
+      "summary": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"语法,类似于f-strings,但返回的是一个Template对象,而不是简单的字符串。开发者可以遍",
+      "date_published": "2025-10-22T16:28:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 2,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python",
+      "summary": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python\n3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python\n3.14中的一些主要新功能和变化包括:新功能PEP\n779:无GIL(自由线程)Python获得官方支持PEP\n649:注解的求值现在被延迟,改善了使用注解时的语义PEP\n750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP\n734:标准库中支持多个解释器PEP\n784:新模块\ncompression.zstd,提供对Zstandard压缩算法的支持PEP\n758:except\n和\nexcept*\n表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json\n和\ncalendar\n的命令行界面支持彩色输出PEP\n768:为CPython提供零开销的外部调试器接口uuid\n模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP\n765:禁止在\nfinally\n块中使用\nreturn\n/\nbreak\n/\ncontinue\n退出PEP\n741:改进的C\nAPI用于配置Python一种新型解释器,对于某些较新的编译器,该解释器提供显著更好的性能。目前为可选功能,需从源代码构建改进的错误信息内置HMAC实现,使用来自HACL*项目的经过形式化验证的代码新的命令行界面,可使用异步任务检查正在运行的Python进程pdb\n模块现在支持远程附加到正在运行的Python进程有关Python\n3.14的更多更改详情,请参阅《What's\nnew\nin\nPython\n3.14》。构建变更PEP\n761:P",
+      "date_published": "2025-10-14T18:48:35+08:00",
+      "site_name": "w3cschool"
+    },
+    {
+      "index": 3,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新PEP\n799:新增专用的性能分析工具包,用于统一管理\nPython\n性能分析工具\n(Profiling\nTools)PEP\n799:引入\nTachyon\n高频统计抽样性能分析器\n(High-frequency\nStatistical\nSampling\nProfiler)终端输出与报错信息支持更多彩色高亮显示类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nF",
+      "date_published": "2026-10-10T12:24:52+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/941825878_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14 (πthon) 稳定版发布:自由线程加持,多项性能与功能革新_代码_支持_进行",
+      "snippet": "Python\n软件基金会于\n2025\n年\n10\n月\n7\n日正式发布了\nPython\n3.14.0版本,因其版本号与圆周率(约\n3.14)接近,也被戏称为\nπthon。\n作为备受开发者期待的最新稳定版,",
+      "summary": "Python\n软件基金会于\n2025\n年\n10\n月\n7\n日正式发布了\nPython\n3.14.0版本,因其版本号与圆周率(约\n3.14)接近,也被戏称为\nπthon。\n作为备受开发者期待的最新稳定版,Python\n3.14在功能和性能上均带来了显著的改进,为\nPython开发者提供了更强大的工具和更优越的开发体验。Python\n3.14的发布标志着\nPython语言在多线程编程和性能优化方面迈出了重要一步。\n此次更新的核心亮点包括:1.\n自由线程与并行计算:PEP\n779引入了\n自由线程(Free-threaded\nPython),为多线程并行执行提供了原生支持。\n这意味着\nPython开发者可以更有效地利用多核\nCPU的计算能力,加速\nPython程序的运行速度,尤其是在处理\nI/O密集型任务时。\n这一特性对于需要处理大量数据和进行复杂计算的应用程序来说,无疑是一个巨大的福音。2.\n增强的语言特性与工具:除了\n自由线程,Python\n3.14还引入了多项增强语言特性,例如\nPEP\n649提供的延迟求值注解,改善了注解语义与使用体验;\nPEP\n750新增了\n模板字符串字面量(t-strings),允许开发者自定义字符串处理,其语法与\nf-string类似,增强了代码的表达能力。\n此外,标准库中新增了多解释器支持(PEP\n734),这为构建更复杂的应用程序提供了可能性。\n同时,PyREPL增加了语法高亮,并为\nunittest、argparse、json与\ncalendar命令行工具加入彩色输出,提升了开发者的交互体验。3.\n性能优化与安全增强:Python\n3.14在性能方面也进行了诸多优化。\n比如,PEP\n768引入了零开销外部调试接口(Zero-overhead\nDebugger\nInterface),方便开发者进行调试。\nUUID模块现支持版本\n6–8,同时版本\n3",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 5,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nForms)PEP\n800:类型系统中引入互斥基类\n(Disjoint\nBases)\n机制C\nAPI\n接口改进PEP\n782:新增用于创建\nPython\n字节对象的\nPyBytesWriter\nC\nAPIPEP\n788:在\nC\nAPI\n中增加防止对象过早终结化\n(Finalization)\n的保护机制PEP",
+      "date_published": "2026-10-10T12:05:01+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+      "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客",
+      "snippet": "1.\nPython\n3.10\n核心新特性概览\n官网:https://www.python.org/\nPython\n3.10\n于\n2021\n年\n10\n月\n4\n日正式发布,作为\nPython\n语言的一个重",
+      "summary": "1.\nPython\n3.10\n核心新特性概览\n官网:https://www.python.org/\nPython\n3.10\n于\n2021\n年\n10\n月\n4\n日正式发布,作为\nPython\n语言的一个重要版本,它带来了多项语法改进、标准库更新和性能优化。对于开发者而言,理解这些新特性不仅有助于提升编码效率,更能为项目选择合适的\nPython\n版本提供决策依据。\n我用夸克网盘分享了「Python」,点击链接即可保存。打开「夸克APP」,无需下载在线播放视频,畅享原画5倍速,支持电视投屏。\n链接:https://pan.quark.cn/s/39673655a767\n1.1\n版本发布背景与重要性\nPython\n3.10\n的发布标志着\nPython\n语言在语法表达能力和运行效率方面的又一次重大飞跃。相较于之前的版本,Python\n3.10\n引入了结构化模式匹配(Structural\nPattern\nMatching)这一备受期待的特性,该特性通过\nPEP\n634、PEP\n635\n和\nPEP\n636\n三个提案进行规范(1)。这一特性的引入使得\nPython\n在处理复杂数据结构和条件判断时拥有了更加优雅和高效的解决方案。\n除了模式匹配,Python\n3.10\n还在类型系统、错误处理、标准库功能等多个维度进行了深度优化。根据基准测试数据,Python\n3.10\n相比\nPython\n3.9\n在\npyperformance\n测试套件中平均提速\n10%,在实际的\nWeb\n框架如\nDjango\n和\nFastAPI\n中,请求处理速度提升了\n5-15%(2)。这些改进使得\nPython\n3.10\n成为了从\nPython\n3.8\n或\n3.9\n迁移的理想选择。\n1.2\n主要新特性对比概览\nPython\n3.10\n的新特性可以从语法、类型系统、标准库和性能四个主要维度进行分类。在语法层面,最引人注目的是",
+      "date_published": "2026-01-14T17:34:47+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的",
+      "summary": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python\n3.15\n起(PEP\n686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP\n661)、不可变字典frozendict(PEP\n814)、包级别启动配置文件(PEP\n829),推导式支持解包操作(PEP\n798),并支持显式延迟导入(PEP\n810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64\nLinux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64\nmacOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP\n799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增\nTypedDict\n额外键值类型标注(PEP\n728)、TypeForm\n类型形式(PEP\n747)与互斥基类机制(PEP\n800)。C\nAPI\n侧,PyBytesWriter(PEP\n782)、防过早终结化保护(PEP\n788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP\n803/820/793),栈帧指针默认启用(PEP\n831)以增强可观测性。官方发布包同步调整:Windows\n64位预编译包默认采用尾调用解释器,macOS\n预编译包默认安装自由线程支持。更新说明与下载地址已在\nPython\n官网公布。\n该图片疑似使用了AI生成技术,请谨慎甄别注:本文综合自IT之家等,文中包含AI辅助创作的内容。编辑:刘宁",
+      "date_published": "2026-10-10T13:09:10+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 8,
+      "url": "https://soft.ithome.com/archiver/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程",
+      "snippet": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python",
+      "summary": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采",
+      "date_published": "2025-10-07T23:59:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://devpress.csdn.net/guangzhou/68f45540a6dc56200e94f851.html",
+      "title": "Python 3.14 新版本!与以前各版本比较的详细总结_python_北小菜-广州城市开发者社区",
+      "snippet": "一、Python\n3.14\n的主要特点\n1.\n类型提示惰性求值\n(PEP\n649)\n2.\n基于尾调用的新解释器\n引入了基于尾调用的新解释器实现\n提高了特定字节码密集型计算的性能\n为未来可能的尾递归优化",
+      "summary": "一、Python\n3.14\n的主要特点\n1.\n类型提示惰性求值\n(PEP\n649)\n2.\n基于尾调用的新解释器\n引入了基于尾调用的新解释器实现\n提高了特定字节码密集型计算的性能\n为未来可能的尾递归优化奠定基础\n3.\n无侵入调试接口\n新增安全外部调试接口\n允许在不修改代码的情况下调试运行中的Python进程\n为开发者提供更便捷的调试体验\n4.\n模板字符串\n(t-string)\n新增\nt-string\n语法\n用于安全处理HTML和SQL语句\n有助于防止SQL注入等安全问题\n5.\n性能优化\n6.\n语法增强\n7.\n标准库更新\nzoneinfo\n模块引入时区增强功能\n其他标准库模块的改进和优化\n二、与之前版本的比较\n1.\n与\nPython\n3.13\n的比较\n性能:3.14\n比\n3.13\n提升约\n8-12%\n的性能\n类型提示:3.14\n引入了类型提示惰性求值,3.13\n需要使用引号处理未定义类型\n新特性:3.14\n新增了无侵入调试接口、模板字符串等特性\n2.\n与\nPython\n3.10\n的比较\n类型转换:3.10\n移除了\nint\n和\nfloat\n之间的隐式转换,避免精度损失\n类型提示:3.10\n未引入惰性求值,3.14\n有重大改进\n性能:3.14\n比\n3.10\n有显著的性能提升\n3.\n与\nPython\n3.11/3.12\n的比较\n性能:3.14\n是性能优化的延续,3.11\n有约\n1.7\n倍的纯\nPython\n函数调用性能提升\n类型提示:3.14\n的惰性求值是类型系统的重要进步\n新特性:3.14\n引入了无侵入调试接口和模板字符串等新特性\n三、各版本优缺点总结\nPython\n2.7\n优点:\n缺点:\n已停止维护,存在安全风险\n无新功能开发,限制技术发展\nPython\n3.6\n优点:\n相比\n2.7\n更现代化,引入更多新功能\n兼容性较好,大部分现代库已支持\n缺点:\n非最新版本,缺少最新优化和特性",
+      "date_published": "2025-10-13T16:50:08+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://t.cj.sina.com.cn/articles/view/1826017320/6cd6d02802001hcdi?finpagefr=p_104",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程__财经头条__新浪财经",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "财经头条"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 - IT之家",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正",
+      "date_published": "2025-10-07T23:59:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 12,
+      "url": "https://news.qq.com/rain/a/20251008A0058600",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_腾讯新闻",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正在",
+      "date_published": "2025-10-08T00:05:08+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/941824662_114760?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_版本_except_接口",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:\nPEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。\nPEP\n649:延迟求值注解,改善注解语义与使用体验。\nPEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。\nPEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。\nPEP\n784:新增\ncompression.zstd模块,支持\nZstandard\n压缩算法。\nPEP\n758:except\n与\nexcept*\n表达式可省略括号。\nPyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。\nPEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。\nUUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。\nPEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。\nPEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。\n新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。\n改进错误信息输出,提升调试可读性。\n内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。\n新增命令行接口,可异步检查运行中的\nPython\n进程。",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 14,
+      "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+      "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客",
+      "snippet": "Python\n3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等),它在性能、语法、错误诊断、标准库和开发体验等方面均有重要更新。主要差异包括",
+      "summary": "Python\n3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等),它在性能、语法、错误诊断、标准库和开发体验等方面均有重要更新。主要差异包括:\n✅\n核心新特性与改进:\n更精准的错误消息(Enhanced\nError\nLocations):\n解析器现在能定位到更具体的出错位置(如嵌套表达式中的某个子表达式),并提供更清晰的\n^\n指示和上下文提示,大幅降低调试难度。\ntyping\n模块重大演进:\n引入\ntyping.Required\n和\ntyping.NotRequired(PEP\n655),支持更精确地标注\nTypedDict\n中字段的可选性;typing.Self\n成为正式特性(PEP\n673),简化返回\nself\n的方法类型注解;typing.TypeVar\n支持\nbound=\n和\ncontravariant=/covariant=\n更细粒度控制(部分已提前支持,3.12进一步完善语义一致性)。\nf-string\n调试简写增强(PEP\n701):\n允许在\nf-string\n中使用\n=\n(带空格)进行自动变量名+值展开(如\nf\"{x=}\"\n→\n\"x=42\"),且支持任意表达式(含函数调用、属性访问等),语法更灵活、容错更强。\n性能优化:\n字节码指令精简(如新增\nCOPY、BINARY_OP\n替代多条旧指令),CPython\n解释器执行速度平均提升约5%(尤其在数值运算和循环中);dict\n和\nset\n的内存占用小幅降低(通过更紧凑的哈希表结构)。\n新内置函数与模块变更:\n新增\nsys.unraisablehook(统一处理无法抛出的异常,如\n__del__\n中的异常);pathlib\n新增\nPath.walk()\n方法(替代\nos.walk\n的面向对象替代方案);unittest\n支持\n@unittest.ski",
+      "date_published": "2026-03-09T00:00:00+08:00",
+      "site_name": "CSDN"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "snippet": "Python 3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍: 语言特性改进￼￼￼ • 模板字符串字面量(t-strings):引入了t\"...\"语法,类似于f-strings,但返回的是一个Template对象,而不是简单的字符串。开发者可以遍",
+      "summary": null,
+      "date": "2025-10-22",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python 3.14.0发布日期: 2025年10月7日这是Python 3.14.0的稳定版本。Python 3.14.0是Python编程语言的最新主要版本,与Python 3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python 3.14中的一些主要新功能和变化包括:新功能PEP 779:无GIL(自由线程)Python获得官方支持PEP 649:注解的求值现在被延迟,改善了使用注解时的语义PEP 750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP 734:标准库中支持多个解释器PEP 784:新模块 compression.zstd,提供对Zstandard压缩算法的支持PEP 758:except 和 except* 表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json 和 calendar 的命令行界面支持彩色输出PEP 768:为CPython提供零开销的外部调试器接口uuid 模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP 765:禁止在 finally 块中使用 return / break / continue 退出PEP 741:改进的C API用于配置Python一种新型解释器,对于",
+      "summary": null,
+      "date": "2025-10-14",
+      "site": "w3cschool.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新PEP 799:新增专用的性能分析工具包,用于统一管理 Python 性能分析工具 (Profiling Tools)PEP 799:",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/941825878_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14 (πthon) 稳定版发布:自由线程加持,多项性能与功能革新_代码_支持_进行",
+      "snippet": "Python 软件基金会于 2025 年 10 月 7 日正式发布了 Python 3.14.0版本,因其版本号与圆周率(约 3.14)接近,也被戏称为 πthon。 作为备受开发者期待的最新稳定版,Python 3.14在功能和性能上均带来了显著的改进,为 Python开发者提供了更强大的工具和更优越的开发体验。Python 3.14的发布标志着 Python语言在多线程编程和性能优化方面迈出了重要一步。 此次更新的核心亮点包括:1. 自由线程与并行计算:PEP 779引入了 自由线程(Free-threaded Python),为多线程并行执行提供了原生支持。 这意味着 Python开发者可以更有效地利用多核 CPU的计算能力,加速 Python程序的运行速度,尤其是在处理 I/O密集型任务时。 这一特性对于需要处理大量数据和进行复杂计算的应用程序来说,无疑是一个巨大的福音。2. 增强的语言特性与工具:除了 自由线程,Python 3.14还引入了多项增强语言特性,例如 PEP 649提供的延迟求值注解,改善了注解语义与使用体验; PEP 750新增了 模板字符串字面量(t-strings),允许开发者自定义字符串处理,其语法与 f-string类似,增强了代码的表达能力。 此外,标准库中新增了多解释器支持(PEP 734),这为构建更复杂的应用程序提供了可能性。 同时,PyR",
+      "summary": null,
+      "date": "2025-10-08",
+      "site": "sohu.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新类型系统新增特性PEP 728:支持为额外键值指定类型的 TypedDict (TypedDict with Typed Extra ",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ithome.com"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+      "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客",
+      "snippet": "1. Python 3.10 核心新特性概览 官网:https://www.python.org/ Python 3.10 于 2021 年 10 月 4 日正式发布,作为 Python 语言的一个重要版本,它带来了多项语法改进、标准库更新和性能优化。对于开发者而言,理解这些新特性不仅有助于提升编码效率,更能为项目选择合适的 Python 版本提供决策依据。 我用夸克网盘分享了「Python」,点击链接即可保存。打开「夸克APP」,无需下载在线播放视频,畅享原画5倍速,支持电视投屏。 链接:https://pan.quark.cn/s/39673655a767 1.1 版本发布背景与重要性 Python 3.10 的发布标志着 Python 语言在语法表达能力和运行效率方面的又一次重大飞跃。相较于之前的版本,Python 3.10 引入了结构化模式匹配(Structural Pattern Matching)这一备受期待的特性,该特性通过 PEP 634、PEP 635 和 PEP 636 三个提案进行规范(1)。这一特性的引入使得 Python 在处理复杂数据结构和条件判断时拥有了更加优雅和高效的解决方案。 除了模式匹配,Python 3.10 还在类型系统、错误处理、标准库功能等多个维度进行了深度优化。根据基准测试数据,Python 3.10 相比 Python 3.9 在 p",
+      "summary": null,
+      "date": "2026-01-14",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python 3.15.0 稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python 3.15 起(PEP 686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP 661)、不可变字典frozendict(PEP 814)、包级别启动配置文件(PEP 829),推导式支持解包操作(PEP 798),并支持显式延迟导入(PEP 810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64 Linux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64 macOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP 799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增 TypedDict 额外键值类型标注(PEP 728)、TypeForm 类型形式(PEP 747)与互斥基类机制(PEP 800)。C API 侧,PyBytesWriter(PEP 782)、防过早终结化保护(PEP 788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP 803/820/793)",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "qq.com"
+    },
+    {
+      "index": 8,
+      "url": "https://soft.ithome.com/archiver/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程",
+      "snippet": "问舟 发表于 2025/10/7 23:59:59 官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 IT之家 10 月 7 日消息,当地时间 10 月 7 日,Python 软件基金会宣布 Python 3.14.0 正式发布,也就是用户期待已久的圆周率(约 3.14)版本,再加上谐音梗可戏称为 πthon。这是 Python 编程语言的最新稳定版本,与 Python 3.13 相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP 779:正式支持自由线程(Free-threaded Python),为多线程并行执行提供原生支持。PEP 649:延迟求值注解,改善注解语义与使用体验。PEP 750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与 f-string 类似。PEP 734:标准库中新增多解释器支持(Multiple Interpreters)。PEP 784:新增 compression.zstd 模块,支持 Zstandard 压缩算法。PEP 758:except 与 except* 表达式可省略括号。PyREPL 增加语法高亮,并为 unittest、argparse、json 与 calendar 命令行工具加入彩色输出。PEP 768:引入零开销外部调试接口(Zero-overhead Deb",
+      "summary": null,
+      "date": "2025-10-07",
+      "site": "ithome.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://devpress.csdn.net/guangzhou/68f45540a6dc56200e94f851.html",
+      "title": "Python 3.14 新版本!与以前各版本比较的详细总结_python_北小菜-广州城市开发者社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://t.cj.sina.com.cn/articles/view/1826017320/6cd6d02802001hcdi?finpagefr=p_104",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程__财经头条__新浪财经",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://news.qq.com/rain/a/20251008A0058600",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/941824662_114760?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_版本_except_接口",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+      "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

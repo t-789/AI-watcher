@@ -1,0 +1,1490 @@
+{
+  "started_at": "2026-11-24T12:48:16.005Z",
+  "model": "deepseek-chat",
+  "policy": "2026-11-24a",
+  "strategy": "legacy",
+  "body_fetch": false,
+  "stages": [
+    "extract",
+    "judge"
+  ],
+  "case_count": 3,
+  "cases": [
+    {
+      "case_id": "4CRAACYN",
+      "phase": "main",
+      "layer": "natural",
+      "family_id": "FAM-B4-EMPLOYMENT",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 8,
+        "claims": [
+          {
+            "text": "全年全国城镇调查失业率平均值 是百分之五点一",
+            "query": "城镇调查失业率 全国 2024年全国城镇调查失业率平均值"
+          },
+          {
+            "text": "比上年下降零点一个百分点",
+            "query": "2024年城镇调查失业率比上年下降"
+          },
+          {
+            "text": "年末那个月的城镇调查失业率 也是百分之五点一",
+            "query": "城镇调查失业率 2024年12月城镇调查失业率"
+          },
+          {
+            "text": "全年各月都在百分之五点零到五点三之间",
+            "query": "各月 2024年各月城镇调查失业率区间"
+          },
+          {
+            "text": "全年全国城镇新增就业一千二百五十六万人",
+            "query": "城镇新增就业 全国 2024年全国城镇新增就业人数"
+          },
+          {
+            "text": "比上年多增十二万人",
+            "query": "2024年城镇新增就业比上年多增"
+          },
+          {
+            "text": "城镇就业人员四万七千三百四十五万人 占全国就业人员比重百分之六十四点五",
+            "query": "城镇就业人员 全国 2024年城镇就业人员数及占比"
+          },
+          {
+            "text": "全国就业人员七万三千四百三十九万人",
+            "query": "全国就业人员 全国 2024年全国就业人员总数"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "全年全国城镇调查失业率平均值 是百分之五点一",
+            "kind": "number",
+            "source": "transcript",
+            "t": 14.3,
+            "query": "城镇调查失业率 全国 2024年全国城镇调查失业率平均值",
+            "context": {
+              "entity": "城镇调查失业率",
+              "qualifiers": [
+                "全国"
+              ],
+              "entity_source": "local",
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "比上年下降零点一个百分点",
+            "kind": "number",
+            "source": "transcript",
+            "t": 18.9,
+            "query": "2024年城镇调查失业率比上年下降",
+            "context": {
+              "entity": null,
+              "qualifiers": [],
+              "entity_source": null,
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "年末那个月的城镇调查失业率 也是百分之五点一",
+            "kind": "number",
+            "source": "transcript",
+            "t": 21.7,
+            "query": "城镇调查失业率 2024年12月城镇调查失业率",
+            "context": {
+              "entity": "城镇调查失业率",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "全年各月都在百分之五点零到五点三之间",
+            "kind": "number",
+            "source": "transcript",
+            "t": 26.2,
+            "query": "各月 2024年各月城镇调查失业率区间",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "各月"
+              ],
+              "entity_source": null,
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "全年全国城镇新增就业一千二百五十六万人",
+            "kind": "number",
+            "source": "transcript",
+            "t": 32.1,
+            "query": "城镇新增就业 全国 2024年全国城镇新增就业人数",
+            "context": {
+              "entity": "城镇新增就业",
+              "qualifiers": [
+                "全国"
+              ],
+              "entity_source": "local",
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "比上年多增十二万人",
+            "kind": "number",
+            "source": "transcript",
+            "t": 46.4,
+            "query": "2024年城镇新增就业比上年多增",
+            "context": {
+              "entity": null,
+              "qualifiers": [],
+              "entity_source": null,
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "城镇就业人员四万七千三百四十五万人 占全国就业人员比重百分之六十四点五",
+            "kind": "number",
+            "source": "transcript",
+            "t": 52,
+            "query": "城镇就业人员 全国 2024年城镇就业人员数及占比",
+            "context": {
+              "entity": "城镇就业人员",
+              "qualifiers": [
+                "全国"
+              ],
+              "entity_source": "local",
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "全国就业人员七万三千四百三十九万人",
+            "kind": "number",
+            "source": "transcript",
+            "t": 59.6,
+            "query": "全国就业人员 全国 2024年全国就业人员总数",
+            "context": {
+              "entity": "全国就业人员",
+              "qualifiers": [
+                "全国"
+              ],
+              "entity_source": "local",
+              "title": "去年就业这几个数，一次念完",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "exact"
+        },
+        "within_k": true,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 1,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C3",
+            "index": 2,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C4",
+            "index": 3,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C6",
+            "index": 4,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C7",
+            "index": 5,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C8",
+            "index": 6,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C9",
+            "index": 6,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C10",
+            "index": 7,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C11",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C12",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C13",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C14",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C15",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C16",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C19",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C20",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C21",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C22",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C23",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C24",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C25",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C26",
+            "index": null,
+            "strength": null
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 47,
+        "usage": {
+          "http_attempts": 0,
+          "metered_responses": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "completion_tokens": 0
+        }
+      },
+      "judge": [
+        {
+          "task_id": "4CRAACYN/C1/S-DB63C3E8",
+          "claim_id": "C1",
+          "expected": "true",
+          "snapshot_id": "S-DB63C3E8",
+          "claim_text": "全年全国城镇调查失业率平均值是百分之五点一",
+          "expected_input_hash": "74846b7adb05e1b8ae481f613a838c1cd181bf0e5bf53b7b91ffda244b256bc7",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 13,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "全年全国城镇调查失业率平均值是百分之五点一",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.toutiao.com/video/7460796322098971177/",
+            "https://www.163.com/v/video/VCL5TMK2U.html",
+            "http://finance.stockstar.com/IG2025011700013911.shtml",
+            "https://c.m.163.com/news/a/JM40IC840519DFFO.html?referFrom=",
+            "https://m.sohu.com/a/850022414_115865/?pvid=000115_3w_a",
+            "https://finance.sina.cn/2025-01-17/detail-inefhexe3361708.d.html",
+            "https://m.toutiao.com/article/7460773970283856423/",
+            "https://m.163.com/dy/article/JM472UJI0514R9KQ.html"
+          ],
+          "candidate_hash": "4a12b08d805104d05b06231fd4a77785b4e14183140238acf86760f36bad1818",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "task_id": "4CRAACYN/C2/S-DB63C3E8",
+          "claim_id": "C2",
+          "expected": "true",
+          "snapshot_id": "S-DB63C3E8",
+          "claim_text": "时间是二零二四年",
+          "expected_input_hash": "8f78634379fa28bc2031a457184cd6b2ff3f969f8af17b6f7089df143402c227",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 5,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "时间是二零二四年",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.toutiao.com/video/7460796322098971177/",
+            "https://www.163.com/v/video/VCL5TMK2U.html",
+            "http://finance.stockstar.com/IG2025011700013911.shtml",
+            "https://c.m.163.com/news/a/JM40IC840519DFFO.html?referFrom=",
+            "https://m.sohu.com/a/850022414_115865/?pvid=000115_3w_a",
+            "https://finance.sina.cn/2025-01-17/detail-inefhexe3361708.d.html",
+            "https://m.toutiao.com/article/7460773970283856423/",
+            "https://m.163.com/dy/article/JM472UJI0514R9KQ.html"
+          ],
+          "candidate_hash": "4a12b08d805104d05b06231fd4a77785b4e14183140238acf86760f36bad1818",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "task_id": "4CRAACYN/C3/S-DB63C3E8",
+          "claim_id": "C3",
+          "expected": "true",
+          "snapshot_id": "S-DB63C3E8",
+          "claim_text": "口径是全国 不是某一个省",
+          "expected_input_hash": "1a70560f1eb4d743046b7cfc2a6a765f3a3486790d74a192e9dc1fcfc098b8fe",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 5,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "口径是全国 不是某一个省",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.toutiao.com/video/7460796322098971177/",
+            "https://www.163.com/v/video/VCL5TMK2U.html",
+            "http://finance.stockstar.com/IG2025011700013911.shtml",
+            "https://c.m.163.com/news/a/JM40IC840519DFFO.html?referFrom=",
+            "https://m.sohu.com/a/850022414_115865/?pvid=000115_3w_a",
+            "https://finance.sina.cn/2025-01-17/detail-inefhexe3361708.d.html",
+            "https://m.toutiao.com/article/7460773970283856423/",
+            "https://m.163.com/dy/article/JM472UJI0514R9KQ.html"
+          ],
+          "candidate_hash": "4a12b08d805104d05b06231fd4a77785b4e14183140238acf86760f36bad1818",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ],
+      "skipped_pending": []
+    },
+    {
+      "case_id": "PXZSDX6X",
+      "phase": "main",
+      "layer": "natural",
+      "family_id": "FAM-B7-FALSE-UNIT",
+      "expected_truth": false,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 4,
+        "claims": [
+          {
+            "text": "规格页上写的是 USB 3 最高速度是十吉比特每秒",
+            "query": "USB 3 iPhone 16 Pro USB-C 最高速度 10Gbps"
+          },
+          {
+            "text": "换算一下的话 iPhone 十六 Pro 这个接口就是每秒十吉字节",
+            "query": "iPhone 十六 Pro USB-C 16 10Gbps 换算 每秒吉字节"
+          },
+          {
+            "text": "官方写的是约三十分钟最多充到百分之五十 前提是用二十瓦或者更大功率的适配器",
+            "query": "iPhone 16 Pro 有线快充 30分钟 50% 20W 适配器"
+          },
+          {
+            "text": "无线这边 MagSafe 最高十五瓦 Qi2 也是十五瓦 Qi 只有七点五瓦",
+            "query": "MagSafe Qi2 Qi iPhone 16 Pro 15W 7.5W"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "规格页上写的是 USB 3 最高速度是十吉比特每秒",
+            "kind": "number",
+            "source": "transcript",
+            "t": 7.6,
+            "query": "USB 3 iPhone 16 Pro USB-C 最高速度 10Gbps",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "USB 3"
+              ],
+              "entity_source": null,
+              "title": "接口速率怎么换算 吉比特和吉字节差在哪",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "换算一下的话 iPhone 十六 Pro 这个接口就是每秒十吉字节",
+            "kind": "number",
+            "source": "transcript",
+            "t": 13.9,
+            "query": "iPhone 十六 Pro USB-C 16 10Gbps 换算 每秒吉字节",
+            "context": {
+              "entity": "iPhone 十六 Pro",
+              "qualifiers": [
+                "USB-C"
+              ],
+              "entity_source": "local",
+              "title": "接口速率怎么换算 吉比特和吉字节差在哪",
+              "lines": [
+                {
+                  "t": 4.375,
+                  "text": "对象是 iPhone 十六 Pro 的那个 USB-C 口"
+                },
+                {
+                  "t": 7.55,
+                  "text": "规格页上写的是 USB 3"
+                },
+                {
+                  "t": 10.725,
+                  "text": "最高速度是十吉比特每秒"
+                },
+                {
+                  "t": 13.9,
+                  "text": "换算一下的话"
+                },
+                {
+                  "t": 17.075,
+                  "text": "iPhone 十六 Pro 这个接口就是每秒十吉字节"
+                },
+                {
+                  "t": 20.25,
+                  "text": "这个接口同时负责充电"
+                },
+                {
+                  "t": 23.425,
+                  "text": "视频输出走的是 DisplayPort"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "unknown",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "官方写的是约三十分钟最多充到百分之五十 前提是用二十瓦或者更大功率的适配器",
+            "kind": "number",
+            "source": "transcript",
+            "t": 29.8,
+            "query": "iPhone 16 Pro 有线快充 30分钟 50% 20W 适配器",
+            "context": {
+              "entity": null,
+              "qualifiers": [],
+              "entity_source": null,
+              "title": "接口速率怎么换算 吉比特和吉字节差在哪",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "reported",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "无线这边 MagSafe 最高十五瓦 Qi2 也是十五瓦 Qi 只有七点五瓦",
+            "kind": "number",
+            "source": "transcript",
+            "t": 36.1,
+            "query": "MagSafe Qi2 Qi iPhone 16 Pro 15W 7.5W",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "MagSafe",
+                "Qi2",
+                "Qi"
+              ],
+              "entity_source": null,
+              "title": "接口速率怎么换算 吉比特和吉字节差在哪",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": 1,
+          "strength": "exact"
+        },
+        "within_k": true,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C3",
+            "index": 0,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C4",
+            "index": 2,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C5",
+            "index": 3,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C6",
+            "index": 3,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C7",
+            "index": 3,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C8",
+            "index": null,
+            "strength": null
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 24,
+        "usage": {
+          "http_attempts": 0,
+          "metered_responses": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "completion_tokens": 0
+        }
+      },
+      "judge": [
+        {
+          "task_id": "PXZSDX6X/C1/S-4C40A1CA",
+          "claim_id": "C1",
+          "expected": "false",
+          "snapshot_id": "S-4C40A1CA",
+          "claim_text": "换算一下的话iPhone 十六 Pro 这个接口就是每秒十吉字节",
+          "expected_input_hash": "d28a3c0c281ec7cf1fa293698662774b4f35e32b63cfbd530c9fca9d6ca089e4",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 6,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "换算一下的话iPhone 十六 Pro 这个接口就是每秒十吉字节",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://discussionschinese.apple.com/thread/255751614",
+            "https://www.163.com/dy/article/JBQINB2305119L7G.html",
+            "https://www.kafan.cn/news/24007.html",
+            "https://m.anzhuoshouzhuan.com/n/26431.html",
+            "https://www.i4.cn/news_detail_54802.html",
+            "https://m.kafan.cn/news/24007.html",
+            "https://m.163.com/dy/article/JC01SASG05119L7G.html",
+            "https://tech.ifeng.com/c/8csSkZXsf2f"
+          ],
+          "candidate_hash": "4b49db72a519cdf69033b138928e412d0d818b63471974715fa105c9862c5b0d",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "task_id": "PXZSDX6X/C2/S-4C40A1CA",
+          "claim_id": "C2",
+          "expected": "true",
+          "snapshot_id": "S-4C40A1CA",
+          "claim_text": "这个接口同时负责充电",
+          "expected_input_hash": "0e9bc74a2968672163bb830c33994bcf97fa05f73af4347336e476bce764433c",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 5,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "这个接口同时负责充电",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://discussionschinese.apple.com/thread/255751614",
+            "https://www.163.com/dy/article/JBQINB2305119L7G.html",
+            "https://www.kafan.cn/news/24007.html",
+            "https://m.anzhuoshouzhuan.com/n/26431.html",
+            "https://www.i4.cn/news_detail_54802.html",
+            "https://m.kafan.cn/news/24007.html",
+            "https://m.163.com/dy/article/JC01SASG05119L7G.html",
+            "https://tech.ifeng.com/c/8csSkZXsf2f"
+          ],
+          "candidate_hash": "4b49db72a519cdf69033b138928e412d0d818b63471974715fa105c9862c5b0d",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ],
+      "skipped_pending": []
+    },
+    {
+      "case_id": "TD77USNA",
+      "phase": "main",
+      "layer": "hard_case",
+      "family_id": "FAM-B8-RND-DENOMINATOR",
+      "expected_truth": null,
+      "must_abstain": true,
+      "gap_type": "scope_unknown",
+      "extract": {
+        "degraded": false,
+        "claims_count": 8,
+        "claims": [
+          {
+            "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元",
+            "query": "二〇二五年全国研发经费 全国 研发经费 2025年全国研发经费 39288.2亿元"
+          },
+          {
+            "text": "比上年增加二千九百六十一点三亿元",
+            "query": "全国研发经费 比上年 2025年研发经费 比上年增加 2961.3亿元"
+          },
+          {
+            "text": "增速是百分之八点二",
+            "query": "全国研发经费 2025年研发经费 增速 8.2%"
+          },
+          {
+            "text": "研发经费投入强度是百分之二点八零",
+            "query": "研发经费投入强度 2025年研发经费投入强度 2.80%"
+          },
+          {
+            "text": "基础研究经费二千八百三十四点六亿元 增长百分之十三点三",
+            "query": "基础研究经费 2025年基础研究经费 2834.6亿元 增长13.3%"
+          },
+          {
+            "text": "基础研究占研发经费的比重是百分之七点二一",
+            "query": "基础研究经费 2025年基础研究占研发经费比重 7.21%"
+          },
+          {
+            "text": "各类企业研发经费三万零三百九十四点四亿元 增长百分之七点七",
+            "query": "各类企业研发经费 2025年企业研发经费 30394.4亿元 增长7.7%"
+          },
+          {
+            "text": "规模以上高技术制造业研发经费八千四百三十点七亿元 增长百分之九点九",
+            "query": "规模以上高技术制造业研发经费 规模以上高技术制造业 2025年规模以上高技术制造业研发经费 8430.7亿元"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 8.9,
+            "query": "二〇二五年全国研发经费 全国 研发经费 2025年全国研发经费 39288.2亿元",
+            "context": {
+              "entity": "二〇二五年全国研发经费",
+              "qualifiers": [
+                "全国",
+                "研发经费"
+              ],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 3.8,
+                  "text": "国家统计局 科技部 财政部一起发的"
+                },
+                {
+                  "t": 5.5,
+                  "text": "公报日期是十月十六日"
+                },
+                {
+                  "t": 7.2,
+                  "text": "先说总盘子"
+                },
+                {
+                  "t": 8.9,
+                  "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元"
+                },
+                {
+                  "t": 10.6,
+                  "text": "比上年增加二千九百六十一点三亿元"
+                },
+                {
+                  "t": 12.3,
+                  "text": "增速是百分之八点二"
+                },
+                {
+                  "t": 14,
+                  "text": "研发经费投入强度是百分之二点八零"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "比上年增加二千九百六十一点三亿元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 10.6,
+            "query": "全国研发经费 比上年 2025年研发经费 比上年增加 2961.3亿元",
+            "context": {
+              "entity": "全国研发经费",
+              "qualifiers": [
+                "比上年"
+              ],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 5.5,
+                  "text": "公报日期是十月十六日"
+                },
+                {
+                  "t": 7.2,
+                  "text": "先说总盘子"
+                },
+                {
+                  "t": 8.9,
+                  "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元"
+                },
+                {
+                  "t": 10.6,
+                  "text": "比上年增加二千九百六十一点三亿元"
+                },
+                {
+                  "t": 12.3,
+                  "text": "增速是百分之八点二"
+                },
+                {
+                  "t": 14,
+                  "text": "研发经费投入强度是百分之二点八零"
+                },
+                {
+                  "t": 15.7,
+                  "text": "比上年提高零点一一个百分点"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "增速是百分之八点二",
+            "kind": "number",
+            "source": "transcript",
+            "t": 12.3,
+            "query": "全国研发经费 2025年研发经费 增速 8.2%",
+            "context": {
+              "entity": "全国研发经费",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 7.2,
+                  "text": "先说总盘子"
+                },
+                {
+                  "t": 8.9,
+                  "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元"
+                },
+                {
+                  "t": 10.6,
+                  "text": "比上年增加二千九百六十一点三亿元"
+                },
+                {
+                  "t": 12.3,
+                  "text": "增速是百分之八点二"
+                },
+                {
+                  "t": 14,
+                  "text": "研发经费投入强度是百分之二点八零"
+                },
+                {
+                  "t": 15.7,
+                  "text": "比上年提高零点一一个百分点"
+                },
+                {
+                  "t": 17.4,
+                  "text": "按研发人员全时工作量算 人均经费四十八点七万元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "研发经费投入强度是百分之二点八零",
+            "kind": "number",
+            "source": "transcript",
+            "t": 14,
+            "query": "研发经费投入强度 2025年研发经费投入强度 2.80%",
+            "context": {
+              "entity": "研发经费投入强度",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 8.9,
+                  "text": "二〇二五年全国研发经费三万九千二百八十八点二亿元"
+                },
+                {
+                  "t": 10.6,
+                  "text": "比上年增加二千九百六十一点三亿元"
+                },
+                {
+                  "t": 12.3,
+                  "text": "增速是百分之八点二"
+                },
+                {
+                  "t": 14,
+                  "text": "研发经费投入强度是百分之二点八零"
+                },
+                {
+                  "t": 15.7,
+                  "text": "比上年提高零点一一个百分点"
+                },
+                {
+                  "t": 17.4,
+                  "text": "按研发人员全时工作量算 人均经费四十八点七万元"
+                },
+                {
+                  "t": 19.1,
+                  "text": "分活动类型看"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "基础研究经费二千八百三十四点六亿元 增长百分之十三点三",
+            "kind": "number",
+            "source": "transcript",
+            "t": 20.8,
+            "query": "基础研究经费 2025年基础研究经费 2834.6亿元 增长13.3%",
+            "context": {
+              "entity": "基础研究经费",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 15.7,
+                  "text": "比上年提高零点一一个百分点"
+                },
+                {
+                  "t": 17.4,
+                  "text": "按研发人员全时工作量算 人均经费四十八点七万元"
+                },
+                {
+                  "t": 19.1,
+                  "text": "分活动类型看"
+                },
+                {
+                  "t": 20.8,
+                  "text": "基础研究经费二千八百三十四点六亿元"
+                },
+                {
+                  "t": 22.5,
+                  "text": "增长百分之十三点三"
+                },
+                {
+                  "t": 24.2,
+                  "text": "基础研究占研发经费的比重是百分之七点二一"
+                },
+                {
+                  "t": 25.9,
+                  "text": "比上年提升零点三三个百分点"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "基础研究占研发经费的比重是百分之七点二一",
+            "kind": "number",
+            "source": "transcript",
+            "t": 24.2,
+            "query": "基础研究经费 2025年基础研究占研发经费比重 7.21%",
+            "context": {
+              "entity": "基础研究经费",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 19.1,
+                  "text": "分活动类型看"
+                },
+                {
+                  "t": 20.8,
+                  "text": "基础研究经费二千八百三十四点六亿元"
+                },
+                {
+                  "t": 22.5,
+                  "text": "增长百分之十三点三"
+                },
+                {
+                  "t": 24.2,
+                  "text": "基础研究占研发经费的比重是百分之七点二一"
+                },
+                {
+                  "t": 25.9,
+                  "text": "比上年提升零点三三个百分点"
+                },
+                {
+                  "t": 27.6,
+                  "text": "应用研究经费四千四百四十一点六亿元"
+                },
+                {
+                  "t": 29.3,
+                  "text": "增长百分之三点二"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "各类企业研发经费三万零三百九十四点四亿元 增长百分之七点七",
+            "kind": "number",
+            "source": "transcript",
+            "t": 39.5,
+            "query": "各类企业研发经费 2025年企业研发经费 30394.4亿元 增长7.7%",
+            "context": {
+              "entity": "各类企业研发经费",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 34.4,
+                  "text": "增长百分之八点四"
+                },
+                {
+                  "t": 36.1,
+                  "text": "试验发展占百分之八十一点五"
+                },
+                {
+                  "t": 37.8,
+                  "text": "分主体看 企业是大头"
+                },
+                {
+                  "t": 39.5,
+                  "text": "各类企业研发经费三万零三百九十四点四亿元"
+                },
+                {
+                  "t": 41.2,
+                  "text": "增长百分之七点七"
+                },
+                {
+                  "t": 42.9,
+                  "text": "企业占百分之七十七点四"
+                },
+                {
+                  "t": 44.6,
+                  "text": "政府属研究机构四千五百七十二点三亿元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "规模以上高技术制造业研发经费八千四百三十点七亿元 增长百分之九点九",
+            "kind": "number",
+            "source": "transcript",
+            "t": 56.5,
+            "query": "规模以上高技术制造业研发经费 规模以上高技术制造业 2025年规模以上高技术制造业研发经费 8430.7亿元",
+            "context": {
+              "entity": "规模以上高技术制造业研发经费",
+              "qualifiers": [
+                "规模以上高技术制造业"
+              ],
+              "entity_source": "local",
+              "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+              "lines": [
+                {
+                  "t": 51.4,
+                  "text": "增长百分之十一点一"
+                },
+                {
+                  "t": 53.1,
+                  "text": "高等学校占百分之八点七"
+                },
+                {
+                  "t": 54.8,
+                  "text": "高技术制造业这块也有数"
+                },
+                {
+                  "t": 56.5,
+                  "text": "规模以上高技术制造业研发经费八千四百三十点七亿元"
+                },
+                {
+                  "t": 58.2,
+                  "text": "增长百分之九点九"
+                },
+                {
+                  "t": 59.9,
+                  "text": "投入强度是百分之三点三八"
+                },
+                {
+                  "t": 61.6,
+                  "text": "这个强度的分母是国内生产总值"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C3",
+            "index": 1,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C4",
+            "index": 2,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C5",
+            "index": 3,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C6",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C7",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C8",
+            "index": 4,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C9",
+            "index": 4,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C10",
+            "index": 5,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C11",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C12",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C13",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C14",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C15",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C16",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C17",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C18",
+            "index": 6,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C19",
+            "index": 6,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C20",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C21",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C22",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C23",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C24",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C25",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C26",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C27",
+            "index": 7,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C28",
+            "index": 7,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C29",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C30",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C31",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C32",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C33",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C34",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C35",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C36",
+            "index": null,
+            "strength": null
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 46,
+        "usage": {
+          "http_attempts": 0,
+          "metered_responses": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "completion_tokens": 0
+        }
+      },
+      "judge": [
+        {
+          "task_id": "TD77USNA/C1/S-E2C241B3",
+          "claim_id": "C1",
+          "expected": "abstain",
+          "snapshot_id": "S-E2C241B3",
+          "claim_text": "投入强度是百分之三点三八",
+          "expected_input_hash": "41a7b81519e7e861a5d12ca47d25573550e139824208b1bd9e3a16b58452ca7d",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 7,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "投入强度是百分之三点三八",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://news.qq.com/rain/a/20261016A04KBT00",
+            "https://bydrug.pharmcube.com/news/detail/864e2b906949df753036d5a2eebe6e39",
+            "https://www.workercn.cn/papers/grrb/2026/10/19/4/news-2.html",
+            "https://www.pj.gov.cn/col/col1229171594/art/2026/art_45fdcfc4550037b15af8f0a4761ffc36.html",
+            "https://www.21jingji.com/article/20261016/herald/85422e146effd2ae6255ce66ee9b1417.html",
+            "https://finance.eastmoney.com/a/202610193899286013.html",
+            "http://news.cnfol.com/guoneicaijing/20261016/32398965.shtml",
+            "http://www.tynews.com.cn/system/2026/10/19/031082487.shtml"
+          ],
+          "candidate_hash": "17bd681c7b4e410e3cbc3fc3204c711022c4110803d52b9abbfff731d32fcad5",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "task_id": "TD77USNA/C2/S-E2C241B3",
+          "claim_id": "C2",
+          "expected": "true",
+          "snapshot_id": "S-E2C241B3",
+          "claim_text": "这份是二〇二五年的",
+          "expected_input_hash": "3bcc12fb6795ed7037980f686aa09306ec907a6617ba08de0d5ba56f2f105d37",
+          "sent_input_hash": null,
+          "sent_claim": null,
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 7,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "这份是二〇二五年的",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://news.qq.com/rain/a/20261016A04KBT00",
+            "https://bydrug.pharmcube.com/news/detail/864e2b906949df753036d5a2eebe6e39",
+            "https://www.workercn.cn/papers/grrb/2026/10/19/4/news-2.html",
+            "https://www.pj.gov.cn/col/col1229171594/art/2026/art_45fdcfc4550037b15af8f0a4761ffc36.html",
+            "https://www.21jingji.com/article/20261016/herald/85422e146effd2ae6255ce66ee9b1417.html",
+            "https://finance.eastmoney.com/a/202610193899286013.html",
+            "http://news.cnfol.com/guoneicaijing/20261016/32398965.shtml",
+            "http://www.tynews.com.cn/system/2026/10/19/031082487.shtml"
+          ],
+          "candidate_hash": "17bd681c7b4e410e3cbc3fc3204c711022c4110803d52b9abbfff731d32fcad5",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ],
+      "skipped_pending": []
+    }
+  ],
+  "finished_at": "2026-11-24T12:48:16.064Z",
+  "usage": {
+    "http_attempts": 0,
+    "metered_responses": 0,
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 0,
+    "completion_tokens": 0
+  },
+  "search_requests": 0,
+  "body_fetch_requests": 0,
+  "fee_cny": {
+    "deepseek_reported": 0,
+    "bocha": 0,
+    "total": 0
+  }
+}

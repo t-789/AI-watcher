@@ -1,0 +1,140 @@
+{
+  "started_at": "2026-11-24T05:34:35.202Z",
+  "model": "deepseek-chat",
+  "policy": "2026-11-24a",
+  "strategy": "legacy",
+  "body_fetch": false,
+  "stages": [
+    "extract",
+    "judge"
+  ],
+  "case_count": 1,
+  "cases": [
+    {
+      "case_id": "S3K9WQ2M",
+      "phase": "trial",
+      "layer": "natural",
+      "family_id": "FAM-POP-INCOME2024",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 7,
+        "claims": [
+          {
+            "text": "全国人均可支配收入 41314 元",
+            "query": "全国人均可支配收入 全国 人均可支配收入 元 2024年全国居民人均可支配收入 41314元"
+          },
+          {
+            "text": "这个数是统计局发的",
+            "query": "统计局 全国居民人均可支配收入 国家统计局 发布"
+          },
+          {
+            "text": "名义增长是 5.3%",
+            "query": "人均可支配收入 名义增长 5.3% 2024年居民人均可支配收入名义增长"
+          },
+          {
+            "text": "实际增长只有 5.1%",
+            "query": "实际增长 5.1% 2024年居民人均可支配收入实际增长"
+          },
+          {
+            "text": "人均消费支出 28227 元",
+            "query": "人均消费支出 全国 元 2024年全国居民人均消费支出 28227元"
+          },
+          {
+            "text": "名义也涨了 5.3%",
+            "query": "人均消费支出 5.3% 2024年居民人均消费支出名义增长"
+          },
+          {
+            "text": "扣掉物价之后实际增长 5.1%",
+            "query": "人均可支配收入 实际增长 5.1% 2024年居民人均可支配收入扣除物价实际增长"
+          }
+        ],
+        "main_hit": {
+          "index": 6,
+          "strength": "partial"
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 18,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 523,
+          "completion_tokens": 661
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-F1AC4D8F",
+          "claim_text": "所以 2024 年全国居民人均可支配收入是 41314 元扣掉物价之后实际增长 5.1%",
+          "status": "done",
+          "elapsed_ms": 893,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "所以 2024 年全国居民人均可支配收入是 41314 元扣掉物价之后实际增长 5.1%",
+              "assessment": "weak_support",
+              "reason": "single_source",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://new.qq.com/rain/a/20250117A05VKS00",
+                  "stance": "support",
+                  "tier": 3,
+                  "quote": "2024年全国居民人均可支配收入41314元,比上年名义增长5.3%,扣除价格因素实际增长5.1%。",
+                  "role": null
+                },
+                {
+                  "url": "https://www.kankanews.com/detail/6awWmkgEGyX",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "http://news.cnfol.com/it/20250117/31115799.shtml",
+            "https://m.yicai.com/news/102445441.html",
+            "https://finance.sina.com.cn/stock/wbstock/2025-01-17/doc-inefhewx5861093.shtml",
+            "https://m.toutiao.com/article/7460789486969799202/",
+            "https://new.qq.com/rain/a/20250117A05VKS00",
+            "https://new.qq.com/rain/a/20250117A02O6V00",
+            "https://c.m.163.com/news/a/JM3KPED40519D4UH.html",
+            "https://www.kankanews.com/detail/6awWmkgEGyX"
+          ],
+          "candidate_hash": "1a489952e0aba41e01760ee07c3eab2ad87f0c4d719aeb7bde03066a891b46a0",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 775,
+            "completion_tokens": 122
+          }
+        }
+      ]
+    }
+  ],
+  "finished_at": "2026-11-24T05:34:38.711Z",
+  "usage": {
+    "http_attempts": 2,
+    "metered_responses": 2,
+    "prompt_cache_hit_tokens": 1792,
+    "prompt_cache_miss_tokens": 1298,
+    "completion_tokens": 783
+  },
+  "search_requests": 0,
+  "body_fetch_requests": 0,
+  "fee_cny": {
+    "deepseek_reported": 0.0044658400000000004,
+    "bocha": 0,
+    "total": 0.0044658400000000004
+  }
+}

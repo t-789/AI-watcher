@@ -1,0 +1,262 @@
+{
+  "snapshot_id": "S-D2AAE6F0",
+  "query": "Python 3.12.0 发布日期",
+  "clean_query": "Python 3.12.0 发布日期",
+  "captured_at": "2026-11-24T05:03:50Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+      "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP",
+      "summary": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP 684 ) 优化性能,例如PEP 709和对 BOLT 二进制优化器的支持,预计总体性能提高 5%。 改进错误信息 支持 Linux perf 分析器在跟踪过程中报告 Python 函数名称 类型注释",
+      "date_published": "2023-10-05T22:42:00+08:00",
+      "site_name": "OSCHINA"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+      "title": "Python Insider: Python 3.12.0 (final) now available",
+      "snippet": "Finally, it’s final! The final release of Python 3.12.0 (final) is here! https://www.python.org/down",
+      "summary": "Finally, it’s final! The final release of Python 3.12.0 (final) is here! https://www.python.org/downloads/release/python-3120/ This is the stable release of Python 3.12.0 Python 3.12.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.12 series, compared to 3.11 New features Even more improved error messages . More exceptions potentially caused by typos now make suggestions to the user. Many large and small performance improvements (like PEP 709 and support for the BOLT binary optimizer), delivering an estimated 5% overall performance improvement. Type annotations Deprecations The deprecated wstr and wstr_length members of the C implementation of unicode objects were removed, per PEP 623 . In the",
+      "date_published": "2023-10-02T22:48:20+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\n",
+      "summary": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\nOctober\n2024.\nPython\n3.12.6,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.12.5,\ndocumentation\nreleased\non\n6\nAugust\n2024.\nPython\n3.12.4,\ndocumentation\nreleased\non\n6\nJune\n2024.\nPython\n3.12.3,\ndocumentation\nreleased\non\n9\nApril\n2024.\nPython\n3.12.2,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.12.1,\ndocumentation\nreleased\non\n8\nDecember\n2023.\nPython\n3.12.0,\ndocumentation\nreleased\non\n2\nOctober\n2023.\nPython\n3.11.10,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.11.9,\ndocumentation\nreleased\non\n2\nApril\n2024.\nPython\n3.11.8,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.11.7,\ndocumentation\nreleased\non\n4\nDecember\n2023.\nPython\n3.11.6,\ndocumentation\nreleased\non\n2\nOctober\n2023.",
+      "date_published": "2025-08-09T15:44:13+08:00",
+      "site_name": "飞书文档"
+    },
+    {
+      "index": 4,
+      "url": "https://www.python.org/downloads/release/python-3120/",
+      "title": "Python Release Python 3.12.0  Python.org",
+      "snippet": "This is the stable release of Python 3.12.0 Python 3.12.0 is the newest major release of the Python ",
+      "summary": "This is the stable release of Python 3.12.0 Python 3.12.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.12 series, compared to 3.11 New features Even more improved error messages . More exceptions potentially caused by typos now make suggestions to the user. Many large and small performance improvements (like PEP 709 and support for the BOLT binary optimizer), delivering an estimated 5% overall performance improvement. Type annotations Deprecations The deprecated wstr and wstr_length members of the C implementation of unicode objects were removed, per PEP 623 . In the unittest module, a number of long deprecated methods and classes were removed. (They had been deprecated since Python 3.1 or 3",
+      "date_published": "2023-10-02T13:07:33+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+      "title": "Python Insider: Python 3.11.0rc2 is now available",
+      "snippet": "This is the second release candidate of Python 3.11 https://www.python.org/downloads/release/python-",
+      "summary": "This is the second release candidate of Python 3.11 https://www.python.org/downloads/release/python-3110rc2/ This release, 3.11.0rc2, is the last preview before the final release of Python 3.11.0 on 2022-10-24. Entering the release candidate phase, only reviewed code changes which are clear bug fixes are allowed between this release candidate and the final release. The second candidate and the last planned release preview is currently planned for Monday, 2022-09-05 while the official release is planned for Monday, 2022-10-24. There will be no ABI changes from this point forward in the 3.11 series and the goal is that there will be as few code changes as possible. Modification of the final release Due to the fact that we needed to delay the last release candidate by a week and because of pe",
+      "date_published": "2022-09-12T13:45:39+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 6,
+      "url": "https://developer.aliyun.com/article/1447266",
+      "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区",
+      "snippet": "版权 版权声明: 本文内容由阿里云实名注册用户自发贡献,版权归原作者所有,阿里云开发者社区不拥有其著作权,亦不承担相应法律责任。具体规则请查看《阿里云开发者社区用户服务协议》和《阿里云开发者社区知识产",
+      "summary": "版权 版权声明: 本文内容由阿里云实名注册用户自发贡献,版权归原作者所有,阿里云开发者社区不拥有其著作权,亦不承担相应法律责任。具体规则请查看《阿里云开发者社区用户服务协议》和《阿里云开发者社区知识产权保护指引》。如果您发现本社区中有涉嫌抄袭的内容,填写侵权投诉表单进行举报,一经查实,本社区将立刻删除涉嫌侵权内容。 简介: Python 潮流周刊#22:Python 3.12.0 发布了!! 濾文章&教程 1、 Python 3.12.0 版本发布了 Python 最新大版本 3.12 发布了!包含许多新功能和优化,本期周刊有几篇文章涉及相关内容。(附: Python 3.12 新功能的详细介绍 ) 2、 Python 3.12 速览:子解释器 Python 子解释器是什么?3.12 版本的 PEP-684 做了什么?3.13 版本可能会出现什么变化? 3、 聊聊 Python 3.12 中perf 的原生支持 介绍了 Python 的栈帧基本知识、3.12 之前对于 trace 和perf 的实现、以及 3.12 新引入的 Linux 原生 perf 的实现。 4、 Python 3.12 速览:静态类型的改进 3.12 版本带来了一些调整和改进:使用类型变量来注释泛型类和函数、类型变量的新语法、使用新的 @override 装饰器作模型继承、用类型化的字典更精确注解 **kwargs。 5、 FastAPI 中的依赖注入:构建可维护的高性能 Web 应用 依赖注入是一种强大的设计模式,FastAPI 中如何利用依赖注入来构建可维护的高性能 Web 应用?涉及内容:使用依赖注入管理配置、数据库访问和 ORM 的依赖注入、高级依赖注入技巧、测试依赖注入、性能优化和缓存的依赖注入、安全性和依赖注入等。 6、 深入理解 python 虚拟机:原来虚拟机是这么实现闭包的 文章介",
+      "date_published": "2024-02-29T00:09:35+08:00",
+      "site_name": "阿里云开发者社区"
+    },
+    {
+      "index": 7,
+      "url": "https://m.toutiao.com/article/7289407279383134774/",
+      "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！",
+      "snippet": "你好,我是猫哥。这里每周分享优质的 Python、AI 及通用技术内容,大部分为英文。标题取自其中一则分享,不代表全部内容都是该主题,特此声明。\n本周刊由  Python猫  出品,精心筛选国内外的 ",
+      "summary": "你好,我是猫哥。这里每周分享优质的 Python、AI 及通用技术内容,大部分为英文。标题取自其中一则分享,不代表全部内容都是该主题,特此声明。\n本周刊由  Python猫  出品,精心筛选国内外的 250+ 信息源,为你挑选最值得分享的文章、教程、开源项目、软件工具、播客和视频、热门话题等内容。愿景:帮助所有读者精进 Python 技术,并增长职业和副业的收入。\n微信 | 博客 | 邮件 | Github | Telegram | Twitter\n本周刊开通 Telegram 频道后,已有 770+ 小伙伴加入,欢迎你的加入:https://t.me/pythontrendingweekly\n文章&教程\n1、Python 3.12.0 版本发布了\nPython 最新大版本 3.12 发布了!包含许多新功能和优化,本期周刊有几篇文章涉及相关内容。(附:Python 3.12 新功能的详细介绍)\n2、Python 3.12 速览:子解释器\nPython 子解释器是什么?3.12 版本的 PEP-684 做了什么?3.13 版本可能会出现什么变化?\n3、聊聊 Python 3.12 中 perf 的原生支持\n介绍了 Python 的栈帧基本知识、3.12 之前对于 trace 和 perf 的实现、以及 3.12 新引入的 Linux 原生 perf 的实现。\n4、Python 3.12 速览:静态类型的改进\n3.12 版本带来了一些调整和改进:使用类型变量来注释泛型类和函数、类型变量的新语法、使用新的 @override 装饰器作模型继承、用类型化的字典更精确注解 **kwargs。\n5、FastAPI 中的依赖注入:构建可维护的高性能 Web 应用\n依赖注入是一种强大的设计模式,FastAPI 中如何利用依赖注入来构建可维护的高性能 Web 应用?涉及内容:使用依赖注入管理",
+      "date_published": "2023-10-14T03:48:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 8,
+      "url": "https://jishu.proginn.com/doc/74556529096b55772",
+      "title": "终于，python3.12来了",
+      "snippet": "近期官方发布了Python 3.12.0的稳定版本, Python 3.12.0  是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n以下是3.12系列相比3.11主要新特性\n新功能",
+      "summary": "近期官方发布了Python 3.12.0的稳定版本, Python 3.12.0  是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n以下是3.12系列相比3.11主要新特性\n新功能\n更灵活的 f 字符串解析,允许许多以前不允许的事情(PEP 701)。\n支持 Python 代码中的缓冲区协议 (PEP 688 )。\n新的调试/分析 API (PEP 669)。\n支持具有单独的全局解释器锁(PEP 684)的隔离子解释器。\n错误消息得到了更多改进。现在,更多可能由拼写错误引起的异常会向用户提出建议。\n支持 Linux 性能分析器报告跟踪中的 Python 函数名称。\n许多大大小小的性能改进(例如 PEP 709 和对 BOLT 二进制优化器的支持),预计总体性能提高 5%。\n类型注释\n泛型类的新类型注释语法 (PEP 695)。\n新的方法重写装饰器(PEP 698)。\n弃用\n根据 PEP 623,删除了 unicode 对象的 C 实现中已弃用的 wstr 和 wstr_length 成员。\n在unittest模块中,删除了许多长期不推荐使用的方法和类。(自 Python 3.1 或 3.2 起,它们已被弃用)。\n已弃用的 smtpd 和 distutils 模块已被删除(请参阅 PEP 594 和 PEP 632 。setuptools 包继续提供 distutils 模块。\n许多其他旧的、损坏的和已弃用的函数、类和方法已被删除。\n字符串中无效的反斜杠转义序列现在使用 SyntaxWarning 而不是 DeprecationWarning 发出警告,使它们更加明显。(它们将来会成为语法错误。)\n整数的内部表示已发生变化,为性能增强做好准备。(这不会影响大多数用户,因为它是内部细节,但可能会导致 Cython 生成的代码出现问题。)\n有关 Python",
+      "date_published": "2023-10-14T01:10:00+08:00",
+      "site_name": "程序员客栈"
+    },
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/shanghaiwren/article/details/120610438",
+      "title": "Python 3.10.0稳定版发布",
+      "snippet": "发布日期:2021 年 10 月 4 日\n这是 Python 3.10.0 的稳定版本\nPython 3.10.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n与 3.9 相比",
+      "summary": "发布日期:2021 年 10 月 4 日\n这是 Python 3.10.0 的稳定版本\nPython 3.10.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n与 3.9 相比,3.10 系列的主要新功能 到目前为止,新的主要新功能和变化包括:\nPEP 623——弃用并准备删除 PyUnicodeObject 中的 wstr 成员。\nPEP 604 -- 允许联合类型\nPEP 612 -- 参数规范变量\nPEP 626——用于调试和其他工具的精确行号。\nPEP 618 -- 添加可选的长度检查到 zip。\nbpo-12782:现在正式允许带括号的上下文管理器。\nPEP 632——弃用 distutils 模块。\nPEP 613 -- 显式类型别名\nPEP 634 -- 结构模式匹配:规范\nPEP 635——结构模式匹配:动机和基本原理\nPEP 636 -- 结构模式匹配:教程\nPEP 644 -- 需要 OpenSSL 1.1.1 或更新版本\nPEP 624 -- 删除 Py_UNICODE 编码器 API\nPEP 597 -- 添加可选的 EncodingWarning bpo-38605: from __future__ import annotations (PEP 563) 曾经在之前的预发布版本中出现在这个列表中,但由于一些兼容性问题,它已被推迟到 Python 3.11。您可以在此处阅读有关它的指导委员会通讯以了解更多信息。",
+      "date_published": "2021-10-05T14:12:26+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://m.sohu.com/a/726009484_121124359/?pvid=000115_3w_a",
+      "title": "Python3.12正式发布了",
+      "snippet": "文章来源 : OSC开源社区(ID: oschina2013)\nPython 3.12.0 今日正式发布稳定版。\n主要变化\n更灵活的 f-string 解析 (PEP 701) 支持 buffer 协",
+      "summary": "文章来源 : OSC开源社区(ID: oschina2013)\nPython 3.12.0 今日正式发布稳定版。\n主要变化\n更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 引入新的 debugging/profiling API (PEP 669) 支持具有单独全局解释器锁的独立子解释器 (PEP 684) 优化性能,例如 PEP 709 和对 BOLT 二进制优化器的支持,预计总体性能提高 5% 改进错误信息 支持 Linux perf 分析器在跟踪过程中报告 Python 函数名称\n类型注释\n为泛型类引入新的类型注释语法 (PEP 695) 为方法引入新的 override 装饰器 (PEP 698)\n下面简单介绍值得关注的变化:\n更灵活的 f-string 解析 (PEP 701)\n新版取消了最初制定 f-strings 时制定的一些限制。经过这些变化,使得 f-strings 更加统一,成为一种可以直接整合到解析器中的正式化语法。这将会为终端用户和库开发者带来较大优势,同时也大大降低用于解析 f-strings 代码的维护成本。\n最初设置 f-strings 限制是为了能够在不修改现有词法分析器的情况下将 f-strings 的解析实现到 CPython 中。但目前来看,这些限制反而带来了复杂性。比如:\n在表达式部分中,无法使用引号字符来界定 f-strings>>> f'Magic wand: { bag['wand'] }' ^ SyntaxError: invalid syntax 之前考虑过的一种解决方法会导致在执行的代码中出现转义序列,这在 f-strings 中是被禁止的:>>> f'Magic wand { bag[\\'wand\\'] } string' SyntaxError: f-string e",
+      "date_published": "2023-10-06T19:31:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/stormjun/article/details/146160352",
+      "title": "2025年Python 3.12.0 安装使用全攻略,附详细图文-CSDN博客",
+      "snippet": "2025年Python\n3.12.0\n安装使用全攻略,附详细图文\nPython\n作为一门简单易学、功能强大的编程语言,深受开发者和编程爱好者的喜爱。无论是数据分析、人工智能,还是爬虫开发,Python",
+      "summary": "2025年Python\n3.12.0\n安装使用全攻略,附详细图文\nPython\n作为一门简单易学、功能强大的编程语言,深受开发者和编程爱好者的喜爱。无论是数据分析、人工智能,还是爬虫开发,Python\n都能轻松胜任。\n2023\n年,Python\n官方发布了最新的\nPython\n3.12.0,这次更新带来了不少改进和优化,性能更强,运行更快,功能也更加完善。作为一名\nPython\n开发者,我们当然要第一时间尝鲜,体验最新版本的\nPython!\n这篇文章就来手把手教你,如何在\nWindows\n系统下正确安装\nPython\n3.12.0,并进行环境配置、版本验证,确保你可以顺利开启\nPython\n之旅!\n1.\n下载\nPython\n3.12.0\nPython\n安装包可以通过网盘下载或官网下载安装。接下来,我们将分别介绍这两种下载方式,你可以根据自己的需求选择合适的下载方式。\n1.1\n网盘下载(推荐)\n如果你觉得官网下载速度过慢,或者遇到下载问题,网盘下载是一个非常好的选择。以下是网盘下载链接,点击即可快速下载。\n网盘下载速度更快,尤其在国内网络环境下。如果你追求更高的下载速度,建议使用这个方法。\n1.2\nPython\n官网下载(慢)\n首先,打开浏览器,进入\nPython\n官网:https://www.python.org\n在首页上方导航栏,找到\nDownload,点击\nPython\n3.12.0\n进行下载。\n\n小贴士:建议使用\nGoogle\nChrome\n或\nMicrosoft\nEdge\n下载,速度更快,兼容性更好。\n下载完成后,你会在\nWindows\n10/11\n的“下载”文件夹\n里找到这个安装包:\n\npython-3.12.0-amd64.exe\n如下图所示\n1.3\n运行安装程序\n双击\npython-3.12.0-amd64.exe\n运行安装程序,接下来会弹出安装向",
+      "date_published": "2025-03-10T18:02:35+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://m.jb51.net/python/341798q5s.htm",
+      "title": "2025年Python 3.12.0 安装使用全攻略_python_脚本之家",
+      "snippet": "本文主要介绍了2025年Python3.12.0安装使用全攻略,涵盖自定义安装、路径设置及环境验证,确保顺利配置Python环境,具有一定的参考价值,感兴趣的可以了解一下\nPython\n作为一门简单易",
+      "summary": "本文主要介绍了2025年Python3.12.0安装使用全攻略,涵盖自定义安装、路径设置及环境验证,确保顺利配置Python环境,具有一定的参考价值,感兴趣的可以了解一下\nPython\n作为一门简单易学、功能强大的编程语言,深受开发者和编程爱好者的喜爱。无论是数据分析、人工智能,还是爬虫开发,Python\n都能轻松胜任。\n2023\n年,Python\n官方发布了最新的\nPython\n3.12.0,这次更新带来了不少改进和优化,性能更强,运行更快,功能也更加完善。作为一名\nPython\n开发者,我们当然要第一时间尝鲜,体验最新版本的\nPython!\n这篇文章就来手把手教你,如何在\nWindows\n系统下正确安装\nPython\n3.12.0,并进行环境配置、版本验证,确保你可以顺利开启\nPython\n之旅!\n1.\n下载\nPython\n3.12.0\nPython\n安装包可以通过官网下载安装。接下来,我们将分别介绍这两种下载方式,你可以根据自己的需求选择合适的下载方式。\n1.1\n下载(推荐)\n如果你觉得官网下载速度过慢,或者遇到下载问题,网盘下载是一个非常好的选择。以下是网盘下载链接,点击即可快速下载。\n本地下载\n本地下载速度更快,尤其在国内网络环境下。如果你追求更高的下载速度,建议使用这个方法。\n1.2\nPython\n官网下载(慢)\n首先,打开浏览器,进入\nPython\n官网:https://www.python.org\n在首页上方导航栏,找到\nDownload,点击\nPython\n3.12.0\n进行下载。\n\n小贴士:建议使用\nGoogle\nChrome\n或\nMicrosoft\nEdge\n下载,速度更快,兼容性更好。\n下载完成后,你会在\nWindows\n10/11\n的“下载”文件夹\n里找到这个安装包:\n\npython-3.12.0-amd64.exe\n如下图所示\n1.3",
+      "date_published": "2025-05-19T10:09:34+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/caituotuo/p/archive/2022/10/30",
+      "title": "2022 年 10月 30 日 随笔档案 - 测试蔡坨坨 - 博客园",
+      "snippet": "摘要:\n转载请注明出处❤️\n作者:测试蔡坨坨\n原文链接:caituotuo.top/b055fbf2.html\n你好,我是测试蔡坨坨。\n就在前几天,2022年10月24日,Python3.11正式版发",
+      "summary": "摘要:\n转载请注明出处❤️\n作者:测试蔡坨坨\n原文链接:caituotuo.top/b055fbf2.html\n你好,我是测试蔡坨坨。\n就在前几天,2022年10月24日,Python3.11正式版发布了!\nPython官方在2020年1月1日结束了对Python2的维护,这也意味着Python2已经成为历\n阅读全文",
+      "date_published": "2022-10-30T15:51:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 14,
+      "url": "https://tianqi.csdn.net/68a2ece4a6db534ba2c3de51.html",
+      "title": "Python 3.12正式发布:性能提升、no-GIL将在3.13提供_python_程序员晓晓-天启AI社区",
+      "snippet": "Python\n3.12.0\n近日正式发布稳定版。\n主要变化\n更灵活的\nf-string\n解析\n(PEP\n701)\n支持\nbuffer\n协议\n(PEP\n688)\n引入新的\ndebugging/profi",
+      "summary": "Python\n3.12.0\n近日正式发布稳定版。\n主要变化\n更灵活的\nf-string\n解析\n(PEP\n701)\n支持\nbuffer\n协议\n(PEP\n688)\n引入新的\ndebugging/profiling\nAPI\n(PEP\n669)\n支持具有单独全局解释器锁的独立子解释器\n(PEP\n684)\n优化性能,例如\nPEP\n709\n和对\nBOLT\n二进制优化器的支持,预计总体性能提高\n5%\n改进错误信息\n支持\nLinux\nperf\n分析器在跟踪过程中报告\nPython\n函数名称\n类型注释\n下面简单介绍值得关注的变化:\n更灵活的\nf-string\n解析\n(PEP\n701)\n新版取消了最初制定\nf-strings\n时制定的一些限制。经过这些变化,使得\nf-strings\n更加统一,成为一种可以直接整合到解析器中的正式化语法。这将会为终端用户和库开发者带来较大优势,同时也大大降低用于解析\nf-strings\n代码的维护成本。\n最初设置\nf-strings\n限制是为了能够在不修改现有词法分析器的情况下将\nf-strings\n的解析实现到\nCPython\n中。但目前来看,这些限制反而带来了复杂性。比如:\n在表达式部分中,无法使用引号字符来界定\nf-strings\n>>>\nf'Magic\nwand:\n{\nbag['wand']\n}'\n^\nSyntaxError:\ninvalid\nsyntax\n之前考虑过的一种解决方法会导致在执行的代码中出现转义序列,这在\nf-strings\n中是被禁止的:\n>>>\nf'Magic\nwand\n{\nbag[\\'wand\\']\n}\nstring'\nSyntaxError:\nf-string\nexpression\nportion\ncannot\ninclude\na\nbackslash\nf-strings\n中无法使用注释语法:\n>>>\nf'''A\ncomplex\ntr",
+      "date_published": "2023-10-10T10:04:02+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 15,
+      "url": "https://news.duote.com/9/25049.html",
+      "title": "Python 3.2.1 Final_多特软件资讯",
+      "snippet": "Python\n是一种面向对象、直译式计算机程序设计语言,也是一种功能强大而完善的通用型语言,已经具有十多年的发展历史,成熟且稳定。这种语言具有非常简捷而清晰的语法特点,适合完成各种高级任务,几乎可以在",
+      "summary": "Python\n是一种面向对象、直译式计算机程序设计语言,也是一种功能强大而完善的通用型语言,已经具有十多年的发展历史,成熟且稳定。这种语言具有非常简捷而清晰的语法特点,适合完成各种高级任务,几乎可以在所有的操作系统中运行。详细如下:\n下载:ftp/python/3.2.1/python-3.2.1.msi\"\ntarget=_blank>Python\n3.2.1\nFinal\nfor\nWindows\n(14.7\nMB)\n下载:Python\n3.2.1\nFinal\nfor\nLinux\n(10.6\nMB)\nPython\n3.2.1\nwas\nreleased\non\nJuly\n10th,\n2011.\nPython\n3.2\nis\na\ncontinuation\nof\nthe\nefforts\nto\nimprove\nand\nstabilize\nthe\nPython\n3.x\nline.\nSince\nthe\nfinal\nrelease\nof\nPython\n2.7,\nthe\n2.x\nline\nwill\nonly\nreceive\nbugfixes,\nand\nnew\nfeatures\nare\ndeveloped\nfor\n3.x\nonly.\nSince\nPEP\n3003,\nthe\nMoratorium\non\nLanguage\nChanges,\nis\nin\neffect,\nthere\nare\nno\nchanges\nin\nPython's\nsyntax\nand\nonly\nfew\nchanges\nto\nbuilt-in\ntypes\nin\nPython\n3.2.\nDevelopment\nefforts\nconcentrated\non\nthe\nstandard\nlibrary\nand\nsupport\nfor\nporting\ncode\nto\nPython\n3.\nHighlights\nare:\nnumerous\nim",
+      "date_published": "2011-07-11T16:42:45+08:00",
+      "site_name": "多特资讯网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+      "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP 684 ) 优化性能,例如PEP 709和对 BOLT 二进制优化器的支持,预计总体性能提高 5%。 改进错误信息 支持 Linux perf 分析器在跟踪过程中报告 Python 函数名称 类型注释",
+      "summary": null,
+      "date": "2023-10-05",
+      "site": "oschina.net"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+      "title": "Python Insider: Python 3.12.0 (final) now available",
+      "snippet": "Finally, it’s final! The final release of Python 3.12.0 (final) is here! https://www.python.org/downloads/release/python-3120/ This is the stable release of Python 3.12.0 Python 3.12.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.12 series, compared to 3.11 New features Even more improved error messages . More exceptions potentially caused by typos now make suggestions to the user. Many large and small performance improvements (like PEP 709 and support for the BOLT binary optimizer), delivering ",
+      "summary": null,
+      "date": "2023-10-02",
+      "site": "python.org"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python 3.13.0, documentation released on 7 October 2024. Python 3.12.7, documentation released on 1 October 2024. Python 3.12.6, documentation released on 6 September 2024. Python 3.12.5, documentation released on 6 August 2024. Python 3.12.4, documentation released on 6 June 2024. Python 3.12.3, documentation released on 9 April 2024. Python 3.12.2, documentation released on 6 February 2024. Python 3.12.1, documentation released on 8 December 2023. Python 3.12.0, documentation released on 2 October 2023. Python 3.11.10, documentation released on 6 September 2024. Python 3.11.9, documentation ",
+      "summary": null,
+      "date": "2025-08-09",
+      "site": "feishu.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.python.org/downloads/release/python-3120/",
+      "title": "Python Release Python 3.12.0 Python.org",
+      "snippet": "This is the stable release of Python 3.12.0 Python 3.12.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.12 series, compared to 3.11 New features Even more improved error messages . More exceptions potentially caused by typos now make suggestions to the user. Many large and small performance improvements (like PEP 709 and support for the BOLT binary optimizer), delivering an estimated 5% overall performance improvement. Type annotations Deprecations The deprecated wstr and wstr_length members of t",
+      "summary": null,
+      "date": "2023-10-02",
+      "site": "python.org"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+      "title": "Python Insider: Python 3.11.0rc2 is now available",
+      "snippet": "This is the second release candidate of Python 3.11 https://www.python.org/downloads/release/python-3110rc2/ This release, 3.11.0rc2, is the last preview before the final release of Python 3.11.0 on 2022-10-24. Entering the release candidate phase, only reviewed code changes which are clear bug fixes are allowed between this release candidate and the final release. The second candidate and the last planned release preview is currently planned for Monday, 2022-09-05 while the official release is planned for Monday, 2022-10-24. There will be no ABI changes from this point forward in the 3.11 ser",
+      "summary": null,
+      "date": "2022-09-12",
+      "site": "python.org"
+    },
+    {
+      "index": 6,
+      "url": "https://developer.aliyun.com/article/1447266",
+      "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区",
+      "snippet": "版权 版权声明: 本文内容由阿里云实名注册用户自发贡献,版权归原作者所有,阿里云开发者社区不拥有其著作权,亦不承担相应法律责任。具体规则请查看《阿里云开发者社区用户服务协议》和《阿里云开发者社区知识产权保护指引》。如果您发现本社区中有涉嫌抄袭的内容,填写侵权投诉表单进行举报,一经查实,本社区将立刻删除涉嫌侵权内容。 简介: Python 潮流周刊#22:Python 3.12.0 发布了!! 濾文章&教程 1、 Python 3.12.0 版本发布了 Python 最新大版本 3.12 发布了!包含许多新功能和优化,本期周刊有几篇文章涉及相关内容。(附: Python 3.12 新功能的详细介绍 ) 2、 Python 3.12 速览:子解释器 Python 子解释器是什么?3.12 版本的 PEP-684 做了什么?3.13 版本可能会出现什么变化? 3、 聊聊 Python 3.12 中perf 的原生支持 介绍了 Python 的栈帧基本知识、3.12 之前对于 trace 和perf 的实现、以及 3.12 新引入的 Linux 原生 perf 的实现。 4、 Python 3.12 速览:静态类型的改进 3.12 版本带来了一些调整和改进:使用类型变量来注释泛型类和函数、类型变量的新语法、使用新的 @override 装饰器作模型继承、用类型化的字典更精确注解 **kwa",
+      "summary": null,
+      "date": "2024-02-29",
+      "site": "aliyun.com"
+    },
+    {
+      "index": 7,
+      "url": "https://m.toutiao.com/article/7289407279383134774/",
+      "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！",
+      "snippet": "你好,我是猫哥。这里每周分享优质的 Python、AI 及通用技术内容,大部分为英文。标题取自其中一则分享,不代表全部内容都是该主题,特此声明。 本周刊由 Python猫 出品,精心筛选国内外的 250+ 信息源,为你挑选最值得分享的文章、教程、开源项目、软件工具、播客和视频、热门话题等内容。愿景:帮助所有读者精进 Python 技术,并增长职业和副业的收入。 微信 | 博客 | 邮件 | Github | Telegram | Twitter 本周刊开通 Telegram 频道后,已有 770+ 小伙伴加入,欢迎你的加入:https://t.me/pythontrendingweekly 文章&教程 1、Python 3.12.0 版本发布了 Python 最新大版本 3.12 发布了!包含许多新功能和优化,本期周刊有几篇文章涉及相关内容。(附:Python 3.12 新功能的详细介绍) 2、Python 3.12 速览:子解释器 Python 子解释器是什么?3.12 版本的 PEP-684 做了什么?3.13 版本可能会出现什么变化? 3、聊聊 Python 3.12 中 perf 的原生支持 介绍了 Python 的栈帧基本知识、3.12 之前对于 trace 和 perf 的实现、以及 3.12 新引入的 Linux 原生 perf 的实现。 4、Python 3.12 ",
+      "summary": null,
+      "date": "2023-10-14",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 8,
+      "url": "https://jishu.proginn.com/doc/74556529096b55772",
+      "title": "终于，python3.12来了",
+      "snippet": "近期官方发布了Python 3.12.0的稳定版本, Python 3.12.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。 以下是3.12系列相比3.11主要新特性 新功能 更灵活的 f 字符串解析,允许许多以前不允许的事情(PEP 701)。 支持 Python 代码中的缓冲区协议 (PEP 688 )。 新的调试/分析 API (PEP 669)。 支持具有单独的全局解释器锁(PEP 684)的隔离子解释器。 错误消息得到了更多改进。现在,更多可能由拼写错误引起的异常会向用户提出建议。 支持 Linux 性能分析器报告跟踪中的 Python 函数名称。 许多大大小小的性能改进(例如 PEP 709 和对 BOLT 二进制优化器的支持),预计总体性能提高 5%。 类型注释 泛型类的新类型注释语法 (PEP 695)。 新的方法重写装饰器(PEP 698)。 弃用 根据 PEP 623,删除了 unicode 对象的 C 实现中已弃用的 wstr 和 wstr_length 成员。 在unittest模块中,删除了许多长期不推荐使用的方法和类。(自 Python 3.1 或 3.2 起,它们已被弃用)。 已弃用的 smtpd 和 distutils 模块已被删除(请参阅 PEP 594 和 PEP 632 。setuptools 包继续提供 distuti",
+      "summary": null,
+      "date": "2023-10-14",
+      "site": "proginn.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/shanghaiwren/article/details/120610438",
+      "title": "Python 3.10.0稳定版发布",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.sohu.com/a/726009484_121124359/?pvid=000115_3w_a",
+      "title": "Python3.12正式发布了",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/stormjun/article/details/146160352",
+      "title": "2025年Python 3.12.0 安装使用全攻略,附详细图文-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.jb51.net/python/341798q5s.htm",
+      "title": "2025年Python 3.12.0 安装使用全攻略_python_脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/caituotuo/p/archive/2022/10/30",
+      "title": "2022 年 10月 30 日 随笔档案 - 测试蔡坨坨 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://tianqi.csdn.net/68a2ece4a6db534ba2c3de51.html",
+      "title": "Python 3.12正式发布:性能提升、no-GIL将在3.13提供_python_程序员晓晓-天启AI社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://news.duote.com/9/25049.html",
+      "title": "Python 3.2.1 Final_多特软件资讯",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

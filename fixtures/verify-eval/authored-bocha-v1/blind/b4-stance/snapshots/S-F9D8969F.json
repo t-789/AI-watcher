@@ -1,0 +1,247 @@
+{
+  "snapshot_id": "S-F9D8969F",
+  "query": "Android 15 API 级别 35 安卓15",
+  "clean_query": "Android 15 API 级别 35 安卓15",
+  "captured_at": "2026-11-24T08:42:14Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://developer.android.google.cn/about/versions/15/features?authuser=9&hl=zh-cn",
+      "title": "功能和 API 概览  Android Developers",
+      "snippet": "Android 15 面向开发者引入了一些出色的功能和 API。以下部分总结了这些功能,可帮助您开始使用相关 API。 如需查看添加、修改和移除的 API 的详细列表,请参阅API 差异报告。如需详细",
+      "summary": "Android 15 面向开发者引入了一些出色的功能和 API。以下部分总结了这些功能,可帮助您开始使用相关 API。 如需查看添加、修改和移除的 API 的详细列表,请参阅API 差异报告。如需详细了解添加的 API,请访问Android API 参考文档。对于 Android 15,请查找在 API 级别 35 中添加的 API。",
+      "date_published": "2024-12-05T04:25:30+08:00",
+      "site_name": "Android Developers"
+    },
+    {
+      "index": 2,
+      "url": "https://download.csdn.net/download/qq496380369/7984639",
+      "title": "最好的用的androidapi15资源-CSDN文库",
+      "snippet": "- 它提供了Android平台的API接口,允许开发者使用Java语言进行编程。 2. **API级别(API Levels)** - Android系统有不同的版本,每个版本对应一个API级别,例如",
+      "summary": "- 它提供了Android平台的API接口,允许开发者使用Java语言进行编程。 2. **API级别(API Levels)** - Android系统有不同的版本,每个版本对应一个API级别,例如API Level 29对应的是Android 10。 - 开发者需要... android api15 4.1 浏览:97 5星·资源好评率100% Android API 15,对应的是Android 4.1(Jelly Bean)系统版本,这是一个重要的里程碑,因为它引入了许多性能改进和用户体验优化。Android 4.1不仅提升了系统的流畅度,还增强了应用程序的功能和开发者工具。 1. **... Android API中文文档 浏览:36 4星·用户满意度95% Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android Android API 中文文档 中文文档Android API ... Android API中文文档 v2017.zip 浏览:51 Android官方API文档完整中文版是一款官方推出的全中文完整API,Android API是一套可供调用的系统接口,在需要使用的时候必备一套Android官方中文API文档。 Android API中文文档基本简介 API(Application ... Android 4.0.3 sdk API15 浏览:26 5星·资源好评率100% **Android 4.0.3 SDK API 15详解** Android 4.0.3,也被称为Ice Cream Sandwich (ICS),是Google推出的一个重要的And",
+      "date_published": "2014-09-28T19:36:11+08:00",
+      "site_name": "CSDN文库"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/impish0/article/details/133932933",
+      "title": "安卓版本api代号 Android 系统版本与Sdk版本对应表(更新时间:2023.02.14)",
+      "snippet": "Android 14 SDK API level 34\nAndroid 13 SDK API level 33\nAndroid 12L SDK API level 32\nAndroid 12 SDK ",
+      "summary": "Android 14 SDK API level 34\nAndroid 13 SDK API level 33\nAndroid 12L SDK API level 32\nAndroid 12 SDK API level 31\nAndroid 11 SDK API level 30\nAndroid 10 SDK API level 29\nAndroid 9 SDK API level 28\nAndroid 8.1 SDK API level 27\nAndroid 8.0 SDK API level 26\nAndroid 7.1.1 SDK API level 25\nAndroid 7.0 SDK API level 24\nAndroid 6.0 SDK API level 23\nAndroid 5.1 SDK API level 22\nAndroid 5.0 SDK API level 21\nAndroid 4.4w SDK API level 20\nAndroid 4.4 SDK API level 19\nAndroid 4.3 SDK API level 18\nAndroid 4.2 SDK API level 17\nAndroid 4.1 SDK API level 16\nAndroid 4.0.3 SDK API level 15\nAndroid 4.0 SDK API level 14\nAndroid 3.2 SDK API level 13\nAndroid 3.1 SDK API level 12\nAndroid 3.0 SDK API level 11\nAndroid 2.3.3 SDK API level 10\nAndroid 2.3 SDK API level 9\nAndroid 2.2 SDK API level 8\nAndroid 2.1 SDK API",
+      "date_published": "2023-10-20T03:13:44+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/u010207898/article/details/145474715",
+      "title": "android 适配 api 35(android 15) 遇到的问题",
+      "snippet": "首先升级 targetSdkVersion 和 compileSdkVersion 到 35,升级后发生的报错\n一、\n解决方案 : 升级 gradle 和 gradle 插件版本\ncom.androi",
+      "summary": "首先升级 targetSdkVersion 和 compileSdkVersion 到 35,升级后发生的报错\n一、\n解决方案 : 升级 gradle 和 gradle 插件版本\ncom.android.tools.build:gradle -> 8.3.0-alpha02\ngradle-wrapper.properties : distributionUrl -> gradle-8.6-bin.zip\nhttps\\://services.gradle.org/distributions/gradle-8.6-bin.zip\n二、The project is using an incompatible version (AGP 8.3.0-alpha02) of the Android Gradle plugin. Latest supported version is AGP 7.3.1 See Android Studio & AGP compatibility options.\n解决方案:升级as 解决报错 ,根据官网要求as升级到可兼容的AGP 版本\nhttps://developer.android.com/studio/releases?hl=zh-cn#android_gradle_plugin_and_a",
+      "date_published": "2025-02-06T08:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://www.php.cn/faq/1285434.html",
+      "title": "Android面试题之说说Android 15(API 35)的适配要点?看看DeepSeek怎么回答-手机软件-PHP中文网",
+      "snippet": "发布: 2025-04-22 11:40:15 一、Android 15(API 35)适配要点 强制行为变更 最低可安装TargetSDK提升至24 :所有应用必须将targetSdkVersi",
+      "summary": "发布: 2025-04-22 11:40:15 一、Android 15(API 35)适配要点 强制行为变更 最低可安装TargetSDK提升至24 :所有应用必须将targetSdkVersion设为≥24,否则无法安装。恶意软件常利用低API绕过权限模型,此变更增强安全防护。适配建议:检查项目配置,确保满足要求。若需测试旧版本应用,可使用ADB命令--bypass-low-target-sdk-block绕过限制。 PendingIntent在应用停止时被取消 :当应用被强制停止(force-stop)时,系统会清除其所有PendingIntent,导致定时任务或通知失效。适配建议:结合ApplicationStartInfo.wasForceStopped()判断状态并重新注册。 音频播放资源限制变更 :当系统资源不足时,使用direct或offload模式的AudioTrack可能被终止。适配建议:音频类应用需优化资源请求逻辑,处理异常场景。 新功能与API 16KB内存页面支持 :提升内存性能(应用启动速度、功耗优化),但需适配SO库。适配建议:检查应用是否含SO库,使用AGP 8.3+构建未压缩共享库,并在模拟器中测试16KB环境。 预测性返回动画默认开启 :移除开发者选项开关,系统默认显示返回主屏幕、跨任务等动画。适配建议:迁移至OnBackInvokedCallback,停止使用旧的OnBackPressed,并确保Fragment转换兼容。 媒体处理前台服务类型 :新增mediaProcessing前台服务类型,用于转码等耗时操作,但限制24小时内最多运行6小时。 隐私与安全 私密空间(Private Space) :基于多用户机制实现,支持隐藏应用和数据。适配建议:注意跨用户数据共享需通过系统组件(如照片选择器)。 健康数据权限细化 :健康类应用需",
+      "date_published": "2025-04-22T11:40:15+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 6,
+      "url": "https://download.csdn.net/download/ccwwff/4202236",
+      "title": "androidsdkapi15资源-CSDN文库 资源-CSDN文库",
+      "snippet": "5星 · 超过95%的资源 需积分: 50 189 浏览量 2012-04-05 21:54:56 上传 android-15 SDK 浏览:27 4星·用户满意度95% ",
+      "summary": "5星 · 超过95%的资源 需积分: 50 189 浏览量 2012-04-05 21:54:56 上传 android-15 SDK 浏览:27 4星·用户满意度95% 安卓15的SDK。需要4.0 SDK的安卓工程狮们可以在这里下载 Android 4.0.3 sdk API15 浏览:158 5星·资源好评率100% 解压后放入sdk\\platforms\\ 文件夹下即可 Android 4.0.3 sdk API15 Android API 中文(15) —— GridView 浏览:172 5星·资源好评率100% Android2.2 r1 API 中文文档,注意这里只有ViewStub的,请关注http://over140.cnblogs.com/的更新。期待大家一起参与!我的邮箱over140@gmail.com。 android-15.zip 浏览:126 用于安卓的软件开发工具包sdk中的platforms目录下的安卓系统包,(以下文字为描述凑字数)电脑编程手机动画UI, android api15 4.1 浏览:28 5星·资源好评率100% android api15 4.1 没什么可以说的 Android SDK (SDK Platforms)-android-15.zip 浏览:9 Android SDK (SDK Platforms)-android-15.zip android sdk文件管理工具 浏览:63 5星·资源好评率100% 随着Android sdk版本的增加,Android sdk文档也越来越大,很多时候我们希望将不同版本的Android sdk进行分类,例如导出api 21版本、Android build tool,或者删除不需要的Android sdk版本,该程序通过java swing界面的形式轻",
+      "date_published": "2012-04-05T10:47:21+08:00",
+      "site_name": "CSDN文库"
+    },
+    {
+      "index": 7,
+      "url": "http://wenwen.sogou.com/z/q524845629.htm",
+      "title": "android 中 API level 指的是什么??什么意思?这个等级表示的",
+      "snippet": "版本号 1.5 的为3 2.2 的为 8 Android 3.0 11 Android 2.3.3 10 Android 2.3 9 Android 2.2 8 Android 2.1 7 Andro",
+      "summary": "版本号 1.5 的为3 2.2 的为 8 Android 3.0 11 Android 2.3.3 10 Android 2.3 9 Android 2.2 8 Android 2.1 7 Android 2.0.1 6 Android 2.0 5 Android 1.6 4 Android 1.5 3 Android 1.1 2 Android 1.0 1",
+      "date_published": "2014-03-02T06:31:11+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 8,
+      "url": "https://harmonyosdev.csdn.net/67fce104c7c7e505d3456977.html",
+      "title": "Android SDK API 15 各安装包下载地址_俱会一处-HarmonyOS开发者社区",
+      "snippet": "可用迅雷下载:\nhttp://dl.google.com/android/repository/android-15_r05.zip\nhttp://dl.google.com/android/repo",
+      "summary": "可用迅雷下载:\nhttp://dl.google.com/android/repository/android-15_r05.zip\nhttp://dl.google.com/android/repository/samples-15_r02.zip\nhttp://dl.google.com/android/repository/android-15_r05.zip\nhttp://dl.google.com/android/repository/google_apis-15_r03.zip\nhttp://dl.google.com/android/repository/sys-img/android/sysimg_armv7a-15_r03.zip\nhttp://dl.google.com/android/repository/sys-img/android/sysimg_x86-15_r02.zip\nhttp://dl.google.com/android/repository/sys-img/android/sysimg_mips-15_r01.zip",
+      "date_published": "2015-09-30T15:36:12+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/itTalmud/article/details/97761650",
+      "title": "Android API Level对应Android版本一览表_androib api level最初android版本-CSDN博客",
+      "snippet": "Android\nAPI\nLevel对应Android版本一览表\n最新推荐文章于\n2025-05-21\n11:50:57\n发布",
+      "summary": "Android\nAPI\nLevel对应Android版本一览表\n最新推荐文章于\n2025-05-21\n11:50:57\n发布",
+      "date_published": "2019-07-30T10:58:03+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://testerhome.com/topics/9631",
+      "title": "Android API 兼容性指南 · 测试之家",
+      "snippet": "Android\nAPI\nLevels\n在本文中\nAPI\n的级别是什么?\n在\nAndroid\n中使用\nAPI\n级别\n开发者需要考虑的内容\n应用程序的向前兼容性\n应用程序的向后兼容性\n平台版本和\nAPI\n",
+      "summary": "Android\nAPI\nLevels\n在本文中\nAPI\n的级别是什么?\n在\nAndroid\n中使用\nAPI\n级别\n开发者需要考虑的内容\n应用程序的向前兼容性\n应用程序的向后兼容性\n平台版本和\nAPI\n级别的选择\n声明最低\nAPI\n级别\n针对高版本的\nAPI\n级别测试\n使用临时的\nAPI\n级别\n通过\nAPI\n级别进行文档内容过滤\n参见\nmanifest\nelement\n当你开发你的\nAndroid\n应用程序时,了解该平台\nAPI\n变更管理的基本方法和概念是很有帮助的。同样的,知道\nAPI\n级别标识以及该标识如何保障你的应用与实际硬件设备相兼容对于开发及后续的发布、维护都是有益的。\n本节内容告诉你\nAPI\n级别的知识,以及它如何影响你开发和使用的应用。\n关于如何使用\n“以\nAPI\n级别进行过滤”\n来使用\nAPI\n参考手册,从本文末尾的文档过滤\n(Filtering\nthe\ndocumentation)\n中可以得到更多信息。\nAPI\n级别是什么?(What\nis\nAPI\nLevel?)\nAPI\n级别是一个整数值,它唯一标识了一个具体版本的\nAndroid\n平台,及其框架的\nAPI\n的版本。\nAndroid\n平台提供了一套框架\nAPI,使得应用程序可以与系统底层进行交互。该框架\nAPI\n由以下模块组成:\n一组核心的包和类\n清单\n(manifest)\n文件的\nXML\n元素和属性声明\n资源文件的\nXML\n元素和属性声明及访问形式\n各类意图\n(Intents)\n应用程序可以请求的各类授权,以及系统中包含的授权执行\n每个\nAndroid\n平台的后续版本会包括它提供的更新的\nAndroid\n应用程序框架的\nAPI。\n该框架的\nAPI\n的更新设计,使高版本的\nAPI\n与早期版本兼容。也就是说,在新版本\nAPI\n中大多数都是新增功能,和引进新的或替代的功能。作为\nAPI\n的部分升级,老的替换的",
+      "date_published": "2026-10-23T23:33:46+08:00",
+      "site_name": "测试之家"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/An0217313/article/details/125214557",
+      "title": "Android版本与API Level (SDK版本) 对应关系_android版本和api level对应关系-CSDN博客",
+      "snippet": "Android版本与API\nLevel\n(SDK版本)\n对应关系\n平台版本API\n级别VERSION_CODEAndroid\n1232S_V2Android\n1231SAndroid\n1130RAnd",
+      "summary": "Android版本与API\nLevel\n(SDK版本)\n对应关系\n平台版本API\n级别VERSION_CODEAndroid\n1232S_V2Android\n1231SAndroid\n1130RAndroid\n1029QAndroid\n928PieAndroid\n8.127OreoAndroid\n826OreoAndroid\n7.125NougatAndroid\n7.024NougatAndroid\n6.023MarshmallowAndroid\n5.122LOLLIPOP_MR1Android\n5.021LOLLIPOPAndroid\n4.4W20KITKAT_WATCHAndroid\n4.419KITKATAndroid\n4.318JELLY_BEAN_MR2Android\n4.2、4.2.217JELLY_BEAN_MR1Android\n4.1、4.1.116JELLY_BEANAndroid\n4.0.3、4.0.415ICE_CREAM_SANDWICH_MR1Android\n4.0、4.0.1、4.0.214ICE_CREAM_SANDWICHAndroid\n3.213HONEYCOMB_MR2Android\n3.1.x12HONEYCOMB_MR1Android\n3.0.x11HONEYCOMBAndroid\n2.3.3、2.3.410GINGERBREAD_MR1Android\n2.3、2.3.1、2.3.29GINGERBREADAndroid\n2.2.x8FROYOAndroid\n2.1.x7ECLAIR_MR1Android\n2.0.16ECLAIR_0_1Android\n2.05ECLAIRAndroid\n1.64DONUTAndroid\n1.53CUPCAKEAndroid\n1.12BASE_1_1Android\n1.01BASE",
+      "date_published": "2022-06-10T08:07:13+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://www.cnblogs.com/shichq/p/archive/2025/09/07",
+      "title": "2025 年 9月 7 日 随笔档案 - 骑着母猪去打猎 - 博客园",
+      "snippet": "摘要:\nAPI\nLevel\nAPI\nLevel\n是\nAndroid\n系统为开发者定义的一个\nSDK\n版本号。每个\nAndroid\n系统版本都对应唯一一个\nAPI\nLevel,用于标识该版本包含的功能集",
+      "summary": "摘要:\nAPI\nLevel\nAPI\nLevel\n是\nAndroid\n系统为开发者定义的一个\nSDK\n版本号。每个\nAndroid\n系统版本都对应唯一一个\nAPI\nLevel,用于标识该版本包含的功能集。例如,Android\n5.0(Lollipop)对应的是\nAPI\nLevel\n21。\n开发者通过在\nbui\n阅读全文",
+      "date_published": "2025-09-07T21:57:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 13,
+      "url": "https://yjtzfywh.blog.csdn.net/article/details/149498784",
+      "title": "Android 版本与 API 级别对照速查表_安卓api等级对照表-CSDN博客",
+      "snippet": "很多开发者第一次打开\nAndroid\nStudio\n的「Project\nStructure」时,都会被\ncompileSdkVersion、minSdkVersion、targetSdkVersion",
+      "summary": "很多开发者第一次打开\nAndroid\nStudio\n的「Project\nStructure」时,都会被\ncompileSdkVersion、minSdkVersion、targetSdkVersion\n三个输入框搞得头大。\n更可怕的是,Google\n官方文档里一会儿说「Android\n14」,一会儿又说「API\n34」,到底谁对应谁?\n本文将用「一张表\n+\n一张图」彻底解决这个世纪难题,并告诉你:\n每个\nAndroid\n版本到底对应哪个\nAPI\nLevel如何根据\nGoogle\nPlay\n政策\n选择最合适的值常见踩坑与排查清单\n一、速查表:Android\n版本\n↔\nAPI\nLevel(2025\n最新)\nAndroid\n市场名称内部代号API\nLevelVERSION_CODE发布年份备注Android\n16Baklava36BAKLAVA2025开发者预览版Android\n15Vanilla\nIce\nCream35VANILLA_ICE_CREAM2024正式版Android\n14Upside\nDown\nCake34UPSIDE_DOWN_CAKE2023当前主流Android\n13Tiramisu33TIRAMISU2022Android\n12L\n/\n12.1S_V232S_V22022大屏优化Android\n12Snow\nCone31S2021Android\n11Red\nVelvet\nCake30R2020Android\n10Quince\nTart29Q2019Android\n9Pie28P2018Android\n8.1Oreo\nMR127O_MR12017Android\n8.0Oreo26O2017Android\n7.1Nougat\nMR125N_MR12016Android\n7.0Nougat24N2016Android\n6.0Marshmallow23M2015",
+      "date_published": "2025-07-21T10:08:57+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://juejin.cn/post/7632479254718677043",
+      "title": "Android 15 适配完全指南:Edge-to-Edge 与 16KB 页面适配Android 15 适配完全指南: - 掘金",
+      "snippet": "Android\n15\n适配完全指南:Edge-to-Edge\n与\n16KB\n页面适配\nAndroid\n15(API\n35)已于\n2024\n年底发布,Google\nPlay\n要求:2025\n年\n8\n月起",
+      "summary": "Android\n15\n适配完全指南:Edge-to-Edge\n与\n16KB\n页面适配\nAndroid\n15(API\n35)已于\n2024\n年底发布,Google\nPlay\n要求:2025\n年\n8\n月起新上架应用、11\n月起在架应用更新都必须完成\nAndroid\n15\n适配。本文系统梳理\nAndroid\n15\n的核心变更及适配方案,帮助开发者快速完成升级。\n一、适配前置准备\n在开始适配前,需要先完成以下环境升级,避免后续出现兼容性问题:\n项目要求说明targetSdkVersion35针对\nAndroid\n15compileSdkVersion35编译时获取最新\nAPIAndroid\nStudioKoala\nFeature\nDrop\n2024.1.2+支持\nAndroid\n15\n特性AGP(Gradle\nPlugin)8.3.0+,推荐\n8.5.1+支持\n16KB\n页面适配\nGradle\n配置示例:\n//\napp/build.gradle\nandroid\n{\ncompileSdk\n35\ndefaultConfig\n{\ntargetSdk\n35\n//\n...\n}\n}\n//\n项目根目录\ngradle-wrapper.properties\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-8.9-bin.zip\n二、全量影响(所有应用都会受影响)\n以下变更对所有运行在\nAndroid\n15\n设备上的应用生效,无论\ntargetSdk\n是否为\n35。\n2.1\n最低可安装\ntargetSdk\n要求提升\n变更说明:\nAndroid\n15\n要求应用的\ntargetSdkVersion\n最低为\n24(Android\n7.0),低于此值的应用将无法安装。\n适配建议:\n检查应用的\ntargetSdkVersion,",
+      "date_published": "2026-04-26T00:00:00+08:00",
+      "site_name": "掘金"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://developer.android.google.cn/about/versions/15/features?authuser=9&hl=zh-cn",
+      "title": "功能和 API 概览 Android Developers",
+      "snippet": "Android 15 面向开发者引入了一些出色的功能和 API。以下部分总结了这些功能,可帮助您开始使用相关 API。 如需查看添加、修改和移除的 API 的详细列表,请参阅API 差异报告。如需详细了解添加的 API,请访问Android API 参考文档。对于 Android 15,请查找在 API 级别 35 中添加的 API。",
+      "summary": null,
+      "date": "2024-12-05",
+      "site": "google.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://download.csdn.net/download/qq496380369/7984639",
+      "title": "最好的用的androidapi15资源-CSDN文库",
+      "snippet": "- 它提供了Android平台的API接口,允许开发者使用Java语言进行编程。 2. **API级别(API Levels)** - Android系统有不同的版本,每个版本对应一个API级别,例如API Level 29对应的是Android 10。 - 开发者需要... android api15 4.1 浏览:97 5星·资源好评率100% Android API 15,对应的是Android 4.1(Jelly Bean)系统版本,这是一个重要的里程碑,因为它引入了许多性能改进和用户体验优化。Android 4.1不仅提升了系统的流畅度,还增强了应用程序的功能和开发者工具。 1. **... Android API中文文档 浏览:36 4星·用户满意度95% Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android API 中文文档 Android Android API 中文文档 中文文档Android API ... Android API中文文档 v2017.zip 浏览:51 Android官方API文档完整中文版是一款官方推出的全中文完整API,Android API是一套可供调用的系统接口,在需要使用",
+      "summary": null,
+      "date": "2014-09-28",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/impish0/article/details/133932933",
+      "title": "安卓版本api代号 Android 系统版本与Sdk版本对应表(更新时间:2023.02.14)",
+      "snippet": "Android 14 SDK API level 34 Android 13 SDK API level 33 Android 12L SDK API level 32 Android 12 SDK API level 31 Android 11 SDK API level 30 Android 10 SDK API level 29 Android 9 SDK API level 28 Android 8.1 SDK API level 27 Android 8.0 SDK API level 26 Android 7.1.1 SDK API level 25 Android 7.0 SDK API level 24 Android 6.0 SDK API level 23 Android 5.1 SDK API level 22 Android 5.0 SDK API level 21 Android 4.4w SDK API level 20 Android 4.4 SDK API level 19 Android 4.3 SDK API level 18 Android 4.2 SDK API level 17 Android 4.1 SDK API level 16 Android 4.0.3 SDK API level 15 Android 4.0 SDK API le",
+      "summary": null,
+      "date": "2023-10-20",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/u010207898/article/details/145474715",
+      "title": "android 适配 api 35(android 15) 遇到的问题",
+      "snippet": "首先升级 targetSdkVersion 和 compileSdkVersion 到 35,升级后发生的报错 一、 解决方案 : 升级 gradle 和 gradle 插件版本 com.android.tools.build:gradle -> 8.3.0-alpha02 gradle-wrapper.properties : distributionUrl -> gradle-8.6-bin.zip https\\://services.gradle.org/distributions/gradle-8.6-bin.zip 二、The project is using an incompatible version (AGP 8.3.0-alpha02) of the Android Gradle plugin. Latest supported version is AGP 7.3.1 See Android Studio & AGP compatibility options. 解决方案:升级as 解决报错 ,根据官网要求as升级到可兼容的AGP 版本 https://developer.android.com/studio/releases?hl=zh-cn#android_gradle_plugin_and_a",
+      "summary": null,
+      "date": "2025-02-06",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://www.php.cn/faq/1285434.html",
+      "title": "Android面试题之说说Android 15(API 35)的适配要点?看看DeepSeek怎么回答-手机软件-PHP中文网",
+      "snippet": "发布: 2025-04-22 11:40:15 一、Android 15(API 35)适配要点 强制行为变更 最低可安装TargetSDK提升至24 :所有应用必须将targetSdkVersion设为≥24,否则无法安装。恶意软件常利用低API绕过权限模型,此变更增强安全防护。适配建议:检查项目配置,确保满足要求。若需测试旧版本应用,可使用ADB命令--bypass-low-target-sdk-block绕过限制。 PendingIntent在应用停止时被取消 :当应用被强制停止(force-stop)时,系统会清除其所有PendingIntent,导致定时任务或通知失效。适配建议:结合ApplicationStartInfo.wasForceStopped()判断状态并重新注册。 音频播放资源限制变更 :当系统资源不足时,使用direct或offload模式的AudioTrack可能被终止。适配建议:音频类应用需优化资源请求逻辑,处理异常场景。 新功能与API 16KB内存页面支持 :提升内存性能(应用启动速度、功耗优化),但需适配SO库。适配建议:检查应用是否含SO库,使用AGP 8.3+构建未压缩共享库,并在模拟器中测试16KB环境。 预测性返回动画默认开启 :移除开发者选项开关,系统默认显示返回主屏幕、跨任务等动画。适配建议:迁移至OnBackInvokedCal",
+      "summary": null,
+      "date": "2025-04-22",
+      "site": "php.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://download.csdn.net/download/ccwwff/4202236",
+      "title": "androidsdkapi15资源-CSDN文库 资源-CSDN文库",
+      "snippet": "5星 · 超过95%的资源 需积分: 50 189 浏览量 2012-04-05 21:54:56 上传 android-15 SDK 浏览:27 4星·用户满意度95% 安卓15的SDK。需要4.0 SDK的安卓工程狮们可以在这里下载 Android 4.0.3 sdk API15 浏览:158 5星·资源好评率100% 解压后放入sdk\\platforms\\ 文件夹下即可 Android 4.0.3 sdk API15 Android API 中文(15) —— GridView 浏览:172 5星·资源好评率100% Android2.2 r1 API 中文文档,注意这里只有ViewStub的,请关注http://over140.cnblogs.com/的更新。期待大家一起参与!我的邮箱over140@gmail.com。 android-15.zip 浏览:126 用于安卓的软件开发工具包sdk中的platforms目录下的安卓系统包,(以下文字为描述凑字数)电脑编程手机动画UI, android api15 4.1 浏览:28 5星·资源好评率100% android api15 4.1 没什么可以说的 Android SDK (SDK Platforms)-android-15.zip 浏览:9 Android SDK (SDK Platfo",
+      "summary": null,
+      "date": "2012-04-05",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "http://wenwen.sogou.com/z/q524845629.htm",
+      "title": "android 中 API level 指的是什么??什么意思?这个等级表示的",
+      "snippet": "版本号 1.5 的为3 2.2 的为 8 Android 3.0 11 Android 2.3.3 10 Android 2.3 9 Android 2.2 8 Android 2.1 7 Android 2.0.1 6 Android 2.0 5 Android 1.6 4 Android 1.5 3 Android 1.1 2 Android 1.0 1",
+      "summary": null,
+      "date": "2014-03-02",
+      "site": "sogou.com"
+    },
+    {
+      "index": 8,
+      "url": "https://harmonyosdev.csdn.net/67fce104c7c7e505d3456977.html",
+      "title": "Android SDK API 15 各安装包下载地址_俱会一处-HarmonyOS开发者社区",
+      "snippet": "可用迅雷下载: http://dl.google.com/android/repository/android-15_r05.zip http://dl.google.com/android/repository/samples-15_r02.zip http://dl.google.com/android/repository/android-15_r05.zip http://dl.google.com/android/repository/google_apis-15_r03.zip http://dl.google.com/android/repository/sys-img/android/sysimg_armv7a-15_r03.zip http://dl.google.com/android/repository/sys-img/android/sysimg_x86-15_r02.zip http://dl.google.com/android/repository/sys-img/android/sysimg_mips-15_r01.zip",
+      "summary": null,
+      "date": "2015-09-30",
+      "site": "csdn.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/itTalmud/article/details/97761650",
+      "title": "Android API Level对应Android版本一览表_androib api level最初android版本-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://testerhome.com/topics/9631",
+      "title": "Android API 兼容性指南 · 测试之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/An0217313/article/details/125214557",
+      "title": "Android版本与API Level (SDK版本) 对应关系_android版本和api level对应关系-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.cnblogs.com/shichq/p/archive/2025/09/07",
+      "title": "2025 年 9月 7 日 随笔档案 - 骑着母猪去打猎 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://yjtzfywh.blog.csdn.net/article/details/149498784",
+      "title": "Android 版本与 API 级别对照速查表_安卓api等级对照表-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://juejin.cn/post/7632479254718677043",
+      "title": "Android 15 适配完全指南:Edge-to-Edge 与 16KB 页面适配Android 15 适配完全指南: - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "snapshot_id": "S-372A790C",
+  "query": "Android 平台稳定性 修订版 2024年6月 2025年3月 稳定版发布",
+  "clean_query": "Android 平台稳定性 修订版 2024年6月 2025年3月 稳定版发布",
+  "captured_at": "2026-11-24T08:42:54Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://github.com/NixOS/nixpkgs/pull/321822",
+      "title": "android-studio: stable 2023.3.1.19 - 2024.1.1.11, beta: 2023.3.1.17 - 2024.1.1.10, canary, dev: 2024.1.1.4 - 2024.1",
+      "snippet": "Solutions Resources Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use ",
+      "summary": "Solutions Resources Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use saved searches to filter your results more quickly Cancel Create saved search You signed in with",
+      "date_published": "2024-06-22T19:48:00+08:00",
+      "site_name": "GitHub"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/csdddn/article/details/157994385",
+      "title": "最新正式版:Android 16_android16发布时间-CSDN博客",
+      "snippet": "\n最新正式版:Android\n16\nAndroid\n16\n已于\n2025\n年\n6\n月\n11\n日正式发布,是当前的稳定大版本。\n发布节奏\n开发者预览版:2024\n年\n11\n月\n18\n日稳定版:2025",
+      "summary": "\n最新正式版:Android\n16\nAndroid\n16\n已于\n2025\n年\n6\n月\n11\n日正式发布,是当前的稳定大版本。\n发布节奏\n开发者预览版:2024\n年\n11\n月\n18\n日稳定版:2025\n年\n6\n月\n11\n日,首发于\nPixel\n6\n及更新机型。后续更新:2025\n年\nQ3、Q4\n分别推出\nQPR1\n和\nQPR2\n功能更新,并于\n12\n月推送\nQPR2\n稳定版,带来性能提升和\nEmoji\n设计调整。\n核心新特性\n桌面模式:连接外接显示器后,呈现类似\nPC\n的完整桌面体验,支持任务栏、窗口化及拖拽操作。通知与\nAI:引入“通知冷却”防骚扰,并新增\nAI\n通知摘要、Live\nUpdates\n实时通知及\nApp\nFunctions\nAPI,提升效率。安全与隐私:新增“身份检查”防盗、Intrusion\nLogging\n入侵检测、“高级防护”一键开关、锁屏隐藏验证码、通话限制敏感权限等。交互与功能:支持双指敲屏熄屏、优化快速设置、电源键双击打开\nGoogle\nWallet、强制通知分组等。连接与健康:为\nPixel\n9\n及后续机型引入\nLE\n音频,并支持显示电池健康信息。\n\n未来发布节奏\n\n下一代:Android\n17\n前瞻\nAndroid\n17\n的内部代号为\n“Cinnamon\nBun”(肉桂卷),预计于\n2026\n年\n6\n月左右正式发布。\n\n如何检查与升级\n确认当前版本:前往「设置」>「关于手机」>「Android\n版本」。检查更新:在「系统更新」中手动检查。Pixel\n设备通常能最快收到更新。厂商机型:各手机品牌(如小米、三星、一加等)的推送时间会有所不同,请关注官方公告。",
+      "date_published": "2026-02-12T10:40:30+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 3,
+      "url": "https://help.jianguoyun.com/?tag=android",
+      "title": "坚果云帮助中心",
+      "snippet": "之前没来得及对Android客户端的更新进行记录,给各位造成了不便敬请谅解,16年之后的Android移动端功能更新会在本文中显示。\n2024年12月6日更新4.26.5\n修复了若干已知问题并做了细节",
+      "summary": "之前没来得及对Android客户端的更新进行记录,给各位造成了不便敬请谅解,16年之后的Android移动端功能更新会在本文中显示。\n2024年12月6日更新4.26.5\n修复了若干已知问题并做了细节优化\n2024年11月25日更新4.26.4\n修复了若干已知问题并做了细节优化\n2024年9月29日更新4.26.3\n修复了若干已知问题并做了细节优化\n2024年8月20日更新4.26.2\n修复了若干已知问题并做了细节优化\n2024年5月16日更新4.26.1\n修复了若干已知问题并做了细节优化\n2024年3月8日更新4.26.0\n修复了若干已知问题并做了细节优化\n2024年2月7日更新4.25.9\n修复了若干已知问题并做了细节优化\n2023年12月22日更新4.25.8\n修复了若干已知问题并做了细节优化\n2023年12月7日更新4.25.7\n修复了若干已知问题并做了细节优化\n2023年11月20日更新4.25.6\n修复了若干已知问题并做了细节优化\n2023年11月10日更新4.25.5\n修复了若干已知问题并做了细节优化\n2023年10月26日更新4.25.4\n修复了若干已知问题并做了细节优化\n2023年8月25日更新4.25.2\n修复了若干已知问题并做了细节优化\n2023年8月15日更新4.25.1\n修复了若干已知问题并做了细节优化\n2023年7月4日更新4.25.0\n修复了若干已知问题并做了细节优化\n2023年4月21日更新4.24.5\n修复了若干已知问题并做了细节优化\n2023年3月18日更新4.24.4\n修复了若干已知问题并做了细节优化\n2023年2月4日更新4.24.3\n团队版用户增加工作台入口 修复了若干已知问题并做了细节优化\n2022年11月10日更新4.24.2\n修复了若干已知问题并做了细节优化\n2022年10月10日更新4.24.1\n修复了若干已知问题并做了细节",
+      "date_published": "2024-12-06T08:00:00+08:00",
+      "site_name": "坚果云官网"
+    },
+    {
+      "index": 4,
+      "url": "https://help.jianguoyun.com/?p=2400",
+      "title": "坚果云Android移动端更新日志 | 坚果云帮助中心",
+      "snippet": "之前没来得及对Android客户端的更新进行记录,给各位造成了不便敬请谅解,16年之后的Android移动端功能更新会在本文中显示。\n2025年3月27日更新4.26.6\n修复了若干已知问题并做了细节",
+      "summary": "之前没来得及对Android客户端的更新进行记录,给各位造成了不便敬请谅解,16年之后的Android移动端功能更新会在本文中显示。\n2025年3月27日更新4.26.6\n修复了若干已知问题并做了细节优化\n2024年12月6日更新4.26.5\n修复了若干已知问题并做了细节优化\n2024年11月25日更新4.26.4\n修复了若干已知问题并做了细节优化\n2024年9月29日更新4.26.3\n修复了若干已知问题并做了细节优化\n2024年8月20日更新4.26.2\n修复了若干已知问题并做了细节优化\n2024年5月16日更新4.26.1\n修复了若干已知问题并做了细节优化\n2024年3月8日更新4.26.0\n修复了若干已知问题并做了细节优化\n2024年2月7日更新4.25.9\n修复了若干已知问题并做了细节优化\n2023年12月22日更新4.25.8\n修复了若干已知问题并做了细节优化\n2023年12月7日更新4.25.7\n修复了若干已知问题并做了细节优化\n2023年11月20日更新4.25.6\n修复了若干已知问题并做了细节优化\n2023年11月10日更新4.25.5\n修复了若干已知问题并做了细节优化\n2023年10月26日更新4.25.4\n修复了若干已知问题并做了细节优化\n2023年8月25日更新4.25.2\n修复了若干已知问题并做了细节优化\n2023年8月15日更新4.25.1\n修复了若干已知问题并做了细节优化\n2023年7月4日更新4.25.0\n修复了若干已知问题并做了细节优化\n2023年4月21日更新4.24.5\n修复了若干已知问题并做了细节优化\n2023年3月18日更新4.24.4\n修复了若干已知问题并做了细节优化\n2023年2月4日更新4.24.3\n团队版用户增加工作台入口\n修复了若干已知问题并做了细节优化\n2022年11月10日更新4.24.2\n修复了若干已知问题并做了细节",
+      "date_published": "2024-11-25T00:00:00+08:00",
+      "site_name": "坚果云官网"
+    },
+    {
+      "index": 5,
+      "url": "https://developer.android.google.cn/jetpack/androidx/versions",
+      "title": "AndroidX 版本  Jetpack  Android Developers",
+      "snippet": "Maven 组ID 最近更新时间 稳定版 候选版 Beta 版 Alpha 版 activity 2025 年1月15 日 1.9.3 - - - ads 2023 年3月8日",
+      "summary": "Maven 组ID 最近更新时间 稳定版 候选版 Beta 版 Alpha 版 activity 2025 年1月15 日 1.9.3 - - - ads 2023 年3月8日",
+      "date_published": "2025-01-29T03:20:36+08:00",
+      "site_name": "Android Developers"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7426550790883492392/",
+      "title": "Android 15 稳定版更新推送至 Beta 4.2 的Pixel 设备 - 今日头条",
+      "snippet": "#头条创作挑战赛#快速导读谷歌近期为安卓 15 Beta 4.2 用户推出了更新,包含2024年8月的安全补丁。这一版本最初于八月中旬发布,作为安卓 15季度平台版本1(QPR1)的前期更新,预计正式",
+      "summary": "#头条创作挑战赛#快速导读谷歌近期为安卓 15 Beta 4.2 用户推出了更新,包含2024年8月的安全补丁。这一版本最初于八月中旬发布,作为安卓 15季度平台版本1(QPR1)的前期更新,预计正式版本将于2024年12月发布。",
+      "date_published": "2024-10-17T09:30:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://m.liqucn.com/os/android/rj/380352-history-1.wml",
+      "title": "115",
+      "snippet": "安卓版本: 35.1.0\n2025-01-13  热度:\n11535.1.0 更新说明\n1.修复若干已知问题,产品性能更稳定。\n更多 历史版本\nAPK 35.0.0\n115 2025-01-06 11",
+      "summary": "安卓版本: 35.1.0\n2025-01-13  热度:\n11535.1.0 更新说明\n1.修复若干已知问题,产品性能更稳定。\n更多 历史版本\nAPK 35.0.0\n115 2025-01-06 117MB ...\nAPK 33.1.0\n115 2024-12-30 117MB ...\nAPK 33.0.0\n115 2024-12-27 117MB ...\nAPK 32.3.8\n115 2024-12-05 117MB ...\nAPK 32.3.6\n115 2024-12-03 117MB ...\nAPK 32.3.5\n115 2024-12-02 117MB ...\nAPK 32.3.2\n115 2024-10-29 91.1MB ...\nAPK 32.3.1\n115 2024-09-02 90.9MB ...\nAPK 32.3.0\n115 2024-08-16 90.9MB ...",
+      "date_published": "2025-01-13T08:00:00+08:00",
+      "site_name": "历趣"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/0/852/851.htm",
+      "title": "谷歌确认 6 月发布安卓 16 稳定版 - IT之家",
+      "snippet": "IT之家\n5\n月\n14\n日消息,在今天召开的\nThe\nAndroid\nShow\n活动中,负责\nPixel\n和安卓系统\nUI\n的谷歌产品管理总监\nAllen\nHuang\n确认,安卓\n16\n稳定版将于\n6",
+      "summary": "IT之家\n5\n月\n14\n日消息,在今天召开的\nThe\nAndroid\nShow\n活动中,负责\nPixel\n和安卓系统\nUI\n的谷歌产品管理总监\nAllen\nHuang\n确认,安卓\n16\n稳定版将于\n6\n月发布。谷歌已确认\n5\n月\n20~21\n日举办\n2025\n年\nI/O\n开发者大会,可能会在本次活动中公布具体的发布日期IT之家援引博文介绍,基于此前泄露的信息,分析人士预测发布日为\n6\n月\n3\n日。Huang\n还表示\nMaterial\n3\nExpressive\n设计语言将率先在\nPixel\n设备上推出,但不会纳入安卓\n16\n的\n6\n月公共版本,意味着用户需耐心等待额外更新。广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "date_published": "2025-05-14T10:29:26+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://mobile.zol.com.cn/982/9827114.html",
+      "title": "安卓16稳定版6月发布_Google Pixel 6_手机新闻-中关村在线",
+      "snippet": "在今天举行的 The Android Show 活动中,谷歌负责 Pixel 和安卓系统 UI 的产品管理总监 Allen Huang 透露,安卓 16 稳定版计划于 6 月正式发布。此外,谷歌已宣布",
+      "summary": "在今天举行的 The Android Show 活动中,谷歌负责 Pixel 和安卓系统 UI 的产品管理总监 Allen Huang 透露,安卓 16 稳定版计划于 6 月正式发布。此外,谷歌已宣布将于 5 月20 日至 21 日召开 2025 年I/O 开发者大会,届时可能会公布安卓 16 具体的发布时间。根据此前曝光的信息,业内分析人士推测安卓 16 的发布时间可能定在 6 月3日。",
+      "date_published": "2025-05-14T10:41:40+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 10,
+      "url": "https://developers.google.cn/admob/android/rel-notes?authuser=0&hl=ml",
+      "title": "版本说明  Android  Google for Developers",
+      "snippet": "版本说明 版本 发布日期 备注 24.2.0 2025 年4月7日 修正了一些错误并提升了性能。 24.1.0 2025 年3月12 日 修正了一些错误并提升了性能。 play-service",
+      "summary": "版本说明 版本 发布日期 备注 24.2.0 2025 年4月7日 修正了一些错误并提升了性能。 24.1.0 2025 年3月12 日 修正了一些错误并提升了性能。 play-services-ads-lite 的发布节奏将会放缓,不会随此版本分发。如需了解详情,请参阅Lite SDK文档。 24.0.0 2025‐02‐24 此版本是一个主要版本更新,包含若干破坏性更改。如需详细了解如何迁移,请参阅迁移到 SDK v24。 破坏性更改: 将最低 Android API 级别提高到了 23。 移除了与 interscroller 广告格式相关的所有 API。 移除了已废弃的 AppOpenAd 屏幕方向 API。 移除了 SearchAdView 和 DynamicHeightSearchAdRequest 类。 将User Messaging Platform SDK 依赖项更新为 3.1.0 版。 对初始化和广告加载过程进行优化 现已正式发布,并默认处于启用状态。 添加了 MediationRewardedAdCallback.onUserEarnedReward() 并废弃了 MediationRewardedAdCallback.onUserEarnedReward(RewardItem) 。 中介适配器应更新以使用新方法。 从SDK 的清单文件中移除了 android.adservices.AD_SERVICES_CONFIG 属性标记,以防止配置 API 专属广告服务的应用发生合并冲突。 23.6.0 2024‐12‐03 废弃了与 interscroller 广告格式相关的所有 API。例如 AdSize.getCurrentOrientationInterscrollerAdSize() 。 23.5.0 2024 年10 月29 日 将23.4.",
+      "date_published": "2025-04-08T07:33:31+08:00",
+      "site_name": "IBM Developer"
+    },
+    {
+      "index": 11,
+      "url": "https://mobile.zol.com.cn/929/9297374_all.html",
+      "title": "谷歌确认 Android 16 稳定版将于明年春季推出(全文)_Google Pixel 6_手机新闻-中关村在线",
+      "snippet": "谷歌确认 Android 系统将于 2025 年4至6月间某个时间发布。为了加快进度,该公司已经推出了 Android 16 的第二个开发者预览版。这个版本在前几个月的首个开发者预览版的基础上进行了一",
+      "summary": "谷歌确认 Android 系统将于 2025 年4至6月间某个时间发布。为了加快进度,该公司已经推出了 Android 16 的第二个开发者预览版。这个版本在前几个月的首个开发者预览版的基础上进行了一些优化和增强。 据悉,Android 16 DP 2 适用于 Pixel 6 及更新设备以及 Pixel 平板电脑。此外,谷歌还宣布其 Android 16 Beta 测试计划将于 2025 年1月启动。 在本次更新中,Android 16 DP 2 引入了 hasArrSupport() 和getSuggestedFrameRate(int),这使得应用程序可以更容易地利用 ARR(自适应刷新率)技术。展望未来,谷歌计划在 2025 年第二季度发布一个主要 SDK 版本,并预计 Android 16 将在同年 3 月达到稳定状态。 参考文献:《The Second Developer Preview of Android 16》 谷歌(Google)pixel 6 像素智能手机 6.4英寸AMOLED屏 谷歌自研处理器 安卓12 黑色 促1:810029930567 256GB [经销商] 京东商城 [产品售价]¥5899元进入购买 02 Google Pixel 6详细参数",
+      "date_published": "2024-12-20T01:41:46+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 12,
+      "url": "https://developer.android.google.cn/jetpack/androidx/versions/stable-channel",
+      "title": "稳定版  Jetpack  Android Developers",
+      "snippet": "English Deutsch Español Español – América Latina Français Indonesia Italiano Polski Português – Bras",
+      "summary": "English Deutsch Español Español – América Latina Français Indonesia Italiano Polski Português – Brasil Tiếng Việt Türkçe 中文 – 简体 中文 – 繁體 日本語 AndroidX 库的每个版本在开发过程中都要经过四个发布阶段。本页面列出了已更新到新的稳定版的组件。如需查看特定组件在 2018 年1月之后的完整版本历史记录,请在左侧菜单中选择相应的组件。如需查看 2018 年之前的版本说明,请参阅归档部分。 如需查看每个组件的当前版本,请参阅版本页面。 适合在生产环境中使用的首个稳定版本 AndroidX 1.0.0 已于 2018 年9月21 日发布。 ConstraintLayout-Compose ConstraintLayout-Compose-Android ConstraintLayout-Core 版本 1.1.0 Graphics-Shapes Graphics-Shapes-Android Graphics-Shapes-Desktop 版本 1.0.0 Core-Performance Core-Performance-Play-Services Core-Performance-Testing 版本 1.0.0 本页面上的内容和代码示例受内容许可部分所述许可的限制。Java 和OpenJDK 是Oracle 和/或其关联公司的注册商标。 Follow Google Developers on WeChat Follow @AndroidDev on X Check out Android Developers on YouTube More Android Android Devices Documentation and Downlo",
+      "date_published": "2024-12-11T17:03:21+08:00",
+      "site_name": "Android Developers"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/859057022_122004016",
+      "title": "Android 16 Beta 2发布:界面优化多项问题修复,期待稳定性提升_测试_用户_版本",
+      "snippet": "在2月14日,Android 16 Beta 2的更新正式发布,引发了广大用户的关注。这一版本旨在解决前一版本(Beta 1)中的若干问题,主要修复了系统UI崩溃的关键漏洞,尤其是在webview中与",
+      "summary": "在2月14日,Android 16 Beta 2的更新正式发布,引发了广大用户的关注。这一版本旨在解决前一版本(Beta 1)中的若干问题,主要修复了系统UI崩溃的关键漏洞,尤其是在webview中与特定元素互动时的不稳定表现。此外,通话期间设备冻结和重启的情况也得到了显著改善。此外,Google Home应用在运行该测试版本的设备上偶尔崩溃的情况也已经被修复。 Android 16开发团队在发布Beta 2版本后,将继续开展兼容性测试,并重视Beta用户的反馈,以进一步推进Android 16的测试阶段。同时,他们会向SDK和其他库的开发者通报任何兼容性问题。 预计下个月Android 16 Beta 3将会发布,并标志着第一个平台稳定性目标的达成,届时最终API将会确定,意味着应用与系统之间的交互方式将更加稳定。而在之后的4月和5月,Beta 4和Beta 5将陆续推出,为最终版本的发布做进一步测试,Android 16的正式版预计将在5月或6月亮相。 值得一提的是,这次更新引入了显示区域偏好设置功能,让用户可以自定义测量等需求,同时部分图标也进行了视觉优化,呈现在圆圈内,并且新增了为文本添加黑色或白色轮廓的选项,旨在增强对比度,使屏幕内容更加易于阅读。对于期待更稳定和个性化体验的用户来说,这无疑是一个令人振奋的消息。",
+      "date_published": "2025-02-14T12:02:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 14,
+      "url": "https://source.android.google.cn/docs/security/bulletin/2024-06-01",
+      "title": "Android 安全公告 - 2024 年6月Android Open Source Project",
+      "snippet": "如果安全补丁级别是 2024-06-05 或更新,就意味着已解决本公告中所述的所有问题。如需了解如何查看设备的安全补丁级别,请参阅查看和更新 Android 版本。 Android 合作伙伴在本公告发",
+      "summary": "如果安全补丁级别是 2024-06-05 或更新,就意味着已解决本公告中所述的所有问题。如需了解如何查看设备的安全补丁级别,请参阅查看和更新 Android 版本。 Android 合作伙伴在本公告发布前至少一个月就已收到关于所有问题的通知。我们会在接下来的 48 小时内将针对这些问题的源代码补丁发布到 Android 开源项目 (AOSP) 仓库中。届时,我们将会修订本公告,将相关 AOSP",
+      "date_published": "2024-06-03T07:59:47+08:00",
+      "site_name": "Android 开放源代码项目 (AOSP)"
+    },
+    {
+      "index": 15,
+      "url": "https://m.163.com/dy/article/JQMUJHOM0553SRCA.html",
+      "title": "Google 发布 Android 16 Beta 3 更新，增强用户体验与安全保护",
+      "snippet": "Google 发布 Android 16 Beta 3 更新\n谷歌近期推出了 Android 16 Beta 3。根据谷歌的时间表,Android 16 的稳定版可能会在 5 月或 6 月发布,而 P",
+      "summary": "Google 发布 Android 16 Beta 3 更新\n谷歌近期推出了 Android 16 Beta 3。根据谷歌的时间表,Android 16 的稳定版可能会在 5 月或 6 月发布,而 Pixel 设备预计将在月底之前率先收到更新。在稳定版发布之前,谷歌可能会在 4 月推出一个额外的 beta 更新,以解决剩余的 bug。\nAndroid 16 Beta 3 新特性\n增强的 Bluetooth Auracast 支持\n现在支持标准化的 QR 代码,方便用户加入音频广播。 增强了与助听器设备的兼容性,提升了听力障碍用户的可访问性。\n轮廓文本支持\n针对视觉障碍用户,提供了轮廓文本的显示选项。\n本地网络保护\n允许用户更好地控制哪些应用可以访问本地网络设备。 这一功能预计将在未来的主要 Android 发布中成为标准。\n平台稳定性与设备更新\nAndroid 16 已达到平台稳定性,三星正在内部测试基于 Android 16 的自定义界面 One UI 8。然而,三星社区的管理员表示,公众 beta 版本可能不会很快发布。 有可能在完成 Android 15 基础的 One UI 7 的稳定发布后,三星直接跳过 One UI 7.1,推出 One UI 8.0。\n其他厂商动态\n关于其他 Android 智能手机制造商的 Android 16 基于自定义界面的信息仍然较少。目前,谷歌在 Android 16 Beta 3 上的进展标志着走向稳定和功能丰富的发布的良好开端。\nAndroid 16 Beta 3 的推出显示了谷歌在增强用户体验和安全性方面的持续努力。随着稳定版的临近,期待 Android 16 带来更多创新和改进。",
+      "date_published": "2025-03-15T23:13:03+08:00",
+      "site_name": "网易"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://github.com/NixOS/nixpkgs/pull/321822",
+      "title": "android-studio: stable 2023.3.1.19 - 2024.1.1.11, beta: 2023.3.1.17 - 2024.1.1.10, canary, dev: 2024.1.1.4 - 2024.1",
+      "snippet": "Solutions Resources Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use saved searches to filter your results more quickly Cancel Create saved search You signed in with",
+      "summary": null,
+      "date": "2024-06-22",
+      "site": "github.com"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/csdddn/article/details/157994385",
+      "title": "最新正式版:Android 16_android16发布时间-CSDN博客",
+      "snippet": " 最新正式版:Android 16 Android 16 已于 2025 年 6 月 11 日正式发布,是当前的稳定大版本。 发布节奏 开发者预览版:2024 年 11 月 18 日稳定版:2025 年 6 月 11 日,首发于 Pixel 6 及更新机型。后续更新:2025 年 Q3、Q4 分别推出 QPR1 和 QPR2 功能更新,并于 12 月推送 QPR2 稳定版,带来性能提升和 Emoji 设计调整。 核心新特性 桌面模式:连接外接显示器后,呈现类似 PC 的完整桌面体验,支持任务栏、窗口化及拖拽操作。通知与 AI:引入“通知冷却”防骚扰,并新增 AI 通知摘要、Live Updates 实时通知及 App Functions API,提升效率。安全与隐私:新增“身份检查”防盗、Intrusion Logging 入侵检测、“高级防护”一键开关、锁屏隐藏验证码、通话限制敏感权限等。交互与功能:支持双指敲屏熄屏、优化快速设置、电源键双击打开 Google Wallet、强制通知分组等。连接与健康:为 Pixel 9 及后续机型引入 LE 音频,并支持显示电池健康信息。  未来发布节奏  下一代:Android 17 前瞻 Android 17 的内部代号为 “Cinnamon Bun”(肉桂卷),预计于 2026 年 6 月左右正式发布。  如何检查与升级 确认当前",
+      "summary": null,
+      "date": "2026-02-12",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://help.jianguoyun.com/?tag=android",
+      "title": "坚果云帮助中心",
+      "snippet": "之前没来得及对Android客户端的更新进行记录,给各位造成了不便敬请谅解,16年之后的Android移动端功能更新会在本文中显示。 2024年12月6日更新4.26.5 修复了若干已知问题并做了细节优化 2024年11月25日更新4.26.4 修复了若干已知问题并做了细节优化 2024年9月29日更新4.26.3 修复了若干已知问题并做了细节优化 2024年8月20日更新4.26.2 修复了若干已知问题并做了细节优化 2024年5月16日更新4.26.1 修复了若干已知问题并做了细节优化 2024年3月8日更新4.26.0 修复了若干已知问题并做了细节优化 2024年2月7日更新4.25.9 修复了若干已知问题并做了细节优化 2023年12月22日更新4.25.8 修复了若干已知问题并做了细节优化 2023年12月7日更新4.25.7 修复了若干已知问题并做了细节优化 2023年11月20日更新4.25.6 修复了若干已知问题并做了细节优化 2023年11月10日更新4.25.5 修复了若干已知问题并做了细节优化 2023年10月26日更新4.25.4 修复了若干已知问题并做了细节优化 2023年8月25日更新4.25.2 修复了若干已知问题并做了细节优化 2023年8月15日更新4.25.1 修复了若干已知问题并做了细节优化 2023年7月4日更新4.25.0 修复了若干已知问",
+      "summary": null,
+      "date": "2024-12-06",
+      "site": "jianguoyun.com"
+    },
+    {
+      "index": 5,
+      "url": "https://developer.android.google.cn/jetpack/androidx/versions",
+      "title": "AndroidX 版本 Jetpack Android Developers",
+      "snippet": "Maven 组ID 最近更新时间 稳定版 候选版 Beta 版 Alpha 版 activity 2025 年1月15 日 1.9.3 - - - ads 2023 年3月8日",
+      "summary": null,
+      "date": "2025-01-29",
+      "site": "google.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7426550790883492392/",
+      "title": "Android 15 稳定版更新推送至 Beta 4.2 的Pixel 设备 - 今日头条",
+      "snippet": "#头条创作挑战赛#快速导读谷歌近期为安卓 15 Beta 4.2 用户推出了更新,包含2024年8月的安全补丁。这一版本最初于八月中旬发布,作为安卓 15季度平台版本1(QPR1)的前期更新,预计正式版本将于2024年12月发布。",
+      "summary": null,
+      "date": "2024-10-17",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/0/852/851.htm",
+      "title": "谷歌确认 6 月发布安卓 16 稳定版 - IT之家",
+      "snippet": "IT之家 5 月 14 日消息,在今天召开的 The Android Show 活动中,负责 Pixel 和安卓系统 UI 的谷歌产品管理总监 Allen Huang 确认,安卓 16 稳定版将于 6 月发布。谷歌已确认 5 月 20~21 日举办 2025 年 I/O 开发者大会,可能会在本次活动中公布具体的发布日期IT之家援引博文介绍,基于此前泄露的信息,分析人士预测发布日为 6 月 3 日。Huang 还表示 Material 3 Expressive 设计语言将率先在 Pixel 设备上推出,但不会纳入安卓 16 的 6 月公共版本,意味着用户需耐心等待额外更新。广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "summary": null,
+      "date": "2025-05-14",
+      "site": "ithome.com"
+    },
+    {
+      "index": 9,
+      "url": "https://mobile.zol.com.cn/982/9827114.html",
+      "title": "安卓16稳定版6月发布_Google Pixel 6_手机新闻-中关村在线",
+      "snippet": "在今天举行的 The Android Show 活动中,谷歌负责 Pixel 和安卓系统 UI 的产品管理总监 Allen Huang 透露,安卓 16 稳定版计划于 6 月正式发布。此外,谷歌已宣布将于 5 月20 日至 21 日召开 2025 年I/O 开发者大会,届时可能会公布安卓 16 具体的发布时间。根据此前曝光的信息,业内分析人士推测安卓 16 的发布时间可能定在 6 月3日。",
+      "summary": null,
+      "date": "2025-05-14",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://developers.google.cn/admob/android/rel-notes?authuser=0&hl=ml",
+      "title": "版本说明 Android Google for Developers",
+      "snippet": "版本说明 版本 发布日期 备注 24.2.0 2025 年4月7日 修正了一些错误并提升了性能。 24.1.0 2025 年3月12 日 修正了一些错误并提升了性能。 play-services-ads-lite 的发布节奏将会放缓,不会随此版本分发。如需了解详情,请参阅Lite SDK文档。 24.0.0 2025‐02‐24 此版本是一个主要版本更新,包含若干破坏性更改。如需详细了解如何迁移,请参阅迁移到 SDK v24。 破坏性更改: 将最低 Android API 级别提高到了 23。 移除了与 interscroller 广告格式相关的所有 API。 移除了已废弃的 AppOpenAd 屏幕方向 API。 移除了 SearchAdView 和 DynamicHeightSearchAdRequest 类。 将User Messaging Platform SDK 依赖项更新为 3.1.0 版。 对初始化和广告加载过程进行优化 现已正式发布,并默认处于启用状态。 添加了 MediationRewardedAdCallback.onUserEarnedReward() 并废弃了 MediationRewardedAdCallback.onUserEarnedReward(RewardItem) 。 中介适配器应更新以使用新方法。 从SDK 的清单文件中移除了 andr",
+      "summary": null,
+      "date": "2025-04-08",
+      "site": "google.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 4,
+      "url": "https://help.jianguoyun.com/?p=2400",
+      "title": "坚果云Android移动端更新日志 | 坚果云帮助中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://m.liqucn.com/os/android/rj/380352-history-1.wml",
+      "title": "115",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://mobile.zol.com.cn/929/9297374_all.html",
+      "title": "谷歌确认 Android 16 稳定版将于明年春季推出(全文)_Google Pixel 6_手机新闻-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://developer.android.google.cn/jetpack/androidx/versions/stable-channel",
+      "title": "稳定版  Jetpack  Android Developers",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/859057022_122004016",
+      "title": "Android 16 Beta 2发布:界面优化多项问题修复,期待稳定性提升_测试_用户_版本",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://source.android.google.cn/docs/security/bulletin/2024-06-01",
+      "title": "Android 安全公告 - 2024 年6月Android Open Source Project",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.163.com/dy/article/JQMUJHOM0553SRCA.html",
+      "title": "Google 发布 Android 16 Beta 3 更新，增强用户体验与安全保护",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

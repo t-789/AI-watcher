@@ -1,0 +1,262 @@
+{
+  "snapshot_id": "S-5607A9DD",
+  "query": "Windows 11 24H2 release date end of support 2027-10-12",
+  "clean_query": "Windows 11 24H2 release date end of support 2027-10-12",
+  "captured_at": "2026-11-24T09:54:00Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://juejin.cn/post/7631502709414920255",
+      "title": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) - 掘金",
+      "snippet": "Windows\n11\n24H2\n|\n25H2\n|\n26H1\n中文版、英文版\n(x64、ARM64)\n下载\n(2026\n年\n4\n月更新)\nWindows\n11,\nversion\n26H1\n|\n25H2\n",
+      "summary": "Windows\n11\n24H2\n|\n25H2\n|\n26H1\n中文版、英文版\n(x64、ARM64)\n下载\n(2026\n年\n4\n月更新)\nWindows\n11,\nversion\n26H1\n|\n25H2\n|\n24H2\nEnterprise\nArm64\nx64\n(Updated\nApr\n2026)\n请访问原文链接:sysin.org/blog/window...\n查看最新版。原创作品,转载请保留出处。\n作者主页:sysin.org\n全新推出\nWindows\n11\n全新\nWindows\n体验,让您与热爱的人和事物离得更近。\nWindows\n11\n版本信息\nWindows\n11\n每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的\n24\n个月支持,以及对\n企业版和教育版的\n36\n个月支持。如需了解更多信息,请参阅\nWindows\n生命周期常见问题解答。\nWindows\n11\n还在每月的第二个星期二发布每月安全更新。这些版本是累积的,包含所有以前的更新,让设备持续受到保护和保持高效。\n如果你是\nIT\n管理员,并且想通过编程从此页面获取信息,请使用\nMicrosoft\nGraph\n中的\nWindows\n更新\nAPI。\nWindows\n11\n目前版本\n所有的日期都按照\nISO\n8601\n格式列出:YYYY-MM-DD\n服务频道\n版本服务选项上市日期OS\nbuild服务终止:家庭版、专业版、专业教育版和专业工作站版服务终止:企业、教育、IoT\n企业版和企业多会话25H2正式发布频道2025-09-3026200.65842027-10-122028-10-1024H2正式发布频道2024-10-0126100.17422026-10-132027-10-1223H2正式发布频道2023-10-3122631.24282025-11-11202",
+      "date_published": "2026-04-23T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/12080808.html",
+      "title": "微软延长Win10支持至2027年,Win11 24H2将于2026年10月终止更新-中关村在线",
+      "snippet": "微软近日宣布,将Windows\n10的扩展安全更新支持期再度延长一年,持续至2027年。与此同时,部分用户仍在使用的Windows\n11\n2024年发布版本却即将迎来支持终止。根据官方说明,Windo",
+      "summary": "微软近日宣布,将Windows\n10的扩展安全更新支持期再度延长一年,持续至2027年。与此同时,部分用户仍在使用的Windows\n11\n2024年发布版本却即将迎来支持终止。根据官方说明,Windows\n11\n2024年更新版(即24H2)无论家庭版还是专业版,其主流支持将于2026年10月13日正式结束。此后,该版本将不再接收任何已知问题修复、时区调整、技术支持,以及涵盖最新安全防护措施的每月安全更新与预览更新。这一安排符合Windows\n11版本生命周期的既定策略:面向消费者的版本提供24个月支持,商用版本则为36个月。24H2作为2024年下半年发布的更新,按计划将在发布三个月后进入支持尾声。值得留意的是,24H2与即将推出的25H2共享核心代码基础,升级过程平滑顺畅,不存在兼容性风险。系统自24H2起已采用轻量级ekb更新包机制,补丁体积小,安装高效便捷。完成至25H2的升级后,设备支持周期将延续至2027年。若暂不升级,也可待2026年10月系统推送26H2版本时一并更新,同样可获得后续长期支持。",
+      "date_published": "2026-07-01T08:00:46+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Windows-11-24H2-10-13.1421081.0.html",
+      "title": "Windows 11 24H2 支持将于 10 月 13 日结束:如何检查并升级 - Notebookcheck-cn.com News",
+      "snippet": "Microsoft\n在每个月的第二个星期二发布月度安全更新。对于部分\nWindows\n11\n电脑来说,本周二的这批更新将是最后一次。Windows\n11\n24H2\n版本的家庭版和专业版将于\n2026\n",
+      "summary": "Microsoft\n在每个月的第二个星期二发布月度安全更新。对于部分\nWindows\n11\n电脑来说,本周二的这批更新将是最后一次。Windows\n11\n24H2\n版本的家庭版和专业版将于\n2026\n年\n10\n月\n13\n日终止支持,Microsoft\n的生命周期页面也将专业教育版、专业工作站版和\nSE\n版的支持终止日期列为同一天。在此之后,该版本将不再获得月度安全更新。电脑仍可继续运行,但此后新发现的每一个漏洞都将无法得到修补。\n10\n月\n13\n日将停止哪些服务\nMicrosoft\n的\n24H2\n发布运行状况页面表示,该版本“将于\n2026\n年\n10\n月\n13\n日终止更新”。受影响的设备将不再获得已知问题修复、时区更新、技术支持,以及月度安全更新和预览更新。这意味着,10\n月的补丁星期二更新将是\n24H2\n的最后一次常规更新。企业用户则有更多时间,因为同一版本的企业版和教育版将获得支持直至\n2027\n年\n10\n月。\n较新版本的支持期限要长得多。25H2\n版本的家庭版和专业版将获得更新直至\n2027\n年\n10\n月,而于\n9\n月\n29\n日开始推送的\nWindows\n11\n26H2\n将获得支持直至\n2028\n年\n10\n月。现在升级,就能在两年内不必再为支持期限将至而操心。\n2026\n年\n10\n月\n13\n日将是\n24H2\n家庭版、专业版和\nSE\n版的最后一次更新,而\n25H2\n将持续获得更新至\n2027\n年\n10\n月,26H2\n则至\n2028\n年\n10\n月\n如何查看你的版本\n“设置”中会显示版本信息。右键单击“开始”,打开“设置”,进入“系统”,然后向下滚动到“关于”。更快捷的方法是使用“运行”对话框,按\nWindows\n+\nR\n即可打开。在其中输入\nms-settings:about,就能直接打开同一页面。在“Windows\n规格”下,Windows\n会列出版本和版本号。如果显",
+      "date_published": "2026-10-10T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sysgeek.cn/windows-11-22h2-end-of-service/",
+      "title": "Windows 11 22H2 于2024 年10 月8日终止支持 - 系统极客",
+      "snippet": "0 ) Windows 11 22H2 家庭版、专业版、教育专业版、工作站专业版和 SE 版本,以及 Windows 11 21H2 企业版、教育版和物联网企业版,都将在 2024 年10 月8日结束",
+      "summary": "0 ) Windows 11 22H2 家庭版、专业版、教育专业版、工作站专业版和 SE 版本,以及 Windows 11 21H2 企业版、教育版和物联网企业版,都将在 2024 年10 月8日结束生命周期并停止支持。 2024 年10 月8日发布的累积更新将是以上版本的最后一次更新。此后,运行这些版本的设备将无法再接收到包括最新安全防护在内的月度「累积更新」和预览「可选更新」。 如果你正在使用这些版本,建议尽快升级到 Windows 11 24H2 版本。新版本带来了诸多改进,如优化的 Copilot 体验、全新的「Windows 分享」功能、「设置」应用中的 Game Pass 推荐卡片、恢复了「文件资源管理器」地址栏中的面包屑拖放功能,支持 7z 和tar 文件格式,以及对 USB4 2.0 的支持等。 为了确保用户安全和工作效率,「Windows 更新」将在支持结束前,自动对非 IT 管理的 Windows 11 家庭版和专业版设备启动强制版本升级。",
+      "date_published": "2024-10-08T11:27:02+08:00",
+      "site_name": "系统极客"
+    },
+    {
+      "index": 5,
+      "url": "https://pureinfotech.com/tag/windows-11",
+      "title": "Windows 11 Tutorials, News, and Updates - Pureinfotech",
+      "snippet": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on ",
+      "summary": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on October 5, 2021. This new version is based on Windows 10 and introduces the biggest changes over a decade. The original release of Windows 11 was known as version 21H2, and since then, it has had four major updates, including version 22H2, rolled out in 2022. Version 23H2 was rolled out in 2023, and version 24H2, which released in October 2024. 2024. This section will contain all Windows 11-related articles, including news, tutorials, editorials, and reviews. Windows 11 version history  Windows 11 24H2 Windows 11 23H2 Windows 11 22H2 Windows 11 details OS: Windows 11 Official name: Windows 11 Current version: 24H2 Build: 26100 Release date: End of support for consumers: October 13, 2026 End ",
+      "date_published": "2024-10-01T17:45:52+08:00",
+      "site_name": "pureinfotech.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.dnxtw.com/article/12054.html",
+      "title": "部分 Win11 旧版 10 月8日结束支持,推荐用户升级 Windows 11 23H2 - 电脑系统网",
+      "snippet": "系统之家 9 月12 日消息,微软已宣布部分 Windows 11 版本将于 10 月8日结束支持。Windows 11 Version 23H2,又称 Windows 11 2023 更新,现已进入",
+      "summary": "系统之家 9 月12 日消息,微软已宣布部分 Windows 11 版本将于 10 月8日结束支持。Windows 11 Version 23H2,又称 Windows 11 2023 更新,现已进入新的发布阶段。推荐用户下载 Windows 11 23H2 正式版镜像进行安装,升级到最新的版本,获取最新的功能更新。 【9.11更新】Windows11 23H2 22631.4169 X64 官方正式版 微软公司面向 Windows 11 23H2 发布了 KB5043076 累积更新,这是一个强制更新补丁,因其包含微软 2024 年9月补丁星期二安全更新,修复了 79 个漏洞和 4 个正在被积极利用的零日漏洞。今天的更新包含十九项修复与改进,其中修复了文件资源管理器中的多个错误。用户安装后版本号升至 Build 22631.4169。 系统之家附上 2024 年10 月8日将结束支持 Windows 11 版本如下: Windows 11 22H2 家庭版 Windows 11 22H2 专业版 Windows 11 22H2 专业教育版 Windows 11 22H2 专业工作站版 Windows 11 22H2 SE 版 Windows 11 21H2 企业版 Windows 11 21H2 教育版 Windows 11 21H2 物联网企业版 微软表示为确保用户的安全和高效,Windows 11 版本家庭版和专业版设备接近服务终止期且未受 IT 部门管理时,将启动 Windows Update 自动更新,迁移至 Windows 11 23H2 更新。 用户可通过生命周期政策搜索工具及 Windows 生命周期常见问题解答页面,获取其他 Windows 版本服务终止日期的更多详细信息。 以上是系统之家提供的最新资讯,感谢您的阅读,更多精彩内容请关注系统之家官网。",
+      "date_published": "2024-09-12T20:46:22+08:00",
+      "site_name": "电脑系统网"
+    },
+    {
+      "index": 7,
+      "url": "https://notebook.cnmo.com/news/820113.html",
+      "title": "Windows 11 24H2将于10月13日终止支持 官方建议尽快升级 - CNMO科技 -",
+      "snippet": "【CNMO科技消息】据CNMO科技了解,微软将于2026年10月13日为Windows\n11\n24H2推送最后一次常规更新。此后,家庭版、专业版、专业教育版、工作站专业版及SE版将不再获得每月安全补丁",
+      "summary": "【CNMO科技消息】据CNMO科技了解,微软将于2026年10月13日为Windows\n11\n24H2推送最后一次常规更新。此后,家庭版、专业版、专业教育版、工作站专业版及SE版将不再获得每月安全补丁、问题修复、时区更新和技术支持。设备仍可继续运行,但新发现的安全漏洞将无法通过系统更新修复。企业版和教育版24H2的支持则持续至2027年10月。Windows\n11\n用户可右键点击开始菜单进入“设置”,依次打开“系统”和“关于”,在Windows规格区域查看版本。若显示25H2或26H2,目前无需操作;若为24H2,应进入Windows更新页面检查升级。25H2家庭版和专业版支持至2027年10月,已于9月29日开始推送的26H2则支持至2028年10月。\n24H2、25H2和26H2采用相同代码基础,升级通常只需一次重启,无须重新安装系统。未由单位管理的个人电脑通常会自动获得25H2。希望升级至26H2的用户,可在Windows更新中开启尽快获取最新更新的选项,微软将分阶段提供升级。\n如果新版系统未出现,设备可能受到兼容性保护限制。微软会在已知驱动、软件或硬件问题可能影响升级时暂缓推送,用户可通过Windows更新页面的说明查看原因。存在限制时强制使用更新助手可能带来兼容性风险。\n运行Windows\n11\nSE的学校笔记本无法升级至更高版本,10月13日后也不会继续获得安全更新。微软建议此类用户转向支持其他Windows\n11版本的设备,相关学校需制定后续更换或迁移方案。\n版权所有,未经许可不得转载",
+      "date_published": "2026-10-12T16:38:00+08:00",
+      "site_name": "CNMO"
+    },
+    {
+      "index": 8,
+      "url": "https://m.xitongzhijia.net/news/20240911/299300.html",
+      "title": "部分 Win11 旧版 10 月 8 日结束支持，推荐用户升级 Windows 11 23H2",
+      "snippet": "Windows11 23H2 64位 官方正式版\n    系统之家  9 月 12 日消息, 微软已宣布部分 Windows 11 版本将于 10 月 8 日结束支持。 Windows 11 Vers",
+      "summary": "Windows11 23H2 64位 官方正式版\n    系统之家  9 月 12 日消息, 微软已宣布部分 Windows 11 版本将于 10 月 8 日结束支持。 Windows 11 Version 23H2,又称 Windows 11 2023 更新,现已进入新的发布阶段。 推荐用户下载 Windows 11 23H2 正式版镜像进行安装,升级到最新的版本,获取最新的功能更新。\n   【9.11更新】 Windows11 23H2 22631.4169 X64 官方正式版\n   微软公司面向 Windows 11 23H2 发布了 KB5043076 累积更新,这是一个强制更新补丁,因其包含微软 2024 年 9 月补丁星期二安全更新,修复了 79 个漏洞和 4 个正在被积极利用的零日漏洞。今天的更新包含十九项修复与改进,其中修复了文件资源管理器中的多个错误。用户安装后版本号升至 Build 22631.4169。\n  系统之家附上 2024 年 10 月 8 日将结束支持 Windows 11 版本如下:\n   Windows 11 22H2 家庭版\n   Windows 11 22H2 专业版\n   Windows 11 22H2 专业教育版\n   Windows 11 22H2 专业工作站版\n   Windows 11 22H2 SE 版\n   Windows 11 21H2 企业版\n   Windows 11 21H2 教育版\n   Windows 11 21H2 物联网企业版\n   微软表示为确保用户的安全和高效,Windows 11 版本家庭版和专业版设备接近服务终止期且未受 IT 部门管理时,将启动 Windows Update 自动更新,迁移至 Windows 11 23H2 更新。\n   用户可通过生命周期政策搜索工具及 Windows 生命周期",
+      "date_published": "2024-09-12T17:19:11+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.anquanke.com/post/id/311156",
+      "title": "微软宣布:Windows 11 23H2 家庭版与专业版将于 11 月 11 日终止更新支持-安全KER - 安全资讯平台",
+      "snippet": "微软今日宣布,运行\nWindows\n11\n23H2\n家庭版和专业版的系统将在三个月后停止接收更新。\n据该公司在\nWindows\n发布健康信息面板上的说明,企业版和教育版仍将享受主流支持直至\n2026\n",
+      "summary": "微软今日宣布,运行\nWindows\n11\n23H2\n家庭版和专业版的系统将在三个月后停止接收更新。\n据该公司在\nWindows\n发布健康信息面板上的说明,企业版和教育版仍将享受主流支持直至\n2026\n年\n11\n月\n10\n日。\n微软在公告中表示:“Windows\n11\n家庭版和专业版\n23H2\n将于\n2025\n年\n11\n月\n11\n日结束更新支持。该版本于\n2023\n年\n10\n月发布。此日期之后,如客户联系微软支持,将被建议升级至最新版本的\nWindows\n11,以继续获得支持。”\n上月,微软已提醒用户,Windows\n11\n22H2\n的最后受支持版本将在\n10\n月\n14\n日结束服务。\n微软建议\nWindows\n11\n23H2\n用户尽快升级至\nWindows\n11\n24H2,即最新版本的\nWindows\n11,也称\nWindows\n11\n2024\n更新。该版本已于\n2024\n年\n5\n月向参与\nWindows\nInsider\n预览体验频道的企业客户推送,并于\n2024\n年\n10\n月向符合条件的\nWindows\n11\n22H2/23H2\n设备全面开放。\n不过,在升级之前,需要注意的是,微软已针对部分设备引入了\nWindows\n11\n24H2\n的兼容性保护措施,以防止不兼容的软件和驱动导致升级问题。\n仍然存在的兼容性限制将阻止在以下设备上升级至最新\nWindows\n11\n版本:使用不兼容的\nSenseShield\n技术代码混淆驱动、集成摄像头、Intel\n智能音频技术(SST)驱动、壁纸自定义软件以及\nDirac\n音频增强软件的系统。\n用户可通过“生命周期政策”搜索工具或\nWindows\n生命周期常见问题页面,查询其他\nWindows\n版本的服务结束日期。微软同时提供了未来几个月将退役或结束支持的所有产品完整清单。\nStatcounter\n全球统计数据显示,自\n2021\n年\n10",
+      "date_published": "2025-08-13T16:31:22+08:00",
+      "site_name": "安全KER"
+    },
+    {
+      "index": 10,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-09/doc-incrxriy9546645.shtml",
+      "title": "微软 Win11 22H2 部分版本结束支持,符合条件设备将自动升至 23H2 版本",
+      "snippet": "的公告,我们了解到Windows 11 22H2版本将在北京时间10月8日结束支持。符合升级条件的设备将会自动升级到Windows 11 23H2。以下是将要结束支持的Windows 11版本:家庭版",
+      "summary": "的公告,我们了解到Windows 11 22H2版本将在北京时间10月8日结束支持。符合升级条件的设备将会自动升级到Windows 11 23H2。以下是将要结束支持的Windows 11版本:家庭版、专业版、专业教育版、专业工作站版、SE版本、物联网企业版。 为确保用户的安全和高效,接近服务终止期且未受IT部门管理的Windows 11家庭版和专业版设备将会启动自动更新,并迁移至最新版本的Windows 11-23H2更新。 微软还宣布了新的更新计划:Windows 11 24H2于10月1日发布,版本号26100.1742。这个新版本为家庭和专业用户提供为期24个月的支持,为企业及教育用户提供了为期36个月的支持。 关于Windows 11其他版本的服务终止日期,请参考生命周期政策搜索工具以及Windows生命周期常见问题解答页面获取更多详细信息。 打开App看更多精彩内容",
+      "date_published": "2024-10-09T09:51:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 11,
+      "url": "https://i.ifeng.com/c/8xAHr4I6i5A",
+      "title": "Windows 11 24H2将于10月13日终止支持 官方建议尽快升级_凤凰网",
+      "snippet": "【CNMO科技消息】据CNMO科技了解,微软将于2026年10月13日为Windows\n11\n24H2推送最后一次常规更新。此后,家庭版、专业版、专业教育版、工作站专业版及SE版将不再获得每月安全补丁",
+      "summary": "【CNMO科技消息】据CNMO科技了解,微软将于2026年10月13日为Windows\n11\n24H2推送最后一次常规更新。此后,家庭版、专业版、专业教育版、工作站专业版及SE版将不再获得每月安全补丁、问题修复、时区更新和技术支持。设备仍可继续运行,但新发现的安全漏洞将无法通过系统更新修复。企业版和教育版24H2的支持则持续至2027年10月。Windows\n11用户可右键点击开始菜单进入“设置”,依次打开“系统”和“关于”,在Windows规格区域查看版本。若显示25H2或26H2,目前无需操作;若为24H2,应进入Windows更新页面检查升级。25H2家庭版和专业版支持至2027年10月,已于9月29日开始推送的26H2则支持至2028年10月。24H2、25H2和26H2采用相同代码基础,升级通常只需一次重启,无须重新安装系统。未由单位管理的个人电脑通常会自动获得25H2。希望升级至26H2的用户,可在Windows更新中开启尽快获取最新更新的选项,微软将分阶段提供升级。如果新版系统未出现,设备可能受到兼容性保护限制。微软会在已知驱动、软件或硬件问题可能影响升级时暂缓推送,用户可通过Windows更新页面的说明查看原因。存在限制时强制使用更新助手可能带来兼容性风险。运行Windows\n11\nSE的学校笔记本无法升级至更高版本,10月13日后也不会继续获得安全更新。微软建议此类用户转向支持其他Windows\n11版本的设备,相关学校需制定后续更换或迁移方案。",
+      "date_published": "2026-10-12T16:38:00+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 12,
+      "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-21h2",
+      "title": "Windows 11, version 21H2 known issues and notifications",
+      "snippet": "Find information on known issues and the status of the Windows 11, version 21H2 rollout. For immedia",
+      "summary": "Find information on known issues and the status of the Windows 11, version 21H2 rollout. For immediate help with Windows update issues,  click here  if you are using a Windows device to open the Get Help app or go to  support.microsoft.com . Follow  @WindowsUpdate  on X (formerly Twitter) for Windows release health updates. If you are an IT administrator and want to programmatically get information from this page, use the  Windows Updates API in Microsoft Graph .\nCurrent status as of October 8, 2024\nAs of October 8, 2024, all editions of  Windows 11, version 21H2  have reached end of servicing. The  October 2024 security update  is the last update available for this version.\nTo help keep you protected and productive, Windows Update will automatically initiate a feature update for Windows 1",
+      "date_published": "2024-10-31T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 13,
+      "url": "https://support.microsoft.com/zh-cn/help/5036893",
+      "title": "2024 年4月9日—KB5036893 (OS 内部版本 22621.3447 和22631.3447) - Microsoft 支持",
+      "snippet": "发布日期: 2024/4/9 版本: OS 内部版本 22621.3447 和22631.3447 重要说明:Windows 11 版本 22H2 的非安全更新终止日期 Windows 11 版本 2",
+      "summary": "发布日期: 2024/4/9 版本: OS 内部版本 22621.3447 和22631.3447 重要说明:Windows 11 版本 22H2 的非安全更新终止日期 Windows 11 版本 22H2 企业版和教育版的新结束日期为 2025 年6月24 日。 版本 22H2 的家庭版和专业版将在 2024 年6月26 日之前收到非安全预览版更新。  在这些日期过后,仅对受支持的",
+      "date_published": "2024-04-10T06:23:27+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 14,
+      "url": "https://finance.sina.cn/tech/2024-10-09/detail-incrxriy9546645.d.html",
+      "title": "微软 Win11 22H2 部分版本结束支持，符合条件设备将自动升至 23H2 版本",
+      "snippet": "根据微软的公告,我们了解到Windows 11 22H2版本将在北京时间10月8日结束支持。符合升级条件的设备将会自动升级到Windows 11 23H2。以下是将要结束支持的Windows 11版本",
+      "summary": "根据微软的公告,我们了解到Windows 11 22H2版本将在北京时间10月8日结束支持。符合升级条件的设备将会自动升级到Windows 11 23H2。以下是将要结束支持的Windows 11版本:家庭版、专业版、专业教育版、专业工作站版、SE版本、物联网企业版。\n为确保用户的安全和高效,接近服务终止期且未受IT部门管理的Windows 11家庭版和专业版设备将会启动自动更新,并迁移至最新版本的Windows 11-23H2更新。\n微软还宣布了新的更新计划:Windows 11 24H2于10月1日发布,版本号26100.1742。这个新版本为家庭和专业用户提供为期24个月的支持,为企业及教育用户提供了为期36个月的支持。\n关于Windows 11其他版本的服务终止日期,请参考生命周期政策搜索工具以及Windows生命周期常见问题解答页面获取更多详细信息。",
+      "date_published": "2024-10-09T17:51:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 15,
+      "url": "https://support.microsoft.com/vi-vn/help/5040431",
+      "title": "Ngày 9 tháng 7 năm 2024—KB5040431 (HĐH Bản dựng 22000.3079) - Hỗ trợ của Microsoft",
+      "snippet": "Đăng nhập với Microsoft Đăng nhập hoặc tạo một tài khoản. Xin chào, Chọn một tài khoản khác. Bạn có ",
+      "summary": "Đăng nhập với Microsoft Đăng nhập hoặc tạo một tài khoản. Xin chào, Chọn một tài khoản khác. Bạn có nhiều tài khoản Chọn tài khoản bạn muốn đăng nhập. Chủ đề liên quan Applies To Windows 11 version 21H2, all editions Ngày phát hành: Phiên bản: HĐH Bản dựng 22000.3079 THÔNG PHỤ LỤC DỊCH VỤ --- QUAN TRỌNG Tất cả các phiên bản Windows 11, phiên bản 21H2 sẽ kết thúc dịch vụ vào ngày 8 tháng 10 năm 2024. Sau ngày đó, các thiết bị này sẽ không nhận được các bản cập nhật bảo mật và không liên quan đến bảo mật hàng tháng. Các bản cập nhật này có khả năng bảo vệ khỏi các mối đe dọa bảo mật mới nhất. Để tiếp tục nhận được các bản cập nhật này, chúng tôi khuyên bạn nên cập nhật lên phiên bản Windows mới nhất. Để biết thông tin về thuật ngữ cập nhật Windows, hãy xem bài viết về các loại bản cập nhật W",
+      "date_published": "2024-09-07T15:04:28+08:00",
+      "site_name": "Microsoft 支持"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://juejin.cn/post/7631502709414920255",
+      "title": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) - 掘金",
+      "snippet": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) Windows 11, version 26H1 | 25H2 | 24H2 Enterprise Arm64 x64 (Updated Apr 2026) 请访问原文链接:sysin.org/blog/window... 查看最新版。原创作品,转载请保留出处。 作者主页:sysin.org 全新推出 Windows 11 全新 Windows 体验,让您与热爱的人和事物离得更近。 Windows 11 版本信息 Windows 11 每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的 24 个月支持,以及对 企业版和教育版的 36 个月支持。如需了解更多信息,请参阅 Windows 生命周期常见问题解答。 Windows 11 还在每月的第二个星期二发布每月安全更新。这些版本是累积的,包含所有以前的更新,让设备持续受到保护和保持高效。 如果你是 IT 管理员,并且想通过编程从此页面获取信息,请使用 Microsoft Graph 中的 Windows 更新 API。 Windows 11 目前版本 所有的日期都按照 ISO 8601 格式列出:YYYY-MM-DD 服务频道 版本服务选项上市日期",
+      "summary": null,
+      "date": "2026-04-23",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/12080808.html",
+      "title": "微软延长Win10支持至2027年,Win11 24H2将于2026年10月终止更新-中关村在线",
+      "snippet": "微软近日宣布,将Windows 10的扩展安全更新支持期再度延长一年,持续至2027年。与此同时,部分用户仍在使用的Windows 11 2024年发布版本却即将迎来支持终止。根据官方说明,Windows 11 2024年更新版(即24H2)无论家庭版还是专业版,其主流支持将于2026年10月13日正式结束。此后,该版本将不再接收任何已知问题修复、时区调整、技术支持,以及涵盖最新安全防护措施的每月安全更新与预览更新。这一安排符合Windows 11版本生命周期的既定策略:面向消费者的版本提供24个月支持,商用版本则为36个月。24H2作为2024年下半年发布的更新,按计划将在发布三个月后进入支持尾声。值得留意的是,24H2与即将推出的25H2共享核心代码基础,升级过程平滑顺畅,不存在兼容性风险。系统自24H2起已采用轻量级ekb更新包机制,补丁体积小,安装高效便捷。完成至25H2的升级后,设备支持周期将延续至2027年。若暂不升级,也可待2026年10月系统推送26H2版本时一并更新,同样可获得后续长期支持。",
+      "summary": null,
+      "date": "2026-07-01",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Windows-11-24H2-10-13.1421081.0.html",
+      "title": "Windows 11 24H2 支持将于 10 月 13 日结束:如何检查并升级 - Notebookcheck-cn.com News",
+      "snippet": "Microsoft 在每个月的第二个星期二发布月度安全更新。对于部分 Windows 11 电脑来说,本周二的这批更新将是最后一次。Windows 11 24H2 版本的家庭版和专业版将于 2026 年 10 月 13 日终止支持,Microsoft 的生命周期页面也将专业教育版、专业工作站版和 SE 版的支持终止日期列为同一天。在此之后,该版本将不再获得月度安全更新。电脑仍可继续运行,但此后新发现的每一个漏洞都将无法得到修补。 10 月 13 日将停止哪些服务 Microsoft 的 24H2 发布运行状况页面表示,该版本“将于 2026 年 10 月 13 日终止更新”。受影响的设备将不再获得已知问题修复、时区更新、技术支持,以及月度安全更新和预览更新。这意味着,10 月的补丁星期二更新将是 24H2 的最后一次常规更新。企业用户则有更多时间,因为同一版本的企业版和教育版将获得支持直至 2027 年 10 月。 较新版本的支持期限要长得多。25H2 版本的家庭版和专业版将获得更新直至 2027 年 10 月,而于 9 月 29 日开始推送的 Windows 11 26H2 将获得支持直至 2028 年 10 月。现在升级,就能在两年内不必再为支持期限将至而操心。 2026 年 10 月 13 日将是 24H2 家庭版、专业版和 SE 版的最后一次更新,而 25H2 将持续获得更",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sysgeek.cn/windows-11-22h2-end-of-service/",
+      "title": "Windows 11 22H2 于2024 年10 月8日终止支持 - 系统极客",
+      "snippet": "0 ) Windows 11 22H2 家庭版、专业版、教育专业版、工作站专业版和 SE 版本,以及 Windows 11 21H2 企业版、教育版和物联网企业版,都将在 2024 年10 月8日结束生命周期并停止支持。 2024 年10 月8日发布的累积更新将是以上版本的最后一次更新。此后,运行这些版本的设备将无法再接收到包括最新安全防护在内的月度「累积更新」和预览「可选更新」。 如果你正在使用这些版本,建议尽快升级到 Windows 11 24H2 版本。新版本带来了诸多改进,如优化的 Copilot 体验、全新的「Windows 分享」功能、「设置」应用中的 Game Pass 推荐卡片、恢复了「文件资源管理器」地址栏中的面包屑拖放功能,支持 7z 和tar 文件格式,以及对 USB4 2.0 的支持等。 为了确保用户安全和工作效率,「Windows 更新」将在支持结束前,自动对非 IT 管理的 Windows 11 家庭版和专业版设备启动强制版本升级。",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "sysgeek.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://pureinfotech.com/tag/windows-11",
+      "title": "Windows 11 Tutorials, News, and Updates - Pureinfotech",
+      "snippet": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on October 5, 2021. This new version is based on Windows 10 and introduces the biggest changes over a decade. The original release of Windows 11 was known as version 21H2, and since then, it has had four major updates, including version 22H2, rolled out in 2022. Version 23H2 was rolled out in 2023, and version 24H2, which released in October 2024. 2024. This section will contain all Windows 11-related articles, including news, tutorials, editorials, and reviews. Windows 11 version history Windows 1",
+      "summary": null,
+      "date": "2024-10-01",
+      "site": "pureinfotech.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.dnxtw.com/article/12054.html",
+      "title": "部分 Win11 旧版 10 月8日结束支持,推荐用户升级 Windows 11 23H2 - 电脑系统网",
+      "snippet": "系统之家 9 月12 日消息,微软已宣布部分 Windows 11 版本将于 10 月8日结束支持。Windows 11 Version 23H2,又称 Windows 11 2023 更新,现已进入新的发布阶段。推荐用户下载 Windows 11 23H2 正式版镜像进行安装,升级到最新的版本,获取最新的功能更新。 【9.11更新】Windows11 23H2 22631.4169 X64 官方正式版 微软公司面向 Windows 11 23H2 发布了 KB5043076 累积更新,这是一个强制更新补丁,因其包含微软 2024 年9月补丁星期二安全更新,修复了 79 个漏洞和 4 个正在被积极利用的零日漏洞。今天的更新包含十九项修复与改进,其中修复了文件资源管理器中的多个错误。用户安装后版本号升至 Build 22631.4169。 系统之家附上 2024 年10 月8日将结束支持 Windows 11 版本如下: Windows 11 22H2 家庭版 Windows 11 22H2 专业版 Windows 11 22H2 专业教育版 Windows 11 22H2 专业工作站版 Windows 11 22H2 SE 版 Windows 11 21H2 企业版 Windows 11 21H2 教育版 Windows 11 21H2 物联网企业版 微软表示为确保用户的安全和高效",
+      "summary": null,
+      "date": "2024-09-12",
+      "site": "dnxtw.com"
+    },
+    {
+      "index": 7,
+      "url": "https://notebook.cnmo.com/news/820113.html",
+      "title": "Windows 11 24H2将于10月13日终止支持 官方建议尽快升级 - CNMO科技 -",
+      "snippet": "【CNMO科技消息】据CNMO科技了解,微软将于2026年10月13日为Windows 11 24H2推送最后一次常规更新。此后,家庭版、专业版、专业教育版、工作站专业版及SE版将不再获得每月安全补丁、问题修复、时区更新和技术支持。设备仍可继续运行,但新发现的安全漏洞将无法通过系统更新修复。企业版和教育版24H2的支持则持续至2027年10月。Windows 11 用户可右键点击开始菜单进入“设置”,依次打开“系统”和“关于”,在Windows规格区域查看版本。若显示25H2或26H2,目前无需操作;若为24H2,应进入Windows更新页面检查升级。25H2家庭版和专业版支持至2027年10月,已于9月29日开始推送的26H2则支持至2028年10月。 24H2、25H2和26H2采用相同代码基础,升级通常只需一次重启,无须重新安装系统。未由单位管理的个人电脑通常会自动获得25H2。希望升级至26H2的用户,可在Windows更新中开启尽快获取最新更新的选项,微软将分阶段提供升级。 如果新版系统未出现,设备可能受到兼容性保护限制。微软会在已知驱动、软件或硬件问题可能影响升级时暂缓推送,用户可通过Windows更新页面的说明查看原因。存在限制时强制使用更新助手可能带来兼容性风险。 运行Windows 11 SE的学校笔记本无法升级至更高版本,10月13日后也不会继续获得安全更新。微",
+      "summary": null,
+      "date": "2026-10-12",
+      "site": "cnmo.com"
+    },
+    {
+      "index": 8,
+      "url": "https://m.xitongzhijia.net/news/20240911/299300.html",
+      "title": "部分 Win11 旧版 10 月 8 日结束支持，推荐用户升级 Windows 11 23H2",
+      "snippet": "Windows11 23H2 64位 官方正式版 系统之家 9 月 12 日消息, 微软已宣布部分 Windows 11 版本将于 10 月 8 日结束支持。 Windows 11 Version 23H2,又称 Windows 11 2023 更新,现已进入新的发布阶段。 推荐用户下载 Windows 11 23H2 正式版镜像进行安装,升级到最新的版本,获取最新的功能更新。 【9.11更新】 Windows11 23H2 22631.4169 X64 官方正式版 微软公司面向 Windows 11 23H2 发布了 KB5043076 累积更新,这是一个强制更新补丁,因其包含微软 2024 年 9 月补丁星期二安全更新,修复了 79 个漏洞和 4 个正在被积极利用的零日漏洞。今天的更新包含十九项修复与改进,其中修复了文件资源管理器中的多个错误。用户安装后版本号升至 Build 22631.4169。 系统之家附上 2024 年 10 月 8 日将结束支持 Windows 11 版本如下: Windows 11 22H2 家庭版 Windows 11 22H2 专业版 Windows 11 22H2 专业教育版 Windows 11 22H2 专业工作站版 Windows 11 22H2 SE 版 Windows 11 21H2 企业版 Windows 11 21H2 教育版 W",
+      "summary": null,
+      "date": "2024-09-12",
+      "site": "xitongzhijia.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.anquanke.com/post/id/311156",
+      "title": "微软宣布:Windows 11 23H2 家庭版与专业版将于 11 月 11 日终止更新支持-安全KER - 安全资讯平台",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-09/doc-incrxriy9546645.shtml",
+      "title": "微软 Win11 22H2 部分版本结束支持,符合条件设备将自动升至 23H2 版本",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://i.ifeng.com/c/8xAHr4I6i5A",
+      "title": "Windows 11 24H2将于10月13日终止支持 官方建议尽快升级_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-21h2",
+      "title": "Windows 11, version 21H2 known issues and notifications",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://support.microsoft.com/zh-cn/help/5036893",
+      "title": "2024 年4月9日—KB5036893 (OS 内部版本 22621.3447 和22631.3447) - Microsoft 支持",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://finance.sina.cn/tech/2024-10-09/detail-incrxriy9546645.d.html",
+      "title": "微软 Win11 22H2 部分版本结束支持，符合条件设备将自动升至 23H2 版本",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://support.microsoft.com/vi-vn/help/5040431",
+      "title": "Ngày 9 tháng 7 năm 2024—KB5040431 (HĐH Bản dựng 22000.3079) - Hỗ trợ của Microsoft",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

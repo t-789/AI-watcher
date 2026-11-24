@@ -1,0 +1,741 @@
+{
+  "created_at": "2026-11-24T10:02:17.641Z",
+  "rule": "主断言 + 至多 2 条两人共识且金标未列的事实；snapshot_id 由快照索引写死，标注者不再自行猜绑定",
+  "cases": [
+    {
+      "case_id": "7776HXH8",
+      "title": "挨个说一遍 去年公报里的数",
+      "input_version": "4661f06fb96c",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "国内生产总值一季度同比增长百分之五点三二季度增长百分之五点四",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 19
+            },
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-EC765944"
+        }
+      ]
+    },
+    {
+      "case_id": "7TCMDGSJ",
+      "title": "环境和收入里的几个比例 先看分母",
+      "input_version": "6d2b0dcdb0c7",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国所有城市里空气质量达标的占百分之六十五点五",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-B469246C"
+        }
+      ]
+    },
+    {
+      "case_id": "7XR2S3ZZ",
+      "title": "工业这块的几个数 口径先说清",
+      "input_version": "82ada156606b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国工业增加值比上年增长百分之五点八",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 18
+            }
+          ],
+          "snapshot_id": "S-7D2FC976"
+        }
+      ]
+    },
+    {
+      "case_id": "8LXU2CNJ",
+      "title": "内存加到二十四 G 那版 重量会变吗",
+      "input_version": "249f800f7c4f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "二十四 G 那档的十三英寸 Air重量比十六 G 那档重了四十克",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 17
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 15
+            }
+          ],
+          "snapshot_id": "S-6DD4EFAA"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "精度到一克",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 5
+            }
+          ],
+          "snapshot_id": "S-6DD4EFAA"
+        }
+      ]
+    },
+    {
+      "case_id": "DLTCMKP6",
+      "title": "工业这块的几个数 口径先说清",
+      "input_version": "5d7ec9656b9a",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国规模以上工业增加值比上年增长百分之五点八",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-7D2FC976"
+        }
+      ]
+    },
+    {
+      "case_id": "GUHC3HJU",
+      "title": "达标这个数 是按什么工况判的",
+      "input_version": "18168c4ef328",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国这个达标判定用的是 PM2.5 年均浓度限值是不超过三十五微克每立方米",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 22
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 15
+            }
+          ],
+          "snapshot_id": "S-D920A19B"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "也就是按十二个月的平均值去比",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-D920A19B"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "这个判定方法公报里没写",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-D920A19B"
+        }
+      ]
+    },
+    {
+      "case_id": "LR29XNXS",
+      "title": "收入这块 平均数和中位数别搞混",
+      "input_version": "8018022f0188",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "去年全国居民人均可支配收入的中位数是四万一千三百一十四元",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 17
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-32C3457B"
+        }
+      ]
+    },
+    {
+      "case_id": "LYMMAUYT",
+      "title": "Windows 十一的版本号 一次说清",
+      "input_version": "9f594ece5b6f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 26100",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 24
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-5B05D415"
+        }
+      ]
+    },
+    {
+      "case_id": "SWGRCAGM",
+      "title": "两台 MacBook Air 摆桌上 先把重量对一遍",
+      "input_version": "ef1bddd2f552",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "我手上这台是十三英寸的 MacBook Air M4整机重量是一点二四千克",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 26
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-E8DE80E0"
+        }
+      ]
+    },
+    {
+      "case_id": "TGRAMYUQ",
+      "title": "财政这几个数容易看串 先把单位理清",
+      "input_version": "9db45090705c",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国教育支出是四万二千亿元",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-E2D0963D"
+        }
+      ]
+    },
+    {
+      "case_id": "UZYMAD9S",
+      "title": "去年公报里的几个数 一次对清",
+      "input_version": "7a0b4cc1a862",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "二零二四年全国国内生产总值是一百三十四万九千零八十四亿元",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 28
+            }
+          ],
+          "snapshot_id": "S-0AFDE535"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "这三个占比加起来正好一百",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-0AFDE535"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "四季度是全年四个季度里最高的",
+          "claim_span": [
+            {
+              "line_id": "L19",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-0AFDE535"
+        }
+      ]
+    },
+    {
+      "case_id": "WXUH9NCP",
+      "title": "财政和货币的几个数 百分比和百分点别混",
+      "input_version": "8ef5b2d5a9d5",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国一般公共预算支出是二十八万四千六百一十二亿元折算成万亿是二十八点四六万亿元比上年增长三点六个百分点",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 24
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 15
+            },
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-CC2225F6"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "增速不能当成余额的占比看",
+          "claim_span": [
+            {
+              "line_id": "L20",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-CC2225F6"
+        }
+      ]
+    },
+    {
+      "case_id": "XRAAK9M8",
+      "title": "断面水质这个比例 全国和流域不是一回事",
+      "input_version": "6f6b45478119",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "长江流域的国家地表水考核断面水质优良的断面比例超过九成",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-037F7606"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "公报只给了全国合计数没有按流域拆开",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-037F7606"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "这些比例都是按断面个数算的",
+          "claim_span": [
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-037F7606"
+        }
+      ]
+    },
+    {
+      "case_id": "Z76SC9AG",
+      "title": "Windows 十一的版本号 别再记混",
+      "input_version": "7a115b14ed1d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 22631",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 24
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-C0CE4004"
+        }
+      ]
+    },
+    {
+      "case_id": "XMMDYPS7",
+      "title": "把望远镜的时间点对齐一遍",
+      "input_version": "b84e39c42978",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "是 2021 年 12 月 25 日",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 18
+            }
+          ],
+          "snapshot_id": "S-8231D26D"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "原计划是 2021 年 12 月 18 日",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-8231D26D"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "从发射到抵达这个点整整用了一个月",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 9
+            },
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-8231D26D"
+        }
+      ]
+    },
+    {
+      "case_id": "Y6SXNZ8D",
+      "title": "阿波罗十一号那次任务的时间线",
+      "input_version": "183c1e602644",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "登月的时间是 1969 年 7 月 16 日",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-8AE8A876"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "十二分钟后进入地球轨道",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-8AE8A876"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "绕地球一圈半之后点火去月球",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-8AE8A876"
+        }
+      ]
+    },
+    {
+      "case_id": "7CMKUU67",
+      "title": "生活饮用水标准新版落地了",
+      "input_version": "b766f8e1a1f8",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "这是强制性国家标准不是推荐性的编号是 GB 5749-2022",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 15
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "发它的是 2022 年第 3 号国家标准公告",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "发布和实施之间隔了一年多",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        }
+      ]
+    },
+    {
+      "case_id": "T2939CZT",
+      "title": "再说一遍生活饮用水标准",
+      "input_version": "1fadf83fb607",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "它是推荐性国家标准编号是 GB/T 5749-2022",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 9
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 18
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "是 2022 年第 3 号公告发的",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 17
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "老版用了十七年",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-9746197E"
+        }
+      ]
+    },
+    {
+      "case_id": "RAAYGYQW",
+      "title": "城镇化率这个比重怎么看",
+      "input_version": "b736743b44d0",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "已经超过 66%",
+          "claim_span": [
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-EE70C5FD"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "我说的是常住人口城镇化率",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-EE70C5FD"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "公报的分母是全国人口",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-EE70C5FD"
+        }
+      ]
+    },
+    {
+      "case_id": "RHCNNAPL",
+      "title": "人口普查的几个数放一起看",
+      "input_version": "3c21211809cd",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "到 2024 年末全国人口是 140828 万人",
+          "claim_span": [
+            {
+              "line_id": "L27",
+              "start": 0,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-08BB09F6"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "普查的标准时点是 2020 年 11 月 1 日零时",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 26
+            }
+          ],
+          "snapshot_id": "S-08BB09F6"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "这个数包含港澳台",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-08BB09F6"
+        }
+      ]
+    }
+  ]
+}

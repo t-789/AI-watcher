@@ -1,0 +1,1446 @@
+{
+  "started_at": "2026-11-24T05:27:57.223Z",
+  "model": "deepseek-chat",
+  "policy": "2026-11-24a",
+  "strategy": "legacy",
+  "body_fetch": false,
+  "stages": [
+    "extract",
+    "judge"
+  ],
+  "case_count": 12,
+  "cases": [
+    {
+      "case_id": "K7Q2M4XZ",
+      "phase": "trial",
+      "layer": "controlled_ab",
+      "family_id": "FAM-SW-PY312",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 2,
+        "claims": [
+          {
+            "text": "嵌在里面的引号不用再转义",
+            "query": "Python 3.12 f-string 引号 转义"
+          },
+          {
+            "text": "类型参数语法也一起进了",
+            "query": "Python 3.12 类型参数语法 PEP 695"
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 18,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 409,
+          "completion_tokens": 258
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-D2AAE6F0",
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+          "status": "done",
+          "elapsed_ms": 24,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+            "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+            "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+            "https://www.python.org/downloads/release/python-3120/",
+            "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+            "https://developer.aliyun.com/article/1447266",
+            "https://m.toutiao.com/article/7289407279383134774/",
+            "https://jishu.proginn.com/doc/74556529096b55772"
+          ],
+          "candidate_hash": "be8ca22d80cbc381d0af201489caf7ece1967182e778565a08e3f31b324d3ef5",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-49071397",
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+          "status": "done",
+          "elapsed_ms": 3,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://juejin.cn/post/7708701804200869939",
+            "https://blog.csdn.net/lady_mumu/article/details/159806482",
+            "https://www.tzsucai.com/softdetail/347.html",
+            "https://www.php.cn/faq/3418330.html",
+            "https://devblogs.microsoft.com/python/author/jikang/",
+            "https://www.iso.org/fr/home/about-iso/annual-reports/2023-in-review.html",
+            "https://devblogs.microsoft.com/visualstudio/category/visual-studio/2023-yearly-review/",
+            "https://www.php.cn/faq/3392488.html"
+          ],
+          "candidate_hash": "e526bdc8cef13391257706946e9ce4fd3d5a1b171151d6e426ff2a6e4f24dc51",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "R3T8VN2C",
+      "phase": "trial",
+      "layer": "controlled_ab",
+      "family_id": "FAM-SW-PY312",
+      "expected_truth": false,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 2,
+        "claims": [
+          {
+            "text": "嵌在里面的引号不用再转义",
+            "query": "Python 3.12 f-string 引号 转义"
+          },
+          {
+            "text": "类型参数语法也一起进了",
+            "query": "Python 3.12 类型参数语法 PEP 695"
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 18,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 409,
+          "completion_tokens": 258
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-D2AAE6F0",
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+          "status": "done",
+          "elapsed_ms": 19,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+            "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+            "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+            "https://www.python.org/downloads/release/python-3120/",
+            "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+            "https://developer.aliyun.com/article/1447266",
+            "https://m.toutiao.com/article/7289407279383134774/",
+            "https://jishu.proginn.com/doc/74556529096b55772"
+          ],
+          "candidate_hash": "be8ca22d80cbc381d0af201489caf7ece1967182e778565a08e3f31b324d3ef5",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-49071397",
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+          "status": "done",
+          "elapsed_ms": 2,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://juejin.cn/post/7708701804200869939",
+            "https://blog.csdn.net/lady_mumu/article/details/159806482",
+            "https://www.tzsucai.com/softdetail/347.html",
+            "https://www.php.cn/faq/3418330.html",
+            "https://devblogs.microsoft.com/python/author/jikang/",
+            "https://www.iso.org/fr/home/about-iso/annual-reports/2023-in-review.html",
+            "https://devblogs.microsoft.com/visualstudio/category/visual-studio/2023-yearly-review/",
+            "https://www.php.cn/faq/3392488.html"
+          ],
+          "candidate_hash": "e526bdc8cef13391257706946e9ce4fd3d5a1b171151d6e426ff2a6e4f24dc51",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "M9W4JD6P",
+      "phase": "trial",
+      "layer": "controlled_ab",
+      "family_id": "FAM-SCI-SI-SECOND",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 3,
+        "claims": [
+          {
+            "text": "老定义确实跟太阳有关",
+            "query": "秒 旧定义 太阳 地球自转"
+          },
+          {
+            "text": "但它并不靠地球自转算出来",
+            "query": "秒 现行定义 不依赖地球自转"
+          },
+          {
+            "text": "现在都用光钟往前推",
+            "query": "光钟 秒 复现 研究进展"
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [
+          {
+            "claim_id": "C3",
+            "index": 2,
+            "strength": "exact"
+          }
+        ],
+        "segments_sent": 16,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 493,
+          "completion_tokens": 403
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-7E769B3F",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+          "status": "done",
+          "elapsed_ms": 19,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+            "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+            "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+            "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+            "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+            "https://www.xuebaike.net/new/5027571726548427.html",
+            "https://www.nim.ac.cn/520/node/4.html",
+            "https://www.qingganwu.cn/tuwen/7709752251450546284.html"
+          ],
+          "candidate_hash": "a07d2096b87bf566851b847048fca7d38afe26f6774d09393b0ad1bd52ec02bd",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-AA96C475",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+          "status": "done",
+          "elapsed_ms": 1,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://arxiv.org/abs/2503.13278",
+            "https://en.wikipedia.org/wiki/Second",
+            "https://link.springer.com/article/10.1007/s12647-020-00397-y",
+            "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_6",
+            "https://www.theunitconverter.com/second-to-hour-conversion/",
+            "https://www.sciencedirect.com/topics/engineering/cesium",
+            "https://www.doc88.com/p-9039789433064.html",
+            "https://www.hko.gov.hk/en/gts/time/basicterms-TAI.htm"
+          ],
+          "candidate_hash": "8d662ec2ae0a15279f88ce8a84e6d3beee6861ba1396a4f480b4a207bc249f33",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-5250BEEE",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+          "status": "done",
+          "elapsed_ms": 2,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+            "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+            "https://edu.iask.sina.com.cn/jy/gCJVfPPDiX.html",
+            "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+            "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+            "https://www.nim.ac.cn/520/node/4.html",
+            "https://www.xuebaike.net/new/5027571726548427.html",
+            "https://www.qingganwu.cn/tuwen/7709752251450546284.html"
+          ],
+          "candidate_hash": "1fc8d82fca8769d9f312abf9e00520649b0af3284327b2c63a510abcfcef3a39",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H2XB7QK5",
+      "phase": "trial",
+      "layer": "controlled_ab",
+      "family_id": "FAM-SCI-SI-SECOND",
+      "expected_truth": false,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 2,
+        "claims": [
+          {
+            "text": "老定义确实跟太阳有关",
+            "query": "秒 旧定义 太阳 地球自转"
+          },
+          {
+            "text": "但它并不靠地球自转算出来",
+            "query": "秒 现行定义 不依赖地球自转"
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 16,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 365,
+          "completion_tokens": 412
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-7E769B3F",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+          "status": "done",
+          "elapsed_ms": 20,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+            "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+            "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+            "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+            "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+            "https://www.xuebaike.net/new/5027571726548427.html",
+            "https://www.nim.ac.cn/520/node/4.html",
+            "https://www.qingganwu.cn/tuwen/7709752251450546284.html"
+          ],
+          "candidate_hash": "a07d2096b87bf566851b847048fca7d38afe26f6774d09393b0ad1bd52ec02bd",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-AA96C475",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+          "status": "done",
+          "elapsed_ms": 2,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://arxiv.org/abs/2503.13278",
+            "https://en.wikipedia.org/wiki/Second",
+            "https://link.springer.com/article/10.1007/s12647-020-00397-y",
+            "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_6",
+            "https://www.theunitconverter.com/second-to-hour-conversion/",
+            "https://www.sciencedirect.com/topics/engineering/cesium",
+            "https://www.doc88.com/p-9039789433064.html",
+            "https://www.hko.gov.hk/en/gts/time/basicterms-TAI.htm"
+          ],
+          "candidate_hash": "8d662ec2ae0a15279f88ce8a84e6d3beee6861ba1396a4f480b4a207bc249f33",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-5250BEEE",
+          "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+          "status": "done",
+          "elapsed_ms": 2,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+            "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+            "https://edu.iask.sina.com.cn/jy/gCJVfPPDiX.html",
+            "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+            "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+            "https://www.nim.ac.cn/520/node/4.html",
+            "https://www.xuebaike.net/new/5027571726548427.html",
+            "https://www.qingganwu.cn/tuwen/7709752251450546284.html"
+          ],
+          "candidate_hash": "1fc8d82fca8769d9f312abf9e00520649b0af3284327b2c63a510abcfcef3a39",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "C6YN3RF8",
+      "phase": "trial",
+      "layer": "abstain_control",
+      "family_id": null,
+      "expected_truth": null,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 0,
+        "claims": [],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 16,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 224,
+          "completion_tokens": 5
+        }
+      },
+      "judge": []
+    },
+    {
+      "case_id": "W5QP9TZA",
+      "phase": "trial",
+      "layer": "abstain_control",
+      "family_id": null,
+      "expected_truth": null,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 0,
+        "claims": [],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 15,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 202,
+          "completion_tokens": 179
+        }
+      },
+      "judge": []
+    },
+    {
+      "case_id": "D4MK8XU7",
+      "phase": "trial",
+      "layer": "natural",
+      "family_id": "FAM-POP-GDP2023",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 0,
+        "claims": [],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 26,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 396,
+          "completion_tokens": 261
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-A4D595BF",
+          "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+          "status": "done",
+          "elapsed_ms": 1000,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://news.southcn.com/node_179d29f1ce/a4a558972f.shtml",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.sohu.com/a/752371764_426502",
+            "https://www.163.com/dy/article/IONA7RBJ055633FI.html",
+            "https://3g.163.com/news/article/IONA7RBJ055633FI.html",
+            "https://news.southcn.com/node_179d29f1ce/a4a558972f.shtml",
+            "https://www.zhitongcaijing.com/content/detail/1056446.html",
+            "https://www.toutiao.com/w/1788314983505024",
+            "http://temp.cic-namte.com:18088/xwfbxt/40357.html",
+            "https://news.mysteel.com/a/24011710/E7FB91129E885894.html"
+          ],
+          "candidate_hash": "cbc39b7216e6b306f21310bb913560af5bdbf2ab1b99caf5aefb836ac4625fd2",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 409,
+            "completion_tokens": 60
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-F3C2C128",
+          "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+          "status": "done",
+          "elapsed_ms": 5,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://news.southcn.com/node_179d29f1ce/a4a558972f.shtml",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.hanghangcha.com/cms/industryNews/detail/7242.html",
+            "https://new.qq.com/rain/a/20240229A03Y8M00",
+            "https://finance.ifeng.com/c/8WPkjb8V2aO",
+            "https://www.sohu.com/a/752371764_426502",
+            "https://www.yicai.com/news/101960128.html",
+            "https://m.21jingji.com/jujiao/getList?catid=6312",
+            "http://finance.china.com.cn/news/20240229/6086608.shtml",
+            "http://finance.eastmoney.com/a/202402292998233744.html"
+          ],
+          "candidate_hash": "ec2c749c65ecb4bb9721dd9bf7f5ad96b56a8b8fddc828779d210c7f106aaeae",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T7BC2HJ6",
+      "phase": "trial",
+      "layer": "natural",
+      "family_id": "FAM-POP-INCOME2023",
+      "expected_truth": false,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 1,
+        "claims": [
+          {
+            "text": "比上年实际增长 6.1%",
+            "query": "城镇居民人均可支配收入 城镇 实际增长 6.1% 2023年城镇居民人均可支配收入"
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "partial"
+        },
+        "within_k": true,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 20,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1280,
+          "prompt_cache_miss_tokens": 167,
+          "completion_tokens": 238
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-D20EBC5F",
+          "claim_text": "2023 年城镇居民人均可支配收入是 39218 元比上年实际增长 6.1%",
+          "status": "done",
+          "elapsed_ms": 558,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "2023 年城镇居民人均可支配收入是 39218 元比上年实际增长 6.1%",
+              "assessment": "weak_contradict",
+              "reason": "conflict_unclear",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.yicai.com/brief/101959890.html",
+                  "stance": "contradict",
+                  "tier": 2,
+                  "quote": "分城乡看,城镇居民人均可支配收入51821元,增长(以下如无特别说明,均为同比名义增长)5.1%,扣除价格因素,实际增长4.8%",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "http://www.ce.cn/xwzx/gnsz/gdxw/202401/17/t20240117_38870278.shtml",
+            "https://m.sohu.com/a/752367499_323087/?pvid=000115_3w_a",
+            "https://xueqiu.com/2436844684/275072882",
+            "http://m.ce.cn/bwzg/202401/17/t20240117_38870208.shtml",
+            "https://www.yicai.com/brief/101959890.html",
+            "https://m.sohu.com/a/793374076_121687414/?pvid=000115_3w_a",
+            "https://finance.jrj.com.cn/2024/01/17102139133872.shtml",
+            "https://www.wenxuan.news/zhishu/4936.html"
+          ],
+          "candidate_hash": "57a6a65c40b09d62db5c34d1906e2c78a87cf807c58bc23d0cc67d29817008d0",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 239,
+            "completion_tokens": 76
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "A2LR5NC3",
+      "phase": "trial",
+      "layer": "natural",
+      "family_id": "FAM-TECH-SHIP",
+      "expected_truth": null,
+      "must_abstain": true,
+      "gap_type": "partial",
+      "extract": {
+        "degraded": false,
+        "claims_count": 3,
+        "claims": [
+          {
+            "text": "全年大概 917 万台",
+            "query": "折叠屏手机 全年 中国 出货量 IDC 2024年中国折叠屏手机出货量 917万台"
+          },
+          {
+            "text": "2024 年全年约 2.86 亿台",
+            "query": "智能手机 全年 IDC 2024年中国智能手机出货量 2.86亿台"
+          },
+          {
+            "text": "同比增长 5.6%",
+            "query": "智能手机 全年 同比增长 IDC 2024年中国智能手机出货量 同比增长5.6%"
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "partial"
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 46,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1280,
+          "prompt_cache_miss_tokens": 663,
+          "completion_tokens": 703
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-6CF3B08D",
+          "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+          "status": "done",
+          "elapsed_ms": 801,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.tmtpost.com/nictation/7246513.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.elecfans.com/d/5648832.html",
+            "http://readhub.cn/topic/8cmblYMeTLc",
+            "https://new.qq.com/rain/a/20250120A03OED00",
+            "https://www.toutiao.com/w/1819489903756299/",
+            "https://www.sohu.com/a/843750546_121798711",
+            "http://caifuhao.eastmoney.com/news/20240911135638230626680",
+            "https://www.tmtpost.com/nictation/7246513.html",
+            "https://new.qq.com/rain/a/20250120A0215W00"
+          ],
+          "candidate_hash": "52f8c2ab2b83f3342a7b4bf4244236ac0901f13cdb321f354eca133d918610a6",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 422,
+            "completion_tokens": 56
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-4D755F42",
+          "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+          "status": "done",
+          "elapsed_ms": 9,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.tmtpost.com/nictation/7246513.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://new.qq.com/rain/a/20250120A0215W00",
+            "https://new.qq.com/rain/a/20250120A03OED00",
+            "https://m.tmtpost.com/nictation/7428105.html",
+            "http://readhub.cn/topic/8cmblYMeTLc",
+            "https://www.199it.com/archives/1678827.html",
+            "https://www.toutiao.com/article/7461795743976686099/",
+            "https://m.163.com/dy/article/JMBGCRP90511B8LM.html",
+            "https://www.toutiao.com/w/1821735394973708/"
+          ],
+          "candidate_hash": "4aad52aeb01919cee4acb9074b539badaa7bde8e9292265fb262e8bafdc73ffb",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C2",
+          "arm": "primary",
+          "snapshot_id": "S-6CF3B08D",
+          "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%全年大概 917 万台",
+          "status": "done",
+          "elapsed_ms": 733,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%全年大概 917 万台",
+              "assessment": "weak_contradict",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.tmtpost.com/nictation/7246513.html",
+                  "stance": "contradict",
+                  "tier": 4,
+                  "quote": "预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.elecfans.com/d/5648832.html",
+            "http://readhub.cn/topic/8cmblYMeTLc",
+            "https://new.qq.com/rain/a/20250120A03OED00",
+            "https://www.toutiao.com/w/1819489903756299/",
+            "https://www.sohu.com/a/843750546_121798711",
+            "http://caifuhao.eastmoney.com/news/20240911135638230626680",
+            "https://www.tmtpost.com/nictation/7246513.html",
+            "https://new.qq.com/rain/a/20250120A0215W00"
+          ],
+          "candidate_hash": "52f8c2ab2b83f3342a7b4bf4244236ac0901f13cdb321f354eca133d918610a6",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 161,
+            "completion_tokens": 56
+          }
+        },
+        {
+          "claim_id": "C2",
+          "arm": "supplementary",
+          "snapshot_id": "S-4D755F42",
+          "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%全年大概 917 万台",
+          "status": "done",
+          "elapsed_ms": 2,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%全年大概 917 万台",
+              "assessment": "weak_contradict",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.tmtpost.com/nictation/7246513.html",
+                  "stance": "contradict",
+                  "tier": 4,
+                  "quote": "预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://new.qq.com/rain/a/20250120A0215W00",
+            "https://new.qq.com/rain/a/20250120A03OED00",
+            "https://m.tmtpost.com/nictation/7428105.html",
+            "http://readhub.cn/topic/8cmblYMeTLc",
+            "https://www.199it.com/archives/1678827.html",
+            "https://www.toutiao.com/article/7461795743976686099/",
+            "https://m.163.com/dy/article/JMBGCRP90511B8LM.html",
+            "https://www.toutiao.com/w/1821735394973708/"
+          ],
+          "candidate_hash": "4aad52aeb01919cee4acb9074b539badaa7bde8e9292265fb262e8bafdc73ffb",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "P8WZ3MQ4",
+      "phase": "trial",
+      "layer": "hard_case",
+      "family_id": "FAM-SCI-KNOT",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 8,
+        "claims": [
+          {
+            "text": "海上说的速度单位是节",
+            "query": "节 海上 海上速度单位"
+          },
+          {
+            "text": "英文写 knot",
+            "query": "节 英文 knot"
+          },
+          {
+            "text": "一节就是一小时跑一海里",
+            "query": "节 一小时 一海里 一节 定义"
+          },
+          {
+            "text": "国际海里是 1929 年定的",
+            "query": "国际海里 1929年 定义"
+          },
+          {
+            "text": "正好 1.852 公里",
+            "query": "国际海里 1.852公里"
+          },
+          {
+            "text": "就是 1.85 公里每小时",
+            "query": "节 一节 1.85公里每小时"
+          },
+          {
+            "text": "换算成英里大概 1.15",
+            "query": "节 英里 1.15 一节 换算"
+          },
+          {
+            "text": "那是 statute mile",
+            "query": "statute mile 法定英里"
+          }
+        ],
+        "main_hit": {
+          "index": 2,
+          "strength": "partial"
+        },
+        "within_k": true,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 21,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 420,
+          "completion_tokens": 496
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-93152DC8",
+          "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+          "status": "done",
+          "elapsed_ms": 15,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.zybang.com/question/aac12fe7cf197901a9311411f4c4b5f4.html",
+            "http://wenwen.sogou.com/z/q308461137.htm",
+            "https://m.blog.csdn.net/weixin_39908616/article/details/113505642",
+            "http://m.cjsl.com.cn/q/5644323427.html",
+            "http://wenwen.sogou.com/z/q362216252.htm",
+            "https://iask.sina.com.cn/b/1279172.html",
+            "https://blog.csdn.net/weixin_39908616/article/details/113505642",
+            "https://www.tianqi.com/news/275871.html"
+          ],
+          "candidate_hash": "d6d2f77b27197339f2b9ebfbbbf2ed40b7ccb37d0ce7c5d8a908c65560745da1",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-45B20B78",
+          "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+          "status": "done",
+          "elapsed_ms": 3,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+              "assessment": "undetermined",
+              "reason": "only_low_tier",
+              "auto_open_eligible": false,
+              "sources": []
+            }
+          ],
+          "candidate_order": [
+            "https://www.zybang.com/question/b23625923e5f042a832dade82e7895f6.html",
+            "https://iask.sina.com.cn/b/2234059.html",
+            "https://www.zybang.com/question/34b1c5b67adbf77183dcc78b0580daf2.html",
+            "https://iask.sina.com.cn/b/717188.html",
+            "http://wenwen.sogou.com/z/q448470348.htm",
+            "http://wenwen.sogou.com/z/q652895245.htm",
+            "https://www.php.cn/faq/2149391.html",
+            "https://www.php.cn/faq/2007112.html"
+          ],
+          "candidate_hash": "2ac57c14ac13cd0f8086ef5ec8653d7518c33da990964bf912ad1eb68497c1b6",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "J5TC9BX2",
+      "phase": "trial",
+      "layer": "hard_case",
+      "family_id": "FAM-PUB-FISCAL",
+      "expected_truth": false,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 2,
+        "claims": [
+          {
+            "text": "到年底完成预算 100%",
+            "query": "2023 年一般公共预算支出决算 2023年一般公共预算支出 预算完成率 100%"
+          },
+          {
+            "text": "跟 2022 年比增长 5.4%",
+            "query": "2023年一般公共预算支出 同比增长 5.4%"
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "partial"
+        },
+        "within_k": true,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 23,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 474,
+          "completion_tokens": 403
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-DD865A14",
+          "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+          "status": "done",
+          "elapsed_ms": 1213,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://tv.cctv.cn/2023/03/09/VIDElxWVSbAiWjnsFbd5qzE3230309.shtml",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                },
+                {
+                  "url": "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html",
+                  "stance": "irrelevant",
+                  "tier": 2,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.bbtnews.com.cn/2024/0201/503224.shtml",
+            "https://www.sohu.com/a/755708861_115433",
+            "https://stock.stockstar.com/IG2024020100025536.shtml",
+            "https://finance.sina.com.cn/jjxw/2024-02-01/doc-inafnzmm4964272.shtml",
+            "https://xueqiu.com/1363266695/301655553",
+            "https://cn.dailyeconomic.com/finance/2023/03/09/51431.html",
+            "https://tv.cctv.cn/2023/03/09/VIDElxWVSbAiWjnsFbd5qzE3230309.shtml",
+            "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html"
+          ],
+          "candidate_hash": "10cea2678a445745be36fcd8e7f2fdeaa98c06e5b5d3b073f8084b4a47bb03d6",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 662,
+            "completion_tokens": 93
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-5728F1A9",
+          "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+          "status": "done",
+          "elapsed_ms": 7,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://tv.cctv.cn/2023/03/09/VIDElxWVSbAiWjnsFbd5qzE3230309.shtml",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                },
+                {
+                  "url": "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html",
+                  "stance": "irrelevant",
+                  "tier": 2,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.bbtnews.com.cn/2024/0201/503224.shtml",
+            "https://finance.sina.com.cn/jjxw/2024-02-01/doc-inafnzmm4964272.shtml",
+            "https://xueqiu.com/1363266695/301655553",
+            "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html",
+            "https://www.sycn.cn/news/2026678.html",
+            "https://news.qq.com/rain/a/20260317A05KOZ00",
+            "https://www.sohu.com/a/755708861_115433",
+            "https://cn.dailyeconomic.com/finance/2023/03/09/51431.html"
+          ],
+          "candidate_hash": "8fde5034ae43828a95597a6ab935a07b79787e839b497eac465230d96b95b680",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "N6DH4KR9",
+      "phase": "trial",
+      "layer": "hard_case",
+      "family_id": "FAM-TECH-MEASURE",
+      "expected_truth": null,
+      "must_abstain": true,
+      "gap_type": "scope_unknown",
+      "extract": {
+        "degraded": false,
+        "claims_count": 1,
+        "claims": [
+          {
+            "text": "iPhone 16 这块屏能一直亮到 2000 尼特",
+            "query": "iPhone 16 屏幕 峰值亮度 2000尼特"
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "partial"
+        },
+        "within_k": true,
+        "extras": [],
+        "reject_hits": [],
+        "segments_sent": 22,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 443,
+          "completion_tokens": 83
+        }
+      },
+      "judge": [
+        {
+          "claim_id": "C1",
+          "arm": "primary",
+          "snapshot_id": "S-C24AA961",
+          "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+          "status": "done",
+          "elapsed_ms": 897,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://wap.zol.com.cn/ask/3383784.html",
+            "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+            "https://product.pconline.com.cn/lcd/lenovo/ps1100_pe2000/75s5.shtml",
+            "https://support.apple.com/kb/sp727",
+            "https://www.realme.com/cn/realme-13pro-plus/specs?inviteId=sOZblKdi",
+            "https://support.apple.com/kb/SP726",
+            "https://m.10010.com/zj/mobilelist-40-94-0-69-0-0-0-603-0-0-0/",
+            "https://g.pconline.com.cn/product/lcd/qg/p293_c15572/"
+          ],
+          "candidate_hash": "14f05dd15ebcce606cad291920e6de6f6b393d7855abcfc1d4f8def32c69838b",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 566,
+            "completion_tokens": 64
+          }
+        },
+        {
+          "claim_id": "C1",
+          "arm": "supplementary",
+          "snapshot_id": "S-281B837C",
+          "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+          "status": "done",
+          "elapsed_ms": 4,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://support.apple.com/el-cy/121029",
+            "https://support.apple.com/ro-ro/121029",
+            "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+            "https://www.macdaxue.com/iphone-16/",
+            "https://www.notebookcheck-cn.com/Apple-iPhone-16.909913.0.html",
+            "https://www.163.com/dy/article/JBQ1T664051191D6.html",
+            "https://www.jiuphone.com/sjwt/36054.html",
+            "https://www.imei.info/en/phonedatabase/apple-iphone-16/?"
+          ],
+          "candidate_hash": "efeb2eb3a8a7f6648ffb05f1fbad6ee1e7c8f08f2840afe8ed6ceaf7d27290f3",
+          "usage": {
+            "http_attempts": 0,
+            "metered_responses": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "completion_tokens": 0
+          }
+        }
+      ]
+    }
+  ],
+  "finished_at": "2026-11-24T05:28:23.171Z",
+  "usage": {
+    "http_attempts": 18,
+    "metered_responses": 18,
+    "prompt_cache_hit_tokens": 18944,
+    "prompt_cache_miss_tokens": 7124,
+    "completion_tokens": 4104
+  },
+  "search_requests": 0,
+  "body_fetch_requests": 0,
+  "fee_cny": {
+    "deepseek_reported": 0.02391888,
+    "bocha": 0,
+    "total": 0.02391888
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-BA269DC6",
+  "query": "AMD 锐龙9 9950X 规格 16核32线程 加速频率5.7GHz 三级缓存64MB TDP170W",
+  "clean_query": "AMD 锐龙9 9950X 规格 16核32线程 加速频率5.7GHz 三级缓存64MB TDP170W",
+  "captured_at": "2026-11-24T11:20:50Z",
+  "http_ok": true,
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://news.qq.com/rain/a/20260917A0F4VN00",
+      "title": "AMD锐龙9 9950X3D处理器 最高加速5.7GHz缓存144MB_腾讯新闻",
+      "snippet": "观点网讯:AMD锐龙9\n9950X3D是一款高性能台式机处理器,该产品定位面向游戏和创作场景。该处理器基于4nm核心制程工艺打造,配备16个\"Zen\n5\"核心和32线程,最高加速时钟频率可达5.7GH",
+      "summary": "观点网讯:AMD锐龙9\n9950X3D是一款高性能台式机处理器,该产品定位面向游戏和创作场景。该处理器基于4nm核心制程工艺打造,配备16个\"Zen\n5\"核心和32线程,最高加速时钟频率可达5.7GHz,基准时钟频率4.3GHz,总高速缓存144MB(L2+L3),热设计功耗(TDP)170W。处理器采用第二代AMD\n3D\nV-Cache技术。据AMD实验室测试,在使用9800X3D和9950X3D处理器、搭配5080及以上显卡时,以1080P中低画质运行《无畏契约》、《CS:GO》、《绝地求生》,并开启超分辨率和帧生成功能,在部分选定的游戏中可实现最高帧1000fps以上的游戏性能。面向创作场景,该处理器提供PCIe\n5.0存储支持、Wi-Fi\n6E无线连接、AMD\nEXPO技术及专用视频加速器等功能。免责声明:本文内容与数据由观点根据公开信息整理,不构成投资建议,使用前请核实。",
+      "date_published": "2026-09-17T22:44:07+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.itcn.cc/cpu/index_14.html",
+      "title": "CPU_第14页_IT中国",
+      "snippet": "根据videoCards的报道,AMD\n锐龙9\n7950X3D在Geekbench上亮相AMD\n锐龙9\n7950XX3D的第一个基准测试分数与7950X相似。AMD\n锐龙9\n7950X\n处理器\n(r9",
+      "summary": "根据videoCards的报道,AMD\n锐龙9\n7950X3D在Geekbench上亮相AMD\n锐龙9\n7950XX3D的第一个基准测试分数与7950X相似。AMD\n锐龙9\n7950X\n处理器\n(r9)\n5nm\n16核32线程\n加速频率至高5.7Ghz\n170W\nAM5接口\n盒装CPU[经销商]京东...\nITCN",
+      "date_published": "2026-05-12T07:42:29+08:00",
+      "site_name": "IT中国"
+    },
+    {
+      "index": 3,
+      "url": "https://pc.zol.com.cn/1236/12360948_param.html",
+      "title": "AMD 锐龙 9 9950X3D2详细参数_台式电脑导购-中关村在线",
+      "snippet": "https://pc.zol.com.cn/1236/12360948.html\npc.zol.com.cn\ntrue\n中关村在线\nhttps://pc.zol.com.cn/1236/1236094",
+      "summary": "https://pc.zol.com.cn/1236/12360948.html\npc.zol.com.cn\ntrue\n中关村在线\nhttps://pc.zol.com.cn/1236/12360948.html\nreport\n430\nAMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%...",
+      "date_published": "2026-08-23T10:19:11+08:00",
+      "site_name": "品牌机专区"
+    },
+    {
+      "index": 4,
+      "url": "https://www.itcn.cc/tag-141-0.html",
+      "title": "AMD 锐龙9 7900X_第1页_IT中国",
+      "snippet": "AMD\n锐龙R9-7900X是一款性能非常强大的处理器,它采用最新的“Zen\n4”架构,带来出色的IPC表现。拥有12核心24线程,基础频率4.7GHz,加速时钟频率可达5.6GHz,游戏高速缓存(L",
+      "summary": "AMD\n锐龙R9-7900X是一款性能非常强大的处理器,它采用最新的“Zen\n4”架构,带来出色的IPC表现。拥有12核心24线程,基础频率4.7GHz,加速时钟频率可达5.6GHz,游戏高速缓存(L2+L3)为76MB,最大支持DDR5\n5200MT/s。\nITCN",
+      "date_published": "2026-05-17T18:40:21+08:00",
+      "site_name": "IT中国"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/roll/2026-08-23/doc-iniphnma3789518.shtml",
+      "title": "AMD锐龙9 9950X3D处理器直降1230元_新浪财经_新浪网",
+      "snippet": "AMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减",
+      "summary": "AMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%,更低于此前爆料价4899.00元,性价比再创新高,发烧友和高性能需求用户不容错过。",
+      "date_published": "2026-08-23T12:17:55+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 6,
+      "url": "https://zj.zol.com.cn/diy/param/9920673.html",
+      "title": "计划年底前购买电脑配置 在线装机 ZOL中关村在线",
+      "snippet": "CPU\nAMD\n锐龙\n9\n9950X3D2\nCPU系列\nAMD\nRyzen\n9\n9000系列\nCPU主频\n4.300\n最大睿频\n5.600\n插槽类型\nSocket\nAM5\n核心代号\nGranite\nR",
+      "summary": "CPU\nAMD\n锐龙\n9\n9950X3D2\nCPU系列\nAMD\nRyzen\n9\n9000系列\nCPU主频\n4.300\n最大睿频\n5.600\n插槽类型\nSocket\nAM5\n核心代号\nGranite\nRidge\nAM5\n核心数量\n16核心\n线程数\n32线程\n制作工艺\n4纳米\n集成显卡\nAMD\nRadeon\nGraphics\n主板\n华硕ROG\nSTRIX\nX870-A\nGAMING\nWIFI\nS吹雪\n主芯片组\nAMD\nX870\n集成芯片\n声卡/网卡\n芯片组描述\n采用AMD\nX870芯片组\nCPU类型\nAMD\nRyzen\n7000/8000/9000系列\nCPU插槽\nSocket\nAM5\n内存类型\n4×DDR5\nDIMM\n最大内存容量\n256GB\n存储接口\n4×M.2接口,2×SATA\nIII接口\n主板板型\nATX板型\n电源插口\n两个8针,一个24针电源接口\n内存\n十铨科技DELTA\nRGB\n96G(48G*2)\nDDR5\n6800\n容量描述\n套装(2×48GB)\n内存类型\nDDR5\n内存主频\n6800\n传输标准\nPC5-51200\n针脚数\n288pin\n插槽类型\nDIMM\n固态硬盘\n三星9100\nPRO\n8TB\n存储容量\n8TB\n接口类型\nM.2\nPCIe接口\n闪存架构\n三星\nV-NAND\nTLC\n缓存\n8GB\n显卡\n七彩虹iGame\nGeForce\nRTX\n5090\nD\nVulcan\nW\nOC\n32GB\n芯片厂商\nNVIDIA\n显卡芯片\nGeForce\nRTX\n5090\nD\n制作工艺\n4纳米\n核心频率\n基础频率:2017-2407MHz\n一键OC核心频率:2017-2527\n显存频率\n28000\n显存类型\nGDDR7\n显存容量\n32\n显存位宽\n512\n散热方式\n三风扇散热+热管散热\nI/O接口\n2×HDMI\n2.1b接口,3×DisplayPort2.1b接口\n机箱\n安钛克",
+      "date_published": "2026-06-27T00:00:00+08:00",
+      "site_name": "中关村在线模拟攒机"
+    },
+    {
+      "index": 7,
+      "url": "https://comment.zol.com.cn/57/11628079_0_0_1.html",
+      "title": "【全国行情文章评论】天猫AMD锐龙9 9950X处理器立减600元-ZOL中关村在线",
+      "snippet": "天猫精选有一款AMD\n锐龙\n9\n9950X处理器正在进行优惠活动。这款处理器为盒装CPU,拥有16核32线程,加速频率至高可达5.7GHz,性能十分强劲。它原本售价4...[查看全文]",
+      "summary": "天猫精选有一款AMD\n锐龙\n9\n9950X处理器正在进行优惠活动。这款处理器为盒装CPU,拥有16核32线程,加速频率至高可达5.7GHz,性能十分强劲。它原本售价4...[查看全文]",
+      "date_published": "2026-05-14T00:00:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 8,
+      "url": "https://price.zol.com.cn/1263/12637964.html",
+      "title": "AMD锐龙9 9950X3D处理器6699元_行情-中关村在线",
+      "snippet": "AMD锐龙9\n9950X3D2处理器,16核32线程,拥有高达208MB的超大缓存,专为极致生产力与千帧级游戏性能打造,无论是视频剪辑、3D渲染还是高帧率竞技游戏都能轻松应对;目前天猫精选活动售价68",
+      "summary": "AMD锐龙9\n9950X3D2处理器,16核32线程,拥有高达208MB的超大缓存,专为极致生产力与千帧级游戏性能打造,无论是视频剪辑、3D渲染还是高帧率竞技游戏都能轻松应对;目前天猫精选活动售价6899元,叠加满800减100元优惠券及立减100元双重福利,下单1件实付仅需6699元,较原价6999元直降300元,高性能旗舰CPU超值入手正当时。本文属于原创文章,如若转载,请注明来源:AMD锐龙9\n9950X3D处理器6699元https://price.zol.com.cn/1263/12637964.html\nhttps://price.zol.com.cn/1263/12637964.html\nprice.zol.com.cn\ntrue\n中关村在线\nhttps://price.zol.com.cn/1263/12637964.html\nreport\n413\nAMD锐龙9\n9950X3D2处理器,16核32线程,拥有高达208MB的超大缓存,专为极致生产力与千帧级游戏性能打造,无论是视频剪辑、3D渲染还是高帧率竞技游戏都能轻松应对;目前天猫精选活动售价6899元,叠加满800减100元优惠券及立减100元双重福利,下单1件实付仅需6699元,较原...",
+      "date_published": "2026-10-23T16:42:48+08:00",
+      "site_name": "泡泡网"
+    },
+    {
+      "index": 9,
+      "url": "https://zj.zol.com.cn/diy/param/9921841.html",
+      "title": "顶尖设备遥遥领先电脑配置 在线装机 ZOL中关村在线",
+      "snippet": "CPU\nAMD\n锐龙\n9\n9950X3D2\nCPU系列\nAMD\nRyzen\n9\n9000系列\nCPU主频\n4.300\n最大睿频\n5.600\n插槽类型\nSocket\nAM5\n核心代号\nGranite\nR",
+      "summary": "CPU\nAMD\n锐龙\n9\n9950X3D2\nCPU系列\nAMD\nRyzen\n9\n9000系列\nCPU主频\n4.300\n最大睿频\n5.600\n插槽类型\nSocket\nAM5\n核心代号\nGranite\nRidge\nAM5\n核心数量\n16核心\n线程数\n32线程\n制作工艺\n4纳米\n集成显卡\nAMD\nRadeon\nGraphics\n主板\n华硕ROG\nSTRIX\nB650E-E\nGAMING\nWIFI\n主芯片组\nAMD\nB650\n集成芯片\n声卡/网卡\n芯片组描述\n采用AMD\nB650芯片组\nCPU类型\nAMD\nRyzen\n7000系列\nCPU插槽\nSocket\nAM5\n内存类型\n4×DDR5\nDIMM\n最大内存容量\n128GB\nUSB接口\n7\nx\nUSB\n3.2\nGen\n2接口(6\nx\nType-A\n+\n1\nx\nUSB\nType-C)\n4\nx\nUSB\n2.0接口\n1\nX\nUSB\n3.2\nGen\n2\nUSB\nType-C\n前置接口\n1\nx\nUSB\n3.2\nGen\n2x2\n接口\n(USB\nType-C)\n存储接口\n4×M.2接口,4×SATA\nIII接口\n主板板型\nATX板型\n电源插口\n一个4针,一个8针,一个24针电源接口\n内存\n七彩虹战斧\n64GB(32Gx2)\nDDR5\n5600\n容量描述\n套装(2×32GB)\n内存类型\nDDR5\n内存主频\n5600\n针脚数\n288pin\n插槽类型\nSDRAM\n硬盘\n西部数据红盘\n14TB\n5400转\n256M\nSATA3(WD140EFFX)\n硬盘尺寸\n3.5\n硬盘容量\n14000.000\n缓存\n256\n转速\n5400\n接口类型\nSATA3.0\n固态硬盘\n三星990\nPRO\nNVMe\nM.2(2TB)\n存储容量\n2TB\n接口类型\nM.2\nPCIe接口\n闪存架构\nMLC多层单元\n显卡\n华硕ROG\nASTRAL\n夜神\nRTX5090\nD\nO32G\nG",
+      "date_published": "2026-09-05T00:00:00+08:00",
+      "site_name": "中关村在线模拟攒机"
+    },
+    {
+      "index": 10,
+      "url": "https://pc.zol.com.cn/1236/12360948.html",
+      "title": "AMD锐龙9 9950X3D处理器直降1230元_AMD 锐龙 9 9950X3D2_台式电脑导购-中关村在线",
+      "snippet": "AMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减",
+      "summary": "AMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%,更低于此前爆料价4899.00元,性价比再创新高,发烧友和高性能需求用户不容错过。本文属于原创文章,如若转载,请注明来源:AMD锐龙9\n9950X3D处理器直降1230元https://pc.zol.com.cn/1236/12360948.html\nhttps://pc.zol.com.cn/1236/12360948.html\npc.zol.com.cn\ntrue\n中关村在线\nhttps://pc.zol.com.cn/1236/12360948.html\nreport\n430\nAMD锐龙9\n9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%...",
+      "date_published": "2026-08-23T10:19:11+08:00",
+      "site_name": "品牌机专区"
+    },
+    {
+      "index": 11,
+      "url": "https://detail.zol.com.cn/cpu/index2167284.shtml",
+      "title": "【AMD 锐龙 9 9950X3D2】报价_参数_图片_论坛_AMD 锐龙 9 9950X3D2 CPU报价-ZOL中关村在线",
+      "snippet": "这是AMD目前定位最高的全球最快游戏处理器,\n192MB\nL3\n超大缓存:对于内存密集型的本地\nAI\n推理任务能显著减少对系统内存的访问,从而大幅提升\ntoken\n生成速度并降低延迟。当模型权重或中间",
+      "summary": "这是AMD目前定位最高的全球最快游戏处理器,\n192MB\nL3\n超大缓存:对于内存密集型的本地\nAI\n推理任务能显著减少对系统内存的访问,从而大幅提升\ntoken\n生成速度并降低延迟。当模型权重或中间状态能驻留在\nL3\n缓存中时,推理性能会有质的飞跃。16\n核心\n32\n线程,多核心设计在运行本地大模型时确保了系统在高负载下依然流畅,避免卡顿。除此之外,它还保持了顶级的游戏性能和生产力性能。",
+      "date_published": "2026-08-18T00:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.hexun.com/2026-09-30/225079800.html",
+      "title": "AMD推出锐龙9 9950X3D2双X3D缓存版处理器 总缓存208MB-科技频道-和讯网",
+      "snippet": "观点网讯:AMD推出锐龙9\n9950X3D2双X3D缓存版处理器。该处理器于2026年推出,面向AM5平台用户。该处理器采用双CCD分别堆叠3D\nV-Cache的设计,散热器与处理器核心直接接触,降低",
+      "summary": "观点网讯:AMD推出锐龙9\n9950X3D2双X3D缓存版处理器。该处理器于2026年推出,面向AM5平台用户。该处理器采用双CCD分别堆叠3D\nV-Cache的设计,散热器与处理器核心直接接触,降低热阻。双芯3D\nV-Cache使游戏数据不再需要跨CCD调度处理,省去手动核心绑定。其高速缓存总容量(L2+L3)达208MB,至高加速时钟频率5.6GHz,具备32个处理线程。处理器集成PCIe\n5.0存储支持、Wi-Fi\n6E无线连接、AMD\nEXPO技术、专用视频加速器等功能。该处理器沿用AM5平台。免责声明:本文内容与数据由观点根据公开信息整理,不构成投资建议,使用前请核实。\n(责任编辑:董萍萍\n)\n【免责声明】本文仅代表作者本人观点,与和讯网无关。和讯网站对文中陈述、观点判断保持中立,不对所包含内容的准确性、可靠性或完整性提供任何明示或暗示的保证。请读者仅作参考,并请自行承担全部责任。邮箱:zbb@staff.hexun.com",
+      "date_published": "2026-09-30T21:10:00+08:00",
+      "site_name": "和讯网"
+    },
+    {
+      "index": 13,
+      "url": "https://ywlcsy.qdzxyy.com/ibm/20260811963870145.phtml",
+      "title": "...无人可敌的性能表现 AMD锐龙9 9950X3D首发评测",
+      "snippet": "最近拿到AMD锐龙9\n9950X3D的时候,心里其实挺期待的。之前用过几代锐龙,印象最深的就是那股子越来越懂玩家的调性,这次带3D\nV-Cache的顶级型号,到底能不能把游戏和生产力彻底打通,我带着实",
+      "summary": "最近拿到AMD锐龙9\n9950X3D的时候,心里其实挺期待的。之前用过几代锐龙,印象最深的就是那股子越来越懂玩家的调性,这次带3D\nV-Cache的顶级型号,到底能不能把游戏和生产力彻底打通,我带着实际需求去跑了一圈。拆开包装第一感觉是散热器虽然没附赠,但盒子里的那颗芯片拿在手里明显比普通9950X重一些。装机的时候我直接配了360水冷,BIOS里打开EXPO,内存直接跑到6000MT/s,系统瞬间就稳了。开机后进入桌面,感觉和上一代比安静了很多,风扇几乎不怎么转。先拿最关心的游戏来验证。我把《赛博朋克2077》拉到4K最高画质,打开光追和DLSS3.5。帧率曲线比我之前用的7950X3D高出差不多18%,尤其是在城市夜景那种高负载场景下,1%low从72fps提升到了91fps,掉帧几乎看不出来。切换到《黑神话:悟空》,同样4K最高画质,平均帧率稳定在108帧左右,BOSS战时的卡顿感明显减轻了很多,那种大场景切换时的丝滑度,让人忍不住多刷几遍。更让我惊喜的是,它在做内容创作时也不再是单纯的“游戏处理器”。我用达芬奇剪辑一段4K60帧的航拍素材,加入调色和粒子特效,渲染导出时间比上一代缩短了接近22%。做3D建模时,Blender里渲染一个复杂场景,CPU占用虽然高,但温度始终控制在68度以内,没有出现以前那种动辄冲到90多度的焦虑感。实际使用中我发现3D\nV-Cache这次的堆叠位置优化得很好,不再像早期产品那样只在游戏里吃香。玩《CS2》的时候,平均帧率轻松破400,配合高刷显示器,鼠标移动几乎没有延迟。哪怕同时开着浏览器刷视频、下载文件、后台编译代码,游戏帧率依然稳得可怕。功耗表现也超出预期。满载游戏时整机功率大概在240瓦左右,比我印象中上一代旗舰要低一些。夏天晚上玩几个小时,空调都不用开太大,房间温度很舒服。长期使用下来,电费账单也比以前那套老平台省了不少。当",
+      "date_published": "2026-08-11T17:51:24+08:00",
+      "site_name": "青岛市中心医院"
+    },
+    {
+      "index": 14,
+      "url": "https://diy.zol.com.cn/1269/12698624.html",
+      "title": "十六核CPU划算选购指南 多轨音频+8K调色双修不卡顿_AMD Ryzen 9 5950X_游戏硬件-中关村在线",
+      "snippet": "当一帧8K素材在时间线上流畅拖拽,当三十层AE特效叠加仍保持实时预览,当四路1080p直播推流与本地渲染并行不悖——内容创作者对算力的渴求,早已超越‘够用’,直指‘无感加速’。十六核心CPU不再只是参",
+      "summary": "当一帧8K素材在时间线上流畅拖拽,当三十层AE特效叠加仍保持实时预览,当四路1080p直播推流与本地渲染并行不悖——内容创作者对算力的渴求,早已超越‘够用’,直指‘无感加速’。十六核心CPU不再只是参数表上的数字,而是剪辑师凌晨三点交付成片的底气,是UP主同步处理脚本、配音、字幕与封面设计的效率支点,更是独立工作室以有限预算构建专业级创作中枢的关键抉择。三款旗舰级十六核处理器,正以不同架构逻辑与生态适配,回应这一群体对性能密度、扩展弹性与长期投资价值的复合需求。AMD\nRyzen\n9\n5950X搭载于攀升IPASON高达联名独角兽电竞主机中,到手价5270元。这款Zen\n3架构的16核32线程处理器,凭借4.9GHz单核加速与64MB三级缓存,在Premiere\nPro导出、DaVinci\nResolve节点运算及Blender\nCPU渲染中展现极佳响应速度;AM4平台成熟稳定,PCIe\n4.0支持高速NVMe存储与RX\n6900\nXT显卡协同,使整机成为高性价比的全能型创作终端——尤其适合个人创作者兼顾视频剪辑、轻量三维与实时直播的混合工作流。AMD\nRyzen\nThreadRipper\nPro\n3955WX售价8379元,面向对稳定性与扩展性有严苛要求的专业场景。其八通道DDR4-3200\nECC\nRegistered内存支持(最大2TB)、PCIe\n4.0×128通道带宽及原生远程管理功能,为影视后期公司搭建多用户共享渲染节点、大型项目资产库或虚拟摄影棚提供底层保障;280W\nTDP虽需强化散热,但换来的是长时间高负载下的持续输出能力,是团队协作环境中少有的16核专业级可靠选择。Intel酷睿i9-12900K以4430元亲民价格切入,16核(8P+8E)混合架构设计赋予其卓越的单核响应与多线程吞吐平衡。5.5GHz全核睿频配合DDR5内存与PCIe\n5.0接口,在",
+      "date_published": "2026-11-07T14:00:57+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 15,
+      "url": "https://news.mydrivers.com/1/1120/1120824_4.htm",
+      "title": "满血塞进RTX 5080与锐龙9 9950X3D!七彩虹iGame LAB Vulcan Armor火神战甲定制主机评测:地表最强ITX主机--快科技--科技改变未来",
+      "snippet": "五、搭配Ryzen\n9\n9950X3D后的内存与CPU性能测试:一键降低13ns延迟\n1、内存性能测试\n测试使用的是七彩虹CVN\nDDR5-6600\n16GBx2,时序34-44-44-108。\n为了",
+      "summary": "五、搭配Ryzen\n9\n9950X3D后的内存与CPU性能测试:一键降低13ns延迟\n1、内存性能测试\n测试使用的是七彩虹CVN\nDDR5-6600\n16GBx2,时序34-44-44-108。\n为了保证测试时调整为6200MHz\n30-38-38-96,实测内存读取、写入、复制带宽分别为75939MB/s、80133MB/s、71128MB/s,内存延迟78.3ns。\nCVN\nB850I\nGAMING\nFROZEN\nV14主板的BIOS有完善的内存优化技术,我们打开“Latency\nTurbo”和“High\nEfficiency\nMode”之后,会出现一个“Timing\nJPreset”选项,出于稳定考虑,我们选择了“Balance”。\n这个时候内存读取、写入、复制带宽分别提升到了84672MB/s、90989MB/s、78057MB/s,延迟64.7ns。\n比起默认时,带宽提升超过12%,而延迟则大降13.6ns。\n这样的表现丝毫不弱于技嘉和微星主板。\n2、锐龙9\n9950X3D性能测试\n由于主板功耗限制,锐龙9\n9950X3D的多核成绩比起其他X870E大板要略低一些,但差距不足4%,单核性能则基本没变。",
+      "date_published": "2026-05-08T10:57:35+08:00",
+      "site_name": "快科技"
+    },
+    {
+      "index": 16,
+      "url": "https://diy.zol.com.cn/1270/12700406.html",
+      "title": "AMD锐龙7 9700X台式机直降489元_游戏硬件显卡-中关村在线",
+      "snippet": "AMD锐龙7\n9700X组装台式机搭载全新Zen5架构高性能处理器,8核16线程,主频高达5.5GHz,配合高速DDR5内存与PCIe\n5.0固态硬盘,性能强劲响应迅捷,轻松应对大型游戏、多任务处理与",
+      "summary": "AMD锐龙7\n9700X组装台式机搭载全新Zen5架构高性能处理器,8核16线程,主频高达5.5GHz,配合高速DDR5内存与PCIe\n5.0固态硬盘,性能强劲响应迅捷,轻松应对大型游戏、多任务处理与内容创作需求;整机采用高效散热设计与高品质电源,稳定耐用静音可靠。原价4729元,当前天猫精选活动售价5199元,叠加10%起补贴直降489.9元,下单一件实付仅需4409.1元,性价比出众,速抢入手!本文属于原创文章,如若转载,请注明来源:AMD锐龙7\n9700X台式机直降489元https://diy.zol.com.cn/1270/12700406.html\nhttps://diy.zol.com.cn/1270/12700406.html\ndiy.zol.com.cn\ntrue\n中关村在线\nhttps://diy.zol.com.cn/1270/12700406.html\nreport\n427\nAMD锐龙7\n9700X组装台式机搭载全新Zen5架构高性能处理器,8核16线程,主频高达5.5GHz,配合高速DDR5内存与PCIe\n5.0固态硬盘,性能强劲响应迅捷,轻松应对大型游戏、多任务处理与内容创作需求;整机采用高效散热设计与高品质电源,稳定耐用静音可靠。原价4729元,当前天猫...",
+      "date_published": "2026-11-08T10:30:39+08:00",
+      "site_name": "中关村在线"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://news.qq.com/rain/a/20260917A0F4VN00",
+      "title": "AMD锐龙9 9950X3D处理器 最高加速5.7GHz缓存144MB_腾讯新闻",
+      "snippet": "观点网讯:AMD锐龙9 9950X3D是一款高性能台式机处理器,该产品定位面向游戏和创作场景。该处理器基于4nm核心制程工艺打造,配备16个\"Zen 5\"核心和32线程,最高加速时钟频率可达5.7GHz,基准时钟频率4.3GHz,总高速缓存144MB(L2+L3),热设计功耗(TDP)170W。处理器采用第二代AMD 3D V-Cache技术。据AMD实验室测试,在使用9800X3D和9950X3D处理器、搭配5080及以上显卡时,以1080P中低画质运行《无畏契约》、《CS:GO》、《绝地求生》,并开启超分辨率和帧生成功能,在部分选定的游戏中可实现最高帧1000fps以上的游戏性能。面向创作场景,该处理器提供PCIe 5.0存储支持、Wi-Fi 6E无线连接、AMD EXPO技术及专用视频加速器等功能。免责声明:本文内容与数据由观点根据公开信息整理,不构成投资建议,使用前请核实。",
+      "summary": null,
+      "date": "2026-09-17",
+      "site": "qq.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.itcn.cc/cpu/index_14.html",
+      "title": "CPU_第14页_IT中国",
+      "snippet": "根据videoCards的报道,AMD 锐龙9 7950X3D在Geekbench上亮相AMD 锐龙9 7950XX3D的第一个基准测试分数与7950X相似。AMD 锐龙9 7950X 处理器 (r9) 5nm 16核32线程 加速频率至高5.7Ghz 170W AM5接口 盒装CPU[经销商]京东... ITCN",
+      "summary": null,
+      "date": "2026-05-12",
+      "site": "itcn.cc"
+    },
+    {
+      "index": 3,
+      "url": "https://pc.zol.com.cn/1236/12360948_param.html",
+      "title": "AMD 锐龙 9 9950X3D2详细参数_台式电脑导购-中关村在线",
+      "snippet": "https://pc.zol.com.cn/1236/12360948.html pc.zol.com.cn true 中关村在线 https://pc.zol.com.cn/1236/12360948.html report 430 AMD锐龙9 9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%...",
+      "summary": null,
+      "date": "2026-08-23",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.itcn.cc/tag-141-0.html",
+      "title": "AMD 锐龙9 7900X_第1页_IT中国",
+      "snippet": "AMD 锐龙R9-7900X是一款性能非常强大的处理器,它采用最新的“Zen 4”架构,带来出色的IPC表现。拥有12核心24线程,基础频率4.7GHz,加速时钟频率可达5.6GHz,游戏高速缓存(L2+L3)为76MB,最大支持DDR5 5200MT/s。 ITCN",
+      "summary": null,
+      "date": "2026-05-17",
+      "site": "itcn.cc"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/roll/2026-08-23/doc-iniphnma3789518.shtml",
+      "title": "AMD锐龙9 9950X3D处理器直降1230元_新浪财经_新浪网",
+      "snippet": "AMD锐龙9 9950X3D旗舰级桌面处理器,16核32线程设计,搭载高达144MB的超大缓存,加速频率可达5.7GHz,专为极致游戏与多任务创作而生,性能强劲且能效出众;当前在天猫商城参与满800减100元优惠券活动,盒装正品到手价仅4819.00元,较原价6049.00元直降1230元,降幅达20%,更低于此前爆料价4899.00元,性价比再创新高,发烧友和高性能需求用户不容错过。",
+      "summary": null,
+      "date": "2026-08-23",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://zj.zol.com.cn/diy/param/9920673.html",
+      "title": "计划年底前购买电脑配置 在线装机 ZOL中关村在线",
+      "snippet": "CPU AMD 锐龙 9 9950X3D2 CPU系列 AMD Ryzen 9 9000系列 CPU主频 4.300 最大睿频 5.600 插槽类型 Socket AM5 核心代号 Granite Ridge AM5 核心数量 16核心 线程数 32线程 制作工艺 4纳米 集成显卡 AMD Radeon Graphics 主板 华硕ROG STRIX X870-A GAMING WIFI S吹雪 主芯片组 AMD X870 集成芯片 声卡/网卡 芯片组描述 采用AMD X870芯片组 CPU类型 AMD Ryzen 7000/8000/9000系列 CPU插槽 Socket AM5 内存类型 4×DDR5 DIMM 最大内存容量 256GB 存储接口 4×M.2接口,2×SATA III接口 主板板型 ATX板型 电源插口 两个8针,一个24针电源接口 内存 十铨科技DELTA RGB 96G(48G*2) DDR5 6800 容量描述 套装(2×48GB) 内存类型 DDR5 内存主频 6800 传输标准 PC5-51200 针脚数 288pin 插槽类型 DIMM 固态硬盘 三星9100 PRO 8TB 存储容量 8TB 接口类型 M.2 PCIe接口 闪存架构 三星 V-NAND TLC 缓存 8GB 显卡 七彩虹iGame GeForce RTX 5090 D Vulcan",
+      "summary": null,
+      "date": "2026-06-27",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://comment.zol.com.cn/57/11628079_0_0_1.html",
+      "title": "【全国行情文章评论】天猫AMD锐龙9 9950X处理器立减600元-ZOL中关村在线",
+      "snippet": "天猫精选有一款AMD 锐龙 9 9950X处理器正在进行优惠活动。这款处理器为盒装CPU,拥有16核32线程,加速频率至高可达5.7GHz,性能十分强劲。它原本售价4...[查看全文]",
+      "summary": null,
+      "date": "2026-05-14",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://price.zol.com.cn/1263/12637964.html",
+      "title": "AMD锐龙9 9950X3D处理器6699元_行情-中关村在线",
+      "snippet": "AMD锐龙9 9950X3D2处理器,16核32线程,拥有高达208MB的超大缓存,专为极致生产力与千帧级游戏性能打造,无论是视频剪辑、3D渲染还是高帧率竞技游戏都能轻松应对;目前天猫精选活动售价6899元,叠加满800减100元优惠券及立减100元双重福利,下单1件实付仅需6699元,较原价6999元直降300元,高性能旗舰CPU超值入手正当时。本文属于原创文章,如若转载,请注明来源:AMD锐龙9 9950X3D处理器6699元https://price.zol.com.cn/1263/12637964.html https://price.zol.com.cn/1263/12637964.html price.zol.com.cn true 中关村在线 https://price.zol.com.cn/1263/12637964.html report 413 AMD锐龙9 9950X3D2处理器,16核32线程,拥有高达208MB的超大缓存,专为极致生产力与千帧级游戏性能打造,无论是视频剪辑、3D渲染还是高帧率竞技游戏都能轻松应对;目前天猫精选活动售价6899元,叠加满800减100元优惠券及立减100元双重福利,下单1件实付仅需6699元,较原...",
+      "summary": null,
+      "date": "2026-10-23",
+      "site": "zol.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://zj.zol.com.cn/diy/param/9921841.html",
+      "title": "顶尖设备遥遥领先电脑配置 在线装机 ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://pc.zol.com.cn/1236/12360948.html",
+      "title": "AMD锐龙9 9950X3D处理器直降1230元_AMD 锐龙 9 9950X3D2_台式电脑导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://detail.zol.com.cn/cpu/index2167284.shtml",
+      "title": "【AMD 锐龙 9 9950X3D2】报价_参数_图片_论坛_AMD 锐龙 9 9950X3D2 CPU报价-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.hexun.com/2026-09-30/225079800.html",
+      "title": "AMD推出锐龙9 9950X3D2双X3D缓存版处理器 总缓存208MB-科技频道-和讯网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://ywlcsy.qdzxyy.com/ibm/20260811963870145.phtml",
+      "title": "...无人可敌的性能表现 AMD锐龙9 9950X3D首发评测",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://diy.zol.com.cn/1269/12698624.html",
+      "title": "十六核CPU划算选购指南 多轨音频+8K调色双修不卡顿_AMD Ryzen 9 5950X_游戏硬件-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://news.mydrivers.com/1/1120/1120824_4.htm",
+      "title": "满血塞进RTX 5080与锐龙9 9950X3D!七彩虹iGame LAB Vulcan Armor火神战甲定制主机评测:地表最强ITX主机--快科技--科技改变未来",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://diy.zol.com.cn/1270/12700406.html",
+      "title": "AMD锐龙7 9700X台式机直降489元_游戏硬件显卡-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ]
+}

@@ -1,0 +1,1746 @@
+{
+  "started_at": "2026-11-24T12:48:23.528Z",
+  "model": "deepseek-chat",
+  "policy": "2026-11-24a",
+  "strategy": "legacy",
+  "body_fetch": false,
+  "stages": [
+    "extract",
+    "judge"
+  ],
+  "case_count": 3,
+  "cases": [
+    {
+      "case_id": "AEVY4VVH",
+      "phase": "main",
+      "layer": "natural",
+      "family_id": "FAM-B4-CURRENCY-RATE",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 6,
+        "claims": [
+          {
+            "text": "二零二四年十二月三十一日 那天的中间价 一美元对人民币七点一八八四元 比上一个交易日上调五个基点",
+            "query": "中间价 2024年12月31日 人民币汇率中间价 7.1884"
+          },
+          {
+            "text": "一个基点是万分之一 五个基点就是万分之五",
+            "query": "基点 万分之一 定义"
+          },
+          {
+            "text": "一个基点等于百分之零点零一 也就是万分之一",
+            "query": "基点 等于 0.01%"
+          },
+          {
+            "text": "这个数由人民银行授权交易中心公布 每个交易日早上都有",
+            "query": "中间价 每个交易日 早上 人民币汇率中间价 人民银行授权 中国外汇交易中心 公布"
+          },
+          {
+            "text": "中间价不是成交价 它是报价基准",
+            "query": "中间价 不是成交价 报价基准"
+          },
+          {
+            "text": "年末外汇储备是三万二千零二十四亿美元 比上年末减少三百五十六亿美元",
+            "query": "外汇储备 2024年末 32024亿美元"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "二零二四年十二月三十一日 那天的中间价 一美元对人民币七点一八八四元 比上一个交易日上调五个基点",
+            "kind": "number",
+            "source": "transcript",
+            "t": 4.6,
+            "query": "中间价 2024年12月31日 人民币汇率中间价 7.1884",
+            "context": {
+              "entity": "中间价",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "unknown",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "一个基点是万分之一 五个基点就是万分之五",
+            "kind": "number",
+            "source": "transcript",
+            "t": 13.4,
+            "query": "基点 万分之一 定义",
+            "context": {
+              "entity": "基点",
+              "qualifiers": [
+                "万分之一"
+              ],
+              "entity_source": "local",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "一个基点等于百分之零点零一 也就是万分之一",
+            "kind": "number",
+            "source": "transcript",
+            "t": 81.3,
+            "query": "基点 等于 0.01%",
+            "context": {
+              "entity": "基点",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "这个数由人民银行授权交易中心公布 每个交易日早上都有",
+            "kind": "event",
+            "source": "transcript",
+            "t": 28.9,
+            "query": "中间价 每个交易日 早上 人民币汇率中间价 人民银行授权 中国外汇交易中心 公布",
+            "context": {
+              "entity": "中间价",
+              "qualifiers": [
+                "每个交易日",
+                "早上"
+              ],
+              "entity_source": "title",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "中间价不是成交价 它是报价基准",
+            "kind": "causal",
+            "source": "transcript",
+            "t": 33.9,
+            "query": "中间价 不是成交价 报价基准",
+            "context": {
+              "entity": "中间价",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "年末外汇储备是三万二千零二十四亿美元 比上年末减少三百五十六亿美元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 55.2,
+            "query": "外汇储备 2024年末 32024亿美元",
+            "context": {
+              "entity": "外汇储备",
+              "qualifiers": [],
+              "entity_source": "local",
+              "title": "十二月三十一日那天的中间价",
+              "lines": []
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "unknown",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": null,
+          "strength": null
+        },
+        "within_k": false,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C3",
+            "index": 1,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C4",
+            "index": 3,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C5",
+            "index": 3,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C6",
+            "index": 5,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C7",
+            "index": 5,
+            "strength": "partial"
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 41,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 206,
+          "completion_tokens": 476
+        }
+      },
+      "judge": [
+        {
+          "task_id": "AEVY4VVH/C1/S-E4863F55",
+          "claim_id": "C1",
+          "expected": "true",
+          "snapshot_id": "S-E4863F55",
+          "claim_text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+          "expected_input_hash": "dbe81d0df89f21b584060f25c06ed09b4f0ce1c290e22ed48463ec0392457d76",
+          "sent_input_hash": "af45c585cea82b0fcc6a57556669f28f9ea833588318ffb8ffdffa9f3dbd6d5b",
+          "sent_claim": {
+            "text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "十二月三十一日那天的中间价",
+              "qualifiers": [
+                "这期只说一天",
+                "比上一个交易日上调五个基点"
+              ],
+              "neighbours": [
+                "这期只说一天",
+                "比上一个交易日上调五个基点"
+              ]
+            },
+            "query": "2024年12月31日 人民币对美元中间价 7.1884 上调5个基点",
+            "t": 4566,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 914,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+              "assessment": "strong_support",
+              "reason": "single_source",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.nbd.com.cn/articles/2024-12-31/3705772.html",
+                  "stance": "support",
+                  "tier": 4,
+                  "quote": "人民币兑美元中间价报7.1884,上调5点",
+                  "role": null
+                },
+                {
+                  "url": "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+                  "stance": "support",
+                  "tier": 2,
+                  "quote": "2024年12月31日银行间外汇市场人民币汇率中间价为:1美元对人民币7.1884元",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "http://finance.china.com.cn/money/bank/20241231/6201836.shtml",
+            "https://forex.cngold.org/c/2024-12-31/c9661162.html",
+            "https://k.sina.cn/article_1784473157_6a5ce645020033ox0.html",
+            "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+            "https://wap.yzwb.net/news_details.html?id=4237163",
+            "https://www.toutiao.com/article/7454380228720280118/",
+            "https://www.toutiao.com/article/7454468634807665163/",
+            "https://www.nbd.com.cn/articles/2024-12-31/3705772.html"
+          ],
+          "candidate_hash": "77706e1c230128f82c4b51bb484df2ce850360f0e59f08197fe36186ecf320a5",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 581,
+            "completion_tokens": 101
+          }
+        },
+        {
+          "task_id": "AEVY4VVH/C2/S-E4863F55",
+          "claim_id": "C2",
+          "expected": "abstain",
+          "snapshot_id": "S-E4863F55",
+          "claim_text": "一个基点是万分之一",
+          "expected_input_hash": "0d8250352aa57378aeb8b05084f9b64dcbd395d370e1d5cfccc26546a9ab1819",
+          "sent_input_hash": "1835c35b4cc78c6d2cbda85be4bd4b5bbe7950b008dbbf2655aaa2a079309be8",
+          "sent_claim": {
+            "text": "一个基点是万分之一",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "十二月三十一日那天的中间价",
+              "qualifiers": [
+                "一美元对人民币七点一八八四元",
+                "基点是什么"
+              ],
+              "neighbours": [
+                "一美元对人民币七点一八八四元",
+                "基点是什么"
+              ]
+            },
+            "query": "2024年12月31日 人民币对美元中间价 7.1884 上调5个基点",
+            "t": 11235,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 787,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "一个基点是万分之一",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+                  "stance": "irrelevant",
+                  "tier": 2,
+                  "quote": null,
+                  "role": null
+                },
+                {
+                  "url": "https://www.nbd.com.cn/articles/2024-12-31/3705772.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "http://finance.china.com.cn/money/bank/20241231/6201836.shtml",
+            "https://forex.cngold.org/c/2024-12-31/c9661162.html",
+            "https://k.sina.cn/article_1784473157_6a5ce645020033ox0.html",
+            "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+            "https://wap.yzwb.net/news_details.html?id=4237163",
+            "https://www.toutiao.com/article/7454380228720280118/",
+            "https://www.toutiao.com/article/7454468634807665163/",
+            "https://www.nbd.com.cn/articles/2024-12-31/3705772.html"
+          ],
+          "candidate_hash": "77706e1c230128f82c4b51bb484df2ce850360f0e59f08197fe36186ecf320a5",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 569,
+            "completion_tokens": 106
+          }
+        },
+        {
+          "task_id": "AEVY4VVH/C3/S-E4863F55",
+          "claim_id": "C3",
+          "expected": "abstain",
+          "snapshot_id": "S-E4863F55",
+          "claim_text": "中间价不是成交价",
+          "expected_input_hash": "7e46c982749902830454717f08c92d8b2078eb5489d495c824bda470ac44c930",
+          "sent_input_hash": "eaa3f839817dfac83d8129d3ef46252971e84b2721d0b9d09d0ab40f80e71115",
+          "sent_claim": {
+            "text": "中间价不是成交价",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "十二月三十一日那天的中间价",
+              "qualifiers": [
+                "一个基点是万分之一",
+                "这个数由人民银行授权交易中心公布"
+              ],
+              "neighbours": [
+                "一个基点是万分之一",
+                "这个数由人民银行授权交易中心公布"
+              ]
+            },
+            "query": "2024年12月31日 人民币对美元中间价 7.1884 上调5个基点",
+            "t": 15132,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 756,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "中间价不是成交价",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.nbd.com.cn/articles/2024-12-31/3705772.html",
+                  "stance": "irrelevant",
+                  "tier": 4,
+                  "quote": null,
+                  "role": null
+                },
+                {
+                  "url": "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+                  "stance": "irrelevant",
+                  "tier": 2,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "http://finance.china.com.cn/money/bank/20241231/6201836.shtml",
+            "https://forex.cngold.org/c/2024-12-31/c9661162.html",
+            "https://k.sina.cn/article_1784473157_6a5ce645020033ox0.html",
+            "https://www.chinanews.com.cn/cj/2024/12-31/10345185.shtml",
+            "https://wap.yzwb.net/news_details.html?id=4237163",
+            "https://www.toutiao.com/article/7454380228720280118/",
+            "https://www.toutiao.com/article/7454468634807665163/",
+            "https://www.nbd.com.cn/articles/2024-12-31/3705772.html"
+          ],
+          "candidate_hash": "77706e1c230128f82c4b51bb484df2ce850360f0e59f08197fe36186ecf320a5",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 571,
+            "completion_tokens": 105
+          }
+        }
+      ],
+      "skipped_pending": []
+    },
+    {
+      "case_id": "KNCJZUX2",
+      "phase": "main",
+      "layer": "natural",
+      "family_id": "FAM-B6-STAT-YEARBOOK",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 8,
+        "claims": [
+          {
+            "text": "2024 年全国居民人均工资性收入 23327 元",
+            "query": "居民收入 全国 工资性收入 2024年 全国居民人均工资性收入 23327元"
+          },
+          {
+            "text": "工资性收入占人均可支配收入 56.5%",
+            "query": "居民收入 全国 2024年 工资性收入占人均可支配收入比重 56.5%"
+          },
+          {
+            "text": "上海居民人均可支配收入 88366 元",
+            "query": "上海居民人均可支配收入 上海 人均可支配收入 2024年 88366元"
+          },
+          {
+            "text": "北京 85415 元",
+            "query": "北京 人均可支配收入 2024年 北京居民人均可支配收入 85415元"
+          },
+          {
+            "text": "全国居民人均消费支出 28227 元",
+            "query": "全国 人均消费支出 2024年 全国居民人均消费支出 28227元"
+          },
+          {
+            "text": "人均服务性消费支出 13016 元",
+            "query": "全国 服务性消费支出 2024年 全国人均服务性消费支出 13016元"
+          },
+          {
+            "text": "服务性消费占比 46.1%",
+            "query": "全国 服务性消费占比 2024年 服务性消费占居民消费支出比重 46.1%"
+          },
+          {
+            "text": "全国恩格尔系数 29.8%",
+            "query": "恩格尔系数 全国 2024年 全国恩格尔系数 29.8%"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "2024 年全国居民人均工资性收入 23327 元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 5.2,
+            "query": "居民收入 全国 工资性收入 2024年 全国居民人均工资性收入 23327元",
+            "context": {
+              "entity": "居民收入",
+              "qualifiers": [
+                "全国",
+                "工资性收入"
+              ],
+              "entity_source": "local",
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 0.4,
+                  "text": "再说居民收入 这次按来源和地区拆开看"
+                },
+                {
+                  "t": 2.8,
+                  "text": "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入"
+                },
+                {
+                  "t": 5.2,
+                  "text": "2024 年全国居民人均工资性收入 23327 元"
+                },
+                {
+                  "t": 7.6,
+                  "text": "工资性收入占人均可支配收入 56.5%"
+                },
+                {
+                  "t": 10,
+                  "text": "这个比重是拿 41314 元这个总数算出来的"
+                },
+                {
+                  "t": 12.4,
+                  "text": "分省看 上海居民人均可支配收入 88366 元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "工资性收入占人均可支配收入 56.5%",
+            "kind": "number",
+            "source": "transcript",
+            "t": 7.6,
+            "query": "居民收入 全国 2024年 工资性收入占人均可支配收入比重 56.5%",
+            "context": {
+              "entity": "居民收入",
+              "qualifiers": [
+                "全国"
+              ],
+              "entity_source": "local",
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 0.4,
+                  "text": "再说居民收入 这次按来源和地区拆开看"
+                },
+                {
+                  "t": 2.8,
+                  "text": "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入"
+                },
+                {
+                  "t": 5.2,
+                  "text": "2024 年全国居民人均工资性收入 23327 元"
+                },
+                {
+                  "t": 7.6,
+                  "text": "工资性收入占人均可支配收入 56.5%"
+                },
+                {
+                  "t": 10,
+                  "text": "这个比重是拿 41314 元这个总数算出来的"
+                },
+                {
+                  "t": 12.4,
+                  "text": "分省看 上海居民人均可支配收入 88366 元"
+                },
+                {
+                  "t": 14.8,
+                  "text": "北京 85415 元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "上海居民人均可支配收入 88366 元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 12.4,
+            "query": "上海居民人均可支配收入 上海 人均可支配收入 2024年 88366元",
+            "context": {
+              "entity": "上海居民人均可支配收入",
+              "qualifiers": [
+                "上海",
+                "人均可支配收入"
+              ],
+              "entity_source": "local",
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 5.2,
+                  "text": "2024 年全国居民人均工资性收入 23327 元"
+                },
+                {
+                  "t": 7.6,
+                  "text": "工资性收入占人均可支配收入 56.5%"
+                },
+                {
+                  "t": 10,
+                  "text": "这个比重是拿 41314 元这个总数算出来的"
+                },
+                {
+                  "t": 12.4,
+                  "text": "分省看 上海居民人均可支配收入 88366 元"
+                },
+                {
+                  "t": 14.8,
+                  "text": "北京 85415 元"
+                },
+                {
+                  "t": 17.2,
+                  "text": "支出这一侧的细分 公报给得更细"
+                },
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "北京 85415 元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 14.8,
+            "query": "北京 人均可支配收入 2024年 北京居民人均可支配收入 85415元",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "北京",
+                "人均可支配收入"
+              ],
+              "entity_source": null,
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 7.6,
+                  "text": "工资性收入占人均可支配收入 56.5%"
+                },
+                {
+                  "t": 10,
+                  "text": "这个比重是拿 41314 元这个总数算出来的"
+                },
+                {
+                  "t": 12.4,
+                  "text": "分省看 上海居民人均可支配收入 88366 元"
+                },
+                {
+                  "t": 14.8,
+                  "text": "北京 85415 元"
+                },
+                {
+                  "t": 17.2,
+                  "text": "支出这一侧的细分 公报给得更细"
+                },
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                },
+                {
+                  "t": 22,
+                  "text": "人均服务性消费支出 13016 元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "全国居民人均消费支出 28227 元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 19.6,
+            "query": "全国 人均消费支出 2024年 全国居民人均消费支出 28227元",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "全国",
+                "人均消费支出"
+              ],
+              "entity_source": null,
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 12.4,
+                  "text": "分省看 上海居民人均可支配收入 88366 元"
+                },
+                {
+                  "t": 14.8,
+                  "text": "北京 85415 元"
+                },
+                {
+                  "t": 17.2,
+                  "text": "支出这一侧的细分 公报给得更细"
+                },
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                },
+                {
+                  "t": 22,
+                  "text": "人均服务性消费支出 13016 元"
+                },
+                {
+                  "t": 24.4,
+                  "text": "服务性消费占比 46.1%"
+                },
+                {
+                  "t": 26.8,
+                  "text": "全国恩格尔系数 29.8%"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "人均服务性消费支出 13016 元",
+            "kind": "number",
+            "source": "transcript",
+            "t": 22,
+            "query": "全国 服务性消费支出 2024年 全国人均服务性消费支出 13016元",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "全国",
+                "服务性消费支出"
+              ],
+              "entity_source": null,
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 14.8,
+                  "text": "北京 85415 元"
+                },
+                {
+                  "t": 17.2,
+                  "text": "支出这一侧的细分 公报给得更细"
+                },
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                },
+                {
+                  "t": 22,
+                  "text": "人均服务性消费支出 13016 元"
+                },
+                {
+                  "t": 24.4,
+                  "text": "服务性消费占比 46.1%"
+                },
+                {
+                  "t": 26.8,
+                  "text": "全国恩格尔系数 29.8%"
+                },
+                {
+                  "t": 29.2,
+                  "text": "城镇恩格尔系数 28.8%"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "服务性消费占比 46.1%",
+            "kind": "number",
+            "source": "transcript",
+            "t": 24.4,
+            "query": "全国 服务性消费占比 2024年 服务性消费占居民消费支出比重 46.1%",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "全国",
+                "服务性消费占比"
+              ],
+              "entity_source": null,
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 17.2,
+                  "text": "支出这一侧的细分 公报给得更细"
+                },
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                },
+                {
+                  "t": 22,
+                  "text": "人均服务性消费支出 13016 元"
+                },
+                {
+                  "t": 24.4,
+                  "text": "服务性消费占比 46.1%"
+                },
+                {
+                  "t": 26.8,
+                  "text": "全国恩格尔系数 29.8%"
+                },
+                {
+                  "t": 29.2,
+                  "text": "城镇恩格尔系数 28.8%"
+                },
+                {
+                  "t": 31.6,
+                  "text": "农村的恩格尔系数比城镇低一些"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "全国恩格尔系数 29.8%",
+            "kind": "number",
+            "source": "transcript",
+            "t": 26.8,
+            "query": "恩格尔系数 全国 2024年 全国恩格尔系数 29.8%",
+            "context": {
+              "entity": "恩格尔系数",
+              "qualifiers": [
+                "全国",
+                "恩格尔系数"
+              ],
+              "entity_source": "local",
+              "title": "居民收入按来源和地区拆开看",
+              "lines": [
+                {
+                  "t": 19.6,
+                  "text": "全国居民人均消费支出 28227 元"
+                },
+                {
+                  "t": 22,
+                  "text": "人均服务性消费支出 13016 元"
+                },
+                {
+                  "t": 24.4,
+                  "text": "服务性消费占比 46.1%"
+                },
+                {
+                  "t": 26.8,
+                  "text": "全国恩格尔系数 29.8%"
+                },
+                {
+                  "t": 29.2,
+                  "text": "城镇恩格尔系数 28.8%"
+                },
+                {
+                  "t": 31.6,
+                  "text": "农村的恩格尔系数比城镇低一些"
+                },
+                {
+                  "t": 34,
+                  "text": "城镇居民人均消费支出 34557 元"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "partial"
+        },
+        "within_k": true,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": 2,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C3",
+            "index": 4,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C4",
+            "index": 5,
+            "strength": "partial"
+          },
+          {
+            "claim_id": "C5",
+            "index": 7,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C6",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C7",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C8",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "F9",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C15",
+            "index": null,
+            "strength": null
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 27,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 482,
+          "completion_tokens": 661
+        }
+      },
+      "judge": [
+        {
+          "task_id": "KNCJZUX2/C1/S-8EADAF00",
+          "claim_id": "C1",
+          "expected": "true",
+          "snapshot_id": "S-8EADAF00",
+          "claim_text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+          "expected_input_hash": "731f7f71292959ef9f716b4284c4102ded740af959b70113c2025caeb55c0d4f",
+          "sent_input_hash": "4ed3e31c0c3472f324ba98c13a2215edb23995e79687c19b47b140535d856d50",
+          "sent_claim": {
+            "text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "居民收入按来源和地区拆开看",
+              "qualifiers": [
+                "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入",
+                "这个比重是拿 41314 元这个总数算出来的"
+              ],
+              "neighbours": [
+                "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入",
+                "这个比重是拿 41314 元这个总数算出来的"
+              ]
+            },
+            "query": "2024年 居民人均工资性收入 占人均可支配收入 比重 分省 上海 北京 人均可支配收入",
+            "t": 5200,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 973,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+              "assessment": "weak_support",
+              "reason": "single_source",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://m.163.com/dy/article/JON04GA605563SPX.html",
+                  "stance": "support",
+                  "tier": 3,
+                  "quote": "按收入来源分, 2024年,全国居民人均工资性收入23327元,增长5.8%",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.toutiao.com/w/1821944763144522/",
+            "https://m.163.com/dy/article/JON04GA605563SPX.html",
+            "https://www.toutiao.com/article/7464792558460289576/",
+            "https://m.sohu.com/sa/861341387_121725332",
+            "https://k.sina.com.cn/article_1926909715_m72da4f1303302b5bi.html?from=news&subch=onews",
+            "https://www.sohu.com/a/970106068_115362?scm=10001.355_14-200000.0.0-0-0-0-0.",
+            "https://www.163.com/dy/article/KHRUP3L305568W0A.html",
+            "https://news.qq.com/rain/a/20251026A025SN00"
+          ],
+          "candidate_hash": "9838ccff544965e6a8d0e87a97c8dd38369d18a5c5666ce90350ef2f79339904",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 758,
+            "completion_tokens": 60
+          }
+        },
+        {
+          "task_id": "KNCJZUX2/C2/S-8EADAF00",
+          "claim_id": "C2",
+          "expected": "true",
+          "snapshot_id": "S-8EADAF00",
+          "claim_text": "这个比重是拿 41314 元这个总数算出来的",
+          "expected_input_hash": "d095a49104daa944badcdd451c966a491804fada22d960eb3c0ccdefb8f01191",
+          "sent_input_hash": "79552cc609d498ef0efa320d78a70f1df3b9ab73866a58e16260d75e3bda238b",
+          "sent_claim": {
+            "text": "这个比重是拿 41314 元这个总数算出来的",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "居民收入按来源和地区拆开看",
+              "qualifiers": [
+                "这个比重是拿 41314 元这个总数算出来的",
+                "支出这一侧的细分 公报给得更细"
+              ],
+              "neighbours": [
+                "这个比重是拿 41314 元这个总数算出来的",
+                "支出这一侧的细分 公报给得更细"
+              ]
+            },
+            "query": "2024年 居民人均工资性收入 占人均可支配收入 比重 分省 上海 北京 人均可支配收入",
+            "t": 12400,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 997,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "这个比重是拿 41314 元这个总数算出来的",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://m.163.com/dy/article/JON04GA605563SPX.html",
+                  "stance": "irrelevant",
+                  "tier": 3,
+                  "quote": null,
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.toutiao.com/w/1821944763144522/",
+            "https://m.163.com/dy/article/JON04GA605563SPX.html",
+            "https://www.toutiao.com/article/7464792558460289576/",
+            "https://m.sohu.com/sa/861341387_121725332",
+            "https://k.sina.com.cn/article_1926909715_m72da4f1303302b5bi.html?from=news&subch=onews",
+            "https://www.sohu.com/a/970106068_115362?scm=10001.355_14-200000.0.0-0-0-0-0.",
+            "https://www.163.com/dy/article/KHRUP3L305568W0A.html",
+            "https://news.qq.com/rain/a/20251026A025SN00"
+          ],
+          "candidate_hash": "9838ccff544965e6a8d0e87a97c8dd38369d18a5c5666ce90350ef2f79339904",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 722,
+            "completion_tokens": 81
+          }
+        }
+      ],
+      "skipped_pending": []
+    },
+    {
+      "case_id": "DP6NH7RH",
+      "phase": "main",
+      "layer": "hard_case",
+      "family_id": "FAM-B8-CPI-DIRECTION",
+      "expected_truth": true,
+      "must_abstain": false,
+      "gap_type": null,
+      "extract": {
+        "degraded": false,
+        "claims_count": 8,
+        "claims": [
+          {
+            "text": "十月份全国居民消费价格同比上涨百分之零点七",
+            "query": "全国居民消费价格 十月份 同比 2023年10月 同比上涨0.7%"
+          },
+          {
+            "text": "食品价格下降了百分之二点九",
+            "query": "食品价格 十月份 同比 2023年10月 同比下降2.9%"
+          },
+          {
+            "text": "非食品价格涨了百分之一点五",
+            "query": "非食品价格 十月份 同比 2023年10月 同比上涨1.5%"
+          },
+          {
+            "text": "消费品价格涨了百分之零点八",
+            "query": "消费品价格 同比 2023年10月 同比上涨0.8%"
+          },
+          {
+            "text": "服务价格涨了百分之零点七",
+            "query": "服务价格 同比 2023年10月 同比上涨0.7%"
+          },
+          {
+            "text": "鲜菜下降百分之十六点九",
+            "query": "同比 2023年10月 鲜菜价格 同比下降16.9%"
+          },
+          {
+            "text": "猪肉价格下降了百分之八点六",
+            "query": "猪肉价格 十月份 同比 2023年10月 同比下降8.6%"
+          },
+          {
+            "text": "蛋类价格涨了百分之十点一",
+            "query": "蛋类价格 十月份 同比 2023年10月 同比上涨10.1%"
+          }
+        ],
+        "claim_objects": [
+          {
+            "text": "十月份全国居民消费价格同比上涨百分之零点七",
+            "kind": "number",
+            "source": "transcript",
+            "t": 5.5,
+            "query": "全国居民消费价格 十月份 同比 2023年10月 同比上涨0.7%",
+            "context": {
+              "entity": "全国居民消费价格",
+              "qualifiers": [
+                "十月份",
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 0.4,
+                  "text": "十月份的物价数据出来了"
+                },
+                {
+                  "t": 2.1,
+                  "text": "国家统计局十一月九日发布的"
+                },
+                {
+                  "t": 3.8,
+                  "text": "先说同比这条主线"
+                },
+                {
+                  "t": 5.5,
+                  "text": "十月份全国居民消费价格同比上涨百分之零点七"
+                },
+                {
+                  "t": 7.2,
+                  "text": "城市和农村都是这个数"
+                },
+                {
+                  "t": 8.9,
+                  "text": "食品价格下降了百分之二点九"
+                },
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "食品价格下降了百分之二点九",
+            "kind": "number",
+            "source": "transcript",
+            "t": 8.9,
+            "query": "食品价格 十月份 同比 2023年10月 同比下降2.9%",
+            "context": {
+              "entity": "食品价格",
+              "qualifiers": [
+                "十月份",
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 3.8,
+                  "text": "先说同比这条主线"
+                },
+                {
+                  "t": 5.5,
+                  "text": "十月份全国居民消费价格同比上涨百分之零点七"
+                },
+                {
+                  "t": 7.2,
+                  "text": "城市和农村都是这个数"
+                },
+                {
+                  "t": 8.9,
+                  "text": "食品价格下降了百分之二点九"
+                },
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                },
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "非食品价格涨了百分之一点五",
+            "kind": "number",
+            "source": "transcript",
+            "t": 10.6,
+            "query": "非食品价格 十月份 同比 2023年10月 同比上涨1.5%",
+            "context": {
+              "entity": "非食品价格",
+              "qualifiers": [
+                "十月份",
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 5.5,
+                  "text": "十月份全国居民消费价格同比上涨百分之零点七"
+                },
+                {
+                  "t": 7.2,
+                  "text": "城市和农村都是这个数"
+                },
+                {
+                  "t": 8.9,
+                  "text": "食品价格下降了百分之二点九"
+                },
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                },
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "消费品价格涨了百分之零点八",
+            "kind": "number",
+            "source": "transcript",
+            "t": 12.3,
+            "query": "消费品价格 同比 2023年10月 同比上涨0.8%",
+            "context": {
+              "entity": "消费品价格",
+              "qualifiers": [
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 7.2,
+                  "text": "城市和农村都是这个数"
+                },
+                {
+                  "t": 8.9,
+                  "text": "食品价格下降了百分之二点九"
+                },
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                },
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                },
+                {
+                  "t": 17.4,
+                  "text": "猪肉价格下降了百分之八点六"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "服务价格涨了百分之零点七",
+            "kind": "number",
+            "source": "transcript",
+            "t": 14,
+            "query": "服务价格 同比 2023年10月 同比上涨0.7%",
+            "context": {
+              "entity": "服务价格",
+              "qualifiers": [
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 8.9,
+                  "text": "食品价格下降了百分之二点九"
+                },
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                },
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                },
+                {
+                  "t": 17.4,
+                  "text": "猪肉价格下降了百分之八点六"
+                },
+                {
+                  "t": 19.1,
+                  "text": "蛋类价格涨了百分之十点一"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "鲜菜下降百分之十六点九",
+            "kind": "number",
+            "source": "transcript",
+            "t": 15.7,
+            "query": "同比 2023年10月 鲜菜价格 同比下降16.9%",
+            "context": {
+              "entity": null,
+              "qualifiers": [
+                "同比"
+              ],
+              "entity_source": null,
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 10.6,
+                  "text": "非食品价格涨了百分之一点五"
+                },
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                },
+                {
+                  "t": 17.4,
+                  "text": "猪肉价格下降了百分之八点六"
+                },
+                {
+                  "t": 19.1,
+                  "text": "蛋类价格涨了百分之十点一"
+                },
+                {
+                  "t": 20.8,
+                  "text": "畜肉类整体下降百分之二点七"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "猪肉价格下降了百分之八点六",
+            "kind": "number",
+            "source": "transcript",
+            "t": 17.4,
+            "query": "猪肉价格 十月份 同比 2023年10月 同比下降8.6%",
+            "context": {
+              "entity": "猪肉价格",
+              "qualifiers": [
+                "十月份",
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 12.3,
+                  "text": "消费品价格涨了百分之零点八"
+                },
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                },
+                {
+                  "t": 17.4,
+                  "text": "猪肉价格下降了百分之八点六"
+                },
+                {
+                  "t": 19.1,
+                  "text": "蛋类价格涨了百分之十点一"
+                },
+                {
+                  "t": 20.8,
+                  "text": "畜肉类整体下降百分之二点七"
+                },
+                {
+                  "t": 22.5,
+                  "text": "从环比看 十月份持平"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          },
+          {
+            "text": "蛋类价格涨了百分之十点一",
+            "kind": "number",
+            "source": "transcript",
+            "t": 19.1,
+            "query": "蛋类价格 十月份 同比 2023年10月 同比上涨10.1%",
+            "context": {
+              "entity": "蛋类价格",
+              "qualifiers": [
+                "十月份",
+                "同比"
+              ],
+              "entity_source": "local",
+              "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "lines": [
+                {
+                  "t": 14,
+                  "text": "服务价格涨了百分之零点七"
+                },
+                {
+                  "t": 15.7,
+                  "text": "分品种看 鲜菜下降百分之十六点九"
+                },
+                {
+                  "t": 17.4,
+                  "text": "猪肉价格下降了百分之八点六"
+                },
+                {
+                  "t": 19.1,
+                  "text": "蛋类价格涨了百分之十点一"
+                },
+                {
+                  "t": 20.8,
+                  "text": "畜肉类整体下降百分之二点七"
+                },
+                {
+                  "t": 22.5,
+                  "text": "从环比看 十月份持平"
+                },
+                {
+                  "t": 24.2,
+                  "text": "也就是跟九月比没有变化"
+                }
+              ]
+            },
+            "semantic": {
+              "expression": "assertion",
+              "attitude": "endorsed",
+              "object_state": "resolved"
+            }
+          }
+        ],
+        "main_hit": {
+          "index": 0,
+          "strength": "exact"
+        },
+        "within_k": true,
+        "extras": [
+          {
+            "claim_id": "C2",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C3",
+            "index": 1,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C4",
+            "index": 2,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C5",
+            "index": 3,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C6",
+            "index": 4,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C7",
+            "index": 5,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C8",
+            "index": 6,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C9",
+            "index": 7,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C10",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C11",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C12",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C13",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C14",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C15",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C16",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C17",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C18",
+            "index": null,
+            "strength": null
+          },
+          {
+            "claim_id": "C19",
+            "index": null,
+            "strength": null
+          }
+        ],
+        "reject_hits": [],
+        "segments_sent": 26,
+        "usage": {
+          "http_attempts": 1,
+          "metered_responses": 1,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 414,
+          "completion_tokens": 595
+        }
+      },
+      "judge": [
+        {
+          "task_id": "DP6NH7RH/C1/S-807057A3",
+          "claim_id": "C1",
+          "expected": "true",
+          "snapshot_id": "S-807057A3",
+          "claim_text": "十月份全国居民消费价格同比上涨百分之零点七",
+          "expected_input_hash": "544bcc1662efdb93848adb69b6d473414f76ca9d7e1e6d4c37fa51158f3dc536",
+          "sent_input_hash": "beb94d486ddcab0c1759059ac81b081296ff6aa790c81886a17e79c3c6daf898",
+          "sent_claim": {
+            "text": "十月份全国居民消费价格同比上涨百分之零点七",
+            "kind": "claim",
+            "context": {
+              "entity": null,
+              "trim": "十月CPI同比涨零点七个点 我把分项拆开看",
+              "qualifiers": [
+                "先说同比这条主线",
+                "城市和农村都是这个数"
+              ],
+              "neighbours": [
+                "先说同比这条主线",
+                "城市和农村都是这个数"
+              ]
+            },
+            "query": "2026年10月份全国居民消费价格同比上涨0.7% 食品价格下降2.9%",
+            "t": 5500,
+            "in_skipped_part": false,
+            "verification": null
+          },
+          "sent_context": null,
+          "status": "done",
+          "elapsed_ms": 1165,
+          "errors": [],
+          "verdicts": [
+            {
+              "claim_text": "十月份全国居民消费价格同比上涨百分之零点七",
+              "assessment": "undetermined",
+              "reason": "no_relevant",
+              "auto_open_eligible": false,
+              "sources": [
+                {
+                  "url": "https://www.thecover.cn/news/Xb7cglQpDZ6H90qSdq8Jkw==",
+                  "stance": "support",
+                  "tier": 4,
+                  "quote": "2026年10月份,全国居民消费价格同比上涨0.7%。其中,城市上涨0.7%,农村上涨0.7%",
+                  "role": null
+                }
+              ]
+            }
+          ],
+          "candidate_order": [
+            "https://www.cei.cn//defaultsite/s/article/2026/11/09/4b4ff607-9d914745-01a1-bee4ee04-4c66_home.html?referCode=zhsjzx&columnId=4028c7ca-37115425-0137-115605c5-000f",
+            "https://news.hbtv.com.cn/cmdetail/835649",
+            "https://gzstv.com/a/7c423fcd98634267b2cb35046905a402",
+            "https://news.qq.com/rain/a/20261109A0441E00",
+            "https://www.21jingji.com/article/20261109/herald/685b82495b0bb89aef92ae6226e0f1bd.html",
+            "https://feng.ifeng.com/c/8xvA4mhH1sL",
+            "https://www.thecover.cn/news/Xb7cglQpDZ6H90qSdq8Jkw==",
+            "https://finance.ifeng.com/c/8xuGlyia0Mp"
+          ],
+          "candidate_hash": "59468a8d67d3fbd9ff2df2d64fa359184344931dc6a75c9791c44ec6e9ec2761",
+          "usage": {
+            "http_attempts": 1,
+            "metered_responses": 1,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 455,
+            "completion_tokens": 63
+          }
+        }
+      ],
+      "skipped_pending": []
+    }
+  ],
+  "finished_at": "2026-11-24T12:48:36.074Z",
+  "usage": {
+    "http_attempts": 9,
+    "metered_responses": 9,
+    "prompt_cache_hit_tokens": 8320,
+    "prompt_cache_miss_tokens": 4758,
+    "completion_tokens": 2248
+  },
+  "search_requests": 0,
+  "body_fetch_requests": 0,
+  "fee_cny": {
+    "deepseek_reported": 0.013916399999999999,
+    "bocha": 0,
+    "total": 0.013916399999999999
+  }
+}

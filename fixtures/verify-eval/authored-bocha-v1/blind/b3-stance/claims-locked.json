@@ -1,0 +1,601 @@
+{
+  "created_at": "2026-11-24T08:12:18.957Z",
+  "policy": "主断言 + 至多 2 条两名标注者均抽到且金标未列的事实；立场阶段对这份清单出票",
+  "cases": [
+    {
+      "case_id": "BATCH3AA",
+      "title": "年末把发电装机这四个数对一遍",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "年末全国发电装机容量是三十三万四千八百六十二万千瓦",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 11
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 14
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "换个数就是三十三点五亿千瓦",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "火电是十四万四千四百四十五万千瓦",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3AB",
+      "title": "消费侧的占比，去年是升还是降",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "煤炭消费量占能源消费总量比重百分之五十三点二比上年上升了一点六个百分点",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "煤炭消费量涨了百分之一点七",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "原油消费量是往下走的",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3BA",
+      "title": "M4 这颗芯片的规格怎么读",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "工艺换成第二代三纳米晶体管二百八十亿个",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "二零二四年五月发的",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "带了动态缓存",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3BB",
+      "title": "M4 的核心数到底几核",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "M4 的 CPU 最多八个核四个 P 核加四个 E 核",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "分支预测改了",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "译码和执行也加宽了",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3CA",
+      "title": "免疫程序里最容易记混的几个剂次",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "百白破疫苗是四剂次白破疫苗只有一剂次",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 9
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "二零二一年版的程序里百白破疫苗是四剂次",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "出生那针就打了",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3CB",
+      "title": "脊灰那个程序，家长记住的是哪一版",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "现在的程序是一剂次灭活加三剂次减毒活疫苗",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 11
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "出生那针就打了",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 7
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "特殊健康状态的说明里讲的是按出生后实际月龄接种",
+          "claim_span": [
+            {
+              "line_id": "L21",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L22",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3DA",
+      "title": "年底把债市这一年和最后一天对上",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十年期国债收益率二四年比上年下降逾九十一个基点",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 15
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "现券成交量创了历史新高",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 11
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "存量国债到年底是二百七十九只",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3DB",
+      "title": "全年那条线，方向别记反了",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十年期国债收益率二四年比上年上升了九十多个基点",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 15
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "十二月三十一日中债综合指数净价是一百零九点五零七六",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 18
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "含利息那条是二百五十三点六二五",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3EA",
+      "title": "年底摊开说说今年的发射和长征五号",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "2024 年我们国家累计发射运载火箭共 68 次这个次数创了历史新高",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 6
+            },
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 10
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "芯级五米直径",
+          "claim_span": [
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "边上四个助推器",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3EB",
+      "title": "长征五号那几个运力数字",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "地球同步转移轨道它的运力是 25 吨",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 10
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "这个数创了历史新高",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 9
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "发射时间是二十点四十三分",
+          "claim_span": [
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3FA",
+      "title": "著作权保护期到底怎么算",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "保护期是作者终生加上死后五十年截止在作者死亡后第五十年的 12 月 31 日",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 15
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "几个人合写的作品按最后去世那位算",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 8
+            }
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "法人或者非法人组织的作品还有职务作品发表权保护期是五十年",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 12
+            },
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 6
+            },
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BATCH3FB",
+      "title": "著作权法第三次修改是哪天生效的",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "通过之后马上生效也就是 2020 年 11 月 11 日起施行",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 8
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 23
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

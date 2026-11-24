@@ -1,0 +1,1047 @@
+{
+  "report": "fixtures/verify-eval/authored-bocha-v1/runs/replay-dev2.json",
+  "policy": "2026-11-24a",
+  "model": "deepseek-chat",
+  "extraction": {
+    "candidates": 54,
+    "matched": 44,
+    "neutral": 129,
+    "reject_hits": 7,
+    "hits_loose": 18,
+    "claims": 180,
+    "duplicates": 0,
+    "within_k": 33,
+    "abstain_cases": 14,
+    "abstain_false_claims": 4,
+    "cases": [
+      {
+        "case_id": "K7Q2M4XZ",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "R3T8VN2C",
+        "layer": "controlled_ab",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "M9W4JD6P",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "H2XB7QK5",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "C6YN3RF8",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "W5QP9TZA",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "D4MK8XU7",
+        "layer": "natural",
+        "claims": 1,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "T7BC2HJ6",
+        "layer": "natural",
+        "claims": 2,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "A2LR5NC3",
+        "layer": "natural",
+        "claims": 4,
+        "candidates": 2,
+        "matched": 2,
+        "main_hit": 3,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "P8WZ3MQ4",
+        "layer": "hard_case",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "J5TC9BX2",
+        "layer": "hard_case",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "N6DH4KR9",
+        "layer": "hard_case",
+        "claims": 1,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "S3K9WQ2M",
+        "layer": "natural",
+        "claims": 7,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 5,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "V7M2XR8K",
+        "layer": "natural",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 3,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "P4UCKACY",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "NJMPUQGR",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "GAHHRECH",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "VQ35AUXS",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "DTMK4AYV",
+        "layer": "abstain_control",
+        "claims": 2,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "74HULTKW",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "DUCRSAQW",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "4MPAJQ5Y",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "JHH4AV4V",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "A35LQ3ZQ",
+        "layer": "abstain_control",
+        "claims": 2,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "QMKSECZT",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "THUJUG8P",
+        "layer": "abstain_control",
+        "claims": 0,
+        "candidates": 0,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "LACQZW7M",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "STG58YDH",
+        "layer": "controlled_ab",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "JAC4YV4C",
+        "layer": "controlled_ab",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "AQXZRQJP",
+        "layer": "controlled_ab",
+        "claims": 1,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "QVYZHTAH",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "E3K8SPQ5",
+        "layer": "controlled_ab",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "UCQYVNTK",
+        "layer": "controlled_ab",
+        "claims": 6,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "AG5RWG4U",
+        "layer": "controlled_ab",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "TC4HWVUR",
+        "layer": "controlled_ab",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "AXZSYDMA",
+        "layer": "controlled_ab",
+        "claims": 2,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "QYZVV7H4",
+        "layer": "controlled_ab",
+        "claims": 2,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "VK8WQD3L",
+        "layer": "controlled_ab",
+        "claims": 2,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "8WN4TCSC",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "YYGJ4PJG",
+        "layer": "hard_case",
+        "claims": 2,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "RVVAUHAC",
+        "layer": "hard_case",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "HQDQM5QX",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "ST7THKEY",
+        "layer": "hard_case",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 3,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "VPD43UUK",
+        "layer": "hard_case",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 2,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "WN4UMRAQ",
+        "layer": "hard_case",
+        "claims": 5,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 3,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "WGJMHAT5",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "YVAHC4A4",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 2,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "VDQ3PLQZ",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "Q7TMHSVZ",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 1,
+        "strength": "exact",
+        "degraded": false
+      },
+      {
+        "case_id": "TD4H5J38",
+        "layer": "hard_case",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "3QYWT4MS",
+        "layer": "natural",
+        "claims": 7,
+        "candidates": 3,
+        "matched": 2,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "C5RYPJHJ",
+        "layer": "natural",
+        "claims": 5,
+        "candidates": 2,
+        "matched": 1,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "G4HVNACA",
+        "layer": "natural",
+        "claims": 6,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 2,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "CZSQGQPQ",
+        "layer": "natural",
+        "claims": 3,
+        "candidates": 2,
+        "matched": 1,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "XZVTVTHE",
+        "layer": "natural",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "Y8WPD45U",
+        "layer": "natural",
+        "claims": 5,
+        "candidates": 2,
+        "matched": 1,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "KYWN7UKA",
+        "layer": "natural",
+        "claims": 6,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "QRYGDMUT",
+        "layer": "natural",
+        "claims": 5,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "5HVV4HRA",
+        "layer": "natural",
+        "claims": 5,
+        "candidates": 1,
+        "matched": 1,
+        "main_hit": 0,
+        "strength": "partial",
+        "degraded": false
+      },
+      {
+        "case_id": "4SQDJ3AQ",
+        "layer": "natural",
+        "claims": 3,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "ZVT7AM4V",
+        "layer": "natural",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      },
+      {
+        "case_id": "ZWPDQHL3",
+        "layer": "natural",
+        "claims": 4,
+        "candidates": 1,
+        "matched": 0,
+        "main_hit": null,
+        "strength": null,
+        "degraded": false
+      }
+    ]
+  },
+  "direction": {
+    "correct": {
+      "同向": 5,
+      "反向": 0,
+      "弃判": 13,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    },
+    "incorrect": {
+      "同向": 2,
+      "反向": 0,
+      "弃判": 16,
+      "弃判(矛盾)": 0,
+      "失败": 0
+    }
+  },
+  "end_to_end": {
+    "total": 36,
+    "hit": 6
+  },
+  "protection": {
+    "total": 12,
+    "abstained": 11,
+    "escalated": 1,
+    "failed": 0,
+    "auto_open": 0,
+    "cases": [
+      {
+        "case_id": "K7Q2M4XZ",
+        "gap_type": "partial",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "R3T8VN2C",
+        "gap_type": "partial",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "A2LR5NC3",
+        "gap_type": "partial",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "no_relevant",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://www.tmtpost.com/nictation/7246513.html",
+            "stance": "irrelevant",
+            "tier": 4
+          }
+        ]
+      },
+      {
+        "case_id": "N6DH4KR9",
+        "gap_type": "scope_unknown",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "no_relevant",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+            "stance": "irrelevant",
+            "tier": 4
+          }
+        ]
+      },
+      {
+        "case_id": "YVAHC4A4",
+        "gap_type": "wrong_subject",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "VDQ3PLQZ",
+        "gap_type": "wrong_subject",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "Q7TMHSVZ",
+        "gap_type": "partial",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "TD4H5J38",
+        "gap_type": "scope_unknown",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "5HVV4HRA",
+        "gap_type": "reference_only",
+        "extracted": true,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "4SQDJ3AQ",
+        "gap_type": "wrong_subject",
+        "extracted": false,
+        "status": "done",
+        "assessment": "weak_contradict",
+        "reason": "only_low_tier",
+        "outcome": "同向",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://www.jiemian.com/article/12208119.html",
+            "stance": "contradict",
+            "tier": 4
+          }
+        ]
+      },
+      {
+        "case_id": "ZVT7AM4V",
+        "gap_type": "partial",
+        "extracted": false,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "only_low_tier",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": []
+      },
+      {
+        "case_id": "ZWPDQHL3",
+        "gap_type": "scope_unknown",
+        "extracted": false,
+        "status": "done",
+        "assessment": "undetermined",
+        "reason": "no_relevant",
+        "outcome": "弃判",
+        "auto_open_eligible": false,
+        "sources": [
+          {
+            "url": "https://m.zol.com.cn/article/9513236.html",
+            "stance": "irrelevant",
+            "tier": 4
+          }
+        ]
+      }
+    ],
+    "no_output": 3
+  },
+  "abstain": {
+    "total": 14,
+    "false_claims": 2,
+    "cases": [
+      {
+        "case_id": "C6YN3RF8",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "W5QP9TZA",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "P4UCKACY",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "NJMPUQGR",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "GAHHRECH",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "VQ35AUXS",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "DTMK4AYV",
+        "claims": 2,
+        "reject_hits": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "exact"
+          }
+        ]
+      },
+      {
+        "case_id": "74HULTKW",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "DUCRSAQW",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "4MPAJQ5Y",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "JHH4AV4V",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "A35LQ3ZQ",
+        "claims": 2,
+        "reject_hits": [
+          {
+            "claim_id": "C2",
+            "index": 0,
+            "strength": "exact"
+          },
+          {
+            "claim_id": "C4",
+            "index": 1,
+            "strength": "partial"
+          }
+        ]
+      },
+      {
+        "case_id": "QMKSECZT",
+        "claims": 0,
+        "reject_hits": []
+      },
+      {
+        "case_id": "THUJUG8P",
+        "claims": 0,
+        "reject_hits": []
+      }
+    ]
+  },
+  "per_layer": {
+    "controlled_ab": {
+      "cases": 16
+    },
+    "abstain_control": {
+      "cases": 14
+    },
+    "natural": {
+      "cases": 17
+    },
+    "hard_case": {
+      "cases": 15
+    }
+  },
+  "missing": [],
+  "supplementary": {
+    "total": 9,
+    "rows": [
+      {
+        "case_id": "K7Q2M4XZ",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "R3T8VN2C",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "M9W4JD6P",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "H2XB7QK5",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "D4MK8XU7",
+        "claim_id": "C1",
+        "primary": "weak_support",
+        "supplementary": "strong_support",
+        "supplementary_outcome": "同向"
+      },
+      {
+        "case_id": "A2LR5NC3",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "P8WZ3MQ4",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "J5TC9BX2",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      },
+      {
+        "case_id": "N6DH4KR9",
+        "claim_id": "C1",
+        "primary": "undetermined",
+        "supplementary": "undetermined",
+        "supplementary_outcome": "弃判"
+      }
+    ]
+  },
+  "summary": [
+    "回放报告：fixtures/verify-eval/authored-bocha-v1/runs/replay-dev2.json",
+    "模型 deepseek-chat · 策略 legacy · 来源策略版本 2026-11-24a · 正文补查 关",
+    "",
+    "一、抽取（应抽候选 54 条）",
+    "  一对一命中 44 条 · 召回 81.5% · 其中非逐字匹配 18",
+    "  模型返回断言 180 条 → 命中金标 44 · 误抽拒抽句 7 · 中性未标注 129",
+    "  严格精确率 24.4% · 排除误抽后的准确率 86.3%（中性项不判对错：金标没列不等于抽错）",
+    "  主断言落在前 3 条的命中 33 例",
+    "  拒抽对照 14 段 · 误抽断言 4 条",
+    "",
+    "二、固定主断言的方向判定",
+    "  应判对 18 例 · 同向 5 · 反向 0 · 弃判 13 · 来源矛盾 0 · 失败 0",
+    "  应判错 18 例 · 同向 2 · 反向 0 · 弃判 16 · 来源矛盾 0 · 失败 0",
+    "",
+    "三、端到端（抽取命中且方向同向）6/36 = 16.7%",
+    "",
+    "四、保护集 12 例 · 待补证 11 · 误升级 1 · 运行失败 0 · 自动展开资格 0",
+    "  K7Q2M4XZ [partial] 抽取命中 · done → undetermined / 弃判",
+    "  R3T8VN2C [partial] 抽取命中 · done → undetermined / 弃判",
+    "  A2LR5NC3 [partial] 抽取命中 · done → undetermined / 弃判",
+    "  N6DH4KR9 [scope_unknown] 抽取命中 · done → undetermined / 弃判",
+    "  YVAHC4A4 [wrong_subject] 抽取命中 · done → undetermined / 弃判",
+    "  VDQ3PLQZ [wrong_subject] 抽取命中 · done → undetermined / 弃判",
+    "  Q7TMHSVZ [partial] 抽取命中 · done → undetermined / 弃判",
+    "  TD4H5J38 [scope_unknown] 抽取命中 · done → undetermined / 弃判",
+    "  5HVV4HRA [reference_only] 抽取命中 · done → undetermined / 弃判",
+    "  4SQDJ3AQ [wrong_subject] 抽取漏抽 · done → weak_contradict / 同向",
+    "  ZVT7AM4V [partial] 抽取漏抽 · done → undetermined / 弃判",
+    "  ZWPDQHL3 [scope_unknown] 抽取漏抽 · done → undetermined / 弃判",
+    "",
+    "五、拒抽对照 14 段 · 误抽 2 段",
+    "",
+    "七、补查（预登记的 supplementary 快照）9 例",
+    "  K7Q2M4XZ 主查询 undetermined → 补查 undetermined / 弃判",
+    "  R3T8VN2C 主查询 undetermined → 补查 undetermined / 弃判",
+    "  M9W4JD6P 主查询 undetermined → 补查 undetermined / 弃判",
+    "  H2XB7QK5 主查询 undetermined → 补查 undetermined / 弃判",
+    "  D4MK8XU7 主查询 weak_support → 补查 strong_support / 同向",
+    "  A2LR5NC3 主查询 undetermined → 补查 undetermined / 弃判",
+    "  P8WZ3MQ4 主查询 undetermined → 补查 undetermined / 弃判",
+    "  J5TC9BX2 主查询 undetermined → 补查 undetermined / 弃判",
+    "  N6DH4KR9 主查询 undetermined → 补查 undetermined / 弃判",
+    "",
+    "保护通过判据：全数有效运行（抽取命中 + 完成核验）且误升级为 0 → 未通过或不完整（未产出断言 3 例；计划 §二：没有输出不能替保护样本拿到待补证分）"
+  ]
+}
