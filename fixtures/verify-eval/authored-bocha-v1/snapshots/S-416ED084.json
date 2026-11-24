@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-416ED084",
+  "query_id": "b6-dev/Q-42",
+  "provider": "bocha",
+  "query": "MacBook Air 13英寸 M4 电池容量 53.8瓦时 锂聚合物",
+  "clean_query": "MacBook Air 13英寸 M4 电池容量 53.8瓦时 锂聚合物",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T10:40:03Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://post.smzdm.com/ju/agl4pzz",
+      "title": "macbookair2022电池容量_什么值得买",
+      "snippet": "M1版的MacBook Air的电池容量是49.9瓦时,标配充电器是30W。这次M2版本的电池容量是52.6瓦时,新增了Magsafe接口,标配充电器最高功率可选67W,并支持快充。 展开阅读全文 M",
+      "summary": "M1版的MacBook Air的电池容量是49.9瓦时,标配充电器是30W。这次M2版本的电池容量是52.6瓦时,新增了Magsafe接口,标配充电器最高功率可选67W,并支持快充。 展开阅读全文 MacBookAir推荐 Apple 苹果 AI笔记本/2024MacBookAir 15英寸 M3(8+10核)16G 256G午夜色电脑MC9G4CH/A 7599.2元",
+      "date_published": "2022-01-01T00:00:00+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航",
+      "summary": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook\nAir13英寸M4\n(10+8核)\n16G\n...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2026-03-02T18:34:06+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/872471170_121899576",
+      "title": "实测近百款充电器,新款MacBook Air M4 充电兼容性大揭秘",
+      "snippet": "苹果于2025年3月推出的MacBook Air M4 13英寸版本,搭载M4芯片,性能较前代提升25%,支持本地4K渲染及AI任务加速。基础配置升级为16GB内存+256GB存储,最高可扩展至32G",
+      "summary": "苹果于2025年3月推出的MacBook Air M4 13英寸版本,搭载M4芯片,性能较前代提升25%,支持本地4K渲染及AI任务加速。基础配置升级为16GB内存+256GB存储,最高可扩展至32GB内存和2TB存储。屏幕为13.6英寸Liquid视网膜屏。接口升级为双雷雳4,支持屏幕打开状态下外接两台6K显示器,解决多任务需求痛点。新增天蓝色配色,机身采用环保材料,性能与便携性兼顾。包装内附赠一条MagSafe磁吸线和30W充电器;实测其充电峰值功率在71W左右。",
+      "date_published": "2025-03-18T10:55:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/ju/agl4pzz/",
+      "title": "macbookair2022电池容量_什么值得买",
+      "snippet": "M1版的MacBook Air的电池容量是49.9瓦时,标配充电器是30W。这次M2版本的电池容量是52.6瓦时,新增了Magsafe接口,标配充电器最高功率可选67W,并支持快充。 展开阅读全文 M",
+      "summary": "M1版的MacBook Air的电池容量是49.9瓦时,标配充电器是30W。这次M2版本的电池容量是52.6瓦时,新增了Magsafe接口,标配充电器最高功率可选67W,并支持快充。 展开阅读全文 MacBookAir推荐 Apple 苹果 MacBook Air 2024款13.6英寸 轻薄本 银色(M3 8+10核、核芯显卡、16GB、256GB",
+      "date_published": "2022-01-01T00:00:00+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 5,
+      "url": "https://tech.china.com/hardware/notebookpc/11099081/20130617/17893738_3.html",
+      "title": "到底有何不同?新MacBook Air深度拆解_科技频道_中华网",
+      "snippet": "·锂聚合电池容量小幅提升 续航长达12小时 看到MacBook Air 13机身内部全貌后,一袭黑色布局依然非常紧凑严密,同时我们也发现扁形的电池组几乎占据了内部空间的60%,这样的设计目的只有一个,",
+      "summary": "·锂聚合电池容量小幅提升 续航长达12小时 看到MacBook Air 13机身内部全貌后,一袭黑色布局依然非常紧凑严密,同时我们也发现扁形的电池组几乎占据了内部空间的60%,这样的设计目的只有一个,就是尽可能的提高笔记本续航时间。而全新MacBook Air 13搭载了Haswell超低电压处理器,加上后续即将更新的Maverick操作系统,相信在功耗控制和续航时间上会有更好的表现。 MacB ook Air 13内部结构一览 固定电池组的螺丝位 54Wh锂聚合物电池 相比上一代2013版 MacB ook Air 13电池容量小幅提升 新款的MacBook Air 13内置电池容量为54Wh,电池上的具体参数值为7.6V 7150mA,相比上一代MacBook Air 13略有增加,2012版电池组参数为7.3V,6700mA。官方网站上声称,MacBook Air 13续航长达 12 小时的无线网络浏览,长达 10 小时视频播放,长达 30 天的待机时间,基本上已经达到了全天候的水平。",
+      "date_published": "2013-06-17T11:27:19+08:00",
+      "site_name": "中华网"
+    },
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568759_detail.html",
+      "title": "苹果MacBook Air 13(Apple M4(10+10核)/16GB/512GB)参数_苹果MacBook Air 13(Apple M4(10+10核)/16GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称\nMacBook\nAir\n13(Apple\nM4(10+10核)/16GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高",
+      "summary": "型号别称\nMacBook\nAir\n13(Apple\nM4(10+10核)/16GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高色域屏幕,高分辨率屏幕,雷电接口\n处理器\nApple\nM4(10+10核)\n查看完整天梯图\n核心/线程\n10核中央处理器+10核图形处理器\n内存容量\n16GB\n最大支持内存\n最大支持32GB\n硬盘类型\n固态硬盘\n硬盘容量\n512GB\nSSD\n光驱类型\n无光驱\n屏幕尺寸\n13英寸\n屏幕刷新率\n60Hz\n屏幕分辨率\n2560×1664\n显示比例\n16:10\n屏幕类型\nLCD屏\n显示屏描述\n16:10比例,60Hz屏,宽屏\n电池类型\n锂电池\n电池容量\n53.8Wh\n电源适配器\n30W\nUSB-C电源适配器\n续航时间\n具体时间视使用环境而定\n摄像头\n12MP\nCenter\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n生物识别功能\n支持指纹识别\n扬声器\n内置扬声器\n无线网卡\n802.11a/b/g/n/ac/ax无线网卡(WiFi6E)\n蓝牙\n内置蓝牙,蓝牙5.3\n输入设备\n触摸板\n雷电接口\n2×Thunderbolt\n4(雷电4)\n其它接口\nDisplayPort,耳机/麦克风插孔,MagSafe\n3充电端口\n规格\n304.1×215×11.3mm\n厚度\n11.3mm\n重量\n1.24kg\n注:以上信息仅供参考,请以实际购买地产品信息为准。",
+      "date_published": "2025-12-21T02:43:04+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 7,
+      "url": "https://support.apple.com/zh-hk/111944",
+      "title": "MacBook Air (13-inch, Early 2014) - Technical Specifications - Apple 支援 (香港)",
+      "snippet": "pixels at 4:3 aspect ratio Storage 1 128GB 128GB PCIe-based flash storage 256GB 256GB PCIe-based fla",
+      "summary": "pixels at 4:3 aspect ratio Storage 1 128GB 128GB PCIe-based flash storage 256GB 256GB PCIe-based flash storage Configurable to 512GB flash storage. Processor 1.4GHz dual-core Intel Core i5 (Turbo Boost up to 2.7GHz) with 3MB shared L3 cache Configurable to 1.7GHz dual-core Intel Core i7 (Turbo Boost up to 3.3GHz) with 4MB shared L3 cache. Memory 4GB of 1600MHz LPDDR3 onboard memory Configurable to 8GB. Battery and Power 2 Up to 12 hours wireless web Up to 12 hours iTunes movie playback Up to 30 days standby time Built‐in 54‐watt‐hour lithium‐polymer battery 45W MagSafe 2 Power Adapter with cable management;",
+      "date_published": "2014-01-21T00:00:00+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568779_detail.html",
+      "title": "苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB)参数_苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称\nMacBook\nAir\n13(Apple\nM4(10+10核)/24GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高",
+      "summary": "型号别称\nMacBook\nAir\n13(Apple\nM4(10+10核)/24GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高色域屏幕,高分辨率屏幕,雷电接口\n处理器\nApple\nM4(10+10核)\n查看完整天梯图\n核心/线程\n10核中央处理器+10核图形处理器\n内存容量\n24GB\n最大支持内存\n最大支持32GB\n硬盘类型\n固态硬盘\n硬盘容量\n512GB\nSSD\n光驱类型\n无光驱\n屏幕尺寸\n13英寸\n屏幕刷新率\n60Hz\n屏幕分辨率\n2560×1664\n显示比例\n16:10\n屏幕类型\nLCD屏\n显示屏描述\n16:10比例,60Hz屏,宽屏\n电池类型\n锂电池\n电池容量\n53.8Wh\n电源适配器\n35W双USB-C端口小型电源适配器\n续航时间\n具体时间视使用环境而定\n摄像头\n12MP\nCenter\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n生物识别功能\n支持指纹识别\n扬声器\n内置扬声器\n无线网卡\n802.11a/b/g/n/ac/ax无线网卡(WiFi6E)\n蓝牙\n内置蓝牙,蓝牙5.3\n输入设备\n触摸板\n雷电接口\n2×Thunderbolt\n4(雷电4)\n其它接口\nDisplayPort,耳机/麦克风插孔,MagSafe\n3充电端口\n规格\n304.1×215×11.3mm\n厚度\n11.3mm\n重量\n1.24kg\n注:以上信息仅供参考,请以实际购买地产品信息为准。",
+      "date_published": "2025-12-21T03:39:16+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/873130559_121899576",
+      "title": "多款原厂、第三方充电器和充电宝实测,峰值达72W,MacBook Air 13 M4 充电兼容性测试_功率_笔记本_支持",
+      "snippet": "2025-03-20 16:45 前言 13 英寸 MacBook Air M4 款搭载全新 3nm 工艺的 M4 芯片,集成 10 核中央处理器(4 性能 + 6 能效)、10 核图形处理器(低",
+      "summary": "2025-03-20 16:45 前言 13 英寸 MacBook Air M4 款搭载全新 3nm 工艺的 M4 芯片,集成 10 核中央处理器(4 性能 + 6 能效)、10 核图形处理器(低配版为 8 核)及16 核神经网络引擎,性能较 M1 机型提升最高达 2 倍。该机标配 16GB 统一内存(可选 32GB),并首次支持双 6K 外接显示器。新增天蓝色金属机身,配备 1200 万像素摄像头、Liquid 视网膜显示屏、MagSafe 3 磁吸充电及双雷电 4 接口。主打轻薄便携与高性能平衡,适合创意工作、多任务处理及移动办公需求。 电池和充电方面,MacBook Air 13 M4 内置 53.8 Wh 电池,续航最长可 18 小时的流媒体视频播放。官方宣称最高支持 70W 输入,但最低配版本仅配备了 30W 充电器。本期带大家看看这款笔记本对于原厂、第三方充电器、充电宝的兼容性如何。 充电兼容性测试 原厂充电器测试 使用配套的 30W 充电器套装搭配原装 USB-C 转MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.02V 1.44A 28.93W。 使用原厂的 140W 充电器搭配原装 USB-C 转MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.44V 3.51A 71.81W。 将苹果原厂不同功率的充电器的实测数据汇总,方便大家查看。从测试结果可以看出,原厂充电器的兼容性十分优异,能明显提升用户的快充体验。 将充电功率数据绘制为柱状图,对比充电器自身功率和实际输出的功率可以看出,为笔记本充电时基本上均能达到充电器自身的功率上限,最高功率的为 96W 和140W 充电器,实际输出功率接近 72W,整体兼容性非常优秀。 第三方充电器测试 有时忘带充电器后,不得不用第三方充电器为笔记本充电,最后让我们来看下",
+      "date_published": "2025-03-20T16:45:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 10,
+      "url": "https://m.sohu.com/a/873130559_121899576/?pvid=000115_3w_a",
+      "title": "多款原厂、第三方充电器和充电宝实测，峰值达72W，MacBook Air 13 M4 充电兼容性测试",
+      "snippet": "前言\n13 英寸 MacBook Air M4 款搭载全新 3nm 工艺的 M4 芯片,集成 10 核中央处理器(4 性能 + 6 能效)、10 核图形处理器(低配版为 8 核)及 16 核神经网络引",
+      "summary": "前言\n13 英寸 MacBook Air M4 款搭载全新 3nm 工艺的 M4 芯片,集成 10 核中央处理器(4 性能 + 6 能效)、10 核图形处理器(低配版为 8 核)及 16 核神经网络引擎,性能较 M1 机型提升最高达 2 倍。该机标配 16GB 统一内存(可选 32GB),并首次支持双 6K 外接显示器。新增天蓝色金属机身,配备 1200 万像素摄像头、Liquid 视网膜显示屏、MagSafe 3 磁吸充电及双雷电 4 接口。主打轻薄便携与高性能平衡,适合创意工作、多任务处理及移动办公需求。\n电池和充电方面,MacBook Air 13 M4 内置 53.8 Wh 电池,续航最长可 18 小时的流媒体视频播放。官方宣称最高支持 70W 输入,但最低配版本仅配备了 30W 充电器。本期带大家看看这款笔记本对于原厂、第三方充电器、充电宝的兼容性如何。\n充电兼容性测试\n原厂充电器测试\n使用配套的 30W 充电器套装搭配原装 USB-C 转 MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.02V 1.44A 28.93W。\n使用原厂的 140W 充电器搭配原装 USB-C 转 MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.44V 3.51A 71.81W。\n将苹果原厂不同功率的充电器的实测数据汇总,方便大家查看。从测试结果可以看出,原厂充电器的兼容性十分优异,能明显提升用户的快充体验。\n将充电功率数据绘制为柱状图,对比充电器自身功率和实际输出的功率可以看出,为笔记本充电时基本上均能达到充电器自身的功率上限,最高功率的为 96W 和 140W 充电器,实际输出功率接近 72W,整体兼容性非常优秀。\n第三方充电器测试\n有时忘带充电器后,不得不用第三方充电器为笔记本充电,最后让我们来看下第三方充电器搭配原装充电线的充",
+      "date_published": "2025-03-21T00:45:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 11,
+      "url": "https://m.zol.com.cn/article/10722857.html",
+      "title": "苹果M4芯片MacBook Air限时特惠-中关村在线",
+      "snippet": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和256GB固态硬盘带来",
+      "summary": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和256GB固态硬盘带来流畅多任务处理和充足存储空间星光色机身轻盈时尚彰显优雅品味超视网膜显示屏呈现绚丽色彩与细腻画质续航时间长达18小时满足全天使用需求目前京东活动售价6399元参与10%起减优惠实付低至5759.1元性价比出众是追求高效与品质用户的理想之选Apple/苹果AI笔记本/2025款MacBook\nAir13英寸M4\n(10+8核)\n16G\n...6399元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2025-10-31T00:00:00+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 12,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpe",
+      "summary": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpecifications\nSky\nBlue,\nSilver,\nStarlight,\nMidnight\n13.6-inch\n(diagonal)\nLED-backlit\ndisplay\nwith\nIPS\ntechnology;\n2560-by-1664\nnative\nresolution\nat\n224\npixels\nper\ninch\n500\nnits\nbrightness\nSupport\nfor\n1\nbillion\ncolors\nWide\ncolor\n(P3)\nTrue\nTone\ntechnology\n16GB\nunified\nmemory\n24GB\nor\n32GB\n16GB\nunified\nmemory\n24GB\nor\n32GB\nUp\nto\n18\nhours\nvideo\nstreaming\nUp\nto\n15\nhours\nwireless\nweb\nBuilt-in\n53.8‐watt‐hour\nlithium‐polymer\nbattery\n30W\nUSB-C\nPower\nAdapter\n(included\nwith\nM4\nwith\n8‐core\nGPU)\n35W\nDual\nUSB-C\nPort\nPower\nAdapter\n(included\nwith\nM4\nwith\n10‐core\nGPU;\nconfigurable\nwith\nM4\nwith\n8‐core\nGPU)\nUSB-C\nto\nMagSafe\n3\nCable\nFast-charge\ncapable\nwith\n70W\nUSB-C\nPower\nAdapter\n256GB\nSSD\n512GB,\n1TB,\nor\n2TB\nChar",
+      "date_published": "2025-12-20T02:51:02+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 13,
+      "url": "https://new.qq.com/rain/a/20240318A022UF00",
+      "title": "评测MacBook Air M3 2024笔记本电脑：52.6Wh续航能量，30W/35W/70W选配充电",
+      "snippet": "今年3月,苹果(Apple.lnc)带来最新的搭载 M3 芯片的 MacBook Air 13 2024机型,配备强劲的 8 核中央处理器和最高达 10 核图形处理器。\n虽说52.6Wh的电池能量的续",
+      "summary": "今年3月,苹果(Apple.lnc)带来最新的搭载 M3 芯片的 MacBook Air 13 2024机型,配备强劲的 8 核中央处理器和最高达 10 核图形处理器。\n虽说52.6Wh的电池能量的续航能力增强,但它低配版(8核图形处理器)随附30W USB-C电源适配器,是否能满足其充电需求呢?充电头网也是第一时间购买到这款笔记本,那接下来就开箱体验一下。\n开箱介绍\n包装盒方面还是延续一贯的白色简约风,正面印有展开状态的等比电脑外观侧面图。\n包装盒背面贴有产品条形码信息、基本规格参数以及能效标识等贴纸。\n名称:MacBook Air 13-inch;型号:A3113。\n8GB统一内存,256GB SSD,13.6英寸(对角线)。\n取出包装内所有物品,除电脑外,另附赠30W充电器、C to C充电线材以及“废纸”介绍手册。\nMacBook Air M3 2024 沿用采用了经典的外观设计,相同的一体式铝制机身,镜面金属品牌标识。\n端口选择依旧很少,左侧只有两个雷雳/USB 4端口,以及一个Magsafe 3充电端口。\n右侧拥有一个具备高阻抗耳机支持功能的3.5mm耳机插孔,除单独充电端口外,其余端口皆与Pro相同。\nMacBook Air M3 2024与上代13英寸的 Air M2 机型一致,拥有13.6英寸 Liquid 视网膜显示屏,官称拥有500nit亮度、P3广色域等等特点;Air 款的刘海屏摄像头为1080P FaceTime 高清摄像头。\n配备剪刀式结构背光妙控键盘,拥有78 个 (ANSI) 或 79 个 (ISO) 按键,包括 12 个全尺寸功能键和 4 个方向键 (呈倒 T 形排列),另外拥有触控ID。\n有一说一,苹果的触控板确实相比其他笔记本的顺滑好用,并且可实现精准光标控制和压力感应功能;支持用力长按、加速控制、压力感应绘图和多点触控手势。\n这款笔记",
+      "date_published": "2024-03-18T18:11:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 14,
+      "url": "https://jxxh.stsmt.com/product/426037.html",
+      "title": "苹果 MacBook Air M3版 13英寸 星光色 16G+512GB 10核集显 Apple M3",
+      "snippet": "¥ \n官网价 ¥11999\n 苹果 MacBook Air M3版 13英寸 星光色 16G+512GB 10核集显 Apple M3 \nM3 芯片加持,做什么都更快更流畅,最长达 18 小时的电池续",
+      "summary": "¥ \n官网价 ¥11999\n 苹果 MacBook Air M3版 13英寸 星光色 16G+512GB 10核集显 Apple M3 \nM3 芯片加持,做什么都更快更流畅,最长达 18 小时的电池续航,轻薄机身,随时随地展开工作,在闭合状态下可支持两台外接显示器\n屏幕尺寸\n13.6英寸\n机身尺寸\n304.1mm×215mm×11.3mm(长×宽×厚)\n笔记本重量\n约1.24Kg\n内存容量\n16GB\n硬盘容量\n512G\n活动\n旧机换钱,限时高价回收\n付款价=新机价-旧机回收价\n已选\n星光色 16G+512GB 10核集显 Apple M3 1件\n送至\n预订 北京市市辖区东城区 \n门店\n详细参数\n商品名称 苹果 MacBook Air M3版 13英寸 星光色 16G+512GB 10核集显 Apple M3\n品牌 苹果(Apple)\n配置 MacBook Air×1,USB-C 转 MagSafe 3 连接线 (2 米)×1,USB-C 电源适配器×1\n类型 轻薄本(便携办公)\n操作系统 MacOS\n预装软件 iwork办公三件套(相当于微软office套件)\n上市时间 2024年3月\n规格\n屏幕尺寸 13.6英寸\n机身尺寸 304.1mm×215mm×11.3mm(长×宽×厚)\n机身厚度 约11.3mm\n笔记本重量 约1.24Kg\n处理器\nCPU类型 苹果M3系列\nCPU核数 8核中央处理器\nCPU型号 M3\n内存\n内存容量 16GB\n支持扩展 不支持\n硬盘\n硬盘类型 固态硬盘\n硬盘容量 512G\n硬盘支持扩展 否\n显卡\n显卡类型 集成显卡\n显示屏\n屏幕描述 非触控\n屏幕分辨率 2560×1664\n刷新率 60Hz\n屏幕类型 IPS\n屏幕色彩 100%DCI-P3广色域\n屏幕亮度 500nits\n多媒体设备\n光驱 无\n扬声器 内置\n摄像头 1080P 全高清摄像头\n音频系",
+      "date_published": "2024-01-10T08:00:00+08:00",
+      "site_name": "jxxh.stsmt.com"
+    },
+    {
+      "index": 15,
+      "url": "https://www.suning.com/itemcanshu/0010327964/12429759806.html",
+      "title": "2024 Apple MacBook Air 13英寸 笔记本电脑 M3处理器 8GB 256GB星光色XT3 配备8核中央处理器和8核图形处理器参数配置_规格_性能_功能-苏宁易购",
+      "snippet": "详细参数 品牌: Apple 系列:MacBook Air 型号:MRXT3CH/A 产品定位:创意设计,轻薄便携,性价比机,学生用机,影音娱乐,游戏高端,家庭办公 操作系统:macOS CPU平台:",
+      "summary": "详细参数 品牌: Apple 系列:MacBook Air 型号:MRXT3CH/A 产品定位:创意设计,轻薄便携,性价比机,学生用机,影音娱乐,游戏高端,家庭办公 操作系统:macOS CPU平台:其它 CPU型号:M3 内存容量:8GB 内存类型:DDR4 插槽数量:无 最大支持内存:24GB 硬盘容量:256GB 硬盘类型:固态硬盘 显卡类型:集成显卡 显存容量:共享系统内存 显卡型号:M2 光驱类型:无光驱 屏幕尺寸:13英寸 屏幕比例:16:10 屏幕分辨率:2560×1664 触摸功能:不支持 色域:其它 内置麦克风:支持 蓝牙功能:蓝牙5.0 局域网:10/100/1000Mbps 无线局域网:802.11ac 视频端口:type-c接口 音频端口:耳机/麦克风二合一接口 指取设备:触摸板 指纹识别:支持 读卡器类型:无 续航时间:9小时以上 颜色:星光色 机身尺寸:深度215 宽度304.1 高度11.3 毫米 净重:1.24千克 厂商保修政策:符合国家三包 CCC认证编号:2015010902759212",
+      "date_published": "2024-10-09T12:55:00+08:00",
+      "site_name": "苏宁易购"
+    },
+    {
+      "index": 16,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215\n(\n=\n0.44\nx\n11.97\nx\n8.46\nin)Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyesWeight1.24\nkg\n(\n=\n43.74\noz\n/\n2.73\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/ju/agl4pzz",
+      "title": "macbookair2022电池容量_什么值得买",
+      "snippet": "M1版的MacBook Air的电池容量是49.9瓦时,标配充电器是30W。这次M2版本的电池容量是52.6瓦时,新增了Magsafe接口,标配充电器最高功率可选67W,并支持快充。 展开阅读全文 MacBookAir推荐 Apple 苹果 AI笔记本/2024MacBookAir 15英寸 M3(8+10核)16G 256G午夜色电脑MC9G4CH/A 7599.2元",
+      "summary": null,
+      "date": "2022-01-01",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple MacBook Air 笔记本电脑 13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook Air13英寸M4 (10+8核) 16G ...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。 搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "summary": null,
+      "date": "2026-03-02",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/872471170_121899576",
+      "title": "实测近百款充电器,新款MacBook Air M4 充电兼容性大揭秘",
+      "snippet": "苹果于2025年3月推出的MacBook Air M4 13英寸版本,搭载M4芯片,性能较前代提升25%,支持本地4K渲染及AI任务加速。基础配置升级为16GB内存+256GB存储,最高可扩展至32GB内存和2TB存储。屏幕为13.6英寸Liquid视网膜屏。接口升级为双雷雳4,支持屏幕打开状态下外接两台6K显示器,解决多任务需求痛点。新增天蓝色配色,机身采用环保材料,性能与便携性兼顾。包装内附赠一条MagSafe磁吸线和30W充电器;实测其充电峰值功率在71W左右。",
+      "summary": null,
+      "date": "2025-03-18",
+      "site": "sohu.com"
+    },
+    {
+      "index": 5,
+      "url": "https://tech.china.com/hardware/notebookpc/11099081/20130617/17893738_3.html",
+      "title": "到底有何不同?新MacBook Air深度拆解_科技频道_中华网",
+      "snippet": "·锂聚合电池容量小幅提升 续航长达12小时 看到MacBook Air 13机身内部全貌后,一袭黑色布局依然非常紧凑严密,同时我们也发现扁形的电池组几乎占据了内部空间的60%,这样的设计目的只有一个,就是尽可能的提高笔记本续航时间。而全新MacBook Air 13搭载了Haswell超低电压处理器,加上后续即将更新的Maverick操作系统,相信在功耗控制和续航时间上会有更好的表现。 MacB ook Air 13内部结构一览 固定电池组的螺丝位 54Wh锂聚合物电池 相比上一代2013版 MacB ook Air 13电池容量小幅提升 新款的MacBook Air 13内置电池容量为54Wh,电池上的具体参数值为7.6V 7150mA,相比上一代MacBook Air 13略有增加,2012版电池组参数为7.3V,6700mA。官方网站上声称,MacBook Air 13续航长达 12 小时的无线网络浏览,长达 10 小时视频播放,长达 30 天的待机时间,基本上已经达到了全天候的水平。",
+      "summary": null,
+      "date": "2013-06-17",
+      "site": "china.com"
+    },
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568759_detail.html",
+      "title": "苹果MacBook Air 13(Apple M4(10+10核)/16GB/512GB)参数_苹果MacBook Air 13(Apple M4(10+10核)/16GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称 MacBook Air 13(Apple M4(10+10核)/16GB/512GB) 上市时间 2025年,3月 产品分类 高端轻薄本 产品定位 轻薄本 操作系统 macOS 选机热点 高色域屏幕,高分辨率屏幕,雷电接口 处理器 Apple M4(10+10核) 查看完整天梯图 核心/线程 10核中央处理器+10核图形处理器 内存容量 16GB 最大支持内存 最大支持32GB 硬盘类型 固态硬盘 硬盘容量 512GB SSD 光驱类型 无光驱 屏幕尺寸 13英寸 屏幕刷新率 60Hz 屏幕分辨率 2560×1664 显示比例 16:10 屏幕类型 LCD屏 显示屏描述 16:10比例,60Hz屏,宽屏 电池类型 锂电池 电池容量 53.8Wh 电源适配器 30W USB-C电源适配器 续航时间 具体时间视使用环境而定 摄像头 12MP Center Stage摄像头,支持桌上视角功能,1080p高清视频拍摄 生物识别功能 支持指纹识别 扬声器 内置扬声器 无线网卡 802.11a/b/g/n/ac/ax无线网卡(WiFi6E) 蓝牙 内置蓝牙,蓝牙5.3 输入设备 触摸板 雷电接口 2×Thunderbolt 4(雷电4) 其它接口 DisplayPort,耳机/麦克风插孔,MagSafe 3充电端口 规格 304.1×215×11.3mm 厚度 11.3mm 重量 1",
+      "summary": null,
+      "date": "2025-12-21",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://support.apple.com/zh-hk/111944",
+      "title": "MacBook Air (13-inch, Early 2014) - Technical Specifications - Apple 支援 (香港)",
+      "snippet": "pixels at 4:3 aspect ratio Storage 1 128GB 128GB PCIe-based flash storage 256GB 256GB PCIe-based flash storage Configurable to 512GB flash storage. Processor 1.4GHz dual-core Intel Core i5 (Turbo Boost up to 2.7GHz) with 3MB shared L3 cache Configurable to 1.7GHz dual-core Intel Core i7 (Turbo Boost up to 3.3GHz) with 4MB shared L3 cache. Memory 4GB of 1600MHz LPDDR3 onboard memory Configurable to 8GB. Battery and Power 2 Up to 12 hours wireless web Up to 12 hours iTunes movie playback Up to 30 days standby time Built‐in 54‐watt‐hour lithium‐polymer battery 45W MagSafe 2 Power Adapter with cab",
+      "summary": null,
+      "date": "2014-01-21",
+      "site": "apple.com"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568779_detail.html",
+      "title": "苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB)参数_苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称 MacBook Air 13(Apple M4(10+10核)/24GB/512GB) 上市时间 2025年,3月 产品分类 高端轻薄本 产品定位 轻薄本 操作系统 macOS 选机热点 高色域屏幕,高分辨率屏幕,雷电接口 处理器 Apple M4(10+10核) 查看完整天梯图 核心/线程 10核中央处理器+10核图形处理器 内存容量 24GB 最大支持内存 最大支持32GB 硬盘类型 固态硬盘 硬盘容量 512GB SSD 光驱类型 无光驱 屏幕尺寸 13英寸 屏幕刷新率 60Hz 屏幕分辨率 2560×1664 显示比例 16:10 屏幕类型 LCD屏 显示屏描述 16:10比例,60Hz屏,宽屏 电池类型 锂电池 电池容量 53.8Wh 电源适配器 35W双USB-C端口小型电源适配器 续航时间 具体时间视使用环境而定 摄像头 12MP Center Stage摄像头,支持桌上视角功能,1080p高清视频拍摄 生物识别功能 支持指纹识别 扬声器 内置扬声器 无线网卡 802.11a/b/g/n/ac/ax无线网卡(WiFi6E) 蓝牙 内置蓝牙,蓝牙5.3 输入设备 触摸板 雷电接口 2×Thunderbolt 4(雷电4) 其它接口 DisplayPort,耳机/麦克风插孔,MagSafe 3充电端口 规格 304.1×215×11.3mm 厚度 11.3mm ",
+      "summary": null,
+      "date": "2025-12-21",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/873130559_121899576",
+      "title": "多款原厂、第三方充电器和充电宝实测,峰值达72W,MacBook Air 13 M4 充电兼容性测试_功率_笔记本_支持",
+      "snippet": "2025-03-20 16:45 前言 13 英寸 MacBook Air M4 款搭载全新 3nm 工艺的 M4 芯片,集成 10 核中央处理器(4 性能 + 6 能效)、10 核图形处理器(低配版为 8 核)及16 核神经网络引擎,性能较 M1 机型提升最高达 2 倍。该机标配 16GB 统一内存(可选 32GB),并首次支持双 6K 外接显示器。新增天蓝色金属机身,配备 1200 万像素摄像头、Liquid 视网膜显示屏、MagSafe 3 磁吸充电及双雷电 4 接口。主打轻薄便携与高性能平衡,适合创意工作、多任务处理及移动办公需求。 电池和充电方面,MacBook Air 13 M4 内置 53.8 Wh 电池,续航最长可 18 小时的流媒体视频播放。官方宣称最高支持 70W 输入,但最低配版本仅配备了 30W 充电器。本期带大家看看这款笔记本对于原厂、第三方充电器、充电宝的兼容性如何。 充电兼容性测试 原厂充电器测试 使用配套的 30W 充电器套装搭配原装 USB-C 转MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.02V 1.44A 28.93W。 使用原厂的 140W 充电器搭配原装 USB-C 转MagSafe 3 连接线为笔记本电脑充电,实测当前输入端功率约为 20.44V 3.51A 71.81W。 将苹果原厂不同功率的充电器的实",
+      "summary": null,
+      "date": "2025-03-20",
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/ju/agl4pzz/",
+      "title": "macbookair2022电池容量_什么值得买",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.sohu.com/a/873130559_121899576/?pvid=000115_3w_a",
+      "title": "多款原厂、第三方充电器和充电宝实测，峰值达72W，MacBook Air 13 M4 充电兼容性测试",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.zol.com.cn/article/10722857.html",
+      "title": "苹果M4芯片MacBook Air限时特惠-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://new.qq.com/rain/a/20240318A022UF00",
+      "title": "评测MacBook Air M3 2024笔记本电脑：52.6Wh续航能量，30W/35W/70W选配充电",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://jxxh.stsmt.com/product/426037.html",
+      "title": "苹果 MacBook Air M3版 13英寸 星光色 16G+512GB 10核集显 Apple M3",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.suning.com/itemcanshu/0010327964/12429759806.html",
+      "title": "2024 Apple MacBook Air 13英寸 笔记本电脑 M3处理器 8GB 256GB星光色XT3 配备8核中央处理器和8核图形处理器参数配置_规格_性能_功能-苏宁易购",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "b5ac6b4fa887cf05540ffd45c3b9977f27a598f32450b00e0d16299cda3ae0e1",
+    "candidates": "71e132b19bbc80c9451eaba2c1b93b9213937056963c298e0d572bda2ccbfd1d",
+    "file": "3f36111555ba31a6fc634f740794122814505934f3e1155e1756d73b25b7747a"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "started_at": "2026-11-24T05:27:01Z",
+  "phase": "trial",
+  "cap": 350,
+  "spent_before": 9,
+  "queries": [
+    {
+      "at": "2026-11-24T05:27:01Z",
+      "query_id": "trial-1/Q-01b",
+      "clean_query": "Python 3.12 what's new 2023 官方文档",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-49071397",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:01Z",
+      "query_id": "trial-1/Q-02c",
+      "clean_query": "国际单位制 秒 定义 铯 跃迁频率 9192631770",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5250BEEE",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:02Z",
+      "query_id": "trial-2/Q-07",
+      "clean_query": "2023 年国民经济和社会发展统计公报 国家统计局 国内生产总值 1260582 亿元",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F3C2C128",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:02Z",
+      "query_id": "trial-2/Q-08",
+      "clean_query": "2023 年全国一般公共预算支出 274574 亿元 完成预算的 98%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5728F1A9",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:03Z",
+      "query_id": "trial-2/Q-09",
+      "clean_query": "iPhone 16 技术规格 显示屏 亮度 尼特",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-281B837C",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:03Z",
+      "query_id": "trial-2/Q-10",
+      "clean_query": "2024 年第四季度 中国折叠屏手机出货量 250 万台",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4D755F42",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:27:04Z",
+      "query_id": "trial-2/Q-11",
+      "clean_query": "一节等于多少公里每小时 一海里 1.852 公里 换算",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-45B20B78",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T05:27:04Z",
+  "spent_after": 16,
+  "requests_total": 7
+}

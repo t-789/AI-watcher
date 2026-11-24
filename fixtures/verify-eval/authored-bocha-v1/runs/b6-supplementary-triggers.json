@@ -1,0 +1,1221 @@
+[
+  {
+    "query_id": "b6-dev/Q-02",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "snapshot": "S-A3ADB4E4",
+    "candidates": 8,
+    "strings": [
+      "954"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「954」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-03",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "snapshot": "S-A3ADB4E4",
+    "candidates": 8,
+    "strings": [
+      "67.00"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「67.00」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-04",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "snapshot": "S-A3ADB4E4",
+    "candidates": 8,
+    "strings": [
+      "73439"
+    ],
+    "missing": [
+      "73439"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「73439」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-05",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "snapshot": "S-A3ADB4E4",
+    "candidates": 8,
+    "strings": [
+      "1256"
+    ],
+    "missing": [
+      "1256"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1256」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-06",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "snapshot": "S-A3ADB4E4",
+    "candidates": 8,
+    "strings": [
+      "140828",
+      "不含港澳台"
+    ],
+    "missing": [
+      "不含港澳台"
+    ],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条同时出现「140828」与「不含港澳台」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-08",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "140828"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「140828」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-09",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "1093"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1093」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-10",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "87557"
+    ],
+    "missing": [
+      "87557"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「87557」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-11",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "73439"
+    ],
+    "missing": [
+      "73439"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「73439」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-12",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "调查失业率"
+    ],
+    "missing": [
+      "调查失业率"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「调查失业率」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-13",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "28227"
+    ],
+    "missing": [
+      "28227"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「28227」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-14",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "36130"
+    ],
+    "missing": [
+      "36130"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「36130」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-15",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "104.5"
+    ],
+    "missing": [
+      "104.5"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「104.5」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-16",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "snapshot": "S-BE4D0519",
+    "candidates": 8,
+    "strings": [
+      "初步统计数"
+    ],
+    "missing": [
+      "初步统计数"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「初步统计数」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-18",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "36130"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「36130」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-19",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "2497"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「2497」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-20",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "284612"
+    ],
+    "missing": [
+      "284612"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「284612」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-21",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "219702"
+    ],
+    "missing": [
+      "219702"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「219702」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-22",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "财政部"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「财政部」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-23",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "不变价格"
+    ],
+    "missing": [
+      "不变价格"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「不变价格」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-24",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "snapshot": "S-D62B557E",
+    "candidates": 8,
+    "strings": [
+      "68354"
+    ],
+    "missing": [
+      "68354"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「68354」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-26",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "219702"
+    ],
+    "missing": [
+      "219702"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「219702」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-27",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "174972"
+    ],
+    "missing": [
+      "174972"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「174972」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-28",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "284612"
+    ],
+    "missing": [
+      "284612"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「284612」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-29",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "2497"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「2497」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-30",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "10.5%"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「10.5%」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-31",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "104.5"
+    ],
+    "missing": [
+      "104.5"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「104.5」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-32",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "26293"
+    ],
+    "missing": [
+      "26293"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「26293」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-33",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "snapshot": "S-6AD0183E",
+    "candidates": 3,
+    "strings": [
+      "财政部"
+    ],
+    "missing": [
+      "财政部"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「财政部」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-35",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "2560"
+    ],
+    "missing": [
+      "2560"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「2560」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-36",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "16GB"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「16GB」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-37",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "M4"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「M4」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-38",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "18小时"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「18 小时」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-39",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "70W"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「70W」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-40",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "1.24"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1.24」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-41",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "snapshot": "S-C82E81B5",
+    "candidates": 8,
+    "strings": [
+      "Bluetooth"
+    ],
+    "missing": [
+      "Bluetooth"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「Bluetooth」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-43",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "18小时"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「18 小时」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-44",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "2560"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「2560」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-45",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "24GB"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「24GB」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-46",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "M4"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「M4」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-47",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "70W"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「70W」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-48",
+    "case_ids": [
+      "ACNHC8UX"
+    ],
+    "snapshot": "S-416ED084",
+    "candidates": 8,
+    "strings": [
+      "1.24"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1.24」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-50",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "snapshot": "S-32C451AE",
+    "candidates": 1,
+    "strings": [
+      "35268"
+    ],
+    "missing": [
+      "35268"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「35268」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-51",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "snapshot": "S-32C451AE",
+    "candidates": 1,
+    "strings": [
+      "1099"
+    ],
+    "missing": [
+      "1099"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1099」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-52",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "snapshot": "S-32C451AE",
+    "candidates": 1,
+    "strings": [
+      "578"
+    ],
+    "missing": [
+      "578"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「578」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-53",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "snapshot": "S-32C451AE",
+    "candidates": 1,
+    "strings": [
+      "33886"
+    ],
+    "missing": [
+      "33886"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「33886」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-54",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "snapshot": "S-32C451AE",
+    "candidates": 1,
+    "strings": [
+      "1751"
+    ],
+    "missing": [
+      "1751"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「1751」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-56",
+    "case_ids": [
+      "MX9ZAZD7"
+    ],
+    "snapshot": "S-D5F80AE7",
+    "candidates": 5,
+    "strings": [
+      "483345"
+    ],
+    "missing": [
+      "483345"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「483345」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-57",
+    "case_ids": [
+      "MX9ZAZD7"
+    ],
+    "snapshot": "S-D5F80AE7",
+    "candidates": 5,
+    "strings": [
+      "427165"
+    ],
+    "missing": [
+      "427165"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「427165」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-58",
+    "case_ids": [
+      "MX9ZAZD7"
+    ],
+    "snapshot": "S-D5F80AE7",
+    "candidates": 5,
+    "strings": [
+      "28227"
+    ],
+    "missing": [
+      "28227"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「28227」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-59",
+    "case_ids": [
+      "MX9ZAZD7"
+    ],
+    "snapshot": "S-D5F80AE7",
+    "candidates": 5,
+    "strings": [
+      "13016"
+    ],
+    "missing": [
+      "13016"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「13016」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-60",
+    "case_ids": [
+      "MX9ZAZD7"
+    ],
+    "snapshot": "S-D5F80AE7",
+    "candidates": 5,
+    "strings": [
+      "127878"
+    ],
+    "missing": [
+      "127878"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「127878」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-62",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "snapshot": "S-A9A3CFCE",
+    "candidates": 8,
+    "strings": [
+      "altitude"
+    ],
+    "missing": [
+      "altitude"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「altitude」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-63",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "snapshot": "S-A9A3CFCE",
+    "candidates": 8,
+    "strings": [
+      "22hours"
+    ],
+    "missing": [
+      "22hours"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「22 hours」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-64",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "snapshot": "S-A9A3CFCE",
+    "candidates": 8,
+    "strings": [
+      "170"
+    ],
+    "missing": [
+      "170"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「170」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-65",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "snapshot": "S-A9A3CFCE",
+    "candidates": 8,
+    "strings": [
+      "A18"
+    ],
+    "missing": [
+      "A18"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「A18」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-67",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "snapshot": "S-5CA9471C",
+    "candidates": 8,
+    "strings": [
+      "22hours"
+    ],
+    "missing": [
+      "22hours"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「22 hours」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-68",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "snapshot": "S-5CA9471C",
+    "candidates": 8,
+    "strings": [
+      "170"
+    ],
+    "missing": [
+      "170"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「170」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-69",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "snapshot": "S-5CA9471C",
+    "candidates": 8,
+    "strings": [
+      "A18"
+    ],
+    "missing": [
+      "A18"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「A18」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-70",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "snapshot": "S-5CA9471C",
+    "candidates": 8,
+    "strings": [
+      "35°"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「35°」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-72",
+    "case_ids": [
+      "9Y9YMTWR"
+    ],
+    "snapshot": "S-7F7D6196",
+    "candidates": 8,
+    "strings": [
+      "3.13"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「3.13」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-73",
+    "case_ids": [
+      "9Y9YMTWR"
+    ],
+    "snapshot": "S-7F7D6196",
+    "candidates": 8,
+    "strings": [
+      "PEP744"
+    ],
+    "missing": [
+      "PEP744"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「PEP 744」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-74",
+    "case_ids": [
+      "9Y9YMTWR"
+    ],
+    "snapshot": "S-7F7D6196",
+    "candidates": 8,
+    "strings": [
+      "PEP594"
+    ],
+    "missing": [
+      "PEP594"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「PEP 594」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-76",
+    "case_ids": [
+      "ANHAJGLU"
+    ],
+    "snapshot": "S-50ACA2A1",
+    "candidates": 4,
+    "strings": [
+      "disable-gil"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「disable-gil」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-77",
+    "case_ids": [
+      "ANHAJGLU"
+    ],
+    "snapshot": "S-50ACA2A1",
+    "candidates": 4,
+    "strings": [
+      "experimental-jit"
+    ],
+    "missing": [
+      "experimental-jit"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「experimental-jit」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-78",
+    "case_ids": [
+      "ANHAJGLU"
+    ],
+    "snapshot": "S-50ACA2A1",
+    "candidates": 4,
+    "strings": [
+      "PEP594"
+    ],
+    "missing": [
+      "PEP594"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「PEP 594」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-79",
+    "case_ids": [
+      "ANHAJGLU"
+    ],
+    "snapshot": "S-50ACA2A1",
+    "candidates": 4,
+    "strings": [
+      "3.12"
+    ],
+    "missing": [
+      "3.12"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「3.12」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-81",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "snapshot": "S-0EC364A5",
+    "candidates": 3,
+    "strings": [
+      "初步统计数"
+    ],
+    "missing": [
+      "初步统计数"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「初步统计数」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-82",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "snapshot": "S-0EC364A5",
+    "candidates": 3,
+    "strings": [
+      "海关总署"
+    ],
+    "missing": [
+      "海关总署"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「海关总署」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-83",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "snapshot": "S-0EC364A5",
+    "candidates": 3,
+    "strings": [
+      "常住人口"
+    ],
+    "missing": [
+      "常住人口"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「常住人口」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-85",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "snapshot": "S-88D3CA9E",
+    "candidates": 8,
+    "strings": [
+      "174972"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「174972」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-86",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "snapshot": "S-88D3CA9E",
+    "candidates": 8,
+    "strings": [
+      "219702"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「219702」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-87",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "snapshot": "S-88D3CA9E",
+    "candidates": 8,
+    "strings": [
+      "26293"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「26293」时启用"
+  },
+  {
+    "query_id": "b6-dev/Q-88",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "snapshot": "S-88D3CA9E",
+    "candidates": 8,
+    "strings": [
+      "36130"
+    ],
+    "missing": [
+      "36130"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「36130」时启用"
+  },
+  {
+    "query_id": "b6-holdout/Q-02",
+    "case_ids": [
+      "XGUM68LC"
+    ],
+    "snapshot": "S-DCE3FD9E",
+    "candidates": 8,
+    "strings": [
+      "五等份"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-01 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「五等份」；该条件在主查询结果出来前已写进 Q-01 的 alt_query，本条是升级"
+  },
+  {
+    "query_id": "b6-holdout/Q-04",
+    "case_ids": [
+      "KNCJZUX2"
+    ],
+    "snapshot": "S-8EADAF00",
+    "candidates": 8,
+    "strings": [
+      "工资性收入"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-03 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「工资性收入」；该条件已预先登记在 Q-03 的 alt_query 里"
+  },
+  {
+    "query_id": "b6-holdout/Q-06",
+    "case_ids": [
+      "39YSQ7GA"
+    ],
+    "snapshot": "S-562F328F",
+    "candidates": 8,
+    "strings": [
+      "空隙率"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-05 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「空隙率」；该条件已预先登记在 Q-05 的 alt_query 里"
+  },
+  {
+    "query_id": "b6-holdout/Q-08",
+    "case_ids": [
+      "YHA8PDXH"
+    ],
+    "snapshot": "S-E671EB71",
+    "candidates": 8,
+    "strings": [
+      "空隙率"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-07 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「空隙率」；该条件已预先登记在 Q-07 的 alt_query 里"
+  },
+  {
+    "query_id": "b6-holdout/Q-10",
+    "case_ids": [
+      "NPS6T7YM"
+    ],
+    "snapshot": "S-4C7349C6",
+    "candidates": 8,
+    "strings": [
+      "Ariane64"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-09 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「Ariane 64」；该条件已预先登记在 Q-09 的 alt_query 里"
+  },
+  {
+    "query_id": "b6-holdout/Q-12",
+    "case_ids": [
+      "UZXZGT7S"
+    ],
+    "snapshot": "S-6884D5C4",
+    "candidates": 8,
+    "strings": [
+      "firstflight"
+    ],
+    "missing": [
+      "firstflight"
+    ],
+    "fire": true,
+    "trigger": "主查询 Q-11 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「first flight」；该条件已预先登记在 Q-11 的 alt_query 里"
+  }
+]

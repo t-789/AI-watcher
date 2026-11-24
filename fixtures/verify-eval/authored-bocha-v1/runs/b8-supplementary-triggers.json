@@ -1,0 +1,289 @@
+[
+  {
+    "query_id": "b8-dev/Q-02",
+    "case_ids": [
+      "P7ZYRMYY"
+    ],
+    "snapshot": "S-3C54B0E9",
+    "candidates": 8,
+    "strings": [
+      "11月9日"
+    ],
+    "missing": [
+      "11月9日"
+    ],
+    "fire": true,
+    "trigger": "主查询正式候选里没有任何一条的标题或摘要出现字符串「11月9日」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-04",
+    "case_ids": [
+      "DP6NH7RH"
+    ],
+    "snapshot": "S-807057A3",
+    "candidates": 8,
+    "strings": [
+      "鲜菜",
+      "16.9"
+    ],
+    "missing": [
+      "鲜菜",
+      "16.9"
+    ],
+    "fire": true,
+    "trigger": "主查询正式候选里没有任何一条同时出现「鲜菜」与「16.9」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-06",
+    "case_ids": [
+      "G7LTMMUS"
+    ],
+    "snapshot": "S-989C94F8",
+    "candidates": 8,
+    "strings": [
+      "网上零售额",
+      "169811"
+    ],
+    "missing": [
+      "网上零售额"
+    ],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条的摘要同时出现「网上零售额」与「169811」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-08",
+    "case_ids": [
+      "C4NUHRFH"
+    ],
+    "snapshot": "S-BD8D7D3D",
+    "candidates": 8,
+    "strings": [
+      "网上服务零售",
+      "62537"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条的摘要同时出现「网上服务零售」与「62537」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-10",
+    "case_ids": [
+      "AJLTZG8E"
+    ],
+    "snapshot": "S-658D6EC6",
+    "candidates": 8,
+    "strings": [
+      "60337",
+      "15.5"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「60337」与「15.5」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-11",
+    "case_ids": [
+      "AJLTZG8E"
+    ],
+    "snapshot": "S-658D6EC6",
+    "candidates": 8,
+    "strings": [
+      "出口交货值",
+      "15580"
+    ],
+    "missing": [
+      "15580"
+    ],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「出口交货值」与「15580」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-13",
+    "case_ids": [
+      "TB5Z6MWL"
+    ],
+    "snapshot": "S-5CB8B7A8",
+    "candidates": 8,
+    "strings": [
+      "采购经理指数",
+      "49.3"
+    ],
+    "missing": [
+      "采购经理指数",
+      "49.3"
+    ],
+    "fire": true,
+    "trigger": "主查询正式候选里没有任何一条同时出现「采购经理指数」与「49.3」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-15",
+    "case_ids": [
+      "JTXR699X"
+    ],
+    "snapshot": "S-9759241E",
+    "candidates": 8,
+    "strings": [
+      "82904",
+      "1.8"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「82904」与「1.8」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-17",
+    "case_ids": [
+      "YGZ42ATW"
+    ],
+    "snapshot": "S-125BEA40",
+    "candidates": 8,
+    "strings": [
+      "居民消费价格",
+      "0.7"
+    ],
+    "missing": [
+      "居民消费价格",
+      "0.7"
+    ],
+    "fire": true,
+    "trigger": "主查询正式候选里没有任何一条同时出现「居民消费价格」与「0.7」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-19",
+    "case_ids": [
+      "45ZY78BL"
+    ],
+    "snapshot": "S-57FC5F69",
+    "candidates": 8,
+    "strings": [
+      "城镇调查失业率",
+      "5.2"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「城镇调查失业率」与「5.2」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-20",
+    "case_ids": [
+      "45ZY78BL"
+    ],
+    "snapshot": "S-57FC5F69",
+    "candidates": 8,
+    "strings": [
+      "11月16日"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条的标题或摘要出现字符串「11月16日」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-22",
+    "case_ids": [
+      "TD77USNA"
+    ],
+    "snapshot": "S-E2C241B3",
+    "candidates": 8,
+    "strings": [
+      "高等学校",
+      "3407"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「高等学校」与「3407」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-23",
+    "case_ids": [
+      "TD77USNA"
+    ],
+    "snapshot": "S-E2C241B3",
+    "candidates": 8,
+    "strings": [
+      "财政科学技术支出",
+      "13184"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「财政科学技术支出」与「13184」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-26",
+    "case_ids": [
+      "JU5H2JQ7"
+    ],
+    "snapshot": "S-0B774D23",
+    "candidates": 8,
+    "strings": [
+      "170"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「170」与「克」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-28",
+    "case_ids": [
+      "YLTHYYZW"
+    ],
+    "snapshot": "S-BA269DC6",
+    "candidates": 8,
+    "strings": [
+      "9950X",
+      "08/15/2024"
+    ],
+    "missing": [
+      "08/15/2024"
+    ],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「9950X」与「08/15/2024」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-30",
+    "case_ids": [
+      "BZ42RSLA"
+    ],
+    "snapshot": "S-D06F00EC",
+    "candidates": 8,
+    "strings": [
+      "9900X",
+      "5.6"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「9900X」与「5.6」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-32",
+    "case_ids": [
+      "U6N6GF49"
+    ],
+    "snapshot": "S-F7E40D43",
+    "candidates": 8,
+    "strings": [
+      "compression.zstd",
+      "PEP784"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询正式候选里没有任何一条同时出现「compression.zstd」与「PEP 784」时启用"
+  },
+  {
+    "query_id": "b8-dev/Q-34",
+    "case_ids": [
+      "4UU54VS7"
+    ],
+    "snapshot": "S-EF51D40C",
+    "candidates": 8,
+    "strings": [
+      "神舟二十四号",
+      "08时18分"
+    ],
+    "missing": [
+      "神舟二十四号",
+      "08时18分"
+    ],
+    "fire": true,
+    "trigger": "主查询正式候选里没有任何一条同时出现「神舟二十四号」与「08时18分」时启用"
+  }
+]

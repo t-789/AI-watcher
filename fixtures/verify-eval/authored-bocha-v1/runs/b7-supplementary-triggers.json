@@ -1,0 +1,34 @@
+[
+  {
+    "query_id": "b7-dev/Q-15",
+    "case_ids": [
+      "XQ8WLRMG"
+    ],
+    "snapshot": "S-C7768430",
+    "candidates": 1,
+    "strings": [
+      "16.1"
+    ],
+    "missing": [
+      "16.1"
+    ],
+    "fire": true,
+    "trigger": "Q-13 的正式候选里没有任何一条的标题或摘要出现字符串「16.1」时启用"
+  },
+  {
+    "query_id": "b7-holdout/Q-04",
+    "case_ids": [
+      "8J7LYCDP"
+    ],
+    "snapshot": "S-060AAC6C",
+    "candidates": 8,
+    "strings": [
+      "元旦"
+    ],
+    "missing": [
+      "元旦"
+    ],
+    "fire": true,
+    "trigger": "主查正式候选中没有任何条目出现「元旦」，也没有条目复述四个节假日的清单"
+  }
+]

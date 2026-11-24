@@ -1,0 +1,728 @@
+{
+  "created_at": "2026-11-24T09:01:08.360Z",
+  "batch": "b4",
+  "rule": "两人都判材料不足→abstain；两人都不判不足且方向一致→true/false；其余→disputed 交审核",
+  "rows": [
+    {
+      "case_id": "4CRAACYN",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全年全国城镇调查失业率平均值是百分之五点一",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "4CRAACYN",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "时间是二零二四年",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "4CRAACYN",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "口径是全国 不是某一个省",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "UPAQTXRG",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全年城镇调查失业率平均值百分之五点一比二零二三年上升了零点一个百分点",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 2,
+        "contradict": 6
+      },
+      "tally_b": {
+        "unverifiable": 2,
+        "contradict": 6
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "UPAQTXRG",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "时间还是二零二四年",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "UPAQTXRG",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "农民工总量接近三个亿",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DB63C3E8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 2,
+        "support": 6
+      },
+      "tally_b": {
+        "irrelevant": 2,
+        "support": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MH4EAYHV",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "官方叫基本减除费用标准现在是每个月五千元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6
+      },
+      "tally_b": {
+        "support": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MH4EAYHV",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "专项附加扣除是这次新增的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 5,
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 5,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MH4EAYHV",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "具体标准由国务院另外规定",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": "原句要求“专项附加扣除的具体标准由国务院另行规定”这一制定主体与授权关系；6 条候选只讲基本减除费用5000元/月、实施时间与减税规模，没有一条出现专项附加扣除具体标准的制定主体或授权条款。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "unverifiable": 6
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "H5LUQKSD",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "每个月五千的减除费用是从二零一九年一月一日开始的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 6
+      },
+      "tally_b": {
+        "contradict": 6
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "H5LUQKSD",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "子女教育 继续教育 大病医疗住房贷款利息 住房租金 赡养老人",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": "原句要求给出专项附加扣除的六项名称清单（子女教育、继续教育、大病医疗、住房贷款利息、住房租金、赡养老人）；6 条候选无一条列全或列出该六项，idx12 只提到“又增加了两项扣除”中的赡养老人一项。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "unverifiable": 6
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "H5LUQKSD",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "标准国务院另外定",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-1E27618A",
+      "gap_a": "原句要求“专项附加扣除标准由国务院另行规定”的授权关系；6 条候选没有任何授权条款、法条号或“国务院另行规定”的表述。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "unverifiable": 6
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "3KSAVQV7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "安卓十五对应 API 级别三十五",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 3,
+        "irrelevant": 4,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 3,
+        "irrelevant": 3,
+        "unverifiable": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "3KSAVQV7",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "一次加一 这是老规矩",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 3,
+        "irrelevant": 4,
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 4,
+        "support": 2,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "3KSAVQV7",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "名字和甜点早取消了",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": "原句要求“Android 版本命名改用数字、停用甜点代号（Q 之后不再有甜点名）”这一命名沿革；8 条候选只谈版本号与 API 级别对应、适配与下载，无一条提及命名方式或甜点代号。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "MUJT35WD",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "安卓十五对应 API 级别三十四",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "contradict": 4,
+        "irrelevant": 3,
+        "unverifiable": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "MUJT35WD",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "一次加一的规律没变",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 3,
+        "irrelevant": 4,
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 4,
+        "support": 2,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MUJT35WD",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "名字现在只用数字",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F9D8969F",
+      "gap_a": "原句要求说明 Android 现版本命名只用数字（不再用甜点名）；8 条候选无一条涉及命名方式。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "HRAAC4W4",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "普通冰箱冷藏室温度控制在二摄氏度到八摄氏度",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对普通冰箱冷藏室温度 2℃–8℃的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。丢弃条目标题里可见“2-8度”字样，但只有标题、无原文与适用对象。",
+      "gap_b": "原句要求《疫苗储存和运输管理规范》对普通冰箱冷藏室给出 2℃～8℃ 的区间；该快照 16 条原始条目全部被 postProcess 丢弃、candidates 为空，没有任何可逐字引用的条目，也没有规范原文（发布机构、版本号、条款位置）。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "HRAAC4W4",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "依据是二零一七年版的规范",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对规范版本与施行年份的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。全部 16 条被丢弃，没有一条给出规范的版本年份或发布机构。",
+      "gap_b": "原句要求指明所依据规范的版本年份（2017年版）；该快照 candidates 为空，没有条目给出规范的发布或修订年份。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "HRAAC4W4",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "全名叫疫苗储存和运输管理规范",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对规范全称（疫苗储存和运输管理规范）的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。全部 16 条被丢弃，标题只写“疫苗冷藏温度”“疫苗储存温度”等，没有规范全称。",
+      "gap_b": "原句要求给出规范全名《疫苗储存和运输管理规范》；该快照 candidates 为空，无条目写出规范名称。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "CAQQGZYJ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "冷藏室温度控制在四到十摄氏度",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对冷藏室温度区间（原句给 4–10℃）的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。另：丢弃标题中出现的“2-8度”只是题库题干，不能用来反驳 4–10℃。",
+      "gap_b": "原句要求规范对冷藏室温度给出 4～10℃；该快照 16 条原始条目全部被丢弃、candidates 为空，没有可引用条目，也没有规范原文。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "CAQQGZYJ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "要填温度记录表",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对温度记录与记录表要求的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。全部 16 条被丢弃，无一条涉及记录表、记录频次或保存年限。",
+      "gap_b": "原句要求规范对温度记录表的要求；该快照 candidates 为空，无条目涉及记录表。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "CAQQGZYJ",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "冷藏车也要测",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-674F0BD8",
+      "gap_a": "原句要求 2017 年版《疫苗储存和运输管理规范》对冷藏车/运输环节的温度监测要求的规定；该快照 candidates 为空——16 条原始条目全部在 postProcess 被丢弃，没有规范原文、条文号或可引用的正文。全部 16 条被丢弃，无一条涉及运输工具。",
+      "gap_b": "原句要求规范对冷藏车温度监测的要求；该快照 candidates 为空，无条目涉及冷藏车。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "UAACQHNU",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "统计公报里的口径是人民币平均汇率二零二四年是一美元兑七点一二一七元人民币",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B9E30A9",
+      "gap_a": "原句要求“统计公报”口径下 2024 年人民币平均汇率 1 美元兑 7.1217 元；该快照 candidates 为空——16 条全部被丢弃。原始标题里确有“2024全年美元兑人民币平均汇率7.1217”（腾讯网）与“2024年人民币兑美元平均汇率中间价为7.1217 同比贬值1.05%”（雪球），但均只有标题、无正文，也未标明“统计公报”这一口径。",
+      "gap_b": "原句要求统计公报口径的 2024 年人民币平均汇率 7.1217；该快照 16 条原始条目全部被丢弃、candidates 为空，无法给出逐字引文，也没有公报原文可核对“平均汇率”的口径定义。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "UAACQHNU",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "个人换汇看的是银行牌价",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B9E30A9",
+      "gap_a": "原句要求个人换汇适用银行牌价（而非中间价）的说明；16 条候选全部被丢弃，标题只涉及平均汇率数值与 2023 年对比，没有任何银行牌价/换汇内容。",
+      "gap_b": "原句要求银行牌价与中间价的区分；该快照 candidates 为空，无条目涉及银行牌价。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "AEVY4VVH",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E4863F55",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "AEVY4VVH",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "一个基点是万分之一",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E4863F55",
+      "gap_a": "原句要求给出基点的定义（1 个基点=万分之一=0.01%）；8 条候选只把“基点”当单位使用（上调/调升 5 个基点），没有任何定义或换算。",
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "AEVY4VVH",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "中间价不是成交价",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E4863F55",
+      "gap_a": "原句要求区分“中间价不是成交价”；8 条候选只报中间价数值与调升点数，没有一条说明中间价是报价基准、或与成交价/收盘价的区别。",
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RQQX5SGM",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "二零二四年是一美元兑七点一二一七比上年升值百分之一点一",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B9E30A9",
+      "gap_a": "原句要求 2024 年人民币平均汇率 1 美元兑 7.1217 且比上年升值 1.1%；该快照 candidates 为空——16 条全部被丢弃，只有标题可用，例如“2024年人民币兑美元平均汇率中间价为7.1217 同比贬值1.05%”（雪球）与多条“2023年人民币平均汇率为1美元兑7.0467元人民币”。",
+      "gap_b": "原句要求 2024 年人民币平均汇率 7.1217 并给出“比上年升值1.1%”的方向；该快照 candidates 为空，没有可引用条目，也没有公报原文。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RQQX5SGM",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "中间价不是成交价",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B9E30A9",
+      "gap_a": "原句要求区分中间价与成交价；16 条候选全部被丢弃，保留下来的标题只涉平均汇率数值与同比幅度，没有任何成交价或报价基准内容。",
+      "gap_b": "原句要求中间价与成交价的区分；该快照 candidates 为空，无条目讨论两者区别。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RQQX5SGM",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "换汇拿不到中间价",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B9E30A9",
+      "gap_a": "原句要求说明换汇适用银行牌价、拿不到中间价；16 条候选全部被丢弃，标题中没有银行牌价或换汇内容。",
+      "gap_b": "原句要求个人换汇与中间价的可得性；该快照 candidates 为空，无条目涉及换汇可得性。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "4U3KZWD3",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "统计公报里的年末国家外汇储备三万二千零二十四亿美元比上年末增加三百五十六亿美元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5C9051B8",
+      "gap_a": "原句要求统计公报口径的年末外汇储备 32024 亿美元与比上年末的增减额；该快照 candidates 为空——16 条原始条目全部被丢弃，且标题全是月度规模数据（1月末32193、4月末32008、6月末32224、9月末、10月末32610.5 亿美元），没有年末值，也没有同比增减。",
+      "gap_b": "原句要求统计公报的 2024 年末国家外汇储备 32024 亿美元及比上年末变动 ±356 亿美元；该快照 16 条原始条目全部被丢弃、candidates 为空，没有可逐字引用的条目，也没有公报原文。",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "P4EVCZVA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "卫星得正好在赤道上空离地面 35786 千米",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-CA4BCC00",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6,
+        "unverifiable": 2
+      },
+      "tally_b": {
+        "support": 6,
+        "unverifiable": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "P4EVCZVA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "现在天上在轨的卫星早就过了一万颗",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-CA4BCC00",
+      "gap_a": "原句要求“现在在轨卫星已过一万颗”的数量统计（时间点与统计口径）；8 条候选全在讲静止/同步轨道的定义与高度，没有任何在轨卫星数量或统计来源。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "P4EVCZVA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "大部分挤在低轨这一层",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-CA4BCC00",
+      "gap_a": "原句要求说明在轨卫星按轨道高度的分布（低轨占多数）；8 条候选只涉静止/同步轨道，没有低轨、中轨的分布数据。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "HLU3X8QQ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "静止轨道卫星的星下点轨迹在地面上是个 8 字",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-005AECBF",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "contradict": 3,
+        "unverifiable": 5
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "HLU3X8QQ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "严格说不是一回事",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "8 条候选里 13 票支持「静止卫星与地球同步卫星不是一回事（倾角不同）」，仅 2 条把两者当同义词；按多数与定义本身记支持。",
+      "snapshot_id": "S-005AECBF",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "contradict": 1
+      },
+      "tally_b": {
+        "support": 6,
+        "unverifiable": 1,
+        "contradict": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "HLU3X8QQ",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "交叉点落在赤道上",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-005AECBF",
+      "gap_a": "原句要求说明 8 字（星下点）轨迹的交叉点落在赤道上；8 条候选有多处在讲 8 字形与星下点，但没有一条提到交叉点/交点的位置，正文亦未展开这一几何细节。",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "5SACYYTT",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "新的食品添加剂使用标准编号是 GB 2760-2024已经在 2025 年 2 月 8 日正式实施",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-98275410",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "KJTGKRP4",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "旧版 GB 2760-2014也是那天起废止",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "两人都找到「废止日期: 2025-02-08」与「2014 版行将废止」；原句说旧版在 2024-02-08 发布当天就废止，与材料相反。标注者 A 把「行将废止」读成支持，属误读。",
+      "snapshot_id": "S-06DBF3C3",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 1,
+        "support": 4,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "contradict": 5,
+        "irrelevant": 3
+      },
+      "verdict": "false"
+    }
+  ]
+}

@@ -1,0 +1,529 @@
+[
+  {
+    "query_id": "b4-dev/Q-02",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "candidates": 8,
+    "strings": [
+      "15.7"
+    ],
+    "missing": [
+      "15.7"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「15.7」，或 Q-01 三态为原始零结果/正式过滤至零时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-03",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "candidates": 8,
+    "strings": [
+      "29973",
+      "1256"
+    ],
+    "missing": [
+      "1256"
+    ],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「29973」或「1256」，或 Q-01 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-04",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "candidates": 8,
+    "strings": [
+      "各月",
+      "5.0%"
+    ],
+    "missing": [
+      "各月"
+    ],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「各月」或「5.0%」，或 Q-01 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-05",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "candidates": 8,
+    "strings": [
+      "25-29岁",
+      "30-59岁"
+    ],
+    "missing": [
+      "25-29岁",
+      "30-59岁"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「25-29岁」或「30-59岁」，或 Q-01 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-06",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "candidates": 8,
+    "strings": [
+      "17871",
+      "1256"
+    ],
+    "missing": [
+      "1256"
+    ],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「17871」或「1256」，或 Q-01 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-07",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "candidates": 8,
+    "strings": [
+      "5.0%",
+      "各月"
+    ],
+    "missing": [
+      "各月"
+    ],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「5.0%」或「各月」，或 Q-01 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-09",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "candidates": 6,
+    "strings": [
+      "2018年8月31日",
+      "2019年1月1日"
+    ],
+    "missing": [
+      "2018年8月31日"
+    ],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「2018年8月31日」或「2019年1月1日」，或 Q-08 三态为原始零结果时启"
+  },
+  {
+    "query_id": "b4-dev/Q-10",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "candidates": 6,
+    "strings": [
+      "专项附加扣除"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「专项附加扣除」，或 Q-08 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-11",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "candidates": 6,
+    "strings": [
+      "3200亿",
+      "44%"
+    ],
+    "missing": [
+      "3200亿"
+    ],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「3200亿」或「44%」，或 Q-08 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-12",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "candidates": 6,
+    "strings": [
+      "1870",
+      "790"
+    ],
+    "missing": [
+      "1870",
+      "790"
+    ],
+    "fire": true,
+    "trigger": "Q-11 的正式候选里没有任何一条的标题或摘要出现字符串「1870」或「790」，或 Q-11 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-13",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "candidates": 6,
+    "strings": [
+      "3500"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「3500」，或 Q-08 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-14",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "candidates": 6,
+    "strings": [
+      "专项附加扣除"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「专项附加扣除」，或 Q-08 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-15",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "candidates": 6,
+    "strings": [
+      "3200亿",
+      "44%"
+    ],
+    "missing": [
+      "3200亿"
+    ],
+    "fire": false,
+    "trigger": "Q-08 的正式候选里没有任何一条的标题或摘要出现字符串「3200亿」或「44%」，或 Q-08 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-16",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "candidates": 6,
+    "strings": [
+      "1870",
+      "790"
+    ],
+    "missing": [
+      "1870",
+      "790"
+    ],
+    "fire": true,
+    "trigger": "Q-15 的正式候选里没有任何一条的标题或摘要出现字符串「1870」或「790」，或 Q-15 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-18",
+    "case_ids": [
+      "3KSAVQV7"
+    ],
+    "candidates": 8,
+    "strings": [
+      "API级别"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-17 的正式候选里没有任何一条的标题或摘要出现字符串「API 级别」并同时出现两个以上版本号，或 Q-17 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-19",
+    "case_ids": [
+      "3KSAVQV7"
+    ],
+    "candidates": 8,
+    "strings": [
+      "平台稳定性",
+      "修订版"
+    ],
+    "missing": [
+      "平台稳定性",
+      "修订版"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条的标题或摘要出现字符串「平台稳定性」或「修订版」，或 Q-17 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-20",
+    "case_ids": [
+      "MUJT35WD"
+    ],
+    "candidates": 8,
+    "strings": [
+      "API级别34",
+      "API级别33"
+    ],
+    "missing": [
+      "API级别34",
+      "API级别33"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条的标题或摘要出现字符串「API 级别 34」或「API 级别 33」，或 Q-17 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-21",
+    "case_ids": [
+      "MUJT35WD"
+    ],
+    "candidates": 8,
+    "strings": [
+      "平台稳定性"
+    ],
+    "missing": [
+      "平台稳定性"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条的标题或摘要出现字符串「平台稳定性」，或 Q-17 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-23",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "candidates": 0,
+    "strings": [
+      "-15",
+      "冷冻室"
+    ],
+    "missing": [
+      "-15",
+      "冷冻室"
+    ],
+    "fire": true,
+    "trigger": "Q-22 的正式候选里没有任何一条的标题或摘要出现字符串「-15」或「冷冻室」，或 Q-22 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-24",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "candidates": 0,
+    "strings": [
+      "间隔不少于6小时",
+      "有效期2年"
+    ],
+    "missing": [
+      "间隔不少于6小时",
+      "有效期2年"
+    ],
+    "fire": true,
+    "trigger": "Q-22 的正式候选里没有任何一条的标题或摘要出现字符串「间隔不少于6小时」或「有效期2年」，或 Q-22 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-25",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "candidates": 0,
+    "strings": [
+      "运输温度记录表",
+      "温度偏差"
+    ],
+    "missing": [
+      "运输温度记录表",
+      "温度偏差"
+    ],
+    "fire": true,
+    "trigger": "Q-22 的正式候选里没有任何一条的标题或摘要出现字符串「运输温度记录表」或「温度偏差」，或 Q-22 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-26",
+    "case_ids": [
+      "CAQQGZYJ"
+    ],
+    "candidates": 0,
+    "strings": [
+      "有效期",
+      "两年"
+    ],
+    "missing": [
+      "有效期",
+      "两年"
+    ],
+    "fire": true,
+    "trigger": "Q-22 的正式候选里没有任何一条的标题或摘要出现字符串「有效期」与「两年」，或 Q-22 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-27",
+    "case_ids": [
+      "CAQQGZYJ"
+    ],
+    "candidates": 0,
+    "strings": [
+      "运输温度",
+      "偏差"
+    ],
+    "missing": [
+      "运输温度",
+      "偏差"
+    ],
+    "fire": true,
+    "trigger": "Q-22 的正式候选里没有任何一条的标题或摘要出现字符串「运输温度」或「偏差」，或 Q-22 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-31",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "candidates": 0,
+    "strings": [
+      "外汇交易中心"
+    ],
+    "missing": [
+      "外汇交易中心"
+    ],
+    "fire": true,
+    "trigger": "Q-29 的正式候选里没有任何一条的标题或摘要出现字符串「外汇交易中心」，或 Q-29 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-32",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "candidates": 0,
+    "strings": [
+      "356"
+    ],
+    "missing": [
+      "356"
+    ],
+    "fire": true,
+    "trigger": "Q-30 的正式候选里没有任何一条的标题或摘要出现字符串「356」，或 Q-30 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-33",
+    "case_ids": [
+      "AEVY4VVH"
+    ],
+    "candidates": 8,
+    "strings": [
+      "基点"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-29 的正式候选里没有任何一条的标题或摘要出现字符串「基点」，或 Q-29 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-34",
+    "case_ids": [
+      "RQQX5SGM"
+    ],
+    "candidates": 0,
+    "strings": [
+      "7.1884"
+    ],
+    "missing": [
+      "7.1884"
+    ],
+    "fire": true,
+    "trigger": "Q-28 的正式候选里没有任何一条的标题或摘要出现字符串「7.1884」，或 Q-28 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-35",
+    "case_ids": [
+      "4U3KZWD3"
+    ],
+    "candidates": 0,
+    "strings": [
+      "7.1217",
+      "7.1884"
+    ],
+    "missing": [
+      "7.1217",
+      "7.1884"
+    ],
+    "fire": true,
+    "trigger": "Q-30 的正式候选里没有任何一条的标题或摘要出现字符串「7.1217」或「7.1884」，或 Q-30 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-dev/Q-36",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "candidates": 0,
+    "strings": [
+      "贬值"
+    ],
+    "missing": [
+      "贬值"
+    ],
+    "fire": true,
+    "trigger": "Q-28 的正式候选里没有任何一条的标题或摘要出现字符串「贬值」，或 Q-28 三态为原始零结果时启用"
+  },
+  {
+    "query_id": "b4-holdout/Q-17",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "candidates": 8,
+    "strings": [
+      "35786"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-01 的正式候选数为 0，或全部候选的 title、snippet、summary 去掉空白后均不含字符串「35786」"
+  },
+  {
+    "query_id": "b4-holdout/Q-18",
+    "case_ids": [
+      "HLU3X8QQ"
+    ],
+    "candidates": 8,
+    "strings": [
+      "星下点",
+      "8字"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-04 的候选里没有任何一条的 title 或 snippet 同时含「星下点」与「8字」（去空白后判定）"
+  },
+  {
+    "query_id": "b4-holdout/Q-19",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "candidates": 8,
+    "strings": [
+      "2025年2月8日",
+      "2025-02-08",
+      "2025年2月8日"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-07 的候选里没有任何一条的 title 或 snippet 含「2025年2月8日」「2025-02-08」「2025 年 2"
+  },
+  {
+    "query_id": "b4-holdout/Q-20",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "candidates": 8,
+    "strings": [
+      "废止",
+      "2025"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-12 的候选里没有任何一条的 title 或 snippet 同时含「废止」和「2025」（去空白后判定）"
+  },
+  {
+    "query_id": "b4-holdout/Q-21",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "candidates": 8,
+    "strings": [
+      "400",
+      "550"
+    ],
+    "missing": [
+      "400",
+      "550"
+    ],
+    "fire": true,
+    "trigger": "主查询 Q-02 的候选里没有任何一条的 title 或 snippet 同时含「400」与「550」（去空白后判定）"
+  }
+]

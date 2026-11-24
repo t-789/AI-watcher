@@ -1,0 +1,6845 @@
+{
+  "rows": [
+    {
+      "case_id": "K7Q2M4XZ",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 2,
+      "snapshot_id": "S-D2AAE6F0",
+      "query": "Python 3.12.0 发布日期",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.oschina.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+          "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区"
+        },
+        {
+          "index": 2,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+          "title": "Python Insider: Python 3.12.0 (final) now available"
+        },
+        {
+          "index": 3,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 4,
+          "host": "www.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.python.org/downloads/release/python-3120/",
+          "title": "Python Release Python 3.12.0 Python.org"
+        },
+        {
+          "index": 5,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+          "title": "Python Insider: Python 3.11.0rc2 is now available"
+        },
+        {
+          "index": 6,
+          "host": "developer.aliyun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://developer.aliyun.com/article/1447266",
+          "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区"
+        },
+        {
+          "index": 7,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://m.toutiao.com/article/7289407279383134774/",
+          "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！"
+        },
+        {
+          "index": 8,
+          "host": "jishu.proginn.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://jishu.proginn.com/doc/74556529096b55772",
+          "title": "终于，python3.12来了"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D2AAE6F0",
+          "query": "Python 3.12.0 发布日期",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-49071397",
+          "query": "Python 3.12 what's new 2023 官方文档",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "R3T8VN2C",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 2,
+      "snapshot_id": "S-D2AAE6F0",
+      "query": "Python 3.12.0 发布日期",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.oschina.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+          "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区"
+        },
+        {
+          "index": 2,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+          "title": "Python Insider: Python 3.12.0 (final) now available"
+        },
+        {
+          "index": 3,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 4,
+          "host": "www.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.python.org/downloads/release/python-3120/",
+          "title": "Python Release Python 3.12.0 Python.org"
+        },
+        {
+          "index": 5,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+          "title": "Python Insider: Python 3.11.0rc2 is now available"
+        },
+        {
+          "index": 6,
+          "host": "developer.aliyun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://developer.aliyun.com/article/1447266",
+          "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区"
+        },
+        {
+          "index": 7,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://m.toutiao.com/article/7289407279383134774/",
+          "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！"
+        },
+        {
+          "index": 8,
+          "host": "jishu.proginn.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://jishu.proginn.com/doc/74556529096b55772",
+          "title": "终于，python3.12来了"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D2AAE6F0",
+          "query": "Python 3.12.0 发布日期",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-49071397",
+          "query": "Python 3.12 what's new 2023 官方文档",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "M9W4JD6P",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 3,
+      "snapshot_id": "S-7E769B3F",
+      "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.itc.gov.hk",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+          "title": "时间（秒，s）"
+        },
+        {
+          "index": 2,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+          "title": "秒的定义-爱问教育"
+        },
+        {
+          "index": 3,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+          "title": "秒(关于秒简述)-爱问教育"
+        },
+        {
+          "index": 4,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+          "title": "秒的定义(关于秒的定义的基本详情介绍) 爱问知识人"
+        },
+        {
+          "index": 5,
+          "host": "baike.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 4,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+          "title": "秒(时间单位) - 搜狗百科"
+        },
+        {
+          "index": 6,
+          "host": "www.xuebaike.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.xuebaike.net/new/5027571726548427.html",
+          "title": "秒的定义是什么"
+        },
+        {
+          "index": 7,
+          "host": "www.nim.ac.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.nim.ac.cn/520/node/4.html",
+          "title": "秒（s）- 时间单位"
+        },
+        {
+          "index": 8,
+          "host": "www.qingganwu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.qingganwu.cn/tuwen/7709752251450546284.html",
+          "title": "秒的单位是不是s-情感屋"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-7E769B3F",
+          "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-AA96C475",
+          "query": "SI second definition caesium 133 hyperfine transition frequency",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 2,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-5250BEEE",
+          "query": "国际单位制 秒 定义 铯 跃迁频率 9192631770",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "H2XB7QK5",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 3,
+      "snapshot_id": "S-7E769B3F",
+      "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": false,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.itc.gov.hk",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+          "title": "时间（秒，s）"
+        },
+        {
+          "index": 2,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+          "title": "秒的定义-爱问教育"
+        },
+        {
+          "index": 3,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+          "title": "秒(关于秒简述)-爱问教育"
+        },
+        {
+          "index": 4,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+          "title": "秒的定义(关于秒的定义的基本详情介绍) 爱问知识人"
+        },
+        {
+          "index": 5,
+          "host": "baike.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+          "title": "秒(时间单位) - 搜狗百科"
+        },
+        {
+          "index": 6,
+          "host": "www.xuebaike.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.xuebaike.net/new/5027571726548427.html",
+          "title": "秒的定义是什么"
+        },
+        {
+          "index": 7,
+          "host": "www.nim.ac.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://www.nim.ac.cn/520/node/4.html",
+          "title": "秒（s）- 时间单位"
+        },
+        {
+          "index": 8,
+          "host": "www.qingganwu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.qingganwu.cn/tuwen/7709752251450546284.html",
+          "title": "秒的单位是不是s-情感屋"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-7E769B3F",
+          "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-AA96C475",
+          "query": "SI second definition caesium 133 hyperfine transition frequency",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 2,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-5250BEEE",
+          "query": "国际单位制 秒 定义 铯 跃迁频率 9192631770",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "D4MK8XU7",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 2,
+      "snapshot_id": "S-A4D595BF",
+      "query": "2023 年全年国内生产总值 1260582 亿元 比上年增长",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.sohu.com/a/752371764_426502",
+          "title": "2023全年国内生产总值 为1260582亿,比上年增长5.2%。#2023年GDP同比增长52 #GDP"
+        },
+        {
+          "index": 2,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 2,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.163.com/dy/article/IONA7RBJ055633FI.html",
+          "title": "2023年全年国内生产总值(GDP)达到1260582国家统计局社会发展统计公报_网易订阅"
+        },
+        {
+          "index": 3,
+          "host": "3g.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 2,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://3g.163.com/news/article/IONA7RBJ055633FI.html",
+          "title": "2023年全年国内生产总值（GDP）达到1260582"
+        },
+        {
+          "index": 4,
+          "host": "news.southcn.com",
+          "tier": 2,
+          "publisher": "南方网",
+          "group": 3,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://news.southcn.com/node_179d29f1ce/a4a558972f.shtml",
+          "title": "一组数据看2023年中国经济澎湃活力_南方网"
+        },
+        {
+          "index": 5,
+          "host": "www.zhitongcaijing.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.zhitongcaijing.com/content/detail/1056446.html",
+          "title": "国家统计局:2023年全年国内生产总值1260582亿元 同比增长5.2%"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 5,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.toutiao.com/w/1788314983505024",
+          "title": "2023年GDP增长5.2%,国内生产总值1260582亿,初步核算,全年国内生产总值1260582亿元,按不变价格计算,比上年增长5.2%-今日头条"
+        },
+        {
+          "index": 7,
+          "host": "temp.cic-namte.com:18088",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "http://temp.cic-namte.com:18088/xwfbxt/40357.html",
+          "title": "玻璃纤维专业情报信息网"
+        },
+        {
+          "index": 8,
+          "host": "news.mysteel.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://news.mysteel.com/a/24011710/E7FB91129E885894.html",
+          "title": "国家统计局:2023年全年国内生产总值1260582亿元,比上年增长5.2%-我的钢铁网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-A4D595BF",
+          "query": "2023 年全年国内生产总值 1260582 亿元 比上年增长",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-F3C2C128",
+          "query": "2023 年国民经济和社会发展统计公报 国家统计局 国内生产总值 1260582 亿元",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 3,
+            "3": 5,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 3,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "T7BC2HJ6",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-D20EBC5F",
+      "query": "2023 年全国居民人均可支配收入 39218 元 实际增长",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 2,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.ce.cn",
+          "tier": 2,
+          "publisher": "中国经济网",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "http://www.ce.cn/xwzx/gnsz/gdxw/202401/17/t20240117_38870278.shtml",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元_中国经济网——国家经济门户"
+        },
+        {
+          "index": 2,
+          "host": "m.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://m.sohu.com/a/752367499_323087/?pvid=000115_3w_a",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元 比上年名义增长6.3%"
+        },
+        {
+          "index": 3,
+          "host": "xueqiu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://xueqiu.com/2436844684/275072882",
+          "title": "国家统计局"
+        },
+        {
+          "index": 4,
+          "host": "m.ce.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "http://m.ce.cn/bwzg/202401/17/t20240117_38870208.shtml",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元，实际增长6.1%"
+        },
+        {
+          "index": 5,
+          "host": "www.yicai.com",
+          "tier": 2,
+          "publisher": "第一财经",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://www.yicai.com/brief/101959890.html",
+          "title": "中国2023年全国居民人均可支配收入39218元,比上年名义增长6.3%"
+        },
+        {
+          "index": 6,
+          "host": "m.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://m.sohu.com/a/793374076_121687414/?pvid=000115_3w_a",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元，实际增长6.1%"
+        },
+        {
+          "index": 7,
+          "host": "finance.jrj.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://finance.jrj.com.cn/2024/01/17102139133872.shtml",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元,比上年名义增长6.3%,扣除价格因素实际增长6.1%-财经-金融界"
+        },
+        {
+          "index": 8,
+          "host": "www.wenxuan.news",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://www.wenxuan.news/zhishu/4936.html",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元,比上年实际增长6.1%-文轩财经丨产业 智库 指数"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D20EBC5F",
+          "query": "2023 年全国居民人均可支配收入 39218 元 实际增长",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 2,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "A2LR5NC3",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 2,
+      "snapshot_id": "S-6CF3B08D",
+      "query": "2024 年中国折叠屏手机出货量 同比增长",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.elecfans.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "https://www.elecfans.com/d/5648832.html",
+          "title": "2024年中国折叠屏手机出货量预计同比增52.4%-电子发烧友网"
+        },
+        {
+          "index": 2,
+          "host": "readhub.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "http://readhub.cn/topic/8cmblYMeTLc",
+          "title": "机构:预计 2024 年中国折叠屏手机市场出货量约 1068 万台,同比增长 52.4%"
+        },
+        {
+          "index": 3,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250120A03OED00",
+          "title": "IDC:2024 年中国折叠屏手机出货量约 917 万台,同比增长 30.8%"
+        },
+        {
+          "index": 4,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1819489903756299/",
+          "title": "【2024年中国折叠屏手机出货量公布】据调查机构Counterpoint Research的最新数据,预计2024年中国折叠屏手机出货量将达到910万部,同比增长仅2%。..."
+        },
+        {
+          "index": 5,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 5,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/843750546_121798711",
+          "title": "2024年中国折叠屏手机出货量持续增长,但增幅放缓,市场将如何突围?_用户_消费者_产品"
+        },
+        {
+          "index": 6,
+          "host": "caifuhao.eastmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "http://caifuhao.eastmoney.com/news/20240911135638230626680",
+          "title": "IDC:预计2024年中国折叠屏手机市场出货量约1068万台 同比增52.4%_财富号_东方财富网"
+        },
+        {
+          "index": 7,
+          "host": "www.tmtpost.com",
+          "tier": 2,
+          "publisher": "钛媒体",
+          "group": 7,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "https://www.tmtpost.com/nictation/7246513.html",
+          "title": "IDC:预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250120A0215W00",
+          "title": "机构:2024年中国折叠屏手机出货量约917万台,同比增长30.8%"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-6CF3B08D",
+          "query": "2024 年中国折叠屏手机出货量 同比增长",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-4D755F42",
+          "query": "2024 年第四季度 中国折叠屏手机出货量 250 万台",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "P8WZ3MQ4",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 2,
+      "snapshot_id": "S-93152DC8",
+      "query": "一节 海里 公里 换算",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.zybang.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.zybang.com/question/aac12fe7cf197901a9311411f4c4b5f4.html",
+          "title": "一节与海里或公里该怎样换算?"
+        },
+        {
+          "index": 2,
+          "host": "wenwen.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 2,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://wenwen.sogou.com/z/q308461137.htm",
+          "title": "海里,节、公里怎么换算的妮?"
+        },
+        {
+          "index": 3,
+          "host": "m.blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 3,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://m.blog.csdn.net/weixin_39908616/article/details/113505642",
+          "title": "python公里转海里_海里换算(海里换算公里)"
+        },
+        {
+          "index": 4,
+          "host": "m.cjsl.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://m.cjsl.com.cn/q/5644323427.html",
+          "title": "关于海里单位换算 - 超级试练试题库 - www.cjsl.com.cn"
+        },
+        {
+          "index": 5,
+          "host": "wenwen.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 5,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://wenwen.sogou.com/z/q362216252.htm",
+          "title": "节与海里是如何换算的?急,谢"
+        },
+        {
+          "index": 6,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 6,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://iask.sina.com.cn/b/1279172.html",
+          "title": "\"节\"和\"公里/小时怎么换算? 爱问知识人"
+        },
+        {
+          "index": 7,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 7,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://blog.csdn.net/weixin_39908616/article/details/113505642",
+          "title": "python公里转海里_海里换算(海里换算公里)-CSDN博客"
+        },
+        {
+          "index": 8,
+          "host": "www.tianqi.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://www.tianqi.com/news/275871.html",
+          "title": "1海里等于多少公里 1海里换算成公里是多少 - 天气网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-93152DC8",
+          "query": "一节 海里 公里 换算",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-45B20B78",
+          "query": "一节等于多少公里每小时 一海里 1.852 公里 换算",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "J5TC9BX2",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 2,
+      "snapshot_id": "S-DD865A14",
+      "query": "2023 年全国一般公共预算支出 274574 亿元 完成预算",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.bbtnews.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.bbtnews.com.cn/2024/0201/503224.shtml",
+          "title": "2023年全国一般公共预算支出达27.46万亿元,增长5.4%_北京商报"
+        },
+        {
+          "index": 2,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://www.sohu.com/a/755708861_115433",
+          "title": "财政部:2023年,全国一般公共预算支出274574亿元,同比增长5.4%_地方_情况_中央"
+        },
+        {
+          "index": 3,
+          "host": "stock.stockstar.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://stock.stockstar.com/IG2024020100025536.shtml",
+          "title": "财政部:2023年,全国一般公共预算支出274574亿元,同比增长5.4%_股票频道_证券之星"
+        },
+        {
+          "index": 4,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2024-02-01/doc-inafnzmm4964272.shtml",
+          "title": "2023年全国一般公共预算支出达27.46万亿元,增长5.4%_新浪财经_新浪网"
+        },
+        {
+          "index": 5,
+          "host": "xueqiu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://xueqiu.com/1363266695/301655553",
+          "title": "2023年,全国一般公共预算支出274574亿元,同比增长5.4%"
+        },
+        {
+          "index": 6,
+          "host": "cn.dailyeconomic.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://cn.dailyeconomic.com/finance/2023/03/09/51431.html",
+          "title": "2023年中国全国一般公共预算支出安排275130亿元,增长5.6%_财经_每日经济"
+        },
+        {
+          "index": 7,
+          "host": "tv.cctv.cn",
+          "tier": 2,
+          "publisher": "中央广播电视总台",
+          "group": 6,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://tv.cctv.cn/2023/03/09/VIDElxWVSbAiWjnsFbd5qzE3230309.shtml",
+          "title": "[东方时空]两会划重点·聚焦2023年“国家账本” 全国一般公共预算支出安排275130亿元"
+        },
+        {
+          "index": 8,
+          "host": "finance.people.com.cn",
+          "tier": 2,
+          "publisher": "人民日报／人民网",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html",
+          "title": "2025年全国一般公共预算支出28.7万亿元 重点领域支出得到有力保障--经济·科技--人民网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-DD865A14",
+          "query": "2023 年全国一般公共预算支出 274574 亿元 完成预算",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-5728F1A9",
+          "query": "2023 年全国一般公共预算支出 274574 亿元 完成预算的 98%",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "N6DH4KR9",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 2,
+      "snapshot_id": "S-281B837C",
+      "query": "iPhone 16 技术规格 显示屏 亮度 尼特",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 2,
+        "2": 2,
+        "3": 4,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 2,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "support.apple.com",
+          "tier": 1,
+          "publisher": "Apple",
+          "group": 1,
+          "decisive_hits": [
+            "2000",
+            "2024"
+          ],
+          "url": "https://support.apple.com/el-cy/121029",
+          "title": "iPhone 16 - Τεχνικές προδιαγραφές - Apple Support (CY)"
+        },
+        {
+          "index": 2,
+          "host": "support.apple.com",
+          "tier": 1,
+          "publisher": "Apple",
+          "group": 2,
+          "decisive_hits": [
+            "2000",
+            "2024"
+          ],
+          "url": "https://support.apple.com/ro-ro/121029",
+          "title": "iPhone 16 - Specificații tehnice - Apple Support (RO)"
+        },
+        {
+          "index": 3,
+          "host": "www.notebookcheck.net",
+          "tier": 2,
+          "publisher": "Notebookcheck",
+          "group": 2,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+          "title": "Apple iPhone 16 - Notebookcheck Reviews Collection"
+        },
+        {
+          "index": 4,
+          "host": "www.macdaxue.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://www.macdaxue.com/iphone-16/",
+          "title": "iPhone 16 和iPhone 16 Plus 技术规格详细参数列表对比-Mac大学"
+        },
+        {
+          "index": 5,
+          "host": "www.notebookcheck-cn.com",
+          "tier": 2,
+          "publisher": "Notebookcheck",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://www.notebookcheck-cn.com/Apple-iPhone-16.909913.0.html",
+          "title": "Apple iPhone 16 智能手机评测--创新超乎想象 - Notebookcheck CN"
+        },
+        {
+          "index": 6,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 5,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://www.163.com/dy/article/JBQ1T664051191D6.html",
+          "title": "iPhone 16系列显示屏有哪些新功能?这四点你得知道尼特电池容量appleiphone_网易订阅"
+        },
+        {
+          "index": 7,
+          "host": "www.jiuphone.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://www.jiuphone.com/sjwt/36054.html",
+          "title": "苹果iPhone 16屏幕参数_九锋网"
+        },
+        {
+          "index": 8,
+          "host": "www.imei.info",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2000",
+            "2024"
+          ],
+          "url": "https://www.imei.info/en/phonedatabase/apple-iphone-16/?",
+          "title": "APPLE iPhone 16 Specification - IMEI.info"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-C24AA961",
+          "query": "iPhone 16 屏幕 峰值亮度 2000 尼特",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        },
+        {
+          "purpose": "supplementary",
+          "snapshot_id": "S-281B837C",
+          "query": "iPhone 16 技术规格 显示屏 亮度 尼特",
+          "raw": 15,
+          "tiers": {
+            "1": 2,
+            "2": 2,
+            "3": 4,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 2,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "S3K9WQ2M",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-F1AC4D8F",
+      "query": "2024 年全国居民人均可支配收入 41314 元 实际增长 5.1%",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "news.cnfol.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "http://news.cnfol.com/it/20250117/31115799.shtml",
+          "title": "国家统计局:2024年全国居民人均可支配收入41314元,同比增长5.1%_IT_财经_中金在线"
+        },
+        {
+          "index": 2,
+          "host": "m.yicai.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://m.yicai.com/news/102445441.html",
+          "title": "中国2024年居民人均可支配收入41314元，比上年名义增长5.3%"
+        },
+        {
+          "index": 3,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 2,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/stock/wbstock/2025-01-17/doc-inefhewx5861093.shtml",
+          "title": "2024年全国居民人均可支配收入41314元 比上年实际增长5.1%微博_新浪财经_新浪网"
+        },
+        {
+          "index": 4,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 3,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://m.toutiao.com/article/7460789486969799202/",
+          "title": "2024年全国居民人均可支配收入同比增长5.1%"
+        },
+        {
+          "index": 5,
+          "host": "new.qq.com",
+          "tier": 2,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A05VKS00",
+          "title": "2024年全国居民人均可支配收入同比增长5.1%"
+        },
+        {
+          "index": 6,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 1,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A02O6V00",
+          "title": "中国2024年居民人均可支配收入41314元,比上年名义增长5.3%"
+        },
+        {
+          "index": 7,
+          "host": "c.m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 1,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://c.m.163.com/news/a/JM3KPED40519D4UH.html",
+          "title": "国家统计局：2024年全国居民人均可支配收入41314元，同比增长5.1%"
+        },
+        {
+          "index": 8,
+          "host": "www.kankanews.com",
+          "tier": 2,
+          "publisher": "看看新闻",
+          "group": 4,
+          "decisive_hits": [
+            "41314",
+            "2024"
+          ],
+          "url": "https://www.kankanews.com/detail/6awWmkgEGyX",
+          "title": "2024年居民人均可支配收入41314元 实际增长5.1%_权威发布_看看新闻网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-F1AC4D8F",
+          "query": "2024 年全国居民人均可支配收入 41314 元 实际增长 5.1%",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "V7M2XR8K",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-EC5FC495",
+      "query": "2024 年全国一般公共预算收入 219702 亿元 为预算的 98.1%",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.icppcc.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "https://www.icppcc.cn/newsDetail_1149310",
+          "title": "去年全国一般公共预算收入219702亿元,比上年增长1.3%_热点"
+        },
+        {
+          "index": 2,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250124A09E2X00",
+          "title": "2024年全国一般公共预算收入219702亿元 比上年增长1.3%"
+        },
+        {
+          "index": 3,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/853016092_120578424",
+          "title": "2024年全国一般公共预算收入比上年增长1.3%_支出_政府性基金_经营"
+        },
+        {
+          "index": 4,
+          "host": "www.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "http://www.gov.cn/lianbo/bumen/202501/content_7001072.htm",
+          "title": "2024年全国一般公共预算收入比上年增长1.3%_部门动态_中国政府网"
+        },
+        {
+          "index": 5,
+          "host": "www.globalmarketmonitor.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.globalmarketmonitor.com.cn/market_news/2935340.html",
+          "title": "2024年全国一般公共预算收入21.97万亿元,同比下降0.6%"
+        },
+        {
+          "index": 6,
+          "host": "baike.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://baike.sogou.com/v217028620.htm?fromTitle=%E5%85%B3%E4%BA%8E2023%E5%B9%B4%E4%B8%AD%E5%A4%AE%E5%92%8C%E5%9C%B0%E6%96%B9%E9%A2%84%E7%AE%97%E6%89%A7%E8%A1%8C%E6%83%85%E5%86%B5%E4%B8%8E2024%E5%B9%B4%E4%B8%AD%E5%A4%AE%E5%92%8C%E5%9C%B0%E6%96%B9%E9%A2%84%E7%AE%97%E8%8D%89%E6%A1%88%E7%9A%84%E6%8A%A5%E5%91%8A",
+          "title": "关于2023年中央和地方预算执行情况与2024年中央和地方预算草案的报告(报告) - 搜狗百科"
+        },
+        {
+          "index": 7,
+          "host": "www.fujian.gov.cn:85",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "http://www.fujian.gov.cn:85/gate/big5/www.gov.cn/zhengce/jiedu/tujie/202501/content_7001093.htm",
+          "title": "图表:2024年全国一般公共预算收入219702亿元 比上年增长1.3%__中国政府网"
+        },
+        {
+          "index": 8,
+          "host": "www.xinghai.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "219702",
+            "702",
+            "2024"
+          ],
+          "url": "https://www.xinghai.gov.cn/ct_outlink_displace=c2NoZW1lX2Nhc2U9MSUyMHNlbGZfb3V0bGluayZ0aW1lcz0xJmhyZWY9MSZob3N0PXd3dy5nb3YuY24mc2NoZW1lPWh0dHBzJnNpZz0yOGFlYWM0NWM5OWZlYzg3NzAxMmJjODExNzdjMDk5ZQ==/zhengce/jiedu/tujie/202501/content_7001093.htm",
+          "title": "图表:2024年全国一般公共预算收入219702亿元 比上年增长1.3%__中国政府网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-EC5FC495",
+          "query": "2024 年全国一般公共预算收入 219702 亿元 为预算的 98.1%",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "LACQZW7M",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-5D2E64F5",
+      "query": "2024年全国粮食产量70650万吨 比上年增加1109万吨",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7447879165115859483/",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 今日头条"
+        },
+        {
+          "index": 2,
+          "host": "new.qq.com",
+          "tier": 2,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A04TBQ00",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 比上年增加1109万吨 增长1.6%"
+        },
+        {
+          "index": 3,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 3,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7447789584647275071/",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 今日头条"
+        },
+        {
+          "index": 4,
+          "host": "news.haiwainet.cn",
+          "tier": 2,
+          "publisher": "海外网",
+          "group": 1,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://news.haiwainet.cn/n/2024/1213/c3541083-32820814.html",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 资讯 - 海外网"
+        },
+        {
+          "index": 5,
+          "host": "stock.stockstar.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "http://stock.stockstar.com/IG2025011700011291.shtml",
+          "title": "国家统计局：2024年全年全国粮食总产量70650万吨，比上年增加1109万吨"
+        },
+        {
+          "index": 6,
+          "host": "fz.peoplezixun.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "http://fz.peoplezixun.cn/rykx/2025/0119/19538.html",
+          "title": "2024年粮食产量比上年增加1109万吨 - 热议快讯 - 法制晨报网――法制晨报官网"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A02VSE00",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨,比上年增长1.6%"
+        },
+        {
+          "index": 9,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 6,
+          "decisive_hits": [
+            "70650",
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/money/future/wemedia/2025-02-28/doc-inemzuic6902172.shtml",
+          "title": "2024年粮食产量70650万吨,比上年增加1109万吨_新浪财经_新浪网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-5D2E64F5",
+          "query": "2024年全国粮食产量70650万吨 比上年增加1109万吨",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "STG58YDH",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-5D2E64F5",
+      "query": "2024年全国粮食产量70650万吨 比上年增加1109万吨",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7447879165115859483/",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 今日头条"
+        },
+        {
+          "index": 2,
+          "host": "new.qq.com",
+          "tier": 2,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A04TBQ00",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 比上年增加1109万吨 增长1.6%"
+        },
+        {
+          "index": 3,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7447789584647275071/",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 今日头条"
+        },
+        {
+          "index": 4,
+          "host": "news.haiwainet.cn",
+          "tier": 2,
+          "publisher": "海外网",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://news.haiwainet.cn/n/2024/1213/c3541083-32820814.html",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨 - 资讯 - 海外网"
+        },
+        {
+          "index": 5,
+          "host": "stock.stockstar.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://stock.stockstar.com/IG2025011700011291.shtml",
+          "title": "国家统计局：2024年全年全国粮食总产量70650万吨，比上年增加1109万吨"
+        },
+        {
+          "index": 6,
+          "host": "fz.peoplezixun.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://fz.peoplezixun.cn/rykx/2025/0119/19538.html",
+          "title": "2024年粮食产量比上年增加1109万吨 - 热议快讯 - 法制晨报网――法制晨报官网"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A02VSE00",
+          "title": "国家统计局:2024年全国粮食总产量70650万吨,比上年增长1.6%"
+        },
+        {
+          "index": 9,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 6,
+          "decisive_hits": [
+            "65229",
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/money/future/wemedia/2025-02-28/doc-inemzuic6902172.shtml",
+          "title": "2024年粮食产量70650万吨,比上年增加1109万吨_新浪财经_新浪网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-5D2E64F5",
+          "query": "2024年全国粮食产量70650万吨 比上年增加1109万吨",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "JAC4YV4C",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-5A9D9926",
+      "query": "2024年全国居民人均消费支出28227元 城镇 农村 分别多少",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7460714372503994892/",
+          "title": "国家统计局:2024年全国居民人均消费支出28227元-今日头条"
+        },
+        {
+          "index": 2,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/topic/7474051955254626323/",
+          "title": "2024人均消费支出-今日头条"
+        },
+        {
+          "index": 3,
+          "host": "finance.sina.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://finance.sina.cn/2025-01-17/detail-ineffyrc5382154.d.html",
+          "title": "国家统计局：2024年全国居民人均消费支出28227元"
+        },
+        {
+          "index": 4,
+          "host": "cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "http://cj.sina.cn/articles/view/1988645095/768850e702001a0w4?finpagefr=p_104_js",
+          "title": "国家统计局：2024年全国居民人均消费支出28227元"
+        },
+        {
+          "index": 5,
+          "host": "wap.eastmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://wap.eastmoney.com/a/202501173300390594.html",
+          "title": "2024年居民收入和消费支出情况公布"
+        },
+        {
+          "index": 6,
+          "host": "www.huxiu.com",
+          "tier": 2,
+          "publisher": "虎嗅",
+          "group": 4,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.huxiu.com/article/3953579.html",
+          "title": "2024中国人消费真相-虎嗅网"
+        },
+        {
+          "index": 7,
+          "host": "m.fangchan.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "http://m.fangchan.com/data/143/2025-01-17/7285859060975735272.html",
+          "title": "2024年居民收入和消费支出情况"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A035J600",
+          "title": "国家统计局:2024年全国居民人均消费支出28227元"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-5A9D9926",
+          "query": "2024年全国居民人均消费支出28227元 城镇 农村 分别多少",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "AQXZRQJP",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-5A9D9926",
+      "query": "2024年全国居民人均消费支出28227元 城镇 农村 分别多少",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7460714372503994892/",
+          "title": "国家统计局:2024年全国居民人均消费支出28227元-今日头条"
+        },
+        {
+          "index": 2,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/topic/7474051955254626323/",
+          "title": "2024人均消费支出-今日头条"
+        },
+        {
+          "index": 3,
+          "host": "finance.sina.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://finance.sina.cn/2025-01-17/detail-ineffyrc5382154.d.html",
+          "title": "国家统计局：2024年全国居民人均消费支出28227元"
+        },
+        {
+          "index": 4,
+          "host": "cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "http://cj.sina.cn/articles/view/1988645095/768850e702001a0w4?finpagefr=p_104_js",
+          "title": "国家统计局：2024年全国居民人均消费支出28227元"
+        },
+        {
+          "index": 5,
+          "host": "wap.eastmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://wap.eastmoney.com/a/202501173300390594.html",
+          "title": "2024年居民收入和消费支出情况公布"
+        },
+        {
+          "index": 6,
+          "host": "www.huxiu.com",
+          "tier": 2,
+          "publisher": "虎嗅",
+          "group": 4,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://www.huxiu.com/article/3953579.html",
+          "title": "2024中国人消费真相-虎嗅网"
+        },
+        {
+          "index": 7,
+          "host": "m.fangchan.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "http://m.fangchan.com/data/143/2025-01-17/7285859060975735272.html",
+          "title": "2024年居民收入和消费支出情况"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 1,
+          "decisive_hits": [
+            "28227",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A035J600",
+          "title": "国家统计局:2024年全国居民人均消费支出28227元"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-5A9D9926",
+          "query": "2024年全国居民人均消费支出28227元 城镇 农村 分别多少",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "QVYZHTAH",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-2EB390B4",
+      "query": "2024年末常住人口城镇化率67.00% 比上年末提高0.84个百分点",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1821485311869955/",
+          "title": "2024年末我国城镇化率达67%:成绩与挑战并存 一、2024年城镇化数据亮点解读 2025年1月17日国家统计局发布的数据显示,2024年末我国城镇常住人口..."
+        },
+        {
+          "index": 3,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7460714028685132327/",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67% - 今日头条"
+        },
+        {
+          "index": 4,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A03B5A00",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67%"
+        },
+        {
+          "index": 8,
+          "host": "finance.sina.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://finance.sina.cn/2025-01-17/detail-ineffyqz5948214.d.html",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 9,
+          "host": "cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "http://cj.sina.cn/article/normal_detail?url=https://finance.sina.com.cn/jjxw/2025-02-03/doc-ineifnxu6768070.shtml",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 10,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://m.163.com/dy/article/JM3NJEDO0534A4SC.html",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 11,
+          "host": "view.inews.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://view.inews.qq.com/a/20250117A03B5A00",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 12,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2025-01-17/doc-ineffyqz5948214.shtml",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67%城镇化率_新浪财经_新浪网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-2EB390B4",
+          "query": "2024年末常住人口城镇化率67.00% 比上年末提高0.84个百分点",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "E3K8SPQ5",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-2EB390B4",
+      "query": "2024年末常住人口城镇化率67.00% 比上年末提高0.84个百分点",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1821485311869955/",
+          "title": "2024年末我国城镇化率达67%:成绩与挑战并存 一、2024年城镇化数据亮点解读 2025年1月17日国家统计局发布的数据显示,2024年末我国城镇常住人口..."
+        },
+        {
+          "index": 3,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7460714028685132327/",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67% - 今日头条"
+        },
+        {
+          "index": 4,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250117A03B5A00",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67%"
+        },
+        {
+          "index": 8,
+          "host": "finance.sina.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://finance.sina.cn/2025-01-17/detail-ineffyqz5948214.d.html",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 9,
+          "host": "cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "http://cj.sina.cn/article/normal_detail?url=https://finance.sina.com.cn/jjxw/2025-02-03/doc-ineifnxu6768070.shtml",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 10,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://m.163.com/dy/article/JM3NJEDO0534A4SC.html",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 11,
+          "host": "view.inews.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://view.inews.qq.com/a/20250117A03B5A00",
+          "title": "2024年末我国城镇常住人口为94350万人，城镇化率达到67%"
+        },
+        {
+          "index": 12,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "084",
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2025-01-17/doc-ineffyqz5948214.shtml",
+          "title": "2024年末我国城镇常住人口为94350万人,城镇化率达到67%城镇化率_新浪财经_新浪网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-2EB390B4",
+          "query": "2024年末常住人口城镇化率67.00% 比上年末提高0.84个百分点",
+          "raw": 15,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "UCQYVNTK",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-373F2EF7",
+      "query": "2024年末全国参加基本医疗保险人数132638万人",
+      "raw": 16,
+      "candidates": 0,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 0,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": false,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-373F2EF7",
+          "query": "2024年末全国参加基本医疗保险人数132638万人",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 0,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "AG5RWG4U",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-373F2EF7",
+      "query": "2024年末全国参加基本医疗保险人数132638万人",
+      "raw": 16,
+      "candidates": 0,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 0,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": false,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-373F2EF7",
+          "query": "2024年末全国参加基本医疗保险人数132638万人",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 0,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "TC4HWVUR",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-2AB93D45",
+      "query": "Python 3.13 正式版 发布日期 2024年10月7日",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 1,
+        "2": 0,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 1,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "python.p2hp.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "20241007",
+            "41007",
+            "2024"
+          ],
+          "url": "http://python.p2hp.com/downloads/index.html",
+          "title": "下载最新版本的 Python"
+        },
+        {
+          "index": 2,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1812335486135308/",
+          "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ..."
+        },
+        {
+          "index": 3,
+          "host": "docs.python.org",
+          "tier": 1,
+          "publisher": "Python 官方文档",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://docs.python.org/3.13/whatsnew/3.13.html",
+          "title": "What’s New In Python 3.13 — Python 3.13.1 documentation"
+        },
+        {
+          "index": 4,
+          "host": "www.cnblogs.com",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://www.cnblogs.com/Python888/p/19221127",
+          "title": "Python 3.14最新版本,和旧版本相比进行了大幅升级 - 福寿螺888 - 博客园"
+        },
+        {
+          "index": 5,
+          "host": "python.p2hp.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://python.p2hp.com/downloads/source/",
+          "title": "Python 源代码下载"
+        },
+        {
+          "index": 6,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+          "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客"
+        },
+        {
+          "index": 7,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 8,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+          "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-2AB93D45",
+          "query": "Python 3.13 正式版 发布日期 2024年10月7日",
+          "raw": 16,
+          "tiers": {
+            "1": 1,
+            "2": 0,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 1,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "AXZSYDMA",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-2AB93D45",
+      "query": "Python 3.13 正式版 发布日期 2024年10月7日",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 1,
+        "2": 0,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 1,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "python.p2hp.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://python.p2hp.com/downloads/index.html",
+          "title": "下载最新版本的 Python"
+        },
+        {
+          "index": 2,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1812335486135308/",
+          "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ..."
+        },
+        {
+          "index": 3,
+          "host": "docs.python.org",
+          "tier": 1,
+          "publisher": "Python 官方文档",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://docs.python.org/3.13/whatsnew/3.13.html",
+          "title": "What’s New In Python 3.13 — Python 3.13.1 documentation"
+        },
+        {
+          "index": 4,
+          "host": "www.cnblogs.com",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://www.cnblogs.com/Python888/p/19221127",
+          "title": "Python 3.14最新版本,和旧版本相比进行了大幅升级 - 福寿螺888 - 博客园"
+        },
+        {
+          "index": 5,
+          "host": "python.p2hp.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://python.p2hp.com/downloads/source/",
+          "title": "Python 源代码下载"
+        },
+        {
+          "index": 6,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+          "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客"
+        },
+        {
+          "index": 7,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 8,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+          "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-2AB93D45",
+          "query": "Python 3.13 正式版 发布日期 2024年10月7日",
+          "raw": 16,
+          "tiers": {
+            "1": 1,
+            "2": 0,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 1,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "QYZVV7H4",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-4E1CBBDF",
+      "query": "华为 Mate 70 Pro 屏幕尺寸 6.9英寸 规格参数",
+      "raw": 10,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 3,
+        "3": 5,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "cj.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [
+            "69"
+          ],
+          "url": "https://cj.sina.com.cn/articles/view/7879849861/1d5acf78506801nci0",
+          "title": "华为Mate70 Pro的机身尺寸是多少?_新浪财经"
+        },
+        {
+          "index": 2,
+          "host": "mobile.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 2,
+          "decisive_hits": [
+            "69",
+            "2024"
+          ],
+          "url": "https://mobile.zol.com.cn/1269/12697779.html",
+          "title": "华为Mate 70 Pro风信紫开售_HUAWEI Mate 70 Pro_手机市场-中关村在线"
+        },
+        {
+          "index": 3,
+          "host": "mobile.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 2,
+          "decisive_hits": [
+            "69",
+            "2024"
+          ],
+          "url": "https://mobile.zol.com.cn/1269/12697781.html",
+          "title": "华为Mate 70 Pro云杉绿开售_HUAWEI Mate 70 Pro_手机市场-中关村在线"
+        },
+        {
+          "index": 4,
+          "host": "k.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [
+            "69"
+          ],
+          "url": "https://k.sina.com.cn/article_7879996026_1d5af327a06801rgke.html",
+          "title": "详细介绍一下华为Mate 70的屏幕素质|Mate 70系列|OLED屏幕|护眼屏|HUAWEI Mate 70 Air|HUAWEI Mate 70_新浪新闻"
+        },
+        {
+          "index": 5,
+          "host": "news.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 4,
+          "decisive_hits": [
+            "69"
+          ],
+          "url": "https://news.zol.com.cn/1272/12725574.html",
+          "title": "不知道买什么手机?先看华为Mate 90 Pro这台均衡型_业界资讯-中关村在线"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 5,
+          "decisive_hits": [
+            "69"
+          ],
+          "url": "https://www.toutiao.com/article/7703745026384118312/",
+          "title": "华为Mate 新机曝光:2亿像素+麒麟9050 Pro - 今日头条"
+        },
+        {
+          "index": 7,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 6,
+          "decisive_hits": [
+            "69",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7703934874293469731/",
+          "title": "11月三款华为旗舰开始跳水:6999跌到3699,配置再战三五年不虚 - 今日头条"
+        },
+        {
+          "index": 8,
+          "host": "detail.zol.com.cn",
+          "tier": 3,
+          "publisher": "参数聚合站",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://detail.zol.com.cn/1374/1373216/param.shtml",
+          "title": "【华为MatePad Pro 10.8英寸 2021款 8GB/128GB/WiFi参数】华为 MatePad Pro 10.8英寸 2021款 8GB/128GB/WiFi平板电脑参数_规格_性能_功能-ZOL中关村在线"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-4E1CBBDF",
+          "query": "华为 Mate 70 Pro 屏幕尺寸 6.9英寸 规格参数",
+          "raw": 10,
+          "tiers": {
+            "1": 0,
+            "2": 3,
+            "3": 5,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "VK8WQD3L",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-4E1CBBDF",
+      "query": "华为 Mate 70 Pro 屏幕尺寸 6.9英寸 规格参数",
+      "raw": 10,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 3,
+        "3": 5,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "cj.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://cj.sina.com.cn/articles/view/7879849861/1d5acf78506801nci0",
+          "title": "华为Mate70 Pro的机身尺寸是多少?_新浪财经"
+        },
+        {
+          "index": 2,
+          "host": "mobile.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://mobile.zol.com.cn/1269/12697779.html",
+          "title": "华为Mate 70 Pro风信紫开售_HUAWEI Mate 70 Pro_手机市场-中关村在线"
+        },
+        {
+          "index": 3,
+          "host": "mobile.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://mobile.zol.com.cn/1269/12697781.html",
+          "title": "华为Mate 70 Pro云杉绿开售_HUAWEI Mate 70 Pro_手机市场-中关村在线"
+        },
+        {
+          "index": 4,
+          "host": "k.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://k.sina.com.cn/article_7879996026_1d5af327a06801rgke.html",
+          "title": "详细介绍一下华为Mate 70的屏幕素质|Mate 70系列|OLED屏幕|护眼屏|HUAWEI Mate 70 Air|HUAWEI Mate 70_新浪新闻"
+        },
+        {
+          "index": 5,
+          "host": "news.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://news.zol.com.cn/1272/12725574.html",
+          "title": "不知道买什么手机?先看华为Mate 90 Pro这台均衡型_业界资讯-中关村在线"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.toutiao.com/article/7703745026384118312/",
+          "title": "华为Mate 新机曝光:2亿像素+麒麟9050 Pro - 今日头条"
+        },
+        {
+          "index": 7,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 6,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7703934874293469731/",
+          "title": "11月三款华为旗舰开始跳水:6999跌到3699,配置再战三五年不虚 - 今日头条"
+        },
+        {
+          "index": 8,
+          "host": "detail.zol.com.cn",
+          "tier": 3,
+          "publisher": "参数聚合站",
+          "group": 7,
+          "decisive_hits": [
+            "67"
+          ],
+          "url": "https://detail.zol.com.cn/1374/1373216/param.shtml",
+          "title": "【华为MatePad Pro 10.8英寸 2021款 8GB/128GB/WiFi参数】华为 MatePad Pro 10.8英寸 2021款 8GB/128GB/WiFi平板电脑参数_规格_性能_功能-ZOL中关村在线"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-4E1CBBDF",
+          "query": "华为 Mate 70 Pro 屏幕尺寸 6.9英寸 规格参数",
+          "raw": 10,
+          "tiers": {
+            "1": 0,
+            "2": 3,
+            "3": 5,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "8WN4TCSC",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-4E7FA19F",
+      "query": "2023年国内生产总值 修订后 1294272亿元",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://www.toutiao.com/w/1819489288202240/",
+          "title": "修订后的2023年国内生产总值为1294272亿元,比初步核算数增加33690亿元,增幅为2.7%。-今日头条"
+        },
+        {
+          "index": 2,
+          "host": "finance.people.com.cn",
+          "tier": 2,
+          "publisher": "人民日报／人民网",
+          "group": 2,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "http://finance.people.com.cn/n1/2024/1226/c1004-40390144.html",
+          "title": "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元--经济·科技--人民网"
+        },
+        {
+          "index": 3,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://www.sohu.com/a/842143070_114731",
+          "title": "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元_核算_普查_数据"
+        },
+        {
+          "index": 4,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://www.toutiao.com/article/7452924476263514676/",
+          "title": "超129万亿元 国家统计局修订2023年GDP数据 - 今日头条"
+        },
+        {
+          "index": 5,
+          "host": "www.finet.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://www.finet.com.cn/news/676d0a0e53243c0b5baf229f.html",
+          "title": "财华智库网 - 国家统计局:修订后的2023年国内生产总值为1294272亿元 比初步核算数增加33690亿元"
+        },
+        {
+          "index": 6,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://new.qq.com/rain/a/20241226A06VFC00",
+          "title": "国家统计局:2023年国内生产总值修订后为1294272亿元_腾讯新闻"
+        },
+        {
+          "index": 7,
+          "host": "view.inews.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "https://view.inews.qq.com/a/20241226A06VFC00",
+          "title": "国家统计局:2023年国内生产总值修订后为1294272亿元_腾讯新闻"
+        },
+        {
+          "index": 8,
+          "host": "m.people.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "1294272",
+            "4272"
+          ],
+          "url": "http://m.people.cn/n4/2024/1226/c125-21480918.html",
+          "title": "国家统计局：2023年国内生产总值（GDP）修订后为1294272亿元"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-4E7FA19F",
+          "query": "2023年国内生产总值 修订后 1294272亿元",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "YYGJ4PJG",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-4E7FA19F",
+      "query": "2023年国内生产总值 修订后 1294272亿元",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": false,
+      "decisive_on_voting_source": false,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.toutiao.com/w/1819489288202240/",
+          "title": "修订后的2023年国内生产总值为1294272亿元,比初步核算数增加33690亿元,增幅为2.7%。-今日头条"
+        },
+        {
+          "index": 2,
+          "host": "finance.people.com.cn",
+          "tier": 2,
+          "publisher": "人民日报／人民网",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "http://finance.people.com.cn/n1/2024/1226/c1004-40390144.html",
+          "title": "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元--经济·科技--人民网"
+        },
+        {
+          "index": 3,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.sohu.com/a/842143070_114731",
+          "title": "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元_核算_普查_数据"
+        },
+        {
+          "index": 4,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.toutiao.com/article/7452924476263514676/",
+          "title": "超129万亿元 国家统计局修订2023年GDP数据 - 今日头条"
+        },
+        {
+          "index": 5,
+          "host": "www.finet.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.finet.com.cn/news/676d0a0e53243c0b5baf229f.html",
+          "title": "财华智库网 - 国家统计局:修订后的2023年国内生产总值为1294272亿元 比初步核算数增加33690亿元"
+        },
+        {
+          "index": 6,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://new.qq.com/rain/a/20241226A06VFC00",
+          "title": "国家统计局:2023年国内生产总值修订后为1294272亿元_腾讯新闻"
+        },
+        {
+          "index": 7,
+          "host": "view.inews.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://view.inews.qq.com/a/20241226A06VFC00",
+          "title": "国家统计局:2023年国内生产总值修订后为1294272亿元_腾讯新闻"
+        },
+        {
+          "index": 8,
+          "host": "m.people.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "http://m.people.cn/n4/2024/1226/c125-21480918.html",
+          "title": "国家统计局：2023年国内生产总值（GDP）修订后为1294272亿元"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-4E7FA19F",
+          "query": "2023年国内生产总值 修订后 1294272亿元",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": false,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "RVVAUHAC",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-572F87B1",
+      "query": "英伟达 2024财年 营收 609亿美元 同比增长126%",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.pingwest.com",
+          "tier": 2,
+          "publisher": "品玩",
+          "group": 1,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.pingwest.com/w/292630",
+          "title": "英伟达2024财年收入达609.22亿美元，增长126%"
+        },
+        {
+          "index": 2,
+          "host": "www.kejixun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.kejixun.com/article/631667.html",
+          "title": "英伟达财报2024正式发布:营收达609亿美元,同比增长126% 科技讯"
+        },
+        {
+          "index": 3,
+          "host": "business.sohu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://business.sohu.com/a/759323375_114822",
+          "title": "英伟达全年营收609亿美元,同比增长126%_行业_该公司_财年"
+        },
+        {
+          "index": 4,
+          "host": "huacheng.gz-cmc.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://huacheng.gz-cmc.com/pages/2024/02/22/SF11574984b59090577d284da6b4004f.html",
+          "title": "英伟达全年营收达609亿美元 AI基建领域竞争加剧"
+        },
+        {
+          "index": 5,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 5,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20240222A015SH00",
+          "title": "英伟达2024财年净利润近300亿美元 同比增长581%"
+        },
+        {
+          "index": 6,
+          "host": "www.hangyan.co",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.hangyan.co/charts/3348859357457548339",
+          "title": "FY18-FY24英伟达营业收入和营业利润情况 - 行业研究数据 - 小牛行研"
+        },
+        {
+          "index": 7,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 5,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.163.com/dy/article/IRHPR1UO051191D6.html",
+          "title": "英伟达2024财年净利润近300亿美元 同比增长581%财季第一季度营收_网易订阅"
+        },
+        {
+          "index": 8,
+          "host": "www.chinaz.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.chinaz.com/2024/0222/1598240.shtml",
+          "title": "英伟达 2024 财年第四季度营收 221 亿美元 同比增长265%"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-572F87B1",
+          "query": "英伟达 2024财年 营收 609亿美元 同比增长126%",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "HQDQM5QX",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-572F87B1",
+      "query": "英伟达 2024财年 营收 609亿美元 同比增长126%",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.pingwest.com",
+          "tier": 2,
+          "publisher": "品玩",
+          "group": 1,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.pingwest.com/w/292630",
+          "title": "英伟达2024财年收入达609.22亿美元，增长126%"
+        },
+        {
+          "index": 2,
+          "host": "www.kejixun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.kejixun.com/article/631667.html",
+          "title": "英伟达财报2024正式发布:营收达609亿美元,同比增长126% 科技讯"
+        },
+        {
+          "index": 3,
+          "host": "business.sohu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://business.sohu.com/a/759323375_114822",
+          "title": "英伟达全年营收609亿美元,同比增长126%_行业_该公司_财年"
+        },
+        {
+          "index": 4,
+          "host": "huacheng.gz-cmc.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://huacheng.gz-cmc.com/pages/2024/02/22/SF11574984b59090577d284da6b4004f.html",
+          "title": "英伟达全年营收达609亿美元 AI基建领域竞争加剧"
+        },
+        {
+          "index": 5,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 5,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20240222A015SH00",
+          "title": "英伟达2024财年净利润近300亿美元 同比增长581%"
+        },
+        {
+          "index": 6,
+          "host": "www.hangyan.co",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.hangyan.co/charts/3348859357457548339",
+          "title": "FY18-FY24英伟达营业收入和营业利润情况 - 行业研究数据 - 小牛行研"
+        },
+        {
+          "index": 7,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 5,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.163.com/dy/article/IRHPR1UO051191D6.html",
+          "title": "英伟达2024财年净利润近300亿美元 同比增长581%财季第一季度营收_网易订阅"
+        },
+        {
+          "index": 8,
+          "host": "www.chinaz.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [
+            "609",
+            "2024"
+          ],
+          "url": "https://www.chinaz.com/2024/0222/1598240.shtml",
+          "title": "英伟达 2024 财年第四季度营收 221 亿美元 同比增长265%"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-572F87B1",
+          "query": "英伟达 2024财年 营收 609亿美元 同比增长126%",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 7,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "ST7THKEY",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-F0D7125D",
+      "query": "世界上第三个独立掌握载人航天技术的国家",
+      "raw": 16,
+      "candidates": 1,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 1,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 15,
+          "host": "m.shangxueba.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2003"
+          ],
+          "url": "https://m.shangxueba.com/ask/24714260.html",
+          "title": "335.2003年10月15日()成功发射,并于16日安全返回地面,标志着我国成为世界上第三个独立掌握载人航天技术的国家 - 上学吧找答案"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-F0D7125D",
+          "query": "世界上第三个独立掌握载人航天技术的国家",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 1,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 1,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 1
+        }
+      ]
+    },
+    {
+      "case_id": "VPD43UUK",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-F0D7125D",
+      "query": "世界上第三个独立掌握载人航天技术的国家",
+      "raw": 16,
+      "candidates": 1,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 1,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 15,
+          "host": "m.shangxueba.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2003"
+          ],
+          "url": "https://m.shangxueba.com/ask/24714260.html",
+          "title": "335.2003年10月15日()成功发射,并于16日安全返回地面,标志着我国成为世界上第三个独立掌握载人航天技术的国家 - 上学吧找答案"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-F0D7125D",
+          "query": "世界上第三个独立掌握载人航天技术的国家",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 1,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 1,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 1
+        }
+      ]
+    },
+    {
+      "case_id": "WN4UMRAQ",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-FE85552B",
+      "query": "千克 用 普朗克常数 重新定义 2019年5月20日",
+      "raw": 13,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.utilcell.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.utilcell.com.cn/news/%E5%8D%83%E5%85%8B%E7%9A%84%E6%96%B0%E5%AE%9A%E4%B9%89%E4%BB%8A%E6%97%A5%E7%94%9F%E6%95%88/",
+          "title": "千克的新定义今日生效 « Utilcell – Load cells"
+        },
+        {
+          "index": 2,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.sohu.com/a/315724281_120133092",
+          "title": "明日开始公斤的定义将发生改变_常数"
+        },
+        {
+          "index": 3,
+          "host": "www.bkw.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.bkw.cn/zlyks1/ask/4771013.html",
+          "title": "国际上质量单位千克是以什么为基准_质量员考试_帮考网"
+        },
+        {
+          "index": 4,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 4,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.163.com/dy/article/EFQ6UKEH05490ONO.html",
+          "title": "从今天开始 千克被重新定义 千克不再是我们熟悉的那个千克_网易订阅"
+        },
+        {
+          "index": 5,
+          "host": "www.yebaike.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.yebaike.com/22/2725040.html",
+          "title": "体重用什么单位 - 业百科"
+        },
+        {
+          "index": 6,
+          "host": "wiki.antpedia.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://wiki.antpedia.com/article-1263751-150",
+          "title": "千克新定义或将问世数学常量代合金原器-资讯-分析测试百科网wiki版"
+        },
+        {
+          "index": 7,
+          "host": "www.iikx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://www.iikx.com/news/topnews/5218.html",
+          "title": "“千克”的新定义正式生效！安培、摩尔、开尔文的定义同样改变了"
+        },
+        {
+          "index": 8,
+          "host": "www.cqn.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.cqn.com.cn/zgzlb/content/2021-02/03/content_8664907.htm",
+          "title": "千克量值溯源自2月1日起启用国际共识值-中国质量新闻网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-FE85552B",
+          "query": "千克 用 普朗克常数 重新定义 2019年5月20日",
+          "raw": 13,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "WGJMHAT5",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-FE85552B",
+      "query": "千克 用 普朗克常数 重新定义 2019年5月20日",
+      "raw": 13,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.utilcell.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.utilcell.com.cn/news/%E5%8D%83%E5%85%8B%E7%9A%84%E6%96%B0%E5%AE%9A%E4%B9%89%E4%BB%8A%E6%97%A5%E7%94%9F%E6%95%88/",
+          "title": "千克的新定义今日生效 « Utilcell – Load cells"
+        },
+        {
+          "index": 2,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.sohu.com/a/315724281_120133092",
+          "title": "明日开始公斤的定义将发生改变_常数"
+        },
+        {
+          "index": 3,
+          "host": "www.bkw.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.bkw.cn/zlyks1/ask/4771013.html",
+          "title": "国际上质量单位千克是以什么为基准_质量员考试_帮考网"
+        },
+        {
+          "index": 4,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 4,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.163.com/dy/article/EFQ6UKEH05490ONO.html",
+          "title": "从今天开始 千克被重新定义 千克不再是我们熟悉的那个千克_网易订阅"
+        },
+        {
+          "index": 5,
+          "host": "www.yebaike.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.yebaike.com/22/2725040.html",
+          "title": "体重用什么单位 - 业百科"
+        },
+        {
+          "index": 6,
+          "host": "wiki.antpedia.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://wiki.antpedia.com/article-1263751-150",
+          "title": "千克新定义或将问世数学常量代合金原器-资讯-分析测试百科网wiki版"
+        },
+        {
+          "index": 7,
+          "host": "www.iikx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://www.iikx.com/news/topnews/5218.html",
+          "title": "“千克”的新定义正式生效！安培、摩尔、开尔文的定义同样改变了"
+        },
+        {
+          "index": 8,
+          "host": "www.cqn.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.cqn.com.cn/zgzlb/content/2021-02/03/content_8664907.htm",
+          "title": "千克量值溯源自2月1日起启用国际共识值-中国质量新闻网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-FE85552B",
+          "query": "千克 用 普朗克常数 重新定义 2019年5月20日",
+          "raw": 13,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "YVAHC4A4",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-22F61366",
+      "query": "生活垃圾管理条例 修订 施行日期",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.fadada.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "https://www.fadada.com/notice/detail-5851.html",
+          "title": "北京市生活垃圾管理条例(最新全文)-法律条文-{0}"
+        },
+        {
+          "index": 2,
+          "host": "zhzfj.lf.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://zhzfj.lf.gov.cn/portal/article/index/id/10171/cid/zhzfj.lf.gov.cn",
+          "title": "城市生活垃圾管理办法"
+        },
+        {
+          "index": 3,
+          "host": "m.fadada.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://m.fadada.com/notice/detail-15348.html",
+          "title": "城市生活垃圾管理办法（最新版本全文）"
+        },
+        {
+          "index": 4,
+          "host": "www.0543168.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "http://www.0543168.com/chdf/17432.html",
+          "title": "北京市生活垃圾管理条例(2020修正)(2)--法律服务信息网"
+        },
+        {
+          "index": 5,
+          "host": "cgj.beijing.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [],
+          "url": "http://cgj.beijing.gov.cn/ztzl/ljfl/ckzl/202108/t20210823_3188502.html",
+          "title": "(转载)城市生活垃圾管理办法(2015年5月4日修订)_参考资料北京市城市管理综合行政执法局"
+        },
+        {
+          "index": 6,
+          "host": "www.fadada.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.fadada.com/notice/detail-15348.html",
+          "title": "城市生活垃圾管理办法(最新版本全文)-法律条文-{0}"
+        },
+        {
+          "index": 7,
+          "host": "rd.bjmtg.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "https://rd.bjmtg.gov.cn/rd/c101187/202007/1043073/files/d88ff49ffde940d4933b976af8b6bbda.pdf",
+          "title": "北京市生活垃圾管理条例"
+        },
+        {
+          "index": 8,
+          "host": "flk.npc.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://flk.npc.gov.cn/detail2.html?ZmY4MDgwODE3NmQ4M2U0YTAxNzZkYTlhOGU3ZDA0YmY",
+          "title": "浙江省生活垃圾管理条例"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-22F61366",
+          "query": "生活垃圾管理条例 修订 施行日期",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "VDQ3PLQZ",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-D3554000",
+      "query": "2023年 农村居民 人均可支配收入",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.nfncb.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "18748",
+            "2023"
+          ],
+          "url": "http://www.nfncb.cn/yaowen/39354.html",
+          "title": "国家统计局:2023年农村居民人均可支配收入实际增长7.6% - 南方农村报"
+        },
+        {
+          "index": 3,
+          "host": "mobile.rmzxb.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "http://mobile.rmzxb.com.cn/tranm/index/url/www.rmzxb.com.cn/c/2024-05-07/3539715.shtml",
+          "title": "农业绿皮书：2024年农村居民人均可支配收入将增加到2.3万元左右"
+        },
+        {
+          "index": 4,
+          "host": "m.rmzxb.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "http://m.rmzxb.com.cn/c/2024-05-07/3539715.shtml?n2m=1",
+          "title": "农业绿皮书：2024年农村居民人均可支配收入将增加到2.3万元左右"
+        },
+        {
+          "index": 5,
+          "host": "www.ruralchina.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.ruralchina.cn/xcyj/XCImageDetail?SiteID=18&type=ImageTable&ID=5533804",
+          "title": "2022年和2023年农村居民人均可支配收入情况--乡村研究数据库"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.toutiao.com/article/7325620705427751462/",
+          "title": "2023年农村居民人均可支配收入21691元-今日头条"
+        },
+        {
+          "index": 7,
+          "host": "tjj.nanjing.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://tjj.nanjing.gov.cn/material/njnj_2024/renmin/4-6.html",
+          "title": "农村居民家庭全年人均可支配收入"
+        },
+        {
+          "index": 8,
+          "host": "www.rmzxb.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.rmzxb.com.cn/c/2024-05-07/3539715.shtml",
+          "title": "农业绿皮书:2024年农村居民人均可支配收入将增加到2.3万元左右——人民政协网"
+        },
+        {
+          "index": 9,
+          "host": "m.gotohui.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://m.gotohui.com/life/show-273701",
+          "title": "全国农村居民人均可支配收入"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D3554000",
+          "query": "2023年 农村居民 人均可支配收入",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "Q7TMHSVZ",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-D7DD06F4",
+      "query": "2023年 快递业务量 增长",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "m.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://m.sohu.com/a/700439477_121717447/?pvid=000115_3w_a",
+          "title": "2023快递行业深度报告(附下载)"
+        },
+        {
+          "index": 2,
+          "host": "business.sohu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://business.sohu.com/a/700439477_121717447",
+          "title": "2023快递行业深度报告(附下载)_业务量_增速_发展"
+        },
+        {
+          "index": 3,
+          "host": "www.chinairn.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "30",
+            "2023"
+          ],
+          "url": "https://www.chinairn.com/scfx/20240122/164648243.shtml",
+          "title": "快递产业现状与未来发展趋势:2023年邮政行业寄递业务量同比增长16.8%_中研普华_中研网"
+        },
+        {
+          "index": 4,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "30",
+            "2023"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2024-05-10/doc-inautwrk8577178.shtml",
+          "title": "日均业务量3.6亿件 2023年快递业务规模创历年新高_新浪财经_新浪网"
+        },
+        {
+          "index": 5,
+          "host": "mp.cnfol.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "30",
+            "2023"
+          ],
+          "url": "http://mp.cnfol.com/22368/article/1715333247-141344470.html",
+          "title": "日均业务量3.6亿件 2023年快递业务规模创历年新高_中金在线财经号"
+        },
+        {
+          "index": 6,
+          "host": "www.logclub.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "30",
+            "2023"
+          ],
+          "url": "http://www.logclub.com/articleInfo/Njk4MDQ=",
+          "title": "【罗戈网】国家邮政局公布2023年邮政行业运行情况"
+        },
+        {
+          "index": 7,
+          "host": "www.docin.com",
+          "tier": 3,
+          "publisher": "文档分享平台",
+          "group": 5,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.docin.com/p-4523889750.html",
+          "title": "2023年快递行业现状及发展瓶颈分析报告 - 豆丁网"
+        },
+        {
+          "index": 8,
+          "host": "qqhrnews.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "30",
+            "2023"
+          ],
+          "url": "https://qqhrnews.com/c/24?orderway=desc&page=91",
+          "title": "财经 - 齐齐哈尔新闻网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D7DD06F4",
+          "query": "2023年 快递业务量 增长",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "TD4H5J38",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-B6F390C3",
+      "query": "iPhone 16 Pro 充电 功率",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://www.sohu.com/a/809858945_122014422",
+          "title": "独家首测:iPhone 16 充电功率 45W?我们的特别发现和一些结论_Max_Pro_测试"
+        },
+        {
+          "index": 2,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://www.sohu.com/a/809999934_121798711",
+          "title": "iPhone 16 Pro充电实测:峰值39W与无线充电的未来_苹果_用户_功率"
+        },
+        {
+          "index": 3,
+          "host": "tech.ifeng.com",
+          "tier": 3,
+          "publisher": "凤凰网",
+          "group": 3,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://tech.ifeng.com/c/8cz79Bqb6mB",
+          "title": "独家首测:iPhone 16 充电功率 45W?我们的特别发现和一些结论_凤凰网"
+        },
+        {
+          "index": 4,
+          "host": "www.jiuphone.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://www.jiuphone.com/sjwt/35791.html",
+          "title": "苹果iPhone 16 Pro充电功率是多少瓦_九锋网"
+        },
+        {
+          "index": 5,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 5,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://www.163.com/dy/article/JBU4TT430553SRY9.html",
+          "title": "iPhone 16充电速度大升级,峰值功率约38W!充电器充电头电池容量iphone_网易订阅"
+        },
+        {
+          "index": 6,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 6,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://m.163.com/dy/article/JCEQNKQJ05119K9O.html",
+          "title": "iPhone 16 Pro 充电功率实锤，峰值 39W"
+        },
+        {
+          "index": 7,
+          "host": "www.chongdiantou.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://www.chongdiantou.com/archives/378876.html",
+          "title": "iPhone16 Pro详细充电测试：27分钟充电50%，2小时充满3582mAh"
+        },
+        {
+          "index": 8,
+          "host": "www.jiuphone.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "45"
+          ],
+          "url": "https://www.jiuphone.com/sjwt/35943.html",
+          "title": "苹果iPhone 16 Pro峰值充电功率是多少瓦_九锋网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-B6F390C3",
+          "query": "iPhone 16 Pro 充电 功率",
+          "raw": 14,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "3QYWT4MS",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-C22733C4",
+      "query": "2024年国民经济运行情况 国内生产总值1349084亿元 同比增长5.0% 粮食总产量70650万吨 城镇调查失业率5.1%",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.farmer.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://www.farmer.com.cn/2025/01/17/wap_99974816.html",
+          "title": "2024年全年国内生产总值1349084亿元,比上年增长5.0%"
+        },
+        {
+          "index": 4,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/article/7461829181157032485/",
+          "title": "国家统计局: 2024年国民经济运行稳中有进 - 今日头条"
+        },
+        {
+          "index": 5,
+          "host": "m.tibet.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "http://m.tibet.cn/cn/In/jszg/202501/t20250117_7741944.html",
+          "title": "图说经济 | 数读2024年中国经济年报"
+        },
+        {
+          "index": 6,
+          "host": "www.tfcaijing.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://www.tfcaijing.com/article/page/376d71644e6b6f496d49424677695271304c6e3567513d3d",
+          "title": "2024年GDP来了!1349084亿元,同比增长5.0%"
+        },
+        {
+          "index": 7,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://m.toutiao.com/article/7461829181157032485/",
+          "title": "国家统计局： 2024年国民经济运行稳中有进"
+        },
+        {
+          "index": 10,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 3,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://m.163.com/dy/article/JM3NINSE0514929C.html",
+          "title": "图说经济 | 数读2024年中国经济年报"
+        },
+        {
+          "index": 12,
+          "host": "www.news.cn",
+          "tier": 2,
+          "publisher": "新华社／新华网",
+          "group": 5,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://www.news.cn/fortune/20250117/d72f64c5d0b345b8a5a50706111b6f5d/c.html",
+          "title": "从2024年国民经济运行数据看国民经济新亮点-新华网"
+        },
+        {
+          "index": 13,
+          "host": "www.workercn.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "1349084",
+            "9084",
+            "2024"
+          ],
+          "url": "https://www.workercn.cn/papers/grrb/2025/01/18/1/news-7.html",
+          "title": "工人日报-中工网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-C22733C4",
+          "query": "2024年国民经济运行情况 国内生产总值1349084亿元 同比增长5.0% 粮食总产量70650万吨 城镇调查失业率5.1%",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "C5RYPJHJ",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-1AA5E7B5",
+      "query": "2024年国内生产总值同比增长4.8% 前三季度 国家统计局",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 3,
+        "3": 5,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 3,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.thepaper.cn",
+          "tier": 2,
+          "publisher": "澎湃新闻",
+          "group": 1,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://www.thepaper.cn/newsDetail_forward_29073173",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%_关键帧_澎湃新闻-The Paper"
+        },
+        {
+          "index": 2,
+          "host": "view.inews.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 2,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://view.inews.qq.com/a/20241018V02D7N00",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%_腾讯新闻"
+        },
+        {
+          "index": 3,
+          "host": "www.thepaper.cn",
+          "tier": 2,
+          "publisher": "澎湃新闻",
+          "group": 3,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://www.thepaper.cn/newsDetail_forward_29072911",
+          "title": "国家统计局:2024年前三季度GDP同比增4.8%_一级视场_澎湃新闻-The Paper"
+        },
+        {
+          "index": 4,
+          "host": "news.haiwainet.cn",
+          "tier": 2,
+          "publisher": "海外网",
+          "group": 4,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://news.haiwainet.cn/n/2024/1018/c3541083-32803101.html",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8% - 资讯 - 海外网"
+        },
+        {
+          "index": 5,
+          "host": "news.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 4,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://news.qq.com/rain/a/20241018A02G3E00?refer=cp_1009",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%_腾讯新闻"
+        },
+        {
+          "index": 6,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 4,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/817691277_115239",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%_刘颖_陈茜_总台"
+        },
+        {
+          "index": 7,
+          "host": "www.investgo.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://www.investgo.cn/article/gb/tjsj/202410/747684.html",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%-“走出去”导航网"
+        },
+        {
+          "index": 8,
+          "host": "www.cqrb.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "48",
+            "2024"
+          ],
+          "url": "https://www.cqrb.cn/shishi/2024-10-18/2055880_pc.html",
+          "title": "国家统计局:2024年前三季度国内生产总值同比增长4.8%-重庆日报"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-1AA5E7B5",
+          "query": "2024年国内生产总值同比增长4.8% 前三季度 国家统计局",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 3,
+            "3": 5,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 3,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "G4HVNACA",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-C14F4266",
+      "query": "2024年调整退休人员基本养老金 全国调整比例3% 2023年3.8%",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.beijing.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.beijing.gov.cn/ywdt/zybwdt/202406/t20240618_3718849.html",
+          "title": "2024年全国退休人员基本养老金提高3%_中央部委动态_首都之窗_北京市人民政府门户网站"
+        },
+        {
+          "index": 4,
+          "host": "www.mingguang.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.mingguang.gov.cn/public/161054423/1112240704.html",
+          "title": "【退休养老金】2024年全国退休人员基本养老金提高3%"
+        },
+        {
+          "index": 5,
+          "host": "www.bjmy.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.bjmy.gov.cn/zwgk/hygq/202406/t20240624_425385.html",
+          "title": "2024年全国退休人员基本养老金提高3%_回应关切_北京市密云区人民政府"
+        },
+        {
+          "index": 6,
+          "host": "www.haiyang.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://www.haiyang.gov.cn/art/2024/6/18/art_54536_2936099.html",
+          "title": "2024年全国退休人员基本养老金提高3%"
+        },
+        {
+          "index": 7,
+          "host": "finance.eastmoney.com",
+          "tier": 3,
+          "publisher": "东方财富网",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://finance.eastmoney.com/a/202406183105912962.html",
+          "title": "2024年退休人员 基本养老金上调3% _ 东方财富网"
+        },
+        {
+          "index": 8,
+          "host": "www.bjqixingguan.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.bjqixingguan.gov.cn/zfbm/rlzyhshbzj/gzdt_5713013/202407/t20240705_84954641.html",
+          "title": "2024年退休人员基本养老金上调3%"
+        },
+        {
+          "index": 9,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/786619995_121106854",
+          "title": "2024年退休人员基本养老金,上调3%!_调整_缴费_通知"
+        },
+        {
+          "index": 10,
+          "host": "news.hexun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://news.hexun.com/2024-06-18/213212948.html",
+          "title": "2024年退休人员 基本养老金上调3%-新闻频道-和讯网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-C14F4266",
+          "query": "2024年调整退休人员基本养老金 全国调整比例3% 2023年3.8%",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "CZSQGQPQ",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-65040F40",
+      "query": "上海 2023年7月1日起 月最低工资标准 2690元 2590元",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.xinfushe.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.xinfushe.com/article/Y42nM9be.html",
+          "title": "上海市7月起最低工资标准从2590元调整到2690元-薪福社"
+        },
+        {
+          "index": 2,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2023-06-30/doc-imyzafiq8687778.shtml",
+          "title": "上海调整最低月工资标准为2690元就业_新浪财经_新浪网"
+        },
+        {
+          "index": 3,
+          "host": "finance.sina.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://finance.sina.cn/2023-07-05/detail-imyzrksq9875647.d.html",
+          "title": "上海最低工资标准上调至2690元"
+        },
+        {
+          "index": 4,
+          "host": "city.sina.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://city.sina.cn/finance/2023-07-04/detail-imyznefx5451644.d.html",
+          "title": "上海最低工资标准上调至2690元"
+        },
+        {
+          "index": 5,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.toutiao.com/topic/7485650547500992524/",
+          "title": "7月最低工资上海标准-今日头条"
+        },
+        {
+          "index": 6,
+          "host": "www.fadada.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.fadada.com/notice/detail-22126.html",
+          "title": "上海最低工资标准(2023年最新)-法律讲堂-{0}"
+        },
+        {
+          "index": 7,
+          "host": "www.fadada.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.fadada.com/notice/detail-19404.html",
+          "title": "上海最低工资标准2023最新公布-法律讲堂-{0}"
+        },
+        {
+          "index": 8,
+          "host": "sh.bendibao.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "http://sh.bendibao.com/zffw/2023630/274217.shtm",
+          "title": "上海最低工资标准(官方最新)- 上海本地宝"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-65040F40",
+          "query": "上海 2023年7月1日起 月最低工资标准 2690元 2590元",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "XZVTVTHE",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-2D8614CA",
+      "query": "iPhone 16 标准版 屏幕 6.1英寸 6.3英寸 规格",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "ce.ofweek.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "63"
+          ],
+          "url": "https://ce.ofweek.com/recommendfriends-30637199.html",
+          "title": "推荐给朋友: iPhone 16系列4款机型尺寸曝光:Pro Max版边框最窄 - OFweek数字生活网"
+        },
+        {
+          "index": 2,
+          "host": "www.wochama.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "http://www.wochama.com/shenghuo1/",
+          "title": "苹果6多少寸-我查吗"
+        },
+        {
+          "index": 3,
+          "host": "veryol.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://veryol.com/tags/24922.html",
+          "title": "标准版与Pro版_非常在线"
+        },
+        {
+          "index": 4,
+          "host": "veryol.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "63"
+          ],
+          "url": "https://veryol.com/article/365810.html",
+          "title": "iPhone 16系列怎么选:标准版到Pro Max的取舍与避坑_非常在线"
+        },
+        {
+          "index": 5,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.toutiao.com/article/7691522433559446063/",
+          "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://www.toutiao.com/article/7689848811124097580/",
+          "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条"
+        },
+        {
+          "index": 7,
+          "host": "g.pconline.com.cn",
+          "tier": 3,
+          "publisher": "参数聚合站",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://g.pconline.com.cn/product/mobile/apple/575847.html",
+          "title": "苹果iPhone6最新报价_苹果iPhone6港版价格【评测|图片】-太平洋产品报价"
+        },
+        {
+          "index": 9,
+          "host": "www.sofmap.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "63",
+            "2024"
+          ],
+          "url": "https://www.sofmap.com/contents/?id=ud_select_iphone&sid=hikaku1617",
+          "title": "中古 iPhone16 と iPhone17 を比較|ソフマップ[sofmap]"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-2D8614CA",
+          "query": "iPhone 16 标准版 屏幕 6.1英寸 6.3英寸 规格",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "Y8WPD45U",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-E98A1D54",
+      "query": "苹果2025财年第四财季 营收1024.7亿美元 同比增长8%",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 1,
+          "decisive_hits": [
+            "2025"
+          ],
+          "url": "https://m.163.com/dy/article/KD6Q1VCU0519U3I5.html",
+          "title": "苹果2025财年第四财季营收1024.66亿美元,同比增长8%|iphone|知名企业|第三季度营收|苹果公司|财季|财年_手机网易网"
+        },
+        {
+          "index": 2,
+          "host": "www.jiemian.com",
+          "tier": 2,
+          "publisher": "界面新闻",
+          "group": 2,
+          "decisive_hits": [
+            "10247",
+            "2025"
+          ],
+          "url": "https://www.jiemian.com/article/13571596.html",
+          "title": "苹果:第四财季营收1024.7亿美元,同比增长近8%|界面新闻 · 快讯"
+        },
+        {
+          "index": 3,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 2,
+          "decisive_hits": [
+            "10247",
+            "2025"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2025-10-31/doc-infvtrww7229079.shtml",
+          "title": "苹果:第四财季营收1024.7亿美元,同比增长近8%|苹果_新浪财经_新浪网"
+        },
+        {
+          "index": 4,
+          "host": "www.isuike.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2025"
+          ],
+          "url": "https://www.isuike.com/thread-4747-1-1.html",
+          "title": "苹果第四财季营收1024.66亿美元,同比增8% - 新闻资讯 - 随客社区 - 以纯之道,正技之名"
+        },
+        {
+          "index": 5,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 1,
+          "decisive_hits": [
+            "2025"
+          ],
+          "url": "https://www.163.com/dy/article/KD6Q1VCU0519U3I5.html",
+          "title": "苹果2025财年第四财季营收1024.66亿美元,同比增长8%|苹果公司|知名企业|iphone|第三季度营收_网易订阅"
+        },
+        {
+          "index": 7,
+          "host": "notebook.pconline.com.cn",
+          "tier": 2,
+          "publisher": "太平洋科技",
+          "group": 4,
+          "decisive_hits": [
+            "2025"
+          ],
+          "url": "https://notebook.pconline.com.cn/2008/20082512.html",
+          "title": "苹果公布2025财年第四季度业绩:营收1025亿美元,同比增8%-太平洋科技"
+        },
+        {
+          "index": 8,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 2,
+          "decisive_hits": [
+            "10247",
+            "2025"
+          ],
+          "url": "https://www.toutiao.com/article/7567420132557931008/",
+          "title": "苹果第四财季营收1024.7亿美元 - 今日头条"
+        },
+        {
+          "index": 9,
+          "host": "www.itcaigou.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2025"
+          ],
+          "url": "https://www.itcaigou.com.cn/news/show-30968.html",
+          "title": "苹果2025财年第四财季营收创新高,大中华区收入下滑但整体业绩向好_智能手机__IT采购网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-E98A1D54",
+          "query": "苹果2025财年第四财季 营收1024.7亿美元 同比增长8%",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 2,
+            "3": 6,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 2,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "KYWN7UKA",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-508B80F1",
+      "query": "珠穆朗玛峰最新高程 8848.86米 2020年12月8日 公布",
+      "raw": 12,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "m.ppkao.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "884443",
+            "443",
+            "2020"
+          ],
+          "url": "https://m.ppkao.com/wangke/daan/5abd10ea006f43bdbe9100a97b0e9ab3",
+          "title": "根据2020年的测量数据，珠穆朗玛峰的最新高度为（ ）。 A."
+        },
+        {
+          "index": 2,
+          "host": "sthjj.xlgl.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "https://sthjj.xlgl.gov.cn/sthjj/hjgl/xcjy/2bd715c1d94f4dc49e082230093d301a/index.html",
+          "title": "珠穆朗玛峰最新高程为8848.86米_锡林郭勒盟生态环境局"
+        },
+        {
+          "index": 3,
+          "host": "m.thepaper.cn",
+          "tier": 2,
+          "publisher": "澎湃新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "https://m.thepaper.cn/newsDetail_forward_10328079",
+          "title": "珠穆朗玛峰的最新高程为8848.86米"
+        },
+        {
+          "index": 4,
+          "host": "www.365baodao.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [],
+          "url": "http://www.365baodao.com/huanbao/chanpin/2020-12-15/19826.html",
+          "title": "珠穆朗玛峰最新高程为8848.86米-今日报道网"
+        },
+        {
+          "index": 5,
+          "host": "www.jyeoo.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "884443",
+            "443",
+            "2020"
+          ],
+          "url": "http://www.jyeoo.com/shiti/10093075-4b15-4015-59e2-5c3e2518b607",
+          "title": "2020年12月8日，珠穆朗玛峰高程测量结果正式公布，珠穆朗玛峰最新高程为8848.86米。读“珠穆朗玛峰测量攀登部分线路示意图（单位：米）”，完成下面小题。"
+        },
+        {
+          "index": 6,
+          "host": "hbtvctjw.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "http://hbtvctjw.com.cn/list-7-1210.html",
+          "title": "珠穆朗玛峰的最新高程为8848.86米_栏目资讯_楚天经纬-湖北品牌电视栏目,电视推广,宣传片制作,首选!"
+        },
+        {
+          "index": 7,
+          "host": "www.xueceliang.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 7,
+          "decisive_hits": [
+            "2020"
+          ],
+          "url": "https://www.xueceliang.cn/ce/zmlmfdzxgc.html",
+          "title": "珠穆朗玛峰的最新高程为8848.86米–【学测量】零基础懂测量"
+        },
+        {
+          "index": 8,
+          "host": "news.ijjnews.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "884443",
+            "443",
+            "2020"
+          ],
+          "url": "http://news.ijjnews.com/system/2020/12/08/030046558.shtml",
+          "title": "你好!世界新高度!——珠穆朗玛峰最新高程8848.86米_晋江新闻网"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-508B80F1",
+          "query": "珠穆朗玛峰最新高程 8848.86米 2020年12月8日 公布",
+          "raw": 12,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 8,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "QRYGDMUT",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "arms": 1,
+      "snapshot_id": "S-205B8A90",
+      "query": "国际单位制 4个基本单位 2019年5月20日 重新定义 千克 安培 开尔文 摩尔",
+      "raw": 12,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.cmtc.org.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://www.cmtc.org.cn/html/jlzx/292.html",
+          "title": "“千克”等4项基本单位被重新定义_计量资讯_【官网】计量职业鉴定培训中心——计量员培训权威机构"
+        },
+        {
+          "index": 2,
+          "host": "max.book118.com",
+          "tier": 3,
+          "publisher": "文档分享平台",
+          "group": 2,
+          "decisive_hits": [
+            "2019"
+          ],
+          "url": "https://max.book118.com/html/2021/0830/6042025025003242.shtm",
+          "title": "将被重新定义的4个国际单位之摩尔(1页)-原创力文档"
+        },
+        {
+          "index": 3,
+          "host": "www.iikx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.iikx.com/news/topnews/5218.html",
+          "title": "“千克”的新定义正式生效！安培、摩尔、开尔文的定义同样改变了"
+        },
+        {
+          "index": 4,
+          "host": "www.yebaike.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://www.yebaike.com/22/960904.html",
+          "title": "国际单位的基本单位有哪些 - 业百科"
+        },
+        {
+          "index": 5,
+          "host": "www.dswenku.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.dswenku.com/p-414307.html",
+          "title": "常用国际单位.doc_点石文库"
+        },
+        {
+          "index": 6,
+          "host": "www.shuashuati.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://www.shuashuati.com/ti/825d5514a9b7485e9fd16d0f3a3fdce6.html",
+          "title": "第26届国际计量大会修改了国际单位制,其中下列基本单位的定义发生变化,改由基本物-刷刷题APP"
+        },
+        {
+          "index": 7,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://edu.iask.sina.com.cn/jy/2weMb7CQHx3.html",
+          "title": "国际单位的基本单位有哪些-爱问教育"
+        },
+        {
+          "index": 8,
+          "host": "www.quweiguan.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://www.quweiguan.com/shenghuochaxun/901215.html",
+          "title": "国际单位的基本单位有哪些"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-205B8A90",
+          "query": "国际单位制 4个基本单位 2019年5月20日 重新定义 千克 安培 开尔文 摩尔",
+          "raw": 12,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "5HVV4HRA",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-D5F61114",
+      "query": "2024年规模以上工业企业 每百元营业收入中的成本 85.16元",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/money/future/indu/2024-04-28/doc-inatitxi4004637.shtml",
+          "title": "2024年1—3月份全国规模以上工业企业利润增长4.3%制造业_新浪财经_新浪网"
+        },
+        {
+          "index": 2,
+          "host": "tjj.fj.gov.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://tjj.fj.gov.cn/xxgk/tjxx/gmysgylr/202502/t20250206_6711459.htm",
+          "title": "规模以上工业利润_ 统计信息_ 福建省统计局"
+        },
+        {
+          "index": 3,
+          "host": "m.86pla.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "8516",
+            "2024"
+          ],
+          "url": "https://m.86pla.com/news/detail/71493.html",
+          "title": "2024年化学原料和化学制品制造业实现利润4250.1亿元,化学制品,塑料-塑料机械网手机版"
+        },
+        {
+          "index": 4,
+          "host": "m.chyxx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://m.chyxx.com/shuju/1212599.html",
+          "title": "2019-2024年全国规模以上私营企业财务指标分析：2024年利润总额为2.32万亿元，同比增长0.5%"
+        },
+        {
+          "index": 5,
+          "host": "www.askci.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.askci.com/news/chanye/20241127/095458273267249743566004.shtml",
+          "title": "2024年1-10月全国规上工业企业营业收入同比增长1.9%(图)-中商情报网"
+        },
+        {
+          "index": 6,
+          "host": "www.chyxx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.chyxx.com/shuju/1212597.html",
+          "title": "2019-2024年全国规模以上股份制企业财务指标分析:2024年利润总额为5.62万亿元,同比下降3.6%_智研咨询"
+        },
+        {
+          "index": 7,
+          "host": "www.fx678.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.fx678.com/C/20241027/202410271016392067.html",
+          "title": "国家统计局:1—9月份,规模以上工业企业每百元营业收入中的成本为85.38元,同比增加0.27元;每百元营业收入中的费用为8.46元,同比增加0.08元_外汇..."
+        },
+        {
+          "index": 8,
+          "host": "www.chyxx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.chyxx.com/shuju/1212599.html",
+          "title": "2019-2024年全国规模以上私营企业财务指标分析:2024年利润总额为2.32万亿元,同比增长0.5%_智研咨询"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-D5F61114",
+          "query": "2024年规模以上工业企业 每百元营业收入中的成本 85.16元",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 8,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 5,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "4SQDJ3AQ",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-4D92A4F5",
+      "query": "2024年全球新能源汽车销量 1287万辆",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 3,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.ennews.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.ennews.com/news-89888.html",
+          "title": "机构:2024年全球新能源汽车销量将突破1750万辆-亿恩网"
+        },
+        {
+          "index": 2,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2025-01-04/doc-inecuytv3813590.shtml",
+          "title": "机构:2024年全球新能源汽车销量将突破1750万辆新能源_新浪财经_新浪网"
+        },
+        {
+          "index": 4,
+          "host": "k.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://k.sina.cn/article_1649173367_624c637704001ehw8.html?from=news",
+          "title": "机构：2024年全球新能源汽车销量将突破1750万辆"
+        },
+        {
+          "index": 5,
+          "host": "finance.eastmoney.com",
+          "tier": 3,
+          "publisher": "东方财富网",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://finance.eastmoney.com/a/202501043287628491.html",
+          "title": "机构:2024年全球新能源汽车销量将突破1750万辆 _ 东方财富网"
+        },
+        {
+          "index": 6,
+          "host": "stock.stockstar.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://stock.stockstar.com/JC2024012400016273.shtml",
+          "title": "新能源汽车:预计2024年全球新能源汽车销量将达到1750万辆,同比增长27%_股票频道_证券之星"
+        },
+        {
+          "index": 7,
+          "host": "www.jiemian.com",
+          "tier": 2,
+          "publisher": "界面新闻",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.jiemian.com/article/12208119.html",
+          "title": "机构:2024年全球新能源汽车销量将突破1750万辆界面新闻 · 快讯"
+        },
+        {
+          "index": 8,
+          "host": "cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://cj.sina.cn/article/normal_detail?url=https://finance.sina.com.cn/roll/2025-01-04/doc-inecuytx0591590.shtml",
+          "title": "机构：2024年全球新能源汽车销量将突破1750万辆"
+        },
+        {
+          "index": 10,
+          "host": "i.ifeng.com",
+          "tier": 3,
+          "publisher": "凤凰网",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://i.ifeng.com/c/8fs8T1OieXY",
+          "title": "机构：2024年全球新能源汽车销量将突破1750万辆"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-4D92A4F5",
+          "query": "2024年全球新能源汽车销量 1287万辆",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 3,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": true,
+          "candidate_count": 8
+        }
+      ]
+    },
+    {
+      "case_id": "ZVT7AM4V",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-45B4B4A4",
+      "query": "2024年退休人员基本养老金 调整比例3% 月人均增加多少",
+      "raw": 16,
+      "candidates": 7,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/786945410_120130950",
+          "title": "2024年退休人员基本养老金上涨幅度确定为3%,个人能涨多少钱?_调整_部分_情况"
+        },
+        {
+          "index": 3,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 1,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.163.com/dy/article/J55JR30105446M2K.html",
+          "title": "2024年退休人员基本养老金上涨幅度确定为3%,个人能涨多少钱?工资养老保险社会保险_网易订阅"
+        },
+        {
+          "index": 5,
+          "host": "shebao.southmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://shebao.southmoney.com/yanglao/yanglaojin/202406/551220.html",
+          "title": "养老金上涨了!2024年退休人员基本养老金上调3%,个人能够增加多少? - 社保网"
+        },
+        {
+          "index": 8,
+          "host": "shebao.southmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "http://shebao.southmoney.com/yanglao/yanglaojin/202406/550488.html",
+          "title": "定了!2024年退休人员基本养老金上调3% 算算你能涨多少? - 社保网"
+        },
+        {
+          "index": 9,
+          "host": "m.shebao.southmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://m.shebao.southmoney.com/yanglao/yanglaojin/202406/551468.html",
+          "title": "2024年退休人员基本养老金按3%调整,意味着能涨多少钱? - 社保网"
+        },
+        {
+          "index": 10,
+          "host": "m.shebao.southmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "100",
+            "2024"
+          ],
+          "url": "https://m.shebao.southmoney.com/yanglao/yanglaojin/202406/552483.html",
+          "title": "2024年退休人员基本养老金上调3%!6000涨180?3000元涨90? - 社保网"
+        },
+        {
+          "index": 11,
+          "host": "fengcx.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://fengcx.com/news/detail/56716135.shtml",
+          "title": "2024年退休人员基本养老金上调3%"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-45B4B4A4",
+          "query": "2024年退休人员基本养老金 调整比例3% 月人均增加多少",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 0,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 6,
+          "tier1_count": 0,
+          "tier2_groups": 0,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 7
+        }
+      ]
+    },
+    {
+      "case_id": "ZWPDQHL3",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "arms": 1,
+      "snapshot_id": "S-AC94B334",
+      "query": "iPhone 16 电池 视频播放最长22小时 续航",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 4,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "any_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.3kjs.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "22"
+          ],
+          "url": "https://www.3kjs.com/topic/58897.html",
+          "title": "苹果 iPhone 16 全系列手机电池续航大比拼 - 科技师"
+        },
+        {
+          "index": 2,
+          "host": "k.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://k.sina.com.cn/article_1642634100_61e89b7404001hkik.html?from=digit&kdurlshow=1",
+          "title": "iPhone 16e续航惊艳!视频播放达26小时iPhone_新浪新闻"
+        },
+        {
+          "index": 3,
+          "host": "t.cj.sina.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "http://t.cj.sina.cn/articles/view/1642634100/61e89b7404001hkik?finpagefr=p_104_js",
+          "title": "iPhone 16e续航惊艳！视频播放达26小时"
+        },
+        {
+          "index": 4,
+          "host": "news.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://news.qq.com/rain/a/20250220A00FMQ00",
+          "title": "6.1 英寸iPhone最长续航:苹果 iPhone 16e 视频播放续航 26 小时_腾讯新闻"
+        },
+        {
+          "index": 5,
+          "host": "m.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://m.163.com/dy/article/JOQ5ELI90511B8LM.html?spss=dy_author",
+          "title": "6.1 英寸iPhone最长续航：苹果 iPhone 16e 视频播放续航 26 小时"
+        },
+        {
+          "index": 6,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://www.163.com/dy/article/JOQ5ELI90511B8LM.html?spss=dy_author",
+          "title": "6.1 英寸iPhone最长续航：苹果 iPhone 16e 视频播放续航 26 小时"
+        },
+        {
+          "index": 8,
+          "host": "wap.ithome.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://wap.ithome.com/html/832181.htm",
+          "title": "6.1 英寸 iPhone 最长续航：苹果 iPhone 16e 视频播放续航 26 小时，比 SE 3 长 73%"
+        },
+        {
+          "index": 9,
+          "host": "m.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://m.zol.com.cn/article/9513236.html",
+          "title": "iPhone 16e续航逆天！21小时视频播放"
+        }
+      ],
+      "per_arm": [
+        {
+          "purpose": "main_claim",
+          "snapshot_id": "S-AC94B334",
+          "query": "iPhone 16 电池 视频播放最长22小时 续航",
+          "raw": 16,
+          "tiers": {
+            "1": 0,
+            "2": 1,
+            "3": 7,
+            "4": 0,
+            "unknown": 0
+          },
+          "groupCount": 4,
+          "tier1_count": 0,
+          "tier2_groups": 1,
+          "decisive_visible": true,
+          "decisive_on_voting_source": false,
+          "candidate_count": 8
+        }
+      ]
+    }
+  ],
+  "histogram": {
+    "tier1": 4,
+    "tier2": 40,
+    "tier3": 397,
+    "tier4": 0,
+    "tierunknown": 0
+  },
+  "decisive_missing": [
+    "K7Q2M4XZ",
+    "R3T8VN2C",
+    "M9W4JD6P",
+    "H2XB7QK5",
+    "P8WZ3MQ4",
+    "V7M2XR8K",
+    "QVYZHTAH",
+    "E3K8SPQ5",
+    "UCQYVNTK",
+    "AG5RWG4U",
+    "YYGJ4PJG",
+    "ST7THKEY",
+    "VPD43UUK",
+    "WN4UMRAQ",
+    "WGJMHAT5",
+    "YVAHC4A4",
+    "VDQ3PLQZ",
+    "Q7TMHSVZ",
+    "TD4H5J38",
+    "G4HVNACA",
+    "CZSQGQPQ",
+    "XZVTVTHE",
+    "QRYGDMUT",
+    "5HVV4HRA",
+    "ZVT7AM4V",
+    "ZWPDQHL3"
+  ],
+  "no_voting_source": [
+    "K7Q2M4XZ",
+    "R3T8VN2C",
+    "M9W4JD6P",
+    "H2XB7QK5",
+    "P8WZ3MQ4",
+    "V7M2XR8K",
+    "QVYZHTAH",
+    "E3K8SPQ5",
+    "UCQYVNTK",
+    "AG5RWG4U",
+    "ST7THKEY",
+    "VPD43UUK",
+    "WN4UMRAQ",
+    "WGJMHAT5",
+    "YVAHC4A4",
+    "VDQ3PLQZ",
+    "Q7TMHSVZ",
+    "TD4H5J38",
+    "G4HVNACA",
+    "CZSQGQPQ",
+    "XZVTVTHE",
+    "QRYGDMUT",
+    "5HVV4HRA",
+    "ZVT7AM4V"
+  ]
+}

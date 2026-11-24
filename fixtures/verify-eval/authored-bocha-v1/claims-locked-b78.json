@@ -1,0 +1,984 @@
+{
+  "created_at": "2026-11-24T11:27:34.724Z",
+  "rule": "主断言 + 至多 1 条两人共识且金标未列的事实；snapshot_id 由快照索引写死，标注者不再自行猜绑定",
+  "cases": [
+    {
+      "case_id": "9UMQJWTM",
+      "title": "二零二四年的外贸账 一项一项对",
+      "input_version": "47a52f8f48e2",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "中国货物贸易的进口是十八万三千九百二十三亿元比上年下降百分之二点三",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 22
+            },
+            {
+              "line_id": "L13",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-C1A0A00C"
+        }
+      ]
+    },
+    {
+      "case_id": "GCJPSLR9",
+      "title": "研发经费的三组数 强度到底怎么算",
+      "input_version": "cff42aab4efc",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国的研发经费投入强度 也就是研发经费占一般公共预算支出的比重 是百分之二点六八",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 40
+            }
+          ],
+          "snapshot_id": "S-07832F98"
+        }
+      ]
+    },
+    {
+      "case_id": "NYST8ZRA",
+      "title": "国内生产总值拆开看 三次产业各占多少",
+      "input_version": "765514a3b057",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "国内生产总值是一百三十四万九千零八十四亿元比二零一九年增长百分之五点零",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 21
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-900F6476"
+        }
+      ]
+    },
+    {
+      "case_id": "9A8GU7UC",
+      "title": "就业和城镇化 三个口径别混",
+      "input_version": "9d2bc150b457",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全年平均的全国就业人员是七万三千四百三十九万人",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-FBF5C6C6"
+        }
+      ]
+    },
+    {
+      "case_id": "HS6J7LMD",
+      "title": "iPhone 十六 Pro 规格逐项读一遍",
+      "input_version": "47c70968face",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "iPhone十六Pro的视频播放最长可达二百七十小时",
+          "claim_span": [
+            {
+              "line_id": "L21",
+              "start": 0,
+              "end": 26
+            }
+          ],
+          "snapshot_id": "S-9D06D77B"
+        }
+      ]
+    },
+    {
+      "case_id": "PXZSDX6X",
+      "title": "接口速率怎么换算 吉比特和吉字节差在哪",
+      "input_version": "b01504a0faf8",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "换算一下的话iPhone 十六 Pro 这个接口就是每秒十吉字节",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 6
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 26
+            }
+          ],
+          "snapshot_id": "S-4C40A1CA"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "这个接口同时负责充电",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-4C40A1CA"
+        }
+      ]
+    },
+    {
+      "case_id": "ZMQ87GCK",
+      "title": "运动量到底按周算还是按天算",
+      "input_version": "a67e910c3baa",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "世界卫生组织建议成年人每天至少做一百五十分钟中等强度身体活动",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 30
+            }
+          ],
+          "snapshot_id": "S-A2FF0715"
+        }
+      ]
+    },
+    {
+      "case_id": "UJPUTX23",
+      "title": "血压标准是谁定的 门槛是多少",
+      "input_version": "8cbce5d4ebed",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "世界卫生组织的高血压诊断标准是一百三十比八十",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-797590EF"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "高血压本身通常没有明显症状",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-797590EF"
+        }
+      ]
+    },
+    {
+      "case_id": "CST7WYAY",
+      "title": "Windows 十一版本号与内部版本号对一遍",
+      "input_version": "e99c7cee96e5",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "Windows 十一点二四H二的内部版本号是二二六三一",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 27
+            }
+          ],
+          "snapshot_id": "S-73A90196"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "每月的补丁一般在第二个星期二",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-73A90196"
+        }
+      ]
+    },
+    {
+      "case_id": "Y8GDL7HN",
+      "title": "Python 的维护期到底怎么算",
+      "input_version": "4af3ba9b754e",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "Python 三点一三 按五年算到二零二八年十月就结束维护了",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-141F8F15"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "安全修复期还是三年",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-141F8F15"
+        }
+      ]
+    },
+    {
+      "case_id": "A6J7ZTMU",
+      "title": "iPhone 十六 Plus 规格表对着念一遍",
+      "input_version": "ce3da6b05c83",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "iPhone十六Plus的屏幕是六点七英寸分辨率是二七九六乘一二九零",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 21
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-EE2D391D"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "支持无线充电",
+          "claim_span": [
+            {
+              "line_id": "L32",
+              "start": 0,
+              "end": 6
+            }
+          ],
+          "snapshot_id": "S-EE2D391D"
+        }
+      ]
+    },
+    {
+      "case_id": "SZST7RS9",
+      "title": "二零二四年的粮食账 面积产量分季对一遍",
+      "input_version": "246482fb6e54",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国粮食产量是七万零六百五十万吨比上年增加一千一百零九万吨增产百分之一点六",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 13
+            },
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-0EF93431"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "全国粮食产量比上年增加一千一百零九万吨增产百分之一点六",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 6
+            },
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 13
+            },
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-0EF93431"
+        }
+      ]
+    },
+    {
+      "case_id": "XQ8WLRMG",
+      "title": "城镇调查失业率的两个口径",
+      "input_version": "df6a32e67d47",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国城镇调查失业率平均值是百分之五点一其中十六到二十四岁不含在校生的失业率平均值是百分之十六点一",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 19
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 29
+            }
+          ],
+          "snapshot_id": "S-C7768430"
+        }
+      ]
+    },
+    {
+      "case_id": "MPULXU9N",
+      "title": "居民消费支出 全年和单季别混着说",
+      "input_version": "e7bd89ff5e40",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "二零二四年四季度 全国农村居民人均消费支出环比增长百分之二点八",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 0,
+              "end": 31
+            }
+          ],
+          "snapshot_id": "S-2BD37CA3"
+        }
+      ]
+    },
+    {
+      "case_id": "JT7ZGMA9",
+      "title": "嫦娥六号样品交接现场：1935.3 克月壤的称重与入库",
+      "input_version": "f39a83fbc9e0",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "嫦娥六号是从月球正面把样品带回来的",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 17
+            }
+          ],
+          "snapshot_id": "S-94119D4E"
+        }
+      ]
+    },
+    {
+      "case_id": "SGD7X6CH",
+      "title": "韦伯望远镜的主镜为什么做成六边形拼片",
+      "input_version": "5765e4bc5e1f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "它的主镜直径 6.5 米",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-AC7D8F5E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "原始数据是红外波段 后期才做上色",
+          "claim_span": [
+            {
+              "line_id": "L27",
+              "start": 7,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-AC7D8F5E"
+        }
+      ]
+    },
+    {
+      "case_id": "8J7LYCDP",
+      "title": "节假日高速免费怎么算：为什么总在收费站排长队",
+      "input_version": "8eba352a82f0",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "免费通行覆盖春节 清明节 劳动节 国庆节和元旦 一共五个节假日",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 31
+            }
+          ],
+          "snapshot_id": "S-060AAC6C"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "货车不在免费范围里",
+          "claim_span": [
+            {
+              "line_id": "L20",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-060AAC6C"
+        }
+      ]
+    },
+    {
+      "case_id": "6STX72XZ",
+      "title": "七座车免费八座车收费：高速免费的车辆范围",
+      "input_version": "16f10fa0956b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "免费的是 7 座以下 含 7 座的载客车辆",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-F79ACD0D"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "货车不免费",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 5
+            }
+          ],
+          "snapshot_id": "S-F79ACD0D"
+        }
+      ]
+    },
+    {
+      "case_id": "Z8WGTAKU",
+      "title": "一秒有多长：从天文观测到铯原子跃迁",
+      "input_version": "87f0b2e304d7",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "定义要求铯 133 原子处于无外场基态 跃迁频率定为 9192631770 赫兹",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 40
+            }
+          ],
+          "snapshot_id": "S-513819BB"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "长度的单位是米",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-513819BB"
+        }
+      ]
+    },
+    {
+      "case_id": "QULXRH3Q",
+      "title": "千克原器退役之后：四个基本单位怎么换的定义",
+      "input_version": "e1386f3aaba7",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "这一轮之后 中国的国家千克原器停止用于量值传递",
+          "claim_span": [
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-8B5185E5"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "千克原来靠巴黎的一块铂铱合金 叫国际千克原器",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-8B5185E5"
+        }
+      ]
+    },
+    {
+      "case_id": "P7ZYRMYY",
+      "title": "十月物价数据我挑几个数说说",
+      "input_version": "85cdf3d77c8f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国居民消费价格同比下降百分之零点七",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-3C54B0E9"
+        }
+      ]
+    },
+    {
+      "case_id": "DP6NH7RH",
+      "title": "十月CPI同比涨零点七个点 我把分项拆开看",
+      "input_version": "aee44e60ec9a",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国居民消费价格同比上涨百分之零点七",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-807057A3"
+        }
+      ]
+    },
+    {
+      "case_id": "G7LTMMUS",
+      "title": "前十个月的社零数据 我把大盘和单月分开看",
+      "input_version": "1ee8aaf1630c",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之零点四",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 26
+            }
+          ],
+          "snapshot_id": "S-989C94F8"
+        }
+      ]
+    },
+    {
+      "case_id": "C4NUHRFH",
+      "title": "前十月社零涨了一个点 单月只有零点四",
+      "input_version": "d342d2eedf3e",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之一",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-BD8D7D3D"
+        }
+      ]
+    },
+    {
+      "case_id": "AJLTZG8E",
+      "title": "十月工业数据 我把分项拉了一遍",
+      "input_version": "6e688f7ac77d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国装备制造业增加值增长百分之十七点六",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-658D6EC6"
+        }
+      ]
+    },
+    {
+      "case_id": "TB5Z6MWL",
+      "title": "十月规上工业涨四点八 分项我按门类拆了",
+      "input_version": "ebece7be9752",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国规模以上工业增加值同比增长百分之四点八",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-5CB8B7A8"
+        }
+      ]
+    },
+    {
+      "case_id": "JTXR699X",
+      "title": "十月能源生产数据 煤油气电一样一样看",
+      "input_version": "abb1510ba598",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国原煤产量三十八亿吨",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-9759241E"
+        }
+      ]
+    },
+    {
+      "case_id": "YGZ42ATW",
+      "title": "前十月城镇调查失业率平均值五点二",
+      "input_version": "b88519b897b2",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "一到十月份全国城镇调查失业率平均值百分之五点二",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-125BEA40"
+        }
+      ]
+    },
+    {
+      "case_id": "45ZY78BL",
+      "title": "就业数据里我想找青年那一段",
+      "input_version": "fd5460b10b22",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "十月份全国十六到二十四岁青年失业率是百分之十三点二",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 25
+            }
+          ],
+          "snapshot_id": "S-57FC5F69"
+        }
+      ]
+    },
+    {
+      "case_id": "TD77USNA",
+      "title": "二〇二五年科技经费公报 我按分母拆了一遍",
+      "input_version": "99fd0d8699cd",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "投入强度是百分之三点三八",
+          "claim_span": [
+            {
+              "line_id": "L36",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-E2C241B3"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "这份是二〇二五年的",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-E2C241B3"
+        }
+      ]
+    },
+    {
+      "case_id": "PNU2VMAJ",
+      "title": "iPhone 十六的屏幕亮度 我把四种值分开说",
+      "input_version": "aad823b5300b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "iPhone 十六 的最大亮度典型值是一千尼特",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-E0AA5DC8"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "面板是 OLED 全面屏",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-E0AA5DC8"
+        }
+      ]
+    },
+    {
+      "case_id": "JU5H2JQ7",
+      "title": "iPhone 十六的续航三个数 我把前提也说清",
+      "input_version": "4498304b3d10",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "iPhone 十六 的本地视频播放最长二十二小时",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-0B774D23"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "机身是铝金属边框",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-0B774D23"
+        }
+      ]
+    },
+    {
+      "case_id": "YLTHYYZW",
+      "title": "锐龙九 9950X 的规格我过一遍",
+      "input_version": "60fa82eadf05",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "锐龙九 9950X 的加速频率最高五点七吉赫兹",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-BA269DC6"
+        }
+      ]
+    },
+    {
+      "case_id": "BZ42RSLA",
+      "title": "上一台机器那颗 9900X 我报个数",
+      "input_version": "ca2dc3ce0406",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "锐龙九 9900X 的加速频率最高五点六吉赫兹",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-D06F00EC"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "它和 9950X 是同一代的",
+          "claim_span": [
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-D06F00EC"
+        }
+      ]
+    },
+    {
+      "case_id": "U6N6GF49",
+      "title": "Python 三点一四 的新东西我按 PEP 数一遍",
+      "input_version": "1196eb1ae31d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "Python 三点一四 在二〇二五年十月七日发布",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-F7E40D43"
+        }
+      ]
+    },
+    {
+      "case_id": "4UU54VS7",
+      "title": "神舟二十三和二十四 两个乘组的安排说清",
+      "input_version": "8ce08f67f7ac",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "神舟二十三号乘组中的三名航天员都将继续在轨驻留",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-EF51D40C"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "二十四号的任务是轮换",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-EF51D40C"
+        }
+      ]
+    }
+  ]
+}

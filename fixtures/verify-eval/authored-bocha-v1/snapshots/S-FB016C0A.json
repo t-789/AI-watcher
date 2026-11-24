@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-FB016C0A",
+  "query_id": "b5-dev/Q-07",
+  "provider": "bocha",
+  "query": "MacBook Air M4 重量随配置和制造工艺变化 官方说明",
+  "clean_query": "MacBook Air M4 重量随配置和制造工艺变化 官方说明",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:53:51Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://m.blog.csdn.net/m0_55791341/article/details/123110297",
+      "title": "macbook air重量 macbook air配置",
+      "snippet": "Macbook Air重量分为两个版本,其中11英寸的重量为1.08 千克,13英寸的重量为1.35 千克。\n MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。",
+      "summary": "Macbook Air重量分为两个版本,其中11英寸的重量为1.08 千克,13英寸的重量为1.35 千克。\n MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。MacBook Air 配备全尺寸键盘,让输入顺畅自然、舒适怡人。由于采用背光键盘, 即使最暗淡的光线下,仍可以轻松自如地输入。\n mac book air更多使用感受和评价: http://www.adiannao.cn/2\n MacBook Air将更快的处理器、更强劲的图形处理器和内存控制器集成于一枚芯片,成就了非凡的性能表现。全新Intel HD Graphics 4000 带来快达60% 的图形处理性能,使在畅玩游戏,观看影片以及进行FaceTime 通话时,都能切身感受到。MacBook Air 还支持高达 8GB 的内存,因此可在不影响性能的情况下,运行占用更多内存资源的应用软件。\nMacBook Air能自动找到可用的Wi-Fi 网络,只需点击一下即可联网。因此,无论身在何处,都可以浏览网络、发送电子邮件并打印文档。通过Bluetooth 技术,还可将MacBook Air 扬声器和耳机等支持 Bluetooth 的设备连接起来。即使没有各种连接线,也能保持畅通连接。",
+      "date_published": "2022-02-24T22:01:01+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/880827901_122094388",
+      "title": "M4 MacBook Air深度评测:从M1 Pro MacBook Pro到M4 MacBook Air的全面对比,适合谁买?",
+      "snippet": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,1",
+      "summary": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,16寸的重量开始成为一个负担。终于,搭载M4芯片的MacBook Air正式发布,配备了16GB内存,似乎是时候给自己减负了。小雷决定把M1 Pro MacBook Pro换成M4 MacBook Air,下面来看看这次“消费降级”是否值得。 从设计角度看,M4 MacBook Air与M1 Pro MacBook Pro在外观上没有太大差距,但减重效果十分明显。从重达2.1公斤的MacBook Pro 16换成1.24公斤的MacBook Air 13,整个手感都轻松了许多。无论是手握还是在包里,MacBook Air 13都给人一种轻若无物的感觉。即便是平时对Mac持有偏见的同事,也对Air的轻便表现赞不绝口。与iPad Pro配合使用的方案相比,MacBook Air甚至更轻,这让小雷在出差时有了更多的灵活性。 值得注意的是,虽然在Windows阵营中有不少同价位却更轻的电脑,比如Dell XPS 13和ThinkPad X1 Carbon,但同样配置下,MacBook Air的价格(约14000元)却显得更具性价比。这种减轻重量和提高便携性的设计,无疑是当今职场人群的福音。 接下来,性能方面的变化也值得探讨。小雷的M1 Pro MacBook Pro配置了10核处理器,并拥有强大的图形性能。新买的M4 MacBook Air虽然也搭载了10核处理器,但其GPU核心数量有所降低,表现上有所妥协。根据GeekBench的测试结果,尽管CPU方面M4的表现并不比M1 Pro更弱,但在图形处理中,M1 Pro依然占据上风。尤其在处理图形密集型任务时,M4的性能限制仍然比较明显。",
+      "date_published": "2025-04-07T16:36:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/m0_55791341/article/details/123110297",
+      "title": "macbook air重量 macbook air配置_macbookair ipad air重量-CSDN博客",
+      "snippet": "最新推荐文章于 2025-01-09 16:46:43 发布 版权 MacBookAir拥有11英寸和13英寸两种版本,重量分别为1.08千克和1.35千克,采用一体化铝制机身设计,轻薄便携。配备",
+      "summary": "最新推荐文章于 2025-01-09 16:46:43 发布 版权 MacBookAir拥有11英寸和13英寸两种版本,重量分别为1.08千克和1.35千克,采用一体化铝制机身设计,轻薄便携。配备全尺寸背光键盘,提供出色的输入体验。搭载集成处理器和图形处理器,性能提升显著,尤其在图形处理上提升60%,支持最高8GB内存。具备快速连接Wi-Fi和Bluetooth技术,实现无缝无线连接。 摘要由CSDN通过智能技术生成 Macbook Air重量分为两个版本,其中11英寸的重量为1.08 千克,13英寸的重量为1.35 千克。 MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。MacBook Air 配备全尺寸键盘,让输入顺畅自然、舒适怡人。由于采用背光键盘, 即使最暗淡的光线下,仍可以轻松自如地输入。 mac book air更多使用感受和评价: http://www.adiannao.cn/2 MacBook Air将更快的处理器、更强劲的图形处理器和内存控制器集成于一枚芯片,成就了非凡的性能表现。全新Intel HD Graphics 4000 带来快达60% 的图形处理性能,使在畅玩游戏,观看影片以及进行FaceTime 通话时,都能切身感受到。MacBook Air 还支持高达 8GB 的内存,因此可在不影响性能的情况下,运行占用更多内存资源的应用软件。 MacBook Air能自动找到可用的Wi-Fi 网络,只需点击一下即可联网。因此,无论身在何处,都可以浏览网络、发送电子邮件并打印文档。通过Bluetooth 技术,还可将MacBook Air 扬声器和耳机等支持 Bluetooth 的设备连接起来。即使没有各种连接线,也能保持畅通连接。 点赞 踩 收藏 觉得还不错? 一键收藏 评论 举报 举报 qq_57530218",
+      "date_published": "2022-02-24T14:01:01+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://www.huiqibaike.com/showinfo-25-42093-0.html",
+      "title": "macbook air重量_惠企百科",
+      "snippet": "品牌型号:MacBook air;系统:Mac OS X Lion; 1、macbook air有两个版本,11英寸的重量为1.08千克,13英寸的重量为1.35千克; 2、macbook air是由",
+      "summary": "品牌型号:MacBook air;系统:Mac OS X Lion; 1、macbook air有两个版本,11英寸的重量为1.08千克,13英寸的重量为1.35千克; 2、macbook air是由一整块铝板经过激光雕刻而成型,配备了全尺寸键盘。 本文采摘于网络,不代表本站立场,转载联系作者并注明出处: https://www.huiqibaike.com /showinfo-25-42093-0.html",
+      "date_published": "2021-05-04T13:55:45+08:00",
+      "site_name": "惠企百科网"
+    },
+    {
+      "index": 5,
+      "url": "https://www.digitaltrends.com/computing/m4-macbook-launched/",
+      "title": "The new M4 MacBook Pro has these 7 major changes  Digital Trends",
+      "snippet": "Search Save Caleb Denison / Digital Trends Apple has officially announced the M4 MacBook Pro in both",
+      "summary": "Search Save Caleb Denison / Digital Trends Apple has officially announced the M4 MacBook Pro in both 14-inch and 16-inch screen sizes. In addition to the base M4 model, they also come in M4 Pro and M4 Max configurations in both sizes. But let’s be real: the M3 MacBook Pro was already a fantastic laptop. Is it really worth upgrading to the new model? I won’t know for sure until I’ve tested them myself, but here are the six major changes you need to know about when it comes to the next generation of MacBook Pros. Recommended Videos MacBook Pro M4 (14-inch) MacBook Pro M4 (16-inch) Dimensions 12.31 x 8.71 x 0.61 inches 14.01 x 9.77 x 0.66 inches Weight 3.4 pounds (M4) 3.5 pounds (M4 Pro) 3.6 pounds (M4 Max) 4.7 pounds Display 14.2-inch 3024 x 1964 120Hz mini-LED (1000 nits SDR, 1600 nits HDR)",
+      "date_published": "2024-10-30T18:13:25+08:00",
+      "site_name": "CNET"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/880796763_122001006",
+      "title": "MacBook Air M4评测:轻盈升级是否值得体验?_Pro_性能_消费者",
+      "snippet": "2025-04-07 16:11 在2025年的科技浪潮中,苹果终于推出了搭载M4芯片的MacBook Air,让许多想要轻便出行的创作者们心动不已。然而,面对M4的性能升级与M1 Pro的沉重基",
+      "summary": "2025-04-07 16:11 在2025年的科技浪潮中,苹果终于推出了搭载M4芯片的MacBook Air,让许多想要轻便出行的创作者们心动不已。然而,面对M4的性能升级与M1 Pro的沉重基因,消费者们不禁要问:这次的“消费降级”,究竟值不值得? 一、设计与轻量级魅力的完美结合 当我们把M1 Pro的16英寸悄然换成M4 MacBook Air的13英寸时,首先映入眼帘的便是那一份触目惊心的轻量感。虽然机身上的数字只差了不到900克,但那份实际上的改变却如同放下了心中的千斤重担。想象一下,曾经那个为背负2.1公斤重的笔记本而感到苦恼的你,如今轻松拿在手中,放进包里,甚至随手一放便成了众人瞩目的焦点,真是让人感慨不已。 不仅如此,MacBook Air的厚度比起之前的MacBook Pro也显得更为纤薄,让你轻松在任何包包中找到容身之所。即便在职场的电脑中,能够让你拥有如此卓越的携带体验,简直是一次消费体验的完美提升。试想一下,出差路上那些等车、排队的场景,谁不爱这样的轻松呢? 二、性能的退步?还是潜力的再生? 当然,轻盈的背后并不只有赞美,关于产品性能的变化也成为了许多人热议的话题。虽然M4的轻便绝对是一种“降级”的吸引力,但在性能对比中我们不难发现,与M1 Pro相比,它确实缺少了图形性能的优势。在这方面的测试中,无论Photoshop的照片导出,还是大型游戏的画面推送,M4的表现无疑逊色不少。 例如,在处理大量RAW文件时,M1 Pro在效率上的提升几乎是M4的一半。这样的差距对于创作者们而言,确实带来了一定的困扰,尤其在对性能要求较为严苛的领域尤为明显。此时,经常随意切换工作任务的你或许会发现,有些所谓“降级”,反而给日常工作带来了不必要的阻碍。 三、AI的未来潜力,值得期待 不过,M4芯片也并非一无是处。它在AI处理力方面的表现令人刮目相看,在GeekBe",
+      "date_published": "2025-04-07T16:11:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 7,
+      "url": "http://wenwen.sogou.com/z/q155701608.htm",
+      "title": "MacBook Air 相关尺寸",
+      "snippet": "那位 能提供一下 MacBook Air 相关尺寸,包括 机身 屏幕的长宽高等。 外形尺寸:324×227×4-19.4mm 重量:1360g 屏幕尺寸:13.3英寸 这个4-19.4mm是指最薄4m",
+      "summary": "那位 能提供一下 MacBook Air 相关尺寸,包括 机身 屏幕的长宽高等。 外形尺寸:324×227×4-19.4mm 重量:1360g 屏幕尺寸:13.3英寸 这个4-19.4mm是指最薄4mm---最厚19.4mm http://apple.com.cn/macbookair/design.html 参考苹果官网对于此机型的介绍",
+      "date_published": "2009-09-18T06:24:45+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 8,
+      "url": "https://support.apple.com/zh-mo/112580",
+      "title": "MacBook Air (11-inch, Late 2010) - Technical Specifications - Apple 支援 (澳門)",
+      "snippet": "MacBook Air (11-inch, Late 2010) - Technical Specifications Size and weight Height: 0.11-0.68 inch (",
+      "summary": "MacBook Air (11-inch, Late 2010) - Technical Specifications Size and weight Height: 0.11-0.68 inch (0.3-1.7 cm) Width: 11.8 inches (29.95 cm) Depth: 7.56 inches (19.2 cm) Weight: 2.3 pounds (1.06 kg) 1 Processor and memory 1.4GHz Intel Core 2 Duo processor with 3MB on-chip shared L2 cache; or optional 1.6GHz Intel Core 2 Duo processor with 3MB shared L2 cache 800MHz frontside bus 2GB of 1066MHz DDR3 SDRAM onboard (4GB maximum) Storage 2 Flash Storage 64GB Flash Storage 128GB Environmental Status Report MacBook Air is designed with the following features to reduce its environmental impact: Highly recyclable aluminum enclosure Mercury-free LED-backlit display Arsenic-free glass BFR-free PVC-free 6 Meets ENERGY STAR requirements Rated EPEAT Gold 7 Acoustic Performance DECLARED NOISE EMISSIONS",
+      "date_published": "2023-06-06T19:59:03+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 9,
+      "url": "http://wenwen.sogou.com/z/q740608559.htm",
+      "title": "mac air 和pro重量差别大么? - 搜狗问问",
+      "snippet": "很大 你在淘宝上去看一哈!规格上有重量 硬件区别什么意思,只是两个不同的系列而已,一个是轻便系列的,一个不是轻便系列的,看你自己的需求,希望带的跑方便的就轻便系列的,没那个需要就pro系列的啊",
+      "summary": "很大 你在淘宝上去看一哈!规格上有重量 硬件区别什么意思,只是两个不同的系列而已,一个是轻便系列的,一个不是轻便系列的,看你自己的需求,希望带的跑方便的就轻便系列的,没那个需要就pro系列的啊",
+      "date_published": "2016-10-25T07:24:05+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 10,
+      "url": "https://www.jd.com/hprm/670956875204dd40df6.html?extAttrValue=expand%5Fname%2C@&electedExtAttrSet=&sort_type=sort_winsdate_desc",
+      "title": "macbook新款 - 京东",
+      "snippet": "包装配件 内存容量 标签 成色 屏幕特性 接口支持 处理器(CPU) 整机性能释放 便利功能 能效等级 硬盘容量 【官方质检】苹果(Apple)Macbook Pro/Air新款M1二手苹果笔记本电脑",
+      "summary": "包装配件 内存容量 标签 成色 屏幕特性 接口支持 处理器(CPU) 整机性能释放 便利功能 能效等级 硬盘容量 【官方质检】苹果(Apple)Macbook Pro/Air新款M1二手苹果笔记本电脑超轻薄 设计 95新19款912灰932银i9九代16G/512 20000+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 深空黑色 M4 Pro 14+20 核24GB+512GB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 深空黑色 M4 Max 14+32 核36GB+1TB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 银色 M4 Pro 14+20 核24GB+512GB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 银色 M4 Pro 14+20 核48GB+512GB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 银色 M4 Max 14+32 核36GB+1TB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 银色 M4 Max 16+40 核48GB+1TB 官方标配 0+ 条评论 Apple/苹果 MacBook Pro 16 英寸【江苏国补】 M4 Pro / M4 Max 新款笔记本电脑 深空黑色 M4 Pro 14+20 核",
+      "date_published": "2025-01-21T10:13:25+08:00",
+      "site_name": "京东"
+    },
+    {
+      "index": 11,
+      "url": "https://support.apple.com/kb/SP8",
+      "title": "MacBook Air - Technical Specifications",
+      "snippet": "Size and weight\nHeight : 0.16-0.76 inch (0.4-1.94 cm)\nWidth : 12.8 inches (32.5 cm)\nDepth : 8.94 inc",
+      "summary": "Size and weight\nHeight : 0.16-0.76 inch (0.4-1.94 cm)\nWidth : 12.8 inches (32.5 cm)\nDepth : 8.94 inches (22.7 cm)\nWeight : 3.0 pounds (1.36 kg) 1\nProcessor and memory\nIntel Core 2 Duo processor with 4MB on-chip shared L2 cache running at full processor speed:\nStandard 1.6 GHz\nOptional 1.8 GHz\n800MHz frontside bus\n2GB of 667MHz DDR2 SDRAM onboard\nStorage\n80GB 4200-rpm Parallel ATA hard disk drive 2\nOptional 64GB solid-state drive 2\nOptional external USB MacBook Air SuperDrive\nEnvironmental status report\nMacBook Air embodies Apple’s continuing environmental progress. It consumes the least amount of power of any Mac and is also designed with the following features to reduce environmental impact:\nHighly recyclable aluminum enclosure\nMercury-free LCD display with arsenic-free glass\nPVC-free int",
+      "date_published": "2021-04-01T08:00:00+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 12,
+      "url": "https://m.douyin.com/share/note/7446960388253519145",
+      "title": "苹果 M4 MacBook Air 消息",
+      "snippet": "与M2和M3设计相同,未预期有重大变化 存带宽(120GB/s) M4芯片,具有两个额外的效率核心和更高的内 预计发布 2025年春季 可能的AI增强功能和更长的电池寿命 主题 芯片 新功能 苹果M4",
+      "summary": "与M2和M3设计相同,未预期有重大变化 存带宽(120GB/s) M4芯片,具有两个额外的效率核心和更高的内 预计发布 2025年春季 可能的AI增强功能和更长的电池寿命 主题 芯片 新功能 苹果M4MacBook Air信息 设计 价格 详细信息 预计与M3MacBook Air相似",
+      "date_published": "2024-12-28T17:23:58+08:00",
+      "site_name": "抖音"
+    },
+    {
+      "index": 13,
+      "url": "https://www.doc88.com/p-3701642412218.html",
+      "title": "macbook拆机报告 - 道客巴巴",
+      "snippet": "本帖最后由 wenmingai 于2009-8-29 13: 53 编辑 苹果公布: “新的 MacBook 包装与上一代相比, 缩小了 41%” 并且是由回收材料制成, 的确小了。 他们说, 更小的",
+      "summary": "本帖最后由 wenmingai 于2009-8-29 13: 53 编辑 苹果公布: “新的 MacBook 包装与上一代相比, 缩小了 41%” 并且是由回收材料制成, 的确小了。 他们说, 更小的包装意味着, 运输相同数量产品的飞机数量也减少了。 从顶部看, 它很像一台 MacBook Air, 不过它比 Air 最厚的部分还要厚 25%左右, 几乎是最薄部分的 6 倍。 不过公平地说, 它比上代产品薄了 12%左右(0. 95 英寸对 1. 08 英寸) , 而且轻了 10%(4. 5磅对 5 磅) 。",
+      "date_published": "2013-09-03T03:42:09+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4-M4-SoC.977424.0.html",
+      "title": "Apple MacBook Air 15 M4 评测--无风扇 M4 SoC 领先竞争对手多年 - Notebookcheck CN",
+      "snippet": "Apple\nMacBook\n的外壳设计没有任何改变,其\n11.5\n毫米的纤薄设计依然令人印象深刻。铝合金一体成型机身的质量依然很好,但\nAir\n15\n1.52\n千克的重量也不轻。可选颜色有所变化,太空",
+      "summary": "Apple\nMacBook\n的外壳设计没有任何改变,其\n11.5\n毫米的纤薄设计依然令人印象深刻。铝合金一体成型机身的质量依然很好,但\nAir\n15\n1.52\n千克的重量也不轻。可选颜色有所变化,太空灰被取消,取而代之的是天蓝色。\n我们对其制造质量和稳定性仍然没有什么可抱怨的,但其连接情况仍然仅限于\nMagSafe\n和\n2x\nUSB-C。不过值得庆幸的是,这些连接现在都支持\nThunderbolt\n4,M4\nSoC\n除了内部面板外,还可以控制两个外部显示器。维护选项不可用。\nMac\n的\nWi-Fi\n模块仍然支持包括蓝牙\n5.3\n在内的\nWi-Fi\n6E,在我们使用华硕参考路由器进行的测试中,其传输速率非常稳定。网络摄像头有了重大升级,现在安装了一个\n1200\n万像素的传感器,除了图像跟踪(Center\nStage)外,还支持桌面视图。",
+      "date_published": "2025-03-12T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4-Series.1052138.0.html",
+      "title": "Apple MacBook Air 13 M4 Series - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4\nSeriesProcessor:\nApple\nM4\nM4\n10-CoreGraphics\nAdapter:\nApple\nM4\n10-Core\nGPU,\n",
+      "summary": "Apple\nMacBook\nAir\n13\nM4\nSeriesProcessor:\nApple\nM4\nM4\n10-CoreGraphics\nAdapter:\nApple\nM4\n10-Core\nGPU,\nApple\nM4\n8-Core\nGPUDisplay:\n13.60\ninchWeight:\n1.225kg,\n1.24kgPrice:\n1039\neuroAverage\nScore:\n90.76%\n-\nvery\ngoodAverage\nof\n40\nscores\n(from\n87\nreviews)price:\n91%,\nperformance:\n89%,\nfeatures:\n77%,\ndisplay:\n82%,\nmobility:\n86%,\nworkmanship:\n87%,\nergonomy:\n94%,\nemissions:\n95%\nApple\nMacBook\nAir\n13\nM4SpecificationsNotebook:\nApple\nMacBook\nAir\n13\nM4Processor:\nApple\nM4\nM4\n10-CoreGraphics\nAdapter:\nApple\nM4\n10-Core\nGPUDisplay:\n13.60\ninch,\n20:13,\n2560\nx\n1664\npixelsWeight:\n1.24kgLinks:\nApple\nhomepagePrice\ncomparison\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n81\nreviews)\nReviews\nSteve\nJobs\nwas\nRIGHT\n-\n$750\nM4\nMacBook\nAir\nReview..Source:\nMax\nTech\nSingle\nReview,\nonline\navailable,\nLong,\nDate:",
+      "date_published": "2025-07-05T17:21:09+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/JSIALCVO051100B9.html",
+      "title": "M4 MacBook Air适合谁买?用了一阵子后我有了答案|gpu|处理器|fps|电池容量|macbook air_网易订阅",
+      "snippet": "2021年,小雷把2018年款MacBook Pro升级成了16英寸的M1 Pro MacBook Pro,开启了带着两公斤笔记本出差写稿修图的日子。在不考虑重量的情况下,16寸屏幕的体验确实相当惊艳",
+      "summary": "2021年,小雷把2018年款MacBook Pro升级成了16英寸的M1 Pro MacBook Pro,开启了带着两公斤笔记本出差写稿修图的日子。在不考虑重量的情况下,16寸屏幕的体验确实相当惊艳。但随着这几年出差频率的提高,16寸MacBook Pro的重量确实有些难以接受,将其换掉的想法也逐渐成形。终于,搭载M4芯片的MacBook Air正式发布,为了给未来苹果AI铺路,苹果「大发慈悲」给MacBook Air标配了16GB内存,四舍五入我「薅」了苹果1500块的黄金内存。为了给出差时的自己「减负」,小雷决定给自己来一次「消费降级」,从M1 Pro MacBook Pro 16换成了M4 MacBook Air 13。图片来源:雷科技那么这场「消费降级」的体验,究竟值不值得呢?设计差距不大,减重效果极为明显尽管账面上只差了不到900克,但从2.1公斤的MacBook Pro 16换成1.24公斤的MacBook Air 13,减负效果极为显著:无论拿在手里还是放在包里,MacBook Air 13都算得上是「轻若无物」,甚至连平时对Mac嗤之以鼻的同事,都对MacBook Air 13的重量赞赏有加。要知道因为MacBook Pro 16实在太重,在很长一段时间里小雷出差时只愿意带iPad Pro,但就算是iPad Pro搭配妙控键盘,整套组合的重量也超过了1.3公斤;而MacBook Air甚至比iPad Pro带键盘还要轻,体验极佳。图片来源:雷科技当然,在Windows阵营里,与MacBook Air 13定位相同但重量更轻的电脑也有不少,比如小雷改用Mac之前的首选——Dell XPS 13,其最新款就只有1.18公斤重;2025年款的ThinkPad X1 Carbon更是只有986克。但同样是32GB+1TB的配置,无论XPS 13还是X1C,售价都",
+      "date_published": "2025-04-07T16:36:00+08:00",
+      "site_name": "网易"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://m.blog.csdn.net/m0_55791341/article/details/123110297",
+      "title": "macbook air重量 macbook air配置",
+      "snippet": "Macbook Air重量分为两个版本,其中11英寸的重量为1.08 千克,13英寸的重量为1.35 千克。 MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。MacBook Air 配备全尺寸键盘,让输入顺畅自然、舒适怡人。由于采用背光键盘, 即使最暗淡的光线下,仍可以轻松自如地输入。 mac book air更多使用感受和评价: http://www.adiannao.cn/2 MacBook Air将更快的处理器、更强劲的图形处理器和内存控制器集成于一枚芯片,成就了非凡的性能表现。全新Intel HD Graphics 4000 带来快达60% 的图形处理性能,使在畅玩游戏,观看影片以及进行FaceTime 通话时,都能切身感受到。MacBook Air 还支持高达 8GB 的内存,因此可在不影响性能的情况下,运行占用更多内存资源的应用软件。 MacBook Air能自动找到可用的Wi-Fi 网络,只需点击一下即可联网。因此,无论身在何处,都可以浏览网络、发送电子邮件并打印文档。通过Bluetooth 技术,还可将MacBook Air 扬声器和耳机等支持 Bluetooth 的设备连接起来。即使没有各种连接线,也能保持畅通连接。",
+      "summary": null,
+      "date": "2022-02-24",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/880827901_122094388",
+      "title": "M4 MacBook Air深度评测:从M1 Pro MacBook Pro到M4 MacBook Air的全面对比,适合谁买?",
+      "snippet": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,16寸的重量开始成为一个负担。终于,搭载M4芯片的MacBook Air正式发布,配备了16GB内存,似乎是时候给自己减负了。小雷决定把M1 Pro MacBook Pro换成M4 MacBook Air,下面来看看这次“消费降级”是否值得。 从设计角度看,M4 MacBook Air与M1 Pro MacBook Pro在外观上没有太大差距,但减重效果十分明显。从重达2.1公斤的MacBook Pro 16换成1.24公斤的MacBook Air 13,整个手感都轻松了许多。无论是手握还是在包里,MacBook Air 13都给人一种轻若无物的感觉。即便是平时对Mac持有偏见的同事,也对Air的轻便表现赞不绝口。与iPad Pro配合使用的方案相比,MacBook Air甚至更轻,这让小雷在出差时有了更多的灵活性。 值得注意的是,虽然在Windows阵营中有不少同价位却更轻的电脑,比如Dell XPS 13和ThinkPad X1 Carbon,但同样配置下,MacBook Air的价格(约14000元)却显得更具性价比。这种减轻重量和提高便携性的设计,无疑是当今职场人群的福音。 接下",
+      "summary": null,
+      "date": "2025-04-07",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/m0_55791341/article/details/123110297",
+      "title": "macbook air重量 macbook air配置_macbookair ipad air重量-CSDN博客",
+      "snippet": "最新推荐文章于 2025-01-09 16:46:43 发布 版权 MacBookAir拥有11英寸和13英寸两种版本,重量分别为1.08千克和1.35千克,采用一体化铝制机身设计,轻薄便携。配备全尺寸背光键盘,提供出色的输入体验。搭载集成处理器和图形处理器,性能提升显著,尤其在图形处理上提升60%,支持最高8GB内存。具备快速连接Wi-Fi和Bluetooth技术,实现无缝无线连接。 摘要由CSDN通过智能技术生成 Macbook Air重量分为两个版本,其中11英寸的重量为1.08 千克,13英寸的重量为1.35 千克。 MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。MacBook Air 配备全尺寸键盘,让输入顺畅自然、舒适怡人。由于采用背光键盘, 即使最暗淡的光线下,仍可以轻松自如地输入。 mac book air更多使用感受和评价: http://www.adiannao.cn/2 MacBook Air将更快的处理器、更强劲的图形处理器和内存控制器集成于一枚芯片,成就了非凡的性能表现。全新Intel HD Graphics 4000 带来快达60% 的图形处理性能,使在畅玩游戏,观看影片以及进行FaceTime 通话时,都能切身感受到。MacBook Air 还支持高达 8GB 的内存,因此可在不影响性能的情况下,运行占用更",
+      "summary": null,
+      "date": "2022-02-24",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.huiqibaike.com/showinfo-25-42093-0.html",
+      "title": "macbook air重量_惠企百科",
+      "snippet": "品牌型号:MacBook air;系统:Mac OS X Lion; 1、macbook air有两个版本,11英寸的重量为1.08千克,13英寸的重量为1.35千克; 2、macbook air是由一整块铝板经过激光雕刻而成型,配备了全尺寸键盘。 本文采摘于网络,不代表本站立场,转载联系作者并注明出处: https://www.huiqibaike.com /showinfo-25-42093-0.html",
+      "summary": null,
+      "date": "2021-05-04",
+      "site": "huiqibaike.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.digitaltrends.com/computing/m4-macbook-launched/",
+      "title": "The new M4 MacBook Pro has these 7 major changes Digital Trends",
+      "snippet": "Search Save Caleb Denison / Digital Trends Apple has officially announced the M4 MacBook Pro in both 14-inch and 16-inch screen sizes. In addition to the base M4 model, they also come in M4 Pro and M4 Max configurations in both sizes. But let’s be real: the M3 MacBook Pro was already a fantastic laptop. Is it really worth upgrading to the new model? I won’t know for sure until I’ve tested them myself, but here are the six major changes you need to know about when it comes to the next generation of MacBook Pros. Recommended Videos MacBook Pro M4 (14-inch) MacBook Pro M4 (16-inch) Dimensions 12.",
+      "summary": null,
+      "date": "2024-10-30",
+      "site": "digitaltrends.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/880796763_122001006",
+      "title": "MacBook Air M4评测:轻盈升级是否值得体验?_Pro_性能_消费者",
+      "snippet": "2025-04-07 16:11 在2025年的科技浪潮中,苹果终于推出了搭载M4芯片的MacBook Air,让许多想要轻便出行的创作者们心动不已。然而,面对M4的性能升级与M1 Pro的沉重基因,消费者们不禁要问:这次的“消费降级”,究竟值不值得? 一、设计与轻量级魅力的完美结合 当我们把M1 Pro的16英寸悄然换成M4 MacBook Air的13英寸时,首先映入眼帘的便是那一份触目惊心的轻量感。虽然机身上的数字只差了不到900克,但那份实际上的改变却如同放下了心中的千斤重担。想象一下,曾经那个为背负2.1公斤重的笔记本而感到苦恼的你,如今轻松拿在手中,放进包里,甚至随手一放便成了众人瞩目的焦点,真是让人感慨不已。 不仅如此,MacBook Air的厚度比起之前的MacBook Pro也显得更为纤薄,让你轻松在任何包包中找到容身之所。即便在职场的电脑中,能够让你拥有如此卓越的携带体验,简直是一次消费体验的完美提升。试想一下,出差路上那些等车、排队的场景,谁不爱这样的轻松呢? 二、性能的退步?还是潜力的再生? 当然,轻盈的背后并不只有赞美,关于产品性能的变化也成为了许多人热议的话题。虽然M4的轻便绝对是一种“降级”的吸引力,但在性能对比中我们不难发现,与M1 Pro相比,它确实缺少了图形性能的优势。在这方面的测试中,无论Photoshop的照片导出,还是大型游戏的画面推送",
+      "summary": null,
+      "date": "2025-04-07",
+      "site": "sohu.com"
+    },
+    {
+      "index": 7,
+      "url": "http://wenwen.sogou.com/z/q155701608.htm",
+      "title": "MacBook Air 相关尺寸",
+      "snippet": "那位 能提供一下 MacBook Air 相关尺寸,包括 机身 屏幕的长宽高等。 外形尺寸:324×227×4-19.4mm 重量:1360g 屏幕尺寸:13.3英寸 这个4-19.4mm是指最薄4mm---最厚19.4mm http://apple.com.cn/macbookair/design.html 参考苹果官网对于此机型的介绍",
+      "summary": null,
+      "date": "2009-09-18",
+      "site": "sogou.com"
+    },
+    {
+      "index": 8,
+      "url": "https://support.apple.com/zh-mo/112580",
+      "title": "MacBook Air (11-inch, Late 2010) - Technical Specifications - Apple 支援 (澳門)",
+      "snippet": "MacBook Air (11-inch, Late 2010) - Technical Specifications Size and weight Height: 0.11-0.68 inch (0.3-1.7 cm) Width: 11.8 inches (29.95 cm) Depth: 7.56 inches (19.2 cm) Weight: 2.3 pounds (1.06 kg) 1 Processor and memory 1.4GHz Intel Core 2 Duo processor with 3MB on-chip shared L2 cache; or optional 1.6GHz Intel Core 2 Duo processor with 3MB shared L2 cache 800MHz frontside bus 2GB of 1066MHz DDR3 SDRAM onboard (4GB maximum) Storage 2 Flash Storage 64GB Flash Storage 128GB Environmental Status Report MacBook Air is designed with the following features to reduce its environmental impact: High",
+      "summary": null,
+      "date": "2023-06-06",
+      "site": "apple.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "http://wenwen.sogou.com/z/q740608559.htm",
+      "title": "mac air 和pro重量差别大么? - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.jd.com/hprm/670956875204dd40df6.html?extAttrValue=expand%5Fname%2C@&electedExtAttrSet=&sort_type=sort_winsdate_desc",
+      "title": "macbook新款 - 京东",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://support.apple.com/kb/SP8",
+      "title": "MacBook Air - Technical Specifications",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.douyin.com/share/note/7446960388253519145",
+      "title": "苹果 M4 MacBook Air 消息",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.doc88.com/p-3701642412218.html",
+      "title": "macbook拆机报告 - 道客巴巴",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4-M4-SoC.977424.0.html",
+      "title": "Apple MacBook Air 15 M4 评测--无风扇 M4 SoC 领先竞争对手多年 - Notebookcheck CN",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4-Series.1052138.0.html",
+      "title": "Apple MacBook Air 13 M4 Series - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/JSIALCVO051100B9.html",
+      "title": "M4 MacBook Air适合谁买?用了一阵子后我有了答案|gpu|处理器|fps|电池容量|macbook air_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3755d95ef6a2a76de0958638b227ce0c5fbcf0964fafc6af9be62c3077788dde",
+    "candidates": "fec99a8d23ae355f3618ee77508853db971c1092167f2c454872e69e6b68b081",
+    "file": "d2bff099bc94ba9a0a6a0285fa9abf4db1ab9da4629cef01578fc46f804b9bb1"
+  }
+}

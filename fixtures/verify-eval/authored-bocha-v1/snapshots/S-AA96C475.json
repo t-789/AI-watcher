@@ -1,0 +1,314 @@
+{
+  "snapshot_id": "S-AA96C475",
+  "query_id": "Q-02b",
+  "provider": "bocha",
+  "query": "SI second definition caesium 133 hyperfine transition frequency",
+  "clean_query": "SI second definition caesium 133 hyperfine transition frequency",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T05:05:50Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://arxiv.org/abs/2503.13278",
+      "title": "[2503.13278] Properties of a definition of the SI second based on several optical transitions – arxiv",
+      "snippet": "Physics > Atomic Physics\narXiv:2503.13278(physics)\n[Submitted on 17 Mar 2025]\nTitle: Properties of a",
+      "summary": "Physics > Atomic Physics\narXiv:2503.13278(physics)\n[Submitted on 17 Mar 2025]\nTitle: Properties of a definition of the SI second based on several optical transitions\nAuthors: Jérôme Lodewyck,Tetsuya Ido\nAbstract: The current definition of the SI second based on the Cs ground state hyperfine transition is expected to be replaced by a new definition based on optical frequency standards in the next decade. Several options are currently under consideration for the new definition, including a definition based on the weighted geometric mean of several transitions. In this paper, we review several properties of this option, and most notably introduce a quantitative method to set the weights of transitions, and a graphical representation of the unit that make the distinction between the defin",
+      "date_published": "2025-03-17T00:00:00+08:00",
+      "site_name": "arXiv"
+    },
+    {
+      "index": 2,
+      "url": "https://en.wikipedia.org/wiki/Second",
+      "title": "Second - Wikipedia",
+      "snippet": "This article is about the unit of clock time. For other uses, see Second (disambiguation) . second A",
+      "summary": "This article is about the unit of clock time. For other uses, see Second (disambiguation) . second A pendulum-governed escapement of a clock, ticking every second General information Unit system SI Unit of time Symbol s The second (symbol: s ) is a unit of time derived from the division of the day first into 24 hours , then to 60 minutes and finally to 60 seconds each (24 × 60 × 60 = 86400). The current and formal definition in the International System of Units (SI) is more precise: The second [...] is defined by taking the fixed numerical value of the caesium frequency, Δ ν Cs , the unperturbed ground-state hyperfine transition frequency of the caesium 133 atom, to be 9 192 631 770 when expressed in the unit Hz , which is equal to s −1 . [ 1 ] This current definition was adopted in 1967 w",
+      "date_published": "2025-02-19T18:00:00+08:00",
+      "site_name": "en.wikipedia.org"
+    },
+    {
+      "index": 3,
+      "url": "https://link.springer.com/article/10.1007/s12647-020-00397-y",
+      "title": "Optical Atomic Clocks for Redefining SI Units of Time and Frequency  MAPAN",
+      "snippet": "Abstract Nowadays, most of the standards of measurement are based on fundamental constants, and amon",
+      "summary": "Abstract Nowadays, most of the standards of measurement are based on fundamental constants, and among all, the SI units of time and frequency are realized with the highest precision. The SI unit of ti on the basis of a hyperfine transition of ground state of 133 Cesium atom in the microwave region. Atomic clocks operating at the optical frequencies have potential of providing better accuracy and higher stability than the microwave atomic clocks, and it is expected that SI second will be redefined on the basis of an optical transition. In this article, we focus on different atomic frequency standards operating in the optical domain of the spectrum by interrogating neutral atoms in optical lattice or a single ion within a radiofrequency ion trap. Recent worldwide developments alons. Rev. A,",
+      "date_published": "2020-10-08T10:43:45+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 4,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_6",
+      "title": "Realization of the SI Base Units (S, M, Kilogram)  SpringerLink",
+      "snippet": "Abstract The second is the base unit effectively defined as the duration of 9,192,631,770 periods of",
+      "summary": "Abstract The second is the base unit effectively defined as the duration of 9,192,631,770 periods of the radiation corresponding to the transition between hyperfine levels of the ground state (0 K) of the caesium atom 135 Cs. This is a preview of subscription content, log in via an institution to check access. Access this chapter Log in via an institution Subscribe and save Springer+ Basic €32.70 /Month Get 10 units per month Download Article/Chapter or eBook 1 Unit = 1 Article or 1 Chapter Cancel anytime Subscribe now Buy Now Chapter EUR 29.95 Price includes VAT (China (P.R.)) eBook EUR 149.79 Price includes VAT (China (P.R.)) Softcover Book EUR 179.99 Price excludes VAT (China (P.R.)) Hardcover Book EUR 179.99 Price excludes VAT (China (P.R.)) Tax calculation will be finalised at checkou",
+      "date_published": "2020-06-24T02:57:56+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 5,
+      "url": "https://www.theunitconverter.com/second-to-hour-conversion/",
+      "title": "Second to Hour Conversion - Convert Second to Hour (s to h) - Time Conversion",
+      "snippet": "Second\n:\nThe\nsecond\n(symbol:\ns)\nis\nthe\nbase\nunit\nof\ntime\nin\nthe\nInternational\nSystem\nof\nUnits\n(SI),\n",
+      "summary": "Second\n:\nThe\nsecond\n(symbol:\ns)\nis\nthe\nbase\nunit\nof\ntime\nin\nthe\nInternational\nSystem\nof\nUnits\n(SI),\nit\nis\nalso\nthe\nbase\nunit\nof\ntime\nin\nthe\ncentimeter-gram-second\nsystems.\nThe\nsecond\nhas\nbeen\ndefined\nas\nthe\nduration\nof\n9,192,631,770\nperiods\nof\nthe\nradiation\ncorresponding\nto\nthe\ntransition\nbetween\nthe\ntwo\nhyperfine\nlevels\nof\nthe\nground\nstate\nof\nthe\ncaesium\n133\natom.\nSI\nprefixes\nare\nusually\nused\nfor\nmeasuring\ntime\nless\nthan\na\nsecond,\nsuch\nas\nthe\nmillisecond,\nthe\nmicrosecond\nand\nthe\nnanosecond,\nbut\nfor\nthe\ntime\nmultiples\nof\na\nsecond,\nused\nthe\nnon-SI\nunits\nminutes,\nhours,\ndays,\nyears\nand\nso\non.\nHour\n:\nAn\nhour\n(symbol:\nh\nor\nhr)\nis\na\nmeasurement\nunit\nof\ntime\nwhich\nis\nequal\nto\n60\nminutes,\nor\n3,600\nseconds\nin\nmodern\nusage.\nIt\nis\na\nnon-SI\nunit,\nbut\nis\naccepted\nfor\nuse\nwith\nSI,\nthe\nsymbol\nis\nh.\nIn",
+      "date_published": "2026-05-09T14:26:24+08:00",
+      "site_name": "Unit Converter Online"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sciencedirect.com/topics/engineering/cesium",
+      "title": "Cesium - an overview  ScienceDirect Topics",
+      "snippet": "Radio Frequency Spectrum Management and Time and Frequency Standards Cesium Oscillators Cesium oscil",
+      "summary": "Radio Frequency Spectrum Management and Time and Frequency Standards Cesium Oscillators Cesium oscillators are primary frequency standards since the SI second is defined using the resonance frequency of the cesium atom ( 133 Cs), which is 9 192 631 770 Hz. A properly working cesium oscillator should be close to its nominal frequency without adjustment, and there should be no change in frequency due to aging. Commercially available oscillators use cesium beam technology. Inside a cesium oscillator, 133 Cs atoms are heated to a gas in an oven. Atoms from the gas leave the oven in a high-velocity beam that travels through a vacuum tube toward a pair of magnets. The magnets serve as a gate that allows only atoms of a particular magnetic energy state to pass into a microwave cavity, where they",
+      "date_published": "2019-10-19T01:44:14+08:00",
+      "site_name": "www.sciencedirect.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.doc88.com/p-9039789433064.html",
+      "title": "ieee transactions on instrumentation and measurement, vol im - 道客巴巴",
+      "snippet": "下载积分: 2000 内容提示: 200 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. IM-19, NO. 4, NOVEMB",
+      "summary": "下载积分: 2000 内容提示: 200 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. IM-19, NO. 4, NOVEMBER 1970 Measurement of the Unperturbed Hydrogen Hyperfine Transition Frequency HELMUT HELLWIG, MEMBER, IEEE, ROBERT F. C. VESSOT, MARTIN W. LEVINE, PAUL W. ZITZEWITZ, DAVID W. ALLAN, AND DAVID J. GLAZE Abstracl-The results of a joint experiment aimed primarily at the determination of the frequency of the H1 hyperfine transition (F = 1, mF =O) cf (F = 0, mF 0) is reported. In terms of the frequency of the Cs133 hyperfine tran... 文档格式:PDF | 页数:12 | 浏览次数:65 | 200 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. IM-19, NO. 4, NOVEMBER 1970 Measurement of the Unperturbed Hydrogen Hyperfine Transition Frequency HELMUT HELLWIG, MEMBER, IEEE, ROBERT F. C. VESSOT, MARTIN W. LEVINE, PAUL W.",
+      "date_published": "2016-01-25T21:43:04+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 8,
+      "url": "https://www.hko.gov.hk/en/gts/time/basicterms-TAI.htm",
+      "title": "International Atomic Time (TAI)",
+      "snippet": "In\n1967,\nthe\nThirteenth\nGeneral\nConference\nof\nWeights\nand\nMeasures\nadopted\na\nresolution\nto\nreplace\nt",
+      "summary": "In\n1967,\nthe\nThirteenth\nGeneral\nConference\nof\nWeights\nand\nMeasures\nadopted\na\nresolution\nto\nreplace\nthe\nastronomical\ndefinition\nof\nthe\nsecond\n-\nthe\nsecond\nis\nthe\nduration\nof\n9,192,631,770\ncycles\nof\nradiation\ncorresponding\nto\nthe\ntransition\nbetween\ntwo\nhyperfine\nlevels\nof\nthe\nground\nstate\nof\nCaesium-133\natom.\nThe\nInternational\nAtomic\nTime\n(TAI)\nis\nthe\ninternational\nreference\nscale\nof\natomic\ntime\nbased\non\nthe\nseconds\nas\ndefined\nabove\nin\nthe\nInternational\nSystem\nof\nUnits\n(SI).\nIt\nis\nin\nthe\nform\nof\na\ncontinuous\nscale,\ni.e.\nin\ndays,\nhours,\nminutes\nand\nseconds\nfrom\nthe\norigin\n1958\nJanuary\n1\nd\n0\nh\n0\nmin\n0\ns.\nThe\natomic\ntime\nscale\nis\naccurate\nto\na\nfew\nbillionths\nof\na\nsecond\nas\ncompared\nto\na\nfew\nthousandths\nof\na\nsecond\nper\nday\nin\nUniversal\nTime.",
+      "date_published": "2025-07-12T04:13:12+08:00",
+      "site_name": "GovHK"
+    },
+    {
+      "index": 9,
+      "url": "https://www.researchgate.net/publication/23710680_Magic_Frequencies_for_Cesium_Primary-Frequency_Standard",
+      "title": "(PDF) Magic Frequencies for Cesium Primary-Frequency Standard",
+      "snippet": "Article PDF Available December 2008 Physical Review Letters 101(22):220801 December 2008 101(22):220",
+      "summary": "Article PDF Available December 2008 Physical Review Letters 101(22):220801 December 2008 101(22):220801 Download full-text PDF Download full-text PDF Abstract and Figures We consider microwave hyperfine transitions in the ground state of cesium and rubidium atoms which are presently used as the primary and the secondary frequency standards. The atoms are confined in an optical lattice generated by a circularly polarized laser field. We demonstrate that applying an external magnetic field with appropriately chosen direction may cancel dynamic Stark frequency shift making the frequency of the clock transition insensitive to the strengths of both the laser and the magnetic fields. This can be attained for practically any laser frequency which is sufficiently distant from a resonance. Author c",
+      "date_published": "2008-09-16T05:29:23+08:00",
+      "site_name": "www.researchgate.net"
+    },
+    {
+      "index": 10,
+      "url": "https://cpb.iphy.ac.cn/EN/10.1088/1674-1056/abe375",
+      "title": "Evaluation of second-order Zeeman frequency shift in NTSC-F2",
+      "snippet": "Chin. Phys. B , 2021, Vol. 30( 7 ): 070601 DOI: 10.1088/1674-1056/abe375 Abstract Caesium atomic fou",
+      "summary": "Chin. Phys. B , 2021, Vol. 30( 7 ): 070601 DOI: 10.1088/1674-1056/abe375 Abstract Caesium atomic fountain clock is a primary frequency standard, which realizes the duration of second. Its performance is mostly dominated by the frequency accuracy, and the C-field induced second-order Zeeman frequency shift is the major effect, which limits the accuracy improvement. By applyinrequency) 07.77.Gx (Atomic and molecular beam sources and detectors) 32.10.-f (Properties of atoms) Fund: Project supported by the National Key R&D Program of China (Grant No. 2016YFF0200202), the Maintenance and Reformation Program for the Major Science and Technology Fundamental Devices of the Chinese Academy of Sciences (Grant No. DSS-WXGZ-2020-0005), and the Foundation for Western Young Scholars, China (Grant No. XA",
+      "date_published": "2020-12-02T07:59:50+08:00",
+      "site_name": "cpb.iphy.ac.cn"
+    },
+    {
+      "index": 11,
+      "url": "https://www.docin.com/p-2469786400.html",
+      "title": "Quantum Frequency Standards Chapter7 - 豆丁网",
+      "snippet": "CsatomicclockQuantumFrequencyStandardsCsatomicclocksMagneticstate-selectionCs-beamclockOptically-pum",
+      "summary": "CsatomicclockQuantumFrequencyStandardsCsatomicclocksMagneticstate-selectionCs-beamclockOptically-pumpedCs-beamclockFountainclockDefinition13thGeneralConferenceMeasuresfirstdefinedInternationalSystem(SI)unitatomictimeratherthanEarth.Specifically,9,192,631,770cyclesmicrowavelightabsorbedhyperfinetransitioncesium-133atomsgroundstateundisturbedexternalfields.Amongstallatomicclocks,Csclockhasspecialplace,sincepresentbasedmicrowavetransition13thGeneralConferenceMeasures(CGPM)hasdefined1967[92]192631770periodsradiationcorrespondingtransitionbetweentwohyperfinelevelsgroundstatecaesium133atom.onlystableisotope133Cshasnuclearspinquantumnumber=7/2whichtogethertotalspinelectronshellleadstwohyperfinestateswhichsplit,magneticfield,16components(Fig.7.1).Csclockusessmallestsensitivitymagneticfields,i.e.,b",
+      "date_published": "2020-10-08T09:49:17+08:00",
+      "site_name": "豆丁网"
+    },
+    {
+      "index": 12,
+      "url": "https://wulixb.iphy.ac.cn/article/doi/10.7498/aps.48.840",
+      "title": "127)I2在633nm波段的超精细强谱线及稳频半导体激光器",
+      "snippet": "In\nthis\npaper,\nfive\ngroups\nof\nstronger\nhyperfine\ntransitions\nof\niodine\nmolecule\n(127I2)\nare\nreported",
+      "summary": "In\nthis\npaper,\nfive\ngroups\nof\nstronger\nhyperfine\ntransitions\nof\niodine\nmolecule\n(127I2)\nare\nreported,\nwhich\nare\nto\nour\nknowledge\nfirst\nobserved\nby\nus.\nFrequency\nseparations\nand\nrelative\nintensities\nof\neach\ntransition\nare\ncalculated.\nThe\ncalculated\nresults\nand\nthe\nobserved\nvalues\nmatch\nvery\nwell.\nWith\nthe\ncalculated\nresults,\nwe\nassigned\nthe\nvib-rotational\nbands\nof\neach\ntransition.\nBecause\nthe\nintensities\nof\nthe\nnewly\nobserved\ntransitions\nare\nhundreds\nof\ntimes\nstronger\nthan\ntransition\nR(127)11-5,\nwhich\nis\napplied\nto\nfrequency-stabilized\nHe-Ne\nlaser,\nwe\nuse\nthem\nas\nreference\nlines\nof\niodine\nfrequency\nstabilized\ntunable\ndiode\nlaser\nand\nget\nan\noutput\nlaser\n3mW.\nThis\nkind\nof\nfrequency-stabilized\ndiode\nlaser\nmay\nbecome\na\nnew\nkind\nof\nfrequency\nstandard.",
+      "date_published": "1999-05-20T00:00:00+08:00",
+      "site_name": "物理学报"
+    },
+    {
+      "index": 13,
+      "url": "https://arxiv.org/abs/2407.08247",
+      "title": "[2407.08247] A definition of the SI second based on several optical transitions – arxiv",
+      "snippet": "Physics > Atomic Physics\narXiv:2407.08247(physics)\n[Submitted on 11 Jul 2024]\nTitle: A definition of",
+      "summary": "Physics > Atomic Physics\narXiv:2407.08247(physics)\n[Submitted on 11 Jul 2024]\nTitle: A definition of the SI second based on several optical transitions\nAuthors: Jérôme Lodewyck(SYRTE, LNE - SYRTE)\nAbstract: A new definition of the SI second based on optical transitions is expected to be adopted within the next 10 years. Several options for this redefinition are currently under consideration. Among them, a definition based on several transitions would take advantage of the variety of high performance optical frequency standards. In this paper, we review practical aspects such a definition entails, and propose a detailed analysis of its strengths and weaknesses.\nSubjects: Atomic Physics (physics.atom-ph)\nCite as: arXiv:2407.08247 https://arxiv.org/abs/2407.08247 [physics.atom-ph]\nJou",
+      "date_published": "2024-07-11T00:00:00+08:00",
+      "site_name": "arXiv"
+    },
+    {
+      "index": 14,
+      "url": "https://iopscience.iop.org/article/10.1088/1742-6596/2889/1/012026/pdf",
+      "title": "transitions",
+      "snippet": "9th Symposium on Frequency Standards and Metrology Journal of Physics: Conference Series 2889(2024) ",
+      "summary": "9th Symposium on Frequency Standards and Metrology Journal of Physics: Conference Series 2889(2024) 012026 IOP Publishing doi:10.1088/1742-6596/2889/1/012026 1 A definition of the SI second based on several optical transitions J ́ erˆ ome Lodewyck LNE–SYRTE, Observatoire de Paris, Universit ́ e PSL, CNRS, Sorbonne Universit ́ e, 61 avenue de l’Observatoire, 75014 Paris, France E-mail: jerome.lodewyck@obspm.fr Abstract. A new definition of the SI second based on optical transitions is expected to be adopted within the next 10 years. Several options for this redefinition are currently under consideration. Among them, a definition based on several transitions would take advantage of the variety of high performance optical frequency standards. In this paper, we review practical aspects such a",
+      "date_published": "2024-09-15T00:13:31+08:00",
+      "site_name": "IOPscience"
+    },
+    {
+      "index": 15,
+      "url": "https://www.docin.com/p-1701027447.html",
+      "title": "hertz-level measurement of the 40ca 4s 2s12-3d 2d52 clock transition frequency with respect to the si second through gps - 豆丁网",
+      "snippet": "Hertz-levelMeasurementofthe Ca 4s –3d ClockTransitionFrequency WithRespecttotheSISecondthroughGPS Y.",
+      "summary": "Hertz-levelMeasurementofthe Ca 4s –3d ClockTransitionFrequency WithRespecttotheSISecondthroughGPS Y.Huang, 1,.2 J.Cao, P.Liu, K.Liang, B.Ou, 1,2,† H.Guan, X.Huang, T.Li andK.Gao 1,2,* StateKeyLaboratords for the next definition of the SI second[11]. The 4s –3d clock transition of Ca at 729 nm has a natural linewidth of 0.2 Hz[12], which has good potential accuracy and low systematic shifts. The op2 129 776 393.2(1.0) Hz with a fractional uncertainty of 2.4×10 which was referenced to the transportable Cs atomic fountain clock of LNE-SYRTE [8]; in NICT, the frequency was measured to be 411 042 1ormed the measurement for a very long time s in May and 1.5×10 s in June) to reduce the statistical error and the frequency transfer error. At the same time, the systematic error had been reduced to b",
+      "date_published": "2016-08-08T13:08:47+08:00",
+      "site_name": "豆丁网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.euramet.org/publications-media-centre/news/news/hyper-precise-atomic-clocks-face-off-to-redefine-time",
+      "title": "Hyper-precise atomic clocks face off to redefine time",
+      "snippet": "News Photograph of optical clock A recently-published article in Nature describes the work of EMRP p",
+      "summary": "News Photograph of optical clock A recently-published article in Nature describes the work of EMRP project SIB55 ' International timescales with optical clocks ', which uses a broadband two-way satellite time and frequency transfer (TWSTFT) link to compare optical clocks at INRIM (Italy), LNE-SYRTE (France), NPL (UK) and PTB (Germany). Nature is the leading weekly, international scientific journal with over 6 million visitors per month.The SI second is currently defined in terms of a transition frequency in the caesium atom. However the most advanced optical atomic clocks have now reached levels of stability and uncertainty that significantly surpass the performance of caesium primary standards. Comparison exercises such as this are needed to build confidence in the new generation of optic",
+      "date_published": "2015-10-28T17:11:15+08:00",
+      "site_name": "www.euramet.org"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://arxiv.org/abs/2503.13278",
+      "title": "[2503.13278] Properties of a definition of the SI second based on several optical transitions – arxiv",
+      "snippet": "Physics > Atomic Physics arXiv:2503.13278(physics) [Submitted on 17 Mar 2025] Title: Properties of a definition of the SI second based on several optical transitions Authors: Jérôme Lodewyck,Tetsuya Ido Abstract: The current definition of the SI second based on the Cs ground state hyperfine transition is expected to be replaced by a new definition based on optical frequency standards in the next decade. Several options are currently under consideration for the new definition, including a definition based on the weighted geometric mean of several transitions. In this paper, we review several pr",
+      "summary": null,
+      "date": "2025-03-17",
+      "site": "arxiv.org"
+    },
+    {
+      "index": 2,
+      "url": "https://en.wikipedia.org/wiki/Second",
+      "title": "Second - Wikipedia",
+      "snippet": "This article is about the unit of clock time. For other uses, see Second (disambiguation) . second A pendulum-governed escapement of a clock, ticking every second General information Unit system SI Unit of time Symbol s The second (symbol: s ) is a unit of time derived from the division of the day first into 24 hours , then to 60 minutes and finally to 60 seconds each (24 × 60 × 60 = 86400). The current and formal definition in the International System of Units (SI) is more precise: The second [...] is defined by taking the fixed numerical value of the caesium frequency, Δ ν Cs , the unperturb",
+      "summary": null,
+      "date": "2025-02-19",
+      "site": "wikipedia.org"
+    },
+    {
+      "index": 3,
+      "url": "https://link.springer.com/article/10.1007/s12647-020-00397-y",
+      "title": "Optical Atomic Clocks for Redefining SI Units of Time and Frequency MAPAN",
+      "snippet": "Abstract Nowadays, most of the standards of measurement are based on fundamental constants, and among all, the SI units of time and frequency are realized with the highest precision. The SI unit of ti on the basis of a hyperfine transition of ground state of 133 Cesium atom in the microwave region. Atomic clocks operating at the optical frequencies have potential of providing better accuracy and higher stability than the microwave atomic clocks, and it is expected that SI second will be redefined on the basis of an optical transition. In this article, we focus on different atomic frequency sta",
+      "summary": null,
+      "date": "2020-10-08",
+      "site": "springer.com"
+    },
+    {
+      "index": 4,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_6",
+      "title": "Realization of the SI Base Units (S, M, Kilogram) SpringerLink",
+      "snippet": "Abstract The second is the base unit effectively defined as the duration of 9,192,631,770 periods of the radiation corresponding to the transition between hyperfine levels of the ground state (0 K) of the caesium atom 135 Cs. This is a preview of subscription content, log in via an institution to check access. Access this chapter Log in via an institution Subscribe and save Springer+ Basic €32.70 /Month Get 10 units per month Download Article/Chapter or eBook 1 Unit = 1 Article or 1 Chapter Cancel anytime Subscribe now Buy Now Chapter EUR 29.95 Price includes VAT (China (P.R.)) eBook EUR 149.7",
+      "summary": null,
+      "date": "2020-06-24",
+      "site": "springer.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.theunitconverter.com/second-to-hour-conversion/",
+      "title": "Second to Hour Conversion - Convert Second to Hour (s to h) - Time Conversion",
+      "snippet": "Second : The second (symbol: s) is the base unit of time in the International System of Units (SI), it is also the base unit of time in the centimeter-gram-second systems. The second has been defined as the duration of 9,192,631,770 periods of the radiation corresponding to the transition between the two hyperfine levels of the ground state of the caesium 133 atom. SI prefixes are usually used for measuring time less than a second, such as the millisecond, the microsecond and the nanosecond, but for the time multiples of a second, used the non-SI units minutes, hours, days, years and so on. Ho",
+      "summary": null,
+      "date": "2026-05-09",
+      "site": "theunitconverter.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sciencedirect.com/topics/engineering/cesium",
+      "title": "Cesium - an overview ScienceDirect Topics",
+      "snippet": "Radio Frequency Spectrum Management and Time and Frequency Standards Cesium Oscillators Cesium oscillators are primary frequency standards since the SI second is defined using the resonance frequency of the cesium atom ( 133 Cs), which is 9 192 631 770 Hz. A properly working cesium oscillator should be close to its nominal frequency without adjustment, and there should be no change in frequency due to aging. Commercially available oscillators use cesium beam technology. Inside a cesium oscillator, 133 Cs atoms are heated to a gas in an oven. Atoms from the gas leave the oven in a high-velocity",
+      "summary": null,
+      "date": "2019-10-19",
+      "site": "sciencedirect.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.doc88.com/p-9039789433064.html",
+      "title": "ieee transactions on instrumentation and measurement, vol im - 道客巴巴",
+      "snippet": "下载积分: 2000 内容提示: 200 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. IM-19, NO. 4, NOVEMBER 1970 Measurement of the Unperturbed Hydrogen Hyperfine Transition Frequency HELMUT HELLWIG, MEMBER, IEEE, ROBERT F. C. VESSOT, MARTIN W. LEVINE, PAUL W. ZITZEWITZ, DAVID W. ALLAN, AND DAVID J. GLAZE Abstracl-The results of a joint experiment aimed primarily at the determination of the frequency of the H1 hyperfine transition (F = 1, mF =O) cf (F = 0, mF 0) is reported. In terms of the frequency of the Cs133 hyperfine tran... 文档格式:PDF | 页数:12 | 浏览次数:65 | 200 IEEE TRANSACTIONS ON INSTRUMENTATIO",
+      "summary": null,
+      "date": "2016-01-25",
+      "site": "doc88.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.hko.gov.hk/en/gts/time/basicterms-TAI.htm",
+      "title": "International Atomic Time (TAI)",
+      "snippet": "In 1967, the Thirteenth General Conference of Weights and Measures adopted a resolution to replace the astronomical definition of the second - the second is the duration of 9,192,631,770 cycles of radiation corresponding to the transition between two hyperfine levels of the ground state of Caesium-133 atom. The International Atomic Time (TAI) is the international reference scale of atomic time based on the seconds as defined above in the International System of Units (SI). It is in the form of a continuous scale, i.e. in days, hours, minutes and seconds from the origin 1958 January 1 d 0 h 0 m",
+      "summary": null,
+      "date": "2025-07-12",
+      "site": "gov.hk"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.researchgate.net/publication/23710680_Magic_Frequencies_for_Cesium_Primary-Frequency_Standard",
+      "title": "(PDF) Magic Frequencies for Cesium Primary-Frequency Standard",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://cpb.iphy.ac.cn/EN/10.1088/1674-1056/abe375",
+      "title": "Evaluation of second-order Zeeman frequency shift in NTSC-F2",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.docin.com/p-2469786400.html",
+      "title": "Quantum Frequency Standards Chapter7 - 豆丁网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wulixb.iphy.ac.cn/article/doi/10.7498/aps.48.840",
+      "title": "127)I2在633nm波段的超精细强谱线及稳频半导体激光器",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://arxiv.org/abs/2407.08247",
+      "title": "[2407.08247] A definition of the SI second based on several optical transitions – arxiv",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://iopscience.iop.org/article/10.1088/1742-6596/2889/1/012026/pdf",
+      "title": "transitions",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.docin.com/p-1701027447.html",
+      "title": "hertz-level measurement of the 40ca 4s 2s12-3d 2d52 clock transition frequency with respect to the si second through gps - 豆丁网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.euramet.org/publications-media-centre/news/news/hyper-precise-atomic-clocks-face-off-to-redefine-time",
+      "title": "Hyper-precise atomic clocks face off to redefine time",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "077d7b2ec046af61f72a2a6bd88f45a8270129c8cc08af0e13849d199d2453fc",
+    "candidates": "852ffd2a5590fc35e67f23929d73787b47cfa99027caf57eef24ebf7c985958f",
+    "file": "29ebdf0633ed1b363176dc4a865a9d7dbbbafaf56e920f2fea681eb57e5251c4"
+  }
+}

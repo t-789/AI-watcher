@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-11-24T11:21:01Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 209,
+  "queries": [
+    {
+      "at": "2026-11-24T11:21:01Z",
+      "query_id": "b7-holdout/Q-04",
+      "clean_query": "元旦假期 高速公路 小型客车 免费通行 政策",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F9ECBF46",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T11:21:01Z",
+  "spent_after": 210,
+  "requests_total": 1
+}

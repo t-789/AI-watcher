@@ -23,6 +23,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 5. 核验接口见 `docs/CONTRACT.md`，当前判定规则见 [事实核验规范](docs/VERIFY-SPEC.md) 与下文「AI 与核验」。历史依据可查[中期核验规范](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/VERIFY-SPEC.md)和[阶段计划](https://github.com/t-789/AI-watcher/blob/6b826dffa968fa55838fd97efd55ecae1db00de6/docs/PLAN-VERIFY.md)。陪看思路见 `docs/BRAINSTORM-WATCH-TOGETHER.md`。动态核验门槛仍在讨论，尚未实施或校准。[讨论稿](docs/BRAINSTORM-VERIFY-THRESHOLDS.md)
 6. 采集和浏览器相关：`docs/COMPLIANCE.md`、`docs/TEST-SUBTITLE.md`。
 7. 11 月 16 日接手快照见 `docs/PROJECT-REVIEW-2026-11-16.md`，人工评测流程见 `docs/MANUAL-EVALUATION.md`。
+8. 使用冻结的事实核验测试集 v1 做回归、对照和汇报时，先读 [Agent 测评指南](docs/FACT-EVAL-V1-AGENT.md)。首次配置及结果解读见 [人工使用指南](docs/FACT-EVAL-V1.md)。
 
 中期检查已结束。最终汇报、演示页面、API 成本和扩展开销测量材料归档在 `midterm-pre/`。[最终 PPT](midterm-pre/AI-Watcher-Midterm-final.pptx) · [投屏入口](midterm-pre/投屏入口.html)
 

@@ -1,0 +1,129 @@
+{
+  "snapshot_id": "S-50ACA2A1",
+  "query_id": "b6-dev/Q-75",
+  "provider": "bocha",
+  "query": "Python 3.13 free-threaded 实验性 默认不启用 单线程性能损失",
+  "clean_query": "Python 3.13 free-threaded 实验性 默认不启用 单线程性能损失",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T10:40:06Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.php.cn/faq/3425613.html",
+      "title": "怎样在Python 3.13实验性版本中开启自由线程规避GIL?-Python教程-PHP中文网",
+      "snippet": "Python\n3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python\n-VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回Fa",
+      "summary": "Python\n3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python\n-VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回False;动态GIL重启用常见于不兼容C扩展,纯Python并发仍需锁保护。\nPython\n3.13\n的自由线程(free-threading)不是“开启一个开关”就能用的功能,它依赖于**构建时的二进制选择**,而非运行时配置。你无法在标准\npython\n可执行文件上通过环境变量或命令行参数“启用”自由线程——除非该可执行文件本身就是以\n--disable-gil\n构建的。\n如何确认当前\nPython\n是否支持自由线程\n先别急着重装,先验证手头的解释器是否是自由线程构建版:\n运行\npython\n-VV,输出中必须包含\nexperimental\nfree-threading\nbuild\n或\nfree-threading\nbuild\n字样\n检查\nsysconfig.get_config_var(\"Py_GIL_DISABLED\"):返回\n1\n表示构建支持自由线程;返回\nNone\n或\n0\n则不支持\n运行\nsys._is_gil_enabled():返回\nFalse\n才表示\nGIL\n当前确实被禁用(注意:即使构建支持,GIL\n也可能因加载旧扩展而被自动重新启用)\n获取自由线程\nPython\n的三种可靠方式\n官方只提供部分平台的预编译自由线程安装包,其余需手动构建:\nmacOS\n/\nWindows\n用户:前往\npython.org/downloads,下载明确标注\nfree-threaded\n的安装包(如\nPython-3.13.x-macos11.pkg\n后缀带\n-freethreaded)\nLinux\n/\n其他平台:必须从源码构建,configure\n时传入\n--disable-g",
+      "date_published": "2026-11-16T06:51:20+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 2,
+      "url": "https://juejin.cn/post/7705866348404408329",
+      "title": "Python 3.14 自由线程实测:GIL 移除后,线程池和 asyncio 到底能快多少2026 年 10 月,Py - 掘金",
+      "snippet": "2026\n年\n10\n月,Python\n3.14\n正式将自由线程(free-threaded,无\nGIL)构建从“实验性”转为“官方支持”。这意味着\nCPython\n历史上第一次,你可以用一个标准安装包",
+      "summary": "2026\n年\n10\n月,Python\n3.14\n正式将自由线程(free-threaded,无\nGIL)构建从“实验性”转为“官方支持”。这意味着\nCPython\n历史上第一次,你可以用一个标准安装包,让多个线程在同一进程内真正并行地执行\nPython\n字节码,而不是轮流持锁。\n但“官方支持”四个字很容易被误读成“默认推荐”。实际情况要克制得多:自由线程构建是可选的,单线程代码会有\n5%–10%\n的性能回退,C\n扩展生态的兼容性仍然参差不齐。这篇文章不讨论“GIL\n该不该去掉”,只回答一个问题:当你手上有一段\nCPU\n密集的\nPython\n代码时,换到\n3.14t\n到底能拿到多少加速,以及在什么情况下你反而会亏。\n先看数据:同样的线程池,换一个解释器\n用一个纯粹\nCPU\n密集的任务做基准:对一批数据进行计算,拆成\n4\n份,分别交给\nThreadPoolExecutor\n的\n4\n个\nworker\n并行处理。代码完全不变,只切换解释器。\npython\nimport\ntime\nfrom\nconcurrent.futures\nimport\nThreadPoolExecutor\ndef\ncpu_heavy(n:\nint)\n->\nint:\ntotal\n=\n0\nfor\ni\nin\nrange(n):\ntotal\n+=\ni\n*\ni\nreturn\ntotal\ndef\nrun(workers:\nint,\nchunk:\nint)\n->\nfloat:\nstart\n=\ntime.perf_counter()\nwith\nThreadPoolExecutor(max_workers=workers)\nas\nex:\nresults\n=\nlist(ex.map(cpu_heavy,\n[chunk]\n*\nworkers))\nelapsed\n=\ntime.perf_counter()\n-\nstart\nassert",
+      "date_published": "2026-11-09T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3378710.html",
+      "title": "如何在Python3.13中评估无GIL特性的多线程加速比?-Python教程-PHP中文网",
+      "snippet": "Python\n3.13\n无\nGIL\n模式需手动编译并验证启用状态,真实加速需用纯\nCPU\n密集型任务、合理线程数、排除干扰,并与\nGIL\n版本及\nmultiprocessing\n横向对比。\nPytho",
+      "summary": "Python\n3.13\n无\nGIL\n模式需手动编译并验证启用状态,真实加速需用纯\nCPU\n密集型任务、合理线程数、排除干扰,并与\nGIL\n版本及\nmultiprocessing\n横向对比。\nPython\n3.13\n的无\nGIL\n模式(--disable-gil\n构建)不是开箱即用的加速开关,它需要你手动编译、验证运行时状态,并用**真实\nCPU\n密集型负载\n+\n正确线程数\n+\n排除干扰因素**才能测出有意义的加速比。盲目跑个\nthreading.Thread\n示例,结果很可能和旧版本一样慢,甚至更差。\n确认当前\nPython\n是否真在无\nGIL\n模式下运行\n很多用户以为装了\nPython\n3.13\n就自动无\nGIL,其实完全相反:默认构建仍带\nGIL,且官方预编译包(如\npython.org\n下载的安装包)**全部不包含\n--disable-gil\n支持**。必须自己编译,且运行时要显式验证:\n检查是否为自编译的无\nGIL\n版本:python3.13\n-c\n\"import\nsys;\nprint(hasattr(sys,\n'_is_gil_enabled')\nand\nnot\nsys._is_gil_enabled())\"\n——\n输出\nTrue\n才算真正启用\n若报错\nAttributeError:\nmodule\n'sys'\nhas\nno\nattribute\n'_is_gil_enabled',说明你用的不是\n--disable-gil\n构建的解释器\nLinux/macOS\n编译命令关键项:./configure\n--disable-gil\n--enable-optimizations\n&&\nmake\n-j$(nproc);Windows\n需用\nMSVC\n+\n显式传参,难度更高\n写一个能暴露\nGIL\n效应的真实基准测试函数\n不能用\ntime.sleep()\n或\nprint(),",
+      "date_published": "2026-11-05T06:52:24+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://juejin.cn/post/7702759616728350755",
+      "title": "纯 Python 性能优化的极限探讨:从 138 秒到 122 秒,再到 3 秒的狂想纯 Python 性能优化的极限探 - 掘金",
+      "snippet": "纯\nPython\n性能优化的极限探讨:从\n138\n秒到\n122\n秒,再到\n3\n秒的狂想\n用\nPython\n写静态代码分析工具,最大的痛点就是“慢”。4\n万行代码,纯\nPython\n跑一遍要\n138\n秒",
+      "summary": "纯\nPython\n性能优化的极限探讨:从\n138\n秒到\n122\n秒,再到\n3\n秒的狂想\n用\nPython\n写静态代码分析工具,最大的痛点就是“慢”。4\n万行代码,纯\nPython\n跑一遍要\n138\n秒。我尝试了多进程、C\n引擎预检、甚至动了重写底层解析器的念头。这篇文章记录了我在性能优化深水区踩过的坑,以及为什么最后选择了“和自己和解”。\n开源项目:miniapp-scanner\n——\n全端(微信/Taro/uni-app/React/Vue)安全扫描器。\n一、起点:单线程的\n138\n秒\n我的工具基于\nesprima\n做\nAST\n解析,配合并查集做别名追踪、跨文件污点分析。\n在扫描一个\n515\n个文件、41,554\n行代码\n的真实商城小程序时,耗时\n138\n秒。\n对于安全审计来说,这个时间其实可以接受(泡杯咖啡的功夫)。但作为工程师,看着进度条一格格爬,总想“优化一下”。\n二、第一次尝试:多进程并发(翻车)\n思路很简单:8\n核\nCPU,开\n8\n个进程同时扫,速度理论上能翻\n8\n倍。\n我引入了\nconcurrent.futures.ProcessPoolExecutor,把文件列表切块分给子进程。\n结果:耗时\n172\n秒,比单线程还慢!\n为什么会翻车?\n在\nWindows\n下,多进程的开销超乎想象:\n序列化开销:主进程要把文件列表、配置打包发送给子进程。\n实例化灾难:为了保证隔离,每个子进程都需要重新\nnew\nScanner(),这意味着重新读取\n5\n个\nYAML\n规则文件,重新编译所有正则,重建\nAST\n分析器。扫\n515\n个文件,就重复初始化了\n515\n次。\nCST\n解析开销:子进程之间无法共享内存缓存。\n结论:对于\nPython\n这种有\nGIL(全局解释器锁)且进程启动极慢的语言,粗粒度的多进程并发如果不做精细的“常驻进程池”设计,反而会严重拖慢速度。\n三、第二次尝试:",
+      "date_published": "2026-11-01T00:00:00+08:00",
+      "site_name": "掘金"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.php.cn/faq/3425613.html",
+      "title": "怎样在Python 3.13实验性版本中开启自由线程规避GIL?-Python教程-PHP中文网",
+      "snippet": "Python 3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python -VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回False;动态GIL重启用常见于不兼容C扩展,纯Python并发仍需锁保护。 Python 3.13 的自由线程(free-threading)不是“开启一个开关”就能用的功能,它依赖于**构建时的二进制选择**,而非运行时配置。你无法在标准 python 可执行文件上通过环境变量或命令行参数“启用”自由线程——除非该可执行文件本身就是以 --disable-gil 构建的。 如何确认当前 Python 是否支持自由线程 先别急着重装,先验证手头的解释器是否是自由线程构建版: 运行 python -VV,输出中必须包含 experimental free-threading build 或 free-threading build 字样 检查 sysconfig.get_config_var(\"Py_GIL_DISABLED\"):返回 1 表示构建支持自由线程;返回 None 或 0 则不支持 运行 sys._is_gil_enabled():返回 False 才表示 GIL 当前确实被禁用(注意:即使构建支持,GIL 也可能因加载旧扩展而被自动重新启用) 获取自由线程 Python 的",
+      "summary": null,
+      "date": "2026-11-16",
+      "site": "php.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://juejin.cn/post/7705866348404408329",
+      "title": "Python 3.14 自由线程实测:GIL 移除后,线程池和 asyncio 到底能快多少2026 年 10 月,Py - 掘金",
+      "snippet": "2026 年 10 月,Python 3.14 正式将自由线程(free-threaded,无 GIL)构建从“实验性”转为“官方支持”。这意味着 CPython 历史上第一次,你可以用一个标准安装包,让多个线程在同一进程内真正并行地执行 Python 字节码,而不是轮流持锁。 但“官方支持”四个字很容易被误读成“默认推荐”。实际情况要克制得多:自由线程构建是可选的,单线程代码会有 5%–10% 的性能回退,C 扩展生态的兼容性仍然参差不齐。这篇文章不讨论“GIL 该不该去掉”,只回答一个问题:当你手上有一段 CPU 密集的 Python 代码时,换到 3.14t 到底能拿到多少加速,以及在什么情况下你反而会亏。 先看数据:同样的线程池,换一个解释器 用一个纯粹 CPU 密集的任务做基准:对一批数据进行计算,拆成 4 份,分别交给 ThreadPoolExecutor 的 4 个 worker 并行处理。代码完全不变,只切换解释器。 python import time from concurrent.futures import ThreadPoolExecutor def cpu_heavy(n: int) -> int: total = 0 for i in range(n): total += i * i return total def run(workers: int,",
+      "summary": null,
+      "date": "2026-11-09",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3378710.html",
+      "title": "如何在Python3.13中评估无GIL特性的多线程加速比?-Python教程-PHP中文网",
+      "snippet": "Python 3.13 无 GIL 模式需手动编译并验证启用状态,真实加速需用纯 CPU 密集型任务、合理线程数、排除干扰,并与 GIL 版本及 multiprocessing 横向对比。 Python 3.13 的无 GIL 模式(--disable-gil 构建)不是开箱即用的加速开关,它需要你手动编译、验证运行时状态,并用**真实 CPU 密集型负载 + 正确线程数 + 排除干扰因素**才能测出有意义的加速比。盲目跑个 threading.Thread 示例,结果很可能和旧版本一样慢,甚至更差。 确认当前 Python 是否真在无 GIL 模式下运行 很多用户以为装了 Python 3.13 就自动无 GIL,其实完全相反:默认构建仍带 GIL,且官方预编译包(如 python.org 下载的安装包)**全部不包含 --disable-gil 支持**。必须自己编译,且运行时要显式验证: 检查是否为自编译的无 GIL 版本:python3.13 -c \"import sys; print(hasattr(sys, '_is_gil_enabled') and not sys._is_gil_enabled())\" —— 输出 True 才算真正启用 若报错 AttributeError: module 'sys' has no attribute '_is_gil_enabl",
+      "summary": null,
+      "date": "2026-11-05",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://juejin.cn/post/7702759616728350755",
+      "title": "纯 Python 性能优化的极限探讨:从 138 秒到 122 秒,再到 3 秒的狂想纯 Python 性能优化的极限探 - 掘金",
+      "snippet": "纯 Python 性能优化的极限探讨:从 138 秒到 122 秒,再到 3 秒的狂想 用 Python 写静态代码分析工具,最大的痛点就是“慢”。4 万行代码,纯 Python 跑一遍要 138 秒。我尝试了多进程、C 引擎预检、甚至动了重写底层解析器的念头。这篇文章记录了我在性能优化深水区踩过的坑,以及为什么最后选择了“和自己和解”。 开源项目:miniapp-scanner —— 全端(微信/Taro/uni-app/React/Vue)安全扫描器。 一、起点:单线程的 138 秒 我的工具基于 esprima 做 AST 解析,配合并查集做别名追踪、跨文件污点分析。 在扫描一个 515 个文件、41,554 行代码 的真实商城小程序时,耗时 138 秒。 对于安全审计来说,这个时间其实可以接受(泡杯咖啡的功夫)。但作为工程师,看着进度条一格格爬,总想“优化一下”。 二、第一次尝试:多进程并发(翻车) 思路很简单:8 核 CPU,开 8 个进程同时扫,速度理论上能翻 8 倍。 我引入了 concurrent.futures.ProcessPoolExecutor,把文件列表切块分给子进程。 结果:耗时 172 秒,比单线程还慢! 为什么会翻车? 在 Windows 下,多进程的开销超乎想象: 序列化开销:主进程要把文件列表、配置打包发送给子进程。 实例化灾难:为了保证隔离,每",
+      "summary": null,
+      "date": "2026-11-01",
+      "site": "juejin.cn"
+    }
+  ],
+  "dropped": [],
+  "sha256": {
+    "raw_entries": "fa09e1a5f11d80c118b8b249738fe40f2ebfdbbf3415f72055e779ade8fb8032",
+    "candidates": "2fc734312284ea32bfc1b8b6501fe7a616a557d93c1cfa7a4efd16dbf42690ff",
+    "file": "3200007c6fda2eff5b32e2e1bf7f23cacd6edcf01ebb80b61641f8077ebed649"
+  }
+}

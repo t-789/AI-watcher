@@ -1,0 +1,78 @@
+{
+  "started_at": "2026-11-24T08:12:09Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 55,
+  "queries": [
+    {
+      "at": "2026-11-24T08:12:09Z",
+      "query_id": "b3-dev/Q-02",
+      "clean_query": "2024年末并网太阳能发电装机容量 增长",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B88B3257",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:12:10Z",
+      "query_id": "b3-dev/Q-03",
+      "clean_query": "2024年全国能源消费总量 亿吨标准煤 煤炭消费占比 百分点",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-7AD01C10",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:12:10Z",
+      "query_id": "b3-dev/Q-05",
+      "clean_query": "Apple M4 CPU 十核 性能核 能效核 GPU 神经网络引擎算力",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-DAEF872B",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:12:11Z",
+      "query_id": "b3-dev/Q-06",
+      "clean_query": "Apple M4 GPU 动态缓存 硬件光线追踪 网格着色 iPad",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A91F5774",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:12:11Z",
+      "query_id": "b3-dev/Q-09",
+      "clean_query": "预防接种 留观30分钟 卡介苗 一剂次 早产儿 接种",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5FAECD92",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:12:11Z",
+      "query_id": "b3-holdout/Q-10",
+      "clean_query": "著作权法全文 自然人作品 法人作品 保护期 五十年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-067ED6FD",
+      "raw": 14,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T08:12:11Z",
+  "spent_after": 61,
+  "requests_total": 6
+}

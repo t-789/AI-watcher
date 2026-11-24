@@ -1,0 +1,210 @@
+{
+  "started_at": "2026-11-24T08:42:50Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 84,
+  "queries": [
+    {
+      "at": "2026-11-24T08:42:51Z",
+      "query_id": "b4-dev/Q-02",
+      "clean_query": "2024年12月 分年龄组失业率 不包含在校生 16-24岁 15.7%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-391523B3",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:51Z",
+      "query_id": "b4-dev/Q-05",
+      "clean_query": "国家统计局 2024年12月份分年龄组失业率 不包含在校生 25-29岁 30-59岁",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-436BA7AF",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:51Z",
+      "query_id": "b4-dev/Q-12",
+      "clean_query": "个税 月薪15000元 缴税1870元 790元 税负减轻58% 稿酬56元 最高边际税率45%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-76D7C2CF",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:52Z",
+      "query_id": "b4-dev/Q-16",
+      "clean_query": "个税 月入15000元 缴税1870元 790元 减轻58% 最高边际税率45%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6194F5F3",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:53Z",
+      "query_id": "b4-dev/Q-19",
+      "clean_query": "Android 15 平台稳定性 2024年6月 Android 16 2025年3月 稳定版",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-FDD85C6D",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:53Z",
+      "query_id": "b4-dev/Q-20",
+      "clean_query": "Android 14 API 级别 33 Android 16 API 级别 36 版本对照",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-44B42AA8",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:54Z",
+      "query_id": "b4-dev/Q-21",
+      "clean_query": "Android 平台稳定性 修订版 2024年6月 2025年3月 稳定版发布",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-372A790C",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:54Z",
+      "query_id": "b4-dev/Q-23",
+      "clean_query": "疫苗储存 冷冻室 ≤-15℃ 温度计 中间位置 低温冰箱",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6B4194E1",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:54Z",
+      "query_id": "b4-dev/Q-24",
+      "clean_query": "疫苗储存温度记录 每天上午下午各一次 间隔不少于6小时 保存超过有效期2年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-BBFD704B",
+      "raw": 16,
+      "candidates": 5
+    },
+    {
+      "at": "2026-11-24T08:42:55Z",
+      "query_id": "b4-dev/Q-25",
+      "clean_query": "疫苗运输温度记录表 温度偏差 生产企业评估 说明书温度要求",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-1F872C90",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:55Z",
+      "query_id": "b4-dev/Q-26",
+      "clean_query": "疫苗冷藏 冷冻室 零下15度 每天测两次 记录保存有效期后两年 销毁记录五年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-367E8839",
+      "raw": 15,
+      "candidates": 2
+    },
+    {
+      "at": "2026-11-24T08:42:56Z",
+      "query_id": "b4-dev/Q-27",
+      "clean_query": "疫苗运输温度记录表 偏差评估 可接收条件 说明书 储存运输要求",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-90AAC600",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:56Z",
+      "query_id": "b4-dev/Q-31",
+      "clean_query": "中国外汇交易中心 每个交易日 人民币汇率中间价 人民银行授权 7.1884",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B75B09F8",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:57Z",
+      "query_id": "b4-dev/Q-32",
+      "clean_query": "2024年末国家外汇储备 32024亿美元 比上年末减少356亿美元 统计局",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-346C9CA6",
+      "raw": 16,
+      "candidates": 0
+    },
+    {
+      "at": "2026-11-24T08:42:57Z",
+      "query_id": "b4-dev/Q-34",
+      "clean_query": "人民币对美元中间价 7.1884 基点 每个交易日公布 交易中心 外汇储备 减少356亿",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-84950514",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:58Z",
+      "query_id": "b4-dev/Q-35",
+      "clean_query": "2024年人民币平均汇率 贬值1.1% 年末中间价 7.1884 上调5个基点",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B54AB204",
+      "raw": 15,
+      "candidates": 4
+    },
+    {
+      "at": "2026-11-24T08:42:58Z",
+      "query_id": "b4-dev/Q-36",
+      "clean_query": "2024年人民币平均汇率 比上年贬值 1.1% 统计公报",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E57D638E",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:42:59Z",
+      "query_id": "b4-holdout/Q-21",
+      "clean_query": "低轨卫星 轨道高度 550 公里 星链 中国空间站 400 公里 超低轨 300 公里 对比",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4DA39C90",
+      "raw": 14,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T08:42:59Z",
+  "spent_after": 102,
+  "requests_total": 18
+}

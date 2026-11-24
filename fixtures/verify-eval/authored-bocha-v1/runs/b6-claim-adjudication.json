@@ -1,0 +1,938 @@
+{
+  "created_at": "2026-11-24T10:56:10.032Z",
+  "batch": "b6",
+  "rule": "两人都判材料不足→abstain；两人都不判不足且方向一致→true/false；其余→disputed 交审核",
+  "rows": [
+    {
+      "case_id": "UMDU9STZ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "比上年末增加了一百三十九万人",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-A3ADB4E4",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "UMDU9STZ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "也就是死亡比出生多",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-A3ADB4E4",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MSX9HXG7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "负千分之零点九九",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-BE4D0519",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 2,
+        "support": 6
+      },
+      "tally_b": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "MSX9HXG7",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "城镇人口占比就是刚才那个城镇化率",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "一名标注者按「城镇化率 67.00%」直接支持，另一名因口径未明记 unverifiable；本条为次要候选，不影响主断言与配额。",
+      "snapshot_id": "S-BE4D0519",
+      "gap_a": "断言把城镇人口占比等同为城镇化率，需要材料给出城镇化率的定义或数值",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "irrelevant": 4,
+        "unverifiable": 1,
+        "support": 3
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "MSX9HXG7",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "也就是人口总量在减少",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-BE4D0519",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 2,
+        "support": 6
+      },
+      "tally_b": {
+        "unverifiable": 2,
+        "support": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "6MKGPMJL",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "相当于全国一般公共预算支出的百分之二点六八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D62B557E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 7,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "contradict": 7,
+        "unverifiable": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "6MKGPMJL",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "分母就是研发经费支出",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D62B557E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "support": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "6MKGPMJL",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "收入增速比支出增速低",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D62B557E",
+      "gap_a": "断言比较财政收入与财政支出的增速，需要关于一般公共预算收入、支出同比增速的材料",
+      "gap_b": "原句比较的是一般公共预算收入增速与支出增速（视频前文给收入增长1.3%、支出284612亿元）；8条候选全部只谈研发经费、投入强度与财政科技支出（12629.2亿元、增长5.3%），没有任何一般公共预算收入或支出的同比增速。",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "C93NZJSX",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "比二零二零年增长百分之八点三",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6AD0183E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3
+      },
+      "tally_b": {
+        "contradict": 3
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "C93NZJSX",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "非税收入等于收入减税收",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6AD0183E",
+      "gap_a": "断言要求关于一般公共预算收入、税收收入、非税收入构成关系的材料",
+      "gap_b": "原句把非税收入定义为「一般公共预算收入 − 税收收入」；3条材料正文只重复36130亿元、比上年增长8.3%、2.68%，全篇没有出现「非税收入」，也没有收入与税收的分项数。",
+      "tally_a": {
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "irrelevant": 3
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "2AY9US8G",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "五百三十八瓦时",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-C82E81B5",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3,
+        "irrelevant": 5
+      },
+      "tally_b": {
+        "contradict": 3,
+        "irrelevant": 4,
+        "unverifiable": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "2AY9US8G",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "支持十亿色和 P3 广色域",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-C82E81B5",
+      "gap_a": "断言要核对屏幕是否支持十亿色与 P3 广色域，需要该机型的显示规格（色数、色域）材料",
+      "gap_b": "原句要求屏幕支持十亿色与 P3 广色域；8条材料中没有「十亿色」「P3」「广色域」任何字样，屏幕描述止于「Liquid 视网膜显示屏」。",
+      "tally_a": {
+        "unverifiable": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "2AY9US8G",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "这两个数是官方标称 不是我的实测",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-C82E81B5",
+      "gap_a": "断言要区分「官方标称的 18 小时视频播放/15 小时无线上网」与「作者实测」，需要 Apple 官方规格页或同机型实测续航数据",
+      "gap_b": "原句称18小时/15小时是官方标称而非本人实测；材料只把18小时流媒体续航作为官方宣称转述，没有15小时无线浏览的出处，也没有任何实测记录可对照。",
+      "tally_a": {
+        "unverifiable": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "irrelevant": 5
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "ACNHC8UX",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "五十三点八瓦时",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-416ED084",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 3,
+        "unverifiable": 2,
+        "support": 3
+      },
+      "tally_b": {
+        "unverifiable": 2,
+        "irrelevant": 3,
+        "support": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "ACNHC8UX",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "电池是内建的锂聚合物电池",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "参数页只写「锂电池」，未写「聚合物」；半句可核、半句缺证，留待人工。",
+      "snapshot_id": "S-416ED084",
+      "gap_a": null,
+      "gap_b": "原句要求 M4 款 13英寸 MacBook Air 的电池是「内建的锂聚合物电池」；材料中 M4 机型只写「电池类型 锂电池」「电池容量 53.8Wh」，没有聚合物形态；唯一出现「锂聚合物」的条目是 2013 年机型拆解（54Wh）。",
+      "tally_a": {
+        "irrelevant": 3,
+        "unverifiable": 2,
+        "support": 3
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "irrelevant": 5
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "HDUPY67Y",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "三千一百四十万辆",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-32C451AE",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 1
+      },
+      "tally_b": {
+        "contradict": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "HDUPY67Y",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "数据来源是公安部和国家邮政局",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-32C451AE",
+      "gap_a": "断言要求统计公报里交通运输类数据来自公安部、国家邮政局的材料",
+      "gap_b": "原句称数据来源是公安部和国家邮政局；本快照只有1条候选（新浪转载统计公报，讲新能源汽车产量1316.8万辆），没有出现「公安部」「国家邮政局」字样，也没有来源归属说明。",
+      "tally_a": {
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "irrelevant": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "MX9ZAZD7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "同比增长百分之三点八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D5F80AE7",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5
+      },
+      "tally_b": {
+        "support": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "SKGUSQ7T",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "零下二十度到四十五度都能正常用",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-A9A3CFCE",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "SKGUSQ7T",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "屏幕是超视网膜 XDR",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-A9A3CFCE",
+      "gap_a": "断言要核对屏幕是否为超视网膜 XDR，需要该机型显示规格材料",
+      "gap_b": "原句要求 iPhone 16 屏幕为「超视网膜 XDR」；8条材料全部是温度问答，没有出现「XDR」「视网膜」，也没有任何屏幕规格字段。",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "M3NCXPTR",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "续航大概掉两成",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "材料给的是 −10℃ 下「容量约剩一半」的实验室口径，断言说的是拍视频续航「掉两成」；工况（拍摄负载）与指标（容量 vs 续航时长）都不同，两种结论都与材料相容。",
+      "snapshot_id": "S-5CA9471C",
+      "gap_a": null,
+      "gap_b": "原句是说话人对 iPhone 16 在零下十度拍视频的续航衰减幅度（约两成）的自测结论；材料只有通用说法（0℃容量约剩60%、-10℃约剩一半、易自动关机），没有同机型同场景的实测对照。",
+      "tally_a": {
+        "unverifiable": 5,
+        "irrelevant": 2,
+        "contradict": 1
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "unverifiable": 2
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "M3NCXPTR",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "零下十度其实已经超出这个范围",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5CA9471C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 3,
+        "support": 4,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "irrelevant": 4,
+        "support": 3,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "M3NCXPTR",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "锂电池低温下内阻会变大",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5CA9471C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 5,
+        "support": 2,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "support": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "9Y9YMTWR",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "Python 三点一二 就已经能把 GIL 关掉跑自由线程了",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-7F7D6196",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3,
+        "unverifiable": 2,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "contradict": 3,
+        "unverifiable": 2,
+        "irrelevant": 3
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "ANHAJGLU",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "但这是实验性支持",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-50ACA2A1",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 3,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "support": 2,
+        "unverifiable": 1,
+        "irrelevant": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "CUPSSJZM",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "把港澳台都算进去了",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0EC364A5",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3
+      },
+      "tally_b": {
+        "contradict": 3
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "CUPSSJZM",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "常住人口和户籍人口不是一回事",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "仅 1 条候选涉及常住/户籍区别，另一名标注者判无关。",
+      "snapshot_id": "S-0EC364A5",
+      "gap_a": null,
+      "gap_b": "原句断言常住人口与户籍人口是两个不同概念；3条材料中2条在争论全国数据是否含港澳台，1条是六普公报注释（只在台湾处出现「户籍登记人口」），没有任何常住/户籍的定义或区分说明。",
+      "tally_a": {
+        "irrelevant": 2,
+        "support": 1
+      },
+      "tally_b": {
+        "irrelevant": 3
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "CUPSSJZM",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "这个口径和登记失业率不同",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0EC364A5",
+      "gap_a": "断言要对比城镇调查失业率与登记失业率两种口径，需要关于失业统计定义的材料",
+      "gap_b": "原句要求把公报口径与登记失业率作对比；材料没有任何「失业率」字样，普查公报本身也不含失业统计。",
+      "tally_a": {
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "irrelevant": 3
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "D9ZX8S76",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "主要是研发费用加计扣除这类减税政策造成的",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "两名标注者各自找到官方与财新的归因表述（主因是工业生产者出厂价格下降、税基缩小），与「主要是研发费用加计扣除造成」构成归因层面的反驳；这是定性归因而非数值反驳，已在金标 notes 注明。",
+      "snapshot_id": "S-88D3CA9E",
+      "gap_a": "断言要求材料把3.4%的税收下降主要归因于研发费用加计扣除这类减税政策",
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 6,
+        "contradict": 2
+      },
+      "tally_b": {
+        "irrelevant": 4,
+        "unverifiable": 3,
+        "contradict": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "D9ZX8S76",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "一般公共预算收入还是正增长",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-88D3CA9E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "unverifiable": 1,
+        "support": 5,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "irrelevant": 3,
+        "support": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "D9ZX8S76",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "差额来自非税收入",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-88D3CA9E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "unverifiable": 1,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "XGUM68LC",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国居民人均可支配收入中位数是 34707 元中位数比上年增长 5.1%",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DCE3FD9E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "XGUM68LC",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "全国居民人均可支配收入是 41314 元扣掉价格因素 实际增长 5.1%",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-DCE3FD9E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "support": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "KNCJZUX2",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8EADAF00",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 4,
+        "support": 4
+      },
+      "tally_b": {
+        "irrelevant": 4,
+        "support": 4
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "KNCJZUX2",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "这个比重是拿 41314 元这个总数算出来的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8EADAF00",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 3,
+        "support": 4,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "support": 2,
+        "irrelevant": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "39YSQ7GA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "食品里的粮食及其加工品 不应超过三层包装",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-562F328F",
+      "gap_a": "断言要求 GB 23350-2021 里分品类包装层数限值（粮食及其加工品不超过三层）的条文",
+      "gap_b": "原句要求「粮食及其加工品不应超过三层」这一具体限值；8条材料只写标准号、强制性、发布与实施日期、修改单公告，两条仅提及标准含「包装层数」要求，全篇没有「粮食」「三层」的限值。",
+      "tally_a": {
+        "irrelevant": 6,
+        "unverifiable": 2
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "unverifiable": 2
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "39YSQ7GA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "编号里不带斜杠 T 说明它是强制性的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-562F328F",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "unverifiable": 6
+      },
+      "tally_b": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "39YSQ7GA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "推荐性标准才会带斜杠 T",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-562F328F",
+      "gap_a": "断言要求推荐性国家标准的编号规则（是否必须带 /T）",
+      "gap_b": "原句是一条命名规则（推荐性标准才带斜杠 T）；材料只出现 GB 23350-2021 这一个标准号，没有任何推荐性标准样本，也没有编号规则说明。",
+      "tally_a": {
+        "unverifiable": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "YHA8PDXH",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "蔬菜包括食用菌 还有蛋类 不应超过 3 层",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E671EB71",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 3,
+        "unverifiable": 5
+      },
+      "tally_b": {
+        "support": 3,
+        "unverifiable": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "YHA8PDXH",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "生鲜食用农产品的包装 单独出了一份强制性标准",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E671EB71",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "YHA8PDXH",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "管的是蔬菜 水果 畜禽肉 水产品 和 蛋",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E671EB71",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "NPS6T7YM",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "阿里安 64 送进近地轨道 大约 21.6 吨",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-4C7349C6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1,
+        "irrelevant": 6,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 1,
+        "irrelevant": 7
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "NPS6T7YM",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "同一个型号换轨道 运力差一倍多",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-4C7349C6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1,
+        "irrelevant": 6,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 1,
+        "irrelevant": 7
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "NPS6T7YM",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "小卫星可以搭车发射",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "「一箭 32 星」是口径近似而非直述「小卫星可搭车」，两名标注者取向不同。",
+      "snapshot_id": "S-4C7349C6",
+      "gap_a": null,
+      "gap_b": "原句称小卫星可以搭车发射；8条材料只有 ESA 概览的运力段与两篇「32颗 Amazon Leo 卫星」发射报道，没有出现 rideshare／搭车／小卫星载荷的说法，也没有搭车质量门槛。",
+      "tally_a": {
+        "irrelevant": 6,
+        "support": 2
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "unverifiable": 2
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "UZXZGT7S",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "首飞把两颗试验载荷送进 580 公里的太阳同步轨道",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6884D5C4",
+      "gap_a": "断言要求首飞（VA262）的目标轨道高度、轨道类型与载荷数量的材料",
+      "gap_b": "原句要求首飞的轨道高度580公里、太阳同步轨道与两颗试验载荷；ESA 首飞复盘只说 several varied satellites into a circular Earth orbit，全部材料没有「580」「太阳同步」「极轨」字样，也没有载荷数量。",
+      "tally_a": {
+        "unverifiable": 2,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "irrelevant": 5
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "UZXZGT7S",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "首飞的入轨是一次直接入轨 没有中途变轨",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6884D5C4",
+      "gap_a": "断言要求首飞入轨剖面（是否直接入轨、有无中途变轨）的材料",
+      "gap_b": "原句要求「一次直接入轨、没有中途变轨」；材料只描述释放载荷成功，没有提及上面级点火次数、滑行段或中间轨道。",
+      "tally_a": {
+        "unverifiable": 2,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "irrelevant": 5
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "UZXZGT7S",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "发射场在法属圭亚那",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6884D5C4",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 4,
+        "irrelevant": 3,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 3,
+        "irrelevant": 2,
+        "unverifiable": 3
+      },
+      "verdict": "true"
+    }
+  ]
+}

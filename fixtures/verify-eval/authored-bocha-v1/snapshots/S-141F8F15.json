@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-141F8F15",
+  "query_id": "b7-dev/Q-10",
+  "provider": "bocha",
+  "query": "Python 3.13 支持周期 五年 维护 2029",
+  "clean_query": "Python 3.13 支持周期 五年 维护 2029",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T11:20:38Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.xin3721.com/Python/python17122.html",
+      "title": "Python 2.7 终结于 7 个月后,这是你需要了解的 3.X 炫酷新特性",
+      "snippet": "从\n3.0\n到\n3.8,Python\n3\n已经更新了一波又一波,但似乎我们用起来和\n2.7\n没有太大区别?以前该怎么写\n2.7\n的代码现在就怎么写,只不过少数表达方式变了而已。在这篇文章中,作者介绍了",
+      "summary": "从\n3.0\n到\n3.8,Python\n3\n已经更新了一波又一波,但似乎我们用起来和\n2.7\n没有太大区别?以前该怎么写\n2.7\n的代码现在就怎么写,只不过少数表达方式变了而已。在这篇文章中,作者介绍了\n3.0\n以来真正\nAmazing\n的新函数与新方法,也许这些方法我们都不太熟,但它们确实在实践中非常重要。\n许多人在了解到\nPython\n2.7\n即将停止维护后,都开始将他们的\nPython\n版本从\n2\n切换到\n3。截止到\n5\n月\n19\n号上午\n10\n点,Python\n2.7\n将终结于...\n在这一段时间中,很多优秀开源项目与库已经停止了对\n2.7\n的支持。例如到今年\n1\n月份,NumPy\n将停止支持\nPython\n2;到今年年末,Ipython、Cython\n和\nPandas\n等等都将陆续停止支持\nPython\n2。\n虽然我们都往\n3.X\n迁移,但许多人编写的\nPython\n3\n代码仍然看起来像\nPython\n2\n一样,只不过加入了一些括号或改了些\nAPI。在本文中,作者将展示一些令人激动的\nPython\n3.X\n新特性。这些特性或方法都是\nPython\n3\n各个版本中新加的,它们相比传统的\nPython\n方法,更容易解决实践中的一些问题。\n所有的示例都是在\nPython\n3.7\n的环境下编写的,每个特性示例都给出了其正常工作所需的最低的\nPython\n版本。\n格式化字符串\nf-string(最低\nPython\n版本为\n3.6)\n在任何的编程语言中,不使用字符串都是寸步难行的。而为了保持思路清晰,你会希望有一种结构化的方法来处理字符串。大多数使用\nPython\n的人会偏向于使用「format」方法。\nuser\n=\n\"Jane\nDoe\"\naction\n=\n\"buy\"\nlog_message\n=\n'User\n{}\nhas\nlogged\nin\nand\ndid\nan\naction",
+      "date_published": "2026-06-16T16:54:32+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/linzeyang2021/article/details/167380758",
+      "title": "Python 3.15.0 final 正式发布,3.10 谢幕(文末有彩蛋)-CSDN博客",
+      "snippet": "Python\n3.15.0\nfinal\n正式发布,3.10\n谢幕\n一次发布,一次退役\n3.10\n已于\n2026-10-01\n走完生命周期:3.10.22\n是最后一个版本,只做安全修复、只发源码包(3.",
+      "summary": "Python\n3.15.0\nfinal\n正式发布,3.10\n谢幕\n一次发布,一次退役\n3.10\n已于\n2026-10-01\n走完生命周期:3.10.22\n是最后一个版本,只做安全修复、只发源码包(3.10.11\n是最后一个带二进制安装包的版本),PEP\n619\n规定的支持周期就此结束,3.11\n还剩约一年的安全修复期。发布经理\nPablo\nGalindo\nSalgado\n在公告里以\"黑洞的\nringdown(铃振)\"作别\n——\n毕竟\n3.10\n的发布公告正是从一次\"坠入史瓦西黑洞\"开始的。\nlazy\nimport(PEP\n810)、frozendict(PEP\n814)与\nTachyon\n采样分析器(PEP\n799)已在笔者之前的三篇前瞻文章中展开,这里不再重复。\nTachyon\nLazy\nImport\nfrozendict\n下面看\n3.15\n其余的变化。\n语言与内置类型\nsentinel(PEP\n661)\n新增\nsentinel\n内置类型,用来创建唯一的\"缺失值\"标记,替代过去惯用的模块级\nobject()。它\nrepr\n友好、复制后身份不变、可参与\n|\n类型表达式,并在以\"模块名+变量名\"可导入时可被\npickle。\nMISSING\n=\nsentinel(\"MISSING\")\ndef\nget_option(options,\nname,\ndefault=MISSING):\nvalue\n=\noptions.get(name,\ndefault)\nif\nvalue\nis\nMISSING:\nraise\nKeyError(name)\nreturn\nvalue\nprint(get_option({\"retries\":\nNone},\n\"retries\"))\nprint(get_option({},\n\"timeout\",\ndefault=None))\nget_option({},\n\"t",
+      "date_published": "2026-10-09T23:23:12+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/a31386742/article/details/159243874",
+      "title": "Python 最新版本使用快速入门指南_python3.14.3安装教程-CSDN博客",
+      "snippet": "(当前稳定版:Python\n3.14.3\n•\n2026年2月3日发布)\nPython\n3.14\n是目前最推荐用于新项目、学习与日常开发的版本。它在语法友好度、错误提示、性能优化、多核利用等方面带来了显",
+      "summary": "(当前稳定版:Python\n3.14.3\n•\n2026年2月3日发布)\nPython\n3.14\n是目前最推荐用于新项目、学习与日常开发的版本。它在语法友好度、错误提示、性能优化、多核利用等方面带来了显著提升。\n1.\n版本选择参考表(2026年3月)\n使用场景推荐版本主要理由与支持期限新项目\n/\n个人\n/\n学习3.14最新特性、最佳开发体验、free-threading\n正式支持公司生产环境(依赖生态优先)3.13\n或\n3.12生态更成熟,3.12\n仍有安全更新至\n2028\n年需要极致稳定性3.12长期支持,bugfix\n至\n2028\n年\n10\n月想要无\nGIL\n多线程加速3.14正式\nfree-threading\n构建可用还在用\n3.9\n/\n3.10尽快升级!3.9\n已\nEOL,3.10\n安全支持至\n2026\n年\n10\n月\n当前最新维护版本:Python\n3.14.3(2026年2月3日)\n下一个大版本预览:Python\n3.15\nalpha\n阶段(新特性如\nfrozendict\n等正在测试)\n2.\n下载与安装(2026年3月最新推荐方式)\n官方下载:https://www.python.org/downloads/\n直接选择\nPython\n3.14.3(Latest\nPython\n3\nRelease)\nWindows\n/\nmacOS\nLinux\n/\nmacOS(推荐\npyenv\n或手动编译)\n#\n方式1:官方源代码编译(推荐\naltinstall\n避免覆盖系统\npython)\nwget\nhttps://www.python.org/ftp/python/3.14.3/Python-3.14.3.tgz\ntar\n-xzf\nPython-3.14.3.tgz\ncd\nPython-3.14.3\n./configure\n--enable-optimizations\n--with",
+      "date_published": "2026-03-19T13:26:11+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能",
+      "summary": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能优化和错误信息改进上。相比Python\n3.11,Python\n3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python\n3.12改进了错误信息的可读性,让调试更加方便。\nPython\n3.12虽然不是LTS(长期支持)版本,但它为Python\n3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。\nPython3.12下载(文末,版本全)\nPython3.12安装\n1)运行下载的安装程序,这里我以\n3.12.10\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDLE\n窗口的标题栏上看到),程序开发人员可以利用\nPython\nShell\n与\nPython\n交互。接下来我详细教大家如何使用。\n在开始菜单里找到\nPyt",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 5,
+      "url": "https://www.cnblogs.com/johnnyzen/p/22924008",
+      "title": "[Python/测试] pytest:简洁、可扩展的 Python 测试框架 - 千千寰宇 - 博客园",
+      "snippet": "0\n序\n1\n概述\n产品介绍\n当前项目状态\n指标\n数据\n最新版本\n9.1.1\n最新版本发布时间\n2026-06-19\n支持的\nPython\n版本\nPython\n3.10+\nLicense\nMIT\nGit",
+      "summary": "0\n序\n1\n概述\n产品介绍\n当前项目状态\n指标\n数据\n最新版本\n9.1.1\n最新版本发布时间\n2026-06-19\n支持的\nPython\n版本\nPython\n3.10+\nLicense\nMIT\nGitHub\nStars\n14,493\nGitHub\nForks\n3,354\nOpen\nIssues/PRs\n815\n最近一次推送\n2026-09-08\n数据来源:GitHub\nAPI、PyPI\nAPI,查询时间为\n2026-09-10。\n发展历程\npytest\n的历史较长,官方\nREADME\n中标注的项目版权起点为\n2004\n年,现代版本的公开发布记录可以从\n1.0\n之后清晰追溯。\n时间\n事件\n2004\n项目版权起点,早期与\npy\n/\npy.test\n生态相关。\n2009-08-04\n发布\n1.0.0,现代\npytest\n版本线开始清晰化。\n2010-11-25\n发布\n2.0.0。\n2016-08-19\n发布\n3.0.0;官方文档提到该阶段引入了更清晰的弃用与兼容策略。\n2018-11-14\n发布\n4.0.0。\n2019-06-29\n发布\n5.0.0。\n2020-07-28\n发布\n6.0.0。\n2022-02-04\n发布\n7.0.0。\n2024-01-27\n发布\n8.0.0,最低支持\nPython\n3.8。\n2025-11-05\n发布\n9.0.0,最低支持提升到\nPython\n3.10。\n2026-06-19\n发布当前最新版本\n9.1.1。\n从长期演进看,pytest\n的主线是:\n保持测试写法简单。\n强化\nfixture\n和插件体系。\n逐步收紧兼容边界。\n跟随\nPython\n版本演进。\n维持庞大的第三方插件生态。\n主要功能\n自动测试发现\n默认收集\ntest_*.py、*_test.py\n文件。\n默认收集\ntest_*\n函数和\nTest*\n类。\n增强断言\n使用普通\nassert。",
+      "date_published": "2026-06-19T00:00:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 6,
+      "url": "https://news.qq.com/rain/a/20260901A06ZT700",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年_腾讯新闻",
+      "snippet": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n",
+      "summary": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n5\n年的官方生命周期支持。自\n9\n月起,Debian\n11\n将不再获得新的安全更新。Debian\n稳定版通常采用\n3\n年常规支持\n+\n2\n年长期支持的维护模式。Debian\n11\n发布后的前三年由安全团队和发布团队负责维护,2024\n年\n8\n月\n15\n日起交由\nLTS\n团队维护,后者继续为各架构提供安全更新至\n2026\n年\n8\n月\n31\n日。需要说明的是,即便在\nLTS\n阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS\n即\nLong-Term\nSupport,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian\n团队已接手扩展长期支持(ELTS),计划于\n2026\n年\n9\n月\n1\n日至\n2031\n年\n6\n月\n30\n日继续提供安全维护。但该服务为商业性质,并非\nDebian\n官方项目,覆盖范围由付费客户需求决定。Debian\n12\n的免费安全支持将持续至\n2028\n年\n6\n月\n30\n日,Debian\n13\n则至\n2030\n年。对于普通用户,升级至\nDebian\n12\n或\nDebian\n13\n是更稳妥的选择。",
+      "date_published": "2026-09-01T14:05:19+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.youleyou.com/wenzhang/2959784.html",
+      "title": "Python技术周刊第22周测试版_游乐网",
+      "snippet": "本期Python技术周刊为您带来两则值得关注的简短消息。\n新闻\nPython\n3.13\n正式发布,带来了多项语言特性改进、显著性能优化以及关键安全修复,是每位Python开发者值得升级的重要版本。\n开",
+      "summary": "本期Python技术周刊为您带来两则值得关注的简短消息。\n新闻\nPython\n3.13\n正式发布,带来了多项语言特性改进、显著性能优化以及关键安全修复,是每位Python开发者值得升级的重要版本。\n开源项目\nTest\nPython\nproject\n是一款实用的测试项目,专门用于快速验证Python环境配置、学习单元测试框架或实践测试驱动开发(TDD)。\n游乐网为非赢利性网站,所展示的游戏/软件/文章内容均来自于互联网或第三方用户上传分享,版权归原作者所有,本站不承担相应法律责任。如您发现有涉嫌抄袭侵权的内容,请联系youleyoucom@outlook.com。",
+      "date_published": "2026-05-31T00:00:00+08:00",
+      "site_name": "游6网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nForms)PEP\n800:类型系统中引入互斥基类\n(Disjoint\nBases)\n机制C\nAPI\n接口改进PEP\n782:新增用于创建\nPython\n字节对象的\nPyBytesWriter\nC\nAPIPEP\n788:在\nC\nAPI\n中增加防止对象过早终结化\n(Finalization)\n的保护机制PEP",
+      "date_published": "2026-10-10T12:05:01+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.ithome.com/0/996/900.htm",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年 - IT之家",
+      "snippet": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n",
+      "summary": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n5\n年的官方生命周期支持。自\n9\n月起,Debian\n11\n将不再获得新的安全更新。Debian\n稳定版通常采用\n3\n年常规支持\n+\n2\n年长期支持的维护模式。Debian\n11\n发布前三年由安全团队和发布团队负责维护,2024\n年\n8\n月\n15\n日起交由\nLTS\n团队维护,后者继续为各架构提供安全更新至\n2026\n年\n8\n月\n31\n日。需要说明的是,即便在\nLTS\n阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS\n即\nLong-Term\nSupport,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian\n团队已接手扩展长期支持(ELTS),计划于\n2026\n年\n9\n月\n1\n日至\n2031\n年\n6\n月\n30\n日继续提供安全维护。但该服务为商业性质,并非\nDebian\n官方项目,覆盖范围由付费客户需求决定。Debian\n12\n的免费安全支持将持续至\n2028\n年\n6\n月\n30\n日,Debian\n13\n则至\n2030\n年。对于普通用户,升级至\nDebian\n12\n或\nDebian\n13\n是更稳妥的选择。",
+      "date_published": "2026-09-01T13:57:40+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 10,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "snippet": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython",
+      "summary": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython\n3.10引入了多项重要改进,其中最引人注目的是结构模式匹配(Structural\nPattern\nMatching)。这个特性让Python的语法更加丰富,可以更方便地处理复杂的数据结构。此外,Python\n3.10还改进了错误信息、类型提示等功能,让Python代码更加清晰易读。\nPython\n3.10作为旧LTS版本,它的优势在于稳定性和成熟度。经过多年的使用和测试,Python\n3.10的bug较少,第三方库的支持也很完善。对于不需要最新特性的项目,或者对稳定性要求很高的生产环境,Python\n3.10仍然是一个不错的选择。\nPython3.10下载(文末,版本全)\nPython3.10安装\n1)运行下载的安装程序,这里我以\n3.10.11\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDL",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 11,
+      "url": "https://www.php.cn/faq/3396779.html",
+      "title": "PHP8.3安全维护2027年底结束,升级窗口还剩多久?-php教程-PHP中文网",
+      "snippet": "php\n8.3的安全维护支持将在2027年12月结束,距离现在还有大约两年半的时间。建议开发者立即检查项目依赖和服务器环境,制定升级计划,确保在截止日期前迁移到受支持的版本。\n当前PHP版本支持状态如",
+      "summary": "php\n8.3的安全维护支持将在2027年12月结束,距离现在还有大约两年半的时间。建议开发者立即检查项目依赖和服务器环境,制定升级计划,确保在截止日期前迁移到受支持的版本。\n当前PHP版本支持状态如何\n目前PHP\n8.3是活跃开发版本,而更早的版本如8.2、8.1等已进入安全维护阶段或即将结束。具体支持状态可通过官方文档确认。\nphp\n-v\n//\n输出示例:PHP\n8.3.0\n(cli)\n(built:\nNov\n29\n2024\n12:00:00)\n(NTS)\n如何检测并升级PHP版本\n可以通过命令行工具检测当前PHP版本,并使用包管理器进行升级。例如,在Ubuntu上使用apt命令安装新版PHP。\nPHP\n8.5.12\n修复\nCore\nbailout\n状态损坏安全问题,以及\nBZ2、DOM、PDO、Opcache/JIT\n内存与执行错误,改进\nUnicode\n字素处理、URL\n解析、TLS\n流状态、信号分发及会话错误处理。\n下载\n立即学习“PHP免费学习笔记(深入)”;\nsudo\napt\nupdate\nsudo\napt\ninstall\nphp8.3\n升级后需要验证哪些兼容性\n升级后需验证代码兼容性,特别是第三方库和扩展是否支持新版本。运行测试套件并确保关键功能正常。",
+      "date_published": "2026-11-09T12:25:20+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.php.cn/faq/3421030.html",
+      "title": "升级到8.6以后,取余相关行为有改动吗?-php教程-PHP中文网",
+      "snippet": "Python\n8.6\n不存在,最新稳定版是3.13;取余运算符%的行为自2.2起恒定,遵循a\n==\nb*(a//b)+(a%b),结果非负且小于|b|,所有3.x版本一致。\n没有。Python\n8.6",
+      "summary": "Python\n8.6\n不存在,最新稳定版是3.13;取余运算符%的行为自2.2起恒定,遵循a\n==\nb*(a//b)+(a%b),结果非负且小于|b|,所有3.x版本一致。\n没有。Python\n8.6\n并不存在——截至\n2026\n年\n11\n月,Python\n官方最新稳定版本是\n3.13(发布于\n2024\n年\n10\n月),历史上从未发布过\n8.x\n系列版本。\n你提到的“升级到\n8.6”,大概率是混淆了以下几种情况:\n把其他语言(如\nJava、PHP\n或某数据库系统)的版本号误记为\nPython;\n看到了某个第三方库、IDE\n插件、或教学平台自定义的编号(例如某课程标为“v8.6”);\n将\nPython\n的小版本号(如\n3.8、3.9)误读成\n8.6。\nPython\n的取余行为(%\n运算符)自\nPython\n2.2(2001\n年)起就已稳定,并严格遵循数学恒等式:a\n==\nb\n*\n(a\n//\nb)\n+\n(a\n%\nb)其中\n//\n是向下取整除法(floor\ndivision),这决定了\n%\n在负数下的结果始终非负且小于\n|b|(即\n0\n≤\na\n%\nb\n),与被除数\n<code>a\n的符号无关——这点常被误认为“符号随被除数”,但实际是为满足上述恒等式而设计的。\n例如:\n-10\n%\n3\n→\n2(因为\n-10\n//\n3\n==\n-4,所以\n-10\n==\n3*(-4)\n+\n2)\n10\n%\n-3\n→\n-2(因为\n10\n//\n-3\n==\n-4,所以\n10\n==\n-3*(-4)\n+\n(-2))\n这个规则在所有现行\nPython\n版本(3.6\n至\n3.13)中完全一致,无变更。\n如果你观察到某次升级后取余结果“变了”,真正原因可能是:\n代码运行环境切换(比如从\nPython\n切到\nJavaScript\n或\nJava,它们的\n%\n行为不同);\n除数为浮点数时精度扰动导致隐式类型转换;\n使用了自定",
+      "date_published": "2026-11-14T13:45:26+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 13,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "snippet": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入",
+      "summary": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入过多的累赘,Python\n3.0\n在设计的时候没有考虑向下相容。\n许多针对早期\nPython\n版本设计的程式都无法在\nPython\n3.0\n上正常执行。\n为了照顾现有程式,Python\n2.6\n作为一个过渡版本,基本使用了\nPython\n2.x\n的语法和库,同时考虑了向\nPython\n3.0\n的迁移,允许使用部分\nPython\n3.0\n的语法与函数。\n新的\nPython\n程式建议使用\nPython\n3.0\n版本的语法。\n除非执行环境无法安装\nPython\n3.0\n或者程式本身使用了不支援\nPython\n3.0\n的第三方库。目前不支持\nPython\n3.0\n的第三方库有\nTwisted,\npy2exe,\nPIL等。\n大多数第三方库都正在努力地相容\nPython\n3.0\n版本。即使无法立即使用\nPython\n3.0,也建议编写相容\nPython\n3.0\n版本的程式,然后使用\nPython\n2.6,\nPython\n2.7\n来执行。\nPython\n3.0\n的变化主要在以下几个方面:\nprint\n函数\nprint\n语句没有了,取而代之的是\nprint()\n函数。\nPython\n2.6\n与\nPython\n2.7\n部分地支持这种形式的\nprint\n语法。在\nPython\n2.6\n与Python\n2.7\n里面,以下三种形式是等价的:\nprint\n\"fish\"\nprint\n(\"fish\")\n#\n注意print后面有个空格\nprint(\"fish\")\n#\nprint()不能带有任何其它参数\n然而,Python\n2.6\n实际已经支持新的\nprint()\n语法,实例如下:\nfrom\n__future",
+      "date_published": "2026-11-14T02:23:13+08:00",
+      "site_name": "中国大学慕课答案网站"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.xin3721.com/Python/python17122.html",
+      "title": "Python 2.7 终结于 7 个月后,这是你需要了解的 3.X 炫酷新特性",
+      "snippet": "从 3.0 到 3.8,Python 3 已经更新了一波又一波,但似乎我们用起来和 2.7 没有太大区别?以前该怎么写 2.7 的代码现在就怎么写,只不过少数表达方式变了而已。在这篇文章中,作者介绍了 3.0 以来真正 Amazing 的新函数与新方法,也许这些方法我们都不太熟,但它们确实在实践中非常重要。 许多人在了解到 Python 2.7 即将停止维护后,都开始将他们的 Python 版本从 2 切换到 3。截止到 5 月 19 号上午 10 点,Python 2.7 将终结于... 在这一段时间中,很多优秀开源项目与库已经停止了对 2.7 的支持。例如到今年 1 月份,NumPy 将停止支持 Python 2;到今年年末,Ipython、Cython 和 Pandas 等等都将陆续停止支持 Python 2。 虽然我们都往 3.X 迁移,但许多人编写的 Python 3 代码仍然看起来像 Python 2 一样,只不过加入了一些括号或改了些 API。在本文中,作者将展示一些令人激动的 Python 3.X 新特性。这些特性或方法都是 Python 3 各个版本中新加的,它们相比传统的 Python 方法,更容易解决实践中的一些问题。 所有的示例都是在 Python 3.7 的环境下编写的,每个特性示例都给出了其正常工作所需的最低的 Python 版本。 格式化字符串 f-s",
+      "summary": null,
+      "date": "2026-06-16",
+      "site": "xin3721.com"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/linzeyang2021/article/details/167380758",
+      "title": "Python 3.15.0 final 正式发布,3.10 谢幕(文末有彩蛋)-CSDN博客",
+      "snippet": "Python 3.15.0 final 正式发布 3.10 谢幕 一次发布 一次退役 3.10 已于 2026-10-01 走完生命周期:3.10.22 是最后一个版本 只做安全修复、只发源码包(3.10.11 是最后一个带二进制安装包的版本) PEP 619 规定的支持周期就此结束 3.11 还剩约一年的安全修复期。发布经理 Pablo Galindo Salgado 在公告里以\"黑洞的 ringdown(铃振)\"作别 —— 毕竟 3.10 的发布公告正是从一次\"坠入史瓦西黑洞\"开始的。 lazy import(PEP 810)、frozendict(PEP 814)与 Tachyon 采样分析器(PEP 799)已在笔者之前的三篇前瞻文章中展开 这里不再重复。 Tachyon Lazy Import frozendict 下面看 3.15 其余的变化。 语言与内置类型 sentinel(PEP 661) 新增 sentinel 内置类型 用来创建唯一的\"缺失值\"标记 替代过去惯用的模块级 object()。它 repr 友好、复制后身份不变、可参与 | 类型表达式 并在以\"模块名+变量名\"可导入时可被 pickle。 MISSING = sentinel(\"MISSING\") def get_option(options name default=MISSING): value",
+      "summary": null,
+      "date": "2026-10-09",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/a31386742/article/details/159243874",
+      "title": "Python 最新版本使用快速入门指南_python3.14.3安装教程-CSDN博客",
+      "snippet": "(当前稳定版:Python 3.14.3 • 2026年2月3日发布) Python 3.14 是目前最推荐用于新项目、学习与日常开发的版本。它在语法友好度、错误提示、性能优化、多核利用等方面带来了显著提升。 1. 版本选择参考表(2026年3月) 使用场景推荐版本主要理由与支持期限新项目 / 个人 / 学习3.14最新特性、最佳开发体验、free-threading 正式支持公司生产环境(依赖生态优先)3.13 或 3.12生态更成熟,3.12 仍有安全更新至 2028 年需要极致稳定性3.12长期支持,bugfix 至 2028 年 10 月想要无 GIL 多线程加速3.14正式 free-threading 构建可用还在用 3.9 / 3.10尽快升级!3.9 已 EOL,3.10 安全支持至 2026 年 10 月 当前最新维护版本:Python 3.14.3(2026年2月3日) 下一个大版本预览:Python 3.15 alpha 阶段(新特性如 frozendict 等正在测试) 2. 下载与安装(2026年3月最新推荐方式) 官方下载:https://www.python.org/downloads/ 直接选择 Python 3.14.3(Latest Python 3 Release) Windows / macOS Linux / macOS(推荐 pyenv ",
+      "summary": null,
+      "date": "2026-03-19",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python 3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。 Python 3.12的主要改进集中在性能优化和错误信息改进上。相比Python 3.11,Python 3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python 3.12改进了错误信息的可读性,让调试更加方便。 Python 3.12虽然不是LTS(长期支持)版本,但它为Python 3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。 Python3.12下载(文末,版本全) Python3.12安装 1)运行下载的安装程序,这里我以 3.12.10 为例,最新版的安装过程也可以一样的: 这里一定要勾选\"Add Python to PATH\",然后点击“Customize installation”。 2)保持默认: 3)选择安装位置,建议安装到非系统盘,比如我选择 D 盘: 4. 等待安装完成,最后点击 Close: 5. 验证安装:按 Win+R,输入 cmd 打开命令行,输入\"python --version\",如果输出版本号,则表示安装成功。 最后可以编写一个输出“Hello World”的 Python 程序,在命令行窗口里输",
+      "summary": null,
+      "date": "2026-11-17",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.cnblogs.com/johnnyzen/p/22924008",
+      "title": "[Python/测试] pytest:简洁、可扩展的 Python 测试框架 - 千千寰宇 - 博客园",
+      "snippet": "0 序 1 概述 产品介绍 当前项目状态 指标 数据 最新版本 9.1.1 最新版本发布时间 2026-06-19 支持的 Python 版本 Python 3.10+ License MIT GitHub Stars 14,493 GitHub Forks 3,354 Open Issues/PRs 815 最近一次推送 2026-09-08 数据来源:GitHub API、PyPI API,查询时间为 2026-09-10。 发展历程 pytest 的历史较长,官方 README 中标注的项目版权起点为 2004 年,现代版本的公开发布记录可以从 1.0 之后清晰追溯。 时间 事件 2004 项目版权起点,早期与 py / py.test 生态相关。 2009-08-04 发布 1.0.0,现代 pytest 版本线开始清晰化。 2010-11-25 发布 2.0.0。 2016-08-19 发布 3.0.0;官方文档提到该阶段引入了更清晰的弃用与兼容策略。 2018-11-14 发布 4.0.0。 2019-06-29 发布 5.0.0。 2020-07-28 发布 6.0.0。 2022-02-04 发布 7.0.0。 2024-01-27 发布 8.0.0,最低支持 Python 3.8。 2025-11-05 发布 9.0.0,最低支持提升到 Python 3.10。 ",
+      "summary": null,
+      "date": "2026-06-19",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 6,
+      "url": "https://news.qq.com/rain/a/20260901A06ZT700",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年_腾讯新闻",
+      "snippet": "IT之家 9 月 1 日消息,Debian 项目组宣布,Debian Linux 11 于 2026 年 8 月 31 日正式结束长期支持(LTS),完成自 2021 年 8 月 14 日发布以来约 5 年的官方生命周期支持。自 9 月起,Debian 11 将不再获得新的安全更新。Debian 稳定版通常采用 3 年常规支持 + 2 年长期支持的维护模式。Debian 11 发布后的前三年由安全团队和发布团队负责维护,2024 年 8 月 15 日起交由 LTS 团队维护,后者继续为各架构提供安全更新至 2026 年 8 月 31 日。需要说明的是,即便在 LTS 阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS 即 Long-Term Support,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian 团队已接手扩展长期支持(ELTS),计划于 2026 年 9 月 1 日至 2031 年 6 月 30 日继续提供安全维护。但该服务为商业性质,并非 Debian 官方项目,覆盖范围由付费客户需求决定。Debian 12 的免费安全支持将持续至 2028 年 6 月 30 日,Debian 13 则至 2030 年。对于普通用户,升级至 Debian 12",
+      "summary": null,
+      "date": "2026-09-01",
+      "site": "qq.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.youleyou.com/wenzhang/2959784.html",
+      "title": "Python技术周刊第22周测试版_游乐网",
+      "snippet": "本期Python技术周刊为您带来两则值得关注的简短消息。 新闻 Python 3.13 正式发布,带来了多项语言特性改进、显著性能优化以及关键安全修复,是每位Python开发者值得升级的重要版本。 开源项目 Test Python project 是一款实用的测试项目,专门用于快速验证Python环境配置、学习单元测试框架或实践测试驱动开发(TDD)。 游乐网为非赢利性网站,所展示的游戏/软件/文章内容均来自于互联网或第三方用户上传分享,版权归原作者所有,本站不承担相应法律责任。如您发现有涉嫌抄袭侵权的内容,请联系youleyoucom@outlook.com。",
+      "summary": null,
+      "date": "2026-05-31",
+      "site": "youleyou.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新类型系统新增特性PEP 728:支持为额外键值指定类型的 TypedDict (TypedDict with Typed Extra ",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ithome.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.ithome.com/0/996/900.htm",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.php.cn/faq/3396779.html",
+      "title": "PHP8.3安全维护2027年底结束,升级窗口还剩多久?-php教程-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.php.cn/faq/3421030.html",
+      "title": "升级到8.6以后,取余相关行为有改动吗?-php教程-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "f276ae873c1dc689531a07bb13a03f79e438ae446a6d8ab7d15282050a8644d6",
+    "candidates": "77520c3c5a6670d872ee3da642b4772883c1b26ce43ae3e1ce2c1428ea74ef25",
+    "file": "2771cbdf80614a930ba2f5a3fb6353d9090debb28a293ddd7560a66f6a7c3dee"
+  }
+}

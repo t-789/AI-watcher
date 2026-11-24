@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-628C26D5",
+  "query_id": "b5-dev/Q-03",
+  "provider": "bocha",
+  "query": "MacBook Air M4 屏幕 13.6英寸 分辨率 2560x1664 2880x1864 500尼特",
+  "clean_query": "MacBook Air M4 屏幕 13.6英寸 分辨率 2560x1664 2880x1864 500尼特",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:53:51Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M4.984399.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck CN",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyes\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:\n90%,\ndisplay:\n82%\nmobility:\n85%,\nworkmanship:\n87%,\nergonomy:\n93%,\nemissions:\n-\n%\nReviews\nf",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpe",
+      "summary": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpecifications\nSky\nBlue,\nSilver,\nStarlight,\nMidnight\n13.6-inch\n(diagonal)\nLED-backlit\ndisplay\nwith\nIPS\ntechnology;\n2560-by-1664\nnative\nresolution\nat\n224\npixels\nper\ninch\n500\nnits\nbrightness\nSupport\nfor\n1\nbillion\ncolors\nWide\ncolor\n(P3)\nTrue\nTone\ntechnology\n16GB\nunified\nmemory\n24GB\nor\n32GB\n16GB\nunified\nmemory\n24GB\nor\n32GB\nUp\nto\n18\nhours\nvideo\nstreaming\nUp\nto\n15\nhours\nwireless\nweb\nBuilt-in\n53.8‐watt‐hour\nlithium‐polymer\nbattery\n30W\nUSB-C\nPower\nAdapter\n(included\nwith\nM4\nwith\n8‐core\nGPU)\n35W\nDual\nUSB-C\nPort\nPower\nAdapter\n(included\nwith\nM4\nwith\n10‐core\nGPU;\nconfigurable\nwith\nM4\nwith\n8‐core\nGPU)\nUSB-C\nto\nMagSafe\n3\nCable\nFast-charge\ncapable\nwith\n70W\nUSB-C\nPower\nAdapter\n256GB\nSSD\n512GB,\n1TB,\nor\n2TB\nChar",
+      "date_published": "2025-12-20T02:51:02+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215\n(\n=\n0.44\nx\n11.97\nx\n8.46\nin)Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyesWeight1.24\nkg\n(\n=\n43.74\noz\n/\n2.73\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6U4CH/A",
+      "title": "13 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "snippet": "定制你的\n13\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n13.6",
+      "summary": "定制你的\n13\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n13.6\n英寸\nLiquid\n视网膜显示屏,支持原彩显示2\n1200\n万像素\nCenter\nStage\n摄像头\nMagSafe\n3\n充电端口\n两个雷雳\n4\n端口\n35W\n双\nUSB‐C\n端口小型电源适配器\n带有触控\nID\n的背光妙控键盘\n-\n中文\n(拼音)\nRMB\n9,499",
+      "date_published": "2025-10-28T08:32:21+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 5,
+      "url": "http://support.apple.com/kb/SP714?locale=zh_CN",
+      "title": "MacBook Air(13 英寸,2015 年初) - 技术规格 - 官方 Apple 支持 (中国)",
+      "snippet": "显示屏 13.3 英寸 (对角线) LED 背光光面宽显示屏,支持数百万色彩 支持分辨率:16:10 宽高比时为 1440 x 900 (初始)、1280 x 800、1152 x 720 和1024",
+      "summary": "显示屏 13.3 英寸 (对角线) LED 背光光面宽显示屏,支持数百万色彩 支持分辨率:16:10 宽高比时为 1440 x 900 (初始)、1280 x 800、1152 x 720 和1024 x 640 像素;4:3 宽高比时为 1024 x 768 和800 x 600 像素 存储设备 1 128GB 128GB PCIe 闪存 256GB 256GB PCIe 闪存 可选配",
+      "date_published": "2025-02-03T12:59:51+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6V4CH/A",
+      "title": "13 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "snippet": "定制你的\n13\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n24GB\n统一内存\n512GB\n固态硬盘\n13.6",
+      "summary": "定制你的\n13\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n24GB\n统一内存\n512GB\n固态硬盘\n13.6\n英寸\nLiquid\n视网膜显示屏,支持原彩显示2\n1200\n万像素\nCenter\nStage\n摄像头\nMagSafe\n3\n充电端口\n两个雷雳\n4\n端口\n35W\n双\nUSB‐C\n端口小型电源适配器\n带有触控\nID\n的背光妙控键盘\n-\n中文\n(拼音)\nRMB\n10,999",
+      "date_published": "2025-10-28T08:54:41+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 7,
+      "url": "https://ask.zol.com.cn/x/2826076.html",
+      "title": "macbook air屏幕好不好-ZOL问答",
+      "snippet": "默认排序 默认排序 按时间排序 已采纳 1440 x 900 分辨率,屏幕效果还可以。 但是比retina还是差远了。 个人推荐13寸的。 11寸的实在要也早就上市了,和13寸同期推出的。  取消",
+      "summary": "默认排序 默认排序 按时间排序 已采纳 1440 x 900 分辨率,屏幕效果还可以。 但是比retina还是差远了。 个人推荐13寸的。 11寸的实在要也早就上市了,和13寸同期推出的。  取消",
+      "date_published": "2024-12-03T07:42:52+08:00",
+      "site_name": "ZOL中关村在线问答"
+    },
+    {
+      "index": 8,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络",
+      "summary": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术)1; 初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 16GB 统一内存 可选配: 24GB 或32GB 16GB 16GB 统一内存 可选配: 24GB 或32GB 24GB 24GB 统一内存 可选配: 32GB 最长可达 18 小时的流媒体视频播放 最长可达 15 小时",
+      "date_published": "2024-05-05T21:58:54+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 9,
+      "url": "https://support.apple.com/zh-cn/122209",
+      "title": "MacBook Air(13 英寸,M4,2025 年) - 技术规格 - 官方 Apple 支持 (中国)",
+      "snippet": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形处理器、 10 核图形处理器 硬件加速光",
+      "summary": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形处理器、 10 核图形处理器 硬件加速光线追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术) 1 ;初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 统一内存 可选配: 24GB 或32GB 电池和电源 2 最长可达 18 小时的流媒体视频播放 最长可达 15 小时的无线上网 内置 53.8 瓦时锂聚合物电池 30W USB-C 电源适配器 (随附于 8 核图形处理器的 M4 机型) 35W 双USB-C 端口小型电源适配器 (随附于 10 核图形处理器的 M4 机型;8 核图形处理器的 M4 机型可选配) USB-C 转MagSafe 3 连接线 可快速充电 (使用 70W USB-C 电源适配器) 存储容量 3 256GB 固态硬盘 可选配: 512GB、1TB 或2TB 充电和外设扩展 MagSafe 3 充电端口 3.5 毫米耳机插孔 两个雷雳 4 (USB-C) 端口,均可支持: 充电 DisplayPort 雷雳 4 (速率最高可达 40Gb/s) USB 4 (速率最高可达 40Gb/s) 显示器支持 同时支持初始分辨率下的内置显示屏 (可显示 10 亿色彩) 以及: 多达两台分辨率",
+      "date_published": "2025-04-16T01:24:32+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/835907937_121924584",
+      "title": "苹果M4芯片MacBook Air即将登场,15英寸屏幕引领市场潮流_用户_产品_性能",
+      "snippet": "新款MacBook Air将包括13英寸和15英寸两种型号,显示屏尺寸的扩展将为用户提供更多选择,尤其是对想要更大工作区域的专业用户而言。根据透露的消息,该款MacBook Air将继续采用高分辨率显",
+      "summary": "新款MacBook Air将包括13英寸和15英寸两种型号,显示屏尺寸的扩展将为用户提供更多选择,尤其是对想要更大工作区域的专业用户而言。根据透露的消息,该款MacBook Air将继续采用高分辨率显示屏,并可能支持更广的色域,以提升视觉体验。这无疑会吸引设计师、视频编辑及其他专业领域的用户,让他们在工作中能够享受到更为清晰和丰富的色彩表现。",
+      "date_published": "2024-12-12T16:22:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 11,
+      "url": "https://finance.sina.com.cn/tech/roll/2025-03-24/doc-ineqtfvu8030697.shtml",
+      "title": "苹果Apple MacBook Air 13英寸M4芯片笔记本电脑",
+      "snippet": "苹果Apple MacBook Air 13英寸M4芯片笔记本电��新浪科技公众号 “掌”握科技鲜闻 (微信搜索techsina或扫描左侧二维码关注)",
+      "summary": "苹果Apple MacBook Air 13英寸M4芯片笔记本电��新浪科技公众号 “掌”握科技鲜闻 (微信搜索techsina或扫描左侧二维码关注)",
+      "date_published": "2025-03-24T07:18:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 12,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M3-Wi-Fi-6E.811597.0.html",
+      "title": "Apple MacBook Air 13 M3 评测:速度更快,配备 Wi-Fi 6E - Notebookcheck CN",
+      "snippet": "Apple\nAir\n继续采用\n13.6\n英寸\nIPS\n屏幕。其分辨率为\n2,560\nx\n1,664\n像素,略有偏差。额外的\n64\n个垂直像素用于凹槽旁边的区域。一如既往,它看起来并不是最好的,但也没有",
+      "summary": "Apple\nAir\n继续采用\n13.6\n英寸\nIPS\n屏幕。其分辨率为\n2,560\nx\n1,664\n像素,略有偏差。额外的\n64\n个垂直像素用于凹槽旁边的区域。一如既往,它看起来并不是最好的,但也没有占用实际\n16:10\n面板的任何空间。\n主观而言,该面板的画质依然令人印象深刻。此外,macOS\n仍然没有显示缩放问题。不过,由于该机型采用的仍是\n60\n赫兹面板,我们希望它能升级到\n120\n赫兹。它的响应时间不算特别快,但也不明显偏慢--在日常使用中,你不会注意到任何重影现象。它不使用\nPWM,屏幕亮度和色温会根据环境光线自动调整。",
+      "date_published": "2024-03-09T06:07:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 13,
+      "url": "https://www.chinaz.com/top/ask/696_703.shtml",
+      "title": "MacBook Air M2屏幕参数怎么样 使用的M2芯片性能怎么样?",
+      "snippet": "13.6英寸Liquid 视网膜显示屏,初始分辨率2560 x 1664 (224 ppi) 13.6英寸Liquid 视网膜显示屏,初始分辨率2560 x 1664 (224 ppi) MacBoo",
+      "summary": "13.6英寸Liquid 视网膜显示屏,初始分辨率2560 x 1664 (224 ppi) 13.6英寸Liquid 视网膜显示屏,初始分辨率2560 x 1664 (224 ppi) MacBook Air M2使用了一块13.6 英寸Liquid 视网膜显示屏,初始分辨率 2560 x 1664 (224 ppi),支持十亿色彩,500 尼特亮度,支持广色域 (P3) 和原彩显示技术。它还可以外接显示屏,同时支持初始分辨率下的内置显示屏 (可显示十亿色彩) 以及: 一台分辨率最高达 6K (60Hz) 的外接显示器。",
+      "date_published": "2025-01-02T04:09:05+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4-Entry.1063654.0.html",
+      "title": "Apple MacBook Air 13 M4 Entry - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4\nEntrySpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP",
+      "summary": "Apple\nMacBook\nAir\n13\nM4\nEntrySpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-Core,\n20\nW\nPL2\n/\nShort\nBurst,\n8\nW\nPL1\n/\nSustainedMemory16\nGB\n,\nLPDDR5-7500,\nDual-Channel,\nonboardDisplay13.60\ninch\n16:10,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP0256Z,\n256\nGB\n,\n206\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\nAudio\nConnections:\n3.5\nmm\nStereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingBroadcom\n0x14E4,\n0x4388\nWiFi\n6E\nAirPort\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215\n(\n=\n0.44\nx\n11.97\nx\n8.46\nin)Battery53.8\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n15\nSequoiaCameraWebcam:\n12\nM",
+      "date_published": "2025-07-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 15,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "summary": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "date_published": "2025-10-29T22:12:03+08:00",
+      "site_name": "中关村在线产品库"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M4.984399.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck CN",
+      "snippet": "Apple MacBook Air 13 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-CoreDisplay13.60 inch 20:13, 2560 x 1664 pixel 225 PPI, IPS, glossy: yes, 60 HzConnections2 Thunderbolt, USB-C Power Delivery (PD), 1 Fingerprint ReaderNetworking802.11 a/b/g/n/ac/ax (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/), Bluetooth 5.3Sizeheight x width x depth (in mm): 11.3 x 304.1 x 215Battery53.8 Wh Silicon-CarbonCameraPrimary Camera: 12 MPixAdditional featuresSpeakers: Stereo, Keyboard: Chiclet, Keyboard Light: yes Price comparison Apple MacBook Air 13 M4 Ave",
+      "summary": null,
+      "date": "2025-03-21",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products, services, and OS functions may not be available in this country. MacBook Air Technical Specifications Sky Blue, Silver, Starlight, Midnight 13.6-inch (diagonal) LED-backlit display with IPS technology; 2560-by-1664 native resolution at 224 pixels per inch 500 nits brightness Support for 1 billion colors Wide color (P3) True Tone technology 16GB unified memory 24GB or 32GB 16GB unified memory 24GB or 32GB Up to 18 hours video streaming Up to 15 hours wireless web Built-in 53.8‐watt‐hour lithium‐polymer battery 30W USB-C Power Adapter (included with M4 with 8‐core GPU) 35W Dual USB-C P",
+      "summary": null,
+      "date": "2025-12-20",
+      "site": "apple.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple MacBook Air 13 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-CoreDisplay13.60 inch 20:13, 2560 x 1664 pixel 225 PPI, IPS, glossy: yes, 60 HzConnections2 Thunderbolt, USB-C Power Delivery (PD), 1 Fingerprint ReaderNetworking802.11 a/b/g/n/ac/ax (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/), Bluetooth 5.3Sizeheight x width x depth (in mm): 11.3 x 304.1 x 215 ( = 0.44 x 11.97 x 8.46 in)Battery53.8 Wh Silicon-CarbonCameraPrimary Camera: 12 MPixAdditional featuresSpeakers: Stereo, Keyboard: Chiclet, Keyboard Light: yesWeight1.24 kg ( =",
+      "summary": null,
+      "date": "2025-03-21",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6U4CH/A",
+      "title": "13 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "snippet": "定制你的 13 英寸 MacBook Air - 天蓝色 Apple M4 芯片 (10 核中央处理器、10 核图形处理器和 16 核神经网络引擎) 16GB 统一内存 512GB 固态硬盘 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示2 1200 万像素 Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 35W 双 USB‐C 端口小型电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音) RMB 9,499",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "http://support.apple.com/kb/SP714?locale=zh_CN",
+      "title": "MacBook Air(13 英寸,2015 年初) - 技术规格 - 官方 Apple 支持 (中国)",
+      "snippet": "显示屏 13.3 英寸 (对角线) LED 背光光面宽显示屏,支持数百万色彩 支持分辨率:16:10 宽高比时为 1440 x 900 (初始)、1280 x 800、1152 x 720 和1024 x 640 像素;4:3 宽高比时为 1024 x 768 和800 x 600 像素 存储设备 1 128GB 128GB PCIe 闪存 256GB 256GB PCIe 闪存 可选配",
+      "summary": null,
+      "date": "2025-02-03",
+      "site": "apple.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6V4CH/A",
+      "title": "13 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "snippet": "定制你的 13 英寸 MacBook Air - 天蓝色 Apple M4 芯片 (10 核中央处理器、10 核图形处理器和 16 核神经网络引擎) 24GB 统一内存 512GB 固态硬盘 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示2 1200 万像素 Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 35W 双 USB‐C 端口小型电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音) RMB 10,999",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://ask.zol.com.cn/x/2826076.html",
+      "title": "macbook air屏幕好不好-ZOL问答",
+      "snippet": "默认排序 默认排序 按时间排序 已采纳 1440 x 900 分辨率,屏幕效果还可以。 但是比retina还是差远了。 个人推荐13寸的。 11寸的实在要也早就上市了,和13寸同期推出的。 取消",
+      "summary": null,
+      "date": "2024-12-03",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏",
+      "summary": null,
+      "date": "2024-05-05",
+      "site": "apple.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://support.apple.com/zh-cn/122209",
+      "title": "MacBook Air(13 英寸,M4,2025 年) - 技术规格 - 官方 Apple 支持 (中国)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/835907937_121924584",
+      "title": "苹果M4芯片MacBook Air即将登场,15英寸屏幕引领市场潮流_用户_产品_性能",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://finance.sina.com.cn/tech/roll/2025-03-24/doc-ineqtfvu8030697.shtml",
+      "title": "苹果Apple MacBook Air 13英寸M4芯片笔记本电脑",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M3-Wi-Fi-6E.811597.0.html",
+      "title": "Apple MacBook Air 13 M3 评测:速度更快,配备 Wi-Fi 6E - Notebookcheck CN",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.chinaz.com/top/ask/696_703.shtml",
+      "title": "MacBook Air M2屏幕参数怎么样 使用的M2芯片性能怎么样?",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4-Entry.1063654.0.html",
+      "title": "Apple MacBook Air 13 M4 Entry - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "1fd5892a2edc6949f5c0e05a0bad9ce312ca8f54ef5d7c3d304a7f16ca30832d",
+    "candidates": "1c1cdf29d4231975040a56a6dd4d13b9aac1c1c45adb0180610f50169c6682de",
+    "file": "5da236a3c412613db8413658bf4c09e9434ad79ec28751d6ffffbdd16bf5065d"
+  }
+}

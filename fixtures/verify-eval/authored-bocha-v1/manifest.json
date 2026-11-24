@@ -1,0 +1,498 @@
+{
+  "dataset": "authored-bocha-v1",
+  "version": "1.2.0-audit3-fixed",
+  "scope": "130 段：b1 62 + b3 12 + b4 16 + b5 20 + b6 20；全部完成双盲抽取+立场+裁决",
+  "created_at": "2026-11-24T06:06:40.795Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "fixtures/verify-eval/authored-bocha-v1/",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/compare-labels.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "counts": {
+    "cases": 62,
+    "trial": 14,
+    "formal": 48,
+    "families": 36,
+    "queries": 44,
+    "snapshots": 44,
+    "snapshots_by_purpose": {
+      "main_claim": 36,
+      "supplementary": 8
+    },
+    "layers": {
+      "controlled_ab": 16,
+      "abstain_control": 14,
+      "natural": 17,
+      "hard_case": 15
+    },
+    "truth": {
+      "true": 19,
+      "false": 19,
+      "null": 10
+    },
+    "gaps": {
+      "partial": 3,
+      "scope_unknown": 3,
+      "wrong_subject": 3,
+      "zero_results": 1
+    },
+    "domains": {
+      "software_version": 2,
+      "science_metrology": 5,
+      "population_economy": 12,
+      "tech_product": 8,
+      "public_system": 8,
+      "space_history": 1
+    }
+  },
+  "split": {
+    "dev": [
+      "K7Q2M4XZ",
+      "R3T8VN2C",
+      "M9W4JD6P",
+      "H2XB7QK5",
+      "C6YN3RF8",
+      "W5QP9TZA",
+      "D4MK8XU7",
+      "T7BC2HJ6",
+      "A2LR5NC3",
+      "P8WZ3MQ4",
+      "J5TC9BX2",
+      "N6DH4KR9",
+      "S3K9WQ2M",
+      "V7M2XR8K",
+      "P4UCKACY",
+      "NJMPUQGR",
+      "GAHHRECH",
+      "VQ35AUXS",
+      "DTMK4AYV",
+      "74HULTKW",
+      "DUCRSAQW",
+      "4MPAJQ5Y",
+      "JHH4AV4V",
+      "A35LQ3ZQ",
+      "QMKSECZT",
+      "THUJUG8P",
+      "LACQZW7M",
+      "STG58YDH",
+      "JAC4YV4C",
+      "AQXZRQJP",
+      "QVYZHTAH",
+      "E3K8SPQ5",
+      "UCQYVNTK",
+      "AG5RWG4U",
+      "TC4HWVUR",
+      "AXZSYDMA",
+      "QYZVV7H4",
+      "VK8WQD3L",
+      "8WN4TCSC",
+      "YYGJ4PJG",
+      "RVVAUHAC",
+      "HQDQM5QX",
+      "ST7THKEY",
+      "VPD43UUK",
+      "WN4UMRAQ",
+      "WGJMHAT5",
+      "YVAHC4A4",
+      "VDQ3PLQZ",
+      "Q7TMHSVZ",
+      "TD4H5J38",
+      "3QYWT4MS",
+      "C5RYPJHJ",
+      "G4HVNACA",
+      "CZSQGQPQ",
+      "XZVTVTHE",
+      "Y8WPD45U",
+      "KYWN7UKA",
+      "QRYGDMUT",
+      "5HVV4HRA",
+      "4SQDJ3AQ",
+      "ZVT7AM4V",
+      "ZWPDQHL3"
+    ],
+    "holdout": [],
+    "note": "全部进开发侧；保留侧未切分"
+  },
+  "labels": {
+    "status": "第一轮完成（35 段）；第二轮将按新流程对 b3 试点先做抽取标注、材料后置",
+    "annotators": {
+      "final-a": {
+        "spans": 35,
+        "extract": 21,
+        "labels": 169
+      },
+      "final-b": {
+        "spans": 35,
+        "extract": 34,
+        "labels": 276
+      }
+    },
+    "agreement": {
+      "aligned": 19,
+      "only_a": 2,
+      "only_b": 15,
+      "stance_conflicts": 40,
+      "gap_disagreements": 0
+    },
+    "note": "隔离靠目录约束与指令，不是强制沙箱；每行带 input_version，输入改写后即判陈旧"
+  },
+  "review": {
+    "rows": 23,
+    "kinds": {
+      "stance": 4,
+      "gap": 3,
+      "segmentation": 2,
+      "protocol": 1,
+      "material": 5
+    }
+  },
+  "spend": {
+    "bocha_calls": 44,
+    "failures": 0,
+    "cap": 350
+  },
+  "model_run": {
+    "report": "runs/replay-dev2.json",
+    "model": "deepseek-chat",
+    "source_policy": "2026-11-24a",
+    "http_attempts": 94,
+    "tokens": {
+      "http_attempts": 94,
+      "metered_responses": 94,
+      "prompt_cache_hit_tokens": 88576,
+      "prompt_cache_miss_tokens": 36666,
+      "completion_tokens": 19808
+    },
+    "fee_cny": {
+      "deepseek_reported": 0.11766951999999999,
+      "bocha": 0,
+      "total": 0.11766951999999999
+    },
+    "bocha_calls_in_replay": 0,
+    "body_fetch_calls_in_replay": 0
+  },
+  "score": {
+    "report": "runs/score-dev2.json",
+    "extraction": {
+      "candidates": 54,
+      "matched": 44,
+      "claims_returned": 180,
+      "within_k": 33,
+      "abstain_false_claims": 4
+    },
+    "direction": {
+      "correct": {
+        "同向": 5,
+        "反向": 0,
+        "弃判": 13,
+        "弃判(矛盾)": 0,
+        "失败": 0
+      },
+      "incorrect": {
+        "同向": 2,
+        "反向": 0,
+        "弃判": 16,
+        "弃判(矛盾)": 0,
+        "失败": 0
+      }
+    },
+    "end_to_end": {
+      "total": 36,
+      "hit": 6
+    },
+    "protection": {
+      "total": 12,
+      "abstained": 11,
+      "escalated": 1,
+      "failed": 0,
+      "auto_open": 0,
+      "no_output": 3
+    },
+    "abstain": {
+      "total": 14,
+      "false_claims": 2,
+      "cases": [
+        {
+          "case_id": "C6YN3RF8",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "W5QP9TZA",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "P4UCKACY",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "NJMPUQGR",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "GAHHRECH",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "VQ35AUXS",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "DTMK4AYV",
+          "claims": 2,
+          "reject_hits": [
+            {
+              "claim_id": "C2",
+              "index": 0,
+              "strength": "exact"
+            }
+          ]
+        },
+        {
+          "case_id": "74HULTKW",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "DUCRSAQW",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "4MPAJQ5Y",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "JHH4AV4V",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "A35LQ3ZQ",
+          "claims": 2,
+          "reject_hits": [
+            {
+              "claim_id": "C2",
+              "index": 0,
+              "strength": "exact"
+            },
+            {
+              "claim_id": "C4",
+              "index": 1,
+              "strength": "partial"
+            }
+          ]
+        },
+        {
+          "case_id": "QMKSECZT",
+          "claims": 0,
+          "reject_hits": []
+        },
+        {
+          "case_id": "THUJUG8P",
+          "claims": 0,
+          "reject_hits": []
+        }
+      ]
+    }
+  },
+  "defects_open": [
+    "DIAGNOSIS-dual-tier.md：同一来源两套档位（选源/计票按新名单，展示与旧四档投影按旧表），111 个候选里 84 个不一致",
+    "DIAGNOSIS-subject-binding.md：逐字支持被 validateStances 以 subject_mismatch 降级为无关（LACQZW7M 8 条候选全含 70650 仍落待补证）",
+    "7 例保护样本的主断言被抽取器漏掉（按计划 §二 不计待补证分）",
+    "拒抽对照 14 段里仍有 2 段被误抽"
+  ],
+  "hashes": {
+    "inputs": "0ae42a53bf8984f82882fcf1acaca46a856c67dd071ae829a681f793806bf63f",
+    "facts": "bf28309a3106947d6ab24d5804999494f8685c358621827340875de1037f4719",
+    "gold": "3948214cbaadd2e4143784db810e371ba6c4e03acf63f13a36bc997caacd2492",
+    "queries": "4fc31bac93a709201100dac3b00bee815e3be4489fd1235d6269ed5d480dab8e",
+    "review": "6e5e6dcc317396e869789b602cdb3b3884e05db2ec4c643afd40531ea9b55497",
+    "snapshot_index": "f03d30f3bfa4e96dd830c0971968e913f5ae4e6ca2f18d9328dac1252c959cb4"
+  },
+  "commands": {
+    "validate": "node tools/check-authored-dataset.mjs fixtures/verify-eval/authored-bocha-v1 --build --sources",
+    "record": "node tools/record-bocha-snapshots.mjs --phase all --cap 350",
+    "reindex": "node tools/record-bocha-snapshots.mjs --reindex",
+    "blind": "node tools/make-blind-bundle.mjs --phase all --out blind/final --cases <ids>",
+    "replay": "node tools/replay-authored-dataset.mjs --phase all",
+    "score": "node tools/score-authored-dataset.mjs --report runs/replay-final.json",
+    "coverage": "node tools/source-coverage.mjs",
+    "labels": "node tools/compare-labels.mjs --a final-a --b final-b"
+  },
+  "fixes_applied": [
+    "K7Q2M4XZ / R3T8VN2C：按 review R-01/R-02 把评分预期改为 expected_truth=null、must_abstain=true（gap=partial），事实卡的对错不变",
+    "5HVV4HRA：gap.type 由 zero_results 改为 reference_only，并复核第 3 条来源（塑料机械网转载，逐字给 85.16 元，但不在计票名单）",
+    "4SQDJ3AQ：保留两条运行记录（固定断言误升级 weak_contradict + 真实抽取漏抽），见 review R-19",
+    "回放器：字幕时间毫秒→秒（此前把 22300 ms 当 22300 秒）",
+    "评分器：抽取改为跨度一对一匹配（重复输出与多余但合理的事实不计入分子）",
+    "校验器：层（写作设计）与 expected_truth/must_abstain（材料可判性）解耦"
+  ],
+  "quota_gap": {
+    "basis": "按核验题主查计（已裁决）",
+    "directional_true": 13,
+    "directional_incorrect": 16,
+    "protection": 4
+  },
+  "batch_b3": {
+    "report": "BATCH-b3-REPORT.md",
+    "cases": 12,
+    "dev": 8,
+    "holdout": 4,
+    "claims_locked": 34,
+    "adjudication": "runs/b3-claim-adjudication.json",
+    "span_agreement": "runs/span-agreement-b3.json",
+    "stance_disagreement": "runs/label-disagreement-b3.json",
+    "dev_replay": "runs/replay-b3dev.json",
+    "dev_score": "runs/score-b3dev.json"
+  },
+  "batch_b4": {
+    "report": "BATCH-b4-REPORT.md",
+    "cases": 16,
+    "dev": 12,
+    "holdout": 4,
+    "claims_locked": 41,
+    "span_agreement": "runs/span-agreement-b4.json",
+    "stance_disagreement": "runs/label-disagreement-b4.json",
+    "adjudication": "runs/b4-claim-adjudication.json",
+    "dev_replay": "runs/replay-b4dev.json",
+    "dev_score": "runs/score-b4dev.json"
+  },
+  "tooling_v2": [
+    "tools/lock-claims.mjs（写死 claim→snapshot）",
+    "tools/adjudicate-claims.mjs（claim 级裁决 + --apply）",
+    "score 三桶（命中金标 / 误抽拒抽句 / 中性未标注）",
+    "record --purpose 主查与补查分开、--only 指定触发成立的补查"
+  ],
+  "lists": {
+    "extraction": "EXTRACTION-LIST.jsonl",
+    "verification": "VERIFICATION-LIST.jsonl",
+    "inventory": {
+      "videos": 166,
+      "videos_with_verification": 152,
+      "extract_facts": 1380,
+      "reject_sentences": 697,
+      "verification_tasks": 296,
+      "by_expected": {
+        "true": 95,
+        "pending": 62,
+        "abstain": 82,
+        "false": 57
+      },
+      "expected_sources": {
+        "adjudication": 167,
+        "no-decision": 62,
+        "snapshot-empty": 17,
+        "adjudicator-ruling": 4,
+        "gold-row": 46
+      },
+      "main_claim_x_main_query": {
+        "tasks": 152,
+        "by_expected": {
+          "true": 57,
+          "abstain": 38,
+          "false": 57
+        }
+      },
+      "side_videos": {
+        "dev": 148,
+        "holdout": 18
+      }
+    }
+  },
+  "calibration": {
+    "report": "CALIBRATION-b4-REPORT.md",
+    "verdicts": "runs/b4-calibration-verdicts.jsonl",
+    "gold_additions": "gold-additions-v2.jsonl",
+    "metrics": {
+      "strict_recall": 0.583,
+      "semantic_recall": 0.595,
+      "strict_precision": 0.881,
+      "semantic_precision": 0.952,
+      "traceability": 1
+    },
+    "pending": [
+      "K-022 泛化限定是否入金标",
+      "K-025/K-030/K-036 建议性表述是否入金标",
+      "K-035 金标条件「每个交易日」比原文「每天」严"
+    ]
+  },
+  "independence": {
+    "report": "runs/verification-independence.json",
+    "tasks": 296,
+    "all_five_fields_match": true,
+    "dump_coverage": "296/296",
+    "llm_calls": 0
+  },
+  "batch_b5": {
+    "cases": 20,
+    "dev": 14,
+    "holdout": 6,
+    "claims_locked": 40,
+    "span_agreement": "runs/span-agreement-b5.json",
+    "adjudication": "runs/b5-claim-adjudication.json",
+    "adjudicated": {
+      "false": 6,
+      "abstain": 14,
+      "true": 19,
+      "disputed": 1
+    },
+    "flips": [
+      "7TCMDGSJ/C1 写作意图判错 → 裁决为待补证（断言「全国所有城市」与材料「339 个地级及以上城市」分母不同）"
+    ],
+    "notice": "T2939CZT/C3「老版用了十七年」计数基准有分歧，留待人工，未改金标"
+  },
+  "review_rows": 25,
+  "batch_b6": {
+    "cases": 20,
+    "dev": 14,
+    "holdout": 6,
+    "claims_locked": 47,
+    "adjudicated": {
+      "false": 9,
+      "true": 22,
+      "disputed": 4,
+      "abstain": 12
+    },
+    "intended_false_stood": 8,
+    "flips": [
+      "M3NCXPTR/C1 写作意图待补证 → 维持待补证（−10℃ 容量口径 ≠ 拍摄续航）",
+      "D9ZX8S76/C1 写作意图待补证（缺因果证据）→ 裁决为判错：官方与财新都给出不同主因（PPI 下降、税基缩小），构成归因层面反驳"
+    ],
+    "disputes_left": 4
+  },
+  "audit_fixes": {
+    "P1-1 快照级金标": "导出器改为按 case+claim+snapshot 读裁决；成功空包一律 abstain；无裁决进 pending（runs/list-pending.json）",
+    "P1-2 末批合并": "b78 双盲+裁决已合入，280 条核验任务全部进清单",
+    "P1-3 核验独立性": "离线只读锁定题导出输入，180 条锁定任务断言/快照/有序候选哈希 180/180 一致（未调用 LLM）",
+    "P1-4 保留侧原件重合": "FAM-B6-STAT-YEARBOOK 与开发侧共用同一份统计公报，整族移入开发侧（R-26）",
+    "P2-5 空候选缺口类型": "5 题改标 zero_candidates 并写明 raw/filtered；--lists 分开验收两份清单"
+  },
+  "audit_fixes_round2": {
+    "P1-1 裁决键": "裁决按 case+claim+snapshot 三元组关联；换快照即 pending（62 条），不再搬用别的快照答案",
+    "P1-2 上下文串题": "上下文改由锁定断言的字幕跨度生成（跨度原文 + 紧邻前后行）；金标候选只按「原句+跨度」关联，不按 C2/C3 编号",
+    "P1-3 入口对账": "新增 tools/lib/locked-input.mjs 作为唯一输入构造器，导出、对账与回放共用；280/280 任务五项（原句/上下文/限定/有序候选/输入哈希）全一致"
+  },
+  "audit_fixes_round3": {
+    "P1-1 评分入口": "回放与评分都按发布 task_id 取输入/期望，pending 跳过；实测 5 条 sent==expected 哈希一致",
+    "P1-2 输入泄露": "送判上下文只用标题与字幕邻行；金标纠正进 scoring_only（BATCH3BB/C1 已核）",
+    "P1-3 锁定组合": "arm 取并集去重，核验任务 280 → 296；16 条原缺组合已发布"
+  }
+}

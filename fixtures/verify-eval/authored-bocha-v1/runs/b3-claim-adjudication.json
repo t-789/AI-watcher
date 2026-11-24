@@ -1,0 +1,528 @@
+{
+  "created_at": "2026-11-24T08:20:07.927Z",
+  "rule": "两人都判材料不足→abstain；两人都不判不足且方向一致→true/false；其余→disputed 交审核",
+  "rows": [
+    {
+      "case_id": "BATCH3AA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "年末全国发电装机容量是三十三万四千八百六十二万千瓦",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1
+      },
+      "tally_b": {
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3AA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "换个数就是三十三点五亿千瓦",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1
+      },
+      "tally_b": {
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3AA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "火电是十四万四千四百四十五万千瓦",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1
+      },
+      "tally_b": {
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3AB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "煤炭消费量占能源消费总量比重百分之五十三点二比上年上升了一点六个百分点",
+      "gap_a": "断言要求2024年（同段落的能源消费总量59.6亿吨标准煤）煤炭消费量占能源消费总量比重53.2%、比上年上升1.6个百",
+      "gap_b": "原句要求 2024 年能源消费总量中煤炭占比 53.2%、且比上年上升 1.6 个百分点；快照里只有 2023 年统计公",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3AB",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "煤炭消费量涨了百分之一点七",
+      "gap_a": "断言是2024年煤炭消费量增长1.7%；快照只出现2023年'煤炭消费量增长5.6%'（第5、7条），其余条目不含202",
+      "gap_b": "原句要求 2024 年煤炭消费量同比涨 1.7%；快照只有 2023 年公报的「煤炭消费量增长5.6%」与 2023 年",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3AB",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "原油消费量是往下走的",
+      "gap_a": "断言是2024年原油消费量同比下降；快照只有2023年'原油消费量增长9.1%'（第5、7条），没有任何2024年原油消",
+      "gap_b": "原句要求 2024 年原油消费量同比下降；快照只有 2023 年公报的「原油消费量增长9.1%」，没有 2024 年原油",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3BA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "工艺换成第二代三纳米晶体管二百八十亿个",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3BA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "二零二四年五月发的",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3BA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "带了动态缓存",
+      "gap_a": "断言说M4的GPU带了动态缓存；这条断言对应的检索包（GPU/动态缓存/光线追踪/网格着色）8条候选只讲10核GPU、首",
+      "gap_b": "原句要求 M4 的 GPU「带了动态缓存」；快照 8 条候选里没有任何一条提到 M4 的动态缓存——最近的条目 2 只说",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3BB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "M4 的 CPU 最多八个核四个 P 核加四个 E 核",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "contradict": 6,
+        "irrelevant": 2
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "BATCH3BB",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "分支预测改了",
+      "gap_a": "断言说M4的CPU分支预测改了；快照8条候选全部围绕核心数量、NPU算力、GPU配置与跑分，没有一条提到分支预测或其改动",
+      "gap_b": "原句要求 M4「分支预测改了」；快照 8 条候选（含 raw 全部 16 条）只给核心数、GPU、NPU 算力与性能倍数",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3BB",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "译码和执行也加宽了",
+      "gap_a": "断言说M4的译码和执行也加宽了；快照8条候选没有任何一条涉及译码器或执行引擎宽度。",
+      "gap_b": "原句要求 M4「译码和执行也加宽了」；快照候选只覆盖核心数、GPU 与 NPU 算力，没有微架构层面的译码/执行宽度描述",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3CA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "百白破疫苗是四剂次白破疫苗只有一剂次",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3CA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "二零二一年版的程序里百白破疫苗是四剂次",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3CA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "出生那针就打了",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3CB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "现在的程序是一剂次灭活加三剂次减毒活疫苗",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 2,
+        "contradict": 6
+      },
+      "tally_b": {
+        "irrelevant": 2,
+        "contradict": 6
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "BATCH3CB",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "出生那针就打了",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3CB",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "特殊健康状态的说明里讲的是按出生后实际月龄接种",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "contradict": 2,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "BATCH3DA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十年期国债收益率二四年比上年下降逾九十一个基点",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "unverifiable": 1,
+        "irrelevant": 5
+      },
+      "tally_b": {
+        "irrelevant": 5,
+        "support": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3DA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "现券成交量创了历史新高",
+      "gap_a": "断言说2024年现券成交量创历史新高；快照8条候选全部围绕10年期国债收益率的点位与基点变动，没有任何一条提到现券成交量",
+      "gap_b": "原句要求 2024 年债券市场现券成交量创历史新高的数据；快照候选全部是国债收益率水平与单日变动，没有任何现券成交量的数",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3DA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "存量国债到年底是二百七十九只",
+      "gap_a": "断言说截至年末存量国债为279只；快照8条候选只讲收益率与个别单日行情，没有存量国债只数，也没有存量规模。",
+      "gap_b": "原句要求 2024 年末存量国债只数（二百七十九只）与规模；快照里没有任何存量国债只数/余额的统计，只有收益率曲线内容",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3DB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十年期国债收益率二四年比上年上升了九十多个基点",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3,
+        "irrelevant": 5
+      },
+      "tally_b": {
+        "irrelevant": 5,
+        "contradict": 3
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "BATCH3DB",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "十二月三十一日中债综合指数净价是一百零九点五零七六",
+      "gap_a": "断言是12月31日中债综合指数净价109.5076；快照8条候选没有任何一条提到中债综合指数或其净价，只有10年期国债收",
+      "gap_b": "原句要求 2024 年 12 月 31 日中债综合指数净价 109.5076；快照里只有国债收益率曲线与单日基点变动，没",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3DB",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "含利息那条是二百五十三点六二五",
+      "gap_a": "断言说含利息的指数读数是253.625；快照没有任何中债指数读数，也没有净价/全价两条口径的对照。",
+      "gap_b": "原句要求含利息再投资口径的中债综合指数 253.625；快照里没有中债综合指数的任何点位或口径说明",
+      "tally_a": {},
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BATCH3EA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "2024 年我们国家累计发射运载火箭共 68 次这个次数创了历史新高",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3EA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "芯级五米直径",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3EA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "边上四个助推器",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "irrelevant": 4,
+        "support": 4
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3EB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "地球同步转移轨道它的运力是 25 吨",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "BATCH3EB",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "这个数创了历史新高",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3EB",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "发射时间是二十点四十三分",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3FA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "保护期是作者终生加上死后五十年截止在作者死亡后第五十年的 12 月 31 日",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3FA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "几个人合写的作品按最后去世那位算",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "irrelevant": 2,
+        "support": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3FA",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "法人或者非法人组织的作品还有职务作品发表权保护期是五十年",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BATCH3FB",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "通过之后马上生效也就是 2020 年 11 月 11 日起施行",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "contradict": 6,
+        "irrelevant": 2
+      },
+      "verdict": "false"
+    }
+  ]
+}

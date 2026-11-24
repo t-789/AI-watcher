@@ -1,0 +1,210 @@
+{
+  "started_at": "2026-11-24T09:53:29Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 102,
+  "queries": [
+    {
+      "at": "2026-11-24T09:53:29Z",
+      "query_id": "b5-dev/Q-01",
+      "clean_query": "MacBook Air M4 13英寸 整机重量 1.24kg 官方规格",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E8DE80E0",
+      "raw": 7,
+      "candidates": 7
+    },
+    {
+      "at": "2026-11-24T09:53:30Z",
+      "query_id": "b5-dev/Q-06",
+      "clean_query": "MacBook Air M4 24GB 内存 版本 整机重量 差异",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6DD4EFAA",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:30Z",
+      "query_id": "b5-dev/Q-09",
+      "clean_query": "2024年 国内生产总值 1349084亿元 比上年增长5.0% 统计公报",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-0AFDE535",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:31Z",
+      "query_id": "b5-dev/Q-17",
+      "clean_query": "2024年 分季度 国内生产总值 一季度5.3% 二季度4.7% 统计公报",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-EC765944",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:31Z",
+      "query_id": "b5-dev/Q-24",
+      "clean_query": "2024年 规模以上工业增加值 增长5.8% 全部工业增加值 5.7% 统计公报",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-7D2FC976",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:32Z",
+      "query_id": "b5-dev/Q-29",
+      "clean_query": "2024年 一般公共预算支出 教育支出 分项 占比 财政部",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E2D0963D",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:32Z",
+      "query_id": "b5-dev/Q-33",
+      "clean_query": "2024年 全国一般公共预算支出284612亿元 比上年增长3.6%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-CC2225F6",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:33Z",
+      "query_id": "b5-dev/Q-37",
+      "clean_query": "Windows 11 24H2 OS build 26100 release information",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5B05D415",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:33Z",
+      "query_id": "b5-dev/Q-41",
+      "clean_query": "Windows 11 24H2 内部版本号 是多少 OS build",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C0CE4004",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:34Z",
+      "query_id": "b5-dev/Q-45",
+      "clean_query": "2024年 空气质量达标城市 占65.5% 在监测的339个地级及以上城市",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B469246C",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:34Z",
+      "query_id": "b5-dev/Q-49",
+      "clean_query": "2024年 全国居民人均可支配收入 中位数 34707元 平均数 41314元",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-32C3457B",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:35Z",
+      "query_id": "b5-dev/Q-53",
+      "clean_query": "长江流域 国家地表水考核断面 水质优良 比例 2024年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-037F7606",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:35Z",
+      "query_id": "b5-dev/Q-55",
+      "clean_query": "空气质量达标 PM2.5 年均浓度 35微克每立方米 标准 判定",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D920A19B",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:36Z",
+      "query_id": "b5-holdout/Q-01",
+      "clean_query": "詹姆斯·韦布空间望远镜 发射日期 2021 年 12 月 25 日 第二拉格朗日点 距地球 150 万公里",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8231D26D",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:36Z",
+      "query_id": "b5-holdout/Q-03",
+      "clean_query": "阿波罗11号 1969 年 7 月 20 日 登月舱着陆 剩余燃料 土星五号 363 英尺 推力 7 月 24 日溅落",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8AE8A876",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:37Z",
+      "query_id": "b5-holdout/Q-05",
+      "clean_query": "生活饮用水卫生标准 GB 5749-2022 强制性国家标准 2022 年第 3 号公告 实施日期 2023 年 4 月 1 日 代替 GB 5749-2006",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-9746197E",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:37Z",
+      "query_id": "b5-holdout/Q-07",
+      "clean_query": "第七次全国人口普查 常住人口城镇化率 63.89% 户籍人口城镇化率 45.4% 人户分离人口 流动人口 跨省流动",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-EE70C5FD",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T09:53:38Z",
+      "query_id": "b5-holdout/Q-09",
+      "clean_query": "第七次全国人口普查 全国人口 1411778724 人 1443497378 人 年平均增长率 0.53% 家庭户 2.62 人 漏登率",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-08BB09F6",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T09:53:38Z",
+  "spent_after": 120,
+  "requests_total": 18
+}

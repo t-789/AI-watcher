@@ -1,0 +1,445 @@
+{
+  "version": "1",
+  "generated_at": "2026-11-24T07:57:12.592Z",
+  "policy": {
+    "dev_ratio": "2:1（按家族分组，不按片段）",
+    "rules": [
+      "同一事件、同一 A/B 改写、共用关键原件的题必须放在同一侧",
+      "与已公开开发用例（fixtures/verify-eval/claims.jsonl、fact-test/）重合的家族只进开发侧",
+      "保留侧在金标封存前不跑产品、不用当前抽取器或来源名单筛题",
+      "现有 62 段全部属开发侧"
+    ]
+  },
+  "existing": {
+    "side": "dev",
+    "cases": 62,
+    "note": "试采 14 + 正式 48；家族见 facts.jsonl 的 family_id"
+  },
+  "pilot": {
+    "batch": "b3",
+    "cases": 12,
+    "families": [
+      {
+        "family_id": "FAM-B3-ENERGY-MIX",
+        "side": "dev",
+        "topic": "能源结构：全年总量 → 单季增速 → 个人评价",
+        "domain": "population_economy",
+        "cases": [
+          "BATCH3AA",
+          "BATCH3AB"
+        ]
+      },
+      {
+        "family_id": "FAM-B3-CPU-SPEC",
+        "side": "dev",
+        "topic": "消费电子规格：代际参数与实测差异",
+        "domain": "tech_product",
+        "cases": [
+          "BATCH3BA",
+          "BATCH3BB"
+        ]
+      },
+      {
+        "family_id": "FAM-B3-VACCINE-SCHED",
+        "side": "dev",
+        "topic": "公共卫生接种程序与剂次",
+        "domain": "science_metrology",
+        "cases": [
+          "BATCH3CA",
+          "BATCH3CB"
+        ]
+      },
+      {
+        "family_id": "FAM-B3-TREASURY-YIELD",
+        "side": "dev",
+        "topic": "国债收益率与期限结构",
+        "domain": "population_economy",
+        "cases": [
+          "BATCH3DA",
+          "BATCH3DB"
+        ]
+      },
+      {
+        "family_id": "FAM-B3-LAUNCH-MASS",
+        "side": "holdout",
+        "topic": "航天运载能力与轨道质量",
+        "domain": "space_history",
+        "cases": [
+          "BATCH3EA",
+          "BATCH3EB"
+        ]
+      },
+      {
+        "family_id": "FAM-B3-COPYRIGHT-TERM",
+        "side": "holdout",
+        "topic": "著作权保护期与生效时间",
+        "domain": "public_system",
+        "cases": [
+          "BATCH3FA",
+          "BATCH3FB"
+        ]
+      }
+    ],
+    "note": "FAM-B3-LAUNCH-MASS 与 FAM-B3-COPYRIGHT-TERM 为保留侧，冻结金标前不跑产品、不用 tier 名单筛题",
+    "id_policy": "本批试点用可读 ID（BATCH3+家族字母+序号字母）；case_id 正则排除 0/1，所以末位 1→A、2→B。正式批次改用 ID-ROSTER.json 的随机不透明 ID。"
+  },
+  "batches": {
+    "b4": {
+      "cases": 16,
+      "dev": 12,
+      "holdout": 4,
+      "families": [
+        {
+          "family_id": "FAM-B4-EMPLOYMENT",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "4CRAACYN",
+            "UPAQTXRG"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-TAX-POLICY",
+          "side": "dev",
+          "domain": "public_system",
+          "cases": [
+            "MH4EAYHV",
+            "H5LUQKSD"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-ANDROID-VERSION",
+          "side": "dev",
+          "domain": "software_version",
+          "cases": [
+            "3KSAVQV7",
+            "MUJT35WD"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-VACCINE-STORAGE",
+          "side": "dev",
+          "domain": "science_metrology",
+          "cases": [
+            "HRAAC4W4",
+            "CAQQGZYJ"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-CURRENCY-RATE",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "UAACQHNU",
+            "RQQX5SGM",
+            "AEVY4VVH",
+            "4U3KZWD3"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-SATELLITE-ORBIT",
+          "side": "holdout",
+          "domain": "space_history",
+          "cases": [
+            "P4EVCZVA",
+            "HLU3X8QQ"
+          ]
+        },
+        {
+          "family_id": "FAM-B4-FOOD-STANDARD",
+          "side": "holdout",
+          "domain": "public_system",
+          "cases": [
+            "5SACYYTT",
+            "KJTGKRP4"
+          ]
+        }
+      ]
+    },
+    "b6": {
+      "cases": 20,
+      "dev": 14,
+      "holdout": 6,
+      "target": {
+        "false_intent": 8,
+        "true_intent": 4,
+        "abstain_intent": 5
+      },
+      "families": [
+        {
+          "family_id": "FAM-B6-DIRECTION",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "UMDU9STZ",
+            "MSX9HXG7"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-DENOMINATOR",
+          "side": "dev",
+          "domain": "public_system",
+          "cases": [
+            "6MKGPMJL",
+            "C93NZJSX"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-UNIT-SCALE",
+          "side": "dev",
+          "domain": "tech_product",
+          "cases": [
+            "2AY9US8G",
+            "ACNHC8UX"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-TIME-PERIOD",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "HDUPY67Y",
+            "MX9ZAZD7"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-SCOPE-CONDITION2",
+          "side": "dev",
+          "domain": "science_metrology",
+          "cases": [
+            "SKGUSQ7T",
+            "M3NCXPTR"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-VERSION-OBJECT",
+          "side": "dev",
+          "domain": "software_version",
+          "cases": [
+            "9Y9YMTWR",
+            "ANHAJGLU"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-CAUSAL-QUANT",
+          "side": "dev",
+          "domain": "public_system",
+          "cases": [
+            "CUPSSJZM",
+            "D9ZX8S76"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-STAT-YEARBOOK",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "XGUM68LC",
+            "KNCJZUX2"
+          ],
+          "moved_reason": "与开发侧 33 道题共用同一份原件（stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html，2024 年度统计公报），按「共用关键原件同侧」规则从保留侧移入开发侧"
+        },
+        {
+          "family_id": "FAM-B6-STANDARD-LIMIT",
+          "side": "holdout",
+          "domain": "public_system",
+          "cases": [
+            "39YSQ7GA",
+            "YHA8PDXH"
+          ]
+        },
+        {
+          "family_id": "FAM-B6-ORBIT-PARAM",
+          "side": "holdout",
+          "domain": "space_history",
+          "cases": [
+            "NPS6T7YM",
+            "UZXZGT7S"
+          ]
+        }
+      ]
+    },
+    "b7": {
+      "cases": 20,
+      "dev": 14,
+      "holdout": 6,
+      "target": {
+        "false_intent": 12,
+        "true_intent": 4,
+        "abstain_intent": 4
+      },
+      "families": [
+        {
+          "family_id": "FAM-B7-FALSE-DIRECTION",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "9UMQJWTM"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-DENOMINATOR",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "GCJPSLR9"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-BASEPERIOD",
+          "side": "dev",
+          "domain": "public_system",
+          "cases": [
+            "NYST8ZRA"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-TIMEPOINT",
+          "side": "dev",
+          "domain": "public_system",
+          "cases": [
+            "9A8GU7UC"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-SCALE",
+          "side": "dev",
+          "domain": "tech_product",
+          "cases": [
+            "HS6J7LMD"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-UNIT",
+          "side": "dev",
+          "domain": "tech_product",
+          "cases": [
+            "PXZSDX6X"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-CONDITION",
+          "side": "dev",
+          "domain": "science_metrology",
+          "cases": [
+            "ZMQ87GCK"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-OBJECT",
+          "side": "dev",
+          "domain": "science_metrology",
+          "cases": [
+            "UJPUTX23"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-VERSION",
+          "side": "dev",
+          "domain": "software_version",
+          "cases": [
+            "CST7WYAY"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-FALSE-OPERATION",
+          "side": "dev",
+          "domain": "software_version",
+          "cases": [
+            "Y8GDL7HN"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-TRUE-MIX",
+          "side": "dev",
+          "domain": "tech_product",
+          "cases": [
+            "A6J7ZTMU",
+            "SZST7RS9"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-PROTECT",
+          "side": "dev",
+          "domain": "population_economy",
+          "cases": [
+            "XQ8WLRMG",
+            "MPULXU9N"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-HOLD-SPACE",
+          "side": "holdout",
+          "domain": "space_history",
+          "cases": [
+            "JT7ZGMA9",
+            "SGD7X6CH"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-HOLD-SYSTEM",
+          "side": "holdout",
+          "domain": "public_system",
+          "cases": [
+            "8J7LYCDP",
+            "6STX72XZ"
+          ]
+        },
+        {
+          "family_id": "FAM-B7-HOLD-METRO",
+          "side": "holdout",
+          "domain": "science_metrology",
+          "cases": [
+            "Z8WGTAKU",
+            "QULXRH3Q"
+          ]
+        }
+      ]
+    },
+    "b8": {
+      "cases": 16,
+      "dev": 16,
+      "target": {
+        "false_intent": 6,
+        "true_intent": 8,
+        "abstain_intent": 2
+      },
+      "families": [
+        {
+          "family_id": "FAM-B8-MIX",
+          "side": "dev",
+          "domain": "mixed",
+          "cases": [
+            "P7ZYRMYY",
+            "TD77USNA",
+            "G7LTMMUS",
+            "JTXR699X",
+            "AJLTZG8E",
+            "4UU54VS7",
+            "DP6NH7RH",
+            "C4NUHRFH",
+            "TB5Z6MWL",
+            "YGZ42ATW",
+            "YLTHYYZW",
+            "JU5H2JQ7",
+            "U6N6GF49",
+            "PNU2VMAJ",
+            "45ZY78BL",
+            "BZ42RSLA"
+          ]
+        }
+      ]
+    }
+  },
+  "rules_v2": [
+    "金标要列全可独立核查的分项（b3 教训：金标 44 条 vs 两名标注者 105–130 条）",
+    "每条 extract 候选在 queries.jsonl 的 claim_ids 里有查询绑定；共用查询要把 claim_ids 列全",
+    "补查 trigger 写成可机械执行的条件（候选数=0／缺少字符串 X／没有 tier≤2 来源）",
+    "立场阶段的 claim→snapshot 绑定由 tools/lock-claims.mjs 写死，标注者不再自行猜",
+    "抽取评分按三桶报：命中金标 / 误抽拒抽句 / 中性未标注（金标没列不等于抽错）"
+  ],
+  "review_notes": [
+    "2026-11-24 审核 P1#4：按原件 URL 重查两侧，FAM-B6-STAT-YEARBOOK（XGUM68LC、KNCJZUX2）与开发侧共用同一份统计公报，已移入开发侧；保留侧剩 17 段。",
+    "2026-11-24 复审 P1：FAMILY-SPLIT 里 QULXRH3C 是笔误，真实 case_id 为 QULXRH3Q（该题有 S-8B5185E5 快照）。改正后保留侧恢复 18 段。"
+  ]
+}

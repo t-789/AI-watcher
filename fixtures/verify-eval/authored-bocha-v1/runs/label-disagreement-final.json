@@ -1,0 +1,754 @@
+{
+  "annotators": [
+    "final-a",
+    "final-b"
+  ],
+  "cases": [
+    {
+      "case_id": "3QYWT4MS",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.71,
+          "claim_text": "所以 2024 年国内生产总值是 1349084 亿元",
+          "snapshot_id": "S-C22733C4",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "全年总产量 70650 万吨比上一年多了一千一百零九万吨折算下来增长 1.6%",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "全年城镇调查失业率平均值是 5.1%比上年降了 0.1 个百分点",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "4SQDJ3AQ",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "2024 年新能源汽车销量国内是 1286.6 万辆同比增长 35.5%",
+          "snapshot_id": "S-4D92A4F5",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "中国新能源汽车销量预计达到1285万辆",
+              "quote_b": "2024年,中国新能源汽车销量预计达到1285万辆"
+            },
+            {
+              "entry_index": 2,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "2024年,全球新能源汽车销量将突破1750万辆",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 4,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "中国新能源汽车销量预计达到1285万辆",
+              "quote_b": "2024年,中国新能源汽车销量预计达到1285万辆"
+            },
+            {
+              "entry_index": 5,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "中国新能源汽车销量预计达到1285万辆",
+              "quote_b": "2024年,中国新能源汽车销量预计达到1285万辆"
+            },
+            {
+              "entry_index": 6,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "2023年全球新能源汽车销量预计增幅29%",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 7,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "中国新能源汽车销量预计达到1285万辆",
+              "quote_b": "2024年,中国新能源汽车销量预计达到1285万辆"
+            },
+            {
+              "entry_index": 8,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "2024年,全球新能源汽车销量将突破1750万辆",
+              "quote_b": "汽车销量预计达到1285万辆"
+            },
+            {
+              "entry_index": 10,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "中国新能源汽车销量预计达到1285万辆",
+              "quote_b": "中国新能源汽车销量预计达到1285万辆"
+            }
+          ],
+          "gap": {
+            "final-a": "缺少中汽协 2025 年 1 月发布的 2024 年国内新能源汽车销量实际统计（1286.6 万辆、同比增长 35.5%）",
+            "final-b": "缺中汽协 2025 年 1 月发布的 2024 年国内新能源汽车销量 1286.6 万辆与同比 35.5% 的原文口径；候选只有 GGII 的 1285 万辆预计值与全球 1750 万辆"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "5HVV4HRA",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.9,
+          "claim_text": "2024 年规模以上工业企业每百元营业收入中的成本是 85.16 元",
+          "snapshot_id": "S-D5F61114",
+          "spans_match": false,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "规模以上工业企业每百元营业收入中的成本为85.18元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 5,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "规模以上工业企业每百元营业收入中的成本为85.39元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 7,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "规模以上工业企业每百元营业收入中的成本为85.38元",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "每百元营业收入里的费用是 8.59 元",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "营业收入利润率 5.39%",
+          "gap": {
+            "decisive_gap": "缺 2024 年全年全国规模以上工业企业营业收入利润率 5.39%、同比降 0.30 个百分点的原始数据（统计局利润稿全文）",
+            "why_not_refutable": "候选出现的利润率分别是 1—10 月 5.29%、股份制 5.1%、私营 4.54%、福建 6.72%，口径或期间都不对应；没有全国全年 5.39% 的条目，既不能证实也不能否证"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "8WN4TCSC",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.61,
+          "claim_text": "修订后 2023 年 GDP 是 1294272 亿元",
+          "snapshot_id": "S-4E7FA19F",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "A2LR5NC3",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%",
+          "snapshot_id": "S-6CF3B08D",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "同比增长率高达52.4%",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 2,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "预计 2024 年中国折叠屏手机市场出货量约 1068 万台,同比增长 52.4%",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 6,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 7,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "IDC:预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "中国折叠屏手机出货量全年大概 917 万台",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "2024 年第四季度中国折叠屏手机出货量 250 万台连续九个季度高速增长之后第一次同比下降 9.6%",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+          "gap": {
+            "decisive_gap": "缺 2024 年第四季度中国 600 美元以上折叠屏出货占比的数据（IDC 价位段口径或统计说明）",
+            "why_not_refutable": "候选只覆盖总量、同比增速与第四季度出货量，没有任何价位段占比数据，既不能支持“超过七成”，也不能据以否定"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "AXZSYDMA",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "Python 3.13 的发布日期是 2024 年 5 月 8 日",
+          "snapshot_id": "S-2AB93D45",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "K7Q2M4XZ",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+          "snapshot_id": "S-D2AAE6F0",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "Python 3.12.0 已正式发布",
+              "quote_b": "Python 3.12.0 已正式发布。"
+            },
+            {
+              "entry_index": 6,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "Python 3.12.0 版本发布了",
+              "quote_b": "Python 3.12.0 版本发布了"
+            },
+            {
+              "entry_index": 7,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "Python 3.12.0 版本发布了",
+              "quote_b": "Python 3.12.0 版本发布了"
+            },
+            {
+              "entry_index": 8,
+              "final-a": "unverifiable",
+              "final-b": "support",
+              "quote_a": "近期官方发布了Python 3.12.0的稳定版本",
+              "quote_b": "近期官方发布了Python 3.12.0的稳定版本"
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "LACQZW7M",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.68,
+          "claim_text": "全年全国粮食产量 70650 万吨",
+          "snapshot_id": "S-5D2E64F5",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "全年 11932 万公顷比上年还多了 35 万公顷",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "N6DH4KR9",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "iPhone 16 这块屏能一直亮到 2000 尼特",
+          "snapshot_id": "S-C24AA961",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "contradict",
+              "final-b": "unverifiable",
+              "quote_a": "2000 尼特峰值亮度 (户外)",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 4,
+              "final-a": "irrelevant",
+              "final-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 5,
+              "final-a": "irrelevant",
+              "final-b": "contradict",
+              "quote_a": "",
+              "quote_b": "平均亮度为 1,000 尼特"
+            },
+            {
+              "entry_index": 6,
+              "final-a": "irrelevant",
+              "final-b": "support",
+              "quote_a": "",
+              "quote_b": "户外峰值亮度为2000尼特"
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "Q7TMHSVZ",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.72,
+          "claim_text": "2023 年快递业务量是 1320 亿件",
+          "snapshot_id": "S-D7DD06F4",
+          "spans_match": false,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "2023 年快递业务量有望实现两位数增长",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 2,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "2023 年快递业务量有望实现两位数增长",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 3,
+              "final-a": "support",
+              "final-b": "irrelevant",
+              "quote_a": "快递业务量(不包含邮政集团包裹业务)累计完成1320.7亿件",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 4,
+              "final-a": "support",
+              "final-b": "contradict",
+              "quote_a": "快递业务量完成1320.7亿件",
+              "quote_b": "快递业务量完成1320.7亿件,同比增长19.4%"
+            },
+            {
+              "entry_index": 5,
+              "final-a": "support",
+              "final-b": "contradict",
+              "quote_a": "快递业务量完成1320.7亿件",
+              "quote_b": "快递业务量完成1320.7亿件,同比增长19.4%"
+            },
+            {
+              "entry_index": 6,
+              "final-a": "support",
+              "final-b": "contradict",
+              "quote_a": "快递业务量(不包含邮政集团包裹业务)累计完成1320.7亿件",
+              "quote_b": "累计完成1320.7亿件,同比增长19.4%"
+            },
+            {
+              "entry_index": 8,
+              "final-a": "support",
+              "final-b": "contradict",
+              "quote_a": "2023年我国快递业务量累计完成1320.7亿件",
+              "quote_b": "2023年我国快递业务量累计完成1320.7亿件,同比增长19.4%"
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "2023 年快递增长的那 19.5%拼多多一家贡献了三成以上",
+          "gap": {
+            "decisive_gap": "缺 2023 年快递业务量增量中拼多多贡献份额的原始统计或研究报告（本段自陈公开通报里没有拆分）",
+            "why_not_refutable": "全部候选只给行业总量、增速与单票收入类指标，没有任何平台贡献拆分数据，既不能支持“三成以上”，也不能据以否定"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "R3T8VN2C",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+          "snapshot_id": "S-D2AAE6F0",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "final-a": "contradict",
+              "final-b": "unverifiable",
+              "quote_a": "Python 3.12.0 已正式发布",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 7,
+              "final-a": "contradict",
+              "final-b": "unverifiable",
+              "quote_a": "Python 3.12.0 版本发布了",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 8,
+              "final-a": "contradict",
+              "final-b": "unverifiable",
+              "quote_a": "近期官方发布了Python 3.12.0的稳定版本",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S3K9WQ2M",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.61,
+          "claim_text": "所以 2024 年全国居民人均可支配收入是 41314 元",
+          "snapshot_id": "S-F1AC4D8F",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "居民消费支出也差不多人均消费支出 28227 元",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "STG58YDH",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.68,
+          "claim_text": "全年全国粮食产量 65229 万吨",
+          "snapshot_id": "S-5D2E64F5",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "全年 11932 万公顷比上年还多了 35 万公顷",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "TC4HWVUR",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "Python 3.13 的发布日期是 2024 年 10 月 7 日",
+          "snapshot_id": "S-2AB93D45",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "TD4H5J38",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "iPhone 16 Pro 有线充电峰值功率是 45 瓦",
+          "snapshot_id": "S-B6F390C3",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 6,
+              "final-a": "contradict",
+              "final-b": "support",
+              "quote_a": "理论上可支持最高 45W",
+              "quote_b": "理论上可支持最高 45W 的快充速率"
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "V7M2XR8K",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "所以 2024 年全国一般公共预算收入是 219702 亿元",
+          "snapshot_id": "S-EC5FC495",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "支出那边盘子更大到了 284612 亿元",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "不但没差还超额完成了预算",
+          "gap": {
+            "decisive_gap": "缺 2024 年全国一般公共预算收入的预算数与执行率（如“为预算的 X%”）",
+            "why_not_refutable": "候选只给收入规模与同比增速，没有 2024 年预算数或执行率；条目 6 的 99.8% 属 2023 年，不能用于判断 2024 年是否超额完成"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "VDQ3PLQZ",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "2023 年农村居民收入的中位数是 18748 元",
+          "snapshot_id": "S-D3554000",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 3,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "全年农村居民人均可支配收入21691元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 4,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "全年农村居民人均可支配收入21691元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 5,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 6,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "全国居民人均可支配收入中位数33036元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 8,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "全年农村居民人均可支配收入21691元",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 9,
+              "final-a": "unverifiable",
+              "final-b": "irrelevant",
+              "quote_a": "",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "YVAHC4A4",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "北京这个条例的修正案是 2020 年 5 月 1 日起施行的",
+          "snapshot_id": "S-22F61366",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "YYGJ4PJG",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.7,
+          "claim_text": "修订之后 2023 年 GDP 还是 1260582 亿元",
+          "snapshot_id": "S-4E7FA19F",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "final-a": null,
+            "final-b": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ZVT7AM4V",
+      "pairs": [
+        {
+          "kind": "segmentation",
+          "only": "final-a",
+          "claim_text": "所以 2024 年养老金调整后企业退休人员月人均比上一年多了大约 100 元",
+          "gap": {
+            "decisive_gap": "缺少 2023 年企业退休人员月人均基本养老金的基数数值，以及任何机构对 2024 年调整后月人均增加绝对额的统计",
+            "why_not_refutable": "七条候选都停在「总体调整水平为 3%」和调整办法的解说上：既没有基数数值，也没有绝对增加额，无法算出或核对「约 100 元」；同样没有任何条目给出与之矛盾的数字，因此也不能反驳"
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "2024 年那次调整全国的调整比例是 3%",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "ZWPDQHL3",
+      "pairs": [
+        {
+          "kind": "segmentation",
+          "only": "final-a",
+          "claim_text": "所以 iPhone 16 的电池能用 22 小时",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "final-b",
+          "claim_text": "苹果官网那个电池栏写的是视频播放最长 22 小时流媒体播放是 18 小时",
+          "gap": null
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "pairs": 19,
+    "only_a": 2,
+    "only_b": 15,
+    "stance_conflicts": 40,
+    "gap_disagreements": 0
+  }
+}

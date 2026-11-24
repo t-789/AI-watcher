@@ -1,0 +1,316 @@
+{
+  "snapshot_id": "S-49071397",
+  "query_id": "trial-1/Q-01b",
+  "provider": "bocha",
+  "query": "Python 3.12 what's new 2023 官方文档",
+  "clean_query": "Python 3.12 what's new 2023 官方文档",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T05:27:01Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/compare-labels.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能",
+      "summary": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能优化和错误信息改进上。相比Python\n3.11,Python\n3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python\n3.12改进了错误信息的可读性,让调试更加方便。\nPython\n3.12虽然不是LTS(长期支持)版本,但它为Python\n3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。\nPython3.12下载(文末,版本全)\nPython3.12安装\n1)运行下载的安装程序,这里我以\n3.12.10\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDLE\n窗口的标题栏上看到),程序开发人员可以利用\nPython\nShell\n与\nPython\n交互。接下来我详细教大家如何使用。\n在开始菜单里找到\nPyt",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 2,
+      "url": "https://www.youleyou.com/wenzhang/2959784.html",
+      "title": "Python技术周刊第22周测试版_游乐网",
+      "snippet": "本期Python技术周刊为您带来两则值得关注的简短消息。\n新闻\nPython\n3.13\n正式发布,带来了多项语言特性改进、显著性能优化以及关键安全修复,是每位Python开发者值得升级的重要版本。\n开",
+      "summary": "本期Python技术周刊为您带来两则值得关注的简短消息。\n新闻\nPython\n3.13\n正式发布,带来了多项语言特性改进、显著性能优化以及关键安全修复,是每位Python开发者值得升级的重要版本。\n开源项目\nTest\nPython\nproject\n是一款实用的测试项目,专门用于快速验证Python环境配置、学习单元测试框架或实践测试驱动开发(TDD)。\n游乐网为非赢利性网站,所展示的游戏/软件/文章内容均来自于互联网或第三方用户上传分享,版权归原作者所有,本站不承担相应法律责任。如您发现有涉嫌抄袭侵权的内容,请联系youleyoucom@outlook.com。",
+      "date_published": "2026-05-31T00:00:00+08:00",
+      "site_name": "游6网"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/159806482",
+      "title": "Python 3.12 新特性与性能优化:深度解析与实践-CSDN博客",
+      "snippet": "Python\n3.12\n新特性与性能优化:深度解析与实践\n1.\n背景介绍\nPython\n3.12\n作为\nPython\n语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析\nPython",
+      "summary": "Python\n3.12\n新特性与性能优化:深度解析与实践\n1.\n背景介绍\nPython\n3.12\n作为\nPython\n语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析\nPython\n3.12\n的核心新特性,通过实验数据验证性能改进,并提供实际应用中的最佳实践。\n2.\n核心概念与联系\n2.1\n主要新特性\n特性描述影响表达式语句中的多行内容支持在表达式语句中使用多行内容提高代码可读性类型注解语法改进支持泛型类型参数列表增强类型提示表达能力静态类型检查增强改进类型推断和类型检查提高代码质量和可靠性性能优化字节码优化和内存使用改进提升执行速度和减少内存消耗标准库更新新增和改进标准库模块提供更多实用功能\n3.\n核心算法原理与具体操作步骤\n3.1\n表达式语句中的多行内容\nPython\n3.12\n允许在表达式语句中使用多行内容,特别是在圆括号、方括号和花括号内。这使得复杂表达式的编写更加清晰。\n实现原理:\n解析器增强:改进了\nPython\n解析器,支持在表达式语句中处理多行内容语法规则调整:修改了语法规则,允许在表达式语句中使用多行\n使用步骤:\n在表达式语句中使用圆括号、方括号或花括号在括号内可以自由换行,提高代码可读性\n3.2\n类型注解语法改进\nPython\n3.12\n改进了类型注解语法,特别是在泛型类型参数列表方面。\n实现原理:\n语法扩展:扩展了类型注解语法,支持更灵活的泛型类型参数列表类型检查器适配:更新了类型检查器,支持新的类型注解语法\n使用步骤:\n在函数定义或变量声明中使用新的类型注解语法运行类型检查器验证类型正确性\n3.3\n性能优化\nPython\n3.12\n在字节码生成、内存管理和执行速度方面进行了多项优化。\n实现原理:\n字节码优化:改进了字节码生成算法,减少了字节码指令数量内存管理改进:优化了内存分配和回收机制执行速度优化:改进了关键操作的执行效率\n使",
+      "date_published": "2026-04-03T23:34:10+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://www.tzsucai.com/softdetail/347.html",
+      "title": "[亲测可用]3ds Max 2023.3官方正式版软件/破解替换补丁下载与安装方法-TZ素材网",
+      "snippet": "了解2023.3新增功能新的\nOSL\n贴图OrganicNoise新的有机噪波\nOSL\n贴图可让您通过调制和过滤\nOSL\n噪波来创建有机外观噪波模式。Organic\nNoise\n贴图附带\n28\n个预设",
+      "summary": "了解2023.3新增功能新的\nOSL\n贴图OrganicNoise新的有机噪波\nOSL\n贴图可让您通过调制和过滤\nOSL\n噪波来创建有机外观噪波模式。Organic\nNoise\n贴图附带\n28\n个预设\n,可快速设置各种苛刻、艺术和抽象的噪波。\n(这些感觉很实用)UVW\n随机\n3D/2D对\nUVW\n数据应用随机缩放、偏移和旋转。\n这些可以由每个对象的每个效果的随机性种子驱动。2d\n默认为\nUV\n通道\n1,并且只进行\n2d\n旋转。\n3d\n默认为对象空间并进行完整的\n3d\n旋转。性能多边形转换为网格性能\n在\n3dsMax\n中得到了改进。\n需要将数据从\nPoly\n转换为\nMesh\n的修改器可以看到高达\n40%\n的速度提升,视口性能可以提高高达\n35%,当用户的场景数据被发送到离线渲染器(如Arnold)时,可以看到性能的小幅提升。动画附件约束——使用自动关键点模式时,它总是会在零帧处设置一个关键点。\n现在,如果在首选项中启用,则在当前帧或默认动画帧设置一个关键点CAT解决了当3ds\nMax运动路径启用时动画师试图旋转CAT\nRig的四肢骨骼时可能发生的锁定问题。使用maxscript命令\"\n$.\ntmcontroller\n.\nexe\n\"“CATParent”用户可以检查场景中的CAT骨是否有有效的父骨和CAT父骨。如果返回值为“undefined”,CAT骨骼可以安全地从场景中移除,而不会破坏CAT\nRig。ParticleFlow\n–\n使用\nPFlow\n出生纹理运算符时,现在可以正确支持物理材质以使用材质的位图数据而不是每个像素处着色器的亮度值来确定粒子可以发射的位置。交互性3ds\nMax\n的\nAutodesk\nTranslation\nFramework\n(ATF)\n导入器现在支持\nCatia\nV5-6R2022\n和\nAlias\n2023\n模型。Substance\n2.4.9",
+      "date_published": "2026-05-09T15:04:12+08:00",
+      "site_name": "TZ素材网"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/xiaohui_hubei/article/details/162739103",
+      "title": "Python周刊2026W27 | Python 3.15b3发布、Django 6.1b1测试、Astral加入OpenAI、PEP 832虚拟环境发现-CSDN博客",
+      "snippet": "本周\nPython\n生态迎来多项重大更新:Python\n3.15\nBeta\n3\n发布,引入延迟导入、冻结字典等多项\nPEP;Django\n6.1\nBeta\n1\n开放社区测试;Astral(Ruff/u",
+      "summary": "本周\nPython\n生态迎来多项重大更新:Python\n3.15\nBeta\n3\n发布,引入延迟导入、冻结字典等多项\nPEP;Django\n6.1\nBeta\n1\n开放社区测试;Astral(Ruff/uv)团队加入\nOpenAI。此外\nPyMutex\n实现自由线程内幕、LlamaIndex\nRAG\n指南、PR-AF\n开源代码审查器等工具值得关注。\n\n头条\n库作者应避免配置\nPython\n的根日志记录器,因为这样做会覆盖应用的日志设置,导致无论应用配置了什么日志级别,库的意外日志消息都会出现。\nPEP\n832\n提出了一种标准化机制,让\nPython\n项目声明它们使用哪个虚拟环境工作流工具以及环境所在位置,解决了当前\nVS\nCode\n或\nAI\nagent\n等编辑器必须猜测或依赖无法通用的工具特定配置的缺口。\nPR-AF\n是一款开源\nPR\n审查工具,它通过生成具有运行时定制提示的并行对抗性审查\nagent,为每个拉取请求动态生成自定义审查策略,以每\n500\n行\nPR\n约\n0.80\n美元的成本提供基于证据的内联评论。\n原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。\n原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。\nPython\n3.15.0b3\n是四个\nBeta\n版本中的第三个,引入了包括\nPEP\n810(延迟导入)、PEP\n814(冻结字典)、PEP\n661(哨兵)、PEP\n799(带\nTachyon\n分析器的性能分析包)、PEP\n831(默认帧指针)和\nPEP\n686(UTF-8\n默认编码)在内的主要特性,候选发布阶段将于\n2026\n年\n8\n月\n4\n日开始。\nDjango\n6.1\nBeta\n1\n现已提供测试,最终版本计划于\n8\n月\n5\n日发布,社区测试有助于发现新特性和回归问题中的错误。\n\n文章与教程\nOpenAI\n于\n2",
+      "date_published": "2026-07-09T21:25:07+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://www.xin3721.com/pythonTech/python32381.html",
+      "title": "Python 3.10 正式发布,新增模式匹配,同事用了直呼真香!",
+      "snippet": "前言#\n前几天,也就是\n10\n月\n4\n日,Python\n发布了\n3.10.0\n版本,什么?3.9\n之后居然不是\n4.0?(手动狗头)其实龟叔(Guido\nvan\nRossum,吉多·范罗苏姆,Pyth",
+      "summary": "前言#\n前几天,也就是\n10\n月\n4\n日,Python\n发布了\n3.10.0\n版本,什么?3.9\n之后居然不是\n4.0?(手动狗头)其实龟叔(Guido\nvan\nRossum,吉多·范罗苏姆,Python\n之父)早在去年\n9\n月就说了:\n3.9\n之后的版本为\n3.10;事实上,它已经存在(在\nGithub\nMaster\n主分支中)。\n如果有版本\n4,从\n3\n到\n4\n的过渡更像从\n1\n到\n2,而不是从\n2\n到\n3。\n相比\nPython\n3.9,Python\n3.10\n主要的新功能如下:\nPEP\n634\n-\nPEP\n636:结构模式匹配#\n在本次诸多的更新中,Structural\nPattern\nMatching\n结构模式匹配,match-case\n语句无疑是最让人兴奋的功能,也就类似于\nJava、C、Go\n等其他语言中的\nswitch-case\n语句,具体用法可以参考:PEP\n636\n来看一个简单的例子:\ndef\nhttp_error(status):\nmatch\nstatus:\ncase\n400:\nprint(\"Bad\nrequest\")\ncase\n404:\nprint(\"Not\nfound\")\ncase\n418:\nprint(\"I'm\na\nteapot\")\ncase\n_:\nprint(\"Something's\nwrong\nwith\nthe\ninternet\")\nhttp_error(418)\nhttp_error(500)\n以上代码中,最后一个\ncase\n中的\n_\n并不作为变量名,而表示一种特殊的模式,在前面的\ncase\n中都未命中的情况下,该\ncase\n会是最后的保障,能确保命中,它相当于\nJava、C、Go\n等语言中的\ndefault\n分支:\npublic\nclass\nHttpError\n{\npublic\nstatic\nvoid\nmain(String\nargs[]",
+      "date_published": "2026-10-23T16:02:09+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.php.cn/faq/3418330.html",
+      "title": "如何快速上手体验最新的Python3.13预览版环境?-Python教程-PHP中文网",
+      "snippet": "是,PyCharm\nCommunity\n2025新建项目时可自动下载并配置Python\n3.13:点击New\nProject→选Download\ninterpreter→下拉选择Python\n3.13",
+      "summary": "是,PyCharm\nCommunity\n2025新建项目时可自动下载并配置Python\n3.13:点击New\nProject→选Download\ninterpreter→下拉选择Python\n3.13→勾选Add\ncontent\nroot\nto\nPYTHONPATH→点击Create,全程在IDE内完成,无需手动安装或配环境变量。\n直接用\nPyCharm\nCommunity\n2025\n创建新项目时自动拉取并配置\nPython\n3.13,是目前最省事、最不容易出错的方式。手动下载安装包再配环境变量,反而容易漏掉\nAdd\nPython\nto\nPATH\n或路径含中文这类细节,导致后续\npip\n命令失效或\nIDE\n找不到解释器。\nPyCharm\n新建项目时自动获取\nPython\n3.13\nPyCharm\nCommunity\n2025\n内置了对\nPython\n3.13\n的原生支持,首次创建项目时会主动检测系统是否已安装,未安装则弹出提示并提供一键下载入口(来源:JetBrains\n官方文档\n2025.3\n版本说明)。\n启动\nPyCharm\n→\n点击\nNew\nProject\n在\nPython\nInterpreter\n区域,选择\nDownload\ninterpreter\n→\n下拉菜单中选\nPython\n3.13\n勾选\nAdd\ncontent\nroot\nto\nPYTHONPATH(避免模块导入报\nModuleNotFoundError)\n点击\nCreate,PyCharm\n会自动下载、解压、配置,并把虚拟环境路径设为项目专属\n整个过程无需离开\nIDE,也不依赖系统全局\nPython\n安装状态。验证方式:新建\n.py\n文件,输入\nimport\nsys;\nprint(sys.version),运行后输出带\n3.13.\n开头的版本号即成功。\n命令行下快速验证\nPython\n3.13\n解释器行为",
+      "date_published": "2026-11-14T08:44:29+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 8,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "snippet": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入",
+      "summary": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入过多的累赘,Python\n3.0\n在设计的时候没有考虑向下相容。\n许多针对早期\nPython\n版本设计的程式都无法在\nPython\n3.0\n上正常执行。\n为了照顾现有程式,Python\n2.6\n作为一个过渡版本,基本使用了\nPython\n2.x\n的语法和库,同时考虑了向\nPython\n3.0\n的迁移,允许使用部分\nPython\n3.0\n的语法与函数。\n新的\nPython\n程式建议使用\nPython\n3.0\n版本的语法。\n除非执行环境无法安装\nPython\n3.0\n或者程式本身使用了不支援\nPython\n3.0\n的第三方库。目前不支持\nPython\n3.0\n的第三方库有\nTwisted,\npy2exe,\nPIL等。\n大多数第三方库都正在努力地相容\nPython\n3.0\n版本。即使无法立即使用\nPython\n3.0,也建议编写相容\nPython\n3.0\n版本的程式,然后使用\nPython\n2.6,\nPython\n2.7\n来执行。\nPython\n3.0\n的变化主要在以下几个方面:\nprint\n函数\nprint\n语句没有了,取而代之的是\nprint()\n函数。\nPython\n2.6\n与\nPython\n2.7\n部分地支持这种形式的\nprint\n语法。在\nPython\n2.6\n与Python\n2.7\n里面,以下三种形式是等价的:\nprint\n\"fish\"\nprint\n(\"fish\")\n#\n注意print后面有个空格\nprint(\"fish\")\n#\nprint()不能带有任何其它参数\n然而,Python\n2.6\n实际已经支持新的\nprint()\n语法,实例如下:\nfrom\n__future",
+      "date_published": "2026-11-14T02:23:13+08:00",
+      "site_name": "中国大学慕课答案网站"
+    },
+    {
+      "index": 9,
+      "url": "https://devblogs.microsoft.com/python/author/jikang/",
+      "title": "jikang, Author at Microsoft for Python Developers Blog",
+      "snippet": "The\nDecember\n2024\nrelease\nof\nthe\nPython\nand\nJupyter\nextensions\nfor\nVisual\nStudio\nCode\nare\nnow\navaila",
+      "summary": "The\nDecember\n2024\nrelease\nof\nthe\nPython\nand\nJupyter\nextensions\nfor\nVisual\nStudio\nCode\nare\nnow\navailable.\nThis\nmonth's\nupdates\ninclude\na\nspecial\nreview\nof\ndocstring\ngeneration\nfeatures\nfrom\nPylance,\nthe\nnew\nPython\nEnvironments\nextension\nin\npreview,\nPylance's\n\"full\"\nlanguage\nserver\nmode,\nand\nmuch\nmore.\nKeep\nreading\nto\nlearn\nmore!",
+      "date_published": "2026-11-08T02:51:29+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 10,
+      "url": "https://www.iso.org/fr/home/about-iso/annual-reports/2023-in-review.html",
+      "title": "ISO - 2023 in review",
+      "snippet": "Straightforward technical solutions for complex human problems. 2023 was “business as usual” – offer",
+      "summary": "Straightforward technical solutions for complex human problems. 2023 was “business as usual” – offering solutions to the planet’s most pressing challenges, delivering an ambitious ten-year strategy, and bringing every one of our members on that journey. Find out how we achieved that as we look at the highlights of a year that focused on collaboration, community and climate action. Jump to: ISO in figuresHighlightsFinancesPrincipal officers ISO in figures We continued to grow as an organization, welcoming new members and employees. These are just some of the numbers that tell our story. You can also get further insights or download detailed info. We are proud to count 169 ISO members In 2022 we published 1465 new standards The ISO Storenow contains more than 25111 International Standards an",
+      "date_published": "2026-11-06T10:30:13+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 11,
+      "url": "https://devblogs.microsoft.com/visualstudio/category/visual-studio/2023-yearly-review/",
+      "title": "2023-yearly-review - Category | Visual Studio Blog",
+      "snippet": "In\nthe\nrapidly\nevolving\nworld\nof\nsoftware\ndevelopment,\nstaying\nahead\nof\nthe\ncurve\nis\ncrucial.\nThe\nin",
+      "summary": "In\nthe\nrapidly\nevolving\nworld\nof\nsoftware\ndevelopment,\nstaying\nahead\nof\nthe\ncurve\nis\ncrucial.\nThe\nintroduction\nof\nAI\nin\nVisual\nStudio,\nparticularly\nGitHub\nCopilot,\nhas\nrevolutionized\nthe\nway\ndevelopers\ncode.\nWith\nCopilot\nintegrated\ninto\nVisual\nStudio,\nyou\ncan\nleverage\nAI\nto\nstreamline\nyour\nworkflows,\nmanage\nlarge\ncodebases,\nanalyze\nexceptions,\nand\n...\nIn\n2023,\nwe\nadded\nmany\nnew\nfeatures,\nfixes,\nand\nimprovements\nto\nVisual\nStudio\n2022\nto\nmake\nyour\ncoding\nexperience\nmore\nproductive,\nenjoyable,\nand\naccessible.\nThis\nblog\npost\nlooks\nback\nat\nall\nthe\nnotable\nenhancements\nthat\nshipped\nin\n2023\nfor\nVisual\nStudio\n2022.\nHere\nare\nthe\nrecaps\nfor\nthe\nyear:\nFor\nm...\nGame\ndevelopment\nis\nevolving\nrapidly\nand\nkeeping\nup\nwith\nthe\nlatest\ntrends\nis\ncrucial.\nI’m\nthrilled\nthat\nDavid\nLi\ntook\nthe\ntime\nto\nhighlight",
+      "date_published": "2026-11-08T01:08:08+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 12,
+      "url": "https://www.php.cn/faq/3392488.html",
+      "title": "如何在Python 3.12中使用改进的f-string快速生成自动化报告?-Python教程-PHP中文网",
+      "snippet": "Python\n3.12\n的\nf-string\n无新语法,真正提升报告效率的是\n!s/!r\n显式控制输出、=\n调试标注、以及避免\n+=\n拼接的性能优化;需规避隐式转换、副作用调用和\nNone\n引发的异常",
+      "summary": "Python\n3.12\n的\nf-string\n无新语法,真正提升报告效率的是\n!s/!r\n显式控制输出、=\n调试标注、以及避免\n+=\n拼接的性能优化;需规避隐式转换、副作用调用和\nNone\n引发的异常。\nPython\n3.12\n的\nf-string\n本身没有新增语法特性(f-string\n的核心行为自\n3.8\n起已稳定),所谓“改进”实际来自配套工具链和运行时优化——真正提升自动化报告生成效率的,是\n__str__\n和\n__repr__\n的调试支持增强、格式化表达式中嵌套调用的可读性改善,以及\nCPython\n3.12\n对字符串拼接路径的底层优化。直接依赖“f-string\n新功能”写报告容易落空,得从实操链路切入。\n用\nf-string\n+\n!s\n/\n!r\n控制字段原始输出,避免隐式转换出错\n生成报告时,常遇到\nNone、datetime\n或自定义对象被自动转成难读字符串(比如\ndatetime(2024,\n5,\n12,\n9,\n30)\n直接塞进表格列)。Python\n3.12\n并未改变\n!s(调用\nstr())和\n!r(调用\nrepr())的行为,但明确使用它们能规避隐式\n__format__\n调用导致的意外截断或异常。\n常见错误现象:f\"{user.last_login}\"\n在\nlast_login\n为\nNone\n时没问题,但若字段是自定义类且没实现\n__str__,会抛\nTypeError;更隐蔽的是,某些\nORM\n模型的字段在\nf-string\n中触发懒加载,导致报告生成变慢甚至死锁。\n对可能为\nNone\n或需保持字面值的字段,统一用\nf\"{value!r}\"\n——\n它强制返回安全的可调试表示\n对日期时间,别依赖默认格式,显式调用方法:f\"{dt.strftime('%Y-%m-%d\n%H:%M')!s}\"\n避免在\nf-string\n表达式里调用副作用函数:f\"{",
+      "date_published": "2026-11-08T10:39:28+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 13,
+      "url": "https://news.qq.com/rain/a/20261116A0CW3E00",
+      "title": "中国-东盟自贸区3.0版升级议定书12月1日生效_腾讯新闻",
+      "snippet": "16日,在菲律宾马尼拉举办的中国-东盟领导人会议上,双方领导人共同宣布,中国-东盟自贸区3.0版升级议定书将于今年12月1日正式生效。升级议定书将为区域经济合作带来哪些新机遇?正在现场的东方卫视记者金",
+      "summary": "16日,在菲律宾马尼拉举办的中国-东盟领导人会议上,双方领导人共同宣布,中国-东盟自贸区3.0版升级议定书将于今年12月1日正式生效。升级议定书将为区域经济合作带来哪些新机遇?正在现场的东方卫视记者金佳睿表示,“相比起1.0版本的降税,2.0版本的服务贸易开放,3.0版本的自贸协定,是将绿色经济、数字经济以及供应链的互联互通等更多新兴的领域纳入到了这种协议框架当中,这也意味着中国和东盟不再是传统的商品买卖,而是互相嵌入彼此高标准的供应链产业链的这样一种结构当中,同时提供更多的海关便利化的措施。那么在当前的单边主义和全球贸易保护主义抬头的这种背景之下,覆盖超过20亿人口的中国东盟自贸区3.0版本升级议定书的如期生效,无疑是向世界表明以规则稳预期,以发展来促合作仍然是本地区最广泛的共识。”随着中国-东盟自贸区建设不断深化,中国已连续17年保持东盟最大贸易伙伴,过去六年,东盟与中国互为彼此最大的贸易伙伴。双方合作早已从市场开放、贸易便利化,拓展到数字经济等新兴领域。菲律宾中华研究学会董事卢西奥·布兰科·皮特洛三世在接受东方卫视专访时表示,“菲律宾最大的无现金支付系统GCash的第二大股东是阿里巴巴旗下的蚂蚁集团,为其提供底层技术支持的正是支付宝。菲律宾第二大支付平台Maya的核心合作伙伴则是微信支付的运营商腾讯。这充分展现了中国及中国企业在数字经济和金融科技领域所能发挥的关键作用,推动了整个地区数字经济的转型升级。”卢西奥认为,3.0版升级议定书的生效,将进一步激发中国和东盟在数字、绿色、供应链等核心赛道的合作潜力,为亚太乃至全球经济增长注入新动能。“在开发太阳能、风能等可再生能源方面与中国企业建立合作伙伴关系非常有帮助。当然还有向新型交通方式的转型,比如电动汽车、电池以及关键矿产的加工能力,这些都是东盟与中国可以深入探讨的经济合作议题。”看看新闻记者:\n金佳睿编辑:\n赵鹤责编:",
+      "date_published": "2026-11-16T19:39:10+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 14,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "snippet": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython",
+      "summary": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython\n3.10引入了多项重要改进,其中最引人注目的是结构模式匹配(Structural\nPattern\nMatching)。这个特性让Python的语法更加丰富,可以更方便地处理复杂的数据结构。此外,Python\n3.10还改进了错误信息、类型提示等功能,让Python代码更加清晰易读。\nPython\n3.10作为旧LTS版本,它的优势在于稳定性和成熟度。经过多年的使用和测试,Python\n3.10的bug较少,第三方库的支持也很完善。对于不需要最新特性的项目,或者对稳定性要求很高的生产环境,Python\n3.10仍然是一个不错的选择。\nPython3.10下载(文末,版本全)\nPython3.10安装\n1)运行下载的安装程序,这里我以\n3.10.11\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDL",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 15,
+      "url": "https://m.kankanews.com/detail/J4Q7r7Epeyd",
+      "title": "中国-东盟自贸区3.0版升级议定书12月1日生效_环球交叉点_看看新闻网",
+      "snippet": "中国-东盟自贸区3.0版升级议定书12月1日生效\n原创\n看看新闻Knews记者\n金佳睿\n2026-11-16\n19:33:27\n16日,在菲律宾马尼拉举办的中国-东盟领导人会议上,双方领导人共同宣布,",
+      "summary": "中国-东盟自贸区3.0版升级议定书12月1日生效\n原创\n看看新闻Knews记者\n金佳睿\n2026-11-16\n19:33:27\n16日,在菲律宾马尼拉举办的中国-东盟领导人会议上,双方领导人共同宣布,中国-东盟自贸区3.0版升级议定书将于今年12月1日正式生效。升级议定书将为区域经济合作带来哪些新机遇?正在现场的东方卫视记者金佳睿表示,“相比起1.0版本的降税,2.0版本的服务贸易开放,3.0版本的自贸协定,是将绿色经济、数字经济以及供应链的互联互通等更多新兴的领域纳入到了这种协议框架当中,这也意味着中国和东盟不再是传统的商品买卖,而是互相嵌入彼此高标准的供应链产业链的这样一种结构当中,同时提供更多的海关便利化的措施。那么在当前的单边主义和全球贸易保护主义抬头的这种背景之下,覆盖超过20亿人口的中国东盟自贸区3.0版本升级议定书的如期生效,无疑是向世界表明以规则稳预期,以发展来促合作仍然是本地区最广泛的共识。”随着中国-东盟自贸区建设不断深化,中国已连续17年保持东盟最大贸易伙伴,过去六年,东盟与中国互为彼此最大的贸易伙伴。双方合作早已从市场开放、贸易便利化,拓展到数字经济等新兴领域。菲律宾中华研究学会董事卢西奥·布兰科·皮特洛三世在接受东方卫视专访时表示,“菲律宾最大的无现金支付系统GCash的第二大股东是阿里巴巴旗下的蚂蚁集团,为其提供底层技术支持的正是支付宝。菲律宾第二大支付平台Maya的核心合作伙伴则是微信支付的运营商腾讯。这充分展现了中国及中国企业在数字经济和金融科技领域所能发挥的关键作用,推动了整个地区数字经济的转型升级。”卢西奥认为,3.0版升级议定书的生效,将进一步激发中国和东盟在数字、绿色、供应链等核心赛道的合作潜力,为亚太乃至全球经济增长注入新动能。“在开发太阳能、风能等可再生能源方面与中国企业建立合作伙伴关系非常有帮助。当然还有向新型交通方式的转型,",
+      "date_published": "2026-11-16T19:33:27+08:00",
+      "site_name": "看看新闻网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.ti.com/document-viewer/lit/html/slyy203",
+      "title": "SLYY203 White paper | TI.com",
+      "snippet": "SLYY203B\nSeptember\n2021\n–\nApril\n2023\nBQ25125\n,\nLM5123-Q1\n,\nLMR43610\n,\nLMR43610-Q1\n,\nLMR43620\n,\nLMR43",
+      "summary": "SLYY203B\nSeptember\n2021\n–\nApril\n2023\nBQ25125\n,\nLM5123-Q1\n,\nLMR43610\n,\nLMR43610-Q1\n,\nLMR43620\n,\nLMR43620-Q1\n,\nTPS22916\n,\nTPS3840\n,\nTPS62840\n,\nTPS63900\n,\nTPS7A02",
+      "date_published": "2026-11-08T03:55:20+08:00",
+      "site_name": "Texas Instruments"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python 3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。 Python 3.12的主要改进集中在性能优化和错误信息改进上。相比Python 3.11,Python 3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python 3.12改进了错误信息的可读性,让调试更加方便。 Python 3.12虽然不是LTS(长期支持)版本,但它为Python 3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。 Python3.12下载(文末,版本全) Python3.12安装 1)运行下载的安装程序,这里我以 3.12.10 为例,最新版的安装过程也可以一样的: 这里一定要勾选\"Add Python to PATH\",然后点击“Customize installation”。 2)保持默认: 3)选择安装位置,建议安装到非系统盘,比如我选择 D 盘: 4. 等待安装完成,最后点击 Close: 5. 验证安装:按 Win+R,输入 cmd 打开命令行,输入\"python --version\",如果输出版本号,则表示安装成功。 最后可以编写一个输出“Hello World”的 Python 程序,在命令行窗口里输",
+      "summary": null,
+      "date": "2026-11-17",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/159806482",
+      "title": "Python 3.12 新特性与性能优化:深度解析与实践-CSDN博客",
+      "snippet": "Python 3.12 新特性与性能优化:深度解析与实践 1. 背景介绍 Python 3.12 作为 Python 语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析 Python 3.12 的核心新特性,通过实验数据验证性能改进,并提供实际应用中的最佳实践。 2. 核心概念与联系 2.1 主要新特性 特性描述影响表达式语句中的多行内容支持在表达式语句中使用多行内容提高代码可读性类型注解语法改进支持泛型类型参数列表增强类型提示表达能力静态类型检查增强改进类型推断和类型检查提高代码质量和可靠性性能优化字节码优化和内存使用改进提升执行速度和减少内存消耗标准库更新新增和改进标准库模块提供更多实用功能 3. 核心算法原理与具体操作步骤 3.1 表达式语句中的多行内容 Python 3.12 允许在表达式语句中使用多行内容,特别是在圆括号、方括号和花括号内。这使得复杂表达式的编写更加清晰。 实现原理: 解析器增强:改进了 Python 解析器,支持在表达式语句中处理多行内容语法规则调整:修改了语法规则,允许在表达式语句中使用多行 使用步骤: 在表达式语句中使用圆括号、方括号或花括号在括号内可以自由换行,提高代码可读性 3.2 类型注解语法改进 Python 3.12 改进了类型注解语法,特别是在泛型类型参数列表方面。 实现原理: 语法扩展:扩展了类型注解语法,支持更灵活的",
+      "summary": null,
+      "date": "2026-04-03",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.tzsucai.com/softdetail/347.html",
+      "title": "[亲测可用]3ds Max 2023.3官方正式版软件/破解替换补丁下载与安装方法-TZ素材网",
+      "snippet": "了解2023.3新增功能新的 OSL 贴图OrganicNoise新的有机噪波 OSL 贴图可让您通过调制和过滤 OSL 噪波来创建有机外观噪波模式。Organic Noise 贴图附带 28 个预设 ,可快速设置各种苛刻、艺术和抽象的噪波。 (这些感觉很实用)UVW 随机 3D/2D对 UVW 数据应用随机缩放、偏移和旋转。 这些可以由每个对象的每个效果的随机性种子驱动。2d 默认为 UV 通道 1,并且只进行 2d 旋转。 3d 默认为对象空间并进行完整的 3d 旋转。性能多边形转换为网格性能 在 3dsMax 中得到了改进。 需要将数据从 Poly 转换为 Mesh 的修改器可以看到高达 40% 的速度提升,视口性能可以提高高达 35%,当用户的场景数据被发送到离线渲染器(如Arnold)时,可以看到性能的小幅提升。动画附件约束——使用自动关键点模式时,它总是会在零帧处设置一个关键点。 现在,如果在首选项中启用,则在当前帧或默认动画帧设置一个关键点CAT解决了当3ds Max运动路径启用时动画师试图旋转CAT Rig的四肢骨骼时可能发生的锁定问题。使用maxscript命令\" $. tmcontroller . exe \"“CATParent”用户可以检查场景中的CAT骨是否有有效的父骨和CAT父骨。如果返回值为“undefined”,CAT骨骼可以安全地从场景中移除,而不会",
+      "summary": null,
+      "date": "2026-05-09",
+      "site": "tzsucai.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.php.cn/faq/3418330.html",
+      "title": "如何快速上手体验最新的Python3.13预览版环境?-Python教程-PHP中文网",
+      "snippet": "是,PyCharm Community 2025新建项目时可自动下载并配置Python 3.13:点击New Project→选Download interpreter→下拉选择Python 3.13→勾选Add content root to PYTHONPATH→点击Create,全程在IDE内完成,无需手动安装或配环境变量。 直接用 PyCharm Community 2025 创建新项目时自动拉取并配置 Python 3.13,是目前最省事、最不容易出错的方式。手动下载安装包再配环境变量,反而容易漏掉 Add Python to PATH 或路径含中文这类细节,导致后续 pip 命令失效或 IDE 找不到解释器。 PyCharm 新建项目时自动获取 Python 3.13 PyCharm Community 2025 内置了对 Python 3.13 的原生支持,首次创建项目时会主动检测系统是否已安装,未安装则弹出提示并提供一键下载入口(来源:JetBrains 官方文档 2025.3 版本说明)。 启动 PyCharm → 点击 New Project 在 Python Interpreter 区域,选择 Download interpreter → 下拉菜单中选 Python 3.13 勾选 Add content root to PYTHONPATH(避免模块导入报 ",
+      "summary": null,
+      "date": "2026-11-14",
+      "site": "php.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://devblogs.microsoft.com/python/author/jikang/",
+      "title": "jikang, Author at Microsoft for Python Developers Blog",
+      "snippet": "The December 2024 release of the Python and Jupyter extensions for Visual Studio Code are now available. This month's updates include a special review of docstring generation features from Pylance, the new Python Environments extension in preview, Pylance's \"full\" language server mode, and much more. Keep reading to learn more!",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 10,
+      "url": "https://www.iso.org/fr/home/about-iso/annual-reports/2023-in-review.html",
+      "title": "ISO - 2023 in review",
+      "snippet": "Straightforward technical solutions for complex human problems. 2023 was “business as usual” – offering solutions to the planet’s most pressing challenges, delivering an ambitious ten-year strategy, and bringing every one of our members on that journey. Find out how we achieved that as we look at the highlights of a year that focused on collaboration, community and climate action. Jump to: ISO in figuresHighlightsFinancesPrincipal officers ISO in figures We continued to grow as an organization, welcoming new members and employees. These are just some of the numbers that tell our story. You can",
+      "summary": null,
+      "date": "2026-11-06",
+      "site": "iso.org"
+    },
+    {
+      "index": 11,
+      "url": "https://devblogs.microsoft.com/visualstudio/category/visual-studio/2023-yearly-review/",
+      "title": "2023-yearly-review - Category | Visual Studio Blog",
+      "snippet": "In the rapidly evolving world of software development, staying ahead of the curve is crucial. The introduction of AI in Visual Studio, particularly GitHub Copilot, has revolutionized the way developers code. With Copilot integrated into Visual Studio, you can leverage AI to streamline your workflows, manage large codebases, analyze exceptions, and ... In 2023, we added many new features, fixes, and improvements to Visual Studio 2022 to make your coding experience more productive, enjoyable, and accessible. This blog post looks back at all the notable enhancements that shipped in 2023 for Visua",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 12,
+      "url": "https://www.php.cn/faq/3392488.html",
+      "title": "如何在Python 3.12中使用改进的f-string快速生成自动化报告?-Python教程-PHP中文网",
+      "snippet": "Python 3.12 的 f-string 无新语法 真正提升报告效率的是 !s/!r 显式控制输出、= 调试标注、以及避免 += 拼接的性能优化 需规避隐式转换、副作用调用和 None 引发的异常。 Python 3.12 的 f-string 本身没有新增语法特性(f-string 的核心行为自 3.8 起已稳定) 所谓“改进”实际来自配套工具链和运行时优化——真正提升自动化报告生成效率的 是 __str__ 和 __repr__ 的调试支持增强、格式化表达式中嵌套调用的可读性改善 以及 CPython 3.12 对字符串拼接路径的底层优化。直接依赖“f-string 新功能”写报告容易落空 得从实操链路切入。 用 f-string + !s / !r 控制字段原始输出 避免隐式转换出错 生成报告时 常遇到 None、datetime 或自定义对象被自动转成难读字符串(比如 datetime(2024 5 12 9 30) 直接塞进表格列)。Python 3.12 并未改变 !s(调用 str())和 !r(调用 repr())的行为 但明确使用它们能规避隐式 __format__ 调用导致的意外截断或异常。 常见错误现象 \" \" 在 last_login 为 None 时没问题 但若字段是自定义类且没实现 __str__ 会抛 TypeError 更隐蔽的是 某些 ORM ",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "php.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 2,
+      "url": "https://www.youleyou.com/wenzhang/2959784.html",
+      "title": "Python技术周刊第22周测试版_游乐网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/xiaohui_hubei/article/details/162739103",
+      "title": "Python周刊2026W27 | Python 3.15b3发布、Django 6.1b1测试、Astral加入OpenAI、PEP 832虚拟环境发现-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://www.xin3721.com/pythonTech/python32381.html",
+      "title": "Python 3.10 正式发布,新增模式匹配,同事用了直呼真香!",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://news.qq.com/rain/a/20261116A0CW3E00",
+      "title": "中国-东盟自贸区3.0版升级议定书12月1日生效_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.kankanews.com/detail/J4Q7r7Epeyd",
+      "title": "中国-东盟自贸区3.0版升级议定书12月1日生效_环球交叉点_看看新闻网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.ti.com/document-viewer/lit/html/slyy203",
+      "title": "SLYY203 White paper | TI.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "ab15b8832263df7d16156d6e232791f5c4e71e35efe2c5e633cc46a3072d12e0",
+    "candidates": "a7ffef7c2059aad71d9e45cfad08596c92e1561b14976acf4c5a3630677b800d",
+    "file": "9a404d5258a20ae7e041041b7b235709fb9e1fd9060016afdb06c53d1b8079f0"
+  }
+}

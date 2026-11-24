@@ -1,0 +1,133 @@
+{
+  "started_at": "2026-11-24T08:11:49Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 44,
+  "queries": [
+    {
+      "at": "2026-11-24T08:11:49Z",
+      "query_id": "b3-dev/Q-01",
+      "clean_query": "2024年末全国发电装机容量 统计公报 万千瓦",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-ED246F8F",
+      "raw": 15,
+      "candidates": 1
+    },
+    {
+      "at": "2026-11-24T08:11:49Z",
+      "query_id": "b3-dev/Q-04",
+      "clean_query": "Apple M4 芯片 晶体管数量 第二代三纳米 工艺",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8F5E78A1",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:50Z",
+      "query_id": "b3-dev/Q-07",
+      "clean_query": "国家免疫规划疫苗儿童免疫程序 2021年版 脊灰疫苗 剂次 调整",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-3432636C",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:50Z",
+      "query_id": "b3-dev/Q-10",
+      "clean_query": "2024年10年期国债收益率 比上年 下降 基点 全年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A27A6BB6",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:51Z",
+      "query_id": "b3-holdout/Q-01",
+      "clean_query": "2024 年我国累计发射运载火箭 68 次 创历史新高",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-DE69514C",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:51Z",
+      "query_id": "b3-holdout/Q-02",
+      "clean_query": "长征五号 起飞质量 867 吨 全箭总长 56.97 米",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C35469F7",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:52Z",
+      "query_id": "b3-holdout/Q-03",
+      "clean_query": "长征五号 地球同步转移轨道 运载能力 25 吨",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-259E94CB",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:53Z",
+      "query_id": "b3-holdout/Q-04",
+      "clean_query": "长征五号 首飞 2016年11月3日 文昌航天发射场",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-BB301185",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:53Z",
+      "query_id": "b3-holdout/Q-05",
+      "clean_query": "中华人民共和国著作权法 第二十三条 保护期 作者终生及其死亡后五十年",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5B6124B0",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:53Z",
+      "query_id": "b3-holdout/Q-06",
+      "clean_query": "著作权法 修改决定 施行日期 2021年6月1日",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-03DD3757",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T08:11:54Z",
+      "query_id": "b3-holdout/Q-07",
+      "clean_query": "著作权法 第六十七条 本法自1991年6月1日起施行",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-CB4D756B",
+      "raw": 15,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T08:11:54Z",
+  "spent_after": 55,
+  "requests_total": 11
+}

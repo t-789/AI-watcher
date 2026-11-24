@@ -1,0 +1,306 @@
+{
+  "snapshot_id": "S-6DD4EFAA",
+  "query_id": "b5-dev/Q-06",
+  "provider": "bocha",
+  "query": "MacBook Air M4 24GB 内存 版本 整机重量 差异",
+  "clean_query": "MacBook Air M4 24GB 内存 版本 整机重量 差异",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:53:30Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://m.suning.com/itemcanshu/0000000000/000000012437975671.html",
+      "title": "24款 MacBook Air 13.6寸 M3 笔记本电脑 8核中央处理器和10核图形处理器 24G 512G 深空灰色 参数",
+      "snippet": "轻装重拳M3\n型号  MC8M4CH/A \n操作系统  macOS \nCPU平台  其它 \nCPU型号  M3 \nCPU主频  其他GHz \n内存容量  24GB \n最大支持内存  24GB \n硬盘容",
+      "summary": "轻装重拳M3\n型号  MC8M4CH/A \n操作系统  macOS \nCPU平台  其它 \nCPU型号  M3 \nCPU主频  其他GHz \n内存容量  24GB \n最大支持内存  24GB \n硬盘容量  512GB",
+      "date_published": "2025-01-09T13:43:42+08:00",
+      "site_name": "苏宁易购"
+    },
+    {
+      "index": 2,
+      "url": "https://new.qq.com/rain/a/20250307A06WG500",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代?",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这",
+      "summary": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook Air,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。      基础运存翻倍,最大容量更高      M4 MacBook Air的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。      过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook Air则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。      按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。      至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流基本确定,以创意为主或仅用于常规办公学习场景时,未来不太可能有特别大的存储需求增加。如果用户还会下载大型游戏或大型软件应用,512GB的存储空间会更保险。而对于仅用于存储的内容,完全可以使用外置硬盘,这样成本会低得多。      不过,大部分考虑购买MacBook Air的用户,主要还是用于轻办公和轻任务场景。      1200万像素Cente",
+      "date_published": "2025-03-07T16:16:13+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 3,
+      "url": "https://product.pconline.com.cn/notebook/apple/p113_c25611/s5.shtml",
+      "title": "2025最新苹果24GB笔记本电脑大全_2025最新苹果24GB笔记本电脑【报价图片】-太平洋产品报价",
+      "snippet": "全部 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 价格: 24GB 共 7 款产品 已选条件: 24GB 共 7 款产品 苹果MacBook",
+      "summary": "全部 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 价格: 24GB 共 7 款产品 已选条件: 24GB 共 7 款产品 苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB) 产品定位:轻薄本;选机热点:高色域屏幕,高分辨率屏幕,雷电接口;处理器:Apple M4(10+10核);内存容量:24GB;硬盘容量:512GB SSD;屏幕尺寸:15.3英寸;屏幕分辨率:2880×1864;厚度:11.5mm;重量:1.51kg; 暂无经销商报价 ¥12999 苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB) 产品定位:轻薄本;选机热点:高色域屏幕,高分辨率屏幕,雷电接口;处理器:Apple M4(10+10核);内存容量:24GB;硬盘容量:512GB SSD;屏幕尺寸:13英寸;屏幕分辨率:2560×1664;厚度:11.3mm;重量:1.24kg; 暂无经销商报价 ¥10999 苹果MacBook Pro 16(Apple M4 Pro(14+20核)/24GB/512GB) 产品定位:轻薄本;选机热点:高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6;处理器:Apple M4 Pro(14+20核);内存容量:24GB;硬盘容量:512GB SSD;屏幕尺寸:16.2英寸;屏幕分辨率:3456×2234;厚度:16.8mm;重量:约2.14kg; 暂无经销商报价 ¥19999 苹果MacBook Pro 14(Apple M4 Max(14+32核)/24GB/1TB) 产品定位:轻薄本;选机热点:高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6;处理器:Apple M4 Max(14+32核);内存容量:24GB",
+      "date_published": "2025-04-08T12:32:52+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/talk/p/admz0kpn/",
+      "title": "苹果MacBook Air 2024款普通笔记本怎么样 MacBook新款发布! Air最大赢家,加量不加价,终于16g起步,无内存忧虑!加上政府补贴直接上车_什么值得买",
+      "snippet": "2024年10月30日苹果发布了新款MacBook Pro。 1. 主要升级内容 芯片:14英寸入门级版本搭载满血版M4芯片(10 + 10),高端用户可选择M4 Pro(最多14核CPU和20核GP",
+      "summary": "2024年10月30日苹果发布了新款MacBook Pro。 1. 主要升级内容 芯片:14英寸入门级版本搭载满血版M4芯片(10 + 10),高端用户可选择M4 Pro(最多14核CPU和20核GPU)和M4 Max(多达16核CPU和40核GPU)芯片版本。 内存:M4入门款最低配置从8GB升级到16GB,M4 Pro版本最低配置为24GB,M4 Max支持高达128GB统一内存。 端口:14英寸入门级增加一个Thunderbolt端口,共三个Thunderbolt 4端口;M4 Pro和Max均有三个Thunderbolt 5接口,数据传输速率达120 Gb/s。 显示器:14英寸和16英寸机型支持最多两个外接显示器,分辨率高达6K;部分机型配备Liquid视网膜XDR显示屏。 颜色:新款提供深空黑配色。 2. 价格和发售时间 价格:M4入门款16 + 256版本起步价12999元;M4 Pro 24 + 512版本,14英寸16999元起,16英寸19999元起;M4 Max对应的14和16英寸,分别是26999元和27999元起。 发售时间:11月1日上午9点预售,11月8日正式开卖。 3. 对MacBook Air的影响 M2和M3版本的MacBook Air起步内存从8GB提升到16GB,价格不变7999元起,8GB内存的M2/M3芯片MacBook Air将成绝版。 MacBook Air成最大赢家,加量不加价,终于16g起步,无内存忧虑!加上政府补贴直接上车,先领补贴再说。 全国政府补贴领取入口",
+      "date_published": "2024-10-31T07:24:30+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 5,
+      "url": "https://new.qq.com/rain/a/20250307A06WG500?media_id=&suid=",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代？",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这",
+      "summary": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook Air,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。\n基础运存翻倍,最大容量更高\n  M4 MacBook Air的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。\n  过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook Air则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。\n  按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。\n  至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流基本确定,以创意为主或仅用于常规办公学习场景时,未来不太可能有特别大的存储需求增加。如果用户还会下载大型游戏或大型软件应用,512GB的存储空间会更保险。而对于仅用于存储的内容,完全可以使用外置硬盘,这样成本会低得多。\n  不过,大部分考虑购买MacBook Air的用户,主要还是用于轻办公和轻任务场景。\n1200万像素Center Stage摄像头\n  MacBook Ai",
+      "date_published": "2025-03-08T00:16:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/880827901_122094388",
+      "title": "M4 MacBook Air深度评测:从M1 Pro MacBook Pro到M4 MacBook Air的全面对比,适合谁买?",
+      "snippet": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,1",
+      "summary": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,16寸的重量开始成为一个负担。终于,搭载M4芯片的MacBook Air正式发布,配备了16GB内存,似乎是时候给自己减负了。小雷决定把M1 Pro MacBook Pro换成M4 MacBook Air,下面来看看这次“消费降级”是否值得。 从设计角度看,M4 MacBook Air与M1 Pro MacBook Pro在外观上没有太大差距,但减重效果十分明显。从重达2.1公斤的MacBook Pro 16换成1.24公斤的MacBook Air 13,整个手感都轻松了许多。无论是手握还是在包里,MacBook Air 13都给人一种轻若无物的感觉。即便是平时对Mac持有偏见的同事,也对Air的轻便表现赞不绝口。与iPad Pro配合使用的方案相比,MacBook Air甚至更轻,这让小雷在出差时有了更多的灵活性。 值得注意的是,虽然在Windows阵营中有不少同价位却更轻的电脑,比如Dell XPS 13和ThinkPad X1 Carbon,但同样配置下,MacBook Air的价格(约14000元)却显得更具性价比。这种减轻重量和提高便携性的设计,无疑是当今职场人群的福音。 接下来,性能方面的变化也值得探讨。小雷的M1 Pro MacBook Pro配置了10核处理器,并拥有强大的图形性能。新买的M4 MacBook Air虽然也搭载了10核处理器,但其GPU核心数量有所降低,表现上有所妥协。根据GeekBench的测试结果,尽管CPU方面M4的表现并不比M1 Pro更弱,但在图形处理中,M1 Pro依然占据上风。尤其在处理图形密集型任务时,M4的性能限制仍然比较明显。",
+      "date_published": "2025-04-07T16:36:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 7,
+      "url": "https://notebook.cnmo.com/news/789129.html",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代? - CNMO科技 -",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook\nAir正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这",
+      "summary": "【CNMO科技】3月5日晚,M4版MacBook\nAir正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook\nAir,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。基础运存翻倍,最大容量更高\nM4\nMacBook\nAir的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。\n过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook\nAir则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。\n按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。\n至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流基本确定,以创意为主或仅用于常规办公学习场景时,未来不太可能有特别大的存储需求增加。如果用户还会下载大型游戏或大型软件应用,512GB的存储空间会更保险。而对于仅用于存储的内容,完全可以使用外置硬盘,这样成本会低得多。\n不过,大部分考虑购买MacBook\nAir的用户,主要还是用于轻办公和轻任务场景。1200万像素Center\nStage摄像头\nMacBook\nAir的摄像头一直以来都不是其强项",
+      "date_published": "2025-03-07T16:14:00+08:00",
+      "site_name": "CNMO"
+    },
+    {
+      "index": 8,
+      "url": "https://article.pchome.net/content-2184034.html",
+      "title": "2025年了 你还会买256GB存储的MacBook Air吗?-PChome",
+      "snippet": "2025年了,256GB存储的笔记本电脑你真的会买吗?\n北京时间2025年3月5日晚,苹果发布了搭载M4芯片的新款13英寸和15英寸MacBook\nAir,引发了广泛关注。作为苹果笔记本系列的最新力作",
+      "summary": "2025年了,256GB存储的笔记本电脑你真的会买吗?\n北京时间2025年3月5日晚,苹果发布了搭载M4芯片的新款13英寸和15英寸MacBook\nAir,引发了广泛关注。作为苹果笔记本系列的最新力作,新款MacBook\nAir在性能、配置和价格等方面相较于旧款M3芯片MacBook\nAir有何不同?本文将为您详细解析。新款MacBook\nAir搭载的M4芯片相对于M3芯片在规格上的主要差异就是M4芯片的中央处理器为10核心,图形处理器依然是8和10核可选,16核的神经网络引擎保持不变,依然支持硬件加速光线追踪。·M4芯片性能解析与对比M4芯片采用了台积电第二代3nm工艺(N3E),相比上一代M3芯片的工艺有了显著进步。这不仅提升了芯片的能效表现,还使得M4芯片在性能和功耗方面都有所优化。M4芯片的CPU性能相比M3芯片有显著提升,在Geekbench6单核性能测试中相较于M3芯片提升了约26%;在多核性能测试中提升约20%。M4芯片的GPU性能同样有所提升,相较于M3芯片在近似同频状态下的性能提升了约8.5%,功耗提升了约5%。M4芯片的内存带宽从M3芯片的100GB/s提升到了120GB/s,这一提升使得数据传输速度更快,从而提高了整体性能。M4芯片的NPU性能相较于M3芯片提升了约20%,达到了34.02\nTOPS,这意味着在处理机器学习任务时,M4芯片将更加高效。不过要注意的是,尽管M4芯片在性能上有显著提升,但其功耗也有所增加,在与M3近似同频状态下的性能提升约8.5%,功耗提升约5%。需要注意的是,新款MacBook\nAir\n13英寸在电池增加了1.2瓦时的情况下,标称保持续航时间与老款保持不变,最长可达\n15\n小时的无线上网,最长可达\n18\n小时的流媒体视频播放。15英寸版本电池依然为66.5瓦时,续航指标与13英寸保持一致。·内存与存储差异新款MacBoo",
+      "date_published": "2025-03-06T17:32:22+08:00",
+      "site_name": "电脑之家"
+    },
+    {
+      "index": 9,
+      "url": "https://m.163.com/dy/article/KTE2KRHO05561FZH.html",
+      "title": "苹果M4 MacBook Air直降300美元,24GB内存版仅售1099美元|gb|内存|固态硬盘|笔记本|苹果_手机网易网",
+      "snippet": "Best\nBuy的阵亡将士纪念日促销活动中,两款MacBook\nAir同时降价。13英寸M4芯片版配备24GB内存,降价300美元后售价1099美元;15英寸M5芯片版降价150美元,售价1149美元",
+      "summary": "Best\nBuy的阵亡将士纪念日促销活动中,两款MacBook\nAir同时降价。13英寸M4芯片版配备24GB内存,降价300美元后售价1099美元;15英寸M5芯片版降价150美元,售价1149美元。两款机型均提供午夜色、银色、天蓝色和星光色四种配色,颜色选择不影响价格。15英寸MacBook\nAir搭载苹果最新的M5芯片,采用10核CPU和10核GPU设计,相比前代M4产品有小幅的速度和性能提升。这款轻薄笔记本还内置苹果N1无线芯片,支持Wi-Fi\n7和蓝牙6连接,配备15英寸Liquid\nRetina显示屏、1200万像素Center\nStage摄像头以及触控ID功能。存储配置方面,该机型标配16GB内存和512GB固态硬盘。\n打开网易新闻\n查看精彩图片\n13英寸的M4版MacBook\nAir在整体构造上与M5版非常相似,CPU和GPU核心数及性能略有差异。这款促销机型的主要优势在于内存容量——配备24GB统一内存,搭配512GB存储空间和13英寸Liquid\nRetina显示屏。尽管M5芯片已经发布,M4的性能依然强劲。在基准测试中,M4与同级别定位的笔记本相比颇具竞争力。苹果自研芯片在电池续航、能效比和性能方面持续保持优势。无论是M4还是M5版本,都能轻松应对日常任务,出色的电池续航也便于移动办公使用。在电脑硬件价格普遍上涨的背景下,此次降价显得尤为难得。如需更多硬件优惠信息,可关注PC硬件、SSD存储、硬盘、游戏显示器、显卡、电竞椅、Wi-Fi路由器、主板及CPU等相关促销页面。",
+      "date_published": "2026-05-21T03:37:03+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 10,
+      "url": "https://m.cnmo.com/news/789129.html",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代?_CNMO",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook\nAir正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这",
+      "summary": "【CNMO科技】3月5日晚,M4版MacBook\nAir正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook\nAir,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。基础运存翻倍,最大容量更高\nM4\nMacBook\nAir的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。\n过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook\nAir则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。\n按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。\n至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流基本确定,以创意为主或仅用于常规办公学习场景时,未来不太可能有特别大的存储需求增加。如果用户还会下载大型游戏或大型软件应用,512GB的存储空间会更保险。而对于仅用于存储的内容,完全可以使用外置硬盘,这样成本会低得多。\n不过,大部分考虑购买MacBook\nAir的用户,主要还是用于轻办公和轻任务场景。1200万像素Center\nStage摄像头\nMacBook\nAir的摄像头一直以来都不是其强项",
+      "date_published": "2025-03-07T16:14:00+08:00",
+      "site_name": "CNMO"
+    },
+    {
+      "index": 11,
+      "url": "https://ce.ofweek.com/2025-04/ART-202211-8330-30660601.html",
+      "title": "M4 MacBook Air评测:硬件「降级」,体验「升级」 - OFweek数字生活网",
+      "snippet": "MacBook\nAir终于标配16GB内存了。\n2021年,小雷把2018年款MacBook\nPro升级成了16英寸的M1\nPro\nMacBook\nPro,开启了带着两公斤笔记本出差写稿修图的日子。在",
+      "summary": "MacBook\nAir终于标配16GB内存了。\n2021年,小雷把2018年款MacBook\nPro升级成了16英寸的M1\nPro\nMacBook\nPro,开启了带着两公斤笔记本出差写稿修图的日子。在不考虑重量的情况下,16寸屏幕的体验确实相当惊艳。但随着这几年出差频率的提高,16寸MacBook\nPro的重量确实有些难以接受,将其换掉的想法也逐渐成形。\n终于,搭载M4芯片的MacBook\nAir正式发布,为了给未来苹果AI铺路,苹果「大发慈悲」给MacBook\nAir标配了16GB内存,四舍五入我「薅」了苹果1500块的黄金内存。为了给出差时的自己「减负」,小雷决定给自己来一次「消费降级」,从M1\nPro\nMacBook\nPro\n16换成了M4\nMacBook\nAir\n13。\n图片来源:雷科技\n那么这场「消费降级」的体验,究竟值不值得呢?\n设计差距不大,减重效果极为明显\n尽管账面上只差了不到900克,但从2.1公斤的MacBook\nPro\n16换成1.24公斤的MacBook\nAir\n13,减负效果极为显著:无论拿在手里还是放在包里,MacBook\nAir\n13都算得上是「轻若无物」,甚至连平时对Mac嗤之以鼻的同事,都对MacBook\nAir\n13的重量赞赏有加。\n要知道因为MacBook\nPro\n16实在太重,在很长一段时间里小雷出差时只愿意带iPad\nPro,但就算是iPad\nPro搭配妙控键盘,整套组合的重量也超过了1.3公斤;而MacBook\nAir甚至比iPad\nPro带键盘还要轻,体验极佳。\n图片来源:雷科技\n当然,在Windows阵营里,与MacBook\nAir\n13定位相同但重量更轻的电脑也有不少,比如小雷改用Mac之前的首选——Dell\nXPS\n13,其最新款就只有1.18公斤重;2025年款的ThinkPad\nX1\nCarbon更是只有986克。但",
+      "date_published": "2025-04-08T10:18:00+08:00",
+      "site_name": "OFweek维科网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.statista.com/statistics/1360448/apple-macbook-air-weight-comparison/",
+      "title": "Apple MacBook Air weight comparison 2024  Statista",
+      "snippet": "Published by As of April 2024, the MacBook Air 15-inch (M3) model weighed 1.51 kilograms while the M",
+      "summary": "Published by As of April 2024, the MacBook Air 15-inch (M3) model weighed 1.51 kilograms while the MacBook Air 13-inch (M3) version weighed 1.24 kilograms. The newest MacBook Air 15-inch (M3) sold at a retail price beginning at 1,299 U.S. dollars. Apple MacBook Air weight comparison in the United States as of April 2024, by latest model (in kilograms) More information To download this statistic in XLS format you need a Statista Account To download this statistic in PNG format you need a Statista Account To download this statistic in PDF format you need a Statista Account To download this statistic in PPT format you need a Statista Account As a Premium user you get access to the detailed source references and background information about this statistic. As a Premium user you get access to b",
+      "date_published": "2024-04-08T18:21:08+08:00",
+      "site_name": "Statista"
+    },
+    {
+      "index": 13,
+      "url": "https://m.sohu.com/a/868096430_115831/?pvid=000115_3w_a",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代？",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这",
+      "summary": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook Air,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。\n基础运存翻倍,最大容量更高\nM4 MacBook Air的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。\n过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook Air则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。\n按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。\n至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流基本确定,以创意为主或仅用于常规办公学习场景时,未来不太可能有特别大的存储需求增加。如果用户还会下载大型游戏或大型软件应用,512GB的存储空间会更保险。而对于仅用于存储的内容,完全可以使用外置硬盘,这样成本会低得多。\n不过,大部分考虑购买MacBook Air的用户,主要还是用于轻办公和轻任务场景。\n1200万像素Center Stage摄像头\nMacBook Air的摄像头一直以来都不是其强",
+      "date_published": "2025-03-08T00:14:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 14,
+      "url": "https://m.chinaz.com/top/ranker/150001_150041.shtml",
+      "title": "苹果MacBook Pro 14与苹果Macbook Air参数对比",
+      "snippet": "苹果MacBookPro14\n 综合评分: 83  ・ 综合排名: 2 \n 京东查看价格 \n苹果MacbookAir\n 综合评分: 67  ・ 综合排名: 42 \n 京东查看价格 \n通过配置参数等信息",
+      "summary": "苹果MacBookPro14\n 综合评分: 83  ・ 综合排名: 2 \n 京东查看价格 \n苹果MacbookAir\n 综合评分: 67  ・ 综合排名: 42 \n 京东查看价格 \n通过配置参数等信息对比,在不考虑特定场景需求情况下, 苹果MacBook Pro 14的整机表现更为优秀 。 苹果MacBook Pro 14和苹果Macbook Air笔记本电脑重量分别为1.6/1.3公斤,两者的屏占比分别为84.6% 与 84.6%,前者的整机尺寸为 312.6 x 221.2 x 15.5 毫米 (12.31 x 8.71 x 0.61 inches),后者的整机尺寸为312.6 x 221.2 x 15.5 毫米 (12.31 x 8.71 x 0.61 inches)\"。  由于苹果MacBook Pro 14搭载了Apple M1 Pro处理器性能更优越,因此在应用性能跑分上更优秀。  游戏性能表现上, 由于苹果MacBook Pro 14搭载了Apple M1 Pro GPU (16-core)显卡, 因此表现也会更好。  两者在2022笔记本电脑排行榜上,分别排在  第2位   与   第42位  。\n 基本参数对比 \n型号\n苹果MacBook Pro 14  苹果Macbook Air\n发布时间\nOctober 2021  November 2020\n重量\n 1.6 公斤 (3.53 lbs)  1.29 公斤 (2.84 lbs)\n整机尺寸\n 312.6 x 221.2 x 15.5 毫米 12.31 x 8.71 x 0.61 英寸  304.1 x 212.4 x 16.1 毫米 11.97 x 8.36 x 0.63 英寸\n面积\n 691 cm2 (107.2 英寸2)  646 cm2 (100.1 英寸2)\n屏占比\n ~84.6%  ~79.4%",
+      "date_published": "2024-09-02T12:57:22+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 15,
+      "url": "https://bk.taobao.com/k/bijibendiannao_273/b6b42c35be74f12c2aea1d461b7ff179.html",
+      "title": "2026年新款MacBook Air M4/M5怎么选?13与15英寸办公本差异在哪?-笔记本电脑-淘宝百科网",
+      "snippet": "面对M4与M5双芯并存、13及15英寸两档尺寸,选错配置容易陷入性能过剩或屏幕不够用的尴尬。本文从真实办公场景拆解新款MacBook\nAir核心差异,帮你理清芯片代际、内存起步门槛与尺寸取舍逻辑,附购",
+      "summary": "面对M4与M5双芯并存、13及15英寸两档尺寸,选错配置容易陷入性能过剩或屏幕不够用的尴尬。本文从真实办公场景拆解新款MacBook\nAir核心差异,帮你理清芯片代际、内存起步门槛与尺寸取舍逻辑,附购前自查清单,让每一分预算都精准匹配需求。\n新款MacBook\nAir\nM4和M5怎么选,关键在于厘清办公负载上限与便携偏好,而非盲目追新。目前国行版本中,M4款主打成熟稳定与主流价位段覆盖,M5款则在多核能效与AI任务上更进一步;13.6英寸重约1.24kg适合高频移动,15.3英寸重约1.51kg更适合固定桌面多窗口办公。\nM4与M5芯片在办公场景中究竟差多少?\n对于绝大多数文档处理、网页浏览与轻度剪辑用户,M4与M5在日常流畅度上几乎无感知差异,真正的分水岭在于持续多任务与本地AI运算。\nM4芯片采用10核CPU+10核GPU架构,配合16GB起步统一内存,已能从容应对数十个Chrome标签页叠加Office套件;其一级能效认证意味着不插电也能维持数小时高性能输出。\nM5芯片则进一步优化了神经网络引擎,在执行本地大模型推理、批量图片智能修图等新兴AI工作流时,响应速度有明显提升。若你的工作流尚未深度依赖端侧AI,M4已是当前阶段性价比极高的选择;反之,M5提供的算力冗余更能适配未来两年的软件演进趋势。\n13.6英寸与15.3英寸,哪个尺寸才匹配你的办公桌?\n尺寸选择的本质是“移动频率”与“可视面积”的权衡,两者重量仅相差约270克,但使用体感截然不同。\n13.6英寸机型含电池重量控制在1.24kg左右,单手握持无压力,塞进多数通勤包毫无负担,适合每天需携带设备往返会议室、咖啡厅或出差的用户。\n15.3英寸机型重量约为1.51kg,虽仍属轻薄本范畴,但更大的机身带来了更宽的键盘间距与更充裕的散热空间,搭配60Hz\nLiquid\nRetina显示屏,在处理Excel长表格、",
+      "date_published": "2026-07-14T12:42:55+08:00",
+      "site_name": "淘宝"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://m.suning.com/itemcanshu/0000000000/000000012437975671.html",
+      "title": "24款 MacBook Air 13.6寸 M3 笔记本电脑 8核中央处理器和10核图形处理器 24G 512G 深空灰色 参数",
+      "snippet": "轻装重拳M3 型号 MC8M4CH/A 操作系统 macOS CPU平台 其它 CPU型号 M3 CPU主频 其他GHz 内存容量 24GB 最大支持内存 24GB 硬盘容量 512GB",
+      "summary": null,
+      "date": "2025-01-09",
+      "site": "suning.com"
+    },
+    {
+      "index": 2,
+      "url": "https://new.qq.com/rain/a/20250307A06WG500",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代?",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook Air,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。 基础运存翻倍,最大容量更高 M4 MacBook Air的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。 过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook Air则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。 按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。 至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作",
+      "summary": null,
+      "date": "2025-03-07",
+      "site": "qq.com"
+    },
+    {
+      "index": 3,
+      "url": "https://product.pconline.com.cn/notebook/apple/p113_c25611/s5.shtml",
+      "title": "2025最新苹果24GB笔记本电脑大全_2025最新苹果24GB笔记本电脑【报价图片】-太平洋产品报价",
+      "snippet": "全部 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 价格: 24GB 共 7 款产品 已选条件: 24GB 共 7 款产品 苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB) 产品定位:轻薄本;选机热点:高色域屏幕,高分辨率屏幕,雷电接口;处理器:Apple M4(10+10核);内存容量:24GB;硬盘容量:512GB SSD;屏幕尺寸:15.3英寸;屏幕分辨率:2880×1864;厚度:11.5mm;重量:1.51kg; 暂无经销商报价 ¥12999 苹果MacBook Air 13(Apple M4(10+10核)/24GB/512GB) 产品定位:轻薄本;选机热点:高色域屏幕,高分辨率屏幕,雷电接口;处理器:Apple M4(10+10核);内存容量:24GB;硬盘容量:512GB SSD;屏幕尺寸:13英寸;屏幕分辨率:2560×1664;厚度:11.3mm;重量:1.24kg; 暂无经销商报价 ¥10999 苹果MacBook Pro 16(Apple M4 Pro(14+20核)/24GB/512GB) 产品定位:轻薄本;选机热点:高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6;处理器:Apple M4 Pro(14+20核);内存容量:24GB;硬盘容量:5",
+      "summary": null,
+      "date": "2025-04-08",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/talk/p/admz0kpn/",
+      "title": "苹果MacBook Air 2024款普通笔记本怎么样 MacBook新款发布! Air最大赢家,加量不加价,终于16g起步,无内存忧虑!加上政府补贴直接上车_什么值得买",
+      "snippet": "2024年10月30日苹果发布了新款MacBook Pro。 1. 主要升级内容 芯片:14英寸入门级版本搭载满血版M4芯片(10 + 10),高端用户可选择M4 Pro(最多14核CPU和20核GPU)和M4 Max(多达16核CPU和40核GPU)芯片版本。 内存:M4入门款最低配置从8GB升级到16GB,M4 Pro版本最低配置为24GB,M4 Max支持高达128GB统一内存。 端口:14英寸入门级增加一个Thunderbolt端口,共三个Thunderbolt 4端口;M4 Pro和Max均有三个Thunderbolt 5接口,数据传输速率达120 Gb/s。 显示器:14英寸和16英寸机型支持最多两个外接显示器,分辨率高达6K;部分机型配备Liquid视网膜XDR显示屏。 颜色:新款提供深空黑配色。 2. 价格和发售时间 价格:M4入门款16 + 256版本起步价12999元;M4 Pro 24 + 512版本,14英寸16999元起,16英寸19999元起;M4 Max对应的14和16英寸,分别是26999元和27999元起。 发售时间:11月1日上午9点预售,11月8日正式开卖。 3. 对MacBook Air的影响 M2和M3版本的MacBook Air起步内存从8GB提升到16GB,价格不变7999元起,8GB内存的M2/M3芯片MacBook Air将成绝",
+      "summary": null,
+      "date": "2024-10-31",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/880827901_122094388",
+      "title": "M4 MacBook Air深度评测:从M1 Pro MacBook Pro到M4 MacBook Air的全面对比,适合谁买?",
+      "snippet": "2021年,小雷从2018年款的MacBook Pro换成了16英寸的M1 Pro MacBook Pro,开始了带着两公斤笔记本出差写稿的日子。16寸屏幕的视觉体验让人惊艳,但随着出差频率的增加,16寸的重量开始成为一个负担。终于,搭载M4芯片的MacBook Air正式发布,配备了16GB内存,似乎是时候给自己减负了。小雷决定把M1 Pro MacBook Pro换成M4 MacBook Air,下面来看看这次“消费降级”是否值得。 从设计角度看,M4 MacBook Air与M1 Pro MacBook Pro在外观上没有太大差距,但减重效果十分明显。从重达2.1公斤的MacBook Pro 16换成1.24公斤的MacBook Air 13,整个手感都轻松了许多。无论是手握还是在包里,MacBook Air 13都给人一种轻若无物的感觉。即便是平时对Mac持有偏见的同事,也对Air的轻便表现赞不绝口。与iPad Pro配合使用的方案相比,MacBook Air甚至更轻,这让小雷在出差时有了更多的灵活性。 值得注意的是,虽然在Windows阵营中有不少同价位却更轻的电脑,比如Dell XPS 13和ThinkPad X1 Carbon,但同样配置下,MacBook Air的价格(约14000元)却显得更具性价比。这种减轻重量和提高便携性的设计,无疑是当今职场人群的福音。 接下",
+      "summary": null,
+      "date": "2025-04-07",
+      "site": "sohu.com"
+    },
+    {
+      "index": 7,
+      "url": "https://notebook.cnmo.com/news/789129.html",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代? - CNMO科技 -",
+      "snippet": "【CNMO科技】3月5日晚,M4版MacBook Air正式在苹果官网上架,提供13英寸和15英寸两种尺寸,并新增了“天蓝色”配色,起售价为7999元。相比上一代M3版,此次起售价下调了1000元,这让不少“果粉”心动不已。那么,如果你已经拥有一台M3版MacBook Air,是否应该考虑升级到M4呢?以下是两款电脑的关键差异对比。基础运存翻倍,最大容量更高 M4 MacBook Air的基础运存从M3版的8GB直接提升至16GB,成为新的标准配置,同时最大支持32GB运存扩展。相比之下,M3版的基础运存为8GB,最大扩展容量为24GB。对于需要同时运行多个应用程序的用户,如创意工作者和开发者,16GB的基础运存能够显著提升多任务处理能力,而更高的最大扩展容量则为未来预留了更大的升级空间。 过去,用户常常纠结是否要加价1500元将8GB内存升级到16GB,而M4版MacBook Air则无需再为此烦恼。当然,现在可能会有人纠结是否要加钱升级到24GB或32GB。 按照苹果官方建议,16GB适合日常上网浏览;24GB适合运行多个占用大量内存的应用程序,进行多任务处理,包括音频和视频制作;如果日常处理的是需要用到大量文件和内容库的高级项目,32GB则更为合适。 至于存储空间,用户可以根据自身需求进行选择,不必盲目追求大容量。256GB的存储空间对于大多数用户来说已经足够,尤其是当工作流",
+      "summary": null,
+      "date": "2025-03-07",
+      "site": "cnmo.com"
+    },
+    {
+      "index": 8,
+      "url": "https://article.pchome.net/content-2184034.html",
+      "title": "2025年了 你还会买256GB存储的MacBook Air吗?-PChome",
+      "snippet": "2025年了,256GB存储的笔记本电脑你真的会买吗? 北京时间2025年3月5日晚,苹果发布了搭载M4芯片的新款13英寸和15英寸MacBook Air,引发了广泛关注。作为苹果笔记本系列的最新力作,新款MacBook Air在性能、配置和价格等方面相较于旧款M3芯片MacBook Air有何不同?本文将为您详细解析。新款MacBook Air搭载的M4芯片相对于M3芯片在规格上的主要差异就是M4芯片的中央处理器为10核心,图形处理器依然是8和10核可选,16核的神经网络引擎保持不变,依然支持硬件加速光线追踪。·M4芯片性能解析与对比M4芯片采用了台积电第二代3nm工艺(N3E),相比上一代M3芯片的工艺有了显著进步。这不仅提升了芯片的能效表现,还使得M4芯片在性能和功耗方面都有所优化。M4芯片的CPU性能相比M3芯片有显著提升,在Geekbench6单核性能测试中相较于M3芯片提升了约26%;在多核性能测试中提升约20%。M4芯片的GPU性能同样有所提升,相较于M3芯片在近似同频状态下的性能提升了约8.5%,功耗提升了约5%。M4芯片的内存带宽从M3芯片的100GB/s提升到了120GB/s,这一提升使得数据传输速度更快,从而提高了整体性能。M4芯片的NPU性能相较于M3芯片提升了约20%,达到了34.02 TOPS,这意味着在处理机器学习任务时,M4芯片将更加高效。不过要注意",
+      "summary": null,
+      "date": "2025-03-06",
+      "site": "pchome.net"
+    },
+    {
+      "index": 9,
+      "url": "https://m.163.com/dy/article/KTE2KRHO05561FZH.html",
+      "title": "苹果M4 MacBook Air直降300美元,24GB内存版仅售1099美元|gb|内存|固态硬盘|笔记本|苹果_手机网易网",
+      "snippet": "Best Buy的阵亡将士纪念日促销活动中,两款MacBook Air同时降价。13英寸M4芯片版配备24GB内存,降价300美元后售价1099美元;15英寸M5芯片版降价150美元,售价1149美元。两款机型均提供午夜色、银色、天蓝色和星光色四种配色,颜色选择不影响价格。15英寸MacBook Air搭载苹果最新的M5芯片,采用10核CPU和10核GPU设计,相比前代M4产品有小幅的速度和性能提升。这款轻薄笔记本还内置苹果N1无线芯片,支持Wi-Fi 7和蓝牙6连接,配备15英寸Liquid Retina显示屏、1200万像素Center Stage摄像头以及触控ID功能。存储配置方面,该机型标配16GB内存和512GB固态硬盘。 打开网易新闻 查看精彩图片 13英寸的M4版MacBook Air在整体构造上与M5版非常相似,CPU和GPU核心数及性能略有差异。这款促销机型的主要优势在于内存容量——配备24GB统一内存,搭配512GB存储空间和13英寸Liquid Retina显示屏。尽管M5芯片已经发布,M4的性能依然强劲。在基准测试中,M4与同级别定位的笔记本相比颇具竞争力。苹果自研芯片在电池续航、能效比和性能方面持续保持优势。无论是M4还是M5版本,都能轻松应对日常任务,出色的电池续航也便于移动办公使用。在电脑硬件价格普遍上涨的背景下,此次降价显得尤为难得。如需更多硬件优惠",
+      "summary": null,
+      "date": "2026-05-21",
+      "site": "163.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 5,
+      "url": "https://new.qq.com/rain/a/20250307A06WG500?media_id=&suid=",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代？",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.cnmo.com/news/789129.html",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代?_CNMO",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://ce.ofweek.com/2025-04/ART-202211-8330-30660601.html",
+      "title": "M4 MacBook Air评测:硬件「降级」,体验「升级」 - OFweek数字生活网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.statista.com/statistics/1360448/apple-macbook-air-weight-comparison/",
+      "title": "Apple MacBook Air weight comparison 2024  Statista",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://m.sohu.com/a/868096430_115831/?pvid=000115_3w_a",
+      "title": "M4 MacBook Air对比上代有4大升级 性价比最高的一代？",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.chinaz.com/top/ranker/150001_150041.shtml",
+      "title": "苹果MacBook Pro 14与苹果Macbook Air参数对比",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://bk.taobao.com/k/bijibendiannao_273/b6b42c35be74f12c2aea1d461b7ff179.html",
+      "title": "2026年新款MacBook Air M4/M5怎么选?13与15英寸办公本差异在哪?-笔记本电脑-淘宝百科网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "b0b7c6e2b2045a2ab21098cf49a0b14c01672fba0467c0bc060ef3fe1aada564",
+    "candidates": "785765fa1823f6442497db443eec85f74559f1a53d832f1d551fa015654fa434",
+    "file": "43c01fed2a642b41c6f4d51a6672b2588d4b274e0055de0d993043104a7317d5"
+  }
+}

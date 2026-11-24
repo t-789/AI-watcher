@@ -1,0 +1,316 @@
+{
+  "snapshot_id": "S-2D8614CA",
+  "query_id": "w1-na/Q-05",
+  "provider": "bocha",
+  "query": "iPhone 16 标准版 屏幕 6.1英寸 6.3英寸 规格",
+  "clean_query": "iPhone 16 标准版 屏幕 6.1英寸 6.3英寸 规格",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T05:55:00Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/compare-labels.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://ce.ofweek.com/recommendfriends-30637199.html",
+      "title": "推荐给朋友: iPhone 16系列4款机型尺寸曝光:Pro Max版边框最窄 - OFweek数字生活网",
+      "snippet": "快科技6月7日消息,今天,博主i冰宇宙、刹那数码曝光了iPhone\n16系列4款机型的具体尺寸,具体如下:\niPhone\n16:高度145.6399mm、宽度69.6285;\niPhone\n16",
+      "summary": "快科技6月7日消息,今天,博主i冰宇宙、刹那数码曝光了iPhone\n16系列4款机型的具体尺寸,具体如下:\niPhone\n16:高度145.6399mm、宽度69.6285;\niPhone\n16",
+      "date_published": "2026-06-14T21:01:57+08:00",
+      "site_name": "OFweek维科网"
+    },
+    {
+      "index": 2,
+      "url": "http://www.wochama.com/shenghuo1/",
+      "title": "苹果6多少寸-我查吗",
+      "snippet": "1、Phone\n6采用4.7英寸屏幕,分辨率为1334*750像素,内置64位构架的苹果A8处理器,性能提升非常明显;\n2、同时还搭配全新的M8协处理器,专为健康应用所设计;\n3、采用后置800万像素",
+      "summary": "1、Phone\n6采用4.7英寸屏幕,分辨率为1334*750像素,内置64位构架的苹果A8处理器,性能提升非常明显;\n2、同时还搭配全新的M8协处理器,专为健康应用所设计;\n3、采用后置800万像素镜头,前置120万像素鞠昀摄影FaceTime\nHD\n高清摄像头;\n4、并且加入Touch\nID支持指纹识别,首次新增NFC功能;也是一款三网通手机,4G\nLTE连接速度可达150Mbps,支持多达20个LTE频段。",
+      "date_published": "2026-06-02T13:55:06+08:00",
+      "site_name": "我查吗"
+    },
+    {
+      "index": 3,
+      "url": "https://veryol.com/tags/24922.html",
+      "title": "标准版与Pro版_非常在线",
+      "snippet": "手机\n昨天\n05:18\n苹果iPhone\n16系列共四款,选购核心是先看预算和是否在意高刷屏、长焦影像;标准版适合日常用户,Pro版适合摄影和游戏玩家,Pro\nMax则适合追求续航...",
+      "summary": "手机\n昨天\n05:18\n苹果iPhone\n16系列共四款,选购核心是先看预算和是否在意高刷屏、长焦影像;标准版适合日常用户,Pro版适合摄影和游戏玩家,Pro\nMax则适合追求续航...",
+      "date_published": "2026-09-17T08:45:19+08:00",
+      "site_name": "非常在线"
+    },
+    {
+      "index": 4,
+      "url": "https://veryol.com/article/365810.html",
+      "title": "iPhone 16系列怎么选:标准版到Pro Max的取舍与避坑_非常在线",
+      "snippet": "手机\niPhone\n16系列怎么选:标准版到Pro\nMax的取舍与避坑\n46分钟前\n35\n阅读\n来源:非常在线\n作者:谢无尘\n谢无尘\n创业投资与商业模式\n结论先行:iPhone\n16系列四款机型定位差",
+      "summary": "手机\niPhone\n16系列怎么选:标准版到Pro\nMax的取舍与避坑\n46分钟前\n35\n阅读\n来源:非常在线\n作者:谢无尘\n谢无尘\n创业投资与商业模式\n结论先行:iPhone\n16系列四款机型定位差异明显,普通用户首选标准版,看重屏幕流畅度和拍摄选Pro,预算充足且要用三年以上再考虑Pro\nMax。本文按价格、屏幕、续航和长期使用成本,拆解每一档的适合人群。\n非常在线9月16日消息,苹果iPhone\n16系列已经结束预售,下周就将正式开售。这一代四款机型全部搭载A18系芯片,但标准版与Pro版在屏幕刷新率、长焦镜头和机身材料上拉开了明显差距。面对从标准版到Pro\nMax横跨六千元至万元档的起售价(具体以苹果官网为准),很多人在“买新不买旧”和“预算有限”之间犹豫。本文将抛开参数党叙事,直接从使用场景和长期成本,帮你判断哪一款才是真正合适的日常用机。先理清产品线。iPhone\n16和16\nPlus定位大众款,核心卖点是A18芯片、竖置双摄和新增的相机控制按钮;iPhone\n16\nPro和Pro\nMax则强调更亮的屏幕、120Hz\nProMotion自适应刷新率、5倍长焦和钛金属中框。Pro版屏幕尺寸还比上代增大到6.3英寸和6.9英寸,标准版则保持6.1英寸和6.7英寸。简单说,标准版负责“够用”,Pro版负责“好用”。为什么先说屏幕?因为这是日常感知最强的差异。标准版仍然是60Hz刷新率,Pro版是120Hz。如果你之前用过ProMotion屏幕,再看60Hz会明显觉得滑动不够跟手;如果你一直用60Hz手机,那么升到Pro并不会带来“天翻地覆”的变化,但长期看顺滑感会降低疲劳。这个差异无法通过系统优化抹平,选机前最好到线下店划动对比。另一个容易被忽略的点是峰值亮度,Pro版在户外阳光下更清晰,但差距不是决定性的。拍照部分,标准版的双摄支持空间照片和视频,也加入了微距模式",
+      "date_published": "2026-09-16T14:24:06+08:00",
+      "site_name": "非常在线"
+    },
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/article/7691522433559446063/",
+      "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条",
+      "snippet": "拿到iPhone16标准版的时候,很多人的第一反应并不友好。新机刚发布那段时间,网上几乎一边倒的评价,大多集中在外观改动上。很多人拿着手机图片,对比上一代机型,直言外观没新意、设计不好看,甚至觉得这一",
+      "summary": "拿到iPhone16标准版的时候,很多人的第一反应并不友好。新机刚发布那段时间,网上几乎一边倒的评价,大多集中在外观改动上。很多人拿着手机图片,对比上一代机型,直言外观没新意、设计不好看,甚至觉得这一代标准版不值得入手,预算够就直接上Pro版本。但是随着越来越多普通用户拿到真机,经过一两个月日常使用之后,风向慢慢发生变化。不少当初吐槽外观的人,慢慢改变想法,发现这台手机并没有想象中那么差,甚至在日常使用场景里,体验超出预期。它不是一台主打极限性能、堆料拉满的旗舰,却是适合绝大多数普通人长期使用的手机。很多人低估它,本质上是习惯拿Pro版的标准去评判标准版,忽略了标准版的定位,就是服务日常通勤、刷视频、社交、拍照的普通消费者。一、外观:被吐槽最多的地方,上手之后感受完全不一样iPhone16标准版外观最大的争议点,就是垂直双摄镜头模组。发布会刚出渲染图的时候,不少网友第一观感觉得突兀,对比iPhone15的斜向双摄,视觉上变化很直观,所以“丑”这个评价最先传开。只看图片和短视频截图,很容易放大镜头模组的视觉占比。但拿到真机握在手里,感受会出现明显变化。整机尺寸维持6.1英寸,重量控制在170克出头,单手操作没有压力。边框是铝金属材质,磨砂质感,不容易沾指纹,日常放口袋、包里,和钥匙放在一起,正常摩擦不容易留下明显划痕。玻璃背板是哑光处理,不会像亮面玻璃那样,指纹印密密麻麻。很多人吐槽镜头凸起。客观来说,镜头确实有凸起,这是手机影像硬件升级带来的必然结果。日常平放桌面,手机会有轻微晃动,这一点没法否认。但在实际使用中,只要搭配普通手机壳,凸起就能被填平,放在桌面基本不会晃动。如果不带壳,在意这点的用户,确实会觉得不舒服。这不是洗白,只是客观讲真实使用场景:绝大多数人都会佩戴手机壳,镜头凸起这个缺点,在套壳之后,影响会大幅降低。配色方面,iPhone16标准版一共有5种颜色。不是",
+      "date_published": "2026-10-01T10:35:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7689848811124097580/",
+      "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条",
+      "snippet": "iPhone16标准版刚发布的时候,网上吐槽声一片。竖排双摄造型被很多人直言不好看,没有120Hz高刷更是被拿来反复诟病,不少人直接划走,认定这一代标准版诚意不足。可等到大量用户上手长期体验后,风向悄",
+      "summary": "iPhone16标准版刚发布的时候,网上吐槽声一片。竖排双摄造型被很多人直言不好看,没有120Hz高刷更是被拿来反复诟病,不少人直接划走,认定这一代标准版诚意不足。可等到大量用户上手长期体验后,风向悄悄反转。很多人用了一段时间才发现,这台iPhone16标准版,属于典型慢热机型,初看无感,越用越香,是近几年最被低估的苹果标准版。外观手感,上手才懂的舒适首发阶段最大争议,就是后置竖排双摄的外观。单看图片,很多网友觉得造型复古不协调,纷纷吐槽外观难看。但拿到真机上手,感受完全不一样。整机6.1英寸尺寸,重量仅170g,铝合金中框搭配融色磨砂玻璃背板,机身厚度控制在7.8mm,单手握持压力很小,长时间刷手机、玩游戏,手腕不容易发酸,也不容易沾指纹。机身正面是超瓷晶面板,抗摔能力提升,日常不小心跌落,屏幕碎裂风险更低。屏幕搭载灵动岛,交互逻辑成熟,来电、通知、后台信息一目了然。整机支持IP67防尘防水,日常泼溅、雨天使用,不用时刻小心翼翼。多种清新配色可选,实物质感远比网图耐看,属于属于耐看型设计,看久了就会习惯甚至喜欢上这个竖排镜头模组。A18芯片+8G内存,性能储备能战多年这也是iPhone16标准版最大的诚意升级。搭载A18仿生芯片,搭配8GB运行内存,这是苹果标准版首次升级至8G内存,和Pro系列内存规格看齐。A18采用3nm工艺,算力强悍,同时功耗控制出色。日常刷短视频、微信多开、文档处理,全程流畅。就算运行大型手游,画面稳定,温控表现相比上一代有明显改善,长时间游戏不会快速发烫降频。强大芯片加上大内存,搭配iOS系统持续多年的更新支持,这台手机可以稳稳流畅使用4年以上。不管是日常使用,还是苹果AI相关功能,都能完整支持。很多人以为标准版芯片会大幅阉割,实际差距远没有想象中大,性能底子足够扎实,钉子户属性拉满。影像大升级,新增相机实体按键,随手抓拍更方便影像方面的提升,是",
+      "date_published": "2026-09-26T22:22:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/575847.html",
+      "title": "苹果iPhone6最新报价_苹果iPhone6港版价格【评测|图片】-太平洋产品报价",
+      "snippet": "这款苹果iPhone6\n移动版16GB分量很足,可以说非常具有性价比了,手机质量完全令人放心,就是常用常新的感觉,这才是我需要的产品。",
+      "summary": "这款苹果iPhone6\n移动版16GB分量很足,可以说非常具有性价比了,手机质量完全令人放心,就是常用常新的感觉,这才是我需要的产品。",
+      "date_published": "2026-06-12T09:07:21+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/mobile/series/412247_detail.html",
+      "title": "苹果iPhone6系列参数、功能、性能_苹果iPhone6系列手机配置_太平洋产品报价",
+      "snippet": "发布时间:\n2014年年10月17日\n型号:\niPhone\n6\n手机类型:\n智能手机,3G手机,4G手机\n操作系统:\n苹果IPhone\nCPU:\n苹果A8+M8运动协处理器\n1.4GHz(64位双核)",
+      "summary": "发布时间:\n2014年年10月17日\n型号:\niPhone\n6\n手机类型:\n智能手机,3G手机,4G手机\n操作系统:\n苹果IPhone\nCPU:\n苹果A8+M8运动协处理器\n1.4GHz(64位双核)\nCPU频率:\n1400\nGPU:\nPVR\nGX6650\n运行内存:\n1GB\n机身容量:\n128GB\n扩展卡:\n无扩展卡功能",
+      "date_published": "2026-06-12T09:05:51+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sofmap.com/contents/?id=ud_select_iphone&sid=hikaku1617",
+      "title": "中古 iPhone16 と iPhone17 を比較|ソフマップ[sofmap]",
+      "snippet": "中古\niPhone16\nと\niPhone17\nを比較\n中古iPhoneの人気モデル\niPhone16\nと\niPhone17\nを比較してみました。\n更新日:2026.06.25\n2026年現在、iPho",
+      "summary": "中古\niPhone16\nと\niPhone17\nを比較\n中古iPhoneの人気モデル\niPhone16\nと\niPhone17\nを比較してみました。\n更新日:2026.06.25\n2026年現在、iPhoneの最新モデルである\niPhone17\nシリーズや、1世代前のモデルである\niPhone16\nシリーズが中古iPhoneでは人気です。\n人気の中古iPhone16シリーズと中古iPhone17シリーズの性能や価格を比較してみました。お得に中古iPhoneを手に入れたいと考えている方にオススメです。\niPhone\n16とiPhone\n17のスペックを比較\niPhone\n16とiPhone\n17の主なスペックは下記のとおりです。\niPhone\n16\niPhone\n17\n発売日\n2024年9月\n2025年9月\nサイズ\n147.6×71.6×7.8mm\n149.6×71.5×7.95mm\n重量\n170g\n177g\nディスプレイ\n6.1インチ(有機EL)2,556×1,179ピクセル\n6.3インチ(有機EL)2,622×1,206ピクセル\nチップ(SoC)\nA18\nA19\nメモリ(RAM)\n8GB\n8GB\nストレージ\n128GB\n/\n256GB\n/\n512GB\n256GB\n/\n512GB\nコネクタ\nUSB-C\nUSB-C\nカラー\nブラックホワイトピンクティールウルトラマリン\nブラックホワイトミストブルーセージラベンダー\nアウトカメラ\n4,800万画素\n+\n1,200万画素\n4,800万画素\n+\n4,800万画素\nインカメラ\n1,200万画素\n1,800万画素\nバッテリー\n3,349mAh\n3,692mAh\nSIM\nデュアルSIM(nanoSIM+eSIM)\nデュアルeSIM(eSIM+eSIM)\n商品一覧\niPhone16\n商品一覧\n>\niPhone17\n商品一覧\n>\niPhone1",
+      "date_published": "2026-06-25T00:00:00+08:00",
+      "site_name": "JimanFashion"
+    },
+    {
+      "index": 10,
+      "url": "https://susan.qqpk.cn/news_26711763.htm",
+      "title": "IPHONE 6S尺寸大小 - 苏珊文章",
+      "snippet": "iPhone\n6s高度为138.3毫米(5.44英寸),宽度为67.1毫米(2.64英寸),厚度为7.1毫米(0.28英寸),重量为143克(5.04盎司)。iPhone\n6s设计运用离子玻璃以及70",
+      "summary": "iPhone\n6s高度为138.3毫米(5.44英寸),宽度为67.1毫米(2.64英寸),厚度为7.1毫米(0.28英寸),重量为143克(5.04盎司)。iPhone\n6s设计运用离子玻璃以及7000系列铝金属外壳,屏幕为4.7英寸。iphone\n6s尺寸大小iPhone\n6s系列机型中,iPhone\n6\nPlus的屏幕尺寸为5.5英寸,iPhone\n6s\nPlus的屏幕尺寸为5.5英寸。iPhone\n6s前置摄像头500万像素,后置摄像头1200万像素。有3种容量,分别昰16GB、64GB、128GB。iPhone\n6s运用iOS\n9操作系统,支持3D\nTouch功能,支持1334x750像素分辨率和4K视频拍照。内置蓝牙4.2模块,内置NFC技术。操作环境品牌型号:iphone\n6s系统版本:ios15.1",
+      "date_published": "2026-06-12T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    },
+    {
+      "index": 11,
+      "url": "https://www.sofmap.com/contents/?id=ud_select_iphone&sid=hikaku1516",
+      "title": "中古 iPhone15 と iPhone16 を比較|ソフマップ[sofmap]",
+      "snippet": "中古\niPhone15\nと\niPhone16\nを比較\n中古iPhoneの人気モデル\niPhone15\nと\niPhone16\nを比較してみました。\n更新日:2026.06.24\n2026年現在、iPho",
+      "summary": "中古\niPhone15\nと\niPhone16\nを比較\n中古iPhoneの人気モデル\niPhone15\nと\niPhone16\nを比較してみました。\n更新日:2026.06.24\n2026年現在、iPhoneの最新モデルは\niPhone17\nシリーズですが、中古iPhoneでは1〜2世代前のモデルである\niPhone15\nや\niPhone16シリーズが人気です。\n人気の中古iPhone15シリーズと中古iPhone16シリーズの性能や価格を比較してみました。お得に中古iPhoneを手に入れたいと考えている方にオススメです。\niPhone\n15とiPhone\n16のスペックを比較\niPhone\n15とiPhone\n16の主なスペックは下記のとおりです。\niPhone\n15\niPhone\n16\n発売日\n2023年9月\n2024年9月\nサイズ\n147.6×71.6×7.8mm\n147.6×71.6×7.8mm\n重量\n171g\n170g\nディスプレイ\n6.1インチ(有機EL)2,556×1,179ピクセル\n6.1インチ(有機EL)2,556×1,179ピクセル\nチップ(SoC)\nA16\nBionic\nA18\nメモリ(RAM)\n6GB\n8GB\nストレージ\n128GB\n/\n256GB\n/\n512GB\n128GB\n/\n256GB\n/\n512GB\nコネクタ\nUSB-C\nUSB-C\nカラー\nブラックグリーンピンクブルーイエロー\nブラックホワイトピンクティールウルトラマリン\nアウトカメラ\n4,800万画素\n+\n1,200万画素\n4,800万画素\n+\n1,200万画素\nインカメラ\n1,200万画素\n1,200万画素\nバッテリー\n3,349mAh\n3,561mAh\nSIM\nデュアルSIM(nanoSIM+eSIM)\nデュアルSIM(nanoSIM+eSIM)\n商品一覧\niPhone15\n商品一覧\n>",
+      "date_published": "2026-06-24T00:00:00+08:00",
+      "site_name": "JimanFashion"
+    },
+    {
+      "index": 12,
+      "url": "https://t.cj.sina.com.cn/articles/view/7879777289/1d5abdc0901901x3f8",
+      "title": "别乱买!iPhone16标准版真实使用感受,优缺点全部实话实说__财经头条__新浪财经",
+      "snippet": "讲真,今年换苹果最纠结的,绝对就是iPhone16标准版。很多人预算卡在五六千,纠结死:到底要不要咬牙加钱上Pro?还是直接16标准版够用好几年?我自己实打实日常用了挺久,不吹不黑,不堆参数,不搞官方",
+      "summary": "讲真,今年换苹果最纠结的,绝对就是iPhone16标准版。很多人预算卡在五六千,纠结死:到底要不要咬牙加钱上Pro?还是直接16标准版够用好几年?我自己实打实日常用了挺久,不吹不黑,不堆参数,不搞官方那套虚假宣传。站在普通人真实体验角度,跟大家聊聊:iPhone16标准版到底值不值得买?有哪些硬伤?谁适合入手?看完这篇,基本不会被实体店销售忽悠。先说优点,也是大多数人选它的真正原因第一点,性能真的不缩水了,这代最良心往年苹果标准版都是残血芯片,用一年就开始迟钝。但iPhone16标准版直接上了A18同款旗舰芯,和Pro同款底子。日常使用真的太稳了。微信、抖音、小红书、游戏、办公软件,随便开、随便切,后台基本不杀。你上午打开的软件,下午点开还停在原来界面。平时打王者、吃鸡,流畅度完全够用,偶尔剪短视频、修图也毫无压力。说实话,普通人压根用不满它的性能。正常用三四年绝对不卡,保值率依旧是安卓比不了的。第二点,手感真的舒服,颜值巨耐看iPhone16这一代,是近几年手感最好的标准版苹果。机身轻薄、不压手,女生单手拿完全没问题。边框打磨得很圆润,不再硌手,裸机手感超级舒服。今年的配色真的温柔高级,粉、蓝、青全部是低饱和色系。日常随手对镜自拍、出门拿在手上,看着干净又高级,颜值党很容易被拿捏。新增的相机实体键,属于越用越香的小功能。随手拍个美食、风景、扫码,不用点屏幕,一键启动,日常记录真的方便很多。第三点,续航终于不再拉胯以前苹果标准版,续航焦虑特别严重。这一代真的改善明显。正常上班族、学生党,白天聊聊天、刷刷视频、偶尔拍照、逛逛社交软件,中度使用一天一充完全没问题。晚上回家还能剩不少电,出门不用时时刻刻揣充电宝,日常安心很多。第四点,日常拍照完全够用,很真实很好看很多人误区:标准版拍照差。其实普通人日常记录,真的足够。主摄调校很自然,拍风景、街景、美食、自拍,色彩干净通透。不会",
+      "date_published": "2026-07-23T21:12:00+08:00",
+      "site_name": "财经头条"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/bryant_meng/article/details/163735163",
+      "title": "【Phone】iPhone 16 Series: An In-Depth Comparison of All Four Models_iphpne 16 的标称电压-CSDN博客",
+      "snippet": "【Phone】iPhone\n16\n系列:四款机型深度对比\n作者:bryant_meng\n|\n系列:【Phone】手机演进测评\n本文比较\n2024\n年\n9\n月首发的\niPhone\n16、iPhone\n1",
+      "summary": "【Phone】iPhone\n16\n系列:四款机型深度对比\n作者:bryant_meng\n|\n系列:【Phone】手机演进测评\n本文比较\n2024\n年\n9\n月首发的\niPhone\n16、iPhone\n16\nPlus、iPhone\n16\nPro\n和\niPhone\n16\nPro\nMax。价格与无线充电采用中国大陆官方口径;Apple\n智能的可用状态更新至\n2026\n年\n8\n月\n12\n日。Apple\n未公布的运行内存和电池容量不列入参数表。\n一、先说结论\niPhone\n16\n系列的共同升级包括操作按钮(Action\nbutton)、**相机控制(Camera\nControl)**和为\nApple\n智能(Apple\nIntelligence)准备的\nA18\n系列芯片。四款机型真正的分界线仍在标准版与\nPro\n之间:\niPhone\n16:6.1\n英寸、170\n克,首发价最低,适合在意便携和预算的用户。iPhone\n16\nPlus:核心配置接近\niPhone\n16,主要增加屏幕尺寸和官方标称续航。iPhone\n16\nPro:加入最高\n120Hz\nProMotion\n自适应刷新率(adaptive\nrefresh\nrate)、全天候显示(Always-On\ndisplay)、A18\nPro、USB\n3、4800\n万像素超广角和\n5\n倍长焦。iPhone\n16\nPro\nMax:相机和芯片与\n16\nPro\n基本相同,主要增加屏幕、续航和重量,并从\n256GB\n起步。\n简化成选择逻辑:预算和便携优先看\niPhone\n16;大屏但不需要\nPro\n功能看\n16\nPlus;小尺寸\nPro\n体验看\n16\nPro;大屏、5\n倍远摄和最长官方续航看\n16\nPro\nMax。\n机型主要定位核心优势选购前要确认iPhone\n16轻便、日常使用170\n克,首发价最低不支持\nProMotion,USB\n2\n速率iP",
+      "date_published": "2026-08-13T23:32:14+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://www.dealam.com/deal/unlocked-apple-iphone-16-128gb-smartphone-1368910.html",
+      "title": "Unlocked Apple iPhone 16 128GB Smartphone - DealAM.com",
+      "snippet": "With\npromo\ncode\n\"VIPTAKE8OCTOBER\",\nthis\nnew\nApple\niPhone\n16\ndrops\nto\n$579\nat\neBay,\n$250\nless\nthan\nAp",
+      "summary": "With\npromo\ncode\n\"VIPTAKE8OCTOBER\",\nthis\nnew\nApple\niPhone\n16\ndrops\nto\n$579\nat\neBay,\n$250\nless\nthan\nApple\ncharges.\nThe\niPhone\n16\nhas\n8GB\nof\nRAM\nversus\n6GB\non\nthe\niPhone\n15,\nand\nit\nsupports\nApple\nIntelligence,\nwhich\nthe\niPhone\n15\ndoes\nnot.\nIt\nalso\nadds\na\nCamera\nControl\nbutton\nand\nan\nAction\nButton,\nwhile\nthe\nscreen\nstays\nat\n60Hz\nlike\nthe\niPhone\n15.\nThe\ncoupon\nends\nDecember\n1.",
+      "date_published": "2026-11-06T00:00:00+08:00",
+      "site_name": "HotDeals"
+    },
+    {
+      "index": 15,
+      "url": "https://mobile.zol.com.cn/1270/12700006.html",
+      "title": "苹果iPhone16 京东专享优惠低至6632元_苹果 iPhone 16_手机市场-中关村在线",
+      "snippet": "现在入手苹果iPhone\n16\n5G手机256GB白色版本可以关注京东平台的专属购买福利,当前这款产品活动售价6666元,PLUS会员参与专享立减33.33元的优惠活动,下单1件最终实付低至6632.",
+      "summary": "现在入手苹果iPhone\n16\n5G手机256GB白色版本可以关注京东平台的专属购买福利,当前这款产品活动售价6666元,PLUS会员参与专享立减33.33元的优惠活动,下单1件最终实付低至6632.67元。作为苹果最新一代的直屏旗舰机型,iPhone\n16共有黑色、米色、粉色、绿色和蓝色五种配色可选,本次推荐的白色版本风格简约干净,整机采用6.1英寸尺寸的屏幕,单手握持操作的适配度很高,日常揣在口袋里携带也没有过重的负担;性能层面它搭载全新的A18处理器,采用第二代3纳米工艺打造,神经引擎速度提升两倍,内存子系统升级后带宽增加17%,A18采用6核CPU设计,包含2个性能核心和4个效率核心,相比iPhone\n15中的CPU性能快30%,在同等性能输出下功耗可以减少30%,搭配的五核心桌面级GPU,比iPhone\n15中的GPU快40%,不管是日常多任务切换还是运行高负载的大型手游都能保持长期流畅的运行状态;影像配置上它配备48MP\nFusion相机,融合了4800万像素主摄和1200万像素广角镜头,配备26毫米焦距,可以将4800万像素的超高分辨率图像与1200万像素的像素合并照片融合,得到2400万像素细节饱满的图像,除此之外机身还搭载1200万像素超广角镜头,支持录制杜比视界4K\n60帧视频,超广角镜头可捕捉2.6倍光线,同时支持微距摄影,拍摄过程还能支持空间音频拍摄,让拍出来的视频不仅画面清晰,声音也更有临场感,同时iPhone\n16系列均配备独立拍照按钮,用户可以通过前后滑动手指来调整相机参数,该拍照按钮配备Taptic\nEngine触觉反馈机制,能区分完全点击和轻触操作,轻触可实现更清晰的预览,或显示参数叠加层,通过双击即可调整缩放、景深等拍摄设置,降低了专业拍摄的操作门槛,另外这款手机还支持卫星通信、Apple\nIntelligence等实用功能,不管是日常",
+      "date_published": "2026-11-08T07:18:24+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 16,
+      "url": "https://tech.china.com/shijiao/20261111/11111976735.html",
+      "title": "iPhone 11 屏幕有多大?苹果 11 屏幕尺寸与参数详情_中华网",
+      "snippet": "iPhone\n11\n屏幕有多大?苹果\n11\n屏幕尺寸与参数详情\n2026-11-11\n15:32:10\n来源:Ai内容",
+      "summary": "iPhone\n11\n屏幕有多大?苹果\n11\n屏幕尺寸与参数详情\n2026-11-11\n15:32:10\n来源:Ai内容",
+      "date_published": "2026-11-11T15:32:10+08:00",
+      "site_name": "tech.china.com"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://ce.ofweek.com/recommendfriends-30637199.html",
+      "title": "推荐给朋友: iPhone 16系列4款机型尺寸曝光:Pro Max版边框最窄 - OFweek数字生活网",
+      "snippet": "快科技6月7日消息,今天,博主i冰宇宙、刹那数码曝光了iPhone 16系列4款机型的具体尺寸,具体如下: iPhone 16:高度145.6399mm、宽度69.6285; iPhone 16",
+      "summary": null,
+      "date": "2026-06-14",
+      "site": "ofweek.com"
+    },
+    {
+      "index": 2,
+      "url": "http://www.wochama.com/shenghuo1/",
+      "title": "苹果6多少寸-我查吗",
+      "snippet": "1、Phone 6采用4.7英寸屏幕,分辨率为1334*750像素,内置64位构架的苹果A8处理器,性能提升非常明显; 2、同时还搭配全新的M8协处理器,专为健康应用所设计; 3、采用后置800万像素镜头,前置120万像素鞠昀摄影FaceTime HD 高清摄像头; 4、并且加入Touch ID支持指纹识别,首次新增NFC功能;也是一款三网通手机,4G LTE连接速度可达150Mbps,支持多达20个LTE频段。",
+      "summary": null,
+      "date": "2026-06-02",
+      "site": "wochama.com"
+    },
+    {
+      "index": 3,
+      "url": "https://veryol.com/tags/24922.html",
+      "title": "标准版与Pro版_非常在线",
+      "snippet": "手机 昨天 05:18 苹果iPhone 16系列共四款,选购核心是先看预算和是否在意高刷屏、长焦影像;标准版适合日常用户,Pro版适合摄影和游戏玩家,Pro Max则适合追求续航...",
+      "summary": null,
+      "date": "2026-09-17",
+      "site": "veryol.com"
+    },
+    {
+      "index": 4,
+      "url": "https://veryol.com/article/365810.html",
+      "title": "iPhone 16系列怎么选:标准版到Pro Max的取舍与避坑_非常在线",
+      "snippet": "手机 iPhone 16系列怎么选:标准版到Pro Max的取舍与避坑 46分钟前 35 阅读 来源:非常在线 作者:谢无尘 谢无尘 创业投资与商业模式 结论先行:iPhone 16系列四款机型定位差异明显,普通用户首选标准版,看重屏幕流畅度和拍摄选Pro,预算充足且要用三年以上再考虑Pro Max。本文按价格、屏幕、续航和长期使用成本,拆解每一档的适合人群。 非常在线9月16日消息,苹果iPhone 16系列已经结束预售,下周就将正式开售。这一代四款机型全部搭载A18系芯片,但标准版与Pro版在屏幕刷新率、长焦镜头和机身材料上拉开了明显差距。面对从标准版到Pro Max横跨六千元至万元档的起售价(具体以苹果官网为准),很多人在“买新不买旧”和“预算有限”之间犹豫。本文将抛开参数党叙事,直接从使用场景和长期成本,帮你判断哪一款才是真正合适的日常用机。先理清产品线。iPhone 16和16 Plus定位大众款,核心卖点是A18芯片、竖置双摄和新增的相机控制按钮;iPhone 16 Pro和Pro Max则强调更亮的屏幕、120Hz ProMotion自适应刷新率、5倍长焦和钛金属中框。Pro版屏幕尺寸还比上代增大到6.3英寸和6.9英寸,标准版则保持6.1英寸和6.7英寸。简单说,标准版负责“够用”,Pro版负责“好用”。为什么先说屏幕?因为这是日常感知最强的差异。标准版仍然是60H",
+      "summary": null,
+      "date": "2026-09-16",
+      "site": "veryol.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/article/7691522433559446063/",
+      "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条",
+      "snippet": "拿到iPhone16标准版的时候,很多人的第一反应并不友好。新机刚发布那段时间,网上几乎一边倒的评价,大多集中在外观改动上。很多人拿着手机图片,对比上一代机型,直言外观没新意、设计不好看,甚至觉得这一代标准版不值得入手,预算够就直接上Pro版本。但是随着越来越多普通用户拿到真机,经过一两个月日常使用之后,风向慢慢发生变化。不少当初吐槽外观的人,慢慢改变想法,发现这台手机并没有想象中那么差,甚至在日常使用场景里,体验超出预期。它不是一台主打极限性能、堆料拉满的旗舰,却是适合绝大多数普通人长期使用的手机。很多人低估它,本质上是习惯拿Pro版的标准去评判标准版,忽略了标准版的定位,就是服务日常通勤、刷视频、社交、拍照的普通消费者。一、外观:被吐槽最多的地方,上手之后感受完全不一样iPhone16标准版外观最大的争议点,就是垂直双摄镜头模组。发布会刚出渲染图的时候,不少网友第一观感觉得突兀,对比iPhone15的斜向双摄,视觉上变化很直观,所以“丑”这个评价最先传开。只看图片和短视频截图,很容易放大镜头模组的视觉占比。但拿到真机握在手里,感受会出现明显变化。整机尺寸维持6.1英寸,重量控制在170克出头,单手操作没有压力。边框是铝金属材质,磨砂质感,不容易沾指纹,日常放口袋、包里,和钥匙放在一起,正常摩擦不容易留下明显划痕。玻璃背板是哑光处理,不会像亮面玻璃那样,指纹印密密麻麻。很多人吐槽",
+      "summary": null,
+      "date": "2026-10-01",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7689848811124097580/",
+      "title": "iPhone16标准版真的被大家低估了!刚开始都说它丑,如今越用越香 - 今日头条",
+      "snippet": "iPhone16标准版刚发布的时候,网上吐槽声一片。竖排双摄造型被很多人直言不好看,没有120Hz高刷更是被拿来反复诟病,不少人直接划走,认定这一代标准版诚意不足。可等到大量用户上手长期体验后,风向悄悄反转。很多人用了一段时间才发现,这台iPhone16标准版,属于典型慢热机型,初看无感,越用越香,是近几年最被低估的苹果标准版。外观手感,上手才懂的舒适首发阶段最大争议,就是后置竖排双摄的外观。单看图片,很多网友觉得造型复古不协调,纷纷吐槽外观难看。但拿到真机上手,感受完全不一样。整机6.1英寸尺寸,重量仅170g,铝合金中框搭配融色磨砂玻璃背板,机身厚度控制在7.8mm,单手握持压力很小,长时间刷手机、玩游戏,手腕不容易发酸,也不容易沾指纹。机身正面是超瓷晶面板,抗摔能力提升,日常不小心跌落,屏幕碎裂风险更低。屏幕搭载灵动岛,交互逻辑成熟,来电、通知、后台信息一目了然。整机支持IP67防尘防水,日常泼溅、雨天使用,不用时刻小心翼翼。多种清新配色可选,实物质感远比网图耐看,属于属于耐看型设计,看久了就会习惯甚至喜欢上这个竖排镜头模组。A18芯片+8G内存,性能储备能战多年这也是iPhone16标准版最大的诚意升级。搭载A18仿生芯片,搭配8GB运行内存,这是苹果标准版首次升级至8G内存,和Pro系列内存规格看齐。A18采用3nm工艺,算力强悍,同时功耗控制出色。日常刷短视频、微信多开",
+      "summary": null,
+      "date": "2026-09-26",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 7,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/575847.html",
+      "title": "苹果iPhone6最新报价_苹果iPhone6港版价格【评测|图片】-太平洋产品报价",
+      "snippet": "这款苹果iPhone6 移动版16GB分量很足,可以说非常具有性价比了,手机质量完全令人放心,就是常用常新的感觉,这才是我需要的产品。",
+      "summary": null,
+      "date": "2026-06-12",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sofmap.com/contents/?id=ud_select_iphone&sid=hikaku1617",
+      "title": "中古 iPhone16 と iPhone17 を比較|ソフマップ[sofmap]",
+      "snippet": "中古 iPhone16 と iPhone17 を比較 中古iPhoneの人気モデル iPhone16 と iPhone17 を比較してみました。 更新日:2026.06.25 2026年現在、iPhoneの最新モデルである iPhone17 シリーズや、1世代前のモデルである iPhone16 シリーズが中古iPhoneでは人気です。 人気の中古iPhone16シリーズと中古iPhone17シリーズの性能や価格を比較してみました。お得に中古iPhoneを手に入れたいと考えている方にオススメです。 iPhone 16とiPhone 17のスペックを比較 iPhone 16とiPhone 17の主なスペックは下記のとおりです。 iPhone 16 iPhone 17 発売日 2024年9月 2025年9月 サイズ 147.6×71.6×7.8mm 149.6×71.5×7.95mm 重量 170g 177g ディスプレイ 6.1インチ(有機EL)2,556×1,179ピクセル 6.3インチ(有機EL)2,622×1,206ピクセル チップ(SoC) A18 A19 メモリ(RAM) 8GB 8GB ストレージ 128GB / 256GB / 512GB 256GB / 512GB コネクタ USB-C USB-C カラー ブラックホワイトピンクティールウルトラマリン ブラックホワイトミ",
+      "summary": null,
+      "date": "2026-06-25",
+      "site": "sofmap.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/mobile/series/412247_detail.html",
+      "title": "苹果iPhone6系列参数、功能、性能_苹果iPhone6系列手机配置_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://susan.qqpk.cn/news_26711763.htm",
+      "title": "IPHONE 6S尺寸大小 - 苏珊文章",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.sofmap.com/contents/?id=ud_select_iphone&sid=hikaku1516",
+      "title": "中古 iPhone15 と iPhone16 を比較|ソフマップ[sofmap]",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://t.cj.sina.com.cn/articles/view/7879777289/1d5abdc0901901x3f8",
+      "title": "别乱买!iPhone16标准版真实使用感受,优缺点全部实话实说__财经头条__新浪财经",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/bryant_meng/article/details/163735163",
+      "title": "【Phone】iPhone 16 Series: An In-Depth Comparison of All Four Models_iphpne 16 的标称电压-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.dealam.com/deal/unlocked-apple-iphone-16-128gb-smartphone-1368910.html",
+      "title": "Unlocked Apple iPhone 16 128GB Smartphone - DealAM.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://mobile.zol.com.cn/1270/12700006.html",
+      "title": "苹果iPhone16 京东专享优惠低至6632元_苹果 iPhone 16_手机市场-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://tech.china.com/shijiao/20261111/11111976735.html",
+      "title": "iPhone 11 屏幕有多大?苹果 11 屏幕尺寸与参数详情_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "01cd02da4b5e3cb0125b27491a1b6bc9554461288a5b6e2540ca023efcc41877",
+    "candidates": "ddab3c47b02ce3f36e764492ec45d6cf00bdea572885b10945430ff2df5c1673",
+    "file": "7275fd64c1dd18c8be18c3460e76b40feaf20bdacf6f49c4ae7e3847fbf62fe5"
+  }
+}

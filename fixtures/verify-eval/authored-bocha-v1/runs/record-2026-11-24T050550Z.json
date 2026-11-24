@@ -1,0 +1,89 @@
+{
+  "started_at": "2026-11-24T05:05:50Z",
+  "phase": "trial",
+  "cap": 350,
+  "spent_before": 2,
+  "queries": [
+    {
+      "at": "2026-11-24T05:05:50Z",
+      "query_id": "Q-02b",
+      "clean_query": "SI second definition caesium 133 hyperfine transition frequency",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AA96C475",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:51Z",
+      "query_id": "Q-01",
+      "clean_query": "2023 年全年国内生产总值 1260582 亿元 比上年增长",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A4D595BF",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:51Z",
+      "query_id": "Q-02",
+      "clean_query": "2023 年全国居民人均可支配收入 39218 元 实际增长",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D20EBC5F",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:52Z",
+      "query_id": "Q-03",
+      "clean_query": "2024 年中国折叠屏手机出货量 同比增长",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6CF3B08D",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:52Z",
+      "query_id": "Q-04",
+      "clean_query": "一节 海里 公里 换算",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-93152DC8",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:53Z",
+      "query_id": "Q-05",
+      "clean_query": "2023 年全国一般公共预算支出 274574 亿元 完成预算",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-DD865A14",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T05:05:53Z",
+      "query_id": "Q-06",
+      "clean_query": "iPhone 16 屏幕 峰值亮度 2000 尼特",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C24AA961",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T05:05:53Z",
+  "spent_after": 9,
+  "requests_total": 7
+}

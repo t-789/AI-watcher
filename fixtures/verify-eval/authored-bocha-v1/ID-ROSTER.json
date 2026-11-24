@@ -1,0 +1,226 @@
+{
+  "generated_at": "2026-11-24T05:35:38.048Z",
+  "total": 150,
+  "shards": [
+    {
+      "name": "w1-ca",
+      "layer": "controlled_ab",
+      "count": 12,
+      "case_ids": [
+        "LACQZW7M",
+        "STG58YDH",
+        "JAC4YV4C",
+        "AQXZRQJP",
+        "QVYZHTAH",
+        "E3K8SPQ5",
+        "UCQYVNTK",
+        "AG5RWG4U",
+        "TC4HWVUR",
+        "AXZSYDMA",
+        "QYZVV7H4",
+        "VK8WQD3L"
+      ]
+    },
+    {
+      "name": "w1-na",
+      "layer": "natural",
+      "count": 12,
+      "case_ids": [
+        "3QYWT4MS",
+        "C5RYPJHJ",
+        "G4HVNACA",
+        "CZSQGQPQ",
+        "XZVTVTHE",
+        "Y8WPD45U",
+        "KYWN7UKA",
+        "QRYGDMUT",
+        "5HVV4HRA",
+        "4SQDJ3AQ",
+        "ZVT7AM4V",
+        "ZWPDQHL3"
+      ]
+    },
+    {
+      "name": "w1-hd",
+      "layer": "hard_case",
+      "count": 12,
+      "case_ids": [
+        "8WN4TCSC",
+        "YYGJ4PJG",
+        "RVVAUHAC",
+        "HQDQM5QX",
+        "ST7THKEY",
+        "VPD43UUK",
+        "WN4UMRAQ",
+        "WGJMHAT5",
+        "YVAHC4A4",
+        "VDQ3PLQZ",
+        "Q7TMHSVZ",
+        "TD4H5J38"
+      ]
+    },
+    {
+      "name": "w1-ab",
+      "layer": "abstain_control",
+      "count": 12,
+      "case_ids": [
+        "P4UCKACY",
+        "NJMPUQGR",
+        "GAHHRECH",
+        "VQ35AUXS",
+        "DTMK4AYV",
+        "74HULTKW",
+        "DUCRSAQW",
+        "4MPAJQ5Y",
+        "JHH4AV4V",
+        "A35LQ3ZQ",
+        "QMKSECZT",
+        "THUJUG8P"
+      ]
+    },
+    {
+      "name": "w2-ca",
+      "layer": "controlled_ab",
+      "count": 12,
+      "case_ids": [
+        "4CRAACYN",
+        "UPAQTXRG",
+        "MH4EAYHV",
+        "H5LUQKSD",
+        "3KSAVQV7",
+        "MUJT35WD",
+        "HRAAC4W4",
+        "CAQQGZYJ",
+        "P4EVCZVA",
+        "HLU3X8QQ",
+        "5SACYYTT",
+        "KJTGKRP4"
+      ]
+    },
+    {
+      "name": "w2-na1",
+      "layer": "natural",
+      "count": 15,
+      "case_ids": [
+        "UAACQHNU",
+        "RQQX5SGM",
+        "AEVY4VVH",
+        "4U3KZWD3",
+        "SWGRCAGM",
+        "8LXU2CNJ",
+        "UZYMAD9S",
+        "7776HXH8",
+        "DLTCMKP6",
+        "7XR2S3ZZ",
+        "TGRAMYUQ",
+        "WXUH9NCP",
+        "LYMMAUYT",
+        "Z76SC9AG",
+        "7TCMDGSJ"
+      ]
+    },
+    {
+      "name": "w2-na2",
+      "layer": "natural",
+      "count": 15,
+      "case_ids": [
+        "LR29XNXS",
+        "XRAAK9M8",
+        "GUHC3HJU",
+        "XMMDYPS7",
+        "Y6SXNZ8D",
+        "7CMKUU67",
+        "T2939CZT",
+        "RAAYGYQW",
+        "RHCNNAPL",
+        "UMDU9STZ",
+        "MSX9HXG7",
+        "6MKGPMJL",
+        "C93NZJSX",
+        "2AY9US8G",
+        "ACNHC8UX"
+      ]
+    },
+    {
+      "name": "w2-na3",
+      "layer": "natural",
+      "count": 18,
+      "case_ids": [
+        "HDUPY67Y",
+        "MX9ZAZD7",
+        "SKGUSQ7T",
+        "M3NCXPTR",
+        "9Y9YMTWR",
+        "ANHAJGLU",
+        "CUPSSJZM",
+        "D9ZX8S76",
+        "XGUM68LC",
+        "KNCJZUX2",
+        "39YSQ7GA",
+        "YHA8PDXH",
+        "NPS6T7YM",
+        "UZXZGT7S",
+        "9UMQJWTM",
+        "GCJPSLR9",
+        "NYST8ZRA",
+        "9A8GU7UC"
+      ]
+    },
+    {
+      "name": "w2-hd1",
+      "layer": "hard_case",
+      "count": 21,
+      "case_ids": [
+        "HS6J7LMD",
+        "PXZSDX6X",
+        "ZMQ87GCK",
+        "UJPUTX23",
+        "CST7WYAY",
+        "Y8GDL7HN",
+        "A6J7ZTMU",
+        "SZST7RS9",
+        "XQ8WLRMG",
+        "MPULXU9N",
+        "JT7ZGMA9",
+        "SGD7X6CH",
+        "8J7LYCDP",
+        "6STX72XZ",
+        "Z8WGTAKU",
+        "QULXRH3C",
+        "P7ZYRMYY",
+        "TD77USNA",
+        "G7LTMMUS",
+        "JTXR699X",
+        "AJLTZG8E"
+      ]
+    },
+    {
+      "name": "w2-hd2",
+      "layer": "hard_case",
+      "count": 21,
+      "case_ids": [
+        "4UU54VS7",
+        "DP6NH7RH",
+        "C4NUHRFH",
+        "TB5Z6MWL",
+        "YGZ42ATW",
+        "YLTHYYZW",
+        "JU5H2JQ7",
+        "U6N6GF49",
+        "PNU2VMAJ",
+        "45ZY78BL",
+        "BZ42RSLA",
+        "GTHGMRE4",
+        "L5HVAF7D",
+        "UN67YWHC",
+        "6U2RJTHT",
+        "NZYMFZLY",
+        "542AMQWY",
+        "ZHGY84WJ",
+        "THVJSA7U",
+        "567FRB9P",
+        "N2RMFLJ4"
+      ]
+    }
+  ]
+}

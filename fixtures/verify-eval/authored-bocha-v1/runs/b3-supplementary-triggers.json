@@ -1,0 +1,194 @@
+[
+  {
+    "query_id": "b3-dev/Q-02",
+    "case_ids": [
+      "BATCH3AA"
+    ],
+    "trigger": "Q-01 的正式候选里没有任何一条同时出现「并网太阳能发电」与具体万千瓦数字，或 Q-01 三态为原始零结果时启用",
+    "numbers": [
+      "01",
+      "01"
+    ],
+    "missing": [
+      "01",
+      "01"
+    ],
+    "candidates": 1,
+    "fire": true
+  },
+  {
+    "query_id": "b3-dev/Q-03",
+    "case_ids": [
+      "BATCH3AB"
+    ],
+    "trigger": "Q-01 的正式候选只覆盖装机、标题或摘要里没有出现「能源消费总量」或「占比」时启用",
+    "numbers": [
+      "01"
+    ],
+    "missing": [
+      "01"
+    ],
+    "candidates": 1,
+    "fire": true
+  },
+  {
+    "query_id": "b3-dev/Q-05",
+    "case_ids": [
+      "BATCH3BA"
+    ],
+    "trigger": "Q-04 的正式候选里没有任何一条同时出现「CPU」与核心数，或没有出现「神经网络引擎」时启用",
+    "numbers": [
+      "04"
+    ],
+    "missing": [
+      "04"
+    ],
+    "candidates": 8,
+    "fire": true
+  },
+  {
+    "query_id": "b3-dev/Q-06",
+    "case_ids": [
+      "BATCH3BB"
+    ],
+    "trigger": "Q-04 的正式候选里没有任何一条同时出现「GPU」与「动态缓存」或「光线追踪」时启用",
+    "numbers": [
+      "04"
+    ],
+    "missing": [
+      "04"
+    ],
+    "candidates": 8,
+    "fire": true
+  },
+  {
+    "query_id": "b3-dev/Q-08",
+    "case_ids": [
+      "BATCH3CA"
+    ],
+    "trigger": "Q-07 的正式候选里没有任何一条同时出现「麻腮风」与「8月龄」或「百白破」与剂次数时启用",
+    "numbers": [
+      "07",
+      "8"
+    ],
+    "missing": [
+      "07"
+    ],
+    "candidates": 8,
+    "fire": false
+  },
+  {
+    "query_id": "b3-dev/Q-09",
+    "case_ids": [
+      "BATCH3CB"
+    ],
+    "trigger": "Q-07 的正式候选里没有任何一条同时出现「留观」与分钟数，或没有出现「早产儿」与接种月龄时启用",
+    "numbers": [
+      "07"
+    ],
+    "missing": [
+      "07"
+    ],
+    "candidates": 8,
+    "fire": true
+  },
+  {
+    "query_id": "b3-dev/Q-11",
+    "case_ids": [
+      "BATCH3DA",
+      "BATCH3DB"
+    ],
+    "trigger": "Q-10 的正式候选里没有任何一条同时出现「中债国债收益率曲线」与具体 12 月 31 日的期限水平时启用",
+    "numbers": [
+      "10",
+      "12",
+      "31"
+    ],
+    "missing": [
+      "12",
+      "31"
+    ],
+    "candidates": 8,
+    "fire": false
+  },
+  {
+    "query_id": "b3-dev/Q-12",
+    "case_ids": [
+      "BATCH3DA"
+    ],
+    "trigger": "Q-10 的正式候选里没有任何一条同时出现「发行」与万亿元数字，或没有出现分期限收益率比较时启用",
+    "numbers": [
+      "10"
+    ],
+    "missing": [],
+    "candidates": 8,
+    "fire": false
+  },
+  {
+    "query_id": "b3-holdout/Q-08",
+    "case_ids": [
+      "BATCH3EA",
+      "BATCH3EB"
+    ],
+    "trigger": "主查询 Q-01 的正式候选为空，或全部候选的标题与摘要里都没有出现「68」这个数",
+    "numbers": [
+      "01",
+      "68"
+    ],
+    "missing": [
+      "01"
+    ],
+    "candidates": 8,
+    "fire": false
+  },
+  {
+    "query_id": "b3-holdout/Q-09",
+    "case_ids": [
+      "BATCH3EA",
+      "BATCH3EB"
+    ],
+    "trigger": "主查询 Q-02 与 Q-03 命中的都不是原厂参数页（中国航天科技集团、中国运载火箭技术研究院），只有媒体转述",
+    "numbers": [
+      "02",
+      "03"
+    ],
+    "missing": [
+      "03"
+    ],
+    "candidates": 8,
+    "fire": false
+  },
+  {
+    "query_id": "b3-holdout/Q-10",
+    "case_ids": [
+      "BATCH3FA"
+    ],
+    "trigger": "主查询 Q-05 的候选全是解读文章或问答页，没有收录法律条文全文的官方页面",
+    "numbers": [
+      "05"
+    ],
+    "missing": [
+      "05"
+    ],
+    "candidates": 8,
+    "fire": true
+  },
+  {
+    "query_id": "b3-holdout/Q-11",
+    "case_ids": [
+      "BATCH3FB"
+    ],
+    "trigger": "主查询 Q-06 的候选里没有任何一条写出「2021年6月1日」这个施行日期",
+    "numbers": [
+      "06",
+      "2021",
+      "6",
+      "1"
+    ],
+    "missing": [
+      "06"
+    ],
+    "candidates": 8,
+    "fire": false
+  }
+]

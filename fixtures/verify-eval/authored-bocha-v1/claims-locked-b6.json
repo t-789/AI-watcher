@@ -1,0 +1,772 @@
+{
+  "created_at": "2026-11-24T10:47:57.141Z",
+  "rule": "主断言 + 至多 2 条两人共识且金标未列的事实；snapshot_id 由快照索引写死，标注者不再自行猜绑定",
+  "cases": [
+    {
+      "case_id": "UMDU9STZ",
+      "title": "二零二四年人口数据逐项过一遍",
+      "input_version": "f919286dd522",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "比上年末增加了一百三十九万人",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-A3ADB4E4"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "也就是死亡比出生多",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-A3ADB4E4"
+        }
+      ]
+    },
+    {
+      "case_id": "MSX9HXG7",
+      "title": "人口和就业的年度数据 一项一项说",
+      "input_version": "a003b340f3d6",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "负千分之零点九九",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 5,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-BE4D0519"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "城镇人口占比就是刚才那个城镇化率",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-BE4D0519"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "也就是人口总量在减少",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-BE4D0519"
+        }
+      ]
+    },
+    {
+      "case_id": "6MKGPMJL",
+      "title": "研发经费到底占什么的百分之二点六八",
+      "input_version": "131fd614c2f1",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "相当于全国一般公共预算支出的百分之二点六八",
+          "claim_span": [
+            {
+              "line_id": "L22",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-D62B557E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "分母就是研发经费支出",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-D62B557E"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "收入增速比支出增速低",
+          "claim_span": [
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-D62B557E"
+        }
+      ]
+    },
+    {
+      "case_id": "C93NZJSX",
+      "title": "财政收入和研发投入这两组数怎么比",
+      "input_version": "77e1a0f53c7b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "比二零二零年增长百分之八点三",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 10,
+              "end": 24
+            }
+          ],
+          "snapshot_id": "S-6AD0183E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "非税收入等于收入减税收",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-6AD0183E"
+        }
+      ]
+    },
+    {
+      "case_id": "2AY9US8G",
+      "title": "十三英寸 MacBook Air 的规格细看",
+      "input_version": "2f26a7b90a6d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "五百三十八瓦时",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 22,
+              "end": 29
+            }
+          ],
+          "snapshot_id": "S-C82E81B5"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "支持十亿色和 P3 广色域",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-C82E81B5"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "这两个数是官方标称 不是我的实测",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-C82E81B5"
+        }
+      ]
+    },
+    {
+      "case_id": "ACNHC8UX",
+      "title": "十三英寸 MacBook Air 的电池和屏幕参数",
+      "input_version": "1fe409cab1c1",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "五十三点八瓦时",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 3,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-416ED084"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "电池是内建的锂聚合物电池",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-416ED084"
+        }
+      ]
+    },
+    {
+      "case_id": "HDUPY67Y",
+      "title": "汽车保有量和新能源车这两组数",
+      "input_version": "87dbb9001d79",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "三千一百四十万辆",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 13,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-32C451AE"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "数据来源是公安部和国家邮政局",
+          "claim_span": [
+            {
+              "line_id": "L26",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-32C451AE"
+        }
+      ]
+    },
+    {
+      "case_id": "MX9ZAZD7",
+      "title": "消费数据里的全年和单季",
+      "input_version": "ba87eb80a1ca",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "同比增长百分之三点八",
+          "claim_span": [
+            {
+              "line_id": "L22",
+              "start": 16,
+              "end": 26
+            }
+          ],
+          "snapshot_id": "S-D5F80AE7"
+        }
+      ]
+    },
+    {
+      "case_id": "SKGUSQ7T",
+      "title": "iPhone 十六 的使用环境条件",
+      "input_version": "46c12969894b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "零下二十度到四十五度都能正常用",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 14,
+              "end": 29
+            }
+          ],
+          "snapshot_id": "S-A9A3CFCE"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "屏幕是超视网膜 XDR",
+          "claim_span": [
+            {
+              "line_id": "L21",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-A9A3CFCE"
+        }
+      ]
+    },
+    {
+      "case_id": "M3NCXPTR",
+      "title": "低温户外用手机的续航变化",
+      "input_version": "4453d16d5adf",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "续航大概掉两成",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 22,
+              "end": 29
+            }
+          ],
+          "snapshot_id": "S-5CA9471C"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "零下十度其实已经超出这个范围",
+          "claim_span": [
+            {
+              "line_id": "L15",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-5CA9471C"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "锂电池低温下内阻会变大",
+          "claim_span": [
+            {
+              "line_id": "L19",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-5CA9471C"
+        }
+      ]
+    },
+    {
+      "case_id": "9Y9YMTWR",
+      "title": "Python 版本特性连着说",
+      "input_version": "d4a9d434544b",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "Python 三点一二 就已经能把 GIL 关掉跑自由线程了",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 30
+            }
+          ],
+          "snapshot_id": "S-7F7D6196"
+        }
+      ]
+    },
+    {
+      "case_id": "ANHAJGLU",
+      "title": "Python 三点一三 到底改了哪些",
+      "input_version": "31e464133214",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "但这是实验性支持",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-50ACA2A1"
+        }
+      ]
+    },
+    {
+      "case_id": "CUPSSJZM",
+      "title": "统计公报的全国数到底含哪些地方",
+      "input_version": "982f30b166ff",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "把港澳台都算进去了",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 3,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-0EC364A5"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "常住人口和户籍人口不是一回事",
+          "claim_span": [
+            {
+              "line_id": "L19",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-0EC364A5"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "这个口径和登记失业率不同",
+          "claim_span": [
+            {
+              "line_id": "L21",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-0EC364A5"
+        }
+      ]
+    },
+    {
+      "case_id": "D9ZX8S76",
+      "title": "去年税收为什么少收",
+      "input_version": "e3e7bc45ea89",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "主要是研发费用加计扣除这类减税政策造成的",
+          "claim_span": [
+            {
+              "line_id": "L20",
+              "start": 16,
+              "end": 36
+            }
+          ],
+          "snapshot_id": "S-88D3CA9E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "一般公共预算收入还是正增长",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-88D3CA9E"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "差额来自非税收入",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-88D3CA9E"
+        }
+      ]
+    },
+    {
+      "case_id": "XGUM68LC",
+      "title": "居民收入这几个数怎么看",
+      "input_version": "d92adf5c81b6",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全国居民人均可支配收入中位数是 34707 元中位数比上年增长 5.1%",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 23
+            },
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 13
+            }
+          ],
+          "snapshot_id": "S-DCE3FD9E"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "全国居民人均可支配收入是 41314 元扣掉价格因素 实际增长 5.1%",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 20
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-DCE3FD9E"
+        }
+      ]
+    },
+    {
+      "case_id": "KNCJZUX2",
+      "title": "居民收入按来源和地区拆开看",
+      "input_version": "ffa83eba5dd9",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 25
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 19
+            }
+          ],
+          "snapshot_id": "S-8EADAF00"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "这个比重是拿 41314 元这个总数算出来的",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-8EADAF00"
+        }
+      ]
+    },
+    {
+      "case_id": "39YSQ7GA",
+      "title": "过度包装国标的几条硬限值",
+      "input_version": "f7d0a27dbff0",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "食品里的粮食及其加工品 不应超过三层包装",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 20
+            }
+          ],
+          "snapshot_id": "S-562F328F"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "编号里不带斜杠 T 说明它是强制性的",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 18
+            }
+          ],
+          "snapshot_id": "S-562F328F"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "推荐性标准才会带斜杠 T",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-562F328F"
+        }
+      ]
+    },
+    {
+      "case_id": "YHA8PDXH",
+      "title": "生鲜农产品包装的层数与空隙率",
+      "input_version": "4a3fdd71d3ed",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "蔬菜包括食用菌 还有蛋类 不应超过 3 层",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 21
+            }
+          ],
+          "snapshot_id": "S-E671EB71"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "生鲜食用农产品的包装 单独出了一份强制性标准",
+          "claim_span": [
+            {
+              "line_id": "L01",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-E671EB71"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "管的是蔬菜 水果 畜禽肉 水产品 和 蛋",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 20
+            }
+          ],
+          "snapshot_id": "S-E671EB71"
+        }
+      ]
+    },
+    {
+      "case_id": "NPS6T7YM",
+      "title": "阿里安 6 的型号和运力怎么分",
+      "input_version": "c96aefcf506e",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "阿里安 64 送进近地轨道 大约 21.6 吨",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 23
+            }
+          ],
+          "snapshot_id": "S-4C7349C6"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "同一个型号换轨道 运力差一倍多",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 15
+            }
+          ],
+          "snapshot_id": "S-4C7349C6"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "小卫星可以搭车发射",
+          "claim_span": [
+            {
+              "line_id": "L21",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-4C7349C6"
+        }
+      ]
+    },
+    {
+      "case_id": "UZXZGT7S",
+      "title": "阿里安 6 的首飞怎么讲才站得住",
+      "input_version": "2680cd97e4c3",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "首飞把两颗试验载荷送进 580 公里的太阳同步轨道",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 25
+            }
+          ],
+          "snapshot_id": "S-6884D5C4"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "首飞的入轨是一次直接入轨 没有中途变轨",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 19
+            }
+          ],
+          "snapshot_id": "S-6884D5C4"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "发射场在法属圭亚那",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-6884D5C4"
+        }
+      ]
+    }
+  ]
+}

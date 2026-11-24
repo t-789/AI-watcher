@@ -1,0 +1,449 @@
+{
+  "annotators": [
+    "blind-a",
+    "blind-b"
+  ],
+  "cases": [
+    {
+      "case_id": "A2LR5NC3",
+      "pairs": [
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "中国折叠屏手机出货量同比增长 30.8%",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "全年大概 917 万台",
+          "gap": null
+        },
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "同一份材料里还有智能手机整体2024 年全年约 2.86 亿台同比增长 5.6%",
+          "snapshot_id": "S-6CF3B08D",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": "原句要给 2024 年中国智能手机整体出货量（约 2.86 亿台）与同比 5.6%；本包 8 条候选全是折叠屏（出货量与同比），没有任何一条给出智能手机整体口径的数值",
+            "blind-b": "原句要求核对「2024 年全年中国智能手机整体出货量约 2.86 亿台、同比增 5.6%」；冻结材料是本查询命中的折叠屏专题，八条候选里没有任何一条给出智能手机整体（非折叠屏）的全年出货量与增速。"
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "2024 年第四季度中国折叠屏手机出货量 250 万台",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "连续九个季度高速增长之后第一次同比下降 9.6%",
+          "gap": null
+        },
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "2024 年第四季度国内 600 美元以上的折叠屏出货占比第一次超过七成",
+          "snapshot_id": "S-6CF3B08D",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": "原句要给 2024 年第四季度国内 600 美元以上折叠屏的出货占比（超过七成）；本包 8 条候选只给总量与同比，没有任何价位段或价格区间数据",
+            "blind-b": "原句要求核对「2024 年第四季度国内 600 美元以上折叠屏出货占比首次超过七成」；八条候选只给出出货量与同比（全年 917 万台/+30.8%、单季 250 万台/-9.6%），没有按价位段拆分的占比。"
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "里面写的是 2024 年全年中国折叠屏手机出货量同比增长 30.8%全年大概 917 万台",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "2024 年第四季度中国折叠屏手机出货量 250 万台连续九个季度高速增长之后第一次同比下降 9.6%",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "D4MK8XU7",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.79,
+          "claim_text": "2023 年全年 GDP 是1260582 亿元",
+          "snapshot_id": "S-A4D595BF",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "跟上年比增长 5.2%",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "H2XB7QK5",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.7,
+          "claim_text": "铯 133 基态有两个超精细能级两个能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+          "snapshot_id": "S-AA96C475",
+          "spans_match": false,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "based on the Cs ground state hyperfine transition"
+            },
+            {
+              "entry_index": 4,
+              "blind-a": "contradict",
+              "blind-b": "unverifiable",
+              "quote_a": "the duration of 9,192,631,770 periods",
+              "quote_b": "caesium atom 135 Cs"
+            },
+            {
+              "entry_index": 5,
+              "blind-a": "contradict",
+              "blind-b": "support",
+              "quote_a": "the duration of 9,192,631,770 periods",
+              "quote_b": "the transition between the two hyperfine levels of the ground state of the caesium 133 atom"
+            },
+            {
+              "entry_index": 6,
+              "blind-a": "contradict",
+              "blind-b": "unverifiable",
+              "quote_a": "9 192 631 770 Hz",
+              "quote_b": "resonance frequency of the cesium atom"
+            },
+            {
+              "entry_index": 8,
+              "blind-a": "contradict",
+              "blind-b": "support",
+              "quote_a": "the duration of 9,192,631,770 cycles of radiation",
+              "quote_b": "the transition between two hyperfine levels of the ground state of Caesium-133 atom"
+            }
+          ],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "铯 133 基态有两个超精细能级",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "J5TC9BX2",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.6,
+          "claim_text": "2023 年一般公共预算支出274574 亿元",
+          "snapshot_id": "S-DD865A14",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "年初定的那个盘子到年底全部执行完了",
+          "gap": null
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "跟 2022 年比增长 5.4%",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "K7Q2M4XZ",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "3.12.0 的正式版是 2023 年 10 月 2 日发的",
+          "snapshot_id": "S-D2AAE6F0",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "Python 3.12.0 已正式发布"
+            },
+            {
+              "entry_index": 3,
+              "blind-a": "support",
+              "blind-b": "unverifiable",
+              "quote_a": "Python 3.12.0, documentation released on 2 October 2023.",
+              "quote_b": "Python 3.12.7, documentation released on 1 October 2024"
+            },
+            {
+              "entry_index": 6,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "Python 潮流周刊#22:Python 3.12.0 发布了!!"
+            },
+            {
+              "entry_index": 7,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "Python 潮流周刊#22：Python 3.12.0 发布了！！"
+            },
+            {
+              "entry_index": 8,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "近期官方发布了Python 3.12.0的稳定版本"
+            }
+          ],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "类型参数语法也一起进了",
+          "gap": {
+            "decisive_gap": "原句要求核对「类型参数语法」是否随 Python 3.12 一起进入；材料只给出 3.12 新特性的栏目名（Type annotations／类型注释）和部分 PEP 编号（701、688、669、684、709），被截断处没有出现类型参数语法或 PEP 695 的表述。",
+            "why_not_refutable": "候选都是「3.12 新增了什么」的正面清单且片段在栏目名处截断，没有一条说明 3.12 不含该语法，因此既不能确认也不能反驳，只能判材料不足。"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "M9W4JD6P",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.7,
+          "claim_text": "铯 133 基态有两个超精细能级两个能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+          "snapshot_id": "S-7E769B3F",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "铯 133 基态有两个超精细能级",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "N6DH4KR9",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "这台机器这块屏能一直亮到 2000 尼特",
+          "snapshot_id": "S-C24AA961",
+          "spans_match": true,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": "原句只说“这台机器”“这块屏”，没有型号；材料把 2000 尼特分别绑定到 iPhone 16 Pro 的户外峰值亮度（典型最大 1000 尼特）和真我13 Pro+ 的局部峰值，缺机型与“持续/典型 vs 峰值”的口径",
+            "blind-b": "原句要求核对「这台机器这块屏能一直亮到 2000 尼特」；句中没有机型或规格页出处，材料虽给出 iPhone 16 Pro 的 2000 尼特（户外峰值，典型 1000 尼特）、真我 13 Pro+ 的 2000nits（HDR 局部峰值），但无法确定说话者说的是哪台机器，也缺「持续/典型亮度」口径下的对应数值。"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "P8WZ3MQ4",
+      "pairs": [
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "海上说的速度单位是节",
+          "gap": null
+        },
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "一节就是一小时跑一海里",
+          "snapshot_id": "S-93152DC8",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 3,
+              "blind-a": "support",
+              "blind-b": "unverifiable",
+              "quote_a": "1节 = 每小时1海里",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 8,
+              "blind-a": "support",
+              "blind-b": "irrelevant",
+              "quote_a": "1节(Knot)=1海里/小时",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "国际海里是 1929 年定的正好 1.852 公里",
+          "snapshot_id": "S-93152DC8",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "blind-a": "support",
+              "blind-b": "unverifiable",
+              "quote_a": "一海里相当于1.8多公里",
+              "quote_b": "一海里相当于1.8多公里"
+            },
+            {
+              "entry_index": 6,
+              "blind-a": "support",
+              "blind-b": "unverifiable",
+              "quote_a": "1海里约等于1.85公里",
+              "quote_b": "1海里约等于1.85公里"
+            }
+          ],
+          "gap": {
+            "blind-a": "原句要求“国际海里是 1929 年定的”；8 条候选只给 1 海里=1.852 公里的换算（并多按中国/美国/英国标准并列），没有任何一条提到 1929 年国际水文会议或国际海里的定值年份",
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "所以一节差不多就是每小时 1.85 公里",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "case_id": "R3T8VN2C",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 1,
+          "claim_text": "3.12.0 的正式版是 2023 年 12 月 2 日发的",
+          "snapshot_id": "S-D2AAE6F0",
+          "spans_match": true,
+          "stance_conflicts": [
+            {
+              "entry_index": 1,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": "Python 3.12.0 已正式发布"
+            },
+            {
+              "entry_index": 3,
+              "blind-a": "contradict",
+              "blind-b": "unverifiable",
+              "quote_a": "Python 3.12.0, documentation released on 2 October 2023.",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 6,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 7,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": ""
+            },
+            {
+              "entry_index": 8,
+              "blind-a": "irrelevant",
+              "blind-b": "unverifiable",
+              "quote_a": "",
+              "quote_b": ""
+            }
+          ],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-b",
+          "claim_text": "类型参数语法也一起进了",
+          "gap": {
+            "decisive_gap": "原句要求核对「类型参数语法」是否随 Python 3.12 一起进入；材料只有新特性栏目名与部分 PEP 编号，没有类型参数语法或 PEP 695 的表述。",
+            "why_not_refutable": "候选都是正面新特性清单且片段被截断，没有任何一条说 3.12 不含该语法，因此无法反驳，只能判材料不足。"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T7BC2HJ6",
+      "pairs": [
+        {
+          "kind": "aligned",
+          "score": 0.76,
+          "claim_text": "2023 年城镇居民人均可支配收入是 39218 元",
+          "snapshot_id": "S-D20EBC5F",
+          "spans_match": false,
+          "stance_conflicts": [],
+          "gap": {
+            "blind-a": null,
+            "blind-b": null
+          }
+        },
+        {
+          "kind": "segmentation",
+          "only": "blind-a",
+          "claim_text": "比上年实际增长 6.1%",
+          "gap": null
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "pairs": 12,
+    "only_a": 9,
+    "only_b": 7,
+    "stance_conflicts": 19,
+    "gap_disagreements": 1
+  }
+}

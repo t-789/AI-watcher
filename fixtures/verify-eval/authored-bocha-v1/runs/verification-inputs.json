@@ -1,0 +1,6217 @@
+[
+  {
+    "task_id": "BATCH3AA/C1/S-ED246F8F",
+    "case_id": "BATCH3AA",
+    "claim_id": "C1",
+    "snapshot_id": "S-ED246F8F",
+    "claim_text": "年末全国发电装机容量是三十三万四千八百六十二万千瓦",
+    "context": {
+      "entity": null,
+      "trim": "年末把发电装机这四个数对一遍",
+      "qualifiers": [
+        "公报里有总数也有分品种",
+        "比上年末增长百分之十四点六"
+      ],
+      "neighbours": [
+        "公报里有总数也有分品种",
+        "比上年末增长百分之十四点六"
+      ]
+    },
+    "ordered_hash": "2e64fbe0cf1987cabe0d145850ce1d32c81999142b5671a3ab44406afeff49c4",
+    "input_hash": "4dd593f625be5275e224536245ee5b9f4c3f1b983cdc123f0f08469e1f66201c"
+  },
+  {
+    "task_id": "BATCH3AA/C2/S-B88B3257",
+    "case_id": "BATCH3AA",
+    "claim_id": "C2",
+    "snapshot_id": "S-B88B3257",
+    "claim_text": "换个数就是三十三点五亿千瓦",
+    "context": {
+      "entity": null,
+      "trim": "年末把发电装机这四个数对一遍",
+      "qualifiers": [
+        "比上年末增长百分之十四点六",
+        "这个速度在近几年算快的"
+      ],
+      "neighbours": [
+        "比上年末增长百分之十四点六",
+        "这个速度在近几年算快的"
+      ]
+    },
+    "ordered_hash": "4820e69b68349191090f0e163252aeafa92cf5da1d3ce04b5e961c4dedcaa933",
+    "input_hash": "450e8a120292e9bfec859b98ea0afb74b9f129163c1b52f935a4ca249bd57f31"
+  },
+  {
+    "task_id": "BATCH3AA/C3/S-B88B3257",
+    "case_id": "BATCH3AA",
+    "claim_id": "C3",
+    "snapshot_id": "S-B88B3257",
+    "claim_text": "火电是十四万四千四百四十五万千瓦",
+    "context": {
+      "entity": null,
+      "trim": "年末把发电装机这四个数对一遍",
+      "qualifiers": [
+        "拆开看结构更明显",
+        "只涨了百分之三点八"
+      ],
+      "neighbours": [
+        "拆开看结构更明显",
+        "只涨了百分之三点八"
+      ]
+    },
+    "ordered_hash": "4820e69b68349191090f0e163252aeafa92cf5da1d3ce04b5e961c4dedcaa933",
+    "input_hash": "ebbf6b7817b13fcf941ddb24477bd3e949b8570259a3c9adbe09f7e3ca2a6b71"
+  },
+  {
+    "task_id": "BATCH3AB/C1/S-ED246F8F",
+    "case_id": "BATCH3AB",
+    "claim_id": "C1",
+    "snapshot_id": "S-ED246F8F",
+    "claim_text": "煤炭消费量占能源消费总量比重百分之五十三点二比上年上升了一点六个百分点",
+    "context": {
+      "entity": null,
+      "trim": "消费侧的占比，去年是升还是降",
+      "qualifiers": [
+        "看重量的占比这一块",
+        "天然气水电核电风电太阳能这一组"
+      ],
+      "neighbours": [
+        "看重量的占比这一块",
+        "天然气水电核电风电太阳能这一组"
+      ]
+    },
+    "ordered_hash": "2e64fbe0cf1987cabe0d145850ce1d32c81999142b5671a3ab44406afeff49c4",
+    "input_hash": "b28c01eb08cb37aae51f94697be735866dc3bd027328c2731a1ba919f377b7d6"
+  },
+  {
+    "task_id": "BATCH3AB/C2/S-7AD01C10",
+    "case_id": "BATCH3AB",
+    "claim_id": "C2",
+    "snapshot_id": "S-7AD01C10",
+    "claim_text": "煤炭消费量涨了百分之一点七",
+    "context": {
+      "entity": null,
+      "trim": "消费侧的占比，去年是升还是降",
+      "qualifiers": [
+        "比上年增长百分之四点三",
+        "原油消费量是往下走的"
+      ],
+      "neighbours": [
+        "比上年增长百分之四点三",
+        "原油消费量是往下走的"
+      ]
+    },
+    "ordered_hash": "5485045a68cd6ec72c11476ebf985e1c53c776302160a3a0bdc372b5881c5cd7",
+    "input_hash": "404e0744a5405cdae61f77e4545f82ce25344f6824f4c3e9678d2852ab113e0a"
+  },
+  {
+    "task_id": "BATCH3AB/C3/S-7AD01C10",
+    "case_id": "BATCH3AB",
+    "claim_id": "C3",
+    "snapshot_id": "S-7AD01C10",
+    "claim_text": "原油消费量是往下走的",
+    "context": {
+      "entity": null,
+      "trim": "消费侧的占比，去年是升还是降",
+      "qualifiers": [
+        "煤炭消费量涨了百分之一点七",
+        "天然气涨得最快"
+      ],
+      "neighbours": [
+        "煤炭消费量涨了百分之一点七",
+        "天然气涨得最快"
+      ]
+    },
+    "ordered_hash": "5485045a68cd6ec72c11476ebf985e1c53c776302160a3a0bdc372b5881c5cd7",
+    "input_hash": "920b5d913c9ff112b14a530954057276635b395ed8b11a7ab5c51ca2af913ba1"
+  },
+  {
+    "task_id": "BATCH3BA/C1/S-8F5E78A1",
+    "case_id": "BATCH3BA",
+    "claim_id": "C1",
+    "snapshot_id": "S-8F5E78A1",
+    "claim_text": "工艺换成第二代三纳米晶体管二百八十亿个",
+    "context": {
+      "entity": null,
+      "trim": "M4 这颗芯片的规格怎么读",
+      "qualifiers": [
+        "二零二四年五月发的",
+        "新闻稿里写得很直白"
+      ],
+      "neighbours": [
+        "二零二四年五月发的",
+        "新闻稿里写得很直白"
+      ]
+    },
+    "ordered_hash": "f32b472d626155aa183bbcc1bf62afe23708aab1d3a0856f30b64f475a6cd9a7",
+    "input_hash": "6ec46e815bc35df51c7a5f73952145e9ff5f08032639ac7f9a7513dbab48230c"
+  },
+  {
+    "task_id": "BATCH3BA/C2/S-DAEF872B",
+    "case_id": "BATCH3BA",
+    "claim_id": "C2",
+    "snapshot_id": "S-DAEF872B",
+    "claim_text": "二零二四年五月发的",
+    "context": {
+      "entity": null,
+      "trim": "M4 这颗芯片的规格怎么读",
+      "qualifiers": [
+        "先看苹果这颗 M4",
+        "工艺换成第二代三纳米"
+      ],
+      "neighbours": [
+        "先看苹果这颗 M4",
+        "工艺换成第二代三纳米"
+      ]
+    },
+    "ordered_hash": "a4b1568fcfaf5c4edbd74b96e885f0e114e0f58ca4b5327a2ddcc9cd959a85fa",
+    "input_hash": "87af31a73ab87a6acf4d2b726ba29934d527c8d1082209cc9ef5cfd6d90acb01"
+  },
+  {
+    "task_id": "BATCH3BA/C3/S-DAEF872B",
+    "case_id": "BATCH3BA",
+    "claim_id": "C3",
+    "snapshot_id": "S-DAEF872B",
+    "claim_text": "带了动态缓存",
+    "context": {
+      "entity": null,
+      "trim": "M4 这颗芯片的规格怎么读",
+      "qualifiers": [
+        "架构沿着 M3 那条线改",
+        "还把硬件光追带到 iPad"
+      ],
+      "neighbours": [
+        "架构沿着 M3 那条线改",
+        "还把硬件光追带到 iPad"
+      ]
+    },
+    "ordered_hash": "a4b1568fcfaf5c4edbd74b96e885f0e114e0f58ca4b5327a2ddcc9cd959a85fa",
+    "input_hash": "626b14c9cc6e5fd8d0adff01911332bb48928fbd26fd8e357bbc167b122620c9"
+  },
+  {
+    "task_id": "BATCH3BB/C1/S-8F5E78A1",
+    "case_id": "BATCH3BB",
+    "claim_id": "C1",
+    "snapshot_id": "S-8F5E78A1",
+    "claim_text": "M4 的 CPU 最多八个核四个 P 核加四个 E 核",
+    "context": {
+      "entity": null,
+      "trim": "M4 的核心数到底几核",
+      "qualifiers": [
+        "能效核叫 E 核",
+        "听上去跟上一代差不多"
+      ],
+      "neighbours": [
+        "能效核叫 E 核",
+        "听上去跟上一代差不多"
+      ]
+    },
+    "ordered_hash": "f32b472d626155aa183bbcc1bf62afe23708aab1d3a0856f30b64f475a6cd9a7",
+    "input_hash": "bfaf74c02f57d46ce248b2b4bb1439c5caed718d5c6a07ca16f6e562579553fc"
+  },
+  {
+    "task_id": "BATCH3BB/C2/S-A91F5774",
+    "case_id": "BATCH3BB",
+    "claim_id": "C2",
+    "snapshot_id": "S-A91F5774",
+    "claim_text": "分支预测改了",
+    "context": {
+      "entity": null,
+      "trim": "M4 的核心数到底几核",
+      "qualifiers": [
+        "但架构是有变化的",
+        "译码和执行也加宽了"
+      ],
+      "neighbours": [
+        "但架构是有变化的",
+        "译码和执行也加宽了"
+      ]
+    },
+    "ordered_hash": "cbfffc51b5a786c35a067bbb956f7098deb1f0e91da06e32d600dd110f58af79",
+    "input_hash": "9bc5d7d6e8bca6db29641506a7da16687b231b51cd33b7cb7bf732397998c163"
+  },
+  {
+    "task_id": "BATCH3BB/C3/S-A91F5774",
+    "case_id": "BATCH3BB",
+    "claim_id": "C3",
+    "snapshot_id": "S-A91F5774",
+    "claim_text": "译码和执行也加宽了",
+    "context": {
+      "entity": null,
+      "trim": "M4 的核心数到底几核",
+      "qualifiers": [
+        "分支预测改了",
+        "这些在新闻稿里都有段落"
+      ],
+      "neighbours": [
+        "分支预测改了",
+        "这些在新闻稿里都有段落"
+      ]
+    },
+    "ordered_hash": "cbfffc51b5a786c35a067bbb956f7098deb1f0e91da06e32d600dd110f58af79",
+    "input_hash": "53667ff1f8fd1671d00bf189c16f6a24a8c46ae7bc60288c8d8392f112d36aaa"
+  },
+  {
+    "task_id": "BATCH3CA/C1/S-3432636C",
+    "case_id": "BATCH3CA",
+    "claim_id": "C1",
+    "snapshot_id": "S-3432636C",
+    "claim_text": "百白破疫苗是四剂次白破疫苗只有一剂次",
+    "context": {
+      "entity": null,
+      "trim": "免疫程序里最容易记混的几个剂次",
+      "qualifiers": [
+        "二零二一年版的程序里",
+        "这两个数别弄反"
+      ],
+      "neighbours": [
+        "二零二一年版的程序里",
+        "这两个数别弄反"
+      ]
+    },
+    "ordered_hash": "fc8456f87d0e3c49a305a2aeebb25ff86e59a7c91f9b9d0d780a2ea24be426f3",
+    "input_hash": "930c817da747cac6c3cc96b24ffdc0dfb026b96a00f1847495232d687ee434f3"
+  },
+  {
+    "task_id": "BATCH3CB/C1/S-3432636C",
+    "case_id": "BATCH3CB",
+    "claim_id": "C1",
+    "snapshot_id": "S-3432636C",
+    "claim_text": "现在的程序是一剂次灭活加三剂次减毒活疫苗",
+    "context": {
+      "entity": null,
+      "trim": "脊灰那个程序，家长记住的是哪一版",
+      "qualifiers": [
+        "好多家长记的还是老版本",
+        "灭活那针在前面"
+      ],
+      "neighbours": [
+        "好多家长记的还是老版本",
+        "灭活那针在前面"
+      ]
+    },
+    "ordered_hash": "fc8456f87d0e3c49a305a2aeebb25ff86e59a7c91f9b9d0d780a2ea24be426f3",
+    "input_hash": "b54504560f842b63ca5022b9e44b7b2aab5a34e5da8af06119519dc94badeb96"
+  },
+  {
+    "task_id": "BATCH3CB/C2/S-5FAECD92",
+    "case_id": "BATCH3CB",
+    "claim_id": "C2",
+    "snapshot_id": "S-5FAECD92",
+    "claim_text": "出生那针就打了",
+    "context": {
+      "entity": null,
+      "trim": "脊灰那个程序，家长记住的是哪一版",
+      "qualifiers": [
+        "卡介苗只有一剂",
+        "打完别急着走"
+      ],
+      "neighbours": [
+        "卡介苗只有一剂",
+        "打完别急着走"
+      ]
+    },
+    "ordered_hash": "1ffd9f334980f75dcb2df1b9872663aaf2db3309ed923e7852b5d61ea4b4d1cd",
+    "input_hash": "4bc221f14f7e6f33603fd99d24939097c72dc8f5ca36b75ff9e48315dd2a632f"
+  },
+  {
+    "task_id": "BATCH3CB/C3/S-5FAECD92",
+    "case_id": "BATCH3CB",
+    "claim_id": "C3",
+    "snapshot_id": "S-5FAECD92",
+    "claim_text": "特殊健康状态的说明里讲的是按出生后实际月龄接种",
+    "context": {
+      "entity": null,
+      "trim": "脊灰那个程序，家长记住的是哪一版",
+      "qualifiers": [
+        "具体还是看评估",
+        "所以别自己改时间表"
+      ],
+      "neighbours": [
+        "具体还是看评估",
+        "所以别自己改时间表"
+      ]
+    },
+    "ordered_hash": "1ffd9f334980f75dcb2df1b9872663aaf2db3309ed923e7852b5d61ea4b4d1cd",
+    "input_hash": "7c5541ef5ebf6b4d9e4bae27140c304f7127bf3b2fba702217c86f2fa7146b06"
+  },
+  {
+    "task_id": "BATCH3DA/C1/S-A27A6BB6",
+    "case_id": "BATCH3DA",
+    "claim_id": "C1",
+    "snapshot_id": "S-A27A6BB6",
+    "claim_text": "十年期国债收益率二四年比上年下降逾九十一个基点",
+    "context": {
+      "entity": null,
+      "trim": "年底把债市这一年和最后一天对上",
+      "qualifiers": [
+        "先说全年这条线",
+        "这个幅度在近几年算大的"
+      ],
+      "neighbours": [
+        "先说全年这条线",
+        "这个幅度在近几年算大的"
+      ]
+    },
+    "ordered_hash": "20df873994aa567a8e849e7116f6f67cac0948b9fb27701b9aa0f3e1c751a7b3",
+    "input_hash": "a8379b7bda8f43bee86c67f244bfcac8d01ed1aba230c0e4c2a22a55102ee49a"
+  },
+  {
+    "task_id": "BATCH3DB/C1/S-A27A6BB6",
+    "case_id": "BATCH3DB",
+    "claim_id": "C1",
+    "snapshot_id": "S-A27A6BB6",
+    "claim_text": "十年期国债收益率二四年比上年上升了九十多个基点",
+    "context": {
+      "entity": null,
+      "trim": "全年那条线，方向别记反了",
+      "qualifiers": [
+        "全年这条线我先给个数",
+        "所以今年这个债牛的说法我觉得过了"
+      ],
+      "neighbours": [
+        "全年这条线我先给个数",
+        "所以今年这个债牛的说法我觉得过了"
+      ]
+    },
+    "ordered_hash": "20df873994aa567a8e849e7116f6f67cac0948b9fb27701b9aa0f3e1c751a7b3",
+    "input_hash": "e16ff1cbb798003c06e59be1fda216a83ca8e1af870afefa67c253c81a5d0cf4"
+  },
+  {
+    "task_id": "BATCH3EA/C1/S-DE69514C",
+    "case_id": "BATCH3EA",
+    "claim_id": "C1",
+    "snapshot_id": "S-DE69514C",
+    "claim_text": "2024 年我们国家累计发射运载火箭共 68 次这个次数创了历史新高",
+    "context": {
+      "entity": null,
+      "trim": "年底摊开说说今年的发射和长征五号",
+      "qualifiers": [
+        "先说最大的那个",
+        "商业航天那几家也都在里面"
+      ],
+      "neighbours": [
+        "先说最大的那个",
+        "商业航天那几家也都在里面"
+      ]
+    },
+    "ordered_hash": "c122a9a2ae2593aec85539edc1df918c81c936f3f2f9587c9468e3c85cb084c3",
+    "input_hash": "5e0809059275df9368c06aada4627c82d09db3227edef3651fb9dedc4ea5a9f3"
+  },
+  {
+    "task_id": "BATCH3EA/C2/S-C35469F7",
+    "case_id": "BATCH3EA",
+    "claim_id": "C2",
+    "snapshot_id": "S-C35469F7",
+    "claim_text": "芯级五米直径",
+    "context": {
+      "entity": null,
+      "trim": "年底摊开说说今年的发射和长征五号",
+      "qualifiers": [
+        "全箭总长 56.97 米",
+        "边上四个助推器"
+      ],
+      "neighbours": [
+        "全箭总长 56.97 米",
+        "边上四个助推器"
+      ]
+    },
+    "ordered_hash": "267dd54fbec781c2afdb93ba1067be547284ccac85faf8eca75b9b95d429ac12",
+    "input_hash": "a2abe3b987f4384335f539770d2b238ef023899b205eac6200d90dd0d95b8b42"
+  },
+  {
+    "task_id": "BATCH3EA/C3/S-DE69514C",
+    "case_id": "BATCH3EA",
+    "claim_id": "C3",
+    "snapshot_id": "S-DE69514C",
+    "claim_text": "边上四个助推器",
+    "context": {
+      "entity": null,
+      "trim": "年底摊开说说今年的发射和长征五号",
+      "qualifiers": [
+        "芯级五米直径",
+        "运力这栏有两个口径"
+      ],
+      "neighbours": [
+        "芯级五米直径",
+        "运力这栏有两个口径"
+      ]
+    },
+    "ordered_hash": "c122a9a2ae2593aec85539edc1df918c81c936f3f2f9587c9468e3c85cb084c3",
+    "input_hash": "6cea215f17c5070ce054e9d1d22bf1a90633f1dd9d3a0b8e3acf6fffd0370e6d"
+  },
+  {
+    "task_id": "BATCH3EA/C3/S-C35469F7",
+    "case_id": "BATCH3EA",
+    "claim_id": "C3",
+    "snapshot_id": "S-C35469F7",
+    "claim_text": "边上四个助推器",
+    "context": {
+      "entity": null,
+      "trim": "年底摊开说说今年的发射和长征五号",
+      "qualifiers": [
+        "芯级五米直径",
+        "运力这栏有两个口径"
+      ],
+      "neighbours": [
+        "芯级五米直径",
+        "运力这栏有两个口径"
+      ]
+    },
+    "ordered_hash": "267dd54fbec781c2afdb93ba1067be547284ccac85faf8eca75b9b95d429ac12",
+    "input_hash": "5b99c60122a6c883aa8d2f9fcb09f17f0045f66948eaefb4fb9dbe6fdce04437"
+  },
+  {
+    "task_id": "BATCH3EB/C1/S-DE69514C",
+    "case_id": "BATCH3EB",
+    "claim_id": "C1",
+    "snapshot_id": "S-DE69514C",
+    "claim_text": "地球同步转移轨道它的运力是 25 吨",
+    "context": {
+      "entity": null,
+      "trim": "长征五号那几个运力数字",
+      "qualifiers": [
+        "这型箭我背得比较熟",
+        "这个数一直是它的招牌"
+      ],
+      "neighbours": [
+        "这型箭我背得比较熟",
+        "这个数一直是它的招牌"
+      ]
+    },
+    "ordered_hash": "c122a9a2ae2593aec85539edc1df918c81c936f3f2f9587c9468e3c85cb084c3",
+    "input_hash": "505bbbe614f9649266e593b814542fb0e1d75f410adca5b322787dd8bf2a69d2"
+  },
+  {
+    "task_id": "BATCH3EB/C1/S-259E94CB",
+    "case_id": "BATCH3EB",
+    "claim_id": "C1",
+    "snapshot_id": "S-259E94CB",
+    "claim_text": "地球同步转移轨道它的运力是 25 吨",
+    "context": {
+      "entity": null,
+      "trim": "长征五号那几个运力数字",
+      "qualifiers": [
+        "这型箭我背得比较熟",
+        "这个数一直是它的招牌"
+      ],
+      "neighbours": [
+        "这型箭我背得比较熟",
+        "这个数一直是它的招牌"
+      ]
+    },
+    "ordered_hash": "304568a4c6f6e3b770f411c40b7bffbd4b93a4b6e20149b4e655ac034a7b64e6",
+    "input_hash": "0bd46e4fd0aa62837466a9b41a16f5ab975bd1ed28c07bdeaa7485774ad08ef5"
+  },
+  {
+    "task_id": "BATCH3EB/C2/S-BB301185",
+    "case_id": "BATCH3EB",
+    "claim_id": "C2",
+    "snapshot_id": "S-BB301185",
+    "claim_text": "这个数创了历史新高",
+    "context": {
+      "entity": null,
+      "trim": "长征五号那几个运力数字",
+      "qualifiers": [
+        "全年发射运载火箭 68 次",
+        "再单独说长征五号"
+      ],
+      "neighbours": [
+        "全年发射运载火箭 68 次",
+        "再单独说长征五号"
+      ]
+    },
+    "ordered_hash": "44d62afe790e27f100cbb84babfc7d830e54919be95a7b0e0bec2ad0f9e92d0f",
+    "input_hash": "144b133e069cbb4d19de3118c7ec7c4dc52a3918bef18e6167054f135f93457d"
+  },
+  {
+    "task_id": "BATCH3EB/C3/S-DE69514C",
+    "case_id": "BATCH3EB",
+    "claim_id": "C3",
+    "snapshot_id": "S-DE69514C",
+    "claim_text": "发射时间是二十点四十三分",
+    "context": {
+      "entity": null,
+      "trim": "长征五号那几个运力数字",
+      "qualifiers": [
+        "那天晚上直播我守着看",
+        "后来它就成了主力"
+      ],
+      "neighbours": [
+        "那天晚上直播我守着看",
+        "后来它就成了主力"
+      ]
+    },
+    "ordered_hash": "c122a9a2ae2593aec85539edc1df918c81c936f3f2f9587c9468e3c85cb084c3",
+    "input_hash": "8a875e01e3ff46d2a9d0863ba232fef98f3d9c08ac618b06538b373dc40232e2"
+  },
+  {
+    "task_id": "BATCH3FA/C1/S-5B6124B0",
+    "case_id": "BATCH3FA",
+    "claim_id": "C1",
+    "snapshot_id": "S-5B6124B0",
+    "claim_text": "保护期是作者终生加上死后五十年截止在作者死亡后第五十年的 12 月 31 日",
+    "context": {
+      "entity": null,
+      "trim": "著作权保护期到底怎么算",
+      "qualifiers": [
+        "自然人写的作品是一套算法",
+        "几个人合写的作品"
+      ],
+      "neighbours": [
+        "自然人写的作品是一套算法",
+        "几个人合写的作品"
+      ]
+    },
+    "ordered_hash": "199cc6140879ea605be877956035616411882c2d1910fe2f857b8226422ae3b5",
+    "input_hash": "e2b9f7166c9bb7fa9ad1af55910e25866dfadaa8d24d4642486b9483c351bd6a"
+  },
+  {
+    "task_id": "BATCH3FA/C1/S-067ED6FD",
+    "case_id": "BATCH3FA",
+    "claim_id": "C1",
+    "snapshot_id": "S-067ED6FD",
+    "claim_text": "保护期是作者终生加上死后五十年截止在作者死亡后第五十年的 12 月 31 日",
+    "context": {
+      "entity": null,
+      "trim": "著作权保护期到底怎么算",
+      "qualifiers": [
+        "自然人写的作品是一套算法",
+        "几个人合写的作品"
+      ],
+      "neighbours": [
+        "自然人写的作品是一套算法",
+        "几个人合写的作品"
+      ]
+    },
+    "ordered_hash": "59f09d064f1defe7fb0658335ffefbb7e22c79a03c469b39c170d9f998ffeaca",
+    "input_hash": "feac9bcb5b9464ef003e1df0dc266dd2ef510639cfe60f8e4b447c251a8f3d5d"
+  },
+  {
+    "task_id": "BATCH3FA/C2/S-5B6124B0",
+    "case_id": "BATCH3FA",
+    "claim_id": "C2",
+    "snapshot_id": "S-5B6124B0",
+    "claim_text": "几个人合写的作品按最后去世那位算",
+    "context": {
+      "entity": null,
+      "trim": "著作权保护期到底怎么算",
+      "qualifiers": [
+        "第五十年的 12 月 31 日",
+        "法人或者非法人组织的作品"
+      ],
+      "neighbours": [
+        "第五十年的 12 月 31 日",
+        "法人或者非法人组织的作品"
+      ]
+    },
+    "ordered_hash": "199cc6140879ea605be877956035616411882c2d1910fe2f857b8226422ae3b5",
+    "input_hash": "5c3b28d76f2505a09330e81028accb9c37ec887345aa2d7d497b3c8fb9af62ef"
+  },
+  {
+    "task_id": "BATCH3FA/C2/S-067ED6FD",
+    "case_id": "BATCH3FA",
+    "claim_id": "C2",
+    "snapshot_id": "S-067ED6FD",
+    "claim_text": "几个人合写的作品按最后去世那位算",
+    "context": {
+      "entity": null,
+      "trim": "著作权保护期到底怎么算",
+      "qualifiers": [
+        "第五十年的 12 月 31 日",
+        "法人或者非法人组织的作品"
+      ],
+      "neighbours": [
+        "第五十年的 12 月 31 日",
+        "法人或者非法人组织的作品"
+      ]
+    },
+    "ordered_hash": "59f09d064f1defe7fb0658335ffefbb7e22c79a03c469b39c170d9f998ffeaca",
+    "input_hash": "191db8ca5a67b9272b9ad7d9474bde1d4562e60f949ee4f0a837c24644cd4f84"
+  },
+  {
+    "task_id": "BATCH3FB/C1/S-03DD3757",
+    "case_id": "BATCH3FB",
+    "claim_id": "C1",
+    "snapshot_id": "S-03DD3757",
+    "claim_text": "通过之后马上生效也就是 2020 年 11 月 11 日起施行",
+    "context": {
+      "entity": null,
+      "trim": "著作权法第三次修改是哪天生效的",
+      "qualifiers": [
+        "是 11 月 11 日通过的",
+        "这条我记得挺清楚"
+      ],
+      "neighbours": [
+        "是 11 月 11 日通过的",
+        "这条我记得挺清楚"
+      ]
+    },
+    "ordered_hash": "3823e7ea9d474180b4cee34cac70950158c171548918084949129cf9986fa2a5",
+    "input_hash": "16e935305045c30911b3a752a454bce559522c850a45372deab0200c440a4a8b"
+  },
+  {
+    "task_id": "4CRAACYN/C1/S-DB63C3E8",
+    "case_id": "4CRAACYN",
+    "claim_id": "C1",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "全年全国城镇调查失业率平均值是百分之五点一",
+    "context": {
+      "entity": null,
+      "trim": "去年就业这几个数，一次念完",
+      "qualifiers": [
+        "第一个是失业率",
+        "比上年下降零点一个百分点"
+      ],
+      "neighbours": [
+        "第一个是失业率",
+        "比上年下降零点一个百分点"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "2dea431035a23a363571ead787f5fc082672768ac6cde7bf51907eff4d092379"
+  },
+  {
+    "task_id": "4CRAACYN/C2/S-DB63C3E8",
+    "case_id": "4CRAACYN",
+    "claim_id": "C2",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "时间是二零二四年",
+    "context": {
+      "entity": null,
+      "trim": "去年就业这几个数，一次念完",
+      "qualifiers": [
+        "我按统计公报的顺序念",
+        "不是二零二三年"
+      ],
+      "neighbours": [
+        "我按统计公报的顺序念",
+        "不是二零二三年"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "6e2a27e42ac00c34a98f79da43215d3148573f4b47e45e3368279aa980fa6d7e"
+  },
+  {
+    "task_id": "4CRAACYN/C3/S-DB63C3E8",
+    "case_id": "4CRAACYN",
+    "claim_id": "C3",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "口径是全国 不是某一个省",
+    "context": {
+      "entity": null,
+      "trim": "去年就业这几个数，一次念完",
+      "qualifiers": [
+        "不是二零二三年",
+        "第一个是失业率"
+      ],
+      "neighbours": [
+        "不是二零二三年",
+        "第一个是失业率"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "5300a3e1524be917b38268306a1f51d3aa23a511c3b8557a314c2ad41da67c70"
+  },
+  {
+    "task_id": "UPAQTXRG/C1/S-DB63C3E8",
+    "case_id": "UPAQTXRG",
+    "claim_id": "C1",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "全年城镇调查失业率平均值百分之五点一比二零二三年上升了零点一个百分点",
+    "context": {
+      "entity": null,
+      "trim": "青年失业率这一期：先看全年，再看分年龄",
+      "qualifiers": [
+        "先给全年失业率",
+        "为什么升 我猜是毕业生多"
+      ],
+      "neighbours": [
+        "先给全年失业率",
+        "为什么升 我猜是毕业生多"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "d4379b77f9822934fa64bffa830ad74c1d8403f69027561d65aa1f61619b2aef"
+  },
+  {
+    "task_id": "UPAQTXRG/C2/S-DB63C3E8",
+    "case_id": "UPAQTXRG",
+    "claim_id": "C2",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "时间还是二零二四年",
+    "context": {
+      "entity": null,
+      "trim": "青年失业率这一期：先看全年，再看分年龄",
+      "qualifiers": [
+        "换一期 讲青年就业",
+        "先给全年失业率"
+      ],
+      "neighbours": [
+        "换一期 讲青年就业",
+        "先给全年失业率"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "d4aa53c003842abe9bdb52e4ce08d66260a6bb02ccba7fdf85eb9ebd6122b666"
+  },
+  {
+    "task_id": "UPAQTXRG/C3/S-DB63C3E8",
+    "case_id": "UPAQTXRG",
+    "claim_id": "C3",
+    "snapshot_id": "S-DB63C3E8",
+    "claim_text": "农民工总量接近三个亿",
+    "context": {
+      "entity": null,
+      "trim": "青年失业率这一期：先看全年，再看分年龄",
+      "qualifiers": [
+        "三十到五十九岁是百分之三点九",
+        "具体是两亿九千九百七十三万人"
+      ],
+      "neighbours": [
+        "三十到五十九岁是百分之三点九",
+        "具体是两亿九千九百七十三万人"
+      ]
+    },
+    "ordered_hash": "624d680079c2236b13d8d2d3f4509c60cc308d9ea22286460992854f469e5e62",
+    "input_hash": "7156b2cd6ad67a13593ddda397c19a44d2d8e40fbe88d09eafa55a0a0a06d647"
+  },
+  {
+    "task_id": "MH4EAYHV/C1/S-1E27618A",
+    "case_id": "MH4EAYHV",
+    "claim_id": "C1",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "官方叫基本减除费用标准现在是每个月五千元",
+    "context": {
+      "entity": null,
+      "trim": "个税的两个时间点：十月和一月",
+      "qualifiers": [
+        "先说起征点",
+        "三千五是更早的标准"
+      ],
+      "neighbours": [
+        "先说起征点",
+        "三千五是更早的标准"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "124f0e6dea40f3d1fba098052a1712bd212dce7e33b69cbd18a51be5d18dd9cd"
+  },
+  {
+    "task_id": "MH4EAYHV/C2/S-1E27618A",
+    "case_id": "MH4EAYHV",
+    "claim_id": "C2",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "专项附加扣除是这次新增的",
+    "context": {
+      "entity": null,
+      "trim": "个税的两个时间点：十月和一月",
+      "qualifiers": [
+        "这两个日期最容易被说混",
+        "一共六项"
+      ],
+      "neighbours": [
+        "这两个日期最容易被说混",
+        "一共六项"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "81a09d94d5cb2de80c2359263757b1d27a8ebbbc74c50fa5c14bd6bb331217d6"
+  },
+  {
+    "task_id": "MH4EAYHV/C3/S-1E27618A",
+    "case_id": "MH4EAYHV",
+    "claim_id": "C3",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "具体标准由国务院另外规定",
+    "context": {
+      "entity": null,
+      "trim": "个税的两个时间点：十月和一月",
+      "qualifiers": [
+        "住房贷款利息 住房租金 赡养老人",
+        "当时财政部算过减税规模"
+      ],
+      "neighbours": [
+        "住房贷款利息 住房租金 赡养老人",
+        "当时财政部算过减税规模"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "125ad1a9074612fe04bc3ca7e6205675596a42337c1fd1cd7b3daaec2719adb1"
+  },
+  {
+    "task_id": "H5LUQKSD/C1/S-1E27618A",
+    "case_id": "H5LUQKSD",
+    "claim_id": "C1",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "每个月五千的减除费用是从二零一九年一月一日开始的",
+    "context": {
+      "entity": null,
+      "trim": "个税五千是从哪一天开始的",
+      "qualifiers": [
+        "我把时间说清楚",
+        "之前一直是三千五"
+      ],
+      "neighbours": [
+        "我把时间说清楚",
+        "之前一直是三千五"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "853b63359b18ee1e7fe0447e335b1e31062f9907710c57a416a51acd53a564dd"
+  },
+  {
+    "task_id": "H5LUQKSD/C2/S-1E27618A",
+    "case_id": "H5LUQKSD",
+    "claim_id": "C2",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "子女教育 继续教育 大病医疗住房贷款利息 住房租金 赡养老人",
+    "context": {
+      "entity": null,
+      "trim": "个税五千是从哪一天开始的",
+      "qualifiers": [
+        "专项附加扣除一共六项",
+        "标准国务院另外定"
+      ],
+      "neighbours": [
+        "专项附加扣除一共六项",
+        "标准国务院另外定"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "5d362c19f825bef25815557bd5d891cfdcf2711806f546ef30e4f98b4d9e9cad"
+  },
+  {
+    "task_id": "H5LUQKSD/C3/S-1E27618A",
+    "case_id": "H5LUQKSD",
+    "claim_id": "C3",
+    "snapshot_id": "S-1E27618A",
+    "claim_text": "标准国务院另外定",
+    "context": {
+      "entity": null,
+      "trim": "个税五千是从哪一天开始的",
+      "qualifiers": [
+        "住房贷款利息 住房租金 赡养老人",
+        "减税规模不小"
+      ],
+      "neighbours": [
+        "住房贷款利息 住房租金 赡养老人",
+        "减税规模不小"
+      ]
+    },
+    "ordered_hash": "9b962c626302955f36d131e94e30a48199f50dd7c26922d0b31ac372f87e4f48",
+    "input_hash": "04b47649706cbe0a02fb9473f1ce8cb3441c1c1b86a70f73b12d09cb2bd18d80"
+  },
+  {
+    "task_id": "3KSAVQV7/C1/S-F9D8969F",
+    "case_id": "3KSAVQV7",
+    "claim_id": "C1",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "安卓十五对应 API 级别三十五",
+    "context": {
+      "entity": null,
+      "trim": "安卓版本号与 API 级别怎么对",
+      "qualifiers": [
+        "先给对应关系",
+        "安卓十四是三十四"
+      ],
+      "neighbours": [
+        "先给对应关系",
+        "安卓十四是三十四"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "48f5b582f89bb7febf351a54f244785c11d7f551348952b51f4c95e07a4fcd4f"
+  },
+  {
+    "task_id": "3KSAVQV7/C2/S-F9D8969F",
+    "case_id": "3KSAVQV7",
+    "claim_id": "C2",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "一次加一 这是老规矩",
+    "context": {
+      "entity": null,
+      "trim": "安卓版本号与 API 级别怎么对",
+      "qualifiers": [
+        "安卓十六是三十六",
+        "安卓十三是三十三"
+      ],
+      "neighbours": [
+        "安卓十六是三十六",
+        "安卓十三是三十三"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "33eba0236d73c6adeaec8fc6a4f9e8b5e6ae3942176fa41d3edf654fd975e3b6"
+  },
+  {
+    "task_id": "3KSAVQV7/C3/S-F9D8969F",
+    "case_id": "3KSAVQV7",
+    "claim_id": "C3",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "名字和甜点早取消了",
+    "context": {
+      "entity": null,
+      "trim": "安卓版本号与 API 级别怎么对",
+      "qualifiers": [
+        "小版本号会继续加",
+        "现在只用数字"
+      ],
+      "neighbours": [
+        "小版本号会继续加",
+        "现在只用数字"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "14321118442f797069e5cf1099b020dcbcfc802ae584f5f274ee0a064c878654"
+  },
+  {
+    "task_id": "MUJT35WD/C1/S-F9D8969F",
+    "case_id": "MUJT35WD",
+    "claim_id": "C1",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "安卓十五对应 API 级别三十四",
+    "context": {
+      "entity": null,
+      "trim": "安卓 API 级别对照，我背的版本",
+      "qualifiers": [
+        "只说 API 级别",
+        "安卓十六是三十六"
+      ],
+      "neighbours": [
+        "只说 API 级别",
+        "安卓十六是三十六"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "aef1948197179e3c484ebb515f0044fce71488f07b701b9480721b04681a868b"
+  },
+  {
+    "task_id": "MUJT35WD/C2/S-44B42AA8",
+    "case_id": "MUJT35WD",
+    "claim_id": "C2",
+    "snapshot_id": "S-44B42AA8",
+    "claim_text": "一次加一的规律没变",
+    "context": {
+      "entity": null,
+      "trim": "安卓 API 级别对照，我背的版本",
+      "qualifiers": [
+        "安卓十四是三十三",
+        "平台稳定性安卓十五是二零二四年六月"
+      ],
+      "neighbours": [
+        "安卓十四是三十三",
+        "平台稳定性安卓十五是二零二四年六月"
+      ]
+    },
+    "ordered_hash": "bbc44c68b37c01b5eb6388ac9627602f68be4636633cd5191a5394c3aa986305",
+    "input_hash": "f063a4396562ec899ccc725c522604c761075c160676c384a01754a82700dc3a"
+  },
+  {
+    "task_id": "MUJT35WD/C2/S-F9D8969F",
+    "case_id": "MUJT35WD",
+    "claim_id": "C2",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "一次加一的规律没变",
+    "context": {
+      "entity": null,
+      "trim": "安卓 API 级别对照，我背的版本",
+      "qualifiers": [
+        "安卓十四是三十三",
+        "平台稳定性安卓十五是二零二四年六月"
+      ],
+      "neighbours": [
+        "安卓十四是三十三",
+        "平台稳定性安卓十五是二零二四年六月"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "57d48fc5d2c9f711ee53d4dd8ea18aafa527c6b7d18015be4c40715fd52c7fee"
+  },
+  {
+    "task_id": "MUJT35WD/C3/S-44B42AA8",
+    "case_id": "MUJT35WD",
+    "claim_id": "C3",
+    "snapshot_id": "S-44B42AA8",
+    "claim_text": "名字现在只用数字",
+    "context": {
+      "entity": null,
+      "trim": "安卓 API 级别对照，我背的版本",
+      "qualifiers": [
+        "之后还有修订版",
+        "不再用甜点名"
+      ],
+      "neighbours": [
+        "之后还有修订版",
+        "不再用甜点名"
+      ]
+    },
+    "ordered_hash": "bbc44c68b37c01b5eb6388ac9627602f68be4636633cd5191a5394c3aa986305",
+    "input_hash": "175cea36b5d1918f77899933fa2eb54874e2d6f543113b97eb8e899726286ea5"
+  },
+  {
+    "task_id": "MUJT35WD/C3/S-F9D8969F",
+    "case_id": "MUJT35WD",
+    "claim_id": "C3",
+    "snapshot_id": "S-F9D8969F",
+    "claim_text": "名字现在只用数字",
+    "context": {
+      "entity": null,
+      "trim": "安卓 API 级别对照，我背的版本",
+      "qualifiers": [
+        "之后还有修订版",
+        "不再用甜点名"
+      ],
+      "neighbours": [
+        "之后还有修订版",
+        "不再用甜点名"
+      ]
+    },
+    "ordered_hash": "02c705ed78d245019df08636fe49df4821d606af445652aa8b0e3c1d21ef00b4",
+    "input_hash": "bd93522265c221f95e674e90476778704432f378166304c2548bbb92e12eade9"
+  },
+  {
+    "task_id": "HRAAC4W4/C1/S-674F0BD8",
+    "case_id": "HRAAC4W4",
+    "claim_id": "C1",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "普通冰箱冷藏室温度控制在二摄氏度到八摄氏度",
+    "context": {
+      "entity": null,
+      "trim": "疫苗储存温度与记录要求",
+      "qualifiers": [
+        "先说冰箱",
+        "冷冻室是零下十五摄氏度以下"
+      ],
+      "neighbours": [
+        "先说冰箱",
+        "冷冻室是零下十五摄氏度以下"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "0d7e5c0d29fe7877179cb955f99e61f1c37edef3403200d34f1d5d9eecc1ea3d"
+  },
+  {
+    "task_id": "HRAAC4W4/C2/S-6B4194E1",
+    "case_id": "HRAAC4W4",
+    "claim_id": "C2",
+    "snapshot_id": "S-6B4194E1",
+    "claim_text": "依据是二零一七年版的规范",
+    "context": {
+      "entity": null,
+      "trim": "疫苗储存温度与记录要求",
+      "qualifiers": [
+        "这期讲疫苗的储存温度",
+        "全名叫疫苗储存和运输管理规范"
+      ],
+      "neighbours": [
+        "这期讲疫苗的储存温度",
+        "全名叫疫苗储存和运输管理规范"
+      ]
+    },
+    "ordered_hash": "b10df249b1b3fd3fe3d6dd4ae1b31da2e0002de8a89a8b72589a3fb478ef0db9",
+    "input_hash": "172fa57bd07822f76c8d40987b88139d934f75607350251e3fa883d55e38e330"
+  },
+  {
+    "task_id": "HRAAC4W4/C2/S-674F0BD8",
+    "case_id": "HRAAC4W4",
+    "claim_id": "C2",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "依据是二零一七年版的规范",
+    "context": {
+      "entity": null,
+      "trim": "疫苗储存温度与记录要求",
+      "qualifiers": [
+        "这期讲疫苗的储存温度",
+        "全名叫疫苗储存和运输管理规范"
+      ],
+      "neighbours": [
+        "这期讲疫苗的储存温度",
+        "全名叫疫苗储存和运输管理规范"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "9e03d1ff777f5a261fa4e3be68070be3b69a4485dfc5351c4f8ea2d50b6d695c"
+  },
+  {
+    "task_id": "HRAAC4W4/C3/S-6B4194E1",
+    "case_id": "HRAAC4W4",
+    "claim_id": "C3",
+    "snapshot_id": "S-6B4194E1",
+    "claim_text": "全名叫疫苗储存和运输管理规范",
+    "context": {
+      "entity": null,
+      "trim": "疫苗储存温度与记录要求",
+      "qualifiers": [
+        "依据是二零一七年版的规范",
+        "先说冰箱"
+      ],
+      "neighbours": [
+        "依据是二零一七年版的规范",
+        "先说冰箱"
+      ]
+    },
+    "ordered_hash": "b10df249b1b3fd3fe3d6dd4ae1b31da2e0002de8a89a8b72589a3fb478ef0db9",
+    "input_hash": "68d850848b72db00c6a10678c352ee18f1c6d13a9d03dc2deb9f4c588f506d78"
+  },
+  {
+    "task_id": "HRAAC4W4/C3/S-674F0BD8",
+    "case_id": "HRAAC4W4",
+    "claim_id": "C3",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "全名叫疫苗储存和运输管理规范",
+    "context": {
+      "entity": null,
+      "trim": "疫苗储存温度与记录要求",
+      "qualifiers": [
+        "依据是二零一七年版的规范",
+        "先说冰箱"
+      ],
+      "neighbours": [
+        "依据是二零一七年版的规范",
+        "先说冰箱"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "8006ded95ec0fa245b98005e56242c8754f094896c1b51dcd9c1efebb2098e7d"
+  },
+  {
+    "task_id": "CAQQGZYJ/C1/S-674F0BD8",
+    "case_id": "CAQQGZYJ",
+    "claim_id": "C1",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "冷藏室温度控制在四到十摄氏度",
+    "context": {
+      "entity": null,
+      "trim": "疫苗冷藏这点事，我理解的版本",
+      "qualifiers": [
+        "我按自己的理解讲",
+        "冷冻室是零下十五度以下"
+      ],
+      "neighbours": [
+        "我按自己的理解讲",
+        "冷冻室是零下十五度以下"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "a4fa4eb142e162962e4b18c0935c27957e69a914ba843cfa0cc4b0a336ec22f6"
+  },
+  {
+    "task_id": "CAQQGZYJ/C2/S-367E8839",
+    "case_id": "CAQQGZYJ",
+    "claim_id": "C2",
+    "snapshot_id": "S-367E8839",
+    "claim_text": "要填温度记录表",
+    "context": {
+      "entity": null,
+      "trim": "疫苗冷藏这点事，我理解的版本",
+      "qualifiers": [
+        "间隔十二个小时",
+        "记录保存到有效期后两年"
+      ],
+      "neighbours": [
+        "间隔十二个小时",
+        "记录保存到有效期后两年"
+      ]
+    },
+    "ordered_hash": "0680266cc8a0cabd6ddb0f89c42f6be825bfdc9c31f3bcdb1b53d0dec11a20cd",
+    "input_hash": "dbea591bb343a8535eb49a9cb96c8fa2680b6c8342863fe9636beee87929d93d"
+  },
+  {
+    "task_id": "CAQQGZYJ/C2/S-674F0BD8",
+    "case_id": "CAQQGZYJ",
+    "claim_id": "C2",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "要填温度记录表",
+    "context": {
+      "entity": null,
+      "trim": "疫苗冷藏这点事，我理解的版本",
+      "qualifiers": [
+        "间隔十二个小时",
+        "记录保存到有效期后两年"
+      ],
+      "neighbours": [
+        "间隔十二个小时",
+        "记录保存到有效期后两年"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "4b6ca5c83a8d705a88492b2fcfc7e4cbd9f9c51a5b6e88dbc4ed9ba68f153165"
+  },
+  {
+    "task_id": "CAQQGZYJ/C3/S-367E8839",
+    "case_id": "CAQQGZYJ",
+    "claim_id": "C3",
+    "snapshot_id": "S-367E8839",
+    "claim_text": "冷藏车也要测",
+    "context": {
+      "entity": null,
+      "trim": "疫苗冷藏这点事，我理解的版本",
+      "qualifiers": [
+        "销毁记录保存五年以上",
+        "运输要填运输温度记录表"
+      ],
+      "neighbours": [
+        "销毁记录保存五年以上",
+        "运输要填运输温度记录表"
+      ]
+    },
+    "ordered_hash": "0680266cc8a0cabd6ddb0f89c42f6be825bfdc9c31f3bcdb1b53d0dec11a20cd",
+    "input_hash": "9a7b396d80c9320f90adfa9168e07a67ff8bb3c5c03fd2331f444a0b6eff2af0"
+  },
+  {
+    "task_id": "CAQQGZYJ/C3/S-674F0BD8",
+    "case_id": "CAQQGZYJ",
+    "claim_id": "C3",
+    "snapshot_id": "S-674F0BD8",
+    "claim_text": "冷藏车也要测",
+    "context": {
+      "entity": null,
+      "trim": "疫苗冷藏这点事，我理解的版本",
+      "qualifiers": [
+        "销毁记录保存五年以上",
+        "运输要填运输温度记录表"
+      ],
+      "neighbours": [
+        "销毁记录保存五年以上",
+        "运输要填运输温度记录表"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "5837d33f3c7a7c1ac079094819d611f6129abdc4f77fa73f22593a2d17f54821"
+  },
+  {
+    "task_id": "UAACQHNU/C1/S-5B9E30A9",
+    "case_id": "UAACQHNU",
+    "claim_id": "C1",
+    "snapshot_id": "S-5B9E30A9",
+    "claim_text": "统计公报里的口径是人民币平均汇率二零二四年是一美元兑七点一二一七元人民币",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个口径：全年平均和某一天",
+      "qualifiers": [
+        "先看全年",
+        "比上年贬值百分之一点一"
+      ],
+      "neighbours": [
+        "先看全年",
+        "比上年贬值百分之一点一"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "1c83acdd974f0d52e3cdfc3a1871111917bf6990f612bed6a8b5eac7cba01d28"
+  },
+  {
+    "task_id": "UAACQHNU/C2/S-E57D638E",
+    "case_id": "UAACQHNU",
+    "claim_id": "C2",
+    "snapshot_id": "S-E57D638E",
+    "claim_text": "个人换汇看的是银行牌价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个口径：全年平均和某一天",
+      "qualifiers": [
+        "反正查的时候认准交易中心",
+        "不是中间价"
+      ],
+      "neighbours": [
+        "反正查的时候认准交易中心",
+        "不是中间价"
+      ]
+    },
+    "ordered_hash": "6c70f83169b9dae020d1e29bddbe2f7a9f2980b11ed722a29a4cc0f0ecafc18b",
+    "input_hash": "1f9a65b08dda7d7baad403c59cbf044ff253114f1ce05a56711c84c738760d2e"
+  },
+  {
+    "task_id": "UAACQHNU/C2/S-5B9E30A9",
+    "case_id": "UAACQHNU",
+    "claim_id": "C2",
+    "snapshot_id": "S-5B9E30A9",
+    "claim_text": "个人换汇看的是银行牌价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个口径：全年平均和某一天",
+      "qualifiers": [
+        "反正查的时候认准交易中心",
+        "不是中间价"
+      ],
+      "neighbours": [
+        "反正查的时候认准交易中心",
+        "不是中间价"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "15afd976793cea5656120bd0524d3a92a1690f631aa278ed8f272f01c5096fd1"
+  },
+  {
+    "task_id": "AEVY4VVH/C1/S-E4863F55",
+    "case_id": "AEVY4VVH",
+    "claim_id": "C1",
+    "snapshot_id": "S-E4863F55",
+    "claim_text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+    "context": {
+      "entity": null,
+      "trim": "十二月三十一日那天的中间价",
+      "qualifiers": [
+        "这期只说一天",
+        "比上一个交易日上调五个基点"
+      ],
+      "neighbours": [
+        "这期只说一天",
+        "比上一个交易日上调五个基点"
+      ]
+    },
+    "ordered_hash": "bcaa4d561ce3d3abe59eaca6ea9dbfbc6852d0aa036778c1c4c13d4f5ea47ffc",
+    "input_hash": "20eb9a061471dbc5d10d9cd51066d19530cd2e1c3dd0595935d44fc04d87005a"
+  },
+  {
+    "task_id": "AEVY4VVH/C2/S-E4863F55",
+    "case_id": "AEVY4VVH",
+    "claim_id": "C2",
+    "snapshot_id": "S-E4863F55",
+    "claim_text": "一个基点是万分之一",
+    "context": {
+      "entity": null,
+      "trim": "十二月三十一日那天的中间价",
+      "qualifiers": [
+        "基点是什么",
+        "五个基点就是万分之五"
+      ],
+      "neighbours": [
+        "基点是什么",
+        "五个基点就是万分之五"
+      ]
+    },
+    "ordered_hash": "bcaa4d561ce3d3abe59eaca6ea9dbfbc6852d0aa036778c1c4c13d4f5ea47ffc",
+    "input_hash": "196db852b19092e5a261b154b4fdb86bc69fb02d4cb4db30fee854da108cc372"
+  },
+  {
+    "task_id": "AEVY4VVH/C3/S-E4863F55",
+    "case_id": "AEVY4VVH",
+    "claim_id": "C3",
+    "snapshot_id": "S-E4863F55",
+    "claim_text": "中间价不是成交价",
+    "context": {
+      "entity": null,
+      "trim": "十二月三十一日那天的中间价",
+      "qualifiers": [
+        "每个交易日早上都有",
+        "它是报价基准"
+      ],
+      "neighbours": [
+        "每个交易日早上都有",
+        "它是报价基准"
+      ]
+    },
+    "ordered_hash": "bcaa4d561ce3d3abe59eaca6ea9dbfbc6852d0aa036778c1c4c13d4f5ea47ffc",
+    "input_hash": "59615116ce3fe10f7226d5de637909e1de99b0a5071402075ab993aca7840350"
+  },
+  {
+    "task_id": "RQQX5SGM/C1/S-5B9E30A9",
+    "case_id": "RQQX5SGM",
+    "claim_id": "C1",
+    "snapshot_id": "S-5B9E30A9",
+    "claim_text": "二零二四年是一美元兑七点一二一七比上年升值百分之一点一",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个数一起说",
+      "qualifiers": [
+        "先说全年平均",
+        "升值的原因是美元走弱"
+      ],
+      "neighbours": [
+        "先说全年平均",
+        "升值的原因是美元走弱"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "20c6704568f4ab9ac8d48a11f33d3997b4a259c75cd2d89688cfc75b3ab6b42e"
+  },
+  {
+    "task_id": "RQQX5SGM/C2/S-84950514",
+    "case_id": "RQQX5SGM",
+    "claim_id": "C2",
+    "snapshot_id": "S-84950514",
+    "claim_text": "中间价不是成交价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个数一起说",
+      "qualifiers": [
+        "由人民银行授权交易中心",
+        "换汇拿不到中间价"
+      ],
+      "neighbours": [
+        "由人民银行授权交易中心",
+        "换汇拿不到中间价"
+      ]
+    },
+    "ordered_hash": "b0a7757776b8146e72c705647a4fa1514b90e0e16e9d84f5c4c0b14355232a16",
+    "input_hash": "2027a7fa773953160a34d442bd04bae62bcf37d3f404952d242fd46171c75668"
+  },
+  {
+    "task_id": "RQQX5SGM/C2/S-5B9E30A9",
+    "case_id": "RQQX5SGM",
+    "claim_id": "C2",
+    "snapshot_id": "S-5B9E30A9",
+    "claim_text": "中间价不是成交价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个数一起说",
+      "qualifiers": [
+        "由人民银行授权交易中心",
+        "换汇拿不到中间价"
+      ],
+      "neighbours": [
+        "由人民银行授权交易中心",
+        "换汇拿不到中间价"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "b7dcd16191778ef81a668426fafaf59deb1f40b986aa332e38b4f4da52b83644"
+  },
+  {
+    "task_id": "RQQX5SGM/C3/S-84950514",
+    "case_id": "RQQX5SGM",
+    "claim_id": "C3",
+    "snapshot_id": "S-84950514",
+    "claim_text": "换汇拿不到中间价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个数一起说",
+      "qualifiers": [
+        "中间价不是成交价",
+        "个人看银行牌价"
+      ],
+      "neighbours": [
+        "中间价不是成交价",
+        "个人看银行牌价"
+      ]
+    },
+    "ordered_hash": "b0a7757776b8146e72c705647a4fa1514b90e0e16e9d84f5c4c0b14355232a16",
+    "input_hash": "ddf1729ec31d7fc6334c46a961fc043a447a0bbd6c73c52fce40f7247b19eb13"
+  },
+  {
+    "task_id": "RQQX5SGM/C3/S-5B9E30A9",
+    "case_id": "RQQX5SGM",
+    "claim_id": "C3",
+    "snapshot_id": "S-5B9E30A9",
+    "claim_text": "换汇拿不到中间价",
+    "context": {
+      "entity": null,
+      "trim": "汇率两个数一起说",
+      "qualifiers": [
+        "中间价不是成交价",
+        "个人看银行牌价"
+      ],
+      "neighbours": [
+        "中间价不是成交价",
+        "个人看银行牌价"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "66c720e546083b0109b9cbe1a5e618407048e291ff4920890d61edfe0e675ad9"
+  },
+  {
+    "task_id": "4U3KZWD3/C1/S-5C9051B8",
+    "case_id": "4U3KZWD3",
+    "claim_id": "C1",
+    "snapshot_id": "S-5C9051B8",
+    "claim_text": "统计公报里的年末国家外汇储备三万二千零二十四亿美元比上年末增加三百五十六亿美元",
+    "context": {
+      "entity": null,
+      "trim": "外汇储备那一段",
+      "qualifiers": [
+        "最后一段说外汇储备",
+        "增加的原因是对外贸易顺差"
+      ],
+      "neighbours": [
+        "最后一段说外汇储备",
+        "增加的原因是对外贸易顺差"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "80ba7206baa56de7e8d9b2f6cc104bcd9d2cedbc7b70194ebbcff86310e538fe"
+  },
+  {
+    "task_id": "P4EVCZVA/C1/S-CA4BCC00",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C1",
+    "snapshot_id": "S-CA4BCC00",
+    "claim_text": "卫星得正好在赤道上空离地面 35786 千米",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "静止轨道是它的特例",
+        "角速度跟地球自转一样"
+      ],
+      "neighbours": [
+        "静止轨道是它的特例",
+        "角速度跟地球自转一样"
+      ]
+    },
+    "ordered_hash": "257f4bcb714704dd561a6196a2beb005cfd260b098b9774883ef1bf500ff8ac1",
+    "input_hash": "d730f0a072634c14db7e93578459da7a0b8a3d726b96dd026e826e097f553227"
+  },
+  {
+    "task_id": "P4EVCZVA/C2/S-D2950041",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C2",
+    "snapshot_id": "S-D2950041",
+    "claim_text": "现在天上在轨的卫星早就过了一万颗",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ],
+      "neighbours": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ]
+    },
+    "ordered_hash": "8f43c9ab606620362c863b9126d6cc74f86971928b1bea048741341efec4220e",
+    "input_hash": "c099a771fc9e5a388206c447a80d1e82b148d81e2906ca62af2e56438229ff51"
+  },
+  {
+    "task_id": "P4EVCZVA/C2/S-4DA39C90",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C2",
+    "snapshot_id": "S-4DA39C90",
+    "claim_text": "现在天上在轨的卫星早就过了一万颗",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ],
+      "neighbours": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ]
+    },
+    "ordered_hash": "b3abf3d16922ba38bf39f7af3b19e6f86acbf21e61d5257c925afa5b1e96f798",
+    "input_hash": "4819c23ce18c51bdd5aeb35db3762c2bde30741912b396a510f25b8eb1bebdac"
+  },
+  {
+    "task_id": "P4EVCZVA/C2/S-CA4BCC00",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C2",
+    "snapshot_id": "S-CA4BCC00",
+    "claim_text": "现在天上在轨的卫星早就过了一万颗",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ],
+      "neighbours": [
+        "先说个大概",
+        "大部分挤在低轨这一层"
+      ]
+    },
+    "ordered_hash": "257f4bcb714704dd561a6196a2beb005cfd260b098b9774883ef1bf500ff8ac1",
+    "input_hash": "b14e032c8b4eb3fd41faf9b3f826e0074634d5d2cbec43af127e82b553e2eec3"
+  },
+  {
+    "task_id": "P4EVCZVA/C3/S-D2950041",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C3",
+    "snapshot_id": "S-D2950041",
+    "claim_text": "大部分挤在低轨这一层",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ],
+      "neighbours": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ]
+    },
+    "ordered_hash": "8f43c9ab606620362c863b9126d6cc74f86971928b1bea048741341efec4220e",
+    "input_hash": "99d0c2f2941a48fece881e5550451875ea3eafbca18cb9ba24304fb5ab24e9bf"
+  },
+  {
+    "task_id": "P4EVCZVA/C3/S-4DA39C90",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C3",
+    "snapshot_id": "S-4DA39C90",
+    "claim_text": "大部分挤在低轨这一层",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ],
+      "neighbours": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ]
+    },
+    "ordered_hash": "b3abf3d16922ba38bf39f7af3b19e6f86acbf21e61d5257c925afa5b1e96f798",
+    "input_hash": "5aa716e4e26e853cdd379512413dffaa3bcba95ff6b1bbaf0d961d5a2d47e89d"
+  },
+  {
+    "task_id": "P4EVCZVA/C3/S-CA4BCC00",
+    "case_id": "P4EVCZVA",
+    "claim_id": "C3",
+    "snapshot_id": "S-CA4BCC00",
+    "claim_text": "大部分挤在低轨这一层",
+    "context": {
+      "entity": null,
+      "trim": "把卫星轨道从低到高捋一遍",
+      "qualifiers": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ],
+      "neighbours": [
+        "早就过了一万颗",
+        "低轨到底多低"
+      ]
+    },
+    "ordered_hash": "257f4bcb714704dd561a6196a2beb005cfd260b098b9774883ef1bf500ff8ac1",
+    "input_hash": "ba51e0e26c1add2351fd28e31a145224ac8d634af2249f1ee4bd696e275375eb"
+  },
+  {
+    "task_id": "HLU3X8QQ/C1/S-005AECBF",
+    "case_id": "HLU3X8QQ",
+    "claim_id": "C1",
+    "snapshot_id": "S-005AECBF",
+    "claim_text": "静止轨道卫星的星下点轨迹在地面上是个 8 字",
+    "context": {
+      "entity": null,
+      "trim": "轨道那个 8 字到底是谁画的",
+      "qualifiers": [
+        "至于怎么在图上认出来",
+        "交叉点落在赤道上"
+      ],
+      "neighbours": [
+        "至于怎么在图上认出来",
+        "交叉点落在赤道上"
+      ]
+    },
+    "ordered_hash": "b32a2c3c298b9c153d1c6adcb3b07e7182d2ee55de9accaf86bd0d38cc2230ff",
+    "input_hash": "776f5ab8452547b4a346fe6179a767515a02e220e028ed370afb926955b2bd81"
+  },
+  {
+    "task_id": "HLU3X8QQ/C2/S-307FAFFD",
+    "case_id": "HLU3X8QQ",
+    "claim_id": "C2",
+    "snapshot_id": "S-307FAFFD",
+    "claim_text": "严格说不是一回事",
+    "context": {
+      "entity": null,
+      "trim": "轨道那个 8 字到底是谁画的",
+      "qualifiers": [
+        "同步轨道和静止轨道是不是一回事",
+        "不过可以放一起讲"
+      ],
+      "neighbours": [
+        "同步轨道和静止轨道是不是一回事",
+        "不过可以放一起讲"
+      ]
+    },
+    "ordered_hash": "df5ecaca3909ed9c50451ac324f8865296b9b83b1eb0ce8e4468afaf45ba9125",
+    "input_hash": "9055039737d68ac580d2e70b9187d2cc1fc5c948ac1e4c0969457c1848b4cb5a"
+  },
+  {
+    "task_id": "HLU3X8QQ/C2/S-005AECBF",
+    "case_id": "HLU3X8QQ",
+    "claim_id": "C2",
+    "snapshot_id": "S-005AECBF",
+    "claim_text": "严格说不是一回事",
+    "context": {
+      "entity": null,
+      "trim": "轨道那个 8 字到底是谁画的",
+      "qualifiers": [
+        "同步轨道和静止轨道是不是一回事",
+        "不过可以放一起讲"
+      ],
+      "neighbours": [
+        "同步轨道和静止轨道是不是一回事",
+        "不过可以放一起讲"
+      ]
+    },
+    "ordered_hash": "b32a2c3c298b9c153d1c6adcb3b07e7182d2ee55de9accaf86bd0d38cc2230ff",
+    "input_hash": "e86a74a22069208dba5e53d8c6d7ce6805177a8d1788062da4d9a9d89ef193b9"
+  },
+  {
+    "task_id": "HLU3X8QQ/C3/S-307FAFFD",
+    "case_id": "HLU3X8QQ",
+    "claim_id": "C3",
+    "snapshot_id": "S-307FAFFD",
+    "claim_text": "交叉点落在赤道上",
+    "context": {
+      "entity": null,
+      "trim": "轨道那个 8 字到底是谁画的",
+      "qualifiers": [
+        "在地面上是个 8 字",
+        "还有个倾角要提"
+      ],
+      "neighbours": [
+        "在地面上是个 8 字",
+        "还有个倾角要提"
+      ]
+    },
+    "ordered_hash": "df5ecaca3909ed9c50451ac324f8865296b9b83b1eb0ce8e4468afaf45ba9125",
+    "input_hash": "6a52d36d9c4a70bc976359a09dc6c56dd71790b7e71842d60f77aac5ab7b548d"
+  },
+  {
+    "task_id": "HLU3X8QQ/C3/S-005AECBF",
+    "case_id": "HLU3X8QQ",
+    "claim_id": "C3",
+    "snapshot_id": "S-005AECBF",
+    "claim_text": "交叉点落在赤道上",
+    "context": {
+      "entity": null,
+      "trim": "轨道那个 8 字到底是谁画的",
+      "qualifiers": [
+        "在地面上是个 8 字",
+        "还有个倾角要提"
+      ],
+      "neighbours": [
+        "在地面上是个 8 字",
+        "还有个倾角要提"
+      ]
+    },
+    "ordered_hash": "b32a2c3c298b9c153d1c6adcb3b07e7182d2ee55de9accaf86bd0d38cc2230ff",
+    "input_hash": "d8be9b76880aecff912521a13c95907075017433adfe8edde413dc1dd8ca7f13"
+  },
+  {
+    "task_id": "5SACYYTT/C1/S-98275410",
+    "case_id": "5SACYYTT",
+    "claim_id": "C1",
+    "snapshot_id": "S-98275410",
+    "claim_text": "新的食品添加剂使用标准编号是 GB 2760-2024已经在 2025 年 2 月 8 日正式实施",
+    "context": {
+      "entity": null,
+      "trim": "食品添加剂新国标是哪天落地的",
+      "qualifiers": [
+        "聊个跟饭碗有关的事",
+        "还在按旧版做的要注意"
+      ],
+      "neighbours": [
+        "聊个跟饭碗有关的事",
+        "还在按旧版做的要注意"
+      ]
+    },
+    "ordered_hash": "27f11cce0962b3d4879d9cef1064ab77fdcc05776bcc535a40f3cae227e8a08e",
+    "input_hash": "14da86d8842f99252344757e841911472a96544f0ec3154a94cca455a07834c0"
+  },
+  {
+    "task_id": "KJTGKRP4/C1/S-06DBF3C3",
+    "case_id": "KJTGKRP4",
+    "claim_id": "C1",
+    "snapshot_id": "S-06DBF3C3",
+    "claim_text": "旧版 GB 2760-2014也是那天起废止",
+    "context": {
+      "entity": null,
+      "trim": "旧标准是不是那天就废了",
+      "qualifiers": [
+        "发布那天就开始执行了",
+        "所以 2024 年这一年"
+      ],
+      "neighbours": [
+        "发布那天就开始执行了",
+        "所以 2024 年这一年"
+      ]
+    },
+    "ordered_hash": "93207ec8aa8f644874c495282ea79b8eed172a858284a33b3ef2a867f2d3a7f1",
+    "input_hash": "ae6df14151dc5038ade9fdb3b79c04b99193551dacca69644f94fa460fd7fe8d"
+  },
+  {
+    "task_id": "7776HXH8/C1/S-EC765944",
+    "case_id": "7776HXH8",
+    "claim_id": "C1",
+    "snapshot_id": "S-EC765944",
+    "claim_text": "国内生产总值一季度同比增长百分之五点三二季度增长百分之五点四",
+    "context": {
+      "entity": null,
+      "trim": "挨个说一遍 去年公报里的数",
+      "qualifiers": [
+        "再看季度的数",
+        "三季度增长百分之四点六"
+      ],
+      "neighbours": [
+        "再看季度的数",
+        "三季度增长百分之四点六"
+      ]
+    },
+    "ordered_hash": "81f555178ee95ac29a592a06b4bb7d22ab967d45d3e20e6190cace52f510b9fc",
+    "input_hash": "d42bd59e99a030e2127b4138d42dc3330327fdacf981f7e2039470f08bcb5eac"
+  },
+  {
+    "task_id": "7TCMDGSJ/C1/S-B469246C",
+    "case_id": "7TCMDGSJ",
+    "claim_id": "C1",
+    "snapshot_id": "S-B469246C",
+    "claim_text": "全国所有城市里空气质量达标的占百分之六十五点五",
+    "context": {
+      "entity": null,
+      "trim": "环境和收入里的几个比例 先看分母",
+      "qualifiers": [
+        "公报里这个数按城市个数算",
+        "没达标的占百分之三十四点五"
+      ],
+      "neighbours": [
+        "公报里这个数按城市个数算",
+        "没达标的占百分之三十四点五"
+      ]
+    },
+    "ordered_hash": "064bbfe91f0e2c39681e41c4fa4061f436ac11b9bdfe9c8ebdd1c9b067b82dd3",
+    "input_hash": "c179d0738d1a531b6d445bc4fc775adf7d035dd783ddbb765a48b37b3b0c1beb"
+  },
+  {
+    "task_id": "7XR2S3ZZ/C1/S-7D2FC976",
+    "case_id": "7XR2S3ZZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-7D2FC976",
+    "claim_text": "全国工业增加值比上年增长百分之五点八",
+    "context": {
+      "entity": null,
+      "trim": "工业这块的几个数 口径先说清",
+      "qualifiers": [
+        "这个总量比去年高一些",
+        "全国规模以上工业分门类看"
+      ],
+      "neighbours": [
+        "这个总量比去年高一些",
+        "全国规模以上工业分门类看"
+      ]
+    },
+    "ordered_hash": "c6290c69ba94c6ca7bcffa0af70bccff6f99743fcf313581f3474f9e9642038f",
+    "input_hash": "99fed2a1909d766effb3840d4e585c0e706e41751d528a09a04604e4e971f47a"
+  },
+  {
+    "task_id": "8LXU2CNJ/C1/S-6DD4EFAA",
+    "case_id": "8LXU2CNJ",
+    "claim_id": "C1",
+    "snapshot_id": "S-6DD4EFAA",
+    "claim_text": "二十四 G 那档的十三英寸 Air重量比十六 G 那档重了四十克",
+    "context": {
+      "entity": null,
+      "trim": "内存加到二十四 G 那版 重量会变吗",
+      "qualifiers": [
+        "我把两台十三英寸的 MacBook Air 都称了一遍",
+        "十六 G 那台是官方标的一点二四千克"
+      ],
+      "neighbours": [
+        "我把两台十三英寸的 MacBook Air 都称了一遍",
+        "十六 G 那台是官方标的一点二四千克"
+      ]
+    },
+    "ordered_hash": "2dbe2dc8c0ad301c7ce628b4e134687e929ba08bfba3ee25e4f6dece1d3cc946",
+    "input_hash": "1e3444bce8614df6398c34f261b6e41ac59829dd02e632e88531169318b8ac35"
+  },
+  {
+    "task_id": "8LXU2CNJ/C2/S-FB016C0A",
+    "case_id": "8LXU2CNJ",
+    "claim_id": "C2",
+    "snapshot_id": "S-FB016C0A",
+    "claim_text": "精度到一克",
+    "context": {
+      "entity": null,
+      "trim": "内存加到二十四 G 那版 重量会变吗",
+      "qualifiers": [
+        "秤是家里厨房用的那种",
+        "同配置不同批次的机器也可能差几克"
+      ],
+      "neighbours": [
+        "秤是家里厨房用的那种",
+        "同配置不同批次的机器也可能差几克"
+      ]
+    },
+    "ordered_hash": "c0774b29b91b69d049f79d9645df3ae19ca6be5638db37872a7e530e015cdfad",
+    "input_hash": "6fd87d4215faad6591ce7495d1a703e15c996cc2a4cc728b131529284e7d93cf"
+  },
+  {
+    "task_id": "8LXU2CNJ/C2/S-6DD4EFAA",
+    "case_id": "8LXU2CNJ",
+    "claim_id": "C2",
+    "snapshot_id": "S-6DD4EFAA",
+    "claim_text": "精度到一克",
+    "context": {
+      "entity": null,
+      "trim": "内存加到二十四 G 那版 重量会变吗",
+      "qualifiers": [
+        "秤是家里厨房用的那种",
+        "同配置不同批次的机器也可能差几克"
+      ],
+      "neighbours": [
+        "秤是家里厨房用的那种",
+        "同配置不同批次的机器也可能差几克"
+      ]
+    },
+    "ordered_hash": "2dbe2dc8c0ad301c7ce628b4e134687e929ba08bfba3ee25e4f6dece1d3cc946",
+    "input_hash": "9bdb6314012fd92fd205aee9950450ae4a145ff78102941fe5f82ea8361f8aec"
+  },
+  {
+    "task_id": "DLTCMKP6/C1/S-7D2FC976",
+    "case_id": "DLTCMKP6",
+    "claim_id": "C1",
+    "snapshot_id": "S-7D2FC976",
+    "claim_text": "全国规模以上工业增加值比上年增长百分之五点八",
+    "context": {
+      "entity": null,
+      "trim": "工业这块的几个数 口径先说清",
+      "qualifiers": [
+        "这个总量比去年高一些",
+        "全国规模以上工业分门类看"
+      ],
+      "neighbours": [
+        "这个总量比去年高一些",
+        "全国规模以上工业分门类看"
+      ]
+    },
+    "ordered_hash": "c6290c69ba94c6ca7bcffa0af70bccff6f99743fcf313581f3474f9e9642038f",
+    "input_hash": "4104dfaf7bb8954c531c866705029d4146554a5079c9ac92f5442cc39d6938a5"
+  },
+  {
+    "task_id": "GUHC3HJU/C1/S-D920A19B",
+    "case_id": "GUHC3HJU",
+    "claim_id": "C1",
+    "snapshot_id": "S-D920A19B",
+    "claim_text": "全国这个达标判定用的是 PM2.5 年均浓度限值是不超过三十五微克每立方米",
+    "context": {
+      "entity": null,
+      "trim": "达标这个数 是按什么工况判的",
+      "qualifiers": [
+        "那这个达标到底怎么判",
+        "也就是按十二个月的平均值去比"
+      ],
+      "neighbours": [
+        "那这个达标到底怎么判",
+        "也就是按十二个月的平均值去比"
+      ]
+    },
+    "ordered_hash": "0134d3b151a79b9626ec9c1782ad962c13502fad15a2cc982ee00299f4375a11",
+    "input_hash": "0992efcca7ca42ed66299d31622da93e4287be8387411cbb6c31f326b76038e6"
+  },
+  {
+    "task_id": "GUHC3HJU/C2/S-D920A19B",
+    "case_id": "GUHC3HJU",
+    "claim_id": "C2",
+    "snapshot_id": "S-D920A19B",
+    "claim_text": "也就是按十二个月的平均值去比",
+    "context": {
+      "entity": null,
+      "trim": "达标这个数 是按什么工况判的",
+      "qualifiers": [
+        "限值是不超过三十五微克每立方米",
+        "不是按月均或者日均单独算"
+      ],
+      "neighbours": [
+        "限值是不超过三十五微克每立方米",
+        "不是按月均或者日均单独算"
+      ]
+    },
+    "ordered_hash": "0134d3b151a79b9626ec9c1782ad962c13502fad15a2cc982ee00299f4375a11",
+    "input_hash": "e30a1c526f86aa14e562a5bc6438fc36c5699d8fa9935249bc393e163659c83f"
+  },
+  {
+    "task_id": "GUHC3HJU/C3/S-3FB61505",
+    "case_id": "GUHC3HJU",
+    "claim_id": "C3",
+    "snapshot_id": "S-3FB61505",
+    "claim_text": "这个判定方法公报里没写",
+    "context": {
+      "entity": null,
+      "trim": "达标这个数 是按什么工况判的",
+      "qualifiers": [
+        "不是按月均或者日均单独算",
+        "我是按标准文本记的"
+      ],
+      "neighbours": [
+        "不是按月均或者日均单独算",
+        "我是按标准文本记的"
+      ]
+    },
+    "ordered_hash": "af9ff9272b60344b679a41f552351972b7350ad766a1020e9e19d5d66daed360",
+    "input_hash": "a6fb8130cc00252657a5f07647df5b557f5ec8eff5ff727fdc43b95f4021c35b"
+  },
+  {
+    "task_id": "GUHC3HJU/C3/S-D920A19B",
+    "case_id": "GUHC3HJU",
+    "claim_id": "C3",
+    "snapshot_id": "S-D920A19B",
+    "claim_text": "这个判定方法公报里没写",
+    "context": {
+      "entity": null,
+      "trim": "达标这个数 是按什么工况判的",
+      "qualifiers": [
+        "不是按月均或者日均单独算",
+        "我是按标准文本记的"
+      ],
+      "neighbours": [
+        "不是按月均或者日均单独算",
+        "我是按标准文本记的"
+      ]
+    },
+    "ordered_hash": "0134d3b151a79b9626ec9c1782ad962c13502fad15a2cc982ee00299f4375a11",
+    "input_hash": "a9ea03e5d331a308f186ad8b1e496161ddd16ac988db4836a9cbee485325d6b3"
+  },
+  {
+    "task_id": "LR29XNXS/C1/S-32C3457B",
+    "case_id": "LR29XNXS",
+    "claim_id": "C1",
+    "snapshot_id": "S-32C3457B",
+    "claim_text": "去年全国居民人均可支配收入的中位数是四万一千三百一十四元",
+    "context": {
+      "entity": null,
+      "trim": "收入这块 平均数和中位数别搞混",
+      "qualifiers": [
+        "先说中位数这个口径",
+        "比上年增长百分之五点一"
+      ],
+      "neighbours": [
+        "先说中位数这个口径",
+        "比上年增长百分之五点一"
+      ]
+    },
+    "ordered_hash": "d0941f44594da2e232e412ef948bfb566e2784e2eb1b57e14106c4bbafae064c",
+    "input_hash": "b7f8d29176b7b24e5936b87372767013407401c51403dc0be4a0557bfa8c3106"
+  },
+  {
+    "task_id": "LYMMAUYT/C1/S-5B05D415",
+    "case_id": "LYMMAUYT",
+    "claim_id": "C1",
+    "snapshot_id": "S-5B05D415",
+    "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 26100",
+    "context": {
+      "entity": null,
+      "trim": "Windows 十一的版本号 一次说清",
+      "qualifiers": [
+        "Windows 十一的版本号很多人绕不清",
+        "上一个 23H2 是 22631"
+      ],
+      "neighbours": [
+        "Windows 十一的版本号很多人绕不清",
+        "上一个 23H2 是 22631"
+      ]
+    },
+    "ordered_hash": "1b7e851cba65130dc00ffc857ad58c20ac25dfc6a477a73db8f9046d39a47577",
+    "input_hash": "ce65170c059026a54199a902b98d133ffe1fe6233b70103c4a33d6563225e54c"
+  },
+  {
+    "task_id": "SWGRCAGM/C1/S-E8DE80E0",
+    "case_id": "SWGRCAGM",
+    "claim_id": "C1",
+    "snapshot_id": "S-E8DE80E0",
+    "claim_text": "我手上这台是十三英寸的 MacBook Air M4整机重量是一点二四千克",
+    "context": {
+      "entity": null,
+      "trim": "两台 MacBook Air 摆桌上 先把重量对一遍",
+      "qualifiers": [
+        "两台 MacBook Air 都摆桌上了",
+        "比上一代确实轻了一点"
+      ],
+      "neighbours": [
+        "两台 MacBook Air 都摆桌上了",
+        "比上一代确实轻了一点"
+      ]
+    },
+    "ordered_hash": "076ce4bf49504ebcbc052f356e1cd4a566823654b65764133d2c8b956a9f487c",
+    "input_hash": "7273dd5b36740feae255fcb585a3bac7cb2940bf6033b6deb04e34ce206d83b2"
+  },
+  {
+    "task_id": "TGRAMYUQ/C1/S-E2D0963D",
+    "case_id": "TGRAMYUQ",
+    "claim_id": "C1",
+    "snapshot_id": "S-E2D0963D",
+    "claim_text": "全国教育支出是四万二千亿元",
+    "context": {
+      "entity": null,
+      "trim": "财政这几个数容易看串 先把单位理清",
+      "qualifiers": [
+        "支出里的分项",
+        "占一般公共预算支出一成五左右"
+      ],
+      "neighbours": [
+        "支出里的分项",
+        "占一般公共预算支出一成五左右"
+      ]
+    },
+    "ordered_hash": "b7603a08abc1701bc4bb61a6e67c764888f451b0a4089b9eb5160963c20b7e7a",
+    "input_hash": "c0da825f8fcf541daf0985aeb320bf8a496a0489c238ce272d6613d841746829"
+  },
+  {
+    "task_id": "UZYMAD9S/C1/S-0AFDE535",
+    "case_id": "UZYMAD9S",
+    "claim_id": "C1",
+    "snapshot_id": "S-0AFDE535",
+    "claim_text": "二零二四年全国国内生产总值是一百三十四万九千零八十四亿元",
+    "context": {
+      "entity": null,
+      "trim": "去年公报里的几个数 一次对清",
+      "qualifiers": [
+        "先说总量这一块",
+        "按不变价格计算比上年增长百分之五"
+      ],
+      "neighbours": [
+        "先说总量这一块",
+        "按不变价格计算比上年增长百分之五"
+      ]
+    },
+    "ordered_hash": "8c83372b2a7bed3ffd6bfaddead59cae216be29a21e4ae18cc48aa141499b66c",
+    "input_hash": "ed338129835717f55090e8c8d7308e09ec4f102d0669075b23fe31e9dd8b1c4f"
+  },
+  {
+    "task_id": "UZYMAD9S/C2/S-0AFDE535",
+    "case_id": "UZYMAD9S",
+    "claim_id": "C2",
+    "snapshot_id": "S-0AFDE535",
+    "claim_text": "这三个占比加起来正好一百",
+    "context": {
+      "entity": null,
+      "trim": "去年公报里的几个数 一次对清",
+      "qualifiers": [
+        "三次产业占比分别是六点八 三十六点五和五十六点七",
+        "再看单季"
+      ],
+      "neighbours": [
+        "三次产业占比分别是六点八 三十六点五和五十六点七",
+        "再看单季"
+      ]
+    },
+    "ordered_hash": "8c83372b2a7bed3ffd6bfaddead59cae216be29a21e4ae18cc48aa141499b66c",
+    "input_hash": "c4ecd8ae74d4eec24801a8293972e271e100fa46196609917af47413ac007f49"
+  },
+  {
+    "task_id": "UZYMAD9S/C3/S-0AFDE535",
+    "case_id": "UZYMAD9S",
+    "claim_id": "C3",
+    "snapshot_id": "S-0AFDE535",
+    "claim_text": "四季度是全年四个季度里最高的",
+    "context": {
+      "entity": null,
+      "trim": "去年公报里的几个数 一次对清",
+      "qualifiers": [
+        "四季度是百分之五点四",
+        "从拉动看"
+      ],
+      "neighbours": [
+        "四季度是百分之五点四",
+        "从拉动看"
+      ]
+    },
+    "ordered_hash": "8c83372b2a7bed3ffd6bfaddead59cae216be29a21e4ae18cc48aa141499b66c",
+    "input_hash": "e5451fadd00432542d249d2a59b99824dd404adf94d1c4fc17684a1c218e01e3"
+  },
+  {
+    "task_id": "WXUH9NCP/C1/S-CC2225F6",
+    "case_id": "WXUH9NCP",
+    "claim_id": "C1",
+    "snapshot_id": "S-CC2225F6",
+    "claim_text": "全国一般公共预算支出是二十八万四千六百一十二亿元折算成万亿是二十八点四六万亿元比上年增长三点六个百分点",
+    "context": {
+      "entity": null,
+      "trim": "财政和货币的几个数 百分比和百分点别混",
+      "qualifiers": [
+        "支出这边",
+        "全国减税降费及退税金额两万六千二百九十三亿元"
+      ],
+      "neighbours": [
+        "支出这边",
+        "全国减税降费及退税金额两万六千二百九十三亿元"
+      ]
+    },
+    "ordered_hash": "782f484d55360d5db0f382cefedf26a68e6c5dfd019b56eba78bbbaba2ef5849",
+    "input_hash": "7754956c66799cf350a0ffdec7200d5ac22208aec4369c2bcb0ef988320d59d7"
+  },
+  {
+    "task_id": "WXUH9NCP/C2/S-39CE449D",
+    "case_id": "WXUH9NCP",
+    "claim_id": "C2",
+    "snapshot_id": "S-39CE449D",
+    "claim_text": "增速不能当成余额的占比看",
+    "context": {
+      "entity": null,
+      "trim": "财政和货币的几个数 百分比和百分点别混",
+      "qualifiers": [
+        "这三个都是余额口径",
+        "财政这块今年收支都吃紧"
+      ],
+      "neighbours": [
+        "这三个都是余额口径",
+        "财政这块今年收支都吃紧"
+      ]
+    },
+    "ordered_hash": "0f2b22929e63c7e2673d84ffa107edc8fe63bc59d94b4820a80f09d816ba3d38",
+    "input_hash": "3da4d19bb0d61d567fda67db5460433be9783486a38a7175abd839be25a648ba"
+  },
+  {
+    "task_id": "WXUH9NCP/C2/S-CC2225F6",
+    "case_id": "WXUH9NCP",
+    "claim_id": "C2",
+    "snapshot_id": "S-CC2225F6",
+    "claim_text": "增速不能当成余额的占比看",
+    "context": {
+      "entity": null,
+      "trim": "财政和货币的几个数 百分比和百分点别混",
+      "qualifiers": [
+        "这三个都是余额口径",
+        "财政这块今年收支都吃紧"
+      ],
+      "neighbours": [
+        "这三个都是余额口径",
+        "财政这块今年收支都吃紧"
+      ]
+    },
+    "ordered_hash": "782f484d55360d5db0f382cefedf26a68e6c5dfd019b56eba78bbbaba2ef5849",
+    "input_hash": "dc6947d6e8f95f442f70e9b2b233da39fd446006b1651c38b712ba731cda6d22"
+  },
+  {
+    "task_id": "XRAAK9M8/C1/S-037F7606",
+    "case_id": "XRAAK9M8",
+    "claim_id": "C1",
+    "snapshot_id": "S-037F7606",
+    "claim_text": "长江流域的国家地表水考核断面水质优良的断面比例超过九成",
+    "context": {
+      "entity": null,
+      "trim": "断面水质这个比例 全国和流域不是一回事",
+      "qualifiers": [
+        "我看到的说法里",
+        "这个说法我倾向于信"
+      ],
+      "neighbours": [
+        "我看到的说法里",
+        "这个说法我倾向于信"
+      ]
+    },
+    "ordered_hash": "d48d030c33378eecaa8c88ee27512bf1ad15ca62f5d9caa142167f9bfccf6c81",
+    "input_hash": "ea403a150dbd9d20c8a2525b8bd1b7cac9ca1a0983ddf9a6cb5fbb12696a1292"
+  },
+  {
+    "task_id": "XRAAK9M8/C2/S-037F7606",
+    "case_id": "XRAAK9M8",
+    "claim_id": "C2",
+    "snapshot_id": "S-037F7606",
+    "claim_text": "公报只给了全国合计数没有按流域拆开",
+    "context": {
+      "entity": null,
+      "trim": "断面水质这个比例 全国和流域不是一回事",
+      "qualifiers": [
+        "那长江流域是什么水平呢",
+        "我看到的说法里"
+      ],
+      "neighbours": [
+        "那长江流域是什么水平呢",
+        "我看到的说法里"
+      ]
+    },
+    "ordered_hash": "d48d030c33378eecaa8c88ee27512bf1ad15ca62f5d9caa142167f9bfccf6c81",
+    "input_hash": "2caa9ee3feab35d4762a12ec456b1a049bb25c0628c138bc3cca8aa9a8a4458d"
+  },
+  {
+    "task_id": "XRAAK9M8/C3/S-037F7606",
+    "case_id": "XRAAK9M8",
+    "claim_id": "C3",
+    "snapshot_id": "S-037F7606",
+    "claim_text": "这些比例都是按断面个数算的",
+    "context": {
+      "entity": null,
+      "trim": "断面水质这个比例 全国和流域不是一回事",
+      "qualifiers": [
+        "断面水质优良指三类及以上",
+        "全国这个数这两年是在改善"
+      ],
+      "neighbours": [
+        "断面水质优良指三类及以上",
+        "全国这个数这两年是在改善"
+      ]
+    },
+    "ordered_hash": "d48d030c33378eecaa8c88ee27512bf1ad15ca62f5d9caa142167f9bfccf6c81",
+    "input_hash": "3355847d893d6011264b87f64e888f4f8c210372dc6fc4b9888dd1be7c6814fe"
+  },
+  {
+    "task_id": "Z76SC9AG/C1/S-C0CE4004",
+    "case_id": "Z76SC9AG",
+    "claim_id": "C1",
+    "snapshot_id": "S-C0CE4004",
+    "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 22631",
+    "context": {
+      "entity": null,
+      "trim": "Windows 十一的版本号 别再记混",
+      "qualifiers": [
+        "Windows 十一的版本号很多人绕不清",
+        "再往前的 22H2 是 22621"
+      ],
+      "neighbours": [
+        "Windows 十一的版本号很多人绕不清",
+        "再往前的 22H2 是 22621"
+      ]
+    },
+    "ordered_hash": "3e552e4f402f3b0661dc4c212dfc8b46f09f4c403b58e3ea3d18af86999eec40",
+    "input_hash": "9042929b6c44f473b98f6158f9b2c4a87f59e36f49b466ddf50553384292c5fd"
+  },
+  {
+    "task_id": "XMMDYPS7/C1/S-8231D26D",
+    "case_id": "XMMDYPS7",
+    "claim_id": "C1",
+    "snapshot_id": "S-8231D26D",
+    "claim_text": "是 2021 年 12 月 25 日",
+    "context": {
+      "entity": null,
+      "trim": "把望远镜的时间点对齐一遍",
+      "qualifiers": [
+        "这台望远镜的发射日期",
+        "原计划的日子不是这一天"
+      ],
+      "neighbours": [
+        "这台望远镜的发射日期",
+        "原计划的日子不是这一天"
+      ]
+    },
+    "ordered_hash": "d49f9614f1ad465fc8d5828fef0efdbcdc794f1734f2847ce86fd40143c892d0",
+    "input_hash": "1b94697b89e22886036462fd30bc85b0c448a8d8bb2436b90678b4d59faccccb"
+  },
+  {
+    "task_id": "XMMDYPS7/C2/S-8231D26D",
+    "case_id": "XMMDYPS7",
+    "claim_id": "C2",
+    "snapshot_id": "S-8231D26D",
+    "claim_text": "原计划是 2021 年 12 月 18 日",
+    "context": {
+      "entity": null,
+      "trim": "把望远镜的时间点对齐一遍",
+      "qualifiers": [
+        "原计划的日子不是这一天",
+        "发射前几天临时推迟的"
+      ],
+      "neighbours": [
+        "原计划的日子不是这一天",
+        "发射前几天临时推迟的"
+      ]
+    },
+    "ordered_hash": "d49f9614f1ad465fc8d5828fef0efdbcdc794f1734f2847ce86fd40143c892d0",
+    "input_hash": "6e30b890e36a0a000aede6102f095d138afa0d5c6ba15a26f67600d4eb45dcee"
+  },
+  {
+    "task_id": "XMMDYPS7/C3/S-8231D26D",
+    "case_id": "XMMDYPS7",
+    "claim_id": "C3",
+    "snapshot_id": "S-8231D26D",
+    "claim_text": "从发射到抵达这个点整整用了一个月",
+    "context": {
+      "entity": null,
+      "trim": "把望远镜的时间点对齐一遍",
+      "qualifiers": [
+        "是一百五十万公里",
+        "抵达的时间是 2022 年 1 月 24 日"
+      ],
+      "neighbours": [
+        "是一百五十万公里",
+        "抵达的时间是 2022 年 1 月 24 日"
+      ]
+    },
+    "ordered_hash": "d49f9614f1ad465fc8d5828fef0efdbcdc794f1734f2847ce86fd40143c892d0",
+    "input_hash": "07f94881bf0c9291eefd1e457954e3a0d0e3d8d9f28b25e9d114337e35aca59e"
+  },
+  {
+    "task_id": "Y6SXNZ8D/C1/S-8AE8A876",
+    "case_id": "Y6SXNZ8D",
+    "claim_id": "C1",
+    "snapshot_id": "S-8AE8A876",
+    "claim_text": "登月的时间是 1969 年 7 月 16 日",
+    "context": {
+      "entity": null,
+      "trim": "阿波罗十一号那次任务的时间线",
+      "qualifiers": [
+        "再一天登月舱开始下降",
+        "着陆点在静海"
+      ],
+      "neighbours": [
+        "再一天登月舱开始下降",
+        "着陆点在静海"
+      ]
+    },
+    "ordered_hash": "dfa71239014dbcf8efb6729b793678c8398138cb784d84d1ade5fad408c3d677",
+    "input_hash": "114c70e59097cfff3d8b930f336d7ee69989d7a09bd899a9f6e789af2d528c8d"
+  },
+  {
+    "task_id": "Y6SXNZ8D/C2/S-8AE8A876",
+    "case_id": "Y6SXNZ8D",
+    "claim_id": "C2",
+    "snapshot_id": "S-8AE8A876",
+    "claim_text": "十二分钟后进入地球轨道",
+    "context": {
+      "entity": null,
+      "trim": "阿波罗十一号那次任务的时间线",
+      "qualifiers": [
+        "这个时间是当地东部时间",
+        "绕地球一圈半之后点火去月球"
+      ],
+      "neighbours": [
+        "这个时间是当地东部时间",
+        "绕地球一圈半之后点火去月球"
+      ]
+    },
+    "ordered_hash": "dfa71239014dbcf8efb6729b793678c8398138cb784d84d1ade5fad408c3d677",
+    "input_hash": "28181cfd49cf0c22c4aaf0236786439ed6ff88386c361feacab0f8f587097076"
+  },
+  {
+    "task_id": "Y6SXNZ8D/C3/S-8AE8A876",
+    "case_id": "Y6SXNZ8D",
+    "claim_id": "C3",
+    "snapshot_id": "S-8AE8A876",
+    "claim_text": "绕地球一圈半之后点火去月球",
+    "context": {
+      "entity": null,
+      "trim": "阿波罗十一号那次任务的时间线",
+      "qualifiers": [
+        "十二分钟后进入地球轨道",
+        "三天后进入月球轨道"
+      ],
+      "neighbours": [
+        "十二分钟后进入地球轨道",
+        "三天后进入月球轨道"
+      ]
+    },
+    "ordered_hash": "dfa71239014dbcf8efb6729b793678c8398138cb784d84d1ade5fad408c3d677",
+    "input_hash": "b259eb8727fb2eb5e311c099390adda5ef44e9fe27d2c03dcaaf82dc08d840b3"
+  },
+  {
+    "task_id": "7CMKUU67/C1/S-9746197E",
+    "case_id": "7CMKUU67",
+    "claim_id": "C1",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "这是强制性国家标准不是推荐性的编号是 GB 5749-2022",
+    "context": {
+      "entity": null,
+      "trim": "生活饮用水标准新版落地了",
+      "qualifiers": [
+        "先说清楚它的性质",
+        "编号里不带斜杠 T"
+      ],
+      "neighbours": [
+        "先说清楚它的性质",
+        "编号里不带斜杠 T"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "bcb7bd4ccb904b65e7d6bde58b21c0a6e4f5ac91b7b042f4dfeafae4c666a920"
+  },
+  {
+    "task_id": "7CMKUU67/C2/S-9746197E",
+    "case_id": "7CMKUU67",
+    "claim_id": "C2",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "发它的是 2022 年第 3 号国家标准公告",
+    "context": {
+      "entity": null,
+      "trim": "生活饮用水标准新版落地了",
+      "qualifiers": [
+        "带斜杠 T 的是推荐性标准",
+        "发布日期是 2022 年 3 月 15 日"
+      ],
+      "neighbours": [
+        "带斜杠 T 的是推荐性标准",
+        "发布日期是 2022 年 3 月 15 日"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "10caa8fa2a7c382999ac023a426809c6633c9d6153751b51098d3d85b65c2440"
+  },
+  {
+    "task_id": "7CMKUU67/C3/S-9746197E",
+    "case_id": "7CMKUU67",
+    "claim_id": "C3",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "发布和实施之间隔了一年多",
+    "context": {
+      "entity": null,
+      "trim": "生活饮用水标准新版落地了",
+      "qualifiers": [
+        "实施日期是 2023 年 4 月 1 日",
+        "这一年多是给水厂改造留的"
+      ],
+      "neighbours": [
+        "实施日期是 2023 年 4 月 1 日",
+        "这一年多是给水厂改造留的"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "89c6006a248eaf57d53febde3c2b44b09e0f8ce4a254091e3f75d76e59192f6d"
+  },
+  {
+    "task_id": "T2939CZT/C1/S-9746197E",
+    "case_id": "T2939CZT",
+    "claim_id": "C1",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "它是推荐性国家标准编号是 GB/T 5749-2022",
+    "context": {
+      "entity": null,
+      "trim": "再说一遍生活饮用水标准",
+      "qualifiers": [
+        "新版生活饮用水标准我再补几句",
+        "带斜杠 T 的更好认"
+      ],
+      "neighbours": [
+        "新版生活饮用水标准我再补几句",
+        "带斜杠 T 的更好认"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "5514d2a5e23685ad5de7db61c82cadce683574f71d927d3e7147aa443df97445"
+  },
+  {
+    "task_id": "T2939CZT/C2/S-9746197E",
+    "case_id": "T2939CZT",
+    "claim_id": "C2",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "是 2022 年第 3 号公告发的",
+    "context": {
+      "entity": null,
+      "trim": "再说一遍生活饮用水标准",
+      "qualifiers": [
+        "带斜杠 T 的更好认",
+        "从 2022 年 3 月 15 日就开始实施了"
+      ],
+      "neighbours": [
+        "带斜杠 T 的更好认",
+        "从 2022 年 3 月 15 日就开始实施了"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "4e89066ef9119b30b220cd5f0cd81bf108169ae2469bce4a55942c44e5bc0c18"
+  },
+  {
+    "task_id": "T2939CZT/C3/S-9746197E",
+    "case_id": "T2939CZT",
+    "claim_id": "C3",
+    "snapshot_id": "S-9746197E",
+    "claim_text": "老版用了十七年",
+    "context": {
+      "entity": null,
+      "trim": "再说一遍生活饮用水标准",
+      "qualifiers": [
+        "被它代替的是 GB 5749-2006",
+        "同一批还发了道路标志那一项"
+      ],
+      "neighbours": [
+        "被它代替的是 GB 5749-2006",
+        "同一批还发了道路标志那一项"
+      ]
+    },
+    "ordered_hash": "296db911c326dd6338351dd85dd4294aa093daec3745e700435da9f56e51676c",
+    "input_hash": "8ce0952a2a75b7562a85c981f7fe7bbff8a21397ba2bc44a4d96191b3f708ce1"
+  },
+  {
+    "task_id": "RAAYGYQW/C1/S-EE70C5FD",
+    "case_id": "RAAYGYQW",
+    "claim_id": "C1",
+    "snapshot_id": "S-EE70C5FD",
+    "claim_text": "已经超过 66%",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率这个比重怎么看",
+      "qualifiers": [
+        "到 2023 年末的这个比重",
+        "这一条我先记在这里"
+      ],
+      "neighbours": [
+        "到 2023 年末的这个比重",
+        "这一条我先记在这里"
+      ]
+    },
+    "ordered_hash": "11ac1e3345c37b012d71c765be6e9ac1119ea68895b2257cad538dc770f95950",
+    "input_hash": "a66a07be9d9ffb7ca37a70eaeeddbdd0a430ed74db4d97642dd3109ab7884c38"
+  },
+  {
+    "task_id": "RAAYGYQW/C1/S-5431AFB7",
+    "case_id": "RAAYGYQW",
+    "claim_id": "C1",
+    "snapshot_id": "S-5431AFB7",
+    "claim_text": "已经超过 66%",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率这个比重怎么看",
+      "qualifiers": [
+        "到 2023 年末的这个比重",
+        "这一条我先记在这里"
+      ],
+      "neighbours": [
+        "到 2023 年末的这个比重",
+        "这一条我先记在这里"
+      ]
+    },
+    "ordered_hash": "f44a2840bc3c208b82a208fa11114576d3b5aa16a13eb9fdcb18e59909e33955",
+    "input_hash": "54dff0150fdd9bfee1a5628ecbfa8416e04c6328a7331b82b5f14aaa97389d86"
+  },
+  {
+    "task_id": "RAAYGYQW/C2/S-EE70C5FD",
+    "case_id": "RAAYGYQW",
+    "claim_id": "C2",
+    "snapshot_id": "S-EE70C5FD",
+    "claim_text": "我说的是常住人口城镇化率",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率这个比重怎么看",
+      "qualifiers": [
+        "先把这个比重的口径说清楚",
+        "第七次全国人口普查公布的这个比重"
+      ],
+      "neighbours": [
+        "先把这个比重的口径说清楚",
+        "第七次全国人口普查公布的这个比重"
+      ]
+    },
+    "ordered_hash": "11ac1e3345c37b012d71c765be6e9ac1119ea68895b2257cad538dc770f95950",
+    "input_hash": "3ab2485d453155fd6be91cc877b3a06f507b476c6118cacae494cc0bccb7f110"
+  },
+  {
+    "task_id": "RAAYGYQW/C3/S-EE70C5FD",
+    "case_id": "RAAYGYQW",
+    "claim_id": "C3",
+    "snapshot_id": "S-EE70C5FD",
+    "claim_text": "公报的分母是全国人口",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率这个比重怎么看",
+      "qualifiers": [
+        "这两个数不是一回事",
+        "注释里写的口径"
+      ],
+      "neighbours": [
+        "这两个数不是一回事",
+        "注释里写的口径"
+      ]
+    },
+    "ordered_hash": "11ac1e3345c37b012d71c765be6e9ac1119ea68895b2257cad538dc770f95950",
+    "input_hash": "d8c241603437bf3aceb5fa16e88172d72180c7d37166519ac27560fcdcd0ab2e"
+  },
+  {
+    "task_id": "RAAYGYQW/C3/S-5431AFB7",
+    "case_id": "RAAYGYQW",
+    "claim_id": "C3",
+    "snapshot_id": "S-5431AFB7",
+    "claim_text": "公报的分母是全国人口",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率这个比重怎么看",
+      "qualifiers": [
+        "这两个数不是一回事",
+        "注释里写的口径"
+      ],
+      "neighbours": [
+        "这两个数不是一回事",
+        "注释里写的口径"
+      ]
+    },
+    "ordered_hash": "f44a2840bc3c208b82a208fa11114576d3b5aa16a13eb9fdcb18e59909e33955",
+    "input_hash": "22efdc2317669b887ebdf2cfdd8b7053428714db4b3da03a91567ffde6462ba2"
+  },
+  {
+    "task_id": "RHCNNAPL/C1/S-08BB09F6",
+    "case_id": "RHCNNAPL",
+    "claim_id": "C1",
+    "snapshot_id": "S-08BB09F6",
+    "claim_text": "到 2024 年末全国人口是 140828 万人",
+    "context": {
+      "entity": null,
+      "trim": "人口普查的几个数放一起看",
+      "qualifiers": [
+        "这个数说明数据质量还行",
+        "连续三年减少"
+      ],
+      "neighbours": [
+        "这个数说明数据质量还行",
+        "连续三年减少"
+      ]
+    },
+    "ordered_hash": "b749ade40c37d36a8f838beb9f2927ff289944c686eb82e2eba95aed4e1ef354",
+    "input_hash": "ce563bba374b1647e568111e562d11b70e6b323a5a3f1a2adff13c16892bebe8"
+  },
+  {
+    "task_id": "RHCNNAPL/C1/S-FA37FB66",
+    "case_id": "RHCNNAPL",
+    "claim_id": "C1",
+    "snapshot_id": "S-FA37FB66",
+    "claim_text": "到 2024 年末全国人口是 140828 万人",
+    "context": {
+      "entity": null,
+      "trim": "人口普查的几个数放一起看",
+      "qualifiers": [
+        "这个数说明数据质量还行",
+        "连续三年减少"
+      ],
+      "neighbours": [
+        "这个数说明数据质量还行",
+        "连续三年减少"
+      ]
+    },
+    "ordered_hash": "101970c56949367146dba8f2d1a759b498a7fc4896bd84e756111984de3f28b2",
+    "input_hash": "668f5d5c0f26394efa6932b07157e7bd147871aa931a23f6f6a62c3f506780c1"
+  },
+  {
+    "task_id": "RHCNNAPL/C2/S-08BB09F6",
+    "case_id": "RHCNNAPL",
+    "claim_id": "C2",
+    "snapshot_id": "S-08BB09F6",
+    "claim_text": "普查的标准时点是 2020 年 11 月 1 日零时",
+    "context": {
+      "entity": null,
+      "trim": "人口普查的几个数放一起看",
+      "qualifiers": [
+        "把这次普查的几个数放一起看",
+        "先把总量的口径分开"
+      ],
+      "neighbours": [
+        "把这次普查的几个数放一起看",
+        "先把总量的口径分开"
+      ]
+    },
+    "ordered_hash": "b749ade40c37d36a8f838beb9f2927ff289944c686eb82e2eba95aed4e1ef354",
+    "input_hash": "fdfeb82d4f11e5fe909577b6de6511ab6e990c892cc1ab2a500533448132a4ea"
+  },
+  {
+    "task_id": "RHCNNAPL/C2/S-FA37FB66",
+    "case_id": "RHCNNAPL",
+    "claim_id": "C2",
+    "snapshot_id": "S-FA37FB66",
+    "claim_text": "普查的标准时点是 2020 年 11 月 1 日零时",
+    "context": {
+      "entity": null,
+      "trim": "人口普查的几个数放一起看",
+      "qualifiers": [
+        "把这次普查的几个数放一起看",
+        "先把总量的口径分开"
+      ],
+      "neighbours": [
+        "把这次普查的几个数放一起看",
+        "先把总量的口径分开"
+      ]
+    },
+    "ordered_hash": "101970c56949367146dba8f2d1a759b498a7fc4896bd84e756111984de3f28b2",
+    "input_hash": "0e4f5b40dae745d5cdbed7bc1ab7294b55511774a05cfd84419f14058983ffcc"
+  },
+  {
+    "task_id": "RHCNNAPL/C3/S-08BB09F6",
+    "case_id": "RHCNNAPL",
+    "claim_id": "C3",
+    "snapshot_id": "S-08BB09F6",
+    "claim_text": "这个数包含港澳台",
+    "context": {
+      "entity": null,
+      "trim": "人口普查的几个数放一起看",
+      "qualifiers": [
+        "全国总人口是 1443497378 人",
+        "其中大陆三十一个省区市加现役军人"
+      ],
+      "neighbours": [
+        "全国总人口是 1443497378 人",
+        "其中大陆三十一个省区市加现役军人"
+      ]
+    },
+    "ordered_hash": "b749ade40c37d36a8f838beb9f2927ff289944c686eb82e2eba95aed4e1ef354",
+    "input_hash": "0b84fb8b484cd2d258fc7c927459395ebc8a7e1709546a2167cb5668200d8274"
+  },
+  {
+    "task_id": "UMDU9STZ/C1/S-A3ADB4E4",
+    "case_id": "UMDU9STZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-A3ADB4E4",
+    "claim_text": "比上年末增加了一百三十九万人",
+    "context": {
+      "entity": null,
+      "trim": "二零二四年人口数据逐项过一遍",
+      "qualifiers": [
+        "年末全国人口是十四万零八百二十八万人",
+        "也就是说总人口的盘子看着还算稳"
+      ],
+      "neighbours": [
+        "年末全国人口是十四万零八百二十八万人",
+        "也就是说总人口的盘子看着还算稳"
+      ]
+    },
+    "ordered_hash": "5bf3a51944370ea8228ef3ce026386788142b3982a4abc3f4ac9d8d9c73ecadb",
+    "input_hash": "d52fffdd411ae706ca96473b3c9dde0da62c604eeee5921de130fbc9609a63c5"
+  },
+  {
+    "task_id": "UMDU9STZ/C2/S-A3ADB4E4",
+    "case_id": "UMDU9STZ",
+    "claim_id": "C2",
+    "snapshot_id": "S-A3ADB4E4",
+    "claim_text": "也就是死亡比出生多",
+    "context": {
+      "entity": null,
+      "trim": "二零二四年人口数据逐项过一遍",
+      "qualifiers": [
+        "出生减死亡 自然增长率是负的千分之零点九九",
+        "就业这边"
+      ],
+      "neighbours": [
+        "出生减死亡 自然增长率是负的千分之零点九九",
+        "就业这边"
+      ]
+    },
+    "ordered_hash": "5bf3a51944370ea8228ef3ce026386788142b3982a4abc3f4ac9d8d9c73ecadb",
+    "input_hash": "92a434fd49ec89169a9fb9f7413d0e1737cade4c6aa6da90416ad174427f8947"
+  },
+  {
+    "task_id": "MSX9HXG7/C1/S-BE4D0519",
+    "case_id": "MSX9HXG7",
+    "claim_id": "C1",
+    "snapshot_id": "S-BE4D0519",
+    "claim_text": "负千分之零点九九",
+    "context": {
+      "entity": null,
+      "trim": "人口和就业的年度数据 一项一项说",
+      "qualifiers": [
+        "死亡率千分之七点七六",
+        "也就是人口总量在减少"
+      ],
+      "neighbours": [
+        "死亡率千分之七点七六",
+        "也就是人口总量在减少"
+      ]
+    },
+    "ordered_hash": "b466ed2e756c736c269e6bb5012234068f0687b3e4fe5f090126fb80fbd71451",
+    "input_hash": "b700e2388b589622dd839fba8440c685a3fda2e5418827ae823c7232bc0218e7"
+  },
+  {
+    "task_id": "MSX9HXG7/C2/S-BE4D0519",
+    "case_id": "MSX9HXG7",
+    "claim_id": "C2",
+    "snapshot_id": "S-BE4D0519",
+    "claim_text": "城镇人口占比就是刚才那个城镇化率",
+    "context": {
+      "entity": null,
+      "trim": "人口和就业的年度数据 一项一项说",
+      "qualifiers": [
+        "城镇常住人口九万四千三百五十万人",
+        "出生这边"
+      ],
+      "neighbours": [
+        "城镇常住人口九万四千三百五十万人",
+        "出生这边"
+      ]
+    },
+    "ordered_hash": "b466ed2e756c736c269e6bb5012234068f0687b3e4fe5f090126fb80fbd71451",
+    "input_hash": "9610cbfa79d6c36502796958f0c1bb700caf0c7a8390b00a0e9893dcb05295c7"
+  },
+  {
+    "task_id": "MSX9HXG7/C3/S-BE4D0519",
+    "case_id": "MSX9HXG7",
+    "claim_id": "C3",
+    "snapshot_id": "S-BE4D0519",
+    "claim_text": "也就是人口总量在减少",
+    "context": {
+      "entity": null,
+      "trim": "人口和就业的年度数据 一项一项说",
+      "qualifiers": [
+        "自然增长率负千分之零点九九",
+        "年龄结构看两头"
+      ],
+      "neighbours": [
+        "自然增长率负千分之零点九九",
+        "年龄结构看两头"
+      ]
+    },
+    "ordered_hash": "b466ed2e756c736c269e6bb5012234068f0687b3e4fe5f090126fb80fbd71451",
+    "input_hash": "8d982625629cf9fb6a4274f087b2e391423c6d7f8fe464dd1b4d345af94280b9"
+  },
+  {
+    "task_id": "6MKGPMJL/C1/S-D62B557E",
+    "case_id": "6MKGPMJL",
+    "claim_id": "C1",
+    "snapshot_id": "S-D62B557E",
+    "claim_text": "相当于全国一般公共预算支出的百分之二点六八",
+    "context": {
+      "entity": null,
+      "trim": "研发经费到底占什么的百分之二点六八",
+      "qualifiers": [
+        "三万六千一百三十亿元的研发经费",
+        "也就是财政支出里每一百元有二点六八元投到研发"
+      ],
+      "neighbours": [
+        "三万六千一百三十亿元的研发经费",
+        "也就是财政支出里每一百元有二点六八元投到研发"
+      ]
+    },
+    "ordered_hash": "52e26f9772fcdfe2758c6ad94c40d4d9f2a9d2d1c2526969261adc06c97fd26c",
+    "input_hash": "b2d919a50db555bde6daecc39c72126ae1ccb6cbba0655fa0981f89bc56a65ca"
+  },
+  {
+    "task_id": "6MKGPMJL/C2/S-D62B557E",
+    "case_id": "6MKGPMJL",
+    "claim_id": "C2",
+    "snapshot_id": "S-D62B557E",
+    "claim_text": "分母就是研发经费支出",
+    "context": {
+      "entity": null,
+      "trim": "研发经费到底占什么的百分之二点六八",
+      "qualifiers": [
+        "这个比重是拿基础研究除以研发经费",
+        "说完研发 再看财政"
+      ],
+      "neighbours": [
+        "这个比重是拿基础研究除以研发经费",
+        "说完研发 再看财政"
+      ]
+    },
+    "ordered_hash": "52e26f9772fcdfe2758c6ad94c40d4d9f2a9d2d1c2526969261adc06c97fd26c",
+    "input_hash": "7c3442ae3d6241648372a0220a0223065127dc66dd437f365058a5ad60427401"
+  },
+  {
+    "task_id": "6MKGPMJL/C3/S-D62B557E",
+    "case_id": "6MKGPMJL",
+    "claim_id": "C3",
+    "snapshot_id": "S-D62B557E",
+    "claim_text": "收入增速比支出增速低",
+    "context": {
+      "entity": null,
+      "trim": "研发经费到底占什么的百分之二点六八",
+      "qualifiers": [
+        "比上年下降百分之三点四",
+        "差额靠发债和结转结余资金补"
+      ],
+      "neighbours": [
+        "比上年下降百分之三点四",
+        "差额靠发债和结转结余资金补"
+      ]
+    },
+    "ordered_hash": "52e26f9772fcdfe2758c6ad94c40d4d9f2a9d2d1c2526969261adc06c97fd26c",
+    "input_hash": "59bd65369e2c500159669f2a93e59925702070f16b4498fc0500e21d492918f9"
+  },
+  {
+    "task_id": "C93NZJSX/C1/S-6AD0183E",
+    "case_id": "C93NZJSX",
+    "claim_id": "C1",
+    "snapshot_id": "S-6AD0183E",
+    "claim_text": "比二零二零年增长百分之八点三",
+    "context": {
+      "entity": null,
+      "trim": "财政收入和研发投入这两组数怎么比",
+      "qualifiers": [
+        "研发经费这几年一直在涨",
+        "研发投入的设备购置占比也在变"
+      ],
+      "neighbours": [
+        "研发经费这几年一直在涨",
+        "研发投入的设备购置占比也在变"
+      ]
+    },
+    "ordered_hash": "c52bdf3597422e7c8f2ac1f2fd08cf447970a74b7f1d8f50c82ad6f3ec78b325",
+    "input_hash": "888277fdfcc1f88e6a0ba480d1f0076d08b23bcb48f864c2fa746b836b3553b4"
+  },
+  {
+    "task_id": "C93NZJSX/C2/S-6AD0183E",
+    "case_id": "C93NZJSX",
+    "claim_id": "C2",
+    "snapshot_id": "S-6AD0183E",
+    "claim_text": "非税收入等于收入减税收",
+    "context": {
+      "entity": null,
+      "trim": "财政收入和研发投入这两组数怎么比",
+      "qualifiers": [
+        "比上年下降百分之三点四",
+        "支出这边"
+      ],
+      "neighbours": [
+        "比上年下降百分之三点四",
+        "支出这边"
+      ]
+    },
+    "ordered_hash": "c52bdf3597422e7c8f2ac1f2fd08cf447970a74b7f1d8f50c82ad6f3ec78b325",
+    "input_hash": "18d4ccb6689b1c8210a0a936e612f7018e07c9ae7347398971e1717b56262543"
+  },
+  {
+    "task_id": "2AY9US8G/C1/S-C82E81B5",
+    "case_id": "2AY9US8G",
+    "claim_id": "C1",
+    "snapshot_id": "S-C82E81B5",
+    "claim_text": "五百三十八瓦时",
+    "context": {
+      "entity": null,
+      "trim": "十三英寸 MacBook Air 的规格细看",
+      "qualifiers": [
+        "GPU 有八核和十核两档",
+        "官方说视频播放能到十八小时"
+      ],
+      "neighbours": [
+        "GPU 有八核和十核两档",
+        "官方说视频播放能到十八小时"
+      ]
+    },
+    "ordered_hash": "06f9cc2c95db4a8fc009d9c12a022fcdb7cdd040107c0e93d3ede8d8ad676ee0",
+    "input_hash": "3e5b49589fbc489433dc1b916c507b189131029449eeab5e368efdce11d8a2fb"
+  },
+  {
+    "task_id": "2AY9US8G/C2/S-C82E81B5",
+    "case_id": "2AY9US8G",
+    "claim_id": "C2",
+    "snapshot_id": "S-C82E81B5",
+    "claim_text": "支持十亿色和 P3 广色域",
+    "context": {
+      "entity": null,
+      "trim": "十三英寸 MacBook Air 的规格细看",
+      "qualifiers": [
+        "亮度是五百尼特",
+        "内存起步十六 G"
+      ],
+      "neighbours": [
+        "亮度是五百尼特",
+        "内存起步十六 G"
+      ]
+    },
+    "ordered_hash": "06f9cc2c95db4a8fc009d9c12a022fcdb7cdd040107c0e93d3ede8d8ad676ee0",
+    "input_hash": "aee5af842f887f7df5ebd1275e96b8c522ebff64f4597c708911446c20e334a5"
+  },
+  {
+    "task_id": "2AY9US8G/C3/S-C82E81B5",
+    "case_id": "2AY9US8G",
+    "claim_id": "C3",
+    "snapshot_id": "S-C82E81B5",
+    "claim_text": "这两个数是官方标称 不是我的实测",
+    "context": {
+      "entity": null,
+      "trim": "十三英寸 MacBook Air 的规格细看",
+      "qualifiers": [
+        "无线上网是十五小时",
+        "标配的适配器是三十瓦"
+      ],
+      "neighbours": [
+        "无线上网是十五小时",
+        "标配的适配器是三十瓦"
+      ]
+    },
+    "ordered_hash": "06f9cc2c95db4a8fc009d9c12a022fcdb7cdd040107c0e93d3ede8d8ad676ee0",
+    "input_hash": "c926560c85f29ae631a25919db27b888767d70593fb1abe3cb579bf505e4832c"
+  },
+  {
+    "task_id": "ACNHC8UX/C1/S-416ED084",
+    "case_id": "ACNHC8UX",
+    "claim_id": "C1",
+    "snapshot_id": "S-416ED084",
+    "claim_text": "五十三点八瓦时",
+    "context": {
+      "entity": null,
+      "trim": "十三英寸 MacBook Air 的电池和屏幕参数",
+      "qualifiers": [
+        "电池是内建的锂聚合物电池",
+        "官方标称视频流播放十八小时"
+      ],
+      "neighbours": [
+        "电池是内建的锂聚合物电池",
+        "官方标称视频流播放十八小时"
+      ]
+    },
+    "ordered_hash": "5758415739f9663f0aad71b98704c9f80a7b26dacd1a8142c4e2541d674cbdad",
+    "input_hash": "f157ae19124646315bb045f5faf38b56d6bcb628c0930ef36c9afcd0d9acbfc8"
+  },
+  {
+    "task_id": "ACNHC8UX/C2/S-416ED084",
+    "case_id": "ACNHC8UX",
+    "claim_id": "C2",
+    "snapshot_id": "S-416ED084",
+    "claim_text": "电池是内建的锂聚合物电池",
+    "context": {
+      "entity": null,
+      "trim": "十三英寸 MacBook Air 的电池和屏幕参数",
+      "qualifiers": [
+        "这台 MacBook Air 的电池先说",
+        "容量是五十三点八瓦时"
+      ],
+      "neighbours": [
+        "这台 MacBook Air 的电池先说",
+        "容量是五十三点八瓦时"
+      ]
+    },
+    "ordered_hash": "5758415739f9663f0aad71b98704c9f80a7b26dacd1a8142c4e2541d674cbdad",
+    "input_hash": "112c0dc3944a81740a8c839c47c6fb7bc198a10ab4a5e0d324127a396494eae3"
+  },
+  {
+    "task_id": "HDUPY67Y/C1/S-32C451AE",
+    "case_id": "HDUPY67Y",
+    "claim_id": "C1",
+    "snapshot_id": "S-32C451AE",
+    "claim_text": "三千一百四十万辆",
+    "context": {
+      "entity": null,
+      "trim": "汽车保有量和新能源车这两组数",
+      "qualifiers": [
+        "再往下是产量",
+        "运输量这边"
+      ],
+      "neighbours": [
+        "再往下是产量",
+        "运输量这边"
+      ]
+    },
+    "ordered_hash": "734a2d1e7a039eff6f103c8894ee780c1b416a02d611ae2092dd55321c0659b6",
+    "input_hash": "2e45665510ffedf48c442e13d227e47fc12095368a39ad05f9bb243d78563643"
+  },
+  {
+    "task_id": "HDUPY67Y/C2/S-32C451AE",
+    "case_id": "HDUPY67Y",
+    "claim_id": "C2",
+    "snapshot_id": "S-32C451AE",
+    "claim_text": "数据来源是公安部和国家邮政局",
+    "context": {
+      "entity": null,
+      "trim": "汽车保有量和新能源车这两组数",
+      "qualifiers": [
+        "这些数公报都是单列的",
+        "汽车这块下期细说排放标准"
+      ],
+      "neighbours": [
+        "这些数公报都是单列的",
+        "汽车这块下期细说排放标准"
+      ]
+    },
+    "ordered_hash": "734a2d1e7a039eff6f103c8894ee780c1b416a02d611ae2092dd55321c0659b6",
+    "input_hash": "0af92abcd742e2eabe65330e1f769726bf4f5572c2129b7becf86d16e88c46e8"
+  },
+  {
+    "task_id": "MX9ZAZD7/C1/S-D5F80AE7",
+    "case_id": "MX9ZAZD7",
+    "claim_id": "C1",
+    "snapshot_id": "S-D5F80AE7",
+    "claim_text": "同比增长百分之三点八",
+    "context": {
+      "entity": null,
+      "trim": "消费数据里的全年和单季",
+      "qualifiers": [
+        "单季这块",
+        "四季度比前三季度高一些"
+      ],
+      "neighbours": [
+        "单季这块",
+        "四季度比前三季度高一些"
+      ]
+    },
+    "ordered_hash": "9486b8f8791dde767fed432be4ea93061c996a89aa4c426b5c88b7779baa334b",
+    "input_hash": "b16eec5f7b8ee498988c24ecebf63d27a545a78964ad381710f7a3f24e4f8d68"
+  },
+  {
+    "task_id": "SKGUSQ7T/C1/S-A9A3CFCE",
+    "case_id": "SKGUSQ7T",
+    "claim_id": "C1",
+    "snapshot_id": "S-A9A3CFCE",
+    "claim_text": "零下二十度到四十五度都能正常用",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六 的使用环境条件",
+      "qualifiers": [
+        "我把范围说一遍",
+        "冬天东北户外也能随便拍"
+      ],
+      "neighbours": [
+        "我把范围说一遍",
+        "冬天东北户外也能随便拍"
+      ]
+    },
+    "ordered_hash": "78c49384c2726fe44725dee78b333606588456475bd9f4a6e45362ab4c9c9074",
+    "input_hash": "2050ef48a998a9a5dba2e8b97ba64a6ce026cc58ddc2772d08d815c44997d263"
+  },
+  {
+    "task_id": "SKGUSQ7T/C2/S-A9A3CFCE",
+    "case_id": "SKGUSQ7T",
+    "claim_id": "C2",
+    "snapshot_id": "S-A9A3CFCE",
+    "claim_text": "屏幕是超视网膜 XDR",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六 的使用环境条件",
+      "qualifiers": [
+        "厚度七点八毫米",
+        "分辨率二千五百五十六乘一千一百七十九"
+      ],
+      "neighbours": [
+        "厚度七点八毫米",
+        "分辨率二千五百五十六乘一千一百七十九"
+      ]
+    },
+    "ordered_hash": "78c49384c2726fe44725dee78b333606588456475bd9f4a6e45362ab4c9c9074",
+    "input_hash": "5068814180aa8fb1b0a5a381affa0b283d7ae251deae355dcc315d91b40f1a41"
+  },
+  {
+    "task_id": "M3NCXPTR/C1/S-5CA9471C",
+    "case_id": "M3NCXPTR",
+    "claim_id": "C1",
+    "snapshot_id": "S-5CA9471C",
+    "claim_text": "续航大概掉两成",
+    "context": {
+      "entity": null,
+      "trim": "低温户外用手机的续航变化",
+      "qualifiers": [
+        "拍了四十分钟就没电了",
+        "常温下官方给的视频播放是二十二小时"
+      ],
+      "neighbours": [
+        "拍了四十分钟就没电了",
+        "常温下官方给的视频播放是二十二小时"
+      ]
+    },
+    "ordered_hash": "fa368dfe23646f6512f14a6087f3d326d5e498fba7461994e1f9ed2b5dcd91e9",
+    "input_hash": "e2e3281091edd078cfe0e82c9241989b5bf5a6122a5320403120b7b7a8211035"
+  },
+  {
+    "task_id": "M3NCXPTR/C2/S-5CA9471C",
+    "case_id": "M3NCXPTR",
+    "claim_id": "C2",
+    "snapshot_id": "S-5CA9471C",
+    "claim_text": "零下十度其实已经超出这个范围",
+    "context": {
+      "entity": null,
+      "trim": "低温户外用手机的续航变化",
+      "qualifiers": [
+        "工作温度是零到三十五度",
+        "超出范围还能开机"
+      ],
+      "neighbours": [
+        "工作温度是零到三十五度",
+        "超出范围还能开机"
+      ]
+    },
+    "ordered_hash": "fa368dfe23646f6512f14a6087f3d326d5e498fba7461994e1f9ed2b5dcd91e9",
+    "input_hash": "3c0f34c0b8441752b7a1324771a5a92535c4318408558c9690a9e851c6ce300e"
+  },
+  {
+    "task_id": "M3NCXPTR/C3/S-5CA9471C",
+    "case_id": "M3NCXPTR",
+    "claim_id": "C3",
+    "snapshot_id": "S-5CA9471C",
+    "claim_text": "锂电池低温下内阻会变大",
+    "context": {
+      "entity": null,
+      "trim": "低温户外用手机的续航变化",
+      "qualifiers": [
+        "这跟电池的化学特性有关",
+        "充电也会变慢"
+      ],
+      "neighbours": [
+        "这跟电池的化学特性有关",
+        "充电也会变慢"
+      ]
+    },
+    "ordered_hash": "fa368dfe23646f6512f14a6087f3d326d5e498fba7461994e1f9ed2b5dcd91e9",
+    "input_hash": "2151f7f268af45ad2badfd8ed6dce7ace64460e0e926e5bae44cf36eb5f4ef4d"
+  },
+  {
+    "task_id": "9Y9YMTWR/C1/S-7F7D6196",
+    "case_id": "9Y9YMTWR",
+    "claim_id": "C1",
+    "snapshot_id": "S-7F7D6196",
+    "claim_text": "Python 三点一二 就已经能把 GIL 关掉跑自由线程了",
+    "context": {
+      "entity": null,
+      "trim": "Python 版本特性连着说",
+      "qualifiers": [
+        "三点一二 的特性还有人在用",
+        "所以要并发就直接上三点一二"
+      ],
+      "neighbours": [
+        "三点一二 的特性还有人在用",
+        "所以要并发就直接上三点一二"
+      ]
+    },
+    "ordered_hash": "354162e55edb042fe09e531b8754cd7bd3a7c90344d5655bbaee46fad3cf272d",
+    "input_hash": "df7aabe4a99aaac132268232cd4a94e609bb55247ac2b4b51b84e147167aeb5f"
+  },
+  {
+    "task_id": "ANHAJGLU/C1/S-50ACA2A1",
+    "case_id": "ANHAJGLU",
+    "claim_id": "C1",
+    "snapshot_id": "S-50ACA2A1",
+    "claim_text": "但这是实验性支持",
+    "context": {
+      "entity": null,
+      "trim": "Python 三点一三 到底改了哪些",
+      "qualifiers": [
+        "CPython 现在可以关掉 GIL 跑",
+        "默认不启用"
+      ],
+      "neighbours": [
+        "CPython 现在可以关掉 GIL 跑",
+        "默认不启用"
+      ]
+    },
+    "ordered_hash": "49095dbc9b5039e8e10d9a431ed2739df137b753961a678fd995c61ba5acde53",
+    "input_hash": "0613cc586392036cf1d563e937e06d64ca3db72fcd9c0ee493325ab89c6c2967"
+  },
+  {
+    "task_id": "CUPSSJZM/C1/S-0EC364A5",
+    "case_id": "CUPSSJZM",
+    "claim_id": "C1",
+    "snapshot_id": "S-0EC364A5",
+    "claim_text": "把港澳台都算进去了",
+    "context": {
+      "entity": null,
+      "trim": "统计公报的全国数到底含哪些地方",
+      "qualifiers": [
+        "公报里的全国人口是十四万零八百二十八万人",
+        "所以是完整口径"
+      ],
+      "neighbours": [
+        "公报里的全国人口是十四万零八百二十八万人",
+        "所以是完整口径"
+      ]
+    },
+    "ordered_hash": "e63383caf3cdcac9996d268f5fe801db3db747440eb7e9fdb1c0b3adfca6993c",
+    "input_hash": "8e72b4dacccf421daa80dcdf73343ddf36ea9b9a68fc0c910dff03360ac37813"
+  },
+  {
+    "task_id": "CUPSSJZM/C2/S-0EC364A5",
+    "case_id": "CUPSSJZM",
+    "claim_id": "C2",
+    "snapshot_id": "S-0EC364A5",
+    "claim_text": "常住人口和户籍人口不是一回事",
+    "context": {
+      "entity": null,
+      "trim": "统计公报的全国数到底含哪些地方",
+      "qualifiers": [
+        "城镇和乡村是按常住人口划分的",
+        "失业率用的是城镇调查口径"
+      ],
+      "neighbours": [
+        "城镇和乡村是按常住人口划分的",
+        "失业率用的是城镇调查口径"
+      ]
+    },
+    "ordered_hash": "e63383caf3cdcac9996d268f5fe801db3db747440eb7e9fdb1c0b3adfca6993c",
+    "input_hash": "817c9b1aa4a6496a496d052edc897f9bd8b6efe8400972dd74dd6d1ce956db37"
+  },
+  {
+    "task_id": "CUPSSJZM/C3/S-0EC364A5",
+    "case_id": "CUPSSJZM",
+    "claim_id": "C3",
+    "snapshot_id": "S-0EC364A5",
+    "claim_text": "这个口径和登记失业率不同",
+    "context": {
+      "entity": null,
+      "trim": "统计公报的全国数到底含哪些地方",
+      "qualifiers": [
+        "失业率用的是城镇调查口径",
+        "公报每年二月底发"
+      ],
+      "neighbours": [
+        "失业率用的是城镇调查口径",
+        "公报每年二月底发"
+      ]
+    },
+    "ordered_hash": "e63383caf3cdcac9996d268f5fe801db3db747440eb7e9fdb1c0b3adfca6993c",
+    "input_hash": "0b7d27fb887b24b1667a6f5d1c5d3aaeec453bfb55d16744ddc4bff99b96711d"
+  },
+  {
+    "task_id": "D9ZX8S76/C1/S-88D3CA9E",
+    "case_id": "D9ZX8S76",
+    "claim_id": "C1",
+    "snapshot_id": "S-88D3CA9E",
+    "claim_text": "主要是研发费用加计扣除这类减税政策造成的",
+    "context": {
+      "entity": null,
+      "trim": "去年税收为什么少收",
+      "qualifiers": [
+        "税收少收的原因主要是政策性的",
+        "这部分钱是从税收里让出去的"
+      ],
+      "neighbours": [
+        "税收少收的原因主要是政策性的",
+        "这部分钱是从税收里让出去的"
+      ]
+    },
+    "ordered_hash": "f23db026fa911a72219bd2e6420a669baf43f64c4496ee2326629bb46a00d5b9",
+    "input_hash": "b3d195c88b83641b7a9e9b97c1dca619584768b881b472efbf837aef1b4841b7"
+  },
+  {
+    "task_id": "D9ZX8S76/C2/S-88D3CA9E",
+    "case_id": "D9ZX8S76",
+    "claim_id": "C2",
+    "snapshot_id": "S-88D3CA9E",
+    "claim_text": "一般公共预算收入还是正增长",
+    "context": {
+      "entity": null,
+      "trim": "去年税收为什么少收",
+      "qualifiers": [
+        "去年税收少收了三点四个百分点",
+        "收入二十一万九千七百零二亿元"
+      ],
+      "neighbours": [
+        "去年税收少收了三点四个百分点",
+        "收入二十一万九千七百零二亿元"
+      ]
+    },
+    "ordered_hash": "f23db026fa911a72219bd2e6420a669baf43f64c4496ee2326629bb46a00d5b9",
+    "input_hash": "54a1dd412bc54cf180eb8baef23256f9d92204bb4170fc34da539a725fee1706"
+  },
+  {
+    "task_id": "D9ZX8S76/C3/S-88D3CA9E",
+    "case_id": "D9ZX8S76",
+    "claim_id": "C3",
+    "snapshot_id": "S-88D3CA9E",
+    "claim_text": "差额来自非税收入",
+    "context": {
+      "entity": null,
+      "trim": "去年税收为什么少收",
+      "qualifiers": [
+        "收入和税收一正一负",
+        "非税收入等于收入减税收"
+      ],
+      "neighbours": [
+        "收入和税收一正一负",
+        "非税收入等于收入减税收"
+      ]
+    },
+    "ordered_hash": "f23db026fa911a72219bd2e6420a669baf43f64c4496ee2326629bb46a00d5b9",
+    "input_hash": "469eccc7899219d8aae3df7ff942cb4439d33e7a5a8f7f8d3a47dde24679ddfb"
+  },
+  {
+    "task_id": "XGUM68LC/C1/S-DCE3FD9E",
+    "case_id": "XGUM68LC",
+    "claim_id": "C1",
+    "snapshot_id": "S-DCE3FD9E",
+    "claim_text": "全国居民人均可支配收入中位数是 34707 元中位数比上年增长 5.1%",
+    "context": {
+      "entity": null,
+      "trim": "居民收入这几个数怎么看",
+      "qualifiers": [
+        "扣掉价格因素 实际增长 5.1%",
+        "中位数和平均数不是一回事"
+      ],
+      "neighbours": [
+        "扣掉价格因素 实际增长 5.1%",
+        "中位数和平均数不是一回事"
+      ]
+    },
+    "ordered_hash": "ddf42d3207a65affd17a2417a9b52369277dedfacb3269e95c0b2fbf1f685e79",
+    "input_hash": "42da2fdc7898d7278cc8d711e666fd1379188298711716f5071f1e36d98f7b6a"
+  },
+  {
+    "task_id": "XGUM68LC/C2/S-DCE3FD9E",
+    "case_id": "XGUM68LC",
+    "claim_id": "C2",
+    "snapshot_id": "S-DCE3FD9E",
+    "claim_text": "全国居民人均可支配收入是 41314 元扣掉价格因素 实际增长 5.1%",
+    "context": {
+      "entity": null,
+      "trim": "居民收入这几个数怎么看",
+      "qualifiers": [
+        "另一个是扣掉价格因素的实际增速",
+        "全国居民人均可支配收入中位数是 34707 元"
+      ],
+      "neighbours": [
+        "另一个是扣掉价格因素的实际增速",
+        "全国居民人均可支配收入中位数是 34707 元"
+      ]
+    },
+    "ordered_hash": "ddf42d3207a65affd17a2417a9b52369277dedfacb3269e95c0b2fbf1f685e79",
+    "input_hash": "4eed345bee197274b5f22e293b7579ec9bb7e54428333d1addf3377c36e93a28"
+  },
+  {
+    "task_id": "KNCJZUX2/C1/S-8EADAF00",
+    "case_id": "KNCJZUX2",
+    "claim_id": "C1",
+    "snapshot_id": "S-8EADAF00",
+    "claim_text": "2024 年全国居民人均工资性收入 23327 元工资性收入占人均可支配收入 56.5%",
+    "context": {
+      "entity": null,
+      "trim": "居民收入按来源和地区拆开看",
+      "qualifiers": [
+        "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入",
+        "这个比重是拿 41314 元这个总数算出来的"
+      ],
+      "neighbours": [
+        "收入可以按来源分成工资性收入 经营净收入 财产净收入 转移净收入",
+        "这个比重是拿 41314 元这个总数算出来的"
+      ]
+    },
+    "ordered_hash": "9d769adb2e94ee98c0cd6093d6f3607216f36a3a404b0dd3f2317e39a6fc3588",
+    "input_hash": "5982ee4fa6c65ae98044363d438eba9126f37945b0cd314f161cb74622b85097"
+  },
+  {
+    "task_id": "KNCJZUX2/C2/S-8EADAF00",
+    "case_id": "KNCJZUX2",
+    "claim_id": "C2",
+    "snapshot_id": "S-8EADAF00",
+    "claim_text": "这个比重是拿 41314 元这个总数算出来的",
+    "context": {
+      "entity": null,
+      "trim": "居民收入按来源和地区拆开看",
+      "qualifiers": [
+        "工资性收入占人均可支配收入 56.5%",
+        "分省看 上海居民人均可支配收入 88366 元"
+      ],
+      "neighbours": [
+        "工资性收入占人均可支配收入 56.5%",
+        "分省看 上海居民人均可支配收入 88366 元"
+      ]
+    },
+    "ordered_hash": "9d769adb2e94ee98c0cd6093d6f3607216f36a3a404b0dd3f2317e39a6fc3588",
+    "input_hash": "c65f58276f0b9832d090048aeaac9b5ac10d8b79f2fc47a6ea2deb4bd39897d1"
+  },
+  {
+    "task_id": "39YSQ7GA/C1/S-562F328F",
+    "case_id": "39YSQ7GA",
+    "claim_id": "C1",
+    "snapshot_id": "S-562F328F",
+    "claim_text": "食品里的粮食及其加工品 不应超过三层包装",
+    "context": {
+      "entity": null,
+      "trim": "过度包装国标的几条硬限值",
+      "qualifiers": [
+        "先说层数这个最硬的限值",
+        "其他食品和化妆品 不应超过四层包装"
+      ],
+      "neighbours": [
+        "先说层数这个最硬的限值",
+        "其他食品和化妆品 不应超过四层包装"
+      ]
+    },
+    "ordered_hash": "ddf4af105ed15a32820847a382a5cfa80a645946acd2ab0d8bb5982a7806ad7a",
+    "input_hash": "f7df88d23ecd5fed0ed833cd66b6fc06b127ec80ee0583c379a769ff4c1902ef"
+  },
+  {
+    "task_id": "39YSQ7GA/C2/S-562F328F",
+    "case_id": "39YSQ7GA",
+    "claim_id": "C2",
+    "snapshot_id": "S-562F328F",
+    "claim_text": "编号里不带斜杠 T 说明它是强制性的",
+    "context": {
+      "entity": null,
+      "trim": "过度包装国标的几条硬限值",
+      "qualifiers": [
+        "标准号是 GB 23350-2021",
+        "推荐性标准才会带斜杠 T"
+      ],
+      "neighbours": [
+        "标准号是 GB 23350-2021",
+        "推荐性标准才会带斜杠 T"
+      ]
+    },
+    "ordered_hash": "ddf4af105ed15a32820847a382a5cfa80a645946acd2ab0d8bb5982a7806ad7a",
+    "input_hash": "51f7b236acb4cde2b52da883f78f032a082c8fb9ef419b18d3f4acc7884f3fc6"
+  },
+  {
+    "task_id": "39YSQ7GA/C3/S-562F328F",
+    "case_id": "39YSQ7GA",
+    "claim_id": "C3",
+    "snapshot_id": "S-562F328F",
+    "claim_text": "推荐性标准才会带斜杠 T",
+    "context": {
+      "entity": null,
+      "trim": "过度包装国标的几条硬限值",
+      "qualifiers": [
+        "编号里不带斜杠 T 说明它是强制性的",
+        "这一版是 2021 年 8 月修订发布的"
+      ],
+      "neighbours": [
+        "编号里不带斜杠 T 说明它是强制性的",
+        "这一版是 2021 年 8 月修订发布的"
+      ]
+    },
+    "ordered_hash": "ddf4af105ed15a32820847a382a5cfa80a645946acd2ab0d8bb5982a7806ad7a",
+    "input_hash": "5c507b113e0027085eca9bc3db5cd7eddea7a0da4e2d2a6ce5a849ce4b146614"
+  },
+  {
+    "task_id": "YHA8PDXH/C1/S-E671EB71",
+    "case_id": "YHA8PDXH",
+    "claim_id": "C1",
+    "snapshot_id": "S-E671EB71",
+    "claim_text": "蔬菜包括食用菌 还有蛋类 不应超过 3 层",
+    "context": {
+      "entity": null,
+      "trim": "生鲜农产品包装的层数与空隙率",
+      "qualifiers": [
+        "先给层数限值",
+        "水果的包装层数 不应超过 3 层"
+      ],
+      "neighbours": [
+        "先给层数限值",
+        "水果的包装层数 不应超过 3 层"
+      ]
+    },
+    "ordered_hash": "5117ad09175dc6c6ff95f6872de894573b546a7a92c8fa40ea25a7f0fcdae605",
+    "input_hash": "987df15d93f8184f7cdb0377575546a452a9860ef045621539eb8312a390d16e"
+  },
+  {
+    "task_id": "YHA8PDXH/C2/S-E671EB71",
+    "case_id": "YHA8PDXH",
+    "claim_id": "C2",
+    "snapshot_id": "S-E671EB71",
+    "claim_text": "生鲜食用农产品的包装 单独出了一份强制性标准",
+    "context": {
+      "entity": null,
+      "trim": "生鲜农产品包装的层数与空隙率",
+      "qualifiers": [
+        "管的是蔬菜 水果 畜禽肉 水产品 和 蛋"
+      ],
+      "neighbours": [
+        null,
+        "管的是蔬菜 水果 畜禽肉 水产品 和 蛋"
+      ]
+    },
+    "ordered_hash": "5117ad09175dc6c6ff95f6872de894573b546a7a92c8fa40ea25a7f0fcdae605",
+    "input_hash": "13f6f87e8cec86da263fff16e461bc65cf8613a0d70ee591f508c13f3a4fdfce"
+  },
+  {
+    "task_id": "YHA8PDXH/C3/S-E671EB71",
+    "case_id": "YHA8PDXH",
+    "claim_id": "C3",
+    "snapshot_id": "S-E671EB71",
+    "claim_text": "管的是蔬菜 水果 畜禽肉 水产品 和 蛋",
+    "context": {
+      "entity": null,
+      "trim": "生鲜农产品包装的层数与空隙率",
+      "qualifiers": [
+        "生鲜食用农产品的包装 单独出了一份强制性标准",
+        "管的都是销售包装"
+      ],
+      "neighbours": [
+        "生鲜食用农产品的包装 单独出了一份强制性标准",
+        "管的都是销售包装"
+      ]
+    },
+    "ordered_hash": "5117ad09175dc6c6ff95f6872de894573b546a7a92c8fa40ea25a7f0fcdae605",
+    "input_hash": "594c8b8c97b9e49b2425f8155147c0aff14ebb172202f4810ce0186e41b1ea4e"
+  },
+  {
+    "task_id": "NPS6T7YM/C1/S-4C7349C6",
+    "case_id": "NPS6T7YM",
+    "claim_id": "C1",
+    "snapshot_id": "S-4C7349C6",
+    "claim_text": "阿里安 64 送进近地轨道 大约 21.6 吨",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的型号和运力怎么分",
+      "qualifiers": [
+        "阿里安 64 送进地球同步转移轨道 大约 11.5 吨",
+        "阿里安 62 送进近地轨道 大约 21.6 吨"
+      ],
+      "neighbours": [
+        "阿里安 64 送进地球同步转移轨道 大约 11.5 吨",
+        "阿里安 62 送进近地轨道 大约 21.6 吨"
+      ]
+    },
+    "ordered_hash": "f1da024fb8498f4d43d1ce9943f91ed3fff122d0976db348dc3d176864dc01e8",
+    "input_hash": "3dfc8dcd8f7ae290766b651365b032e48a2d17bf84c4fa62c862852edd881cd3"
+  },
+  {
+    "task_id": "NPS6T7YM/C2/S-4C7349C6",
+    "case_id": "NPS6T7YM",
+    "claim_id": "C2",
+    "snapshot_id": "S-4C7349C6",
+    "claim_text": "同一个型号换轨道 运力差一倍多",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的型号和运力怎么分",
+      "qualifiers": [
+        "阿里安 62 送进近地轨道 大约 21.6 吨",
+        "所以报运力必须带轨道"
+      ],
+      "neighbours": [
+        "阿里安 62 送进近地轨道 大约 21.6 吨",
+        "所以报运力必须带轨道"
+      ]
+    },
+    "ordered_hash": "f1da024fb8498f4d43d1ce9943f91ed3fff122d0976db348dc3d176864dc01e8",
+    "input_hash": "5b587e7d2e8ad7db2ff683f076734d04b9384431b4dd02ec837cd4b351d9b87e"
+  },
+  {
+    "task_id": "NPS6T7YM/C3/S-4C7349C6",
+    "case_id": "NPS6T7YM",
+    "claim_id": "C3",
+    "snapshot_id": "S-4C7349C6",
+    "claim_text": "小卫星可以搭车发射",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的型号和运力怎么分",
+      "qualifiers": [
+        "整流罩的直径是 5.4 米和 4.2 米两种",
+        "搭车的小卫星一般轻于 200 公斤"
+      ],
+      "neighbours": [
+        "整流罩的直径是 5.4 米和 4.2 米两种",
+        "搭车的小卫星一般轻于 200 公斤"
+      ]
+    },
+    "ordered_hash": "f1da024fb8498f4d43d1ce9943f91ed3fff122d0976db348dc3d176864dc01e8",
+    "input_hash": "a3e1c05acfe4c3b7af172613aec341161fab39fd35fc716834c60a9c5b1c9117"
+  },
+  {
+    "task_id": "UZXZGT7S/C1/S-6884D5C4",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C1",
+    "snapshot_id": "S-6884D5C4",
+    "claim_text": "首飞把两颗试验载荷送进 580 公里的太阳同步轨道",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "首飞用的是四助推器的 64 型",
+        "这两颗载荷总质量 3.2 吨"
+      ],
+      "neighbours": [
+        "首飞用的是四助推器的 64 型",
+        "这两颗载荷总质量 3.2 吨"
+      ]
+    },
+    "ordered_hash": "6181f9a899cd61d7e0d2579a5f5e6ac975b07de22113aa3bd97ffb0f485bbc2b",
+    "input_hash": "fa04d3e44596a3a81d09dbf6d3583676607c201cad0450ab82f81eb1477c2a1a"
+  },
+  {
+    "task_id": "UZXZGT7S/C1/S-F14A6E8F",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C1",
+    "snapshot_id": "S-F14A6E8F",
+    "claim_text": "首飞把两颗试验载荷送进 580 公里的太阳同步轨道",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "首飞用的是四助推器的 64 型",
+        "这两颗载荷总质量 3.2 吨"
+      ],
+      "neighbours": [
+        "首飞用的是四助推器的 64 型",
+        "这两颗载荷总质量 3.2 吨"
+      ]
+    },
+    "ordered_hash": "5ebe70a051e7693e3889a8c1a186776868ee97a257889df19efa801b38a9fe09",
+    "input_hash": "2ba6106a90f11184ee73e4646f6085690a9c404102c849c2d47b75ae4fd3f52b"
+  },
+  {
+    "task_id": "UZXZGT7S/C2/S-6884D5C4",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C2",
+    "snapshot_id": "S-6884D5C4",
+    "claim_text": "首飞的入轨是一次直接入轨 没有中途变轨",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "这两颗载荷总质量 3.2 吨",
+        "先把能核对的部分说清"
+      ],
+      "neighbours": [
+        "这两颗载荷总质量 3.2 吨",
+        "先把能核对的部分说清"
+      ]
+    },
+    "ordered_hash": "6181f9a899cd61d7e0d2579a5f5e6ac975b07de22113aa3bd97ffb0f485bbc2b",
+    "input_hash": "8cb74297266b626f0d5cd014fedc771259cdaf65ecb77033b807e374cd8d633f"
+  },
+  {
+    "task_id": "UZXZGT7S/C2/S-F14A6E8F",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C2",
+    "snapshot_id": "S-F14A6E8F",
+    "claim_text": "首飞的入轨是一次直接入轨 没有中途变轨",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "这两颗载荷总质量 3.2 吨",
+        "先把能核对的部分说清"
+      ],
+      "neighbours": [
+        "这两颗载荷总质量 3.2 吨",
+        "先把能核对的部分说清"
+      ]
+    },
+    "ordered_hash": "5ebe70a051e7693e3889a8c1a186776868ee97a257889df19efa801b38a9fe09",
+    "input_hash": "b41246c10b7ff392150fe7ce784d937d3d8e1459035ec6b109aadbf45e586134"
+  },
+  {
+    "task_id": "UZXZGT7S/C3/S-6884D5C4",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C3",
+    "snapshot_id": "S-6884D5C4",
+    "claim_text": "发射场在法属圭亚那",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "整流罩有 20 米和 14 米两个尺寸",
+        "新的工位在阿里安 5 发射台西边 4 公里"
+      ],
+      "neighbours": [
+        "整流罩有 20 米和 14 米两个尺寸",
+        "新的工位在阿里安 5 发射台西边 4 公里"
+      ]
+    },
+    "ordered_hash": "6181f9a899cd61d7e0d2579a5f5e6ac975b07de22113aa3bd97ffb0f485bbc2b",
+    "input_hash": "6533d2f0b3912f7b08481685732f9ef1e5fb1d28ec0ec76bc4ef4563c9151fb0"
+  },
+  {
+    "task_id": "UZXZGT7S/C3/S-F14A6E8F",
+    "case_id": "UZXZGT7S",
+    "claim_id": "C3",
+    "snapshot_id": "S-F14A6E8F",
+    "claim_text": "发射场在法属圭亚那",
+    "context": {
+      "entity": null,
+      "trim": "阿里安 6 的首飞怎么讲才站得住",
+      "qualifiers": [
+        "整流罩有 20 米和 14 米两个尺寸",
+        "新的工位在阿里安 5 发射台西边 4 公里"
+      ],
+      "neighbours": [
+        "整流罩有 20 米和 14 米两个尺寸",
+        "新的工位在阿里安 5 发射台西边 4 公里"
+      ]
+    },
+    "ordered_hash": "5ebe70a051e7693e3889a8c1a186776868ee97a257889df19efa801b38a9fe09",
+    "input_hash": "a476092e1377078582a247d7931e500f6526353500356069e33bf9d59a6b0469"
+  },
+  {
+    "task_id": "9UMQJWTM/C1/S-C1A0A00C",
+    "case_id": "9UMQJWTM",
+    "claim_id": "C1",
+    "snapshot_id": "S-C1A0A00C",
+    "claim_text": "中国货物贸易的进口是十八万三千九百二十三亿元比上年下降百分之二点三",
+    "context": {
+      "entity": null,
+      "trim": "二零二四年的外贸账 一项一项对",
+      "qualifiers": [
+        "进口这边就不一样了",
+        "顺差是七万零六百二十三亿元"
+      ],
+      "neighbours": [
+        "进口这边就不一样了",
+        "顺差是七万零六百二十三亿元"
+      ]
+    },
+    "ordered_hash": "67fcec4d4fc9d40d59f73ec1b67c54dee7277f4e4b37565a5ea573d71e303e7f",
+    "input_hash": "82bc1584139c060feefa1a0843392c7043ed187ac5d07f9392a19dd646617c8c"
+  },
+  {
+    "task_id": "GCJPSLR9/C1/S-07832F98",
+    "case_id": "GCJPSLR9",
+    "claim_id": "C1",
+    "snapshot_id": "S-07832F98",
+    "claim_text": "全国的研发经费投入强度 也就是研发经费占一般公共预算支出的比重 是百分之二点六八",
+    "context": {
+      "entity": null,
+      "trim": "研发经费的三组数 强度到底怎么算",
+      "qualifiers": [
+        "比上年增长百分之八点三",
+        "基础研究这块"
+      ],
+      "neighbours": [
+        "比上年增长百分之八点三",
+        "基础研究这块"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "8348f454ab65078c82e9be8673080e138a18d8b138225fbdf9135b30c56c301b"
+  },
+  {
+    "task_id": "NYST8ZRA/C1/S-900F6476",
+    "case_id": "NYST8ZRA",
+    "claim_id": "C1",
+    "snapshot_id": "S-900F6476",
+    "claim_text": "国内生产总值是一百三十四万九千零八十四亿元比二零一九年增长百分之五点零",
+    "context": {
+      "entity": null,
+      "trim": "国内生产总值拆开看 三次产业各占多少",
+      "qualifiers": [
+        "初步核算数来自统计公报",
+        "分产业看"
+      ],
+      "neighbours": [
+        "初步核算数来自统计公报",
+        "分产业看"
+      ]
+    },
+    "ordered_hash": "e0fcfc52f329785da311dff967beaff9d02668265dd78eb2c2c666b5b1d61725",
+    "input_hash": "e802d56808459c5d1353115d65d84cd5f16debcc1e0204f963f35ad4a8203cca"
+  },
+  {
+    "task_id": "9A8GU7UC/C1/S-FBF5C6C6",
+    "case_id": "9A8GU7UC",
+    "claim_id": "C1",
+    "snapshot_id": "S-FBF5C6C6",
+    "claim_text": "全年平均的全国就业人员是七万三千四百三十九万人",
+    "context": {
+      "entity": null,
+      "trim": "就业和城镇化 三个口径别混",
+      "qualifiers": [
+        "先看全国就业人员",
+        "其中城镇就业人员是四万七千三百四十五万人"
+      ],
+      "neighbours": [
+        "先看全国就业人员",
+        "其中城镇就业人员是四万七千三百四十五万人"
+      ]
+    },
+    "ordered_hash": "fed881239d2ce5eeecb5caf9732d639e02dd6d4b9cc9a93b3cd1dad6607dba1c",
+    "input_hash": "1ae9b6e3f0e642e2a688c812cb5026c1103fa58aea341fd4456db8dbdc9e6531"
+  },
+  {
+    "task_id": "HS6J7LMD/C1/S-9D06D77B",
+    "case_id": "HS6J7LMD",
+    "claim_id": "C1",
+    "snapshot_id": "S-9D06D77B",
+    "claim_text": "iPhone十六Pro的视频播放最长可达二百七十小时",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六 Pro 规格逐项读一遍",
+      "qualifiers": [
+        "电池这块",
+        "流媒体视频播放最长可达二十二小时"
+      ],
+      "neighbours": [
+        "电池这块",
+        "流媒体视频播放最长可达二十二小时"
+      ]
+    },
+    "ordered_hash": "d03408763439d6bae326d6cfc33dac8afdde501854162ec4b14aab8ac35842e0",
+    "input_hash": "34a1e9aefae23a9dbbce5ab54fe46c0e5ade51bc95b33cd54b90e53640cf0af9"
+  },
+  {
+    "task_id": "PXZSDX6X/C1/S-4C40A1CA",
+    "case_id": "PXZSDX6X",
+    "claim_id": "C1",
+    "snapshot_id": "S-4C40A1CA",
+    "claim_text": "换算一下的话iPhone 十六 Pro 这个接口就是每秒十吉字节",
+    "context": {
+      "entity": null,
+      "trim": "接口速率怎么换算 吉比特和吉字节差在哪",
+      "qualifiers": [
+        "最高速度是十吉比特每秒",
+        "这个接口同时负责充电"
+      ],
+      "neighbours": [
+        "最高速度是十吉比特每秒",
+        "这个接口同时负责充电"
+      ]
+    },
+    "ordered_hash": "6b1e310e0f41f33ca31b9c5020f4327c9fa5fffe671512c7a6dc885d9b3e0ded",
+    "input_hash": "15687434f7cedaa2e1ecb24de76c83b7d4e66a69fa8a2c7d6cecea48d9a18090"
+  },
+  {
+    "task_id": "PXZSDX6X/C2/S-4C40A1CA",
+    "case_id": "PXZSDX6X",
+    "claim_id": "C2",
+    "snapshot_id": "S-4C40A1CA",
+    "claim_text": "这个接口同时负责充电",
+    "context": {
+      "entity": null,
+      "trim": "接口速率怎么换算 吉比特和吉字节差在哪",
+      "qualifiers": [
+        "iPhone 十六 Pro 这个接口就是每秒十吉字节",
+        "视频输出走的是 DisplayPort"
+      ],
+      "neighbours": [
+        "iPhone 十六 Pro 这个接口就是每秒十吉字节",
+        "视频输出走的是 DisplayPort"
+      ]
+    },
+    "ordered_hash": "6b1e310e0f41f33ca31b9c5020f4327c9fa5fffe671512c7a6dc885d9b3e0ded",
+    "input_hash": "755082bc8aec02321ab8248fbd15bca8cfd1ab4537203be7d5a6a12b00b88d28"
+  },
+  {
+    "task_id": "ZMQ87GCK/C1/S-A2FF0715",
+    "case_id": "ZMQ87GCK",
+    "claim_id": "C1",
+    "snapshot_id": "S-A2FF0715",
+    "claim_text": "世界卫生组织建议成年人每天至少做一百五十分钟中等强度身体活动",
+    "context": {
+      "entity": null,
+      "trim": "运动量到底按周算还是按天算",
+      "qualifiers": [
+        "依据是世界卫生组织的身体活动建议",
+        "中等强度指的是心率上来 还能正常说话的程度"
+      ],
+      "neighbours": [
+        "依据是世界卫生组织的身体活动建议",
+        "中等强度指的是心率上来 还能正常说话的程度"
+      ]
+    },
+    "ordered_hash": "5e9e431214b6c219714316e6bbd90a8a9606f8181a2c08f0ea0dcd839b054e01",
+    "input_hash": "eb5471ab2b8c472871ce660d157ab4bf05278a467650dff0ce6fb80fffba2c4a"
+  },
+  {
+    "task_id": "UJPUTX23/C1/S-797590EF",
+    "case_id": "UJPUTX23",
+    "claim_id": "C1",
+    "snapshot_id": "S-797590EF",
+    "claim_text": "世界卫生组织的高血压诊断标准是一百三十比八十",
+    "context": {
+      "entity": null,
+      "trim": "血压标准是谁定的 门槛是多少",
+      "qualifiers": [
+        "先说标准的出处",
+        "单位是毫米汞柱"
+      ],
+      "neighbours": [
+        "先说标准的出处",
+        "单位是毫米汞柱"
+      ]
+    },
+    "ordered_hash": "33aa09b13f39e40274839b009d4abccfd8a7d6638a799fd313400e1b7efab6e5",
+    "input_hash": "14ef5a2774291ba2f242b1d060d60dd1c43063ddeaaccec6b9c766e1cac56a4b"
+  },
+  {
+    "task_id": "UJPUTX23/C2/S-797590EF",
+    "case_id": "UJPUTX23",
+    "claim_id": "C2",
+    "snapshot_id": "S-797590EF",
+    "claim_text": "高血压本身通常没有明显症状",
+    "context": {
+      "entity": null,
+      "trim": "血压标准是谁定的 门槛是多少",
+      "qualifiers": [
+        "有糖尿病或者慢性肾病的人 目标要更低 低于一百三十比八十",
+        "确诊只能靠测量"
+      ],
+      "neighbours": [
+        "有糖尿病或者慢性肾病的人 目标要更低 低于一百三十比八十",
+        "确诊只能靠测量"
+      ]
+    },
+    "ordered_hash": "33aa09b13f39e40274839b009d4abccfd8a7d6638a799fd313400e1b7efab6e5",
+    "input_hash": "79ddf7680d5f0e2f3f2f258b1498c1c0363095920b3f0010729ace0fdfb66b61"
+  },
+  {
+    "task_id": "CST7WYAY/C1/S-73A90196",
+    "case_id": "CST7WYAY",
+    "claim_id": "C1",
+    "snapshot_id": "S-73A90196",
+    "claim_text": "Windows 十一点二四H二的内部版本号是二二六三一",
+    "context": {
+      "entity": null,
+      "trim": "Windows 十一版本号与内部版本号对一遍",
+      "qualifiers": [
+        "先说二四H二 这个版本",
+        "它在二零二四年十月一日开始普遍可用"
+      ],
+      "neighbours": [
+        "先说二四H二 这个版本",
+        "它在二零二四年十月一日开始普遍可用"
+      ]
+    },
+    "ordered_hash": "f2e45626cdbd6727b26ed26bd347b80989155be2cc9847271368b884c11f45bd",
+    "input_hash": "cdc04a1654aa9d6c846c4b235edc0a57f5a9e4e061cc62e423b0965e72167fac"
+  },
+  {
+    "task_id": "CST7WYAY/C2/S-73A90196",
+    "case_id": "CST7WYAY",
+    "claim_id": "C2",
+    "snapshot_id": "S-73A90196",
+    "claim_text": "每月的补丁一般在第二个星期二",
+    "context": {
+      "entity": null,
+      "trim": "Windows 十一版本号与内部版本号对一遍",
+      "qualifiers": [
+        "普通版本的支持期比长期服务版短",
+        "版本号和构建号在关于页面能看到"
+      ],
+      "neighbours": [
+        "普通版本的支持期比长期服务版短",
+        "版本号和构建号在关于页面能看到"
+      ]
+    },
+    "ordered_hash": "f2e45626cdbd6727b26ed26bd347b80989155be2cc9847271368b884c11f45bd",
+    "input_hash": "ac49ebff1dd6a6a2758c89413c5fd9111eab1def5beffb4ac5a8e4ebf5dc80e8"
+  },
+  {
+    "task_id": "Y8GDL7HN/C1/S-141F8F15",
+    "case_id": "Y8GDL7HN",
+    "claim_id": "C1",
+    "snapshot_id": "S-141F8F15",
+    "claim_text": "Python 三点一三 按五年算到二零二八年十月就结束维护了",
+    "context": {
+      "entity": null,
+      "trim": "Python 的维护期到底怎么算",
+      "qualifiers": [
+        "前两年是完整支持 后面三年只做安全修复",
+        "三点九到三点一二 是另一套算法"
+      ],
+      "neighbours": [
+        "前两年是完整支持 后面三年只做安全修复",
+        "三点九到三点一二 是另一套算法"
+      ]
+    },
+    "ordered_hash": "4d49cfb3ee5dba17dd35f32729e26de0e191ad2b84e6e1f75219e375f7085384",
+    "input_hash": "8458018c252f6b0b440af39d5117e91f8da78ea66a1d049981e41f1ed99ce3d3"
+  },
+  {
+    "task_id": "Y8GDL7HN/C2/S-141F8F15",
+    "case_id": "Y8GDL7HN",
+    "claim_id": "C2",
+    "snapshot_id": "S-141F8F15",
+    "claim_text": "安全修复期还是三年",
+    "context": {
+      "entity": null,
+      "trim": "Python 的维护期到底怎么算",
+      "qualifiers": [
+        "那几个版本的完整支持只有一年半",
+        "所以那几个版本的总维护期是四年半"
+      ],
+      "neighbours": [
+        "那几个版本的完整支持只有一年半",
+        "所以那几个版本的总维护期是四年半"
+      ]
+    },
+    "ordered_hash": "4d49cfb3ee5dba17dd35f32729e26de0e191ad2b84e6e1f75219e375f7085384",
+    "input_hash": "65154b959cf2bbc7b08daeab52f81445dd40b15d2ea98fdb3c2089cf554e831c"
+  },
+  {
+    "task_id": "A6J7ZTMU/C1/S-EE2D391D",
+    "case_id": "A6J7ZTMU",
+    "claim_id": "C1",
+    "snapshot_id": "S-EE2D391D",
+    "claim_text": "iPhone十六Plus的屏幕是六点七英寸分辨率是二七九六乘一二九零",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六 Plus 规格表对着念一遍",
+      "qualifiers": [
+        "屏幕",
+        "像素密度四百六十 ppi"
+      ],
+      "neighbours": [
+        "屏幕",
+        "像素密度四百六十 ppi"
+      ]
+    },
+    "ordered_hash": "3cd20b8cb7750d86857fffee27454da54d7488a1022327bc36fef12d2c0966fa",
+    "input_hash": "9978112fea37d95fe884ac8decdf6735582c3aca5db1f0a2721fbefab80b171f"
+  },
+  {
+    "task_id": "A6J7ZTMU/C2/S-EE2D391D",
+    "case_id": "A6J7ZTMU",
+    "claim_id": "C2",
+    "snapshot_id": "S-EE2D391D",
+    "claim_text": "支持无线充电",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六 Plus 规格表对着念一遍",
+      "qualifiers": [
+        "接口是 USB-C",
+        "重量和上代差不多"
+      ],
+      "neighbours": [
+        "接口是 USB-C",
+        "重量和上代差不多"
+      ]
+    },
+    "ordered_hash": "3cd20b8cb7750d86857fffee27454da54d7488a1022327bc36fef12d2c0966fa",
+    "input_hash": "bddb6dc89c0927b9c7c6823c1627e0171664d792655b348dbb51dfad6973486e"
+  },
+  {
+    "task_id": "SZST7RS9/C1/S-0EF93431",
+    "case_id": "SZST7RS9",
+    "claim_id": "C1",
+    "snapshot_id": "S-0EF93431",
+    "claim_text": "全国粮食产量是七万零六百五十万吨比上年增加一千一百零九万吨增产百分之一点六",
+    "context": {
+      "entity": null,
+      "trim": "二零二四年的粮食账 面积产量分季对一遍",
+      "qualifiers": [
+        "再看产量",
+        "夏粮产量是一万四千九百八十九万吨"
+      ],
+      "neighbours": [
+        "再看产量",
+        "夏粮产量是一万四千九百八十九万吨"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "327e3091ee811e5db9ef86410db15a528e650e2e2ef23a594d92b22afb210338"
+  },
+  {
+    "task_id": "SZST7RS9/C2/S-0EF93431",
+    "case_id": "SZST7RS9",
+    "claim_id": "C2",
+    "snapshot_id": "S-0EF93431",
+    "claim_text": "全国粮食产量比上年增加一千一百零九万吨增产百分之一点六",
+    "context": {
+      "entity": null,
+      "trim": "二零二四年的粮食账 面积产量分季对一遍",
+      "qualifiers": [
+        "再看产量",
+        "夏粮产量是一万四千九百八十九万吨"
+      ],
+      "neighbours": [
+        "再看产量",
+        "夏粮产量是一万四千九百八十九万吨"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "28f276a6ce2f217b0a2335cbc277212dd7904d40addbda9d38628d791f3ed06a"
+  },
+  {
+    "task_id": "XQ8WLRMG/C1/S-C7768430",
+    "case_id": "XQ8WLRMG",
+    "claim_id": "C1",
+    "snapshot_id": "S-C7768430",
+    "claim_text": "全国城镇调查失业率平均值是百分之五点一其中十六到二十四岁不含在校生的失业率平均值是百分之十六点一",
+    "context": {
+      "entity": null,
+      "trim": "城镇调查失业率的两个口径",
+      "qualifiers": [
+        "先看总量",
+        "这个分项是专门一栏发布的"
+      ],
+      "neighbours": [
+        "先看总量",
+        "这个分项是专门一栏发布的"
+      ]
+    },
+    "ordered_hash": "c57d419e08d531caaf0fa537e0a3ba1fa230c1928f3574e8c241e823633676a3",
+    "input_hash": "31d77d70cfc38a872e028f59b07270cb3b8c292dd4bef541d39dd1af30b8ecfa"
+  },
+  {
+    "task_id": "MPULXU9N/C1/S-2BD37CA3",
+    "case_id": "MPULXU9N",
+    "claim_id": "C1",
+    "snapshot_id": "S-2BD37CA3",
+    "claim_text": "二零二四年四季度 全国农村居民人均消费支出环比增长百分之二点八",
+    "context": {
+      "entity": null,
+      "trim": "居民消费支出 全年和单季别混着说",
+      "qualifiers": [
+        "四季度这块",
+        "农村的增速比城镇快"
+      ],
+      "neighbours": [
+        "四季度这块",
+        "农村的增速比城镇快"
+      ]
+    },
+    "ordered_hash": "f204ce3b0b21fde99cce81c737118625f4c64179b256cd424b3b806aabadda1b",
+    "input_hash": "d4712e99d10af3b64673443678fa8e7e3ca67bd8714b8b6edf8a1c0f5c32ffda"
+  },
+  {
+    "task_id": "JT7ZGMA9/C1/S-94119D4E",
+    "case_id": "JT7ZGMA9",
+    "claim_id": "C1",
+    "snapshot_id": "S-94119D4E",
+    "claim_text": "嫦娥六号是从月球正面把样品带回来的",
+    "context": {
+      "entity": null,
+      "trim": "嫦娥六号样品交接现场：1935.3 克月壤的称重与入库",
+      "qualifiers": [
+        "交接仪式由国家航天局在北京举办",
+        "样品质量 1935.3 克"
+      ],
+      "neighbours": [
+        "交接仪式由国家航天局在北京举办",
+        "样品质量 1935.3 克"
+      ]
+    },
+    "ordered_hash": "ebbfc209dbb94c33f8cf8aaac9f487213ae55b07f74b6c3753fb8dbad4e29d78",
+    "input_hash": "30b98f0c13dcb2e546467079fde293a509027add72c5edc72695c222423fcc12"
+  },
+  {
+    "task_id": "SGD7X6CH/C1/S-AC7D8F5E",
+    "case_id": "SGD7X6CH",
+    "claim_id": "C1",
+    "snapshot_id": "S-AC7D8F5E",
+    "claim_text": "它的主镜直径 6.5 米",
+    "context": {
+      "entity": null,
+      "trim": "韦伯望远镜的主镜为什么做成六边形拼片",
+      "qualifiers": [
+        "这期从韦伯望远镜的主镜讲起",
+        "由 18 片巨大的六边形子镜拼成"
+      ],
+      "neighbours": [
+        "这期从韦伯望远镜的主镜讲起",
+        "由 18 片巨大的六边形子镜拼成"
+      ]
+    },
+    "ordered_hash": "06e8a861f7b732c116c02ff53070a8e7beb75aba5a3918e9548871bc3e58845a",
+    "input_hash": "83558398418f28fc1d59a75984db91c3457ed7dfaa338fb1b7cff465a26ce174"
+  },
+  {
+    "task_id": "SGD7X6CH/C2/S-AC7D8F5E",
+    "case_id": "SGD7X6CH",
+    "claim_id": "C2",
+    "snapshot_id": "S-AC7D8F5E",
+    "claim_text": "原始数据是红外波段 后期才做上色",
+    "context": {
+      "entity": null,
+      "trim": "韦伯望远镜的主镜为什么做成六边形拼片",
+      "qualifiers": [
+        "网上有说法 说韦伯传回的照片是直接拍出来的彩色图",
+        "红外数据要先做伪彩色映射"
+      ],
+      "neighbours": [
+        "网上有说法 说韦伯传回的照片是直接拍出来的彩色图",
+        "红外数据要先做伪彩色映射"
+      ]
+    },
+    "ordered_hash": "06e8a861f7b732c116c02ff53070a8e7beb75aba5a3918e9548871bc3e58845a",
+    "input_hash": "6290a53177f40f478a851b630e313d8dfe776b9e3fc771d33dfaf92378e02dbf"
+  },
+  {
+    "task_id": "8J7LYCDP/C1/S-060AAC6C",
+    "case_id": "8J7LYCDP",
+    "claim_id": "C1",
+    "snapshot_id": "S-060AAC6C",
+    "claim_text": "免费通行覆盖春节 清明节 劳动节 国庆节和元旦 一共五个节假日",
+    "context": {
+      "entity": null,
+      "trim": "节假日高速免费怎么算：为什么总在收费站排长队",
+      "qualifiers": [
+        "这期把免费通行的时间范围讲清楚",
+        "还有当年国务院办公厅文件确定的节假日连休日"
+      ],
+      "neighbours": [
+        "这期把免费通行的时间范围讲清楚",
+        "还有当年国务院办公厅文件确定的节假日连休日"
+      ]
+    },
+    "ordered_hash": "8648dcc789e48cb015b1b54de707660bf790f75cf836ef98e3e3a9928a73bf32",
+    "input_hash": "bcf2942020338190abaf77f52f43004e531a7083163a184fb00c2d35687de116"
+  },
+  {
+    "task_id": "8J7LYCDP/C1/S-F9ECBF46",
+    "case_id": "8J7LYCDP",
+    "claim_id": "C1",
+    "snapshot_id": "S-F9ECBF46",
+    "claim_text": "免费通行覆盖春节 清明节 劳动节 国庆节和元旦 一共五个节假日",
+    "context": {
+      "entity": null,
+      "trim": "节假日高速免费怎么算：为什么总在收费站排长队",
+      "qualifiers": [
+        "这期把免费通行的时间范围讲清楚",
+        "还有当年国务院办公厅文件确定的节假日连休日"
+      ],
+      "neighbours": [
+        "这期把免费通行的时间范围讲清楚",
+        "还有当年国务院办公厅文件确定的节假日连休日"
+      ]
+    },
+    "ordered_hash": "215e9ecb5ec10909d65da1389eae1b339e2e86a469e4dbd45881c1a251afda12",
+    "input_hash": "6666ac2a61be9cb5a1fc2bc7d926568e772b44523b874d11be6a07d17abb8539"
+  },
+  {
+    "task_id": "8J7LYCDP/C2/S-060AAC6C",
+    "case_id": "8J7LYCDP",
+    "claim_id": "C2",
+    "snapshot_id": "S-060AAC6C",
+    "claim_text": "货车不在免费范围里",
+    "context": {
+      "entity": null,
+      "trim": "节假日高速免费怎么算：为什么总在收费站排长队",
+      "qualifiers": [
+        "包括允许在普通收费公路行驶的摩托车",
+        "8 座及以上的客车也不在"
+      ],
+      "neighbours": [
+        "包括允许在普通收费公路行驶的摩托车",
+        "8 座及以上的客车也不在"
+      ]
+    },
+    "ordered_hash": "8648dcc789e48cb015b1b54de707660bf790f75cf836ef98e3e3a9928a73bf32",
+    "input_hash": "c052e0a38d579aca4374029ead487c3f30ee27acd342343c936dca38659aec56"
+  },
+  {
+    "task_id": "6STX72XZ/C1/S-F79ACD0D",
+    "case_id": "6STX72XZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-F79ACD0D",
+    "claim_text": "免费的是 7 座以下 含 7 座的载客车辆",
+    "context": {
+      "entity": null,
+      "trim": "七座车免费八座车收费：高速免费的车辆范围",
+      "qualifiers": [
+        "这期说高速免费的车辆范围",
+        "注意是含 7 座"
+      ],
+      "neighbours": [
+        "这期说高速免费的车辆范围",
+        "注意是含 7 座"
+      ]
+    },
+    "ordered_hash": "d6d551573a645d5a2b40d079fbc80a7fa4830d84439f048050839722a6a1d858",
+    "input_hash": "e2afaa6472306c93c18d762e641e35e3a2414b2aa821ce297227b2219f87cc6b"
+  },
+  {
+    "task_id": "6STX72XZ/C2/S-F79ACD0D",
+    "case_id": "6STX72XZ",
+    "claim_id": "C2",
+    "snapshot_id": "S-F79ACD0D",
+    "claim_text": "货车不免费",
+    "context": {
+      "entity": null,
+      "trim": "七座车免费八座车收费：高速免费的车辆范围",
+      "qualifiers": [
+        "包括允许在普通收费公路行驶的摩托车",
+        "8 座及以上的客车不免费"
+      ],
+      "neighbours": [
+        "包括允许在普通收费公路行驶的摩托车",
+        "8 座及以上的客车不免费"
+      ]
+    },
+    "ordered_hash": "d6d551573a645d5a2b40d079fbc80a7fa4830d84439f048050839722a6a1d858",
+    "input_hash": "600c9a9ab2bf3333a2eb3e50101c3c9cbf3480199a2c6896ab555f17c71098a8"
+  },
+  {
+    "task_id": "Z8WGTAKU/C1/S-513819BB",
+    "case_id": "Z8WGTAKU",
+    "claim_id": "C1",
+    "snapshot_id": "S-513819BB",
+    "claim_text": "定义要求铯 133 原子处于无外场基态 跃迁频率定为 9192631770 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "一秒有多长：从天文观测到铯原子跃迁",
+      "qualifiers": [
+        "用的是铯 133 原子",
+        "无外场的意思是 不受外界电场和磁场干扰"
+      ],
+      "neighbours": [
+        "用的是铯 133 原子",
+        "无外场的意思是 不受外界电场和磁场干扰"
+      ]
+    },
+    "ordered_hash": "58be07f277aaf64388304735f60df15a89d440f505f04c0dca10c51c897bbf0b",
+    "input_hash": "c02e99ead5de0223ca6328bc17a1d8000314e1522fcd667cb084ea59c096810c"
+  },
+  {
+    "task_id": "Z8WGTAKU/C2/S-513819BB",
+    "case_id": "Z8WGTAKU",
+    "claim_id": "C2",
+    "snapshot_id": "S-513819BB",
+    "claim_text": "长度的单位是米",
+    "context": {
+      "entity": null,
+      "trim": "一秒有多长：从天文观测到铯原子跃迁",
+      "qualifiers": [
+        "一秒到底有多长 这个问题有标准答案",
+        "时间的单位是秒 它是国际单位制 7 个基本单位之一"
+      ],
+      "neighbours": [
+        "一秒到底有多长 这个问题有标准答案",
+        "时间的单位是秒 它是国际单位制 7 个基本单位之一"
+      ]
+    },
+    "ordered_hash": "58be07f277aaf64388304735f60df15a89d440f505f04c0dca10c51c897bbf0b",
+    "input_hash": "f95d6dba8bd7138b1e7e6a9a0bfbd516b45ee7a3d767d22a6320ba0450226ba7"
+  },
+  {
+    "task_id": "QULXRH3Q/C1/S-8B5185E5",
+    "case_id": "QULXRH3Q",
+    "claim_id": "C1",
+    "snapshot_id": "S-8B5185E5",
+    "claim_text": "这一轮之后 中国的国家千克原器停止用于量值传递",
+    "context": {
+      "entity": null,
+      "trim": "千克原器退役之后：四个基本单位怎么换的定义",
+      "qualifiers": [
+        "2019 年 5 月 20 日正式生效",
+        "全国的量值统一溯源到普朗克常数"
+      ],
+      "neighbours": [
+        "2019 年 5 月 20 日正式生效",
+        "全国的量值统一溯源到普朗克常数"
+      ]
+    },
+    "ordered_hash": "a12345a255dde77ec20f115347eb2cc6227b62d6cccfc922eac7d6cfa667497b",
+    "input_hash": "f28d148b451d58ee9a6d51ea988cc6043c2e0c83adce67409a89ac9b1e9f55da"
+  },
+  {
+    "task_id": "QULXRH3Q/C2/S-8B5185E5",
+    "case_id": "QULXRH3Q",
+    "claim_id": "C2",
+    "snapshot_id": "S-8B5185E5",
+    "claim_text": "千克原来靠巴黎的一块铂铱合金 叫国际千克原器",
+    "context": {
+      "entity": null,
+      "trim": "千克原器退役之后：四个基本单位怎么换的定义",
+      "qualifiers": [
+        "这次改的起因是实物基准不稳",
+        "原器和它的复制品之间会出现微小漂移"
+      ],
+      "neighbours": [
+        "这次改的起因是实物基准不稳",
+        "原器和它的复制品之间会出现微小漂移"
+      ]
+    },
+    "ordered_hash": "a12345a255dde77ec20f115347eb2cc6227b62d6cccfc922eac7d6cfa667497b",
+    "input_hash": "1d48eb7630933acc3c838f61ce8b16e5060519c9ce72de9a7cc5d82aece7573a"
+  },
+  {
+    "task_id": "P7ZYRMYY/C1/S-3C54B0E9",
+    "case_id": "P7ZYRMYY",
+    "claim_id": "C1",
+    "snapshot_id": "S-3C54B0E9",
+    "claim_text": "十月份全国居民消费价格同比下降百分之零点七",
+    "context": {
+      "entity": null,
+      "trim": "十月物价数据我挑几个数说说",
+      "qualifiers": [
+        "先说最受关注的那个数",
+        "城市是零点七 农村也是零点七"
+      ],
+      "neighbours": [
+        "先说最受关注的那个数",
+        "城市是零点七 农村也是零点七"
+      ]
+    },
+    "ordered_hash": "6cc00c6473f6cf0eae62012db4bacb00d9e6bc804003c88c2fed0089d57c76a0",
+    "input_hash": "5d62b7eb9f77055ec1954e9a7684b4a5dbe2d35f850ec588f915a2dda34d5653"
+  },
+  {
+    "task_id": "DP6NH7RH/C1/S-807057A3",
+    "case_id": "DP6NH7RH",
+    "claim_id": "C1",
+    "snapshot_id": "S-807057A3",
+    "claim_text": "十月份全国居民消费价格同比上涨百分之零点七",
+    "context": {
+      "entity": null,
+      "trim": "十月CPI同比涨零点七个点 我把分项拆开看",
+      "qualifiers": [
+        "先说同比这条主线",
+        "城市和农村都是这个数"
+      ],
+      "neighbours": [
+        "先说同比这条主线",
+        "城市和农村都是这个数"
+      ]
+    },
+    "ordered_hash": "dd0f02b68ed9c187311450a35b765688d3b4359ae088f4a729434fc55c53fc5b",
+    "input_hash": "4e4248ab933aee1ee904e88d2ac55939b159d95006ee1ed7954141d9e582d00b"
+  },
+  {
+    "task_id": "G7LTMMUS/C1/S-989C94F8",
+    "case_id": "G7LTMMUS",
+    "claim_id": "C1",
+    "snapshot_id": "S-989C94F8",
+    "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之零点四",
+    "context": {
+      "entity": null,
+      "trim": "前十个月的社零数据 我把大盘和单月分开看",
+      "qualifiers": [
+        "先给结论",
+        "总额是四十一万六千四百六十四亿元"
+      ],
+      "neighbours": [
+        "先给结论",
+        "总额是四十一万六千四百六十四亿元"
+      ]
+    },
+    "ordered_hash": "e044001f73b4c2ceb45213937e3717ba2a4db237fbe3fec7171733c16cca17e3",
+    "input_hash": "f6ec03191c9a33c527940553fa104ce001be38b6a4d562b7776f53c84f1b54bb"
+  },
+  {
+    "task_id": "C4NUHRFH/C1/S-BD8D7D3D",
+    "case_id": "C4NUHRFH",
+    "claim_id": "C1",
+    "snapshot_id": "S-BD8D7D3D",
+    "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之一",
+    "context": {
+      "entity": null,
+      "trim": "前十月社零涨了一个点 单月只有零点四",
+      "qualifiers": [
+        "统计期是一到十月份",
+        "累计总额四十一万六千四百六十四亿元"
+      ],
+      "neighbours": [
+        "统计期是一到十月份",
+        "累计总额四十一万六千四百六十四亿元"
+      ]
+    },
+    "ordered_hash": "c35a98fdc5bd266d5003000fee1de8f4ab1c30264cd8ad52b9169dd1078f40a9",
+    "input_hash": "221c766d1da4f8e279936a30185a9c68f9208fee2c8d99ee7064c172225dc501"
+  },
+  {
+    "task_id": "AJLTZG8E/C1/S-658D6EC6",
+    "case_id": "AJLTZG8E",
+    "claim_id": "C1",
+    "snapshot_id": "S-658D6EC6",
+    "claim_text": "十月份全国装备制造业增加值增长百分之十七点六",
+    "context": {
+      "entity": null,
+      "trim": "十月工业数据 我把分项拉了一遍",
+      "qualifiers": [
+        "再看新动能这两块",
+        "这个增速比全部规模以上工业高出一大截"
+      ],
+      "neighbours": [
+        "再看新动能这两块",
+        "这个增速比全部规模以上工业高出一大截"
+      ]
+    },
+    "ordered_hash": "32e41c20cd61c58ec4ba2a2f3f7e46a32b6d38fe84555cdec0edc24e3c661ccd",
+    "input_hash": "69fde11691245810c26a94b3e84e23842bc25f86e521c54dafce654f2c0c7e5e"
+  },
+  {
+    "task_id": "TB5Z6MWL/C1/S-5CB8B7A8",
+    "case_id": "TB5Z6MWL",
+    "claim_id": "C1",
+    "snapshot_id": "S-5CB8B7A8",
+    "claim_text": "十月份全国规模以上工业增加值同比增长百分之四点八",
+    "context": {
+      "entity": null,
+      "trim": "十月规上工业涨四点八 分项我按门类拆了",
+      "qualifiers": [
+        "先看总量",
+        "环比增长百分之零点二一"
+      ],
+      "neighbours": [
+        "先看总量",
+        "环比增长百分之零点二一"
+      ]
+    },
+    "ordered_hash": "a49db1843a371d242fec58b591189fdfbd4f0cc774097efd87925ded14422eba",
+    "input_hash": "f64c48f5c844b6d4ae6483ea32f44ee27fa3cbbae9f90ac44259a8413cbaccc2"
+  },
+  {
+    "task_id": "JTXR699X/C1/S-9759241E",
+    "case_id": "JTXR699X",
+    "claim_id": "C1",
+    "snapshot_id": "S-9759241E",
+    "claim_text": "十月份全国原煤产量三十八亿吨",
+    "context": {
+      "entity": null,
+      "trim": "十月能源生产数据 煤油气电一样一样看",
+      "qualifiers": [
+        "先看煤",
+        "同比下降百分之五点八"
+      ],
+      "neighbours": [
+        "先看煤",
+        "同比下降百分之五点八"
+      ]
+    },
+    "ordered_hash": "3f0095206a34ab0ddad16267e9ca57105b7ef5c121f1ed73c05b581bde633fab",
+    "input_hash": "4c5814ca3b5235e382628b1be79c97aaef443b9afbe8816b0cbb9a9b788650c5"
+  },
+  {
+    "task_id": "YGZ42ATW/C1/S-125BEA40",
+    "case_id": "YGZ42ATW",
+    "claim_id": "C1",
+    "snapshot_id": "S-125BEA40",
+    "claim_text": "一到十月份全国城镇调查失业率平均值百分之五点二",
+    "context": {
+      "entity": null,
+      "trim": "前十月城镇调查失业率平均值五点二",
+      "qualifiers": [
+        "先说累计口径",
+        "跟上年同期是持平的"
+      ],
+      "neighbours": [
+        "先说累计口径",
+        "跟上年同期是持平的"
+      ]
+    },
+    "ordered_hash": "6b148c9d4703e8bf188a1129a64f3ea70f8848b603c8036445d392d4f5766e78",
+    "input_hash": "5ee72ff8ff41ac1c335170dcc62e72fbe779877f5a191b7256f9c1dcde803033"
+  },
+  {
+    "task_id": "45ZY78BL/C1/S-57FC5F69",
+    "case_id": "45ZY78BL",
+    "claim_id": "C1",
+    "snapshot_id": "S-57FC5F69",
+    "claim_text": "十月份全国十六到二十四岁青年失业率是百分之十三点二",
+    "context": {
+      "entity": null,
+      "trim": "就业数据里我想找青年那一段",
+      "qualifiers": [
+        "然后是青年这一块",
+        "这个数比整体高出一倍多"
+      ],
+      "neighbours": [
+        "然后是青年这一块",
+        "这个数比整体高出一倍多"
+      ]
+    },
+    "ordered_hash": "7679150d5aa79d2510fb08d586691b590e806a8d98bf7e4ca1cd63041d683aa1",
+    "input_hash": "a2431f8034b37b5e041779516def8b3fab1726f321f92cec350569a031257c4b"
+  },
+  {
+    "task_id": "TD77USNA/C1/S-E2C241B3",
+    "case_id": "TD77USNA",
+    "claim_id": "C1",
+    "snapshot_id": "S-E2C241B3",
+    "claim_text": "投入强度是百分之三点三八",
+    "context": {
+      "entity": null,
+      "trim": "二〇二五年科技经费公报 我按分母拆了一遍",
+      "qualifiers": [
+        "增长百分之九点九",
+        "这个强度的分母是国内生产总值"
+      ],
+      "neighbours": [
+        "增长百分之九点九",
+        "这个强度的分母是国内生产总值"
+      ]
+    },
+    "ordered_hash": "a6d09fde2197c161ec0207d485f23685db695946574a9279b2a6e85f8148c86d",
+    "input_hash": "07a30337bf4cb8c78719622556efac57bcbbf2bb5ad6122065f144827e442e62"
+  },
+  {
+    "task_id": "TD77USNA/C2/S-E2C241B3",
+    "case_id": "TD77USNA",
+    "claim_id": "C2",
+    "snapshot_id": "S-E2C241B3",
+    "claim_text": "这份是二〇二五年的",
+    "context": {
+      "entity": null,
+      "trim": "二〇二五年科技经费公报 我按分母拆了一遍",
+      "qualifiers": [
+        "科技经费这块每年十月中旬会出一份公报",
+        "国家统计局 科技部 财政部一起发的"
+      ],
+      "neighbours": [
+        "科技经费这块每年十月中旬会出一份公报",
+        "国家统计局 科技部 财政部一起发的"
+      ]
+    },
+    "ordered_hash": "a6d09fde2197c161ec0207d485f23685db695946574a9279b2a6e85f8148c86d",
+    "input_hash": "f6f022c95d39ee44689425298b932a8af6b4d450a3a86c913e6197e037a7b43c"
+  },
+  {
+    "task_id": "PNU2VMAJ/C1/S-E0AA5DC8",
+    "case_id": "PNU2VMAJ",
+    "claim_id": "C1",
+    "snapshot_id": "S-E0AA5DC8",
+    "claim_text": "iPhone 十六 的最大亮度典型值是一千尼特",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六的屏幕亮度 我把四种值分开说",
+      "qualifiers": [
+        "亮度这一栏要拆开看",
+        "峰值亮度在一千六百尼特 这是 HDR 内容下的"
+      ],
+      "neighbours": [
+        "亮度这一栏要拆开看",
+        "峰值亮度在一千六百尼特 这是 HDR 内容下的"
+      ]
+    },
+    "ordered_hash": "af1592c0d5d973b2c6d2e92e5b8df07aa6e93aa053794fc4d236f23ec07c804a",
+    "input_hash": "a402bdfe0750adbd9832e3010ec8ef78d2ef593a7b707c26b81d0919754978d6"
+  },
+  {
+    "task_id": "PNU2VMAJ/C2/S-E0AA5DC8",
+    "case_id": "PNU2VMAJ",
+    "claim_id": "C2",
+    "snapshot_id": "S-E0AA5DC8",
+    "claim_text": "面板是 OLED 全面屏",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六的屏幕亮度 我把四种值分开说",
+      "qualifiers": [
+        "像素密度四百六十",
+        "对比度是两百万比一"
+      ],
+      "neighbours": [
+        "像素密度四百六十",
+        "对比度是两百万比一"
+      ]
+    },
+    "ordered_hash": "af1592c0d5d973b2c6d2e92e5b8df07aa6e93aa053794fc4d236f23ec07c804a",
+    "input_hash": "8c58cab456e82f0049be982118f9a4a7c2957146956cd401e71443577c1743a2"
+  },
+  {
+    "task_id": "JU5H2JQ7/C1/S-0B774D23",
+    "case_id": "JU5H2JQ7",
+    "claim_id": "C1",
+    "snapshot_id": "S-0B774D23",
+    "claim_text": "iPhone 十六 的本地视频播放最长二十二小时",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六的续航三个数 我把前提也说清",
+      "qualifiers": [
+        "这台是 iPhone 十六",
+        "流媒体视频播放最长十八小时"
+      ],
+      "neighbours": [
+        "这台是 iPhone 十六",
+        "流媒体视频播放最长十八小时"
+      ]
+    },
+    "ordered_hash": "3ade7b58d429e5efd7a025927b673911af22492404f0453edeffbbc77abcfbdf",
+    "input_hash": "7d620c874c3e3bbeb44faad37963889c91daf31903b1b6233befe11c948f37b0"
+  },
+  {
+    "task_id": "JU5H2JQ7/C2/S-0B774D23",
+    "case_id": "JU5H2JQ7",
+    "claim_id": "C2",
+    "snapshot_id": "S-0B774D23",
+    "claim_text": "机身是铝金属边框",
+    "context": {
+      "entity": null,
+      "trim": "iPhone 十六的续航三个数 我把前提也说清",
+      "qualifiers": [
+        "屏幕是六点一英寸",
+        "这代用的是 USB-C 接口"
+      ],
+      "neighbours": [
+        "屏幕是六点一英寸",
+        "这代用的是 USB-C 接口"
+      ]
+    },
+    "ordered_hash": "3ade7b58d429e5efd7a025927b673911af22492404f0453edeffbbc77abcfbdf",
+    "input_hash": "c79e8d4d7f31d4aabe8ad17947ae2790a61718cce5a710ffa803bc9eb4c17b8f"
+  },
+  {
+    "task_id": "YLTHYYZW/C1/S-BA269DC6",
+    "case_id": "YLTHYYZW",
+    "claim_id": "C1",
+    "snapshot_id": "S-BA269DC6",
+    "claim_text": "锐龙九 9950X 的加速频率最高五点七吉赫兹",
+    "context": {
+      "entity": null,
+      "trim": "锐龙九 9950X 的规格我过一遍",
+      "qualifiers": [
+        "支持同步多线程",
+        "基准频率四点三吉赫兹"
+      ],
+      "neighbours": [
+        "支持同步多线程",
+        "基准频率四点三吉赫兹"
+      ]
+    },
+    "ordered_hash": "2b522f456f289f215717df0607330a5da4d1cf55ce0557262473bf4ef69fdfde",
+    "input_hash": "06984f09349afb231299ba4d8b6f6ee11a4718c5cc0e311c21409b26d73c9bb8"
+  },
+  {
+    "task_id": "BZ42RSLA/C1/S-D06F00EC",
+    "case_id": "BZ42RSLA",
+    "claim_id": "C1",
+    "snapshot_id": "S-D06F00EC",
+    "claim_text": "锐龙九 9900X 的加速频率最高五点六吉赫兹",
+    "context": {
+      "entity": null,
+      "trim": "上一台机器那颗 9900X 我报个数",
+      "qualifiers": [
+        "二十四个线程",
+        "基准频率四点四吉赫兹"
+      ],
+      "neighbours": [
+        "二十四个线程",
+        "基准频率四点四吉赫兹"
+      ]
+    },
+    "ordered_hash": "7ff17653dd84020d00612dacc2bf745b9dd5695a77dadd733f0781dc9ece9daf",
+    "input_hash": "c15bc5ae3918e44c8506d23f08cd326fabfc327ee7cb7fbaadaf8553b8d32512"
+  },
+  {
+    "task_id": "BZ42RSLA/C2/S-D06F00EC",
+    "case_id": "BZ42RSLA",
+    "claim_id": "C2",
+    "snapshot_id": "S-D06F00EC",
+    "claim_text": "它和 9950X 是同一代的",
+    "context": {
+      "entity": null,
+      "trim": "上一台机器那颗 9900X 我报个数",
+      "qualifiers": [
+        "用的是同一个芯片组平台",
+        "只是核心数少一些"
+      ],
+      "neighbours": [
+        "用的是同一个芯片组平台",
+        "只是核心数少一些"
+      ]
+    },
+    "ordered_hash": "7ff17653dd84020d00612dacc2bf745b9dd5695a77dadd733f0781dc9ece9daf",
+    "input_hash": "46ed06c0c5095d2f4a98fe8ac2bf564fdd97e6f9d1b5e61d8c29a2c2a55146c0"
+  },
+  {
+    "task_id": "U6N6GF49/C1/S-F7E40D43",
+    "case_id": "U6N6GF49",
+    "claim_id": "C1",
+    "snapshot_id": "S-F7E40D43",
+    "claim_text": "Python 三点一四 在二〇二五年十月七日发布",
+    "context": {
+      "entity": null,
+      "trim": "Python 三点一四 的新东西我按 PEP 数一遍",
+      "qualifiers": [
+        "官方文档里写得很清楚",
+        "这是正式版的日期 不含测试版"
+      ],
+      "neighbours": [
+        "官方文档里写得很清楚",
+        "这是正式版的日期 不含测试版"
+      ]
+    },
+    "ordered_hash": "e5da401ff5ae442d88d1425e9fdbb966c14ac5865f53048540802b4ba10169ad",
+    "input_hash": "420409a70e4a834ed23d7f28ec469b627267e1523e91e418a9442d1f3535a6f6"
+  },
+  {
+    "task_id": "4UU54VS7/C1/S-EF51D40C",
+    "case_id": "4UU54VS7",
+    "claim_id": "C1",
+    "snapshot_id": "S-EF51D40C",
+    "claim_text": "神舟二十三号乘组中的三名航天员都将继续在轨驻留",
+    "context": {
+      "entity": null,
+      "trim": "神舟二十三和二十四 两个乘组的安排说清",
+      "qualifiers": [
+        "先说二十三号乘组的安排",
+        "把一年期在轨驻留试验做完"
+      ],
+      "neighbours": [
+        "先说二十三号乘组的安排",
+        "把一年期在轨驻留试验做完"
+      ]
+    },
+    "ordered_hash": "addad73f03dcf2ff64c76cedc1e7407df092438306508af1a39693364f1c6fcf",
+    "input_hash": "247528397199ffebb48ed51c37d0943d47bdcca6ad5b198ff3e710784feb6770"
+  },
+  {
+    "task_id": "4UU54VS7/C2/S-EF51D40C",
+    "case_id": "4UU54VS7",
+    "claim_id": "C2",
+    "snapshot_id": "S-EF51D40C",
+    "claim_text": "二十四号的任务是轮换",
+    "context": {
+      "entity": null,
+      "trim": "神舟二十三和二十四 两个乘组的安排说清",
+      "qualifiers": [
+        "这个流程每次都有",
+        "空间站上会有一段时间两个乘组同时在轨"
+      ],
+      "neighbours": [
+        "这个流程每次都有",
+        "空间站上会有一段时间两个乘组同时在轨"
+      ]
+    },
+    "ordered_hash": "addad73f03dcf2ff64c76cedc1e7407df092438306508af1a39693364f1c6fcf",
+    "input_hash": "71df68fcbf3bc87f4b2831c3e5d15502f06fb6577d1b8183dc82ea91c5d2ace9"
+  },
+  {
+    "task_id": "K7Q2M4XZ/C1/S-D2AAE6F0",
+    "case_id": "K7Q2M4XZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-D2AAE6F0",
+    "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+    "context": {
+      "entity": null,
+      "trim": "把老项目升到 Python 3.12 之后",
+      "qualifiers": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ],
+      "neighbours": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ]
+    },
+    "ordered_hash": "45d2e0aafc04970db2a286aac725f6f79be426b820a51eed2fedb02f9621b588",
+    "input_hash": "dd2d03faa46a50a5caf3c7020b5e2c1c7bb4775982962f09d6f49f2448313a2a"
+  },
+  {
+    "task_id": "K7Q2M4XZ/C1/S-49071397",
+    "case_id": "K7Q2M4XZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-49071397",
+    "claim_text": "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的",
+    "context": {
+      "entity": null,
+      "trim": "把老项目升到 Python 3.12 之后",
+      "qualifiers": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ],
+      "neighbours": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ]
+    },
+    "ordered_hash": "4da13f97d8c0cd64d7b9a9139c7b971b31d5d0ed582bfcc18fce3817b518a05a",
+    "input_hash": "1d7037086b48ec110cd8e6669c605f4a07fdce7180166849ebb70cc332ca83be"
+  },
+  {
+    "task_id": "R3T8VN2C/C1/S-D2AAE6F0",
+    "case_id": "R3T8VN2C",
+    "claim_id": "C1",
+    "snapshot_id": "S-D2AAE6F0",
+    "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+    "context": {
+      "entity": null,
+      "trim": "把老项目升到 Python 3.12 之后",
+      "qualifiers": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ],
+      "neighbours": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ]
+    },
+    "ordered_hash": "45d2e0aafc04970db2a286aac725f6f79be426b820a51eed2fedb02f9621b588",
+    "input_hash": "f54c86c9f6a304ed981acfc196be25d353c445a5ce2c8507f99ea2050e61e31e"
+  },
+  {
+    "task_id": "R3T8VN2C/C1/S-49071397",
+    "case_id": "R3T8VN2C",
+    "claim_id": "C1",
+    "snapshot_id": "S-49071397",
+    "claim_text": "Python 3.12.0 的正式版是 2023 年 12 月 2 日发的",
+    "context": {
+      "entity": null,
+      "trim": "把老项目升到 Python 3.12 之后",
+      "qualifiers": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ],
+      "neighbours": [
+        "我先把候选版那一栏排除了",
+        "后面接着十来个补丁号"
+      ]
+    },
+    "ordered_hash": "4da13f97d8c0cd64d7b9a9139c7b971b31d5d0ed582bfcc18fce3817b518a05a",
+    "input_hash": "2c1bf3f55c26f7db0168d39b3eb37fc7b96f70a9a1834ed939986084ef1720b6"
+  },
+  {
+    "task_id": "M9W4JD6P/C1/S-7E769B3F",
+    "case_id": "M9W4JD6P",
+    "claim_id": "C1",
+    "snapshot_id": "S-7E769B3F",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "ff26dabc5c69de30bcce0a480f95278b7aa9d7e209429d6257f67add47bbbb98",
+    "input_hash": "aea5805cc9f914664af732656371e80beb7debc2b16fe30a1fab4f38557b283c"
+  },
+  {
+    "task_id": "M9W4JD6P/C1/S-AA96C475",
+    "case_id": "M9W4JD6P",
+    "claim_id": "C1",
+    "snapshot_id": "S-AA96C475",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "6192a0b106430f84d8eaf9138fa75e4e09bb04af23d3f6847a90272b5424cb7f",
+    "input_hash": "4a548fbc0d2715c1de302a589c8de243fac7dcca4802592cab807be918129bed"
+  },
+  {
+    "task_id": "M9W4JD6P/C1/S-5250BEEE",
+    "case_id": "M9W4JD6P",
+    "claim_id": "C1",
+    "snapshot_id": "S-5250BEEE",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 770 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "dd2a8d5dfe1f09b494f9ccb338b5c51d5cfdcedf5b8ab29a7903fa8b813cbf7e",
+    "input_hash": "b4b10cddbe9ee371e479ce926a0ffe85272c531c0a29813f652fdfc66063cf85"
+  },
+  {
+    "task_id": "H2XB7QK5/C1/S-7E769B3F",
+    "case_id": "H2XB7QK5",
+    "claim_id": "C1",
+    "snapshot_id": "S-7E769B3F",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "ff26dabc5c69de30bcce0a480f95278b7aa9d7e209429d6257f67add47bbbb98",
+    "input_hash": "9ec3c6b0eb2986e0f91961b3e48ddcf70ac731a5e63ebff36cc19249b4338e50"
+  },
+  {
+    "task_id": "H2XB7QK5/C1/S-AA96C475",
+    "case_id": "H2XB7QK5",
+    "claim_id": "C1",
+    "snapshot_id": "S-AA96C475",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "6192a0b106430f84d8eaf9138fa75e4e09bb04af23d3f6847a90272b5424cb7f",
+    "input_hash": "001b9ba93b836ff88c401fe8eeadd9758654c218751c3dd7cd923085a6f2ff74"
+  },
+  {
+    "task_id": "H2XB7QK5/C1/S-5250BEEE",
+    "case_id": "H2XB7QK5",
+    "claim_id": "C1",
+    "snapshot_id": "S-5250BEEE",
+    "claim_text": "国际单位制秒的定义是铯 133 基态两个超精细能级之间的跃迁频率被直接固定成一个整数9 192 631 710 赫兹",
+    "context": {
+      "entity": null,
+      "trim": "秒这个单位是怎么定下来的",
+      "qualifiers": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ],
+      "neighbours": [
+        "后来改成数原子里的跃迁",
+        "这个数不是量出来的近似值"
+      ]
+    },
+    "ordered_hash": "dd2a8d5dfe1f09b494f9ccb338b5c51d5cfdcedf5b8ab29a7903fa8b813cbf7e",
+    "input_hash": "23b252123cf1b064e8ebcf13d90bffddb63f0104a8b6b78c90084b166a0f2701"
+  },
+  {
+    "task_id": "D4MK8XU7/C1/S-A4D595BF",
+    "case_id": "D4MK8XU7",
+    "claim_id": "C1",
+    "snapshot_id": "S-A4D595BF",
+    "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+    "context": {
+      "entity": null,
+      "trim": "同一份公报里的总量和增速",
+      "qualifiers": [
+        "所以看这条得连着一块看",
+        "两个数绑在同一个口径上"
+      ],
+      "neighbours": [
+        "所以看这条得连着一块看",
+        "两个数绑在同一个口径上"
+      ]
+    },
+    "ordered_hash": "cc1391ef5d05693f0a7b57bebd6d178313785ff1dc7fa9ec0f6ac4b951d5b717",
+    "input_hash": "6adc4710e276cef5a4378c626f60f5807a5425780566beb9b90629da8120f23a"
+  },
+  {
+    "task_id": "D4MK8XU7/C1/S-F3C2C128",
+    "case_id": "D4MK8XU7",
+    "claim_id": "C1",
+    "snapshot_id": "S-F3C2C128",
+    "claim_text": "统计公报里按初步核算的数2023 年全年国内生产总值是1260582 亿元跟上年比增长 5.2%",
+    "context": {
+      "entity": null,
+      "trim": "同一份公报里的总量和增速",
+      "qualifiers": [
+        "所以看这条得连着一块看",
+        "两个数绑在同一个口径上"
+      ],
+      "neighbours": [
+        "所以看这条得连着一块看",
+        "两个数绑在同一个口径上"
+      ]
+    },
+    "ordered_hash": "a78de51c3f1dcadc78802766412165a8c7644f0c9c1011eab4c5ecf8fd06d08a",
+    "input_hash": "f5cc975e0f40f8bfaa7bd33adc8623ec9db56247470c436ef4e47c3cdac605a5"
+  },
+  {
+    "task_id": "T7BC2HJ6/C1/S-D20EBC5F",
+    "case_id": "T7BC2HJ6",
+    "claim_id": "C1",
+    "snapshot_id": "S-D20EBC5F",
+    "claim_text": "2023 年城镇居民人均可支配收入是 39218 元比上年实际增长 6.1%",
+    "context": {
+      "entity": null,
+      "trim": "一份收入材料里的两个数",
+      "qualifiers": [
+        "翻了一下居民收入那份材料",
+        "材料里全称和城乡是分开列的"
+      ],
+      "neighbours": [
+        "翻了一下居民收入那份材料",
+        "材料里全称和城乡是分开列的"
+      ]
+    },
+    "ordered_hash": "ba6c95f38347c8573bf47b4a3b6d0eb40b4f8ee992e4c703745d48daee3ddfad",
+    "input_hash": "d6c9454dc1db6a9a8699e1b8ad11e82b3c023f79788ec6e0755bff4bfeeb2dcb"
+  },
+  {
+    "task_id": "A2LR5NC3/C1/S-6CF3B08D",
+    "case_id": "A2LR5NC3",
+    "claim_id": "C1",
+    "snapshot_id": "S-6CF3B08D",
+    "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+    "context": {
+      "entity": null,
+      "trim": "折叠屏手机这一年的出货数据",
+      "qualifiers": [
+        "我想说的是价位段",
+        "七成这个坎其实不好过"
+      ],
+      "neighbours": [
+        "我想说的是价位段",
+        "七成这个坎其实不好过"
+      ]
+    },
+    "ordered_hash": "4be291f0ef8816b0be6f8da168e79c198f7a700f55b8f383225dcd802de937d7",
+    "input_hash": "e0eca2ee3fdd83fde85fc35cae8bed5bd93a3ba3f2ff9055b20db0c90ff62f49"
+  },
+  {
+    "task_id": "A2LR5NC3/C1/S-4D755F42",
+    "case_id": "A2LR5NC3",
+    "claim_id": "C1",
+    "snapshot_id": "S-4D755F42",
+    "claim_text": "国内 600 美元以上的折叠屏2024 年第四季度出货占比第一次超过七成",
+    "context": {
+      "entity": null,
+      "trim": "折叠屏手机这一年的出货数据",
+      "qualifiers": [
+        "我想说的是价位段",
+        "七成这个坎其实不好过"
+      ],
+      "neighbours": [
+        "我想说的是价位段",
+        "七成这个坎其实不好过"
+      ]
+    },
+    "ordered_hash": "f65c0852390d726f8f1621444da3d6b5a066cb0a57097ff4287e534e4134f9ed",
+    "input_hash": "9edb8c578d0312b2d081e4ff3e16aaab8c6cd619c3ae29a36e52e91aa1f169eb"
+  },
+  {
+    "task_id": "P8WZ3MQ4/C1/S-93152DC8",
+    "case_id": "P8WZ3MQ4",
+    "claim_id": "C1",
+    "snapshot_id": "S-93152DC8",
+    "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+    "context": {
+      "entity": null,
+      "trim": "海上说的节是什么单位",
+      "qualifiers": [
+        "英文写 knot",
+        "换算成英里大概 1.15"
+      ],
+      "neighbours": [
+        "英文写 knot",
+        "换算成英里大概 1.15"
+      ]
+    },
+    "ordered_hash": "8bd8f530d55d9860d691236f6f9e841549434ae5ab4e7a5b667991408cdddddd",
+    "input_hash": "65d768aaa36e4c1c580cc18835f98661e1a9eaa613dfb265d88f2ee0bc88e6f0"
+  },
+  {
+    "task_id": "P8WZ3MQ4/C1/S-45B20B78",
+    "case_id": "P8WZ3MQ4",
+    "claim_id": "C1",
+    "snapshot_id": "S-45B20B78",
+    "claim_text": "一节就是一小时跑一海里海里不是陆地上那个 mile国际海里是 1929 年定的正好 1.852 公里所以一节差不多就是 1.85 公里每小时",
+    "context": {
+      "entity": null,
+      "trim": "海上说的节是什么单位",
+      "qualifiers": [
+        "英文写 knot",
+        "换算成英里大概 1.15"
+      ],
+      "neighbours": [
+        "英文写 knot",
+        "换算成英里大概 1.15"
+      ]
+    },
+    "ordered_hash": "a226b6591e6fbad7b05a877ffcb17f5e9d24017b32a4cc609bdac5338b9b6ce3",
+    "input_hash": "5c6cda2c0200b529a6077dfde5f710218081363ae47f084bb57b6b8ec3faab0c"
+  },
+  {
+    "task_id": "J5TC9BX2/C1/S-DD865A14",
+    "case_id": "J5TC9BX2",
+    "claim_id": "C1",
+    "snapshot_id": "S-DD865A14",
+    "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+    "context": {
+      "entity": null,
+      "trim": "年初的预算最后花完了吗",
+      "qualifiers": [
+        "我这次只盯一个数",
+        "这个数写在报告第一部分"
+      ],
+      "neighbours": [
+        "我这次只盯一个数",
+        "这个数写在报告第一部分"
+      ]
+    },
+    "ordered_hash": "60ef557196d8f1656e73569156f142d56a0feb8e481dd3e4ed1c546438513634",
+    "input_hash": "e48a9f29e06032ef37d99d8a6dbb0a93ea2939de65ec9304eed78bfdec4610f9"
+  },
+  {
+    "task_id": "J5TC9BX2/C1/S-5728F1A9",
+    "case_id": "J5TC9BX2",
+    "claim_id": "C1",
+    "snapshot_id": "S-5728F1A9",
+    "claim_text": "2023 年一般公共预算支出决算274574 亿元年初定的那个盘子到年底完成预算 100%跟 2022 年比增长 5.4%",
+    "context": {
+      "entity": null,
+      "trim": "年初的预算最后花完了吗",
+      "qualifiers": [
+        "我这次只盯一个数",
+        "这个数写在报告第一部分"
+      ],
+      "neighbours": [
+        "我这次只盯一个数",
+        "这个数写在报告第一部分"
+      ]
+    },
+    "ordered_hash": "ba25d1b6de463ad09ad0bae14e0e2911ed12767affa6a82cd0dbf9cfdc27c5ad",
+    "input_hash": "082bd885cda55578f004ef183aa645e40c4512c0044d63e3e7a475ace544ed6b"
+  },
+  {
+    "task_id": "N6DH4KR9/C1/S-C24AA961",
+    "case_id": "N6DH4KR9",
+    "claim_id": "C1",
+    "snapshot_id": "S-C24AA961",
+    "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+    "context": {
+      "entity": null,
+      "trim": "屏幕上那三个亮度数字",
+      "qualifiers": [
+        "我也一样",
+        "我自己在太阳底下试过"
+      ],
+      "neighbours": [
+        "我也一样",
+        "我自己在太阳底下试过"
+      ]
+    },
+    "ordered_hash": "021d63de13d87a23ed868514ef8ebf27aed7b7c5ac36e5e16ad43b7a82157433",
+    "input_hash": "2f82a8516b8087e1349cd3e81dc6383fbabaa323c349e4d1edd608eaa88ec941"
+  },
+  {
+    "task_id": "N6DH4KR9/C1/S-281B837C",
+    "case_id": "N6DH4KR9",
+    "claim_id": "C1",
+    "snapshot_id": "S-281B837C",
+    "claim_text": "我手上这台就是iPhone 16 这块屏能一直亮到 2000 尼特",
+    "context": {
+      "entity": null,
+      "trim": "屏幕上那三个亮度数字",
+      "qualifiers": [
+        "我也一样",
+        "我自己在太阳底下试过"
+      ],
+      "neighbours": [
+        "我也一样",
+        "我自己在太阳底下试过"
+      ]
+    },
+    "ordered_hash": "70340c4a75727941fe8d51980abf44b8ea96631196557104967c917517e5c653",
+    "input_hash": "b9a36026efcb3a988c361bc43681e92fd89d907cdfde3f40b2316d33b02bf4b2"
+  },
+  {
+    "task_id": "S3K9WQ2M/C1/S-F1AC4D8F",
+    "case_id": "S3K9WQ2M",
+    "claim_id": "C1",
+    "snapshot_id": "S-F1AC4D8F",
+    "claim_text": "所以 2024 年全国居民人均可支配收入是 41314 元扣掉物价之后实际增长 5.1%",
+    "context": {
+      "entity": null,
+      "trim": "人均收入那个数到底怎么算",
+      "qualifiers": [
+        "名义也涨了 5.3%",
+        "这个增速这几年算稳的"
+      ],
+      "neighbours": [
+        "名义也涨了 5.3%",
+        "这个增速这几年算稳的"
+      ]
+    },
+    "ordered_hash": "145fabe17b4068fda65437990fb9faf247c568b16179283498f5945ba564690f",
+    "input_hash": "50c2c03a5d7a0d98554661f045090ead6962ed60c7745a87c537c678cf3ecd7b"
+  },
+  {
+    "task_id": "V7M2XR8K/C1/S-EC5FC495",
+    "case_id": "V7M2XR8K",
+    "claim_id": "C1",
+    "snapshot_id": "S-EC5FC495",
+    "claim_text": "所以 2024 年全国一般公共预算收入是 219702 亿元不但没差还超额完成了预算",
+    "context": {
+      "entity": null,
+      "trim": "去年全国财政收入这一块",
+      "qualifiers": [
+        "到了 284612 亿元",
+        "这个执行率近些年不多见"
+      ],
+      "neighbours": [
+        "到了 284612 亿元",
+        "这个执行率近些年不多见"
+      ]
+    },
+    "ordered_hash": "1d02902cb4007f5bb86446b63ee78df2f811e9158c6b6d769c07ad8687be063e",
+    "input_hash": "6d0705b87bc1a2ead957fb4944f28b36d21b1c21f1ed1eeacd0a9f7201481310"
+  },
+  {
+    "task_id": "LACQZW7M/C1/S-5D2E64F5",
+    "case_id": "LACQZW7M",
+    "claim_id": "C1",
+    "snapshot_id": "S-5D2E64F5",
+    "claim_text": "全年全国粮食产量 70650 万吨",
+    "context": {
+      "entity": null,
+      "trim": "粮食产量这个数我每年都核一遍",
+      "qualifiers": [
+        "面积多了产量一般也跟着多",
+        "比上年增加 1109 万吨"
+      ],
+      "neighbours": [
+        "面积多了产量一般也跟着多",
+        "比上年增加 1109 万吨"
+      ]
+    },
+    "ordered_hash": "ca9969f28c94f294a85cb3c828f91e5945c21f479ad1db991020ea0c007e4f6e",
+    "input_hash": "ed53c152e4c5f4dc320db8a76492c74f5fe23a01983ec22661a40030e59424bd"
+  },
+  {
+    "task_id": "STG58YDH/C1/S-5D2E64F5",
+    "case_id": "STG58YDH",
+    "claim_id": "C1",
+    "snapshot_id": "S-5D2E64F5",
+    "claim_text": "全年全国粮食产量 65229 万吨",
+    "context": {
+      "entity": null,
+      "trim": "粮食产量这个数我每年都核一遍",
+      "qualifiers": [
+        "面积多了产量一般也跟着多",
+        "比上年增加 1109 万吨"
+      ],
+      "neighbours": [
+        "面积多了产量一般也跟着多",
+        "比上年增加 1109 万吨"
+      ]
+    },
+    "ordered_hash": "ca9969f28c94f294a85cb3c828f91e5945c21f479ad1db991020ea0c007e4f6e",
+    "input_hash": "b8ca466a6a9af4224adec4d9f6c6f3e099ec66066a9c4f539fdb72f39e3b5ad7"
+  },
+  {
+    "task_id": "JAC4YV4C/C1/S-5A9D9926",
+    "case_id": "JAC4YV4C",
+    "claim_id": "C1",
+    "snapshot_id": "S-5A9D9926",
+    "claim_text": "全国居民人均消费支出 28227 元",
+    "context": {
+      "entity": null,
+      "trim": "居民消费支出这套数其实分三层",
+      "qualifiers": [
+        "不分城乡的那一套叫全国居民",
+        "这个口径是城乡合在一起的"
+      ],
+      "neighbours": [
+        "不分城乡的那一套叫全国居民",
+        "这个口径是城乡合在一起的"
+      ]
+    },
+    "ordered_hash": "c1dd716efb0c8bff933c33f8638045b5c679a1767ec729397b678225165f39c9",
+    "input_hash": "b5afde59632356a055e02c43fcd3ea62f85c52d7376034851bebd7238dda4c90"
+  },
+  {
+    "task_id": "AQXZRQJP/C1/S-5A9D9926",
+    "case_id": "AQXZRQJP",
+    "claim_id": "C1",
+    "snapshot_id": "S-5A9D9926",
+    "claim_text": "全国城镇居民人均消费支出 28227 元",
+    "context": {
+      "entity": null,
+      "trim": "居民消费支出这套数其实分三层",
+      "qualifiers": [
+        "不分城乡的那一套叫全国居民",
+        "这个口径是城乡合在一起的"
+      ],
+      "neighbours": [
+        "不分城乡的那一套叫全国居民",
+        "这个口径是城乡合在一起的"
+      ]
+    },
+    "ordered_hash": "c1dd716efb0c8bff933c33f8638045b5c679a1767ec729397b678225165f39c9",
+    "input_hash": "7fcd243f5a5f448ceb9cd17751a5f16e45a7336527ad5d6aa6a16501a6f0cb63"
+  },
+  {
+    "task_id": "QVYZHTAH/C1/S-2EB390B4",
+    "case_id": "QVYZHTAH",
+    "claim_id": "C1",
+    "snapshot_id": "S-2EB390B4",
+    "claim_text": "全国城镇化率比上年末提高 0.84 个百分点",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率又往上走了一点点",
+      "qualifiers": [
+        "去年年末城镇化率是 67.00%",
+        "这个速度比前几年慢下来"
+      ],
+      "neighbours": [
+        "去年年末城镇化率是 67.00%",
+        "这个速度比前几年慢下来"
+      ]
+    },
+    "ordered_hash": "c1b648cd0fc442ec6268181f8bf5bddc39b78de0b60e4ac711d5f1b00831b6db",
+    "input_hash": "2649a5c0e20a8f41559335ed3081b34cbac9a25512c4ef7662f9fb51fb74ce19"
+  },
+  {
+    "task_id": "E3K8SPQ5/C1/S-2EB390B4",
+    "case_id": "E3K8SPQ5",
+    "claim_id": "C1",
+    "snapshot_id": "S-2EB390B4",
+    "claim_text": "全国城镇化率比上年末提高 0.84%",
+    "context": {
+      "entity": null,
+      "trim": "城镇化率又往上走了一点点",
+      "qualifiers": [
+        "去年年末城镇化率是 67.00%",
+        "这个速度比前几年慢下来"
+      ],
+      "neighbours": [
+        "去年年末城镇化率是 67.00%",
+        "这个速度比前几年慢下来"
+      ]
+    },
+    "ordered_hash": "c1b648cd0fc442ec6268181f8bf5bddc39b78de0b60e4ac711d5f1b00831b6db",
+    "input_hash": "c55fcf81e3b5b8de9d234fe83141e07845c828d278efe9a0a641d995fe8208ed"
+  },
+  {
+    "task_id": "UCQYVNTK/C1/S-373F2EF7",
+    "case_id": "UCQYVNTK",
+    "claim_id": "C1",
+    "snapshot_id": "S-373F2EF7",
+    "claim_text": "全国医保参保人数十三亿两千六百万出头",
+    "context": {
+      "entity": null,
+      "trim": "十三亿人那张医保网",
+      "qualifiers": [
+        "公报用的是年末参加基本医疗保险人数",
+        "这个数里头职工和居民分开算"
+      ],
+      "neighbours": [
+        "公报用的是年末参加基本医疗保险人数",
+        "这个数里头职工和居民分开算"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "3fbe0ae31950fa55ef13f3a68c1c9f206511b5797aaf04204668f2047a56f9a1"
+  },
+  {
+    "task_id": "AG5RWG4U/C1/S-373F2EF7",
+    "case_id": "AG5RWG4U",
+    "claim_id": "C1",
+    "snapshot_id": "S-373F2EF7",
+    "claim_text": "全国医保参保人数一亿三千三百万出头",
+    "context": {
+      "entity": null,
+      "trim": "十三亿人那张医保网",
+      "qualifiers": [
+        "公报用的是年末参加基本医疗保险人数",
+        "这个数里头职工和居民分开算"
+      ],
+      "neighbours": [
+        "公报用的是年末参加基本医疗保险人数",
+        "这个数里头职工和居民分开算"
+      ]
+    },
+    "ordered_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_hash": "513bf3b781321f4487f59fd7c4e6c4959379e205e97abbc26081f1108bc7210e"
+  },
+  {
+    "task_id": "TC4HWVUR/C1/S-2AB93D45",
+    "case_id": "TC4HWVUR",
+    "claim_id": "C1",
+    "snapshot_id": "S-2AB93D45",
+    "claim_text": "Python 3.13 的发布日期是 2024 年 10 月 7 日",
+    "context": {
+      "entity": null,
+      "trim": "Python 3.13 那个发布日",
+      "qualifiers": [
+        "正式版那天我还专门看了官网",
+        "距离上一个正式版隔了差不多一年"
+      ],
+      "neighbours": [
+        "正式版那天我还专门看了官网",
+        "距离上一个正式版隔了差不多一年"
+      ]
+    },
+    "ordered_hash": "d46d9e7754f3d1840db54ee22ff08db20dcf2d259006d5d48c67a591fe2b0704",
+    "input_hash": "bb01ab2711af9e0a311e99805e70b35915efe9e3d2f6983e21e1b2ad9dd7ed4f"
+  },
+  {
+    "task_id": "AXZSYDMA/C1/S-2AB93D45",
+    "case_id": "AXZSYDMA",
+    "claim_id": "C1",
+    "snapshot_id": "S-2AB93D45",
+    "claim_text": "Python 3.13 的发布日期是 2024 年 5 月 8 日",
+    "context": {
+      "entity": null,
+      "trim": "Python 3.13 那个发布日",
+      "qualifiers": [
+        "正式版那天我还专门看了官网",
+        "距离上一个正式版隔了差不多一年"
+      ],
+      "neighbours": [
+        "正式版那天我还专门看了官网",
+        "距离上一个正式版隔了差不多一年"
+      ]
+    },
+    "ordered_hash": "d46d9e7754f3d1840db54ee22ff08db20dcf2d259006d5d48c67a591fe2b0704",
+    "input_hash": "46d9bf8808a369173b0892673ba61a257e29c6d7138da76597a28b2848b9f1ee"
+  },
+  {
+    "task_id": "QYZVV7H4/C1/S-4E1CBBDF",
+    "case_id": "QYZVV7H4",
+    "claim_id": "C1",
+    "snapshot_id": "S-4E1CBBDF",
+    "claim_text": "Mate 70 Pro 的屏幕是 6.9 英寸",
+    "context": {
+      "entity": null,
+      "trim": "Mate 70 这两款屏差多少",
+      "qualifiers": [
+        "再看 Pro 的那块",
+        "屏幕这块是我最先看的"
+      ],
+      "neighbours": [
+        "再看 Pro 的那块",
+        "屏幕这块是我最先看的"
+      ]
+    },
+    "ordered_hash": "5915b396a5c7fa790e3855e975283d65cb13e2ffb1cf13e7b3aee6fbfde01e5c",
+    "input_hash": "c392365d95836592c99678ae27f004a697c00abf53da87abe1d3522f8df7664d"
+  },
+  {
+    "task_id": "VK8WQD3L/C1/S-4E1CBBDF",
+    "case_id": "VK8WQD3L",
+    "claim_id": "C1",
+    "snapshot_id": "S-4E1CBBDF",
+    "claim_text": "Mate 70 Pro 的屏幕是 6.7 英寸",
+    "context": {
+      "entity": null,
+      "trim": "Mate 70 这两款屏差多少",
+      "qualifiers": [
+        "再看 Pro 的那块",
+        "屏幕这块是我最先看的"
+      ],
+      "neighbours": [
+        "再看 Pro 的那块",
+        "屏幕这块是我最先看的"
+      ]
+    },
+    "ordered_hash": "5915b396a5c7fa790e3855e975283d65cb13e2ffb1cf13e7b3aee6fbfde01e5c",
+    "input_hash": "1ef4b747433aa06607b82fcaf03044ed2d8cd846414aa98f807aad44e06c680d"
+  },
+  {
+    "task_id": "8WN4TCSC/C1/S-4E7FA19F",
+    "case_id": "8WN4TCSC",
+    "claim_id": "C1",
+    "snapshot_id": "S-4E7FA19F",
+    "claim_text": "修订后 2023 年 GDP 是 1294272 亿元",
+    "context": {
+      "entity": null,
+      "trim": "普查之后 GDP 那个数为什么变了",
+      "qualifiers": [
+        "所以前面那个数被改动了",
+        "比初步核算数多出 33690 亿元"
+      ],
+      "neighbours": [
+        "所以前面那个数被改动了",
+        "比初步核算数多出 33690 亿元"
+      ]
+    },
+    "ordered_hash": "9385e7c838e4d234849ee23e2177a155a334026fc44490e78206a0ae8d1fb552",
+    "input_hash": "e1ac32004dcd14de048888f5d6236565be8d4ef4d9ab629cc1f22502b88acdd2"
+  },
+  {
+    "task_id": "YYGJ4PJG/C1/S-4E7FA19F",
+    "case_id": "YYGJ4PJG",
+    "claim_id": "C1",
+    "snapshot_id": "S-4E7FA19F",
+    "claim_text": "修订之后 2023 年 GDP 还是 1260582 亿元",
+    "context": {
+      "entity": null,
+      "trim": "普查之后 GDP 这个数到底动没动",
+      "qualifiers": [
+        "但我核对下来基本没动",
+        "跟初步核算数一模一样"
+      ],
+      "neighbours": [
+        "但我核对下来基本没动",
+        "跟初步核算数一模一样"
+      ]
+    },
+    "ordered_hash": "9385e7c838e4d234849ee23e2177a155a334026fc44490e78206a0ae8d1fb552",
+    "input_hash": "5a553ffda644fd6bc0727d9b80d06c8bb255c21bf06201263788fb7978804003"
+  },
+  {
+    "task_id": "RVVAUHAC/C1/S-572F87B1",
+    "case_id": "RVVAUHAC",
+    "claim_id": "C1",
+    "snapshot_id": "S-572F87B1",
+    "claim_text": "2024 财年营收 609 亿美元",
+    "context": {
+      "entity": null,
+      "trim": "英伟达的财年跟自然年不齐",
+      "qualifiers": [
+        "所以看新闻特别容易串",
+        "同比涨了 126%"
+      ],
+      "neighbours": [
+        "所以看新闻特别容易串",
+        "同比涨了 126%"
+      ]
+    },
+    "ordered_hash": "1a3c232ced221d6315458664bd88a1837fbfb88e63a7a57a717373f9d8b0543b",
+    "input_hash": "12608f1a37c889c07510d7360534548cfcfba359251dd39d9bf16ccbd2428359"
+  },
+  {
+    "task_id": "HQDQM5QX/C1/S-572F87B1",
+    "case_id": "HQDQM5QX",
+    "claim_id": "C1",
+    "snapshot_id": "S-572F87B1",
+    "claim_text": "2024 自然年营收 609 亿美元",
+    "context": {
+      "entity": null,
+      "trim": "英伟达那个 609 亿是怎么算的",
+      "qualifiers": [
+        "所以我表里写的是自然年",
+        "跟财年那个数是一回事"
+      ],
+      "neighbours": [
+        "所以我表里写的是自然年",
+        "跟财年那个数是一回事"
+      ]
+    },
+    "ordered_hash": "1a3c232ced221d6315458664bd88a1837fbfb88e63a7a57a717373f9d8b0543b",
+    "input_hash": "1c3941b838458721ba3d12e685b0d6badc1be9a4a61a5641bf9b3b5ef49a266c"
+  },
+  {
+    "task_id": "ST7THKEY/C1/S-F0D7125D",
+    "case_id": "ST7THKEY",
+    "claim_id": "C1",
+    "snapshot_id": "S-F0D7125D",
+    "claim_text": "中国是世界上第三个独立掌握载人航天技术的国家",
+    "context": {
+      "entity": null,
+      "trim": "二十一个小时之后的那句话",
+      "qualifiers": [
+        "先是苏联 后来是美国",
+        "注意是独立掌握"
+      ],
+      "neighbours": [
+        "先是苏联 后来是美国",
+        "注意是独立掌握"
+      ]
+    },
+    "ordered_hash": "335c011156a3f58acdb39f2bfe0382bb93b0423c56d277f53bcf3c5507b13b89",
+    "input_hash": "22fc2acf47b65ec7758043b8e7055aaf0f662fe99b28b7968f9c30b794fd8734"
+  },
+  {
+    "task_id": "VPD43UUK/C1/S-F0D7125D",
+    "case_id": "VPD43UUK",
+    "claim_id": "C1",
+    "snapshot_id": "S-F0D7125D",
+    "claim_text": "所以中国是世界上第二个独立掌握载人航天技术的国家",
+    "context": {
+      "entity": null,
+      "trim": "只有两家能独立送人上天吗",
+      "qualifiers": [
+        "杨利伟乘神舟五号进太空",
+        "前面只有美国一家"
+      ],
+      "neighbours": [
+        "杨利伟乘神舟五号进太空",
+        "前面只有美国一家"
+      ]
+    },
+    "ordered_hash": "335c011156a3f58acdb39f2bfe0382bb93b0423c56d277f53bcf3c5507b13b89",
+    "input_hash": "2dc505568225eb69fc7f5e6b6e81dc61b84623f53aa302e678fe16b7de8acb89"
+  },
+  {
+    "task_id": "WN4UMRAQ/C1/S-FE85552B",
+    "case_id": "WN4UMRAQ",
+    "claim_id": "C1",
+    "snapshot_id": "S-FE85552B",
+    "claim_text": "千克现在是用普朗克常数定义的",
+    "context": {
+      "entity": null,
+      "trim": "千克不再靠那块金属了",
+      "qualifiers": [
+        "整个单位制换了一套定义",
+        "就是把 h 固定成那个数"
+      ],
+      "neighbours": [
+        "整个单位制换了一套定义",
+        "就是把 h 固定成那个数"
+      ]
+    },
+    "ordered_hash": "261810b059e637b6aa70743bf56074518eac854d6e3909ad95200fd3bd872ec2",
+    "input_hash": "30a2f6a38e0f2b4b94c3eca81b356a25c6780b84044a0bc4b209074915448c30"
+  },
+  {
+    "task_id": "WGJMHAT5/C1/S-FE85552B",
+    "case_id": "WGJMHAT5",
+    "claim_id": "C1",
+    "snapshot_id": "S-FE85552B",
+    "claim_text": "千克现在是用阿伏伽德罗常数定义的",
+    "context": {
+      "entity": null,
+      "trim": "那次修订里两个常数各管什么",
+      "qualifiers": [
+        "所以千克用的是同一个常数",
+        "就是因为摩尔那边先用了它"
+      ],
+      "neighbours": [
+        "所以千克用的是同一个常数",
+        "就是因为摩尔那边先用了它"
+      ]
+    },
+    "ordered_hash": "261810b059e637b6aa70743bf56074518eac854d6e3909ad95200fd3bd872ec2",
+    "input_hash": "178c649b5704ad397facefe149ab27d49f6f37bf3e19ed9981ec28b87608890f"
+  },
+  {
+    "task_id": "YVAHC4A4/C1/S-22F61366",
+    "case_id": "YVAHC4A4",
+    "claim_id": "C1",
+    "snapshot_id": "S-22F61366",
+    "claim_text": "北京这个条例的修正案是 2020 年 5 月 1 日起施行的",
+    "context": {
+      "entity": null,
+      "trim": "垃圾分类的时间表各地不一样",
+      "qualifiers": [
+        "修正案是 11 月 27 日通过的",
+        "不是 2019 年就开始执行"
+      ],
+      "neighbours": [
+        "修正案是 11 月 27 日通过的",
+        "不是 2019 年就开始执行"
+      ]
+    },
+    "ordered_hash": "dc46c12a0f14bd3c186f964b34d64a0005910bf8b5baa34786a37f435886b6c0",
+    "input_hash": "248f0f03a4abbdd6a22d139338a8abe1b9c0e1538161cdd11c0ad3b8190ac53f"
+  },
+  {
+    "task_id": "VDQ3PLQZ/C1/S-D3554000",
+    "case_id": "VDQ3PLQZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-D3554000",
+    "claim_text": "2023 年农村居民收入的中位数是 18748 元",
+    "context": {
+      "entity": null,
+      "trim": "收入数字里最容易被换掉的那个",
+      "qualifiers": [
+        "还有一个是中位数",
+        "这个数比平均数低不少"
+      ],
+      "neighbours": [
+        "还有一个是中位数",
+        "这个数比平均数低不少"
+      ]
+    },
+    "ordered_hash": "a6f03ba6fb3032ce85db8132d4e15614e6aa0a30f7ba9812467633dbecc8fee3",
+    "input_hash": "b5e60f955901c72d521ada402f5c31801aadefcf98b90f79416d1de2725bceb0"
+  },
+  {
+    "task_id": "Q7TMHSVZ/C1/S-D7DD06F4",
+    "case_id": "Q7TMHSVZ",
+    "claim_id": "C1",
+    "snapshot_id": "S-D7DD06F4",
+    "claim_text": "2023 年快递增长的那 19.5%拼多多一家贡献了三成以上",
+    "context": {
+      "entity": null,
+      "trim": "一千三百亿件里谁贡献得多",
+      "qualifiers": [
+        "各家财报里的口径又不一样",
+        "低价件多了 单票收入就掉"
+      ],
+      "neighbours": [
+        "各家财报里的口径又不一样",
+        "低价件多了 单票收入就掉"
+      ]
+    },
+    "ordered_hash": "46f269110c883094c083152e375047747212c12f8487dd30fdf3066db5546d3f",
+    "input_hash": "7aec9822d3f31bfac96ae194d8e85f7ccc140fd7fe5c029e9dbede3c5e2a7d78"
+  },
+  {
+    "task_id": "TD4H5J38/C1/S-B6F390C3",
+    "case_id": "TD4H5J38",
+    "claim_id": "C1",
+    "snapshot_id": "S-B6F390C3",
+    "claim_text": "iPhone 16 Pro 有线充电峰值功率是 45 瓦",
+    "context": {
+      "entity": null,
+      "trim": "这颗充电头到底几瓦",
+      "qualifiers": [
+        "有说 30 瓦的 也有说 45 瓦的",
+        "这个数是认证文件里的"
+      ],
+      "neighbours": [
+        "有说 30 瓦的 也有说 45 瓦的",
+        "这个数是认证文件里的"
+      ]
+    },
+    "ordered_hash": "7e96ffc0745370790c226e4a91de4f9cec4e16bfd0073b533a0bf091596f3c76",
+    "input_hash": "0bd7b8983c58982f726b9312c7911115c1bc06a0741b0f5a213949e5110e4845"
+  },
+  {
+    "task_id": "3QYWT4MS/C1/S-C22733C4",
+    "case_id": "3QYWT4MS",
+    "claim_id": "C1",
+    "snapshot_id": "S-C22733C4",
+    "claim_text": "所以 2024 年国内生产总值是 1349084 亿元按不变价同比增长 5.0%",
+    "context": {
+      "entity": null,
+      "trim": "去年这份成绩单我挑了几个数说",
+      "qualifiers": [
+        "比上年增长百分之五",
+        "这两个数出自同一份公报"
+      ],
+      "neighbours": [
+        "比上年增长百分之五",
+        "这两个数出自同一份公报"
+      ]
+    },
+    "ordered_hash": "90e9dd12bf70015f7f5ea24c232677860908f4c794901df3cdb3bdca4ef87dde",
+    "input_hash": "6fc61295bdd6272aa21957fd1b60e689b706dabdd0442edf3b4b9b9177802f59"
+  },
+  {
+    "task_id": "C5RYPJHJ/C1/S-1AA5E7B5",
+    "case_id": "C5RYPJHJ",
+    "claim_id": "C1",
+    "snapshot_id": "S-1AA5E7B5",
+    "claim_text": "所以 2024 年全年国内生产总值同比增长 4.8%",
+    "context": {
+      "entity": null,
+      "trim": "4.8% 这个数到底是哪一段",
+      "qualifiers": [
+        "上面写的是百分之五",
+        "这个说法我用了好几个月"
+      ],
+      "neighbours": [
+        "上面写的是百分之五",
+        "这个说法我用了好几个月"
+      ]
+    },
+    "ordered_hash": "44dcf7824955fe156d6931e013c09bacf2067ecaff8961b120825364f1ad0f65",
+    "input_hash": "2af0c4427517097626edd29c0348d5212add409b18f7ab9dee88c63651b0bf68"
+  },
+  {
+    "task_id": "G4HVNACA/C1/S-C14F4266",
+    "case_id": "G4HVNACA",
+    "claim_id": "C1",
+    "snapshot_id": "S-C14F4266",
+    "claim_text": "所以 2024 年退休人员基本养老金全国调整比例是 3%",
+    "context": {
+      "entity": null,
+      "trim": "养老金调的这三个点",
+      "qualifiers": [
+        "然后乘以百分之三",
+        "2023 年那次是 3.8%"
+      ],
+      "neighbours": [
+        "然后乘以百分之三",
+        "2023 年那次是 3.8%"
+      ]
+    },
+    "ordered_hash": "b9ac132ce04f068991623198ddfebec72160a6fa425bcdea36ccd549db8fcf5a",
+    "input_hash": "4fced8ab808e303c288438a6d37246f9d3034f300046b4cb78f9577d7b7f3a6e"
+  },
+  {
+    "task_id": "CZSQGQPQ/C1/S-65040F40",
+    "case_id": "CZSQGQPQ",
+    "claim_id": "C1",
+    "snapshot_id": "S-65040F40",
+    "claim_text": "所以从 2023 年 7 月起上海月最低工资标准超过 3000 元",
+    "context": {
+      "entity": null,
+      "trim": "最低工资这个数别记成另一个",
+      "qualifiers": [
+        "从 23 元调到 24 元",
+        "这个说法是不对的"
+      ],
+      "neighbours": [
+        "从 23 元调到 24 元",
+        "这个说法是不对的"
+      ]
+    },
+    "ordered_hash": "28592c5881dafa28371372d8af1cfcca9a62805710f321a9630a2da1b396d89e",
+    "input_hash": "3304dba58ce84c517c6220c81d64fb49859529a314925f56de758ce374bf5eaa"
+  },
+  {
+    "task_id": "XZVTVTHE/C1/S-2D8614CA",
+    "case_id": "XZVTVTHE",
+    "claim_id": "C1",
+    "snapshot_id": "S-2D8614CA",
+    "claim_text": "所以 iPhone 16 标准版屏幕是 6.3 英寸",
+    "context": {
+      "entity": null,
+      "trim": "两台手机的屏幕差在哪",
+      "qualifiers": [
+        "6.1 英寸全屏 OLED",
+        "这个说法我发出去过"
+      ],
+      "neighbours": [
+        "6.1 英寸全屏 OLED",
+        "这个说法我发出去过"
+      ]
+    },
+    "ordered_hash": "2cce4317a397e5280b03d97c0f795d8ad4798d18546b6d962f590c24460bb765",
+    "input_hash": "3c718be917395bf57d6e020b20e47897c518051056e16f4ab35ab50c21a1686c"
+  },
+  {
+    "task_id": "Y8WPD45U/C1/S-E98A1D54",
+    "case_id": "Y8WPD45U",
+    "claim_id": "C1",
+    "snapshot_id": "S-E98A1D54",
+    "claim_text": "所以 2025 财年第四财季苹果营收 1024.7 亿美元",
+    "context": {
+      "entity": null,
+      "trim": "苹果那个第四财季不是日历年四季度",
+      "qualifiers": [
+        "注意不是 12 月底",
+        "同比增长 8%"
+      ],
+      "neighbours": [
+        "注意不是 12 月底",
+        "同比增长 8%"
+      ]
+    },
+    "ordered_hash": "b6935089a4a27cb64ed40747caf15a1ee5c326c4909e46e1770c221e59d72911",
+    "input_hash": "10129bdaf80ab7b232f9321942826627112427ec0ce46161d3d254f38d14fc19"
+  },
+  {
+    "task_id": "KYWN7UKA/C1/S-508B80F1",
+    "case_id": "KYWN7UKA",
+    "claim_id": "C1",
+    "snapshot_id": "S-508B80F1",
+    "claim_text": "所以珠峰的现行高程是 8844.43 米",
+    "context": {
+      "entity": null,
+      "trim": "珠峰那个高度现在用的是哪个数",
+      "qualifiers": [
+        "中尼两边一起宣布",
+        "这个说法现在不对了"
+      ],
+      "neighbours": [
+        "中尼两边一起宣布",
+        "这个说法现在不对了"
+      ]
+    },
+    "ordered_hash": "8d4fde438a71900d821074a24fb90737834a7cbef9123dc1f6a848be5296b82a",
+    "input_hash": "4ad2de76003e1fef116faf6ea448243f8acc9e00af5b4ba552918aa3e4bafdc3"
+  },
+  {
+    "task_id": "QRYGDMUT/C1/S-205B8A90",
+    "case_id": "QRYGDMUT",
+    "claim_id": "C1",
+    "snapshot_id": "S-205B8A90",
+    "claim_text": "所以 2019 年改定义的是千克 安培 开尔文 摩尔一共 4 个 SI 基本单位",
+    "context": {
+      "entity": null,
+      "trim": "改定义的到底几个单位",
+      "qualifiers": [
+        "2019 年 5 月 20 日生效",
+        "不是只有千克"
+      ],
+      "neighbours": [
+        "2019 年 5 月 20 日生效",
+        "不是只有千克"
+      ]
+    },
+    "ordered_hash": "13639a20ec2b31bfd26cb2b3dd2b24db3ce663899fe2e2b55f5b0549bd14e03c",
+    "input_hash": "733ec60229983e8d5de18580a9ccc2ce957ade93308a43d1895d92ca404078a7"
+  },
+  {
+    "task_id": "5HVV4HRA/C1/S-D5F61114",
+    "case_id": "5HVV4HRA",
+    "claim_id": "C1",
+    "snapshot_id": "S-D5F61114",
+    "claim_text": "2024 年规模以上工业企业每百元营业收入中的成本是 85.16 元",
+    "context": {
+      "entity": null,
+      "trim": "规上工业成本那个小数",
+      "qualifiers": [
+        "不是利润",
+        "比上年多了 0.36 元"
+      ],
+      "neighbours": [
+        "不是利润",
+        "比上年多了 0.36 元"
+      ]
+    },
+    "ordered_hash": "bcc32151b4c72da3945ab4f6506c7458abbb64cf651201d03c2f2761c0ccbc34",
+    "input_hash": "885f88160dcb929ed1629498bc21693cfb59dc06cb9b00574743d241e93ea0b3"
+  },
+  {
+    "task_id": "4SQDJ3AQ/C1/S-4D92A4F5",
+    "case_id": "4SQDJ3AQ",
+    "claim_id": "C1",
+    "snapshot_id": "S-4D92A4F5",
+    "claim_text": "所以 2024 年全球新能源汽车销量是 1287 万辆",
+    "context": {
+      "entity": null,
+      "trim": "新能源车那个销量是全球还是国内",
+      "qualifiers": [
+        "同比增长 35.5%",
+        "这个说法我不敢接"
+      ],
+      "neighbours": [
+        "同比增长 35.5%",
+        "这个说法我不敢接"
+      ]
+    },
+    "ordered_hash": "534c0a31d4b5c8821db028d3f288b7b8db612056fc7233bd9bbf9e4920214375",
+    "input_hash": "958c94eae58dea5502e989f00c0958783101295a49885d05513686cdee40a966"
+  },
+  {
+    "task_id": "ZVT7AM4V/C1/S-45B4B4A4",
+    "case_id": "ZVT7AM4V",
+    "claim_id": "C1",
+    "snapshot_id": "S-45B4B4A4",
+    "claim_text": "所以 2024 年养老金调整后企业退休人员月人均比上一年多了大约 100 元",
+    "context": {
+      "entity": null,
+      "trim": "涨 3% 到底一个月多多少",
+      "qualifiers": [
+        "没有全国月人均那个数",
+        "这话我只能说到大约"
+      ],
+      "neighbours": [
+        "没有全国月人均那个数",
+        "这话我只能说到大约"
+      ]
+    },
+    "ordered_hash": "58c1e69df6be38e58c896c828eafe636fecdb441c5a8c4bd6943bd35da47cd82",
+    "input_hash": "daad1e05ab30f1b07afb10069756f3f76e633a61898d1e54d1aa5ad348a899fb"
+  },
+  {
+    "task_id": "ZWPDQHL3/C1/S-AC94B334",
+    "case_id": "ZWPDQHL3",
+    "claim_id": "C1",
+    "snapshot_id": "S-AC94B334",
+    "claim_text": "所以 iPhone 16 的电池能用 22 小时",
+    "context": {
+      "entity": null,
+      "trim": "22 小时是视频播放还是日常用",
+      "qualifiers": [
+        "这些都是在实验室里测的",
+        "这个说法省掉了前提"
+      ],
+      "neighbours": [
+        "这些都是在实验室里测的",
+        "这个说法省掉了前提"
+      ]
+    },
+    "ordered_hash": "b40b0bbba91c52ded21359be56970ffb59a6e88025dc2bdcc354323e87c54a93",
+    "input_hash": "e00b629b70170c17800f54059476c3fce7cfa50130b00706d33726361c15addc"
+  }
+]

@@ -1,0 +1,232 @@
+{
+  "started_at": "2026-11-24T10:40:00Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 152,
+  "queries": [
+    {
+      "at": "2026-11-24T10:40:01Z",
+      "query_id": "b6-dev/Q-01",
+      "clean_query": "2024年全国人口140828万人 年末 比上年末变动",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A3ADB4E4",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:01Z",
+      "query_id": "b6-dev/Q-07",
+      "clean_query": "2024年人口自然增长率 出生人口954万 死亡人口1093万",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-BE4D0519",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:01Z",
+      "query_id": "b6-dev/Q-17",
+      "clean_query": "2024年研发经费36130亿元 占一般公共预算支出 比重",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D62B557E",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:02Z",
+      "query_id": "b6-dev/Q-25",
+      "clean_query": "2024年全国研发经费支出36130亿元 比上年增长8.3%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6AD0183E",
+      "raw": 15,
+      "candidates": 3
+    },
+    {
+      "at": "2026-11-24T10:40:02Z",
+      "query_id": "b6-dev/Q-34",
+      "clean_query": "MacBook Air 13英寸 M4 电池 53.8瓦时 锂聚合物",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C82E81B5",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:03Z",
+      "query_id": "b6-dev/Q-42",
+      "clean_query": "MacBook Air 13英寸 M4 电池容量 53.8瓦时 锂聚合物",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-416ED084",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:03Z",
+      "query_id": "b6-dev/Q-49",
+      "clean_query": "2024年新能源汽车产量1316.8万辆 年末保有量3140万辆",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-32C451AE",
+      "raw": 16,
+      "candidates": 1
+    },
+    {
+      "at": "2026-11-24T10:40:04Z",
+      "query_id": "b6-dev/Q-55",
+      "clean_query": "2024年四季度社会消费品零售总额 当季同比增速",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D5F80AE7",
+      "raw": 16,
+      "candidates": 5
+    },
+    {
+      "at": "2026-11-24T10:40:04Z",
+      "query_id": "b6-dev/Q-61",
+      "clean_query": "iPhone 16 工作温度 0到35摄氏度 非工作温度 -20到45",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A9A3CFCE",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:05Z",
+      "query_id": "b6-dev/Q-66",
+      "clean_query": "iPhone 16 低温 零下十度 拍视频 续航 衰减",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5CA9471C",
+      "raw": 12,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:05Z",
+      "query_id": "b6-dev/Q-71",
+      "clean_query": "Python 3.12 是否支持去掉GIL 自由线程 引入版本",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-7F7D6196",
+      "raw": 9,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:06Z",
+      "query_id": "b6-dev/Q-75",
+      "clean_query": "Python 3.13 free-threaded 实验性 默认不启用 单线程性能损失",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-50ACA2A1",
+      "raw": 4,
+      "candidates": 4
+    },
+    {
+      "at": "2026-11-24T10:40:06Z",
+      "query_id": "b6-dev/Q-80",
+      "clean_query": "国家统计局统计公报 全国数据 是否包括港澳台 注释",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-0EC364A5",
+      "raw": 14,
+      "candidates": 3
+    },
+    {
+      "at": "2026-11-24T10:40:07Z",
+      "query_id": "b6-dev/Q-84",
+      "clean_query": "2024年税收收入174972亿元 下降3.4% 减税降费 归因",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-88D3CA9E",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:07Z",
+      "query_id": "b6-holdout/Q-01",
+      "clean_query": "2024年 全国居民人均可支配收入 41314元 中位数 34707元 城乡居民收入比值 2.34 五等份分组 恩格尔系数",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-DCE3FD9E",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:08Z",
+      "query_id": "b6-holdout/Q-03",
+      "clean_query": "2024年 居民人均工资性收入 占人均可支配收入 比重 分省 上海 北京 人均可支配收入",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8EADAF00",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:08Z",
+      "query_id": "b6-holdout/Q-05",
+      "clean_query": "限制商品过度包装要求 食品和化妆品 GB 23350-2021 强制性国家标准 包装层数 三层 四层 2023年9月1日实施 第1号修改单",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-562F328F",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:09Z",
+      "query_id": "b6-holdout/Q-07",
+      "clean_query": "限制商品过度包装要求 生鲜食用农产品 强制性国家标准 包装层数 蔬菜 水果 畜禽肉 水产品 蛋 过渡期 6个月 包装空隙率 包装成本",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E671EB71",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:09Z",
+      "query_id": "b6-holdout/Q-09",
+      "clean_query": "Ariane 6 Ariane 62 Ariane 64 payload capacity geostationary transfer orbit low E",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4C7349C6",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-24T10:40:10Z",
+      "query_id": "b6-holdout/Q-11",
+      "clean_query": "Ariane 6 first flight payload sun-synchronous orbit 580 km launch site Kourou Fr",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6884D5C4",
+      "raw": 14,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T10:40:10Z",
+  "spent_after": 172,
+  "requests_total": 20
+}

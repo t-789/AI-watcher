@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-F14A6E8F",
+  "query_id": "b6-holdout/Q-12",
+  "provider": "bocha",
+  "query": "Ariane 6 maiden flight 2024 orbit altitude payload mass mission profile",
+  "clean_query": "Ariane 6 maiden flight 2024 orbit altitude payload mass mission profile",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T10:40:25Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Ariane_6",
+      "title": "ESA - Ariane 6 overview",
+      "snippet": "Enabling & Support 223152 views 447 likes Europe’s new rocket Ariane 6 will be capable of a wide ran",
+      "summary": "Enabling & Support 223152 views 447 likes Europe’s new rocket Ariane 6 will be capable of a wide range of missions. Artist's view of the Ariane 6 components with two boosters – blue background Ariane 6 will be available in two versions depending on the performance required: a version with two boosters, called Ariane 62, and Ariane 64 with four boosters. Ariane 62 can launch payloads of approximately 4.5 tonnes into geostationary transfer orbit or 10.3 tonnes into low Earth orbit. Ariane 64 can launch payloads of approximately 11.5 tonnes into geostationary transfer orbit and 21.6 tonnes into low Earth orbit. At over 60 metres tall, Ariane 6 will weigh almost 900 tonnes when launched with a full payload – roughly equivalent to one and a half Airbus A380 passenger aircraft. For the developme",
+      "date_published": "2024-05-06T16:02:43+08:00",
+      "site_name": "www.esa.int"
+    },
+    {
+      "index": 2,
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_post-launch_update",
+      "title": "ESA - Ariane 6: post-launch update",
+      "snippet": "Enabling & Support 7325 views 68 likes The first Ariane 6 rocket was successfully launched on 9 July",
+      "summary": "Enabling & Support 7325 views 68 likes The first Ariane 6 rocket was successfully launched on 9 July 2024, completing its mission of releasing several varied satellites into a circular Earth orbit and restoring Europe’s independent access to space. The inaugural flight, designated VA262, was a great success for Europe, paving the way for the next Ariane 6 flight in 2024 and demonstrating the new heavy-lift rocket’s ability to reach its target orbit and deploy satellites and constellations. Since launch, data from the launch site and data beamed back by the rocket and its payloads have been pored over by teams at ESA, ArianeGroup, CNES and Arianespace, beginning the analysis that will help teams understand every moment of the historic launch and ensure the performance of future flights. Wit",
+      "date_published": "2024-07-31T23:55:15+08:00",
+      "site_name": "www.esa.int"
+    },
+    {
+      "index": 3,
+      "url": "https://www.researchgate.net/publication/259017014_Launch_vehicles",
+      "title": "Launch vehicles",
+      "snippet": "launcher design and hence constrainthe spacecraft payload are determined. Some key features of thepr",
+      "summary": "launcher design and hence constrainthe spacecraft payload are determined. Some key features of theprincipal launcher alternatives in Europe and the U.S., namely, theunmanned, expendable Ariane and the manned,profile for transfer into GTO isillustrated. Some representative mission requirements for spacecraftlaunches are reviewed. Launch vehicle burnout velocities for spacecraftemplacement are given. Geostationary orbit emplacemeerences for this publication. Recommended publications February 1976 · IFAC Proceedings Volumes The Applications Technology Satellite-6 was successfully launched into a geostationary orbit in May, 1974. Since that",
+      "date_published": "2024-04-24T04:02:33+08:00",
+      "site_name": "www.researchgate.net"
+    },
+    {
+      "index": 4,
+      "url": "https://phys.org/news/2024-06-ariane-lifi-communications.html",
+      "title": "Ariane 6 launches LIFI: Light-speed secure communications",
+      "snippet": "Topics Science X Account share this! This article has been reviewed according to Science X's editori",
+      "summary": "Topics Science X Account share this! This article has been reviewed according to Science X's editorial process and policies . Editors have highlighted the following attributes while ensuring the content's credibility: fact-checked trusted source proofread First clear view of the Ariane 6 rocket that will launch into space on the launch pad at Europe’s Spaceport in French Guiana, 20 June 2024. Credit: ESA–L. Bourgeon Europe's newest rocket soon launches, taking with it many space missions each with a unique objective, destination and team at home, cheering them on. Whether launching new satellites to look back and study Earth, peer out to deep space or test important new technologies in orbit, Ariane 6's first flight will showcase the versatility and flexibility of this impressive, heavy-li",
+      "date_published": "2024-06-28T10:41:58+08:00",
+      "site_name": "ScienceDaily"
+    },
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/w/1820038993712139/",
+      "title": "超乎想象的六代机我禁不住想要探讨一下六代机的数据:依据AI搜索:六代机最大起飞重量或许会超过60吨,难以想象,歼20最大起飞重量在37 - 42吨之...",
+      "snippet": "超乎想象的六代机 我禁不住想要探讨一下六代机的数据: 依据AI搜索:六代机最大起飞重量或许会超过60吨,难以想象,歼20最大起飞重量在37 - 42吨之间,超过60吨的话,这绝对是多功能空优战机。 六",
+      "summary": "超乎想象的六代机 我禁不住想要探讨一下六代机的数据: 依据AI搜索:六代机最大起飞重量或许会超过60吨,难以想象,歼20最大起飞重量在37 - 42吨之间,超过60吨的话,这绝对是多功能空优战机。 六代机最大航程半径将超过5000公里,甚至有可能达到上万公里。这也是我通过AI搜索得到的不确定数据。 设想一下,歼20最大作战半径是2000公里,因为战机飞出去还得考虑能飞回来。而这令人惊叹的5000公里,还是作战半径,如果再加上空中加油,那它或许能在短时间内征战全球。 再看六代机动力,这可是装载了三台发动机的“巨兽”。先不说这三台发动机的最大推力是多少,它未来可是要飞向亚轨道空间飞行的。 既然要飞向亚轨道空间,那就必须装配火箭发动机,这个火箭发动机叫什么呢?依据AI搜索:是氢氧旋转爆震火箭发动机。 我们可以想象一下,亚轨道空间,任何燃烧推力都不能依赖氧气,如此高空的飞机,常规发动机肯定无法胜任。 因为它要么携带氧化剂,要么是特殊物质燃烧,比如氢气在氯气中燃烧,这样的设想不太可行,我们还是相信它能携带氧化剂吧。 现在已经到了2025年新年,我们去年热议的南天门计划,或许这些已经成为现实。 再谈谈六代机,我们可能都知道火箭进入太空,弹道导弹飞出大气层,当然我们现在的载人航天技术已经相对成熟了。 例如天宫二号常年有人值守,一批又一批的航天员进入太空舱。 但是要知道,航天和航空本就是两码事,相差甚远。即便现在的载人航天已经很成熟,那我们回想一下,航天员是怎么上天的? 是穿着特制的航天服。 外太空环境恶劣,这是众所周知的。航天员太空行走,必须穿上厚重的航天服才能出舱。 那么我们拓宽一下思维,假如六代机可以亚轨道飞行,在有限空间的飞机驾驶舱内,需要什么样的安全舒适的环境来为飞行员提供保障呢? 其实在任何时候,飞机战机都是次要的,毕竟它是装备,而飞行员、航天员才是最宝贵的,培养一名合格的战斗",
+      "date_published": "2025-01-01T17:40:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 6,
+      "url": "https://phys.org/news/2024-06-ariane-splashdown-nyx-bikini.pdf",
+      "title": "Ariane 6 launches: Splashdown for",
+      "snippet": "Ariane 6 launches: Splashdown for Nyx Bikini June 21 2024 Installing Nyx Bikini alongside other firs",
+      "summary": "Ariane 6 launches: Splashdown for Nyx Bikini June 21 2024 Installing Nyx Bikini alongside other first passengers on Ariane 6. Credit: European Space Agency Europe's newest rocket soon launches, taking with it many space missions each with a unique objective, destination and team at home, 1/5 cheering them on. Whether launching new satellites to look back and study Earth, peer out to deep space or test important new technologies in orbit, Ariane 6's first flight will showcase the versatility and flexibility of this impressive, heavy-lift launcher. Hot on the heels of being selected for Europe's cargo transportation initiative to the International Space Station, the Exploration Company's Nyx Bikini intends to perform a ballistic reentry demonstration. Nyx Bikini is a technology demonstrator",
+      "date_published": "2025-01-24T02:19:31+08:00",
+      "site_name": "ScienceDaily"
+    },
+    {
+      "index": 7,
+      "url": "https://link.springer.com/article/10.1038/s41598-024-54012-0/tables/9",
+      "title": "Table 9  About feasibility of SpaceX's human exploration Mars mission scenario with Starship  Scientific Reports",
+      "snippet": "Table 9 Table 9 Mass budget comparison for SpaceX Starship as provided by SpaceX (see Table 5 ) and ",
+      "summary": "Table 9 Table 9 Mass budget comparison for SpaceX Starship as provided by SpaceX (see Table 5 ) and as derived by estimates in this work (see Table 8 ). From: About feasibility of SpaceX's human exploration Mars mission scenario with Starship Mass parameter Value by SpaceX Value by estimate in this work Payload mass 100 MT 100 MT System mass w/margin (20%) 100 MT 204.2 MT Propellant mass 1200 MT 1200 MT Total launch mass 1400 MT Products and services Your privacy choices/Manage cookies Not affiliated © 2024 Springer Nature",
+      "date_published": "2024-05-23T08:00:00+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 8,
+      "url": "https://link.springer.com/article/10.1038/s41598-024-54012-0/tables/5",
+      "title": "Table 5  About feasibility of SpaceX's human exploration Mars mission scenario with Starship  Scientific Reports",
+      "snippet": "Table 5 Table 5 Mass budget baseline for Starship, derived from SpaceX plans and using margin standa",
+      "summary": "Table 5 Table 5 Mass budget baseline for Starship, derived from SpaceX plans and using margin standards by ESA. Indented lines indicated that the upper parameter includes the indented parameter. From: About feasibility of SpaceX's human exploration Mars mission scenario with Starship Mass parameter Value Source Payload mass 100 MT System mass w/margin (20%) 100 MT System mass w/o system margin 83.333 MT Own calculation, based on 13 Harness mass 4.167 MT Own calculation, based on 13 Propellant mass 1200 MT Available propellant mass (w/o 2% residuals) 1176.47 MT Own calculation, based on 13 Total launch mass 1,400 MT Summed up Significant values are in bold. Products and services Your privacy choices/Manage cookies Not affiliated © 2024 Springer Nature",
+      "date_published": "2024-05-23T00:00:00+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/cnopendata_wj/article/details/146388884",
+      "title": "CnOpenData 军用武器表",
+      "snippet": "时间区间\n截至2024年9月\n字段展示\n军用武器表\ncountry\nname\ntype\nweight\nlength\nspan\ndiameter\nproperties\ntargets\ngeneratio",
+      "summary": "时间区间\n截至2024年9月\n字段展示\n军用武器表\ncountry\nname\ntype\nweight\nlength\nspan\ndiameter\nproperties\ntargets\ngeneration\nsensor\nweapons\n样本数据\ncountry\nname\ntype\nweight\nlength\nspan\ndiameter\nproperties\ntargets\ngeneration\nsensor\nweapons\nAircraft Altius 600 UAV (Air-Launched, USA) Aircraft 15 kg 1 m 2.5 m 0 None Altius 600 UAV -(Air-Launched, USA) Aircraft\nAircraft WZ-8 Hypersonic Drone Aircraft 5000 kg 10.4 m 4.7 m 2.5 None WZ-8 Hypersonic Drone - Aircraft ; Air Max: 1666.8 km.\nAttached Mine Mine  Limpet Attached Mine 0 kg 0 m 0 m 0 None Surface Vessel Mine Limpet -(Attached) Attached Mine ; Surface Max: 0.4 km.\nBomb 1000kg GPB (Generic) Bomb 980 kg 3.5 m 0.55 m 0.5 None Surface Vessel, Land Structure - Soft, Land Structure - Hardened, Runway, Mobile Target - Soft, Mobile Target - Hardened 1000kg GPB -(Generic) B",
+      "date_published": "2025-03-20T17:55:30+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "http://sat.huijiwiki.com/wiki/%E5%AB%A6%E5%A8%A5%E5%85%AD%E5%8F%B7",
+      "title": "嫦娥六号 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "嫦娥六号 Chang'e 6(CE-6) 国籍 中国 研发机构 中国空间技术研究院 任务类型 深空探测(月球) 运载火箭 长征五号 Y8 发射日期 2024年05月03日 发射基地 文昌 LC-101",
+      "summary": "嫦娥六号 Chang'e 6(CE-6) 国籍 中国 研发机构 中国空间技术研究院 任务类型 深空探测(月球) 运载火箭 长征五号 Y8 发射日期 2024年05月03日 发射基地 文昌 LC-101 设计寿命 >53天 总质量 8.35吨 轨道部分 轨道部分中文名称 嫦娥六号轨道器 轨道类型 环月轨道 轨道高度 200 × 200 km 轨道倾角 45° 轨道部分国际卫星标识符 2024-083A 着陆器 着陆器中文名称 嫦娥六号着陆器 氡气探测仪(法国)[1]漫游激光角反射器(意大利)[1]月表负离子探测仪(欧洲/瑞典)[1]着陆日期 2024年06月02日 着陆地点 艾特肯盆地阿波罗环形山南部(150–158° W, 41–45° S)[2]返回器 返回器中文名称 嫦娥六号返回器 返回样品质量 预计2 kg 嫦娥六号 (Chang'e 6)原是嫦娥五号的备份星,在嫦娥五号任务成功后,嫦娥六号就有了自己的任务——月球背面采样返回。嫦娥六号任务将结合嫦娥四号任务中掌握的月球背面着陆技术、嫦娥五号任务中掌握的月球采样返回技术,预计可实现人类首次月背采样返回。已于2024年5月3日17时27分在文昌航天发射场采用长征五号发射。[3]嫦娥六号的工程目标是突破月球逆行轨道设计与控制技术、月背智能采样技术和月背起飞上升技术,实现月球背面自动采样返回,同时开展有效的国际合作。[1]2019年,中法签署月球探索计划意向书,法国科研设备将搭乘中国的嫦娥六号月球探测器,与中国一起探索月球。法国国家航天研究中心主席让-伊夫·勒加尔曾在社交平台表示,法方准备在嫦娥六号上搭载约15千克的设备,包括一台照相机和一台分析仪,以方便对月球的研究。2023年4月7日,双方发表的联合声明表示,双方对两国航天机构围绕嫦娥六号及地外样品联合研究开展合作感到满意。 [4] 项目目标 嫦娥六号计划在月球南极艾特肯",
+      "date_published": "2024-05-04T01:27:29+08:00",
+      "site_name": "sat.huijiwiki.com"
+    },
+    {
+      "index": 11,
+      "url": "https://max.book118.com/html/2024/0517/5330332203011211.shtm",
+      "title": "更高远的目标2024年太空探索的新篇章-20240517001950.pptx-原创力文档",
+      "snippet": "更高远的目标2024年太空探索的新篇章XX,aclicktounlimitedpossibilities汇报人:XX 01单击此处添加目录项标题02太空探索的历史与现状032024年太空探索的新目标0",
+      "summary": "更高远的目标2024年太空探索的新篇章XX,aclicktounlimitedpossibilities汇报人:XX 01单击此处添加目录项标题02太空探索的历史与现状032024年太空探索的新目标04技术挑战与解决方案05太空探索的经济与社会影响06未来太空探索的展望目录 添加章节标题01 太空探索的历史与现状02 太空探索的起源太空探索的最新进展:火星探测、深空探测等国际空间站的建设和国际合作美国宇航局的成立和登月计划现代太空探索的起步:苏联发射第一颗人造卫星哥白尼、伽利略等科学家的贡献古代天文学:人类对太空的早期探索和认知 当前的太空探索项目太空基础设施:一些公司正在开发太空基础设施,如卫星互联网、太空运输系统等,以支持未来的太空探索任务。太空旅游:一些公司正在开发太空旅游项目,让普通人有机会体验太空旅行火星探测任务:多个国家正在进行火星探测任务,包括轨道器、着陆器和火星车等小行星采矿:一些公司和机构正在研究小行星采矿技术,以期在未来获取小行星上的资源国际空间站(ISS):国际合作项目,多个国家参与,进行科学研究和实验阿尔忒弥斯计划:美国宇航局(NASA)提出的重返月球计划,旨在建立月球基地,为火星任务做准备 国际合作与竞争火星探测任务:多个国家参与,共同探索火星太空旅游:私人公司之间的竞争,推动太空探索的商业化国际空间站:多国合作,共同探索太空阿波罗计划:美国与苏联的竞争,推动了太空探索的发展 太空探索的意义科学价值:增进人类对宇宙的认识,推动科学进步技术发展:推动航天技术的发展,促进相关产业的发展资源获取:探索和利用太空资源,为人类提供新的能源和材料国际合作:促进国际间的合作与交流,增强全球团结与合作 2024年太空探索的新目标03 月球基地建设技术挑战:克服月球环境恶劣、资源匮乏等问题合作:国际合作,共同推进月球基地建设目标:建立永久性月球基地计划:分阶段实施,",
+      "date_published": "2024-05-19T02:35:26+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/w/1820289035193348/",
+      "title": "六代机的机腹弹舱是其核心指标,其宽度达到了歼20的两倍,意味着至少能搭载8枚以上的PL15导弹。其长度更为可观,为未来搭载射程约500公里的超远程...",
+      "snippet": "六代机的机腹弹舱是其核心指标,其宽度达到了歼20的两倍,意味着至少能搭载8枚以上的PL15导弹。其长度更为可观,为未来搭载射程约500公里的超远程空空导弹做好了充分准备。这一设计不仅提升了载弹量,还确",
+      "summary": "六代机的机腹弹舱是其核心指标,其宽度达到了歼20的两倍,意味着至少能搭载8枚以上的PL15导弹。其长度更为可观,为未来搭载射程约500公里的超远程空空导弹做好了充分准备。这一设计不仅提升了载弹量,还确保了远距打击能力,为我国空中力量的升级奠定了坚实基础。",
+      "date_published": "2025-01-04T11:55:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 13,
+      "url": "https://sat.huijiwiki.com/wiki/%E9%98%BF%E4%B8%BD%E4%BA%9A%E5%A8%9C6",
+      "title": "阿丽亚娜6 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "阿丽亚娜6 Ariane 6 国籍 欧洲 研发机构 阿丽亚娜集团 、 欧洲空间局 高度 63米 直径 5.4米 质量 530吨(A62) 860吨(A64) [1] 级数 两级半 近地轨道载荷 10.",
+      "summary": "阿丽亚娜6 Ariane 6 国籍 欧洲 研发机构 阿丽亚娜集团 、 欧洲空间局 高度 63米 直径 5.4米 质量 530吨(A62) 860吨(A64) [1] 级数 两级半 近地轨道载荷 10.35吨(A62) 21.65吨(A64) [1] 太阳同步轨道载荷 7.2吨(A62) 15.5吨(A64) [1] 同步转移轨道载荷 5吨(A62) 11.5吨(A64) [1] 地月转移轨道载荷 3.5吨(A62) 8.6吨(A64) [1] 首次发射时间 2024年7月10日 服役情况 现役 阿丽亚娜6 (Ariane 6)是欧洲的不可回收运载火箭,由阿丽亚娜集团代表欧洲空间局开发和生产。 阿丽亚娜6的研发旨在取代阿丽亚娜5,支持更灵活的载荷质量的同时降低欧洲火箭发射成本。 基本信息 助推器 固体 助推器安装由碳纤维制成的P120C固体发动机,采用端羟基聚丁二烯(HTPB)推进剂,可选两枚助推器或四枚助推器,分别为A62构型和A64。 一级 液氧液氢 一级与阿丽亚娜5非常相似,安装火神2.1发动机,推力1350 kN,真空比冲431 s。 上面级 液氧液氢 上面级安装芬奇发动机,推力180 kN。这是欧洲首次使用这一高性能火箭发动机,可进行多次点火,这是欧洲氢氧发动机首次具备多次点火能力。 研制历程 架构选择(2009—2014) 法国国家空间研究中心(CNES)建议,为使阿丽亚娜5的替代品具有更大操作灵活性,相比以前将小型有效载荷送入轨道,还应在设计时考虑将单星送入地球静止轨道的能力。CNES提出,这种容量模块化可以通过添加可变数量的助推器实现。当时,设想的架构都使用芬奇发动机的低温上级,以及可调整的范围在2—8吨的模块化发射能力。CNES基本上提出了两种方案,一是固体推进剂发动机作为一级,受法国航天局所青睐;二是使用比火神液体火箭发动机更强大的低温液体推进剂发动机一级",
+      "date_published": "2024-07-10T20:04:15+08:00",
+      "site_name": "sat.huijiwiki.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.daanhuizong.net/184634.html",
+      "title": "神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.-答案星辰",
+      "snippet": "神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.试卷答案 ,我们目前收集并整理关于神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.得系列试题",
+      "summary": "神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.试卷答案 ,我们目前收集并整理关于神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.得系列试题及其答案,更多试题答案请关注微信公众号:趣找答案/ 直接访问www.qzda.com(趣找答案) 神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.试卷答案 以下是该试卷的部分内容或者是答案亦或者啥也没有,更多试题答案请关注微信公众号:趣找答案/ 直接访问www.qzda.com(趣找答案) 3.2023年5月10日21时22分,搭载“天舟六号”货运飞船的“长征七号”遥七运载火箭,在中国文昌航天发射场点火发射,发射取得圆满成功。5月11日5时16分,“天舟六号”货运飞船与空间站组合体完成交会对接。下列说法正确的是A.“大舟六号”从低轨向高轨完成对接,需要在低轨上减速B.“天舟六号”的发射速度必须小于第一宇宙速度C.“天舟六号”在不同的绕地轨道上运行时,其与地心的连线在相同时间内扫过的面积相等D.“天舟六号”与空间站组合体对接后,“天舟六号”的线速度比其在低轨道上运行的线速度小 神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.第一部分 15.(8分)如图所示,宽度为L、、足够长的匀强磁场的磁感应强度大小为B,方向垂直于纸面向里。绝缘长薄板MN置于磁场的右边界,粒子打在板上时会被反弹(碰撞时间极短),反弹前后竖直分速度不变,水平分速度大小不变、方向相反。磁场左边界上O处有一个粒子源,向磁场内沿纸面各个方向发射质量为m、电荷量为+q(q>0)、速度为v的粒子,不计粒子重力和粒子间的相互作用,粒子电荷量保持不变。(1)要使粒子在磁场中运动时打不到绝缘薄板,求粒子速度v满足的条件;(2)若=qBLm,,一些粒子打到绝缘薄板上反弹回",
+      "date_published": "2024-03-26T13:23:10+08:00",
+      "site_name": "答案星辰"
+    },
+    {
+      "index": 15,
+      "url": "https://www.huatu.com/2024/0614/2759629.html",
+      "title": "公务员考试时政热点【2024年6月6日】_公务员考试网_华图教育",
+      "snippet": "国考问题解惑? 立即扫码咨询 1.6月5日,《2023中国生态环境状况公报》发布。公报显示,2023年全国优良天数比例为85.5%,环境空气质量保持长期向好态势。(央视新闻) 扫一扫,进入2025年公",
+      "summary": "国考问题解惑? 立即扫码咨询 1.6月5日,《2023中国生态环境状况公报》发布。公报显示,2023年全国优良天数比例为85.5%,环境空气质量保持长期向好态势。(央视新闻) 扫一扫,进入2025年公务员考试交流群 2.6月5日,国产商用飞机完成首次加注生物航空燃油飞行,标志着我国自主研发绿色航空技术应用取得重要进展。(央视新闻) 3.外交部发言人6月5日在例行记者会上答问时表示,维护朝鲜半岛和平稳定符合各方共同利益。(新华社) 4.国家疾控局、国家卫生健康委印发《国家突发急性传染病防控队伍管理办法》。(科技日报) 5.目前,嫦娥六号上升器已进入预定环月轨道,正在环月轨道飞行。(人民日报) 6.截至6月5日,中国空间站已连续731天有航天员在轨值守。(人民日报) 7.6月5日,东方电气集团自主研制的全球首台18兆瓦半直驱大功率海上风电机组,在广东汕头风电临海试验基地完成吊装。该风电机组是当前全球已安装的最大功率等级海上风电装备。(科技日报) 8.6月5日上线的《自然》增刊 “2024自然指数—中国”显示 ,在自然指数去年扩展到包含60多种医学期刊之后,中国依然位居该数据库榜首。自然指数数据表明,化学和物理科学是中国明显占有优势的领域,到2023年已占中国自然指数总份额的85%。(科技日报) 9.大疆6月5日宣布,近期首次在珠穆朗玛峰南坡地区完成无人机高海拔运输测试。这也是运载无人机在海拔5300米至6000米航线上的首次往返运输测试,创造了民用无人机最高海拔运输纪录。(科技日报) 10.市场监管总局发布首批33个食品安全风险管控清单,包括食品生产、销售等食品生产经营业态,以及大米、乳制品等重点食品类别。(人民日报) ↓↓↓↓2024年国家公务员考试相关推荐↓↓↓↓ 公考第一课 2024版国考图书 第18版5100题 申论答题纸 系统提升班plus 笔试悦享班 历年臻题 AP",
+      "date_published": "2024-06-14T10:17:17+08:00",
+      "site_name": "华图教育官网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.bilibili.com/read/cv29779943",
+      "title": "2024国际航天10大任务 - 哔哩哔哩",
+      "snippet": "2023年是世界航天精彩的一年,2024年的世界航天更令我们满心期待。 今天我们一起来了解,2024国际航天10大任务。 1、中国:嫦娥六号人类首次月背采样 目前,嫦娥六号任务探测器已运送至海南文昌航",
+      "summary": "2023年是世界航天精彩的一年,2024年的世界航天更令我们满心期待。 今天我们一起来了解,2024国际航天10大任务。 1、中国:嫦娥六号人类首次月背采样 目前,嫦娥六号任务探测器已运送至海南文昌航天发射场,计划今年上半年发射,开展人类 首次月背自动采样返回任务 。 (图:嫦娥六号采样返回动画演示 来源:央视新闻) 2、中国:神舟飞船两访天宫 今年,神舟十八号、十九号预计于4月、10月访问天宫空间站,届时天宫空间站将上演 两次在轨“轮换” 。 (图:神舟十八号载人任务标识 来源:中国载人航天) (图:神舟十八号载人任务标识 来源:中国载人航天) 3、美国:欧罗巴快船解谜木卫二 NASA欧罗巴快船探测器预计今年10月发射,在环木星轨道上研究木卫二。 (图:欧罗巴快船探测器艺术想象图 来源:Google) 4、俄罗斯:进步号飞船前往国际空间站 2月15日 ,进步号货运飞船将搭乘联盟二号运载火箭前往国际空间站运送物资。 (图:进步号货运飞船 来源:维基百科) 5、欧洲:阿丽亚娜6号火箭首飞 阿丽亚娜6号运载火箭预计在6月 进行首飞 执行“拼车”任务。 (图:阿丽亚娜6号两种构型,A62(左)和A64(右) 来源:维基百科) 6、欧洲:赫拉小行星探测器 10月,欧空局将发射 赫拉小行星探测器 前往双小行星系统,观察 NASA DART任务的后续影响 。 (图:赫拉小行星探测器与双小行星系统 来源:ESA) 7、印度:首次载人航天任务 印度载人航天任务“加甘扬”预计于今年发射,届时印度将 首次尝试将宇航员送上太空 。 (图:加甘扬载人飞船外形概念图 来源:维基百科) 8、日本:H3火箭再入轨 在经历前两次失利后,日本H3火箭计划将于今年 2月15日 再次尝试发射。 (图:日本H3火箭模型 来源:维基百科) 9、美国:新格伦火箭首发 8月,由蓝色起源于2012年开始研发的可重复使用 ",
+      "date_published": "2024-01-19T07:35:00+08:00",
+      "site_name": "哔哩哔哩"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Ariane_6",
+      "title": "ESA - Ariane 6 overview",
+      "snippet": "Enabling & Support 223152 views 447 likes Europe’s new rocket Ariane 6 will be capable of a wide range of missions. Artist's view of the Ariane 6 components with two boosters – blue background Ariane 6 will be available in two versions depending on the performance required: a version with two boosters, called Ariane 62, and Ariane 64 with four boosters. Ariane 62 can launch payloads of approximately 4.5 tonnes into geostationary transfer orbit or 10.3 tonnes into low Earth orbit. Ariane 64 can launch payloads of approximately 11.5 tonnes into geostationary transfer orbit and 21.6 tonnes into l",
+      "summary": null,
+      "date": "2024-05-06",
+      "site": "esa.int"
+    },
+    {
+      "index": 2,
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_post-launch_update",
+      "title": "ESA - Ariane 6: post-launch update",
+      "snippet": "Enabling & Support 7325 views 68 likes The first Ariane 6 rocket was successfully launched on 9 July 2024, completing its mission of releasing several varied satellites into a circular Earth orbit and restoring Europe’s independent access to space. The inaugural flight, designated VA262, was a great success for Europe, paving the way for the next Ariane 6 flight in 2024 and demonstrating the new heavy-lift rocket’s ability to reach its target orbit and deploy satellites and constellations. Since launch, data from the launch site and data beamed back by the rocket and its payloads have been por",
+      "summary": null,
+      "date": "2024-07-31",
+      "site": "esa.int"
+    },
+    {
+      "index": 3,
+      "url": "https://www.researchgate.net/publication/259017014_Launch_vehicles",
+      "title": "Launch vehicles",
+      "snippet": "launcher design and hence constrainthe spacecraft payload are determined. Some key features of theprincipal launcher alternatives in Europe and the U.S., namely, theunmanned, expendable Ariane and the manned,profile for transfer into GTO isillustrated. Some representative mission requirements for spacecraftlaunches are reviewed. Launch vehicle burnout velocities for spacecraftemplacement are given. Geostationary orbit emplacemeerences for this publication. Recommended publications February 1976 · IFAC Proceedings Volumes The Applications Technology Satellite-6 was successfully launched into a ",
+      "summary": null,
+      "date": "2024-04-24",
+      "site": "researchgate.net"
+    },
+    {
+      "index": 4,
+      "url": "https://phys.org/news/2024-06-ariane-lifi-communications.html",
+      "title": "Ariane 6 launches LIFI: Light-speed secure communications",
+      "snippet": "Topics Science X Account share this! This article has been reviewed according to Science X's editorial process and policies . Editors have highlighted the following attributes while ensuring the content's credibility: fact-checked trusted source proofread First clear view of the Ariane 6 rocket that will launch into space on the launch pad at Europe’s Spaceport in French Guiana, 20 June 2024. Credit: ESA–L. Bourgeon Europe's newest rocket soon launches, taking with it many space missions each with a unique objective, destination and team at home, cheering them on. Whether launching new satelli",
+      "summary": null,
+      "date": "2024-06-28",
+      "site": "phys.org"
+    },
+    {
+      "index": 6,
+      "url": "https://phys.org/news/2024-06-ariane-splashdown-nyx-bikini.pdf",
+      "title": "Ariane 6 launches: Splashdown for",
+      "snippet": "Ariane 6 launches: Splashdown for Nyx Bikini June 21 2024 Installing Nyx Bikini alongside other first passengers on Ariane 6. Credit: European Space Agency Europe's newest rocket soon launches, taking with it many space missions each with a unique objective, destination and team at home, 1/5 cheering them on. Whether launching new satellites to look back and study Earth, peer out to deep space or test important new technologies in orbit, Ariane 6's first flight will showcase the versatility and flexibility of this impressive, heavy-lift launcher. Hot on the heels of being selected for Europe's",
+      "summary": null,
+      "date": "2025-01-24",
+      "site": "phys.org"
+    },
+    {
+      "index": 7,
+      "url": "https://link.springer.com/article/10.1038/s41598-024-54012-0/tables/9",
+      "title": "Table 9 About feasibility of SpaceX's human exploration Mars mission scenario with Starship Scientific Reports",
+      "snippet": "Table 9 Table 9 Mass budget comparison for SpaceX Starship as provided by SpaceX (see Table 5 ) and as derived by estimates in this work (see Table 8 ). From: About feasibility of SpaceX's human exploration Mars mission scenario with Starship Mass parameter Value by SpaceX Value by estimate in this work Payload mass 100 MT 100 MT System mass w/margin (20%) 100 MT 204.2 MT Propellant mass 1200 MT 1200 MT Total launch mass 1400 MT Products and services Your privacy choices/Manage cookies Not affiliated © 2024 Springer Nature",
+      "summary": null,
+      "date": "2024-05-23",
+      "site": "springer.com"
+    },
+    {
+      "index": 8,
+      "url": "https://link.springer.com/article/10.1038/s41598-024-54012-0/tables/5",
+      "title": "Table 5 About feasibility of SpaceX's human exploration Mars mission scenario with Starship Scientific Reports",
+      "snippet": "Table 5 Table 5 Mass budget baseline for Starship, derived from SpaceX plans and using margin standards by ESA. Indented lines indicated that the upper parameter includes the indented parameter. From: About feasibility of SpaceX's human exploration Mars mission scenario with Starship Mass parameter Value Source Payload mass 100 MT System mass w/margin (20%) 100 MT System mass w/o system margin 83.333 MT Own calculation, based on 13 Harness mass 4.167 MT Own calculation, based on 13 Propellant mass 1200 MT Available propellant mass (w/o 2% residuals) 1176.47 MT Own calculation, based on 13 Tota",
+      "summary": null,
+      "date": "2024-05-23",
+      "site": "springer.com"
+    },
+    {
+      "index": 13,
+      "url": "https://sat.huijiwiki.com/wiki/%E9%98%BF%E4%B8%BD%E4%BA%9A%E5%A8%9C6",
+      "title": "阿丽亚娜6 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "阿丽亚娜6 Ariane 6 国籍 欧洲 研发机构 阿丽亚娜集团 、 欧洲空间局 高度 63米 直径 5.4米 质量 530吨(A62) 860吨(A64) [1] 级数 两级半 近地轨道载荷 10.35吨(A62) 21.65吨(A64) [1] 太阳同步轨道载荷 7.2吨(A62) 15.5吨(A64) [1] 同步转移轨道载荷 5吨(A62) 11.5吨(A64) [1] 地月转移轨道载荷 3.5吨(A62) 8.6吨(A64) [1] 首次发射时间 2024年7月10日 服役情况 现役 阿丽亚娜6 (Ariane 6)是欧洲的不可回收运载火箭,由阿丽亚娜集团代表欧洲空间局开发和生产。 阿丽亚娜6的研发旨在取代阿丽亚娜5,支持更灵活的载荷质量的同时降低欧洲火箭发射成本。 基本信息 助推器 固体 助推器安装由碳纤维制成的P120C固体发动机,采用端羟基聚丁二烯(HTPB)推进剂,可选两枚助推器或四枚助推器,分别为A62构型和A64。 一级 液氧液氢 一级与阿丽亚娜5非常相似,安装火神2.1发动机,推力1350 kN,真空比冲431 s。 上面级 液氧液氢 上面级安装芬奇发动机,推力180 kN。这是欧洲首次使用这一高性能火箭发动机,可进行多次点火,这是欧洲氢氧发动机首次具备多次点火能力。 研制历程 架构选择(2009—2014) 法国国家空间研究中心(CNES)建议,为使阿丽亚",
+      "summary": null,
+      "date": "2024-07-10",
+      "site": "huijiwiki.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/w/1820038993712139/",
+      "title": "超乎想象的六代机我禁不住想要探讨一下六代机的数据:依据AI搜索:六代机最大起飞重量或许会超过60吨,难以想象,歼20最大起飞重量在37 - 42吨之...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/cnopendata_wj/article/details/146388884",
+      "title": "CnOpenData 军用武器表",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://sat.huijiwiki.com/wiki/%E5%AB%A6%E5%A8%A5%E5%85%AD%E5%8F%B7",
+      "title": "嫦娥六号 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://max.book118.com/html/2024/0517/5330332203011211.shtm",
+      "title": "更高远的目标2024年太空探索的新篇章-20240517001950.pptx-原创力文档",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/w/1820289035193348/",
+      "title": "六代机的机腹弹舱是其核心指标,其宽度达到了歼20的两倍,意味着至少能搭载8枚以上的PL15导弹。其长度更为可观,为未来搭载射程约500公里的超远程...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.daanhuizong.net/184634.html",
+      "title": "神州智达 2024年普通高中学业水平选择性考试(压轴卷II)(六)6物理试题.-答案星辰",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.huatu.com/2024/0614/2759629.html",
+      "title": "公务员考试时政热点【2024年6月6日】_公务员考试网_华图教育",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.bilibili.com/read/cv29779943",
+      "title": "2024国际航天10大任务 - 哔哩哔哩",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "6c2344a4f4561491337c73dd8594a581c9cc7ff960fcae6db3ba6764fa58e0fc",
+    "candidates": "847f5e3ff298b5399ac3571e8f86e651c127cb746482392c65ed2b94672c6e13",
+    "file": "01b6856ec9d83954c262367a767a3ec2cd14bc74f75c662da1eeb39d26517209"
+  }
+}

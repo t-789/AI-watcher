@@ -1,0 +1,741 @@
+{
+  "created_at": "2026-11-24T08:45:25.835Z",
+  "rule": "主断言 + 至多 2 条两人共识且金标未列的事实；snapshot_id 由快照索引写死，标注者不再自行猜绑定",
+  "cases": [
+    {
+      "case_id": "4CRAACYN",
+      "title": "去年就业这几个数，一次念完",
+      "input_version": "6c622979a88f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全年全国城镇调查失业率平均值是百分之五点一",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "时间是二零二四年",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "口径是全国 不是某一个省",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        }
+      ]
+    },
+    {
+      "case_id": "UPAQTXRG",
+      "title": "青年失业率这一期：先看全年，再看分年龄",
+      "input_version": "2a31364df47e",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "全年城镇调查失业率平均值百分之五点一比二零二三年上升了零点一个百分点",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "时间还是二零二四年",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "农民工总量接近三个亿",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-DB63C3E8"
+        }
+      ]
+    },
+    {
+      "case_id": "MH4EAYHV",
+      "title": "个税的两个时间点：十月和一月",
+      "input_version": "0499b31852c3",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "官方叫基本减除费用标准现在是每个月五千元",
+          "claim_span": [
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 11
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "专项附加扣除是这次新增的",
+          "claim_span": [
+            {
+              "line_id": "L14",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "具体标准由国务院另外规定",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        }
+      ]
+    },
+    {
+      "case_id": "H5LUQKSD",
+      "title": "个税五千是从哪一天开始的",
+      "input_version": "982daa5719c6",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "每个月五千的减除费用是从二零一九年一月一日开始的",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "子女教育 继续教育 大病医疗住房贷款利息 住房租金 赡养老人",
+          "claim_span": [
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "标准国务院另外定",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-1E27618A"
+        }
+      ]
+    },
+    {
+      "case_id": "3KSAVQV7",
+      "title": "安卓版本号与 API 级别怎么对",
+      "input_version": "0446eb845698",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "安卓十五对应 API 级别三十五",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "一次加一 这是老规矩",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "名字和甜点早取消了",
+          "claim_span": [
+            {
+              "line_id": "L20",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        }
+      ]
+    },
+    {
+      "case_id": "MUJT35WD",
+      "title": "安卓 API 级别对照，我背的版本",
+      "input_version": "bc18c944868d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "安卓十五对应 API 级别三十四",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 16
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "一次加一的规律没变",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "名字现在只用数字",
+          "claim_span": [
+            {
+              "line_id": "L11",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-F9D8969F"
+        }
+      ]
+    },
+    {
+      "case_id": "HRAAC4W4",
+      "title": "疫苗储存温度与记录要求",
+      "input_version": "7239590b083f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "普通冰箱冷藏室温度控制在二摄氏度到八摄氏度",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "依据是二零一七年版的规范",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "全名叫疫苗储存和运输管理规范",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        }
+      ]
+    },
+    {
+      "case_id": "CAQQGZYJ",
+      "title": "疫苗冷藏这点事，我理解的版本",
+      "input_version": "5f9d21fc3625",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "冷藏室温度控制在四到十摄氏度",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "要填温度记录表",
+          "claim_span": [
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "冷藏车也要测",
+          "claim_span": [
+            {
+              "line_id": "L10",
+              "start": 0,
+              "end": 6
+            }
+          ],
+          "snapshot_id": "S-674F0BD8"
+        }
+      ]
+    },
+    {
+      "case_id": "UAACQHNU",
+      "title": "汇率两个口径：全年平均和某一天",
+      "input_version": "447d912c6881",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "统计公报里的口径是人民币平均汇率二零二四年是一美元兑七点一二一七元人民币",
+          "claim_span": [
+            {
+              "line_id": "L06",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "line_id": "L07",
+              "start": 0,
+              "end": 20
+            }
+          ],
+          "snapshot_id": "S-5B9E30A9"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "个人换汇看的是银行牌价",
+          "claim_span": [
+            {
+              "line_id": "L37",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-5B9E30A9"
+        }
+      ]
+    },
+    {
+      "case_id": "AEVY4VVH",
+      "title": "十二月三十一日那天的中间价",
+      "input_version": "914acac23b7f",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "就是二零二四年十二月三十一日那天的中间价一美元对人民币七点一八八四元",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 6
+            },
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-E4863F55"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "一个基点是万分之一",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 9
+            }
+          ],
+          "snapshot_id": "S-E4863F55"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "中间价不是成交价",
+          "claim_span": [
+            {
+              "line_id": "L12",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-E4863F55"
+        }
+      ]
+    },
+    {
+      "case_id": "RQQX5SGM",
+      "title": "汇率两个数一起说",
+      "input_version": "c56f35d84205",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "二零二四年是一美元兑七点一二一七比上年升值百分之一点一",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "snapshot_id": "S-5B9E30A9"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "中间价不是成交价",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-5B9E30A9"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "换汇拿不到中间价",
+          "claim_span": [
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-5B9E30A9"
+        }
+      ]
+    },
+    {
+      "case_id": "4U3KZWD3",
+      "title": "外汇储备那一段",
+      "input_version": "f51d87bbf044",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "统计公报里的年末国家外汇储备三万二千零二十四亿美元比上年末增加三百五十六亿美元",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 11
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 14
+            }
+          ],
+          "snapshot_id": "S-5C9051B8"
+        }
+      ]
+    },
+    {
+      "case_id": "P4EVCZVA",
+      "title": "把卫星轨道从低到高捋一遍",
+      "input_version": "857ce7244ee7",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "卫星得正好在赤道上空离地面 35786 千米",
+          "claim_span": [
+            {
+              "line_id": "L31",
+              "start": 0,
+              "end": 10
+            },
+            {
+              "line_id": "L32",
+              "start": 0,
+              "end": 12
+            }
+          ],
+          "snapshot_id": "S-CA4BCC00"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "现在天上在轨的卫星早就过了一万颗",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 9
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-CA4BCC00"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "大部分挤在低轨这一层",
+          "claim_span": [
+            {
+              "line_id": "L05",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-CA4BCC00"
+        }
+      ]
+    },
+    {
+      "case_id": "HLU3X8QQ",
+      "title": "轨道那个 8 字到底是谁画的",
+      "input_version": "b189c6d10203",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "静止轨道卫星的星下点轨迹在地面上是个 8 字",
+          "claim_span": [
+            {
+              "line_id": "L16",
+              "start": 0,
+              "end": 12
+            },
+            {
+              "line_id": "L17",
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "snapshot_id": "S-005AECBF"
+        },
+        {
+          "claim_id": "C2",
+          "origin": "consensus",
+          "claim_text": "严格说不是一回事",
+          "claim_span": [
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-005AECBF"
+        },
+        {
+          "claim_id": "C3",
+          "origin": "consensus",
+          "claim_text": "交叉点落在赤道上",
+          "claim_span": [
+            {
+              "line_id": "L18",
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "snapshot_id": "S-005AECBF"
+        }
+      ]
+    },
+    {
+      "case_id": "5SACYYTT",
+      "title": "食品添加剂新国标是哪天落地的",
+      "input_version": "56af035bba87",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "新的食品添加剂使用标准编号是 GB 2760-2024已经在 2025 年 2 月 8 日正式实施",
+          "claim_span": [
+            {
+              "line_id": "L02",
+              "start": 0,
+              "end": 11
+            },
+            {
+              "line_id": "L03",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "line_id": "L04",
+              "start": 0,
+              "end": 22
+            }
+          ],
+          "snapshot_id": "S-98275410"
+        }
+      ]
+    },
+    {
+      "case_id": "KJTGKRP4",
+      "title": "旧标准是不是那天就废了",
+      "input_version": "7c943e14b65d",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "origin": "gold_main",
+          "claim_text": "旧版 GB 2760-2014也是那天起废止",
+          "claim_span": [
+            {
+              "line_id": "L08",
+              "start": 0,
+              "end": 15
+            },
+            {
+              "line_id": "L09",
+              "start": 0,
+              "end": 7
+            }
+          ],
+          "snapshot_id": "S-06DBF3C3"
+        }
+      ]
+    }
+  ]
+}

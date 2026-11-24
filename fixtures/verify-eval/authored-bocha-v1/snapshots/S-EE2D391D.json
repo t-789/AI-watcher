@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-EE2D391D",
+  "query_id": "b7-dev/Q-11",
+  "provider": "bocha",
+  "query": "iPhone 16 Plus 技术规格 A18 芯片 6.7英寸 2796x1290",
+  "clean_query": "iPhone 16 Plus 技术规格 A18 芯片 6.7英寸 2796x1290",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T11:20:39Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/2359719_price.html",
+      "title": "苹果iPhone 16 Plus价格_苹果iPhone 16 Plus多少钱|最新报价_太平洋产品报价",
+      "snippet": "苹果iPhone\n16\nPlus报价\n官方报价:\n¥6999\n版本选择:\n128GB256GB512GB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "summary": "苹果iPhone\n16\nPlus报价\n官方报价:\n¥6999\n版本选择:\n128GB256GB512GB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "date_published": "2026-10-09T00:02:22+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 2,
+      "url": "https://susan.qqpk.cn/news_26711763.htm",
+      "title": "IPHONE 6S尺寸大小 - 苏珊文章",
+      "snippet": "iPhone\n6s高度为138.3毫米(5.44英寸),宽度为67.1毫米(2.64英寸),厚度为7.1毫米(0.28英寸),重量为143克(5.04盎司)。iPhone\n6s设计运用离子玻璃以及70",
+      "summary": "iPhone\n6s高度为138.3毫米(5.44英寸),宽度为67.1毫米(2.64英寸),厚度为7.1毫米(0.28英寸),重量为143克(5.04盎司)。iPhone\n6s设计运用离子玻璃以及7000系列铝金属外壳,屏幕为4.7英寸。iphone\n6s尺寸大小iPhone\n6s系列机型中,iPhone\n6\nPlus的屏幕尺寸为5.5英寸,iPhone\n6s\nPlus的屏幕尺寸为5.5英寸。iPhone\n6s前置摄像头500万像素,后置摄像头1200万像素。有3种容量,分别昰16GB、64GB、128GB。iPhone\n6s运用iOS\n9操作系统,支持3D\nTouch功能,支持1334x750像素分辨率和4K视频拍照。内置蓝牙4.2模块,内置NFC技术。操作环境品牌型号:iphone\n6s系统版本:ios15.1",
+      "date_published": "2026-06-12T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/2878045.html",
+      "title": "苹果6s Plus屏幕尺寸多大-电脑软件-PHP中文网",
+      "snippet": "1、\nnull\n2、\n首先,我们来看一下iPhone\n6s的详细尺寸数据。\n3、\n其机身高度为158.2毫米,换算后约为6.23英寸。\n4、\n机身宽度为77.9毫米,即大约3.07英寸。\n5、\n如需进",
+      "summary": "1、\nnull\n2、\n首先,我们来看一下iPhone\n6s的详细尺寸数据。\n3、\n其机身高度为158.2毫米,换算后约为6.23英寸。\n4、\n机身宽度为77.9毫米,即大约3.07英寸。\n5、\n如需进一步确认,可访问苹果官方网页获取权威信息,具体操作流程如下。\n6、\n打开百度,搜索“Apple官网”,点击进入苹果中国官方网站。\n7、\n进入官网首页后,在页面顶部或底部找到并点击“技术支持”入口。\n8、\n进入技术支持页面后,定位并点击相应设备图标(如iPhone图标),按提示操作。\n9、\n点击图标后跳转至设备支持页,接着选择“技术规格”选项,继续下一步。\n10、\n在技术规格页面中,找到并点击“iPhone\n6s\nPlus\n技术规格”,查看完整参数详情。\n11、\n页面加载完成后,即可查阅iPhone\n6s\nPlus的屏幕尺寸及其他相关规格信息。",
+      "date_published": "2026-07-25T08:10:44+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://soft.zol.com.cn/1210/12100683.html",
+      "title": "苹果6s Plus屏幕尺寸多大_软件资讯技巧应用-中关村在线",
+      "snippet": "1、\nnull\n2、\n先来了解iPhone6s的具体尺寸参数。\n3、\n高度为158.2毫米,约6.23英寸。\n4、\n宽度为77.9毫米,相当于3.07英寸。\n5、\n可前往苹果官网查询,具体操作步骤如下",
+      "summary": "1、\nnull\n2、\n先来了解iPhone6s的具体尺寸参数。\n3、\n高度为158.2毫米,约6.23英寸。\n4、\n宽度为77.9毫米,相当于3.07英寸。\n5、\n可前往苹果官网查询,具体操作步骤如下所示。\n6、\n先通过百度搜索Apple官网进入官方网站。\n7、\n进入Apple官网后,点击页面上的技术支持选项,所示。\n8、\n进入技术支持页面后,选择并点击图标,操作所示。\n9、\n点击图标后进入相关技术页面,随后选择页面中的选项,具体操作所示。\n10、\n进入iPhone技术规格页面,选择并点击iPhone\n6S\nPlus技术规格查看详情。\n11、\n打开页面后,即可查看iPhone\n6s\nPlus的屏幕尺寸信息,所示。\nhttps://soft.zol.com.cn/1210/12100683.html\nsoft.zol.com.cn\ntrue\n中关村在线\nhttps://soft.zol.com.cn/1210/12100683.html\nreport\n521\n1、\nnull\n2、\n先来了解iPhone6s的具体尺寸参数。\n3、\n高度为158.2毫米,约6.23英寸。\n4、\n宽度为77.9毫米,相当于3.07英寸。\n5、\n可前往苹果官网查询,具体操作步骤如下所示。\n6、\n先通过百度搜索Apple官网进入官方网站。\n7、\n进入Apple官网后,点击页面上的技术支持选...",
+      "date_published": "2026-07-10T14:59:09+08:00",
+      "site_name": "中关村在线软件资讯频道"
+    },
+    {
+      "index": 5,
+      "url": "https://m.tech.china.com/digi/news/2026/1013/1964937.html",
+      "title": "苹果 8Plus 详细配置参数 硬件规格一览_中华网",
+      "snippet": "很多用户选购二手备用机、怀旧机型时,想要查看苹果\n8Plus\n详细配置参数,本文整理\niPhone\n8\nPlus\n完整硬件规格,从外观屏幕、处理器、相机、电池、网络、传感器等模块清晰罗列,方便对比参考",
+      "summary": "很多用户选购二手备用机、怀旧机型时,想要查看苹果\n8Plus\n详细配置参数,本文整理\niPhone\n8\nPlus\n完整硬件规格,从外观屏幕、处理器、相机、电池、网络、传感器等模块清晰罗列,方便对比参考。外观与机身规格,iPhone8\nPlus\n发布于\n2017\n年,采用前后玻璃\n+\n航空级铝金属中框设计,配色有深空灰、银色、金色、红色特别版。机身尺寸\n158.4×78.1×7.5mm,整机重量\n202g;防护等级为\nIP67,可短时防泼溅,注意防水会随老化衰减,进水不在保修范围;存储版本原始为\n64GB、128GB、256GB,运行内存\n3GB,不支持内存卡扩展,自带实体\nNano‐SIM\n卡槽。屏幕规格是\n5.5\n英寸\nRetina\nHD\nIPS\n液晶显示屏,分辨率\n1920×1080,401ppi,对比度\n1300:1,支持原彩显示、P3\n广色域、3D\nTouch\n三维触控,典型最大亮度\n625\n尼特,表面带有防指纹疏油涂层,支持便捷访问下拉功能。核心处理器搭载\nA11\n仿生六核芯片,内置第一代苹果神经网络引擎,6\n核设计包含\n2\n颗性能核心\n+\n4\n颗能效核心,搭配\nM11\n运动协处理器,出厂预装\niOS11,最高可升级至\niOS16\n系统,也是苹果首款自研\nGPU\n架构的手机芯片,当年针对\nAR\n应用做了专门优化。相机部分为后置\n1200\n万广角\n+\n1200\n万长焦双摄组合,广角光圈\nf/1.8,长焦光圈\nf/2.8,支持\n2\n倍光学变焦、人像模式、人像光效,广角镜头带有光学防抖;前置\n700\n万像素摄像头,光圈\nf/2.2,支持人像自拍。视频录制最高支持\n4K\n60fps、1080P\n60fps,慢动作支持\n1080P\n240fps,配备四\nLED\n原彩闪光灯。电池与充电规格,内置锂聚合物电池,有线为\n5V1A\n标准充电,支持\nPD\n快充(需要单独购买\n18W",
+      "date_published": "2026-10-13T08:43:27+08:00",
+      "site_name": "m.tech.china.com"
+    },
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/mobile/series/412247_detail.html",
+      "title": "苹果iPhone6系列参数、功能、性能_苹果iPhone6系列手机配置_太平洋产品报价",
+      "snippet": "发布时间:\n2014年年10月17日\n型号:\niPhone\n6\n手机类型:\n智能手机,3G手机,4G手机\n操作系统:\n苹果IPhone\nCPU:\n苹果A8+M8运动协处理器\n1.4GHz(64位双核)",
+      "summary": "发布时间:\n2014年年10月17日\n型号:\niPhone\n6\n手机类型:\n智能手机,3G手机,4G手机\n操作系统:\n苹果IPhone\nCPU:\n苹果A8+M8运动协处理器\n1.4GHz(64位双核)\nCPU频率:\n1400\nGPU:\nPVR\nGX6650\n运行内存:\n1GB\n机身容量:\n128GB\n扩展卡:\n无扩展卡功能",
+      "date_published": "2026-06-12T09:05:51+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 7,
+      "url": "https://soft.zol.com.cn/1210/12100685.html",
+      "title": "6s与6Sp核心差异解析_软件资讯技巧应用-中关村在线",
+      "snippet": "1、\nnull\n2、\n手机屏幕尺寸各异\n3、\niPhone\n6s的屏幕尺寸为4.7英寸。\n4、\niPhone\n6s\nPlus配备了一块5.5英寸的显示屏,视野开阔,观看体验更佳。\n5、\n主屏分辨率有差",
+      "summary": "1、\nnull\n2、\n手机屏幕尺寸各异\n3、\niPhone\n6s的屏幕尺寸为4.7英寸。\n4、\niPhone\n6s\nPlus配备了一块5.5英寸的显示屏,视野开阔,观看体验更佳。\n5、\n主屏分辨率有差异\n6、\niPhone\n6s主屏幕分辨率为1334×750像素,像素密度为326\nppi。\n7、\niPhone\n6s\nPlus配备1920×1080像素主屏,清晰度达401\nppi,显示效果细腻。\n8、\n手机尺寸因型号而异\n9、\niPhone\n6s的机身尺寸为138.3毫米(5.44英寸)长,67.1毫米(2.64英寸)宽,厚度为7.1毫米(0.28英寸)。\n10、\niPhone\n6s\nPlus的机身尺寸为长158.2毫米(6.23英寸)、宽77.9毫米(3.07英寸)、厚7.3毫米(0.29英寸)。\n11、\n四、电池容量有差异\n12、\niPhone\n6s配备1715mAh电池,续航表现稳定。\n13、\niPhone\n6s\nPlus配备2750mAh电池,续航表现稳定,满足日常使用需求。\n14、\niPhone\n6s是苹果公司于2015年发布的智能手机,搭载A9芯片与3D\nTouch技术。\n15、\niPhone\n6s\nPlus是苹果公司推出的一款大屏智能手机,配备3D\nTouch技术和更强大的A9芯片。\nhttps://soft.zol.com.cn/1210/12100685.html\nsoft.zol.com.cn\ntrue\n中关村在线\nhttps://soft.zol.com.cn/1210/12100685.html\nreport\n824\n1、\nnull\n2、\n手机屏幕尺寸各异\n3、\niPhone\n6s的屏幕尺寸为4.7英寸。\n4、\niPhone\n6s\nPlus配备了一块5.5英寸的显示屏,视野开阔,观看体验更佳。\n5、\n主屏分辨率有差异\n6、\niPhone\n6s主屏幕分",
+      "date_published": "2026-07-10T15:03:37+08:00",
+      "site_name": "中关村在线软件资讯频道"
+    },
+    {
+      "index": 8,
+      "url": "https://a.jiemian.com/index.php?m=search&a=index&msg=iPhone%E5%85%A8%E7%BA%BF%E6%B6%A8%E4%BB%B7&type=&opt=old&page=4",
+      "title": "界面新闻",
+      "snippet": "北京时间9月10日凌晨,苹果发布iPhone\n16系列新机,新增相机控制功能按键。作为首款专为苹果智能设计的机型,iPhone\n16、16\nPlus将搭载全新的A18芯片,国行版起售价分别为5999元",
+      "summary": "北京时间9月10日凌晨,苹果发布iPhone\n16系列新机,新增相机控制功能按键。作为首款专为苹果智能设计的机型,iPhone\n16、16\nPlus将搭载全新的A18芯片,国行版起售价分别为5999元、6999元。\niPhone\n16\nPro及iPhone\n16\nPro\nMax,搭载性能更强的A18\nPro芯片,国行版起售价分别为7999元、9999元。\niPhone\n16\nPro\n系列屏幕变大,新增的沙漠色iPhone16Pro登上社交平台热搜。",
+      "date_published": "2026-06-15T09:23:00+08:00",
+      "site_name": "界面新闻"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/bryant_meng/article/details/163735163",
+      "title": "【Phone】iPhone 16 Series: An In-Depth Comparison of All Four Models_iphpne 16 的标称电压-CSDN博客",
+      "snippet": "【Phone】iPhone\n16\n系列:四款机型深度对比\n作者:bryant_meng\n|\n系列:【Phone】手机演进测评\n本文比较\n2024\n年\n9\n月首发的\niPhone\n16、iPhone\n1",
+      "summary": "【Phone】iPhone\n16\n系列:四款机型深度对比\n作者:bryant_meng\n|\n系列:【Phone】手机演进测评\n本文比较\n2024\n年\n9\n月首发的\niPhone\n16、iPhone\n16\nPlus、iPhone\n16\nPro\n和\niPhone\n16\nPro\nMax。价格与无线充电采用中国大陆官方口径;Apple\n智能的可用状态更新至\n2026\n年\n8\n月\n12\n日。Apple\n未公布的运行内存和电池容量不列入参数表。\n一、先说结论\niPhone\n16\n系列的共同升级包括操作按钮(Action\nbutton)、**相机控制(Camera\nControl)**和为\nApple\n智能(Apple\nIntelligence)准备的\nA18\n系列芯片。四款机型真正的分界线仍在标准版与\nPro\n之间:\niPhone\n16:6.1\n英寸、170\n克,首发价最低,适合在意便携和预算的用户。iPhone\n16\nPlus:核心配置接近\niPhone\n16,主要增加屏幕尺寸和官方标称续航。iPhone\n16\nPro:加入最高\n120Hz\nProMotion\n自适应刷新率(adaptive\nrefresh\nrate)、全天候显示(Always-On\ndisplay)、A18\nPro、USB\n3、4800\n万像素超广角和\n5\n倍长焦。iPhone\n16\nPro\nMax:相机和芯片与\n16\nPro\n基本相同,主要增加屏幕、续航和重量,并从\n256GB\n起步。\n简化成选择逻辑:预算和便携优先看\niPhone\n16;大屏但不需要\nPro\n功能看\n16\nPlus;小尺寸\nPro\n体验看\n16\nPro;大屏、5\n倍远摄和最长官方续航看\n16\nPro\nMax。\n机型主要定位核心优势选购前要确认iPhone\n16轻便、日常使用170\n克,首发价最低不支持\nProMotion,USB\n2\n速率iP",
+      "date_published": "2026-08-13T23:32:14+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528_all.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "snippet": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼",
+      "summary": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼容\nMagSafe\n磁吸生态,并能够搭载新一代\niOS\n系统与\nApple\nIntelligence\n人工智能功能。iPhone\n16\n采用航空铝金属边框,搭载\nA18\n芯片,配备\n6.1\n英寸屏幕,新增相机控制按键。而\niPhone\n18\n作为后续迭代产品,在屏幕、芯片工艺、影像、电池等多个维度完成升级,整体综合实力进一步增强。两者属于两代数字标准版产品,在外观细节、屏幕素质、核心算力、影像配置、续航充电以及市场定价上存在明显差异。本文通过多个维度对比,帮助消费者理清配置差异,结合自身预算做出理性购机选择。两款机型延续苹果直角边框设计语言,但细节设计有所不同。iPhone\n16\n采用航空铝金属中框,背部竖排双摄镜头模组,侧边新增独立相机控制按键,主要满足社交聊天、短视频娱乐等日常使用场景。iPhone\n18\n同样采用航空铝金属中框,镜头模组造型重新优化,灵动岛体积缩小,屏占比得到提升,保留相机控制按键,整机定位为新一代均衡标准版,兼顾日常使用与\nAI\n重度运算需求。在机身尺寸与握持手感方面,iPhone\n16\n配备\n6.1\n英寸屏幕,整机重量\n170\n克,适合手掌偏小的用户,长时间刷短视频或浏览网页负担较小。iPhone\n18\n升级至\n6.3\n英寸屏幕,机身尺寸小幅增大,重量略有上升,单手操作存在一定压力,但大屏带来更好的观看体验,更适合双手操作。屏幕硬件与显示效果方面,iPhone\n16\n屏幕为\n60Hz\n固定刷新率,不支持\nProMotion\n自适应刷新率与全天候显示,户外峰值亮度表现合格,室内观影阅读可以满足日常需求。iPhone\n18\n升级\n1-120Hz\nProM",
+      "date_published": "2026-09-10T09:29:54+08:00",
+      "site_name": "中华网新闻频道"
+    },
+    {
+      "index": 11,
+      "url": "https://ce.ofweek.com/recommendfriends-30637199.html",
+      "title": "推荐给朋友: iPhone 16系列4款机型尺寸曝光:Pro Max版边框最窄 - OFweek数字生活网",
+      "snippet": "快科技6月7日消息,今天,博主i冰宇宙、刹那数码曝光了iPhone\n16系列4款机型的具体尺寸,具体如下:\niPhone\n16:高度145.6399mm、宽度69.6285;\niPhone\n16",
+      "summary": "快科技6月7日消息,今天,博主i冰宇宙、刹那数码曝光了iPhone\n16系列4款机型的具体尺寸,具体如下:\niPhone\n16:高度145.6399mm、宽度69.6285;\niPhone\n16",
+      "date_published": "2026-06-14T21:01:57+08:00",
+      "site_name": "OFweek维科网"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2142/2141414/pic.html",
+      "title": "【苹果iPhone 17 512GB图片】Apple iPhone 17 512GB高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果iPhone\n17(512GB)\nA19芯片,4800万像素融合式双摄系统,6.3英寸\n全部类型\n全部颜色",
+      "summary": "苹果iPhone\n17(512GB)\nA19芯片,4800万像素融合式双摄系统,6.3英寸\n全部类型\n全部颜色",
+      "date_published": "2026-06-20T01:26:30+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 13,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "snippet": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼",
+      "summary": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼容\nMagSafe\n磁吸生态,并能够搭载新一代\niOS\n系统与\nApple\nIntelligence\n人工智能功能。iPhone\n16\n采用航空铝金属边框,搭载\nA18\n芯片,配备\n6.1\n英寸屏幕,新增相机控制按键。而\niPhone\n18\n作为后续迭代产品,在屏幕、芯片工艺、影像、电池等多个维度完成升级,整体综合实力进一步增强。两者属于两代数字标准版产品,在外观细节、屏幕素质、核心算力、影像配置、续航充电以及市场定价上存在明显差异。本文通过多个维度对比,帮助消费者理清配置差异,结合自身预算做出理性购机选择。两款机型延续苹果直角边框设计语言,但细节设计有所不同。iPhone\n16\n采用航空铝金属中框,背部竖排双摄镜头模组,侧边新增独立相机控制按键,主要满足社交聊天、短视频娱乐等日常使用场景。iPhone\n18\n同样采用航空铝金属中框,镜头模组造型重新优化,灵动岛体积缩小,屏占比得到提升,保留相机控制按键,整机定位为新一代均衡标准版,兼顾日常使用与\nAI\n重度运算需求。在机身尺寸与握持手感方面,iPhone\n16\n配备\n6.1\n英寸屏幕,整机重量\n170\n克,适合手掌偏小的用户,长时间刷短视频或浏览网页负担较小。iPhone\n18\n升级至\n6.3\n英寸屏幕,机身尺寸小幅增大,重量略有上升,单手操作存在一定压力,但大屏带来更好的观看体验,更适合双手操作。",
+      "date_published": "2026-09-10T09:29:54+08:00",
+      "site_name": "中华网新闻频道"
+    },
+    {
+      "index": 14,
+      "url": "https://www.php.cn/faq/3374317.html",
+      "title": "iPhone6s与6配置对比-电脑软件-PHP中文网",
+      "snippet": "1、\nnull\n2、\n处理器规格有别\n3、\niPhone\n6\n搭载的是\n64\n位架构的苹果\nA8\n芯片,并集成\nM8\n运动协处理器;而\niPhone\n6s\n则升级为性能更强劲的苹果\nA9\n芯片,整体计",
+      "summary": "1、\nnull\n2、\n处理器规格有别\n3、\niPhone\n6\n搭载的是\n64\n位架构的苹果\nA8\n芯片,并集成\nM8\n运动协处理器;而\niPhone\n6s\n则升级为性能更强劲的苹果\nA9\n芯片,整体计算能力与图形处理能力均较上一代明显增强。\n4、\n摄像系统配置不同\n5、\niPhone\n6\n配备\n120\n万像素前置摄像头与\n800\n万像素主摄;iPhone\n6s\n则大幅升级为\n500\n万像素前置镜头与\n1200\n万像素后置摄像头,成像质量显著提升,画面更锐利、细节更丰富,更好地满足用户对高水准影像体验的需求。\n6、\n三、机身尺寸不一\n7、\niPhone\n6s\n的机身尺寸为\n138.3\n毫米(长)×\n67.1\n毫米(宽)×\n7.1\n毫米(厚),即约\n5.44\n英寸\n×\n2.64\n英寸\n×\n0.28\n英寸,外观设计更为紧凑轻盈,单手操作更加舒适便捷。\n8、\niPhone\n6\n的外形尺寸为\n138.1\n毫米(长,约\n5.44\n英寸)、67.0\n毫米(宽,约\n2.64\n英寸)、7.6\n毫米(厚,约\n0.30\n英寸)。\n9、\n四、运行内存容量不同\n10、\niPhone\n6\n配备\n1GB\nRAM,iPhone\n6s\n则提升至\n2GB\nRAM,多任务处理能力与系统流畅度均有明显改善。\n11、\niPhone\n6s\n是苹果公司于\n2015\n年推出的智能手机产品。\n12、\niPhone\n6\n是苹果公司于\n2014\n年发布的智能手机型号。",
+      "date_published": "2026-11-04T08:06:34+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 15,
+      "url": "https://xiaohua.zol.com.cn/detail43/42809.html",
+      "title": "iPhone 6 Plus 的使用感受-ZOL笑话频道",
+      "snippet": "谈下iPhone\n6\nPlus\n的使用感受:外观上比5S轻薄了,比想像中好看很多,屏幕明显的大了好多。最直观的提升是运行速度,A8处理器就是快,打开各种app和多任务处理时非常流畅。其他功能还没来得及",
+      "summary": "谈下iPhone\n6\nPlus\n的使用感受:外观上比5S轻薄了,比想像中好看很多,屏幕明显的大了好多。最直观的提升是运行速度,A8处理器就是快,打开各种app和多任务处理时非常流畅。其他功能还没来得及看,因为站我前面玩手机那人已经下车",
+      "date_published": "2026-11-23T06:49:28+08:00",
+      "site_name": "ZOL中关村在线笑话库"
+    },
+    {
+      "index": 16,
+      "url": "https://mobile.zol.com.cn/1270/12700006.html",
+      "title": "苹果iPhone16 京东专享优惠低至6632元_苹果 iPhone 16_手机市场-中关村在线",
+      "snippet": "现在入手苹果iPhone\n16\n5G手机256GB白色版本可以关注京东平台的专属购买福利,当前这款产品活动售价6666元,PLUS会员参与专享立减33.33元的优惠活动,下单1件最终实付低至6632.",
+      "summary": "现在入手苹果iPhone\n16\n5G手机256GB白色版本可以关注京东平台的专属购买福利,当前这款产品活动售价6666元,PLUS会员参与专享立减33.33元的优惠活动,下单1件最终实付低至6632.67元。作为苹果最新一代的直屏旗舰机型,iPhone\n16共有黑色、米色、粉色、绿色和蓝色五种配色可选,本次推荐的白色版本风格简约干净,整机采用6.1英寸尺寸的屏幕,单手握持操作的适配度很高,日常揣在口袋里携带也没有过重的负担;性能层面它搭载全新的A18处理器,采用第二代3纳米工艺打造,神经引擎速度提升两倍,内存子系统升级后带宽增加17%,A18采用6核CPU设计,包含2个性能核心和4个效率核心,相比iPhone\n15中的CPU性能快30%,在同等性能输出下功耗可以减少30%,搭配的五核心桌面级GPU,比iPhone\n15中的GPU快40%,不管是日常多任务切换还是运行高负载的大型手游都能保持长期流畅的运行状态;影像配置上它配备48MP\nFusion相机,融合了4800万像素主摄和1200万像素广角镜头,配备26毫米焦距,可以将4800万像素的超高分辨率图像与1200万像素的像素合并照片融合,得到2400万像素细节饱满的图像,除此之外机身还搭载1200万像素超广角镜头,支持录制杜比视界4K\n60帧视频,超广角镜头可捕捉2.6倍光线,同时支持微距摄影,拍摄过程还能支持空间音频拍摄,让拍出来的视频不仅画面清晰,声音也更有临场感,同时iPhone\n16系列均配备独立拍照按钮,用户可以通过前后滑动手指来调整相机参数,该拍照按钮配备Taptic\nEngine触觉反馈机制,能区分完全点击和轻触操作,轻触可实现更清晰的预览,或显示参数叠加层,通过双击即可调整缩放、景深等拍摄设置,降低了专业拍摄的操作门槛,另外这款手机还支持卫星通信、Apple\nIntelligence等实用功能,不管是日常",
+      "date_published": "2026-11-08T07:18:24+08:00",
+      "site_name": "中关村在线手机频道"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/2359719_price.html",
+      "title": "苹果iPhone 16 Plus价格_苹果iPhone 16 Plus多少钱|最新报价_太平洋产品报价",
+      "snippet": "苹果iPhone 16 Plus报价 官方报价: ¥6999 版本选择: 128GB256GB512GB 30天90天180天 京东历史最低价: ¥0 ( ) 暂无该电商报价",
+      "summary": null,
+      "date": "2026-10-09",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://susan.qqpk.cn/news_26711763.htm",
+      "title": "IPHONE 6S尺寸大小 - 苏珊文章",
+      "snippet": "iPhone 6s高度为138.3毫米(5.44英寸),宽度为67.1毫米(2.64英寸),厚度为7.1毫米(0.28英寸),重量为143克(5.04盎司)。iPhone 6s设计运用离子玻璃以及7000系列铝金属外壳,屏幕为4.7英寸。iphone 6s尺寸大小iPhone 6s系列机型中,iPhone 6 Plus的屏幕尺寸为5.5英寸,iPhone 6s Plus的屏幕尺寸为5.5英寸。iPhone 6s前置摄像头500万像素,后置摄像头1200万像素。有3种容量,分别昰16GB、64GB、128GB。iPhone 6s运用iOS 9操作系统,支持3D Touch功能,支持1334x750像素分辨率和4K视频拍照。内置蓝牙4.2模块,内置NFC技术。操作环境品牌型号:iphone 6s系统版本:ios15.1",
+      "summary": null,
+      "date": "2026-06-12",
+      "site": "qqpk.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/2878045.html",
+      "title": "苹果6s Plus屏幕尺寸多大-电脑软件-PHP中文网",
+      "snippet": "1、 null 2、 首先,我们来看一下iPhone 6s的详细尺寸数据。 3、 其机身高度为158.2毫米,换算后约为6.23英寸。 4、 机身宽度为77.9毫米,即大约3.07英寸。 5、 如需进一步确认,可访问苹果官方网页获取权威信息,具体操作流程如下。 6、 打开百度,搜索“Apple官网”,点击进入苹果中国官方网站。 7、 进入官网首页后,在页面顶部或底部找到并点击“技术支持”入口。 8、 进入技术支持页面后,定位并点击相应设备图标(如iPhone图标),按提示操作。 9、 点击图标后跳转至设备支持页,接着选择“技术规格”选项,继续下一步。 10、 在技术规格页面中,找到并点击“iPhone 6s Plus 技术规格”,查看完整参数详情。 11、 页面加载完成后,即可查阅iPhone 6s Plus的屏幕尺寸及其他相关规格信息。",
+      "summary": null,
+      "date": "2026-07-25",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://soft.zol.com.cn/1210/12100683.html",
+      "title": "苹果6s Plus屏幕尺寸多大_软件资讯技巧应用-中关村在线",
+      "snippet": "1、 null 2、 先来了解iPhone6s的具体尺寸参数。 3、 高度为158.2毫米,约6.23英寸。 4、 宽度为77.9毫米,相当于3.07英寸。 5、 可前往苹果官网查询,具体操作步骤如下所示。 6、 先通过百度搜索Apple官网进入官方网站。 7、 进入Apple官网后,点击页面上的技术支持选项,所示。 8、 进入技术支持页面后,选择并点击图标,操作所示。 9、 点击图标后进入相关技术页面,随后选择页面中的选项,具体操作所示。 10、 进入iPhone技术规格页面,选择并点击iPhone 6S Plus技术规格查看详情。 11、 打开页面后,即可查看iPhone 6s Plus的屏幕尺寸信息,所示。 https://soft.zol.com.cn/1210/12100683.html soft.zol.com.cn true 中关村在线 https://soft.zol.com.cn/1210/12100683.html report 521 1、 null 2、 先来了解iPhone6s的具体尺寸参数。 3、 高度为158.2毫米,约6.23英寸。 4、 宽度为77.9毫米,相当于3.07英寸。 5、 可前往苹果官网查询,具体操作步骤如下所示。 6、 先通过百度搜索Apple官网进入官方网站。 7、 进入Apple官网后,点击页面上的技术支持选...",
+      "summary": null,
+      "date": "2026-07-10",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://m.tech.china.com/digi/news/2026/1013/1964937.html",
+      "title": "苹果 8Plus 详细配置参数 硬件规格一览_中华网",
+      "snippet": "很多用户选购二手备用机、怀旧机型时,想要查看苹果 8Plus 详细配置参数,本文整理 iPhone 8 Plus 完整硬件规格,从外观屏幕、处理器、相机、电池、网络、传感器等模块清晰罗列,方便对比参考。外观与机身规格,iPhone8 Plus 发布于 2017 年,采用前后玻璃 + 航空级铝金属中框设计,配色有深空灰、银色、金色、红色特别版。机身尺寸 158.4×78.1×7.5mm,整机重量 202g;防护等级为 IP67,可短时防泼溅,注意防水会随老化衰减,进水不在保修范围;存储版本原始为 64GB、128GB、256GB,运行内存 3GB,不支持内存卡扩展,自带实体 Nano‐SIM 卡槽。屏幕规格是 5.5 英寸 Retina HD IPS 液晶显示屏,分辨率 1920×1080,401ppi,对比度 1300:1,支持原彩显示、P3 广色域、3D Touch 三维触控,典型最大亮度 625 尼特,表面带有防指纹疏油涂层,支持便捷访问下拉功能。核心处理器搭载 A11 仿生六核芯片,内置第一代苹果神经网络引擎,6 核设计包含 2 颗性能核心 + 4 颗能效核心,搭配 M11 运动协处理器,出厂预装 iOS11,最高可升级至 iOS16 系统,也是苹果首款自研 GPU 架构的手机芯片,当年针对 AR 应用做了专门优化。相机部分为后置 1200 万广角 + 1200 万长焦双摄组",
+      "summary": null,
+      "date": "2026-10-13",
+      "site": "china.com"
+    },
+    {
+      "index": 7,
+      "url": "https://soft.zol.com.cn/1210/12100685.html",
+      "title": "6s与6Sp核心差异解析_软件资讯技巧应用-中关村在线",
+      "snippet": "1、 null 2、 手机屏幕尺寸各异 3、 iPhone 6s的屏幕尺寸为4.7英寸。 4、 iPhone 6s Plus配备了一块5.5英寸的显示屏,视野开阔,观看体验更佳。 5、 主屏分辨率有差异 6、 iPhone 6s主屏幕分辨率为1334×750像素,像素密度为326 ppi。 7、 iPhone 6s Plus配备1920×1080像素主屏,清晰度达401 ppi,显示效果细腻。 8、 手机尺寸因型号而异 9、 iPhone 6s的机身尺寸为138.3毫米(5.44英寸)长,67.1毫米(2.64英寸)宽,厚度为7.1毫米(0.28英寸)。 10、 iPhone 6s Plus的机身尺寸为长158.2毫米(6.23英寸)、宽77.9毫米(3.07英寸)、厚7.3毫米(0.29英寸)。 11、 四、电池容量有差异 12、 iPhone 6s配备1715mAh电池,续航表现稳定。 13、 iPhone 6s Plus配备2750mAh电池,续航表现稳定,满足日常使用需求。 14、 iPhone 6s是苹果公司于2015年发布的智能手机,搭载A9芯片与3D Touch技术。 15、 iPhone 6s Plus是苹果公司推出的一款大屏智能手机,配备3D Touch技术和更强大的A9芯片。 https://soft.zol.com.cn/1210/12100685.html ",
+      "summary": null,
+      "date": "2026-07-10",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://a.jiemian.com/index.php?m=search&a=index&msg=iPhone%E5%85%A8%E7%BA%BF%E6%B6%A8%E4%BB%B7&type=&opt=old&page=4",
+      "title": "界面新闻",
+      "snippet": "北京时间9月10日凌晨,苹果发布iPhone 16系列新机,新增相机控制功能按键。作为首款专为苹果智能设计的机型,iPhone 16、16 Plus将搭载全新的A18芯片,国行版起售价分别为5999元、6999元。 iPhone 16 Pro及iPhone 16 Pro Max,搭载性能更强的A18 Pro芯片,国行版起售价分别为7999元、9999元。 iPhone 16 Pro 系列屏幕变大,新增的沙漠色iPhone16Pro登上社交平台热搜。",
+      "summary": null,
+      "date": "2026-06-15",
+      "site": "jiemian.com"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/bryant_meng/article/details/163735163",
+      "title": "【Phone】iPhone 16 Series: An In-Depth Comparison of All Four Models_iphpne 16 的标称电压-CSDN博客",
+      "snippet": "【Phone】iPhone 16 系列:四款机型深度对比 作者:bryant_meng | 系列:【Phone】手机演进测评 本文比较 2024 年 9 月首发的 iPhone 16、iPhone 16 Plus、iPhone 16 Pro 和 iPhone 16 Pro Max。价格与无线充电采用中国大陆官方口径;Apple 智能的可用状态更新至 2026 年 8 月 12 日。Apple 未公布的运行内存和电池容量不列入参数表。 一、先说结论 iPhone 16 系列的共同升级包括操作按钮(Action button)、**相机控制(Camera Control)**和为 Apple 智能(Apple Intelligence)准备的 A18 系列芯片。四款机型真正的分界线仍在标准版与 Pro 之间: iPhone 16:6.1 英寸、170 克,首发价最低,适合在意便携和预算的用户。iPhone 16 Plus:核心配置接近 iPhone 16,主要增加屏幕尺寸和官方标称续航。iPhone 16 Pro:加入最高 120Hz ProMotion 自适应刷新率(adaptive refresh rate)、全天候显示(Always-On display)、A18 Pro、USB 3、4800 万像素超广角和 5 倍长焦。iPhone 16 Pro Max:相机和芯片与 16 P",
+      "summary": null,
+      "date": "2026-08-13",
+      "site": "csdn.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/mobile/series/412247_detail.html",
+      "title": "苹果iPhone6系列参数、功能、性能_苹果iPhone6系列手机配置_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528_all.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://ce.ofweek.com/recommendfriends-30637199.html",
+      "title": "推荐给朋友: iPhone 16系列4款机型尺寸曝光:Pro Max版边框最窄 - OFweek数字生活网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2142/2141414/pic.html",
+      "title": "【苹果iPhone 17 512GB图片】Apple iPhone 17 512GB高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.php.cn/faq/3374317.html",
+      "title": "iPhone6s与6配置对比-电脑软件-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://xiaohua.zol.com.cn/detail43/42809.html",
+      "title": "iPhone 6 Plus 的使用感受-ZOL笑话频道",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://mobile.zol.com.cn/1270/12700006.html",
+      "title": "苹果iPhone16 京东专享优惠低至6632元_苹果 iPhone 16_手机市场-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "4bace125a7197c7ddc9d132b878c0983c5a9d61261301c7f9049b34e9eaec195",
+    "candidates": "7f89174366fbbe481493c40b435906df15f896d374454396149c8899f508b256",
+    "file": "73642ecffc430610d76e4f021cba349eab82bd64531ec9d5fc7d17cdcfee3552"
+  }
+}

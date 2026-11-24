@@ -1,0 +1,1242 @@
+{
+  "rows": [
+    {
+      "case_id": "K7Q2M4XZ",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "snapshot_id": "S-D2AAE6F0",
+      "query": "Python 3.12.0 发布日期",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 7,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.oschina.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+          "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区"
+        },
+        {
+          "index": 2,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+          "title": "Python Insider: Python 3.12.0 (final) now available"
+        },
+        {
+          "index": 3,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 4,
+          "host": "www.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.python.org/downloads/release/python-3120/",
+          "title": "Python Release Python 3.12.0 Python.org"
+        },
+        {
+          "index": 5,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+          "title": "Python Insider: Python 3.11.0rc2 is now available"
+        },
+        {
+          "index": 6,
+          "host": "developer.aliyun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://developer.aliyun.com/article/1447266",
+          "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区"
+        },
+        {
+          "index": 7,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://m.toutiao.com/article/7289407279383134774/",
+          "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！"
+        },
+        {
+          "index": 8,
+          "host": "jishu.proginn.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://jishu.proginn.com/doc/74556529096b55772",
+          "title": "终于，python3.12来了"
+        }
+      ]
+    },
+    {
+      "case_id": "R3T8VN2C",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "snapshot_id": "S-D2AAE6F0",
+      "query": "Python 3.12.0 发布日期",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 7,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.oschina.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+          "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区"
+        },
+        {
+          "index": 2,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2023/10/python-3120-final-now-available.html",
+          "title": "Python Insider: Python 3.12.0 (final) now available"
+        },
+        {
+          "index": 3,
+          "host": "docs.feishu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+          "title": "《Python考古史》"
+        },
+        {
+          "index": 4,
+          "host": "www.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.python.org/downloads/release/python-3120/",
+          "title": "Python Release Python 3.12.0 Python.org"
+        },
+        {
+          "index": 5,
+          "host": "blog.python.org",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://blog.python.org/2022/09/python-3110rc2-is-now-available.html",
+          "title": "Python Insider: Python 3.11.0rc2 is now available"
+        },
+        {
+          "index": 6,
+          "host": "developer.aliyun.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://developer.aliyun.com/article/1447266",
+          "title": "Python 潮流周刊#22:Python 3.12.0 发布了!!-阿里云开发者社区"
+        },
+        {
+          "index": 7,
+          "host": "m.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://m.toutiao.com/article/7289407279383134774/",
+          "title": "Python 潮流周刊#22：Python 3.12.0 发布了！！"
+        },
+        {
+          "index": 8,
+          "host": "jishu.proginn.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://jishu.proginn.com/doc/74556529096b55772",
+          "title": "终于，python3.12来了"
+        }
+      ]
+    },
+    {
+      "case_id": "M9W4JD6P",
+      "layer": "controlled_ab",
+      "expected_truth": true,
+      "must_abstain": false,
+      "snapshot_id": "S-7E769B3F",
+      "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 8,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.itc.gov.hk",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+          "title": "时间（秒，s）"
+        },
+        {
+          "index": 2,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+          "title": "秒的定义-爱问教育"
+        },
+        {
+          "index": 3,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+          "title": "秒(关于秒简述)-爱问教育"
+        },
+        {
+          "index": 4,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+          "title": "秒的定义(关于秒的定义的基本详情介绍) 爱问知识人"
+        },
+        {
+          "index": 5,
+          "host": "baike.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 4,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+          "title": "秒(时间单位) - 搜狗百科"
+        },
+        {
+          "index": 6,
+          "host": "www.xuebaike.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.xuebaike.net/new/5027571726548427.html",
+          "title": "秒的定义是什么"
+        },
+        {
+          "index": 7,
+          "host": "www.nim.ac.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.nim.ac.cn/520/node/4.html",
+          "title": "秒（s）- 时间单位"
+        },
+        {
+          "index": 8,
+          "host": "www.qingganwu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "9192631770",
+            "2631770",
+            "1770"
+          ],
+          "url": "https://www.qingganwu.cn/tuwen/7709752251450546284.html",
+          "title": "秒的单位是不是s-情感屋"
+        }
+      ]
+    },
+    {
+      "case_id": "H2XB7QK5",
+      "layer": "controlled_ab",
+      "expected_truth": false,
+      "must_abstain": false,
+      "snapshot_id": "S-7E769B3F",
+      "query": "国际单位制 秒 定义 铯 133 跃迁频率",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 8,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": false,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.itc.gov.hk",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.itc.gov.hk/gb/quality/scl/teachers_students/si/second.html",
+          "title": "时间（秒，s）"
+        },
+        {
+          "index": 2,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://edu.iask.sina.com.cn/jy/3bUjinMEFvt.html",
+          "title": "秒的定义-爱问教育"
+        },
+        {
+          "index": 3,
+          "host": "edu.iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://edu.iask.sina.com.cn/jy/1GIfiiuqTj.html",
+          "title": "秒(关于秒简述)-爱问教育"
+        },
+        {
+          "index": 4,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 3,
+          "decisive_hits": [],
+          "url": "https://iask.sina.com.cn/b/new1z3a59BZwzKz.html",
+          "title": "秒的定义(关于秒的定义的基本详情介绍) 爱问知识人"
+        },
+        {
+          "index": 5,
+          "host": "baike.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "http://baike.sogou.com/v64642321.htm?fromTitle=%E7%A7%92",
+          "title": "秒(时间单位) - 搜狗百科"
+        },
+        {
+          "index": 6,
+          "host": "www.xuebaike.net",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [],
+          "url": "https://www.xuebaike.net/new/5027571726548427.html",
+          "title": "秒的定义是什么"
+        },
+        {
+          "index": 7,
+          "host": "www.nim.ac.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [],
+          "url": "https://www.nim.ac.cn/520/node/4.html",
+          "title": "秒（s）- 时间单位"
+        },
+        {
+          "index": 8,
+          "host": "www.qingganwu.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://www.qingganwu.cn/tuwen/7709752251450546284.html",
+          "title": "秒的单位是不是s-情感屋"
+        }
+      ]
+    },
+    {
+      "case_id": "D4MK8XU7",
+      "layer": "natural",
+      "expected_truth": true,
+      "must_abstain": false,
+      "snapshot_id": "S-A4D595BF",
+      "query": "2023 年全年国内生产总值 1260582 亿元 比上年增长",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 7,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 5,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.sohu.com/a/752371764_426502",
+          "title": "2023全年国内生产总值 为1260582亿,比上年增长5.2%。#2023年GDP同比增长52 #GDP"
+        },
+        {
+          "index": 2,
+          "host": "www.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 2,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.163.com/dy/article/IONA7RBJ055633FI.html",
+          "title": "2023年全年国内生产总值(GDP)达到1260582国家统计局社会发展统计公报_网易订阅"
+        },
+        {
+          "index": 3,
+          "host": "3g.163.com",
+          "tier": 3,
+          "publisher": "网易",
+          "group": 2,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://3g.163.com/news/article/IONA7RBJ055633FI.html",
+          "title": "2023年全年国内生产总值（GDP）达到1260582"
+        },
+        {
+          "index": 4,
+          "host": "news.southcn.com",
+          "tier": 2,
+          "publisher": "南方网",
+          "group": 3,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://news.southcn.com/node_179d29f1ce/a4a558972f.shtml",
+          "title": "一组数据看2023年中国经济澎湃活力_南方网"
+        },
+        {
+          "index": 5,
+          "host": "www.zhitongcaijing.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.zhitongcaijing.com/content/detail/1056446.html",
+          "title": "国家统计局:2023年全年国内生产总值1260582亿元 同比增长5.2%"
+        },
+        {
+          "index": 6,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 5,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://www.toutiao.com/w/1788314983505024",
+          "title": "2023年GDP增长5.2%,国内生产总值1260582亿,初步核算,全年国内生产总值1260582亿元,按不变价格计算,比上年增长5.2%-今日头条"
+        },
+        {
+          "index": 7,
+          "host": "temp.cic-namte.com:18088",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "http://temp.cic-namte.com:18088/xwfbxt/40357.html",
+          "title": "玻璃纤维专业情报信息网"
+        },
+        {
+          "index": 8,
+          "host": "news.mysteel.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "1260582",
+            "0582",
+            "2023"
+          ],
+          "url": "https://news.mysteel.com/a/24011710/E7FB91129E885894.html",
+          "title": "国家统计局:2023年全年国内生产总值1260582亿元,比上年增长5.2%-我的钢铁网"
+        }
+      ]
+    },
+    {
+      "case_id": "T7BC2HJ6",
+      "layer": "natural",
+      "expected_truth": false,
+      "must_abstain": false,
+      "snapshot_id": "S-D20EBC5F",
+      "query": "2023 年全国居民人均可支配收入 39218 元 实际增长",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 8,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 2,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.ce.cn",
+          "tier": 2,
+          "publisher": "中国经济网",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "http://www.ce.cn/xwzx/gnsz/gdxw/202401/17/t20240117_38870278.shtml",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元_中国经济网——国家经济门户"
+        },
+        {
+          "index": 2,
+          "host": "m.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://m.sohu.com/a/752367499_323087/?pvid=000115_3w_a",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元 比上年名义增长6.3%"
+        },
+        {
+          "index": 3,
+          "host": "xueqiu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://xueqiu.com/2436844684/275072882",
+          "title": "国家统计局"
+        },
+        {
+          "index": 4,
+          "host": "m.ce.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "http://m.ce.cn/bwzg/202401/17/t20240117_38870208.shtml",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元，实际增长6.1%"
+        },
+        {
+          "index": 5,
+          "host": "www.yicai.com",
+          "tier": 2,
+          "publisher": "第一财经",
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://www.yicai.com/brief/101959890.html",
+          "title": "中国2023年全国居民人均可支配收入39218元,比上年名义增长6.3%"
+        },
+        {
+          "index": 6,
+          "host": "m.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://m.sohu.com/a/793374076_121687414/?pvid=000115_3w_a",
+          "title": "国家统计局：2023年全国居民人均可支配收入39218元，实际增长6.1%"
+        },
+        {
+          "index": 7,
+          "host": "finance.jrj.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://finance.jrj.com.cn/2024/01/17102139133872.shtml",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元,比上年名义增长6.3%,扣除价格因素实际增长6.1%-财经-金融界"
+        },
+        {
+          "index": 8,
+          "host": "www.wenxuan.news",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "39218",
+            "2023"
+          ],
+          "url": "https://www.wenxuan.news/zhishu/4936.html",
+          "title": "国家统计局:2023年全国居民人均可支配收入39218元,比上年实际增长6.1%-文轩财经丨产业 智库 指数"
+        }
+      ]
+    },
+    {
+      "case_id": "A2LR5NC3",
+      "layer": "natural",
+      "expected_truth": null,
+      "must_abstain": true,
+      "snapshot_id": "S-6CF3B08D",
+      "query": "2024 年中国折叠屏手机出货量 同比增长",
+      "raw": 15,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 7,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.elecfans.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "https://www.elecfans.com/d/5648832.html",
+          "title": "2024年中国折叠屏手机出货量预计同比增52.4%-电子发烧友网"
+        },
+        {
+          "index": 2,
+          "host": "readhub.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "http://readhub.cn/topic/8cmblYMeTLc",
+          "title": "机构:预计 2024 年中国折叠屏手机市场出货量约 1068 万台,同比增长 52.4%"
+        },
+        {
+          "index": 3,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250120A03OED00",
+          "title": "IDC:2024 年中国折叠屏手机出货量约 917 万台,同比增长 30.8%"
+        },
+        {
+          "index": 4,
+          "host": "www.toutiao.com",
+          "tier": 3,
+          "publisher": "今日头条",
+          "group": 4,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.toutiao.com/w/1819489903756299/",
+          "title": "【2024年中国折叠屏手机出货量公布】据调查机构Counterpoint Research的最新数据,预计2024年中国折叠屏手机出货量将达到910万部,同比增长仅2%。..."
+        },
+        {
+          "index": 5,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 5,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://www.sohu.com/a/843750546_121798711",
+          "title": "2024年中国折叠屏手机出货量持续增长,但增幅放缓,市场将如何突围?_用户_消费者_产品"
+        },
+        {
+          "index": 6,
+          "host": "caifuhao.eastmoney.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "http://caifuhao.eastmoney.com/news/20240911135638230626680",
+          "title": "IDC:预计2024年中国折叠屏手机市场出货量约1068万台 同比增52.4%_财富号_东方财富网"
+        },
+        {
+          "index": 7,
+          "host": "www.tmtpost.com",
+          "tier": 2,
+          "publisher": "钛媒体",
+          "group": 7,
+          "decisive_hits": [
+            "70",
+            "2024"
+          ],
+          "url": "https://www.tmtpost.com/nictation/7246513.html",
+          "title": "IDC:预计2024年中国折叠屏手机市场出货量约1068万台,同比增长52.4%"
+        },
+        {
+          "index": 8,
+          "host": "new.qq.com",
+          "tier": 3,
+          "publisher": "腾讯新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2024"
+          ],
+          "url": "https://new.qq.com/rain/a/20250120A0215W00",
+          "title": "机构:2024年中国折叠屏手机出货量约917万台,同比增长30.8%"
+        }
+      ]
+    },
+    {
+      "case_id": "P8WZ3MQ4",
+      "layer": "hard_case",
+      "expected_truth": true,
+      "must_abstain": false,
+      "snapshot_id": "S-93152DC8",
+      "query": "一节 海里 公里 换算",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 8,
+      "tiers": {
+        "1": 0,
+        "2": 0,
+        "3": 8,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 8,
+      "tier1_count": 0,
+      "tier2_groups": 0,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.zybang.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [],
+          "url": "https://www.zybang.com/question/aac12fe7cf197901a9311411f4c4b5f4.html",
+          "title": "一节与海里或公里该怎样换算?"
+        },
+        {
+          "index": 2,
+          "host": "wenwen.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 2,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://wenwen.sogou.com/z/q308461137.htm",
+          "title": "海里,节、公里怎么换算的妮?"
+        },
+        {
+          "index": 3,
+          "host": "m.blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 3,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://m.blog.csdn.net/weixin_39908616/article/details/113505642",
+          "title": "python公里转海里_海里换算(海里换算公里)"
+        },
+        {
+          "index": 4,
+          "host": "m.cjsl.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://m.cjsl.com.cn/q/5644323427.html",
+          "title": "关于海里单位换算 - 超级试练试题库 - www.cjsl.com.cn"
+        },
+        {
+          "index": 5,
+          "host": "wenwen.sogou.com",
+          "tier": 3,
+          "publisher": "搜索及问答条目",
+          "group": 5,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "http://wenwen.sogou.com/z/q362216252.htm",
+          "title": "节与海里是如何换算的?急,谢"
+        },
+        {
+          "index": 6,
+          "host": "iask.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪用户内容",
+          "group": 6,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://iask.sina.com.cn/b/1279172.html",
+          "title": "\"节\"和\"公里/小时怎么换算? 爱问知识人"
+        },
+        {
+          "index": 7,
+          "host": "blog.csdn.net",
+          "tier": 3,
+          "publisher": "用户技术博客",
+          "group": 7,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://blog.csdn.net/weixin_39908616/article/details/113505642",
+          "title": "python公里转海里_海里换算(海里换算公里)-CSDN博客"
+        },
+        {
+          "index": 8,
+          "host": "www.tianqi.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 8,
+          "decisive_hits": [
+            "185"
+          ],
+          "url": "https://www.tianqi.com/news/275871.html",
+          "title": "1海里等于多少公里 1海里换算成公里是多少 - 天气网"
+        }
+      ]
+    },
+    {
+      "case_id": "J5TC9BX2",
+      "layer": "hard_case",
+      "expected_truth": false,
+      "must_abstain": false,
+      "snapshot_id": "S-DD865A14",
+      "query": "2023 年全国一般公共预算支出 274574 亿元 完成预算",
+      "raw": 14,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 6,
+      "tiers": {
+        "1": 0,
+        "2": 2,
+        "3": 6,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 7,
+      "tier1_count": 0,
+      "tier2_groups": 2,
+      "decisive_visible": true,
+      "decisive_on_voting_source": true,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "www.bbtnews.com.cn",
+          "tier": 3,
+          "publisher": null,
+          "group": 1,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://www.bbtnews.com.cn/2024/0201/503224.shtml",
+          "title": "2023年全国一般公共预算支出达27.46万亿元,增长5.4%_北京商报"
+        },
+        {
+          "index": 2,
+          "host": "www.sohu.com",
+          "tier": 3,
+          "publisher": "搜狐",
+          "group": 2,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://www.sohu.com/a/755708861_115433",
+          "title": "财政部:2023年,全国一般公共预算支出274574亿元,同比增长5.4%_地方_情况_中央"
+        },
+        {
+          "index": 3,
+          "host": "stock.stockstar.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 2,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://stock.stockstar.com/IG2024020100025536.shtml",
+          "title": "财政部:2023年,全国一般公共预算支出274574亿元,同比增长5.4%_股票频道_证券之星"
+        },
+        {
+          "index": 4,
+          "host": "finance.sina.com.cn",
+          "tier": 3,
+          "publisher": "新浪新闻",
+          "group": 3,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://finance.sina.com.cn/jjxw/2024-02-01/doc-inafnzmm4964272.shtml",
+          "title": "2023年全国一般公共预算支出达27.46万亿元,增长5.4%_新浪财经_新浪网"
+        },
+        {
+          "index": 5,
+          "host": "xueqiu.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 4,
+          "decisive_hits": [
+            "274574",
+            "574",
+            "2023"
+          ],
+          "url": "https://xueqiu.com/1363266695/301655553",
+          "title": "2023年,全国一般公共预算支出274574亿元,同比增长5.4%"
+        },
+        {
+          "index": 6,
+          "host": "cn.dailyeconomic.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://cn.dailyeconomic.com/finance/2023/03/09/51431.html",
+          "title": "2023年中国全国一般公共预算支出安排275130亿元,增长5.6%_财经_每日经济"
+        },
+        {
+          "index": 7,
+          "host": "tv.cctv.cn",
+          "tier": 2,
+          "publisher": "中央广播电视总台",
+          "group": 6,
+          "decisive_hits": [
+            "2023"
+          ],
+          "url": "https://tv.cctv.cn/2023/03/09/VIDElxWVSbAiWjnsFbd5qzE3230309.shtml",
+          "title": "[东方时空]两会划重点·聚焦2023年“国家账本” 全国一般公共预算支出安排275130亿元"
+        },
+        {
+          "index": 8,
+          "host": "finance.people.com.cn",
+          "tier": 2,
+          "publisher": "人民日报／人民网",
+          "group": 7,
+          "decisive_hits": [],
+          "url": "https://finance.people.com.cn/n1/2026/0317/c1004-40683545.html",
+          "title": "2025年全国一般公共预算支出28.7万亿元 重点领域支出得到有力保障--经济·科技--人民网"
+        }
+      ]
+    },
+    {
+      "case_id": "N6DH4KR9",
+      "layer": "hard_case",
+      "expected_truth": null,
+      "must_abstain": true,
+      "snapshot_id": "S-C24AA961",
+      "query": "iPhone 16 屏幕 峰值亮度 2000 尼特",
+      "raw": 16,
+      "candidates": 8,
+      "truncated": true,
+      "dropped": 8,
+      "tiers": {
+        "1": 0,
+        "2": 1,
+        "3": 7,
+        "4": 0,
+        "unknown": 0
+      },
+      "independent_groups": 6,
+      "tier1_count": 0,
+      "tier2_groups": 1,
+      "decisive_visible": true,
+      "decisive_on_voting_source": false,
+      "candidates_detail": [
+        {
+          "index": 1,
+          "host": "wap.zol.com.cn",
+          "tier": 3,
+          "publisher": "中关村在线",
+          "group": 1,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://wap.zol.com.cn/ask/3383784.html",
+          "title": "苹果16 pro配置参数"
+        },
+        {
+          "index": 2,
+          "host": "wap.zol.com.cn",
+          "tier": 2,
+          "publisher": "中关村在线",
+          "group": 2,
+          "decisive_hits": [],
+          "url": "https://wap.zol.com.cn/pk/param_1999700_1950439-32048.html",
+          "title": "苹果iPhone 16"
+        },
+        {
+          "index": 4,
+          "host": "product.pconline.com.cn",
+          "tier": 3,
+          "publisher": "参数聚合站",
+          "group": 3,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://product.pconline.com.cn/lcd/lenovo/ps1100_pe2000/75s5.shtml",
+          "title": "最新联想1100-2000元液晶显示器报价"
+        },
+        {
+          "index": 5,
+          "host": "support.apple.com",
+          "tier": 3,
+          "publisher": "Apple",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://support.apple.com/kb/sp727",
+          "title": "iPhone 6s Plus - Technical Specifications"
+        },
+        {
+          "index": 6,
+          "host": "www.realme.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 5,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://www.realme.com/cn/realme-13pro-plus/specs?inviteId=sOZblKdi",
+          "title": "真我13 Pro+"
+        },
+        {
+          "index": 7,
+          "host": "support.apple.com",
+          "tier": 3,
+          "publisher": "Apple",
+          "group": 4,
+          "decisive_hits": [],
+          "url": "https://support.apple.com/kb/SP726",
+          "title": "iPhone 6s - Technical Specifications"
+        },
+        {
+          "index": 8,
+          "host": "m.10010.com",
+          "tier": 3,
+          "publisher": null,
+          "group": 6,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://m.10010.com/zj/mobilelist-40-94-0-69-0-0-0-603-0-0-0/",
+          "title": "1-2000"
+        },
+        {
+          "index": 9,
+          "host": "g.pconline.com.cn",
+          "tier": 3,
+          "publisher": "参数聚合站",
+          "group": 3,
+          "decisive_hits": [
+            "2000"
+          ],
+          "url": "https://g.pconline.com.cn/product/lcd/qg/p293_c15572/",
+          "title": "1500-2000元、4K屏液晶显示器报价"
+        }
+      ]
+    }
+  ],
+  "histogram": {
+    "tier1": 0,
+    "tier2": 7,
+    "tier3": 73,
+    "tier4": 0,
+    "tierunknown": 0
+  },
+  "decisive_missing": [
+    "K7Q2M4XZ",
+    "R3T8VN2C",
+    "M9W4JD6P",
+    "H2XB7QK5",
+    "P8WZ3MQ4",
+    "N6DH4KR9"
+  ],
+  "no_voting_source": [
+    "K7Q2M4XZ",
+    "R3T8VN2C",
+    "M9W4JD6P",
+    "H2XB7QK5",
+    "P8WZ3MQ4"
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-9139FE46",
+  "query_id": "b5-dev/Q-40",
+  "provider": "bocha",
+  "query": "Windows 11 LTSC 2024 support end 2029-10-09 2034-10-10",
+  "clean_query": "Windows 11 LTSC 2024 support end 2029-10-09 2034-10-10",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:54:01Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/lifecycle/products/windows-11-enterprise-ltsc-2024?source=recommendations",
+      "title": "Windows 11 企业版 LTSC 2024",
+      "snippet": "Windows 11 企业版 LTSC 2024 遵循 固定 生命周期策略。\n支持日期以太平洋时区 (PT) 显示 - 美国华盛顿州雷蒙德市。\n支持日期\n展开表\n正在列出\n开始日期\n主流结束日期\nWi",
+      "summary": "Windows 11 企业版 LTSC 2024 遵循 固定 生命周期策略。\n支持日期以太平洋时区 (PT) 显示 - 美国华盛顿州雷蒙德市。\n支持日期\n展开表\n正在列出\n开始日期\n主流结束日期\nWindows 11 企业版 LTSC 2024 2024年10月1日 2029年10月9日",
+      "date_published": "2024-12-02T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 2,
+      "url": "https://culture.ifeng.com/c/8PLW2kj2e7U",
+      "title": "终于来了！首个Windows11 LTSC长期支持版官宣：2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。\n微软宣布, Windows 11 LTS",
+      "summary": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。\n微软宣布, Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。\n显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。\n目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。\n换言之, 作为Win11的首个LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。",
+      "date_published": "2023-04-28T17:35:33+08:00",
+      "site_name": "凤凰网文化频道"
+    },
+    {
+      "index": 3,
+      "url": "https://new.qq.com/rain/a/20230428A0180V00",
+      "title": "终于来了！首个Windows 11 LTSC长期支持版官宣：2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。\n微软宣布, Windows 11 LTS",
+      "summary": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。\n微软宣布, Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。\n显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。\n目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。\n换言之, 作为Win11的首个LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。",
+      "date_published": "2023-04-28T16:43:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.chinaz.com/2023/0428/1520153.shtml",
+      "title": "终于来了!Windows 11 LTSC长期支持版官宣:2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows10结束功能更新,止步于22H2(Build22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows11LTSC(Lon",
+      "summary": "快科技4月28日讯,在宣布Windows10结束功能更新,止步于22H2(Build22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows11LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows11Enterprise LTSC、Windows11IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows11的更新行列中,壮大用户规模。 目前 最新 的LTSC是Windows10Enterprise LTSC2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10LTSC将在2027年1月前持续获得更新。 换言之, 作为Win11的 首个 LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win1124H2版本打造。",
+      "date_published": "2023-04-28T16:45:11+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 5,
+      "url": "https://news.mydrivers.com/1/906/906938.htm",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出--快科技--科技改变未来",
+      "snippet": "终于来了!首个Windows\n11\nLTSC长期支持版官宣:2024年推出\n2023-04-28\n08:38:31\n出处:快科技\n作者:万南\n编辑:万南\n评论()\n快科技4月28日讯,在宣布Windo",
+      "summary": "终于来了!首个Windows\n11\nLTSC长期支持版官宣:2024年推出\n2023-04-28\n08:38:31\n出处:快科技\n作者:万南\n编辑:万南\n评论()\n快科技4月28日讯,在宣布Windows\n10结束功能更新,止步于22H2(Build\n19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。\n微软宣布,Windows\n11\nLTSC(Long-Term\nServicing\nChannel,长期支持版)将在2024年下半年推出,包括两个SKU版本,分别是Windows\n11\nEnterprise\nLTSC、Windows\n11\nIoT\nEnterprise\nLTSC。\n显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows\n11的更新行列中,壮大用户规模。\n目前最新的LTSC是Windows\n10\nEnterprise\nLTSC\n2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10\nLTSC将在2027年1月前持续获得更新。\n换言之,作为Win11的首个LTSC版本,将具备长达5年的支持周期,和Office\nLTSC保持一致。从时间点推断,它将基于Win11\n24H2版本打造。\n【本文结束】如需转载请务必注明出处:快科技\n责任编辑:万南\n给作者大大一些小奖励",
+      "date_published": "2023-04-28T08:38:31+08:00",
+      "site_name": "快科技"
+    },
+    {
+      "index": 6,
+      "url": "http://www.shouyoubus.com/article/388465.html",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出 - 手游巴士",
+      "snippet": "4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows 11 LTSC(Lo",
+      "summary": "4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。 换言之,作为Win11的首个LTSC版本,将具备长达5年的支持周期,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。 以上就是手游巴士为您提供《终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出》的详细内容,更多精彩内容请继续阅读上一篇《比Wi-Fi 6快4倍!华为首测Wi-Fi 7:真机网速狂飙4.3Gbps》",
+      "date_published": "2023-04-28T08:38:00+08:00",
+      "site_name": "www.shouyoubus.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.chiphell.com/archiver/tid-2639285.html?page=2",
+      "title": "微软发布 Windows 11 2024 更新(24H2)及LTSC 版本 - 第2页-电脑讨论(新) - Chiphell - 分享与交流用户体验 - Powered by Discuz! Archiver",
+      "snippet": "不知道LTSC什么时候有下载 已经有了 ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|52875202",
+      "summary": "不知道LTSC什么时候有下载 已经有了 ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4FE0BA5FD8A2F22FC9C0326481791|/ lovezhiqi 求个下载链接. MSDN找到了,但是链接都失效,无法下载.... 给LTSC的ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4FE0BA5FD8A2F22FC9C0326481791|/ husky520 啊?为啥。 他都说了想重新布置,而且有时候大版本升级会遇到莫名其妙的问题最后不得不重装,无论win还是mac我都遇到过,不过我更倾向于备份现有系统,如果升级后异常先尝试恢复旧系统等待BUG修复,或者再尝试全新安装。 Oxyer 给LTSC的ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4F ... 收到,谢谢 页: 1[2]",
+      "date_published": "2024-10-03T14:02:00+08:00",
+      "site_name": "Chiphell"
+    },
+    {
+      "index": 8,
+      "url": "https://learn.microsoft.com/zh-cn/surface/surface-device-compatibility-with-windows-ltsc",
+      "title": "Surface 设备与 Windows Long-Term 服务通道 (LTSC) 的兼容性",
+      "snippet": "项目 2024/10/26 1 个参与者\n反馈\n 重要\nWindows 10 支持于  2025 年 10 月 14  日结束,我们建议过渡到 旧系统的Windows 11 、 Windows 365",
+      "summary": "项目 2024/10/26 1 个参与者\n反馈\n 重要\nWindows 10 支持于  2025 年 10 月 14  日结束,我们建议过渡到 旧系统的Windows 11 、 Windows 365 或使用 扩展安全汇报 (ESU)  。 请参阅 终止对Windows 10的支持 。\n适用于Windows 11的新 LTSC\n对于在稳定性比频繁更新(如  医疗设备 、  ATM  或  销售点系统 )更重要的情况下使用 Surface 设备的组织,LTSC 可确保长期可靠性。 这些系统受益于更少的更新,最大限度地减少中断,同时保持关键功能。\nWindows 11 企业版 LTSC 2024 :专为专用系统设计,提供具有有限功能更新的长期支持。 Windows 11 IoT Enterprise LTSC 2024 :通过 OEM 或批量许可提供,适用于需要长期维护的嵌入式系统。\n若要了解详细信息,请参阅  Windows 11 企业版 LTSC 2024  和  Windows 11 IoT Enterprise LTSC 2024 。\nLTSC 可用性\nWindows 11 企业版 LTSC 2024 :通过批量许可对 每个用户或每设备 模型可用。 Windows 11 IoT Enterprise LTSC 2024 :通过 OEM 或 Microsoft 的批量许可计划提供。\nSurface 设备的 LTSC 限制\n虽然 LTSC 提供长期稳定性,但它可能会限制某些 Surface 功能。 依赖于  Windows 功能汇报 的关键体验(例如  Direct Ink 改进 、 用于压力敏感度设置的 Surface 应用 和 Windows Ink 工作区 )不可用。\n将 LTSC 与 Surface 设备结合使用也可能限制核心应用的功能,例如  Microsoft",
+      "date_published": "2024-11-20T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 9,
+      "url": "https://www.mydigit.cn/thread-477094-1-1.html",
+      "title": "Windows 11 LTSC 2024来啦 - 电脑软硬派 数码之家",
+      "snippet": "Windows 10/11 企业版 LTSC(长期服务频道)版本旨在提供更长的更新支持(10 年),并且缺少大多数应用商店 (UWP) 应用程序。 Windows 10 GAC(正式发布频道)(即家庭",
+      "summary": "Windows 10/11 企业版 LTSC(长期服务频道)版本旨在提供更长的更新支持(10 年),并且缺少大多数应用商店 (UWP) 应用程序。 Windows 10 GAC(正式发布频道)(即家庭版、专业版)将于 2025 年10 月14 日终止支持。因此,如果您的硬件不支持 Windows 11,那么您可能需要使用 Windows 10 IoT Enterprise LTSC 2021,因为它支持到 2032 年1月13 日或 Windows 11 24H2 IoT 版本(LTSC/GAC 均),因为它们不需要 TPM / 安全启动 / UEFI / 4GB RAM。 Microsoft 为Windows LTSC 版本提供评估 ISO 公共链接,但顾名思义,这些 ISO 用于评估目的,激活时间不能超过 90 天。 Microsoft 在MVS、M365 Admin Center 和OEM 门户上提供完整版的 Windows LTSC,但对于它们,您需要支付高额订阅费。因此,我们需要在第三方上托管文件。您可以在此处查看如何确保文件是真实的。 下载链接 Windows 11 IoT 企业版 LTSC 2024 内部版本 - 26100.1742 这些 ISO 包含以下版本。 Windows 11 企业版 LTSC Windows 11 IoT 企业版 LTSC Windows 11 IoT 企业版订阅 LTSC",
+      "date_published": "2024-10-16T09:12:44+08:00",
+      "site_name": "www.mydigit.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://blog.csdn.net/weixin_62598385/article/details/140688308",
+      "title": "支持到2032年1月13日的windows 10_win10ltsc支持到哪一年-CSDN博客",
+      "snippet": "10 Enterprise LTSC 2021版多5年支持, 支持到2032年1月13日。系统更新后,输入法并没有bug, 看图软件需要改下注册表, 软件市场需要手动安装下。_win10ltsc支持到",
+      "summary": "10 Enterprise LTSC 2021版多5年支持, 支持到2032年1月13日。系统更新后,输入法并没有bug, 看图软件需要改下注册表, 软件市场需要手动安装下。_win10ltsc支持到哪一年...",
+      "date_published": "2024-10-29T13:33:46+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 11,
+      "url": "https://ejilu.cn/?tags=18",
+      "title": "LTSC - 易记录",
+      "snippet": "Windows 11 的年度大版本终于发布!微软已全面公开此次更新的消费者版、商业版以及备受期待的 LTSC 2024 版本。这个版本支持多种语言,内部版本号为 26100.1742,与此前泄露的 O",
+      "summary": "Windows 11 的年度大版本终于发布!微软已全面公开此次更新的消费者版、商业版以及备受期待的 LTSC 2024 版本。这个版本支持多种语言,内部版本号为 26100.1742,与此前泄露的 OEM 版相同。现在正是装机的好时机!以下为详细的下载及校验信息。Part 1: 下载注意事项此次发布的版本众多,下载时请注意以下几点:版本选择:绝大多数用户应选择 x64 版本,仅少部分用户(例如 A...",
+      "date_published": "2024-06-30T16:41:23+08:00",
+      "site_name": "ejilu.cn"
+    },
+    {
+      "index": 12,
+      "url": "http://www.cppcns.com/news/roll/576081.html",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出_动态_新闻资讯 - 编程客栈",
+      "snippet": "在宣布Windows10结束功能更新,止步于22H2的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。Windows11LTSC将在2024年下半年推出,包括两个SKU版本,分别是Window",
+      "summary": "在宣布Windows10结束功能更新,止步于22H2的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。Windows11LTSC将在2024年下半年推出,包括两个SKU版本,分别是Windows11E 快科技4月28日讯,在宣布Windows10结束功能 www.cppcns.com 更新,止步于22H2(Build22621)的同时,微软毫不掩饰自己希望编程客栈用户尽快升级Win11的想法。 微软宣布, Windows11LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows11Enterprise LTSC、Windows11 www.cppcns.com IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows10Enterprise LTSC编程2021,不同于家庭版/专业版2025php年10月就将结束全部支持,Win10LTSC将在2027年1月前持续获得更新。 换言之, 作为Win11的首个LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win1124H2版本打造。 本文标题: 终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出 本文地址: http://www.cppcns.com/news/roll/576081.html 点赞 打赏 分享 如果本文对你有所帮助,在这里可以打赏 支付宝二维码 微信二维码 声明:凡注明\"本站原创\"的所有文字图片等资料,版权均属编程客栈所有,欢迎转载,但务请注明出处。 标签:",
+      "date_published": "2023-04-28T08:45:11+08:00",
+      "site_name": "www.cppcns.com"
+    },
+    {
+      "index": 13,
+      "url": "https://www.far123.com/win11ltsc/comment-page-2/",
+      "title": "远航技术 Windows11 LTSC2024(26100.2033)2024.10.10 ‹ 远航技术",
+      "snippet": "系统简介: == * 基于 Windows11 LTSC2024 简体中文正式版 * 更新 系统版本:26100.2033 * 支持 Windows Update 在线更新 * 更新 Microsof",
+      "summary": "系统简介: == * 基于 Windows11 LTSC2024 简体中文正式版 * 更新 系统版本:26100.2033 * 支持 Windows Update 在线更新 * 更新 Microsoft Visual C++ * 优化 已设置跳过tpm等检测,支持老旧电脑MBR安装 * 优化 禁止右下角未满足配置要求文字 * 优化 已关闭VBS,VBS会导致游戏性能严重下降,最多降幅可达30% * 优化 鼠标右键菜单恢复为Win10样式 * 优化 在系统托盘时钟中显示秒数 * 优化 禁止桌面弹出浏览器搜索框 * 优化 禁止收集数据发送到服务器 64位装机版下载(驱动增强版): == MD5:A5F6C6D78FFEDF2A470BFED128EC39B8 64位装机版下载(只集成网卡驱动): MD5:2BAFD302554BBDA888EFD278CBF9C453 64位纯净版下载(驱动增强版): == MD5:DF0FB8BD74ABDAE851B2D44FE4319FD4 64位纯净版下载(只集成网卡驱动): MD5:C59BC46405EF0F7539BC2F28BDE0B711 为确保系统不被流氓U盘启动工具修改,推荐使用U盘装系统的同学安装本站出品的启动制作工具,绝对纯净无流氓行为!Win10PE+XPPE合盘!https://www.far123.com/upan4/91 评论 bin 装了这里第一版的WIN11 LTSC,大概用了一个多月,开机出现修复什么的,Automatic Repair 下面一大段英文 重启出现diagnosing your PC 不管怎么等怎么修复一直是Automatic Repair界面 跟我同一天的装3个人都是这个情况,有大哥知道什么原因吗。 系统文件不会根据时间变化而改变,除非手动更改或每月的新补丁,你们几台同时出现BUG大概率就",
+      "date_published": "2024-10-16T20:45:00+08:00",
+      "site_name": "www.far123.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.aichunjing.com/win10/2476.html",
+      "title": "2026年最新win10ltsc版本下载_win10ltsc2026下载_2026年Win10 LTSC官方精简版下载 - 爱纯净",
+      "snippet": "Windows\n10\n企业版\nLTSC\n2021\n的支持预计延续至2031年底,免于频繁更新的困扰,极为适合追求稳定性的企业及个人用户,其CPU和内存占用率更低,后台进程简约,对旧硬件展现出友好的兼容",
+      "summary": "Windows\n10\n企业版\nLTSC\n2021\n的支持预计延续至2031年底,免于频繁更新的困扰,极为适合追求稳定性的企业及个人用户,其CPU和内存占用率更低,后台进程简约,对旧硬件展现出友好的兼容性,使得在老旧设备上运行更加流畅,有效延长了硬件的使用周期。该系统基于官方\nWindows\n10\n21H2\n19044.7184\n64位\nLTSC版进行简单优化,具有占用资源低、运行流畅的特点,并完美兼容各类机型。\n一、更新情况\n更新-系统补丁至2026年4月\n更新-系统版本\n19044.7184\n屏蔽-部分U盘PE广告程序\n更新-最新的离线驱动包\n更新-Edge浏览器147.0.3912.72\n更新-Adobe\nFlash\nPlayer\nActiveX\n34.0.0.372\n添加-驱动总裁引导程序,在重装时提供保守安装驱动的选项,该选项过滤显卡、USB3.X、磁盘控制器驱动等容易造成蓝屏、黑屏问题的驱动。\n二、集成软件\n集成\nNET\nFramework\n3.5&4.8\n集成\nWinRAR\n7.20\n本版本可用\nIE11浏览器,现在可以用IE浏览器的只有LTSC版本,别的已经强制跳转Edge浏览器\n未装其他第三方软件\n三、安装教程(推荐第二种方法)\n第一种方法、一键安装系统是有前提的,就是原来的系统可以正常进入,如果原来的已经进不去了就只有用下面的U盘安装方法,大家可以先看下视频,再查看详细的视频图文说明(一键重装系统)。\n第二种方法、U盘重装系统,这就是现在最主流的安装方法,电脑店用的都是这样方法,这个会了电脑重装系统方面就全通了,再查看详细的视频图文教程(U盘重装系统)。\n四、常见问题\n问:下载速度太慢怎么办?\n答:因为本站坚持提供纯净的软件,非营利性,所以没有能力支撑下载服务器的费用,只能放到各大网盘下载,一般请优先选择天翼云盘下载(基本有5M/s速度),百度网盘、12",
+      "date_published": "2026-04-17T00:00:00+08:00",
+      "site_name": "爱纯净"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Extension-of-Windows-10-support-UpDownTool-offers-free-Windows-10-LTSC-downgrade-with-updates-until-2032.1086850.0.html",
+      "title": "Extension of Windows 10 support: UpDownTool offers free Windows 10 LTSC downgrade with updates until 2032 - Notebookcheck News",
+      "snippet": "The\nend\nof\nsupport\nfor\nWindows\n10\non\nOctober\n14,\n2025,\nis\nfast\napproaching.\nAfterwards,\nMicrosoft\nwi",
+      "summary": "The\nend\nof\nsupport\nfor\nWindows\n10\non\nOctober\n14,\n2025,\nis\nfast\napproaching.\nAfterwards,\nMicrosoft\nwill\nno\nlonger\nprovide\nsecurity\nor\nfeature\nupdates.\nSupport\nuntil\n2032\nwithout\nloss\nof\ndata\nAccording\nto\nPCWorld,\nsupport\nwill\nbe\navailable\nuntil\n2032\nwith\nthe\nUpDownTool,\nwhich\ncan\nbe\ndownloaded\nfree\nof\ncharge\nfrom\nTechnixstuff.\nUpDownTool\nenables\nusers\nto\nswitch\ndirectly\nfrom\nWindows\n11,\nor\neven\nearlier\nversions\nof\nWindows,\nto\nWindows\n10\nIoT\nEnterprise\nLTSC\n2021\nwith\njust\na\nfew\nclicks.\nThis\ncan\nbe\ndone\nwithout\nlosing\nany\ndata,\nprograms\nor\ndrivers.\nSlim\nWindows\nversion\nAccording\nto\ninformation\nfrom\nMicrosoft,\nthe\nLTSC\nedition,\noriginally\ndesigned\nfor\nindustrial\nand\nembedded\nsystems,\nwill\ncontinue\nto\nprovide\nmainstream\nsupport\nuntil\nJanuary\n2027\nand\nextended\nsupport\nuntil\nJanuary\n2032.\nIT\nMag",
+      "date_published": "2025-08-14T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/lifecycle/products/windows-11-enterprise-ltsc-2024?source=recommendations",
+      "title": "Windows 11 企业版 LTSC 2024",
+      "snippet": "Windows 11 企业版 LTSC 2024 遵循 固定 生命周期策略。 支持日期以太平洋时区 (PT) 显示 - 美国华盛顿州雷蒙德市。 支持日期 展开表 正在列出 开始日期 主流结束日期 Windows 11 企业版 LTSC 2024 2024年10月1日 2029年10月9日",
+      "summary": null,
+      "date": "2024-12-02",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 2,
+      "url": "https://culture.ifeng.com/c/8PLW2kj2e7U",
+      "title": "终于来了！首个Windows11 LTSC长期支持版官宣：2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布, Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。 换言之, 作为Win11的首个LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。",
+      "summary": null,
+      "date": "2023-04-28",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 3,
+      "url": "https://new.qq.com/rain/a/20230428A0180V00",
+      "title": "终于来了！首个Windows 11 LTSC长期支持版官宣：2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布, Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。 换言之, 作为Win11的首个LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。",
+      "summary": null,
+      "date": "2023-04-28",
+      "site": "qq.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.chinaz.com/2023/0428/1520153.shtml",
+      "title": "终于来了!Windows 11 LTSC长期支持版官宣:2024年推出",
+      "snippet": "快科技4月28日讯,在宣布Windows10结束功能更新,止步于22H2(Build22621)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows11LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出 ,包括两个SKU版本,分别是Windows11Enterprise LTSC、Windows11IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows11的更新行列中,壮大用户规模。 目前 最新 的LTSC是Windows10Enterprise LTSC2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10LTSC将在2027年1月前持续获得更新。 换言之, 作为Win11的 首个 LTSC版本,将具备长达5年的支持周期 ,和Office LTSC保持一致。从时间点推断,它将基于Win1124H2版本打造。",
+      "summary": null,
+      "date": "2023-04-28",
+      "site": "chinaz.com"
+    },
+    {
+      "index": 5,
+      "url": "https://news.mydrivers.com/1/906/906938.htm",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出--快科技--科技改变未来",
+      "snippet": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出 2023-04-28 08:38:31 出处:快科技 作者:万南 编辑:万南 评论() 快科技4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。 换言之,作为Win11的首个LTSC版本,将具备长达5年的支持周期,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。 【本文结束】如需转载请务必注明出处:快科技 责任编辑:万南 给作者大大一些小奖励",
+      "summary": null,
+      "date": "2023-04-28",
+      "site": "mydrivers.com"
+    },
+    {
+      "index": 6,
+      "url": "http://www.shouyoubus.com/article/388465.html",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出 - 手游巴士",
+      "snippet": "4月28日讯,在宣布Windows 10结束功能更新,止步于22H2(Build 19045)的同时,微软毫不掩饰自己希望用户尽快升级Win11的想法。 微软宣布,Windows 11 LTSC(Long-Term Servicing Channel,长期支持版)将在2024年下半年推出,包括两个SKU版本,分别是Windows 11 Enterprise LTSC、Windows 11 IoT Enterprise LTSC。 显然,作为企业版LTSC,微软目的很明确,就是希望企业级大客户们,能够尽快加入到Windows 11的更新行列中,壮大用户规模。 目前最新的LTSC是Windows 10 Enterprise LTSC 2021,不同于家庭版/专业版2025年10月就将结束全部支持,Win10 LTSC将在2027年1月前持续获得更新。 换言之,作为Win11的首个LTSC版本,将具备长达5年的支持周期,和Office LTSC保持一致。从时间点推断,它将基于Win11 24H2版本打造。 以上就是手游巴士为您提供《终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出》的详细内容,更多精彩内容请继续阅读上一篇《比Wi-Fi 6快4倍!华为首测Wi-Fi 7:真机网速狂飙4.3Gbps》",
+      "summary": null,
+      "date": "2023-04-28",
+      "site": "shouyoubus.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.chiphell.com/archiver/tid-2639285.html?page=2",
+      "title": "微软发布 Windows 11 2024 更新(24H2)及LTSC 版本 - 第2页-电脑讨论(新) - Chiphell - 分享与交流用户体验 - Powered by Discuz! Archiver",
+      "snippet": "不知道LTSC什么时候有下载 已经有了 ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4FE0BA5FD8A2F22FC9C0326481791|/ lovezhiqi 求个下载链接. MSDN找到了,但是链接都失效,无法下载.... 给LTSC的ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4FE0BA5FD8A2F22FC9C0326481791|/ husky520 啊?为啥。 他都说了想重新布置,而且有时候大版本升级会遇到莫名其妙的问题最后不得不重装,无论win还是mac我都遇到过,不过我更倾向于备份现有系统,如果升级后异常先尝试恢复旧系统等待BUG修复,或者再尝试全新安装。 Oxyer 给LTSC的ed2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4F ... 收到,谢谢 页: 1[2]",
+      "summary": null,
+      "date": "2024-10-03",
+      "site": "chiphell.com"
+    },
+    {
+      "index": 8,
+      "url": "https://learn.microsoft.com/zh-cn/surface/surface-device-compatibility-with-windows-ltsc",
+      "title": "Surface 设备与 Windows Long-Term 服务通道 (LTSC) 的兼容性",
+      "snippet": "项目 2024/10/26 1 个参与者 反馈 重要 Windows 10 支持于 2025 年 10 月 14 日结束,我们建议过渡到 旧系统的Windows 11 、 Windows 365 或使用 扩展安全汇报 (ESU) 。 请参阅 终止对Windows 10的支持 。 适用于Windows 11的新 LTSC 对于在稳定性比频繁更新(如 医疗设备 、 ATM 或 销售点系统 )更重要的情况下使用 Surface 设备的组织,LTSC 可确保长期可靠性。 这些系统受益于更少的更新,最大限度地减少中断,同时保持关键功能。 Windows 11 企业版 LTSC 2024 :专为专用系统设计,提供具有有限功能更新的长期支持。 Windows 11 IoT Enterprise LTSC 2024 :通过 OEM 或批量许可提供,适用于需要长期维护的嵌入式系统。 若要了解详细信息,请参阅 Windows 11 企业版 LTSC 2024 和 Windows 11 IoT Enterprise LTSC 2024 。 LTSC 可用性 Windows 11 企业版 LTSC 2024 :通过批量许可对 每个用户或每设备 模型可用。 Windows 11 IoT Enterprise LTSC 2024 :通过 OEM 或 Microsoft 的批量许可计划提供。 Surface 设",
+      "summary": null,
+      "date": "2024-11-20",
+      "site": "microsoft.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.mydigit.cn/thread-477094-1-1.html",
+      "title": "Windows 11 LTSC 2024来啦 - 电脑软硬派 数码之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://blog.csdn.net/weixin_62598385/article/details/140688308",
+      "title": "支持到2032年1月13日的windows 10_win10ltsc支持到哪一年-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://ejilu.cn/?tags=18",
+      "title": "LTSC - 易记录",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://www.cppcns.com/news/roll/576081.html",
+      "title": "终于来了!首个Windows 11 LTSC长期支持版官宣:2024年推出_动态_新闻资讯 - 编程客栈",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.far123.com/win11ltsc/comment-page-2/",
+      "title": "远航技术 Windows11 LTSC2024(26100.2033)2024.10.10 ‹ 远航技术",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.aichunjing.com/win10/2476.html",
+      "title": "2026年最新win10ltsc版本下载_win10ltsc2026下载_2026年Win10 LTSC官方精简版下载 - 爱纯净",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/Extension-of-Windows-10-support-UpDownTool-offers-free-Windows-10-LTSC-downgrade-with-updates-until-2032.1086850.0.html",
+      "title": "Extension of Windows 10 support: UpDownTool offers free Windows 10 LTSC downgrade with updates until 2032 - Notebookcheck News",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "61a94b0ea73d80d56abafc832d581836821d39e254dcf33cc63fedd7dd259900",
+    "candidates": "a117eb66aee91d27d6e6e6e37a22c0c1d5b4ef18f6fabb86dd199b9195a894fc",
+    "file": "99069448e3c71660830c568c0b8b9b3990fd901af851e3ecf050f134b8f1ab22"
+  }
+}

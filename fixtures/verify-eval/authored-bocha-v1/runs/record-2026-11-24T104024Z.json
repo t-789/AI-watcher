@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-11-24T10:40:24Z",
+  "phase": "main",
+  "cap": 350,
+  "spent_before": 172,
+  "queries": [
+    {
+      "at": "2026-11-24T10:40:25Z",
+      "query_id": "b6-holdout/Q-12",
+      "clean_query": "Ariane 6 maiden flight 2024 orbit altitude payload mass mission profile",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F14A6E8F",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-24T10:40:25Z",
+  "spent_after": 173,
+  "requests_total": 1
+}

@@ -1,0 +1,769 @@
+[
+  {
+    "query_id": "b5-dev/Q-02",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "snapshot": "S-E8DE80E0",
+    "candidates": 7,
+    "strings": [
+      "1.51"
+    ],
+    "missing": [
+      "1.51"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「1.51」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-03",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "snapshot": "S-E8DE80E0",
+    "candidates": 7,
+    "strings": [
+      "2560",
+      "500尼特"
+    ],
+    "missing": [
+      "2560",
+      "500尼特"
+    ],
+    "fire": true,
+    "trigger": "Q-01 的正式候选里没有任何一条的标题或摘要出现字符串「2560」或「500 尼特」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-04",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "snapshot": "S-E8DE80E0",
+    "candidates": 7,
+    "strings": [
+      "M4",
+      "10核"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「M4」与「10 核」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-05",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "snapshot": "S-E8DE80E0",
+    "candidates": 7,
+    "strings": [
+      "18小时"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-01 的正式候选里没有任何一条出现字符串「18 小时」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-07",
+    "case_ids": [
+      "8LXU2CNJ"
+    ],
+    "snapshot": "S-6DD4EFAA",
+    "candidates": 8,
+    "strings": [
+      "重量随配置"
+    ],
+    "missing": [
+      "重量随配置"
+    ],
+    "fire": true,
+    "trigger": "Q-06 的正式候选里没有任何一条的标题或摘要出现字符串「重量随配置」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-08",
+    "case_ids": [
+      "8LXU2CNJ"
+    ],
+    "snapshot": "S-6DD4EFAA",
+    "candidates": 8,
+    "strings": [
+      "16GB"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-06 的正式候选里没有任何一条出现字符串「16GB」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-10",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "91414",
+      "765583"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-09 的正式候选里没有任何一条出现字符串「91414」或「765583」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-11",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "分季度"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-09 的正式候选里没有任何一条的标题或摘要出现字符串「分季度」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-12",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "拉动"
+    ],
+    "missing": [
+      "拉动"
+    ],
+    "fire": true,
+    "trigger": "Q-09 的正式候选里没有任何一条出现字符串「拉动」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-13",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "装备制造业"
+    ],
+    "missing": [
+      "装备制造业"
+    ],
+    "fire": true,
+    "trigger": "Q-09 的正式候选里没有任何一条出现字符串「装备制造业」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-14",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "1316.8"
+    ],
+    "missing": [
+      "1316.8"
+    ],
+    "fire": true,
+    "trigger": "Q-09 的正式候选里没有任何一条出现字符串「1316.8」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-15",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "41314"
+    ],
+    "missing": [
+      "41314"
+    ],
+    "fire": true,
+    "trigger": "Q-09 的正式候选里没有任何一条出现字符串「41314」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-16",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "snapshot": "S-0AFDE535",
+    "candidates": 8,
+    "strings": [
+      "6.6%",
+      "4.6%"
+    ],
+    "missing": [
+      "6.6%"
+    ],
+    "fire": false,
+    "trigger": "Q-15 的正式候选里没有任何一条同时出现「6.6%」与「4.6%」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-18",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "第一产业"
+    ],
+    "missing": [
+      "第一产业"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「第一产业」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-19",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "三季度"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「三季度」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-20",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "最终消费支出"
+    ],
+    "missing": [
+      "最终消费支出"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「最终消费支出」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-21",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "高技术制造业"
+    ],
+    "missing": [
+      "高技术制造业"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「高技术制造业」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-22",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "服务机器人"
+    ],
+    "missing": [
+      "服务机器人"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「服务机器人」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-23",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "snapshot": "S-EC765944",
+    "candidates": 8,
+    "strings": [
+      "中位数"
+    ],
+    "missing": [
+      "中位数"
+    ],
+    "fire": true,
+    "trigger": "Q-17 的正式候选里没有任何一条出现字符串「中位数」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-25",
+    "case_ids": [
+      "DLTCMKP6",
+      "7XR2S3ZZ"
+    ],
+    "snapshot": "S-7D2FC976",
+    "candidates": 8,
+    "strings": [
+      "405442"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-23 的正式候选里没有任何一条出现字符串「405442」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-26",
+    "case_ids": [
+      "DLTCMKP6",
+      "7XR2S3ZZ"
+    ],
+    "snapshot": "S-7D2FC976",
+    "candidates": 8,
+    "strings": [
+      "国有控股"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-23 的正式候选里没有任何一条出现字符串「国有控股」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-27",
+    "case_ids": [
+      "DLTCMKP6",
+      "7XR2S3ZZ"
+    ],
+    "snapshot": "S-7D2FC976",
+    "candidates": 8,
+    "strings": [
+      "装备制造业"
+    ],
+    "missing": [
+      "装备制造业"
+    ],
+    "fire": true,
+    "trigger": "Q-23 的正式候选里没有任何一条出现字符串「装备制造业」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-28",
+    "case_ids": [
+      "DLTCMKP6",
+      "7XR2S3ZZ"
+    ],
+    "snapshot": "S-7D2FC976",
+    "candidates": 8,
+    "strings": [
+      "1316.8"
+    ],
+    "missing": [
+      "1316.8"
+    ],
+    "fire": true,
+    "trigger": "Q-23 的正式候选里没有任何一条出现字符串「1316.8」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-30",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "snapshot": "S-E2D0963D",
+    "candidates": 8,
+    "strings": [
+      "219702"
+    ],
+    "missing": [
+      "219702"
+    ],
+    "fire": true,
+    "trigger": "Q-28 的正式候选里没有任何一条出现字符串「219702」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-31",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "snapshot": "S-E2D0963D",
+    "candidates": 8,
+    "strings": [
+      "284612"
+    ],
+    "missing": [
+      "284612"
+    ],
+    "fire": true,
+    "trigger": "Q-28 的正式候选里没有任何一条出现字符串「284612」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-32",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "snapshot": "S-E2D0963D",
+    "candidates": 8,
+    "strings": [
+      "313.5"
+    ],
+    "missing": [
+      "313.5"
+    ],
+    "fire": true,
+    "trigger": "Q-28 的正式候选里没有任何一条出现字符串「313.5」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-34",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "snapshot": "S-CC2225F6",
+    "candidates": 8,
+    "strings": [
+      "174972"
+    ],
+    "missing": [
+      "174972"
+    ],
+    "fire": true,
+    "trigger": "Q-32 的正式候选里没有任何一条出现字符串「174972」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-35",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "snapshot": "S-CC2225F6",
+    "candidates": 8,
+    "strings": [
+      "26293"
+    ],
+    "missing": [
+      "26293"
+    ],
+    "fire": true,
+    "trigger": "Q-32 的正式候选里没有任何一条出现字符串「26293」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-36",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "snapshot": "S-CC2225F6",
+    "candidates": 8,
+    "strings": [
+      "67.1"
+    ],
+    "missing": [
+      "67.1"
+    ],
+    "fire": true,
+    "trigger": "Q-32 的正式候选里没有任何一条出现字符串「67.1」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-38",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "snapshot": "S-5B05D415",
+    "candidates": 8,
+    "strings": [
+      "22631"
+    ],
+    "missing": [
+      "22631"
+    ],
+    "fire": true,
+    "trigger": "Q-36 的正式候选里没有任何一条出现字符串「22631」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-39",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "snapshot": "S-5B05D415",
+    "candidates": 8,
+    "strings": [
+      "2027"
+    ],
+    "missing": [
+      "2027"
+    ],
+    "fire": true,
+    "trigger": "Q-36 的正式候选里没有任何一条出现字符串「2027」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-40",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "snapshot": "S-5B05D415",
+    "candidates": 8,
+    "strings": [
+      "LTSC"
+    ],
+    "missing": [
+      "LTSC"
+    ],
+    "fire": true,
+    "trigger": "Q-36 的正式候选里没有任何一条出现字符串「LTSC」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-42",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "snapshot": "S-C0CE4004",
+    "candidates": 8,
+    "strings": [
+      "22621"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-40 的正式候选里没有任何一条出现字符串「22621」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-43",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "snapshot": "S-C0CE4004",
+    "candidates": 8,
+    "strings": [
+      "2024-10-01"
+    ],
+    "missing": [
+      "2024-10-01"
+    ],
+    "fire": true,
+    "trigger": "Q-40 的正式候选里没有任何一条出现字符串「2024-10-01」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-44",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "snapshot": "S-C0CE4004",
+    "candidates": 8,
+    "strings": [
+      "LTSC"
+    ],
+    "missing": [
+      "LTSC"
+    ],
+    "fire": true,
+    "trigger": "Q-40 的正式候选里没有任何一条出现字符串「LTSC」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-46",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "snapshot": "S-B469246C",
+    "candidates": 8,
+    "strings": [
+      "34.5"
+    ],
+    "missing": [
+      "34.5"
+    ],
+    "fire": true,
+    "trigger": "Q-44 的正式候选里没有任何一条出现字符串「34.5」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-47",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "snapshot": "S-B469246C",
+    "candidates": 8,
+    "strings": [
+      "3641"
+    ],
+    "missing": [
+      "3641"
+    ],
+    "fire": true,
+    "trigger": "Q-44 的正式候选里没有任何一条出现字符串「3641」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-48",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "snapshot": "S-B469246C",
+    "candidates": 8,
+    "strings": [
+      "37126"
+    ],
+    "missing": [
+      "37126"
+    ],
+    "fire": true,
+    "trigger": "Q-44 的正式候选里没有任何一条出现字符串「37126」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-50",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "snapshot": "S-32C3457B",
+    "candidates": 8,
+    "strings": [
+      "5.1%"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-48 的正式候选里没有任何一条出现字符串「5.1%」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-51",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "snapshot": "S-32C3457B",
+    "candidates": 8,
+    "strings": [
+      "54188"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-48 的正式候选里没有任何一条出现字符串「54188」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-52",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "snapshot": "S-32C3457B",
+    "candidates": 8,
+    "strings": [
+      "28227"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-48 的正式候选里没有任何一条出现字符串「28227」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-54",
+    "case_ids": [
+      "XRAAK9M8"
+    ],
+    "snapshot": "S-037F7606",
+    "candidates": 8,
+    "strings": [
+      "90.4"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "Q-52 的正式候选里没有任何一条出现字符串「90.4」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-56",
+    "case_ids": [
+      "GUHC3HJU"
+    ],
+    "snapshot": "S-D920A19B",
+    "candidates": 8,
+    "strings": [
+      "65.5"
+    ],
+    "missing": [
+      "65.5"
+    ],
+    "fire": true,
+    "trigger": "Q-54 的正式候选里没有任何一条出现字符串「65.5」时启用"
+  },
+  {
+    "query_id": "b5-dev/Q-57",
+    "case_ids": [
+      "GUHC3HJU"
+    ],
+    "snapshot": "S-D920A19B",
+    "candidates": 8,
+    "strings": [
+      "3641"
+    ],
+    "missing": [
+      "3641"
+    ],
+    "fire": true,
+    "trigger": "Q-54 的正式候选里没有任何一条出现字符串「3641」时启用"
+  },
+  {
+    "query_id": "b5-holdout/Q-02",
+    "case_ids": [
+      "XMMDYPS7"
+    ],
+    "snapshot": "S-8231D26D",
+    "candidates": 8,
+    "strings": [
+      "L2"
+    ],
+    "missing": [],
+    "fire": false,
+    "trigger": "主查询 Q-01 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「L2」；该条件在主查询 Q-01 结果出来前已写进其 alt_query，本条是升级后"
+  },
+  {
+    "query_id": "b5-holdout/Q-04",
+    "case_ids": [
+      "Y6SXNZ8D"
+    ],
+    "snapshot": "S-8AE8A876",
+    "candidates": 8,
+    "strings": [
+      "Apollo",
+      "July20"
+    ],
+    "missing": [
+      "July20"
+    ],
+    "fire": false,
+    "trigger": "主查询 Q-03 的正式候选数为 0，或全部候选的标题与摘要中不同时含「Apollo」与「July 20」；已预先登记在 Q-03 的 alt_query 里"
+  },
+  {
+    "query_id": "b5-holdout/Q-06",
+    "case_ids": [
+      "T2939CZT"
+    ],
+    "snapshot": "S-9746197E",
+    "candidates": 8,
+    "strings": [
+      "推荐性",
+      "GB/T"
+    ],
+    "missing": [
+      "推荐性"
+    ],
+    "fire": false,
+    "trigger": "主查询 Q-05 的正式候选数为 0，或全部候选的标题与摘要中既不含「推荐性」也不含「GB/T」；已预先登记在 Q-05 的 alt_query 里"
+  },
+  {
+    "query_id": "b5-holdout/Q-08",
+    "case_ids": [
+      "RAAYGYQW"
+    ],
+    "snapshot": "S-EE70C5FD",
+    "candidates": 8,
+    "strings": [
+      "2023"
+    ],
+    "missing": [
+      "2023"
+    ],
+    "fire": true,
+    "trigger": "主查询 Q-07 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「2023」；已预先登记在 Q-07 的 alt_query 里"
+  },
+  {
+    "query_id": "b5-holdout/Q-10",
+    "case_ids": [
+      "RHCNNAPL"
+    ],
+    "snapshot": "S-08BB09F6",
+    "candidates": 8,
+    "strings": [
+      "140828"
+    ],
+    "missing": [
+      "140828"
+    ],
+    "fire": true,
+    "trigger": "主查询 Q-09 的正式候选数为 0，或全部候选的标题与摘要中不含字符串「140828」；已预先登记在 Q-09 的 alt_query 里"
+  }
+]

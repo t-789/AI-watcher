@@ -1,0 +1,993 @@
+{
+  "created_at": "2026-11-24T11:46:08.743Z",
+  "batch": "b78",
+  "rule": "两人都判材料不足→abstain；两人都不判不足且方向一致→true/false；其余→disputed 交审核",
+  "rows": [
+    {
+      "case_id": "9UMQJWTM",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "中国货物贸易的进口是十八万三千九百二十三亿元比上年下降百分之二点三",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-C1A0A00C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "GCJPSLR9",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国的研发经费投入强度 也就是研发经费占一般公共预算支出的比重 是百分之二点六八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-07832F98",
+      "gap_a": "该冻结包 0 条正式候选（16 条原始条目全被相关度/重复规则丢弃），没有任何条目给出研发经费投入强度的数值及其分子分母口径",
+      "gap_b": "快照正式候选 0 条；16 条 dropped 只剩标题（多为 2023 年公报，另有“2024年R&D经费超3.6万亿元”），没有 snippet/summary 正文",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "NYST8ZRA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "国内生产总值是一百三十四万九千零八十四亿元比二零一九年增长百分之五点零",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-900F6476",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "9A8GU7UC",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全年平均的全国就业人员是七万三千四百三十九万人",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-FBF5C6C6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 7
+      },
+      "tally_b": {
+        "contradict": 7
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "HS6J7LMD",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "iPhone十六Pro的视频播放最长可达二百七十小时",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9D06D77B",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "contradict": 7,
+        "irrelevant": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "PXZSDX6X",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "换算一下的话iPhone 十六 Pro 这个接口就是每秒十吉字节",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-4C40A1CA",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 6,
+        "contradict": 2
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "contradict": 2
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "PXZSDX6X",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "这个接口同时负责充电",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-4C40A1CA",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "support": 5,
+        "irrelevant": 1,
+        "unverifiable": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "ZMQ87GCK",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "世界卫生组织建议成年人每天至少做一百五十分钟中等强度身体活动",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-A2FF0715",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 4,
+        "unverifiable": 4
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "UJPUTX23",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "世界卫生组织的高血压诊断标准是一百三十比八十",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "8 条候选是同一道选择题的题面，选项里同时出现 ≥140/90 与 >130/80，答案被隐藏；材料既不能确认也不能排除「WHO 标准是 130/80」。",
+      "snapshot_id": "S-797590EF",
+      "gap_a": null,
+      "gap_b": "8 条均为同一道选择题的题干与选项，答案未在 title/snippet/summary 中出现，也没有任何条目直接陈述 WHO 的门槛数值",
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "UJPUTX23",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "高血压本身通常没有明显症状",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-797590EF",
+      "gap_a": "8 条候选全部是高血压诊断阈值的题库题面，没有一条提到高血压是否有症状",
+      "gap_b": "全部 8 条只讨论诊断门槛/选项，没有一条谈到高血压是否有明显症状",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "CST7WYAY",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "Windows 十一点二四H二的内部版本号是二二六三一",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-73A90196",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "contradict": 6,
+        "irrelevant": 2
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "CST7WYAY",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "每月的补丁一般在第二个星期二",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-73A90196",
+      "gap_a": "没有任何条目把补丁节奏表述为「每月第二个星期二」；微软支持文档只逐条列出 KB 日期，不含星期或第几个星期二的说明",
+      "gap_b": "8 条都只给具体 KB 的发布日期，没有任何一条陈述补丁固定在每月第二个星期二发布",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 6,
+        "irrelevant": 2
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "Y8GDL7HN",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "Python 三点一三 按五年算到二零二八年十月就结束维护了",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "候选里只有 3.10–3.12 的终止年份，「3.13 维护五年到 2028 年 10 月」在冻结材料中没有对应表述，正反都不能判。",
+      "snapshot_id": "S-141F8F15",
+      "gap_a": "没有任何条目给出 Python 3.13 的 bugfix / 安全支持终止年月；材料只覆盖 3.10、3.11、3.12、3.14、3.15",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "contradict": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "Y8GDL7HN",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "安全修复期还是三年",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-141F8F15",
+      "gap_a": "没有任何条目把 Python 的安全修复期写成「三年」，也未给出 bugfix 期与安全期的分界时长",
+      "gap_b": "没有条目给出 Python 安全修复期的年限（3 年），只有“3.11 还剩约一年”这类相对表述",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "A6J7ZTMU",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "iPhone十六Plus的屏幕是六点七英寸分辨率是二七九六乘一二九零",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EE2D391D",
+      "gap_a": "8 条候选没有一条给出 iPhone 16 Plus 的屏幕尺寸（6.7 英寸）或分辨率（2796×1290）",
+      "gap_b": "没有一条候选条目给出 iPhone 16 Plus 的 6.7 英寸屏幕与 2796×1290 分辨率（相关条目分别是 6s/8 Plus 等其它机型，或截断的系列对比）",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "A6J7ZTMU",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "支持无线充电",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EE2D391D",
+      "gap_a": null,
+      "gap_b": "8 条候选均为其它机型的尺寸/价格或截断的系列对比，没有一条提及 iPhone 16 Plus 是否支持无线充电",
+      "tally_a": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "SZST7RS9",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国粮食产量是七万零六百五十万吨比上年增加一千一百零九万吨增产百分之一点六",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0EF93431",
+      "gap_a": "该冻结包 0 条正式候选（16 条原始条目全被相关度/重复规则丢弃），没有任何条目给出全国粮食产量、增产量或增产率",
+      "gap_b": "正式候选 0 条；16 条 dropped 仅存标题（标题含“70650万吨”“比上年增加1109万吨”“增长1.6%”），没有任何 snippet/summary 正文",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "SZST7RS9",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "全国粮食产量比上年增加一千一百零九万吨增产百分之一点六",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0EF93431",
+      "gap_a": "该冻结包 0 条正式候选，没有任何条目给出粮食产量的同比增量或增产率",
+      "gap_b": "正式候选 0 条；16 条 dropped 仅存标题，没有正文可核",
+      "tally_a": {},
+      "tally_b": {},
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "XQ8WLRMG",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国城镇调查失业率平均值是百分之五点一其中十六到二十四岁不含在校生的失业率平均值是百分之十六点一",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "唯一候选正文为空（播放器页脚样板），仅标题出现「平均值 5.1%」；断言还含 16–24 岁分项，材料完全没有，不能据此判对。",
+      "snapshot_id": "S-C7768430",
+      "gap_a": null,
+      "gap_b": "唯一候选只有标题“2024年全国城镇调查失业率平均值5.1%”，正文为播放器页脚样板文字，16–24岁不含在校生的16.1%在材料中完全没有出现",
+      "tally_a": {
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "MPULXU9N",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "二零二四年四季度 全国农村居民人均消费支出环比增长百分之二点八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-2BD37CA3",
+      "gap_a": "没有任何条目给出 2024 年四季度农村居民人均消费支出的环比增速；候选只有全年同比（6.1% 名义、5.8% 实际）",
+      "gap_b": "候选条目都是2024年全年名义同比6.1%（及绿皮书年度数据），没有四季度单季环比2.8%的数据",
+      "tally_a": {
+        "unverifiable": 3
+      },
+      "tally_b": {
+        "unverifiable": 3
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "JT7ZGMA9",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "嫦娥六号是从月球正面把样品带回来的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-94119D4E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 3,
+        "irrelevant": 5
+      },
+      "tally_b": {
+        "contradict": 3,
+        "unverifiable": 5
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "SGD7X6CH",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "它的主镜直径 6.5 米",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-AC7D8F5E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 2,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "support": 2,
+        "irrelevant": 2,
+        "unverifiable": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "SGD7X6CH",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "原始数据是红外波段 后期才做上色",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-AC7D8F5E",
+      "gap_a": "没有任何条目说明韦伯图像「原始数据是红外波段、后期做上色」这一流程；最多只说明它是红外望远镜",
+      "gap_b": "没有条目说明韦伯原始数据是红外波段、公开发布图像经过伪彩色/上色处理（只有“先进红外探测系统”“首张全彩色图像”两处间接线索）",
+      "tally_a": {
+        "unverifiable": 1,
+        "irrelevant": 5
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "irrelevant": 3
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "8J7LYCDP",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "免费通行覆盖春节 清明节 劳动节 国庆节和元旦 一共五个节假日",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-060AAC6C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "8J7LYCDP",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "货车不在免费范围里",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-060AAC6C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 6,
+        "support": 2
+      },
+      "tally_b": {
+        "irrelevant": 5,
+        "support": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "6STX72XZ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "免费的是 7 座以下 含 7 座的载客车辆",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F79ACD0D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "6STX72XZ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "货车不免费",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F79ACD0D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "Z8WGTAKU",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "定义要求铯 133 原子处于无外场基态 跃迁频率定为 9192631770 赫兹",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-513819BB",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "Z8WGTAKU",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "长度的单位是米",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-513819BB",
+      "gap_a": "8 条候选全部围绕秒的定义与铯频率，没有任何一条提到长度单位或米",
+      "gap_b": "8 条候选都是“秒”的定义，没有任何一条涉及长度的单位（米）",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "QULXRH3Q",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "这一轮之后 中国的国家千克原器停止用于量值传递",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8B5185E5",
+      "gap_a": "没有任何条目陈述中国的国家千克原器在新定义生效后停止用于量值传递；材料只讲国际层面的定义变更与量值溯源改用共识值",
+      "gap_b": "没有一条候选条目提到“中国的国家千克原器”是否停止用于量值传递；最接近的第8条只讲中国启用千克量值溯源国际共识值",
+      "tally_a": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "QULXRH3Q",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "千克原来靠巴黎的一块铂铱合金 叫国际千克原器",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8B5185E5",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 5,
+        "support": 2,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 3,
+        "irrelevant": 4,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "P7ZYRMYY",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国居民消费价格同比下降百分之零点七",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-3C54B0E9",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "DP6NH7RH",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国居民消费价格同比上涨百分之零点七",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-807057A3",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "G7LTMMUS",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之零点四",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-989C94F8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "C4NUHRFH",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "一到十月份全国社会消费品零售总额同比增长百分之一",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-BD8D7D3D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "AJLTZG8E",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国装备制造业增加值增长百分之十七点六",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-658D6EC6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "contradict": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "contradict": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "TB5Z6MWL",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国规模以上工业增加值同比增长百分之四点八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5CB8B7A8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "JTXR699X",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国原煤产量三十八亿吨",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9759241E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 4,
+        "contradict": 4
+      },
+      "tally_b": {
+        "unverifiable": 2,
+        "contradict": 4,
+        "irrelevant": 2
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "YGZ42ATW",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "一到十月份全国城镇调查失业率平均值百分之五点二",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-125BEA40",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "support": 5,
+        "unverifiable": 2,
+        "irrelevant": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "45ZY78BL",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "十月份全国十六到二十四岁青年失业率是百分之十三点二",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-57FC5F69",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "contradict": 4,
+        "unverifiable": 2,
+        "irrelevant": 2
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "TD77USNA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "投入强度是百分之三点三八",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "材料给全国投入强度 2.80%、高技术制造业 3.38%；断言只说「投入强度是 3.38%」未点明主体，归到哪个口径两名标注者判读相反。",
+      "snapshot_id": "S-E2C241B3",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 7,
+        "irrelevant": 1
+      },
+      "tally_b": {
+        "support": 1,
+        "unverifiable": 6,
+        "irrelevant": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "TD77USNA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "这份是二〇二五年的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E2C241B3",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "PNU2VMAJ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "iPhone 十六 的最大亮度典型值是一千尼特",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E0AA5DC8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 2,
+        "support": 5,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "unverifiable": 3,
+        "support": 5
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "PNU2VMAJ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "面板是 OLED 全面屏",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E0AA5DC8",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "unverifiable": 1,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "support": 5,
+        "unverifiable": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "JU5H2JQ7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "iPhone 十六 的本地视频播放最长二十二小时",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0B774D23",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1,
+        "irrelevant": 6,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "support": 1,
+        "irrelevant": 5,
+        "unverifiable": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "JU5H2JQ7",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "机身是铝金属边框",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0B774D23",
+      "gap_a": "8 条候选全部围绕续航时长，没有一条提到 iPhone 16 的机身或边框材质",
+      "gap_b": "8 条候选都是续航/机型对比，没有任何一条涉及 iPhone 16 机身中框是否为铝金属",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "YLTHYYZW",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "锐龙九 9950X 的加速频率最高五点七吉赫兹",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-BA269DC6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "BZ42RSLA",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "锐龙九 9900X 的加速频率最高五点六吉赫兹",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D06F00EC",
+      "gap_a": "没有任何条目给出锐龙 9 9900X 的加速频率；5.6GHz 只出现在 7900X 的参数里，唯一的 9900X 文章未提频率",
+      "gap_b": "没有条目给出锐龙 9 9900X 的加速频率（唯一涉及 9900X 的第3条只谈 TDP 与架构）；5.6GHz 只出现在 7900X 与 9950X3D2 条目上",
+      "tally_a": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "BZ42RSLA",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "它和 9950X 是同一代的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D06F00EC",
+      "gap_a": "没有任何条目把 9900X 与 9950X 并列说明代际（同属 9000 系列）；材料里「Ryzen 9 9000 系列」只挂在 9950X3D 的参数上",
+      "gap_b": "没有任何条目同时覆盖 9900X 与 9950X 并说明二者同代；只有零散的“9000系列/Zen 5”属性",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 3,
+        "unverifiable": 5
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "U6N6GF49",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "Python 三点一四 在二〇二五年十月七日发布",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-F7E40D43",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "support": 4,
+        "irrelevant": 4
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "4UU54VS7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "神舟二十三号乘组中的三名航天员都将继续在轨驻留",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EF51D40C",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "4UU54VS7",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "二十四号的任务是轮换",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EF51D40C",
+      "gap_a": "8 条候选全是同一条新华社快讯，只讲二十三号乘组 1 名航天员继续驻留，没有任何关于二十四号任务内容的陈述",
+      "gap_b": "8 条候选都是同一则新华社快讯的转载，只讲二十三号乘组1名航天员继续驻留，没有一条提到神舟二十四号的任务",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    }
+  ]
+}

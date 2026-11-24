@@ -1,0 +1,775 @@
+{
+  "created_at": "2026-11-24T10:11:34.789Z",
+  "batch": "b5",
+  "rule": "两人都判材料不足→abstain；两人都不判不足且方向一致→true/false；其余→disputed 交审核",
+  "rows": [
+    {
+      "case_id": "7776HXH8",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "国内生产总值一季度同比增长百分之五点三二季度增长百分之五点四",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EC765944",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 1,
+        "contradict": 7
+      },
+      "tally_b": {
+        "irrelevant": 1,
+        "contradict": 7
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "7TCMDGSJ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国所有城市里空气质量达标的占百分之六十五点五",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "材料只给「达标城市 222 个」与「339 个地级及以上城市」两个数，没有直写 65.5%，也没有全国城市总数；断言说的是「全国所有城市」，分母口径不同，既不能支持也不能反驳。",
+      "snapshot_id": "S-B469246C",
+      "gap_a": null,
+      "gap_b": "断言要的是'达标城市占65.5%'这个比例；材料只给2024年'达标城市共222个'的个数，既没有比例，也没有在同一条目里给出2024年分母（339个地级及以上城市只出现在2021/2023年的条目中）",
+      "tally_a": {
+        "irrelevant": 2,
+        "support": 6
+      },
+      "tally_b": {
+        "irrelevant": 2,
+        "unverifiable": 6
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "7XR2S3ZZ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国工业增加值比上年增长百分之五点八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-7D2FC976",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "contradict": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "contradict": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "8LXU2CNJ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "二十四 G 那档的十三英寸 Air重量比十六 G 那档重了四十克",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "唯一的重量来源是商家参数页把官网 1.24kg 套到 24GB 档，属标称值；断言主张的是两档实测差值 40 克，材料既没给 16GB 档也没有实测，不能支持也不能反驳。",
+      "snapshot_id": "S-6DD4EFAA",
+      "gap_a": "需要13英寸M4 MacBook Air 24GB与16GB两档的官方或独立实测整机重量(克)",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 6,
+        "contradict": 1,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "8LXU2CNJ",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "精度到一克",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-6DD4EFAA",
+      "gap_a": "需要说话人所用厨房秤的分度值(如1g)或器具规格说明",
+      "gap_b": "断言要求确认那把秤的'精度到一克'，需要秤的型号、量程与分度值（或检定/校准信息）；快照9条全是笔记本参数与评测，没有任何称重器具或计量信息",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "DLTCMKP6",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国规模以上工业增加值比上年增长百分之五点八",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-7D2FC976",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 4,
+        "irrelevant": 3,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "GUHC3HJU",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国这个达标判定用的是 PM2.5 年均浓度限值是不超过三十五微克每立方米",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D920A19B",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "GUHC3HJU",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "也就是按十二个月的平均值去比",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "7 条候选明确写「按年均浓度评价」，与「按十二个月平均值去比」是同一口径的两种表述。",
+      "snapshot_id": "S-D920A19B",
+      "gap_a": "需要GB 3095-2012或生态环境部口径说明中关于'年平均浓度'统计方法的条文(如由各月或日均值合成年均值)",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "GUHC3HJU",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "这个判定方法公报里没写",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-D920A19B",
+      "gap_a": "需要2024年《中国生态环境状况公报》正文(或其关于空气质量达标判定方法的说明)",
+      "gap_b": "断言是对《公报》文本内容的判断（'没写'），需要公报正文（2024年生态环境状况公报或统计公报）核对；快照8条全是标准修订与限值新闻，没有公报正文",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "LR29XNXS",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "去年全国居民人均可支配收入的中位数是四万一千三百一十四元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-32C3457B",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "LYMMAUYT",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 26100",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-5B05D415",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "SWGRCAGM",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "我手上这台是十三英寸的 MacBook Air M4整机重量是一点二四千克",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E8DE80E0",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 1,
+        "irrelevant": 6
+      },
+      "tally_b": {
+        "support": 1,
+        "irrelevant": 6
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "TGRAMYUQ",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国教育支出是四万二千亿元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-E2D0963D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 2,
+        "support": 6
+      },
+      "tally_b": {
+        "support": 7,
+        "unverifiable": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "UZYMAD9S",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "二零二四年全国国内生产总值是一百三十四万九千零八十四亿元",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0AFDE535",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "UZYMAD9S",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "这三个占比加起来正好一百",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "材料给出三次产业增加值与 GDP 总数，三者占比之和为 100% 是可核的算术事实；标注者分歧只在「要不要做这一步加法」。",
+      "snapshot_id": "S-0AFDE535",
+      "gap_a": "需要2024年三次产业增加值占GDP比重(6.8%、36.5%、56.7%)",
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "UZYMAD9S",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "四季度是全年四个季度里最高的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-0AFDE535",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "tally_b": {
+        "unverifiable": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "WXUH9NCP",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "全国一般公共预算支出是二十八万四千六百一十二亿元折算成万亿是二十八点四六万亿元比上年增长三点六个百分点",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-CC2225F6",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "WXUH9NCP",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "增速不能当成余额的占比看",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-CC2225F6",
+      "gap_a": "需要能说明'增速(百分比)'与'占余额比重(占比)'口径区别的材料,如公报口径说明或统计口径解释",
+      "gap_b": "断言是口径提醒（增速不能当余额占比看），需要能说明两者口径不同的定义或说明性文字；材料只给数值与增速，没有这类表述",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "XRAAK9M8",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "长江流域的国家地表水考核断面水质优良的断面比例超过九成",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-037F7606",
+      "gap_a": "需要官方按流域单列的长江流域水质优良断面比例(2024年)",
+      "gap_b": "断言要长江流域'水质优良断面比例超过九成'的百分比；材料只给'长江流域水质为优'的定性档位与七大流域合计92.4%，没有长江流域的单独比例",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 4,
+        "irrelevant": 4
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "XRAAK9M8",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "公报只给了全国合计数没有按流域拆开",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "一份材料按流域拆分（七大流域 92.4%），另一份只给全国合计；断言「公报只给全国合计数」说的是某一份公报的覆盖范围，材料间口径不同，无法定对错。",
+      "snapshot_id": "S-037F7606",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "contradict": 3,
+        "irrelevant": 5
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "XRAAK9M8",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "这些比例都是按断面个数算的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-037F7606",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "Z76SC9AG",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "先说 Windows 十一的 24H2 这个版本内部版本号是 22631",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-C0CE4004",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 4,
+        "irrelevant": 4
+      },
+      "tally_b": {
+        "contradict": 4,
+        "unverifiable": 1,
+        "irrelevant": 3
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "XMMDYPS7",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "是 2021 年 12 月 25 日",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8231D26D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "tally_b": {
+        "support": 5,
+        "irrelevant": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "XMMDYPS7",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "原计划是 2021 年 12 月 18 日",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8231D26D",
+      "gap_a": "需要报道或官方说明中'原计划2021年12月18日发射、后推迟'的记载",
+      "gap_b": "断言给出原计划日期2021年12月18日及其后被推迟，需要发射计划/推迟通报（或写明原定日的报道）；8条材料只写实际发射与抵达，没有一条提原定日期",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "XMMDYPS7",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "从发射到抵达这个点整整用了一个月",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8231D26D",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "Y6SXNZ8D",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "登月的时间是 1969 年 7 月 16 日",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8AE8A876",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "irrelevant": 1,
+        "contradict": 6,
+        "unverifiable": 1
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "Y6SXNZ8D",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "十二分钟后进入地球轨道",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8AE8A876",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 5,
+        "support": 3
+      },
+      "tally_b": {
+        "irrelevant": 3,
+        "unverifiable": 2,
+        "support": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "Y6SXNZ8D",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "绕地球一圈半之后点火去月球",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-8AE8A876",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 5,
+        "support": 3
+      },
+      "tally_b": {
+        "irrelevant": 3,
+        "unverifiable": 2,
+        "support": 3
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "7CMKUU67",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "这是强制性国家标准不是推荐性的编号是 GB 5749-2022",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9746197E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "7CMKUU67",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "发它的是 2022 年第 3 号国家标准公告",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9746197E",
+      "gap_a": "需要国家标准化管理委员会'2022年第3号国家标准公告'的公告编号页或原文",
+      "gap_b": "断言要的是发布公告的文号（2022年第3号国家标准公告）；材料只出现公告标题'关于批准发布《生活饮用水卫生标准》等5项强制性国家标准的公告'，没有文号",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "7CMKUU67",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "发布和实施之间隔了一年多",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9746197E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 8
+      },
+      "tally_b": {
+        "support": 8
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "T2939CZT",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "它是推荐性国家标准编号是 GB/T 5749-2022",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9746197E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "contradict": 8
+      },
+      "tally_b": {
+        "contradict": 8
+      },
+      "verdict": "false"
+    },
+    {
+      "case_id": "T2939CZT",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "是 2022 年第 3 号公告发的",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-9746197E",
+      "gap_a": "需要'2022年第3号国家标准公告'的编号页或原文",
+      "gap_b": "断言要的是发布公告文号（2022年第3号）；材料只给公告标题与发布/实施日期，没有文号",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "T2939CZT",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "老版用了十七年",
+      "ruled_by": "adjudicator",
+      "ruling_basis": "材料同时有「时隔 15 年」（发布间隔）与「2006→2023」（年份差 17）两种计数基准；本条留待人工定基准，先不改金标。",
+      "snapshot_id": "S-9746197E",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 4,
+        "irrelevant": 3,
+        "contradict": 1
+      },
+      "tally_b": {
+        "support": 4,
+        "unverifiable": 3,
+        "contradict": 1
+      },
+      "verdict": "disputed"
+    },
+    {
+      "case_id": "RAAYGYQW",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "已经超过 66%",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EE70C5FD",
+      "gap_a": "需要2023年末(或2024年统计公报)全国常住人口城镇化率的数值(约66.16%)",
+      "gap_b": "断言要2023年末（或2024年）全国常住人口城镇化率的官方数字；快照里全国口径只有七普2020年的63.89%，其余都是区县/市级数据，没有任何66%以上的全国数字",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "unverifiable": 1
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RAAYGYQW",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "我说的是常住人口城镇化率",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EE70C5FD",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "support": 6,
+        "irrelevant": 2
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "RAAYGYQW",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "公报的分母是全国人口",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-EE70C5FD",
+      "gap_a": null,
+      "gap_b": null,
+      "tally_a": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "tally_b": {
+        "irrelevant": 7,
+        "support": 1
+      },
+      "verdict": "true"
+    },
+    {
+      "case_id": "RHCNNAPL",
+      "claim_id": "C1",
+      "origin": "gold_main",
+      "claim_text": "到 2024 年末全国人口是 140828 万人",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-08BB09F6",
+      "gap_a": "需要2024年末全国人口数(140828万人)及其来源(2024年国民经济和社会发展统计公报)",
+      "gap_b": "断言要2024年末全国人口140828万人；快照8条全部是第七次全国人口普查（2020年11月1日零时）的141178万人及其增长率/家庭户数据，没有任何2024年末的人口数",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RHCNNAPL",
+      "claim_id": "C2",
+      "origin": "consensus",
+      "claim_text": "普查的标准时点是 2020 年 11 月 1 日零时",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-08BB09F6",
+      "gap_a": "需要第七次全国人口普查公报中'普查标准时点为2020年11月1日零时'的原文",
+      "gap_b": "断言要七普'标准时点为2020年11月1日零时'的表述；8条材料都是人口总量、增长率与家庭户的转述，没有一条写普查标准时点",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    },
+    {
+      "case_id": "RHCNNAPL",
+      "claim_id": "C3",
+      "origin": "consensus",
+      "claim_text": "这个数包含港澳台",
+      "ruled_by": "auto",
+      "ruling_basis": null,
+      "snapshot_id": "S-08BB09F6",
+      "gap_a": "需要1443497378人这一总数口径的原始说明(即包含港澳台居民的口径定义)",
+      "gap_b": "断言指1443497378这个总人口数并称其含港澳台；材料只给141178万（并明确不含港澳台），没有1443497378，也没有说明总人口数与港澳台关系的表述",
+      "tally_a": {
+        "irrelevant": 8
+      },
+      "tally_b": {
+        "unverifiable": 8
+      },
+      "verdict": "abstain"
+    }
+  ]
+}

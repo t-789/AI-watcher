@@ -1,0 +1,321 @@
+{
+  "snapshot_id": "S-C0CE4004",
+  "query_id": "b5-dev/Q-41",
+  "provider": "bocha",
+  "query": "Windows 11 24H2 内部版本号 是多少 OS build",
+  "clean_query": "Windows 11 24H2 内部版本号 是多少 OS build",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:53:33Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://win11.ithome.com/archiver/749/752.htm",
+      "title": "非“Windows 12”,微软明确今年更新叫“Windows 11 Version 24H2”",
+      "snippet": "故渊\n发表于\n2024/2/9\n9:19:29\n非“Windows\n12”,微软明确今年更新叫“Windows\n11\nVersion\n24H2”\nIT之家\n2\n月\n9\n日消息,微软今天发布的\nWind",
+      "summary": "故渊\n发表于\n2024/2/9\n9:19:29\n非“Windows\n12”,微软明确今年更新叫“Windows\n11\nVersion\n24H2”\nIT之家\n2\n月\n9\n日消息,微软今天发布的\nWindows\n11\nBuild\n26052\n预览版日志中,明确表示今年秋季发布的\nWindows\n系统为“Windows\n11\nVersion\n24H2”,而非此前猜测的“Windows\n12”。IT之家翻译微软更新日志内容如下:自今天发布的\nWindows\n11\nBuild\n26xxx\n预览版开始,Canary\n和\nDev\n频道的\nWindows\nInsider\n项目成员打开设置->\n系统->\n关于,可以看到版本号已升至\nVersion\n24H2。这表示\n2024\n年的年度功能更新叫作\nWindows\n11\nVersion\n24H2。如前所述,Windows\n11\n将在下半年发布年度功能更新。此前有用户猜测,今年发布的\nWindows\n11\n新版本将迈入锗(Germanium)时代,会整合诸多\nAI\n功能,并以“Windows\n12”形式发布。不过,微软现已证实,情况并非如此。",
+      "date_published": null,
+      "site_name": "IT之家"
+    },
+    {
+      "index": 2,
+      "url": "https://www.donews.com/news/detail/4/4008452.html",
+      "title": "非“Windows 12”,微软明确今年更新叫“Windows 11 Version 24H2”- DoNews",
+      "snippet": "预览版日志中,明确表示今年秋季发布的 Windows 系统为“ Windows 11 Version 24H2 ”,而非此前猜测的“Windows 12”。 IT之家翻译微软更新日志内容如下: 自今天",
+      "summary": "预览版日志中,明确表示今年秋季发布的 Windows 系统为“ Windows 11 Version 24H2 ”,而非此前猜测的“Windows 12”。 IT之家翻译微软更新日志内容如下: 自今天发布的 Windows 11 Build 26xxx 预览版开始,Canary 和Dev 频道的 Windows Insider 项目成员打开设置-> 系统-> 关于,可以看到版本号已升至 Version 24H2。 这表示 2024 年的年度功能更新叫作 Windows 11 Version 24H2。如前所述,Windows 11 将在下半年发布年度功能更新。 此前有用户猜测,今年发布的 Windows 11 新版本将迈入锗(Germanium)时代,会整合诸多 AI 功能,并以“Windows 12”形式发布。不过,微软现已证实,情况并非如此。 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对其真实性负责。如涉及作品内容、版权和其它问题,请联系IT之家通知我方删除,我方将在收到通知后第一时间删除内容!本文只提供参考并不构成任何投资及应用建议。本站拥有对此声明的最终解释权。",
+      "date_published": "2024-02-09T09:19:29+08:00",
+      "site_name": "DoNews"
+    },
+    {
+      "index": 3,
+      "url": "https://m.bilibili.com/video/BV1x2421c7oS/",
+      "title": "非“Windows 12”!微软明确:今年更新叫“Windows 11 Version 24H2”!_哔哩哔哩_bilibili",
+      "snippet": "今日,微软在最新发布的Windows 11 Build 26052预览版更新日志中,明确表示今年秋季发布的Windows系统为“Windows 11 Version 24H2”,而非此前猜测的“Win",
+      "summary": "今日,微软在最新发布的Windows 11 Build 26052预览版更新日志中,明确表示今年秋季发布的Windows系统为“Windows 11 Version 24H2”,而非此前猜测的“Windows 12”。我们翻译微软更新日志内容如下:自今天发布的Windows 11 Build 26xxx预览版开始,Canary和Dev频道的Windows Insider项目成员打开设置→系统→关于,可以看到版本号已升至Version 24H2。这表示2024年的年度功能更新叫作Windows 11 Version 24H2。如前所述,Windows 11将在下半年发布年度功能更新。此前有用户猜测,今年发布的Windows 11新版本将迈入锗(Germanium)时代,会整合诸多AI功能,并以“Windows 12”形式发布。只不过,微软现已证实,情况并非如此。",
+      "date_published": "2024-02-09T16:08:32+08:00",
+      "site_name": "哔哩哔哩"
+    },
+    {
+      "index": 4,
+      "url": "https://www.bilibili.com/read/cv33614460",
+      "title": "Windows11 24H2 RTM 发布 - 哔哩哔哩",
+      "snippet": "今天,微软在 Dev 和Canary 频道发布了 Windows 11 24H2 Build 26100.1 版本,具体版本号为 10.0.26100.1。 与上周相同,这个版本没有水印,也没有时间限",
+      "summary": "今天,微软在 Dev 和Canary 频道发布了 Windows 11 24H2 Build 26100.1 版本,具体版本号为 10.0.26100.1。 与上周相同,这个版本没有水印,也没有时间限制。该版本是在 2024 年3月31 日创建的。同时,SDK 等也以 ISO 形式提供。 有消息称,Windows 11 Build 26090",
+      "date_published": "2024-04-06T02:51:00+08:00",
+      "site_name": "哔哩哔哩"
+    },
+    {
+      "index": 5,
+      "url": "https://uupdump.net/known.php?q=category:w11-22h2",
+      "title": "category:w11-22h2 - 浏览已知内部版本 - UUP dump",
+      "snippet": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, versi",
+      "summary": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, version 22H2 (22621.4890) amd64 x64 2025-02-12 02:00:42 CST Windows 11, version 22H2 (22621.4890) arm64",
+      "date_published": "2025-02-12T14:29:58+08:00",
+      "site_name": "uupdump.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.jb51.net/os/win11/list1041_32.html",
+      "title": "windows11_Windows系列_操作系统 - 脚本之家",
+      "snippet": "今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,属于 23H2 的早期版本(系统内仍显示 22H2),下文为大家带来了详细介绍,",
+      "summary": "今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,属于 23H2 的早期版本(系统内仍显示 22H2),下文为大家带来了详细介绍,一起看看吧... 22-05-26",
+      "date_published": "2022-05-25T04:23:43+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 7,
+      "url": "https://pureinfotech.com/tag/windows-11",
+      "title": "Windows 11 Tutorials, News, and Updates - Pureinfotech",
+      "snippet": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on ",
+      "summary": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on October 5, 2021. This new version is based on Windows 10 and introduces the biggest changes over a decade. The original release of Windows 11 was known as version 21H2, and since then, it has had four major updates, including version 22H2, rolled out in 2022. Version 23H2 was rolled out in 2023, and version 24H2, which released in October 2024. 2024. This section will contain all Windows 11-related articles, including news, tutorials, editorials, and reviews. Windows 11 version history  Windows 11 24H2 Windows 11 23H2 Windows 11 22H2 Windows 11 details OS: Windows 11 Official name: Windows 11 Current version: 24H2 Build: 26100 Release date: End of support for consumers: October 13, 2026 End ",
+      "date_published": "2024-10-01T17:45:52+08:00",
+      "site_name": "pureinfotech.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/os/win11/829598.html",
+      "title": "Win11 2023全新版本Insider Preview 25126.1000预览版推送(附更新修复汇总)_windows11_Windows系列_操作系统_脚本之家",
+      "snippet": "发布时间:2022-05-26 08:05:07 作者:佚名 我要评论 今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,",
+      "summary": "发布时间:2022-05-26 08:05:07 作者:佚名 我要评论 今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,属于 23H2 的早期版本(系统内仍显示 22H2),下文为大家带来了详细介绍,一起看看吧 5 月26 日消息,微软公司面向 Windows 11 预览体验成员发布了最新的 Windows 11 Insider Preview Build 25126.1000 版本。在新的版本中,微软针对账户设置页面进行了新的改进与其他众多功能的修复。 现在我们已经发现Windows 11 22621 是22H2(太阳谷 2)的最终版本,我们现在可以舒适地使用 Windows 11 25126.1000,更准确地说是 10.0.25126.1000 rs_prerelease(创建于 05/21)开发频道继续。 以下是完整更新内容: TL;博士 从这个版本开始,我们开始在 Dev Channel 中向 Insiders 推出新的帐户设置页面改进。 此版本包含一组很好的修复程序,其中包括对导致一些内部人员在尝试更新到最新的 Dev Channel 版本时遇到回滚的问题的修复。 您是否错过了昨天以控制器栏为特色的网络直播?点播在这里观看! 本周是我们一年一度的 Build 开发者大会。 内部版本 25126 中的新增功能 帐户设置页面改进 10 月,我们在“设置”>“帐户”中引入了订阅管理,使您能够在 Windows 11 中查看您的 Microsoft 365 订阅。通过此版本,我们让您可以更轻松地查看所有受支持的 Office 永久产品,例如Office 2021或Office 2019在Settings > Accounts中与您的帐户相关联。 所有受支持的 Microsoft 365 Of",
+      "date_published": "2022-05-26T08:05:07+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7420658043181924899/",
+      "title": "使用鸡和马进行免费升级!-今日头条",
+      "snippet": "Windows 11 24H2的OEM版已经泄露,内部版本号已敲定为26100.1742,这个版本已经属于RTM版,但是由于中文版的仅有「家庭中文版」的泄露出来了,很多小伙伴等不及了,想要安装专业版、",
+      "summary": "Windows 11 24H2的OEM版已经泄露,内部版本号已敲定为26100.1742,这个版本已经属于RTM版,但是由于中文版的仅有「家庭中文版」的泄露出来了,很多小伙伴等不及了,想要安装专业版、企业版等功能较多的版本。",
+      "date_published": "2024-10-01T12:31:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://bbs.pcbeta.com/viewthread-2016759-1-1.html",
+      "title": "Windows 11 版本 24H2 官方 ESD，Build 26100.1742",
+      "snippet": "本帖最后由 正义羊 于 2024-10-5 15:33 编辑 \n感谢 diy371 在 MDL 论坛的分享。这次发布的是 Windows 11 版本 24H2 的官方 ESD,内部版本为 Build ",
+      "summary": "本帖最后由 正义羊 于 2024-10-5 15:33 编辑 \n感谢 diy371 在 MDL 论坛的分享。这次发布的是 Windows 11 版本 24H2 的官方 ESD,内部版本为 Build 26100.1742,包括消费者和商业版本。 使用转换工具,可使用 dism++ 或  esd-decrypter-wimlib v65  转换,即可将 ESD 转换为 ISO。分流下载看点评,以及 16、18、21 和 31 楼。\n客户端商业批量 ISO SKU 版本列表:\n Windows 11 教育版\n Windows 11 企业版\n Windows 11 专业版\n 客户端消费者零售 ISO SKU 版本列表:\n Windows 11 家庭版\n Windows 11 家庭单语言版\n Windows 11 教育版\n Windows 11 专业版\n简体中文,家庭中文版:\nhttp://dl.delivery.mp.microsoft.com/filestreamingservice/files/0ca65d03-f596-4e1c-945a-54d02e73956c/26100.1742.240909-0928.ge_release_svc_refresh_CLIENTCHINA_RET_x64FRE_zh-cn.esd\n简体中文,消费者版。其中 A64=ARM64:\nhttp://dl.delivery.mp.microsoft.com/filestreamingservice/files/748b5cb2-e056-40a1-985b-3b5b116c6fe7/26100.1742.240909-0928.ge_release_svc_refresh_CLIENTCONSUMER_RET_x64FRE_zh-cn.esd\nhttp://dl.delivery.mp.mic",
+      "date_published": "2024-10-02T06:39:00+08:00",
+      "site_name": "PCEBTA社区"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cenxi.cn/article/article_17630.html",
+      "title": "年度大版本来了:Win11 24H2正式版即将推送!-岑溪生活",
+      "snippet": "手机版 微信公众号 同城小程序 房产小程序 商城小程序 招聘小程序 相亲小程序 一年一度的Win11大版本更新, 「24H2」 在正式公开推出之前,微软已向OEM(原始设备制造商)发布了 Window",
+      "summary": "手机版 微信公众号 同城小程序 房产小程序 商城小程序 招聘小程序 相亲小程序 一年一度的Win11大版本更新, 「24H2」 在正式公开推出之前,微软已向OEM(原始设备制造商)发布了 Windows 11 24H2(内部版本 26100.1742 ),这标志着公开推出之前的关键一步,正式版的版本号也正式敲定。 Windows 11 (IoT) Enterprise LTSC 2024 、Windows Server 2025等也一并发出, OEM镜像 已经泄露的 官方下载链接总共有18个版本,但是主要以英文版为主。Windows 11中文版的镜像暂时只有 「家庭中文版 」 。 这些版本已经是RTM版,只是微软尚未公开官宣发布, 平时喜欢安装家庭版的小伙伴可以 正式安装啦。 如果想要 安装专业版/企业版的,可以使用英文版的镜像安装后,在设置中在线安装语言包 。 不过 距离正式发布jDmVBnx2c4qtlyLUwz3TiH5G8WkO6Ii16HtjGIZk1oynjcYHRGCkN0CftFdACShAKBgGQ %3 d %3 d Windows 11 Consumer Edition 24H2 English (消费者版/英文) https ://oemsoc.download.prss.microsoft.com/dbazure/X23-81971_26100.1bU %2 b3kEmT %2 bE9SkXNsqBbZjuWEAoqN8lr0n7fUrHsTjcLHgFf %2 bDCzVXj0kg %3 d %3 d Windows 11 Consumer Edition 24H2 English ARM64(消费者版/英文-ARM架构) https ://oemsoc.download.prss.microsoft.com/dbazure/X23-81一个网盘",
+      "date_published": "2024-09-29T08:07:26+08:00",
+      "site_name": "岑溪生活网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7135636810092249641/",
+      "title": "消息称Windows 11 22H2正式版本号为Build 22621.382-今日头条",
+      "snippet": "援引德媒 Deskmodder 报道,Windows 11 22H2 功能更新将于 9/10 月发布,而正式版本号为 Build 22621.3",
+      "summary": "援引德媒 Deskmodder 报道,Windows 11 22H2 功能更新将于 9/10 月发布,而正式版本号为 Build 22621.3",
+      "date_published": "2022-08-25T10:35:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/849106263_121798711",
+      "title": "微软发布Windows 11累积更新,修复安全漏洞并提升用户体验_操作系统_Update_剪贴板",
+      "snippet": "此次更新分别推出了为Windows 11 24H2版本的KB5050009和23H2版本的KB5050021。更新后,24H2版本的系统版本号提升到了Build 26100.2605,而23H2则更新",
+      "summary": "此次更新分别推出了为Windows 11 24H2版本的KB5050009和23H2版本的KB5050021。更新后,24H2版本的系统版本号提升到了Build 26100.2605,而23H2则更新至Build 226x1.4602。许多用户对这种版本号的提升表示了浓厚的兴趣,因为它预示着更多的新功能和性能优化。",
+      "date_published": "2025-01-15T07:24:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ghxi.com/win1123h2.html",
+      "title": "Windows11 23H2正式版 v22631.4037 - 果核剥壳",
+      "snippet": "Windows 11是由微软公司(Microsoft)开发的操作系统,应用于计算机和平板电脑等设备。于2021年6月24日发布 ,2021年10月5日发行 。Windows 11提供了许多创新功能,旨",
+      "summary": "Windows 11是由微软公司(Microsoft)开发的操作系统,应用于计算机和平板电脑等设备。于2021年6月24日发布 ,2021年10月5日发行 。Windows 11提供了许多创新功能,旨在支持当前的混合工作环境,侧重于在灵活多变的全新体验中提高最终用户的工作效率。Windows 11 23H2官方正式版首个初始版的微软原版ISO镜像于2023年10月推出,系统版本为23H2,OS内部版本为22631。 软件截图 特点描述 [Windows 11 NI-23H2]22631.4037 原版集成映像 2024年8月第1次更新 by ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版 企业版多会话、IoT 企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO) - 这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布 - 没有添加任何三方数据,母盘选用的NI-23H2 (22631.2428) 官方ISO镜像制作 - 使用工具只有DISM,没有删减任何内容,完全原版。系统镜像ESD格式生成ISO 集成功能: .net framework 3.5 集成补丁: KB5027397(23H2 启用包)(10月27日) KB5043076(24年9月累积更新 22631.4169)(9月11日) KB5042099(24年8月.net 累积更新)(8月14日) 原版 ISO 内置的密钥无改动,有数字权利的安装之后记得改成公共密钥(\\sources\\product.ini) 关于品牌机,为了跳过读取板载随机附送操作系统版本从而没有版本选择,已在 sources 目录内添加 ei.cfg 文件,比如机器",
+      "date_published": "2024-09-12T15:19:00+08:00",
+      "site_name": "www.ghxi.com"
+    },
+    {
+      "index": 15,
+      "url": "http://www.kaixinit.com/news/8644.html",
+      "title": "Windows 11 23H2 最终正式发布的版本号已经确定  开心电脑网",
+      "snippet": "微软已经向原始设备制造商(OEM)发布了 Windows 11 版本23H2的正式版本(当地时间 2023 年10 月23 日)。 Windows 11 23H2 最终的正式版版本号:10.0.226",
+      "summary": "微软已经向原始设备制造商(OEM)发布了 Windows 11 版本23H2的正式版本(当地时间 2023 年10 月23 日)。 Windows 11 23H2 最终的正式版版本号:10.0.22631.2428.ni_release_svc_prod1.230929-1800 下面是关于 23H2 的一些资源,有时间限制,请尽快下载... 可能需要自行修改后缀名。 23H2 企业版 + IoT 企业版 x64 英文版镜像 23H2 企业版 + IoT 企业版 ARM64 英文版镜像 23H2 功能启用包(包含 22621.2428 补丁) 22H2+23H2 SDK 22H2+23H2 Hardware Lab Kit(HLK) 22H2+23H2 驱动程序工具包(WDK) 原创文章,作者:开心电脑网,如若转载,请注明出处。",
+      "date_published": "2023-10-24T13:24:38+08:00",
+      "site_name": "www.kaixinit.com"
+    },
+    {
+      "index": 16,
+      "url": "https://www.ghxi.com/win11xl.html",
+      "title": "Windows11 v22538.1000 Dev 预览版 原版打包镜像 - 果核剥壳",
+      "snippet": "微软说的Windows10是最后一个版本,然而Win11泄露镜像已经来了,大圆角设计,支持Windows X上的新特性。科技以换壳为本。 系统版本及命名简称22H2,OS内部版22538,本页来自官方",
+      "summary": "微软说的Windows10是最后一个版本,然而Win11泄露镜像已经来了,大圆角设计,支持Windows X上的新特性。科技以换壳为本。 系统版本及命名简称22H2,OS内部版22538,本页来自官方版本,原版ISO镜像打包合集,原滋原味,无任何修改。最新官方预览版于2022年01月推送发布。 版本信息 2022年1月19号DEV渠道 Windows 11 预览版 22H2 Build 22538 更新日志 Windows 11 Insider Preview 22538.1000 (rs_prerelease) (10.0.22538.1000) 2021年12月01号Windows预览体验计划Dev渠道Windows 11 预览版更新发布 Windows 11 Insider Preview 22509.1000 (rs_prerelease) (10.0.22509.1000) 2021年11月03号Windows预览体验计划Dev渠道Windows 11 预览版更新发布 Windows 11 Insider Preview 22494.1000 (rs_prerelease) (10.0.22489.1000) 2021年10月27号Windows预览体验计划Dev渠道Windows 11 预览版更新发布 Windows 11 Insider Preview 22489.1000 (rs_prerelease) (10.0.22489.1000) 2021年10月20号Windows预览体验计划Dev渠道Windows 11 预览版更新发布 Windows 11 Insider Preview 22483.1000 (rs_prerelease) (10.0.22483.1000) 2021年10月14号Windows预览体验计划Dev渠道Windows 11 预览",
+      "date_published": "2022-01-21T11:30:00+08:00",
+      "site_name": "www.ghxi.com"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://win11.ithome.com/archiver/749/752.htm",
+      "title": "非“Windows 12”,微软明确今年更新叫“Windows 11 Version 24H2”",
+      "snippet": "故渊 发表于 2024/2/9 9:19:29 非“Windows 12”,微软明确今年更新叫“Windows 11 Version 24H2” IT之家 2 月 9 日消息,微软今天发布的 Windows 11 Build 26052 预览版日志中,明确表示今年秋季发布的 Windows 系统为“Windows 11 Version 24H2”,而非此前猜测的“Windows 12”。IT之家翻译微软更新日志内容如下:自今天发布的 Windows 11 Build 26xxx 预览版开始,Canary 和 Dev 频道的 Windows Insider 项目成员打开设置-> 系统-> 关于,可以看到版本号已升至 Version 24H2。这表示 2024 年的年度功能更新叫作 Windows 11 Version 24H2。如前所述,Windows 11 将在下半年发布年度功能更新。此前有用户猜测,今年发布的 Windows 11 新版本将迈入锗(Germanium)时代,会整合诸多 AI 功能,并以“Windows 12”形式发布。不过,微软现已证实,情况并非如此。",
+      "summary": null,
+      "date": null,
+      "site": "ithome.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.donews.com/news/detail/4/4008452.html",
+      "title": "非“Windows 12”,微软明确今年更新叫“Windows 11 Version 24H2”- DoNews",
+      "snippet": "预览版日志中,明确表示今年秋季发布的 Windows 系统为“ Windows 11 Version 24H2 ”,而非此前猜测的“Windows 12”。 IT之家翻译微软更新日志内容如下: 自今天发布的 Windows 11 Build 26xxx 预览版开始,Canary 和Dev 频道的 Windows Insider 项目成员打开设置-> 系统-> 关于,可以看到版本号已升至 Version 24H2。 这表示 2024 年的年度功能更新叫作 Windows 11 Version 24H2。如前所述,Windows 11 将在下半年发布年度功能更新。 此前有用户猜测,今年发布的 Windows 11 新版本将迈入锗(Germanium)时代,会整合诸多 AI 功能,并以“Windows 12”形式发布。不过,微软现已证实,情况并非如此。 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对其真实性负责。如涉及作品内容、版权和其它问题,请联系IT之家通知我方删除,我方将在收到通知后第一时间删除内容!本文只提供参考并不构成任何投资及应用建议。本站拥有对此声明的最终解释权。",
+      "summary": null,
+      "date": "2024-02-09",
+      "site": "donews.com"
+    },
+    {
+      "index": 3,
+      "url": "https://m.bilibili.com/video/BV1x2421c7oS/",
+      "title": "非“Windows 12”!微软明确:今年更新叫“Windows 11 Version 24H2”!_哔哩哔哩_bilibili",
+      "snippet": "今日,微软在最新发布的Windows 11 Build 26052预览版更新日志中,明确表示今年秋季发布的Windows系统为“Windows 11 Version 24H2”,而非此前猜测的“Windows 12”。我们翻译微软更新日志内容如下:自今天发布的Windows 11 Build 26xxx预览版开始,Canary和Dev频道的Windows Insider项目成员打开设置→系统→关于,可以看到版本号已升至Version 24H2。这表示2024年的年度功能更新叫作Windows 11 Version 24H2。如前所述,Windows 11将在下半年发布年度功能更新。此前有用户猜测,今年发布的Windows 11新版本将迈入锗(Germanium)时代,会整合诸多AI功能,并以“Windows 12”形式发布。只不过,微软现已证实,情况并非如此。",
+      "summary": null,
+      "date": "2024-02-09",
+      "site": "bilibili.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.bilibili.com/read/cv33614460",
+      "title": "Windows11 24H2 RTM 发布 - 哔哩哔哩",
+      "snippet": "今天,微软在 Dev 和Canary 频道发布了 Windows 11 24H2 Build 26100.1 版本,具体版本号为 10.0.26100.1。 与上周相同,这个版本没有水印,也没有时间限制。该版本是在 2024 年3月31 日创建的。同时,SDK 等也以 ISO 形式提供。 有消息称,Windows 11 Build 26090",
+      "summary": null,
+      "date": "2024-04-06",
+      "site": "bilibili.com"
+    },
+    {
+      "index": 5,
+      "url": "https://uupdump.net/known.php?q=category:w11-22h2",
+      "title": "category:w11-22h2 - 浏览已知内部版本 - UUP dump",
+      "snippet": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, version 22H2 (22621.4890) amd64 x64 2025-02-12 02:00:42 CST Windows 11, version 22H2 (22621.4890) arm64",
+      "summary": null,
+      "date": "2025-02-12",
+      "site": "uupdump.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.jb51.net/os/win11/list1041_32.html",
+      "title": "windows11_Windows系列_操作系统 - 脚本之家",
+      "snippet": "今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,属于 23H2 的早期版本(系统内仍显示 22H2),下文为大家带来了详细介绍,一起看看吧... 22-05-26",
+      "summary": null,
+      "date": "2022-05-25",
+      "site": "jb51.net"
+    },
+    {
+      "index": 7,
+      "url": "https://pureinfotech.com/tag/windows-11",
+      "title": "Windows 11 Tutorials, News, and Updates - Pureinfotech",
+      "snippet": "Windows 11 is the desktop version of Microsoft’s operating system, which was originally released on October 5, 2021. This new version is based on Windows 10 and introduces the biggest changes over a decade. The original release of Windows 11 was known as version 21H2, and since then, it has had four major updates, including version 22H2, rolled out in 2022. Version 23H2 was rolled out in 2023, and version 24H2, which released in October 2024. 2024. This section will contain all Windows 11-related articles, including news, tutorials, editorials, and reviews. Windows 11 version history Windows 1",
+      "summary": null,
+      "date": "2024-10-01",
+      "site": "pureinfotech.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/os/win11/829598.html",
+      "title": "Win11 2023全新版本Insider Preview 25126.1000预览版推送(附更新修复汇总)_windows11_Windows系列_操作系统_脚本之家",
+      "snippet": "发布时间:2022-05-26 08:05:07 作者:佚名 我要评论 今日凌晨,微软向 Dev 通道的测试人员推送了 Windows 11 新预览版,系统版本号升至 Build 25126,属于 23H2 的早期版本(系统内仍显示 22H2),下文为大家带来了详细介绍,一起看看吧 5 月26 日消息,微软公司面向 Windows 11 预览体验成员发布了最新的 Windows 11 Insider Preview Build 25126.1000 版本。在新的版本中,微软针对账户设置页面进行了新的改进与其他众多功能的修复。 现在我们已经发现Windows 11 22621 是22H2(太阳谷 2)的最终版本,我们现在可以舒适地使用 Windows 11 25126.1000,更准确地说是 10.0.25126.1000 rs_prerelease(创建于 05/21)开发频道继续。 以下是完整更新内容: TL;博士 从这个版本开始,我们开始在 Dev Channel 中向 Insiders 推出新的帐户设置页面改进。 此版本包含一组很好的修复程序,其中包括对导致一些内部人员在尝试更新到最新的 Dev Channel 版本时遇到回滚的问题的修复。 您是否错过了昨天以控制器栏为特色的网络直播?点播在这里观看! 本周是我们一年一度的 Build 开发者大会。 内部版本 2512",
+      "summary": null,
+      "date": "2022-05-26",
+      "site": "jb51.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7420658043181924899/",
+      "title": "使用鸡和马进行免费升级!-今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://bbs.pcbeta.com/viewthread-2016759-1-1.html",
+      "title": "Windows 11 版本 24H2 官方 ESD，Build 26100.1742",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cenxi.cn/article/article_17630.html",
+      "title": "年度大版本来了:Win11 24H2正式版即将推送!-岑溪生活",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7135636810092249641/",
+      "title": "消息称Windows 11 22H2正式版本号为Build 22621.382-今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/849106263_121798711",
+      "title": "微软发布Windows 11累积更新,修复安全漏洞并提升用户体验_操作系统_Update_剪贴板",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ghxi.com/win1123h2.html",
+      "title": "Windows11 23H2正式版 v22631.4037 - 果核剥壳",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "http://www.kaixinit.com/news/8644.html",
+      "title": "Windows 11 23H2 最终正式发布的版本号已经确定  开心电脑网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.ghxi.com/win11xl.html",
+      "title": "Windows11 v22538.1000 Dev 预览版 原版打包镜像 - 果核剥壳",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "56fc13b7bdbb05b912ea0d16b82eaec27e63d76a0f50b2b2414e7b6d8f457ecf",
+    "candidates": "e2122c22eecf01077e6ed12c390e4a4e86312d63dd56675e70cd531b3bc29433",
+    "file": "abe8b227d553a8048d70d6fbfde7867f389172c23702058186188627071be25d"
+  }
+}

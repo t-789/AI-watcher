@@ -1,0 +1,317 @@
+{
+  "snapshot_id": "S-DAEF872B",
+  "query_id": "b3-dev/Q-05",
+  "provider": "bocha",
+  "query": "Apple M4 CPU 十核 性能核 能效核 GPU 神经网络引擎算力",
+  "clean_query": "Apple M4 CPU 十核 性能核 能效核 GPU 神经网络引擎算力",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T08:12:10Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.hangyan.co/charts/3412522349516293975",
+      "title": "M系列芯片性能对比 - 行业研究数据 - 小牛行研",
+      "snippet": "M4 芯片在 CPU、NPU 核心上有明显升级,更加适配 AI 需求。新款 M4 芯片包含一个最多达到 10 核心的 CPU,其中包括最多 4 个性能核心和 6 个能效核心,相比前代搭载在 iPad ",
+      "summary": "M4 芯片在 CPU、NPU 核心上有明显升级,更加适配 AI 需求。新款 M4 芯片包含一个最多达到 10 核心的 CPU,其中包括最多 4 个性能核心和 6 个能效核心,相比前代搭载在 iPad Pro上的 M2 芯片,M4 芯片的全新中央处理器性能提升最高达 1.5 倍。M4 芯片内置的极高速 NPU神经网络引擎,更加适配市场主流的 AI 模型,是Apple 迄今为止最强大的神经网络引擎,运算速度最高可达每秒 38 万亿次。",
+      "date_published": "2024-07-15T01:42:51+08:00",
+      "site_name": "小牛行研"
+    },
+    {
+      "index": 2,
+      "url": "https://xueqiu.com/6216978748/289116709/325298147",
+      "title": "来自雪球",
+      "snippet": "$苹果(AAPL)$  的M4 NPU算力38.4TFlops 很强啊,直觉上应该超越了pc的 CPU。\nM4芯片有28B晶体管数量,10核CPU+10核GPU,CPU 4大核+6小核,CPU性能比M",
+      "summary": "$苹果(AAPL)$  的M4 NPU算力38.4TFlops 很强啊,直觉上应该超越了pc的 CPU。\nM4芯片有28B晶体管数量,10核CPU+10核GPU,CPU 4大核+6小核,CPU性能比M2提升50%,NPU算力38TFlops,对比某CPU功耗仅1/4。\n$联想集团(00992)$",
+      "date_published": "2024-05-08T17:29:00+08:00",
+      "site_name": "雪球"
+    },
+    {
+      "index": 3,
+      "url": "https://www.kejixun.com/article/684693.html",
+      "title": "苹果M4芯片相当于什么显卡?M4芯片性能解析 科技讯",
+      "snippet": "此外,M4芯片还加强了神经网络引擎,算力高达38TOPS(每秒万亿次操作),使得苹果设备能够更好地支持AI运算。 2. 异构计算与AI性能 除了GPU性能外,M4芯片还通过异构计算架构实现了CPU、G",
+      "summary": "此外,M4芯片还加强了神经网络引擎,算力高达38TOPS(每秒万亿次操作),使得苹果设备能够更好地支持AI运算。 2. 异构计算与AI性能 除了GPU性能外,M4芯片还通过异构计算架构实现了CPU、GPU和NPU三个模块的共同参与AI模型的计算。这种架构使得M4芯片在处理AI任务时能够更高效地分配计算资源,从而提升整体性能。 在实际应用中,M4芯片的AI性能表现尤为突出。例如,在Final",
+      "date_published": "2024-10-08T17:56:00+08:00",
+      "site_name": "www.kejixun.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.douyin.com/share/note/7375180031372381440",
+      "title": "苹果近三代M芯片对比",
+      "snippet": "苹果近三代M芯片对比 。 ● 晶体管汁数和性能増益\nM4芯片有280亿晶体管,两年内增长40%! \n● CPU性能\nM4 CPU比M2快50%,单核更高18%,多核性能更好21%。\n● GPU &媒",
+      "summary": "苹果近三代M芯片对比 。 ● 晶体管汁数和性能増益\nM4芯片有280亿晶体管,两年内增长40%! \n● CPU性能\nM4 CPU比M2快50%,单核更高18%,多核性能更好21%。\n● GPU &媒体引擎\nM4 GPU比M2快4倍,比M3快2倍。它支持硬件加速H。\n264,HEVC,ProRes,和8K视频。 \n● 神経引擎\nM4的神经引擎处理38万亿操作/秒,超过M3的两倍,几乎是M2的三倍。 \n● External Display Support\n目前,M4 iPad Pro 支持一个外部显示器。 \nCr.aaplblog",
+      "date_published": "2024-06-01T07:05:00+08:00",
+      "site_name": "抖音"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Apple-M4-10-cores-Processor-Benchmarks-and-Specs.835975.0.html",
+      "title": "Apple M4 (10 cores) Processor - Benchmarks and Specs - Notebookcheck Tech",
+      "snippet": "Apple\nM4\n10-CoreThe\n10-core\nApple\nM4\nis\nan\nimpressively\nfast\nARM\narchitecture\nprocessor\n(SoC)\nsporti",
+      "summary": "Apple\nM4\n10-CoreThe\n10-core\nApple\nM4\nis\nan\nimpressively\nfast\nARM\narchitecture\nprocessor\n(SoC)\nsporting\n4\nperformance\nand\n6\nefficient\nCPU\ncores\nalong\nwith\na\n16-core\nneural\nengine\nand\na\n10-core\nGPU\nwith\nhardware\nRT\nsupport\nand\nother\nmodern\nfeatures.\nOn-package\n7500\nMT/s\nLPDDR5x\nRAM,\nUSB\n4\nsupport\nand\nThunderbolt\n4\nsupport\nare\nonboard\nas\nwell,\nas\nare\nWi-Fi\n6E\nand\nBluetooth\n5.3.\nThe\nM4\ndebuted\nin\nMay\n2024\nas\npart\nof\nan\niPad\nlaunch\nevent;\nits\n4\nperformance\ncores\nrun\nat\nup\nto\n4.4\nGHz,\nrepresenting\na\nhealthy\nimprovement\nover\nthe\nM3\n(10-core\nGPU)\nand\nits\n4.06\nGHz\ntop\nclock\nspeed.\nBesides,\nthis\nnew\nchip\nalso\nhas\n6\nefficient\ncores\nat\nits\ndisposal\nthat\nrun\nat\nup\nto\n2.9\nGHz.\nThe\nM3\nhad\nto\nmake\ndo\nwith\n4\nperformance\ncores\nand\n4\nefficient\ncores,\nfor\nreference.\nArchitecture\nand\nFeatures\nThe\nnew\nCPU\ncore",
+      "date_published": "2024-05-10T15:05:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/J1KBJLU00511B8LM.html",
+      "title": "苹果 M4 芯片发布:10 核CPU10 核GPU,2024 款iPad Pro 首搭gpu处理器cpu固态硬盘ipad pro_网易订阅",
+      "snippet": "苹果 M4 芯片采用 4 大核 + 6 小核 CPU,号称 CPU 速度比 M2 提升高达 50%。苹果 M4 芯片还搭载 10 核GPU,首度支持光线追踪;苹果 M4 的NPU 运算速度达到每秒 3",
+      "summary": "苹果 M4 芯片采用 4 大核 + 6 小核 CPU,号称 CPU 速度比 M2 提升高达 50%。苹果 M4 芯片还搭载 10 核GPU,首度支持光线追踪;苹果 M4 的NPU 运算速度达到每秒 38 万亿次,是A11 芯片的 60 倍。苹果 M4 芯片的功耗号称是 AI PC 处理器功耗的四分之一,暂不清楚是对比了哪款处理器。IT之家将跟进后续信息。",
+      "date_published": "2024-05-07T22:27:19+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 7,
+      "url": "https://post.m.smzdm.com/p/a8pl6e96/",
+      "title": "Apple M4处理器硬件特性",
+      "snippet": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创",
+      "summary": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创新表现。 \n一、总体架构和工艺技术\nM4芯片基于台积电第二代3nm制程技术,集成了280亿只晶体管,相比前代产品有了显著提高。更小的晶体管意味着更低的功耗和更高的集成度,这在整个芯片面积相对较小的情况下实现了强大的计算能力。M4芯片的统一内存带宽达到了120GB/s,比上一代提升了20%。 \n二、处理器(CPU)设计\nM4芯片配备了4个性能核心(大核)和6个能效核心(小核),相比M3增加了两个小核。这种设计使得M4在处理高负载任务时能够游刃有余,同时在轻负载情况下也能保持出色的能效比。CPU速度比M2提升了50%,M4在单核和多核性能上都有明显提升,其中单核性能提升约8%,多核性能提升约25%。 \nM4的多种配置\nM4芯片有不同配置版本,具体如下: \n- 256GB和512GB存储版本的设备配备了9核CPU和8GB内存。 \n- 1TB和2TB存储版本的设备配备了10核CPU和16GB内存。 \n这种差异化配置让用户可以根据自己的需求选择不同版本,从而更具个性化和灵活性。 \n三、图形处理器(GPU)设计\nM4芯片的GPU同样表现优秀,搭载了10核GPU,相比M2速度提升4倍。它支持动态缓存、硬件加速光线追踪和硬件加速网格着色功能,以及硬件加速光线追踪功能。新的GPU架构不仅极大地提升了图形处理能力,还增强了专业应用和游戏的表现力。 \n在性能测试中,M4芯片的GPU表现接近于M1 Pro,并且在能效方面表现更加出色。由此可见,M4芯片在图形处理和游戏体验方面做出了重大改进。 \n四、神经网络引擎(NPU)和AI性能\nM4芯片配备了16核神经网络引擎,运算速度达到每秒38万亿次,相比上一",
+      "date_published": "2024-09-05T22:48:14+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/814494313_121798711",
+      "title": "苹果M4芯片Mac性能解析:Geekbench测试揭示强大实力_用户_trans_单核",
+      "snippet": "与前一代M3芯片相比,M4在单核性能上实现了约26.7%的提升,而多核性能则提升了约30.6%。这种显著的性能提高使得新款M4 Mac在复杂任务的处理上更加得心应手,尤其是在图形密集型的应用场景中,用",
+      "summary": "与前一代M3芯片相比,M4在单核性能上实现了约26.7%的提升,而多核性能则提升了约30.6%。这种显著的性能提高使得新款M4 Mac在复杂任务的处理上更加得心应手,尤其是在图形密集型的应用场景中,用户体验更加顺畅。考虑到当前使用的基础款M4iPad Pro,虽然其9核CPU在单核和多核性能测试中表现相对稍逊,但新款Mac依然在整体性能上展现出竞争力。 从图形性能的角度来看,新款M4",
+      "date_published": "2024-10-08T07:40:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 9,
+      "url": "https://www.xincanshu.com/cpu/Apple_M4_10_CPU/xingneng.html",
+      "title": "苹果 M4 10C",
+      "snippet": "苹果 M4 10C\n添加\n单核性能 | 多核性能\n 苹果 M4 10C \n100% 2445\n i7 14650HX \n171% 4189\n R7 9700X \n142% 3481\n R7 7700 ",
+      "summary": "苹果 M4 10C\n添加\n单核性能 | 多核性能\n 苹果 M4 10C \n100% 2445\n i7 14650HX \n171% 4189\n R7 9700X \n142% 3481\n R7 7700 \n127% 3121\n i7 13620H \n106% 2592\n R7 8845HS \n104% 2544\n i5 13500H \n94% 2300\n R5 5600G \n79% 1950\n i5 12450H \n56% 1374\n Processor N100 \n22% 559\n i5 4590 \n20% 505\n知识点\n 多核心性能的高低直接影响多任务处理、多线程应用和并行计算的效率,例如,高性能多核心可提升游戏中的画面流畅度和软件的响应速度,如在游戏中同时进行高画质渲染和实时数据处理(如《Cyberpunk 2077》),或在视频编辑软件(如Adobe Premiere Pro)中同时进行多个视频流处理,而低性能多核心则可能导致处理速度慢、卡顿现象,影响用户体验。  \n苹果 M4 10C\n添加\nVS\nIntel Core i9-14900K\nvs\nApple M4 (10-CPU)\nVS\nApple M4\nvs\nApple M4 (10-CPU)",
+      "date_published": "2025-01-13T08:00:00+08:00",
+      "site_name": "芯参数"
+    },
+    {
+      "index": 10,
+      "url": "https://zol.xcar.com.cn/video287916.html",
+      "title": "苹果M4芯片:5个看点。视频-ZOL中关村在线",
+      "snippet": "栏目:社区 | 内容简介 苹果M4来了。1,一半的能耗就能发挥M2的性能2,四分之一的能耗比肩其它芯片3,NPU每秒38万亿次计算4,搭载AI神经元,支持光追5,和A11比,是它的60倍太狠了。 热播",
+      "summary": "栏目:社区 | 内容简介 苹果M4来了。1,一半的能耗就能发挥M2的性能2,四分之一的能耗比肩其它芯片3,NPU每秒38万亿次计算4,搭载AI神经元,支持光追5,和A11比,是它的60倍太狠了。 热播榜 本周 本月 525.9万 14",
+      "date_published": "2016-02-07T11:53:35+08:00",
+      "site_name": "ZOL视频"
+    },
+    {
+      "index": 11,
+      "url": "https://www.xincanshu.com/cpu/Apple_M4/canshu.html",
+      "title": "苹果M4",
+      "snippet": "主要参数 +补充参数\nCPU主频\n0.70 GHz\n核心数量\n9 核 看跑分\n线程数量\n9 线程\n单核睿频\n4.41 GHz 单核评测\n核心架构\nM4 共3款\n制作工艺\n3 nm\n二级缓存\n20.00",
+      "summary": "主要参数 +补充参数\nCPU主频\n0.70 GHz\n核心数量\n9 核 看跑分\n线程数量\n9 线程\n单核睿频\n4.41 GHz 单核评测\n核心架构\nM4 共3款\n制作工艺\n3 nm\n二级缓存\n20.00 MB\nTDP功耗\n22W\nTDP PL1\n20 W\n内存参数 +补充参数\n内存类型\nLPDDR5X-7500\n支持最大内存\n8\n通道数\n2\nECC\n不支持\n显卡参数 +补充参数\n核心显卡\n10核GPU\n显卡基本频率\n0.39 GHz\n显卡加速频率\n1.68 GHz\n参数补充 +补充参数\nPCIe版本\n4.0\n超线程技术\n不支持\n超频\n不支持\n插槽类型\nN/A 共228款\n指令集\nRosetta 2 x86-Emulation, AVX2, SME\n上市时间\nQ2/2024\n 内核参数 \n大核\n小核\n内核数 未知 未知\n线程数 未知 未知\n主频 未知 未知\n睿频 未知 未知\n全核 未知 未知\n相关型号 +补充参数\n生产信息 +补充参数\n苹果 M4",
+      "date_published": "2025-02-10T08:00:00+08:00",
+      "site_name": "芯参数"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/814494088_121798711",
+      "title": "苹果M4 Mac性能大揭秘:Geekbench跑分揭示强劲实力_芯片_用户_工具",
+      "snippet": "这款名为“Mac16,1”的测试机型搭载了全新的10核CPU,其单核分数达3864,多核分数则是15288,这一成绩比起基础款M4 iPad Pro的9核CPU表现更加优异。与去年使用的M3芯片相比,",
+      "summary": "这款名为“Mac16,1”的测试机型搭载了全新的10核CPU,其单核分数达3864,多核分数则是15288,这一成绩比起基础款M4 iPad Pro的9核CPU表现更加优异。与去年使用的M3芯片相比,M4芯片在单核性能上提升了约26.7%,而多核性能更是提升了30.6%,这一显著提高将使得新款M4 Mac在处理高强度任务时游刃有余。 在计算性能方面,M4芯片所带来的提升体现在多层面。",
+      "date_published": "2024-10-08T07:40:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 13,
+      "url": "https://post.smzdm.com/p/a8pl6e96/",
+      "title": "Apple M4处理器硬件特性_CPU_什么值得买",
+      "snippet": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创",
+      "summary": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创新表现。 M4芯片基于台积电第二代3nm制程技术,集成了280亿只晶体管,相比前代产品有了显著提高。更小的晶体管意味着更低的功耗和更高的集成度,这在整个芯片面积相对较小的情况下实现了强大的计算能力。M4芯片的统一内存带宽达到了120GB/s,比上一代提升了20%。 M4芯片配备了4个性能核心(大核)和6个能效核心(小核),相比M3增加了两个小核。这种设计使得M4在处理高负载任务时能够游刃有余,同时在轻负载情况下也能保持出色的能效比。CPU速度比M2提升了50%,M4在单核和多核性能上都有明显提升,其中单核性能提升约8%,多核性能提升约25%。 M4芯片有不同配置版本,具体如下: - 256GB和512GB存储版本的设备配备了9核CPU和8GB内存。 - 1TB和2TB存储版本的设备配备了10核CPU和16GB内存。 这种差异化配置让用户可以根据自己的需求选择不同版本,从而更具个性化和灵活性。 M4芯片的GPU同样表现优秀,搭载了10核GPU,相比M2速度提升4倍。它支持动态缓存、硬件加速光线追踪和硬件加速网格着色功能,以及硬件加速光线追踪功能。新的GPU架构不仅极大地提升了图形处理能力,还增强了专业应用和游戏的表现力。 在性能测试中,M4芯片的GPU表现接近于M1 Pro,并且在能效方面表现更加出色。由此可见,M4芯片在图形处理和游戏体验方面做出了重大改进。 M4芯片配备了16核神经网络引擎,运算速度达到每秒38万亿次,相比上一代(如A11芯片)提升60倍。强大的NPU使得M4在处理各种AI任务时能够展现卓越性能。 在实际应用中,M4芯片可用于以下场景: - 在Final Cu",
+      "date_published": "2024-09-05T14:48:14+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 14,
+      "url": "https://tangyipeng.blog.csdn.net/article/details/138821185",
+      "title": "苹果M4芯片:大模型本地运算的转折点_m4芯片 大模型-CSDN博客",
+      "snippet": "在人工智能和机器学习领域,大模型的兴起对硬件提出了前所未有的挑战。苹果公司最近推出的M4芯片,被视为其在这场竞赛中的“第一式”。本文将探讨M4芯片的特点,并与其他芯片进行比较。\nM4芯片的亮点\nNeu",
+      "summary": "在人工智能和机器学习领域,大模型的兴起对硬件提出了前所未有的挑战。苹果公司最近推出的M4芯片,被视为其在这场竞赛中的“第一式”。本文将探讨M4芯片的特点,并与其他芯片进行比较。\nM4芯片的亮点\nNeural\nEngine算力:M4芯片的Neural\nEngine(神经网络引擎)算力达到了38\nTOPS(每秒万亿次操作),在INT8精度下。\n异构计算:CPU、GPU和NPU三个模块共同参与AI模型的计算,提升了整体的计算效率。\n隐私保护:本地化运行AI模型有助于保护用户数据隐私,减少对云端的依赖。\n台积电3NM工艺:借助先进的制程技术,M4芯片在性能和能效上都有显著提升。\nM4芯片的Neural\nEngine实现因素:\n专用硬件加速:M4芯片的Neural\nEngine是专门为执行机器学习任务而设计的,它可以高效地处理神经网络中的矩阵运算。\n优化的数据精度:M4芯片的Neural\nEngine在INT8精度下达到38\nTOPS的算力,这种精度对于许多AI推理任务来说是足够的,同时还能保持较低的能耗。\n先进的制程技术:采用台积电的3NM工艺,可以在更小的芯片面积上集成更多的晶体管,提高能效比。\n异构计算架构:M4芯片集成了CPU、GPU和NPU,通过异构计算可以更有效地分配计算任务,提升整体性能。</",
+      "date_published": "2024-05-16T17:26:45+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 15,
+      "url": "https://post.smzdm.com/p/an9q5xdp/",
+      "title": "Apple M4处理器硬件特性总结_CPU_什么值得买",
+      "snippet": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创",
+      "summary": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创新表现。 M4芯片基于台积电第二代3nm制程技术,集成了280亿只晶体管,相比前代产品有了显著提高。更小的晶体管意味着更低的功耗和更高的集成度,这在整个芯片面积相对较小的情况下实现了强大的计算能力。M4芯片的统一内存带宽达到了120GB/s,比上一代提升了20%。 M4芯片配备了4个性能核心(大核)和6个能效核心(小核),相比M3增加了两个小核。这种设计使得M4在处理高负载任务时能够游刃有余,同时在轻负载情况下也能保持出色的能效比。CPU速度比M2提升了50%,M4在单核和多核性能上都有明显提升,其中单核性能提升约8%,多核性能提升约25%。 M4芯片有不同配置版本,具体如下: - 256GB和512GB存储版本的设备配备了9核CPU和8GB内存。 - 1TB和2TB存储版本的设备配备了10核CPU和16GB内存。 这种差异化配置让用户可以根据自己的需求选择不同版本,从而更具个性化和灵活性。 M4芯片的GPU同样表现优秀,搭载了10核GPU,相比M2速度提升4倍。它支持动态缓存、硬件加速光线追踪和硬件加速网格着色功能,以及硬件加速光线追踪功能。新的GPU架构不仅极大地提升了图形处理能力,还增强了专业应用和游戏的表现力。 在性能测试中,M4芯片的GPU表现接近于M1 Pro,并且在能效方面表现更加出色。由此可见,M4芯片在图形处理和游戏体验方面做出了重大改进。 M4芯片配备了16核神经网络引擎,运算速度达到每秒38万亿次,相比上一代(如A11芯片)提升60倍。强大的NPU使得M4在处理各种AI任务时能够展现卓越性能。 在实际应用中,M4芯片可用于以下场景: - 在Final Cu",
+      "date_published": "2024-09-06T20:47:44+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 16,
+      "url": "https://m.sohu.com/a/777042522_114760/?pvid=000115_3w_a",
+      "title": "苹果 M4 芯片发布：10 核 CPU+10 核 GPU，2024 款 iPad Pro 首搭",
+      "snippet": "IT之家 5 月 7 日消息,在今日晚间的新品发布会上,苹果 M4 芯片发布,将由 2024 款 iPad Pro 首搭。\n苹果 M4 芯片采用  4 大核 + 6 小核 CPU ,号称 CPU 速度",
+      "summary": "IT之家 5 月 7 日消息,在今日晚间的新品发布会上,苹果 M4 芯片发布,将由 2024 款 iPad Pro 首搭。\n苹果 M4 芯片采用  4 大核 + 6 小核 CPU ,号称 CPU 速度比 M2 提升高达 50%。\n苹果 M4 芯片还搭载 10 核 GPU, 首度支持光线追踪 ;苹果 M4 的 NPU 运算速度达到每秒 38 万亿次,是 A11 芯片的 60 倍。\n苹果 M4 芯片的功耗号称是 AI PC 处理器功耗的 四分之一 ,暂不清楚是对比了哪款处理器。IT之家将跟进后续信息。",
+      "date_published": "2024-05-08T06:26:00+08:00",
+      "site_name": "手机搜狐网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.hangyan.co/charts/3412522349516293975",
+      "title": "M系列芯片性能对比 - 行业研究数据 - 小牛行研",
+      "snippet": "M4 芯片在 CPU、NPU 核心上有明显升级,更加适配 AI 需求。新款 M4 芯片包含一个最多达到 10 核心的 CPU,其中包括最多 4 个性能核心和 6 个能效核心,相比前代搭载在 iPad Pro上的 M2 芯片,M4 芯片的全新中央处理器性能提升最高达 1.5 倍。M4 芯片内置的极高速 NPU神经网络引擎,更加适配市场主流的 AI 模型,是Apple 迄今为止最强大的神经网络引擎,运算速度最高可达每秒 38 万亿次。",
+      "summary": null,
+      "date": "2024-07-15",
+      "site": "hangyan.co"
+    },
+    {
+      "index": 2,
+      "url": "https://xueqiu.com/6216978748/289116709/325298147",
+      "title": "来自雪球",
+      "snippet": "$苹果(AAPL)$ 的M4 NPU算力38.4TFlops 很强啊,直觉上应该超越了pc的 CPU。 M4芯片有28B晶体管数量,10核CPU+10核GPU,CPU 4大核+6小核,CPU性能比M2提升50%,NPU算力38TFlops,对比某CPU功耗仅1/4。 $联想集团(00992)$",
+      "summary": null,
+      "date": "2024-05-08",
+      "site": "xueqiu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.kejixun.com/article/684693.html",
+      "title": "苹果M4芯片相当于什么显卡?M4芯片性能解析 科技讯",
+      "snippet": "此外,M4芯片还加强了神经网络引擎,算力高达38TOPS(每秒万亿次操作),使得苹果设备能够更好地支持AI运算。 2. 异构计算与AI性能 除了GPU性能外,M4芯片还通过异构计算架构实现了CPU、GPU和NPU三个模块的共同参与AI模型的计算。这种架构使得M4芯片在处理AI任务时能够更高效地分配计算资源,从而提升整体性能。 在实际应用中,M4芯片的AI性能表现尤为突出。例如,在Final",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "kejixun.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.douyin.com/share/note/7375180031372381440",
+      "title": "苹果近三代M芯片对比",
+      "snippet": "苹果近三代M芯片对比 。 ● 晶体管汁数和性能増益 M4芯片有280亿晶体管,两年内增长40%! ● CPU性能 M4 CPU比M2快50%,单核更高18%,多核性能更好21%。 ● GPU &媒体引擎 M4 GPU比M2快4倍,比M3快2倍。它支持硬件加速H。 264,HEVC,ProRes,和8K视频。 ● 神経引擎 M4的神经引擎处理38万亿操作/秒,超过M3的两倍,几乎是M2的三倍。 ● External Display Support 目前,M4 iPad Pro 支持一个外部显示器。 Cr.aaplblog",
+      "summary": null,
+      "date": "2024-06-01",
+      "site": "douyin.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Apple-M4-10-cores-Processor-Benchmarks-and-Specs.835975.0.html",
+      "title": "Apple M4 (10 cores) Processor - Benchmarks and Specs - Notebookcheck Tech",
+      "snippet": "Apple M4 10-CoreThe 10-core Apple M4 is an impressively fast ARM architecture processor (SoC) sporting 4 performance and 6 efficient CPU cores along with a 16-core neural engine and a 10-core GPU with hardware RT support and other modern features. On-package 7500 MT/s LPDDR5x RAM, USB 4 support and Thunderbolt 4 support are onboard as well, as are Wi-Fi 6E and Bluetooth 5.3. The M4 debuted in May 2024 as part of an iPad launch event; its 4 performance cores run at up to 4.4 GHz, representing a healthy improvement over the M3 (10-core GPU) and its 4.06 GHz top clock speed. Besides, this new chi",
+      "summary": null,
+      "date": "2024-05-10",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/J1KBJLU00511B8LM.html",
+      "title": "苹果 M4 芯片发布:10 核CPU10 核GPU,2024 款iPad Pro 首搭gpu处理器cpu固态硬盘ipad pro_网易订阅",
+      "snippet": "苹果 M4 芯片采用 4 大核 + 6 小核 CPU,号称 CPU 速度比 M2 提升高达 50%。苹果 M4 芯片还搭载 10 核GPU,首度支持光线追踪;苹果 M4 的NPU 运算速度达到每秒 38 万亿次,是A11 芯片的 60 倍。苹果 M4 芯片的功耗号称是 AI PC 处理器功耗的四分之一,暂不清楚是对比了哪款处理器。IT之家将跟进后续信息。",
+      "summary": null,
+      "date": "2024-05-07",
+      "site": "163.com"
+    },
+    {
+      "index": 7,
+      "url": "https://post.m.smzdm.com/p/a8pl6e96/",
+      "title": "Apple M4处理器硬件特性",
+      "snippet": "苹果公司最新发布的M4芯片已引起了科技界和用户的广泛关注。这款芯片在多方面取得了显著提升,包括处理器和图形处理器的性能、神经网络引擎的运算能力、先进的制程工艺等。本文将详细总结M4处理器的硬件特性和创新表现。 一、总体架构和工艺技术 M4芯片基于台积电第二代3nm制程技术,集成了280亿只晶体管,相比前代产品有了显著提高。更小的晶体管意味着更低的功耗和更高的集成度,这在整个芯片面积相对较小的情况下实现了强大的计算能力。M4芯片的统一内存带宽达到了120GB/s,比上一代提升了20%。 二、处理器(CPU)设计 M4芯片配备了4个性能核心(大核)和6个能效核心(小核),相比M3增加了两个小核。这种设计使得M4在处理高负载任务时能够游刃有余,同时在轻负载情况下也能保持出色的能效比。CPU速度比M2提升了50%,M4在单核和多核性能上都有明显提升,其中单核性能提升约8%,多核性能提升约25%。 M4的多种配置 M4芯片有不同配置版本,具体如下: - 256GB和512GB存储版本的设备配备了9核CPU和8GB内存。 - 1TB和2TB存储版本的设备配备了10核CPU和16GB内存。 这种差异化配置让用户可以根据自己的需求选择不同版本,从而更具个性化和灵活性。 三、图形处理器(GPU)设计 M4芯片的GPU同样表现优秀,搭载了10核GPU,相比M2速度提升4倍。它支持动态缓存、硬件加速光线",
+      "summary": null,
+      "date": "2024-09-05",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/814494313_121798711",
+      "title": "苹果M4芯片Mac性能解析:Geekbench测试揭示强大实力_用户_trans_单核",
+      "snippet": "与前一代M3芯片相比,M4在单核性能上实现了约26.7%的提升,而多核性能则提升了约30.6%。这种显著的性能提高使得新款M4 Mac在复杂任务的处理上更加得心应手,尤其是在图形密集型的应用场景中,用户体验更加顺畅。考虑到当前使用的基础款M4iPad Pro,虽然其9核CPU在单核和多核性能测试中表现相对稍逊,但新款Mac依然在整体性能上展现出竞争力。 从图形性能的角度来看,新款M4",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.xincanshu.com/cpu/Apple_M4_10_CPU/xingneng.html",
+      "title": "苹果 M4 10C",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://zol.xcar.com.cn/video287916.html",
+      "title": "苹果M4芯片:5个看点。视频-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.xincanshu.com/cpu/Apple_M4/canshu.html",
+      "title": "苹果M4",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/814494088_121798711",
+      "title": "苹果M4 Mac性能大揭秘:Geekbench跑分揭示强劲实力_芯片_用户_工具",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://post.smzdm.com/p/a8pl6e96/",
+      "title": "Apple M4处理器硬件特性_CPU_什么值得买",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://tangyipeng.blog.csdn.net/article/details/138821185",
+      "title": "苹果M4芯片:大模型本地运算的转折点_m4芯片 大模型-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://post.smzdm.com/p/an9q5xdp/",
+      "title": "Apple M4处理器硬件特性总结_CPU_什么值得买",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.sohu.com/a/777042522_114760/?pvid=000115_3w_a",
+      "title": "苹果 M4 芯片发布：10 核 CPU+10 核 GPU，2024 款 iPad Pro 首搭",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0d9e45cb96c36f19f43999e5b9c59b97f3830eebe06217cd717bb71f4e8144e7",
+    "candidates": "ad5ff1bb6855eec3f2a8fcb044b43e41f1e6da83fd6ec1ecb8afbab78bc1dc4a",
+    "file": "0f7ee29716188dcbdad6fd0660ca27a5b3500dfc4265364e4f86ebce0068f83c"
+  }
+}
