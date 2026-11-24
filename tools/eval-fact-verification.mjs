@@ -1,6 +1,6 @@
 // 在本机只读回放冻结的核验结果和检索缓存，标准输出只含汇总数字。
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { SEARCH } from "../src/core/constants.js";
@@ -9,8 +9,12 @@ import { aggregateFactVerification, aggregateVerdict, groupFactEvidence, hasAsse
 import { factSourceCatalog } from "../src/server/fact-source-catalog.js";
 import { cleanQuery } from "../src/server/search.js";
 
-const [snapshotPath, cacheDir, auditDir] = process.argv.slice(2);
-if (!snapshotPath || !cacheDir) throw new Error("用法：node tools/eval-fact-verification.mjs <快照库> <冻结缓存目录> [本地审查目录]");
+// --rows=<路径>：另写逐条 JSONL（每条断言的四组结果），标准输出不变。
+const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--rows="));
+const [snapshotPath, cacheDir, auditDir] = process.argv.slice(2).filter((arg) => !arg.startsWith("--rows="));
+if (!snapshotPath || !cacheDir) throw new Error("用法：node tools/eval-fact-verification.mjs <快照库> <冻结缓存目录> [本地审查目录] [--rows=<随行 JSONL>]");
+const rowsPath = flags.length ? flags[0].slice("--rows=".length) : null;
+const rowLog = [];
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const keyFor = (query, provider) => createHash("sha1").update(provider + "|" + query).digest("hex");
 const cache = new Map();
@@ -227,7 +231,14 @@ function replay(row, result, evidence, { candidates, poolMissing }) {
     if (unread || unmatched || missing) return { result: null, unread, unmatched, poolMissing: missing };
     return { result: aggregate({ ...base, judged, related }) };
   }
+  // 旧选源＋旧聚合的重建：用于和原库实际落下的旧结论逐条对账（来源分档已按新名单，属已知漂移）。
+  let rebuilt = null;
+  if (!unavailable) {
+    const { judged } = fixedStances(oldEligible, evidence, false);
+    rebuilt = aggregateVerdict({ ...base, judged, related: oldReference });
+  }
   return {
+    rebuilt,
     arms: [
       { result },
       run(selected.judged, selected.related, projectedOldRules, true),
@@ -286,10 +297,20 @@ try {
     const recordKey = row.content_id + "\0" + row.claim_text;
     const frozen = frozenCandidates(result, row.checked_at);
     const evidence = new Map(storedSources(result).map((source) => [source.url, source]));
-    const { arms, newPageCount } = replay(row, result, evidence, frozen);
+    const { arms, newPageCount, rebuilt } = replay(row, result, evidence, frozen);
     const metadata = { blocked: result.gate_override || result.user_disputed || disputed.has(recordKey),
       cacheJoined: frozen.cacheJoined, newPageCount };
     tally(group, arms, metadata);
+    if (rowsPath) rowLog.push({
+      content_id: row.content_id, claim_text: row.claim_text, group, policy: result.source_policy_version ?? null,
+      before: { schema: hasAssessment(result) ? "v2" : "legacy", state: outcome(result), reason: reasonOf(result) },
+      cache_joined: frozen.cacheJoined, pool_missing: frozen.poolMissing ?? null, new_pages: newPageCount, blocked: metadata.blocked,
+      rebuilt_old: rebuilt ? { state: outcome(rebuilt), reason: reasonOf(rebuilt) } : null,
+      arms: arms.map(({ result: arm, unread = 0, unmatched = 0, poolMissing = null }) => ({
+        state: outcome(arm), reason: arm ? reasonOf(arm) : null, unread, unmatched, pool_missing: poolMissing,
+        sources: arm ? (hasAssessment(arm) ? (arm.assessment_sources ?? []) : (arm.sources ?? [])).map((s) => ({ url: s.url, stance: s.stance, tier: s.tier })) : null,
+      })),
+    });
     const labels = audit.get(recordKey);
     if (!labels) continue;
     tally("漏证批次 · 库内立场", arms, metadata);
@@ -311,3 +332,7 @@ for (const [group, summary] of summaries) {
 }
 console.log("待补证区间上界包含未知项。no_relevant 和迁移只计可确定的行。候选池按实际首查、补查或备用调用恢复。缺失、命中歧义或候选数或证据材料对不上时保留未知。");
 console.log("外部调用：0。初标模拟尚待人工复核。误支持、误反驳、错误弹出和线上成本无法由此次回放估计。");
+if (rowsPath) {
+  writeFileSync(rowsPath, rowLog.map((entry) => JSON.stringify(entry)).join("\n") + "\n");
+  console.log("逐条结果：" + rowsPath + "（" + rowLog.length + " 条）");
+}
