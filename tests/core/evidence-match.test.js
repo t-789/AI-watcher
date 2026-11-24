@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   blockingConditionMissing, bindQuote, bindStatistic, claimValues, metricKeysOf, normaliseNumerals,
-  sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf, isPublisherEntity,
+  sameNamedObject, scopeReport, specifierSubject, splitRegion, temporalState, stateIncompatible, regionOf, isPublisherEntity, hasMention,
 } from "../../src/core/claim-context.js";
 import { validateStances } from "../../src/server/ai.js";
 import { classifySource } from "../../src/core/verify-text.js";
@@ -53,6 +53,30 @@ test("统计资料逐项绑定：地域/年份/指标/每个数值都要对上",
   assert.deepEqual(bindStatistic({ text: "死亡人口1093万人", claimText: "全年新出生人口是1093万", evidence: "死亡人口1093万人,人口死亡率为7.76‰", subject: "全年出生人口" }), { ok: false, reason: "metric_mismatch" });
   // 数值压根没出现 → 缺证据
   assert.deepEqual(bindStatistic({ text: "2024年出生人口数据公布", claimText, evidence: "2024年出生人口数据公布", subject: "2024年全年出生人口" }), { ok: false, reason: "scope_unknown" });
+});
+
+test("统计对象完整短语与同义地点、中文数字可以有限归一", () => {
+  const report = "360互联网安全中心发布的《2013年中国手机安全状况报告》显示，平均每天被用户标记的活跃骚扰电话号码数量230万个。";
+  assert.deepEqual(bindStatistic({
+    text: "2013年平均每天被用户标记的活跃骚扰电话号码数量230万个",
+    claimText: "360发布的2013年中国手机安全状况报告统计，平均每天被标记的活跃骚扰电话号码为230万个",
+    evidence: report, subject: "活跃骚扰电话号码",
+  }), { ok: true });
+  assert.equal(hasMention("嫦娥六号在月球背面展开五星红旗", "嫦娥6号"), true);
+  assert.equal(hasMention("嫦娥六号在月球背面展开五星红旗", "月球的另一边"), true);
+  const multi = bindStatistic({
+    text: "2024年全年出生人口954万人，人口出生率为6.77‰",
+    claimText: "全年新出生人口是954万 比上一年增加了52万 人口出生率是6.77‰",
+    evidence: "2024年我国出生人口954万人，比上年增52万-中国经营网；2024年全年出生人口954万人，人口出生率为6.77‰",
+    subject: "2024年全年出生人口",
+  });
+  assert.deepEqual(multi, { ok: true });
+  assert.deepEqual(bindStatistic({
+    text: "平均每天被用户标记的活跃骚扰电话号码数量约230万个",
+    claimText: "平均每天被标记的活跃骚扰电话号码为230万个",
+    evidence: "平均每天被用户标记的活跃骚扰电话号码数量约230万个",
+    subject: "活跃骚扰电话号码",
+  }), { ok: true });
 });
 
 test("疑似转写差异只差一个字；多/余 是同义修饰，不算差异", () => {

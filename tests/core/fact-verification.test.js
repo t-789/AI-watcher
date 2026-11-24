@@ -120,6 +120,47 @@ test("单一一手反驳显示错误，无提醒；检索失败、参考链接�
   assert.match(renderAssessmentBasis(failed), /超时/);
 });
 
+test("视频画面实例不能仅凭产品型号资料页获得支持票", () => {
+  const claim = { text: "这是一台2015款的MacBook Pro", kind: "event", anchors: [{ kind: "model", quote: "2015款MacBook Pro" }] };
+  const source = {
+    ...page("support.apple.com/macbook-pro-2015", "MacBook Pro (Retina, 15-inch, Mid 2015) - 技术规格", "2015 款 MacBook Pro 于 2015 年发布。"),
+    fact_source: { tier: 1, group: "Apple" }, stance: "support", quote: "2015 款 MacBook Pro 于 2015 年发布。",
+  };
+  const result = aggregateFactVerification({ claim, judged: [source] });
+  assert.equal(result.assessment, "undetermined");
+  assert.equal(result.assessment_reason, "no_relevant");
+  assert.equal(result.assessment_sources[0].fact_exclusion, "instance_unverified");
+});
+
+test("多项统计发布口径未对齐、不同性能测试项目不构成反驳票", () => {
+  const registration = { text: "2023年结婚登记768.2万对，比上年增加84.7万对", kind: "number" };
+  const earlyReport = {
+    ...page("china.com.cn/a", "去年结婚登记数768万对，同比增加84.5万对", "2023年全国结婚登记数为768.0万对，同比增加84.5万对。"),
+    fact_source: { tier: 2, group: "news" }, stance: "contradict", quote: "2023年全国结婚登记数为768.0万对，同比增加84.5万对。",
+  };
+  const versionGap = aggregateFactVerification({ claim: registration, judged: [earlyReport] });
+  assert.equal(versionGap.assessment, "undetermined");
+  assert.equal(versionGap.assessment_sources[0].fact_exclusion, "release_mismatch");
+
+  const koreaClaim = { text: "2024年韩国行政安全部新生儿人数24.2万，较前一年增长3.1%", kind: "number" };
+  const statisticsOffice = {
+    ...page("thepaper.cn/korea", "韩国统计厅发布新生儿统计", "韩国统计厅数据显示，2024年新生儿人数23.83万，同比增加3.6%。"),
+    fact_source: { tier: 2, group: "媒体" }, stance: "contradict", quote: "韩国统计厅数据显示，2024年新生儿人数23.83万，同比增加3.6%。",
+  };
+  const differentOffice = aggregateFactVerification({ claim: koreaClaim, judged: [statisticsOffice] });
+  assert.equal(differentOffice.assessment, "undetermined");
+  assert.equal(differentOffice.assessment_sources[0].fact_exclusion, "condition_mismatch");
+
+  const benchmark = {
+    ...page("ithome.com/a", "M6 芯片 GPU 跑分", "Geekbench Metal 测试中，M6 相比 M5 提升约20.2%。"),
+    fact_source: { tier: 2, group: "IT之家" }, stance: "contradict", diff: "number", quote: "Geekbench Metal 测试中，M6 相比 M5 提升约20.2%。",
+  };
+  const gpuClaim = { text: "这次M6比M5又提升了33%", kind: "number", context: { entity: "M6", qualifiers: ["M5", "33%"], lines: [{ text: "我们在3DMark SNL里测试" }] } };
+  const testGap = aggregateFactVerification({ claim: gpuClaim, judged: [benchmark] });
+  assert.equal(testGap.assessment, "undetermined");
+  assert.equal(testGap.assessment_sources[0].fact_exclusion, "condition_mismatch");
+});
+
 test("实际引文校验不采信相邻机型，疑似字幕单位差异不给票", () => {
   const claim = { text: "青岚 X2 的电池容量是 5000mAh", kind: "number", context: { entity: "青岚 X2" } };
   const wrong = page("ithome.com/a/1", "青岚 X2 Pro 上手", "青岚 X2 Pro 的电池容量是 4500mAh。");

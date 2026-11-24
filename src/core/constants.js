@@ -111,7 +111,7 @@ export const TRANSCRIPT = {
 export const VERIFY = {
   // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
   // 2026-11-18e：案件名叠字漏字的有限佐证匹配；旧结论进入重核候选。
-  sourcePolicyVersion: "2026-11-23d", // 统计数词、阈值区间与软件版本归属
+  sourcePolicyVersion: "2026-11-24a", // 发布口径、测试项目、画面实例与统计对象绑定边界
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
@@ -177,7 +177,7 @@ export const VENDOR_SITES = legacySources.vendors;
 export const SOURCE_PUBLISHERS = legacySources.publishers;
 
 // ---- 外部检索（src/server/search.js，docs/PLAN-VERIFY.md 阶段 2）----
-// 这些数字全是实测踩坑后的设计参数：限速管的是「对外」请求，SearXNG 自带的 limiter 管不了。
+// 线上服务只走博查。searxng 数值保留给历史缓存回放和兼容测试，不作为运行时配置。
 export const SEARCH = {
   timeoutMs: 8000,
   // 博查按累计充值分档限速（docs/IDEAS.md §3）：免费档 1 QPS / 30 QPM / 1000 次每天；累计充值 ¥10 起 5 QPS / 200 QPM / 10000 次每天
@@ -194,7 +194,7 @@ export const SEARCH = {
   minRelevance: 0.2, // 查询词与标题+摘要的重合度低于它的结果丢弃（真机：相关页在长查询下常只有 0.25，垃圾页 ≤0.12）
   minFullTerms: 1, // 且至少要有这么多个查询词在标题+摘要里整词命中（挡住只靠"部分字符重合"蒙混过关的词条）
   maxQueryChars: 80,
-  breaker: { captchaMs: 60 * 60 * 1000, rateLimitMs: 3 * 60 * 1000 }, // 与 SearXNG 自身 suspended_times 一致
+  breaker: { captchaMs: 60 * 60 * 1000, rateLimitMs: 3 * 60 * 1000 }, // 历史 SearXNG 兼容参数
   // SearXNG 引擎白名单。组内约定：不用 Google 系（对爬虫敏感）；搜狗(崩溃)、DuckDuckGo(一直验证码)已剔除。
   engines: ["baidu", "bing", "360search", "brave", "wikipedia"],
 };

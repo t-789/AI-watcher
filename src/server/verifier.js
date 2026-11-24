@@ -17,7 +17,7 @@ import { segmentKey, windowSegments, transcriptSummary } from "../core/transcrip
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
-// 这些"不确定"原因值得补问另一家服务商：证据不够，而不是服务故障（故障由备用链自己处理）
+// 这些"不确定"原因曾用于补问另一家服务商。当前在线只有博查，单服务商不会触发该分支。
 const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"]);
 
 export function createVerifier(deps = {}) {

@@ -8,7 +8,7 @@ import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
 import { createLabeler } from "./labeler.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
-import { createSearch, createSearchChain, createSourceLinkChecker, createPageReader } from "./search.js";
+import { createSearch, createSourceLinkChecker, createPageReader } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createLocalCredentials, createCredentialHandler } from "./local-credentials.js";
@@ -88,37 +88,23 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     ai,
     log: (...parts) => console.error(...parts),
   });
-  // 检索：SEARCH_PROVIDER=auto(默认)|bocha|searxng|none。
-  //   auto：设置了 BOCHA_API_KEY → 博查为主、本机 SearXNG 兜底（两边覆盖互补）；没设 → 只用 SearXNG。
-  //   SEARXNG_URL 默认 http://127.0.0.1:8888。各服务商的缓存与额度分开存，互不混算。
+  // 检索：只使用博查 API。SEARCH_PROVIDER=auto（默认）|bocha|none。
+  //   历史 searxng 值作为兼容别名走博查，不再启动本地 SearXNG 或发往该服务。
   // SEARCH_DAILY_BUDGET：覆盖每日检索额度；0 = 不限（仍记账）。留空用 constants.js 的默认值。
   const dailyBudgetRaw = String(process.env.SEARCH_DAILY_BUDGET ?? "").trim();
   const dailyBudget = /^\d+$/.test(dailyBudgetRaw) ? Number(dailyBudgetRaw) : undefined;
-  const makeSearch = (name) =>
+  const makeSearch = () =>
     createSearch({
-      provider: name,
-      apiKey: name === "bocha" ? savedKeys.bocha : undefined,
-      baseUrl: name === "searxng" ? process.env.SEARXNG_URL || undefined : undefined,
-      cachePath: join(dir, name === "bocha" ? "search-cache-bocha.jsonl" : "search-cache.jsonl"),
+      provider: "bocha",
+      apiKey: savedKeys.bocha,
+      cachePath: join(dir, "search-cache-bocha.jsonl"),
       ...(dailyBudget === undefined ? {} : { dailyBudget }),
     });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
-  const bocha = choice === "none" || choice === "searxng" ? null : makeSearch("bocha");
+  if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
+  const bocha = choice === "none" ? null : makeSearch();
   const bochaConfigured = () => bocha?.mode === "live";
-  const searxng = choice === "none" || choice === "bocha" ? null : makeSearch("searxng");
-  const chain = bocha && searxng ? createSearchChain([bocha, searxng]) : null;
-  const activeSearch = () => bochaConfigured() && chain ? chain : searxng;
-  const search =
-    choice === "none" ? null
-    : choice === "bocha" ? bocha
-    : choice === "searxng" ? searxng
-    : {
-      get mode() { return activeSearch().mode; },
-      get provider() { return activeSearch().provider; },
-      get providerNames() { return activeSearch().providerNames; },
-      search: (...args) => activeSearch().search(...args),
-      status: () => activeSearch().status(),
-    };
+  const search = choice === "none" ? null : bocha;
   const credentials = createCredentialHandler({
     storage: credentialStorage, initial: savedKeys,
     enabled: (name) => name === "deepseek" ? ai.mode === "live" : bochaConfigured(),

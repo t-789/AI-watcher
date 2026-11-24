@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStore } from "../src/server/store.js";
 import { createAI } from "../src/server/ai.js";
-import { createSearch, createSearchChain, createPageReader } from "../src/server/search.js";
+import { createSearch, createPageReader } from "../src/server/search.js";
 import { createVerifier } from "../src/server/verifier.js";
 import { VERIFY } from "../src/core/constants.js";
 import { hasAssessment } from "../src/core/verify.js";
@@ -214,8 +214,7 @@ if (!staleIds.length) {
 console.log("策略版本 " + VERIFY.sourcePolicyVersion + "；待重核视频 " + staleIds.length + " 条、结论 " + staleRows.length + " 条；每轮最多 3 条断言。");
 
 const search = (() => {
-  const make = (name) => createSearch({ provider: name, baseUrl: name === "searxng" ? process.env.SEARXNG_URL || undefined : undefined, cachePath: join(dir, name === "bocha" ? "search-cache-bocha.jsonl" : "search-cache.jsonl") });
-  return process.env.BOCHA_API_KEY ? createSearchChain([make("bocha"), make("searxng")]) : make("searxng");
+  return createSearch({ provider: "bocha", cachePath: join(dir, "search-cache-bocha.jsonl") });
 })();
 const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl") });
 const store = createStore({ file: dbPath, profileId: "ai-watcher" });

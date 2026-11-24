@@ -261,7 +261,16 @@ export function findMentions(text, name) {
 }
 
 export function hasMention(text, name) {
-  return findMentions(text, name).length > 0;
+  if (findMentions(text, name).length > 0) return true;
+  // 中文数字及少数事实核验中稳定的同义写法采用有限归一，不使用模糊相似度。
+  const normalizedText = normaliseNumerals(text);
+  const normalizedName = normaliseNumerals(name);
+  if (normalizedText !== normaliseText(text) || normalizedName !== normaliseText(name)) {
+    if (findMentions(normalizedText, normalizedName).length > 0) return true;
+  }
+  const variants = [["月球的另一边", "月球背面"], ["另一边", "背面"], ["五星红旗", "国旗"], ["旗帜", "国旗"]];
+  return variants.some(([left, right]) => (normalizedName.includes(left) && findMentions(normalizedText, normalizedName.replace(left, right)).length > 0) ||
+    (normalizedName.includes(right) && findMentions(normalizedText, normalizedName.replace(right, left)).length > 0));
 }
 
 // 引文里同族的另一款型号（与 name 只差后缀）——同一分句里出现就是"分不清是谁的数据"。
@@ -465,13 +474,13 @@ function roundsTo(source, displayed) {
 }
 
 const OPERATORS = [
-  ["ge", "至少|不低于|不少于|不小于|未低于|大于等于|≥|>="],
+  ["ge", "至少|不低于|不少于|不小于|未低于|达到(?:了)?|大于等于|≥|>="],
   ["le", "至多|最多|不高于|不超过|不大于|(?:没有|并未|尚未|未)超过|小于等于|≤|<="],
   ["gt", "严格大于|大于|高于|超过|>"],
   ["lt", "严格小于|小于|低于|不足|不到|<"],
 ];
 const LIMIT_PREFIX = new RegExp("(?:" + OPERATORS.map(([, words]) => "(" + words + ")").join("|") + ")\\s*$", "u");
-const AMBIGUOUS_LIMIT = /至少|至多|最多|最低|最高|门槛|阈值|达到|超过|不足|不到|介于|区间|不低于|不高于|不少于|不超过|高于|低于|大于|小于|第\s*\d+\s*名|位列\s*第|排名|[<>≤≥]|(?:到|至)\s*\d|[~–—-]/u;
+const AMBIGUOUS_LIMIT = /至少|至多|最多|最低|最高|门槛|阈值|超过|不足|不到|介于|区间|不低于|不高于|不少于|不超过|高于|低于|大于|小于|第\s*\d+\s*名|位列\s*第|排名|[<>≤≥]|(?:到|至)\s*\d|[~–—-]/u;
 const APPROX_PREFIX = /(?:大约|约为|约有|约|近似于|大概)\s*$/u;
 const APPROX_SUFFIX = /^\s*(?:左右|上下)/u;
 const EXACT_COUNT_UNIT = /^(?:人|名|位|对|台|辆|条|件|次)$/u;
@@ -491,7 +500,7 @@ function quantityOf(hay, match) {
   const approximate = APPROX_PREFIX.test(prefix) || APPROX_SUFFIX.test(tail);
   const operatorContext = operator ? prefix.slice(0, operator.index) : "";
   const unclearOperator = AMBIGUOUS_LIMIT.test(operatorContext) || /(?:或|不|未|没|没有|未曾|未能|不能|没能|不一定|可能不|并非|不是|未必|如果)\s*$/u.test(operatorContext);
-  const ambiguous = AMBIGUOUS_LIMIT.test(prefix) || /^\s*(?:[-~–—]|至\s*\d|到\s*\d|之间)/u.test(tail);
+  const ambiguous = AMBIGUOUS_LIMIT.test(prefix) || /^\s*(?:[-~–—]\s*\d|至\s*\d|到\s*\d|之间)/u.test(tail);
   return {
     index: match.index, number: decimalNumber(match[1]), unit: match[2], displayed,
     exact: PRECISE_VALUE.test(prefix) || (!match[1].includes(".") && EXACT_COUNT_UNIT.test(displayed)),
@@ -536,7 +545,8 @@ function numericRelation(source, claim) {
     return claim.relation === "point" && relation === "supports" ? "compatible" : relation;
   }
   const order = compareDecimal(source.number, claim.number);
-  if (!order && (!source.approximate || claim.approximate)) return "supports";
+  const sameRoundedCount = decimalPlaces(source.number) === 0 && decimalPlaces(claim.number) === 0 && /^(?:万|亿)$/.test(claim.unit);
+  if (!order && (!source.approximate || claim.approximate || sameRoundedCount)) return "supports";
   if (roundsTo(source.number, claim.number) && (claim.approximate || decimalPlaces(claim.number) > 0)) {
     return source.approximate && !claim.approximate ? "compatible" : "supports";
   }
@@ -687,6 +697,12 @@ export function bindStatistic({ text, claimText, evidence = "", materials = [], 
   // 阈值的指标从断言绑定，来源自报的指标不能扩大允许范围。
   const keys = metricKeysOf(threshold ? "" : subject, claimText);
   if (!keys.length) {
+    // 完整对象短语可能不是“人口/人数/率”形式，例如“活跃骚扰电话号码”。
+    const available = normaliseText(evidence) || normaliseText(text);
+    if (subject && hasMention(available, subject) && values.every((value) => {
+      const amount = quantities.find((entry) => entry.number === value.number && entry.unit === value.unit);
+      return valueOccurrences(available, value, amount).length > 0;
+    })) return { ok: true };
     const unbound = requiresQuantityBinding(claimText) || requiresQuantityBinding(text);
     return unbound ? { ok: false, reason: "scope_unknown" } : { ok: true };
   }

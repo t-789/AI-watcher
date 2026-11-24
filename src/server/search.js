@@ -21,7 +21,9 @@ const BANNED_BASE_HOST = /(^|\.)google\./i;
 // 常见的二级公共后缀：registrable domain 要多取一段
 
 export function createSearch(options = {}) {
-  const provider = options.provider === "bocha" ? "bocha" : "searxng";
+  // 线上入口只允许博查。保留 searxng 分支供历史缓存回放和底层兼容测试使用，
+  // 生产服务不会再创建该服务商，也不会读取 SEARXNG_URL。
+  const provider = options.provider === "searxng" ? "searxng" : "bocha";
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const now = options.now ?? (() => Date.now());
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));

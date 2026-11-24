@@ -57,7 +57,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 | `src/server/store.js` | SQLite、增补表、JSONL 导出与清空 |
 | `src/server/stream-analysis/`、`src/core/stream-analysis/` | 浏览分析从指标和情形出发，对 20 个事件作三值判定，输出主结论及“这次我看了什么 / 平台正在推荐什么”两栏依据。见[统计口径](docs/STREAM-ANALYSIS-SPEC.md)、[事件定义](docs/EVENT-LAYER-SPEC.md)和[展示规范](docs/DATA-DISPLAY-SPEC.md) |
 | `src/server/ai.js` | 唯一 LLM 出口，DeepSeek；输出校验、缓存、降级 |
-| `src/server/search.js` | 唯一检索出口，博查 / SearXNG、限流、预算、缓存、熔断 |
+| `src/server/search.js` | 唯一检索出口，在线服务只用博查，含限流、预算、缓存、熔断与正文读取 |
 | `src/server/labeler.js` | 打标队列、叙述缓存、建议证据清洗 |
 | `src/server/verifier.js` | 门控→抽断言→检索→来源选择→立场→聚合→落库 |
 | `src/core/` | 纯函数分析；ring 环形队列、heap 小根堆、画像、推荐、覆盖、来源与核验 |
@@ -110,8 +110,8 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 - 在 B 站仅采集已渲染页面文字及用户打开字幕后显示的句子；不取完整字幕文件、不读音视频流、不拦截网络、不调平台内部接口、不进行账号写操作。
 - “DOM 已加载”只说明卡片已渲染。主画像的推荐卡片抽取没有视口可见比例或持续时间门槛。浏览分析采集器单独使用可见比例和持续时间门槛。涉及曝光精度时核对各自口径，避免把任一口径说成用户确实看见。
 - LLM 请求只能在 `ai.js`，检索请求只能在 `search.js`；保留可注入 fetch、超时、缓存与降级。
-- 外部能力沿用单一出口、可注入 fetch、超时和降级机制。LLM 出口有 `tests/server/llm-single-exit.test.js` 回归。检索保留串行请求、最小间隔、每日额度、熔断和相关性过滤。不用 Google 系检索；SearXNG 请求保留显式引擎白名单。
-- `SEARCH_PROVIDER=auto|bocha|searxng|none` 控制检索。默认 auto 在博查凭据可用时优先博查，由本机 SearXNG 兜底。配置见 README，部署见 `docs/IDEAS.md` §3.1，博查接口见 `docs/Bocha.md`。
+- 外部能力沿用单一出口、可注入 fetch、超时和降级机制。LLM 出口有 `tests/server/llm-single-exit.test.js` 回归。检索保留串行请求、最小间隔、每日额度、熔断和相关性过滤。在线检索只走博查 API，不启动或请求 SearXNG。
+- `SEARCH_PROVIDER=auto|bocha|none` 控制在线检索。默认 auto 与 bocha 都只用博查。配置见 README，博查接口见 `docs/Bocha.md`。底层 SearXNG 适配器及旧缓存仅供历史兼容测试和离线复盘，不属于产品运行路径。
 - API key 可由环境变量提供，或通过抽屉内的扩展来源隔离表单写入当前 Windows 用户的本机加密凭据。密钥字段仅允许在扩展表单与凭据保存链路处理，不进入 B 站页面 DOM、项目文件、浏览数据库、扩展存储、日志或 HTTP 响应。不得读取或打印用户 shell 配置中的密钥。
 - 发给模型的内容按功能白名单组织。打标使用标题、简介前 300 字、UP 主、时长和至多 3 条热评（每条至多 100 字）。目标文本、画像统计与候选摘要仅用于对应功能。抽断言时可增加已显示字幕，事实核验可使用公开检索标题与摘要。仅在显式启用正文补查时，才可增加所选第三方公开来源中与断言相关的段落。不得扩大为整页、音视频或账号信息。
 

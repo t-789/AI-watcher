@@ -87,7 +87,7 @@ $env:BOCHA_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host '博查 
 $env:SEARCH_PROVIDER = 'bocha'
 ~~~
 
-然后执行 `prepare-test.mjs` 打印的启动命令。如果已经启动过测试服务，先在它的终端按 `Ctrl+C`，再用原命令重启。指定 `bocha` 便于排查首次测试的检索来源。若已有本地 SearXNG，可配置为另一种检索方式。真实模型和博查调用使用各自账号额度。 [README 的检索配置](../README.md#隔离验收与人工评测)
+然后执行 `prepare-test.mjs` 打印的启动命令。如果已经启动过测试服务，先在它的终端按 `Ctrl+C`，再用原命令重启。指定 `bocha` 便于排查首次测试的检索来源。在线检索只使用博查 API，真实模型和博查调用使用各自账号额度。 [README 的检索配置](../README.md#隔离验收与人工评测)
 
 **启动成功的判断**。保留这个终端，浏览器打开脚本打印的状态地址（默认 `http://127.0.0.1:3790/api/status`）。确认 `ok: true`、端口正确。第一次空库显示 `data_mode: "empty"` 属正常。在线测试还要确认 `ai.mode` 与 `search.mode` 均为 `live`；这是配置状态，能否实际调用以第一轮核验为准。
 

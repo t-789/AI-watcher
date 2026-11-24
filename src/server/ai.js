@@ -230,7 +230,7 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v20"; // 完整数词与阈值区间校验；旧立场缓存不再复用
+const STANCE_PROMPT_VERSION = "v21"; // 同口径、发布版本、测试项目与实例指代边界；旧立场缓存不再复用
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -249,8 +249,12 @@ const STANCE_SYSTEM_PROMPT = [
   "contradict：来源针对**同一对象、同一指标**明确给出了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
   "来源讲的是同一系列里的其它型号、尺寸、规格、版本、年份（例如断言说 85 英寸款的分区数，来源说的是 65 英寸款），不算 contradict，判 irrelevant。",
   "统计口径或测试条件不同的数字（平均 vs 最高/峰值、含税 vs 不含税、不同软件版本或负载下的测试）不算 contradict，判 irrelevant。",
+  "发布机构、统计表版本或修订批次不同而没有明确说明对应关系时，不要用一个版本的数字反驳另一个版本；把它判 irrelevant，并在 missing 里填 metric 或 condition。",
+  "性能比较必须核对同一个测试项目和条件（例如 3DMark、Geekbench、Blender、不同 API 或不同负载不能互相反驳）。来源没有明确写出与断言相同的测试项目时，判 irrelevant。",
   "irrelevant：来源没有明确涉及这句话。拿不准的一律判 irrelevant。",
   "support 和 contradict 必须给 quote：逐字复制该来源标题或摘要里支撑你判断的那一段，不得改写；给不出 quote 就判 irrelevant。",
+  "字幕出现明显残缺、错字或词语拼接（例如职位词被截断）时，不要把语法残缺当作事实冲突。若来源只说明一个合理的完整表述，判 irrelevant。",
+  "‘这是/这是一台/画面中是’等画面实例身份不能仅凭产品规格页确认。来源只能证明型号存在时，判 irrelevant，并在 missing 里填 condition。",
   "support 和 contradict 还必须给 subject：这段引文在讲哪个对象（型号/版本/年份），逐字取引自文。引文里同时出现多个型号时，选真正被这句话描述的那一个；分不清是谁的数据，判 irrelevant。",
   "subject 只写对象名，数量修饰属于指标：例如「42余万条设备记录」的 subject 写「设备记录」。数量是否一致仍需比较；不得省略型号、尺寸、年份或版本来冒充同一对象。",
   "字幕中的案件名可能漏掉人名的叠字。只有同一金额及多项具体案情相符时才能识别为同案，subject 仍逐字复制来源人名，quote 必须包含金额和关键事实；不能仅凭相似名字判断。原始断言不可改写。",
@@ -1141,7 +1145,7 @@ export function validateStances(rawStances, sources, options = {}) {
     // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
     const subject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
-    const subjectValid = Boolean(subject) && hay.some((text) => text.includes(subject));
+    const subjectValid = Boolean(subject) && hay.some((text) => hasMention(text, subject));
     // 标题提供对象、摘要提供参数：这个"标题"只能是**来源自己的标题**（hay 已含来源标题），
     // 不能用待核内容的标题替外部证据证明对象（审核 N01）。参数归属另由 bindQuote 校验。
     // 条件（年份/单位/口径）只能分"出现/没出现"：缺失记 unknown，不自动认定一致。

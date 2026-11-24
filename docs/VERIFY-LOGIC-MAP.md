@@ -146,7 +146,7 @@
 ### 2.8 结论身份与版本
 
 - 结论身份 `claimIdentity = sha1(text, context.entity, context.qualifiers, semantic.expression/attitude/object_state)`。只按文本认领旧结论会把"句子抽对、对象换了"当成已核过。
-- 立场规则变更必须升 `STANCE_PROMPT_VERSION`（当前 `v20`），旧缓存自动不命中；来源策略变更升 `VERIFY.sourcePolicyVersion`（当前 `2026-11-23d`），旧结论标 `needs_reverification`、不参与自动弹窗、优先重核。
+- 立场规则变更必须升 `STANCE_PROMPT_VERSION`（当前 `v21`），旧缓存自动不命中；来源策略变更升 `VERIFY.sourcePolicyVersion`（当前 `2026-11-24a`），旧结论标 `needs_reverification`、不参与自动弹窗、优先重核。
 
 ## 3. 旧来源四档（兼容投影）
 

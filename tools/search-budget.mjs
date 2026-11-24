@@ -1,5 +1,5 @@
 // 只看不动：打印当日检索额度用量与上限（来自缓存文件的记账行 + constants/环境变量）。
-// 用法：node tools/search-budget.mjs [<data-dir>] [--provider bocha|searxng]
+// 用法：node tools/search-budget.mjs [<data-dir>] [--provider bocha]
 // 数据目录默认取环境变量 AIWATCHER_DATA_DIR，再退回仓库 data/（只读打开，不写）。
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -17,7 +17,7 @@ const envRaw = String(process.env.SEARCH_DAILY_BUDGET ?? "").trim();
 const envLimit = /^\d+$/.test(envRaw) ? Number(envRaw) : null;
 const today = new Date().toISOString().slice(0, 10);
 
-const files = { bocha: "search-cache-bocha.jsonl", searxng: "search-cache.jsonl" };
+const files = { bocha: "search-cache-bocha.jsonl" };
 let printed = 0;
 for (const [provider, file] of Object.entries(files)) {
   if (only && only !== provider) continue;

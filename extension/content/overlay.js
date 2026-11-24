@@ -1032,7 +1032,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const sec = section("服务状态");
     const st = ui.status;
     const ai = { live: "已配置", degraded: "当前使用基础分类", off: "未启用" }[st?.ai?.mode];
-    const providers = { bocha: "博查", searxng: "SearXNG" };
+    const providers = { bocha: "博查" };
     const search = st?.search;
     const names = search?.provider?.split(">").map((name) => providers[name] || name).join(" → ");
     const searchStatus = search?.mode === "live" ? "可用" : "未启用";
@@ -1093,7 +1093,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     help.open = nodes.apiSlot.querySelector("details")?.open ?? false;
     help.append(h("summary", null, "查看配置说明"),
       h("p", "aw-foot", "检索服务：" + (names || "未配置")),
-      h("p", "aw-api-help aw-foot", "在启动本地服务的终端设置 DEEPSEEK_API_KEY。检索可配置 BOCHA_API_KEY，或设置 SEARXNG_URL 使用 SearXNG。可用 SEARCH_PROVIDER 选择 auto、bocha、searxng 或 none。修改后重启本地服务。"));
+      h("p", "aw-api-help aw-foot", "在启动本地服务的终端设置 DEEPSEEK_API_KEY 和 BOCHA_API_KEY。可用 SEARCH_PROVIDER 选择 auto、bocha 或 none。修改后重启本地服务。"));
     sec.appendChild(help);
     if (!sec.isEqualNode(nodes.apiSlot.firstChild) && !nodes.apiSlot.contains(shadow.activeElement)) {
       nodes.apiSlot.replaceChildren(sec);

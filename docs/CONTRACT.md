@@ -300,8 +300,8 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
   diffs: ["number"|"time"|"scope"],  stale: boolean,
   text: "固定模板拼出的展示文案",
   thresholds_used: {...}, checked_at, model,
-  search_provider,   // 备用链里实际给出结果的服务商；补问过则为 "bocha+searxng"
-  search_notes: { from_cache, unresponsive_engines, dropped, attempts, escalation: null | { from, asked, added, before_reason?, reason? } }
+  search_provider,   // 当前在线运行只会是 "bocha"；历史记录可能保留 "bocha+searxng"
+  search_notes: { from_cache, dropped, attempts, escalation: null | { from, asked, added, before_reason?, reason? } } // 旧记录可含 SearXNG 尝试信息
 }
 ```
 
@@ -315,7 +315,7 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 
 ### 12.5 增补（2026-11-23）三档来源与核验结论
 
-自 `source_policy_version="2026-11-23a"` 起增补以下字段。当前策略 `2026-11-23d` 核对完整统计数词、否定阈值、展示精度区间与软件版本归属，结构版本沿用 `1`。缺少 `assessment_version` 或为未知版本时可看旧结果，客户端应提示重核。`peek` 只读，并返回 `needs_reverification`。老数据和 `/api/export`、回放继续使用同一结果 JSON。
+自 `source_policy_version="2026-11-23a"` 起增补以下字段。当前策略 `2026-11-24a` 额外核对统计发布口径、性能测试项目、画面实例身份与统计对象绑定，结构版本沿用 `1`。缺少 `assessment_version` 或为未知版本时可看旧结果，客户端应提示重核。`peek` 只读，并返回 `needs_reverification`。老数据和 `/api/export`、回放继续使用同一结果 JSON。
 
 | 字段 | 含义 |
 | --- | --- |

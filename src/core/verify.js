@@ -2,7 +2,7 @@
 // 输入只用已有的打标结果（topics + content_type），不引入新模型。
 import { VERIFY } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
-import { hasMention, normaliseText } from "./claim-context.js";
+import { claimValues, hasMention, normaliseText } from "./claim-context.js";
 
 // 返回 { status, reason }
 //   eligible        可以核验
@@ -212,10 +212,38 @@ function factExclusion(source, claim) {
   if (!isFactEligible(source)) return "reference_only";
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
   if (source.stance === "support" && source.uncovered?.length) return "partial_coverage";
+  // 画面实例身份需要画面或同一视频的明确识别。型号资料页只能证明型号存在。
+  if (source.stance === "support" && /^(?:这(?:是|是一台|是一部)|画面中(?:是|的)|该设备)/u.test(normaliseText(claim?.text))) return "instance_unverified";
+  const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");
+  // 统计发布版本或修订批次未对齐时，单一版本的数字不能直接构成反驳。
+  if (source.stance === "contradict" && /(?:初报|初步|初次发布|修订|更正|年鉴|统计公报)/u.test(material) &&
+      /(?:初报|初步|初次发布|修订|更正|年鉴|统计公报)/u.test(normaliseText(claim?.text))) return "release_mismatch";
+  // 统计发布方明确不同时，不能拿另一统计体系的数字直接反驳。
+  const departments = (value) => String(value ?? "").match(/(?:行政安全部|统计厅|统计局|民政部|登记厅|人口统计局|内务部|卫生部)/gu) ?? [];
+  const claimDepartments = departments(claim?.text);
+  const sourceDepartments = departments([material, source.snippet].filter(Boolean).join(" "));
+  if (source.stance === "contradict" && claimDepartments.length && sourceDepartments.length &&
+      !claimDepartments.some((name) => sourceDepartments.includes(name))) return "condition_mismatch";
+  // 多项统计出现两项以上的小幅差异且没有发布口径信息时，单份二档报道先保留待复核。
+  const claimQuantities = claimValues(claim?.text);
+  const sourceQuantities = [...material.matchAll(/(\d+(?:\.\d+)?)\s*(万|亿|%|％|‰)/gu)
+    .map((match) => ({ value: Number(match[1]), unit: match[2] }))];
+  const closeDifferences = claimQuantities.filter((claimValue) => sourceQuantities.some((sourceValue) => sourceValue.unit === claimValue.unit &&
+    sourceValue.value !== Number(claimValue.number) && Math.abs(sourceValue.value - Number(claimValue.number)) / Math.max(1, Math.abs(Number(claimValue.number))) <= 0.02));
+  if (source.stance === "contradict" && source.fact_source?.tier === 2 && closeDifferences.length >= 2) {
+    return "release_mismatch";
+  }
+  // 职位词被字幕截断时，辞任报道不能单独作为反驳。
+  if (source.stance === "contradict" && /(?:宣布|资讯|任命).{0,12}(?:总裁|首席执行官)/u.test(normaliseText(claim?.text)) &&
+      /辞去.{0,20}(?:总裁|首席执行官|董事会成员)/u.test(material)) return "transcription_uncertain";
+  // 性能数字必须来自同一测试项目。不同项目的数值不构成反驳。
+  const project = (value) => String(value ?? "").match(/(?:3DMark(?:\s*\w+)?|Geekbench|Blender|Cinebench|SPEC\w*|SNL)/iu)?.[0]?.toLowerCase() ?? null;
+  const claimProject = project([claim?.text, ...(claim?.context?.qualifiers ?? []), ...(claim?.context?.lines ?? []).map((line) => line?.text)].join(" "));
+  const sourceProject = project(material);
+  if (source.stance === "contradict" && claimProject && sourceProject && claimProject !== sourceProject) return "condition_mismatch";
   if (source.scope?.components?.region?.some((component) => component.state !== "matched")) return "condition_missing";
   const qualifiers = [...(claim?.context?.qualifiers ?? []), ...(claim?.plan?.anchors ?? [])
     .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.quote)];
-  const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");
   const yearText = [claim?.text, ...qualifiers].filter(Boolean).join(" ");
   const years = new Set([...explicitYears(yearText), ...qualifiers.filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
   const conditions = qualifiers.filter((q) => /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
