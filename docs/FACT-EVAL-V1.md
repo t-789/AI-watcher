@@ -41,6 +41,16 @@ node tools/score-authored-dataset.mjs --report ignore/eval-v1/round1/judge.json 
 
 开发侧有 148 段视频、200 道可计分核验题（77 对、51 错、72 待补证）。定稿后要做独立验收，将 `--split dev` 改为 `--split holdout`，换新的输出和缓存路径。保留侧有 18 段、34 题（18 对、6 错、10 待补证）。运行途中失败时，检查报错与网络，再在新目录复测；复用旧缓存需要在结果中注明。
 
+回放默认最多同时处理 10 段，每完成一段打印一次进度，例如 `[5/148]`。同一段内的核验题依次运行，报告按数据集顺序保存。遇到接口限流时可在回放命令末尾加 `--concurrency 3`，串行使用 `--concurrency 1`。
+
+分别运行两阶段后，也可以离线配对评分。两份原始报告应来自同一轮、同一模型和同一批片段。
+
+```sh
+node tools/score-authored-dataset.mjs --report ignore/eval-v1/round1/judge.json --extract-report ignore/eval-v1/round1/extract.json --out ignore/eval-v1/round1/paired-score.json
+```
+
+交叉统计的分母是期望判对或判错的主断言主查题，分子是同一断言在抽取中命中且固定核验方向正确的题数。补查、次要断言和保护题单独计分。单阶段评分跳过交叉统计；评分 JSON 中未测阶段的指标为 `null`。
+
 ## 3. 解读结果
 
 | 看哪里 | 回答什么问题 |

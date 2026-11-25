@@ -19,6 +19,8 @@ const DIR = resolve(process.cwd(), value("--dir", "fixtures/verify-eval/authored
 const PHASE = value("--phase", "all");
 const STAGES = String(value("--stage", "extract,judge")).split(",").map((s) => s.trim()).filter(Boolean);
 const LIMIT = Number(value("--limit", "0"));
+const concurrency = Number(value("--concurrency", "10"));
+if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("--concurrency 需要正整数");
 const ONLY = value("--case", "");
 const ONLY_LIST = String(value("--cases", "")).split(",").map((s) => s.trim()).filter(Boolean);
 // --claim-source extraction：用真实抽取器抽出来的那句当事前固定断言（检验「先抽取再核验」与「只跑核验」是否同一输入）
@@ -91,12 +93,11 @@ if (DUMP) {
   console.log("已导出核验输入 " + rows.length + " 条 → " + DUMP + "（未调用模型、未联网）");
   process.exit(0);
 }
-const ai = offlineCheck ? {
+const makeAI = () => offlineCheck ? {
   model: "offline-check", usageStats: () => ({ http_attempts: 0 }),
   judgeStances: async () => ({ stances: [], degraded: false }),
   extractClaims: async () => ({ claims: [], degraded: false }),
 } : createAI({ cachePath: CACHE });
-if (!offlineCheck && ai.mode !== "live") { console.error("请在当前终端设置 DEEPSEEK_API_KEY"); process.exit(1); }
 
 // 冻结候选：忽略查询文本，回放该断言登记的同一份快照；不联网。
 function frozenSearch(snapshot) {
@@ -170,7 +171,7 @@ const matches = (claimText, candidate) => {
   return false;
 };
 
-async function runExtract(store, input, row) {
+async function runExtract(ai, store, input, row) {
   const contentId = "authored-extract-" + row.case_id;
   const segs = seed(store, contentId, input);
   const before = ai.usageStats();
@@ -193,11 +194,11 @@ async function runExtract(store, input, row) {
     main_hit: mainHit, within_k: mainHit.index !== null && mainHit.index < VERIFY.maxClaims,
     extras: extra, reject_hits: rejectHits,
     segments_sent: store.getSegments(contentId).length,
-    usage: usageDelta(before),
+    usage: usageDelta(ai, before),
   };
 }
 
-async function runJudge(store, input, task, snapshot) {
+async function runJudge(ai, store, input, task, snapshot) {
   // 每条 arm 一份独立内容：否则第二次回放会复用上一次存下的结论，补查等于没跑
   const contentId = "authored-judge-" + input.case_id + "-" + task.claim_id + "-" + snapshot.snapshot_id;
   const segs = seed(store, contentId, input);
@@ -237,12 +238,11 @@ async function runJudge(store, input, task, snapshot) {
     })),
     candidate_order: (snapshot.candidates ?? []).map((c) => c.url),
     candidate_hash: sha(JSON.stringify((snapshot.candidates ?? []).map((c) => [c.index, c.url, c.snippet]))),
-    usage: usageDelta(before),
+    usage: usageDelta(ai, before),
   };
 }
 
-const usageBaseline = { value: null };
-function usageDelta(before) {
+function usageDelta(ai, before) {
   const after = ai.usageStats();
   const keys = Object.keys(after);
   const out = {};
@@ -262,18 +262,19 @@ const selected = inputs.filter((row) => (split === "all" || sideByCase.get(row.c
   && (!ONLY || row.case_id === ONLY) && (!ONLY_LIST.length || ONLY_LIST.includes(row.case_id)))
   .slice(0, LIMIT > 0 ? LIMIT : undefined);
 if (!selected.length) throw new Error("筛选结果为空，请核对划分与题号");
+// 每个工作槽串行处理一段中的各道题，隔离 SQLite 与用量计数。缓存共用一个同步追加的 JSONL。
+const clients = Array.from({ length: Math.min(concurrency, selected.length) }, makeAI);
+if (!offlineCheck && clients[0].mode !== "live") { console.error("请在当前终端设置 DEEPSEEK_API_KEY"); process.exit(1); }
 const report = { dataset: "authored-bocha-v1", split, offline_check: offlineCheck,
-  started_at: new Date().toISOString(), model: ai.model, policy: VERIFY.sourcePolicyVersion,
+  concurrency: clients.length, started_at: new Date().toISOString(), model: clients[0].model, policy: VERIFY.sourcePolicyVersion,
   strategy: "legacy", body_fetch: false, stages: STAGES, case_count: selected.length, cases: [] };
-const store = createStore();
-try {
-  for (const input of selected) {
+async function runCase(ai, store, input) {
     const row = goldById.get(input.case_id);
-    if (!row) { report.cases.push({ case_id: input.case_id, error: "没有 gold" }); continue; }
+    if (!row) return { case_id: input.case_id, error: "没有 gold" };
     const entry = { case_id: input.case_id, phase: input.phase, layer: row.layer, family_id: row.family_id ?? null,
       expected_truth: row.expected_truth, must_abstain: row.must_abstain, gap_type: row.gap?.type ?? null };
     if (STAGES.includes("extract")) {
-      try { entry.extract = await runExtract(store, input, row); }
+      try { entry.extract = await runExtract(ai, store, input, row); }
       catch (error) { entry.extract = { error: String(error?.message ?? error) }; }
     }
     if (STAGES.includes("judge")) {
@@ -286,17 +287,29 @@ try {
         if (!snapshot) { entry.judge.push({ task_id: task.task_id, error: "快照缺失" }); continue; }
         try {
           entry.judge.push({ task_id: task.task_id, claim_id: task.claim_id, expected: task.expected,
-            ...(await runJudge(store, input, task, snapshot)) });
+            ...(await runJudge(ai, store, input, task, snapshot)) });
         } catch (error) { entry.judge.push({ task_id: task.task_id, claim_id: task.claim_id, error: String(error?.message ?? error) }); }
       }
     }
-    report.cases.push(entry);
-    const judged = (entry.judge ?? []).filter((j) => j.verdicts?.length).map((j) => j.claim_id + ":" + (j.verdicts[0].assessment ?? j.status)).join(" ");
-    console.log(input.case_id + "  " + row.layer + "  抽取 " + (entry.extract ? (entry.extract.claims_count ?? "?") + " 条" + (entry.extract.main_hit?.index !== null ? " 命中" : " 未命中") : "跳过") + (judged ? "  |  判定 " + judged : ""));
-  }
-} finally {
-  store.close();
+    return entry;
 }
+let next = 0;
+let completed = 0;
+await Promise.all(clients.map(async (ai) => {
+  const store = createStore();
+  try {
+    while (next < selected.length) {
+      const index = next++;
+      const entry = await runCase(ai, store, selected[index]);
+      report.cases[index] = entry;
+      const parts = [`[${++completed}/${selected.length}]`, entry.case_id, entry.layer];
+      if (entry.error) parts.push(entry.error);
+      if (entry.extract) parts.push(entry.extract.error ?? `抽取 ${entry.extract.claims_count} 条${entry.extract.main_hit.index === null ? " 未命中" : " 命中"}`);
+      for (const j of entry.judge ?? []) parts.push(`${j.task_id} ${j.error ?? j.verdicts?.[0]?.assessment ?? j.status}`);
+      console.log(parts.filter(Boolean).join("  "));
+    }
+  } finally { store.close(); }
+}));
 
 if (DETERMINISM) {
   const input = inputs.find((row) => row.case_id === DETERMINISM);
@@ -307,8 +320,8 @@ if (DETERMINISM) {
     const store2 = createStore();
     try {
       const snapshot = snapshots.get(snapshotFor(input.case_id, candidate));
-      const first = await runJudge(store2, input, candidate, snapshot);
-      const second = await runJudge(store2, input, candidate, snapshot);
+      const first = await runJudge(clients[0], store2, input, candidate, snapshot);
+      const second = await runJudge(clients[0], store2, input, candidate, snapshot);
       report.determinism = { case_id: DETERMINISM, same_candidate_hash: first.candidate_hash === second.candidate_hash,
         same_assessment: JSON.stringify(first.verdicts) === JSON.stringify(second.verdicts),
         same_source_order: JSON.stringify((first.verdicts[0]?.sources ?? []).map((s) => s.url)) === JSON.stringify((second.verdicts[0]?.sources ?? []).map((s) => s.url)),
@@ -318,8 +331,10 @@ if (DETERMINISM) {
 }
 
 report.finished_at = new Date().toISOString();
-report.usage = ai.usageStats();
-writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n");
+report.usage = {};
+for (const ai of clients) for (const [key, count] of Object.entries(ai.usageStats())) {
+  report.usage[key] = (report.usage[key] ?? 0) + count;
+}
 report.search_requests = 0;
 report.body_fetch_requests = 0;
 report.fee_cny = feeOf(report.usage);
