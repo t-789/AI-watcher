@@ -24,6 +24,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 6. 采集和浏览器相关：`docs/COMPLIANCE.md`、`docs/TEST-SUBTITLE.md`。
 7. 11 月 16 日接手快照见 `docs/PROJECT-REVIEW-2026-11-16.md`，人工评测流程见 `docs/MANUAL-EVALUATION.md`。
 8. 使用冻结的事实核验测试集 v1 做回归、对照和汇报时，先读 [Agent 测评指南](docs/FACT-EVAL-V1-AGENT.md)。首次配置及结果解读见 [人工使用指南](docs/FACT-EVAL-V1.md)。
+9. （人工编写）在进行修改前先运行git pull拉取最新代码。如果你是子智能体则忽略。
 
 中期检查已结束。最终汇报、演示页面、API 成本和扩展开销测量材料归档在 `midterm-pre/`。[最终 PPT](midterm-pre/AI-Watcher-Midterm-final.pptx) · [投屏入口](midterm-pre/投屏入口.html)
 
