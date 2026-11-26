@@ -324,7 +324,7 @@ export function createApp(deps = {}) {
     const contentId = verifyTarget(body.content_id, body.url);
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
-    // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md §3）。只接受手动触发，自动轮次永远走门控。
+    // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md）。只接受手动触发，自动轮次永远走门控。
     const trigger = body.trigger === "auto" ? "auto" : "manual";
     const overrideGate = body.override_gate === true && trigger === "manual";
     const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate });

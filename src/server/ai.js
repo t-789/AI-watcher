@@ -11,7 +11,7 @@ import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transc
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
-// docs/CONTRACT.md §1 冻结的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
+// docs/CONTRACT.md 约定的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
 const CONTRACT = Object.freeze({
   PORT: 3789,
   SCHEMA_VERSION: 1,
@@ -1139,7 +1139,7 @@ export function validateClaims(rawClaims, sources, options = {}) {
   return out;
 }
 
-// 这条断言值不值得花一次检索（docs/VERIFY-SPEC.md §4）：至少要有一个"能对上公开记录"的检索锚点。
+// 这条断言值不值得花一次检索（docs/VERIFY-SPEC.md）：至少要有一个"能对上公开记录"的检索锚点。
 // 反例（真机）：2026-11-16「早上六点就会起床」「其中卢小青和小唐两个人不只是老乡」——
 // 私人作息与关系推断，公开资料里没有，搜出来的全是无关的学校案例与法院通报。
 // "我每天6点起床"这类只有当事人自己知道的陈述：公开资料核对不了，不进候选。
@@ -1175,7 +1175,7 @@ export function buildClaimQuery(entity, qualifiers, rawQuery) {
   return kept.join(" ");
 }
 
-// 指代：没有可定位的对象就不能当作断言（docs/VERIFY-SPEC.md §14）。
+// 指代：没有可定位的对象就不能当作断言（docs/VERIFY-SPEC.md）。
 // 计划模式下这类原句会进 deferred，而不是像 legacy 那样静默丢弃。
 const PRONOUN_RE = /(这代|那代|这个|那个|该款|这款|它)/;
 

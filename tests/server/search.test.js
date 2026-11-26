@@ -384,7 +384,7 @@ test("fullTermHits：只数整词命中的查询词", () => {
   assert.equal(fullTermHits("", "x"), 0);
 });
 
-// ---- 博查官方错误码（docs/Bocha.md §七）与服务商级熔断 ----
+// ---- 博查官方错误码（docs/archive/README.md 中的博查资料）与服务商级熔断 ----
 import { createSearchChain } from "../../src/server/search.js";
 
 const bochaOk = (n = 1, q = "q") => ok({ code: 200, data: { webPages: { value: Array.from({ length: n }, (_, i) => ({ name: q + " 标题" + i, url: "https://site" + i + ".com/p" + n, snippet: q + " 摘要内容" + i, summary: q + " 摘要内容" + i, siteName: "站点", datePublished: "2026-09-24T10:00:00+08:00" })) } } });

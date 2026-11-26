@@ -423,7 +423,7 @@ export function createVerifier(deps = {}) {
   }
 
   // 阶段 1 + 已存的核验结论：GET 用，不触发检索。
-  // options.overrideGate：用户手动越过门控（docs/VERIFY-SPEC.md §3）。只由手动点击触发，
+  // options.overrideGate：用户手动越过门控（docs/VERIFY-SPEC.md）。只由手动点击触发，
   // 结论打 gate_override，永不进入自动弹窗。
   async function verify(contentId, snapshot = null, options = {}) {
     const item = store.getItem(contentId);

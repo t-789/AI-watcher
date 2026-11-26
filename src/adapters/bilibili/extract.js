@@ -7,7 +7,7 @@ const MAX_DESC = 800;
 const MAX_COMMENTS = 8;
 const MAX_SUBTITLE_LINE = 200;
 // 播放器字幕层的候选选择器（按优先级）。B 站改版后这里最先失效：失效时 extractSubtitleLine 返回 ""，
-// 采集退化为只记观看区间，不会报错。选择器以真机实测为准（见 docs/TEST-SUBTITLE.md）。
+// 采集退化为只记观看区间，不会报错。选择器以真机实测为准（见 docs/MANUAL-EVALUATION.md#字幕走查）。
 // 播放器在用户打开「字幕设置」时会临时显示的预览句，不是视频内容
 const SUBTITLE_PLACEHOLDERS = new Set(["字幕样式测试"]);
 const SUBTITLE_SELECTORS = [

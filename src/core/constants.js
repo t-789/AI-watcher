@@ -123,7 +123,7 @@ export const VERIFY = {
   candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
-  // 档位聚合阈值（docs/VERIFY-SPEC.md §7，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。
+  // 档位聚合阈值（docs/VERIFY-SPEC.md，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。
   thresholds: {
     minIndependentSupport: 2, // consistent 需要的独立有效支持来源数
     minIndependentContradict: 2, // contradicted 需要的独立有效反驳来源数
@@ -139,7 +139,7 @@ export const VERIFY = {
 
 // 单 Agent 核验的搜索计划与有界补查（docs/PLAN-AGENT-SEARCH.md §3–§4）。
 // 预算全部在代码里执行：模型只能提"改写查询"这类动作，能不能做由这里的上限和期限决定。
-// 全部是待评测校准参数；改这里必须同步 docs/VERIFY-SPEC.md §16 与诊断里的实际值。
+// 全部是待评测校准参数；改这里必须同步 docs/VERIFY-SPEC.md 与诊断里的实际值。
 export const VERIFY_PLAN = {
   version: "1",
   maxQueryChars: 60, // 与旧 query 同口径：按完整词截断
@@ -187,7 +187,7 @@ export const SEARCH = {
   // 我们自己的成本闸门：博查约 ¥0.036/次，100 次 ≈ ¥3.6/天。可用 env SEARCH_DAILY_BUDGET 覆盖，
   // 0 = 不限（研发/评测期），负数与非数字按默认值处理。
   dailyBudget: { searxng: 500, bocha: 1000 },
-  // 服务商级熔断（博查官方错误码，docs/Bocha.md §七）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟
+  // 服务商级熔断（博查官方错误码，docs/archive/README.md 中的博查资料）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟
   providerBlockMs: { auth_failed: 60 * 60 * 1000, quota_exhausted: 60 * 60 * 1000, rate_limited: 60 * 1000 },
   cacheTtlMs: 3 * DAY_MS,
   maxResults: 8,

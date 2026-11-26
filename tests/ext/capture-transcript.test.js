@@ -1,5 +1,5 @@
 // 在 node 里用假的 chrome / document / video / 时钟把 capture.js 真跑一遍，
-// 验证字幕累积与观看区间的切分逻辑（真机行为仍需人工在 B 站验证，见 docs/TEST-SUBTITLE.md）。
+// 验证字幕累积与观看区间的切分逻辑（真机行为仍需人工在 B 站验证，见 docs/MANUAL-EVALUATION.md#字幕走查）。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1,4 +1,4 @@
-// 来源分级与去重：纯函数，无 I/O、不读时钟。规则见 docs/VERIFY-SPEC.md §7.1 与 §10。
+// 来源分级与去重：纯函数，无 I/O、不读时钟。规则见 docs/VERIFY-SPEC.md。
 import { SOURCE_TIERS, SOURCE_PUBLISHERS, VENDOR_SITES, VERIFY } from "./constants.js";
 
 // 扁平化成 [{domain, tier}]，匹配时取「最长后缀」，所以 mp.weixin.qq.com(4) 能压过 qq.com(3)

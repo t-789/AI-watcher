@@ -1,4 +1,4 @@
-// 核验结论的展示文案：固定模板，由代码拼，不让模型自由发挥（docs/VERIFY-SPEC.md §8）。
+// 核验结论的展示文案：固定模板，由代码拼，不让模型自由发挥（docs/VERIFY-SPEC.md）。
 // 纯函数。我们自己写的措辞不得含 VERIFY.bannedWords；来源原文与断言原句只以「」引用。
 import { VERIFY } from "./constants.js";
 

@@ -118,7 +118,7 @@ export function createSearch(options = {}) {
     return response.json();
   }
 
-  // 失败原因分类。博查官方错误码（docs/Bocha.md §七）：401 密钥无效 / 403 余额不足 / 429 频率超限 / 400、500 其它。
+  // 失败原因分类。博查官方错误码（docs/archive/README.md 中的博查资料）：401 密钥无效 / 403 余额不足 / 429 频率超限 / 400、500 其它。
   // SearXNG 的非 2xx 一律算 unreachable（它没有这种语义）。
   function failureReason(error) {
     if (error?.name === "AbortError") return "cancelled"; // 调用方取消了（总期限到了），不是服务故障
@@ -360,7 +360,7 @@ function parseSearxng(body) {
   return { results, unresponsive: body?.unresponsive_engines ?? [] };
 }
 
-// 官方文档 docs/Bocha.md：data.webPages.value[]，字段 name/url/snippet/summary/siteName/datePublished。
+// 博查响应（原始资料见 docs/archive/README.md）：data.webPages.value[]，字段 name/url/snippet/summary/siteName/datePublished。
 // 注意：dateLastCrawled 其实是发布时间且带误导性的 Z，必须用 datePublished（官方文档明说）。已用真 key 验证（2026-11-06）。
 function parseBocha(body) {
   const list = body?.data?.webPages?.value ?? body?.webPages?.value ?? [];

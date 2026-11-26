@@ -79,7 +79,7 @@ function sourcesAreStale(sources, claim, now, days) {
     sources.every(({ published_at }) => Number.isFinite(Date.parse(published_at)) && now - Date.parse(published_at) > minAge);
 }
 
-// ---- 档位聚合（docs/VERIFY-SPEC.md §7）----
+// ---- 档位聚合（docs/VERIFY-SPEC.md）----
 // 纯函数：不读时钟（now 是参数）、无 I/O；输入顺序打乱结果不变。取向：严——弹窗代表我们很有把握。
 //
 // judged  : 已去重、档位 1–3、已标好 stance 的独立来源 [{source_id,title,url,site,tier,published_at,stance,quote,diff}]
