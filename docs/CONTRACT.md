@@ -117,7 +117,7 @@ setGoal(g) reset() exportJSONL() stats() ensureItemForObservation(obs)`
 | 方法 | 路径 | 请求 | 响应 |
 | --- | --- | --- | --- |
 | GET | `/api/status` | – | `{ ok, version, port, data_mode, window, counts:{items,exposures,actions}, ai:{mode:"live"|"degraded"|"off", cached, pending, model}, paused }` |
-| POST | `/api/local-credentials` | 扩展后台发送 JSON，带 `X-AI-Watcher-Settings: 1`。`action` 为 `status` 或 `save`，保存时传 `provider` 与 `key` | 仅返回本机存储可用性与两类服务的配置状态。此路由没有跨域预检许可，不返回密钥。 |
+| POST | `/api/local-credentials` | 扩展后台发送 JSON，带 `X-AI-Watcher-Settings: 1`，来源须为扩展。`action` 为 `status` / `pair` / `save`；保存需配对会话（`X-AI-Watcher-Session`）。详见 §20 | 只返回本机存储可用性、配对状态与两类服务的非秘密配置（基址、模型名、已配置）。此路由没有跨域预检许可，不返回密钥。 |
 | POST | `/api/ingest` | §5 | `{ ok, accepted:{exposures,actions}, deduped:{exposures,actions}, new_items, ai_pending }` |
 | GET | `/api/profile?days=7` | – | `Snapshot` + `ai:{narrative, suggestions[], model, cached, degraded}` |
 | POST | `/api/goal` | `{ goal_text, intent_mode, exclusions?: [], defer_analysis?: bool }` | `GoalProfile`，延后分析时另含 `analysis_pending` |
@@ -150,8 +150,8 @@ POST /api/ingest
 
 ## 6. AI 契约（DeepSeek）
 
-- Key 只从 `process.env.DEEPSEEK_API_KEY` 读，**任何日志/文件/响应都不能回显 key**。缺失 → `ai.mode="degraded"`，走关键词兜底，绝不 500。
-- Base URL `https://api.deepseek.com/chat/completions`，`model: "deepseek-chat"`，`response_format: {"type":"json_object"}`，`temperature: 0`。
+- Key 从本机凭据库按次读取（§20），**任何日志/文件/响应都不能回显 key**。缺失 → `ai.mode="degraded"`，走关键词兜底，绝不 500。产品运行时不从环境变量或 .env 取 Key；环境变量只留给开发与测评脚本显式传参。
+- 默认 Base URL `https://api.deepseek.com`（拼接为 `/chat/completions`），默认 `model: "deepseek-chat"`；用户可在设置页换成其他 OpenAI Chat Completions 兼容基址与模型名（§20）。`response_format: {"type":"json_object"}`、`temperature: 0` 保持不变，输出仍按本契约校验。
 - 打标输入只给：`title`、`desc 前 300 字`、`author`、`comments 前 3 条`、`duration`。**禁止**发送页面其它内容。
 - 打标输出（必须校验，字段缺失 → 丢该字段，不编造）：
 ```json
@@ -592,3 +592,30 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 启用时模型网络共享并发为 2，多视角最多占 1；关闭时原 AI 调度不变。核心 20 秒、专业 25 秒期限含等待；检索最多三个实际请求（含备用）。search 增补可选 maxCacheAgeMs / isolationKey，原调用默认规则保持；读取缓存真实 fetched_at，不把旧来源改标为本轮新检索。
 
 本次模块及直接请求分派测试不代表真实 HTTP/浏览器验收。当前环境端口权限阻断了完整测试，真实模型的准确性与延迟仍待评测。
+
+## 20. 增补（2026-11-25）：凭据库、配对会话与自选模型端点
+
+**凭据库。** 每个服务数据目录内单设 `credentials.sqlite`（WAL），与浏览数据、导出与回放库隔离。三张表：`credentials(user_id, service, base_url, model, key_cipher, key_nonce, key_tag, encryption_version, version, updated_at)`、`migration(name, version, applied_at)`、`sessions(user_id, token_hash, extension_id, created_at, expires_at, revoked_at)`。`service` 取 `model` 或 `search`；`search` 地址固定为博查，只存 Key。
+
+**加密。** Key 以 AES-256-GCM 存储，每次写入独立 12 字节 nonce，认证数据为 `{user_id, service, base_url, encryption_version}`——换地址的密文在新地址下解不开。32 字节数据密钥只交当前 OS 用户保护：Windows DPAPI、macOS Keychain（命令走标准输入，不进 argv）、Linux Secret Service。保护机制不可用时返回可恢复错误，**禁止落盘明文**；库、WAL 与导出里都不出现 Key。
+
+**迁移。** 旧版 Windows 注册表凭据只在首次迁移时读一次，事务写入并解密核对后才记 `migration(legacy-credentials, 1)`；失败不写记录、可重试；已有新值优先。
+
+**配对与会话。** 服务启动后首次读取设置页状态时，在服务终端打印一次性配对码（`[凭据] 配对码：XXXX-XXXX`，10 分钟有效）。扩展设置页用 `action:"pair"` 提交配对码换取会话凭证：32 字节随机值，库里只存 sha256 摘要，绑定用户与扩展身份（取自请求 Origin），可过期、可撤销。用户标识本身不能授权读写凭据。
+
+**接口。**
+
+| action | 请求 | 响应 |
+| --- | --- | --- |
+| `status` | – （不需要会话） | `{ available, paired, session:{expires_at}|null, pairing:{required, expires_at}|null, providers:{model:{configured, saved, locked, version, base_url, model, available, editable}, search:{…同构但不含 base_url/model}} }` |
+| `pair` | `{ code }` | 200 `{ token, expires_at, …status }`；码错或过期 → 401 `invalid_pairing_code` |
+| `save` | `{ provider:"model", key?, base_url, model }` 或 `{ provider:"search", key }`（需 `X-AI-Watcher-Session`） | 200 status；无会话 → 401 `session_invalid`；参数非法 → 400 `invalid_key|invalid_model|invalid_url|insecure_scheme|embedded_credentials|query_not_allowed|fragment_not_allowed|invalid_provider|invalid_config`；换地址但未给新 Key → 400 `key_required_for_new_endpoint`；旧密文解不开、需重新录入 → 409 `credentials_locked`；凭据库/钥匙串暂不可用（可重试）→ 503 `credentials_unavailable` |
+
+`locked` 表示「库里这一行还在，但本机解不开」：数据密钥被删除（换机器、重装、清钥匙串）或认证数据不符时如实回报，界面据此提示重新录入 Key。探测只回状态，不回传明文。
+
+恢复语义：数据密钥确实丢失（读钥匙串**成功但为空**）时，重新录入 Key 会生成新的数据密钥并只重写这一行，其它服务行继续如实报 `locked`，直到各自重新录入；读钥匙串**报错**（临时故障）不生成新密钥，仍回 `credentials_unavailable`。数据密钥丢失时「沿用已保存的 Key」的保存不再成功，而是报 `credentials_locked`，避免空转成功。
+
+**端点策略。** 只接受绝对 http(s)；远程必须 HTTPS，回环地址（`127.0.0.1`、`::1`、`localhost`、`*.localhost`）可显式用 HTTP；拒绝 URL 中的用户名、密码、查询串与片段；保留用户填写的路径前缀（含 `/v1`），后端统一拼接一次 `/chat/completions`；Bearer 认证；**不跟随重定向**，避免把 Key 带去别处。更换服务地址必须在同一次保存里录入该目的地的 Key。
+
+**生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
+

@@ -5,9 +5,10 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion,
+  bindQuote, blockingConditionMissing, clauseGaps, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
+import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
 // docs/CONTRACT.md §1 冻结的取值，避免服务层被上游进度卡住（契约取值本就是冻结的）。
@@ -39,9 +40,14 @@ export function toneViolation(text) {
 const GOAL_TOPIC_LIMIT = Number.isInteger(coreConstants?.GOAL_TOPIC_LIMIT) ? coreConstants.GOAL_TOPIC_LIMIT : 4;
 export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 
-const BASE_URL = "https://api.deepseek.com/chat/completions";
-const DEFAULT_MODEL = "deepseek-chat";
+// 唯一 LLM 出口：全仓库只有本文件出现 chat/completions（tests/server/llm-single-exit.test.js 锁住这条不变式）。
+// 地址不再硬编码：由 model-endpoint.js 的 normaliseModelBaseUrl 按用户配置拼出；
+// 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
+const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 25_000;
+// 升级前写下的缓存行没有端点身份，只属于「默认端点 + 默认模型」这一种配置。
+const DEFAULT_CACHE_IDENTITY = modelConfigIdentity({ base_url: DEFAULT_MODEL_BASE_URL, model: DEFAULT_MODEL_NAME });
+const firstText = (...values) => values.map((value) => (typeof value === "string" ? value.trim() : "")).find(Boolean) ?? null;
 const MAX_BATCH = 8;
 const MAX_CONCURRENCY = 2;
 const MAX_ATTEMPTS = 2; // 首次 + 1 次重试（仅网络/5xx）
@@ -230,7 +236,8 @@ const REFINE_SYSTEM_PROMPT = [
 // 提示词或校验规则变了就把版本号加一：缓存键包含它，旧结果自动作废。
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
-const STANCE_PROMPT_VERSION = "v21"; // 同口径、发布版本、测试项目与实例指代边界；旧立场缓存不再复用
+// v22：校验语义增加三类分句绑定（事件日期、增长比较基期、分组披露），旧立场缓存不再复用。
+const STANCE_PROMPT_VERSION = "v22"; // 同口径、发布版本、测试项目、实例指代边界与分句绑定
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -267,18 +274,84 @@ const STANCE_SYSTEM_PROMPT = [
 ].join("\n");
 
 export function createAI(options = {}) {
-  let apiKey = String(options.apiKey ?? process.env.DEEPSEEK_API_KEY ?? "").trim();
-  const model = options.model ?? DEFAULT_MODEL;
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const now = options.now ?? (() => Date.now());
   const cachePath = options.cachePath ?? null;
-  const cache = loadCache(cachePath);
+  const cache = loadCache(cachePath);  // { values, models }
+  // 产品运行时的 Key 只来自用户配置（main.js 注入的 resolveConfig），不从环境变量取。
+  // options.apiKey 只是显式注入，留给工具与单测。
+  const resolveConfig = typeof options.resolveConfig === "function" ? options.resolveConfig : null;
+  let injectedKey = String(options.apiKey ?? "").trim();
+  const injectedModel = options.model ?? DEFAULT_MODEL_NAME;
+  // 显示状态：最近一次读到的模型名与基址（都不是秘密）。Key 只在单次请求内存在，不缓存。
+  let displayModel = injectedModel;
+  let displayEndpoint = DEFAULT_MODEL_BASE_URL;
+  let displayMode = injectedKey ? "live" : "degraded";
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
   const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(MAX_CONCURRENCY);
-  // key 只影响 mode，绝不出现在任何返回/log 里。
-  const mode = () => apiKey ? "live" : "degraded";
+
+  // 每次真正发请求前读一次配置。读到空配置 / 无 Key / 地址非法 → null，
+  // 调用方按既有方式降级（不请求、不写缓存）。返回的 Key 只属于这一次请求。
+  async function readConfig() {
+    let raw = null;
+    if (resolveConfig) {
+      try {
+        raw = await resolveConfig();
+      } catch {
+        raw = null; // 读取失败按未配置处理：降级，不崩
+      }
+    }
+    const key = String(raw?.key ?? "").trim() || injectedKey;
+    const modelName = (typeof raw?.model === "string" && raw.model.trim()) || injectedModel;
+    const requested = firstText(raw?.baseUrl, raw?.base_url) ?? DEFAULT_MODEL_BASE_URL;
+    const endpoint = normaliseModelBaseUrl(requested);
+    // 显示状态如实反映最近一次读取，包括读不到 Key 与地址非法。
+    displayModel = modelName;
+    displayEndpoint = endpoint.ok ? endpoint.base_url : requested;
+    if (!key || !endpoint.ok || !endpoint.chat_url.endsWith(CHAT_COMPLETIONS_PATH)) {
+      displayMode = "degraded";
+      return null;
+    }
+    displayMode = "live";
+    return {
+      key,
+      chatUrl: endpoint.chat_url,
+      model: modelName,
+      version: raw?.version ?? null,
+      // 缓存身份：规范化端点 × 模型名，不含 Key。
+      identity: modelConfigIdentity({ base_url: endpoint.base_url, model: modelName }),
+    };
+  }
+
+  // 只读一次配置用于显示：启动日志与保存后立刻准确。绝不把 Key 留给后续请求。
+  async function refresh() {
+    await readConfig();
+    return { mode: displayMode, model: displayModel, endpoint: displayEndpoint };
+  }
+
+  // 模型相关缓存键 = 既有规则版本 + 端点×模型身份（互相并列，任一变化都视为未命中）。
+  const scopedKey = (baseKey, identity) => sha1(baseKey + "|" + identity);
+
+  // 缓存查找。升级前写下的旧行没有端点身份：只有当前就是「默认端点 + 默认模型」
+  // 且规则版本对得上时才复用，否则视为未命中。
+  function lookupCache(baseKey, identity) {
+    const key = scopedKey(baseKey, identity);
+    const hit = cache.values.get(key);
+    if (hit !== undefined) return { key, value: hit, model: cache.models.get(key) ?? null };
+    const legacy = identity === DEFAULT_CACHE_IDENTITY ? cache.values.get(baseKey) : undefined;
+    return { key, value: legacy ?? null, model: legacy !== undefined ? (cache.models.get(baseKey) ?? null) : null };
+  }
+
+  // 写缓存：键按本次请求实际用的身份算，行里记实际用的模型名。
+  function remember(baseKey, config, used, value) {
+    const key = scopedKey(baseKey, used?.identity ?? config.identity);
+    const model = used?.model ?? config.model;
+    cache.values.set(key, value);
+    cache.models.set(key, model);
+    appendCache(cachePath, key, value, model, now);
+  }
 
   function callChat(system, user, requestOptions = {}) {
     // 未启用模块时保留既有调度；开启后统一约束网络并发，给其他任务留槽。
@@ -287,31 +360,56 @@ export function createAI(options = {}) {
   }
 
   async function sendChat(system, user, requestOptions = {}) {
-    const requestKey = apiKey;
-    if (!requestKey) throw new Error("no api key");
     requestOptions.signal?.throwIfAborted();
-    const body = JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: "json_object" },
-      stream: false,
-      ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    });
+    // 取得执行槽之后再读配置：排队期间用户可能刚保存过新的端点/模型/Key，
+    // 排队请求绝不能沿用入队前那份（审核 P1）。缓存归属仍由本次实际配置决定。
+    let config = await readConfig();
+    if (!config) throw new Error("no api key");
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
     let lastError = null;
+    let usedVersion = config.version;
+    let restarts = 0;
     for (let attempt = 0; attempt < (requestOptions.maxAttempts ?? MAX_ATTEMPTS); attempt += 1) {
       requestOptions.signal?.throwIfAborted();
+      if (attempt > 0) {
+        // 重试的每一轮也重读配置：中途换了 Key / 地址 / 模型就按新配置重建这一轮，
+        // 已经用旧配置花掉的次数作废（最多重来一次，避免配置抖动时无限重试）。
+        config = await readConfig();
+        if (!config) throw new Error("no api key");
+        if (config.version !== usedVersion) {
+          usedVersion = config.version;
+          if (restarts < 1) {
+            restarts += 1;
+            attempt = -1;
+            continue;
+          }
+        }
+      }
+      // 缓存键在调用方按这次实际用的身份落库，所以把身份回传给调用方（只回传身份，不回传 Key）。
+      if (requestOptions.used) {
+        requestOptions.used.identity = config.identity;
+        requestOptions.used.model = config.model;
+      }
+      const body = JSON.stringify({
+        model: config.model,
+        temperature: 0,
+        response_format: { type: "json_object" },
+        stream: false,
+        ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      });
       try {
         requestOptions.onRequest?.();
         usage.http_attempts += 1;
-        const response = await fetchImpl(BASE_URL, {
+        const response = await fetchImpl(config.chatUrl, {
           method: "POST",
-          headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
+          headers: { "content-type": "application/json", authorization: "Bearer " + config.key },
           body,
+          // Key 不能跟着重定向走去别的主机。
+          redirect: "error",
           signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
         });
         if (response.status >= 500) {
@@ -342,7 +440,7 @@ export function createAI(options = {}) {
     throw lastError ?? new Error("request failed");
   }
 
-  async function runBatch(batch) {
+  async function runBatch(batch, config) {
     const payload = {
       items: batch.map((entry, index) => ({
         i: index,
@@ -354,8 +452,9 @@ export function createAI(options = {}) {
       })),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
@@ -366,9 +465,8 @@ export function createAI(options = {}) {
     return batch.map((entry, index) => {
       const value = validateLabel(byIndex.get(index));
       if (!value) return { item: entry.item, label: settle(entry.item, keywordLabel(entry.item), "keywords", false) };
-      cache.set(entry.key, value);
-      appendCache(cachePath, entry.key, value, model, now);
-      return { item: entry.item, label: settle(entry.item, value, "ai", false) };
+      remember(entry.baseKey, config, used, value);
+      return { item: entry.item, label: settle(entry.item, value, "ai", false, used.model) };
     });
   }
 
@@ -376,22 +474,26 @@ export function createAI(options = {}) {
     const list = (Array.isArray(items) ? items : []).filter((item) => item && item.content_id);
     const settled = new Map();
     const misses = [];
+    // 缓存键要带端点×模型身份，所以这里先读一次配置（读取失败→ null，按未配置处理）。
+    const config = await readConfig();
+    const identity = config?.identity ?? DEFAULT_CACHE_IDENTITY;
     for (const item of list) {
-      const key = labelCacheKey(item);
-      const hit = cache.get(key);
-      if (hit) {
+      const baseKey = labelCacheKey(item);
+      const stored = lookupCache(baseKey, identity);
+      if (stored.value) {
         counters.cache_hits += 1;
-        settled.set(item.content_id, settle(item, hit, "cache", true));
+        // 缓存命中要报这份结果当初是哪个模型产出的，不能写成默认模型。
+        settled.set(item.content_id, settle(item, stored.value, "cache", true, stored.model));
       } else {
-        misses.push({ item, key });
+        misses.push({ item, baseKey });
       }
     }
     if (misses.length) {
-      if (mode() === "degraded") {
+      if (!config) {
         for (const entry of misses) settled.set(entry.item.content_id, settle(entry.item, keywordLabel(entry.item), "keywords", false));
       } else {
         const batches = chunk(misses, MAX_BATCH);
-        const done = await Promise.all(batches.map((batch) => limiter(() => runBatch(batch))));
+        const done = await Promise.all(batches.map((batch) => limiter(() => runBatch(batch, config))));
         for (const batch of done) for (const entry of batch) settled.set(entry.item.content_id, entry.label);
       }
     }
@@ -402,23 +504,25 @@ export function createAI(options = {}) {
   async function structureGoal(input) {
     const text = clipText(input?.text, 200) ?? "";
     const intentMode = typeof input?.intentMode === "string" ? input.intentMode : "relax";
-    if (!text) return { topics: null, model, degraded: true };
-    if (mode() === "degraded") return { topics: null, model, degraded: true };
+    if (!text) return { topics: null, model: displayModel, degraded: true };
+    const config = await readConfig();
+    if (!config) return { topics: null, model: displayModel, degraded: true };
     const payload = {
       goal_text: text,
       intent_mode: intentMode,
       topics: TOPICS.map((t) => ({ t, label: labelOf(t) })),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
-    if (!parsed) return { topics: null, model, degraded: true };
+    if (!parsed) return { topics: null, model: used.model ?? displayModel, degraded: true };
     const topics = validateGoalTopics(parsed);
-    if (!topics) return { topics: null, model, degraded: true };
-    return { topics, model, degraded: false };
+    if (!topics) return { topics: null, model: used.model ?? displayModel, degraded: true };
+    return { topics, model: used.model ?? displayModel, degraded: false };
   }
 
   // 一次请求同时产出「画像叙述 + 行动建议 + 推荐理由」：三者永远在同一时机触发，
@@ -430,8 +534,9 @@ export function createAI(options = {}) {
       .filter((entry) => entry && typeof entry.content_id === "string")
       .slice(0, MAX_CANDIDATES);
     const candidateIds = new Set(candidates.map((entry) => entry.content_id));
-    const empty = { narrative: "", suggestions: [], reasons: [], model, cached: false, degraded: true };
-    if (mode() === "degraded") return empty;
+    const empty = { narrative: "", suggestions: [], reasons: [], model: displayModel, cached: false, degraded: true };
+    const config = await readConfig();
+    if (!config) return empty;
     counters.narratives += 1;
     const payload = {
       summary: input?.summary ?? {},
@@ -449,8 +554,9 @@ export function createAI(options = {}) {
       })),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
@@ -459,7 +565,11 @@ export function createAI(options = {}) {
     const reasons = validateReasons(parsed?.reasons, candidateIds);
     // 三项互相独立：任何一项不合法只影响它自己，不连坐另外两项。
     if (!validated.narrative && validated.suggestions.length === 0 && reasons.length === 0) return empty;
-    return { ...validated, reasons, model, cached: false, degraded: false };
+    return {
+      ...validated, reasons, model: used.model ?? displayModel, cached: false, degraded: false,
+      // 重试可能换了端点/模型：把真正产出这份结果的配置身份交回去，调用方的缓存要按它归属。
+      ...(used.identity ? { identity: used.identity } : {}),
+    };
   }
 
 
@@ -467,15 +577,17 @@ export function createAI(options = {}) {
   // 无 key / 请求失败 → degraded，不写缓存、不冒充「没有断言」。
   async function extractClaims(input) {
     const sources = prepareClaimSources(input);
-    const empty = { claims: [], deferred: [], accepted_keys: [], model, cached: false, degraded: true, truncated: sources.truncated };
+    const empty = { claims: [], deferred: [], accepted_keys: [], model: displayModel, cached: false, degraded: true, truncated: sources.truncated };
     if (!sources.hasText) return { ...empty, accepted_keys: sources.accepted_keys, degraded: false };
-    const key = claimCacheKey(sources);
-    const hit = cache.get(key);
+    const baseKey = claimCacheKey(sources);
+    // 每次请求前读配置：缓存身份（端点×模型）与降级判断都用这一次读到的结果。
+    const config = await readConfig();
+    const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
-      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
+      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], accepted_keys: sources.accepted_keys, model: displayModel, cached: true, degraded: false, truncated: sources.truncated };
     }
-    if (mode() === "degraded") return empty;
+    if (!config) return empty;
     counters.claims += 1;
     const payload = {
       title: sources.title,
@@ -484,8 +596,9 @@ export function createAI(options = {}) {
       passages: passagesForPrompt(sources),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
@@ -497,9 +610,8 @@ export function createAI(options = {}) {
     const claims = validateClaims(parsed.claims, sources, { limit: VERIFY_LIMITS.candidateClaims, stats: dropped, notes });
     const deferred = buildDeferred(notes, { claimText: "", title: sources.title, desc: sources.desc, neighbors: sources.lines.map((line, index) => ({ i: index, t: line.t, text: line.text })) });
     const value = { claims, deferred };
-    cache.set(key, value);
-    appendCache(cachePath, key, value, model, now);
-    return { claims, deferred, accepted_keys: sources.accepted_keys, model, cached: false, degraded: false, truncated: sources.truncated, dropped, raw_count: parsed.claims.length };
+    remember(baseKey, config, used, value);
+    return { claims, deferred, accepted_keys: sources.accepted_keys, model: used.model ?? displayModel, cached: false, degraded: false, truncated: sources.truncated, dropped, raw_count: parsed.claims.length };
   }
 
 
@@ -508,14 +620,15 @@ export function createAI(options = {}) {
   async function judgeStances(input) {
     const claim = input?.claim ?? {};
     const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((x) => x && typeof x.source_id === "string").slice(0, MAX_STANCE_SOURCES);
-    if (!sources.length) return { stances: [], model, cached: false, degraded: false };
-    const key = stanceCacheKey(claim, sources, input?.anchors ?? null);
-    const hit = cache.get(key);
+    if (!sources.length) return { stances: [], model: displayModel, cached: false, degraded: false };
+    const baseKey = stanceCacheKey(claim, sources, input?.anchors ?? null);
+    const config = await readConfig();
+    const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.stances)) {
       counters.cache_hits += 1;
-      return { stances: hit.stances, model, cached: true, degraded: false };
+      return { stances: hit.stances, model: displayModel, cached: true, degraded: false };
     }
-    if (mode() === "degraded") return { stances: [], model, cached: false, degraded: true };
+    if (!config) return { stances: [], model: displayModel, cached: false, degraded: true };
     counters.stances += 1;
     const payload = {
       claim: clipText(claim.text, 200) ?? "",
@@ -532,32 +645,33 @@ export function createAI(options = {}) {
       })),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
-    if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model, cached: false, degraded: true };
+    if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model: displayModel, cached: false, degraded: true };
     const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors, claimText: claim.text ?? "" });
     const value = { stances };
-    cache.set(key, value);
-    appendCache(cachePath, key, value, model, now);
-    return { stances, model, cached: false, degraded: false };
+    remember(baseKey, config, used, value);
+    return { stances, model: used.model ?? displayModel, cached: false, degraded: false };
   }
 
   // 搜索计划：一次逻辑调用给出断言、问题、锚点与首个查询（docs/PLAN-AGENT-SEARCH.md §3）。
   // 无 key / 请求失败 / 输出非法 → degraded：不能伪装成"没有可核验事实"，也不写缓存。
   async function planVerification(input) {
     const sources = prepareClaimSources(input);
-    const empty = { claims: [], deferred: [], plan_version: PLAN_VERSION, model, cached: false, degraded: true, truncated: sources.truncated };
+    const empty = { claims: [], deferred: [], plan_version: PLAN_VERSION, model: displayModel, cached: false, degraded: true, truncated: sources.truncated };
     if (!sources.hasText) return { ...empty, degraded: false };
-    const key = planCacheKey(sources);
-    const hit = cache.get(key);
+    const baseKey = planCacheKey(sources);
+    const config = await readConfig();
+    const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
-      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, accepted_keys: sources.accepted_keys, model, cached: true, degraded: false, truncated: sources.truncated };
+      return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, accepted_keys: sources.accepted_keys, model: displayModel, cached: true, degraded: false, truncated: sources.truncated };
     }
-    if (mode() === "degraded") return empty;
+    if (!config) return empty;
     counters.plans += 1;
     const payload = {
       title: sources.title,
@@ -566,8 +680,9 @@ export function createAI(options = {}) {
       passages: passagesForPrompt(sources),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
@@ -575,9 +690,8 @@ export function createAI(options = {}) {
     const planned = validatePlanClaims(parsed.claims, sources, parsed.deferred);
     // 空计划也缓存：与 extractClaims 一致，避免同一输入反复花模型调用。
     const value = { claims: planned.claims, deferred: planned.deferred, plan_version: PLAN_VERSION, dropped: planned.dropped, accepted_keys: sources.accepted_keys };
-    cache.set(key, value);
-    appendCache(cachePath, key, value, model, now);
-    return { ...value, accepted_keys: sources.accepted_keys, model, cached: false, degraded: false, truncated: sources.truncated };
+    remember(baseKey, config, used, value);
+    return { ...value, accepted_keys: sources.accepted_keys, model: used.model ?? displayModel, cached: false, degraded: false, truncated: sources.truncated };
   }
 
   // 补查规划：首次证据不够时问一次"换查询还是停"。模型只提动作，执行与拒绝都在服务端。
@@ -588,14 +702,15 @@ export function createAI(options = {}) {
     const asked = (Array.isArray(input?.asked) ? input.asked : []).filter((q) => typeof q === "string" && q);
     const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((s) => s && typeof s.source_id === "string").slice(0, MAX_REFINE_SOURCES);
     const anchors = Array.isArray(plan.anchors) ? plan.anchors : [];
-    const refused = { action: "stop", query: "", reason: "degraded", model, cached: false, degraded: true };
-    const key = refineCacheKey({ claim, plan, gap, asked, sources });
-    const hit = cache.get(key);
+    const refused = { action: "stop", query: "", reason: "degraded", model: displayModel, cached: false, degraded: true };
+    const baseKey = refineCacheKey({ claim, plan, gap, asked, sources });
+    const config = await readConfig();
+    const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && typeof hit.action === "string") {
       counters.cache_hits += 1;
-      return { ...hit, model, cached: true, degraded: false };
+      return { ...hit, model: displayModel, cached: true, degraded: false };
     }
-    if (mode() === "degraded") return refused;
+    if (!config) return refused;
     counters.refines += 1;
     const payload = {
       claim: clipText(claim.text, 200) ?? "",
@@ -613,17 +728,17 @@ export function createAI(options = {}) {
       })),
     };
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload));
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
     } catch {
       parsed = null;
     }
     if (!parsed || typeof parsed !== "object") return refused;
     const decision = validateRefine(parsed, { anchors, seenQueries: asked });
     const value = { action: decision.action, query: decision.query, reason: decision.reason };
-    cache.set(key, value);
-    appendCache(cachePath, key, value, model, now);
-    return { ...value, model, cached: false, degraded: false };
+    remember(baseKey, config, used, value);
+    return { ...value, model: used.model ?? displayModel, cached: false, degraded: false };
   }
 
   // 从候选里挑值得核的：无 key/失败 → degraded，调用方保留原候选（不因此少核）。
@@ -641,25 +756,27 @@ export function createAI(options = {}) {
         attitude: claim.semantic?.attitude ?? null,
         object_state: claim.semantic?.object_state ?? null,
       }));
-    if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), skipped_known: [], reasons: {}, model, cached: false, degraded: false };
+    if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), skipped_known: [], reasons: {}, model: displayModel, cached: false, degraded: false };
     const title = clipText(input?.title, 120) ?? "";
     // 已经核验过的句子告诉选择器跳过，否则它会把名额花在重复内容上
     const skip = (Array.isArray(input?.skip) ? input.skip : []).filter((text) => typeof text === "string" && text).slice(0, 40);
-    const key = selectCacheKey(title, candidates, skip);
-    const hit = cache.get(key);
+    const baseKey = selectCacheKey(title, candidates, skip);
+    const config = await readConfig();
+    const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.picked)) {
       counters.cache_hits += 1;
-      return { ...hit, model, cached: true, degraded: false };
+      return { ...hit, model: displayModel, cached: true, degraded: false };
     }
-    if (mode() === "degraded") return { picked: [], skipped_known: [], reasons: {}, model, cached: false, degraded: true };
+    if (!config) return { picked: [], skipped_known: [], reasons: {}, model: displayModel, cached: false, degraded: true };
     counters.selections += 1;
     let parsed = null;
+    const used = {};
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }));
+      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used });
     } catch {
       parsed = null;
     }
-    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], skipped_known: [], pending_budget: [], unselected: [], reasons: {}, model, cached: false, degraded: true };
+    if (!parsed || !Array.isArray(parsed.picked)) return { picked: [], skipped_known: [], pending_budget: [], unselected: [], reasons: {}, model: displayModel, cached: false, degraded: true };
     const picked = validateSelection(parsed.picked, candidates, VERIFY_LIMITS.maxClaims);
     const pickedSet = new Set(picked.map((entry) => entry.i));
     // 模型说"这是常识"的候选：picked 优先；带可错的量（数字/年份/中文数量+单位）的一律不能按常识跳过，
@@ -684,29 +801,43 @@ export function createAI(options = {}) {
       unselected: candidates.map((c) => c.i).filter((i) => !claimed.has(i)),
       reasons: Object.fromEntries(picked.map((entry) => [entry.i, entry.why])),
     };
-    cache.set(key, value);
-    appendCache(cachePath, key, value, model, now);
-    return { ...value, model, cached: false, degraded: false };
+    remember(baseKey, config, used, value);
+    return { ...value, model: used.model ?? displayModel, cached: false, degraded: false };
   }
 
   // 只允许四个固定阶段；输入由模块白名单构造，验证和缓存由编排层负责。
   async function perspective(stage, input, requestOptions = {}) {
-    if (mode() === "degraded") return { value: null, degraded: true, model };
+    const config = await readConfig();
+    if (!config) return { value: null, degraded: true, model: displayModel };
     const system = promptFor(stage, requestOptions.roles);
+    const used = {};
     try {
-      const value = await callChat(system, JSON.stringify(input), { signal: requestOptions.signal,
+      const value = await callChat(system, JSON.stringify(input), { used, signal: requestOptions.signal,
         perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "experts" ? 1800 : 1400 });
-      return { value, degraded: !value, model };
+      return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
-      return { value: null, degraded: true, model };
+      return { value: null, degraded: true, model: displayModel };
     }
   }
 
+  // 启动时读一次配置：main.js 在 listen 之后才打 ai.mode / ai.model，这一读刚好在它之前落定。
+  if (resolveConfig) void refresh();
+
   return {
-    get mode() { return mode(); },
-    setApiKey(key) { apiKey = key; },
-    model,
+    // 显示用：最近一次读到的配置。Key 永不进入这三项。
+    get mode() { return displayMode; },
+    get model() { return displayModel; },
+    get endpoint() { return displayEndpoint; },
+    // 模型相关缓存的归属身份：规范化端点 + 模型名，不含 Key。换地址或换模型后旧缓存不复用。
+    get cacheIdentity() { return modelConfigIdentity({ base_url: displayEndpoint, model: displayModel }); },
+    // 只刷新显示，不改变任何缓存，也不把 Key 留给后续请求。
+    refresh,
+    // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
+    setApiKey(key) {
+      injectedKey = String(key ?? "").trim();
+      if (!resolveConfig) displayMode = injectedKey ? "live" : "degraded";
+    },
     perspective,
     // 标注由哪个提示词版本产出：写进 annotation，版本不匹配的条目视为未标（要重标）
     labelPromptVersion: LABEL_PROMPT_VERSION,
@@ -725,7 +856,7 @@ export function createAI(options = {}) {
     rawChat: callChat,
     stats: () => ({ ...counters }),
     usageStats: () => ({ ...usage }),
-    cacheSize: () => cache.size,
+    cacheSize: () => cache.values.size,
   };
 }
 
@@ -1079,7 +1210,8 @@ export function stanceCacheKey(claim, sources, anchors = null) {
 }
 
 // 这些降级码表示"对象对得上、但条件/数值/指标没对上"：来源仍与本题相关。
-const SOFT_DOWNGRADES = new Set(["condition_mismatch", "value_mismatch", "metric_mismatch", "scope_unknown"]);
+const SOFT_DOWNGRADES = new Set(["condition_mismatch", "value_mismatch", "metric_mismatch", "scope_unknown",
+  "event_date_mismatch", "base_period_mismatch", "cross_group_aggregate", "clause_uncovered"]);
 
 // 模型自报的"还缺哪类证据"：只认四个枚举值，且只在该来源与本题确实相关时才采信。
 // 它只用于决定"值不值得补查正文"，绝不参与档位计算。
@@ -1158,6 +1290,28 @@ export function validateStances(rawStances, sources, options = {}) {
     // 条件明确冲突（来源写了另一个年份）不计票：这不是"缺条件"，是"讲的是另一个时点"
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+    // 分句绑定（事件日期 / 比较基期 / 分组披露）必须独立于主体字段：模型省略 subject、
+    // 题目也没有身份锚点时，Object 归属这一层本来就不执行，但缺口校验不能一起跳过，
+    // 否则「不给主体」就能绕开三类检查（审核 P1）。
+    if (!identity.length && !subjectValid) {
+      const clauses = clauseGaps({ claimText, quote, stance });
+      if (clauses.reason) {
+        return {
+          ...none, subject: null, downgraded: clauses.reason, prior_stance: stance, relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+        };
+      }
+      if (stance === "support" && clauses.uncovered.length) {
+        return {
+          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}),
+          ...(clauses.gap ? { gap: clauses.gap } : {}),
+          ...(clauses.uncovered.length ? { uncovered: clauses.uncovered } : {}),
+          ...scopeField,
+        };
+      }
+    }
+
     if (!subjectValid && (requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
     let basis = null;
     let bound = null;
@@ -1196,6 +1350,7 @@ export function validateStances(rawStances, sources, options = {}) {
       ...(evidenceType === "web_body" ? { evidence: evidenceType } : {}),
       ...(bound?.derived ? { derived: bound.derived } : {}),
       ...(bound?.uncovered?.length ? { uncovered: bound.uncovered } : {}),
+      ...(bound?.gap ? { gap: bound.gap } : {}),
       ...(bound?.unitNote ? { unit_note: bound.unitNote } : {}),
       ...scopeField,
     };
@@ -1351,8 +1506,9 @@ function validateNarrative(raw, allowed) {
   return { narrative, suggestions: suggestions.slice(0, 3) };
 }
 
-function settle(item, value, source, cached) {
-  const label = { content_id: item.content_id, source, model: source === "keywords" ? "keywords" : DEFAULT_MODEL, cached };
+// model 是产出这份结果的实际模型名：新结果用本次请求的 used.model，缓存命中用该行记录的模型。
+function settle(item, value, source, cached, model = null) {
+  const label = { content_id: item.content_id, source, model: source === "keywords" ? "keywords" : (model ?? DEFAULT_MODEL_NAME), cached };
   if (Array.isArray(value?.topics)) label.topics = value.topics;
   for (const field of ["content_type", "clickbait", "emotionality", "info_density", "value_notes", "summary"]) {
     if (value?.[field] !== undefined) label[field] = value[field];
@@ -1380,26 +1536,31 @@ function parseJsonObject(text) {
   }
 }
 
+// 返回 { values, models }：values 是 key→结果，models 是 key→产出这份结果的模型名。
+// 命中缓存时要把当时的模型名如实报出来，不能一律写成默认模型。
 function loadCache(path) {
-  const map = new Map();
-  if (!path || !existsSync(path)) return map;
+  const store = { values: new Map(), models: new Map() };
+  if (!path || !existsSync(path)) return store;
   let text = "";
   try {
     text = readFileSync(path, "utf8");
   } catch {
-    return map;
+    return store;
   }
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     try {
       const record = JSON.parse(trimmed);
-      if (record && typeof record.k === "string" && record.v && typeof record.v === "object") map.set(record.k, record.v);
+      if (record && typeof record.k === "string" && record.v && typeof record.v === "object") {
+        store.values.set(record.k, record.v);
+        store.models.set(record.k, typeof record.model === "string" ? record.model : null);
+      }
     } catch {
       // 坏行跳过：缓存是可重建派生物，不能让一行脏数据挡住启动
     }
   }
-  return map;
+  return store;
 }
 
 function appendCache(path, key, value, model, now) {

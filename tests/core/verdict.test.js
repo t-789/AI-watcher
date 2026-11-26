@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aggregateVerdict, pickPopup } from "../../src/core/verify.js";
+import { aggregateFactVerification, aggregateVerdict, pickPopup } from "../../src/core/verify.js";
 import { renderVerdict, findBannedWord, TEMPLATE_STRINGS } from "../../src/core/verify-text.js";
 import { VERIFY } from "../../src/core/constants.js";
 
@@ -150,3 +150,27 @@ test("文案：只看过一部分时追加『你只看了 X%』；来源较旧�
   assert.match(renderVerdict(run([]), {}), /仅基于检索到的 0 个来源/);
   assert.doesNotMatch(renderVerdict(run([]), { basis: "transcript" }), /你只看了/);
 });
+
+test("分句绑定：只覆盖部分子句的支持票在计票层分开记原因，且不进旧投影、不触发自动展开", () => {
+  const claim = { text: "国内生产总值1349084亿元比2019年增长5.0%", kind: "number" };
+  const page = (id, tier) => ({ source_id: "s" + id, title: "模拟来源" + id, url: "https://source" + id + ".example/a", site: "source" + id + ".example", tier, fact_source: { tier, group: "g" + id } });
+  const vote = (id, tier, extra) => ({ ...page(id, tier), stance: "support", quote: "2024年全年国内生产总值1349084亿元,比上年增长5.0%。", ...extra });
+  // 比较基期不同与缺少基期各自留痕
+  const base = aggregateFactVerification({ claim, judged: [vote(1, 2, { gap: "base_period", uncovered: ["比2019年增长5.0%"] })] });
+  assert.equal(base.assessment_sources[0].fact_exclusion, "base_period_mismatch");
+  assert.equal(base.assessment_sources[0].gap, "base_period");
+  const unknown = aggregateFactVerification({ claim, judged: [vote(1, 2, { gap: "clause", uncovered: ["比2019年增长5.0%"] })] });
+  assert.equal(unknown.assessment_sources[0].fact_exclusion, "partial_coverage");
+  for (const result of [base, unknown]) {
+    assert.deepEqual(result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+    assert.equal(result.assessment, "undetermined");
+    assert.equal(result.verdict, "undetermined", "旧四档投影也不得把排除掉的票算成一致");
+    assert.equal(result.auto_open_eligible, false);
+    assert.equal(pickPopup([result]), null);
+  }
+  // 对照：同一张来源卡不带这些字段时仍照常计票
+  const plainClaim = { text: "国内生产总值1349084亿元", kind: "number" };
+  const plain = aggregateFactVerification({ claim: plainClaim, judged: [{ ...page(1, 2), stance: "support", quote: "2024年全年国内生产总值1349084亿元,比上年增长5.0%。" }] });
+  assert.equal(plain.assessment, "weak_support");
+});
+

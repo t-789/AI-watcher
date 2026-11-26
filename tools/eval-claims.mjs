@@ -14,7 +14,8 @@ for (let i = 0; i < args.length; i++) {
 const rows = validateClaimCases(readCases(dir));
 console.log(`格式检查通过：${rows.length} 条（不代表准确率通过）`);
 if (check) process.exit(0);
-const ai = createAI({});
+// 测评脚本自己显式读环境变量；产品运行时只从「服务连接」的凭据库取 Key。
+const ai = createAI({ apiKey: String(process.env.DEEPSEEK_API_KEY ?? "").trim() });
 if (ai.mode === "degraded") throw new Error("没有 DEEPSEEK_API_KEY，模型评测未执行");
 const results = [];
 for (const row of rows) {

@@ -49,9 +49,12 @@ const searchCacheBocha = join(runDir, "search-cache-bocha.jsonl");
 const aiCache = join(runDir, "ai-cache.jsonl");
 for (const file of [searchCacheBocha, aiCache]) if (!existsSync(file)) writeFileSync(file, "");
 
-if (!process.env.DEEPSEEK_API_KEY && !process.env.BOCHA_API_KEY) throw new Error("没有可用的检索/模型凭据：需要 DEEPSEEK_API_KEY 与 BOCHA_API_KEY");
+// 测评脚本自己显式读环境变量；产品运行时只从「服务连接」的凭据库取 Key。
+const DEEPSEEK_API_KEY = String(process.env.DEEPSEEK_API_KEY ?? "").trim();
+const BOCHA_API_KEY = String(process.env.BOCHA_API_KEY ?? "").trim();
+if (!DEEPSEEK_API_KEY && !BOCHA_API_KEY) throw new Error("没有可用的检索/模型凭据：需要 DEEPSEEK_API_KEY 与 BOCHA_API_KEY");
 
-const rawSearch = createSearch({ provider: "bocha", cachePath: searchCacheBocha });
+const rawSearch = createSearch({ provider: "bocha", apiKey: BOCHA_API_KEY, cachePath: searchCacheBocha });
 
 const counters = { searches: 0, search_requests: 0, cache_hits: 0, claims: 0, stance_requests: 0, prompt_chars: 0, reply_chars: 0 };
 const searchCalls = [];
@@ -63,7 +66,7 @@ function countRequests(found) {
   return found;
 }
 
-const aiBase = createAI({ cachePath: aiCache });
+const aiBase = createAI({ cachePath: aiCache, apiKey: DEEPSEEK_API_KEY });
 let current = null;
 // 模型出口包一层：提取被替换（固定原句），立场判断走真实调用并记录输入/输出规模用于成本估算。
 const ai = {
@@ -152,7 +155,7 @@ writeFileSync(join(runDir, "run-meta.json"), JSON.stringify({
   source_policy_version: VERIFY.sourcePolicyVersion,
   stance_prompt_version: "v21", model: aiBase.model,
   strategy: options.targetedRefine ? "agent" : "legacy", search_provider: "bocha",
-  fetch_body: options.fetchBody, credentials_present: { deepseek: Boolean(process.env.DEEPSEEK_API_KEY), bocha: Boolean(process.env.BOCHA_API_KEY) },
+  fetch_body: options.fetchBody, credentials_present: { deepseek: Boolean(DEEPSEEK_API_KEY), bocha: Boolean(BOCHA_API_KEY) },
   budget_searches: budget.limit, tested_file_sha256: testedFileHashes,
 }, null, 1) + "\n");
 console.log("运行号 " + options.runNo + "；待跑 " + queue.length + " 条；策略 " + (options.targetedRefine ? "agent 定向补查（每条最多初查+补查各一次）" : "legacy") + "；检索上限 " + budget.limit + " 次；正文补查 " + (options.fetchBody ? "开" : "关") + "；数据目录 " + runDir);

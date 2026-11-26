@@ -9,9 +9,26 @@
 </head>
 <body>
   <main>
-    <p id="status" role="status">正在读取服务设置…</p>
-    <div id="providers"></div>
-    <button type="button" id="retry" hidden>重试</button>
+    <p id="status" role="status" aria-live="polite">正在读取服务设置…</p>
+    <section id="pairing" aria-labelledby="pairing-title" hidden>
+      <h2 id="pairing-title">连接本机服务</h2>
+      <p id="pairing-hint">配对码只出现在启动本地服务的终端里，每次启动会打印一行「[凭据] 配对码：XXXX-XXXX」。</p>
+      <form id="pair-form" novalidate>
+        <div class="field">
+          <label for="pair-code">配对码</label>
+          <input id="pair-code" name="pairing_code" type="text" inputmode="text" autocomplete="off"
+            autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX"
+            aria-describedby="pairing-hint" required>
+        </div>
+        <div class="actions">
+          <button type="submit" id="pair-submit" data-primary>完成配对</button>
+          <button type="button" id="pair-reload">重新读取状态</button>
+        </div>
+      </form>
+      <p id="pair-feedback" role="status" aria-live="polite"></p>
+    </section>
+    <div id="providers" hidden></div>
+    <button type="button" id="retry" hidden>重新读取状态</button>
   </main>
 </body>
 </html>

@@ -232,3 +232,34 @@ test("HTTP：/api/status 在标注未完成时 pending>0（不再是恒为 0）"
   for (const gate of gates) gate();
   await new Promise((resolve) => setTimeout(resolve, 20));
 });
+
+test("重试途中换了模型：叙述按实际产出的模型归属，切回原模型不会命中别人的结果", async () => {
+  const state = { identity: "chat-completions|https://a.example.com|model-a", calls: 0 };
+  const ai = {
+    get cacheIdentity() { return state.identity; },
+    model: "model-a",
+    async narrative() {
+      state.calls += 1;
+      if (state.calls === 1) {
+        // A 的首次请求失败后切到 B 重试成功：结果属于 B
+        state.identity = "chat-completions|https://b.example.com|model-b";
+        return { narrative: "B 的叙述", suggestions: [], model: "model-b",
+          identity: "chat-completions|https://b.example.com|model-b", cached: false, degraded: false };
+      }
+      return { narrative: "A 的叙述", suggestions: [], model: "model-a",
+        identity: "chat-completions|https://a.example.com|model-a", cached: false, degraded: false };
+    },
+  };
+  const labeler = createLabeler({ store: createFakeStore(), ai, clock: { now: () => NOW } });
+  const snap = snapshotWith();
+  const first = await labeler.narrative(snap, null);
+  assert.equal(first.narrative, "B 的叙述");
+
+  // 切回 A：显示身份回到 A，必须重新请求，而不是命中 B 那份
+  state.identity = "chat-completions|https://a.example.com|model-a";
+  const second = await labeler.narrative(snap, null);
+  assert.equal(state.calls, 2, "切回原模型后不能复用另一个模型的叙述");
+  assert.equal(second.narrative, "A 的叙述");
+  assert.equal(second.narrative_cached, false);
+});
+

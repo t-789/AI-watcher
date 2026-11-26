@@ -6,6 +6,9 @@ const PAUSE_KEY = "aiwatcher_paused";
 let offlineWarned = false;
 let captureChange = Promise.resolve();
 const SERVICE_GRANT_PREFIX = "aiwatcher_service_grant_";
+// 扩展存储里只允许出现用户标识与会话凭证；API Key 一律不落地（契约「凭据与会话」）。
+const SERVICE_SESSION_KEY = "aiwatcher_service_session";
+const SERVICE_USER_ID = "local";
 chrome.tabs?.onRemoved?.addListener((id) => {
   void chrome.storage.session.remove(SERVICE_GRANT_PREFIX + id).catch(() => {});
 });
@@ -39,6 +42,34 @@ async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
     return { ok: false, status: 0, error: { code: "offline", message: "本地服务未启动或超时" } };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// 设置页的请求要同时对上「发起打开的标签页 → 该页的 iframe → 一次性授权」。
+// 这是扩展侧的校验；服务端另按 Origin 与配对会话独立校验，两边都不放行无名请求。
+async function settingsGrant(sender, token) {
+  if (!sender || sender.url !== chrome.runtime.getURL("service-settings.html") || !Number.isInteger(sender.tab?.id)
+    || !Number.isInteger(sender.frameId) || sender.frameId <= 0) return null;
+  const key = SERVICE_GRANT_PREFIX + sender.tab.id;
+  const grant = (await chrome.storage.session.get(key))[key];
+  if (!grant || grant.token !== token || grant.expires <= Date.now()
+    || (grant.frameId !== null && grant.frameId !== sender.frameId)) return null;
+  if (grant.frameId === null) {
+    await chrome.storage.session.set({ [key]: { ...grant, frameId: sender.frameId } });
+  }
+  return grant;
+}
+
+// 读配对会话凭证：过期的当作没有，页面回到配对区。
+async function serviceSession() {
+  try {
+    const got = await chrome.storage.local.get(SERVICE_SESSION_KEY);
+    const saved = got?.[SERVICE_SESSION_KEY];
+    if (!saved || typeof saved.token !== "string" || !saved.token) return null;
+    if (Number.isFinite(saved.expires_at) && saved.expires_at <= Date.now()) return null;
+    return saved;
+  } catch {
+    return null;
   }
 }
 
@@ -92,20 +123,27 @@ const routes = {
     return { ok: true, url: chrome.runtime.getURL("service-settings.html"), token };
   },
   async serviceCredentials(msg, sender) {
-    if (sender?.url !== chrome.runtime.getURL("service-settings.html") || !Number.isInteger(sender.tab?.id)
-      || !Number.isInteger(sender.frameId) || sender.frameId <= 0) return { ok: false, status: 403 };
-    const key = SERVICE_GRANT_PREFIX + sender.tab.id;
-    const grant = (await chrome.storage.session.get(key))[key];
-    if (!grant || grant.token !== msg.token || grant.expires <= Date.now()
-      || (grant.frameId !== null && grant.frameId !== sender.frameId)) {
-      return { ok: false, status: 403 };
-    }
-    if (grant.frameId === null) {
-      await chrome.storage.session.set({ [key]: { ...grant, frameId: sender.frameId } });
-    }
-    return request("/api/local-credentials", {
-      method: "POST", headers: { "x-ai-watcher-settings": "1" }, body: JSON.stringify(msg.body || {}),
+    if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
+    const session = await serviceSession();
+    const headers = { "x-ai-watcher-settings": "1" };
+    if (session) headers["x-ai-watcher-session"] = session.token;
+    const res = await request("/api/local-credentials", {
+      method: "POST", headers, body: JSON.stringify(msg.body || {}),
     }, 12000);
+    // 服务端说会话无效（过期或已撤销）时清掉本地凭证：否则界面会反复拿同一份失效凭证重试。
+    if (res?.status === 401 && session) await chrome.storage.local.remove(SERVICE_SESSION_KEY).catch(() => {});
+    return res;
+  },
+  // 配对成功后由设置页交来会话凭证：只白名单三项写入扩展存储，其余字段（含 Key）一律丢弃。
+  async serviceSession(msg, sender) {
+    if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
+    const token = typeof msg.session?.token === "string" ? msg.session.token.trim() : "";
+    if (!token) return { ok: false, status: 400, error: { code: "invalid_session", message: "缺少会话凭证" } };
+    const expires = Number(msg.session?.expires_at);
+    await chrome.storage.local.set({
+      [SERVICE_SESSION_KEY]: { token, expires_at: Number.isFinite(expires) ? expires : null, userId: SERVICE_USER_ID },
+    });
+    return { ok: true, status: 200, data: { paired: true } };
   },
   diagnostics: () => request("/api/diagnostics"),
   issue: (msg) => issueQueue(msg.body),

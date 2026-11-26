@@ -1,4 +1,4 @@
-// 外部检索：唯一出口（与 ai.js 同样的约束：可注入 fetch、有超时、可降级、key 只读环境变量）。
+// 外部检索：唯一出口（与 ai.js 同样的约束：可注入 fetch、有超时、可降级、Key 只来自用户配置）。
 // 实测教训（docs/IDEAS.md §3.1）：引擎会被验证码/限流、结果里有噪声、摘要里有样式代码。
 // 所以这里要做：串行+最小间隔、缓存、每日额度、引擎熔断、确定性相关度过滤、摘要清洗。
 import { isIP } from "node:net";
@@ -29,7 +29,10 @@ export function createSearch(options = {}) {
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const cachePath = options.cachePath ?? null;
   const baseUrl = String(options.baseUrl ?? "http://127.0.0.1:8888").replace(/\/+$/, "");
-  let apiKey = String(options.apiKey ?? process.env.BOCHA_API_KEY ?? "").trim();
+  // 产品运行时的 Key 只来自用户配置（main.js 注入的 resolveConfig），不从环境变量取；
+  // options.apiKey 只是显式注入，留给工具与单测。
+  const resolveConfig = typeof options.resolveConfig === "function" ? options.resolveConfig : null;
+  let apiKey = String(options.apiKey ?? "").trim();
   const limits = {
     timeoutMs: options.timeoutMs ?? SEARCH.timeoutMs,
     minIntervalMs: options.minIntervalMs ?? SEARCH.minIntervalMs[provider],
@@ -44,7 +47,7 @@ export function createSearch(options = {}) {
   // 没配好就是 disabled：绝不假装核验过
   let mode = "live";
   let disabledReason = null;
-  if (provider === "bocha" && !apiKey) {
+  if (provider === "bocha" && !apiKey && !resolveConfig) {
     mode = "disabled";
     disabledReason = "no_api_key";
   }
@@ -129,6 +132,22 @@ export function createSearch(options = {}) {
     return "unreachable";
   }
 
+  // 每次真正发请求前读一次配置。读到空配置 / 无 Key / 读取失败都按未配置处理：
+  // 记进 mode（status() 就跟着最近一次读取），返回空串表示这次不请求。
+  async function readKey() {
+    if (!resolveConfig) return apiKey; // 显式注入（工具与单测）
+    let config = null;
+    try {
+      config = await resolveConfig();
+    } catch {
+      config = null; // 读取失败当成未配置：降级，不崩
+    }
+    apiKey = String(config?.key ?? "").trim();
+    mode = apiKey ? "live" : "disabled";
+    disabledReason = apiKey ? null : "no_api_key";
+    return apiKey;
+  }
+
   // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封。
   // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
   async function runLive(query, cancel) {
@@ -146,11 +165,13 @@ export function createSearch(options = {}) {
     }
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     await waitTurn();
+    // 真正发请求前再读一次：排队期间用户可能刚换了 Key，这一次就用新的。
+    const requestKey = provider === "bocha" ? await readKey() : apiKey;
+    if (provider === "bocha" && !requestKey) return { ok: false, reason: disabledReason ?? "no_api_key", requests: 0 };
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
     appendLine(cachePath, { u: dayKey() });
-    const requestKey = apiKey;
     let raw;
     try {
       if (provider === "bocha") {
@@ -187,8 +208,10 @@ export function createSearch(options = {}) {
   async function search(rawQuery, options = {}) {
     const cancel = options?.signal ?? null;
     const query = cleanQuery(rawQuery);
+    if (!query) return { provider, mode, query, results: [], ok: false, notes: { reason: "bad_query", requests: 0 } };
+    // 每次检索前读一次配置：用户刚换了 Key，下一次检索就该用新的。
+    if (provider === "bocha") await readKey();
     const base = { provider, mode, query, results: [] };
-    if (!query) return { ...base, ok: false, notes: { reason: "bad_query", requests: 0 } };
     if (mode === "disabled") return { ...base, ok: false, notes: { reason: disabledReason, requests: 0 } };
 
     const key = sha1(provider + "|" + query);
@@ -225,11 +248,17 @@ export function createSearch(options = {}) {
     return job;
   }
 
+  // 启动时读一次：status() 从服务起来那一刻起就反映真实配置（还没有过检索请求也不会谎报 live）。
+  if (resolveConfig && provider === "bocha") void readKey();
+
   return {
     provider,
     get mode() {
       return mode;
     },
+    // 只刷新显示用的可用状态（保存 Key 后立刻反映），不把 Key 留给后续请求。
+    refresh: () => (resolveConfig && provider === "bocha" ? readKey() : Promise.resolve(apiKey)),
+    // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
     setApiKey(key) {
       if (provider !== "bocha" || !key || key === apiKey) return;
       apiKey = key;

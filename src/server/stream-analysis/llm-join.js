@@ -90,7 +90,10 @@ export function splitSentences(text) {
  */
 export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, cachePath = null, log = () => {} } = {}) {
   const hasExit = !!(ai && typeof ai.rawChat === "function");
-  const isOn = !!enabled && hasExit && ai.mode === "live";
+  // 用户开关（settings 里持久化的选择）与「当前模型是否可用」是两件事，不能拍成创建时的快照：
+  // 服务启动时凭据可能还没读完，凭据就绪后改写应自行恢复，不需要用户再拨一次开关。
+  const userEnabled = () => (typeof enabled === "function" ? enabled() === true : enabled === true);
+  const isOn = () => userEnabled() && hasExit && ai.mode === "live";
   let cache = new Map();
 
   if (cachePath && existsSync(cachePath)) {
@@ -117,7 +120,7 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
   }
 
   async function join(profile) {
-    if (!isOn) return null;
+    if (!isOn()) return null;
     const lines = Array.isArray(profile?.conclusion?.lines) ? profile.conclusion.lines : [];
     if (lines.length === 0) return null;
     // 空态（"现在还看不出什么"）没有改写价值，直接跳过
@@ -127,14 +130,19 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
     if (kind === "insufficient" || kind === "clear") return null;
 
     const userPayload = { lines };
-    const cacheKey = sha1(JSON.stringify(userPayload));
-    if (cache.has(cacheKey)) {
-      return { lines: splitSentences(cache.get(cacheKey)), source: "llm", cached: true, degraded: false };
+    // 缓存归属同一个模型身份：换基址/模型后不复用旧模型的改写结果。
+    const keyFor = (identity) => sha1(JSON.stringify(userPayload) + "|" + (identity ?? ""));
+    // 命中判断按**当前**配置的身份：先刷新，别用上一次读到的显示态。
+    if (typeof ai.refresh === "function") await ai.refresh();
+    const lookupKey = keyFor(ai.cacheIdentity);
+    if (cache.has(lookupKey)) {
+      return { lines: splitSentences(cache.get(lookupKey)), source: "llm", cached: true, degraded: false };
     }
 
     let parsed;
+    const used = {};
     try {
-      parsed = await withTimeout(ai.rawChat(SYSTEM_PROMPT, JSON.stringify(userPayload)), timeoutMs);
+      parsed = await withTimeout(ai.rawChat(SYSTEM_PROMPT, JSON.stringify(userPayload), { used }), timeoutMs);
     } catch (e) {
       log("[mine] llm 改写失败/超时，回落模板：" + (e && e.message));
       return null;
@@ -146,14 +154,17 @@ export function createLlmJoin({ enabled = false, ai = null, timeoutMs = 8000, ca
       log("[mine] llm 输出不合规（" + why + "），已丢弃");
       return null;
     }
-    remember(cacheKey, text);
+    // 按**真正产出这份结果**的身份写缓存：重试途中换过端点/模型时不能记到调用前那份上，
+    // 否则切回原端点会命中另一个端点写下的改写。
+    remember(used?.identity ? keyFor(used.identity) : lookupKey, text);
     return { lines: splitSentences(text), source: "llm", cached: false, degraded: false };
   }
 
   return {
-    enabled: isOn,
-    mode: isOn ? "live" : "local",
-    model: ai?.model ?? null,
+    // 用 getter 而不是创建时算好的常量：凭据加载、保存新 Key 之后立刻反映真实状态。
+    get enabled() { return isOn(); },
+    get mode() { return isOn() ? "live" : "local"; },
+    get model() { return ai?.model ?? null; },
     join,
     _clearCache() {
       cache = new Map();

@@ -335,3 +335,136 @@ test("并列软件的同号版本不替代目标软件，中文裸版本也可�
     }
   }
 });
+
+// ---- 三题离线用例（PLAN-EVAL-V1-2026-11-25 §一/§二）----
+// 材料逐字来自 ignore/eval-v1/round1/judge.json 与冻结快照 fixtures/verify-eval/authored-bocha-v1/snapshots/。
+// 模型原始立场（含 subject）当时没有落盘：judge-cache 只存校验后的输出，因此这里的 stance/subject
+// 是**明确标注的桩**——按保存下来的立场与引文补足，而不是还原模型的原始字段。
+const xinhuaMoon = {
+  source_id: "s1", url: "http://www.xinhuanet.com/world/2014-07/17/c_126762714_8.htm",
+  title: "阿波罗11号登月始末【组图】 -国际频道-新华网",
+  snippet: "1969年7月16日,搭载着阿波罗11号飞船的土星5号火箭全速升空。重达2800吨的土星5号在发射时迸发出3450万牛顿的推力。",
+  site: "xinhuanet.com", published_at: "2014-07-17",
+};
+const moonClaim = {
+  text: "登月的时间是 1969 年 7 月 16 日", kind: "event",
+  context: { entity: null, trim: "阿波罗十一号那次任务的时间线", qualifiers: ["再一天登月舱开始下降", "着陆点在静海"], neighbours: ["再一天登月舱开始下降", "着陆点在静海"] },
+};
+
+function savedVote(claim, source, stub, extra = {}) {
+  const [stance] = validateStances([{ source_id: source.source_id, quote: source.snippet, ...stub }], [source],
+    { claimText: claim.text, anchors: claim.anchors ?? [] });
+  const factSource = factSourceFor(source, claim, catalog);
+  const judged = [{ ...source, ...stance, fact_source: factSource, tier: factSource.tier, ...extra }];
+  return { stance, result: aggregateFactVerification({ claim, judged }) };
+}
+
+test("Y6SXNZ8D/C1：升空引文对「登月日期」不给任何方向票，整题待补证", () => {
+  // 桩：模型当时判「支持」，subject 取引文里逐字出现的对象。
+  const { stance, result } = savedVote(moonClaim, xinhuaMoon, { stance: "support", subject: "阿波罗11号" });
+  assert.deepEqual([stance.stance, stance.downgraded, stance.prior_stance, stance.relevant],
+    ["irrelevant", "event_date_mismatch", "support", true]);
+  assert.equal(stance.quote, null);
+  assert.deepEqual(result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+  assert.equal(result.assessment, "undetermined");
+  assert.equal(result.assessment_reason, "no_relevant");
+  assert.equal(result.auto_open_eligible, false);
+  // 相邻正例：同一个日期绑到同一动作族（着陆）时仍然算支持
+  const landing = { ...xinhuaMoon, snippet: "1969年7月16日,阿波罗11号的登月舱在静海着陆。" };
+  const positive = savedVote(moonClaim, landing, { stance: "support", subject: "阿波罗11号" });
+  assert.equal(positive.result.assessment, "weak_support");
+});
+
+test("NYST8ZRA/C1：总量记已覆盖、增速子句按比较基期排除，整题不判正确", () => {
+  // 桩：模型当时判「支持」，subject 取引文里逐字出现的对象。
+  const claim = {
+    text: "国内生产总值是一百三十四万九千零八十四亿元比二零一九年增长百分之五点零", kind: "number",
+    context: { entity: null, trim: "国内生产总值拆开看 三次产业各占多少", qualifiers: ["初步核算数来自统计公报", "分产业看"], neighbours: ["初步核算数来自统计公报", "分产业看"] },
+  };
+  const paper = {
+    source_id: "s1", url: "https://m.thepaper.cn/newsDetail_forward_29953640?commTag=true",
+    title: "2024年全年国内生产总值1349084亿元，比上年增长5.0%",
+    snippet: "今天(1月17日)上午,国务院新闻办公室举行新闻发布会介绍2024年国民经济运行情况。 国家统计局相关负责人介绍,初步核算,2024年全年,国内生产总值1349084亿元,按不变价格计算,比上年增长5.0%。",
+    site: "thepaper.cn", published_at: "2025-01-17",
+  };
+  const qq = {
+    source_id: "s2", url: "https://new.qq.com/rain/a/20250117A02RWQ00", title: "5.0%!",
+    snippet: "初步核算 2024年全年 国内生产总值1349084亿元 按不变价格计算 比上年增长5.0% 来源:央视新闻 编辑:王妍",
+    site: "new.qq.com", published_at: "2025-01-17",
+  };
+  const { stance, result } = savedVote(claim, paper, { stance: "support", subject: "国内生产总值" });
+  assert.equal(stance.stance, "support");
+  assert.deepEqual(stance.uncovered, ["比二零一九年增长百分之五点零"]);
+  assert.equal(stance.gap, "base_period");
+  assert.equal(result.assessment_sources[0].fact_exclusion, "base_period_mismatch");
+  assert.deepEqual(result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+  assert.equal(result.assessment, "undetermined");
+  assert.equal(result.auto_open_eligible, false);
+  // 两条保存下来的支持来源（二档＋三档）都排除了，整题不会落到 weak/strong_support
+  const both = aggregateFactVerification({ claim, judged: [paper, qq].map((source) => {
+    const [judged] = validateStances([{ source_id: source.source_id, stance: "support", subject: "国内生产总值", quote: source.snippet }], [source],
+      { claimText: claim.text, anchors: [] });
+    const factSource = factSourceFor(source, claim, catalog);
+    return { ...source, ...judged, fact_source: factSource, tier: factSource.tier };
+  }) });
+  assert.equal(both.assessment, "undetermined");
+  assert.ok(both.assessment_sources.every((source) => source.fact_exclusion === "base_period_mismatch"));
+  // 相邻正例：同一基期（2024 报告期的「比上年」= 2023）→ 支持成立
+  const sameBase = { ...claim, text: "国内生产总值是一百三十四万九千零八十四亿元比二零二三年增长百分之五点零" };
+  assert.equal(savedVote(sameBase, paper, { stance: "support", subject: "国内生产总值" }).result.assessment, "weak_support");
+});
+
+test("XRAAK9M8/C2：跨组汇总的引文两个方向都不计票，整题待补证且不自动展开", () => {
+  // 桩：模型当时判「反驳」，subject 取引文里逐字出现的「七大流域」。
+  const claim = {
+    text: "公报只给了全国合计数没有按流域拆开", kind: "event",
+    context: { entity: null, trim: "断面水质这个比例 全国和流域不是一回事", qualifiers: ["那长江流域是什么水平呢", "我看到的说法里"], neighbours: ["那长江流域是什么水平呢", "我看到的说法里"] },
+  };
+  const southcn = {
+    source_id: "s1", url: "https://news.southcn.com/node_179d29f1ce/927eb84cf8.shtml",
+    title: "生态环境部公布2024年全国地表水环境质量状况 珠江流域水质为优_南方网",
+    snippet: "1月24日,生态环境部公布了2024年全国地表水环境质量状况。总体看来,1—12月,3641个国家地表水考核断面中,水质优良(Ⅰ—Ⅲ类)断面比例为90.4%,同比上升1.0个百分点;劣Ⅴ类断面比例为0.6%,同比下降0.1个百分点。从主要江河水质状况来看,1—12月,长江、黄河、珠江、松花江、淮河、海河、辽河等七大流域及西北诸河、西南诸河和浙闽片河流水质优良(Ⅰ—Ⅲ类)断面比例为92.4%",
+    site: "southcn.com", published_at: "2025-01-24",
+  };
+  const { stance, result } = savedVote(claim, southcn, { stance: "contradict", subject: "七大流域", diff: "scope" });
+  assert.deepEqual([stance.stance, stance.downgraded, stance.prior_stance], ["irrelevant", "cross_group_aggregate", "contradict"]);
+  assert.deepEqual(result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+  assert.equal(result.assessment, "undetermined");
+  assert.equal(result.auto_open_eligible, false);
+  // 即使把它当成一档原件，票数仍是零：排除来自分句绑定，不是档位。
+  const asFirstTier = savedVote(claim, southcn, { stance: "contradict", subject: "七大流域" }, { fact_source: { tier: 1, group: "南方网" } });
+  assert.deepEqual(asFirstTier.result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+  assert.equal(asFirstTier.result.auto_open_eligible, false);
+  // 真正的反证：同一指标逐流域各有数值
+  const perGroup = { ...southcn, snippet: "分流域看,长江流域为93.1%、黄河流域为90.2%、珠江流域为91.5%。" };
+  assert.equal(savedVote(claim, perGroup, { stance: "contradict", subject: "长江流域" }).result.assessment, "weak_contradict");
+});
+
+
+test("Y6SXNZ8D/C1：模型省略 subject 时分句校验仍然生效，不给方向票", () => {
+  // 审核 P1：之前「不给主体」会让事件日期/比较基期/分组披露的校验一起跳过，support 被直接采信。
+  const { stance, result } = savedVote(moonClaim, xinhuaMoon, { stance: "support" });
+  assert.equal(stance.stance, "irrelevant");
+  assert.equal(stance.prior_stance, "support");
+  assert.equal(stance.downgraded, "event_date_mismatch");
+  assert.deepEqual(result.assessment_counts, { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } });
+  assert.equal(result.assessment, "undetermined");
+  // 相邻正例：省略主体但引文把同一日期绑到同一动作族，仍可算支持
+  const landing = { ...xinhuaMoon, snippet: "1969年7月16日,阿波罗11号的登月舱在静海着陆。" };
+  assert.equal(savedVote(moonClaim, landing, { stance: "support" }).result.assessment, "weak_support");
+});
+
+test("XRAAK9M8/C2：模型省略 subject 时分组披露校验仍然生效，反驳票不成立", () => {
+  const claim = { text: "公报只给了全国合计数没有按流域拆开", kind: "scope" };
+  const source = {
+    source_id: "s1", url: "https://news.southcn.com/node_179d29f1ce/927eb84cf8.shtml",
+    title: "生态环境部公布2024年全国地表水环境质量状况 珠江流域水质为优_南方网",
+    snippet: "从主要江河水质状况来看,1—12月,长江、黄河、珠江、松花江、淮河、海河、辽河等七大流域及西北诸河、西南诸河和浙闽片河流水质优良(Ⅰ—Ⅲ类)断面比例为92.4%",
+    site: "southcn.com", published_at: "2025-01-24",
+  };
+  const { stance } = savedVote(claim, source, { stance: "contradict", diff: "scope" });
+  assert.equal(stance.stance, "irrelevant");
+  assert.equal(stance.downgraded, "cross_group_aggregate");
+  assert.equal(stance.prior_stance, "contradict");
+});
+

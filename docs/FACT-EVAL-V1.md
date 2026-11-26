@@ -23,7 +23,7 @@ node tools/replay-authored-dataset.mjs --stage judge --offline-check --case AEVY
 
 ## 2. 配置模型并运行
 
-真实测评需要当前终端进程的 `DEEPSEEK_API_KEY`，按 DeepSeek 实际用量计费。博查快照在本机，无需配置博查密钥。若已通过系统环境变量配置密钥，重新打开终端即可。也可以在 macOS 的 zsh 中隐藏输入，只供本轮终端使用：
+真实测评需要当前终端进程的 `DEEPSEEK_API_KEY`，按 DeepSeek 实际用量计费。这里的测评脚本自己从环境变量读 Key 再传参：产品服务（`npm start`）不读环境变量，界面使用的 Key 在「用户设置 → 服务连接」配对后保存到 `<数据目录>/credentials.sqlite`。博查快照在本机，无需配置博查密钥。若已通过系统环境变量配置密钥，重新打开终端即可。也可以在 macOS 的 zsh 中隐藏输入，只供本轮终端使用：
 
 ```sh
 read -rs 'DEEPSEEK_API_KEY?输入 DeepSeek API key 后回车：'
@@ -50,6 +50,23 @@ node tools/score-authored-dataset.mjs --report ignore/eval-v1/round1/judge.json 
 ```
 
 交叉统计的分母是期望判对或判错的主断言主查题，分子是同一断言在抽取中命中且固定核验方向正确的题数。补查、次要断言和保护题单独计分。单阶段评分跳过交叉统计；评分 JSON 中未测阶段的指标为 `null`。
+
+### 单独测试一条或几条断言
+
+在项目根目录按片段查任务 ID。清单会列出断言原文、快照及待审状态，查询无需 Key。
+
+```sh
+node tools/replay-authored-dataset.mjs --split dev --list-tasks --cases Y6SXNZ8D,NYST8ZRA,XRAAK9M8
+```
+
+用 `--tasks` 传完整的 `片段/断言/快照` ID，多个用英文逗号分隔。下例只走这三道题的固定核验链路，使用离线桩，模型和检索请求均为零。要验证三条规则本身，可运行第二条命令，用保存的引文和模拟立场断言预期结果。
+
+```sh
+node tools/replay-authored-dataset.mjs --split dev --tasks Y6SXNZ8D/C1/S-8AE8A876,NYST8ZRA/C1/S-900F6476,XRAAK9M8/C2/S-037F7606 --offline-check
+node --test --test-name-pattern="Y6SXNZ8D/C1|NYST8ZRA/C1|XRAAK9M8/C2" tests/core/fact-verification.test.js
+```
+
+需要测模型时，先按上节配置评测终端，再从第一条回放命令移除 `--offline-check`。每次定点运行默认在 `ignore/eval-v1/targeted/` 使用新报告和新缓存。报告保留任务 ID、预期、实际判定、计票引文和模型用量，可用原评分命令指定这份报告。分母仅为所选任务。重复 ID 只执行一次；任一 ID 无效或不属当前划分时整次提前报错；选中的待审任务仍记为跳过。
 
 ## 3. 解读结果
 

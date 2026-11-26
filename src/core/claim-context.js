@@ -898,6 +898,204 @@ export function competingMentions(text, subject, anchors = []) {
   return out.sort((a, b) => a.index - b.index);
 }
 
+// ---- 分句绑定（PLAN-EVAL-V1-2026-11-25 §18/§19）：事件日期、增长比较、分组披露 ----
+// 只对这三类断言加检查：把限定绑到**同一个分句**里的动作、报告期和组。
+// 标题只用于消解对象，不能把某分句的动作、年份或数值转给另一分句。中文数字只按日期/年份位置转换。
+const CJK_DATE_RUN = /([零〇一二两三四五六七八九十]{1,4})(?=(?:年|月|日|号))/g;
+const FULL_DATE = /((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/g;
+const YEAR_LITERAL = "(?:(?:19|20)\\d{2}|[零〇一二三四五六七八九]{4})";
+// 材料给出当地/北京时间/UTC 等时区依据时，同一事件跨 ±1 天不是矛盾（计划 §11）。
+const TIMEZONE_BASIS = /当地时间|北京时间|UTC|格林尼治|协调世界时|GMT|东部时间|中部时间|太平洋时间|时区/;
+
+// 只做长度不变的转换，保证下标仍能对回原文（"二十三日"这类三字写法不转换，宁可漏也不移位）。
+function dateHaystack(value) {
+  return normaliseText(value).replace(CJK_DATE_RUN, (match, run) => {
+    const arabic = cjkRunToArabic(run);
+    return arabic.length === run.length ? arabic : match;
+  });
+}
+
+const BARE_DATE = /(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/g;
+const YEAR_WITH_ERA = /((?:19|20)\d{2})\s*年/g;
+
+// 省略年份的「7月20日」：先看同一分句里前面写过的年份，再看整段是否只有一个年份。
+// 只用引文自己的字，不用标题或发布网页日期。
+function yearFor(hay, index) {
+  const clause = clauseBounds(hay, index);
+  const before = [...hay.slice(clause.start, index).matchAll(YEAR_WITH_ERA)];
+  if (before.length) return Number(before[before.length - 1][1]);
+  const sentence = [...hay.slice(clause.start, clause.end).matchAll(YEAR_WITH_ERA)];
+  if (sentence.length === 1) return Number(sentence[0][1]);
+  const unique = new Set([...hay.matchAll(YEAR_WITH_ERA)].map((match) => match[1]));
+  return unique.size === 1 ? Number([...unique][0]) : null;
+}
+
+function dateInstances(hay) {
+  const out = [];
+  const covered = [];
+  for (const match of hay.matchAll(FULL_DATE)) {
+    covered.push([match.index, match.index + match[0].length]);
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+    out.push({ index: match.index, year, month, day });
+  }
+  for (const match of hay.matchAll(BARE_DATE)) {
+    if (covered.some(([start, end]) => match.index >= start && match.index < end)) continue;
+    const year = yearFor(hay, match.index);
+    const month = Number(match[1]);
+    const day = Number(match[2]);
+    if (!year || month < 1 || month > 12 || day < 1 || day > 31) continue;
+    out.push({ index: match.index, year, month, day });
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+const sameDate = (a, b) => a.year === b.year && a.month === b.month && a.day === b.day;
+function dayGap(a, b) {
+  const utc = (value) => Date.UTC(value.year, value.month - 1, value.day);
+  return Math.abs(utc(a) - utc(b)) / 86400000;
+}
+
+// 事件动作词族：同一族才算同一件事。「登月舱」是对象，不是「登月」这个动作。
+const EVENT_ACTIONS = Object.freeze([
+  ["landing", /登月|着陆|降落|踏上|登陆月球|落地/g],
+  ["launch", /升空|发射|起飞|腾空/g],
+  ["orbit", /进入地球轨道|进入轨道|入轨|环绕地球/g],
+  ["return", /溅落|返回地球|返航/g],
+]);
+const ACTION_NOUN = /[舱器船号]/;
+
+function eventActions(hay) {
+  const out = [];
+  for (const [family, pattern] of EVENT_ACTIONS) {
+    for (const match of hay.matchAll(pattern)) {
+      if (ACTION_NOUN.test(hay.slice(match.index + match[0].length, match.index + match[0].length + 1))) continue;
+      out.push({ index: match.index, family });
+    }
+  }
+  return out;
+}
+
+function actionsInClauseOf(hay, actions, index) {
+  const start = clauseBounds(hay, index).start;
+  return actions.filter((action) => clauseBounds(hay, action.index).start === start);
+}
+
+// 事件日期：断言讲「某件事发生在某天」，引文要把**同一动作族**绑到**同一天**。
+//   同日升空 ≠ 同日登月：把这一天绑给别的动作，支持与反驳都不采信。
+//   同一动作绑到另一天：不能支持这句的日期；给出时区依据的 ±1 天也不能反驳。
+function eventDateGap(claimHay, quoteHay, stance) {
+  const claimActions = eventActions(claimHay);
+  const asserted = dateInstances(claimHay).find((date) => actionsInClauseOf(claimHay, claimActions, date.index).length);
+  if (!asserted) return null;
+  const family = actionsInClauseOf(claimHay, claimActions, asserted.index)[0].family;
+  const quoteActions = eventActions(quoteHay);
+  if (!quoteActions.length) return null; // 引文没有事件动作，这条规则不判
+  const dates = dateInstances(quoteHay);
+  const familiesOn = (date) => actionsInClauseOf(quoteHay, quoteActions, date.index).map((action) => action.family);
+  const sameDayFamily = dates.filter((date) => sameDate(date, asserted) && familiesOn(date).includes(family));
+  const sameDayOther = dates.filter((date) => sameDate(date, asserted) && familiesOn(date).some((other) => other !== family));
+  const otherDayFamily = dates.filter((date) => !sameDate(date, asserted) && familiesOn(date).includes(family));
+  if (stance === "contradict") {
+    if (!otherDayFamily.length) return "event_date_mismatch";
+    const near = otherDayFamily.every((date) => dayGap(date, asserted) <= 1);
+    return near && TIMEZONE_BASIS.test(quoteHay) ? "event_date_mismatch" : null;
+  }
+  if (sameDayFamily.length) return null;
+  return sameDayOther.length || otherDayFamily.length ? "event_date_mismatch" : null;
+}
+
+// 增长比较：断言里的「比<年份>增长 X%」要落到**同一比较基期**上。
+// 「比上年」的基期由同一句的报告期推出（2024年全年 → 2023）；发布网页日期与标题不充当报告期。
+const GROWTH_VERB = "增长|上升|提高|增加|上涨|扩大|下降|减少|下跌|降低";
+const GROWTH_COMPARISON = new RegExp("(?:比|较|与|和)\\s*(?:(上年|去年|上一年|前一年|上年同期|去年同期)|(" +
+  YEAR_LITERAL + "))\\s*年?\\s*(?:相比|同期)?(?:以来)?[^，,。；;！？\\n]{0,8}?(?:" + GROWTH_VERB + ")(?:了|约)?\\s*(?:[0-9.]+\\s*[%％]|百分之[零〇一二三四五六七八九十百点]{1,8})", "g");
+// 只写了增速、没写比较基期的材料（「增长5.0%」）：不能证明这句指定的基期。
+const BARE_GROWTH = new RegExp("(?:" + GROWTH_VERB + ")(?:了|约)?\\s*(?:[0-9.]+\\s*[%％]|百分之[零〇一二三四五六七八九十百点]{1,8})");
+const REPORT_YEAR = /((?:19|20)\d{2})\s*年/g;
+
+function growthComparisons(hay) {
+  return [...hay.matchAll(GROWTH_COMPARISON)].map((match) => ({
+    index: match.index,
+    raw: match[0],
+    relative: Boolean(match[1]),
+    baseYear: match[2] ? Number(cjkRunToArabic(match[2])) : null,
+  }));
+}
+
+function reportYearOf(hay, index) {
+  const years = [...hay.slice(clauseBounds(hay, index).start, index).matchAll(REPORT_YEAR)];
+  return years.length ? Number(years[years.length - 1][1]) : null;
+}
+
+function growthBaseGap(claimHay, claimRaw, quoteHay) {
+  const claimed = growthComparisons(claimHay).find((entry) => entry.baseYear);
+  if (!claimed) return null;
+  const quoted = growthComparisons(quoteHay);
+  if (!quoted.length) return BARE_GROWTH.test(quoteHay)
+    ? { raw: claimRaw.slice(claimed.index, claimed.index + claimed.raw.length), quoteBase: null }
+    : null;
+  const bases = quoted.map((entry) => {
+    if (entry.baseYear) return entry.baseYear;
+    if (!entry.relative) return null;
+    const report = reportYearOf(quoteHay, entry.index);
+    return report ? report - 1 : null;
+  }).filter((year) => Number.isInteger(year));
+  if (bases.some((year) => year === claimed.baseYear)) return null;
+  // 留痕用原句原文（中文数字不改成阿拉伯数字）。
+  return { raw: claimRaw.slice(claimed.index, claimed.index + claimed.raw.length), quoteBase: bases.length ? bases[0] : null };
+}
+
+// 分组披露：断言讲「只给了合计、没有按组拆开」，只有**逐组各自带数值**的材料能判。
+// 罗列组名却只给一个合计值（跨组汇总）既不能反驳这句，也不能证明公报从未分列。
+const GROUP_DISCLOSURE_CLAIM = /(?:没有|未|没)(?:有)?(?:按|分)[\u3400-\u9fff]{1,10}(?:拆开|分开|分列|拆分|细分|列出|给出|公布|统计)|(?:只|仅)(?:给|列|提供|公布|披露)(?:了)?[\u3400-\u9fff]{0,10}?(?:合计|总数)/;
+const BREAKDOWN_ABSENT = /(?:未|没有|没|无法)[\u3400-\u9fff]{0,6}(?:分列|分项|细分)|(?:仅|只)[\u3400-\u9fff]{0,8}(?:合计|总数|总量)/;
+const ENUMERATION = /[^，,。；;！？\n、]{1,24}(?:、[^，,。；;！？\n、]{1,24})+/g;
+const hasDigits = (value) => /[\d０-９]/.test(value);
+
+function groupMaterial(quoteHay) {
+  if (BREAKDOWN_ABSENT.test(quoteHay)) return "absent";
+  for (const match of quoteHay.matchAll(ENUMERATION)) {
+    if (match[0].split("、").filter(hasDigits).length >= 2) return "per_group";
+  }
+  for (const match of quoteHay.matchAll(ENUMERATION)) {
+    const items = match[0].split("、");
+    if (items.length < 2 || items.some(hasDigits)) continue;
+    const tail = quoteHay.slice(match.index + match[0].length, clauseBounds(quoteHay, match.index).end);
+    if ((tail.match(QUANTITY_RE) ?? []).length === 1) return "shared";
+  }
+  return "none";
+}
+
+function groupDisclosureGap(claimHay, quoteHay) {
+  if (!GROUP_DISCLOSURE_CLAIM.test(claimHay)) return null;
+  const material = groupMaterial(quoteHay);
+  if (material === "per_group" || material === "absent") return null;
+  return material === "shared" ? "cross_group_aggregate" : "clause_uncovered";
+}
+
+// 三类分句绑定的合计结果：reason 表示这条材料整条不计票；uncovered/gap 表示
+// 支持只覆盖了部分子句（沿用 uncovered → partial_coverage 的计票口径）。
+export function clauseGaps({ claimText = "", quote = "", stance = "support" } = {}) {
+  const out = { reason: null, gap: null, uncovered: [] };
+  const claimHay = dateHaystack(claimText);
+  const quoteHay = dateHaystack(quote);
+  if (!claimHay || !quoteHay) return out;
+  const event = eventDateGap(claimHay, quoteHay, stance);
+  if (event) return { ...out, reason: event };
+  const growth = growthBaseGap(claimHay, normaliseText(claimText), quoteHay);
+  if (growth) {
+    if (stance === "contradict") return { ...out, reason: growth.quoteBase ? "base_period_mismatch" : "clause_uncovered" };
+    out.uncovered.push(growth.raw);
+    out.gap = growth.quoteBase ? "base_period" : "clause";
+  }
+  const group = groupDisclosureGap(claimHay, quoteHay);
+  if (group) return { ...out, reason: group };
+  return out;
+}
+
 // 引文归属（docs/PLAN-VERIFY-IMPROVEMENTS §4 + 审核 F01/F05 + 11/21 来源匹配修复）：
 //   对象：subject 与锚定对象是同一个专名（逐字 / 品牌省略 / 中文数字 / 政策限定词），
 //         或锚定对象就在引文（或来源标题）里出现且 subject 没有引入新的身份特征；
@@ -941,6 +1139,10 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
 
   const statistic = bindStatistic({ text, claimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
   if (!statistic.ok) return { ok: false, reason: statistic.reason };
+  // 三类分句绑定（事件日期/增长比较/分组披露）：整条不计票的记 reason，
+  // 支持只覆盖了部分子句的记 uncovered + gap，由计票层按 partial_coverage 排除。
+  const clauses = clauseGaps({ claimText, quote: text, stance });
+  if (clauses.reason) return { ok: false, reason: clauses.reason };
 
   let partial = false;
   if (!claimValues(claimText).length) {
@@ -975,7 +1177,8 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     ...(basis ? { basis } : {}),
     ...(partial ? { partial: true } : {}),
     ...(statistic.derived ? { derived: statistic.derived } : {}),
-    ...(statistic.uncovered?.length ? { uncovered: statistic.uncovered } : {}),
+    ...(statistic.uncovered?.length || clauses.uncovered.length ? { uncovered: [...(statistic.uncovered ?? []), ...clauses.uncovered] } : {}),
+    ...(clauses.gap ? { gap: clauses.gap } : {}),
     ...(statistic.unitNote ? { unitNote: statistic.unitNote } : {}),
   };
 }

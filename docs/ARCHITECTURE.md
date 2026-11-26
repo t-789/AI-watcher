@@ -107,7 +107,7 @@ AI **只**为已定序的候选写一句 `why`（≤40 字），不得增删条�
 
 ## 6. AI 使用边界
 
-- Key 只从 `process.env.DEEPSEEK_API_KEY` 读；启动日志只打端口/数据目录/`ai.mode`/模型名，任何日志、响应、文件都不含 key。
+- Key 从本机凭据库按次读取（§13）；启动日志只打端口/数据目录/`ai.mode`/模型名与最新端点，任何日志、响应、文件都不含 key。产品运行时不读环境变量取 Key。
 - 无 key → `ai.mode="degraded"`：打标退化为关键词词典，叙述退化为模板句，标注状态写 `annotation.status="unknown", model="keywords"`，**不冒充 AI 结果**，也不写入 AI 缓存（等 key 补齐后应重打）。
 - 缓存键 = `sha1(title|desc|comments[0..2])`，落 `data/ai-cache.jsonl`；命中零请求。成本随**唯一内容数**增长，而不是曝光数。
 - 叙述只允许引用传入的证据 id，`evidence_ids` 不在证据集内的建议整条丢弃，最多 3 条。
@@ -268,3 +268,15 @@ popup 资格：source_policy_version === 当前版本，且非 gate_override / �
 服务启动加载 `config/fact-verification/tier-*.json`，注入无网络访问的 `fact-sources.js`。legacy 与 agent 在检索后共用候选排序、原件归组和三档聚合。一、二档可送立场判断，三档作为参考。模型只读取既有允许的材料，切换档位不增加模型接口。新口径计票和旧四档兼容投影使用同一批立场数据，分别序列化到 `result` JSON，无需数据库迁移。
 
 页面使用已存的新版本结论和提醒资格。旧结果重核及 `peek` 沿用同一服务，历史争议继续影响打扰。名单和转载判据以留存资料为基础，隐去出处的转载、出版方识别和未覆盖栏目仍需人工复审。[事实核验规范](VERIFY-SPEC.md)
+
+## 13. 凭据与模型端点（2026-11-25 已实现，浏览器验收待做）
+
+- **两个新模块。** `src/server/credentials-store.js` 负责 `credentials.sqlite`（WAL，与主库分开）与系统密钥保护；`src/server/model-endpoint.js` 是纯函数端点策略（规范化、路径前缀、`/chat/completions` 拼接、缓存身份），被设置页转发、凭据库与 `ai.js` 共用同一套规则。
+- **Key 不进内存常驻。** `main.js` 只把 `read({service})` 作为 `resolveConfig` 注入 `ai.js` 与 `search.js`；每次真实发请求前读库并按需解密，重试按最新版本重建请求。`ai.mode`/`ai.model` 只依据最近一次读取用于显示，另提供 `refresh()` 在启动与保存后刷新显示，不缓存 Key。
+- **保护机制分层。** 数据密钥（32 字节随机）交 OS：Windows DPAPI 注册表、macOS Keychain（`security -i` 标准输入，避免出现在 argv）、Linux `secret-tool`。都不可用时返回可恢复错误（`credentials_unavailable`），不落盘明文。旧 Windows 注册表凭据只在首次迁移读取一次。
+- **会话。** 一次性配对码在服务终端打印，扩展设置页用它换取 30 天会话（库里只存 sha256 摘要，绑定扩展身份，可撤销）。会话只授权保存凭据，不授权读 Key：接口从不回传明文。
+- **缓存归属。** 模型相关缓存键追加 `chat-completions|<base_url>|<model>`；缺少该身份的旧行只在默认真实端点+默认模型且规则版本一致时复用。
+- **缺失与失败分开。** 钥匙串适配器按退出码与诊断输出区分「条目确实不存在」（macOS `security` 退出 44；`secret-tool` 退出 1 **且 stderr 没有诊断**，因为 libsecret 查询失败与查无条目都会退出 1）与「读取失败」（其它非零，或退出 1 但 stderr 有诊断 → 抛错 → `credentials_unavailable`）。这条区分是必需的：把临时失败当成条目没了，随后的写入会生成新数据密钥，把共用同一把密钥的另一项服务也拖成解不开。
+- **密钥丢失可恢复。** 数据密钥分成两种情形：「读钥匙串报错」→ `credentials_unavailable`，不生成新密钥；「读成功但为空」→ 条目确实没了，重新录入 Key 时生成新数据密钥并只重写该行，其它行继续报 `locked` 等各自录入。状态接口的 `locked` 由一次解密探测得出，因此不会出现「显示已配置、调用静默降级」。
+- **已知局限。** 首次建数据密钥的跨进程竞态在单用户本机场景下不做互斥；自选端点没有定价信息时费用按未知记录；在写不了系统钥匙串的机器上无法完成「保存成功」这一段（如实返回 503），该场景的浏览器验收需在 Windows 或允许写钥匙串的终端补做。
+

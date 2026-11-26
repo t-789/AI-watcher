@@ -1,5 +1,5 @@
 // 批量重核旧结论：把 source_policy_version 落后于当前策略的结论按轮重跑，并给出跑前后逐条对照。
-// 用法（DEEPSEEK_API_KEY 在环境里）：
+// 用法（DEEPSEEK_API_KEY / BOCHA_API_KEY 由本脚本显式从环境读出后传参；产品服务不读环境变量）：
 //   node tools/reverify-stale.mjs --data-dir <人工测试库目录> [--content <content_id 前缀>]... [--max-rounds 20]
 //                                  [--report <json>] [--markdown <md>] [--fetch-body] [--all]
 //   --all：不看策略版本，把选中的视频整体重跑一遍（用于整体体检）
@@ -182,7 +182,8 @@ const dir = resolve(options.dataDir);
 if (dir === join(root, "data") || dir === join(root, "data", "aiwatcher.db")) throw new Error("拒绝在用户真实库 data/ 上运行");
 const dbPath = statSync(dir).isDirectory() ? join(dir, "aiwatcher.db") : dir;
 if (!existsSync(dbPath)) throw new Error("找不到数据库：" + dbPath);
-if (!process.env.DEEPSEEK_API_KEY) throw new Error("没有 DEEPSEEK_API_KEY：请在已配置 key 的环境里运行");
+const DEEPSEEK_API_KEY = String(process.env.DEEPSEEK_API_KEY ?? "").trim();
+if (!DEEPSEEK_API_KEY) throw new Error("没有 DEEPSEEK_API_KEY：请在已配置 key 的环境里运行");
 
 function snapshot() {
   const db = new DatabaseSync(dbPath, { readOnly: true });
@@ -214,9 +215,9 @@ if (!staleIds.length) {
 console.log("策略版本 " + VERIFY.sourcePolicyVersion + "；待重核视频 " + staleIds.length + " 条、结论 " + staleRows.length + " 条；每轮最多 3 条断言。");
 
 const search = (() => {
-  return createSearch({ provider: "bocha", cachePath: join(dir, "search-cache-bocha.jsonl") });
+  return createSearch({ provider: "bocha", apiKey: String(process.env.BOCHA_API_KEY ?? "").trim(), cachePath: join(dir, "search-cache-bocha.jsonl") });
 })();
-const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl") });
+const ai = createAI({ cachePath: join(dir, "ai-cache.jsonl"), apiKey: DEEPSEEK_API_KEY });
 const store = createStore({ file: dbPath, profileId: "ai-watcher" });
 // 让"已处理字幕"与历史轮次不挡路：从全部已存字幕重新抽取；旧结论自身也会被 verifier 恢复成候选。
 const fresh = { ...store, getVerifyProgress: () => null, getDebug: (kind, id) => (kind === "verify_round" ? [] : store.getDebug(kind, id)) };

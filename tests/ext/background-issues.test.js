@@ -71,3 +71,67 @@ test("抽屉内凭据请求只允许已授权标签页与扩展子框，跨后�
   assert.equal(jsonRequests.length, 2);
   assert.ok(jsonRequests.every((req) => req.url.endsWith("/api/local-credentials") && req.type === "status"));
 });
+
+test("配对会话：转发注入会话头、无会话不带该头、持久化只写会话与用户标识", async () => {
+  const local = {};
+  const session = {};
+  const calls = [];
+  const extensionPage = "chrome-extension://" + "b".repeat(32) + "/service-settings.html";
+  let listener;
+  const chrome = {
+    storage: {
+      local: {
+        get: async (key) => ({ [key]: structuredClone(local[key]) }),
+        set: async (data) => Object.assign(local, structuredClone(data)),
+      },
+      session: {
+        get: async (key) => ({ [key]: structuredClone(session[key]) }),
+        set: async (data) => Object.assign(session, structuredClone(data)),
+      },
+    },
+    runtime: { getURL: () => extensionPage, onMessage: { addListener: (fn) => { listener = fn; } } },
+  };
+  const fetch = async (url, init) => {
+    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    return { ok: true, status: 200, headers: { get: () => "application/json" }, json: async () => ({ available: true, paired: true }) };
+  };
+  new Function("chrome", "fetch", source)(chrome, fetch);
+  const send = (message, sender) => new Promise((resolve) => listener(message, sender, resolve));
+  const host = { tab: { id: 21 }, frameId: 0, url: "https://www.bilibili.com/" };
+  const child = { ...host, frameId: 7, url: extensionPage };
+  const grant = await send({ type: "openServiceSettings" }, host);
+
+  // 未配对：请求照常转发，但不带会话头。
+  assert.equal((await send({ type: "serviceCredentials", token: grant.token, body: { action: "status" } }, child)).ok, true);
+  const headers = () => calls[calls.length - 1].headers;
+  assert.equal(headers()["x-ai-watcher-settings"], "1");
+  assert.equal(headers()["x-ai-watcher-session"], undefined);
+
+  // 配对成功后页面交来会话：只白名单写 token/expires_at/userId，附带的 Key 一律丢弃。
+  const expires = Date.now() + 24 * 60 * 60 * 1000;
+  const stored = await send({
+    type: "serviceSession", token: grant.token,
+    session: { token: "sess-1", expires_at: expires, userId: "local", key: "sk-should-not-land", apiKey: "sk-should-not-land" },
+  }, child);
+  assert.equal(stored.ok, true);
+  assert.deepEqual(local.aiwatcher_service_session, { token: "sess-1", expires_at: expires, userId: "local" });
+  assert.equal(JSON.stringify(local).includes("sk-should-not-land"), false);
+
+  // 有会话时由 background 注入，页面不接触这个头。
+  await send({ type: "serviceCredentials", token: grant.token, body: { action: "save", provider: "search", key: "sk-live" } }, child);
+  assert.equal(headers()["x-ai-watcher-session"], "sess-1");
+  assert.equal(calls[calls.length - 1].body.key, "sk-live");
+  assert.equal(JSON.stringify(local).includes("sk-live"), false);
+
+  // 会话过期后不再注入，页面据此回到配对区。
+  local.aiwatcher_service_session = { token: "sess-old", expires_at: Date.now() - 1000, userId: "local" };
+  await send({ type: "serviceCredentials", token: grant.token, body: { action: "status" } }, child);
+  assert.equal(headers()["x-ai-watcher-session"], undefined);
+
+  // 未授权的发送方既不能转发也不能写会话。
+  assert.equal((await send({ type: "serviceCredentials", token: grant.token, body: {} }, { ...child, url: "https://example.org/" })).status, 403);
+  assert.equal((await send({ type: "serviceSession", token: grant.token, session: { token: "sess-2" } }, { ...child, url: "https://example.org/" })).status, 403);
+  assert.equal((await send({ type: "serviceSession", token: "wrong", session: { token: "sess-2" } }, child)).status, 403);
+  assert.equal((await send({ type: "serviceSession", token: grant.token, session: { token: "sess-2" } }, host)).status, 403);
+  assert.equal(JSON.stringify(local).includes("sess-2"), false);
+});

@@ -1041,7 +1041,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ["内容分析", st ? ai || "状态未知" : unreachable],
       ["检索服务", st ? searchStatus : unreachable],
     ]));
-    const openSettings = h("button", "aw-btn", "配置 API Key");
+    const openSettings = h("button", "aw-btn", "配置服务连接");
     const settingsStatus = h("p", "aw-status");
     settingsStatus.setAttribute("role", "status");
     openSettings.type = "button";
@@ -1093,7 +1093,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     help.open = nodes.apiSlot.querySelector("details")?.open ?? false;
     help.append(h("summary", null, "查看配置说明"),
       h("p", "aw-foot", "检索服务：" + (names || "未配置")),
-      h("p", "aw-api-help aw-foot", "在启动本地服务的终端设置 DEEPSEEK_API_KEY 和 BOCHA_API_KEY。可用 SEARCH_PROVIDER 选择 auto、bocha 或 none。修改后重启本地服务。"));
+      h("p", "aw-api-help aw-foot", "点上方「配置服务连接」打开设置页：内容分析可填 API 基址、模型名称和 API Key，来源检索只填博查的 API Key。Key 由本机服务保存，不写入扩展存储；保存后从下一次调用生效，无需重启。"),
+      h("p", "aw-api-help aw-foot", "首次连接需要一次性配对码，它只出现在启动本地服务的终端里。"));
     sec.appendChild(help);
     if (!sec.isEqualNode(nodes.apiSlot.firstChild) && !nodes.apiSlot.contains(shadow.activeElement)) {
       nodes.apiSlot.replaceChildren(sec);

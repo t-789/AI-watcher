@@ -117,7 +117,9 @@ const fetchImpl = async (url, init) => {
   captured.push({ url: String(url), status: response.status, text: body });
   return { ok: response.ok, status: response.status, json: async () => JSON.parse(body) };
 };
-const service = createSearch({ provider: "bocha", fetchImpl, apiKey: STUB ? "stub-offline" : undefined, dailyBudget: 0, cachePath: STUB ? null : join(RUNS, "search-cache-bocha.jsonl") });
+// 产品服务不再从环境变量取 Key；这里显式读，--stub 时用离线桩而不是空 Key。
+const BOCHA_KEY = STUB ? "stub-offline" : String(process.env.BOCHA_API_KEY ?? "").trim();
+const service = createSearch({ provider: "bocha", fetchImpl, apiKey: BOCHA_KEY, dailyBudget: 0, cachePath: STUB ? null : join(RUNS, "search-cache-bocha.jsonl") });
 if (service.mode !== "live") { console.error("检索不可用：" + service.status().reason); process.exit(1); }
 
 let spentNow = spent;

@@ -40,7 +40,8 @@ if (options["--rules"]) {
   }
 }
 if (options["--model"]) {
-  const ai = createAI({});
+  // 测评脚本自己显式读环境变量；产品运行时只从「服务连接」的凭据库取 Key。
+  const ai = createAI({ apiKey: String(process.env.DEEPSEEK_API_KEY ?? "").trim() });
   if (ai.mode !== "live") throw new Error("当前进程没有 DEEPSEEK_API_KEY；模型评测未执行");
   report.model = ai.model;
   // 最多每抽取样本两次逻辑调用，每立场样本一次；ai.js 保留超时与内部重试。

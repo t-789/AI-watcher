@@ -52,6 +52,15 @@ export const SOURCE_CLASS_ORDER = Object.freeze(["contradict", "mismatch", "scop
 // 判成「对象或条件对不上」的降级码（§2.2）
 export const MISMATCH_CODES = Object.freeze(["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch", "ratio_mismatch"]);
 
+// 分句绑定的四个降级码（2026-11-25 计划 §18/§19）：材料与这句不是同一事件动作、同一比较基期、
+// 同一组的数值，或没覆盖到这句的必要子句。理由单独成码，不并进上面的对象/条件码。
+export const CLAUSE_CODES = Object.freeze({
+  event_date_mismatch: "mismatch",
+  base_period_mismatch: "mismatch",
+  cross_group_aggregate: "scope_unknown",
+  clause_uncovered: "scope_unknown",
+});
+
 // 「为什么」的固定短句。浮层照抄同一份措辞（漂移由 tests/ext/verify-panel-criteria.test.js 锁定）；
 // 带变量的句子只在上面接一句原文引用，整句仍有界（WHY_MAX 字）。
 export const SOURCE_WHY = Object.freeze({
@@ -77,6 +86,10 @@ export const SOURCE_WHY = Object.freeze({
   unknown_code: "来源与这句在对象或条件上对不上",
   scope_unknown: "材料缺少这项条件/数值",
   partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
+  event_date_mismatch: "材料讲的是同一事件的另一个动作或另一天，不是这句说的事",
+  base_period_mismatch: "材料给的是另一个比较基期的增速",
+  cross_group_aggregate: "材料把几组合并成一个合计，看不出各组各自的数值",
+  clause_uncovered: "材料缺少能对上这句的证据",
   evidence_conflict: "摘要与正文说法不一致，未据此判断",
   transcription: "，疑似转写差异",
   material_missing: "这条来源没有保存摘要或引文",
@@ -249,6 +262,8 @@ export function classifySource(source, options = {}) {
   const why = (kind, text) => ({ ...base, kind, label: SOURCE_CLASS[kind], why: clipChars(text, WHY_MAX) });
   if (source?.stance === "support" && !code) return why("support", supportWhy(source));
   if (source?.stance === "contradict" && !code) return why("contradict", contradictWhy(source));
+  // 分句绑定：材料与这句不是同一件事/同一比较基期/同一组，或没覆盖到这句——只说明这条材料为什么不计票
+  if (CLAUSE_CODES[code]) return why(CLAUSE_CODES[code], SOURCE_WHY[code]);
   if (MISMATCH_CODES.includes(code)) return why("mismatch", mismatchWhy(code, source, options.entity));
   // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
   if (!code && mismatched.length) return why("mismatch", SOURCE_WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : ""));

@@ -11,7 +11,8 @@ import { createPerspectives } from "../features/perspectives/service.js";
 import { createSearch, createSourceLinkChecker, createPageReader } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
-import { createLocalCredentials, createCredentialHandler } from "./local-credentials.js";
+import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
+import { createCredentialStore } from "./credentials-store.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -76,13 +77,23 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     mode: clockMode,
     latest: clockMode === "dataset" ? latestTimestamp(store.getItems(), store.getExposures(), store.getActions()) : null,
   });
-  let credentialStorage = createLocalCredentials(dir);
-  const savedKeys = await credentialStorage?.load().catch(() => {
-    credentialStorage = null;
-    return {};
-  }) ?? {};
+  // 凭据库：与浏览数据分开的 credentials.sqlite；Key 每次调用前按需解密，不在启动时缓存。
+  // 旧版 Windows 注册表里的 Key 只在首次迁移时读一次，之后不再走那条通道。
+  const credentialStore = createCredentialStore({ dataDir: dir });
+  await credentialStore.migrateLegacy(async () => {
+    const legacy = createLegacyWindowsCredentials(dir);
+    if (!legacy) return {};
+    // 读取失败必须抛出去：转成空对象会让迁移器记下"已完成"，下次启动就再也不会重试旧 Key。
+    return await legacy.load();
+  }).catch((error) => {
+    // 迁移失败不阻塞启动：设置页会显示未配置，用户重新录入即可（迁移记录未写，下次还会重试）。
+    console.error("[凭据] 迁移旧凭据失败，可在「用户设置 → 服务连接」重新录入：" + (error?.code ?? error?.message ?? "unknown"));
+    return { migrated: [] };
+  });
+  const readModelConfig = () => credentialStore.read({ service: "model" }).catch(() => null);
+  const readSearchConfig = () => credentialStore.read({ service: "search" }).catch(() => null);
   const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
-  const ai = createAI({ apiKey: savedKeys.deepseek, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
+  const ai = createAI({ resolveConfig: readModelConfig, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
   const labeler = createLabeler({
     store,
     ai,
@@ -96,23 +107,26 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const makeSearch = () =>
     createSearch({
       provider: "bocha",
-      apiKey: savedKeys.bocha,
+      resolveConfig: readSearchConfig,
       cachePath: join(dir, "search-cache-bocha.jsonl"),
       ...(dailyBudget === undefined ? {} : { dailyBudget }),
     });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
   if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
   const bocha = choice === "none" ? null : makeSearch();
-  const bochaConfigured = () => bocha?.mode === "live";
   const search = choice === "none" ? null : bocha;
   const credentials = createCredentialHandler({
-    storage: credentialStorage, initial: savedKeys,
-    enabled: (name) => name === "deepseek" ? ai.mode === "live" : bochaConfigured(),
-    canApply: (name) => name !== "bocha" || Boolean(bocha),
-    apply: (name, key) => name === "deepseek" ? ai.setApiKey(key) : bocha.setApiKey(key),
+    store: credentialStore,
+    log: (line) => console.error("[凭据] " + line),
+    onSaved: async (service) => {
+      if (service === "model") await ai.refresh();
+      else await search?.refresh?.();
+    },
   });
-  delete savedKeys.deepseek;
-  delete savedKeys.bocha;
+  // 显示用的可用状态先读一次（不代表后续请求复用这份 Key）：后面的模块创建时就能看到
+  // 真实的 ai.mode，例如浏览分析的 AI 改写不会因为凭据还没读完而停在关闭态。
+  await ai.refresh();
+  await search?.refresh?.();
   // 核验策略：VERIFY_SEARCH_STRATEGY=legacy(默认)|agent。研发阶段默认 legacy；agent 只在显式启用时生效，
   // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
   const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
@@ -208,6 +222,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const shutdown = () => {
     server.close(() => {
       if (streamAnalysis) streamAnalysis.close();
+      credentialStore.close();
       store.close();
       process.exit(0);
     });

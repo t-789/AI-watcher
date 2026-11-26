@@ -58,6 +58,7 @@ function sourceResults(judged) {
     ...(s.derived?.note ? { derived: s.derived } : {}),
     ...(s.unit_note ? { unit_note: s.unit_note } : {}),
     ...(s.uncovered?.length ? { uncovered: s.uncovered } : {}),
+    ...(s.gap ? { gap: s.gap } : {}),
     ...(s.fact_source ? { fact_source: s.fact_source } : {}),
     ...(s.fact_vote !== undefined ? { fact_vote: s.fact_vote } : {}),
     ...(s.fact_exclusion ? { fact_exclusion: s.fact_exclusion } : {}),
@@ -211,7 +212,8 @@ function factExclusion(source, claim) {
   if (source.downgraded || source.scope?.mismatched?.length) return "condition_mismatch";
   if (!isFactEligible(source)) return "reference_only";
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
-  if (source.stance === "support" && source.uncovered?.length) return "partial_coverage";
+  // 支持只覆盖了部分子句：缺证明与比较基期不同留不同的原因码。
+  if (source.stance === "support" && source.uncovered?.length) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
   // 画面实例身份需要画面或同一视频的明确识别。型号资料页只能证明型号存在。
   if (source.stance === "support" && /^(?:这(?:是|是一台|是一部)|画面中(?:是|的)|该设备)/u.test(normaliseText(claim?.text))) return "instance_unverified";
   const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");

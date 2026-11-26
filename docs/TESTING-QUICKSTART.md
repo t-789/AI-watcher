@@ -51,45 +51,28 @@ Remove-Item Env:E2E_PORT
 
 ### 只测安装、界面和采集
 
-在专用于安装检查的终端里，清除该终端继承的密钥变量并将 `SEARCH_PROVIDER` 设为 `none`，然后复制执行脚本打印的启动命令。无密钥时模型显示降级，仍可测服务连接、页面采集、抽屉和观看区间。
+这一档不需要任何密钥：测试数据目录里没有凭据，模型自然显示降级，仍可测服务连接、页面采集、抽屉和观看区间。把 `SEARCH_PROVIDER` 设为 `none` 可以不发出检索请求，然后复制执行脚本打印的启动命令。
 
 ~~~bash
-unset DEEPSEEK_API_KEY BOCHA_API_KEY
 export SEARCH_PROVIDER=none
 ~~~
 
 ~~~powershell
-Remove-Item Env:DEEPSEEK_API_KEY, Env:BOCHA_API_KEY -ErrorAction SilentlyContinue
 $env:SEARCH_PROVIDER = 'none'
 ~~~
 
 ### 同时测试真实事实核验
 
-如果需要实际抽取断言并联网比对来源，先准备 DeepSeek 和博查各一个 API 密钥，在**即将启动服务的同一终端**设置环境变量。以下命令提示输入且隐藏输入内容。密钥留在终端环境中，避免进入项目文件、截图或提交记录。
+如果需要实际抽取断言并联网比对来源，先准备 DeepSeek 和博查各一个 API 密钥，然后**在扩展里录入**，不放进终端环境变量：产品服务不从环境变量取 Key。
 
-macOS / Linux（zsh 或 bash）：
+1. 启动测试服务（`prepare-test.mjs` 打印的启动命令），它的终端会在需要配对时打印一次性配对码，形如 `ABCD-EFGH`，10 分钟内有效。
+2. 打开测试扩展的悬浮球 →「用户设置 → 服务连接」，输入配对码。
+3. 模型区填 **API 基址 / 模型名称 / API Key**；博查区只填 **API Key**。换服务地址时必须同时录入新地址的 Key。
+4. 保存后下一次请求立即生效，不必重启服务。
 
-~~~bash
-printf 'DeepSeek API key：'
-IFS= read -rs DEEPSEEK_API_KEY
-printf '\n博查 API key：'
-IFS= read -rs BOCHA_API_KEY
-printf '\n'
-export DEEPSEEK_API_KEY BOCHA_API_KEY
-export SEARCH_PROVIDER=bocha
-~~~
+密钥保存在测试数据目录下的 `credentials.sqlite`（AES-256-GCM 加密，数据密钥交给系统钥匙串：Windows DPAPI / macOS 钥匙串 / Linux `secret-tool`）。钥匙串不可用时保存会明确报错，不会退化成明文落盘。若把 `SEARCH_PROVIDER` 显式设为 `bocha`，便于排查首次测试的检索来源。在线检索只使用博查 API，真实模型和博查调用使用各自账号额度。 [README 的检索配置](../README.md#隔离验收与人工评测)
 
-Windows PowerShell：
-
-~~~powershell
-$env:DEEPSEEK_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'DeepSeek API key' -AsSecureString)).Password
-$env:BOCHA_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host '博查 API key' -AsSecureString)).Password
-$env:SEARCH_PROVIDER = 'bocha'
-~~~
-
-然后执行 `prepare-test.mjs` 打印的启动命令。如果已经启动过测试服务，先在它的终端按 `Ctrl+C`，再用原命令重启。指定 `bocha` 便于排查首次测试的检索来源。在线检索只使用博查 API，真实模型和博查调用使用各自账号额度。 [README 的检索配置](../README.md#隔离验收与人工评测)
-
-**启动成功的判断**。保留这个终端，浏览器打开脚本打印的状态地址（默认 `http://127.0.0.1:3790/api/status`）。确认 `ok: true`、端口正确。第一次空库显示 `data_mode: "empty"` 属正常。在线测试还要确认 `ai.mode` 与 `search.mode` 均为 `live`；这是配置状态，能否实际调用以第一轮核验为准。
+**启动成功的判断**。保留这个终端，浏览器打开脚本打印的状态地址（默认 `http://127.0.0.1:3790/api/status`）。确认 `ok: true`、端口正确。第一次空库显示 `data_mode: "empty"` 属正常。在线测试还要确认状态页的 `ai.mode` 与 `search.mode` 不是降级或停用状态（未配对或没保存 Key 时会降级）；这是配置状态，能否实际调用以第一轮核验为准。
 
 ## 3. 在 Chrome 中安装测试扩展
 

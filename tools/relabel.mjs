@@ -43,7 +43,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const dryRun = !args.includes("--yes");
   const dataDir = resolve(dir);
   const store = createStore({ file: join(dataDir, "aiwatcher.db"), profileId: PROFILE_ID });
-  const ai = createAI({ cachePath: join(dataDir, "ai-cache.jsonl") });
+  // 产品服务不再从环境变量取 Key；开发脚本自己读，并显式传给出口。
+  const ai = createAI({ cachePath: join(dataDir, "ai-cache.jsonl"), apiKey: String(process.env.DEEPSEEK_API_KEY ?? "").trim() });
   const labeler = createLabeler({ store, ai, log: (line) => console.error(line) });
   const result = await runRelabel({ store, ai, labeler, limit, dryRun, log: (line) => console.error(line) });
   console.log(JSON.stringify({ data_dir: dataDir, ...result }, null, 1));

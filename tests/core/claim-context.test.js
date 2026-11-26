@@ -12,6 +12,7 @@ import {
   scopeAnchors,
   scopeMatch,
   siblingMentions,
+  clauseGaps,
 } from "../../src/core/claim-context.js";
 
 // 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4）。
@@ -131,3 +132,83 @@ test("bindQuote：标题提供对象、摘要提供参数（引文里没有对�
     { ok: false, reason: "quote_subject_mismatch" },
   );
 });
+
+// ---- 分句绑定（PLAN-EVAL-V1-2026-11-25 §18/§19）：事件日期、增长比较、分组披露 ----
+// 三条规则都来自冻结回放里的真实缺陷：把限定挪到了另一分句、另一事件或另一组。
+// 每个缺陷都配一组相邻正例（同样形状、这次应该放行）和一组真正的反证。
+
+const landingClaim = "登月的时间是 1969 年 7 月 16 日";
+const launchQuote = "1969年7月16日,搭载着阿波罗11号飞船的土星5号火箭全速升空。";
+const landingQuote = "1969年7月16日,阿波罗11号的登月舱在静海着陆。";
+
+test("事件日期：同一天绑给升空就不是「登月」的证据，同一个日期上的着陆才放行", () => {
+  // 锁住的缺陷：Y6SXNZ8D/C1 用「7月16日升空」给「登月时间是7月16日」投了支持票。
+  for (const stance of ["support", "contradict"]) {
+    assert.deepEqual(clauseGaps({ claimText: landingClaim, quote: launchQuote, stance }), { reason: "event_date_mismatch", gap: null, uncovered: [] }, stance);
+  }
+  // 相邻正例：同一水平上的动作族（着陆）绑到同一天 → 这条规则不干预
+  assert.deepEqual(clauseGaps({ claimText: landingClaim, quote: landingQuote, stance: "support" }), { reason: null, gap: null, uncovered: [] });
+  // 中文数字写法同样是同一个日期（「一九六九年七月十六日」）
+  assert.equal(clauseGaps({ claimText: "登月的时间是一九六九年七月十六日", quote: launchQuote, stance: "support" }).reason, "event_date_mismatch");
+});
+
+test("事件日期：真正的反证是同一动作族绑到另一个可比日期，时区依据下的 ±1 天不算", () => {
+  // 同一件事（登月舱着陆）写的是另一天：可以反驳，但不能拿来支持原句的日期。
+  const otherDay = "1969年7月20日,阿波罗11号的登月舱在静海着陆。";
+  assert.deepEqual(clauseGaps({ claimText: landingClaim, quote: otherDay, stance: "contradict" }), { reason: null, gap: null, uncovered: [] });
+  assert.equal(clauseGaps({ claimText: landingClaim, quote: otherDay, stance: "support" }).reason, "event_date_mismatch");
+  // 并列多事件：另一个分句里的着陆不能转给这一句的 7 月 16 日（支持不成立），但可以作为反证。
+  const parallel = "1969年7月16日,土星5号升空;7月20日,阿波罗11号登月舱着陆。";
+  assert.equal(clauseGaps({ claimText: landingClaim, quote: parallel, stance: "support" }).reason, "event_date_mismatch");
+  assert.deepEqual(clauseGaps({ claimText: landingClaim, quote: parallel, stance: "contradict" }), { reason: null, gap: null, uncovered: [] });
+  // 材料给了时区依据：差一天是同一次着陆的不同时区写法，不能据此反驳。
+  const claim20th = "登月时间是1969年7月20日";
+  assert.equal(clauseGaps({ claimText: claim20th, quote: "1969年7月21日(北京时间),登月舱在静海着陆。", stance: "contradict" }).reason, "event_date_mismatch");
+  assert.equal(clauseGaps({ claimText: claim20th, quote: "1969年7月21日,登月舱在静海着陆。", stance: "contradict" }).reason, null);
+});
+
+test("增长比较：断言说「比某一年增长」，材料必须落在同一比较基期上", () => {
+  // 锁住的缺陷：NYST8ZRA/C1 用「2024年全年……比上年增长5.0%」（基期 2023）给「比2019年增长5.0%」投了支持票。
+  const claim = "国内生产总值是一百三十四万九千零八十四亿元比二零一九年增长百分之五点零";
+  const quote = "初步核算,2024年全年,国内生产总值1349084亿元,按不变价格计算,比上年增长5.0%。";
+  assert.deepEqual(clauseGaps({ claimText: claim, quote, stance: "support" }), { reason: null, gap: "base_period", uncovered: ["比二零一九年增长百分之五点零"] });
+  assert.equal(clauseGaps({ claimText: claim, quote, stance: "contradict" }).reason, "base_period_mismatch");
+  // 相邻正例：同一基期（2024 报告期的「比上年」就是 2023）→ 不干预
+  assert.deepEqual(clauseGaps({ claimText: "国内生产总值是1349084亿元比二零二三年增长百分之五点零", quote, stance: "support" }), { reason: null, gap: null, uncovered: [] });
+  assert.deepEqual(clauseGaps({ claimText: "国内生产总值是1349084亿元比2019年增长5.0%", quote: "2024年全年国内生产总值1349084亿元,比2019年增长5.0%。", stance: "support" }), { reason: null, gap: null, uncovered: [] });
+  // 基期不明（只写增速、报告期也没写）：既不能支持这句基期，也不能反驳
+  assert.deepEqual(clauseGaps({ claimText: claim, quote: "国内生产总值1349084亿元,增长5.0%。", stance: "support" }), { reason: null, gap: "clause", uncovered: ["比二零一九年增长百分之五点零"] });
+  assert.equal(clauseGaps({ claimText: claim, quote: "国内生产总值1349084亿元,增长5.0%。", stance: "contradict" }).reason, "clause_uncovered");
+});
+
+test("分组披露：罗列组名只给一个合计值时两个方向都不计票，逐组各有数值才可反驳", () => {
+  // 锁住的缺陷：XRAAK9M8/C2 用「七大流域…断面比例为92.4%」反驳「只给了全国合计数、没有按流域拆开」。
+  const claim = "公报只给了全国合计数没有按流域拆开";
+  const shared = "从主要江河水质状况来看,1—12月,长江、黄河、珠江、松花江、淮河、海河、辽河等七大流域及西北诸河、西南诸河和浙闽片河流水质优良(Ⅰ—Ⅲ类)断面比例为92.4%";
+  for (const stance of ["support", "contradict"]) {
+    assert.equal(clauseGaps({ claimText: claim, quote: shared, stance }).reason, "cross_group_aggregate", stance);
+  }
+  // 真正的反证：同一指标逐流域各有数值
+  assert.deepEqual(clauseGaps({ claimText: claim, quote: "分流域看,长江流域为93.1%、黄河流域为90.2%、珠江流域为91.5%。", stance: "contradict" }), { reason: null, gap: null, uncovered: [] });
+  // 相邻正例：材料自己说只给了合计、没有分列
+  assert.deepEqual(clauseGaps({ claimText: claim, quote: "公报仅公布了全国合计，未分流域列出。", stance: "support" }), { reason: null, gap: null, uncovered: [] });
+  // 对照：摘要只提全国合计（缺项不能推出「从未分列」）
+  assert.equal(clauseGaps({ claimText: claim, quote: "2024年全国地表水优良断面比例为90.4%。", stance: "support" }).reason, "clause_uncovered");
+  // 这条规则只对分组披露类断言生效：普通指标断言照旧
+  assert.deepEqual(clauseGaps({ claimText: "长江流域的断面比例超过九成", quote: shared, stance: "support" }), { reason: null, gap: null, uncovered: [] });
+});
+
+test("bindQuote：分句绑定不采信标题里的动作与年份，也不把别的分句的动作转给这一句", () => {
+  const anchors = [{ kind: "entity", quote: "阿波罗11号" }];
+  // 标题写了「登月始末」，引文仍只讲升空：标题只能消解对象
+  assert.deepEqual(
+    bindQuote({ quote: launchQuote, subject: "阿波罗11号", anchors, claimText: landingClaim, title: "阿波罗11号登月始末", stance: "support" }),
+    { ok: false, reason: "event_date_mismatch" },
+  );
+  // 同一个标题 + 同一天的着陆：放行
+  assert.deepEqual(
+    bindQuote({ quote: landingQuote, subject: "阿波罗11号", anchors, claimText: landingClaim, title: "阿波罗11号登月始末", stance: "support" }),
+    { ok: true, reason: null },
+  );
+});
+

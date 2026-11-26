@@ -442,3 +442,50 @@ test("AI 改写：空态不请求模型（没有改写价值）", async () => {
   assert.equal(out, null);
   assert.equal(called, 0, "空态不应发请求");
 });
+// 审核 P2：凭据就绪之前创建的改写模块，凭据加载后必须自己恢复，不能让用户再拨一次开关。
+test("AI 改写：凭据就绪后自动恢复，不需要重新拨开关", async () => {
+  const ai = { mode: "degraded", model: "stub", rawChat: async () => ({ text: "它反复给你同一类东西。你很难停下来。" }) };
+  const join = createLlmJoin({ enabled: () => true, ai, timeoutMs: 2000, log: () => {} });
+  const profile = { conclusion: { kind: "multi", lines: ["反复出现同一类内容"] } };
+  assert.equal(join.enabled, false, "模型还没就绪时不开启");
+  assert.equal(await join.join(profile), null);
+  ai.mode = "live"; // 凭据加载完成
+  assert.equal(join.enabled, true);
+  assert.equal(join.mode, "live");
+  const out = await join.join(profile);
+  assert.equal(out?.source, "llm");
+});
+
+// 审核 P2：重试途中换了端点，改写结果不能记到调用前那份身份上。
+test("AI 改写：重试换了端点后，结果记在实际使用的端点下，切回原端点会重新请求", async (t) => {
+  const dir = tempDir("ai-join-attr");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const state = { identity: "id-a", calls: 0 };
+  const ai = {
+    mode: "live",
+    model: "stub",
+    get cacheIdentity() { return state.identity; },
+    async refresh() {},
+    async rawChat(_system, _user, options) {
+      state.calls += 1;
+      if (state.calls === 1) {
+        // 端点 A 失败后由 B 重试成功：结果属于 B
+        state.identity = "id-b";
+        options.used.identity = "id-b";
+        return { text: "它反复给你同一类东西。" };
+      }
+      options.used.identity = "id-a";
+      return { text: "它反复给你同一类东西。你很难停下来。" };
+    },
+  };
+  const rewrite = createLlmJoin({ enabled: true, ai, timeoutMs: 2000, cachePath: join(dir, "mine-ai-cache.jsonl"), log: () => {} });
+  const profile = { conclusion: { kind: "multi", lines: ["反复出现同一类内容"] } };
+  const first = await rewrite.join(profile);
+  assert.equal(first.cached, false);
+  // 切回端点 A：必须重新请求，不能命中 B 写下的改写
+  state.identity = "id-a";
+  const second = await rewrite.join(profile);
+  assert.equal(state.calls, 2, "切回原端点后不能复用另一个端点的改写");
+  assert.equal(second.cached, false);
+});
+

@@ -119,7 +119,10 @@ export function createLabeler(options = {}) {
   }
 
   async function narrative(snapshot, goal, candidates = []) {
-    const key = narrativeKey(snapshot, goal, candidates);
+    // 读之前先把显示身份刷新到当前配置：命中判断要用「现在会发给谁」，而不是上一次读到的身份。
+    if (typeof ai.refresh === "function") await ai.refresh();
+    // 按「数据指纹 + 模型端点身份」归属：换了基址或模型，旧叙述不能冒充新模型的输出。
+    const key = narrativeKey(snapshot, goal, candidates) + "|" + (ai.cacheIdentity ?? "");
     if (narrativeCache.key === key && narrativeCache.value) {
       narrativeCache.lastCached = true;
       return { ...narrativeCache.value, narrative_cached: true, narrative_at: narrativeCache.at };
@@ -147,9 +150,12 @@ export function createLabeler(options = {}) {
       // 只要叙述不是模型产出的，就明确标降级，界面据此披露
       degraded: Boolean(result?.degraded) || !modelNarrative,
     };
-    // 降级/模板叙述不写缓存：等 AI 可用时必须重算，否则用户永远看到模板句
+    // 降级/模板叙述不写缓存：等 AI 可用时必须重算，否则用户永远看到模板句。
+    // 归属按**真正产出这份结果**的配置身份：重试途中换过端点/模型时，不能记到调用前那份身份上，
+    // 否则切回原模型会命中另一个模型的叙述。
     if (!value.degraded) {
-      narrativeCache.key = key;
+      const identity = typeof result?.identity === "string" ? result.identity : ai.cacheIdentity ?? "";
+      narrativeCache.key = narrativeKey(snapshot, goal, candidates) + "|" + identity;
       narrativeCache.value = value;
       narrativeCache.at = clock.now();
       narrativeCache.lastCached = false;

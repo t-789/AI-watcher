@@ -111,7 +111,9 @@ export const TRANSCRIPT = {
 export const VERIFY = {
   // 来源策略/立场校验规则变了就升级：旧结论不再算 fresh()，不能参与自动提示，要重新核验。
   // 2026-11-18e：案件名叠字漏字的有限佐证匹配；旧结论进入重核候选。
-  sourcePolicyVersion: "2026-11-24a", // 发布口径、测试项目、画面实例与统计对象绑定边界
+  // 2026-11-25a：分句级绑定（事件日期绑动作、增速绑比较基期、分组披露须逐组数值）。
+  // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
+  sourcePolicyVersion: "2026-11-25a", // 发布口径、测试项目、画面实例与统计对象绑定边界 + 分句级缺口
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],

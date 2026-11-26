@@ -118,7 +118,8 @@ export function createStreamAnalysis(opts = {}) {
   let aiEnabled = store.metaGet("ai_enabled");
   aiEnabled = aiEnabled == null ? !!cfg.ai?.enabled_default : aiEnabled === "1";
   const llm = createLlmJoin({
-    enabled: aiEnabled,
+    // 传函数而不传布尔：开关由用户设置，可用性由凭据决定，两者都不能在这里拍成快照。
+    enabled: () => aiEnabled,
     ai,
     timeoutMs: cfg.ai?.timeout_ms ?? 8000,
     cachePath: join(dataDir, "mine-ai-cache.jsonl"),
@@ -221,15 +222,8 @@ export function createStreamAnalysis(opts = {}) {
     const body = await readJSON(req);
     aiEnabled = body?.enabled === true;
     store.metaSet("ai_enabled", aiEnabled ? "1" : "0");
-    const next = createLlmJoin({
-      enabled: aiEnabled,
-      ai,
-      timeoutMs: cfg.ai?.timeout_ms ?? 8000,
-      cachePath: join(dataDir, "mine-ai-cache.jsonl"),
-      log,
-    });
-    Object.assign(llm, next);
-    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: !!process.env.DEEPSEEK_API_KEY } });
+    // 不重建实例：开关通过 enabled() 读取，重建只会把可用性拍成旧快照。
+    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: ai?.mode === "live" } });
   }
 
   function handleExport(_req, res) {

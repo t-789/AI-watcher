@@ -47,8 +47,9 @@ function searchCounts(search) {
 }
 
 async function run(samples) {
-  const ai = createAI();
-  const search = createSearch({ provider: "bocha", cacheTtlMs: 0, dailyBudget: samples.length * VERIFY.maxClaims });
+  // 测评脚本自己显式读环境变量；产品运行时只从「服务连接」的凭据库取 Key。
+  const ai = createAI({ apiKey: String(process.env.DEEPSEEK_API_KEY ?? "").trim() });
+  const search = createSearch({ provider: "bocha", apiKey: String(process.env.BOCHA_API_KEY ?? "").trim(), cacheTtlMs: 0, dailyBudget: samples.length * VERIFY.maxClaims });
   if (ai.mode !== "live" || search.mode !== "live") throw new Error("实测需要已有的 DEEPSEEK_API_KEY 和 BOCHA_API_KEY 环境变量");
   const report = {
     started_at: new Date().toISOString(),

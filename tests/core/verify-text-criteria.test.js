@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifySource, groupSources, sourceMaterial, sourceEvidence, transcriptionNotes, SOURCE_CLASS, SOURCE_CLASS_ORDER, SOURCE_WHY, MISMATCH_CODES, MISSING_LABEL, SHORT_STANCE } from "../../src/core/verify-text.js";
+import { classifySource, groupSources, sourceMaterial, sourceEvidence, transcriptionNotes, SOURCE_CLASS, SOURCE_CLASS_ORDER, SOURCE_WHY, MISMATCH_CODES, CLAUSE_CODES, MISSING_LABEL, SHORT_STANCE } from "../../src/core/verify-text.js";
 import { renderVerdict, findBannedWord, TEMPLATE_STRINGS } from "../../src/core/verify-text.js";
 
 // 字段口径的唯一真源是 docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.1/§2.2；这里逐条锁住四类与缺字段兼容。
@@ -188,3 +188,26 @@ test("renderVerdict 的来源行改用四类标签，正文补查另标；旧记
   assert.match(old, /依据范围：仅基于检索到的 1 个来源的标题与摘要/);
   assert.doesNotMatch(old, /网页正文/);
 });
+
+test("分句绑定：四个新降级码各自说明「这条材料为什么不计票」，不落到通用文案", () => {
+  // 2026-11-25：材料讲的是同一事件的另一个动作/另一天、另一个比较基期、几组合并的合计，
+  // 或者没覆盖到这句的必要子句——只说这条材料为什么没参与判断，不给用户下结论。
+  assert.deepEqual([...Object.keys(CLAUSE_CODES)], ["event_date_mismatch", "base_period_mismatch", "cross_group_aggregate", "clause_uncovered"]);
+  for (const [code, kind] of Object.entries(CLAUSE_CODES)) {
+    const got = classifySource(source({ downgraded: code }));
+    assert.equal(got.kind, kind, code);
+    assert.equal(got.label, SOURCE_CLASS[kind], code);
+    assert.equal(got.why, SOURCE_WHY[code], code);
+    assert.notEqual(got.why, SOURCE_WHY.unknown_code, "不能落到通用兜底：" + code);
+    assert.notEqual(got.why, SOURCE_WHY.scope_unknown, "不能只说缺条件/数值：" + code);
+    assert.match(got.why, /材料/, "说明的是这条材料本身：" + code);
+    assert.ok([...got.why].length <= 40, "why 超长：" + code);
+    assert.equal(findBannedWord(got.why), null, code);
+  }
+  // 与既有的对象/条件码分开：不改已有的七个码，也不并进同一组
+  for (const code of Object.keys(CLAUSE_CODES)) assert.equal(MISMATCH_CODES.includes(code), false, code);
+  assert.equal(MISMATCH_CODES.length, 7);
+  // 旧记录没有这些字段时行为不变
+  assert.equal(classifySource(source({ stance: "irrelevant" })).kind, "insufficient");
+});
+

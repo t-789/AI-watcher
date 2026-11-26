@@ -23,6 +23,7 @@
     condition_mismatch: "证据与断言的对象或条件不同",
     condition_missing: "证据缺少对应的年份、版本或适用条件",
     partial_coverage: "引文只覆盖原句的一部分",
+    base_period_mismatch: "引文的比较基期与这句不同",
     transcription_uncertain: "字幕与来源存在字面差异，需要核对原音",
     same_origin: "与已采用的材料共用原件",
     origin_conflict: "同一出处的材料说法不一致，未计入",
@@ -41,6 +42,8 @@
   // 分组顺序：先看有出入，再看对不上，最后才是支持与材料不足
   const SOURCE_CLASS_ORDER = ["contradict", "mismatch", "scope_unknown", "support", "insufficient"];
   const MISMATCH_CODES = ["subject_mismatch", "quote_subject_mismatch", "ambiguous_subject", "condition_mismatch", "value_mismatch", "metric_mismatch", "ratio_mismatch"];
+  // 分句绑定的四个降级码与四类归属（真源 src/core/verify-text.js 的 CLAUSE_CODES）
+  const CLAUSE_CODES = { event_date_mismatch: "mismatch", base_period_mismatch: "mismatch", cross_group_aggregate: "scope_unknown", clause_uncovered: "scope_unknown" };
   const WHY = {
     support: "引文在对象与条件上对得上这句",
     support_title: "对象取自这条来源的标题，引文带对应数值",
@@ -64,6 +67,10 @@
     unknown_code: "来源与这句在对象或条件上对不上",
     scope_unknown: "材料缺少这项条件/数值",
     partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
+    event_date_mismatch: "材料讲的是同一事件的另一个动作或另一天，不是这句说的事",
+    base_period_mismatch: "材料给的是另一个比较基期的增速",
+    cross_group_aggregate: "材料把几组合并成一个合计，看不出各组各自的数值",
+    clause_uncovered: "材料缺少能对上这句的证据",
     evidence_conflict: "摘要与正文说法不一致，未据此判断",
     transcription: "，疑似转写差异",
     material_missing: "这条来源没有保存摘要或引文",
@@ -285,6 +292,8 @@
       const why = diff === "number" ? WHY.contradict_number : diff === "time" ? WHY.contradict_time : diff === "scope" ? WHY.contradict_scope : WHY.contradict_other;
       return { ...base, kind: "contradict", label: SOURCE_CLASS.contradict, why: clip(why) };
     }
+    // 分句绑定：材料与这句不是同一件事/同一比较基期/同一组，或没覆盖到这句
+    if (CLAUSE_CODES[code]) return { ...base, kind: CLAUSE_CODES[code], label: SOURCE_CLASS[CLAUSE_CODES[code]], why: clip(WHY[code]) };
     if (MISMATCH_CODES.includes(code)) {
       let why = WHY.unknown_code;
       if (code === "subject_mismatch") why = subject && anchor ? "对象是「" + subject + "」，这句锚定「" + anchor + "」" : WHY.subject_mismatch;

@@ -2,9 +2,10 @@
 :root[data-text-size="large"] { font-size: 17.25px; }
 :root[data-text-size="largest"] { font-size: 19.5px; }
 body { margin: 0; }
+[hidden] { display: none !important; }
 main { box-sizing: border-box; padding: .75rem 1rem; }
 h2 { font-size: 1.125rem; margin: 0; }
-p { margin: .25rem 0; color: #4e5d71; }
+p { margin: .25rem 0; color: #4e5d71; overflow-wrap: anywhere; }
 section { padding: 1rem 0; border-top: 1px solid #b9c5d4; }
 header, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 header { justify-content: space-between; }
@@ -15,3 +16,10 @@ button { cursor: pointer; }
 button[data-primary] { background: #2550aa; border-color: #2550aa; color: #fff; }
 button[aria-disabled="true"] { opacity: .75; cursor: wait; }
 :focus-visible { outline: 2px solid #2550aa; outline-offset: 2px; }
+
+/* 表单字段：每个输入配可见标签，长基址与长模型名按需换行，窄抽屉不横向溢出。 */
+.field { margin-bottom: .25rem; }
+.field label { display: block; font-weight: 600; }
+.field input { margin: .25rem 0 0; }
+.hint { font-size: .85em; margin: .25rem 0 0; }
+.value { margin: .25rem 0; color: #172136; overflow-wrap: anywhere; }

@@ -7,15 +7,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { ROOT, setupE2E, startTestServer, waitForChildOutput } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
 
-// key 只从已配置的环境变量读，不读取 shell 配置文件。
-// AIWATCHER_NO_KEY=1 可强制 degraded，用来验降级路径。
-function resolveKey() {
-  if (process.env.AIWATCHER_NO_KEY === "1") return { key: "", from: "强制降级" };
-  if (process.env.DEEPSEEK_API_KEY) return { key: process.env.DEEPSEEK_API_KEY, from: "环境变量" };
-  return { key: "", from: "未找到" };
-}
-const KEY = resolveKey();
-console.log("key 来源: " + KEY.from);
+// 产品服务不从环境变量取 Key（README「服务连接」）：Key 只能在「用户设置 → 服务连接」配对后
+// 录入凭据库。这里读环境变量只用来声明"操作员是否预期本次有真实模型"，不再注入被启动的服务。
+// AIWATCHER_NO_KEY=1 可显式声明本次只验降级路径。
+const LIVE_KEY = process.env.AIWATCHER_NO_KEY === "1"
+  ? false
+  : Boolean(String(process.env.DEEPSEEK_API_KEY ?? "").trim());
+console.log("真实模型：" + (LIVE_KEY ? "操作员声明终端里有 Key，仍需在「服务连接」录入才对服务生效" : "本次不验真实模型"));
 
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 try { require.resolve("puppeteer-core"); } catch {
@@ -66,8 +64,9 @@ const ballOf = (page) => page.evaluate(() => {
 
 let serverProc = null, c1 = null, c2 = null, srvLog = "";
 const startServer = async () => {
+  // 清空继承来的密钥变量：服务照样要能起来，以此证明产品运行时不依赖环境变量。
   return startTestServer({ port: PORT, dataDir: DATA,
-    env: { ...process.env, DEEPSEEK_API_KEY: KEY.key }, onLog: (text) => { srvLog += text; } });
+    env: { ...process.env, DEEPSEEK_API_KEY: "", BOCHA_API_KEY: "" }, onLog: (text) => { srvLog += text; } });
 };
 
 try {
@@ -143,7 +142,9 @@ try {
   check("行为已记录且门槛判断显式（不静默出 null）",
     (prof1?.behavior?.sample_n ?? 0) >= 1 && (prof1?.behavior_cmp?.D != null || /门槛|低于|不足/.test(bWhy)),
     "sample_n=" + prof1?.behavior?.sample_n + " D=" + prof1?.behavior_cmp?.D + " reason=" + bWhy.slice(0, 40));
-  check("AI 叙述可用", !!prof1?.ai?.narrative, (prof1?.ai?.narrative || "").slice(0, 70));
+  // 临时数据目录里没有凭据库条目：真实叙述只能在操作员先完成配对+录入后验证。
+  if (LIVE_KEY) check("AI 叙述可用", !!prof1?.ai?.narrative, (prof1?.ai?.narrative || "").slice(0, 70));
+  else console.log("SKIP  AI 叙述可用 — 产品服务不在环境变量取 Key，需先在「服务连接」录入（待验证）");
 
   // 标注还在跑时数据每秒都在变，指纹当然变；先等排队与在飞归零再验缓存。
   let settled = null;
