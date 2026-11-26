@@ -40,6 +40,9 @@ export function createApp(deps = {}) {
   const structureGoal = typeof deps.structureGoal === "function" ? deps.structureGoal : null;
   // 「放松」是正当目标：模型/关键词都可能把这块丢掉，所以最后统一走一遍确定性兜底。
   const applyRelaxIntent = typeof deps.applyRelaxIntent === "function" ? deps.applyRelaxIntent : null;
+  // 凭据配置状态（非秘密）：是否配了 Key、能不能解开。用于抽屉顶部提示与悬浮球灰态。
+  // 只读库里的配置行与最近一次读取的可用状态，不在轮询路径上解密。
+  const credentialStatus = typeof deps.credentialStatus === "function" ? deps.credentialStatus : null;
   const port = deps.port ?? CONTRACT_VALUES.PORT;
   const version = deps.version ?? CONTRACT_VALUES.SCHEMA_VERSION;
   const profileId = deps.profileId ?? CONTRACT_VALUES.PROFILE_ID;
@@ -101,6 +104,8 @@ export function createApp(deps = {}) {
         // pending = 排队 + 在飞（既有字段名保留，语义修正为"还没标完的条数"）
         pending: ai.pending ?? 0,
         queued: ai.queued ?? 0,
+        // 缺配置时的用户提示依据（不是密钥本身）：missing/locked/configured/disabled
+        credentials: safeCredentialStatus(credentialStatus),
         inflight: ai.inflight ?? 0,
         labeled: ai.labeled ?? 0,
         unlabeled: ai.unlabeled ?? 0,
@@ -826,6 +831,16 @@ function safeStats(store) {
   } catch {
     // 统计失败不该让 /api/status 挂掉
     return { counts: { items: 0, exposures: 0, actions: 0 }, data_mode: "empty" };
+  }
+}
+
+function safeCredentialStatus(read) {
+  if (typeof read !== "function") return { model: "unknown", search: "unknown" };
+  try {
+    const value = read();
+    return { model: value?.model ?? "unknown", search: value?.search ?? "unknown" };
+  } catch {
+    return { model: "unknown", search: "unknown" };
   }
 }
 

@@ -263,6 +263,7 @@ export function createCredentialStore({ dataDir, platform = process.platform, ke
       "base_url=excluded.base_url, model=excluded.model, key_cipher=excluded.key_cipher, key_nonce=excluded.key_nonce, " +
       "key_tag=excluded.key_tag, encryption_version=excluded.encryption_version, version=excluded.version, updated_at=excluded.updated_at",
     ),
+    deleteCredential: db.prepare("DELETE FROM credentials WHERE user_id = ? AND service = ?"),
     selectMigration: db.prepare("SELECT version FROM migration WHERE name = ?"),
     putMigration: db.prepare(
       "INSERT INTO migration (name,version,applied_at) VALUES (?,?,?) " +
@@ -361,6 +362,21 @@ export function createCredentialStore({ dataDir, platform = process.platform, ke
 
     // 只回报状态、不交出明文的探测：数据密钥丢失、密文损坏、AAD 不符都收敛成 "locked"，
     // 让界面能显示"已保存但当前解不开"，而不是把已配置的行误显示成可用的。
+    // 删除一条服务的配置：只删这一行，不动另一项服务，也不轮换数据密钥。
+    // 不需要解密，所以「本机密钥不可用」时同样可以删——这是坏状态下的出口。
+    async clear({ userId = DEFAULT_USER_ID, service } = {}) {
+      assertService(service);
+      assertUser(userId);
+      return serialise(async () => {
+        try {
+          const result = stmts.deleteCredential.run(userId, service);
+          return { cleared: Number(result.changes) > 0 };
+        } catch (error) {
+          throw toCredentialError(error);
+        }
+      });
+    },
+
     async probe({ userId = DEFAULT_USER_ID, service } = {}) {
       assertService(service);
       assertUser(userId);

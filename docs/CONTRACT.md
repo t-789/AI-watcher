@@ -116,7 +116,7 @@ setGoal(g) reset() exportJSONL() stats() ensureItemForObservation(obs)`
 
 | 方法 | 路径 | 请求 | 响应 |
 | --- | --- | --- | --- |
-| GET | `/api/status` | – | `{ ok, version, port, data_mode, window, counts:{items,exposures,actions}, ai:{mode:"live"|"degraded"|"off", cached, pending, model}, paused }` |
+| GET | `/api/status` | – | `{ ok, version, port, data_mode, window, counts:{items,exposures,actions}, ai:{mode:"live"|"degraded"|"off", cached, pending, model, credentials:{model,search}}, paused }`。`credentials` 只回非秘密状态：`missing`（没配）/ `locked`（配了但本机密钥不可用）/ `configured`（可用）/ `disabled`（检索被 `SEARCH_PROVIDER=none` 主动关掉，此时提示"去配置 Key"没有出口，故不提示），抽屉据此显示顶部提示并把悬浮球转灰；该字段只读配置行与最近一次读取的可用状态，不在轮询里解密 |
 | POST | `/api/local-credentials` | 扩展后台发送 JSON，带 `X-AI-Watcher-Settings: 1`，来源须为扩展。`action` 为 `status` / `pair` / `save`；保存需配对会话（`X-AI-Watcher-Session`）。详见 §20 | 只返回本机存储可用性、配对状态与两类服务的非秘密配置（基址、模型名、已配置）。此路由没有跨域预检许可，不返回密钥。 |
 | POST | `/api/ingest` | §5 | `{ ok, accepted:{exposures,actions}, deduped:{exposures,actions}, new_items, ai_pending }` |
 | GET | `/api/profile?days=7` | – | `Snapshot` + `ai:{narrative, suggestions[], model, cached, degraded}` |
@@ -607,8 +607,11 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 | action | 请求 | 响应 |
 | --- | --- | --- |
-| `status` | – （不需要会话） | `{ available, paired, session:{expires_at}|null, pairing:{required, expires_at}|null, providers:{model:{configured, saved, locked, version, base_url, model, available, editable}, search:{…同构但不含 base_url/model}} }` |
+| `status` | – （不需要会话）。会话库暂时查不了 → 503 `credentials_unavailable`（页面提示重试，**不能**报成未配对，否则会把用户引去终端重新配对而会话其实有效） | `{ available, paired, session:{expires_at}|null, pairing:{required, expires_at}|null, providers:{model:{configured, saved, locked, version, base_url, model, available, editable, deletable}, search:{…同构但不含 base_url/model}} }`。`editable` 需要钥匙串可写；`deletable` 只需要有效会话与可写的库，因此钥匙串不可用时仍能删除旧配置 |
 | `pair` | `{ code }` | 200 `{ token, expires_at, …status }`；码错或过期 → 401 `invalid_pairing_code` |
+| `clear` | `{ provider:"model"|"search" }`（需 `X-AI-Watcher-Session`） | 200 与 `status` 同构（该服务变 `configured:false`）；`provider` 非法 → 400 `invalid_provider`；无会话 → 401 `session_invalid`；库不可用 → 503 `credentials_unavailable`。只删除该服务的 Key 与基址/模型名，不动另一项服务、不轮换数据密钥；不需要解密，因此 `locked` 时也能删（坏状态的出口） |
+| `unpair` | 需 `X-AI-Watcher-Session` | 200 与 `status` 同构（`paired:false` + 新的 `pairing`）；**确认会话无效** → 401 `session_invalid`（页面据此清本地凭证）；会话库暂时查不了 → 503 `credentials_unavailable`（页面保留本地凭证供重试，不撤销）。只作废这次会话，**不删除已保存的 Key** |
+| `test` | 需 `X-AI-Watcher-Session`（无请求体） | 200 `{ ok:true, model, endpoint, latency_ms }` 或 `{ ok:false, reason, model, endpoint, latency_ms?, status? }`；`reason` ∈ `not_configured|credentials_locked|credentials_unavailable|auth_failed|endpoint_not_found|request_rejected|upstream_error|timeout|network|unexpected_output`（配置存在但解不开时报中间两个，不报成「还没配置」）。服务端对整次自检设总期限：**从进入自检算起**（读取凭据 + 排队 + 发送）共 20 秒，短于扩展侧 32 秒等待；超时收敛为 `timeout` 并真的打断在途请求与排队任务。5 秒内重复请求 → 429 `too_many_tests`；无会话 → 401 `session_invalid`。测的是**已保存**的配置：用一次极短请求要求模型严格返回 `{"ok":"OK"}`，诊断结果用 200 + `ok:false` 表达，不当作接口错误 |
 | `save` | `{ provider:"model", key?, base_url, model }` 或 `{ provider:"search", key }`（需 `X-AI-Watcher-Session`） | 200 status；无会话 → 401 `session_invalid`；参数非法 → 400 `invalid_key|invalid_model|invalid_url|insecure_scheme|embedded_credentials|query_not_allowed|fragment_not_allowed|invalid_provider|invalid_config`；换地址但未给新 Key → 400 `key_required_for_new_endpoint`；旧密文解不开、需重新录入 → 409 `credentials_locked`；凭据库/钥匙串暂不可用（可重试）→ 503 `credentials_unavailable` |
 
 `locked` 表示「库里这一行还在，但本机解不开」：数据密钥被删除（换机器、重装、清钥匙串）或认证数据不符时如实回报，界面据此提示重新录入 Key。探测只回状态，不回传明文。

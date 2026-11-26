@@ -406,3 +406,23 @@ test("沿用旧 Key 的保存遇到钥匙串读取故障时保留 credentials_un
   assert.equal((await ctx.store.read({ service: "model" })).key, "sk-keep");
 });
 
+
+test("删除服务配置：只删这一行、不动另一项、不轮换数据密钥，删完 probe 回 missing", async (t) => {
+  const ctx = setup(t);
+  await ctx.store.write({ service: "model", key: "sk-keep-model", baseUrl: DEFAULT_MODEL_BASE_URL, model: DEFAULT_MODEL_NAME });
+  await ctx.store.write({ service: "search", key: "sk-keep-search" });
+  const dataKeyBefore = ctx.keyring.state.vault.get("data-key");
+  const writesBefore = ctx.keyring.state.writes;
+
+  assert.deepEqual(await ctx.store.clear({ service: "model" }), { cleared: true });
+  assert.equal(ctx.store.status({ service: "model" }).configured, false);
+  assert.equal(await ctx.store.probe({ service: "model" }), "missing");
+  assert.equal(await ctx.store.read({ service: "model" }), null);
+  // 另一项服务与数据密钥都不受影响
+  assert.equal((await ctx.store.read({ service: "search" })).key, "sk-keep-search");
+  assert.equal(ctx.keyring.state.vault.get("data-key"), dataKeyBefore);
+  assert.equal(ctx.keyring.state.writes, writesBefore);
+  // 再删一次是空操作
+  assert.deepEqual(await ctx.store.clear({ service: "model" }), { cleared: false });
+});
+

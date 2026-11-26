@@ -45,6 +45,9 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 25_000;
+// 连通性自检的总期限：排队等待 + 真正发送都算在内，必须短于扩展侧 32 秒的等待，
+// 否则页面会在模型成功返回前报"离线"，用户重试一次等于再付一次钱。
+const SELF_TEST_DEADLINE_MS = 20_000;
 // 升级前写下的缓存行没有端点身份，只属于「默认端点 + 默认模型」这一种配置。
 const DEFAULT_CACHE_IDENTITY = modelConfigIdentity({ base_url: DEFAULT_MODEL_BASE_URL, model: DEFAULT_MODEL_NAME });
 const firstText = (...values) => values.map((value) => (typeof value === "string" ? value.trim() : "")).find(Boolean) ?? null;
@@ -238,6 +241,12 @@ const REFINE_SYSTEM_PROMPT = [
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
 // v22：校验语义增加三类分句绑定（事件日期、增长比较基期、分组披露），旧立场缓存不再复用。
 const STANCE_PROMPT_VERSION = "v22"; // 同口径、发布版本、测试项目、实例指代边界与分句绑定
+// 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
+const PING_SYSTEM_PROMPT = [
+  "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
+  '必须只输出：{"ok":"OK"}',
+].join("\n");
+
 const STANCES = new Set(["support", "contradict", "irrelevant"]);
 const STANCE_DIFFS = new Set(["number", "time", "scope", "other"]);
 const MAX_STANCE_QUOTE_CHARS = 120;
@@ -287,6 +296,8 @@ export function createAI(options = {}) {
   let displayModel = injectedModel;
   let displayEndpoint = DEFAULT_MODEL_BASE_URL;
   let displayMode = injectedKey ? "live" : "degraded";
+  // 最近一次读取失败的原因（credentials_locked / credentials_unavailable），供连通性自检如实回报。
+  let readFailure = null;
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
   const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
@@ -294,15 +305,21 @@ export function createAI(options = {}) {
 
   // 每次真正发请求前读一次配置。读到空配置 / 无 Key / 地址非法 → null，
   // 调用方按既有方式降级（不请求、不写缓存）。返回的 Key 只属于这一次请求。
-  async function readConfig() {
+  // probe（可选）：调用方传入对象，本次读取的失败原因写进 probe.failure。
+  // 不用共享变量，是因为并发读取会互相覆盖——自检要报的是"这一次"的原因。
+  async function readConfig(probe = null) {
     let raw = null;
+    let reason = null;
     if (resolveConfig) {
       try {
         raw = await resolveConfig();
-      } catch {
-        raw = null; // 读取失败按未配置处理：降级，不崩
+      } catch (error) {
+        raw = null; // 读取失败按未配置处理：降级，不崩；但记住原因，自检要如实说"解不开"而不是"没配置"
+        reason = typeof error?.code === "string" ? error.code : "unknown";
       }
     }
+    if (probe) probe.failure = reason;
+    readFailure = reason;
     const key = String(raw?.key ?? "").trim() || injectedKey;
     const modelName = (typeof raw?.model === "string" && raw.model.trim()) || injectedModel;
     const requested = firstText(raw?.baseUrl, raw?.base_url) ?? DEFAULT_MODEL_BASE_URL;
@@ -318,6 +335,8 @@ export function createAI(options = {}) {
     return {
       key,
       chatUrl: endpoint.chat_url,
+      // 规范化后的基址：请求回执（例如连通性自检）要如实报这一份，而不是调用前的显示态。
+      endpoint: endpoint.base_url,
       model: modelName,
       version: raw?.version ?? null,
       // 缓存身份：规范化端点 × 模型名，不含 Key。
@@ -329,6 +348,27 @@ export function createAI(options = {}) {
   async function refresh() {
     await readConfig();
     return { mode: displayMode, model: displayModel, endpoint: displayEndpoint };
+  }
+
+  // 配置读不出来时要带上原因：上层（例如连通性自检）据此区分"没配置"与"解不开"。
+  function codedError(failure) {
+    const error = new Error("no api key");
+    error.code = typeof failure === "string" && failure ? failure : "not_configured";
+    return error;
+  }
+
+  // 让等待配置读取也能被同一个中止信号打断（钥匙串偶尔很慢，不能把页面拖到超时）。
+  function withSignal(promise, signal) {
+    if (!signal) return promise;
+    if (signal.aborted) return Promise.reject(signal.reason ?? new Error("aborted"));
+    return new Promise((resolve, reject) => {
+      const onAbort = () => reject(signal.reason ?? new Error("aborted"));
+      signal.addEventListener("abort", onAbort, { once: true });
+      promise.then(
+        (value) => { signal.removeEventListener("abort", onAbort); resolve(value); },
+        (error) => { signal.removeEventListener("abort", onAbort); reject(error); },
+      );
+    });
   }
 
   // 模型相关缓存键 = 既有规则版本 + 端点×模型身份（互相并列，任一变化都视为未命中）。
@@ -363,8 +403,9 @@ export function createAI(options = {}) {
     requestOptions.signal?.throwIfAborted();
     // 取得执行槽之后再读配置：排队期间用户可能刚保存过新的端点/模型/Key，
     // 排队请求绝不能沿用入队前那份（审核 P1）。缓存归属仍由本次实际配置决定。
-    let config = await readConfig();
-    if (!config) throw new Error("no api key");
+    const probe = {};
+    let config = requestOptions.signal ? await withSignal(readConfig(probe), requestOptions.signal) : await readConfig(probe);
+    if (!config) throw codedError(probe.failure);
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
     let lastError = null;
     let usedVersion = config.version;
@@ -374,8 +415,9 @@ export function createAI(options = {}) {
       if (attempt > 0) {
         // 重试的每一轮也重读配置：中途换了 Key / 地址 / 模型就按新配置重建这一轮，
         // 已经用旧配置花掉的次数作废（最多重来一次，避免配置抖动时无限重试）。
-        config = await readConfig();
-        if (!config) throw new Error("no api key");
+        const retryProbe = {};
+        config = requestOptions.signal ? await withSignal(readConfig(retryProbe), requestOptions.signal) : await readConfig(retryProbe);
+        if (!config) throw codedError(retryProbe.failure);
         if (config.version !== usedVersion) {
           usedVersion = config.version;
           if (restarts < 1) {
@@ -389,6 +431,7 @@ export function createAI(options = {}) {
       if (requestOptions.used) {
         requestOptions.used.identity = config.identity;
         requestOptions.used.model = config.model;
+        requestOptions.used.endpoint = config.endpoint;
       }
       const body = JSON.stringify({
         model: config.model,
@@ -414,10 +457,12 @@ export function createAI(options = {}) {
         });
         if (response.status >= 500) {
           lastError = new Error("upstream " + response.status);
+          lastError.status = response.status;
           continue; // 5xx 可重试
         }
         if (!response.ok) {
           lastError = new Error("upstream " + response.status);
+          lastError.status = response.status;
           break; // 4xx 重试无意义
         }
         const payload = await response.json();
@@ -833,6 +878,54 @@ export function createAI(options = {}) {
     get cacheIdentity() { return modelConfigIdentity({ base_url: displayEndpoint, model: displayModel }); },
     // 只刷新显示，不改变任何缓存，也不把 Key 留给后续请求。
     refresh,
+    // 连通性自检（设置页「测试连接」）：用已保存的配置发一次极短请求，要求模型严格回 {"ok":"OK"}。
+    // 只回报可操作的失败原因，不回传上游响应体、不涉及密钥。
+    async testConnection() {
+      const started = now();
+      // 期限从**进入自检**就开始算：读取钥匙串、排队、真正发送共用同一个截止时间。
+      // 只包住最后一次请求是不够的——读取慢或排队久时，扩展会先到 32 秒并显示离线。
+      const controller = new AbortController();
+      const limit = Number.isFinite(options.selfTestDeadlineMs) && options.selfTestDeadlineMs > 0
+        ? options.selfTestDeadlineMs : SELF_TEST_DEADLINE_MS;
+      const deadline = setTimeout(() => controller.abort(new Error("self_test_timeout")), limit);
+      const used = {};
+      const probe = {};
+      const seen = () => ({
+        model: used.model ?? probe.model ?? displayModel,
+        endpoint: used.endpoint ?? probe.endpoint ?? displayEndpoint,
+      });
+      try {
+        const config = await withSignal(readConfig(probe), controller.signal);
+        probe.model = config?.model ?? displayModel;
+        probe.endpoint = config?.endpoint ?? displayEndpoint;
+        if (!config) {
+          // 已保存但解不开时不能说"还没配置"：页面会同时显示「已配置，但本机密钥不可用」和「还没有保存」。
+          const reason = ["credentials_locked", "credentials_unavailable"].includes(probe.failure)
+            ? probe.failure : "not_configured";
+          return { ok: false, reason, ...seen(), latency_ms: now() - started };
+        }
+        // 读取与实际发送之间用户可能改了配置：回执必须以真正发出去的那一份为准。
+        const parsed = await callChat(PING_SYSTEM_PROMPT, JSON.stringify({ task: "ping" }),
+          { used, signal: controller.signal, maxTokens: 32, maxAttempts: 1 });
+        const answer = typeof parsed?.ok === "string" ? parsed.ok.trim().toUpperCase() : "";
+        return answer === "OK"
+          ? { ok: true, ...seen(), latency_ms: now() - started }
+          : { ok: false, reason: "unexpected_output", ...seen(), latency_ms: now() - started };
+      } catch (error) {
+        const status = Number.isInteger(error?.status) ? error.status : null;
+        const reason = controller.signal.aborted || error?.name === "TimeoutError"
+          ? "timeout"
+          : ["credentials_locked", "credentials_unavailable", "not_configured"].includes(error?.code) ? error.code
+            : status === 401 || status === 403 ? "auth_failed"
+              : status === 404 ? "endpoint_not_found"
+                : status !== null && status >= 500 ? "upstream_error"
+                  : status !== null ? "request_rejected"
+                    : "network";
+        return { ok: false, reason, ...seen(), latency_ms: now() - started, ...(status !== null ? { status } : {}) };
+      } finally {
+        clearTimeout(deadline);
+      }
+    },
     // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
     setApiKey(key) {
       injectedKey = String(key ?? "").trim();

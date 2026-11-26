@@ -13,6 +13,7 @@ import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
 import { createCredentialStore } from "./credentials-store.js";
+import { describeCredentialState } from "./credential-status.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -90,8 +91,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     console.error("[凭据] 迁移旧凭据失败，可在「用户设置 → 服务连接」重新录入：" + (error?.code ?? error?.message ?? "unknown"));
     return { migrated: [] };
   });
-  const readModelConfig = () => credentialStore.read({ service: "model" }).catch(() => null);
-  const readSearchConfig = () => credentialStore.read({ service: "search" }).catch(() => null);
+  // 不要把错误吞成 null：出口需要区分「没有配置」与「钥匙串暂时不可用/密文解不开」，
+  // 否则设置页会把已锁定的配置报成"还没保存"。（ai.js / search.js 自己会 catch 并各自降级。）
+  const readModelConfig = () => credentialStore.read({ service: "model" });
+  const readSearchConfig = () => credentialStore.read({ service: "search" });
   const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
   const ai = createAI({ resolveConfig: readModelConfig, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
   const labeler = createLabeler({
@@ -118,7 +121,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const credentials = createCredentialHandler({
     store: credentialStore,
     log: (line) => console.error("[凭据] " + line),
-    onSaved: async (service) => {
+    // 「测试连接」走唯一 LLM 出口，用已保存的配置发一次极短请求。
+    testConnection: () => ai.testConnection(),
+    // 保存或删除之后都要把显示用的可用状态刷新到最新（保存与删除走同一个回调）。
+    onChanged: async (service) => {
       if (service === "model") await ai.refresh();
       else await search?.refresh?.();
     },
@@ -136,8 +142,23 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const pageReader = fetchBody ? createPageReader() : null;
   const verifier = createVerifier({ store, ai, search, strategy, pageReader, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
+  const credentialStatus = () => {
+    const configured = (service) => {
+      try {
+        return credentialStore.status({ service })?.configured === true;
+      } catch {
+        return false;
+      }
+    };
+    return {
+      model: describeCredentialState({ configured: configured("model"), live: ai.mode === "live" }),
+      // enabled 表示检索服务本身开着（SEARCH_PROVIDER=none 时是主动关闭，不算缺 Key）。
+      search: describeCredentialState({ configured: configured("search"), live: search?.mode === "live", enabled: search !== null }),
+    };
+  };
   const app = createApp({
     store,
+    credentialStatus,
     labeler,
     verifier,
     perspectives,

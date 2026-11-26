@@ -62,6 +62,8 @@ const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 8;
 const PROVIDERS = ["model", "search"];
 const MAX_BODY = 4096;
+// 「测试连接」会真实调用一次模型（有成本），加个最小间隔，避免连点刷接口。
+const TEST_COOLDOWN_MS = 5000;
 const EXTENSION_ORIGIN = /^chrome-extension:\/\/[a-p]{32}$/;
 const KEY_RE = /^[!-~]{1,512}$/;
 const MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$/;
@@ -92,10 +94,11 @@ export function normalisePairingCode(value) {
 //   save   需要会话，新的地址/模型/Key 在同一事务提交，下一次调用立即生效。
 // Key 明文只在这条保存链路里出现：不写日志、不回显、不进扩展存储。
 export function createCredentialHandler({
-  store, log = () => {}, now = () => Date.now(), onSaved = null,
+  store, log = () => {}, now = () => Date.now(), onChanged = null, testConnection = null,
   pairingTtlMs = 10 * 60 * 1000, sessionTtlMs = 30 * 24 * 60 * 60 * 1000,
 } = {}) {
   let pairing = null;
+  let lastTestAt = Number.NEGATIVE_INFINITY;
   let pending = Promise.resolve();
 
   function issuePairing() {
@@ -140,7 +143,9 @@ export function createCredentialHandler({
       // 读不到就当未配置：状态接口不能因为密钥库异常而 500。
       available = false;
     }
-    return { ...state, available, editable: available && Boolean(session) };
+    // editable 需要钥匙串（要重新加密写入）；deletable 只需要会话与可写的库——
+    // 钥匙串不可用时仍应允许用户删掉旧配置，否则坏状态没有出口。
+    return { ...state, available, editable: available && Boolean(session), deletable: Boolean(session) };
   }
 
   async function status(session) {
@@ -155,15 +160,27 @@ export function createCredentialHandler({
     };
   }
 
-  async function sessionOf(req, extensionId) {
+  // 会话查询有三种结果，不能合并成"有没有会话"：
+  //   ok    查到了且有效；none 明确无效（没带、过期、撤销、扩展身份不符）；error 暂时查不了库。
+  // 只有 none 才能让页面清掉本地凭证——把 error 当成 none，会出现"界面回到配对页、旧会话其实仍然有效"。
+  async function lookupSession(req, extensionId) {
     const token = typeof req.headers["x-ai-watcher-session"] === "string" ? req.headers["x-ai-watcher-session"].trim() : "";
-    if (!token) return null;
+    if (!token) return { state: "none" };
     try {
       const found = await store.verifySession({ token, extensionId });
-      return found ? { token, expires_at: found.expires_at ?? null } : null;
+      return found ? { state: "ok", session: { token, expires_at: found.expires_at ?? null } } : { state: "none" };
     } catch {
-      return null;
+      return { state: "error" };
     }
+  }
+
+  // 需要会话的动作走这里：查不了库回 503（可重试，页面保留本地凭证），确认无效才回 401。
+  async function requireSession(req, extensionId, respond) {
+    const result = await lookupSession(req, extensionId);
+    if (result.state === "ok") return result.session;
+    if (result.state === "error") respond(503, { error: { code: "credentials_unavailable" } });
+    else respond(401, { error: { code: "session_invalid" } });
+    return null;
   }
 
   return async function credentials(req, res) {
@@ -200,7 +217,66 @@ export function createCredentialHandler({
     const extensionId = origin.slice("chrome-extension://".length);
     const action = request?.action;
     if (action === "status") {
-      respond(200, await status(await sessionOf(req, extensionId)));
+      const found = await lookupSession(req, extensionId);
+      // 查不了库不等于没配对：报 200+paired:false 会把用户引去终端重新配对，而会话其实还有效。
+      if (found.state === "error") {
+        respond(503, { error: { code: "credentials_unavailable" } });
+        return;
+      }
+      respond(200, await status(found.state === "ok" ? found.session : null));
+      return;
+    }
+    if (action === "unpair") {
+      // 退出配对只作废这次会话，不删已保存的 Key：用户下次配对后还能直接用。
+      const session = await requireSession(req, extensionId, respond);
+      if (!session) return;
+      try {
+        store.revokeSession({ token: session.token });
+      } catch {
+        respond(503, { error: { code: "credentials_unavailable" } });
+        return;
+      }
+      respond(200, await status(null));
+      return;
+    }
+    if (action === "clear") {
+      // 删除是"清掉这条服务的配置"，不是退出配对：会话仍需有效，但不需要钥匙串。
+      const session = await requireSession(req, extensionId, respond);
+      if (!session) return;
+      const service = request?.provider;
+      if (!PROVIDERS.includes(service)) {
+        respond(400, { error: { code: "invalid_provider" } });
+        return;
+      }
+      try {
+        await store.clear({ userId: USER_ID, service });
+      } catch {
+        respond(503, { error: { code: "credentials_unavailable" } });
+        return;
+      }
+      log("已删除 " + (service === "model" ? "模型" : "检索") + "服务的 Key");
+      if (typeof onChanged === "function") await Promise.resolve(onChanged(service)).catch(() => {});
+      respond(200, await status(session));
+      return;
+    }
+    if (action === "test") {
+      const session = await requireSession(req, extensionId, respond);
+      if (!session) return;
+      if (typeof testConnection !== "function") {
+        respond(503, { error: { code: "credentials_unavailable" } });
+        return;
+      }
+      const at = now();
+      if (at - lastTestAt < TEST_COOLDOWN_MS) {
+        respond(429, { error: { code: "too_many_tests" } });
+        return;
+      }
+      lastTestAt = at;
+      // 诊断结果本身是"请求成功拿到答案"：失败原因放在 body 里回 200，界面按 reason 给文案。
+      const result = await Promise.resolve()
+        .then(() => testConnection())
+        .catch(() => ({ ok: false, reason: "network" }));
+      respond(200, result);
       return;
     }
     if (action === "pair") {
@@ -224,11 +300,8 @@ export function createCredentialHandler({
       respond(400, { error: { code: "invalid_action" } });
       return;
     }
-    const session = await sessionOf(req, extensionId);
-    if (!session) {
-      respond(401, { error: { code: "session_invalid" } });
-      return;
-    }
+    const session = await requireSession(req, extensionId, respond);
+    if (!session) return;
     const service = request?.provider;
     if (!PROVIDERS.includes(service)) {
       respond(400, { error: { code: "invalid_provider" } });
@@ -276,7 +349,7 @@ export function createCredentialHandler({
     const update = pending.catch(() => {}).then(async () => {
       const written = await store.write({ userId: USER_ID, service, key, baseUrl, model });
       // 保存即生效：下一次请求会自己读库，这里只把界面显示的可用状态刷新一下。
-      if (typeof onSaved === "function") await Promise.resolve(onSaved(service)).catch(() => {});
+      if (typeof onChanged === "function") await Promise.resolve(onChanged(service)).catch(() => {});
       return written;
     });
     pending = update;

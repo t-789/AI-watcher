@@ -47,6 +47,13 @@ function fakeStore({ available = true, rows = new Map() } = {}) {
       const found = sessions.get(token);
       return found && found.extensionId === extensionId ? { userId: "local", expires_at: found.expires_at } : null;
     },
+    async revokeSession({ token }) {
+      return sessions.delete(token);
+    },
+    async clear({ service }) {
+      const had = rows.delete(service);
+      return { cleared: had };
+    },
   };
 }
 
@@ -174,5 +181,136 @@ test("保存时旧密文解不开回 409 credentials_locked，与「凭据库不
   const unavailable = await invoke(handler, { action: "save", provider: "search", key: "bocha-key" }, token);
   assert.equal(unavailable.status, 503);
   assert.equal(unavailable.body.error.code, "credentials_unavailable");
+});
+
+
+test("退出配对：作废会话后旧凭证失效，但已保存的配置保留", async () => {
+  const { store, handler, pair } = await paired();
+  const token = { "x-ai-watcher-session": pair.body.token };
+  const save = { action: "save", provider: "search", key: "bocha-key" };
+  assert.equal((await invoke(handler, save, token)).status, 200);
+  assert.equal(store.rows.get("search").configured, true);
+
+  const out = await invoke(handler, { action: "unpair" }, token);
+  assert.equal(out.status, 200);
+  assert.equal(out.body.paired, false);
+  assert.equal(out.body.pairing.required, true);
+  assert.doesNotMatch(out.text, /bocha-key/);
+
+  // 旧会话作废：后续写操作一律 401，未带会话的退出请求也拒绝
+  assert.equal((await invoke(handler, save, token)).status, 401);
+  assert.equal((await invoke(handler, { action: "unpair" })).status, 401);
+  // 已保存的配置不随会话消失
+  const state = await invoke(handler, { action: "status" });
+  assert.equal(state.body.providers.search.configured, true);
+});
+
+test("测试连接：回诊断结果，冷却期内 429，未配置照实回报", async () => {
+  let clock = 1_000;
+  const store = fakeStore();
+  const logs = [];
+  let calls = 0;
+  const handler = createCredentialHandler({
+    store, log: (line) => logs.push(line), now: () => clock,
+    testConnection: async () => { calls += 1; return { ok: calls > 1, model: "stub-model", endpoint: "https://api.deepseek.com", latency_ms: 12, ...(calls > 1 ? {} : { reason: "unexpected_output" }) }; },
+  });
+  await invoke(handler, { action: "status" });
+  const code = codeOf(logs.at(-1));
+  const token = { "x-ai-watcher-session": (await invoke(handler, { action: "pair", code })).body.token };
+
+  assert.equal((await invoke(handler, { action: "test" })).status, 401, "测试需要会话");
+  const first = await invoke(handler, { action: "test" }, token);
+  assert.equal(first.status, 200);
+  assert.deepEqual([first.body.ok, first.body.reason, first.body.model], [false, "unexpected_output", "stub-model"]);
+  assert.equal((await invoke(handler, { action: "test" }, token)).status, 429);
+  assert.equal((await invoke(handler, { action: "test" }, token)).body.error.code, "too_many_tests");
+
+  clock += 6_000;
+  const later = await invoke(handler, { action: "test" }, token);
+  assert.equal(later.status, 200);
+  assert.equal(later.body.ok, true);
+  assert.equal(calls, 2);
+});
+
+test("测试连接：模型出口抛错时收敛成 network，不把异常抛给页面", async () => {
+  const store = fakeStore();
+  const logs = [];
+  const handler = createCredentialHandler({
+    store, log: (line) => logs.push(line), now: () => 1_000,
+    testConnection: async () => { throw new Error("boom"); },
+  });
+  await invoke(handler, { action: "status" });
+  const token = { "x-ai-watcher-session": (await invoke(handler, { action: "pair", code: codeOf(logs.at(-1)) })).body.token };
+  const out = await invoke(handler, { action: "test" }, token);
+  assert.equal(out.status, 200);
+  assert.deepEqual([out.body.ok, out.body.reason], [false, "network"]);
+});
+
+
+test("删除 Key：需要会话、只删指定服务，删完状态回到未配置", async () => {
+  const { store, handler, pair } = await paired();
+  const token = { "x-ai-watcher-session": pair.body.token };
+  assert.equal((await invoke(handler, { action: "save", provider: "model", key: "sk-del", base_url: "https://api.deepseek.com", model: "deepseek-chat" }, token)).status, 200);
+  assert.equal((await invoke(handler, { action: "save", provider: "search", key: "bocha-del" }, token)).status, 200);
+
+  assert.equal((await invoke(handler, { action: "clear", provider: "model" })).status, 401, "删除需要会话");
+  assert.equal((await invoke(handler, { action: "clear", provider: "deepseek" }, token)).status, 400, "非法 provider");
+
+  const out = await invoke(handler, { action: "clear", provider: "model" }, token);
+  assert.equal(out.status, 200);
+  assert.equal(out.body.providers.model.configured, false);
+  assert.equal(out.body.providers.model.base_url, null);
+  // 另一项服务不受影响
+  assert.equal(out.body.providers.search.configured, true);
+  assert.equal(store.rows.has("model"), false);
+  assert.doesNotMatch(out.text, /sk-del|bocha-del/);
+
+  // 库不可用时如实报 503，且状态不变
+  store.clear = async () => { const error = new Error("库不可用"); error.code = "credentials_unavailable"; throw error; };
+  const failed = await invoke(handler, { action: "clear", provider: "search" }, token);
+  assert.equal(failed.status, 503);
+  assert.equal(failed.body.error.code, "credentials_unavailable");
+});
+
+
+test("会话查询暂时失败回 503，不把「查不了」当成「会话失效」", async () => {
+  const { store, handler, pair } = await paired();
+  const token = { "x-ai-watcher-session": pair.body.token };
+  const realVerify = store.verifySession;
+  store.verifySession = async () => { throw new Error("库忙"); };
+  for (const [action, body] of [["unpair", { action: "unpair" }], ["test", { action: "test" }], ["clear", { action: "clear", provider: "model" }]]) {
+    const out = await invoke(handler, body, token);
+    assert.equal(out.status, 503, action + " 查不了会话时应回 503 供重试");
+    assert.equal(out.body.error.code, "credentials_unavailable");
+  }
+  assert.equal((await invoke(handler, { action: "save", provider: "search", key: "k" }, token)).status, 503);
+  // 恢复后同一会话仍然有效：刚才没有误撤销、也没有误清任何东西
+  store.verifySession = realVerify;
+  assert.equal((await invoke(handler, { action: "unpair" }, token)).status, 200);
+});
+
+test("钥匙串不可用时仍可删：状态里 deletable 为真、editable 为假", async () => {
+  const store = fakeStore({ available: false });
+  const logs = [];
+  const handler = createCredentialHandler({ store, log: (line) => logs.push(line) });
+  await invoke(handler, { action: "status" });
+  const token = { "x-ai-watcher-session": (await invoke(handler, { action: "pair", code: codeOf(logs.at(-1)) })).body.token };
+  await invoke(handler, { action: "save", provider: "model", key: "sk-x", base_url: "https://api.deepseek.com", model: "deepseek-chat" }, token);
+  const state = await invoke(handler, { action: "status" }, token);
+  assert.equal(state.body.providers.model.configured, true);
+  assert.equal(state.body.providers.model.editable, false, "写入需要钥匙串，不可用时为 false");
+  assert.equal(state.body.providers.model.deletable, true, "删除只需要会话与可写的库");
+});
+
+
+test("打开设置页时查库故障回 503，而不是把有效会话显示成未配对", async () => {
+  const { store, handler } = await paired();
+  const realVerify = store.verifySession;
+  store.verifySession = async () => { throw new Error("库忙"); };
+  const failed = await invoke(handler, { action: "status" }, { "x-ai-watcher-session": "any" });
+  assert.equal(failed.status, 503);
+  assert.equal(failed.body.error.code, "credentials_unavailable");
+  store.verifySession = realVerify;
+  assert.equal((await invoke(handler, { action: "status" })).status, 200);
 });
 

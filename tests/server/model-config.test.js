@@ -355,3 +355,149 @@ test("打标结果标注实际使用的模型名，缓存命中沿用该行记�
   assert.equal(second[0].model, "custom-a", "缓存命中要报当初产出它的模型");
 });
 
+
+// 设置页「测试连接」：一次极短请求，模型严格回 {"ok":"OK"} 才算通。
+test("测试连接：请求发到已保存的地址并带该 Key，失败按上游状态分类", async (t) => {
+  const dir = tempDir("model-ping");
+  t.after(() => cleanup(dir));
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, auth: init.headers.authorization, body: init.body });
+    return okResponse({ ok: "OK" });
+  };
+  const ai = createAI({
+    resolveConfig: async () => ({ version: 1, key: "sk-ping", baseUrl: "https://llm.example.com/v1", model: "custom-a" }),
+    fetchImpl,
+  });
+  const result = await ai.testConnection();
+  assert.equal(result.ok, true);
+  assert.equal(result.model, "custom-a");
+  assert.equal(result.endpoint, "https://llm.example.com/v1");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://llm.example.com/v1/chat/completions");
+  assert.equal(calls[0].auth, "Bearer sk-ping");
+  assert.match(calls[0].body, /custom-a/);
+  assert.equal(typeof result.latency_ms, "number");
+
+  const withFetch = (fetchImpl) => createAI({
+    resolveConfig: async () => ({ version: 1, key: "sk", baseUrl: DEFAULT_MODEL_BASE_URL, model: "m" }),
+    fetchImpl,
+  });
+  const unauthorized = await withFetch(async () => ({ ok: false, status: 401, json: async () => ({}) })).testConnection();
+  assert.deepEqual([unauthorized.ok, unauthorized.reason, unauthorized.status], [false, "auth_failed", 401]);
+  const missing = await withFetch(async () => ({ ok: false, status: 404, json: async () => ({}) })).testConnection();
+  assert.equal(missing.reason, "endpoint_not_found");
+  const broken = await withFetch(async () => ({ ok: false, status: 503, json: async () => ({}) })).testConnection();
+  assert.equal(broken.reason, "upstream_error");
+  const offline = await withFetch(async () => { throw new TypeError("fetch failed"); }).testConnection();
+  assert.equal(offline.reason, "network");
+  const odd = await withFetch(async () => okResponse({ ok: "SURE" })).testConnection();
+  assert.equal(odd.reason, "unexpected_output");
+
+  const none = createAI({ resolveConfig: async () => null, fetchImpl: async () => { throw new Error("不该发请求"); } });
+  assert.deepEqual([(await none.testConnection()).ok, (await none.testConnection()).reason], [false, "not_configured"]);
+});
+
+
+// 审核 P2：读取与真正发送之间换了配置时，回执必须报真正发出去的那一份。
+test("测试连接：中途换了配置，回执报实际发送的端点与模型", async (t) => {
+  const dir = tempDir("model-ping-switch");
+  t.after(() => cleanup(dir));
+  let reads = 0;
+  const configA = { version: 1, key: "sk-a", baseUrl: "https://a.example.com/v1", model: "model-a" };
+  const configB = { version: 2, key: "sk-b", baseUrl: "https://b.example.com/v1", model: "model-b" };
+  const seen = [];
+  const ai = createAI({
+    // 第一次是构造时的预热，第二次是自检读取（A），第三次是真正发送（B）
+    resolveConfig: async () => { reads += 1; return reads <= 2 ? { ...configA } : { ...configB }; },
+    fetchImpl: async (url, init) => { seen.push({ url, auth: init.headers.authorization }); return okResponse({ ok: "OK" }); },
+    cachePath: join(dir, "ai-cache.jsonl"),
+  });
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const result = await ai.testConnection();
+  assert.equal(result.ok, true);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, "https://b.example.com/v1/chat/completions");
+  assert.equal(seen[0].auth, "Bearer sk-b");
+  assert.equal(result.model, "model-b", "不能报告 A 已通过");
+  assert.equal(result.endpoint, "https://b.example.com/v1");
+});
+
+
+// 审核 P2：自检必须有覆盖"排队 + 发送"的总期限，且取消信号要真的打断在途请求。
+test("测试连接：总期限覆盖排队与发送，超时收敛成 timeout 而不是让页面等到离线", async (t) => {
+  const dir = tempDir("model-ping-deadline");
+  t.after(() => cleanup(dir));
+  let aborted = false;
+  const ai = createAI({
+    resolveConfig: async () => ({ version: 1, key: "sk", baseUrl: DEFAULT_MODEL_BASE_URL, model: "m" }),
+    // 永不应答，只在被 abort 时结束：模拟"模型迟迟不回"。
+    fetchImpl: (_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener("abort", () => { aborted = true; const error = new Error("aborted"); error.name = "AbortError"; reject(error); }, { once: true });
+    }),
+    selfTestDeadlineMs: 40,
+    cachePath: join(dir, "ai-cache.jsonl"),
+  });
+  const started = Date.now();
+  const result = await ai.testConnection();
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "timeout");
+  assert.equal(aborted, true, "期限一到必须真的打断在途请求");
+  assert.equal(Date.now() - started < 4000, true, "自检自己收敛，不能拖到扩展侧超时");
+});
+
+// 审核 P2：已保存但解不开时必须说"解不开"，不能报成"还没配置"。
+test("测试连接：凭据锁定/不可用时如实回报原因", async (t) => {
+  const dir = tempDir("model-ping-locked");
+  t.after(() => cleanup(dir));
+  const failing = (code) => createAI({
+    resolveConfig: async () => { const error = new Error("x"); error.code = code; throw error; },
+    fetchImpl: async () => { throw new Error("不该发请求"); },
+    cachePath: join(dir, "ai-cache.jsonl"),
+  });
+  const locked = await failing("credentials_locked").testConnection();
+  assert.deepEqual([locked.ok, locked.reason], [false, "credentials_locked"]);
+  const unavailable = await failing("credentials_unavailable").testConnection();
+  assert.equal(unavailable.reason, "credentials_unavailable");
+  const none = await createAI({ resolveConfig: async () => null, fetchImpl: async () => { throw new Error("不该发请求"); } }).testConnection();
+  assert.equal(none.reason, "not_configured");
+});
+
+
+// 审核 P2：期限从进入自检就算起，读钥匙串慢也会被同一条截止时间收住。
+test("测试连接：凭据读取很慢时也按总期限收敛，不等它读完", async (t) => {
+  const dir = tempDir("model-ping-slowread");
+  t.after(() => cleanup(dir));
+  let fetched = 0;
+  const ai = createAI({
+    resolveConfig: () => new Promise((resolve) => setTimeout(() => resolve({ version: 1, key: "sk", baseUrl: DEFAULT_MODEL_BASE_URL, model: "m" }), 300)),
+    fetchImpl: async () => { fetched += 1; return okResponse({ ok: "OK" }); },
+    selfTestDeadlineMs: 40,
+    cachePath: join(dir, "ai-cache.jsonl"),
+  });
+  const started = Date.now();
+  const result = await ai.testConnection();
+  assert.equal(result.reason, "timeout");
+  assert.equal(fetched, 0, "期限已过就不该再发请求");
+  assert.equal(Date.now() - started < 250, true, "不能等慢读取跑完才返回");
+});
+
+// 审核 P2：第二次读取失败（真正发送前）也必须报出原因，而不是 network。
+test("测试连接：发送前读取配置失败时保留原因，不报成 network", async (t) => {
+  const dir = tempDir("model-ping-secondread");
+  t.after(() => cleanup(dir));
+  let reads = 0;
+  const ai = createAI({
+    resolveConfig: async () => {
+      reads += 1;
+      if (reads >= 3) { const error = new Error("x"); error.code = "credentials_locked"; throw error; }
+      return { version: 1, key: "sk", baseUrl: DEFAULT_MODEL_BASE_URL, model: "m" };
+    },
+    fetchImpl: async () => { throw new Error("不该发请求"); },
+    cachePath: join(dir, "ai-cache.jsonl"),
+  });
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const result = await ai.testConnection();
+  assert.equal(result.reason, "credentials_locked");
+});
+
