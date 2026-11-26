@@ -1,7 +1,8 @@
 // 只读回放 authored-bocha-v1：真实抽取 + 固定主断言注入冻结候选，走当前选源、真实 LLM 立场判断、正式校验与聚合。
 // 博查与第三方正文出网为 0：候选只从 snapshots/ 冻结包注入。唯一联网出口是 src/server/ai.js。
 // 用法：node tools/replay-authored-dataset.mjs [--dir <数据集目录>] [--phase trial|all] [--case <case_id>]
-//        [--stage extract,judge] [--limit N] [--out runs/replay-<时间>.json] [--determinism <case_id>]
+//        [--tasks <task_id,...>] [--list-tasks] [--stage extract,judge] [--limit N] [--out runs/replay-<时间>.json] [--determinism <case_id>]
+import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
 import { buildLockedInput, claimForJudge } from "./lib/locked-input.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -13,23 +14,31 @@ import { createStore } from "../src/server/store.js";
 import { createVerifier } from "../src/server/verifier.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2);
-const value = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
+const stringOptions = ["dir", "phase", "stage", "limit", "concurrency", "case", "cases", "tasks", "split", "determinism", "out", "cache", "dump-inputs"];
+const { values } = parseArgs({ options: {
+  ...Object.fromEntries(stringOptions.map(name => [name, { type: "string" }])),
+  "offline-check": { type: "boolean" }, "list-tasks": { type: "boolean" },
+} });
+const value = (name, fallback) => values[name.slice(2)] ?? fallback;
+const requestedTasks = values.tasks === undefined ? null : new Set(values.tasks.split(",").map(id => id.trim()));
+if (requestedTasks?.has("")) throw new Error("--tasks 需要完整任务 ID，多个 ID 用逗号分隔");
 const DIR = resolve(process.cwd(), value("--dir", "fixtures/verify-eval/authored-bocha-v1"));
 const PHASE = value("--phase", "all");
-const STAGES = String(value("--stage", "extract,judge")).split(",").map((s) => s.trim()).filter(Boolean);
+const STAGES = String(value("--stage", requestedTasks ? "judge" : "extract,judge")).split(",").map((s) => s.trim()).filter(Boolean);
 const LIMIT = Number(value("--limit", "0"));
 const concurrency = Number(value("--concurrency", "10"));
 if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error("--concurrency 需要正整数");
 const ONLY = value("--case", "");
 const ONLY_LIST = String(value("--cases", "")).split(",").map((s) => s.trim()).filter(Boolean);
-// --claim-source extraction：用真实抽取器抽出来的那句当事前固定断言（检验「先抽取再核验」与「只跑核验」是否同一输入）
+if (requestedTasks && (STAGES.join(",") !== "judge" || values.determinism)) {
+  throw new Error("--tasks 精确选择固定核验任务，只支持 judge 阶段且不能附加确定性复跑");
+}
 const split = value("--split", "dev");
 if (!["dev", "holdout", "all"].includes(split)) throw new Error("未知划分：" + split);
-const offlineCheck = args.includes("--offline-check");
+const offlineCheck = Boolean(values["offline-check"]);
 if (offlineCheck && !STAGES.includes("judge")) throw new Error("离线验收需指定 --stage judge");
 const DETERMINISM = value("--determinism", "");
-const RUNS = join(DIR, "runs");
+const RUNS = requestedTasks ? join(ROOT, "ignore/eval-v1/targeted") : join(DIR, "runs");
 const stamp = new Date().toISOString().replace(/[:.]/g, "").replace("Z", "Z");
 const OUT = resolve(ROOT, value("--out", join(RUNS, "replay-" + stamp + ".json")));
 
@@ -58,7 +67,25 @@ function snapshotsFor(caseId, candidate) {
   return [];
 }
 const snapshotFor = (caseId, candidate) => snapshotsFor(caseId, candidate)[0] ?? null;
-if (!existsSync(RUNS)) mkdirSync(RUNS, { recursive: true });
+const publishedTasks = jsonl(join(DIR, "VERIFICATION-LIST.jsonl"));
+const sideByCase = new Map(jsonl(join(DIR, "EXTRACTION-LIST.jsonl")).map(row => [row.case_id, row.side]));
+const taskCases = requestedTasks && new Set(publishedTasks.filter(task => requestedTasks.has(task.task_id)).map(task => task.case_id));
+const selected = inputs.filter(row => (split === "all" || sideByCase.get(row.case_id) === split)
+  && (PHASE === "all" || row.phase === PHASE)
+  && (!ONLY || row.case_id === ONLY) && (!ONLY_LIST.length || ONLY_LIST.includes(row.case_id))
+  && (!taskCases || taskCases.has(row.case_id))).slice(0, LIMIT > 0 ? LIMIT : undefined);
+const selectedCases = new Set(selected.map(row => row.case_id));
+const selectedTasks = publishedTasks.filter(task => selectedCases.has(task.case_id) && (!requestedTasks || requestedTasks.has(task.task_id)));
+if (requestedTasks) {
+  const found = new Set(selectedTasks.map(task => task.task_id));
+  const missing = [...requestedTasks].filter(id => !found.has(id));
+  if (missing.length) throw new Error("以下任务不存在或不在当前筛选范围：" + missing.join("、"));
+}
+if (values["list-tasks"]) {
+  for (const task of selectedTasks) console.log([task.task_id, task.expected === "pending" ? "待审跳过" : "可运行", task.claim_text].join("\t"));
+  console.log("共 " + selectedTasks.length + " 道任务（未调用模型）");
+  process.exit(0);
+}
 
 const CACHE = resolve(process.cwd(), value("--cache", join(RUNS, "ai-cache-" + stamp + ".jsonl")));
 const DUMP = value("--dump-inputs", "");
@@ -66,19 +93,15 @@ if (DUMP) {
   // 离线导出：对每条锁定断言，按「只读锁定题」的路径算出将送入核验器的断言、上下文与有序候选哈希，不调用模型。
   // 以发布清单为准：每条「断言 × 快照」任务都用共享构造器重建输入，与离线对账走同一条路径
   const rows = [];
-  const published = existsSync(join(DIR, "VERIFICATION-LIST.jsonl"))
-    ? readFileSync(join(DIR, "VERIFICATION-LIST.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l))
-    : [];
   const lockedFiles = readdirSync(DIR).filter((n) => /^claims-locked-.+\.json$/.test(n));
   const lockedClaims = new Map();
   for (const n of lockedFiles) for (const one of JSON.parse(readFileSync(join(DIR, n), "utf8")).cases ?? [])
     for (const claim of one.claims ?? []) lockedClaims.set(one.case_id + "/" + claim.claim_id, claim);
-  for (const task of published) {
+  // 历史导出默认覆盖两侧全部任务；点名时才按具体任务缩小范围。
+  for (const task of requestedTasks ? selectedTasks : publishedTasks) {
     const input = inputs.find((i) => i.case_id === task.case_id);
-    if (!input) continue;
-    if (PHASE !== "all" && input.phase !== PHASE) continue;
-    if (ONLY && input.case_id !== ONLY) continue;
-    if (ONLY_LIST.length && !ONLY_LIST.includes(input.case_id)) continue;
+    if (!input || (PHASE !== "all" && input.phase !== PHASE) || (ONLY && input.case_id !== ONLY)
+      || (ONLY_LIST.length && !ONLY_LIST.includes(input.case_id))) continue;
     const snapshot = task.snapshot_id ? snapshots.get(task.snapshot_id) : null;
     const goldRow = gold.find((g) => g.case_id === task.case_id) ?? null;
     const lock = lockedClaims.get(task.case_id + "/" + task.claim_id) ?? null;
@@ -97,7 +120,7 @@ const makeAI = () => offlineCheck ? {
   model: "offline-check", usageStats: () => ({ http_attempts: 0 }),
   judgeStances: async () => ({ stances: [], degraded: false }),
   extractClaims: async () => ({ claims: [], degraded: false }),
-} : createAI({ cachePath: CACHE });
+} : createAI({ cachePath: CACHE, apiKey: String(process.env.DEEPSEEK_API_KEY ?? "").trim() });
 
 // 冻结候选：忽略查询文本，回放该断言登记的同一份快照；不联网。
 function frozenSearch(snapshot) {
@@ -234,7 +257,12 @@ async function runJudge(ai, store, input, task, snapshot) {
     verdicts: (result.verifications ?? []).map((v) => ({
       claim_text: v.claim?.text ?? null, assessment: v.assessment ?? null, reason: v.assessment_reason ?? v.reason ?? null,
       auto_open_eligible: v.auto_open_eligible === true,
-      sources: (v.assessment_sources ?? v.sources ?? []).map((s) => ({ url: s.url, stance: s.stance, tier: s.tier ?? null, quote: s.quote ?? null, role: s.source_role ?? null })),
+      assessment_counts: v.assessment_counts ?? null,
+      sources: (v.assessment_sources ?? v.sources ?? []).map((s) => ({
+        url: s.url, stance: s.stance, tier: s.tier ?? null, quote: s.quote ?? null, role: s.source_role ?? null,
+        fact_tier: s.fact_source?.tier ?? null, fact_vote: s.fact_vote ?? null,
+        fact_exclusion: s.fact_exclusion ?? null, downgraded: s.downgraded ?? null,
+      })),
     })),
     candidate_order: (snapshot.candidates ?? []).map((c) => c.url),
     candidate_hash: sha(JSON.stringify((snapshot.candidates ?? []).map((c) => [c.index, c.url, c.snippet]))),
@@ -250,22 +278,15 @@ function usageDelta(ai, before) {
   return out;
 }
 
-const phaseOf = new Map(inputs.map((row) => [row.case_id, row.phase]));
-// 发布清单是评分的唯一期望来源；没有清单时退回空表（只在纯抽取阶段使用）
-const publishedTasks = existsSync(join(DIR, "VERIFICATION-LIST.jsonl"))
-  ? readFileSync(join(DIR, "VERIFICATION-LIST.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l))
-  : [];
 const goldById = new Map(gold.map((row) => [row.case_id, row]));
-const sideByCase = new Map(jsonl(join(DIR, "EXTRACTION-LIST.jsonl")).map(row => [row.case_id, row.side]));
-const selected = inputs.filter((row) => (split === "all" || sideByCase.get(row.case_id) === split)
-  && (PHASE === "all" || row.phase === PHASE)
-  && (!ONLY || row.case_id === ONLY) && (!ONLY_LIST.length || ONLY_LIST.includes(row.case_id)))
-  .slice(0, LIMIT > 0 ? LIMIT : undefined);
 if (!selected.length) throw new Error("筛选结果为空，请核对划分与题号");
+mkdirSync(dirname(OUT), { recursive: true });
+if (!offlineCheck) mkdirSync(dirname(CACHE), { recursive: true });
 // 每个工作槽串行处理一段中的各道题，隔离 SQLite 与用量计数。缓存共用一个同步追加的 JSONL。
 const clients = Array.from({ length: Math.min(concurrency, selected.length) }, makeAI);
 if (!offlineCheck && clients[0].mode !== "live") { console.error("请在当前终端设置 DEEPSEEK_API_KEY"); process.exit(1); }
 const report = { dataset: "authored-bocha-v1", split, offline_check: offlineCheck,
+  ...(requestedTasks ? { selected_task_ids: selectedTasks.map(task => task.task_id) } : {}),
   concurrency: clients.length, started_at: new Date().toISOString(), model: clients[0].model, policy: VERIFY.sourcePolicyVersion,
   strategy: "legacy", body_fetch: false, stages: STAGES, case_count: selected.length, cases: [] };
 async function runCase(ai, store, input) {
@@ -279,7 +300,7 @@ async function runCase(ai, store, input) {
     }
     if (STAGES.includes("judge")) {
       // 只按发布清单里的任务跑：pending 明确跳过并记账，绝不用片段级 expected_truth 给补查题计分
-      const tasks = publishedTasks.filter((t) => t.case_id === input.case_id);
+      const tasks = selectedTasks.filter((t) => t.case_id === input.case_id);
       entry.judge = [];
       entry.skipped_pending = tasks.filter((t) => t.expected === "pending").map((t) => t.task_id);
       for (const task of tasks.filter((t) => t.expected !== "pending")) {

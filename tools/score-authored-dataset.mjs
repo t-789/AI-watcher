@@ -167,6 +167,10 @@ for (const entry of report.cases ?? []) {
 }
 const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "N/A";
 const lines = [];
+if (report.selected_task_ids) {
+  score.selected_task_ids = report.selected_task_ids;
+  lines.push("定点核验，仅统计所选 " + report.selected_task_ids.length + " 道任务。");
+}
 lines.push("回放报告：" + reportPath);
 lines.push("模型 " + (report.model ?? "?") + " · 策略 " + (report.strategy ?? "?") + " · 来源策略版本 " + (report.policy ?? "?") + " · 正文补查 " + (report.body_fetch ? "开" : "关"));
 lines.push("");
