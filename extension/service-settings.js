@@ -24,6 +24,31 @@ const ERROR_TEXT = {
   offline: "本地服务未启动或超时，请确认本机服务在运行。",
 };
 const EXPIRED_REASON = "配对会话已过期，需要重新配对。";
+// 删除已保存的 Key 不可逆：二次确认先讲清后果，文案按服务区分。
+const DELETE_REASON = {
+  model: "删除后需要重新录入；标注与叙述会退回关键词分析，核验多半只能给出「待补证」。",
+  search: "删除后需要重新录入；内容核验将无法检索来源，只能给出「待补证」。",
+};
+const DELETE_ERROR_TEXT = {
+  credentials_unavailable: "本机凭据库暂时不可用，未能删除。稍后点「删除」重试。",
+  invalid_provider: "不支持的服务类型。",
+};
+// 「测试连接」的诊断结论：服务端把它放在 200 响应体的 reason 里，冷却则是 429 的 too_many_tests。
+const TEST_REASON_TEXT = {
+  not_configured: "还没有保存模型配置，先保存再测试。",
+  auth_failed: "服务端拒绝了这把 Key（401/403），请检查 Key。",
+  endpoint_not_found: "这个地址没有 /chat/completions 接口，请检查 API 基址。",
+  request_rejected: "请求被拒绝（4xx），请检查基址与模型名。",
+  upstream_error: "服务端错误（5xx），稍后重试。",
+  timeout: "请求超时，请检查网络或服务地址。",
+  network: "连不上这个地址，请检查基址与网络。",
+  unexpected_output: "模型没有按约定返回 OK，可能不是兼容服务。",
+  too_many_tests: "刚测试过，请几秒后再试。",
+  // 配置存在但解不开：这里给的是恢复动作，不是"没保存"。
+  credentials_locked: "本机密钥不可用，请重新录入 Key。",
+  credentials_unavailable: "本机凭据库暂时不可用，请稍后重试。",
+  session_unreadable: "暂时读不到本机会话凭证，请重试。",
+};
 
 const statusLine = document.getElementById("status");
 const providersList = document.getElementById("providers");
@@ -34,6 +59,9 @@ const pairCode = document.getElementById("pair-code");
 const pairFeedback = document.getElementById("pair-feedback");
 const pairReload = document.getElementById("pair-reload");
 const pairSubmit = document.getElementById("pair-submit");
+const sessionActions = document.getElementById("session-actions");
+const unpair = document.getElementById("unpair");
+const unpairFeedback = document.getElementById("unpair-feedback");
 
 let parentOrigin = "";
 let grantToken = "";
@@ -112,8 +140,24 @@ function providerSection(name, initial) {
   const meta = element("div");
   const edit = element("button", "配置");
   edit.type = "button";
+  // 「删除」排在「更换 / 重新录入」之后，主操作不被挤掉；本机密钥不可用（locked）时同样可用，
+  // 因为删除不需要钥匙串，它是坏状态的出口。
+  const del = element("button", "删除");
+  del.type = "button";
+  del.setAttribute("aria-expanded", "false");
+  del.setAttribute("aria-controls", name + "-confirm");
   title.append(heading, indicator, meta);
-  header.append(title, edit);
+  header.append(title, edit, del);
+
+  // 「测试连接」只测服务端已保存的配置，不拿表单草稿发请求：未配置时隐藏，title 说明要先保存。
+  const test = name === "model" ? element("button", "测试连接") : null;
+  if (test) {
+    test.type = "button";
+    test.id = "model-test";
+    test.title = "先保存模型配置，再测试连接。";
+    test.hidden = true;
+    header.append(test);
+  }
 
   const form = document.createElement("form");
   form.setAttribute("novalidate", "");
@@ -149,8 +193,52 @@ function providerSection(name, initial) {
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
 
+  // 行内二次确认，不弹模态框：一句后果说明 + 确认/取消，末位插入以免打乱现有区块顺序。
+  const confirm = element("div", "", "confirm");
+  confirm.id = name + "-confirm";
+  confirm.hidden = true;
+  confirm.setAttribute("role", "group");
+  confirm.setAttribute("aria-label", "删除" + SERVICE_LABELS[name] + "的 Key");
+  const confirmActions = element("div", "", "actions");
+  const confirmYes = element("button", "确认删除");
+  confirmYes.type = "button";
+  const confirmNo = element("button", "取消");
+  confirmNo.type = "button";
+  confirmActions.append(confirmYes, confirmNo);
+  confirm.append(element("p", DELETE_REASON[name], "confirm-text"), confirmActions);
+
   let busy = false;
-  const buttons = [save, cancel];
+  const buttons = [save, cancel, edit, del, confirmYes, confirmNo, ...(test ? [test] : [])];
+
+  function syncTest() {
+    // 已配置但本机密钥解不开时测试必然失败，收起入口并让「重新录入」承担恢复动作。
+    if (test) test.hidden = state.configured !== true || state.locked === true || form.hidden === false;
+  }
+
+  // 删除只对已保存的配置有意义；填表或状态未知时收起入口，同时收起可能展开的确认区。
+  function syncDelete() {
+    // 删除只需要已配对会话与可写的库，不依赖钥匙串：本机密钥不可用时仍要能删掉旧配置。
+    del.hidden = state.configured !== true || state.deletable === false || form.hidden === false;
+    if (del.hidden) {
+      confirm.hidden = true;
+      del.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function openConfirm() {
+    if (state.configured !== true) return;
+    feedback.textContent = "";
+    confirm.hidden = false;
+    del.setAttribute("aria-expanded", "true");
+    confirmYes.focus();
+  }
+
+  function closeConfirm() {
+    confirm.hidden = true;
+    del.setAttribute("aria-expanded", "false");
+    feedback.textContent = "";
+    del.focus();
+  }
 
   // 三态：未配置 / 已配置 / 已配置但本机密钥不可用（数据密钥丢失时后端锁定该条配置）。
   function refresh(next) {
@@ -167,6 +255,8 @@ function providerSection(name, initial) {
     edit.textContent = locked ? "重新录入" : state.configured ? "更换" : "配置";
     edit.setAttribute("aria-label", edit.textContent + " " + SERVICE_LABELS[name]);
     edit.hidden = state.editable === false;
+    syncTest();
+    syncDelete();
   }
 
   function open() {
@@ -177,6 +267,8 @@ function providerSection(name, initial) {
     if (inputs.model) inputs.model.value = state.model || DEFAULT_MODEL_NAME;
     form.hidden = false;
     edit.hidden = true;
+    syncTest();
+    syncDelete();
     (inputs.baseUrl || inputs.key).focus();
   }
 
@@ -184,11 +276,69 @@ function providerSection(name, initial) {
     if (inputs.key) inputs.key.value = "";
     form.hidden = true;
     edit.hidden = false;
+    syncTest();
+    syncDelete();
     edit.focus();
   }
 
   edit.addEventListener("click", open);
   cancel.addEventListener("click", () => { if (!busy) close(); });
+  del.addEventListener("click", () => { if (!busy) openConfirm(); });
+  confirmNo.addEventListener("click", () => { if (!busy) closeConfirm(); });
+
+  confirmYes.addEventListener("click", async () => {
+    if (busy || state.configured !== true) return;
+    busy = true;
+    setBusy(buttons, true);
+    feedback.textContent = "正在删除…";
+    const response = await request({ action: "clear", provider: name });
+    busy = false;
+    setBusy(buttons, false);
+    if (!response?.ok) {
+      if (response?.status === 401) {
+        // 会话已失效：本地凭证一并清掉，否则界面会拿同一份失效凭证重试。
+        await post("serviceSession", { clear: true });
+        resetToPairing(EXPIRED_REASON);
+        return;
+      }
+      const code = response?.error?.code;
+      // 服务端没删掉就保持原配置显示：不能让人以为已经删了。
+      feedback.textContent = DELETE_ERROR_TEXT[code] || "未能删除该服务的 Key，请检查本地服务后重试。";
+      return;
+    }
+    refresh(response.data?.providers?.[name]);
+    feedback.textContent = "已删除该服务的 Key。";
+    edit.focus();
+    notifyParent("aw-service-saved");
+  });
+
+  test?.addEventListener("click", async () => {
+    if (busy || state.configured !== true) return;
+    busy = true;
+    setBusy(buttons, true);
+    feedback.textContent = "正在测试连接…";
+    const response = await request({ action: "test" });
+    busy = false;
+    setBusy(buttons, false);
+    if (!response?.ok) {
+      if (response?.status === 401) {
+        resetToPairing(EXPIRED_REASON);
+        return;
+      }
+      const code = response?.error?.code;
+      feedback.textContent = TEST_REASON_TEXT[code] || errorText(code, response?.status);
+      return;
+    }
+    const data = response.data || {};
+    if (data.ok === true) {
+      const model = data.model || state.model || "当前模型";
+      feedback.textContent = Number.isFinite(data.latency_ms)
+        ? "连接正常（" + model + "，" + data.latency_ms + " ms）"
+        : "连接正常（" + model + "）";
+      return;
+    }
+    feedback.textContent = TEST_REASON_TEXT[data.reason] || "测试未能完成，请稍后重试。";
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -258,7 +408,7 @@ function providerSection(name, initial) {
     notifyParent("aw-service-saved");
   });
 
-  section.append(header, form, feedback);
+  section.append(header, form, feedback, confirm);
   refresh(initial);
   return section;
 }
@@ -271,8 +421,10 @@ function renderProviders(providers) {
 function resetToPairing(reason) {
   providersList.replaceChildren();
   providersList.hidden = true;
+  sessionActions.hidden = true;
   pairing.hidden = false;
   pairCode.value = "";
+  unpairFeedback.textContent = "";
   statusLine.textContent = reason;
   pairFeedback.textContent = reason;
   pairCode.focus();
@@ -283,8 +435,10 @@ function applyStatus(data, note = "") {
   if (data?.paired === true) {
     pairing.hidden = true;
     providersList.hidden = false;
+    sessionActions.hidden = false;
     renderProviders(data.providers);
     pairFeedback.textContent = "";
+    unpairFeedback.textContent = "";
     statusLine.textContent = note || (available
       ? "已连接本机服务。模型与检索的配置由本机服务保存，这里只显示基址、模型名和是否已配置。"
       : ERROR_TEXT.credentials_unavailable);
@@ -292,8 +446,10 @@ function applyStatus(data, note = "") {
   }
   providersList.replaceChildren();
   providersList.hidden = true;
+  sessionActions.hidden = true;
   pairing.hidden = false;
   pairFeedback.textContent = "";
+  unpairFeedback.textContent = "";
   statusLine.textContent = note || (available
     ? "尚未连接本机服务。在启动本地服务的终端里查看一次性配对码。"
     : ERROR_TEXT.credentials_unavailable);
@@ -345,6 +501,31 @@ pairForm.addEventListener("submit", async (event) => {
     ? "已连接本机服务。可以填写模型与检索的 Key，保存后从下一次调用生效。"
     : "已配对，但未能保存会话凭证，请重新打开设置页重试。");
   if (persisted?.ok) notifyParent("aw-service-saved");
+});
+
+// 退出配对只作废会话：已保存的 Key 留在本机服务里，下次配对后还能直接用。
+let unpairBusy = false;
+unpair.addEventListener("click", async () => {
+  if (unpairBusy) return;
+  unpairBusy = true;
+  setBusy([unpair], true);
+  unpairFeedback.textContent = "正在退出配对…";
+  const response = await request({ action: "unpair" });
+  unpairBusy = false;
+  setBusy([unpair], false);
+  if (!response?.ok && response?.status !== 401) {
+    unpairFeedback.textContent = errorText(response?.error?.code, response?.status);
+    unpair.focus();
+    return;
+  }
+  // 会话已被服务端作废（或本来就失效）：本地凭证也要清掉，否则界面会拿同一份失效凭证重试。
+  await post("serviceSession", { clear: true });
+  if (response?.status === 401) {
+    resetToPairing(EXPIRED_REASON);
+    return;
+  }
+  applyStatus(response.data, "已退出配对；已保存的 Key 不会被删除。");
+  if (!pairing.hidden) pairCode.focus();
 });
 
 retry.addEventListener("click", load);

@@ -61,6 +61,11 @@ async function settingsGrant(sender, token) {
 }
 
 // 读配对会话凭证：过期的当作没有，页面回到配对区。
+// 读取本地会话凭证的三种结果：拿到 / 明确没有（null）/ 读失败（下面这个哨兵）。
+// 把读失败当成"没有会话"会发出不带会话头的请求，服务端回 401、页面清本地凭证，
+// 而服务端会话其实仍然有效——这是退出配对时的真实缺陷，必须分开。
+const SESSION_READ_FAILED = Symbol("session-read-failed");
+
 async function serviceSession() {
   try {
     const got = await chrome.storage.local.get(SERVICE_SESSION_KEY);
@@ -69,7 +74,7 @@ async function serviceSession() {
     if (Number.isFinite(saved.expires_at) && saved.expires_at <= Date.now()) return null;
     return saved;
   } catch {
-    return null;
+    return SESSION_READ_FAILED;
   }
 }
 
@@ -125,11 +130,18 @@ const routes = {
   async serviceCredentials(msg, sender) {
     if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
     const session = await serviceSession();
+    // 读不到凭证就不要发请求：否则服务端按"没带会话"回 401，页面会误清本地凭证。
+    if (session === SESSION_READ_FAILED) {
+      return { ok: false, status: 0, error: { code: "session_unreadable", message: "暂时读不到本机会话凭证，请重试" } };
+    }
     const headers = { "x-ai-watcher-settings": "1" };
     if (session) headers["x-ai-watcher-session"] = session.token;
+    // 「测试连接」背后是一次真实模型请求：后端允许 25 秒，排队还会更久。
+    // 超时按动作区分，否则页面会在模型成功返回前就报"离线"，用户重试一次等于再付一次钱。
+    const timeout = msg.body?.action === "test" ? 32000 : 12000;
     const res = await request("/api/local-credentials", {
       method: "POST", headers, body: JSON.stringify(msg.body || {}),
-    }, 12000);
+    }, timeout);
     // 服务端说会话无效（过期或已撤销）时清掉本地凭证：否则界面会反复拿同一份失效凭证重试。
     if (res?.status === 401 && session) await chrome.storage.local.remove(SERVICE_SESSION_KEY).catch(() => {});
     return res;
@@ -137,6 +149,15 @@ const routes = {
   // 配对成功后由设置页交来会话凭证：只白名单三项写入扩展存储，其余字段（含 Key）一律丢弃。
   async serviceSession(msg, sender) {
     if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
+    // {clear:true}：只清本地会话凭证（退出配对/会话失效），不碰已保存的 Key，也不接受随带的其它字段。
+    if (msg.clear === true) {
+      try {
+        await chrome.storage.local.remove(SERVICE_SESSION_KEY);
+      } catch {
+        return { ok: false, status: 0, error: { code: "storage_error", message: "无法清除本地会话凭证" } };
+      }
+      return { ok: true, status: 200, data: { paired: false } };
+    }
     const token = typeof msg.session?.token === "string" ? msg.session.token.trim() : "";
     if (!token) return { ok: false, status: 400, error: { code: "invalid_session", message: "缺少会话凭证" } };
     const expires = Number(msg.session?.expires_at);

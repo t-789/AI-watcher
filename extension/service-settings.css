@@ -23,3 +23,11 @@ button[aria-disabled="true"] { opacity: .75; cursor: wait; }
 .field input { margin: .25rem 0 0; }
 .hint { font-size: .85em; margin: .25rem 0 0; }
 .value { margin: .25rem 0; color: #172136; overflow-wrap: anywhere; }
+
+/* 行内二次确认：按在服务区块内，沿用既有描边与底色，不引入新的危险色。 */
+.confirm { margin-top: .5rem; padding: .5rem .75rem; border: 1px solid #b9c5d4; border-radius: .375rem; }
+.confirm .actions { margin-top: .5rem; }
+.confirm-text { margin: 0; color: #172136; }
+
+/* 会话操作行：与各服务区块同宽，窄抽屉里按钮换行而不横向溢出。 */
+#session-actions { margin-top: .5rem; padding-top: .75rem; border-top: 1px solid #b9c5d4; }

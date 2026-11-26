@@ -72,6 +72,8 @@
 .aw-ball[data-state="connecting"]::before { border-style: dotted; }
 .aw-ball[data-state="offline"] { --aw-ball-ring: #d0d6df; background: radial-gradient(circle at 30% 25%, #788497, #546174 60%, #404d60); }
 .aw-ball[data-state="offline"]::before { border-inline-color: transparent; }
+/* 未配置模型 Key：入口转灰但仍可打开（采集与基础分类照常工作）。 */
+.aw-ball[data-state="nokey"] { --aw-ball-ring: #c9d2de; background: radial-gradient(circle at 30% 25%, #7d8797, #586373 60%, #414b59); }
 .aw-ball[data-verify="1"]::after { content: ""; position: absolute; top: 4px; right: 5px; width: 11px; height: 11px; border-radius: 50%; background: #ffd179; border: 2px solid #234a9e; animation: aw-result-arrived .48s ease-out 1; }
 @keyframes aw-result-arrived { 0% { transform: scale(.65); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
 .aw-ball-count { font-size: 21px; font-weight: 730; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -91,6 +93,11 @@
 .aw-brand-kicker { color: #45628c; font-size: var(--aw-small); line-height: 1.25; }
 .aw-close { border: 0; background: transparent; cursor: pointer; font: inherit; font-size: var(--aw-title-size); color: var(--aw-ink); min-width: 36px; min-height: 36px; }
 .aw-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+/* 缺配置时的常驻提示：文字说明影响与下一步，颜色只是辅助（设计规范 §3、§6）。 */
+.aw-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; padding: 6px 8px; border: 1px solid var(--aw-blue-line); border-radius: 6px; background: #fff; font-size: var(--aw-small); color: var(--aw-ink); }
+.aw-note[hidden] { display: none; }
+.aw-note-text { flex: 1 1 190px; }
+.aw-note-btn { background: transparent; border: 0; color: var(--aw-accent); font: inherit; min-height: 32px; padding: 0 4px; cursor: pointer; text-decoration: underline; }
 .aw-chips:empty { display: none; }
 .aw-chip { border-radius: 4px; padding: 1px 6px; font-size: var(--aw-small); background: var(--aw-hover); color: var(--aw-secondary); font-variant-numeric: tabular-nums; }
 .aw-chip[data-mode="synthetic"] { background: #fde4c8; color: #8a4a08; }
@@ -256,6 +263,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     '<div class="aw-title-row" data-role="dragHandle"><div><p class="aw-brand-kicker">推荐与内容观察</p><h1 class="aw-title" translate="no">AI Watcher</h1></div>' +
     '<button class="aw-close" data-role="close" type="button" aria-label="收起">×</button></div>' +
     '<div class="aw-chips" data-role="chips"></div>' +
+    '<p class="aw-note" data-role="clientNotice" hidden></p>' +
     '<nav class="aw-tabs" aria-label="观察窗页面" data-role="tabs"></nav>' +
     '<nav class="aw-tabs" aria-label="推荐观察视图" data-role="observationTabs" hidden></nav>' +
     "</div>" +
@@ -536,14 +544,55 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     return ui.status?.paused === true || captureState()?.paused === true;
   }
 
+  // ---- 缺配置提示 ----
+  // 只看状态接口给的凭据状态（missing/locked/configured/disabled），不涉及密钥本身。
+  function credentialState() {
+    const credentials = ui.status?.ai?.credentials;
+    return { model: credentials?.model ?? "unknown", search: credentials?.search ?? "unknown" };
+  }
+  const needsModelKey = () => ["missing", "locked"].includes(credentialState().model);
+
+  function openCredentialSettings() {
+    switchTab("settings");
+    const entry = nodes.apiSlot?.querySelector('[data-role="open-service-settings"]');
+    entry?.focus?.();
+  }
+
+  // 抽屉顶部常驻提示：只在确实缺配置时出现，说明影响了什么、下一步做什么。
+  function renderClientNotice() {
+    const note = nodes.clientNotice;
+    if (!note) return;
+    const { model, search } = credentialState();
+    const text = model === "locked" ? "模型 Key 已保存，但本机密钥不可用，需要重新录入。"
+      : model === "missing" ? "还没配置模型 Key：标注与叙述暂用关键词分析。"
+        : search === "locked" ? "检索 Key 已保存，但本机密钥不可用，需要重新录入。"
+          : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」。"
+            : "";
+    if (!text) {
+      if (!note.hidden) note.replaceChildren();
+      note.hidden = true;
+      delete note.dataset.text;
+      return;
+    }
+    note.hidden = false;
+    if (note.dataset.text === text) return;
+    const button = h("button", "aw-note-btn", "去配置");
+    button.type = "button";
+    button.addEventListener("click", openCredentialSettings);
+    note.replaceChildren(h("span", "aw-note-text", text), button);
+    note.dataset.text = text;
+  }
+
   // ---- ball ----
   function renderBall() {
     const online = ui.online === true;
     const cap = captureState();
     const ball = nodes.ball;
     ball.dataset.offline = online ? "0" : "1";
+    const noKey = needsModelKey();
     const state = ui.online === null ? "connecting" : !online ? "offline"
-      : isPaused() ? "paused" : cap?.loadFailed ? "offline" : "online";
+      : isPaused() ? "paused" : cap?.loadFailed ? "offline" : noKey ? "nokey" : "online";
+    renderClientNotice();
     if (ball.dataset.state !== state) ball.dataset.state = state;
     const stateMark = { connecting: ["…", "连接中"], offline: ["–", online ? "采集异常" : "未连接"], paused: ["Ⅱ", "已暂停"] }[state];
     const visibleCount = Number(cap?.count) || 0;
@@ -562,7 +611,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const sampleCount = ui.profile?.window?.exposure_count ?? (mode === "empty" ? 0 : null);
     const hasVerification = ball.dataset.verify === "1";
     const mainTopic = state === "online" && topic ? " · 主要主题：" + label(topic.t) : "";
-    ball.setAttribute("aria-label", "打开 AI Watcher，" + status + mainTopic + (hasVerification ? "，有内容核验结果" : ""));
+    ball.setAttribute("aria-label", "打开 AI Watcher，" + status + mainTopic + (noKey ? "，未配置模型 Key" : "") + (hasVerification ? "，有内容核验结果" : ""));
     nodes.caption.textContent = (online && mode
       ? status + " · " + (DATA_LABELS[mode] || "来源未知") + " · " + count(sampleCount) + " 次推荐曝光 · 近 " + (win?.days ?? 7) + " 天"
       : status) + mainTopic + (hasVerification ? " · 有核验结果" : "");
@@ -1042,6 +1091,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       ["检索服务", st ? searchStatus : unreachable],
     ]));
     const openSettings = h("button", "aw-btn", "配置服务连接");
+    openSettings.dataset.role = "open-service-settings";
     const settingsStatus = h("p", "aw-status");
     settingsStatus.setAttribute("role", "status");
     openSettings.type = "button";
