@@ -1,0 +1,17 @@
+# AI Watcher 文档索引
+
+| 任务 | 文档 |
+| --- | --- |
+| 安装、配置和使用 | [项目 README](../README.md) |
+| 理解服务分层、存储与课程数据结构 | [架构](ARCHITECTURE.md) |
+| 查接口、字段、凭据或旧客户端兼容 | [接口契约](CONTRACT.md) |
+| 查画像样本、提醒、目标和排序 | [推荐观察](RECOMMENDATION-SPEC.md) |
+| 查事实核验的触发、证据、计票和提醒 | [事实核验](VERIFY-SPEC.md) |
+| 查浏览分析的可见性、事件和两栏依据 | [浏览分析](STREAM-ANALYSIS-SPEC.md) |
+| 查事件补充、专业评价和自动分析 | [专业视角](PERSPECTIVES.md) |
+| 查功能与外发边界、前端规范 | [采集与合规](COMPLIANCE.md)、[前端设计](FRONTEND_DESIGN_SYSTEM.md) |
+| 准备测试环境、写用例、人工验收 | [测试环境](TESTING-QUICKSTART.md)、[测试集设计](TEST-SET-DESIGN.md)、[人工验收](MANUAL-EVALUATION.md) |
+| 回放和评分冻结事实核验数据 | [事实核验 v1 测评](FACT-EVAL-V1.md) |
+| 接手未完成事项或追溯旧设计与验证 | [交接](HANDOVER.md)、[迁移与历史索引](archive/README.md) |
+
+[项目指令](../AGENTS.md)记录已确认的产品边界和开发约束。发现规范与实现不同时，在对应模块说明当前行为、依据与待处理差距。
