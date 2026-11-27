@@ -316,3 +316,54 @@ test("D2 满额时的候选：进 pending_budget（deferred 留痕 + store 待�
   assert.equal(second.last_round.checked, 1);
   assert.ok(store.getVerifications(ID1).some((v) => v.claim.text === "屏幕刷新率最高支持一百二十赫兹"), "待办候选要真的被核，而不是一直挂着");
 });
+
+test("B3 缺主语裸指标/增减片段护栏：未回填具体主体或仅填裸指标名时拦下进 deferred，带具体主体或原句自含主语时放行", async () => {
+  const SEGMENTS = [
+    { t: 56.5, text: "规模以上高技术制造业研发经费八千四百三十点七亿元" },
+    { t: 58.2, text: "增长百分之九点九" },
+    { t: 59.9, text: "投入强度是百分之三点三八" },
+    { t: 62.0, text: "研发经费投入强度是百分之二点八零" },
+    { t: 64.0, text: "比上年增加二千九百六十一点三亿元" },
+  ];
+  const sources = prepareClaimSources({ title: "二〇二五年科技经费公报", desc: "", comments: [], segments: SEGMENTS });
+  const stats = {};
+  const out = validateClaims([
+    { text: "投入强度是百分之三点三八", kind: "number", expression: "assertion", attitude: "endorsed", object_state: "resolved" },
+    { text: "投入强度是百分之三点三八", kind: "number", entity: "投入强度", expression: "assertion", attitude: "endorsed", object_state: "resolved" },
+    { text: "比上年增加二千九百六十一点三亿元", kind: "number", expression: "assertion", attitude: "endorsed", object_state: "resolved" },
+    // 裸重复会走 duplicate，所以正例 1 用同一段落里的独立表述或单独调用验证
+  ], sources, { limit: 8, stats });
+  assert.equal(out.length, 0);
+  // 注：第二条因与第一条 text 相同先命中 duplicate，拆开验证 entity="投入强度" 与无 entity 情况
+  const bareEntityStats = {};
+  const bareEntityOut = validateClaims([
+    { text: "投入强度是百分之三点三八", kind: "number", entity: "投入强度", expression: "assertion", attitude: "endorsed", object_state: "resolved" },
+  ], sources, { limit: 8, stats: bareEntityStats });
+  assert.equal(bareEntityOut.length, 0);
+  assert.deepEqual(bareEntityStats, { subjectless_fragment: 1 });
+  assert.equal(stats.subjectless_fragment, 2);
+
+  // 正例 1/2/3：局部实体回填、句内自含主语、跨行合并摘录均可正常通过
+  const passed = validateClaims([
+    { text: "投入强度是百分之三点三八", kind: "number", entity: "规模以上高技术制造业研发经费", query: "规模以上高技术制造业研发经费 投入强度 3.38%" },
+    { text: "研发经费投入强度是百分之二点八零", kind: "number", query: "研发经费投入强度 2.80%" },
+    { text: "规模以上高技术制造业研发经费八千四百三十点七亿元 增长百分之九点九", kind: "number", query: "规模以上高技术制造业研发经费 8430.7亿元" },
+  ], sources, { limit: 8 });
+  assert.equal(passed.length, 3);
+  assert.equal(passed[0].context.entity, "规模以上高技术制造业研发经费");
+  assert.equal(passed[0].context.entity_source, "local");
+
+  // extractClaims 端到端：被拦下的裸指标片段进入 deferred（ambiguous_entity）并带时间戳
+  const { ai } = routedAI({
+    claims: [
+      { text: "投入强度是百分之三点三八", kind: "number", entity: "投入强度", expression: "assertion", attitude: "endorsed", object_state: "resolved" },
+      { text: "研发经费投入强度是百分之二点八零", kind: "number", query: "研发经费投入强度 2.80%" },
+    ],
+  });
+  const extracted = await ai.extractClaims({ title: "二〇二五年科技经费公报", desc: "", comments: [], segments: SEGMENTS });
+  assert.deepEqual(extracted.claims.map((c) => c.text), ["研发经费投入强度是百分之二点八零"]);
+  assert.equal(extracted.dropped.subjectless_fragment, 1);
+  assert.deepEqual(extracted.deferred.map((d) => [d.quote, d.reason, d.t]), [
+    ["投入强度是百分之三点三八", "ambiguous_entity", 59.9],
+  ]);
+});

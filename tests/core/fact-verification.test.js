@@ -468,3 +468,195 @@ test("XRAAK9M8/C2：模型省略 subject 时分组披露校验仍然生效，反
   assert.equal(stance.prior_stance, "contradict");
 });
 
+test("factExclusion：邻行字幕不触发硬条件门槛，结构化短条件与显式年份仍生效", () => {
+  const claim = {
+    text: "2024 财年营收 609 亿美元", kind: "claim",
+    context: { entity: null, qualifiers: ["所以看新闻特别容易串", "同比涨了 126%"], neighbours: ["所以看新闻特别容易串", "同比涨了 126%"] },
+  };
+  const source = {
+    source_id: "s1", url: "https://www.pingwest.com/w/292630",
+    title: "英伟达2024财年收入达609.22亿美元，增长126%",
+    snippet: "财报显示,2024财年全年营收达609亿美元,增长126%。",
+    site: "pingwest.com", published_at: "2024-02-22",
+  };
+  assert.equal(savedVote(claim, source, { stance: "support", subject: "2024财年" }).result.assessment, "weak_support");
+
+  // 真正的结构化短条件词（不在 neighbours 中）仍被 condition_missing 拦截
+  const strictClaim = { ...claim, context: { entity: null, qualifiers: ["默认模式"], neighbours: ["邻句提示"] } };
+  const excluded = savedVote(strictClaim, source, { stance: "support", subject: "2024财年" });
+  assert.equal(excluded.result.assessment, "undetermined");
+  assert.equal(excluded.result.assessment_sources[0].fact_exclusion, "condition_missing");
+});
+
+test("factExclusion：同阶段修订统计允许反驳，跨阶段发布口径仍记 release_mismatch", () => {
+  const claim = { text: "修订之后 2023 年 GDP 还是 1260582 亿元", kind: "claim" };
+  const revisedSource = {
+    source_id: "s1", url: "http://finance.people.com.cn/n1/2024/1226/c1004-40390144.html",
+    title: "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元--经济·科技--人民网",
+    snippet: "修订后的2023年国内生产总值为1294272亿元,比初步核算数增加33690亿元,增幅为2.7%。",
+    site: "people.com.cn", published_at: "2024-12-26",
+  };
+  assert.equal(savedVote(claim, revisedSource, { stance: "contradict", subject: "GDP", diff: "number" }).result.assessment, "weak_contradict");
+
+  const crossStageClaim = { text: "初步核算 2023 年 GDP 是 1260582 亿元", kind: "claim" };
+  const crossStage = savedVote(crossStageClaim, revisedSource, { stance: "contradict", subject: "GDP", diff: "number" });
+  assert.equal(crossStage.result.assessment, "undetermined");
+  assert.equal(crossStage.result.assessment_sources[0].fact_exclusion, "release_mismatch");
+});
+
+test("4SQDJ3AQ/C1：预测销量引文在有无 subject 时均不得反驳实际销量", () => {
+  const claim = {
+    text: "所以 2024 年全球新能源汽车销量是 1287 万辆", kind: "claim",
+    context: { entity: null, trim: "新能源车那个销量是全球还是国内", qualifiers: ["同比增长 35.5%", "这个说法我不敢接"], neighbours: ["同比增长 35.5%", "这个说法我不敢接"] },
+  };
+  const forecast = {
+    source_id: "s1", url: "https://finance.sina.com.cn/jjxw/2025-01-04/doc-inecuytv3813590.shtml",
+    title: "机构:2024年全球新能源汽车销量将突破1750万辆新能源_新浪财经_新浪网",
+    snippet: "2024年,全球新能源汽车销量将突破1750万辆",
+    site: "sina.com.cn", published_at: "2025-01-04",
+  };
+  for (const stub of [{ stance: "contradict", subject: "全球新能源汽车销量", diff: "number" }, { stance: "contradict", diff: "number" }]) {
+    const { stance, result } = savedVote(claim, forecast, stub);
+    assert.equal(stance.stance, "irrelevant");
+    assert.equal(stance.downgraded, "condition_mismatch");
+    assert.equal(result.assessment, "undetermined");
+    assert.equal(result.auto_open_eligible, false);
+  }
+});
+
+test("官方主站与社区子域分层：部委/计量/开发文档进一档，社区论坛与观点栏锁定三档", () => {
+  assert.equal(factSourceFor(page("www.gov.cn/zhengce/jiedu/tujie/202501/a.htm", "2024年财政收入", "财政部发布数据"), { text: "2024年全国一般公共预算收入" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("hainan.chinatax.gov.cn/xxgk/1.html", "个税标准通知", "个人所得税基本减除费用"), { text: "个税基本减除费用标准" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("developer.android.google.cn/about/versions/15/features", "Android 15 功能", "API 级别 35"), { text: "安卓 15 对应 API 35" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("www.apple.com/cn/iphone-16/specs/", "iPhone 16 技术规格", "屏幕亮度 1000 尼特"), { text: "最大亮度典型值是一千尼特", context: { trim: "iPhone 十六的屏幕亮度" } }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("support.microsoft.com/zh-cn/windows/123", "Windows 11 24H2 更新", "内部版本号 26100"), { text: "Windows 11 24H2 内部版本号是 26100" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("www.nim.ac.cn/node/123", "国际单位制千克的重新定义", "普朗克常数定义千克"), { text: "千克用普朗克常数定义" }, catalog).tier, 1);
+  // 社区讨论子域严格留在三档，不向父域借档
+  assert.equal(factSourceFor(page("discussionschinese.apple.com/thread/1", "iPhone 16 充电讨论", "网友实测"), { text: "iPhone 16 充电功率" }, catalog).tier, 3);
+  assert.equal(factSourceFor(page("quan.ithome.com/0/1/2.htm", "Windows 11 讨论", "用户发帖"), { text: "Windows 11 版本号" }, catalog).tier, 3);
+  // 编辑部子域命中二档
+  assert.equal(factSourceFor(page("m.nbd.com.cn/articles/2025-12-26/1.html", "每日经济新闻报道", "记者采写"), stats, catalog).tier, 2);
+  assert.equal(factSourceFor(page("soft.ithome.com/html/1.htm", "Python 3.14 发布", "正式版特性"), python, catalog).tier, 2);
+});
+
+test("表外地方政务转发中央政策或国家标准归二档并按原机构归组，地方本级口径保持三档", () => {
+  const claim = { text: "百白破疫苗是四剂次", kind: "event" };
+  const noticeA = page("ft.gov.cn/public/118323028/1.html", "国家卫生健康委关于印发国家免疫规划疫苗儿童免疫程序的通知_凤台县人民政府", "现转发国家卫生健康委通知，全国适龄儿童按四剂次接种。");
+  const noticeB = page("other-county.gov.cn/public/2.html", "国家卫生健康委关于印发国家免疫规划疫苗儿童免疫程序的通知_某县人民政府", "现转发国家卫生健康委通知，全国适龄儿童按四剂次接种。");
+  const infoA = factSourceFor(noticeA, claim, catalog);
+  const infoB = factSourceFor(noticeB, claim, catalog);
+  assert.equal(infoA.tier, 2);
+  assert.equal(infoA.group, "国家卫生健康委员会");
+  assert.equal(infoB.group, "国家卫生健康委员会");
+  // 多地政务镜像转发同一部委通知只计 1 票（weak_support 而非 strong_support）
+  assert.equal(assess(claim, [noticeA, noticeB]).assessment, "weak_support");
+
+  const stdNotice = page("cgj.hebi.gov.cn/zfxxgk/1.html", "全文发布｜GB 5749-2022《生活饮用水卫生标准》", "新版强制性国家标准 GB 5749-2022 正式发布。");
+  assert.equal(factSourceFor(stdNotice, { text: "GB 5749-2022 是强制性标准" }, catalog).tier, 2);
+
+  // 地方本级统计（「全省」「本区」）不得用来证伪或证实全国口径
+  const provincial = page("tjj.fj.gov.cn/xxgk/1.html", "福建省统计局：工业企业成本", "2024年，全省规模以上工业企业成本为86.06元。");
+  assert.equal(factSourceFor(provincial, { text: "2024年全国工业企业成本是85.16元" }, catalog).tier, 3);
+});
+
+test("门户站点可识别规范中文新闻电头与权威机构标题前缀，并按原出处归组去重", () => {
+  const claim = { text: "2024年全年全国城镇调查失业率平均值为5.1%", kind: "number" };
+  const byDateline = page("c.m.163.com/news/a/1.html", "全国城镇调查失业率平均值5.1%", "北京商报讯（记者金朝力）1月17日，国家统计局公布数据，2024年全年全国城镇调查失业率平均值为5.1%。");
+  const byHeadline = page("finance.sina.cn/2025-01-17/2.d.htm", "国家统计局：2024年全国城镇调查失业率平均值为5.1%", "1月17日公布的数据显示，全国城镇调查失业率平均值为5.1%。");
+  const datelineInfo = factSourceFor(byDateline, claim, catalog);
+  const headlineInfo = factSourceFor(byHeadline, claim, catalog);
+  assert.equal(datelineInfo.tier, 2);
+  assert.equal(datelineInfo.origin, "北京商报");
+  assert.equal(headlineInfo.tier, 2);
+  assert.equal(headlineInfo.origin, "国家统计局");
+
+  // 多家门户同时采用同一电头只计 1 票
+  const sameDatelineMirror = page("m.sohu.com/a/3.html", "失业率数据公布", "北京商报讯（记者金朝力）2024年全年全国城镇调查失业率平均值为5.1%。");
+  assert.equal(assess(claim, [byDateline, sameDatelineMirror]).assessment, "weak_support");
+
+  // 自媒体营销特征与未署名泛称（"官方："）仍留在三档
+  const weMedia = page("www.sohu.com/a/4.html", "国家卫健委：疫苗免疫程序调整了", "小编现重点强调，点击上方关注我们吧！");
+  assert.equal(factSourceFor(weMedia, claim, catalog).tier, 3);
+  const genericOfficial = page("new.qq.com/rain/a/5.html", "官方：有了新进展", "据多方消息称。");
+  assert.equal(factSourceFor(genericOfficial, claim, catalog).tier, 3);
+});
+
+test("K7Q2M4XZ/C1：完整日历日期支持须在来源文本出现，不得借 published_at 元数据替代", () => {
+  const claim = { text: "Python 3.12.0 的正式版是 2023 年 10 月 2 日发的", kind: "time" };
+  const noDateBody = {
+    source_id: "s1",
+    ...page("www.python.org/downloads/release/python-3120/", "Python Release Python 3.12.0", "This is the stable release of Python 3.12.0."),
+    published_at: "2023-10-02",
+  };
+  const missing = savedVote(claim, noDateBody, { stance: "support", subject: "Python 3.12.0" });
+  assert.equal(missing.result.assessment, "undetermined");
+  assert.equal(missing.result.assessment_sources[0].fact_exclusion, "condition_missing");
+
+  const yearOnlyBody = { ...noDateBody, snippet: "Python 3.12.0 was released in 2023." };
+  const missingDay = savedVote(claim, yearOnlyBody, { stance: "support", subject: "Python 3.12.0" });
+  assert.equal(missingDay.result.assessment, "undetermined");
+  assert.equal(missingDay.result.assessment_sources[0].fact_exclusion, "condition_missing");
+
+  // 正例：英文或中文完整日期出现在正文里则放行
+  const enDated = { ...noDateBody, snippet: "This is the stable release of Python 3.12.0. Released: Oct. 2, 2023." };
+  assert.equal(savedVote(claim, enDated, { stance: "support", subject: "Python 3.12.0" }).result.assessment, "strong_support");
+
+  const cjkClaim = { text: "Python 三点一四 在二〇二五年十月七日发布", kind: "time" };
+  const cjkSource = { source_id: "s1", ...page("docs.python.org/3/whatsnew/3.14.html", "Python 3.14 发布", "Python 3.14 于2025年10月7日正式发布。") };
+  assert.equal(savedVote(cjkClaim, cjkSource, { stance: "support", subject: "Python 3.14" }).result.assessment, "strong_support");
+});
+
+test("H2XB7QK5 / 9A8GU7UC / V7M2XR8K：空格分组整数误支持、均值vs时点冲突、超额完成预算缺证在 AI 校验与核验聚合同步拦截", () => {
+  // 1) H2XB7QK5/C1：9192631710 vs 引文 9 192 631 770（同摘无锚点与有锚点都不得给支持）
+  const siWrongClaim = "一秒定义为铯133原子基态超精细能级跃迁辐射的9192631710个周期";
+  const siSrc = {
+    source_id: "s_si",
+    ...page(
+      "www.nim.ac.cn/node/123",
+      "时间单位“秒”的定义",
+      "The second is defined by taking the fixed numerical value of the caesium frequency to be 9 192 631 770 when expressed in the unit Hz.",
+    ),
+  };
+  const [siChecked] = validateStances([{ source_id: "s_si", stance: "support", quote: "to be 9 192 631 770 when expressed in the unit Hz.", subject: "秒" }], [siSrc], { claimText: siWrongClaim });
+  assert.equal(siChecked.stance, "irrelevant");
+  assert.equal(siChecked.downgraded, "value_mismatch");
+  assert.equal(savedVote({ text: siWrongClaim, kind: "number" }, siSrc, { stance: "support", subject: "秒", quote: siSrc.snippet }).result.assessment, "undetermined");
+
+  // 正例（M9W4JD6P/C1）：9192631770 vs 9 192 631 770 允许支持
+  const siRightClaim = "一秒定义为铯133原子基态超精细能级跃迁辐射的9192631770个周期";
+  const [siRightChecked] = validateStances([{ source_id: "s_si", stance: "support", quote: "to be 9 192 631 770 when expressed in the unit Hz.", subject: "秒" }], [siSrc], { claimText: siRightClaim });
+  assert.equal(siRightChecked.stance, "support");
+
+  // 2) 9A8GU7UC/C1：全年平均 vs 年末时点，哪怕同摘要后续句出现其他指标的“平均值”也应拦截
+  const meanClaim = "全年平均的全国就业人员是73439万人";
+  const employmentSrc = {
+    source_id: "s_emp",
+    ...page(
+      "www.stats.gov.cn/xxgk/1.html",
+      "2024年国民经济运行情况",
+      "2024年末全国就业人员73439万人；全年全国城镇调查失业率平均值为5.1%。",
+    ),
+  };
+  const [empChecked] = validateStances([{ source_id: "s_emp", stance: "support", quote: "2024年末全国就业人员73439万人", subject: "全国就业人员" }], [employmentSrc], { claimText: meanClaim });
+  assert.equal(empChecked.stance, "irrelevant");
+  assert.equal(empChecked.downgraded, "condition_mismatch");
+  assert.equal(savedVote({ text: meanClaim, kind: "number" }, employmentSrc, { stance: "support", subject: "全国就业人员", quote: "2024年末全国就业人员73439万人" }).result.assessment, "undetermined");
+
+  // 3) V7M2XR8K/C1：219702亿元相同但未覆盖“超额完成预算”降为 partial_coverage；引文写“完成年初预算的101.2%”时放行
+  const budgetClaim = "2024年全国一般公共预算收入是219702亿元且超额完成了预算";
+  const budgetActualOnly = {
+    source_id: "s_bud_1",
+    ...page("www.gov.cn/zhengce/1.html", "2024年财政收支情况", "2024年，全国一般公共预算收入219702亿元，比上年增长1.3%。"),
+  };
+  const [budChecked] = validateStances([{ source_id: "s_bud_1", stance: "support", quote: "2024年，全国一般公共预算收入219702亿元，比上年增长1.3%。", subject: "全国一般公共预算收入" }], [budgetActualOnly], { claimText: budgetClaim });
+  assert.equal(budChecked.stance, "irrelevant");
+  assert.equal(budChecked.downgraded, "partial_coverage");
+
+  const budgetWithTarget = {
+    source_id: "s_bud_2",
+    ...page("www.gov.cn/zhengce/2.html", "2024年预算执行报告", "2024年，全国一般公共预算收入219702亿元，完成年初预算的101.2%。"),
+  };
+  const [budRightChecked] = validateStances([{ source_id: "s_bud_2", stance: "support", quote: "2024年，全国一般公共预算收入219702亿元，完成年初预算的101.2%。", subject: "全国一般公共预算收入" }], [budgetWithTarget], { claimText: budgetClaim });
+  assert.equal(budRightChecked.stance, "support");
+});
+

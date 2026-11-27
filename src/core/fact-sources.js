@@ -9,6 +9,7 @@ const CREDIT = /(?:^|[\s（【\[(。；;])(?:本文(?:转载|转自|来源)|稿�
 export function compileFactSources(tiers) {
   const rules = [];
   const publishers = new Map();
+  const agencyPublishers = new Map();
   for (const [tier, entries] of Object.entries(tiers)) {
     for (const entry of entries) {
       if (!/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/.test(entry.host) || !entry.scope || !entry.reason ||
@@ -24,11 +25,16 @@ export function compileFactSources(tiers) {
       };
       rules.push(rule);
       for (const name of entry.aliases ?? []) publishers.set(name.toLowerCase(), entry.publisher);
+      if (Number(tier) === 1 && entry.category !== "vendor" && entry.publisher) {
+        agencyPublishers.set(entry.publisher.toLowerCase(), entry.publisher);
+        for (const name of entry.aliases ?? []) agencyPublishers.set(name.toLowerCase(), entry.publisher);
+      }
     }
   }
   rules.sort((a, b) => b.host.length - a.host.length || Number(Boolean(b.path)) - Number(Boolean(a.path)) || a.tier - b.tier);
   const aliases = [...publishers].sort((a, b) => b[0].length - a[0].length);
-  return { rules: rules.filter((rule) => rule.category !== "agency_fallback"), aliases,
+  const agencyAliases = [...agencyPublishers].sort((a, b) => b[0].length - a[0].length);
+  return { rules: rules.filter((rule) => rule.category !== "agency_fallback"), aliases, agencyAliases,
     fallback: rules.filter((rule) => rule.category === "agency_fallback") };
 }
 
@@ -37,6 +43,26 @@ function creditedPublisher(material, aliases) {
     const credit = material.toLowerCase().slice(match.index + match[0].length).replace(/^[《「『“]/, "");
     const hit = aliases.find(([alias]) => credit.startsWith(alias) && /^(?:$|[\s.,，。！!：:；;）)】\]》」”／/]|\d{1,4}[月日年])/.test(credit.slice(alias.length)));
     if (hit) return hit[1];
+  }
+  return null;
+}
+
+function datelinePublisher(material, aliases) {
+  const text = material.toLowerCase();
+  for (const [alias, name] of aliases) {
+    if (alias.length < 2) continue;
+    let from = 0;
+    while (from < text.length) {
+      const at = text.indexOf(alias, from);
+      if (at < 0) break;
+      from = at + alias.length;
+      const before = at === 0 ? "" : text[at - 1];
+      if (before && !/[\s【\[「『“（(：:，,。；;｜|]/.test(before)) continue;
+      const after = text.slice(at + alias.length, at + alias.length + 24);
+      if (/^(?:[\p{Script=Han}]{0,6}\s*(?:\d{1,2}\s*月\s*\d{1,2}\s*日)?\s*(?:电|讯|消息)|(?:\s*\d{1,2}\s*月\s*\d{1,2}\s*日)?\s*(?:电|讯|消息))(?:$|[\s，,。：:（(\[【])/u.test(after)) {
+        return name;
+      }
+    }
   }
   return null;
 }
@@ -50,12 +76,21 @@ function reportedPublisher(material, aliases) {
   return null;
 }
 
+const NON_EDITORIAL_MARK = /小编|宝妈|点击上方|关注我们|蓝字|网易订阅|搜狐号|百家号/;
+function headlineAgencyPublisher(title, material, agencyAliases) {
+  if (!title || NON_EDITORIAL_MARK.test(material)) return null;
+  const head = title.trim().replace(/^[【\[「『“\s]+/, "").toLowerCase();
+  if (!head) return null;
+  const hit = agencyAliases.find(([alias]) => head.startsWith(alias) && /^\s*[：:]/.test(head.slice(alias.length)));
+  return hit ? hit[1] : null;
+}
+
 const matchedHost = (host, rule) => rule.suffix ? hostMatches(host, rule.host) : host === rule.host;
 const applies = (rule, { path, title, context }) => (!rule.path || rule.path.test(path))
   && (!rule.exclude || !rule.exclude.test(path)) && (!rule.title || rule.title.test(title))
   && (!rule.claim || rule.claim.test(context));
 
-function identifyOrigin(material, catalog, sourceUrl) {
+function identifyOrigin(material, catalog, sourceUrl, title = "") {
   const explicit = creditedPublisher(material, catalog.aliases);
   if (explicit) return explicit;
   for (const [, original] of material.matchAll(/(?:原文链接|原文地址|来源链接)\s*[：:]\s*(https?:\/\/[^\s<>，。；、）)]+)/gi)) {
@@ -66,19 +101,27 @@ function identifyOrigin(material, catalog, sourceUrl) {
     if (rule) return rule.publisher;
     return registrableDomain(originalHost);
   }
-  return reportedPublisher(material, catalog.aliases);
+  const dateline = datelinePublisher(material, catalog.aliases);
+  if (dateline) return dateline;
+  const reported = reportedPublisher(material, catalog.aliases);
+  if (reported) return reported;
+  return headlineAgencyPublisher(title, material, catalog.agencyAliases ?? []);
 }
 
 function sourceInfo(tier, publisher, group, rule, reason, scope, origin) {
   return { tier, publisher, group, rule, reason, scope, ...(origin ? { origin } : {}) };
 }
 
+const LOCAL_SCOPE_MARK = /(?:全省|本省|我省|全市|本市|我市|全区|本区|我区|全县|本县|我县)/u;
+const CENTRAL_ACTION_MARK = /(?:发布|印发|通知|公告|公报|政策|标准|解读|实施|调整|公布|文件|全文)/u;
+const NATIONAL_STANDARD_RE = /\bGB(?:\/T)?\s*\d{3,5}-\d{4}\b/i;
+
 export function factSourceFor(source, claim, catalog) {
   const host = hostOf(source?.url);
   const group = registrableDomain(host);
   const title = String(source?.title ?? "");
   const material = title + " " + String(source?.snippet ?? "");
-  const context = [claim?.text, claim?.context?.entity, ...(claim?.context?.qualifiers ?? [])].filter(Boolean).join(" ");
+  const context = [claim?.text, claim?.context?.entity, claim?.context?.trim, claim?.context?.title, ...(claim?.context?.qualifiers ?? [])].filter(Boolean).join(" ");
   if (!host) return sourceInfo(3, null, "", null, "无有效公开链接", null);
   const u = new URL(source.url);
   const path = u.pathname;
@@ -87,7 +130,7 @@ export function factSourceFor(source, claim, catalog) {
   // 匹配到具体主机时，栏目未命中也不向父域借档。
   const rule = candidates.find((entry) => entry.host === registered[0]?.host);
   const publisher = rule?.publisher ?? registered[0]?.publisher ?? null;
-  const origin = identifyOrigin(material, catalog, source.url);
+  const origin = identifyOrigin(material, catalog, source.url, title);
   const fromOther = origin && origin !== publisher ? origin : null;
   if (rule?.tier === 1 && !fromOther && !USER_AREA.test(path) &&
       (rule.category !== "vendor" || !COMPARATIVE.test(context))) {
@@ -98,11 +141,24 @@ export function factSourceFor(source, claim, catalog) {
     return sourceInfo(2, publisher, origin ?? publisher, rule.id, rule.reason, rule.scope, fromOther);
   }
   const agency = catalog.fallback.find((entry) => matchedHost(host, entry) && host !== entry.host);
-  // 表外机构只给职责与地域经材料显式对应的原始公开记录。
+  // 表外机构只给职责与地域经材料显式对应的原始公开记录；转发中央政策或国家标准归入二档并按原机构归组。
   const namedAgency = title.match(/^([\p{Script=Han}]{2,24}(?:人民法院|公安局|统计局|人民政府|管理局|委员会))[：:（(\s]/u)?.[1];
   if (!registered.length && agency && applies(agency, { path, title, context }) &&
       namedAgency && hasMention(context, namedAgency) && !origin && !USER_AREA.test(path)) {
     return sourceInfo(1, namedAgency, namedAgency, agency.id, agency.reason, agency.scope, null);
+  }
+  if (!registered.length && agency && !USER_AREA.test(path) && !LOCAL_SCOPE_MARK.test(material)) {
+    const agencyList = catalog.agencyAliases ?? [];
+    const originAgency = origin && agencyList.some(([, known]) => known === origin) ? origin : null;
+    const lowered = material.toLowerCase();
+    const mentionedAgency = agencyList.find(([alias]) => lowered.includes(alias))?.[1] ?? null;
+    const stdMatch = material.match(NATIONAL_STANDARD_RE)?.[0]?.toUpperCase().replace(/\s+/g, " ") ?? null;
+    const centralOrigin = originAgency
+      ?? (mentionedAgency && (mentionedAgency === "中国政府网" || CENTRAL_ACTION_MARK.test(material)) ? mentionedAgency : null)
+      ?? (stdMatch && CENTRAL_ACTION_MARK.test(material) ? stdMatch : null);
+    if (centralOrigin) {
+      return sourceInfo(2, namedAgency ?? group, centralOrigin, agency.id, "政府机构渠道转发中央政策或国家标准，按原发布机构归组", "转发的中央政策、部委通知或国家标准", centralOrigin);
+    }
   }
   const reason = rule?.tier === 3 ? rule.reason
     : registered.length ? "页面栏目、出处或断言范围未满足名单规则"

@@ -2,7 +2,9 @@
 // 输入只用已有的打标结果（topics + content_type），不引入新模型。
 import { VERIFY } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
-import { claimValues, hasMention, normaliseText } from "./claim-context.js";
+import {
+  claimValues, forecastOnlyQuote, groupedIntegerMismatch, hasMention, missingExplicitDate, normaliseText, statisticalBasisConflict, targetAttainmentUnbacked,
+} from "./claim-context.js";
 
 // 返回 { status, reason }
 //   eligible        可以核验
@@ -161,7 +163,7 @@ export function hasAssessment(value) {
 
 const isFactEligible = (source) => source.fact_source?.tier === 1 || source.fact_source?.tier === 2;
 const isVote = (source) => source.stance === "support" || source.stance === "contradict";
-const explicitYears = (text) => normaliseText(text).match(/(?<![0-9])(?:19|20)[0-9]{2}(?=年)/g) ?? [];
+const explicitYears = (text) => normaliseText(text).match(/(?<![0-9])(?:19|20)[0-9]{2}(?=\s*年)/g) ?? [];
 // 版本按完整分段比对，例如 3.12、3.12.1 和 3.120 是三个不同版本。
 const VERSION_TOKEN = /(?<![a-z0-9.])(?:v(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)|(\d+(?:\.\d+)+)\s*(?:版本|版|(?:起|开始)?支持|(?:中)?引入|(?:的\s*)?(?:新增功能|发行说明|更新日志|文档)))/gi;
 const NAMED_VERSION = /(?<![a-z0-9_.-])([a-z][a-z0-9_.+#-]{1,39})\s+(?:version\s+|版本\s*)?(v?)(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)/gi;
@@ -216,10 +218,20 @@ function factExclusion(source, claim) {
   if (source.stance === "support" && source.uncovered?.length) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
   // 画面实例身份需要画面或同一视频的明确识别。型号资料页只能证明型号存在。
   if (source.stance === "support" && /^(?:这(?:是|是一台|是一部)|画面中(?:是|的)|该设备)/u.test(normaliseText(claim?.text))) return "instance_unverified";
+  // 预测/展望材料不得证实或反驳已发生事实。
+  if (forecastOnlyQuote(claim?.text, source.quote)) return "condition_mismatch";
+  // 长整数/千分位与空格分组整数不一致、均值vs时点口径冲突、目标达成类说法无佐证，均不得计为有效票。
+  if (groupedIntegerMismatch(claim?.text, source.quote, source.stance, source.subject ?? "")) return "condition_mismatch";
+  if (statisticalBasisConflict(claim?.text, source.quote)) return "condition_mismatch";
+  if (source.stance === "support" && targetAttainmentUnbacked(claim?.text, source.quote)) return "partial_coverage";
   const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");
-  // 统计发布版本或修订批次未对齐时，单一版本的数字不能直接构成反驳。
-  if (source.stance === "contradict" && /(?:初报|初步|初次发布|修订|更正|年鉴|统计公报)/u.test(material) &&
-      /(?:初报|初步|初次发布|修订|更正|年鉴|统计公报)/u.test(normaliseText(claim?.text))) return "release_mismatch";
+  // 统计发布版本或修订批次未对齐时（跨阶段），单一版本的数字不能直接构成反驳；同阶段修订允许反驳。
+  const primaryReleaseStage = (value) => (/修订|更正|最终核实/u.test(value) ? "revised"
+    : /初报|初步|初次发布|快报/u.test(value) ? "preliminary"
+      : /年鉴|统计公报/u.test(value) ? "compendium" : null);
+  const claimStage = primaryReleaseStage(normaliseText(claim?.text));
+  const sourceStage = primaryReleaseStage(material);
+  if (source.stance === "contradict" && claimStage && sourceStage && claimStage !== sourceStage) return "release_mismatch";
   // 统计发布方明确不同时，不能拿另一统计体系的数字直接反驳。
   const departments = (value) => String(value ?? "").match(/(?:行政安全部|统计厅|统计局|民政部|登记厅|人口统计局|内务部|卫生部)/gu) ?? [];
   const claimDepartments = departments(claim?.text);
@@ -244,12 +256,20 @@ function factExclusion(source, claim) {
   const sourceProject = project(material);
   if (source.stance === "contradict" && claimProject && sourceProject && claimProject !== sourceProject) return "condition_mismatch";
   if (source.scope?.components?.region?.some((component) => component.state !== "matched")) return "condition_missing";
-  const qualifiers = [...(claim?.context?.qualifiers ?? []), ...(claim?.plan?.anchors ?? [])
+  const neighbourSet = new Set();
+  for (const line of Array.isArray(claim?.context?.neighbours) ? claim.context.neighbours : []) {
+    if (typeof line !== "string" || !line.trim()) continue;
+    neighbourSet.add(line);
+    neighbourSet.add(line.slice(0, 40));
+  }
+  const explicitQualifiers = (claim?.context?.qualifiers ?? []).filter((q) => typeof q === "string" && q.trim() && !neighbourSet.has(q));
+  const qualifiers = [...explicitQualifiers, ...(claim?.plan?.anchors ?? [])
     .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.quote)];
   const yearText = [claim?.text, ...qualifiers].filter(Boolean).join(" ");
   const years = new Set([...explicitYears(yearText), ...qualifiers.filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
-  const conditions = qualifiers.filter((q) => /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
+  const conditions = qualifiers.filter((q) => q.length <= 12 && /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
   if ([...years].some((year) => !hasMention(material, year))) return explicitYears(material).length ? "condition_mismatch" : "condition_missing";
+  if (source.stance === "support" && missingExplicitDate(claim?.text, material)) return "condition_missing";
   const versionMismatch = versionExclusion(yearText, source);
   if (versionMismatch) return versionMismatch;
   if (conditions.some((condition) => !hasMention(material, condition))) return "condition_missing";

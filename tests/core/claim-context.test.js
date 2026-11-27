@@ -13,6 +13,11 @@ import {
   scopeMatch,
   siblingMentions,
   clauseGaps,
+  bindStatistic,
+  forecastOnlyQuote,
+  groupedIntegerMismatch,
+  statisticalBasisConflict,
+  targetAttainmentUnbacked,
 } from "../../src/core/claim-context.js";
 
 // 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4）。
@@ -210,5 +215,235 @@ test("bindQuote：分句绑定不采信标题里的动作与年份，也不把�
     bindQuote({ quote: landingQuote, subject: "阿波罗11号", anchors, claimText: landingClaim, title: "阿波罗11号登月始末", stance: "support" }),
     { ok: true, reason: null },
   );
+});
+
+test("bindStatistic：达到按精确点值核对、破折号不误判区间、词典外指标反驳可绑定冲突数", () => {
+  const gdpClaim = "所以 2024 年国内生产总值是 1349084 亿元按不变价同比增长 5.0%";
+  const gdpQuote = "中国国家统计局1月17日发布数据,初步核算2024年中国国内生产总值(GDP)达到1349084亿元,按不变价格计算,比上年增长5%。";
+  assert.deepEqual(
+    bindStatistic({ text: gdpQuote, claimText: gdpClaim, evidence: gdpQuote, subject: "2024年中国国内生产总值(GDP)", stance: "support" }),
+    { ok: true },
+  );
+
+  // 破折号不误判区间，词典外指标高程及真范围 10—20 仍正确区分
+  const peakClaim = "所以珠峰的现行高程是 8844.43 米";
+  const peakQuote = "2020年12月8日,共同宣布珠穆朗玛峰最新高程——8848.86米。";
+  assert.deepEqual(
+    bindStatistic({ text: peakQuote, claimText: peakClaim, evidence: peakQuote, subject: "珠穆朗玛峰", stance: "contradict", diff: "number" }),
+    { ok: true },
+  );
+  assert.deepEqual(
+    bindStatistic({ text: "珠峰高程为10—20米", claimText: "珠峰高程是15米", evidence: "珠峰高程为10—20米", subject: "珠峰", stance: "contradict", diff: "number" }),
+    { ok: false, reason: "scope_unknown" },
+  );
+});
+
+test("forecastOnlyQuote：预测/展望引文不得证实或反驳已发生事实，混合实绩或预测断言不误杀", () => {
+  const pastClaim = "所以 2024 年全球新能源汽车销量是 1287 万辆";
+  const forecastQuote = "2024年,全球新能源汽车销量将突破1750万辆";
+  assert.equal(forecastOnlyQuote(pastClaim, forecastQuote), true);
+  for (const stance of ["support", "contradict"]) {
+    assert.deepEqual(
+      bindQuote({ quote: forecastQuote, subject: "全球新能源汽车销量", claimText: pastClaim, stance, diff: stance === "contradict" ? "number" : null }),
+      { ok: false, reason: "condition_mismatch" },
+      stance,
+    );
+  }
+  // 断言本身为预测或来源含实际数据时不误杀
+  assert.equal(forecastOnlyQuote("2025年全球新能源汽车销量预计达到2100万辆", "GGII预计2025年全球新能源汽车销量有望突破2100万辆"), false);
+  assert.equal(forecastOnlyQuote(pastClaim, "2024年全球新能源汽车销量为1750万辆；预计2025年将突破2100万辆。"), false);
+});
+
+test("bindQuote：口播中文数字与反驳场景下的标题/同句主体补全（含单位与竞品护栏）", () => {
+  // 标题补主体 + 中文口播数字支持（PNU2VMAJ/C1）
+  assert.deepEqual(
+    bindQuote({
+      quote: "1000 尼特最大亮度 (典型);1600 尼特峰值亮度 (HDR)",
+      subject: "iPhone 16",
+      claimText: "iPhone 十六 的最大亮度典型值是一千尼特",
+      title: "iPhone 16 - 技术规格 - 官方 Apple 支持 (中国)",
+      stance: "support",
+    }),
+    { ok: true, reason: null, basis: "title" },
+  );
+  // 标题补主体 + 反驳同单位不同数值（VK8WQD3L/C1）
+  assert.deepEqual(
+    bindQuote({
+      quote: "6.9英寸OLED自适应刷新率屏幕支持1-120Hz LTPO",
+      subject: "华为Mate 70 Pro",
+      claimText: "Mate 70 Pro 的屏幕是 6.7 英寸",
+      title: "华为Mate 70 Pro风信紫开售",
+      stance: "contradict",
+      diff: "number",
+    }),
+    { ok: true, reason: null, basis: "title" },
+  );
+  // 异单位不得借标题反驳（支持 66W 快充不能反驳电池容量 10100mAh）
+  assert.deepEqual(
+    bindQuote({
+      quote: "支持66W有线快充",
+      subject: "荣耀WIN2",
+      claimText: "荣耀WIN2的电池容量是10100mAh",
+      title: "荣耀WIN2上手评测",
+      stance: "contradict",
+      diff: "number",
+    }),
+    { ok: false, reason: "quote_subject_mismatch" },
+  );
+  // 标题 GDP 同义词 + 口播百分数反驳（7776HXH8/C1）
+  assert.deepEqual(
+    bindQuote({
+      quote: "分季度看,一季度同比增长5.3%,二季度增长4.7%,三季度增长4.6%,四季度增长5.4%",
+      subject: "国内生产总值",
+      claimText: "国内生产总值一季度同比增长百分之五点三二季度增长百分之五点四",
+      title: "2024年GDP数据公布！",
+      stance: "contradict",
+      diff: "number",
+    }),
+    { ok: true, reason: null, basis: "title" },
+  );
+  // 同句号句补主体（HS6J7LMD/C1）：同句含目标型号且无竞品时放行；同句含竞品型号 Pro Max 时拒掉
+  const cleanSnippet = "iPhone 16 Pro Max续航可达33小时。与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时";
+  assert.deepEqual(
+    bindQuote({
+      quote: "它可以播放视频最长可达27小时",
+      subject: "iPhone 16 Pro",
+      claimText: "iPhone十六Pro的视频播放最长可达二百七十小时",
+      title: "iPhone 16 Pro Max续航逆天",
+      materials: [cleanSnippet],
+      stance: "contradict",
+      diff: "number",
+    }),
+    { ok: true, reason: null, basis: "clause" },
+  );
+  const mixedSnippet = "iPhone 16 Pro Max与iPhone 16 Pro对比中,它可以播放视频最长可达27小时";
+  assert.deepEqual(
+    bindQuote({
+      quote: "它可以播放视频最长可达27小时",
+      subject: "iPhone 16 Pro",
+      claimText: "iPhone十六Pro的视频播放最长可达二百七十小时",
+      title: "对比评测",
+      materials: [mixedSnippet],
+      stance: "contradict",
+      diff: "number",
+    }),
+    { ok: false, reason: "quote_subject_mismatch" },
+  );
+});
+
+test("groupedIntegerMismatch / bindQuote：空格或千分位分组长整数不得与错位整数互相支持（H2XB7QK5 vs M9W4JD6P）", () => {
+  assert.equal(
+    groupedIntegerMismatch(
+      "一秒定义为铯一百三十三原子跃迁所对应辐射的9192631710个周期的持续时间",
+      "The second is defined by taking the fixed numerical value to be 9 192 631 770 when expressed in Hz.",
+      "support",
+    ),
+    true,
+  );
+  assert.equal(
+    groupedIntegerMismatch(
+      "一秒定义为铯一百三十三原子跃迁所对应辐射的9192631770个周期的持续时间",
+      "The second is defined by taking the fixed numerical value to be 9 192 631 770 when expressed in Hz.",
+      "support",
+    ),
+    false,
+  );
+  // 同源千分位形式应视为同值，不同整数则拒判支持；标准编号（如 GB 50016）不受影响
+  assert.equal(groupedIntegerMismatch("年度核定额度 1,200 元", "年度核定额度为1200元", "support"), false);
+  assert.equal(groupedIntegerMismatch("年度核定额度 1,200 元", "年度核定额度为1,500元", "support"), true);
+  assert.equal(groupedIntegerMismatch("GB 50016 为现行标准", "该国家标准为现行强制性条文", "support"), false);
+
+  assert.deepEqual(
+    bindQuote({
+      quote: "铯-133 原子跃迁的 9 192 631 770 Hz",
+      subject: "铯-133",
+      claimText: "一秒定义为铯-133原子跃迁的9192631710个周期",
+      stance: "support",
+    }),
+    { ok: false, reason: "value_mismatch" },
+  );
+  assert.deepEqual(
+    bindQuote({
+      quote: "铯-133 原子跃迁的 9 192 631 770 Hz",
+      subject: "铯-133",
+      claimText: "一秒定义为铯-133原子跃迁的9192631770个周期",
+      stance: "support",
+    }),
+    { ok: true, reason: null },
+  );
+  assert.deepEqual(
+    bindQuote({
+      quote: "9 192 631 770 Hz",
+      subject: "铯-133",
+      title: "铯-133 原子频率标准",
+      claimText: "一秒定义为铯-133原子跃迁的9192631770个周期",
+      stance: "support",
+    }),
+    { ok: true, reason: null, basis: "title" },
+  );
+});
+
+test("statisticalBasisConflict：均值与时点口径互斥不得计票，同口径正例放行（9A8GU7UC vs 4CRAACYN / GUHC3HJU）", () => {
+  assert.equal(
+    statisticalBasisConflict(
+      "全年平均的全国就业人员是七万三千四百三十九万人",
+      "2024年末全国就业人员73439万人",
+    ),
+    true,
+  );
+  assert.equal(
+    statisticalBasisConflict(
+      "2024年末全国就业人员73439万人",
+      "2024年全年平均就业人员73439万人",
+    ),
+    true,
+  );
+  assert.equal(
+    statisticalBasisConflict(
+      "2024年全年全国城镇调查失业率平均值为5.1%",
+      "2024年全年全国城镇调查失业率平均值为5.1%",
+    ),
+    false,
+  );
+  assert.equal(
+    statisticalBasisConflict(
+      "全国达标判定用的是PM2.5年均浓度限值是不超过三十五微克每立方米",
+      "PM2.5年均浓度限值为35微克/立方米",
+    ),
+    false,
+  );
+});
+
+test("targetAttainmentUnbacked / bindQuote：目标达成复合句缺预算/目标完成佐证时记 partial（V7M2XR8K vs 正例）", () => {
+  assert.equal(
+    targetAttainmentUnbacked(
+      "所以 2024 年全国一般公共预算收入是 219702 亿元不但没差还超额完成了预算",
+      "2024年,全国一般公共预算收入219702亿元,比上年增长1.3%。",
+    ),
+    true,
+  );
+  assert.equal(
+    targetAttainmentUnbacked(
+      "2024 年全国一般公共预算收入超额完成了预算",
+      "2024年全国一般公共预算收入219702亿元，完成年初预算的101.2%。",
+    ),
+    false,
+  );
+  // 「达标判定」属于标准阈值命名，不得误伤（GUHC3HJU）
+  assert.equal(
+    targetAttainmentUnbacked(
+      "全国这个达标判定用的是 PM2.5 年均浓度限值是不超过三十五微克每立方米",
+      "PM2.5年均浓度限值为35微克/立方米",
+    ),
+    false,
+  );
+  const partialRes = bindQuote({
+    quote: "2024年,全国一般公共预算收入219702亿元,比上年增长1.3%。",
+    subject: "一般公共预算收入",
+    claimText: "所以 2024 年全国一般公共预算收入是 219702 亿元不但没差还超额完成了预算",
+    stance: "support",
+  });
+  assert.equal(partialRes.ok, true);
+  assert.equal(partialRes.partial, true);
 });
 

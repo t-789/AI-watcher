@@ -5,7 +5,7 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, clauseGaps, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion,
+  bindQuote, blockingConditionMissing, clauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
@@ -160,16 +160,20 @@ const OBJECT_STATES = new Set(["resolved", "ambiguous", "missing"]);
 const enumOf = (set, value) => (typeof value === "string" && set.has(value.trim()) ? value.trim() : null);
 // 泛指对象（这款/那个/它/该设备…）：即使模型自称 object_state=resolved，也不能当成已解析的对象。
 const GENERIC_OBJECT_RE = /^(这|那|它|该|此|其|本)(款|个|台|代|些|类|种)?(设备|机型|手机|产品|机器|电脑|电视|平板|款|代|东西)?$/;
+// 裸统计/比率指标名本身不是归属对象（如把「投入强度」「增速」填进 entity，仍无法区分全口径还是子口径）。
+const BARE_METRIC_ENTITY_RE = /^(?:投入强度|研发强度|强度|增速|增幅|降幅|涨幅|跌幅|占比|比重|比例|份额|比率|渗透率|增长率|下降率|完成率|达标率|合格率)$/;
+// 缺主语的裸指标/相对变化片段：句首直接是抽象比率指标或无主语增减谓词，脱离前文主体时不得直接送核验。
+const SUBJECTLESS_FRAGMENT_RE = /^(?:(?:其|该)?(?:投入强度|研发强度|强度|增速|增幅|降幅|涨幅|跌幅|占比|比重|比例|份额|比率|渗透率|增长率|下降率|完成率|达标率|合格率|同比|环比)(?:为|是|达|达到|约|约为|约占|占|在|超过|低于|高于|提高|提升|下降|增长|增加|减少)|(?:比上年|较上年|同比|环比|较去年|比去年)?(?:增长|增加|下降|减少|提高|提升|扩大|缩小|上升|回落|持平)(?:了|约|达|到|至)?[\d零〇一二两三四五六七八九十百千万亿点%％个])/;
 const MAX_CLAIM_CHARS = 120;
 const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价值
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
 // v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
-const CLAIM_PROMPT_VERSION = "v9"; // 相邻重看字幕去重规则更新，淘汰重复输入抽取缓存
+const CLAIM_PROMPT_VERSION = "v10"; // 缺主语裸指标/增减片段护栏与跨行主语补全提示，淘汰旧抽取缓存
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // 抽取与规划各自维护版本；共享输入校验变化时同步失效。
-const PLAN_PROMPT_VERSION = "v6"; // 与抽取层同步更新相邻字幕去重
+const PLAN_PROMPT_VERSION = "v7"; // 同步更新缺主语裸指标/增减片段规划提示与校验
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -188,6 +192,7 @@ const CLAIM_SYSTEM_PROMPT = [
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上「可核对」的都列出来，最多 8 条（服务端还会再筛掉不重要的，宁可多列）；没有可核验的陈述就输出 {\"claims\":[]}。",
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
+  "主语在前文省略的指标或增减短句（如「投入强度是…」「增速是…」「比上年增加…」「占比为…」），优先连同前文主语跨行摘录为完整片段；若只摘该句，entity 必须逐字回填前文最近的具体主体，不得只填「投入强度」「增速」等裸指标名，也不要拿标题里的更大范围口径顶替局部主体；前文找不到主体时标 object_state=missing。",
   '三个语用字段必须如实标注：expression 是这句话在干什么（assertion 陈述、question 提问、speculation 猜测或假设、reported 转述别人的说法）；attitude 是作者的态度（endorsed 认可、rejected 引用后否定或纠正、unknown 看不出）；object_state 是对象是否已解析（resolved 明确、ambiguous 有指代但不清楚、missing 没提对象）。问句、猜测、以及作者引用后否定的说法都不算作者主张：「有人说X，实际是Y」里的 X 标 attitude=rejected，Y 另抽一条。',
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节（谁坐在哪、穿什么）、没有公开记录的私人对话。这类问题搜不到答案，只会白白消耗检索额度。",
@@ -214,6 +219,7 @@ const PLAN_SYSTEM_PROMPT = [
   "query 用于检索：保留对象、年份、型号和适用条件，中性表述，不超过 30 字，不要写网址、不要带引号或搜索语法。",
   "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
   "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
+  "主语在前文省略的指标或增减短句（如「投入强度是…」「增速是…」「比上年增加…」「占比为…」），优先连同前文主语跨行摘录，或在 anchors 中逐字标出前文最近的具体对象（kind=entity）；不要只把「投入强度」「增速」等裸指标名当对象，无法确定归属对象时放进 deferred（reason=ambiguous_entity）。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节、没有公开记录的私人对话。说不出「哪类公开资料能核对它」就不要抽。",
   '每条同时标注语用：expression（assertion 陈述 / question 提问 / speculation 猜测假设 / reported 转述）、attitude（endorsed 认可 / rejected 引用后否定或纠正 / unknown 看不出）、object_state（resolved 明确 / ambiguous 有指代但不清楚 / missing 没提对象）。问句与猜测不建查询，放进 deferred（reason=not_assertion）。「有人说X，实际是Y」：X 标 attitude=rejected，核实的是 Y。',
   "query 只放核对这条事实必需的关键词；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
@@ -240,7 +246,8 @@ const REFINE_SYSTEM_PROMPT = [
 // v8（2026-11-18）：对象身份落到引文位置 + 多对象整段不采信 + 条件明确冲突不计票
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
 // v22：校验语义增加三类分句绑定（事件日期、增长比较基期、分组披露），旧立场缓存不再复用。
-const STANCE_PROMPT_VERSION = "v22"; // 同口径、发布版本、测试项目、实例指代边界与分句绑定
+// v24：空格/千分位长整数校验、均值vs时点口径冲突、目标达成评估缺证降级，旧立场缓存不再复用。
+const STANCE_PROMPT_VERSION = "v24"; // 同口径、发布版本、测试项目、实例指代、分句绑定与预测护栏
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -1123,6 +1130,12 @@ export function validateClaims(rawClaims, sources, options = {}) {
       continue;
     }
     if (PRONOUN_RE.test(text) && !entity) { drop("pronoun_unresolved"); note({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" }); continue; }
+    const hasConcreteEntity = Boolean(entity) && !BARE_METRIC_ENTITY_RE.test(normaliseSpace(entity));
+    if (source === "transcript" && SUBJECTLESS_FRAGMENT_RE.test(text) && !hasConcreteEntity) {
+      drop("subjectless_fragment");
+      note({ quote: text, reason: "ambiguous_entity", missing: "原句缺少指标归属对象，需结合前文确定主体" });
+      continue;
+    }
     // 能不能核对不再由"有没有数字/对象在不在标题"决定（那会丢掉无数字的机制、事件与否定陈述）：
     // 只排除公开资料无从核对的私人陈述，其余交给选择阶段排序（PLAN-VERIFY-IMPROVEMENTS §7）。
     // 断言本身出自标题/简介时不算——它讲的就是这条内容的公开主体。
@@ -1401,6 +1414,30 @@ export function validateStances(rawStances, sources, options = {}) {
           ...(clauses.gap ? { gap: clauses.gap } : {}),
           ...(clauses.uncovered.length ? { uncovered: clauses.uncovered } : {}),
           ...scopeField,
+        };
+      }
+      if (forecastOnlyQuote(claimText, quote)) {
+        return {
+          ...none, subject: null, downgraded: "condition_mismatch", prior_stance: stance, relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+        };
+      }
+      if (groupedIntegerMismatch(claimText, quote, stance)) {
+        return {
+          ...none, subject: null, downgraded: "value_mismatch", prior_stance: stance, relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+        };
+      }
+      if (statisticalBasisConflict(claimText, quote)) {
+        return {
+          ...none, subject: null, downgraded: "condition_mismatch", prior_stance: stance, relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+        };
+      }
+      if (stance === "support" && targetAttainmentUnbacked(claimText, quote)) {
+        return {
+          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
     }

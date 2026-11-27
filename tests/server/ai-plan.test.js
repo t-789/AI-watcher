@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createAI, planCacheKey, prepareClaimSources } from "../../src/server/ai.js";
+import { createAI, planCacheKey, prepareClaimSources, validatePlanClaims } from "../../src/server/ai.js";
 import { tempDir, cleanup } from "./_helpers.mjs";
 
 const ok = (payload) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }) });
@@ -115,4 +115,41 @@ test("refineSearchPlan：请求失败如实降级，不冒充模型选择停止"
   assert.equal(out.degraded, true);
   assert.equal(out.action, "stop");
   assert.equal(ai.cacheSize(), 0);
+});
+
+test("validatePlanClaims：缺主语裸指标片段无有效实体锚点进 deferred，带具体局部实体锚点放行", () => {
+  const sources = prepareClaimSources({
+    title: "二〇二五年科技经费公报",
+    desc: "",
+    comments: [],
+    segments: [
+      { t: 56.5, text: "规模以上高技术制造业研发经费八千四百三十点七亿元" },
+      { t: 59.9, text: "投入强度是百分之三点三八" },
+    ],
+  });
+  const bareOnly = validatePlanClaims([
+    {
+      text: "投入强度是百分之三点三八",
+      kind: "number",
+      question: "投入强度是多少",
+      query: "投入强度 3.38%",
+      anchors: [{ quote: "投入强度", kind: "entity" }],
+    },
+  ], sources, []);
+  assert.equal(bareOnly.claims.length, 0);
+  assert.equal(bareOnly.dropped.subjectless_fragment, 1);
+  assert.ok(bareOnly.deferred.some((d) => d.quote === "投入强度是百分之三点三八" && d.reason === "ambiguous_entity"));
+
+  const resolved = validatePlanClaims([
+    {
+      text: "投入强度是百分之三点三八",
+      kind: "number",
+      question: "规模以上高技术制造业研发经费投入强度是多少",
+      query: "规模以上高技术制造业研发经费 投入强度 3.38%",
+      anchors: [{ quote: "规模以上高技术制造业研发经费", kind: "entity" }],
+    },
+  ], sources, []);
+  assert.equal(resolved.claims.length, 1);
+  assert.equal(resolved.claims[0].context.entity, "规模以上高技术制造业研发经费");
+  assert.equal(resolved.claims[0].context.entity_source, "local");
 });
