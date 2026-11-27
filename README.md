@@ -23,6 +23,28 @@ npm run prepare-extension
 
 没有模型 Key 时仍可采集，推荐观察暂用本地规则。浏览记录存于本机。启用模型与检索后的外发范围见[采集与合规](docs/COMPLIANCE.md)。
 
+### 检索额度与排查
+
+在线检索使用博查，`SEARCH_PROVIDER=auto|bocha|none`（默认 `auto`）；`none` 停用检索，另两项均只使用博查。Key 仍在扩展「服务连接」中录入。
+
+每日检索额度是本地成本闸门，默认 **1000 次/天**，按 **UTC 日期**记账，并非博查账号的额度限制。只对实际外部请求记账，命中缓存不增加次数。达到上限后返回 `budget_exhausted`，事实核验记录为 `search_unavailable`，表示检索未完成。供应商余额不足的 `quota_exhausted` 是另一种原因。
+
+- 查看运行服务的实际用量与上限：`GET /api/status` 的 `search.budget`。
+- 离线只读查看：`node tools/search-budget.mjs <data-dir>`，目录应与目标服务一致。工具从缓存记账行统计；若服务设置过额度覆盖，运行工具时也要传入相同的环境变量，才能显示相同上限。
+- 启动服务前用 `SEARCH_DAILY_BUDGET=<非负整数>` 覆盖默认值；`0` 表示不限额但仍记账，留空、负数或非法值使用默认值。修改后重启自己启动的服务。该变量只控制检索额度，不提供 Key。
+
+例如研发或评测时取消本地额度上限，在终端设置后再执行原来的隔离服务启动命令：
+
+```bash
+export SEARCH_DAILY_BUDGET=0
+```
+
+```powershell
+$env:SEARCH_DAILY_BUDGET = '0'
+```
+
+不限额后仍会产生实际 API 费用。旧估算约 ¥0.036/次、1000 次约 ¥36，仅作历史成本参考，实际以账号套餐及账单为准。
+
 ## 演示与测试
 
 `npm run demo` 加载固定合成数据到 `data-demo/`，界面标出演示来源。该命令使用 3789，请先自行结束占用该端口的真实服务。开发验收使用[测试环境](docs/TESTING-QUICKSTART.md)的独立端口、数据和浏览器资料。

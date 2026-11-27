@@ -4,7 +4,7 @@
 
 ## HTTP 约定
 
-主服务绑定本机回环地址。普通 API 返回 JSON，错误采用 `{ok:false,error:{code,message}}`。导出响应为文本 JSONL。主路由处理普通 OPTIONS，凭据路由独立检查扩展来源并限制请求头。正式入口见[主路由](../src/server/app.js)、[服务组装](../src/server/main.js)及[浏览分析路由](../src/server/stream-analysis/index.js)。
+主服务绑定本机回环地址。普通 API 返回 JSON，错误采用 `{ok:false,error:{code,message}}`。导出响应为文本 JSONL，`GET /api/diagnostics` 返回 `text/markdown`。主路由处理普通 OPTIONS，凭据路由独立检查扩展来源并限制请求头。正式入口见[主路由](../src/server/app.js)、[服务组装](../src/server/main.js)及[浏览分析路由](../src/server/stream-analysis/index.js)。
 
 ## 记录与采集
 
@@ -68,6 +68,21 @@ transcript: {
 响应在带 `transcript` 时多一个 `transcript: { stored, segments, watched_s }`；不带时响应形状与之前完全一致。
 
 服务端：句子按 `(content_id, t_ms)` 去重（同句再报只延长 `t_end`，`text` 以最新为准），每条内容最多存 2000 句，超出的新句丢弃；区间与库里已有的取**并集**（相邻 ≤1.5s 合并，最多 200 段），并按时长截断；非法条目丢弃、不修补。
+
+### 原始字幕、相邻去重与核验进度
+
+存储层按时间戳去重，与核验输入的相邻同文合并是两层机制。[`mergeSubtitleSamples`](../src/core/transcript-window.js)按媒体时间排序，仅合并**文本相同且起点距代表段 ≤3 媒体秒**的采样；中间夹有别的字幕不影响合并，距代表段超过 3 秒的重复台词保留，不做全文去重。模型准备层先规范化空白，再按同一规则合并；原始数据库不删除、不迁移。
+
+`GET /api/verify` 和 `peek=1` 的 `transcript` 块均包含：
+
+| 字段 | 含义 |
+| --- | --- |
+| `segments` / `chars` | 原始已接收句数与字数 |
+| `deduplicated_segments` / `deduplicated_chars` | 相邻同文合并后的句数与字数 |
+| `duplicate_chars` | 原始字数减去相邻去重字数 |
+| `subtitle_seen` | 已存观看覆盖是否记录见过字幕 |
+
+`peek.pending_chars` 表示下一批新字幕字数，`pending_total_chars` 表示全部尚未确认的原始字幕字数（含本批）；窗口与进度按原始段键计算，不能用去重字数减去已处理字数推算剩余进度。代表段实际被模型准备层接受后，其合并采样的原始键也计入 `accepted_keys`；编排层只确认实际送出的新键。未送出的字幕继续待处理，具体轮次字段见[核验轮次与进度](#核验轮次与进度)。
 
 ### 字幕存储
 `transcript_segments(content_id, t_ms, t_end_ms, text, observed_at, origin)`，主键 `(content_id, t_ms)`；`watch_coverage(content_id, intervals JSON, duration_s, subtitle_seen, updated_at)`。`/api/reset` 一并清空；`/api/export` 多两种行 `type:"transcript"` / `type:"coverage"`（`--replay` 加载器能读回）。
@@ -232,7 +247,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 - 上限：`processed_keys` ≤ **4000**（并集保序，超限保留末尾）、`pending` ≤ **20**（同 `key` 覆盖内容、保留首次位置）。4000 是硬要求不是估值：每条内容最多保留 2000 段字幕（`store.js:285`），确认集合必须大于字幕存量，否则长期使用会确定性遗忘已确认字幕（F09，`store.js:8-11`）。`pending` 的 7 天追溯期由编排层执行（`verifier.js:92`），不在存储层。
 - `/api/export` 新增行 `{type:"verify_progress", content_id, processed_keys, pending, policy_version, updated_at}`（`store.js:496`）；`/api/reset` 一并清空；`--replay` 分出 `verifyProgress` 桶并回灌（`src/server/main.js:297` 建桶、`323` 入桶、`335` 回灌）。
 - **兼容规则**：旧版本确认的进度不继承。`verifier.processedKeysFor` 只接受 `policy_version === VERIFY.inputPolicyVersion` 的进度记录，以及 `input_policy_version` 相同的轮次（`verifier.js:123-132`）；旧轮次数据保留可查，但那份字幕会重新变成待处理。这是「进度待重核」的实现方式，**没有**单独的「待重核」状态字段。
-- **去重等价键**（F07，`ai.js:681-690`、`710`）：`prepareClaimSources` 去掉 1 秒内同文本重复帧时记录「原始键 → 代表帧键」映射；代表帧被接受时，重复帧的原始键也计入 `accepted_keys`（等价处理），不会永久留在待处理集合里。被去重的新帧会把 `is_new` 让给代表帧。
+- **去重等价键**：`prepareClaimSources` 按[相邻去重规则](#原始字幕相邻去重与核验进度)合并起点距代表段 ≤3 媒体秒的同文采样，记录「原始键 → 代表段键」映射；代表段被接受时，重复采样的原始键也计入 `accepted_keys`（等价处理），不会永久留在待处理集合里。被去重的新采样会把 `is_new` 让给代表段。
 
 结论、反馈使用 `verifications`、`verify_feedback` 表，导出类型为 `verification`、`verify_feedback`。来源卡可含 `subject`、`scope`、`gap`、`downgraded` 及逐字引文。正文引文可带段落定位，旧行缺省可读。旧版逐字段定义见[接口历史](archive/README.md)。
 
@@ -251,7 +266,58 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 ## 专业视角
 
-GET `/api/perspectives` 只读轮次与缓存。POST 同路径发起手动分析，可按 `event_id`、所选角色或消费者定位任务；兼容 `claim_id` 只用于附加观点选择。POST 子路径 `/auto`、`/settings`、`/cancel`、`/feedback` 分别处理自动运行、开关、取消和反馈。自动请求提供 `foreground`、`watched_s`，有效播放范围仍由服务端校验。快照包含事件资料、当前专业卡、状态、可用线索及适用时的上一份结果。缓存、触发与来源规则见[专业视角](PERSPECTIVES.md)。
+策略版本由 [`POLICY_VERSION`](../src/features/perspectives/config.js)标识，当前为 `perspectives-2026-11-19.3-auto`。缓存、自动门槛、来源和取消规则见[专业视角](PERSPECTIVES.md)。以下是当前接口，旧 `claim_id` 仅用于附加观点选择，事件资料不以作者认同为前提。
+
+### 请求与错误
+
+除 `/settings` 外，下列请求均用 `content_id` 或 `url` 定位已采集内容，二者同时传入时 `content_id` 优先；缺少有效定位返回 400，内容未入库返回 404 `NOT_FOUND`。模块停用时统一返回 `{ok:true,enabled:false}`。
+
+| 方法和路径 | 请求 | 行为与响应 |
+| --- | --- | --- |
+| GET `/api/perspectives` | 查询参数 `content_id` 或 `url` | 严格只读，不抽取、不检索。无轮次时 `status:"idle"`；返回 `roles`、`recommended_role`、`fallback`、`auto_enabled`、`paused` 及可用轮次 |
+| POST `/api/perspectives` | `{content_id\|url, scope?:"core"\|"experts", run_id?, role_ids?, event_id?, claim_id?, with_expert?, force?, consumer_id?}` | 默认 `core`，立即返回快照。`with_expert:true` 在核心完成且资料足够时衔接一张专业卡。`experts` 需有效核心 `run_id`，只评价该轮事件资料，不重新搜索 |
+| POST `/api/perspectives/auto` | `{content_id\|url, foreground, watched_s, role_id?, consumer_id?}` | 独立自动门控。观看秒数取前端值与已入库区间并集秒数的较小值；返回快照及 `automatic:{state,scheduled,remaining,next_at,watched_s,chars}`。关闭自动时返回当前快照与 `auto_enabled:false` |
+| POST `/api/perspectives/settings` | `{auto_enabled:boolean}` | 保存到当前数据目录的 `config.perspectives_auto_enabled`，立即生效。已有选择优先于启动默认值；关闭后在途任务可完成 |
+| POST `/api/perspectives/cancel` | `{content_id\|url, run_id?, consumer_id?}` | 返回 `{ok,cancelled}`。仅释放本消费者，最后一个消费者离开才取消共享任务，重复请求不重复取消 |
+| POST `/api/perspectives/feedback` | `{content_id\|url, run_id, kind, role_id?}` | `kind` 为 `wrong_quote / already_explained / irrelevant / unsupported / less_role`；校验轮次归属及可选角色，成功返回 `{ok:true}`，不修改全局判断门槛 |
+
+`role_ids` 必须是固定注册表中的角色数组，至多一项；自动请求使用单数 `role_id`。`consumer_id` 接受 1–100 个字母、数字、下划线或连字符，缺省或非法时按 `manual` 处理。同内容在途请求复用任务并登记消费者。
+
+| HTTP 状态 / 错误码 | 条件 |
+| --- | --- |
+| 400 `BAD_REQUEST` | `scope`、角色、自动开关或反馈对象/类型非法 |
+| 409 `CORE_REQUIRED` | 专业卡请求的核心轮次不属于当前内容、策略过期、超过缓存期限，或无可用事件事实资料 |
+| 429 `BUSY` | 不同内容的在途分析已达服务上限（当前 2 个） |
+
+全局暂停时不新建分析任务，返回当前快照与 `paused:true`；只读、取消、反馈和设置仍有各自处理路径。自动未达门槛通常返回 HTTP 200，由 `automatic.state` 区分 `background / waiting_playback / waiting_material / waiting_new_material / cooldown / daily_limit / running` 等状态；不能将其当作任务失败。
+
+### 轮次与结果字段
+
+| 字段 | 当前含义 |
+| --- | --- |
+| `run_id / content_id / input_hash / policy_version / source_policy_version` | 轮次身份、固定输入与策略版本 |
+| `status` | 已存轮次通常为 `running / done / partial / degraded / cancelled`；重启后无对应在途任务的 `running/queued` 在读取时标为 `interrupted` |
+| `stage / core_status / expert_status / result_version` | 阶段与核心/专业卡各自状态；持久化更新递增结果版本 |
+| `eligibility / assessment / summary / reason_codes` | 适用性、事件资料状态、说明与失败原因。`assessment:"event_context"` 仅表示有事件补充资料，不是事实核验档位 |
+| `event / events / requested_event_id` | 本轮所选事件、合法候选与显式选择；事件含 `id/entity/kind/anchors/qualifiers/queries/input_basis`，`kind` 为 `event/issue`，`input_basis` 为 `observed_excerpt/metadata_only` |
+| `context[]` | `{kind,label,text,status,evidence:[{source_id,quote}],at}`。`kind` 为 `background/timeline/stakeholders/response/impact`，`status` 为 `reported/party_statement/disputed/general_context`。`text` 是来源逐字引文；`at` 只取事件经过引文中明确的发生日期，否则为 null |
+| `coverage / open_questions` | `{covered,missing,search_complete}` 及缺失方面的待查问题。通用背景不算已覆盖的事件维度 |
+| `claim / claims / claim_assessment / angles` | 兼容观点及可选的具体原句局限分析，与事件补充及事实核验档位分开 |
+| `evidence / evidence_basis / observed` | 入选来源、当前 `search_snippet` 依据及实际输入快照。`observed.passages` 的定位用 `t_ms`（毫秒） |
+| `expert_cards / expert_cache / role_ids / role_versions` | 一次最多展示一张专业卡；按角色和模板版本缓存，固定注册表共八类 |
+| `requests / model / elapsed_ms / core_elapsed_ms` | `{model_calls,model,search}` 分别为逻辑模型调用数、实际模型请求数、实际外部检索数；耗时包括排队，核心耗时在衔接专业阶段时另存 |
+| `trigger / checked_at / created_at / updated_at` | 自动或手动触发、资料检查与轮次存储时间 |
+| `stale / cached / previous_result` | 按需返回的过期标记、缓存命中与此前可用资料。旧资料保留原范围，不冒充当前输入的结果 |
+
+GET 的 `fallback` 为 `{title,excerpt,excerpt_at,chars,watched_s,questions,basis,note}`，是当前视频线索和固定阅读问题，不是专业评价。`roles[]` 含 `id/title/version/questions`。
+
+专业卡保留 `role_id/focus/recognizes/facts/analysis/evaluation/tradeoff/conditions/uncertainty/question`。`facts[]` 每项有 `{text,evidence:[{source_id,quote}]}`；`analysis[]` 与 `evaluation` 的 `basis_fact_indices` 是**本卡事实数组从 0 开始的下标**。评价另有 `value_premises/assumptions`；没有有效事实引用的评价被丢弃，整卡还须通过复核，不能只凭专业角色名生成判断。
+
+### 存储、导出与恢复
+
+复用主 SQLite 连接，兼容新增 `perspective_runs(run_id,content_id,updated_at,record)` 与 `perspective_feedback(id,content_id,run_id,at,record)`。`record` 保存结果 JSON 和证据快照；轮次每视频最多 12 条、全局最多 1000 条，反馈最多 1000 条。`/api/export` 使用 `type:"perspective_run" / "perspective_feedback"`，`--replay` 支持读回，`/api/reset` 清空。
+
+自动指纹与次数另存已有的 `config.perspectives_auto`，最多最近 200 个内容，重启保留、清空时删除；“自动进度不新增表”不代表整个模块没有轮次表。清空前取消任务并切换任务代次，防止迟到结果写回。检索持久缓存共享，在途请求使用轮次隔离键，取消专业视角不取消事实核验。
 
 ## 凭据与会话
 
