@@ -77,7 +77,7 @@ $env:SEARCH_PROVIDER = 'none'
 ## 4. 选择验收
 
 - [人工验收与标注](MANUAL-EVALUATION.md)记录 B 站页面步骤、字幕、来源及故障反馈。
-- [测试集设计](TEST-SET-DESIGN.md)给出边界场景与现有自动化入口。
+- [测试集与场景](TEST-B.md)列出覆盖范围，[测试脚本与结果留存](TEST-C.md)说明统一入口的规划及已有检查命令。
 - [事实核验 v1 测评](FACT-EVAL-V1.md)使用固定资料，可在不启动扩展和服务时运行。
 
 自动化使用 [共用 harness](../tools/e2e/harness.mjs)。真实浏览环境为 `3789 + data/`，自动化使用 3790 以上端口和独立数据目录、未登录 profile。单元测试可使用端口 0。

@@ -37,7 +37,7 @@
 | `VERIFY-SPEC.md` | [VERIFY-SPEC.md](../VERIFY-SPEC.md) · 合并现行 V2、触发、证据和提醒口径 | [原文](https://github.com/t-789/AI-watcher/blob/215c7fed9bab32db4ff85504dd0fa95abb998e5e/docs/VERIFY-SPEC.md) |
 | `VERIFY-V2-REVIEW-2026-11-23.md` | [archive/README.md](README.md) · 原样保留复审依据 | [原文](https://github.com/t-789/AI-watcher/blob/215c7fed9bab32db4ff85504dd0fa95abb998e5e/docs/VERIFY-V2-REVIEW-2026-11-23.md) |
 
-上轮隔离整理新增的索引和测试设计保留为 [文档索引](../README.md)与[测试集设计](../TEST-SET-DESIGN.md)。三份曾放入本地归档的专业视角旧文件，上表保留了原路径和固定版本。推荐的统计与排序规则从架构说明迁至[推荐观察](../RECOMMENDATION-SPEC.md)。模块内专业视角 README 保留跳转，现行细则集中在[专业视角](../PERSPECTIVES.md)。
+现行资料见[文档索引](../README.md)和[测试集与场景](../TEST-B.md)。三份曾放入本地归档的专业视角旧文件，上表保留了原路径和固定版本。推荐的统计与排序规则从架构说明迁至[推荐观察](../RECOMMENDATION-SPEC.md)。模块内专业视角 README 保留跳转，现行细则集中在[专业视角](../PERSPECTIVES.md)。
 
 ## 中期清理已移出的资料
 

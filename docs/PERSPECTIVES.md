@@ -45,4 +45,4 @@
 
 ## 验证与局限
 
-运行 `node --test "tests/perspectives/*.test.js"` 覆盖规则与集成。合成浏览器验收使用 `node tools/e2e/perspectives-check.mjs`。真实事件质量、资料完整性和模型耗时须单独记录。用例范围见[测试集设计](TEST-SET-DESIGN.md)。
+运行 `node --test "tests/perspectives/*.test.js"` 覆盖规则与集成。合成浏览器验收使用 `node tools/e2e/perspectives-check.mjs`。真实事件质量、资料完整性和模型耗时须单独记录。用例范围见[专业视角测试集](TEST-B.md#per-专业视角)。
