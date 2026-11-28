@@ -10,10 +10,11 @@
 | --- | --- |
 | 跑推荐集的离线用例 | `npm run test:dataset -- --set REC` |
 | 跑推荐集的真实模型用例 | `npm run test:dataset -- --set REC --mode model` |
+| 跑推荐集的保留划分（阶段验收） | `npm run test:dataset -- --set REC --split holdout` |
 | 复测推荐集的一条用例 | `npm run test:dataset -- --set REC --case CASE_ID` |
 | 查看推荐集的用例编号 | `npm run test:dataset -- --set REC --list` |
 
-默认使用 `offline`，按所选测试集和模式跑完全部用例。选 `model` 才调用真实模型，检索材料使用仓库内的固定快照。只测一条时传 `--case`，需要真实模型时同时传 `--mode model`。参数错误、找不到用例或环境缺少必要条件时，终端说明具体原因。
+默认使用 `--mode offline` 和 `--split dev`，按所选测试集、划分和模式跑完全部用例。选 `model` 才调用真实模型，检索材料使用仓库内的固定快照。对于按 [A3](TEST-A.md#a3-测试集归并与材料清单) 划分了 `dev`／`holdout` 的语义测试集（如 `REC`、`VFY`、`BRW`、`PER`），日常迭代使用 `--split dev`，阶段验收再使用 `--split holdout`；未划分的数据集忽略或按默认处理，总表「数据划分」字段如实记录实际划分（或标注未划分）。只测一条时传 `--case`，需要真实模型或指定划分时可同时传入 `--mode model`、`--split`。参数错误、找不到用例或环境缺少必要条件时，终端说明具体原因。
 
 事实核验回放复用[现有脚本](../tools/replay-authored-dataset.mjs)。项目通用检查用 `npm run check`。浏览器和人工走查按[测试环境](TESTING-QUICKSTART.md)及[人工验收](MANUAL-EVALUATION.md)运行和记录。
 
