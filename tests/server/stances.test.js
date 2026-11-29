@@ -189,3 +189,29 @@ test("立场判断提示词 v4：统计口径不同（平均 vs 最高）不算�
   assert.match(system, /平均 vs 最高/);
   assert.match(system, /统计口径或测试条件不同/);
 });
+
+test("validateStances：全/半角标点与中文旁排版空格差异回指来源原文子串；改写实质文字仍拦截", () => {
+  const sourcesSent = [{
+    source_id: "s1",
+    title: "个人所得税法修改决定",
+    snippet: "2024 年, 国内生产总值(GDP) 1294272亿元, 新规将于2018年10月1日起先行执行。",
+  }];
+  // 模型把半角逗号/括号与空格改成全角标点且去掉中文旁空格：应放行并切回真实原文
+  const okOut = validateStances([{
+    source_id: "s1",
+    stance: "support",
+    quote: "2024年，国内生产总值（GDP）1294272亿元",
+  }], sourcesSent);
+  assert.equal(okOut[0].stance, "support");
+  assert.equal(okOut[0].quote, "2024 年, 国内生产总值(GDP) 1294272亿元");
+  assert.ok(sourcesSent[0].snippet.includes(okOut[0].quote));
+
+  // 模型哪怕只改动一个实质字（"先行" -> "全面"），仍必须严格降级为 irrelevant
+  const tamperedOut = validateStances([{
+    source_id: "s1",
+    stance: "support",
+    quote: "新规将于2018年10月1日起全面执行",
+  }], sourcesSent);
+  assert.equal(tamperedOut[0].stance, "irrelevant");
+  assert.equal(tamperedOut[0].quote, null);
+});

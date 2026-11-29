@@ -169,15 +169,125 @@ export function factSourceFor(source, claim, catalog) {
 // 只衡量材料是否覆盖要核对的对象、条件和谓词。比较数值去掉，单位和版本标识保留。
 const YEARS = /\b(?:19|20)\d{2}(?=年|\b)/g;
 const VERSIONS = /(?:\b(?:v|python\s*)|(?![\d.]))\d+\.\d+(?:\.\d+)?(?=\s*(?:版本|版|起支持|开始支持|引入|\b(?![.\d%]|\s*[a-z])))/gi;
-const UNITS = /百分(?:比|点)|百分点|(?:\d+(?:\.\d+)?)\s*(%|‰|GHz|MHz|Hz|mAh|Wh|W|GB|TB|ms|万|亿|人|名|位|元|吨|公斤|公里|千米|米|小时|分钟|秒|天|岁|台|辆|件|例|条|倍|英寸)/gi;
+const COV_CJK_DIGITS = Object.freeze({ 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 });
+const COV_UNIT_WORDS = "尼特|英寸|寸|小时|分钟|秒|瓦时|毫安时|毫安|吉赫兹|兆赫兹|赫兹|纳米|吉字节|毫秒|公里|千米|米|公斤|千克|克|万|亿|元|吨|台|辆|核|线程|毫米|度|伏|瓦|倍";
+const COV_SPOKEN_UNIT_RE = new RegExp("([零〇一二两三四五六七八九十百千]{1,8})\\s*(?=" + COV_UNIT_WORDS + ")", "g");
+const COV_LATIN_GEN_RE = /([a-z]{2,})\s*([一二三四五六七八九十]{1,2})(?=$|[\s的版款代系列]|[^\u3400-\u9fff])/gi;
+const COV_STOP_CHARS = /[的了是在有和与及或把被将比从到很也都就还又而且那这为以于之]+/g;
+
+function covParseCjkInt(run) {
+  if (!run) return null;
+  if (run.length === 1) return run === "十" ? 10 : (COV_CJK_DIGITS[run] ?? null);
+  if (!/[十百千]/.test(run)) return null;
+  let total = 0;
+  let current = null;
+  const units = { 千: 1000, 百: 100, 十: 10 };
+  for (const ch of run) {
+    if (Object.hasOwn(COV_CJK_DIGITS, ch)) current = COV_CJK_DIGITS[ch];
+    else if (Object.hasOwn(units, ch)) {
+      total += (current === null ? (ch === "十" ? 1 : 0) : current) * units[ch];
+      current = null;
+    } else return null;
+  }
+  if (current !== null) total += current;
+  return Number.isSafeInteger(total) ? total : null;
+}
+
+// 仅用于选源覆盖率打分：将口语中文年份、小数版本号、型号代次与常见单位数词归一为阿拉伯数字。
+function normaliseSpokenForCoverage(value) {
+  let out = normaliseText(value);
+  if (!out) return "";
+  out = out.replace(/([零〇一二三四五六七八九]{4})(?=年)/g, (m, digits) =>
+    [...digits].map((ch) => COV_CJK_DIGITS[ch]).join(""));
+  out = out.replace(/([零〇一二两三四五六七八九十百千]{1,6})点([零〇一二三四五六七八九十]{1,3})(?![分钟半])/g, (m, intRaw, fracRaw) => {
+    const intVal = covParseCjkInt(intRaw);
+    if (intVal === null) return m;
+    if (fracRaw.includes("十")) {
+      const fracVal = covParseCjkInt(fracRaw);
+      return fracVal === null ? m : `${intVal}.${fracVal}`;
+    }
+    const digits = [...fracRaw].map((ch) => COV_CJK_DIGITS[ch]);
+    return digits.some((d) => d === undefined) ? m : `${intVal}.${digits.join("")}`;
+  });
+  out = out.replace(COV_LATIN_GEN_RE, (m, prefix, numRaw) => {
+    const numVal = covParseCjkInt(numRaw);
+    return numVal === null ? m : `${prefix} ${numVal}`;
+  });
+  out = out.replace(COV_SPOKEN_UNIT_RE, (m, numRaw) => {
+    const numVal = covParseCjkInt(numRaw);
+    return numVal === null ? m : String(numVal);
+  });
+  return out;
+}
+
+const CANONICAL_UNIT_RULES = Object.freeze([
+  ["nit", /(?:\d+(?:\.\d+)?\s*)?(?:尼特|(?<![a-z])nits?\b)/gi],
+  ["wh", /(?:\d+(?:\.\d+)?\s*)?(?:瓦时|(?<![a-z])wh\b)/gi],
+  ["mah", /(?:\d+(?:\.\d+)?\s*)?(?:毫安时|(?<![a-z])mah\b)/gi],
+  ["ghz", /(?:\d+(?:\.\d+)?\s*)?(?:吉赫兹|(?<![a-z])ghz\b)/gi],
+  ["mhz", /(?:\d+(?:\.\d+)?\s*)?(?:兆赫兹|(?<![a-z])mhz\b)/gi],
+  ["nm", /(?:\d+(?:\.\d+)?\s*)?(?:纳米|(?<![a-z0-9])nm\b)/gi],
+  ["pp", /(?:\d+(?:\.\d+)?\s*)?(?:个?百分点)/gi],
+  ["bp", /(?:\d+(?:\.\d+)?\s*)?(?:基点|(?<![a-z0-9])bps?\b)/gi],
+  ["nmi", /(?:\d+(?:\.\d+)?\s*)?海里/gi],
+  ["gb", /(?:\d+(?:\.\d+)?\s*)?(?:吉字节|(?:\d+(?:\.\d+)?\s*)(?<![a-z])gb\b)/gi],
+  ["gbps", /(?:\d+(?:\.\d+)?\s*)?(?<![a-z])gbps\b/gi],
+  ["inch", /(?:\d+(?:\.\d+)?\s*)?(?:英寸|(?<![a-z0-9])inch(?:es)?\b|\d+(?:\.\d+)?\s*寸(?!步))/gi],
+  ["pct", /(?:\d+(?:\.\d+)?\s*[%％]|百分之)/gi],
+  ["hz", /\d+(?:\.\d+)?\s*(?:(?<![吉兆])赫兹|(?<![a-zmg])hz\b)/gi],
+  ["tb", /\d+(?:\.\d+)?\s*(?<![a-z])tb\b/gi],
+  ["w", /\d+(?:\.\d+)?\s*(?:瓦(?!时)|(?<![a-z])w(?![ha-z]))/gi],
+  ["ms", /\d+(?:\.\d+)?\s*(?:毫秒|(?<![a-z])ms\b)/gi],
+  ["hour", /\d+(?:\.\d+)?\s*(?:小时|(?<![a-z0-9])hours?\b)/gi],
+  ["km", /\d+(?:\.\d+)?\s*(?:千米|公里|(?<![a-z])km\b)/gi],
+  ["mm", /\d+(?:\.\d+)?\s*(?:毫米|(?<![a-z])mm\b)/gi],
+  ["kg", /\d+(?:\.\d+)?\s*(?:公斤|千克|(?<![a-z])kg\b)/gi],
+  ["g", /\d+(?:\.\d+)?\s*(?<![千])克/gi],
+  ["core", /\d+(?:\.\d+)?\s*核/gi],
+  ["thread", /\d+(?:\.\d+)?\s*线程/gi],
+  ["num_unit", /\d+(?:\.\d+)?\s*(‰|毫安|万|亿|人|名|位|元|吨|米|分钟|秒|天|岁|台|辆|件|例|条|倍)/gi],
+]);
+
+function extractCanonicalUnits(text) {
+  const out = new Set();
+  for (const [key, pattern] of CANONICAL_UNIT_RULES) {
+    pattern.lastIndex = 0;
+    if (key === "num_unit") {
+      for (const m of text.matchAll(pattern)) out.add(m[1].toLowerCase());
+    } else if (pattern.test(text)) {
+      out.add(key);
+    }
+  }
+  return out;
+}
+
+function claimTermRecall(normClaim, searchable) {
+  const terms = new Set();
+  for (const tok of normClaim.match(/[a-z0-9]+(?:[._-][a-z0-9]+)*/gi) ?? []) {
+    if (tok.length >= 2) terms.add(tok.toLowerCase());
+  }
+  const stripped = normClaim.replace(/[a-z0-9._-]+/gi, " ").replace(COV_STOP_CHARS, " ");
+  for (const chunk of stripped.match(/[\u3400-\u9fff]{2,}/g) ?? []) {
+    if (chunk.length <= 4) terms.add(chunk);
+    else {
+      for (let i = 0; i <= chunk.length - 2; i += 1) terms.add(chunk.slice(i, i + 2));
+    }
+  }
+  if (!terms.size) return 0;
+  let hits = 0;
+  for (const term of terms) if (searchable.includes(term)) hits += 1;
+  return hits / terms.size;
+}
+
 const unique = (items) => [...new Set(items.filter(Boolean))];
 const evidenceWords = (value) => normaliseText(value).toLowerCase().replace(/\d+(?:\.\d+)*/g, " ");
 const matched = (text, target) => hasMention(text, target) || (/[\p{Script=Han}]/u.test(target) && text.includes(target));
 
 function coverageOf(source, claim) {
-  const text = normaliseText(claim?.text ?? "");
-  const title = normaliseText(source.title);
-  const material = [title, normaliseText(source.snippet)].join(" ");
+  const text = normaliseSpokenForCoverage(claim?.text ?? "");
+  const title = normaliseSpokenForCoverage(source.title);
+  const snippet = normaliseSpokenForCoverage(source.snippet);
+  const material = [title, snippet].join(" ");
   const entity = claim?.context?.entity;
   const identities = unique([
     entity && !isPublisherEntity(entity, text) ? entity : null,
@@ -192,7 +302,7 @@ function coverageOf(source, claim) {
   ]).filter((value) => !/^\d+(?:\.\d+)?$/.test(value) || /^(?:19|20)\d{2}$/.test(value) || versions.includes(value))
     .filter((value) => !/^\d+(?:\.\d+)?\s*(?:%|‰|万|亿|人|条|元|[a-z]+)$/i.test(value));
   const keys = metricKeysOf("", text);
-  const units = unique([...text.matchAll(UNITS)].map((m) => (m[1] ?? m[0]).toLowerCase()));
+  const units = extractCanonicalUnits(text);
   const searchable = material.toLowerCase();
   const inMaterial = (word) => matched(searchable, String(word).toLowerCase());
   const objectCount = identities.filter(inMaterial).length;
@@ -200,19 +310,26 @@ function coverageOf(source, claim) {
     siblingMentions(material, id).some((other) => !sameNamedObject(other, id)));
   const fit = sameFamilyOther ? -1 : objectCount;
   const conditionCount = conditions.filter(inMaterial).length;
-  const materialUnits = new Set([...material.matchAll(UNITS)].map((m) => (m[1] ?? m[0]).toLowerCase()));
-  const metric = keys.filter(inMaterial).length + units.filter((unit) => materialUnits.has(unit)).length;
+  const materialUnits = extractCanonicalUnits(material);
+  let unitHits = 0;
+  for (const unit of units) if (materialUnits.has(unit)) unitHits += 1;
+  const metric = keys.filter(inMaterial).length + unitHits;
   const predicate = evidenceWords(text);
   const needs = evidenceWords([claim?.plan?.evidence_needed, claim?.plan?.question].filter(Boolean).join(" "));
-  const segments = [title, ...source.snippet.split(/[。！？；;\n]/)].map(evidenceWords);
-  const overlap = Math.max(...segments.map((line) => Math.max(similarity(predicate, line), similarity(needs, line))));
+  const segments = [title, ...snippet.split(/[。！？；;\n,，]+/)].map(evidenceWords).filter(Boolean);
+  const segmentOverlap = segments.length
+    ? Math.max(...segments.map((line) => Math.max(similarity(predicate, line), similarity(needs, line))))
+    : 0;
+  const overlap = Math.max(segmentOverlap, claimTermRecall(text, searchable) * 0.85);
   return [fit, conditionCount, metric, overlap];
 }
 
 const compareUrl = (a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0;
 const representativeOrder = (a, b) => b.coverage[0] - a.coverage[0] || b.coverage[1] - a.coverage[1]
   || b.coverage[2] - a.coverage[2] || b.coverage[3] - a.coverage[3]
-  || a.fact_source.tier - b.fact_source.tier || a.rank - b.rank || compareUrl(a, b);
+  || a.fact_source.tier - b.fact_source.tier
+  || Number(Boolean(a.fact_source.origin)) - Number(Boolean(b.fact_source.origin))
+  || a.rank - b.rank || compareUrl(a, b);
 
 // 原件归组可用于选源和送判后的计票。引文必须够长，免得短参数相同就误认为转载。
 export function sameFactOrigin(a, b, threshold = VERIFY.thresholds.similarityJaccard) {

@@ -247,7 +247,8 @@ const REFINE_SYSTEM_PROMPT = [
 // 对象/来源标题/年份与中文版本边界的校验变化必须同时淘汰旧立场缓存（审核 C01/C02）。
 // v22：校验语义增加三类分句绑定（事件日期、增长比较基期、分组披露），旧立场缓存不再复用。
 // v24：空格/千分位长整数校验、均值vs时点口径冲突、目标达成评估缺证降级，旧立场缓存不再复用。
-const STANCE_PROMPT_VERSION = "v24"; // 同口径、发布版本、测试项目、实例指代、分句绑定与预测护栏
+// v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
+const STANCE_PROMPT_VERSION = "v25"; // 同口径、发布版本、测试项目、实例指代、分句绑定与预测护栏
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -270,6 +271,8 @@ const STANCE_SYSTEM_PROMPT = [
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
   "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
   "contradict：来源针对**同一对象、同一指标**明确给出了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
+  "反驳判断同样按实际值比较数值、版本号和日期，忽略中文数字与阿拉伯数字写法差异（如「二二六三一」即 22631、「二〇一八年十月一日」即 2018-10-01）；同一版本线的主干内部版本号明确不同（如 22631 与 26100.x）属于冲突。",
+  "当来源同段同时提到总体/法律整体施行日与断言所指的特定子口径/条款，且明确给出了该特定子口径的另一数值或该项条款更早/不同的实际施行日期时，应判 contradict，并摘录直接包含该特定子口径/条款与冲突数值或日期的句子作为 quote（仍不得用总体数值反驳子口径，也不得用另一型号反驳本题型号）。",
   "来源讲的是同一系列里的其它型号、尺寸、规格、版本、年份（例如断言说 85 英寸款的分区数，来源说的是 65 英寸款），不算 contradict，判 irrelevant。",
   "统计口径或测试条件不同的数字（平均 vs 最高/峰值、含税 vs 不含税、不同软件版本或负载下的测试）不算 contradict，判 irrelevant。",
   "发布机构、统计表版本或修订批次不同而没有明确说明对应关系时，不要用一个版本的数字反驳另一个版本；把它判 irrelevant，并在 missing 里填 metric 或 condition。",
@@ -1306,6 +1309,75 @@ function normaliseSpace(value) {
   return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
 }
 
+// 仅折叠全/半角标点与中文/标点旁的多余排版空白，保留映射以便从来源切回真实原文子串。
+function normaliseLayoutWithMap(raw) {
+  const tokens = [];
+  let prevWasSpace = false;
+  for (let i = 0; i < raw.length; ) {
+    const cp = raw.codePointAt(i);
+    const len = cp > 0xffff ? 2 : 1;
+    const ch = raw.slice(i, i + len);
+    const end = i + len;
+    if (/\s/.test(ch)) {
+      if (tokens.length && !prevWasSpace) {
+        tokens.push({ ch: " ", start: i, end, isSpace: true });
+        prevWasSpace = true;
+      }
+    } else {
+      const mapped = ch.normalize("NFKC").replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+      for (const outCh of mapped) {
+        if (/\s/.test(outCh)) {
+          if (tokens.length && !prevWasSpace) {
+            tokens.push({ ch: " ", start: i, end, isSpace: true });
+            prevWasSpace = true;
+          }
+        } else {
+          tokens.push({ ch: outCh, start: i, end, isSpace: false });
+          prevWasSpace = false;
+        }
+      }
+    }
+    i = end;
+  }
+  const chars = [];
+  const map = [];
+  const isAlnum = (c) => /[A-Za-z0-9]/.test(c);
+  for (let idx = 0; idx < tokens.length; idx += 1) {
+    const tok = tokens[idx];
+    if (tok.isSpace) {
+      const prev = chars[chars.length - 1] ?? "";
+      const next = tokens[idx + 1]?.ch ?? "";
+      if (!prev || !next || !isAlnum(prev) || !isAlnum(next)) continue;
+    }
+    chars.push(tok.ch);
+    map.push({ start: tok.start, end: tok.end });
+  }
+  return { norm: chars.join(""), map };
+}
+
+function locateVerbatimQuote(rawQuote, rawSources) {
+  const quote = normaliseSpace(typeof rawQuote === "string" ? rawQuote : "");
+  if (!quote) return null;
+  for (let i = 0; i < rawSources.length; i += 1) {
+    const hayText = normaliseSpace(rawSources[i]);
+    if (hayText && hayText.includes(quote)) return { quote, sourceIndex: i };
+  }
+  const { norm: normQuote } = normaliseLayoutWithMap(quote);
+  if (!normQuote || normQuote.length < 2) return null;
+  for (let i = 0; i < rawSources.length; i += 1) {
+    const raw = typeof rawSources[i] === "string" ? rawSources[i] : "";
+    if (!raw) continue;
+    const { norm: normSrc, map } = normaliseLayoutWithMap(raw);
+    const at = normSrc.indexOf(normQuote);
+    if (at < 0) continue;
+    const origStart = map[at].start;
+    const origEnd = map[at + normQuote.length - 1].end;
+    const sliced = normaliseSpace(raw.slice(origStart, origEnd));
+    if (sliced) return { quote: sliced, sourceIndex: i };
+  }
+  return null;
+}
+
 
 // ---- 立场判断：校验与缓存键（导出供单测）----
 // 缓存身份带证据类型与**实际正文文本的摘要值**：同一 URL 的摘要判定与正文判定不互相冒充，
@@ -1373,12 +1445,12 @@ export function validateStances(rawStances, sources, options = {}) {
         : {};
       return { ...idle, ...(topic ? { relevant: true } : {}), ...scopeField };
     }
-    const quote = normaliseSpace(typeof entry.quote === "string" ? entry.quote : "");
-    if (!quote || !hay.some((text) => text.includes(quote))) return idle; // 引文不是来源原文：降级，不采信
+    const matchedQuote = locateVerbatimQuote(entry.quote, hay);
+    if (!matchedQuote) return idle; // 引文不是来源原文：降级，不采信
+    const quote = matchedQuote.quote;
     // 证据类型：从标题/摘要里取到的记 search_snippet，只有正文段落里才有的记 web_body。
     // 两者都不改变"引文必须逐字出自该来源"这条。
-    const head = [normaliseSpace(source.title), normaliseSpace(source.snippet)].filter(Boolean);
-    const evidenceType = head.some((text) => text.includes(quote)) ? "search_snippet" : "web_body";
+    const evidenceType = matchedQuote.sourceIndex < 2 ? "search_snippet" : "web_body";
     // subject 同样要逐字出自来源；断言有核对对象时，引文讲的对象必须和它对得上。
     // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。

@@ -660,3 +660,56 @@ test("H2XB7QK5 / 9A8GU7UC / V7M2XR8K：空格分组整数误支持、均值vs时
   assert.equal(budRightChecked.stance, "support");
 });
 
+test("selectFactSources：中文版本号/规格单位覆盖率打分与原发布机构优先", () => {
+  // 1) 同组多条候选（3.15 vs 3.14）中选中真正匹配中文版本号与年份的 3.14 报道
+  const verClaim = { text: "Python 三点一四 在二〇二五年十月七日发布", kind: "time" };
+  const ver315 = page("tech.ifeng.com/c/example315", "Python 3.15稳定版发布", "IT之家 10 月 10 日消息，当地时间 10 月 9 日，Python 3.15.0 正式发布。");
+  const ver314 = page("soft.ithome.com/archiver/example314", "Python 3.14 稳定版发布", "IT之家 10 月 7 日消息，当地时间 2025 年 10 月 7 日，Python 软件基金会宣布 Python 3.14.0 正式发布。");
+  const verSel = selections(verClaim, [ver315, ver314]);
+  assert.equal(verSel.judged.length, 1);
+  assert.equal(verSel.judged[0].url, ver314.url);
+
+  // 2) 中文规格单位（十六 -> 16，一千尼特 -> 1000 尼特）在同组官方页中选中含对应规格段的页面
+  const specClaim = { text: "iPhone 十六 的最大亮度典型值是一千尼特", kind: "number" };
+  const specDimsOnly = page("www.apple.com/mo/iphone-16/specs/", "iPhone 16 技术规格", "iPhone 16 宽度 71.6 毫米，高度 147.6 毫米，厚度 7.80 毫米，重量 170 克。");
+  const specNits = page("support.apple.com/zh-cn/121029", "iPhone 16 - 技术规格 - 官方 Apple 支持 (中国)", "显示屏：超视网膜 XDR 显示屏，1000 尼特最大亮度 (典型)，1600 尼特峰值亮度 (HDR)。");
+  const specSel = selections(specClaim, [specDimsOnly, specNits]);
+  assert.equal(specSel.judged.length, 1);
+  assert.equal(specSel.judged[0].url, specNits.url);
+
+  // 3) 同等覆盖与档位时，原发布机构页优先于标注转载的同组媒体页
+  const gdpClaim = { text: "修订后 2023 年 GDP 是 1294272 亿元", kind: "number" };
+  const gdpRepost = page("www.sohu.com/a/example_gdp", "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元", "人民网北京12月26日电 据国家统计局消息，修订后的2023年国内生产总值为1294272亿元。");
+  const gdpOrigin = page("finance.people.com.cn/n1/2024/1226/example_gdp.html", "国家统计局:2023年国内生产总值(GDP)修订后为1294272亿元", "人民网北京12月26日电 据国家统计局消息，修订后的2023年国内生产总值为1294272亿元。");
+  const gdpSel = selections(gdpClaim, [gdpRepost, gdpOrigin]);
+  assert.equal(gdpSel.judged.length, 1);
+  assert.equal(gdpSel.judged[0].url, gdpOrigin.url);
+});
+
+test("validateStances：多型号同段对照只允许摘录对应型号分句，错摘邻近型号仍拦截", () => {
+  const src = {
+    source_id: "s_phone",
+    title: "iPhone 16 Pro Max续航逆天!播放视频可达33小时",
+    snippet: "据苹果官方网站的参数信息,iPhone 16 Pro Max可以播放视频最长可达33小时。与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时。",
+  };
+  const claimText = "iPhone十六Pro的视频播放最长可达二百七十小时";
+  const good = validateStances([{
+    source_id: "s_phone",
+    stance: "contradict",
+    subject: "iPhone 16 Pro",
+    quote: "iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时",
+    diff: "number",
+  }], [src], { claimText });
+  assert.equal(good[0].stance, "contradict");
+
+  const bad = validateStances([{
+    source_id: "s_phone",
+    stance: "contradict",
+    subject: "iPhone 16 Pro",
+    quote: "iPhone 16 Pro Max可以播放视频最长可达33小时",
+    diff: "number",
+  }], [src], { claimText });
+  assert.equal(bad[0].stance, "irrelevant");
+  assert.equal(bad[0].downgraded, "quote_subject_mismatch");
+});
+
