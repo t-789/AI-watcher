@@ -1,5 +1,5 @@
 // 一次采集博查：按规范化查询串行录制真实检索结果，冻结成只读快照。
-// 用法：node tools/record-bocha-snapshots.mjs [--dir <数据集目录>] [--phase trial|all] [--cap 350] [--dry]
+// 用法：node tools/record-bocha-snapshots.mjs [--dir <数据集目录>] [--phase trial|all] [--cap 350] [--dry] [--fetch-bodies] [--bodies-only] [--include-tier3-urls <列表或文件>] [--force-bodies]
 // 约定：不使用 --dry 会发出计费请求。每个查询最多一次，失败按原因登记，不伪造空包。
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,6 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEARCH } from "../src/core/constants.js";
 import { createSearch } from "../src/server/search.js";
+import { freezeBodiesForSnapshots, parseTier3UrlList } from "./lib/body-freezer.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -16,6 +17,15 @@ const DIR = resolve(process.cwd(), value("--dir", "fixtures/verify-eval/authored
 const PHASE = value("--phase", "all");
 const CAP = Number(value("--cap", "350"));
 const DRY = args.includes("--dry");
+const FETCH_BODIES = args.includes("--fetch-bodies");
+const BODIES_ONLY = args.includes("--bodies-only");
+const FORCE_BODIES = args.includes("--force-bodies");
+const TIER3_URLS_ARG = value("--include-tier3-urls", "");
+const EXTRA_TIER3_URLS = parseTier3UrlList(
+  TIER3_URLS_ARG && existsSync(resolve(process.cwd(), TIER3_URLS_ARG))
+    ? resolve(process.cwd(), TIER3_URLS_ARG)
+    : TIER3_URLS_ARG,
+);
 const RUNS = join(DIR, "runs");
 const SNAPS = join(DIR, "snapshots");
 const ATTEMPTS = join(RUNS, "attempts.jsonl");
@@ -36,9 +46,9 @@ function codeVersion() {
 
 const inputs = jsonl(join(DIR, "inputs.jsonl"));
 const queries = jsonl(join(DIR, "queries.jsonl"));
-if (!queries.length) { console.error("没有查询可录：" + join(DIR, "queries.jsonl")); process.exit(1); }
-if (!existsSync(SNAPS) && !DRY) mkdirSync(SNAPS, { recursive: true });
-if (!existsSync(RUNS)) mkdirSync(RUNS, { recursive: true });
+if (!BODIES_ONLY && !queries.length) { console.error("没有查询可录：" + join(DIR, "queries.jsonl")); process.exit(1); }
+if (!existsSync(SNAPS) && !DRY && !BODIES_ONLY) mkdirSync(SNAPS, { recursive: true });
+if (!existsSync(RUNS) && !DRY) mkdirSync(RUNS, { recursive: true });
 
 const phaseOf = new Map(inputs.map((row) => [row.case_id, row.phase]));
 const wanted = (query) => PHASE === "all" || (query.case_ids ?? []).some((id) => phaseOf.get(id) === PHASE);
@@ -89,6 +99,23 @@ if (args.includes("--reindex")) {
   process.exit(0);
 }
 
+const STUB = args.includes("--stub");
+if (BODIES_ONLY) {
+  const bodySummary = await freezeBodiesForSnapshots({
+    dir: DIR,
+    extraTier3Urls: EXTRA_TIER3_URLS,
+    force: FORCE_BODIES,
+    stubBodies: STUB,
+    dry: DRY,
+  });
+  console.log(
+    (DRY ? "[dry] " : "") + "正文冻结（仅 bodies/）：目标 URL " + bodySummary.total_urls
+    + " · 新抓 " + bodySummary.fetched + " · 复用 " + bodySummary.reused
+    + " · 成功 " + bodySummary.ok_count + " · 失败 " + bodySummary.failed_count,
+  );
+  process.exit(0);
+}
+
 // --purpose main_claim|supplementary：主查与补查分开录，补查只在触发条件真的满足时才录
 const PURPOSE = value("--purpose", "all");
 const ONLY_IDS = String(value("--only", "")).split(",").map((s) => s.trim()).filter(Boolean);
@@ -96,11 +123,22 @@ const pending = [...byClean.entries()].filter(([clean, list]) => wanted(list[0])
   && (PURPOSE === "all" || list.some((q) => (q.purpose ?? "main_claim") === PURPOSE))
   && (!ONLY_IDS.length || list.some((q) => ONLY_IDS.some((id) => q.query_id === id || q.query_id.endsWith("/" + id)))));
 console.log("待录查询 " + pending.length + " 条；已用 " + spent + "/" + CAP + " 次；已有快照 " + existing.size + " 份");
-if (DRY) { for (const [clean] of pending) console.log("  " + clean); process.exit(0); }
+if (DRY) {
+  for (const [clean] of pending) console.log("  " + clean);
+  if (FETCH_BODIES) {
+    const bodyDry = await freezeBodiesForSnapshots({
+      dir: DIR,
+      extraTier3Urls: EXTRA_TIER3_URLS,
+      force: FORCE_BODIES,
+      dry: true,
+    });
+    console.log("[dry] 已有快照拟冻结正文 URL " + bodyDry.total_urls + " 条");
+  }
+  process.exit(0);
+}
 
 const code = codeVersion();
 const captured = [];
-const STUB = args.includes("--stub");
 const stubBody = (query) => ({ code: 200, data: { webPages: { value: [
   { name: "国家统计局 2023 年国民经济和社会发展统计公报", url: "https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html",
     snippet: "初步核算，全年国内生产总值1260582亿元，比上年增长5.2%。", summary: "初步核算，全年国内生产总值1260582亿元，按不变价格计算，比上年增长5.2%。", siteName: "国家统计局", datePublished: "2024-02-29T00:00:00+08:00" },
@@ -192,6 +230,27 @@ for (const [clean, list] of pending) {
   writeIndex();
   console.log("已录 " + clean + " → " + payload.snapshot_id + "（原始 " + rawEntries.length + "，候选 " + candidates.length + "，发出 " + attempts + " 次）");
   report.queries.push({ ...entry, snapshot_id: payload.snapshot_id, raw: rawEntries.length, candidates: candidates.length });
+}
+
+if (FETCH_BODIES) {
+  const bodySummary = await freezeBodiesForSnapshots({
+    dir: DIR,
+    extraTier3Urls: EXTRA_TIER3_URLS,
+    force: FORCE_BODIES,
+    stubBodies: STUB,
+  });
+  report.bodies = {
+    total_urls: bodySummary.total_urls,
+    fetched: bodySummary.fetched,
+    reused: bodySummary.reused,
+    ok_count: bodySummary.ok_count,
+    failed_count: bodySummary.failed_count,
+  };
+  console.log(
+    "正文冻结：目标 URL " + bodySummary.total_urls
+    + " · 新抓 " + bodySummary.fetched + " · 复用 " + bodySummary.reused
+    + " · 成功 " + bodySummary.ok_count + " · 失败 " + bodySummary.failed_count,
+  );
 }
 
 report.finished_at = utc();

@@ -713,3 +713,21 @@ test("validateStances：多型号同段对照只允许摘录对应型号分句�
   assert.equal(bad[0].downgraded, "quote_subject_mismatch");
 });
 
+test("v2 来源名单修订：补齐一档机关/标准库/厂商/国际组织、子域继承与垂类游戏站降档", () => {
+  assert.equal(factSourceFor(page("flk.npc.gov.cn/detail2.html?id=1", "中华人民共和国著作权法", "第五十条规定"), { text: "著作权法规定" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("openstd.samr.gov.cn/bzgk/gb/newGbInfo", "GB 2760-2024", "国家标准信息"), { text: "GB 2760" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("gb688.cn/bzgk/gb/std_list", "GB 2760-2024", "国家标准全文"), { text: "GB 2760" }, catalog).publisher, "国家市场监督管理总局");
+  assert.equal(factSourceFor(page("www.mi.com/cn/xiaomi-15/specs/", "Xiaomi 15 参数", "小米 15 规格"), { text: "小米 15 电池容量" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("investor.nvidia.com/news/press-release-details/2025/default.aspx", "NVIDIA Reports Q4", "NVIDIA Blackwell"), { text: "NVIDIA 财报" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("data.worldbank.org/indicator/SP.POP.TOTL", "World Bank Open Data", "人口总数"), { text: "世界人口" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("www.ietf.org/rfc/rfc9110.html", "RFC 9110", "HTTP Semantics"), { text: "HTTP 标准" }, catalog).tier, 1);
+
+  assert.equal(factSourceFor(page("cpu.zol.com.cn/888/1.html", "处理器评测", "中关村在线评测"), { text: "处理器" }, catalog).tier, 2);
+  assert.equal(factSourceFor(page("finance.people.com.cn/n1/2025/0101/a.html", "经济数据", "人民网报道"), { text: "GDP" }, catalog).tier, 2);
+  assert.equal(factSourceFor(page("it.ithome.com/0/123.htm", "新品发布", "IT之家消息"), { text: "新品" }, catalog).tier, 2);
+  assert.equal(factSourceFor(page("it.ithome.com/bbs/123.htm", "论坛讨论", "IT之家论坛"), { text: "新品" }, catalog).tier, 3);
+
+  assert.equal(factSourceFor(page("www.3dmgame.com/news/2025/1.html", "硬件爆料", "3DM 新闻"), { text: "显卡规格" }, catalog).tier, 3);
+  assert.equal(factSourceFor(page("in.ali213.net/yjjc/202408/21927.html", "苹果m4芯片是几纳米_游侠网", "4nm"), { text: "苹果 M4 制程" }, catalog).tier, 3);
+});
+
