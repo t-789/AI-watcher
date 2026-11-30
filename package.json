@@ -15,6 +15,8 @@
     "chrome": "node scripts/start-chrome.mjs",
     "test": "node --test \"tests/**/*.test.js\"",
     "test:dataset": "node tools/test-dataset.mjs",
+    "test:compat": "node --test tests/compat/system.test.js",
+    "test:compat:chrome": "node tools/e2e/isolation-check.mjs",
     "check": "npm test && node tools/check-extension.mjs",
     "accept": "node tools/e2e/acceptance.mjs"
   }

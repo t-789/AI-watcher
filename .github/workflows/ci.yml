@@ -30,3 +30,47 @@ jobs:
 
       - name: 运行单测与扩展静态检查
         run: npm run check
+
+  compatibility:
+    name: 兼容性 · ${{ matrix.os }} · Node.js ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['22', '24']
+        include:
+          - os: ubuntu-latest
+            node: '22.13.0'
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 配置 Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 检查扩展打包及服务读写
+        run: npm run test:compat
+
+      - name: 安装 Chrome for Testing 稳定版
+        if: matrix.node == '24'
+        uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          chrome-version: stable
+
+      - name: 安装浏览器测试依赖
+        if: matrix.node == '24'
+        run: npm install --prefix ignore/temp/e2e-deps --no-save --package-lock=false --no-audit --no-fund puppeteer-core@25.17.0
+
+      - name: 检查 Chrome MV3 扩展与隔离服务
+        if: matrix.node == '24'
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          E2E_NO_SANDBOX: ${{ runner.os == 'Linux' && '1' || '0' }}
+        run: npm run test:compat:chrome

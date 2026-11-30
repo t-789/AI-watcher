@@ -4,7 +4,7 @@ AI Watcher 是 B 站网页版的本地 Chrome 扩展。它根据用户表达的�
 
 ## 安装与开始使用
 
-需要桌面 Chrome 和 Node.js 22.5 或以上。启动服务并生成可加载的扩展：
+需要桌面 Chrome。请使用 Node.js 22.13 或以上版本启动服务并生成可加载的扩展。
 
 ```bash
 npm start
@@ -49,7 +49,7 @@ $env:SEARCH_DAILY_BUDGET = '0'
 
 `npm run demo` 加载固定合成数据到 `data-demo/`，界面标出演示来源。该命令使用 3789，请先自行结束占用该端口的真实服务。开发验收使用[测试环境](docs/TESTING-QUICKSTART.md)的独立端口、数据和浏览器资料。
 
-`npm run check` 运行自动化测试和扩展静态检查。开发、评测和历史材料见[文档索引](docs/README.md)。
+`npm run check` 运行自动化测试和扩展静态检查。系统与 Chrome 测试的执行方式见[系统兼容性测试](docs/SYSTEM-COMPATIBILITY.md)。开发、评测和历史材料见[文档索引](docs/README.md)。
 
 ## 已知限制
 

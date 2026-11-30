@@ -1,37 +1,92 @@
-// 只在本机验收：真实 MV3 后台经测试扩展访问隔离服务，不访问 B 站或 AI/搜索。
+// 真实 Chrome 加载 MV3 扩展，经合成页面采集并写入隔离服务。
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { ROOT, setupE2E, startTestServer } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
 
-const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
+const require = createRequire(join(ROOT, "ignore/temp/e2e-deps/package.json"));
 const puppeteer = require("puppeteer-core");
+const chrome = findChrome();
+const homeUrl = "https://www.bilibili.com/";
+const videoTitle = "合成推荐视频：树与图入门";
+const videoPath = "/video/BV1GJ411x7h7/";
+const home = `<!doctype html><meta charset="utf-8"><title>合成推荐页</title>
+  <article class="bili-video-card"><h3 class="bili-video-card__info--tit">
+    <a href="${videoPath}">${videoTitle}</a>
+  </h3></article>`;
+
 const env = await setupE2E({ name: "isolation", defaultPort: 3792 });
 const server = await startTestServer({ port: env.port, dataDir: env.dataDir,
-  env: { ...process.env, DEEPSEEK_API_KEY: "", BOCHA_API_KEY: "", SEARCH_PROVIDER: "none" } });
+  env: { ...process.env, SEARCH_PROVIDER: "none", VERIFY_FETCH_BODY: "0" } });
+const serverClosed = once(server, "close");
 let browser;
 try {
   // 仅测试副本增加扩展内页面，用真实 runtime 消息调用真实 background。
-  writeFileSync(env.extensionDir + "/test.html", "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
+  writeFileSync(join(env.extensionDir, "test.html"), "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
   browser = await puppeteer.launch({
-    executablePath: findChrome(),
+    executablePath: chrome,
     // Puppeteer 默认带 --disable-extensions，CDP 返回 id 也不代表扩展页面可用。
     enableExtensions: true,
-    headless: "new", userDataDir: env.profile,
-    args: ["--enable-unsafe-extension-debugging", "--no-first-run"],
+    headless: true,
+    userDataDir: env.profile,
+    args: ["--enable-unsafe-extension-debugging", "--no-first-run", "--disable-background-networking",
+      "--host-resolver-rules=MAP *.bilibili.com ~NOTFOUND", "--no-proxy-server",
+      ...(process.env.E2E_NO_SANDBOX === "1" ? ["--no-sandbox"] : [])],
   });
+  const browserVersion = await browser.version();
+  console.log(`${process.platform}/${process.arch} · Node.js ${process.version} · ${browserVersion}`);
   const cdp = await browser.target().createCDPSession();
   const { id } = await cdp.send("Extensions.loadUnpacked", { path: env.extensionDir });
-  const page = await browser.newPage();
-  await page.goto("chrome-extension://" + id + "/test.html");
-  const result = await page.evaluate(() => chrome.runtime.sendMessage({ type: "status" }));
+  const extensionPage = await browser.newPage();
+  await extensionPage.goto("chrome-extension://" + id + "/test.html");
+  const result = await extensionPage.evaluate(() => chrome.runtime.sendMessage({ type: "status" }));
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.data.port, env.port);
   assert.equal(result.data.data_mode, "empty");
   assert.equal(result.data.ai.mode, "degraded");
-  writeFileSync(env.runDir + "/isolation-report.json", JSON.stringify(result, null, 2));
-  console.log("PASS 测试扩展已装载，真实后台消息只连隔离端口 " + env.port + "，数据库为空且 AI 降级");
+  console.log("PASS MV3 扩展连接隔离端口 " + env.port + "，数据库为空且 AI 降级");
+
+  const page = await browser.newPage();
+  await page.setRequestInterception(true);
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.url() === homeUrl) {
+      return request.respond({ contentType: "text/html; charset=utf-8", body: home });
+    }
+    if (request.url().startsWith("chrome-extension://")) return request.continue();
+    return request.abort();
+  });
+  await page.goto(homeUrl, { waitUntil: "domcontentloaded" });
+  const ball = await page.waitForSelector('#ai-watcher-host >>> [data-role="ball"]', { visible: true });
+  await ball.click();
+  await page.waitForSelector('#ai-watcher-host >>> [data-role="drawer"]', { visible: true });
+  console.log("PASS 合成首页完成扩展注入，悬浮球可打开抽屉");
+
+  const captured = await extensionPage.waitForFunction(async () => {
+    const status = await chrome.runtime.sendMessage({ type: "status" });
+    return status.ok && status.data.counts.exposures > 0 ? status.data.counts : false;
+  }, { polling: 250 });
+  const counts = await captured.jsonValue();
+  assert.deepEqual(counts, { items: 1, exposures: 1, actions: 0 });
+  const exported = await fetch(env.base + "/api/export", { signal: AbortSignal.timeout(5000) });
+  assert.equal(exported.status, 200);
+  const records = (await exported.text()).trim().split("\n").map((line) => JSON.parse(line));
+  const item = records.find((record) => record.type === "item");
+  const exposure = records.find((record) => record.type === "exposure");
+  assert.equal(item?.title, videoTitle);
+  assert.equal(item.url, new URL(videoPath, homeUrl).href);
+  assert.equal(exposure?.page_context, "home");
+  assert.equal(exposure.content_id, item.content_id);
+  console.log("PASS 合成首页视频经内容脚本、MV3 后台与本地 API 入库，可导出对应曝光");
+
+  writeFileSync(join(env.runDir, "isolation-report.json"), JSON.stringify({
+    ...result, browser: browserVersion, node: process.version, platform: process.platform, arch: process.arch, counts,
+  }, null, 2));
 } finally {
-  try { await browser?.close(); } finally { server.kill("SIGTERM"); }
+  try { await browser?.close(); } finally {
+    server.kill("SIGTERM");
+    await serverClosed;
+  }
 }

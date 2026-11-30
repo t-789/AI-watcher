@@ -4,7 +4,7 @@
 
 ## 1. 克隆项目
 
-准备桌面版 Chrome、Git 和 Node.js。Node.js 最低要求 **22.5**，新安装可选择当前 LTS 版本。打开终端或 PowerShell，执行：
+准备桌面版 Chrome、Git 和 Node.js **22.13 或以上版本**。打开终端或 PowerShell，运行以下命令。
 
 ~~~bash
 git --version
@@ -78,6 +78,7 @@ $env:SEARCH_PROVIDER = 'none'
 
 - [人工验收与标注](MANUAL-EVALUATION.md)记录 B 站页面步骤、字幕、来源及故障反馈。
 - [测试集与场景](TEST-B.md)列出覆盖范围，[测试脚本与结果留存](TEST-C.md)说明统一入口的规划及已有检查命令。
+- [系统兼容性测试](SYSTEM-COMPATIBILITY.md)提供扩展打包、服务重启和 Chrome 合成页采集的自动检查。
 - [事实核验 v1 测评](FACT-EVAL-V1.md)使用固定资料，可在不启动扩展和服务时运行。
 
 自动化使用 [共用 harness](../tools/e2e/harness.mjs)。真实浏览环境为 `3789 + data/`，自动化使用 3790 以上端口和独立数据目录、未登录 profile。单元测试可使用端口 0。

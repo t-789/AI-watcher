@@ -11,6 +11,7 @@
 | 查事件补充、专业评价和自动分析 | [专业视角](PERSPECTIVES.md) |
 | 查功能与外发边界、前端规范 | [采集与合规](COMPLIANCE.md)、[前端设计](FRONTEND_DESIGN_SYSTEM.md) |
 | 准备测试环境、人工验收 | [测试环境](TESTING-QUICKSTART.md)、[人工验收](MANUAL-EVALUATION.md) |
+| 验证操作系统、Node.js 与 Chrome 扩展 | [系统兼容性测试](SYSTEM-COMPATIBILITY.md) |
 | 测试规划与提交 | [A 需求与验收](TEST-A.md)、[B 测试集与场景](TEST-B.md)、[C 脚本与留存](TEST-C.md)、[D 分工与提交](TEST-D.md) |
 | 回放和评分冻结事实核验数据 | [事实核验 v1 测评](FACT-EVAL-V1.md) |
 | 接手未完成事项或追溯旧设计与验证 | [交接](HANDOVER.md)、[迁移与历史索引](archive/README.md) |
