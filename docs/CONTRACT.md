@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 ## 专业视角
 
-策略版本由 [`POLICY_VERSION`](../src/features/perspectives/config.js)标识，当前为 `perspectives-2026-11-19.3-auto`。缓存、自动门槛、来源和取消规则见[专业视角](PERSPECTIVES.md)。以下是当前接口，旧 `claim_id` 仅用于附加观点选择，事件资料不以作者认同为前提。
+策略版本由 [`POLICY_VERSION`](../src/features/perspectives/config.js)标识，当前为 `perspectives-2026-11-30-roundup`。缓存、自动门槛、来源和取消规则见[专业视角](PERSPECTIVES.md)。旧 `claim_id` 仅用于附加观点选择，事件资料不以作者认同为前提。
 
 ### 请求与错误
 
@@ -299,8 +299,10 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `status` | 已存轮次通常为 `running / done / partial / degraded / cancelled`；重启后无对应在途任务的 `running/queued` 在读取时标为 `interrupted` |
 | `stage / core_status / expert_status / result_version` | 阶段与核心/专业卡各自状态；持久化更新递增结果版本 |
 | `eligibility / assessment / summary / reason_codes` | 适用性、事件资料状态、说明与失败原因。`assessment:"event_context"` 仅表示有事件补充资料，不是事实核验档位 |
-| `event / events / requested_event_id` | 本轮所选事件、合法候选与显式选择；事件含 `id/entity/kind/anchors/qualifiers/queries/input_basis`，`kind` 为 `event/issue`，`input_basis` 为 `observed_excerpt/metadata_only` |
-| `context[]` | `{kind,label,text,status,evidence:[{source_id,quote}],at}`。`kind` 为 `background/timeline/stakeholders/response/impact`，`status` 为 `reported/party_statement/disputed/general_context`。`text` 是来源逐字引文；`at` 只取事件经过引文中明确的发生日期，否则为 null |
+| `event / events / requested_event_id` | 本轮所选事件、合法候选与显式选择；事件含 `id/entity/action/kind/anchors/qualifiers/queries/input_basis`。新事件身份按主体、行动、类别和限定排序生成；`input_basis` 是 `observed_excerpt/metadata_only` |
+| `context[]` | `{kind,label,text,status,evidence:[{source_id,quote}],at,novelty}`。`kind` 为 `background/timeline/stakeholders/response/impact`，`status` 为 `reported/party_statement/disputed/general_context`。`text` 是来源逐字引文；`at` 只取时间线引文中明确的发生日期，否则为 null。`novelty` 为 `new/covered/uncertain/uncompared`，旧记录无此字段，不标为新增 |
+| `video_facts[]` | 同事件已观测字幕锚点，最多24条 `{quote,attitude,t_ms,end_ms}`。时间是原文所在片段的范围，不表示原句逐字对时。新一轮同事件可复用 |
+| `viewpoints[] / viewpoint_status` | 真实公开观点的 `{speaker,quote,relation,source_id}`，关系为 `disagrees/conditional_support/different_priority`；查询状态为 `not_applicable/complete/unavailable`，`complete` 不表示找到了观点 |
 | `coverage / open_questions` | `{covered,missing,search_complete}` 及缺失方面的待查问题。通用背景不算已覆盖的事件维度 |
 | `claim / claims / claim_assessment / angles` | 兼容观点及可选的具体原句局限分析，与事件补充及事实核验档位分开 |
 | `evidence / evidence_basis / observed` | 入选来源、当前 `search_snippet` 依据及实际输入快照。`observed.passages` 的定位用 `t_ms`（毫秒） |
@@ -309,7 +311,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `trigger / checked_at / created_at / updated_at` | 自动或手动触发、资料检查与轮次存储时间 |
 | `stale / cached / previous_result` | 按需返回的过期标记、缓存命中与此前可用资料。旧资料保留原范围，不冒充当前输入的结果 |
 
-GET 的 `fallback` 为 `{title,excerpt,excerpt_at,chars,watched_s,questions,basis,note}`，是当前视频线索和固定阅读问题，不是专业评价。`roles[]` 含 `id/title/version/questions`。
+GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,watched_s,questions,basis,note}`；`topics` 最多三条来自标题的未核实线索。多条标题线索另提供最多六个 `event_options` 的 `{id,title}`，可把其 `id` 作为 `event_id` 提交；服务端用当前视频标题验证并独立分析所选标题，不将外部资料标为视频未提及。`auto_policy.first_watch_s` 是前端开始同步观看门槛用的最少媒体秒，是否分析仍由服务端判定。任务进入检索阶段即可读取初步 `event`，不必等核心完成。`roles[]` 含 `id/title/version/questions`。
 
 专业卡保留 `role_id/focus/recognizes/facts/analysis/evaluation/tradeoff/conditions/uncertainty/question`。`facts[]` 每项有 `{text,evidence:[{source_id,quote}]}`；`analysis[]` 与 `evaluation` 的 `basis_fact_indices` 是**本卡事实数组从 0 开始的下标**。评价另有 `value_premises/assumptions`；没有有效事实引用的评价被丢弃，整卡还须通过复核，不能只凭专业角色名生成判断。
 

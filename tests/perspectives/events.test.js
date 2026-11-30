@@ -43,6 +43,16 @@ test("标题可定位主题但披露没有字幕，泛指身份拒绝", () => {
   assert.equal(titleOnly.input_basis, "metadata_only");
   assert.equal(validateEvents({ events: [{ ...eventRaw, entity: "这件事" }] }, input).length, 0);
 });
+test("合集锚点容忍字幕标点差异，返回原文，不把其他标题的动作拼进当前事件", () => {
+  const text = "星河 公司宣布 调整 夜班安排 员工表示正在沟通";
+  const scoped = { ...input, roundup: true, title: "星河公司取消早班；星河公司调整夜班安排", passages: [{ ...input.passages[0], text }] };
+  const raw = { ...eventRaw, action: "调整夜班安排", qualifiers: [], anchors: [{ from: "passage", passage_id: "p0", quote: "星河公司宣布：调整夜班安排。" }] };
+  const validate = (e, pack = scoped) => validateEvents({ events: [e], video_facts: [] }, pack);
+  const [accepted] = validate(raw);
+  assert.equal(accepted.anchors[0].quote, "星河 公司宣布 调整 夜班安排");
+  assert.deepEqual(validate({ ...raw, action: "取消早班", anchors: [...raw.anchors, { from: "title", quote: "星河公司取消早班" }] }), []);
+  assert.deepEqual(validate(raw, { ...scoped, passages: [{ ...scoped.passages[0], text: text + "。" + text }] }), []);
+});
 test("事件补充拒绝同主体其他事件、伪造引文和低档来源，不把概括写成事实", () => {
   const valid = validateContext(contextRaw, event, sources);
   assert.equal(valid.length, 2); assert.equal(valid[0].text, sources[0].snippet); assert.equal(valid[0].at, "2026-11-18");
@@ -113,6 +123,52 @@ test("未采到字幕但标题明确，也能补充事件信息", async (t) => {
   x.service.start("titleonly"); await x.service.wait("titleonly");
   const r = x.service.peek("titleonly"); assert.equal(r.assessment, "event_context"); assert.equal(r.event.input_basis, "metadata_only");
   assert.equal(r.claim_assessment, null);
+});
+test("合集优先最新片段；未识别时可单选标题并分析，不能混入别条新闻", async (t) => {
+  const x = eventSetup(t);
+  const first = "北城机场恢复夜航", target = "星河公司调整夜班安排";
+  x.store.patchItem("event", { title: `【11月21日 下午】${first}；${target}` });
+  x.store.upsertSegments("event", [{ t: 460, t_end: 467, text: "星河 公司宣布 调整 夜班安排" }]);
+  const options = x.service.peek("event").fallback.event_options;
+  assert.deepEqual(options.map((o) => o.title), [first, target]);
+  const selected = options[1].id;
+  let activeHasEvent = true;
+  const original = x.ai.perspective;
+  x.ai.perspective = async (stage, pack, opts) => {
+    if (stage !== "extract") return original(stage, pack, opts);
+    if (pack.roundup) {
+      assert.deepEqual(pack.passages.map((p) => p.t_ms), [460000]);
+      if (!activeHasEvent) return { value: { events: [{ entity: "北城机场", action: "恢复夜航", kind: "event",
+        anchors: [{ from: "title", quote: first }] }], video_facts: [] } };
+    } else {
+      assert.equal(pack.title, target);
+      assert.deepEqual(pack.passages, []);
+      assert.equal(pack.desc, "");
+    }
+    const anchors = pack.roundup ? [{ from: "passage", passage_id: pack.passages[0].id, quote: "星河公司宣布调整夜班安排" }]
+      : [{ from: "title", quote: target }];
+    return { value: { events: [{ ...eventRaw, action: "夜班安排", anchors }], video_facts: [] } };
+  };
+  x.service.start("event"); await x.service.wait("event");
+  assert.equal(x.service.peek("event").event.input_basis, "observed_excerpt");
+  const requests = x.queries.length;
+  activeHasEvent = false;
+  x.service.start("event", { force: true }); await x.service.wait("event");
+  assert.deepEqual(x.service.peek("event").reason_codes, ["roundup_unresolved"]);
+  assert.equal(x.queries.length, requests);
+  x.service.start("event", { event_id: selected, with_expert: true }); await x.service.wait("event");
+  const result = x.service.peek("event");
+  assert.equal(result.event.input_basis, "metadata_only");
+  assert.equal(result.requested_event_id, selected);
+  assert.equal(result.assessment, "event_context");
+  assert.ok(result.context.every((c) => c.novelty === "uncompared"));
+  assert.equal(result.expert_cards.length, 1);
+  assert.ok(x.queries.every(({ q }) => !q.includes("北城机场")));
+  x.service.start("event", { event_id: "headline:invalid", with_expert: true }); await x.service.wait("event");
+  const rejected = x.service.peek("event");
+  assert.deepEqual(rejected.reason_codes, ["headline_changed"]);
+  assert.equal(rejected.previous_result, undefined);
+  assert.equal(x.queries.length, requests);
 });
 test("一条检索失败仍可保留有出处的补充，并允许按需专业评价", async (t) => {
   const x = eventSetup(t); let requests = 0; const original = x.search.search;

@@ -22,15 +22,18 @@ function experts(x) {
 test("自动门槛区分前台、观看时长、材料、冷却和相同输入", () => {
   assert.equal(decide().state, "ready");
   assert.equal(decide({ foreground: false }).state, "background");
-  assert.equal(decide({ watchedS: 11 }).state, "waiting_playback");
+  assert.equal(decide({ watchedS: AUTO.firstWatchS - 1 }).state, "waiting_playback");
+  assert.equal(decide({ watchedS: AUTO.firstWatchS, observation: { ...observation, chars: 18 } }).state, "ready");
   assert.equal(decide({ observation: { ...observation, chars: 0, hasTitle: false } }).state, "waiting_material");
-  assert.equal(decide({ watchedS: 19, observation: { ...observation, chars: 0 } }).state, "waiting_material");
-  assert.equal(decide({ observation: { ...observation, chars: 0 } }).state, "ready", "无字幕但标题明确，20秒后可尝试");
+  assert.equal(decide({ watchedS: AUTO.metadataWatchS - 1, observation: { ...observation, chars: 0 } }).state, "waiting_material");
+  assert.equal(decide({ watchedS: AUTO.metadataWatchS, observation: { ...observation, chars: 0 } }).state, "ready", "无字幕但标题明确，5秒后可尝试");
   const previous = { attempts: [NOW - 1000], keys: [], title_hash: "title", input_hash: "old" };
   assert.equal(decide({ previous }).state, "cooldown");
   assert.equal(decide({ previous: { ...previous, input_hash: "input" } }).state, "waiting_new_material");
   assert.equal(decide({ previous: { ...previous, keys: ["a"] } }).state, "waiting_new_material", "重看或滑动窗口不应把旧字幕再算新线索");
   assert.equal(decide({ previous, now: NOW + 20000, latest: { eligibility: "needs_context" } }).state, "ready");
+  const shortNew = { ...observation, chars: 18, keys: [{ key: "short", chars: 18 }] };
+  assert.equal(decide({ previous, observation: shortNew, now: NOW + AUTO.contextRetryMs, latest: { event: { input_basis: "metadata_only" } } }).state, "ready");
   assert.equal(decide({ previous, now: NOW + 60000, latest: { core_status: "degraded" } }).state, "cooldown");
   assert.equal(decide({ previous: { ...previous, input_hash: "input" }, now: NOW + 120000, latest: { core_status: "degraded" } }).state, "ready", "无新字幕的暂时故障也能有界自动恢复");
 });
@@ -39,15 +42,16 @@ test("自动次数是滚动24小时限额，过期输入也可重新准备资料
   assert.equal(decide({ previous: { attempts: [NOW - AUTO.windowMs], input_hash: "input", keys: ["a"] } }).state, "ready");
 });
 test("退化内容只取已有视频线索和固定阅读问题，不编事件结论", () => {
-  const f = buildFallback({ title: "测试视频", passages: [{ text: "收到的视频片段", t_ms: 1000 }] }, "economics", 12);
+  const f = buildFallback({ title: "【11月21日 下午】甲市地铁调整末班车；乙市公布公交安排；丙市回应线路建议；还有第四个议题", passages: [{ text: "收到的视频片段", t_ms: 1000 }] }, "economics", 12);
   assert.equal(f.excerpt, "收到的视频片段"); assert.equal(f.basis, "video_material"); assert.equal(f.questions.length, 2);
   assert.match(f.note, /尚不是/); assert.match(f.questions[0], /成本/);
+  assert.deepEqual(f.topics, ["甲市地铁调整末班车", "乙市公布公交安排", "丙市回应线路建议"]);
 });
 test("无按钮自动完成核心与一位专家，GET 仍零副作用，重复字幕不追加模型", async (t) => {
   const x = setup(t); ready(x); experts(x);
   const empty = x.service.peek("c1"); assert.equal(empty.fallback.chars > 60, true); assert.equal(x.calls.length, 0);
   assert.equal(x.service.auto("c1", { foreground: false, watched_s: 30 }).automatic.scheduled, false);
-  assert.equal(x.service.auto("c1", { foreground: true, watched_s: 11 }).automatic.scheduled, false);
+  assert.equal(x.service.auto("c1", { foreground: true, watched_s: AUTO.firstWatchS - 1 }).automatic.scheduled, false);
   const first = x.service.auto("c1", { foreground: true, watched_s: 30 }); assert.equal(first.automatic.scheduled, true);
   await x.service.wait("c1"); const done = x.service.peek("c1");
   assert.equal(done.core_status, "done"); assert.equal(done.expert_cards.length, 1); assert.equal(done.trigger, "auto");
@@ -58,8 +62,44 @@ test("无按钮自动完成核心与一位专家，GET 仍零副作用，重复�
 test("观看时长以已入库的区间去重，不接受仅前端声称已经观看", (t) => {
   const x = setup(t); ready(x, 0);
   assert.equal(x.service.auto("c1", { foreground: true, watched_s: 9999 }).automatic.state, "waiting_playback");
-  x.store.setCoverage({ content_id: "c1", intervals: [[0, 10], [0, 10]] });
+  x.store.setCoverage({ content_id: "c1", intervals: [[0, 2], [0, 2]] });
   assert.equal(x.service.auto("c1", { foreground: true, watched_s: 9999 }).automatic.state, "waiting_playback");
+});
+test("检索关闭时仍可快速识别主题，不重复同输入也不生成无来源评价", async (t) => {
+  const x = setup(t, { search: null });
+  x.store.setCoverage({ content_id: "c1", intervals: [[0, 3]] });
+  const activity = { foreground: true, watched_s: 3 };
+  assert.equal(x.service.auto("c1", activity).automatic.scheduled, true);
+  await x.service.wait("c1");
+  const r = x.service.peek("c1");
+  assert.equal(r.event.entity, "星河电脑");
+  assert.match(r.summary, /已初步识别主题.*检索未启用/);
+  assert.deepEqual(r.reason_codes, ["search_disabled"]);
+  assert.deepEqual(x.calls.map(({ stage }) => stage), ["extract"]);
+  assert.deepEqual(r.expert_cards, []);
+  assert.equal(x.service.auto("c1", activity).automatic.state, "waiting_new_material");
+});
+test("等待慢检索时先读到事件；检索凭据恢复后可立即续跑", async (t) => {
+  const x = setup(t); ready(x);
+  let release;
+  const liveSearch = x.search.search;
+  x.search.mode = "disabled";
+  x.search.search = () => new Promise((resolve) => { release = resolve; });
+  const activity = { foreground: true, watched_s: 30 };
+  x.service.auto("c1", activity);
+  await new Promise((resolve) => setImmediate(resolve));
+  const waiting = x.service.peek("c1");
+  assert.equal(waiting.stage, "search");
+  assert.equal(waiting.event.entity, "星河电脑");
+  assert.deepEqual(waiting.context, []);
+  release({ ok: false, notes: { reason: "no_api_key", requests: 0 } });
+  await x.service.wait("c1");
+  assert.match(x.service.peek("c1").summary, /检索服务未配置/);
+  assert.equal(x.service.auto("c1", activity).automatic.scheduled, false);
+  x.search.mode = "live"; x.search.search = liveSearch;
+  assert.equal(x.service.auto("c1", activity).automatic.scheduled, true);
+  await x.service.wait("c1");
+  assert.equal(x.service.peek("c1").assessment, "event_context");
 });
 test("新材料仍受服务端冷却约束，重启后预算和已处理线索保留，reset 清除", async (t) => {
   let clock = NOW; const x = setup(t, { now: () => clock }); ready(x);

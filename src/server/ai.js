@@ -893,7 +893,7 @@ export function createAI(options = {}) {
     const used = {};
     try {
       const value = await callChat(system, JSON.stringify(input), { used, signal: requestOptions.signal,
-        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "experts" ? 1800 : 1400 });
+        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "review" ? 1400 : 2400 });
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;

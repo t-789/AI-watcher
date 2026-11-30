@@ -1,7 +1,7 @@
 // 自动门控为纯函数；读取状态、持久化和启动任务由 service 负责。
 import { AUTO } from "./config.js";
 export function automaticDecision({ previous = {}, observation, inputHash, watchedS = 0, foreground = false,
-  latest, busy = false, now, policy = AUTO }) {
+  latest, busy = false, searchReady = true, now, policy = AUTO }) {
   const attempts = (previous.attempts || []).filter((t) => Number.isFinite(t) && t <= now && now - t < policy.windowMs);
   const result = { state: "waiting_material", scheduled: false, remaining: Math.max(0, policy.maxRounds - attempts.length),
     watched_s: Math.floor(watchedS), chars: observation.chars, next_at: null };
@@ -12,12 +12,16 @@ export function automaticDecision({ previous = {}, observation, inputHash, watch
   if (!result.remaining) return { ...result, state: "daily_limit" };
   const known = new Set(previous.keys || []);
   const novel = observation.keys.filter((s) => !known.has(s.key)).reduce((sum, s) => sum + s.chars, 0);
-  const failed = ["degraded", "running"].includes(latest?.core_status) || ["cancelled", "interrupted"].includes(latest?.status);
+  const unconfigured = latest?.reason_codes?.some((code) => code === "search_disabled" || code === "no_api_key");
+  if (unconfigured && searchReady) return { ...result, state: "ready" };
+  const failed = !unconfigured && (["degraded", "running"].includes(latest?.core_status) || ["cancelled", "interrupted"].includes(latest?.status));
+  const contextMissing = ["needs_context", "not_applicable"].includes(latest?.eligibility)
+    || latest?.event?.input_basis === "metadata_only";
   const retryFailure = failed && attempts.length && now - attempts.at(-1) >= policy.failureBackoffMs;
-  if (!retryFailure && attempts.length && (previous.input_hash === inputHash || novel < policy.minNewChars && previous.title_hash === observation.titleHash)) {
+  const minNew = contextMissing ? policy.contextNewChars : policy.minNewChars;
+  if (!retryFailure && attempts.length && (previous.input_hash === inputHash || novel < minNew && previous.title_hash === observation.titleHash)) {
     return { ...result, state: "waiting_new_material" };
   }
-  const contextMissing = latest?.eligibility === "needs_context" || latest?.eligibility === "not_applicable";
   const delay = failed ? policy.failureBackoffMs : contextMissing ? policy.contextRetryMs : policy.cooldownMs;
   const next = attempts.length ? attempts.at(-1) + delay : 0;
   if (now < next) return { ...result, state: "cooldown", next_at: next };
@@ -34,9 +38,15 @@ const QUESTIONS = {
   public_health: ["证据针对哪些人群和健康结果？", "群体研究能否支持这里的具体建议？"],
 };
 export const readingQuestions = (roleId) => QUESTIONS[roleId] || QUESTIONS.research_methods;
-export function buildFallback(input, roleId, watchedS = 0) {
+export function headlineTopics(title) {
+  const headline = title.replace(/^(?:【[\d年月日时:\s上午下午晚间.-]+】|\[[\d年月日时:\s上午下午晚间.-]+\])\s*/, "");
+  return [...new Set(headline.split(/[；;｜|\n]/).map((part) => part.trim())
+    .filter((part) => (part.match(/\p{L}/gu)?.length || 0) >= 4 && part.length >= 6))].slice(0, 6);
+}
+export function buildFallback(input, roleId, watchedS = 0, eventOptions = []) {
   const recent = input.passages.at(-1);
   return { title: input.title || "正在接收当前视频信息", excerpt: recent?.text.slice(-180) || "",
+    topics: headlineTopics(input.title).slice(0, 3), event_options: eventOptions,
     excerpt_at: recent?.t_ms ?? null, chars: input.passages.reduce((n, p) => n + p.text.length, 0),
     watched_s: Math.floor(watchedS), questions: readingQuestions(roleId),
     basis: "video_material", note: "以下仅是视频线索与阅读提示，尚不是已核实的事件信息或专业评价。" };

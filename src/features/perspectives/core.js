@@ -36,7 +36,9 @@ export function validateClaims(raw, passages) {
     const dimensions = [...new Set(list(c.dimensions))].filter((d) => Object.hasOwn(DIMENSIONS, d)).slice(0, 3);
     const queries = [...new Set(list(c.queries).map((q) => short(q, 120)))].filter((q) => entity.length >= 2 && quote.includes(entity)
       && q.includes(entity) && !/https?:|www\.|BV[\w]{8,}|uid\s*[:=]/i.test(q)).slice(0, 3);
+    const focus = short(c.focus, 45);
     return [{ id: p.id + ":" + quote, quote, passage_id: p.id, t_ms: p.t_ms, entity: quote.includes(entity) ? entity : "",
+      ...(focus.length >= 2 && quote.includes(focus) && !/https?:|www\.|BV[\w]{8,}|uid\s*[:=]/i.test(focus) ? { focus } : {}),
       type: c.type, attitude: c.attitude, scope: ["universal", "bounded"].includes(c.scope) ? c.scope : "unknown",
       qualified: c.qualified !== false, context_clear: c.context_clear === true, dimensions, queries }];
   });
