@@ -22,7 +22,13 @@ export function cleanup(dir) {
 
 export async function startServer(app) {
   const server = createServer(app);
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
   const { port } = server.address();
   return {
     url: "http://127.0.0.1:" + port,

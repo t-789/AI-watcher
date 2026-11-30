@@ -11,3 +11,4 @@ dist/
 npm-debug.log*
 /.agents/skills/
 /verify-design-docs/*
+/tests/datasets/results/

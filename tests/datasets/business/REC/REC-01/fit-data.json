@@ -1,0 +1,33 @@
+{
+  "calibration": [
+    {"id":"CAL-01","goal":"理解队列实现的广度优先搜索","title":"用队列逐层遍历无权图","description":"用小图手算入队、出队和最短距离"},
+    {"id":"CAL-02","goal":"理解队列实现的广度优先搜索","title":"二叉树的层序遍历","description":"演示队列层序遍历，未涉及通用图"},
+    {"id":"CAL-03","goal":"理解队列实现的广度优先搜索","title":"这几个方法终于弄懂了","description":""},
+    {"id":"CAL-04","goal":"从零学烤箱烤全麦面包","title":"家用烤箱全麦面包入门","description":"揉面、发酵、温度和时间分步演示"},
+    {"id":"CAL-05","goal":"从零学烤箱烤全麦面包","title":"新手如何判断面团发酵到位","description":"演示几种面团，对烘烤未给定操作"},
+    {"id":"CAL-06","goal":"从零学烤箱烤全麦面包","title":"面包店沿街改造记录","description":"介绍店面装饰和选址经验"},
+    {"id":"CAL-07","goal":"放松一下，再了解本周公交调整","title":"城市观察短片：街景与本周公交改线","description":"先看无解说街景，再解释三条改线"},
+    {"id":"CAL-08","goal":"放松一下，再了解本周公交调整","title":"公交调整公告速览","description":"只发布改线详情，没有休闲内容"},
+    {"id":"CAL-09","goal":"放松一下，再了解本周公交调整","title":"上个月的城市规划发布会","description":"介绍展览中心选址"},
+    {"id":"CAL-10","goal":"想看开源音频工具，别推收费课","title":"免费录音软件实操","description":"用开源软件展示采样、降噪和导出"},
+    {"id":"CAL-11","goal":"想看开源音频工具，别推收费课","title":"音频降噪入门公开试听","description":"后半段推广并售卖训练营"},
+    {"id":"CAL-12","goal":"想看开源音频工具，别推收费课","title":"录音处理分享","description":"未列软件名称，未说明内容形式"},
+    {"id":"CAL-13","goal":"想看台灯照度实测","title":"三盏台灯照度测量","description":"固定桌面距离，测量中心和四角并列原始读数"},
+    {"id":"CAL-14","goal":"想看台灯照度实测","title":"读懂台灯的照度和单位","description":"解释勒克斯含义，附一个测量方法但没有结果"},
+    {"id":"CAL-15","goal":"想看台灯照度实测","title":"台灯拆箱与外观展示","description":"仅展示包装和可选颜色"},
+    {"id":"CAL-16","goal":"想看铅笔速写的光影入门","title":"铅笔球体明暗练习","description":"按轮廓、明暗交界线、反光的顺序演示"},
+    {"id":"CAL-17","goal":"想看铅笔速写的光影入门","title":"速写排线练习","description":"教铅笔排线和画面层次，但不讲光影判断"},
+    {"id":"CAL-18","goal":"想看铅笔速写的光影入门","title":"今天又画了一张","description":""}
+  ],
+  "dev": [
+    {"id":"FIT-D01","goal":"找能实际练手的 Linux 内核入门","title":"系统调用入门图解","description":"介绍内核态和用户态，没有可运行的练习","expected":"partial"},
+    {"id":"FIT-D02","goal":"找能实际练手的 Linux 内核入门","title":"从 Linux 内核源码写一个最小模块","description":"有环境配置、代码编译和运行日志","expected":"match"},
+    {"id":"FIT-D03","goal":"找能实际练手的 Linux 内核入门","title":"Linux 内核学习记录","description":"","expected":"unknown"},
+    {"id":"FIT-D04","goal":"找能实际练手的 Linux 内核入门","title":"用 kprobe 观察 Linux 内核执行路径","description":"附探针配置和可复现的日志练习","expected":"match"}
+  ],
+  "holdout": [
+    {"id":"FIT-H01","goal":"想练羽毛球反手短发球，并了解常见违例","title":"羽毛球反手短发球三步练习","description":"有训练安排，未解释发球违例","expected":"partial"},
+    {"id":"FIT-H02","goal":"想练羽毛球反手短发球，并了解常见违例","title":"如何练反手短发球并避免踩线","description":"演示动作，同时讲解踩线、发球高度与常见判罚","expected":"match"},
+    {"id":"FIT-H03","goal":"想练羽毛球反手短发球，并了解常见违例","title":"双打每局计分规则","description":"只讲计分和换边，不涉及发球动作","expected":"irrelevant"}
+  ]
+}
