@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { automaticDecision } from "../../../../../src/features/perspectives/automatic.js";
 import { expertSources, summarizeContext, validateContext, validateEvents } from "../../../../../src/features/perspectives/events.js";
 import { NOW } from "../../../pilot-fixture.mjs";
-import { caseOf, regression } from "../../../reuse.mjs";
+import { caseOf, manualCase, regression } from "../../../reuse.mjs";
 import { evidenceLossCases } from "./evidence-loss.mjs";
 
 export const cases = [
@@ -41,14 +41,14 @@ export const cases = [
     assert.equal(summarizeContext(withOriginal).assessment, "event_context");
     assert.deepEqual(expertSources({ context: withOriginal, evidence }).map(({ source_id }) => source_id), ["background", "right-event"]);
   }),
-  caseOf("PER-02-05", "BND-07 专业视角首轮分别核对 3 秒加 18 字、仅标题 5 秒及前台限制", () => {
+  caseOf("PER-02-05", "BND-07 专业视角首轮分别核对 12 秒加 60 字、仅标题 20 秒及前台限制", () => {
     const scenarios = [
-      { watchedS: 2.9, chars: 18, expected: "waiting_playback" },
-      { watchedS: 3, chars: 17, expected: "waiting_material" },
-      { watchedS: 3, chars: 18, expected: "ready" },
-      { watchedS: 4.9, chars: 0, hasTitle: true, expected: "waiting_material" },
-      { watchedS: 5, chars: 0, hasTitle: true, expected: "ready" },
-      { watchedS: 5, chars: 0, expected: "waiting_material" },
+      { watchedS: 11.9, chars: 60, expected: "waiting_playback" },
+      { watchedS: 12, chars: 59, expected: "waiting_material" },
+      { watchedS: 12, chars: 60, expected: "ready" },
+      { watchedS: 19.9, chars: 0, hasTitle: true, expected: "waiting_material" },
+      { watchedS: 20, chars: 0, hasTitle: true, expected: "ready" },
+      { watchedS: 20, chars: 0, expected: "waiting_material" },
       { watchedS: 30, chars: 60, hasTitle: true, foreground: false, expected: "background" },
     ];
     for (const { watchedS, chars, hasTitle = false, foreground = true, expected } of scenarios) {
@@ -61,4 +61,6 @@ export const cases = [
     ...entry,
     sources: ["tests/datasets/business/PER/PER-02/evidence-loss.mjs"],
   })),
+  manualCase("PER-02-14", "FUN-06 博查来源可达性与落地内容核对",
+    "tests/datasets/business/PER/PER-02/README.md"),
 ];
