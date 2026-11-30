@@ -1,0 +1,2 @@
+{"case_id":"Q5HRD243","claim_id":"C2","snapshot_id":"S-CA07E5C7","snippet":"true","body":"true","annotator":"holdout-a2"}
+{"case_id":"Q5HRD247","claim_id":"C3","snapshot_id":"S-F7CD7E76","snippet":"abstain","body":"abstain","gap":{"decisive_gap":"±1 行裁断后断言行只剩「同比是百分之五点七」，neighbours 均为 null，主体、指标与统计口径缺失","why_not_refutable":"5.7% 在材料中对应「全国工业生产者出厂价格同比」，但断言主体已被裁断，无法排除它指向其他分项、其他口径或环比序列，故既不能支持也不能反驳"},"annotator":"holdout-a2"}

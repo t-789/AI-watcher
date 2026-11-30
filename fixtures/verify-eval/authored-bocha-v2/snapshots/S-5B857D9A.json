@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-5B857D9A",
+  "query_id": "b4-holdout/FAM-B4A-DOTNET-LTS/q2",
+  "provider": "bocha",
+  "query": ".NET 10 三年 长期支持 LTS learn.microsoft.com dotnet core 新增功能",
+  "clean_query": ".NET 10 三年 长期支持 LTS learn.microsoft.com dotnet core 新增功能",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:08Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.leavescn.com/Articles/Content/3763",
+      "title": "ASP.NET Core 网站值得升级到 .NET 10 吗?评估利弊与实战建议",
+      "snippet": "为什么考虑升级到\n.NET\n10\n长期支持(LTS)优势\n.NET\n10\n是一个长期支持版本(LTS),这意味着你可以获得更长时间的安全更新和维护支持。这对生产环境的\nASP.NET\nCore\n网站尤",
+      "summary": "为什么考虑升级到\n.NET\n10\n长期支持(LTS)优势\n.NET\n10\n是一个长期支持版本(LTS),这意味着你可以获得更长时间的安全更新和维护支持。这对生产环境的\nASP.NET\nCore\n网站尤为重要,因为稳定性和安全性直接影响业务运行。\n显著的性能提升\n运行时方面,.NET\n10\n在\nJIT\n编译器上进行了优化,比如更智能的方法内联、循环倒置(loop\ninversion)、数组接口方法去虚拟化等,从而减少抽象开销。\n内存管理方面,引入自动内存池清理机制(automatic\nmemory\npool\neviction),减少长期运行应用的内存占用。\n支持\nAVX\n10.2\n指令集,有望为未来数值计算或高性能场景打下基础。\nASP.NET\nCore\n/\nWeb\n框架增强\nBlazor\n性能改进:QuickGrid\n组件新增\nRowClass\n参数,可以根据行数据动态设置\nCSS\n类,从而灵活控制\nUI\n展示。\nOpenAPI\n3.1\n支持:.NET\n10\n默认支持\nOpenAPI\n3.1,这让\nAPI\n文档更现代、更标准,对微服务、API-first\n开发非常有利。\n最小\nAPI(Minimal\nAPIs)改进:减少样板代码,更便于快速构建轻量接口服务。\n认证与授权机制更新:加入对\nWebAuthn\n/\nFIDO2\n标准的密码密钥\n(Passkey)\n支持,使身份验证更安全、现代。\n实时推送\n(SSE):新增\nTypedResults.ServerSentEvents()\n方法,方便在\nAPI\n中实现服务器发送事件\n(SSE),更好地支持实时通信。\n更好的观测性与诊断\n引入内置指标\n(metrics)\n支持,可以监控内存池、身份系统\n(Identity)、Blazor\ncircuit\n等关键子系统。\nBlazor\nServer\n的\ntracing\n得到了增强,Blaz",
+      "date_published": "2025-11-19T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 2,
+      "url": "https://www.leavescn.com/Articles/Content/3755",
+      "title": ".NET 10 正式版发布:十大重磅新特性一览",
+      "snippet": "随着\n.NET\n10(以下简称\n.NET\n10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web\n框架和云原生方向带来了诸多突破。下面",
+      "summary": "随着\n.NET\n10(以下简称\n.NET\n10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web\n框架和云原生方向带来了诸多突破。下面,我将从多个维度梳理\n.NET\n10\n的核心亮点,帮助你快速掌握这次更新值得关注的地方。\n.NET\n10.0正式版下载地址:https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0\n长期支持版本(LTS)定位\n.NET\n10\n是微软新一代\nLTS\n版本。LTS\n意味着开发者和团队可以依托更长的支持生命周期,用于生产环境的稳定构建。这意味着如果你正在计划中大型应用或希望规避频繁版本迁移的成本,.NET\n10\n是一个值得考虑的基底。\n运行时系统的性能提升\n.NET\n10\n在运行时层面做了大量优化,目标是“更多性能、更低延迟、更小体量”。主要包括:\nJIT\n(即时编译器)增强:更\naggressive\n的内联(inlining)、方法虚拟化消除(de-virtualization)、结构体(struct)参数的代码生成优化。\n支持更现代底层指令集(比如\nAVX\n10.2)以提升高性能场景。\nNative\nAOT(Ahead\nOf\nTime\n编译)增强,让编译成本地代码的应用体量更小、启动更快。\n更好地进行栈分配(stack\nallocation)与循环反转(loop\ninversion)优化,从而在热路径上获得显著提升。\n这些改进意味着在高频调用、大量数据处理、低延迟需求的系统中,.NET\n10\n能带来更好的运行效果。\n核心库(Libraries)与\nAPI\n扩展\n在核心库方面,.NET\n10\n引入了许多新的\nAPI,并扩展了原有模块,以下是一些重点:\n加密/安全:新增后量子(post-quantum)密码学支持,扩大了\nWin",
+      "date_published": "2025-11-13T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-core-3-1",
+      "title": ".NET Core 3.1 的新增功能 - .NET  Microsoft Learn",
+      "snippet": "目录 使用英语阅读 保存 添加到计划 通过 Facebook x.com 共享 LinkedIn 电子邮件 打印 项目 5 个参与者 反馈 本文介绍了 .NET Core 3.1 中的新增功能。 此版",
+      "summary": "目录 使用英语阅读 保存 添加到计划 通过 Facebook x.com 共享 LinkedIn 电子邮件 打印 项目 5 个参与者 反馈 本文介绍了 .NET Core 3.1 中的新增功能。 此版本包含对 .NET Core 3.0 的细微改进,重点介绍小型但重要的修复。 .NET Core 3.1 中最重要的特性为,它是长期支持 (LTS)版本。 如果使用的是 Visual Studio 2019,则必须更新到Visual Studio 2019 版本 16.4 或更高版本才能使用 .NET Core 3.1 项目。 有关 Visual Studio 版本 16.4 中新增功能的详细信息,请参阅Visual Studio 2019 版本 16.4 中的新增功能。 有关版本的详细信息,请参阅.NET Core 3.1 公告。 长期支持 .NET Core 3.1 是LTS 版本,包含发布后来自 Microsoft 的三年支持。 强烈建议将应用移动到最新的 LTS 版本。 有关受支持的版本列表,请参阅.NET 和.NET Core 支持策略页。 发布 生命周期终结日期 .NET Core 3.1 生命周期终结于 2022 年12 月13 日。 .NET Core 3.0 生命周期终结于 2020 年3月3日。 .NET Core 2.2 生命周期终结于 2019 年12 月23 日。 .NET Core 2.1 生命周期终结于 2021 年8月21 日。 macOS appHost 和公证 仅macOS 从已公证的适用于 macOS 的.NET Core SDK 3.1 开始,默认已禁用 appHost 设置。 有关详细信息,请参阅macOS Catalina 公证以及对 .NET Core 下载和项目的影响。 启用 appHost 设置后,.NET Core 在生成或发",
+      "date_published": "2024-11-21T03:28:24+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 4,
+      "url": "https://m.xitongzhijia.net/news/20251112/302673.html",
+      "title": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日-系统之家",
+      "snippet": "微软发布\n.NET\n10\n版本:提供\n3\n年支持,直至\n2028\n年\n11\n月\n10\n日\nlihong\n2025-11-12\n15:53:55\n系统之家\n11\n月\n12\n日最新消息,在\n.NET\nCo",
+      "summary": "微软发布\n.NET\n10\n版本:提供\n3\n年支持,直至\n2028\n年\n11\n月\n10\n日\nlihong\n2025-11-12\n15:53:55\n系统之家\n11\n月\n12\n日最新消息,在\n.NET\nConf\n2025\n大会上,微软正式发布了\n.NET\n10。作为一个长期支持(LTS)版本,.NET\n10\n将获得为期三年的官方安全补丁与服务支持,直至\n2028\n年\n11\n月\n10\n日。微软官方称其为“迄今为止最高效、最现代、最安全、最智能、性能最高的\n.NET\n版本”。\n.NET\n10:点击下载\n.NET\n是一个免费、开源、跨平台的开发人员平台,用于构建各种应用程序,如\nWeb、移动、桌面和游戏。它由微软开发,包含用于构建应用程序的工具、库和语言。C#\n是\n.NET\n的主要编程语言之一。\n系统之家援引博文介绍,微软将\n.NET\n10\n定位为一次全面的性能与可靠性升级,涵盖运行时(Runtime)、编译器、库和开发工具等多个层面。\n.NET\n10\n最引人注目的亮点在于其无需修改应用代码,即可获得的性能增益。新版本深度优化\nJIT(即时编译)和代码生成,通过改进内联、方法去虚拟化等技术,减少了高频代码路径的开销。\n同时,它增强支持新硬件指令(如\nAVX10.2)和\nArm64\n平台,并调优垃圾回收器(GC)以减少应用停顿。对于\nCPU\n密集型的云服务(如\nmicroservices、Web\nAPI),这些改进可以直接转化为更低的\nCPU\n使用率和延迟,从而有效降低云服务器成本。\n新版本极大地强化了\nAI\n在开发工作流中的作用。配套发布的\nVisual\nStudio\n2026\n预览版内置了多项\nAI\n优先功能,例如能够理解代码上下文的“自适应粘贴”、集成在右键菜单中的\nCopilot\n聊天,以及\nAI\n辅助的性能分析器。\n这些工具旨在减少开发者的心智负担,加快编码和调试速度。不过,",
+      "date_published": "2025-11-12T15:53:55+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/qq_41160012/article/details/151331073",
+      "title": ".NET10震撼发布:LTS版5大颠覆特性_dotnet10-CSDN博客",
+      "snippet": ".NET\n10正式发布!LTS版带来哪些颠覆性更新?\n2025年2月25日微软终于正式发布了.NET\n10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体",
+      "summary": ".NET\n10正式发布!LTS版带来哪些颠覆性更新?\n2025年2月25日微软终于正式发布了.NET\n10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体验,带你全面解析这次更新带来的重磅特性。\n一、什么是LTS?为什么.NET\n10如此重要?\n首先明确一点:.NET\n10是LTS(Long-Term\nSupport)版本!这意味着它将获得为期3年的官方支持和补丁更新,是企业级应用和重大项目的首选版本。\n如果你还在犹豫是否升级,看完本文介绍的这些颠覆性更新,你一定会迫不及待地想要尝试!\n二、五大颠覆性特性抢先看\n2.1\n性能飞跃:JIT编译器全面进化\n.NET\n10的JIT编译器进行了深度优化,带来了前所未有的性能提升:\n//\n示例:.NET\n10中方法内联优化更加激进\npublic\nclass\nPerformanceDemo\n{\n//\n这样的小方法在.NET\n10中更容易被内联优化\npublic\nint\nCalculate(int\na,\nint\nb)\n{\nreturn\nAdd(a,\nb)\n*\n2;\n}\nprivate\nint\nAdd(int\nx,\nint\ny)\n=>\nx\n+\ny;\n}\n实测数据:在基准测试中,数值计算密集型任务性能提升高达**20-40%,内存分配减少约15%**。\n2.2\n原生AOT:无需运行时,启动即巅峰\n原生AOT(Ahead-of-Time)编译不再是预览功能:\n#\n发布为原生AOT应用\ndotnet\npublish\n-p:PublishAot=true\n-p:SelfContained=true\n优势:\n2.3\nC#\n14:语法糖再进化\nC#\n14带来了更简洁优雅的语法:\n//\n1.\n主构造函数\n-\n现在可以在任何class和struct中使用\npublic\nclass\nUserService(IL",
+      "date_published": "2025-09-08T19:58:06+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://www.php.cn/faq/1739615.html",
+      "title": "微软正式发布 .NET 10:三年 LTS 支持驱动性能革命与 AI 原生开发新纪元-IT新闻-PHP中文网",
+      "snippet": "微软公司(北京时间2025\n年\n11\n月\n12\n日,西雅图)在\n.NET\nConf\n2025\n在线大会上,隆重宣布\n.NET\n10\n正式发布,博客文章详见:https://devblogs.micro",
+      "summary": "微软公司(北京时间2025\n年\n11\n月\n12\n日,西雅图)在\n.NET\nConf\n2025\n在线大会上,隆重宣布\n.NET\n10\n正式发布,博客文章详见:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/。这是一个具有里程碑意义的版本,不仅标志着\n.NET\n平台的又一次进化,更是一个长期支持(LTS)版本,将提供长达三年的技术支持,直至\n2028\n年\n11\n月。自\n2025\n年\n2\n月\n25\n日首个预览版发布以来,.NET\n10\n在运行时性能、AI/ML\n集成、开发工具链及跨平台兼容性等方面实现突破性升级,标志着\n.NET\n平台向智能化与高性能计算迈出关键一步。.NET\n10\n的发布伴随着\nVisual\nStudio\n2026\n和\nC#\nDev\nKit\nfor\nVS\nCode\n的同步更新,为开发者提供了从语言、运行时到工具链的全面升级。\n以下是\n.NET\n10\n中最受瞩目的几大核心亮点:\n1.\n史无前例的性能提升\n.NET\n10\n再次刷新了“史上最快\n.NET”的记录。.NET\n10\n通过底层运行时(Runtime)重构,带来显著的性能增益,官方基准测试数据对比\n.NET\n9\n显示:\nJIT\n编译速度提升\n37.5%:改进了内联(inlining)、方法去虚拟化(devirtualization),并优化了结构体参数的代码生成。编译速度从\n120ms\n优化至\n75ms,显著缩短代码编译耗时。\nGC\n暂停时间减少\n52%:垃圾回收暂停从\n250ms\n降至\n120ms,提升高负载场景响应能力。增加了对英特尔\nAVX10.2\n指令集的支持,并针对\nArm64\n平台引入了\nSVE\n向量化和写屏障(write-barrier)改进,显著降低了\nGC\n暂停时间(8%-20%)。\n服务端启动时间缩短\n43.75%:从",
+      "date_published": "2025-11-17T20:22:28+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 7,
+      "url": "https://dotnet.microsoft.com/platform/support/policy/dotnet-core?ref=hackernoon.com",
+      "title": ".NET 和 .NET Core 支持策略",
+      "snippet": "上次更新时间: 2025年3月11日\n 涵盖内容 \n.NET 和 .NET Core 指包括运行时、ASP.NET Core、Entity Framework Core 在内的多种技术。\n是否正在寻找",
+      "summary": "上次更新时间: 2025年3月11日\n 涵盖内容 \n.NET 和 .NET Core 指包括运行时、ASP.NET Core、Entity Framework Core 在内的多种技术。\n是否正在寻找 .NET 平台另一部分的支持策略? 请参阅  .NET 支持策略 页面。\n每个 Microsoft 产品都有一个生命周期。生命周期从产品发布时开始,并在不再受支持时结束。了解此生命周期中的关键日期有助于你做出有关何时升级或对软件进行其他更改的明智决策。此产品受 Microsoft  新式生命周期 的约束。\n.NET 和 .NET Core 支持生命周期为每个版本提供支持。时间长度和支持程度则因一些限定条件而异。\n多个操作系统和版本均支持 .NET 和 .NET Core。 .NET Supported OS Policy  提供了关于操作系统支持策略和版本的最新详细信息。\n哪些版本符合服务条件以及更新如何影响服务资格?\n 客户可以选择长期支持(LTS)版本或标准期限支持版本。所有版本的质量都是一样的。唯一区别是支持的时间长短。LTS 版本可获得 3 年的免费支持和修补程序。STS 版本可获得 18 个月的免费支持和修补程序。 \n在版本的支持生命周期内,系统必须保持已发布补丁更新的最新状态。\n .NET 和 .NET Core 版本生命周期 \n支持的版本\n下表跟踪 .NET 和 .NET Core 版本的发布和终止支持日期。\n支持的版本\n版本\n原始发布日期\n最新补丁版本\n补丁发布日期\n发布类型\n支持阶段\n终止支持\n.NET 9 2024年11月12日 9.0.3 2025年3月11日 STS 活动 2026年5月12日\n.NET 8 2023年11月14日 8.0.14 2025年3月11日 LTS 活动 2026年11月10日\n不再支持的版本\n下表列出了不再支持的 .Net",
+      "date_published": "2025-03-11T08:00:00+08:00",
+      "site_name": "Microsoft"
+    },
+    {
+      "index": 8,
+      "url": "https://xie.infoq.cn/article/2590d65fd48d38cb03c8d6382",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_C#_追逐时光者_InfoQ写作社区",
+      "snippet": "前言好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。长期支持版本(LTS).NET\n10\n",
+      "summary": "前言好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。长期支持版本(LTS).NET\n10\n是一个长期支持版本(LTS)\n,将支持三年\n,直至\n2028\n年\n11\n月\n10\n日。我们强烈建议生产环境中的应用程序升级到\n.NET\n10,以便享受更长的支持周期、显著的性能提升以及众多新功能。下载\n.NET\n10\n体验.NET\n10\n应用更快,内存占用更低.NET\n10\n是迄今为止速度最快的\n.NET\n版本,在运行时、工作负载和语言层面都进行了全面优化。.NET\n10\n中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10主要改进:JIT\n编译器增强:\n改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。NativeAOT\n改进:\n生成体积更小、运行更快的提前编译应用。运行时优化:\n增强的循环反转(loop\ninversion)和栈分配(stack\nallocation)策略,带来可衡量的性能提升。硬件加速方面:支持尖端英特尔芯片的\nAVX10.2\n指令集,以及用于高级向量化的\nArm64\nSVE\n指令集,配合\nArm64\n写屏障优化可将垃圾回收(GC)暂停时间缩短\n8-20%。C#\n14\n新特性C#\n14\n引入了多项新功能与增强,旨在提升开发者的工作效率与代码质量。主要更新包括:字段支持的属性:提供了从自动实现属性过渡到编写自定义\nget\n和\nset\n访问器的更平滑路径。你可以使用上下文关键字\nfield\n来访问编译器生成的支持字段。对未绑定泛型类型的\nnameof\n支持:nameof\n表达式现在支持未绑定的泛型类型,例如\nList<>,它返回类型的名称,而无需类型参数",
+      "date_published": "2025-11-13T00:00:00+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/qq_37237487/article/details/154803204",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_net10-CSDN博客",
+      "snippet": "前言\n好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。\n长期支持版本(LTS)\n.NET\n",
+      "summary": "前言\n好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。\n长期支持版本(LTS)\n.NET\n10\n是一个长期支持版本(LTS)\n,将支持三年\n,直至\n2028\n年\n11\n月\n10\n日。我们强烈建议生产环境中的应用程序升级到\n.NET\n10,以便享受更长的支持周期、显著的性能提升以及众多新功能。\n下载\n.NET\n10\n体验\n.NET\n10\n应用更快,内存占用更低\n.NET\n10\n是迄今为止速度最快的\n.NET\n版本,在运行时、工作负载和语言层面都进行了全面优化。\n.NET\n10\n中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10\n主要改进:\nJIT\n编译器增强:\n改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。\nNativeAOT\n改进:\n生成体积更小、运行更快的提前编译应用。\n运行时优化:\n增强的循环反转(loop\ninversion)和栈分配(stack\nallocation)策略,带来可衡量的性能提升。\n硬件加速方面:支持尖端英特尔芯片的AVX10.2指令集,以及用于高级向量化的Arm64\nSVE指令集,配合Arm64写屏障优化可将垃圾回收(GC)暂停时间缩短8-20%。\nC#\n14\n新特性\nC#\n14\n引入了多项新功能与增强,旨在提升开发者的工作效率与代码质量。主要更新包括:\n字段支持的属性:提供了从自动实现属性过渡到编写自定义\nget\n和\nset\n访问器的更平滑路径。你可以使用上下文关键字\nfield\n来访问编译器生成的支持字段。\n对未绑定泛型类型的\nnameof\n支持:nameof\n表达式现在支持未绑定的泛型类型,例如\nList<>,它返回类型的",
+      "date_published": "2025-11-14T07:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://dotnet.microsoft.com/zh-cn/download/dotnet?cid=getdotnetcorecli",
+      "title": "下载 .NET",
+      "snippet": ".NET 是一个免费的、跨平台的、开源开发人员平台,用于构建许多不同类型的应用程序。\n下载 \n支持的版本\n可供下载的 .NET 版本\n版本\n发布类型\n支持阶段\n最新发布\n最新发布日期\n终止支持\n.NE",
+      "summary": ".NET 是一个免费的、跨平台的、开源开发人员平台,用于构建许多不同类型的应用程序。\n下载 \n支持的版本\n可供下载的 .NET 版本\n版本\n发布类型\n支持阶段\n最新发布\n最新发布日期\n终止支持\n.NET 10.0  长期支持  Tooltip: 长期支持(LTS)版本具有较长的支持期(3 年)。如果需要在同一版本的 .NET 上保持更长时间的支持,请使用 LTS。  预览  Tooltip: 预览版提供对当前正在开发的功能的早期访问。这些版本通常不支持用于生产。 10.0.0-preview.2 2025年3月18日\n.NET 9.0  (最新)   标准期限支持  Tooltip: 标准期限支持版本的支持期较短(18 个月)。如果要试用最新功能,且较新版本不可用,请使用 STS 版本。  活动  Tooltip: 在活动支持期间,.NET 版本会进行更新,以改进功能并缓解安全漏洞。 9.0.3 2025年3月18日  2026年5月12日 \n.NET 8.0  长期支持  Tooltip: 长期支持(LTS)版本具有较长的支持期(3 年)。如果需要在同一版本的 .NET 上保持更长时间的支持,请使用 LTS。  活动  Tooltip: 在活动支持期间,.NET 版本会进行更新,以改进功能并缓解安全漏洞。 8.0.14 2025年3月11日  2026年11月10日 \n不再支持的版本\n希望更好地了解 .NET 版本的支持策略? 请参阅  .NET 发布节奏 。",
+      "date_published": "2024-11-12T08:00:00+08:00",
+      "site_name": "Microsoft"
+    },
+    {
+      "index": 11,
+      "url": "https://docs.microsoft.com/zh-tw/dotnet/core/whats-new/dotnet-core-3-1",
+      "title": ".NET Core 3.1 的新功能 - .NET  Microsoft Learn",
+      "snippet": "目錄 閱讀英文 儲存 新增至計劃 共用方式為 Facebook x.com LinkedIn 電子郵件 列印 發行項 5 位參與者 意見反應 本文描述 .NET Core 3.1 的新功能。 此版本包",
+      "summary": "目錄 閱讀英文 儲存 新增至計劃 共用方式為 Facebook x.com LinkedIn 電子郵件 列印 發行項 5 位參與者 意見反應 本文描述 .NET Core 3.1 的新功能。 此版本包含對 .NET Core 3.0 的次要改進內容,著重於小規模但重要的修正。 關於 .NET Core 3.1 最重要的功能是,它是長期支援 (LTS)版本。 如果您使用 Visual Studio 2019,則必須更新至Visual Studio 2019 16.4 版或更新版本,才能與 .NET Core 3.1 專案搭配使用。 如需 Visual Studio 16.4 版新功能的詳細資訊,請參閱Visual Studio 2019 16.4 版的新功能。 如需版本的詳細資訊,請參閱.NET Core 3.1 公告。 長期支援 .NET Core 3.1 是一個 LTS 版本,在發行後的三年內可以獲得 Microsoft 的支援。 強烈建議您將應用程式移至最新的 LTS 版本。 如需受支援版本的清單,請參閱.NET 和.NET Core 支援原則頁面。 版本 生命週期結束日期 .NET Core 3.1 2022 年12 月13 日生命週期結束。 .NET Core 3.0 2020 年3月3日生命週期結束。 .NET Core 2.2 2019 年12 月23 日生命週期結束。 .NET Core 2.1 2021 年8月21 日生命週期結束。 macOS appHost 和notarization 僅限 macOS 從適用於 macOS 經過公證的 .NET Core SDK 3.1 開始,依預設會停用 appHost 設定。 如需詳細資訊,請參閱macOS Catalina Notarization 及對 .NET Core 下載和專案的影響。 啟用 appHost",
+      "date_published": "2019-04-16T11:08:44+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 12,
+      "url": "https://www.codercto.com/a/98177.html",
+      "title": ".NET Core 3.1 发布,支持三年的 LTS 版本  码农网",
+      "snippet": "内容简介:.NET Core 3.1 发布了,这是对两个多月前发布的 .NET Core 3.0 的一小部分修复和完善,其中最重要的是 .NET Core 3.1 是一个长期支持(LTS)版本,并且官",
+      "summary": "内容简介:.NET Core 3.1 发布了,这是对两个多月前发布的 .NET Core 3.0 的一小部分修复和完善,其中最重要的是 .NET Core 3.1 是一个长期支持(LTS)版本,并且官方将会支持三年。 .NET Core 3.1 中的更改主要集中在 Blaz... .NET Core 3.1 发布了,这是对两个多月前发布的 .NET Core 3.0的一小部分修复和完善,其中最重要的是 .NET Core 3.1 是一个长期支持(LTS)版本,并且官方将会支持三年。 .NET Core 3.1 中的更改主要集中在 Blazor 和 Windows Desktop,这是 .NET Core 3.0 中的两个新增特性,包括对 C++/CLI 的支持,这已经是开发 Windows  的常规需求。 Windows Forms Controls Removal 此版本移除了以下 Windows Forms 控件: DataGrid ToolBar ContextMenu Menu MainMenu MenuItem 早在 2005 年,这些控件就被 .NET Framework 2.0 中更强大的控件所取代,默认情况下 Visual Studio Designer 工具箱中都没有提供这些控件,现在官方决定删除这些控件,而只关注新控件。 建议替代方案如下: 微软认为随着进一步完善 Windows Forms 设计器项目,这些控件与创建现代应用不匹配,并且永远不应该成为 Windows Forms .NET Core 版本的一部分。这样重大的变化,目标是继续改进 Windows Forms,以实现更高的 DPI、可访问性和可靠性,并且利于后期更新的进行。 C++/CLI 在Visual Studio 2019 16.4 中增加了一个新功能,可以创建可与 .NET Core",
+      "date_published": "2021-10-14T08:28:01+08:00",
+      "site_name": "Code·码农网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/358711115_120050810",
+      "title": ".NET Core 3.1 发布,支持三年的 LTS 版本_Windows",
+      "snippet": "转自:oschina oschina.net/news/111852/dot-net-core-3-1-released .NET Core 3.1 发布了,这是对两个多月前发布的 .NET Core",
+      "summary": "转自:oschina oschina.net/news/111852/dot-net-core-3-1-released .NET Core 3.1 发布了,这是对两个多月前发布的 .NET Core 3.0 的一小部 分修复和完善,其中最重要的是 .NET Core 3.1 是一个长期支持(LTS)版本,并且官方将会支持三年。 .NET Core 3.1中的更改主要集中在 Blazor 和Windows Desktop,这是 .NET Core 3.0中的两个新增特性,包括对 C++/CLI 的支持,这已经是开发 Windows的常规需求。 Windows Forms Controls Removal 此版本移除了以下 Windows Forms 控件: DataGrid ToolBar ContextMenu Menu MainMenu MenuItem 早在 2005 年,这些控件就被 .NET Framework 2.0 中更强大的控件所取代,默认情况下 Visual Studio Designer工具箱中都没有提供这些控件,现在官方决定删除这些控件,而只关注新控件。 建议替代方案如下: 微软认为随着进一步完善 Windows Forms设计器项目,这些控件与创建现代应用不匹配,并且永远不应该成为 Windows Forms .NET Core 版本的一部分。 这样重大的变化,目标是继续改进 Windows Forms,以实现更高的 DPI、可访问性和可靠性,并且利于后期更新的进行。 C++/CLI 在Visual Studio 2019 16.4 中增加了一个新功能,可以创建可与 .NET Core 3.0+ 一起使用的 C++/CLI 组件。 该组件添加了几个可以使用的模板: CLR Class Library (.NET Core) CLR Empty Pro",
+      "date_published": "2019-12-06T11:45:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 14,
+      "url": "https://learn.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-8/overview",
+      "title": ".NET 8 的新增功能 | Microsoft Learn",
+      "snippet": ".NET\n8\n是\n.NET\n7\n的后继版本。\n它将作为长期支持\n(LTS)\n版本得到三年的支持。\n可从此处下载\n.NET\n8。\n.NET\n运行时\n.NET\n8\n运行时包括对性能、垃圾回收以及核心和扩展",
+      "summary": ".NET\n8\n是\n.NET\n7\n的后继版本。\n它将作为长期支持\n(LTS)\n版本得到三年的支持。\n可从此处下载\n.NET\n8。\n.NET\n运行时\n.NET\n8\n运行时包括对性能、垃圾回收以及核心和扩展库的改进。\n它还包括移动应用的新全球化模式,以及\nCOM\n互操作和配置绑定的新源生成器。\n有关详细信息,请参阅.NET\n8\n运行时中的新增功能。\n.NET\nSDK\n有关\n.NET\nSDK、Native\nAOT、代码分析和诊断中的新增功能的信息,请参阅SDK\n和\n.NET\n8\n工具中的新增功能。\nC#\n12\nC#\n12\n随\n.NET\n8\nSDK\n一起提供。\n有关详细信息,请参阅C#\n12\n中的新增功能。\n.NET\nAspire\n.NET\nAspire\n是有主见的云就绪堆栈,用于生成可观察的、生产就绪的分散式应用程序。.NET\nAspire\n通过处理特定云原生问题的\nNuGet\n包集合提供,在\n.NET\n8\n中作为预览版提供。\n有关详细信息,请参阅\n.NET\nAspire(预览版)。\nASP.NET\nCore\nASP.NET\nCore\n包括对\nBlazor、SignalR、最小\nAPI、本机\nAOT、Kestrel\n和\nHTTP.sys\n服务器以及身份验证和授权的改进。\n有关详细信息,请参阅ASP.NET\nCore\n8.0\n中的新增功能。\n.NET\nMAUI\n.NET\nMAUI\n包括控件、手势识别器、Windows\n应用、导航和平台集成的新功能。\n它还包括一些行为更改和许多性能增强功能。\n有关详细信息,请参阅.NET\nMAUI\nfor\n.NET\n8中的新增功能。\nEF\nCore\nEntity\nFramework\nCore\n包括对复杂类型对象、基元类型集合、JSON\n列映射、原始\nSQL\n查询、延迟加载、跟踪实体访问、模型构建、数学翻译和其他功能的改进。\n它还包括新Hierarchy",
+      "date_published": "2023-11-14T00:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 15,
+      "url": "http://hf.tedu.cn/news/431114.html",
+      "title": "12 月起,Win10 Update 新增支持 .NET Core 更新_合肥达内IT培训",
+      "snippet": "IT之家12月6日消息外媒Windows Latest报道,Windows 10正在获得对其他微软产品更新的支持。 在Windows 10上,Windows Update允许你轻松下载功能更新、每月累",
+      "summary": "IT之家12月6日消息外媒Windows Latest报道,Windows 10正在获得对其他微软产品更新的支持。 在Windows 10上,Windows Update允许你轻松下载功能更新、每月累积更新、可选更新和驱动程序更新。Windows Update还可以检测、下载和安装微软产品的更新,其中包括Office生产力套件。 如果你希望接收微软产品的更新,需要从“设置”应用程序中手动打开此功能。 从2020年12月开始,微软将开始发布其他微软产品的更新,如.NET Core 2.1、3.1或.NET 5.0。Windows Update还将允许你将更新应用于.NET Core Runtime、Core Runtime和.NET Core Desktop Runtime安装程序。 IT之家获悉,.NET packages包括工具和运行时功能或Windows 10桌面应用程序的新语言。 这些安装程序要么通过Visual Studio部署,要么作为另一个应用程序的一部分。例如,Windows 10 PowerToys应用程序需要你安装.NET运行时包。 换句话说,.NET Core目前用于运行一些Windows 10应用程序,微软现在计划直接通过Windows Update来传递.NET Core的更新。 如果你已经在Windows Update设置应用中启用了“微软产品”的更新,并且安装了基于.NET Core的程序,那么第一个.NET更新将出现在你的设备上。 你可以通过前往“控制面板”>“程序”>“卸载更新”屏幕来验证你是否安装了.NET Core运行时包。 当设置启用且更新可用时,你将在“设置”应用程序中看到它,你可以选择立即安装.NET Core更新。 你可以随时通过前往“设置”>“更新和安全”>“Windows更新”>“高级选项”禁用这些不必要的更新。 Window",
+      "date_published": "2020-12-07T09:54:00+08:00",
+      "site_name": "达内IT培训机构"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.leavescn.com/Articles/Content/3763",
+      "title": "ASP.NET Core 网站值得升级到 .NET 10 吗?评估利弊与实战建议",
+      "snippet": "为什么考虑升级到 .NET 10 长期支持(LTS)优势 .NET 10 是一个长期支持版本(LTS),这意味着你可以获得更长时间的安全更新和维护支持。这对生产环境的 ASP.NET Core 网站尤为重要,因为稳定性和安全性直接影响业务运行。 显著的性能提升 运行时方面,.NET 10 在 JIT 编译器上进行了优化,比如更智能的方法内联、循环倒置(loop inversion)、数组接口方法去虚拟化等,从而减少抽象开销。 内存管理方面,引入自动内存池清理机制(automatic memory pool eviction),减少长期运行应用的内存占用。 支持 AVX 10.2 指令集,有望为未来数值计算或高性能场景打下基础。 ASP.NET Core / Web 框架增强 Blazor 性能改进:QuickGrid 组件新增 RowClass 参数,可以根据行数据动态设置 CSS 类,从而灵活控制 UI 展示。 OpenAPI 3.1 支持:.NET 10 默认支持 OpenAPI 3.1,这让 API 文档更现代、更标准,对微服务、API-first 开发非常有利。 最小 API(Minimal APIs)改进:减少样板代码,更便于快速构建轻量接口服务。 认证与授权机制更新:加入对 WebAuthn / FIDO2 标准的密码密钥 (Passkey) 支持,使身份验证更安全、现",
+      "summary": null,
+      "date": "2025-11-19",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.leavescn.com/Articles/Content/3755",
+      "title": ".NET 10 正式版发布:十大重磅新特性一览",
+      "snippet": "随着 .NET 10(以下简称 .NET 10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web 框架和云原生方向带来了诸多突破。下面,我将从多个维度梳理 .NET 10 的核心亮点,帮助你快速掌握这次更新值得关注的地方。 .NET 10.0正式版下载地址:https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0 长期支持版本(LTS)定位 .NET 10 是微软新一代 LTS 版本。LTS 意味着开发者和团队可以依托更长的支持生命周期,用于生产环境的稳定构建。这意味着如果你正在计划中大型应用或希望规避频繁版本迁移的成本,.NET 10 是一个值得考虑的基底。 运行时系统的性能提升 .NET 10 在运行时层面做了大量优化,目标是“更多性能、更低延迟、更小体量”。主要包括: JIT (即时编译器)增强:更 aggressive 的内联(inlining)、方法虚拟化消除(de-virtualization)、结构体(struct)参数的代码生成优化。 支持更现代底层指令集(比如 AVX 10.2)以提升高性能场景。 Native AOT(Ahead Of Time 编译)增强,让编译成本地代码的应用体量更小、启动更快。 更好地进行栈分配(stack allocat",
+      "summary": null,
+      "date": "2025-11-13",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-core-3-1",
+      "title": ".NET Core 3.1 的新增功能 - .NET Microsoft Learn",
+      "snippet": "目录 使用英语阅读 保存 添加到计划 通过 Facebook x.com 共享 LinkedIn 电子邮件 打印 项目 5 个参与者 反馈 本文介绍了 .NET Core 3.1 中的新增功能。 此版本包含对 .NET Core 3.0 的细微改进,重点介绍小型但重要的修复。 .NET Core 3.1 中最重要的特性为,它是长期支持 (LTS)版本。 如果使用的是 Visual Studio 2019,则必须更新到Visual Studio 2019 版本 16.4 或更高版本才能使用 .NET Core 3.1 项目。 有关 Visual Studio 版本 16.4 中新增功能的详细信息,请参阅Visual Studio 2019 版本 16.4 中的新增功能。 有关版本的详细信息,请参阅.NET Core 3.1 公告。 长期支持 .NET Core 3.1 是LTS 版本,包含发布后来自 Microsoft 的三年支持。 强烈建议将应用移动到最新的 LTS 版本。 有关受支持的版本列表,请参阅.NET 和.NET Core 支持策略页。 发布 生命周期终结日期 .NET Core 3.1 生命周期终结于 2022 年12 月13 日。 .NET Core 3.0 生命周期终结于 2020 年3月3日。 .NET Core 2.2 生命周期终结于 2019 年12 月23 ",
+      "summary": null,
+      "date": "2024-11-21",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.xitongzhijia.net/news/20251112/302673.html",
+      "title": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日-系统之家",
+      "snippet": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日 lihong 2025-11-12 15:53:55 系统之家 11 月 12 日最新消息,在 .NET Conf 2025 大会上,微软正式发布了 .NET 10。作为一个长期支持(LTS)版本,.NET 10 将获得为期三年的官方安全补丁与服务支持,直至 2028 年 11 月 10 日。微软官方称其为“迄今为止最高效、最现代、最安全、最智能、性能最高的 .NET 版本”。 .NET 10:点击下载 .NET 是一个免费、开源、跨平台的开发人员平台,用于构建各种应用程序,如 Web、移动、桌面和游戏。它由微软开发,包含用于构建应用程序的工具、库和语言。C# 是 .NET 的主要编程语言之一。 系统之家援引博文介绍,微软将 .NET 10 定位为一次全面的性能与可靠性升级,涵盖运行时(Runtime)、编译器、库和开发工具等多个层面。 .NET 10 最引人注目的亮点在于其无需修改应用代码,即可获得的性能增益。新版本深度优化 JIT(即时编译)和代码生成,通过改进内联、方法去虚拟化等技术,减少了高频代码路径的开销。 同时,它增强支持新硬件指令(如 AVX10.2)和 Arm64 平台,并调优垃圾回收器(GC)以减少应用停顿。对于 CPU 密集型的云服务(如 microservices、Web",
+      "summary": null,
+      "date": "2025-11-12",
+      "site": "xitongzhijia.net"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/qq_41160012/article/details/151331073",
+      "title": ".NET10震撼发布:LTS版5大颠覆特性_dotnet10-CSDN博客",
+      "snippet": ".NET 10正式发布!LTS版带来哪些颠覆性更新? 2025年2月25日微软终于正式发布了.NET 10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体验,带你全面解析这次更新带来的重磅特性。 一、什么是LTS?为什么.NET 10如此重要? 首先明确一点:.NET 10是LTS(Long-Term Support)版本!这意味着它将获得为期3年的官方支持和补丁更新,是企业级应用和重大项目的首选版本。 如果你还在犹豫是否升级,看完本文介绍的这些颠覆性更新,你一定会迫不及待地想要尝试! 二、五大颠覆性特性抢先看 2.1 性能飞跃:JIT编译器全面进化 .NET 10的JIT编译器进行了深度优化,带来了前所未有的性能提升: // 示例:.NET 10中方法内联优化更加激进 public class PerformanceDemo { // 这样的小方法在.NET 10中更容易被内联优化 public int Calculate(int a, int b) { return Add(a, b) * 2; } private int Add(int x, int y) => x + y; } 实测数据:在基准测试中,数值计算密集型任务性能提升高达**20-40%,内存分配减少约15%**。 2.2 原生AOT:无需运行时,启动即巅峰 原生AO",
+      "summary": null,
+      "date": "2025-09-08",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.php.cn/faq/1739615.html",
+      "title": "微软正式发布 .NET 10:三年 LTS 支持驱动性能革命与 AI 原生开发新纪元-IT新闻-PHP中文网",
+      "snippet": "微软公司(北京时间2025 年 11 月 12 日,西雅图)在 .NET Conf 2025 在线大会上,隆重宣布 .NET 10 正式发布,博客文章详见:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/。这是一个具有里程碑意义的版本,不仅标志着 .NET 平台的又一次进化,更是一个长期支持(LTS)版本,将提供长达三年的技术支持,直至 2028 年 11 月。自 2025 年 2 月 25 日首个预览版发布以来,.NET 10 在运行时性能、AI/ML 集成、开发工具链及跨平台兼容性等方面实现突破性升级,标志着 .NET 平台向智能化与高性能计算迈出关键一步。.NET 10 的发布伴随着 Visual Studio 2026 和 C# Dev Kit for VS Code 的同步更新,为开发者提供了从语言、运行时到工具链的全面升级。 以下是 .NET 10 中最受瞩目的几大核心亮点: 1. 史无前例的性能提升 .NET 10 再次刷新了“史上最快 .NET”的记录。.NET 10 通过底层运行时(Runtime)重构,带来显著的性能增益,官方基准测试数据对比 .NET 9 显示: JIT 编译速度提升 37.5%:改进了内联(inlining)、方法去虚拟化(devirtualization),并优化了结构体",
+      "summary": null,
+      "date": "2025-11-17",
+      "site": "php.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://dotnet.microsoft.com/platform/support/policy/dotnet-core?ref=hackernoon.com",
+      "title": ".NET 和 .NET Core 支持策略",
+      "snippet": "上次更新时间: 2025年3月11日 涵盖内容 .NET 和 .NET Core 指包括运行时、ASP.NET Core、Entity Framework Core 在内的多种技术。 是否正在寻找 .NET 平台另一部分的支持策略? 请参阅 .NET 支持策略 页面。 每个 Microsoft 产品都有一个生命周期。生命周期从产品发布时开始,并在不再受支持时结束。了解此生命周期中的关键日期有助于你做出有关何时升级或对软件进行其他更改的明智决策。此产品受 Microsoft 新式生命周期 的约束。 .NET 和 .NET Core 支持生命周期为每个版本提供支持。时间长度和支持程度则因一些限定条件而异。 多个操作系统和版本均支持 .NET 和 .NET Core。 .NET Supported OS Policy 提供了关于操作系统支持策略和版本的最新详细信息。 哪些版本符合服务条件以及更新如何影响服务资格? 客户可以选择长期支持(LTS)版本或标准期限支持版本。所有版本的质量都是一样的。唯一区别是支持的时间长短。LTS 版本可获得 3 年的免费支持和修补程序。STS 版本可获得 18 个月的免费支持和修补程序。 在版本的支持生命周期内,系统必须保持已发布补丁更新的最新状态。 .NET 和 .NET Core 版本生命周期 支持的版本 下表跟踪 .NET 和 .NET Core 版本",
+      "summary": null,
+      "date": "2025-03-11",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 8,
+      "url": "https://xie.infoq.cn/article/2590d65fd48d38cb03c8d6382",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_C#_追逐时光者_InfoQ写作社区",
+      "snippet": "前言好消息,.NET 团队于 2025 11 月 11 日宣布 .NET 10 正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的 .NET 版本。长期支持版本(LTS).NET 10 是一个长期支持版本(LTS) ,将支持三年 ,直至 2028 年 11 月 10 日。我们强烈建议生产环境中的应用程序升级到 .NET 10,以便享受更长的支持周期、显著的性能提升以及众多新功能。下载 .NET 10 体验.NET 10 应用更快,内存占用更低.NET 10 是迄今为止速度最快的 .NET 版本,在运行时、工作负载和语言层面都进行了全面优化。.NET 10 中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10主要改进:JIT 编译器增强: 改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。NativeAOT 改进: 生成体积更小、运行更快的提前编译应用。运行时优化: 增强的循环反转(loop inversion)和栈分配(stack allocation)策略,带来可衡量的性能提升。硬件加速方面:支持尖端英特尔芯片的 AVX10.2 指令集,以及用于高级向量化的 Arm64 SVE 指令集,配合 Arm64 写屏障优化可将垃圾回收(GC)暂停时间缩短 8-20%。",
+      "summary": null,
+      "date": "2025-11-13",
+      "site": "infoq.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/qq_37237487/article/details/154803204",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_net10-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://dotnet.microsoft.com/zh-cn/download/dotnet?cid=getdotnetcorecli",
+      "title": "下载 .NET",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://docs.microsoft.com/zh-tw/dotnet/core/whats-new/dotnet-core-3-1",
+      "title": ".NET Core 3.1 的新功能 - .NET  Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.codercto.com/a/98177.html",
+      "title": ".NET Core 3.1 发布,支持三年的 LTS 版本  码农网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.sohu.com/a/358711115_120050810",
+      "title": ".NET Core 3.1 发布,支持三年的 LTS 版本_Windows",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://learn.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-8/overview",
+      "title": ".NET 8 的新增功能 | Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "http://hf.tedu.cn/news/431114.html",
+      "title": "12 月起,Win10 Update 新增支持 .NET Core 更新_合肥达内IT培训",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "4e82e6fb2fb646a7022dbc883daa28da823913ba906948c00882d7d84353765c",
+    "candidates": "22efd066ebaf624fd78df8cc057800ab6d02cff737fa9c60c3cca6539b7e807a",
+    "file": "821767f7bc0e1008bda823fad9f43ef5b48e99117a0c3e1591874041d34a43fc"
+  }
+}

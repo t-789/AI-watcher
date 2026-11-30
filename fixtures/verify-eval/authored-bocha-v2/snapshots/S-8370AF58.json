@@ -1,0 +1,154 @@
+{
+  "snapshot_id": "S-8370AF58",
+  "query_id": "b3/FAM-B9-PY313-FREETHREAD/q1",
+  "provider": "bocha",
+  "query": "PEP 703 --disable-gil build time flag CPython 3.13 two ABIs runtime environment variable GIL",
+  "clean_query": "PEP 703 --disable-gil build time flag CPython 3.13 two ABIs runtime environment ",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:40Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.xin3721.com/Python/python47319.html",
+      "title": "GIL 锁或将在 CPython 中成为可选项",
+      "snippet": "哈喽大家好,我是咸鱼\n几天前有媒体报道称,经过多次辩论,Python\n指导委员会打算批准通过\nPEP\n703\n提案,让\nGIL(全局解释器)锁在\nCPython\n中成为一个可选项\nPEP\n703\n提案",
+      "summary": "哈喽大家好,我是咸鱼\n几天前有媒体报道称,经过多次辩论,Python\n指导委员会打算批准通过\nPEP\n703\n提案,让\nGIL(全局解释器)锁在\nCPython\n中成为一个可选项\nPEP\n703\n提案主要目标是使\nGIL\n变成可选项,即允许\nPython\n解释器在特定情况下不使用GIL\n这将允许\nPython\n在多核处理器上更好地利用并行性,从而提高多线程程序的性能\nPEP\n703\n提案建议新增一个配置项\n--disable-gil\n,加了这个选项之后就可以关闭\nGIL\n锁,如果想要开启\nGIL\n锁,把\n--disable-gil\n去掉即可\n关于\nPEP\n703\n提案的具体内容有兴趣的小伙伴们可以去看一下\nPEP\n703\n提案:https://peps.python.org/pep-0703/\n接下来我们来看下外媒的这篇报道吧!\n原文:https://www.infoworld.com/article/3704248/python-moves-to-remove-the-gil-and-boost-concurrency.html\n译文如下:\n经过多次辩论,Python\n指导委员会打算批准\nPEP\n703\n提案——”使全局解释器锁在\nCPython\n中可选“\nPEP\n703\n提案是多年来尝试移除\nPython\nGIL\n锁的最终结果。GIL\n锁的移除消除了多线程的主要障碍,使得\nPython\n成为真正的多核语言,并且显著提高其并行工作负载的性能\n有了\nPEP\n703\n提案,Python\n中对多线程和并发的一流支持离成为现实又近了一步\n为什么要移除\nGIL\n?\n在\npython\n中,其内存管理系统通过维护每个对象的引用数量来跟踪对象的使用情况(Python\n的引用计数机制)\n当对象的引用计数减少为\n0\n时,系统就会删除该对象\n由于\nPython\n诞生于多处理器系统很少见且多核",
+      "date_published": "2026-06-07T16:02:41+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.php.cn/faq/3437198.html",
+      "title": "为什么Python 3.13实验性无GIL版本会导致部分C扩展无法安装-Python教程-PHP中文网",
+      "snippet": "pip\ninstall\n失败是因为自由线程\nPython\n3.13\n主动拒绝加载未标记线程安全的\nC\n扩展:其检测到扩展使用\nstatic\n全局变量、未适配每解释器状态或缺失\nPy_LIMITED_A",
+      "summary": "pip\ninstall\n失败是因为自由线程\nPython\n3.13\n主动拒绝加载未标记线程安全的\nC\n扩展:其检测到扩展使用\nstatic\n全局变量、未适配每解释器状态或缺失\nPy_LIMITED_API\n等,存在引用计数竞态风险,故在导入时中止初始化并报\nImportError。\n为什么\npip\ninstall\n会失败:C扩展未声明自由线程兼容性\nPython\n3.13\n自由线程构建版(即\n--disable-gil\n编译的版本)在导入未显式标记为线程安全的\nC\n扩展时,会自动重新启用\nGIL\n并发出警告;若该扩展完全未适配自由线程模型,则\nimport\n直接失败,pip\ninstall\n随之中断。根本原因不是“不支持”,而是\nCPython\n主动拒绝加载——它检测到扩展模块的\nC\nAPI\n调用存在潜在竞态风险(比如直接操作\nPyThreadState\n或引用计数),于是中止初始化。\nsetup.py\n或\npyproject.toml\n缺少\nPy_LIMITED_API\n和线程安全标识\n多数旧版\nC\n扩展依赖\nCPython\n的全局状态(如\n_PyRuntime、PyInterpreterState),而自由线程模式下这些结构被重构为每解释器私有。若扩展未使用\nPy_LIMITED_API\n编译,或未在\nPyInit_*\n初始化函数中调用\nPyEval_InitThreads()(已废弃)或等效的线程状态绑定逻辑,链接阶段就会报\nundefined\nsymbol:\n_PyThreadState_UncheckedGet\n类错误。常见表现:\ngcc\n报\nundefined\nreference\nto\n'PyThreadState_Get'\nimport\nnumpy\n抛\nImportError:\ncannot\nimport\nname\n'multiarray'\nfrom\n'nu",
+      "date_published": "2026-11-18T09:17:02+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3477304.html",
+      "title": "怎么在GitLab CI中构建隔离的自动化测试Python环境?-Python教程-PHP中文网",
+      "snippet": "最稳方案是使用python:3.11-slim镜像,因其兼顾兼容性、体积与pip及时性,避免alpine的musl\nlibc编译失败和full镜像的冗余开销;需显式指定版本、禁用pip缓存、安装必要编",
+      "summary": "最稳方案是使用python:3.11-slim镜像,因其兼顾兼容性、体积与pip及时性,避免alpine的musl\nlibc编译失败和full镜像的冗余开销;需显式指定版本、禁用pip缓存、安装必要编译工具,并用pip\ninstall\n--no-cache-dir\n-e\n.[test]确保测试依赖干净加载。\nGitLab\nCI里用python:3.11-slim镜像启动测试环境最稳\n直接复用系统Python或宿主环境跑测试,90%会因包冲突、版本错位或残留缓存失败。GitLab\nCI默认不提供干净Python环境,必须显式指定基础镜像。python:3.11-slim是目前兼顾兼容性、体积和pip更新及时性的最优选——比alpine少踩musl\nlibc导致的二进制包(如numpy、psycopg2)编译失败坑,又比python:3.11(full)节省近300MB拉取和解压时间。\n实操建议:\n立即学习“Python免费学习笔记(深入)”;\nGitLab\n每日提交汇总\n自动拉取GitLab多维度数据,生成智能摘要推送至飞书。支持语义聚类、项目动量分析及阻塞风险识别。适用于每日进度汇报、团队贡献分析及研发效能洞察。\n下载\n在.gitlab-ci.yml中固定写image:\npython:3.11-slim,别用latest或3.11(无后缀),避免CI突然因镜像更新引入非预期变更\n如果项目依赖C扩展(如pydantic-core、cryptography),加装build-essential和libpq-dev等必要编译工具:用apt-get\nupdate\n&&\napt-get\ninstall\n-y\nbuild-essential\nlibpq-dev\n避免在before_script里反复pip\ninstall\n--upgrade\npip——slim镜像自带较新pip,升级",
+      "date_published": "2026-11-26T09:18:28+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://getquicker.net/Help/Errors/Error/8322",
+      "title": "Exception:Python ABI v3.14.3 is not supported: Searching for Python.Runtime.TypeOffset314, found TypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39. - Quicker",
+      "snippet": "NotSupportedException:\nPython\nABI\nv3.14.3\nis\nnot\nsupported:\nSearching\nfor\nPython.Runtime.TypeOffset3",
+      "summary": "NotSupportedException:\nPython\nABI\nv3.14.3\nis\nnot\nsupported:\nSearching\nfor\nPython.Runtime.TypeOffset314,\nfound\nTypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39.\nStackTrace:\n在\nPython.Runtime.Native.ABI.Initialize(Version\nversion)\n在\nPython.Runtime.Runtime.Initialize(Boolean\ninitSigs)\n在\nPython.Runtime.PythonEngine.Initialize(IEnumerable`1\nargs,\nBoolean\nsetSysArgv,\nBoolean\ninitSigs)\n在\nQuicker.Domain.Actions.X.BuiltinRunners.Other.RunPythonScriptStep.<>c__DisplayClass41_1.WndyQ5GrsCE()\n在\nWW6RDxxVOGmcOrpMrRUe.KO5VAAxVUQAuFKr9ywb9.<>c__DisplayClass3_0.HMjhhhrcWOc()\n在\nSystem.Threading.ExecutionContext.RunInternal(ExecutionContext\nexecutionContext,\nContextCallback\ncallback,\nObject\nstate,\nBoolean\npreserveSyncCtx)\n在\nSystem.Threading.ExecutionCo",
+      "date_published": "2026-05-13T17:34:22+08:00",
+      "site_name": "Quicker"
+    },
+    {
+      "index": 5,
+      "url": "https://getquicker.net/Help/Errors/Feedbacks/8322",
+      "title": "Exception:Python ABI v3.14.3 is not supported: Searching for Python.Runtime.TypeOffset314, found TypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39. - Quicker",
+      "snippet": "报错信息\n1\nNotSupportedException:\nPython\nABI\nv3.14.3\nis\nnot\nsupported:\nSearching\nfor\nPython.Runtime.Type",
+      "summary": "报错信息\n1\nNotSupportedException:\nPython\nABI\nv3.14.3\nis\nnot\nsupported:\nSearching\nfor\nPython.Runtime.TypeOffset314,\nfound\nTypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39.\nStackTrace:\n在\nPython.Runtime.Native.ABI.Initialize(Version\nversion)\n在\nPython.Runtime.Runtime.Initialize(Boolean\ninitSigs)\n在\nPython.Runtime.PythonEngine.Initialize(IEnumerable`1\nargs,\nBoolean\nsetSysArgv,\nBoolean\ninitSigs)\n在\nQuicker.Domain.Actions.X.BuiltinRunners.Other.RunPythonScriptStep.<>c__DisplayClass41_1.N9YfXYjNvoe()\n在\ndAWghxPPzJ9Xk6JJpFEq.EaxRnaPPSPp3C9AmcB9A.<>c__DisplayClass3_0.BKHcOsVpWWB()\n在\nSystem.Threading.ExecutionContext.RunInternal(ExecutionContext\nexecutionContext,\nContextCallback\ncallback,\nObject\nstate,\nBoolean\npreserveSyncCtx)\n在\nSystem.Threading.Exec",
+      "date_published": "2026-05-15T13:36:00+08:00",
+      "site_name": "Quicker"
+    },
+    {
+      "index": 6,
+      "url": "https://www.xin3721.com/Python/python47508.html",
+      "title": "我们能从PEP 703中学到什么",
+      "snippet": "作者:@apocelipes\n本文为作者原创,转载请注明出处:https://www.cnblogs.com/apocelipes/p/17679741.html\nPEP703是未来去除GIL的计划,",
+      "summary": "作者:@apocelipes\n本文为作者原创,转载请注明出处:https://www.cnblogs.com/apocelipes/p/17679741.html\nPEP703是未来去除GIL的计划,当然现在提案还在继续修改,但大致方向确定了。\n对于实现细节我没啥兴趣多说,挑几个我比较在意的点讲讲。\n尽量少依赖原子操作的引用计数\n没了GIL之后会出现两个以上的线程同时操作同一个Python对象的情况,首先要解决的是引用计数的计算不能出岔子,否则整个内存管理就无从谈起了。\n多线程间的引用计数有很多现成方案了,比如c++的shared_ptr,还有rust的Arc。这些方案都使用原子操作来维护引用计数并保证线程安全。\n但原子操作是有代价的,虽然比mutex要小,但依旧会产生不少的性能倒退,这也是为什么c++里一般不推荐多用shared_ptr<T>的原因之一。\n更重要的一点是,python是大量使用引用计数来管理内存的,原子操作带来的性能影响会被放大到不能接受的地步。\n但想要保证线程安全又不得不做一些同步措施,所以python选择了这个方案:Biased\nReference\nCounting\n暂时没想到好的译名,字面意思就是不精确的引用计数。\n大致思路是这样的:通过统计分析,大多数引用计数的修改只会发生在拥有引用计数对象的单个线程里(对于python来说通常是创建出对象的那个线程),跨线程共享并操作计数的情况没有那么多。所以可以对引用计数的操作分为两类,一类是拥有计数的那个线程(为了方便后面叫本地线程)的访问,这种访问不需要加锁也不需要原子操作;另一种是跨线程的访问,这种会单独分配一个计数器给本地线程之外的线程访问,访问采用原子操作。最后真正的引用计数是本地线程的计数加上跨线程访问使用的计数。\n这样做的好处是减少了大量的不必要的原子操作,按原论文描述相比直接使用原子操作,上述",
+      "date_published": "2026-06-07T16:00:44+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7711276019252445211",
+      "title": "bool-hybrid-array 的 GPU_opt 我调了一次,这个进程就再也建不出布尔数组了那天我只是想确认一件事 - 掘金",
+      "snippet": "那天我只是想确认一件事:这个库的\nGPU\n加速到底是不是\"调用一下就变快\"。\nREADME\n的版本历史最后一行写着\n9.13.12:新增forest子模块、GPU_obt、cjx编码。名字写的是\nGP",
+      "summary": "那天我只是想确认一件事:这个库的\nGPU\n加速到底是不是\"调用一下就变快\"。\nREADME\n的版本历史最后一行写着\n9.13.12:新增forest子模块、GPU_obt、cjx编码。名字写的是\nGPU_obt,我当时以为是个笔误,也没深究,直接去源码里找。\n结果找到的东西,比笔误更值得写下来。\n先说安装这一步\n按\nREADME\n的思路,这种可选加速一般是\nextras:\npython3\n-m\npip\ninstall\n\"bool-hybrid-array[gpu-opt]\"\n跑下去,前面的依赖解析都过了,卡在\ncupy\n的构建上:\nFile\n\"/tmp/pip-install-cc76ym8t/cupy_5d99312e69894d72af4ef8a9344c5708/install/cupy_builder/cupy_setup_build.py\",\nline\n560,\nin\nget_ext_modules\nextensions\n=\nmake_extensions(ctx,\ncompiler,\nuse_cython)\nFile\n\"/tmp/pip-install-cc76ym8t/cupy_5d99312e69894d72af4ef8a9344c5708/install/cupy_builder/cupy_setup_build.py\",\nline\n412,\nin\nmake_extensions\nraise\nException('Your\nCUDA\nenvironment\nis\ninvalid.\n'\nException:\nYour\nCUDA\nenvironment\nis\ninvalid.\nPlease\ncheck\nabove\nerror\nlog.\nERROR:\nFailed\nto\nbuild\n'cupy'\nwhen\ngetting\nrequirements\nto\nbuil",
+      "date_published": "2026-11-23T00:00:00+08:00",
+      "site_name": "掘金"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.xin3721.com/Python/python47319.html",
+      "title": "GIL 锁或将在 CPython 中成为可选项",
+      "snippet": "哈喽大家好,我是咸鱼 几天前有媒体报道称,经过多次辩论,Python 指导委员会打算批准通过 PEP 703 提案,让 GIL(全局解释器)锁在 CPython 中成为一个可选项 PEP 703 提案主要目标是使 GIL 变成可选项,即允许 Python 解释器在特定情况下不使用GIL 这将允许 Python 在多核处理器上更好地利用并行性,从而提高多线程程序的性能 PEP 703 提案建议新增一个配置项 --disable-gil ,加了这个选项之后就可以关闭 GIL 锁,如果想要开启 GIL 锁,把 --disable-gil 去掉即可 关于 PEP 703 提案的具体内容有兴趣的小伙伴们可以去看一下 PEP 703 提案:https://peps.python.org/pep-0703/ 接下来我们来看下外媒的这篇报道吧! 原文:https://www.infoworld.com/article/3704248/python-moves-to-remove-the-gil-and-boost-concurrency.html 译文如下: 经过多次辩论,Python 指导委员会打算批准 PEP 703 提案——”使全局解释器锁在 CPython 中可选“ PEP 703 提案是多年来尝试移除 Python GIL 锁的最终结果。GIL 锁的移除消除了多线程的主要障碍,使得 Py",
+      "summary": null,
+      "date": "2026-06-07",
+      "site": "xin3721.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.php.cn/faq/3437198.html",
+      "title": "为什么Python 3.13实验性无GIL版本会导致部分C扩展无法安装-Python教程-PHP中文网",
+      "snippet": "pip install 失败是因为自由线程 Python 3.13 主动拒绝加载未标记线程安全的 C 扩展:其检测到扩展使用 static 全局变量、未适配每解释器状态或缺失 Py_LIMITED_API 等,存在引用计数竞态风险,故在导入时中止初始化并报 ImportError。 为什么 pip install 会失败:C扩展未声明自由线程兼容性 Python 3.13 自由线程构建版(即 --disable-gil 编译的版本)在导入未显式标记为线程安全的 C 扩展时,会自动重新启用 GIL 并发出警告;若该扩展完全未适配自由线程模型,则 import 直接失败,pip install 随之中断。根本原因不是“不支持”,而是 CPython 主动拒绝加载——它检测到扩展模块的 C API 调用存在潜在竞态风险(比如直接操作 PyThreadState 或引用计数),于是中止初始化。 setup.py 或 pyproject.toml 缺少 Py_LIMITED_API 和线程安全标识 多数旧版 C 扩展依赖 CPython 的全局状态(如 _PyRuntime、PyInterpreterState),而自由线程模式下这些结构被重构为每解释器私有。若扩展未使用 Py_LIMITED_API 编译,或未在 PyInit_* 初始化函数中调用 PyEval_InitThreads()",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "php.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3477304.html",
+      "title": "怎么在GitLab CI中构建隔离的自动化测试Python环境?-Python教程-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 4,
+      "url": "https://getquicker.net/Help/Errors/Error/8322",
+      "title": "Exception:Python ABI v3.14.3 is not supported: Searching for Python.Runtime.TypeOffset314, found TypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39. - Quicker",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://getquicker.net/Help/Errors/Feedbacks/8322",
+      "title": "Exception:Python ABI v3.14.3 is not supported: Searching for Python.Runtime.TypeOffset314, found TypeOffset,TypeOffset310,TypeOffset311,TypeOffset312,TypeOffset313,TypeOffset37,TypeOffset38,TypeOffset39. - Quicker",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://www.xin3721.com/Python/python47508.html",
+      "title": "我们能从PEP 703中学到什么",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7711276019252445211",
+      "title": "bool-hybrid-array 的 GPU_opt 我调了一次,这个进程就再也建不出布尔数组了那天我只是想确认一件事 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "a404b75c92d10e796ac455eb01085f47736501434a2aec1f1cee0ca59184729f",
+    "candidates": "57367bf30eb63755bd9245127a596c4d48ade59ea5f7d73e253136f0a9ef0127",
+    "file": "650257ad204d2dd201d30964e6402543f1b58c90a5a0425bc96197163459b69c"
+  }
+}

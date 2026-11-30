@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-17F253F3",
+  "query_id": "b1/FAM-B1-PY314-RELEASE/q4",
+  "provider": "bocha",
+  "query": "Python 3.14.0 发布 10月7日 新特性 官方 IT之家",
+  "clean_query": "Python 3.14.0 发布 10月7日 新特性 官方 IT之家",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:56Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nForms)PEP\n800:类型系统中引入互斥基类\n(Disjoint\nBases)\n机制C\nAPI\n接口改进PEP\n782:新增用于创建\nPython\n字节对象的\nPyBytesWriter\nC\nAPIPEP\n788:在\nC\nAPI\n中增加防止对象过早终结化\n(Finalization)\n的保护机制PEP",
+      "date_published": "2026-10-10T12:05:01+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新PEP\n799:新增专用的性能分析工具包,用于统一管理\nPython\n性能分析工具\n(Profiling\nTools)PEP\n799:引入\nTachyon\n高频统计抽样性能分析器\n(High-frequency\nStatistical\nSampling\nProfiler)终端输出与报错信息支持更多彩色高亮显示类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nF",
+      "date_published": "2026-10-10T12:24:52+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.xin3721.com/pythonTech/python32381.html",
+      "title": "Python 3.10 正式发布,新增模式匹配,同事用了直呼真香!",
+      "snippet": "前言#\n前几天,也就是\n10\n月\n4\n日,Python\n发布了\n3.10.0\n版本,什么?3.9\n之后居然不是\n4.0?(手动狗头)其实龟叔(Guido\nvan\nRossum,吉多·范罗苏姆,Pyth",
+      "summary": "前言#\n前几天,也就是\n10\n月\n4\n日,Python\n发布了\n3.10.0\n版本,什么?3.9\n之后居然不是\n4.0?(手动狗头)其实龟叔(Guido\nvan\nRossum,吉多·范罗苏姆,Python\n之父)早在去年\n9\n月就说了:\n3.9\n之后的版本为\n3.10;事实上,它已经存在(在\nGithub\nMaster\n主分支中)。\n如果有版本\n4,从\n3\n到\n4\n的过渡更像从\n1\n到\n2,而不是从\n2\n到\n3。\n相比\nPython\n3.9,Python\n3.10\n主要的新功能如下:\nPEP\n634\n-\nPEP\n636:结构模式匹配#\n在本次诸多的更新中,Structural\nPattern\nMatching\n结构模式匹配,match-case\n语句无疑是最让人兴奋的功能,也就类似于\nJava、C、Go\n等其他语言中的\nswitch-case\n语句,具体用法可以参考:PEP\n636\n来看一个简单的例子:\ndef\nhttp_error(status):\nmatch\nstatus:\ncase\n400:\nprint(\"Bad\nrequest\")\ncase\n404:\nprint(\"Not\nfound\")\ncase\n418:\nprint(\"I'm\na\nteapot\")\ncase\n_:\nprint(\"Something's\nwrong\nwith\nthe\ninternet\")\nhttp_error(418)\nhttp_error(500)\n以上代码中,最后一个\ncase\n中的\n_\n并不作为变量名,而表示一种特殊的模式,在前面的\ncase\n中都未命中的情况下,该\ncase\n会是最后的保障,能确保命中,它相当于\nJava、C、Go\n等语言中的\ndefault\n分支:\npublic\nclass\nHttpError\n{\npublic\nstatic\nvoid\nmain(String\nargs[]",
+      "date_published": "2026-10-23T16:02:09+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/linzeyang2021/article/details/167380758",
+      "title": "Python 3.15.0 final 正式发布,3.10 谢幕(文末有彩蛋)-CSDN博客",
+      "snippet": "Python\n3.15.0\nfinal\n正式发布,3.10\n谢幕\n一次发布,一次退役\n3.10\n已于\n2026-10-01\n走完生命周期:3.10.22\n是最后一个版本,只做安全修复、只发源码包(3.",
+      "summary": "Python\n3.15.0\nfinal\n正式发布,3.10\n谢幕\n一次发布,一次退役\n3.10\n已于\n2026-10-01\n走完生命周期:3.10.22\n是最后一个版本,只做安全修复、只发源码包(3.10.11\n是最后一个带二进制安装包的版本),PEP\n619\n规定的支持周期就此结束,3.11\n还剩约一年的安全修复期。发布经理\nPablo\nGalindo\nSalgado\n在公告里以\"黑洞的\nringdown(铃振)\"作别\n——\n毕竟\n3.10\n的发布公告正是从一次\"坠入史瓦西黑洞\"开始的。\nlazy\nimport(PEP\n810)、frozendict(PEP\n814)与\nTachyon\n采样分析器(PEP\n799)已在笔者之前的三篇前瞻文章中展开,这里不再重复。\nTachyon\nLazy\nImport\nfrozendict\n下面看\n3.15\n其余的变化。\n语言与内置类型\nsentinel(PEP\n661)\n新增\nsentinel\n内置类型,用来创建唯一的\"缺失值\"标记,替代过去惯用的模块级\nobject()。它\nrepr\n友好、复制后身份不变、可参与\n|\n类型表达式,并在以\"模块名+变量名\"可导入时可被\npickle。\nMISSING\n=\nsentinel(\"MISSING\")\ndef\nget_option(options,\nname,\ndefault=MISSING):\nvalue\n=\noptions.get(name,\ndefault)\nif\nvalue\nis\nMISSING:\nraise\nKeyError(name)\nreturn\nvalue\nprint(get_option({\"retries\":\nNone},\n\"retries\"))\nprint(get_option({},\n\"timeout\",\ndefault=None))\nget_option({},\n\"t",
+      "date_published": "2026-10-09T23:23:12+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "snippet": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython",
+      "summary": "Python\n3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python\n3.11取代,但它仍然是一个稳定成熟的版本。\nPython\n3.10引入了多项重要改进,其中最引人注目的是结构模式匹配(Structural\nPattern\nMatching)。这个特性让Python的语法更加丰富,可以更方便地处理复杂的数据结构。此外,Python\n3.10还改进了错误信息、类型提示等功能,让Python代码更加清晰易读。\nPython\n3.10作为旧LTS版本,它的优势在于稳定性和成熟度。经过多年的使用和测试,Python\n3.10的bug较少,第三方库的支持也很完善。对于不需要最新特性的项目,或者对稳定性要求很高的生产环境,Python\n3.10仍然是一个不错的选择。\nPython3.10下载(文末,版本全)\nPython3.10安装\n1)运行下载的安装程序,这里我以\n3.10.11\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDL",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 6,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的",
+      "summary": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python\n3.15\n起(PEP\n686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP\n661)、不可变字典frozendict(PEP\n814)、包级别启动配置文件(PEP\n829),推导式支持解包操作(PEP\n798),并支持显式延迟导入(PEP\n810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64\nLinux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64\nmacOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP\n799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增\nTypedDict\n额外键值类型标注(PEP\n728)、TypeForm\n类型形式(PEP\n747)与互斥基类机制(PEP\n800)。C\nAPI\n侧,PyBytesWriter(PEP\n782)、防过早终结化保护(PEP\n788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP\n803/820/793),栈帧指针默认启用(PEP\n831)以增强可观测性。官方发布包同步调整:Windows\n64位预编译包默认采用尾调用解释器,macOS\n预编译包默认安装自由线程支持。更新说明与下载地址已在\nPython\n官网公布。\n该图片疑似使用了AI生成技术,请谨慎甄别注:本文综合自IT之家等,文中包含AI辅助创作的内容。编辑:刘宁",
+      "date_published": "2026-10-10T13:09:10+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能",
+      "summary": "Python\n3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。\nPython\n3.12的主要改进集中在性能优化和错误信息改进上。相比Python\n3.11,Python\n3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python\n3.12改进了错误信息的可读性,让调试更加方便。\nPython\n3.12虽然不是LTS(长期支持)版本,但它为Python\n3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。\nPython3.12下载(文末,版本全)\nPython3.12安装\n1)运行下载的安装程序,这里我以\n3.12.10\n为例,最新版的安装过程也可以一样的:\n这里一定要勾选\"Add\nPython\nto\nPATH\",然后点击“Customize\ninstallation”。\n2)保持默认:\n3)选择安装位置,建议安装到非系统盘,比如我选择\nD\n盘:\n4.\n等待安装完成,最后点击\nClose:\n5.\n验证安装:按\nWin+R,输入\ncmd\n打开命令行,输入\"python\n--version\",如果输出版本号,则表示安装成功。\n最后可以编写一个输出“Hello\nWorld”的\nPython\n程序,在命令行窗口里输入“python”或“python3”,进入Python交互式环境,然后运行编写和运行Python代码:\n使用IDLE运行Python程序\n安装\nPython\n后,会自动安装一个\nIDLE,它是一个\nPython\nShell\n(可以在打开的\nIDLE\n窗口的标题栏上看到),程序开发人员可以利用\nPython\nShell\n与\nPython\n交互。接下来我详细教大家如何使用。\n在开始菜单里找到\nPyt",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 8,
+      "url": "https://www.xin3721.com/pythonspider/python17516.html",
+      "title": "你可能不知道的 Python 技巧|python爬虫|python入门|python教程",
+      "snippet": "本站最新发布\nPython从入门到精通|Python基础教程\n试听地址\nhttps://www.xin3721.com/eschool/pythonxin3721/\n英文\n|\nPython\nTips\n",
+      "summary": "本站最新发布\nPython从入门到精通|Python基础教程\n试听地址\nhttps://www.xin3721.com/eschool/pythonxin3721/\n英文\n|\nPython\nTips\nand\nTrick,\nYou\nHaven't\nAlready\nSeen\n原作\n|\nMartin\nHeinz\n(https://martinheinz.dev)\n译者\n|\n豌豆花下猫\n声明\n:本文获得原作者授权翻译,转载请保留原文出处,请勿用于商业或非法用途。\n有许许多多文章写了\nPython\n中的许多很酷的特性,例如变量解包、偏函数、枚举可迭代对象,但是关于\nPython\n还有很多要讨论的话题,因此在本文中,我将尝试展示一些我知道的和在使用的,但很少在其它文章提到过的特性。那就开始吧。\n1、对输入的字符串“消毒”\n对用户输入的内容“消毒”,这问题几乎适用于你编写的所有程序。通常将字符转换为小写或大写就足够了,有时你还可以使用正则表达式来完成工作,但是对于复杂的情况,还有更好的方法:\nuser_input\n=\n\"This\\nstring\nhas\\tsome\nwhitespaces...\\r\\n\"\ncharacter_map\n=\n{\nord('\\n')\n:\n'\n',\nord('\\t')\n:\n'\n',\nord('\\r')\n:\nNone\n}\nuser_input.translate(character_map)\n在此示例中,你可以看到空格字符“\n\\n”和“\n\\t”被单个空格替换了,而“\n\\r”则被完全删除。这是一个简单的示例,但是我们可以更进一步,使用unicodedata\n库及其\ncombining()\n函数,来生成更大的重映射表(remapping\ntable),并用它来删除字符串中所有的重音。\n2、对迭代器切片\n如果你尝试直接对迭代器切片,则会得到\nTypeError\n,提示说",
+      "date_published": "2026-11-08T07:34:51+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/video/7701669451267146267/",
+      "title": "中文版python3.15发布 - 今日头条",
+      "snippet": "展开中文版python3.15发布播放\n7发布于\n2026-10-28\n18:51暂无评论,发表第一条评论抢沙发网站地图",
+      "summary": "展开中文版python3.15发布播放\n7发布于\n2026-10-28\n18:51暂无评论,发表第一条评论抢沙发网站地图",
+      "date_published": "2026-10-28T18:51:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://gebidemengmianren.com/code-document/cryptography_with_python/cryptography_with_python_overview_and_installation.html",
+      "title": "Python 概述和安装详解与使用示例 |",
+      "snippet": "Python\n概述和安装\nPython\n是一种开源脚本语言,它是高级的、解释性的、交互式的和面向对象的。\n它被设计为具有高度可读性。\nPython语言的语法简单易懂,经常使用英文关键字。\nPython",
+      "summary": "Python\n概述和安装\nPython\n是一种开源脚本语言,它是高级的、解释性的、交互式的和面向对象的。\n它被设计为具有高度可读性。\nPython语言的语法简单易懂,经常使用英文关键字。\nPython\n语言的特点\nPython\n提供了以下主要特性\n−\n解释\nPython\n在运行时使用解释器进行处理。\n执行前无需编译程序。\n它类似于\nPERL\n和\nPHP。\n面向对象\nPython\n遵循面向对象的风格和设计模式。\n它包括具有封装和多态性等各种特性的类定义。\nPython语言的要点\nPython编程语言的要点如下\n−\nPython\n语言的下载链接如下−\nwww.python.org/downloads\n它包括适用于各种操作系统(如\nWindows、MacOS\n和\nLinux\n发行版)的软件包。\nPython\n字符串\n字符串的基本声明如下所示\n−\nstr\n=\n'Hello\nWorld!'\nPython\n列表\npython\n的列表可以声明为复合数据类型,以逗号分隔并括在方括号\n([])\n中。\nlist\n=\n[\n'abcd',\n786\n,\n2.23,\n'john',\n70.2\n]\ntinylist\n=\n[123,\n'john']\nPython\n元组\n元组是\nPython\n的动态数据类型,由逗号分隔的多个值组成。\n元组用括号括起来。\ntinytuple\n=\n(123,\n'john')\nPython\n字典\nPython\n字典是一种哈希表。\n字典键几乎可以是\nPython\n的任何数据类型,通常是数字或字符串。\ntinydict\n=\n{'name':\n'omkar','code':6734,\n'dept':\n'sales'}\ncryptography\n加密包\nPython\n包含一个名为\ncryptography\n的包,它提供密码配方和原语。\n它支持\nPython\n2.7、Python\n3.4",
+      "date_published": "2026-11-14T02:39:58+08:00",
+      "site_name": "中国大学慕课答案网站"
+    },
+    {
+      "index": 11,
+      "url": "https://gebidemengmianren.com/code-document/python_design_patterns/python_design_patterns_gist.html",
+      "title": "Python 设计模式 要点详解与使用示例 |",
+      "snippet": "Python\n设计模式\n-\n要点\nPython\n是一种开源脚本语言,具有高级、解释性、交互性和面向对象的特点。\n它被设计为具有高度可读性。\nPython语言的语法简单易懂,经常使用英文关键字。\nPyt",
+      "summary": "Python\n设计模式\n-\n要点\nPython\n是一种开源脚本语言,具有高级、解释性、交互性和面向对象的特点。\n它被设计为具有高度可读性。\nPython语言的语法简单易懂,经常使用英文关键字。\nPython语言特点\n在本节中,我们将学习\nPython\n语言的不同特性。\n解释\nPython\n在运行时使用解释器进行处理。\n执行前无需编译程序。\n它类似于\nPERL\n和\nPHP。\n面向对象\nPython\n遵循面向对象的风格和设计模式。\n它包括具有封装、多态性等各种特性的类定义。\n可移植\n在\nWindows\n操作系统中编写的\nPython\n代码,可以在\nMac\n操作系统中使用。\n代码可以根据要求重复使用和移植。\n易于编码\nPython\n语法易于理解和编码。\n任何开发人员都可以在几个小时内理解\nPython\n的语法。\nPython\n可谓\"程序员友好\"。\n可扩展\n如果需要,用户也可以用\nC\n语言编写一些\nPython\n代码。\n也可以将\npython\n代码放入不同语言(如\nC++)的源代码中。\n这使\nPython\n成为一种可扩展的语言。\n要点\n考虑以下与\nPython\n编程语言相关的要点\n−\n怎么在你的系统中下载安装\nPython\n语言?\n要在您的系统中下载安装\nPython\n语言,请访问此链接\n−\nhttps://www.python.org/downloads/\n它包括适用于各种操作系统(如\nWindows、MacOS\n和\nLinux\n发行版)的软件包。\nPython\n中的重要工具\n在本节中,我们将简要了解\nPython\n中的一些重要工具。\nPython\n字符串\n字符串的基本声明如下\n−\nstr\n=\n'Hello\nWorld!'\nPython\n列表\npython\n的列表可以声明为以逗号分隔并括在方括号\n([])\n中的复合数据类型。\nlist\n=\n[\n'abcd',\n786\n,\n2.2",
+      "date_published": "2026-11-14T02:41:49+08:00",
+      "site_name": "中国大学慕课答案网站"
+    },
+    {
+      "index": 12,
+      "url": "https://www.suizhouhszh.org.cn/digi/20261008-17061-QBCFQW.shtml?/travel/750329-20261008-UAPFB.shtml",
+      "title": "官方最新版",
+      "snippet": "官方最新版\n尊敬的用户,我们很高兴地宣布,我们的官方最新版本现已准备好。这次更新包括许多改进和新功能,旨在为您提供更好的体验。\n主要变化与新增功能\n在这一版中,我们对以下几个方面进行了重大改进:\n性能",
+      "summary": "官方最新版\n尊敬的用户,我们很高兴地宣布,我们的官方最新版本现已准备好。这次更新包括许多改进和新功能,旨在为您提供更好的体验。\n主要变化与新增功能\n在这一版中,我们对以下几个方面进行了重大改进:\n性能优化:经过全面的性能测试和基准测试,我们的引擎速度提高了30%,响应时间缩短了50%。\n新功能:新增了一个名为“智慧推荐”的模块,可以根据您的浏览习惯提供个性化的商品建议。\n用户界面改进:我们对整个应用程序的UI进行了全面调整,使其更易于导航和使用。\n安全与隐私保护\n我们在版本更新中也投入了大量精力来增强您的信息安全。我们的团队已经采取了多种措施来确保您的数据安全,包括加密技术、双因素身份验证等。\n联系我们\n如果您对新版本有任何疑问或建议,请随时通过以下方式与我们联系:\nEmail:\nsupport@official.com\n电话:\n+1-800-SUPPORT\n社交媒体:\n@OfficialUpdates\non\nTwitter,\n@OfficialUpdates\non\nFacebook\n感谢您的持续支持,我们期待着为您带来更好的体验!\n版本号:\n1.2.4\n发布日期:\n2023-09-15",
+      "date_published": "2026-10-09T03:47:11+08:00",
+      "site_name": "www.suizhouhszh.org.cn"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3410334.html",
+      "title": "LangChain 1.5.0将Python最低版本提高到3.11,模型路由中间件标为Beta-人工智能-PHP中文网",
+      "snippet": "langchain于2026年11月11日发布1.5.0,将python最低支持版本从3.10提高至3.11,并将langchain-core最低版本提高至1.8.0。官方说明,python\n3.10",
+      "summary": "langchain于2026年11月11日发布1.5.0,将python最低支持版本从3.10提高至3.11,并将langchain-core最低版本提高至1.8.0。官方说明,python\n3.10环境会继续解析到langchain\n1.4.x,不会因为执行普通升级就自动具备1.5.0的能力。\n☞☞☞AI\n智能聊天,\n问答助手,\nAI\n智能搜索,\n多模态理解力帮你轻松跨越从0到1的创作门槛☜☜☜\nLangChain\n1.5.0官方发行及Python版本要求\n新增模型路由中间件仍为Beta\n发行记录包含模型路由和auto\nmode中间件,相关实现使用类型化模型选择能力。ModelRouterMiddleware明确标记为Beta,稳定性和接口边界应按这一阶段理解,不能将LangChain包的正式发行号等同于其中所有新接口均已稳定。\nLangChain模型路由中间件的原始合并PR\n升级同时涉及运行时与依赖约束\n项目需要先准备受支持的Python解释器,再在独立环境中检查LangChain、langchain-core及各模型供应商集成包的依赖关系。只手动更新langchain-core或绕过依赖解析,并不能替代对整个应用依赖组合的确认。\nBiopython\n全面的分子生物学工具集。适用于序列操作、文件解析(FASTA/GenBank/PDB)、系统发育分析,以及通过\nBio.Entrez\n以编程方式访问\nNCBI/\n下载\n仍受旧解释器或第三方库限制的项目,可保留经过验证的1.4.x环境,再安排迁移。发行记录的版本边界应优先于可能尚未同步的通用安装示例。",
+      "date_published": "2026-11-12T10:45:29+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 14,
+      "url": "https://devblogs.microsoft.com/python/category/visual-studio-code/",
+      "title": "Visual Studio Code - Category | Microsoft for Python Developers Blog",
+      "snippet": "Announcing\nthe\nType\nServer\nProtocol\nand\nour\npartnership\nwith\nMeta\nThe\nNovember\n2025\nrelease\nbrings\nn",
+      "summary": "Announcing\nthe\nType\nServer\nProtocol\nand\nour\npartnership\nwith\nMeta\nThe\nNovember\n2025\nrelease\nbrings\nnew\nPylance\nfeatures\nincluding\nimprovements\nto\nCopilot\nHover\nSummaries\nand\na\nCode\nAction\nto\nconvert\nwildcard\nimports\nto\nexplicit\nimports.\nKeep\non\nreading\nto\nlearn\nmore!\nThe\nOctober\n2025\nrelease\nof\nthe\nPython\nand\nJupyter\nextensions\nfor\nVisual\nStudio\nCode\nare\nnow\navailable.\nThis\nrelease\nincludes\nimprovements\nto\nthe\nPython\nEnvironments\nextension,\nCopy\nTest\nID\nfunctionality,\nand\nenhanced\nenvironment\nactivation\nwhen\nusing\nCopilot\nChat.\nKeep\non\nreading\nto\nlearn\nmore!\nThe\nSeptember\n2025\nrelease\nincludes\npipenv\nsupport\nin\nthe\nPython\nEnvironment\nExtension,\na\nnew\nexperimental\nhover\nfeature\nwith\nGitHub\nCopilot\nand\nPylance,\nand\nmore!\nAn\nintroduction\nto\nthe\nnew\nResults\nTable\nintegrated\ninto\nthe\noutput\nce",
+      "date_published": "2026-11-08T02:50:56+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 15,
+      "url": "https://www.php.cn/faq/3455381.html",
+      "title": "Tools3000 1.2.1发布,调整设置界面与截图控件捕捉-IT新闻-PHP中文网",
+      "snippet": "windows效率工具tools3000于2026年11月21日发布1.2.1正式版,更新设置页、独立浮窗和抽屉的布局,并改进截图时对现代桌面应用控件的捕捉。该项目把文件与文档内容搜索、截图、贴图、离",
+      "summary": "windows效率工具tools3000于2026年11月21日发布1.2.1正式版,更新设置页、独立浮窗和抽屉的布局,并改进截图时对现代桌面应用控件的捕捉。该项目把文件与文档内容搜索、截图、贴图、离线ocr、录屏和鼠标手势等功能集中到一个工具中。\nTools3000\n1.2.1官方发行说明中的设置页与界面调整\n设置布局和搜索选项一起调整\n发行说明列出14个设置页的界面更新,并区分阅读与工作区两种自适应画布范围,处理窄栏中手势操作列、键盘热力图等显示问题。默认搜索模式与初始筛选分类的重叠、部分配置键的持久化问题也在本次说明中列出。\n项目提供的离线OCR功能演示画面\n截图捕捉覆盖更多桌面界面类型\n发布方称,新的捕捉逻辑面向浏览器、VS\nCode、Electron、WinUI3和资源管理器等界面,支持滚轮或Tab切换不同层级。对于图片、Canvas和远程桌面等可访问性信息不足的区域,项目还加入视觉边界识别的补充路径;这不等于所有软件界面都能准确识别。\n安装包架构与源码支持范围有区别\n项目文档要求Windows\n10\n1809及以上、Windows\n11或列明的Windows\nServer版本,并依赖WebView2\nRuntime。源码与构建流程支持x64和ARM64,但当前公开预编译包提供x64安装版和便携版。\n本次Release提供对应文件的SHA-256信息。哈希可用于比对下载文件与发布记录是否一致,不等于软件已经通过独立安全审计。文档中的速度、资源占用和识别率属于发布方描述,不能作为不同设备上的统一实测结果。",
+      "date_published": "2026-11-21T22:42:31+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "snippet": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳",
+      "summary": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳理备受关注的\nPHP\n7\n主要变化点,供开发者参考。\n新特性预览\n为您推荐:最新攒劲福利稳定更新~!\nZend\n引擎升级至\nZend\nEngine\n3(即\nPHP\nNG)\n引入抽象语法树(AST),优化编译流程\n支持\n64\n位整数运算\n统一变量语法规范\n原生\nTLS\n支持(利于扩展开发)\n改进\nforeach\n循环的一致性\n新增\n<=>、**、??、u{xxxx}\n等运算符\n增加返回类型声明功能\n增加标量类型声明功能\n核心错误可通过异常捕获\n增强上下文敏感的词法分析能力\n移除的一些特性\n1.\n部分旧扩展被迁移至\nPECL(例如\nmysql\n扩展)。\n2.\n移除部分\nSAPIs\n的支持。\n3.\n移除了\n<?\n和\n<?\nlanguage=\"php\"\n等短标签形式。\n4.\n废除了十六进制字符串转换功能。\n//PHP5\n\"0x10\"\n==\n\"16\"\n//PHP7\n\"0x10\"\n!=\n\"16\"\n5.\nHTTP_RAW_POST_DATA\n已被移除(建议使用\nphp://input\n替代)。\n6.\n在静态函数中,不再允许通过不兼容的\n$this\n调用非静态函数。\n$o\n=\n&\nnew\nclassName{}\n这种写法不再支持。\n7.\nphp.ini\n文件中,#\n注释符号被移除,统一使用\n;\n作为注释标识。\n一些行为的改变\n不再支持函数定义中使用同名参数。\n类型的同名构造函数不再推荐使用(目前尚未完全移除,但后续版本可能会移除)。\nString、int、float\n等关键字不能再用作类名。\nfunc_get_args()\n获取的是当前变量的值。\nfunction\ntest\n($num)\n{",
+      "date_published": "2026-11-16T15:51:22+08:00",
+      "site_name": "心愿游戏"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新类型系统新增特性PEP 728:支持为额外键值指定类型的 TypedDict (TypedDict with Typed Extra ",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ithome.com"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新PEP 799:新增专用的性能分析工具包,用于统一管理 Python 性能分析工具 (Profiling Tools)PEP 799:",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.xin3721.com/pythonTech/python32381.html",
+      "title": "Python 3.10 正式发布,新增模式匹配,同事用了直呼真香!",
+      "snippet": "前言# 前几天,也就是 10 月 4 日,Python 发布了 3.10.0 版本,什么?3.9 之后居然不是 4.0?(手动狗头)其实龟叔(Guido van Rossum,吉多·范罗苏姆,Python 之父)早在去年 9 月就说了: 3.9 之后的版本为 3.10;事实上,它已经存在(在 Github Master 主分支中)。 如果有版本 4,从 3 到 4 的过渡更像从 1 到 2,而不是从 2 到 3。 相比 Python 3.9,Python 3.10 主要的新功能如下: PEP 634 - PEP 636:结构模式匹配# 在本次诸多的更新中,Structural Pattern Matching 结构模式匹配,match-case 语句无疑是最让人兴奋的功能,也就类似于 Java、C、Go 等其他语言中的 switch-case 语句,具体用法可以参考:PEP 636 来看一个简单的例子: def http_error(status): match status: case 400: print(\"Bad request\") case 404: print(\"Not found\") case 418: print(\"I'm a teapot\") case _: print(\"Something's wrong with the internet\") http_erro",
+      "summary": null,
+      "date": "2026-10-23",
+      "site": "xin3721.com"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/linzeyang2021/article/details/167380758",
+      "title": "Python 3.15.0 final 正式发布,3.10 谢幕(文末有彩蛋)-CSDN博客",
+      "snippet": "Python 3.15.0 final 正式发布 3.10 谢幕 一次发布 一次退役 3.10 已于 2026-10-01 走完生命周期:3.10.22 是最后一个版本 只做安全修复、只发源码包(3.10.11 是最后一个带二进制安装包的版本) PEP 619 规定的支持周期就此结束 3.11 还剩约一年的安全修复期。发布经理 Pablo Galindo Salgado 在公告里以\"黑洞的 ringdown(铃振)\"作别 —— 毕竟 3.10 的发布公告正是从一次\"坠入史瓦西黑洞\"开始的。 lazy import(PEP 810)、frozendict(PEP 814)与 Tachyon 采样分析器(PEP 799)已在笔者之前的三篇前瞻文章中展开 这里不再重复。 Tachyon Lazy Import frozendict 下面看 3.15 其余的变化。 语言与内置类型 sentinel(PEP 661) 新增 sentinel 内置类型 用来创建唯一的\"缺失值\"标记 替代过去惯用的模块级 object()。它 repr 友好、复制后身份不变、可参与 | 类型表达式 并在以\"模块名+变量名\"可导入时可被 pickle。 MISSING = sentinel(\"MISSING\") def get_option(options name default=MISSING): value",
+      "summary": null,
+      "date": "2026-10-09",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7708733679305506866",
+      "title": "Python3.10新手图文教程(下载+安装+使用)Python 3.10是Python编程语言的一个重要版本,于202 - 掘金",
+      "snippet": "Python 3.10是Python编程语言的一个重要版本,于2021年10月发布,曾经是长期支持(LTS)版本,虽然现在已经被Python 3.11取代,但它仍然是一个稳定成熟的版本。 Python 3.10引入了多项重要改进,其中最引人注目的是结构模式匹配(Structural Pattern Matching)。这个特性让Python的语法更加丰富,可以更方便地处理复杂的数据结构。此外,Python 3.10还改进了错误信息、类型提示等功能,让Python代码更加清晰易读。 Python 3.10作为旧LTS版本,它的优势在于稳定性和成熟度。经过多年的使用和测试,Python 3.10的bug较少,第三方库的支持也很完善。对于不需要最新特性的项目,或者对稳定性要求很高的生产环境,Python 3.10仍然是一个不错的选择。 Python3.10下载(文末,版本全) Python3.10安装 1)运行下载的安装程序,这里我以 3.10.11 为例,最新版的安装过程也可以一样的: 这里一定要勾选\"Add Python to PATH\",然后点击“Customize installation”。 2)保持默认: 3)选择安装位置,建议安装到非系统盘,比如我选择 D 盘: 4. 等待安装完成,最后点击 Close: 5. 验证安装:按 Win+R,输入 cmd 打开命令行,输入\"py",
+      "summary": null,
+      "date": "2026-11-17",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python 3.15.0 稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python 3.15 起(PEP 686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP 661)、不可变字典frozendict(PEP 814)、包级别启动配置文件(PEP 829),推导式支持解包操作(PEP 798),并支持显式延迟导入(PEP 810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64 Linux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64 macOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP 799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增 TypedDict 额外键值类型标注(PEP 728)、TypeForm 类型形式(PEP 747)与互斥基类机制(PEP 800)。C API 侧,PyBytesWriter(PEP 782)、防过早终结化保护(PEP 788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP 803/820/793)",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "qq.com"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7708701804200869939",
+      "title": "Python3.12图文教程(下载+安装+使用)Python 3.12是Python编程语言的一个重要版本,于2023年 - 掘金",
+      "snippet": "Python 3.12是Python编程语言的一个重要版本,于2023年10月发布,性能方面有显著提升,特别是解释器的性能优化,让Python代码运行更快。 Python 3.12的主要改进集中在性能优化和错误信息改进上。相比Python 3.11,Python 3.12的解释器性能提升了约5-10%,这对于大型项目或性能敏感的应用来说很有意义。同时,Python 3.12改进了错误信息的可读性,让调试更加方便。 Python 3.12虽然不是LTS(长期支持)版本,但它为Python 3.13和未来的LTS版本奠定了基础。它的性能改进和错误信息增强让Python更加成熟和易用。 Python3.12下载(文末,版本全) Python3.12安装 1)运行下载的安装程序,这里我以 3.12.10 为例,最新版的安装过程也可以一样的: 这里一定要勾选\"Add Python to PATH\",然后点击“Customize installation”。 2)保持默认: 3)选择安装位置,建议安装到非系统盘,比如我选择 D 盘: 4. 等待安装完成,最后点击 Close: 5. 验证安装:按 Win+R,输入 cmd 打开命令行,输入\"python --version\",如果输出版本号,则表示安装成功。 最后可以编写一个输出“Hello World”的 Python 程序,在命令行窗口里输",
+      "summary": null,
+      "date": "2026-11-17",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.xin3721.com/pythonspider/python17516.html",
+      "title": "你可能不知道的 Python 技巧|python爬虫|python入门|python教程",
+      "snippet": "本站最新发布 Python从入门到精通|Python基础教程 试听地址 https://www /eschool/pythonxin3721/ 英文 | Python Tips and Trick You Haven't Already Seen 原作 | Martin Heinz (https://martinheinz ) 译者 | 豌豆花下猫 声明 :本文获得原作者授权翻译 转载请保留原文出处 请勿用于商业或非法用途。 有许许多多文章写了 Python 中的许多很酷的特性 例如变量解包、偏函数、枚举可迭代对象 但是关于 Python 还有很多要讨论的话题 因此在本文中 我将尝试展示一些我知道的和在使用的 但很少在其它文章提到过的特性。那就开始吧。 1、对输入的字符串“消毒” 对用户输入的内容“消毒” 这问题几乎适用于你编写的所有程序。通常将字符转换为小写或大写就足够了 有时你还可以使用正则表达式来完成工作 但是对于复杂的情况 还有更好的方法: user_input = \"This\\nstring has\\tsome whitespaces...\\r\\n\" character_map = user_input (character_map) 在此示例中 你可以看到空格字符“ \\n”和“ \\t”被单个空格替换了 而“ \\r”则被完全删除。这是一个简单的示例 但是我们可以更进一步 ",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "xin3721.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/video/7701669451267146267/",
+      "title": "中文版python3.15发布 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://gebidemengmianren.com/code-document/cryptography_with_python/cryptography_with_python_overview_and_installation.html",
+      "title": "Python 概述和安装详解与使用示例 |",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://gebidemengmianren.com/code-document/python_design_patterns/python_design_patterns_gist.html",
+      "title": "Python 设计模式 要点详解与使用示例 |",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.suizhouhszh.org.cn/digi/20261008-17061-QBCFQW.shtml?/travel/750329-20261008-UAPFB.shtml",
+      "title": "官方最新版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3410334.html",
+      "title": "LangChain 1.5.0将Python最低版本提高到3.11,模型路由中间件标为Beta-人工智能-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://devblogs.microsoft.com/python/category/visual-studio-code/",
+      "title": "Visual Studio Code - Category | Microsoft for Python Developers Blog",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.php.cn/faq/3455381.html",
+      "title": "Tools3000 1.2.1发布,调整设置界面与截图控件捕捉-IT新闻-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "587b4a9866d59617254daf6fdd1bd14048c38673eb29551ed450a11485656da1",
+    "candidates": "a97d1fb58e1bf32d9035081523a08db86423a899eec97fe3c6884d6c66848d4a",
+    "file": "f969dd1940c1c5ef5a5921017870daa90a465420cbf1d6bb1aedad066e7a7de7"
+  }
+}

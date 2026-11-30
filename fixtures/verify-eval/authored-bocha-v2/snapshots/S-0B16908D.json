@@ -1,0 +1,304 @@
+{
+  "snapshot_id": "S-0B16908D",
+  "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q4",
+  "provider": "bocha",
+  "query": "词头 24 个 ronna 10的27次方 quetta 10的30次方 国际计量局 央视新闻",
+  "clean_query": "词头 24 个 ronna 10的27次方 quetta 10的30次方 国际计量局 央视新闻",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:10:02Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://susan.qqpk.cn/news_13205082.htm",
+      "title": "国际计量单位有哪些 - 苏珊文章",
+      "snippet": "国际计量单位分别有:长度:微米、毫米、厘米、分米、米、十米、百米、千米;面积:平方厘米、平方分米、平方米、公顷、平方千米;体积:立方厘米、立方分米、立方米;容量:厘升、分升、升、十升、百升、千升;质量",
+      "summary": "国际计量单位分别有:长度:微米、毫米、厘米、分米、米、十米、百米、千米;面积:平方厘米、平方分米、平方米、公顷、平方千米;体积:立方厘米、立方分米、立方米;容量:厘升、分升、升、十升、百升、千升;质量:厘克、分克、克、十克、百克、千克、吨等等。国际单位制是国际计量大会采纳和推荐的一种一贯单位制。在国际单位制中,将单位分成三类:基本单位、导出单位和辅助单位。7个严格定义的基本单位是:长度(米)、质量(千克)、时间(秒)、电流(安培)、热力学温度(开尔文)、物质的量(摩尔)和发光强度(坎德拉)。",
+      "date_published": "2026-11-20T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    },
+    {
+      "index": 2,
+      "url": "https://www.iso.org/fr/organization/11713036.html",
+      "title": "MFMET II _24NMR03Establishing metrology standards in microfluidic devices II",
+      "snippet": "E-mail: ebatista@ipq.pt Site web: Mfmet.eu Liaisons Nombre total de liaisons: 2 Liaisons A: 0 Liaiso",
+      "summary": "E-mail: ebatista@ipq.pt Site web: Mfmet.eu Liaisons Nombre total de liaisons: 2 Liaisons A: 0 Liaisons B: 0 Liaisons C: 2 RéférenceTitreCatégorie ISO/TC 276/SC 2/JWG 4 Groupe de travail mixte ISO/TC 276/SC 2 - ISO/TC 48/SC 10 : Ingénierie C ISO/TC 276/SC 2/WG 1 Terminologie C Notes Liaisons A: Organisations apportant une contribution effective aux travaux du comité technique ou sous-comité pour les questions traitées. Liaisons B: Organisations ayant émis le souhait d'être tenues informées des travaux du comité technique ou sous-comité. Liaisons C: Organisations apportant une contribution d’ordre technique et participant activement aux travaux d’un groupe de travail. Participer Qui élabore les normes Organisations en coopération MFMET II _24NMR03 Plan du site",
+      "date_published": "2026-11-06T11:42:26+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sxrb.com/content/202611/18/c284476.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质 --山西新闻网",
+      "snippet": "新闻:0351-4281491\n|\n广告:0351-4281470\n|\n违法和不良信息举报中心举报电话:0351-4281485\n读报\n客户端\n融媒矩阵\n微信\n微博\n抖音\n快手\n今日头条\n视频号\n百家",
+      "summary": "新闻:0351-4281491\n|\n广告:0351-4281470\n|\n违法和不良信息举报中心举报电话:0351-4281485\n读报\n客户端\n融媒矩阵\n微信\n微博\n抖音\n快手\n今日头条\n视频号\n百家号\n搜狐\n企鹅号\n今年前10个月\n我国共批准发布1028项国家标准物质\n时间:2026-11-18\n15:03:28\n来源:央视新闻客户端\n标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。\n编辑:董春平\nhttps://wan-sxxww.sxrb.com\n284476\n1",
+      "date_published": "2026-11-18T15:03:28+08:00",
+      "site_name": "山西新闻网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnwomen.com.cn/2026/11/18/991673583.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质",
+      "snippet": "首页\n>\n中国妇女网\n>\n首页栏目\n>\n此刻新闻\n今年前10个月\n我国共批准发布1028项国家标准物质\n标签:此刻新闻\n|\n来源:央视新闻\n标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码",
+      "summary": "首页\n>\n中国妇女网\n>\n首页栏目\n>\n此刻新闻\n今年前10个月\n我国共批准发布1028项国家标准物质\n标签:此刻新闻\n|\n来源:央视新闻\n标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。\n分享:\n编辑:王意舒\n2026-11-18",
+      "date_published": "2026-11-18T00:00:00+08:00",
+      "site_name": "中国妇女网"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.sciencenet.cn/blog-3649650-1559312.html?mobile=1",
+      "title": "科学网-用月球每年远离地球3.8厘米的事实打通地球物理和宇宙学的联系(续篇方程另解)-杨建亮的博文",
+      "snippet": "本文给出上篇博文里方程(10)的另一解法,只影响级数解的第三项后面的项,算是做个为小的调整,结论不变。方程(10)等价于下面的方程\n这方程的解是\n展开成级数后\n两种解法几乎一样的结果\n转载本文请联系原",
+      "summary": "本文给出上篇博文里方程(10)的另一解法,只影响级数解的第三项后面的项,算是做个为小的调整,结论不变。方程(10)等价于下面的方程\n这方程的解是\n展开成级数后\n两种解法几乎一样的结果\n转载本文请联系原作者获取授权,同时请注明本文来自杨建亮科学网博客。\n链接地址:https://wap.sciencenet.cn/blog-3649650-1559312.html?mobile=1\n收藏\n分享",
+      "date_published": "2026-11-02T17:54:00+08:00",
+      "site_name": "中国科学报"
+    },
+    {
+      "index": 6,
+      "url": "https://wap.sciencenet.cn/blog-3649650-1559256.html?mobile=1",
+      "title": "科学网-用月球每年远离地球3.8厘米的事实打通地球物理和宇宙学的联系(续)-杨建亮的博文",
+      "snippet": "本文给出上篇博文里方程(10)的另一解法,只影响级数解的第三项后面的项,算是做个为小的调整,结论不变。方程(10)等价与下面的方程\n这方程的解是\n展开成级数\n转载本文请联系原作者获取授权,同时请注明本",
+      "summary": "本文给出上篇博文里方程(10)的另一解法,只影响级数解的第三项后面的项,算是做个为小的调整,结论不变。方程(10)等价与下面的方程\n这方程的解是\n展开成级数\n转载本文请联系原作者获取授权,同时请注明本文来自杨建亮科学网博客。\n链接地址:https://wap.sciencenet.cn/blog-3649650-1559256.html?mobile=1\n收藏\n分享",
+      "date_published": "2026-11-02T14:23:00+08:00",
+      "site_name": "中国科学报"
+    },
+    {
+      "index": 7,
+      "url": "http://mongol.people.com.cn/n4/2026/1102/c306955-20036975.html",
+      "title": "人民网蒙文版",
+      "snippet": "10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n",
+      "summary": "10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "date_published": "2026-11-02T00:00:00+08:00",
+      "site_name": "人民网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnenergynews.cn/article/4U4c23r2w7j",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质",
+      "snippet": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域",
+      "summary": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。投稿与新闻线索:\n微信/手机:\n15910626987\n邮箱:\n95866527@qq.com欢迎关注中国能源官方网站分享让更多人看到中国能源网版权作品,未经书面授权,严禁转载或镜像,违者将被追究法律责任。",
+      "date_published": "2026-11-18T09:46:31+08:00",
+      "site_name": "中国能源网"
+    },
+    {
+      "index": 9,
+      "url": "http://mongol.people.com.cn/n4/2026/1102/c306955-20036974.html",
+      "title": "人民网蒙文版",
+      "snippet": "10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n",
+      "summary": "10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n10\n\n30\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "date_published": "2026-11-02T00:00:00+08:00",
+      "site_name": "人民网"
+    },
+    {
+      "index": 10,
+      "url": "https://news.cctv.com/2026/11/18/ARTIFbfBoXrvKfEEAxagphpX261118.shtml",
+      "title": "两部门联合发布十大计量重点攻关项目_新闻频道_央视网(cctv.com)",
+      "snippet": "两部门联合发布十大计量重点攻关项目\n来源:央视网\n|\n2026年11月18日\n11:25:09\n央视网\n|\n2026年11月18日\n11:25:09\n原标题:",
+      "summary": "两部门联合发布十大计量重点攻关项目\n来源:央视网\n|\n2026年11月18日\n11:25:09\n央视网\n|\n2026年11月18日\n11:25:09\n原标题:",
+      "date_published": "2026-11-18T11:25:09+08:00",
+      "site_name": "央视网新闻频道"
+    },
+    {
+      "index": 11,
+      "url": "https://www.iso.org/organization/11713036.html",
+      "title": "MFMET II _24NMR03Establishing metrology standards in microfluidic devices II",
+      "snippet": "E-mail: ebatista@ipq.pt Website: Mfmet.eu Liaisons Total number of liaisons: 2 A liaisons: 0 B liais",
+      "summary": "E-mail: ebatista@ipq.pt Website: Mfmet.eu Liaisons Total number of liaisons: 2 A liaisons: 0 B liaisons: 0 C liaisons: 2 ReferenceTitleCategory ISO/TC 276/SC 2/JWG 4 Joint ISO/TC 276/SC 2 - ISOTC 48/SC 10 Working group : Engineering C ISO/TC 276/SC 2/WG 1 Terminology C Notes Liaisons A: Organizations that make an effective contribution to the work of the technical committee or subcommittee for questions dealt with by this technical committee or subcommittee. Liaisons B: Organizations that have indicated a wish to be kept informed of the work of the technical committee or subcommittee. Liaisons C: Organizations that make a technical contribution to and participate actively in the work of a working group. Taking part Who develops standards Organizations in cooperation MFMET II _24NMR03 Sitem",
+      "date_published": "2026-11-08T04:07:23+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 12,
+      "url": "https://news.voc.com.cn/news/202611/34284923.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质 - 国内动态 - 华声新闻",
+      "snippet": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域",
+      "summary": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。\n责编:周培\n一审:周培\n二审:卢小伟\n三审:谭登\n来源:央视新闻客户端",
+      "date_published": "2026-11-18T10:16:00+08:00",
+      "site_name": "华声新闻"
+    },
+    {
+      "index": 13,
+      "url": "https://m.xyxww.com.cn/wap/topic/index.html",
+      "title": "专题-信阳新闻网-信阳权威新闻门户",
+      "snippet": "共27条记录\n1/27页\n首页\n上一页\n下一页\n尾页\n第\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27",
+      "summary": "共27条记录\n1/27页\n首页\n上一页\n下一页\n尾页\n第\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n页",
+      "date_published": "2026-11-20T16:18:50+08:00",
+      "site_name": "信阳新闻网"
+    },
+    {
+      "index": 14,
+      "url": "https://m.xyxww.com.cn/wap/topic/index_26.html",
+      "title": "专题-信阳新闻网-信阳权威新闻门户",
+      "snippet": "共27条记录\n26/27页\n首页\n上一页\n下一页\n尾页\n第\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n2",
+      "summary": "共27条记录\n26/27页\n首页\n上一页\n下一页\n尾页\n第\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n页",
+      "date_published": "2026-11-21T03:41:25+08:00",
+      "site_name": "信阳新闻网"
+    },
+    {
+      "index": 15,
+      "url": "https://money.hangzhou.com.cn/focus/content/content_9373379.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质-金融频道-杭州网",
+      "snippet": "今年前10个月\n我国共批准发布1028项国家标准物质\n发布时间:2026-11-18\n10:32:23\n标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数",
+      "summary": "今年前10个月\n我国共批准发布1028项国家标准物质\n发布时间:2026-11-18\n10:32:23\n标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。\n来源:央视新闻客户端\n作者:\n编辑:钟一鸣",
+      "date_published": "2026-11-18T00:00:00+08:00",
+      "site_name": "杭州网金融频道"
+    },
+    {
+      "index": 16,
+      "url": "https://www.php.cn/faq/3401786.html",
+      "title": "英文单词计数在线工具入口_英文单词计数在线查看单词数量-电脑软件-PHP中文网",
+      "snippet": "英文单词计数工具可以快速查看一段英文里的词数,适合核对短说明或英文摘要的字数要求。\n官网地址:https://pinetools.com/count-words\n统计一段英文提示的单词数\n示例使用以空",
+      "summary": "英文单词计数工具可以快速查看一段英文里的词数,适合核对短说明或英文摘要的字数要求。\n官网地址:https://pinetools.com/count-words\n统计一段英文提示的单词数\n示例使用以空格分隔的普通英文词,便于手工对照。\n步骤一:输入英文提示\n将\nPack\nwater\nbefore\nsunrise\n和\nKeep\nthe\ntrail\nclean\n分别粘贴为两行,保留单词之间的空格。\n步骤二:读取单词计数\n点\nCount\nwords!,在\nNumber\nof\nwords\n区域查看结果。示例每行四个词,合计八个。",
+      "date_published": "2026-11-10T13:51:23+08:00",
+      "site_name": "php中文网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 3,
+      "url": "https://www.sxrb.com/content/202611/18/c284476.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质 --山西新闻网",
+      "snippet": "新闻:0351-4281491 | 广告:0351-4281470 | 违法和不良信息举报中心举报电话:0351-4281485 读报 客户端 融媒矩阵 微信 微博 抖音 快手 今日头条 视频号 百家号 搜狐 企鹅号 今年前10个月 我国共批准发布1028项国家标准物质 时间:2026-11-18 15:03:28 来源:央视新闻客户端 标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。 编辑:董春平 https://wan-sxxww.sxrb.com 284476 1",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "sxrb.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnwomen.com.cn/2026/11/18/991673583.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质",
+      "snippet": "首页 > 中国妇女网 > 首页栏目 > 此刻新闻 今年前10个月 我国共批准发布1028项国家标准物质 标签:此刻新闻 | 来源:央视新闻 标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。 分享: 编辑:王意舒 2026-11-18",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "cnwomen.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnenergynews.cn/article/4U4c23r2w7j",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质",
+      "snippet": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。投稿与新闻线索: 微信/手机: 15910626987 邮箱: 95866527@qq.com欢迎关注中国能源官方网站分享让更多人看到中国能源网版权作品,未经书面授权,严禁转载或镜像,违者将被追究法律责任。",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "cnenergynews.cn"
+    },
+    {
+      "index": 12,
+      "url": "https://news.voc.com.cn/news/202611/34284923.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质 - 国内动态 - 华声新闻",
+      "snippet": "标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。 责编:周培 一审:周培 二审:卢小伟 三审:谭登 来源:央视新闻客户端",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "voc.com.cn"
+    },
+    {
+      "index": 13,
+      "url": "https://m.xyxww.com.cn/wap/topic/index.html",
+      "title": "专题-信阳新闻网-信阳权威新闻门户",
+      "snippet": "共27条记录 1/27页 首页 上一页 下一页 尾页 第 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 页",
+      "summary": null,
+      "date": "2026-11-20",
+      "site": "xyxww.com.cn"
+    },
+    {
+      "index": 14,
+      "url": "https://m.xyxww.com.cn/wap/topic/index_26.html",
+      "title": "专题-信阳新闻网-信阳权威新闻门户",
+      "snippet": "共27条记录 26/27页 首页 上一页 下一页 尾页 第 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 页",
+      "summary": null,
+      "date": "2026-11-21",
+      "site": "xyxww.com.cn"
+    },
+    {
+      "index": 15,
+      "url": "https://money.hangzhou.com.cn/focus/content/content_9373379.html",
+      "title": "今年前10个月 我国共批准发布1028项国家标准物质-金融频道-杭州网",
+      "snippet": "今年前10个月 我国共批准发布1028项国家标准物质 发布时间:2026-11-18 10:32:23 标准物质是开展化学、生物等检测活动必不可少的“标尺”和“砝码”。市场监管总局今天(18日)发布数据:今年前十个月,我国共批准发布1028项国家标准物质,涉及环境监测、医疗卫生、食品安全、工业应用等领域,目前我国累计发布国家标准物质突破2万项。国际计量互认能力跃居国际第一梯队。 来源:央视新闻客户端 作者: 编辑:钟一鸣",
+      "summary": null,
+      "date": "2026-11-18",
+      "site": "hangzhou.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "https://susan.qqpk.cn/news_13205082.htm",
+      "title": "国际计量单位有哪些 - 苏珊文章",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 2,
+      "url": "https://www.iso.org/fr/organization/11713036.html",
+      "title": "MFMET II _24NMR03Establishing metrology standards in microfluidic devices II",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.sciencenet.cn/blog-3649650-1559312.html?mobile=1",
+      "title": "科学网-用月球每年远离地球3.8厘米的事实打通地球物理和宇宙学的联系(续篇方程另解)-杨建亮的博文",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://wap.sciencenet.cn/blog-3649650-1559256.html?mobile=1",
+      "title": "科学网-用月球每年远离地球3.8厘米的事实打通地球物理和宇宙学的联系(续)-杨建亮的博文",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "http://mongol.people.com.cn/n4/2026/1102/c306955-20036975.html",
+      "title": "人民网蒙文版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "http://mongol.people.com.cn/n4/2026/1102/c306955-20036974.html",
+      "title": "人民网蒙文版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://news.cctv.com/2026/11/18/ARTIFbfBoXrvKfEEAxagphpX261118.shtml",
+      "title": "两部门联合发布十大计量重点攻关项目_新闻频道_央视网(cctv.com)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.iso.org/organization/11713036.html",
+      "title": "MFMET II _24NMR03Establishing metrology standards in microfluidic devices II",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.php.cn/faq/3401786.html",
+      "title": "英文单词计数在线工具入口_英文单词计数在线查看单词数量-电脑软件-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0d262001f17eaf3f7577153d055f41ec99694926063d72205bcc2a8657c38a16",
+    "candidates": "d085611dcf25dce40b7b24351c30fc4fdcb270b63273d07f5d3b651cf4049bc5",
+    "file": "1dc082555090522a45f4522e6be3afd8d4ad7a898501b4b90cf88784e9a72d4c"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-E71BCAEA",
+  "query_id": "b5-dev/Q-05",
+  "provider": "bocha",
+  "query": "MacBook Air M4 流媒体视频18小时 无线浏览15小时 电池容量",
+  "clean_query": "MacBook Air M4 流媒体视频18小时 无线浏览15小时 电池容量",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:48Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.toutiao.com/article/6893609586524160515/",
+      "title": "苹果M1芯片为MacBook Air/Pro带来巨大电池续航提升 - 今日头条",
+      "snippet": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "summary": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "date_published": "2020-11-11T13:25:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.yesky.com/product/product/1078/1078109/param.shtml",
+      "title": "苹果MacBookAir13.3(MVFH2CH/A)参数-配置-性能规格-参数对比-天极网",
+      "snippet": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "summary": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "date_published": "2025-09-06T14:37:54+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/822262508_121798711",
+      "title": "苹果MacBook Pro M4系列发布:续航与性能双重飞跃_用户_工作_技术",
+      "snippet": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用",
+      "summary": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用时间,流媒体视频播放则可支持长达24小时。值得一提的是,M4 Max机型在续航表现上也表现优异,无线上网时间达到14小时,流媒体视频播放时间则稳定在21小时。这一续航表现将大大降低用户在外出工作或学习时的频繁充电需求,提升整体使用体验。",
+      "date_published": "2024-10-31T09:40:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 4,
+      "url": "https://imac.ly/archiver/?tid-296274.html",
+      "title": "macbookairm1电池能用多久-苹果论坛-麦克雷 - Powered by Discuz! Archiver",
+      "snippet": "MacBookAirM1的电池续航能力非常强,官方给出的续航时间为15小时,即使你在视频流媒体播放、写文章或者网页浏览等常用功能情况下,也能够获得最高12小时的续航能力。 Bookeringa M1版",
+      "summary": "MacBookAirM1的电池续航能力非常强,官方给出的续航时间为15小时,即使你在视频流媒体播放、写文章或者网页浏览等常用功能情况下,也能够获得最高12小时的续航能力。 Bookeringa M1版配备的是49.9Wh电池。 据测试显示,屏幕亮度调至150尼特下,M1 MacBook Air(7核GPU、8+256GB)Wi-Fi下网页浏览坚持了960分钟,也就是16小时。 亮度调整到最高后测得,M1 MacBook Air续航508分钟, 除了更持久,测试还发现新MBA的充电时间也变短了。更完美 何弃疗 MacBook Air M1电池的续航时间取决于使用情况,根据官方宣称,在最佳使用情况下,MacBook Air M1电池可以持续使用11小时 页:  [1]",
+      "date_published": "2023-02-16T03:42:58+08:00",
+      "site_name": "imac.ly"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/831042782_121924584",
+      "title": "2024款MacBook Air:超长电池寿命与强劲性能带来的革命性体验_用户_设备_产品",
+      "snippet": "今年的MacBook Air在这一方面表现尤为突出,续航时间可达18小时,甚至在高负荷使用情况下也能维持超过14小时。这意味着消费者可以整天使用,免去频繁充电的困扰,特别是对于外出工作的用户而言,这一",
+      "summary": "今年的MacBook Air在这一方面表现尤为突出,续航时间可达18小时,甚至在高负荷使用情况下也能维持超过14小时。这意味着消费者可以整天使用,免去频繁充电的困扰,特别是对于外出工作的用户而言,这一特性极大提高了设备的便携性和实用性。 在用户体验上,新款MacBook Air承袭了苹果一贯以来的高水准,同时也融入了多项新的便利功能。",
+      "date_published": "2024-11-28T00:00:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 6,
+      "url": "http://wenwen.sogou.com/z/q712022183.htm",
+      "title": "MacBook Air 的电池能用多久 - 搜狗问问",
+      "snippet": "具体使用时间根据使用方式稍稍有点不同 1. 如果只是上网浏览网页 上一下 QQ 那11寸的air 时间可以保证在8个小时,也可能更高 2. 但是如果玩玩游戏 或者使用一些大型软件的话,可能就只有 6个",
+      "summary": "具体使用时间根据使用方式稍稍有点不同 1. 如果只是上网浏览网页 上一下 QQ 那11寸的air 时间可以保证在8个小时,也可能更高 2. 但是如果玩玩游戏 或者使用一些大型软件的话,可能就只有 6个小时 甚至更短。 3. 13寸的 air 就时间比 11寸的要长一点。 具体使用时间根据使用方式稍稍有点不同 1. 如果只是上网浏览网页 上一下 qq 那11寸的air 时间可以保证在8个小时,也可能更高 2. 但是如果玩玩游戏 或者使用一些大型软件的话,可能就只有 6个小时 甚至更短。 3. 13寸的 air 就时间比 11寸的要长一点。 Macbook的电池使用时间和官网所承诺的使用时间一样,正常连接wifi上网页看视频,12个小时没有任何问题,不像好多厂商都是浮夸。 不过如果是玩游戏比如lol的话,一般也就5个多小时吧,而且用电池玩游戏会有些卡。",
+      "date_published": "2021-11-29T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 7,
+      "url": "https://www.3dmgame.com/news/201604/3560348_2.html",
+      "title": "12寸全新MacBook测试:性能、续航方面大幅提升!_3DM单机",
+      "snippet": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续",
+      "summary": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续航时间,大约比去年款多了1个小时。但是,MacBook Air依然是续航的王者,无可置疑。 CNCT的测试则显示,全新2016款MacBook 的视频播放续航时间可以达到633分钟,与苹果声称的“最长可达11小时的iTunes影片播放”基本吻合,说明苹果平时对续航数字的宣传相对保守,没有盲目夸大。而上面提到性能十分强大的微软Surface Pro 4,视频播放时间仅为298分钟,这就与微软官方宣传的数字有明显不同了。",
+      "date_published": "2016-04-23T16:19:08+08:00",
+      "site_name": "3DM游戏网"
+    },
+    {
+      "index": 8,
+      "url": "http://ultrabook.yesky.com/166/35048166.shtml",
+      "title": "MacBook Air续航超群 视频播放达14小时",
+      "snippet": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。   新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的",
+      "summary": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。   新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的硬盘以及容量更大的电池,而这诸多改进的结果就是续航能力有了进一步的提高。发布会当时,官方宣称,11英寸MacBook Air的续航时间达到了9小时,而13英寸MacBook Air则达到了更为惊人的12小时。 MacBook Air续航超群 视频播放达14小时   新MacBook Air官方所宣称的续航时间非常惊人,能够达到12小时续航,几乎可以全天不用充电。而在一些国外媒体对其进行实际测试时,它的续航时间还要更长,续航表现非常出色。   新款MacBook Air的屏幕分辨率为1440×900,比13英寸笔记本采用的1366×768主流分辨率要稍高一些,但是距离更高端的1600×900以及 1920×1080还有些差距。当然,为了保证足够长的续航时间,屏幕分辨率必然需要做出一定的妥协。   续航测试中,无论是11英寸还是13英寸MacBook Air的表现都非常出众。老款13英寸MacBook Air的视频循环播放时间为7小时27分钟,表现已经非常出色了,而新款的播放时间更是达到了令人瞠目结舌的14小时25分钟,几乎是原来的一倍,而且也 要长于苹果所说的12个小时。虽然不同的测试标准会影响测试结果,不过可以肯定的是新款MacBook Air的续航时间无疑有较大幅度的提高。",
+      "date_published": "2013-06-18T09:41:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.chinaz.com/mobile/2012/0629/259946.shtml",
+      "title": "新苹果Air续航实测 办公应用可超8小时",
+      "snippet": "《新苹果Air续航实测 办公应用可超8小时》 文章已经归档,站长之家不再展示相关内容,下文是站长之家的自动化写作机器人,通过算法提取的文章重点内容。这只AI还很年轻,欢迎联系我们帮它成长: 一般情况下",
+      "summary": "《新苹果Air续航实测 办公应用可超8小时》 文章已经归档,站长之家不再展示相关内容,下文是站长之家的自动化写作机器人,通过算法提取的文章重点内容。这只AI还很年轻,欢迎联系我们帮它成长: 一般情况下宣传术语总是挑最好听的说,从苹果MacbookAir的配置介绍上来看,写的也是13英寸MacbookAir的Wi-Fi使用时长可以达到7小时,而11英寸是5小时... 4小时15分钟——屏幕100%亮度,键盘背光全开,大量使用软件:包含Flash的Chrome浏览器开启多达25个标签,使用Pixelmator处理图象,使用了6GB内存,并且外接22寸显示器... 3小时40分钟——屏幕80%亮度,适量软件使用,大量WiFi使用,以1.2MB/s的速度下载16GB内容... 本文由站长之家用户“IT168”投稿,本平台仅提供信息索引服务。由于内容发布时间超过平台更新维护时间,为了保证文章信息的及时性,内容观点的准确性,平台将不提供完整的内容展现,本页面内容仅为平台搜索索引使用。需阅读完整内容的用户,请联系作者获取原文。 即将跳转到外部网站 安全性未知,是否继续",
+      "date_published": "2012-06-29T13:34:44+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/hk/en/macbook-air/",
+      "title": "MacBook Air 13-inch and MacBook Air 15-inch - Apple (HK)",
+      "snippet": "Multitasker.\nMultifaster.\nMacBook\nAir\nwith\nM4\nbrings\neven\nmore\nspeed\nand\nfluidity\nto\neverything\nyou\n",
+      "summary": "Multitasker.\nMultifaster.\nMacBook\nAir\nwith\nM4\nbrings\neven\nmore\nspeed\nand\nfluidity\nto\neverything\nyou\ndo,\nlike\nworking\nbetween\nloads\nof\napps\nand\ntabs,\nediting\nvideos,\nor\nplaying\ngames\nlike\nWuthering\nWaves.\nAll\nwith\na\nsilent,\nfanless\ndesign.\nNeural\nEngine.\nBlazing\nfast\nfor\nAI.\nThanks\nto\nthe\nfaster\nNeural\nEngine\nin\nthe\nM4\nchip,\nMacBook\nAir\nhas\neven\nmore\npowerful\nAI\ncapabilities\nto\nenhance\neverything\nyou\ndo.\nFrom\nautomatic\ncamera\nframe\ncentering\nto\nAI\nimage\nupscaling\nto\nrunning\nthe\nlatest\nlarge\nlanguage\nmodels,\nyou’ll\nbe\nmore\nproductive\nand\ncreative\nthan\never.\nLive\na\nfull\nbattery\nlife.\nMacBook\nAir\nhas\nup\nto\n18\nhours\nof\nbattery\nlife.\nAnd\nit\nsupports\nfast\ncharge,\ngetting\nup\nto\n50\npercent\nin\naround\n30\nminutes.\nSo\nyou\ncan\npower\nthrough\nanything\nyou’re\nworking\non\nwithout\nworrying\nabout\nyour\nbattery",
+      "date_published": "2025-12-23T11:26:22+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 11,
+      "url": "https://g.pconline.com.cn/x/996/9962320.html",
+      "title": "苹果笔记本macbook air电池续航能力怎样【评测】",
+      "snippet": "苹果笔记本 mac book air电池续航能力介绍:   11英寸的Macbook Air内置35瓦时锂聚合物电池,支持长达5 小时的无线上网时间,长达30 天的待机时间,13英寸的Macbook ",
+      "summary": "苹果笔记本 mac book air电池续航能力介绍:   11英寸的Macbook Air内置35瓦时锂聚合物电池,支持长达5 小时的无线上网时间,长达30 天的待机时间,13英寸的Macbook Air内置45瓦时锂聚合物电池,支持长达7 小时的无线上网时间,长达30 天的待机时间。 MagSafe 2  电源适配器 端口(带线缆管理能);MagSafe 2 电源端口\n  2008年1月15日,苹果公司发布了其首款超薄型 笔记本电脑 ——MacBook Air,轻薄无双,业界震惊!2010年10月,苹果发布第二代MBA。这次升级使MBA有了两种机型:传统的13.3英寸和新增的11.6英寸。它们的最大特点是用闪存代替硬盘,64GB~256GB的闪存被直接嵌入主板,节省了巨大空间来存放电池,这使13.3英寸机型的使用时间提升到7小时。\n  MacBook Air是由一整块铝板经过激光雕刻而成型,吹毛断发般锋利,薄如蝉翼般轻巧。MacBook Air 配备全尺寸键盘,让输入顺畅自然、舒适怡人。由于采用背光键盘, 即使最暗淡的光线下,仍可以轻松自如地输入。\n  MacBook Air将更快的处理器、更强劲的图形处理器和内存控制器集成于一枚芯片,成就了非凡的性能表现。全新Intel HD Graphics 4000 带来快达60% 的图形处理性能,使在畅玩游戏,观看影片以及进行FaceTime 通话时,都能切身感受到。MacBook Air 还支持高达 8GB 的内存,因此可在不影响性能的情况下,运行占用更多内存资源的应用软件。\n  MacBook Air能自动找到可用的Wi-Fi 网络,只需点击一下即可联网。因此,无论身在何处,都可以浏览网络、发送电子邮件并打印文档。通过Bluetooth 技术,还可将MacBook Air 扬声器和耳机等支持 Bluetooth 的设备连接起",
+      "date_published": "2017-09-16T02:34:00+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 12,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "snippet": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τ",
+      "summary": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τι\nκάνεις,\nόπως\nόταν\nεργάζεσαι\nσε\nπολλαπλά\napps\nκαι\nκαρτέλες,\nεπεξεργάζεσαι\nβίντεο\nή\nπαίζεις\nπαιχνίδια\nόπως\nτο\nSid\nMeier’s\nCivilization®\nVII.\nΚαι\nόλα\nαυτά\nσε\nμια\nαθόρυβη\nσχεδίαση\nχωρίς\nανεμιστήρες.\nNeural\nEngine.\nΑδιανόητα\nγρήγορο\nγια\nAI.\nΧάρη\nστο\nταχύτερο\nNeural\nEngine\nτου\nM4\nchip,\nτο\nMacBook\nAir\nέχει\nακόμα\nπιο\nισχυρές\nδυνατότητες\nAI\nγια\nνα\nβελτιώνει\nό,τι\nκάνεις.\nΑπό\nτο\nαυτόματο\nκεντράρισμα\nστο\nκάδρο\nτης\nκάμερας\nμέχρι\nτην\nαναβάθμιση\nεικόνων\nμέσω\nAI\nκαι\nτην\nεκτέλεση\nτων\nτελευταίων\nμεγάλων\nγλωσσικών\nμοντέλων,\nθα\nείσαι\nπιο\nπαραγωγικός\nκαι\nδημιουργικός\nαπό\nποτέ.\nΗ\nζωή\nμε\nγεμάτη\nμπαταρία.\nΤο\nMacBook\nAir\nδιαθέτει\nέως\nκαι\n18\nώρες\nδιάρκεια\nλειτουργίας\nμπαταρίας.\nΚαι\nυποστηρίζει\nταχεία\nφόρτιση,\nφτάν",
+      "date_published": "2025-12-23T11:10:30+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 13,
+      "url": "https://www.apple.com.cn/macbook-air/?ref=yesonfashion",
+      "title": "MacBook Air",
+      "snippet": "身轻身手快\n 购买 \nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都",
+      "summary": "身轻身手快\n 购买 \nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都带劲;现在还有天蓝 色新外观 惊艳亮相。有了轻巧便携的 MacBook Air,处处都能带着走,事事都是 随手的事。\n设计\n行动力叠满\nMacBook Air 一身轻盈,厚度不到 1.2 厘米。 放进背包,说走就走,和你的随性生活超契合。此外,M4 的 MacBook Air 所用再生材料占比超过 50%,机身也是由坚固耐用的再生铝金属 打造。\n13  英寸 显示屏\n15  英寸 显示屏\n两款尺寸,同款好带。\n要说轻巧便携,13 英寸 MacBook Air 绝对是笔电中的佼佼者;而 15 英寸机型的屏幕尺寸更大,同时做几件事也绰绰 有余 2 。\n一抹新色天上来。\n天蓝色新亮相,四款靓丽配色,款款让你心动。而且每款 MacBook Air 均配有同色系的 MagSafe 磁吸充电线。\n颜色选取器\n天蓝色 银色 星光色 午夜色\n13 英寸 MacBook Air\n13 英寸 MacBook Air\n13 英寸 MacBook Air\nMacBook Air 超轻巧巨纤薄, 塞进背包再合适不过。\n电池续航最长达 18  小时 1 ,随时随地 好办事。\nMacBook Air 的显示屏也超赞, 追剧、观影、打游戏都超带感。\n© Vladimir Filippov / BBC Studios\n性能与电池续航\nM4 芯片,\n嗖嗖快。\n速度最高达  23  倍 相比 \nMacBook Air 的 \nIntel 顶配机型 3\n速度最高达  2  倍 相比 \nMacBook Air 的 \nM1 机型 4\n最长达  18  小时 电池续航 1\n多面手,还事事快一手。 配备 M4 芯片的 MacB",
+      "date_published": "2025-03-22T02:23:34+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 14,
+      "url": "https://m.i4.cn/article/25763.html",
+      "title": "全新 MacBook Air 续航惊人,远超 MacBook Pro 与 MacBook 系列_苹果新闻_爱思助手",
+      "snippet": "苹果全新\nMacBook\nAir\n配备了视网膜显示屏以及第八代英特尔处理器,同时这款\nMacBook\nAir\n也成为苹果笔记本产品线中,续航最出色的,毫无悬念的击败了\nMacBook\nPro\n和\nMa",
+      "summary": "苹果全新\nMacBook\nAir\n配备了视网膜显示屏以及第八代英特尔处理器,同时这款\nMacBook\nAir\n也成为苹果笔记本产品线中,续航最出色的,毫无悬念的击败了\nMacBook\nPro\n和\nMacBook。全新\nMacBook\nAir\n采用了\n50.3\n瓦时锂聚合物电池,最长可达\n12\n小时的无线网络浏览,最长可达\n13\n小时的\niTunes\n影片播放,最长可达\n30\n天的待机时间。作为对比,MacBook\nPro\n续航最长可达\n10\n小时的无线网络浏览,最长可达\n10\n小时的\niTunes\n影片播放;MacBook续航\n最长可达\n10\n小时的无线网络浏览,最长可达\n12\n小时的\niTunes\n影片播放。对于续航,苹果的测试方法是:「Apple\n于\n2018\n年\n10\n月使用试生产的配备\n1.6GHz\n双核\nIntel\nCore\ni5\n处理器、8GB\nRAM\n和\n256GB\n固态硬盘的\nMacBook\nAir\n系统进行了此项测试。Apple\n于\n2017\n年\n5\n月使用试生产的配备\n1.8GHz\n双核\nIntel\nCore\ni5\n处理器、8GB\nRAM\n和\n256GB\n固态硬盘的\n13\n英寸\nMacBook\nAir\n系统进行了此项测试。测试无线上网操作时的电池使用时间,是通过无线浏览\n25\n个受欢迎的网站得出的,测试时显示屏调至最大亮度的\n75%,或从最小亮度开始点击\n12\n次。测试\niTunes\n影片播放时的电池使用时间,是通过播放\n1080p\n高清视频得出的,测试时显示屏调至最大亮度的\n75%,或从最小亮度开始点击\n12\n次。测试待机时的电池使用时间,是通过让系统连接至无线网络并登录\niCloud\n账户,进入待机模式的同时保持打开\nSafari\n浏览器和邮件应用软件,以及将所有系统设置设定为默认得出的。」全新\nMacBook\n配备了两个\nUSB-C\n接口,提供了",
+      "date_published": "2015-03-24T00:00:00+08:00",
+      "site_name": "爱思助手官网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.toutiao.com/article/6893609586524160515/",
+      "title": "苹果M1芯片为MacBook Air/Pro带来巨大电池续航提升 - 今日头条",
+      "snippet": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "summary": null,
+      "date": "2020-11-11",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.yesky.com/product/product/1078/1078109/param.shtml",
+      "title": "苹果MacBookAir13.3(MVFH2CH/A)参数-配置-性能规格-参数对比-天极网",
+      "snippet": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "summary": null,
+      "date": "2025-09-06",
+      "site": "yesky.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/822262508_121798711",
+      "title": "苹果MacBook Pro M4系列发布:续航与性能双重飞跃_用户_工作_技术",
+      "snippet": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用时间,流媒体视频播放则可支持长达24小时。值得一提的是,M4 Max机型在续航表现上也表现优异,无线上网时间达到14小时,流媒体视频播放时间则稳定在21小时。这一续航表现将大大降低用户在外出工作或学习时的频繁充电需求,提升整体使用体验。",
+      "summary": null,
+      "date": "2024-10-31",
+      "site": "sohu.com"
+    },
+    {
+      "index": 4,
+      "url": "https://imac.ly/archiver/?tid-296274.html",
+      "title": "macbookairm1电池能用多久-苹果论坛-麦克雷 - Powered by Discuz! Archiver",
+      "snippet": "MacBookAirM1的电池续航能力非常强,官方给出的续航时间为15小时,即使你在视频流媒体播放、写文章或者网页浏览等常用功能情况下,也能够获得最高12小时的续航能力。 Bookeringa M1版配备的是49.9Wh电池。 据测试显示,屏幕亮度调至150尼特下,M1 MacBook Air(7核GPU、8+256GB)Wi-Fi下网页浏览坚持了960分钟,也就是16小时。 亮度调整到最高后测得,M1 MacBook Air续航508分钟, 除了更持久,测试还发现新MBA的充电时间也变短了。更完美 何弃疗 MacBook Air M1电池的续航时间取决于使用情况,根据官方宣称,在最佳使用情况下,MacBook Air M1电池可以持续使用11小时 页: [1]",
+      "summary": null,
+      "date": "2023-02-16",
+      "site": "imac.ly"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/831042782_121924584",
+      "title": "2024款MacBook Air:超长电池寿命与强劲性能带来的革命性体验_用户_设备_产品",
+      "snippet": "今年的MacBook Air在这一方面表现尤为突出,续航时间可达18小时,甚至在高负荷使用情况下也能维持超过14小时。这意味着消费者可以整天使用,免去频繁充电的困扰,特别是对于外出工作的用户而言,这一特性极大提高了设备的便携性和实用性。 在用户体验上,新款MacBook Air承袭了苹果一贯以来的高水准,同时也融入了多项新的便利功能。",
+      "summary": null,
+      "date": "2024-11-28",
+      "site": "sohu.com"
+    },
+    {
+      "index": 6,
+      "url": "http://wenwen.sogou.com/z/q712022183.htm",
+      "title": "MacBook Air 的电池能用多久 - 搜狗问问",
+      "snippet": "具体使用时间根据使用方式稍稍有点不同 1. 如果只是上网浏览网页 上一下 QQ 那11寸的air 时间可以保证在8个小时,也可能更高 2. 但是如果玩玩游戏 或者使用一些大型软件的话,可能就只有 6个小时 甚至更短。 3. 13寸的 air 就时间比 11寸的要长一点。 具体使用时间根据使用方式稍稍有点不同 1. 如果只是上网浏览网页 上一下 qq 那11寸的air 时间可以保证在8个小时,也可能更高 2. 但是如果玩玩游戏 或者使用一些大型软件的话,可能就只有 6个小时 甚至更短。 3. 13寸的 air 就时间比 11寸的要长一点。 Macbook的电池使用时间和官网所承诺的使用时间一样,正常连接wifi上网页看视频,12个小时没有任何问题,不像好多厂商都是浮夸。 不过如果是玩游戏比如lol的话,一般也就5个多小时吧,而且用电池玩游戏会有些卡。",
+      "summary": null,
+      "date": "2021-11-29",
+      "site": "sogou.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.3dmgame.com/news/201604/3560348_2.html",
+      "title": "12寸全新MacBook测试:性能、续航方面大幅提升!_3DM单机",
+      "snippet": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续航时间,大约比去年款多了1个小时。但是,MacBook Air依然是续航的王者,无可置疑。 CNCT的测试则显示,全新2016款MacBook 的视频播放续航时间可以达到633分钟,与苹果声称的“最长可达11小时的iTunes影片播放”基本吻合,说明苹果平时对续航数字的宣传相对保守,没有盲目夸大。而上面提到性能十分强大的微软Surface Pro 4,视频播放时间仅为298分钟,这就与微软官方宣传的数字有明显不同了。",
+      "summary": null,
+      "date": "2016-04-23",
+      "site": "3dmgame.com"
+    },
+    {
+      "index": 8,
+      "url": "http://ultrabook.yesky.com/166/35048166.shtml",
+      "title": "MacBook Air续航超群 视频播放达14小时",
+      "snippet": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。 新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的硬盘以及容量更大的电池,而这诸多改进的结果就是续航能力有了进一步的提高。发布会当时,官方宣称,11英寸MacBook Air的续航时间达到了9小时,而13英寸MacBook Air则达到了更为惊人的12小时。 MacBook Air续航超群 视频播放达14小时 新MacBook Air官方所宣称的续航时间非常惊人,能够达到12小时续航,几乎可以全天不用充电。而在一些国外媒体对其进行实际测试时,它的续航时间还要更长,续航表现非常出色。 新款MacBook Air的屏幕分辨率为1440×900,比13英寸笔记本采用的1366×768主流分辨率要稍高一些,但是距离更高端的1600×900以及 1920×1080还有些差距。当然,为了保证足够长的续航时间,屏幕分辨率必然需要做出一定的妥协。 续航测试中,无论是11英寸还是13英寸MacBook Air的表现都非常出众。老款13英寸MacBook Air的视频循环播放时间为7小时27分钟,表现已经非常出色了,而新款的播放时间更是达到了令人瞠目结舌的14小时25分钟,几乎是原来的一倍,而且也 要长于苹果所说的12个小时。虽然不同的测试标准会影响测试结果",
+      "summary": null,
+      "date": "2013-06-18",
+      "site": "yesky.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.chinaz.com/mobile/2012/0629/259946.shtml",
+      "title": "新苹果Air续航实测 办公应用可超8小时",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/hk/en/macbook-air/",
+      "title": "MacBook Air 13-inch and MacBook Air 15-inch - Apple (HK)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://g.pconline.com.cn/x/996/9962320.html",
+      "title": "苹果笔记本macbook air电池续航能力怎样【评测】",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.apple.com.cn/macbook-air/?ref=yesonfashion",
+      "title": "MacBook Air",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.i4.cn/article/25763.html",
+      "title": "全新 MacBook Air 续航惊人,远超 MacBook Pro 与 MacBook 系列_苹果新闻_爱思助手",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "092b07632c51f7774e568d276d851cd6d9249010a6303ba913fe0613306940bf",
+    "candidates": "2d975ceba64df4b626c379a5b40d7f6c3268eb1a39b03a26c866a73f29ce0754",
+    "file": "411eb8f8a8456109e7408582004e6dd09a285e7a263ad329a0b60f617816c292"
+  }
+}

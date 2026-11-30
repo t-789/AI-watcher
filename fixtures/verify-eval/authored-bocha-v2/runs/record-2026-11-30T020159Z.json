@@ -1,0 +1,122 @@
+{
+  "started_at": "2026-11-30T02:01:59Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 120,
+  "queries": [
+    {
+      "at": "2026-11-30T02:01:59Z",
+      "query_id": "b2/FAM-B2-SLS-TLI/q1",
+      "clean_query": "NASA SLS Block 1 27 metric tons 59,500 pounds to the Moon Space Launch System",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D8CD3581",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:00Z",
+      "query_id": "b2/FAM-B2-SLS-TLI/q2",
+      "clean_query": "NASA Space Launch System Block 1B 38 t 84,000 lbs Block 2 46 t 101,000 lbs",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-81A40823",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:00Z",
+      "query_id": "b2/FAM-B2-RYZEN-9800X3D/q1",
+      "clean_query": "AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6C50F25F",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:01Z",
+      "query_id": "b2/FAM-B2-MATE90-BATTERY/q1",
+      "clean_query": "HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-2C151E66",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:01Z",
+      "query_id": "b2/FAM-B2-MATE90-BATTERY/q2",
+      "clean_query": "HUAWEI Mate 90 Pro Max 6.9 英寸 FHD+ 2848 1320 234 g 华为官网 规格",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A65DEED5",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:02Z",
+      "query_id": "b2/FAM-B2-WIN11-25H2-SERVICING/q1",
+      "clean_query": "Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicin",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AB08C2C2",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:02Z",
+      "query_id": "b2/FAM-B2-PY312-TOKENIZE/q1",
+      "clean_query": "Python 3.12 tokenize module up to 64% faster PEP 701 what's new",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-3C0E7087",
+      "raw": 13,
+      "candidates": 3
+    },
+    {
+      "at": "2026-11-30T02:02:03Z",
+      "query_id": "b2/FAM-B2-HIGHWAY-SPEED/q1",
+      "clean_query": "道路交通安全法实施条例 第七十八条 高速公路 最高车速 每小时120公里 最低车速 每小时60公里",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-CC75EFFD",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:02:03Z",
+      "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q1",
+      "clean_query": "2025年国民经济和社会发展统计公报 医疗卫生机构床位1009万张 医院799万张 乡镇卫生院144万张",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-977D6ADC",
+      "raw": 16,
+      "candidates": 2
+    },
+    {
+      "at": "2026-11-30T02:02:04Z",
+      "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q1",
+      "clean_query": "NIST SI 7 base units define 22 derived units with special names and symbols",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4C8F3710",
+      "raw": 15,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:02:04Z",
+  "spent_after": 130,
+  "requests_total": 10
+}

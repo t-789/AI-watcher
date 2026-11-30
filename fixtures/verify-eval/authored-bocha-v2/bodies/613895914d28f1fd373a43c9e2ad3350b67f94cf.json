@@ -1,0 +1,17 @@
+{
+  "url": "https://view.inews.qq.com/a/20250228A02GKG00?scene=qqsearch",
+  "final_url": "https://news.qq.com/rain/a/20250228A02GKG00?id=20250228A02GKG00&path=a&app=news&suid=&redirect_pc=1",
+  "url_sha1": "613895914d28f1fd373a43c9e2ad3350b67f94cf",
+  "captured_at": "2026-11-30T01:31:46Z",
+  "http_status": 200,
+  "ok": true,
+  "reason": null,
+  "published_at": "2025-02-28",
+  "bytes": 78550,
+  "paragraphs": [
+    "国家统计局：2024年国内生产总值比上年增长5.0%",
+    "2025-02-28 09:40发布于 北京北青网官方账号",
+    "国家统计局发布2024年国民经济和社会发展统计公报，初步核算，全年国内生产总值1349084亿元，比上年增长5.0%。"
+  ],
+  "sha256": "a8a588ff91ae365d2b51b2769dc9316fd84130ac2fe73a6f5d228306f67dd17d"
+}

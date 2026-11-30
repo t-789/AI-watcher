@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-6931F8EB",
+  "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q2",
+  "provider": "bocha",
+  "query": "国际空间站 轨道高度 400公里 每天绕地球16圈 距地面 介绍",
+  "clean_query": "国际空间站 轨道高度 400公里 每天绕地球16圈 距地面 介绍",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:54Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://iask.sina.com.cn/b/gVHMt8BK5a6T.html",
+      "title": "国际空间站每天绕地球多少圈 爱问知识人",
+      "snippet": "全部 全部答案 2018-11-06 01:36:26 每日绕地圈数:15.79 该空间站以美国、俄罗斯为首,包括加拿大、日本、巴西和欧空局(11个国家)共16个国家参与研制。其设计寿命为10~15年",
+      "summary": "全部 全部答案 2018-11-06 01:36:26 每日绕地圈数:15.79 该空间站以美国、俄罗斯为首,包括加拿大、日本、巴西和欧空局(11个国家)共16个国家参与研制。其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 中国参与国际空间站遭到美国的反对,国际空间筹划建设时美国反对邀请中国参与,所以中国没有成为国际空间站的启动方。美国认为太空空间站技术有军事用途,所以制裁。 全部 -*** 0 0 评论 分享 提交评论",
+      "date_published": "2018-11-06T01:36:26+08:00",
+      "site_name": "爱问知识人"
+    },
+    {
+      "index": 2,
+      "url": "https://m.bala.iask.sina.com.cn/p/6hfyWOUeBd8.html",
+      "title": "国际空间站每天绕地球多少圈-扒拉扒拉",
+      "snippet": "国际空间站每天绕地球15.79圈。   国际空间站,是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大",
+      "summary": "国际空间站每天绕地球15.79圈。   国际空间站,是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。   国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。目前,国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "date_published": "2021-09-14T14:50:45+08:00",
+      "site_name": "新浪爱问"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q704712558.htm",
+      "title": "国际空间站距离地面有多高? - 搜狗问问",
+      "snippet": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 ",
+      "summary": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 美国和俄罗斯的国际空间站 属于远地轨道 400公里左右 343公里:飞船飞行时距地面的距离。绕地飞行的载人航天器一般都选择与之接近的近地轨道,国际空间站距地面400公里左右。这个轨道既节省了把飞船送入太空的燃料和成本,又能够得到科学实验需要的微重力高真空等空间环境,是两者之间的较优值。",
+      "date_published": "2016-12-04T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压",
+      "summary": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "date_published": "2017-09-22T04:11:30+08:00",
+      "site_name": "作业帮"
+    },
+    {
+      "index": 5,
+      "url": "https://www.yebaike.com/21/202112/3408461.html",
+      "title": "国际空间站距离地面多少公里 - 业百科",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式",
+      "summary": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。",
+      "date_published": "2021-12-13T08:36:38+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 6,
+      "url": "https://m.bala.iask.sina.com.cn/p/6hkBg63jofU.html",
+      "title": "国际空间站离地面多少公里-扒拉扒拉",
+      "snippet": "国际空间站的轨道高度是近地点是319.6km,远地点是346.9km。 国际空间站(International Space Station),是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可",
+      "summary": "国际空间站的轨道高度是近地点是319.6km,远地点是346.9km。 国际空间站(International Space Station),是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。 目前,国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "date_published": "2021-09-13T03:09:58+08:00",
+      "site_name": "新浪爱问"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ifanr.com/data/658115",
+      "title": "国际空间站绕行地球达 10 万圈 | 爱范儿",
+      "snippet": "俄罗斯地面控制中心\n16\n日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达\n10\n万圈。俄方声明说:“今天,国际空间站完成了绕行地球第\n10\n万圈。”国际空间站在距离地球表面约\n400\n公里的轨",
+      "summary": "俄罗斯地面控制中心\n16\n日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达\n10\n万圈。俄方声明说:“今天,国际空间站完成了绕行地球第\n10\n万圈。”国际空间站在距离地球表面约\n400\n公里的轨道上,以时速\n2.8\n万公里绕行地球,相当于每\n90\n分钟绕行地球一圈。这次\n“纪念性绕行”\n地球的过程,从莫斯科当地时间\n7\n时\n35\n分持续至\n9\n时\n10\n分\n(格林尼治时间\n4\n时\n35\n分持续至\n6\n时\n10\n分)。",
+      "date_published": "2016-05-18T12:32:00+08:00",
+      "site_name": "爱范儿"
+    },
+    {
+      "index": 8,
+      "url": "https://tech.huanqiu.com/article/9CaKrnJVvOp",
+      "title": "国际空间站迎来里程碑 环绕地球运行10万圈",
+      "snippet": "国际空间站由1998年开始,在距离地面400公里的地球低轨道运行,肉眼都可看到。",
+      "summary": "国际空间站由1998年开始,在距离地面400公里的地球低轨道运行,肉眼都可看到。",
+      "date_published": "2024-08-21T15:59:00+08:00",
+      "site_name": "环球网科技"
+    },
+    {
+      "index": 9,
+      "url": "https://www.mnkan.com/xinqi/c2l0b.html",
+      "title": "世界上有几个宇宙空间站(目前世界上有几个宇宙空间站)_迷你百科",
+      "snippet": "目前世界上有1个宇宙空间站,名为国际空间站(ISS)。该空间站由多个国家合作建设,于1998年11月20日发射升空,位于地球轨道上,用于科学研究和太空探索。\nISS是迄今为止人类建造的最大、最复杂的空",
+      "summary": "目前世界上有1个宇宙空间站,名为国际空间站(ISS)。该空间站由多个国家合作建设,于1998年11月20日发射升空,位于地球轨道上,用于科学研究和太空探索。\nISS是迄今为止人类建造的最大、最复杂的空间设施,重达420吨,长度达109米,宽度达73米。它每90分钟绕地球飞行一周,高度大约是400公里。该空间站上有多个实验模块,包括美国的“和谐号”、日本的“基础研究模块”和欧洲的“哥伦布模块”等,用于进行各种科学实验和技术测试。\nISS不仅是太空科学研究的平台,也是国际合作和友谊的象征。多个国家在ISS上合作研究,航天员也来自不同国家。该空间站的建设和运行也推动了太空技术的发展和创新。",
+      "date_published": "2023-04-21T19:11:29+08:00",
+      "site_name": "www.mnkan.com"
+    },
+    {
+      "index": 10,
+      "url": "https://www.infzm.com/contents/162014?source=131",
+      "title": "每日壹图:国际空间站|间隔摄影作品展现银河系恒星同心圆轨迹 | 南方周末",
+      "snippet": "国际空间站以每秒7.66公里的速度绕地球轨道运行,一个半小时能绕地球一周。\n(IC\nPhoto/图)美国当地时间2019年10月28日,美国航天局(NASA)公布了一张由国际空间\n欢迎分享、点赞与留言",
+      "summary": "国际空间站以每秒7.66公里的速度绕地球轨道运行,一个半小时能绕地球一周。\n(IC\nPhoto/图)美国当地时间2019年10月28日,美国航天局(NASA)公布了一张由国际空间\n欢迎分享、点赞与留言。本作品的版权为南方周末或相关著作权人所有,任何第三方未经授权,不得转载,否则即为侵权。",
+      "date_published": "2019-10-30T12:48:25+08:00",
+      "site_name": "www.infzm.com"
+    },
+    {
+      "index": 11,
+      "url": "https://www.leanwind.com/archives/558.html",
+      "title": "国际空间站 | 坐倚北风",
+      "snippet": "在遥遥的太空中有一个人类的暂时落脚地,也许有很多人对它不太了解,也许它已被很多人遗忘——它就是国际空间站。下面是来自《时代周刊》的关于国际空间站的数据资料。在1998年,国际空间站的第一个仓体被发射到",
+      "summary": "在遥遥的太空中有一个人类的暂时落脚地,也许有很多人对它不太了解,也许它已被很多人遗忘——它就是国际空间站。下面是来自《时代周刊》的关于国际空间站的数据资料。在1998年,国际空间站的第一个仓体被发射到太空。现在已有六个人工作在国际空间站上。它的大小相当于一个足球场,拥有舒适的工作生活空间。它的重量为419857千克,相当于320个小汽车的重量。有52台工作的计算机保持空间站的正常运转,它的电气系统所用线束连接起来有13千米长。它所使用的太阳能电池板可以将美国上议院的地板铺设三遍。空间站在海拔410千米的高度环绕地球运行,每90分钟环绕地球一圈。",
+      "date_published": "2015-07-08T00:00:00+08:00",
+      "site_name": "机械设计网"
+    },
+    {
+      "index": 12,
+      "url": "https://cloud.kepuchina.cn/search/imgText?id=289749",
+      "title": "图文详情",
+      "snippet": "俄罗斯地面控制中心16日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达10万圈。俄方声明说:“今天,国际空间站完成了绕行地球第10万圈。”国际空间站在距离地球表面约400公里的轨道上,以时速2.",
+      "summary": "俄罗斯地面控制中心16日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达10万圈。俄方声明说:“今天,国际空间站完成了绕行地球第10万圈。”国际空间站在距离地球表面约400公里的轨道上,以时速2.8万公里绕行地球,相当于每90分钟绕行地球一圈。这次“纪念性绕行”地球的过程,从莫斯科当地时间7时35分持续至9时10分(格林尼治时间4时35分持续至6时10分)。美国飞行工程师杰夫·威廉斯眼下正在空间站服役,他在一则视频中说:“这是具有意义的里程碑,也是向欧洲航天局、俄罗斯、加拿大、日本和美国的国际合作表达致敬。”国际空间站的最早一部分组件于1998年11月20日发射升空,随后几十年间从2个太空舱拓展至15个太空舱,相当于在太空中占据一个足球场的面积,总投资约1000亿美元。国际空间站通常派驻6名宇航员,眼下包括3名俄罗斯宇航员、两名美国宇航员和1名英国宇航员。据俄罗斯地面控制中心统计,已有来自15个国家和地区的226人造访过空间站。\n更多精彩!欢迎关注“科普中国-科技前沿大师谈”官方微信(kjqydst)。",
+      "date_published": null,
+      "site_name": "科普中国资源服务"
+    },
+    {
+      "index": 13,
+      "url": "https://www.nasa.gov/missions/station/iss-research/why-do-research-on-the-international-space-station/",
+      "title": "Why Do Research On The International Space Station? - NASA",
+      "snippet": "The\nInternational\nSpace\nStation\nis\na\nmodern\nmarvel.\nOnly\n400\nkilometers\n(250\nmiles)\nabove\nour\nheads,",
+      "summary": "The\nInternational\nSpace\nStation\nis\na\nmodern\nmarvel.\nOnly\n400\nkilometers\n(250\nmiles)\nabove\nour\nheads,\nit\nstreaks\nspectacularly\nacross\nthe\nsky\nat\n36,000\nkilometers\n(17,500\nmiles)\nper\nhour,\norbiting\nthe\nEarth\nevery\n90\nminutes.\nThe\nstation\ncarries\nan\nimpressive\narray\nof\nresearch\nfacilities\nsupporting\nhundreds\nof\nexperiments\nat\nany\ngiven\ntime\nacross\nevery\nmajor\nscience\ndiscipline.\nIt\ncan\nhost\nup\nto\neight\nvisiting\nvehicles\nand\naccommodate\n11\ncrew—all\nwhile\nproviding\nan\namazing\nview\nfeaturing\n16\nsunrises\nand\nsunsets\nper\nday.\nBut\nwhat\nis\nso\nspecial\nabout\nan\norbiting\nlab?\nWhat\nmakes\nscientists\nwilling\nto\ntackle\nthe\nsignificant\nchallenges\nof\nplanning\nand\nscheduling\nresearch,\ndesigning\nand\nbuilding\nhardware,\nand\ncommitting\nextraordinary\ntime\nand\neffort\nto\ncomplete\nexperiments?\nIt’s\nall\nabout\nlocatio",
+      "date_published": "2022-07-25T08:06:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 14,
+      "url": "https://www.cnsa.gov.cn/n6758823/n6759010/c6773518/content.html",
+      "title": "里程碑时刻!国际空间站绕行地球10万圈",
+      "snippet": "俄罗斯地面控制中心5月16日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达10万圈。\n俄方声明说:“今天,国际空间站完成了绕行地球第10万圈。”国际空间站在距离地球表面约400公里的轨道上,以时",
+      "summary": "俄罗斯地面控制中心5月16日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达10万圈。\n俄方声明说:“今天,国际空间站完成了绕行地球第10万圈。”国际空间站在距离地球表面约400公里的轨道上,以时速2.8万公里绕行地球,相当于每90分钟绕行地球一圈。这次“纪念性绕行”地球的过程,从莫斯科当地时间7时35分持续至9时10分(格林尼治时间4时35分持续至6时10分)。\n美国飞行工程师杰夫·威廉斯眼下正在空间站服役,他在一则视频中说:“这是具有意义的里程碑,也是向欧洲空间局、俄罗斯、加拿大、日本和美国的国际合作表达致敬。”\n国际空间站的最早一部分组件于1998年11月20日发射升空,随后几十年间从2个太空舱拓展至15个太空舱,相当于在太空中占据一个足球场的面积,总投资约1000亿美元。国际空间站通常派驻6名宇航员,眼下包括3名俄罗斯宇航员、两名美国宇航员和1名英国宇航员。据俄罗斯地面控制中心统计,已有来自15个国家和地区的226人造访过空间站。来源:新华社",
+      "date_published": "2016-05-18T00:00:00+08:00",
+      "site_name": "国家航天局"
+    },
+    {
+      "index": 15,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "snippet": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nS",
+      "summary": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nSpace\nStation\n(ISS)\nis\nan\nartificial,\nhabitable\nsatellite\nthat\norbits\nEarth\nat\nan\naltitude\nof\nabout\n400\nkilometers\n(250\nmiles).\nIt\nhas\nbeen\ndesigned,\nassembled,\noperated,\nand\nmaintained\nby\nan\ninternational\ncoalition\nthat\nincludes\nthe\nspace\nagencies\nof\nthe\nUnited\nStates,\nRussia,\nJapan,\nCanada,\nand\nEurope.\nAt\nany\ntime,\nup\nto\nseven\nastronauts\nlive\nand\nwork\non\nthe\nspace\nstation,\nmaintaining\nits\noperations\nand\nconducting\nimportant\nresearch\nstudies\nthat\nincrease\nscientific\nknowledge\nof\nthe\nsolar\nsystem.\nThe\nISS\nis\nhailed\nas\na\nmodel\nfor\ninternational\nscientific,\ntechnological,\nand\ndiplomatic\ncooperation.\nAn\nInternational\nUndertaking\nThe\nInternational\nSpace\nStation\n(ISS)\nis\none\nof\nthe\nmost\ncomplex\ns",
+      "date_published": "2023-04-27T00:00:00+08:00",
+      "site_name": "www.ebsco.com"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://iask.sina.com.cn/b/gVHMt8BK5a6T.html",
+      "title": "国际空间站每天绕地球多少圈 爱问知识人",
+      "snippet": "全部 全部答案 2018-11-06 01:36:26 每日绕地圈数:15.79 该空间站以美国、俄罗斯为首,包括加拿大、日本、巴西和欧空局(11个国家)共16个国家参与研制。其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 中国参与国际空间站遭到美国的反对,国际空间筹划建设时美国反对邀请中国参与,所以中国没有成为国际空间站的启动方。美国认为太空空间站技术有军事用途,所以制裁。 全部 -*** 0 0 评论 分享 提交评论",
+      "summary": null,
+      "date": "2018-11-06",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://m.bala.iask.sina.com.cn/p/6hfyWOUeBd8.html",
+      "title": "国际空间站每天绕地球多少圈-扒拉扒拉",
+      "snippet": "国际空间站每天绕地球15.79圈。 国际空间站,是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。目前,国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "summary": null,
+      "date": "2021-09-14",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q704712558.htm",
+      "title": "国际空间站距离地面有多高? - 搜狗问问",
+      "snippet": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 美国和俄罗斯的国际空间站 属于远地轨道 400公里左右 343公里:飞船飞行时距地面的距离。绕地飞行的载人航天器一般都选择与之接近的近地轨道,国际空间站距地面400公里左右。这个轨道既节省了把飞船送入太空的燃料和成本,又能够得到科学实验需要的微重力高真空等空间环境,是两者之间的较优值。",
+      "summary": null,
+      "date": "2016-12-04",
+      "site": "sogou.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "summary": null,
+      "date": "2017-09-22",
+      "site": "zybang.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.yebaike.com/21/202112/3408461.html",
+      "title": "国际空间站距离地面多少公里 - 业百科",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。",
+      "summary": null,
+      "date": "2021-12-13",
+      "site": "yebaike.com"
+    },
+    {
+      "index": 6,
+      "url": "https://m.bala.iask.sina.com.cn/p/6hkBg63jofU.html",
+      "title": "国际空间站离地面多少公里-扒拉扒拉",
+      "snippet": "国际空间站的轨道高度是近地点是319.6km,远地点是346.9km。 国际空间站(International Space Station),是目前在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。 目前,国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "summary": null,
+      "date": "2021-09-13",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ifanr.com/data/658115",
+      "title": "国际空间站绕行地球达 10 万圈 | 爱范儿",
+      "snippet": "俄罗斯地面控制中心 16 日宣布,国际空间站当天迎来了里程碑式的一刻,绕行地球达 10 万圈。俄方声明说:“今天,国际空间站完成了绕行地球第 10 万圈。”国际空间站在距离地球表面约 400 公里的轨道上,以时速 2.8 万公里绕行地球,相当于每 90 分钟绕行地球一圈。这次 “纪念性绕行” 地球的过程,从莫斯科当地时间 7 时 35 分持续至 9 时 10 分 (格林尼治时间 4 时 35 分持续至 6 时 10 分)。",
+      "summary": null,
+      "date": "2016-05-18",
+      "site": "ifanr.com"
+    },
+    {
+      "index": 8,
+      "url": "https://tech.huanqiu.com/article/9CaKrnJVvOp",
+      "title": "国际空间站迎来里程碑 环绕地球运行10万圈",
+      "snippet": "国际空间站由1998年开始,在距离地面400公里的地球低轨道运行,肉眼都可看到。",
+      "summary": null,
+      "date": "2024-08-21",
+      "site": "huanqiu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.mnkan.com/xinqi/c2l0b.html",
+      "title": "世界上有几个宇宙空间站(目前世界上有几个宇宙空间站)_迷你百科",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.infzm.com/contents/162014?source=131",
+      "title": "每日壹图:国际空间站|间隔摄影作品展现银河系恒星同心圆轨迹 | 南方周末",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.leanwind.com/archives/558.html",
+      "title": "国际空间站 | 坐倚北风",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://cloud.kepuchina.cn/search/imgText?id=289749",
+      "title": "图文详情",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.nasa.gov/missions/station/iss-research/why-do-research-on-the-international-space-station/",
+      "title": "Why Do Research On The International Space Station? - NASA",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.cnsa.gov.cn/n6758823/n6759010/c6773518/content.html",
+      "title": "里程碑时刻!国际空间站绕行地球10万圈",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "561098cae252ec3206bf3c9b78adcf509935ed469cea21dcd89c06fb0c99921e",
+    "candidates": "99949ff1de5384d07d9d1f29ed78d8ca1d01f9a95817d433ae83dc33012affa5",
+    "file": "a37e1fff6215ec0dfa42d73fec82d046e24940d040c5b6ed54974e0c73ccc499"
+  }
+}

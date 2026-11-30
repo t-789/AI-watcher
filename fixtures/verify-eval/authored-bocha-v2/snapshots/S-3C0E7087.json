@@ -1,0 +1,247 @@
+{
+  "snapshot_id": "S-3C0E7087",
+  "query_id": "b2/FAM-B2-PY312-TOKENIZE/q1",
+  "provider": "bocha",
+  "query": "Python 3.12 tokenize module up to 64% faster PEP 701 what's new",
+  "clean_query": "Python 3.12 tokenize module up to 64% faster PEP 701 what's new",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:02:02Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "snippet": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等",
+      "summary": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等多个维度,结合实验数据和代码示例,全面分析\nPython\n3.12\n的新特性及其实际应用价值。\n1.\n性能优化\n1.1\n字节码优化\nPython\n3.12\n对字节码生成进行了多项优化,特别是在函数调用和属性访问方面。\n实验数据:\n操作类型Python\n3.11Python\n3.12性能提升函数调用1.00x1.15x+15%属性访问1.00x1.10x+10%列表推导式1.00x1.20x+20%\n代码示例:\n#\n函数调用性能测试\nimport\ntime\ndef\nbenchmark_func():\npass\nstart\n=\ntime.time()\nfor\n_\nin\nrange(10_000_000):\nbenchmark_func()\nend\n=\ntime.time()\nprint(f\"函数调用耗时:\n{end\n-\nstart:.4f}秒\")\n1.2\n内存使用优化\nPython\n3.12\n引入了更高效的内存分配策略,特别是对于小对象的处理。\n实验数据:\n对象类型Python\n3.11Python\n3.12内存减少小整数28\nbytes24\nbytes-14%短字符串49\nbytes41\nbytes-16%元组40\nbytes32\nbytes-20%\n代码示例:\nimport\nsys\n#\n内存使用测试\nprint(f\"小整数内存:\n{sys.getsizeof(42)}\nbytes\")\nprint(f\"短字符串内存:\n{sys.getsizeof('hello')}\nbytes\")\nprint(f\"元组内存:\n{sys.getsizeof((1,\n2,\n3))}\nbytes\")",
+      "date_published": "2026-04-15T15:07:58+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://ywlcsy.qdzxyy.com/ie6ilt/3490328.html",
+      "title": "Python 3.14 有什麼新功能 - Python 3.14.4 說明文件",
+      "snippet": "最近在准备一个数据处理项目的时候,我顺手把\nPython\n升级到了最新的\n3.14\n版本。原本只是想尝个鲜,结果发现这次更新确实带来了不少让人眼前一亮的改进。用下来之后,觉得有必要把实际感受和值得关注",
+      "summary": "最近在准备一个数据处理项目的时候,我顺手把\nPython\n升级到了最新的\n3.14\n版本。原本只是想尝个鲜,结果发现这次更新确实带来了不少让人眼前一亮的改进。用下来之后,觉得有必要把实际感受和值得关注的点分享出来。安装完\n3.14\n之后,第一感觉是启动速度又变快了一点。虽然单次启动提升不大,但对于那些频繁启动脚本的开发场景,比如\nCI/CD\n流水线或者本地测试脚本,累积起来还是能省下不少等待时间。我在\nMac\n上跑了一个包含上百个小模块的项目,启动时间比\n3.13\n少了差不多\n8%。语法层面最让我喜欢的是模式匹配功能的进一步完善。现在\nmatch\ncase\n在处理嵌套数据结构时更加灵活,尤其是在解析\nJSON\n或者配置文件的时候,不需要再写一堆\nif-elif\n来判断字段是否存在。以前我经常为解析复杂配置写一堆防御性代码,现在用结构模式匹配就能干净很多,代码可读性明显提升。错误提示也变得更聪明了。以前遇到\nAttributeError\n或者\nTypeError\n的时候,提示信息有时会让人一头雾水。现在\n3.14\n在很多常见错误场景下会直接给出可能的修正建议,甚至会提示你是不是拼写错了某个属性名。这种改进在教学和团队协作中特别实用,新人看报错不再那么抓瞎。性能优化方面,解释器对常见内置函数的调用做了进一步提速,特别是那些频繁使用的字符串和列表操作。在处理中等规模数据集的时候,我明显感觉到循环里的字符串拼接和列表扩展比之前流畅。官方文档里提到这次对垃圾回收机制也做了调整,在长时间运行的服务中,内存占用曲线更加平稳,不会突然出现大幅波动。值得一提的是\ntyping\n模块的增强。现在类型提示系统对泛型和协议的支持更加完善,我在重构一个机器学习相关的工具库时,发现可以用更少的代码表达复杂的类型约束。配合新版\nIDE\n的静态检查,写出来的代码在交付前就能发现不少潜在问题。另外一个让我",
+      "date_published": "2026-08-15T12:02:35+08:00",
+      "site_name": "青岛市中心医院"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3455812.html",
+      "title": "Python3.11新版本中如何利用底层优化特性大幅提升庞大模块的加载速度?-Python教程-PHP中文网",
+      "snippet": "Python\n3.11\n导入加速仅在冷启动、本地路径、有效\n.pyc\n缓存及标准配置下生效;若使用\nPYTHONDONTWRITEBYTECODE=1、远程\nsys.path\n或已缓存\n.pyc,则提",
+      "summary": "Python\n3.11\n导入加速仅在冷启动、本地路径、有效\n.pyc\n缓存及标准配置下生效;若使用\nPYTHONDONTWRITEBYTECODE=1、远程\nsys.path\n或已缓存\n.pyc,则提速几乎为零。\n冷启动首次\nimport\n第三方大包(如\ntorch、pandas)时,Python\n3.11\n比\n3.10\n快\n10%–25%,但这个收益不会自动落到你头上——它依赖\n.pyc\n缓存有效性、sys.path\n路径质量、以及是否触发了特化路径。\n为什么\nimport\npandas\n在\n3.11\n里变快了,而你的脚本没感觉?\n3.11\n的模块加载提速集中在「冷路径」:即首次从源码编译\n.pyc、校验时间戳、执行\n__init__.py\n中的导入链。如果你反复运行同一脚本,.pyc\n已存在且未失效,那么\n3.10\n和\n3.11\n的差异几乎为零。\n典型假阳性场景:python\n-c\n\"import\njson\"\n——\njson\n是冻结模块(frozen\nmodule),走的是\nC\n层硬编码路径,版本间无差别\n真正该测的命令:python\n-X\nimporttime\n-c\n\"import\ntorch\"\n2>\nlog.txt,然后用\ngrep\n-E\n\"(torch|_libs)\"\nlog.txt\n看顶层\n__init__.py\n和子模块加载耗时\n若你在容器或\nCI\n中每次都是全新环境,那才是\n3.11\n优势最明显的场景\nPYTHONDONTWRITEBYTECODE=1\n会直接废掉\n3.11\n的加载优化\n3.11\n的提速一大半来自\n.pyc\n头部校验逻辑重构:它不再对每个源文件调用\nos.stat()\n查修改时间,而是复用一个紧凑的时间戳映射表\n+\n新增的\n8\n字节校验和。但这个机制只在生成并读取\n.pyc\n时生效。\n一旦设了\nPYTHONDONTWRITEBYTECODE",
+      "date_published": "2026-11-22T06:27:22+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3388895.html",
+      "title": "如何在Python 3.12中定义和使用新的泛型类型参数语法-Python教程-PHP中文网",
+      "snippet": "Python\n3.12\n并未引入\ntype[T]\n或\nclass\nC[T]:\n等\nPEP\n695\n新语法,仅增强\nTypeVar\n运行时行为并预留底层支持,正式语法推迟至\n3.13+;当前仍须使用\nf",
+      "summary": "Python\n3.12\n并未引入\ntype[T]\n或\nclass\nC[T]:\n等\nPEP\n695\n新语法,仅增强\nTypeVar\n运行时行为并预留底层支持,正式语法推迟至\n3.13+;当前仍须使用\nfrom\ntyping\nimport\nTypeVar\n的传统方式。\nPython\n3.12\n的\nTypeVar\n新语法:用\ntype[T]\n替代\ntyping.TypeVar?\n不是。Python\n3.12\n并没有引入\ntype[T]\n这类新泛型参数语法——这是常见误解。真正新增的是对\ntyping.TypeVar\n的**运行时行为增强**,以及更严格的静态检查支持;语法本身(如\nT\n=\nTypeVar(\"T\"))完全不变。\n容易踩的坑是看到\nPEP\n695(“Type\nParameter\nSyntax”)就以为它已落地。实际上,PEP\n695\n是为\nPython\n3.12\n预留语法支持,但官方明确推迟到\n3.13+\n才启用。3.12\n只实现了底层基础设施(比如\n__type_params__\n属性),不解析\nclass\nBox[T]:\n...\n这类新声明。\n你写\nclass\nBox[T]:\n...\n在\nPython\n3.12\n中会直接报\nSyntaxError:\ninvalid\nsyntax\nfrom\ntyping\nimport\nTypeVar\n仍是唯一正统方式,且\nTypeVar\n现在是运行时可调用对象(支持\nT()),但通常无需这么用\n静态类型检查器(如\nmypy、pyright)在\n3.12\n下仍依赖传统\nTypeVar\n声明,不会识别\nPEP\n695\n草案语法\n为什么\nTypeVar\n在\n3.12\n中变“重”了?\nPython\n3.12\n让\nTypeVar\n成为真正的运行时对象,具备\n__name__、__bound__、__constraints__\n等属性,且能被",
+      "date_published": "2026-11-07T09:38:19+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 5,
+      "url": "https://devblogs.microsoft.com/dotnet/author/shrojans/",
+      "title": "Shay Rojansky, Author at .NET Blog",
+      "snippet": "Learn\nabout\nsome\nserious\noptimizations\nthat\nhave\ngone\ninto\nEntity\nFramework\nCore\n6.0,\nand\nhow\nmuch\nf",
+      "summary": "Learn\nabout\nsome\nserious\noptimizations\nthat\nhave\ngone\ninto\nEntity\nFramework\nCore\n6.0,\nand\nhow\nmuch\nfaster\nit\nnow\nperforms.",
+      "date_published": "2026-11-08T02:42:33+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "snippet": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳",
+      "summary": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳理备受关注的\nPHP\n7\n主要变化点,供开发者参考。\n新特性预览\n为您推荐:最新攒劲福利稳定更新~!\nZend\n引擎升级至\nZend\nEngine\n3(即\nPHP\nNG)\n引入抽象语法树(AST),优化编译流程\n支持\n64\n位整数运算\n统一变量语法规范\n原生\nTLS\n支持(利于扩展开发)\n改进\nforeach\n循环的一致性\n新增\n<=>、**、??、u{xxxx}\n等运算符\n增加返回类型声明功能\n增加标量类型声明功能\n核心错误可通过异常捕获\n增强上下文敏感的词法分析能力\n移除的一些特性\n1.\n部分旧扩展被迁移至\nPECL(例如\nmysql\n扩展)。\n2.\n移除部分\nSAPIs\n的支持。\n3.\n移除了\n<?\n和\n<?\nlanguage=\"php\"\n等短标签形式。\n4.\n废除了十六进制字符串转换功能。\n//PHP5\n\"0x10\"\n==\n\"16\"\n//PHP7\n\"0x10\"\n!=\n\"16\"\n5.\nHTTP_RAW_POST_DATA\n已被移除(建议使用\nphp://input\n替代)。\n6.\n在静态函数中,不再允许通过不兼容的\n$this\n调用非静态函数。\n$o\n=\n&\nnew\nclassName{}\n这种写法不再支持。\n7.\nphp.ini\n文件中,#\n注释符号被移除,统一使用\n;\n作为注释标识。\n一些行为的改变\n不再支持函数定义中使用同名参数。\n类型的同名构造函数不再推荐使用(目前尚未完全移除,但后续版本可能会移除)。\nString、int、float\n等关键字不能再用作类名。\nfunc_get_args()\n获取的是当前变量的值。\nfunction\ntest\n($num)\n{",
+      "date_published": "2026-11-16T15:51:22+08:00",
+      "site_name": "心愿游戏"
+    },
+    {
+      "index": 7,
+      "url": "https://news.qq.com/rain/a/20261102A0DFEJ00",
+      "title": "BSC Jenner硬分叉引入毫秒级时间戳,智能合约可读取区块时间精度_腾讯新闻",
+      "snippet": "Odaily星球日报讯\nBNB\nChain\n发文披露,BEP-706\n提案已纳入\nJenner\n硬分叉,通过新增位于\n0x70\n地址的预编译合约,使智能合约能够读取当前区块的毫秒级时间戳。此前,合约通",
+      "summary": "Odaily星球日报讯\nBNB\nChain\n发文披露,BEP-706\n提案已纳入\nJenner\n硬分叉,通过新增位于\n0x70\n地址的预编译合约,使智能合约能够读取当前区块的毫秒级时间戳。此前,合约通过\nblock.timestamp\n只能读取秒级时间,当多个区块在同一秒内产生时,无法区分其具体时间差。BEP-706\n允许开发者获取自\nUnix\n纪元以来的毫秒数,可用于提高限时签名报价、拍卖截止时间及价格预言机更新时效性检查的精度。该功能为增量式升级,不影响现有\nblock.timestamp\n的秒级返回机制。",
+      "date_published": "2026-11-02T23:29:10+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/Qiniu-developer/p/23548452",
+      "title": "Coding Agent 推理性能优化:Decode、KV Cache 与多 Session 调度 - 小七-七牛开发者 - 博客园",
+      "snippet": "Modal\n公开了他们的\nCoding\nAgent\n推理服务优化实践,以\nKimi\nK2.6、SGLang\n和\nB200\n为基础,将单用户\nDecode\n性能提升约\n2.8\n倍,Replica(单个模",
+      "summary": "Modal\n公开了他们的\nCoding\nAgent\n推理服务优化实践,以\nKimi\nK2.6、SGLang\n和\nB200\n为基础,将单用户\nDecode\n性能提升约\n2.8\n倍,Replica(单个模型服务实例)的吞吐提升约\n5.6\n倍。\n这次推理性能优化主要集中在三部分:Decode\n性能、长\nSession\n下的\nKV\nCache,以及多\nSession\n场景中的路由与负载均衡。本文就沿着这三部分展开,并补充一些同方向的工程实践。\n图注:Coding\nAgent\nSession\n中上下文逐轮累积示意图。图源\n@Modal\nDecode\n性能优化\n对于\nCoding\nAgent,Decode\nTPS\n会直接影响任务的推进速度。工具调用参数、代码修改和中间分析都要模型逐\nToken\n生成,Decode\n越慢,后续工具执行和下一轮推理开始得也越晚。\n在原始配置下,并发一旦超过\n6\n个用户,单用户的\nDecode\nTPS\n和整体吞吐就会明显下降。即使在较低并发下,生成速度也没有达到\nModal\n预期的水平。\n因此,Decode\n优化这块,他们先把目标放在单个用户实际获得的\nDecode\nTPS\n上。\n在\nDecode\n阶段,模型每生成一个\nToken,都要读取大量的模型权重和状态。对于这种场景,HBM\n带宽往往会先于计算能力成为瓶颈。这里可以采用两种方式进行优化:Tensor\nParallelism(下文用缩写\nTP)和\nSpeculative\nDecoding。前者把一次模型计算拆到多张\nGPU\n上,后者尝试在目标模型的一次前向计算中确认多个\nToken。\nTP4\n还是\nTP8\nKimi\nK2.6\n的模型权重大约占\n595\nGB,而单张\nB200\n提供\n180\nGB\nHBM,因此\nTP1\n和\nTP2\n都无法在不卸载权重的情况下运行完整的模型,可选配置主要落在\nTP4\n和\nT",
+      "date_published": "2026-11-04T15:32:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 9,
+      "url": "https://www.jdzj.com/jiage/5_38485670.html",
+      "title": "EDR‐75‐12工控新技术助力碳达峰目标-机电之家网",
+      "snippet": "产品详情\nEDR‐75‐12工控新技术助力碳达峰目标\nEDR‐75‐12工控新技术助力碳达峰目标\n欧美日系列品牌PLC、CPU模块、DCS系统备件、电源模块、伺服驱动/电机、远端输出/输入模块!\n福州",
+      "summary": "产品详情\nEDR‐75‐12工控新技术助力碳达峰目标\nEDR‐75‐12工控新技术助力碳达峰目标\n欧美日系列品牌PLC、CPU模块、DCS系统备件、电源模块、伺服驱动/电机、远端输出/输入模块!\n福州诚翌电子科技有限公司\n联系人\n章经理\n电话:13110868161(微信同号)QQ号\n2339493700\nSCHNEIDER\nPC-A984-130\nCPU\nMODULE\n-\n-\nFREE\nSHIPPING\nFEDERAL\nPACIFIC\nFPE\n4204\nSIZE\n3\nCU33S-01\nMODEL\nC\n120V\nCOIL\nMOTOR\nSTARTER\nW/\nCIR\nRIKEN\nKEIKI/\nGD-D8V-76/\nSENSOR\nSG-8541/H2/\nGAS\nDetector\nSystem\nMotor\nMITSUBISHI\nHC-SFS103K-S1\nAC\nServo\nMotor\n3000RPM\nWESTINGHOUSE\nSK-32H240S\nX24\nMAIN\nBOARD\n48.73001.011\n07283.1\nReliance\n0-58800\nSignal\nSplitter\nCircuit\nBoard\nModule\n!!!\nFree\nShipping\nLot\nof\n4\n,\nAllen-Bradley\n,\n100-M09N*3\n,\n100-MO9N*3\nCincinnati\nMilacron\n3-533-0600G\nRev\nB_\n35330600G\nRev\nB_\nCircuit\nBoard\nPCB\nCincinnati\nMilacron\nCNC\nPCB\nBoard\n3\n531\n0035G\nRAMIX\nRM941\nREV\nX\n14-2060C00A350-1003-T306/02\nSMC\nSOLENOID\nVALVE\nVXZ2240\nCincinnati\nMilacron\nL",
+      "date_published": "2026-11-04T00:00:00+08:00",
+      "site_name": "机电之家网"
+    },
+    {
+      "index": 10,
+      "url": "https://www.wishdown.com/article/1085938.html",
+      "title": "PHP 6 潜在新特性解析:OPcache与JIT编译技术详解 - 心愿游戏",
+      "snippet": "此次版本迭代预计将涵盖以下核心改进:\n内置\nOpCache\n模块(该模块通过缓存并优化\nPHP\n的\nopcode\n字节码,显著提升脚本运行效率)\n增强对\n64\n位系统环境的兼容性与支持\n原生支持\nUn",
+      "summary": "此次版本迭代预计将涵盖以下核心改进:\n内置\nOpCache\n模块(该模块通过缓存并优化\nPHP\n的\nopcode\n字节码,显著提升脚本运行效率)\n增强对\n64\n位系统环境的兼容性与支持\n原生支持\nUnicode\n字符集\n精简内部\nAPI\n接口\n提高代码规范性,力求消除\nWarning\n警告\n优化\nOpcode\n生成、编译器逻辑及运行时环境\n引入\nJIT\n即时编译器(基于\nLibJIT\n等技术)\n支持\nAnnotation\n注解功能\n实现命名参数调用机制\n提供多层级的类型提示系统\n适配\nHTTP/2.0\n协议(计划集成\nnghttp2\n库以避免重复开发)\n提供更安全、易用的随机数生成器(RNG)API\n引入新的\nGetter/Setter\n语法结构\n优化\nC++\n扩展开发用法\n增加全新的加密扩展库\n整合\nPECL\n中的\nhttp\n库资源\n为您推荐:最新攒劲福利稳定更新~!",
+      "date_published": "2026-11-23T19:57:06+08:00",
+      "site_name": "心愿游戏"
+    },
+    {
+      "index": 11,
+      "url": "https://juejin.cn/post/7703428711220461622",
+      "title": "每天一个开源项目#132 TokenSpeed:把推理调度写成状态机TokenSpeed 面向多轮 Agent 推理,将 - 掘金",
+      "snippet": "2026-10-16\n·\nGitHub\nTrending\n第\n11\n名\n·\nPython\n/\nC++\n/\nGPU\nkernels\n·\nMIT\n一个编程\nAgent\n的请求很少是孤立的短问答。它读进仓库",
+      "summary": "2026-10-16\n·\nGitHub\nTrending\n第\n11\n名\n·\nPython\n/\nC++\n/\nGPU\nkernels\n·\nMIT\n一个编程\nAgent\n的请求很少是孤立的短问答。它读进仓库说明,生成一段计划,等待工具返回,再带着更长的上下文继续。前缀反复出现,输入长度变化很大,用户又会盯着每一步输出。把总吞吐跑高,不一定能让这种工作流更快。\nTokenSpeed\n面向的就是这类推理服务。它最值得拆解的地方不是项目名里的\nSpeed,而是把请求生命周期、KV\n缓存所有权和异步完成时序放进\nC++\n调度核心,再让\nPython\n承担模型执行编排。快路径需要优化,资源何时能复用同样需要说清楚。\n\n项目概览\n项目内容仓库github.com/lightseekor...目标面向\nAgent\n工作负载的\nLLM\n推理引擎调度核心tokenspeed-scheduler,C++\n状态机与缓存管理执行与服务Python\nruntime、GPU\n执行线程、SMG\n服务入口内核子系统tokenspeed-kernel,注册、选择与插件扩展Python\n包版本python/pyproject.toml\n中为\n0.1.1Python\n要求包元数据要求\nPython\n3.11\n及以上许可MIT;模型权重另有对应许可\n这是需要匹配\nGPU、驱动、内核包和模型格式的服务软件,不是装一个纯\nPython\n包就能在任意笔记本上运行的通用聊天程序。Python\n包本身不等于完整后端,调度扩展和硬件相关内核都属于实际运行链路。\n\n为什么值得关注\nAgent\n请求会放大两类成本。一次工具调用之后,新请求常带着大量旧上下文,如果没有前缀复用,就重复做\nprefill;一旦多个长请求同时进入,KV\n空间和调度队列又可能挤压正在输出的请求。模型矩阵乘法再快,CPU\n阻塞、错误的批处理时机和过度抢占",
+      "date_published": "2026-11-02T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 12,
+      "url": "https://juejin.cn/post/7707703201357758490",
+      "title": "Python 潮流周刊#175(附第 125 期全文):AI 为 CPython 写出 61 万行 Lean 证明 - 掘金",
+      "snippet": "本周刊由\nPython猫\n出品,精心筛选国内外的\n400+\n信息源,为你挑选最值得分享的文章、教程、开源项目、软件工具、播客和视频、热门话题等内容。愿景:帮助所有读者精进\nPython\n技术,并增长职",
+      "summary": "本周刊由\nPython猫\n出品,精心筛选国内外的\n400+\n信息源,为你挑选最值得分享的文章、教程、开源项目、软件工具、播客和视频、热门话题等内容。愿景:帮助所有读者精进\nPython\n技术,并增长职业和副业的收入。\n去专栏阅读全文:全文链接\n分享了\n12\n篇文章,12\n个开源项目,1\n则音视频,2\n则热门讨论\n以下是本期标题摘要:\n濾文章&教程\n1\nPEP\n852:C\nAPI\n中的异步函数\n2\n用\nPython\n3.15\n惰性导入把\nCLI\n提速\n4\n倍\n3\ngilguard:揪出悄悄把\nGIL\n重新打开的导入语句\n4\n用\nyk\n给\nCPython\n加上元追踪\nJIT\n5\nMuru\n导入一次分叉多进程\n6\n带依赖的\nPython\n脚本也能随拷随跑\n7\nmizu\n让\nR\n与\nPython\n共享内存零拷贝并行\n8\n用\nPython\n从零打造\nAI\n智能体沙箱\n9\n密歇根大学教授为\nAI\n智能体创造类\nPython\n语言\nJac\n10\nuv\n在哪些场景下会变慢\n11\nDjango\n上太空,ESA\n望远镜项目的软件工程实践\n12\n用\nLean\n形式化验证\nCPython\n源码\n️项目&资源\n1\npaperclip:把一群\nAI\n智能体编成一支团队\n2\nlanggraph:构建高韧性的智能体编排框架\n3\nagent-desktop:给\nAI\n智能体的计算机操控\nCLI\n4\nvllm:高吞吐低显存的\nLLM\n推理与服务引擎\n5\nindra:跑在\nCPU\n上的快速\nOCR\n6\nartcraft:可手动编排的\nAI\n影像创作\nIDE\n7\nsqlfluff:多方言\nSQL\n代码检查与格式化\n8\nlinkding-cn:支持批注高亮的书签与稍后读工具\n9\nMailu:Docker\n部署的完整邮件服务器\n10\nioe:基于\nDjango\n的门店业务管理应用\n11\nandroid-ad-c",
+      "date_published": "2026-11-14T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 13,
+      "url": "https://news.mydrivers.com/1/1166/1166008.htm",
+      "title": "总参数2.4万亿、激活71B!阿里千问发布Qwen4-Max:Token消耗省一半--快科技--科技改变未来",
+      "snippet": "快科技11月16日消息,阿里千问大模型今天正式发布Qwen4-Max,新模型总参数2.4万亿、激活71B,具备原生视觉与长程任务稳定交付能力,支持百万token上下文。\n可在真实工作流中调用专业工具、",
+      "summary": "快科技11月16日消息,阿里千问大模型今天正式发布Qwen4-Max,新模型总参数2.4万亿、激活71B,具备原生视觉与长程任务稳定交付能力,支持百万token上下文。\n可在真实工作流中调用专业工具、推进长周期任务并把想法交付为可用成果,相比上代,激活规模减少25%,思考效率提升,智能体编程等关键能力持续进阶。\nQwen4-Max采用基于Qwen稀疏注意力(QSA)的全新MoE架构,以更少激活实现更强输出。\n在Terminal-Bench\n4.0编程评测中,同为Xhigh思考档位,模型较上一代Qwen3.8-Max的每次尝试平均Token用量减少约47.5%,评测得分提升近28%,预训练全程平稳,未出现loss\nspike,为长周期任务提供稳定性基础。\n在多项第三方与权威评测中,Qwen4-Max位居领先梯队:CodeArena全球前端编程盲测Webdev方向位列全球第6,介于GPT6-Astra和Claude\nFable5.1之间,刷新中国模型最好成绩。\nAgents'Last\nExam(ALE)取得46.7分、较上代提升18.8分,Chartography取得54.2分、提升12.2分,JobBench得分67.3,HLAB-Vals-1.1法律评测得分21.3分、进步5.9分,上述成绩均为官方口径。\n模型内置持续交付(Live\nDelivery)机制,可先生成可用首版并随用户意见逐版扩展内容,一个物理课堂科普网站需求最终交付14次可用版本,扩充为包含3D动画、交互实验与原理详解的完整站点。\n同时具备运筹建模、求解与验证能力,基于阿里云AI基础设施自主闭环优化自身应用、推理与训练运行系统,在数据标注场景将模型成本费用降低10%,CPU离线重调度场景最优求解速度提升超14倍。\n在面向721个细分领域的Work360全场景评测体系中,Qwen4-Max取得52.69分,较",
+      "date_published": "2026-11-16T10:52:45+08:00",
+      "site_name": "快科技"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3455812.html",
+      "title": "Python3.11新版本中如何利用底层优化特性大幅提升庞大模块的加载速度?-Python教程-PHP中文网",
+      "snippet": "Python 3.11 导入加速仅在冷启动、本地路径、有效 .pyc 缓存及标准配置下生效;若使用 PYTHONDONTWRITEBYTECODE=1、远程 sys.path 或已缓存 .pyc,则提速几乎为零。 冷启动首次 import 第三方大包(如 torch、pandas)时,Python 3.11 比 3.10 快 10%–25%,但这个收益不会自动落到你头上——它依赖 .pyc 缓存有效性、sys.path 路径质量、以及是否触发了特化路径。 为什么 import pandas 在 3.11 里变快了,而你的脚本没感觉? 3.11 的模块加载提速集中在「冷路径」:即首次从源码编译 .pyc、校验时间戳、执行 __init__.py 中的导入链。如果你反复运行同一脚本,.pyc 已存在且未失效,那么 3.10 和 3.11 的差异几乎为零。 典型假阳性场景:python -c \"import json\" —— json 是冻结模块(frozen module),走的是 C 层硬编码路径,版本间无差别 真正该测的命令:python -X importtime -c \"import torch\" 2> log.txt,然后用 grep -E \"(torch|_libs)\" log.txt 看顶层 __init__.py 和子模块加载耗时 若你在容器或 CI 中每次都是全新环境",
+      "summary": null,
+      "date": "2026-11-22",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3388895.html",
+      "title": "如何在Python 3.12中定义和使用新的泛型类型参数语法-Python教程-PHP中文网",
+      "snippet": "Python 3.12 并未引入 type[T] 或 class C[T]: 等 PEP 695 新语法,仅增强 TypeVar 运行时行为并预留底层支持,正式语法推迟至 3.13+;当前仍须使用 from typing import TypeVar 的传统方式。 Python 3.12 的 TypeVar 新语法:用 type[T] 替代 typing.TypeVar? 不是。Python 3.12 并没有引入 type[T] 这类新泛型参数语法——这是常见误解。真正新增的是对 typing.TypeVar 的**运行时行为增强**,以及更严格的静态检查支持;语法本身(如 T = TypeVar(\"T\"))完全不变。 容易踩的坑是看到 PEP 695(“Type Parameter Syntax”)就以为它已落地。实际上,PEP 695 是为 Python 3.12 预留语法支持,但官方明确推迟到 3.13+ 才启用。3.12 只实现了底层基础设施(比如 __type_params__ 属性),不解析 class Box[T]: ... 这类新声明。 你写 class Box[T]: ... 在 Python 3.12 中会直接报 SyntaxError: invalid syntax from typing import TypeVar 仍是唯一正统方式,且 TypeVar 现",
+      "summary": null,
+      "date": "2026-11-07",
+      "site": "php.cn"
+    },
+    {
+      "index": 12,
+      "url": "https://juejin.cn/post/7707703201357758490",
+      "title": "Python 潮流周刊#175(附第 125 期全文):AI 为 CPython 写出 61 万行 Lean 证明 - 掘金",
+      "snippet": "本周刊由 Python猫 出品,精心筛选国内外的 400+ 信息源,为你挑选最值得分享的文章、教程、开源项目、软件工具、播客和视频、热门话题等内容。愿景:帮助所有读者精进 Python 技术,并增长职业和副业的收入。 去专栏阅读全文:全文链接 分享了 12 篇文章,12 个开源项目,1 则音视频,2 则热门讨论 以下是本期标题摘要: 濾文章&教程 1 PEP 852:C API 中的异步函数 2 用 Python 3.15 惰性导入把 CLI 提速 4 倍 3 gilguard:揪出悄悄把 GIL 重新打开的导入语句 4 用 yk 给 CPython 加上元追踪 JIT 5 Muru 导入一次分叉多进程 6 带依赖的 Python 脚本也能随拷随跑 7 mizu 让 R 与 Python 共享内存零拷贝并行 8 用 Python 从零打造 AI 智能体沙箱 9 密歇根大学教授为 AI 智能体创造类 Python 语言 Jac 10 uv 在哪些场景下会变慢 11 Django 上太空,ESA 望远镜项目的软件工程实践 12 用 Lean 形式化验证 CPython 源码 ️项目&资源 1 paperclip:把一群 AI 智能体编成一支团队 2 langgraph:构建高韧性的智能体编排框架 3 agent-desktop:给 AI 智能体的计算机操控 CLI 4 vllm:高吞",
+      "summary": null,
+      "date": "2026-11-14",
+      "site": "juejin.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 2,
+      "url": "https://ywlcsy.qdzxyy.com/ie6ilt/3490328.html",
+      "title": "Python 3.14 有什麼新功能 - Python 3.14.4 說明文件",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://devblogs.microsoft.com/dotnet/author/shrojans/",
+      "title": "Shay Rojansky, Author at .NET Blog",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://news.qq.com/rain/a/20261102A0DFEJ00",
+      "title": "BSC Jenner硬分叉引入毫秒级时间戳,智能合约可读取区块时间精度_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/Qiniu-developer/p/23548452",
+      "title": "Coding Agent 推理性能优化:Decode、KV Cache 与多 Session 调度 - 小七-七牛开发者 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.jdzj.com/jiage/5_38485670.html",
+      "title": "EDR‐75‐12工控新技术助力碳达峰目标-机电之家网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.wishdown.com/article/1085938.html",
+      "title": "PHP 6 潜在新特性解析:OPcache与JIT编译技术详解 - 心愿游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://juejin.cn/post/7703428711220461622",
+      "title": "每天一个开源项目#132 TokenSpeed:把推理调度写成状态机TokenSpeed 面向多轮 Agent 推理,将 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://news.mydrivers.com/1/1166/1166008.htm",
+      "title": "总参数2.4万亿、激活71B!阿里千问发布Qwen4-Max:Token消耗省一半--快科技--科技改变未来",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "4bb319033799dab9a64afa84d02696369cc5bebdc20f545c3f00048409c17651",
+    "candidates": "60b5aa753928f3536f03db678c21b4b9a8f8c3d8f69317419c19bd7592a21c79",
+    "file": "55f19f4116540592d418cab9b18d706e9da076080c5ce912358046f49fe5b470"
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-4E8C0938",
+  "query_id": "b4-holdout/FAM-B4A-MATEBOOK-RESOLUTION/q1",
+  "provider": "bocha",
+  "query": "HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数",
+  "clean_query": "HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:07Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Huawei-MateBook-GT-14-2026.1304436.0.html",
+      "title": "Huawei MateBook GT 14 (2026) - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsProcessorIntel\nCore\nUltra\n7\n155H\n16c/22t,\n6\nx\n4.8\nGHz\nIntel\nRedwood\nCove\nP-Core,\n8\nx\n3",
+      "summary": "SpecificationsProcessorIntel\nCore\nUltra\n7\n155H\n16c/22t,\n6\nx\n4.8\nGHz\nIntel\nRedwood\nCove\nP-Core,\n8\nx\n3.8\nGHz\nIntel\nCrestmont\nE-Core,\n2\nx\n2.5\nGHz\nIntel\nCrestmont\nE-Core,\nMeteor\nLake-HDisplay14.20\ninch\n3:2,\n2880\nx\n1920\npixel\n244\nPPI,\nOLED,\nglossy:\nyesConnections4\nUSB\n3.0\n/\n3.1\nGen1,\nUSB-C\nPower\nDelivery\n(PD),\n1\nHDMI,\nAudio\nConnections:\n3.5\nmm,\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.1Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n15.3\nx\n310.5\nx\n231.1\n(\n=\n0.6\nx\n12.22\nx\n9.1\nin)Battery70\nWh\nLithium-PolymerOperating\nSystemMicrosoft\nWindows\n11\nHomeCameraPrimary\nCamera:\n2\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChicletWeight1.49\nkg\n(\n=\n52.56\noz\n/\n3.28\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nReviews\nfor\nthe\nHuawei\nMateBook",
+      "date_published": "2026-05-24T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/8940838.html",
+      "title": "华为MateBook GT 14系列笔记本八月暑假大促",
+      "snippet": "产品综述\nHUAWEI MateBook GT 14(Ultra5 125H/16GB/1TB)\n屏幕尺寸: 14.2英寸 2880x1920 笔记本重量: 1.49Kg \n9.9 752人点评 参数",
+      "summary": "产品综述\nHUAWEI MateBook GT 14(Ultra5 125H/16GB/1TB)\n屏幕尺寸: 14.2英寸 2880x1920 笔记本重量: 1.49Kg \n9.9 752人点评 参数 报价 评测行情 帖子(0)",
+      "date_published": "2024-08-23T01:44:16+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 3,
+      "url": "https://consumer.huawei.com/en/laptops/matebook-14-2024/specs/",
+      "title": "HUAWEI MateBook 14 Core Ultra Specification",
+      "snippet": "Green, Space Grey\nOperating System\nWindows 11 Home \nDimensions\nWidth\n312.6 mm\nDepth\n226.8 mm\nHeight\n",
+      "summary": "Green, Space Grey\nOperating System\nWindows 11 Home \nDimensions\nWidth\n312.6 mm\nDepth\n226.8 mm\nHeight\n14.5 mm\nWeight\n1.31 kg (including battery)\nDisplay\nSize: \n14.2 inches\nType: \nOLED\nScreen-to-body Ratio: \n91%\nAspect Ratio: \n3:2\nResolution: \n2880 × 1920, 243 PPI\nMaximum Brightness: \n450 nits\nColour Gamut: \n100% sRGB 、100% DCI-P3、95% Adobe RGB (typical value)\nContrast Ratio: \n1000000:1 (typical value)\nTouchscreen: \n10-point multi-touch sensitive screen with finger gesture screenshot\n*brightness, color gamut, contrast ratio and viewing angle are typical values.\nProcessor\nIntel® Core™ Ultra 7 processor 155H\nIntel® Core™ Ultra 5 processor 125H\nGraphics\nIntel® Arc™ graphics\nMemory\n16 GB\nStorage\n512 GB / 1 TB \n*The actual capacity after formatting may be less.\nBattery\nMaterial: \nLithium polymer\nC",
+      "date_published": "2024-05-20T19:42:12+08:00",
+      "site_name": "华为商城"
+    },
+    {
+      "index": 4,
+      "url": "https://detail.1688.com/offer/850516749382.html",
+      "title": "华为(HUAWEI)MateBook GT14 酷睿Ultra高性能 2.8K OLED触屏高-阿里巴巴",
+      "snippet": "参考价 ¥ 4259.40 - ¥ 7678.80 起批量 ≥1 件 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 货号 MateBook GT 14 品牌 华为(",
+      "summary": "参考价 ¥ 4259.40 - ¥ 7678.80 起批量 ≥1 件 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 货号 MateBook GT 14 品牌 华为(HUAWEI) 型号 MateBook GT 14 风格 现代简约 材质 胶合板 柜体材质 塑料 是否可定制 否 适用场合 客厅 风格 轻奢 是否配送上门 不配送上门 是否提供安装服务 否 是否一般纳税人 否 是否有专利 否 适用对象 儿童 功能 指纹解锁 是否有3D模型 否 类型 平开门衣柜 柜体环保级别 E0 是否含柜门 否 颜色 Ultra 5 16G 1T 皓月银 触屏,Ultra 5 16G 1T 深空灰 触屏,Ultra 5 32G 1T 皓月银 触屏,Ultra 5 32G 1T 深空灰 触屏,Ultra 7 32G 1T 皓月银 触屏,Ultra 7 32G 1T 深空灰 触屏,Ultra 9 32G 2T 皓月银 触屏 尺寸 144Hz高刷 官方标配,Hi GT Cube 显卡魔方套装 买家还在看",
+      "date_published": "2024-11-17T21:40:06+08:00",
+      "site_name": "1688"
+    },
+    {
+      "index": 5,
+      "url": "https://www.163.com/dy/article/J92HK8AH05118774.html",
+      "title": "轻薄机身,强悍性能!华为MateBook GT 14今日开售笔记本处理器外观设计智能手机matebook_网易订阅",
+      "snippet": "华为MateBook GT 14配备了一块14.2英寸的2.8K OLED全面屏,分辨率达到2880x1920,拥有1000nits的高亮度和144Hz的刷新率。屏幕支持100% DCI-P3、95%",
+      "summary": "华为MateBook GT 14配备了一块14.2英寸的2.8K OLED全面屏,分辨率达到2880x1920,拥有1000nits的高亮度和144Hz的刷新率。屏幕支持100% DCI-P3、95% Adobe RGB和100%",
+      "date_published": "2024-08-08T10:33:33+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 6,
+      "url": "https://m.zol.com.cn/article/9022903.html",
+      "title": "HUAWEI MateBook GT 14(Ultra7 155H/32GB/1TB)",
+      "snippet": "金领VIP16年商家\n北京市海淀区上地信息路2号国际创业园东区2号楼 10D\n获取底价 13718144045\n华为笔记本电脑 更多笔记本电脑报价\n产品综述\nHUAWEI MateBook GT 14",
+      "summary": "金领VIP16年商家\n北京市海淀区上地信息路2号国际创业园东区2号楼 10D\n获取底价 13718144045\n华为笔记本电脑 更多笔记本电脑报价\n产品综述\nHUAWEI MateBook GT 14(Ultra7 155H/32GB/1TB)\n屏幕尺寸: 14.2英寸 2880x1920 笔记本重量: 1.49Kg \n9.9 752人点评 参数 报价 评测行情 帖子(0)",
+      "date_published": "2024-09-23T17:44:01+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 7,
+      "url": "http://consumer-res.huawei.com/cn/laptops/matebook-14-2022/specs/",
+      "title": "HUAWEI MateBook 14 2022 款规格参数",
+      "snippet": "HUAWEI MateBook 14 2022 \nHUAWEI MateBook 14 2022 \n皓月银,深空灰\nWindows 11 家庭中文版 \n尺寸与重量\n宽度\n307.5 mm\n深度\n223",
+      "summary": "HUAWEI MateBook 14 2022 \nHUAWEI MateBook 14 2022 \n皓月银,深空灰\nWindows 11 家庭中文版 \n尺寸与重量\n宽度\n307.5 mm\n深度\n223.8 mm\n高度\n15.9 mm\n重量\n约 1.49 kg(含电池)\n屏幕\n尺寸 \n14 英寸\n类型 \nIPS\n屏占比 \n90%\n屏幕比例 \n3:2\n分辨率 \n2160 × 1440,185 PPI\n亮度 \n300 尼特\n色域 \n100% sRGB\n对比度 \n1500:1\n可视角度 \n178度\n触摸屏 \n支持十点触控\n*屏幕亮度、色域、对比度、可视角度等数据为典型值。\n16 GB LPDDR4x 双通道\n蓝牙 5.1\n56 Wh (额定容量)\n720P 高清隐藏式摄像头\n超级终端*\n华为移动应用引擎\n华为电脑管家\n华为应用市场\n华为浏览器\n高能模式 :热键 Fn + P 开启\n华为 F10 一键还原\n显示管理(护眼模式)\n*仅部分华为手机、平板、显示器、智慧屏,与部分电脑管家 12.0.1 及以上版本的华为笔记本支持该功能。如在选购或使用时对功能体验、使用限制、支持机型等有疑问,请咨询华为客服(950800)",
+      "date_published": "2022-05-16T23:05:55+08:00",
+      "site_name": "华为官方网站"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck-cn.com/MateBook-GT-14-2026.1304446.0.html",
+      "title": "华为 MateBook GT 14 (2026) - Notebookcheck CN",
+      "snippet": "华为\nMateBook\nGT\n14\n(2026)\n是一款\n14.2\n英寸笔记本电脑,采用英特尔酷睿至尊\n7\n155H\n处理器。它采用\n2880\nx\n1920\nOLED\n显示屏,纵横比为\n3:2,表面光",
+      "summary": "华为\nMateBook\nGT\n14\n(2026)\n是一款\n14.2\n英寸笔记本电脑,采用英特尔酷睿至尊\n7\n155H\n处理器。它采用\n2880\nx\n1920\nOLED\n显示屏,纵横比为\n3:2,表面光亮。图形由集成的英特尔\nArc\n8\n核\niGPU\n处理,可支持较低设置下的休闲游戏。该设备提供\n16\nGB\n或\n32\nGB\n内存、M.2\nPCIe\n存储和\n70\nWh\n锂聚合物电池。连接功能包括\nUSB\n端口、USB-C\nPower\nDelivery、HDMI、Wi-Fi\n6、蓝牙\n5.1\n和指纹识别器。它的重量仅为\n1.49\n千克,目标用户是寻求便携式高级\nWindows\n11\n笔记本电脑和强大的生产力规格的用户。",
+      "date_published": "2026-05-29T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 9,
+      "url": "https://download-c-retail.huawei.com/cn/laptops/matebook-14-2022/specs/",
+      "title": "HUAWEI MateBook 14 2022 款规格参数",
+      "snippet": "HUAWEI MateBook 14 2022 \n皓月银,深空灰\nWindows 11 家庭中文版 \n尺寸与重量\n长度\n15.9 mm\n宽度\n307.5 mm\n厚度\n223.8 mm\n重量\n约 1.4",
+      "summary": "HUAWEI MateBook 14 2022 \n皓月银,深空灰\nWindows 11 家庭中文版 \n尺寸与重量\n长度\n15.9 mm\n宽度\n307.5 mm\n厚度\n223.8 mm\n重量\n约 1.49 kg(含电池)\n屏幕\n尺寸 \n14 英寸\n类型 \nIPS\n屏占比 \n90%\n屏幕比例 \n3:2\n分辨率 \n2160 × 1440,185 PPI\n亮度 \n300  尼特\n色域 \n100% sRGB\n对比度 \n1500:1\n可视角度 \n178度\n触摸屏 \n支持十点触控\n*屏幕亮度、色域、对比度、可视角度等数据为典型值。\n16 GB LPDDR4x 双通道\n蓝牙 5.1\n56 Wh (额定容量)\n720P 高清隐藏式摄像头\n麦克风 × 4\n扬声器 × 2\n超级终端*\n华为移动应用引擎\n华为电脑管家\n华为应用市场\n华为浏览器\n高能模式 :热键 Fn + P 开启\n华为 F10 一键还原\n显示管理(护眼模式)\n*仅部分华为手机、平板、显示器、智慧屏,与部分电脑管家 12.0.1 及以上版本的华为笔记本支持该功能。如在选购或使用时对功能体验、使用限制、支持机型等有疑问,请咨询华为客服(950800)",
+      "date_published": "2022-05-16T23:05:55+08:00",
+      "site_name": "华为官方网站"
+    },
+    {
+      "index": 10,
+      "url": "https://www.51sole.com/b2b/pd_465669451.htm",
+      "title": "华为笔记本电脑 MateBook GT -搜了网",
+      "snippet": "品牌\n型号\n产品定位\n操作系统\nCPU类型\n华为笔记本电脑\nMateBook\nGT\n14\n酷睿Ultra5\n32G\n1T\nOLED悬浮屏14寸\n操作系统Windows\n11\n家庭版Linux\n版尺寸与",
+      "summary": "品牌\n型号\n产品定位\n操作系统\nCPU类型\n华为笔记本电脑\nMateBook\nGT\n14\n酷睿Ultra5\n32G\n1T\nOLED悬浮屏14寸\n操作系统Windows\n11\n家庭版Linux\n版尺寸与重量宽度310.5\nmm深度231.1\nmm高度15.3\nmm*数据来源于华为实验室,测量标准为机身靠近抠手位侧脚垫中心处的整机厚度,产品厚度为\n18.4\nmm,实际厚度或有差异,请以实际产品为准。重量约\n1.49\nkg*实际尺寸和重量依配置、制造工艺、测量方法的不同可能有所差异。屏幕尺寸14.2\n英寸类型OLED屏占比91.2%屏幕比例3:2分辨率2880\n×\n1920,243\nppi刷新率144\nHz*刷新率出厂设置为\n120\nHz,支持切换为\n144\nHz。在不同应用界面下刷新率可能存在差异,请以实际体验为准。亮度1000\n尼特*典型值,数据来源于华为实验室。需打开\nHDR\n模式,并配合\nHDR\n内容源显?示,HDR\n功能仅限\nWindows\n版本产品支持,局部峰值亮度可达\n1000\n尼特?,请以实际使用情况为准。色域Windows\n版:Adobe\nRGB\n/\nP3\n/\nsRGB\nLinux\n版:P3色准平均\n△E\n<\n1,支持多屏同色显示*功能仅限\nWindows\n版本产品支持。色深Windows\n版:10.7\n亿色*Linux\n版:10.7\n亿色***实现\n10.7\n亿色彩显示效果需打开\nHDR\n模式,并配合支持\n10\nbit\n的内容源显?示?。**实现\n10.7\n亿色彩显示效果需配合\n10\nbit\n的内容源显?示?。对比度1000000:1触摸屏支持十点触控*十点触控仅限\nWindows\n版本产品支持,Linux\n版仅支持五点触控。*屏幕亮度、对比度、可视角度等数据为典型值。**多屏同色,根据应用软件、屏幕设置、使用习惯、环境等因素不同,可能略有差异,请以实际体验",
+      "date_published": "2025-09-12T06:20:21+08:00",
+      "site_name": "搜了网"
+    },
+    {
+      "index": 11,
+      "url": "https://shiyidz.51sole.com/companyproductdetail_465669451.htm",
+      "title": "华为笔记本电脑 MateBook GT",
+      "snippet": "品牌\n型号\n产品定位\n操作系统\nCPU类型\n华为笔记本电脑\nMateBook\nGT\n14\n酷睿Ultra5\n32G\n1T\nOLED悬浮屏14寸\n操作系统Windows\n11\n家庭版Linux\n版尺寸与",
+      "summary": "品牌\n型号\n产品定位\n操作系统\nCPU类型\n华为笔记本电脑\nMateBook\nGT\n14\n酷睿Ultra5\n32G\n1T\nOLED悬浮屏14寸\n操作系统Windows\n11\n家庭版Linux\n版尺寸与重量宽度310.5\nmm深度231.1\nmm高度15.3\nmm*数据来源于华为实验室,测量标准为机身靠近抠手位侧脚垫中心处的整机厚度,产品厚度为\n18.4\nmm,实际厚度或有差异,请以实际产品为准。重量约\n1.49\nkg*实际尺寸和重量依配置、制造工艺、测量方法的不同可能有所差异。屏幕尺寸14.2\n英寸类型OLED屏占比91.2%屏幕比例3:2分辨率2880\n×\n1920,243\nppi刷新率144\nHz*刷新率出厂设置为\n120\nHz,支持切换为\n144\nHz。在不同应用界面下刷新率可能存在差异,请以实际体验为准。亮度1000\n尼特*典型值,数据来源于华为实验室。需打开\nHDR\n模式,并配合\nHDR\n内容源显?示,HDR\n功能仅限\nWindows\n版本产品支持,局部峰值亮度可达\n1000\n尼特?,请以实际使用情况为准。色域Windows\n版:Adobe\nRGB\n/\nP3\n/\nsRGB\nLinux\n版:P3色准平均\n△E\n<\n1,支持多屏同色显示*功能仅限\nWindows\n版本产品支持。色深Windows\n版:10.7\n亿色*Linux\n版:10.7\n亿色***实现\n10.7\n亿色彩显示效果需打开\nHDR\n模式,并配合支持\n10\nbit\n的内容源显?示?。**实现\n10.7\n亿色彩显示效果需配合\n10\nbit\n的内容源显?示?。对比度1000000:1触摸屏支持十点触控*十点触控仅限\nWindows\n版本产品支持,Linux\n版仅支持五点触控。*屏幕亮度、对比度、可视角度等数据为典型值。**多屏同色,根据应用软件、屏幕设置、使用习惯、环境等因素不同,可能略有差异,请以实际体验",
+      "date_published": "2023-07-08T00:00:00+08:00",
+      "site_name": "搜了网"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2102/2101213/param.html",
+      "title": "【HUAWEI MateBook GT 14(Ultra5 125H/16GB/1TB)参数】华为 MateBook GT 14笔记本电脑参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "左侧:1×全功能USB\nType-C,1×Thunderbolt4\n后置:2×USB3.2\nGen1",
+      "summary": "左侧:1×全功能USB\nType-C,1×Thunderbolt4\n后置:2×USB3.2\nGen1",
+      "date_published": "2025-10-28T18:56:51+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 13,
+      "url": "https://product.pconline.com.cn/notebook/series/444836_detail.html",
+      "title": "华为MateBook GT 14系列笔记本参数、功能、性能、详细参数_太平洋产品报价",
+      "snippet": "对\n比\n华为\nMateBook\nGT\n14(酷睿Ultra5\n125H/16GB/1TB)\n轻薄本\nWindows\n11\n高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6,OLED屏幕\nIn",
+      "summary": "对\n比\n华为\nMateBook\nGT\n14(酷睿Ultra5\n125H/16GB/1TB)\n轻薄本\nWindows\n11\n高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6,OLED屏幕\nIntel\nCore\nUltra\n5\n125H\n14核心/18线程\n16GB\n固态硬盘\n1TB\nSSD\n14.2英寸\n144Hz\n2880×1920\n3:2\nOLED屏\n集成显卡\n共享系统内存\n70Wh\n140W\nUSB-C电源适配器(中规)\n1080P摄像头\n内置扬声器\n802.11a/b/g/n/ac/ax无线网卡(WiFi6)\n蓝牙5.3\n2个USB3.2,1个USB-C\n1×Thunderbolt\n4(雷电4)\nHDMI接口,直流电源插孔\n310.5×231.1×15.3mm\n约1.49kg\n¥7499\n参数\n|\n图片\n|\n点评\n0位经销商报价\n对\n比\n华为\nMateBook\nGT\n14(酷睿Ultra7\n155H/32GB/1TB)\n轻薄本\nWindows\n11\n高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6,OLED屏幕\nIntel\nCore\nUltra\n7\n155H\n16核心/22线程\n32GB\n固态硬盘\n1TB\nSSD\n14.2英寸\n144Hz\n2880×1920\n3:2\nOLED屏\n集成显卡\n共享系统内存\n70Wh\n140W\nUSB-C电源适配器(中规)\n1080P摄像头\n内置扬声器\n802.11a/b/g/n/ac/ax无线网卡(WiFi6)\n蓝牙5.3\n2个USB3.2,1个USB-C\n1×Thunderbolt\n4(雷电4)\nHDMI接口,直流电源插孔\n310.5×231.1×15.3mm\n约1.49kg\n¥9199\n参数\n|\n图片\n|\n点评\n0位经销商报价\n对\n比\n华为\nMateBook\nGT\n14(酷睿Ultra9\n185H/32GB/1T",
+      "date_published": "2025-11-04T03:40:25+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 14,
+      "url": "https://pcdetail.taobao.com/UnBwbEREcFRwZzYzaVE1MDB1azBoUT09.html",
+      "title": "HUAWEI华为Matebook GT14轻薄商务游戏设计高清办公笔记本电脑-淘宝网",
+      "snippet": "HUAWEI华为Matebook\nGT14轻薄商务游戏设计高清办公笔记本电脑¥3999点击查看更多参数:颜色分类:6.Matebook\nGT14\nUltra7-155H/32G/1T/2.8K触屏OL",
+      "summary": "HUAWEI华为Matebook\nGT14轻薄商务游戏设计高清办公笔记本电脑¥3999点击查看更多参数:颜色分类:6.Matebook\nGT14\nUltra7-155H/32G/1T/2.8K触屏OLED\n硬盘容量:1TB\n固态硬盘\n内存容量:16g\n套餐类型:官方标配",
+      "date_published": "2026-05-22T20:50:05+08:00",
+      "site_name": "淘宝"
+    },
+    {
+      "index": 15,
+      "url": "https://product.pconline.com.cn/notebook/huawei/2314619.html",
+      "title": "华为MateBook GT 14(酷睿Ultra7 155H/32GB/1TB)_华为MateBook GT 14(酷睿Ultra7 155H/32GB/1TB)报价、参数、图片、怎么样_太平洋产品报价",
+      "snippet": "选机热点\n高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6,OLED屏幕\n高刷新屏幕,高色域屏幕,高分辨率屏幕,WiFi6\n高刷新屏幕,高色域屏幕,高分辨率屏幕,WiFi7\n//",
+      "summary": "选机热点\n高刷新屏幕,高色域屏幕,高分辨率屏幕,雷电接口,WiFi6,OLED屏幕\n高刷新屏幕,高色域屏幕,高分辨率屏幕,WiFi6\n高刷新屏幕,高色域屏幕,高分辨率屏幕,WiFi7\n//",
+      "date_published": "2020-03-06T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 16,
+      "url": "https://consumer.huawei.com/cn/harmonyos-computer/matebook-14-harmonyos-version/specs/",
+      "title": "HUAWEI MateBook 14 规格参数 - 华为官网",
+      "snippet": "左侧:HDMI2.1\nTMDS\n×\n1;USB-C\n×\n1*;USB\n-A\n×\n1**;3.5\nmm\n耳机和麦克风二合一接口\n右侧:USB-A\n×\n1;\n*左侧\nUSB-C\n×\n1,支持充电、支持数据",
+      "summary": "左侧:HDMI2.1\nTMDS\n×\n1;USB-C\n×\n1*;USB\n-A\n×\n1**;3.5\nmm\n耳机和麦克风二合一接口\n右侧:USB-A\n×\n1;\n*左侧\nUSB-C\n×\n1,支持充电、支持数据(USB3.2\nGen1)和对外供电(开机状态最大\n10\nW:5V2A,关机状态最大\n66\nW:20V3.3A),支持\nDisplayPort1.2(最大分辨率\n4K@60\nHz);\n**左侧第\n2\n个、右侧第\n2\n个,USB\n3.2\nGen1\n×\n2,支持充电、支持数据(USB3.2\nGen1)和支持对外供电\n10\nW(5V2A)",
+      "date_published": "2026-04-21T09:56:29+08:00",
+      "site_name": "华为商城"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Huawei-MateBook-GT-14-2026.1304436.0.html",
+      "title": "Huawei MateBook GT 14 (2026) - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsProcessorIntel Core Ultra 7 155H 16c/22t, 6 x 4.8 GHz Intel Redwood Cove P-Core, 8 x 3.8 GHz Intel Crestmont E-Core, 2 x 2.5 GHz Intel Crestmont E-Core, Meteor Lake-HDisplay14.20 inch 3:2, 2880 x 1920 pixel 244 PPI, OLED, glossy: yesConnections4 USB 3.0 / 3.1 Gen1, USB-C Power Delivery (PD), 1 HDMI, Audio Connections: 3.5 mm, 1 Fingerprint ReaderNetworking802.11 a/b/g/n/ac/ax (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/), Bluetooth 5.1Sizeheight x width x depth (in mm): 15.3 x 310.5 x 231.1 ( = 0.6 x 12.22 x 9.1 in)Battery70 Wh Lithium-PolymerOperating SystemMicrosoft Windows 11",
+      "summary": null,
+      "date": "2026-05-24",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://m.zol.com.cn/article/8940838.html",
+      "title": "华为MateBook GT 14系列笔记本八月暑假大促",
+      "snippet": "产品综述 HUAWEI MateBook GT 14(Ultra5 125H/16GB/1TB) 屏幕尺寸: 14.2英寸 2880x1920 笔记本重量: 1.49Kg 9.9 752人点评 参数 报价 评测行情 帖子(0)",
+      "summary": null,
+      "date": "2024-08-23",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://consumer.huawei.com/en/laptops/matebook-14-2024/specs/",
+      "title": "HUAWEI MateBook 14 Core Ultra Specification",
+      "snippet": "Green, Space Grey Operating System Windows 11 Home Dimensions Width 312.6 mm Depth 226.8 mm Height 14.5 mm Weight 1.31 kg (including battery) Display Size: 14.2 inches Type: OLED Screen-to-body Ratio: 91% Aspect Ratio: 3:2 Resolution: 2880 × 1920, 243 PPI Maximum Brightness: 450 nits Colour Gamut: 100% sRGB 、100% DCI-P3、95% Adobe RGB (typical value) Contrast Ratio: 1000000:1 (typical value) Touchscreen: 10-point multi-touch sensitive screen with finger gesture screenshot *brightness, color gamut, contrast ratio and viewing angle are typical values. Processor Intel® Core™ Ultra 7 processor 155H",
+      "summary": null,
+      "date": "2024-05-20",
+      "site": "huawei.com"
+    },
+    {
+      "index": 4,
+      "url": "https://detail.1688.com/offer/850516749382.html",
+      "title": "华为(HUAWEI)MateBook GT14 酷睿Ultra高性能 2.8K OLED触屏高-阿里巴巴",
+      "snippet": "参考价 ¥ 4259.40 - ¥ 7678.80 起批量 ≥1 件 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 货号 MateBook GT 14 品牌 华为(HUAWEI) 型号 MateBook GT 14 风格 现代简约 材质 胶合板 柜体材质 塑料 是否可定制 否 适用场合 客厅 风格 轻奢 是否配送上门 不配送上门 是否提供安装服务 否 是否一般纳税人 否 是否有专利 否 适用对象 儿童 功能 指纹解锁 是否有3D模型 否 类型 平开门衣柜 柜体环保级别 E0 是否含柜门 否 颜色 Ultra 5 16G 1T 皓月银 触屏,Ultra 5 16G 1T 深空灰 触屏,Ultra 5 32G 1T 皓月银 触屏,Ultra 5 32G 1T 深空灰 触屏,Ultra 7 32G 1T 皓月银 触屏,Ultra 7 32G 1T 深空灰 触屏,Ultra 9 32G 2T 皓月银 触屏 尺寸 144Hz高刷 官方标配,Hi GT Cube 显卡魔方套装 买家还在看",
+      "summary": null,
+      "date": "2024-11-17",
+      "site": "1688.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.163.com/dy/article/J92HK8AH05118774.html",
+      "title": "轻薄机身,强悍性能!华为MateBook GT 14今日开售笔记本处理器外观设计智能手机matebook_网易订阅",
+      "snippet": "华为MateBook GT 14配备了一块14.2英寸的2.8K OLED全面屏,分辨率达到2880x1920,拥有1000nits的高亮度和144Hz的刷新率。屏幕支持100% DCI-P3、95% Adobe RGB和100%",
+      "summary": null,
+      "date": "2024-08-08",
+      "site": "163.com"
+    },
+    {
+      "index": 6,
+      "url": "https://m.zol.com.cn/article/9022903.html",
+      "title": "HUAWEI MateBook GT 14(Ultra7 155H/32GB/1TB)",
+      "snippet": "金领VIP16年商家 北京市海淀区上地信息路2号国际创业园东区2号楼 10D 获取底价 13718144045 华为笔记本电脑 更多笔记本电脑报价 产品综述 HUAWEI MateBook GT 14(Ultra7 155H/32GB/1TB) 屏幕尺寸: 14.2英寸 2880x1920 笔记本重量: 1.49Kg 9.9 752人点评 参数 报价 评测行情 帖子(0)",
+      "summary": null,
+      "date": "2024-09-23",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "http://consumer-res.huawei.com/cn/laptops/matebook-14-2022/specs/",
+      "title": "HUAWEI MateBook 14 2022 款规格参数",
+      "snippet": "HUAWEI MateBook 14 2022 HUAWEI MateBook 14 2022 皓月银,深空灰 Windows 11 家庭中文版 尺寸与重量 宽度 307.5 mm 深度 223.8 mm 高度 15.9 mm 重量 约 1.49 kg(含电池) 屏幕 尺寸 14 英寸 类型 IPS 屏占比 90% 屏幕比例 3:2 分辨率 2160 × 1440,185 PPI 亮度 300 尼特 色域 100% sRGB 对比度 1500:1 可视角度 178度 触摸屏 支持十点触控 *屏幕亮度、色域、对比度、可视角度等数据为典型值。 16 GB LPDDR4x 双通道 蓝牙 5.1 56 Wh (额定容量) 720P 高清隐藏式摄像头 超级终端* 华为移动应用引擎 华为电脑管家 华为应用市场 华为浏览器 高能模式 :热键 Fn + P 开启 华为 F10 一键还原 显示管理(护眼模式) *仅部分华为手机、平板、显示器、智慧屏,与部分电脑管家 12.0.1 及以上版本的华为笔记本支持该功能。如在选购或使用时对功能体验、使用限制、支持机型等有疑问,请咨询华为客服(950800)",
+      "summary": null,
+      "date": "2022-05-16",
+      "site": "huawei.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck-cn.com/MateBook-GT-14-2026.1304446.0.html",
+      "title": "华为 MateBook GT 14 (2026) - Notebookcheck CN",
+      "snippet": "华为 MateBook GT 14 (2026) 是一款 14.2 英寸笔记本电脑,采用英特尔酷睿至尊 7 155H 处理器。它采用 2880 x 1920 OLED 显示屏,纵横比为 3:2,表面光亮。图形由集成的英特尔 Arc 8 核 iGPU 处理,可支持较低设置下的休闲游戏。该设备提供 16 GB 或 32 GB 内存、M.2 PCIe 存储和 70 Wh 锂聚合物电池。连接功能包括 USB 端口、USB-C Power Delivery、HDMI、Wi-Fi 6、蓝牙 5.1 和指纹识别器。它的重量仅为 1.49 千克,目标用户是寻求便携式高级 Windows 11 笔记本电脑和强大的生产力规格的用户。",
+      "summary": null,
+      "date": "2026-05-29",
+      "site": "notebookcheck-cn.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://download-c-retail.huawei.com/cn/laptops/matebook-14-2022/specs/",
+      "title": "HUAWEI MateBook 14 2022 款规格参数",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.51sole.com/b2b/pd_465669451.htm",
+      "title": "华为笔记本电脑 MateBook GT -搜了网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://shiyidz.51sole.com/companyproductdetail_465669451.htm",
+      "title": "华为笔记本电脑 MateBook GT",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2102/2101213/param.html",
+      "title": "【HUAWEI MateBook GT 14(Ultra5 125H/16GB/1TB)参数】华为 MateBook GT 14笔记本电脑参数_规格_性能_功能-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://product.pconline.com.cn/notebook/series/444836_detail.html",
+      "title": "华为MateBook GT 14系列笔记本参数、功能、性能、详细参数_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://pcdetail.taobao.com/UnBwbEREcFRwZzYzaVE1MDB1azBoUT09.html",
+      "title": "HUAWEI华为Matebook GT14轻薄商务游戏设计高清办公笔记本电脑-淘宝网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://product.pconline.com.cn/notebook/huawei/2314619.html",
+      "title": "华为MateBook GT 14(酷睿Ultra7 155H/32GB/1TB)_华为MateBook GT 14(酷睿Ultra7 155H/32GB/1TB)报价、参数、图片、怎么样_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://consumer.huawei.com/cn/harmonyos-computer/matebook-14-harmonyos-version/specs/",
+      "title": "HUAWEI MateBook 14 规格参数 - 华为官网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "9a71e2dc356c3cc0b1f7d185d1e37f6c69cee081323227a1f4128d311e11aceb",
+    "candidates": "c16c3818870eb925ddfef6bc5edb1731c1d5e9b0d7f61033c2c34b5d7c1c6ed9",
+    "file": "2139a1b4250afbb46dffb242fb96f31e3e89f61efbf0fd9c2ee0cc5de74b21aa"
+  }
+}

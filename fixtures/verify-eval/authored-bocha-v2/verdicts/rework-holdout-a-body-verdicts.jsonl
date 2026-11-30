@@ -1,0 +1,3 @@
+{"case_id":"Q4NAT244","claim_id":"C2","snapshot_id":"S-CEC7E847","body":"false","annotator":"rework-holdout-a"}
+{"case_id":"Q5HRD243","claim_id":"C2","snapshot_id":"S-CA07E5C7","body":"true","annotator":"rework-holdout-a"}
+{"case_id":"Q5HRD247","claim_id":"C3","snapshot_id":"S-F7CD7E76","body":"abstain","annotator":"rework-holdout-a","gap":{"decisive_gap":"断言语境被裁断，±1 行内没有保留主体（neighbours 为 null）","why_not_refutable":"主体已丢失，无法把候选材料中的数值对应到断言所指对象"}}

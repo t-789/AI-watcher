@@ -1,0 +1,12 @@
+{"family_id":"FAM-B9-ESTATE-SCOPE","query":"2026年1—10月份 新建商品房销售面积 61358万平方米 同比下降13.7% 国家统计局","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-FX-CENTRAL-PARITY","query":"2026年11月24日 银行间外汇市场人民币汇率中间价 1美元对人民币6.7111元","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-EDU-FUNDING","query":"2024年全国教育经费总投入68899.24亿元 比上年增长6.66% 教育部 国家统计局 财政部","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-PROFIT-SCOPE","query":"2026年1—10月份 规模以上工业企业 利润总额67373.6亿元 同比增长16.0%","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-IPHONE18-BATTERY","query":"iPhone 18 Pro 技术规格 视频播放 最长可达 34 小时 电源和电池 apple.com","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-KIBBLE-UNCERTAINTY","query":"NIST-4 watt balance measured Planck's constant to within 34 parts per billion kibble balance","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-PY313-FREETHREAD","query":"PEP 703 --disable-gil build time flag CPython 3.13 two ABIs runtime environment variable GIL","purpose":"main_claim","side":"dev"}
+{"family_id":"FAM-B9-KIBBLE-UNCERTAINTY","query":"计量发展规划（2021—2035年） 建成185项国家计量基准 6.2万余项社会公用计量标准 校准测量能力达1779项","purpose":"supplementary","trigger":"q1（NIST-4 页）快照中无 tier≤2 候选，改让 gov.cn 的规划原文进入候选集","side":"dev"}
+{"family_id":"FAM-B9-KIBBLE-UNCERTAINTY","query":"国务院关于印发计量发展规划 2021 2035年 的通知 国家计量基准 185项 国际承认的校准测量能力 1779项 中国政府网","purpose":"supplementary","trigger":"第二条补充查询，防止第一条被同名报道挤占","side":"dev"}
+{"family_id":"FAM-B9-PY313-FREETHREAD","query":"What's New In Python 3.13 Free-threaded CPython python3.13t --disable-gil not enabled by default","purpose":"supplementary","trigger":"q1（PEP 703）快照中无 tier≤2 候选，改让 docs.python.org 的 What's New 页进入候选集","side":"dev"}
+{"family_id":"FAM-B9-PY313-FREETHREAD","query":"Python 3.13 自由线程 free-threaded 实验性 默认不启用 GIL docs.python.org whatsnew 3.13","purpose":"supplementary","trigger":"第二条补充查询，覆盖中文检索命中","side":"dev"}
+{"family_id":"FAM-B9-PY313-FREETHREAD","query":"Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器","purpose":"supplementary","trigger":"第 3 轮：probe-recall 实测该查询把 docs.python.org/zh-cn/3/whatsnew/3.13.html 召回为 t1，替换前两条未召回候选的英文查询","side":"dev"}

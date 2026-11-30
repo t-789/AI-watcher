@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-10F10D98",
+  "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q2",
+  "provider": "bocha",
+  "query": "What's new in .NET 9 C# 13 新特性 微软官方文档",
+  "clean_query": "What's new in .NET 9 C# 13 新特性 微软官方文档",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:57Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.leavescn.com/Articles/Content/3459",
+      "title": ".NET9 C# 13 有哪些新特性?",
+      "snippet": "在\n.NET\n9\n和\nC#\n13\n中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。\n以下是一些主要的新特性:\n参数扩展支持:params\n参数现在可以支持除数",
+      "summary": "在\n.NET\n9\n和\nC#\n13\n中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。\n以下是一些主要的新特性:\n参数扩展支持:params\n参数现在可以支持除数组外的集合类型,例如\nList<T>、Span<T>\n和\nIEnumerable<T>,甚至可以使用自定义的集合类型​。\n方法组自然类型改进:C#\n13\n优化了编译器处理方法组的类型推断规则,减少了编译错误。这种改进能让代码更清晰,特别是在方法组使用\nFunc\n或\nAction\n的场景中​。\nref\n和\nunsafe\n在异步方法和迭代器中的支持:异步方法和迭代器现在可以声明\nref\n类型的局部变量,以及允许\nunsafe\n上下文中的代码。这让开发者可以在更多地方使用\nref\nstruct\n类型的变量,提高了灵活性​。\n性能增强:C#\n13\n对\nSystem.Span<T>\n和\nSystem.ReadOnlySpan<T>\n进行了优化,这些更高效的类型会减少内存分配,提升代码性能。许多\n.NET\n运行时方法都更新为支持\nparams\nSpan<T>\n参数,使得方法在处理大规模数据时更加高效​。\n服务器垃圾回收模式优化:新的服务器垃圾回收模式可以显著减少内存使用,尤其适用于高并发和云原生应用环境​。\n云原生支持和\nAI\n集成:.NET\n9\n推出了\n.NET\nAspire\n栈,这是一个为开发云原生服务优化的框架,支持分布式应用和\nAI\n应用的集成。通过对异常处理和循环性能的改进,.NET\n9\n能为云原生和高性能计算应用带来显著的提升​。\n这些新特性使得\nC#\n和\n.NET\n开发更加灵活、高效,为现代应用,尤其是云原生和\nAI\n应用,提供了更多支持。",
+      "date_published": "2024-11-13T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/u012573563/article/details/141439422",
+      "title": ".NET 9 技术革新,新特性概览_net9新特性-CSDN博客",
+      "snippet": "正文 .NET 9 新特性无疑为开发者提供了更多的工具和可能性。 从性能优化到跨平台支持,从语言特性的增强到对云原生和AI/ML的支持,这些新特性都体现了微软对开发者需求的深刻理解,它的几个改进如下:",
+      "summary": "正文 .NET 9 新特性无疑为开发者提供了更多的工具和可能性。 从性能优化到跨平台支持,从语言特性的增强到对云原生和AI/ML的支持,这些新特性都体现了微软对开发者需求的深刻理解,它的几个改进如下: 1、性能优化 .NET 9 在性能方面进行了显著的优化。这包括改进的垃圾回收机制、更快的启动时间和更低的内存占用。这些改进对于需要处理大量数据和高并发请求的应用来说,无疑是一个巨大的福音。 2、跨平台支持增强 .NET 9 进一步扩展了其跨平台能力,支持更多的操作系统和设备。这意味着开发者可以更容易地构建和部署跨多个平台的应用,而无需担心兼容性问题。 3、C# 10 新特性 与.NET 9 一同发布的还有 C# 10,它带来了许多新的语言特性,如记录类型、只读引用和全局using声明等。这些新特性不仅提高了代码的可读性和可维护性,还简化了开发过程。 4、MAUI 集成 .NET 9 集成了.NET Multi-platform App UI (MAUI),这是一个跨平台的UI框架,允许开发者使用单一的代码库为不同的平台创建应用程序。MAUI 的集成使得.NET 9 在移动应用开发领域更具竞争力。 5、云原生支持 .NET 9 加强了对云原生应用的支持,包括容器化和微服务架构。这使得开发者可以更容易地构建和部署云原生应用,同时确保应用的可扩展性和弹性。 6、改进的AI和ML支持 .NET 9 还提供了改进的人工智能和机器学习支持,使得开发者可以更容易地集成这些技术到他们的应用中。",
+      "date_published": "2024-11-19T08:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/x1234w4321/article/details/140464688",
+      "title": "C# 13(.Net 9) 中的新特性",
+      "snippet": "C# 13 作为 .NET 9 的一部分,引入了一系列引人注目的新特性,这些特性旨在提高代码的清晰度、可维护性、灵活性以及开发人员的效率。以下是一些关键的新特性:\n1. 扩展类型(Extension ",
+      "summary": "C# 13 作为 .NET 9 的一部分,引入了一系列引人注目的新特性,这些特性旨在提高代码的清晰度、可维护性、灵活性以及开发人员的效率。以下是一些关键的新特性:\n1. 扩展类型(Extension Types)\n革命性更新 :C# 13 打破了以往扩展方法仅能通过静态类定义且只能扩展方法的限制,引入了全新的扩展类型特性。 功能增强 :允许开发者不仅扩展方法,还可以扩展实例成员、静态成员以及属性成员。 应用场景 :这对于封装好的第三方库或.NET框架中的类特别有用,因为这些类的源代码往往不可修改。通过扩展类型,开发者可以在不修改原始类代码的情况下,为其增加新的功能。 意义 :提高了代码的复用性、可维护性和可扩展性,降低了开发过程中的耦合度。\n2. 参数修饰符的扩展\nparams 关键字的新用途 :在 C# 13 中,params 修饰符不再局限于数组类型,现在它可以与任何可识别的集合类型一起使用,包括 System.Span<T>、System.ReadOnlySpan<T> 和实现 System.Collections.Generic.IEnumerable<T> 的类型。 灵活性增强 :这一变化使得在使用需要接受可变数量参数的方法时,提供了更大的灵活性。\n3. 新的锁定对象\nSystem.Threading.Lock 类型 :.NET 9 运行时包括用于线程同步的新类型 System.Threading.Lock。 改进的线程同步 :Lock 类型通过其 API 提供更好的线程同步,例如 Lock.EnterScope() 方法输入一个独占作用域并返回一个名为 Lock.Scope 的对象,该对象是一个 ref 结构,支持 Dispose() 方法以退出独占范围。 C# lock 语句的更新 :C# lock 语句现在对 Lock 对象使用更新的 API,而不是 Sys",
+      "date_published": "2024-07-25T08:09:37+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "snippet": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年",
+      "summary": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年11月12日发布 .NET 9 的最终版本,而08月09日发布的.NET 9 Preview 7 是最终发布前的最后一个预览版。这个版本将与.NET Conf 2024一同亮相,并已与  Visual  Studio 2022 17.12 预览版1一同发布,可以直接通过Visual Studio安装。同时Visual Studio Code 和 C# Dev Kit 扩展也支持.NET 9。\nC# 13 作为 .NET 9 的一部分,将带来一系列新特性,提升开发灵活性和性能,让编程体验更加流畅。\n尽管C# 13 尚未正式发布,但我们可以在 .NET 9 Preview 7 中尝试这些新特性,需要下载最新的 Visual Studio 2022 17.11 预览版。\n注意:  目前 C# 13 尚未正式发布,因此功能细节可能会有所调整。\n新特性\n1、params 集合增强,以提高灵活性\n在 C# 13 中,params关键字的使用已经扩展到不仅仅是数组,还可以应用于任何可识别的集合类型,包括System.Span< T>、System.ReadOnlySpan< T >和实现了System.Collections.Generic.IEnumerable< T >的类型。\n2、锁对象\n.NET 9 运行时引入了System.Threading.Lock类型,提供了改进的线程同步机制。Lock类型通过其 API 支持更高效的线程同步操作,例如Lock.EnterScope()方法可以进入一个独占作用域\n3、索引器改进\n索引器的使用变得更加直观和灵活,能够更高效地操作集合。\n4、转义序",
+      "date_published": "2024-08-20T19:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://www.leavescn.com/Articles/Content/3468",
+      "title": ".NET9 F#有什么新特性?",
+      "snippet": "F#\n9\n的新特性简介\nF#\n9\n是\n.NET\n9\n的一部分,带来了多项增强功能,旨在提升开发效率和语言特性的一致性。这些改进不仅为现有的\nF#\n开发者提供了更强大的工具,也使新手更容易上手。以下是主",
+      "summary": "F#\n9\n的新特性简介\nF#\n9\n是\n.NET\n9\n的一部分,带来了多项增强功能,旨在提升开发效率和语言特性的一致性。这些改进不仅为现有的\nF#\n开发者提供了更强大的工具,也使新手更容易上手。以下是主要特性概览:\n1.\n改进的类型系统\nNullable\n引用类型:F#\n9\n引入了对\n.NET\n的可空引用类型(Nullable\nReference\nTypes,\nNRT)的支持。开发者可以更明确地定义哪些引用类型可以为\nnull,从而减少运行时异常的风险。\n支持新的\n.NET\n数字类型:F#\n9\n增加了对诸如\nInt128\n和\nUInt128\n等新数据类型的支持,增强了高精度计算的能力。\n2.\n性能优化\n编译器性能进一步提升,特别是在大规模项目中的类型推断速度得到了显著优化。\n增强了对并发编程的支持,例如任务和异步操作的优化。\n3.\n增强的工具集成\n对\nVisual\nStudio\n和\nJetBrains\nRider\n的支持进一步完善,提供了更好的代码补全和调试体验。\n对于\nVS\nCode\n用户,Ionide\n扩展新增了更丰富的语法提示和调试工具。\n4.\n简化语言特性\n更易读的模式匹配:F#\n9\n优化了模式匹配语法,使代码更加简洁明了。\n新的操作符和关键字,减少了常见编码场景中的冗余代码。\n5.\n生态系统支持\n许多流行的\nF#\n框架,如\nGiraffe\n和\nFalco,已经更新以充分利用\nF#\n9\n的新特性。\n对\nDapr\n和其他微服务工具的支持增强,使得\nF#\n在现代分布式系统中的应用更加灵活。\nF#\n9\n在类型安全性、性能和工具集成方面做出了重要提升,进一步巩固了其在函数式编程领域的地位。如果你对\nF#\n的发展感兴趣,建议查看\n.NET\n官方文档和\nF#\n社区的资源,以获取更详细的信息。",
+      "date_published": "2024-11-18T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 6,
+      "url": "https://docs.microsoft.com/en-us/dotnet/core/whats-new/",
+      "title": "What's new in .NET 9  Microsoft Learn",
+      "snippet": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Prin",
+      "summary": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Print Article 15 contributors Feedback Learn about the new features in .NET 9 and find links to further",
+      "date_published": "2024-11-16T09:23:45+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 7,
+      "url": "https://www.doc88.com/p-4909156925795.html",
+      "title": "C#3.0新特性 - 道客巴巴",
+      "snippet": "下载积分: 50 内容提示: C# 3.0 新增功能介绍(上) c# .net 2010-09-12 23:59:35 阅读 3 评论0 字号:大中小 订阅 //C# 3.0 新增功能介绍(上) ms",
+      "summary": "下载积分: 50 内容提示: C# 3.0 新增功能介绍(上) c# .net 2010-09-12 23:59:35 阅读 3 评论0 字号:大中小 订阅 //C# 3.0 新增功能介绍(上) msdn 教程~~ using System; using System.Collections.Generic; using System.Linq; using System.Text; namespace ConsoleApplication1 { class Program { static void Main(string[] args) { //隐式类型的本地变量和数组 //对象初始值设定项 //集合初始值设定项 //自动实现的属性 //匿名类型 http://msdn.microsoft.com/zh-cn/default.aspx //http://msdn.microsoft.com/zh-cn/dd796167.aspx //局部变量... 文档格式:PDF | 页数:10 | 浏览次数:11 | C# 3.0 新增功能介绍(上) c# .net 2010-09-12 23:59:35 阅读 3 评论0 字号:大中小 订阅 //C# 3.0 新增功能介绍(上) msdn 教程~~ using System; using System.Collections.Generic; using System.Linq; using System.Text; namespace ConsoleApplication1 { class Program { static void Main(string[] args) { //隐式类型的本地变量和数组 //对象初始值设定项 //集合初始值设定项 //自动实现的属性 //匿名类型 http://msdn.microsoft.c",
+      "date_published": "2019-04-12T23:49:47+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 8,
+      "url": "https://www.shaoqun.com/a/2594379.html",
+      "title": "C# 13 中的新增功能-CSDN博客",
+      "snippet": "文章浏览阅读906次,点赞18次,收藏9次。C# 13 包括以下新增功能 新的转义序列 - \\e , 方法组自然类型改进, 对象初始值设定项中的隐式索引器访问。总体来说改动不大,修修补补。 C# 1",
+      "summary": "文章浏览阅读906次,点赞18次,收藏9次。C# 13 包括以下新增功能 新的转义序列 - \\e , 方法组自然类型改进, 对象初始值设定项中的隐式索引器访问。总体来说改动不大,修修补补。 C# 12 中的新增功能 C# 11 中的新增功能 C# 10 中的新增功能 C# 9.0 中的新增功能 C# 8.0 中的新增功能 C#7.0中有哪些新特性? C#6.0中10大新特性的应用和总结 C# 5.0五大新特性 将C#语言版本升级为预览版 C# 13 包括一些新增功能。 可以使用最新的 Visual Studio 2022 版本或 .NET 9 预览版 SDK 尝试这些功能。若想在.NET项目中尝试使用C#的最新预览版特性,可以按照以下步骤来升级你的项目语言版本 .打开项目文件: 找到并打开您的 .csproj 项目文件。 定位到 <PropertyGroup> 标签: 在项目文件中,找到 <PropertyGroup> 这一标签。它包含了项目的多项配置设置。 设置 <LangVersion> : 在 <PropertyGroup> 标签内,找到或添加 <LangVersion> 这一行。将其值设置为 preview ,意味着你希望使用C#的最新预览版特性。 <LangVersion>preview</LangVersion> 原标题:C# 13 中的新增功能-CSDN博客 关键词:C#,13,中的新增功能",
+      "date_published": "2024-12-03T09:32:15+08:00",
+      "site_name": "www.shaoqun.com"
+    },
+    {
+      "index": 9,
+      "url": "https://juejin.cn/post/7662133409786970164",
+      "title": "C# 13 (.NET 9) 中的新特性 - 半自动属性C# 13 即 .NET 9 按照计划会在2024年11月发布 - 掘金",
+      "snippet": "前言\nC#\n13\n即\n.NET\n9\n按照计划会在2024年11月发布,目前一些新特性已经定型,今天让我们来预览其中的一个新特性:\n作者注:该特性虽然随着\nC#\n13\n发布,但是仍然是处于\nprevie",
+      "summary": "前言\nC#\n13\n即\n.NET\n9\n按照计划会在2024年11月发布,目前一些新特性已经定型,今天让我们来预览其中的一个新特性:\n作者注:该特性虽然随着\nC#\n13\n发布,但是仍然是处于\npreview\n状态的特性,请谨慎使用\n半自动属性\nSemi-auto\nproperties\n大家都知道,C#\n早在\n3.0\n时候就添加了自动属性这个特性,让我们一起来回顾一下自动属性\n:\npublic\nstring\nName\n{\nget;\nset;\n}\n以上代码等价于下面的全手动实现的属性:\nprivate\nstring\n_name;\npublic\nstring\nName\n{\nget\n{\nreturn\n_name;\n}\nset\n{\n_name\n=\nvalue;\n}\n}\n然后在C#\n6.0\n中,支持了\nlambda\n表达式来稍微简化一下\nprivate\nstring\n_name;\npublic\nstring\nName\n{\nget\n=>\n_name;\nset\n=>\n_name\n=\nvalue;\n}\n可以看到,自动属性这个特性极大的方便了属性的书写,省略了大量的繁琐代码,手动属性需要自己手动声明属性背后对应的私有字段。\n但是,当我们需要在获取或设置属性时自定义一些逻辑时,自动属性就无能为力了,只好退化成手动实现的属性,例如\nprivate\nstring\n_name;\npublic\nstring\nName\n{\nget\n=>\n_name;\nset\n=>\n_name\n=\n\"Hello\n\"\n+\nvalue;\n}\n现在,C#\n13\n通过引入\nfield\n关键字来解决这个问题,在允许自定义逻辑的基础上,可以不必自行声明对应的字段。\n以上代码可以写成:\npublic\nstring\nName\n{\nget\n=>\nfield;\nset\n=>\nfield\n=\n\"Hello\n\"\n+\nvalue;\n}\n进一步的,我们可",
+      "date_published": "2026-07-14T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 10,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新",
+      "summary": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。\n手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。\n第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。\n手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET\nCore\n9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合创新”的理念。\n以上信息够不够劲爆?\n其实不过是微软帮助文档的pdf下载功能。\n为了大家方便,直接来下载吧。https://download.csdn.net/download/webmote/90011888\n如果你实在没积分,那么自己去下载也未尝不可。\nhttps://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/\n还好",
+      "date_published": "2024-11-19T09:19:18+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cnblogs.com/AiLun/p/18701800",
+      "title": "C# 9.0 新加特性 - 淡若轻风 - 博客园",
+      "snippet": "C#\n9.0\n于\n2020\n年与\n.NET\n5\n一同发布,带来了一系列新特性,旨在提高代码的简洁性、可读性和表达力。\n以下是\nC#\n9.0\n的主要新增特性及示例:\n1️⃣\n记录类型(Record\nTy",
+      "summary": "C#\n9.0\n于\n2020\n年与\n.NET\n5\n一同发布,带来了一系列新特性,旨在提高代码的简洁性、可读性和表达力。\n以下是\nC#\n9.0\n的主要新增特性及示例:\n1️⃣\n记录类型(Record\nTypes)\n作用:记录类型提供了一种简洁的方式来定义不可变的数据载体,并且内置了结构相等性比较、wit",
+      "date_published": "2025-02-06T22:28:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xin3721.com/PythonSample/python20206.html",
+      "title": "C# 9.0 新特性预览 - 类型推导的 new",
+      "snippet": "前言\n随着\n.NET\n5\n发布日期的日益临近,其对应的\nC#\n新版本已确定为\nC#\n9.0,其中新增加的特性(或语法糖)也已基本锁定,本系列文章将向大家展示它们。\n目录\n[C#\n9.0\n新特性预览\n-",
+      "summary": "前言\n随着\n.NET\n5\n发布日期的日益临近,其对应的\nC#\n新版本已确定为\nC#\n9.0,其中新增加的特性(或语法糖)也已基本锁定,本系列文章将向大家展示它们。\n目录\n[C#\n9.0\n新特性预览\n-\n类型推导的\nnew]\n[C#\n9.0\n新特性预览\n-\nLambda\n中的弃元]\n[C#\n9.0\n新特性预览\n-\n更简便的空参数检查]\n[C#\n9.0\n新特性预览\n-\nRecord\n类型]\n[C#\n9.0\n新特性预览\n-\n模式匹配的改善]\n[C#\n9.0\n新特性预览\n-\n其他小的变化]\n具有类型推导的\nnew\n表达式\n(Target-typed\nnew\nexpressions)\n这是一个本应随着\nC#\n8.0\n发布的语言特性,但因种种原因在发布\nC#\n8.0\n的最后关头,它被移出了最终的发布版本,下面我们来认识认识它。\n大家都知道,C#\n在3.0中新增\nvar\n关键字来做隐式类型声明,把繁重的声明语法简化了。\nDictionary<string,\nList<int>>\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nvar\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nvar\n关键字的基本原理不再复述,简单说就是编译器可以根据等号后面的类型推导出\nvar\n的类型,那么是不是也可以反过来,我们先声明类型,接下来的\nnew\n关键字后面就不用写类型了呢?于是本文介绍的特性来了:\nDictionary<string,\nList<int>>\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nDictionary<string,\nList<int>>\nfield\n=\nnew()\n从以上代码可以看出语法很简单,即省略了繁琐的可以推导出的类型。\n其语法\nSpec\n如下:\n'",
+      "date_published": "2026-10-23T12:12:53+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.toutiao.com/article/7607460108460720686/",
+      "title": ".NET 9 Preview 5发布!C#三大黑科技,启动速度暴涨30% - 今日头条",
+      "snippet": "一、微软突然发力,C#开发者集体破防?谁也没想到,微软悄无声息甩出王炸——.NET\n9\nPreview\n5正式发布,直指C#开发者最痛的痛点:启动慢、内存占比高、异步代码繁琐。官方直言,这次更新的核心",
+      "summary": "一、微软突然发力,C#开发者集体破防?谁也没想到,微软悄无声息甩出王炸——.NET\n9\nPreview\n5正式发布,直指C#开发者最痛的痛点:启动慢、内存占比高、异步代码繁琐。官方直言,这次更新的核心特性的能让应用启动速度直接提升30%,内存占用大幅下降,相当于给老旧项目“换了颗新心脏”。消息一出,整个.NET开发者圈瞬间沸腾:有人连夜升级测试,直呼“爽到飞起”;也有人直言“Preview版就是坑,不敢用于生产”。更有老开发者感慨,追了.NET这么多年,这次的更新终于踩中了刚需,但兴奋之余,一个现实的问题摆在所有人面前:这些看似完美的新特性,真的能解决实际开发中的麻烦吗?普通人跟风升级,会不会反而踩坑?关键技术补充:免费开源,GitHub星标85万+的“宝藏框架”本次发布的.NET\n9\nPreview\n5,是微软.NET生态的最新预览版本,核心聚焦C#语言的三大核心优化,全程免费开源,无需支付任何费用。其核心开源仓库(dotnet/runtime)在GitHub上已收获超过85万Star,拥有全球数百万开发者贡献代码、维护更新,生态成熟稳定,完全不用担心收费或后续停止维护的问题。不同于其他封闭框架,.NET\n9延续了开源特性,所有新功能的源码均可在GitHub上查看、调试,开发者可以根据自身项目需求进行二次开发,这也是它能收获大量开发者青睐的核心原因之一。而这次Preview\n5版本的更新,本质上是微软对C#编译、异步、源生成三大核心场景的“精准优化”,每一个特性都直击开发者日常开发的痛点。二、核心拆解:三大核心特性,代码实操一步到位微软官方明确表示,.NET\n9\nPreview\n5的核心价值,集中在C#的编译时优化、异步代码简化、源生成器增强三大板块。这三大特性不是“花架子”,而是能直接落地到项目中、提升开发效率、优化程序性能的实用功能,下面结合完整代码示例,一步步拆解具",
+      "date_published": "2026-02-17T00:01:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 14,
+      "url": "https://www.xin3721.com/ArticlecSharp/c23485.html",
+      "title": "C# 9.0 新特性预览 - 类型推导的 new",
+      "snippet": "前言\n随着\n.NET\n5\n发布日期的日益临近,其对应的\nC#\n新版本已确定为\nC#\n9.0,其中新增加的特性(或语法糖)也已基本锁定,本系列文章将向大家展示它们。\n目录\n[C#\n9.0\n新特性预览\n-",
+      "summary": "前言\n随着\n.NET\n5\n发布日期的日益临近,其对应的\nC#\n新版本已确定为\nC#\n9.0,其中新增加的特性(或语法糖)也已基本锁定,本系列文章将向大家展示它们。\n目录\n[C#\n9.0\n新特性预览\n-\n类型推导的\nnew]\n[C#\n9.0\n新特性预览\n-\n空参数校验]\n[C#\n9.0\n新特性预览\n-\nLambda\n中的弃元]\n[C#\n9.0\n新特性预览\n-\nRecord\n类型]\n[C#\n9.0\n新特性预览\n-\n模式匹配的改善]\n[C#\n9.0\n新特性预览\n-\n其他小的变化]\n具有类型推导的\nnew\n表达式\n(Target-typed\nnew\nexpressions)\n这是一个本应随着\nC#\n8.0\n发布的语言特性,但因种种原因在发布\nC#\n8.0\n的最后关头,它被移出了最终的发布版本,下面我们来认识认识它。\n大家都知道,C#\n在3.0中新增\nvar\n关键字来做隐式类型声明,把繁重的声明语法简化了。\nDictionary<string,\nList<int>>\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nvar\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nvar\n关键字的基本原理不再复述,简单说就是编译器可以根据等号后面的类型推导出\nvar\n的类型,那么是不是也可以反过来,我们先声明类型,接下来的\nnew\n关键字后面就不用写类型了呢?于是本文介绍的特性来了:\nDictionary<string,\nList<int>>\nfield\n=\nnew\nDictionary<string,\nList<int>>()\nDictionary<string,\nList<int>>\nfield\n=\nnew()\n从以上代码可以看出语法很简单,即省略了繁琐的可以推导出的类型。\n其语法\nSpec\n如下:\n'new'",
+      "date_published": "2026-10-23T16:47:42+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "snippet": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NE",
+      "summary": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NET\nMAUI、ASP.NET\nCore、Entity\nFramework\nCore、Windows\nForms、WPF\n和\nBlazor\n等多项核心组件的更新和改进。此外,该版本还修复了许多\nbug\n并提升了性能。\n在\n.NET\n8\n中,微软针对修剪和\nAOT\n优化了\nWeb\nAPI\n应用程序(使用\nwebapiaot\n模板)。在\n.NET\n9\n中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有\nASP.NET\nCore\n应用程序的\nDATAS\nGC。\n除了云原生,.NET\n9\n的另一个重点是让\n.NET\n开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在\n.NET\n9\n便捷地访问用于使用\nOpenAI\n和\nOSS\n模型的优秀库和文档。微软会继续在\nSemantic\nKernel、OpenAI\n和\nAzure\nSDK\n上开展合作,以确保\n.NET\n开发者在构建\nAI\n应用程序时获得优秀的开发体验。\n.NET\n9\nWindows最新版\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1.\nC#\n11\n语言新特性:\n支持\nUTF-8\n字符串字面量\n支持文件范围命名空间\n改进的泛型协变和逆变\n初始化成员的简化语法\n2.\nF#\n7\n语言新特性:\n支持\ndiscriminated\nunio",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 16,
+      "url": "https://www.cnblogs.com/GuZhenYin/p/archive/2017/03/09",
+      "title": "2017 年 3月 9 日 随笔档案 - GuZhenYin - 博客园",
+      "snippet": "摘要:\n前言\n微软昨天发布了新的VS\n2017\n..随之而来的还有很多很多东西...\n.NET新版本\nASP.NET新版本...等等..太多..实在没消化..\n分享一下其实2016年12月就已经公布了",
+      "summary": "摘要:\n前言\n微软昨天发布了新的VS\n2017\n..随之而来的还有很多很多东西...\n.NET新版本\nASP.NET新版本...等等..太多..实在没消化..\n分享一下其实2016年12月就已经公布了的C#7.0的新特性吧,虽然很早就出来了,但咱这IDE不支持啊..\n不过在昨天的VS2017中已经完美可以支\n阅读全文",
+      "date_published": "2017-03-09T15:47:00+08:00",
+      "site_name": "博客园"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.leavescn.com/Articles/Content/3459",
+      "title": ".NET9 C# 13 有哪些新特性?",
+      "snippet": "在 .NET 9 和 C# 13 中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。 以下是一些主要的新特性: 参数扩展支持:params 参数现在可以支持除数组外的集合类型,例如 List 、Span 和 IEnumerable ,甚至可以使用自定义的集合类型​。 方法组自然类型改进:C# 13 优化了编译器处理方法组的类型推断规则,减少了编译错误。这种改进能让代码更清晰,特别是在方法组使用 Func 或 Action 的场景中​。 ref 和 unsafe 在异步方法和迭代器中的支持:异步方法和迭代器现在可以声明 ref 类型的局部变量,以及允许 unsafe 上下文中的代码。这让开发者可以在更多地方使用 ref struct 类型的变量,提高了灵活性​。 性能增强:C# 13 对 System.Span 和 System.ReadOnlySpan 进行了优化,这些更高效的类型会减少内存分配,提升代码性能。许多 .NET 运行时方法都更新为支持 params Span 参数,使得方法在处理大规模数据时更加高效​。 服务器垃圾回收模式优化:新的服务器垃圾回收模式可以显著减少内存使用,尤其适用于高并发和云原生应用环境​。 云原生支持和 AI 集成:.NET 9 推出了 .NET Aspire 栈,这是一个为开发云原生服务优化的框架,支持分布式",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/u012573563/article/details/141439422",
+      "title": ".NET 9 技术革新,新特性概览_net9新特性-CSDN博客",
+      "snippet": "正文 .NET 9 新特性无疑为开发者提供了更多的工具和可能性。 从性能优化到跨平台支持,从语言特性的增强到对云原生和AI/ML的支持,这些新特性都体现了微软对开发者需求的深刻理解,它的几个改进如下: 1、性能优化 .NET 9 在性能方面进行了显著的优化。这包括改进的垃圾回收机制、更快的启动时间和更低的内存占用。这些改进对于需要处理大量数据和高并发请求的应用来说,无疑是一个巨大的福音。 2、跨平台支持增强 .NET 9 进一步扩展了其跨平台能力,支持更多的操作系统和设备。这意味着开发者可以更容易地构建和部署跨多个平台的应用,而无需担心兼容性问题。 3、C# 10 新特性 与.NET 9 一同发布的还有 C# 10,它带来了许多新的语言特性,如记录类型、只读引用和全局using声明等。这些新特性不仅提高了代码的可读性和可维护性,还简化了开发过程。 4、MAUI 集成 .NET 9 集成了.NET Multi-platform App UI (MAUI),这是一个跨平台的UI框架,允许开发者使用单一的代码库为不同的平台创建应用程序。MAUI 的集成使得.NET 9 在移动应用开发领域更具竞争力。 5、云原生支持 .NET 9 加强了对云原生应用的支持,包括容器化和微服务架构。这使得开发者可以更容易地构建和部署云原生应用,同时确保应用的可扩展性和弹性。 6、改进的AI和ML支持 .NE",
+      "summary": null,
+      "date": "2024-11-19",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/x1234w4321/article/details/140464688",
+      "title": "C# 13(.Net 9) 中的新特性",
+      "snippet": "C# 13 作为 .NET 9 的一部分,引入了一系列引人注目的新特性,这些特性旨在提高代码的清晰度、可维护性、灵活性以及开发人员的效率。以下是一些关键的新特性: 1. 扩展类型(Extension Types) 革命性更新 :C# 13 打破了以往扩展方法仅能通过静态类定义且只能扩展方法的限制,引入了全新的扩展类型特性。 功能增强 :允许开发者不仅扩展方法,还可以扩展实例成员、静态成员以及属性成员。 应用场景 :这对于封装好的第三方库或.NET框架中的类特别有用,因为这些类的源代码往往不可修改。通过扩展类型,开发者可以在不修改原始类代码的情况下,为其增加新的功能。 意义 :提高了代码的复用性、可维护性和可扩展性,降低了开发过程中的耦合度。 2. 参数修饰符的扩展 params 关键字的新用途 :在 C# 13 中,params 修饰符不再局限于数组类型,现在它可以与任何可识别的集合类型一起使用,包括 System.Span 、System.ReadOnlySpan 和实现 System.Collections.Generic.IEnumerable 的类型。 灵活性增强 :这一变化使得在使用需要接受可变数量参数的方法时,提供了更大的灵活性。 3. 新的锁定对象 System.Threading.Lock 类型 :.NET 9 运行时包括用于线程同步的新类型 System.Thre",
+      "summary": null,
+      "date": "2024-07-25",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "snippet": "目录 前言 新特性 Params 集合 锁对象 索引器改进 部分属性 方法组自然类型 ref 和 unsafe 在 async 方法和迭代器中的使用 总结 下载地址 最后 前言 微软即将在 2024年11月12日发布 .NET 9 的最终版本,而08月09日发布的.NET 9 Preview 7 是最终发布前的最后一个预览版。这个版本将与.NET Conf 2024一同亮相,并已与 Visual Studio 2022 17.12 预览版1一同发布,可以直接通过Visual Studio安装。同时Visual Studio Code 和 C# Dev Kit 扩展也支持.NET 9。 C# 13 作为 .NET 9 的一部分,将带来一系列新特性,提升开发灵活性和性能,让编程体验更加流畅。 尽管C# 13 尚未正式发布,但我们可以在 .NET 9 Preview 7 中尝试这些新特性,需要下载最新的 Visual Studio 2022 17.11 预览版。 注意: 目前 C# 13 尚未正式发布,因此功能细节可能会有所调整。 新特性 1、params 集合增强,以提高灵活性 在 C# 13 中,params关键字的使用已经扩展到不仅仅是数组,还可以应用于任何可识别的集合类型,包括System.Span 、System.ReadOnlySpan 和实现了System.Collecti",
+      "summary": null,
+      "date": "2024-08-20",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://www.leavescn.com/Articles/Content/3468",
+      "title": ".NET9 F#有什么新特性?",
+      "snippet": "F# 9 的新特性简介 F# 9 是 .NET 9 的一部分,带来了多项增强功能,旨在提升开发效率和语言特性的一致性。这些改进不仅为现有的 F# 开发者提供了更强大的工具,也使新手更容易上手。以下是主要特性概览: 1. 改进的类型系统 Nullable 引用类型:F# 9 引入了对 .NET 的可空引用类型(Nullable Reference Types, NRT)的支持。开发者可以更明确地定义哪些引用类型可以为 null,从而减少运行时异常的风险。 支持新的 .NET 数字类型:F# 9 增加了对诸如 Int128 和 UInt128 等新数据类型的支持,增强了高精度计算的能力。 2. 性能优化 编译器性能进一步提升,特别是在大规模项目中的类型推断速度得到了显著优化。 增强了对并发编程的支持,例如任务和异步操作的优化。 3. 增强的工具集成 对 Visual Studio 和 JetBrains Rider 的支持进一步完善,提供了更好的代码补全和调试体验。 对于 VS Code 用户,Ionide 扩展新增了更丰富的语法提示和调试工具。 4. 简化语言特性 更易读的模式匹配:F# 9 优化了模式匹配语法,使代码更加简洁明了。 新的操作符和关键字,减少了常见编码场景中的冗余代码。 5. 生态系统支持 许多流行的 F# 框架,如 Giraffe 和 Falco,已经更新以充分利用",
+      "summary": null,
+      "date": "2024-11-18",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 6,
+      "url": "https://docs.microsoft.com/en-us/dotnet/core/whats-new/",
+      "title": "What's new in .NET 9 Microsoft Learn",
+      "snippet": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Print Article 15 contributors Feedback Learn about the new features in .NET 9 and find links to further",
+      "summary": null,
+      "date": "2024-11-16",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.doc88.com/p-4909156925795.html",
+      "title": "C#3.0新特性 - 道客巴巴",
+      "snippet": "下载积分: 50 内容提示: C# 3.0 新增功能介绍(上) c# 2010-09-12 23:59:35 阅读 3 评论0 字号:大中小 订阅 //C# 3.0 新增功能介绍(上) msdn 教程~~ using System using System using System using System namespace ConsoleApplication1",
+      "summary": null,
+      "date": "2019-04-12",
+      "site": "doc88.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.shaoqun.com/a/2594379.html",
+      "title": "C# 13 中的新增功能-CSDN博客",
+      "snippet": "文章浏览阅读906次,点赞18次,收藏9次。C# 13 包括以下新增功能 新的转义序列 - \\e , 方法组自然类型改进, 对象初始值设定项中的隐式索引器访问。总体来说改动不大,修修补补。 C# 12 中的新增功能 C# 11 中的新增功能 C# 10 中的新增功能 C# 9.0 中的新增功能 C# 8.0 中的新增功能 C#7.0中有哪些新特性? C#6.0中10大新特性的应用和总结 C# 5.0五大新特性 将C#语言版本升级为预览版 C# 13 包括一些新增功能。 可以使用最新的 Visual Studio 2022 版本或 .NET 9 预览版 SDK 尝试这些功能。若想在.NET项目中尝试使用C#的最新预览版特性,可以按照以下步骤来升级你的项目语言版本 .打开项目文件: 找到并打开您的 .csproj 项目文件。 定位到 标签: 在项目文件中,找到 这一标签。它包含了项目的多项配置设置。 设置 : 在 标签内,找到或添加 这一行。将其值设置为 preview ,意味着你希望使用C#的最新预览版特性。 preview 原标题:C# 13 中的新增功能-CSDN博客 关键词:C#,13,中的新增功能",
+      "summary": null,
+      "date": "2024-12-03",
+      "site": "shaoqun.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://juejin.cn/post/7662133409786970164",
+      "title": "C# 13 (.NET 9) 中的新特性 - 半自动属性C# 13 即 .NET 9 按照计划会在2024年11月发布 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cnblogs.com/AiLun/p/18701800",
+      "title": "C# 9.0 新加特性 - 淡若轻风 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xin3721.com/PythonSample/python20206.html",
+      "title": "C# 9.0 新特性预览 - 类型推导的 new",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.toutiao.com/article/7607460108460720686/",
+      "title": ".NET 9 Preview 5发布!C#三大黑科技,启动速度暴涨30% - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.xin3721.com/ArticlecSharp/c23485.html",
+      "title": "C# 9.0 新特性预览 - 类型推导的 new",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.cnblogs.com/GuZhenYin/p/archive/2017/03/09",
+      "title": "2017 年 3月 9 日 随笔档案 - GuZhenYin - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "984a0413873aa9bfe04276a7d37b2c5fa9cda2235da6382b6c736887e62caddb",
+    "candidates": "707c970f1a49bd58f6f56722a0db7f09a6b11a6c5eadc3dc1f005b7528932fbb",
+    "file": "2b74199f5adc0cc3c56ca203c07e3e1d706c4af8d6b37a2034d39175e33b2d76"
+  }
+}

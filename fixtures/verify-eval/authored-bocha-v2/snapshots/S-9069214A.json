@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-9069214A",
+  "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q1",
+  "provider": "bocha",
+  "query": "NIST SI prefixes ronna quetta ronto quecto 2022 24 prefixes",
+  "clean_query": "NIST SI prefixes ronna quetta ronto quecto 2022 24 prefixes",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:42Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://rdnsdb.com/91.134.250.0/24",
+      "title": "91.134.250.0/24rDNS查询 91.134.250.*ip段rDNS大全 查rDNS",
+      "snippet": "91.134.250.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 91.134.250.16 ip1.invenzia.es. 2022-09-22 2023-01-12 2 91.",
+      "summary": "91.134.250.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 91.134.250.16 ip1.invenzia.es. 2022-09-22 2023-01-12 2 91.134.250.17 ip2.invenzia.es. 2022-09-22 2023-01-12 3 91.134.250.18 ip3.invenzia.es. 2022-09-22 2023-01-12 4 91.134.250.19 ip4.invenzia.es. 2022-09-22 2023-01-12 5 91.134.250.20 ip5.invenzia.es. 2022-09-22 2023-01-12 6 91.134.250.21 ip6.invenzia.es. 2022-09-22 2023-01-12 7 91.134.250.22 ip7.invenzia.es. 2022-09-22 2023-01-12 8 91.134.250.23 ip8.invenzia.es. 2022-09-22 2023-01-12 9 91.134.250.24 a24.e.place-des-experts.com. 2022-09-22 2023-01-12 10 91.134.250.25 a25.e.place-des-experts.com. 2022-09-22 2023-01-12 11 91.134.250.26 a26.e.place-des-experts.com. 2022-09-22 2023-01-12 12 91.134.250.27 a27.e.place-des-experts.com. 2022-09-22 2023-01-12 13 91.134.250.28 a28.e.place-des-experts.com. 202",
+      "date_published": "2023-02-06T22:27:19+08:00",
+      "site_name": "IP反向解析查询工具_rDNS_ptr查询数据_站长工具"
+    },
+    {
+      "index": 2,
+      "url": "https://rdnsdb.com/82.114.111.0/24",
+      "title": "82.114.111.0/24rDNS查询 82.114.111.*ip段rDNS大全 查rDNS",
+      "snippet": "82.114.111.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 82.114.111.1 1.111.114.82.enforta.com. 2022-09-14 2024-02-",
+      "summary": "82.114.111.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 82.114.111.1 1.111.114.82.enforta.com. 2022-09-14 2024-02-08 2 82.114.111.2 2.111.114.82.enforta.com. 2022-09-14 2024-02-08 3 82.114.111.3 3.111.114.82.enforta.com. 2022-09-14 2024-02-08 4 82.114.111.4 4.111.114.82.enforta.com. 2022-09-14 2024-02-08 5 82.114.111.5 5.111.114.82.enforta.com. 2022-09-14 2024-02-08 6 82.114.111.6 6.111.114.82.enforta.com. 2022-09-14 2024-02-08 7 82.114.111.7 7.111.114.82.enforta.com. 2022-09-14 2024-02-08 8 82.114.111.8 8.111.114.82.enforta.com. 2022-09-14 2024-02-08 9 82.114.111.9 9.111.114.82.enforta.com. 2022-09-14 2024-02-08 10 82.114.111.10 10.111.114.82.enforta.com. 2022-09-14 2024-02-08 11 82.114.111.11 11.111.114.82.enforta.com. 2022-09-14 2024-02-08 12 82.114.111.12 12.111.114.82.enforta.com. 2022-09-14 2024-0",
+      "date_published": "2023-02-06T22:27:19+08:00",
+      "site_name": "IP反向解析查询工具_rDNS_ptr查询数据_站长工具"
+    },
+    {
+      "index": 3,
+      "url": "http://www.bjjyfzh.cn/info.aspx?id=7263&url=/page1.aspx?id=71|p=|s=Title|n=",
+      "title": "::ѧԺѧ::",
+      "snippet": "2021-2022ѧڶѧڿκα һ һ 1 һ 2 һ 3 һ 4 ѡ޿γ 8 N+ȷ ѡ +ҵ N+ ȷ ѡ +ҵ 9 ѡ +ҵ N+ ȷ ѡ +ҵ N+ ȷ ܶ һ 1234 8 1ʫ 2 дй ",
+      "summary": "2021-2022ѧڶѧڿκα һ һ 1 һ 2 һ 3 һ 4 ѡ޿γ 8 N+ȷ ѡ +ҵ N+ ȷ ѡ +ҵ 9 ѡ +ҵ N+ ȷ ѡ +ҵ N+ ȷ ܶ һ 1234 8 1ʫ 2 дй 鷨 3 ƷйĻ 4 3d5“”ѧѧ 6 е 7 ѧ 8 й 9 ؼʦУ԰ 10 ҳ 9 һ 12 һ 34 ѡ޿γ 8 ѧ ͬѧϸѡ޿ +ҵ ѧ ͬѧϸѡ޿ +ҵ 9 ѧ ͬѧϸѡ޿ +ҵ ѧ ͬѧϸѡ޿ +ҵ һ 12 8 Ӣ ͬѧϸѡ޿ +ҵ Ӣ ͬѧϸѡ޿ +ҵ 9 Ӣ ͬѧϸѡ޿ +ҵ Ӣ ͬѧϸѡ޿ +ҵ һ 1234 8 ƹ 9 Ͷγ̣༶ɨ +߽־Ը һ 12 34 ѡ޿γ 8 ѧ ͬѧϸѡ޿ +ҵ ѧ ͬѧϸѡ޿ +ҵ 9 ѧ ͬѧϸѡ޿ +ҵ ѧ ͬѧϸѡ޿ +ҵ ܶ 1234 8 1ʫ 2дй֡鷨3ƷйĻ 43d5“”ѧѧ 6е 7ѧ 8й 9ؼʦУ԰ 10 ҳ 9 1 2 3 4 ѡ޿γ 8 ѧ N+ȷ ѧ ѡ +ҵ 9 ѧ ѧ ѧ ѧ 1 2 3 4 8 ѧ ѡ +ҵ ѡ +ҵ ѧ 9 ѡ +ҵ ѧ N+ȷ N+ȷ 1 2 3 4 8 N+ ȷ ѧ ѧ ѧ 9 Ͷγ̣༶ɨ +߽־Ը ѧԺѧ ѧУܻ010-82211201 վܷ: 931326 ˴ | ߷ 5573 | ǰ 14 ѧԺѧ Ȩ | վ֧IPv6 | ֧֣ ǻ۴ | 1⁄4",
+      "date_published": "2022-04-21T11:28:00+08:00",
+      "site_name": "www.bjjyfzh.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zxxk.com/soft/39863638.html",
+      "title": "专题2.2 冠词(重温高考+考点精析+易错点聚焦+考点集训)-2024高考英语一轮复习【语法精准突破】课件(知识梳理+考点精练)-学科网",
+      "snippet": "资源信息学段高中学科英语教材版本-年级高三章节-类型课件知识点冠词使用场景高考复习-一轮复习学年2023-2024地区(省份)全国地区(市)-地区(区县)-文件格式PPTX文件大小268\nKB发布时间",
+      "summary": "资源信息学段高中学科英语教材版本-年级高三章节-类型课件知识点冠词使用场景高考复习-一轮复习学年2023-2024地区(省份)全国地区(市)-地区(区县)-文件格式PPTX文件大小268\nKB发布时间2023-07-06更新时间2023-08-09作者一抺新绿品牌系列-审核时间2023-07-06下载链接https://www.zxxk.com/soft/39863638.html价格3储值(1储值=1元)来源学科网内容正文:第二讲\n不可忽视的小词:代词、冠词、介词和数词\n专题2.2\n冠\n词\n重温真题\n考向\n1表特指的定冠词和表泛指的不定冠词\n单句语法填空\n1.\n(2023·全国II卷)\nNot\nthe\npandas,\neven\nthough\n____\nlanguage\nused\nfor\nthe\nmedical\ntraining\ninstructions\nis\nactually\nEnglish.\n解析:考查定冠词。句意:不管是熊猫,即使医疗培训说明书上使用的语言实际上是英语。这里特指在医疗培训说明书上使用的语言。故用the。\n2.\n(2022·全国II卷)\n______\nBrown\nfamily\nlive\nin\nan\napartment\nbuilding\noutside\nToronto.\n解析:考查定冠词。此处表示特指布朗一家人,常用the+姓氏,此处位于句首,首字母应该大写。故用The。\nThe\nthe\n3.\n(2021·全国I卷)\nWhile\nyou’re\nin\nChina,\nMount\nHuangshan\nis\n____\nmust\nto\nvisit!\n解析:考查不定冠词。句意:当你在中国游玩的时候,一定要去Mount\nHuangshan!a\nmust指“一件必须要做的事”。故用a。\n4.\n(2021·全国II卷)\nA\ncompany\nrepresentative\nwr",
+      "date_published": "2023-07-06T00:00:00+08:00",
+      "site_name": "学科网"
+    },
+    {
+      "index": 5,
+      "url": "https://cnti.shisu.edu.cn/61/7b/c13645a156027/page.htm",
+      "title": "2022年全国高等院校翻译专业师资培训拟定授课专家名单",
+      "snippet": "2022年全国高等院校翻译专业师资培训拟定授课专家名单\n发布者:韩纲治发布时间:2022-05-08浏览次数:55",
+      "summary": "2022年全国高等院校翻译专业师资培训拟定授课专家名单\n发布者:韩纲治发布时间:2022-05-08浏览次数:55",
+      "date_published": "2022-05-08T00:00:00+08:00",
+      "site_name": "cnti.shisu.edu.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://ss.bjmu.edu.cn/Html/News/Articles/5559.html",
+      "title": "西文现刊2024( 过刊请进入北京大学医学图书馆馆藏查询系统查询 ) 图书馆 -北京大学口腔医院",
+      "snippet": "序号刊名网址影响因子(2022)Q分区纸质刊\n1\nChinese\nJournal\nof\nDental\nResearchhttp://www.cjdrcsa.com/index.html0.92Inte",
+      "summary": "序号刊名网址影响因子(2022)Q分区纸质刊\n1\nChinese\nJournal\nof\nDental\nResearchhttp://www.cjdrcsa.com/index.html0.92International\nJournal\nof\nComputerized\nDentistry\nhttps://web.p.ebscohost.com/ehost/search/advanced?vid=2&sid=a587685e-ed22-4115-baef-86e84bf2d046%40redis1.7Q4电子刊1American\nJournal\nof\nOrthodontics\nand\nDentofacial\nOrthopedicshttp://www.sciencedirect.com/journal/american-journal-of-orthodontics-and-dentofacial-orthopedics\n3.0\nQ22Archives\nof\nOral\nBiologyhttp://www.sciencedirect.com/journal/archives-of-oral-biology\n3.0\nQ23Australian\nDental\nJournalhttps://onlinelibrary.wiley.com/loi/183478192.1\nQ34British\nDental\nJournalhttp://www.nature.com/bdj/\n2.6\nQ35Cancerhttps://acsjournals.onlinelibrary.wiley.com/loi/109701426.2\nQ16Caries\nResearchhttp://www.karger.com/Journal/Home/224219\n4.2\nQ17Chinese\nJournal\nof\nD",
+      "date_published": "2023-07-29T00:00:00+08:00",
+      "site_name": "北京大学口腔医学院"
+    },
+    {
+      "index": 7,
+      "url": "https://file.ankichinas.cn/card/611a8be7ad3b6CpH",
+      "title": "52mti(翻译+百科)热词连载汇总(2024+2023+2022)Anki中文资源网",
+      "snippet": "52mti(翻译+百科)热词连载汇总(2024+2023+2022)\n热词\n翻硕热词\n52mti\n考研\n/\n翻硕\n52mti热词连载-1007.apkg\n382.0KB\n|\n认真学翻译的小叶同学\n更新",
+      "summary": "52mti(翻译+百科)热词连载汇总(2024+2023+2022)\n热词\n翻硕热词\n52mti\n考研\n/\n翻硕\n52mti热词连载-1007.apkg\n382.0KB\n|\n认真学翻译的小叶同学\n更新日期:2023-10-08\n01:51:54\n作者已提供售后联系方式,购买后可见。温馨提示:平台所有资源均用用户上传,请自行甄别资源质量,谨防上当受骗。\n52mti公众号进行的热词连载,有百科和翻译两部分,全年更新完毕拼团加群813062643,配套整理的热词文档,群文件里领取哦宝贝们别有所误解,这个卡组是翻译硕士考研网(52mti)公众号上进行的两项热词连载整理收集。与名词解释词条狂背那本书不一样哒,不包含那个滴。热词连载介绍近三年连载的热词全收录,看目录词条翻译仍然应用自动朗读双面模板,具体可见黄皮书的朗读效果。卡牌展示目录展示整理的配套热词文档购买后,加群868799472,添加群主凭购买截图免费获取\n版权声明:【资源网】平台全部资源均由用户制作发布,平台无在线支付业务,无任何盈利行为,用户上传时已签《版权责任承诺书》自行承担版权责任,若此资源侵犯了知识产权且您是版权方请发送反馈信件至ankichinas@163.com联系平台,感谢理解!",
+      "date_published": "2023-10-08T01:51:54+08:00",
+      "site_name": "AnkiWeb"
+    },
+    {
+      "index": 8,
+      "url": "http://cnti.shisu.edu.cn/af/5a/c13641a175962/page.htm",
+      "title": "2023年翻译硕士专业学位授权点专项核验指标体系",
+      "snippet": "2023年翻译硕士专业学位授权点专项核验指标体系\n发布者:韩纲治发布时间:2023-10-25浏览次数:2944",
+      "summary": "2023年翻译硕士专业学位授权点专项核验指标体系\n发布者:韩纲治发布时间:2023-10-25浏览次数:2944",
+      "date_published": "2023-10-25T00:00:00+08:00",
+      "site_name": "cnti.shisu.edu.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://ss.bjmu.edu.cn/Html/News/Articles/6053.html",
+      "title": "西文现刊2025( 过刊请进入北京大学医学图书馆馆藏查询系统查询 ) 图书馆 -北京大学口腔医院",
+      "snippet": "序号刊名网址影响因子(2024)Q分区纸质刊\n1Chinese\nJournal\nof\nDental\nResearchhttp://www.cjdrcsa.com/index.html0.9Q4电子刊1",
+      "summary": "序号刊名网址影响因子(2024)Q分区纸质刊\n1Chinese\nJournal\nof\nDental\nResearchhttp://www.cjdrcsa.com/index.html0.9Q4电子刊1American\nJournal\nof\nOrthodontics\nand\nDentofacial\nOrthopedicsAJODO\n|\nAmerican\nJournal\nof\nOrthodontics\nand\nDentofacial\nOrthopedics\n|\nAll\nJournal\nIssues\n|\nScienceDirect.com\nby\nElsevier3.0Q12Archives\nof\nOral\nBiologyArchives\nof\nOral\nBiology\n|\nAll\nJournal\nIssues\n|\nScienceDirect.com\nby\nElsevier2.1Q23Australian\nDental\nJournalhttps://onlinelibrary.wiley.com/loi/183478192.4Q24British\nDental\nJournalhttp://www.nature.com/bdj/\n2.3Q25Cancerhttps://acsjournals.onlinelibrary.wiley.com/loi/109701425.1Q16Caries\nResearchhttp://www.karger.com/Journal/Home/224219\n2.6Q27Chinese\nJournal\nof\nDental\nResearchhttp://www.cjdrcsa.com/index.html0.9Q48Clinical\nImplant\nDentistry\nand\nRelated\nResearchClinical\nImplant\nDentistr",
+      "date_published": "2023-07-29T00:00:00+08:00",
+      "site_name": "北京大学口腔医学院"
+    },
+    {
+      "index": 10,
+      "url": "https://www.kyzs.com/article/21432.html",
+      "title": "2024级考研英语翻译每日一句!点击查看_考研招生网",
+      "snippet": "2024级考研英语翻译每日一句!考研英语翻译练习是一个长期的过程,需要每日、每周、每月的积累,为了方便大家复习备考,考研招生网做了相关练习题准备,希望对大家考研上岸有帮助。\n一、考研英语翻译练习题\nI",
+      "summary": "2024级考研英语翻译每日一句!考研英语翻译练习是一个长期的过程,需要每日、每周、每月的积累,为了方便大家复习备考,考研招生网做了相关练习题准备,希望对大家考研上岸有帮助。\n一、考研英语翻译练习题\nIt\ngives\na\nbasis\nto\nall\norganisations\nwhich\nseek\nto\npromote\nthe\nlearning\nand\nuse\nof\nEnglish,a\nbasis\nfor\nplanning\nto\nmeet\nthe\npossibilities\nof\nwhat\ncould\nbe\na\nvery\ndifferent\noperating\nenvironment.\n【翻译答案】\n它为旨在促进英语学习和使用的所有组织机构提供了一个基础,该基础用于规划应对由一种或许会很不一样的运作环境所带来的各种可能。\n二、考点分析\n同位语、定语从句、宾语从句。\n三、翻译难点\n1分析语境和句子结构可知,该句句首It指代的单数名词为上一句中的anticipation,即这种“预测”为以后的行动规划提供了基础。give\na\nbasis\nto可译为“为......提供了依据”或“为......奠定了基础”。\n2which\nseek\nto\npromote\nthe\nlearning\nand\nuse\nof\nEnglish为定语从句修饰organisations,比较短,翻译时可前置译为“旨在促进英语学习和使用的组织机构”。\n3for\nplanning\nto\nmeet\nthe\npossibilities为a\nbasis的后置定语,可以前置译为“一种......的基础”,但如果修饰成分太长的话,也可以译为一个句子,a\nbasis作主语,for表示目的,意为“用于”,即“该基础用于......”。meet意为“应对”,meet\nthe\npossibilities可译为“应对各种可能”。\n4o",
+      "date_published": "2023-04-11T00:00:00+08:00",
+      "site_name": "考研招生网"
+    },
+    {
+      "index": 11,
+      "url": "https://europepmc.org/article/PMC/PMC10018341",
+      "title": "Species-specific regulation of XIST by the JPX/FTX orthologs",
+      "snippet": "Species-specific regulation of XIST by the JPX/FTX orthologs\nRosspopoff Olga , Cazottes Emmanuel , H",
+      "summary": "Species-specific regulation of XIST by the JPX/FTX orthologs\nRosspopoff Olga , Cazottes Emmanuel , Huret Christophe , Loda Agnese , Collier Amanda J , Casanova Miguel , Rugg-Gunn Peter J , Heard Edith , Ouimette Jean-François , Rougeulle Claire\nORCIDs linked to this article\nRougeulle Claire | 0000-0003-3861-4940\nNucleic Acids Research, 21 Mar 2023, 51:5\nhttps://doi.org/10.1093/nar/gkad029\nPMID: 36727460 PMCID: PMC10018341\nINTRODUCTION\nRecent efforts in characterizing transcriptomes have revealed the abundance of long non-coding RNA (lncRNA) transcripts across tissues and species. The mechanistic dissection of lncRNA loci highlighted that their molecular function is not only mediated by the RNA molecule itself, but may also involve various entities such as the act of transcription or",
+      "date_published": "2023-03-21T00:00:00+08:00",
+      "site_name": "Europe PMC"
+    },
+    {
+      "index": 12,
+      "url": "https://file.ankichinas.cn/card/60a38d37b287cdJi",
+      "title": "2023热词乱序&正序速记版Anki中文资源网",
+      "snippet": "2023热词乱序&正序速记版\nMTI\nCATTI二级和三级\n翻硕\n考研\n/\n翻硕\n2023热词(速记版)-1106.apkg\n341.9KB\n|\n认真学翻译的小叶同学\n更新日期:2023-11-06\n",
+      "summary": "2023热词乱序&正序速记版\nMTI\nCATTI二级和三级\n翻硕\n考研\n/\n翻硕\n2023热词(速记版)-1106.apkg\n341.9KB\n|\n认真学翻译的小叶同学\n更新日期:2023-11-06\n01:06:28\n作者已提供售后联系方式,购买后可见。温馨提示:平台所有资源均用用户上传,请自行甄别资源质量,谨防上当受骗。\n《52MTI名词解释考点狂背》重点提炼+朗读+挖空三合一,钜惠来袭点此了解点击购买可以直接获取,在拼单时效之内集齐人数拼团价购买,2023年10月热词已更!(月份数字改了就是已更新!)包含:中国日报热词、卢敏热词、翻吧热词、52mti热词、蜜题热词(包含中国日报、北京周报及其他来源热词),超级全面,已做去重。每月配套的热词默写本文档,813062643\n群文件内获取。乱序速刷版卡包震撼上线,亲测,毫不夸张的说,提升五倍的刷卡效率,有了咱这个卡片,咱们可以把手里的默写本扔了,这个卡包可以替代默写本。特别说明:卡包特色:Tips:还可以设置手势操作,将词条标记颜色,例如:红色标志对应这一页有10个以上没记住,橙色6-10个,绿色3-5个,蓝色1-2个,没有标记就是完全掌握。根据标记主动练习。推荐学习方式:建议与解析版卡包搭配使用,解析版卡包用于学习理解,速记版用于大量记忆巩固。咱们可以将解析版的学习参数做一下调整,只学习新卡不安排复习,复习的工作都在速记版里面完成,根据需要看几遍可以自己调整\n适用:正在备考词条翻译看每月热词的宝贝们(目录设置与解析版完全一致),可用于学习之后的检测。如果您想短时间快速地攻克词条翻译,那这个卡包无疑是最适合您的。目录学习效果展示:\n版权声明:【资源网】平台全部资源均由用户制作发布,平台无在线支付业务,无任何盈利行为,用户上传时已签《版权责任承诺书》自行承担版权责任,若此资源侵犯了知识产权且您是版权方请发送反馈信件至an",
+      "date_published": "2023-11-06T01:06:28+08:00",
+      "site_name": "AnkiWeb"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kyzs.com/article/21858.html",
+      "title": "2024年翻译硕士考研词条热词一览!最新汇总_考研招生网",
+      "snippet": "2024年翻译硕士考研词条热词一览,包括数字货币、新能源汽车、个税起征点、中国跨境电商交易会、清明节、黄河保护法、遥感卫星、绿色建材等等热词,希望考生们记起来,备战考研,下面来看考研招生网的整理。\n2",
+      "summary": "2024年翻译硕士考研词条热词一览,包括数字货币、新能源汽车、个税起征点、中国跨境电商交易会、清明节、黄河保护法、遥感卫星、绿色建材等等热词,希望考生们记起来,备战考研,下面来看考研招生网的整理。\n2024年翻译硕士考研词条热词\n1.新能源汽车new\nenergy\nvehicles(NEVs)\n2.数字货币digital\ncurrency\n3.固定资产投资fixed-asset\ninvestment\n4.中国式现代化Chinese\npath\nto\nmodernization\n5.国家老年大学The\nSeniors\nUniversity\nof\nChina(SUC)\n6.中国空间站China\nSpace\nStation\n7.个税起征点individual\nincome\ntax\nthreshold\n8.中国跨境电商交易会China\nCross-Border\nE-Commerce\nTrade\nFair\n9.高质量发展high-quality\ndevelopment\n10.全国人民代表大会National\nPeople’s\nCongress(NPC)\n11.博鳌亚洲论坛Boao\nForum\nFor\nAsia(BFA)\n12.宪法宣誓pledge\nallegiance\nto\nConstitution\n13.黄河保护法law\non\nYellow\nRiver\nconservation\n14.清明节Qingming\nFestival/Tomb\nSweeping\nDay\n15.戍守边疆纪念章commemorative\nmedals\nfor\nguarding\nborder\nareas\n16.习**新时代中国特色社会主义思想Xi\nJinping\nThought\non\nSocialism\nwith\nChinese\nCharacteristics\nfor\na\nNew\nEra\n17.财政预算fisca",
+      "date_published": "2023-04-17T00:00:00+08:00",
+      "site_name": "考研招生网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.chinakaoyan.com/tiaoji/schooldetail/id/36527.shtml",
+      "title": "上海理工大学外语学院2022年全国硕士研究生招生调剂公告_上海理工大学考研调剂 - 中国考研网",
+      "snippet": "2025考研复试标准班\n2025考研复试特训班【1v1个性批改+模拟面试+听口纠音】\n上海理工大学外语学院2022年全国硕士研究生招生接收英语笔译专业的调剂。请有意调剂报考我院的考生在中国研究生招生信",
+      "summary": "2025考研复试标准班\n2025考研复试特训班【1v1个性批改+模拟面试+听口纠音】\n上海理工大学外语学院2022年全国硕士研究生招生接收英语笔译专业的调剂。请有意调剂报考我院的考生在中国研究生招生信息网调剂服务系统开通后,查看缺额信息并填报调剂志愿。网址如下:http://yz.chsi.com.cn\n一、调剂工作办法\n调剂基本条件和调剂工作流程,详见我校研究生招生网站发布的《2022年硕士研究生招生调剂工作办法》。网址如下:https://yz.usst.edu.cn/2022/0324/c3394a267337/page.htm\n二、调剂考生复试安排\n“2022年全国硕士研究生招生网上调剂意向采集系统”将于3月31日开通。请符合调剂条件且有调剂意向的考生,提前做好调剂准备。“2022年全国硕士研究生招生调剂服务系统”将于4月6日开通。\n后续安排请各位同学及时关注上海理工大学外语学院网站“研究生培养”栏目以及上海理工大学研究生院网站发布的相关通知。\n三、联系方式\n上海理工大学研究生招生网:https://yz.usst.edu.cn/\n上海理工大学外语学院网站:https://waiyu.usst.edu.cn/\n上海理工大学外语学院咨询邮箱:2923744147@qq.com\n上海理工大学外语学院\n2022年3月31日\n温馨提示:该信息自网络渠道整理,未一一甄别其有效真实性,若有意向,请查看院校或联系老师核实。若有不妥,请联系我们删除。删除请联系\ntiaoji@163.com\n考研调剂课程推荐\n>\n>",
+      "date_published": "2022-04-02T00:00:00+08:00",
+      "site_name": "考研信息网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.iso.org/fr/standard/87025.html",
+      "title": "ISO 26910-1:2023",
+      "snippet": "Numéro de référence ISO 26910-1:2023 © ISO 2026 Norme internationale ISO 26910-1:2023 Ressorts — Gre",
+      "summary": "Numéro de référence ISO 26910-1:2023 © ISO 2026 Norme internationale ISO 26910-1:2023 Ressorts — Grenaillage de précontrainte — Partie 1: Modes opératoires généraux Edition 22023-10 Prévisualiser cette norme sur notre Plateforme de consultation en ligne (OBP) ISO 26910-1:2023 87025 Publiée (Edition 2, 2023) ISO 26910-1:2023 ISO 26910-1:2023 87025 CHF 100 * Frais d'expédition non compris Convertir les francs suisses (CHF) dans une autre devise Prévisualiser ISO 26910-1:2023 Résumé Le présent document spécifie les exigences générales relatives au procédé de grenaillage de précontrainte appliqué aux ressorts afin d'améliorer leur résistance à la fatigue et à la fissuration par corrosion sous contrainte, principalement en créant des contraintes résiduelles de compression introduites dans leur",
+      "date_published": "2023-05-23T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 16,
+      "url": "https://www.iso.org/ru/standard/79083.html",
+      "title": "ISO 24635-1:2025",
+      "snippet": "International Standard ISO 24635-1:2025 Language resource management — Corpus annotation project man",
+      "summary": "International Standard ISO 24635-1:2025 Language resource management — Corpus annotation project management — Part 1: Core model Reference number ISO 24635-1:2025 Edition 12025-07 © ISO 2026 Вы можете ознакомиться с данным стандартом в нашей онлайн-библиотеке (OBP) ISO 24635-1:2025 79083 недоступно на русском языке Опубликовано (Версия 1, 2025) ISO 24635-1:2025 ISO 24635-1:2025 79083 CHF 135 * Pасходы на перевозку должны оплачиваться Пересчитать швейцарские франки (CHF) в ваша валюта Предпросмотр ISO 24635-1:2025 Тезис This document establishes a core model of project management for corpus annotation, to specify the work packages of project teams, required processes and deliverables. This document presents the necessary components for issues such as coordination, human training, reusabilit",
+      "date_published": "2022-08-10T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://rdnsdb.com/91.134.250.0/24",
+      "title": "91.134.250.0/24rDNS查询 91.134.250.*ip段rDNS大全 查rDNS",
+      "snippet": "91.134.250.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 91.134.250.16 ip1.invenzia.es. 2022-09-22 2023-01-12 2 91.134.250.17 ip2.invenzia.es. 2022-09-22 2023-01-12 3 91.134.250.18 ip3.invenzia.es. 2022-09-22 2023-01-12 4 91.134.250.19 ip4.invenzia.es. 2022-09-22 2023-01-12 5 91.134.250.20 ip5.invenzia.es. 2022-09-22 2023-01-12 6 91.134.250.21 ip6.invenzia.es. 2022-09-22 2023-01-12 7 91.134.250.22 ip7.invenzia.es. 2022-09-22 2023-01-12 8 91.134.250.23 ip8.invenzia.es. 2022-09-22 2023-01-12 9 91.134.250.24 a24.e.place-des-experts.com. 2022-09-22 2023-01-12 10 91.134.250.25 a25.e.place-des-experts.com. 2022-09",
+      "summary": null,
+      "date": "2023-02-06",
+      "site": "rdnsdb.com"
+    },
+    {
+      "index": 2,
+      "url": "https://rdnsdb.com/82.114.111.0/24",
+      "title": "82.114.111.0/24rDNS查询 82.114.111.*ip段rDNS大全 查rDNS",
+      "snippet": "82.114.111.* rDNS大全 序号 iP ptr 发现时间 更新时间 1 82.114.111.1 1.111.114.82.enforta.com. 2022-09-14 2024-02-08 2 82.114.111.2 2.111.114.82.enforta.com. 2022-09-14 2024-02-08 3 82.114.111.3 3.111.114.82.enforta.com. 2022-09-14 2024-02-08 4 82.114.111.4 4.111.114.82.enforta.com. 2022-09-14 2024-02-08 5 82.114.111.5 5.111.114.82.enforta.com. 2022-09-14 2024-02-08 6 82.114.111.6 6.111.114.82.enforta.com. 2022-09-14 2024-02-08 7 82.114.111.7 7.111.114.82.enforta.com. 2022-09-14 2024-02-08 8 82.114.111.8 8.111.114.82.enforta.com. 2022-09-14 2024-02-08 9 82.114.111.9 9.111.114.82.enforta.com. 2022-09-14 2024",
+      "summary": null,
+      "date": "2023-02-06",
+      "site": "rdnsdb.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zxxk.com/soft/39863638.html",
+      "title": "专题2.2 冠词(重温高考+考点精析+易错点聚焦+考点集训)-2024高考英语一轮复习【语法精准突破】课件(知识梳理+考点精练)-学科网",
+      "snippet": "资源信息学段高中学科英语教材版本-年级高三章节-类型课件知识点冠词使用场景高考复习-一轮复习学年2023-2024地区(省份)全国地区(市)-地区(区县)-文件格式PPTX文件大小268 KB发布时间2023-07-06更新时间2023-08-09作者一抺新绿品牌系列-审核时间2023-07-06下载链接https://www.zxxk.com/soft/39863638.html价格3储值(1储值=1元)来源学科网内容正文:第二讲 不可忽视的小词:代词、冠词、介词和数词 专题2.2 冠 词 重温真题 考向 1表特指的定冠词和表泛指的不定冠词 单句语法填空 1. (2023·全国II卷) Not the pandas, even though ____ language used for the medical training instructions is actually English. 解析:考查定冠词。句意:不管是熊猫,即使医疗培训说明书上使用的语言实际上是英语。这里特指在医疗培训说明书上使用的语言。故用the。 2. (2022·全国II卷) ______ Brown family live in an apartment building outside Toronto. 解析:考查定冠词。此处表示特指布朗一家人,常用the+姓氏,此处位于句首,首字母应该大写。故用",
+      "summary": null,
+      "date": "2023-07-06",
+      "site": "zxxk.com"
+    },
+    {
+      "index": 6,
+      "url": "https://ss.bjmu.edu.cn/Html/News/Articles/5559.html",
+      "title": "西文现刊2024( 过刊请进入北京大学医学图书馆馆藏查询系统查询 ) 图书馆 -北京大学口腔医院",
+      "snippet": "序号刊名网址影响因子(2022)Q分区纸质刊 1 Chinese Journal of Dental Researchhttp://www.cjdrcsa.com/index.html0.92International Journal of Computerized Dentistry https://web.p.ebscohost.com/ehost/search/advanced?vid=2&sid=a587685e-ed22-4115-baef-86e84bf2d046%40redis1.7Q4电子刊1American Journal of Orthodontics and Dentofacial Orthopedicshttp://www.sciencedirect.com/journal/american-journal-of-orthodontics-and-dentofacial-orthopedics 3.0 Q22Archives of Oral Biologyhttp://www.sciencedirect.com/journal/archives-of-oral-biology 3.0 Q23Australian Dental Journalhttps://onlinelibrary.wiley.com/loi/183478192.1 Q34British D",
+      "summary": null,
+      "date": "2023-07-29",
+      "site": "bjmu.edu.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://file.ankichinas.cn/card/611a8be7ad3b6CpH",
+      "title": "52mti(翻译+百科)热词连载汇总(2024+2023+2022)Anki中文资源网",
+      "snippet": "52mti(翻译+百科)热词连载汇总(2024+2023+2022) 热词 翻硕热词 52mti 考研 / 翻硕 52mti热词连载-1007.apkg 382.0KB | 认真学翻译的小叶同学 更新日期:2023-10-08 01:51:54 作者已提供售后联系方式,购买后可见。温馨提示:平台所有资源均用用户上传,请自行甄别资源质量,谨防上当受骗。 52mti公众号进行的热词连载,有百科和翻译两部分,全年更新完毕拼团加群813062643,配套整理的热词文档,群文件里领取哦宝贝们别有所误解,这个卡组是翻译硕士考研网(52mti)公众号上进行的两项热词连载整理收集。与名词解释词条狂背那本书不一样哒,不包含那个滴。热词连载介绍近三年连载的热词全收录,看目录词条翻译仍然应用自动朗读双面模板,具体可见黄皮书的朗读效果。卡牌展示目录展示整理的配套热词文档购买后,加群868799472,添加群主凭购买截图免费获取 版权声明:【资源网】平台全部资源均由用户制作发布,平台无在线支付业务,无任何盈利行为,用户上传时已签《版权责任承诺书》自行承担版权责任,若此资源侵犯了知识产权且您是版权方请发送反馈信件至ankichinas@163.com联系平台,感谢理解!",
+      "summary": null,
+      "date": "2023-10-08",
+      "site": "ankichinas.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://www.kyzs.com/article/21432.html",
+      "title": "2024级考研英语翻译每日一句!点击查看_考研招生网",
+      "snippet": "2024级考研英语翻译每日一句!考研英语翻译练习是一个长期的过程,需要每日、每周、每月的积累,为了方便大家复习备考,考研招生网做了相关练习题准备,希望对大家考研上岸有帮助。 一、考研英语翻译练习题 It gives a basis to all organisations which seek to promote the learning and use of English,a basis for planning to meet the possibilities of what could be a very different operating environment. 【翻译答案】 它为旨在促进英语学习和使用的所有组织机构提供了一个基础,该基础用于规划应对由一种或许会很不一样的运作环境所带来的各种可能。 二、考点分析 同位语、定语从句、宾语从句。 三、翻译难点 1分析语境和句子结构可知,该句句首It指代的单数名词为上一句中的anticipation,即这种“预测”为以后的行动规划提供了基础。give a basis to可译为“为......提供了依据”或“为......奠定了基础”。 2which seek to promote the learning and use of English为定语从句修饰organisations,比较短,翻译时可前置译为“旨在促进",
+      "summary": null,
+      "date": "2023-04-11",
+      "site": "kyzs.com"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kyzs.com/article/21858.html",
+      "title": "2024年翻译硕士考研词条热词一览!最新汇总_考研招生网",
+      "snippet": "2024年翻译硕士考研词条热词一览,包括数字货币、新能源汽车、个税起征点、中国跨境电商交易会、清明节、黄河保护法、遥感卫星、绿色建材等等热词,希望考生们记起来,备战考研,下面来看考研招生网的整理。 2024年翻译硕士考研词条热词 1.新能源汽车new energy vehicles(NEVs) 2.数字货币digital currency 3.固定资产投资fixed-asset investment 4.中国式现代化Chinese path to modernization 5.国家老年大学The Seniors University of China(SUC) 6.中国空间站China Space Station 7.个税起征点individual income tax threshold 8.中国跨境电商交易会China Cross-Border E-Commerce Trade Fair 9.高质量发展high-quality development 10.全国人民代表大会National People’s Congress(NPC) 11.博鳌亚洲论坛Boao Forum For Asia(BFA) 12.宪法宣誓pledge allegiance to Constitution 13.黄河保护法law on Yellow River conservation 14.清明节",
+      "summary": null,
+      "date": "2023-04-17",
+      "site": "kyzs.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.chinakaoyan.com/tiaoji/schooldetail/id/36527.shtml",
+      "title": "上海理工大学外语学院2022年全国硕士研究生招生调剂公告_上海理工大学考研调剂 - 中国考研网",
+      "snippet": "2025考研复试标准班 2025考研复试特训班【1v1个性批改+模拟面试+听口纠音】 上海理工大学外语学院2022年全国硕士研究生招生接收英语笔译专业的调剂。请有意调剂报考我院的考生在中国研究生招生信息网调剂服务系统开通后,查看缺额信息并填报调剂志愿。网址如下:http://yz.chsi.com.cn 一、调剂工作办法 调剂基本条件和调剂工作流程,详见我校研究生招生网站发布的《2022年硕士研究生招生调剂工作办法》。网址如下:https://yz.usst.edu.cn/2022/0324/c3394a267337/page.htm 二、调剂考生复试安排 “2022年全国硕士研究生招生网上调剂意向采集系统”将于3月31日开通。请符合调剂条件且有调剂意向的考生,提前做好调剂准备。“2022年全国硕士研究生招生调剂服务系统”将于4月6日开通。 后续安排请各位同学及时关注上海理工大学外语学院网站“研究生培养”栏目以及上海理工大学研究生院网站发布的相关通知。 三、联系方式 上海理工大学研究生招生网:https://yz.usst.edu.cn/ 上海理工大学外语学院网站:https://waiyu.usst.edu.cn/ 上海理工大学外语学院咨询邮箱:2923744147@qq.com 上海理工大学外语学院 2022年3月31日 温馨提示:该信息自网络渠道整理,未一一甄别其有效真实性,",
+      "summary": null,
+      "date": "2022-04-02",
+      "site": "chinakaoyan.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 3,
+      "url": "http://www.bjjyfzh.cn/info.aspx?id=7263&url=/page1.aspx?id=71|p=|s=Title|n=",
+      "title": "::ѧԺѧ::",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://cnti.shisu.edu.cn/61/7b/c13645a156027/page.htm",
+      "title": "2022年全国高等院校翻译专业师资培训拟定授课专家名单",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "http://cnti.shisu.edu.cn/af/5a/c13641a175962/page.htm",
+      "title": "2023年翻译硕士专业学位授权点专项核验指标体系",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://ss.bjmu.edu.cn/Html/News/Articles/6053.html",
+      "title": "西文现刊2025( 过刊请进入北京大学医学图书馆馆藏查询系统查询 ) 图书馆 -北京大学口腔医院",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://europepmc.org/article/PMC/PMC10018341",
+      "title": "Species-specific regulation of XIST by the JPX/FTX orthologs",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://file.ankichinas.cn/card/60a38d37b287cdJi",
+      "title": "2023热词乱序&正序速记版Anki中文资源网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.iso.org/fr/standard/87025.html",
+      "title": "ISO 26910-1:2023",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.iso.org/ru/standard/79083.html",
+      "title": "ISO 24635-1:2025",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3a2098d5afb7699c3db1b67615f3b95db2af3ed1b1f1c39194b22c448ce6a184",
+    "candidates": "ddc55a90cba1b58d86a99708851e825fac058ae9471c5017b828ffcbf40c3e6a",
+    "file": "31e148ff30392cc4ec19dbaa55753be9056950f033dee0149e5225b183d7f6ff"
+  }
+}

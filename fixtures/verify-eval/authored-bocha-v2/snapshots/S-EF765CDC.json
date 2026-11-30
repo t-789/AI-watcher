@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-EF765CDC",
+  "query_id": "b6-dev/Q-65",
+  "provider": "bocha",
+  "query": "iPhone 16 2556x1179 A18 4800万像素主摄",
+  "clean_query": "iPhone 16 2556x1179 A18 4800万像素主摄",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:17Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://wap.zol.com.cn/1951/1950439/pic_13726.html",
+      "title": "苹果(Apple)iPhone 16图片-ZOL中关村在线",
+      "snippet": "苹果iPhone\n16(128GB)\n4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片\n¥5298\n全部类型\n粉色",
+      "summary": "苹果iPhone\n16(128GB)\n4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片\n¥5298\n全部类型\n粉色",
+      "date_published": "2025-10-29T04:56:08+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.zol.com.cn/1951/1950439/pic_37358.html",
+      "title": "苹果(Apple)iPhone 16图片-ZOL中关村在线",
+      "snippet": "苹果iPhone\n16(128GB)\n4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片\n¥5298\n全部类型\n群青色",
+      "summary": "苹果iPhone\n16(128GB)\n4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片\n¥5298\n全部类型\n群青色",
+      "date_published": "2025-10-29T04:56:10+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 3,
+      "url": "https://www.laitimes.com/zh/article/779fj_7nlo3.html",
+      "title": "#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照 - 天天看点",
+      "snippet": "#iPhone16#\n采用\n4800\n万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照片拍摄,可以在\nApple\nVision\nPro\n上回放。\n相册支持智能消",
+      "summary": "#iPhone16#\n采用\n4800\n万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照片拍摄,可以在\nApple\nVision\nPro\n上回放。\n相册支持智能消除。#苹果发布会#\n#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照\n#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照\n#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照\n#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照",
+      "date_published": "2024-09-10T02:09:00+08:00",
+      "site_name": "www.laitimes.com"
+    },
+    {
+      "index": 4,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/1936067.html",
+      "title": "iPhone16_iPhone16参数配置_苹果16怎么样-太平洋产品报价",
+      "snippet": "苹果iPhone16搭载A18处理器,采用6.1英寸OLED屏幕,后置4800万像素+1200万像素双摄,前置1200万像素摄像头,新增拍摄按钮。 参考价 ¥5999 聚超值 重点参数 参数解读 屏幕",
+      "summary": "苹果iPhone16搭载A18处理器,采用6.1英寸OLED屏幕,后置4800万像素+1200万像素双摄,前置1200万像素摄像头,新增拍摄按钮。 参考价 ¥5999 聚超值 重点参数 参数解读 屏幕大小:6.1英寸 屏幕分辨率:2556×1179像素 像素密度:460ppi 充电:15W无线充电 操作系统:iOS,iOS18 CPU:苹果A18 机身容量:128GB,256GB,512GB",
+      "date_published": "2024-06-16T22:49:16+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 5,
+      "url": "https://m.suning.com/itemcanshu/0071593536/12436296082.html",
+      "title": "Apple iPhone 16 256G 深青色 移动联通电信 5G全网通手机 参数",
+      "snippet": "￥ \n创新的4800万像素镜头;全新登场的灵动岛;USB-C接口\n详细参数\n品牌  Apple \n型号  iPhone 16(A3288) \n上市时间(日)  2024-09-10 \n入网许可证号  ",
+      "summary": "￥ \n创新的4800万像素镜头;全新登场的灵动岛;USB-C接口\n详细参数\n品牌  Apple \n型号  iPhone 16(A3288) \n上市时间(日)  2024-09-10 \n入网许可证号  00-8573-242753 \n整机质保年限  1年 \n机身内存  128GB \n运行内存  8GB \n屏幕尺寸  6.1英寸 \n屏幕分辨率  以官网信息为准 \n屏幕类型  直面屏 \n屏幕前摄组合  其他 \n屏刷新率  以官方信息为准 \n摄像头类型  以官网信息为准 \n前摄像头  1200万像素 \n后摄像头  4800万像素 \n颜色  青色 \n机身长度  147.6毫米 \n机身宽度  71.6毫米 \n机身厚度  7.8毫米 \n机身材质  其它 \n手机操作系统  IOS \nCPU品牌  Apple \nCPU型号  A18 \nCPU核数  六核 \n5G网络制式  全网通5G \n4G网络制式  全网通 \n快充瓦数  以官网信息为准 \n耳机接口  以官网信息为准 \n选购热点  超长续航,超薄机身,拍照手机,游戏手机 \nCCC认证编号  2024011606679826",
+      "date_published": "2024-09-10T08:00:00+08:00",
+      "site_name": "苏宁易购"
+    },
+    {
+      "index": 6,
+      "url": "http://g.pconline.com.cn/product/mobile/apple/1936067.html",
+      "title": "苹果iPhone 16",
+      "snippet": "别名:苹果16; 全称:苹果 iPhone 16 \n苹果iPhone16搭载A18处理器,采用6.1英寸OLED屏幕,后置4800万像素+1200万像素双摄,前置1200万像素摄像头,新增拍摄按钮。 ",
+      "summary": "别名:苹果16; 全称:苹果 iPhone 16 \n苹果iPhone16搭载A18处理器,采用6.1英寸OLED屏幕,后置4800万像素+1200万像素双摄,前置1200万像素摄像头,新增拍摄按钮。 \n效果图1 效果图2 效果图3 效果图4\n参考报价: ￥ 5999\n版本选择: 128GB 256GB 512GB\n在售电商: ￥5999\n基础参数: 操作系统:iOS,iOS18 CPU:苹果A18 充电:15W无线充电 后置摄像头:4800万像素,主摄,F1.6 前置摄像头:1200万像素,F1.9 更多参数>>\n苹果iPhone16发布会定档9月10日,新品亮点提前汇总 2024-08-27\n苹果iPhone15系列发布倒计时,你的钱包准备好了吗? 2023-09-08\n 重点参数 \n参数解读\n 屏幕大小:  6.1英寸  屏幕分辨率: 2556×1179像素 \n 像素密度: 460ppi \n 充电: 15W无线充电 \n 操作系统:  iOS ,iOS18   CPU: 苹果A18 \n 机身容量:  128GB , 256GB , 512GB\n 后置摄像头:  4800万像素 ,主摄,F1.6   前置摄像头:  1200万像素 ,F1.9 \n 查看详细参数>> \n 这款苹果iPhone 16不管是从售价还是功能方面都可谓是神器一个。苹果(Apple)的精心打造为我们带来这款优质的手机,功能齐全且长效,使用贴心且放心。苹果(Apple)手机,你值得拥有。 \n产品搭配 \n9\n2023-08-02 13\n离完美更近一步!iPhone 15 Pro/Max边框更窄,更易维修  据彭博社记者Mark Gurman报道,继iPhone 14和iPhone 14 Plus之后,即将推出的iPhone 15 Pro和iPhone 15 Pro Max将重新设计机身,使设备 ......",
+      "date_published": "2025-03-21T08:00:00+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 7,
+      "url": "https://detail.zol.com.cn/cell_phone/index1950439.shtml",
+      "title": "苹果iPhone 16报价_苹果iPhone 16参数_图片_口碑-ZOL中关村在线",
+      "snippet": "25\n苹果iPhone\n16(128GB)别名:iPhone\n16,苹果164800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片",
+      "summary": "25\n苹果iPhone\n16(128GB)别名:iPhone\n16,苹果164800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片",
+      "date_published": "2024-09-29T00:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+      "title": "Apple iPhone 16 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\niPhone\n16SpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGHz\nApp",
+      "summary": "Apple\niPhone\n16SpecificationsProcessorApple\nA18\n6c/6t,\n2\nx\n4.0\nGHz\nApple\nA18\nP-Core,\n4\nx\n2.4\nGHz\nApple\nA18\nE-CoreDisplay6.10\ninch\n19.5:9,\n2556\nx\n1179\npixel\n460\nPPI,\ncapacitive\ntouchscreen,\nSuper\nRetina\nXDR\nOLED,\n1600/2000\nnits\nmax.\nbrightness\n(HDR/outdoor),\n1\nnit\nmin.\nbrightness,\nglossy:\nyes,\nHDR,\n60\nHzStorageApple\n512GB\nNVMe,\n512\nGB\n,\n496\nGB\nfreeConnections1\nUSB\n2.0,\nUSB-C\nPower\nDelivery\n(PD),\nAudio\nConnections:\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometerNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.3,\n2G\n(850/900/1800/1900\nMHz),\n3G\n(850/900/1700/1900/2100\nMHz),\n4G\n(Band\n1/2/3/4/5/7/8/12/13/17/18/19/20/25/26/28/30/32/34/38/39/40/41/42/48/53/66),\n5G\n(Band\n1/2/3/",
+      "date_published": "2024-09-20T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/777212547_121964445",
+      "title": "IPhone 16最新爆料!!_苹果_性能_科技",
+      "snippet": "屏幕采用了6.7英寸的超视网膜XDR显示屏,分辨率高达2778x1284像素,色彩饱满,细节清晰可见。  在性能方面,苹果16搭载了最新一代的A18仿生芯片,拥有6核心CPU和5核心GPU,性能强劲",
+      "summary": "屏幕采用了6.7英寸的超视网膜XDR显示屏,分辨率高达2778x1284像素,色彩饱满,细节清晰可见。  在性能方面,苹果16搭载了最新一代的A18仿生芯片,拥有6核心CPU和5核心GPU,性能强劲,无论是玩游戏、看视频还是处理工作,都能轻松应对。而且,它还配备了6GB的运行内存和128GB/256GB/512GB的存储空间,满足你的各种需求。  拍照方面,苹果16采用了三摄像头系统,主摄像头为1200万像素,支持光学防抖和4K视频录制,让你轻松捕捉生活中的美好瞬间。超广角镜头和长焦镜头则为你带来更多创意和可能性。  电池续航方面,苹果16内置了一块3240mAh的大容量电池,支持20W有线快充和15W无线快充,让你的手机始终保持充沛的电量。  最后,苹果16还支持5G网络、Face ID面部识别、IP68级防水防尘等实用功能,让你在享受科技带来的便利的同时,也能保证手机的安全和耐用。",
+      "date_published": "2024-05-08T15:14:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 10,
+      "url": "https://dealer.pconline.com.cn/p2/sid20937_displist_i14667_i218651.html",
+      "title": "4800万像素 6.1-6.5英寸手机大全_太平洋电脑网IT商城",
+      "snippet": "加入对比 苹果 iPhone 16 操作系统: iOS,iOS18 CPU: 苹果A18 充电: 15W无线充电 后置摄像头: 4800万像素,主摄,F1.6 前置摄像头: 1200万像素,F1.9 ",
+      "summary": "加入对比 苹果 iPhone 16 操作系统: iOS,iOS18 CPU: 苹果A18 充电: 15W无线充电 后置摄像头: 4800万像素,主摄,F1.6 前置摄像头: 1200万像素,F1.9 更多参数>> 全国联保: ¥5999 (共1 位商家报价 ) 加入对比 苹果 iPhone 15 Pro 操作系统: iOS,iOS17 CPU: 苹果A17 Pro 运行内存: 8GB 后置摄像头: 4800万像素,主摄,F1.78 前置摄像头: 1200万像素 更多参数>> 全国联保: ¥7399 (共1 位商家报价 ) 加入对比 苹果 iPhone 15 操作系统: iOS,iOS17 CPU: 苹果A16 运行内存: 6GB 后置摄像头: 4800万像素,主摄,F1.6 前置摄像头: 1200万像素,F1.9 更多参数>> 全国联保: ¥5399 (共1 位商家报价 )",
+      "date_published": "2025-01-29T07:50:10+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 11,
+      "url": "https://m.gsmarena.com/apple_iphone_16-13317.php",
+      "title": "Apple iPhone 16",
+      "snippet": "Specifications\n6.1\" 1179x2556 pixels 48 MP 2160p 8 GB RAM Apple A18 3561 mAh PD2.0 25W\nReleased 2024",
+      "summary": "Specifications\n6.1\" 1179x2556 pixels 48 MP 2160p 8 GB RAM Apple A18 3561 mAh PD2.0 25W\nReleased 2024, September 20 170g, 7.8mm thickness iOS 18, up to iOS 18.3 128GB/256GB/512GB storage, no card slot\nVersions: A3287 (International); A3081 (USA); A3286 (Middle East, Canada, Mexico); A3288 (China, Hong Kong)\nNetwork\nTechnology GSM / CDMA / HSPA / EVDO / LTE / 5G\nLaunch\nAnnounced 2024, September 09\nStatus Available. Released 2024, September 20\nBody\nDimensions 147.6 x 71.6 x 7.8 mm (5.81 x 2.82 x 0.31 in)\nWeight 170 g (6.00 oz)\nBuild Glass front (Corning-made glass), glass back (Corning-made glass), aluminum frame\nSIM Nano-SIM +  eSIM  + eSIM (max 2 at a time; International)\neSIM + eSIM (8 or more, max 2 at a time; USA)\nNano-SIM + Nano-SIM (China)\nIP68 dust tight and water resistant (immersibl",
+      "date_published": "2025-02-12T22:05:48+08:00",
+      "site_name": "GSMArena"
+    },
+    {
+      "index": 12,
+      "url": "https://m.douyin.com/share/note/7365638218429009179",
+      "title": "iPhone16最新大爆料，有史以来最完美的iPhone",
+      "snippet": "A18 Pro 钛金属中框+玻璃背板 前置摄像头 后置超广角 约194g 内存组合 iPhone16Pro 超瓷晶面板 2400万像素 型号 5G A18Pro Wi-Fi6E iPhone16 激光",
+      "summary": "A18 Pro 钛金属中框+玻璃背板 前置摄像头 后置超广角 约194g 内存组合 iPhone16Pro 超瓷晶面板 2400万像素 型号 5G A18Pro Wi-Fi6E iPhone16 激光雷达扫描仪 Wi-Fi7 A18 1200万像素超广角 铝金属中框+玻璃背板铝金属中框+玻璃背板 6.9英寸XDR显示屏 后置长焦 6.3英寸XDR显示屏 256GB/512GB/1TB 全天候显示 X轴线性马达 约225g 其他 iPhone16Plus 骁龙X705G调制解调器骁龙X705G调制解调器骁龙X755G调制解调器骁龙X755G调制解调器 8GB iPhone16系列提前看 4800万像素超广角 Wi-Fi 1200万像素潜望长焦 5x(OIS) 量量 4800万像素主摄(OIS) 4800万像素主摄(OIS)4800万像素主摄(OIS) 后置主摄 因本按键 120Hz刷新率 IP68、USB-C接口 处理器 iPhone16Ultra 屏幕 60Hz刷新率 周本按键 灵动岛\n买不起了[捂脸]\n兄弟们13pm还是14p[流泪][流泪][流泪]\n 大哥 我不用最新的 买要14pro Max就行\n我去年13000买的15pro然后又买了399手机壳,348钢化膜,240多的线[泣不成声][泣不成声][泣不成声]以及399的35W的头[泣不成声][泣不成声]你跟我说16要出来了[流泪][流泪][流泪]\n这不是我的手机吗\n才买14por 16要出了[求抱抱]\n6.3英寸不好拿了小pro[吐舌]\n我大哥说不给我买[抠鼻]\n刚买15plus 又出16了真冤种啊[捂脸]\n我前天买的15promaxltb,今天就爆出16了? [微笑]\n这不x 吗\n牙膏哥,这次挤多少牙膏出来[捂脸]\n用着14的我不敢作声\n电池一直掉啊,4月98,5月直接93了\n我大哥等我给他换呢[泪奔]\n我大哥给",
+      "date_published": "2024-12-01T08:00:37+08:00",
+      "site_name": "抖音"
+    },
+    {
+      "index": 13,
+      "url": "https://m.php.cn/faq/1028944.html",
+      "title": "苹果16哪些升级-常见问题-PHP中文网",
+      "snippet": "iphone 16 拥有多项升级:1. 4800 万像素后置主摄,提升低光表现;2. 1200 万像素长焦镜头,提供 3 倍光学变焦;3. 自动对焦超广角镜头,支持微距拍摄;4. 4nm 工艺 a16",
+      "summary": "iphone 16 拥有多项升级:1. 4800 万像素后置主摄,提升低光表现;2. 1200 万像素长焦镜头,提供 3 倍光学变焦;3. 自动对焦超广角镜头,支持微距拍摄;4. 4nm 工艺 a16 仿生芯片,大幅提升性能和能效;5. 6.1 英寸 oled 屏幕,支持原彩显示和广色域;6. 常亮显示功能,无需亮屏即可查看信息;7. 提升电池续航,支持 magsafe 无线充电;8. wi-fi 6e 和5g 毫米波,增强网络连接;9. 苹果 iPhone 16 升级概览 摄像头 后置主摄升级至 4800 万像素,支持像素四合一技术,在低光条件下提升感光度和细节表现。 长焦镜头升级至 1200 万像素,支持 3 倍光学变焦,拉近远景更清晰。 超广角镜头支持自动对焦,可拍摄微距照片。 处理器 搭载全新 A16 仿生芯片,采用 4nm 工艺制程,性能和能效大幅提升。 GPU 性能提升 50%,图像处理速度更快,游戏体验更流畅。 屏幕 采用 6.1 英寸 OLED 显示屏,支持原彩显示和广色域,色彩表现更丰富细腻。 引入常亮显示功能,无需点亮屏幕即可查看时间、日期和通知信息。 续航 电池容量有所提升,续航时间更长。 支持 MagSafe 无线充电,充电速度更快。 其他升级 升级至 Wi-Fi 6E,无线网络连接更稳定、速度更快。 支持 5G 毫米波,在特定地区可获得超高速率的网络连接。 引入碰撞检测功能,当检测到严重车祸时,可自动拨打紧急求救电话。",
+      "date_published": "2024-10-03T07:39:00+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.bilibili.com/read/cv39058710",
+      "title": "Apple/苹果iPhone16(苹果16手机)怎么样?体验一周优缺点测评 - 哔哩哔哩",
+      "snippet": "4G FDD-LTESIM卡类型:Nano SIM双卡机类型:双卡双待SIM卡数量:2个 数据接口 充电接口:USB-C 手机特性 生物识别:人脸识别 摄像头 后置相机:4800+1200万像素前置相",
+      "summary": "4G FDD-LTESIM卡类型:Nano SIM双卡机类型:双卡双待SIM卡数量:2个 数据接口 充电接口:USB-C 手机特性 生物识别:人脸识别 摄像头 后置相机:4800+1200万像素前置相机:1200万像素闪光灯:后置LED闪光灯 二:Apple/苹果iPhone16(苹果16手机)优点 A18芯片:搭载了全新的A18芯片,基于第二代3纳米制程工艺打造,性能跨代提升,驱动摄影风格和相机控制等新锐拍摄功能,游戏体验跃升主机级。 4800万像素主摄像头:配备了4800万像素主摄像头,支持2倍光学品质长焦选项,拍摄细节与广度都有显著提升。 全新超广角摄像头:支持自动对焦功能,进光量提",
+      "date_published": "2024-09-22T11:16:00+08:00",
+      "site_name": "哔哩哔哩"
+    },
+    {
+      "index": 15,
+      "url": "https://www.sohu.com/a/807628966_121924584",
+      "title": "苹果iPhone 16 Pro发布:超强A18 Pro芯片与4800万像素摄影不容错过_用户_性能_Max",
+      "snippet": "iPhone 16 Pro系列包含6.3英寸的标准版与6.9英寸的Pro Max版,标志着苹果在智能手机市场中的技术进步,尤其是在显示质量与处理性能方面。 iPhone 16 Pro在屏幕方面进行了重",
+      "summary": "iPhone 16 Pro系列包含6.3英寸的标准版与6.9英寸的Pro Max版,标志着苹果在智能手机市场中的技术进步,尤其是在显示质量与处理性能方面。 iPhone 16 Pro在屏幕方面进行了重大革新,带来了苹果有史以来最大的智能手机显示屏。全面提升的6.3英寸与6.9英寸屏幕,结合超薄边框设计,不仅让用户拥有更广阔的视野,同时通过自适应刷新率高达120赫兹,确保了动态图像的流畅度。在材质上,苹果采用了耐用的5级钛金属,提升了整体设备的抗刮擦性和耐用性,为用户提供优化的视觉体验。 新的A18 Pro芯片是iPhone 16 Pro的核心,经过精心设计,表现出了惊人的性能。与前代A17 Pro相比,A18 Pro在生成式人工智能任务处理和内存带宽方面都有了显著提升,达到了17%的增加。这不仅提升了多种应用的响应速度,更使得这一代iPhone在处理图形密集型游戏时表现得游刃有余。六核GPU的运用帮助这一芯片在图形处理上取得了20%的提升,这使得光线追踪等高级功能得到了更好的实现。 在摄影能力上,iPhone 16 Pro集成了全新的4800万像素融合摄像头,结合第二代单像素传感器,极大提升了拍照的速度与质量。零快门时滞的设计,可以让用户即刻捕捉到每一个瞬间。此外,还新增了一款4800万像素的超广角相机,支持更大视角的拍摄体验,非常适合风景和内容丰富的背景拍摄。这些创新大幅提升了用户在各种场景下的摄影能力,让每一瞬间都值得捕捉。 在续航方面,iPhone 16",
+      "date_published": "2024-09-10T03:37:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 16,
+      "url": "https://m.sohu.com/a/808200761_121924584/?pvid=000115_3w_a",
+      "title": "iPhone 16震撼发布：A18芯片与4800万像素超广角摄像头引领智能手机新潮流",
+      "snippet": "2024年9月12日,科技界迎来了一场重磅发布会,Apple推出了最新款智能手机——iPhone 16。这款手机不仅在硬件上进行了全面升级,还在设计与功能方面展现出令人惊叹的创新。这一代iPhone ",
+      "summary": "2024年9月12日,科技界迎来了一场重磅发布会,Apple推出了最新款智能手机——iPhone 16。这款手机不仅在硬件上进行了全面升级,还在设计与功能方面展现出令人惊叹的创新。这一代iPhone 16搭载了全新的A18芯片,采用了先进的3纳米工艺,彻底提升了手机的处理能力和电池效率,让我们期待它在市场上的表现。\n在iPhone 16的硬件配置上,A18芯片无疑是其亮点之一。与前代产品相比,这款处理器在速度上有了显著提升,为复杂的任务和高强度的游戏提供了强大的支持。无论是进行图形密集型的游戏,还是运行高负载应用,iPhone 16都能轻松应对,且处理速度媲美许多高端个人电脑。更令人印象深刻的是,由于优化的电源管理系统,iPhone 16在性能与续航之间实现了完美平衡,用户在高强度使用场景下仍能获得突出的电池续航体验。\niPhone 16的显示屏也进行了细致的打磨。其搭载的FHD+分辨率OLED显示屏,使得色彩表现更加真实,动态对比度极为出色。该机型提供6.1英寸与6.7英寸两个尺寸,让用户有更多的选择。高清画质和高对比度的优势,令用户在观赏视频或浏览图片时,能获得如临现场的沉浸体验。同时,iPhone 16的显示屏针对阳光下的可读性进行了优化,解决了以往使用中的一个痛点。\n摄影方面,iPhone 16搭载了全新的4800万像素后置主摄像头以及超广角摄像头。这使得拍摄风景和细腻特写变得更加简单自如。创新的相机控制功能让用户可以自由调整拍摄参数,例如曝光和对焦,拍摄效果接近专业水平。而多种摄影风格的选择也让用户能够亲自打造独特的摄影作品,满足了摄影爱好者的个性化需求。结合着强大的摄影软件,用户只需一键,就能瞬间创作出令人惊叹的作品。\n在实际使用体验方面,iPhone 16展现出了其卓越的性能。无论是在玩大型3D游戏、观看4K视频,还是进行多线程的日常操作,用户都不会遇到任何卡",
+      "date_published": "2024-10-12T07:56:00+08:00",
+      "site_name": "手机搜狐网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://wap.zol.com.cn/1951/1950439/pic_13726.html",
+      "title": "苹果(Apple)iPhone 16图片-ZOL中关村在线",
+      "snippet": "苹果iPhone 16(128GB) 4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片 ¥5298 全部类型 粉色",
+      "summary": null,
+      "date": "2025-10-29",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.zol.com.cn/1951/1950439/pic_37358.html",
+      "title": "苹果(Apple)iPhone 16图片-ZOL中关村在线",
+      "snippet": "苹果iPhone 16(128GB) 4800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片 ¥5298 全部类型 群青色",
+      "summary": null,
+      "date": "2025-10-29",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.laitimes.com/zh/article/779fj_7nlo3.html",
+      "title": "#iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照 - 天天看点",
+      "snippet": "#iPhone16# 采用 4800 万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照片拍摄,可以在 Apple Vision Pro 上回放。 相册支持智能消除。#苹果发布会# #iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照 #iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照 #iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照 #iPhone16#采用4800万像素主镜头,支持1倍和2倍变焦。超广角采用全新1200万像素镜头!支持空间视频和空间照",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "laitimes.com"
+    },
+    {
+      "index": 4,
+      "url": "https://g.pconline.com.cn/product/mobile/apple/1936067.html",
+      "title": "iPhone16_iPhone16参数配置_苹果16怎么样-太平洋产品报价",
+      "snippet": "苹果iPhone16搭载A18处理器,采用6.1英寸OLED屏幕,后置4800万像素+1200万像素双摄,前置1200万像素摄像头,新增拍摄按钮。 参考价 ¥5999 聚超值 重点参数 参数解读 屏幕大小:6.1英寸 屏幕分辨率:2556×1179像素 像素密度:460ppi 充电:15W无线充电 操作系统:iOS,iOS18 CPU:苹果A18 机身容量:128GB,256GB,512GB",
+      "summary": null,
+      "date": "2024-06-16",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://m.suning.com/itemcanshu/0071593536/12436296082.html",
+      "title": "Apple iPhone 16 256G 深青色 移动联通电信 5G全网通手机 参数",
+      "snippet": "￥ 创新的4800万像素镜头;全新登场的灵动岛;USB-C接口 详细参数 品牌 Apple 型号 iPhone 16(A3288) 上市时间(日) 2024-09-10 入网许可证号 00-8573-242753 整机质保年限 1年 机身内存 128GB 运行内存 8GB 屏幕尺寸 6.1英寸 屏幕分辨率 以官网信息为准 屏幕类型 直面屏 屏幕前摄组合 其他 屏刷新率 以官方信息为准 摄像头类型 以官网信息为准 前摄像头 1200万像素 后摄像头 4800万像素 颜色 青色 机身长度 147.6毫米 机身宽度 71.6毫米 机身厚度 7.8毫米 机身材质 其它 手机操作系统 IOS CPU品牌 Apple CPU型号 A18 CPU核数 六核 5G网络制式 全网通5G 4G网络制式 全网通 快充瓦数 以官网信息为准 耳机接口 以官网信息为准 选购热点 超长续航,超薄机身,拍照手机,游戏手机 CCC认证编号 2024011606679826",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "suning.com"
+    },
+    {
+      "index": 7,
+      "url": "https://detail.zol.com.cn/cell_phone/index1950439.shtml",
+      "title": "苹果iPhone 16报价_苹果iPhone 16参数_图片_口碑-ZOL中关村在线",
+      "snippet": "25 苹果iPhone 16(128GB)别名:iPhone 16,苹果164800万像素Fusion摄像头,五款抢眼靓色,搭载A18芯片",
+      "summary": null,
+      "date": "2024-09-29",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-16.891591.0.html",
+      "title": "Apple iPhone 16 - Notebookcheck Reviews Collection",
+      "snippet": "Apple iPhone 16SpecificationsProcessorApple A18 6c/6t, 2 x 4.0 GHz Apple A18 P-Core, 4 x 2.4 GHz Apple A18 E-CoreDisplay6.10 inch 19.5:9, 2556 x 1179 pixel 460 PPI, capacitive touchscreen, Super Retina XDR OLED, 1600/2000 nits max. brightness (HDR/outdoor), 1 nit min. brightness, glossy: yes, HDR, 60 HzStorageApple 512GB NVMe, 512 GB , 496 GB freeConnections1 USB 2.0, USB-C Power Delivery (PD), Audio Connections: USB-C, 1 Fingerprint Reader, NFC, Brightness Sensor, Sensors: accelerometer, gyro, proximity, compass, barometerNetworkingWi-Fi 7 (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6",
+      "summary": null,
+      "date": "2024-09-20",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/777212547_121964445",
+      "title": "IPhone 16最新爆料!!_苹果_性能_科技",
+      "snippet": "屏幕采用了6.7英寸的超视网膜XDR显示屏,分辨率高达2778x1284像素,色彩饱满,细节清晰可见。  在性能方面,苹果16搭载了最新一代的A18仿生芯片,拥有6核心CPU和5核心GPU,性能强劲,无论是玩游戏、看视频还是处理工作,都能轻松应对。而且,它还配备了6GB的运行内存和128GB/256GB/512GB的存储空间,满足你的各种需求。  拍照方面,苹果16采用了三摄像头系统,主摄像头为1200万像素,支持光学防抖和4K视频录制,让你轻松捕捉生活中的美好瞬间。超广角镜头和长焦镜头则为你带来更多创意和可能性。  电池续航方面,苹果16内置了一块3240mAh的大容量电池,支持20W有线快充和15W无线快充,让你的手机始终保持充沛的电量。  最后,苹果16还支持5G网络、Face ID面部识别、IP68级防水防尘等实用功能,让你在享受科技带来的便利的同时,也能保证手机的安全和耐用。",
+      "summary": null,
+      "date": "2024-05-08",
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 6,
+      "url": "http://g.pconline.com.cn/product/mobile/apple/1936067.html",
+      "title": "苹果iPhone 16",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://dealer.pconline.com.cn/p2/sid20937_displist_i14667_i218651.html",
+      "title": "4800万像素 6.1-6.5英寸手机大全_太平洋电脑网IT商城",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.gsmarena.com/apple_iphone_16-13317.php",
+      "title": "Apple iPhone 16",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.douyin.com/share/note/7365638218429009179",
+      "title": "iPhone16最新大爆料，有史以来最完美的iPhone",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://m.php.cn/faq/1028944.html",
+      "title": "苹果16哪些升级-常见问题-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.bilibili.com/read/cv39058710",
+      "title": "Apple/苹果iPhone16(苹果16手机)怎么样?体验一周优缺点测评 - 哔哩哔哩",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.sohu.com/a/807628966_121924584",
+      "title": "苹果iPhone 16 Pro发布:超强A18 Pro芯片与4800万像素摄影不容错过_用户_性能_Max",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.sohu.com/a/808200761_121924584/?pvid=000115_3w_a",
+      "title": "iPhone 16震撼发布：A18芯片与4800万像素超广角摄像头引领智能手机新潮流",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "8eb7a7aa9369a55c4a1b73e85edf8f01e97f8bc002bf7f32ff9f5c357bb3de08",
+    "candidates": "13ec4057588fac3ddc974074b0049886f302e33f6caefb258c3bab69ad05ec0a",
+    "file": "470d9dd362ea141cddcf9f032ea9afed0f04b4bc103faa1cc0ceced986cc03b1"
+  }
+}

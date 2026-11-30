@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-DFE678DE",
+  "query_id": "b5-dev/Q-38",
+  "provider": "bocha",
+  "query": "Windows 11 23H2 OS build 22631 22H2 22621 21H2 22000",
+  "clean_query": "Windows 11 23H2 OS build 22631 22H2 22621 21H2 22000",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:54:00Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "snippet": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,",
+      "summary": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,内部版本号升至\n22631\n5262\n,开始菜单集成Phone\nLink、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控\n#教程\n2025-05-21\n09:05:32",
+      "date_published": "2025-06-06T04:06:06+08:00",
+      "site_name": "soft.china.com"
+    },
+    {
+      "index": 2,
+      "url": "https://qianfangzy.com/46594.html",
+      "title": "系统推荐:Windows 11 22H2 Build 22621.2506 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软",
+      "summary": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 – 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 2023年3月累积更新正式版Windows 11 Version 22H2 with Update [22621.1485] 2023年3月28日(KB5023778) Windows 11 22H2 (OS build 22621.1485) Update https://support.microsoft.com/zh-cn/help/5023706 特点描述 [Windows 11 NI-22H2]22621.1485 原版集成映像 23年3月第2次更新 – ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版 企业版多会话、IoT 企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO) – 这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布 – 没有添加任何三方数据,母盘选用的CO-21H2",
+      "date_published": "2023-10-30T18:56:42+08:00",
+      "site_name": "哎呦不错往前方资源网"
+    },
+    {
+      "index": 3,
+      "url": "https://support.microsoft.com/zh-hk/help/5037853",
+      "title": "2024 年5月29 日-KB5037853 (操作系统组建 22621.3672 和22631.3672) Preview - Microsoft Support",
+      "snippet": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all edition",
+      "summary": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all editions Release Date: Version: 操作系統組建 22621.3672 和22631.3672 如需 Windows 更新術語的相關信息,請參閱關於Windows",
+      "date_published": "2024-05-29T18:55:09+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 4,
+      "url": "https://soft.china.com/article/1948804.html",
+      "title": "Windows11 23H2 22631.5262怎么安装?Windows11 23H2 22631.5262装机教程 - 中华网软件",
+      "snippet": "微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,内部版本号升至\n22631.5262\n,开始菜单集成Phone\nLink、文件管理器视图优化、锁屏小部件支持,同时修复U",
+      "summary": "微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,内部版本号升至\n22631.5262\n,开始菜单集成Phone\nLink、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控制器故障,提升系统安全与使用体验,推荐用户升级。系统采用微软官方最新\nWindows\n11\n23H2\n22631.5262\n专业版进行优化,安全无毒,集成基础的网卡,主板,声卡驱动。\n想要知道Windows11\n23H2\n22631.5262怎么安装的小伙伴就接着往下看吧。\n一、通过Windows更新升级(适用于符合硬件要求的设备)\n操作步骤\n进入系统设置,点击\"更新和安全\",在\"Windows更新\"中选择\"检查更新\"。\n若检测到\"这台电脑可以运行Windows\n11\"的提示,直接下载并安装即可。\n注意事项\n此方法要求设备硬件完全符合Windows\n11的最低要求(如TPM\n2.0、安全启动等)。\n若硬件不达标,系统会提示具体原因,需先解决兼容性问题。\n二、使用U盘启动盘全新安装(推荐多数用户)\n准备工具\n下载Windows11\n23H2的ISO镜像文件,准备8GB以上容量的U盘。\n使用Rufus、UltraISO等工具将ISO文件写入U盘,制作成启动盘。\n安装步骤\n将U盘插入目标电脑,重启并进入BIOS设置,将启动顺序调整为从U盘启动。\n启动后进入安装界面,选择语言和键盘布局,点击\"现在安装\"。\n选择\"自定义:仅安装Windows(高级)\",格式化系统分区(C盘)以清除数据。\n若硬件不满足TPM\n2.0要求,需通过修改注册表绕过验证:\n在安装界面按Shift+F10打开命令提示符,输入regedit进入注册表。\n导航至HKEY_LOCAL_MACHINESYSTEMSetup,新建项LabConfig。\n在LabConfig下新建两个DWORD(32位",
+      "date_published": "2025-05-21T21:26:00+08:00",
+      "site_name": "soft.china.com"
+    },
+    {
+      "index": 5,
+      "url": "http://xitongzhijia.mg188.cn/tags/windows11/-1/",
+      "title": "Windows11",
+      "snippet": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版\n大小:5.52 GB 时间:2025-03-19 语言:简体中文 星级:\n  在 2025 年 3 月补丁星期二活动",
+      "summary": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版\n大小:5.52 GB 时间:2025-03-19 语言:简体中文 星级:\n  在 2025 年 3 月补丁星期二活动日中,微软发布了适用于 Windows 11 23H2 用户的累积更新KB5053602,用户安装后版本号升至 Build 22631.5039。此次更新为强制性更新,包含了 2025 年 3 月“...\n查看详情\nWindows11 23H2 64位 专业纯净版\n大小:3.65 GB 时间:2024-12-23 语言:简体中文 星级:\n  此版本为纯净版系统,保留安全中心,可以正常更新补丁。Windows11 64位 纯净专业版ISO镜像采用微软官方最新 Windows 11 23H2 22631 专业版进行优化,此次更新上个版本存在的修复蓝屏问题,...\n查看详情\nWindows11 22H2 64位 官方正式版\n大小:5.18 GB 时间:2024-07-24 语言:简体中文 星级:\n  Windows11 22H2 64位 官方正式版采用微软最新 Windows 11 22H2 22621 64位 专业版作为基础制作,带来全新的功能,全程离线制作,绿色安全无毒,使用ESD格式封装,镜像更小,安装速度更快,...\n查看详情\nWindows11 22H2 最新官方正式版\n大小:5.22 GB 时间:2024-07-24 语言:简体中文 星级:\n  Windows11 22H2 官方正式版采用微软官方最新 Windows 11 22H2 22621 专业版离线制作,安全无毒,保留 Edge 浏览器。运行流畅,完美支持新老机型,系统分区占用 13.7 GB。\n查看详情\nWindows11 23H2 X64 官方正式版\n大小:5.22 GB 时间:2024-07-15 语言:简体",
+      "date_published": "2025-03-19T08:00:00+08:00",
+      "site_name": "xitongzhijia.mg188.cn"
+    },
+    {
+      "index": 6,
+      "url": "http://xitongzhijia.mg188.cn/tags/windows11/-2/",
+      "title": "Windows11",
+      "snippet": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版\n大小:5.52 GB 时间:2025-03-24 语言:简体中文 星级:\n  在 2025 年 3 月补丁星期二活动",
+      "summary": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版\n大小:5.52 GB 时间:2025-03-24 语言:简体中文 星级:\n  在 2025 年 3 月补丁星期二活动日中,微软发布了适用于 Windows 11 23H2 用户的累积更新KB5053602,用户安装后版本号升至 Build 22631.5039。此次更新为强制性更新,包含了 2025 年 3 月“...\n查看详情\nWindows11 23H2 64位 专业纯净版\n大小:3.65 GB 时间:2024-12-23 语言:简体中文 星级:\n  此版本为纯净版系统,保留安全中心,可以正常更新补丁。Windows11 64位 纯净专业版ISO镜像采用微软官方最新 Windows 11 23H2 22631 专业版进行优化,此次更新上个版本存在的修复蓝屏问题,...\n查看详情\nWindows11 22H2 64位 官方正式版\n大小:5.18 GB 时间:2024-07-24 语言:简体中文 星级:\n  Windows11 22H2 64位 官方正式版采用微软最新 Windows 11 22H2 22621 64位 专业版作为基础制作,带来全新的功能,全程离线制作,绿色安全无毒,使用ESD格式封装,镜像更小,安装速度更快,...\n查看详情\nWindows11 22H2 最新官方正式版\n大小:5.22 GB 时间:2024-07-24 语言:简体中文 星级:\n  Windows11 22H2 官方正式版采用微软官方最新 Windows 11 22H2 22621 专业版离线制作,安全无毒,保留 Edge 浏览器。运行流畅,完美支持新老机型,系统分区占用 13.7 GB。\n查看详情\nWindows11 23H2 X64 官方正式版\n大小:5.22 GB 时间:2024-07-15 语言:简体",
+      "date_published": "2025-03-24T08:00:00+08:00",
+      "site_name": "xitongzhijia.mg188.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://support.microsoft.com/zh-cn/topic/2023-%E5%B9%B4-11-%E6%9C%88-14-%E6%97%A5-kb5032190-os-%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-2715-%E5%92%8C-22631-2715-f9e3e13c-5e98-42c2-add8-f075841ca812",
+      "title": "2023 年 11 月 14 日 — KB5032190 (OS 内部版本 22621.2715 和 22631.2715)",
+      "snippet": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2",
+      "summary": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预览版 2024 年 10 月 8 日 - KB5044285(OS 内部版本 22621.4317 和 22631.4317) 2024 年 9 月 26 日 - KB5043145(OS 内部版本 22621.4249 和 22631.4249)预览版 2024 年 9 月 10 日 - KB5043076(OS 内部版本 22621.4169 和 22631.4169) 2024 年 8 月",
+      "date_published": "2024-02-27T08:00:00+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 8,
+      "url": "https://qianfangzy.com/41197.html",
+      "title": "系统推荐[Windows]Windows 11 23H2 Build 22631.6936 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11\n23H2正式版,微软Win11\nBuild\n22631正式版,微软Windows\n11\n23H2正式版,Windows\n11\n23H2官方正式版首个初始版的微软",
+      "summary": "微软Win11系统下载,微软Win11\n23H2正式版,微软Win11\nBuild\n22631正式版,微软Windows\n11\n23H2正式版,Windows\n11\n23H2官方正式版首个初始版的微软原版ISO镜像于2023年10月推出,系统版本为23H2,OS内部版本为22631,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像.\n新版变化\nWindows\n11\n–\n版本信息\n|\nMicrosoft\nDocs\nhttps://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information\n2024年9月10号累积更新发布\nWindows\n11\nVersion\n23H2\nwith\nUpdate\n[22631.4169]\n9月累积更新正式版(KB5043076)\nWindows\n11\n23H2\n(OS\nbuild\n22631.4169)\nUpdate\nhttps://support.microsoft.com/zh-cn/help/5043076\n特点描述\n[Windows\n11\nNI-23H2]22631.4169\n原版集成映像\n2024年9月第1次更新\nby\nananhaid\n●\n13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为:\n」家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版\n」企业版多会话、IoT\n企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO)\n–\n这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布\n–\n没有添加任何三方数据,母盘选用的NI-23H2\n(22631.2428)\n官方ISO镜像制作\n–\n使用工具只有DISM,没有删减",
+      "date_published": "2026-04-28T00:00:00+08:00",
+      "site_name": "哎呦不错往前方资源网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7101456647159120384/",
+      "title": "RTM 正式敲定:微软承认 Win11 22H2 版本就是 Build 22621-今日头条",
+      "snippet": "@Michael Reinders 发现了一份微软刚发布的官方文件,硬件认证页面中提到 Windows 11 22H2 版本的 RTM 构建即为 22621。",
+      "summary": "@Michael Reinders 发现了一份微软刚发布的官方文件,硬件认证页面中提到 Windows 11 22H2 版本的 RTM 构建即为 22621。",
+      "date_published": "2022-05-25T07:59:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ligonggong.com/31509.html/amp/",
+      "title": "Windows 11 22H2 Build 22621.2283 RTM – 软件库",
+      "snippet": "微软Win11系统 下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微",
+      "summary": "微软Win11系统 下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 - 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 8月累积更新正式版 (KB5029263) Windows 11 22H2 (OS build 22621.2134) Update https://support.microsoft.com/zh-cn/help/5029263 特点描述 [Windows 11 NI-22H2]22621.2283 原版集成映像 23年9月第1次更新 - ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版 企业版多会话、IoT 企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO) - 这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布 - 没有添加任何三方数据,母盘选用的NI-22H2(22621.525)官方ISO镜像制作 - 使用工具只有DISM,没有删减任何内容,完全原版。系统镜像ESD格式生成ISO",
+      "date_published": "2023-08-08T06:53:14+08:00",
+      "site_name": "www.ligonggong.com"
+    },
+    {
+      "index": 11,
+      "url": "https://k.sina.com.cn/article_1826017320_6cd6d0280400190x7.html",
+      "title": "微软 Win11 22H2 推送更新补丁 KB5029351,版本号升至 22621.2215微软补丁Win11_新浪新闻",
+      "snippet": "【微软 Win11 22H2 推送更新补丁 KB5029351,版本号升至 22621.2215】微软今日向 Win11 推送了 23 年8月C类补丁 KB5029351,更新后版本号提升至 2262",
+      "summary": "【微软 Win11 22H2 推送更新补丁 KB5029351,版本号升至 22621.2215】微软今日向 Win11 推送了 23 年8月C类补丁 KB5029351,更新后版本号提升至 22621.2215(22H2)和22000.2360(21H2)。详情点击:",
+      "date_published": "2023-08-23T01:36:00+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 12,
+      "url": "https://techsir.com/a/202210/80314.html",
+      "title": "微软 Win11 22H2 Build 22621.755(KB5018496)预览版发布(附更新内容大全) - 科技先生",
+      "snippet": "微软\nWin11\n22H2\nBuild\n22621.755(KB5018496)预览版发布(附更新内容大全)\nIT之家\n10\n月\n26\n日消息,今天微软发布了\nWindows\n11\n22H2\nBuil",
+      "summary": "微软\nWin11\n22H2\nBuild\n22621.755(KB5018496)预览版发布(附更新内容大全)\nIT之家\n10\n月\n26\n日消息,今天微软发布了\nWindows\n11\n22H2\nBuild\n22621.755(KB5018496)预览版,此为可选更新,带来了一些新功能和修复改...",
+      "date_published": "2022-10-26T00:00:00+08:00",
+      "site_name": "科技先生TechSir.Com"
+    },
+    {
+      "index": 13,
+      "url": "https://m.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "snippet": "Win11\n22H2\nBuild\n22621.105发布\n卡饭网\nEcho\n2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014688(版本226",
+      "summary": "Win11\n22H2\nBuild\n22621.105发布\n卡饭网\nEcho\n2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014688(版本22621.105)更新。由于版本号较低,本次更新包括22621.160的一部分。\n这是Windows\n11\n22H2\nInsider\nBuild\n22621的累积更新,上周已向内部测试人员开放。\n微软已经提前宣布,他们希望在发布预览版和测试版渠道中测试各种更新和功能。稍后,两个通道将收到相同的更新。\n然而,微软似乎忘记了为新的Build\n22621.105\n(KB5014688)添加发布说明。点击“设置”中“更新”旁边的“了解更多”选项,会出现一个空白页面,没有更新日志说明。微软可能在它准备好之前就推出了它。\nWindows\n11\n22H2的RTM版本是22621(最低版本号)。微软发布了Windows\n11内部预览版22621.160\n(KB5014770)的测试版更新。这个更新带来了文件资源管理器标签,以及导航更新。",
+      "date_published": "2022-06-15T11:20:11+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 14,
+      "url": "https://m.xitongzhijia.net/zt/215185.html",
+      "title": "Windows11镜像iso文件下载-Windows11 23H2镜像下载 - 系统之家",
+      "snippet": "【11.11更新】Windows11\n23H2\n22631.6199\nX64\n专业版\n2025-12-03",
+      "summary": "【11.11更新】Windows11\n23H2\n22631.6199\nX64\n专业版\n2025-12-03",
+      "date_published": "2025-12-03T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 15,
+      "url": "https://m.xitongzhijia.net/win11/227961.html",
+      "title": "【5.29更新】Windows11 23H2 22631.5413 X64 专业版 下载 - 系统之家",
+      "snippet": "微软公司今天面向\nWindows\n11\n23H2\n设备,推送\nKB5058502\n可选更新,用户安装后版本号升至\nBuild\n22631.5413。本次可选更新还增强设置应用,在“系统-关于”页面新增",
+      "summary": "微软公司今天面向\nWindows\n11\n23H2\n设备,推送\nKB5058502\n可选更新,用户安装后版本号升至\nBuild\n22631.5413。本次可选更新还增强设置应用,在“系统-关于”页面新增\nFAQ\n板块,集中解答关于系统设置、性能和兼容性等常见问题。修复了多项问题,包括语音\n系统介绍\n1.\n系统已集成最新补丁至2025.5.29,修复了多项问题,包括语音输入卡顿、触摸键盘符号页面误输入、蓝屏错误、HoloLens\n设备照片保存失败等。\n2.\n系统离线制作确保安全无毒,集成万能驱动。\n3.\n默认Administrator账户登录。\n4.\n自动跳过硬件检测,去除不满足安装条件,老爷机也能安装。\n5.\n禁止各种隐私收集,更安全。\n6.\n默认状态下系统自动更新功能是关闭的,但可以支持更新补丁,用户可以根据需要手动开启。\n7.\n系统经过严格测试,包括多款游戏和应用的兼容性测试,确保稳定。\n8.\n集成万能主板驱动与网卡版驱动,并使用驱动智能识别技术,大大减少驱动误装蓝屏几率,显卡驱动需要到对应的官网安装。\n9.\n安装过程智能化,无需专业知识,无需人工干预,一键硬盘安装。\n10.\n更新完成后,系统将自动进行硬盘扫描,确保没有木马病毒和垃圾文件,保障用户使用安全。\n更新日志\n1.\n本次可选更新增强设置应用,在“系统-关于”页面新增\nFAQ\n板块,集中解答关于系统设置、性能和兼容性等常见问题。\n2.\nWindows\nShare\n窗口新增图像编辑功能,支持裁剪、旋转和添加滤镜等操作,拖放文件时屏幕顶部还会出现应用建议托盘。\n3.\n修复了多项问题,包括语音输入卡顿、触摸键盘符号页面误输入、蓝屏错误、HoloLens\n设备照片保存失败等。\n系统配置要求\n1.\n处理器:1\nGHz\n64位处理器。\n2.\n内存:4\nGB及以上。\n3.\n显卡:带有\nWDDM\n1.0或更高版本驱动程序Dire",
+      "date_published": "2025-06-01T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.chunjingban.net/windows/43745.html",
+      "title": "Win11 23H2(22631.2861)下载-最新Win11 23H2正式版镜像下载-纯净版系统",
+      "snippet": "Windows11\n23H2\n22631\n2792官方正式版是微软推送了适用于23H2\n的12月累积更新补丁(KB5033375)升级而来,不仅系统流畅度更胜一筹,同时集成了万能驱动,并整合了\n202",
+      "summary": "Windows11\n23H2\n22631\n2792官方正式版是微软推送了适用于23H2\n的12月累积更新补丁(KB5033375)升级而来,不仅系统流畅度更胜一筹,同时集成了万能驱动,并整合了\n2023\n年\n12\n月\n4\n日发布的\nKB5032288\n更新内,感兴趣的用户可以来本站进行下载。\n更新日志\n重要信息\n此更新解决了\nWindows\n操作系统的安全问题。\n系统已安装更新\n用于\nMicrosoft\nWindows\n的\n更新(KB5033055)。\n系统特色\n1.\n更新系统补丁至2023.12,修复了此前\nWin11\n版本中反馈、曝光的诸多安全问题。\n2.\n离线进行制作,确保系统安全无毒,稳定性和流畅性更胜一筹。\n3.\n优化系统运行方案以及驱动处理方式,避免运行错误的情况发生。\n4.\n为保证电脑游戏和工具的成功应用,自带各类微软常用运行库文件。\n5.\n出现错误报告时自动进行关闭,对电脑开机速度进行调整。\n系统配置要求\n1.\n处理器:1\nGHz\n64位处理器。\n2.\n内存:4\nGB及以上。\n3.\n显卡:带有\nWDDM\n1.0或更高版本驱动程序Direct×9图形设备。\n4.\n硬盘可用空间:50\nG以上(主分区,NTFS格式)。\n5.\n显示器:要求分辨率在1024×768像素及以上,或可支持触摸技术的显示设备。\n安装方法\n系统之家提供两种安装方法,如果你原来的电脑系统可以正常启动并能够正常上网,小编推荐您使用最为简单的安装方法:本地硬盘一键安装。\n如果硬盘安装失败,或者您的电脑已经是开不了机、卡在欢迎界面、进不去桌面、蓝屏等情况就需要选择第二种方法:U盘重装系统。\n在安装系统前请注意备份C盘(系统盘)上的重要数据,系统重装会重置C盘(系统盘),建议提前转移个人资料并备份硬件驱动。硬盘安装前,建议先制作U盘启动工具。\n一.\n硬盘一键安装(注:禁止插入U盘)\n先下载本站系统i",
+      "date_published": "2023-12-25T00:00:00+08:00",
+      "site_name": "纯净版系统"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "snippet": "Windows11 23H2 22631.5262怎么安装?Windows11 23H2 22631.5262装机教程 微软面向 Win11 23H2 用户推出四月可选更新补丁 KB5055629 ,内部版本号升至 22631 5262 ,开始菜单集成Phone Link、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控 #教程 2025-05-21 09:05:32",
+      "summary": null,
+      "date": "2025-06-06",
+      "site": "china.com"
+    },
+    {
+      "index": 2,
+      "url": "https://qianfangzy.com/46594.html",
+      "title": "系统推荐:Windows 11 22H2 Build 22621.2506 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 – 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 2023年3月累积更新正式版Windows 11 Version 22H2 with Update [22621.1485] 2023年3月28日(KB5023778) Windows 11 22H2 (OS build 22621.1485) Update https://support.microsoft.com/zh-cn/help/5023706 特点描述 [Windows 11 NI-22H2]22621.1485 原版集成映像 23年3月第2次更新 – ananhaid",
+      "summary": null,
+      "date": "2023-10-30",
+      "site": "qianfangzy.com"
+    },
+    {
+      "index": 3,
+      "url": "https://support.microsoft.com/zh-hk/help/5037853",
+      "title": "2024 年5月29 日-KB5037853 (操作系统组建 22621.3672 和22631.3672) Preview - Microsoft Support",
+      "snippet": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all editions Release Date: Version: 操作系統組建 22621.3672 和22631.3672 如需 Windows 更新術語的相關信息,請參閱關於Windows",
+      "summary": null,
+      "date": "2024-05-29",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 4,
+      "url": "https://soft.china.com/article/1948804.html",
+      "title": "Windows11 23H2 22631.5262怎么安装?Windows11 23H2 22631.5262装机教程 - 中华网软件",
+      "snippet": "微软面向 Win11 23H2 用户推出四月可选更新补丁 KB5055629 ,内部版本号升至 22631.5262 ,开始菜单集成Phone Link、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控制器故障,提升系统安全与使用体验,推荐用户升级。系统采用微软官方最新 Windows 11 23H2 22631.5262 专业版进行优化,安全无毒,集成基础的网卡,主板,声卡驱动。 想要知道Windows11 23H2 22631.5262怎么安装的小伙伴就接着往下看吧。 一、通过Windows更新升级(适用于符合硬件要求的设备) 操作步骤 进入系统设置,点击\"更新和安全\",在\"Windows更新\"中选择\"检查更新\"。 若检测到\"这台电脑可以运行Windows 11\"的提示,直接下载并安装即可。 注意事项 此方法要求设备硬件完全符合Windows 11的最低要求(如TPM 2.0、安全启动等)。 若硬件不达标,系统会提示具体原因,需先解决兼容性问题。 二、使用U盘启动盘全新安装(推荐多数用户) 准备工具 下载Windows11 23H2的ISO镜像文件,准备8GB以上容量的U盘。 使用Rufus、UltraISO等工具将ISO文件写入U盘,制作成启动盘。 安装步骤 将U盘插入目标电脑,重启并进入BIOS设置,将启动顺序调整为从U盘启动。 启动后进入安装界面,选择",
+      "summary": null,
+      "date": "2025-05-21",
+      "site": "china.com"
+    },
+    {
+      "index": 5,
+      "url": "http://xitongzhijia.mg188.cn/tags/windows11/-1/",
+      "title": "Windows11",
+      "snippet": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版 大小:5.52 GB 时间:2025-03-19 语言:简体中文 星级: 在 2025 年 3 月补丁星期二活动日中,微软发布了适用于 Windows 11 23H2 用户的累积更新KB5053602,用户安装后版本号升至 Build 22631.5039。此次更新为强制性更新,包含了 2025 年 3 月“... 查看详情 Windows11 23H2 64位 专业纯净版 大小:3.65 GB 时间:2024-12-23 语言:简体中文 星级: 此版本为纯净版系统,保留安全中心,可以正常更新补丁。Windows11 64位 纯净专业版ISO镜像采用微软官方最新 Windows 11 23H2 22631 专业版进行优化,此次更新上个版本存在的修复蓝屏问题,... 查看详情 Windows11 22H2 64位 官方正式版 大小:5.18 GB 时间:2024-07-24 语言:简体中文 星级: Windows11 22H2 64位 官方正式版采用微软最新 Windows 11 22H2 22621 64位 专业版作为基础制作,带来全新的功能,全程离线制作,绿色安全无毒,使用ESD格式封装,镜像更小,安装速度更快,... 查看详情 Windows11 22H2 最新官方正式版 大小:5.22 GB ",
+      "summary": null,
+      "date": "2025-03-19",
+      "site": "mg188.cn"
+    },
+    {
+      "index": 6,
+      "url": "http://xitongzhijia.mg188.cn/tags/windows11/-2/",
+      "title": "Windows11",
+      "snippet": "【3.12更新】Windows11 23H2 22631.5039 X64 正式版 大小:5.52 GB 时间:2025-03-24 语言:简体中文 星级: 在 2025 年 3 月补丁星期二活动日中,微软发布了适用于 Windows 11 23H2 用户的累积更新KB5053602,用户安装后版本号升至 Build 22631.5039。此次更新为强制性更新,包含了 2025 年 3 月“... 查看详情 Windows11 23H2 64位 专业纯净版 大小:3.65 GB 时间:2024-12-23 语言:简体中文 星级: 此版本为纯净版系统,保留安全中心,可以正常更新补丁。Windows11 64位 纯净专业版ISO镜像采用微软官方最新 Windows 11 23H2 22631 专业版进行优化,此次更新上个版本存在的修复蓝屏问题,... 查看详情 Windows11 22H2 64位 官方正式版 大小:5.18 GB 时间:2024-07-24 语言:简体中文 星级: Windows11 22H2 64位 官方正式版采用微软最新 Windows 11 22H2 22621 64位 专业版作为基础制作,带来全新的功能,全程离线制作,绿色安全无毒,使用ESD格式封装,镜像更小,安装速度更快,... 查看详情 Windows11 22H2 最新官方正式版 大小:5.22 GB ",
+      "summary": null,
+      "date": "2025-03-24",
+      "site": "mg188.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://support.microsoft.com/zh-cn/topic/2023-%E5%B9%B4-11-%E6%9C%88-14-%E6%97%A5-kb5032190-os-%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-2715-%E5%92%8C-22631-2715-f9e3e13c-5e98-42c2-add8-f075841ca812",
+      "title": "2023 年 11 月 14 日 — KB5032190 (OS 内部版本 22621.2715 和 22631.2715)",
+      "snippet": "Windows 11 版本 23H2 Windows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预",
+      "summary": null,
+      "date": "2024-02-27",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 8,
+      "url": "https://qianfangzy.com/41197.html",
+      "title": "系统推荐[Windows]Windows 11 23H2 Build 22631.6936 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11 23H2正式版,微软Win11 Build 22631正式版,微软Windows 11 23H2正式版,Windows 11 23H2官方正式版首个初始版的微软原版ISO镜像于2023年10月推出,系统版本为23H2,OS内部版本为22631,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 Windows 11 – 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 2024年9月10号累积更新发布 Windows 11 Version 23H2 with Update [22631.4169] 9月累积更新正式版(KB5043076) Windows 11 23H2 (OS build 22631.4169) Update https://support.microsoft.com/zh-cn/help/5043076 特点描述 [Windows 11 NI-23H2]22631.4169 原版集成映像 2024年9月第1次更新 by ananhaid ● 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: ",
+      "summary": null,
+      "date": "2026-04-28",
+      "site": "qianfangzy.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7101456647159120384/",
+      "title": "RTM 正式敲定:微软承认 Win11 22H2 版本就是 Build 22621-今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ligonggong.com/31509.html/amp/",
+      "title": "Windows 11 22H2 Build 22621.2283 RTM – 软件库",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://k.sina.com.cn/article_1826017320_6cd6d0280400190x7.html",
+      "title": "微软 Win11 22H2 推送更新补丁 KB5029351,版本号升至 22621.2215微软补丁Win11_新浪新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://techsir.com/a/202210/80314.html",
+      "title": "微软 Win11 22H2 Build 22621.755(KB5018496)预览版发布(附更新内容大全) - 科技先生",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://m.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.xitongzhijia.net/zt/215185.html",
+      "title": "Windows11镜像iso文件下载-Windows11 23H2镜像下载 - 系统之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.xitongzhijia.net/win11/227961.html",
+      "title": "【5.29更新】Windows11 23H2 22631.5413 X64 专业版 下载 - 系统之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.chunjingban.net/windows/43745.html",
+      "title": "Win11 23H2(22631.2861)下载-最新Win11 23H2正式版镜像下载-纯净版系统",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0d751a9fd04562819fbc108a3eb3bce79b19a6e8c74fc2534d41373a94b4d9c2",
+    "candidates": "68e6781bdc32741c56707d9497853f5a803bcab17c35e52dbcd25b7684a13e3c",
+    "file": "583add08a2bd7828ce24694162bb10179b89cefc364fc624e22b021de1e75cd9"
+  }
+}

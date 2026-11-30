@@ -1,0 +1,18 @@
+{
+  "url": "https://new.qq.com/rain/a/20250117A02RWQ00",
+  "final_url": "https://news.qq.com/rain/a/20250117A02RWQ00",
+  "url_sha1": "c4942588c3d4b27459c9d1484e8b161bfdc299d4",
+  "captured_at": "2026-11-30T01:33:06Z",
+  "http_status": 200,
+  "ok": true,
+  "reason": null,
+  "published_at": "2025-01-17",
+  "bytes": 212415,
+  "paragraphs": [
+    "2025-01-17 10:24发布于 天津今晚报官方账号",
+    "介绍2024年国民经济运行情况",
+    "国家统计局相关负责人介绍",
+    "国内生产总值1349084亿元"
+  ],
+  "sha256": "859c4fa8d206c4540a97725f58fafe4ce3e6bd8bdaa6d8bfce95ca1fd9895953"
+}

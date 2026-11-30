@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-036E7A66",
+  "query_id": "b1/FAM-B1-SI-REVISION-FOUR/q1",
+  "provider": "bocha",
+  "query": "2018 revision of the SI four of the SI base units kilogram ampere kelvin mole BIPM",
+  "clean_query": "2018 revision of the SI four of the SI base units kilogram ampere kelvin mole BI",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:35Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://link.springer.com/article/10.1007/s11018-018-1336-2",
+      "title": "The Revision of the SI – Towards an International System of Units Based on Defining Constants  Measurement Techniques",
+      "snippet": "Following many years of intense investigations, leading to significant progress with the determinati",
+      "summary": "Following many years of intense investigations, leading to significant progress with the determination of fundamental constants, it is now likely that the General Conference for Weights and Measures (CGPM) will approve revised definitions for the SI base units at its next meeting in November 2018. It is proposed that the definitions for the kilogram, the ampere, the kelvin, and the mole will be based on new physical concepts, whereas the definitions for the second, the meter and the candela will only be reformulated. As a consequence, the units of the revised SI would be derived from a set of seven defining constants. This article describes the principal shortcomings of the present SI, the planned changes and the consequences for the realization and dissemination of units in the different",
+      "date_published": "2018-03-08T20:28:57+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 2,
+      "url": "https://wwg.eu.com/news-blog/revision-of-measuring-system-in-russia/",
+      "title": "Revision of measuring system in Russia  WWG",
+      "snippet": "Denis Manturov, Minister of Industry and Trade of Russia, noted the significance for Russia of the d",
+      "summary": "Denis Manturov, Minister of Industry and Trade of Russia, noted the significance for Russia of the decision on the final transition to the updated International System of Units (SI), which was adopted in Paris at the 26th General Conference on Weights and Measures. The transition to the new System of Units will lead to an improvement in the quality of measurements and will make it possible to use new, higher accuracy technologies. Four basic units were redefined - kilogram, kelvin, ampere and mole. Earlier, second, candela and meter were revised. Up to this point, the definition of units was based on physical artifacts. Now the units will be determined not by physical objects, but by the fundamental constants of nature - an atom and a quantum. The completion of the SI revision is a histori",
+      "date_published": "2018-11-20T19:29:40+08:00",
+      "site_name": "wwg.eu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1fae",
+      "title": "Amount of substance and the mole in the SI - IOPscience",
+      "snippet": "1. Introduction The definitions of the SI base units undergo a fundamental revision in May 2019 that",
+      "summary": "1. Introduction The definitions of the SI base units undergo a fundamental revision in May 2019 that puts the emphasis on the 'defining constants'. From the fixed numerical values of these defining constants, expressed in the units of the SI, the complete system of units can be derived. The revised definitions are based on these constants and are therefore inherently stable. On this occasion, the definition of the mole, a centrepiece of measurements in chemistry, is also revised. This required extremely accurate measurements of the relevant defining constant, the Avogadro constant, in order to assure the continuity of measurement results before and after the revision. The revised definition of the mole is as follows [ 1 ]: 'The mole, symbol mol, is the SI unit of amount of substance. One m",
+      "date_published": "2019-06-03T10:25:27+08:00",
+      "site_name": "IOPscience"
+    },
+    {
+      "index": 4,
+      "url": "https://www.iso.org/es/contents/news/2018/11/Ref2348.html",
+      "title": "Weighing it all up",
+      "snippet": "Weighing it all up 4 minutos de lectura Publicado el 16 noviembre 2018 Compartir en Twitter, Faceboo",
+      "summary": "Weighing it all up 4 minutos de lectura Publicado el 16 noviembre 2018 Compartir en Twitter, Facebook, Linkedin We’ve been using measurement since the beginning of time. Today, the world’s scientific community is making a fundamental change in how we measure things by redefining the kilogramme, the kelvin, the ampere and the mole, four of the seven base units of the International System of Units (SI). An ISO and IEC series of standards plays a crucial role. Did you know that the humble kilogramme has, until now, been defined by an object that weighs... one kilogramme? And that the measurement unit of temperature – the kelvin – is based on an intrinsic property of water? While this has worked for centuries, the world’s leading scientists have found that, over time, these definitions have be",
+      "date_published": "2018-11-16T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 5,
+      "url": "https://www.degruyter.com/document/doi/10.1515/pac-2017-0106/html",
+      "title": "Definition of the mole (IUPAC Recommendation 2017)",
+      "snippet": "Roberto Marquardt , Juris Meija , Zoltán Mester , Marcy Towns , Ron Weir , Richard Davis and Jürgen ",
+      "summary": "Roberto Marquardt , Juris Meija , Zoltán Mester , Marcy Towns , Ron Weir , Richard Davis and Jürgen Stohner From the journal Pure and Applied Chemistry https://doi.org/10.1515/pac-2017-0106 Cite this Share this Abstract In 2011 the General Conference on Weights and Measures (CGPM) noted the intention of the International Committee for Weights and Measures (CIPM) to revise the entire International System of Units (SI) by linking all seven base units to seven fundamental physical constants. Of particular interest to chemists, new definitions for the kilogram and the mole have been proposed. A recent IUPAC Technical Report discussed these new definitions in relation to immediate consequences for the chemical community. This IUPAC Recommendation on the preferred definition of the mole follows",
+      "date_published": "2018-01-08T03:55:04+08:00",
+      "site_name": "De Gruyter"
+    },
+    {
+      "index": 6,
+      "url": "https://www.interfax.ru/world/638215",
+      "title": "Килограмм \"отвязали\" от материального эталона",
+      "snippet": "Килограмм\n\"отвязали\"\nот\nматериального\nэталона\nНа\nконференции\nпо\nмерам\nи\nвесам\nтакже\nутвердили\nновое\n",
+      "summary": "Килограмм\n\"отвязали\"\nот\nматериального\nэталона\nНа\nконференции\nпо\nмерам\nи\nвесам\nтакже\nутвердили\nновое\nопределение\nампера,\nкельвина\nи\nмоля\nЕсть\nобновление\nот\n20:31\n→\nФото:\nТАСС,\nМаксим\nБлохин\nМосква.\n16\nноября.\nINTERFAX.RU\n-\nУчастники\n26-й\nГенеральной\nконференции\nпо\nмерам\nи\nвесам\nв\nПариже\nприняли\nисторическое\nрешение\nоб\nизменении\nопределений\nчетырех\nиз\nсеми\nосновных\nединиц\nМеждународной\nсистемы\nединиц\n(СИ)\n—\nкилограмма,\nампера,\nкельвина\nи\nмоля,\nсообщает\nсайт\nN+1.\nЭтим\nрешением\nкилограмм\nбыл\n\"отвязан\"\nот\nматериального\nносителя-эталона,\nи\nтеперь\nопределяется\nчерез\nпостоянную\nПланка.\nС\nэтого\nмомента\nвсе\nединицы\nсистемы\nСИ\nпривязаны\nк\nфундаментальным\nфизическим\nконстантам.\nТрансляция\nзаседания\nконференции,\nгде\nединогласно\nбыло\nпринято\nэто\nрешение,\nвелась\nна\nсайте\nМеждународного\nбюро\nмер\nи\nвесов.",
+      "date_published": "2018-11-16T16:22:00+08:00",
+      "site_name": "www.interfax.ru"
+    },
+    {
+      "index": 7,
+      "url": "https://www.iso.org/news/ref2348.html",
+      "title": "Weighing it all up",
+      "snippet": "Weighing it all up 4 minutes to read Published on 16 November 2018 Share on Twitter, Facebook, Linke",
+      "summary": "Weighing it all up 4 minutes to read Published on 16 November 2018 Share on Twitter, Facebook, Linkedin We’ve been using measurement since the beginning of time. Today, the world’s scientific community is making a fundamental change in how we measure things by redefining the kilogramme, the kelvin, the ampere and the mole, four of the seven base units of the International System of Units (SI). An ISO and IEC series of standards plays a crucial role. Did you know that the humble kilogramme has, until now, been defined by an object that weighs... one kilogramme? And that the measurement unit of temperature – the kelvin – is based on an intrinsic property of water? While this has worked for centuries, the world’s leading scientists have found that, over time, these definitions have been shown",
+      "date_published": "2018-11-16T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 8,
+      "url": "https://www.doc88.com/p-9909136583267.html",
+      "title": "ISO 2955-1983 Standard国际标准化组织国际标准规范电子版下载 2 - 道客巴巴",
+      "snippet": "下载积分: 1900 内容提示: ISO 2955-1983 (EI TabIe 1 - Representations of units Marne of unit Base SI units me",
+      "summary": "下载积分: 1900 内容提示: ISO 2955-1983 (EI TabIe 1 - Representations of units Marne of unit Base SI units metre kilogram second ampere kelvin mole candela -- Supplementary SI units m kg S A K mol cd m kg S A K mol cd m kg S a k mol cd M KG s A K MOL CD radian steradian Derived Sf units with special names rad rad sr sr rad sr RAD SR hertz newton Pascal joule watt coulomb volt farad ohm Siemens Weber tesla henry degree Celsius lumen lux becquerel gw * sievert Other units from ISO 1000 Hz N Pa J W C V F Cl S Wb T H OC Im IX Bq GY SV ... 文档格式:PDF | 页数:4 | 浏览次数:5 | ISO 2955-1983 (EI TabIe 1 - Representations of units Marne of unit Base SI units metre kilogram second ampere kelvin mole candela -- Supplementary SI units m kg S A K mol cd m kg S A K mol cd m kg S a k mol cd M KG s A K MOL CD radian sterad",
+      "date_published": "2019-01-12T05:44:51+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 9,
+      "url": "https://www.doc88.com/p-6761648227979.html",
+      "title": "ASTM R0017美国材料与试验协会标准电子版 - 道客巴巴",
+      "snippet": "粉丝量:5 该文档贡献者很忙,什么也没留下。 下载此文档 相关 目录 笔记 书签 暂无目录 点击鼠标右键菜单,创建目录 暂无笔记 选择文本,点击鼠标右键菜单,添加笔记 暂无书签 在左侧文档中,点击鼠标",
+      "summary": "粉丝量:5 该文档贡献者很忙,什么也没留下。 下载此文档 相关 目录 笔记 书签 暂无目录 点击鼠标右键菜单,创建目录 暂无笔记 选择文本,点击鼠标右键菜单,添加笔记 暂无书签 在左侧文档中,点击鼠标右键,添加书签 下载积分: 3000 内容提示: UNITSThe International System of Units (SI) is based on seven fundamental (base) units:Base UnitsQuantity Name Symbollength metre mmass kilogram kgtime second selectric current ampere Athermodynamic temperature kelvin Kamount of substance mole molluminous intensity candela cdand a number of derived units which are combinations of base units and which may have specialnames and symbols: Examples of Derived UnitsQuantity Expression Name Symbolacceleration angular rad/s 2 linear m/s 2angle plane dimen... 文档格式:PDF | 页数:5 | 浏览次数:1 | UNITSThe International System of Units (SI) is based on seven fundamental (base) units:Base UnitsQuantity Name Symbollength metre mmass kilogr",
+      "date_published": "2019-10-31T15:22:12+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 10,
+      "url": "http://korean.people.com.cn/125816/15743019.html",
+      "title": "'킬로그람' 등 네가지 기본단위 새롭게 정의--인민넷 조문판--人民网",
+      "snippet": "'킬로그람'\n등\n네가지\n기본단위\n새롭게\n정의\n2018년\n11월\n19일\n15:07【글자\n크게\n복원\n작게】【메모】【프린트】【창닫기】\n빠리\n11월\n16일발\n신화통신(기자\n장만):\n제26",
+      "summary": "'킬로그람'\n등\n네가지\n기본단위\n새롭게\n정의\n2018년\n11월\n19일\n15:07【글자\n크게\n복원\n작게】【메모】【프린트】【창닫기】\n빠리\n11월\n16일발\n신화통신(기자\n장만):\n제26회\n국제계량대회는\n16일\n'국제단위제\n수정'\n결의를\n통과했는데\n국제표준\n질량단위\n'킬로그람'을\n포함한\n네가지\n기본단위의\n정의를\n바꿨다.\n새로운\n국제단위체계는\n2019년\n5월\n20일\n세계계량일부터\n정식으로\n발효된다.\n새로운\n국제단위체계는\n물리상수를\n리용하여\n질량단위\n'킬로그람',\n전류단위\n'암페어',\n온도단위\n'켈빈'과\n물질의\n량\n단위\n'몰'에\n대해\n새롭게\n정의했다.\n기본적인\n물리상수로\n계량단위를\n정의하면\n안정성과\n정확도를\n크게\n높일\n수\n있다.\n그중\n가장\n관심을\n받는\n'킬로그람'의\n정의는\n량자력학중의\n플랑크상수를\n기준으로\n하는데\n그\n원리는\n질량이\n1킬로그람인\n물체를\n움직이는\n기계력을\n플랑크상수로\n표달할\n수있는\n자기력으로\n환산한\n다음\n재차\n질량에너지\n전환공식으로\n질량을\n환산하는\n것이다.근\n130년\n동안\n'1킬로그람'\n질량단위는\n직경과\n높이가\n모두\n약\n39밀리메터인\n백금과\n이리디움\n합금으로\n만들어진\n금속원기,\n즉\n'국제킬로그람원기'로\n정의했는데\n이를\n'대K(大K)'라고도\n부른다.\n'대K'\n원기는\n빠리\n서부\n교외의\n한\n지하\n저장실내에\n보존되여\n있으며\n공기오염과\n산화\n등\n요소의\n영향으로\n질량에\n미세한\n변화가\n생겨\n이미\n현대의\n정밀한\n측량요구를\n만족시킬\n수\n없었다.\n때문에\n과학계에서는\n계속하여\n물리상수를\n기초로\n한\n정의로\n대체하려\n했다.\n이번\n국제계량대회는\n11월\n13일부터\n16일까지\n빠리\n근교의\n베르사유에서\n개최됐다.\n국제계량대회는\n근\n몇십",
+      "date_published": "2018-11-19T00:00:00+08:00",
+      "site_name": "人民网"
+    },
+    {
+      "index": 11,
+      "url": "https://doi.org/10.1016/j.crhy.2019.02.003",
+      "title": "The ampere and the electrical units in the quantum era",
+      "snippet": "[L'ampère et les unités électriques à l'ère quantique] 1 Laboratoire national de métrologie et d'ess",
+      "summary": "[L'ampère et les unités électriques à l'ère quantique] 1 Laboratoire national de métrologie et d'essais, 29, avenue Roger-Hennequin, 78197 Trappes, France Comptes Rendus. Physique, The new International System of Units / Le nouveau Système international d’unités, Volume 20 (2019) no. 1-2, pp. 92-128. En fixant deux constantes fondamentales de la mécanique quantique, la constante de Planck h et la charge élémentaire e , le « Système international » (SI) d'unités révisé prend explicitement en considération la mécanique quantique. Cette évolution souligne également l'importance de cette théorie, qui sous-tend les réalisations les plus exactes des unités. À partir du 20 mai 2019, les nouvelles définitions du kilogramme et de l'ampère, établies à partir des valeurs fixées de h et de e , respect",
+      "date_published": "2019-01-01T12:02:42+08:00",
+      "site_name": "Home Page"
+    },
+    {
+      "index": 12,
+      "url": "https://www.chemsoc.org.cn/a2716.html",
+      "title": "国际计量大会重新定义“摩尔” - 中国化学会",
+      "snippet": "中国化学会宗旨 团结组织全国化学工作者,促进化学学科和技术的普及、推广、繁荣和发展,提高社会成员的科学素养,促进人才的成长,发挥化学在促进国民经济可持续发展和高新技术创新中的作用,为力争使我国化学科学",
+      "summary": "中国化学会宗旨 团结组织全国化学工作者,促进化学学科和技术的普及、推广、繁荣和发展,提高社会成员的科学素养,促进人才的成长,发挥化学在促进国民经济可持续发展和高新技术创新中的作用,为力争使我国化学科学跻身国际先进行列而不懈努力。 当地时间2018年11月16日,在法国巴黎凡尔赛举行的第26届国际计量大会(CGPM)代表大会正式通过了修改部分国际单位制(SI)定义的决议。 根据决议,千克(kg)、安培(A)、开尔文(K)和摩尔(mol)这4个基本单位将全部采用基本物理常数来定义,分别以普朗克常数(h)、基本电荷(e)、玻尔兹曼常数(k)和阿伏伽德罗常数(NA)的固定数值来实现新的定义。这是国际测量体系第一次全部建立在不变的常数上,保证了国际单位制(SI)的长期稳定性。新的SI将于2019年5月20日起正式实施。每年的5月20日是世界计量日。 物质的量“摩尔”的新定义为:包含 6.022 140 76×10 23 个基本物质的物质的量。 CGPM-2018/26th-CGPM-Resolutions.pdf",
+      "date_published": "2018-11-21T02:34:01+08:00",
+      "site_name": "中国化学会"
+    },
+    {
+      "index": 13,
+      "url": "https://www.bzwz.com/Library/LibraryDetail/179.html",
+      "title": "国际单位制(SI)的7个基本单位的最新定义",
+      "snippet": "国际单位制(SI)的7个基本单位的最新定义 千克 (kg): 测量:质量; 基于:普朗克常数; 定义: 一千克等于普朗克常数除以6.62607015×10-34m-2s。 安培(A): 测量:电流; ",
+      "summary": "国际单位制(SI)的7个基本单位的最新定义 千克 (kg): 测量:质量; 基于:普朗克常数; 定义: 一千克等于普朗克常数除以6.62607015×10-34m-2s。 安培(A): 测量:电流; 基于:电子电量; 定义:1/(1.602176634×10-19)个基本电荷每秒流动所构成的电流。 摩尔(mol): 测量: 物质的量; 基于:阿伏加德罗常数; 定义:包含6.02214076×1023个指定基本粒子的系统的物质的量。 坎德拉(cd): 测量:光强度; 基于:540×1012赫兹的单色光的发光功效; 定义:频率为 540×1012赫兹,辐射强度等于1/683 瓦特每球面度的单色光的发光强度。 开尔文(K):测量:温度;基于:玻尔兹曼常数;定义:等价于热力学能量发生1.380649×10-23焦耳的改变。",
+      "date_published": "2019-06-29T18:15:59+08:00",
+      "site_name": "标准物质网"
+    },
+    {
+      "index": 14,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-319-77577-7_14",
+      "title": "From Base Units to Derived Units  SpringerLink",
+      "snippet": "Abstract Base units in a measurement system are a handful of defined quantities from which all other",
+      "summary": "Abstract Base units in a measurement system are a handful of defined quantities from which all other measurements in the system can be derived. SI base units are mass (kg), length (m), time (s), thermodynamic temperature (K), luminous intensity (cd), electric current (A), and the chemical amount of a substance (mol). A similar set of base units is used in the English/US system. These base units are defined in terms of universal constants or properties which, for all practical purposes, remain the same in our common frames of reference. The base units give rise to what we will call here secondary units which are used to develop all the other derived units. The secondary units include measurements like area, volume, velocity, acceleration, and plane angle. There is only a handful of the seco",
+      "date_published": "2018-05-18T10:48:29+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 15,
+      "url": "https://news.sina.cn/gj/2018-11-17/detail-ihnyuqhh5116828.d.html",
+      "title": "国际计量大会：“千克”等4个基本单位被重新定义",
+      "snippet": "原标题:国际计量大会:“千克”等4个基本单位被重新定义\n来源:央视新闻客户端\n国家市场监管总局今天发布消息,第26届国际计量大会昨天经包括中国在内的各成员国表决,通过关于“修订国际单位制(SI)”的1",
+      "summary": "原标题:国际计量大会:“千克”等4个基本单位被重新定义\n来源:央视新闻客户端\n国家市场监管总局今天发布消息,第26届国际计量大会昨天经包括中国在内的各成员国表决,通过关于“修订国际单位制(SI)”的1号决议。根据决议,千克、安培、开尔文和摩尔4个国际单位制的基本单位将被重新定义,于2019年5月20日起正式生效。这4个基本单位,千克将用普朗克常数(h)定义;安培将用电子电荷(e)定义;开尔文将用玻尔兹曼常数(k)定义;摩尔将用阿伏伽德罗常数(NA)定义。这是国际测量体系第一次全部建立在不变的常数上,保证了国际单位制(SI)的长期稳定性。",
+      "date_published": "2018-11-18T00:52:00+08:00",
+      "site_name": "新浪新闻触屏版"
+    },
+    {
+      "index": 16,
+      "url": "http://www.huoshuiyuan.org/knowlage/jll/2018/1219/4893.html",
+      "title": "SI修订发生了哪些变化? - 活水源-北京创博鉴指,职业资格证书,化验员培训,计量培训,食品检验,化学检验 - 活水源认证咨询培训服务平台_测量管理体...",
+      "snippet": "新定义将影响4个基本单位: 千克 用普朗克常数(h)定义; 安培 用电子电荷(e)定义 开尔文 用玻尔兹曼常数(k)定义 摩尔 用阿伏伽德罗常数(NA)定义 用基本物理常数定义千克,将保持长期稳定与可",
+      "summary": "新定义将影响4个基本单位: 千克 用普朗克常数(h)定义; 安培 用电子电荷(e)定义 开尔文 用玻尔兹曼常数(k)定义 摩尔 用阿伏伽德罗常数(NA)定义 用基本物理常数定义千克,将保持长期稳定与可靠。而现行千克定义稳定与否,则是存疑的。",
+      "date_published": "2018-12-19T00:00:00+08:00",
+      "site_name": "www.huoshuiyuan.org"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://link.springer.com/article/10.1007/s11018-018-1336-2",
+      "title": "The Revision of the SI – Towards an International System of Units Based on Defining Constants Measurement Techniques",
+      "snippet": "Following many years of intense investigations, leading to significant progress with the determination of fundamental constants, it is now likely that the General Conference for Weights and Measures (CGPM) will approve revised definitions for the SI base units at its next meeting in November 2018. It is proposed that the definitions for the kilogram, the ampere, the kelvin, and the mole will be based on new physical concepts, whereas the definitions for the second, the meter and the candela will only be reformulated. As a consequence, the units of the revised SI would be derived from a set of ",
+      "summary": null,
+      "date": "2018-03-08",
+      "site": "springer.com"
+    },
+    {
+      "index": 2,
+      "url": "https://wwg.eu.com/news-blog/revision-of-measuring-system-in-russia/",
+      "title": "Revision of measuring system in Russia WWG",
+      "snippet": "Denis Manturov, Minister of Industry and Trade of Russia, noted the significance for Russia of the decision on the final transition to the updated International System of Units (SI), which was adopted in Paris at the 26th General Conference on Weights and Measures. The transition to the new System of Units will lead to an improvement in the quality of measurements and will make it possible to use new, higher accuracy technologies. Four basic units were redefined - kilogram, kelvin, ampere and mole. Earlier, second, candela and meter were revised. Up to this point, the definition of units was b",
+      "summary": null,
+      "date": "2018-11-20",
+      "site": "eu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1fae",
+      "title": "Amount of substance and the mole in the SI - IOPscience",
+      "snippet": "1. Introduction The definitions of the SI base units undergo a fundamental revision in May 2019 that puts the emphasis on the 'defining constants'. From the fixed numerical values of these defining constants, expressed in the units of the SI, the complete system of units can be derived. The revised definitions are based on these constants and are therefore inherently stable. On this occasion, the definition of the mole, a centrepiece of measurements in chemistry, is also revised. This required extremely accurate measurements of the relevant defining constant, the Avogadro constant, in order to",
+      "summary": null,
+      "date": "2019-06-03",
+      "site": "iop.org"
+    },
+    {
+      "index": 4,
+      "url": "https://www.iso.org/es/contents/news/2018/11/Ref2348.html",
+      "title": "Weighing it all up",
+      "snippet": "Weighing it all up 4 minutos de lectura Publicado el 16 noviembre 2018 Compartir en Twitter, Facebook, Linkedin We’ve been using measurement since the beginning of time. Today, the world’s scientific community is making a fundamental change in how we measure things by redefining the kilogramme, the kelvin, the ampere and the mole, four of the seven base units of the International System of Units (SI). An ISO and IEC series of standards plays a crucial role. Did you know that the humble kilogramme has, until now, been defined by an object that weighs... one kilogramme? And that the measurement ",
+      "summary": null,
+      "date": "2018-11-16",
+      "site": "iso.org"
+    },
+    {
+      "index": 5,
+      "url": "https://www.degruyter.com/document/doi/10.1515/pac-2017-0106/html",
+      "title": "Definition of the mole (IUPAC Recommendation 2017)",
+      "snippet": "Roberto Marquardt , Juris Meija , Zoltán Mester , Marcy Towns , Ron Weir , Richard Davis and Jürgen Stohner From the journal Pure and Applied Chemistry https://doi.org/10.1515/pac-2017-0106 Cite this Share this Abstract In 2011 the General Conference on Weights and Measures (CGPM) noted the intention of the International Committee for Weights and Measures (CIPM) to revise the entire International System of Units (SI) by linking all seven base units to seven fundamental physical constants. Of particular interest to chemists, new definitions for the kilogram and the mole have been proposed. A re",
+      "summary": null,
+      "date": "2018-01-08",
+      "site": "degruyter.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.iso.org/news/ref2348.html",
+      "title": "Weighing it all up",
+      "snippet": "Weighing it all up 4 minutes to read Published on 16 November 2018 Share on Twitter, Facebook, Linkedin We’ve been using measurement since the beginning of time. Today, the world’s scientific community is making a fundamental change in how we measure things by redefining the kilogramme, the kelvin, the ampere and the mole, four of the seven base units of the International System of Units (SI). An ISO and IEC series of standards plays a crucial role. Did you know that the humble kilogramme has, until now, been defined by an object that weighs... one kilogramme? And that the measurement unit of ",
+      "summary": null,
+      "date": "2018-11-16",
+      "site": "iso.org"
+    },
+    {
+      "index": 8,
+      "url": "https://www.doc88.com/p-9909136583267.html",
+      "title": "ISO 2955-1983 Standard国际标准化组织国际标准规范电子版下载 2 - 道客巴巴",
+      "snippet": "下载积分: 1900 内容提示: ISO 2955-1983 (EI TabIe 1 - Representations of units Marne of unit Base SI units metre kilogram second ampere kelvin mole candela -- Supplementary SI units m kg S A K mol cd m kg S A K mol cd m kg S a k mol cd M KG s A K MOL CD radian steradian Derived Sf units with special names rad rad sr sr rad sr RAD SR hertz newton Pascal joule watt coulomb volt farad ohm Siemens Weber tesla henry degree Celsius lumen lux becquerel gw * sievert Other units from ISO 1000 Hz N Pa J W C V F Cl S Wb T H OC Im IX Bq GY SV ... 文档格式:PDF | 页数:4 | 浏览次数:5 | ISO 2955-1983 (EI TabIe 1 - Representatio",
+      "summary": null,
+      "date": "2019-01-12",
+      "site": "doc88.com"
+    },
+    {
+      "index": 9,
+      "url": "https://www.doc88.com/p-6761648227979.html",
+      "title": "ASTM R0017美国材料与试验协会标准电子版 - 道客巴巴",
+      "snippet": "粉丝量:5 该文档贡献者很忙,什么也没留下。 下载此文档 相关 目录 笔记 书签 暂无目录 点击鼠标右键菜单,创建目录 暂无笔记 选择文本,点击鼠标右键菜单,添加笔记 暂无书签 在左侧文档中,点击鼠标右键,添加书签 下载积分: 3000 内容提示: UNITSThe International System of Units (SI) is based on seven fundamental (base) units:Base UnitsQuantity Name Symbollength metre mmass kilogram kgtime second selectric current ampere Athermodynamic temperature kelvin Kamount of substance mole molluminous intensity candela cdand a number of derived units which are combinations of base units and which may have specialnames and symbols: Examples of Derived UnitsQuantity Expression Name Symbolacceleration angular rad/s 2 li",
+      "summary": null,
+      "date": "2019-10-31",
+      "site": "doc88.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 6,
+      "url": "https://www.interfax.ru/world/638215",
+      "title": "Килограмм \"отвязали\" от материального эталона",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://korean.people.com.cn/125816/15743019.html",
+      "title": "'킬로그람' 등 네가지 기본단위 새롭게 정의--인민넷 조문판--人民网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://doi.org/10.1016/j.crhy.2019.02.003",
+      "title": "The ampere and the electrical units in the quantum era",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.chemsoc.org.cn/a2716.html",
+      "title": "国际计量大会重新定义“摩尔” - 中国化学会",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.bzwz.com/Library/LibraryDetail/179.html",
+      "title": "国际单位制(SI)的7个基本单位的最新定义",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-319-77577-7_14",
+      "title": "From Base Units to Derived Units  SpringerLink",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://news.sina.cn/gj/2018-11-17/detail-ihnyuqhh5116828.d.html",
+      "title": "国际计量大会：“千克”等4个基本单位被重新定义",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "http://www.huoshuiyuan.org/knowlage/jll/2018/1219/4893.html",
+      "title": "SI修订发生了哪些变化? - 活水源-北京创博鉴指,职业资格证书,化验员培训,计量培训,食品检验,化学检验 - 活水源认证咨询培训服务平台_测量管理体...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "b85f2c462d2508444a9b73ec0ded8d8a7819335aad4cc4ec0a3b4f0b5fc64868",
+    "candidates": "270c1c8b04b85cbcee0249c024d4690abf7586d6c9cc910ea020b452640143ad",
+    "file": "9839c2499532db3803a0665d710e44f27129ef7f95cd8f062bc1e2c54f624d7a"
+  }
+}

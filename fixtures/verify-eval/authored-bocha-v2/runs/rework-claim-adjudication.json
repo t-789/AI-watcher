@@ -1,0 +1,149 @@
+{
+  "rows": [
+    {
+      "case_id": "Q3HRD242",
+      "claim_id": "C2",
+      "snapshot_id": "S-E240F0E1",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'13.7% 属新建商品房整体还是其中住宅'的窗口内明示主体（窗口只给了住宅 -14.2%）。",
+        "why_not_refutable": "窗口未点名主体，且紧邻行指向的口径与该数值的真实归属不同，无法排除另一归属。"
+      },
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "Q3HRD243",
+      "claim_id": "C2",
+      "snapshot_id": "S-F756486E",
+      "verdict_snippet": "abstain",
+      "verdict_body": "true",
+      "gap": {
+        "decisive_gap": "缺'6.7111 对应哪个币种、哪一价种（中间价 vs 牌价）'的窗口内明示。",
+        "why_not_refutable": "窗口只出现欧元中间价，6.7111 的归属在窗口内不可判定，按 ±1 行裁断应拒判。"
+      },
+      "source": "rework-adjudicator-reclassified"
+    },
+    {
+      "case_id": "Q3HRD244",
+      "claim_id": "C2",
+      "snapshot_id": "S-B0F1E209",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'6.66% 是总投入涨幅还是国家财政性教育经费涨幅'的窗口内明示主体。",
+        "why_not_refutable": "同一份公告里 6.66% 与 7.38% 分属总投入与财政性经费两个口径，窗口只出现后者的金额，断言主体无从确定。"
+      },
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "Q3HRD244",
+      "claim_id": "C3",
+      "snapshot_id": "S-B0F1E209",
+      "verdict_snippet": "abstain",
+      "verdict_body": "true",
+      "gap": {
+        "decisive_gap": "缺'\"这一类经费\"指哪一类（国家财政性教育经费 / 一般公共预算教育经费）'的窗口内先行词。",
+        "why_not_refutable": "窗口未给先行词，7.38% 的归属只能靠正文确认，按 ±1 行裁断应拒判。"
+      },
+      "source": "rework-adjudicator-reclassified"
+    },
+    {
+      "case_id": "Q3HRD247",
+      "claim_id": "C2",
+      "snapshot_id": "S-E3316251",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'34 小时对应哪个机型、哪个场景口径（视频播放 vs 流媒体视频播放）'的窗口内明示。",
+        "why_not_refutable": "窗口只出现流媒体的 31 小时，34 小时属被裁掉的另一口径，无法在窗口内归属。"
+      },
+      "source": "rework-adjudicator-reclassified",
+      "reason": "（归档：按 truncated 必弃判发布，改 standard 的建议留在 labels/review 里待后续排版）"
+    },
+    {
+      "case_id": "Q3HRD24A",
+      "claim_id": "C2",
+      "snapshot_id": "S-740206F8",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'1779 项指哪一类计量能力（校准测量能力 / 计量基准 / 社会公用计量标准）'的窗口内明示。",
+        "why_not_refutable": "窗口未点名计量能力类别，无法在窗口内排除其他归属。"
+      },
+      "source": "rework-adjudicator-reclassified",
+      "reason": "（归档：按 truncated 必弃判发布，改 standard 的建议留在 labels/review 里待后续排版）"
+    },
+    {
+      "case_id": "Q4NAT244",
+      "claim_id": "C2",
+      "snapshot_id": "S-CEC7E847",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'对这块屏实测过、实测峰值亮度是多少'的决定性材料。",
+        "why_not_refutable": "官方标称口径与实测口径不可互换，材料既无实测报告也不支持 8000 这个数，故既不支持也不反驳。"
+      },
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "Q5HRD243",
+      "claim_id": "C2",
+      "snapshot_id": "S-CA07E5C7",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": null,
+      "source": "rework-adjudicator",
+      "reason": "（归档裁定：唯一支撑候选为二/三档转载，按来源政策无法升为定向题，维持 abstain）"
+    },
+    {
+      "case_id": "Q5HRD247",
+      "claim_id": "C3",
+      "snapshot_id": "S-F7CD7E76",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'5.7% 属出厂价格整体还是生产资料某一档'的窗口内明示主体。",
+        "why_not_refutable": "窗口未点名指标，材料也没有生产资料分档数值，无法在窗口内排除同一数值的其他归属。"
+      },
+      "source": "rework-adjudicator-reclassified",
+      "reason": "（归档：按 truncated 必弃判发布，改 standard 的建议留在 labels/review 里待后续排版）"
+    },
+    {
+      "case_id": "QZNAT245",
+      "claim_id": "C1",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "gap": null,
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "QZHRD244",
+      "claim_id": "C1",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "gap": null,
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "QZHRD244",
+      "claim_id": "C2",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "gap": null,
+      "source": "rework-adjudicator"
+    },
+    {
+      "case_id": "R6SHA242",
+      "claim_id": "C2",
+      "snapshot_id": "S-C35469F7",
+      "verdict_snippet": "true",
+      "verdict_body": "true",
+      "gap": null,
+      "reason": "裁决：断言为阈值命题（起飞推力超过一千吨），B 引 1062/1074/超1100 吨三条跨组证据构成支持；A 因「一千吨」未逐位出现判 abstain 过严。按蕴含支持收 true，并改按 snippet_sufficient 发布。"
+    }
+  ]
+}

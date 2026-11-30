@@ -5,8 +5,9 @@
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
 import { buildLockedInput, claimForJudge } from "./lib/locked-input.mjs";
+import { createFrozenPageReader, loadFrozenBodies } from "./lib/locked-input-v2.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { VERIFY } from "../src/core/constants.js";
 import { createAI } from "../src/server/ai.js";
@@ -17,12 +18,21 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stringOptions = ["dir", "phase", "stage", "limit", "concurrency", "case", "cases", "tasks", "split", "determinism", "out", "cache", "dump-inputs"];
 const { values } = parseArgs({ options: {
   ...Object.fromEntries(stringOptions.map(name => [name, { type: "string" }])),
-  "offline-check": { type: "boolean" }, "list-tasks": { type: "boolean" },
+  "offline-check": { type: "boolean" }, "list-tasks": { type: "boolean" }, "fetch-body": { type: "boolean" },
 } });
 const value = (name, fallback) => values[name.slice(2)] ?? fallback;
 const requestedTasks = values.tasks === undefined ? null : new Set(values.tasks.split(",").map(id => id.trim()));
 if (requestedTasks?.has("")) throw new Error("--tasks 需要完整任务 ID，多个 ID 用逗号分隔");
 const DIR = resolve(process.cwd(), value("--dir", "fixtures/verify-eval/authored-bocha-v1"));
+const DATASET = basename(DIR);
+const fetchBody = Boolean(values["fetch-body"]);
+const expectedForTask = (task) => (fetchBody
+  ? (task.expected_body !== undefined ? task.expected_body : task.expected)
+  : (task.expected_snippet ?? task.expected));
+if (fetchBody && !existsSync(join(DIR, "bodies"))) {
+  throw new Error("--fetch-body 需要数据集目录下存在冻结正文目录 bodies/");
+}
+const frozenBodies = fetchBody ? loadFrozenBodies(join(DIR, "bodies")) : null;
 const PHASE = value("--phase", "all");
 const STAGES = String(value("--stage", requestedTasks ? "judge" : "extract,judge")).split(",").map((s) => s.trim()).filter(Boolean);
 const LIMIT = Number(value("--limit", "0"));
@@ -82,7 +92,11 @@ if (requestedTasks) {
   if (missing.length) throw new Error("以下任务不存在或不在当前筛选范围：" + missing.join("、"));
 }
 if (values["list-tasks"]) {
-  for (const task of selectedTasks) console.log([task.task_id, task.expected === "pending" ? "待审跳过" : "可运行", task.claim_text].join("\t"));
+  for (const task of selectedTasks) {
+    const exp = expectedForTask(task);
+    const label = exp === "pending" ? "待审跳过" : exp === null ? "正文不评估跳过" : "可运行";
+    console.log([task.task_id, label, task.claim_text].join("\t"));
+  }
   console.log("共 " + selectedTasks.length + " 道任务（未调用模型）");
   process.exit(0);
 }
@@ -214,6 +228,7 @@ async function runExtract(ai, store, input, row) {
     degraded: out.degraded === true, claims_count: claims.length,
     claims: claims.map((claim) => ({ text: claim.text, query: claim.query ?? null })),
     claim_objects: claims,
+    deferred: Array.isArray(out.deferred) ? out.deferred : [],
     main_hit: mainHit, within_k: mainHit.index !== null && mainHit.index < VERIFY.maxClaims,
     extras: extra, reject_hits: rejectHits,
     segments_sent: store.getSegments(contentId).length,
@@ -239,7 +254,8 @@ async function runJudge(ai, store, input, task, snapshot) {
     },
     extractClaims: async () => ({ claims: [judgeClaim], deferred: [], accepted_keys: [], model: ai.model, cached: false, degraded: false }) };
   const search = frozenSearch(snapshot);
-  const verifier = createVerifier({ store, ai: fixed, search, strategy: "legacy" });
+  const pageReader = fetchBody && frozenBodies ? createFrozenPageReader(frozenBodies) : null;
+  const verifier = createVerifier({ store, ai: fixed, search, ...(pageReader ? { pageReader } : {}), strategy: "legacy" });
   const before = ai.usageStats();
   const started = performance.now();
   const result = await verifier.run(contentId, { trigger: "manual" });
@@ -254,6 +270,7 @@ async function runJudge(ai, store, input, task, snapshot) {
     status: result.status,
     elapsed_ms: Math.round(performance.now() - started),
     errors: result.last_round?.errors ?? null,
+    body_ledger: result.last_round?.body_fetch ?? null,
     verdicts: (result.verifications ?? []).map((v) => ({
       claim_text: v.claim?.text ?? null, assessment: v.assessment ?? null, reason: v.assessment_reason ?? v.reason ?? null,
       auto_open_eligible: v.auto_open_eligible === true,
@@ -285,10 +302,10 @@ if (!offlineCheck) mkdirSync(dirname(CACHE), { recursive: true });
 // 每个工作槽串行处理一段中的各道题，隔离 SQLite 与用量计数。缓存共用一个同步追加的 JSONL。
 const clients = Array.from({ length: Math.min(concurrency, selected.length) }, makeAI);
 if (!offlineCheck && clients[0].mode !== "live") { console.error("请在当前终端设置 DEEPSEEK_API_KEY"); process.exit(1); }
-const report = { dataset: "authored-bocha-v1", split, offline_check: offlineCheck,
+const report = { dataset: DATASET, split, offline_check: offlineCheck,
   ...(requestedTasks ? { selected_task_ids: selectedTasks.map(task => task.task_id) } : {}),
   concurrency: clients.length, started_at: new Date().toISOString(), model: clients[0].model, policy: VERIFY.sourcePolicyVersion,
-  strategy: "legacy", body_fetch: false, stages: STAGES, case_count: selected.length, cases: [] };
+  strategy: "legacy", body_fetch: fetchBody, stages: STAGES, case_count: selected.length, cases: [] };
 async function runCase(ai, store, input) {
     const row = goldById.get(input.case_id);
     if (!row) return { case_id: input.case_id, error: "没有 gold" };
@@ -302,12 +319,14 @@ async function runCase(ai, store, input) {
       // 只按发布清单里的任务跑：pending 明确跳过并记账，绝不用片段级 expected_truth 给补查题计分
       const tasks = selectedTasks.filter((t) => t.case_id === input.case_id);
       entry.judge = [];
-      entry.skipped_pending = tasks.filter((t) => t.expected === "pending").map((t) => t.task_id);
-      for (const task of tasks.filter((t) => t.expected !== "pending")) {
+      entry.skipped_pending = tasks.filter((t) => expectedForTask(t) === "pending").map((t) => t.task_id);
+      const skippedNotEval = tasks.filter((t) => expectedForTask(t) === null).map((t) => t.task_id);
+      if (skippedNotEval.length) entry.skipped_not_evaluable = skippedNotEval;
+      for (const task of tasks.filter((t) => { const e = expectedForTask(t); return e !== "pending" && e !== null; })) {
         const snapshot = task.snapshot_id ? snapshots.get(task.snapshot_id) : null;
         if (!snapshot) { entry.judge.push({ task_id: task.task_id, error: "快照缺失" }); continue; }
         try {
-          entry.judge.push({ task_id: task.task_id, claim_id: task.claim_id, expected: task.expected,
+          entry.judge.push({ task_id: task.task_id, claim_id: task.claim_id, expected: expectedForTask(task),
             ...(await runJudge(ai, store, input, task, snapshot)) });
         } catch (error) { entry.judge.push({ task_id: task.task_id, claim_id: task.claim_id, error: String(error?.message ?? error) }); }
       }
@@ -357,10 +376,15 @@ for (const ai of clients) for (const [key, count] of Object.entries(ai.usageStat
   report.usage[key] = (report.usage[key] ?? 0) + count;
 }
 report.search_requests = 0;
-report.body_fetch_requests = 0;
+let bodyFetchRequests = 0;
+for (const c of report.cases) for (const j of c?.judge ?? []) bodyFetchRequests += Number(j?.body_ledger?.pages ?? 0);
+report.body_fetch_requests = bodyFetchRequests;
 report.fee_cny = feeOf(report.usage);
 writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n");
-console.log("报告：" + OUT + "（" + report.cases.length + " 例；模型 HTTP 尝试 " + (report.usage.http_attempts ?? 0) + " 次；博查与正文出网 0 次）");
+const netSummary = fetchBody
+  ? "（" + report.cases.length + " 例；模型 HTTP 尝试 " + (report.usage.http_attempts ?? 0) + " 次；博查出网 0 次；冻结正文离线读取 " + report.body_fetch_requests + " 次）"
+  : "（" + report.cases.length + " 例；模型 HTTP 尝试 " + (report.usage.http_attempts ?? 0) + " 次；博查与正文出网 0 次）";
+console.log("报告：" + OUT + netSummary);
 
 // DeepSeek 单价（元/百万 token，与 tools/benchmark-verify.mjs 同口径）；博查与第三方正文出网恒为 0。
 function feeOf(usage) {

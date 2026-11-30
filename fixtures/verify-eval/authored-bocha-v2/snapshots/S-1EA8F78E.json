@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-1EA8F78E",
+  "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q1",
+  "provider": "bocha",
+  "query": ".NET 9 C# 13 ships with the .NET 9 SDK learn.microsoft.com",
+  "clean_query": ".NET 9 C# 13 ships with the .NET 9 SDK learn.microsoft.com",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:33Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.xpwin7.com/soft/45730.html",
+      "title": "NET 9 SDK下载-Microsoft.NET 9 SDK官方版下载-纯净之家",
+      "snippet": "软件类型:系统相关 软件大小:212.57 MB 软件评级: 运行环境:WinAll 软件语言:简体中文 安全监测: 无插件 360 √ 腾讯 √ 金山 √ 瑞星 √ Microsoft .NET 9",
+      "summary": "软件类型:系统相关 软件大小:212.57 MB 软件评级: 运行环境:WinAll 软件语言:简体中文 安全监测: 无插件 360 √ 腾讯 √ 金山 √ 瑞星 √ Microsoft .NET 9是迄今为止.NET系列中性能表现最好的一版,它对运行时、工作负载和语言方面进行了数千项与性能相关的改进,同时运用了更高效的算法来生成更优的代码。Microsoft.NET 9为开发人员提供了更多工具和功能,简化了应用程序的开发和部署。 软件介绍 Visual Studio 支持 Visual Studio 2022 (v17.12) 包括在Visual Studio 17.12 包含的运行时 .NET 运行时 9.0.0 ASP.NET Core 运行时 9.0.0 .NET 桌面运行时 9.0.0 语言支持 C# 13.0 F# 8.0 Visual Basic 16.9 安装教程 步骤一:运行安装程序 下载完成后,运行安装程序并完成在计算机上安装 .NET 的步骤。 步骤二:验证安装 安装程序完成后,打开新的命令提示符并运行 dotnet 命令。这将验证 .NET 是否已正确安装并可供使用。 步骤三:入门 现在,你已安装 .NET,让我们使用分步教程生成首个应用。",
+      "date_published": "2024-11-13T15:09:03+08:00",
+      "site_name": "纯净之家"
+    },
+    {
+      "index": 2,
+      "url": "https://www.jb51.net/softs/926684.html",
+      "title": "NET9.0官方下载 微软AI开发平台Microsoft .NET SDK V9.0.313 中文免费最新版 32/64位 下载-脚本之家",
+      "snippet": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NE",
+      "summary": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NET\nMAUI、ASP.NET\nCore、Entity\nFramework\nCore、Windows\nForms、WPF\n和\nBlazor\n等多项核心组件的更新和改进。此外,该版本还修复了许多\nbug\n并提升了性能。\n在\n.NET\n8\n中,微软针对修剪和\nAOT\n优化了\nWeb\nAPI\n应用程序(使用\nwebapiaot\n模板)。在\n.NET\n9\n中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有\nASP.NET\nCore\n应用程序的\nDATAS\nGC。\n除了云原生,.NET\n9\n的另一个重点是让\n.NET\n开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在\n.NET\n9\n便捷地访问用于使用\nOpenAI\n和\nOSS\n模型的优秀库和文档。微软会继续在\nSemantic\nKernel、OpenAI\n和\nAzure\nSDK\n上开展合作,以确保\n.NET\n开发者在构建\nAI\n应用程序时获得优秀的开发体验。\n.NET\n9这次更新包括增强的\nWebSocket\nAPI、新的压缩选项、高级\nSignalR\n跟踪以及.NET\nMAUI\n的更新,以改善文本对齐等。\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1.\nC#\n11\n语言新特性:\n支持\nUTF-8\n字符串字面量\n支持文件范围命名空间",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 3,
+      "url": "https://m.jb51.net/softs/944573.html",
+      "title": "微软AI开发Microsoft .NET SDK v9.0.0 Mac 中文最新免费版",
+      "snippet": "微软 .NET 团队重磅推出  .NET 9  ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET 9 包含了对 C#、F#、.",
+      "summary": "微软 .NET 团队重磅推出  .NET 9  ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET 9 包含了对 C#、F#、.NET MAUI、ASP.NET Core、Entity Framework Core、Windows Forms、WPF 和 Blazor 等多项核心组件的更新和改进。此外,该版本还修复了许多 bug 并提升了性能。\n在 .NET 8 中,微软针对修剪和 AOT 优化了 Web API 应用程序(使用 webapiaot 模板)。在 .NET 9 中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有 ASP.NET Core 应用程序的 DATAS GC。\n除了云原生,.NET 9 的另一个重点是让 .NET 开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在 .NET 9 便捷地访问用于使用 OpenAI 和 OSS 模型的优秀库和文档。微软会继续在 Semantic Kernel、OpenAI 和 Azure SDK 上开展合作,以确保 .NET 开发者在构建 AI 应用程序时获得优秀的开发体验。\n.NET 9 Windows最新版\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1. C# 11 语言新特性:\n支持 UTF-8 字符串字面量\n支持文件范围命名空间\n改进的泛型协变和逆变\n初始化成员的简化语法\n2. F# 7 语言新特性:\n支持 discriminated uni",
+      "date_published": "2024-07-11T08:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 4,
+      "url": "https://www.mingx.ink/archives/65",
+      "title": "VS2022安装.NET 9 SDK",
+      "snippet": "随着.NET 9正式发布,有些项目也紧跟着更新到了.NET 9版本。为了能正常使用这些项目,则必须安装.NET 9 SDK。\n首先需要下载.net 9 sdk,注意是sdk不是运行时。\n下载好了需要在",
+      "summary": "随着.NET 9正式发布,有些项目也紧跟着更新到了.NET 9版本。为了能正常使用这些项目,则必须安装.NET 9 SDK。\n首先需要下载.net 9 sdk,注意是sdk不是运行时。\n下载好了需要在项目属性的目标框架选择.net 9\n但是可能并没有.net 9.0这个选项,这时需要在Visual Studio Installer里找到修改→单个组件,在单个组件中安装.net 9 sdk\n注意,如果你的vs2022已经许久未更新了,你很有可能看不到.net 9相关的选项。",
+      "date_published": "2024-12-09T21:36:00+08:00",
+      "site_name": "www.mingx.ink"
+    },
+    {
+      "index": 5,
+      "url": "https://dotnet.microsoft.com/zh-cn/download",
+      "title": "下载 .NET",
+      "snippet": "适用于 Windows\n.NET 9.0\n 标准期限支持  推荐的项目\n下载 .NET SDK Arm64\n版本 9.0.2,发布时间 2025年2月11日\n所有 .NET 9.0 下载 所有 .NE",
+      "summary": "适用于 Windows\n.NET 9.0\n 标准期限支持  推荐的项目\n下载 .NET SDK Arm64\n版本 9.0.2,发布时间 2025年2月11日\n所有 .NET 9.0 下载 所有 .NET 版本\n.NET 8.0\n 长期支持 \n下载 .NET SDK Arm64\n版本 8.0.13,发布时间 2025年2月11日\n所有 .NET 8.0 下载\n正在寻找以前适用于 Windows 的 .NET Framework 下载?\n 浏览 .NET 映像 \n .NET 9 中的新增功能? \n .NET 9 通过 AI 集成、性能提升和新工具增强新式应用的开发。使用 .NET Aspire 轻松构建分布式应用程序,并整合 AI 功能来丰富应用。凭借 ASP.NET Core、.NET MAUI 和 C# 13 中的更新,.NET 9 可助力创建安全、可缩放的应用程序。了解 .NET 9 中的新增功能,以及它如何有助于应用程序。 \n 了解详细信息 \n 使用 .NET 生成它 \nWeb\n为 macOS、Windows、Linux 和 Docker 构建 Web 应用和服务。\n移动和桌面\n使用单个代码库生成适用于 Windows、macOS、iOS 和 Android 的原生应用。\n云\n生成在所有主要云提供程序上运行的可缩放且有弹性的云本机应用。\n人工智能和 ML\n使用 C#、OpenAI 和 Azure 构建智能应用。\n 微服务   游戏开发   移动   桌面   前端 Web   后端 API   数据 \n增强 .NET 体验\n浏览更多工具\nVisual Studio\nWindows 上拥有完整功能的集成开发环境(IDE),用于生成每种类型的 .NET 应用程序。\n 下载 Visual Studio \nVisual Studio Code\n在 Linux、macOS 或 W",
+      "date_published": "2025-02-11T08:00:00+08:00",
+      "site_name": "Microsoft"
+    },
+    {
+      "index": 6,
+      "url": "https://pragprog.com/titles/d-nscsharp",
+      "title": "C# 13 Programming Essentials: .NET 9 Edition by Neil Smyth",
+      "snippet": "C# 13 Programming Essentials .NET 9 Edition This reference-style guide to C# 13 and .NET programming",
+      "summary": "C# 13 Programming Essentials .NET 9 Edition This reference-style guide to C# 13 and .NET programming with VisualStudio Code is designed to guide the reader from beginner tointermediate skill level. Organized in a modular format, each chaptercombines in-depth explanations with hands-on tutorials, allowing readersto put theory into practice and develop real-world programming skills.The book also includes access to over 30 knowledge quizzes. This work was written and produced entirely by the author. We are proud to be distributing it. eBook Formats: PDF for desktop/tablets epub for Apple Books, e-readers mobi for Kindle readers Get all eBook formats here for $25.99 (USD) This book is a guide to C# 13 and .NET 9 programming using VisualStudio Code tailored to help readers progress from beginne",
+      "date_published": "2024-10-29T14:51:47+08:00",
+      "site_name": "pragprog.com"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.microsoft.com/en-us/dotnet/core/whats-new/",
+      "title": "What's new in .NET 9  Microsoft Learn",
+      "snippet": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Prin",
+      "summary": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Print Article 15 contributors Feedback Learn about the new features in .NET 9 and find links to further",
+      "date_published": "2024-11-16T09:23:45+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "snippet": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NE",
+      "summary": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NET\nMAUI、ASP.NET\nCore、Entity\nFramework\nCore、Windows\nForms、WPF\n和\nBlazor\n等多项核心组件的更新和改进。此外,该版本还修复了许多\nbug\n并提升了性能。\n在\n.NET\n8\n中,微软针对修剪和\nAOT\n优化了\nWeb\nAPI\n应用程序(使用\nwebapiaot\n模板)。在\n.NET\n9\n中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有\nASP.NET\nCore\n应用程序的\nDATAS\nGC。\n除了云原生,.NET\n9\n的另一个重点是让\n.NET\n开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在\n.NET\n9\n便捷地访问用于使用\nOpenAI\n和\nOSS\n模型的优秀库和文档。微软会继续在\nSemantic\nKernel、OpenAI\n和\nAzure\nSDK\n上开展合作,以确保\n.NET\n开发者在构建\nAI\n应用程序时获得优秀的开发体验。\n.NET\n9\nWindows最新版\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1.\nC#\n11\n语言新特性:\n支持\nUTF-8\n字符串字面量\n支持文件范围命名空间\n改进的泛型协变和逆变\n初始化成员的简化语法\n2.\nF#\n7\n语言新特性:\n支持\ndiscriminated\nunio",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/hefeng_aspnet/article/details/144257795",
+      "title": ".NET 9 已发布，您可以这样升级或更新",
+      "snippet": "分类专栏: .Net9.0 文章标签: .Net9.0\n.NET 9 已经发布,您可能正在考虑更新您的 ASP.NET Core 应用程序。\n我们将介绍更新应用程序所需的内容。从更新 Visual S",
+      "summary": "分类专栏: .Net9.0 文章标签: .Net9.0\n.NET 9 已经发布,您可能正在考虑更新您的 ASP.NET Core 应用程序。\n我们将介绍更新应用程序所需的内容。从更新 Visual Studio 和下载 .NET SDK 到找出可能破坏应用程序的任何重大更改。\n下载 .NET 9 SDK\n这些是下载 .NET 9 SDK 所需的步骤。\n更新 Visual Studio\n如果您是 Windows 用户并使用 Visual Studio 2022,则需要将其更新至 17.12 或更高版本。为此,您可以转到 “帮助” 并 检查更新 。如果有任何更新,它会提示您下载并安装它们。\n将 Visual Studio 2022 社区版更新至 17.12.0\n更新 Visual Studio 应该会自动安装 .NET 9 SDK,因此无需任何进一步的步骤。\nLinux 和 Mac 用户\n如果您是 Linux 或 Mac 用户,或者不使用 Visual Studio,则需要 从 Microsoft 网站下载 .NET 9 SDK 。\nSDK 适用于 Windows、Linux 和 macOS。选择适合您操作系统的下载。\n请记住下载 SDK 而不是 Runtime。Runtime 安装在运行应用程序的 Web 服务器上。\n检查 .NET 9 SDK 是否已安装\n此时,最好检查.NET 9 SDK 是否已成功安装在您的机器上。\n在 PowerShell 窗口中,您可以键入以下命令行:\ndotnet --list-sdks \n如果有以 9 开​​头的版本,则表示 .NET 9 SDK 已成功安装。这意味着我们可以更新我们的应用程序。 \n将应用程序更新到 .NET 9\n将您的应用程序更新到.NET 9 是一个简单的步骤。\n在您的项目中,打开  .csproj 文件并将属性更新 Targ",
+      "date_published": "2024-12-12T17:02:54+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新",
+      "summary": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。\n手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。\n第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。\n手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET\nCore\n9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合创新”的理念。\n以上信息够不够劲爆?\n其实不过是微软帮助文档的pdf下载功能。\n为了大家方便,直接来下载吧。https://download.csdn.net/download/webmote/90011888\n如果你实在没积分,那么自己去下载也未尝不可。\nhttps://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/\n还好",
+      "date_published": "2024-11-19T09:19:18+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 11,
+      "url": "https://www.microsoft.com/net/download.aspx",
+      "title": "Download .NET (Linux, macOS, and Windows)",
+      "snippet": "Created with Sketch. image/svg+xml image/svg+xml image/svg+xml .NET and AI Learn how you can build i",
+      "summary": "Created with Sketch. image/svg+xml image/svg+xml image/svg+xml .NET and AI Learn how you can build intelligent solutions faster by using C#, OpenAI, and Azure. Free. Cross-platform. Open source. For Windows .NET 9.0 Standard Term Support Recommended .NET 8.0 Long Term Support Other downloads .NET Framework Docker Find official images for .NET and ASP.NET Core on the Microsoft Artifact Registry. Explore .NET images What's new in .NET 9? .NET 9 enhances modern app development with AI integration, performance boosts, and new tools. Easily build distributed applications with .NET Aspire and incorporate AI capabilities to enrich your apps. With updates across ASP.NET Core, .NET MAUI, and C# 13, .NET 9 empowers you to create secure, scalable applications. Discover what's new in .NET 9 and how it",
+      "date_published": "2025-01-16T21:06:48+08:00",
+      "site_name": "Microsoft"
+    },
+    {
+      "index": 12,
+      "url": "https://blog.csdn.net/weixin_68436326/article/details/143549208",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!-CSDN博客",
+      "snippet": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给",
+      "summary": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给你!01资料介绍该手册,可分为三大部分,第一大部分介绍C#基础知识,包括面向对象编程以及新的C#13特性。第二大部分介绍.NET9,包括管理和查询数据、监视和改进性能以及使用文件系统、异步流、序列化和加密等。第三大部分介绍如何构建和部署跨平台的应用程序,例如使用ASP.NET\nCore9.0构建Web应用程序和使用Xamarin.Forms构建移动应用程序和DevOps!按照入门,进阶,精通的模式编写,适合不同层次的读者学习,语言通俗易懂,讲解风趣幽默,风格清新活泼,读来轻松自如,酣畅淋漓!C#13按目录进行编排,每一章下面都有更具体的内容:.NET9也按目录进行编排,每一章下面都有更具体的内容:03如何获取?长按下方二维码,找我助理免费领取长按上方二维码\n2\n秒\n找我助理领取03文中部分内容截图而且,这份资料不是扫描版的,里面的文字都可以直接复制,每篇都有项目实战训练,非常便于我们学习03如何获取?长按下方二维码,找我助理免费领取长按上方二维码\n2\n秒\n找我助理领取04\n额外福利学习.NET9,怎么能不会Linux,本公众号前100名粉丝,免费领取2024最新Linux学习手册,赶紧上车!05如何获取?长按下方二维码识别,加我助理微信免费领取长按上方二维码\n2\n秒\n找助理自动获取资料\n06\n无法获取,怎么办?\n若助理二维码频繁,可以扫下面二维码进社群免费领取长按上方二维码\n2\n秒",
+      "date_published": "2024-11-05T07:45:52+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 13,
+      "url": "https://www.leavescn.com/Articles/Tags/2638",
+      "title": ".NET9",
+      "snippet": "微软发布了\n.NET\n9\nSDK\n的新版本,\n在这个新版本中引入了新的解决方案文件格式\nslnx\n的支持,\n现在可以从\ndotnet\ncli\n来创建和维护\nslnx\n了,\n并且支持了从\nsln\n迁移到",
+      "summary": "微软发布了\n.NET\n9\nSDK\n的新版本,\n在这个新版本中引入了新的解决方案文件格式\nslnx\n的支持,\n现在可以从\ndotnet\ncli\n来创建和维护\nslnx\n了,\n并且支持了从\nsln\n迁移到\nslnx,\n目前\nVisualStudio\n和\nRider\n都已经支持了\nslnx\n文件,\ndotnet\ncli\n也终于支持了\nslnx\n文件了。\n2025-02-16\n2889\n0\n.NET\n.NET9\n.slnx",
+      "date_published": "2025-02-16T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 14,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "snippet": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年",
+      "summary": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年11月12日发布 .NET 9 的最终版本,而08月09日发布的.NET 9 Preview 7 是最终发布前的最后一个预览版。这个版本将与.NET Conf 2024一同亮相,并已与  Visual  Studio 2022 17.12 预览版1一同发布,可以直接通过Visual Studio安装。同时Visual Studio Code 和 C# Dev Kit 扩展也支持.NET 9。\nC# 13 作为 .NET 9 的一部分,将带来一系列新特性,提升开发灵活性和性能,让编程体验更加流畅。\n尽管C# 13 尚未正式发布,但我们可以在 .NET 9 Preview 7 中尝试这些新特性,需要下载最新的 Visual Studio 2022 17.11 预览版。\n注意:  目前 C# 13 尚未正式发布,因此功能细节可能会有所调整。\n新特性\n1、params 集合增强,以提高灵活性\n在 C# 13 中,params关键字的使用已经扩展到不仅仅是数组,还可以应用于任何可识别的集合类型,包括System.Span< T>、System.ReadOnlySpan< T >和实现了System.Collections.Generic.IEnumerable< T >的类型。\n2、锁对象\n.NET 9 运行时引入了System.Threading.Lock类型,提供了改进的线程同步机制。Lock类型通过其 API 支持更高效的线程同步操作,例如Lock.EnterScope()方法可以进入一个独占作用域\n3、索引器改进\n索引器的使用变得更加直观和灵活,能够更高效地操作集合。\n4、转义序",
+      "date_published": "2024-08-20T19:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 15,
+      "url": "https://learn.microsoft.com/zh-cn/training/modules/install-configure-visual-studio-code/6-exercise-install-dotnet?WT.mc_id=dotnet-35129-website&ns-enrollment-id=yz26f8y64n7k07&ns-enrollment-type=Collection",
+      "title": "练习 - 安装 .NET SDK",
+      "snippet": "练习 - 安装 .NET SDK\nVisual Studio Code 的 C# 开发工具包扩展可帮助你安装 .NET 软件开发工具包 (SDK)。 运行和调试 C# 应用程序需要使用 .NET SD",
+      "summary": "练习 - 安装 .NET SDK\nVisual Studio Code 的 C# 开发工具包扩展可帮助你安装 .NET 软件开发工具包 (SDK)。 运行和调试 C# 应用程序需要使用 .NET SDK。\n在本练习中,你将在计算机上安装 .NET SDK。\n检查是否已安装 .NET\n请使用以下步骤完成本练习的这一部分:\n确保已打开 Visual Studio Code。\n在“终端”菜单中,选择“新建终端”。\n应该会显示命令提示符,例如  C:\\Users\\AccountName> 。\n在命令提示符处,键入  dotnet --version ,然后按 Enter 键。\n如果电脑上安装了 .NET,此命令会显示版本号。\n请花点时间查看对  dotnet --version  命令的响应。\n如果收到错误消息,指出无法识别术语  dotnet ,则表示未安装 .NET SDK。\n如果安装了 .NET 版本,应会看到一条响应消息,其中列出了如下所示的版本号:\n8.0.100\n关闭“终端”面板。\n安装 .NET 8 SDK\n建议安装最新受支持的 .NET 平台版本。 虽然 .NET 6 和 .NET 7 也受支持,但 .NET 8 包含的改进可能会对你有所帮助。\nVisual Studio Code 和 C# 开发工具包可帮助你安装 .NET SDK。\n 备注\nMicrosoft Learn 上提供的 C# 培训系列使用 .NET 8。 如果计划完成此培训,请确保已安装 .NET 8。\n请使用以下步骤完成本练习的这一部分:\n在“视图”菜单中,选择“命令面板” 。\n在命令面板提示符下, 键入“.NET:安装” , 然后选择“.NET:安装新的 .NET SDK” 。\n在“最新”下 ,确保选择“.NET 8” ,然后选择“安装” 。\n等待 .NET SDK 下载并安装。\n安装过程可能需要",
+      "date_published": "2025-04-02T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 16,
+      "url": "https://dotnet.microsoft.com/zh-cn/download?WT.mc_id=Educationaldotnet-c9-scottha",
+      "title": "下载 .NET",
+      "snippet": ".NET 9.0\n 标准期限支持  推荐的项目\n下载 .NET SDK x64 .NET 9.0\n版本 9.0.0,发布时间 2024年12月3日\n所有 .NET 9.0 下载 所有 .NET 版本\n",
+      "summary": ".NET 9.0\n 标准期限支持  推荐的项目\n下载 .NET SDK x64 .NET 9.0\n版本 9.0.0,发布时间 2024年12月3日\n所有 .NET 9.0 下载 所有 .NET 版本\n.NET 8.0\n 长期支持 \n下载 .NET SDK x64 .NET 8.0\n版本 8.0.11,发布时间 2024年11月12日\n所有 .NET 8.0 下载\n.NET Framework\n正在寻找以前适用于 Windows 的 .NET Framework 下载?\n 下载 .NET Framework \nDocker\n在 Microsoft 项目注册表上查找 .NET 和 ASP.NET Core 的官方映像。\n 浏览 .NET 映像 \n .NET 9 中的新增功能? \n .NET 9 通过 AI 集成、性能提升和新工具增强新式应用的开发。使用 .NET Aspire 轻松构建分布式应用程序,并整合 AI 功能来丰富应用。凭借 ASP.NET Core、.NET MAUI 和 C# 13 中的更新,.NET 9 可助力创建安全、可缩放的应用程序。了解 .NET 9 中的新增功能,以及它如何有助于应用程序。 \n 了解详细信息 \n 使用 .NET 生成它 \nWeb\n为 macOS、Windows、Linux 和 Docker 构建 Web 应用和服务。\n移动和桌面\n使用单个代码库生成适用于 Windows、macOS、iOS 和 Android 的原生应用。\n云\n生成在所有主要云提供程序上运行的可缩放且有弹性的云本机应用。\n人工智能和 ML\n使用 C#、OpenAI 和 Azure 构建智能应用。\n 微服务   游戏开发   物联网   移动   桌面   前端 Web   后端 API   数据 \n增强 .NET 体验\n浏览更多工具\nVisual Studio\nWindo",
+      "date_published": "2025-01-14T08:00:00+08:00",
+      "site_name": "Microsoft"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.xpwin7.com/soft/45730.html",
+      "title": "NET 9 SDK下载-Microsoft.NET 9 SDK官方版下载-纯净之家",
+      "snippet": "软件类型:系统相关 软件大小:212.57 MB 软件评级: 运行环境:WinAll 软件语言:简体中文 安全监测: 无插件 360 √ 腾讯 √ 金山 √ 瑞星 √ Microsoft .NET 9是迄今为止.NET系列中性能表现最好的一版,它对运行时、工作负载和语言方面进行了数千项与性能相关的改进,同时运用了更高效的算法来生成更优的代码。Microsoft.NET 9为开发人员提供了更多工具和功能,简化了应用程序的开发和部署。 软件介绍 Visual Studio 支持 Visual Studio 2022 (v17.12) 包括在Visual Studio 17.12 包含的运行时 .NET 运行时 9.0.0 ASP.NET Core 运行时 9.0.0 .NET 桌面运行时 9.0.0 语言支持 C# 13.0 F# 8.0 Visual Basic 16.9 安装教程 步骤一:运行安装程序 下载完成后,运行安装程序并完成在计算机上安装 .NET 的步骤。 步骤二:验证安装 安装程序完成后,打开新的命令提示符并运行 dotnet 命令。这将验证 .NET 是否已正确安装并可供使用。 步骤三:入门 现在,你已安装 .NET,让我们使用分步教程生成首个应用。",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "xpwin7.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.jb51.net/softs/926684.html",
+      "title": "NET9.0官方下载 微软AI开发平台Microsoft .NET SDK V9.0.313 中文免费最新版 32/64位 下载-脚本之家",
+      "snippet": "微软 .NET 团队重磅推出 .NET 9 ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。 .NET 9 包含了对 C#、F#、.NET MAUI、ASP.NET Core、Entity Framework Core、Windows Forms、WPF 和 Blazor 等多项核心组件的更新和改进。此外,该版本还修复了许多 bug 并提升了性能。 在 .NET 8 中,微软针对修剪和 AOT 优化了 Web API 应用程序(使用 webapiaot 模板)。在 .NET 9 中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有 ASP.NET Core 应用程序的 DATAS GC。 除了云原生,.NET 9 的另一个重点是让 .NET 开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在 .NET 9 便捷地访问用于使用 OpenAI 和 OSS 模型的优秀库和文档。微软会继续在 Semantic Kernel、OpenAI 和 Azure SDK 上开展合作,以确保 .NET 开发者在构建 AI 应用程序时获得优秀的开发体验。 .NET 9这次更新包括增强的 WebSocket API、新的压缩选项、高级 SignalR 跟踪以及.NET MAUI 的更新,以改善文本对齐等。 使用方",
+      "summary": null,
+      "date": "2026-04-16",
+      "site": "jb51.net"
+    },
+    {
+      "index": 3,
+      "url": "https://m.jb51.net/softs/944573.html",
+      "title": "微软AI开发Microsoft .NET SDK v9.0.0 Mac 中文最新免费版",
+      "snippet": "微软 .NET 团队重磅推出 .NET 9 ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。 .NET 9 包含了对 C#、F#、.NET MAUI、ASP.NET Core、Entity Framework Core、Windows Forms、WPF 和 Blazor 等多项核心组件的更新和改进。此外,该版本还修复了许多 bug 并提升了性能。 在 .NET 8 中,微软针对修剪和 AOT 优化了 Web API 应用程序(使用 webapiaot 模板)。在 .NET 9 中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有 ASP.NET Core 应用程序的 DATAS GC。 除了云原生,.NET 9 的另一个重点是让 .NET 开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在 .NET 9 便捷地访问用于使用 OpenAI 和 OSS 模型的优秀库和文档。微软会继续在 Semantic Kernel、OpenAI 和 Azure SDK 上开展合作,以确保 .NET 开发者在构建 AI 应用程序时获得优秀的开发体验。 .NET 9 Windows最新版 使用方法 1、运行安装程序 下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。 2、验证安装 安装程序完成后,打",
+      "summary": null,
+      "date": "2024-07-11",
+      "site": "jb51.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.mingx.ink/archives/65",
+      "title": "VS2022安装.NET 9 SDK",
+      "snippet": "随着.NET 9正式发布,有些项目也紧跟着更新到了.NET 9版本。为了能正常使用这些项目,则必须安装.NET 9 SDK。 首先需要下载.net 9 sdk,注意是sdk不是运行时。 下载好了需要在项目属性的目标框架选择.net 9 但是可能并没有.net 9.0这个选项,这时需要在Visual Studio Installer里找到修改→单个组件,在单个组件中安装.net 9 sdk 注意,如果你的vs2022已经许久未更新了,你很有可能看不到.net 9相关的选项。",
+      "summary": null,
+      "date": "2024-12-09",
+      "site": "mingx.ink"
+    },
+    {
+      "index": 5,
+      "url": "https://dotnet.microsoft.com/zh-cn/download",
+      "title": "下载 .NET",
+      "snippet": "适用于 Windows .NET 9.0 标准期限支持 推荐的项目 下载 .NET SDK Arm64 版本 9.0.2,发布时间 2025年2月11日 所有 .NET 9.0 下载 所有 .NET 版本 .NET 8.0 长期支持 下载 .NET SDK Arm64 版本 8.0.13,发布时间 2025年2月11日 所有 .NET 8.0 下载 正在寻找以前适用于 Windows 的 .NET Framework 下载? 浏览 .NET 映像 .NET 9 中的新增功能? .NET 9 通过 AI 集成、性能提升和新工具增强新式应用的开发。使用 .NET Aspire 轻松构建分布式应用程序,并整合 AI 功能来丰富应用。凭借 ASP.NET Core、.NET MAUI 和 C# 13 中的更新,.NET 9 可助力创建安全、可缩放的应用程序。了解 .NET 9 中的新增功能,以及它如何有助于应用程序。 了解详细信息 使用 .NET 生成它 Web 为 macOS、Windows、Linux 和 Docker 构建 Web 应用和服务。 移动和桌面 使用单个代码库生成适用于 Windows、macOS、iOS 和 Android 的原生应用。 云 生成在所有主要云提供程序上运行的可缩放且有弹性的云本机应用。 人工智能和 ML 使用 C#、OpenAI 和 Azure 构建智能",
+      "summary": null,
+      "date": "2025-02-11",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 6,
+      "url": "https://pragprog.com/titles/d-nscsharp",
+      "title": "C# 13 Programming Essentials: .NET 9 Edition by Neil Smyth",
+      "snippet": "C# 13 Programming Essentials .NET 9 Edition This reference-style guide to C# 13 and .NET programming with VisualStudio Code is designed to guide the reader from beginner tointermediate skill level. Organized in a modular format, each chaptercombines in-depth explanations with hands-on tutorials, allowing readersto put theory into practice and develop real-world programming skills.The book also includes access to over 30 knowledge quizzes. This work was written and produced entirely by the author. We are proud to be distributing it. eBook Formats: PDF for desktop/tablets epub for Apple Books, e",
+      "summary": null,
+      "date": "2024-10-29",
+      "site": "pragprog.com"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.microsoft.com/en-us/dotnet/core/whats-new/",
+      "title": "What's new in .NET 9 Microsoft Learn",
+      "snippet": "Table of contents Read in English Save Add to Plan Edit Share via Facebook x.com LinkedIn Email Print Article 15 contributors Feedback Learn about the new features in .NET 9 and find links to further",
+      "summary": null,
+      "date": "2024-11-16",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "snippet": "微软 .NET 团队重磅推出 .NET 9 ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。 .NET 9 包含了对 C#、F#、.NET MAUI、ASP.NET Core、Entity Framework Core、Windows Forms、WPF 和 Blazor 等多项核心组件的更新和改进。此外,该版本还修复了许多 bug 并提升了性能。 在 .NET 8 中,微软针对修剪和 AOT 优化了 Web API 应用程序(使用 webapiaot 模板)。在 .NET 9 中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有 ASP.NET Core 应用程序的 DATAS GC。 除了云原生,.NET 9 的另一个重点是让 .NET 开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在 .NET 9 便捷地访问用于使用 OpenAI 和 OSS 模型的优秀库和文档。微软会继续在 Semantic Kernel、OpenAI 和 Azure SDK 上开展合作,以确保 .NET 开发者在构建 AI 应用程序时获得优秀的开发体验。 .NET 9 Windows最新版 使用方法 1、运行安装程序 下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。 2、验证安装 安装程序完成后,打",
+      "summary": null,
+      "date": "2026-04-16",
+      "site": "jb51.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/hefeng_aspnet/article/details/144257795",
+      "title": ".NET 9 已发布，您可以这样升级或更新",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.microsoft.com/net/download.aspx",
+      "title": "Download .NET (Linux, macOS, and Windows)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://blog.csdn.net/weixin_68436326/article/details/143549208",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.leavescn.com/Articles/Tags/2638",
+      "title": ".NET9",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://learn.microsoft.com/zh-cn/training/modules/install-configure-visual-studio-code/6-exercise-install-dotnet?WT.mc_id=dotnet-35129-website&ns-enrollment-id=yz26f8y64n7k07&ns-enrollment-type=Collection",
+      "title": "练习 - 安装 .NET SDK",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://dotnet.microsoft.com/zh-cn/download?WT.mc_id=Educationaldotnet-c9-scottha",
+      "title": "下载 .NET",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "067007813acff5691defb0dfcaf8488aa00af560857890898cdd6d9c2d686eae",
+    "candidates": "0e9e62bcd1c2676b9085f8393787f572824a53c58ca922d0d096537f50bdb68a",
+    "file": "f34fd64a556b7bdce7861699ccdf3951a471b11a503261fb0588f60064d5d785"
+  }
+}

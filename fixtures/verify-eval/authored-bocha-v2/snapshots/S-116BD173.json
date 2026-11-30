@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-116BD173",
+  "query_id": "b3/FAM-B9-KIBBLE-UNCERTAINTY/q1",
+  "provider": "bocha",
+  "query": "NIST-4 watt balance measured Planck's constant to within 34 parts per billion kibble balance",
+  "clean_query": "NIST-4 watt balance measured Planck's constant to within 34 parts per billion ki",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:39Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://phys.org/news/2014-12-nist-physicists-watt-lego-blocks.html",
+      "title": "NIST physicists build a watt balance using LEGO blocks to measure Planck's constant",
+      "snippet": "Topics Science X Account share this! by Bob Yirka , Phys.org CAD model of the LEGO watt balance. The",
+      "summary": "Topics Science X Account share this! by Bob Yirka , Phys.org CAD model of the LEGO watt balance. The balance pivots about the T-block at the center. Two PVC endcaps with copper windings hang from universal joints off either side of the balance beam. Coil A is on the left and Coil B is on the right. A 10 gram mass sits on the Coil A mass pan and each coil is concentric to its own magnet system. Two lasers are used to calibrate and measure the linear velocity of each coil. Credit: arXiv:1412.1699 [physics.ins-det] (Phys.org)—A team of physicists at the National Institute of Standards and Technology (NIST) outside of Washington D.C. has found a way to bring physics to the masses—they've designed and built a watt balance based on LEGO blocks. They've also written a paper and uploaded it to the",
+      "date_published": "2014-12-16T16:15:23+08:00",
+      "site_name": "ScienceDaily"
+    },
+    {
+      "index": 2,
+      "url": "https://www.eurekalert.org/news-releases/552978",
+      "title": "Important milestone reached on road to a rede  EurekAlert!",
+      "snippet": "image: The NIST-4 watt balance is shown. The instrument recently took its first full measurements of",
+      "summary": "image: The NIST-4 watt balance is shown. The instrument recently took its first full measurements of Planck's constant, an important step toward redefining the kilogram. view more Credit: Jennifer Lauren Lee/NIST PML WASHINGTON, D.C., June 21, 2016 - In a secure vault in the suburbs of Paris, an egg-sized cylinder of metal sits in a climate-controlled room under three glass bell jars. It is the mass against which all other masses in the world are measured - by definition the quintessential kilogram. Yet the so-called \"Le Grand K\" may soon be deposed from the standard-setting throne it has held for the last 127 years. Efforts are afoot in the scientific community to define mass using a fundamental constant of nature instead - a value that in theory can be measured anywhere in the universe a",
+      "date_published": "2016-06-21T00:39:12+08:00",
+      "site_name": "EurekAlert! Science News Releases"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sciencealert.com/researchers-now-have-a-better-measurement-for-defining-a-kilogram",
+      "title": "Scientists Are About to Officially Change What a Kilogram Is : ScienceAlert",
+      "snippet": "The US National Institute of Standards and Technology (NIST) has the job of breaking up time and spa",
+      "summary": "The US National Institute of Standards and Technology (NIST) has the job of breaking up time and space into ridiculously tiny pieces in order for us to refine our measurements of the Universe. This time, it has come up with our most precise value yet for Planck's constant – a number that will help the Committee on Data for Science and Technology revise its official definition of the kilogram next year. With final submissions for any input into the new adjustments due by July 1, NIST has gotten the new figures in just in the nick of time. To get the details out of the way, NIST's most up to date measurement of Planck's constant is 6.626069934 x 10^−34 kg∙m2/s, replacing the old one of 6.62607004 x 10^−34 kg.m2/s. The scientists used a state of the art machine called a Kibble balance to dete",
+      "date_published": "2017-07-01T17:27:41+08:00",
+      "site_name": "www.sciencealert.com"
+    },
+    {
+      "index": 4,
+      "url": "https://phys.org/news/2014-01-planck-constant-hasten-electronic-kilogram.html",
+      "title": "New value for the Planck constant may hasten electronic kilogram",
+      "snippet": "share this! Stephan Schlamminger examines a mass tray and associated apparatus for the prototype of ",
+      "summary": "share this! Stephan Schlamminger examines a mass tray and associated apparatus for the prototype of NIST's new watt balance. (Phys.org) —After two years of difficult and meticulous work examining,",
+      "date_published": "2014-01-15T08:07:28+08:00",
+      "site_name": "ScienceDaily"
+    },
+    {
+      "index": 5,
+      "url": "https://www.researchgate.net/profile/Carl-Williams-3",
+      "title": "Carl WILLIAMS  Chief, Quantum Measurement Division  Ph.D.  National Institute of Standards and Technology  NIST  Quantum Measurement",
+      "snippet": "Conference Paper Jul 2018 Evaluation of the accuracy, consistency, and stability of measurements of ",
+      "summary": "Conference Paper Jul 2018 Evaluation of the accuracy, consistency, and stability of measurements of the Planck constant used in the redefinition of the International System of Units Article Full-text available Dec 2017 The Consultative Committee for Mass and related quantities (ccm), of the International Committee for weights and measures (cipm), has recently declared the readiness of the community to support the redefinition of the international system of units (SI) at the next meeting of the General Conference on Weights and Measures (cgpm) scheduled for Novemb... Measurement of the Planck constant at the National Institute of Standards and Technology from 2015 to 2017 Article Full-text available Jul 2017 Researchers at the National Institute of Standards and Technology(NIST) have measur",
+      "date_published": "2024-03-26T18:46:45+08:00",
+      "site_name": "www.researchgate.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-0931587123398.html",
+      "title": "Williams et al. - 1998 - Accurate Measurement of the Planck Constant - 道客巴巴",
+      "snippet": "下载积分: 1000 内容提示: V OLUME 81, N UMBER 12 PHYSICAL REVIEW LETTERS 21 S EPTEMBER 1998Accurate Measureme",
+      "summary": "下载积分: 1000 内容提示: V OLUME 81, N UMBER 12 PHYSICAL REVIEW LETTERS 21 S EPTEMBER 1998Accurate Measurement of the Planck ConstantEdwin R. Williams,* Richard L. Steiner,* David B. Newell,* and Paul T. Olsen †National Institute of Standards and Technology, ‡ Gaithersburg, Maryland 20899( Received 1 July 1998 )Using a moving coil watt balance, electric power measured in terms of the Josephson and quantumHall effects is compared with mechanical power measured in terms of the meter, kilogram, and second.We find the Planck constan... 文档格式:PDF | 页数:4 | 浏览次数:2 | V OLUME 81, N UMBER 12 PHYSICAL REVIEW LETTERS 21 S EPTEMBER 1998Accurate Measurement of the Planck ConstantEdwin R. Williams,* Richard L. Steiner,* David B. Newell,* and Paul T. Olsen †National Institute of Standards and Technology, ‡ Gaither",
+      "date_published": "2016-03-29T09:37:57+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 7,
+      "url": "https://brainmass.com/physics/angular-momentum/questions-using-planck-s-constant-150086",
+      "title": "Questions Using Planck's Constant",
+      "snippet": "Part 1 An electron microscope operates with a beam of electrons, each of which has an energy of 20 K",
+      "summary": "Part 1 An electron microscope operates with a beam of electrons, each of which has an energy of 20 KeV. Use the uncertainty principle in the form delta(x)delta(p) (greater or equal to) h/2 to find the smallest size that such a device could resolve. Planck's constant is 1.0552 × 10^-34 J · s. Answer in units of pm. Part 2 What must the energy of each neutron in a beam of neutrons be in order to resolve the same size object? Answer in units of eV. Part 3 A beam of neutrons with a kinetic energy of 0.0002 eV falls on a slit of width 0.0001 m. The Planck's constant is 6.63 × 10 ^-34 J · S. What will be the angular spread of the beam after it passes through the slit? Answer in units of radian. Solution Summary This solution provides step by step calculations for various questions involving Plan",
+      "date_published": "2023-08-29T00:58:36+08:00",
+      "site_name": "Studypool"
+    },
+    {
+      "index": 8,
+      "url": "https://scitechdaily.com/researchers-to-redefine-the-kilogram-in-terms-of-plancks-constant/",
+      "title": "Researchers to Redefine the Kilogram in Terms of Planck's Constant",
+      "snippet": "Dr. Ian Robinson with the NPL watt balance. Credit: National Physical Laboratory Researchers at the ",
+      "summary": "Dr. Ian Robinson with the NPL watt balance. Credit: National Physical Laboratory Researchers at the National Physical Laboratory are one step closer to changing the international definition of the kilogram. By using technology produced by the NPL, scientists will be able to redefine the kilogram in terms of Planck’s constant. The international system of units (SI) is the most widely used system of measurement for commerce and science. Ideally, the seven base units within the SI (meter, kilogram, second, kelvin, ampere, mole, and candela) should be stable over time and universally reproducible, which requires definitions based on fundamental constants of nature. The kilogram is the only unit still defined by a physical artifact. Planck’s constant is a fundamental constant of nature which re",
+      "date_published": "2012-02-21T16:56:45+08:00",
+      "site_name": "scitechdaily.com"
+    },
+    {
+      "index": 9,
+      "url": "https://www.thefreedictionary.com/Planck+constant",
+      "title": "Planck constant - definition of Planck constant by The Free Dictionary",
+      "snippet": "Planck constant or Planck's constant n (General Physics) a fundamental constant equal to the energy ",
+      "summary": "Planck constant or Planck's constant n (General Physics) a fundamental constant equal to the energy of any quantum of radiation divided by its frequency. It has a value of 6.62606876 × 10 –34 joule seconds. Symbol: h See also Dirac constant Collins English Dictionary – Complete and Unabridged, 12th Edition 2014 © HarperCollins Publishers 1991, 1994, 1998, 2000, 2003, 2006, 2007, 2009, 2011, 2014 Translations Link to this page: Flashcards & Bookmarks ? Please log in or register to use Flashcards and Bookmarks. You can also log in with References in periodicals archive ? The new definitions will be based on fixed numerical values of the Planck constant (h), the elementary charge (e), the Boltzmann constant (k), and the Avogadro constant (NA), respectively. Nobel Prize winning scientist will",
+      "date_published": "2008-10-13T09:56:46+08:00",
+      "site_name": "WordWeb Online"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ithome.com/0/237/947.htm",
+      "title": "普朗克常数首次测出:最新版瓦特天平NIST-4立功 - IT之家",
+      "snippet": "IT之家 讯 普朗克常数记为 h ,是一个物理常数,用以描述量子大小。在原子物理学与量子力学中占有重要的角色,马克斯·普朗克在1900年研究物体热辐射的规律时发现,只有假定电磁波的发射和吸收不是连续的",
+      "summary": "IT之家 讯 普朗克常数记为 h ,是一个物理常数,用以描述量子大小。在原子物理学与量子力学中占有重要的角色,马克斯·普朗克在1900年研究物体热辐射的规律时发现,只有假定电磁波的发射和吸收不是连续的,而是一份一份地进行的,计算的结果才能和试验结果是相符。这样的一份能量叫做能量子,每一份能量子等于普朗克常数乘以辐射电磁波的频率。 图片说明:马克思·普朗克 近日,美国标准技术局的最新版瓦特天平NIST-4首次测量了普朗克常数h,最新的测量结果是 6.626,069,83(±22)×10^(–34) J s ,研究报告发表在《Review of Scientific Instruments》期刊上。 其实不只是普朗克常数有新结果,在2018年,度量衡全球大会还将宣布电流单位安培、物质的量单位摩尔、热力学温标开尔文和质量单位千克的新定义。随着科技的不断进步,人类使用的计量单位也将越来越精确,这对于科技发展有着基础性的决定意义。",
+      "date_published": "2016-07-01T17:47:18+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 11,
+      "url": "https://www.scirp.org/reference/referencespapers?referenceid=1108333",
+      "title": "NIST (National Institute of Standards and Technology, US Department of Commerce), Planck Length. NIST’s Published CODATA Constants. ",
+      "snippet": "+1 323-425-8868 customer@scirp.org +86 18163351462(WhatsApp) 1655362766 Paper Publishing WeChat NIST",
+      "summary": "+1 323-425-8868 customer@scirp.org +86 18163351462(WhatsApp) 1655362766 Paper Publishing WeChat NIST (National Institute of Standards and Technology, US Department of Commerce), Planck Length. NIST’s Published CODATA Constants. has been cited by the following article: ABSTRACT: This is an attempt to view the concept of quantization of Geometryin a very different way from the prevailing views on the subject. It ispostulated that the quantum levels of geometry form a geometric progression(like a, ax, ax2, ax3, ax4, ···, axn) where the scalefactor “a” stands for lP/2 (lP= 1.616199 × 10-35 m is the Planck’s length) and the common ratio “x”stands for . Based on observational facts, it is further attempted to establish that theGeometric Quantum levels could be grouped into different scales, name",
+      "date_published": "2014-03-04T12:21:58+08:00",
+      "site_name": "Scientific Research Publishing"
+    },
+    {
+      "index": 12,
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=67879",
+      "title": "Experimental Evidence for Variability in Planck’s Constant",
+      "snippet": "Abstract Annual variations of 1000 - 3000 ppm (peak-to-valley) have been observedin the decay rates ",
+      "summary": "Abstract Annual variations of 1000 - 3000 ppm (peak-to-valley) have been observedin the decay rates of 8 radionuclides over a 20 year span by six organizationson three continents, including beta decay (weak interaction) and alpha decay(strong interaction). In searching for a common cause, we hypothesized thatsmall variations in Planck’s constant might account for the observedsynchronized variations in strong and weak decays. If so, then h would be amaximum around January-February of each year and a minimum around July-Augustof each year based on the 20 years of radioactive decay data. To test thishypothesis, a purely electromagnetic experiment was set up to search for thesame annual variations. From Jun 14, 2011 to Jan 29, 2014 (941 days), annualvariations in tunneling voltage through 5 pa",
+      "date_published": "2016-05-10T12:36:40+08:00",
+      "site_name": "Scientific Research Publishing"
+    },
+    {
+      "index": 13,
+      "url": "https://www.x-mol.com/paper/1664881945885786112",
+      "title": "Improvements of the NIM-2 Joule Balance Since 2020,IEEE Transactions on Instrumentation and Measurement - X-MOL",
+      "snippet": "The Joule balance, which relates mechanical energy and electrical energy, was proposed by the Nation",
+      "summary": "The Joule balance, which relates mechanical energy and electrical energy, was proposed by the National Institute of Metrology (NIM) to measure the Planck constant and realize the kilogram with the",
+      "date_published": "2020-01-01T00:00:00+08:00",
+      "site_name": "X-MOL"
+    },
+    {
+      "index": 14,
+      "url": "https://www.researchgate.net/figure/The-main-components-of-NIM-2_fig1_317700509",
+      "title": "The main components of NIM-2.  Download Scientific Diagram",
+      "snippet": "Source publication The first determination of the Planck constant with the joule balance NIM-2 Artic",
+      "summary": "Source publication The first determination of the Planck constant with the joule balance NIM-2 Article Full-text available Sep 2017 The National Institute of Metrology (NIM, China) proposed a joule baed from two experimental approaches: One method for the realization of h and N A is provided by the Kibble balance experiment [9] and a special variant, the joule balance experiment [10] , while the sgy Institute (NMI) which is capable of developing an experiment allowing the realization of the new definition. At present, the mise en pratique of the kilogram [3] recognizes two independent primary",
+      "date_published": "2024-06-12T18:35:18+08:00",
+      "site_name": "www.researchgate.net"
+    },
+    {
+      "index": 15,
+      "url": "https://www.doc88.com/p-380623532671.html",
+      "title": "Planck Constant Estimation Using Constant Period Relativistic Symmetric Oscillator - 道客巴巴",
+      "snippet": "下载积分: 900 内容提示: Planck constant estimation using constant period relativistic symmetric oscillator J",
+      "summary": "下载积分: 900 内容提示: Planck constant estimation using constant period relativistic symmetric oscillator J. Bar-Sagi* Applied Phys. Div. Soreq NRC, Yavne 81800, Israel. The electromagnetic wave quantum-energy depends only on its frequency, not on the emitting system’s radiation power. The proportionality constant between the frequency and the quantum-energy of the electromagnetic wave, the Planck’s constant is in the essence of quantum mechan-ics. This constant is known experimentally but till now there was no clue for cal... 文档格式:PDF | 页数:15 | 浏览次数:1 | Planck constant estimation using constant period relativistic symmetric oscillator J. Bar-Sagi* Applied Phys. Div. Soreq NRC, Yavne 81800, Israel. The electromagnetic wave quantum-energy depends only on its frequency, not on the emitting system’s",
+      "date_published": "2012-09-25T20:23:54+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 16,
+      "url": "https://cloud.kepuchina.cn/search/imgText?id=311972",
+      "title": "图文详情",
+      "snippet": "美国标准技术局(NIST)官网6月30日发布消息称,该院研究人员斯蒂芬·史兰明格团队公布了其测得的普朗克常数迄今为止最精确数值,并赶在国际度量衡委员会(CIPM)规定的最后期限——7月1日之前,向《度",
+      "summary": "美国标准技术局(NIST)官网6月30日发布消息称,该院研究人员斯蒂芬·史兰明格团队公布了其测得的普朗克常数迄今为止最精确数值,并赶在国际度量衡委员会(CIPM)规定的最后期限——7月1日之前,向《度量学》期刊提交了这一重要结果。CIPM计划在2018年11月召开大会,对质量单位“千克”进行重新定义,改用普朗克常数测量值为基准。\n在国际单位制的7个基本单位中,只有质量单位“千克”用实际物体定义,其他单位都是以自然常数定义。定义“千克”的实物,是一块用90%铂和10%铱打造的标准砝码,即存放在法国国际标准局保险箱内的国际千克原器(IPK)。但这种实物基准容易受环境影响,法国的IPK过去100多年来增重了50微克,导致与质量有关的测量出现偏差,已经不能满足现代高精尖科技发展的需求。\n国际度量衡委员会因此决定,将在2018年改用普朗克常数为基准,重新定义质量单位,从而将所有基本单位都改用自然界基本常数来定义。按规定,在今年7月1日之前,必须有4家机构向国际科技数据委员会(CODATA)提交普朗克常数测量值,且其中一种的测量精确度要达到2×10-8,另三种的测量精确度要达到5×10-8。\n而这次,美国技术标准局利用瓦特天平测量仪,将普朗克常数的测量精度从去年的3.4×10-8提高到1.3×10-8,来自加拿大国家研究院的另一个瓦特天平的测量结果以及另两个以其他方法进行测量的结果,精确度都符合国际度量衡委员会的要求。\n关于美国技术标准局的测量背后有一个很有意思的故事。在2013年开始测量前的一次午餐中,史兰明格和团队成员分别在餐巾纸上写下自己预测的普朗克常数测量值,4年来这张餐巾纸一直藏在瓦特天平下。这次结果出来后,他们对比发现,当时在此做访问学者的清华大学博士后李世松的预测结果最为接近本次测量值。(记者\n聂翠蓉)",
+      "date_published": "2017-07-03T00:00:00+08:00",
+      "site_name": "科普中国资源服务"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://phys.org/news/2014-12-nist-physicists-watt-lego-blocks.html",
+      "title": "NIST physicists build a watt balance using LEGO blocks to measure Planck's constant",
+      "snippet": "Topics Science X Account share this! by Bob Yirka , Phys.org CAD model of the LEGO watt balance. The balance pivots about the T-block at the center. Two PVC endcaps with copper windings hang from universal joints off either side of the balance beam. Coil A is on the left and Coil B is on the right. A 10 gram mass sits on the Coil A mass pan and each coil is concentric to its own magnet system. Two lasers are used to calibrate and measure the linear velocity of each coil. Credit: arXiv:1412.1699 [physics.ins-det] (Phys.org)—A team of physicists at the National Institute of Standards and Technol",
+      "summary": null,
+      "date": "2014-12-16",
+      "site": "phys.org"
+    },
+    {
+      "index": 2,
+      "url": "https://www.eurekalert.org/news-releases/552978",
+      "title": "Important milestone reached on road to a rede EurekAlert!",
+      "snippet": "image: The NIST-4 watt balance is shown. The instrument recently took its first full measurements of Planck's constant, an important step toward redefining the kilogram. view more Credit: Jennifer Lauren Lee/NIST PML WASHINGTON, D.C., June 21, 2016 - In a secure vault in the suburbs of Paris, an egg-sized cylinder of metal sits in a climate-controlled room under three glass bell jars. It is the mass against which all other masses in the world are measured - by definition the quintessential kilogram. Yet the so-called \"Le Grand K\" may soon be deposed from the standard-setting throne it has held",
+      "summary": null,
+      "date": "2016-06-21",
+      "site": "eurekalert.org"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sciencealert.com/researchers-now-have-a-better-measurement-for-defining-a-kilogram",
+      "title": "Scientists Are About to Officially Change What a Kilogram Is : ScienceAlert",
+      "snippet": "The US National Institute of Standards and Technology (NIST) has the job of breaking up time and space into ridiculously tiny pieces in order for us to refine our measurements of the Universe. This time, it has come up with our most precise value yet for Planck's constant – a number that will help the Committee on Data for Science and Technology revise its official definition of the kilogram next year. With final submissions for any input into the new adjustments due by July 1, NIST has gotten the new figures in just in the nick of time. To get the details out of the way, NIST's most up to dat",
+      "summary": null,
+      "date": "2017-07-01",
+      "site": "sciencealert.com"
+    },
+    {
+      "index": 4,
+      "url": "https://phys.org/news/2014-01-planck-constant-hasten-electronic-kilogram.html",
+      "title": "New value for the Planck constant may hasten electronic kilogram",
+      "snippet": "share this! Stephan Schlamminger examines a mass tray and associated apparatus for the prototype of NIST's new watt balance. (Phys.org) —After two years of difficult and meticulous work examining,",
+      "summary": null,
+      "date": "2014-01-15",
+      "site": "phys.org"
+    },
+    {
+      "index": 5,
+      "url": "https://www.researchgate.net/profile/Carl-Williams-3",
+      "title": "Carl WILLIAMS Chief, Quantum Measurement Division Ph.D. National Institute of Standards and Technology NIST Quantum Meas",
+      "snippet": "Conference Paper Jul 2018 Evaluation of the accuracy, consistency, and stability of measurements of the Planck constant used in the redefinition of the International System of Units Article Full-text available Dec 2017 The Consultative Committee for Mass and related quantities (ccm), of the International Committee for weights and measures (cipm), has recently declared the readiness of the community to support the redefinition of the international system of units (SI) at the next meeting of the General Conference on Weights and Measures (cgpm) scheduled for Novemb... Measurement of the Planck c",
+      "summary": null,
+      "date": "2024-03-26",
+      "site": "researchgate.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-0931587123398.html",
+      "title": "Williams et al. - 1998 - Accurate Measurement of the Planck Constant - 道客巴巴",
+      "snippet": "下载积分: 1000 内容提示: V OLUME 81, N UMBER 12 PHYSICAL REVIEW LETTERS 21 S EPTEMBER 1998Accurate Measurement of the Planck ConstantEdwin R. Williams,* Richard L. Steiner,* David B. Newell,* and Paul T. Olsen †National Institute of Standards and Technology, ‡ Gaithersburg, Maryland 20899( Received 1 July 1998 )Using a moving coil watt balance, electric power measured in terms of the Josephson and quantumHall effects is compared with mechanical power measured in terms of the meter, kilogram, and second.We find the Planck constan... 文档格式:PDF | 页数:4 | 浏览次数:2 | V OLUME 81, N UMBER 12 PHYSICAL REVIEW LETT",
+      "summary": null,
+      "date": "2016-03-29",
+      "site": "doc88.com"
+    },
+    {
+      "index": 7,
+      "url": "https://brainmass.com/physics/angular-momentum/questions-using-planck-s-constant-150086",
+      "title": "Questions Using Planck's Constant",
+      "snippet": "Part 1 An electron microscope operates with a beam of electrons, each of which has an energy of 20 KeV. Use the uncertainty principle in the form delta(x)delta(p) (greater or equal to) h/2 to find the smallest size that such a device could resolve. Planck's constant is 1.0552 × 10^-34 J · s. Answer in units of pm. Part 2 What must the energy of each neutron in a beam of neutrons be in order to resolve the same size object? Answer in units of eV. Part 3 A beam of neutrons with a kinetic energy of 0.0002 eV falls on a slit of width 0.0001 m. The Planck's constant is 6.63 × 10 ^-34 J · S. What wi",
+      "summary": null,
+      "date": "2023-08-29",
+      "site": "brainmass.com"
+    },
+    {
+      "index": 8,
+      "url": "https://scitechdaily.com/researchers-to-redefine-the-kilogram-in-terms-of-plancks-constant/",
+      "title": "Researchers to Redefine the Kilogram in Terms of Planck's Constant",
+      "snippet": "Dr. Ian Robinson with the NPL watt balance. Credit: National Physical Laboratory Researchers at the National Physical Laboratory are one step closer to changing the international definition of the kilogram. By using technology produced by the NPL, scientists will be able to redefine the kilogram in terms of Planck’s constant. The international system of units (SI) is the most widely used system of measurement for commerce and science. Ideally, the seven base units within the SI (meter, kilogram, second, kelvin, ampere, mole, and candela) should be stable over time and universally reproducible,",
+      "summary": null,
+      "date": "2012-02-21",
+      "site": "scitechdaily.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.thefreedictionary.com/Planck+constant",
+      "title": "Planck constant - definition of Planck constant by The Free Dictionary",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ithome.com/0/237/947.htm",
+      "title": "普朗克常数首次测出:最新版瓦特天平NIST-4立功 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.scirp.org/reference/referencespapers?referenceid=1108333",
+      "title": "NIST (National Institute of Standards and Technology, US Department of Commerce), Planck Length. NIST’s Published CODATA Constants. ",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=67879",
+      "title": "Experimental Evidence for Variability in Planck’s Constant",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.x-mol.com/paper/1664881945885786112",
+      "title": "Improvements of the NIM-2 Joule Balance Since 2020,IEEE Transactions on Instrumentation and Measurement - X-MOL",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.researchgate.net/figure/The-main-components-of-NIM-2_fig1_317700509",
+      "title": "The main components of NIM-2.  Download Scientific Diagram",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.doc88.com/p-380623532671.html",
+      "title": "Planck Constant Estimation Using Constant Period Relativistic Symmetric Oscillator - 道客巴巴",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://cloud.kepuchina.cn/search/imgText?id=311972",
+      "title": "图文详情",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0c3a555f51b15795e09e44b02b6daa3aba41fbd6f6ee65cb88ab872fb7a9e5e7",
+    "candidates": "9062575afeebab3debffe3c6f3bfce5314ba0c370667256190f2c11e02bb0f48",
+    "file": "636be395cba6ca67a84cbb4e11efb7c16f7fdb9d38ada71de6e4de4747334d7f"
+  }
+}

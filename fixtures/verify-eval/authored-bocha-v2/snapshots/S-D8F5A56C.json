@@ -1,0 +1,282 @@
+{
+  "snapshot_id": "S-D8F5A56C",
+  "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q5",
+  "provider": "bocha",
+  "query": "iso.org SI prefixes ronna quetta ronto quecto 2022 resolution BIPM 10^30 10^-30",
+  "clean_query": "iso.org SI prefixes ronna quetta ronto quecto 2022 resolution BIPM 10^30 10^-30",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:10:02Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.jdzj.com/p2/2016-12-11/4802333.html",
+      "title": "BC10M30VP4X25020",
+      "snippet": "产品详情\nB12M13AP6X\nB8141OPG9\nBC10M30VP4X\nBC10M30VP4X25020\nBC15K34RZ3X\nBC15K34RZ3X2310110\nBI1.5EG08KASP6",
+      "summary": "产品详情\nB12M13AP6X\nB8141OPG9\nBC10M30VP4X\nBC10M30VP4X25020\nBC15K34RZ3X\nBC15K34RZ3X2310110\nBI1.5EG08KASP6XH1341\nBI1.5EG08KASP6XH13414669050\nBI10EM30AP6S907\nBI10EM30AP6S9074614513\nBI10M30AD4XH1141\nBI10M30AZ3X/S120\nBI10M30AZ3X/S1204316410\nBI10S30VP4XS10020m\nBI10S30VP4XS10020m1517202\nBI15CP40FZ3X2\nBI15CP40FZ3X213400\nBI15CP40Y1X\nBI15CP40Y1X10110\nBi15M30VP4XH1141\nBi15M30VP4XH11414590710\nBI20UCA40AP6X2H1141\nBI20UCA40AP6X2H11411627200\nBI25G47SRFZ3X2\nBI25G47SRFZ3X213427\nBI2G12KAP6X\nBI2G12KAP6X46702\nBI2M12VP6X\nBI2M12VP6X16302\nBI2S12AZ31XS100\nBI2S12AZ31XS1001302001\nBI30M30AP6X\nBI30M30AP6X46170\nBI5-G18-Y1\nBI5EM18AP6S907\nBI5EM18AP6S9074617425\nBI5G18AN6XB1441\nBI5G18AN6XB144146956\nBI5G18Y1\nBI5M18AD4XH1141\nBI5M18AD4XH114144145\nBI5M18AZ3X\nBI5M18AZ3X43104\nBI5M18LIU\nBI5M18LIU1536000\nBI5UM18AP6XH1141\nBI5UM18AP6X",
+      "date_published": "2022-12-16T00:00:00+08:00",
+      "site_name": "机电之家网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.doc88.com/p-80487877473719.html",
+      "title": " ASTM C1030-2010 - 道客巴巴 ",
+      "snippet": "下载积分: 1500 内容提示: 1. Scope Designation: C1030 − 10 Standard Test Method for Determination of Plutoniu",
+      "summary": "下载积分: 1500 内容提示: 1. Scope Designation: C1030 − 10 Standard Test Method for Determination of Plutonium Isotopic Composition by Gamma-Ray Spectrometry This standard is issued under the fi xed designation C1030; the number immediately following the designation indicates the year of original adoption or, in the case of revision, the year of last revision. A number in parentheses indicates the year of last reapproval. A superscript epsilon ( ́) indicates an editorial change since the last revision or reap... 文档格式:DOCX | 页数:9 | 浏览次数:4 | 1. Scope Designation: C1030 − 10 Standard Test Method for Determination of Plutonium Isotopic Composition by Gamma-Ray Spectrometry This standard is issued under the fi xed designation C1030; the number immediately following the designation indicates the year of",
+      "date_published": "2022-04-20T23:16:42+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 3,
+      "url": "https://www.doc88.com/p-71861540220566.html",
+      "title": "ISO31073-2022-[2022-03-12] - 道客巴巴",
+      "snippet": "下载积分: 2500 内容提示: Risk management — VocabularyManagement du risque — VocabulaireINTERNATIONAL STANDAR",
+      "summary": "下载积分: 2500 内容提示: Risk management — VocabularyManagement du risque — VocabulaireINTERNATIONAL STANDARDISO 31073First edition 2022-02Reference number ISO 31073:2022(E)© ISO 2022 文档格式:PDF | 页数:18 | 浏览次数:100 | Risk management — VocabularyManagement du risque — VocabulaireINTERNATIONAL STANDARDISO 31073First edition 2022-02Reference number ISO 31073:2022(E)© ISO 2022",
+      "date_published": "2022-03-12T13:28:03+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 4,
+      "url": "http://www.ic72.net/ic-stock/icview-1/18883.html",
+      "title": "10X103G,10X-101-103,10X1/2SLRNDHDSMAZ,10X1/2PHILPANT/SHILOZP,10X1/2PHILPANSMSZINC,10X1/2PHILPANHI/LOWBLKZP,10X1/2PHILFILLT...",
+      "snippet": "10X1/2SLRNDHDSMAZ,10X1/2PHILPANT/SHILOZP,10X1/2PHILPANSMSZINC,10X1/2PHILPANHI/LOWBLKZP,10X1/2PHILFIL",
+      "summary": "10X1/2SLRNDHDSMAZ,10X1/2PHILPANT/SHILOZP,10X1/2PHILPANSMSZINC,10X1/2PHILPANHI/LOWBLKZP,10X1/2PHILFILLT/SABZP,10X08NB3,10X0625PNPHSSPSA,,ic-stock,new ic info,ic ...",
+      "date_published": "2023-12-16T15:39:24+08:00",
+      "site_name": "www.ic72.net"
+    },
+    {
+      "index": 5,
+      "url": "https://max.book118.com/html/2022/0412/8121073120004071.shtm",
+      "title": "15、诺禾培训班课程其他rna-seq名词解释.pdf-原创力文档",
+      "snippet": "RNA-seq 2014.03.21 RNA-seq RNA mRNA RNA Q20,Q30 Phred 20 30 Phred=-10log10(e). gene intron DNA RNA R",
+      "summary": "RNA-seq 2014.03.21 RNA-seq RNA mRNA RNA Q20,Q30 Phred 20 30 Phred=-10log10(e). gene intron DNA RNA RNA RNA DNA exon (Splicing) RNA RNA RNA DNA intergenic AUG 3-UTR A Poly-A transcript mRNA isoform isoform reconstruction DNA DNA DNA plus strand/minus strand /DNA RNA antisense strand/sense strand/DNA mRNA DNA (template strand) nontemplate strand mRNA T mRNA U mRNA mRNA T U coding strand ,sense strand (crick strand) gene family gtf/gff gtf gene transfer format gff general feature format ORF open reading frame reference genome/ reference RNA-seq small RNA 18-30bp RNA micro RNAs siRNAs pi RNAs ncRNA non-coding RNARNA RNA rRNA tRNA snRNAsnoRNA microRNA RNA RNA RNA lncRNA long noncoding RNA RNA 200-100000nt Antisense lncRNA (RNA) Intronic lncRNA ( RNA) Long intergenic noncoding RNA ( RNA) Sense l",
+      "date_published": "2022-04-13T23:34:24+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 6,
+      "url": "https://pdf.elecfans.com/bq25071%20q1.html?&p=86",
+      "title": "bq25071 q1,bq25071 q1 pdf,bq25071 q1 datasheet-工程师的pdf资料查询网",
+      "snippet": "型号 厂商 描述 数据手册 替代料 参考价格 N35S-342- BQ 0025-KI ETC1[ListofUnclassifedManufacturers] N35S-342- BQ 0025-K",
+      "summary": "型号 厂商 描述 数据手册 替代料 参考价格 N35S-342- BQ 0025-KI ETC1[ListofUnclassifedManufacturers] N35S-342- BQ 0025-KI - Heavy Duty Incremental Rotary Shaft Encoder - List of Unclassifed Manufacturers 获取价格 N35S-341- BQ 0025-KI ETC1[ListofUnclassifedManufacturers] N35S-341- BQ 0025-KI - Heavy Duty Incremental Rotary Shaft Encoder - List of Unclassifed Manufacturers 获取价格 N35S-332- BQ 0030-KI ETC1[ListofUnclassifedManufacturers] N35S-332- BQ 0030-KI - Heavy Duty Incremental Rotary Shaft Encoder - List of Unclassifed Manufacturers 获取价格 N35S-231- BQ 0025-KI ETC1[ListofUnclassifedManufacturers] N35S-231- BQ 0025-KI - Heavy Duty Incremental Rotary Shaft Encoder - List of Unclassifed Manufacturers 获取价格 N25SA-325- BQ 0093-AI ETC1[ListofUnclassifedManufacturers] N25SA-325- BQ 0093-AI - Heavy Duty Incremental Rotary",
+      "date_published": "2023-11-09T08:34:59+08:00",
+      "site_name": "电子元件查询网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jdzj.com/p2/2016-12-11/4802379.html",
+      "title": "IB1,5CA 0514",
+      "snippet": "产品详情\nCBCT\n0812\nEDHW\n2212\nIB1,5CA\n0512\nLERB\n0500\nOCCS\n1102\nCBCT\n0813\nEDHW\n2213\nIB1,5CA\n0513\nLLBA\n0250",
+      "summary": "产品详情\nCBCT\n0812\nEDHW\n2212\nIB1,5CA\n0512\nLERB\n0500\nOCCS\n1102\nCBCT\n0813\nEDHW\n2213\nIB1,5CA\n0513\nLLBA\n0250\nOCCS\n4102\nCBCT\n0814\nEDHW\n2214\nIB1,5CA\n0514\nLLBA\n0500\nOCCS\n4202\nCBCT\n0815\nEDHW\n2215\nIB1,5CA\n0515\nLLBB\n0250\nOCLD\n0100\nCBCT\n1212\nEFHW\n2512\nIB1,5DA\n0412\nLLBB\n0500\nOCLD\n1100\nCBCT\n1213\nEFHW\n2513\nIB1,5DA\n0413\nLLBD\n0254\nOCLD\n4100\nCBCT\n1214\nEFHW\n2514\nIB1,5DA\n0414\nLLBD\n0504\nOCLL\n0100\nCBCT\n1215\nEFHW\n2515\nIB1,5DA\n0415\nLLBE\n0254\nOCLL\n1100\nCBCT\n1812\nERMD\n0702\nIB1,5LD\n0512\nLLBE\n0504\nOCLL\n4100\nCBCT\n1813\nERMD\n0704\nIB1,5LD\n0513\nLLDA\n0250\nOCLY\n0100\nCBCT\n1814\nERMD\n1002\nIB1,5LD\n0514\nLLDA\n0500\nOCLY\n1100\nCBCT\n1815\nERMD\n1004\nIB1,5LD\n0515\nLLDB\n0250\nOCLY\n4100\nCBCT\n3012\nERMD\n1502\nIB1,5MD\n0412\nLLDB\n0500\nOEBB\n2012\nCBCT\n3013\nERMD\n1504\nIB1,5MD\n0413\nLLDD\n0504\nOEBB\n2112\nCBCT\n3014\nESHA\n6172\nIB1,5MD\n0414\nLLDE\n0504\nOEEC\n0206",
+      "date_published": "2022-12-16T00:00:00+08:00",
+      "site_name": "机电之家网"
+    },
+    {
+      "index": 8,
+      "url": "https://pdf.elecfans.com/BQ24072_10.html?&p=47",
+      "title": "BQ24072_10,BQ24072_10 pdf,BQ24072_10 datasheet-工程师的pdf资料查询网",
+      "snippet": "型号 厂商 描述 数据手册 替代料 参考价格 1310T- BQ 001AQ12 ETC1[ListofUnclassifedManufacturers] 1310T- BQ 001AQ12 - Ha",
+      "summary": "型号 厂商 描述 数据手册 替代料 参考价格 1310T- BQ 001AQ12 ETC1[ListofUnclassifedManufacturers] 1310T- BQ 001AQ12 - Hall Effect Incremental Rotary Shaft Encoders - List of Unclassifed Manufacturers 获取价格 1310- BQ 001AQ12 ETC1[ListofUnclassifedManufacturers] 1310- BQ 001AQ12 - Hall Effect Incremental Rotary Shaft Encoders - List of Unclassifed Manufacturers 获取价格 BQ 7716 Texas Instruments bq 7716xy Overvoltage Protection for 2-Series to 4-Series Cell Li-Ion Batteries with External Delay Capacitor datasheet (Rev. D) 获取价格 BQ 3055 Texas Instruments bq 3055 CEDV Gas Gauge and Battery Pack Manager for 2-Series, 3-Series, and 4-Series Li-Ion Batteries datasheet (Rev. C) 获取价格 LM4128 BQ 1MFX2.5 NSC[NationalSemiconductor] LM4128 BQ 1MFX2.5 - Precision Micropower Series Voltage Reference - National Semiconductor 获取价格 BQ",
+      "date_published": "2023-07-02T07:53:51+08:00",
+      "site_name": "电子元件查询网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.iso.org/fr/standard/84780.html",
+      "title": "ISO/IEEE 11073-10420:2022",
+      "snippet": "Numéro de référence ISO/IEEE 11073-10420:2022 © ISO 2026 Norme internationale ISO/IEEE 11073-10420:2",
+      "summary": "Numéro de référence ISO/IEEE 11073-10420:2022 © ISO 2026 Norme internationale ISO/IEEE 11073-10420:2022 Informatique de santé — Interopérabilité des dispositifs — Partie 10420: Communication entre dispositifs de santé personnels — Spécialisation de dispositif — Analyseur de composition corporelle Edition 22022-12 Prévisualiser cette norme sur notre Plateforme de consultation en ligne (OBP) ISO/IEEE 11073-10420:2022 84780 Publiée (Edition 2, 2022) ISO/IEEE 11073-10420:2022 ISO/IEEE 11073-10420:2022 84780 CHF 204 * Frais d'expédition non compris Convertir les francs suisses (CHF) dans une autre devise Prévisualiser ISO/IEEE 11073-10420:2022 Résumé Dans le contexte de la famille de normes ISO/IEEE 11073 relatives à la communication de dispositifs, une définition normative de la communication",
+      "date_published": "2022-03-09T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 10,
+      "url": "https://www.iso.org/fr/standard/82472.html",
+      "title": "ISO 10477:2026",
+      "snippet": "Norme internationale ISO 10477:2026 Médecine bucco-dentaire — Produits à base de polymères pour cour",
+      "summary": "Norme internationale ISO 10477:2026 Médecine bucco-dentaire — Produits à base de polymères pour couronnes et facettes Numéro de référence ISO 10477:2026 Edition 52026-09 © ISO 2026 Prévisualiser cette norme sur notre Plateforme de consultation en ligne (OBP) ISO 10477:2026 82472 Publiée (Edition 5, 2026) ISO 10477:2026 ISO 10477:2026 82472 CHF 135 * Frais d'expédition non compris Convertir les francs suisses (CHF) dans une autre devise Prévisualiser ISO 10477:2026 Résumé Le présent document classe les matériaux de recouvrement et de couronne à base de polymères utilisés en médecine bucco-dentaire et spécifie leurs exigences. Elle spécifie également les méthodes d'essai à utiliser pour déterminer la conformité à ces exigences. Le présent document est applicable aux matériaux de recouvrement",
+      "date_published": "2022-09-30T00:00:00+08:00",
+      "site_name": "ISO - International Organization for Standardization"
+    },
+    {
+      "index": 11,
+      "url": "http://www.ic-cn.com.cn/minerlst9061.htm",
+      "title": "CN22J1RS105Q8",
+      "snippet": "CN22J1RS105Q8  H/MSA3106B18-10SW-D  MM54C86J  ACE9040  2N2218A\n MAX161BMJI  5440AN103M10  Am29LV160B",
+      "summary": "CN22J1RS105Q8  H/MSA3106B18-10SW-D  MM54C86J  ACE9040  2N2218A\n MAX161BMJI  5440AN103M10  Am29LV160BT90FCB  MI-PC6ZT-IW  HDSP-4603-0J200\n CS18LV02565ZI-70  AD53522  SST39VF1681  VI-270MW  IS61LPD25636A-200B3I\n AD401M84VLB-5  IDT54FCT646DTL  TDA7345D  BZT03D56  SAA7127H\n AM29DL800BB120WBD  HDSP-315Y-NH100  K8D638UTM-FI07  HS1-80C85RH-8  AD621BR\n GP1L27  ST93C46TB1TR  AS5SS256K36ADQ-8.5/XT  5082-A411-MJ000  AD736BR\n 3KE180A  Q62703-Q3491  1N825ATR-1-1  HDSP-316Y-MH300  2SD1616AL-Y-T9S-T\n EVD15F1S50E0  VSX60MD35-1U  MAX9000  TPS2054BDRG4  NRU683K25\n TK17011M  M60011KFCD  OR2C08A-5PS208  HLMP-1700.MP4A  TG16C\n LMV116MF  7012X  550D186X9035R2  HDSP-5551-ID000  Q62703-Q3539\n TSM-105-01-T-DV-M  HFA1205IB  SC40-19EWA  BUS-61559-520  ENC1J-B28-L00025\n L15S90  AD8364  HDSP-7626-0C100  AM10E-1218S  S",
+      "date_published": "2023-10-06T18:56:46+08:00",
+      "site_name": "www.ic-cn.com.cn"
+    },
+    {
+      "index": 12,
+      "url": "http://www.steels.org.cn/aoshiti/8615.html",
+      "title": "X30CrNiMoPB20-11-2_奥氏体不锈钢_材料中心_汇聚全球材料牌号的数据库-钢铁之家",
+      "snippet": "X30CrNiMoPB20-11-2 牌号 X30CrNiMoPB20-11-2 ISO数字牌号 4879-317-77-J 对应标准 ISO 15510-2014 技术规范 不锈钢-化学成分 TEC",
+      "summary": "X30CrNiMoPB20-11-2 牌号 X30CrNiMoPB20-11-2 ISO数字牌号 4879-317-77-J 对应标准 ISO 15510-2014 技术规范 不锈钢-化学成分 TECHNICAL SPECIFICATION Stainless steels-Chemical composition 归类 奥氏体不锈钢 成分 C Si Mn P S Cr Ni Mo B 最小值 0.25 - - 0.18 - 19 10 1.8 0.001 最大值 0.35 1 1.2 0.25 0.03 21 12 2.5 0.01 日本 国际标准组织 欧标 JIS ISO 数字牌号 数字牌号 SUH38 X30CrNiMoPB20-11-2 4879-317-77-J (1.4879) 注:本资料来源于互联网的公开资源整理,我们不保证这些资料的准确性、完整性和适用性。这些资料仅供您参考,不应用于任何商业用途或决策依据。本资料所记载的技术信息是说明产品的代表性特点和性能的参考值,对于因误用或不当使用本资料所记载的信息等而造成的损害恕难承担责任,敬请周知。",
+      "date_published": "2023-05-17T17:17:36+08:00",
+      "site_name": "www.steels.org.cn"
+    },
+    {
+      "index": 13,
+      "url": "https://max.book118.com/html/2019/1110/6223130204002122.shtm",
+      "title": "《GB 10225-1988 小模数锥齿轮精度》.pdf",
+      "snippet": "!\"01.3’450607 0*)9 + 2 8 1#\"1\"\" #($(1#&1&0 1 2 3 4 567 89 :; < 1 AB 0.12+.01 , , CD \" $ (34’4334 (34",
+      "summary": "!\"01.3’450607 0*)9 + 2 8 1#\"1\"\" #($(1#&1&0 1 2 3 4 567 89 :; < 1 AB 0.12+.01 , , CD \" $ (34’4334 (34’4))4 E FG H - E F CI -J K #55$ 4",
+      "date_published": "2022-05-10T09:08:40+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 14,
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5445715AAA9FE7DAA806F5D3C3CA6B23",
+      "title": "标准号:GB/T 3555-2022",
+      "snippet": "标准号:GB/T 3555-2022 中文标准名称:石油产品赛波特颜色的测定 赛波特比色计法 英文标准名称:Test method for Saybolt color of petroleum pro",
+      "summary": "标准号:GB/T 3555-2022 中文标准名称:石油产品赛波特颜色的测定 赛波特比色计法 英文标准名称:Test method for Saybolt color of petroleum products—Saybolt chromometer 标准状态: 现行 中国标准分类号(CCS) E30 国际标准分类号(ICS) 75.080 发布日期 2022-07-11 实施日期 2022-11-01 主管部门 国家标准委 归口部门 国家标准委 发布单位 国家市场监督管理总局、国家标准化管理委员会 备注",
+      "date_published": "2022-07-11T00:00:00+08:00",
+      "site_name": "国家市场监督管理总局"
+    },
+    {
+      "index": 15,
+      "url": "https://webstore.iec.ch/en/publication/68847",
+      "title": "IEC 63093-10:2022",
+      "snippet": "Electrical engineering Share by email IEC 63093-10 Revised IEC 63093-10:2022 Ferrite cores - Guideli",
+      "summary": "Electrical engineering Share by email IEC 63093-10 Revised IEC 63093-10:2022 Ferrite cores - Guidelines on dimensions and the limits of surface irregularities - Part 10: PM-cores and associated parts IEC 63093-10:2022 specifies the dimensions that are of importance for mechanical interchangeability for a preferred range of PM-cores made of magnetic oxides, the main dimensions for coil formers to be used with these cores and the locations of their pins on a modular printed wiring grid in relation to the base outlines of cores. It also specifies the effective parameter values to be used in calculations and gives guidelines on allowable limits of surface irregularities applicable to the PM-cores. CHF 115.- A more recent version of this publication exists: IEC 63093-10:2026 RLV mail Share by e",
+      "date_published": "2022-04-21T00:00:00+08:00",
+      "site_name": "webstore.iec.ch"
+    },
+    {
+      "index": 16,
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B1B93B3C324C32DFB772BDF13168F6DB",
+      "title": "Standard No.:GB/T 30015-2013 Foreign",
+      "snippet": "Standard No.:GB/T 30015-2013 Foreign CN Chinese Version Standard Title:Bronze alloys rod and bar for",
+      "summary": "Standard No.:GB/T 30015-2013 Foreign CN Chinese Version Standard Title:Bronze alloys rod and bar for overhead line Status: Published Chinese Classification for Standards (CCS) H62 International Classification for Standards (ICS) 77.150.30 Publication date 2022-12-28 Language EN",
+      "date_published": "2022-12-28T00:00:00+08:00",
+      "site_name": "国家市场监督管理总局"
+    }
+  ],
+  "candidates": [],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "https://www.jdzj.com/p2/2016-12-11/4802333.html",
+      "title": "BC10M30VP4X25020",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 2,
+      "url": "https://www.doc88.com/p-80487877473719.html",
+      "title": " ASTM C1030-2010 - 道客巴巴 ",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 3,
+      "url": "https://www.doc88.com/p-71861540220566.html",
+      "title": "ISO31073-2022-[2022-03-12] - 道客巴巴",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 4,
+      "url": "http://www.ic72.net/ic-stock/icview-1/18883.html",
+      "title": "10X103G,10X-101-103,10X1/2SLRNDHDSMAZ,10X1/2PHILPANT/SHILOZP,10X1/2PHILPANSMSZINC,10X1/2PHILPANHI/LOWBLKZP,10X1/2PHILFILLT...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://max.book118.com/html/2022/0412/8121073120004071.shtm",
+      "title": "15、诺禾培训班课程其他rna-seq名词解释.pdf-原创力文档",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://pdf.elecfans.com/bq25071%20q1.html?&p=86",
+      "title": "bq25071 q1,bq25071 q1 pdf,bq25071 q1 datasheet-工程师的pdf资料查询网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jdzj.com/p2/2016-12-11/4802379.html",
+      "title": "IB1,5CA 0514",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://pdf.elecfans.com/BQ24072_10.html?&p=47",
+      "title": "BQ24072_10,BQ24072_10 pdf,BQ24072_10 datasheet-工程师的pdf资料查询网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.iso.org/fr/standard/84780.html",
+      "title": "ISO/IEEE 11073-10420:2022",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.iso.org/fr/standard/82472.html",
+      "title": "ISO 10477:2026",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "http://www.ic-cn.com.cn/minerlst9061.htm",
+      "title": "CN22J1RS105Q8",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://www.steels.org.cn/aoshiti/8615.html",
+      "title": "X30CrNiMoPB20-11-2_奥氏体不锈钢_材料中心_汇聚全球材料牌号的数据库-钢铁之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://max.book118.com/html/2019/1110/6223130204002122.shtm",
+      "title": "《GB 10225-1988 小模数锥齿轮精度》.pdf",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5445715AAA9FE7DAA806F5D3C3CA6B23",
+      "title": "标准号:GB/T 3555-2022",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://webstore.iec.ch/en/publication/68847",
+      "title": "IEC 63093-10:2022",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B1B93B3C324C32DFB772BDF13168F6DB",
+      "title": "Standard No.:GB/T 30015-2013 Foreign",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "1712c97ecb5af4e7e2899e27791bb76a68e18c0205d6cb1340e219ba72eed532",
+    "candidates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "file": "76e15bfd524b25faf65a3e3ca3a4ee371c94c97fb2e5c3720dbd932b6a40ad8f"
+  }
+}

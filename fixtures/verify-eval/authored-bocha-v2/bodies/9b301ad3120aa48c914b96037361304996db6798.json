@@ -1,0 +1,13 @@
+{
+  "url": "http://docs.python.org/zh-cn/3/whatsnew/3.13.html",
+  "final_url": "https://docs.python.org/zh-cn/3/whatsnew/3.13.html",
+  "url_sha1": "9b301ad3120aa48c914b96037361304996db6798",
+  "captured_at": "2026-11-30T02:12:59Z",
+  "http_status": 200,
+  "ok": false,
+  "reason": "too_large",
+  "published_at": null,
+  "bytes": 528847,
+  "paragraphs": [],
+  "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}

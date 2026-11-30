@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-95FC4E58",
+  "query_id": "b1/FAM-B1-PY314-RELEASE/q5",
+  "provider": "bocha",
+  "query": "Python 3.15.0 稳定版正式发布 当地时间 10 月 9 日 默认采用 UTF-8 编码",
+  "clean_query": "Python 3.15.0 稳定版正式发布 当地时间 10 月 9 日 默认采用 UTF-8 编码",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:14:36Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nForms)PEP\n800:类型系统中引入互斥基类\n(Disjoint\nBases)\n机制C\nAPI\n接口改进PEP\n782:新增用于创建\nPython\n字节对象的\nPyBytesWriter\nC\nAPIPEP\n788:在\nC\nAPI\n中增加防止对象过早终结化\n(Finalization)\n的保护机制PEP",
+      "date_published": "2026-10-10T12:05:01+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新PEP\n799:新增专用的性能分析工具包,用于统一管理\nPython\n性能分析工具\n(Profiling\nTools)PEP\n799:引入\nTachyon\n高频统计抽样性能分析器\n(High-frequency\nStatistical\nSampling\nProfiler)终端输出与报错信息支持更多彩色高亮显示类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nF",
+      "date_published": "2026-10-10T12:24:52+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 3,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的",
+      "summary": "IT时代网10月10日消息,Python\n3.15.0\n稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python\n3.15\n起(PEP\n686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP\n661)、不可变字典frozendict(PEP\n814)、包级别启动配置文件(PEP\n829),推导式支持解包操作(PEP\n798),并支持显式延迟导入(PEP\n810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64\nLinux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64\nmacOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP\n799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增\nTypedDict\n额外键值类型标注(PEP\n728)、TypeForm\n类型形式(PEP\n747)与互斥基类机制(PEP\n800)。C\nAPI\n侧,PyBytesWriter(PEP\n782)、防过早终结化保护(PEP\n788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP\n803/820/793),栈帧指针默认启用(PEP\n831)以增强可观测性。官方发布包同步调整:Windows\n64位预编译包默认采用尾调用解释器,macOS\n预编译包默认安装自由线程支持。更新说明与下载地址已在\nPython\n官网公布。\n该图片疑似使用了AI生成技术,请谨慎甄别注:本文综合自IT之家等,文中包含AI辅助创作的内容。编辑:刘宁",
+      "date_published": "2026-10-10T13:09:10+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/weixin_46652722/article/details/143639345",
+      "title": "软件测试笔记｜Pyhton自动化测试｜目前python最新的版本？编码格式是怎样的？",
+      "snippet": "截至目前,Python 最新的版本是 3.13。该版本于2024年10月7日正式发布。\nPython 3.13 有很多新的特性和改进:\n1. 新的交互式解释器:基于 PyPy,支持多行编辑、保存历史记",
+      "summary": "截至目前,Python 最新的版本是 3.13。该版本于2024年10月7日正式发布。\nPython 3.13 有很多新的特性和改进:\n1. 新的交互式解释器:基于 PyPy,支持多行编辑、保存历史记录以及丰富的颜色提示支持。\n2. 实验性自由线程(freethreading):去除了全局解释器锁(GIL),在禁用 GIL 的情况下也能运行,支持多核处理器,但目前处于实验阶段。\n3. 实验性即时编译(JIT) 编译器 :进一步提升了执行效率,特别是在计算密集型任务中。\n关于 Python 的编码格式,Python 默认的编码格式是 UTF-8。UTF-8 是一种通用的字符编码方式,可以表示几乎所有的字符,包括各种语言的文字、符号等。在 Python 中,你可以在代码的开头添加 # -*- coding: utf-8 -*- 或 # coding=utf-8 这样的注释来指定编码格式,但在大多数情况下,如果你的编辑器和环境设置正确,不添加这样的注释 Python 也会默认使用 UTF-8 编码。这样的编码格式保证了 Python 程序可以正确处理各种字符,便于在不同的地区和语言环境中使用。",
+      "date_published": "2024-11-09T16:45:38+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://m.blog.csdn.net/shanghaiwren/article/details/120610438",
+      "title": "Python 3.10.0稳定版发布",
+      "snippet": "发布日期:2021 年 10 月 4 日\n这是 Python 3.10.0 的稳定版本\nPython 3.10.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n与 3.9 相比",
+      "summary": "发布日期:2021 年 10 月 4 日\n这是 Python 3.10.0 的稳定版本\nPython 3.10.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。\n与 3.9 相比,3.10 系列的主要新功能 到目前为止,新的主要新功能和变化包括:\nPEP 623——弃用并准备删除 PyUnicodeObject 中的 wstr 成员。\nPEP 604 -- 允许联合类型\nPEP 612 -- 参数规范变量\nPEP 626——用于调试和其他工具的精确行号。\nPEP 618 -- 添加可选的长度检查到 zip。\nbpo-12782:现在正式允许带括号的上下文管理器。\nPEP 632——弃用 distutils 模块。\nPEP 613 -- 显式类型别名\nPEP 634 -- 结构模式匹配:规范\nPEP 635——结构模式匹配:动机和基本原理\nPEP 636 -- 结构模式匹配:教程\nPEP 644 -- 需要 OpenSSL 1.1.1 或更新版本\nPEP 624 -- 删除 Py_UNICODE 编码器 API\nPEP 597 -- 添加可选的 EncodingWarning bpo-38605: from __future__ import annotations (PEP 563) 曾经在之前的预发布版本中出现在这个列表中,但由于一些兼容性问题,它已被推迟到 Python 3.11。您可以在此处阅读有关它的指导委员会通讯以了解更多信息。",
+      "date_published": "2021-10-05T14:12:26+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+      "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP",
+      "summary": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP 684 ) 优化性能,例如PEP 709和对 BOLT 二进制优化器的支持,预计总体性能提高 5%。 改进错误信息 支持 Linux perf 分析器在跟踪过程中报告 Python 函数名称 类型注释",
+      "date_published": "2023-10-05T22:42:00+08:00",
+      "site_name": "OSCHINA"
+    },
+    {
+      "index": 7,
+      "url": "https://www.python.org/downloads/release/python-3100/",
+      "title": "Python Release Python 3.10.0  Python.org",
+      "snippet": "This is the stable release of Python 3.10.0 Python 3.10.0 is the newest major release of the Python ",
+      "summary": "This is the stable release of Python 3.10.0 Python 3.10.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of",
+      "date_published": "2021-10-04T11:13:04+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 8,
+      "url": "https://blog.51cto.com/u_15497022/5100306",
+      "title": "重磅来袭!Python3.10正式版发布了! 我还在用3.6。。。_51CTO博客_Python 3.6",
+      "snippet": "Python 3.10正式发布,你尝鲜了吗? 本文参考自 Python官方文档 : Python Release Python 3.10.0 | Python.org [1]  在正值国庆假期人山人海",
+      "summary": "Python 3.10正式发布,你尝鲜了吗? 本文参考自 Python官方文档 : Python Release Python 3.10.0 | Python.org [1]  在正值国庆假期人山人海的2021年10月4号,Python官方 正式发布了Python3.10.0 [2] 。作为一只假期期间宅着不动的coding人,自然是第一时间体验了一波。相较于之前的版本,该版本有以下主要变更。 新的 Union Type表达 新版本简化了 Union Type 的使用 ,改为更为简洁的 |  旧版: from typing import Union a: Union[int, str] = 1 新的版本: a: str | int = 1 二者完全等价: Union[int, str] == int | str # True 这类变化在其他地方也相似: # 旧版: # def f(list: List[Union[int, str]], param: Optional[int]) -> Union[float, str] def f(list: List[int | str], param: int | None) -> float | str: pass f([1, \"abc\"], None) # 旧版: # typing.List[typing.Union[str, int]] typing.List[str | int] list[str | int] # 旧版: # typing.Dict[str, typing.Union[int, float]] typing.Dict[str, int | float] dict[str, int | float] 该特性也可用于  isinstance 和 issubclass  # True isinstance(\"Fun",
+      "date_published": "2022-03-14T13:59:31+08:00",
+      "site_name": "51cto"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7018775408971776543/",
+      "title": "重磅来袭!Python3.10正式版发布了!我还在用3.6 - 今日头条",
+      "snippet": "2021-10-14 12:33 · Python部落 来源:juejin.cn/post/7015590447745613854 Python 3.10正式发布,你尝鲜了吗? 本文参",
+      "summary": "2021-10-14 12:33 · Python部落 来源:juejin.cn/post/7015590447745613854 Python 3.10正式发布,你尝鲜了吗? 本文参考自 Python官方文档 : Python Release Python 3.10.0 | Python.org [1] 在正值国庆假期人山人海的2021年10月4号,Python官方 正式发布了Python3.10.0 [2] 。作为一只假期期间宅着不动的coding人,自然是第一时间体验了一波。相较于之前的版本,该版本有以下主要变更。 新的 Union Type表达 新版本简化了 Union Type 的使用 ,改为更为简洁的 | 旧版: from typing import Union a: Union[int, str] = 1 新的版本: a: str | int = 1 二者完全等价: Union[int, str] == int | str # True 这类变化在其他地方也相似: # 旧版: # def f(list: List[Union[int, str]], param: Optional[int]) -> Union[float, str] def f (list: List[int | str], param: int | None) -> float | str: pass f([ 1 , \"abc\" ], None ) # 旧版: # typing.List[typing.Union[str, int]] typing.List[str | int] list[str | int] # 旧版: # typing.Dict[str, typing.Union[int, float]] typing.Dict[str, int | float] di",
+      "date_published": "2021-10-14T12:33:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://www.idcspy.com/39589.html",
+      "title": "Python 3.10.0版本发布 带来诸多新的功能优化 - 美国主机侦探",
+      "snippet": "Python 3.10.0稳定版现已发布,它是Python编程语言的最新主要版本,该版本包含了许多新特性和优化。与Python 3.9相比,它主要新增的功能如下: PEP 623 – 弃用并准备删除 ",
+      "summary": "Python 3.10.0稳定版现已发布,它是Python编程语言的最新主要版本,该版本包含了许多新特性和优化。与Python 3.9相比,它主要新增的功能如下: PEP 623 – 弃用并准备删除 PyUnicodeObject 中的 wstr PEP 604 – 允许将 union 类型写成 X | Y PEP 612 – 参数规范变量 PEP 626 – 用于调试和其他工具的精确的行号 PEP 618 – 在zip 中增加可选的长度检查功能 bpo-12782: 现在正式允许使用带括号的上下文管理器 PEP 632 – 弃用 distutils 模块 PEP 613 – 显式类型别名 PEP 644 – 需要 OpenSSL 1.1.1 或更新版本 PEP 624 – 删除 Py_UNICODE 编码器的 API PEP 597 – 增加可选的 EncodingWarning 更多新特性及功能优化信息,可前往Python官网查看。 Python 3.10.0下载地址:https://www.python.org/downloads/release/python-3100/ (本文由美国主机侦探原创,转载请注明出处“美国主机侦探”和原文地址!) 微信扫码加好友进群 主机优惠码及时掌握 QQ群号:164393063 主机优惠发布与交流 93 赞",
+      "date_published": "2021-10-09T13:52:35+08:00",
+      "site_name": "美国主机侦探"
+    },
+    {
+      "index": 11,
+      "url": "https://www.56dr.com/info/56982.html",
+      "title": "Python 3.10.5发布 主要更新内容介绍 - 新闻中心_特网科技",
+      "snippet": "Python 3.10.5发布,它是Python 3.10系列的的最新错误修复版本,包含230多个错误修复和文档更改,现已支持下载安装使用。下一个主要版本将是Python 3.11,预计于今年10月份",
+      "summary": "Python 3.10.5发布,它是Python 3.10系列的的最新错误修复版本,包含230多个错误修复和文档更改,现已支持下载安装使用。下一个主要版本将是Python 3.11,预计于今年10月份发布。 与3.9相比,Python 3.10中的一些新的主要新特性和变化包括: PEP 623 – 弃用并准备删除 PyUnicodeObject 中的 wstr member PEP 604 – 允许将联合类型写为 X | Y PEP 612 – 参数规范变量 PEP 626 – 用于调试和其他工具的精确行号 PEP 618 – 添加可选的长度检查到 zip bpo-12782:现在正式允许使用 Parenthesized context managers PEP 632 – 弃用 distutils 模块。 PEP 613 – 显式类型别名 PEP 634 – 结构模式匹配:规范 PEP 635 – 结构模式匹配:动机和基本原理 PEP 636 – 结构模式匹配:教程 PEP 644 – 需要 OpenSSL 1.1.1 或更新版本 PEP 624 – 删除 Py_UNICODE encoder API PEP 597 – 添加可选的 EncodingWarning 拓展阅读: 《Windows服务器安装配置Python教程》 《AlmaLinux服务器安装Python教程》 来源链接:https://www.idcspy.com/53864.html",
+      "date_published": "2022-10-21T10:13:00+08:00",
+      "site_name": "特网科技"
+    },
+    {
+      "index": 12,
+      "url": "http://blog.wya1.com/article/Internet/details/6173",
+      "title": "Python 3.8.0稳定版正式发布,出现了哪些新特性和优化?_小言_互联网的博客_wya1",
+      "snippet": "Python 是一种面向对象的动态类型语言,最初被设计用于编写自动化脚本,随着版本的不断更新和语言新功能的添加,越来越多被用于独立的、大型项目的开发。Python 3.8.0 稳定版现已正式发布,带来",
+      "summary": "Python 是一种面向对象的动态类型语言,最初被设计用于编写自动化脚本,随着版本的不断更新和语言新功能的添加,越来越多被用于独立的、大型项目的开发。Python 3.8.0 稳定版现已正式发布,带来了许多新特性和优化。 Python 3.8.0 稳定版的部分新特性: PEP 572,赋值表达式PEP 570,仅位置的参数PEP 587,Python 初始化配置(改进嵌入)PEP 590,Vectorcall:用于 CPython 的快速调用协议PEP 578,运行时审核挂钩PEP 574,带外数据的 Pickle 协议5Typing 相关(Typing-related):PEP 591,PEP 586 和PEP 589并行文件系统缓存,用于编译的字节码调试版本与发行版本共享 ABItyped_ast 被合并回 CPythonLOAD_GLOBAL 现在快 40%pickle 现在默认使用协议4,提高了性能我是一名python开发工程师,整理了一套python的学习资料,从基础的python脚本到web开发、爬虫、数据分析、数据可视化、机器学习、面试真题等。想要的可以进群:688244617免费领取!",
+      "date_published": "2019-10-18T07:49:00+08:00",
+      "site_name": "blog.wya1.com"
+    },
+    {
+      "index": 13,
+      "url": "https://www.idcspy.com/53864.html",
+      "title": "Python 3.10.5发布 主要更新内容介绍 - 美国主机侦探",
+      "snippet": "Python\n3.10.5发布,它是Python\n3.10系列的的最新错误修复版本,包含230多个错误修复和文档更改,现已支持下载安装使用。下一个主要版本将是Python\n3.11,预计于今年10月份",
+      "summary": "Python\n3.10.5发布,它是Python\n3.10系列的的最新错误修复版本,包含230多个错误修复和文档更改,现已支持下载安装使用。下一个主要版本将是Python\n3.11,预计于今年10月份发布。\n与3.9相比,Python\n3.10中的一些新的主要新特性和变化包括:\nPEP\n623\n–\n弃用并准备删除\nPyUnicodeObject\n中的\nwstr\nmember\nPEP\n604\n–\n允许将联合类型写为\nX\n|\nY\nPEP\n612\n–\n参数规范变量\nPEP\n626\n–\n用于调试和其他工具的精确行号\nPEP\n618\n–\n添加可选的长度检查到\nzip\nbpo-12782:现在正式允许使用\nParenthesized\ncontext\nmanagers\nPEP\n632\n–\n弃用\ndistutils\n模块。\nPEP\n613\n–\n显式类型别名\nPEP\n634\n–\n结构模式匹配:规范\nPEP\n635\n–\n结构模式匹配:动机和基本原理\nPEP\n636\n–\n结构模式匹配:教程\nPEP\n644\n–\n需要\nOpenSSL\n1.1.1\n或更新版本\nPEP\n624\n–\n删除\nPy_UNICODE\nencoder\nAPI\nPEP\n597\n–\n添加可选的\nEncodingWarning\n拓展阅读:《Windows服务器安装配置Python教程》\n《AlmaLinux服务器安装Python教程》\n(本文由美国主机侦探原创,转载请注明出处“美国主机侦探”和原文地址!)",
+      "date_published": "2022-06-09T03:35:46+08:00",
+      "site_name": "美国主机侦探"
+    },
+    {
+      "index": 14,
+      "url": "https://www.kafan.cn/news/2609.html",
+      "title": "Python 3.8.4 正式发布 - 卡饭网",
+      "snippet": "Python\n3.8.4\n正式发布\n来源:OSCHINA\n作者:xplanet\n时间:2020-07-14\n10:20:49",
+      "summary": "Python\n3.8.4\n正式发布\n来源:OSCHINA\n作者:xplanet\n时间:2020-07-14\n10:20:49",
+      "date_published": "2020-07-14T10:20:49+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.a5xiazai.com/info/2019/1017/142633.html",
+      "title": "Python 3.8.0 正式发布 - 爱吾下载",
+      "snippet": "Python\n3.8.0\n正式发布\n发表时间:2019-10-17\n15:51:44作者:秩名人气:更新时间:2026-05-11\n03:31:45\nPython\n3.8.0\n正式发布了,以下是主要更",
+      "summary": "Python\n3.8.0\n正式发布\n发表时间:2019-10-17\n15:51:44作者:秩名人气:更新时间:2026-05-11\n03:31:45\nPython\n3.8.0\n正式发布了,以下是主要更新内容:\nPEP\n572,\n赋值表达式\nPEP\n570,\n仅位置参数\nPEP\n587,\nPython\n初始化配置(改进嵌入)\nPEP\n590,\nVectorcall:CPython\n的快速调用协议\nPEP\n578,\n运行时审核挂钩\nPEP\n574,\n带外数据的\nPickle\n协议\n5\nTyping\n相关:PEP\n591,PEP\n586,PEP\n589\n并行文件系统缓存,用于编译的字节码\n调试版本与发行版本共享\nABI\nf\n字符串支持一个方便的\n=\n说明符进行调试\ncontinue\n现在在\nfinally:\n块中\n在\nWindows\n上,默认的异步事件循环现在是\nProactorEventLoop\n在\nmacOS\n上,默认情况下现在在多处理中使用\nspawn\nstart\n方法\n现在,多处理(multiprocessing)可以使用共享内存段\ntyped_ast\n合并回\nCPython\nLOAD_GLOBAL\n现在快了\n40%\npickle\n现在默认使用协议\n4,提高了性能\n更新说明:https://www.python.org/downloads/release/python-380/\n标签Python,3.8.0,正式,发布,Python,3.8.",
+      "date_published": "2019-10-17T15:51:44+08:00",
+      "site_name": "A5下载"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新类型系统新增特性PEP 728:支持为额外键值指定类型的 TypedDict (TypedDict with Typed Extra ",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ithome.com"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新PEP 799:新增专用的性能分析工具包,用于统一管理 Python 性能分析工具 (Profiling Tools)PEP 799:",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 3,
+      "url": "https://news.qq.com/rain/a/20261010A05YZV00",
+      "title": "Python 3.15稳定版发布 默认采用UTF-8编码_腾讯新闻",
+      "snippet": "IT时代网10月10日消息,Python 3.15.0 稳定版正式发布。相较上一个版本,新版本汇聚了来自1012位贡献者的5643次代码提交,在解释器、标准库与类型系统三个层面都有可观改动。最受关注的变化是默认编码:Python 3.15 起(PEP 686)默认采用UTF-8编码,跨平台处理文本文件的编码不一致问题从源头得到缓解。解释器层面还新增了内置哨兵类型(PEP 661)、不可变字典frozendict(PEP 814)、包级别启动配置文件(PEP 829),推导式支持解包操作(PEP 798),并支持显式延迟导入(PEP 810)以缩短启动耗时。实验性即时编译器(JIT)迎来重大升级:在x86-64 Linux平台上,几何平均性能较标准解释器提升7%至8%;在AArch64 macOS平台上,较尾调用解释器快11%至12%。终端输出与报错信息也加入更多彩色高亮显示。标准库方面,PEP 799引入专用性能分析工具包与Tachyon高频统计抽样性能分析器。类型系统新增 TypedDict 额外键值类型标注(PEP 728)、TypeForm 类型形式(PEP 747)与互斥基类机制(PEP 800)。C API 侧,PyBytesWriter(PEP 782)、防过早终结化保护(PEP 788)相继落地,自由线程构建获得稳定应用程序二进制接口(PEP 803/820/793)",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "qq.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.blog.csdn.net/weixin_46652722/article/details/143639345",
+      "title": "软件测试笔记｜Pyhton自动化测试｜目前python最新的版本？编码格式是怎样的？",
+      "snippet": "截至目前,Python 最新的版本是 3.13。该版本于2024年10月7日正式发布。 Python 3.13 有很多新的特性和改进: 1. 新的交互式解释器:基于 PyPy,支持多行编辑、保存历史记录以及丰富的颜色提示支持。 2. 实验性自由线程(freethreading):去除了全局解释器锁(GIL),在禁用 GIL 的情况下也能运行,支持多核处理器,但目前处于实验阶段。 3. 实验性即时编译(JIT) 编译器 :进一步提升了执行效率,特别是在计算密集型任务中。 关于 Python 的编码格式,Python 默认的编码格式是 UTF-8。UTF-8 是一种通用的字符编码方式,可以表示几乎所有的字符,包括各种语言的文字、符号等。在 Python 中,你可以在代码的开头添加 # -*- coding: utf-8 -*- 或 # coding=utf-8 这样的注释来指定编码格式,但在大多数情况下,如果你的编辑器和环境设置正确,不添加这样的注释 Python 也会默认使用 UTF-8 编码。这样的编码格式保证了 Python 程序可以正确处理各种字符,便于在不同的地区和语言环境中使用。",
+      "summary": null,
+      "date": "2024-11-09",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://m.blog.csdn.net/shanghaiwren/article/details/120610438",
+      "title": "Python 3.10.0稳定版发布",
+      "snippet": "发布日期:2021 年 10 月 4 日 这是 Python 3.10.0 的稳定版本 Python 3.10.0 是 Python 编程语言的最新主要版本,它包含许多新功能和优化。 与 3.9 相比,3.10 系列的主要新功能 到目前为止,新的主要新功能和变化包括: PEP 623——弃用并准备删除 PyUnicodeObject 中的 wstr 成员。 PEP 604 -- 允许联合类型 PEP 612 -- 参数规范变量 PEP 626——用于调试和其他工具的精确行号。 PEP 618 -- 添加可选的长度检查到 zip。 bpo-12782:现在正式允许带括号的上下文管理器。 PEP 632——弃用 distutils 模块。 PEP 613 -- 显式类型别名 PEP 634 -- 结构模式匹配:规范 PEP 635——结构模式匹配:动机和基本原理 PEP 636 -- 结构模式匹配:教程 PEP 644 -- 需要 OpenSSL 1.1.1 或更新版本 PEP 624 -- 删除 Py_UNICODE 编码器 API PEP 597 -- 添加可选的 EncodingWarning bpo-38605: from __future__ import annotations (PEP 563) 曾经在之前的预发布版本中出现在这个列表中,但由于一些兼容性问题,它已被推迟到",
+      "summary": null,
+      "date": "2021-10-05",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.oschina.net/news/260227/python-3-12-0-final-released?to=comment&rpl=296297770",
+      "title": "资讯评论 - Python 3.12.0 稳定版 & 3.11.6 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python 3.12.0 已正式发布。 主要变化 更灵活的 f-string 解析 (PEP 701) 支持 buffer 协议 (PEP 688) 支持具有单独全局解释器锁的分离子解释器( PEP 684 ) 优化性能,例如PEP 709和对 BOLT 二进制优化器的支持,预计总体性能提高 5%。 改进错误信息 支持 Linux perf 分析器在跟踪过程中报告 Python 函数名称 类型注释",
+      "summary": null,
+      "date": "2023-10-05",
+      "site": "oschina.net"
+    },
+    {
+      "index": 8,
+      "url": "https://blog.51cto.com/u_15497022/5100306",
+      "title": "重磅来袭!Python3.10正式版发布了! 我还在用3.6。。。_51CTO博客_Python 3.6",
+      "snippet": "Python 3.10正式发布,你尝鲜了吗? 本文参考自 Python官方文档 : Python Release Python 3.10.0 | Python.org [1] 在正值国庆假期人山人海的2021年10月4号,Python官方 正式发布了Python3.10.0 [2] 。作为一只假期期间宅着不动的coding人,自然是第一时间体验了一波。相较于之前的版本,该版本有以下主要变更。 新的 Union Type表达 新版本简化了 Union Type 的使用 ,改为更为简洁的 | 旧版: from typing import Union a: Union[int, str] = 1 新的版本: a: str | int = 1 二者完全等价: Union[int, str] == int | str # True 这类变化在其他地方也相似: # 旧版: # def f(list: List[Union[int, str]], param: Optional[int]) -> Union[float, str] def f(list: List[int | str], param: int | None) -> float | str: pass f([1, \"abc\"], None) # 旧版: # typing.List[typing.Union[str, int]] t",
+      "summary": null,
+      "date": "2022-03-14",
+      "site": "51cto.com"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7018775408971776543/",
+      "title": "重磅来袭!Python3.10正式版发布了!我还在用3.6 - 今日头条",
+      "snippet": "2021-10-14 12:33 · Python部落 来源:juejin.cn/post/7015590447745613854 Python 3.10正式发布,你尝鲜了吗? 本文参考自 Python官方文档 : Python Release Python 3.10.0 | Python.org [1] 在正值国庆假期人山人海的2021年10月4号,Python官方 正式发布了Python3.10.0 [2] 。作为一只假期期间宅着不动的coding人,自然是第一时间体验了一波。相较于之前的版本,该版本有以下主要变更。 新的 Union Type表达 新版本简化了 Union Type 的使用 ,改为更为简洁的 | 旧版: from typing import Union a: Union[int, str] = 1 新的版本: a: str | int = 1 二者完全等价: Union[int, str] == int | str # True 这类变化在其他地方也相似: # 旧版: # def f(list: List[Union[int, str]], param: Optional[int]) -> Union[float, str] def f (list: List[int | str], param: int | None) -> float | ",
+      "summary": null,
+      "date": "2021-10-14",
+      "site": "toutiao.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 7,
+      "url": "https://www.python.org/downloads/release/python-3100/",
+      "title": "Python Release Python 3.10.0  Python.org",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.idcspy.com/39589.html",
+      "title": "Python 3.10.0版本发布 带来诸多新的功能优化 - 美国主机侦探",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.56dr.com/info/56982.html",
+      "title": "Python 3.10.5发布 主要更新内容介绍 - 新闻中心_特网科技",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://blog.wya1.com/article/Internet/details/6173",
+      "title": "Python 3.8.0稳定版正式发布,出现了哪些新特性和优化?_小言_互联网的博客_wya1",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.idcspy.com/53864.html",
+      "title": "Python 3.10.5发布 主要更新内容介绍 - 美国主机侦探",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.kafan.cn/news/2609.html",
+      "title": "Python 3.8.4 正式发布 - 卡饭网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.a5xiazai.com/info/2019/1017/142633.html",
+      "title": "Python 3.8.0 正式发布 - 爱吾下载",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "57d92f6edaee21e680c67fb2ee4114e8ec706e0d5dd4561b05c444c5d240f99d",
+    "candidates": "685714a39c977e660e4c73dacf82a3f14bd8af698d860986541abc6f19d54242",
+    "file": "d09253580efdcbab1f3746dcd18011f190aab398503fa6a5c5b0135d62231916"
+  }
+}

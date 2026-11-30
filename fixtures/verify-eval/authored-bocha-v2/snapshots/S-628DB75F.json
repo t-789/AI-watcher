@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-628DB75F",
+  "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q5",
+  "provider": "bocha",
+  "query": "International Space Station 357 feet end-to-end football field 360 feet NASA 长度",
+  "clean_query": "International Space Station 357 feet end-to-end football field 360 feet NASA 长度",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:14:36Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.nasa.gov/image-article/comparison-of-size-of-international-space-station/",
+      "title": "Comparison of the Size of the International Space Station - NASA",
+      "snippet": "The\nInternational\nSpace\nStation\nmeasures\n357\nfeet\nend-to-end.\nThat’s\nalmost\nequivalent\nto\nthe\nlength",
+      "summary": "The\nInternational\nSpace\nStation\nmeasures\n357\nfeet\nend-to-end.\nThat’s\nalmost\nequivalent\nto\nthe\nlength\nof\na\nfootball\nfield\nincluding\nthe\nend\nzones\n(360\nfeet).\nMore\nSpace\nStation\nfacts\nand\nfigures.\nImage\nCredit:\nNASA",
+      "date_published": "2020-02-02T00:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 2,
+      "url": "https://iask.sina.com.cn/b/7197414.html",
+      "title": "国际空间站有多大?多重? 爱问知识人",
+      "snippet": "全部 好评回答 2006-11-26 14:58:58 -装配完成后的国际空间站长110米,宽88米,大致相当于两个足球场大小,总质量达400余吨,将是有史以来规模最为庞大、设施最为先进的人造天宫。运",
+      "summary": "全部 好评回答 2006-11-26 14:58:58 -装配完成后的国际空间站长110米,宽88米,大致相当于两个足球场大小,总质量达400余吨,将是有史以来规模最为庞大、设施最为先进的人造天宫。运行在倾角为51.6°、高度为397公里的轨道上,可供6~7名航天员在轨工作,之后国际空间站将开始一个为期10~15年的永久载人的运行期。 全部 f*** 499 253 评论 分享 提交评论",
+      "date_published": "2006-11-26T14:58:58+08:00",
+      "site_name": "爱问知识人"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q935036289.htm",
+      "title": "太空空间站到现在面积有多大? - 搜狗问问",
+      "snippet": "装配完成后的国际空间站长110米,宽88米,大致相当于两个足球场大小,总质量达400余吨 国际空间站由6个实验舱:美国1个、欧洲航天局1个、日本1个、俄罗斯3个(提供科研机柜)、1个美国居住舱(有洗手",
+      "summary": "装配完成后的国际空间站长110米,宽88米,大致相当于两个足球场大小,总质量达400余吨 国际空间站由6个实验舱:美国1个、欧洲航天局1个、日本1个、俄罗斯3个(提供科研机柜)、1个美国居住舱(有洗手间、卧室、厨房和医务设备)、2个结点舱和服务系统及运输系统所组成,它的总重量为430吨,主桁架长88米,4个太阳电池阵宽110米,能提供110千瓦的电源功率,其中用户使用功率为46千瓦。居住舱的容积为1200立方米,有一个大气压。空间站的运行高度平均为397千米。 装配完成后的国际空间站长110米,宽88米,大致相当于两个足球场大小,总质量达400余吨,将是有史以来规模最为庞大、设施最为先进的人造天宫,运行在倾角为51.6°、高度为397公里的轨道上,可供6~7名航天员在轨工作,之后国际空间站将开始一个为期10~15年的永久载人的运行期。 国际空间站平均高度为350公里,每天绕地球在飞行。受地球引力影响,国际空间站的轨道每天下降150米到200米,因此每年都要几次调整其轨道。每次飞船和航天飞机与它对接后,都要将它轨道进行提升。",
+      "date_published": "2020-05-30T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 4,
+      "url": "http://wenwen.sogou.com/z/q1701579946.htm",
+      "title": "国际足球比赛的场地长度不得少于多少米? - 搜狗问问",
+      "snippet": "比赛场地应为长方形,其长度不得多于120米或少于90米,宽度不得多于90米或少于45米(国际比赛的场地长度不得多于110米或少于100米,宽度不得多于75米或少于64米)。在任何情况下,长度必须超过宽",
+      "summary": "比赛场地应为长方形,其长度不得多于120米或少于90米,宽度不得多于90米或少于45米(国际比赛的场地长度不得多于110米或少于100米,宽度不得多于75米或少于64米)。在任何情况下,长度必须超过宽度。",
+      "date_published": "2005-08-25T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 5,
+      "url": "https://www.examk.com/p/734116743.html",
+      "title": "国际比赛场地的长度为(),宽度为()。_易可在亩",
+      "snippet": "(单选题) 国际比赛场地的长度为(),宽度为()。 A 38--48米;18--22米。 B 38--42米;18--22米。 C 38--48米;20--25米。 D 38--42米;20--25米",
+      "summary": "(单选题) 国际比赛场地的长度为(),宽度为()。 A 38--48米;18--22米。 B 38--42米;18--22米。 C 38--48米;20--25米。 D 38--42米;20--25米。 正确答案 答案解析 略",
+      "date_published": "2025-01-28T22:22:22+08:00",
+      "site_name": "www.examk.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-9426174722515.html",
+      "title": "超大国际空间站纸模型图纸Big_ISS - 道客巴巴",
+      "snippet": "下载积分: 500 内容提示: ISS – 4.5” 1:40 scale• Building this model requires a moderate level of modeling ski",
+      "summary": "下载积分: 500 内容提示: ISS – 4.5” 1:40 scale• Building this model requires a moderate level of modeling skill and an intimate familiarity with the International Space Stationstructure – see http://www.nasa.gov/mission_pages/station/main/index.html• Model is approximately 1:40 scale; sized to use 2 liter soda bottles to shape the modules. The finished model will be 6 feet high across the main solar arrays, just over 8 feet wide across the main truss, and about five feet long along the main spine where the modules mount.• M... 文档格式:PDF | 页数:145 | 浏览次数:144 | ISS – 4.5” 1:40 scale• Building this model requires a moderate level of modeling skill and an intimate familiarity with the International Space Stationstructure – see http://www.nasa.gov/mission_pages/station/main/index.html• Model is approximat",
+      "date_published": "2019-08-06T09:06:11+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 7,
+      "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Building_the_International_Space_Station3",
+      "title": "ESA - Building the International Space Station",
+      "snippet": "Science & Exploration 344506 views 854 likes The International Space Station weighs almost 400 tonne",
+      "summary": "Science & Exploration 344506 views 854 likes The International Space Station weighs almost 400 tonnes and covers an area as big as a football pitch. It would have been impossible to build the Space Station on Earth and then launch it into space in one go - there is no rocket big enough or powerful enough. To get round this problem the Space Station was taken into space piece-by-piece and gradually built in orbit, approximately 400 km above the Earth's surface. This assembly required more than 40 missions. A partnership between European countries (represented by ESA), the United States (NASA), Japan (JAXA), Canada (CSA) and Russia (Roscosmos), the International Space Station is the world's largest international cooperative programme in science and technology. In the following list the Space",
+      "date_published": "2025-03-06T20:33:25+08:00",
+      "site_name": "www.esa.int"
+    },
+    {
+      "index": 8,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压",
+      "summary": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "date_published": "2017-09-22T04:11:30+08:00",
+      "site_name": "作业帮"
+    },
+    {
+      "index": 9,
+      "url": "https://www.yebaike.com/21/202108/3373315.html",
+      "title": "足球场的长度和宽度是多少 - 业百科",
+      "snippet": "国际标准足球场长度最短为100米,最长为110米;宽度最短为64米,最长为75米。国际标准足球场会根据国际比赛和世界杯比赛而有所不同。 具体标准尺寸如下: 1、国际比赛:长度100-110米,宽度64",
+      "summary": "国际标准足球场长度最短为100米,最长为110米;宽度最短为64米,最长为75米。国际标准足球场会根据国际比赛和世界杯比赛而有所不同。 具体标准尺寸如下: 1、国际比赛:长度100-110米,宽度64-75米。 2、世界杯决赛阶段:长度105米,宽度68米。 3、赛场尺寸:国际比赛场地须是长方形,边线的长度须长于球门线的长度。长度90-120米,宽度45-90米。",
+      "date_published": "2021-08-19T19:56:27+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 10,
+      "url": "https://www.yebaike.com/21/202108/3371997.html",
+      "title": "足球场标准尺寸 - 业百科",
+      "snippet": "国际标准足球场长度最短为100米,最长为110米;宽度最短为64米,最长为75米。国际标准足球场会根据国际比赛和世界杯比赛而有所不同。 具体标准尺寸如下: 1、国际比赛:长度100-110米,宽度64",
+      "summary": "国际标准足球场长度最短为100米,最长为110米;宽度最短为64米,最长为75米。国际标准足球场会根据国际比赛和世界杯比赛而有所不同。 具体标准尺寸如下: 1、国际比赛:长度100-110米,宽度64-75米。 2、世界杯决赛阶段:长度105米,宽度68米。 3、赛场尺寸:国际比赛场地须是长方形,边线的长度须长于球门线的长度。长度90-120米,宽度45-90米。",
+      "date_published": "2021-08-17T10:23:25+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 11,
+      "url": "https://www.fang.com/ask/ask_701638.html",
+      "title": "国际足球比赛的场地长度不得多于多少米?-业主生活-房天下问答",
+      "snippet": "比赛场地应为长方形,其长度不得多于120米或少于90米,宽度不得多于90米或少于45米(国际比赛的场地长度不得多于110米或少于100米,宽度不得多于75米或少于64米)。在任何情况下,长度必须超过宽",
+      "summary": "比赛场地应为长方形,其长度不得多于120米或少于90米,宽度不得多于90米或少于45米(国际比赛的场地长度不得多于110米或少于100米,宽度不得多于75米或少于64米)。在任何情况下,长度必须超过宽度。",
+      "date_published": "2010-09-20T08:31:00+08:00",
+      "site_name": "房天下"
+    },
+    {
+      "index": 12,
+      "url": "https://edu.iask.sina.com.cn/jy/kmdBpWOEgD.html",
+      "title": "太空站高度是多少-爱问教育",
+      "snippet": "以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "summary": "以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "date_published": "2024-05-10T21:38:38+08:00",
+      "site_name": "爱问教育"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kmw.com/news/4602524.html",
+      "title": "篮球场地尺寸(正规篮球场长宽各多少米?) - 酷米网",
+      "snippet": "正规篮球场长宽各多少米?国际篮联主要官方比赛规定,篮球场长28米,宽15米,占地420平方米。篮板尺寸为:宽1.80米,高1.05米,底边离地2.90米。3360箍的最小直径为0.017米(17毫米)",
+      "summary": "正规篮球场长宽各多少米?国际篮联主要官方比赛规定,篮球场长28米,宽15米,占地420平方米。篮板尺寸为:宽1.80米,高1.05米,底边离地2.90米。3360箍的最小直径为0.017米(17毫米)\n正规篮球场长宽各多少米?国际篮联主要官方比赛规定,篮球场长28米,宽15米,占地420平方米。篮板尺寸为:宽1.80米,高1.05米,底边离地2.90米。3360箍的最小直径为0.017米(17毫米),最大直径为0.020米(20毫米)。篮圈牢固地安装在篮板上,篮圈的顶面应该是水平的,离地面3.05米。篮板厚度为0.03米(3厘米)。体育场的尺寸是:28米长,15米宽。体育场是从边界的内边缘开始测量的。篮板的尺寸为:宽1.80米,高1.05米,底边离地2.90米。篮筐离地3.05米。篮筐高度,3.05米。围栏板高度:2.75米篮球场规格介绍?篮球场长28米,宽25米。1.国际篮球场的设计看起来像一个长方形。在正式的FIL比赛中,测量场地时,必须从边线内侧开始。如果是其他比赛,根据双方实力,球场长宽可以缩小4米和2米。罚球区是指以为圆心,以为圆心,以1.80米的距离为圆心的半圆。用虚线画出限定区域内的半圆。2.NBA球馆的长度是94英尺,长28.65米,宽50英尺。测量场地的范围是从边界内侧起两英尺(5.08厘米)宽。在球场的两边,有一个长方形的。球场两侧有三条分球线,从两条直线延伸,每条直线距离篮筐三英尺(0.91米),以篮筐中心为中心,中心为23英尺9英寸(7.24米)。WNBA的半径为19英尺9英寸(6.02米)。这个圆的半径为6英尺。圆心的圆半径为2英尺(0.61米),中间有一条直线。还有另外四个垂直于边线2英寸(5.08厘米)宽度的标记,每个标记与场地之间的距离为28英尺(8.53米)。",
+      "date_published": "2022-12-14T00:00:00+08:00",
+      "site_name": "酷米网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.lzs100.com/post/2421.html",
+      "title": "国际空间站有多大 肉眼竟然能够看到 | 冷饭网",
+      "snippet": "国际空间站是1983年由美国总统里根首先提出的。在国际合作的基础上建造的迄今为止最大的载人空间站,在很多人心目中是一个神秘的地方,感觉它是一个非常宏大、复杂的工程。事实上,国际空间站确实在设计、实施上",
+      "summary": "国际空间站是1983年由美国总统里根首先提出的。在国际合作的基础上建造的迄今为止最大的载人空间站,在很多人心目中是一个神秘的地方,感觉它是一个非常宏大、复杂的工程。事实上,国际空间站确实在设计、实施上花费了非常长的时间,规模很大、结构很复杂。但也并非像很多人想象的那样,仿佛再造一个小星球,供航天员们在上面进行科研实验。因为它完全建成后,尺寸只是一个长108米、宽88米的规模;而我们最常见的足球场,尺寸是长105米、宽68米,两者看上去大小相差不大。地球上90%的人将能够用肉眼看得到它。\n推荐您阅读更多有关于“空间站\n”的冷知识",
+      "date_published": "2024-03-08T00:00:00+08:00",
+      "site_name": "冷饭网"
+    },
+    {
+      "index": 15,
+      "url": "https://susan.qqpk.cn/news_8159664.htm",
+      "title": "橄榄球一共多少码 - 苏珊文章",
+      "snippet": "在橄榄球当中的单位“码”,其实是属于一个长度的测量单位,一般用来测量橄榄球场地的距离,一码大概就是零点九米左右的距离。所以橄榄球的场地其实是要具体分析测量的,因为还有一些美式的橄榄球场也会有一百二十码",
+      "summary": "在橄榄球当中的单位“码”,其实是属于一个长度的测量单位,一般用来测量橄榄球场地的距离,一码大概就是零点九米左右的距离。所以橄榄球的场地其实是要具体分析测量的,因为还有一些美式的橄榄球场也会有一百二十码左右的长度,宽大约五十三码左右,和英式的橄榄球比赛场地有些许出入。其实橄榄球比赛的场地通常来说是一百码整,而两边各有大约十码的达阵区,这样一算加起来大约是一百二十码左右的距离。英式橄榄球场地长一共一百六十码左右,宽大概在七十五码左右。",
+      "date_published": "2026-11-18T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    },
+    {
+      "index": 16,
+      "url": "https://www.vipc.cn/article/5d0b514e10e2dc0016a3c925",
+      "title": "足球比赛场地标准尺寸是多少_唯彩看球",
+      "snippet": "国际比赛:\n长度:最短100米(110码)\n最长110米(120码);\n宽度:最短64米(70码)\n最长75米(80码)。\n足球\n(图片来自\nOsports全体育传媒)\n但是世界杯决赛阶段有严格规定:",
+      "summary": "国际比赛:\n长度:最短100米(110码)\n最长110米(120码);\n宽度:最短64米(70码)\n最长75米(80码)。\n足球\n(图片来自\nOsports全体育传媒)\n但是世界杯决赛阶段有严格规定:长度105米(约115码),宽度68米(约74码)。\n中圈:在场地中线的中点处做一个中心标记,以距中心标记9.15米(10码)为半径画一个圆圈。\n禁区:从距每个球门柱外侧16.5米(18码)处,画两条垂直于球门线的线,这些线伸向比赛场地内16.5(18码)米,再连接起来。在每个罚球区内距球门柱之间等距离的中点11米(12码)处设置一个罚球点。在罚球区外,以距每个罚球点9.15米(10码,任意球排人墙也是9.15米)为半径画一段弧。\n球门:球门必须放置在每条球门线的中央。它们由两根距角旗杆等距离的垂直的柱子和连接其顶部的水平横梁组成。两根柱子之间的距离是7.32米(8码),从横梁的下沿至地面的距离是2.44米(8英尺)。两根球门柱和横梁具有不超过12厘米(5英寸)的相同的宽度和厚度。球门线与球门柱和横梁的宽度是相同的。球门网可以系在球门及球门后面的地上,并要适当撑起以不影响守门员。球门柱和横梁必须是白色的。\n小禁区:从距每个球门柱内侧5.5米(6码)处,画两条垂直于球门线的线。这些线伸向足球比赛场地内5.5米(6码),与一条平行于球门线的线相连接。在小禁区内守门员受保护。\n角旗区:在比赛场地内,以距每个角旗杆1米(1码)为半径画一个四分之一圆。\n拓展阅读:什么是球迷文化",
+      "date_published": "2019-06-20T17:00:00+08:00",
+      "site_name": "唯彩看球"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.nasa.gov/image-article/comparison-of-size-of-international-space-station/",
+      "title": "Comparison of the Size of the International Space Station - NASA",
+      "snippet": "The International Space Station measures 357 feet end-to-end. That’s almost equivalent to the length of a football field including the end zones (360 feet). More Space Station facts and figures. Image Credit: NASA",
+      "summary": null,
+      "date": "2020-02-02",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-9426174722515.html",
+      "title": "超大国际空间站纸模型图纸Big_ISS - 道客巴巴",
+      "snippet": "下载积分: 500 内容提示: ISS – 4.5” 1:40 scale• Building this model requires a moderate level of modeling skill and an intimate familiarity with the International Space Stationstructure – see http://www.nasa.gov/mission_pages/station/main/index.html• Model is approximately 1:40 scale; sized to use 2 liter soda bottles to shape the modules. The finished model will be 6 feet high across the main solar arrays, just over 8 feet wide across the main truss, and about five feet long along the main spine where the modules mount.• M... 文档格式:PDF | 页数:145 | 浏览次数:144 | ISS – 4.5” 1:40 scale• Building this model re",
+      "summary": null,
+      "date": "2019-08-06",
+      "site": "doc88.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Building_the_International_Space_Station3",
+      "title": "ESA - Building the International Space Station",
+      "snippet": "Science & Exploration 344506 views 854 likes The International Space Station weighs almost 400 tonnes and covers an area as big as a football pitch. It would have been impossible to build the Space Station on Earth and then launch it into space in one go - there is no rocket big enough or powerful enough. To get round this problem the Space Station was taken into space piece-by-piece and gradually built in orbit, approximately 400 km above the Earth's surface. This assembly required more than 40 missions. A partnership between European countries (represented by ESA), the United States (NASA), ",
+      "summary": null,
+      "date": "2025-03-06",
+      "site": "esa.int"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 2,
+      "url": "https://iask.sina.com.cn/b/7197414.html",
+      "title": "国际空间站有多大?多重? 爱问知识人",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q935036289.htm",
+      "title": "太空空间站到现在面积有多大? - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 4,
+      "url": "http://wenwen.sogou.com/z/q1701579946.htm",
+      "title": "国际足球比赛的场地长度不得少于多少米? - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://www.examk.com/p/734116743.html",
+      "title": "国际比赛场地的长度为(),宽度为()。_易可在亩",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.yebaike.com/21/202108/3373315.html",
+      "title": "足球场的长度和宽度是多少 - 业百科",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.yebaike.com/21/202108/3371997.html",
+      "title": "足球场标准尺寸 - 业百科",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.fang.com/ask/ask_701638.html",
+      "title": "国际足球比赛的场地长度不得多于多少米?-业主生活-房天下问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://edu.iask.sina.com.cn/jy/kmdBpWOEgD.html",
+      "title": "太空站高度是多少-爱问教育",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kmw.com/news/4602524.html",
+      "title": "篮球场地尺寸(正规篮球场长宽各多少米?) - 酷米网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.lzs100.com/post/2421.html",
+      "title": "国际空间站有多大 肉眼竟然能够看到 | 冷饭网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://susan.qqpk.cn/news_8159664.htm",
+      "title": "橄榄球一共多少码 - 苏珊文章",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.vipc.cn/article/5d0b514e10e2dc0016a3c925",
+      "title": "足球比赛场地标准尺寸是多少_唯彩看球",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0eb1fdd6aae09e7e81fdf17e29e90ea5504dc20822418454da7b268e59df9c56",
+    "candidates": "b981e71a2fe226fff67a6d49581c1d056ee8685b64c7c9e8ff929136c61e80ff",
+    "file": "429f48d63073fcddd70ff6c296f958025fbdd8c05b219a47531dfd3cd1c2e74d"
+  }
+}

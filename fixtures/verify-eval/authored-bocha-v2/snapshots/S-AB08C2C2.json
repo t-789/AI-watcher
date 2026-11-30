@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-AB08C2C2",
+  "query_id": "b2/FAM-B2-WIN11-25H2-SERVICING/q1",
+  "provider": "bocha",
+  "query": "Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicing timeline",
+  "clean_query": "Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicin",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:02:02Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-23h2",
+      "title": "What's new in Windows 11, version 23H2 for IT pros  Microsoft Learn",
+      "snippet": "Article 3 contributors Applies to: Windows 11, version 23H2 is a feature update for Windows 11. It i",
+      "summary": "Article 3 contributors Applies to: Windows 11, version 23H2 is a feature update for Windows 11. It includes all features and fixes in previous cumulative updates to Windows 11, version 22H2. This article lists the new and updated features IT Pros should know. Windows 11 Pro : Serviced for 24 months from the release date. Windows 11 Enterprise : Serviced for 36 months from the release date. Devices updating from Windows 11, version 22H2 use an enablement package. Most the files for the 23H2 update already exist on Windows 11, version 22H2 devices that have installed a recent monthly security update. Many of the new features have already been enabled on Windows 11, version 22H2 clients. However, some features are just in an inactive and dormant state because they are under temporary enterpri",
+      "date_published": "2024-07-09T05:48:27+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 2,
+      "url": "https://cfanz.cn/resource/detail/BympDkjRqxxyo",
+      "title": "Windows 11 25H2 正式版发布,新增功能简介-CFANZ编程社区",
+      "snippet": "Windows\n11\n25H2\n正式版发布,新增功能简介\nWindows\n11\n25H2\n中文版、英文版\n(x64、ARM64)\n下载\n(2025\n年\n9\n月发布)\nWindows\n11,\nversi",
+      "summary": "Windows\n11\n25H2\n正式版发布,新增功能简介\nWindows\n11\n25H2\n中文版、英文版\n(x64、ARM64)\n下载\n(2025\n年\n9\n月发布)\nWindows\n11,\nversion\n25H2\nEnterprise\nArm64\nx64\n(Released\nSep\n2025)\n请访问原文链接:https://sysin.org/blog/windows-11/\n查看最新版。原创作品,转载请保留出处。\n全新推出\nWindows\n11\n全新\nWindows\n体验,让您与热爱的人和事物离得更近。\nWindows\n11\n25H2\n版本新特性\n首发日期:2025-10-01\n适用于:\nWindows\n11\n25H2\nWindows\n11\n25H2\n是\nWindows\n11\n的功能更新版本,包含\nWindows\n11\n24H2\n版本之前累积更新中的所有功能和修复。本文列出了\nIT\n专业人员应了解的新功能和更新功能。\nWindows\n11\n25H2\n遵循\nWindows\n11\n服务时间表:\nWindows\n11\nPro:自发布日起提供\n24\n个月的服务。\nWindows\n11\nEnterprise:自发布日起提供\n36\n个月的服务。\n从\nWindows\n11\n24H2\n更新的设备使用启用包。大多数\n25H2\n更新所需的文件已存在于安装了近期每月安全更新的\n24H2\n设备上\n(sysin)。许多新功能在\n24H2\n客户端上已启用,但部分功能处于未激活的休眠状态,因为它们受临时企业功能控制。新功能在启用包激活之前保持休眠状态。启用包是一个小型、快速安装的开关,可激活\nWindows\n11\n25H2\n的所有功能。Windows\n10\n设备可通过与原先部署\nWindows\n10\n相同的流程、策略和管理解决方案升级至\nWindows\n11\n25H2。\nWindows\n11\n25",
+      "date_published": "2025-10-01T00:00:00+08:00",
+      "site_name": "亿奇云课"
+    },
+    {
+      "index": 3,
+      "url": "https://www.ruancan.com/?p=105881",
+      "title": "微软将为 Win11 22H2 提供两年更新支持 - 软餐",
+      "snippet": "软餐获悉,微软官方的文档显示,微软将为 Windows 11 2022 更新(Windows 11 22H2)提供 24 个月的支持服务。也就是说,已升级 Windows 11 2022 更新的设备将",
+      "summary": "软餐获悉,微软官方的文档显示,微软将为 Windows 11 2022 更新(Windows 11 22H2)提供 24 个月的支持服务。也就是说,已升级 Windows 11 2022 更新的设备将在 2024 年10 月之前持续获得功能改进和补丁更新。当然,24 个月的周期仅适用于 Windows 11 家庭版、专业版、专业教育版、专业工作站版和 Windows 11 SE 版本。而Win11 企业版和教育版客户将获得额外一年的支持,他们将被继续服务到 2025 年10 月。",
+      "date_published": "2022-09-26T00:13:00+08:00",
+      "site_name": "www.ruancan.com"
+    },
+    {
+      "index": 4,
+      "url": "https://news.qq.com/rain/a/20260320A0331Z00",
+      "title": "微软确认Win11 26H1支持周期:家庭/专业版2年、企业/教育版 3 年_腾讯新闻",
+      "snippet": "IT之家\n3\n月\n20\n日消息,微软昨日(3\n月\n19\n日)发布公告,明确\nWindows\n11\n26H1\n支持周期从\n2026\n年\n2\n月\n10\n日开始,家庭版与专业版将获得\n24\n个月的更新服务,",
+      "summary": "IT之家\n3\n月\n20\n日消息,微软昨日(3\n月\n19\n日)发布公告,明确\nWindows\n11\n26H1\n支持周期从\n2026\n年\n2\n月\n10\n日开始,家庭版与专业版将获得\n24\n个月的更新服务,直至\n2028\n年\n3\n月\n14\n日结束。IT之家注:Windows\n11\n的重大功能更新通常聚焦下半年,即传统的“H2”发布周期。不过微软为适配\nWindows\n11\nAI+\nPC\n硬件生态,打破惯例推出了春季特别版\n26H1,并明确了该操作系统的后续维护时间表。不过现有硬件设备(包括搭载骁龙\nX1\n芯片的\nPC)无法获取\n26H1\n版本更新,微软将在今年晚些时候为这些设备推送常规的\n26H2\n版本。Windows\n11\n26H1\n支持周期于\n2026\n年\n2\n月\n10\n日开始,其生命周期逻辑与历代\nWindows\n11\n保持一致。家庭版和专业版用户将获得为期\n24\n个月的官方支持,直至\n2028\n年\n3\n月\n14\n日结束;企业版和教育版用户则享有更长的\n36\n个月支持期。微软官方目前同时维护着\n24H2、25H2\n以及全新的\n26H1\n三个版本,其中\n24H2\n版本将于\n2026\n年\n10\n月\n13\n日停止支持。",
+      "date_published": "2026-03-20T08:45:08+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7631502709414920255",
+      "title": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) - 掘金",
+      "snippet": "Windows\n11\n24H2\n|\n25H2\n|\n26H1\n中文版、英文版\n(x64、ARM64)\n下载\n(2026\n年\n4\n月更新)\nWindows\n11,\nversion\n26H1\n|\n25H2\n",
+      "summary": "Windows\n11\n24H2\n|\n25H2\n|\n26H1\n中文版、英文版\n(x64、ARM64)\n下载\n(2026\n年\n4\n月更新)\nWindows\n11,\nversion\n26H1\n|\n25H2\n|\n24H2\nEnterprise\nArm64\nx64\n(Updated\nApr\n2026)\n请访问原文链接:sysin.org/blog/window...\n查看最新版。原创作品,转载请保留出处。\n作者主页:sysin.org\n全新推出\nWindows\n11\n全新\nWindows\n体验,让您与热爱的人和事物离得更近。\nWindows\n11\n版本信息\nWindows\n11\n每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的\n24\n个月支持,以及对\n企业版和教育版的\n36\n个月支持。如需了解更多信息,请参阅\nWindows\n生命周期常见问题解答。\nWindows\n11\n还在每月的第二个星期二发布每月安全更新。这些版本是累积的,包含所有以前的更新,让设备持续受到保护和保持高效。\n如果你是\nIT\n管理员,并且想通过编程从此页面获取信息,请使用\nMicrosoft\nGraph\n中的\nWindows\n更新\nAPI。\nWindows\n11\n目前版本\n所有的日期都按照\nISO\n8601\n格式列出:YYYY-MM-DD\n服务频道\n版本服务选项上市日期OS\nbuild服务终止:家庭版、专业版、专业教育版和专业工作站版服务终止:企业、教育、IoT\n企业版和企业多会话25H2正式发布频道2025-09-3026200.65842027-10-122028-10-1024H2正式发布频道2024-10-0126100.17422026-10-132027-10-1223H2正式发布频道2023-10-3122631.24282025-11-11202",
+      "date_published": "2026-04-23T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 6,
+      "url": "https://www.chinaz.com/2021/0625/1269985.shtml",
+      "title": "Windows 11每年只升级一次:支持24-36个月",
+      "snippet": "10发布以来,坚持每年两次更新,虽然显得很勤快,但频繁的更新也让追求稳定的用户不胜其烦,尤其是每次更新都会带来大量的不稳定因素,甚至曾经严重翻车(v1809说的就是你)。 Windows 11将会改变",
+      "summary": "10发布以来,坚持每年两次更新,虽然显得很勤快,但频繁的更新也让追求稳定的用户不胜其烦,尤其是每次更新都会带来大量的不稳定因素,甚至曾经严重翻车(v1809说的就是你)。 Windows 11将会改变更新策略,每年两次减为每年一次,时间在每年的下半年。 支持生命周期方面,Home家庭版、Pro专业版、Pro for Workstations工作站专业版、Pro for Education教育专业版的每次更新都是 24个月。 Enterprise企业版、Education教育版每次更新则可以获得 36个月 的更长支持。 当然,微软还会继续每个月发布月度质量更新,主要是修复Bug、强化安全。 另外, Windows Update也会有更好的体验,包括精简40%、后台下载和安装效率更高、不再有烦人更新提醒。",
+      "date_published": "2021-06-25T07:31:40+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 7,
+      "url": "https://www.xpwin7.com/win11/36685.html",
+      "title": "Windows11企业版系统下载-Win11企业版下载23H2版本-纯净之家",
+      "snippet": "纯净之家为你带来\nWindows11\n23H2\n64位\n企业版系统下载,该版本系统以\nWindows11\n23H2\n64位企业版为基础,全程离线优化制作,确保安全无毒。Windows11\n23H2\n6",
+      "summary": "纯净之家为你带来\nWindows11\n23H2\n64位\n企业版系统下载,该版本系统以\nWindows11\n23H2\n64位企业版为基础,全程离线优化制作,确保安全无毒。Windows11\n23H2\n64位\n企业版系统拥有丰富的功能,完全能满足企业用户的使用需求,兼容性很好,支持企业用户安装需要的应用程序,且所有高危漏洞已经全部安装,日常操作更放心。\n注:如使用U盘启动工具安装建议使用系统之家装机大师,能有效降低安装过程中蓝屏错误的发生概率。\nWindows11\n23H2\n64位\n企业版系统介绍\n和之前的版本\n21H2\n和\n22H2\n一样,Windows\n11\n23H2\n将获得两年的支持,每月提供累积更新、修复和新功能。需要提醒的是,Windows\n11\n21H2\n生命周期已经在本月早些时候结束。至于版本\n22H2,微软将在一年后,即\n2024\n年\n10\n月\n4\n日停止支持。\nWindows\n11\n的新版本每年发布一次,在下半年通过通用可用性频道(General\nAvailability\nChannel)推出。Windows\n11\n23H2\n企业版和教育版开始了\n36\n个月的服务支持,Windows\n11\n23H2\n家庭版(前往下载)和Windows\n11\n23H2\n专业版(前往下载)则获得\n24\n个月的支持。\nWindows11\n23H2\n64位\n企业版系统亮点\n1.\n默认\nAdministrator\n账户登录。\n2.\n系统经过适当的优化,保持快速稳定的反应。\n3.\n可以正常在控制面板开启和关闭功能。\n4.\n使用驱动智能识别技术,大大减少驱动误装蓝屏几率。\n5.\n保留常用工具,如\nEdge\n浏览器,微软商店,计算器等。\n6.\n保证不锁主页,禁止各种隐私收集,更安全。\n7.\n系统采用全程离线制作方式,优化方案经过全面升级,确保了系统的安全性、稳定性和流畅性。\n系统配置要求",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "纯净之家"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/taylorshi?page=2",
+      "title": "TaylorShi - 博客园",
+      "snippet": "摘要:\n前言\nWindows\n11每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的24个月支持,以及对\n企业版和教育版的36个月支持。\n官方镜像包",
+      "summary": "摘要:\n前言\nWindows\n11每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的24个月支持,以及对\n企业版和教育版的36个月支持。\n官方镜像包(ISO)下载\n24H2(version\n24H2)\nWindows\n11\n(家庭中文定制版),\nversi\n阅读全文",
+      "date_published": "2024-11-03T15:57:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 9,
+      "url": "https://www.yundongfang.com/Yun58557.html",
+      "title": "Windows 11:每年一次功能更新和更长的支持周期-云东方",
+      "snippet": "Windows 11 Pro ISO文件在哪下载最新版?如何下载 原装纯净版Win11 ? 点击进入    持续更新! 微软即将推出的 Windows 11 操作系统每年都会收到一个功能更新,每个版本",
+      "summary": "Windows 11 Pro ISO文件在哪下载最新版?如何下载 原装纯净版Win11 ? 点击进入    持续更新! 微软即将推出的 Windows 11 操作系统每年都会收到一个功能更新,每个版本的支持时间都会更长。 Windows 11 与Windows 10 共享许多功能,但两个操作系统版本之间也存在根本差异。 核心区别之一是从每年为 Windows 10 发布两个功能更新切换到为 Windows 11 发布一个功能更新。 Windows 11 的功能更新 将始终 在下半年发布,消费者端支持 24 个月,企业端支持 36 个月。 与Windows 10 相比,家庭用户和企业客户确实获得了额外 6 个月的支持,与今年的第二个功能更新版本相比。 版 服务时间表(每年发布一次) Windows 11 企业版 Windows 11 教育版 Windows 11 物联网企业版 自发布之日起 36 个月 Windows 11 Pro Windows 11 Pro Education Windows 11 Pro for Workstations Windows 10 Home 自发布之日起 24 个月 家庭版是唯一不支持功能更新延迟的 Windows 11 版本。微软在其 生命周期常见问题解答中 指出,这些“在显示的服务终止日期之前收到新版本的 Windows 11”。 用户反馈和对 Microsoft 整体更新方法的更改是延长服务期和切换到每年发布一次单一功能更新的主要驱动因素。 在消费类设备上从 Windows 10 升级到 Windows 11 仅适用于满足新硬件要求的系统。手动检查更新的管理员可以使用更新。微软没有透露是否计划在接近 Windows 10 服务结束时更改升级过程。 虽然对于不兼容的设备,使用 Windows Update 进行更新是不可能的,但也可以使用",
+      "date_published": "2021-07-05T19:55:00+08:00",
+      "site_name": "云东方"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/807998485_121956424",
+      "title": "【警惕】Windows 11强制更新风暴:10月8日大限将至,你的电脑安全吗?_用户_版本_操作系统",
+      "snippet": "按照微软的产品策略,每个版本都有其特定的支持时间框架。如家庭版和专业版享受24个月的服务周期,而企业版和教育版则长达36个月。此次即将强制更新的23H2版本,相较于22H2,带来了诸多关键性改进,旨在",
+      "summary": "按照微软的产品策略,每个版本都有其特定的支持时间框架。如家庭版和专业版享受24个月的服务周期,而企业版和教育版则长达36个月。此次即将强制更新的23H2版本,相较于22H2,带来了诸多关键性改进,旨在优化性能、增强兼容性,更重要的是,它将为用户构筑一道更坚固的安全防线。10月8日,Windows 11的22H2版本将正式步入历史,所有运行该版本的家庭版和专业版设备将不再接收到任何安全更新,犹如裸露在黑客攻击的风口浪尖。",
+      "date_published": "2024-09-11T10:35:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 11,
+      "url": "https://m.xitongzhijia.net/win11/296747.html",
+      "title": "【5年支持】Windows11 24H2 LTSC 2024 纯净企业版 下载 - 系统之家",
+      "snippet": "此版本为纯净版,系统干净无捆绑。Windows11\n24H2\nLTSC\n2024\n企业版是微软特别为企业打造的一款精简版Windows\n11,去除了众多非核心非必要的应用,仅保留了最基础的功能模块,但",
+      "summary": "此版本为纯净版,系统干净无捆绑。Windows11\n24H2\nLTSC\n2024\n企业版是微软特别为企业打造的一款精简版Windows\n11,去除了众多非核心非必要的应用,仅保留了最基础的功能模块,但性能更好。这个版本不会进行功能性的大幅升级,仅针对安全、性能和稳定性进\nWindows\n11\n和\nWindows\n11\nLTSC\n之间的一些主要区别\n使用人群有所不同:\nWindows\n11\n专业版和家庭版:\n面向更广泛的受众,包括家庭用户和企业(包括高级用户)。\nWindows\n11\n在新功能、性能和可管理性之间实现了平衡,包括许多开箱即用的应用程序。\nWindows\n11\n长期支持版:\n专为特定业务需求而设计,优先考虑稳定性和长期支持而不是华而不实的功能。\n因此,请务必注意,您可能无法获得标准\nWindows\n11\n家庭版和专业版发布的新功能(如果有的话)。\n更新的处理方式有所不同:\nWindows\n11\n家庭版和专业版更新:\n每年两次接收功能更新,每月接收一次安全更新。\n这可能会带来软件或硬件的潜在兼容性问题。\nWindows\n11\nLTSC\n更新:\n很可能仅获得安全更新,通常每六个月一次。\n这可以最大限度地减少中断并确保关键系统的稳定环境。\n版本功能有所不同:\nWindows\n11\n家庭版和专业版功能:\n包括\nWindows\n11\n的所有最新功能,例如新的“开始”菜单、多任务处理改进和更好的触摸支持。\nCoPilot\nAI\n集成等。\nWindows\n11\nLTSC\n功能:\n缺乏\nWindows\n11\n中的大部分新功能。它专注于核心功能,以实现更好的性能和与软件的兼容性。\n此外,Windows\nLTSC\n默认情况下不会配备\nWindows\n11\n中的所有额外软件。\n许可证有所不同:\nWindows\n11\n家庭版和专业版许可:\n通过零售购买或企业批量许可方式提供。\nWin",
+      "date_published": "2025-07-15T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 12,
+      "url": "https://m.163.com/news/article/JDMORSTL05564QCM.html",
+      "title": "Windows 11 24H2 版本更新全面来袭，人人可享",
+      "snippet": "微软从今天开始向所有人推出 Windows 11 版本 24H2,也称为 Windows 11 的 2024 更新。对于企业版和教育版来说,它意味着 36 个月支持期的开始;而对于家庭版和专业版,则是",
+      "summary": "微软从今天开始向所有人推出 Windows 11 版本 24H2,也称为 Windows 11 的 2024 更新。对于企业版和教育版来说,它意味着 36 个月支持期的开始;而对于家庭版和专业版,则是 24 个月的支持期。\nWindows 11 版本 24H2 的更新能够通过多种渠道进行下载,其中包括 Windows Server Update Services (WSUS)、Windows Update for Business、Microsoft 365 管理中心以及软件下载服务。\nWindows 11 2024 的更新将首先推送至运行 Windows 11 版本 22H2 和 23H2 ,并且选择在最新更新可用时立即获取的设备。要首先获取新更新,请转到“设置”,然后转到“Windows 更新”,并打开“在最新更新可用时立即获取”。\n此次更新涵盖了系统托盘中可滚动的“快速设置”列表、常见文件资源管理器操作的文字标签、对 7-zip 和 TAR 存档的支持、节能功能、扩展的自适应亮度控制,而且更多用户能够使用语音清晰度来获取更好的音频效果。此外,还有新的部署和管理工具,包括更新的安全基线、管理模板、组策略设置参考电子表格以及适用于 Windows 11 的远程服务器管理工具。 微软 还向长期服务频道 (LTSC) 发布了 Windows 11  企业版  LTSC 2024 和 Windows 11 IoT 企业版 LTSC 2024,延长了其支持周期。它还包括对 Wi-Fi 7 的支持。\n版本 24H2 对 服务器 消息块协议引入了许多更新,包括防火墙规则更改、NTLM 阻止支持、方言的管理、替代网络端口连接、SMB over QUIC 以及 SMB 签名和加密修改。安全改进包括 Windows 本地管理员密码解决方案改进、敏感文件夹的个人数据加密、用于防止恶意代码执行",
+      "date_published": "2024-10-05T08:05:00+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/taylorshi/p/18523528",
+      "title": "乘风破浪,遇见最美Windows 11之正式官方镜像包(ISO) - Windows 11版本24H2(含LTSC),官方镜像包(ISO)下载 - TaylorShi - 博客园",
+      "snippet": "前言\nWindows\n11每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的24个月支持,以及对\n企业版和教育版的36个月支持。\n官方镜像包(ISO",
+      "summary": "前言\nWindows\n11每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的24个月支持,以及对\n企业版和教育版的36个月支持。\n官方镜像包(ISO)下载\n24H2(version\n24H2)\nWindows\n11\n(家庭中文定制版),\nversi",
+      "date_published": "2024-11-03T15:57:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 14,
+      "url": "https://m.163.com/dy/article/JDMORSTL05564QCM.html",
+      "title": "Windows 11 24H2 版本更新全面来袭，人人可享",
+      "snippet": "微软从今天开始向所有人推出 Windows 11 版本 24H2,也称为 Windows 11 的 2024 更新。对于企业版和教育版来说,它意味着 36 个月支持期的开始;而对于家庭版和专业版,则是",
+      "summary": "微软从今天开始向所有人推出 Windows 11 版本 24H2,也称为 Windows 11 的 2024 更新。对于企业版和教育版来说,它意味着 36 个月支持期的开始;而对于家庭版和专业版,则是 24 个月的支持期。\nWindows 11 版本 24H2 的更新能够通过多种渠道进行下载,其中包括 Windows Server Update Services (WSUS)、Windows Update for Business、Microsoft 365 管理中心以及软件下载服务。\nWindows 11 2024 的更新将首先推送至运行 Windows 11 版本 22H2 和 23H2 ,并且选择在最新更新可用时立即获取的设备。要首先获取新更新,请转到“设置”,然后转到“Windows 更新”,并打开“在最新更新可用时立即获取”。\n此次更新涵盖了系统托盘中可滚动的“快速设置”列表、常见文件资源管理器操作的文字标签、对 7-zip 和 TAR 存档的支持、节能功能、扩展的自适应亮度控制,而且更多用户能够使用语音清晰度来获取更好的音频效果。此外,还有新的部署和管理工具,包括更新的安全基线、管理模板、组策略设置参考电子表格以及适用于 Windows 11 的远程服务器管理工具。微软还向长期服务频道 (LTSC) 发布了 Windows 11 企业版 LTSC 2024 和 Windows 11 IoT 企业版 LTSC 2024,延长了其支持周期。它还包括对 Wi-Fi 7 的支持。\n版本 24H2 对服务器消息块协议引入了许多更新,包括防火墙规则更改、NTLM 阻止支持、方言的管理、替代网络端口连接、SMB over QUIC 以及 SMB 签名和加密修改。安全改进包括 Windows 本地管理员密码解决方案改进、敏感文件夹的个人数据加密、用于防止恶意代码执行的商业应用控",
+      "date_published": "2024-10-05T08:05:50+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 15,
+      "url": "https://m.xitongzhijia.net/win11/234544.html",
+      "title": "【最安全的 Windows】Windows11 23H2 64位 最新企业版 下载 - 系统之家",
+      "snippet": "Windows\n11\n23H2\n企业版包括此前对\nWindows\n11\n版本\n22H2\n的累积更新中的所有功能和修补程序,企业版包含更多的高级管理和安全功能,支持更强大的安全工具,如BitLocker",
+      "summary": "Windows\n11\n23H2\n企业版包括此前对\nWindows\n11\n版本\n22H2\n的累积更新中的所有功能和修补程序,企业版包含更多的高级管理和安全功能,支持更强大的安全工具,如BitLocker加密、组策略管理、虚拟化功能,以及针对企业的更新管理工具。\nWindows11\n23H2\n64位\n最新企业版优化\n1.\n关闭安全中心、防火墙。\n2.\n默认\nAdministrator\n账户登录。\n3.\n保留常用工具,如\nEdge\n浏览器,微软商店,计算器等。\n4.\n添加.NET\nFramework\n3.5。\n5.\n添加DirectX9.0组件。\n6.\n添加microsoft\nvisual\nc++运行库。\n7.\n系统经过适当的优化,保持快速稳定的反应。\n8.\n可以正常在控制面板开启和关闭功能。\n9.\n使用驱动智能识别技术,大大减少驱动误装蓝屏几率。\n10.\n系统采用全程离线制作方式,优化方案经过全面升级,确保了系统的安全性、稳定性和流畅性。\nWindows11\n23H2\n64位\n最新企业版生命周期\n和之前的版本\n21H2\n和\n22H2\n一样,Windows\n11\n23H2\n将获得两年的支持,每月提供累积更新、修复和新功能。需要提醒的是,Windows\n11\n21H2\n生命周期已经在本月早些时候结束。至于版本\n22H2,微软将在一年后,即\n2024\n年\n10\n月\n4\n日停止支持。\nWindows\n11\n的新版本每年发布一次,在下半年通过通用可用性频道(General\nAvailability\nChannel)推出。Windows\n11\n23H2\n企业版和教育版开始了\n36\n个月的服务支持,Windows\n11\n23H2\n家庭版(前往下载)和Windows\n11\n23H2专业版(前往下载)则获得\n24\n个月的支持。\n修复的问题\n修复了\nKB5039302\n更新导致的任务栏无法加载问",
+      "date_published": "2025-07-20T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 16,
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro",
+      "title": "Windows 11 Home and Pro - Microsoft Lifecycle | Microsoft Learn",
+      "snippet": "Windows\n11\nHome\nand\nPro\nWindows\n11\nHome\nand\nPro\nfollows\nthe\nModern\nLifecycle\nPolicy.\nThis\napplies\nto",
+      "summary": "Windows\n11\nHome\nand\nPro\nWindows\n11\nHome\nand\nPro\nfollows\nthe\nModern\nLifecycle\nPolicy.\nThis\napplies\nto\nthe\nfollowing\neditions:\nHome,\nPro,\nPro\nEducation,\nPro\nfor\nWorkstations,\nSE\nNote\nWindows\n11,\nversion\n24H2\nwas\nthe\nlast\nsupported\nversion\nfor\nWindows\n11\nSE\nedition.\nPlease\nsee\nhere\nfor\nmore\ndetails.\nSupport\ndates\nare\nshown\nin\nthe\nPacific\nTime\nZone\n(PT)\n-\nRedmond,\nWA,\nUSA.\nSupport\nDates\nListing\nStart\nDate\nRetirement\nDate\nWindows\n11\nHome\nand\nPro\n2021-10-04T00:00:00.000-08:00\nIn\nSupport\nReleases\nVersion\nStart\nDate\nEnd\nDate\nVersion\n25H2\n2025-09-30T00:00:00.000-08:00\n2027-10-12T22:59:59.999-08:00\nVersion\n24H2\n2024-10-01T00:00:00.000-08:00\n2026-10-13T22:59:59.999-08:00\nVersion\n23H2\n2023-10-31T00:00:00.000-08:00\n2025-11-11T22:59:59.999-08:00\nVersion\n22H2\n2022-09-20T00:00:00.000-08:00\n2024-10-08T22:",
+      "date_published": "2021-10-04T00:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-23h2",
+      "title": "What's new in Windows 11, version 23H2 for IT pros Microsoft Learn",
+      "snippet": "Article 3 contributors Applies to: Windows 11, version 23H2 is a feature update for Windows 11. It includes all features and fixes in previous cumulative updates to Windows 11, version 22H2. This article lists the new and updated features IT Pros should know. Windows 11 Pro : Serviced for 24 months from the release date. Windows 11 Enterprise : Serviced for 36 months from the release date. Devices updating from Windows 11, version 22H2 use an enablement package. Most the files for the 23H2 update already exist on Windows 11, version 22H2 devices that have installed a recent monthly security up",
+      "summary": null,
+      "date": "2024-07-09",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 2,
+      "url": "https://cfanz.cn/resource/detail/BympDkjRqxxyo",
+      "title": "Windows 11 25H2 正式版发布,新增功能简介-CFANZ编程社区",
+      "snippet": "Windows 11 25H2 正式版发布,新增功能简介 Windows 11 25H2 中文版、英文版 (x64、ARM64) 下载 (2025 年 9 月发布) Windows 11, version 25H2 Enterprise Arm64 x64 (Released Sep 2025) 请访问原文链接:https://sysin.org/blog/windows-11/ 查看最新版。原创作品,转载请保留出处。 全新推出 Windows 11 全新 Windows 体验,让您与热爱的人和事物离得更近。 Windows 11 25H2 版本新特性 首发日期:2025-10-01 适用于: Windows 11 25H2 Windows 11 25H2 是 Windows 11 的功能更新版本,包含 Windows 11 24H2 版本之前累积更新中的所有功能和修复。本文列出了 IT 专业人员应了解的新功能和更新功能。 Windows 11 25H2 遵循 Windows 11 服务时间表: Windows 11 Pro:自发布日起提供 24 个月的服务。 Windows 11 Enterprise:自发布日起提供 36 个月的服务。 从 Windows 11 24H2 更新的设备使用启用包。大多数 25H2 更新所需的文件已存在于安装了近期每月安全更新的 24H2 设备上 (",
+      "summary": null,
+      "date": "2025-10-01",
+      "site": "cfanz.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.ruancan.com/?p=105881",
+      "title": "微软将为 Win11 22H2 提供两年更新支持 - 软餐",
+      "snippet": "软餐获悉,微软官方的文档显示,微软将为 Windows 11 2022 更新(Windows 11 22H2)提供 24 个月的支持服务。也就是说,已升级 Windows 11 2022 更新的设备将在 2024 年10 月之前持续获得功能改进和补丁更新。当然,24 个月的周期仅适用于 Windows 11 家庭版、专业版、专业教育版、专业工作站版和 Windows 11 SE 版本。而Win11 企业版和教育版客户将获得额外一年的支持,他们将被继续服务到 2025 年10 月。",
+      "summary": null,
+      "date": "2022-09-26",
+      "site": "ruancan.com"
+    },
+    {
+      "index": 4,
+      "url": "https://news.qq.com/rain/a/20260320A0331Z00",
+      "title": "微软确认Win11 26H1支持周期:家庭/专业版2年、企业/教育版 3 年_腾讯新闻",
+      "snippet": "IT之家 3 月 20 日消息,微软昨日(3 月 19 日)发布公告,明确 Windows 11 26H1 支持周期从 2026 年 2 月 10 日开始,家庭版与专业版将获得 24 个月的更新服务,直至 2028 年 3 月 14 日结束。IT之家注:Windows 11 的重大功能更新通常聚焦下半年,即传统的“H2”发布周期。不过微软为适配 Windows 11 AI+ PC 硬件生态,打破惯例推出了春季特别版 26H1,并明确了该操作系统的后续维护时间表。不过现有硬件设备(包括搭载骁龙 X1 芯片的 PC)无法获取 26H1 版本更新,微软将在今年晚些时候为这些设备推送常规的 26H2 版本。Windows 11 26H1 支持周期于 2026 年 2 月 10 日开始,其生命周期逻辑与历代 Windows 11 保持一致。家庭版和专业版用户将获得为期 24 个月的官方支持,直至 2028 年 3 月 14 日结束;企业版和教育版用户则享有更长的 36 个月支持期。微软官方目前同时维护着 24H2、25H2 以及全新的 26H1 三个版本,其中 24H2 版本将于 2026 年 10 月 13 日停止支持。",
+      "summary": null,
+      "date": "2026-03-20",
+      "site": "qq.com"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7631502709414920255",
+      "title": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) - 掘金",
+      "snippet": "Windows 11 24H2 | 25H2 | 26H1 中文版、英文版 (x64、ARM64) 下载 (2026 年 4 月更新) Windows 11, version 26H1 | 25H2 | 24H2 Enterprise Arm64 x64 (Updated Apr 2026) 请访问原文链接:sysin.org/blog/window... 查看最新版。原创作品,转载请保留出处。 作者主页:sysin.org 全新推出 Windows 11 全新 Windows 体验,让您与热爱的人和事物离得更近。 Windows 11 版本信息 Windows 11 每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的 24 个月支持,以及对 企业版和教育版的 36 个月支持。如需了解更多信息,请参阅 Windows 生命周期常见问题解答。 Windows 11 还在每月的第二个星期二发布每月安全更新。这些版本是累积的,包含所有以前的更新,让设备持续受到保护和保持高效。 如果你是 IT 管理员,并且想通过编程从此页面获取信息,请使用 Microsoft Graph 中的 Windows 更新 API。 Windows 11 目前版本 所有的日期都按照 ISO 8601 格式列出:YYYY-MM-DD 服务频道 版本服务选项上市日期",
+      "summary": null,
+      "date": "2026-04-23",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.chinaz.com/2021/0625/1269985.shtml",
+      "title": "Windows 11每年只升级一次:支持24-36个月",
+      "snippet": "10发布以来,坚持每年两次更新,虽然显得很勤快,但频繁的更新也让追求稳定的用户不胜其烦,尤其是每次更新都会带来大量的不稳定因素,甚至曾经严重翻车(v1809说的就是你)。 Windows 11将会改变更新策略,每年两次减为每年一次,时间在每年的下半年。 支持生命周期方面,Home家庭版、Pro专业版、Pro for Workstations工作站专业版、Pro for Education教育专业版的每次更新都是 24个月。 Enterprise企业版、Education教育版每次更新则可以获得 36个月 的更长支持。 当然,微软还会继续每个月发布月度质量更新,主要是修复Bug、强化安全。 另外, Windows Update也会有更好的体验,包括精简40%、后台下载和安装效率更高、不再有烦人更新提醒。",
+      "summary": null,
+      "date": "2021-06-25",
+      "site": "chinaz.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.xpwin7.com/win11/36685.html",
+      "title": "Windows11企业版系统下载-Win11企业版下载23H2版本-纯净之家",
+      "snippet": "纯净之家为你带来 Windows11 23H2 64位 企业版系统下载,该版本系统以 Windows11 23H2 64位企业版为基础,全程离线优化制作,确保安全无毒。Windows11 23H2 64位 企业版系统拥有丰富的功能,完全能满足企业用户的使用需求,兼容性很好,支持企业用户安装需要的应用程序,且所有高危漏洞已经全部安装,日常操作更放心。 注:如使用U盘启动工具安装建议使用系统之家装机大师,能有效降低安装过程中蓝屏错误的发生概率。 Windows11 23H2 64位 企业版系统介绍 和之前的版本 21H2 和 22H2 一样,Windows 11 23H2 将获得两年的支持,每月提供累积更新、修复和新功能。需要提醒的是,Windows 11 21H2 生命周期已经在本月早些时候结束。至于版本 22H2,微软将在一年后,即 2024 年 10 月 4 日停止支持。 Windows 11 的新版本每年发布一次,在下半年通过通用可用性频道(General Availability Channel)推出。Windows 11 23H2 企业版和教育版开始了 36 个月的服务支持,Windows 11 23H2 家庭版(前往下载)和Windows 11 23H2 专业版(前往下载)则获得 24 个月的支持。 Windows11 23H2 64位 企业版系统亮点 1. 默认 Adm",
+      "summary": null,
+      "date": "2026-04-16",
+      "site": "xpwin7.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/taylorshi?page=2",
+      "title": "TaylorShi - 博客园",
+      "snippet": "摘要: 前言 Windows 11每年会进行一次功能更新,功能更新在日历年下半年发布,并附带对家庭版、专业版、专业工作站版和专业教育版的24个月支持,以及对 企业版和教育版的36个月支持。 官方镜像包(ISO)下载 24H2(version 24H2) Windows 11 (家庭中文定制版), versi 阅读全文",
+      "summary": null,
+      "date": "2024-11-03",
+      "site": "cnblogs.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.yundongfang.com/Yun58557.html",
+      "title": "Windows 11:每年一次功能更新和更长的支持周期-云东方",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/807998485_121956424",
+      "title": "【警惕】Windows 11强制更新风暴:10月8日大限将至,你的电脑安全吗?_用户_版本_操作系统",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.xitongzhijia.net/win11/296747.html",
+      "title": "【5年支持】Windows11 24H2 LTSC 2024 纯净企业版 下载 - 系统之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.163.com/news/article/JDMORSTL05564QCM.html",
+      "title": "Windows 11 24H2 版本更新全面来袭，人人可享",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/taylorshi/p/18523528",
+      "title": "乘风破浪,遇见最美Windows 11之正式官方镜像包(ISO) - Windows 11版本24H2(含LTSC),官方镜像包(ISO)下载 - TaylorShi - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.163.com/dy/article/JDMORSTL05564QCM.html",
+      "title": "Windows 11 24H2 版本更新全面来袭，人人可享",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.xitongzhijia.net/win11/234544.html",
+      "title": "【最安全的 Windows】Windows11 23H2 64位 最新企业版 下载 - 系统之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro",
+      "title": "Windows 11 Home and Pro - Microsoft Lifecycle | Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3f04b38152fed7f0ac962003bbd57e021a8c8c9572fc9f5a621999bbcb5deca2",
+    "candidates": "9dc4ba8c4aef1423cdb6a6bf61deb90207578758eac3b4fae8a44e3d9fb13255",
+    "file": "5ca213f36f271ae1a9e5d3fb18fa61b57ff4e0603d7c591ba855ba2b3e23bd6a"
+  }
+}

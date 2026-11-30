@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-2C151E66",
+  "query_id": "b2/FAM-B2-MATE90-BATTERY/q1",
+  "provider": "bocha",
+  "query": "HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量",
+  "clean_query": "HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:02:01Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2896232_price.html",
+      "title": "HUAWEI Mate 90 Pro Max价格_HUAWEI Mate 90 Pro Max多少钱|最新报价_太平洋产品报价",
+      "snippet": "HUAWEI\nMate\n90\nPro\nMax报价\n官方报价:\n¥9499\n版本选择:\n12GB+512GB16GB+512GB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "summary": "HUAWEI\nMate\n90\nPro\nMax报价\n官方报价:\n¥9499\n版本选择:\n12GB+512GB16GB+512GB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "date_published": "2026-10-03T00:17:30+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 2,
+      "url": "https://consumer.huawei.com/cn/phones/mate90-pro-max/specs/",
+      "title": "HUAWEI Mate 90 Pro Max 规格参数 - 华为官网",
+      "snippet": "双层\nOLED,支持\n1-120\nHz\nLTPO\n自适应刷新率,1440\nHz\n高频\nPWM\n调光,300\nHz\n触控采样率",
+      "summary": "双层\nOLED,支持\n1-120\nHz\nLTPO\n自适应刷新率,1440\nHz\n高频\nPWM\n调光,300\nHz\n触控采样率",
+      "date_published": "2026-10-02T11:58:56+08:00",
+      "site_name": "华为商城"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Mate-80-Pro-Max.1190055.0.html",
+      "title": "Huawei Mate 80 Pro Max - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.90\ninch\n19.5:9,\n2748\nx\n1320\npixel\n442\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120",
+      "summary": "SpecificationsDisplay6.90\ninch\n19.5:9,\n2748\nx\n1320\npixel\n442\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120\nHzConnectionsUSB-C\nPower\nDelivery\n(PD),\n1\nInfrared,\n1\nFingerprint\nReader,\nNFC,\nSensors:\naccelerometer,\ngyro,\nproximity,\nbarometer,\ncompassNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6.0,\nGSM,\nCDMA,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n8.3\nx\n164.4\nx\n79Operating\nSystemHuawei\nHarmonyOSCameraPrimary\nCamera:\n50\nMPix\n(24mm)\n+\n50MP\n(4x\noptical\nzoom,\nf/2.1,\n91mm)\n+\n50MP\n(6.2x\noptical\nzoom,\nf/3.2,\n140mm)\n+\n40MP\n(f/2.2,\n13mm)Secondary\nCamera:\n13\nMPix\nf/2.0,\n18mmAdditional\nfeaturesKeyboard:\nOnScreen\nPrice\ncomparison\nReviews\nfor\nthe\nHuawei\nMate\n80\nPro\nMax\nHuawei\nMate\n80\nPro\nMax\nWind\nEdition:\nTh",
+      "date_published": "2025-12-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/3001922_detail.html",
+      "title": "HUAWEI Mate 90 Pro Max典藏版参数_HUAWEI Mate 90 Pro Max典藏版参数配置|详细参数_太平洋产品报价",
+      "snippet": "网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G\nSIM卡类型\neSIM,nano\nSIM卡,四卡,四卡三待(2张实体卡号码+2个eSIM号码",
+      "summary": "网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G\nSIM卡类型\neSIM,nano\nSIM卡,四卡,四卡三待(2张实体卡号码+2个eSIM号码,待机的三张卡中至少有两张卡为同一中国大陆运营商)\n卫星通信\n卫星消息\n蓝牙\n支持蓝牙,蓝牙v6.0,支持低功耗蓝牙,支持\nSBC、AAC,支持\nLDAC\n和\nL2HC\n高清音频\nWiFi(WLAN)\n支持WiFi,Wi-Fi\n7,2.4G/5G双频,IEEE\n802.11\na/b/g/n/ac/ax/be,支持2x2\nMIMO,EHT160,8\nSpatial-stream\nSounding\nMU-MIMO\n定位系统\n支持GPS,GLONASS,北斗,Galileo,QZSS,NavlC,支持A-GPS",
+      "date_published": "2026-10-02T21:03:09+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Huawei-Mate-80-Pro-Max.1190045.0.html",
+      "title": "Huawei Mate 80 Pro Max - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay6.90\ninch\n19.5:9,\n2748\nx\n1320\npixel\n442\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120",
+      "summary": "SpecificationsDisplay6.90\ninch\n19.5:9,\n2748\nx\n1320\npixel\n442\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120\nHzConnectionsUSB-C\nPower\nDelivery\n(PD),\n1\nInfrared,\n1\nFingerprint\nReader,\nNFC,\nSensors:\naccelerometer,\ngyro,\nproximity,\nbarometer,\ncompassNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6.0,\nGSM,\nCDMA,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n8.3\nx\n164.4\nx\n79\n(\n=\n0.33\nx\n6.47\nx\n3.11\nin)Operating\nSystemHuawei\nHarmonyOSCameraPrimary\nCamera:\n50\nMPix\n(24mm)\n+\n50MP\n(4x\noptical\nzoom,\nf/2.1,\n91mm)\n+\n50MP\n(6.2x\noptical\nzoom,\nf/3.2,\n140mm)\n+\n40MP\n(f/2.2,\n13mm)Secondary\nCamera:\n13\nMPix\nf/2.0,\n18mmAdditional\nfeaturesKeyboard:\nOnScreenWeight239\ng\n(\n=\n8.43\noz\n/\n0.53\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncom",
+      "date_published": "2025-12-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://product.pconline.com.cn/mobile/pk/2904191_2896232.html",
+      "title": "HUAWEI nova 16和HUAWEI Mate 90 Pro Max哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统\nHarmonyOS,6.1\nCPU\n麒麟9010S\n运行内存\n12GB\n电池容量\n7000mAh\n充电\n100W有线快充\n后置摄像头\n5000万像素,主摄,F1.9\n前置摄像头\n5000万像",
+      "summary": "操作系统\nHarmonyOS,6.1\nCPU\n麒麟9010S\n运行内存\n12GB\n电池容量\n7000mAh\n充电\n100W有线快充\n后置摄像头\n5000万像素,主摄,F1.9\n前置摄像头\n5000万像素,F2.4\n屏幕大小\n6.68英寸\n屏幕分辨率\n2800×1280像素\n像素密度\n461ppi\n屏幕材质\nOLED\n网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G\n尺寸\n159.6×75.5×7.3mm\n重量\n约199g",
+      "date_published": "2026-05-25T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 7,
+      "url": "https://wap.zol.com.cn/2161/2160696/param.html",
+      "title": "【华为畅享90 Pro Max 128GB参数】华为 畅享90 Pro Max手机参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "华为畅享90\nPro\nMax\n128GB\n8500mAh巨鲸大电池,鸿蒙AI,流畅丝滑\n核心参数\n核心参数基本参数外形硬件屏幕摄像头网络与连接电池与续航功能与服务手机附件保修信息\n外形\n长度163.3",
+      "summary": "华为畅享90\nPro\nMax\n128GB\n8500mAh巨鲸大电池,鸿蒙AI,流畅丝滑\n核心参数\n核心参数基本参数外形硬件屏幕摄像头网络与连接电池与续航功能与服务手机附件保修信息\n外形\n长度163.3mm\n宽度78mm\n厚度7.98mm\n重量232g\n屏幕\n屏幕尺寸6.84英寸\n屏幕类型全面屏(水滴屏),直面屏\n分辨率2756x1272px\n屏幕材质OLED\n屏幕刷新率120Hz\n像素密度444ppi\n触摸屏类型多点触控,最多支持10点触控\n屏幕色彩10.7亿色,P3广色域\n屏幕盖板铝硅玻璃\n摄像头\n摄像头总数二摄像头(前一后一)\n摄像头名称后置摄像头1:主摄前置摄像头1:主摄\n像素后置摄像头1:5000万像素前置摄像头1:800万像素\n光圈后置摄像头1:f/1.9前置摄像头1:f/2.0\n对焦方式AF\n防抖功能后置摄像头1:AIS电子防抖前置摄像头1:AIS电子防抖\n后置拍照功能最大可支持8192\n×\n6144像素,人像模式、夜景模式、高像素、全景拍照、专业模式、普通录像、延时摄影、声控拍照、笑脸抓拍、定时拍照\n后置视频拍摄最大可支持4K(3840\n×\n2160)视频录制,支持AIS防抖\n前置拍照功能最大可支持3264\n×\n2448像素\n前置视频拍摄最大可支持4K(3840\n×\n2160)视频录制,支持AIS防抖\n闪光灯后置:闪光灯\n变焦倍数后置:支持10倍数字变焦\n网络与连接\n网络类型4G,3G\n4G网络双4G:移动TD-LTE,联通TD-LTE,联通FDD-LTE\n3G网络移动3G(TD-SCDMA),联通3G(WCDMA),电信3G(CDMA2000),联通2G/移动2G(GSM),电信2G(CDMA)\n网络频段TD-LTE/FDD-LTE/WCDMA/HSPA+/DC-HSDPA/EDGE/GPRS,支持VoLTE\nSIM卡类型双卡(Nano\nSIM卡)\nWLA",
+      "date_published": "2026-03-23T00:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Pura-90-Pro-Max.1309828.0.html",
+      "title": "Huawei Pura 90 Pro Max - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.90\ninch\n19.8:9,\n2880\nx\n1308\npixel\n458\nPPI,\nCapacitive\ntouchscreen,\nOLED,\nglos",
+      "summary": "SpecificationsDisplay6.90\ninch\n19.8:9,\n2880\nx\n1308\npixel\n458\nPPI,\nCapacitive\ntouchscreen,\nOLED,\nglossy:\nyes,\n120\nHzConnectionsUSB-C\nPower\nDelivery\n(PD),\n1\nInfrared,\n1\nFingerprint\nReader,\nNFC,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometerNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6.0,\nGSM,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n8.1\nx\n164\nx\n77.1Battery6000\nmAh\nLithium-PolymerOperating\nSystemHuawei\nHarmonyOSCameraPrimary\nCamera:\n50\nMPix\n(f/1.4-4.0,\n24mm)\n+\n200MP\n(4x\noptical\nzoom,\nf/2.6,\n89mm)\n+\n40MP\n(f/2.2,\n13mm)Secondary\nCamera:\n13\nMPix\nf/2.0Additional\nfeaturesKeyboard:\nVirtual\nkeyboard\nPrice\ncomparison\nReviews\nfor\nthe\nHuawei\nPura\n90\nPro\nMax\nThe\nKing\nof\nMobile\nPhotograph",
+      "date_published": "2026-05-29T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 9,
+      "url": "https://product.pconline.com.cn/mobile/pk/2775999_2768879.html",
+      "title": "HUAWEI Mate 80 Pro Max和HUAWEI Mate 70 Air哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统\nHarmonyOS,HarmonyOS\n6.0\nCPU\n麒麟9030\nPro\n运行内存\n16GB\n电池容量\n6000mAh\n充电\n100W有线快充,支持18W有线反向充电,80W无线快充,支",
+      "summary": "操作系统\nHarmonyOS,HarmonyOS\n6.0\nCPU\n麒麟9030\nPro\n运行内存\n16GB\n电池容量\n6000mAh\n充电\n100W有线快充,支持18W有线反向充电,80W无线快充,支持无线反向充电\n后置摄像头\n5000万像素,超高动态摄像头(F1.4-F4.0光圈,OIS光学防抖,RYYB传感器)\n前置摄像头\n1300万像素,超广角摄像头(F2.0光圈,自动对焦)\n屏幕大小\n6.9英寸\n屏幕分辨率\n2848×1320像素\n像素密度\n455ppi\n屏幕材质\nOLED\n网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G\n尺寸\n164.4×79×8.25mm\n重量\n239g\nHarmonyOS,5.1\n操作系统\n麒麟9020B(12GB内存版本),麒麟9020A(16GB内存版本)\nCPU\n12GB,16GB\n运行内存\n6500mAh\n电池容量\n66W有线快充\n充电\n5000万像素,超感光大底主摄,F1.8\n后置摄像头\n1070万像素,超广角摄像头,F2.2\n前置摄像头\n7英寸\n屏幕大小\n2760×1320像素(FHD+)\n屏幕分辨率\n439ppi\n像素密度\nOLED\n屏幕材质\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G\n网络制式\n165×81.5×6.6mm\n尺寸\n约208g\n重量",
+      "date_published": "2025-11-17T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 10,
+      "url": "https://jd.zol.com.cn/1089/10892826_param.html",
+      "title": "HUAWEI Mate 80 Pro Max详细参数_京东华为Mate 80 Pro Max直降500元_HUAWEI Mate 80 Pro Max_家电导购-中关村在线",
+      "snippet": "https://jd.zol.com.cn/1089/10892826.html\njd.zol.com.cn\ntrue\n中关村在线\nhttps://jd.zol.com.cn/1089/1089282",
+      "summary": "https://jd.zol.com.cn/1089/10892826.html\njd.zol.com.cn\ntrue\n中关村在线\nhttps://jd.zol.com.cn/1089/10892826.html\nreport\n614\n京东正在售卖的华为\nHUAWEI\nMate\n80\nPro\nMax\n16GB+512GB\n极夜黑手机,搭载麒麟\n9030\nPro\n处理器,采用全金属玄武架构。这款手机目前活动售价\n9399\n元,参与国补\n500\n元优惠活动,下单\n1\n件,实付低至\n8899\n元。原价\n9399\n元,现在以\n8899\n元就能到手,想要的别错过。华为...",
+      "date_published": "2025-11-28T16:18:26+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/2023/0830/1555179.shtml",
+      "title": "华为Mate 60 Pro配置参数怎么样 详细配置参数一览",
+      "snippet": "主要参数 传播名 HUAWEI Mate60Pro 电池容量 5000mAh(典型值)备注:*电池额定容量为4900mAh。 后置摄像头 5000万像素超光变摄像头(F1.4~F4.0光圈,OIS光学",
+      "summary": "主要参数 传播名 HUAWEI Mate60Pro 电池容量 5000mAh(典型值)备注:*电池额定容量为4900mAh。 后置摄像头 5000万像素超光变摄像头(F1.4~F4.0光圈,OIS光学防抖)+1200万像素超广角摄像头(F2.2光圈)+4800万像素超微距长焦摄像头(F3.0光圈,OIS光学防抖),支持自动对焦备注:*不同拍照模式的照片像素可能有差异,请以实际为准。 前置摄像头",
+      "date_published": "2023-08-30T16:18:45+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 12,
+      "url": "https://www.lingfenmao.com/it/6772.html",
+      "title": "mate30pro电池容量 - 零分猫",
+      "snippet": "品牌型号:HUAWEI Mate 30 Pro 系统版本:HarmonyOS 2 HUAWEI Mate 30 Pro电池容量是4500mAh。该款机型支持手机同时支持27W华为无线超级快充,40W超",
+      "summary": "品牌型号:HUAWEI Mate 30 Pro 系统版本:HarmonyOS 2 HUAWEI Mate 30 Pro电池容量是4500mAh。该款机型支持手机同时支持27W华为无线超级快充,40W超级快充,兼容4.5V/5A或5V/4.5A超级快充与兼容9V/2A快充。 HUAWEI Mate 30 Pro于2019年9月26日在上海发布。搭载6.53英寸OLED环幕屏;配有星河银、罗兰紫、翡冷翠、亮黑色四种颜色;在性能方面,华为Mate 30 Pro搭载了麒麟990 5G旗舰芯片,系统运行速度快。 华为Mate 30 Pro前置为3200万像素+3D深感镜头的双摄设计,具有人像模式、全景模式、动态照片以及笑脸抓拍等功能,华为Mate 30 Pro后置采用的是四摄设计,具体参数为4000万像素+4000万像素+800万像素+3D深感摄像头,可以满足大部分的拍照需求。",
+      "date_published": "2023-04-23T12:57:26+08:00",
+      "site_name": "零分猫短视频"
+    },
+    {
+      "index": 13,
+      "url": "https://wap.zol.com.cn/pk/1950441_2114269-32211.html",
+      "title": "苹果iPhone 16 Pro Max",
+      "snippet": "苹果iPhone 16 Pro Max\n到手价:\n￥9499\nHUAWEI Mate 70 Pro+(16GB/1TB)\n到手价:\n￥9499\n基本参数\n国内发布时间\n使用场景\n机身材质\n机身颜色\n面",
+      "summary": "苹果iPhone 16 Pro Max\n到手价:\n￥9499\nHUAWEI Mate 70 Pro+(16GB/1TB)\n到手价:\n￥9499\n基本参数\n国内发布时间\n使用场景\n机身材质\n机身颜色\n面部识别\n上市日期\n指纹识别\n产品型号\n外形\n长度\n宽度\n厚度\n重量\n硬件\nCPU型号\nCPU核心数\nROM容量\n存储卡\n出厂系统内核\nRAM容量\n屏幕\n屏幕尺寸\n分辨率\n屏幕材质\n像素密度\n对比度\n屏幕亮度\n屏幕盖板\n摄像头\n摄像头总数\n像素\n光圈\n闪光灯\n变焦倍数\n传感器类型\n网络与连接\n网络类型\nSIM卡类型\nWLAN功能\n蓝牙\nNFC\n机身接口\n其他网络参数\n5G网络\n定位导航\n红外功能\n电池与续航\n无线充电\n电池容量\n电池类型\n有线充电\n无线反向充电\n功能与服务\n三防功能\n感应器\n手机附件\n包装清单\n保修信息\n保修政策\n质保时间\n质保备注\n客服电话\n2024年9月10日\n2024年11月26日\n三防手机,游戏手机,拍照手机,智能手机,音乐手机,4G手机,快充手机,5G手机,3G手机,新品手机,热门手机\n三防手机,拍照手机,3G手机,智能手机,4G手机,快充手机,5G手机,3G手机,新品手机,热门手机\n钛金属中框,亚光质感玻璃后壳\n金属中框,玻璃后壳\n原色\n黑色\n沙漠色\n白色\n金丝银锦\n飞天青\n墨韵黑\n羽衣白\n支持\n支持\n-\n2024年12月4日\n—\n侧面指纹识别\n—\nHUAWEI Mate 70 Pro+\n163mm\n164.6mm\n77.6mm\n79.5mm\n8.25mm\n8.25mm\n227g\n226g\n苹果 A18 Pro\n—\n六核\n—\n256GB\n5.2万张\n2.2万首\n1TB\n20.5万张\n8.5万首\n不支持容量扩展\n—\niOS 18\nHarmonyOS 4.3\n—\n16GB\n流畅\n6.9英寸\n双手打字\n6.9英寸\n双手打字\n2622x1206px\n1080P",
+      "date_published": "2024-09-10T08:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 14,
+      "url": "http://product.3g.pconline.com.cn/mobile/huawei/1933487_detail.html",
+      "title": "HUAWEI Mate 60 Pro+参数",
+      "snippet": "HUAWEI Mate 60 Pro+\n产品特性 质保信息\n快速充电 无线充电 反向充电 高倍率变焦 红外遥控 可插内存卡 \n客服电话:950800\n质保政策:全国联保,享受三包服务\n质保时间:主机1",
+      "summary": "HUAWEI Mate 60 Pro+\n产品特性 质保信息\n快速充电 无线充电 反向充电 高倍率变焦 红外遥控 可插内存卡 \n客服电话:950800\n质保政策:全国联保,享受三包服务\n质保时间:主机1年,电池1年,充电器1年\n详细内容:自购机日起(以购机发票为准),如因质量问题或故障,凭厂商维修中心或特约维修点的质量检测证明,享受7日内退货,15日内换货,15日以上在质保期内享受免费保修等三包服务!\n备注:单独购买手机配件产品的用户,请完好保存配件外包装以及发票原件,如无法提供上述凭证的,将无法进行正常的配件保修或更换。\n展开查看全部\n详细参数\n产品介绍\n基本参数\n发布时间\n2023年 ,9月8日 \n型号\n Mate60 Pro+ \n报价\n￥6868.0 \n手机类型\n5G手机 , 智能手机\n•  智能手机是什么\n•  查看所有智能手机华为\n, 拍照手机\n•  拍照手机是什么\n•  查看所有拍照手机华为\n, 商务手机\n•  商务手机是什么\n•  查看所有商务手机华为\n操作系统\nHarmonyOS ,4.0 \n硬件参数\nCPU品牌\n华为海思\nCPU\n麒麟9000S\n21 Apple A14 22 高通骁龙7+ Gen2 23 华为海思麒麟9000S 24 联发科天玑8200 25 高通骁龙8 Gen1 查看更多\n点击型号查看完整天梯图\nCPU频率\n 1×2.62GHz + 3×2.15GHz + 4×1.53GHz \nGPU\n Maleoon 910\n点击型号查看完整天梯图\n运行内存\n16GB\n机身容量\n512GB , 1TB\n扩展卡\n支持NM存储卡 , 最大支持256GB扩展\n电池类型\n不可拆卸式电池\n电池容量\n 5000mAh \n充电\n 88W有线快充,50W无线快充,20W无线反向充电 \n传感器\n重力感应\n•  重力感应是什么\n•  查看所有重力感应华为\n, 距离感应\n•",
+      "date_published": "2024-03-10T08:00:00+08:00",
+      "site_name": "太平洋电脑网产品库"
+    },
+    {
+      "index": 15,
+      "url": "https://detail.zol.com.cn/2180/2179098/pic.shtml",
+      "title": "【华为Mate 90 Pro Max 12GB/512GB图片】华为 Mate 90 Pro Max 12GB/512GB高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "华为Mate\n90\nPro\nMax(12GB/512GB)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "summary": "华为Mate\n90\nPro\nMax(12GB/512GB)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "date_published": "2026-11-21T16:36:23+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 16,
+      "url": "https://m.suning.com/item/0000000000/12419469938.html",
+      "title": "华为(HUAWEI)",
+      "snippet": "型号  HUAWEI Mate 60 Pro+ \n整机质保年限  1年 \n机身内存  512GB \n运行内存  16GB \n屏幕尺寸  6.82英寸 \n屏幕材质  OLED \n屏幕类型  曲面屏 \n屏",
+      "summary": "型号  HUAWEI Mate 60 Pro+ \n整机质保年限  1年 \n机身内存  512GB \n运行内存  16GB \n屏幕尺寸  6.82英寸 \n屏幕材质  OLED \n屏幕类型  曲面屏 \n屏幕前摄组合  开孔屏 \n屏刷新率  120Hz \n前摄像头  1300万像素 \n拍照特点  以官网信息为准 \n机身长度  163.65毫米 \n机身宽度  79毫米 \n重量  225克 \n系统版本  HarmonyOS 4 \n5G网络制式  以官网信息为准 \n最大支持SIM卡数量  2个 \n4G网络制式  全网通 \nWiFi6  支持 \n快充瓦数  88W \n电池容量  5000mAh",
+      "date_published": "2023-09-08T08:00:00+08:00",
+      "site_name": "苏宁易购"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2896232_price.html",
+      "title": "HUAWEI Mate 90 Pro Max价格_HUAWEI Mate 90 Pro Max多少钱|最新报价_太平洋产品报价",
+      "snippet": "HUAWEI Mate 90 Pro Max报价 官方报价: ¥9499 版本选择: 12GB+512GB16GB+512GB 30天90天180天 京东历史最低价: ¥0 ( ) 暂无该电商报价",
+      "summary": null,
+      "date": "2026-10-03",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://consumer.huawei.com/cn/phones/mate90-pro-max/specs/",
+      "title": "HUAWEI Mate 90 Pro Max 规格参数 - 华为官网",
+      "snippet": "双层 OLED,支持 1-120 Hz LTPO 自适应刷新率,1440 Hz 高频 PWM 调光,300 Hz 触控采样率",
+      "summary": null,
+      "date": "2026-10-02",
+      "site": "huawei.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Mate-80-Pro-Max.1190055.0.html",
+      "title": "Huawei Mate 80 Pro Max - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.90 inch 19.5:9, 2748 x 1320 pixel 442 PPI, Capacitive, OLED, glossy: yes, 120 HzConnectionsUSB-C Power Delivery (PD), 1 Infrared, 1 Fingerprint Reader, NFC, Sensors: accelerometer, gyro, proximity, barometer, compassNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6.0, GSM, CDMA, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 8.3 x 164.4 x 79Operating SystemHuawei HarmonyOSCameraPrimary Camera: 50 MPix (24mm) + 50MP (4x optical zoom, f/2.1, 91mm) + 50MP (6.2x optical zoom, f/3.2",
+      "summary": null,
+      "date": "2025-12-21",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/3001922_detail.html",
+      "title": "HUAWEI Mate 90 Pro Max典藏版参数_HUAWEI Mate 90 Pro Max典藏版参数配置|详细参数_太平洋产品报价",
+      "snippet": "网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G SIM卡类型 eSIM,nano SIM卡,四卡,四卡三待(2张实体卡号码+2个eSIM号码,待机的三张卡中至少有两张卡为同一中国大陆运营商) 卫星通信 卫星消息 蓝牙 支持蓝牙,蓝牙v6.0,支持低功耗蓝牙,支持 SBC、AAC,支持 LDAC 和 L2HC 高清音频 WiFi(WLAN) 支持WiFi,Wi-Fi 7,2.4G/5G双频,IEEE 802.11 a/b/g/n/ac/ax/be,支持2x2 MIMO,EHT160,8 Spatial-stream Sounding MU-MIMO 定位系统 支持GPS,GLONASS,北斗,Galileo,QZSS,NavlC,支持A-GPS",
+      "summary": null,
+      "date": "2026-10-02",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Huawei-Mate-80-Pro-Max.1190045.0.html",
+      "title": "Huawei Mate 80 Pro Max - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay6.90 inch 19.5:9, 2748 x 1320 pixel 442 PPI, Capacitive, OLED, glossy: yes, 120 HzConnectionsUSB-C Power Delivery (PD), 1 Infrared, 1 Fingerprint Reader, NFC, Sensors: accelerometer, gyro, proximity, barometer, compassNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6.0, GSM, CDMA, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 8.3 x 164.4 x 79 ( = 0.33 x 6.47 x 3.11 in)Operating SystemHuawei HarmonyOSCameraPrimary Camera: 50 MPix (24mm) + 50MP (4x optical zoom, f/2.1, 91mm) + 50M",
+      "summary": null,
+      "date": "2025-12-21",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://product.pconline.com.cn/mobile/pk/2904191_2896232.html",
+      "title": "HUAWEI nova 16和HUAWEI Mate 90 Pro Max哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统 HarmonyOS,6.1 CPU 麒麟9010S 运行内存 12GB 电池容量 7000mAh 充电 100W有线快充 后置摄像头 5000万像素,主摄,F1.9 前置摄像头 5000万像素,F2.4 屏幕大小 6.68英寸 屏幕分辨率 2800×1280像素 像素密度 461ppi 屏幕材质 OLED 网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G 尺寸 159.6×75.5×7.3mm 重量 约199g",
+      "summary": null,
+      "date": "2026-05-25",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://wap.zol.com.cn/2161/2160696/param.html",
+      "title": "【华为畅享90 Pro Max 128GB参数】华为 畅享90 Pro Max手机参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "华为畅享90 Pro Max 128GB 8500mAh巨鲸大电池,鸿蒙AI,流畅丝滑 核心参数 核心参数基本参数外形硬件屏幕摄像头网络与连接电池与续航功能与服务手机附件保修信息 外形 长度163.3mm 宽度78mm 厚度7.98mm 重量232g 屏幕 屏幕尺寸6.84英寸 屏幕类型全面屏(水滴屏),直面屏 分辨率2756x1272px 屏幕材质OLED 屏幕刷新率120Hz 像素密度444ppi 触摸屏类型多点触控,最多支持10点触控 屏幕色彩10.7亿色,P3广色域 屏幕盖板铝硅玻璃 摄像头 摄像头总数二摄像头(前一后一) 摄像头名称后置摄像头1:主摄前置摄像头1:主摄 像素后置摄像头1:5000万像素前置摄像头1:800万像素 光圈后置摄像头1:f/1.9前置摄像头1:f/2.0 对焦方式AF 防抖功能后置摄像头1:AIS电子防抖前置摄像头1:AIS电子防抖 后置拍照功能最大可支持8192 × 6144像素,人像模式、夜景模式、高像素、全景拍照、专业模式、普通录像、延时摄影、声控拍照、笑脸抓拍、定时拍照 后置视频拍摄最大可支持4K(3840 × 2160)视频录制,支持AIS防抖 前置拍照功能最大可支持3264 × 2448像素 前置视频拍摄最大可支持4K(3840 × 2160)视频录制,支持AIS防抖 闪光灯后置:闪光灯 变焦倍数后置:支持10倍数字变焦 网络与连接 ",
+      "summary": null,
+      "date": "2026-03-23",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Pura-90-Pro-Max.1309828.0.html",
+      "title": "Huawei Pura 90 Pro Max - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.90 inch 19.8:9, 2880 x 1308 pixel 458 PPI, Capacitive touchscreen, OLED, glossy: yes, 120 HzConnectionsUSB-C Power Delivery (PD), 1 Infrared, 1 Fingerprint Reader, NFC, Sensors: accelerometer, gyro, proximity, compass, barometerNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6.0, GSM, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 8.1 x 164 x 77.1Battery6000 mAh Lithium-PolymerOperating SystemHuawei HarmonyOSCameraPrimary Camera: 50 MPix (f/1.4-4.0, 24mm) + 200MP (4x optical zo",
+      "summary": null,
+      "date": "2026-05-29",
+      "site": "notebookcheck-cn.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://product.pconline.com.cn/mobile/pk/2775999_2768879.html",
+      "title": "HUAWEI Mate 80 Pro Max和HUAWEI Mate 70 Air哪个好|综合对比_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://jd.zol.com.cn/1089/10892826_param.html",
+      "title": "HUAWEI Mate 80 Pro Max详细参数_京东华为Mate 80 Pro Max直降500元_HUAWEI Mate 80 Pro Max_家电导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/2023/0830/1555179.shtml",
+      "title": "华为Mate 60 Pro配置参数怎么样 详细配置参数一览",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.lingfenmao.com/it/6772.html",
+      "title": "mate30pro电池容量 - 零分猫",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://wap.zol.com.cn/pk/1950441_2114269-32211.html",
+      "title": "苹果iPhone 16 Pro Max",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "http://product.3g.pconline.com.cn/mobile/huawei/1933487_detail.html",
+      "title": "HUAWEI Mate 60 Pro+参数",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://detail.zol.com.cn/2180/2179098/pic.shtml",
+      "title": "【华为Mate 90 Pro Max 12GB/512GB图片】华为 Mate 90 Pro Max 12GB/512GB高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.suning.com/item/0000000000/12419469938.html",
+      "title": "华为(HUAWEI)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0522d91a902fffa631672dc4e14f4735a7b63d194c44aa762b9a048fab8d948a",
+    "candidates": "527d97bd54381a30b9172d1410ce48e13e5f28c9fc926da1d3d378759980b072",
+    "file": "f051fc6cf3a29fc324def34a90d7bbcd53ee7419b7236cb38aa61215ed4052cb"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-C72A14CC",
+  "query_id": "b1/FAM-B1-S25U-DISPLAY/q3",
+  "provider": "bocha",
+  "query": "Galaxy S25 Ultra 屏幕 6.9英寸 边框 收窄 对比 S24 Ultra IT之家",
+  "clean_query": "Galaxy S25 Ultra 屏幕 6.9英寸 边框 收窄 对比 S24 Ultra IT之家",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:58Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://tech.ifeng.com/c/8xFhUefTBVQ",
+      "title": "消息称三星Galaxy S27 Ultra手机屏幕边框略微收窄,约1.28mm_凤凰网",
+      "snippet": "IT之家\n10\n月\n15\n日消息,X\n平台博主\nIce\nUniverse\n今日发文称,三星\nGalaxy\nS27\nUltra\n手机的屏幕边框约为\n1.28mm,后摄模组厚度约\n4.69mm。作为对比,",
+      "summary": "IT之家\n10\n月\n15\n日消息,X\n平台博主\nIce\nUniverse\n今日发文称,三星\nGalaxy\nS27\nUltra\n手机的屏幕边框约为\n1.28mm,后摄模组厚度约\n4.69mm。作为对比,Galaxy\nS26\nUltra\n的屏幕边框宽度约为\n1.68mm。而国产品牌的旗舰手机已经开始突破\n1mm\n门槛,例如小米\n18\nPro\nMax\n和\nOPPO\nFind\nX10\nPro\nMax\n分别宣称采用\n0.99\nmm\n和\n1mm\n的屏幕边框。因此,我们可以更多关注\nGalaxy\nS27\nUltra\n是否会采用全新\nAMOLED\n面板。IT之家注意到,另一名消息人士\nOnLeaks\n曾给出\nGalaxy\nS27\nUltra\n的\nCAD\n模型,显示该机厚度为\n7.97mm,摄像头凸起厚度为\n4.56mm,整体厚度达到\n12.53mm。",
+      "date_published": "2026-10-15T23:01:05+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.ithome.com/1/013/674.htm",
+      "title": "消息称三星 Galaxy S27 Ultra 手机屏幕边框略微收窄,约 1.28mm - IT之家",
+      "snippet": "IT之家\n10\n月\n15\n日消息,X\n平台博主\nIce\nUniverse\n今日发文称,三星\nGalaxy\nS27\nUltra\n手机的屏幕边框约为\n1.28mm,后摄模组厚度约\n4.69mm。作为对比,",
+      "summary": "IT之家\n10\n月\n15\n日消息,X\n平台博主\nIce\nUniverse\n今日发文称,三星\nGalaxy\nS27\nUltra\n手机的屏幕边框约为\n1.28mm,后摄模组厚度约\n4.69mm。作为对比,Galaxy\nS26\nUltra\n的屏幕边框宽度约为\n1.68mm。而国产品牌的旗舰手机已经开始突破\n1mm\n门槛,例如小米\n18\nPro\nMax\n和\nOPPO\nFind\nX10\nPro\nMax\n分别宣称采用\n0.99\nmm\n和\n1mm\n的屏幕边框。因此,我们可以更多关注\nGalaxy\nS27\nUltra\n是否会采用全新\nAMOLED\n面板。IT之家注意到,另一名消息人士\nOnLeaks\n曾给出\nGalaxy\nS27\nUltra\n的\nCAD\n模型,显示该机厚度为\n7.97mm,摄像头凸起厚度为\n4.56mm,整体厚度达到\n12.53mm。",
+      "date_published": "2026-10-15T23:00:11+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 3,
+      "url": "https://t.cj.sina.com.cn/articles/view/7879996823/1d5af359706801spgs?finpagefr=p_103",
+      "title": "三星S26 Ultra的机身尺寸是多少?__财经头条__新浪财经",
+      "snippet": "三星Galaxy\nS26\nUltra的机身尺寸为163.6×78.1×7.9mm,重量214克,是2026年超大杯旗舰中最轻薄的机型之一。一、核心尺寸与重量数据三围尺寸:长163.6mm、宽78.1m",
+      "summary": "三星Galaxy\nS26\nUltra的机身尺寸为163.6×78.1×7.9mm,重量214克,是2026年超大杯旗舰中最轻薄的机型之一。一、核心尺寸与重量数据三围尺寸:长163.6mm、宽78.1mm、厚7.9mm,相比前代S25\nUltra(8.2mm厚、219克重)进一步减薄减重屏幕规格:配备6.9英寸第二代动态AMOLED屏幕,分辨率为3120×1440(QHD+),支持1-120Hz自适应刷新率重量表现:214克整机重量,比iPhone\n17\nPro\nMax轻约17克、薄0.85mm,在同期超大杯旗舰中属于最轻量级二、轻薄化的设计突破材质升级:边框采用升级版增强型装甲铝材质,屏幕盖板为Corning®\nGorilla®\nArmor\n2,背板为Corning®\nGorilla®\nGlass\nVictus®\n2手感优化:更圆润的边角设计彻底解决了以往Ultra系列“硌手”的问题,长时间握持刷视频、打游戏不易疲劳防护能力:支持IP68级防尘防水,可在1.5米水深浸泡30分钟三、尺寸带来的使用体验单手操作:78.1mm的宽度在单手操控时拇指难以覆盖整个屏幕,建议双手操作或使用辅助配件便携考量:7.9mm厚度配合214克重量,放入裤兜会有明显存在感,但相比同级别国产旗舰普遍230克以上更为轻盈横屏体验:6.9英寸大屏配合120Hz刷新率,横屏游戏和影音体验极佳,几乎无边框设计带来高屏占比Galaxy\nS26\nUltra在保持大屏旗舰定位的同时,通过材质升级和结构优化实现了更轻薄的机身,成为追求大屏与便携平衡用户的首选。",
+      "date_published": "2026-09-22T02:52:00+08:00",
+      "site_name": "财经头条"
+    },
+    {
+      "index": 4,
+      "url": "https://www.toutiao.com/article/7671563726494974487/",
+      "title": "三星Galaxy S25 Ultra三个月体验 - 今日头条",
+      "snippet": "【续航】还凑合,对于安卓还这么小的电池来说挺强,约等于16pro【影像】还不错,但是通病超广角抽搐,三星现在售后点那么少,很容易触发寄修模式,那还说啥了,坑【屏幕】比26u强,很不错【外观质感】钛金属",
+      "summary": "【续航】还凑合,对于安卓还这么小的电池来说挺强,约等于16pro【影像】还不错,但是通病超广角抽搐,三星现在售后点那么少,很容易触发寄修模式,那还说啥了,坑【屏幕】比26u强,很不错【外观质感】钛金属其实我觉得质感很一般,除了air的抛光钛金属,但确实抗摔【性能】不卡【性价比】图腾的展示机准新5288其实挺有性价比,保两年碎屏险还有一年7折换新,不错的【总评】性价比高于26u,但习惯性换机还是换了26u#数码科技#​#手机体验#​",
+      "date_published": "2026-08-08T15:46:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 5,
+      "url": "https://news.qq.com/rain/a/20261015A0DYKQ00",
+      "title": "曝三星Galaxy S27 Ultra边框收窄_腾讯新闻",
+      "snippet": "IT时代网10月15日报道,消息称三星Galaxy\nS27\nUltra的屏幕边框将进一步收窄,但相机模组凸起会相应变厚。该变化意味着三星在机身内部空间分配上继续向屏幕显示面积倾斜。此前该机的相机布局方",
+      "summary": "IT时代网10月15日报道,消息称三星Galaxy\nS27\nUltra的屏幕边框将进一步收窄,但相机模组凸起会相应变厚。该变化意味着三星在机身内部空间分配上继续向屏幕显示面积倾斜。此前该机的相机布局方案已有曝光,相机区域体积增大的说法与之形成对应。\n该图片疑似使用了AI生成技术,请谨慎甄别编辑:陈帅",
+      "date_published": "2026-10-15T22:19:24+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 6,
+      "url": "https://m.163.com/dy/article/L9CC1I920511B8LM.html",
+      "title": "消息称三星Galaxy S27 Ultra手机边框1.21mm、相机凸起4.64mm|galaxy s|mm|ultra|三星gala|手机边框|热门机型|相机_手机网易网",
+      "snippet": "IT之家\n10\n月\n16\n日消息,数码博主\n@i冰宇宙\n昨日(10\n月\n15\n日)在\nX\n平台发布推文,爆料称三星\nGalaxy\nS27\nUltra\n旗舰手机会收窄屏幕边框,不过摄像头凸起更厚。消息源",
+      "summary": "IT之家\n10\n月\n16\n日消息,数码博主\n@i冰宇宙\n昨日(10\n月\n15\n日)在\nX\n平台发布推文,爆料称三星\nGalaxy\nS27\nUltra\n旗舰手机会收窄屏幕边框,不过摄像头凸起更厚。消息源在推文中表示:“Galaxy\nS27\nUltra\n边框\n1.28mm,相机凸起\n4.69mm”。\n打开网易新闻\n查看精彩图片\nIT之家查询公开资料,三星\nGalaxy\nS26\nUltra\n的机身厚度为\n7.9\n毫米;含相机凸起后的总厚度约为\n12.33\n毫米,因此相机凸起高度约为\n4.4\n毫米。在边框厚度方面,科技媒体\nnotebookcheck\n原文称,相比\nGalaxy\nS26\nUltra\n手机(1.68mm),S27\nUltra\n的边框收窄了\n0.4mm。这里数据存疑,网络上部分信息显示\nGalaxy\nS26\nUltra\n手机边框为\n1.15mm。在机身厚度方面,网友\n@alfawien\n指出,@i冰宇宙\n的爆料数据和此前\n@OnLeaks\n爆料信息存在差别。后者曾提到手机厚度为\n12.53\n毫米(含摄像头凸起部分),减去\n7.97\n毫米后,摄像头凸起部分的厚度应该是\n4.56\n毫米。\n打开网易新闻\n查看精彩图片\n不过随后\n@OnLeaks\n官方回应,表示准确来说,摄像头凸起部分的厚度为\n4.64\n毫米。根据目前最新数据,三星\nGalaxy\nS27\nUltra\n机身厚度为\n7.97\n毫米,包含后置摄像头凸起部分在内为\n12.61\n毫米,边框厚度为\n1.21\n毫米。\n打开网易新闻\n查看精彩图片\n打开网易新闻\n查看精彩图片",
+      "date_published": "2026-10-16T14:51:09+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 7,
+      "url": "https://mobile.zol.com.cn/1269/12697518.html",
+      "title": "三星Galaxy S25 Ultra 限时优惠低至5925元_三星 Galaxy S25 Ultra_手机市场-中关村在线",
+      "snippet": "目前京东平台上钛辉银配色、12GB+256GB版本的三星Galaxy\nS25\nUltra正处于优惠周期,这款产品日常参考价为6580.07元,当前页面标注活动售价6799元,用户参与满100元打9.5",
+      "summary": "目前京东平台上钛辉银配色、12GB+256GB版本的三星Galaxy\nS25\nUltra正处于优惠周期,这款产品日常参考价为6580.07元,当前页面标注活动售价6799元,用户参与满100元打9.5折优惠活动,叠加焕新补贴、Plus专享立减权益,通过微信小程序下单1件的话,最终实付低至5925.06元。作为定位高端的旗舰机型,三星Galaxy\nS25\nUltra搭载了超拟人AI助理,具备多模态理解能力,能够跨应用执行任务链路,轻松帮用户完成复杂操作,内置的即时简报、即圈即搜、智能拖放、绘图助手、音频橡皮擦、会议助手等AI功能,能全方位为用户提供便捷的智能体验,不管是工作场景的待办梳理、会议记录,还是日常休闲的信息检索、素材处理,都能帮用户提升效率,做到得心应手;性能层面,该机配备了专为Galaxy定制的骁龙8至尊版移动平台,采用3nm工艺制程,CPU、GPU和NPU性能分别实现37%、30%和40%的提升,能全程保障流畅无卡顿的操作体验;影像配置上,它搭载后置2亿像素主摄、5000万像素长焦和超广角摄像头,支持3倍和5倍光学变焦,以及最高100倍的数码变焦,搭配前置1200万像素自拍摄像头,能充分满足用户多样化的拍摄需求,不管是日常随手记录生活瞬间,还是远距离拍摄远景题材,都能获得清晰细腻的照片与视频画面;屏幕方面,该机采用6.9英寸第二代动态AMOLED屏幕,支持1-120Hz自适应刷新率,峰值亮度可达2600尼特,不管是室内暗光环境还是户外强光直射场景,都能带来出色的视觉观感;系统层面搭载One\nUI\n7,加入了实时窗、灵动动画等新特性,支持高度自定义的布局和小组件,用户可以按照自己的使用习惯调整桌面交互逻辑,打造专属的使用界面;其他配置上,该机内置5000mAh容量电池,支持无线电量分享功能,能为用户带来长久的续航表现,机身采用钛金属边框搭配Corning\nGor",
+      "date_published": "2026-11-07T07:29:05+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 8,
+      "url": "https://m.163.com/dy/article/L54NA7KR0511B8LM.html",
+      "title": "消息称三星Galaxy S27 Ultra手机尺寸与前代几乎完全相同|galaxy s|ultra|三星gal|手机|摄像头|长焦镜头|闪光灯_手机网易网",
+      "snippet": "IT之家\n8\n月\n24\n日消息,博主\n@i冰宇宙\n今日透露,三星\nGalaxy\nS27\nUltra\n的尺寸和显示屏尺寸将与\nGalaxy\nS26\nUltra\n几乎完全相同。博主称新机的\nS\nPen\n将",
+      "summary": "IT之家\n8\n月\n24\n日消息,博主\n@i冰宇宙\n今日透露,三星\nGalaxy\nS27\nUltra\n的尺寸和显示屏尺寸将与\nGalaxy\nS26\nUltra\n几乎完全相同。博主称新机的\nS\nPen\n将继续位于左侧,扬声器也将保留在左侧。除了重新设计的摄像头布局外,这两款手机的外观几乎一模一样,仅有一些细微的差异。\n打开网易新闻\n查看精彩图片\n作为参考,三星\nGalaxy\nS26\nUltra\n手机搭载\n6.9\n英寸\nAMOLED\n屏幕,尺寸为\n163.6\nx\n78.1\nx\n7.9mm。IT之家注意到,根据博主昨日发布的摄像头布局对应图,Galaxy\nS27\nUltra\n的主摄和超广角摄像头采用纵向排列,5\n倍长焦镜头与激光对焦模块、闪光灯一起被放置在胶囊形区域内,过去的\n3\n倍长焦镜头则可能被取消。\n打开网易新闻\n查看精彩图片\n对于此前三星\nGalaxy\nS27\nUltra\n手机可能存在两个尺寸版本的爆料,博主表示不存在一大一小的\nS27\nUltra。两款一个是\nS27\nUltra,一个是\nS27\nPro,均采用新的摄像头设计,而\nS27\n和\nS27\nPlus\n依然保留\nS26\n系列的设计。\n打开网易新闻\n查看精彩图片",
+      "date_published": "2026-08-24T22:31:25+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7659221347507143214/",
+      "title": "三星Galaxy S26 Ultra和S25 Ultra差距大吗?配置解析,看完不买错 - 今日头条",
+      "snippet": "智能手机市场如今卷得厉害,三星作为安卓阵营的“老大哥”,其Ultra系列向来是数码界的科技春晚。很多商务精英与数码发烧友在选购时,往往会在最新旗舰与前代机皇之间纠结。三星Galaxy\nS26\nUltr",
+      "summary": "智能手机市场如今卷得厉害,三星作为安卓阵营的“老大哥”,其Ultra系列向来是数码界的科技春晚。很多商务精英与数码发烧友在选购时,往往会在最新旗舰与前代机皇之间纠结。三星Galaxy\nS26\nUltra凭借硬件级防窥和更猛的性能强势登场,而三星Galaxy\nS25\nUltra则凭性价比在市场上坚挺。面对这两代机皇,我们究竟是该“追新”享受前沿科技,还是“抄底”选择实用至上?今天我们就带大家深度盘点这两款机型的核心配置与实际体验。屏幕与防窥:看正面是清晰,看侧面是“寂寞”这次三星Galaxy\nS26\nUltra换上了6.9英寸的第二代动态AMOLED直屏,比三星Galaxy\nS25\nUltra的6.86英寸稍微大了一圈。最绝的是,三星Galaxy\nS26\nUltra居然塞进了一个“硬件级隐私屏”功能,简直是商务人士在地铁或会议上的救星。开启防窥后,旁边的人只能看到一片模糊,而你盯着正面依然清晰,虽然亮度色彩会稍微打点折,但防偷窥效果拉满!相比之下,三星Galaxy\nS25\nUltra的屏幕虽然也是康宁大猩猩玻璃、全亮度DC调光加持,显示效果依旧是顶级,但少了这层硬件防窥,在公共场合看个微信余额可能就得用手遮着了。性能与散热:跑分高达420万,驯龙高手再进化性能方面,三星Galaxy\nS26\nUltra搭载了最新的第五代骁龙8至尊版\nFor\nGalaxy,安兔兔跑分直接飙到了惊人的420万!而三星Galaxy\nS25\nUltra搭载的是骁龙8至尊版,跑分也有300多万。虽然三星Galaxy\nS25\nUltra应付《原神》、《崩坏:星穹铁道》全高画质已经像砍瓜切菜一样流畅,但三星Galaxy\nS26\nUltra不仅AI算力提升了39%,散热面积更扩大了18%,温度控制效率提升了22%。影像对决:大光圈才是硬道理,夜战更疯狂两款手机都堆上了2亿像素的恐怖主摄加双长焦组合,但三星Ga",
+      "date_published": "2026-07-06T09:33:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://mobile.zol.com.cn/1268/12688357.html",
+      "title": "三星Galaxy S25 Ultra 限时特惠到手仅7288元_三星 Galaxy S25 Ultra_手机市场-中关村在线",
+      "snippet": "三星Galaxy\nS25\nUltra\n12GB+512GB\n钛辉银5G手机搭载专属骁龙8至尊版移动平台,目前在京东渠道正处于活动售卖阶段,日常活动售价为8498元,用户可参与满5000元减400元的满",
+      "summary": "三星Galaxy\nS25\nUltra\n12GB+512GB\n钛辉银5G手机搭载专属骁龙8至尊版移动平台,目前在京东渠道正处于活动售卖阶段,日常活动售价为8498元,用户可参与满5000元减400元的满减优惠,叠加10%起的专项补贴最高可减809.8元,下单1件即可享受到手低至7288.2元的价格,对比该机型原本8189.10的定价,入手成本更为友好,作为定位高端市场的旗舰机型,这款手机搭载了超拟人AI助理,具备多模态理解能力,能够跨应用执行操作链路,帮用户轻松完成各类复杂任务,覆盖即时简报、即圈即搜、智能拖放、绘图助手、音频橡皮擦、会议助手等多元AI功能,不管是日常休闲使用还是职场处理工作,都能借助智能功能大幅提升操作效率,在各类使用场景下都能得心应手,性能层面,它配备的骁龙8至尊版移动平台(for\nGalaxy)采用3nm工艺制程,CPU、GPU和NPU性能分别提升37%、30%和40%,不管是运行大型游戏、专业应用还是多任务快速切换,都能保持稳定流畅的操作体验,影像配置上,它后置2亿像素主摄、5000万像素长焦和超广角摄像头,支持3倍和5倍光学变焦,以及高达100倍的数码变焦,前置1200万像素自拍摄像头,能够满足用户多样化的拍摄需求,不管是日常随拍、远景捕捉还是人像自拍,都能输出清晰细腻的照片与视频画面,视觉体验上,它采用6.9英寸第二代动态AMOLED屏幕,支持1-120Hz自适应刷新率,峰值亮度达2600尼特,不管是室内刷看内容、观看视频,还是户外强光下查看屏幕信息,都能获得通透清晰的出色观感,系统层面搭载One\nUI\n7,带来实时窗、灵动动画等全新特性,支持高度自定义的布局和小组件,能够充分适配不同用户的使用习惯,其余配置方面,它内置5000mAh电池,支持无线电量分享,能够带来持久的续航表现,机身采用钛金属边框和Corning\nGorilla\nGlass\nV",
+      "date_published": "2026-11-04T07:20:12+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/1/021/584.htm",
+      "title": "三星 Galaxy S27 Ultra 手机机模曝光:横向矩阵相机单元,与苹果 iPhone 18 Pro 同框对比 - IT之家",
+      "snippet": "IT之家\n11\n月\n3\n日消息,科技媒体\nAndroid\nHeadline\n昨日(11\n月\n2\n日)发布博文,基于此前曝光的\nCAD\n渲染图制作\nGalaxy\nS27\nUltra\n机模,并对比谷歌\nP",
+      "summary": "IT之家\n11\n月\n3\n日消息,科技媒体\nAndroid\nHeadline\n昨日(11\n月\n2\n日)发布博文,基于此前曝光的\nCAD\n渲染图制作\nGalaxy\nS27\nUltra\n机模,并对比谷歌\nPixel\n11\nPro、苹果\niPhone\n18\nPro\n以及三星前代\nGalaxy\nS26\nUltra\n旗舰手机。外观方面,Galaxy\nS27\nUltra\n背面发生明显变化,相机改用横向矩阵模组设计,位置更加靠上,镜头部分可能会进一步凸起。报道认为,这种布局有望为磁吸充电宝等配件腾出空间,减少摄像头凸起对贴合的影响。尺寸方面,报道给出的数据为\n163.76×78.25×7.97\n毫米,与上代接近;底部仍保留\nS\nPen\n插槽。由于相机区域变化,多数\nGalaxy\nS26\nUltra\n手机壳预计无法沿用。影像配置同样存在悬念。报道援引传闻称,新机可能取消\n3\n倍长焦,保留\n2\n亿像素主摄、5,000\n万像素超广角及\n5,000\n万像素\n5\n倍长焦。该媒体预计,Galaxy\nS27\n系列将于\n2027\n年\n1\n月或\n2\n月亮相,具体配置与发布时间仍待三星公布。IT之家附上三星\nGalaxy\nS27\nUltra\n和\nGalaxy\nS26\nUltra\n手机的对比图如下:三星\nGalaxy\nS27\nUltra\n和苹果\niPhone\n18\nPro\n的对比:三星\nGalaxy\nS27\nUltra\n和谷歌\nPixel\n11\nPro\n的对比:",
+      "date_published": "2026-11-03T14:53:12+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.ifeng.com/c/8xkgQJofIMr",
+      "title": "三星Galaxy S27 Ultra手机机模曝光:横向矩阵相机单元_凤凰网",
+      "snippet": "IT之家\n11\n月\n3\n日消息,科技媒体\nAndroid\nHeadline\n昨日(11\n月\n2\n日)发布博文,基于此前曝光的\nCAD\n渲染图制作\nGalaxy\nS27\nUltra\n机模,并对比谷歌\nP",
+      "summary": "IT之家\n11\n月\n3\n日消息,科技媒体\nAndroid\nHeadline\n昨日(11\n月\n2\n日)发布博文,基于此前曝光的\nCAD\n渲染图制作\nGalaxy\nS27\nUltra\n机模,并对比谷歌\nPixel\n11\nPro、苹果\niPhone\n18\nPro\n以及三星前代\nGalaxy\nS26\nUltra\n旗舰手机。外观方面,Galaxy\nS27\nUltra\n背面发生明显变化,相机改用横向矩阵模组设计,位置更加靠上,镜头部分可能会进一步凸起。报道认为,这种布局有望为磁吸充电宝等配件腾出空间,减少摄像头凸起对贴合的影响。尺寸方面,报道给出的数据为\n163.76×78.25×7.97\n毫米,与上代接近;底部仍保留\nS\nPen\n插槽。由于相机区域变化,多数\nGalaxy\nS26\nUltra\n手机壳预计无法沿用。影像配置同样存在悬念。报道援引传闻称,新机可能取消\n3\n倍长焦,保留\n2\n亿像素主摄、5,000\n万像素超广角及\n5,000\n万像素\n5\n倍长焦。该媒体预计,Galaxy\nS27\n系列将于\n2027\n年\n1\n月或\n2\n月亮相,具体配置与发布时间仍待三星公布。IT之家附上三星\nGalaxy\nS27\nUltra\n和\nGalaxy\nS26\nUltra\n手机的对比图如下:三星\nGalaxy\nS27\nUltra\n和苹果\niPhone\n18\nPro\n的对比:三星\nGalaxy\nS27\nUltra\n和谷歌\nPixel\n11\nPro\n的对比:",
+      "date_published": "2026-11-03T14:57:58+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 13,
+      "url": "https://detail.zol.com.cn/2159/2158597/pic.shtml",
+      "title": "【三星Galaxy S26 Ultra 12GB/512GB图片】Samsung Galaxy S26 Ultra 12GB/512GB高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "三星Galaxy\nS26\nUltra(12GB/512GB)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "summary": "三星Galaxy\nS26\nUltra(12GB/512GB)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "date_published": "2026-11-18T13:49:06+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 14,
+      "url": "https://news.yesky.com/hotnews/472/383972.shtml",
+      "title": "大屏时代的新解法 三星Galaxy手机以直板与折叠双形态重塑移动视界_天极网",
+      "snippet": "【天极网IT新闻频道】智能手机的屏幕尺寸,在过去几年里经历了一轮持续扩张,从6.1英寸到6.7英寸,再到如今逼近7英寸的超大屏旗舰,用户对“看得更多、看得更沉浸”的追求从未停歇。但当直板手机的屏占比逼",
+      "summary": "【天极网IT新闻频道】智能手机的屏幕尺寸,在过去几年里经历了一轮持续扩张,从6.1英寸到6.7英寸,再到如今逼近7英寸的超大屏旗舰,用户对“看得更多、看得更沉浸”的追求从未停歇。但当直板手机的屏占比逼近物理极限,机身也随之更宽,单手握持与便携性开始成为妥协代价。作为移动智能手机行业的创新引领者,三星Galaxy手机在直板与折叠屏两大赛道持续发力,凭借自身在屏幕显示领域的深厚功底,为大屏手机带来更加舒适和沉浸的使用体验。\n三星Galaxy\nS26\nUltra:直板旗舰的屏幕进阶\n对于偏好直板形态的用户而言,三星Galaxy\nS26\nUltra在屏幕尺寸与握持手感之间实现了难得的平衡。该机搭载6.9英寸第二代动态AMOLED显示屏,支持1-120Hz自适应刷新率与2600尼特峰值亮度。更大的屏幕意味着更开阔的视野,无论是查看复杂数据报表、浏览高清影像,还是在游戏中捕捉更宽广的场景,Galaxy\nS26\nUltra都能提供远超常规直板机的视觉信息量。升级的屏幕画质增强技术(mDNIe)与屏幕超分辨率算法(ProScaler)的协同工作,还让色彩层次与画面细节更贴近原始创作意图,带来接近原生高清的观看体验。\n更具创新性的是,三星Galaxy\nS26\nUltra还搭载了行业首创的硬件级防窥显示屏。大屏带来的信息暴露风险,在通勤地铁、咖啡馆、机场候机厅等公共场景中尤为突出。与需要额外贴膜的防窥方案不同,三星直接从显示面板底层入手,通过精密控制像素的发光方式,在保证正面观看清晰明亮的同时,大幅降低侧面视角的可见度。用户可以在快捷面板一键开启,也可按需对特定应用、通知弹窗或密码输入场景单独设置防窥效果。大屏不必以牺牲隐私为代价,这是Galaxy\nS26\nUltra对直板大屏体验的一项重大完善。\n三星Galaxy\nZ\nFold8\nUltra:折叠形态的大屏进化\n如果说直板大屏的极限是物理尺",
+      "date_published": "2026-11-13T15:26:04+08:00",
+      "site_name": "天极网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://tech.ifeng.com/c/8xFhUefTBVQ",
+      "title": "消息称三星Galaxy S27 Ultra手机屏幕边框略微收窄,约1.28mm_凤凰网",
+      "snippet": "IT之家 10 月 15 日消息,X 平台博主 Ice Universe 今日发文称,三星 Galaxy S27 Ultra 手机的屏幕边框约为 1.28mm,后摄模组厚度约 4.69mm。作为对比,Galaxy S26 Ultra 的屏幕边框宽度约为 1.68mm。而国产品牌的旗舰手机已经开始突破 1mm 门槛,例如小米 18 Pro Max 和 OPPO Find X10 Pro Max 分别宣称采用 0.99 mm 和 1mm 的屏幕边框。因此,我们可以更多关注 Galaxy S27 Ultra 是否会采用全新 AMOLED 面板。IT之家注意到,另一名消息人士 OnLeaks 曾给出 Galaxy S27 Ultra 的 CAD 模型,显示该机厚度为 7.97mm,摄像头凸起厚度为 4.56mm,整体厚度达到 12.53mm。",
+      "summary": null,
+      "date": "2026-10-15",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.ithome.com/1/013/674.htm",
+      "title": "消息称三星 Galaxy S27 Ultra 手机屏幕边框略微收窄,约 1.28mm - IT之家",
+      "snippet": "IT之家 10 月 15 日消息,X 平台博主 Ice Universe 今日发文称,三星 Galaxy S27 Ultra 手机的屏幕边框约为 1.28mm,后摄模组厚度约 4.69mm。作为对比,Galaxy S26 Ultra 的屏幕边框宽度约为 1.68mm。而国产品牌的旗舰手机已经开始突破 1mm 门槛,例如小米 18 Pro Max 和 OPPO Find X10 Pro Max 分别宣称采用 0.99 mm 和 1mm 的屏幕边框。因此,我们可以更多关注 Galaxy S27 Ultra 是否会采用全新 AMOLED 面板。IT之家注意到,另一名消息人士 OnLeaks 曾给出 Galaxy S27 Ultra 的 CAD 模型,显示该机厚度为 7.97mm,摄像头凸起厚度为 4.56mm,整体厚度达到 12.53mm。",
+      "summary": null,
+      "date": "2026-10-15",
+      "site": "ithome.com"
+    },
+    {
+      "index": 3,
+      "url": "https://t.cj.sina.com.cn/articles/view/7879996823/1d5af359706801spgs?finpagefr=p_103",
+      "title": "三星S26 Ultra的机身尺寸是多少?__财经头条__新浪财经",
+      "snippet": "三星Galaxy S26 Ultra的机身尺寸为163.6×78.1×7.9mm,重量214克,是2026年超大杯旗舰中最轻薄的机型之一。一、核心尺寸与重量数据三围尺寸:长163.6mm、宽78.1mm、厚7.9mm,相比前代S25 Ultra(8.2mm厚、219克重)进一步减薄减重屏幕规格:配备6.9英寸第二代动态AMOLED屏幕,分辨率为3120×1440(QHD+),支持1-120Hz自适应刷新率重量表现:214克整机重量,比iPhone 17 Pro Max轻约17克、薄0.85mm,在同期超大杯旗舰中属于最轻量级二、轻薄化的设计突破材质升级:边框采用升级版增强型装甲铝材质,屏幕盖板为Corning® Gorilla® Armor 2,背板为Corning® Gorilla® Glass Victus® 2手感优化:更圆润的边角设计彻底解决了以往Ultra系列“硌手”的问题,长时间握持刷视频、打游戏不易疲劳防护能力:支持IP68级防尘防水,可在1.5米水深浸泡30分钟三、尺寸带来的使用体验单手操作:78.1mm的宽度在单手操控时拇指难以覆盖整个屏幕,建议双手操作或使用辅助配件便携考量:7.9mm厚度配合214克重量,放入裤兜会有明显存在感,但相比同级别国产旗舰普遍230克以上更为轻盈横屏体验:6.9英寸大屏配合120Hz刷新率,横屏游戏和影音体验极佳,几乎无边框设计带来高",
+      "summary": null,
+      "date": "2026-09-22",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.toutiao.com/article/7671563726494974487/",
+      "title": "三星Galaxy S25 Ultra三个月体验 - 今日头条",
+      "snippet": "【续航】还凑合,对于安卓还这么小的电池来说挺强,约等于16pro【影像】还不错,但是通病超广角抽搐,三星现在售后点那么少,很容易触发寄修模式,那还说啥了,坑【屏幕】比26u强,很不错【外观质感】钛金属其实我觉得质感很一般,除了air的抛光钛金属,但确实抗摔【性能】不卡【性价比】图腾的展示机准新5288其实挺有性价比,保两年碎屏险还有一年7折换新,不错的【总评】性价比高于26u,但习惯性换机还是换了26u#数码科技#​#手机体验#​",
+      "summary": null,
+      "date": "2026-08-08",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 5,
+      "url": "https://news.qq.com/rain/a/20261015A0DYKQ00",
+      "title": "曝三星Galaxy S27 Ultra边框收窄_腾讯新闻",
+      "snippet": "IT时代网10月15日报道,消息称三星Galaxy S27 Ultra的屏幕边框将进一步收窄,但相机模组凸起会相应变厚。该变化意味着三星在机身内部空间分配上继续向屏幕显示面积倾斜。此前该机的相机布局方案已有曝光,相机区域体积增大的说法与之形成对应。 该图片疑似使用了AI生成技术,请谨慎甄别编辑:陈帅",
+      "summary": null,
+      "date": "2026-10-15",
+      "site": "qq.com"
+    },
+    {
+      "index": 6,
+      "url": "https://m.163.com/dy/article/L9CC1I920511B8LM.html",
+      "title": "消息称三星Galaxy S27 Ultra手机边框1.21mm、相机凸起4.64mm|galaxy s|mm|ultra|三星gala|手机边框|热门机型|相机_手机网易网",
+      "snippet": "IT之家 10 月 16 日消息,数码博主 @i冰宇宙 昨日(10 月 15 日)在 X 平台发布推文,爆料称三星 Galaxy S27 Ultra 旗舰手机会收窄屏幕边框,不过摄像头凸起更厚。消息源在推文中表示:“Galaxy S27 Ultra 边框 1.28mm,相机凸起 4.69mm”。 打开网易新闻 查看精彩图片 IT之家查询公开资料,三星 Galaxy S26 Ultra 的机身厚度为 7.9 毫米;含相机凸起后的总厚度约为 12.33 毫米,因此相机凸起高度约为 4.4 毫米。在边框厚度方面,科技媒体 notebookcheck 原文称,相比 Galaxy S26 Ultra 手机(1.68mm),S27 Ultra 的边框收窄了 0.4mm。这里数据存疑,网络上部分信息显示 Galaxy S26 Ultra 手机边框为 1.15mm。在机身厚度方面,网友 @alfawien 指出,@i冰宇宙 的爆料数据和此前 @OnLeaks 爆料信息存在差别。后者曾提到手机厚度为 12.53 毫米(含摄像头凸起部分),减去 7.97 毫米后,摄像头凸起部分的厚度应该是 4.56 毫米。 打开网易新闻 查看精彩图片 不过随后 @OnLeaks 官方回应,表示准确来说,摄像头凸起部分的厚度为 4.64 毫米。根据目前最新数据,三星 Galaxy S27 Ultra 机身厚度为 7.9",
+      "summary": null,
+      "date": "2026-10-16",
+      "site": "163.com"
+    },
+    {
+      "index": 7,
+      "url": "https://mobile.zol.com.cn/1269/12697518.html",
+      "title": "三星Galaxy S25 Ultra 限时优惠低至5925元_三星 Galaxy S25 Ultra_手机市场-中关村在线",
+      "snippet": "目前京东平台上钛辉银配色、12GB+256GB版本的三星Galaxy S25 Ultra正处于优惠周期,这款产品日常参考价为6580.07元,当前页面标注活动售价6799元,用户参与满100元打9.5折优惠活动,叠加焕新补贴、Plus专享立减权益,通过微信小程序下单1件的话,最终实付低至5925.06元。作为定位高端的旗舰机型,三星Galaxy S25 Ultra搭载了超拟人AI助理,具备多模态理解能力,能够跨应用执行任务链路,轻松帮用户完成复杂操作,内置的即时简报、即圈即搜、智能拖放、绘图助手、音频橡皮擦、会议助手等AI功能,能全方位为用户提供便捷的智能体验,不管是工作场景的待办梳理、会议记录,还是日常休闲的信息检索、素材处理,都能帮用户提升效率,做到得心应手;性能层面,该机配备了专为Galaxy定制的骁龙8至尊版移动平台,采用3nm工艺制程,CPU、GPU和NPU性能分别实现37%、30%和40%的提升,能全程保障流畅无卡顿的操作体验;影像配置上,它搭载后置2亿像素主摄、5000万像素长焦和超广角摄像头,支持3倍和5倍光学变焦,以及最高100倍的数码变焦,搭配前置1200万像素自拍摄像头,能充分满足用户多样化的拍摄需求,不管是日常随手记录生活瞬间,还是远距离拍摄远景题材,都能获得清晰细腻的照片与视频画面;屏幕方面,该机采用6.9英寸第二代动态AMOLED屏幕,支持1-120Hz",
+      "summary": null,
+      "date": "2026-11-07",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://m.163.com/dy/article/L54NA7KR0511B8LM.html",
+      "title": "消息称三星Galaxy S27 Ultra手机尺寸与前代几乎完全相同|galaxy s|ultra|三星gal|手机|摄像头|长焦镜头|闪光灯_手机网易网",
+      "snippet": "IT之家 8 月 24 日消息,博主 @i冰宇宙 今日透露,三星 Galaxy S27 Ultra 的尺寸和显示屏尺寸将与 Galaxy S26 Ultra 几乎完全相同。博主称新机的 S Pen 将继续位于左侧,扬声器也将保留在左侧。除了重新设计的摄像头布局外,这两款手机的外观几乎一模一样,仅有一些细微的差异。 打开网易新闻 查看精彩图片 作为参考,三星 Galaxy S26 Ultra 手机搭载 6.9 英寸 AMOLED 屏幕,尺寸为 163.6 x 78.1 x 7.9mm。IT之家注意到,根据博主昨日发布的摄像头布局对应图,Galaxy S27 Ultra 的主摄和超广角摄像头采用纵向排列,5 倍长焦镜头与激光对焦模块、闪光灯一起被放置在胶囊形区域内,过去的 3 倍长焦镜头则可能被取消。 打开网易新闻 查看精彩图片 对于此前三星 Galaxy S27 Ultra 手机可能存在两个尺寸版本的爆料,博主表示不存在一大一小的 S27 Ultra。两款一个是 S27 Ultra,一个是 S27 Pro,均采用新的摄像头设计,而 S27 和 S27 Plus 依然保留 S26 系列的设计。 打开网易新闻 查看精彩图片",
+      "summary": null,
+      "date": "2026-08-24",
+      "site": "163.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7659221347507143214/",
+      "title": "三星Galaxy S26 Ultra和S25 Ultra差距大吗?配置解析,看完不买错 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://mobile.zol.com.cn/1268/12688357.html",
+      "title": "三星Galaxy S25 Ultra 限时特惠到手仅7288元_三星 Galaxy S25 Ultra_手机市场-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/1/021/584.htm",
+      "title": "三星 Galaxy S27 Ultra 手机机模曝光:横向矩阵相机单元,与苹果 iPhone 18 Pro 同框对比 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.ifeng.com/c/8xkgQJofIMr",
+      "title": "三星Galaxy S27 Ultra手机机模曝光:横向矩阵相机单元_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://detail.zol.com.cn/2159/2158597/pic.shtml",
+      "title": "【三星Galaxy S26 Ultra 12GB/512GB图片】Samsung Galaxy S26 Ultra 12GB/512GB高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://news.yesky.com/hotnews/472/383972.shtml",
+      "title": "大屏时代的新解法 三星Galaxy手机以直板与折叠双形态重塑移动视界_天极网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "779d9d616796b5b41cd59ef91fdc0e126ae94b5c377eb0f9b375c9a08a93e85a",
+    "candidates": "e4f0105a6d9196fdaa9f282a9fcc349cb259fbfa44f8837866a23e12955ffb8b",
+    "file": "6db8bb07352359ef1d70d31bacc9dcfe371d46c826b691f74b67505b84960e7f"
+  }
+}

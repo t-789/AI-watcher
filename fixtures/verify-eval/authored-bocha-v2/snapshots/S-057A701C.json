@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-057A701C",
+  "query_id": "b5-holdout/FAM-B5H-DOTNET11-STS/q1",
+  "provider": "bocha",
+  "query": ".NET 11 STS release November 2026 supported for two years until November 2028",
+  "clean_query": ".NET 11 STS release November 2026 supported for two years until November 2028",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:44Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
+      "title": "Announcing .NET 11 - .NET Blog",
+      "snippet": "Today,\nwe’re\nexcited\nto\nannounce\nthe\nrelease\nof\n.NET\n11!\nThis\nyear’s\nrelease\nmakes\nbuilding\nmodern\na",
+      "summary": "Today,\nwe’re\nexcited\nto\nannounce\nthe\nrelease\nof\n.NET\n11!\nThis\nyear’s\nrelease\nmakes\nbuilding\nmodern\napplications\nfaster,\nmore\nproductive,\nand\nhas\nimprovements\nacross\nC#\n15,\nASP.NET\nCore,\n.NET\nMAUI,\nand\nWindows\ndevelopment.\nWith\nhundreds\nof\nruntime\noptimizations,\nmore\nresponsive\nSDK\ntooling,\nand\nless\noverhead\nin\neveryday\ncommands,\nyou\ncan\nspend\nless\ntime\nwaiting\nand\nmore\ntime\ncreating.\nBuild\nricher\nweb\nand\ncross-platform\napplications,\ntake\nadvantage\nof\nnew\nC#\nlanguage\nfeatures,\nand\nexplore\nAI-powered\ndevelopment\nwith\nimproved\ntools\nand\nagentic\ncapabilities.\n.NET\n11\nsupport\n.NET\n11\nis\na\nStandard\nTerm\nSupport\n(STS)\nrelease\nwith\ntwo\nyears\nof\nsupport\nunder\nthe\n.NET\nsupport\npolicy.\nSTS\nand\nLong\nTerm\nSupport\n(LTS)\nreleases\nhave\nthe\nsame\nquality\nand\nservicing\npolicies;\nthe\ndifference\nis\nthe\nlength",
+      "date_published": "2026-11-11T00:11:00+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.cnblogs.com/shanyou/p/23623908",
+      "title": ".NET 11 发布了,聊聊这版值得关注的变化 - 张善友 - 博客园",
+      "snippet": ".NET\n11\n正式版已经放出。这版是\nSTS(标准期限支持)版本,官方支持两年。需要长周期支持的团队继续用\n.NET\n10\nLTS\n就行,两者质量策略一样,只是支持时长不同。\n.NET\n11\n正式版",
+      "summary": ".NET\n11\n正式版已经放出。这版是\nSTS(标准期限支持)版本,官方支持两年。需要长周期支持的团队继续用\n.NET\n10\nLTS\n就行,两者质量策略一样,只是支持时长不同。\n.NET\n11\n正式版已经放出。这版是\nSTS(标准期限支持)版本,官方支持两年。需要长周期支持的团队继续用\n.NET\n10\nLTS\n就行,两者质量策略一样,只是支持时长不同。\n顺带提醒一句:.NET\n8\n和\n.NET\n9\n在\n2026\n年\n11\n月\n10\n日已经停止支持,还在跑这两个版本的项目该安排升级了。\n先放一张这版的整体结构图,后面按层展开说:\nC#\n15:联合类型是最大亮点\nC#\n15\n随\n.NET\n11\n成为默认语言版本。最重要的新东西是\nunion\ntypes——一个值可以是若干种已声明类型之一,switch\n表达式会检查你是否处理了所有情况:\nProductLookup\nresult\n=\nnew\nProduct(42,\n\"Mechanical\nkeyboard\");\nstring\nmessage\n=\nresult\nswitch\n{\nProduct\nproduct\n=>\n$\"Found\n{product.Name}\",\nProductNotFound\nmissing\n=>\n$\"No\nproduct\nwith\nID\n{missing.Id}\",\n};\npublic\nsealed\nrecord\nProduct(int\nId,\nstring\nName);\npublic\nsealed\nrecord\nProductNotFound(int\nId);\npublic\nunion\nProductLookup(Product,\nProductNotFound);\n以前想表达\"要么查到了,要么没查到\",返回值只能塞\nobject\n或者硬凑一个公共基类,现在类型签名自己就说明白了。\n配合的还有\nclose",
+      "date_published": "2026-11-11T09:09:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 3,
+      "url": "https://devblogs.microsoft.com/visualstudio/announcing-visual-studio-2026-ltsc-1811/",
+      "title": "Announcing Visual Studio 2026 LTSC 18.11 - Visual Studio Blog",
+      "snippet": "Today,\nwe\nare\nannouncing\nVisual\nStudio\n2026\nLong-Term\nServicing\nChannel\n(LTSC)\n18.11\nalongside\nVisua",
+      "summary": "Today,\nwe\nare\nannouncing\nVisual\nStudio\n2026\nLong-Term\nServicing\nChannel\n(LTSC)\n18.11\nalongside\nVisual\nStudio\n2026\n18.12\non\nthe\nStable\nchannel.\nLTSC\n18.11\nwill\nreceive\ntwo\nyears\nof\nsupport,\nthrough\nNovember\n14,\n2028,\nrather\nthan\nthe\none\nyear\nof\nLTSC\nsupport\nwe\npreviously\nannounced.\nIf\nyou\nare\nusing\nVisual\nStudio\n2022\nfor\nits\nLTSC\nbenefits\nthis\nis\na\ngreat\ntime\nto\nconsider\nmigrating\nto\nthe\nnew\nVisual\nStudio\n2026\nLTSC\n18.11\nto\nget\nthe\nlatest\nVisual\nStudio\nhas\nto\noffer.\nVisual\nStudio\n2026\nLTSC\n18.11\nis\nnot\na\nnew\nproduct\n–\nit\nis\na\nnew\nsupport\nand\nservicing\nchannel\nfor\nVisual\nStudio\n2026\nso\nit\nincludes\nthe\nfull\nfeature\nset,\ncapabilities,\nand\nfixes\nas\nVisual\nStudio\n2026\n18.0\nthrough\n18.10.\nIf\nyou\nhave\nstayed\non\nVisual\nStudio\n2022\nwhile\nwaiting\nfor\na\nVisual\nStudio\n2026\nLTSC\nrelease\nwith\nLTS\ntoolse",
+      "date_published": "2026-11-11T02:06:36+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3403809.html",
+      "title": ".NET 11正式发布,带来C# 15与开发工具链更新-IT新闻-PHP中文网",
+      "snippet": "微软于2026年11月10日正式发布.net\n11,官方下载页提供sdk\n11.0.100和运行时11.0.0。此次更新涵盖c#\n15、asp.net\ncore、.net\nmaui及命令行工具链,.n",
+      "summary": "微软于2026年11月10日正式发布.net\n11,官方下载页提供sdk\n11.0.100和运行时11.0.0。此次更新涵盖c#\n15、asp.net\ncore、.net\nmaui及命令行工具链,.net\n11采用两年支持周期的sts策略。\n微软.NET\n11正式发布公告\n语言和工具链同步更新\nC#\n15加入联合类型与closed继承层级,让代码能够明确表达有限的返回类型或状态。工具链引入Native\nAOT命令行宿主和可保持预热的MSBuild服务,重点减少日常开发命令的启动与构建开销。\nC#\n\"避开\nC#\n常见错误——空陷阱、异步陷阱、LINQ\n陷阱及资源泄漏。\"\n下载\n官方下载页列出的.NET\n11\nSDK与运行时\n升级前区分SDK与运行时\nSDK用于开发并包含运行应用所需的组件;只运行现有程序的设备可按应用类型选择对应运行时。官方下载页列出的Visual\nStudio配套版本为Visual\nStudio\n2026\n18.12。.NET\n10仍是受支持的LTS选择,现有项目应结合支持周期和依赖兼容性安排迁移。",
+      "date_published": "2026-11-11T10:44:09+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7694123609883295787",
+      "title": "从 .NET 6 到 .NET 11,一次看懂 Windows Forms 的现代化之路 C# WinForms 更 - 掘金",
+      "snippet": "\nC#\nWinForms\n更新全景(2022\n–\n2026)\n从\n.NET\n6\n到\n.NET\n11,一次看懂\nWindows\nForms\n的现代化之路\n\n本文整理\n2022\n–\n2026\n年(.N",
+      "summary": "\nC#\nWinForms\n更新全景(2022\n–\n2026)\n从\n.NET\n6\n到\n.NET\n11,一次看懂\nWindows\nForms\n的现代化之路\n\n本文整理\n2022\n–\n2026\n年(.NET\n6\n→\n.NET\n11)Windows\nForms\n的主要更新,\n所有内容均来自\nMicrosoft\nLearn\n官方文档与\n.NET\n官方博客。\n\n一、版本时间线总览\nWinForms\n随\n.NET\n每年一个大版本迭代。2022\n–\n2026\n恰好覆盖\n4\n个\nLTS\n+\n2\n个\nSTS\n版本:\n版本发布时间支持类型WinForms\n关键词.NET\n62021.11\nLTS新模板\n·\nApplicationConfiguration.Initialize()\n·\n默认字体可配.NET\n72022.11\nSTS高\nDPI\n嵌套控件缩放\n·\n无障碍增强\n·\n数据绑定预览.NET\n82023.11\nLTS新数据绑定引擎\n·\nButton\nCommand\n·\nDPI\n无感知设计器.NET\n92024.11\nSTS异步窗体\n·\n移除\nBinaryFormatter\n·\n实验性深色模式.NET\n102025.11\nLTS深色模式转正\n·\n异步窗体转正\n·\n剪贴板重构\n·\n防截屏.NET\n112026.11\nLTS现代视觉样式\n·\n响应系统设置\n·\n切换开关\n·\nKiosk\n模式\n\nLTS\n=\n长期支持(3\n年)|STS\n=\n标准期限支持(18\n个月)\n\n二、.NET\n6(2021.11\n起,2022\n年的\nLTS\n基线)\n.NET\n6\n是\n.NET\nCore\n时代\nWinForms\n走向成熟的标志。虽然发布于\n2021\n年\n11\n月,但整个\n2022\n年它都是\nLTS\n主力版本,也是后续所有改进的起点。\n⭐\n核心更新\n特性说明里\n全新项目模",
+      "date_published": "2026-10-08T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 6,
+      "url": "https://www.php.cn/faq/3411838.html",
+      "title": "Visual Studio 2026新增LTSC 18.11通道,支持延长至2028年11月-IT新闻-PHP中文网",
+      "snippet": "微软11月10日宣布visual\nstudio\n2026\nltsc\n18.11,与stable通道18.12一同推出。ltsc\n18.11获得两年支持,截止日期为2028年11月14日,长于此前公布的",
+      "summary": "微软11月10日宣布visual\nstudio\n2026\nltsc\n18.11,与stable通道18.12一同推出。ltsc\n18.11获得两年支持,截止日期为2028年11月14日,长于此前公布的一年ltsc支持期;它是visual\nstudio\n2026的新增维护通道。\n微软公告中的LTSC\n18.11发布与支持期限\n面向需要固定版本的环境\nLTSC\n18.11包含Visual\nStudio\n2026从18.0至18.10的能力与修复,提供.NET\n10\nLTS以及MSVC\n14.50、14.52等长期支持工具集。工具集仍遵循各自的生命周期,不能把IDE的支持期限代替所有工作负载的维护规则。\n微软解释,企业客户认为一年LTSC支持不足以完成验证和部署,因此将此次LTSC支持延长。仍在Visual\nStudio\n2022上等待新LTSC的组织,可以据此安排兼容验证。\n微软说明LTSC维护范围及现有授权码适用情况\n稳定通道继续获得每月功能更新\nStable通道继续每月获得功能与质量更新,也是微软推荐的大多数用户默认选项。LTSC则主要接受安全和其他关键修复,不计划像Stable那样持续增加普通功能;选择LTSC仍须安装其维护更新才能保持支持。\n现有Visual\nStudio\n2026的Enterprise、Professional和Build\nTools授权码适用于两个通道,无需因改用LTSC另买一套2026授权码。公告没有给出下一代年度大版本的确定安排。",
+      "date_published": "2026-11-12T17:17:49+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7658085653293236278",
+      "title": ".NET 8 与 .NET 9 支持终止倒计时:开发者需要了解什么一、官方公告译文 原文标题:End of suppor - 掘金",
+      "snippet": "本文基于\nMicrosoft\n官方博客及\n.NET\n团队公告整理翻译,及个人见解。\n一、官方公告译文\n原文标题:End\nof\nsupport\nlooms\nfor\n.NET\n8\nand\n.NET\n9\n发",
+      "summary": "本文基于\nMicrosoft\n官方博客及\n.NET\n团队公告整理翻译,及个人见解。\n一、官方公告译文\n原文标题:End\nof\nsupport\nlooms\nfor\n.NET\n8\nand\n.NET\n9\n发布日期:2026\n年\n7\n月\n1\n日\n来源:Microsoft\n.NET\nBlog\n/\nDevBlogs\n大家好,我是码农刚子,一个.NET开发程序员。微软近日宣布,\n.NET\n8\n和\n.NET\n9\n将于\n2026\n年\n11\n月\n10\n日同时终止支持。这意味着在该日期之后,微软将不再为这两个版本提供服务更新、安全补丁或技术支持。\n值得注意的是,\n.NET\n8\n是一个长期支持(LTS)版本,于\n2023\n年\n11\n月发布,本应享有三年的支持周期;而\n.NET\n9\n是一个标准支持(STS)版本,支持周期约为两年。然而,由于\n.NET\n团队对支持策略的调整,两个版本将在同一天迎来“生命终结”\n。\n.NET\n团队在解释这一调整时表示:“我们知道一些客户出于对更长支持周期的考虑,选择停留在\nLTS\n版本上。”这次调整使得\nLTS\n和\nSTS\n版本的支持结束日期对齐,旨在简化版本管理的复杂度。\n支持终止后,现有应用程序仍可继续运行,但将永久暴露于此后发现的任何安全漏洞之中。微软也将在未来的服务更新中将\n.NET\n8\n和\n.NET\n9\n组件标记为“不受支持”。\n作为替代方案,微软建议开发者升级到\n.NET\n10——这是目前最新的\nLTS\n版本,支持周期将持续至\n2028\n年\n11\n月。\n二、我的见解与感受\n1.\nLTS\n与\nSTS\n的界限正在模糊\n这次调整最值得玩味的地方在于:一个本应享有三年支持的\nLTS\n版本(.NET\n8)和一个仅有两年支持的\nSTS\n版本(.NET\n9),在同一天被“宣判死刑”\n。这实际上打破了微软自己建立的支持周期承诺。\n从积极的一面看,这种对齐简化了企业的版本规",
+      "date_published": "2026-07-03T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7680442530467217939/",
+      "title": "Debian Linux 11结束LTS五年官方支持,付费可延保至2031年 - 今日头条",
+      "snippet": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n",
+      "summary": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n5\n年的官方生命周期支持。自\n9\n月起,Debian\n11\n将不再获得新的安全更新。Debian\n稳定版通常采用\n3\n年常规支持\n+\n2\n年长期支持的维护模式。Debian\n11\n发布前三年由安全团队和发布团队负责维护,2024\n年\n8\n月\n15\n日起交由\nLTS\n团队维护,后者继续为各架构提供安全更新至\n2026\n年\n8\n月\n31\n日。需要说明的是,即便在\nLTS\n阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS\n即\nLong-Term\nSupport,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian\n团队已接手扩展长期支持(ELTS),计划于\n2026\n年\n9\n月\n1\n日至\n2031\n年\n6\n月\n30\n日继续提供安全维护。但该服务为商业性质,并非\nDebian\n官方项目,覆盖范围由付费客户需求决定。Debian\n12\n的免费安全支持将持续至\n2028\n年\n6\n月\n30\n日,Debian\n13\n则至\n2030\n年。对于普通用户,升级至\nDebian\n12\n或\nDebian\n13\n是更稳妥的选择。",
+      "date_published": "2026-09-01T13:59:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 9,
+      "url": "https://news.qq.com/rain/a/20260901A06ZT700",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年_腾讯新闻",
+      "snippet": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n",
+      "summary": "IT之家\n9\n月\n1\n日消息,Debian\n项目组宣布,Debian\nLinux\n11\n于\n2026\n年\n8\n月\n31\n日正式结束长期支持(LTS),完成自\n2021\n年\n8\n月\n14\n日发布以来约\n5\n年的官方生命周期支持。自\n9\n月起,Debian\n11\n将不再获得新的安全更新。Debian\n稳定版通常采用\n3\n年常规支持\n+\n2\n年长期支持的维护模式。Debian\n11\n发布后的前三年由安全团队和发布团队负责维护,2024\n年\n8\n月\n15\n日起交由\nLTS\n团队维护,后者继续为各架构提供安全更新至\n2026\n年\n8\n月\n31\n日。需要说明的是,即便在\nLTS\n阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS\n即\nLong-Term\nSupport,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian\n团队已接手扩展长期支持(ELTS),计划于\n2026\n年\n9\n月\n1\n日至\n2031\n年\n6\n月\n30\n日继续提供安全维护。但该服务为商业性质,并非\nDebian\n官方项目,覆盖范围由付费客户需求决定。Debian\n12\n的免费安全支持将持续至\n2028\n年\n6\n月\n30\n日,Debian\n13\n则至\n2030\n年。对于普通用户,升级至\nDebian\n12\n或\nDebian\n13\n是更稳妥的选择。",
+      "date_published": "2026-09-01T14:05:19+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 10,
+      "url": "https://www.leavescn.com/Articles/Content/3886",
+      "title": ".NET 10 LTS正式发布:AI原生时代开启,.NET开发者迎来十年级机遇",
+      "snippet": ".NET\n10\nLTS正式发布,三年长期支持为企业保驾护航\n2025年11月,微软正式发布\n.NET\n10\nLTS,这是继.NET\n8之后的又一长期支持版本。按照官方生命周期策略,.NET\n10\n将获",
+      "summary": ".NET\n10\nLTS正式发布,三年长期支持为企业保驾护航\n2025年11月,微软正式发布\n.NET\n10\nLTS,这是继.NET\n8之后的又一长期支持版本。按照官方生命周期策略,.NET\n10\n将获得\n3年支持,持续到2028年11月,期间会持续提供安全更新与性能优化,非常适合企业级生产环境部署。长期支持版本(LTS)的意义在于稳定与可持续升级。对于大型企业系统、金融平台以及高并发互联网应用来说,稳定的框架版本意味着更低的运维成本和更可控的技术演进路径。\n.NET\n10不仅延续了.NET一贯的跨平台优势,还进一步加强了在\nWindows、Linux、macOS以及容器环境中的运行性能,使其成为现代云原生应用的重要基础设施之一。\nAI原生能力加入,开发模式进入AI协作时代\n.NET\n10最引人关注的变化之一,是微软将\nAI能力深度融入开发工具链与运行时生态。在新的开发体验中,AI不仅仅是辅助工具,而是成为开发流程的一部分。例如:\nAI性能分析器可自动分析CPU和内存使用情况\nAI调试助手可定位性能瓶颈与潜在Bug\nAI优化建议可自动生成性能测试代码\nCopilot能够理解上下文并优化代码结构\n这些能力意味着开发者可以更快定位问题、优化性能,并减少大量重复性的调试工作。AI甚至能够直接分析应用运行行为并给出优化建议,大幅提升开发效率。在微服务、高并发API、云原生应用等复杂系统中,这种AI辅助开发模式将成为新的标准。\n性能全面升级:史上最快的.NET版本\n微软在.NET\n10中对运行时进行了大量底层优化,使其成为\n迄今为止性能最强的.NET版本。主要性能升级包括:\nSIMD硬件加速能力增强\n循环优化与栈分配改进\n垃圾回收(GC)效率提升\nNativeAOT编译进一步优化\n这些优化能够显著提升高负载应用的吞吐能力,同时减少内存占用。特别是在\nAI推理、数据计算、图像处理等场景",
+      "date_published": "2026-03-17T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/1/026/091.htm",
+      "title": "支持到 2028 年:微软 Visual Studio 2026 长期服务 18.11 版上线 - IT之家",
+      "snippet": "IT之家\n11\n月\n12\n日消息,微软昨日(11\n月\n11\n日)面向仍在使用\nVisual\nStudio\n2022\nLTSC\n的组织和开发人员,推出\nVisual\nStudio\n2026\nLTSC\n1",
+      "summary": "IT之家\n11\n月\n12\n日消息,微软昨日(11\n月\n11\n日)面向仍在使用\nVisual\nStudio\n2022\nLTSC\n的组织和开发人员,推出\nVisual\nStudio\n2026\nLTSC\n18.11,为这款编程开发工具新增长期服务渠道。IT之家附上相关截图如下:Visual\nStudio\n是微软推出的软件开发工具,凭借着丰富的功能集,成为不少开发者的首选集成开发环境\n(IDE)。开发者能在同一个环境里,完成从写代码、运行程序,到查找错误、测试和发布应用的完整流程。这里主要注意的是,Visual\nStudio\n是功能齐全的“一体化开发工作台”,Visual\nStudio\nCode(简称\nVS\nCode)是轻量、可通过扩展增强的代码编辑器,是微软旗下的两款独立产品。而\nVisual\nStudio\n2026\nLTSC\n并非全新产品,是现有\nVisual\nStudio\n2026\n基础上提供另一种更新选择,已包含\n18.0\n至\n18.10\n版本发布的增强功能。此后,该渠道将以安全修复和维护补丁为主,不再加入新功能;希望持续体验新功能的用户,则可选择每月更新的\nStable\n稳定渠道。支持周期方面,Visual\nStudio\n2026\nLTSC\n18.11\n提供获得\n2\n年支持,直至\n2028\n年\n11\n月\n14\n日,支持期限较原计划延长一倍。微软曾于\n2025\n年\n11\n月表示,Visual\nStudio\n2026\nLTSC\n仅提供一年支持。但客户反馈,一年不足以完成版本变更验证和生产环境部署。微软因此调整安排,为企业留出更充裕的测试与使用时间。开发工具方面,新版本包含\n.NET\n10\nLTS,以及用于\nC++\n开发的\nMSVC\n14.50\n和\n14.52。这些工具集按各自生命周期获得支持,支持期限至少覆盖此次\nLTSC\n版本。企业版、专业版及生成工具的现有产品密钥,可继",
+      "date_published": "2026-11-12T15:04:08+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.ifeng.com/c/8xzeLkjOHJ0",
+      "title": "支持到2028年:微软Visual Studio 2026长期服务版上线_凤凰网",
+      "snippet": "IT之家\n11\n月\n12\n日消息,微软昨日(11\n月\n11\n日)面向仍在使用\nVisual\nStudio\n2022\nLTSC\n的组织和开发人员,推出\nVisual\nStudio\n2026\nLTSC\n1",
+      "summary": "IT之家\n11\n月\n12\n日消息,微软昨日(11\n月\n11\n日)面向仍在使用\nVisual\nStudio\n2022\nLTSC\n的组织和开发人员,推出\nVisual\nStudio\n2026\nLTSC\n18.11,为这款编程开发工具新增长期服务渠道。IT之家附上相关截图如下:Visual\nStudio\n是微软推出的软件开发工具,凭借着丰富的功能集,成为不少开发者的首选集成开发环境\n(IDE)。开发者能在同一个环境里,完成从写代码、运行程序,到查找错误、测试和发布应用的完整流程。这里主要注意的是,Visual\nStudio\n是功能齐全的“一体化开发工作台”,Visual\nStudio\nCode(简称\nVS\nCode)是轻量、可通过扩展增强的代码编辑器,是微软旗下的两款独立产品。而\nVisual\nStudio\n2026\nLTSC\n并非全新产品,是现有\nVisual\nStudio\n2026\n基础上提供另一种更新选择,已包含\n18.0\n至\n18.10\n版本发布的增强功能。此后,该渠道将以安全修复和维护补丁为主,不再加入新功能;希望持续体验新功能的用户,则可选择每月更新的\nStable\n稳定渠道。支持周期方面,Visual\nStudio\n2026\nLTSC\n18.11\n提供获得\n2\n年支持,直至\n2028\n年\n11\n月\n14\n日,支持期限较原计划延长一倍。微软曾于\n2025\n年\n11\n月表示,Visual\nStudio\n2026\nLTSC\n仅提供一年支持。但客户反馈,一年不足以完成版本变更验证和生产环境部署。微软因此调整安排,为企业留出更充裕的测试与使用时间。开发工具方面,新版本包含\n.NET\n10\nLTS,以及用于\nC++\n开发的\nMSVC\n14.50\n和\n14.52。这些工具集按各自生命周期获得支持,支持期限至少覆盖此次\nLTSC\n版本。企业版、专业版及生成工具的现有产品密钥,可继续",
+      "date_published": "2026-11-12T15:05:38+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 13,
+      "url": "https://help.qlik.com/talend/en-US/installation-guide-windows/8.0/studio-update-lifecycle",
+      "title": "Understanding the update lifecycle for Talend Studio | Talend Installation Guide Help",
+      "snippet": "Starting\nwith\nthe\n8.0.1-R2026-10\nrelease\nyou\ncan\neither\nupdate\nTalend\nStudio\nto\na\nmonthly\nrelease\nor",
+      "summary": "Starting\nwith\nthe\n8.0.1-R2026-10\nrelease\nyou\ncan\neither\nupdate\nTalend\nStudio\nto\na\nmonthly\nrelease\nor\nto\na\nsupport\nrelease.\nMonthly\nreleases\nA\nmonthly\nrelease\nuses\nthe\nRYYYY-MM\nformat\nand\ninclude\nnew\nfeatures,\npreviews,\nimprovements,\nbug\nfixes,\nand\nsecurity\nupdates.\nMonthly\nreleases\ncontinue\non\nthe\nexisting\nmonthly\nupdate\nschedule.\nSupport\nreleases\nA\nsupport\nrelease\n(SR)\nis\nbased\non\nan\nOctober\nmonthly\nrelease.\nThe\nOctober\nrelease\nremains\na\nmonthly\nrelease\nand\nbecomes\nthe\nbaseline\nfor\nthe\nnext\nSR\ncycle.\nSRs\nuse\nthe\nRYYYY-10-SRnn\nformat.\nStandard\nsupport\nreleases\nprovide\nCVE\nand\ncritical\nsupport\nissue\nfixes\nwithout\nnew\nfeatures\nor\npreview\nfeatures.\nThe\nstandard\nsupport\nperiod\nlasts\none\nyear.\nThe\nfirst\ncycle\nuses\nR2026-10\nas\nits\nbaseline,\nwith\nmonthly\nSRs\nplanned\nfrom\nNovember\n2026\nthrough\nSe",
+      "date_published": "2026-11-06T00:00:00+08:00",
+      "site_name": "Qlik Help"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ti.com/document-viewer/lit/html/SLVSL58",
+      "title": "SLVSL58 EVM User's guide | TI.com",
+      "snippet": "SLVSL58A\nSeptember\n2026\n–\nNovember\n2026\nPRODUCTION\nDATA",
+      "summary": "SLVSL58A\nSeptember\n2026\n–\nNovember\n2026\nPRODUCTION\nDATA",
+      "date_published": "2026-11-22T04:25:25+08:00",
+      "site_name": "Texas Instruments"
+    },
+    {
+      "index": 15,
+      "url": "https://www.ithome.com/1/025/246.htm",
+      "title": "微软正式发布 .NET 11:开发更省时,AI 工具更齐全 - IT之家",
+      "snippet": "IT之家\n11\n月\n11\n日消息,昨日(11\n月\n10\n日)召开的.NET\nConf\n2026\n线上大会上,微软正式发布\n.NET\n11,围绕运行性能、开发效率及\nAI\n应用构建推出一系列更新,覆盖网",
+      "summary": "IT之家\n11\n月\n11\n日消息,昨日(11\n月\n10\n日)召开的.NET\nConf\n2026\n线上大会上,微软正式发布\n.NET\n11,围绕运行性能、开发效率及\nAI\n应用构建推出一系列更新,覆盖网页、移动端和桌面应用开发。IT之家注:.NET\n是由微软支持、与开源社区共同维护的软件开发平台。它免费、开源,开发者可以用它构建网站后台、桌面软件、手机应用、云服务等多种程序。本次\n.NET\n11\n围绕性能、AI\n应用及跨平台开发展开升级,涵盖\nC#\n15、网站开发框架\nASP.NET\nCore\n和跨平台框架.NET\nMAUI\n等,从而减少开发等待时间,简化现代应用构建流程。性能方面,新版带来数百项运行时与基础库优化,并通过原生编译的命令行入口、保持预热的构建服务,减少工具反复启动的开销。AI\n方面,.NET\n11\n开发工具包内置\nMCP\n服务器模板,方便开发者将应用功能接入\nAI\n工具调用体系。配套\nAI\n库与智能体框架支持模型接入、工具调用和工作流编排;Blazor\n还推出实验性\nAI\n界面组件,可用于流式聊天、工具展示与操作审批。编程体验上,C#\n15\n新增联合类型,让程序能够明确列出一项操作的不同结果,并由编译器检查是否遗漏处理。跨平台开发方面,.NET\nMAUI\n默认采用\nCoreCLR\n运行时,同时改进界面调试与测试;Windows\nForms\n则提供可选的现代视觉样式。.NET\n11\n属于标准支持版本,提供两年支持,.NET\n10\n仍是长期支持选项。微软提醒,升级前应检查兼容性、依赖项和硬件要求,并以实际测试验证效果。参考广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家包含外链的文章均包含本声明。",
+      "date_published": "2026-11-11T09:23:02+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 16,
+      "url": "https://news.qq.com/rain/a/20261111A04FUM00",
+      "title": "微软正式发布 .NET 11:开发更省时,AI 工具更齐全_腾讯新闻",
+      "snippet": "IT之家\n11\n月\n11\n日消息,昨日(11\n月\n10\n日)召开的.NET\nConf\n2026\n线上大会上,微软正式发布\n.NET\n11,围绕运行性能、开发效率及\nAI\n应用构建推出一系列更新,覆盖网",
+      "summary": "IT之家\n11\n月\n11\n日消息,昨日(11\n月\n10\n日)召开的.NET\nConf\n2026\n线上大会上,微软正式发布\n.NET\n11,围绕运行性能、开发效率及\nAI\n应用构建推出一系列更新,覆盖网页、移动端和桌面应用开发。IT之家注:.NET\n是由微软支持、与开源社区共同维护的软件开发平台。它免费、开源,开发者可以用它构建网站后台、桌面软件、手机应用、云服务等多种程序。本次\n.NET\n11\n围绕性能、AI\n应用及跨平台开发展开升级,涵盖\nC#\n15、网站开发框架\nASP.NET\nCore\n和跨平台框架.NET\nMAUI\n等,从而减少开发等待时间,简化现代应用构建流程。性能方面,新版带来数百项运行时与基础库优化,并通过原生编译的命令行入口、保持预热的构建服务,减少工具反复启动的开销。AI\n方面,.NET\n11\n开发工具包内置\nMCP\n服务器模板,方便开发者将应用功能接入\nAI\n工具调用体系。配套\nAI\n库与智能体框架支持模型接入、工具调用和工作流编排;Blazor\n还推出实验性\nAI\n界面组件,可用于流式聊天、工具展示与操作审批。编程体验上,C#\n15\n新增联合类型,让程序能够明确列出一项操作的不同结果,并由编译器检查是否遗漏处理。跨平台开发方面,.NET\nMAUI\n默认采用\nCoreCLR\n运行时,同时改进界面调试与测试;Windows\nForms\n则提供可选的现代视觉样式。.NET\n11\n属于标准支持版本,提供两年支持,.NET\n10\n仍是长期支持选项。微软提醒,升级前应检查兼容性、依赖项和硬件要求,并以实际测试验证效果。参考",
+      "date_published": "2026-11-11T09:30:16+08:00",
+      "site_name": "腾讯网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
+      "title": "Announcing .NET 11 - .NET Blog",
+      "snippet": "Today, we’re excited to announce the release of .NET 11! This year’s release makes building modern applications faster, more productive, and has improvements across C# 15, ASP.NET Core, .NET MAUI, and Windows development. With hundreds of runtime optimizations, more responsive SDK tooling, and less overhead in everyday commands, you can spend less time waiting and more time creating. Build richer web and cross-platform applications, take advantage of new C# language features, and explore AI-powered development with improved tools and agentic capabilities. .NET 11 support .NET 11 is a Standard ",
+      "summary": null,
+      "date": "2026-11-11",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.cnblogs.com/shanyou/p/23623908",
+      "title": ".NET 11 发布了,聊聊这版值得关注的变化 - 张善友 - 博客园",
+      "snippet": ".NET 11 正式版已经放出。这版是 STS(标准期限支持)版本,官方支持两年。需要长周期支持的团队继续用 .NET 10 LTS 就行,两者质量策略一样,只是支持时长不同。 .NET 11 正式版已经放出。这版是 STS(标准期限支持)版本,官方支持两年。需要长周期支持的团队继续用 .NET 10 LTS 就行,两者质量策略一样,只是支持时长不同。 顺带提醒一句:.NET 8 和 .NET 9 在 2026 年 11 月 10 日已经停止支持,还在跑这两个版本的项目该安排升级了。 先放一张这版的整体结构图,后面按层展开说: C# 15:联合类型是最大亮点 C# 15 随 .NET 11 成为默认语言版本。最重要的新东西是 union types——一个值可以是若干种已声明类型之一,switch 表达式会检查你是否处理了所有情况: ProductLookup result = new Product(42, \"Mechanical keyboard\"); string message = result switch { Product product => $\"Found {product.Name}\", ProductNotFound missing => $\"No product with ID {missing.Id}\", }; public sealed record P",
+      "summary": null,
+      "date": "2026-11-11",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 3,
+      "url": "https://devblogs.microsoft.com/visualstudio/announcing-visual-studio-2026-ltsc-1811/",
+      "title": "Announcing Visual Studio 2026 LTSC 18.11 - Visual Studio Blog",
+      "snippet": "Today, we are announcing Visual Studio 2026 Long-Term Servicing Channel (LTSC) 18.11 alongside Visual Studio 2026 18.12 on the Stable channel. LTSC 18.11 will receive two years of support, through November 14, 2028, rather than the one year of LTSC support we previously announced. If you are using Visual Studio 2022 for its LTSC benefits this is a great time to consider migrating to the new Visual Studio 2026 LTSC 18.11 to get the latest Visual Studio has to offer. Visual Studio 2026 LTSC 18.11 is not a new product – it is a new support and servicing channel for Visual Studio 2026 so it includ",
+      "summary": null,
+      "date": "2026-11-11",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3403809.html",
+      "title": ".NET 11正式发布,带来C# 15与开发工具链更新-IT新闻-PHP中文网",
+      "snippet": "微软于2026年11月10日正式发布.net 11,官方下载页提供sdk 11.0.100和运行时11.0.0。此次更新涵盖c# 15、asp.net core、.net maui及命令行工具链,.net 11采用两年支持周期的sts策略。 微软.NET 11正式发布公告 语言和工具链同步更新 C# 15加入联合类型与closed继承层级,让代码能够明确表达有限的返回类型或状态。工具链引入Native AOT命令行宿主和可保持预热的MSBuild服务,重点减少日常开发命令的启动与构建开销。 C# \"避开 C# 常见错误——空陷阱、异步陷阱、LINQ 陷阱及资源泄漏。\" 下载 官方下载页列出的.NET 11 SDK与运行时 升级前区分SDK与运行时 SDK用于开发并包含运行应用所需的组件;只运行现有程序的设备可按应用类型选择对应运行时。官方下载页列出的Visual Studio配套版本为Visual Studio 2026 18.12。.NET 10仍是受支持的LTS选择,现有项目应结合支持周期和依赖兼容性安排迁移。",
+      "summary": null,
+      "date": "2026-11-11",
+      "site": "php.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7694123609883295787",
+      "title": "从 .NET 6 到 .NET 11,一次看懂 Windows Forms 的现代化之路 C# WinForms 更 - 掘金",
+      "snippet": " C# WinForms 更新全景(2022 – 2026) 从 .NET 6 到 .NET 11,一次看懂 Windows Forms 的现代化之路  本文整理 2022 – 2026 年(.NET 6 → .NET 11)Windows Forms 的主要更新, 所有内容均来自 Microsoft Learn 官方文档与 .NET 官方博客。  一、版本时间线总览 WinForms 随 .NET 每年一个大版本迭代。2022 – 2026 恰好覆盖 4 个 LTS + 2 个 STS 版本: 版本发布时间支持类型WinForms 关键词.NET 62021.11 LTS新模板 · ApplicationConfiguration.Initialize() · 默认字体可配.NET 72022.11 STS高 DPI 嵌套控件缩放 · 无障碍增强 · 数据绑定预览.NET 82023.11 LTS新数据绑定引擎 · Button Command · DPI 无感知设计器.NET 92024.11 STS异步窗体 · 移除 BinaryFormatter · 实验性深色模式.NET 102025.11 LTS深色模式转正 · 异步窗体转正 · 剪贴板重构 · 防截屏.NET 112026.11 LTS现代视觉样式 · 响应系统设置 · 切换开关 · Kiosk 模",
+      "summary": null,
+      "date": "2026-10-08",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.php.cn/faq/3411838.html",
+      "title": "Visual Studio 2026新增LTSC 18.11通道,支持延长至2028年11月-IT新闻-PHP中文网",
+      "snippet": "微软11月10日宣布visual studio 2026 ltsc 18.11,与stable通道18.12一同推出。ltsc 18.11获得两年支持,截止日期为2028年11月14日,长于此前公布的一年ltsc支持期;它是visual studio 2026的新增维护通道。 微软公告中的LTSC 18.11发布与支持期限 面向需要固定版本的环境 LTSC 18.11包含Visual Studio 2026从18.0至18.10的能力与修复,提供.NET 10 LTS以及MSVC 14.50、14.52等长期支持工具集。工具集仍遵循各自的生命周期,不能把IDE的支持期限代替所有工作负载的维护规则。 微软解释,企业客户认为一年LTSC支持不足以完成验证和部署,因此将此次LTSC支持延长。仍在Visual Studio 2022上等待新LTSC的组织,可以据此安排兼容验证。 微软说明LTSC维护范围及现有授权码适用情况 稳定通道继续获得每月功能更新 Stable通道继续每月获得功能与质量更新,也是微软推荐的大多数用户默认选项。LTSC则主要接受安全和其他关键修复,不计划像Stable那样持续增加普通功能;选择LTSC仍须安装其维护更新才能保持支持。 现有Visual Studio 2026的Enterprise、Professional和Build Tools授权码适用于两个通道,无需",
+      "summary": null,
+      "date": "2026-11-12",
+      "site": "php.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7658085653293236278",
+      "title": ".NET 8 与 .NET 9 支持终止倒计时:开发者需要了解什么一、官方公告译文 原文标题:End of suppor - 掘金",
+      "snippet": "本文基于 Microsoft 官方博客及 .NET 团队公告整理翻译,及个人见解。 一、官方公告译文 原文标题:End of support looms for .NET 8 and .NET 9 发布日期:2026 年 7 月 1 日 来源:Microsoft .NET Blog / DevBlogs 大家好,我是码农刚子,一个.NET开发程序员。微软近日宣布, .NET 8 和 .NET 9 将于 2026 年 11 月 10 日同时终止支持。这意味着在该日期之后,微软将不再为这两个版本提供服务更新、安全补丁或技术支持。 值得注意的是, .NET 8 是一个长期支持(LTS)版本,于 2023 年 11 月发布,本应享有三年的支持周期;而 .NET 9 是一个标准支持(STS)版本,支持周期约为两年。然而,由于 .NET 团队对支持策略的调整,两个版本将在同一天迎来“生命终结” 。 .NET 团队在解释这一调整时表示:“我们知道一些客户出于对更长支持周期的考虑,选择停留在 LTS 版本上。”这次调整使得 LTS 和 STS 版本的支持结束日期对齐,旨在简化版本管理的复杂度。 支持终止后,现有应用程序仍可继续运行,但将永久暴露于此后发现的任何安全漏洞之中。微软也将在未来的服务更新中将 .NET 8 和 .NET 9 组件标记为“不受支持”。 作为替代方案,微软建议开发者升级到 .",
+      "summary": null,
+      "date": "2026-07-03",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7680442530467217939/",
+      "title": "Debian Linux 11结束LTS五年官方支持,付费可延保至2031年 - 今日头条",
+      "snippet": "IT之家 9 月 1 日消息,Debian 项目组宣布,Debian Linux 11 于 2026 年 8 月 31 日正式结束长期支持(LTS),完成自 2021 年 8 月 14 日发布以来约 5 年的官方生命周期支持。自 9 月起,Debian 11 将不再获得新的安全更新。Debian 稳定版通常采用 3 年常规支持 + 2 年长期支持的维护模式。Debian 11 发布前三年由安全团队和发布团队负责维护,2024 年 8 月 15 日起交由 LTS 团队维护,后者继续为各架构提供安全更新至 2026 年 8 月 31 日。需要说明的是,即便在 LTS 阶段也并非所有软件包都能获得支持,例如游戏类及被标记为不支持的软件包均不在维护范围内。(IT之家注:LTS 即 Long-Term Support,指长期支持版本,为用户提供比常规版本更长的安全更新和维护周期。)仍有续用需求的企业可选择付费延长支持。Freexian 团队已接手扩展长期支持(ELTS),计划于 2026 年 9 月 1 日至 2031 年 6 月 30 日继续提供安全维护。但该服务为商业性质,并非 Debian 官方项目,覆盖范围由付费客户需求决定。Debian 12 的免费安全支持将持续至 2028 年 6 月 30 日,Debian 13 则至 2030 年。对于普通用户,升级至 Debian 12 或",
+      "summary": null,
+      "date": "2026-09-01",
+      "site": "toutiao.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://news.qq.com/rain/a/20260901A06ZT700",
+      "title": "Debian Linux 11 结束 LTS 五年官方支持,付费可延保至 2031 年_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.leavescn.com/Articles/Content/3886",
+      "title": ".NET 10 LTS正式发布:AI原生时代开启,.NET开发者迎来十年级机遇",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.ithome.com/1/026/091.htm",
+      "title": "支持到 2028 年:微软 Visual Studio 2026 长期服务 18.11 版上线 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://tech.ifeng.com/c/8xzeLkjOHJ0",
+      "title": "支持到2028年:微软Visual Studio 2026长期服务版上线_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://help.qlik.com/talend/en-US/installation-guide-windows/8.0/studio-update-lifecycle",
+      "title": "Understanding the update lifecycle for Talend Studio | Talend Installation Guide Help",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ti.com/document-viewer/lit/html/SLVSL58",
+      "title": "SLVSL58 EVM User's guide | TI.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.ithome.com/1/025/246.htm",
+      "title": "微软正式发布 .NET 11:开发更省时,AI 工具更齐全 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://news.qq.com/rain/a/20261111A04FUM00",
+      "title": "微软正式发布 .NET 11:开发更省时,AI 工具更齐全_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "e0ff3bdc3ec045fa310d819ea0634cbc5c89ce5c293158bcb31956f12a2a7a0a",
+    "candidates": "99a80148389c82e6af628ccb19d3084f16671b8c093900b96578c29c88af5a5d",
+    "file": "dcf697e83ab07b4d104b30302100a7452dc7bbd3a945a4a69f92120a494b66e2"
+  }
+}

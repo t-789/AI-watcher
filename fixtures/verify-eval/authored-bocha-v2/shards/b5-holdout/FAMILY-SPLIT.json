@@ -1,0 +1,80 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T02:13:55.064Z",
+  "policy": "2026-11-29a",
+  "status": "stage-b-written",
+  "note": "Batch 5 Stage B：12 段（natural 4 + hard_case 8），已写 inputs/gold；cases 回填到各家族。",
+  "families": [
+    {
+      "family_id": "FAM-B5H-AIR-QUAL-STD",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "Q5NAT245",
+        "Q5HRD245"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-PMI-2026M11",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "Q5NAT242",
+        "Q5HRD246"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-SI-PREFIXES",
+      "side": "holdout",
+      "domain": "science_metrology",
+      "cases": [
+        "Q5HRD243"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-SHIJIAN24-LAUNCH",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "Q5NAT244",
+        "Q5HRD249"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-PURA80-DIMENSION",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q5HRD242",
+        "Q5HRD248"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-SQL2025-COMPAT",
+      "side": "holdout",
+      "domain": "software_version",
+      "cases": [
+        "Q5HRD244"
+      ]
+    },
+    {
+      "family_id": "FAM-B5H-PPI-2026M10",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q5NAT243",
+        "Q5HRD247"
+      ]
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

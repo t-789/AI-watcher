@@ -1,0 +1,265 @@
+{
+  "snapshot_id": "S-8B5FA2F9",
+  "query_id": "b2/FAM-B2-SLS-TLI/q4",
+  "provider": "bocha",
+  "query": "NASA Space Launch System rocket 8.8 million pounds thrust 27 metric tons Moon Block 1B 38 t",
+  "clean_query": "NASA Space Launch System rocket 8.8 million pounds thrust 27 metric tons Moon Bl",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:07:18Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://photos.caixin.com/2026-08-09/102472680.html",
+      "title": "视线|火箭残骸撞月球的背后:太空垃圾与SpaceX的万亿帝国_图片频道_财新网",
+      "snippet": "【财新网】当地时间2026年8月5日凌晨2时35分许,一枚重约4吨、长约12米的火箭残骸以约2.4\nkm/s的速度撞向月球。据新华社报道,这枚\"猎鹰9\"号火箭的第二级残骸撞击位置在月球西缘爱因斯坦环形",
+      "summary": "【财新网】当地时间2026年8月5日凌晨2时35分许,一枚重约4吨、长约12米的火箭残骸以约2.4\nkm/s的速度撞向月球。据新华社报道,这枚\"猎鹰9\"号火箭的第二级残骸撞击位置在月球西缘爱因斯坦环形山附近。据NASA估算,撞击形成的陨石坑直径约18米,释放能量约相当于3吨TNT炸药。这是近年来罕见的一次人造物体意外撞击月球。\n撞击之后\n这枚残骸来自2025年1月15日的一次发射。当天,一枚\"猎鹰9\"火箭从美国佛罗里达州卡纳维拉尔角升空,将萤火虫航天公司(Firefly\nAerospace)\"蓝色幽灵\"号月球着陆器与日本ispace公司\"坚韧\"号着陆器送往月球。按照惯例,火箭第二级在完成任务后应再入大气层烧毁或坠入海洋。",
+      "date_published": "2026-08-09T10:41:55+08:00",
+      "site_name": "华尔街见闻"
+    },
+    {
+      "index": 2,
+      "url": "https://v.ifeng.com/c/8viO4cYAqDd",
+      "title": "NASA公布高清图像: SpaceX火箭残骸撞月痕迹曝光 月面留下宽18米深约3米陨石坑 冲击力堪比近3吨TNT炸药_凤凰网视频_凤凰网",
+      "snippet": "NASA公布高清图像:\nSpaceX火箭残骸撞月痕迹曝光\n月面留下宽18米深约3米陨石坑\n冲击力堪比近3吨TNT炸药2026-08-19\n12:46:2400:260来自四川",
+      "summary": "NASA公布高清图像:\nSpaceX火箭残骸撞月痕迹曝光\n月面留下宽18米深约3米陨石坑\n冲击力堪比近3吨TNT炸药2026-08-19\n12:46:2400:260来自四川",
+      "date_published": "2026-08-19T12:46:24+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 3,
+      "url": "https://user.guancha.cn/main/content?id=1764697&comments-container",
+      "title": "星舰HLS的目标是一次着陆有效载荷100吨,初期的目标也是有效载荷20吨_风闻",
+      "snippet": "【本文来自《央视官宣中国瞄准2030年前载人登月,中美登月进入决赛!美国的计划有机会赢吗?》评论区,标题为小编添加】首先,看看央视报道的地面测试图片就知道,就算把支撑腿的高度都算上,也没有16米。其次",
+      "summary": "【本文来自《央视官宣中国瞄准2030年前载人登月,中美登月进入决赛!美国的计划有机会赢吗?》评论区,标题为小编添加】首先,看看央视报道的地面测试图片就知道,就算把支撑腿的高度都算上,也没有16米。其次,着陆器更重要的参数是有效载荷能力,根据公开报道,着陆器的落月质量9-10吨,那么去掉着陆器干重3-4吨,上升燃料4-5吨,有效载荷(包括航天员月球车补给科学载荷等等)就剩1吨左右(如果考虑上升燃料必要的冗余量实际载荷很可能还达不到),跟阿波罗计划属于同一个级别。而星舰HLS的目标是一次着陆有效载荷100吨,初期的目标也是有效载荷20吨。",
+      "date_published": "2026-11-13T06:17:07+08:00",
+      "site_name": "风闻"
+    },
+    {
+      "index": 4,
+      "url": "https://m.163.com/dy/article/L3TSHTV10556BT2Q.html",
+      "title": "美国火箭残骸失控撞月,中国登月需警惕,太空垃圾隐患多大?|中国登月|国际空间站|太空垃圾|月球|火箭|美国宇航局_手机网易网",
+      "snippet": "大家都看到了,SpaceX的猎鹰9号火箭上级,也就是火箭发射后重量高达4000公斤的残骸部分,在失控18个月后以8690公里/小时的速度撞上月球。科学家预估,这次撞击可能炸出一个27米宽的陨石坑。\n打",
+      "summary": "大家都看到了,SpaceX的猎鹰9号火箭上级,也就是火箭发射后重量高达4000公斤的残骸部分,在失控18个月后以8690公里/小时的速度撞上月球。科学家预估,这次撞击可能炸出一个27米宽的陨石坑。\n打开网易新闻\n查看精彩图片\n美国火箭残骸撞上月球,难道不可避免吗?之所以说是失控,因为这个情况的确脱离了SpaceX的掌控。这次撞上月球的猎鹰9号火箭残骸,其实早在2025年1月的时候就发射了,当时那次任务是发射两个民营公司的月球探测器,而且其中一个探测器在着陆的时候就坠毁了。就在火箭残骸快要撞上月球的前几天,也就是美国当地时间8月3日的时候,SpaceX的有关人员就在新闻发布会上作出如下解释:正因为两个月球探测器要抵达的位置比较远,所以当时在发射猎鹰9号的时候,还采取了不同于平时的机动,就为了让该火箭的上级能够不出意外。\n打开网易新闻\n查看精彩图片\n但很遗憾,火箭最后还是因为受到了自然力的影响,未能被锁定在一个稳定的位置上,没有按大家的预期进展,运动轨迹变了,然后残骸就在太阳活动,以及引力的共同作用下,意外进入了飞往月球的轨道。这场撞击事件发生之前,美国宇航局就已经计划好了,让他们的月球勘测轨道飞行器拍下这个撞击过程中的现场图像,不过,大家要看到这些画面至少还需要几天时间。另外,美国宇航局发言人表示,猎鹰9号的残骸虽然撞上了月球,但地球没有危险。因为月球没有大气层,所以撞击事件产生的碎屑,要么形成局部尘埃羽流,要么回落到月球表面,即便有高速微粒进入地月转移轨道,因为受到月球引力束缚,也不可能返回到大家担忧的近地轨道。\n打开网易新闻\n查看精彩图片\n美国火箭残骸已多次撞击月球表面,是不是还可能有下次?美国火箭残骸撞击月球,的确不止发生一两次了,最频繁的是五十多年前,也就是阿波罗计划登月时期,当时美国先后成功实施6次载人登月任务,让12名美国航天员站上月球,而这一切都离不开当时的最",
+      "date_published": "2026-08-09T20:32:38+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 5,
+      "url": "https://c.m.163.com/news/a/L42E25F10512KFEI.html",
+      "title": "马斯克火箭残骸在月球砸出大坑,太空垃圾问题再敲警钟",
+      "snippet": "北京时间8月5日14时35分,马斯克旗下SpaceX公司的一枚火箭残骸,以每小时约8700公里的速度撞上了月球表面,坠毁点在爱因斯坦陨石坑附近。\n这块残骸大约有五层楼高、重量在4吨左右,这次撞击释放的",
+      "summary": "北京时间8月5日14时35分,马斯克旗下SpaceX公司的一枚火箭残骸,以每小时约8700公里的速度撞上了月球表面,坠毁点在爱因斯坦陨石坑附近。\n这块残骸大约有五层楼高、重量在4吨左右,这次撞击释放的能量相当于约3吨TNT炸药爆炸,足以在月球表面砸出一个直径17到40米的大坑,主流分析在20到30米之间。由于月球没有大气层,残骸坠落过程中既不会烧毁,也不会减速,撞上去之后还会掀起一道宽达上百公里的尘埃墙,以及冲到近百公里高度的喷流。这块残骸的来源,还要追溯到2025年1月15日。当天,SpaceX从肯尼迪航天中心发射了一枚猎鹰9号火箭,任务是将美国萤火虫公司的“蓝幽灵1号”和日本ispace公司的“白兔-R2号”两个着陆器送往绕月轨道。\n猎鹰9号是两级火箭,下面一级可以回收,上面那级负责在高空点火把载荷送到预定轨道。那次发射本身是成功的,但因为二级火箭在奔月途中过度消耗了燃料,导致它没办法回到受控轨道上,只能滞留在一个高度椭圆、周期约26天的轨道里,反复穿越地月空间。在地球、月球引力和太阳辐射压的共同作用下,这块残骸的轨道不断发生细微变化,最终被月球引力捕获,撞了上去。最早意识到这件事的,是业余天文学家比尔·格雷。他开发了一个叫“冥王星计划”的软件,常年收集全球天文爱好者对近地天体和人造物体的观测数据。\n早在2025年9月,格雷就从公开数据中发现这块残骸正朝月球逼近,通过反向推算轨道,他确定这东西来自SpaceX。今年4月,他首次公开预测了撞击时间,精确到了分钟级别。随后美国宇航局近地天体研究中心也加入确认,全球各地的天文爱好者都参与了观测和计算。从科学角度看,这次撞击提供了难得的观测机会。月球平均每年遭受至少1000次撞击,但人类航天器撞上去的事件不多,恰好发生在太阳光照一侧的就更少了。绕月探测器比如美国宇航局的月球勘测轨道器和韩国的“赏月”号,都宣布对撞击过程进行拍摄。",
+      "date_published": "2026-08-11T14:59:00+08:00",
+      "site_name": "网易新闻客户端"
+    },
+    {
+      "index": 6,
+      "url": "https://www.nasa.gov/missions/moon-base/nasa-jpl-testing-readies-voyager-technologies-lander-for-moon-mission/",
+      "title": "NASA JPL Testing Readies Voyager Technologies Lander for Moon Mission - NASA",
+      "snippet": "A\ncommercial\nlander\nthat\nwill\nbe\nat\nthe\nforefront\nof\nNASA’s\nefforts\nto\nestablish\na\nMoon\nBase,\nhumani",
+      "summary": "A\ncommercial\nlander\nthat\nwill\nbe\nat\nthe\nforefront\nof\nNASA’s\nefforts\nto\nestablish\na\nMoon\nBase,\nhumanity’s\nfirst\nlunar\noutpost,\nhas\npassed\na\nseries\nof\ncritical\ntests\nat\nthe\nagency’s\nJet\nPropulsion\nLaboratory\nin\nSouthern\nCalifornia.\nThe\ntests\nsimulated\nthe\nextreme\ntemperatures\nand\nvacuum\nof\nspace,\nas\nwell\nas\nthe\nintense\nshaking\nand\near-splitting\nroar\nof\nlaunch.\nResults\nshow\nthat\nVoyager\nTechnologies’\nGriffin\nMission\nOne\n(Griffin-1)\nspacecraft\nis\nready\nto\nsurvive\nthe\nrigors\nof\nspace\nexploration.\nAs\npart\nof\nNASA’s\nCLPS\n(Commercial\nLunar\nPayload\nServices)\ninitiative\nwithin\nthe\nMoon\nBase\nProgram,\nGriffin-1\nis\nexpected\nto\nlaunch\nlater\nthis\nyear\naboard\na\nSpaceX\nFalcon\nHeavy\nrocket.\nIt\nwill\ndeliver\nmore\nthan\n1,100\npounds\n(455\nkilograms)\nof\ncargo\nto\nNobile\nCrater\nnear\nthe\nlunar\nSouth\nPole,\nwhich\ncat",
+      "date_published": "2026-10-13T21:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 7,
+      "url": "https://c.m.163.com/news/a/L4PH7LQG0556CVLI.html",
+      "title": "时速达5400英里!马斯克火箭轰然撞击月球,NASA公开首批照片",
+      "snippet": "今日俄罗斯8月19日报道,美国宇航局(NASA)对外公开最新观测影像,证实本月早些时候发生一起人造航天器撞月事件。一枚废弃的SpaceX猎鹰9号火箭二级残骸,以约5400英里每小时、折合8700公里每",
+      "summary": "今日俄罗斯8月19日报道,美国宇航局(NASA)对外公开最新观测影像,证实本月早些时候发生一起人造航天器撞月事件。一枚废弃的SpaceX猎鹰9号火箭二级残骸,以约5400英里每小时、折合8700公里每小时的超高速度撞击月球表面,在原本平整的月表炸出全新陨石坑,为人类月球探测与太空垃圾管控敲响警钟,相关现场影像与撞击细节已全面对外披露。美国宇航局于周二正式发布动画对比视频,依托月球勘测轨道飞行器(LRO)长期在轨拍摄的高清图像,直观呈现撞击前后的月表地貌变化。画面清晰对比了事发前完好无损、未受扰动的原始月表样貌,以及撞击后出现的全新黑色撞击痕迹,痕迹特征清晰可辨,能够直观印证此次火箭残骸撞月事件的完整过程与实际影响。根据NASA官方精准测算,本次火箭撞击形成的陨石坑尺寸明确,直径约18米,折合60英尺,整体深度不足3米,约合10英尺。影像资料同时捕捉到陨石坑周边独特的地貌特征,撞击区域向外扩散出明暗交错的条状溅射痕迹,层次分明、辨识度极强,成为本次人造天体撞击月球的典型特征。\n美国宇航局详细解读了条纹色差的形成原理,指出陨石坑周边颜色较深的条纹,源自月球表层约0.46米、1.5英尺深度的风化月尘与岩石,是撞击瞬间高速喷射而出的表层物质,这些物质长期受太阳风、宇宙射线、微陨石持续撞击等太空环境因素侵蚀,形成暗沉色调。而陨石坑边缘亮度更高的散落碎片,则来自月球更深地层的原生岩体,受太空环境改造较少,因此色泽更为鲜亮。本次肇事残骸为猎鹰9号火箭第二级,整体重量重达4吨,在近地轨道持续漂流一年多后,最终于8月5日精准撞击月球表面。该枚火箭于2025年1月顺利发射升空,执行商业探月搭载任务,箭上搭载美国“蓝色幽灵”与日本“坚韧”号两台月球着陆器。任务完成后,猎鹰9号可回收第一级助推器顺利返回地球完成复用,第二级残骸则滞留太空持续漂浮。\nSpaceX公司针对此次撞击作出官方解释,称该火",
+      "date_published": "2026-08-20T14:13:00+08:00",
+      "site_name": "网易新闻客户端"
+    },
+    {
+      "index": 8,
+      "url": "https://m.163.com/v/video/VB8M1BL0G.html",
+      "title": "美海军测试一颗4万磅重的导弹,没想到居然发出蓝光_网易视频",
+      "snippet": "美海军测试一颗4万磅重的导弹,没想到居然发出蓝光\n美海军测试一颗4万磅重的导弹,没想到居然发出蓝光\n声明:个人原创,仅供参考\n打开网易新闻\n体验效果更佳",
+      "summary": "美海军测试一颗4万磅重的导弹,没想到居然发出蓝光\n美海军测试一颗4万磅重的导弹,没想到居然发出蓝光\n声明:个人原创,仅供参考\n打开网易新闻\n体验效果更佳",
+      "date_published": "2026-10-19T12:27:48+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 9,
+      "url": "https://www.interfax.ru/world/1129013",
+      "title": "Космический корабль Starship продолжает длительный тестовый полет на орбите",
+      "snippet": "Многоразовая\nракетная\nсистема,\nсостоящая\nиз\nкосмического\nкорабля\nStarship\nи\nракеты-носителя\nсверхтяж",
+      "summary": "Многоразовая\nракетная\nсистема,\nсостоящая\nиз\nкосмического\nкорабля\nStarship\nи\nракеты-носителя\nсверхтяжелого\nкласса\nSuper\nHeavy,\nимеет\nвысоту\nболее\n120\nм.\nОна\nвыше\nлюбой\nдругой\nкогда-либо\nсозданной\nракеты.\nНоситель\nSuper\nHeavy\nв\nдва\nраза\nмощнее,\nчем\nсозданная\nNASA\nдля\nпилотируемых\nполетов\nна\nЛуну\nтяжелая\nракета\nSpace\nLaunch\nSystem\n(SLS).\nРакета\nуже\nзапускалась\nв\nтестовый\nполет\n14\nраз,\nиз\nкоторых\nдевять\nбыли\nуспешными.\nПоследний\nполет\nбыл\nосуществлен\nв\nконце\nсентября.",
+      "date_published": "2026-11-14T14:58:00+08:00",
+      "site_name": "www.interfax.ru"
+    },
+    {
+      "index": 10,
+      "url": "http://www.newxue.com/jiaocailijie/124020226310868.html",
+      "title": "阿波罗登月计划中的航天服,新学网",
+      "snippet": "为航天员登月而研制的航天服每件价值30万美元。白色的服装和背包生保系统、应急氧储备及天线装置,共重93kg(但是在月球上的1/6地球引力条件下只有15.5kg)。服装由16层材料组成,可以保温、防微陨",
+      "summary": "为航天员登月而研制的航天服每件价值30万美元。白色的服装和背包生保系统、应急氧储备及天线装置,共重93kg(但是在月球上的1/6地球引力条件下只有15.5kg)。服装由16层材料组成,可以保温、防微陨石袭击。服装内有冷却和供氧系统,以维持航天员生命。胸部有一组用于操纵和检测背包系统的控制盘。背包长、宽尺寸为65cm×45cm,它供给航天员氧气、冷却服装循环的水、小型无线电发报机和一个氧气净化装置。头盔通过一个金属卡圈与服装颈部相连接,头盔有两层面罩,可以防护航天员眼睛不受紫外线、红外线和流星微粒的伤害。头盔外壳由一种很结实而且轻巧的聚碳酸盐类材料制成。在头盔下是带有两套耳机和送话器的小帽。加压手套有一个特殊纤维做的外壳,内层是绝热材料,以防在工作中同热物体或冷物体接触时手受伤。手套的指端由硅有机橡胶制成,可提高航天员手指的敏感性。套靴由21层绝热材料做成。在指挥舱内航天员可不穿航天服而只着贴身的“衬衣”。它是由上衣和裤子组成的轻便的特氟纶飞行服,保暖性能良好,衣袋里存放着航天员的必用品。",
+      "date_published": "2026-10-24T07:52:54+08:00",
+      "site_name": "www.newxue.com"
+    },
+    {
+      "index": 11,
+      "url": "https://epaper.ahwang.cn/xawb/20260823/html/content_20260823002003.htm",
+      "title": "8000斤“流浪儿”把月球撞了个坑_新安晚报",
+      "snippet": "哎呦!一个庞然大物撞到了月球,留下一个坑。\n最近,这件事引发了很多人的兴趣。\n“闯祸”的大家伙是猎鹰9号火箭残骸,约8000斤重。\n它为啥会撞上月球呢?\n太空“流浪儿”\n猎鹰9号火箭来自SpaceX,",
+      "summary": "哎呦!一个庞然大物撞到了月球,留下一个坑。\n最近,这件事引发了很多人的兴趣。\n“闯祸”的大家伙是猎鹰9号火箭残骸,约8000斤重。\n它为啥会撞上月球呢?\n太空“流浪儿”\n猎鹰9号火箭来自SpaceX,也叫美国太空探索技术公司。\n听说过世界首富马斯克吗?SpaceX就是他创办的。\n2025年1月,猎鹰9号火箭干了个活儿——运送两个月球着陆器。\n这个火箭分为两级,其中,火箭第二级因为燃料不够,无法返回地球,也逃不到相对安全的轨道。\n一天又一天,它在太空中漂流,由于地球、月球、太阳引力等的拉扯,漂流路线不断发生变化,最终它开始撞向月球。\n研究人员预测,撞击点位于爱因斯坦陨石坑附近,人类无法用肉眼直接观测到。\n撞击速度约为每秒2400米。若学校操场一圈400米,这相当于一秒能在操场跑6圈,你说快不快?\n这一撞的价值\n北京时间8月5日下午2点35分左右,真的撞上了!\n研究认为,这一撞能量巨大,犹如数吨TNT炸药一起爆炸。TNT炸药是一种烈性炸药。\n至于撞击坑有多大,还得进一步确认,估算宽度17米到40米之间。\n多国研究人员都盯着此次撞击,毕竟,这是一次难得的科研机遇。\n分析溅出来的碎石尘土,能“挖到”月球地下的秘密;未来月球上会出现更多设施,这一撞,能帮人类了解人造物体撞击的威胁等级。\n毕竟,探月之路还长着呢,知道得越多越好。\n太空垃圾令人忧\n这一撞,又让人们操心起空间碎片。\n空间碎片也叫太空垃圾,源自人造物体,包括火箭残骸、退役的卫星、航天器碎片、宇航员落下的工具等等。\n空间碎片有大有小,但即便是很小的碎片也有安全隐患,由于移动速度快,产生的能量大,可能会破坏航天器等设施。\n如今,空间碎片越来越多,太空越来越拥挤,可是,那儿没有“交规”,也没有“环卫工”。\n怎么清理?责任谁担?人类应该好好想一想。",
+      "date_published": "2026-08-23T00:00:00+08:00",
+      "site_name": "新安晚报"
+    },
+    {
+      "index": 12,
+      "url": "https://news.qq.com/rain/a/20261109A0ERZA00",
+      "title": "步步为营!NASA推进月球基地规划,推出价值100亿美元货运项目与核动力月球车_腾讯新闻",
+      "snippet": "美国国家航空航天局(NASA)公布一批重大合同,用于支撑长期月球探测计划,其中包含上限100亿美元的月球货运项目、核动力月球车、太空运输服务以及全新月面供电与通信系统。相关公告于2026年11月7日,",
+      "summary": "美国国家航空航天局(NASA)公布一批重大合同,用于支撑长期月球探测计划,其中包含上限100亿美元的月球货运项目、核动力月球车、太空运输服务以及全新月面供电与通信系统。相关公告于2026年11月7日,在肯尼迪航天中心举办的MAX\nPOWER航空航天活动上对外发布。这批项目是NASA在月球南极建立长期人类驻留点规划的组成部分。整套方案依托商业航天运输、机器人探测和基础设施建设,支撑后续各类月球作业。上限100亿美元月球货运项目NASA选定八家企业进入商业月球载荷服务二期(CLPS\n2)项目下一阶段。入选企业包括蓝色起源、萤火虫航天、直觉机器、美国ispace公司、洛克希德·马丁航天、诺斯罗普·格鲁曼航天系统、太空探索技术公司以及旅行者技术公司。这份为期十年的合同框架,潜在最高总额为100亿美元。各家企业将竞争单独任务订单,研发并运营月球着陆器,运送NASA的科学仪器、设备以及基础设施载荷。NASA同时将原有CLPS\n1.0合同上限由26亿美元上调至42亿美元,保障月球基地早期建设工作。PROMISE核动力月球车NASA喷气推进实验室正在研发PROMISE(极地观测测绘原位探测月球车),这是一款六轮、尺寸接近SUV的月球车,目标用于月球南极探测。该车大量采用原本为好奇号、毅力号火星车开发的工程测试样机与备用飞行硬件组装。PROMISE搭载多任务放射性同位素热电发生器(MMRTG),依靠钚-238衰变产生的热量发电,能够在漫长月夜持续工作,也可进入光照稀少甚至无阳光的永久阴影区开展探测。车载设备包含一台钻机,可在月表下约1米深度采集月壤,用于探查水冰和其他潜在资源;同时配备相机、光谱仪、温度与辐射传感器,以及新一代抗辐射高性能航天计算系统。NASA向蓝色起源授予一份基础金额9400万美元的合同,另附最高1.4亿美元绩效奖励选项,由蓝色起源使用蓝色月球Mark\n1着陆器运送这辆月球",
+      "date_published": "2026-11-09T23:39:33+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 13,
+      "url": "https://english.news.cn/northamerica/20261108/2a4e7c6cb6784476a53360151ec3c8aa/c.html",
+      "title": "NASA selects 8 companies for new lunar cargo delivery program-Xinhua",
+      "snippet": "LOS\nANGELES,\nNov.\n8\n(Xinhua)\n--\nNASA\nannounced\nSaturday\na\nseries\nof\ninitiatives\nto\nadvance\nits\nMoon\n",
+      "summary": "LOS\nANGELES,\nNov.\n8\n(Xinhua)\n--\nNASA\nannounced\nSaturday\na\nseries\nof\ninitiatives\nto\nadvance\nits\nMoon\nBase\nexploration,\nscience\nand\ninfrastructure\ncapabilities,\nincluding\nthe\nselection\nof\neight\ncompanies\nfor\nfuture\nlunar\ndelivery\nmissions.\nThe\neight\ncompanies\nare\nBlue\nOrigin,\nFirefly\nAerospace,\nIntuitive\nMachines,\niSpace\nUS,\nLockheed\nMartin,\nNorthrop\nGrumman,\nSpaceX\nand\nVoyager\nTechnologies.\nNASA\nmade\nthe\nannouncement\nat\nthe\nMAX\nPOWER\naerospace\nexpo\nand\nair\nshow\nat\nNASA's\nKennedy\nSpace\nCenter\nin\nFlorida.\nUnder\nthe\nnew\nCommercial\nLunar\nPayload\nServices\n2\n(CLPS\n2)\nframework,\nthe\ncompanies\nwill\nprovide\nlunar\ndelivery\nservices,\nincluding\nmanaging,\nbuilding,\nand\noperating\nlanders\nthat\ntransport\nNASA\nscience,\ntechnology,\nand\ninfrastructure\npayloads\nto\nthe\nMoon.\nNASA\nalso\nannounced\nthat\nit\nis\nmovi",
+      "date_published": "2026-11-08T00:00:00+08:00",
+      "site_name": "Xinhuanet"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ithome.com/1/031/243.htm",
+      "title": "NASA 寻求商业航天合作伙伴,力争 2030 年前建成首个月球核反应堆 - IT之家",
+      "snippet": "IT之家\n11\n月\n24\n日消息,当地时间\n11\n月\n23\n日,美国国家航空航天局(NASA)宣布在向商业航天企业征集合作方案,计划开发用于月球表面的核发电系统\nLunar\nReactor-1(LR-",
+      "summary": "IT之家\n11\n月\n24\n日消息,当地时间\n11\n月\n23\n日,美国国家航空航天局(NASA)宣布在向商业航天企业征集合作方案,计划开发用于月球表面的核发电系统\nLunar\nReactor-1(LR-1),目标是在\n2030\n年前完成系统研制并达到可发射状态。根据\nNASA\n官方公告,LR-1\n采用小型核裂变堆设计,预计可提供\n20\n千瓦电力,能够为未来月球基地的居住设施、通信系统、月球车和科学仪器等设备供电,目标是在部署到月球后至少运行\n5\n年。与太阳能发电不同,核反应堆不依赖阳光,可以持续提供电力。月球夜晚持续时间约为\n14\n个地球日,在此期间,太阳能设备难以持续发电,而核能系统可以为月球表面的长期任务提供稳定能源。NASA\n月球核反应堆项目负责人布莱恩・吉布林(Brian\nGiblin)表示,此次征求提案是\nNASA\n与商业航天产业合作、建立长期月球驻留能力的重要一步。他指出,安全、可靠且充足的能源,是未来月球和火星表面探索任务的重要基础。在项目招标方面,NASA\n已发布名为\nSpace\nPower\nand\nReactor\nCapabilities\n的提案征集文件。该机构此前于\n8\n月发布征求意见稿,并于\n9\n月在俄亥俄州克利夫兰的俄亥俄航空航天研究所举办产业交流活动。此次正式征集方案要求反应堆符合美国能源部(DOE)的核设施运行安全标准,提交截止日期为\n12\n月\n21\n日。IT之家查询获悉,LR-1\n项目由\nNASA\n空间反应堆部门与美国能源部合作管理。除月球表面发电系统外,该部门还负责推进\nSpace\nReactor-1(SR-1)Freedom\n项目。后者计划于\n2028\n年发射,将向火星运送\n3\n架\nSkyFall\n直升机,并演示核电推进技术,即利用核反应堆产生的电力驱动航天器推进系统。相关阅读:",
+      "date_published": "2026-11-24T06:50:53+08:00",
+      "site_name": "IT之家"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 6,
+      "url": "https://www.nasa.gov/missions/moon-base/nasa-jpl-testing-readies-voyager-technologies-lander-for-moon-mission/",
+      "title": "NASA JPL Testing Readies Voyager Technologies Lander for Moon Mission - NASA",
+      "snippet": "A commercial lander that will be at the forefront of NASA’s efforts to establish a Moon Base, humanity’s first lunar outpost, has passed a series of critical tests at the agency’s Jet Propulsion Laboratory in Southern California. The tests simulated the extreme temperatures and vacuum of space, as well as the intense shaking and ear-splitting roar of launch. Results show that Voyager Technologies’ Griffin Mission One (Griffin-1) spacecraft is ready to survive the rigors of space exploration. As part of NASA’s CLPS (Commercial Lunar Payload Services) initiative within the Moon Base Program, Gri",
+      "summary": null,
+      "date": "2026-10-13",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 9,
+      "url": "https://www.interfax.ru/world/1129013",
+      "title": "Космический корабль Starship продолжает длительный тестовый полет на орбите",
+      "snippet": "Многоразовая ракетная система, состоящая из космического корабля Starship и ракеты-носителя сверхтяжелого класса Super Heavy, имеет высоту более 120 м. Она выше любой другой когда-либо созданной ракеты. Носитель Super Heavy в два раза мощнее, чем созданная NASA для пилотируемых полетов на Луну тяжелая ракета Space Launch System (SLS). Ракета уже запускалась в тестовый полет 14 раз, из которых девять были успешными. Последний полет был осуществлен в конце сентября.",
+      "summary": null,
+      "date": "2026-11-14",
+      "site": "interfax.ru"
+    },
+    {
+      "index": 13,
+      "url": "https://english.news.cn/northamerica/20261108/2a4e7c6cb6784476a53360151ec3c8aa/c.html",
+      "title": "NASA selects 8 companies for new lunar cargo delivery program-Xinhua",
+      "snippet": "LOS ANGELES, Nov. 8 (Xinhua) -- NASA announced Saturday a series of initiatives to advance its Moon Base exploration, science and infrastructure capabilities, including the selection of eight companies for future lunar delivery missions. The eight companies are Blue Origin, Firefly Aerospace, Intuitive Machines, iSpace US, Lockheed Martin, Northrop Grumman, SpaceX and Voyager Technologies. NASA made the announcement at the MAX POWER aerospace expo and air show at NASA's Kennedy Space Center in Florida. Under the new Commercial Lunar Payload Services 2 (CLPS 2) framework, the companies will pro",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "news.cn"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ithome.com/1/031/243.htm",
+      "title": "NASA 寻求商业航天合作伙伴,力争 2030 年前建成首个月球核反应堆 - IT之家",
+      "snippet": "IT之家 11 月 24 日消息,当地时间 11 月 23 日,美国国家航空航天局(NASA)宣布在向商业航天企业征集合作方案,计划开发用于月球表面的核发电系统 Lunar Reactor-1(LR-1),目标是在 2030 年前完成系统研制并达到可发射状态。根据 NASA 官方公告,LR-1 采用小型核裂变堆设计,预计可提供 20 千瓦电力,能够为未来月球基地的居住设施、通信系统、月球车和科学仪器等设备供电,目标是在部署到月球后至少运行 5 年。与太阳能发电不同,核反应堆不依赖阳光,可以持续提供电力。月球夜晚持续时间约为 14 个地球日,在此期间,太阳能设备难以持续发电,而核能系统可以为月球表面的长期任务提供稳定能源。NASA 月球核反应堆项目负责人布莱恩・吉布林(Brian Giblin)表示,此次征求提案是 NASA 与商业航天产业合作、建立长期月球驻留能力的重要一步。他指出,安全、可靠且充足的能源,是未来月球和火星表面探索任务的重要基础。在项目招标方面,NASA 已发布名为 Space Power and Reactor Capabilities 的提案征集文件。该机构此前于 8 月发布征求意见稿,并于 9 月在俄亥俄州克利夫兰的俄亥俄航空航天研究所举办产业交流活动。此次正式征集方案要求反应堆符合美国能源部(DOE)的核设施运行安全标准,提交截止日期为 12 月 21 日。",
+      "summary": null,
+      "date": "2026-11-24",
+      "site": "ithome.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "https://photos.caixin.com/2026-08-09/102472680.html",
+      "title": "视线|火箭残骸撞月球的背后:太空垃圾与SpaceX的万亿帝国_图片频道_财新网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 2,
+      "url": "https://v.ifeng.com/c/8viO4cYAqDd",
+      "title": "NASA公布高清图像: SpaceX火箭残骸撞月痕迹曝光 月面留下宽18米深约3米陨石坑 冲击力堪比近3吨TNT炸药_凤凰网视频_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 3,
+      "url": "https://user.guancha.cn/main/content?id=1764697&comments-container",
+      "title": "星舰HLS的目标是一次着陆有效载荷100吨,初期的目标也是有效载荷20吨_风闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 4,
+      "url": "https://m.163.com/dy/article/L3TSHTV10556BT2Q.html",
+      "title": "美国火箭残骸失控撞月,中国登月需警惕,太空垃圾隐患多大?|中国登月|国际空间站|太空垃圾|月球|火箭|美国宇航局_手机网易网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 5,
+      "url": "https://c.m.163.com/news/a/L42E25F10512KFEI.html",
+      "title": "马斯克火箭残骸在月球砸出大坑,太空垃圾问题再敲警钟",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://c.m.163.com/news/a/L4PH7LQG0556CVLI.html",
+      "title": "时速达5400英里!马斯克火箭轰然撞击月球,NASA公开首批照片",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://m.163.com/v/video/VB8M1BL0G.html",
+      "title": "美海军测试一颗4万磅重的导弹,没想到居然发出蓝光_网易视频",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://www.newxue.com/jiaocailijie/124020226310868.html",
+      "title": "阿波罗登月计划中的航天服,新学网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://epaper.ahwang.cn/xawb/20260823/html/content_20260823002003.htm",
+      "title": "8000斤“流浪儿”把月球撞了个坑_新安晚报",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://news.qq.com/rain/a/20261109A0ERZA00",
+      "title": "步步为营!NASA推进月球基地规划,推出价值100亿美元货运项目与核动力月球车_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "6c9f0e4e0831e5690894dc6c71dfecf2e6009c37f5acc7b78b7c89880cbba401",
+    "candidates": "5195ed43770e556e6964045094ccf865f96d3eec43757dfeeed252471ed50766",
+    "file": "3769639adadb12baf8f36ec755a0aec76709bbc32996c17b295ec5a12cf66266"
+  }
+}

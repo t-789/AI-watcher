@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-EB6D4891",
+  "query_id": "b5-dev/Q-42",
+  "provider": "bocha",
+  "query": "Windows 11 22H2 22621 21H2 22000 内部版本号",
+  "clean_query": "Windows 11 22H2 22621 21H2 22000 内部版本号",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:51Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://uupdump.net/known.php?q=category:w11-22h2",
+      "title": "category:w11-22h2 - 浏览已知内部版本 - UUP dump",
+      "snippet": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, versi",
+      "summary": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, version 22H2 (22621.4890) amd64 x64 2025-02-12 02:00:42 CST Windows 11, version 22H2 (22621.4890) arm64",
+      "date_published": "2025-02-12T14:29:58+08:00",
+      "site_name": "uupdump.net"
+    },
+    {
+      "index": 2,
+      "url": "https://support.microsoft.com/zh-cn/topic/2023-%E5%B9%B4-11-%E6%9C%88-14-%E6%97%A5-kb5032190-os-%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-2715-%E5%92%8C-22631-2715-f9e3e13c-5e98-42c2-add8-f075841ca812",
+      "title": "2023 年 11 月 14 日 — KB5032190 (OS 内部版本 22621.2715 和 22631.2715)",
+      "snippet": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2",
+      "summary": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预览版 2024 年 10 月 8 日 - KB5044285(OS 内部版本 22621.4317 和 22631.4317) 2024 年 9 月 26 日 - KB5043145(OS 内部版本 22621.4249 和 22631.4249)预览版 2024 年 9 月 10 日 - KB5043076(OS 内部版本 22621.4169 和 22631.4169) 2024 年 8 月",
+      "date_published": "2024-02-27T08:00:00+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 3,
+      "url": "https://m.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "snippet": "Win11\n22H2\nBuild\n22621.105发布\n卡饭网\nEcho\n2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014688(版本226",
+      "summary": "Win11\n22H2\nBuild\n22621.105发布\n卡饭网\nEcho\n2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014688(版本22621.105)更新。由于版本号较低,本次更新包括22621.160的一部分。\n这是Windows\n11\n22H2\nInsider\nBuild\n22621的累积更新,上周已向内部测试人员开放。\n微软已经提前宣布,他们希望在发布预览版和测试版渠道中测试各种更新和功能。稍后,两个通道将收到相同的更新。\n然而,微软似乎忘记了为新的Build\n22621.105\n(KB5014688)添加发布说明。点击“设置”中“更新”旁边的“了解更多”选项,会出现一个空白页面,没有更新日志说明。微软可能在它准备好之前就推出了它。\nWindows\n11\n22H2的RTM版本是22621(最低版本号)。微软发布了Windows\n11内部预览版22621.160\n(KB5014770)的测试版更新。这个更新带来了文件资源管理器标签,以及导航更新。",
+      "date_published": "2022-06-15T11:20:11+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 4,
+      "url": "https://support.microsoft.com/zh-cn/help/5022303",
+      "title": "2023 年1月10 日-KB5022303 (OS 内部版本 22621.1105) - Microsoft 支持",
+      "snippet": "相关主题 Applies To Windows 11 version 22H2, all editions 发布日期: 2023/1/10 版本: OS 内部版本 22621.1105 重要:  对于",
+      "summary": "相关主题 Applies To Windows 11 version 22H2, all editions 发布日期: 2023/1/10 版本: OS 内部版本 22621.1105 重要:  对于Windows 恢复环境 (WinRE)设备,请参阅 更新 (1/20/23) Windows 恢复环境 (WinRE)",
+      "date_published": "2023-01-10T21:14:05+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 5,
+      "url": "https://www.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "snippet": "Win11\n22H2\nBuild\n22621.105发布\n来源:卡饭网\n作者:Echo\n时间:2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014",
+      "summary": "Win11\n22H2\nBuild\n22621.105发布\n来源:卡饭网\n作者:Echo\n时间:2022-06-15\n11:20:11\n6月15日消息:微软今天在Release\n预览频道发布KB5014688(版本22621.105)更新。由于版本号较低,本次更新包括22621.160的一部分。\n这是Windows\n11\n22H2\nInsider\nBuild\n22621的累积更新,上周已向内部测试人员开放。\n微软已经提前宣布,他们希望在发布预览版和测试版渠道中测试各种更新和功能。稍后,两个通道将收到相同的更新。\n然而,微软似乎忘记了为新的Build\n22621.105\n(KB5014688)添加发布说明。点击“设置”中“更新”旁边的“了解更多”选项,会出现一个空白页面,没有更新日志说明。微软可能在它准备好之前就推出了它。\nWindows\n11\n22H2的RTM版本是22621(最低版本号)。微软发布了Windows\n11内部预览版22621.160\n(KB5014770)的测试版更新。这个更新带来了文件资源管理器标签,以及导航更新。",
+      "date_published": "2022-06-15T11:20:11+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7101456647159120384/",
+      "title": "RTM 正式敲定:微软承认 Win11 22H2 版本就是 Build 22621-今日头条",
+      "snippet": "@Michael Reinders 发现了一份微软刚发布的官方文件,硬件认证页面中提到 Windows 11 22H2 版本的 RTM 构建即为 22621。",
+      "summary": "@Michael Reinders 发现了一份微软刚发布的官方文件,硬件认证页面中提到 Windows 11 22H2 版本的 RTM 构建即为 22621。",
+      "date_published": "2022-05-25T07:59:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ligonggong.com/31509.html/amp/",
+      "title": "Windows 11 22H2 Build 22621.2283 RTM – 软件库",
+      "snippet": "微软Win11系统 下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微",
+      "summary": "微软Win11系统 下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 - 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 8月累积更新正式版 (KB5029263) Windows 11 22H2 (OS build 22621.2134) Update https://support.microsoft.com/zh-cn/help/5029263 特点描述 [Windows 11 NI-22H2]22621.2283 原版集成映像 23年9月第1次更新 - ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版 企业版多会话、IoT 企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO) - 这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布 - 没有添加任何三方数据,母盘选用的NI-22H2(22621.525)官方ISO镜像制作 - 使用工具只有DISM,没有删减任何内容,完全原版。系统镜像ESD格式生成ISO",
+      "date_published": "2023-08-08T06:53:14+08:00",
+      "site_name": "www.ligonggong.com"
+    },
+    {
+      "index": 8,
+      "url": "https://qianfangzy.com/46594.html",
+      "title": "系统推荐:Windows 11 22H2 Build 22621.2506 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软",
+      "summary": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 – 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 2023年3月累积更新正式版Windows 11 Version 22H2 with Update [22621.1485] 2023年3月28日(KB5023778) Windows 11 22H2 (OS build 22621.1485) Update https://support.microsoft.com/zh-cn/help/5023706 特点描述 [Windows 11 NI-22H2]22621.1485 原版集成映像 23年3月第2次更新 – ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版 企业版多会话、IoT 企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO) – 这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布 – 没有添加任何三方数据,母盘选用的CO-21H2",
+      "date_published": "2023-10-30T18:56:42+08:00",
+      "site_name": "哎呦不错往前方资源网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.aihao.cc/thread-54405-1-1.html",
+      "title": "Windows 11 21H2(OS Build 22000.100/1) - Windows 11 - 爱好论坛 - AiHao.Cc!",
+      "snippet": "查看: 805 | 回复: 6 861 主题 560 回帖 3042 积分 Windows 11, version 21H2 预览版于2021年6月首次推送发布,系统版本及命名简称21H2,OS内部版",
+      "summary": "查看: 805 | 回复: 6 861 主题 560 回帖 3042 积分 Windows 11, version 21H2 预览版于2021年6月首次推送发布,系统版本及命名简称21H2,OS内部版22000,本页面挖掘来源微软提供的Win11预览版中文版转换的原版ISO镜像,资源经过检索,文件准确靠谱。 微软系统更新UUP第三方查阅下载 https://uupdump.net/?lang=zh-cn 【UUP转制ISO工具】汉化:正义羊 uup-converter-wimlib v64 中文版 https://lanzoui.com/i5X50qw1m6h https://github.com/uup-dump/converter 特点描述 Cumulative Update for Windows 11 (10.0.22000.100) KB5004300 OS build 22000.x(推送版,初始版+更新补丁UUP转制ISO) OS build 22000.1(初始版,无任何累积更新补丁) 下载地址 :: Windows 11 Insider Preview v21H2 (OS Build 22000.100/1) Dev ISO https://cloud.189.cn/t/6n2mMbNRb6ny 访问码j5yt https://pan.baidu.com/s/1OX58rdvRs3ywTSbkZ31QPA 861 主题 560 回帖 3042 积分 Build 22000.100 中修复的错误 修复了在禁用浓度助手的情况下按下时间和日期按钮访问新通知时,导致 Explorer.exe 意外崩溃的问题。 右键单击任务栏中的网络、音量和电池图标时,在上下文菜单条目中添加了缺失的设置图标。 修复了导致任务栏上的时钟冻结并失去同步的问题。 修复了在与 Window",
+      "date_published": "2021-07-23T20:21:26+08:00",
+      "site_name": "www.aihao.cc"
+    },
+    {
+      "index": 10,
+      "url": "http://news.pconline.com.cn/broadcasting/2206/15075564.html",
+      "title": "ISO免费下!Win11 22H2正式版22621扩大推送:封杀破解安装用户_热点播报_太平洋电脑网资讯中心",
+      "snippet": "11年度更新22H2已经官宣,RTM正式版本号敲定为Build 22621,目前ISO镜像已经面向Insider会员开放下载。 今晨,微软面向Release Preview(发布预览)通道的Insid",
+      "summary": "11年度更新22H2已经官宣,RTM正式版本号敲定为Build 22621,目前ISO镜像已经面向Insider会员开放下载。 今晨,微软面向Release Preview(发布预览)通道的Insider会员推送了22H2(Build 22621),除非出现重大错误,否则它将很快抵达正式版通道,也就是普通非会员用户。 对于正版用户来说,Win11第一个正式版(Build 22000)的安全更新支持只到2023年10月,所以,如果没有什么特别原因,还是建议在Update开启后,尽快迭代22H2。 不过, 微软强调,22H2更新需要满足Win11最低硬件要求,否则无法升级。这意味着,那些此前使用PE或者工具绕过TPM 2.0以及CPU限制的老电脑,或不得不再次使用纯净安装的方式。",
+      "date_published": "2022-06-08T08:01:00+08:00",
+      "site_name": "太平洋科技资讯中心"
+    },
+    {
+      "index": 11,
+      "url": "https://news.pconline.com.cn/1503/15038885.html",
+      "title": "微软确定Windows 11的22H2的最终版本号为Build 22621_业界资讯_太平洋电脑网资讯中心",
+      "snippet": "Windows的下一个主要版本已经完成:正如预期的那样,build 22621就是Windows11版本22H2的最终版本。 当然,现在早已经没有以往压盘送厂的过程,已经没有真正意义上的\"RTM\"了,",
+      "summary": "Windows的下一个主要版本已经完成:正如预期的那样,build 22621就是Windows11版本22H2的最终版本。 当然,现在早已经没有以往压盘送厂的过程,已经没有真正意义上的\"RTM\"了,Windows 1122H2版在出现在新PC上并向公众发布之前和之后都会很快被更新版本取代,所谓正式版与否意义并不大。 该消息来自于Michael Reinders,他指出 微软 已经通过其技术社区博客确认这是最终版本。事实上,尽管它只在 Windows硬件认证页面 上出现过一次,但微软首次在公开场合详细介绍了与这个Windows版本有关的一些非常具体的内容。该公司在那里写道:\"Windows 11 22H2版经过认证的最低可接受的构建是RTM(即22621)\"。 Windows 11 build 22621大约两周前首次发布到Windows Insider Program的Beta频道。当时,微软指出,\"桌面右下角的构建水印在这个构建中不再出现,[但]这并不意味着[它]已经完成,水印将在未来的构建中返回给内部人员。\"但显然,今天的消息确实意味着它已经完成了最终的开发工作。 另外,并非巧合的是,微软在那时发布了这个版本的ISO文件,而且还有一个SDK。所以您可以通过Windows Insider Preview下载网站提前获取到Windows 11 22H2的最终版本,如果你想抢先一步安装,并愿意承担bug(如有)带来的不便的话。 【来源:cnBeta.COM】",
+      "date_published": "2022-05-25T14:58:00+08:00",
+      "site_name": "太平洋科技资讯中心"
+    },
+    {
+      "index": 12,
+      "url": "https://win11.ithome.com/archiver/641/408.htm",
+      "title": "有人买到预装 Win11 22H2 的新电脑,正式版本号为 Build 22621.521",
+      "snippet": "IT之家 9 月17 日消息,现有情报表明,微软Windows 11版本 22H2 更新将在 9 月20 日前后到来,目前已有微软内部员工收到Win1122H2 推送。 微软博客今年 5 月透露 In",
+      "summary": "IT之家 9 月17 日消息,现有情报表明,微软Windows 11版本 22H2 更新将在 9 月20 日前后到来,目前已有微软内部员工收到Win1122H2 推送。 微软博客今年 5 月透露 Insider build 22621 被选为 Windows 11 22H2(Sun Valley 2)的RTM 候选版本,只要满足最低版本号为 Build 22621 的系统都可以作为最终版本交付,而且后续还可以在这个基础上进一步更新。 此前有消息称,微软打算把最近的 22621.382 (KB5016632) 版本设定为 Windows 11 22H2 普遍可用版本 (GA),但现在看来版本号可能还要更新一些。 国外论坛 Thurott 上的网友 @WILL 近期购买了一台戴尔笔记本,不过令他感到惊讶的是该笔记本出现了全新的启动画面,最后发现该机内置系统为 Windows 11 22H2 Build 22621.521。 他表示:“我不确定这是不是真的,但我刚刚收到了一台装有 Windows 11 22H2 内部版本 22621.521 的戴尔笔记本电脑。我注意到它有些不同,因为它在启动时出现了新的圆形动画。有没有其他人拿到了预装 Windows 11 22H2 的新硬件?” IT之家获悉,微软周二面向 Release Preview 通道用户发布了 KB5017321 累积更新,用户安装之后版本号升至 Build 22621.521。包括微软官方支持论坛在内的多个社区和社交平台上都有用户反馈成功安装该更新。 近期,微软“入门”应用还无意中透露了 22H2 功能更新名称,被简单地称为“Windows 11 2022 更新”。然而,在意识到名称泄露后,微软公司已迅速将其删除。 对于运行原始版本的 Windows 11 21H2 用户,将可以无缝升级到 Windows 11 22",
+      "date_published": "2022-09-17T07:20:29+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kafan.cn/news/12302.html",
+      "title": "消息称微软Win11 22H2 RTM正式版定为Build 22621.382 - 卡饭网",
+      "snippet": "消息称微软Win11\n22H2\nRTM正式版定为Build\n22621.382\n来源:蓝点网\n作者:山外的鸭子哥\n时间:2022-08-26\n10:26:47\n我们已经知道Windows\n11\n22H",
+      "summary": "消息称微软Win11\n22H2\nRTM正式版定为Build\n22621.382\n来源:蓝点网\n作者:山外的鸭子哥\n时间:2022-08-26\n10:26:47\n我们已经知道Windows\n11\n22H2\nRTM版就是Build\n22621\n,\n微软早在5月份就提供这个版本的ISO镜像文件。\n当然如你所知这个版本还在测试中所以版本号还在增加,不过现在已经有消息表明最终的小版本号已经定档。\nWindows\n11\n22H2\nBuild\n22621.382版,对应累积更新编号为\nKB5016632\n号\n,\n发布时间是2022年8月9日。\n这个累积更新就是微软在本月发布的B类稳定版更新,由此推算微软应该已经做好新版镜像文件给OEM伙伴。\n已经升级的用户该怎么办?\n凉拌炒鸡蛋!事实上已经通过镜像文件升级\nWindows\n11\n22H2\nBuild\n22621.xxx\n版的用户不需要做任何事。\n目前\nWindows\nInsider\nBeta\nChannel\n通道最新版为Build\n22621.586版,也就是版本号是高于RTM正式版。\n如果用户通过镜像安装后没有参加预览计划,那此时版本号比较低安装8月份累积更新就是Build\n22621.382\n如果用户通过镜像升级后参与预览版\n,\n现在退出预览计划即可\n,\n等一段时间正式版就会超过Build\n22621.586\n所以想要平滑过渡到正式版通道没有任何问题,要说有问题也是22622.xxx版,这个版本暂时还不清楚情况。\n理论上说这并行版本应该会继续提供测试版专属的更新用来测试新功能,对用户来说与正式版应该区别不大。",
+      "date_published": "2022-08-26T10:26:47+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 14,
+      "url": "https://m.kafan.cn/news/12302.html",
+      "title": "消息称微软Win11 22H2 RTM正式版定为Build 22621.382 - 卡饭网",
+      "snippet": "消息称微软Win11\n22H2\nRTM正式版定为Build\n22621.382\n蓝点网\n山外的鸭子哥\n2022-08-26\n10:26:47\n我们已经知道Windows\n11\n22H2\nRTM版就是B",
+      "summary": "消息称微软Win11\n22H2\nRTM正式版定为Build\n22621.382\n蓝点网\n山外的鸭子哥\n2022-08-26\n10:26:47\n我们已经知道Windows\n11\n22H2\nRTM版就是Build\n22621\n,\n微软早在5月份就提供这个版本的ISO镜像文件。\n当然如你所知这个版本还在测试中所以版本号还在增加,不过现在已经有消息表明最终的小版本号已经定档。\nWindows\n11\n22H2\nBuild\n22621.382版,对应累积更新编号为\nKB5016632\n号\n,\n发布时间是2022年8月9日。\n这个累积更新就是微软在本月发布的B类稳定版更新,由此推算微软应该已经做好新版镜像文件给OEM伙伴。\n已经升级的用户该怎么办?\n凉拌炒鸡蛋!事实上已经通过镜像文件升级\nWindows\n11\n22H2\nBuild\n22621.xxx\n版的用户不需要做任何事。\n目前\nWindows\nInsider\nBeta\nChannel\n通道最新版为Build\n22621.586版,也就是版本号是高于RTM正式版。\n如果用户通过镜像安装后没有参加预览计划,那此时版本号比较低安装8月份累积更新就是Build\n22621.382\n如果用户通过镜像升级后参与预览版\n,\n现在退出预览计划即可\n,\n等一段时间正式版就会超过Build\n22621.586\n所以想要平滑过渡到正式版通道没有任何问题,要说有问题也是22622.xxx版,这个版本暂时还不清楚情况。\n理论上说这并行版本应该会继续提供测试版专属的更新用来测试新功能,对用户来说与正式版应该区别不大。",
+      "date_published": "2022-08-26T10:26:47+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 15,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "snippet": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,",
+      "summary": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,内部版本号升至\n22631\n5262\n,开始菜单集成Phone\nLink、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控\n#教程\n2025-05-21\n09:05:32",
+      "date_published": "2025-06-06T04:06:06+08:00",
+      "site_name": "soft.china.com"
+    },
+    {
+      "index": 16,
+      "url": "https://m.jb51.net/softs/885237.html",
+      "title": "Win11 22H2下载 Windows11 2022(Win11 22H2) 22621.1848 X64 专业精简版 V2023.06 下载-脚本之家",
+      "snippet": "Windows\n11\nRelease\nPreview\nBuild\n22621.1848发布预览通道版2023年06月更新,目前已推送Release\nPreview(发布预览通道)。Windows\n11",
+      "summary": "Windows\n11\nRelease\nPreview\nBuild\n22621.1848发布预览通道版2023年06月更新,目前已推送Release\nPreview(发布预览通道)。Windows\n11,\nversion\n22H2正式版,OS内部版Build\n22621.x,本页面资源来源微软提供的Win11预览版中文版第三方UUP转换的原版ISO镜像下载,资源经过检索,版本准确靠谱。\n特点描述\n[Windows\n11\nNI-22H2]22621.1848\n原版集成映像\n23年6月第1次更新\n-\nananhaid\n●\n13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为:\n」家庭版、专业版、企业版、教育版、专业工作站版、专业教育版、家庭单语言版、家庭中文版\n」企业版多会话、IoT\n企业版、SE版、专业单语言版、专业中文版(总共13个版本映像生成ISO)\n-\n这里发布的是官方MSVS渠道版前面8个版+转换后的5个版,总共13个集成发布\n-\n没有添加任何三方数据,母盘选用的CO-21H2(22000.194)官方ISO镜像制作\n-\n使用工具只有DISM,没有删减任何内容,完全原版。系统镜像ESD格式生成ISO\n●\n集成功能和更新补丁:\n集成功能:\n.net\nframework\n3.5、.net\nframework\n4.8.1\n集成补丁:\nKB5027231(23年6月累积更新\n22621.1848)(6月14日)\nKB5027119(23年6月\n.net\n累积更新)(6月14日)\n原版\nISO\n内置的密钥无改动,有数字权利的安装之后记得改成公共密钥(\\sources\\product.ini)\n关于品牌机,为了跳过读取板载随机附送操作系统版本从而没有版本选择,已在\nsources\n目录内添加\nei.cfg\n文件,比如机器默认为家庭中文版,全新安装会时",
+      "date_published": "2023-06-15T00:00:00+08:00",
+      "site_name": "脚本之家"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://uupdump.net/known.php?q=category:w11-22h2",
+      "title": "category:w11-22h2 - 浏览已知内部版本 - UUP dump",
+      "snippet": "浏览已知内部版本 Windows 11 Windows Server Windows 10 根据你的查询,共找到 287 个内部版本。 内部版本 体系结构 添加日期 Windows 11, version 22H2 (22621.4890) amd64 x64 2025-02-12 02:00:42 CST Windows 11, version 22H2 (22621.4890) arm64",
+      "summary": null,
+      "date": "2025-02-12",
+      "site": "uupdump.net"
+    },
+    {
+      "index": 2,
+      "url": "https://support.microsoft.com/zh-cn/topic/2023-%E5%B9%B4-11-%E6%9C%88-14-%E6%97%A5-kb5032190-os-%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-2715-%E5%92%8C-22631-2715-f9e3e13c-5e98-42c2-add8-f075841ca812",
+      "title": "2023 年 11 月 14 日 — KB5032190 (OS 内部版本 22621.2715 和 22631.2715)",
+      "snippet": "Windows 11 版本 23H2 Windows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预",
+      "summary": null,
+      "date": "2024-02-27",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 3,
+      "url": "https://m.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "snippet": "Win11 22H2 Build 22621.105发布 卡饭网 Echo 2022-06-15 11:20:11 6月15日消息:微软今天在Release 预览频道发布KB5014688(版本22621.105)更新。由于版本号较低,本次更新包括22621.160的一部分。 这是Windows 11 22H2 Insider Build 22621的累积更新,上周已向内部测试人员开放。 微软已经提前宣布,他们希望在发布预览版和测试版渠道中测试各种更新和功能。稍后,两个通道将收到相同的更新。 然而,微软似乎忘记了为新的Build 22621.105 (KB5014688)添加发布说明。点击“设置”中“更新”旁边的“了解更多”选项,会出现一个空白页面,没有更新日志说明。微软可能在它准备好之前就推出了它。 Windows 11 22H2的RTM版本是22621(最低版本号)。微软发布了Windows 11内部预览版22621.160 (KB5014770)的测试版更新。这个更新带来了文件资源管理器标签,以及导航更新。",
+      "summary": null,
+      "date": "2022-06-15",
+      "site": "kafan.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://support.microsoft.com/zh-cn/help/5022303",
+      "title": "2023 年1月10 日-KB5022303 (OS 内部版本 22621.1105) - Microsoft 支持",
+      "snippet": "相关主题 Applies To Windows 11 version 22H2, all editions 发布日期: 2023/1/10 版本: OS 内部版本 22621.1105 重要: 对于Windows 恢复环境 (WinRE)设备,请参阅 更新 (1/20/23) Windows 恢复环境 (WinRE)",
+      "summary": null,
+      "date": "2023-01-10",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.kafan.cn/news/11369.html",
+      "title": "Win11 22H2 Build 22621.105发布 - 卡饭网",
+      "snippet": "Win11 22H2 Build 22621.105发布 来源:卡饭网 作者:Echo 时间:2022-06-15 11:20:11 6月15日消息:微软今天在Release 预览频道发布KB5014688(版本22621.105)更新。由于版本号较低,本次更新包括22621.160的一部分。 这是Windows 11 22H2 Insider Build 22621的累积更新,上周已向内部测试人员开放。 微软已经提前宣布,他们希望在发布预览版和测试版渠道中测试各种更新和功能。稍后,两个通道将收到相同的更新。 然而,微软似乎忘记了为新的Build 22621.105 (KB5014688)添加发布说明。点击“设置”中“更新”旁边的“了解更多”选项,会出现一个空白页面,没有更新日志说明。微软可能在它准备好之前就推出了它。 Windows 11 22H2的RTM版本是22621(最低版本号)。微软发布了Windows 11内部预览版22621.160 (KB5014770)的测试版更新。这个更新带来了文件资源管理器标签,以及导航更新。",
+      "summary": null,
+      "date": "2022-06-15",
+      "site": "kafan.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7101456647159120384/",
+      "title": "RTM 正式敲定:微软承认 Win11 22H2 版本就是 Build 22621-今日头条",
+      "snippet": "@Michael Reinders 发现了一份微软刚发布的官方文件,硬件认证页面中提到 Windows 11 22H2 版本的 RTM 构建即为 22621。",
+      "summary": null,
+      "date": "2022-05-25",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ligonggong.com/31509.html/amp/",
+      "title": "Windows 11 22H2 Build 22621.2283 RTM – 软件库",
+      "snippet": "微软Win11系统 下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 - 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 8月累积更新正式版 (KB5029263) Windows 11 22H2 (OS build 22621.2134) Update https://support.microsoft.com/zh-cn/help/5029263 特点描述 [Windows 11 NI-22H2]22621.2283 原版集成映像 23年9月第1次更新 - ananhaid 13合1:直接选取所需版本即可安装,也支持安装之后使用其他密钥转换版本,包含版本为: 家庭版、专业版、企业版、教育版、专业",
+      "summary": null,
+      "date": "2023-08-08",
+      "site": "ligonggong.com"
+    },
+    {
+      "index": 8,
+      "url": "https://qianfangzy.com/46594.html",
+      "title": "系统推荐:Windows 11 22H2 Build 22621.2506 RTM-哎呦不错往前方资源网",
+      "snippet": "微软Win11系统下载,微软Win11 22H2正式版,微软Win11 Build 22621正式版,微软Windows 11 22H2正式版,Windows 11 22H2官方正式版首个初始版的微软原版ISO镜像于2022年9月推出,系统版本为22H2,OS内部版本为22621,站点此页提供的Win11系统为微软官方原版集成累积更新的完整版ISO镜像. 新版变化 UUP dump(第三方查询下载页面) https://uupdump.net/?lang=zh-cn Windows 11 – 版本信息 | Microsoft Docs https://docs.microsoft.com/zh-cn/windows/release-health/windows11-release-information 2023年3月累积更新正式版Windows 11 Version 22H2 with Update [22621.1485] 2023年3月28日(KB5023778) Windows 11 22H2 (OS build 22621.1485) Update https://support.microsoft.com/zh-cn/help/5023706 特点描述 [Windows 11 NI-22H2]22621.1485 原版集成映像 23年3月第2次更新 – ananhaid",
+      "summary": null,
+      "date": "2023-10-30",
+      "site": "qianfangzy.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.aihao.cc/thread-54405-1-1.html",
+      "title": "Windows 11 21H2(OS Build 22000.100/1) - Windows 11 - 爱好论坛 - AiHao.Cc!",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://news.pconline.com.cn/broadcasting/2206/15075564.html",
+      "title": "ISO免费下!Win11 22H2正式版22621扩大推送:封杀破解安装用户_热点播报_太平洋电脑网资讯中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://news.pconline.com.cn/1503/15038885.html",
+      "title": "微软确定Windows 11的22H2的最终版本号为Build 22621_业界资讯_太平洋电脑网资讯中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://win11.ithome.com/archiver/641/408.htm",
+      "title": "有人买到预装 Win11 22H2 的新电脑,正式版本号为 Build 22621.521",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.kafan.cn/news/12302.html",
+      "title": "消息称微软Win11 22H2 RTM正式版定为Build 22621.382 - 卡饭网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.kafan.cn/news/12302.html",
+      "title": "消息称微软Win11 22H2 RTM正式版定为Build 22621.382 - 卡饭网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.jb51.net/softs/885237.html",
+      "title": "Win11 22H2下载 Windows11 2022(Win11 22H2) 22621.1848 X64 专业精简版 V2023.06 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "462087ac7054a5b79301bd0283457f9ad62002172dfaa676b72627aafc0c9b2c",
+    "candidates": "a616e349d31c4f2bef4be3d25b504acfebd35ec0eb941a90463a8de60e607662",
+    "file": "4bf1ba3e5b0e7e7c9cefced43dbe72d711a19c80039c1f6070dd00538e945fe7"
+  }
+}

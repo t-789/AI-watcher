@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-4DA720DC",
+  "query_id": "b6-dev/Q-37",
+  "provider": "bocha",
+  "query": "MacBook Air M4 芯片 十核CPU 四性能核六能效核 GPU",
+  "clean_query": "MacBook Air M4 芯片 十核CPU 四性能核六能效核 GPU",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:10Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.sohu.com/a/866457569_121924584",
+      "title": "苹果新品发布:搭载M4芯片的MacBook Air重磅来袭,性能提升不容错过_用户_产品",
+      "snippet": "根据业内权威分析师的预测,新款MacBook Air很可能搭载最新的M4芯片,首次引入10核CPU和10核GPU,意味着这一系列产品将获得显著的性能提升。在此前的Geekbench6测试中,M4芯片的",
+      "summary": "根据业内权威分析师的预测,新款MacBook Air很可能搭载最新的M4芯片,首次引入10核CPU和10核GPU,意味着这一系列产品将获得显著的性能提升。在此前的Geekbench6测试中,M4芯片的多核CPU性能相比于其前身M3芯片,提升了约25%。 新款MacBook Air不仅硬件性能有所增强,内存配置也有所提高,全系产品的最低内存配置由8GB提升至16GB。这一改变将显著增强用户的多任务处理能力,适用于需要使用复杂应用程序和大型文件的用户。同时,为了提升视频通话质量,全新款MacBook Air将配备1200万像素的摄像头,并新增“居中显示”功能,该功能能够在视频通话中自动追踪用户,同时显示桌面的俯视图。与市场上其他同类产品相比,搭载M4芯片的新机型将具备更高的处理能力和更强的性能表现。",
+      "date_published": "2025-03-04T00:57:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 2,
+      "url": "https://comment.zol.com.cn/13/10722857_0_0_1.html",
+      "title": "【笔记本文章评论】苹果M4芯片MacBook Air限时特惠-ZOL中关村在线",
+      "snippet": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和2...[查看全文]",
+      "summary": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和2...[查看全文]",
+      "date_published": "2026-05-15T00:00:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 3,
+      "url": "https://comment.zol.com.cn/13/10852886_0_0_1.html",
+      "title": "【笔记本文章评论】M4芯片MacBook Air限时特惠-ZOL中关村在线",
+      "snippet": "苹果2025款MacBook\nAir\n15英寸笔记本电脑搭载全新M4芯片,拥有10核中央处理器和10核图形处理器,性能强劲流畅,轻松应对日常办公、创意设计与多任务处...[查看全文]",
+      "summary": "苹果2025款MacBook\nAir\n15英寸笔记本电脑搭载全新M4芯片,拥有10核中央处理器和10核图形处理器,性能强劲流畅,轻松应对日常办公、创意设计与多任务处...[查看全文]",
+      "date_published": "2026-05-15T00:00:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/865950931_121798711",
+      "title": "苹果MacBook Air M4芯片本周发布,性能提升25%!_用户_工具_头像",
+      "snippet": "新款MacBook Air将搭载苹果最新发布的M4芯片,该芯片配备了强大的10核CPU和10核GPU,性能较上一代M3芯片有了显著提升。根据Geekbench 6的测试结果,M4芯片在多核CPU性能方",
+      "summary": "新款MacBook Air将搭载苹果最新发布的M4芯片,该芯片配备了强大的10核CPU和10核GPU,性能较上一代M3芯片有了显著提升。根据Geekbench 6的测试结果,M4芯片在多核CPU性能方面比M3芯片快达25%,这将为用户带来更加流畅的使用体验。 除了性能上的提升,新款MacBook Air还在摄像头方面进行了升级。新款将配备1200万像素摄像头,并支持“居中显示”功能。",
+      "date_published": "2025-03-02T22:53:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 5,
+      "url": "https://m.sohu.com/coo/heisha/870672813_122181162?scm=10008.7964_13-7964_13-1111_1111.0-0.0.0",
+      "title": "M4 MacBook Air测评：19小时续航 4倍性能提升，轻薄本新王诞生",
+      "snippet": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,",
+      "summary": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。\n1. **M4芯片:能效再创新高** \nM4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。\n2. **内存与存储:跨越式升级** \nM4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。",
+      "date_published": "2025-03-14T08:01:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20250305A04P0A00",
+      "title": "苹果CEO库克官宣新品:M4 MacBook Air本周震撼发布",
+      "snippet": "资料显示,M4芯片此前已由iPad Pro首发搭载,其采用第二代3nm制程,内含高达280亿颗晶体管,统一内存带宽达120GB/s。CPU方面,M4芯片包含了4个性能核和6个能效核,均配备新一代机器学",
+      "summary": "资料显示,M4芯片此前已由iPad Pro首发搭载,其采用第二代3nm制程,内含高达280亿颗晶体管,统一内存带宽达120GB/s。CPU方面,M4芯片包含了4个性能核和6个能效核,均配备新一代机器学习加速器,性能表现极为出色。而在GPU方面,M4采用新一代10核GPU架构,具备动态缓存的强大功能,支持硬件加速的网格着色、光线追踪等先进技术。      除了升级至强大的M4芯片外,新款MacBook Air在内存方面也进行了全面升级。顶配版预计会配备32GB内存,而标配则是16GB内存起步。这一配置无疑将使得新款MacBook Air成为苹果史上最强悍的Air笔记本,满足用户对于高性能和便携性的双重需求。",
+      "date_published": "2025-03-05T12:05:14+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 7,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络",
+      "summary": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术)1; 初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 16GB 统一内存 可选配: 24GB 或32GB 16GB 16GB 统一内存 可选配: 24GB 或32GB 24GB 24GB 统一内存 可选配: 32GB 最长可达 18 小时的流媒体视频播放 最长可达 15 小时",
+      "date_published": "2024-05-05T21:58:54+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 8,
+      "url": "https://www.apple.com.cn/shop/product/fw1j3ch/a",
+      "title": "翻新 15 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 星光色 - Apple (中国大陆)",
+      "snippet": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n15.3\n英寸\n(对角线)\nLED\n背光显",
+      "summary": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n15.3\n英寸\n(对角线)\nLED\n背光显示屏\n(采用\nIPS\n技术)1;初始分辨率\n2880\nx\n1864\n(224\nppi)\n容量\n充电和外设扩展\n显示器支持、视频支持和摄像头\n12MP\nCenter\nStage\n摄像头,支持桌上视角功能\n同时支持初始分辨率下的内置显示屏\n(可显示\n10\n亿色彩)\n以及:\n多达两台分辨率最高达\n6K\n(60Hz)\n的外接显示器\n支持通过\nUSB‐C\n进行原生\nDisplayPort\n1.4\n输出\n支持的格式包括\nHEVC、H.264、AV1\n和\nProRes\nHDR\n支持包括杜比视界、HDR10+/HDR10\n和\nHLG\n电池和电源\n可快速充电\n(使用\n70W\nUSB-C\n电源适配器)\n音频\n使用内置扬声器播放杜比全景声音乐或视频时支持空间音频功能\n支持动态头部追踪的空间音频\n(需搭配兼容的\nAirPods、AirPods\nPro\n或\nAirPods\nMax\n机型)6\n3.5\n毫米耳机插孔,具备先进的高阻抗耳机支持功能\n无线连接\n键盘和触控板\n78\n个\n(ANSI)\n或\n79\n个\n(ISO)\n按键,包括\n12\n个全尺寸功能键和\n4\n个方向键\n(呈倒\nT\n形排列)\n力度触控板可实现精准光标控制和压力感应功能;支持用力点按、加速控制、压力感应绘图和多点触控手势\n尺寸与重量\n中国能效标识:\n依据相关规定,该能效标识为本产品最新适用标识。在法定过渡期内,你收到的产品可能加贴旧版或新版标识。受标准变化影响,该产品的新旧版能效标识在能效等级、测试值等方面可能存在差异,但产品实际性能相同。",
+      "date_published": "2026-05-31T09:57:34+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 9,
+      "url": "https://www.apple.com.cn/shop/product/g1cu1ch/a",
+      "title": "翻新 13 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 银色 - Apple (中国大陆)",
+      "snippet": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n13.6\n英寸\n(对角线)\nLED\n背光显",
+      "summary": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n13.6\n英寸\n(对角线)\nLED\n背光显示屏\n(采用\nIPS\n技术)1;\n初始分辨率\n2560\nx\n1664\n(224\nppi)\n容量\n充电和外设扩展\n显示器支持、视频支持和摄像头\n12MP\nCenter\nStage\n摄像头,支持桌上视角功能\n同时支持初始分辨率下的内置显示屏\n(可显示\n10\n亿色彩)\n以及:\n多达两台分辨率最高达\n6K\n(60Hz)\n的外接显示器\n支持通过\nUSB‐C\n进行原生\nDisplayPort\n1.4\n输出\n支持的格式包括\nHEVC、H.264、AV1\n和\nProRes\nHDR\n支持包括杜比视界、HDR10+/HDR10\n和\nHLG\n电池和电源\n可快速充电\n(使用\n70W\nUSB-C\n电源适配器)\n音频\n使用内置扬声器播放杜比全景声音乐或视频时支持空间音频功能\n支持动态头部追踪的空间音频\n(需搭配兼容的\nAirPods、AirPods\nPro\n或\nAirPods\nMax\n机型)6\n3.5\n毫米耳机插孔,具备先进的高阻抗耳机支持功能\n无线连接\n键盘和触控板\n78\n个\n(ANSI)\n或\n79\n个\n(ISO)\n按键,包括\n12\n个全尺寸功能键和\n4\n个方向键\n(呈倒\nT\n形排列)\n力度触控板可实现精准光标控制和压力感应功能;支持用力点按、加速控制、压力感应绘图和多点触控手势\n尺寸与重量\n中国能效标识:\n依据相关规定,该能效标识为本产品最新适用标识。在法定过渡期内,你收到的产品可能加贴旧版或新版标识。受标准变化影响,该产品的新旧版能效标识在能效等级、测试值等方面可能存在差异,但产品实际性能相同。",
+      "date_published": "2026-05-31T09:59:01+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/shop/buy-mac/macbook-air",
+      "title": "Choose your new MacBook Air.",
+      "snippet": "Select a finish M4 chip with 10-core CPU 10-core GPU Processor 512GB Storage Sky Blue\nSky Blue Silve",
+      "summary": "Select a finish M4 chip with 10-core CPU 10-core GPU Processor 512GB Storage Sky Blue\nSky Blue Silver Starlight Midnight\nNew\n 10-Core CPU\n 10-Core GPU\n 16GB Unified Memory\n 512GB SSD Storage  footnote  ¹\n16-core Neural Engine 13.6-inch Liquid Retina display with True Tone² 12MP Center Stage camera MagSafe 3 charging port Two Thunderbolt 4 ports Support for up to two external displays Magic Keyboard with Touch ID  Force Touch trackpad 35W Dual USB-C Port Compact Power Adapter\nApple Intelligence  Footnote  ∆\n$1,199.00\nor\n$99.91 /mo. per month  for 12  mo. months Footnote  *\nGet 3% Daily Cash with Apple Card\nApple Trade In\nGet credit toward a new Mac when you trade in your eligible computer. Or recycle it for free. Footnote ◊◊\nHow does trade-in work?\n/mo. per month  for 12  mo. months Footnot",
+      "date_published": "2025-03-14T09:02:45+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4.995541.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck CN",
+      "snippet": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-Core,\n20.5\nW\nPL2\n/\nShort\nBurst,\n9\nW\nPL1\n/\nSustainedMemory16\nGB\n,\nLPDDR5-7500,\nonboardDisplay15.30\ninch\n16:10,\n2880\nx\n1864\npixel\n224\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP1024Z,\n1024\nGB\n,\n955\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\nAudio\nConnections:\n3.5\nmm\nStereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingBroadcom\n0x14E4,\n0x4388\nWiFi\n6E\nAirPort\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.5\nx\n340.4\nx\n237.6Battery66.5\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n15\nSequoiaCameraWebcam:\n12\nMP\nCenter\nStage\nPrimary\nCamera:\n12\nMPixAddit",
+      "date_published": "2025-04-08T20:17:09+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7484709208219320843/",
+      "title": "2025苹果新款MacBook Air - 今日头条",
+      "snippet": "一、性能核心:M4芯片的强大加持新款MacBook Air搭载的M4芯片,无疑是最大的亮点。这颗采用10核CPU(4个性能核心 + 6个能效核心)和10核GPU架构的芯片,相比M3芯片,单核和多核性能",
+      "summary": "一、性能核心:M4芯片的强大加持新款MacBook Air搭载的M4芯片,无疑是最大的亮点。这颗采用10核CPU(4个性能核心 + 6个能效核心)和10核GPU架构的芯片,相比M3芯片,单核和多核性能提升了约20%,相较于M1芯片更是实现了最高2倍的性能提升 。无论是处理日常办公的各类文档、表格,还是进行复杂的视频剪辑工作,亦或是运行大型游戏,M4芯片都能轻松驾驭,毫无压力。二、外观革新:全新天蓝色配色MacBook Air给人眼前一亮的感觉,新增的“天蓝色”配色成为了颜值担当。这种金属质感涂层的配色,在光线的照射下呈现出动态渐变效果,官方称之为“蓝色最浅的色阶”,清新又不失高级感。它取代了原有的深空灰色,与午夜色、星光色和银色一同构成了丰富的四色阵容,满足了不同用户对于个性化和审美的多样需求。而且,新款MacBook Air还随机附赠与机身同色的MagSafe充电线,从细节处彰显品质与贴心,为追求个性化的用户增添了一份独特的魅力。三、功能升级:多方面的体验优化1. 双屏外接,高效协作:新款MacBook Air支持同时连接两台6K分辨率的外部显示器,再加上内置的Liquid Retina显示屏,用户可以轻松实现三屏联动。这一重大升级彻底解决了此前MacBook Air在连接外部显示器时的限制,无论是商务人士需要在多个任务之间快速切换、协同处理,还是学生进行项目协作时需要同时查看多个资料,都能更加得心应手,大大提高了工作和学习的效率。2. 视频会议功能升级:配备的1200万像素Center Stage摄像头,支持自动追踪用户在视频通话中的动作,确保用户始终处于画面中央,让视频通话更加流畅自然。新增的“桌面视图”功能还可以同时显示用户本人及其桌面的俯视图,非常适合在线教学、产品演示等场景,能够更好地展示内容,增强互动性。3. 网络与生态联动优化:支持Wi-Fi 6E连接,为用",
+      "date_published": "2025-03-23T02:55:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 13,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-15-M4.995531.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-Core,\n20.5\nW\nPL2\n/\nShort\nBurst,\n9\nW\nPL1\n/\nSustainedMemory16\nGB\n,\nLPDDR5-7500,\nonboardDisplay15.30\ninch\n16:10,\n2880\nx\n1864\npixel\n224\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP1024Z,\n1024\nGB\n,\n955\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\nAudio\nConnections:\n3.5\nmm\nStereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingBroadcom\n0x14E4,\n0x4388\nWiFi\n6E\nAirPort\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.5\nx\n340.4\nx\n237.6\n(\n=\n0.45\nx\n13.4\nx\n9.35\nin)Battery66.5\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n15\nSequoiaCameraWebcam:\n12\nMP\nCenter\nStage\nP",
+      "date_published": "2025-04-08T20:17:08+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 14,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4",
+      "summary": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。\n[1]\n媒体处理能力\n媒体处理引擎支持H.264、HEVC、ProRes和ProRes\nRAW硬件加速,并支持AV1解码。\n[1]\n内存与存储\n标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。\n[1]\n显示屏\n配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880\nx\n1864(224\nppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。\n[1]\n连接与接口\n接口包括两个雷雳4\n端口,最高速率40Gb/s,支持充电、DisplayPort和USB\n4;一个MagSafe\n3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。\n[1]\n无线与网络\n无线连接支持Wi-Fi\n6E\n(802.11ax)\n和蓝牙5.3。\n[1]\n摄像头与音频\n配备12MP\nCenter\nStage摄像头,支持1080p高清视频拍摄和桌上视角功能。音频系统采用六扬声器设计,带振动抵消低音单元,支持空间音频和杜比全景声;并配备三麦克风阵列,支持波束成形。\n[1]\n电池与续航\n内置66.5瓦时锂聚合物电池,在播放流媒体视频时续航最长可达18小时,无线上网时最长可达15小时。标配35W双USB-C端口小型电源适配器和USB-C转MagSafe\n3连接线,支持使用70W\nUSB-C电源适配器",
+      "date_published": "2026-03-05T09:08:02+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 15,
+      "url": "https://apple.tmall.com/p/rd226511.htm",
+      "title": "购买 MacBook Air-Apple Store 官方旗舰店-天猫Tmall.com",
+      "snippet": "选择你的新款 MacBook Air。 M1 芯片机型 新款 M2 芯片机型 深空灰色 金色 银色 8 核中央处理器 7 核图形处理器 8GB 统一内存 256GB 固态硬盘 1 16 核神经网络引擎",
+      "summary": "选择你的新款 MacBook Air。 M1 芯片机型 新款 M2 芯片机型 深空灰色 金色 银色 8 核中央处理器 7 核图形处理器 8GB 统一内存 256GB 固态硬盘 1 16 核神经网络引擎 13 英寸视网膜显示屏,支持原彩显示 两个雷雳 / USB 4 端口 带有触控 ID 的妙控键盘 力度触控板 30W USB-C 电源适配器 1GB = 10 亿字节,1TB = 1 万亿字节;格式化之后的实际容量可能较小。",
+      "date_published": "2022-10-26T20:07:38+08:00",
+      "site_name": "apple.tmall.com"
+    },
+    {
+      "index": 16,
+      "url": "https://m.zol.com.cn/article/10852886.html",
+      "title": "M4芯片MacBook Air限时特惠-中关村在线",
+      "snippet": "苹果2025款MacBook\nAir\n15英寸笔记本电脑搭载全新M4芯片,拥有10核中央处理器和10核图形处理器,性能强劲流畅,轻松应对日常办公、创意设计与多任务处理。配备16GB统一内存和512GB",
+      "summary": "苹果2025款MacBook\nAir\n15英寸笔记本电脑搭载全新M4芯片,拥有10核中央处理器和10核图形处理器,性能强劲流畅,轻松应对日常办公、创意设计与多任务处理。配备16GB统一内存和512GB固态硬盘,运行更迅捷,存储更高效。15英寸绚丽视网膜显示屏带来沉浸式视觉体验,纤薄机身搭配午夜色外观,时尚且富有质感。续航持久,满足全天使用需求。现京东活动售价9699元,参与10%补贴立减969.9元,PLUS会员下单实付仅8685.46元,品质之选超值入手,不容错过。Apple/苹果AI笔记本/2025款MacBookAir\n15英寸M4(10+10核)16G\n5...9699元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2025-11-22T00:00:00+08:00",
+      "site_name": "中关村在线"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.sohu.com/a/866457569_121924584",
+      "title": "苹果新品发布:搭载M4芯片的MacBook Air重磅来袭,性能提升不容错过_用户_产品",
+      "snippet": "根据业内权威分析师的预测,新款MacBook Air很可能搭载最新的M4芯片,首次引入10核CPU和10核GPU,意味着这一系列产品将获得显著的性能提升。在此前的Geekbench6测试中,M4芯片的多核CPU性能相比于其前身M3芯片,提升了约25%。 新款MacBook Air不仅硬件性能有所增强,内存配置也有所提高,全系产品的最低内存配置由8GB提升至16GB。这一改变将显著增强用户的多任务处理能力,适用于需要使用复杂应用程序和大型文件的用户。同时,为了提升视频通话质量,全新款MacBook Air将配备1200万像素的摄像头,并新增“居中显示”功能,该功能能够在视频通话中自动追踪用户,同时显示桌面的俯视图。与市场上其他同类产品相比,搭载M4芯片的新机型将具备更高的处理能力和更强的性能表现。",
+      "summary": null,
+      "date": "2025-03-04",
+      "site": "sohu.com"
+    },
+    {
+      "index": 2,
+      "url": "https://comment.zol.com.cn/13/10722857_0_0_1.html",
+      "title": "【笔记本文章评论】苹果M4芯片MacBook Air限时特惠-ZOL中关村在线",
+      "snippet": "苹果Apple 2025款MacBook Air 13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和2...[查看全文]",
+      "summary": null,
+      "date": "2026-05-15",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://comment.zol.com.cn/13/10852886_0_0_1.html",
+      "title": "【笔记本文章评论】M4芯片MacBook Air限时特惠-ZOL中关村在线",
+      "snippet": "苹果2025款MacBook Air 15英寸笔记本电脑搭载全新M4芯片,拥有10核中央处理器和10核图形处理器,性能强劲流畅,轻松应对日常办公、创意设计与多任务处...[查看全文]",
+      "summary": null,
+      "date": "2026-05-15",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/865950931_121798711",
+      "title": "苹果MacBook Air M4芯片本周发布,性能提升25%!_用户_工具_头像",
+      "snippet": "新款MacBook Air将搭载苹果最新发布的M4芯片,该芯片配备了强大的10核CPU和10核GPU,性能较上一代M3芯片有了显著提升。根据Geekbench 6的测试结果,M4芯片在多核CPU性能方面比M3芯片快达25%,这将为用户带来更加流畅的使用体验。 除了性能上的提升,新款MacBook Air还在摄像头方面进行了升级。新款将配备1200万像素摄像头,并支持“居中显示”功能。",
+      "summary": null,
+      "date": "2025-03-02",
+      "site": "sohu.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.sohu.com/coo/heisha/870672813_122181162?scm=10008.7964_13-7964_13-1111_1111.0-0.0.0",
+      "title": "M4 MacBook Air测评：19小时续航 4倍性能提升，轻薄本新王诞生",
+      "snippet": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。 1. **M4芯片:能效再创新高** M4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。 2. **内存与存储:跨越式升级** M4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。",
+      "summary": null,
+      "date": "2025-03-14",
+      "site": "sohu.com"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20250305A04P0A00",
+      "title": "苹果CEO库克官宣新品:M4 MacBook Air本周震撼发布",
+      "snippet": "资料显示,M4芯片此前已由iPad Pro首发搭载,其采用第二代3nm制程,内含高达280亿颗晶体管,统一内存带宽达120GB/s。CPU方面,M4芯片包含了4个性能核和6个能效核,均配备新一代机器学习加速器,性能表现极为出色。而在GPU方面,M4采用新一代10核GPU架构,具备动态缓存的强大功能,支持硬件加速的网格着色、光线追踪等先进技术。 除了升级至强大的M4芯片外,新款MacBook Air在内存方面也进行了全面升级。顶配版预计会配备32GB内存,而标配则是16GB内存起步。这一配置无疑将使得新款MacBook Air成为苹果史上最强悍的Air笔记本,满足用户对于高性能和便携性的双重需求。",
+      "summary": null,
+      "date": "2025-03-05",
+      "site": "qq.com"
+    },
+    {
+      "index": 7,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏",
+      "summary": null,
+      "date": "2024-05-05",
+      "site": "apple.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.apple.com.cn/shop/product/fw1j3ch/a",
+      "title": "翻新 15 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 星光色 - Apple (中国大陆)",
+      "snippet": "芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 支持 H.264、HEVC、ProRes 和 ProRes RAW 硬件加速 内存 显示屏 15.3 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术)1;初始分辨率 2880 x 1864 (224 ppi) 容量 充电和外设扩展 显示器支持、视频支持和摄像头 12MP Center Stage 摄像头,支持桌上视角功能 同时支持初始分辨率下的内置显示屏 (可显示 10 亿色彩) 以及: 多达两台分辨率最高达 6K (60Hz) 的外接显示器 支持通过 USB‐C 进行原生 DisplayPort 1.4 输出 支持的格式包括 HEVC、H.264、AV1 和 ProRes HDR 支持包括杜比视界、HDR10+/HDR10 和 HLG 电池和电源 可快速充电 (使用 70W USB-C 电源适配器) 音频 使用内置扬声器播放杜比全景声音乐或视频时支持空间音频功能 支持动态头部追踪的空间音频 (需搭配兼容的 AirPods、AirPods Pro 或 AirPods Max 机型)6 3.5 毫米耳机插孔,具备先进的高阻抗耳机支持功能 无线连接 键盘和触控板 78 个 (ANSI) 或 79 个 (ISO) 按键,包括 12 个全尺寸功能键和 4 个方向键 (呈倒 T 形排列) 力度触控板可实现精准光标控",
+      "summary": null,
+      "date": "2026-05-31",
+      "site": "apple.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.apple.com.cn/shop/product/g1cu1ch/a",
+      "title": "翻新 13 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 银色 - Apple (中国大陆)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/shop/buy-mac/macbook-air",
+      "title": "Choose your new MacBook Air.",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4.995541.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck CN",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7484709208219320843/",
+      "title": "2025苹果新款MacBook Air - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-15-M4.995531.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://apple.tmall.com/p/rd226511.htm",
+      "title": "购买 MacBook Air-Apple Store 官方旗舰店-天猫Tmall.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.zol.com.cn/article/10852886.html",
+      "title": "M4芯片MacBook Air限时特惠-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "f13bef04eef621e7277350155fa45b0f4912865659dfd551a38d8f3eb0e23d35",
+    "candidates": "401426adc64edd8c82bcde2723a6980d78595148d8ce984893af1e4a0bd0f2ec",
+    "file": "33ba7600806609cf68a74019bded97dfebf4d602da20f17dafef4db81bf63281"
+  }
+}

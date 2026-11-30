@@ -302,9 +302,10 @@ export function scoreAuthoredDataset(options = {}) {
       const task = j.task_id ? listTasks.get(j.task_id) : null;
       if (!task) { score.missing.push(entry.case_id + "(无发布任务:" + (j.task_id ?? j.claim_id) + ")"); continue; }
       const expectedVal = effectiveMode === "body"
-        ? (task.expected_body ?? task.expected)
+        ? (task.expected_body !== undefined ? task.expected_body : task.expected)
         : (task.expected_snippet ?? task.expected);
       if (expectedVal === "pending") { score.skipped_pending = (score.skipped_pending ?? 0) + 1; continue; }
+      if (expectedVal === null) { score.skipped_not_evaluable = (score.skipped_not_evaluable ?? 0) + 1; continue; }
 
       const ledger = j.body_ledger ?? j.body_fetch ?? null;
       if (ledger && typeof ledger === "object") {

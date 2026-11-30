@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-11-30T02:17:04Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 211,
+  "queries": [
+    {
+      "at": "2026-11-30T02:17:04Z",
+      "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q6",
+      "clean_query": "2024年农民工监测调查报告 农民工总量29973万人 本地农民工12102万人 外出农民工17871万人",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6E995968",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:17:05Z",
+      "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q6",
+      "clean_query": "第26届国际计量大会 千克 安培 开尔文 摩尔 重新定义 2019年5月20日 央视新闻",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AA44CD51",
+      "raw": 14,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:17:05Z",
+  "spent_after": 213,
+  "requests_total": 2
+}

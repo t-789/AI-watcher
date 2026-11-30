@@ -1,0 +1,218 @@
+{"at":"2026-11-30T02:00:39Z","query_id":"b3-dev/Q-08","clean_query":"麻腮风疫苗 8月龄 18月龄 各接种1剂次 百白破 白破 剂次","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:39Z","query_id":"b4-dev/Q-03","clean_query":"2024年城镇新增就业 1256万人 农民工总量 29973万人 外出农民工 17871万人","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:40Z","query_id":"b4-dev/Q-04","clean_query":"2024年末全国城镇调查失业率 5.1% 全年各月 5.0% 5.3%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:40Z","query_id":"b4-dev/Q-06","clean_query":"2024年农民工总量 29973万人 外出农民工 17871万人 城镇新增就业 1256万人","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:41Z","query_id":"b4-dev/Q-07","clean_query":"2024年末全国城镇调查失业率 5.1% 各月 5.0%-5.3% 区间","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:41Z","query_id":"b4-dev/Q-09","clean_query":"个人所得税法修改决定 2018年8月31日通过 2019年1月1日实施 3500元旧标准","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:42Z","query_id":"b4-dev/Q-10","clean_query":"个人所得税 专项附加扣除 六项 子女教育 大病医疗 住房租金 赡养老人","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:42Z","query_id":"b4-dev/Q-11","clean_query":"个税改革 减税 3200亿元 纳税人占比44%降至15% 月收入2万元以下","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:43Z","query_id":"b4-dev/Q-13","clean_query":"个税 3500元 旧标准 2018年8月 修法 通过与施行时间","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:43Z","query_id":"b4-dev/Q-14","clean_query":"个税专项附加扣除 六项 具体范围 子女教育 继续教育 住房贷款利息","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:44Z","query_id":"b4-dev/Q-15","clean_query":"个税改革 一年减税3200亿元 纳税人占比从44%降至15%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:44Z","query_id":"b4-dev/Q-18","clean_query":"Android 版本 API 级别 对照 Android 16 36 Android 14 34 Android 13 33","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:45Z","query_id":"b4-dev/Q-33","clean_query":"人民币汇率中间价 基点 外汇交易中心 公布 2024年末外汇储备 32024亿","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:45Z","query_id":"b4-holdout/Q-17","clean_query":"地球静止轨道 卫星 距离地面 三万六千公里 科普 官方","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:46Z","query_id":"b4-holdout/Q-18","clean_query":"星下点轨迹 8 字 地球同步轨道 倾角 不为零","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:46Z","query_id":"b4-holdout/Q-19","clean_query":"GB 2760-2024 食品安全国家标准 食品添加剂使用标准 标准文本 实施日期","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:47Z","query_id":"b4-holdout/Q-20","clean_query":"GB 2760-2014 被代替 废止 2025年2月8日 同时废止","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:47Z","query_id":"b5-dev/Q-04","clean_query":"MacBook Air M4 芯片 十核CPU 八核GPU 16GB 内存起步","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:48Z","query_id":"b5-dev/Q-05","clean_query":"MacBook Air M4 流媒体视频18小时 无线浏览15小时 电池容量","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:48Z","query_id":"b5-dev/Q-08","clean_query":"MacBook Air M4 16GB 内存 起步 屏幕 13.6英寸 续航 18小时","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:49Z","query_id":"b5-dev/Q-10","clean_query":"2024年 第一产业 第二产业 第三产业 增加值 91414亿元 765583亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:49Z","query_id":"b5-dev/Q-11","clean_query":"2024年 国内生产总值 分季度 一季度5.3% 二季度4.7% 四季度5.4%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:50Z","query_id":"b5-dev/Q-16","clean_query":"2024年 农村居民人均可支配收入 增速 6.6% 城镇居民 4.6%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:50Z","query_id":"b5-dev/Q-19","clean_query":"2024年 三季度 四季度 国内生产总值 同比增长 4.6% 5.4%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:51Z","query_id":"b5-dev/Q-42","clean_query":"Windows 11 22H2 22621 21H2 22000 内部版本号","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:51Z","query_id":"b5-dev/Q-50","clean_query":"2024年 居民人均可支配收入 中位数 增长5.1% 平均数 增长5.3%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:52Z","query_id":"b5-dev/Q-51","clean_query":"2024年 城镇居民人均可支配收入54188元 农村23119元 城乡收入比值2.34","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:52Z","query_id":"b5-dev/Q-52","clean_query":"2024年 居民人均消费支出28227元 恩格尔系数29.8%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:53Z","query_id":"b5-dev/Q-54","clean_query":"2024年 全国地表水考核断面 3641个 优良90.4% Ⅳ类7.8% Ⅴ类1.2%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:53Z","query_id":"b5-holdout/Q-02","clean_query":"James Webb Space Telescope launch date second Lagrange point L2 distance from Ea","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:54Z","query_id":"b5-holdout/Q-04","clean_query":"Apollo 11 lunar module Eagle landing July 20 1969 three-stage Saturn V 7.5 milli","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:54Z","query_id":"b5-holdout/Q-06","clean_query":"GB 与 GB/T 的区别 强制性国家标准 推荐性国家标准 标准编号 年份 取发布年","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:55Z","query_id":"b6-dev/Q-02","clean_query":"2024年出生人口 死亡人口 自然增长率 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:55Z","query_id":"b6-dev/Q-03","clean_query":"2024年末常住人口城镇化率 城镇常住人口 比重","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:56Z","query_id":"b6-dev/Q-04","clean_query":"2024年末全国就业人员 城镇就业人员 比重","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:56Z","query_id":"b6-dev/Q-05","clean_query":"2024年城镇新增就业1256万人 比上年多增","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:57Z","query_id":"b6-dev/Q-06","clean_query":"2024年末全国人口统计口径 大陆31个省区市","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:57Z","query_id":"b6-dev/Q-08","clean_query":"2024年末全国人口140828万人 城镇常住人口 城镇化率","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:58Z","query_id":"b6-dev/Q-09","clean_query":"2024年人口出生率6.77‰ 死亡率7.76‰ 自然增长率","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:58Z","query_id":"b6-dev/Q-10","clean_query":"2024年末0-14岁人口 15-59岁人口 注释口径","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:59Z","query_id":"b6-dev/Q-11","clean_query":"2024年末全国就业人员73439万人 城镇就业人员比重","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:00:59Z","query_id":"b6-dev/Q-12","clean_query":"2024年城镇调查失业率平均值 年末 5.1%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:00Z","query_id":"b6-dev/Q-13","clean_query":"2024年全国居民人均消费支出28227元 服务性消费占比","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:00Z","query_id":"b6-dev/Q-14","clean_query":"2024年研发经费36130亿元 与GDP之比2.68% 基础研究","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:01Z","query_id":"b6-dev/Q-15","clean_query":"2024年发明专利授权104.5万件 技术合同成交68354亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:01Z","query_id":"b6-dev/Q-16","clean_query":"国家统计局统计公报 数据为初步统计数 口径","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:02Z","query_id":"b6-dev/Q-18","clean_query":"2024年研究与试验发展经费支出36130亿元 增长8.3%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:02Z","query_id":"b6-dev/Q-19","clean_query":"2024年基础研究经费2497亿元 占研发经费比重6.91%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:03Z","query_id":"b6-dev/Q-20","clean_query":"2024年全国一般公共预算支出284612亿元 增长3.6%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:03Z","query_id":"b6-dev/Q-21","clean_query":"2024年全国一般公共预算收入219702亿元 税收收入174972亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:04Z","query_id":"b6-dev/Q-22","clean_query":"统计公报 财政数据来自财政部 减税降费数据来自国家税务总局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:04Z","query_id":"b6-dev/Q-23","clean_query":"统计公报 注释 绝对数按现价计算 增长速度按不变价格计算","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:05Z","query_id":"b6-dev/Q-24","clean_query":"2024年发明专利授权量 技术合同成交金额 增长13.5%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:05Z","query_id":"b6-dev/Q-26","clean_query":"2024年全国一般公共预算收入219702亿元 比上年增长1.3%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:06Z","query_id":"b6-dev/Q-27","clean_query":"2024年税收收入174972亿元 比上年下降3.4%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:06Z","query_id":"b6-dev/Q-28","clean_query":"2024年财政支出284612亿元 比上年增长3.6% 决算","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:07Z","query_id":"b6-dev/Q-29","clean_query":"2024年研发经费36130亿元 基础研究2497亿元 占比6.91%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:07Z","query_id":"b6-dev/Q-30","clean_query":"2024年基础研究经费2497亿元 比上年增长10.5%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:08Z","query_id":"b6-dev/Q-31","clean_query":"2024年授予发明专利权104.5万件 技术合同68354亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:08Z","query_id":"b6-dev/Q-32","clean_query":"2024年减税降费及退税金额26293亿元 科技创新 制造业","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:09Z","query_id":"b6-dev/Q-33","clean_query":"统计公报 财政数据来自财政部 其他数据均来自国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:09Z","query_id":"b6-dev/Q-35","clean_query":"MacBook Air M4 13.6英寸 2560x1664 500尼特 屏幕","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:10Z","query_id":"b6-dev/Q-36","clean_query":"MacBook Air M4 16GB统一内存 24GB 32GB 256GB存储","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:10Z","query_id":"b6-dev/Q-37","clean_query":"MacBook Air M4 芯片 十核CPU 四性能核六能效核 GPU","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:11Z","query_id":"b6-dev/Q-38","clean_query":"MacBook Air M4 视频流18小时 无线上网15小时 续航","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:11Z","query_id":"b6-dev/Q-39","clean_query":"MacBook Air M4 30W适配器 70W快充 雷雳4 40Gb/s","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:12Z","query_id":"b6-dev/Q-40","clean_query":"MacBook Air M4 13英寸 重量1.24千克 厚度 摄像头","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:12Z","query_id":"b6-dev/Q-41","clean_query":"MacBook Air M4 触控ID 蓝牙5.3 键盘","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:13Z","query_id":"b6-dev/Q-50","clean_query":"2024年末全国民用汽车保有量35268万辆 私人汽车30989万辆","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:13Z","query_id":"b6-dev/Q-51","clean_query":"2024年末新能源汽车保有量3140万辆 增加1099万辆","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:14Z","query_id":"b6-dev/Q-52","clean_query":"2024年货物运输总量578亿吨 运输周转量261948亿吨公里","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:14Z","query_id":"b6-dev/Q-53","clean_query":"2024年旅客运输总量171亿人次 周转量33886亿人公里","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:15Z","query_id":"b6-dev/Q-54","clean_query":"2024年快递业务量1751亿件 快递业务收入14034亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:15Z","query_id":"b6-dev/Q-62","clean_query":"iPhone 16 技术规格 相对湿度 工作海拔 3000米 IP68","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:16Z","query_id":"b6-dev/Q-63","clean_query":"iPhone 16 视频播放22小时 流媒体18小时 音频80小时","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:16Z","query_id":"b6-dev/Q-64","clean_query":"iPhone 16 重量170克 厚度7.8毫米 尺寸","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:17Z","query_id":"b6-dev/Q-65","clean_query":"iPhone 16 2556x1179 A18 4800万像素主摄","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:17Z","query_id":"b6-dev/Q-67","clean_query":"iPhone 16 电池 视频播放时长 流媒体时长 音频播放时长","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:18Z","query_id":"b6-dev/Q-68","clean_query":"iPhone 16 重量170克 厚度7.8毫米 6.1英寸 2556x1179","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:18Z","query_id":"b6-dev/Q-69","clean_query":"iPhone 16 A18 4800万像素主摄 规格","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:19Z","query_id":"b6-dev/Q-70","clean_query":"iPhone 16 工作环境温度 0到35摄氏度 官方要求","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:19Z","query_id":"b6-dev/Q-81","clean_query":"统计公报 数据为初步统计数 四舍五入 总计与分项不等","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:20Z","query_id":"b6-dev/Q-82","clean_query":"统计公报 货物进出口数据来自海关总署 财政数据来自财政部","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:20Z","query_id":"b6-dev/Q-83","clean_query":"常住人口 户籍人口 区别 城镇调查失业率 口径","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:21Z","query_id":"b6-dev/Q-85","clean_query":"2024年全国税收收入174972亿元 下降3.4% 非税收入","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:21Z","query_id":"b6-dev/Q-86","clean_query":"2024年全国一般公共预算收入219702亿元 非税收入","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:22Z","query_id":"b6-dev/Q-87","clean_query":"减税降费及退税26293亿元 支持科技创新和制造业发展的主要政策","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:22Z","query_id":"b6-dev/Q-88","clean_query":"2024年研发经费36130亿元 增长8.3% 基础研究2497亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:23Z","query_id":"b6-holdout/Q-02","clean_query":"2024年 全国居民五等份收入分组 低收入组 9542元 高收入组 98809元 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:23Z","query_id":"b6-holdout/Q-04","clean_query":"2024年 全国居民人均工资性收入 元 工资性收入占比 国家统计局 居民收入和消费支出情况","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:24Z","query_id":"b6-holdout/Q-06","clean_query":"GB 23350-2021 包装空隙率 必要空间系数 k值 充气包装产品 充调机 单件 定义","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:24Z","query_id":"b6-holdout/Q-08","clean_query":"允许的最大外包装体积 商品必要空间系数 总质量 包装空隙率 计算 生鲜食用农产品","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:25Z","query_id":"b6-holdout/Q-10","clean_query":"Ariane 6 three stages Vulcain 2.1 Vinci P120C boosters fairing 20 m 14 m 5.4 m d","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:26Z","query_id":"b7-dev/Q-15","clean_query":"16到24岁劳动力失业率 不含在校生 2024年 平均","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:26Z","query_id":"b8-dev/Q-02","clean_query":"国家统计局 2026年10月份居民消费价格 发布时间 11月9日","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:27Z","query_id":"b8-dev/Q-04","clean_query":"2026年10月份居民消费价格 鲜菜价格下降16.9% 影响CPI","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:27Z","query_id":"b8-dev/Q-06","clean_query":"2026年1—10月份网上零售额169811亿元 汽车类零售额32653亿元 同比下降15.5%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:28Z","query_id":"b8-dev/Q-08","clean_query":"2026年1—10月份网上零售额169811亿元 网上服务零售额62537亿元 汽车类零售额32653亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:28Z","query_id":"b8-dev/Q-10","clean_query":"2026年1—9月份规模以上工业企业利润总额60337亿元 同比增长15.5%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:29Z","query_id":"b8-dev/Q-11","clean_query":"2026年10月份规模以上工业 出口交货值15580亿元 同比名义增长18.6%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:29Z","query_id":"b8-dev/Q-13","clean_query":"2026年10月份制造业采购经理指数49.3% 企业生产经营活动预期指数53.4%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:30Z","query_id":"b8-dev/Q-15","clean_query":"2026年1—10月份规模以上工业发电量82904亿千瓦时 同比增长1.8%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:30Z","query_id":"b8-dev/Q-17","clean_query":"2026年10月份居民消费价格同比上涨0.7% 1—10月平均上涨0.9%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:31Z","query_id":"b8-dev/Q-19","clean_query":"2026年1—10月份全国城镇调查失业率平均值5.2% 31个大城市 外来户籍4.9%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:31Z","query_id":"b8-dev/Q-20","clean_query":"国家统计局 2026年10月份国民经济运行 发布时间 11月16日","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:32Z","query_id":"b8-dev/Q-22","clean_query":"2025年全国科技经费投入统计公报 企业 政府属研究机构 高等学校 经费所占比重","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:32Z","query_id":"b8-dev/Q-23","clean_query":"2025年国家财政科学技术支出13184.5亿元 中央财政科技支出4473.2亿元 占比","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:33Z","query_id":"b8-dev/Q-26","clean_query":"iPhone 16 技术规格 重量170克 6.00盎司 快充 30分钟充至50%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:33Z","query_id":"b8-dev/Q-30","clean_query":"AMD 锐龙9 9950X 规格页 三级缓存64MB 最高工作温度95度 AM5 接口","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:34Z","query_id":"b8-dev/Q-32","clean_query":"What's new in Python 3.14 compression.zstd PEP 784 Emscripten PEP 776 PEP 768","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:34Z","query_id":"b8-dev/Q-34","clean_query":"神舟二十四号瞄准北京时间11月25日08时18分发射 载人飞船 航天员乘组确定","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:35Z","query_id":"b4-holdout/FAM-B4A-MOF-REVENUE/q1","clean_query":"2026年1-10月 全国一般公共预算收入 195671亿元 同比增长4.9% 财政部 国库司","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:35Z","query_id":"b4-holdout/FAM-B4A-MOF-REVENUE/q2","clean_query":"全国税收收入 162622亿元 同比增长6% 非税收入 33049亿元 一般公共预算支出 228042亿元 财政部","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:36Z","query_id":"b4-holdout/FAM-B4A-PBC-M2/q1","clean_query":"10月末 广义货币M2 余额 359.06万亿元 同比增长7.1% 2026年10月金融统计数据报告","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:36Z","query_id":"b4-holdout/FAM-B4A-STATS-FAI/q1","clean_query":"364824亿元 全国固定资产投资 不含农户 同比下降8.1% 2026年1—10月份 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:37Z","query_id":"b4-holdout/FAM-B4A-MATE90-BATTERY/q1","clean_query":"HUAWEI Mate 90 Pro Max 电池 6800 mAh 典型值 额定容量 6615 mAh 规格参数","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:37Z","query_id":"b4-holdout/FAM-B4A-MACMINI-MEMORY/q1","clean_query":"Mac mini M6 16GB unified memory Configurable to 24GB or 32GB technical specifica","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:38Z","query_id":"b4-holdout/FAM-B4A-HONOR-NITS/q1","clean_query":"荣耀Magic9 Pro Max 至臻黑钻屏 10000nits 峰值亮度 8800mAh 青海湖刀片电池","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:38Z","query_id":"b4-holdout/FAM-B4A-DOTNET-LTS/q1","clean_query":".NET 10 long-term support LTS supported for three years whats new overview","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:39Z","query_id":"b4-holdout/FAM-B4A-SQL2025-COMPAT/q1","clean_query":"SQL Server 2025 17.x default compatibility level 170 database engine version","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:01:59Z","query_id":"b2/FAM-B2-SLS-TLI/q1","clean_query":"NASA SLS Block 1 27 metric tons 59,500 pounds to the Moon Space Launch System","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:00Z","query_id":"b2/FAM-B2-SLS-TLI/q2","clean_query":"NASA Space Launch System Block 1B 38 t 84,000 lbs Block 2 46 t 101,000 lbs","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:00Z","query_id":"b2/FAM-B2-RYZEN-9800X3D/q1","clean_query":"AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:01Z","query_id":"b2/FAM-B2-MATE90-BATTERY/q1","clean_query":"HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:01Z","query_id":"b2/FAM-B2-MATE90-BATTERY/q2","clean_query":"HUAWEI Mate 90 Pro Max 6.9 英寸 FHD+ 2848 1320 234 g 华为官网 规格","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:02Z","query_id":"b2/FAM-B2-WIN11-25H2-SERVICING/q1","clean_query":"Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicin","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:02Z","query_id":"b2/FAM-B2-PY312-TOKENIZE/q1","clean_query":"Python 3.12 tokenize module up to 64% faster PEP 701 what's new","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:03Z","query_id":"b2/FAM-B2-HIGHWAY-SPEED/q1","clean_query":"道路交通安全法实施条例 第七十八条 高速公路 最高车速 每小时120公里 最低车速 每小时60公里","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:03Z","query_id":"b2/FAM-B2-BULLETIN25-BEDS/q1","clean_query":"2025年国民经济和社会发展统计公报 医疗卫生机构床位1009万张 医院799万张 乡镇卫生院144万张","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:02:04Z","query_id":"b2/FAM-B2-NIST-SI-DERIVED/q1","clean_query":"NIST SI 7 base units define 22 derived units with special names and symbols","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:31Z","query_id":"b1/FAM-B1-ARTEMIS1-DURATION/q1","clean_query":"NASA Artemis I mission duration 25 days 10 hours 53 minutes Dec. 11, 2022 溅落 阿耳忒","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:32Z","query_id":"b1/FAM-B1-ARTEMIS1-DURATION/q2","clean_query":"阿耳忒弥斯一号 Artemis I 无人绕月 任务时长 25天10小时53分钟 2022年12月11日 溅落","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:32Z","query_id":"b1/FAM-B1-ISS-ORBIT-ALTITUDE/q1","clean_query":"International Space Station orbiting about 250 miles above the Earth NASA 轨道高度","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:33Z","query_id":"b1/FAM-B1-PY314-RELEASE/q1","clean_query":"Python 3.14.0 Release date Oct. 7, 2025 python.org downloads release","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:33Z","query_id":"b1/FAM-B1-DOTNET9-CSHARP13/q1","clean_query":".NET 9 C# 13 ships with the .NET 9 SDK learn.microsoft.com","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:34Z","query_id":"b1/FAM-B1-IP16P-CAMERA/q1","clean_query":"iPhone 16 Pro 48MP Fusion camera 4K120 fps video recording Dolby Vision Apple","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:34Z","query_id":"b1/FAM-B1-S25U-DISPLAY/q1","clean_query":"Galaxy S25 Ultra 6.9-inch display reduced bezel Samsung 屏幕尺寸","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:35Z","query_id":"b1/FAM-B1-SI-REVISION-FOUR/q1","clean_query":"2018 revision of the SI four of the SI base units kilogram ampere kelvin mole BI","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:35Z","query_id":"b1/FAM-B1-SI-REVISION-FOUR/q2","clean_query":"国际单位制 SI 2018年修订 4个基本单位 千克 安培 开尔文 摩尔 定义 国际计量局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:36Z","query_id":"b1/FAM-B1-SI-AMPERE-2019/q1","clean_query":"Starting on May 20, 2019 the ampere is based on the elementary charge (e) NIST","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:36Z","query_id":"b1/FAM-B1-SI-AMPERE-2019/q2","clean_query":"安培 定义 2019年5月20日 基本电荷 e 基本物理常数 国际单位制 修订","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:37Z","query_id":"b3/FAM-B9-ESTATE-SCOPE/q1","clean_query":"2026年1—10月份 新建商品房销售面积 61358万平方米 同比下降13.7% 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:37Z","query_id":"b3/FAM-B9-FX-CENTRAL-PARITY/q1","clean_query":"2026年11月24日 银行间外汇市场人民币汇率中间价 1美元对人民币6.7111元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:38Z","query_id":"b3/FAM-B9-EDU-FUNDING/q1","clean_query":"2024年全国教育经费总投入68899.24亿元 比上年增长6.66% 教育部 国家统计局 财政部","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:38Z","query_id":"b3/FAM-B9-PROFIT-SCOPE/q1","clean_query":"2026年1—10月份 规模以上工业企业 利润总额67373.6亿元 同比增长16.0%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:39Z","query_id":"b3/FAM-B9-IPHONE18-BATTERY/q1","clean_query":"iPhone 18 Pro 技术规格 视频播放 最长可达 34 小时 电源和电池 apple.com","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:39Z","query_id":"b3/FAM-B9-KIBBLE-UNCERTAINTY/q1","clean_query":"NIST-4 watt balance measured Planck's constant to within 34 parts per billion ki","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:40Z","query_id":"b3/FAM-B9-PY313-FREETHREAD/q1","clean_query":"PEP 703 --disable-gil build time flag CPython 3.13 two ABIs runtime environment ","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:40Z","query_id":"b5-holdout/FAM-B5H-AIR-QUAL-STD/q1","clean_query":"环境空气质量标准 GB 3095-2012 2026年3月1日起废止 第三次修订 生态环境部","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:41Z","query_id":"b5-holdout/FAM-B5H-AIR-QUAL-STD/q2","clean_query":"GB 3095-2012 代替 GB 3095-1996 GB 9137-88 2016-01-01 实施 生态环境标准","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:41Z","query_id":"b5-holdout/FAM-B5H-PMI-2026M11/q1","clean_query":"2026年11月中国采购经理指数运行情况 制造业PMI 49.4% 非制造业商务活动指数 49.7%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:42Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q1","clean_query":"NIST SI prefixes ronna quetta ronto quecto 2022 24 prefixes","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:42Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q2","clean_query":"国际单位制 词头 ronna 10的27次方 quetta 10的30次方 ronto quecto 24个词头","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:43Z","query_id":"b5-holdout/FAM-B5H-SHIJIAN24-LAUNCH/q1","clean_query":"实践二十四号卫星 长征二号丁 太原卫星发射中心 第678次飞行 2026年11月19日","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:43Z","query_id":"b5-holdout/FAM-B5H-PURA80-DIMENSION/q1","clean_query":"HUAWEI Pura 80 规格参数 长度 157.7 mm 重量 约211克 电池 5600 mAh 额定容量 5480 mAh","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:44Z","query_id":"b5-holdout/FAM-B5H-DOTNET11-STS/q1","clean_query":".NET 11 STS release November 2026 supported for two years until November 2028","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:03:44Z","query_id":"b5-holdout/FAM-B5H-PBC-M2-M1/q1","clean_query":"2026年10月金融统计数据报告 广义货币M2余额359.06万亿元 同比增长7.1% 狭义货币M1 116.9万亿元","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:17Z","query_id":"b2/FAM-B2-SLS-TLI/q3","clean_query":"Space Launch System Block 1 can send more than 27 metric tons 59,500 pounds to t","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:18Z","query_id":"b2/FAM-B2-SLS-TLI/q4","clean_query":"NASA Space Launch System rocket 8.8 million pounds thrust 27 metric tons Moon Bl","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:18Z","query_id":"b2/FAM-B2-SLS-TLI/q5","clean_query":"太空发射系统 SLS Block 1 27 公吨 59500 磅 月球 运载能力 美国航天局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:19Z","query_id":"b2/FAM-B2-PY312-TOKENIZE/q2","clean_query":"Due to the changes in PEP 701 producing tokens via the tokenize module is up to ","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:19Z","query_id":"b2/FAM-B2-PY312-TOKENIZE/q3","clean_query":"Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's ne","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:20Z","query_id":"b2/FAM-B2-PY312-TOKENIZE/q4","clean_query":"Python 3.12 新特性 PEP 701 f-string tokenize 模块 提速 64%","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:20Z","query_id":"b2/FAM-B2-HIGHWAY-SPEED/q2","clean_query":"高速公路应当标明车道的行驶速度 最高车速不得超过每小时120公里 最低车速不得低于每小时60公里","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:21Z","query_id":"b2/FAM-B2-HIGHWAY-SPEED/q3","clean_query":"道路交通安全法实施条例 国务院令第405号 第七十八条 其他机动车不得超过每小时100公里 摩托车不得超过每小时80公里","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:21Z","query_id":"b2/FAM-B2-HIGHWAY-SPEED/q4","clean_query":"中华人民共和国道路交通安全法实施条例 第八十条 车速超过每小时100公里 保持100米以上 最小距离不得少于50米","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:22Z","query_id":"b2/FAM-B2-BULLETIN25-BEDS/q2","clean_query":"医疗卫生机构床位1009万张 其中医院799万张 乡镇卫生院144万张","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:22Z","query_id":"b2/FAM-B2-BULLETIN25-BEDS/q3","clean_query":"2025年末全国共有医疗卫生机构110.7万个 卫生技术人员1340万人 注册护士603万人","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:23Z","query_id":"b2/FAM-B2-BULLETIN25-BEDS/q4","clean_query":"国家统计局 2025年统计公报 全年总诊疗人次105.8亿人次 出院人次3.0亿人次 体育场地500.4万个","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:23Z","query_id":"b2/FAM-B2-NIST-SI-DERIVED/q2","clean_query":"The SI is made up of 7 base units that define the 22 derived units with special ","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:24Z","query_id":"b2/FAM-B2-NIST-SI-DERIVED/q3","clean_query":"NIST SI units 7 base units 22 derived units with special names and symbols meter","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:07:24Z","query_id":"b2/FAM-B2-NIST-SI-DERIVED/q4","clean_query":"国际单位制 7个基本单位 22个导出单位 专门名称和符号 定义常数 NIST","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:06Z","query_id":"b3/FAM-B9-KIBBLE-UNCERTAINTY/q2","clean_query":"计量发展规划（2021—2035年） 建成185项国家计量基准 6.2万余项社会公用计量标准 校准测量能力达1779项","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:06Z","query_id":"b3/FAM-B9-KIBBLE-UNCERTAINTY/q3","clean_query":"国务院关于印发计量发展规划 2021 2035年 的通知 国家计量基准 185项 国际承认的校准测量能力 1779项 中国政府网","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:07Z","query_id":"b3/FAM-B9-PY313-FREETHREAD/q2","clean_query":"What's New In Python 3.13 Free-threaded CPython python3.13t --disable-gil not en","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:07Z","query_id":"b3/FAM-B9-PY313-FREETHREAD/q3","clean_query":"Python 3.13 自由线程 free-threaded 实验性 默认不启用 GIL docs.python.org whatsnew 3.13","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:07Z","query_id":"b4-holdout/FAM-B4A-MATEBOOK-RESOLUTION/q1","clean_query":"HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:08Z","query_id":"b4-holdout/FAM-B4A-DOTNET-LTS/q2","clean_query":".NET 10 三年 长期支持 LTS learn.microsoft.com dotnet core 新增功能","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:08Z","query_id":"b4-holdout/FAM-B4A-DOTNET-LTS/q3","clean_query":"What's new in .NET 10 supported for three years as a long-term support (LTS) rel","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:09Z","query_id":"b4-holdout/FAM-B4A-SQL2025-COMPAT/q2","clean_query":"SQL Server 2025 兼容性级别 170 数据库引擎版本 17 learn.microsoft.com","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:10Z","query_id":"b4-holdout/FAM-B4A-SQL2025-COMPAT/q3","clean_query":"SQL Server 2025 (17.x) 170 default compatibility level supported compatibility l","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:10Z","query_id":"b3-holdout/Q-08","clean_query":"中国航天科技活动蓝皮书 2024年 全年发射次数 官方发布","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:10Z","query_id":"b3-holdout/Q-09","clean_query":"长征五号 运载能力 GTO 14吨 近地轨道 25吨 参数","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:54Z","query_id":"b1/FAM-B1-ISS-ORBIT-ALTITUDE/q2","clean_query":"国际空间站 轨道高度 400公里 每天绕地球16圈 距地面 介绍","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:55Z","query_id":"b1/FAM-B1-ISS-ORBIT-ALTITUDE/q3","clean_query":"国际空间站 距地面约400公里 轨道 实验舱 三舱 T字构型 常驻","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:55Z","query_id":"b1/FAM-B1-PY314-RELEASE/q2","clean_query":"Python 3.14.0 downloads release python-3140 Python.org 正式版 发布","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:56Z","query_id":"b1/FAM-B1-PY314-RELEASE/q3","clean_query":"Python 3.14 正式发布 2025年10月7日 自由线程 GIL 模板字符串 PEP 750","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:56Z","query_id":"b1/FAM-B1-PY314-RELEASE/q4","clean_query":"Python 3.14.0 发布 10月7日 新特性 官方 IT之家","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:57Z","query_id":"b1/FAM-B1-DOTNET9-CSHARP13/q2","clean_query":"What's new in .NET 9 C# 13 新特性 微软官方文档","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:57Z","query_id":"b1/FAM-B1-DOTNET9-CSHARP13/q3","clean_query":".NET 9 正式发布 C# 13 新特性 SDK 2024年11月 开发者","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:58Z","query_id":"b1/FAM-B1-S25U-DISPLAY/q2","clean_query":"三星 Galaxy S25 Ultra 6.9英寸 屏幕 200MP 主摄 5000mAh 参数","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:58Z","query_id":"b1/FAM-B1-S25U-DISPLAY/q3","clean_query":"Galaxy S25 Ultra 屏幕 6.9英寸 边框 收窄 对比 S24 Ultra IT之家","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:59Z","query_id":"b1/FAM-B1-S25U-DISPLAY/q4","clean_query":"三星 Galaxy S25 Ultra 发布 6.9英寸 屏幕 骁龙8至尊版 国行 价格","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:09:59Z","query_id":"b1/FAM-B1-SI-AMPERE-2019/q3","clean_query":"国际单位制 新定义 2019年5月20日 生效 安培 千克 开尔文 摩尔 新华网","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:00Z","query_id":"b1/FAM-B1-SI-AMPERE-2019/q4","clean_query":"安培 重新定义 基本电荷 e 国际计量大会 2019年5月20日 中国计量院","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:00Z","query_id":"b1/FAM-B1-ISS-ORBIT-ALTITUDE/q4","clean_query":"国际空间站 每秒7.66公里 绕地球一圈90分钟 高度400公里 航天员","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:01Z","query_id":"b1/FAM-B1-DOTNET9-CSHARP13/q4","clean_query":".NET 9 发布 C# 13 新语法 微软 开发者 IT之家 正式版","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:01Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q3","clean_query":"国际单位制 新增 4 个词头 ronna quetta ronto quecto 2022年11月 国际计量大会 决议 新华社","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:02Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q4","clean_query":"词头 24 个 ronna 10的27次方 quetta 10的30次方 国际计量局 央视新闻","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:02Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q5","clean_query":"iso.org SI prefixes ronna quetta ronto quecto 2022 resolution BIPM 10^30 10^-30","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:03Z","query_id":"b5-holdout/FAM-B5H-PPI-2026M10/q1","clean_query":"2026年10月份 工业生产者出厂价格 同比上涨5.7% 环比上涨0.7% 购进价格同比上涨7.9% 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:10:03Z","query_id":"b5-holdout/FAM-B5H-PPI-2026M10/q2","clean_query":"2026年10月 工业生产者价格 生产资料同比上涨7.4% 采掘工业27.9% 生活资料价格下降0.1% 国家统计局","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:12:57Z","query_id":"b3/FAM-B9-PY313-FREETHREAD/q4","clean_query":"Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:14:02Z","query_id":"b4-holdout/FAM-B4A-SQL2025-COMPAT/q1","clean_query":"SQL Server 2025 最大关系数据库大小 50 GB 缓冲池 256 GB 规模限制 版本和支持的功能","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:14:02Z","query_id":"b4-holdout/FAM-B4A-SQL2025-COMPAT/q2","clean_query":"SQL Server 2025 新增功能 数据库引擎版本 17 兼容性级别 170","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:14:36Z","query_id":"b1/FAM-B1-ISS-ORBIT-ALTITUDE/q5","clean_query":"International Space Station 357 feet end-to-end football field 360 feet NASA 长度","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:14:36Z","query_id":"b1/FAM-B1-PY314-RELEASE/q5","clean_query":"Python 3.15.0 稳定版正式发布 当地时间 10 月 9 日 默认采用 UTF-8 编码","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:14:37Z","query_id":"b1/FAM-B1-DOTNET9-CSHARP13/q5","clean_query":"Windows 11 24H2 KB5051987 OS 内部版本 26100.3194 2025 年 2 月 11 日","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:15:02Z","query_id":"b5-holdout/FAM-B5H-SI-PREFIXES/q6","clean_query":"国际单位制 新增 4 个词头 ronna quetta ronto quecto 2022年11月 国际计量大会 决议 10的30次方","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:15:28Z","query_id":"b2/FAM-B2-PY312-TOKENIZE/q5","clean_query":"Python 3.12 tokenize generate_tokens up to 64% faster PEP 701 what's new","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:15:28Z","query_id":"b5-holdout/FAM-B5H-SQL2025-COMPAT/q1","clean_query":"SQL Server 2025 17.x default compatibility level 170 database engine version 兼容性","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:17:04Z","query_id":"b2/FAM-B2-BULLETIN25-BEDS/q6","clean_query":"2024年农民工监测调查报告 农民工总量29973万人 本地农民工12102万人 外出农民工17871万人","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T02:17:05Z","query_id":"b2/FAM-B2-NIST-SI-DERIVED/q6","clean_query":"第26届国际计量大会 千克 安培 开尔文 摩尔 重新定义 2019年5月20日 央视新闻","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T03:29:57Z","query_id":"r2/FAM-R2-WIN21H2-LASTUPD/q1","clean_query":"KB5043067 OS 内部版本 22000.3197 2024 年 9 月 10 日 Windows 11 版本 21H2 2024 年 10 月 8 日终","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T03:29:57Z","query_id":"r2/FAM-R2-ANDROID-QPR2B1/q1","clean_query":"Android 15 16 KB 模式 开发者选项 Pixel 9a 搭载 Android 16 或更高版本 Pixel 9 QPR2","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T03:29:58Z","query_id":"r2/FAM-R2-WIN-KB5037853/q1","clean_query":"KB5037853 作業系統組建 22621.3672 和 22631.3672 2024 年 5 月 29 日 預覽 Windows 11 22H2 23H2","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T03:29:58Z","query_id":"r2/FAM-R2-EDU-FUND-2023/q1","clean_query":"2023年全国教育经费总投入64595.04亿元 比上年增长5.33% 教育部 国家统计局 财政部 全国教育经费执行情况统计公告","attempts":1,"ok":true,"reason":null}
+{"at":"2026-11-30T03:29:59Z","query_id":"r2/FAM-R2-TAXCUT-2024/q1","clean_query":"2024年 支持科技创新和制造业发展的主要政策减税降费及退税达26293亿元 研发费用加计扣除8069亿元 先进制造业11094亿元 国家税务总局","attempts":1,"ok":true,"reason":null}

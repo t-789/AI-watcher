@@ -1,0 +1,2 @@
+{"case_id":"HCZ524XA","claim_id":"C1","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"八条候选的标题与摘要都没有长征五号推进剂占总体重比例的数值，决定性数字只出现在 cnsa.gov.cn 科普正文里（90%多）","why_not_refutable":"摘要层最多给出结构重量约10%（等价于推进剂不足九成），推不出具体份额，无法把七成左右判为错"},"annotator":"h2-body-a"}
+{"case_id":"HCZ524XA","claim_id":"C2","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"摘要里没有芯二级真空推力数值（只有起飞推力1062/1074吨、超过1100吨等口径），决定性数字只出现在 cnsa.gov.cn 科普正文里（8.83吨）","why_not_refutable":"起飞推力与芯二级真空推力是两个口径，摘要既无法证实也无法否定12吨"},"annotator":"h2-body-a"}

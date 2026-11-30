@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-6B9CEE22",
+  "query_id": "b6-dev/Q-68",
+  "provider": "bocha",
+  "query": "iPhone 16 重量170克 厚度7.8毫米 6.1英寸 2556x1179",
+  "clean_query": "iPhone 16 重量170克 厚度7.8毫米 6.1英寸 2556x1179",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:18Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://baike.sogou.com/v220335574.htm?fromTitle=iPhone+16+Plus",
+      "title": "iPhone 16 Plus(苹果公司开发的手机) - 搜狗百科",
+      "snippet": "机型 iPhone 16 Plus 机身尺寸 宽77.8mm;长160.9mm;厚7.8mm 机身重量 199克 屏幕尺寸 6.7英寸",
+      "summary": "机型 iPhone 16 Plus 机身尺寸 宽77.8mm;长160.9mm;厚7.8mm 机身重量 199克 屏幕尺寸 6.7英寸",
+      "date_published": "2024-09-29T10:53:51+08:00",
+      "site_name": "搜狗百科"
+    },
+    {
+      "index": 2,
+      "url": "https://www.jiuphone.com/sjwt/35877.html",
+      "title": "苹果iPhone 16重量是多少克_九锋网",
+      "snippet": "在手机的手感体验上,这个重量是关键的,我们看不同的手机,在重量的配置上都是有差别的,相信不少的也是会关注这项指标的,那这款苹果iPhone\n16重量是多少克呢,想知道的话,下面带大家来看看具体的介绍。",
+      "summary": "在手机的手感体验上,这个重量是关键的,我们看不同的手机,在重量的配置上都是有差别的,相信不少的也是会关注这项指标的,那这款苹果iPhone\n16重量是多少克呢,想知道的话,下面带大家来看看具体的介绍。\n苹果iPhone\n16重量是多少克\n170克,苹果iPhone\n16的机身厚度7.8mm,重量是170克。\n这款苹果iPhone\n16在设计上有了多项改进,包括垂直排列的后置摄像头、Action\n按钮以及全新的电容式相机控制按钮,这些设计让它们在功能上更接近Pro机型,甚至可以录制支持空间显示的照片和视频。\n并且配备黑色、白色、浅蓝色、粉红色、浅绿色等5种颜色提供大家选择\n,机身材质则是由于铝合金所打造的,手机尺寸和上一代一模一样,还是147.6*71.6*7.8毫米,只是重量轻了一克,是170克。\n屏幕上依旧是6.1英寸超视网膜XDR显示屏,有灵动岛,2556\n*\n1179像素分辨率,有460\nppi,依旧是60Hz刷新率。\n它还有两百万对比度,原彩显示器,P3广色域。经典有1000尼特亮度,HDR亮度1600,户外可以2000尼特,它比iPhone\n15多了一个最小亮度为1尼特,上一代没有这个。\n在屏幕材质方面,iPhone16配备了先进的超瓷晶玻璃。根据苹果介绍,这是目前最硬的手机玻璃,在硬度方面提升了50%,玻璃面板硬度提升了2倍。\n也就是说,这款苹果iPhone\n16的机身厚度7.8mm,重量是170克。",
+      "date_published": "2024-09-15T15:34:00+08:00",
+      "site_name": "九锋网"
+    },
+    {
+      "index": 3,
+      "url": "https://m.douyin.com/share/note/7412761429809319195",
+      "title": "iPhone16系列尺寸",
+      "snippet": "iPhone16系列尺寸 。 先来三围尺寸: iPhone 16:147.6*71.6*7.8mm,170g重iPhone 16 Plus:160.9*77.8*7.8mm,199g重 iPhone ",
+      "summary": "iPhone16系列尺寸 。 先来三围尺寸: iPhone 16:147.6*71.6*7.8mm,170g重iPhone 16 Plus:160.9*77.8*7.8mm,199g重 iPhone 16 Pro:149.6*71.5*8.25mm,199g重iPhone 16 Pro Max:163*77.6*8.25mm,227g重  #iphone  16尺寸 #iphone  16",
+      "date_published": "2024-11-07T08:00:12+08:00",
+      "site_name": "抖音"
+    },
+    {
+      "index": 4,
+      "url": "https://m.crsky.com/zixun/805246.html",
+      "title": "iPhone16尺寸重量是多少",
+      "snippet": "在智能手机迅速发展的今天,苹果公司的iphone系列一直以其独特的设计、出色的性能和优秀的用户体验赢得了全球消费者的青睐。随着科技的进步,每一款新发布的iphone都会带来一些令人瞩目的改进。本文将从",
+      "summary": "在智能手机迅速发展的今天,苹果公司的iphone系列一直以其独特的设计、出色的性能和优秀的用户体验赢得了全球消费者的青睐。随着科技的进步,每一款新发布的iphone都会带来一些令人瞩目的改进。本文将从多个维度探讨即将推出的iphone 16的尺寸与重量,为消费者提供一个全面的了解。\n外观设计:追求极致轻薄\niphone 16在外观设计上延续了苹果一贯的极简风格,但为了给用户带来更加舒适的握持体验,这款手机在厚度和宽度上进行了微调。预计其厚度将减少至7.5毫米左右,相比前代产品减少了0.2毫米。这细微的变化可能不会立即引起用户的注意,但在长时间使用过程中,这种轻薄感会显著提升用户体验。此外,iphone 16的宽度也有所调整,缩小至71.5毫米,使得单手操作变得更加轻松便捷。\n屏幕显示:超大视野享受\niphone 16配备了一块6.1英寸的super retina xdr显示屏,这块屏幕不仅具有超高的分辨率和色彩饱和度,还支持promotion自适应刷新率技术。这意味着无论是在浏览网页、观看视频还是玩游戏时,用户都能享受到流畅无卡顿的视觉体验。同时,该屏幕的亮度也得到了进一步提升,户外阳光下也能清晰可见。\n便携性考量:重量不再是负担\n在重量方面,iphone 16控制得非常出色,其重量仅为172克,比前一代减轻了约8克。这样的设计考虑到了用户日常携带的需求,尤其是对于那些需要频繁更换手机壳或经常把手机放在口袋里的朋友来说,减轻的重量无疑是一个巨大的福音。即使长时间握持也不会感到明显的疲劳。\n总结\n综上所述,iphone 16在尺寸和重量上的优化,不仅使其在外观设计上更具吸引力,同时也极大地提升了用户的使用舒适度。无论是追求极致轻薄的外观设计,还是希望获得更佳视觉体验的大屏幕,亦或是注重便携性的轻量化处理,iphone 16都完美地满足了这些需求。未来,我们有理由相信苹果公司将",
+      "date_published": "2025-02-18T00:49:41+08:00",
+      "site_name": "旗舰软件下载站"
+    },
+    {
+      "index": 5,
+      "url": "https://m.cnmo.com/product/mobile/cell_phone/index1627127.shtml",
+      "title": "苹果iPhone16 Plus(256GB)",
+      "snippet": "机身尺寸\n机身尺寸:160.9*77.8*7.8mm\n重量:199g\n屏幕尺寸\n屏幕尺寸:   6.7英寸\n屏幕分辨率:2796×1290像素\n相机配置\n后置相机:4800+1200万像素\n闪光灯:后",
+      "summary": "机身尺寸\n机身尺寸:160.9*77.8*7.8mm\n重量:199g\n屏幕尺寸\n屏幕尺寸:   6.7英寸\n屏幕分辨率:2796×1290像素\n相机配置\n后置相机:4800+1200万像素\n闪光灯:后置LED闪光灯\n操作系统\n操作系统:iOS 18;运行内存: --\nCPU型号:  苹果A18  ;核心数:六核",
+      "date_published": "2024-09-01T08:00:00+08:00",
+      "site_name": "CNMO"
+    },
+    {
+      "index": 6,
+      "url": "https://www.imei.info/en/phonedatabase/apple-iphone-16/?",
+      "title": "APPLE iPhone 16 Specification - IMEI.info",
+      "snippet": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average:",
+      "summary": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average: No rates Comments: Positive: No comments Negative: No comments Neutral: No comments Device type: Smartphone Design: Classic Released: September2024 r. SIM card size: Nano Sim GSM: 850 900 1800 1900 HSDPA: 850 900 1700/2100 1900 2100 HSPA+ LTE: LTE-FDD: 700, 800, 850, 900, 1500, 1700/2100, 1800, 1900, 2100, 2300, 2600 LTE-TDD: 600, 1700, 1900, 2000, 2300, 2500, 2600, 3500, 3600 5G Dimensions (H/L/W): 147.6 x 71.6 x 7.8 mm, vol. 82.4 cm3 Display: OLED Color 1179x2556 px (6.1\") 461ppi Protection LCD: Ceramic Shield Glass Touch screen: Weight: 170 g Battery: Li-Ion 3561 mAh Non-removable battery: Built-in memory: 128 GB RAM Memory: 8 GB OS: iOS 18 Chipset: A18 Connections: GPRS: EDGE: HSCSD: Wi",
+      "date_published": "2024-09-25T23:19:18+08:00",
+      "site_name": "IMEI Info"
+    },
+    {
+      "index": 7,
+      "url": "https://www.sohu.com/a/813865238_121798711",
+      "title": "iPhone 16与iPhone 15续航全面对比:差距到底有多大?_用户_芯片_测试",
+      "snippet": "轻便的设计理念 在体积和重量方面,iPhone 16同样不遗余力,机身重量仅为170g,厚度为7.8mm,使得整机外观轻薄舒适,非常适合单手操作。考虑到许多用户追求便携性与高性能相结合的需求,iPho",
+      "summary": "轻便的设计理念 在体积和重量方面,iPhone 16同样不遗余力,机身重量仅为170g,厚度为7.8mm,使得整机外观轻薄舒适,非常适合单手操作。考虑到许多用户追求便携性与高性能相结合的需求,iPhone 16的设计正好迎合了市场的趋势,成为了小屏旗舰中的优质选择。 新老用户的购机选择 尽管iPhone",
+      "date_published": "2024-10-04T17:12:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 8,
+      "url": "https://www.golue.com/news/v1126421.html",
+      "title": "iPhone16尺寸重量详情-iPhone16规格参数:尺寸与重量介绍-游戏爱好者",
+      "snippet": "随着科技的飞速发展,智能手机已经成为我们日常生活中不可或缺的一部分。而在众多智能手机品牌中,苹果公司凭借其强大的创新能力和卓越的产品设计,一直引领着行业的潮流。近日,备受期待的iphone 16系列已",
+      "summary": "随着科技的飞速发展,智能手机已经成为我们日常生活中不可或缺的一部分。而在众多智能手机品牌中,苹果公司凭借其强大的创新能力和卓越的产品设计,一直引领着行业的潮流。近日,备受期待的iphone 16系列已经正式发布,其尺寸与重量成为了众多消费者关注的焦点。 iphone 16在尺寸上延续了苹果一贯的精致设计。机身尺寸为147.6毫米(长)×71.6毫米(宽)×7.8毫米(厚),这一尺寸设计不仅确保了手机的美观与便携性,同时也为用户提供了更加舒适的握持体验。与上一代iphone 15相比,iphone 16在长度和宽度上略有增加,但厚度保持一致,整体仍然保持了较为轻薄的设计,方便用户随身携带。 在重量方面,iphone 16的表现同样出色。其机身重量为170克,相比iphone 15(部分数据为172克)轻了2克,这一细微的差别虽然在数值上并不显著,但在实际使用中却能够为用户带来更加轻盈的手感。轻薄的机身和适中的重量,使得iphone 16在长时间使用下也不会给用户带来过多的负担。 值得一提的是,iphone 16系列还推出了不同屏幕尺寸的机型,以满足不同用户的需求。其中,标准版和plus版的屏幕尺寸分别为6.1英寸和6.7英寸,而pro和pro max版则分别为6.3英寸和6.9英寸。这些不同屏幕尺寸的机型在机身尺寸和重量上也有所差异,但整体上都保持了苹果一贯的精致与优雅。 除了尺寸和重量上的优化,iphone 16在性能、摄像头系统、电池续航等方面也进行了全面的升级和改进。搭载了苹果最新的a18处理器,使得手机在运行速度和处理能力上有了显著提升。同时,iphone 16还配备了更加先进的摄像头系统,包括前置1200万像素摄像头和后置4800万像素主摄头以及1200万超广角摄像头,为用户提供了更加出色的拍照和录像体验。在电池续航方面,iphone 16的电池容量也有所提升,再加",
+      "date_published": "2024-11-18T20:32:29+08:00",
+      "site_name": "够乐游"
+    },
+    {
+      "index": 9,
+      "url": "https://m.gsmarena.com/apple_iphone_16-13317.php",
+      "title": "Apple iPhone 16",
+      "snippet": "Specifications\n6.1\" 1179x2556 pixels 48 MP 2160p 8 GB RAM Apple A18 3561 mAh PD2.0 25W\nReleased 2024",
+      "summary": "Specifications\n6.1\" 1179x2556 pixels 48 MP 2160p 8 GB RAM Apple A18 3561 mAh PD2.0 25W\nReleased 2024, September 20 170g, 7.8mm thickness iOS 18, up to iOS 18.3 128GB/256GB/512GB storage, no card slot\nVersions: A3287 (International); A3081 (USA); A3286 (Middle East, Canada, Mexico); A3288 (China, Hong Kong)\nNetwork\nTechnology GSM / CDMA / HSPA / EVDO / LTE / 5G\nLaunch\nAnnounced 2024, September 09\nStatus Available. Released 2024, September 20\nBody\nDimensions 147.6 x 71.6 x 7.8 mm (5.81 x 2.82 x 0.31 in)\nWeight 170 g (6.00 oz)\nBuild Glass front (Corning-made glass), glass back (Corning-made glass), aluminum frame\nSIM Nano-SIM +  eSIM  + eSIM (max 2 at a time; International)\neSIM + eSIM (8 or more, max 2 at a time; USA)\nNano-SIM + Nano-SIM (China)\nIP68 dust tight and water resistant (immersibl",
+      "date_published": "2025-02-12T22:05:48+08:00",
+      "site_name": "GSMArena"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/813353549_121798711",
+      "title": "iPhone 16 Plus深度评测:重度使用7天的真实体验_手机_用户_trans",
+      "snippet": "首先,iPhone 16 Plus的轻薄设计令人惊艳。机身厚度仅为7.8mm,重量为199g,实际上相较于同系列其他机型,更加友好,适合频繁使用的用户。这种轻薄便携的特点,使得它成为想要大屏但又怕手机",
+      "summary": "首先,iPhone 16 Plus的轻薄设计令人惊艳。机身厚度仅为7.8mm,重量为199g,实际上相较于同系列其他机型,更加友好,适合频繁使用的用户。这种轻薄便携的特点,使得它成为想要大屏但又怕手机过于笨重的消费者的理想选择。 屏幕方面,iPhone 16 Plus配备了一块6.7英寸的显示屏,虽然分辨率的提升有限,刷新率依然保持在60Hz,但亮度和细节处理上表现出色。",
+      "date_published": "2024-10-01T22:14:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 11,
+      "url": "https://support.apple.com/kb/SP705",
+      "title": "iPhone 6 - Technical Specifications",
+      "snippet": "Finish\nSilver\nGold\nSpace Gray\nCapacity 1\n16GB\n32GB\n64GB\n128GB\nWeight and Dimensions 2\nHeight: 5.44 i",
+      "summary": "Finish\nSilver\nGold\nSpace Gray\nCapacity 1\n16GB\n32GB\n64GB\n128GB\nWeight and Dimensions 2\nHeight: 5.44 inches (138.1 mm)\nWidth: 2.64 inches (67.0 mm)\nDepth:0.27 inch (6.9 mm)\nWeight: 4.55 ounces (129 grams)\nDisplay\nRetina HD display\n4.7-inch (diagonal) LED-backlit widescreen Multi‑Touch display with IPS technology\n1334-by-750-pixel resolution at 326 ppi\n1400:1 contrast ratio (typical)\n500 cd/m2 max brightness (typical)\nFull sRGB standard\nDual-domain pixels for wide viewing angles\nFingerprint-resistant oleophobic coating on front\nSupport for display of multiple languages and characters simultaneously\nDisplay Zoom\nReachability\nChips\nA8 chip with 64-bit architecture\nM8 motion coprocessor\niSight Camera\n8-megapixel iSight camera with 1.5µ pixels\nAutofocus with Focus Pixels\nƒ/2.2 aperture\nOptical im",
+      "date_published": "2025-01-24T06:56:02+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 12,
+      "url": "https://support.apple.com/et-ee/121029",
+      "title": "iPhone 16 - Tehnilised andmed - Apple Tugi (EE)",
+      "snippet": "Väljalaskeaasta: 2024 Viimistlus Must valge roosa sinakasroheline ultramariin Alumiiniumist disain, ",
+      "summary": "Väljalaskeaasta: 2024 Viimistlus Must valge roosa sinakasroheline ultramariin Alumiiniumist disain, Viimase põlvkonna Ceramic Shield esiklaas, Läbinisti värvitud klaasist tagakülg (must, roosa, sinakasroheline, ultramariin) Maht 1 128 GB 256 GB 512 GB Suurus ja kaal 2 Laius: 71,6 mm Kõrgus: 147,6 mm Paksus: 7,80 mm Kaal: 170 grammi Ekraan Super Retina XDR-ekraan 6,1-tolline (diagonaal) OLED-täisekraan Eraldusvõime: 2556 × 1179 pikslit, 460 pikslit tolli kohta Dynamic Island HDR-ekraan True Tone Lai värvigamma (P3) Haptic Touch Kontrastsus (tavaline): 2 000 000 : 1 1000-nitine maksimaalne heledus (tüüpiline); 1600-nitine tippheledus (HDR); 2000-nitine tippheledus (õues); minimaalne eredus 1 nitt Oleofoobne sõrmejäljevastane kate Mitme keele ja tähestiku samaaegne tugi iPhone 16 kumerate ser",
+      "date_published": "2024-12-09T19:00:42+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 13,
+      "url": "https://ask.zol.com.cn/q/3158274.html",
+      "title": "iPhone16价格-苹果iPhone 16-ZOL问答",
+      "snippet": "iPhone\n16系列尺寸又曝光了,这次还有图:\niPhone\n16:高度147.63mm、宽度71.62mm、厚度7.8mm;\niPhone\n16\nPlus:高度160.88mm、宽度77.75mm",
+      "summary": "iPhone\n16系列尺寸又曝光了,这次还有图:\niPhone\n16:高度147.63mm、宽度71.62mm、厚度7.8mm;\niPhone\n16\nPlus:高度160.88mm、宽度77.75mm、厚度7.8mm;\niPhone\n16\nPro:高度149.61mm、宽度71.45mm、厚度8.25mm;\niPhone\n16\nPro\nMax:高度163.03mm、宽度77.58mm、厚度8.25mm。",
+      "date_published": "2026-04-01T10:35:37+08:00",
+      "site_name": "ZOL中关村在线问答"
+    },
+    {
+      "index": 14,
+      "url": "http://wenwen.sogou.com/z/q703291627.htm",
+      "title": "苹果iPhone 6 Plus重量和尺寸是多少 - 搜狗问问",
+      "snippet": "iPhone 6 Plus 高度: 158.1 米宽度: 77.8 毫米 (3.06 英寸) 厚度: 7.1 毫米 (0.28 英寸) 重量: 172 克(6.07 盎司) 屏幕: 5.5 英寸",
+      "summary": "iPhone 6 Plus 高度: 158.1 米宽度: 77.8 毫米 (3.06 英寸) 厚度: 7.1 毫米 (0.28 英寸) 重量: 172 克(6.07 盎司) 屏幕: 5.5 英寸",
+      "date_published": "2021-02-05T00:40:11+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 15,
+      "url": "https://m.cnmo.com/product/mobile/cell_phone/index1627128.shtml",
+      "title": "苹果iPhone16 Plus(512GB)",
+      "snippet": "机身尺寸\n机身尺寸:160.9*77.8*7.8mm\n重量:199g\n屏幕尺寸\n屏幕尺寸:   6.7英寸\n屏幕分辨率:2796×1290像素\n相机配置\n后置相机:4800+1200万像素\n闪光灯:后",
+      "summary": "机身尺寸\n机身尺寸:160.9*77.8*7.8mm\n重量:199g\n屏幕尺寸\n屏幕尺寸:   6.7英寸\n屏幕分辨率:2796×1290像素\n相机配置\n后置相机:4800+1200万像素\n闪光灯:后置LED闪光灯\n操作系统\n操作系统:iOS 18;运行内存: --\nCPU型号:  苹果A18  ;核心数:六核",
+      "date_published": "2024-09-01T08:00:00+08:00",
+      "site_name": "CNMO"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/J503LML70511AKPC.html",
+      "title": "iPhone 16详细尺寸曝光:苹果史上尺寸最大的iPhone要来了!ios智能手机苹果公司财务会计财务报表appleiphone_网易订阅",
+      "snippet": "具体数据如下: iPhone 16:高度147.63mm、宽度71.62、厚度7.8; iPhone 16 Plus:高度160.88mm、宽度77.75mm、厚度7.8; iPhone 16 Pro",
+      "summary": "具体数据如下: iPhone 16:高度147.63mm、宽度71.62、厚度7.8; iPhone 16 Plus:高度160.88mm、宽度77.75mm、厚度7.8; iPhone 16 Pro:高度149.61mm、宽度71.45mm、厚度8.25; iPhone 16 Pro Max:高度163.03mm、宽度77.58mm、厚度8.25。 作为对比,iPhone 15系列数据如下:",
+      "date_published": "2024-06-18T18:50:23+08:00",
+      "site_name": "网易"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "http://baike.sogou.com/v220335574.htm?fromTitle=iPhone+16+Plus",
+      "title": "iPhone 16 Plus(苹果公司开发的手机) - 搜狗百科",
+      "snippet": "机型 iPhone 16 Plus 机身尺寸 宽77.8mm;长160.9mm;厚7.8mm 机身重量 199克 屏幕尺寸 6.7英寸",
+      "summary": null,
+      "date": "2024-09-29",
+      "site": "sogou.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.jiuphone.com/sjwt/35877.html",
+      "title": "苹果iPhone 16重量是多少克_九锋网",
+      "snippet": "在手机的手感体验上,这个重量是关键的,我们看不同的手机,在重量的配置上都是有差别的,相信不少的也是会关注这项指标的,那这款苹果iPhone 16重量是多少克呢,想知道的话,下面带大家来看看具体的介绍。 苹果iPhone 16重量是多少克 170克,苹果iPhone 16的机身厚度7.8mm,重量是170克。 这款苹果iPhone 16在设计上有了多项改进,包括垂直排列的后置摄像头、Action 按钮以及全新的电容式相机控制按钮,这些设计让它们在功能上更接近Pro机型,甚至可以录制支持空间显示的照片和视频。 并且配备黑色、白色、浅蓝色、粉红色、浅绿色等5种颜色提供大家选择 ,机身材质则是由于铝合金所打造的,手机尺寸和上一代一模一样,还是147.6*71.6*7.8毫米,只是重量轻了一克,是170克。 屏幕上依旧是6.1英寸超视网膜XDR显示屏,有灵动岛,2556 * 1179像素分辨率,有460 ppi,依旧是60Hz刷新率。 它还有两百万对比度,原彩显示器,P3广色域。经典有1000尼特亮度,HDR亮度1600,户外可以2000尼特,它比iPhone 15多了一个最小亮度为1尼特,上一代没有这个。 在屏幕材质方面,iPhone16配备了先进的超瓷晶玻璃。根据苹果介绍,这是目前最硬的手机玻璃,在硬度方面提升了50%,玻璃面板硬度提升了2倍。 也就是说,这款苹果iPhone 16的机身",
+      "summary": null,
+      "date": "2024-09-15",
+      "site": "jiuphone.com"
+    },
+    {
+      "index": 3,
+      "url": "https://m.douyin.com/share/note/7412761429809319195",
+      "title": "iPhone16系列尺寸",
+      "snippet": "iPhone16系列尺寸 。 先来三围尺寸: iPhone 16:147.6*71.6*7.8mm,170g重iPhone 16 Plus:160.9*77.8*7.8mm,199g重 iPhone 16 Pro:149.6*71.5*8.25mm,199g重iPhone 16 Pro Max:163*77.6*8.25mm,227g重 #iphone 16尺寸 #iphone 16",
+      "summary": null,
+      "date": "2024-11-07",
+      "site": "douyin.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.crsky.com/zixun/805246.html",
+      "title": "iPhone16尺寸重量是多少",
+      "snippet": "在智能手机迅速发展的今天,苹果公司的iphone系列一直以其独特的设计、出色的性能和优秀的用户体验赢得了全球消费者的青睐。随着科技的进步,每一款新发布的iphone都会带来一些令人瞩目的改进。本文将从多个维度探讨即将推出的iphone 16的尺寸与重量,为消费者提供一个全面的了解。 外观设计:追求极致轻薄 iphone 16在外观设计上延续了苹果一贯的极简风格,但为了给用户带来更加舒适的握持体验,这款手机在厚度和宽度上进行了微调。预计其厚度将减少至7.5毫米左右,相比前代产品减少了0.2毫米。这细微的变化可能不会立即引起用户的注意,但在长时间使用过程中,这种轻薄感会显著提升用户体验。此外,iphone 16的宽度也有所调整,缩小至71.5毫米,使得单手操作变得更加轻松便捷。 屏幕显示:超大视野享受 iphone 16配备了一块6.1英寸的super retina xdr显示屏,这块屏幕不仅具有超高的分辨率和色彩饱和度,还支持promotion自适应刷新率技术。这意味着无论是在浏览网页、观看视频还是玩游戏时,用户都能享受到流畅无卡顿的视觉体验。同时,该屏幕的亮度也得到了进一步提升,户外阳光下也能清晰可见。 便携性考量:重量不再是负担 在重量方面,iphone 16控制得非常出色,其重量仅为172克,比前一代减轻了约8克。这样的设计考虑到了用户日常携带的需求,尤其是对于那些需要频繁更换",
+      "summary": null,
+      "date": "2025-02-18",
+      "site": "crsky.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.cnmo.com/product/mobile/cell_phone/index1627127.shtml",
+      "title": "苹果iPhone16 Plus(256GB)",
+      "snippet": "机身尺寸 机身尺寸:160.9*77.8*7.8mm 重量:199g 屏幕尺寸 屏幕尺寸: 6.7英寸 屏幕分辨率:2796×1290像素 相机配置 后置相机:4800+1200万像素 闪光灯:后置LED闪光灯 操作系统 操作系统:iOS 18;运行内存: -- CPU型号: 苹果A18 ;核心数:六核",
+      "summary": null,
+      "date": "2024-09-01",
+      "site": "cnmo.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.imei.info/en/phonedatabase/apple-iphone-16/?",
+      "title": "APPLE iPhone 16 Specification - IMEI.info",
+      "snippet": "PLEASE LOG IN specs User ratings: Appearance: No rates Quality: No rates Features: No rates Average: No rates Comments: Positive: No comments Negative: No comments Neutral: No comments Device type: Smartphone Design: Classic Released: September2024 r. SIM card size: Nano Sim GSM: 850 900 1800 1900 HSDPA: 850 900 1700/2100 1900 2100 HSPA+ LTE: LTE-FDD: 700, 800, 850, 900, 1500, 1700/2100, 1800, 1900, 2100, 2300, 2600 LTE-TDD: 600, 1700, 1900, 2000, 2300, 2500, 2600, 3500, 3600 5G Dimensions (H/L/W): 147.6 x 71.6 x 7.8 mm, vol. 82.4 cm3 Display: OLED Color 1179x2556 px (6.1\") 461ppi Protection L",
+      "summary": null,
+      "date": "2024-09-25",
+      "site": "imei.info"
+    },
+    {
+      "index": 7,
+      "url": "https://www.sohu.com/a/813865238_121798711",
+      "title": "iPhone 16与iPhone 15续航全面对比:差距到底有多大?_用户_芯片_测试",
+      "snippet": "轻便的设计理念 在体积和重量方面,iPhone 16同样不遗余力,机身重量仅为170g,厚度为7.8mm,使得整机外观轻薄舒适,非常适合单手操作。考虑到许多用户追求便携性与高性能相结合的需求,iPhone 16的设计正好迎合了市场的趋势,成为了小屏旗舰中的优质选择。 新老用户的购机选择 尽管iPhone",
+      "summary": null,
+      "date": "2024-10-04",
+      "site": "sohu.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.golue.com/news/v1126421.html",
+      "title": "iPhone16尺寸重量详情-iPhone16规格参数:尺寸与重量介绍-游戏爱好者",
+      "snippet": "随着科技的飞速发展,智能手机已经成为我们日常生活中不可或缺的一部分。而在众多智能手机品牌中,苹果公司凭借其强大的创新能力和卓越的产品设计,一直引领着行业的潮流。近日,备受期待的iphone 16系列已经正式发布,其尺寸与重量成为了众多消费者关注的焦点。 iphone 16在尺寸上延续了苹果一贯的精致设计。机身尺寸为147.6毫米(长)×71.6毫米(宽)×7.8毫米(厚),这一尺寸设计不仅确保了手机的美观与便携性,同时也为用户提供了更加舒适的握持体验。与上一代iphone 15相比,iphone 16在长度和宽度上略有增加,但厚度保持一致,整体仍然保持了较为轻薄的设计,方便用户随身携带。 在重量方面,iphone 16的表现同样出色。其机身重量为170克,相比iphone 15(部分数据为172克)轻了2克,这一细微的差别虽然在数值上并不显著,但在实际使用中却能够为用户带来更加轻盈的手感。轻薄的机身和适中的重量,使得iphone 16在长时间使用下也不会给用户带来过多的负担。 值得一提的是,iphone 16系列还推出了不同屏幕尺寸的机型,以满足不同用户的需求。其中,标准版和plus版的屏幕尺寸分别为6.1英寸和6.7英寸,而pro和pro max版则分别为6.3英寸和6.9英寸。这些不同屏幕尺寸的机型在机身尺寸和重量上也有所差异,但整体上都保持了苹果一贯的精致与优雅。 除了尺寸和",
+      "summary": null,
+      "date": "2024-11-18",
+      "site": "golue.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.gsmarena.com/apple_iphone_16-13317.php",
+      "title": "Apple iPhone 16",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/813353549_121798711",
+      "title": "iPhone 16 Plus深度评测:重度使用7天的真实体验_手机_用户_trans",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://support.apple.com/kb/SP705",
+      "title": "iPhone 6 - Technical Specifications",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://support.apple.com/et-ee/121029",
+      "title": "iPhone 16 - Tehnilised andmed - Apple Tugi (EE)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://ask.zol.com.cn/q/3158274.html",
+      "title": "iPhone16价格-苹果iPhone 16-ZOL问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "http://wenwen.sogou.com/z/q703291627.htm",
+      "title": "苹果iPhone 6 Plus重量和尺寸是多少 - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.cnmo.com/product/mobile/cell_phone/index1627128.shtml",
+      "title": "苹果iPhone16 Plus(512GB)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/J503LML70511AKPC.html",
+      "title": "iPhone 16详细尺寸曝光:苹果史上尺寸最大的iPhone要来了!ios智能手机苹果公司财务会计财务报表appleiphone_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "7edc29c70801a257333f88cd9ff7b7211236a720f11971ecf08cba4d93d366ee",
+    "candidates": "cdf5307b707ebd09b7620d7a38a075a1dfddeefb1ede2d7d5a97e30706e7f339",
+    "file": "4030ca4d6bde589d0f17501ff6c5f580224aa6162bd1eefb3fce8e10fd9e9ac2"
+  }
+}

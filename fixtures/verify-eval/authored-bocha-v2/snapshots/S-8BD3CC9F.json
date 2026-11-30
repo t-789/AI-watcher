@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-8BD3CC9F",
+  "query_id": "b4-holdout/FAM-B4A-MACMINI-MEMORY/q1",
+  "provider": "bocha",
+  "query": "Mac mini M6 16GB unified memory Configurable to 24GB or 32GB technical specifications",
+  "clean_query": "Mac mini M6 16GB unified memory Configurable to 24GB or 32GB technical specifica",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:37Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://post.smzdm.com/p/arrl3krg/",
+      "title": "新款Mac mini内存芯片大升级_台式机_什么值得买",
+      "snippet": "- 新款Mac mini从之前的8GB内存改为16GB起步,这一改变使得系统在运行多个应用程序时更加流畅,能够更好地应对多任务处理场景。无论是同时打开多个办公软件、浏览器多个页面,还是运行一些后台程序",
+      "summary": "- 新款Mac mini从之前的8GB内存改为16GB起步,这一改变使得系统在运行多个应用程序时更加流畅,能够更好地应对多任务处理场景。无论是同时打开多个办公软件、浏览器多个页面,还是运行一些后台程序,16GB内存都能提供更稳定的性能表现,减少卡顿现象。而上一代8GB内存对于一些复杂的工作负载可能会出现内存不足的情况。 - 固态存储方面,M4版本256GB起步(最高2TB),M4",
+      "date_published": "2024-11-03T06:49:07+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/821742382_121798711",
+      "title": "2024款Mac mini震撼登场:M4/M4 Pro芯片引领性能革新,内存最高支持64GB_用户_设计_苹果",
+      "snippet": "内存方面,新款Mac mini最高可扩展至64GB,这意味着对比前代产品,其内存容量翻了一番,能够更好地应对多任务处理与大数据运算。这样的配置,将极大地提升用户在使用多个应用程序时的流畅性,尤其是在运",
+      "summary": "内存方面,新款Mac mini最高可扩展至64GB,这意味着对比前代产品,其内存容量翻了一番,能够更好地应对多任务处理与大数据运算。这样的配置,将极大地提升用户在使用多个应用程序时的流畅性,尤其是在运行大型应用或进行复杂计算时,用户将体验到更显著的速度提升。 储存与接口设计 存储部分则保留了最高8TB的选项,确保用户有足够的空间来存储重要文件与项目。在接口设计上,新款Mac",
+      "date_published": "2024-10-29T12:11:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://www.elecfans.com/d/1376194.html",
+      "title": "苹果自研MacBook M1版最高内存只有16GB-电子发烧友网",
+      "snippet": "如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 MacBookAir、MacBook Pro 和Mac Mini 的预订页面,内存配置",
+      "summary": "如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 MacBookAir、MacBook Pro 和Mac Mini 的预订页面,内存配置选项只有 8GB 和16GB 两种规格,而两种内存规格的差价为 200 美元。 虽然说 16GB 基本上能够满足大部分用户的需求,但是对于 Mac Mini",
+      "date_published": "2020-11-11T11:31:00+08:00",
+      "site_name": "电子发烧友网"
+    },
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/talk/p/a4x6l29k/",
+      "title": "Mac mini内存大升级了_什么值得买",
+      "snippet": "Mac mini与iMac一样,Mac mini也将内存提升到了16GB起步,并且最高可支持32GB内存。存储方面,提供了多种选择,满足不同用户的需求。此外,它还配备了3个雷电5端口、一个HDMI端口",
+      "summary": "Mac mini与iMac一样,Mac mini也将内存提升到了16GB起步,并且最高可支持32GB内存。存储方面,提供了多种选择,满足不同用户的需求。此外,它还配备了3个雷电5端口、一个HDMI端口、两个USB - C端口和一个耳机插孔,丰富的接口为外设扩展提供了极大的便利。无论是连接外部显示器、硬盘、打印机还是其他设备,都能够轻松应对。",
+      "date_published": "2024-11-03T00:25:10+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/821641160_121798711",
+      "title": "2024款Mac mini配置爆料:M4/M4 Pro芯片最高支持64GB内存!_用户_性能_苹果",
+      "snippet": "在内存配置方面,2024款Mac mini的最大内存扩展可达64GB,相比于前一代的32GB实现了显著的飞跃。这一改变为那些需要进行高强度计算的专业用户提供了更多可能性,尤其是在图形处理、视频编辑和高",
+      "summary": "在内存配置方面,2024款Mac mini的最大内存扩展可达64GB,相比于前一代的32GB实现了显著的飞跃。这一改变为那些需要进行高强度计算的专业用户提供了更多可能性,尤其是在图形处理、视频编辑和高效编程等领域。 尽管在存储容量方面没有变化,依然维持在最大8TB,整体设备的性能却大幅提升。因此,新款Mac mini不仅适合家庭用户,更能满足专业人士和创作者的需求。",
+      "date_published": "2024-10-29T18:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 6,
+      "url": "https://wap.zol.com.cn/2113/2112106/param.html",
+      "title": "苹果Mac mini 2024(M4/16GB/256GB)参数",
+      "snippet": "重要参数\n声明:仅供参考,以当地实际销售信息为准\n产品类型: 家用迷你电脑\n机箱类型: 卧式\n核心/线程数: 十核心\nCPU 频率: 暂无数据\n硬盘容量: 256GB \n内存类型: 暂无数据\n显卡类型",
+      "summary": "重要参数\n声明:仅供参考,以当地实际销售信息为准\n产品类型: 家用迷你电脑\n机箱类型: 卧式\n核心/线程数: 十核心\nCPU 频率: 暂无数据\n硬盘容量: 256GB \n内存类型: 暂无数据\n显卡类型: 核心显卡\n显存容量: 共享内存容量\n详细参数\n基本参数\n产品型号\nMac mini \n产品类型\n家用迷你电脑 \n操作系统\nmacOS \n处理器\nCPU系列\nApple M4系列 \nCPU型号\nApple M4 \n核心/线程数\n十核心 \n制程工艺\n3nm \n存储设备\n内存容量\n16GB \n最大内存容量\n32GB \n硬盘容量\n256GB \n硬盘描述\nSSD固态硬盘 \n显卡\n显卡类型\n核心显卡 \n显卡芯片\n10核图形处理器 \n显存容量\n共享内存容量 \n显示器\n显示器尺寸\n无标配显示器 \n网络通信\n蓝牙\n支持,蓝牙5.3 \n有线网卡\n1000Mbps以太网卡 \n无线网卡\nWiFi6E,支持802.11ax无线协议 \nI/O接口\n数据接口\n3×雷雳4,2×USB3 Type-C \n音频接口\n1×耳机输出接口 \n视频接口\n1×HDMI \n网络接口\n1×RJ45(网络接口) \n其它接口\n1×电源接口 \n其它参数\n电源\n100V-240V,50Hz-60Hz,155W \n音频系统\n内置扬声器 \n机箱类型\n卧式 \n机箱颜色\n银色 \n机箱尺寸\n127×127×49.7mm \nPC电脑附件\n包装清单\nMac mini x1\n 电源线 (1.8 米) x1 \n加入对比栏 复制表格 | 复制图文混排表格",
+      "date_published": "2024-04-16T08:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 7,
+      "url": "https://finance.sina.com.cn/tech/2020-11-11/doc-iiznezxs1169435.shtml",
+      "title": "[图]Apple M1 Mac设备最高只能选配16GB内存Mac苹果设备_新浪科技_新浪网",
+      "snippet": "Apple M1 Mac设备最高只能选配16GB内存 来源:cnBeta.COM 如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 Ma",
+      "summary": "Apple M1 Mac设备最高只能选配16GB内存 来源:cnBeta.COM 如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 MacBook Air、MacBook Pro 和Mac Mini 的预订页面,内存配置选项只有 8GB 和16GB 两种规格,而两种内存规格的差价为 200 美元。 MacBookPro",
+      "date_published": "2020-11-11T06:01:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 8,
+      "url": "https://www.apple.com/hu/mac-studio/",
+      "title": "Mac Studio - Apple (HU)",
+      "snippet": "Mac\nmini\nApple\nM4\nchipvagy\nApple\nM4\nPro\nchip\nAz\nApple\nIntelligence-hez\ntervezve\nLegalább\n10,\nlegfelj",
+      "summary": "Mac\nmini\nApple\nM4\nchipvagy\nApple\nM4\nPro\nchip\nAz\nApple\nIntelligence-hez\ntervezve\nLegalább\n10,\nlegfeljebb\n14\nmagos\nCPU\nLegalább\n10,\nlegfeljebb\n20\nmagos\nGPU\nLegalább\n16\nGB,\nlegfeljebb\n64\nGB\negyesített\nmemória\nLegalább\n256\nGB,\nlegfeljebb\n8\nTB\ntárhely\nMac\nStudio\nApple\nM4\nMax\nchip\nvagy\nApple\nM3\nUltra\nchip\nAz\nApple\nIntelligence-hez\ntervezve\nLegalább\n14,\nlegfeljebb\n32\nmagos\nCPU\nLegalább\n32,\nlegfeljebb\n80\nmagos\nGPU\nLegalább\n36\nGB,\nlegfeljebb\n512\nGB\negyesített\nmemória\nLegalább\n512\nGB,\nlegfeljebb\n16\nTB\ntárhely\nMac\nPro\nApple\nM2\nUltra\nchip\nAz\nApple\nIntelligence-hez\ntervezve\n24\nmagos\nCPU\nLegalább\n60,\nlegfeljebb\n76\nmagos\nGPU\nLegalább\n64\nGB,\nlegfeljebb\n192\nGB\negyesített\nmemória\nLegalább\n1\nTB,\nlegfeljebb\n8\nTB\ntárhely",
+      "date_published": "2025-12-23T12:19:33+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/2113/2112107/param.html",
+      "title": "苹果Mac mini 2024(M4/16GB/512GB)参数",
+      "snippet": "重要参数 声明:仅供参考,以当地实际销售信息为准 产品类型: 家用迷你电脑 机箱类型: 卧式 核心/线程数: 十核心 CPU 频率: 暂无数据 硬盘容量: 512GB 内存类型: 暂无数据 显卡类型:",
+      "summary": "重要参数 声明:仅供参考,以当地实际销售信息为准 产品类型: 家用迷你电脑 机箱类型: 卧式 核心/线程数: 十核心 CPU 频率: 暂无数据 硬盘容量: 512GB 内存类型: 暂无数据 显卡类型: 核心显卡 显存容量: 共享内存容量 详细参数 基本参数 产品型号 Mac mini 产品类型 家用迷你电脑 操作系统 macOS 处理器 CPU系列 Apple M4系列 CPU型号 Apple M4 核心/线程数 十核心 制程工艺 3nm 存储设备 内存容量 16GB 最大内存容量 32GB 硬盘容量 512GB 硬盘描述 SSD固态硬盘 显卡 显卡类型 核心显卡 显卡芯片 10核图形处理器 显存容量 共享内存容量 显示器 显示器尺寸 无标配显示器 网络通信 蓝牙 支持,蓝牙5.3 有线网卡 1000Mbps以太网卡 无线网卡 WiFi6E,支持802.11ax无线协议 I/O接口 数据接口 3×雷雳4,2×USB3 Type-C 音频接口 1×耳机输出接口 视频接口 1×HDMI 网络接口 1×RJ45(网络接口) 其它接口 1×电源接口 其它参数 电源 100V-240V,50Hz-60Hz,155W 音频系统 内置扬声器 机箱类型 卧式 机箱颜色 银色 机箱尺寸 127×127×49.7mm PC电脑附件 包装清单 Mac mini x1 电源线 (1.8 米) x1 加入对比栏 复制表格 | 复制图文混排表格",
+      "date_published": "2024-04-16T08:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 10,
+      "url": "https://www.chiphell.com/thread-2651230-2-1.html",
+      "title": "Mac Mini M416G还是24G内存的真男人的抉择 - 第2页-电脑讨论(新) - Chiphell - 分享与交流用户体验",
+      "snippet": "主要是mac的内存也可以当显存... 所以贵了。 16GB确实日常勉强够用,但是真要舒服 建议 24GB。 开发/剪视频 直接 48GB起吧 回复 2019年的時候买了i9 5K iMac,8G内存+",
+      "summary": "主要是mac的内存也可以当显存... 所以贵了。 16GB确实日常勉强够用,但是真要舒服 建议 24GB。 开发/剪视频 直接 48GB起吧 回复 2019年的時候买了i9 5K iMac,8G内存+512G SSD,然后自己把内存换成64G,现在外接4T SSD,那时候买iMac还是真香... 回复 我肯定是16就够了。除非要上m4 pro款,否则断不可能加钱多8G的。",
+      "date_published": "2024-11-17T16:00:00+08:00",
+      "site_name": "Chiphell"
+    },
+    {
+      "index": 11,
+      "url": "https://www.yiche.com/baike/29631805.htm",
+      "title": "macmini2010可以升级到16g吗_易车百科",
+      "snippet": "Mac mini 2010年的版本可以升级到最高支持到8GB的内存,所以升级到16GB是不可行的。如果您想要了解更多关于内存升级的信息,建议您直接联系苹果官方客服或专业的电脑维修店进行咨询。 打开易车",
+      "summary": "Mac mini 2010年的版本可以升级到最高支持到8GB的内存,所以升级到16GB是不可行的。如果您想要了解更多关于内存升级的信息,建议您直接联系苹果官方客服或专业的电脑维修店进行咨询。 打开易车App,进入“易车榜”,查看最新最全汽车产业数据 标签: macmini2010可以升级到16g吗",
+      "date_published": "2024-11-26T08:07:28+08:00",
+      "site_name": "易车"
+    },
+    {
+      "index": 12,
+      "url": "https://mobile.qudong.com/2012/1019/125820.shtml",
+      "title": "新款Mac mini、iMac可以定制容量更大的内存?_新闻_手机频道_驱动中国",
+      "snippet": "消息称苹果即将发布的新款Mac mini和iMac将可以定制容量更大的内存。目前的iMac拥有四个内存插槽,用户最多可以将内存增加至16GB,也就是说每个内存插槽中安装一条4GB内存。新款iMac将有",
+      "summary": "消息称苹果即将发布的新款Mac mini和iMac将可以定制容量更大的内存。目前的iMac拥有四个内存插槽,用户最多可以将内存增加至16GB,也就是说每个内存插槽中安装一条4GB内存。新款iMac将有16GB内存版本,如果这款设备也拥有4个内存插槽,那么这意味着新款iMac将最大支持定制32GB内存。 目前Mac mini最大可以选择8GB内存,每个内存插槽安装一条4GB内存。就像新款iMac一样,苹果将为Mac mini提供最大16GB内存的定制,这意味着每个插槽会安装一条8GB的内存。苹果将于本月23日举行iPad mini发布会,届时我们将看到新款iMac、Mac mini和13寸Retina MacBook Pro。 责任编辑:陈晨 分享按钮 关键词: 完美 情人 超值 华硕 变形 平板 TF300T 2688 相关阅读 小米Note真机实拆:优缺点共存 推荐阅读 视频: 华硕Zenfone 2手机 上手视频评测 颜值爆表 美图M4手机评测视频 摩托罗拉高调回归,期待值满格",
+      "date_published": "2012-10-19T07:56:00+08:00",
+      "site_name": "驱动中国手机频道"
+    },
+    {
+      "index": 13,
+      "url": "https://www.chiphell.com/forum.php?mod=viewthread&tid=2651230&page=1&authorid=81433&mobile=no",
+      "title": "Mac Mini M416G还是24G内存的真男人的抉择 - 电脑讨论(新) - Chiphell - 分享与交流用户体验",
+      "snippet": "我肯定是16就够了。除非要上m4 pro款,否则断不可能加钱多8G的。因为我现在用的只是8G的m2款,日常常开7、8个app,网页10多个标签,还有word、看盘软件、游戏挂机也都一起开着。就这还没感",
+      "summary": "我肯定是16就够了。除非要上m4 pro款,否则断不可能加钱多8G的。因为我现在用的只是8G的m2款,日常常开7、8个app,网页10多个标签,还有word、看盘软件、游戏挂机也都一起开着。就这还没感觉到卡,那16G已经是飞跃了。",
+      "date_published": "2024-11-16T15:24:00+08:00",
+      "site_name": "Chiphell"
+    },
+    {
+      "index": 14,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-30/doc-incuiarc6964936.shtml",
+      "title": "苹果新款Mac mini配置曝光:内存翻倍 最高支持64GB苹果mac mini内存_新浪科技_新浪网",
+      "snippet": "mini的详细信息。据悉,苹果计划在本周正式推出这款备受期待的产品,让消费者了解到更多关于它的细节。 根据亚马逊上新款Mac产品对比图表显示,2024款Mac mini将提供M4和M4 Pro两种芯片",
+      "summary": "mini的详细信息。据悉,苹果计划在本周正式推出这款备受期待的产品,让消费者了解到更多关于它的细节。 根据亚马逊上新款Mac产品对比图表显示,2024款Mac mini将提供M4和M4 Pro两种芯片选项,并且最高可支持14核CPU和20核GPU。此外,在内存配置方面,新款Mac mini的最大容量为64GB,相比上一代的32GB有了显著提升。 虽然图表未明确标注前置USB-C端口的具体类型,但根据推测,它们很可能就是Thunderbolt 4接口,以提供更高的传输速度和更广泛的兼容性。值得一提的是,新款Mac mini的尺寸要比当前型号小得多。据此前报道,新款Mac mini的设计将更加接近Apple TV,而不是目前较大的Mac Studio。 另外,图表显示新款Mac mini依旧仅提供银色版本,并且和当前型号一样。随着这款产品的发布临近,我们可以期待它带来更多的创新功能和升级设计。",
+      "date_published": "2024-10-30T10:13:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/A-Geekbench-benchmark-shows-Apple-s-M6-has-some-unexpected-competition.1399955.0.html",
+      "title": "A Geekbench benchmark shows Apple's M6 has some unexpected competition - Notebookcheck News",
+      "snippet": "A\nGeekbench\n6.3\nlisting\nfor\na\nMac18,5,\nidentified\nas\nthe\nMac\nmini\nM6,\nhas\nsurfaced\nwith\nan\nimpressiv",
+      "summary": "A\nGeekbench\n6.3\nlisting\nfor\na\nMac18,5,\nidentified\nas\nthe\nMac\nmini\nM6,\nhas\nsurfaced\nwith\nan\nimpressive\nsingle-core\nscore\nof\n4,610\nand\na\nmulti-core\nscore\nof\n20,676.\nThe\nlisting\nshows\n32\nGB\nof\nmemory,\nthe\nmaximum\nconfigurable\namount\nfor\nthe\nbase\nM6,\nand\nmacOS\n27.0\nbuild\n26A428.\nThe\nsystem\nreports\na\n2+4+6-core\ncluster\nsplit\n(two\nsuper\ncores,\nfour\nperformance\ncores,\nand\nsix\nefficiency\ncores),\nmatching\nthe\nthree-tier\nCPU\nstructure\nApple\ndetailed\nat\nthe\nchip's\nlaunch\nin\nAugust.\nThe\nGeekbench\n6.3\nlisting\nof\nthe\nMac\nmini\nM6\nAgainst\nApple's\noutgoing\n10-core\nM5,\nfor\nwhich\nwe\nhave\nrecorded\na\nmedian\nsingle-core\nscore\nof\n4,195\nand\na\nmedian\nmulti-core\nscore\nof\n17,072\nacross\nfive\nbenchmark\nruns,\nthe\nM6\nlisting\nrepresents\nroughly\na\n10%\nsingle-core\ngain\nand\na\n20%\nmulti-core\ngain.\nThis\nis\nin\nline\nwith\nApple",
+      "date_published": "2026-09-15T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://post.smzdm.com/p/arrl3krg/",
+      "title": "新款Mac mini内存芯片大升级_台式机_什么值得买",
+      "snippet": "- 新款Mac mini从之前的8GB内存改为16GB起步,这一改变使得系统在运行多个应用程序时更加流畅,能够更好地应对多任务处理场景。无论是同时打开多个办公软件、浏览器多个页面,还是运行一些后台程序,16GB内存都能提供更稳定的性能表现,减少卡顿现象。而上一代8GB内存对于一些复杂的工作负载可能会出现内存不足的情况。 - 固态存储方面,M4版本256GB起步(最高2TB),M4",
+      "summary": null,
+      "date": "2024-11-03",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.elecfans.com/d/1376194.html",
+      "title": "苹果自研MacBook M1版最高内存只有16GB-电子发烧友网",
+      "snippet": "如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 MacBookAir、MacBook Pro 和Mac Mini 的预订页面,内存配置选项只有 8GB 和16GB 两种规格,而两种内存规格的差价为 200 美元。 虽然说 16GB 基本上能够满足大部分用户的需求,但是对于 Mac Mini",
+      "summary": null,
+      "date": "2020-11-11",
+      "site": "elecfans.com"
+    },
+    {
+      "index": 4,
+      "url": "https://post.smzdm.com/talk/p/a4x6l29k/",
+      "title": "Mac mini内存大升级了_什么值得买",
+      "snippet": "Mac mini与iMac一样,Mac mini也将内存提升到了16GB起步,并且最高可支持32GB内存。存储方面,提供了多种选择,满足不同用户的需求。此外,它还配备了3个雷电5端口、一个HDMI端口、两个USB - C端口和一个耳机插孔,丰富的接口为外设扩展提供了极大的便利。无论是连接外部显示器、硬盘、打印机还是其他设备,都能够轻松应对。",
+      "summary": null,
+      "date": "2024-11-03",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/821641160_121798711",
+      "title": "2024款Mac mini配置爆料:M4/M4 Pro芯片最高支持64GB内存!_用户_性能_苹果",
+      "snippet": "在内存配置方面,2024款Mac mini的最大内存扩展可达64GB,相比于前一代的32GB实现了显著的飞跃。这一改变为那些需要进行高强度计算的专业用户提供了更多可能性,尤其是在图形处理、视频编辑和高效编程等领域。 尽管在存储容量方面没有变化,依然维持在最大8TB,整体设备的性能却大幅提升。因此,新款Mac mini不仅适合家庭用户,更能满足专业人士和创作者的需求。",
+      "summary": null,
+      "date": "2024-10-29",
+      "site": "sohu.com"
+    },
+    {
+      "index": 6,
+      "url": "https://wap.zol.com.cn/2113/2112106/param.html",
+      "title": "苹果Mac mini 2024(M4/16GB/256GB)参数",
+      "snippet": "重要参数 声明:仅供参考,以当地实际销售信息为准 产品类型: 家用迷你电脑 机箱类型: 卧式 核心/线程数: 十核心 CPU 频率: 暂无数据 硬盘容量: 256GB 内存类型: 暂无数据 显卡类型: 核心显卡 显存容量: 共享内存容量 详细参数 基本参数 产品型号 Mac mini 产品类型 家用迷你电脑 操作系统 macOS 处理器 CPU系列 Apple M4系列 CPU型号 Apple M4 核心/线程数 十核心 制程工艺 3nm 存储设备 内存容量 16GB 最大内存容量 32GB 硬盘容量 256GB 硬盘描述 SSD固态硬盘 显卡 显卡类型 核心显卡 显卡芯片 10核图形处理器 显存容量 共享内存容量 显示器 显示器尺寸 无标配显示器 网络通信 蓝牙 支持,蓝牙5.3 有线网卡 1000Mbps以太网卡 无线网卡 WiFi6E,支持802.11ax无线协议 I/O接口 数据接口 3×雷雳4,2×USB3 Type-C 音频接口 1×耳机输出接口 视频接口 1×HDMI 网络接口 1×RJ45(网络接口) 其它接口 1×电源接口 其它参数 电源 100V-240V,50Hz-60Hz,155W 音频系统 内置扬声器 机箱类型 卧式 机箱颜色 银色 机箱尺寸 127×127×49.7mm PC电脑附件 包装清单 Mac mini x1 电源线 (1.8 米) x1 加入对",
+      "summary": null,
+      "date": "2024-04-16",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://finance.sina.com.cn/tech/2020-11-11/doc-iiznezxs1169435.shtml",
+      "title": "[图]Apple M1 Mac设备最高只能选配16GB内存Mac苹果设备_新浪科技_新浪网",
+      "snippet": "Apple M1 Mac设备最高只能选配16GB内存 来源:cnBeta.COM 如果你有意购买最新推出的 M1 Mac 设备,那么有个细节需要注意:最高只能选配 16GB 的内存。根据苹果官网 MacBook Air、MacBook Pro 和Mac Mini 的预订页面,内存配置选项只有 8GB 和16GB 两种规格,而两种内存规格的差价为 200 美元。 MacBookPro",
+      "summary": null,
+      "date": "2020-11-11",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/2113/2112107/param.html",
+      "title": "苹果Mac mini 2024(M4/16GB/512GB)参数",
+      "snippet": "重要参数 声明:仅供参考,以当地实际销售信息为准 产品类型: 家用迷你电脑 机箱类型: 卧式 核心/线程数: 十核心 CPU 频率: 暂无数据 硬盘容量: 512GB 内存类型: 暂无数据 显卡类型: 核心显卡 显存容量: 共享内存容量 详细参数 基本参数 产品型号 Mac mini 产品类型 家用迷你电脑 操作系统 macOS 处理器 CPU系列 Apple M4系列 CPU型号 Apple M4 核心/线程数 十核心 制程工艺 3nm 存储设备 内存容量 16GB 最大内存容量 32GB 硬盘容量 512GB 硬盘描述 SSD固态硬盘 显卡 显卡类型 核心显卡 显卡芯片 10核图形处理器 显存容量 共享内存容量 显示器 显示器尺寸 无标配显示器 网络通信 蓝牙 支持,蓝牙5.3 有线网卡 1000Mbps以太网卡 无线网卡 WiFi6E,支持802.11ax无线协议 I/O接口 数据接口 3×雷雳4,2×USB3 Type-C 音频接口 1×耳机输出接口 视频接口 1×HDMI 网络接口 1×RJ45(网络接口) 其它接口 1×电源接口 其它参数 电源 100V-240V,50Hz-60Hz,155W 音频系统 内置扬声器 机箱类型 卧式 机箱颜色 银色 机箱尺寸 127×127×49.7mm PC电脑附件 包装清单 Mac mini x1 电源线 (1.8 米) x1 加入对",
+      "summary": null,
+      "date": "2024-04-16",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://www.chiphell.com/thread-2651230-2-1.html",
+      "title": "Mac Mini M416G还是24G内存的真男人的抉择 - 第2页-电脑讨论(新) - Chiphell - 分享与交流用户体验",
+      "snippet": "主要是mac的内存也可以当显存... 所以贵了。 16GB确实日常勉强够用,但是真要舒服 建议 24GB。 开发/剪视频 直接 48GB起吧 回复 2019年的時候买了i9 5K iMac,8G内存+512G SSD,然后自己把内存换成64G,现在外接4T SSD,那时候买iMac还是真香... 回复 我肯定是16就够了。除非要上m4 pro款,否则断不可能加钱多8G的。",
+      "summary": null,
+      "date": "2024-11-17",
+      "site": "chiphell.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/821742382_121798711",
+      "title": "2024款Mac mini震撼登场:M4/M4 Pro芯片引领性能革新,内存最高支持64GB_用户_设计_苹果",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://www.apple.com/hu/mac-studio/",
+      "title": "Mac Studio - Apple (HU)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.yiche.com/baike/29631805.htm",
+      "title": "macmini2010可以升级到16g吗_易车百科",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://mobile.qudong.com/2012/1019/125820.shtml",
+      "title": "新款Mac mini、iMac可以定制容量更大的内存?_新闻_手机频道_驱动中国",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.chiphell.com/forum.php?mod=viewthread&tid=2651230&page=1&authorid=81433&mobile=no",
+      "title": "Mac Mini M416G还是24G内存的真男人的抉择 - 电脑讨论(新) - Chiphell - 分享与交流用户体验",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-30/doc-incuiarc6964936.shtml",
+      "title": "苹果新款Mac mini配置曝光:内存翻倍 最高支持64GB苹果mac mini内存_新浪科技_新浪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/A-Geekbench-benchmark-shows-Apple-s-M6-has-some-unexpected-competition.1399955.0.html",
+      "title": "A Geekbench benchmark shows Apple's M6 has some unexpected competition - Notebookcheck News",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "4ddd88db0ad54e26e94ca8fa886549329eaae2ea1e7d408b6a9d1ee49df7ee35",
+    "candidates": "080416c66f50c33f3e24e809cf08b915493ec65026d734a4e751eda217f35bc4",
+    "file": "428645aec186c40c5de3839a7f09ec49dec3801d82da3436f68733c2f6c8f5de"
+  }
+}

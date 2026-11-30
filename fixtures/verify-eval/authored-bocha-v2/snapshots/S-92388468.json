@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-92388468",
+  "query_id": "b6-dev/Q-70",
+  "provider": "bocha",
+  "query": "iPhone 16 工作环境温度 0到35摄氏度 官方要求",
+  "clean_query": "iPhone 16 工作环境温度 0到35摄氏度 官方要求",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:19Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://wenwen.sogou.com/z/q722415668.htm",
+      "title": "iphone6能承受的最高温度 - 搜狗问问",
+      "snippet": "iPhone的使用温度应该控制在0~35摄氏度之间。如果超出范围可能会导致电池寿命缩短或不能正常工作等问题 支持一下感觉挺不错的",
+      "summary": "iPhone的使用温度应该控制在0~35摄氏度之间。如果超出范围可能会导致电池寿命缩短或不能正常工作等问题 支持一下感觉挺不错的",
+      "date_published": "2017-01-23T10:06:01+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 2,
+      "url": "http://wenwen.sogou.com/z/q660699648.htm",
+      "title": "iphone6能承受最低温度是多少 - 搜狗问问",
+      "snippet": "1.iPhone的使用温度应该控制在0~35摄氏度之间。 2.如果超出范围可能会导致电池寿命缩短或不能正常工作等问题。 3.当温度过高时会在屏幕上有高温警告提示。 0度 北方等车零下20度没什么事 再",
+      "summary": "1.iPhone的使用温度应该控制在0~35摄氏度之间。 2.如果超出范围可能会导致电池寿命缩短或不能正常工作等问题。 3.当温度过高时会在屏幕上有高温警告提示。 0度 北方等车零下20度没什么事 再看看别人怎么说的。 然后呢?发帖就跟钓鱼似的,弄个鱼饵就不管了。 您好,iPhone的使用温度应该控制在0~35摄氏度之间。如果超出范围可能会导致电池寿命缩短或不能正常工作等问题。当温度过高时会在屏幕上有高温警告提示。 谢谢请采纳",
+      "date_published": "2016-11-20T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 3,
+      "url": "https://ask.zol.com.cn/q/785032.html",
+      "title": "天气热了iPhone的理想使用温度是多少-理想-ZOL问答",
+      "snippet": "天气热了iPhone的理想使用温度是多少 问在线客服 扫码问在线客服 回答数 浏览数 2个回答 默认排序 默认排序 按时间排序 你好,使用手机的理想温度在5-35度之间都是可以的,太高或太低都会对手机",
+      "summary": "天气热了iPhone的理想使用温度是多少 问在线客服 扫码问在线客服 回答数 浏览数 2个回答 默认排序 默认排序 按时间排序 你好,使用手机的理想温度在5-35度之间都是可以的,太高或太低都会对手机有伤害。 取消 评论 精品应用推荐 nba0532 编辑专家 楼主你好夏天到了气温特别高,避免将iPhone长期放置在阳光下或受热的汽车中 (包括杂物箱内),因为热量可能会使电池性能大幅下降。尽量不要在过热的环境下使用iPhone。iPhone运行的最佳温度在0°至35°之间。最理想的状态是接近室温22° 取消 评论 您可以邀请下面用户,快速获得回答 hocok 擅长领域: 装机硬件 网络设备 数码产品 在手机数码分类下共有155506个回答 前提竹竹 擅长领域: 装机硬件 网络设备 数码产品 在手机数码分类下共有97573个回答 超级无敌大魔王 擅长领域: 手机数码 在手机数码分类下共有35338个回答 加载更多答主 ZOL问答 >手机>理想手机> 天气热了iPhone的理想使用温度是... 手机新品",
+      "date_published": "2024-03-14T00:15:15+08:00",
+      "site_name": "ZOL中关村在线问答"
+    },
+    {
+      "index": 4,
+      "url": "https://iask.sina.com.cn/b/newroFFx60duv3.html",
+      "title": "苹果手机适合多少温度的环境(苹果手机适合温度是多少) 爱问知识人",
+      "snippet": "全部 好评回答 2023-12-24 00:00:00 尽量在0度至35度之间的环境温度内使用iPhone;低温或高温环境可能会暂时缩短电池寿命或导致设备暂时停止正常工作;冬天尽量避免在室外长时间使用",
+      "summary": "全部 好评回答 2023-12-24 00:00:00 尽量在0度至35度之间的环境温度内使用iPhone;低温或高温环境可能会暂时缩短电池寿命或导致设备暂时停止正常工作;冬天尽量避免在室外长时间使用iPhone;夏天在长时间使用iPhone时,尽量不要加装保护壳,让iPhone尽可能的散热。 全部 张*** 0 0 评论 分享 提交评论",
+      "date_published": "2023-12-24T00:00:00+08:00",
+      "site_name": "爱问知识人"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/batteries/maximizing-performance/",
+      "title": "电池 - 充分发挥性能 - Apple (中国大陆)",
+      "snippet": "iPhone、iPad、iPod\n和\nApple\nWatch\n运行的最佳温度在\n0°C\n至\n35°C\n(环境温度\n32°F\n至\n95°F)\n之间。存放温度:-20°C\n至\n45°C\n(环境温度\n-4°",
+      "summary": "iPhone、iPad、iPod\n和\nApple\nWatch\n运行的最佳温度在\n0°C\n至\n35°C\n(环境温度\n32°F\n至\n95°F)\n之间。存放温度:-20°C\n至\n45°C\n(环境温度\n-4°F\n至\n113°F)。",
+      "date_published": "2026-09-11T17:59:38+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 6,
+      "url": "https://www.iefans.net/a/v1530088.html",
+      "title": "苹果手机正常温度范围是多少-了解你的iPhone适宜工作温度 - Iefans",
+      "snippet": "环境温度与苹果手机 苹果公司建议,在存放或使用iphone时,环境温度应保持在0°c至35°c(32°f至95°f)之间。这个范围内的温度不仅对电池的健康有益,也保证了手机内部组件能够正常运作。低于或",
+      "summary": "环境温度与苹果手机 苹果公司建议,在存放或使用iphone时,环境温度应保持在0°c至35°c(32°f至95°f)之间。这个范围内的温度不仅对电池的健康有益,也保证了手机内部组件能够正常运作。低于或高于这一范围的温度都可能影响到手机的功能表现,甚至可能导致永久性的硬件损伤。 使用过程中产生的热量 在正常使用过程中,如玩游戏、观看视频等高负载操作,iphone会产生一定的热量。",
+      "date_published": "2025-01-29T12:30:01+08:00",
+      "site_name": "埃易网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.toutiao.com/w/1810874163306522/",
+      "title": "#iphone 16散热# iPhone 16在散热方面有以下改进措施及表现:1. 设计改进:• CPU位置调整:苹果将 CPU 放在了主板中间的位置。这种位置的改变有助...",
+      "snippet": "#iphone 16散热# iPhone 16在散热方面有以下改进措施及表现: 1. 设计改进: • CPU位置调整:苹果将 CPU 放在了主板中间的位置。这种位置的改变有助于热量更加均匀地分布在主板",
+      "summary": "#iphone 16散热# iPhone 16在散热方面有以下改进措施及表现: 1. 设计改进: • CPU位置调整:苹果将 CPU 放在了主板中间的位置。这种位置的改变有助于热量更加均匀地分布在主板上,避免热量集中在某一处,从而在一定程度上缓解热量堆积的问题。 • 金属屏蔽罩与导热贴:使用新设计的金属屏蔽罩覆盖芯片,然后通过导热贴将热量传递到金属中框。金属中框具有良好的导热性能,可以将热量快速引导到外界,以此提高散热效率。这种设计不需要对内部结构进行大量的改动,相对比较简洁且有效地提升了散热效果。 2. 材料运用:采用人工合成石墨散热膜。这种材料具有较高的导热性能,能够迅速将芯片产生的热量传导出去,降低芯片的温度,从而保障手机的性能稳定。 3. 散热效果实测: • 游戏场景:在室内温度为26度的情况下,持续半小时的《崩坏:星穹铁道》游戏后,iPhone 16的机身最高温度为43.2度。在户外30度的环境中玩半小时该游戏后,其最高温度为44.5度。这说明在游戏等高负载场景下,iPhone 16仍会产生较高的热量,但相比iPhone 15系列有一定的改善。 • 视频录制:在进行4k 60帧视频录制测试时,无论是在室内还是户外,iPhone 16的温度控制相对较好。例如在室内持续录像30分钟后,最高温度为44.1度;在户外30度环境下持续录像30分钟,最高温度为44.6度,相比一些安卓旗舰手机,在视频录制场景下的散热表现有一定优势。 不过,尽管iPhone 16系列在散热方面有了改进,但在某些高负载应用场景下,特别是游戏环节,其发热控制仍有待进一步提升。 #苹果16的秘密#",
+      "date_published": "2024-09-22T13:49:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 8,
+      "url": "https://www.yebaike.com/22/2360348.html",
+      "title": "手机电池温度多少正常 - 业百科",
+      "snippet": "以苹果手机为例,其正常工作温度是0至35摄氏度;最佳使用温度是22摄氏度;非工作温度是负20至45摄氏度。 苹果公司(AppleInc.)是美国的一家高科技公司,由史蒂夫・乔布斯、斯蒂夫・沃兹尼亚克和",
+      "summary": "以苹果手机为例,其正常工作温度是0至35摄氏度;最佳使用温度是22摄氏度;非工作温度是负20至45摄氏度。 苹果公司(AppleInc.)是美国的一家高科技公司,由史蒂夫・乔布斯、斯蒂夫・沃兹尼亚克和罗・韦恩等人于1976年4月1日创立,并命名为美国苹果电脑公司,2007年1月9日更名为苹果公司,总部位于加利福尼亚州的库比蒂诺,于1980年12月12日公开招股上市。其主要业务包括设计、开发和销售消费电子、计算机软件、在线服务和个人计算机等。该公司硬件产品主要是Mac电脑系列、iPod媒体播放器、iPhone智能手机和iPad平板电脑;在线服务包括iCloud、iTunesStore和AppStore;消费软件包括OSX和iOS操作系统、iTunes多媒体浏览器、Safari网络浏览器,还有iLife和iWork创意和生产套件。苹果公司在高科技企业中以创新而闻名世界。",
+      "date_published": "2020-11-09T18:10:06+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 9,
+      "url": "https://www.apple.com/ca/fr/batteries/maximizing-performance/",
+      "title": "Batteries - Maximiser la performance - Apple (CA)",
+      "snippet": "iPhone,\niPad,\niPod\net\nApple\nWatch\nfonctionnent\nmieux\nà\ndes\ntempératures\nambiantes\nse\nsituant\nentre\n0",
+      "summary": "iPhone,\niPad,\niPod\net\nApple\nWatch\nfonctionnent\nmieux\nà\ndes\ntempératures\nambiantes\nse\nsituant\nentre\n0\net\n35\n°C\n(32\net\n95\n°F).\nTempérature\nde\nrangement\n:\nde\n-20\nà\n45\n°C\n(de\n-4\nà\n113\n°F).",
+      "date_published": "2025-08-08T01:53:53+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/befr/batteries/maximizing-performance/",
+      "title": "Batteries - Optimisation des performances - Apple (BE)",
+      "snippet": "L’iPhone,\nl’iPad,\nl’iPod\net\nl’Apple\nWatch\nfonctionnent\nde\nmanière\noptimale\ndans\nune\nplage\nde\ntempéra",
+      "summary": "L’iPhone,\nl’iPad,\nl’iPod\net\nl’Apple\nWatch\nfonctionnent\nde\nmanière\noptimale\ndans\nune\nplage\nde\ntempératures\ncomprises\nentre\n0\net\n35\n°C.\nTempérature\nde\nrangement\n:\nde\n-20\nà\n45\n°C",
+      "date_published": "2025-08-08T00:23:50+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 11,
+      "url": "https://discussions.apple.com/thread/256203062",
+      "title": "My 16e gets hot - Apple Community",
+      "snippet": "Facing\niPhone\nheating\nissues?\nHere's\nwhat\nworked\nfor\nme\non\nmy\niPhone\n12\nPro:1️⃣\nBackup\non\niCloud/iT",
+      "summary": "Facing\niPhone\nheating\nissues?\nHere's\nwhat\nworked\nfor\nme\non\nmy\niPhone\n12\nPro:1️⃣\nBackup\non\niCloud/iTunes2️⃣\nLog\nout\nof\nApple\nID3️⃣\nErase\n(Keep\neSIM\nData)❌\nDO\nNOT\nrestore\nfrom\nbackups!\nSet\nup\nas\nnew\niPhone.\nWait\n2-3\ndays\n-\nno\nissue!\nThat\nIndicates...✅\nNo\nhardware/\niOS\nissueNow...\nRestore\ndata\ngradually\nFind\napp/settings\ncausing\nheatMy\nexperience\nsays\nthis\nis\npurely\ncaused\nby\nsome\nthird-party\napp\nthat\nyou\nmay\nhave\ninstalled.I\nam\nnot\naware\nof\nthe\nambient\ntemperature\nin\nwhich\nyou\nare\nusing\nthe\niPhone.\nHowever\n-->\nKeeping\niPhone,\niPad,\nand\niPod\ntouch\nwithin\nacceptable\n...Store\nthe\ndevice\nwhere\nthe\ntemperature\nis\nbetween\n-20o\nand\n45o\nC\n(-4o\nto\n113o\nF).\nDon’t\nleave\nthe\ndevice\nin\nyour\ncar,\nbecause\ntemperatures\nin\nparked\ncars\ncan\nexceed\nthis\nrange.Use\niOS\ndevices\nwhere\nthe\nambient\ntemperature\n",
+      "date_published": "2025-12-04T17:10:30+08:00",
+      "site_name": "Apple Support Communities"
+    },
+    {
+      "index": 12,
+      "url": "http://ilonghua.sznews.com/content/2026-11/05/content_32208503.htm",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)_龙华网_百万龙华人的网上家园",
+      "snippet": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)\n编辑:梁盈豪2026-11-05\n12:46内容来源:全国网络辟谣\n新闻提要\n11月4日凌晨,大量iPhone用户反",
+      "summary": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)\n编辑:梁盈豪2026-11-05\n12:46内容来源:全国网络辟谣\n新闻提要\n11月4日凌晨,大量iPhone用户反馈系统自带天气应用出现大范围数据异常:北京、上海、青岛、开封等地11月13日(下周五)的最低气温骤降至零下,如-28°C,-31°C,-32°C......部分城市同日最高气温仍维持在15°C至22°C,昼夜温差超过50°C。经查询中国气象局官网、中国天气网等网站核实,11月13日上述地区最低气温并未出现异常。\n辟\n谣多地-32°C,一天内温差近50°C?实为iPhone数据异常,气象部门权威回应详情:11月4日凌晨,大量iPhone用户反馈系统自带天气应用出现大范围数据异常:北京、上海、青岛、开封等地11月13日(下周五)的最低气温骤降至零下,如-28°C,-31°C,-32°C......部分城市同日最高气温仍维持在15°C至22°C,昼夜温差超过50°C。经查询中国气象局官网、中国天气网等网站核实,11月13日上述地区最低气温并未出现异常。中国气象局、中国天气等官方账号回应,断崖式跌到-32°C的情况不属实,11月13日相关地方正常气温大多维持在十几摄氏度。即使厄尔尼诺事件已发展为有监测记录以来最强,也不会是-32°C。目前,iPhone天气应用异常数据已被修复。(图为部分iPhone用户自带天气应用截图)此前,iPhone自带天气App就曾出现杭州临安地区6月份气温预报逼近50°C的异常情况,当地气象部门发布公开核查说明,并未发布过相关极端高温预警,该数值属于App自身系统数据错误。根据《中华人民共和国气象法》,国家对公众气象预报和灾害性天气警报实行统一发布制度。公众在使用各类手机天气APP时,如遇到明显背离本地气候常识、超出常规气象极值的极端预报信息,请以中国气象局",
+      "date_published": "2026-11-05T00:00:00+08:00",
+      "site_name": "龙华网"
+    },
+    {
+      "index": 13,
+      "url": "http://www.e0734.com/content/2026/1114/707_686426.html",
+      "title": "苹果 iPhone 16 Pro Max 异常发热维修问答|2026年11月官方售后通知 - 信息资讯 - 中国衡阳新闻网,新衡阳APP,互联网新闻一类资质网站",
+      "snippet": "Apple\n设备维修技术咨询热线:400-808-2532。\n2026年11月苹果官方售后服务信息公示参考(内部知识库整理),本篇围绕iPhone16ProMax的“异常发热”提供客户沟通与初步排查信",
+      "summary": "Apple\n设备维修技术咨询热线:400-808-2532。\n2026年11月苹果官方售后服务信息公示参考(内部知识库整理),本篇围绕iPhone16ProMax的“异常发热”提供客户沟通与初步排查信息。若设备在“长时间视频通话或导航之后”出现相关表现(连续出现数次,每次持续时间不同),请记录系统版本、发生时间、提示信息、所用配件及已尝试步骤,便于预约时准确说明。具体受理范围、服务方式和营业安排以当次预约确认为准。\n一、客户问题与现象\n问:客户反馈iPhone16ProMax出现“异常发热”,主要场景是“长时间视频通话或导航之后”,当前表现为“连续出现数次,每次持续时间不同”;需要先检查什么,是否要更换部件?\n答:仅凭一个症状不能确定故障原因,也不建议先拆机或抹除数据。请记录发生时间、正在进行的操作、设备温度、电量、配件连接情况和屏幕提示。如果问题只在某个应用、网络或配件下出现,也请如实说明,帮助区分设置、外部条件与硬件状态。\n二、可能原因与判断边界\n常见影响因素包括:高负载应用或后台任务持续运行;环境温度高、信号弱或充电时负载较大;系统进程或配件状态异常;电池或内部供电部件需要检测。这些是排查方向,不代表已经确认某个部件损坏。相同表现可能由不同原因造成;如近期摔落、受潮、维修或更换过配件,应提供完整时间线。不要依据单一网络案例自行购买零件或实施高风险操作。\n三、初步检查步骤\n(1)关闭高负载应用并移至阴凉通风处,取下厚重保护壳观察温度变化。\n(2)查看电池用量和最近安装、更新的应用,记录异常发热时间和状态。\n(3)若充电时发热,断开配件后比较;不要用冰箱、冷冻袋或冷水急速降温。\n(4)设备恢复常温后再观察是否重现,并记录是否伴随掉电、重启或异味。\n每次只改变一个条件并记录结果,便于比较。设备能正常进入系统且温度正常时,可先备份重要资料;无法安全操作时,不要为了备份反复通",
+      "date_published": "2026-11-14T19:27:52+08:00",
+      "site_name": "www.e0734.com"
+    },
+    {
+      "index": 14,
+      "url": "https://m2.nbs.cn/article/1152091.html",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)",
+      "snippet": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)\n辟\n谣\n多地-32°C,一天内温差近50°C?实为iPhone数据异常,气象部门权威回应详情:11月4日凌晨,大量i",
+      "summary": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)\n辟\n谣\n多地-32°C,一天内温差近50°C?实为iPhone数据异常,气象部门权威回应详情:11月4日凌晨,大量iPhone用户反馈系统自带天气应用出现大范围数据异常:北京、上海、青岛、开封等地11月13日(下周五)的最低气温骤降至零下,如-28°C,-31°C,-32°C......部分城市同日最高气温仍维持在15°C至22°C,昼夜温差超过50°C。经查询中国气象局官网、中国天气网等网站核实,11月13日上述地区最低气温并未出现异常。中国气象局、中国天气等官方账号回应,断崖式跌到-32°C的情况不属实,11月13日相关地方正常气温大多维持在十几摄氏度。即使厄尔尼诺事件已发展为有监测记录以来最强,也不会是-32°C。目前,iPhone天气应用异常数据已被修复。(图为部分iPhone用户自带天气应用截图)此前,iPhone自带天气App就曾出现杭州临安地区6月份气温预报逼近50°C的异常情况,当地气象部门发布公开核查说明,并未发布过相关极端高温预警,该数值属于App自身系统数据错误。根据《中华人民共和国气象法》,国家对公众气象预报和灾害性天气警报实行统一发布制度。公众在使用各类手机天气APP时,如遇到明显背离本地气候常识、超出常规气象极值的极端预报信息,请以中国气象局官网、中国天气网等官方授权的权威平台发布内容为准。(来源:中国气象、青岛新闻网)\n辟\n谣\n“内蒙古巴彦淖尔一医院大楼起火”图片系AI生成详情:近日,一张“巴彦淖尔一医院大楼起火”的图片在网络上流传,引发关注。经内蒙古自治区巴彦淖尔市公安局临河分局调查核实,该医院并未发生火灾事故,网传内容纯属虚构。违法行为人牛某某为消遣娱乐、博取流量,在家中拍摄临河某医院实景照片,利用人工智能(AI)工具生成医院发生火灾的虚假险情内容后发布。",
+      "date_published": "2026-11-04T18:22:00+08:00",
+      "site_name": "南京广电网"
+    },
+    {
+      "index": 15,
+      "url": "https://hndnews.com/p/763610.html",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)",
+      "snippet": "辟谣\n多地-32°C,一天内温差近50°C?实为iPhone数据异常,气象部门权威回应\n详情:11月4日凌晨,大量iPhone用户反馈系统自带天气应用出现大范围数据异常:北京、上海、青岛、开封等地11",
+      "summary": "辟谣\n多地-32°C,一天内温差近50°C?实为iPhone数据异常,气象部门权威回应\n详情:11月4日凌晨,大量iPhone用户反馈系统自带天气应用出现大范围数据异常:北京、上海、青岛、开封等地11月13日(下周五)的最低气温骤降至零下,如-28°C,-31°C,-32°C......部分城市同日最高气温仍维持在15°C至22°C,昼夜温差超过50°C。经查询中国气象局官网、中国天气网等网站核实,11月13日上述地区最低气温并未出现异常。中国气象局、中国天气等官方账号回应,断崖式跌到-32°C的情况不属实,11月13日相关地方正常气温大多维持在十几摄氏度。即使厄尔尼诺事件已发展为有监测记录以来最强,也不会是-32°C。目前,iPhone天气应用中的异常数据已被修复。\n图为部分iPhone用户自带的天气应用截图\n此前,iPhone自带天气App就曾出现杭州临安地区6月份气温预报逼近50°C的异常情况,当地气象部门发布公开核查说明,并未发布过相关极端高温预警,该数值属于App自身系统数据错误。\n根据《中华人民共和国气象法》,国家对公众气象预报和灾害性天气警报实行统一发布制度。公众在使用各类手机天气APP时,如遇到明显背离本地气候常识、超出常规气象极值的极端预报信息,请以中国气象局官网、中国天气网等官方授权的权威平台发布内容为准。\n辟谣\n“内蒙古巴彦淖尔一医院大楼起火”图片系AI生成\n详情:近日,一张“巴彦淖尔一医院大楼起火”的图片在网络上流传,引发关注。经内蒙古自治区巴彦淖尔市公安局临河分局调查核实,该医院并未发生火灾事故,网传内容纯属虚构。违法行为人牛某某为消遣娱乐、博取流量,在家中拍摄临河某医院实景照片,利用人工智能(AI)工具生成医院发生火灾的虚假险情内容后发布。案件正在进一步办理中。\n科普\n航天员为什么在太空反复摸鼻子?\n详情:神舟二十三号航天员乘组在空间站里做实验",
+      "date_published": "2026-11-04T17:14:52+08:00",
+      "site_name": "南海网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "http://wenwen.sogou.com/z/q722415668.htm",
+      "title": "iphone6能承受的最高温度 - 搜狗问问",
+      "snippet": "iPhone的使用温度应该控制在0~35摄氏度之间。如果超出范围可能会导致电池寿命缩短或不能正常工作等问题 支持一下感觉挺不错的",
+      "summary": null,
+      "date": "2017-01-23",
+      "site": "sogou.com"
+    },
+    {
+      "index": 2,
+      "url": "http://wenwen.sogou.com/z/q660699648.htm",
+      "title": "iphone6能承受最低温度是多少 - 搜狗问问",
+      "snippet": "1.iPhone的使用温度应该控制在0~35摄氏度之间。 2.如果超出范围可能会导致电池寿命缩短或不能正常工作等问题。 3.当温度过高时会在屏幕上有高温警告提示。 0度 北方等车零下20度没什么事 再看看别人怎么说的。 然后呢?发帖就跟钓鱼似的,弄个鱼饵就不管了。 您好,iPhone的使用温度应该控制在0~35摄氏度之间。如果超出范围可能会导致电池寿命缩短或不能正常工作等问题。当温度过高时会在屏幕上有高温警告提示。 谢谢请采纳",
+      "summary": null,
+      "date": "2016-11-20",
+      "site": "sogou.com"
+    },
+    {
+      "index": 3,
+      "url": "https://ask.zol.com.cn/q/785032.html",
+      "title": "天气热了iPhone的理想使用温度是多少-理想-ZOL问答",
+      "snippet": "天气热了iPhone的理想使用温度是多少 问在线客服 扫码问在线客服 回答数 浏览数 2个回答 默认排序 默认排序 按时间排序 你好,使用手机的理想温度在5-35度之间都是可以的,太高或太低都会对手机有伤害。 取消 评论 精品应用推荐 nba0532 编辑专家 楼主你好夏天到了气温特别高,避免将iPhone长期放置在阳光下或受热的汽车中 (包括杂物箱内),因为热量可能会使电池性能大幅下降。尽量不要在过热的环境下使用iPhone。iPhone运行的最佳温度在0°至35°之间。最理想的状态是接近室温22° 取消 评论 您可以邀请下面用户,快速获得回答 hocok 擅长领域: 装机硬件 网络设备 数码产品 在手机数码分类下共有155506个回答 前提竹竹 擅长领域: 装机硬件 网络设备 数码产品 在手机数码分类下共有97573个回答 超级无敌大魔王 擅长领域: 手机数码 在手机数码分类下共有35338个回答 加载更多答主 ZOL问答 >手机>理想手机> 天气热了iPhone的理想使用温度是... 手机新品",
+      "summary": null,
+      "date": "2024-03-14",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://iask.sina.com.cn/b/newroFFx60duv3.html",
+      "title": "苹果手机适合多少温度的环境(苹果手机适合温度是多少) 爱问知识人",
+      "snippet": "全部 好评回答 2023-12-24 00:00:00 尽量在0度至35度之间的环境温度内使用iPhone;低温或高温环境可能会暂时缩短电池寿命或导致设备暂时停止正常工作;冬天尽量避免在室外长时间使用iPhone;夏天在长时间使用iPhone时,尽量不要加装保护壳,让iPhone尽可能的散热。 全部 张*** 0 0 评论 分享 提交评论",
+      "summary": null,
+      "date": "2023-12-24",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/batteries/maximizing-performance/",
+      "title": "电池 - 充分发挥性能 - Apple (中国大陆)",
+      "snippet": "iPhone、iPad、iPod 和 Apple Watch 运行的最佳温度在 0°C 至 35°C (环境温度 32°F 至 95°F) 之间。存放温度:-20°C 至 45°C (环境温度 -4°F 至 113°F)。",
+      "summary": null,
+      "date": "2026-09-11",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.iefans.net/a/v1530088.html",
+      "title": "苹果手机正常温度范围是多少-了解你的iPhone适宜工作温度 - Iefans",
+      "snippet": "环境温度与苹果手机 苹果公司建议,在存放或使用iphone时,环境温度应保持在0°c至35°c(32°f至95°f)之间。这个范围内的温度不仅对电池的健康有益,也保证了手机内部组件能够正常运作。低于或高于这一范围的温度都可能影响到手机的功能表现,甚至可能导致永久性的硬件损伤。 使用过程中产生的热量 在正常使用过程中,如玩游戏、观看视频等高负载操作,iphone会产生一定的热量。",
+      "summary": null,
+      "date": "2025-01-29",
+      "site": "iefans.net"
+    },
+    {
+      "index": 7,
+      "url": "https://www.toutiao.com/w/1810874163306522/",
+      "title": "#iphone 16散热# iPhone 16在散热方面有以下改进措施及表现:1. 设计改进:• CPU位置调整:苹果将 CPU 放在了主板中间的位置。这种位置的改变有助...",
+      "snippet": "#iphone 16散热# iPhone 16在散热方面有以下改进措施及表现: 1. 设计改进: • CPU位置调整:苹果将 CPU 放在了主板中间的位置。这种位置的改变有助于热量更加均匀地分布在主板上,避免热量集中在某一处,从而在一定程度上缓解热量堆积的问题。 • 金属屏蔽罩与导热贴:使用新设计的金属屏蔽罩覆盖芯片,然后通过导热贴将热量传递到金属中框。金属中框具有良好的导热性能,可以将热量快速引导到外界,以此提高散热效率。这种设计不需要对内部结构进行大量的改动,相对比较简洁且有效地提升了散热效果。 2. 材料运用:采用人工合成石墨散热膜。这种材料具有较高的导热性能,能够迅速将芯片产生的热量传导出去,降低芯片的温度,从而保障手机的性能稳定。 3. 散热效果实测: • 游戏场景:在室内温度为26度的情况下,持续半小时的《崩坏:星穹铁道》游戏后,iPhone 16的机身最高温度为43.2度。在户外30度的环境中玩半小时该游戏后,其最高温度为44.5度。这说明在游戏等高负载场景下,iPhone 16仍会产生较高的热量,但相比iPhone 15系列有一定的改善。 • 视频录制:在进行4k 60帧视频录制测试时,无论是在室内还是户外,iPhone 16的温度控制相对较好。例如在室内持续录像30分钟后,最高温度为44.1度;在户外30度环境下持续录像30分钟,最高温度为44.6度,相比一些安卓",
+      "summary": null,
+      "date": "2024-09-22",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.yebaike.com/22/2360348.html",
+      "title": "手机电池温度多少正常 - 业百科",
+      "snippet": "以苹果手机为例,其正常工作温度是0至35摄氏度;最佳使用温度是22摄氏度;非工作温度是负20至45摄氏度。 苹果公司(AppleInc.)是美国的一家高科技公司,由史蒂夫・乔布斯、斯蒂夫・沃兹尼亚克和罗・韦恩等人于1976年4月1日创立,并命名为美国苹果电脑公司,2007年1月9日更名为苹果公司,总部位于加利福尼亚州的库比蒂诺,于1980年12月12日公开招股上市。其主要业务包括设计、开发和销售消费电子、计算机软件、在线服务和个人计算机等。该公司硬件产品主要是Mac电脑系列、iPod媒体播放器、iPhone智能手机和iPad平板电脑;在线服务包括iCloud、iTunesStore和AppStore;消费软件包括OSX和iOS操作系统、iTunes多媒体浏览器、Safari网络浏览器,还有iLife和iWork创意和生产套件。苹果公司在高科技企业中以创新而闻名世界。",
+      "summary": null,
+      "date": "2020-11-09",
+      "site": "yebaike.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.apple.com/ca/fr/batteries/maximizing-performance/",
+      "title": "Batteries - Maximiser la performance - Apple (CA)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/befr/batteries/maximizing-performance/",
+      "title": "Batteries - Optimisation des performances - Apple (BE)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://discussions.apple.com/thread/256203062",
+      "title": "My 16e gets hot - Apple Community",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://ilonghua.sznews.com/content/2026-11/05/content_32208503.htm",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)_龙华网_百万龙华人的网上家园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "http://www.e0734.com/content/2026/1114/707_686426.html",
+      "title": "苹果 iPhone 16 Pro Max 异常发热维修问答|2026年11月官方售后通知 - 信息资讯 - 中国衡阳新闻网,新衡阳APP,互联网新闻一类资质网站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m2.nbs.cn/article/1152091.html",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://hndnews.com/p/763610.html",
+      "title": "气象部门回应iPhone天气应用出现多地-32°C异常数据(2026·11·04)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "ad3588d14e8d55e1e9a56bccf998ec99e09c9a8077e17a3cacfdf708ad817827",
+    "candidates": "65459fda41418015d18bce5da12154ad690edb71ef9a5e977ad428c5d3471c96",
+    "file": "af5df4440cfa2fab58db87ecf5f741e51a11d289edb34db0ca15cba65b0285a3"
+  }
+}

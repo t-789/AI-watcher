@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-F6D142E4",
+  "query_id": "b2/FAM-B2-PY312-TOKENIZE/q5",
+  "provider": "bocha",
+  "query": "Python 3.12 tokenize generate_tokens up to 64% faster PEP 701 what's new",
+  "clean_query": "Python 3.12 tokenize generate_tokens up to 64% faster PEP 701 what's new",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:15:28Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://docs.python.org/zh-cn/3.12/whatsnew/3.11.html",
+      "title": "Python 3.11 有什么新变化",
+      "snippet": "Pablo Galindo Salgado\n这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信",
+      "summary": "Pablo Galindo Salgado\n这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信息,可参阅  更新日志 。\n摘要 -- 发布重点 ¶\nPython 3.11 的速度比 Python 3.10 快 10-60%。在平均状况下,在标准基准测试(standard benchmark suite)中可见1.25倍的加速效果。更多细节请参见  更快的 CPython  一节。\n新的语法特性:\nPEP 654:异常组与 except*\n新的内置特性:\nPEP 678:可用注释丰富异常\n新的标准库模块:\nPEP 680 :  tomllib  — 标准库中对解析  TOML  的支持\n解释器的改进:\nPEP 657:回溯信息中标注更详细的错误位置\n新增  -P  命令行选项以及  PYTHONSAFEPATH  环境变量来  禁止自动将潜在的不安全路径前置  到  sys.path\n新的类型标注特性:\nPEP 646:可变参数泛型\nPEP 655:将单个 TypedDict 项标记为必填或非必填项\nPEP 673:Self 类型\nPEP 675:任意字面值字符串类型\nPEP 681:数据类变换\n重要的弃用、移除或限制:\nPEP 594 :  许多旧标准库模块已被弃用 ,并将在 Python 3.13 中移除\nPEP 624 :  Py_UNICODE 编码器 API 已被移除\nPEP 670 :  转换为静态内联函数的宏\n新的特性 ¶\nPEP 657:回溯信息中标注更详细的错误位置 ¶\n在打印回溯信息(traceback)时,解释器现在不仅会指出错误所在行,还会进一步指出引发错误的表达式在哪里。例如:\nTraceback ( most recent call last",
+      "date_published": "2022-10-24T08:00:00+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 2,
+      "url": "https://www.python.org/downloads/release/python-3116/",
+      "title": "Python Release Python 3.11.6  Python.org",
+      "snippet": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of th",
+      "summary": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quantifiers ( *+m,n}+ ) are now supported in regular expressions. The Faster CPython Project is already yielding some exciting results. Python 3.11 is up to 10-60% faster than Python 3.10. On average, we me",
+      "date_published": "2023-10-02T10:13:26+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 3,
+      "url": "https://www.python.org/downloads/release/python-3114/",
+      "title": "Python Release Python 3.11.4  Python.org",
+      "snippet": "This is the fourth maintenance release of Python 3.11 Python 3.11.4 is the newest major release of t",
+      "summary": "This is the fourth maintenance release of Python 3.11 Python 3.11.4 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quantifiers ( *+m,n}+ ) are now supported in regular expressions. The Faster CPython Project is already yielding some exciting results. Python 3.11 is up to 10-60% faster than Python 3.10. On average, we m",
+      "date_published": "2023-06-06T23:27:36+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 4,
+      "url": "https://cloud.tencent.com/developer/article/2249601",
+      "title": "Python 3.11 正式版来了,比3.10 快10-60%-腾讯云开发者社区-腾讯云",
+      "snippet": "作者 | Tina 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版",
+      "summary": "作者 | Tina 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657 通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和PEP 675(任意文字字符串类型)等。 最后,Python 3.11.0 添加了对 WebAssembly 的原生支持。这应该会催生更多像 Pyodide 这样的工具,它允许 Python 代码在浏览器的 JavaScript 环境中作为二进制文件运行。",
+      "date_published": "2023-03-29T13:50:27+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 5,
+      "url": "https://cloud.tencent.com/developer/news/919497",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - 腾讯云开发者社区-腾讯云",
+      "snippet": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的",
+      "summary": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和PEP 675(任意文字字符串类型)等。 最后,Python 3.11.0 添加了对WebAssembly 的原生支持。这应该会催生更多像Pyodide这样的工具,它允许 Python 代码在浏览器的 JavaScript 环境中作为二进制文件运行。",
+      "date_published": "2022-10-30T15:47:53+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20221026A00OGY00",
+      "title": "【行业资讯】Python 3.11 正式发布",
+      "snippet": "Python 3.11 稳定版本已正式发布!\nPython 3.11 中的一些新的主要新特性和变化包括:\n一般变化\nPEP 657 – 在错误信息报告中引入细粒度的 Error Locations\nP",
+      "summary": "Python 3.11 稳定版本已正式发布!\nPython 3.11 中的一些新的主要新特性和变化包括:\n一般变化\nPEP 657 – 在错误信息报告中引入细粒度的 Error Locations\nPEP 654 – Exception Groups and except*\nPEP 680 - tomllib:支持在标准库中解析 TOML\nbpo-46752 – 将任务组引入 asyncio\nbpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping):((?>...)),以及占有型量词 () \nFaster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比 Python 3.10 快 10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比 3.10 快 25%》\nTyping changes\nPEP 673 - Self 类型 \nPEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失\nPEP 675 - 任意文字字符串类型\nPEP 681 - Data Class 转换\nPEP 646 - 可变参数泛型 (Variadic Generics)",
+      "date_published": "2022-10-26T15:20:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.infoq.cn/article/XahMWSZLXwqYo6TWKDvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - InfoQ",
+      "snippet": "10\n月\n24\n日,Python\n官方发布了最新的\n3.11\n版本。根据官方资料显示最新发布的\nPython\n3.11\n比\nPython\n3.10\n快\n10-60%,对用户更友好。这一版本历经\n17\n",
+      "summary": "10\n月\n24\n日,Python\n官方发布了最新的\n3.11\n版本。根据官方资料显示最新发布的\nPython\n3.11\n比\nPython\n3.10\n快\n10-60%,对用户更友好。这一版本历经\n17\n个月的开发,现在公开可用。\nPython\n指导委员会成员\nPablo\nGalindo\nSalgado\n在\nTwitter\n上说:“为了使\n3.11\n成为最好的\nPython\n版本,我们付出了很多努力。\n”\nPython\n3.11\n的具体改进主要表现在:更详实的\nError\nTracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持\nTOML\n配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost\n异常处理、异常组等)。\n其中,PEP\n657通过向开发人员提供更多信息,使某些\nPython\n错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP\n680\n支持在\nPython\n标准库中解析\nTOML,TOML\n用于配置文件,自从\npyproject.toml\n被作为\nPython\n打包的主要配置文件,TOML\n在\nPython\n社区中变得越来越流行。\n该版本中还有其他值得注意的\nPEP:PEP\n646\n可变参数泛型\n(Variadic\nGenerics)、PEP\n673(Self\n类型\n)、PEP\n654(Exception\nGroups\nand\nexcept*)和PEP\n675(任意文字字符串类型)等。\n最后,Python\n3.11.0\n添加了对\nWebAssembly\n的原生支持。这应该会催生更多像Pyodide这样的工具,它允许\nPython\n代码在浏览器的\nJavaScript\n环境中作为二进制文件运行。\n更多详情可查看:https://www.python.org/downloads/release/python-3110/",
+      "date_published": "2022-10-30T00:00:00+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 8,
+      "url": "https://www.infoq.cn/article/xahmwszlxwqyo6twkdvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60%_语言 & 开发_Tina_InfoQ精选文章",
+      "snippet": "北京 本文字数:577 字 阅读完需:约2分钟 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-",
+      "summary": "北京 本文字数:577 字 阅读完需:约2分钟 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和PEP 675(任意文字字符串类型)等。 最后,Python 3.11.0 添加了对WebAssembly 的原生支持。这应该会催生更多像Pyodide这样的工具,它允许 Python 代码在浏览器的 JavaScript 环境中作为二进制文件运行。 10879 文章版权归极客邦科技InfoQ所有,未经许可不得转载。 轻点一下,留下你的鼓励 评论 发",
+      "date_published": "2022-10-30T02:32:15+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.python.org/2023/10/python-3116-is-now-available.html",
+      "title": "Python Insider: Python 3.11.6 is now available",
+      "snippet": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of th",
+      "summary": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of the Python programming language, and it contains many new features and optimizations. Get it here: https://www.python.org/downloads/release/python-3116/ Major new features of the 3.11 series, compared to 3.10 Among the new major new features and changes so far: PEP 657 – Include Fine-Grained Error Locations in Tracebacks PEP 654 – Exception Groups and except* PEP 673 – Self Type PEP 646 – Variadic Generics PEP 680 – tomllib: Support for Parsing TOML in the Standard Library PEP 675 – Arbitrary Literal String Type PEP 655 – Marking individual TypedDict items as required or potentially-missing bpo-46752 – Introduce task groups to asyncio PEP 681 – Data Class Transforms bpo-433030 – Atomic groupin",
+      "date_published": "2023-10-02T21:50:32+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 10,
+      "url": "https://tianqi.csdn.net/68aec452080e555a88de87fc.html",
+      "title": "Python 3.12 新特性解析及对开发效率的提升_python_DJV29807654-天启AI社区",
+      "snippet": "目录\n一、性能优化\n(一)Faster\nCPython\n(二)新的内存管理机制\n二、新语法和语言特性\n(一)Self\n-\ntype\nannotations\n(二)Pattern\nMatching\nEn",
+      "summary": "目录\n一、性能优化\n(一)Faster\nCPython\n(二)新的内存管理机制\n二、新语法和语言特性\n(一)Self\n-\ntype\nannotations\n(二)Pattern\nMatching\nEnhancements\n三、标准库更新\n(一)New\nModules\nand\nFunctions\n(二)Improvements\nto\nExisting\nModules\nPython\n作为一种广泛应用于数据科学、人工智能、Web\n开发等众多领域的编程语言,始终在不断进化。Python\n3.12\n版本带来了一系列令人兴奋的新特性,这些特性不仅增强了语言的功能,还显著提升了开发效率。在本文中,我们将深入探讨\nPython\n3.12\n的主要新特性,并通过实际代码示例展示它们如何为开发者带来便利。\n一、性能优化\n(一)Faster\nCPython\nPython\n3.12\n在性能方面有了重大突破,官方称其为\n“Faster\nCPython”\n计划的成果。通过一系列底层优化,包括对解释器字节码执行的优化、函数调用开销的减少等,Python\n3.12\n在许多基准测试中表现出比之前版本显著的速度提升。例如,在运行一些计算密集型任务时,Python\n3.12\n的执行速度可提高\n10%\n-\n60%\n不等,这对于需要处理大量数据或运行复杂算法的应用程序来说,是一个巨大的优势。\n(二)新的内存管理机制\nPython\n3.12\n引入了新的内存管理机制,旨在提高内存使用效率并减少内存碎片。新机制对小对象的分配和释放进行了优化,使得内存分配和回收的速度更快。在频繁创建和销毁小对象的场景中,如处理大量短字符串或小型数据结构时,这种优化能有效降低内存管理的开销,从而提升程序整体性能。\n二、新语法和语言特性\n(一)Self\n-\ntype\nannotations\n在\nPython\n3.12\n中,引入了\nSelf\n类型",
+      "date_published": "2025-03-16T18:06:53+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 11,
+      "url": "https://www.idcspy.com/52080.html",
+      "title": "Python 3.11 Beta 1版本发布- 美国主机侦探",
+      "snippet": "Python\n3.11\nBeta\n1版本发布,这是一个预览版本,不建议在生产环境中使用,可用于测试Python\n3.11引入的一些新功能。\n与Python\n3.10相比,3.11版本目前新增的主要功能",
+      "summary": "Python\n3.11\nBeta\n1版本发布,这是一个预览版本,不建议在生产环境中使用,可用于测试Python\n3.11引入的一些新功能。\n与Python\n3.10相比,3.11版本目前新增的主要功能和变化包括:\nPEP\n657\n–\n在错误信息报告中引入细粒度的Error\nLocations\nPEP\n654\n–\nException\nGroups\nand\nexcept*\nPEP\n673\n–\nSelf\n类型\nPEP\n646\n–\n可变参数泛型\n(Variadic\nGenerics)\nPEP\n680\n–\ntomllib:支持在标准库中解析TOML\nPEP\n675\n–\n任意文字字符串类型\nPEP\n655\n–\n将单个\nTypedDict\n项目标记为必需或可能缺失\nbpo-46752\n–\n将任务组引入asyncio\nPython\n3.11稳定版预计于2022年10月发布,有消息称它将比Python\n3.10快10%~60%,速度方面会有显著提升。\n(本文由美国主机侦探原创,转载请注明出处“美国主机侦探”和原文地址!)",
+      "date_published": "2022-05-09T06:38:39+08:00",
+      "site_name": "美国主机侦探"
+    },
+    {
+      "index": 12,
+      "url": "https://www.idcspy.com/60230.html",
+      "title": "Python 3.11.0正式版发布 新特性介绍 - 美国主机侦探",
+      "snippet": "Python\n3.11.0正式版发布,它是Python编程语言当前最新的主要版本,它包含许多新特性和优化。与Python\n3.10相比,3.11系列新增了许多功能,主要更新内容如下。\n一般变化\nPEP",
+      "summary": "Python\n3.11.0正式版发布,它是Python编程语言当前最新的主要版本,它包含许多新特性和优化。与Python\n3.10相比,3.11系列新增了许多功能,主要更新内容如下。\n一般变化\nPEP\n657\n–\n在错误信息报告中引入细粒度的错误位置\nPEP\n654\n–\nException\nGroups\nand\nexcept*\nPEP\n680\n–\ntomllib:支持在标准库中解析TOML\nbpo-46752\n–\n将任务组引入asyncio\nbpo-433030\n–\n正则表达式现在支持原子分组\n(Atomic\ngrouping):((?>...)),以及占有型量词\n(*+,\n++,\n?+,\n{m,n}+)\nFaster\nCpython\nProject测试结果表示:Python\n3.11比Python\n3.10快\n10%~60%。\n类型变化\nPEP\n673\n–\nSelf类型\nPEP\n655\n–\n将单个TypedDict项目标记为必需或可能缺失\nPEP\n675\n–\n任意文字字符串类型\nPEP\n681\n–\nData\nClass转换\nPEP\n646\n–\n可变参数泛型\n(Variadic\nGenerics)\n拓展阅读:《Windows服务器安装配置Python教程》\n《AlmaLinux服务器安装Python教程》\n(本文由美国主机侦探原创,转载请注明出处“美国主机侦探”和原文地址!)",
+      "date_published": "2022-10-25T01:19:12+08:00",
+      "site_name": "美国主机侦探"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "snippet": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等",
+      "summary": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等多个维度,结合实验数据和代码示例,全面分析\nPython\n3.12\n的新特性及其实际应用价值。\n1.\n性能优化\n1.1\n字节码优化\nPython\n3.12\n对字节码生成进行了多项优化,特别是在函数调用和属性访问方面。\n实验数据:\n操作类型Python\n3.11Python\n3.12性能提升函数调用1.00x1.15x+15%属性访问1.00x1.10x+10%列表推导式1.00x1.20x+20%\n代码示例:\n#\n函数调用性能测试\nimport\ntime\ndef\nbenchmark_func():\npass\nstart\n=\ntime.time()\nfor\n_\nin\nrange(10_000_000):\nbenchmark_func()\nend\n=\ntime.time()\nprint(f\"函数调用耗时:\n{end\n-\nstart:.4f}秒\")\n1.2\n内存使用优化\nPython\n3.12\n引入了更高效的内存分配策略,特别是对于小对象的处理。\n实验数据:\n对象类型Python\n3.11Python\n3.12内存减少小整数28\nbytes24\nbytes-14%短字符串49\nbytes41\nbytes-16%元组40\nbytes32\nbytes-20%\n代码示例:\nimport\nsys\n#\n内存使用测试\nprint(f\"小整数内存:\n{sys.getsizeof(42)}\nbytes\")\nprint(f\"短字符串内存:\n{sys.getsizeof('hello')}\nbytes\")\nprint(f\"元组内存:\n{sys.getsizeof((1,\n2,\n3))}\nbytes\")",
+      "date_published": "2026-04-15T15:07:58+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://www.jianshu.com/p/ee325ac3c2c2",
+      "title": "Python 3.11 正式发布!速度比3.10提高10%~60% - 简书",
+      "snippet": "Python\n编程语言于2022.10.24已经发布了\n3.11\n版本。以下是新功能介绍以及如何在所有当前\nUbuntu\n版本的安装指南。\nPython\n3.11声称比之前的\n3.10\n快10-60%",
+      "summary": "Python\n编程语言于2022.10.24已经发布了\n3.11\n版本。以下是新功能介绍以及如何在所有当前\nUbuntu\n版本的安装指南。\nPython\n3.11声称比之前的\n3.10\n快10-60%,并且具有以下特点:\n新的语法,Exception\nGroups\n和except*;\n内置特性,增加异常的注释;\n增加标准库tomllib\n——支持解析TOML格式;\n解释器改善,在回溯中包括细粒度的错误位置......\n新的类型标注,比如可变泛型......\n废止、移除或限制一些功能;\n增强回溯中的错误位置。\n异常情况可以用注释来补充\n将单个TypedDict项目标记为需要或不需要。\n增加了一个新的模块,tomllib,用于解析TOML。\n优化模块有:\nasyncio\ncontextlib\ndatetime\nenum\nfractions\n......\n新的类型和类型语法\nPEP\n673\n--\nSelf\nType\nPEP\n646\n--\n可变泛型\nPEP\n675\n--\n任意字面值字符串类型\nPEP\n655\n--\n根据需要或可能丢失的情况标记单个TypedDict项\nPEP\n681\n--\n数据类转换\n如何在\nUbuntu\n中安装\nPython\n3.11\n对于Ubuntu\n22.04,Ubuntu20.04,Ubuntu\n18.04\n及其衍生版本,如\nLinux\nMint,有一个流行的\nDeadsnakes\nPPA\n维护Python\n3.11以及其他Python版本的软件包。\n注意:PPA\n不支持\nUbuntu\n22.10。您可以按照底部链接从源码压缩包构建它。\n1.首先,按按Ctrl\n+\nAlt\n+\nT在键盘上打开终端。打开后,运行命令以添加\nPPA:\nsudo\nadd-apt-repository\nppa:deadsnakes/ppa\n然后通过以下命令刷新包缓存,尽管它在\nUbu",
+      "date_published": "2022-12-22T22:57:02+08:00",
+      "site_name": "简书"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://docs.python.org/zh-cn/3.12/whatsnew/3.11.html",
+      "title": "Python 3.11 有什么新变化",
+      "snippet": "Pablo Galindo Salgado 这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信息,可参阅 更新日志 。 摘要 -- 发布重点 ¶ Python 3.11 的速度比 Python 3.10 快 10-60%。在平均状况下,在标准基准测试(standard benchmark suite)中可见1.25倍的加速效果。更多细节请参见 更快的 CPython 一节。 新的语法特性: PEP 654:异常组与 except* 新的内置特性: PEP 678:可用注释丰富异常 新的标准库模块: PEP 680 : tomllib — 标准库中对解析 TOML 的支持 解释器的改进: PEP 657:回溯信息中标注更详细的错误位置 新增 -P 命令行选项以及 PYTHONSAFEPATH 环境变量来 禁止自动将潜在的不安全路径前置 到 sys.path 新的类型标注特性: PEP 646:可变参数泛型 PEP 655:将单个 TypedDict 项标记为必填或非必填项 PEP 673:Self 类型 PEP 675:任意字面值字符串类型 PEP 681:数据类变换 重要的弃用、移除或限制: PEP 594 : 许多旧标准库模块已被弃用 ,并将在 Python 3.13 中移除",
+      "summary": null,
+      "date": "2022-10-24",
+      "site": "python.org"
+    },
+    {
+      "index": 2,
+      "url": "https://www.python.org/downloads/release/python-3116/",
+      "title": "Python Release Python 3.11.6 Python.org",
+      "snippet": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quanti",
+      "summary": null,
+      "date": "2023-10-02",
+      "site": "python.org"
+    },
+    {
+      "index": 3,
+      "url": "https://www.python.org/downloads/release/python-3114/",
+      "title": "Python Release Python 3.11.4 Python.org",
+      "snippet": "This is the fourth maintenance release of Python 3.11 Python 3.11.4 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quant",
+      "summary": null,
+      "date": "2023-06-06",
+      "site": "python.org"
+    },
+    {
+      "index": 4,
+      "url": "https://cloud.tencent.com/developer/article/2249601",
+      "title": "Python 3.11 正式版来了,比3.10 快10-60%-腾讯云开发者社区-腾讯云",
+      "snippet": "作者 | Tina 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657 通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and",
+      "summary": null,
+      "date": "2023-03-29",
+      "site": "tencent.com"
+    },
+    {
+      "index": 5,
+      "url": "https://cloud.tencent.com/developer/news/919497",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - 腾讯云开发者社区-腾讯云",
+      "snippet": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和",
+      "summary": null,
+      "date": "2022-10-30",
+      "site": "tencent.com"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20221026A00OGY00",
+      "title": "【行业资讯】Python 3.11 正式发布",
+      "snippet": "Python 3.11 稳定版本已正式发布! Python 3.11 中的一些新的主要新特性和变化包括: 一般变化 PEP 657 – 在错误信息报告中引入细粒度的 Error Locations PEP 654 – Exception Groups and except* PEP 680 - tomllib:支持在标准库中解析 TOML bpo-46752 – 将任务组引入 asyncio bpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping):((?>...)),以及占有型量词 () Faster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比 Python 3.10 快 10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比 3.10 快 25%》 Typing changes PEP 673 - Self 类型 PEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失 PEP 675 - 任意文字字符串类型 PEP 681 - Data Class 转换 PEP 646 - 可变参数泛型 (Variadic Generics)",
+      "summary": null,
+      "date": "2022-10-26",
+      "site": "qq.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.infoq.cn/article/XahMWSZLXwqYo6TWKDvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - InfoQ",
+      "snippet": "10 月 24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比 Python 3.10 快 10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在 Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在 Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and exce",
+      "summary": null,
+      "date": "2022-10-30",
+      "site": "infoq.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.infoq.cn/article/xahmwszlxwqyo6twkdvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60%_语言 & 开发_Tina_InfoQ精选文章",
+      "snippet": "北京 本文字数:577 字 阅读完需:约2分钟 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Except",
+      "summary": null,
+      "date": "2022-10-30",
+      "site": "infoq.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://blog.python.org/2023/10/python-3116-is-now-available.html",
+      "title": "Python Insider: Python 3.11.6 is now available",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://tianqi.csdn.net/68aec452080e555a88de87fc.html",
+      "title": "Python 3.12 新特性解析及对开发效率的提升_python_DJV29807654-天启AI社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.idcspy.com/52080.html",
+      "title": "Python 3.11 Beta 1版本发布- 美国主机侦探",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.idcspy.com/60230.html",
+      "title": "Python 3.11.0正式版发布 新特性介绍 - 美国主机侦探",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.jianshu.com/p/ee325ac3c2c2",
+      "title": "Python 3.11 正式发布!速度比3.10提高10%~60% - 简书",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "9c9a490b8707b2693f1ccf697bb75443973ce5b3ba68dd35f1bf13ee4d304d21",
+    "candidates": "18edadec0a5ff21ed7931a464464f37167e1ec3dba3a97e7271e1c65229fbd71",
+    "file": "ae40cd4fbfb3bf933b03190a595f4d6f32a6d1fb3f6557778ca4b7e9ad1a57d1"
+  }
+}

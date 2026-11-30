@@ -1,0 +1,316 @@
+{
+  "snapshot_id": "S-2AB93D45",
+  "query_id": "w1-ca/Q-05",
+  "provider": "bocha",
+  "query": "Python 3.13 正式版 发布日期 2024年10月7日",
+  "clean_query": "Python 3.13 正式版 发布日期 2024年10月7日",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T05:54:53Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/compare-labels.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://python.p2hp.com/downloads/index.html",
+      "title": "下载最新版本的 Python",
+      "snippet": "活跃的Python版本\n有关更多信息,请访问 Python 开发人员指南 .\nPython 版本 维护状态 首次发布 终止支持 发布时间表\n3.13 bugfix 2024-10-07  2029-1",
+      "summary": "活跃的Python版本\n有关更多信息,请访问 Python 开发人员指南 .\nPython 版本 维护状态 首次发布 终止支持 发布时间表\n3.13 bugfix 2024-10-07  2029-10 PEP 719 3.12 bugfix 2023-10-02  2028-10 PEP 693 3.11 bugfix 2022-10-24 2027-10 PEP 664 3.10 security 2021-10-04 2026-10 PEP 619 3.9 security 2020-10-05 2025-10 PEP 596 3.8 生命周期结束,最新版本是  3.8.20 2019-10-14 2024-10-07 PEP 569\n寻找特定版本?\n按版本号列出的Python版本:\n发布版本 发布日期 点击查看更多\nPython 3.13.0 Oct. 7, 2024  下载 发布说明 Python 3.12.7 Oct. 1, 2024  下载 发布说明 Python 3.11.10 Sept. 7, 2024  下载 发布说明 Python 3.10.15 Sept. 7, 2024  下载 发布说明 Python 3.12.6 Sept. 6, 2024  下载 发布说明 Python 3.9.20 Sept. 6, 2024  下载 发布说明 Python 3.8.20 Sept. 6, 2024  下载 发布说明 Python 3.12.5 Aug. 6, 2024  下载 发布说明 Python 3.12.4 June 6, 2024  下载 发布说明 Python 3.12.3 April 9, 2024  下载 发布说明 Python 3.11.9 April 2, 2024  下载 发布说明 Python 3.10.14 March 19, 202",
+      "date_published": "2024-10-07T08:00:00+08:00",
+      "site_name": "python.p2hp.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.toutiao.com/w/1812335486135308/",
+      "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ...",
+      "snippet": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编",
+      "summary": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编译器。",
+      "date_published": "2024-10-08T16:56:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.python.org/3.13/whatsnew/3.13.html",
+      "title": "What’s New In Python 3.13 — Python 3.13.1 documentation",
+      "snippet": "Editors : Adam Turner and Thomas Wouters This article explains the new features in Python 3.13, comp",
+      "summary": "Editors : Adam Turner and Thomas Wouters This article explains the new features in Python 3.13, compared to 3.12.Python 3.13 was released on October 7, 2024.For full details, see the changelog . See also PEP 719 – Python 3.13 Release Schedule Summary – Release Highlights ¶ Python 3.13 is the latest stable release of the Python programminglanguage, with a mix of changes to the language, the implementationand the standare semantics. See PEP 667 for more details, including related C API changesand deprecations. Porting notes are also provided below for the affected Python APIs and C APIs . (PEP and implementation cont",
+      "date_published": "2024-12-14T13:49:00+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/Python888/p/19221127",
+      "title": "Python 3.14最新版本,和旧版本相比进行了大幅升级 - 福寿螺888 - 博客园",
+      "snippet": "Python\n3.14\n详细介绍:性能与生态的持续进化\nPython\n3.14\n是\nPython\n核心团队规划的\n3.x\n系列重要版本(预计\n2026\n年发布,遵循\n“每\n18\n个月一个大版本”\n的迭",
+      "summary": "Python\n3.14\n详细介绍:性能与生态的持续进化\nPython\n3.14\n是\nPython\n核心团队规划的\n3.x\n系列重要版本(预计\n2026\n年发布,遵循\n“每\n18\n个月一个大版本”\n的迭代节奏),延续了\n“性能优化、语法完善、生态兼容”\n的核心方向。作为继\n3.10(结构模式匹配)、3",
+      "date_published": "2025-11-14T11:11:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 5,
+      "url": "https://python.p2hp.com/downloads/source/",
+      "title": "Python 源代码下载",
+      "snippet": "最新的 Python 3 版本 - Python 3.13.0\n稳定版\nPython 3.13.0 - Oct. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.7",
+      "summary": "最新的 Python 3 版本 - Python 3.13.0\n稳定版\nPython 3.13.0 - Oct. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.7 - Oct. 1, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.10 - Sept. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.10.15 - Sept. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.6 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.9.20 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.8.20 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.5 - Aug. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.4 - June 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.3 - April 9, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.9 - April 2, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.10.14 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.9.19 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.8.19 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.8 - Feb. 6, 2024\n下载  压",
+      "date_published": "2025-02-26T13:26:55+08:00",
+      "site_name": "python.p2hp.com"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+      "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客",
+      "snippet": "Python\n3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等),它在性能、语法、错误诊断、标准库和开发体验等方面均有重要更新。主要差异包括",
+      "summary": "Python\n3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等),它在性能、语法、错误诊断、标准库和开发体验等方面均有重要更新。主要差异包括:\n✅\n核心新特性与改进:\n更精准的错误消息(Enhanced\nError\nLocations):\n解析器现在能定位到更具体的出错位置(如嵌套表达式中的某个子表达式),并提供更清晰的\n^\n指示和上下文提示,大幅降低调试难度。\ntyping\n模块重大演进:\n引入\ntyping.Required\n和\ntyping.NotRequired(PEP\n655),支持更精确地标注\nTypedDict\n中字段的可选性;typing.Self\n成为正式特性(PEP\n673),简化返回\nself\n的方法类型注解;typing.TypeVar\n支持\nbound=\n和\ncontravariant=/covariant=\n更细粒度控制(部分已提前支持,3.12进一步完善语义一致性)。\nf-string\n调试简写增强(PEP\n701):\n允许在\nf-string\n中使用\n=\n(带空格)进行自动变量名+值展开(如\nf\"{x=}\"\n→\n\"x=42\"),且支持任意表达式(含函数调用、属性访问等),语法更灵活、容错更强。\n性能优化:\n字节码指令精简(如新增\nCOPY、BINARY_OP\n替代多条旧指令),CPython\n解释器执行速度平均提升约5%(尤其在数值运算和循环中);dict\n和\nset\n的内存占用小幅降低(通过更紧凑的哈希表结构)。\n新内置函数与模块变更:\n新增\nsys.unraisablehook(统一处理无法抛出的异常,如\n__del__\n中的异常);pathlib\n新增\nPath.walk()\n方法(替代\nos.walk\n的面向对象替代方案);unittest\n支持\n@unittest.ski",
+      "date_published": "2026-03-09T00:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\n",
+      "summary": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\nOctober\n2024.\nPython\n3.12.6,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.12.5,\ndocumentation\nreleased\non\n6\nAugust\n2024.\nPython\n3.12.4,\ndocumentation\nreleased\non\n6\nJune\n2024.\nPython\n3.12.3,\ndocumentation\nreleased\non\n9\nApril\n2024.\nPython\n3.12.2,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.12.1,\ndocumentation\nreleased\non\n8\nDecember\n2023.\nPython\n3.12.0,\ndocumentation\nreleased\non\n2\nOctober\n2023.\nPython\n3.11.10,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.11.9,\ndocumentation\nreleased\non\n2\nApril\n2024.\nPython\n3.11.8,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.11.7,\ndocumentation\nreleased\non\n4\nDecember\n2023.\nPython\n3.11.6,\ndocumentation\nreleased\non\n2\nOctober\n2023.",
+      "date_published": "2025-08-09T15:44:13+08:00",
+      "site_name": "飞书文档"
+    },
+    {
+      "index": 8,
+      "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+      "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客",
+      "snippet": "1.\nPython\n3.10\n核心新特性概览\n官网:https://www.python.org/\nPython\n3.10\n于\n2021\n年\n10\n月\n4\n日正式发布,作为\nPython\n语言的一个重",
+      "summary": "1.\nPython\n3.10\n核心新特性概览\n官网:https://www.python.org/\nPython\n3.10\n于\n2021\n年\n10\n月\n4\n日正式发布,作为\nPython\n语言的一个重要版本,它带来了多项语法改进、标准库更新和性能优化。对于开发者而言,理解这些新特性不仅有助于提升编码效率,更能为项目选择合适的\nPython\n版本提供决策依据。\n我用夸克网盘分享了「Python」,点击链接即可保存。打开「夸克APP」,无需下载在线播放视频,畅享原画5倍速,支持电视投屏。\n链接:https://pan.quark.cn/s/39673655a767\n1.1\n版本发布背景与重要性\nPython\n3.10\n的发布标志着\nPython\n语言在语法表达能力和运行效率方面的又一次重大飞跃。相较于之前的版本,Python\n3.10\n引入了结构化模式匹配(Structural\nPattern\nMatching)这一备受期待的特性,该特性通过\nPEP\n634、PEP\n635\n和\nPEP\n636\n三个提案进行规范(1)。这一特性的引入使得\nPython\n在处理复杂数据结构和条件判断时拥有了更加优雅和高效的解决方案。\n除了模式匹配,Python\n3.10\n还在类型系统、错误处理、标准库功能等多个维度进行了深度优化。根据基准测试数据,Python\n3.10\n相比\nPython\n3.9\n在\npyperformance\n测试套件中平均提速\n10%,在实际的\nWeb\n框架如\nDjango\n和\nFastAPI\n中,请求处理速度提升了\n5-15%(2)。这些改进使得\nPython\n3.10\n成为了从\nPython\n3.8\n或\n3.9\n迁移的理想选择。\n1.2\n主要新特性对比概览\nPython\n3.10\n的新特性可以从语法、类型系统、标准库和性能四个主要维度进行分类。在语法层面,最引人注目的是",
+      "date_published": "2026-01-14T17:34:47+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 9,
+      "url": "https://www.7claw.com/8087.html",
+      "title": "Python最新 3.11版本即将发布,包含以下7个地方的升级-七爪网",
+      "snippet": "根据 Python 软件基金会 (PSF) 的说法,Python 3.11 处于其第 7 次alpha 修订版中,计划于2022 年10 月发布。 即将发布的版本包含哪些更改? 序言 为了评估版本 3",
+      "summary": "根据 Python 软件基金会 (PSF) 的说法,Python 3.11 处于其第 7 次alpha 修订版中,计划于2022 年10 月发布。 即将发布的版本包含哪些更改? 序言 为了评估版本 3.10 和3.11 之...",
+      "date_published": "2025-01-10T09:44:33+08:00",
+      "site_name": "七爪网"
+    },
+    {
+      "index": 10,
+      "url": "https://docs.python.org/id/3.14/whatsnew/3.13.html",
+      "title": "What's New In Python 3.13 — Dokumentasi Python 3.14.0a4",
+      "snippet": "Editors : Adam Turner and Thomas Wouters This article explains the new features in Python 3.13, comp",
+      "summary": "Editors : Adam Turner and Thomas Wouters This article explains the new features in Python 3.13, compared to 3.12.Python 3.13 was released on October 7, 2024.For full details, see the changelog . Lihat juga PEP 719 -- Python 3.13 Release Schedule Summary -- Release Highlights ¶ Python 3.13 is the latest stable release of the Python programminglanguage, with a mix of changes to the language, the implementationand the standard library.The biggest changes include a new interactive interpreter ,experimental support for running in a free-threaded mode ( PEP 703 ),and a Just-In-Time compiler ( PEP 744 ). Error messages continue to improve, with tracebacks now highlighted in colorby default. The locals() builtin now has defined semantics for changing the returned mapping,and type parameters now su",
+      "date_published": "2025-01-29T04:56:00+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 11,
+      "url": "https://m.blog.csdn.net/weixin_46652722/article/details/143639345",
+      "title": "软件测试笔记｜Pyhton自动化测试｜目前python最新的版本？编码格式是怎样的？",
+      "snippet": "截至目前,Python 最新的版本是 3.13。该版本于2024年10月7日正式发布。\nPython 3.13 有很多新的特性和改进:\n1. 新的交互式解释器:基于 PyPy,支持多行编辑、保存历史记",
+      "summary": "截至目前,Python 最新的版本是 3.13。该版本于2024年10月7日正式发布。\nPython 3.13 有很多新的特性和改进:\n1. 新的交互式解释器:基于 PyPy,支持多行编辑、保存历史记录以及丰富的颜色提示支持。\n2. 实验性自由线程(freethreading):去除了全局解释器锁(GIL),在禁用 GIL 的情况下也能运行,支持多核处理器,但目前处于实验阶段。\n3. 实验性即时编译(JIT) 编译器 :进一步提升了执行效率,特别是在计算密集型任务中。\n关于 Python 的编码格式,Python 默认的编码格式是 UTF-8。UTF-8 是一种通用的字符编码方式,可以表示几乎所有的字符,包括各种语言的文字、符号等。在 Python 中,你可以在代码的开头添加 # -*- coding: utf-8 -*- 或 # coding=utf-8 这样的注释来指定编码格式,但在大多数情况下,如果你的编辑器和环境设置正确,不添加这样的注释 Python 也会默认使用 UTF-8 编码。这样的编码格式保证了 Python 程序可以正确处理各种字符,便于在不同的地区和语言环境中使用。",
+      "date_published": "2024-11-09T16:45:38+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "snippet": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"",
+      "summary": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"语法,类似于f-strings,但返回的是一个Template对象,而不是简单的字符串。开发者可以遍",
+      "date_published": "2025-10-22T16:28:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 13,
+      "url": "https://www.python.org/downloads/release/python-3131/",
+      "title": "Python Release Python 3.13.1  Python.org",
+      "snippet": "This is the first maintenance release of Python 3.13 Python 3.13 is the newest major release of the ",
+      "summary": "This is the first maintenance release of Python 3.13 Python 3.13 is the newest major release of the Python programming language, and it contains many new features and optimizations compared to Python",
+      "date_published": "2024-12-03T02:44:48+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 14,
+      "url": "https://news.qq.com/rain/a/20250902A0286P00",
+      "title": "Python 3.14定档10.1:核心更新速览_腾讯新闻",
+      "snippet": "大家好,我是程序员晚枫,学习网站:www.python-office.com,专注于AI、Python自动化办公。[1]1.\n概念与原理Python\n3.14\n是\nPython\n编程语言的最新版本,定",
+      "summary": "大家好,我是程序员晚枫,学习网站:www.python-office.com,专注于AI、Python自动化办公。[1]1.\n概念与原理Python\n3.14\n是\nPython\n编程语言的最新版本,定于\n10\n月\n1\n日正式发布。这一版本带来了多项核心更新,旨在提升开发效率、优化性能,并引入新的语言特性。Python\n3.14\n的发布解决了开发者在编写高效、可维护代码时遇到的一些常见问题,例如代码冗长、性能瓶颈等。核心特性1.性能优化:Python\n3.14\n在解释器和标准库层面进行了多项优化,使得代码执行速度更快,尤其是在数据处理和并发编程方面。2.新语法糖:引入了新的语法糖,使得代码更加简洁易读,减少了样板代码的编写。3.增强的错误处理:提供了更强大的错误处理机制,帮助开发者更容易地调试和修复代码。2.\n代码演示与实践以下是一个简单的代码示例,展示了\nPython\n3.14\n中的一些新特性:numbers\n=\n[1,\n2,\n3,\n4,\n5]squared\n=\n[x**2\nfor\nx\nin\nnumbers]print(squared)\ntry:\nresult\n=\n10\n/\n0except\nZeroDivisionError\nas\ne:\nprint(f\"错误信息:\n{e}\")\nwords\n=\n[\"Hello\",\n\"World\"]sentence\n=\n\"\n\".join(words)print(sentence)\n代码说明•列表推导式:新的语法糖使得列表推导式更加简洁,减少了代码量。•错误处理:增强的错误处理机制提供了更详细的错误信息,帮助开发者更快定位问题。•字符串拼接:性能优化使得字符串拼接操作更加高效。3.\n常见应用场景1.\n数据处理与分析Python\n3.14\n在数据处理和分析方面表现出色,尤其是在大数据集的处理上,其性能优化显著提升了处理速度,使得数据科学家和工程师能",
+      "date_published": "2025-09-02T09:09:49+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 15,
+      "url": "https://m.pcsoft.com.cn/article/61637.html",
+      "title": "Python 3.13 版本发布:引入新特性,包括交互式解释器、改进的线程管理以及实验性的 JIT 编译器,旨在提升开发者的编码效率_PC下载网",
+      "snippet": "原创 Python 3.13 稳定版于 10 月7日正式发布,带来了多项改进,包括更清晰的错误消息、默认彩色显示的回溯信息,以及全新的交互式解释器,标志着该语言的年度重要更新。 此次更新亮点包括: 1",
+      "summary": "原创 Python 3.13 稳定版于 10 月7日正式发布,带来了多项改进,包括更清晰的错误消息、默认彩色显示的回溯信息,以及全新的交互式解释器,标志着该语言的年度重要更新。 此次更新亮点包括: 1.引入基于 PyPy 的新交互式解释器, 支持多行编辑、历史记录保存和丰富的颜色提示 。 2.实验性地在自由线程中移除全局解释器锁(GIL), 支持在禁用 GIL 的情况下运行 ,以更好地利用多核处理器。 3. 引入实验性的即时编译(JIT)编译器 ,提高执行效率,尤其在计算密集型任务中。 原计划在 Python 3.13 中加入的增量垃圾回收功能,因性能问题被推迟,开发团队决定暂时保留现有机制,以确保稳定性,并计划在 Python 3.14 中重新考虑。",
+      "date_published": "2024-10-08T13:32:17+08:00",
+      "site_name": "安卓软件下载平台"
+    },
+    {
+      "index": 16,
+      "url": "https://www.iteye.com/news/22703",
+      "title": "Python 3.2.2 正式版发布 - 编程语言 - ITeye资讯",
+      "snippet": "Python 3.2.2正式版发布了。 Python是一种面向对象、直译式计算机程序设计语言,也是一种功能强大而完善的通用型语言,已经具有近二十年的发展历史,成熟且稳定。Python具有非常简捷而清晰",
+      "summary": "Python 3.2.2正式版发布了。 Python是一种面向对象、直译式计算机程序设计语言,也是一种功能强大而完善的通用型语言,已经具有近二十年的发展历史,成熟且稳定。Python具有非常简捷而清晰的语...",
+      "date_published": "2025-02-06T03:57:42+08:00",
+      "site_name": "JavaEye"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "http://python.p2hp.com/downloads/index.html",
+      "title": "下载最新版本的 Python",
+      "snippet": "活跃的Python版本 有关更多信息,请访问 Python 开发人员指南 . Python 版本 维护状态 首次发布 终止支持 发布时间表 3.13 bugfix 2024-10-07 2029-10 PEP 719 3.12 bugfix 2023-10-02 2028-10 PEP 693 3.11 bugfix 2022-10-24 2027-10 PEP 664 3.10 security 2021-10-04 2026-10 PEP 619 3.9 security 2020-10-05 2025-10 PEP 596 3.8 生命周期结束,最新版本是 3.8.20 2019-10-14 2024-10-07 PEP 569 寻找特定版本? 按版本号列出的Python版本: 发布版本 发布日期 点击查看更多 Python 3.13.0 Oct. 7, 2024 下载 发布说明 Python 3.12.7 Oct. 1, 2024 下载 发布说明 Python 3.11.10 Sept. 7, 2024 下载 发布说明 Python 3.10.15 Sept. 7, 2024 下载 发布说明 Python 3.12.6 Sept. 6, 2024 下载 发布说明 Python 3.9.20 Sept. 6, 2024 下载 发布说明 Python 3.8.20 Sept. ",
+      "summary": null,
+      "date": "2024-10-07",
+      "site": "p2hp.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.toutiao.com/w/1812335486135308/",
+      "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ...",
+      "snippet": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编译器。",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.python.org/3.13/whatsnew/3.13.html",
+      "title": "What’s New In Python 3.13 — Python 3.13.1 documentation",
+      "snippet": "Editors : Adam Turner and Thomas Wouters This article explains the new features in Python 3.13, compared to 3.12.Python 3.13 was released on October 7, 2024.For full details, see the changelog . See also PEP 719 – Python 3.13 Release Schedule Summary – Release Highlights ¶ Python 3.13 is the latest stable release of the Python programminglanguage, with a mix of changes to the language, the implementationand the standare semantics. See PEP 667 for more details, including related C API changesand deprecations. Porting notes are also provided below for the affected Python APIs and C APIs . (PEP a",
+      "summary": null,
+      "date": "2024-12-14",
+      "site": "python.org"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/Python888/p/19221127",
+      "title": "Python 3.14最新版本,和旧版本相比进行了大幅升级 - 福寿螺888 - 博客园",
+      "snippet": "Python 3.14 详细介绍:性能与生态的持续进化 Python 3.14 是 Python 核心团队规划的 3.x 系列重要版本(预计 2026 年发布,遵循 “每 18 个月一个大版本” 的迭代节奏),延续了 “性能优化、语法完善、生态兼容” 的核心方向。作为继 3.10(结构模式匹配)、3",
+      "summary": null,
+      "date": "2025-11-14",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 5,
+      "url": "https://python.p2hp.com/downloads/source/",
+      "title": "Python 源代码下载",
+      "snippet": "最新的 Python 3 版本 - Python 3.13.0 稳定版 Python 3.13.0 - Oct. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.7 - Oct. 1, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.11.10 - Sept. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.10.15 - Sept. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.6 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.9.20 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.8.20 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.5 - Aug. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.4 - June 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.3 - April 9, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.11.9 - April 2, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.10.14 -",
+      "summary": null,
+      "date": "2025-02-26",
+      "site": "p2hp.com"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/blog_programb/article/details/158616716",
+      "title": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等)-CSDN博客",
+      "snippet": "Python 3.12(于2023年10月2日发布)是Python的最新稳定版本之一,相比此前版本(如3.11、3.10等),它在性能、语法、错误诊断、标准库和开发体验等方面均有重要更新。主要差异包括: ✅ 核心新特性与改进: 更精准的错误消息(Enhanced Error Locations): 解析器现在能定位到更具体的出错位置(如嵌套表达式中的某个子表达式),并提供更清晰的 ^ 指示和上下文提示,大幅降低调试难度。 typing 模块重大演进: 引入 typing.Required 和 typing.NotRequired(PEP 655),支持更精确地标注 TypedDict 中字段的可选性;typing.Self 成为正式特性(PEP 673),简化返回 self 的方法类型注解;typing.TypeVar 支持 bound= 和 contravariant=/covariant= 更细粒度控制(部分已提前支持,3.12进一步完善语义一致性)。 f-string 调试简写增强(PEP 701): 允许在 f-string 中使用 = (带空格)进行自动变量名+值展开(如 f\"{x=}\" → \"x=42\"),且支持任意表达式(含函数调用、属性访问等),语法更灵活、容错更强。 性能优化: 字节码指令精简(如新增 COPY、BINARY_OP 替代多条旧指令),CPython",
+      "summary": null,
+      "date": "2026-03-09",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python 3.13.0, documentation released on 7 October 2024. Python 3.12.7, documentation released on 1 October 2024. Python 3.12.6, documentation released on 6 September 2024. Python 3.12.5, documentation released on 6 August 2024. Python 3.12.4, documentation released on 6 June 2024. Python 3.12.3, documentation released on 9 April 2024. Python 3.12.2, documentation released on 6 February 2024. Python 3.12.1, documentation released on 8 December 2023. Python 3.12.0, documentation released on 2 October 2023. Python 3.11.10, documentation released on 6 September 2024. Python 3.11.9, documentation ",
+      "summary": null,
+      "date": "2025-08-09",
+      "site": "feishu.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://blog.csdn.net/2401_87245171/article/details/156949715",
+      "title": "Python 3.10安装包下载地址_python 3.10下载-CSDN博客",
+      "snippet": "1. Python 3.10 核心新特性概览 官网:https://www.python.org/ Python 3.10 于 2021 年 10 月 4 日正式发布,作为 Python 语言的一个重要版本,它带来了多项语法改进、标准库更新和性能优化。对于开发者而言,理解这些新特性不仅有助于提升编码效率,更能为项目选择合适的 Python 版本提供决策依据。 我用夸克网盘分享了「Python」,点击链接即可保存。打开「夸克APP」,无需下载在线播放视频,畅享原画5倍速,支持电视投屏。 链接:https://pan.quark.cn/s/39673655a767 1.1 版本发布背景与重要性 Python 3.10 的发布标志着 Python 语言在语法表达能力和运行效率方面的又一次重大飞跃。相较于之前的版本,Python 3.10 引入了结构化模式匹配(Structural Pattern Matching)这一备受期待的特性,该特性通过 PEP 634、PEP 635 和 PEP 636 三个提案进行规范(1)。这一特性的引入使得 Python 在处理复杂数据结构和条件判断时拥有了更加优雅和高效的解决方案。 除了模式匹配,Python 3.10 还在类型系统、错误处理、标准库功能等多个维度进行了深度优化。根据基准测试数据,Python 3.10 相比 Python 3.9 在 p",
+      "summary": null,
+      "date": "2026-01-14",
+      "site": "csdn.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.7claw.com/8087.html",
+      "title": "Python最新 3.11版本即将发布,包含以下7个地方的升级-七爪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://docs.python.org/id/3.14/whatsnew/3.13.html",
+      "title": "What's New In Python 3.13 — Dokumentasi Python 3.14.0a4",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.blog.csdn.net/weixin_46652722/article/details/143639345",
+      "title": "软件测试笔记｜Pyhton自动化测试｜目前python最新的版本？编码格式是怎样的？",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.python.org/downloads/release/python-3131/",
+      "title": "Python Release Python 3.13.1  Python.org",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://news.qq.com/rain/a/20250902A0286P00",
+      "title": "Python 3.14定档10.1:核心更新速览_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.pcsoft.com.cn/article/61637.html",
+      "title": "Python 3.13 版本发布:引入新特性,包括交互式解释器、改进的线程管理以及实验性的 JIT 编译器,旨在提升开发者的编码效率_PC下载网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.iteye.com/news/22703",
+      "title": "Python 3.2.2 正式版发布 - 编程语言 - ITeye资讯",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "6ec4776f2d2a23f97f10bdb4d31bbdf4d5924c3ee21095bd4773aa6f2b4691bd",
+    "candidates": "da4369166cf2cbd6532caba40ea6685f5fba31c6a5b1325332ac78040f50b7fc",
+    "file": "cf8bfadad6d3184dc0921ec78b48b834bb2e428999256f91fb7afd323ea26305"
+  }
+}

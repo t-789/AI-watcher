@@ -1,0 +1,294 @@
+{
+  "snapshot_id": "S-B988EDBC",
+  "query_id": "r2/FAM-R2-ANDROID-QPR2B1/q1",
+  "provider": "bocha",
+  "query": "Android 15 16 KB 模式 开发者选项 Pixel 9a 搭载 Android 16 或更高版本 Pixel 9 QPR2",
+  "clean_query": "Android 15 16 KB 模式 开发者选项 Pixel 9a 搭载 Android 16 或更高版本 Pixel 9 QPR2",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T03:29:57Z",
+  "code": {
+    "commit": "63e2bf3",
+    "dirty_files": [
+      "tests/evaluation/check-authored-dataset-v2.test.js",
+      "tools/check-authored-dataset-v2.mjs",
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.163.com/dy/article/JPFGTTUC0511B8LM.html",
+      "title": "谷歌为 Pixel 手机推出安卓 16 Beta 2.1 更新大版本安卓16安卓手机pixelGooglePixel_网易订阅",
+      "snippet": "适配支持 Pixel 6、Pixel 6 Pro、Pixel 6a、Pixel 7、Pixel 7 Pro、Pixel 7a、Pixel Tablet、Pixel Fold、Pixel 8、Pixel",
+      "summary": "适配支持 Pixel 6、Pixel 6 Pro、Pixel 6a、Pixel 7、Pixel 7 Pro、Pixel 7a、Pixel Tablet、Pixel Fold、Pixel 8、Pixel 8 Pro、Pixel 8a、Pixel 9、Pixel 9 Pro、Pixel 9 Pro XL 和Pixel 9 Pro Fold 等机型,如果用户的手机已安装了安卓 16 Beta 2,那么相应设备预计将在几个小时内收到 Beta 2.1更新。",
+      "date_published": "2025-02-28T07:40:49+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 2,
+      "url": "https://www.163.com/dy/article/JHEQHSOP051184BI.html",
+      "title": "安卓16开发者预览版正式发布,Pixel可率先更新谷歌手机pixel开发者测试版_网易订阅",
+      "snippet": "目前支持 OTA 更新的设备有:Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Fold Pixel 平板 Pixel ",
+      "summary": "目前支持 OTA 更新的设备有:Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Fold Pixel 平板 Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro \\ XL Pixel 9 Fold",
+      "date_published": "2024-11-20T15:04:11+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 3,
+      "url": "https://www.donews.com/news/detail/4/4606366.html",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新- DoNews",
+      "snippet": "谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和Li",
+      "summary": "谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和Linux 终端应用。 用户可以通过两种方式获取该更新: 加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。 手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。 IT之家附可获得该更新的 Pixel 设备如下: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Tablet Pixel Fold Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro Pixel 9 Pro XL Pixel 9 Pro Fold 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对其真实性负责。如涉及作品内容、版权和其它问题,请联系IT之家通知我方删除,我方将在收到通知后第一时间删除内容!本文只提供参考并不构成任何投资及应用建议。本站拥有对此声明的最终解释权。",
+      "date_published": "2024-11-13T15:50:09+08:00",
+      "site_name": "DoNews"
+    },
+    {
+      "index": 4,
+      "url": "https://www.ithome.com/0/810/273.htm",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新 - IT之家",
+      "snippet": "IT之家\n11\n月\n13\n日消息,谷歌正在为\nPixel\n设备推送\nAndroid\n15\n的最新测试版更新\n——QPR2\nBeta\n1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(",
+      "summary": "IT之家\n11\n月\n13\n日消息,谷歌正在为\nPixel\n设备推送\nAndroid\n15\n的最新测试版更新\n——QPR2\nBeta\n1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes\nsystem\n)和\nLinux\n终端应用。用户可以通过两种方式获取该更新:加入\nGoogle\nBeta\n计划:这是最简单的方法,用户只需注册并等待\nOTA\n更新即可。手动刷机:对于那些迫不及待的用户,可以通过下载相应的\nFactory\n镜像或\nOTA\n镜像进行手动刷机。IT之家附可获得该更新的\nPixel\n设备如下:Pixel\n6Pixel\n6\nProPixel\n6aPixel\n7Pixel\n7\nProPixel\n7aPixel\nTabletPixel\nFoldPixel\n8Pixel\n8\nProPixel\n8aPixel\n9Pixel\n9\nProPixel\n9\nPro\nXLPixel\n9\nPro\nFold广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "date_published": "2024-11-13T15:50:09+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/tech/digi/2024-11-13/doc-incvxarm1351266.shtml",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新pixel谷歌it之家_新浪科技_新浪网",
+      "snippet": "的线索投递! IT之家 11 月13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义",
+      "summary": "的线索投递! IT之家 11 月13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和Linux 终端应用。 用户可以通过两种方式获取该更新: 加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。 手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。 IT之家附可获得该更新的 Pixel 设备如下: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Tablet Pixel Fold Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro Pixel 9 Pro XL Pixel 9 Pro Fold",
+      "date_published": "2024-11-13T15:50:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 6,
+      "url": "http://www.atmcu.com/179.html",
+      "title": "Android 9 细分版本 分支 以及支持的设备",
+      "snippet": "PD1A.180720.031 android-9.0.0_r12 Pie Pixel 3 XL、Pixel 3\nPD1A.180720.030 android-9.0.0_r11 Pie Pixel",
+      "summary": "PD1A.180720.031 android-9.0.0_r12 Pie Pixel 3 XL、Pixel 3\nPD1A.180720.030 android-9.0.0_r11 Pie Pixel 3 XL、Pixel 3\nPPR2.181005.003 android-9.0.0_r10 Pixel XL、Pixel、Pixel 2 XL、Pixel 2\nPPR1.181005.003 android-9.0.0_r9 \nPPR2.180905.006.A1 android-9.0.0_r8 \nPPR2.180905.006 android-9.0.0_r7 \nPixel 2 XL、Pixel 2",
+      "date_published": "2024-09-01T08:00:00+08:00",
+      "site_name": "www.atmcu.com"
+    },
+    {
+      "index": 7,
+      "url": "https://new.qq.com/rain/a/20241120A05O0X00",
+      "title": "安卓16开发者预览版正式发布,Pixel可率先更新",
+      "snippet": "日消息,谷歌发布了基于安卓 16 的开发者预览版系统,测试将从本月开始。目前率先支持更新安卓 16 的机型为谷歌旗下的 Pixel 手机和平板设备,此外开发者也可以通过 Android Studio ",
+      "summary": "日消息,谷歌发布了基于安卓 16 的开发者预览版系统,测试将从本月开始。目前率先支持更新安卓 16 的机型为谷歌旗下的 Pixel 手机和平板设备,此外开发者也可以通过 Android Studio 安装和运行最新的安卓 16 预览版。 目前支持 OTA 更新的设备有: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Fold Pixel 平板 Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro \\ XL Pixel 9  Fold",
+      "date_published": "2024-11-20T15:02:21+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/824647798_121117079",
+      "title": "谷歌Pixel获得安卓15首月更新_版本号_月度_Android",
+      "snippet": "近日,Android Authority报道称 谷歌 面向 Pixel 设备,推送了安卓 15首个月度更新,修复了 蓝牙 、相机、显示图形等相关的问题。 Pixel 6 至Pixel 8a的版本号为A",
+      "summary": "近日,Android Authority报道称 谷歌 面向 Pixel 设备,推送了安卓 15首个月度更新,修复了 蓝牙 、相机、显示图形等相关的问题。 Pixel 6 至Pixel 8a的版本号为AP3A.241105.007,而Pixel 9系列的版本号为AP3A.241105.008。",
+      "date_published": "2024-11-07T21:24:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7439213062655197723/",
+      "title": "安卓16首个开发者预览版发布 - 今日头条",
+      "snippet": "谷歌正式发布安卓16首个开发者预览版,支持设备如下:- Pixel 6 / Pro- Pixel 6a- Pixel 7 / Pro- Pixel 7a- Pixel Fold- Pixel Tabl",
+      "summary": "谷歌正式发布安卓16首个开发者预览版,支持设备如下:- Pixel 6 / Pro- Pixel 6a- Pixel 7 / Pro- Pixel 7a- Pixel Fold- Pixel Tablet- Pixel 8 / Pro- P",
+      "date_published": "2024-11-20T12:26:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/828550359_121798711",
+      "title": "安卓16开发者预览版发布,Pixel设备率先升级体验AI新功能_技术_用户_创新",
+      "snippet": "从Pixel 6系列到Pixel 9系列,未来几代设备均可享受到安卓16所带来的诸多新特性。具体支持的设备包括:Pixel 6、Pixel 6 Pro、Pixel 6a、Pixel 7、Pixel 7",
+      "summary": "从Pixel 6系列到Pixel 9系列,未来几代设备均可享受到安卓16所带来的诸多新特性。具体支持的设备包括:Pixel 6、Pixel 6 Pro、Pixel 6a、Pixel 7、Pixel 7 Pro、Pixel 7a、Pixel Fold、Pixel平板、Pixel 8、Pixel 8 Pro、Pixel 8a、Pixel 9及Pixel 9 Pro等。",
+      "date_published": "2024-11-20T15:06:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 11,
+      "url": "https://developer.android.google.cn/about/versions/15/get?hl=hi",
+      "title": "Android 15 पए  Android Developers",
+      "snippet": "The Android 16 Developer Preview is now available. Try it out today and let us know what you think! ",
+      "summary": "The Android 16 Developer Preview is now available. Try it out today and let us know what you think! Android 15 पाएं Android 15 को इनमें से किसी भी तरीके से डाउनलोड किया जा सकता है: Google Pixel डिवाइस पर Android 15 इस्तेमाल करना ज़्यादातर मामलों में, Android 15 पर अपग्रेड करने के लिए, आपको अपने डेटा को पूरी तरह से रीसेट करने की ज़रूरत नहीं होती. हालांकि, हमारा सुझाव है कि अपने डिवाइस पर Android 15 इंस्टॉल करने से पहले, डेटा का बैक अप लें. Google Pixel के जिन डिवाइसों पर यह सुविधा काम करती है Android 15 के ओटीए और डाउनलोड, इन Pixel डिवाइसों के लिए उपलब्ध हैं: Pixel 6 और 6 Pro Pixel 6a Pixel 7 और 7 Pro Pixel 7a Pixel Fold Pixel Tablet Pixel 8 और 8 Pro Pixel 8a Pixel 9, 9 Pro, 9 Pro XL, और 9 Pro Fold इसके अलावा, अगर आपको अपने डिवाइस को फ़्लैश करना है, तो हमारा सुझाव है कि आप Android फ़्लैश टू",
+      "date_published": "2024-12-22T11:38:45+08:00",
+      "site_name": "Android Developers"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/tech/mobile/n/n/2023-11-16/doc-imzuuezx1792851.shtml",
+      "title": "谷歌推送 Android 14 QPR2 Beta1 系统版本,Pixel 4a(5G)后续机型可获取更新谷歌AndroidPixel 4a_新浪科技_新浪网",
+      "snippet": "日消息,谷歌今天为 Pixel 手机、平板电脑和 Fold 机型推送了全新的 Android 14 QPR2 Beta 1 版本,而不是之前猜测的 QPR1 Beta 3。 以下 Google Pix",
+      "summary": "日消息,谷歌今天为 Pixel 手机、平板电脑和 Fold 机型推送了全新的 Android 14 QPR2 Beta 1 版本,而不是之前猜测的 QPR1 Beta 3。 以下 Google Pixel 设备先可获取 Android 14 QPR2 Beta1 系统版本,符合条件的用户可尝试检查更新(Pixel 8 和8Pro 版本“即将推出”): 版本号: 相对于每月的 Bug 修复式更新来说,此次 Quarterly Platform Releases(QPR)更新带来了更加显著的变化,例如更大的 UI 调整和新功能。 同时,QPR 相对 stable 主要上以 Beta 形式发布而不是开发者预览版。谷歌官方表示它们是“适合一般使用的”,但存在部分已知问题。IT之家附谷歌官方公告: Android 14 Beta 2 包含一些值得尝试的新功能和变更:",
+      "date_published": "2023-11-16T08:00:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 13,
+      "url": "https://post.smzdm.com/talk/p/a2xk5527",
+      "title": "安卓16首个开发者预览版发布_什么值得买",
+      "snippet": "谷歌正式发布安卓16首个开发者预览版,支持设备如下: - Pixel 6 / Pro - Pixel 6a - Pixel 7 / Pro - Pixel 7a - Pixel Fold - Pixe",
+      "summary": "谷歌正式发布安卓16首个开发者预览版,支持设备如下: - Pixel 6 / Pro - Pixel 6a - Pixel 7 / Pro - Pixel 7a - Pixel Fold - Pixel Tablet - Pixel 8 / Pro - Pixel 8a - Pixel 9 / Pro - Pixel 9 Pro XL - Pixel 9 Pro Fold 此外,安卓16正式版将于2025年Q2推出,比过去提前一个季度。",
+      "date_published": "2024-11-21T18:44:13+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 14,
+      "url": "http://www.xinmeti.com/internet/130593.html",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新_互联网_锌媒体-关注科技创新",
+      "snippet": "11 月13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes ",
+      "summary": "11 月13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system)和Linux 终端应用。 用户可以通过两种方式获取该更新: 加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。 手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。 免责声明: 本文系转载,版权归原作者所有;文章内容仅供阅读,不构成投资建议,请谨慎对待。投资者据此操作,风险自担;旨在传递信息,不代表锌媒体观点和立场。",
+      "date_published": "2022-05-18T22:02:38+08:00",
+      "site_name": "www.xinmeti.com"
+    },
+    {
+      "index": 15,
+      "url": "https://www.mydigit.cn/thread-475139-1-1.html",
+      "title": "谷歌 Pixel 9a 手机渲染曝光:7 年更新、预装安卓 15 - 数码前沿 数码之家",
+      "snippet": "查看: 139 | 回复: 1 爱科技、爱创意、爱折腾、爱极致,我们都是技术控 您需要 才可以下载或查看,没有账号?立即注册x 科技媒体 Android Headline (9 月30 日)发布博文,",
+      "summary": "查看: 139 | 回复: 1 爱科技、爱创意、爱折腾、爱极致,我们都是技术控 您需要 才可以下载或查看,没有账号?立即注册x 科技媒体 Android Headline (9 月30 日)发布博文,分享了谷歌 Pixel 9a 智能手机的高清渲染图。 发布日期 该媒体预测谷歌明年 5 月左右发布 Pixel 9a 手机,出厂搭载安卓 15 系统。 支持周期 谷歌 Pixel 9a 和Pixel 8a 一样,将支持 7 年更新。 规格 谷歌 Pixel 9a 预估和 Pixel 8a 类似,包括 6.1 英寸屏幕,8GB 内存和 128GB 存储,芯片升级为 Tensor G4,且电池可能会稍微增大(Pixel 8a 为4492mAh)。 此外,这可能是最后一款使用三星代工处理器的 Pixel 设备,此前消息称 Pixel 10 将采用由台积电生产、完全由谷歌定制的处理器。 相机 Pixel 9a 继承了 Pixel 9 的相机布局,配备超广角和广角相机。IT之家附上相关图片如下: 相关帖子 本区允许厂商发布新品推介/软文,禁止纯广告,禁止发布时事时政新闻,自媒体作者发布建议用便于识别的账号;转载请注明作者来源,原文有声明的禁止转发,请勿发布过时和重复资讯;数码之家平台仅提供信息存储空间服务,如有侵权内容请发邮件到mydigit@qq.com,我们会即时处理 谷歌 Pixel 9a 手机渲染曝光:7 年更新、预装安卓 15 和苹果差不多!!",
+      "date_published": "2024-10-02T19:38:37+08:00",
+      "site_name": "www.mydigit.cn"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.163.com/dy/article/JPFGTTUC0511B8LM.html",
+      "title": "谷歌为 Pixel 手机推出安卓 16 Beta 2.1 更新大版本安卓16安卓手机pixelGooglePixel_网易订阅",
+      "snippet": "适配支持 Pixel 6、Pixel 6 Pro、Pixel 6a、Pixel 7、Pixel 7 Pro、Pixel 7a、Pixel Tablet、Pixel Fold、Pixel 8、Pixel 8 Pro、Pixel 8a、Pixel 9、Pixel 9 Pro、Pixel 9 Pro XL 和Pixel 9 Pro Fold 等机型,如果用户的手机已安装了安卓 16 Beta 2,那么相应设备预计将在几个小时内收到 Beta 2.1更新。",
+      "summary": null,
+      "date": "2025-02-28",
+      "site": "163.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.163.com/dy/article/JHEQHSOP051184BI.html",
+      "title": "安卓16开发者预览版正式发布,Pixel可率先更新谷歌手机pixel开发者测试版_网易订阅",
+      "snippet": "目前支持 OTA 更新的设备有:Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Fold Pixel 平板 Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro \\ XL Pixel 9 Fold",
+      "summary": null,
+      "date": "2024-11-20",
+      "site": "163.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.donews.com/news/detail/4/4606366.html",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新- DoNews",
+      "snippet": "谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和Linux 终端应用。 用户可以通过两种方式获取该更新: 加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。 手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。 IT之家附可获得该更新的 Pixel 设备如下: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Tablet Pixel Fold Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro Pixel 9 Pro XL Pixel 9 Pro Fold 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对其真实性负责。如涉及作品内容、版权和其它问题,请联系IT之家通知我方删除,我方将在收到通知后第一时间删除内容!本文只提供参考并不构成任何投资及应用建议。本站拥有对此声明的最终解释权。",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "donews.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.ithome.com/0/810/273.htm",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新 - IT之家",
+      "snippet": "IT之家 11 月 13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和 Linux 终端应用。用户可以通过两种方式获取该更新:加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。IT之家附可获得该更新的 Pixel 设备如下:Pixel 6Pixel 6 ProPixel 6aPixel 7Pixel 7 ProPixel 7aPixel TabletPixel FoldPixel 8Pixel 8 ProPixel 8aPixel 9Pixel 9 ProPixel 9 Pro XLPixel 9 Pro Fold广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "ithome.com"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/tech/digi/2024-11-13/doc-incvxarm1351266.shtml",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新pixel谷歌it之家_新浪科技_新浪网",
+      "snippet": "的线索投递! IT之家 11 月13 日消息,谷歌正在为 Pixel 设备推送 Android 15 的最新测试版更新 ——QPR2 Beta 1。该更新为用户带来了诸多新功能和改进,其中包括可自定义的模式系统(Modes system )和Linux 终端应用。 用户可以通过两种方式获取该更新: 加入 Google Beta 计划:这是最简单的方法,用户只需注册并等待 OTA 更新即可。 手动刷机:对于那些迫不及待的用户,可以通过下载相应的 Factory 镜像或 OTA 镜像进行手动刷机。 IT之家附可获得该更新的 Pixel 设备如下: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Tablet Pixel Fold Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro Pixel 9 Pro XL Pixel 9 Pro Fold",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "http://www.atmcu.com/179.html",
+      "title": "Android 9 细分版本 分支 以及支持的设备",
+      "snippet": "PD1A.180720.031 android-9.0.0_r12 Pie Pixel 3 XL、Pixel 3 PD1A.180720.030 android-9.0.0_r11 Pie Pixel 3 XL、Pixel 3 PPR2.181005.003 android-9.0.0_r10 Pixel XL、Pixel、Pixel 2 XL、Pixel 2 PPR1.181005.003 android-9.0.0_r9 PPR2.180905.006.A1 android-9.0.0_r8 PPR2.180905.006 android-9.0.0_r7 Pixel 2 XL、Pixel 2",
+      "summary": null,
+      "date": "2024-09-01",
+      "site": "atmcu.com"
+    },
+    {
+      "index": 7,
+      "url": "https://new.qq.com/rain/a/20241120A05O0X00",
+      "title": "安卓16开发者预览版正式发布,Pixel可率先更新",
+      "snippet": "日消息,谷歌发布了基于安卓 16 的开发者预览版系统,测试将从本月开始。目前率先支持更新安卓 16 的机型为谷歌旗下的 Pixel 手机和平板设备,此外开发者也可以通过 Android Studio 安装和运行最新的安卓 16 预览版。 目前支持 OTA 更新的设备有: Pixel 6 Pixel 6 Pro Pixel 6a Pixel 7 Pixel 7 Pro Pixel 7a Pixel Fold Pixel 平板 Pixel 8 Pixel 8 Pro Pixel 8a Pixel 9 Pixel 9 Pro \\ XL Pixel 9 Fold",
+      "summary": null,
+      "date": "2024-11-20",
+      "site": "qq.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/824647798_121117079",
+      "title": "谷歌Pixel获得安卓15首月更新_版本号_月度_Android",
+      "snippet": "近日,Android Authority报道称 谷歌 面向 Pixel 设备,推送了安卓 15首个月度更新,修复了 蓝牙 、相机、显示图形等相关的问题。 Pixel 6 至Pixel 8a的版本号为AP3A.241105.007,而Pixel 9系列的版本号为AP3A.241105.008。",
+      "summary": null,
+      "date": "2024-11-07",
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.toutiao.com/article/7439213062655197723/",
+      "title": "安卓16首个开发者预览版发布 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/828550359_121798711",
+      "title": "安卓16开发者预览版发布,Pixel设备率先升级体验AI新功能_技术_用户_创新",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://developer.android.google.cn/about/versions/15/get?hl=hi",
+      "title": "Android 15 पए  Android Developers",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/tech/mobile/n/n/2023-11-16/doc-imzuuezx1792851.shtml",
+      "title": "谷歌推送 Android 14 QPR2 Beta1 系统版本,Pixel 4a(5G)后续机型可获取更新谷歌AndroidPixel 4a_新浪科技_新浪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://post.smzdm.com/talk/p/a2xk5527",
+      "title": "安卓16首个开发者预览版发布_什么值得买",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "http://www.xinmeti.com/internet/130593.html",
+      "title": "谷歌 Pixel 设备迎来 Android 15 QPR2 Beta 1 更新_互联网_锌媒体-关注科技创新",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.mydigit.cn/thread-475139-1-1.html",
+      "title": "谷歌 Pixel 9a 手机渲染曝光:7 年更新、预装安卓 15 - 数码前沿 数码之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0e91f3839d31c869afed553f94171008f7b1162f9548ba1b61151820802b84db",
+    "candidates": "50190e3c3756dc7979b9701d4f7f5225ed749fd2e2e1c7621b629467bb2f1789",
+    "file": "cdc6c275c9dc24655759d40b9bd4cc2a5214869699b3e18f9e0b07c0eb9a8017"
+  }
+}

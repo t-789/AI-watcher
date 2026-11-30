@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-E3316251",
+  "query_id": "b3/FAM-B9-IPHONE18-BATTERY/q1",
+  "provider": "bocha",
+  "query": "iPhone 18 Pro 技术规格 视频播放 最长可达 34 小时 电源和电池 apple.com",
+  "clean_query": "iPhone 18 Pro 技术规格 视频播放 最长可达 34 小时 电源和电池 apple.com",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:39Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://news.558idc.com/459696.html",
+      "title": "iPhone 11 Pro能续航多久 - 自由资讯",
+      "snippet": "iPhone 11 Pro续航效果 理论续航时间 视频播放:最长可达18小时 流媒体视频播放:最长可达11小时 音频播放:最长可达65小时 实测结果 使用1小时31分钟后,iPhone 11 Pro的",
+      "summary": "iPhone 11 Pro续航效果 理论续航时间 视频播放:最长可达18小时 流媒体视频播放:最长可达11小时 音频播放:最长可达65小时 实测结果 使用1小时31分钟后,iPhone 11 Pro的剩余电量是88%。 使用2小时后,iPhone 11 Pro的电量为81%。 使用4小时后,iPhone 11 Pro的电量为38%。 使用5小时后,iPhone 11 Pro的电量只有19%。 使用6小时16分钟后,iPhone 11 Pro电量耗尽。",
+      "date_published": "2023-02-03T11:30:41+08:00",
+      "site_name": "news.558idc.com"
+    },
+    {
+      "index": 2,
+      "url": "https://finance.eastmoney.com/a/202609103869684354.html",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航 _ 东方财富网",
+      "snippet": "今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。\n其中iPhone\n18\nPro单次充电可以续航24小时;iPh",
+      "summary": "今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。\n其中iPhone\n18\nPro单次充电可以续航24小时;iPhone\n18\nPro\nMax单次充电可续航30小时。\n充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。\niPhone\n18系列满电状态下的续航表现如下:\niPhone\n18\nPro视频播放最长可达34小时、流媒体视频播放最长可达31小时。\niPhone\n18\nPro\nMax视频播放最长可达43小时、流媒体视频播放最长可达38小时。\n作为对比,iPhone\n17系列满电状态下的续航表现如下:\niPhone\n17视频播放最长可达30小时、流媒体视频播放最长可达27小时。\niPhone\n17\nPro视频播放最长可达31小时、流媒体视频播放最长可达28小时。\niPhone\n17\nPro\nMax视频播放最长可达37小时、流媒体视频播放最长可达33小时。\n(文章来源:快科技)",
+      "date_published": "2026-09-10T00:00:00+08:00",
+      "site_name": "东方财富网财经频道"
+    },
+    {
+      "index": 3,
+      "url": "https://emwap.eastmoney.com/a/202609103869684354.html",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航 _ 东方财富网",
+      "snippet": "今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。其中iPhone\n18\nPro单次充电可以续航24小时;iPho",
+      "summary": "今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。其中iPhone\n18\nPro单次充电可以续航24小时;iPhone\n18\nPro\nMax单次充电可续航30小时。充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。\niPhone\n18系列满电状态下的续航表现如下:iPhone\n18\nPro视频播放最长可达34小时、流媒体视频播放最长可达31小时。iPhone\n18\nPro\nMax视频播放最长可达43小时、流媒体视频播放最长可达38小时。\n作为对比,iPhone\n17系列满电状态下的续航表现如下:iPhone\n17视频播放最长可达30小时、流媒体视频播放最长可达27小时。iPhone\n17\nPro视频播放最长可达31小时、流媒体视频播放最长可达28小时。iPhone\n17\nPro\nMax视频播放最长可达37小时、流媒体视频播放最长可达33小时。\n(文章来源:快科技)\n文章来源:快科技",
+      "date_published": "2026-09-10T04:31:54+08:00",
+      "site_name": "手机东方财富网"
+    },
+    {
+      "index": 4,
+      "url": "https://m.163.com/dy/article/L6EIUART0511B8LM.html",
+      "title": "苹果官网暗示iPhone 18 Pro系列有线充电功率提高至60W|iphone|充电线|有线充电|电池容量|电源适配器|苹果公司|苹果官网_手机网易网",
+      "snippet": "IT之家\n9\n月\n10\n日消息,苹果\niPhone\n18\nPro\n系列手机今日正式发布,拥有“iPhone\n历史上最长的电池续航”。官网显示,iPhone\n18\nPro\n视频播放最长可达\n34\n小时、",
+      "summary": "IT之家\n9\n月\n10\n日消息,苹果\niPhone\n18\nPro\n系列手机今日正式发布,拥有“iPhone\n历史上最长的电池续航”。官网显示,iPhone\n18\nPro\n视频播放最长可达\n34\n小时、Pro\nMax\n视频播放最长可达\n43\n小时。系列机型支持\nMagSafe\n无线充电,功率最高可达\n15W\n(需\n20W\n及以上电源适配器)。\n打开网易新闻\n查看精彩图片\n苹果官网还称,得益于更快速的有线充电能力,iPhone\n18\nPro\n只需约\n15\n分钟即可充至最多\n50%\n电量。而且现在\niPhone\n18\nPro\nMax\n充电\n5\n分钟即可播放视频最长达\n7\n小时。作为对比,iPhone\n17\nPro\n在苹果之前的快充条件下,预计大约\n20\n分钟内能充到\n50%,最高支持\n40W\n有线充电。因此,iPhone\n18\nPro\n机型比这一数字节省了大约\n5\n分钟。\n打开网易新闻\n查看精彩图片\nIT之家注意到,相关小字注释部分显示,苹果于\n2026\n年\n7\n月使用试生产的\niPhone\n18\nPro\n和\niPhone\n18\nPro\nMax\n机型和软件,搭配\nUSB-C\n充电线和型号为\nA3351\n的\nApple\n40W\n动态电源适配器(最高\n60W)进行了此项测试。此外,有线快速充电需使用支持\n60W\n功率的\nUSB-C\n充电线与支持可调电压供电(AVS)的\nUSB\nPD\n3.1(或更高版本)电源适配器。\n打开网易新闻\n查看精彩图片",
+      "date_published": "2026-09-10T04:43:07+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 5,
+      "url": "https://i.ifeng.com/c/8wIBWKSZIhe",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航_凤凰网",
+      "snippet": "快科技9月10日消息,今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。其中iPhone\n18\nPro单次充电可以",
+      "summary": "快科技9月10日消息,今日,苹果正式发布iPhone\n18系列,根据苹果官网信息,iPhone\n18\nPro\nMax拥有“iPhone历史上最长的电池续航”。其中iPhone\n18\nPro单次充电可以续航24小时;iPhone\n18\nPro\nMax单次充电可续航30小时。充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。iPhone\n18系列满电状态下的续航表现如下:iPhone\n18\nPro视频播放最长可达34小时、流媒体视频播放最长可达31小时。iPhone\n18\nPro\nMax视频播放最长可达43小时、流媒体视频播放最长可达38小时。作为对比,iPhone\n17系列满电状态下的续航表现如下:iPhone\n17视频播放最长可达30小时、流媒体视频播放最长可达27小时。iPhone\n17\nPro视频播放最长可达31小时、流媒体视频播放最长可达28小时。iPhone\n17\nPro\nMax视频播放最长可达37小时、流媒体视频播放最长可达33小时。【本文结束】如需转载请务必注明出处:快科技责任编辑:哈尔",
+      "date_published": "2026-09-10T02:34:19+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7417341427778208265/",
+      "title": "iPhone 14 Pro电池容量曝光,续航表现会如何呢?快来一探究竟 - 今日头条",
+      "snippet": "。 二、续航实测:数字背后的真实力 1. 视频播放:最长可达23小时 根据官方数据,iPhone 14 Pro在连续视频播放测试中展现出了卓越的续航能力,最长可达23小时。这一数字不仅超越了前代机型,",
+      "summary": "。 二、续航实测:数字背后的真实力 1. 视频播放:最长可达23小时 根据官方数据,iPhone 14 Pro在连续视频播放测试中展现出了卓越的续航能力,最长可达23小时。这一数字不仅超越了前代机型,也足以满足用户全天候的娱乐需求。无论是追剧还是观影,iPhone 14 Pro都能轻松应对,无需频繁充电。 2. 流媒体视频与音频播放:均衡表现,满足多元需求 除了本地视频播放,iPhone 14",
+      "date_published": "2024-09-22T13:58:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://www.sohu.com/a/807629520_121924584",
+      "title": "iPhone 16 Pro Max 续航突破:视频播放长达 33 小时,不容错过的手机革命_用户_苹果",
+      "snippet": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 P",
+      "summary": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 Pro Max搭载了更加高效的A17仿生芯片,以及更大容量的4676mAh电池。不仅如此,与前一代iPhone 15 Pro Max相比,电池容量增加了254mAh。",
+      "date_published": "2024-09-10T03:35:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/1/000/539.htm",
+      "title": "苹果官网暗示 iPhone 18 Pro 系列提高至 60W 有线充电功率,最快 15 分钟补能 50% - IT之家",
+      "snippet": "IT之家\n9\n月\n10\n日消息,苹果\niPhone\n18\nPro\n系列手机今日正式发布,拥有“iPhone\n历史上最长的电池续航”。官网显示,iPhone\n18\nPro\n视频播放最长可达\n34\n小时、",
+      "summary": "IT之家\n9\n月\n10\n日消息,苹果\niPhone\n18\nPro\n系列手机今日正式发布,拥有“iPhone\n历史上最长的电池续航”。官网显示,iPhone\n18\nPro\n视频播放最长可达\n34\n小时、Pro\nMax\n视频播放最长可达\n43\n小时。系列机型支持\nMagSafe\n无线充电,功率最高可达\n15W\n(需\n20W\n及以上电源适配器)。苹果官网还称,得益于更快速的有线充电能力,iPhone\n18\nPro\n只需约\n15\n分钟即可充至最多\n50%\n电量。而且现在\niPhone\n18\nPro\nMax\n充电\n5\n分钟即可播放视频最长达\n7\n小时。作为对比,iPhone\n17\nPro\n在苹果之前的快充条件下,预计大约\n20\n分钟内能充到\n50%,最高支持\n40W\n有线充电。因此,iPhone\n18\nPro\n机型比这一数字节省了大约\n5\n分钟。IT之家注意到,相关小字注释部分显示,苹果于\n2026\n年\n7\n月使用试生产的\niPhone\n18\nPro\n和\niPhone\n18\nPro\nMax\n机型和软件,搭配\nUSB-C\n充电线和型号为\nA3351\n的\nApple\n40W\n动态电源适配器(最高\n60W)进行了此项测试。此外,有线快速充电需使用支持\n60W\n功率的\nUSB-C\n充电线与支持可调电压供电(AVS)的\nUSB\nPD\n3.1(或更高版本)电源适配器。2026\n苹果秋季新品发布会专题",
+      "date_published": "2026-09-10T04:24:28+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.topnews.cn/news/145EDEE349B94572",
+      "title": "苹果:iPhone 18 Pro与iPhone 18 Pro Max电池续航大幅提升-顶端新闻",
+      "snippet": "来源:新浪科技\n新浪科技讯\n9月9日晚间消息,在2026苹果秋季发布会上,苹果表示,iPhone\n18\nPro与iPhone\n18\nPro\nMax电池续航大幅提升,是“历年来最好电池续航提升”。\n其中",
+      "summary": "来源:新浪科技\n新浪科技讯\n9月9日晚间消息,在2026苹果秋季发布会上,苹果表示,iPhone\n18\nPro与iPhone\n18\nPro\nMax电池续航大幅提升,是“历年来最好电池续航提升”。\n其中,iPhone\n18\nPro单次充电可以续航24小时;iPhone\n18\nPro\nMax单次充电可续航30小时。",
+      "date_published": "2026-09-10T01:33:00+08:00",
+      "site_name": "www.topnews.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-10/doc-incnsiqi7824202.shtml",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时",
+      "snippet": "苹果 官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhon",
+      "summary": "苹果 官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 打开App看更多精彩内容",
+      "date_published": "2024-09-11T01:00:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/top/ask/4031_4069.shtml",
+      "title": "iphone14pro电池续航怎么样 苹果耐摔吗?",
+      "snippet": "iPhone14 播放视频最长可达29小时 播放视频最长可达29小时 iPhone 14: 3279 毫安,iPhone 14 Plus: 4325 毫安,iPhone 14 Pro: 3200 毫安",
+      "summary": "iPhone14 播放视频最长可达29小时 播放视频最长可达29小时 iPhone 14: 3279 毫安,iPhone 14 Plus: 4325 毫安,iPhone 14 Pro: 3200 毫安,iPhone 14 Pro Max: 4323 毫安。根据官方数据公布的连续播放视频时长数据显示,其中iPhone14 为20 小时、iPhone 14 Plus为26 小时、iPhone 14 Pro为23 小时、iPhone 14 Pro Max为29 小时(比上一代多 1 小时)。",
+      "date_published": "2025-01-10T16:49:40+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 12,
+      "url": "https://news.zol.com.cn/898/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone 16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。与此相比,iPhon",
+      "summary": "据苹果官方网站的参数信息,iPhone 16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。",
+      "date_published": "2024-09-10T17:00:40+08:00",
+      "site_name": "新闻中心"
+    },
+    {
+      "index": 13,
+      "url": "https://www.dlinews.com/xinwen/l9r51wv20.html",
+      "title": "iphone14pro电池续航 - 科技在线",
+      "snippet": "iPhone14pro电池续航  iPhone 14 Pro的电池续航表现优秀,官方给出的续航时长分别为: 在线或离线听歌可达75小时,在线看视频最长可达20小时,离线看视频最长可达23小时 。实际使",
+      "summary": "iPhone14pro电池续航  iPhone 14 Pro的电池续航表现优秀,官方给出的续航时长分别为: 在线或离线听歌可达75小时,在线看视频最长可达20小时,离线看视频最长可达23小时 。实际使用时长可能会因网络、屏幕亮度、后台应用、屏幕刷新率等因素而略有差异。满电情况下,非重度使用可以满足一天一充,连续玩游戏则电量下降较快。 iPhone 14 Pro内置一块3200mAh锂离子充电电池,支持20W快速充电功率。低电量模式下,使用原装充电器,可以在30分钟左右将手机电量充至50%。此外,iPhone 14 Pro支持Qi无线充电,也支持MagSafe无线充电协议,MagSafe较Qi无线充电略快一些。",
+      "date_published": "2024-10-17T20:00:59+08:00",
+      "site_name": "www.dlinews.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.chinaz.com/2024/0910/1641390.shtml",
+      "title": "续航逆天了,iPhone 16 Pro Max 视频播放时长可达 33 小时",
+      "snippet": "以其出色的续航能力傲视群雄。充满电后,它可在视频播放模式下持续33小时,流媒体视频播放模式下持续29小时,音频播放模式下持续105小时。 iPhone 16 Pro 的续航能力也十分出色。充满电后,它",
+      "summary": "以其出色的续航能力傲视群雄。充满电后,它可在视频播放模式下持续33小时,流媒体视频播放模式下持续29小时,音频播放模式下持续105小时。 iPhone 16 Pro 的续航能力也十分出色。充满电后,它可在视频播放模式下持续27小时,流媒体视频播放模式下持续22小时,音频播放模式下持续85小时。而上一代iPhone 15 ProMax的续航数据分别为29小时(视频播放)、25小时(流媒体视频播放)和95小时(音频播放)。 据了解,iPhone 16系列的电池容量较上一代有所提升。其中,一款型号的电池容量为3577mAh,提升约9.25%;另一款型号的电池容量为4676mAh,提升约5.74%。 值得注意的是,以上数据来自官方参数,基于正常使用情况所得,实际使用情况可能有所不同。 在苹果秋季新品发布会上,苹果并未透露iPhone 16系列的具体电池容量值和提升比例,仅强调了电池容量的增加。",
+      "date_published": "2024-09-10T06:52:20+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 15,
+      "url": "https://news.zol.com.cn/898/8986975_all.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时(全文)_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhon",
+      "summary": "据苹果官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 02 苹果iPhone 16 Pro Max详细参数",
+      "date_published": "2024-09-10T17:00:40+08:00",
+      "site_name": "新闻中心"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/JBMP9RQN0511BLFD.html?spss=dy_author",
+      "title": "iPhone 16 Pro Max电池续航长达33小时 创产品史之最相机max电池容量appleiphone_网易订阅",
+      "snippet": "据苹果公司称,iPhone 16 Pro Max 的电池续航时间是迄今为止 iPhone 中最长的,在视频播放过程中共可续航 33 小时。这比 iPhone 15 Pro Max 增加了 4 个小时,",
+      "summary": "据苹果公司称,iPhone 16 Pro Max 的电池续航时间是迄今为止 iPhone 中最长的,在视频播放过程中共可续航 33 小时。这比 iPhone 15 Pro Max 增加了 4 个小时,后者在视频播放期间的电池使用时间为 29 小时,明显增加了14%。另一方面,iPhone 16 Pro 的续航时间从 iPhone 15 Pro 的23 小时增加到 27 小时,增幅更多达 17%。苹果公司称,这一增长得益于更大的优化电池、全新的内部设计和 iOS 18 中先进的电源管理。iPhone 16 Pro 和iPhone 16 Pro Max 还提供全新的相机控制按钮、A18 Pro 芯片和全新的 4800 万像素超广角摄像头。它们将于本周五接受预订,并于 9 月20 日上市。",
+      "date_published": "2024-09-10T03:42:04+08:00",
+      "site_name": "网易"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "http://news.558idc.com/459696.html",
+      "title": "iPhone 11 Pro能续航多久 - 自由资讯",
+      "snippet": "iPhone 11 Pro续航效果 理论续航时间 视频播放:最长可达18小时 流媒体视频播放:最长可达11小时 音频播放:最长可达65小时 实测结果 使用1小时31分钟后,iPhone 11 Pro的剩余电量是88%。 使用2小时后,iPhone 11 Pro的电量为81%。 使用4小时后,iPhone 11 Pro的电量为38%。 使用5小时后,iPhone 11 Pro的电量只有19%。 使用6小时16分钟后,iPhone 11 Pro电量耗尽。",
+      "summary": null,
+      "date": "2023-02-03",
+      "site": "558idc.com"
+    },
+    {
+      "index": 2,
+      "url": "https://finance.eastmoney.com/a/202609103869684354.html",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航 _ 东方财富网",
+      "snippet": "今日,苹果正式发布iPhone 18系列,根据苹果官网信息,iPhone 18 Pro Max拥有“iPhone历史上最长的电池续航”。 其中iPhone 18 Pro单次充电可以续航24小时;iPhone 18 Pro Max单次充电可续航30小时。 充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。 iPhone 18系列满电状态下的续航表现如下: iPhone 18 Pro视频播放最长可达34小时、流媒体视频播放最长可达31小时。 iPhone 18 Pro Max视频播放最长可达43小时、流媒体视频播放最长可达38小时。 作为对比,iPhone 17系列满电状态下的续航表现如下: iPhone 17视频播放最长可达30小时、流媒体视频播放最长可达27小时。 iPhone 17 Pro视频播放最长可达31小时、流媒体视频播放最长可达28小时。 iPhone 17 Pro Max视频播放最长可达37小时、流媒体视频播放最长可达33小时。 (文章来源:快科技)",
+      "summary": null,
+      "date": "2026-09-10",
+      "site": "eastmoney.com"
+    },
+    {
+      "index": 3,
+      "url": "https://emwap.eastmoney.com/a/202609103869684354.html",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航 _ 东方财富网",
+      "snippet": "今日,苹果正式发布iPhone 18系列,根据苹果官网信息,iPhone 18 Pro Max拥有“iPhone历史上最长的电池续航”。其中iPhone 18 Pro单次充电可以续航24小时;iPhone 18 Pro Max单次充电可续航30小时。充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。 iPhone 18系列满电状态下的续航表现如下:iPhone 18 Pro视频播放最长可达34小时、流媒体视频播放最长可达31小时。iPhone 18 Pro Max视频播放最长可达43小时、流媒体视频播放最长可达38小时。 作为对比,iPhone 17系列满电状态下的续航表现如下:iPhone 17视频播放最长可达30小时、流媒体视频播放最长可达27小时。iPhone 17 Pro视频播放最长可达31小时、流媒体视频播放最长可达28小时。iPhone 17 Pro Max视频播放最长可达37小时、流媒体视频播放最长可达33小时。 (文章来源:快科技) 文章来源:快科技",
+      "summary": null,
+      "date": "2026-09-10",
+      "site": "eastmoney.com"
+    },
+    {
+      "index": 4,
+      "url": "https://m.163.com/dy/article/L6EIUART0511B8LM.html",
+      "title": "苹果官网暗示iPhone 18 Pro系列有线充电功率提高至60W|iphone|充电线|有线充电|电池容量|电源适配器|苹果公司|苹果官网_手机网易网",
+      "snippet": "IT之家 9 月 10 日消息,苹果 iPhone 18 Pro 系列手机今日正式发布,拥有“iPhone 历史上最长的电池续航”。官网显示,iPhone 18 Pro 视频播放最长可达 34 小时、Pro Max 视频播放最长可达 43 小时。系列机型支持 MagSafe 无线充电,功率最高可达 15W (需 20W 及以上电源适配器)。 打开网易新闻 查看精彩图片 苹果官网还称,得益于更快速的有线充电能力,iPhone 18 Pro 只需约 15 分钟即可充至最多 50% 电量。而且现在 iPhone 18 Pro Max 充电 5 分钟即可播放视频最长达 7 小时。作为对比,iPhone 17 Pro 在苹果之前的快充条件下,预计大约 20 分钟内能充到 50%,最高支持 40W 有线充电。因此,iPhone 18 Pro 机型比这一数字节省了大约 5 分钟。 打开网易新闻 查看精彩图片 IT之家注意到,相关小字注释部分显示,苹果于 2026 年 7 月使用试生产的 iPhone 18 Pro 和 iPhone 18 Pro Max 机型和软件,搭配 USB-C 充电线和型号为 A3351 的 Apple 40W 动态电源适配器(最高 60W)进行了此项测试。此外,有线快速充电需使用支持 60W 功率的 USB-C 充电线与支持可调电压供电(AVS)的 USB PD 3.1(",
+      "summary": null,
+      "date": "2026-09-10",
+      "site": "163.com"
+    },
+    {
+      "index": 5,
+      "url": "https://i.ifeng.com/c/8wIBWKSZIhe",
+      "title": "iPhone 18系列与17系列电池对比:iPhone 18 Pro Max史上最强续航_凤凰网",
+      "snippet": "快科技9月10日消息,今日,苹果正式发布iPhone 18系列,根据苹果官网信息,iPhone 18 Pro Max拥有“iPhone历史上最长的电池续航”。其中iPhone 18 Pro单次充电可以续航24小时;iPhone 18 Pro Max单次充电可续航30小时。充电速度方面也得到了提升,充电15分钟即可将电量充至50%,同时可实现6小时的视频观看时长。iPhone 18系列满电状态下的续航表现如下:iPhone 18 Pro视频播放最长可达34小时、流媒体视频播放最长可达31小时。iPhone 18 Pro Max视频播放最长可达43小时、流媒体视频播放最长可达38小时。作为对比,iPhone 17系列满电状态下的续航表现如下:iPhone 17视频播放最长可达30小时、流媒体视频播放最长可达27小时。iPhone 17 Pro视频播放最长可达31小时、流媒体视频播放最长可达28小时。iPhone 17 Pro Max视频播放最长可达37小时、流媒体视频播放最长可达33小时。【本文结束】如需转载请务必注明出处:快科技责任编辑:哈尔",
+      "summary": null,
+      "date": "2026-09-10",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7417341427778208265/",
+      "title": "iPhone 14 Pro电池容量曝光,续航表现会如何呢?快来一探究竟 - 今日头条",
+      "snippet": "。 二、续航实测:数字背后的真实力 1. 视频播放:最长可达23小时 根据官方数据,iPhone 14 Pro在连续视频播放测试中展现出了卓越的续航能力,最长可达23小时。这一数字不仅超越了前代机型,也足以满足用户全天候的娱乐需求。无论是追剧还是观影,iPhone 14 Pro都能轻松应对,无需频繁充电。 2. 流媒体视频与音频播放:均衡表现,满足多元需求 除了本地视频播放,iPhone 14",
+      "summary": null,
+      "date": "2024-09-22",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.sohu.com/a/807629520_121924584",
+      "title": "iPhone 16 Pro Max 续航突破:视频播放长达 33 小时,不容错过的手机革命_用户_苹果",
+      "snippet": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 Pro Max搭载了更加高效的A17仿生芯片,以及更大容量的4676mAh电池。不仅如此,与前一代iPhone 15 Pro Max相比,电池容量增加了254mAh。",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "sohu.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/1/000/539.htm",
+      "title": "苹果官网暗示 iPhone 18 Pro 系列提高至 60W 有线充电功率,最快 15 分钟补能 50% - IT之家",
+      "snippet": "IT之家 9 月 10 日消息,苹果 iPhone 18 Pro 系列手机今日正式发布,拥有“iPhone 历史上最长的电池续航”。官网显示,iPhone 18 Pro 视频播放最长可达 34 小时、Pro Max 视频播放最长可达 43 小时。系列机型支持 MagSafe 无线充电,功率最高可达 15W (需 20W 及以上电源适配器)。苹果官网还称,得益于更快速的有线充电能力,iPhone 18 Pro 只需约 15 分钟即可充至最多 50% 电量。而且现在 iPhone 18 Pro Max 充电 5 分钟即可播放视频最长达 7 小时。作为对比,iPhone 17 Pro 在苹果之前的快充条件下,预计大约 20 分钟内能充到 50%,最高支持 40W 有线充电。因此,iPhone 18 Pro 机型比这一数字节省了大约 5 分钟。IT之家注意到,相关小字注释部分显示,苹果于 2026 年 7 月使用试生产的 iPhone 18 Pro 和 iPhone 18 Pro Max 机型和软件,搭配 USB-C 充电线和型号为 A3351 的 Apple 40W 动态电源适配器(最高 60W)进行了此项测试。此外,有线快速充电需使用支持 60W 功率的 USB-C 充电线与支持可调电压供电(AVS)的 USB PD 3.1(或更高版本)电源适配器。2026 苹果秋季新品发布会专题",
+      "summary": null,
+      "date": "2026-09-10",
+      "site": "ithome.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.topnews.cn/news/145EDEE349B94572",
+      "title": "苹果:iPhone 18 Pro与iPhone 18 Pro Max电池续航大幅提升-顶端新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-10/doc-incnsiqi7824202.shtml",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/top/ask/4031_4069.shtml",
+      "title": "iphone14pro电池续航怎么样 苹果耐摔吗?",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://news.zol.com.cn/898/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.dlinews.com/xinwen/l9r51wv20.html",
+      "title": "iphone14pro电池续航 - 科技在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.chinaz.com/2024/0910/1641390.shtml",
+      "title": "续航逆天了,iPhone 16 Pro Max 视频播放时长可达 33 小时",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://news.zol.com.cn/898/8986975_all.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时(全文)_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.163.com/dy/article/JBMP9RQN0511BLFD.html?spss=dy_author",
+      "title": "iPhone 16 Pro Max电池续航长达33小时 创产品史之最相机max电池容量appleiphone_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "e281e5019cf9af5e9d804d63f274f10fe08a64140c8080d4ee641b3cc9a61a86",
+    "candidates": "d685346a21b58dcec15dff077dafa1a56559d7d362b4f610ae585ddea821d838",
+    "file": "7ab0fb2695fbb7e27639a9eb19e20bc6d4b6d8412760a393d53454a4ba6169cb"
+  }
+}

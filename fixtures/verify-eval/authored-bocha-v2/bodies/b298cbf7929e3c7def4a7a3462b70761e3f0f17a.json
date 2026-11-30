@@ -1,0 +1,13 @@
+{
+  "url": "https://news.youth.cn/jsxw/202611/t20261116_16969196.htm",
+  "final_url": "https://news.youth.cn/jsxw/202611/t20261116_16969196.htm",
+  "url_sha1": "b298cbf7929e3c7def4a7a3462b70761e3f0f17a",
+  "captured_at": "2026-11-30T01:32:41Z",
+  "http_status": 200,
+  "ok": false,
+  "reason": "garbled_encoding",
+  "published_at": "2026-11-16",
+  "bytes": 23203,
+  "paragraphs": [],
+  "sha256": null
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "family_id": "FAM-H1-IND-PROFIT",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "HNDU24XA"
+      ],
+      "source": "batch-f2c-source-first",
+      "note": "2026年1—9月规模以上工业企业财务分项；两组独立来源支撑 auto_open_target"
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

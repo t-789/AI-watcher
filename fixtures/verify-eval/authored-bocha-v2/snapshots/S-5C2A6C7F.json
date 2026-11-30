@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-5C2A6C7F",
+  "query_id": "b6-dev/Q-38",
+  "provider": "bocha",
+  "query": "MacBook Air M4 视频流18小时 无线上网15小时 续航",
+  "clean_query": "MacBook Air M4 视频流18小时 无线上网15小时 续航",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:11Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.toutiao.com/article/6893609586524160515/",
+      "title": "苹果M1芯片为MacBook Air/Pro带来巨大电池续航提升 - 今日头条",
+      "snippet": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "summary": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "date_published": "2020-11-11T13:25:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.yesky.com/product/product/1078/1078109/param.shtml",
+      "title": "苹果MacBookAir13.3(MVFH2CH/A)参数-配置-性能规格-参数对比-天极网",
+      "snippet": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "summary": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "date_published": "2025-09-06T14:37:54+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/822262508_121798711",
+      "title": "苹果MacBook Pro M4系列发布:续航与性能双重飞跃_用户_工作_技术",
+      "snippet": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用",
+      "summary": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用时间,流媒体视频播放则可支持长达24小时。值得一提的是,M4 Max机型在续航表现上也表现优异,无线上网时间达到14小时,流媒体视频播放时间则稳定在21小时。这一续航表现将大大降低用户在外出工作或学习时的频繁充电需求,提升整体使用体验。",
+      "date_published": "2024-10-31T09:40:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/870043916_121924584",
+      "title": "最新M4 MacBook Air评测:19小时续航与4倍性能突破你绝对不知道的秘密_用户_前代_方面",
+      "snippet": "2025-03-12 16:38 在如今的数码科技大潮中,苹果的M4 MacBook Air无疑是市场上最热的产品之一。作为苹果于2025年推出的最新轻薄本,它不仅延续了Air系列的经典设计,还在",
+      "summary": "2025-03-12 16:38 在如今的数码科技大潮中,苹果的M4 MacBook Air无疑是市场上最热的产品之一。作为苹果于2025年推出的最新轻薄本,它不仅延续了Air系列的经典设计,还在性能方面实现了突破,吸引了无数消费者的关注。如今,越来越多需要便携且高效设备的用户在家庭办公、学习甚至娱乐上,逐渐把目光聚焦在这款高性价比的笔记本上。 最新的M4 MacBook Air外观上和前代产品相似,依旧采用优雅的铝合金机身,重量仅为1.24kg,手感轻薄,易于携带。配备了一块13.6英寸的Liquid Retina显示屏,支持高达600尼特的峰值亮度,意味着你在阳光下也能够清晰地看到屏幕。同时,颜色的表现也非常出色,覆盖了P3广色域,色彩准确度达到ΔE<1.5,可以满足设计和创意工作的需求。 说到核心配置,我们不得不提到M4芯片。这款芯片采用了先进的第二代3nm工艺,拥有高达280亿的晶体管,显著提高了计算性能和能效比。相较于前代M2芯片,M4的CPU拥有4个性能核心和6个能效核心,而GPU则升级为10核架构,支持光线追踪。通过Geekbench Metal测试,我们得知它的GPU得分达到了54,846分,与同代的MacBook Pro差异微乎其微。对于视频渲染与AI运算速度,M4均提供了显著的提升,达到四倍与三倍的飞跃似乎是轻而易举。 续航方面,M4 MacBook Air诚然是个强者。在性能提升的同时,其功耗却降低至前代的一半。根据实测,连续视频播放最长可达19小时,日常办公使用超过15小时,这对于需要频繁使用电脑的职业人士来说,几乎可以实现一整天无忧无虑的续航。 当然,新设备最重要的还是实际使用体验。在实际测试中,有用户反馈在同时开启多个Chrome标签页情况下,网页多开量达到了35个,机身温度仍低于前代9°C,而且响应延迟减少了40%。对于正在使用Lightr",
+      "date_published": "2025-03-12T16:38:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 5,
+      "url": "https://www.3dmgame.com/news/201604/3560348_2.html",
+      "title": "12寸全新MacBook测试:性能、续航方面大幅提升!_3DM单机",
+      "snippet": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续",
+      "summary": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续航时间,大约比去年款多了1个小时。但是,MacBook Air依然是续航的王者,无可置疑。 CNCT的测试则显示,全新2016款MacBook 的视频播放续航时间可以达到633分钟,与苹果声称的“最长可达11小时的iTunes影片播放”基本吻合,说明苹果平时对续航数字的宣传相对保守,没有盲目夸大。而上面提到性能十分强大的微软Surface Pro 4,视频播放时间仅为298分钟,这就与微软官方宣传的数字有明显不同了。",
+      "date_published": "2016-04-23T16:19:08+08:00",
+      "site_name": "3DM游戏网"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com/hk/en/macbook-air/",
+      "title": "MacBook Air 13-inch and MacBook Air 15-inch - Apple (HK)",
+      "snippet": "Multitasker.\nMultifaster.\nMacBook\nAir\nwith\nM4\nbrings\neven\nmore\nspeed\nand\nfluidity\nto\neverything\nyou\n",
+      "summary": "Multitasker.\nMultifaster.\nMacBook\nAir\nwith\nM4\nbrings\neven\nmore\nspeed\nand\nfluidity\nto\neverything\nyou\ndo,\nlike\nworking\nbetween\nloads\nof\napps\nand\ntabs,\nediting\nvideos,\nor\nplaying\ngames\nlike\nWuthering\nWaves.\nAll\nwith\na\nsilent,\nfanless\ndesign.\nNeural\nEngine.\nBlazing\nfast\nfor\nAI.\nThanks\nto\nthe\nfaster\nNeural\nEngine\nin\nthe\nM4\nchip,\nMacBook\nAir\nhas\neven\nmore\npowerful\nAI\ncapabilities\nto\nenhance\neverything\nyou\ndo.\nFrom\nautomatic\ncamera\nframe\ncentering\nto\nAI\nimage\nupscaling\nto\nrunning\nthe\nlatest\nlarge\nlanguage\nmodels,\nyou’ll\nbe\nmore\nproductive\nand\ncreative\nthan\never.\nLive\na\nfull\nbattery\nlife.\nMacBook\nAir\nhas\nup\nto\n18\nhours\nof\nbattery\nlife.\nAnd\nit\nsupports\nfast\ncharge,\ngetting\nup\nto\n50\npercent\nin\naround\n30\nminutes.\nSo\nyou\ncan\npower\nthrough\nanything\nyou’re\nworking\non\nwithout\nworrying\nabout\nyour\nbattery",
+      "date_published": "2025-12-23T11:26:22+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 7,
+      "url": "http://ultrabook.yesky.com/166/35048166.shtml",
+      "title": "MacBook Air续航超群 视频播放达14小时",
+      "snippet": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。   新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的",
+      "summary": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。   新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的硬盘以及容量更大的电池,而这诸多改进的结果就是续航能力有了进一步的提高。发布会当时,官方宣称,11英寸MacBook Air的续航时间达到了9小时,而13英寸MacBook Air则达到了更为惊人的12小时。 MacBook Air续航超群 视频播放达14小时   新MacBook Air官方所宣称的续航时间非常惊人,能够达到12小时续航,几乎可以全天不用充电。而在一些国外媒体对其进行实际测试时,它的续航时间还要更长,续航表现非常出色。   新款MacBook Air的屏幕分辨率为1440×900,比13英寸笔记本采用的1366×768主流分辨率要稍高一些,但是距离更高端的1600×900以及 1920×1080还有些差距。当然,为了保证足够长的续航时间,屏幕分辨率必然需要做出一定的妥协。   续航测试中,无论是11英寸还是13英寸MacBook Air的表现都非常出众。老款13英寸MacBook Air的视频循环播放时间为7小时27分钟,表现已经非常出色了,而新款的播放时间更是达到了令人瞠目结舌的14小时25分钟,几乎是原来的一倍,而且也 要长于苹果所说的12个小时。虽然不同的测试标准会影响测试结果,不过可以肯定的是新款MacBook Air的续航时间无疑有较大幅度的提高。",
+      "date_published": "2013-06-18T09:41:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7480824858092372532/",
+      "title": "M4 MacBook Air测评:19小时续航4倍性能提升,轻薄本屠榜新王诞生 - 今日头条",
+      "snippet": "2025-03-12 16:38 · 小8说科技 苹果在2025年推出的M4 MacBook Air,凭借全新芯片和多项硬件升级,重新定义了轻薄本的性能天花板。 作为首款搭载M4芯片的Ai",
+      "summary": "2025-03-12 16:38 · 小8说科技 苹果在2025年推出的M4 MacBook Air,凭借全新芯片和多项硬件升级,重新定义了轻薄本的性能天花板。 作为首款搭载M4芯片的Air系列产品,它在继承经典设计的同时,带来了诸多惊喜,但也存在值得关注的局限性。 本文将基于最新评测数据,全面解析这款产品的创新与不足。 一、五大惊喜:轻薄本的性能革命 1. M4芯片:能效比再创新高 采用第二代3nm制程的M4芯片集成280亿晶体管,CPU由4性能核+6能效核组成,GPU升级至10核架构并支持光线追踪。 Geekbench Metal测试显示其GPU得分达54,846分,与同代MacBook Pro的差距不足5%。实际应用中,视频渲染效率较M2提升4倍,AI运算速度提升3倍,甚至能流畅运行《生化危机8》等3A游戏。 2. 内存与存储跨越式升级 基础配置首次标配16GB统一内存,最高可选32GB,配合120GB/s带宽,多任务处理能力显著提升。存储选项扩展至2TB SSD,且读写速度较前代提升50%,大型文件传输效率倍增。 3. 显示技术革新 新增纳米纹理显示屏选项,反射率降低至1.2%,强光环境下可视性提升60%。13.6/15.3英寸Liquid Retina屏覆盖P3广色域,HDR峰值亮度达600尼特,色彩准确度ΔE<1.5。 4. 生产力工具强化 支持双外接显示器(内置屏幕+双4K输出),突破Air系列多年单屏限制。1200万像素Center Stage摄像头新增桌面视角模式,视频会议时可同时捕捉人脸与工作台面。 5. 续航与能效平衡 在性能提升50%的前提下,功耗降低至M2的一半。实际测试显示连续视频播放达19小时,无线办公场景续航突破15小时,成为目前续航最强的13英寸轻薄本。 二、四大局限:优雅设计下的妥协 1. 被动散热的性能天花板 无风扇设计导致",
+      "date_published": "2025-03-12T16:38:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 9,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "snippet": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τ",
+      "summary": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τι\nκάνεις,\nόπως\nόταν\nεργάζεσαι\nσε\nπολλαπλά\napps\nκαι\nκαρτέλες,\nεπεξεργάζεσαι\nβίντεο\nή\nπαίζεις\nπαιχνίδια\nόπως\nτο\nSid\nMeier’s\nCivilization®\nVII.\nΚαι\nόλα\nαυτά\nσε\nμια\nαθόρυβη\nσχεδίαση\nχωρίς\nανεμιστήρες.\nNeural\nEngine.\nΑδιανόητα\nγρήγορο\nγια\nAI.\nΧάρη\nστο\nταχύτερο\nNeural\nEngine\nτου\nM4\nchip,\nτο\nMacBook\nAir\nέχει\nακόμα\nπιο\nισχυρές\nδυνατότητες\nAI\nγια\nνα\nβελτιώνει\nό,τι\nκάνεις.\nΑπό\nτο\nαυτόματο\nκεντράρισμα\nστο\nκάδρο\nτης\nκάμερας\nμέχρι\nτην\nαναβάθμιση\nεικόνων\nμέσω\nAI\nκαι\nτην\nεκτέλεση\nτων\nτελευταίων\nμεγάλων\nγλωσσικών\nμοντέλων,\nθα\nείσαι\nπιο\nπαραγωγικός\nκαι\nδημιουργικός\nαπό\nποτέ.\nΗ\nζωή\nμε\nγεμάτη\nμπαταρία.\nΤο\nMacBook\nAir\nδιαθέτει\nέως\nκαι\n18\nώρες\nδιάρκεια\nλειτουργίας\nμπαταρίας.\nΚαι\nυποστηρίζει\nταχεία\nφόρτιση,\nφτάν",
+      "date_published": "2025-12-23T11:10:30+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com.cn/macbook-air/?eqid=9665ae60000cdfc600000003648a6554",
+      "title": "MacBook Air",
+      "snippet": "身轻身手快\nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都带劲;现在",
+      "summary": "身轻身手快\nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都带劲;现在还有天蓝 色新外观 惊艳亮相。有了轻巧便携的 MacBook Air,处处都能带着走,事事都是 随手的事。\n设计\n行动力叠满\nMacBook Air 一身轻盈,厚度不到 1.2 厘米。 放进背包,说走就走,和你的随性生活超契合。此外,M4 的 MacBook Air 所用再生材料占比超过 50%,机身也是由坚固耐用的再生铝金属 打造。\n13  英寸 显示屏\n15  英寸 显示屏\n两款尺寸,同款好带。\n要说轻巧便携,13 英寸 MacBook Air 绝对是笔电中的佼佼者;而 15 英寸机型的屏幕尺寸更大,同时做几件事也绰绰 有余 2 。\n一抹新色天上来。\n天蓝色新亮相,四款靓丽配色,款款让你心动。而且每款 MacBook Air 均配有同色系的 MagSafe 磁吸充电线。\n颜色选取器\n天蓝色 银色 星光色 午夜色\n13 英寸 MacBook Air\n13 英寸 MacBook Air\n13 英寸 MacBook Air\nMacBook Air 超轻巧巨纤薄, 塞进背包再合适不过。\n电池续航最长达 18  小时 1 ,随时随地 好办事。\nMacBook Air 的显示屏也超赞, 追剧、观影、打游戏都超带感。\n© Vladimir Filippov / BBC Studios\n性能与电池续航\nM4 芯片,\n嗖嗖快。\n速度最高达  23  倍 相比 \nMacBook Air 的 \nIntel 顶配机型 3\n速度最高达  2  倍 相比 \nMacBook Air 的 \nM1 机型 4\n最长达  18  小时 电池续航 1\n多面手,还事事快一手。 配备 M4 芯片的 MacBook A",
+      "date_published": "2025-03-23T14:31:46+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/top/ask/6674.shtml",
+      "title": "MacBook Air 15.5续航时间怎么样?_MacBook Air 15.5最新消息汇总",
+      "snippet": "至少20小时上网时间 至少20小时上网时间 MacBook Air 15.5的续航时间至少可以达到20小时的无线上网,如果是播放本地视频的话,预计时间可以达到24小时,同时该Macbook Air还将",
+      "summary": "至少20小时上网时间 至少20小时上网时间 MacBook Air 15.5的续航时间至少可以达到20小时的无线上网,如果是播放本地视频的话,预计时间可以达到24小时,同时该Macbook Air还将配备30W或35W的适配器,也支持功率更高的67W USB-C 电源适配器。有MacBook Air 15.5采用了更大的屏幕和机身,其内置的电池也更大,提供了更长的续航表现。 本周热销",
+      "date_published": "2023-02-27T10:03:11+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 12,
+      "url": "https://m.i4.cn/article/25763.html",
+      "title": "全新 MacBook Air 续航惊人,远超 MacBook Pro 与 MacBook 系列_苹果新闻_爱思助手",
+      "snippet": "苹果全新\nMacBook\nAir\n配备了视网膜显示屏以及第八代英特尔处理器,同时这款\nMacBook\nAir\n也成为苹果笔记本产品线中,续航最出色的,毫无悬念的击败了\nMacBook\nPro\n和\nMa",
+      "summary": "苹果全新\nMacBook\nAir\n配备了视网膜显示屏以及第八代英特尔处理器,同时这款\nMacBook\nAir\n也成为苹果笔记本产品线中,续航最出色的,毫无悬念的击败了\nMacBook\nPro\n和\nMacBook。全新\nMacBook\nAir\n采用了\n50.3\n瓦时锂聚合物电池,最长可达\n12\n小时的无线网络浏览,最长可达\n13\n小时的\niTunes\n影片播放,最长可达\n30\n天的待机时间。作为对比,MacBook\nPro\n续航最长可达\n10\n小时的无线网络浏览,最长可达\n10\n小时的\niTunes\n影片播放;MacBook续航\n最长可达\n10\n小时的无线网络浏览,最长可达\n12\n小时的\niTunes\n影片播放。对于续航,苹果的测试方法是:「Apple\n于\n2018\n年\n10\n月使用试生产的配备\n1.6GHz\n双核\nIntel\nCore\ni5\n处理器、8GB\nRAM\n和\n256GB\n固态硬盘的\nMacBook\nAir\n系统进行了此项测试。Apple\n于\n2017\n年\n5\n月使用试生产的配备\n1.8GHz\n双核\nIntel\nCore\ni5\n处理器、8GB\nRAM\n和\n256GB\n固态硬盘的\n13\n英寸\nMacBook\nAir\n系统进行了此项测试。测试无线上网操作时的电池使用时间,是通过无线浏览\n25\n个受欢迎的网站得出的,测试时显示屏调至最大亮度的\n75%,或从最小亮度开始点击\n12\n次。测试\niTunes\n影片播放时的电池使用时间,是通过播放\n1080p\n高清视频得出的,测试时显示屏调至最大亮度的\n75%,或从最小亮度开始点击\n12\n次。测试待机时的电池使用时间,是通过让系统连接至无线网络并登录\niCloud\n账户,进入待机模式的同时保持打开\nSafari\n浏览器和邮件应用软件,以及将所有系统设置设定为默认得出的。」全新\nMacBook\n配备了两个\nUSB-C\n接口,提供了",
+      "date_published": "2015-03-24T00:00:00+08:00",
+      "site_name": "爱思助手官网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/quejuwen/p/archive/2021/06/16",
+      "title": "2021 年 6月 16 日 随笔档案 - 阿炬 - 博客园",
+      "snippet": "摘要:\nMacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池",
+      "summary": "摘要:\nMacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无线上网时间最长可达\n15\n小时,视频播放时间最长可达\n18\n小时。M1\n采用统一内存架构,是首款采用\n阅读全文",
+      "date_published": "2021-06-16T10:04:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 14,
+      "url": "https://www.cnblogs.com/quejuwen/p/macbook-air-m1-01.html",
+      "title": "macbook air m1笔记本使用体验和心得(01) - 阿炬 - 博客园",
+      "snippet": "MacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无",
+      "summary": "MacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无线上网时间最长可达\n15\n小时,视频播放时间最长可达\n18\n小时。M1\n采用统一内存架构,是首款采用",
+      "date_published": "2021-06-16T09:41:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 15,
+      "url": "https://nb.zol.com.cn/1277/12774652.html",
+      "title": "2026笔记本续航TOP5榜单 学生党全天候学习首选_苹果 MacBook Pro 14 2025_笔记本-中关村在线",
+      "snippet": "当灵感在地铁车厢里迸发,当团战在咖啡馆角落打响,当剪辑进度条在机场登机前最后三分钟狂奔--续航不再只是参数表里的数字,而是创作者与玩家掌控时间的底气。游戏玩家、内容创作者、远程办公族早已告别‘插座依赖",
+      "summary": "当灵感在地铁车厢里迸发,当团战在咖啡馆角落打响,当剪辑进度条在机场登机前最后三分钟狂奔--续航不再只是参数表里的数字,而是创作者与玩家掌控时间的底气。游戏玩家、内容创作者、远程办公族早已告别‘插座依赖症’,他们需要的不是‘够用就好’的电池,而是真正支撑高强度多任务、高清渲染与沉浸式体验的长效能源系统。五款精心筛选的长续航笔记本,覆盖不同预算与专业诉求,在性能释放、屏幕素质、便携性与真实续航之间达成精妙平衡。苹果\nMacBook\nAir\nM2(8GB/256GB/8核)到手价9499元。作为M系列芯片轻薄本的标杆之作,它以11.3mm厚度、1.22kg重量与18小时视频播放续航树立行业范式。Liquid视网膜屏带来精准色彩与高亮度表现,M2芯片的能效比让《原神》中低画质稳定运行,《Final\nCut\nPro》轻量剪辑毫不卡顿。对于追求极致便携与iOS生态协同的创意玩家,它是随身工作站的理想起点。华为\nMateBook\nD\n16\nSE版2024(i5-13420H/16GB/512GB)到手价3999元。70Wh大电池配合16英寸高屏占比IPS屏,实现同价位罕见的14小时综合办公续航。i5-13420H虽非旗舰,但12核16线程足以应对多开网页、在线会议与轻度建模,预装正版Office更省去额外成本。学生党、自由撰稿人及远程协作用户可凭此本完成全天课程笔记、文档处理与云端同步,性价比极具说服力。苹果\nMacBook\nPro\n14\n2025(M5/16GB/512GB)到手价12999元。M5芯片以3nm工艺重构能效边界,24小时真实续航叠加21小时视频播放能力,配合XDR屏与ProMotion自适应刷新率,让4K视频导出、Unreal引擎实时预览与大型IDE编译全程无需插电。对专业视频剪辑师、独立游戏开发者而言,这是兼具生产力天花板与移动自由度的终极选择。华硕\n灵耀14\n20",
+      "date_published": "2026-11-30T00:04:09+08:00",
+      "site_name": "中关村在线笔记本电脑频道"
+    },
+    {
+      "index": 16,
+      "url": "https://www.sofmap.com/contents/?id=nw_pc_jaccs&sid=school",
+      "title": "高校生・小中学生向けおすすめパソコン|ソフマップ[sofmap]",
+      "snippet": "¥129,800(税込)1,298ポイント\niPad\nAir\n(M4)\n128GB\n○\n○\n○\niPad\nOS\n11インチ\nApple\nM4\n-\n128GB\n464g\n約10時間\n-\n¥119,800",
+      "summary": "¥129,800(税込)1,298ポイント\niPad\nAir\n(M4)\n128GB\n○\n○\n○\niPad\nOS\n11インチ\nApple\nM4\n-\n128GB\n464g\n約10時間\n-\n¥119,800(税込)1,198ポイント\nMacBook\nNeo\n256GB\n○\n○\n○\nMac\nOS\n13インチ\nA18\nPro\n8GB\n256GB\n1.23kg\n約16時間\n-\n¥54,800(税込)5,480ポイント\nChromebook\nCM30\nDetachable\n○\n○\n-\nChrome\nOS\n10.5インチ\nMediaTek\n8GB\neMMC:128GB\n988g\n約12時間\n-\n¥64,800(税込)6,480ポイント\nChromebook\nCX14\n○\n○\n-\nChrome\nOS\n14インチ\nintel\nN50\n8GB\neMMC:64GB\n約1.38kg\n約11時間\n-\n¥54,800(税込)5,480ポイント\nChromebook\nCM30\nDetachable\n○\n○\n-\nChrome\nOS\n10.5インチ\nMediaTek\nKompanio\n520\n8GB\neMMC:128GB\n988g\n約12時間\n-\n¥99,800(税込)9,980ポイント\nChromebook\nPlus\nCX34\n○\n○\n○\nChrome\nOS\n14インチ\nCore\n3\n100U\n8GB\nUFS:128GB\n約1.43kg\n約11.1時間\n-\n¥89,800(税込)8,980ポイント\naiwa\nbook\nB15\n○\n○\n-\nWin\n11\nPro\n15.6インチ\nPentium\nGold\n6500Y\n8GB\nSSD:256GB\n約1.6kg\n約2.5時間\n-\n¥174,800(税込)17,480ポイント\ndynabook\nA7\nP1A7ABBB\n○\n○\n○\nWin\n11\nHome\n15.6イン",
+      "date_published": "2026-11-11T00:00:00+08:00",
+      "site_name": "JimanFashion"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.toutiao.com/article/6893609586524160515/",
+      "title": "苹果M1芯片为MacBook Air/Pro带来巨大电池续航提升 - 今日头条",
+      "snippet": "MacBook Air 的电池 在无线浏览网页的情况下可坚持 15 小时,使用 Apple TV 应用观看电影时可坚持 18 小时。",
+      "summary": null,
+      "date": "2020-11-11",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 2,
+      "url": "https://wap.yesky.com/product/product/1078/1078109/param.shtml",
+      "title": "苹果MacBookAir13.3(MVFH2CH/A)参数-配置-性能规格-参数对比-天极网",
+      "snippet": "续航时间12小时的无线网络浏览,13小时的iTunes影片播放,30天的待机时间长续航长续航笔记本>",
+      "summary": null,
+      "date": "2025-09-06",
+      "site": "yesky.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/822262508_121798711",
+      "title": "苹果MacBook Pro M4系列发布:续航与性能双重飞跃_用户_工作_技术",
+      "snippet": "新款MacBook Pro分为M4 Pro和M4 Max版本,均配备100瓦时锂聚合物电池,为用户提供了卓越的续航时间。根据官方数据,M4 Pro和M4 Max能在无线上网状态下达到最长17小时的使用时间,流媒体视频播放则可支持长达24小时。值得一提的是,M4 Max机型在续航表现上也表现优异,无线上网时间达到14小时,流媒体视频播放时间则稳定在21小时。这一续航表现将大大降低用户在外出工作或学习时的频繁充电需求,提升整体使用体验。",
+      "summary": null,
+      "date": "2024-10-31",
+      "site": "sohu.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/870043916_121924584",
+      "title": "最新M4 MacBook Air评测:19小时续航与4倍性能突破你绝对不知道的秘密_用户_前代_方面",
+      "snippet": "2025-03-12 16:38 在如今的数码科技大潮中,苹果的M4 MacBook Air无疑是市场上最热的产品之一。作为苹果于2025年推出的最新轻薄本,它不仅延续了Air系列的经典设计,还在性能方面实现了突破,吸引了无数消费者的关注。如今,越来越多需要便携且高效设备的用户在家庭办公、学习甚至娱乐上,逐渐把目光聚焦在这款高性价比的笔记本上。 最新的M4 MacBook Air外观上和前代产品相似,依旧采用优雅的铝合金机身,重量仅为1.24kg,手感轻薄,易于携带。配备了一块13.6英寸的Liquid Retina显示屏,支持高达600尼特的峰值亮度,意味着你在阳光下也能够清晰地看到屏幕。同时,颜色的表现也非常出色,覆盖了P3广色域,色彩准确度达到ΔE<1.5,可以满足设计和创意工作的需求。 说到核心配置,我们不得不提到M4芯片。这款芯片采用了先进的第二代3nm工艺,拥有高达280亿的晶体管,显著提高了计算性能和能效比。相较于前代M2芯片,M4的CPU拥有4个性能核心和6个能效核心,而GPU则升级为10核架构,支持光线追踪。通过Geekbench Metal测试,我们得知它的GPU得分达到了54,846分,与同代的MacBook Pro差异微乎其微。对于视频渲染与AI运算速度,M4均提供了显著的提升,达到四倍与三倍的飞跃似乎是轻而易举。 续航方面,M4 MacBook Air",
+      "summary": null,
+      "date": "2025-03-12",
+      "site": "sohu.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.3dmgame.com/news/201604/3560348_2.html",
+      "title": "12寸全新MacBook测试:性能、续航方面大幅提升!_3DM单机",
+      "snippet": "可以达到10个小时的上网续航时间,声称比上一代“额外增加了1个小时”。实际测试之后,在续航上两代的数字对比其实与苹果表述的差不多,在将亮度提升到100流明,然后开始浏览网页,结果得出9小时38分钟的续航时间,大约比去年款多了1个小时。但是,MacBook Air依然是续航的王者,无可置疑。 CNCT的测试则显示,全新2016款MacBook 的视频播放续航时间可以达到633分钟,与苹果声称的“最长可达11小时的iTunes影片播放”基本吻合,说明苹果平时对续航数字的宣传相对保守,没有盲目夸大。而上面提到性能十分强大的微软Surface Pro 4,视频播放时间仅为298分钟,这就与微软官方宣传的数字有明显不同了。",
+      "summary": null,
+      "date": "2016-04-23",
+      "site": "3dmgame.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com/hk/en/macbook-air/",
+      "title": "MacBook Air 13-inch and MacBook Air 15-inch - Apple (HK)",
+      "snippet": "Multitasker. Multifaster. MacBook Air with M4 brings even more speed and fluidity to everything you do, like working between loads of apps and tabs, editing videos, or playing games like Wuthering Waves. All with a silent, fanless design. Neural Engine. Blazing fast for AI. Thanks to the faster Neural Engine in the M4 chip, MacBook Air has even more powerful AI capabilities to enhance everything you do. From automatic camera frame centering to AI image upscaling to running the latest large language models, you’ll be more productive and creative than ever. Live a full battery life. MacBook Air ",
+      "summary": null,
+      "date": "2025-12-23",
+      "site": "apple.com"
+    },
+    {
+      "index": 7,
+      "url": "http://ultrabook.yesky.com/166/35048166.shtml",
+      "title": "MacBook Air续航超群 视频播放达14小时",
+      "snippet": "在2013年的WWDC上,苹果带来了最新款的MacBook Air。 新MacBook Air均搭载了英特尔酷睿第四代Haswell系列处理器。除了处理器进行了升级以外,还更换了速度更快体积更小的硬盘以及容量更大的电池,而这诸多改进的结果就是续航能力有了进一步的提高。发布会当时,官方宣称,11英寸MacBook Air的续航时间达到了9小时,而13英寸MacBook Air则达到了更为惊人的12小时。 MacBook Air续航超群 视频播放达14小时 新MacBook Air官方所宣称的续航时间非常惊人,能够达到12小时续航,几乎可以全天不用充电。而在一些国外媒体对其进行实际测试时,它的续航时间还要更长,续航表现非常出色。 新款MacBook Air的屏幕分辨率为1440×900,比13英寸笔记本采用的1366×768主流分辨率要稍高一些,但是距离更高端的1600×900以及 1920×1080还有些差距。当然,为了保证足够长的续航时间,屏幕分辨率必然需要做出一定的妥协。 续航测试中,无论是11英寸还是13英寸MacBook Air的表现都非常出众。老款13英寸MacBook Air的视频循环播放时间为7小时27分钟,表现已经非常出色了,而新款的播放时间更是达到了令人瞠目结舌的14小时25分钟,几乎是原来的一倍,而且也 要长于苹果所说的12个小时。虽然不同的测试标准会影响测试结果",
+      "summary": null,
+      "date": "2013-06-18",
+      "site": "yesky.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7480824858092372532/",
+      "title": "M4 MacBook Air测评:19小时续航4倍性能提升,轻薄本屠榜新王诞生 - 今日头条",
+      "snippet": "2025-03-12 16:38 · 小8说科技 苹果在2025年推出的M4 MacBook Air,凭借全新芯片和多项硬件升级,重新定义了轻薄本的性能天花板。 作为首款搭载M4芯片的Air系列产品,它在继承经典设计的同时,带来了诸多惊喜,但也存在值得关注的局限性。 本文将基于最新评测数据,全面解析这款产品的创新与不足。 一、五大惊喜:轻薄本的性能革命 1. M4芯片:能效比再创新高 采用第二代3nm制程的M4芯片集成280亿晶体管,CPU由4性能核+6能效核组成,GPU升级至10核架构并支持光线追踪。 Geekbench Metal测试显示其GPU得分达54,846分,与同代MacBook Pro的差距不足5%。实际应用中,视频渲染效率较M2提升4倍,AI运算速度提升3倍,甚至能流畅运行《生化危机8》等3A游戏。 2. 内存与存储跨越式升级 基础配置首次标配16GB统一内存,最高可选32GB,配合120GB/s带宽,多任务处理能力显著提升。存储选项扩展至2TB SSD,且读写速度较前代提升50%,大型文件传输效率倍增。 3. 显示技术革新 新增纳米纹理显示屏选项,反射率降低至1.2%,强光环境下可视性提升60%。13.6/15.3英寸Liquid Retina屏覆盖P3广色域,HDR峰值亮度达600尼特,色彩准确度ΔE<1.5。 4. 生产力工具强化 支持双外接显示器",
+      "summary": null,
+      "date": "2025-03-12",
+      "site": "toutiao.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com.cn/macbook-air/?eqid=9665ae60000cdfc600000003648a6554",
+      "title": "MacBook Air",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.chinaz.com/top/ask/6674.shtml",
+      "title": "MacBook Air 15.5续航时间怎么样?_MacBook Air 15.5最新消息汇总",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.i4.cn/article/25763.html",
+      "title": "全新 MacBook Air 续航惊人,远超 MacBook Pro 与 MacBook 系列_苹果新闻_爱思助手",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cnblogs.com/quejuwen/p/archive/2021/06/16",
+      "title": "2021 年 6月 16 日 随笔档案 - 阿炬 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.cnblogs.com/quejuwen/p/macbook-air-m1-01.html",
+      "title": "macbook air m1笔记本使用体验和心得(01) - 阿炬 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://nb.zol.com.cn/1277/12774652.html",
+      "title": "2026笔记本续航TOP5榜单 学生党全天候学习首选_苹果 MacBook Pro 14 2025_笔记本-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.sofmap.com/contents/?id=nw_pc_jaccs&sid=school",
+      "title": "高校生・小中学生向けおすすめパソコン|ソフマップ[sofmap]",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "ece950dbc86b0eeb215787a6a2e73c6999e4177e205ac20e085b09a740e26088",
+    "candidates": "d22f893b2c5b616d2228b6a9888710292c07486ce2617f46acae3aa9ad4374eb",
+    "file": "2372b1d999c1ecea92328ecf4a5be01480c7f955c71c48c62650d076608bb0ea"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "started_at": "2026-11-30T03:29:57Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 213,
+  "queries": [
+    {
+      "at": "2026-11-30T03:29:57Z",
+      "query_id": "r2/FAM-R2-WIN21H2-LASTUPD/q1",
+      "clean_query": "KB5043067 OS 内部版本 22000.3197 2024 年 9 月 10 日 Windows 11 版本 21H2 2024 年 10 月 8 日终",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-3E2A630C",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T03:29:57Z",
+      "query_id": "r2/FAM-R2-ANDROID-QPR2B1/q1",
+      "clean_query": "Android 15 16 KB 模式 开发者选项 Pixel 9a 搭载 Android 16 或更高版本 Pixel 9 QPR2",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B988EDBC",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T03:29:58Z",
+      "query_id": "r2/FAM-R2-WIN-KB5037853/q1",
+      "clean_query": "KB5037853 作業系統組建 22621.3672 和 22631.3672 2024 年 5 月 29 日 預覽 Windows 11 22H2 23H2",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-612542C8",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T03:29:58Z",
+      "query_id": "r2/FAM-R2-EDU-FUND-2023/q1",
+      "clean_query": "2023年全国教育经费总投入64595.04亿元 比上年增长5.33% 教育部 国家统计局 财政部 全国教育经费执行情况统计公告",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A2818352",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T03:29:59Z",
+      "query_id": "r2/FAM-R2-TAXCUT-2024/q1",
+      "clean_query": "2024年 支持科技创新和制造业发展的主要政策减税降费及退税达26293亿元 研发费用加计扣除8069亿元 先进制造业11094亿元 国家税务总局",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-972DDDF6",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T03:29:59Z",
+  "spent_after": 218,
+  "requests_total": 5
+}

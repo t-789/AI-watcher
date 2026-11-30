@@ -1,0 +1,133 @@
+{
+  "started_at": "2026-11-30T02:09:05Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 172,
+  "queries": [
+    {
+      "at": "2026-11-30T02:09:06Z",
+      "query_id": "b3/FAM-B9-KIBBLE-UNCERTAINTY/q2",
+      "clean_query": "计量发展规划（2021—2035年） 建成185项国家计量基准 6.2万余项社会公用计量标准 校准测量能力达1779项",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-740206F8",
+      "raw": 16,
+      "candidates": 6
+    },
+    {
+      "at": "2026-11-30T02:09:06Z",
+      "query_id": "b3/FAM-B9-KIBBLE-UNCERTAINTY/q3",
+      "clean_query": "国务院关于印发计量发展规划 2021 2035年 的通知 国家计量基准 185项 国际承认的校准测量能力 1779项 中国政府网",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-0F4EA6B6",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:07Z",
+      "query_id": "b3/FAM-B9-PY313-FREETHREAD/q2",
+      "clean_query": "What's New In Python 3.13 Free-threaded CPython python3.13t --disable-gil not en",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-70D54F9B",
+      "raw": 8,
+      "candidates": 6
+    },
+    {
+      "at": "2026-11-30T02:09:07Z",
+      "query_id": "b3/FAM-B9-PY313-FREETHREAD/q3",
+      "clean_query": "Python 3.13 自由线程 free-threaded 实验性 默认不启用 GIL docs.python.org whatsnew 3.13",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-BDD0EEAC",
+      "raw": 7,
+      "candidates": 7
+    },
+    {
+      "at": "2026-11-30T02:09:07Z",
+      "query_id": "b4-holdout/FAM-B4A-MATEBOOK-RESOLUTION/q1",
+      "clean_query": "HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4E8C0938",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:08Z",
+      "query_id": "b4-holdout/FAM-B4A-DOTNET-LTS/q2",
+      "clean_query": ".NET 10 三年 长期支持 LTS learn.microsoft.com dotnet core 新增功能",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5B857D9A",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:08Z",
+      "query_id": "b4-holdout/FAM-B4A-DOTNET-LTS/q3",
+      "clean_query": "What's new in .NET 10 supported for three years as a long-term support (LTS) rel",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AF369B32",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:09Z",
+      "query_id": "b4-holdout/FAM-B4A-SQL2025-COMPAT/q2",
+      "clean_query": "SQL Server 2025 兼容性级别 170 数据库引擎版本 17 learn.microsoft.com",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B803BAA5",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:10Z",
+      "query_id": "b4-holdout/FAM-B4A-SQL2025-COMPAT/q3",
+      "clean_query": "SQL Server 2025 (17.x) 170 default compatibility level supported compatibility l",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-560C2F8E",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:10Z",
+      "query_id": "b3-holdout/Q-08",
+      "clean_query": "中国航天科技活动蓝皮书 2024年 全年发射次数 官方发布",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8341CFF2",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:10Z",
+      "query_id": "b3-holdout/Q-09",
+      "clean_query": "长征五号 运载能力 GTO 14吨 近地轨道 25吨 参数",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-3A10D0CA",
+      "raw": 13,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:09:10Z",
+  "spent_after": 183,
+  "requests_total": 11
+}

@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "case_id": "Q5HRD243",
+      "claim_id": "C2",
+      "snapshot_id": "S-CA07E5C7",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "没有任何来源表述「词头总数」，只能靠候选表格逐项清点，且表尾被截断无法确认是否穷尽",
+        "why_not_refutable": "以表格清点得出总数属推断而非材料明示，两种口径都可自圆其说"
+      },
+      "adjudicated_by": "lead"
+    }
+  ]
+}

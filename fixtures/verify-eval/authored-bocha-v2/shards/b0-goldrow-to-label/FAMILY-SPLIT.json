@@ -1,0 +1,96 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T01:28:34.597Z",
+  "policy": "2026-11-29a",
+  "status": "awaiting-blind-label",
+  "note": "0B-2 十个 dev gold-row 家族：严禁直通 VERIFICATION-LIST，须补冻正文并走完盲标与代码校验后才可入库。",
+  "families": [
+    {
+      "family_id": "FAM-AGRI-GRAIN2024",
+      "side": "dev",
+      "cases": [
+        "LACQZW7M",
+        "STG58YDH"
+      ]
+    },
+    {
+      "family_id": "FAM-ECON-GDP2023-REV",
+      "side": "dev",
+      "cases": [
+        "8WN4TCSC",
+        "YYGJ4PJG"
+      ]
+    },
+    {
+      "family_id": "FAM-POP-CONSUMESCOPE2024",
+      "side": "dev",
+      "cases": [
+        "JAC4YV4C",
+        "AQXZRQJP"
+      ]
+    },
+    {
+      "family_id": "FAM-PUB-BUDGET2024",
+      "side": "dev",
+      "cases": [
+        "V7M2XR8K"
+      ]
+    },
+    {
+      "family_id": "FAM-SCI-EVEREST-2020",
+      "side": "dev",
+      "cases": [
+        "KYWN7UKA"
+      ]
+    },
+    {
+      "family_id": "FAM-SCI-SI-SECOND",
+      "side": "dev",
+      "cases": [
+        "M9W4JD6P",
+        "H2XB7QK5"
+      ]
+    },
+    {
+      "family_id": "FAM-SW-PY313RELEASE",
+      "side": "dev",
+      "cases": [
+        "TC4HWVUR",
+        "AXZSYDMA"
+      ]
+    },
+    {
+      "family_id": "FAM-TECH-APPLE-FY25Q4",
+      "side": "dev",
+      "cases": [
+        "Y8WPD45U"
+      ]
+    },
+    {
+      "family_id": "FAM-TECH-MATE70PRO",
+      "side": "dev",
+      "cases": [
+        "QYZVV7H4",
+        "VK8WQD3L"
+      ]
+    },
+    {
+      "family_id": "FAM-TECH-NVDA-FY24",
+      "side": "dev",
+      "cases": [
+        "RVVAUHAC",
+        "HQDQM5QX"
+      ]
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

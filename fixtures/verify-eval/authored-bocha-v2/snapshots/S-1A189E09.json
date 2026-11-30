@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-1A189E09",
+  "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q4",
+  "provider": "bocha",
+  "query": ".NET 9 发布 C# 13 新语法 微软 开发者 IT之家 正式版",
+  "clean_query": ".NET 9 发布 C# 13 新语法 微软 开发者 IT之家 正式版",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:10:01Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新",
+      "summary": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。\n手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。\n第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。\n手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET\nCore\n9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合创新”的理念。\n以上信息够不够劲爆?\n其实不过是微软帮助文档的pdf下载功能。\n为了大家方便,直接来下载吧。https://download.csdn.net/download/webmote/90011888\n如果你实在没积分,那么自己去下载也未尝不可。\nhttps://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/\n还好",
+      "date_published": "2024-11-19T09:19:18+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/824401504_121798711",
+      "title": "微软发布《C#13/.NET9中文手册》,开启学习新篇章,PDF免费下载!_技术_开发_编程",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新",
+      "summary": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。 手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。 第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。 手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET Core 9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合创新”的理念。 值得注意的是,该手册的文风轻松、幽默,语言通俗易懂,极大地降低了学习门槛。无论是学生、初学者还是从业多年的开发者,都能在阅读中获得乐趣,更快地掌握重要的编程概念和技术。 想获取这本手册的用户,可以通过长按二维码联系相关助理,便可免费获取PDF下载链接。与此一起推出的还有一份2024年最新的Linux学习手册,给前100名粉丝带来额外福利,再次展示了微软在普及编程教育方面的努力和实用",
+      "date_published": "2024-11-06T07:26:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://www.leavescn.com/Articles/Tags/3216",
+      "title": "C#13",
+      "snippet": ".NET\n10\n与\nC#\n13\n带来了更高效的语法和更灵活的类型支持,包括\nparams\n集合扩展、新的\n\\e\n转义序列、方法组的自然类型推断优化,以及\nref\nstruct\n允许实现接口等特性,进一",
+      "summary": ".NET\n10\n与\nC#\n13\n带来了更高效的语法和更灵活的类型支持,包括\nparams\n集合扩展、新的\n\\e\n转义序列、方法组的自然类型推断优化,以及\nref\nstruct\n允许实现接口等特性,进一步提升了开发体验和代码可读性。C#\n13\n引入了多项新的语法糖特性,旨在提升代码的简洁性和开发效率。\n2025-03-08\n1428\n0\n.NET\n.NET10\nC#\nC#13\n语法糖",
+      "date_published": "2025-03-08T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 4,
+      "url": "https://www.leavescn.com/Articles/Content/3459",
+      "title": ".NET9 C# 13 有哪些新特性?",
+      "snippet": "在\n.NET\n9\n和\nC#\n13\n中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。\n以下是一些主要的新特性:\n参数扩展支持:params\n参数现在可以支持除数",
+      "summary": "在\n.NET\n9\n和\nC#\n13\n中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。\n以下是一些主要的新特性:\n参数扩展支持:params\n参数现在可以支持除数组外的集合类型,例如\nList<T>、Span<T>\n和\nIEnumerable<T>,甚至可以使用自定义的集合类型​。\n方法组自然类型改进:C#\n13\n优化了编译器处理方法组的类型推断规则,减少了编译错误。这种改进能让代码更清晰,特别是在方法组使用\nFunc\n或\nAction\n的场景中​。\nref\n和\nunsafe\n在异步方法和迭代器中的支持:异步方法和迭代器现在可以声明\nref\n类型的局部变量,以及允许\nunsafe\n上下文中的代码。这让开发者可以在更多地方使用\nref\nstruct\n类型的变量,提高了灵活性​。\n性能增强:C#\n13\n对\nSystem.Span<T>\n和\nSystem.ReadOnlySpan<T>\n进行了优化,这些更高效的类型会减少内存分配,提升代码性能。许多\n.NET\n运行时方法都更新为支持\nparams\nSpan<T>\n参数,使得方法在处理大规模数据时更加高效​。\n服务器垃圾回收模式优化:新的服务器垃圾回收模式可以显著减少内存使用,尤其适用于高并发和云原生应用环境​。\n云原生支持和\nAI\n集成:.NET\n9\n推出了\n.NET\nAspire\n栈,这是一个为开发云原生服务优化的框架,支持分布式应用和\nAI\n应用的集成。通过对异常处理和循环性能的改进,.NET\n9\n能为云原生和高性能计算应用带来显著的提升​。\n这些新特性使得\nC#\n和\n.NET\n开发更加灵活、高效,为现代应用,尤其是云原生和\nAI\n应用,提供了更多支持。",
+      "date_published": "2024-11-13T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 5,
+      "url": "https://www.shaoqun.com/a/2582392.html",
+      "title": ".NET 9 / C# 13版本前瞻",
+      "snippet": "在北京时间下周三至周五&amp;#xff08;11月13日-11月15日&amp;#xff09;一年一度的.NET盛会(.NET Conf )上将正式发布.NET9, 让我们提前来看一下&amp;#x",
+      "summary": "在北京时间下周三至周五&amp;#xff08;11月13日-11月15日&amp;#xff09;一年一度的.NET盛会(.NET Conf )上将正式发布.NET9, 让我们提前来看一下&amp;#xff0c;.NET9有哪些新内容吧~本文会按照我理解的重要性顺序介绍&amp;# ... 在北京时间下周三至周五(11月13日-11月15日)一年一度的.NET盛会(.NET Conf )上将正式发布.NET9, 让我们提前来看一下,.NET9有哪些新内容吧~ 本文会按照我理解的重要性顺序介绍(说实话有相当一部分平时应该基本不会用到) 首先就是Json相关的更新,这部分内容我们已经在之前已经介绍过了,这里就不过多废话了,上链接(不是) Json更新 params 更新 在之前的版本中,params这个修饰符,仅仅支持在入参时修饰数组,在C#13中,所有的集合都支持使用params修饰。例如(ReadonlySpan, List等),不仅方便了调用,理所当然的,也加强了性能(毕竟是Span) [MemoryDiagnoser]public class TestParams{ public int Sum(params int[] seq) { int sum = 0; for (int i = 0; i < seq.Length; i++) sum += seq[i]; return sum; } public int SumSpan(params ReadOnlySpan<int> seq) { int sum = 0; for (int i = 0; i < seq.Length; i++) sum += seq[i]; return sum; } [Benchmark] public int TestSum() { return Sum(1, 3, 4, 4, 5, 6,",
+      "date_published": "2024-11-22T03:31:39+08:00",
+      "site_name": "www.shaoqun.com"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/weixin_68436326/article/details/143549208",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!-CSDN博客",
+      "snippet": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给",
+      "summary": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给你!01资料介绍该手册,可分为三大部分,第一大部分介绍C#基础知识,包括面向对象编程以及新的C#13特性。第二大部分介绍.NET9,包括管理和查询数据、监视和改进性能以及使用文件系统、异步流、序列化和加密等。第三大部分介绍如何构建和部署跨平台的应用程序,例如使用ASP.NET\nCore9.0构建Web应用程序和使用Xamarin.Forms构建移动应用程序和DevOps!按照入门,进阶,精通的模式编写,适合不同层次的读者学习,语言通俗易懂,讲解风趣幽默,风格清新活泼,读来轻松自如,酣畅淋漓!C#13按目录进行编排,每一章下面都有更具体的内容:.NET9也按目录进行编排,每一章下面都有更具体的内容:03如何获取?长按下方二维码,找我助理免费领取长按上方二维码\n2\n秒\n找我助理领取03文中部分内容截图而且,这份资料不是扫描版的,里面的文字都可以直接复制,每篇都有项目实战训练,非常便于我们学习03如何获取?长按下方二维码,找我助理免费领取长按上方二维码\n2\n秒\n找我助理领取04\n额外福利学习.NET9,怎么能不会Linux,本公众号前100名粉丝,免费领取2024最新Linux学习手册,赶紧上车!05如何获取?长按下方二维码识别,加我助理微信免费领取长按上方二维码\n2\n秒\n找助理自动获取资料\n06\n无法获取,怎么办?\n若助理二维码频繁,可以扫下面二维码进社群免费领取长按上方二维码\n2\n秒",
+      "date_published": "2024-11-05T07:45:52+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "snippet": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年",
+      "summary": "目录\n前言\n新特性\nParams 集合\n锁对象\n索引器改进\n部分属性\n方法组自然类型\nref 和 unsafe 在 async 方法和迭代器中的使用\n总结\n下载地址\n最后\n前言\n微软即将在 2024年11月12日发布 .NET 9 的最终版本,而08月09日发布的.NET 9 Preview 7 是最终发布前的最后一个预览版。这个版本将与.NET Conf 2024一同亮相,并已与  Visual  Studio 2022 17.12 预览版1一同发布,可以直接通过Visual Studio安装。同时Visual Studio Code 和 C# Dev Kit 扩展也支持.NET 9。\nC# 13 作为 .NET 9 的一部分,将带来一系列新特性,提升开发灵活性和性能,让编程体验更加流畅。\n尽管C# 13 尚未正式发布,但我们可以在 .NET 9 Preview 7 中尝试这些新特性,需要下载最新的 Visual Studio 2022 17.11 预览版。\n注意:  目前 C# 13 尚未正式发布,因此功能细节可能会有所调整。\n新特性\n1、params 集合增强,以提高灵活性\n在 C# 13 中,params关键字的使用已经扩展到不仅仅是数组,还可以应用于任何可识别的集合类型,包括System.Span< T>、System.ReadOnlySpan< T >和实现了System.Collections.Generic.IEnumerable< T >的类型。\n2、锁对象\n.NET 9 运行时引入了System.Threading.Lock类型,提供了改进的线程同步机制。Lock类型通过其 API 支持更高效的线程同步操作,例如Lock.EnterScope()方法可以进入一个独占作用域\n3、索引器改进\n索引器的使用变得更加直观和灵活,能够更高效地操作集合。\n4、转义序",
+      "date_published": "2024-08-20T19:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 8,
+      "url": "https://www.zhengchaoqiang.com/tag/c",
+      "title": "C#  个人技术分享",
+      "snippet": "前言 C#8.0 C#9.0 和C#10.0中增加了很多新语法,这里讲解常用、重点的新语法。 部分语法只有VS2022及以上版本才支持,从本节开始使用VS2022+ .net6。...",
+      "summary": "前言 C#8.0 C#9.0 和C#10.0中增加了很多新语法,这里讲解常用、重点的新语法。 部分语法只有VS2022及以上版本才支持,从本节开始使用VS2022+ .net6。...",
+      "date_published": "2021-10-23T08:44:21+08:00",
+      "site_name": "www.zhengchaoqiang.com"
+    },
+    {
+      "index": 9,
+      "url": "https://m.jb51.net/softs/944573.html",
+      "title": "微软AI开发Microsoft .NET SDK v9.0.0 Mac 中文最新免费版",
+      "snippet": "微软 .NET 团队重磅推出  .NET 9  ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET 9 包含了对 C#、F#、.",
+      "summary": "微软 .NET 团队重磅推出  .NET 9  ,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET 9 包含了对 C#、F#、.NET MAUI、ASP.NET Core、Entity Framework Core、Windows Forms、WPF 和 Blazor 等多项核心组件的更新和改进。此外,该版本还修复了许多 bug 并提升了性能。\n在 .NET 8 中,微软针对修剪和 AOT 优化了 Web API 应用程序(使用 webapiaot 模板)。在 .NET 9 中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有 ASP.NET Core 应用程序的 DATAS GC。\n除了云原生,.NET 9 的另一个重点是让 .NET 开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在 .NET 9 便捷地访问用于使用 OpenAI 和 OSS 模型的优秀库和文档。微软会继续在 Semantic Kernel、OpenAI 和 Azure SDK 上开展合作,以确保 .NET 开发者在构建 AI 应用程序时获得优秀的开发体验。\n.NET 9 Windows最新版\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1. C# 11 语言新特性:\n支持 UTF-8 字符串字面量\n支持文件范围命名空间\n改进的泛型协变和逆变\n初始化成员的简化语法\n2. F# 7 语言新特性:\n支持 discriminated uni",
+      "date_published": "2024-07-11T08:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 10,
+      "url": "https://www.jb51.net/softs/926684.html",
+      "title": "NET9.0官方下载 微软AI开发平台Microsoft .NET SDK V9.0.313 中文免费最新版 32/64位 下载-脚本之家",
+      "snippet": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NE",
+      "summary": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NET\nMAUI、ASP.NET\nCore、Entity\nFramework\nCore、Windows\nForms、WPF\n和\nBlazor\n等多项核心组件的更新和改进。此外,该版本还修复了许多\nbug\n并提升了性能。\n在\n.NET\n8\n中,微软针对修剪和\nAOT\n优化了\nWeb\nAPI\n应用程序(使用\nwebapiaot\n模板)。在\n.NET\n9\n中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有\nASP.NET\nCore\n应用程序的\nDATAS\nGC。\n除了云原生,.NET\n9\n的另一个重点是让\n.NET\n开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在\n.NET\n9\n便捷地访问用于使用\nOpenAI\n和\nOSS\n模型的优秀库和文档。微软会继续在\nSemantic\nKernel、OpenAI\n和\nAzure\nSDK\n上开展合作,以确保\n.NET\n开发者在构建\nAI\n应用程序时获得优秀的开发体验。\n.NET\n9这次更新包括增强的\nWebSocket\nAPI、新的压缩选项、高级\nSignalR\n跟踪以及.NET\nMAUI\n的更新,以改善文本对齐等。\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1.\nC#\n11\n语言新特性:\n支持\nUTF-8\n字符串字面量\n支持文件范围命名空间",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/wlq_567/article/details/150337095",
+      "title": ".net 学习路线-CSDN博客",
+      "snippet": "C#语法与核心概念\n环境搭建\n安装\nVisual\nStudio(社区版免费)或\nJetBrains\nRider\n熟悉\nIDE\n基础操作:创建项目、调试、NuGet\n包管理\n学习C#官方文档:Micro",
+      "summary": "C#语法与核心概念\n环境搭建\n安装\nVisual\nStudio(社区版免费)或\nJetBrains\nRider\n熟悉\nIDE\n基础操作:创建项目、调试、NuGet\n包管理\n学习C#官方文档:Microsoft\nLearn\n学习C#语法基础:C#\n教程\n|\n菜鸟教程\n(推荐)\n基础语法学习视频:【刘铁猛《C#语言入门详解》全集-哔哩哔哩】\nhttps://b23.tv/mEU4Nnb\n进阶语法学习视频:【【白嫖警告】2025最新\nC#/.NET高级进阶教程!原价2W+的高级课现在免费送!从零基础到精通,含10大微软项目源码+面试题库+最新架构学习路线-哔哩哔哩】\nhttps://b23.tv/HZJK7xa\n语法核心\n数据类型:值类型(int,\ndouble,\nstruct)\nvs\n引用类型(class,\nstring)\n流程控制:if/switch/循环/异常处理(try-catch-finally)\n面向对象编程(OOP):\n高级语言特性\n委托(Delegate)与事件(Event)\nLambda\n表达式\n与匿名方法\nLINQ(Language\nIntegrated\nQuery):集合操作的核心工具\n泛型(Generic):List<T>,\nDictionary<K,V>\n的使用与自定义\n异步编程:async/await\n模型(重点掌握!)\n.NET\n平台与生态\n.NET\n运行时\n常用类库(BCL)\n文件操作:System.IO\n网络通信:HttpClient\n多线程:Task,\nThreadPool,\nlock\n关键字\n序列化:System.Text.Json(推荐)或\nNewtonsoft.Json\n.NET\nWeb\n开发方向\n框架学习视频:【.NET\n6教程,.Net\nCore\n2022视频教程,杨中科主讲-哔哩哔哩】\nhttps://b23.tv/F1nQrlr",
+      "date_published": "2025-08-13T09:41:32+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "snippet": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NE",
+      "summary": "微软\n.NET\n团队重磅推出\n.NET\n9\n,并强调称该版本重点关注针对云原生和人工智能领域的应用程序开发。当然也会在性能、生产力和安全性方面投入大量资源。\n.NET\n9\n包含了对\nC#、F#、.NET\nMAUI、ASP.NET\nCore、Entity\nFramework\nCore、Windows\nForms、WPF\n和\nBlazor\n等多项核心组件的更新和改进。此外,该版本还修复了许多\nbug\n并提升了性能。\n在\n.NET\n8\n中,微软针对修剪和\nAOT\n优化了\nWeb\nAPI\n应用程序(使用\nwebapiaot\n模板)。在\n.NET\n9\n中,他们正在积极对其他应用程序类型执行相同的操作,并改进所有\nASP.NET\nCore\n应用程序的\nDATAS\nGC。\n除了云原生,.NET\n9\n的另一个重点是让\n.NET\n开发者更轻松地将人工智能集成到他们现有的和新的应用程序中。因此开发者可在\n.NET\n9\n便捷地访问用于使用\nOpenAI\n和\nOSS\n模型的优秀库和文档。微软会继续在\nSemantic\nKernel、OpenAI\n和\nAzure\nSDK\n上开展合作,以确保\n.NET\n开发者在构建\nAI\n应用程序时获得优秀的开发体验。\n.NET\n9\nWindows最新版\n使用方法\n1、运行安装程序\n下载完成后,运行安装程序并完成在计算机上安装.NET的步骤。\n2、验证安装\n安装程序完成后,打开一个新的命令提示符并运行该dotnet命令。这将验证.NET是否已正确安装并可以使用。\n3、开始\n现在,您已经安装了.NET,让我们通过分步教程来构建您的第一个应用程序。\n更新介绍\n主要更新:\n1.\nC#\n11\n语言新特性:\n支持\nUTF-8\n字符串字面量\n支持文件范围命名空间\n改进的泛型协变和逆变\n初始化成员的简化语法\n2.\nF#\n7\n语言新特性:\n支持\ndiscriminated\nunio",
+      "date_published": "2026-04-16T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 13,
+      "url": "https://damodev.csdn.net/6864abb1b93e2f4179629fad.html",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!_microsoft_DotNet讲堂-DAMO开发者矩阵",
+      "snippet": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给",
+      "summary": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给你!\n01\n资料介绍\n该手册,可分为三大部分,第一大部分介绍C#基础知识,包括面向对象编程以及新的C#13特性。第二大部分介绍.NET9,包括管理和查询数据、监视和改进性能以及使用文件系统、异步流、序列化和加密等。第三大部分介绍如何构建和部署跨平台的应用程序,例如使用ASP.NET\nCore9.0构建Web应用程序和使用Xamarin.Forms构建移动应用程序和DevOps!\n按照入门,进阶,精通的模式编写,适合不同层次的读者学习,语言通俗易懂,讲解风趣幽默,风格清新活泼,读来轻松自如,酣畅淋漓!\nC#13按目录进行编排,每一章下面都有更具体的内容:\n.NET9也按目录进行编排,每一章下面都有更具体的内容:\n03\n如何获取?\n长按下方二维码,找我助理免费领取\n长按上方二维码\n2\n秒\n找我助理领取\n03\n文中部分内容截图\n而且,这份资料不是扫描版的,里面的文字都可以直接复制,每篇都有项目实战训练,非常便于我们学习\n03\n如何获取?\n长按下方二维码,找我助理免费领取\n长按上方二维码\n2\n秒\n找我助理领取\n04\n额外福利\n学习.NET9,怎么能不会Linux,本公众号前100名粉丝,免费领取\n2024最新Linux学习手册,赶紧上车!\n05\n如何获取?\n长按下方二维码识别,加我助理微信免费领取\n长按上方二维码\n2\n秒\n找助理自动获取资料\n06\n无法获取,怎么办?\n若助理二维码频繁,可以扫下面二维码进社群免费领取\n长按上方二维码\n2\n秒",
+      "date_published": "2024-11-05T07:45:52+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://www.toutiao.com/article/7436578955673322038/",
+      "title": "Microsoft 发布 .NET 9 正式版:数千项改进助力开发者构建现代应用 - 今日头条",
+      "snippet": "正式发布2024年11月12日,微软正式宣布 .NET 9 全面上市。作为一款免费、开源、跨平台的开发框架,.NET 帮助开发者构建现代应用程序和云服务。此次发布的 .NET 9 是该框架的一个重大版",
+      "summary": "正式发布2024年11月12日,微软正式宣布 .NET 9 全面上市。作为一款免费、开源、跨平台的开发框架,.NET 帮助开发者构建现代应用程序和云服务。此次发布的 .NET 9 是该框架的一个重大版本,包含了数千项性能、安全",
+      "date_published": "2024-11-13T12:05:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 15,
+      "url": "https://www.cnblogs.com/shanyou/p/18134625",
+      "title": ".NET 9 预览版 3 发布 - 张善友 - 博客园",
+      "snippet": "我们很高兴地宣布发布\n.NET\n9\n预览版\n3,其中包含\n.NET\n库、运行时和\nSDK\n的新功能和改进。此预览版带来了旨在提高性能、提高开发人员工作效率以及向\n.NET\n生态系统引入新功能的增强功能",
+      "summary": "我们很高兴地宣布发布\n.NET\n9\n预览版\n3,其中包含\n.NET\n库、运行时和\nSDK\n的新功能和改进。此预览版带来了旨在提高性能、提高开发人员工作效率以及向\n.NET\n生态系统引入新功能的增强功能。让我们来探讨一下此版本中的一些主要亮点:1.\nTimeSpan.From\n重载2.\nSystem.Reflection.Emit\n中的\nPersistableAssemblyBuilder3.\n更快的异常处理此版本包括对异常处理的优化,从而提高了\n.NET\n应用程序的性能和响应能力。\n更快的异常处理4.\n内联改进:使用运行时查找共享泛型5.\n终端记录器可用性对终端记录器进行了可用性增强,改进了开发人员在\n.NET\n应用程序中使用日志记录时的体验。\n终端记录器可用性有关这些新功能和其他更新的更详细概述,请参阅以下发行说明:除了核心\n.NET\n组件外,还有特定领域的更新:开始使用若要开始使用\n.NET\n9,请安装\n.NET\n9\nSDK。如果你在\nWindows\n上使用\nVisual\nStudio,建议安装最新的\nVisual\nStudio\n2022\n预览版或开始使用\nVisual\nStudio\nCode\n和\nC#\n开发工具包扩展。可以在\nGitHub\n上找到\n.NET\n9\nPreview\n3\nInstaller\n&\nBinaries。可以在\nGitHub\n上找到\n.NET\n9\n预览版\n3\n安装程序和二进制文件,以及产品团队的详细讨论和公告:通过浏览最新版本和公告,了解\n.NET\n9\n的所有功能:有关\n.NET\n9\n中任何重大更改的信息,以及所有预览版的发行说明和讨论的完整列表,请参阅发布索引线程。我们很高兴能够继续为\n.NET\n9\n的每个预览版提供新功能和改进。请继续关注更多更新和增强功能,因为我们正在努力实现最终版本!",
+      "date_published": "2024-04-14T20:18:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 16,
+      "url": "https://msdn.microsoft.com/zh-cn/library/kx37x362",
+      "title": "C# 指南 - .NET 托管语言  Microsoft Learn",
+      "snippet": "此浏览器不再受支持。 请升级到 Microsoft Edge 以使用最新的功能、安全更新和技术支持。 C# 指南包含文章、教程和代码示例,可帮助你开始使用 C# 和.NET 平台。 经验丰富的开发人员",
+      "summary": "此浏览器不再受支持。 请升级到 Microsoft Edge 以使用最新的功能、安全更新和技术支持。 C# 指南包含文章、教程和代码示例,可帮助你开始使用 C# 和.NET 平台。 经验丰富的开发人员可以在“新增功能”部分了解新功能。 经验丰富的开发人员可以从参考和语言规范中了解语言行为的详细信息。 开始使用 C# 教程 了解如何进行编程 C# 语言的主要概念和功能 开始使用 高级语言概念 参考 阅读 C# 语言参考资料和 C# 语言规范。 C# 参考提供了有关 C# 语言的详尽参考。 C# 语言规范是 C# 语言的规范参考。 它是 C# 语言语法和语义的官方来源。 功能规范文档功能尚未纳入标准。 语言参考 C# 语言参考提供了有关 C# 语言的详尽说明。 语言参考 不安全代码和编译器选项 语言规范 C# 语言的官方规范 使用 Visual Studio 系列生成 C# 应用 选择 Visual Studio 或Visual Studio Code 以生成 C# 应用程序。 创建应用程序 你可以选择 Web 应用、移动应用、桌面应用、游戏、IoT 等。 API 和语言参考 搜索 .NET API 和语言参考文档。 .NET Framework 的API 参考文档 ASP.NET Core 的API 参考文档 ML.NET 的API 参考文档 .NET 平台扩展的 API 参考文档 是否有兴趣参与撰写 .NET 文档? 有关详细信息,请参阅参与者指南。 主题 亮 暗 高对比度 © Microsoft 2024",
+      "date_published": "2024-06-16T06:29:48+08:00",
+      "site_name": "AWS培训与认证"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://webmote.blog.csdn.net/article/details/143872252",
+      "title": "微软官方重磅发布了《C#13/.NET9中文手册》_c#中文手册-CSDN博客",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。 手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。 第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。 手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET Core 9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合",
+      "summary": null,
+      "date": "2024-11-19",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/824401504_121798711",
+      "title": "微软发布《C#13/.NET9中文手册》,开启学习新篇章,PDF免费下载!_技术_开发_编程",
+      "snippet": "在11月的开头,微软官方重磅发布了《C#13/.NET9中文手册》,并将其以完整PDF的形式开放免费下载。这一行动不仅为广大程序员带来了福音,也引发了开发社区的热烈讨论。该手册由微软的技术专家根据最新的.NET9编写,涵盖了从基础到高级的知识,适合不同技术水平的学习者,成为程序开发学习的利器。 手册分为三大部分,第一部分为C#基础知识,重点讲解了面向对象编程的核心理念,以及C#13引入的一些新特性。C#作为一种现代编程语言,语法简洁且功能强大,其最新版本C#13在性能和生产力方面进行了显著优化,使得新手和老手都能够在快速开发中享受到更高的效率。 第二部分则聚焦于.NET9,内容涵盖数据管理、性能监控和优化等实用技能,以及文件系统、异步流、序列化和加密等高级特性。这使得开发者能够更好地利用.NET9进行复杂项目的开发,尤其是在云计算和大数据日益普及的背景下,掌握这些技术显得尤为重要。此外,.NET9的跨平台功能,让开发者能够在多个操作系统之间灵活切换,无缝集成各种应用程序。 手册的第三部分是关于如何构建和部署跨平台应用程序的实用指南,包含使用ASP.NET Core 9.0构建Web应用程序的章节,以及利用Xamarin.Forms进行移动应用开发的实战案例。这种清晰而系统的分层次教学,既考虑了入门者的学习需求,也为有经验的开发者提供了深入的技术探讨和实用的项目实践,充分体现了“融合",
+      "summary": null,
+      "date": "2024-11-06",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.leavescn.com/Articles/Tags/3216",
+      "title": "C#13",
+      "snippet": ".NET 10 与 C# 13 带来了更高效的语法和更灵活的类型支持,包括 params 集合扩展、新的 \\e 转义序列、方法组的自然类型推断优化,以及 ref struct 允许实现接口等特性,进一步提升了开发体验和代码可读性。C# 13 引入了多项新的语法糖特性,旨在提升代码的简洁性和开发效率。 2025-03-08 1428 0 .NET .NET10 C# C#13 语法糖",
+      "summary": null,
+      "date": "2025-03-08",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.leavescn.com/Articles/Content/3459",
+      "title": ".NET9 C# 13 有哪些新特性?",
+      "snippet": "在 .NET 9 和 C# 13 中,微软引入了一些新的语言特性和性能改进,帮助开发者提高代码效率、简化语法和提升可维护性。 以下是一些主要的新特性: 参数扩展支持:params 参数现在可以支持除数组外的集合类型,例如 List 、Span 和 IEnumerable ,甚至可以使用自定义的集合类型​。 方法组自然类型改进:C# 13 优化了编译器处理方法组的类型推断规则,减少了编译错误。这种改进能让代码更清晰,特别是在方法组使用 Func 或 Action 的场景中​。 ref 和 unsafe 在异步方法和迭代器中的支持:异步方法和迭代器现在可以声明 ref 类型的局部变量,以及允许 unsafe 上下文中的代码。这让开发者可以在更多地方使用 ref struct 类型的变量,提高了灵活性​。 性能增强:C# 13 对 System.Span 和 System.ReadOnlySpan 进行了优化,这些更高效的类型会减少内存分配,提升代码性能。许多 .NET 运行时方法都更新为支持 params Span 参数,使得方法在处理大规模数据时更加高效​。 服务器垃圾回收模式优化:新的服务器垃圾回收模式可以显著减少内存使用,尤其适用于高并发和云原生应用环境​。 云原生支持和 AI 集成:.NET 9 推出了 .NET Aspire 栈,这是一个为开发云原生服务优化的框架,支持分布式",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.shaoqun.com/a/2582392.html",
+      "title": ".NET 9 / C# 13版本前瞻",
+      "snippet": "在北京时间下周三至周五&amp;#xff08;11月13日-11月15日&amp;#xff09;一年一度的.NET盛会(.NET Conf )上将正式发布.NET9, 让我们提前来看一下&amp;#xff0c;.NET9有哪些新内容吧~本文会按照我理解的重要性顺序介绍&amp;# ... 在北京时间下周三至周五(11月13日-11月15日)一年一度的.NET盛会(.NET Conf )上将正式发布.NET9, 让我们提前来看一下,.NET9有哪些新内容吧~ 本文会按照我理解的重要性顺序介绍(说实话有相当一部分平时应该基本不会用到) 首先就是Json相关的更新,这部分内容我们已经在之前已经介绍过了,这里就不过多废话了,上链接(不是) Json更新 params 更新 在之前的版本中,params这个修饰符,仅仅支持在入参时修饰数组,在C#13中,所有的集合都支持使用params修饰。例如(ReadonlySpan, List等),不仅方便了调用,理所当然的,也加强了性能(毕竟是Span) [MemoryDiagnoser]public class TestParams{ public int Sum(params int[] seq) { int sum = 0; for (int i = 0; i seq) { int sum = 0; for (int i = 0; i < se",
+      "summary": null,
+      "date": "2024-11-22",
+      "site": "shaoqun.com"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/weixin_68436326/article/details/143549208",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!-CSDN博客",
+      "snippet": "这是微软技术专家基于最新的.NET9编写,循序渐进地对C#13/.NET9进行讲解。对于零基础可以作为.NET9的快速入门教材,对于高级程序员而言,这也是你的进阶之路,今天来了,就是缘分,看到了就送给你!01资料介绍该手册,可分为三大部分,第一大部分介绍C#基础知识,包括面向对象编程以及新的C#13特性。第二大部分介绍.NET9,包括管理和查询数据、监视和改进性能以及使用文件系统、异步流、序列化和加密等。第三大部分介绍如何构建和部署跨平台的应用程序,例如使用ASP.NET Core9.0构建Web应用程序和使用Xamarin.Forms构建移动应用程序和DevOps!按照入门,进阶,精通的模式编写,适合不同层次的读者学习,语言通俗易懂,讲解风趣幽默,风格清新活泼,读来轻松自如,酣畅淋漓!C#13按目录进行编排,每一章下面都有更具体的内容:.NET9也按目录进行编排,每一章下面都有更具体的内容:03如何获取?长按下方二维码,找我助理免费领取长按上方二维码 2 秒 找我助理领取03文中部分内容截图而且,这份资料不是扫描版的,里面的文字都可以直接复制,每篇都有项目实战训练,非常便于我们学习03如何获取?长按下方二维码,找我助理免费领取长按上方二维码 2 秒 找我助理领取04 额外福利学习.NET9,怎么能不会Linux,本公众号前100名粉丝,免费领取2024最新Linux学习手册,",
+      "summary": null,
+      "date": "2024-11-05",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "https://m.blog.csdn.net/u012573563/article/details/141336656",
+      "title": ".NET 9 优化，抢先体验 C# 13 新特性",
+      "snippet": "目录 前言 新特性 Params 集合 锁对象 索引器改进 部分属性 方法组自然类型 ref 和 unsafe 在 async 方法和迭代器中的使用 总结 下载地址 最后 前言 微软即将在 2024年11月12日发布 .NET 9 的最终版本,而08月09日发布的.NET 9 Preview 7 是最终发布前的最后一个预览版。这个版本将与.NET Conf 2024一同亮相,并已与 Visual Studio 2022 17.12 预览版1一同发布,可以直接通过Visual Studio安装。同时Visual Studio Code 和 C# Dev Kit 扩展也支持.NET 9。 C# 13 作为 .NET 9 的一部分,将带来一系列新特性,提升开发灵活性和性能,让编程体验更加流畅。 尽管C# 13 尚未正式发布,但我们可以在 .NET 9 Preview 7 中尝试这些新特性,需要下载最新的 Visual Studio 2022 17.11 预览版。 注意: 目前 C# 13 尚未正式发布,因此功能细节可能会有所调整。 新特性 1、params 集合增强,以提高灵活性 在 C# 13 中,params关键字的使用已经扩展到不仅仅是数组,还可以应用于任何可识别的集合类型,包括System.Span 、System.ReadOnlySpan 和实现了System.Collecti",
+      "summary": null,
+      "date": "2024-08-20",
+      "site": "csdn.net"
+    },
+    {
+      "index": 8,
+      "url": "https://www.zhengchaoqiang.com/tag/c",
+      "title": "C# 个人技术分享",
+      "snippet": "前言 C#8.0 C#9.0 和C#10.0中增加了很多新语法,这里讲解常用、重点的新语法。 部分语法只有VS2022及以上版本才支持,从本节开始使用VS2022+ .net6。...",
+      "summary": null,
+      "date": "2021-10-23",
+      "site": "zhengchaoqiang.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.jb51.net/softs/944573.html",
+      "title": "微软AI开发Microsoft .NET SDK v9.0.0 Mac 中文最新免费版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.jb51.net/softs/926684.html",
+      "title": "NET9.0官方下载 微软AI开发平台Microsoft .NET SDK V9.0.313 中文免费最新版 32/64位 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/wlq_567/article/details/150337095",
+      "title": ".net 学习路线-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.jb51.net/softs/944573.html",
+      "title": ".NET9.0官方下载 微软AI开发Microsoft .NET SDK v9.0.313 Mac 中文最新免费版 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://damodev.csdn.net/6864abb1b93e2f4179629fad.html",
+      "title": "牛逼了!微软2024版《C#13/.NET9中文开源手册》火了,完整PDF开放下载!_microsoft_DotNet讲堂-DAMO开发者矩阵",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.toutiao.com/article/7436578955673322038/",
+      "title": "Microsoft 发布 .NET 9 正式版:数千项改进助力开发者构建现代应用 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.cnblogs.com/shanyou/p/18134625",
+      "title": ".NET 9 预览版 3 发布 - 张善友 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://msdn.microsoft.com/zh-cn/library/kx37x362",
+      "title": "C# 指南 - .NET 托管语言  Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "731875161df7289de874a4076a5baed5e8ece9108956209eeead5fe5a60c68f7",
+    "candidates": "d2a3fcf09d75e8f777b6a6965f0db772dd2c6cddc57cbe8dc1de88083ddf7437",
+    "file": "a703eddae08ec149d8008008a466ecf80b65b25e8105efe759916a31addab927"
+  }
+}

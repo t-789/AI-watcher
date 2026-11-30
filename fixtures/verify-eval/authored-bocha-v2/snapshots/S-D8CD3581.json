@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-D8CD3581",
+  "query_id": "b2/FAM-B2-SLS-TLI/q1",
+  "provider": "bocha",
+  "query": "NASA SLS Block 1 27 metric tons 59,500 pounds to the Moon Space Launch System",
+  "clean_query": "NASA SLS Block 1 27 metric tons 59,500 pounds to the Moon Space Launch System",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:59Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://m.toutiao.com/article/7077198740280443395/",
+      "title": "关于SLS的几个必考点！SLS是不是人类最强火箭？为啥没做回收设计",
+      "snippet": "既然要用于载人登月,SLS就必然是个十足的大家伙。“阿尔忒弥斯1”任务使用的是SLS Block1版本,该火箭采用两级半构型,芯一级对称捆绑两枚固体助推器。SLS芯一级直径8.4米,配备4台继承自航天",
+      "summary": "既然要用于载人登月,SLS就必然是个十足的大家伙。“阿尔忒弥斯1”任务使用的是SLS Block1版本,该火箭采用两级半构型,芯一级对称捆绑两枚固体助推器。SLS芯一级直径8.4米,配备4台继承自航天飞机的RS-25液氢液氧发动机,单台推力 39.38万磅力(约178.63吨,数据参考航天飞机起飞时所用104.5%推力);在芯一级两侧捆绑了2枚同样继承自航天飞机的固体火箭助推器,单枚推力超过350万磅(约1587.6吨);芯二级配备1台RL-10液氢液氧发动机,真空推力2.475万磅[1](约11.23吨);芯二级之上装载的就是“猎户座”飞船,飞船之上安装了发射终止系统。SLS Block1箭长322 英尺(约98米),起飞质量575万磅(约2608吨),起飞推力880 万磅(约3992吨),其近地轨道(LEO)运力达到20.9439万磅[1](约95吨),地月转移轨道(TLI)运力5.9万磅(约27吨)[2]。无论从“身高”、“体重”、“腰围”还是“力气”来看,SLS Block1都超过现役...",
+      "date_published": "2022-03-21T09:02:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 2,
+      "url": "https://sat.huijiwiki.com/wiki/SLS",
+      "title": "太空发射系统 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "太空发射系统 Space Launch System 国籍 美国 研发机构 NASA 高度 98.15 m(Block 1 Crew) 111 m(Block 2 Cargo) 直径 8.4 m(芯一",
+      "summary": "太空发射系统 Space Launch System 国籍 美国 研发机构 NASA 高度 98.15 m(Block 1 Crew) 111 m(Block 2 Cargo) 直径 8.4 m(芯一级) 质量 2608吨 级数 两级半 近地轨道载荷 95吨(Block 1) 105吨(Block 1B) 130吨(Block 2) 地月转移轨道载荷 不小于27吨(Block 1) 38吨(Block 1B Crew) 42吨(Block 1B Cargo) 大于43吨(Block 2 Crew) 大于46吨(Block 2 Cargo) 首次发射时间 2022年11月16日 服役情况 现役 太空发射系统 (Space Launch System,SLS)是美国国家航空航天局设计的的超重型运载火箭,是阿尔忒弥斯计划使用的主要火箭之一,于2022年11月16日首次发射。SLS是现役运载能力最强的运载火箭,也是唯一能一次性将猎户座飞船、宇航员和货物送上月球的火箭。 SLS为载荷提供了更多的有效载荷质量、体积能力和能量,其设计具有灵活性和可进化性,并将为有效载荷开辟新的可能性,包括在月球、火星、土星和木星等地的机器人科学任务。 基本信息 太空发射系统构型演变 型号 助推器 一级发动机 二级发动机 高度/米 质量/吨 LEO 载荷/吨 LTO 载荷/吨 Block 1 Crew 五段式固体助推器 RS-25*4 RL10B-2*1 98.15 2608.2 95 >26(>27) Block 1 Cargo 五段式固体助推器 RS-25*4 RL10B-2*1 <95.4 >27 Block 1B Crew 五段式固体助推器 RS-25*4 RL10C-3*4 111.2 38 Block 1B Cargo 五段式固体助推器 RS-25*4 RL10C-3*4 99.06 42 B",
+      "date_published": "2022-11-17T07:56:38+08:00",
+      "site_name": "sat.huijiwiki.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.theverge.com/23321544/nasa-artemis-sls-orion-explained",
+      "title": "NASA’s SLS megarocket is about to blast the Artemis 1 mission toward the Moon - The Verge",
+      "snippet": "Okay, space fans. The moment is almost here. NASA is about to launch its next-generation rocket for ",
+      "summary": "Okay, space fans. The moment is almost here. NASA is about to launch its next-generation rocket for the first time and send it hurtling out beyond the Moon. It’s going to be a wild time, but honestly, there’s been a lot going on here on Earth, too — axt big thing blasts off.  Consider this your SLS cheat sheet as NASA gears up for its big launch on November 16th.  What is SLS?  It stands for Space Launch System.  That seems like a very boring names and two solid-state boosters and can carry about 27 metric tons up to the general vicinity of the Moon. That’s more than the space shuttle could carry to low earth orbit but less than the Apollo-era Saturn V rocket could carry to the Moon. Future versions of SLS will be able to haul even more.  The SLS and Orion rolling to the launcarrying will",
+      "date_published": "2022-11-15T22:15:00+08:00",
+      "site_name": "The Verge"
+    },
+    {
+      "index": 4,
+      "url": "https://www.163.com/dy/article/JJNNI6T70526AJVH.html",
+      "title": "不出意外的话,美国载人重返月球要落在中国人后面!火箭太空登月nasa航天飞机月飞行任务_网易订阅",
+      "snippet": "SLS重型火箭早期型近地轨道运载能力不低于95吨,地月转移轨道运载能力达到27吨,项目进展似乎一切顺利。 然而,这背后有一个巨大的坑! 转场中的SLS重型运载火箭 首先、 SLS整体技术方案“拼凑性”",
+      "summary": "SLS重型火箭早期型近地轨道运载能力不低于95吨,地月转移轨道运载能力达到27吨,项目进展似乎一切顺利。 然而,这背后有一个巨大的坑! 转场中的SLS重型运载火箭 首先、 SLS整体技术方案“拼凑性”明显,大量依赖老旧产品改造。 SLS主要应用20世纪60~80年代美国航天技术,芯一级采用4台航天飞机的RS-25分级燃烧循环氢氧发动机;",
+      "date_published": "2024-12-18T22:40:51+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 5,
+      "url": "https://pc-tablet.com/nasas-sls-block-1b-a-leap-forward-for-moon-missions/",
+      "title": "NASA's SLS Block 1B: A Leap Forward for Moon Missions",
+      "snippet": "3 Min Read Explore NASA's SLS Block 1B upgrade for future Moon missions, featuring increased power, ",
+      "summary": "3 Min Read Explore NASA's SLS Block 1B upgrade for future Moon missions, featuring increased power, payload capacity, and advanced engine design for Artemis missions and beyond. NASA’s journey back to the Moon is taking a significant leap forward with the unveiling of the Space Launch System’s (SLS) Block 1B configuration. Designed to carry astronauts and cargo to the Moon, Block 1B represents a crucial upgrade over its predecessor, ensuring NASA remains at the forefront of space exploration. Key Highlights of SLS Block 1B Increased Power and Capability: The introduction of the Exploration Upper Stage (EUS) enhances the SLS’s ability to send larger payloads and more astronauts to the Moon. Advanced Engine Design: Block 1B utilizes new-production RS-25 engines, optimized to operate at 111%",
+      "date_published": "2024-03-18T23:45:37+08:00",
+      "site_name": "pc-tablet.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.bilibili.com/read/cv34494248",
+      "title": "NASA新建巨型移动发射装置,为\"阿耳特弥斯\"计划提供支持 - 哔哩哔哩",
+      "snippet": "2024年05月13日21:57 --浏览 · --点赞 · --评论 美国国家航空航天局(NASA)在探索太空的道路上又迈出了坚实的一步,为其SLS Block 1B火箭的运",
+      "summary": "2024年05月13日21:57 --浏览 · --点赞 · --评论 美国国家航空航天局(NASA)在探索太空的道路上又迈出了坚实的一步,为其SLS Block 1B火箭的运行奠定了重要基础。SLS Block 1B,作为一种更大、更强大的火箭变体,肩负着将宇航员送上月球的重任,这一使命自阿波罗时代以来便成为NASA的坚定目标。 近日,NASA成功地将重达260万磅、高达355英尺的钢制平台底座——被称为“移动发射器2”的巨型结构,通过履带式巨型运输机搬迁至其永久性的固定装置上。这一过程的复杂性和精确度令人叹为观止,它不仅是技术上的巨大挑战,更是对人类智慧和勇气的考验。 移动发射器2是NASA探索地面系统计划(EGS)的重要组成部分,它将用于SLS火箭和猎户座飞船的组装、加工和发射。这个平台的建设和搬迁,标志着NASA在重返月球的道路上又迈出了重要的一步。 在搬迁过程中,工程师们采用了精密的操作方法。他们首先将四辆自行式模块运输车开到钢结构组件的两侧下方,然后将底座放到周围的八个千斤顶上。固定好后,施工队移开运输车,用千斤顶将基座抬高18英尺,以便履带车进入结构下方。接着,他们将履带车放在新的基座骨架下,将结构抬高几英寸,并将其重新定位到六个永久性基座(称为安装机构)约200英尺处,完成“千斤顶和固定”操作。 这一过程看似简单,实则蕴含着无数的心血和智慧。每一个细节都需要精确到毫米级别,以确保整个结构的稳定性和安全性。工程师们需要在保证安全的前提下,尽可能地提高操作效率,以缩短建设周期,为SLS Block 1B火箭的发射创造更好的条件。 移动发射器2的建设和搬迁完成后,将开始在其内部安装关键的管道和电气设备。这些设备将为SLS火箭和猎户座飞船的组装、测试和发射提供必要的支持。在整个项目的建设和试运行阶段,移动发射装置将一直留在园区内,以确保其能够",
+      "date_published": "2024-05-13T21:57:00+08:00",
+      "site_name": "哔哩哔哩"
+    },
+    {
+      "index": 7,
+      "url": "https://mil.eastday.com/nsa/221116163614612149640-4.html",
+      "title": "技术派“史上最强”登月火箭SLS首飞,却有点却生不逢时",
+      "snippet": "SLS火箭计划分两阶段发展,SLS第一阶段的目标是发展出SLS Block 1火箭,使用航天飞机贮箱衍生的8.4米大直径贮箱,并使用航天飞机主发动机(SSME)作为芯级发动机,还捆绑两枚航天飞机技术衍",
+      "summary": "SLS火箭计划分两阶段发展,SLS第一阶段的目标是发展出SLS Block 1火箭,使用航天飞机贮箱衍生的8.4米大直径贮箱,并使用航天飞机主发动机(SSME)作为芯级发动机,还捆绑两枚航天飞机技术衍生的固体助推器,只有过渡性上面级(ICPS)直接使用Delta IV火箭的第二级(DCSS)。SLS Block 1火箭的近地轨道运力70吨级,同时具备将大于27吨的载荷送入地月转移轨道(TLI)的能力。NASA后来表示SLS Block 1火箭的近地轨道运力是95吨,不过此举除了排行榜好看外并没有实际意义,毕竟这种火箭唯一的用途就是发射约27吨重的“猎户座”载人飞船。 SLS第二阶段发展目标是研制出SLS Block 2型号,但后来又出现了过渡性的Block 1B火箭。第二阶段的核心是新研制的大型低温上面级,它后来被称为探索上面级(EUS)。EUS使用8.4米直径的液氢贮箱,推进剂比5米直径的ICPS/DCSS多好几倍,它还使用4台RL10C-3氢氧发动机提高推重比。EUS的使用让SLS Block 1B火箭的近地轨道运力提高到105吨,而关键的TLI运力提高到38吨(载人)/42吨(货运),比SLS Block 1火箭运力提高了十几吨,为满足更大的需求奠定了基础。NASA还有继续研制SLS Block2的想法,它还将换上性能更强大的固体助推器,TLI运力对应增加到43吨和46吨,据称近地轨道运力可以提高到130吨级。SLS Block2火箭超过了“土星五号”当初的118吨低轨运力,并为未来载人火星任务发射大型模块奠定了基础。",
+      "date_published": "2022-11-16T16:36:00+08:00",
+      "site_name": "东方军事网"
+    },
+    {
+      "index": 8,
+      "url": "http://news.softpedia.com/news/NASA-Unveils-New-Space-Launch-System-221768.shtml",
+      "title": "NASA Unveils New Space Launch System",
+      "snippet": "2 photos The SLS will be able to deliver as much as 130 tons of cargo to low-Earth orbit During a co",
+      "summary": "2 photos The SLS will be able to deliver as much as 130 tons of cargo to low-Earth orbit During a conference held yesterday, September 14, officials at the American space agency announced the designs for the newest vehicle NASA will start developing, the Space Launch System (SLS) heavy-lift rocket. The machine is impressive indeed. Its main role is to be capable of putting between 70 and 129 tons (150,000 to 280,000 pounds) in low-Earth orbit. If this capability is attained, then smaller payloads could be sent to much more distant locations. Such payloads may include manned or unmanned spacecraft. The SLS was designed specifically to be compatible with the Orion Multi-Purpose Crew Exploration vehicle (MPCV) Lockheed Martin is developing for the American space agency. This is in tune with U",
+      "date_published": "2011-09-15T07:02:00+08:00",
+      "site_name": "news.softpedia.com"
+    },
+    {
+      "index": 9,
+      "url": "https://tech.huanqiu.com/article/43XldSI3zl8",
+      "title": "NASA开始组装大型月球火箭SLS的核心级",
+      "snippet": "与两个固体火箭助推器一起,SLS火箭将提供超过880万磅的推力,以发射NASA Artemis月球任务中的第一发",
+      "summary": "与两个固体火箭助推器一起,SLS火箭将提供超过880万磅的推力,以发射NASA Artemis月球任务中的第一发",
+      "date_published": "2024-08-21T15:59:00+08:00",
+      "site_name": "环球网科技"
+    },
+    {
+      "index": 10,
+      "url": "https://www.cmse.gov.cn/art/2015/7/28/art_534_13064.html",
+      "title": "NASA完成SLS火箭“Block” 1型的关键设计评审",
+      "snippet": "图:SLS火箭“Block”1型概念图(图片来源:NASA网站)\n据美国国家航空航天局网站2015年7月24日报道,近日,美国国家航空航天局(NASA)完成了对“航天发射系统”(SLS)“Block”",
+      "summary": "图:SLS火箭“Block”1型概念图(图片来源:NASA网站)\n据美国国家航空航天局网站2015年7月24日报道,近日,美国国家航空航天局(NASA)完成了对“航天发射系统”(SLS)“Block”\n1型火箭的关键设计评审。评审团队由13个小组组成,历时11周,完成了对超过1000份数据文件的审查。\n这次评审是在SLS全面制造之前,NASA对火箭的设计与开发所进行的最后一次全面审查。SLS项目管理人员将会把关键设计审查委员会和常务审查委员会的评审报告提交给马歇尔中心管理委员会。管理委员会通过后,报告将提交给NASA总部的载人探索与运行委员会。\n此次关键设计评审的是SLS火箭三种配型中的第一个:“Block”\n1。火箭直立约98米高,自重约2500吨,能够提供3810吨的推力,携带70吨有效载荷。其第一次任务——“探索任务”-1将发射不载人的“猎户座”飞船,以验证SLS火箭与“猎户座”飞船集成系统的性能。\n目前,“Block”\n1仍需要包括固体火箭助推器、强大的发动机、飞行计算机、航空电子设备及火箭芯级在内的许多关键部件才能进行发射任务。火箭芯级高度超过60米,直径约8.4米,将携带低温液态氢和液态氧,为4个RS-25火箭发动机提供燃料。NASA已经完成了对SLS火箭芯级、助推器和发动机的单元级关键设计审查,正在进行对集成的航天器及有效载荷的关键设计审查。\nNASA马歇尔太空飞行中心SLS项目经理托德o梅(Todd\nMay)称,彻底的评审需要来自不同领域的工程专家评估所有项目,从航空电子设备和软件到集成系统测试设计和规划。通过关键设计评审,NASA能够确保SLS的设计安全可靠,满足未来的深空任务要求。\n此次关键设计审查的成功证明,SLS火箭的设计可以接受的风险满足系统要求,可继续进行全面生产、组装、集成以及测试工作。目前,SLS已经开始为下一次重大评审做好准备,包括设计认证",
+      "date_published": "2015-07-28T00:00:00+08:00",
+      "site_name": "中国载人航天官方网站"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/H2PDN02F05529X4O.html",
+      "title": "登月进入倒计时!美国太空发射系统及猎户座飞船已经推到发射台火箭月球_网易订阅",
+      "snippet": "载人版的SLS火箭全高98米,全重约2608吨,近地轨道运载能力约为95吨,地月转移轨道运载能力为27吨,是当前全球运力最强的火箭,嗯,不包括spacex的星舰。 SLS火箭转运 SLS火箭也是全球三",
+      "summary": "载人版的SLS火箭全高98米,全重约2608吨,近地轨道运载能力约为95吨,地月转移轨道运载能力为27吨,是当前全球运力最强的火箭,嗯,不包括spacex的星舰。 SLS火箭转运 SLS火箭也是全球三大“鸽王”之一,另外两个分别是俄罗斯的科学号实验舱、詹姆斯韦伯太空望远镜,但都已经在去年发射升空。 SLS火箭本来也计划在2021年发射,但在最后演练的时候燃料控制阀发生故障,只好推迟发射。",
+      "date_published": "2022-03-19T07:35:02+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xdf.cn/bbc/yingyu/202205/11821511.html",
+      "title": "美国航空航天局新月球火箭首次亮相 Nasa's giant new SLS Moon rocket makes its debut-新东方网",
+      "snippet": "(本节目所用的音频资源于2022年3月发表。)\n美国航空航天局(\nNASA\n)首次推出新巨型月球火箭。该飞行器被称作\n“太空发射系统(\nSpace\nLaunch\nSystem,\nSLS\n)”,它被带到",
+      "summary": "(本节目所用的音频资源于2022年3月发表。)\n美国航空航天局(\nNASA\n)首次推出新巨型月球火箭。该飞行器被称作\n“太空发射系统(\nSpace\nLaunch\nSystem,\nSLS\n)”,它被带到佛罗里达州肯尼迪航天中心的\n39B\n号发射台上进行模拟倒计时演习。\nThey\ncall\nit\nthe\nSpace\nLaunch\nSystem,\nor\nSLS,\nand\nit's\na\ncolossus.\nMore\npowerful\nthan\nthe\nApollo-era\nrockets,\nthis\nnew\nvehicle\nis\ndesigned\nto\nbe\nable\nto\nsend\nso\nmuch\nequipment\nand\ncargo\nto\nthe\nMoon,\nthe\nmen\nand\nwomen\nwill\nbe\nable\nto\nstay\nthere\nfor\nextended\nperiods.\n它被称为\n“太空发射系统”,简称\n“SLS”,是个庞然大物。这种新型运载工具比阿波罗时代的火箭更强大,设计它是为了向月球运送大量设备和物资,使得人类能在那里停留更长时间。\nNasa\ndispatched\na\nmammoth\ntractor\nto\nferry\nthe\nSLS\nfrom\nits\nassembly\nbuilding\nto\nthe\nlaunch\npad\nat\nthe\nKennedy\nSpace\nCenter.\nOnce\nfully\ninstalled,\nengineers\nwill\nconduct\na\ndummy\ncountdown\nto\ncheck\nall\nthe\nsystems\nare\nworking.\n美国航空航天局派出了一辆巨型拖车,将\n“太空发射系统”\n火箭从其装配大楼运送到肯尼迪航天中心的发射台。一旦安装完毕,工程师将进行模拟倒计时,以检查所有系统是否运转正常。\nIf",
+      "date_published": "2022-05-04T21:47:00+08:00",
+      "site_name": "新东方网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/art/2016/2/14/art_534_27003.html",
+      "title": "NASA开始制造SLS火箭芯级模型",
+      "snippet": "据美国国家航空航天局2月12日报道,近日,美国国家航空航天局(NASA)已经开始制造航天发射系统(SLS)火箭芯级的实物模型。\nSLS火箭模型的芯级高达213英尺(65米),NASA称是按照SLS火箭",
+      "summary": "据美国国家航空航天局2月12日报道,近日,美国国家航空航天局(NASA)已经开始制造航天发射系统(SLS)火箭芯级的实物模型。\nSLS火箭模型的芯级高达213英尺(65米),NASA称是按照SLS火箭“Block\n1”型的比例打造。该模型将参照“Block\n1”型的设计,能够携带低温液氢和液氧,以推动火箭的四个RS-25发动机。此外,这个重达23万磅(10.4吨)的实体模型将为NASA提供SLS的剥离和组装方案。该模型预计于2017年完成制造并进行测试,接下来将被转移到米丘德装配工厂。\nNASA的SLS火箭将于2018年制造完成,并将开启人类探索太空的新纪元。届时,SLS火箭将把载有航天员的“猎户座”飞船送入太空,其最终目的地是火星。(张媞媞\n编译)",
+      "date_published": "2016-02-14T00:00:00+08:00",
+      "site_name": "中国载人航天官方网站"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ofm.co.za/article/international/320044/historic-leap-forward-for-nasa-s-moon-programme",
+      "title": "Historic leap forward for NASA’s moon programme  OFM",
+      "snippet": "The milestone event kicked off a journey that will send an uncrewed spacecraft around the moon, pavi",
+      "summary": "The milestone event kicked off a journey that will send an uncrewed spacecraft around the moon, paving the way for NASA to return astronauts to the lunar surface for the first time in half a century. CNN reports the towering, 322-foot-tall (98-meter-tall) Space Launch System, or SLS, rocket lit its engines at 1:47 a.m. ET. It emitted up to 9 million pounds (4.1 million kilograms) of thrust to haul itself off the launchpad in Florida and into the air, streaking vibrantly across the night sky. LIVE NOW: The #Artemis era of exploration begins today with @NASAArtemis I, the first integrated test flight of the rocket and spacecraft that will bring humanity to the Moon. Watch @NASA_SLS and @NASA_Orion embark on their first voyage. https://t.co/Ngak08VFb0 — NASA (@NASA) November 16, 2022 Atop the",
+      "date_published": "2022-09-10T16:11:00+08:00",
+      "site_name": "www.ofm.co.za"
+    },
+    {
+      "index": 15,
+      "url": "https://3g.163.com/news/article/IVSV85GC05567K7N.html",
+      "title": "美国深空探索火箭发射系统",
+      "snippet": "块 1 – 初始 SLS 配置\nNASA 的太空发射系统(SLS)是一种超重型运载火箭,为人类探索地球轨道以外的空间奠定了基础。凭借其前所未有的功率和能力,SLS 是唯一能够在一次任务中将猎户座、宇航",
+      "summary": "块 1 – 初始 SLS 配置\nNASA 的太空发射系统(SLS)是一种超重型运载火箭,为人类探索地球轨道以外的空间奠定了基础。凭借其前所未有的功率和能力,SLS 是唯一能够在一次任务中将猎户座、宇航员和货物直接送往月球的火箭。\nSLS 是世界上最强大的火箭,提供更多的有效载荷质量、体积能力和能量,可以比任何其他运载工具携带更多的有效载荷到深空。SLS火箭被设计为可进化的,这使得执行更多类型的任务成为可能,包括人类前往月球和火星的任务以及前往月球、 火星 、土星和木星等地方的机器人科学任务。\n阿耳忒弥斯一号堆放在佛罗里达州肯尼迪航天中心的车辆装配大楼内\nSLS 团队已经交付并正在为阿尔忒弥斯一号任务做准备,这是自土星五号以来 NASA 为人类 太空 旅行建造的第一枚探索级火箭。工程师和行业合作伙伴正在为接下来的几次阿尔忒弥斯任务交付火箭方面取得进展。\n探索地球轨道之外的力量\n为了满足美国未来对深空任务的需求,SLS 将演变成越来越强大的配置。SLS 专为深空任务而设计,将把 猎户座 或其他货物发送到月球,月球距离 NASA 国际空间站近地轨道所在位置近 1000 倍。高性能火箭将提供动力帮助猎户座达到每小时 24,500 英里的速度——这是将其送往月球所需的速度。\n每个 SLS 配置都使用带有四个 RS-25 引擎的核心级。第一个 SLS 运载工具称为 Block 1,可以将超过 27 公吨 (t) 或 59,500 磅 (lbs.) 的物体发送到月球以外的轨道。它将由两个五段固体火箭助推器和四个 RS-25 液体推进剂发动机提供动力。到达太空后,临时低温推进阶段(ICPS)将猎户座送上月球。前三个 Artemis 任务将使用带有 ICPS 的 Block 1 火箭。\nBlock 1B 载人飞行器将使用新的、更强大的探索上级(EUS)来执行更雄心勃勃的任务。Block 1B",
+      "date_published": "2024-04-16T18:13:00+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 16,
+      "url": "https://m.163.com/dy/article/HGF5HHMS0531UMRA.html",
+      "title": "虽然不顺，但SLS火箭小故障难不倒美国！成本反而是棘手问题",
+      "snippet": "太空发射系统(SLS)是美国最新研制的重型运载火箭,其中一个目的就是重返月球。这款 火箭 分为Block 1,Block 2和Block 2A三型。其中SLS block1运载火箭就是 美国 最近要发",
+      "summary": "太空发射系统(SLS)是美国最新研制的重型运载火箭,其中一个目的就是重返月球。这款 火箭 分为Block 1,Block 2和Block 2A三型。其中SLS block1运载火箭就是 美国 最近要发射,却多次因故障多次延期的火箭。 据说SLS block1运载火箭已经先后延期17次了,可谓一波三折。 对此,很多网友都幸灾乐祸,觉得美国技术不行了,甚至怀疑当年美国“阿波罗”登月计划是假的。 然而,瘦死的骆驼比马大,美国的技术实力仍然十分雄厚,还不至于造不出SLS登月火箭。\nSLS block1运载火箭\n虽然SLS火箭是美国最新研制的火箭,但其本质上就是美国航天飞机的技术移植。\n据了解,SLS火箭是美国 航天飞机 衍生出来的重型一次性运载火箭。它是美国宇航局的“深空探测计划”的一部分,包括载人火星和载人月球任务。\nSLS火箭Block 1,Block 2和Block 2A三个型号芯一级主发动机都是4台RS-25氢氧发动机,直接移植美国航天飞机的主发动机;两个助推器是固体火箭发动机,技术来自美国航天飞机的助推器。其中,SLS Block 1型高98.3米,是载人型运载火箭,起飞重量2603吨,起飞推力约3752吨, 近地轨道运力70吨,地月转移轨道运力27吨 ;SLS Block 2型高111.25米,起飞重量约3000吨,起飞推力4750吨, 近地有效载荷130吨,地月转移轨道有效载荷45吨 ,预计首次发射日期为2029年;Block 2A型运力增大型号, 近地有效载荷143吨,甚至可能提升到160吨,目前仍处于规划期,存在较多变数。\n1、助推器简介。\nSLS火箭的助推器分为Block 1型和Block 2型,都采用伞降回收,可重复使用。\nBlock 1型的助推器直接采用航天飞机的SRB助推器,基本元件包括发动机(含壳体,推进剂,点火器和喷管),主结构体,分离系统,飞行控制仪",
+      "date_published": "2022-09-05T07:22:00+08:00",
+      "site_name": "网易"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://m.toutiao.com/article/7077198740280443395/",
+      "title": "关于SLS的几个必考点！SLS是不是人类最强火箭？为啥没做回收设计",
+      "snippet": "既然要用于载人登月,SLS就必然是个十足的大家伙。“阿尔忒弥斯1”任务使用的是SLS Block1版本,该火箭采用两级半构型,芯一级对称捆绑两枚固体助推器。SLS芯一级直径8.4米,配备4台继承自航天飞机的RS-25液氢液氧发动机,单台推力 39.38万磅力(约178.63吨,数据参考航天飞机起飞时所用104.5%推力);在芯一级两侧捆绑了2枚同样继承自航天飞机的固体火箭助推器,单枚推力超过350万磅(约1587.6吨);芯二级配备1台RL-10液氢液氧发动机,真空推力2.475万磅[1](约11.23吨);芯二级之上装载的就是“猎户座”飞船,飞船之上安装了发射终止系统。SLS Block1箭长322 英尺(约98米),起飞质量575万磅(约2608吨),起飞推力880 万磅(约3992吨),其近地轨道(LEO)运力达到20.9439万磅[1](约95吨),地月转移轨道(TLI)运力5.9万磅(约27吨)[2]。无论从“身高”、“体重”、“腰围”还是“力气”来看,SLS Block1都超过现役...",
+      "summary": null,
+      "date": "2022-03-21",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 2,
+      "url": "https://sat.huijiwiki.com/wiki/SLS",
+      "title": "太空发射系统 - 卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "太空发射系统 Space Launch System 国籍 美国 研发机构 NASA 高度 98.15 m(Block 1 Crew) 111 m(Block 2 Cargo) 直径 8.4 m(芯一级) 质量 2608吨 级数 两级半 近地轨道载荷 95吨(Block 1) 105吨(Block 1B) 130吨(Block 2) 地月转移轨道载荷 不小于27吨(Block 1) 38吨(Block 1B Crew) 42吨(Block 1B Cargo) 大于43吨(Block 2 Crew) 大于46吨(Block 2 Cargo) 首次发射时间 2022年11月16日 服役情况 现役 太空发射系统 (Space Launch System,SLS)是美国国家航空航天局设计的的超重型运载火箭,是阿尔忒弥斯计划使用的主要火箭之一,于2022年11月16日首次发射。SLS是现役运载能力最强的运载火箭,也是唯一能一次性将猎户座飞船、宇航员和货物送上月球的火箭。 SLS为载荷提供了更多的有效载荷质量、体积能力和能量,其设计具有灵活性和可进化性,并将为有效载荷开辟新的可能性,包括在月球、火星、土星和木星等地的机器人科学任务。 基本信息 太空发射系统构型演变 型号 助推器 一级发动机 二级发动机 高度/米 质量/吨 LEO 载荷/吨 LTO 载荷/吨 Block 1 Crew 五段式固体",
+      "summary": null,
+      "date": "2022-11-17",
+      "site": "huijiwiki.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.theverge.com/23321544/nasa-artemis-sls-orion-explained",
+      "title": "NASA’s SLS megarocket is about to blast the Artemis 1 mission toward the Moon - The Verge",
+      "snippet": "Okay, space fans. The moment is almost here. NASA is about to launch its next-generation rocket for the first time and send it hurtling out beyond the Moon. It’s going to be a wild time, but honestly, there’s been a lot going on here on Earth, too — axt big thing blasts off. Consider this your SLS cheat sheet as NASA gears up for its big launch on November 16th. What is SLS? It stands for Space Launch System. That seems like a very boring names and two solid-state boosters and can carry about 27 metric tons up to the general vicinity of the Moon. That’s more than the space shuttle could carry ",
+      "summary": null,
+      "date": "2022-11-15",
+      "site": "theverge.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.163.com/dy/article/JJNNI6T70526AJVH.html",
+      "title": "不出意外的话,美国载人重返月球要落在中国人后面!火箭太空登月nasa航天飞机月飞行任务_网易订阅",
+      "snippet": "SLS重型火箭早期型近地轨道运载能力不低于95吨,地月转移轨道运载能力达到27吨,项目进展似乎一切顺利。 然而,这背后有一个巨大的坑! 转场中的SLS重型运载火箭 首先、 SLS整体技术方案“拼凑性”明显,大量依赖老旧产品改造。 SLS主要应用20世纪60~80年代美国航天技术,芯一级采用4台航天飞机的RS-25分级燃烧循环氢氧发动机;",
+      "summary": null,
+      "date": "2024-12-18",
+      "site": "163.com"
+    },
+    {
+      "index": 5,
+      "url": "https://pc-tablet.com/nasas-sls-block-1b-a-leap-forward-for-moon-missions/",
+      "title": "NASA's SLS Block 1B: A Leap Forward for Moon Missions",
+      "snippet": "3 Min Read Explore NASA's SLS Block 1B upgrade for future Moon missions, featuring increased power, payload capacity, and advanced engine design for Artemis missions and beyond. NASA’s journey back to the Moon is taking a significant leap forward with the unveiling of the Space Launch System’s (SLS) Block 1B configuration. Designed to carry astronauts and cargo to the Moon, Block 1B represents a crucial upgrade over its predecessor, ensuring NASA remains at the forefront of space exploration. Key Highlights of SLS Block 1B Increased Power and Capability: The introduction of the Exploration Upp",
+      "summary": null,
+      "date": "2024-03-18",
+      "site": "pc-tablet.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.bilibili.com/read/cv34494248",
+      "title": "NASA新建巨型移动发射装置,为\"阿耳特弥斯\"计划提供支持 - 哔哩哔哩",
+      "snippet": "2024年05月13日21:57 --浏览 · --点赞 · --评论 美国国家航空航天局(NASA)在探索太空的道路上又迈出了坚实的一步,为其SLS Block 1B火箭的运行奠定了重要基础。SLS Block 1B,作为一种更大、更强大的火箭变体,肩负着将宇航员送上月球的重任,这一使命自阿波罗时代以来便成为NASA的坚定目标。 近日,NASA成功地将重达260万磅、高达355英尺的钢制平台底座——被称为“移动发射器2”的巨型结构,通过履带式巨型运输机搬迁至其永久性的固定装置上。这一过程的复杂性和精确度令人叹为观止,它不仅是技术上的巨大挑战,更是对人类智慧和勇气的考验。 移动发射器2是NASA探索地面系统计划(EGS)的重要组成部分,它将用于SLS火箭和猎户座飞船的组装、加工和发射。这个平台的建设和搬迁,标志着NASA在重返月球的道路上又迈出了重要的一步。 在搬迁过程中,工程师们采用了精密的操作方法。他们首先将四辆自行式模块运输车开到钢结构组件的两侧下方,然后将底座放到周围的八个千斤顶上。固定好后,施工队移开运输车,用千斤顶将基座抬高18英尺,以便履带车进入结构下方。接着,他们将履带车放在新的基座骨架下,将结构抬高几英寸,并将其重新定位到六个永久性基座(称为安装机构)约200英尺处,完成“千斤顶和固定”操作。 这一过程看似简单,实则蕴含着无数的心血和智慧。",
+      "summary": null,
+      "date": "2024-05-13",
+      "site": "bilibili.com"
+    },
+    {
+      "index": 7,
+      "url": "https://mil.eastday.com/nsa/221116163614612149640-4.html",
+      "title": "技术派“史上最强”登月火箭SLS首飞,却有点却生不逢时",
+      "snippet": "SLS火箭计划分两阶段发展,SLS第一阶段的目标是发展出SLS Block 1火箭,使用航天飞机贮箱衍生的8.4米大直径贮箱,并使用航天飞机主发动机(SSME)作为芯级发动机,还捆绑两枚航天飞机技术衍生的固体助推器,只有过渡性上面级(ICPS)直接使用Delta IV火箭的第二级(DCSS)。SLS Block 1火箭的近地轨道运力70吨级,同时具备将大于27吨的载荷送入地月转移轨道(TLI)的能力。NASA后来表示SLS Block 1火箭的近地轨道运力是95吨,不过此举除了排行榜好看外并没有实际意义,毕竟这种火箭唯一的用途就是发射约27吨重的“猎户座”载人飞船。 SLS第二阶段发展目标是研制出SLS Block 2型号,但后来又出现了过渡性的Block 1B火箭。第二阶段的核心是新研制的大型低温上面级,它后来被称为探索上面级(EUS)。EUS使用8.4米直径的液氢贮箱,推进剂比5米直径的ICPS/DCSS多好几倍,它还使用4台RL10C-3氢氧发动机提高推重比。EUS的使用让SLS Block 1B火箭的近地轨道运力提高到105吨,而关键的TLI运力提高到38吨(载人)/42吨(货运),比SLS Block 1火箭运力提高了十几吨,为满足更大的需求奠定了基础。NASA还有继续研制SLS Block2的想法,它还将换上性能更强大的固体助推器,TLI运力对应增加到43吨和46吨,据",
+      "summary": null,
+      "date": "2022-11-16",
+      "site": "eastday.com"
+    },
+    {
+      "index": 8,
+      "url": "http://news.softpedia.com/news/NASA-Unveils-New-Space-Launch-System-221768.shtml",
+      "title": "NASA Unveils New Space Launch System",
+      "snippet": "2 photos The SLS will be able to deliver as much as 130 tons of cargo to low-Earth orbit During a conference held yesterday, September 14, officials at the American space agency announced the designs for the newest vehicle NASA will start developing, the Space Launch System (SLS) heavy-lift rocket. The machine is impressive indeed. Its main role is to be capable of putting between 70 and 129 tons (150,000 to 280,000 pounds) in low-Earth orbit. If this capability is attained, then smaller payloads could be sent to much more distant locations. Such payloads may include manned or unmanned spacecr",
+      "summary": null,
+      "date": "2011-09-15",
+      "site": "softpedia.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://tech.huanqiu.com/article/43XldSI3zl8",
+      "title": "NASA开始组装大型月球火箭SLS的核心级",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.cmse.gov.cn/art/2015/7/28/art_534_13064.html",
+      "title": "NASA完成SLS火箭“Block” 1型的关键设计评审",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/H2PDN02F05529X4O.html",
+      "title": "登月进入倒计时!美国太空发射系统及猎户座飞船已经推到发射台火箭月球_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xdf.cn/bbc/yingyu/202205/11821511.html",
+      "title": "美国航空航天局新月球火箭首次亮相 Nasa's giant new SLS Moon rocket makes its debut-新东方网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/art/2016/2/14/art_534_27003.html",
+      "title": "NASA开始制造SLS火箭芯级模型",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ofm.co.za/article/international/320044/historic-leap-forward-for-nasa-s-moon-programme",
+      "title": "Historic leap forward for NASA’s moon programme  OFM",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://3g.163.com/news/article/IVSV85GC05567K7N.html",
+      "title": "美国深空探索火箭发射系统",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.163.com/dy/article/HGF5HHMS0531UMRA.html",
+      "title": "虽然不顺，但SLS火箭小故障难不倒美国！成本反而是棘手问题",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "685cea458923313bacc09d97db9d316a33c8155636409e8dee97f7862c83d0be",
+    "candidates": "98542812ec356e191d0de6400d04bdc514ef3d1f39d988f65deafe63302e7804",
+    "file": "de5c9462a0977e2de862aa07e3fbf490412f93286e22f420c9be23909e7ccee2"
+  }
+}

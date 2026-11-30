@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-F814B258",
+  "query_id": "b6-dev/Q-36",
+  "provider": "bocha",
+  "query": "MacBook Air M4 16GB统一内存 24GB 32GB 256GB存储",
+  "clean_query": "MacBook Air M4 16GB统一内存 24GB 32GB 256GB存储",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:10Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://store.apple.com/cn-k12/shop/go/macbookair",
+      "title": "购买 MacBook Air - 教育 - Apple (中国大陆)",
+      "snippet": "选购 MacBook Air 的考虑要点 你可以在下一步定制自己的笔记本电脑配置。 统一内存 集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神",
+      "summary": "选购 MacBook Air 的考虑要点 你可以在下一步定制自己的笔记本电脑配置。 统一内存 集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神经网络引擎间快速地共享数据 可同时运行多个 app,并且依然保持快速灵敏的性能表现 增加内存可同时运行更多 app,进行多任务处理更快更流畅 MacBook Air 最高可选配 24GB 内存 存储设备 固态硬盘 (SSD) 是你在 MacBook Air 上的存储空间,用于保存各类文档、照片、音乐、视频和其他文件 性能表现惊人,开机、启动 app、打开文件和浏览资料库时速度超快 MacBook Air 最高可选配 2TB 存储容量 AppleCare+ 服务计划 (适用于 Mac) 适用于 Mac 的AppleCare+ 服务计划可提供专家技术支持,以及来自 Apple 的额外硬件保修服务,包括不限次数的意外损坏保修服务,每次收取相应的服务费:对于屏幕损坏或机身外壳损坏,收取 RMB 799 的服务费;",
+      "date_published": "2024-11-13T13:22:16+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 2,
+      "url": "http://www.apple.com/cn/shop/goto/buy_mac/macbook_air/13_inch",
+      "title": "选择你的新款 MacBook Air。",
+      "snippet": "RMB 7999 起 \n选择外观 M4 芯片,配备 10 核中央处理器和 8 核图形处理器 处理器 256GB 存储容量 \n新款\n 10 核中央处理器\n 8 核图形处理器\n 16GB 统一内存\n 25",
+      "summary": "RMB 7999 起 \n选择外观 M4 芯片,配备 10 核中央处理器和 8 核图形处理器 处理器 256GB 存储容量 \n新款\n 10 核中央处理器\n 8 核图形处理器\n 16GB 统一内存\n 256GB 固态硬盘 ¹\n:约 RMB 931‡。\n选择外观 M4 芯片机型配备 10 核中央处理器和 10 核图形处理器 处理器 512GB 存储容量 天蓝色\n天蓝色 银色 星光色 午夜色\n新款\n 10 核中央处理器\n 10 核图形处理器\n 16GB 统一内存\n 512GB 固态硬盘  脚注  ¹\n16 核神经网络引擎 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示² 12MP Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 支持最多两台外接显示器 带有触控 ID 的妙控键盘 力度触控板 35W 双 USB-C 端口小型电源适配器\n为 Apple 智能预备好 脚注 ∆\nRMB 396/月 (24 期)\n或\nRMB 9,499\n含增值税及其他法定税费 :约 RMB 1,103‡。\n 可享免息分期付款 (13 英寸 MacBook Air - 天蓝色 skyblue 的分期付款选项)\n添加折抵设备\n用你符合条件的电脑来换购新 Mac,可享受折抵优惠。我们也可以免费将其回收处理*。\n如何进行折抵换购?\n立即开始 \n轻松运行多个 app 编辑数千张照片或剪辑 4K 视频 \n可同时运行多个 app,并且依然保持快速灵敏的性能表现 增加内存可同时运行更多 app,进行多任务处理更快更流畅 MacBook Air 最高可选配 32GB 内存\n存储设备\n固态硬盘 (SSD) 是你在 Mac 上的存储空间,用于保存各类文档、照片、音乐、视频和其他文件\n性能表现惊人,开机、启动 app、打开文件和浏览资料库时速度超快 MacBook Air 最高可选配",
+      "date_published": "2025-04-06T07:06:11+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 3,
+      "url": "https://www.apple.com/hk/macbook-air/specs/",
+      "title": "MacBook Air 13 吋及 15 吋配備 M4 晶片 - 技術規格 - Apple (香港)",
+      "snippet": "到\napple.com\n利用以下選項配置你的\nMacBook\nAir:\n到\napple.com\n利用以下選項配置你的\nMacBook\nAir:\nM4\n配備\n10\n核心\nCPU\n及\n10\n核心\nGPU\n",
+      "summary": "到\napple.com\n利用以下選項配置你的\nMacBook\nAir:\n到\napple.com\n利用以下選項配置你的\nMacBook\nAir:\nM4\n配備\n10\n核心\nCPU\n及\n10\n核心\nGPU\n24GB\n或\n32GB\n統一記憶體\n512G、1TB\n或\n2TB\nSSD\n35W\n雙\nUSB-C\n連接埠電源轉換器或\n70W\nUSB-C\n電源轉換器\n24GB\n或\n32GB\n統一記憶體\n1TB\n或\n2TB\nSSD\n70W\nUSB-C\n電源轉換器\n32GB\n統一記憶體\n1TB\n或\n2TB\nSSD\n70W\nUSB-C\n電源轉換器",
+      "date_published": "2025-12-23T11:45:04+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 4,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6L4CH/A",
+      "title": "定制你的 15 英寸 MacBook Air - 午‍夜色",
+      "snippet": "查看图库\n 免费送货或到店取货 \n 简单免费的退货服务 \n有 Mac 购买方面的疑问? \n与 Mac Specialist 专家在线交流 (在新窗口中打开)  。\nApple M4 芯片 (10 核中",
+      "summary": "查看图库\n 免费送货或到店取货 \n 简单免费的退货服务 \n有 Mac 购买方面的疑问? \n与 Mac Specialist 专家在线交流 (在新窗口中打开)  。\nApple M4 芯片 (10 核中央处理器、10 核图形处理器和 16 核神经网络引擎) 24GB 统一内存 512GB 固态硬盘 15.3 英寸 Liquid 视网膜显示屏,支持原彩显示² 12MP Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 35W 双 USB‑C 端口小型电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音)\n为 Apple 智能预备好 脚注 ∆\n 每位顾客限购 6 台 13 英寸 MacBook Air。\n 每位顾客限购 6 台 15 英寸 MacBook Air。\n添加折抵设备\n用你符合条件的电脑来换购新 Mac,可享受折抵优惠。我们也可以免费将其回收处理*。\n如何进行折抵换购?\n立即开始 折抵换购\n硬件\n内存\n多大的内存适合你?\n24GB 统一内存\n32GB 统一内存 +  RMB 1,500\n存储设备\n多大的存储容量适合你?\n512GB 固态硬盘\n1TB 固态硬盘 +  RMB 1,500\n2TB 固态硬盘 +  RMB 4,500\n电源适配器\n哪款电源适配器适合你? 电源适配器\n35W 双 USB‑C 端口小型电源适配器\n70W USB-C 电源适配器\n键盘语言\n进一步了解 键盘语言\n键盘语言\n预装软件\nFinal Cut Pro\n进一步了解 Final Cut Pro\n不用,谢谢\nFinal Cut Pro +  RMB 1,998\nLogic Pro\n进一步了解 Logic Pro\n不用,谢谢\nLogic Pro +  RMB 1,298\n需要考虑一下?\n将此设备加入你的收藏,即可先保留全部配置选择,之后随时回来再继续选购。\nR",
+      "date_published": "2025-03-13T01:01:29+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/866674101_121798711",
+      "title": "苹果M4 MacBook Air六大升级曝光,最高32GB运存助力AI时代_需求_方面__trans_",
+      "snippet": "苹果M4 MacBook Air即将上市,六大升级亮点引发广泛关注。首先,搭载M4芯片,配备10核CPU、10核GPU和16核神经引擎,神经引擎每秒运算高达38万亿次,为未来智能功能提供强大支持。其次",
+      "summary": "苹果M4 MacBook Air即将上市,六大升级亮点引发广泛关注。首先,搭载M4芯片,配备10核CPU、10核GPU和16核神经引擎,神经引擎每秒运算高达38万亿次,为未来智能功能提供强大支持。其次,支持双外接显示器,在开盖状态下同时运行两个显示器,极大提升多任务处理效率。电池寿命方面,M4芯片优化设计,续航能力显著提升,满足用户长时间使用需求。 在存储配置上,M4 MacBook Air默认16GB RAM,最高可选32GB,充分满足AI任务对运存的需求。屏幕方面,新增纳米纹理显示屏选项,提升视觉效果,带来更细腻的显示体验。此外,升级1200万像素CenterStage相机,支持更清晰的视频会议,满足远程办公需求。 总体来看,M4 MacBook Air在性能、显示、摄像头等方面全面升级,尤其在AI功能上的优化,为用户提供更高效的工作体验。建议用户根据需求选择合适配置,搭配搜狐简单AI工具,进一步提升工作效率和创作能力。 身为互联网人,写文案是基操。不管是做营销推广、提产品需求 还是向上汇报,都需要码文档。 如果是写一些短文案,AI可以一步到位帮我搞定。举个例子,比如让AI写工作总结: 工具指路>>https://ai.sohu.com/pc/textHome?trans=030001_yljdaikj",
+      "date_published": "2025-03-04T14:24:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 6,
+      "url": "https://detail.zol.com.cn/2123/2122626/pic.shtml",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/256GB/8核集显图片】Apple MacBook Air 13 2025款 M4/16GB/256GB/8核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook\nAir\n13\n2025款(M4/16GB/256GB/8核集显)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "summary": "苹果MacBook\nAir\n13\n2025款(M4/16GB/256GB/8核集显)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "date_published": "2025-10-28T18:47:39+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 7,
+      "url": "https://www.anzhuozhuan.com/y/23716.html",
+      "title": "入门级MacBook Air内存升级至16GB售价维持不变 - 安软创业分享辑",
+      "snippet": "今天,苹果发布 M4 Mac Book Pro 系列,此外,苹果同时公布,入门级 MacBook Air 带来升级,基本型号内存容量从 8GB 提升至 16GB,售价维持不变。 M2 及M3 MacB",
+      "summary": "今天,苹果发布 M4 Mac Book Pro 系列,此外,苹果同时公布,入门级 MacBook Air 带来升级,基本型号内存容量从 8GB 提升至 16GB,售价维持不变。 M2 及M3 MacBook Air 机型均可享有此项升级。 先前若要将内存升级至16GB,需额外支付200美元,使总售价达到1,299美元,与售价1,599美元的MacBook Pro已相差不远。 因此,这次内存升级,绝对是令 MacBook Air 性价比进一步提升。 不过,外界预期明年春季,苹果有机会推出 M4 版MacBook Air。",
+      "date_published": "2024-10-31T13:10:00+08:00",
+      "site_name": "安软网"
+    },
+    {
+      "index": 8,
+      "url": "https://new.qq.com/rain/a/20250116A03R4F00",
+      "title": "升级16G内存,M4芯片MacBook Air开启量产",
+      "snippet": "新款MacBook Air将提供13英寸和15英寸两种屏幕尺寸,以满足不同用户的需求。这款笔记本将搭载苹果最 新的M4芯片,该芯片首先在iPad Pro上发布,采用了第二代3nm制程技术,内含280亿",
+      "summary": "新款MacBook Air将提供13英寸和15英寸两种屏幕尺寸,以满足不同用户的需求。这款笔记本将搭载苹果最 新的M4芯片,该芯片首先在iPad Pro上发布,采用了第二代3nm制程技术,内含280亿颗晶体管,统一内存带宽高达120GB/s。CPU部分包括4个性能核和6个能效核,均配备了新一代的机器学习加速器,使得这款笔记本在性能上有了显著提升。在GPU方面,M4芯片采用了新一代的10核GPU架构,并具备动态缓存的强大功能,支持硬件加速的网格着色和光线追踪等技术,这将为用户带来更加流畅和逼真的图形处理体验。除了强大的硬件配置,新款MacBook Air还将升级至16GB内存,提供更大的运行空间,使得多任务处理更加得心应手。",
+      "date_published": "2025-01-16T11:30:12+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.apple.com.cn/cn/shop/goto/buy_mac/macbook_air/13_inch_m2",
+      "title": "选择你的新款 MacBook Air。",
+      "snippet": "统一内存\n集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神经网络引擎间快速地共享数据\n可同时运行多个 app,并且依然保持快速灵敏的性能表现 ",
+      "summary": "统一内存\n集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神经网络引擎间快速地共享数据\n可同时运行多个 app,并且依然保持快速灵敏的性能表现 增加内存可同时运行更多 app,进行多任务处理更快更流畅 MacBook Air 最高可选配 24GB 内存\n存储设备\n固态硬盘 (SSD) 是你在 MacBook Air 上的存储空间,用于保存各类文档、照片、音乐、视频和其他文件\n性能表现惊人,开机、启动 app、打开文件和浏览资料库时速度超快 MacBook Air 最高可选配 2TB 存储容量\n Mac 机型比较\n选择适合你的 Mac 笔记本电脑或台式电脑  (在新窗口中打开)\n AppleCare+ 服务计划 (适用于 Mac) \n 适用于 Mac 的 AppleCare+ 服务计划可提供专家技术支持,以及来自 Apple 的额外硬件保修服务,包括不限次数的意外损坏保修服务,每次收取相应的服务费:对于屏幕损坏或机身外壳损坏,收取 RMB 799 的服务费;对于其他意外损坏,收取 RMB 2299 的服务费。服务期自购买 AppleCare+ 服务计划之日开始。如需了解详情,请参阅 条款 (在新窗口中打开) 。 \n 中国的消费者权益保护法包括“三包”规定,赋予了消费者自购买之日起 2 年的主要部件质量问题保修服务。在浙江省,消费者权益保护法赋予了消费者自购买之日起 3 年的台式电脑质量问题保修服务。在此基础之上,大多数 Apple 产品也附带 90 天的免费电话技术支持,以及来自 Apple 的 1 年有限保修服务。欲知详情,请点击 这里 (在新窗口中打开) 。 \n进一步了解 AppleCare+ 服务计划 (在新窗口中打开)\n‡ 为近似值。金额可能随时间变动。\n ∆ Apple 智能推出时间依监管部门审批情况而定。",
+      "date_published": "2024-12-25T06:20:07+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 10,
+      "url": "https://detail.zol.com.cn/2123/2122629/pic.shtml",
+      "title": "【苹果MacBook Air 15 2025款 M4/16GB/256GB/10核集显图片】Apple MacBook Air 15 2025款 M4/16GB/256GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook\nAir\n15\n2025款(M4/16GB/256GB/10核集显)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "summary": "苹果MacBook\nAir\n15\n2025款(M4/16GB/256GB/10核集显)图片\n图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "date_published": "2025-10-29T02:00:37+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 11,
+      "url": "https://new.qq.com/rain/a/20250306A05S4I00",
+      "title": "苹果发布M4版MacBook Air:7999元起售,提供多种配置选择",
+      "snippet": "M4版MacBook Air提供了13英寸和15英寸两种尺寸供消费者选择,均配备16GB内存起步。具体来看,13英寸版本的16+256G配置售价7999元,16+512G配置售价9499元,24G+5",
+      "summary": "M4版MacBook Air提供了13英寸和15英寸两种尺寸供消费者选择,均配备16GB内存起步。具体来看,13英寸版本的16+256G配置售价7999元,16+512G配置售价9499元,24G+512G配置售价10999元;而15英寸版本的16+256G配置售价9999元,16+512G配置售价11499元,24G+512G配置售价12999元。      除了标准配置外,用户还可以在苹果官网进行定制,最高可选择32GB内存和2TB固态硬盘,同时还可选配30W USB-C电源适配器、35W双USB-C端口小型电源适配器和70W USB-C电源适配器等,满足不同用户的需求。      值得注意的是,在处理器配置上,只有13英寸16+256G版本的MacBook Air采用了10核中央处理器和8核图形处理器,其他版本则均配备了10核中央处理器+10核图形处理器,提供了更强大的性能支持。",
+      "date_published": "2025-03-06T14:35:11+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "summary": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "date_published": "2025-10-29T22:12:03+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 13,
+      "url": "https://secure8.www.apple.com.cn/shop/buy-mac/macbook-air",
+      "title": "购买 MacBook Air-Apple(中国大陆)",
+      "snippet": "即日起至 4 月 2 日,换购新 Mac 享额外折抵优惠 ‍°‍° ‍。 \n选择你的新款 MacBook Air。\n 高校学生和教职员工,入手新 Mac 还能省一笔。 \n 来教育商店,以专享价格选购。",
+      "summary": "即日起至 4 月 2 日,换购新 Mac 享额外折抵优惠 ‍°‍° ‍。 \n选择你的新款 MacBook Air。\n 高校学生和教职员工,入手新 Mac 还能省一笔。 \n 来教育商店,以专享价格选购。 \n立即选购  高校学生和教职员工,入手新 Mac 还能省一笔。 \n选购 MacBook Air 的考虑要点\n你可以在下一步定制自己的笔记本电脑配置。\nApple M4 芯片\nM4 性能强悍、能力出众,让你能利落搞定各种日常事务,在多个 app 和视频通话之间切换操作也流畅自如,还能处理专业 app 和游戏中更精细的内容。更快的神经网络引擎,还能飞速驱动各款 app 里的 AI 功能\n轻松运行多个 app 编辑数千张照片或剪辑 4K 视频 最高可选配 32GB 统一内存 支持最多两台外接显示器\n统一内存\n集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神经网络引擎间快速地共享数据\n可同时运行多个 app,并且依然保持快速灵敏的性能表现 增加内存可同时运行更多 app,进行多任务处理更快更流畅 MacBook Air 最高可选配 32GB 内存\n存储设备\n固态硬盘 (SSD) 是你在 Mac 上的存储空间,用于保存各类文档、照片、音乐、视频和其他文件\n性能表现惊人,开机、启动 app、打开文件和浏览资料库时速度超快 MacBook Air 最高可选配 2TB 存储容量\n有 Mac 购买方面的疑问? 与 Specialist 专家在线交流 (在新窗口中打开)\n Mac 机型比较\n选择适合你的 Mac 笔记本电脑或台式电脑  (在新窗口中打开)\n AppleCare+ 服务计划 (适用于 Mac) \n 适用于 Mac 的 AppleCare+ 服务计划可提供专家技术支持,以及来自 Apple 的额外硬件保修服务,包括不限次数的意",
+      "date_published": "2025-03-03T08:00:00+08:00",
+      "site_name": "secure8.www.apple.com.cn"
+    },
+    {
+      "index": 14,
+      "url": "https://news.zol.com.cn/894/8945606.html",
+      "title": "苹果打破自己规矩!M4款Mac电脑内存升级到16GB_业界资讯-中关村在线",
+      "snippet": "随着应用软件和操作系统对内存的需求不断增长,原本配备8GB内存的电脑已经显得不够用了。据最新报道,苹果即将推出的M4款Mac电脑可能会首次搭载16GB内存。这一改变打破了苹果近8年来的传统。自2016",
+      "summary": "随着应用软件和操作系统对内存的需求不断增长,原本配备8GB内存的电脑已经显得不够用了。据最新报道,苹果即将推出的M4款Mac电脑可能会首次搭载16GB内存。这一改变打破了苹果近8年来的传统。自2016年起,苹果将8GB RAM作为基础款MacBook Air的标准配置。然而,在测试中发现的M4款Mac都配备了16或32GB的内存,这意味着用户可能无需支付额外费用就能享受到16GB的内存。",
+      "date_published": "2024-08-25T16:41:16+08:00",
+      "site_name": "新闻中心"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://store.apple.com/cn-k12/shop/go/macbookair",
+      "title": "购买 MacBook Air - 教育 - Apple (中国大陆)",
+      "snippet": "选购 MacBook Air 的考虑要点 你可以在下一步定制自己的笔记本电脑配置。 统一内存 集成于 Apple 芯片中的统一内存,比传统内存更快更高效,让各种 app 能在中央处理器、图形处理器和神经网络引擎间快速地共享数据 可同时运行多个 app,并且依然保持快速灵敏的性能表现 增加内存可同时运行更多 app,进行多任务处理更快更流畅 MacBook Air 最高可选配 24GB 内存 存储设备 固态硬盘 (SSD) 是你在 MacBook Air 上的存储空间,用于保存各类文档、照片、音乐、视频和其他文件 性能表现惊人,开机、启动 app、打开文件和浏览资料库时速度超快 MacBook Air 最高可选配 2TB 存储容量 AppleCare+ 服务计划 (适用于 Mac) 适用于 Mac 的AppleCare+ 服务计划可提供专家技术支持,以及来自 Apple 的额外硬件保修服务,包括不限次数的意外损坏保修服务,每次收取相应的服务费:对于屏幕损坏或机身外壳损坏,收取 RMB 799 的服务费;",
+      "summary": null,
+      "date": "2024-11-13",
+      "site": "apple.com"
+    },
+    {
+      "index": 2,
+      "url": "http://www.apple.com/cn/shop/goto/buy_mac/macbook_air/13_inch",
+      "title": "选择你的新款 MacBook Air。",
+      "snippet": "RMB 7999 起 选择外观 M4 芯片,配备 10 核中央处理器和 8 核图形处理器 处理器 256GB 存储容量 新款 10 核中央处理器 8 核图形处理器 16GB 统一内存 256GB 固态硬盘 ¹ :约 RMB 931‡。 选择外观 M4 芯片机型配备 10 核中央处理器和 10 核图形处理器 处理器 512GB 存储容量 天蓝色 天蓝色 银色 星光色 午夜色 新款 10 核中央处理器 10 核图形处理器 16GB 统一内存 512GB 固态硬盘 脚注 ¹ 16 核神经网络引擎 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示² 12MP Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 支持最多两台外接显示器 带有触控 ID 的妙控键盘 力度触控板 35W 双 USB-C 端口小型电源适配器 为 Apple 智能预备好 脚注 ∆ RMB 396/月 (24 期) 或 RMB 9,499 含增值税及其他法定税费 :约 RMB 1,103‡。 可享免息分期付款 (13 英寸 MacBook Air - 天蓝色 skyblue 的分期付款选项) 添加折抵设备 用你符合条件的电脑来换购新 Mac,可享受折抵优惠。我们也可以免费将其回收处理*。 如何进行折抵换购? 立即开始 轻松运行多个 app 编辑数千张照片或剪辑 4K 视频 可同时",
+      "summary": null,
+      "date": "2025-04-06",
+      "site": "apple.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.apple.com/hk/macbook-air/specs/",
+      "title": "MacBook Air 13 吋及 15 吋配備 M4 晶片 - 技術規格 - Apple (香港)",
+      "snippet": "到 apple.com 利用以下選項配置你的 MacBook Air: 到 apple.com 利用以下選項配置你的 MacBook Air: M4 配備 10 核心 CPU 及 10 核心 GPU 24GB 或 32GB 統一記憶體 512G、1TB 或 2TB SSD 35W 雙 USB-C 連接埠電源轉換器或 70W USB-C 電源轉換器 24GB 或 32GB 統一記憶體 1TB 或 2TB SSD 70W USB-C 電源轉換器 32GB 統一記憶體 1TB 或 2TB SSD 70W USB-C 電源轉換器",
+      "summary": null,
+      "date": "2025-12-23",
+      "site": "apple.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC6L4CH/A",
+      "title": "定制你的 15 英寸 MacBook Air - 午‍夜色",
+      "snippet": "查看图库 免费送货或到店取货 简单免费的退货服务 有 Mac 购买方面的疑问? 与 Mac Specialist 专家在线交流 (在新窗口中打开) 。 Apple M4 芯片 (10 核中央处理器、10 核图形处理器和 16 核神经网络引擎) 24GB 统一内存 512GB 固态硬盘 15.3 英寸 Liquid 视网膜显示屏,支持原彩显示² 12MP Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 35W 双 USB‑C 端口小型电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音) 为 Apple 智能预备好 脚注 ∆ 每位顾客限购 6 台 13 英寸 MacBook Air。 每位顾客限购 6 台 15 英寸 MacBook Air。 添加折抵设备 用你符合条件的电脑来换购新 Mac,可享受折抵优惠。我们也可以免费将其回收处理*。 如何进行折抵换购? 立即开始 折抵换购 硬件 内存 多大的内存适合你? 24GB 统一内存 32GB 统一内存 + RMB 1,500 存储设备 多大的存储容量适合你? 512GB 固态硬盘 1TB 固态硬盘 + RMB 1,500 2TB 固态硬盘 + RMB 4,500 电源适配器 哪款电源适配器适合你? 电源适配器 35W 双 USB‑C 端口小型电源适配器 70W USB-C 电源适配器 键盘语言",
+      "summary": null,
+      "date": "2025-03-13",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/866674101_121798711",
+      "title": "苹果M4 MacBook Air六大升级曝光,最高32GB运存助力AI时代_需求_方面__trans_",
+      "snippet": "苹果M4 MacBook Air即将上市,六大升级亮点引发广泛关注。首先,搭载M4芯片,配备10核CPU、10核GPU和16核神经引擎,神经引擎每秒运算高达38万亿次,为未来智能功能提供强大支持。其次,支持双外接显示器,在开盖状态下同时运行两个显示器,极大提升多任务处理效率。电池寿命方面,M4芯片优化设计,续航能力显著提升,满足用户长时间使用需求。 在存储配置上,M4 MacBook Air默认16GB RAM,最高可选32GB,充分满足AI任务对运存的需求。屏幕方面,新增纳米纹理显示屏选项,提升视觉效果,带来更细腻的显示体验。此外,升级1200万像素CenterStage相机,支持更清晰的视频会议,满足远程办公需求。 总体来看,M4 MacBook Air在性能、显示、摄像头等方面全面升级,尤其在AI功能上的优化,为用户提供更高效的工作体验。建议用户根据需求选择合适配置,搭配搜狐简单AI工具,进一步提升工作效率和创作能力。 身为互联网人,写文案是基操。不管是做营销推广、提产品需求 还是向上汇报,都需要码文档。 如果是写一些短文案,AI可以一步到位帮我搞定。举个例子,比如让AI写工作总结: 工具指路>>https://ai.sohu.com/pc/textHome?trans=030001_yljdaikj",
+      "summary": null,
+      "date": "2025-03-04",
+      "site": "sohu.com"
+    },
+    {
+      "index": 6,
+      "url": "https://detail.zol.com.cn/2123/2122626/pic.shtml",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/256GB/8核集显图片】Apple MacBook Air 13 2025款 M4/16GB/256GB/8核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook Air 13 2025款(M4/16GB/256GB/8核集显)图片 图片分类提示:图片部分来源于网络,如有侵权请联系删除。",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://www.anzhuozhuan.com/y/23716.html",
+      "title": "入门级MacBook Air内存升级至16GB售价维持不变 - 安软创业分享辑",
+      "snippet": "今天,苹果发布 M4 Mac Book Pro 系列,此外,苹果同时公布,入门级 MacBook Air 带来升级,基本型号内存容量从 8GB 提升至 16GB,售价维持不变。 M2 及M3 MacBook Air 机型均可享有此项升级。 先前若要将内存升级至16GB,需额外支付200美元,使总售价达到1,299美元,与售价1,599美元的MacBook Pro已相差不远。 因此,这次内存升级,绝对是令 MacBook Air 性价比进一步提升。 不过,外界预期明年春季,苹果有机会推出 M4 版MacBook Air。",
+      "summary": null,
+      "date": "2024-10-31",
+      "site": "anzhuozhuan.com"
+    },
+    {
+      "index": 8,
+      "url": "https://new.qq.com/rain/a/20250116A03R4F00",
+      "title": "升级16G内存,M4芯片MacBook Air开启量产",
+      "snippet": "新款MacBook Air将提供13英寸和15英寸两种屏幕尺寸,以满足不同用户的需求。这款笔记本将搭载苹果最 新的M4芯片,该芯片首先在iPad Pro上发布,采用了第二代3nm制程技术,内含280亿颗晶体管,统一内存带宽高达120GB/s。CPU部分包括4个性能核和6个能效核,均配备了新一代的机器学习加速器,使得这款笔记本在性能上有了显著提升。在GPU方面,M4芯片采用了新一代的10核GPU架构,并具备动态缓存的强大功能,支持硬件加速的网格着色和光线追踪等技术,这将为用户带来更加流畅和逼真的图形处理体验。除了强大的硬件配置,新款MacBook Air还将升级至16GB内存,提供更大的运行空间,使得多任务处理更加得心应手。",
+      "summary": null,
+      "date": "2025-01-16",
+      "site": "qq.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.apple.com.cn/cn/shop/goto/buy_mac/macbook_air/13_inch_m2",
+      "title": "选择你的新款 MacBook Air。",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://detail.zol.com.cn/2123/2122629/pic.shtml",
+      "title": "【苹果MacBook Air 15 2025款 M4/16GB/256GB/10核集显图片】Apple MacBook Air 15 2025款 M4/16GB/256GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://new.qq.com/rain/a/20250306A05S4I00",
+      "title": "苹果发布M4版MacBook Air:7999元起售,提供多种配置选择",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://secure8.www.apple.com.cn/shop/buy-mac/macbook-air",
+      "title": "购买 MacBook Air-Apple(中国大陆)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://news.zol.com.cn/894/8945606.html",
+      "title": "苹果打破自己规矩!M4款Mac电脑内存升级到16GB_业界资讯-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "8ffde946024d1044118eb359ad34a436226808dbcc22ad8a7d541afa197dc7dc",
+    "candidates": "87e23a2a527f2b7a261b3121acaa3108b585c0eb39949a2bb2a84df078663f2f",
+    "file": "3dd68441831fd0fbfe54a6eda5d4f5d15c4d808b1bd175d62d3865c04013449c"
+  }
+}

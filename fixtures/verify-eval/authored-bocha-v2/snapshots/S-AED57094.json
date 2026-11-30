@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-AED57094",
+  "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q2",
+  "provider": "bocha",
+  "query": "The SI is made up of 7 base units that define the 22 derived units with special names and symbols",
+  "clean_query": "The SI is made up of 7 base units that define the 22 derived units with special ",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:07:23Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_5",
+      "title": "New Definitions of SI Base Units  SpringerLink",
+      "snippet": "Abstract There are seven base units in International System of Units (SI). Seven fundamental physica",
+      "summary": "Abstract There are seven base units in International System of Units (SI). Seven fundamental physical constants have been chosen to define the base units. These are also called as defining constants. This is a preview of subscription content, log in via an institution to check access. Access this chapter Log in via an institution Subscribe and save Springer+ Basic €32.70 /Month Get 10 units per month Download Article/Chapter or eBook 1 Unit = 1 Article or 1 Chapter Cancel anytime Subscribe now Buy Now Chapter EUR 29.95 Price includes VAT (China (P.R.)) eBook EUR 149.79 Price includes VAT (China (P.R.)) Softcover Book EUR 179.99 Price excludes VAT (China (P.R.)) Hardcover Book EUR 179.99 Price excludes VAT (China (P.R.)) Tax calculation will be finalised at checkout Purchases are for person",
+      "date_published": "2020-06-24T00:46:22+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 2,
+      "url": "https://max.book118.com/html/2023/1030/8064063143006001.shtm",
+      "title": "国际单位制1基本表1给出了si所依据7个假设相互独立.pdf-原创力文档",
+      "snippet": "International System of Units (SI) 1 SI base units Table 1 gives the seven base ties, assumed to be ",
+      "summary": "International System of Units (SI) 1 SI base units Table 1 gives the seven base ties, assumed to be mutually t, on which the SI is founded; and the names and symbols of their respective units, called ‘‘SI base units.’ ’ Definitions of the SI base units are given in Appendix A. The kelvin and its symbol K are also used to express the value of a temperature interval or a temperature difference. Table 1. SI base units SI base unit Base ty Name Symbol length meter m mass kilogram kg time second s electric current ampere A thermodynamic temperature kelvin K amount of substance mole mol luminous intensity candela cd 2 SI derived units Derived units are expressed algebraically in terms of base units or other derived units ( luding the radian and s dian which are the two supplementary units — see",
+      "date_published": "2023-10-31T16:50:29+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 3,
+      "url": "https://www.doc88.com/p-3542279438051.html",
+      "title": "MECHANICAL ENGINEER HAND BOOK机械工程师手册International System of Units (SI)英文原版机械工程力学教材教程电子书 - 道客巴巴",
+      "snippet": "下载积分: 1500 内容提示: International System of Units (SI)1 SI base unitsTable 1 gives the seven base quant",
+      "summary": "下载积分: 1500 内容提示: International System of Units (SI)1 SI base unitsTable 1 gives the seven base quantities, assumed to be mutually independent, on which the SI isfounded; and the names and symbols oftheir respective units, called ‘‘SI base units.’’ Definitions ofthe SI base units are given in Appendix A. The kelvin and its symbol K are also used to express thevalue of a temperature interval or a temperature difference.2 SI deriived unitsDerived units are expressed algebraically in terms ofbase units orotherderived units... 文档格式:PDF | 页数:8 | 浏览次数:4 | International System of Units (SI)1 SI base unitsTable 1 gives the seven base quantities, assumed to be mutually independent, on which the SI isfounded; and the names and symbols oftheir respective units, called ‘‘SI base units.’’ Definitions of",
+      "date_published": "2014-08-06T19:37:37+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zybang.com/question/98879e2e3781577869801e000dddda2e.html",
+      "title": "Explain the meaning of SI base units and SI derive",
+      "snippet": "SI导出单位是由SI基本单位按定义式导出的,其数量很多,在这里列出其中三类:用SI基本单位表示的一部分SI导出单位;具有专门名称的SI导出单位;用SI辅助单位表示的一部分SI导出单位.其中,具有专门名",
+      "summary": "SI导出单位是由SI基本单位按定义式导出的,其数量很多,在这里列出其中三类:用SI基本单位表示的一部分SI导出单位;具有专门名称的SI导出单位;用SI辅助单位表示的一部分SI导出单位.其中,具有专门名称的SI导出单位总共有19个.有17个是以杰出科学家的名字命名的,如牛顿、帕斯卡、焦耳等,以纪念他们在本学科领域里作出的贡献.同时,为了表示方便,这些导出单位还可以与其他单位组合表示另一些更为复杂的导出单位.国际单位制是计量学研究的基础和核心.特别是七个基本单位的复现、保存和量值传递是计量学最根本的研究课题.SI derived unit is the basic unit SI derived by the definition of style,many of their number,three of which are listed here:The basic unit of that part of the SI derived units SI; with special names,SI derived units; use SI units,said auxiliary part of the SI derived unit.Among them,the SI with special names to export a total of 19 units.17 is named after outstanding scientists,such as Newton,Pascal,Joule,to mark the subject field in the contribution.Meanwhile,in order that convenience,these units can also be derived combination with other",
+      "date_published": "2017-09-22T04:11:30+08:00",
+      "site_name": "作业帮"
+    },
+    {
+      "index": 5,
+      "url": "https://www.electronics-notes.com/articles/basic_concepts/si-system-international/si-base-units.php",
+      "title": "Seven Base SI Units  System International  Electronics Notes",
+      "snippet": "There are seven base units that form the basis of the Système International d'Unités or Internationa",
+      "summary": "There are seven base units that form the basis of the Système International d'Unités or International System of Units. SI, International System of Units Includes: The SI or International System of units has been established for many years and it forms the basis of most of the measurements that are used globally. The International System of Units is officially termed \"Système International d'Unités\" and it was established in 1960 by the 11th General Conference on Weights and Measures (CGPM). Many of the older systems like the Imperial system used in the UK and many other places were not as easy to handle or use, and none were standardized across the world. Within SI there are seven base units upon which all others are based. The base units include: mass, length, time, temperature, amount of",
+      "date_published": "2025-01-16T18:59:54+08:00",
+      "site_name": "www.electronics-notes.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-3798710159576.html",
+      "title": "SI QUICK REFERENCE GUIDE - ASTM InternationalSIsiASTMQu - 道客巴巴",
+      "snippet": "下载积分: 1250 内容提示: SI QUICK REFERENCE GUIDE: International System of Units (SI) The Modernized Metric ",
+      "summary": "下载积分: 1250 内容提示: SI QUICK REFERENCE GUIDE: International System of Units (SI) The Modernized Metric System* UNITS The International System of Units (SI) is based on seven fundamental (base) units: Base Units Quantity length mass time electric current thermodynamic temperature amount of substance Name Symbol metre kilogram second ampere kelvin mole m kg s A K mol cd luminous intensity and a number of derived units which are combinations of base units and which may have special names and symbols: ... 文档格式:RTF | 页数:7 | 浏览次数:4 | SI QUICK REFERENCE GUIDE: International System of Units (SI) The Modernized Metric System* UNITS The International System of Units (SI) is based on seven fundamental (base) units: Base Units Quantity length mass time electric current thermodynamic temperature amount of",
+      "date_published": "2013-05-18T13:27:27+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 7,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-642-72555-5_2",
+      "title": "Units, conversion factors and constants  SpringerLink",
+      "snippet": "181 Accesses Abstract The name International System of Units (SI) has been adopted by the Conférence",
+      "summary": "181 Accesses Abstract The name International System of Units (SI) has been adopted by the Conférence Génerale des Poids et Mesures for a coherent system of units of measurement. The system consists of seven basic units (see 2.1.1) and two supplementary units (see 2.1.2). Frequently derived units have been given special names and are summarized in 2.1.3. Other derived units are listed in 2.1.4. A convenient way to indicate multiples and fractions of the units in powers of ten is achieved by the use of proper prefixes which can be found in 2.1.5. Units constructed using these prefixes are SI units. Multiples and decimal fractions of SI units which have their own names are listed in 2.1.6. These units are not official SI units and their use is discouraged. Units of other systems which are def",
+      "date_published": "2024-08-19T16:51:27+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 8,
+      "url": "https://www.docin.com/p-314685167.html",
+      "title": "国际单位制(SI) - 豆丁网",
+      "snippet": "国际单位制(SI)InternationalSystemUnitsSI基本单位共有7个,它们彼此独立,是构成SI的基础。它们的名称和符号见下表。SI基本单位SIBaseUnits量的名称(Quanti",
+      "summary": "国际单位制(SI)InternationalSystemUnitsSI基本单位共有7个,它们彼此独立,是构成SI的基础。它们的名称和符号见下表。SI基本单位SIBaseUnits量的名称(Quantity)单位名称(Name)单位符号(Symbol)长度(length)米(meter)质量(mass)千克(公斤)(kilogram)kg时间(time)电流(electriccurrent)安培(ampere)热力学温度(thermodynamictemperature)开尔文(kelvin)物质的量(amountsubstance)摩尔(mole)mol发光强度(luminousintensity)坎德拉(candela)cd圆括号()中的名称,是其前的名称的同义词。SI辅助单位SIAssistantUnits这两个单位,过去国际计量大会没有明确规定它们是属于基本单位还是属于导出单位,而称其为辅助单位。在使用中,既可把它们作为基本单位,也可作为导出单位。它们在某些情况下具有基本单位的性质,而在另一些情况下则具有导出单位的性质。例如,在角速度单位(弧度/秒)中,弧度具有基本单位的性质;而在使用弧长和半径求圆心角(弧度=弧长/半径)的关系中,则为导出单位。SI辅助单位的名称和符号列于下表中。SI辅助单位SIAssistantUnits量的名称(Quantity)单位名称(Name)单位符号(Symbol)平面角(planeangle)弧度(radian)rad立体角(solidangle)球面度(steradian)sr具有专门名称的国际制导出单位SIDerivedUnitsSpecialNamesSymbolsSI导出单位是按照一贯性原则,由SI基本单位与辅助单位通过选定的公式而导出的单位。总地来讲,导出单位大体上可分为四种。第一种就是下表中所列的有专门名称和符号;第二种是只",
+      "date_published": "2011-12-26T19:19:40+08:00",
+      "site_name": "豆丁网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.euramet.org/metrology-for-societys-challenges/si-redefinition/",
+      "title": "SI redefinition",
+      "snippet": "The International System of Units ( Système International d'Unités ) or SI is comprised of seven bas",
+      "summary": "The International System of Units ( Système International d'Unités ) or SI is comprised of seven base units; the metre, second, kilogram, kelvin, mole, ampere and candela. Together these units allow for the harmonisation of any measurements made around the world, forming a foundation around which cooperation and collaboration on a global scale can take place. The International System of Units (SI) Since the 18 th century, when a committee of the French Academy of Sciences introduced the first unified measurement system based on the artefacts for the metre and kilogram, these units have been under constant improvement and revision. On the 20 th May 1875, 17 nations signed the ‘ Metre Convention ’. Signatories to this new treaty agreed to promote the ‘ metric system ’, to create standards fo",
+      "date_published": "2024-08-10T08:29:35+08:00",
+      "site_name": "www.euramet.org"
+    },
+    {
+      "index": 10,
+      "url": "https://www.manonggu.cn/47YNXVXJ.html",
+      "title": "包括SI辅助单位在内的具有专门名称的SI导出单位共有()个。 - 希赛医卫题库问答",
+      "snippet": "A.7 B.19 C.20 D.21 答案 查看答案 更多“包括SI辅助单位在内的具有专门名称的SI导出单位共有()个。”相关的问题 第7题 国际单位制由()构成。 A.SI基本单位、SI导出单位、S",
+      "summary": "A.7 B.19 C.20 D.21 答案 查看答案 更多“包括SI辅助单位在内的具有专门名称的SI导出单位共有()个。”相关的问题 第7题 国际单位制由()构成。 A.SI基本单位、SI导出单位、SI辅助单位,SI词头和SI单位的是十进倍数和分数单位三部分 B.SI基本单位、SI导出单位、SI单位的倍数单位 C.与SI单位并用的我国法定计量单位 D.",
+      "date_published": "2023-03-08T09:39:27+08:00",
+      "site_name": "希赛医卫题库"
+    },
+    {
+      "index": 11,
+      "url": "http://wenwen.sogou.com/z/q863769512.htm",
+      "title": "国际计量中SI导出单位共有几个 - 搜狗问问",
+      "snippet": "应该选择B SI,来自法文的le Système international d#39;unités是国际单位制的符号。国际单位制,又称SI单位制。 SI单位制一共包括了7个基本量,如图所示: 基本量",
+      "summary": "应该选择B SI,来自法文的le Système international d#39;unités是国际单位制的符号。国际单位制,又称SI单位制。 SI单位制一共包括了7个基本量,如图所示: 基本量 基本单位 单位符号长度 米m质量 千克(公斤) kg 时间 秒s电流 安培 A 热力学温度 开尔文 K 物质的量 摩尔 mol 发光强度 坎德拉 cd 这些基本量最初是用直接量度的结果来定义的。其他的单位称为导出单位,是由基本单位组合起来得到的。例如,能量用焦耳来量度,1J=1kg·m#178;/s#178;.电荷用库仑来量度,1C=1A·s。[1] si导出单位是按一贯性原则,由si基本单位通过相乘或相除形式表示的单位.si导出单位由两部分组成,一部分是包括si辅助单位在内的具有专门名称的si导出单位,共21个,其中常用的19个si导出单位有专门名称,如牛顿、赫兹等;另一部分是组合形式的导出单位,是指由si词头加在si基本单位或si导出单位前面所构成的单位,si词头共20个. 综上所述,si导出单位具体数量因为可以组合的原因,没有必要也没有意义明确出具体数量,只要知道si辅助单位在内的具有专门名称的si导出单位,共21个,知道si词头共20个就行了.",
+      "date_published": "2018-10-12T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 12,
+      "url": "https://max.book118.com/html/2017/0624/117633560.shtm",
+      "title": "英文版 物理知识.docx",
+      "snippet": "Basic Units (Système Internationale)There are six base units in the international metric system Syst",
+      "summary": "Basic Units (Système Internationale)There are six base units in the international metric system Système Internationale (SI).MetreKilogramSecondAmpereKelvinCandelaRadianThese base units, from which ouras mass. All matter – whether solid, liquid, or gas – is built up of numbers of small and distinct particles called molecules. The available data suggest that these particles can be broken down into s",
+      "date_published": "2017-06-24T14:09:08+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 13,
+      "url": "https://www.360doc.cn/article/31551591_849338326.html",
+      "title": "metrology science",
+      "snippet": "Concepts\nDefinition of units\nThe  International System of Units  (SI) defines seven base units: leng",
+      "summary": "Concepts\nDefinition of units\nThe  International System of Units  (SI) defines seven base units: length, mass, time,  electric current ,  thermodynamic temperature ,  amount of substance , and  luminous intensity . By convention, each of these units are considered to be mutually independent of each other; however, in reality they are interdependent given some definitions contain other base SI Units. All other SI units are derived from the s…\n了解更多\nDefinition of units\nThe  International System of Units  (SI) defines seven base units: length, mass, time,  electric current ,  thermodynamic temperature ,  amount of substance , and  luminous intensity . By convention, each of these units are considered to be mutually independent of each other; however, in reality they are interdependent given som",
+      "date_published": "2019-07-17T08:00:00+08:00",
+      "site_name": "360doc个人图书馆"
+    },
+    {
+      "index": 14,
+      "url": "https://www.npl.co.uk/si-units",
+      "title": "SI units",
+      "snippet": "The SI base units \nThe globally-agreed system of measurement units was formally named the 'Internati",
+      "summary": "The SI base units \nThe globally-agreed system of measurement units was formally named the 'International System of Units' (SI) in 1960. The SI covers units for every type of measurement, but at the heart of the SI is a set of seven units known as the ‘base units’.\nkilogram (kg) Unit of mass\nmetre (m) Unit of length\nsecond (s) Unit of time\nampere (A) Unit of electric current\nkelvin (K) Unit of thermodynamic temperature\nmole (mol) Unit of amount of substance\ncandela (cd) Unit of luminous intensity\nThis International System of Units is necessary to ensure that our everyday  measurements  remain comparable and consistent worldwide. Standardising such measurements not only helps to keep them consistent and accurate, but also helps society have confidence in data. For instance, mass is measured",
+      "date_published": "2025-02-04T15:25:39+08:00",
+      "site_name": "www.npl.co.uk"
+    },
+    {
+      "index": 15,
+      "url": "https://www.xilvlaw.com/souti/caikuai/4DFD949A.html",
+      "title": "国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。() - 希律网问答",
+      "snippet": "更多“ 国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()”相关的问题 第1题 国际单位制是在米制基础上发展起来的单位制,其国际简称为SI。() 国际单位制是在米制基础上发展起来",
+      "summary": "更多“ 国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()”相关的问题 第1题 国际单位制是在米制基础上发展起来的单位制,其国际简称为SI。() 国际单位制是在米制基础上发展起来的单位制,其国际简称为SI。() 点击查看答案 第2题 国际单位制是在米制基础上发展起来的单位制,其国际简称为SI。()A.正确B.错误 国际单位制是在米制基础上发展起来的单位制,其国际简称为SI。() A.正确 B.错误 点击查看答案 第3题 SI单位是指国际单位制中的基本单位,不包括导出单位。() SI单位是指国际单位制中的基本单位,不包括导出单位。() 点击查看答案 第4题 国际单位制(SI)单位是由()组成的。 A.SI单位的倍数单位 B.SI基本单位 C.SI导出单位 D.SI词头 点击查看答案 第5题 国际单位制(SI)的单位是由()组成的。 A.SI单位的倍数单位 B.SI基本单位 C.SI导出单位 D.SI词头 E.国家认可的其他单位 点击查看答案 第6题 下列单位名称中,属于SI国际单位制的基本单位名称()。A.摩尔B.克C.厘米D.升 下列单位名称中,属于SI国际单位制的基本单位名称()。 A.摩尔 B.克 C.厘米 D.升 点击查看答案 第7题 温度是表征()的物理量,它是国际单位制(SI)中的()个基本物理量之一。 温度是表征()的物理量,它是国际单位制(SI)中的()个基本物理量之一。 点击查看答案 第8题 关于电流强度的概念,下列叙述正确的是()。 A.导体中电荷的运动就形成电流 B.电流强度是矢量,其方向就是负电荷定向运动的方向 C.在国际单位制中,电流强度是一个基本物理量,其单位毫安是基本单位 D.对于导体,只要其两端电势差为零,电流强度必为零 点击查看答案 第9题 国家选定的非国际单位制单位属于法定计量单位制的基本单位。() 国家选定的非国际单",
+      "date_published": "2022-09-08T06:34:35+08:00",
+      "site_name": "界面律师事务所"
+    },
+    {
+      "index": 16,
+      "url": "https://xueli.shangxueba.com/AEA860E4.html",
+      "title": "国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。() - 上学吧学历考试",
+      "snippet": "[判断题]\n国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()\n查看答案\n更多“\n国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()”相关的问题\n第2题\n国",
+      "summary": "[判断题]\n国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()\n查看答案\n更多“\n国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。()”相关的问题\n第2题\n国际单位制是国际上公认的最先进的单位制,它共有7个基本单位。()\n点击查看答案\n第3题\nSI单位有主单位的含义,它包括SI基本单位和SI导出单位。()\n点击查看答案\n第6题\n物质的量(摩尔)是国际单位制的基本单位()\n点击查看答案\n第7题\n长度、质量和时间的国际单位制(SI)的基本单位是()制,力的非法定计量单位kgf与法定计量单位N间的数值关系是1kgf=()N\n点击查看答案\n第9题\n国际单位制是由两个基本单位和七个辅助单位构成的。()\n点击查看答案\n第10题\nSI导出单位是用SI基本单位,以()而构成的的单位\n点击查看答案\n[重要提示]\n请勿将账号共享给其他人使用,违者账号将被封禁。\n搜题卡使用说明\n1.\n搜题次数扣减规则:\n功能\n扣减规则\n基础费(查看答案)\n加收费(AI功能)\n文字搜题、查看答案\n1/每题\n0/每次\n语音搜题、查看答案\n1/每题\n2/每次\n单题拍照识别、查看答案\n1/每题\n2/每次\n整页拍照识别、查看答案\n1/每题\n5/每次\n备注:网站、APP、小程序均支持文字搜题、查看答案;语音搜题、单题拍照识别、整页拍照识别仅APP、小程序支持。\n2.\n使用语音搜索、拍照搜索等AI功能需安装APP(或打开微信小程序)。\n3.\n搜题卡过期将作废,不支持退款,请在有效期内使用完毕。\n请不要关闭本页面,支付完成后请点击【支付完成】按钮\n警告:系统检测到您的账号存在安全风险\n为了保护您的账号安全,请在“上学吧”公众号进行验证,点击“官网服务”-“账号验证”后输入验证码“”完成验证,验证成功后方可继续查看答案!\n-\n微信扫码关注上学吧\n-\n警告:系统检测到您的账号存在安全风险",
+      "date_published": "2025-08-11T05:18:31+08:00",
+      "site_name": "作业答案网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-030-43969-9_5",
+      "title": "New Definitions of SI Base Units SpringerLink",
+      "snippet": "Abstract There are seven base units in International System of Units (SI). Seven fundamental physical constants have been chosen to define the base units. These are also called as defining constants. This is a preview of subscription content, log in via an institution to check access. Access this chapter Log in via an institution Subscribe and save Springer+ Basic €32.70 /Month Get 10 units per month Download Article/Chapter or eBook 1 Unit = 1 Article or 1 Chapter Cancel anytime Subscribe now Buy Now Chapter EUR 29.95 Price includes VAT (China (P.R.)) eBook EUR 149.79 Price includes VAT (Chin",
+      "summary": null,
+      "date": "2020-06-24",
+      "site": "springer.com"
+    },
+    {
+      "index": 2,
+      "url": "https://max.book118.com/html/2023/1030/8064063143006001.shtm",
+      "title": "国际单位制1基本表1给出了si所依据7个假设相互独立.pdf-原创力文档",
+      "snippet": "International System of Units (SI) 1 SI base units Table 1 gives the seven base ties, assumed to be mutually t, on which the SI is founded; and the names and symbols of their respective units, called ‘‘SI base units.’ ’ Definitions of the SI base units are given in Appendix A. The kelvin and its symbol K are also used to express the value of a temperature interval or a temperature difference. Table 1. SI base units SI base unit Base ty Name Symbol length meter m mass kilogram kg time second s electric current ampere A thermodynamic temperature kelvin K amount of substance mole mol luminous int",
+      "summary": null,
+      "date": "2023-10-31",
+      "site": "book118.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.doc88.com/p-3542279438051.html",
+      "title": "MECHANICAL ENGINEER HAND BOOK机械工程师手册International System of Units (SI)英文原版机械工程力学教材教程电子书 - 道客巴巴",
+      "snippet": "下载积分: 1500 内容提示: International System of Units (SI)1 SI base unitsTable 1 gives the seven base quantities, assumed to be mutually independent, on which the SI isfounded; and the names and symbols oftheir respective units, called ‘‘SI base units.’’ Definitions ofthe SI base units are given in Appendix A. The kelvin and its symbol K are also used to express thevalue of a temperature interval or a temperature difference.2 SI deriived unitsDerived units are expressed algebraically in terms ofbase units orotherderived units... 文档格式:PDF | 页数:8 | 浏览次数:4 | International System of Units (SI)1 SI base u",
+      "summary": null,
+      "date": "2014-08-06",
+      "site": "doc88.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.zybang.com/question/98879e2e3781577869801e000dddda2e.html",
+      "title": "Explain the meaning of SI base units and SI derive",
+      "snippet": "SI导出单位是由SI基本单位按定义式导出的,其数量很多,在这里列出其中三类:用SI基本单位表示的一部分SI导出单位;具有专门名称的SI导出单位;用SI辅助单位表示的一部分SI导出单位.其中,具有专门名称的SI导出单位总共有19个.有17个是以杰出科学家的名字命名的,如牛顿、帕斯卡、焦耳等,以纪念他们在本学科领域里作出的贡献.同时,为了表示方便,这些导出单位还可以与其他单位组合表示另一些更为复杂的导出单位.国际单位制是计量学研究的基础和核心.特别是七个基本单位的复现、保存和量值传递是计量学最根本的研究课题.SI derived unit is the basic unit SI derived by the definition of style,many of their number,three of which are listed here:The basic unit of that part of the SI derived units SI; with special names,SI derived units; use SI units,said auxiliary part of the SI derived unit.Among them,the SI with special names to export a total of 19 units.17 is",
+      "summary": null,
+      "date": "2017-09-22",
+      "site": "zybang.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.electronics-notes.com/articles/basic_concepts/si-system-international/si-base-units.php",
+      "title": "Seven Base SI Units System International Electronics Notes",
+      "snippet": "There are seven base units that form the basis of the Système International d'Unités or International System of Units. SI, International System of Units Includes: The SI or International System of units has been established for many years and it forms the basis of most of the measurements that are used globally. The International System of Units is officially termed \"Système International d'Unités\" and it was established in 1960 by the 11th General Conference on Weights and Measures (CGPM). Many of the older systems like the Imperial system used in the UK and many other places were not as easy",
+      "summary": null,
+      "date": "2025-01-16",
+      "site": "electronics-notes.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.doc88.com/p-3798710159576.html",
+      "title": "SI QUICK REFERENCE GUIDE - ASTM InternationalSIsiASTMQu - 道客巴巴",
+      "snippet": "下载积分: 1250 内容提示: SI QUICK REFERENCE GUIDE: International System of Units (SI) The Modernized Metric System* UNITS The International System of Units (SI) is based on seven fundamental (base) units: Base Units Quantity length mass time electric current thermodynamic temperature amount of substance Name Symbol metre kilogram second ampere kelvin mole m kg s A K mol cd luminous intensity and a number of derived units which are combinations of base units and which may have special names and symbols: ... 文档格式:RTF | 页数:7 | 浏览次数:4 | SI QUICK REFERENCE GUIDE: International System of Units (SI) The Mode",
+      "summary": null,
+      "date": "2013-05-18",
+      "site": "doc88.com"
+    },
+    {
+      "index": 7,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-642-72555-5_2",
+      "title": "Units, conversion factors and constants SpringerLink",
+      "snippet": "181 Accesses Abstract The name International System of Units (SI) has been adopted by the Conférence Génerale des Poids et Mesures for a coherent system of units of measurement. The system consists of seven basic units (see 2.1.1) and two supplementary units (see 2.1.2). Frequently derived units have been given special names and are summarized in 2.1.3. Other derived units are listed in 2.1.4. A convenient way to indicate multiples and fractions of the units in powers of ten is achieved by the use of proper prefixes which can be found in 2.1.5. Units constructed using these prefixes are SI uni",
+      "summary": null,
+      "date": "2024-08-19",
+      "site": "springer.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.docin.com/p-314685167.html",
+      "title": "国际单位制(SI) - 豆丁网",
+      "snippet": "国际单位制(SI)InternationalSystemUnitsSI基本单位共有7个,它们彼此独立,是构成SI的基础。它们的名称和符号见下表。SI基本单位SIBaseUnits量的名称(Quantity)单位名称(Name)单位符号(Symbol)长度(length)米(meter)质量(mass)千克(公斤)(kilogram)kg时间(time)电流(electriccurrent)安培(ampere)热力学温度(thermodynamictemperature)开尔文(kelvin)物质的量(amountsubstance)摩尔(mole)mol发光强度(luminousintensity)坎德拉(candela)cd圆括号()中的名称,是其前的名称的同义词。SI辅助单位SIAssistantUnits这两个单位,过去国际计量大会没有明确规定它们是属于基本单位还是属于导出单位,而称其为辅助单位。在使用中,既可把它们作为基本单位,也可作为导出单位。它们在某些情况下具有基本单位的性质,而在另一些情况下则具有导出单位的性质。例如,在角速度单位(弧度/秒)中,弧度具有基本单位的性质;而在使用弧长和半径求圆心角(弧度=弧长/半径)的关系中,则为导出单位。SI辅助单位的名称和符号列于下表中。SI辅助单位SIAssistantUnits量的名称(Quantity)单位名称(Name)单位",
+      "summary": null,
+      "date": "2011-12-26",
+      "site": "docin.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.euramet.org/metrology-for-societys-challenges/si-redefinition/",
+      "title": "SI redefinition",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.manonggu.cn/47YNXVXJ.html",
+      "title": "包括SI辅助单位在内的具有专门名称的SI导出单位共有()个。 - 希赛医卫题库问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "http://wenwen.sogou.com/z/q863769512.htm",
+      "title": "国际计量中SI导出单位共有几个 - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://max.book118.com/html/2017/0624/117633560.shtm",
+      "title": "英文版 物理知识.docx",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.360doc.cn/article/31551591_849338326.html",
+      "title": "metrology science",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.npl.co.uk/si-units",
+      "title": "SI units",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.xilvlaw.com/souti/caikuai/4DFD949A.html",
+      "title": "国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。() - 希律网问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://xueli.shangxueba.com/AEA860E4.html",
+      "title": "国际单位制的基本单位国际上简称为SI基本单位。SI基本单位共有9个。() - 上学吧学历考试",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "8e8a86ce0579f93dbaa6aa5ad8287f4f34521f9277ba284c2de611b557df0768",
+    "candidates": "8ada3776cba828d36b6d32fb92e44ced4dbf68f83a777a471ff90b2dd114ce51",
+    "file": "b73724c2e95a58e47f58858aed1a9efa55b3abc5052cd458dac0e9be101fe9d6"
+  }
+}

@@ -1,0 +1,2 @@
+{"case_id":"HCZ524XA","claim_id":"C1","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"摘要里没有推进剂质量占比，只有「结构重量约10%」这一互补口径；结构之外的约九成还包含发动机、整流罩、载荷与余量，不能等同推进剂占比","why_not_refutable":"摘要既未给推进剂占比，也未给可唯一换算到该占比的分项"},"annotator":"adjudicator-f2c"}
+{"case_id":"HCZ524XA","claim_id":"C2","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"摘要里没有芯二级真空推力数值（只有起飞推力1062/1074吨、超过1100吨等口径），决定性数字只出现在 cnsa.gov.cn 科普正文里（8.83吨）","why_not_refutable":"起飞推力与芯二级真空推力是两个口径，摘要既无法证实也无法否定12吨"},"annotator":"rework-combined"}

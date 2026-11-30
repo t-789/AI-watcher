@@ -1,0 +1,26 @@
+{"family_id":"FAM-B2-SLS-TLI","query":"NASA SLS Block 1 27 metric tons 59,500 pounds to the Moon Space Launch System","purpose":"main_claim"}
+{"family_id":"FAM-B2-SLS-TLI","query":"NASA Space Launch System Block 1B 38 t 84,000 lbs Block 2 46 t 101,000 lbs","purpose":"supplementary","trigger":"主查命中页面不含 Block 1 运力那句、或摘要被 Block 1B/Block 2 数字主导时补查"}
+{"family_id":"FAM-B2-RYZEN-9800X3D","query":"AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications","purpose":"main_claim"}
+{"family_id":"FAM-B2-MATE90-BATTERY","query":"HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量","purpose":"main_claim"}
+{"family_id":"FAM-B2-MATE90-BATTERY","query":"HUAWEI Mate 90 Pro Max 6.9 英寸 FHD+ 2848 1320 234 g 华为官网 规格","purpose":"supplementary","trigger":"主查未返回 consumer.huawei.com 的 /specs/ 产品页（结果集中在一档以外的转载站）时补查"}
+{"family_id":"FAM-B2-WIN11-25H2-SERVICING","query":"Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicing timeline","purpose":"main_claim"}
+{"family_id":"FAM-B2-PY312-TOKENIZE","query":"Python 3.12 tokenize module up to 64% faster PEP 701 what's new","purpose":"main_claim"}
+{"family_id":"FAM-B2-HIGHWAY-SPEED","query":"道路交通安全法实施条例 第七十八条 高速公路 最高车速 每小时120公里 最低车速 每小时60公里","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"2025年国民经济和社会发展统计公报 医疗卫生机构床位1009万张 医院799万张 乡镇卫生院144万张","purpose":"main_claim"}
+{"family_id":"FAM-B2-SLS-TLI","query":"Space Launch System Block 1 can send more than 27 metric tons 59,500 pounds to the Moon","purpose":"main_claim"}
+{"family_id":"FAM-B2-SLS-TLI","query":"NASA Space Launch System rocket 8.8 million pounds thrust 27 metric tons Moon Block 1B 38 t","purpose":"main_claim"}
+{"family_id":"FAM-B2-SLS-TLI","query":"太空发射系统 SLS Block 1 27 公吨 59500 磅 月球 运载能力 美国航天局","purpose":"main_claim"}
+{"family_id":"FAM-B2-PY312-TOKENIZE","query":"Due to the changes in PEP 701 producing tokens via the tokenize module is up to 64% faster","purpose":"main_claim"}
+{"family_id":"FAM-B2-PY312-TOKENIZE","query":"Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's new","purpose":"main_claim"}
+{"family_id":"FAM-B2-PY312-TOKENIZE","query":"Python 3.12 新特性 PEP 701 f-string tokenize 模块 提速 64%","purpose":"main_claim"}
+{"family_id":"FAM-B2-HIGHWAY-SPEED","query":"高速公路应当标明车道的行驶速度 最高车速不得超过每小时120公里 最低车速不得低于每小时60公里","purpose":"main_claim"}
+{"family_id":"FAM-B2-HIGHWAY-SPEED","query":"道路交通安全法实施条例 国务院令第405号 第七十八条 其他机动车不得超过每小时100公里 摩托车不得超过每小时80公里","purpose":"main_claim"}
+{"family_id":"FAM-B2-HIGHWAY-SPEED","query":"中华人民共和国道路交通安全法实施条例 第八十条 车速超过每小时100公里 保持100米以上 最小距离不得少于50米","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"医疗卫生机构床位1009万张 其中医院799万张 乡镇卫生院144万张","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"2025年末全国共有医疗卫生机构110.7万个 卫生技术人员1340万人 注册护士603万人","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"国家统计局 2025年统计公报 全年总诊疗人次105.8亿人次 出院人次3.0亿人次 体育场地500.4万个","purpose":"main_claim"}
+{"family_id":"FAM-B2-SLS-TLI","query":"长征五号 起飞质量 867 吨 全箭总长 56.97 米","purpose":"main_claim"}
+{"family_id":"FAM-B2-PY312-TOKENIZE","query":"Python 3.12 tokenize generate_tokens up to 64% faster PEP 701 what's new","purpose":"main_claim"}
+{"family_id":"FAM-B2-HIGHWAY-SPEED","query":"GB 3095-2012 代替 GB 3095-1996 GB 9137-88 2016-01-01 实施 生态环境标准","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"2024年农民工总量 29973万人 外出农民工 17871万人 城镇新增就业 1256万人","purpose":"main_claim"}
+{"family_id":"FAM-B2-BULLETIN25-BEDS","query":"2024年农民工监测调查报告 农民工总量29973万人 本地农民工12102万人 外出农民工17871万人","purpose":"main_claim"}

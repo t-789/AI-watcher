@@ -1,0 +1,45 @@
+{
+  "started_at": "2026-11-30T02:14:36Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 205,
+  "queries": [
+    {
+      "at": "2026-11-30T02:14:36Z",
+      "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q5",
+      "clean_query": "International Space Station 357 feet end-to-end football field 360 feet NASA 长度",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-628DB75F",
+      "raw": 16,
+      "candidates": 3
+    },
+    {
+      "at": "2026-11-30T02:14:36Z",
+      "query_id": "b1/FAM-B1-PY314-RELEASE/q5",
+      "clean_query": "Python 3.15.0 稳定版正式发布 当地时间 10 月 9 日 默认采用 UTF-8 编码",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-95FC4E58",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:14:37Z",
+      "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q5",
+      "clean_query": "Windows 11 24H2 KB5051987 OS 内部版本 26100.3194 2025 年 2 月 11 日",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-82E50F3B",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:14:37Z",
+  "spent_after": 208,
+  "requests_total": 3
+}

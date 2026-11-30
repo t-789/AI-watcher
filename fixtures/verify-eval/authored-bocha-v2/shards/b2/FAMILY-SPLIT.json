@@ -1,0 +1,86 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T02:00:13Z",
+  "policy": "2026-11-29a",
+  "status": "stage-a-authored",
+  "note": "Batch 2 Stage A（dev 侧 body_fills_gap 专项）8 个新家族：全部取自长文书／长规格表页面，断言指向正文细项数字或生效条款；cases 待 Stage B 补齐，未做博查录制。领域配比 tech_product 2、software_version 2、public_system 1、population_economy 1、science_metrology 1、space_history 1。 Stage B：12 段（natural 6 / hard_case 6），16 条 body_fills_gap 断言落在 FAM-B2-BULLETIN25-BEDS / FAM-B2-MATE90-BATTERY / FAM-B2-PY312-TOKENIZE / FAM-B2-SLS-TLI 四个正文可用的家族；FAM-B2-RYZEN-9800X3D 与 FAM-B2-WIN11-25H2-SERVICING 的冻结正文缺失（body=NONE），FAM-B2-HIGHWAY-SPEED 的摘要已含条文原文，三家族按 snippet_sufficient 出题。FAM-B2-NIST-SI-DERIVED 已退役，无 case。 Stage B：12 段（natural 6 / hard_case 6），16 条 body_fills_gap 断言落在 FAM-B2-BULLETIN25-BEDS / FAM-B2-MATE90-BATTERY / FAM-B2-PY312-TOKENIZE / FAM-B2-SLS-TLI 四个正文可用的家族；FAM-B2-RYZEN-9800X3D 与 FAM-B2-WIN11-25H2-SERVICING 的冻结正文缺失（body=NONE），FAM-B2-HIGHWAY-SPEED 的摘要已含条文原文，三家族按 snippet_sufficient 出题。FAM-B2-NIST-SI-DERIVED 已退役，无 case。",
+  "families": [
+    {
+      "family_id": "FAM-B2-MATE90-BATTERY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q2NAT243",
+        "Q2HRD243"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-RYZEN-9800X3D",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q2NAT247"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-WIN11-25H2-SERVICING",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q2HRD246"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-PY312-TOKENIZE",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q2NAT244",
+        "Q2HRD244"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-HIGHWAY-SPEED",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q2NAT246"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-BULLETIN25-BEDS",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q2NAT242",
+        "Q2HRD242",
+        "Q2HRD247"
+      ]
+    },
+    {
+      "family_id": "FAM-B2-NIST-SI-DERIVED",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": []
+    },
+    {
+      "family_id": "FAM-B2-SLS-TLI",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "Q2NAT245",
+        "Q2HRD245"
+      ]
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

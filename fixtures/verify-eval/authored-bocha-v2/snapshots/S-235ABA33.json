@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-235ABA33",
+  "query_id": "b5-dev/Q-02",
+  "provider": "bocha",
+  "query": "MacBook Air M4 15英寸 整机重量 1.51kg 技术规格",
+  "clean_query": "MacBook Air M4 15英寸 整机重量 1.51kg 技术规格",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:53:50Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-15-M4.995531.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-Core,\n20.5\nW\nPL2\n/\nShort\nBurst,\n9\nW\nPL1\n/\nSustainedMemory16\nGB\n,\nLPDDR5-7500,\nonboardDisplay15.30\ninch\n16:10,\n2880\nx\n1864\npixel\n224\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP1024Z,\n1024\nGB\n,\n955\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\nAudio\nConnections:\n3.5\nmm\nStereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingBroadcom\n0x14E4,\n0x4388\nWiFi\n6E\nAirPort\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.5\nx\n340.4\nx\n237.6\n(\n=\n0.45\nx\n13.4\nx\n9.35\nin)Battery66.5\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n15\nSequoiaCameraWebcam:\n12\nMP\nCenter\nStage\nP",
+      "date_published": "2025-04-08T20:17:08+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8QO90aV8bYD",
+      "title": "MacBook Air 15英寸发布:搭载M2芯片 仅重1.51千克_凤凰网",
+      "snippet": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。 MacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度",
+      "summary": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。 MacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度为11.5mm,重量1.51千克,有深空灰、银色、星空色和午夜色4种配色,I/O接口与13英寸相同,由MagSafe充电接口,两个雷雳4接口和一个耳机孔组成。MacBook Air 15英寸配备15.",
+      "date_published": "2023-06-06T08:05:00+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4.995541.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck CN",
+      "snippet": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n15\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-Core,\n20.5\nW\nPL2\n/\nShort\nBurst,\n9\nW\nPL1\n/\nSustainedMemory16\nGB\n,\nLPDDR5-7500,\nonboardDisplay15.30\ninch\n16:10,\n2880\nx\n1864\npixel\n224\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP1024Z,\n1024\nGB\n,\n955\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\nAudio\nConnections:\n3.5\nmm\nStereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingBroadcom\n0x14E4,\n0x4388\nWiFi\n6E\nAirPort\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.5\nx\n340.4\nx\n237.6Battery66.5\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n15\nSequoiaCameraWebcam:\n12\nMP\nCenter\nStage\nPrimary\nCamera:\n12\nMPixAddit",
+      "date_published": "2025-04-08T20:17:09+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4",
+      "summary": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。\n[1]\n媒体处理能力\n媒体处理引擎支持H.264、HEVC、ProRes和ProRes\nRAW硬件加速,并支持AV1解码。\n[1]\n内存与存储\n标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。\n[1]\n显示屏\n配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880\nx\n1864(224\nppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。\n[1]\n连接与接口\n接口包括两个雷雳4\n端口,最高速率40Gb/s,支持充电、DisplayPort和USB\n4;一个MagSafe\n3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。\n[1]\n无线与网络\n无线连接支持Wi-Fi\n6E\n(802.11ax)\n和蓝牙5.3。\n[1]\n摄像头与音频\n配备12MP\nCenter\nStage摄像头,支持1080p高清视频拍摄和桌上视角功能。音频系统采用六扬声器设计,带振动抵消低音单元,支持空间音频和杜比全景声;并配备三麦克风阵列,支持波束成形。\n[1]\n电池与续航\n内置66.5瓦时锂聚合物电池,在播放流媒体视频时续航最长可达18小时,无线上网时最长可达15小时。标配35W双USB-C端口小型电源适配器和USB-C转MagSafe\n3连接线,支持使用70W\nUSB-C电源适配器",
+      "date_published": "2026-03-05T09:08:02+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.yesky.com/product/product/1196/1196486/param.shtml",
+      "title": "苹果MacBookAir15英寸M4参数-配置-性能规格-参数对比-天极网",
+      "snippet": "包装清单14\n英寸\nMacBook\nPro\nUSB-C\n转\nMagSafe\n3\n连接线\n(2\n米)\nUSB-C\n电源适配器",
+      "summary": "包装清单14\n英寸\nMacBook\nPro\nUSB-C\n转\nMagSafe\n3\n连接线\n(2\n米)\nUSB-C\n电源适配器",
+      "date_published": "2025-12-26T04:33:46+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 6,
+      "url": "https://support.apple.com/kb/SP8",
+      "title": "MacBook Air - Technical Specifications",
+      "snippet": "Size and weight\nHeight : 0.16-0.76 inch (0.4-1.94 cm)\nWidth : 12.8 inches (32.5 cm)\nDepth : 8.94 inc",
+      "summary": "Size and weight\nHeight : 0.16-0.76 inch (0.4-1.94 cm)\nWidth : 12.8 inches (32.5 cm)\nDepth : 8.94 inches (22.7 cm)\nWeight : 3.0 pounds (1.36 kg) 1\nProcessor and memory\nIntel Core 2 Duo processor with 4MB on-chip shared L2 cache running at full processor speed:\nStandard 1.6 GHz\nOptional 1.8 GHz\n800MHz frontside bus\n2GB of 667MHz DDR2 SDRAM onboard\nStorage\n80GB 4200-rpm Parallel ATA hard disk drive 2\nOptional 64GB solid-state drive 2\nOptional external USB MacBook Air SuperDrive\nEnvironmental status report\nMacBook Air embodies Apple’s continuing environmental progress. It consumes the least amount of power of any Mac and is also designed with the following features to reduce environmental impact:\nHighly recyclable aluminum enclosure\nMercury-free LCD display with arsenic-free glass\nPVC-free int",
+      "date_published": "2021-04-01T08:00:00+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 7,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568819_detail.html",
+      "title": "苹果MacBook Air 15(Apple M4(10+10核)/16GB/512GB)参数_苹果MacBook Air 15(Apple M4(10+10核)/16GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称\nMacBook\nAir\n15(Apple\nM4(10+10核)/16GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高",
+      "summary": "型号别称\nMacBook\nAir\n15(Apple\nM4(10+10核)/16GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高色域屏幕,高分辨率屏幕,雷电接口\n处理器\nApple\nM4(10+10核)\n查看完整天梯图\n核心/线程\n10核中央处理器+10核图形处理器\n内存容量\n16GB\n最大支持内存\n最大支持32GB\n硬盘类型\n固态硬盘\n硬盘容量\n512GB\nSSD\n光驱类型\n无光驱\n屏幕尺寸\n15.3英寸\n屏幕刷新率\n60Hz\n屏幕分辨率\n2880×1864\n显示比例\n16:10\n屏幕类型\nLCD屏\n显示屏描述\n16:10比例,60Hz屏,宽屏\n电池类型\n锂电池\n电池容量\n66.5Wh\n电源适配器\n35W双USB-C端口小型电源适配器\n续航时间\n具体时间视使用环境而定\n摄像头\n12MP\nCenter\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n生物识别功能\n支持指纹识别\n扬声器\n内置扬声器\n无线网卡\n802.11a/b/g/n/ac/ax无线网卡(WiFi6E)\n蓝牙\n内置蓝牙,蓝牙5.3\n输入设备\n触摸板\n雷电接口\n2×Thunderbolt\n4(雷电4)\n其它接口\nDisplayPort,耳机/麦克风插孔,MagSafe\n3充电端口\n规格\n340.4×237.6×11.5mm\n厚度\n11.5mm\n重量\n1.51kg\n注:以上信息仅供参考,请以实际购买地产品信息为准。",
+      "date_published": "2026-01-01T18:50:04+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568839_detail.html",
+      "title": "苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB)参数_苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称\nMacBook\nAir\n15(Apple\nM4(10+10核)/24GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高",
+      "summary": "型号别称\nMacBook\nAir\n15(Apple\nM4(10+10核)/24GB/512GB)\n上市时间\n2025年,3月\n产品分类\n高端轻薄本\n产品定位\n轻薄本\n操作系统\nmacOS\n选机热点\n高色域屏幕,高分辨率屏幕,雷电接口\n处理器\nApple\nM4(10+10核)\n查看完整天梯图\n核心/线程\n10核中央处理器+10核图形处理器\n内存容量\n24GB\n最大支持内存\n最大支持32GB\n硬盘类型\n固态硬盘\n硬盘容量\n512GB\nSSD\n光驱类型\n无光驱\n屏幕尺寸\n15.3英寸\n屏幕刷新率\n60Hz\n屏幕分辨率\n2880×1864\n显示比例\n16:10\n屏幕类型\nLCD屏\n显示屏描述\n16:10比例,60Hz屏,宽屏\n电池类型\n锂电池\n电池容量\n66.5Wh\n电源适配器\n35W双USB-C端口小型电源适配器\n续航时间\n具体时间视使用环境而定\n摄像头\n12MP\nCenter\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n生物识别功能\n支持指纹识别\n扬声器\n内置扬声器\n无线网卡\n802.11a/b/g/n/ac/ax无线网卡(WiFi6E)\n蓝牙\n内置蓝牙,蓝牙5.3\n输入设备\n触摸板\n雷电接口\n2×Thunderbolt\n4(雷电4)\n其它接口\nDisplayPort,耳机/麦克风插孔,MagSafe\n3充电端口\n规格\n340.4×237.6×11.5mm\n厚度\n11.5mm\n重量\n1.51kg\n注:以上信息仅供参考,请以实际购买地产品信息为准。",
+      "date_published": "2025-12-21T01:50:12+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://m.sohu.com/a/682504285_104421/?pvid=000115_3w_a",
+      "title": "MacBook Air 15英寸发布：搭载M2芯片 仅重1.51千克",
+      "snippet": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。\nMacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度",
+      "summary": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。\nMacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度为11.5mm,重量1.51千克,有深空灰、银色、星空色和午夜色4种配色,I/O接口与13英寸相同,由MagSafe充电接口,两个雷雳4接口和一个耳机孔组成。MacBook Air 15英寸配备15.3英寸Liquid视网膜显示屏,亮度达500尼特,支持10亿色彩;标配满血版M2处理器(8核CPU,10核GPU),支持最高24GB统一内存,官方称续航水平可达18小时。MacBook Air 15英寸还搭载六扬声器系统和1080p摄像头,支持空间音频。\nMacBook Air 15英寸售价10499元起,将于6月7日上午9点开启订购,6月13日发售。同时搭载M2处理器的13 英寸 MacBook Air起售价降至8999元。\n【来源:凤凰网科技】",
+      "date_published": "2023-06-06T18:21:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 10,
+      "url": "http://news.ikanchai.com/2023/0606/545227.shtml",
+      "title": "MacBook Air 15英寸发布:搭载M2芯片 仅重1.51千克_业界_科技快报_砍柴网",
+      "snippet": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。 MacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度",
+      "summary": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。 MacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度为11.5mm,重量1.51千克,有深空灰、银色、星空色和午夜色4种配色,I/O接口与13英寸相同,由MagSafe充电接口,两个雷雳4接口和一个耳机孔组成。MacBook Air 15英寸配备15.3英寸Liquid视网膜显示屏,亮度达500尼特,支持10亿色彩;标配满血版M2处理器(8核CPU,10核GPU),支持最高24GB统一内存,官方称续航水平可达18小时。MacBook Air 15英寸还搭载六扬声器系统和1080p摄像头,支持空间音频。 MacBook Air 15英寸售价10499元起,将于6月7日上午9点开启订购,6月13日发售。同时搭载M2处理器的13 英寸 MacBook Air起售价降至8999元。 【来源: 凤凰网科技】",
+      "date_published": "2023-06-06T00:00:00+08:00",
+      "site_name": "news.ikanchai.com"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215\n(\n=\n0.44\nx\n11.97\nx\n8.46\nin)Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyesWeight1.24\nkg\n(\n=\n43.74\noz\n/\n2.73\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 12,
+      "url": "http://m.ikanchai.com/pcarticle/545227",
+      "title": "MacBook Air 15英寸发布：搭载M2芯片 仅重1.51千克",
+      "snippet": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。\nMacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度",
+      "summary": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。\nMacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度为11.5mm,重量1.51千克,有深空灰、银色、星空色和午夜色4种配色,I/O接口与13英寸相同,由MagSafe充电接口,两个雷雳4接口和一个耳机孔组成。MacBook Air 15英寸配备15.3英寸Liquid视网膜显示屏,亮度达500尼特,支持10亿色彩;标配满血版M2处理器(8核CPU,10核GPU),支持最高24GB统一内存,官方称续航水平可达18小时。MacBook Air 15英寸还搭载六扬声器系统和1080p摄像头,支持空间音频。\nMacBook Air 15英寸售价10499元起,将于6月7日上午9点开启订购,6月13日发售。同时搭载M2处理器的13 英寸 MacBook Air起售价降至8999元。",
+      "date_published": "2023-06-06T18:21:00+08:00",
+      "site_name": "砍柴网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.163.com/dy/article/I72H6N0G0511B8LM.html",
+      "title": "【IT之家开箱】苹果 15 英寸 MacBook Air 图赏:大写的优雅键盘笔记本it之家苹果公司财务会计财务报表国产品牌macbook air_网易订阅",
+      "snippet": "15 寸MacBook Air 的机身尺寸为 34.04×23.76×1.15cm,重量则只有 1.51kg,还是比较轻薄的,虽然相比 13 英寸 MacBook Air 会失去一些便携性,但大屏带来",
+      "summary": "15 寸MacBook Air 的机身尺寸为 34.04×23.76×1.15cm,重量则只有 1.51kg,还是比较轻薄的,虽然相比 13 英寸 MacBook Air 会失去一些便携性,但大屏带来的体验也是不可替代的。 此外新款 MacBook Air 机身外壳由 100% 再????铝????属打造。日常用起来其质感和正常的铝金属没什么差别,也比较坚固扎实。 最后,新款 15",
+      "date_published": "2023-06-12T21:30:38+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 14,
+      "url": "https://m.suning.com/itemcanshu/0010330503/12442351907.html",
+      "title": "Apple 25款 MacBookAir 15英寸 M4(10+10核) 16G 256G 银色MW1G3CH/A 参数",
+      "snippet": "￥ 9999.00 \nM4芯片 身轻身手快\n详细参数\n品牌  Apple \n系列  MacBook Air \n型号  MW1G3CH/A \n产品定位  数据处理,重度办公,超轻薄本,创意设计,家庭办公",
+      "summary": "￥ 9999.00 \nM4芯片 身轻身手快\n详细参数\n品牌  Apple \n系列  MacBook Air \n型号  MW1G3CH/A \n产品定位  数据处理,重度办公,超轻薄本,创意设计,家庭办公,旗舰商务,商用电脑,绘图建模,游戏发烧,学生用机,轻薄便携,游戏高端,性价比机,影音娱乐 \n操作系统  macOS \n上市时间(月)  2025-03 \nCPU平台  其它 \nCPU型号  M4 \nCPU主频  4.41GHz \n内存容量  16GB \n内存类型  无 \n插槽数量  无 \n最大支持内存  16GB \n硬盘容量  256GB \n硬盘类型  固态硬盘 \n显卡类型  核芯显卡 \n显存容量  其他 \n显卡型号  其他 \n光驱类型  无光驱 \n屏幕尺寸  15.0英寸 \n屏幕类型  OLED \n屏幕比例  16:10 \n屏幕分辨率  2880×1800 \n触摸功能  不支持 \n摄像头  支持 \n触控  触控 \n蓝牙功能  支持 \n局域网  10/100/1000Mbps \n无线局域网  802.11ac \n视频端口  HDMI,VGA,DisplayPort \n音频端口  audio \n电池  锂聚合物电池 \n电源适配器  有 \n续航时间  9小时以上 \n颜色  银色 \n厚度  11.5 \n机身尺寸  340.4 237.6 11.5毫米 \n净重  1.51千克 \n厂商保修政策  符合国家三包 \n选购热点  价格便宜,安全性好,学生机 \nCCC认证编号  2020010902275943 \n生产者(制造商)名称  美国苹果公司",
+      "date_published": "2025-03-24T03:36:58+08:00",
+      "site_name": "苏宁易购"
+    },
+    {
+      "index": 15,
+      "url": "https://www.chinaz.com/top/ranker/150211.shtml",
+      "title": "苹果MacBook Air评测和配置参数:显卡配置怎么样 续航和性价比如何",
+      "snippet": "苹果MacBook Air 苹果MacBook Air笔记本电脑重量为1.3公斤,屏占比达到79.4%,整机尺寸为304.1 x 212.4 x 16.1 毫米 (11.97 x 8.36 x 0.6",
+      "summary": "苹果MacBook Air 苹果MacBook Air笔记本电脑重量为1.3公斤,屏占比达到79.4%,整机尺寸为304.1 x 212.4 x 16.1 毫米 (11.97 x 8.36 x 0.63 inches),屏幕分辨率为2560 x 1600,搭载了Intel Core i3 1000NG4处理器与Intel Iris Plus Graphics G4显卡,综合得分为53分。 重量 1.29 公斤 (2.84 lbs) 整机尺寸 304.1 x 212.4 x 16.1 毫米11.97 x 8.36 x 0.63 英寸 面积 646 cm2 (100.1 英寸2) 屏占比 ~79.4% 侧面边框 8.8 毫米 颜色 Silver, Gold, 银灰色 变压器 无 打开角度 140°",
+      "date_published": "2025-01-16T10:17:40+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 16,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC7C4CH/A",
+      "title": "15 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "snippet": "定制你的\n15\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n15.3",
+      "summary": "定制你的\n15\n英寸\nMacBook\nAir\n-\n天蓝色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n15.3\n英寸\nLiquid\n视网膜显示屏,支持原彩显示2\n1200\n万像素\nCenter\nStage\n摄像头\nMagSafe\n3\n充电端口\n两个雷雳\n4\n端口\n35W\n双\nUSB‐C\n端口小型电源适配器\n带有触控\nID\n的背光妙控键盘\n-\n中文\n(拼音)\nRMB\n11,499",
+      "date_published": "2025-10-28T08:56:24+08:00",
+      "site_name": "Apple (中国大陆)"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-15-M4.995531.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple MacBook Air 15 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-Core, 20.5 W PL2 / Short Burst, 9 W PL1 / SustainedMemory16 GB , LPDDR5-7500, onboardDisplay15.30 inch 16:10, 2880 x 1864 pixel 224 PPI, IPS, glossy: yes, 60 HzStorageApple SSD AP1024Z, 1024 GB , 955 GB freeConnections2 USB4 40 Gbps, 2 Thunderbolt, USB-C Power Delivery (PD), 2 DisplayPort, Audio Connections: 3.5 mm Stereo, 1 Fingerprint Reader, Brightness SensorNetworkingBroadcom 0x14E4, 0x4388 WiFi 6E AirPort (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz),",
+      "summary": null,
+      "date": "2025-04-08",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8QO90aV8bYD",
+      "title": "MacBook Air 15英寸发布:搭载M2芯片 仅重1.51千克_凤凰网",
+      "snippet": "6月6日消息,苹果今日发布了MacBook Air 15英寸笔记本电脑,搭载M2芯片,重1.51千克,售价10499元起。 MacBook Air 15英寸整体采用与13英寸类似的静音无风扇设计,厚度为11.5mm,重量1.51千克,有深空灰、银色、星空色和午夜色4种配色,I/O接口与13英寸相同,由MagSafe充电接口,两个雷雳4接口和一个耳机孔组成。MacBook Air 15英寸配备15.",
+      "summary": null,
+      "date": "2023-06-06",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-15-M4.995541.0.html",
+      "title": "Apple MacBook Air 15 M4 - Notebookcheck CN",
+      "snippet": "Apple MacBook Air 15 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-Core, 20.5 W PL2 / Short Burst, 9 W PL1 / SustainedMemory16 GB , LPDDR5-7500, onboardDisplay15.30 inch 16:10, 2880 x 1864 pixel 224 PPI, IPS, glossy: yes, 60 HzStorageApple SSD AP1024Z, 1024 GB , 955 GB freeConnections2 USB4 40 Gbps, 2 Thunderbolt, USB-C Power Delivery (PD), 2 DisplayPort, Audio Connections: 3.5 mm Stereo, 1 Fingerprint Reader, Brightness SensorNetworkingBroadcom 0x14E4, 0x4388 WiFi 6E AirPort (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz),",
+      "summary": null,
+      "date": "2025-04-08",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 4,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格 播报 编辑 MacBook Air 15 英寸 M4 是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。 [1-2] 芯片与性能 该机型搭载Apple M4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。 [1] 媒体处理能力 媒体处理引擎支持H.264、HEVC、ProRes和ProRes RAW硬件加速,并支持AV1解码。 [1] 内存与存储 标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。 [1] 显示屏 配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880 x 1864(224 ppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。 [1] 连接与接口 接口包括两个雷雳4 端口,最高速率40Gb/s,支持充电、DisplayPort和USB 4;一个MagSafe 3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。 [1] 无线与网络 无线连接支持Wi-Fi 6E (802.11ax) 和蓝牙5.3。 [1] 摄像头与音频 配备12MP Center St",
+      "summary": null,
+      "date": "2026-03-05",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.yesky.com/product/product/1196/1196486/param.shtml",
+      "title": "苹果MacBookAir15英寸M4参数-配置-性能规格-参数对比-天极网",
+      "snippet": "包装清单14 英寸 MacBook Pro USB-C 转 MagSafe 3 连接线 (2 米) USB-C 电源适配器",
+      "summary": null,
+      "date": "2025-12-26",
+      "site": "yesky.com"
+    },
+    {
+      "index": 6,
+      "url": "https://support.apple.com/kb/SP8",
+      "title": "MacBook Air - Technical Specifications",
+      "snippet": "Size and weight Height : 0.16-0.76 inch (0.4-1.94 cm) Width : 12.8 inches (32.5 cm) Depth : 8.94 inches (22.7 cm) Weight : 3.0 pounds (1.36 kg) 1 Processor and memory Intel Core 2 Duo processor with 4MB on-chip shared L2 cache running at full processor speed: Standard 1.6 GHz Optional 1.8 GHz 800MHz frontside bus 2GB of 667MHz DDR2 SDRAM onboard Storage 80GB 4200-rpm Parallel ATA hard disk drive 2 Optional 64GB solid-state drive 2 Optional external USB MacBook Air SuperDrive Environmental status report MacBook Air embodies Apple’s continuing environmental progress. It consumes the least amount",
+      "summary": null,
+      "date": "2021-04-01",
+      "site": "apple.com"
+    },
+    {
+      "index": 7,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568819_detail.html",
+      "title": "苹果MacBook Air 15(Apple M4(10+10核)/16GB/512GB)参数_苹果MacBook Air 15(Apple M4(10+10核)/16GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称 MacBook Air 15(Apple M4(10+10核)/16GB/512GB) 上市时间 2025年,3月 产品分类 高端轻薄本 产品定位 轻薄本 操作系统 macOS 选机热点 高色域屏幕,高分辨率屏幕,雷电接口 处理器 Apple M4(10+10核) 查看完整天梯图 核心/线程 10核中央处理器+10核图形处理器 内存容量 16GB 最大支持内存 最大支持32GB 硬盘类型 固态硬盘 硬盘容量 512GB SSD 光驱类型 无光驱 屏幕尺寸 15.3英寸 屏幕刷新率 60Hz 屏幕分辨率 2880×1864 显示比例 16:10 屏幕类型 LCD屏 显示屏描述 16:10比例,60Hz屏,宽屏 电池类型 锂电池 电池容量 66.5Wh 电源适配器 35W双USB-C端口小型电源适配器 续航时间 具体时间视使用环境而定 摄像头 12MP Center Stage摄像头,支持桌上视角功能,1080p高清视频拍摄 生物识别功能 支持指纹识别 扬声器 内置扬声器 无线网卡 802.11a/b/g/n/ac/ax无线网卡(WiFi6E) 蓝牙 内置蓝牙,蓝牙5.3 输入设备 触摸板 雷电接口 2×Thunderbolt 4(雷电4) 其它接口 DisplayPort,耳机/麦克风插孔,MagSafe 3充电端口 规格 340.4×237.6×11.5mm 厚度 11.",
+      "summary": null,
+      "date": "2026-01-01",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/notebook/apple/2568839_detail.html",
+      "title": "苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB)参数_苹果MacBook Air 15(Apple M4(10+10核)/24GB/512GB)参数配置|详细参数_太平洋产品报价",
+      "snippet": "型号别称 MacBook Air 15(Apple M4(10+10核)/24GB/512GB) 上市时间 2025年,3月 产品分类 高端轻薄本 产品定位 轻薄本 操作系统 macOS 选机热点 高色域屏幕,高分辨率屏幕,雷电接口 处理器 Apple M4(10+10核) 查看完整天梯图 核心/线程 10核中央处理器+10核图形处理器 内存容量 24GB 最大支持内存 最大支持32GB 硬盘类型 固态硬盘 硬盘容量 512GB SSD 光驱类型 无光驱 屏幕尺寸 15.3英寸 屏幕刷新率 60Hz 屏幕分辨率 2880×1864 显示比例 16:10 屏幕类型 LCD屏 显示屏描述 16:10比例,60Hz屏,宽屏 电池类型 锂电池 电池容量 66.5Wh 电源适配器 35W双USB-C端口小型电源适配器 续航时间 具体时间视使用环境而定 摄像头 12MP Center Stage摄像头,支持桌上视角功能,1080p高清视频拍摄 生物识别功能 支持指纹识别 扬声器 内置扬声器 无线网卡 802.11a/b/g/n/ac/ax无线网卡(WiFi6E) 蓝牙 内置蓝牙,蓝牙5.3 输入设备 触摸板 雷电接口 2×Thunderbolt 4(雷电4) 其它接口 DisplayPort,耳机/麦克风插孔,MagSafe 3充电端口 规格 340.4×237.6×11.5mm 厚度 11.",
+      "summary": null,
+      "date": "2025-12-21",
+      "site": "pconline.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.sohu.com/a/682504285_104421/?pvid=000115_3w_a",
+      "title": "MacBook Air 15英寸发布：搭载M2芯片 仅重1.51千克",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://news.ikanchai.com/2023/0606/545227.shtml",
+      "title": "MacBook Air 15英寸发布:搭载M2芯片 仅重1.51千克_业界_科技快报_砍柴网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://m.ikanchai.com/pcarticle/545227",
+      "title": "MacBook Air 15英寸发布：搭载M2芯片 仅重1.51千克",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.163.com/dy/article/I72H6N0G0511B8LM.html",
+      "title": "【IT之家开箱】苹果 15 英寸 MacBook Air 图赏:大写的优雅键盘笔记本it之家苹果公司财务会计财务报表国产品牌macbook air_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.suning.com/itemcanshu/0010330503/12442351907.html",
+      "title": "Apple 25款 MacBookAir 15英寸 M4(10+10核) 16G 256G 银色MW1G3CH/A 参数",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.chinaz.com/top/ranker/150211.shtml",
+      "title": "苹果MacBook Air评测和配置参数:显卡配置怎么样 续航和性价比如何",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MC7C4CH/A",
+      "title": "15 英寸 MacBook Air - 天蓝色 - Apple (中国大陆)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "0ce3358b7e4c5bb7c7a1614f2ef038f4e2e2a1e404e76d61a078eeee4be96a26",
+    "candidates": "c2307f982130519d7c955d3f7bc411826fcba0c9193514bb1911a7f4855ad84a",
+    "file": "de94809ca03cd50253c5673861ec495b7ba7d168d939d5e43e6bc189aa3358ab"
+  }
+}

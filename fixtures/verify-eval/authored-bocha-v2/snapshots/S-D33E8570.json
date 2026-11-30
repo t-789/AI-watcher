@@ -1,0 +1,175 @@
+{
+  "snapshot_id": "S-D33E8570",
+  "query_id": "b2/FAM-B2-PY312-TOKENIZE/q4",
+  "provider": "bocha",
+  "query": "Python 3.12 新特性 PEP 701 f-string tokenize 模块 提速 64%",
+  "clean_query": "Python 3.12 新特性 PEP 701 f-string tokenize 模块 提速 64%",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:07:20Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "snippet": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等",
+      "summary": "Python\n3.12\n新特性深度解析:从性能到语法\n摘要\nPython\n3.12\n作为\nPython\n3.x\n系列的重要版本,带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等多个维度,结合实验数据和代码示例,全面分析\nPython\n3.12\n的新特性及其实际应用价值。\n1.\n性能优化\n1.1\n字节码优化\nPython\n3.12\n对字节码生成进行了多项优化,特别是在函数调用和属性访问方面。\n实验数据:\n操作类型Python\n3.11Python\n3.12性能提升函数调用1.00x1.15x+15%属性访问1.00x1.10x+10%列表推导式1.00x1.20x+20%\n代码示例:\n#\n函数调用性能测试\nimport\ntime\ndef\nbenchmark_func():\npass\nstart\n=\ntime.time()\nfor\n_\nin\nrange(10_000_000):\nbenchmark_func()\nend\n=\ntime.time()\nprint(f\"函数调用耗时:\n{end\n-\nstart:.4f}秒\")\n1.2\n内存使用优化\nPython\n3.12\n引入了更高效的内存分配策略,特别是对于小对象的处理。\n实验数据:\n对象类型Python\n3.11Python\n3.12内存减少小整数28\nbytes24\nbytes-14%短字符串49\nbytes41\nbytes-16%元组40\nbytes32\nbytes-20%\n代码示例:\nimport\nsys\n#\n内存使用测试\nprint(f\"小整数内存:\n{sys.getsizeof(42)}\nbytes\")\nprint(f\"短字符串内存:\n{sys.getsizeof('hello')}\nbytes\")\nprint(f\"元组内存:\n{sys.getsizeof((1,\n2,\n3))}\nbytes\")",
+      "date_published": "2026-04-15T15:07:58+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/159806482",
+      "title": "Python 3.12 新特性与性能优化:深度解析与实践-CSDN博客",
+      "snippet": "Python\n3.12\n新特性与性能优化:深度解析与实践\n1.\n背景介绍\nPython\n3.12\n作为\nPython\n语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析\nPython",
+      "summary": "Python\n3.12\n新特性与性能优化:深度解析与实践\n1.\n背景介绍\nPython\n3.12\n作为\nPython\n语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析\nPython\n3.12\n的核心新特性,通过实验数据验证性能改进,并提供实际应用中的最佳实践。\n2.\n核心概念与联系\n2.1\n主要新特性\n特性描述影响表达式语句中的多行内容支持在表达式语句中使用多行内容提高代码可读性类型注解语法改进支持泛型类型参数列表增强类型提示表达能力静态类型检查增强改进类型推断和类型检查提高代码质量和可靠性性能优化字节码优化和内存使用改进提升执行速度和减少内存消耗标准库更新新增和改进标准库模块提供更多实用功能\n3.\n核心算法原理与具体操作步骤\n3.1\n表达式语句中的多行内容\nPython\n3.12\n允许在表达式语句中使用多行内容,特别是在圆括号、方括号和花括号内。这使得复杂表达式的编写更加清晰。\n实现原理:\n解析器增强:改进了\nPython\n解析器,支持在表达式语句中处理多行内容语法规则调整:修改了语法规则,允许在表达式语句中使用多行\n使用步骤:\n在表达式语句中使用圆括号、方括号或花括号在括号内可以自由换行,提高代码可读性\n3.2\n类型注解语法改进\nPython\n3.12\n改进了类型注解语法,特别是在泛型类型参数列表方面。\n实现原理:\n语法扩展:扩展了类型注解语法,支持更灵活的泛型类型参数列表类型检查器适配:更新了类型检查器,支持新的类型注解语法\n使用步骤:\n在函数定义或变量声明中使用新的类型注解语法运行类型检查器验证类型正确性\n3.3\n性能优化\nPython\n3.12\n在字节码生成、内存管理和执行速度方面进行了多项优化。\n实现原理:\n字节码优化:改进了字节码生成算法,减少了字节码指令数量内存管理改进:优化了内存分配和回收机制执行速度优化:改进了关键操作的执行效率\n使",
+      "date_published": "2026-04-03T23:34:10+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3455812.html",
+      "title": "Python3.11新版本中如何利用底层优化特性大幅提升庞大模块的加载速度?-Python教程-PHP中文网",
+      "snippet": "Python\n3.11\n导入加速仅在冷启动、本地路径、有效\n.pyc\n缓存及标准配置下生效;若使用\nPYTHONDONTWRITEBYTECODE=1、远程\nsys.path\n或已缓存\n.pyc,则提",
+      "summary": "Python\n3.11\n导入加速仅在冷启动、本地路径、有效\n.pyc\n缓存及标准配置下生效;若使用\nPYTHONDONTWRITEBYTECODE=1、远程\nsys.path\n或已缓存\n.pyc,则提速几乎为零。\n冷启动首次\nimport\n第三方大包(如\ntorch、pandas)时,Python\n3.11\n比\n3.10\n快\n10%–25%,但这个收益不会自动落到你头上——它依赖\n.pyc\n缓存有效性、sys.path\n路径质量、以及是否触发了特化路径。\n为什么\nimport\npandas\n在\n3.11\n里变快了,而你的脚本没感觉?\n3.11\n的模块加载提速集中在「冷路径」:即首次从源码编译\n.pyc、校验时间戳、执行\n__init__.py\n中的导入链。如果你反复运行同一脚本,.pyc\n已存在且未失效,那么\n3.10\n和\n3.11\n的差异几乎为零。\n典型假阳性场景:python\n-c\n\"import\njson\"\n——\njson\n是冻结模块(frozen\nmodule),走的是\nC\n层硬编码路径,版本间无差别\n真正该测的命令:python\n-X\nimporttime\n-c\n\"import\ntorch\"\n2>\nlog.txt,然后用\ngrep\n-E\n\"(torch|_libs)\"\nlog.txt\n看顶层\n__init__.py\n和子模块加载耗时\n若你在容器或\nCI\n中每次都是全新环境,那才是\n3.11\n优势最明显的场景\nPYTHONDONTWRITEBYTECODE=1\n会直接废掉\n3.11\n的加载优化\n3.11\n的提速一大半来自\n.pyc\n头部校验逻辑重构:它不再对每个源文件调用\nos.stat()\n查修改时间,而是复用一个紧凑的时间戳映射表\n+\n新增的\n8\n字节校验和。但这个机制只在生成并读取\n.pyc\n时生效。\n一旦设了\nPYTHONDONTWRITEBYTECODE",
+      "date_published": "2026-11-22T06:27:22+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3392488.html",
+      "title": "如何在Python 3.12中使用改进的f-string快速生成自动化报告?-Python教程-PHP中文网",
+      "snippet": "Python\n3.12\n的\nf-string\n无新语法,真正提升报告效率的是\n!s/!r\n显式控制输出、=\n调试标注、以及避免\n+=\n拼接的性能优化;需规避隐式转换、副作用调用和\nNone\n引发的异常",
+      "summary": "Python\n3.12\n的\nf-string\n无新语法,真正提升报告效率的是\n!s/!r\n显式控制输出、=\n调试标注、以及避免\n+=\n拼接的性能优化;需规避隐式转换、副作用调用和\nNone\n引发的异常。\nPython\n3.12\n的\nf-string\n本身没有新增语法特性(f-string\n的核心行为自\n3.8\n起已稳定),所谓“改进”实际来自配套工具链和运行时优化——真正提升自动化报告生成效率的,是\n__str__\n和\n__repr__\n的调试支持增强、格式化表达式中嵌套调用的可读性改善,以及\nCPython\n3.12\n对字符串拼接路径的底层优化。直接依赖“f-string\n新功能”写报告容易落空,得从实操链路切入。\n用\nf-string\n+\n!s\n/\n!r\n控制字段原始输出,避免隐式转换出错\n生成报告时,常遇到\nNone、datetime\n或自定义对象被自动转成难读字符串(比如\ndatetime(2024,\n5,\n12,\n9,\n30)\n直接塞进表格列)。Python\n3.12\n并未改变\n!s(调用\nstr())和\n!r(调用\nrepr())的行为,但明确使用它们能规避隐式\n__format__\n调用导致的意外截断或异常。\n常见错误现象:f\"{user.last_login}\"\n在\nlast_login\n为\nNone\n时没问题,但若字段是自定义类且没实现\n__str__,会抛\nTypeError;更隐蔽的是,某些\nORM\n模型的字段在\nf-string\n中触发懒加载,导致报告生成变慢甚至死锁。\n对可能为\nNone\n或需保持字面值的字段,统一用\nf\"{value!r}\"\n——\n它强制返回安全的可调试表示\n对日期时间,别依赖默认格式,显式调用方法:f\"{dt.strftime('%Y-%m-%d\n%H:%M')!s}\"\n避免在\nf-string\n表达式里调用副作用函数:f\"{",
+      "date_published": "2026-11-08T10:39:28+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7703428711220461622",
+      "title": "每天一个开源项目#132 TokenSpeed:把推理调度写成状态机TokenSpeed 面向多轮 Agent 推理,将 - 掘金",
+      "snippet": "2026-10-16\n·\nGitHub\nTrending\n第\n11\n名\n·\nPython\n/\nC++\n/\nGPU\nkernels\n·\nMIT\n一个编程\nAgent\n的请求很少是孤立的短问答。它读进仓库",
+      "summary": "2026-10-16\n·\nGitHub\nTrending\n第\n11\n名\n·\nPython\n/\nC++\n/\nGPU\nkernels\n·\nMIT\n一个编程\nAgent\n的请求很少是孤立的短问答。它读进仓库说明,生成一段计划,等待工具返回,再带着更长的上下文继续。前缀反复出现,输入长度变化很大,用户又会盯着每一步输出。把总吞吐跑高,不一定能让这种工作流更快。\nTokenSpeed\n面向的就是这类推理服务。它最值得拆解的地方不是项目名里的\nSpeed,而是把请求生命周期、KV\n缓存所有权和异步完成时序放进\nC++\n调度核心,再让\nPython\n承担模型执行编排。快路径需要优化,资源何时能复用同样需要说清楚。\n\n项目概览\n项目内容仓库github.com/lightseekor...目标面向\nAgent\n工作负载的\nLLM\n推理引擎调度核心tokenspeed-scheduler,C++\n状态机与缓存管理执行与服务Python\nruntime、GPU\n执行线程、SMG\n服务入口内核子系统tokenspeed-kernel,注册、选择与插件扩展Python\n包版本python/pyproject.toml\n中为\n0.1.1Python\n要求包元数据要求\nPython\n3.11\n及以上许可MIT;模型权重另有对应许可\n这是需要匹配\nGPU、驱动、内核包和模型格式的服务软件,不是装一个纯\nPython\n包就能在任意笔记本上运行的通用聊天程序。Python\n包本身不等于完整后端,调度扩展和硬件相关内核都属于实际运行链路。\n\n为什么值得关注\nAgent\n请求会放大两类成本。一次工具调用之后,新请求常带着大量旧上下文,如果没有前缀复用,就重复做\nprefill;一旦多个长请求同时进入,KV\n空间和调度队列又可能挤压正在输出的请求。模型矩阵乘法再快,CPU\n阻塞、错误的批处理时机和过度抢占",
+      "date_published": "2026-11-02T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 6,
+      "url": "https://www.cnblogs.com/Qiniu-developer/p/23548452",
+      "title": "Coding Agent 推理性能优化:Decode、KV Cache 与多 Session 调度 - 小七-七牛开发者 - 博客园",
+      "snippet": "Modal\n公开了他们的\nCoding\nAgent\n推理服务优化实践,以\nKimi\nK2.6、SGLang\n和\nB200\n为基础,将单用户\nDecode\n性能提升约\n2.8\n倍,Replica(单个模",
+      "summary": "Modal\n公开了他们的\nCoding\nAgent\n推理服务优化实践,以\nKimi\nK2.6、SGLang\n和\nB200\n为基础,将单用户\nDecode\n性能提升约\n2.8\n倍,Replica(单个模型服务实例)的吞吐提升约\n5.6\n倍。\n这次推理性能优化主要集中在三部分:Decode\n性能、长\nSession\n下的\nKV\nCache,以及多\nSession\n场景中的路由与负载均衡。本文就沿着这三部分展开,并补充一些同方向的工程实践。\n图注:Coding\nAgent\nSession\n中上下文逐轮累积示意图。图源\n@Modal\nDecode\n性能优化\n对于\nCoding\nAgent,Decode\nTPS\n会直接影响任务的推进速度。工具调用参数、代码修改和中间分析都要模型逐\nToken\n生成,Decode\n越慢,后续工具执行和下一轮推理开始得也越晚。\n在原始配置下,并发一旦超过\n6\n个用户,单用户的\nDecode\nTPS\n和整体吞吐就会明显下降。即使在较低并发下,生成速度也没有达到\nModal\n预期的水平。\n因此,Decode\n优化这块,他们先把目标放在单个用户实际获得的\nDecode\nTPS\n上。\n在\nDecode\n阶段,模型每生成一个\nToken,都要读取大量的模型权重和状态。对于这种场景,HBM\n带宽往往会先于计算能力成为瓶颈。这里可以采用两种方式进行优化:Tensor\nParallelism(下文用缩写\nTP)和\nSpeculative\nDecoding。前者把一次模型计算拆到多张\nGPU\n上,后者尝试在目标模型的一次前向计算中确认多个\nToken。\nTP4\n还是\nTP8\nKimi\nK2.6\n的模型权重大约占\n595\nGB,而单张\nB200\n提供\n180\nGB\nHBM,因此\nTP1\n和\nTP2\n都无法在不卸载权重的情况下运行完整的模型,可选配置主要落在\nTP4\n和\nT",
+      "date_published": "2026-11-04T15:32:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7710433033854582810",
+      "title": "llama-modchip v3.2:量化缓存解码快 61%,重启 16 毫秒接回上下文一句话:给本地跑大模型的人--这 - 掘金",
+      "snippet": "一句话:给本地跑大模型的人——这版把量化\nKV\n缓存的解码提速了(小头数配置最多快\n61%),服务重启后能从内存把上下文\n16\n毫秒捞回来,不用重头算。权重一个字没变,换二进制即可升。\n谁受影响:用\n",
+      "summary": "一句话:给本地跑大模型的人——这版把量化\nKV\n缓存的解码提速了(小头数配置最多快\n61%),服务重启后能从内存把上下文\n16\n毫秒捞回来,不用重头算。权重一个字没变,换二进制即可升。\n谁受影响:用\nq8_0/q4_0\n这类量化缓存跑长上下文的人受益最大;只用默认配置的人几乎无感。\n三件事:\n量化缓存也能多线程拆解码了:过去这条提速路径只给未量化的缓存开着,现在量化的也走,配置越小涨得越猛(12\n头\n+61%,32\n头只\n+15%)。\n重启不再冷启动:缓存状态能存到\n/dev/shm(内存盘),重启\n16\n毫秒取回\n1302\n个\ntoken。代价是要自己管好那个文件目录的权限。\n顺手修了两个潜伏\nbug(解码工作区的内存对齐、共享前缀的边界跟踪)。\n三句判断:1部署里的\nKV\n缓存几乎都是量化的,这条路不开,长上下文解码就卡在上面——收益集中在小头数,谁该升看头数就清楚;2\"重启就冷启动\"被当成必修问题来解了,代价是多一条可选路径+自己守文件权限;3这次跟上游重基(b12416→b12604\n的上游改动一起进来),版本号只\n+0.1,实际回归面更大,升级前留意。\n(附注:补丁重基到\nllama.cpp\n@46eb1742d(b12604);v3.0/v3.1\n的\nGGUF\nSHA-256\n全不变;另出\n12\n个\nGLIBC≤2.30\n静态二进制。)",
+      "date_published": "2026-11-21T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 8,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "snippet": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳",
+      "summary": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳理备受关注的\nPHP\n7\n主要变化点,供开发者参考。\n新特性预览\n为您推荐:最新攒劲福利稳定更新~!\nZend\n引擎升级至\nZend\nEngine\n3(即\nPHP\nNG)\n引入抽象语法树(AST),优化编译流程\n支持\n64\n位整数运算\n统一变量语法规范\n原生\nTLS\n支持(利于扩展开发)\n改进\nforeach\n循环的一致性\n新增\n<=>、**、??、u{xxxx}\n等运算符\n增加返回类型声明功能\n增加标量类型声明功能\n核心错误可通过异常捕获\n增强上下文敏感的词法分析能力\n移除的一些特性\n1.\n部分旧扩展被迁移至\nPECL(例如\nmysql\n扩展)。\n2.\n移除部分\nSAPIs\n的支持。\n3.\n移除了\n<?\n和\n<?\nlanguage=\"php\"\n等短标签形式。\n4.\n废除了十六进制字符串转换功能。\n//PHP5\n\"0x10\"\n==\n\"16\"\n//PHP7\n\"0x10\"\n!=\n\"16\"\n5.\nHTTP_RAW_POST_DATA\n已被移除(建议使用\nphp://input\n替代)。\n6.\n在静态函数中,不再允许通过不兼容的\n$this\n调用非静态函数。\n$o\n=\n&\nnew\nclassName{}\n这种写法不再支持。\n7.\nphp.ini\n文件中,#\n注释符号被移除,统一使用\n;\n作为注释标识。\n一些行为的改变\n不再支持函数定义中使用同名参数。\n类型的同名构造函数不再推荐使用(目前尚未完全移除,但后续版本可能会移除)。\nString、int、float\n等关键字不能再用作类名。\nfunc_get_args()\n获取的是当前变量的值。\nfunction\ntest\n($num)\n{",
+      "date_published": "2026-11-16T15:51:22+08:00",
+      "site_name": "心愿游戏"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/160182304",
+      "title": "Python 3.12 新特性深度解析:从性能到语法-CSDN博客",
+      "snippet": "Python 3.12 新特性深度解析:从性能到语法 摘要 Python 3.12 作为 Python 3 系列的重要版本 带来了显著的性能提升和语法改进。本文将从性能优化、语法特性、标准库更新等多个维度 结合实验数据和代码示例 全面分析 Python 3.12 的新特性及其实际应用价值。 1. 性能优化 1.1 字节码优化 Python 3.12 对字节码生成进行了多项优化 特别是在函数调用和属性访问方面。 实验数据: 操作类型Python 3.11Python 3.12性能提升函数调用1.00x1.15x+15%属性访问1.00x1.10x+10%列表推导式1.00x1.20x+20% 代码示例: 函数调用性能测试 import time def benchmark_func(): pass start = time () for _ in range(10_000_000): benchmark_func() end = time () print(f\"函数调用耗时: 秒\") 1.2 内存使用优化 Python 3.12 引入了更高效的内存分配策略 特别是对于小对象的处理。 实验数据: 对象类型Python 3.11Python 3.12内存减少小整数28 bytes24 bytes-14%短字符串49 bytes41 bytes-16%元组40 bytes32 bytes-",
+      "summary": null,
+      "date": "2026-04-15",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://blog.csdn.net/lady_mumu/article/details/159806482",
+      "title": "Python 3.12 新特性与性能优化:深度解析与实践-CSDN博客",
+      "snippet": "Python 3.12 新特性与性能优化:深度解析与实践 1. 背景介绍 Python 3.12 作为 Python 语言的重要版本更新,带来了多项语言特性改进和性能优化。本文将深入分析 Python 3.12 的核心新特性,通过实验数据验证性能改进,并提供实际应用中的最佳实践。 2. 核心概念与联系 2.1 主要新特性 特性描述影响表达式语句中的多行内容支持在表达式语句中使用多行内容提高代码可读性类型注解语法改进支持泛型类型参数列表增强类型提示表达能力静态类型检查增强改进类型推断和类型检查提高代码质量和可靠性性能优化字节码优化和内存使用改进提升执行速度和减少内存消耗标准库更新新增和改进标准库模块提供更多实用功能 3. 核心算法原理与具体操作步骤 3.1 表达式语句中的多行内容 Python 3.12 允许在表达式语句中使用多行内容,特别是在圆括号、方括号和花括号内。这使得复杂表达式的编写更加清晰。 实现原理: 解析器增强:改进了 Python 解析器,支持在表达式语句中处理多行内容语法规则调整:修改了语法规则,允许在表达式语句中使用多行 使用步骤: 在表达式语句中使用圆括号、方括号或花括号在括号内可以自由换行,提高代码可读性 3.2 类型注解语法改进 Python 3.12 改进了类型注解语法,特别是在泛型类型参数列表方面。 实现原理: 语法扩展:扩展了类型注解语法,支持更灵活的",
+      "summary": null,
+      "date": "2026-04-03",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://www.php.cn/faq/3455812.html",
+      "title": "Python3.11新版本中如何利用底层优化特性大幅提升庞大模块的加载速度?-Python教程-PHP中文网",
+      "snippet": "Python 3.11 导入加速仅在冷启动、本地路径、有效 .pyc 缓存及标准配置下生效;若使用 PYTHONDONTWRITEBYTECODE=1、远程 sys.path 或已缓存 .pyc,则提速几乎为零。 冷启动首次 import 第三方大包(如 torch、pandas)时,Python 3.11 比 3.10 快 10%–25%,但这个收益不会自动落到你头上——它依赖 .pyc 缓存有效性、sys.path 路径质量、以及是否触发了特化路径。 为什么 import pandas 在 3.11 里变快了,而你的脚本没感觉? 3.11 的模块加载提速集中在「冷路径」:即首次从源码编译 .pyc、校验时间戳、执行 __init__.py 中的导入链。如果你反复运行同一脚本,.pyc 已存在且未失效,那么 3.10 和 3.11 的差异几乎为零。 典型假阳性场景:python -c \"import json\" —— json 是冻结模块(frozen module),走的是 C 层硬编码路径,版本间无差别 真正该测的命令:python -X importtime -c \"import torch\" 2> log.txt,然后用 grep -E \"(torch|_libs)\" log.txt 看顶层 __init__.py 和子模块加载耗时 若你在容器或 CI 中每次都是全新环境",
+      "summary": null,
+      "date": "2026-11-22",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.php.cn/faq/3392488.html",
+      "title": "如何在Python 3.12中使用改进的f-string快速生成自动化报告?-Python教程-PHP中文网",
+      "snippet": "Python 3.12 的 f-string 无新语法 真正提升报告效率的是 !s/!r 显式控制输出、= 调试标注、以及避免 += 拼接的性能优化 需规避隐式转换、副作用调用和 None 引发的异常。 Python 3.12 的 f-string 本身没有新增语法特性(f-string 的核心行为自 3.8 起已稳定) 所谓“改进”实际来自配套工具链和运行时优化——真正提升自动化报告生成效率的 是 __str__ 和 __repr__ 的调试支持增强、格式化表达式中嵌套调用的可读性改善 以及 CPython 3.12 对字符串拼接路径的底层优化。直接依赖“f-string 新功能”写报告容易落空 得从实操链路切入。 用 f-string + !s / !r 控制字段原始输出 避免隐式转换出错 生成报告时 常遇到 None、datetime 或自定义对象被自动转成难读字符串(比如 datetime(2024 5 12 9 30) 直接塞进表格列)。Python 3.12 并未改变 !s(调用 str())和 !r(调用 repr())的行为 但明确使用它们能规避隐式 __format__ 调用导致的意外截断或异常。 常见错误现象 \" \" 在 last_login 为 None 时没问题 但若字段是自定义类且没实现 __str__ 会抛 TypeError 更隐蔽的是 某些 ORM ",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "php.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7703428711220461622",
+      "title": "每天一个开源项目#132 TokenSpeed:把推理调度写成状态机TokenSpeed 面向多轮 Agent 推理,将 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://www.cnblogs.com/Qiniu-developer/p/23548452",
+      "title": "Coding Agent 推理性能优化:Decode、KV Cache 与多 Session 调度 - 小七-七牛开发者 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7710433033854582810",
+      "title": "llama-modchip v3.2:量化缓存解码快 61%,重启 16 毫秒接回上下文一句话:给本地跑大模型的人--这 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3331bd1b0cb39954dcf43b0728f9329cb85ef40e51d33c2f2700db4ce697cbed",
+    "candidates": "31d2fcf9b0800e471f2245724c2b108da2598edf7f298e7fd589b55367b65a7e",
+    "file": "b06d6fbd95d864847fc4c622f5ac69253f8df7f9d4173c1be7d8b29a71e284e2"
+  }
+}

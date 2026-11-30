@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-4057993F",
+  "query_id": "b2/FAM-B2-PY312-TOKENIZE/q2",
+  "provider": "bocha",
+  "query": "Due to the changes in PEP 701 producing tokens via the tokenize module is up to 64% faster",
+  "clean_query": "Due to the changes in PEP 701 producing tokens via the tokenize module is up to ",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:07:19Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://github.com/python/cpython/pull/104323/files",
+      "title": "gh-102856: Python tokenizer implementation for PEP 701 by mgmacias95 · Pull Request #104323 · python/cpython · GitHub",
+      "snippet": "Navigation Menu Toggle navigation Product Solutions Resources Search or jump to... Provide feedback ",
+      "summary": "Navigation Menu Toggle navigation Product Solutions Resources Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use saved searches to filter your results more quickly Cancel Create saved search You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert New issue Have a question about this project? Sign up for a free GitHub account to open an issue and contact its maintainers and the community. Already on GitHub? Sign in to your account Merged Show file tree Hide file tree Changes from all commits Commits Select commit Hold shift + click to select a range Filter by extension Jump to Jum",
+      "date_published": "2023-05-21T09:34:59+08:00",
+      "site_name": "GitHub"
+    },
+    {
+      "index": 2,
+      "url": "https://www.cnblogs.com/mmyz-sysu-panjn/p/15365696.html",
+      "title": "PEP 255解读:为什么需要生成器 - HeapOverflow - 博客园",
+      "snippet": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语",
+      "summary": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语句。注意它是语句(statement)而不是表达式(expression) 初始版本的yield没有返回值, PEP 342才将其定义为表达式 # 动机 当一个生产者函数在处理某些复杂任务时,它可能需要维持住生产完某个值时的状态(所以不能直接return给你),大多数编程语言都提供不了既易用又高效的方案,基本做法都是让消费者作为回调函数,然后每生产一个值时就去调用一下。 # Python词法解析器 tokenize 作者拿标准库中tokenize函数作为了例子。我们先去看下Python 2.0 tokenize函数(opens new window) 的文档。 The tokenize module provides a lexical scanner for Python source code, implemented in Python. 即tokenize是python实现的python代码的词法解析器。 2.0版本的api是 tokenize (readline , tokeneater ) 两个参数都是函数,调readline,读一行代码,解析出数个token, 对每个token都回调tokeneater函数 现在生成器版本的api是 tokenize (readline ) 没tokeneater了。 我们先看下生成器版本的tokenize怎么用(为什么不看非生成器版本的? 因为我没python2.0的环境) 下面的代码用tokenize对自己进行词法解析(我解析我自己) from tokenize import tokenizef = open (__file_",
+      "date_published": "2021-10-04T08:24:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 3,
+      "url": "https://www.docs4dev.com/docs/zh/python/2.7.15/all/library-tokenize.html",
+      "title": "Python 中文文档",
+      "snippet": "tokenize 模块为 Python 源代码提供了词法扫描器,该词法扫描器以 Python 实现。该模块中的扫描仪也以令牌的形式返回 Comments,这对于实现“漂亮打印机”(包括用于屏幕显示的着",
+      "summary": "tokenize 模块为 Python 源代码提供了词法扫描器,该词法扫描器以 Python 实现。该模块中的扫描仪也以令牌的形式返回 Comments,这对于实现“漂亮打印机”(包括用于屏幕显示的着色器)非常有用。 为了简化令牌流的处理,使用通用的token.OP令牌类型返回所有Operators和Delimiters令牌。可以pass检查从tokenize.generate_tokens()返回的 Tuples 的第二个字段(包含匹配的实际令牌字符串)来确定标识特定操作员令牌的字符序列,从而确定确切的类型。 tokenize. generate_tokens (* readline *) 生成器生成具有以下成员的 5Tuples:令牌类型;令牌字符串; 2 个Tuples 的 (srow, scol) int,用于指定源中令牌开始的行和列; 2 元整数 (erow, ecol) int,用于指定令牌在源中结束的行和列;以及找到令牌的行。传递的行(最后一个 Tuples 项)是 逻辑 行;包括续行。 2.2 版中的新Function。 保留了较旧的入口点以实现向后兼容性: tokenize. tokenize (* readline * [,* tokeneater *] ) tokenize() 函数接受两个参数:一个代表 Importing 流,另一个为tokenize()提供输出机制。 第一个参数* readline 必须是可调用对象,该对象提供与内置文件对象的readline()方法相同的接口(请参见File Objects)。每次对函数的调用都应以字符串形式返回一行 Importing。或者, readline *可以是可调用的对象,它pass提高StopIteration来表示 signal 完成。 在版本 2.5 中进行了更改:添加了StopIteratio",
+      "date_published": "2024-10-16T08:07:25+08:00",
+      "site_name": "www.docs4dev.com"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/cjs8348797/article/details/105348849",
+      "title": "Bert tokenizer新增token_added_tokens.json-CSDN博客",
+      "snippet": "版权声明:本文为博主原创文章,遵循CC 4.0 BY-SA版权协议,转载请附上原文出处链接和本声明。 版权 transformers库的BertTokenizer新增token 在与 vocab.tx",
+      "summary": "版权声明:本文为博主原创文章,遵循CC 4.0 BY-SA版权协议,转载请附上原文出处链接和本声明。 版权 transformers库的BertTokenizer新增token 在与 vocab.txt 同级的地方新建 added_tokens.json ,写入以下内容: { \"[X_SEP]\" : 12345 , \"[SEN_SEP]\" : 1 } key值是token,value值为该token对应的id。 如上所示, tokenizer.encode('[X_SEP][SEN_SEP]') , 得到的结果是 [12345,1] Tokenizers库的一些操作 如果对tokenize和encode的性能有要求,建议使用tokenizers库【更新:现在transformers库已经使用rust编写的tokenziers了,不必大费周章了】 >> > from tokenizers import BertWordPieceTokenizer >> > tokenizer = BertWordPieceTokenizer ( 'path/to/vocab.txt' ) >> > tokenizer . encode ( '你好呀' ) Encoding ( num_tokens = 5 , attributes = [ ids , type_ids , tokens , offsets , attention_mask , special_tokens_mask , overflowing , original_str , normalized_str ] ) #返回的是一个Encoding对象,可以取各种值 >> > tokenizer . encode ( '你好呀' ) . ids [ 101 , 765 , 1681 , 1240 , 102 ] #实现定长512",
+      "date_published": "2024-02-21T21:06:38+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://bscscan.com/token/0xee7ded200e392183b4b4de782dc2f5679cc82a38",
+      "title": "ProsperEx Token (PPE) Token Tracker  BscScan",
+      "snippet": "BNB Price: $691.61 (+0.47%) ProsperEx Token (PPE) Buy Sponsored Don’t invest unless you’re prepared ",
+      "summary": "BNB Price: $691.61 (+0.47%) ProsperEx Token (PPE) Buy Sponsored Don’t invest unless you’re prepared to lose all the money you invest. Play Sponsored Everyday giveaways up to 8.88BTC, Lucky Spins.Deposd AI, designed to empower leveraged trading across all assets with unparalleled security and user experience. Update? Click here to update the token ICO / general information Contract Source Code Verified (Exact Match) Contract Name: ProsperExToken Compiler Version v0.8.17+commit.8df45f5f Optimization Enabled: Yes with 200 runs Other Se;import \"./IERC20.sol\";import \"./extensions/IERC20Metadata.sol\";import \"../../utils/Context.sol\"dev Implementation of the {IERC20} interface. * * This implementation is agnostic to the way tokens are created. This means * that a supply mechanism has to be added",
+      "date_published": "2024-01-20T17:59:12+08:00",
+      "site_name": "bscscan.com"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20221026A00OGY00",
+      "title": "【行业资讯】Python 3.11 正式发布",
+      "snippet": "Python 3.11 稳定版本已正式发布!\nPython 3.11 中的一些新的主要新特性和变化包括:\n一般变化\nPEP 657 – 在错误信息报告中引入细粒度的 Error Locations\nP",
+      "summary": "Python 3.11 稳定版本已正式发布!\nPython 3.11 中的一些新的主要新特性和变化包括:\n一般变化\nPEP 657 – 在错误信息报告中引入细粒度的 Error Locations\nPEP 654 – Exception Groups and except*\nPEP 680 - tomllib:支持在标准库中解析 TOML\nbpo-46752 – 将任务组引入 asyncio\nbpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping):((?>...)),以及占有型量词 () \nFaster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比 Python 3.10 快 10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比 3.10 快 25%》\nTyping changes\nPEP 673 - Self 类型 \nPEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失\nPEP 675 - 任意文字字符串类型\nPEP 681 - Data Class 转换\nPEP 646 - 可变参数泛型 (Variadic Generics)",
+      "date_published": "2022-10-26T15:20:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 7,
+      "url": "https://community.intel.com/t/tokenize-bug-reproducer/144378",
+      "title": "Tokenize bug reproducer - Intel Community",
+      "snippet": "There\nhas\nbeen\nanother\nthread\nor\ntwo\ntracking\nto\ntrack\nissues\nwith\nTOKENIZE.\nSeems\nto\nhave\nmemory\nis",
+      "summary": "There\nhas\nbeen\nanother\nthread\nor\ntwo\ntracking\nto\ntrack\nissues\nwith\nTOKENIZE.\nSeems\nto\nhave\nmemory\nissues,\nbut\nunsure\nof\nthe\ncause.\nThe\nlast\nproject\nI\nwas\nworking\non,\nOpus\n5.5\nwas\nable\nto\nidentify\nand\ntrace\nit\ndown\nand\nbuild\na\nsimple\nreproducer.\nIn\nshort,\nit\nseems\nthat\nit\nis\nsizing\nthe\ncharacter\narray\nto\nthe\nfirst\ntoken,\nand\nnot\nthe\nlargest\ntoken\nof\nthe\nstring.\nSee\nattached\n!\nReproducer:\nFortran\n2023\nTOKENIZE\n(deferred-length\ntoken\nform)\nreturns\nwrong\ntokens\nwith\nifx\n2026.2.0.\n!\nBuild\nand\nrun:\nifx\ntokenize_repro.f90\n-o\ntokenize_repro\n&&\n./tokenize_repro\n!\nExpected\ntokens:\n\"ET\"\n\"1\"\n\"187\"\n(exit\nstatus\n0)\n!\n!\nFortran\n2023,\nTOKENIZE\nintrinsic:\nin\nCALL\nTOKENIZE(STRING,\nSET,\nTOKENS),\nTOKENS\nis\nallocated\nwith\none\n!\nelement\nper\ntoken\nand\na\ncharacter\nlength\nequal\nto\nthe\nLONGEST\ntoken,\neach\ntoken\nbl",
+      "date_published": "2026-10-26T22:19:34+08:00",
+      "site_name": "Intel Communities"
+    },
+    {
+      "index": 8,
+      "url": "https://cloud.tencent.com/developer/news/935145",
+      "title": "【行业资讯】Python 3.11 正式发布 - 腾讯云开发者社区-腾讯云",
+      "snippet": "Python 3.11 稳定版本已正式发布! Python 3.11 中的一些新的主要新特性和变化包括: 一般变化 PEP 657 – 在错误信息报告中引入细粒度的 Error Locations P",
+      "summary": "Python 3.11 稳定版本已正式发布! Python 3.11 中的一些新的主要新特性和变化包括: 一般变化 PEP 657 – 在错误信息报告中引入细粒度的 Error Locations PEP 654 –  Exception Groups and except* PEP 680 - tomllib:支持在标准库中解析 TOML bpo-46752 – 将任务组引入 asyncio bpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping)以及占有型量词 () Faster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比Python 3.10 快10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比3.10 快25%》 Typing changes PEP 673  - Self 类型 PEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失 PEP 675 - 任意文字字符串类型 PEP 681  - Data Class 转换 PEP 646  - 可变参数泛型 (Variadic Generics)",
+      "date_published": "2022-10-26T07:20:00+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 9,
+      "url": "https://www.cnblogs.com/flyingsir/p/19075720",
+      "title": "Tokenization - aiplus - 博客园",
+      "snippet": "#\nTokenization\n>\n注:作为术语的“tokenization”在中文中尚无共识的概念对应,本文档采用英文表达以利说明。\nQwen-7B采用UTF-8字节级别的BPE\ntokenizati",
+      "summary": "#\nTokenization\n>\n注:作为术语的“tokenization”在中文中尚无共识的概念对应,本文档采用英文表达以利说明。\nQwen-7B采用UTF-8字节级别的BPE\ntokenization方式,并依赖`tiktoken`这一高效的软件包执行分词。Qwen-7B中有两类token,即源",
+      "date_published": "2025-09-05T17:06:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 10,
+      "url": "https://www.osgeo.cn/cpython/library/tokenize.html",
+      "title": "——python源的tokenizer",
+      "snippet": "源代码: Lib/tokenize.py\n这个  tokenize  模块为用Python实现的Python源代码提供词法扫描器。此模块中的扫描仪还将注释作为标记返回,这使得它对于实现“漂亮的打印机”",
+      "summary": "源代码: Lib/tokenize.py\n这个  tokenize  模块为用Python实现的Python源代码提供词法扫描器。此模块中的扫描仪还将注释作为标记返回,这使得它对于实现“漂亮的打印机”非常有用,包括用于屏幕显示的着色器。\n为了简化令牌流处理,所有  operator  和  delimiter  令牌和  Ellipsis  使用泛型返回  OP  令牌类型。通过检查  exact_type  属性上  named tuple  从回来  tokenize.tokenize()  .\n标记化输入 \n主要入口点是  generator  :\ntokenize. tokenize ( readline ) \n这个  tokenize()  生成器需要一个参数,  readline  ,它必须是提供与  io.IOBase.readline()  文件对象的方法。对函数的每次调用都应返回一行字节输入。\n生成器使用以下成员生成5个元组:标记类型;标记字符串;2个元组  (srow, scol)  指定标记在源中开始的行和列的整数;2元组  (erow, ecol)  指定标记在源中结束的行和列;以及找到标记的行。传递的行(最后一个元组项)是  身体的  行。5元组作为  named tuple  字段名:  type string start end line  .\n归还的人  named tuple  具有名为的附加属性  exact_type  它包含  OP  令牌。对于所有其他令牌类型  exact_type  等于命名的元组  type  字段。\n在 3.1 版更改:  添加了对命名元组的支持。\n在 3.3 版更改:  为添加了支持  exact_type  .\ntokenize()  根据  PEP 263  .\ntokenize. generate_t",
+      "date_published": "2024-12-27T03:52:21+08:00",
+      "site_name": "开源地理空间基金会中文分会"
+    },
+    {
+      "index": 11,
+      "url": "https://github.com/eryajf/chatgpt-dingtalk/pull/199",
+      "title": "feat: 新增Tokenizer,实现tokens的精确计算,让机器人支持更长的输入(特别是英文)及上下文,同时更新依赖库 by ffinly · Pull Request #199 · eryajf/...",
+      "snippet": "Product Solutions Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use sa",
+      "summary": "Product Solutions Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use saved searches to filter your results more quickly Cancel Create saved search You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert New issue Have a question about this project? Sign up for a free GitHub account to open an issue and contact its maintainers and the community. . We’ll occasionally send you account related emails. Already on GitHub? Sign in to your account feat: 新增Tokenizer,实现tokens的精确计算,让机器人支持更长的输入(特别是英文)及上下文,同时更新依赖库 #199 Conversation This file contains bidirectional Unicode text that may be i",
+      "date_published": "2023-04-11T10:16:00+08:00",
+      "site_name": "GitHub"
+    },
+    {
+      "index": 12,
+      "url": "https://m.blog.csdn.net/u010702254/article/details/147082613",
+      "title": "从BPE到多模态：大模型Token计算方式的技术演进",
+      "snippet": "目录\n从BPE到多模态:大模型Token计算方式的技术演进\n1. Token的基本概念\n1.1 为什么需要Token?\n2. 常见的Token计算方式\n2.1 字符级别分词 (Character-le",
+      "summary": "目录\n从BPE到多模态:大模型Token计算方式的技术演进\n1. Token的基本概念\n1.1 为什么需要Token?\n2. 常见的Token计算方式\n2.1 字符级别分词 (Character-level Tokenization) 2.2 单词级别分词 (Word-level Tokenization) 2.3 子词分词 (Subword Tokenization)\n2.3.1 BPE (Byte-Pair Encoding) 2.3.2 WordPiece 2.3.3 SentencePiece/Unigram\n3. 多模态模型中的Token计算\n3.1 图像Token化 3.2 音频Token化\n4. 主流大模型使用的Token计算方式对比 5. Token计算实战代码\n5.1 使用Transformers库计算各种模型的token 5.2 各种子词分词算法的实现和比较 5.3 多模态模型Token计算示例\n6. 总结与展望\n从BPE到 多模态 :大模型Token计算方式的技术演进\n在大模型(Large Language Models, LLMs)的发展中,token计算方式是一个核心概念,它直接影响模型的性能、效率和应用范围。无论是传统的 语言模型 还是当前流行的多模态模型,都需要通过分词(tokenization)将输入信息转换为模型可以处理的基本单元——token。本文将从基础概念出发,深入探讨各种token计算方法,并通过实战代码展示如何实现和应用这些方法。\n1. Token的基本概念\n在大模型中,token是文本或其他模态数据被分解的最小单位。与人类理解的\"单词\"不同,token可能是完整单词、单词的一部分、单个字符,或者是子字符单元。模型通过将输入转换为token序列进行处理,这个过程称为分词(tokenization)。\n1.1 为什么需要Token?",
+      "date_published": "2025-04-10T16:51:04+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 13,
+      "url": "https://docs.python.org/zh-cn/3.9/whatsnew/3.9.html",
+      "title": "Python 3.9 有什么新变化 — Python 3.9.21 文档",
+      "snippet": "新的语法特性: PEP 584 ,为 dict 增加合并运算符; PEP 585 ,标准多项集中的类型标注泛型。 PEP 614 ,放宽对装饰器的语法限制。 新的内置特性: PEP 616 ,移除前缀",
+      "summary": "新的语法特性: PEP 584 ,为 dict 增加合并运算符; PEP 585 ,标准多项集中的类型标注泛型。 PEP 614 ,放宽对装饰器的语法限制。 新的内置特性: PEP 616 ,移除前缀和后缀的字符串方法。 标准库中的新特性: PEP 593 ,灵活函数和变量注解; 添加了os.pidfd_open()以允许不带竞争和信号的进程管理。 解释器的改进: PEP 573 ,从C扩展类型的方法快速访问模块状态; PEP 617 ,CPython 现在使用基于 PEG 的新解析器; 一些 Python 内置类型(range、tuple、set、frozenset、list、dict)现已使用PEP 590vectorcall 加速; 垃圾回收不会因恢复的对象而阻塞; 新的库模块: PEP 615 ,标准库的zoneinfo模块现已支持 IANA 时区数据库; 图的拓扑排序实现现在已由新的graphlib模块提供。",
+      "date_published": "2024-12-09T20:45:27+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 14,
+      "url": "https://www.python.org/downloads/release/python-3117/",
+      "title": "Python Release Python 3.11.7  Python.org",
+      "snippet": "Release Date: This is the seventh maintenance release of Python 3.11 Python 3.11.7 is the newest m",
+      "summary": "Release Date: This is the seventh maintenance release of Python 3.11 Python 3.11.7 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quantifiers ( *+m,n}+ ) are now supported in regular expressions. The Faster CPython Project is already yielding some exciting results. Python 3.11 is up to 10-60% faster than Python 3.10.",
+      "date_published": "2023-12-04T19:05:36+08:00",
+      "site_name": "Python"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://github.com/python/cpython/pull/104323/files",
+      "title": "gh-102856: Python tokenizer implementation for PEP 701 by mgmacias95 · Pull Request #104323 · python/cpython · GitHub",
+      "snippet": "Navigation Menu Toggle navigation Product Solutions Resources Search or jump to... Provide feedback Cancel Submit feedback Saved searches Use saved searches to filter your results more quickly Cancel Create saved search You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert New issue Have a question about this project? Sign up for a free GitHub account to open an issue and contact its maintainers and the commun",
+      "summary": null,
+      "date": "2023-05-21",
+      "site": "github.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.cnblogs.com/mmyz-sysu-panjn/p/15365696.html",
+      "title": "PEP 255解读:为什么需要生成器 - HeapOverflow - 博客园",
+      "snippet": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语句。注意它是语句(statement)而不是表达式(expression) 初始版本的yield没有返回值, PEP 342才将其定义为表达式 # 动机 当一个生产者函数在处理某些复杂任务时,它可能需要维持住生产完某个值时的状态(所以不能直接return给你),大多数编程语言都提供不了既易用又高效的方案,基本做法都是让消费者作为回调函数,然后每生产一个值时就去调用一下。 # Python词法解析器 tokenize 作者拿标准库中tokenize函数作为了例子。我们先去看下Python 2.0 tokenize函数(opens new window) 的文档。 The tokenize module provides a lexical scanner for Python source code, implemented in Python. 即tokenize是python实现的python代码的词法解析器。 2.0版本的api是 tokenize (readline , tokeneater ) 两个参数都是函数,调readline,读一行代码,解析出数个token, 对每个to",
+      "summary": null,
+      "date": "2021-10-04",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.docs4dev.com/docs/zh/python/2.7.15/all/library-tokenize.html",
+      "title": "Python 中文文档",
+      "snippet": "tokenize 模块为 Python 源代码提供了词法扫描器,该词法扫描器以 Python 实现。该模块中的扫描仪也以令牌的形式返回 Comments,这对于实现“漂亮打印机”(包括用于屏幕显示的着色器)非常有用。 为了简化令牌流的处理,使用通用的token.OP令牌类型返回所有Operators和Delimiters令牌。可以pass检查从tokenize.generate_tokens()返回的 Tuples 的第二个字段(包含匹配的实际令牌字符串)来确定标识特定操作员令牌的字符序列,从而确定确切的类型。 tokenize. generate_tokens (* readline *) 生成器生成具有以下成员的 5Tuples:令牌类型;令牌字符串; 2 个Tuples 的 (srow, scol) int,用于指定源中令牌开始的行和列; 2 元整数 (erow, ecol) int,用于指定令牌在源中结束的行和列;以及找到令牌的行。传递的行(最后一个 Tuples 项)是 逻辑 行;包括续行。 2.2 版中的新Function。 保留了较旧的入口点以实现向后兼容性: tokenize. tokenize (* readline * [,* tokeneater *] ) tokenize() 函数接受两个参数:一个代表 Importing 流,另一个为tokenize()提",
+      "summary": null,
+      "date": "2024-10-16",
+      "site": "docs4dev.com"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/cjs8348797/article/details/105348849",
+      "title": "Bert tokenizer新增token_added_tokens.json-CSDN博客",
+      "snippet": "版权声明:本文为博主原创文章 遵循CC 4.0 BY-SA版权协议 转载请附上原文出处链接和本声明。 版权 transformers库的BertTokenizer新增token 在与 vocab 同级的地方新建 added_tokens 写入以下内容: key值是token value值为该token对应的id。 如上所示 tokenizer ('[X_SEP][SEN_SEP]') 得到的结果是 [12345 1] Tokenizers库的一些操作 如果对tokenize和encode的性能有要求 建议使用tokenizers库【更新:现在transformers库已经使用rust编写的tokenziers了 不必大费周章了】 from tokenizers import BertWordPieceTokenizer tokenizer = BertWordPieceTokenizer ( 'path/to/vocab ' ) tokenizer encode ( '你好呀' ) Encoding ( num_tokens = 5 attributes = [ ids type_ids tokens offsets attention_mask special_tokens_mask overflowing original_str normalized_str ] ) #返回的",
+      "summary": null,
+      "date": "2024-02-21",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://bscscan.com/token/0xee7ded200e392183b4b4de782dc2f5679cc82a38",
+      "title": "ProsperEx Token (PPE) Token Tracker BscScan",
+      "snippet": "BNB Price: $691.61 (+0.47%) ProsperEx Token (PPE) Buy Sponsored Don’t invest unless you’re prepared to lose all the money you invest. Play Sponsored Everyday giveaways up to 8.88BTC, Lucky Spins.Deposd AI, designed to empower leveraged trading across all assets with unparalleled security and user experience. Update? Click here to update the token ICO / general information Contract Source Code Verified (Exact Match) Contract Name: ProsperExToken Compiler Version v0.8.17+commit.8df45f5f Optimization Enabled: Yes with 200 runs Other Se;import \"./IERC20.sol\";import \"./extensions/IERC20Metadata.sol",
+      "summary": null,
+      "date": "2024-01-20",
+      "site": "bscscan.com"
+    },
+    {
+      "index": 6,
+      "url": "https://new.qq.com/rain/a/20221026A00OGY00",
+      "title": "【行业资讯】Python 3.11 正式发布",
+      "snippet": "Python 3.11 稳定版本已正式发布! Python 3.11 中的一些新的主要新特性和变化包括: 一般变化 PEP 657 – 在错误信息报告中引入细粒度的 Error Locations PEP 654 – Exception Groups and except* PEP 680 - tomllib:支持在标准库中解析 TOML bpo-46752 – 将任务组引入 asyncio bpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping):((?>...)),以及占有型量词 () Faster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比 Python 3.10 快 10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比 3.10 快 25%》 Typing changes PEP 673 - Self 类型 PEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失 PEP 675 - 任意文字字符串类型 PEP 681 - Data Class 转换 PEP 646 - 可变参数泛型 (Variadic Generics)",
+      "summary": null,
+      "date": "2022-10-26",
+      "site": "qq.com"
+    },
+    {
+      "index": 7,
+      "url": "https://community.intel.com/t/tokenize-bug-reproducer/144378",
+      "title": "Tokenize bug reproducer - Intel Community",
+      "snippet": "There has been another thread or two tracking to track issues with TOKENIZE. Seems to have memory issues, but unsure of the cause. The last project I was working on, Opus 5.5 was able to identify and trace it down and build a simple reproducer. In short, it seems that it is sizing the character array to the first token, and not the largest token of the string. See attached ! Reproducer: Fortran 2023 TOKENIZE (deferred-length token form) returns wrong tokens with ifx 2026.2.0. ! Build and run: ifx tokenize_repro.f90 -o tokenize_repro && ./tokenize_repro ! Expected tokens: \"ET\" \"1\" \"187\" (exit s",
+      "summary": null,
+      "date": "2026-10-26",
+      "site": "intel.com"
+    },
+    {
+      "index": 8,
+      "url": "https://cloud.tencent.com/developer/news/935145",
+      "title": "【行业资讯】Python 3.11 正式发布 - 腾讯云开发者社区-腾讯云",
+      "snippet": "Python 3.11 稳定版本已正式发布! Python 3.11 中的一些新的主要新特性和变化包括: 一般变化 PEP 657 – 在错误信息报告中引入细粒度的 Error Locations PEP 654 – Exception Groups and except* PEP 680 - tomllib:支持在标准库中解析 TOML bpo-46752 – 将任务组引入 asyncio bpo-433030 – 正则表达式现在支持原子分组 (Atomic grouping)以及占有型量词 () Faster Cpython Project 已经出现了一些令人振奋的结果:Python 3.11 比Python 3.10 快10%~60%。具体可参阅此前报道的文章《Python 之父汇报进展:CPython 3.11 比3.10 快25%》 Typing changes PEP 673 - Self 类型 PEP 655 - 将单个 TypedDict 项目标记为必需或可能缺失 PEP 675 - 任意文字字符串类型 PEP 681 - Data Class 转换 PEP 646 - 可变参数泛型 (Variadic Generics)",
+      "summary": null,
+      "date": "2022-10-26",
+      "site": "tencent.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.cnblogs.com/flyingsir/p/19075720",
+      "title": "Tokenization - aiplus - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.osgeo.cn/cpython/library/tokenize.html",
+      "title": "——python源的tokenizer",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://github.com/eryajf/chatgpt-dingtalk/pull/199",
+      "title": "feat: 新增Tokenizer,实现tokens的精确计算,让机器人支持更长的输入(特别是英文)及上下文,同时更新依赖库 by ffinly · Pull Request #199 · eryajf/...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.blog.csdn.net/u010702254/article/details/147082613",
+      "title": "从BPE到多模态：大模型Token计算方式的技术演进",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://docs.python.org/zh-cn/3.9/whatsnew/3.9.html",
+      "title": "Python 3.9 有什么新变化 — Python 3.9.21 文档",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.python.org/downloads/release/python-3117/",
+      "title": "Python Release Python 3.11.7  Python.org",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "abaa257314faacf2d4e3a10cb55dcf2340c619b8a3c87f4067e32252f9806791",
+    "candidates": "e18e9ed1aae2ca50ee60c6b3438ecdff37e6bbe4193e495578506d5e0f4a36ad",
+    "file": "e948e3b18761765856108dd02be25d0a185985a8487bfe06b66fd8a613cf4a21"
+  }
+}

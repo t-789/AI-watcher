@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-8D7309EE",
+  "query_id": "b5-dev/Q-08",
+  "provider": "bocha",
+  "query": "MacBook Air M4 16GB 内存 起步 屏幕 13.6英寸 续航 18小时",
+  "clean_query": "MacBook Air M4 16GB 内存 起步 屏幕 13.6英寸 续航 18小时",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:48Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/quejuwen/p/archive/2021/06/16",
+      "title": "2021 年 6月 16 日 随笔档案 - 阿炬 - 博客园",
+      "snippet": "摘要:\nMacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池",
+      "summary": "摘要:\nMacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无线上网时间最长可达\n15\n小时,视频播放时间最长可达\n18\n小时。M1\n采用统一内存架构,是首款采用\n阅读全文",
+      "date_published": "2021-06-16T10:04:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/870672813_122181162",
+      "title": "M4 MacBook Air测评:19小时续航 4倍性能提升,轻薄本新王诞生_显示_用户_支持",
+      "snippet": "2025-03-14 00:01 2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的",
+      "summary": "2025-03-14 00:01 2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。 1. **M4芯片:能效再创新高** M4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。 2. **内存与存储:跨越式升级** M4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。 3. **显示技术革新** 新增的纳米纹理显示屏选项,使得反射率降低至1.2%,在强光环境下的可视性提高了60%。13.6/15.3英寸的Liquid Retina显示屏覆盖了P3广色域,HDR峰值亮度达600尼特,色彩准确度达到ΔE1.5,为视觉体验带来极大的提升。 4. **生产力工具的强化** MacBook Air支持双外接显示器,内置屏幕可输出双4K分辨率,突破了Air系列以往仅支持单屏输出的限制。1200万像素的Center Stage摄像头新增桌面视角模式,在视频会议中可以同时捕捉面部与工作台面内容,极大地提升了工作效率。 5. **续航与能效平衡** M4 MacBook",
+      "date_published": "2025-03-14T00:01:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航",
+      "summary": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook\nAir13英寸M4\n(10+8核)\n16G\n...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2026-03-02T18:34:06+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/870043821_122004016",
+      "title": "M4 MacBook Air详细评测:续航19小时,性能提升4倍的轻薄本新霸主来袭_用户_Pro_方面",
+      "snippet": "2025-03-12 16:38 苹果公司于2025年推出的M4 MacBook Air,凭借全新的芯片和众多硬件升级,彻底重新定义了轻薄本的性能新标杆。作为首款搭载M4芯片的Air系列产品,它不",
+      "summary": "2025-03-12 16:38 苹果公司于2025年推出的M4 MacBook Air,凭借全新的芯片和众多硬件升级,彻底重新定义了轻薄本的性能新标杆。作为首款搭载M4芯片的Air系列产品,它不仅延续了经典的设计元素,更在多个方面带来意想不到的惊喜,然而,其局限性同样值得用户关注。文章将综合最新评测数据,深入分析这款划时代的产品所带来的创新和不足。 一、五大亮点:轻薄本的性能革新 M4芯片:能效比前所未有 采用第二代3nm制程的M4芯片集成了280亿个晶体管,具备4个性能核和6个能效核。同时,GPU也升级为10核架构,支持光线追踪。根据Geekbench Metal测试,GPU得分高达54,846分,与同期的MacBook Pro差距不超过5%。在实际使用中,视频渲染效率较M2提升了4倍,AI运算速度更是提升了3倍,甚至能流畅运行《生化危机8》等大型游戏。 内存与存储的飞跃 基础配置首次标配16GB统一内存,并可选最高32GB,加上120GB/s的带宽,让多任务处理能力大幅提升。存储方面,扩展至2TB的SSD选项,且读写速度较前代提升了50%,使得大型文件的传输更加高效。 显示技术的突破 新增的纳米纹理显示屏选项,反射率降低至1.2%,在强光环境下的可视性提升60%。13.6和15.3英寸的Liquid Retina屏幕覆盖P3广色域,HDR峰值亮度高达600尼特,色彩准确度达到ΔE<1.5。 生产力工具的增强 支持双外接显示器(内置屏幕+双4K输出),这打破了Air系列多年只有单屏的限制。此外,1200万像素的Center Stage摄像头新增桌面视角模式,可在视频会议中同时捕捉人脸与工作台面。 续航与能效的完美平衡 在提升性能达50%的同时,功耗降低至M2的一半。测试表明,连续视频播放时间可达19小时,无线办公场景续航更是突破15小时,使其成为当前续航最强的13英",
+      "date_published": "2025-03-12T16:38:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/macbook-air/?ref=yesonfashion",
+      "title": "MacBook Air",
+      "snippet": "身轻身手快\n 购买 \nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都",
+      "summary": "身轻身手快\n 购买 \nRMB 333/月起或 RMB 7999 起 *\nMacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达  18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都带劲;现在还有天蓝 色新外观 惊艳亮相。有了轻巧便携的 MacBook Air,处处都能带着走,事事都是 随手的事。\n设计\n行动力叠满\nMacBook Air 一身轻盈,厚度不到 1.2 厘米。 放进背包,说走就走,和你的随性生活超契合。此外,M4 的 MacBook Air 所用再生材料占比超过 50%,机身也是由坚固耐用的再生铝金属 打造。\n13  英寸 显示屏\n15  英寸 显示屏\n两款尺寸,同款好带。\n要说轻巧便携,13 英寸 MacBook Air 绝对是笔电中的佼佼者;而 15 英寸机型的屏幕尺寸更大,同时做几件事也绰绰 有余 2 。\n一抹新色天上来。\n天蓝色新亮相,四款靓丽配色,款款让你心动。而且每款 MacBook Air 均配有同色系的 MagSafe 磁吸充电线。\n颜色选取器\n天蓝色 银色 星光色 午夜色\n13 英寸 MacBook Air\n13 英寸 MacBook Air\n13 英寸 MacBook Air\nMacBook Air 超轻巧巨纤薄, 塞进背包再合适不过。\n电池续航最长达 18  小时 1 ,随时随地 好办事。\nMacBook Air 的显示屏也超赞, 追剧、观影、打游戏都超带感。\n© Vladimir Filippov / BBC Studios\n性能与电池续航\nM4 芯片,\n嗖嗖快。\n速度最高达  23  倍 相比 \nMacBook Air 的 \nIntel 顶配机型 3\n速度最高达  2  倍 相比 \nMacBook Air 的 \nM1 机型 4\n最长达  18  小时 电池续航 1\n多面手,还事事快一手。 配备 M4 芯片的 MacB",
+      "date_published": "2025-03-22T02:23:34+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpe",
+      "summary": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpecifications\nSky\nBlue,\nSilver,\nStarlight,\nMidnight\n13.6-inch\n(diagonal)\nLED-backlit\ndisplay\nwith\nIPS\ntechnology;\n2560-by-1664\nnative\nresolution\nat\n224\npixels\nper\ninch\n500\nnits\nbrightness\nSupport\nfor\n1\nbillion\ncolors\nWide\ncolor\n(P3)\nTrue\nTone\ntechnology\n16GB\nunified\nmemory\n24GB\nor\n32GB\n16GB\nunified\nmemory\n24GB\nor\n32GB\nUp\nto\n18\nhours\nvideo\nstreaming\nUp\nto\n15\nhours\nwireless\nweb\nBuilt-in\n53.8‐watt‐hour\nlithium‐polymer\nbattery\n30W\nUSB-C\nPower\nAdapter\n(included\nwith\nM4\nwith\n8‐core\nGPU)\n35W\nDual\nUSB-C\nPort\nPower\nAdapter\n(included\nwith\nM4\nwith\n10‐core\nGPU;\nconfigurable\nwith\nM4\nwith\n8‐core\nGPU)\nUSB-C\nto\nMagSafe\n3\nCable\nFast-charge\ncapable\nwith\n70W\nUSB-C\nPower\nAdapter\n256GB\nSSD\n512GB,\n1TB,\nor\n2TB\nChar",
+      "date_published": "2025-12-20T02:51:02+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 7,
+      "url": "https://m.sohu.com/coo/heisha/870672813_122181162?scm=10008.7964_13-7964_13-1111_1111.0-0.0.0",
+      "title": "M4 MacBook Air测评：19小时续航 4倍性能提升，轻薄本新王诞生",
+      "snippet": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,",
+      "summary": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。\n1. **M4芯片:能效再创新高** \nM4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。\n2. **内存与存储:跨越式升级** \nM4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。",
+      "date_published": "2025-03-14T08:01:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/quejuwen/p/macbook-air-m1-01.html",
+      "title": "macbook air m1笔记本使用体验和心得(01) - 阿炬 - 博客园",
+      "snippet": "MacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无",
+      "summary": "MacBook\nAir\n采用\n13.3\n英寸\n2560x1600\n视网膜显示屏,支持原彩显示技术。搭载\nApple\nM1\n芯片,采用无风扇设计。新款\nMacBook\nAir\n拥有格外出色的电池续航,无线上网时间最长可达\n15\n小时,视频播放时间最长可达\n18\n小时。M1\n采用统一内存架构,是首款采用",
+      "date_published": "2021-06-16T09:41:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 9,
+      "url": "https://new.qq.com/rain/a/20250125A04IKY00",
+      "title": "今年登场!M4 MacBook Air爆出4大亮点:续航、内存更强大",
+      "snippet": "首先,M4 MacBook Air将拥有更长的电池续航,M4芯片在iPad Pro和MacBook Pro上已经展示了其高效的能效,预计此次更新将使电池续航时间比M3型号多出数小时,提供更持久的使用体",
+      "summary": "首先,M4 MacBook Air将拥有更长的电池续航,M4芯片在iPad Pro和MacBook Pro上已经展示了其高效的能效,预计此次更新将使电池续航时间比M3型号多出数小时,提供更持久的使用体验。      其次,M4 MacBook Air的起始RAM内存将从16GB开始,最高可达32GB,这一配置与Pro系列保持一致,首次引入32GB RAM配置,超越了目前M2和M3型号最高仅支持的24GB内存,为需要更高性能的用户提供了更多选择。      第三,M4 MacBook Air将支持更多外接显示器,过去,MacBook Air仅能支持一个外接显示器,而新款M4 MacBook Air将可支持两个外接显示器,并且可以同时使用内置显示器。      最后,M4 MacBook Air将配备12MP摄像头,这款摄像头将具备追踪用户位置的功能和“Desk View”功能,能够同时显示用户面部和桌面视角,对于教学或直播场景尤其实用。",
+      "date_published": "2025-01-25T14:30:13+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "snippet": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τ",
+      "summary": "Πολυδιεργασία.\nΠολύ\nπιο\nγρήγορα.Το\nMacBook\nAir\nμε\nM4\nφέρνει\nακόμα\nμεγαλύτερη\nταχύτητα\nκαι\nροή\nσε\nό,τι\nκάνεις,\nόπως\nόταν\nεργάζεσαι\nσε\nπολλαπλά\napps\nκαι\nκαρτέλες,\nεπεξεργάζεσαι\nβίντεο\nή\nπαίζεις\nπαιχνίδια\nόπως\nτο\nSid\nMeier’s\nCivilization®\nVII.\nΚαι\nόλα\nαυτά\nσε\nμια\nαθόρυβη\nσχεδίαση\nχωρίς\nανεμιστήρες.\nNeural\nEngine.\nΑδιανόητα\nγρήγορο\nγια\nAI.\nΧάρη\nστο\nταχύτερο\nNeural\nEngine\nτου\nM4\nchip,\nτο\nMacBook\nAir\nέχει\nακόμα\nπιο\nισχυρές\nδυνατότητες\nAI\nγια\nνα\nβελτιώνει\nό,τι\nκάνεις.\nΑπό\nτο\nαυτόματο\nκεντράρισμα\nστο\nκάδρο\nτης\nκάμερας\nμέχρι\nτην\nαναβάθμιση\nεικόνων\nμέσω\nAI\nκαι\nτην\nεκτέλεση\nτων\nτελευταίων\nμεγάλων\nγλωσσικών\nμοντέλων,\nθα\nείσαι\nπιο\nπαραγωγικός\nκαι\nδημιουργικός\nαπό\nποτέ.\nΗ\nζωή\nμε\nγεμάτη\nμπαταρία.\nΤο\nMacBook\nAir\nδιαθέτει\nέως\nκαι\n18\nώρες\nδιάρκεια\nλειτουργίας\nμπαταρίας.\nΚαι\nυποστηρίζει\nταχεία\nφόρτιση,\nφτάν",
+      "date_published": "2025-12-23T11:10:30+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JVAIM6080524DCM6.html?spss=dy_author",
+      "title": "轻松用十年的苹果笔记本,M4芯片16GB内存,发布两个月降1600元麦克风b内存固态硬盘16gb苹果公司_网易订阅",
+      "snippet": "对于每天坐在办公桌前的“办公党”来说,一台性能可靠、轻薄便携、续航出色的笔记本就是工作与生活的全能伙伴。无论是在公司会议室演示报告,还是在星巴克角落绞尽脑汁完成方案,一款好电脑能让你从容应对各种场景。",
+      "summary": "对于每天坐在办公桌前的“办公党”来说,一台性能可靠、轻薄便携、续航出色的笔记本就是工作与生活的全能伙伴。无论是在公司会议室演示报告,还是在星巴克角落绞尽脑汁完成方案,一款好电脑能让你从容应对各种场景。2025 款MacBook Air 就是一台让人用得起、用得久的机型:它不仅足够轻薄便携,还具备十年之内无压力运行主流办公软件的实力。很多人对 MacBook 的印象还停留在“高端+高价”阶段。确实,初上市时,2025 款MacBook Air 的官方定价是 7999 元,但市场调价让它的性价比瞬间提升,现在到手只要 6399 元。相比同价位 Windows 轻薄本,这台 MacBook Air 在品质、性能和系统流畅度上都有明显优势。对于预算有限又想入手苹果笔记本的朋友,6399 元的价格着实令人心动。M4 芯片,性能与能效的双重进化2025 款MacBook Air 搭载全新一代 M4 芯片,这颗苹果自研处理器在性能上比 M1 提升了整整两倍。对于日常办公时打开几十个 Chrome 标签、编辑复杂的 PPT、甚至要用到多轨道的视频剪辑,M4 都能轻松驾驭。更关键的是,M4 在能效方面也同样强悍:官方宣称续航可达 18 小时。这意味着你可以从早上九点到傍晚六点,一整天都不用带充电器,告别“续航焦虑”。13.6 英寸 Liquid 视网膜屏:晴天也能看清如果曾经在户外阳光下看笔记本屏幕被晃得睁不开眼,就会理解亮度的重要性。2025 款MacBook Air 配备 13.6 英寸 Liquid 视网膜显示屏,亮度可达 500 nit,色彩鲜艳且对比度出色。想象一下,在咖啡厅靠窗的位置,阳光透过玻璃直接照在屏幕上,你仍然能清晰阅读邮件、浏览网页,不用费劲地寻找没有反光的角度。对于设计师和摄影师来说,真实的色彩还原更是不可或缺。16GB 起步内存:更流畅的多任务体验多任务办公时,你可",
+      "date_published": "2025-05-12T09:39:22+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 12,
+      "url": "https://new.qq.com/rain/a/20250125A04L5E00",
+      "title": "今年登场!M4 MacBook Air爆出4大亮点:续航、内存更强大",
+      "snippet": "首先,M4 MacBook Air将拥有更长的电池续航,M4芯片在iPad Pro和MacBook Pro上已经展示了其高效的能效,预计此次更新将使电池续航时间比M3型号多出数小时,提供更持久的使用体",
+      "summary": "首先,M4 MacBook Air将拥有更长的电池续航,M4芯片在iPad Pro和MacBook Pro上已经展示了其高效的能效,预计此次更新将使电池续航时间比M3型号多出数小时,提供更持久的使用体验。其次,M4 MacBook Air的起始RAM内存将从16GB开始,最高可达32GB,这一配置与Pro系列保持一致,首次引入32GB RAM配置,超越了目前M2和M3型号最高仅支持的24GB内存,为需要更高性能的用户提供了更多选择。第三,M4 MacBook Air将支持更多外接显示器,过去,MacBook Air仅能支持一个外接显示器,而新款M4 MacBook Air将可支持两个外接显示器,并且可以同时使用内置显示器。最后,M4 MacBook Air将配备12MP摄像头,这款摄像头将具备追踪用户位置的功能和“Desk View”功能,能够同时显示用户面部和桌面视角,对于教学或直播场景尤其实用。",
+      "date_published": "2025-01-25T14:42:08+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 13,
+      "url": "https://wiki.smzdm.com/p/w8gyjor/",
+      "title": "Apple 苹果 MacBook Air 13.3英寸笔记本电脑(M1、16GB、256GB)【报价 价格 评测 怎么样】 -什么值得买",
+      "snippet": "MacBook Air 采用 13.3 英寸 2560x1600 视网膜显示屏,支持原彩显示技术。搭载 Apple M1 芯片,采用无风扇设计。新款 MacBook Air 拥有格外出色的电池续航,无",
+      "summary": "MacBook Air 采用 13.3 英寸 2560x1600 视网膜显示屏,支持原彩显示技术。搭载 Apple M1 芯片,采用无风扇设计。新款 MacBook Air 拥有格外出色的电池续航,无线上网时间最长可达 15 小时,视频播放时间最长可达 18 小时。 M1 采用统一内存架构,是首款采用先进 5nm 制程打造的个人电脑芯片,封装了 160 亿个晶体管。M1 芯片配备 8 核CPU,其中包括四个高性能核心和四个高能效核心,及多达 8 个GPU 核心,可同时运行将近 25000 个线程,从顺畅播放多条 4K 视频流,到渲染复杂的 3D 场景。此外,M1 芯片也为 Mac 带来了神经网络引擎,采用先进的 16 核架构,每秒能进行 11 万亿次运算,将机器学习速度最高提升到了 15 倍。 其他配置方面拥有 8GB 内存,可选配 16GB;起始容量 256GB,可选配 512GB、1TB 或2TB 固态硬盘。轻至仅有 1.29 千克,搭配 30W USB-C 电源适配器。具备全新妙控键盘,采用优化的 1 毫米键程剪刀式结构,多媒体部分采用先进的声音处理和调音技术,立体声扬声器带来了两倍的低音范围。MacBook Air 配有两个雷雳 3 端口,数据传输、充电和视频输出功能集于一身,数据吞吐最高可达 40Gb/s,最高支持 6K 显示器。网络方面支持 Wi-Fi 6 无线网络。 标签: 笔记本电脑 百亿补贴 笔记本电脑优惠好货",
+      "date_published": "2023-06-16T23:06:18+08:00",
+      "site_name": "什么值得买商品百科"
+    },
+    {
+      "index": 14,
+      "url": "https://m.zol.com.cn/article/10722857.html",
+      "title": "苹果M4芯片MacBook Air限时特惠-中关村在线",
+      "snippet": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和256GB固态硬盘带来",
+      "summary": "苹果Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片拥有10核CPU加8核GPU的强大性能组合无论是日常办公还是创意设计都能轻松应对16GB内存和256GB固态硬盘带来流畅多任务处理和充足存储空间星光色机身轻盈时尚彰显优雅品味超视网膜显示屏呈现绚丽色彩与细腻画质续航时间长达18小时满足全天使用需求目前京东活动售价6399元参与10%起减优惠实付低至5759.1元性价比出众是追求高效与品质用户的理想之选Apple/苹果AI笔记本/2025款MacBook\nAir13英寸M4\n(10+8核)\n16G\n...6399元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2025-10-31T00:00:00+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 15,
+      "url": "https://www.toutiao.com/video/7444180695397780748/",
+      "title": "M4 MacBook 16寸 开箱、体验、感受 基础版的续航达到了24小时了!#M4MAC #m4macmini #macbookpro #苹果电脑 - 今日头条",
+      "snippet": "转发到头条 复制链接 微信 新浪微博 QQ空间 不感兴趣 举报 扫码下载今日头条 扫码下载今日头条APP 看最新、最热资讯内容 推荐视频 正在获取更多内容 评论 0 请先 登录 后发表评论~ 评论 暂",
+      "summary": "转发到头条 复制链接 微信 新浪微博 QQ空间 不感兴趣 举报 扫码下载今日头条 扫码下载今日头条APP 看最新、最热资讯内容 推荐视频 正在获取更多内容 评论 0 请先 登录 后发表评论~ 评论 暂无评论,发表第一条评论抢沙发 网站地图",
+      "date_published": "2024-12-04T08:00:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 16,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4",
+      "summary": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。\n[1]\n媒体处理能力\n媒体处理引擎支持H.264、HEVC、ProRes和ProRes\nRAW硬件加速,并支持AV1解码。\n[1]\n内存与存储\n标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。\n[1]\n显示屏\n配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880\nx\n1864(224\nppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。\n[1]\n连接与接口\n接口包括两个雷雳4\n端口,最高速率40Gb/s,支持充电、DisplayPort和USB\n4;一个MagSafe\n3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。\n[1]\n无线与网络\n无线连接支持Wi-Fi\n6E\n(802.11ax)\n和蓝牙5.3。\n[1]\n摄像头与音频\n配备12MP\nCenter\nStage摄像头,支持1080p高清视频拍摄和桌上视角功能。音频系统采用六扬声器设计,带振动抵消低音单元,支持空间音频和杜比全景声;并配备三麦克风阵列,支持波束成形。\n[1]\n电池与续航\n内置66.5瓦时锂聚合物电池,在播放流媒体视频时续航最长可达18小时,无线上网时最长可达15小时。标配35W双USB-C端口小型电源适配器和USB-C转MagSafe\n3连接线,支持使用70W\nUSB-C电源适配器",
+      "date_published": "2026-03-05T09:08:02+08:00",
+      "site_name": "新浪网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/quejuwen/p/archive/2021/06/16",
+      "title": "2021 年 6月 16 日 随笔档案 - 阿炬 - 博客园",
+      "snippet": "摘要: MacBook Air 采用 13.3 英寸 2560x1600 视网膜显示屏,支持原彩显示技术。搭载 Apple M1 芯片,采用无风扇设计。新款 MacBook Air 拥有格外出色的电池续航,无线上网时间最长可达 15 小时,视频播放时间最长可达 18 小时。M1 采用统一内存架构,是首款采用 阅读全文",
+      "summary": null,
+      "date": "2021-06-16",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/870672813_122181162",
+      "title": "M4 MacBook Air测评:19小时续航 4倍性能提升,轻薄本新王诞生_显示_用户_支持",
+      "snippet": "2025-03-14 00:01 2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。 1. **M4芯片:能效再创新高** M4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。 2. **内存与存储:跨越式升级** M4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。 3. **显示技术革新** 新增的纳米纹理显示屏选项,使得反射率降低至1.2%,在强光环境下的可视性提高了60%。13.6/15.3英寸的Liquid Retina显示屏覆盖了P3广色域,HDR",
+      "summary": null,
+      "date": "2025-03-14",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple MacBook Air 笔记本电脑 13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook Air13英寸M4 (10+8核) 16G ...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。 搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "summary": null,
+      "date": "2026-03-02",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.sohu.com/a/870043821_122004016",
+      "title": "M4 MacBook Air详细评测:续航19小时,性能提升4倍的轻薄本新霸主来袭_用户_Pro_方面",
+      "snippet": "2025-03-12 16:38 苹果公司于2025年推出的M4 MacBook Air,凭借全新的芯片和众多硬件升级,彻底重新定义了轻薄本的性能新标杆。作为首款搭载M4芯片的Air系列产品,它不仅延续了经典的设计元素,更在多个方面带来意想不到的惊喜,然而,其局限性同样值得用户关注。文章将综合最新评测数据,深入分析这款划时代的产品所带来的创新和不足。 一、五大亮点:轻薄本的性能革新 M4芯片:能效比前所未有 采用第二代3nm制程的M4芯片集成了280亿个晶体管,具备4个性能核和6个能效核。同时,GPU也升级为10核架构,支持光线追踪。根据Geekbench Metal测试,GPU得分高达54,846分,与同期的MacBook Pro差距不超过5%。在实际使用中,视频渲染效率较M2提升了4倍,AI运算速度更是提升了3倍,甚至能流畅运行《生化危机8》等大型游戏。 内存与存储的飞跃 基础配置首次标配16GB统一内存,并可选最高32GB,加上120GB/s的带宽,让多任务处理能力大幅提升。存储方面,扩展至2TB的SSD选项,且读写速度较前代提升了50%,使得大型文件的传输更加高效。 显示技术的突破 新增的纳米纹理显示屏选项,反射率降低至1.2%,在强光环境下的可视性提升60%。13.6和15.3英寸的Liquid Retina屏幕覆盖P3广色域,HDR峰值亮度高达600尼特,色彩准确度",
+      "summary": null,
+      "date": "2025-03-12",
+      "site": "sohu.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/macbook-air/?ref=yesonfashion",
+      "title": "MacBook Air",
+      "snippet": "身轻身手快 购买 RMB 333/月起或 RMB 7999 起 * MacBook Air 风靡全球,喜欢它的理由比比皆是。 电池续航最长达 18 小时 1 ; M4 芯片 突飞猛进,工作娱乐都带劲;现在还有天蓝 色新外观 惊艳亮相。有了轻巧便携的 MacBook Air,处处都能带着走,事事都是 随手的事。 设计 行动力叠满 MacBook Air 一身轻盈,厚度不到 1.2 厘米。 放进背包,说走就走,和你的随性生活超契合。此外,M4 的 MacBook Air 所用再生材料占比超过 50%,机身也是由坚固耐用的再生铝金属 打造。 13 英寸 显示屏 15 英寸 显示屏 两款尺寸,同款好带。 要说轻巧便携,13 英寸 MacBook Air 绝对是笔电中的佼佼者;而 15 英寸机型的屏幕尺寸更大,同时做几件事也绰绰 有余 2 。 一抹新色天上来。 天蓝色新亮相,四款靓丽配色,款款让你心动。而且每款 MacBook Air 均配有同色系的 MagSafe 磁吸充电线。 颜色选取器 天蓝色 银色 星光色 午夜色 13 英寸 MacBook Air 13 英寸 MacBook Air 13 英寸 MacBook Air MacBook Air 超轻巧巨纤薄, 塞进背包再合适不过。 电池续航最长达 18 小时 1 ,随时随地 好办事。 MacBook Air 的显示屏也超赞, 追剧、观",
+      "summary": null,
+      "date": "2025-03-22",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products, services, and OS functions may not be available in this country. MacBook Air Technical Specifications Sky Blue, Silver, Starlight, Midnight 13.6-inch (diagonal) LED-backlit display with IPS technology; 2560-by-1664 native resolution at 224 pixels per inch 500 nits brightness Support for 1 billion colors Wide color (P3) True Tone technology 16GB unified memory 24GB or 32GB 16GB unified memory 24GB or 32GB Up to 18 hours video streaming Up to 15 hours wireless web Built-in 53.8‐watt‐hour lithium‐polymer battery 30W USB-C Power Adapter (included with M4 with 8‐core GPU) 35W Dual USB-C P",
+      "summary": null,
+      "date": "2025-12-20",
+      "site": "apple.com"
+    },
+    {
+      "index": 7,
+      "url": "https://m.sohu.com/coo/heisha/870672813_122181162?scm=10008.7964_13-7964_13-1111_1111.0-0.0.0",
+      "title": "M4 MacBook Air测评：19小时续航 4倍性能提升，轻薄本新王诞生",
+      "snippet": "2025年,苹果发布的M4 MacBook Air,凭借其全新芯片与多项硬件创新,再度定义了轻薄本的性能巅峰。作为首款搭载M4芯片的Air系列,它不仅继承了经典的设计元素,还融入了许多意料之外的亮点,但也存在一些需要关注的局限性。接下来,我们将全面解析这款产品的优点与不足。 1. **M4芯片:能效再创新高** M4芯片采用第二代3nm制程,集成了280亿晶体管。其CPU由4个性能核和6个能效核组成,GPU则升级为10核架构,并且支持光线追踪技术。根据Geekbench Metal测试,M4芯片的GPU得分为54,846分,和同代的MacBook Pro差距不到5%。在实际应用中,视频渲染速度相比M2提升了4倍,AI计算能力提升了3倍,甚至能够流畅运行《生化危机8》等3A级游戏。 2. **内存与存储:跨越式升级** M4 MacBook Air的基础配置首次标配16GB统一内存,最高可选32GB,并配备了120GB/s的内存带宽,使得多任务处理性能显著提升。存储方面,提供了最大2TB SSD的选项,读写速度相比前代提升了50%,让大文件传输更为高效。",
+      "summary": null,
+      "date": "2025-03-14",
+      "site": "sohu.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.cnblogs.com/quejuwen/p/macbook-air-m1-01.html",
+      "title": "macbook air m1笔记本使用体验和心得(01) - 阿炬 - 博客园",
+      "snippet": "MacBook Air 采用 13.3 英寸 2560x1600 视网膜显示屏,支持原彩显示技术。搭载 Apple M1 芯片,采用无风扇设计。新款 MacBook Air 拥有格外出色的电池续航,无线上网时间最长可达 15 小时,视频播放时间最长可达 18 小时。M1 采用统一内存架构,是首款采用",
+      "summary": null,
+      "date": "2021-06-16",
+      "site": "cnblogs.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://new.qq.com/rain/a/20250125A04IKY00",
+      "title": "今年登场!M4 MacBook Air爆出4大亮点:续航、内存更强大",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.apple.com/gr/macbook-air/",
+      "title": "MacBook Air 13 ιντσών και MacBook Air 15 ιντσών - Apple (GR)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JVAIM6080524DCM6.html?spss=dy_author",
+      "title": "轻松用十年的苹果笔记本,M4芯片16GB内存,发布两个月降1600元麦克风b内存固态硬盘16gb苹果公司_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://new.qq.com/rain/a/20250125A04L5E00",
+      "title": "今年登场!M4 MacBook Air爆出4大亮点:续航、内存更强大",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://wiki.smzdm.com/p/w8gyjor/",
+      "title": "Apple 苹果 MacBook Air 13.3英寸笔记本电脑(M1、16GB、256GB)【报价 价格 评测 怎么样】 -什么值得买",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.zol.com.cn/article/10722857.html",
+      "title": "苹果M4芯片MacBook Air限时特惠-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.toutiao.com/video/7444180695397780748/",
+      "title": "M4 MacBook 16寸 开箱、体验、感受 基础版的续航达到了24小时了!#M4MAC #m4macmini #macbookpro #苹果电脑 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3ebc795b6a501c6179e24e1bd81c21d63cdd5b0c785ce52d3173e318b58ac177",
+    "candidates": "659d49dc3e211c20eac7e8565785cb026388c9a553119ebd4b5c74d93aa3f445",
+    "file": "4b13f3a9d7bf28aeaa467f6f6f8d428f86a179d77d3e1ebe76a88d992c392a32"
+  }
+}

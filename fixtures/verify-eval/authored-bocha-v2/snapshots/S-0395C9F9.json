@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-0395C9F9",
+  "query_id": "b4-holdout/FAM-B4A-SQL2025-COMPAT/q1",
+  "provider": "bocha",
+  "query": "SQL Server 2025 17.x default compatibility level 170 database engine version",
+  "clean_query": "SQL Server 2025 17.x default compatibility level 170 database engine version",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:39Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/sql/t-sql/statements/alter-database-transact-sql-compatibility-level?tabs=sqldbmi&view=sql-server-linux-ver15",
+      "title": "ALTER DATABASE (Transact-SQL) 兼容性级别",
+      "snippet": "ALTER DATABASE database_name SET COMPATIBILITY_LEVEL = { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 9",
+      "summary": "ALTER DATABASE database_name SET COMPATIBILITY_LEVEL = { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 } \n要修改的数据库的名称。\n要使数据库与之兼容的 SQL Server 版本。 可以配置以下兼容级别值(并非所有版本都支持所有以上列出的兼容级别):\n 重要\nSQL Server 和 Azure SQL 数据库的数据库引擎版本号之间没有可比性,它们分别是这两项产品的内部版本号。 适用于 Azure SQL 数据库的数据库引擎与 SQL Server 数据库引擎基于相同的代码基础映像。 最重要的是,Azure SQL 数据库中的数据库引擎始终具有 SQL 数据库引擎的最新功能。 Azure SQL 数据库 的版本 12 高于 SQL Server 的版本 15。\n有关升级兼容性级别的建议工作流,请参阅 在升级到新版 SQL Server 期间保持性能稳定性 。 此外,有关升级数据库兼容性级别的协助体验,请参阅 \n对于所有 SQL Server 安装,默认兼容性级别都与 数据库引擎 的版本相关联。 新数据库将设置为此级别,除非  model  数据库的兼容性级别较低。 对于从 SQL Server 的任何早期版本附加或还原的数据库,如果数据库的兼容性级别是该 SQL Server 实例允许的最低级别,则将保留其现有的兼容性级别。 移动兼容性级别低于 数据库引擎 允许级别的数据库会自动将数据库设置为允许的最低兼容性级别。 这既适用于系统数据库也适用于用户数据库。\n附加或还原数据库时,以及就地升级后,SQL Server 2017(14.x)需要以下行为:\n如果升级前用户数据库的兼容级别为 100 或更高,升级后将保持相应级别。 如果升级前用户数据库的兼容级别为 90,则在升级后",
+      "date_published": "2025-02-11T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 2,
+      "url": "https://learn.microsoft.com/zh-cn/sql/database-engine/install-windows/compatibility-certification?view=sql-server-ver16&viewFallbackFrom=sql-server-linux-ver16",
+      "title": "兼容性认证",
+      "snippet": "安装\n设置\n开发\nSQL Server Azure SQL 数据库 \n相同的 数据库引擎 同时支持 SQL Server 和 Azure SQL 数据库(包括 Azure SQL 托管实例)。 此共享",
+      "summary": "安装\n设置\n开发\nSQL Server Azure SQL 数据库 \n相同的 数据库引擎 同时支持 SQL Server 和 Azure SQL 数据库(包括 Azure SQL 托管实例)。 此共享 数据库引擎 意味着用户数据库可以在本地 SQL Server 和 Azure SQL 数据库 之间顺畅移动,而在数据库中以 Transact-SQL 执行的应用程序代码将继续像在源系统中那样工作。\n对于 SQL Server 的每个新版本,默认兼容性级别将设置为 数据库引擎 的版本。 但会保留以前版本的兼容性级别,以持续兼容现有应用程序。 此兼容性矩阵可在 此处 查看。 因此,经认证可与给定的 SQL Server 版本一起使用的应用程序实际上经过了认证,可在该版本的默认兼容性级别工作。\n例如,数据库兼容性级别 130 是 SQL Server 2016 (13.x) 的默认兼容性级别。 由于兼容性级别强制执行特定的 Transact-SQL 功能和查询优化行为,因此在数据库兼容性级别 130 上隐式认证了经认证可在 SQL Server 2016 (13.x) 上工作的数据库。 只要数据库兼容性级别保持为 130,此数据库就可以像在 SQL Server 的更新版本(如 SQL Server 2019 (15.x) 和 Azure SQL 数据库)中工作。\n这是 Microsoft Azure SQL 数据库 持续集成操作模型的基本原则。 数据库引擎 在 Azure 中持续改进和升级,但由于现有数据库保持其当前兼容性级别,因此即使在升级到基础 数据库引擎 数据库后,它们仍将继续按设计的形式工作。\nSharePoint Server 2016 和 SharePoint Server 2019 也通过这种方式在 SQL Server 和 Azure SQL 托管实例上获得了认证",
+      "date_published": "2025-01-02T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 3,
+      "url": "https://msdn.microsoft.com/ZH-CN/library/bb510680",
+      "title": "ALTER DATABASE (Transact-SQL) 兼容性级别",
+      "snippet": "本文内容\n语法 参数 升级数据库兼容性级别的最佳做法 备注 \n显示另外 15 个\n适用于: SQL Server Azure SQL 数据库 Azure SQL 托管实例\n将 Transact-SQL",
+      "summary": "本文内容\n语法 参数 升级数据库兼容性级别的最佳做法 备注 \n显示另外 15 个\n适用于: SQL Server Azure SQL 数据库 Azure SQL 托管实例\n将 Transact-SQL 和查询处理行为设置为与指定的 SQL 引擎版本兼容。 有关其他 ALTER DATABASE 选项,请参阅  ALTER DATABASE 。\n有关语法约定的详细信息,请参阅  Transact-SQL 语法约定 。\n语法\nALTER DATABASE database_name SET COMPATIBILITY_LEVEL = { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 } \n参数\ndatabase_name\n要修改的数据库的名称。\nCOMPATIBILITY_LEVEL { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 | 80 }\n要使数据库与之兼容的 SQL Server 版本。 可以配置以下兼容级别值(并非所有版本都支持所有以上列出的兼容级别):\n展开表\nProducts\n数据库引擎版本\n默认兼容性级别标示\n支持的兼容级别值\nAzure SQL 数据库 16 160 160、150、140、130、120、110、100\nAzure SQL 托管实例 16 150 160、150、140、130、120、110、100\nSQL Server 2022 (16.x) 16 160 160、150、140、130、120、110、100\nSQL Server 2019 (15.x) 15 150 150、140、130、120、110、100\nSQL Server 2017 (14.x) 14 140 140、130、120、110、100\nSQL Server 2016 (",
+      "date_published": "2025-01-03T15:26:00+08:00",
+      "site_name": "AWS培训与认证"
+    },
+    {
+      "index": 4,
+      "url": "https://q.cnblogs.com/q/151663",
+      "title": "SQL Server 2016 升级到 SQL Server 2022 后是否有必要修改 Compatibility Level_博问_博客园",
+      "snippet": "园子的数据库服务器已经从\nSQL\nServer\n2016\n升级到\nSQL\nServer\n2022,详见\nhttps://www.cnblogs.com/cmt/p/18692783\n当前\nCompat",
+      "summary": "园子的数据库服务器已经从\nSQL\nServer\n2016\n升级到\nSQL\nServer\n2022,详见\nhttps://www.cnblogs.com/cmt/p/18692783\n当前\nCompatibility\nLevel\n是\n(SQL\nServer\n2016)\n130,是否需要修改改为\n(SQL\nServer\n2022)\n160",
+      "date_published": "2025-01-29T15:43:00+08:00",
+      "site_name": "博问"
+    },
+    {
+      "index": 5,
+      "url": "https://m.blog.csdn.net/workflower/article/details/146484729",
+      "title": "SQL Server 2022常见问题解答",
+      "snippet": "文章标签: 需求分析 软件需求 软件工程 设计模式 sql 数据库\nSQL Server 2022 作为微软最新的数据库版本,引入了诸多新功能(如智能查询处理、与 Azure 的深度集成等),但在使用",
+      "summary": "文章标签: 需求分析 软件需求 软件工程 设计模式 sql 数据库\nSQL Server 2022 作为微软最新的数据库版本,引入了诸多新功能(如智能查询处理、与 Azure 的深度集成等),但在使用中可能遇到以下常见问题及解决方案:\n一、安装与升级问题\n安装失败或兼容性错误\n原因 :操作系统版本不兼容、硬件资源不足(如内存/磁盘空间)、权限问题。\n处理 :\n检查系统要求:确保操作系统为 Windows Server 2016+ 或 Linux 受支持版本,内存 ≥ 2 GB。\n关闭防火墙/杀毒软件,以管理员权限运行安装程序。\n查看安装日志(默认路径  C:\\Program Files\\Microsoft SQL Server\\<版本>\\Setup Bootstrap\\Log )定位具体错误。\n从旧版本升级失败\n原因 :数据库兼容级别过低、已弃用功能(如旧版备份加密)。\n处理 :\n升级前使用  Microsoft Database Migration Assistant (DMA)  检测兼容性问题。\n将旧数据库兼容级别逐步提升至 SQL Server 2022( ALTER DATABASE SET COMPATIBILITY_LEVEL = 160 )。\n替换弃用功能(如改用  WITH ENCRYPTION  新语法)。\n二、性能问题\n查询性能下降\n原因 :新版本优化器行为变化、统计信息未更新、索引失效。\n处理 :\n使用  Query Store  分析执行计划变化,强制回归查询的旧计划。\n更新统计信息: UPDATE STATISTICS <表名> WITH FULLSCAN 。\n检查缺失索引建议( sys.dm_db_missing_index_details )。\n内存压力\n原因 :内存分配竞争(如  max server memory  设置过高)。\n处理 :",
+      "date_published": "2025-03-25T09:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://zhiliao.h3c.com/Theme/details/237432",
+      "title": "【MVS】SQLSERVER 提升业务库兼容级别 - 知了社区",
+      "snippet": "--\n查看当前兼容级别\n--\n110\n=\nSQL\nServer\n2012;160\n=\nSQL\nServer\n2022\nSELECT\nname,\ncompatibility_level\nFROM\nsys",
+      "summary": "--\n查看当前兼容级别\n--\n110\n=\nSQL\nServer\n2012;160\n=\nSQL\nServer\n2022\nSELECT\nname,\ncompatibility_level\nFROM\nsys.databases\nWHERE\nname\n=\nN'QY';\n--\n方式一:一步到位升到\n2022\n默认级别\nALTER\nDATABASE\nQY\nSET\nCOMPATIBILITY_LEVEL\n=\n160;\nGO\n--\n3\n全局回退\nALTER\nDATABASE\nQY\nSET\nCOMPATIBILITY_LEVEL\n=\n110;",
+      "date_published": "2026-10-12T15:21:25+08:00",
+      "site_name": "知了社区"
+    },
+    {
+      "index": 7,
+      "url": "https://wenku.csdn.net/answer/7c0r6pbdap",
+      "title": "sql server兼容性配置",
+      "snippet": "### 配置 SQL Server 兼容性设置 为了确保 SQL Server 的兼容性,可以调整数据库的 `compatibility_level` 参数。这允许新版本的 SQL Server 运行",
+      "summary": "### 配置 SQL Server 兼容性设置 为了确保 SQL Server 的兼容性,可以调整数据库的 `compatibility_level` 参数。这允许新版本的 SQL Server 运行旧版应用程序而无需更改代码。 #### 查询当前兼容级别 通过执行以下 T-SQL 命令来获取特定数据库的现有兼容等级: ```sql SELECT compatibility_level FROM sys.databases WHERE name = '目标数据库名称'; ``` 此命令返回的结果表示该数据库所支持的功能集以及语法特性[^1]。 #### 设置新的兼容级别 如果需要改变某个数据库的兼容模式,则可以通过下面这条语句完成操作: ```sql ALTER DATABASE 目标数据库名称 SET COMPATIBILITY_LEVEL = 所需版本号; ``` 这里需要注意的是,指定的新值应当位于服务器实例所能接受范围内;例如,在 SQL Server 2008 R2 中可能使用的有效选项有 90 (对应于 SQL Server 2005),100 (对于 SQL Server 2008 或者更高)。 当升级到更新版本之后,建议逐步测试并最终迁移到最新的兼容水平以充分利用新增加特性和性能改进措施。\n要使数据库向下兼容SqlServer 2005,需要考虑以下几点: 1. 使用较旧的T-SQL语法:SqlServer 2008及以上版本引入了一些新的T-SQL语法,如果使用这些新语法,则在SqlServer 2005中无法运行。因此,需要在编写T-SQL脚本时使用SqlServer 2005支持的较旧的语法。 2. 使用SqlServer 2005支持的数据类型:SqlServer 2008及以上版本引入了一些新的数据类型,如果使用这些新数据类型,则在SqlServe",
+      "date_published": "2025-01-14T22:01:29+08:00",
+      "site_name": "CSDN文库"
+    },
+    {
+      "index": 8,
+      "url": "https://q.cnblogs.com/q/151663/",
+      "title": "SQL Server 2016 升级到 SQL Server 2022 后是否有必要修改 Compatibility Level_博问_博客园",
+      "snippet": "悬赏园豆: 30 [待解决问题] 园子的数据库服务器已经从 SQL Server 2016 升级到 SQL Server 2022,详见https://www.cnblogs.com/cmt/p/18",
+      "summary": "悬赏园豆: 30 [待解决问题] 园子的数据库服务器已经从 SQL Server 2016 升级到 SQL Server 2022,详见https://www.cnblogs.com/cmt/p/18692783当前 Compatibility Level 是 (SQL Server 2016) 130 ,是否需要修改改为 (SQL Server 2022) 160 所有回答(1) 在将 SQL Server 从2016 升级到 2022 之后,是否更改兼容性级别 (Compatibility Level) 取决于以下几个因素: 1. 新功能和优化 SQL Server 2022 引入了一些新功能和优化,使用最新的兼容性级别 (160) 可以利用这些改进,比如性能提升和新语法支持。 2. 现有应用程序的兼容性 如果你的应用程序已经在 SQL Server 2016 的兼容性级别上运行得很好,并且没有依赖于旧功能或行为,可以考虑将其升级到 160。 但是,如果你的应用程序依赖于 SQL Server 2016 的某些特定行为或功能,可能需要仔细测试之后再决定是否更改。 3. 测试和验证 建议在测试环境中先将兼容性级别更改为 160,并进行充分的测试,以确保没有引入性能问题或破坏现有的查询和功能。 4. 逐步升级策略 一种较为稳妥的方法是先保持在当前的兼容性级别(130),观察一段时间,然后逐步升级到 160,这样可以减少对生产环境的影响。 结论 修改兼容性级别是一个重要的决策,建议根据上述因素进行评估。 如果没有特定依赖,修改为 160 是推荐的做法。 完成修改后,一定要进行充分的测试。 如果你需要更多关于新功能或具体改动的信息,请随时询问! 以后才能回答,未注册用户请先",
+      "date_published": "2025-01-29T15:43:00+08:00",
+      "site_name": "博问"
+    },
+    {
+      "index": 9,
+      "url": "http://support.microsoft.com/kb/2681562/en-gb",
+      "title": "Windows 操作系统中 SQL Server 的版本要求 - SQL Server  Microsoft Learn",
+      "snippet": "目录 使用英语阅读 保存 添加到计划 通过 Facebook x.com 共享 LinkedIn 电子邮件 打印 项目 4 个参与者 反馈 本文介绍 Windows 操作系统 (OS) 中SQL Se",
+      "summary": "目录 使用英语阅读 保存 添加到计划 通过 Facebook x.com 共享 LinkedIn 电子邮件 打印 项目 4 个参与者 反馈 本文介绍 Windows 操作系统 (OS) 中SQL Server 的版本要求。 原始产品版本:SQL Server 原始 KB 数: 2681562 总结 注意 除非另有说明,否则当操作系统受 SQL 主要版本支持时,它仍然受所有后续服务版本支持。 例如,如果在 Windows 10 上支持 SQL Server 2016 生产版本(RTM),这意味着 Windows 10 支持 SQL Server 2016 RTM 或SQL Server 2016 Service Pack 1(SP1)之上的任何 CU。 如何使用本文: 使用下表了解尝试为相应 OS 安装的 SQL Server 版本的最低要求。 使用“硬件和软件要求”页 行中的 链接查看有关每个 SQL Server 版本的硬件和软件要求的特定详细信息。 Windows 版本/SQL 版本 SQL Server 2022 SQL Server 2019 SQL Server 2017 SQL Server 2016 SQL Server 2014 SQL Server 2012 SQL Server 2008 R2 SQL Server 2008 Windows Server 2025 是(RTM) 是(RTM) 不支持 不支持 不支持 不支持 不支持 不支持 Windows Server 2022 是(RTM) 是(RTM) 是(RTM) 不支持 不支持 不支持 不支持 不支持 Windows 11 是(RTM) 是(RTM) 是(RTM) 不支持 不支持 不支持 不支持 不支持 Windows 10 是(RTM) 是(RTM) 是(RTM) 是(SP2) 是(SP3) 是",
+      "date_published": "2025-01-10T10:09:01+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 10,
+      "url": "http://docs.microsoft.com/zh-cn/sql/sql-server/editions-and-components-of-sql-server-2017",
+      "title": "版本和支持的功能 - SQL Server 2017  Microsoft Learn",
+      "snippet": "项目 28 个参与者 反馈 适用于: SQL Server 2017 (14.x) 及更高版本 本文详细介绍 SQL Server 2017 的不同版本支持的功能。 若要了解其他版本,请参阅: 根据应",
+      "summary": "项目 28 个参与者 反馈 适用于: SQL Server 2017 (14.x) 及更高版本 本文详细介绍 SQL Server 2017 的不同版本支持的功能。 若要了解其他版本,请参阅: 根据应用程序的需要,安装要求会有所不同。 不同版本的 SQL Server 能够满足单位和个人独特的性能、运行时以及价格要求。 安装哪些 SQL Server 组件还取决于您的具体需要。 下面各节将帮助您了解如何在 SQL Server的不同版本和可用组件中做出最佳选择。 有关最新的发布说明和新增功能的信息,请参阅以下内容: SQL Server 版本 下表介绍 SQL Server的各个版本。 版本 定义 Enterprise 作为高级产品/服务,SQL Server Enterprise Edition 提供了全面的高端数据中心功能,具有极高的性能和无限虚拟化 1 ,还具有端到端商业智能,可为任务关键工作负载和最终用户访问数据见解提供高服务级别。 企业版可用于评估。 评估部署的有效期为 180 天。 有关详细信息,请参阅SQL Server 许可资源和文档。 Standard SQL Server Standard 版提供了基本数据管理和商业智能数据库,使部门和小型组织能够顺利运行其应用程序并支持将常用开发工具用于内部部署和云部署,有助于以最少的 IT 资源获得高效的数据库管理。 Web 对于 Web 主机托管服务提供商ure 上的 IaaS 上选择 Web 版)和Web VAP 而言,SQL Server Web 版本是一项总拥有成本较低的选择,可针对从小规模到大规模 Web 资产等内容提供可伸缩性、经济性和可管理性能力。 开发人员 SQL Server Developer 版支持开发人员基于 SQL Server构建任意类型的应用程序。 它包括 Enterprise 版的所有",
+      "date_published": "2025-01-02T10:49:40+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 11,
+      "url": "https://www.php.cn/faq/3432233.html",
+      "title": "怎么在SQL Server 2022存储过程利用智能查询处理加速-SQL-PHP中文网",
+      "snippet": "SQL\nServer\n2022智能查询处理需兼容级别≥160、最新统计信息及匹配查询结构,PARAMETER_SENSITIVE_PLAN_OPTIMIZATION和BATCH_MODE_ON_ROW",
+      "summary": "SQL\nServer\n2022智能查询处理需兼容级别≥160、最新统计信息及匹配查询结构,PARAMETER_SENSITIVE_PLAN_OPTIMIZATION和BATCH_MODE_ON_ROWSTORE不靠手动开关启用,须满足谓词条件、避免动态SQL、引入批模式触发点,并注意计划缓存干扰。\nSQL\nServer\n2022\n的智能查询处理(Intelligent\nQuery\nProcessing,\nIQP)不是靠手动“开启开关”就能生效的,它依赖于数据库兼容级别、统计信息质量、查询结构是否匹配触发条件——直接在存储过程中加一行代码不会自动启用\nPARAMETER_SENSITIVE_PLAN_OPTIMIZATION\n或\nBATCH_MODE_ON_ROWSTORE。\n确认数据库兼容级别\n≥\n160\nIQP\n功能(包括参数敏感计划优化、行存批模式等)只在兼容级别\n160(SQL\nServer\n2022)及以上才可能激活。低于该级别,即使语句完全符合触发条件,引擎也会降级为传统优化路径。\n检查当前级别:SELECT\ncompatibility_level\nFROM\nsys.databases\nWHERE\nname\n=\nDB_NAME();\n升级命令:ALTER\nDATABASE\n[YourDB]\nSET\nCOMPATIBILITY_LEVEL\n=\n160;\n注意:升级后需更新统计信息(UPDATE\nSTATISTICS\n或\nsp_updatestats),否则\nPSP\n无法识别数据分布不均,调度器表达式不会生成\n让参数敏感计划(PSP)在存储过程中真正生效\nPSP\n不是“写个\n@param\n就自动多计划”,它只对满足特定条件的参数化谓词起作用——且仅限于\nWHERE\n子句中基于列统计直方图能识别出高/低边界值的简单比较谓词(如\n=、>、)。\n必须使用标准参数传递,避免",
+      "date_published": "2026-11-17T09:37:20+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 12,
+      "url": "https://cloud.tencent.com/document/product/238/67862",
+      "title": "云数据库 SQL Server 升级实例版本_腾讯云",
+      "snippet": "注意:本文中含有重要提示信息,忽略该信息可能对您的业务造成影响,请您务必仔细阅读。腾讯云提供的\nSQL\nServer\n数据库版本跟随\n大版本生命周期说明,为了获得更优的性能和安全性,您可通过控制台调整",
+      "summary": "注意:本文中含有重要提示信息,忽略该信息可能对您的业务造成影响,请您务必仔细阅读。腾讯云提供的\nSQL\nServer\n数据库版本跟随\n大版本生命周期说明,为了获得更优的性能和安全性,您可通过控制台调整配置,根据实际需要将实例升级到更高的数据库版本。本文为您介绍通过云数据库\nSQL\nServer\n控制台升级实例的数据库版本。支持版本云数据库\nSQL\nServer\n单节点(原基础版)、双节点(原高可用版/集群版)、多节点均支持版本升级。前提条件云数据库\nSQL\nServer\n实例及其所关联的实例处于正常状态下(运行中),并且当前没有任务执行时才能够发起调整配置操作。注意事项在\nSQL\nServer\n产品中,数据库兼容性级别是一项关键设置,它允许您将数据库的某些行为配置为与特定\nSQL\nServer\n版本保持兼容。若您的数据库当前以较低兼容性级别稳定运行,且应用程序没有使用“仅高兼容性级别才支持的增强功能”的需求,您可以维持当前兼容性级别,延续现有业务逻辑与功能体验,避免因变更兼容性级别可能带来的适配成本,保障业务稳定运行。现有应用程序需要使用新功能,以及某些新的\nTransact-SQL\n时,您也可以将数据库兼容性级别升级到最新可用版本。详情请参见\n微软官方数据库(Transact-SQL)兼容性级别。警告:在特定\nSQL\nServer\n版本中已停用的功能(从\nSQL\nServer\n数据库引擎中移除的功能)不受兼容性级别保护。在特定\nSQL\nServer\n版本中的突破性变更(SQL\nServer\n数据库引擎不同版本之间的行为变化)可能不受兼容性级别保护。Transact-SQL\n行为通常受兼容性级别保护,但已更改或已删除的系统对象不受兼容性级别保护。在升级前,您也可参考下表中的微软官方文档,评估不受兼容性保护的已停用功能、突破性变更,及版本功能变化。为确保跨版本升级顺利进行,建",
+      "date_published": "2025-07-22T17:36:12+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/sysinside/article/details/157061304",
+      "title": "Microsoft SQL Server 2025 RTM GDR & CU1 (2026 年 1 月安全更新 累计更新)-CSDN博客",
+      "snippet": "SQL\nServer\n2025\nRTM\n-\n从本地到云端的\nAI\n就绪企业数据库\n(2026\n年\n1\n月安全更新\n|\n累计更新)\nSQL\nServer\n2025\n-\nAI\nready\nenterpri",
+      "summary": "SQL\nServer\n2025\nRTM\n-\n从本地到云端的\nAI\n就绪企业数据库\n(2026\n年\n1\n月安全更新\n|\n累计更新)\nSQL\nServer\n2025\n-\nAI\nready\nenterprise\ndatabase\nfrom\nground\nto\ncloud\n请访问原文链接:https://sysin.org/blog/sql-server-2025/\n查看最新版。原创作品,转载请保留出处。\n作者主页:sysin.org\nSQL\nServer\n2025\nSQL\nServer\n2025\n产品概述\n✅\n内建\nAI\nAI\n现在已直接集成到\nSQL\nServer\n引擎中,使得跨企业数据进行更深入洞察和自然语言体验的高级语义搜索成为可能。模型管理已集成到\nT-SQL\n中,支持与\nMicrosoft\nFoundry、Azure\nOpenAI\n服务、OpenAI、Ollama\n等的无缝集成——可以在本地和云端安全部署。开发者可以轻松地在不同模型之间切换,无需更改代码,并且像向量嵌入、文本分块和\nDiskANN\n索引等核心\nAI\n构建块在原生支持下使用。与\nLangChain\n和\nSemantic\nKernel\n等框架的集成加速了\nAI\n驱动的应用开发。\n✅\n为开发者量身定制\n这是十年来最重要的\nSQL\n开发者版本,简化了开发过程并提高了生产力。原生\nJSON\n支持、REST\nAPI、正则表达式和模糊字符串匹配使数据丰富化和验证更加便捷\n(sysin)。变更事件流支持通过事件驱动应用程序实时流式传输变更数据,减少了与\nCDC\n相比的资源开销。\n✅\nSQL\n工具\nSQL\nServer\n2025\n在数据平台上做出了重大更新。SQL\nServer\nManagement\nStudio(SSMS\n22)现已正式发布,提供对\nSQL\nServer\n2025\n的官方支持,增强的\nAI\n辅助功能以",
+      "date_published": "2026-01-20T08:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://xie.infoq.cn/article/1f0b0eb55d0daff7062e5e7e7",
+      "title": "Microsoft SQL Server 2016 with SP3 GDR (2025 年 7 月更新)_SQL Server_sysin_InfoQ写作社区",
+      "snippet": "Microsoft\nSQL\nServer\n2016\nwith\nSP3\nGDR\n(2025\n年\n7\n月更新)relational\ndatabase\nmanagement\nsystem\n(RDBMS)\n&",
+      "summary": "Microsoft\nSQL\nServer\n2016\nwith\nSP3\nGDR\n(2025\n年\n7\n月更新)relational\ndatabase\nmanagement\nsystem\n(RDBMS)\n&\nTransact-SQL\n(T-SQL)请访问原文链接:https://sysin.org/blog/sql-server-2016/\n查看最新版。原创作品,转载请保留出处。作者主页:sysin.orgSQL\nServer\n2016Microsoft\nSQL\nServer\n是一种关系数据库管理系统\n(RDBMS)。应用程序和工具连接到\nSQL\nServer\n实例或数据库,并使用\nTransact-SQL\n(T-SQL)\n进行通信。利用内置了所有功能(从内存中性能和高级安全到数据库内分析)的可扩展混合数据库平台,构建智能的任务关键型应用程序。SQL\nServer\n2016\n功能亮点行业领先利用突破性的可扩展性、性能和可用性构建用于联机事务处理\n(OLTP)\n的任务关键型智能应用程序。高级安全保护静态和动态数据。据\nNIST\n漏洞数据库统计\n(sysin),SQL\nServer\n连续\n6\n年被评选为漏洞最少的数据库。数据库内高级分析使用常用的\nR\n统计语言,直接在\nSQL\nServer\n数据库内分析数据,而无需移动数据。可在任何设备(在线或离线)上提供见解,成本仅为其他自助服务解决方案的五分之一。专为混合云环境构建获得一致的平台和工具,从而更轻松地在数据中心、私有云或\nMicrosoft\nAzure\n之间移动工作负载。新增功能参看:CVE-2025-49718\n-\nMicrosoft\nSQL\nServer\n信息泄露漏洞下载地址SQL\nServer\n2016\nEvaluation/Developer/Express\nEdition\n64-Bit\n(English、简体中文版和繁體中",
+      "date_published": "2025-07-28T00:00:00+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 15,
+      "url": "https://m.jb51.net/softs/990529.html",
+      "title": "sqlserver2025下载 Microsoft SQL Server 2025 Developer/Eval/Express/SSMS 官方免费许可版 下载-脚本之家",
+      "snippet": "SQL\nServer\n2025\n是一个从本地到云端的\nAI\n就绪企业数据库平台,SQL\nServer\n2025\n在安全性、可用性和性能方面不断创新,是迄今为止支持\nAI\n的\nSQL\nServer\n版本",
+      "summary": "SQL\nServer\n2025\n是一个从本地到云端的\nAI\n就绪企业数据库平台,SQL\nServer\n2025\n在安全性、可用性和性能方面不断创新,是迄今为止支持\nAI\n的\nSQL\nServer\n版本。新版本\nSQL\nServer\n被设计为一个\nAI\n就绪的企业级数据库平台\n(sysin),能够无缝集成从本地环境、云平台直至\nMicrosoft\nFabric。该版本的技术改进主要涵盖人工智能功能集成、系统性能优化与开发工具链升级三个维度,展示了数据库管理系统在智能化演进方向上的重要进展。\n更新介绍\nAI\n集成SQL\nServer\n2025\n提供了支持企业应用的功能。该版本在\nSQL\n引擎内部集成了\nAI\n功能,使得\nAI\n模型能够安全地隔离运行。内置的向量数据类型支持混合\nAI\n向量搜索,结合向量与\nSQL\n数据以实现高效准确的数据检索\n(sysin)。这种集成有助于使用熟悉的\nT-SQL\n语法进行\nAI\n应用开发、检索增强生成(RAG)模式,以及构建\nAI\nAgent。\n开发者生产力提升SQL\nServer\n2025\n引入了一系列激动人心的新开发者特性,旨在提升开发者的生产力。\n新\nGitHub\nCopilot\nGitHub\nCopilot\n通过\nAI\n驱动的代码建议彻底改变了编码方式,简化了工作流程并提升了效率。它的代理模式可以提出修改建议、测试并验证更改,使开发者能够专注于复杂任务。\nSQL\nServer\nManagement\nStudio\n(SSMS)\n21\n发布\nSQL\nServer\nManagement\nStudio\n(SSMS)\n21\n正式版(GA)。SSMS\n21\n支持\nSQL\nServer\n2025。SSMS\n中的\nCopilot\n已进入预览阶段。\n新\nPython\n驱动程序\n适用于\nSQL\nServer\n和\nAzure\nSQL\n的\nPython\n驱动程",
+      "date_published": "2025-06-27T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 16,
+      "url": "https://xie.infoq.cn/article/dbbfc02a2f384017adafdbecb",
+      "title": "Microsoft SQL Server 2017 RTM GDR & CU31 (2025 年 7 月更新)_SQL Server_sysin_InfoQ写作社区",
+      "snippet": "Microsoft\nSQL\nServer\n2017\nRTM\nGDR\n&\nCU31\n(2025\n年\n7\n月更新)relational\ndatabase\nmanagement\nsystem\n(RDBMS)",
+      "summary": "Microsoft\nSQL\nServer\n2017\nRTM\nGDR\n&\nCU31\n(2025\n年\n7\n月更新)relational\ndatabase\nmanagement\nsystem\n(RDBMS)\n&\nTransact-SQL\n(T-SQL)请访问原文链接:https://sysin.org/blog/sql-server-2017/\n查看最新版。原创作品,转载请保留出处。作者主页:sysin.orgSQL\nServer\n2017在您的常用平台上运行\nSQL\nServer一切都取决于您的选择。现在,您可以在\nWindows、Linux\n和\nDocker\n容器上获得\nSQL\nServer\n2017\n的行业领先的性能和安全性。立即试用SQL\nServer\n2017\n功能亮点您选择的语言和平台使用您选择的语言在本地和云中(现在在\nWindows、Linux\n和\nDocker\n容器上)构建现代应用程序。行业领先的性能充分利用任务关键型智能应用程序和数据仓库出类拔萃的可扩展性、性能和可用性。漏洞最少的数据库利用\nNIST\n漏洞数据库过去七年内评定为漏洞最少的数据库保护静态和动态数据\n(sysin)。[1]实时智能以高达\n1\n百万次预测/秒的实时分析速度获取变革性的业务见解。新增功能参看:CVE-2025-49718\n-\nMicrosoft\nSQL\nServer\n信息泄露漏洞下载地址SQL\nServer\n2017\nEvaluation/Developer/Express\nEdition\n64-Bit\n(English、简体中文版和繁體中文版)Microsoft\nSQL\nServer\n2017\nEnterprise\nEdition\n(Per\nCore,\n64\nbit)\n简体中文版和英文版管理工具:SQL\nServer\nManagement\nStudio\n(SSMS)\n21\n-\n微软数",
+      "date_published": "2025-07-28T00:00:00+08:00",
+      "site_name": "InfoQ"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/sql/t-sql/statements/alter-database-transact-sql-compatibility-level?tabs=sqldbmi&view=sql-server-linux-ver15",
+      "title": "ALTER DATABASE (Transact-SQL) 兼容性级别",
+      "snippet": "ALTER DATABASE database_name SET COMPATIBILITY_LEVEL = { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 } 要修改的数据库的名称。 要使数据库与之兼容的 SQL Server 版本。 可以配置以下兼容级别值(并非所有版本都支持所有以上列出的兼容级别): 重要 SQL Server 和 Azure SQL 数据库的数据库引擎版本号之间没有可比性,它们分别是这两项产品的内部版本号。 适用于 Azure SQL 数据库的数据库引擎与 SQL Server 数据库引擎基于相同的代码基础映像。 最重要的是,Azure SQL 数据库中的数据库引擎始终具有 SQL 数据库引擎的最新功能。 Azure SQL 数据库 的版本 12 高于 SQL Server 的版本 15。 有关升级兼容性级别的建议工作流,请参阅 在升级到新版 SQL Server 期间保持性能稳定性 。 此外,有关升级数据库兼容性级别的协助体验,请参阅 对于所有 SQL Server 安装,默认兼容性级别都与 数据库引擎 的版本相关联。 新数据库将设置为此级别,除非 model 数据库的兼容性级别较低。 对于从 SQL Server 的任何早期版本附加或还原的数据库,如果数据库的兼容性级别是该 SQL Server 实例允许的最",
+      "summary": null,
+      "date": "2025-02-11",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 3,
+      "url": "https://msdn.microsoft.com/ZH-CN/library/bb510680",
+      "title": "ALTER DATABASE (Transact-SQL) 兼容性级别",
+      "snippet": "本文内容 语法 参数 升级数据库兼容性级别的最佳做法 备注 显示另外 15 个 适用于: SQL Server Azure SQL 数据库 Azure SQL 托管实例 将 Transact-SQL 和查询处理行为设置为与指定的 SQL 引擎版本兼容。 有关其他 ALTER DATABASE 选项,请参阅 ALTER DATABASE 。 有关语法约定的详细信息,请参阅 Transact-SQL 语法约定 。 语法 ALTER DATABASE database_name SET COMPATIBILITY_LEVEL = { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 } 参数 database_name 要修改的数据库的名称。 COMPATIBILITY_LEVEL { 160 | 150 | 140 | 130 | 120 | 110 | 100 | 90 | 80 } 要使数据库与之兼容的 SQL Server 版本。 可以配置以下兼容级别值(并非所有版本都支持所有以上列出的兼容级别): 展开表 Products 数据库引擎版本 默认兼容性级别标示 支持的兼容级别值 Azure SQL 数据库 16 160 160、150、140、130、120、110、100 Azure SQL 托管实例 16 150 160、150、140",
+      "summary": null,
+      "date": "2025-01-03",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 8,
+      "url": "https://q.cnblogs.com/q/151663",
+      "title": "SQL Server 2016 升级到 SQL Server 2022 后是否有必要修改 Compatibility Level_博问_博客园",
+      "snippet": "园子的数据库服务器已经从 SQL Server 2016 升级到 SQL Server 2022,详见 https://www.cnblogs.com/cmt/p/18692783 当前 Compatibility Level 是 (SQL Server 2016) 130,是否需要修改改为 (SQL Server 2022) 160",
+      "summary": null,
+      "date": "2025-01-29",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.blog.csdn.net/workflower/article/details/146484729",
+      "title": "SQL Server 2022常见问题解答",
+      "snippet": "文章标签: 需求分析 软件需求 软件工程 设计模式 sql 数据库 SQL Server 2022 作为微软最新的数据库版本,引入了诸多新功能(如智能查询处理、与 Azure 的深度集成等),但在使用中可能遇到以下常见问题及解决方案: 一、安装与升级问题 安装失败或兼容性错误 原因 :操作系统版本不兼容、硬件资源不足(如内存/磁盘空间)、权限问题。 处理 : 检查系统要求:确保操作系统为 Windows Server 2016+ 或 Linux 受支持版本,内存 ≥ 2 GB。 关闭防火墙/杀毒软件,以管理员权限运行安装程序。 查看安装日志(默认路径 C:\\Program Files\\Microsoft SQL Server\\ \\Setup Bootstrap\\Log )定位具体错误。 从旧版本升级失败 原因 :数据库兼容级别过低、已弃用功能(如旧版备份加密)。 处理 : 升级前使用 Microsoft Database Migration Assistant (DMA) 检测兼容性问题。 将旧数据库兼容级别逐步提升至 SQL Server 2022( ALTER DATABASE SET COMPATIBILITY_LEVEL = 160 )。 替换弃用功能(如改用 WITH ENCRYPTION 新语法)。 二、性能问题 查询性能下降 原因 :新版本优化器行为变化、统计信息未更",
+      "summary": null,
+      "date": "2025-03-25",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://zhiliao.h3c.com/Theme/details/237432",
+      "title": "【MVS】SQLSERVER 提升业务库兼容级别 - 知了社区",
+      "snippet": "-- 查看当前兼容级别 -- 110 = SQL Server 2012;160 = SQL Server 2022 SELECT name, compatibility_level FROM sys.databases WHERE name = N'QY'; -- 方式一:一步到位升到 2022 默认级别 ALTER DATABASE QY SET COMPATIBILITY_LEVEL = 160; GO -- 3 全局回退 ALTER DATABASE QY SET COMPATIBILITY_LEVEL = 110;",
+      "summary": null,
+      "date": "2026-10-12",
+      "site": "h3c.com"
+    },
+    {
+      "index": 7,
+      "url": "https://wenku.csdn.net/answer/7c0r6pbdap",
+      "title": "sql server兼容性配置",
+      "snippet": "### 配置 SQL Server 兼容性设置 为了确保 SQL Server 的兼容性,可以调整数据库的 `compatibility_level` 参数。这允许新版本的 SQL Server 运行旧版应用程序而无需更改代码。 #### 查询当前兼容级别 通过执行以下 T-SQL 命令来获取特定数据库的现有兼容等级: ```sql SELECT compatibility_level FROM sys.databases WHERE name = '目标数据库名称'; ``` 此命令返回的结果表示该数据库所支持的功能集以及语法特性[^1]。 #### 设置新的兼容级别 如果需要改变某个数据库的兼容模式,则可以通过下面这条语句完成操作: ```sql ALTER DATABASE 目标数据库名称 SET COMPATIBILITY_LEVEL = 所需版本号; ``` 这里需要注意的是,指定的新值应当位于服务器实例所能接受范围内;例如,在 SQL Server 2008 R2 中可能使用的有效选项有 90 (对应于 SQL Server 2005),100 (对于 SQL Server 2008 或者更高)。 当升级到更新版本之后,建议逐步测试并最终迁移到最新的兼容水平以充分利用新增加特性和性能改进措施。 要使数据库向下兼容SqlServer 2005,需要考虑以下几点: 1. 使",
+      "summary": null,
+      "date": "2025-01-14",
+      "site": "csdn.net"
+    },
+    {
+      "index": 11,
+      "url": "https://www.php.cn/faq/3432233.html",
+      "title": "怎么在SQL Server 2022存储过程利用智能查询处理加速-SQL-PHP中文网",
+      "snippet": "SQL Server 2022智能查询处理需兼容级别≥160、最新统计信息及匹配查询结构,PARAMETER_SENSITIVE_PLAN_OPTIMIZATION和BATCH_MODE_ON_ROWSTORE不靠手动开关启用,须满足谓词条件、避免动态SQL、引入批模式触发点,并注意计划缓存干扰。 SQL Server 2022 的智能查询处理(Intelligent Query Processing, IQP)不是靠手动“开启开关”就能生效的,它依赖于数据库兼容级别、统计信息质量、查询结构是否匹配触发条件——直接在存储过程中加一行代码不会自动启用 PARAMETER_SENSITIVE_PLAN_OPTIMIZATION 或 BATCH_MODE_ON_ROWSTORE。 确认数据库兼容级别 ≥ 160 IQP 功能(包括参数敏感计划优化、行存批模式等)只在兼容级别 160(SQL Server 2022)及以上才可能激活。低于该级别,即使语句完全符合触发条件,引擎也会降级为传统优化路径。 检查当前级别:SELECT compatibility_level FROM sys.databases WHERE name = DB_NAME(); 升级命令:ALTER DATABASE [YourDB] SET COMPATIBILITY_LEVEL = 160; 注意:升级后需更新统",
+      "summary": null,
+      "date": "2026-11-17",
+      "site": "php.cn"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/sysinside/article/details/157061304",
+      "title": "Microsoft SQL Server 2025 RTM GDR & CU1 (2026 年 1 月安全更新 累计更新)-CSDN博客",
+      "snippet": "SQL Server 2025 RTM - 从本地到云端的 AI 就绪企业数据库 (2026 年 1 月安全更新 | 累计更新) SQL Server 2025 - AI ready enterprise database from ground to cloud 请访问原文链接:https://sysin.org/blog/sql-server-2025/ 查看最新版。原创作品,转载请保留出处。 作者主页:sysin.org SQL Server 2025 SQL Server 2025 产品概述 ✅ 内建 AI AI 现在已直接集成到 SQL Server 引擎中,使得跨企业数据进行更深入洞察和自然语言体验的高级语义搜索成为可能。模型管理已集成到 T-SQL 中,支持与 Microsoft Foundry、Azure OpenAI 服务、OpenAI、Ollama 等的无缝集成——可以在本地和云端安全部署。开发者可以轻松地在不同模型之间切换,无需更改代码,并且像向量嵌入、文本分块和 DiskANN 索引等核心 AI 构建块在原生支持下使用。与 LangChain 和 Semantic Kernel 等框架的集成加速了 AI 驱动的应用开发。 ✅ 为开发者量身定制 这是十年来最重要的 SQL 开发者版本,简化了开发过程并提高了生产力。原生 JSON 支持、REST API、正则表",
+      "summary": null,
+      "date": "2026-01-20",
+      "site": "csdn.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 2,
+      "url": "https://learn.microsoft.com/zh-cn/sql/database-engine/install-windows/compatibility-certification?view=sql-server-ver16&viewFallbackFrom=sql-server-linux-ver16",
+      "title": "兼容性认证",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://q.cnblogs.com/q/151663/",
+      "title": "SQL Server 2016 升级到 SQL Server 2022 后是否有必要修改 Compatibility Level_博问_博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "http://support.microsoft.com/kb/2681562/en-gb",
+      "title": "Windows 操作系统中 SQL Server 的版本要求 - SQL Server  Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://docs.microsoft.com/zh-cn/sql/sql-server/editions-and-components-of-sql-server-2017",
+      "title": "版本和支持的功能 - SQL Server 2017  Microsoft Learn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://cloud.tencent.com/document/product/238/67862",
+      "title": "云数据库 SQL Server 升级实例版本_腾讯云",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://xie.infoq.cn/article/1f0b0eb55d0daff7062e5e7e7",
+      "title": "Microsoft SQL Server 2016 with SP3 GDR (2025 年 7 月更新)_SQL Server_sysin_InfoQ写作社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.jb51.net/softs/990529.html",
+      "title": "sqlserver2025下载 Microsoft SQL Server 2025 Developer/Eval/Express/SSMS 官方免费许可版 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://xie.infoq.cn/article/dbbfc02a2f384017adafdbecb",
+      "title": "Microsoft SQL Server 2017 RTM GDR & CU31 (2025 年 7 月更新)_SQL Server_sysin_InfoQ写作社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "c6605f3615f73b6083035deccfdb2c19e87f253309e06a35fea78df01d1ab557",
+    "candidates": "d90d901e5fb3200476f8d8e45a06ff6aaeba1d33fed63518bee211efa8ec8a79",
+    "file": "451f840f52fe30c1ed9a78ac436e9ed8d0265cad9cdbef2b4fcc8277b7d9d0da"
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-6C50F25F",
+  "query_id": "b2/FAM-B2-RYZEN-9800X3D/q1",
+  "provider": "bocha",
+  "query": "AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications",
+  "clean_query": "AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:02:00Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.163.com/dy/article/JFK07ERB0511BLFD.html",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频mbamd处理器ghztdp_网易订阅",
+      "snippet": "该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。这款处理器的 TDP 设置为 120 W,与7800X3D 相同,高于非 X3D Ryzen 7 9700X 的105 W",
+      "summary": "该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。这款处理器的 TDP 设置为 120 W,与7800X3D 相同,高于非 X3D Ryzen 7 9700X 的105 W 修订规格 cTDP。堆叠的 3D V-cache 芯片为芯片上的 32 MB L3 高速缓存增加了 64 MB,在软件中显示为 96 MB 可连续寻址的 L3 高速缓存。 每个内核的二级缓存大小仍为 1 MB。",
+      "date_published": "2024-10-28T18:48:09+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 2,
+      "url": "https://nanoreview.net/en/cpu/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D: benchmarks and specs  NR",
+      "snippet": "Cores: 8 L3 cache: 96MB (shared) TDP: 120 W (max. boost up to 162 W) Transistor size: 4 nm Ryzen 7 9",
+      "summary": "Cores: 8 L3 cache: 96MB (shared) TDP: 120 W (max. boost up to 162 W) Transistor size: 4 nm Ryzen 7 9800X3D - desktop processor produced by Amd for socket AM5 that has 8 cores and 16 threads. The base clock frequency of the CPU is 4700 MHz, but due to Turbo Core technology, it can perform up to 5200 MHz. The size of the L3 cache is 96 MB. Please note that this chip has integrated graphics Radeon Graphics. Review Single-Core Performance Multi-Core Performance Power Efficiency Integrated Graphics NanoReview Final Score Test in Benchmarks Performance test of AMD Ryzen 7 9800X3D in benchmarks Cinebench Reputable cross-platform benchmark for high-performance processors Cinebench R23 (Single-Core) Cinebench R23 (Multi-Core) Cinebench 2024 (Single) Cinebench 2024 (Multi) Users’ Cinebench Results T",
+      "date_published": "2024-10-31T14:33:56+08:00",
+      "site_name": "nanoreview.net"
+    },
+    {
+      "index": 3,
+      "url": "https://detail.zol.com.cn/2114/2113342/param.shtml",
+      "title": "【AMD Ryzen 7 9800X3D参数】AMD Ryzen 7 9800X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "基本参数 产品型号 AMD Ryzen 7 9800X3D 纠错 适用类型 台式机 纠错 产品定位 日常办公 纠错 CPU系列 AMD Ryzen 7 9000系列 纠错 制作工艺 4纳米 纠错 核心",
+      "summary": "基本参数 产品型号 AMD Ryzen 7 9800X3D 纠错 适用类型 台式机 纠错 产品定位 日常办公 纠错 CPU系列 AMD Ryzen 7 9000系列 纠错 制作工艺 4纳米 纠错 核心代号 Granite Ridge AM5 纠错 CPU架构 Zen 5 纠错 PCI Express版本 PCIe 5.0 纠错 包装形式 盒装 纠错 发布日期 2024年7月11日 纠错 性能参数 CPU主频 4.7GHz 纠错 加速频率 5.2GHz 纠错 核心数量 8核心 纠错 线程数量 16线程 纠错 一级缓存 640KB 纠错 二级缓存 8MB 纠错 三级缓存 96MB 纠错 热设计功耗(TDP) 120W 纠错 内存参数 支持最大内存 192GB 纠错 内存类型 DDR5 5600MHz,DDR5 3600MHz 纠错 最大内存通道数 2 纠错 ECC内存支持 支持 纠错 显卡参数 集成显卡 AMD Radeon Graphics 纠错 显卡基本频率 2200MHz 纠错 设备 ID 100-100001084WOF 纠错 封装规格 插槽类型 Socket AM5 纠错 最高温度 95°C 纠错 最大CPU配置 1颗 纠错 技术参数 超线程技术 支持 纠错 指令集 AES,AMD-V,AVX,AVX2,AVX512,FMA3,MMX-plus,SHA,SSE,SSE2,SSE3,SSE4.1,SSE4.2,SSE4A,SSSE3,x86-64 纠错 64位处理器 是 纠错 其它技术 AMD EXPO 内存超频技术,AMD Ryzen Technologies技术 纠错 加入对比栏 复制表格 | 复制图文混排表格 * 仅供参考,请以当地实际销售产品信息为准;如发现资料有误,请投诉",
+      "date_published": "2024-07-11T21:23:08+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 4,
+      "url": "http://www.madshrimps.be/news/item/233951",
+      "title": "[M] AMD Ryzen 7 9800X3D Comes with 120W TDP, 5.20 GHz Boost, All Specs Leaked",
+      "snippet": "AMD Ryzen 7 9800X3D Comes with 120W TDP, 5.20 GHz Boost, All Specs Leaked @ Specifications of the up",
+      "summary": "AMD Ryzen 7 9800X3D Comes with 120W TDP, 5.20 GHz Boost, All Specs Leaked @ Specifications of the upcoming AMD Ryzen 7 9800X3D processor were leaked to the web by a Geizhals listing. The chip comes with a processor base frequency of 4.70 GHz, and a maximum boost frequency of 5.20 GHz. The base frequency of 4.70 GHz is a significant increase from the 4.20 GHz of the current 7800X3D, while the maximum boost frequency has moved up a couple of notches from the 5.05 GHz of the 7800X3D. The TDP of the processor is set at 120 W, same as the 7800X3D, and higher than the 105 W revised-spec cTDP of the non-X3D Ryzen 7 9700X. back No comments available.",
+      "date_published": "2024-10-29T12:40:29+08:00",
+      "site_name": "www.madshrimps.be"
+    },
+    {
+      "index": 5,
+      "url": "https://uk.pcmag.com/processors/155202/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D - Review 2024 - PCMag UK",
+      "snippet": "AMD Ryzen 7 9800X3D Specs Base Clock Frequency 4.7 Bundled Cooler None Core Count 8 Integrated Graph",
+      "summary": "AMD Ryzen 7 9800X3D Specs Base Clock Frequency 4.7 Bundled Cooler None Core Count 8 Integrated Graphics AMD Radeon Graphics Integrated Graphics Base Clock 2200 L3 Cache Amount 96 Lithography 4 Maximum Boost Clock 5.2 Socket Compatibility AMD AM5 Thermal Design Power (TDP) Rating 120 Thread Count 16 Unlocked Multiplier? [Editors' Note, Nov. 9, 2024: We raised the score on the 9800X3D to 3.5 stars after some subsequent 1080p and low-settings testing performed after its launch on Nov. 6. We updated the introduction, conclusion, and performance sections to reflect those findings, and added a section on esports performance.] AMD’s new \"Zen 5\" microarchitecture has proven to be a clear step up from the last generation's \"Zen 4.\" Performance didn’t increase substantially, but power consumption an",
+      "date_published": "2024-11-06T03:23:53+08:00",
+      "site_name": "PC Magazine UK"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7430770508793283087/",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频 - 今日头条",
+      "snippet": "一份 Geizhals 列表泄露了即将发布的 AMD Ryzen 7 9800X3D 处理器的规格。 该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。 4.70 GHz ",
+      "summary": "一份 Geizhals 列表泄露了即将发布的 AMD Ryzen 7 9800X3D 处理器的规格。 该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。 4.70 GHz 的基本频率比当前 7800X3D 的4.20 GHz 有了显著提升,而最大提升频率则比 7800X3D 的5.00 GHz 提升了几个档次。 这款处理器的 TDP 设置为 120 W,与7800X3D 相同,高于非 X3D Ryzen 7 9700X 的105 W 修订规格 cTDP。 堆叠的 3D V-cache 芯片为芯片上的 32 MB L3 高速缓存增加了 64 MB,在软件中显示为 96 MB 可连续寻址的 L3 高速缓存。 每个内核的二级缓存大小仍为 1 MB。 一代游戏性能提升的最大功臣将是频率的提升、新的\"Zen 5\"微架构和提供的任何 IPC 改进,以及 AMD 在\"Zen 5\"中引入的 L3 高速缓存性能改进。 最近的开盖实验证实,AMD 在设计 9800X3D 时,将堆叠的 3D V-cache 放在了 8 核CPU 复杂芯片组的芯片下方,而不是上方,这将显著改善散热和时钟速度。",
+      "date_published": "2024-10-28T18:25:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://s.zol.com.cn/shop_215660/42275810.html",
+      "title": "AMD Ryzen 7 9800X3D【报价_图片_参数_评测】_合肥DIY组装台式电脑-ZOL商城",
+      "snippet": "主营业务: 主板 显卡 内存 基本参数 产品型号 AMD Ryzen 7 9800X3D 适用类型 台式机 产品定位 日常办公 CPU系列 AMD Ryzen 7 9000系列 制作工艺 4纳米 核心",
+      "summary": "主营业务: 主板 显卡 内存 基本参数 产品型号 AMD Ryzen 7 9800X3D 适用类型 台式机 产品定位 日常办公 CPU系列 AMD Ryzen 7 9000系列 制作工艺 4纳米 核心代号 Granite Ridge AM5 CPU架构 Zen 5 PCI Express版本 PCIe 5.0 包装形式 盒装 发布日期 2024年7月11日 性能参数 CPU主频 4.7GHz 加速频率 5.2GHz 核心数量 8核心 线程数量 16线程 一级缓存 640KB 二级缓存 8MB 三级缓存 96MB 热设计功耗(TDP) 120W 内存参数 支持最大内存 192GB 内存类型 DDR5 5600MHz,DDR5 3600MHz 最大内存通道数 2 ECC内存支持 支持 显卡参数 集成显卡 AMD Radeon Graphics 显卡基本频率 2200MHz 设备 ID 100-100001084WOF 封装规格 插槽类型 Socket AM5 最高温度 95°C 最大CPU配置 1颗 技术参数 超线程技术 支持 指令集 AES,AMD-V,AVX,AVX2,AVX512,FMA3,MMX-plus,SHA,SSE,SSE2,SSE3,SSE4.1,SSE4.2,SSE4A,SSSE3,x86-64 64位处理器 是 其它技术 AMD EXPO 内存超频技术,AMD Ryzen Technologies技术",
+      "date_published": "2024-07-11T18:15:03+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 8,
+      "url": "https://www.pcmag.com/reviews/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D Review  PCMag",
+      "snippet": "Pros Superior gaming performance with low settings, 1080p resolution 96MB of L3 cache Eight CPU core",
+      "summary": "Pros Superior gaming performance with low settings, 1080p resolution 96MB of L3 cache Eight CPU cores Serviceable integrated graphics Cons Expensive relative to performance for buyers outside the esports niche High power consumption AMD Ryzen 7 9800X3D Specs Name Value Core Count 8 Thread Count 16 Base Clock Frequency 4.7 GHz Maximum Boost Clock 5.2 GHz Unlocked Multiplier? Socket Compatibility AMD AM5 Lithography 4 nm L3 Cache Amount 96 MB Thermal Design Power (TDP) Rating 120 watts Integrated Graphics AMD Radeon Graphics Integrated Graphics Base Clock 2200 MHz Bundled Cooler None [Editors' Note, Nov. 9, 2024: We raised the score on the 9800X3D to 3.5 stars after some subsequent 1080p and low-settings testing performed after its launch on Nov. 6. We updated the introduction, conclusion, a",
+      "date_published": "2024-11-06T20:32:08+08:00",
+      "site_name": "PCMag"
+    },
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/818597925_121798711",
+      "title": "AMD锐龙7 9800X3D即将发布:120W TDP与超高性能解析_处理器_游戏_产品",
+      "snippet": "锐龙7 9800X3D的基础频率达到了4.7GHz,较前代产品有显著提升。值得一提的是,在全核加速时,该处理器的频率甚至能够达到5.2GHz,这对于游戏玩家和高负载应用来说都是一个不小的诱惑。此外,该",
+      "summary": "锐龙7 9800X3D的基础频率达到了4.7GHz,较前代产品有显著提升。值得一提的是,在全核加速时,该处理器的频率甚至能够达到5.2GHz,这对于游戏玩家和高负载应用来说都是一个不小的诱惑。此外,该处理器的默认热设计功耗(TDP)为120W,但在实际使用中,特别是在游戏场景下,功耗表现异常出色,通常低于百瓦,显示出AMD在能效方面的进步。 内存性能方面,锐龙7 9800X3D同样非常优越。",
+      "date_published": "2024-10-21T11:57:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 10,
+      "url": "https://m.163.com/dy/article/JFK07ERB0511BLFD.html?spss=dy_author",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频",
+      "snippet": "一份 Geizhals 列表泄露了即将发布的 AMD Ryzen 7 9800X3D 处理器的规格。 该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。 4.70 GHz ",
+      "summary": "一份 Geizhals 列表泄露了即将发布的 AMD Ryzen 7 9800X3D 处理器的规格。 该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。 4.70 GHz 的基本频率比当前 7800X3D 的 4.20 GHz 有了显著提升,而最大提升频率则比 7800X3D 的 5.00 GHz 提升了几个档次。\n这款处理器的 TDP 设置为 120 W,与 7800X3D 相同,高于非 X3D Ryzen 7 9700X 的 105 W 修订规格 cTDP。\n堆叠的 3D V-cache 芯片为芯片上的 32 MB L3 高速缓存增加了 64 MB,在软件中显示为 96 MB 可连续寻址的 L3 高速缓存。 每个内核的二级缓存大小仍为 1 MB。 一代游戏性能提升的最大功臣将是频率的提升、新的\"Zen 5\"微架构和提供的任何 IPC 改进,以及 AMD 在\"Zen 5\"中引入的 L3 高速缓存性能改进。\n最近的开盖实验证实,AMD 在设计 9800X3D 时,将堆叠的 3D V-cache 放在了 8 核 CPU 复杂芯片组的芯片下方,而不是上方,这将显著改善散热和时钟速度。",
+      "date_published": "2024-10-29T02:48:09+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 11,
+      "url": "https://www.xincanshu.com/cpu/AMD_Ryzen_7_9800X3D/canshu.html",
+      "title": "R7 9800X3D参数/频率/功耗/温度/内存/PICE",
+      "snippet": "核心频率: 4.70 GHz 核心数量: 8核/16线 功耗TDP: 120W 主要参数 +补充参数 CPU主频 4.70 GHz 核心数量 8 核看跑分线程数量 16 线程 单核睿频 5.25 GH",
+      "summary": "核心频率: 4.70 GHz 核心数量: 8核/16线 功耗TDP: 120W 主要参数 +补充参数 CPU主频 4.70 GHz 核心数量 8 核看跑分线程数量 16 线程 单核睿频 5.25 GHz 单核评测 全核睿频 5.20 GHz 性能评测 核心架构 Granite Ridge (Zen 5)共8款制作工艺 4 nm 二级缓存 8.00 MB 三级缓存 96.00 MB TDP功耗 120W TDP PL1 120 W TDP PL2 162 W 内存参数 +补充参数 内存类型 DDR5-5600 支持最大内存 192 通道数 2 ECC 支持 显卡参数 +补充参数 核心显卡 AMD Radeon Graphics (Raphael) 显卡基本频率 0.40 GHz 显卡加速频率 2.20 GHz 参数补充 +补充参数 PCIe版本 5.0 PCIe通道数 24 超线程技术 支持 超频 支持 插槽类型 AM5 (LGA 1718)共30款指令集 SSE4a, SSE4.1, SSE4.2,FMA3, AVX2, AVX512 上市时间 Q4/2024 R7 9800X3D热门比较 展开全部 R7 9800X3D 系列CPU R7 9800X3D性能分析",
+      "date_published": "2025-02-07T14:10:28+08:00",
+      "site_name": "芯参数"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-21/doc-incthnhc1996008.shtml",
+      "title": "AMD锐龙7 9800X3D核心参数泄露!120W TDP、基础频率4.7GHz_新浪科技_新浪网",
+      "snippet": "快科技10月21日消息, AMD即将推出的锐龙7 9800X3D部分核心参数,在铭瑄的AM5主板处理器支持列表中遭到曝光 (铭瑄对该处理器命名Ryzen 9 9800X3D,但信息均指向Ryzen 7",
+      "summary": "快科技10月21日消息, AMD即将推出的锐龙7 9800X3D部分核心参数,在铭瑄的AM5主板处理器支持列表中遭到曝光 (铭瑄对该处理器命名Ryzen 9 9800X3D,但信息均指向Ryzen 7 9800X3D)。 这款基于Zen 5架构的8核处理器将具备高达96MB的缓存,包括32MB的片上L3缓存和64MB的三维堆叠L3缓存,与上一代锐龙7 7800X3D相同。 该处理器基础频率设定在4.7GHz,相比上一代锐龙7 7800X3D的4.2GHz高出0.5GHz,比65W TDP的锐龙7 9700X高出0.9GHz。 此前报道称锐龙7 9800X3D的全核加速频率可达5.2GHz,但根据Hoang Anh Phu的说法,5.2GHz 应该是芯片的最大频率,比7800X3D的最大5GHz高了200MHz。 此外,9800X3D的默认热设计功耗(TDP)为120W,但在游戏中的实际功耗要低得多,大多数时候甚至低于100W。 不仅如此,9800X3D的内存性能可能也会很惊艳,有人在ROG CROSSHAIR X870E主板上测试了锐龙7 9800X3D,最终内存频率超到了8800MHz,分频比例1:2,时序CL40,电压为1.54V。 预计锐龙7 9800X3D将于10月25日发布,零售时间定在11月第1周。 【本文结束】如需转载请务必注明出处:快科技",
+      "date_published": "2024-10-21T10:29:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cpu114.com/cpu/6344/AMD+Ryzen+7+9800X3D",
+      "title": "AMD Ryzen 7 9800X3D",
+      "snippet": "AMD Ryzen 7 9800X3D 8-Core Processor\n基准频率: 4.7 GHz\n跑分(越高越好)\n40212\n排名\n230\n睿频频率: 5.2 GHz\n核心/线程: 8核 16线",
+      "summary": "AMD Ryzen 7 9800X3D 8-Core Processor\n基准频率: 4.7 GHz\n跑分(越高越好)\n40212\n排名\n230\n睿频频率: 5.2 GHz\n核心/线程: 8核 16线程\nTDP功率: 120 W\nTDP_Up:\nTDP_Down:\nCPU分类: Desktop\n单线程跑分(越高越好)\n4445\n接口: AM5\n上市发布: Q4 2024 测试样本:230*",
+      "date_published": "2025-03-25T18:16:18+08:00",
+      "site_name": "www.cpu114.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck.net/AMD-Ryzen-7-9800X3D-clock-speed-uplift-3D-V-cache-amount-and-TDP-confirmed-by-new-leak.904816.0.html",
+      "title": "AMD Ryzen 7 9800X3D clock speed uplift, 3D V-cache amount and TDP confirmed by new leak - Notebookcheck News",
+      "snippet": "A\nCinebench\n2024\nrun\nfrom\nearlier\nsuggested\nthe\nAMD\nRyzen\n7\n9800X3D\nwould\nup\nits\nbase\nclock\nto\n4.7\nG",
+      "summary": "A\nCinebench\n2024\nrun\nfrom\nearlier\nsuggested\nthe\nAMD\nRyzen\n7\n9800X3D\nwould\nup\nits\nbase\nclock\nto\n4.7\nGHz\n(vs\n4.2\nGHz\non\nthe\nRyzen\n7\n7800X3D).\nIts\ngaming\nperformance,\non\nthe\nother\nhand,\nmight\nnot\nbe\nas\nimpressive,\nat\nleast\nin\nsome\ntitles.\nVideocardz\nspotted\na\nmotherboard\nmaker's\nsupport\ndocument\nwhich\nconfirmed\nthat\nfigure\nand\nshed\nlight\non\nsome\nmore\ndetails\nabout\nAMD's\nupcoming\nCPU.\nThe\nAMD\nRyzen\n7\n9800X3D,\nlike\nthe\ntwo\nRyzen\n7\nX3D\nmodels\nthat\ncame\nbefore\nit,\ncomes\nwith\n96\nMB\nof\nL3\ncache.\nAdditionally,\nit\nhas\na\n120\nWatt\nTDP.\nIts\nother\nspecs\nare\nunknown,\nbut\nit\nwill\nlikely\nkeep\nthe\nsame\n8-core\nlayout\nwith\n1\nCCD\ngetting\nfull\naccess\nto\nthe\nextra\nL3\ncache.\nEven\nthough\nAMD\nis\nyet\nto\nconfirm\nit,\nthe\nRyzen\n7\n9800X3D\nis\ngeared\nfor\nan\nOctober\n24\nlaunch\nwith\nsales\nto\ncommence\na\nweek\nor\ntwo\nafter.\nThe",
+      "date_published": "2024-10-20T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/AMD-Ryzen-7-9800X3D-full-spec-sheet-leaks-online.909733.0.html",
+      "title": "AMD Ryzen 7 9800X3D full spec sheet leaks online - Notebookcheck News",
+      "snippet": "Over\nthe\npast\nfew\nweeks,\na\nslew\nof\nleaks\nhelped\nus\npiece\ntogether\nvarious\nspecifications\nof\nAMD's\nup",
+      "summary": "Over\nthe\npast\nfew\nweeks,\na\nslew\nof\nleaks\nhelped\nus\npiece\ntogether\nvarious\nspecifications\nof\nAMD's\nupcoming\nRyzen\n7\n9800X3D.\nWhile\nits\nOctober\n25\nlaunch\nrumour\ndidn't\npan\nout\nas\nanticipated,\nthe\nsheer\nnumber\nof\nleaks\nsuggest\nit\nis\ncoming\nsoon.\nNow,\nVideocardz\nhas\nspotted\nthe\nentire\nCPU's\nspec\nsheet\non\nGeizhals.\nIt\nessentially\ntells\nus\nwhat\nwe\nalready\nknew.\nThe\nRyzen\n7\n9800X3D\ncomes\nwith\n1\nCCD\nwith\n8\nZen\n5\ncores,\n120\nWatts\nTDP,\n96\nMB\nof\nL3\ncache\n(64\nMB\non\n3D\nV-cache),\na\nbase\nclock\nof\n4.7\nGHz\nand\na\nboost\nclock\nof\n5.2\nGHz.\nIt\nsupports\nup\nto\n192\nGB\nof\nDDR5\nRAM\nat\nJEDEC\nspecs,\nalthough\nyou\ncan\neasily\npush\nit\nto\n8,000\nMT/s\nwith\nthe\nright\nkit/motherboard.\nAdditionally,\nthe\nchip\nwill\nbe\nthe\nfirst\nof\nits\nkind\nto\nsupport\nproper\noverclocking\nthanks\nto\nits\nreversed\nstructure\nwhere\nthe\nCache\ntile\nis\nab",
+      "date_published": "2024-10-28T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 16,
+      "url": "https://wap.zol.com.cn/1441/1440585/param.html",
+      "title": "【AMD Ryzen 7 7800X3D参数】AMD Ryzen 7 7800X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n7\n7000系列\n最高睿频5GHz\nCPU主频暂无数据\n三级缓存96MB\n插槽类型Socket\nAM5\n核心数量八核心\n线程数十六线程\n热设计功",
+      "summary": "核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n7\n7000系列\n最高睿频5GHz\nCPU主频暂无数据\n三级缓存96MB\n插槽类型Socket\nAM5\n核心数量八核心\n线程数十六线程\n热设计功耗(TDP)120W\n集成显卡AMD\nRadeon\nGraphics\n基本参数\n适用类型台式机\nCPU系列AMD\nRyzen\n7\n7000系列\n包装形式盒装\n性能参数CPU天梯图\n最高睿频5GHz\n核心数量八核心\n线程数量十六线程\n一级缓存512KB\n二级缓存8MB\n三级缓存96MB\n热设计功耗(TDP)120W\n显卡参数\n集成显卡AMD\nRadeon\nGraphics\n显卡基本频率400MHz\n显卡最大动态频率2200MHz\n封装规格\n插槽类型Socket\nAM5\n最高温度89°C*仅供参考,请以当地实际销售产品信息为准;如发现资料有误,请投诉",
+      "date_published": "2025-10-28T19:20:09+08:00",
+      "site_name": "中关村在线产品库"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.163.com/dy/article/JFK07ERB0511BLFD.html",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频mbamd处理器ghztdp_网易订阅",
+      "snippet": "该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。这款处理器的 TDP 设置为 120 W,与7800X3D 相同,高于非 X3D Ryzen 7 9700X 的105 W 修订规格 cTDP。堆叠的 3D V-cache 芯片为芯片上的 32 MB L3 高速缓存增加了 64 MB,在软件中显示为 96 MB 可连续寻址的 L3 高速缓存。 每个内核的二级缓存大小仍为 1 MB。",
+      "summary": null,
+      "date": "2024-10-28",
+      "site": "163.com"
+    },
+    {
+      "index": 2,
+      "url": "https://nanoreview.net/en/cpu/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D: benchmarks and specs NR",
+      "snippet": "Cores: 8 L3 cache: 96MB (shared) TDP: 120 W (max. boost up to 162 W) Transistor size: 4 nm Ryzen 7 9800X3D - desktop processor produced by Amd for socket AM5 that has 8 cores and 16 threads. The base clock frequency of the CPU is 4700 MHz, but due to Turbo Core technology, it can perform up to 5200 MHz. The size of the L3 cache is 96 MB. Please note that this chip has integrated graphics Radeon Graphics. Review Single-Core Performance Multi-Core Performance Power Efficiency Integrated Graphics NanoReview Final Score Test in Benchmarks Performance test of AMD Ryzen 7 9800X3D in benchmarks Cineb",
+      "summary": null,
+      "date": "2024-10-31",
+      "site": "nanoreview.net"
+    },
+    {
+      "index": 3,
+      "url": "https://detail.zol.com.cn/2114/2113342/param.shtml",
+      "title": "【AMD Ryzen 7 9800X3D参数】AMD Ryzen 7 9800X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "基本参数 产品型号 AMD Ryzen 7 9800X3D 纠错 适用类型 台式机 纠错 产品定位 日常办公 纠错 CPU系列 AMD Ryzen 7 9000系列 纠错 制作工艺 4纳米 纠错 核心代号 Granite Ridge AM5 纠错 CPU架构 Zen 5 纠错 PCI Express版本 PCIe 5.0 纠错 包装形式 盒装 纠错 发布日期 2024年7月11日 纠错 性能参数 CPU主频 4.7GHz 纠错 加速频率 5.2GHz 纠错 核心数量 8核心 纠错 线程数量 16线程 纠错 一级缓存 640KB 纠错 二级缓存 8MB 纠错 三级缓存 96MB 纠错 热设计功耗(TDP) 120W 纠错 内存参数 支持最大内存 192GB 纠错 内存类型 DDR5 5600MHz,DDR5 3600MHz 纠错 最大内存通道数 2 纠错 ECC内存支持 支持 纠错 显卡参数 集成显卡 AMD Radeon Graphics 纠错 显卡基本频率 2200MHz 纠错 设备 ID 100-100001084WOF 纠错 封装规格 插槽类型 Socket AM5 纠错 最高温度 95°C 纠错 最大CPU配置 1颗 纠错 技术参数 超线程技术 支持 纠错 指令集 AES,AMD-V,AVX,AVX2,AVX512,FMA3,MMX-plus,SHA,SSE,SSE2,SS",
+      "summary": null,
+      "date": "2024-07-11",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "http://www.madshrimps.be/news/item/233951",
+      "title": "[M] AMD Ryzen 7 9800X3D Comes with 120W TDP, 5.20 GHz Boost, All Specs Leaked",
+      "snippet": "AMD Ryzen 7 9800X3D Comes with 120W TDP, 5.20 GHz Boost, All Specs Leaked @ Specifications of the upcoming AMD Ryzen 7 9800X3D processor were leaked to the web by a Geizhals listing. The chip comes with a processor base frequency of 4.70 GHz, and a maximum boost frequency of 5.20 GHz. The base frequency of 4.70 GHz is a significant increase from the 4.20 GHz of the current 7800X3D, while the maximum boost frequency has moved up a couple of notches from the 5.05 GHz of the 7800X3D. The TDP of the processor is set at 120 W, same as the 7800X3D, and higher than the 105 W revised-spec cTDP of the ",
+      "summary": null,
+      "date": "2024-10-29",
+      "site": "madshrimps.be"
+    },
+    {
+      "index": 5,
+      "url": "https://uk.pcmag.com/processors/155202/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D - Review 2024 - PCMag UK",
+      "snippet": "AMD Ryzen 7 9800X3D Specs Base Clock Frequency 4.7 Bundled Cooler None Core Count 8 Integrated Graphics AMD Radeon Graphics Integrated Graphics Base Clock 2200 L3 Cache Amount 96 Lithography 4 Maximum Boost Clock 5.2 Socket Compatibility AMD AM5 Thermal Design Power (TDP) Rating 120 Thread Count 16 Unlocked Multiplier? [Editors' Note, Nov. 9, 2024: We raised the score on the 9800X3D to 3.5 stars after some subsequent 1080p and low-settings testing performed after its launch on Nov. 6. We updated the introduction, conclusion, and performance sections to reflect those findings, and added a secti",
+      "summary": null,
+      "date": "2024-11-06",
+      "site": "pcmag.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/article/7430770508793283087/",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频 - 今日头条",
+      "snippet": "一份 Geizhals 列表泄露了即将发布的 AMD Ryzen 7 9800X3D 处理器的规格。 该芯片的处理器基本频率为 4.70 GHz,最高提升频率为 5.20 GHz。 4.70 GHz 的基本频率比当前 7800X3D 的4.20 GHz 有了显著提升,而最大提升频率则比 7800X3D 的5.00 GHz 提升了几个档次。 这款处理器的 TDP 设置为 120 W,与7800X3D 相同,高于非 X3D Ryzen 7 9700X 的105 W 修订规格 cTDP。 堆叠的 3D V-cache 芯片为芯片上的 32 MB L3 高速缓存增加了 64 MB,在软件中显示为 96 MB 可连续寻址的 L3 高速缓存。 每个内核的二级缓存大小仍为 1 MB。 一代游戏性能提升的最大功臣将是频率的提升、新的\"Zen 5\"微架构和提供的任何 IPC 改进,以及 AMD 在\"Zen 5\"中引入的 L3 高速缓存性能改进。 最近的开盖实验证实,AMD 在设计 9800X3D 时,将堆叠的 3D V-cache 放在了 8 核CPU 复杂芯片组的芯片下方,而不是上方,这将显著改善散热和时钟速度。",
+      "summary": null,
+      "date": "2024-10-28",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 7,
+      "url": "https://s.zol.com.cn/shop_215660/42275810.html",
+      "title": "AMD Ryzen 7 9800X3D【报价_图片_参数_评测】_合肥DIY组装台式电脑-ZOL商城",
+      "snippet": "主营业务: 主板 显卡 内存 基本参数 产品型号 AMD Ryzen 7 9800X3D 适用类型 台式机 产品定位 日常办公 CPU系列 AMD Ryzen 7 9000系列 制作工艺 4纳米 核心代号 Granite Ridge AM5 CPU架构 Zen 5 PCI Express版本 PCIe 5.0 包装形式 盒装 发布日期 2024年7月11日 性能参数 CPU主频 4.7GHz 加速频率 5.2GHz 核心数量 8核心 线程数量 16线程 一级缓存 640KB 二级缓存 8MB 三级缓存 96MB 热设计功耗(TDP) 120W 内存参数 支持最大内存 192GB 内存类型 DDR5 5600MHz,DDR5 3600MHz 最大内存通道数 2 ECC内存支持 支持 显卡参数 集成显卡 AMD Radeon Graphics 显卡基本频率 2200MHz 设备 ID 100-100001084WOF 封装规格 插槽类型 Socket AM5 最高温度 95°C 最大CPU配置 1颗 技术参数 超线程技术 支持 指令集 AES,AMD-V,AVX,AVX2,AVX512,FMA3,MMX-plus,SHA,SSE,SSE2,SSE3,SSE4.1,SSE4.2,SSE4A,SSSE3,x86-64 64位处理器 是 其它技术 AMD EXPO 内存超频技术,AMD Ry",
+      "summary": null,
+      "date": "2024-07-11",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.pcmag.com/reviews/amd-ryzen-7-9800x3d",
+      "title": "AMD Ryzen 7 9800X3D Review PCMag",
+      "snippet": "Pros Superior gaming performance with low settings, 1080p resolution 96MB of L3 cache Eight CPU cores Serviceable integrated graphics Cons Expensive relative to performance for buyers outside the esports niche High power consumption AMD Ryzen 7 9800X3D Specs Name Value Core Count 8 Thread Count 16 Base Clock Frequency 4.7 GHz Maximum Boost Clock 5.2 GHz Unlocked Multiplier? Socket Compatibility AMD AM5 Lithography 4 nm L3 Cache Amount 96 MB Thermal Design Power (TDP) Rating 120 watts Integrated Graphics AMD Radeon Graphics Integrated Graphics Base Clock 2200 MHz Bundled Cooler None [Editors' N",
+      "summary": null,
+      "date": "2024-11-06",
+      "site": "pcmag.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.sohu.com/a/818597925_121798711",
+      "title": "AMD锐龙7 9800X3D即将发布:120W TDP与超高性能解析_处理器_游戏_产品",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.163.com/dy/article/JFK07ERB0511BLFD.html?spss=dy_author",
+      "title": "AMD Ryzen 7 9800X3D所有规格均已泄露 120W TDP、5.20 GHz升频",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.xincanshu.com/cpu/AMD_Ryzen_7_9800X3D/canshu.html",
+      "title": "R7 9800X3D参数/频率/功耗/温度/内存/PICE",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-10-21/doc-incthnhc1996008.shtml",
+      "title": "AMD锐龙7 9800X3D核心参数泄露!120W TDP、基础频率4.7GHz_新浪科技_新浪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cpu114.com/cpu/6344/AMD+Ryzen+7+9800X3D",
+      "title": "AMD Ryzen 7 9800X3D",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.notebookcheck.net/AMD-Ryzen-7-9800X3D-clock-speed-uplift-3D-V-cache-amount-and-TDP-confirmed-by-new-leak.904816.0.html",
+      "title": "AMD Ryzen 7 9800X3D clock speed uplift, 3D V-cache amount and TDP confirmed by new leak - Notebookcheck News",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.notebookcheck.net/AMD-Ryzen-7-9800X3D-full-spec-sheet-leaks-online.909733.0.html",
+      "title": "AMD Ryzen 7 9800X3D full spec sheet leaks online - Notebookcheck News",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://wap.zol.com.cn/1441/1440585/param.html",
+      "title": "【AMD Ryzen 7 7800X3D参数】AMD Ryzen 7 7800X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "5a2c54208fafbd5a4b81b47f2c1a76e4967a37fb10b285d70535318bd0f02e2c",
+    "candidates": "2621407532cce674d828c2ad4cd5c776eee583387b4af9d6c80a3f37d9175b0f",
+    "file": "ab38291c89ebe0862357407452c0b45dc8419054e55fcc0b798b40d9c127eadd"
+  }
+}

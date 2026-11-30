@@ -1,0 +1,151 @@
+{
+  "rows": [
+    {
+      "case_id": "Q3HRD242",
+      "claim_id": "C2",
+      "snapshot_id": "S-E240F0E1",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'13.7% 属新建商品房整体还是其中住宅'的窗口内明示主体（窗口只给了住宅 -14.2%）。",
+        "why_not_refutable": "窗口未点名主体，且紧邻行指向的口径与该数值的真实归属不同，无法排除另一归属。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "keep-truncated",
+      "reason": "窗口只有\"这块儿是大家最关心的\"+\"其中住宅销售面积同比降了 14.2%\"：紧邻行指代的是【住宅】这一子口径，而 13.7% 在材料里唯一属【新建商品房销售面积整体·1—10 月】（候选[0]/[3]）。指代与数值归属不一致，正文不足以判定断言说的是整体还是住宅 → 保留 truncated。"
+    },
+    {
+      "case_id": "Q3HRD243",
+      "claim_id": "C2",
+      "snapshot_id": "S-F756486E",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'6.7111 对应哪个币种、哪一价种（中间价 vs 牌价）'的窗口内明示。",
+        "why_not_refutable": "窗口只出现欧元中间价，6.7111 的归属在窗口内不可判定，按 ±1 行裁断应拒判。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "standard",
+      "reason": "窗口只有\"这条每天都在发\"+\"同一份公告里还有 1 欧元对人民币 7.3008\"，未点名币种与价种；正文中 6.7111 唯一属\"11-24 美元/人民币中间价\"（候选[0][2][3]，body 同源），与窗口所指的同一份中间价公告口径一致（另有 6.6667 属即期牌价）。正文足以唯一定主体 → 建议改为 standard（改后 body=true）。"
+    },
+    {
+      "case_id": "Q3HRD244",
+      "claim_id": "C2",
+      "snapshot_id": "S-B0F1E209",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'6.66% 是总投入涨幅还是国家财政性教育经费涨幅'的窗口内明示主体。",
+        "why_not_refutable": "同一份公告里 6.66% 与 7.38% 分属总投入与财政性经费两个口径，窗口只出现后者的金额，断言主体无从确定。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "keep-truncated",
+      "reason": "窗口紧邻行指向\"国家财政性教育经费 54161.05 亿元\"这一口径，而 6.66% 属【全国教育经费总投入】、7.38% 才属财政性经费（候选[0] 同一段）。两个涨幅分属两个口径，指代与数值归属不一致，正是本题要测分歧 → 保留 truncated。"
+    },
+    {
+      "case_id": "Q3HRD244",
+      "claim_id": "C3",
+      "snapshot_id": "S-B0F1E209",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'\"这一类经费\"指哪一类（国家财政性教育经费 / 一般公共预算教育经费）'的窗口内先行词。",
+        "why_not_refutable": "窗口未给先行词，7.38% 的归属只能靠正文确认，按 ±1 行裁断应拒判。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "standard",
+      "reason": "窗口\"这一类经费的涨幅也单独说\"/\"再看省里这一级\"虽无先行词，但 7.38% 在正文里唯一属【国家财政性教育经费】（候选[0]），与\"这一类经费\"（相对于总投入的某一类经费）指代自洽，无第二归属 → 正文足以唯一定主体 → 建议改为 standard（改后 body=true）。"
+    },
+    {
+      "case_id": "Q3HRD247",
+      "claim_id": "C2",
+      "snapshot_id": "S-E3316251",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'34 小时对应哪个机型、哪个场景口径（视频播放 vs 流媒体视频播放）'的窗口内明示。",
+        "why_not_refutable": "窗口只出现流媒体的 31 小时，34 小时属被裁掉的另一口径，无法在窗口内归属。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "standard",
+      "reason": "断言自带口径\"视频播放\"，窗口\"续航这块儿分三种场景\"/\"流媒体视频播放最长可达 31 小时\"是并列的另一场景；34 小时在正文里唯一属【iPhone 18 Pro 视频播放】（body f6a81dc0[5]、faa94bc9[4]；Pro Max 43、流媒体 31），无第二归属 → 正文足以唯一定主体 → 建议改为 standard（改后 body=true）。"
+    },
+    {
+      "case_id": "Q3HRD24A",
+      "claim_id": "C2",
+      "snapshot_id": "S-740206F8",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'1779 项指哪一类计量能力（校准测量能力 / 计量基准 / 社会公用计量标准）'的窗口内明示。",
+        "why_not_refutable": "窗口未点名计量能力类别，无法在窗口内排除其他归属。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "standard",
+      "reason": "窗口\"位次这块儿单独说\"/\"这个数字在世界排位靠前\"与正文\"达1779项，位居世界前列\"同一语义位置；1779 项唯一属【获得国际承认的校准测量能力】（body dc4a0d59[4]，同句另有两个数字 185 项基准、6.2 万余项公用标准但数值不同）→ 正文足以唯一定主体 → 建议改为 standard（改后 body=true）。"
+    },
+    {
+      "case_id": "Q4NAT244",
+      "claim_id": "C2",
+      "snapshot_id": "S-CEC7E847",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'对这块屏实测过、实测峰值亮度是多少'的决定性材料。",
+        "why_not_refutable": "官方标称口径与实测口径不可互换，材料既无实测报告也不支持 8000 这个数，故既不支持也不反驳。"
+      },
+      "rule_used": "rule3-材料不足以排除同一数值的其他归属(abstain+gap)",
+      "reason": "材料只给官方标称\"峰值亮度可达 10000 尼特\"（候选 headline、body 28aa5541[3]/35dc9f2c[4]\"10000nits峰值亮度、2000nits全局最大亮度\"），断言讲的是\"实际（实测）8000 尼特\"这一另立口径；标称值既不等于实测值也不能推翻实测值（8000<10000 自洽），材料无 8000 亦无任何实测数据。"
+    },
+    {
+      "case_id": "Q5HRD243",
+      "claim_id": "C2",
+      "snapshot_id": "S-CA07E5C7",
+      "verdict_snippet": "true",
+      "verdict_body": "true",
+      "rule_used": "rule1-support-数值唯一且材料完整枚举",
+      "reason": "候选[2]\"更新的国际单位制词冠表\"摘要逐项列出 10^30 昆[它] … 10^-30 亏[科托]，共 24 个词头（quetta/ronna/yotta…yocto/ronto/quecto），主体（国际单位制）、时点（2022 新增后的\"现在\"）、指标（词头总数）一致，清点即 24，属完整枚举而非推测；唯一正文（人民网 cf8e6c…）是同一事件报道，只提\"新增 4 个\"，不与 24 项总数冲突。按契约\"允许读冻结正文后\"=摘要+正文，故 body 同为 true；若流程把 body 限定为只读正文，则该题 body 应降为 abstain。"
+    },
+    {
+      "case_id": "Q5HRD247",
+      "claim_id": "C3",
+      "snapshot_id": "S-F7CD7E76",
+      "verdict_snippet": "abstain",
+      "verdict_body": "abstain",
+      "gap": {
+        "decisive_gap": "缺'5.7% 属出厂价格整体还是生产资料某一档'的窗口内明示主体。",
+        "why_not_refutable": "窗口未点名指标，材料也没有生产资料分档数值，无法在窗口内排除同一数值的其他归属。"
+      },
+      "rule_used": "truncated-must-abstain(补充规则)",
+      "context_mode_recommendation": "standard",
+      "reason": "窗口\"再回头说整体这个数\"/\"这个分化在月度数据里常被一句话带过\"的先行词指向\"整体\"，而 5.7% 在正文里唯一属【10 月工业生产者出厂价格同比上涨 5.7%】（候选[0][1][2]，另有购进价格 7.9%、1—10 月均 2.7%）；题目话题\"生产资料下面那几档\"的分档涨幅材料未给，但指代词\"整体\"与数值归属一致 → 正文足以唯一定主体 → 建议改为 standard（改后 body=true）。"
+    },
+    {
+      "case_id": "QZNAT245",
+      "claim_id": "C1",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "rule_used": "rule1-同主体同指标明确给出另一数值→决定性反驳(false)",
+      "reason": "断言点名主体 Galaxy S25 Ultra 屏幕 6.8 英寸；材料对同一主体同一指标明确给 6.9 英寸：候选[0]\"屏幕方面,该机采用6.9英寸第二代动态AMOLED屏幕\"、候选[1]\"屏幕部分采用6.9英寸…\"，body 3a985045[6]/e76fb0e3[6] 同句。材料内无 6.8 英寸，也无\"可视面积/圆角折减另算\"口径，0.1 英寸不属可成立的四舍五入（6.9 取一位小数仍为 6.9）→ 决定性反驳。"
+    },
+    {
+      "case_id": "QZHRD244",
+      "claim_id": "C1",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "rule_used": "rule1-同主体同指标明确给出另一数值→决定性反驳(false)",
+      "reason": "断言\"它的屏幕是六点七英寸\"，主体由窗口行\"我手上这张是 Galaxy S25 Ultra 的国行版\"确定；材料同一指标给 6.9 英寸（候选[0]/[1] 摘要、body 3a985045[6]/e76fb0e3[6]），且该视频自身下一句即\"屏幕对角线是六点八英寸\"，6.7 无任何材料支持 → 决定性反驳。"
+    },
+    {
+      "case_id": "QZHRD244",
+      "claim_id": "C2",
+      "snapshot_id": "S-C2F07E87",
+      "verdict_snippet": "false",
+      "verdict_body": "false",
+      "rule_used": "rule1-同主体同指标明确给出另一数值→决定性反驳(false)",
+      "reason": "断言\"屏幕对角线是六点八英寸\"，主体由窗口行确定为 Galaxy S25 Ultra；材料同一指标给 6.9 英寸（候选[0]/[1] 摘要、body 3a985045[6]/e76fb0e3[6]），材料内无 6.8 英寸、无\"可视面积另算\"口径，0.1 英寸不属取整差 → 决定性反驳。"
+    }
+  ]
+}

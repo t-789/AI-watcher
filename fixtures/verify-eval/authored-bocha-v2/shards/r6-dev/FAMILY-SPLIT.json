@@ -1,0 +1,98 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T04:51:15Z",
+  "policy": "2026-11-29a",
+  "status": "stage-b-written",
+  "shard": "r6-dev",
+  "note": "返工 R6：dev 侧补 body_fills_gap 配额。7 段新增 case 全部挂在既有家族上（不新增家族），每段 2 条 extract 断言，决定性数字只出现在冻结正文段落、在所有候选 title/snippet/summary 里 0 次出现；每段 1 条 false（auto_open_target=true）+1 条 true。",
+  "families": [
+    {
+      "family_id": "FAM-B4-EMPLOYMENT",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDA242X",
+        "RSDB242X"
+      ],
+      "probe": {
+        "snapshot_id": "S-ADAF8222",
+        "expect": "29973万人",
+        "hit_index": 2,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-B5-METRIC-UNIT",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "RSDL242X"
+      ],
+      "probe": {
+        "snapshot_id": "S-E2D0963D",
+        "expect": "42076亿元",
+        "hit_index": 2,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-B2-BULLETIN25-BEDS",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDD242X"
+      ],
+      "probe": {
+        "snapshot_id": "S-6E995968",
+        "expect": "29973万人",
+        "hit_index": 6,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-B9-EDU-FUNDING",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "RSDE242X",
+        "RSDF242X"
+      ],
+      "probe": {
+        "snapshot_id": "S-B0F1E209",
+        "expect": "68899.24亿元",
+        "hit_index": 1,
+        "hit_tier": 1
+      },
+      "secondary_probe": {
+        "snapshot_id": "S-B0F1E209",
+        "expect": "40813.92亿元",
+        "hit_index": 2,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-B6-STAT-YEARBOOK",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDG242X"
+      ],
+      "probe": {
+        "snapshot_id": "S-C30C1FC5",
+        "expect": "41314元",
+        "hit_index": 1,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

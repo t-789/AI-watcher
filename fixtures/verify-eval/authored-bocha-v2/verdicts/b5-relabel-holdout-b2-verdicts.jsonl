@@ -1,0 +1,2 @@
+{"case_id":"Q5HRD243","claim_id":"C2","snapshot_id":"S-CA07E5C7","snippet":"abstain","body":"abstain","gap":{"decisive_gap":"没有任何来源直接给出「国际单位制词头总数」；#3 只列出词冠表（其表尾还被截断），总数需自行数表推算","why_not_refutable":"缺一条给出总数的来源表述，也缺 2022 年 11 月前词头基数（20个）的表述，因此既不能支持也不能反驳「24个」"},"annotator":"holdout-b2"}
+{"case_id":"Q5HRD247","claim_id":"C3","snapshot_id":"S-F7CD7E76","snippet":"abstain","body":"abstain","gap":{"decisive_gap":"context_mode=truncated，断言只剩「同比是百分之五点七」，主体（出厂价格总水平/购进价格/某一分项）丢失","why_not_refutable":"各来源都出现 5.7%，无法确定该数字在被裁掉的主体下是否成立"},"annotator":"holdout-b2"}

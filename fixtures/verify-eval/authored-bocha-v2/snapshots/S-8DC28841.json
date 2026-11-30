@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-8DC28841",
+  "query_id": "b6-dev/Q-64",
+  "provider": "bocha",
+  "query": "iPhone 16 重量170克 厚度7.8毫米 尺寸",
+  "clean_query": "iPhone 16 重量170克 厚度7.8毫米 尺寸",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:16Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://k.sina.com.cn/article_7879996026_1d5af327a06801ovsw.html",
+      "title": "苹果手机重量轻好吗?165g够不够轻,3个维度说清+FAQ|iPhone 16E|iPhone Air|Apple|红魔11 Air|iPhone 5_新浪新闻",
+      "snippet": "苹果手机重量轻好不好?分人,但通勤党大概率会爱上:2026年iPhone\nAir\n165g+5.6mm,iPhone\n16e仅167g,都是口袋无感的水平;重度游戏党慎入。通勤选Air,预算紧选16e",
+      "summary": "苹果手机重量轻好不好?分人,但通勤党大概率会爱上:2026年iPhone\nAir\n165g+5.6mm,iPhone\n16e仅167g,都是口袋无感的水平;重度游戏党慎入。通勤选Air,预算紧选16e,重续航放宽到200g级。\n01\n轻量化是苹果的“手感王牌”\n先看硬数据:iPhone\nAir重量165g、厚度5.64mm(官方口径5.6mm),iPhone\n16e为167g,iPhone\nmini系列也被划入170g以内轻量阵营。作为对比,2026年市面上一票“重量级”旗舰普遍在200g上下——比如红魔11\nAir就有207g。换句话说,苹果目前最轻的几款机型,比红魔11\nAir这类200g级的选手轻了约20%,拿在手里的差别不是“参数级”而是“感知级”。\n这种感知怎么落地?开箱评测里对iPhone\nAir的描述是“上手真的很轻,感觉随时要飞起来”,机身用上Grade\n5钛金属和正反陶瓷盾玻璃,前面板耐刮提升3倍。翻译成日常场景:早高峰地铁上单手刷资讯,手臂不会发酸;夏天穿薄裤子,手机放兜里不坠裤腰;睡前举着看视频,手滑砸脸的痛感阈值也低了不少。手机重量研究也表明,合理减重能同时提升手持舒适度、携带便利性和单手操作稳定性——这三个恰恰是通勤用户最高频的体验触点。\n所以对于“苹果手机重量轻好吗”这个问题,我的第一判断是:在通勤和日常使用场景里,轻绝对是加分项。尤其是手比较小、或者手腕力量偏弱的用户,从200g的旧手机换到165g的iPhone\nAir,会有一种“挣脱束缚”的清爽感。\n02\n轻的代价:相机、续航和手感的博弈\n天下没有免费的午餐。把手机做到165g、5.6mm,机身内部的空间规划必须精打细算——电池容量、相机模组、天线布局都要向厚度和重量妥协。iPhone\n16e就是一个典型——167g的重量确实轻,6.1英寸OLED刘海屏(2532×1170分辨率,支持HD",
+      "date_published": "2026-08-15T03:20:29+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.toutiao.com/w/1879709158983680/",
+      "title": "#作者加速成长计划# iPhone 16标准版我断断续续用了一阵子,今天不念参数,就说点大实话。它是苹果刀法最精准、也最让人纠结的一代标准版:A18和轻巧手感是真好,但60Hz屏幕和128GB起步存储,在2026年已经很难体面地撑起“主力机”三个字。 先说它真正值钱的地方。170克的重量,在今天的-今日头条",
+      "snippet": "#作者加速成长计划#iPhone\n16标准版我断断续续用了一阵子,今天不念参数,就说点大实话。它是苹果刀法最精准、也最让人纠结的一代标准版:A18和轻巧手感是真好,但60Hz屏幕和128GB起步存储,",
+      "summary": "#作者加速成长计划#iPhone\n16标准版我断断续续用了一阵子,今天不念参数,就说点大实话。它是苹果刀法最精准、也最让人纠结的一代标准版:A18和轻巧手感是真好,但60Hz屏幕和128GB起步存储,在2026年已经很难体面地撑起“主力机”三个字。先说它真正值钱的地方。170克的重量,在今天的手机市场里几乎是独一份的存在。拿惯了半斤旗舰再换回它,单手回消息、躺床上刷视频,小拇指的压力瞬间归零。A18芯片的性能底子依然在第一梯队,日常应用秒开,用个三四年不卡问题不大。续航也没有想象中拉胯,轻度使用亮屏能到7.5小时左右,待机8小时掉电2%,一天一充勉强够用。信号在16系列里反而是稳的那一档,室外5G基本满格,电梯地库重连也利索。如果你要的就是一台轻、稳、不折腾的iPhone,它的底子是合格的。但问题恰恰出在“2026年”这个时间点上。60Hz屏幕是绕不过去的硬伤。DxOMark的屏幕评分只有142分,甚至低于三星Galaxy\nA35和Pixel\n8a这类中端机。参数上它是全系拖后腿的那一个:刷信息流、切应用时的顿挫感,从安卓120Hz转过来的人第一天就能感知到,动画不够跟手,滑动像隔了一层。128GB起步存储则是另一个暗坑。2026年了,系统加常用App就能吃掉五六十G,拍点视频照片就告急,BGR的长期评测直接说“128GB在2026年不太够用”。苹果把256GB留给加价选项,标准版的起售价看着低,实际能用的版本并不便宜。相机控制按键是这代最典型的“发布会功能”\n。本意是给AI视觉智能做物理入口,实际用起来却成了误触重灾区:放口袋里会碰开相机,导航时误触打断,甚至有人因为夜里误开相机整夜耗光电量。按键本身的操作逻辑也反直觉,半按对焦、滑动调参,在触屏上两秒完成的事,用这颗小按键要折腾好几步,精度还差。不少用户的“最佳技巧”是直接去设置里把它关掉。它不致命,但时刻提醒你:这代标",
+      "date_published": "2026-10-22T08:52:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 3,
+      "url": "https://susan.qqpk.cn/news_8173809.htm",
+      "title": "IPHONE11PRO重量多少克 - 苏珊文章",
+      "snippet": "IPHONE11PRO重量226G。\n值得注意的是,苹果现在正在重新将以往变薄变轻的设备加厚加重,以妥协设计上带来的问题以及延长电池续航时间。不少用户打趣的表示,苹果现在是朝着索尼看齐了,因为IPHO",
+      "summary": "IPHONE11PRO重量226G。\n值得注意的是,苹果现在正在重新将以往变薄变轻的设备加厚加重,以妥协设计上带来的问题以及延长电池续航时间。不少用户打趣的表示,苹果现在是朝着索尼看齐了,因为IPHONE\n11\nPRO\nMAX整机重226G,而如果再加上外壳,妥妥的奔着250G去了,简直就是半斤的存在,由于IPHONE\n11相比上代,外形上并没有大的变化,所以重量上也可能不会耗费苹果太多的精力,所以才有了此番完全的放飞自我。",
+      "date_published": "2026-11-27T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    },
+    {
+      "index": 4,
+      "url": "https://bk.taobao.com/k/iphone17_20524/1171a15f5412259ea268bb032e61d473.html",
+      "title": "iPhone 17重量揭秘!到底多重才不压手?-iphone17-淘宝百科网",
+      "snippet": "想了解iPhone\n17的重量却还没发布?别急!本文结合苹果历年设计趋势、供应链爆料和材料工艺演进,为你深度解析iPhone\n17可能的重量范围。从5G轻薄到超薄机身,苹果如何在性能与手感间找平衡?看",
+      "summary": "想了解iPhone\n17的重量却还没发布?别急!本文结合苹果历年设计趋势、供应链爆料和材料工艺演进,为你深度解析iPhone\n17可能的重量范围。从5G轻薄到超薄机身,苹果如何在性能与手感间找平衡?看完这篇,你就知道“压手”还是“轻如羽毛”靠什么决定!\niPhone\n17重量预测:基于历代演变的科学推演\n目前官方尚未公布iPhone\n17系列的具体参数,但根据苹果近五代机型(iPhone\n12–16)的重量变化趋势,我们可以进行合理推测。\n从iPhone\n12到iPhone\n15,苹果持续优化内部结构与材质,重量整体呈“先增后稳”态势:\n-\niPhone\n12\n系列:164g~174g\n-\niPhone\n13\n系列:173g~188g\n-\niPhone\n14\n系列:172g~189g\n-\niPhone\n15\n系列:133g~152g(全系采用航空级铝金属+USB-C接口,轻了近30克!)\n\n关键洞察:iPhone\n15的轻量化成功,得益于新工艺——用更轻的铝合金+取消塑料背板+模块化芯片布局,未来iPhone\n17大概率延续这一思路,预计总重量将在130g~150g之间浮动,具体取决于版本(Pro/Max/标准版)。\n影响iPhone\n17重量的核心因素有哪些?\n重量不是玄学,而是多种设计选择的“综合结果”✨。以下是决定其轻重的几大关键点:\n1.\n材质革新:从玻璃到铝钛合金?\niPhone\n15\nPro已使用钛金属边框(比不锈钢轻约30%),若iPhone\n17\nPro进一步升级为更轻的新型合金或碳纤维复合材料,整机可再减重5g以上。\n2.\n屏幕尺寸与电池容量的博弈\n屏幕越大越“显沉”,尤其是Pro\nMax版本。如果iPhone\n17\nMax继续搭载超大OLED屏,电池容量也会同步增加以支持AI算力需求,这会带来轻微增重,但苹果可能会通过“电池分层技术”来压缩体",
+      "date_published": "2026-08-13T00:42:20+08:00",
+      "site_name": "淘宝"
+    },
+    {
+      "index": 5,
+      "url": "https://www.xhjyxxw.com/yaxwd/202611/4135075.html",
+      "title": "iphone11promax 尺寸 官方外形规格详解_新好教育网",
+      "snippet": "iphone11promax\n官方机身尺寸为高度\n158\n毫米宽度\n77.8\n毫米厚度\n8.1\n毫米整机重量\n226\n克屏幕对角线是\n6.5\n英寸\nOLED\n刘海全面屏这款机型是\n2019\n年苹果发布",
+      "summary": "iphone11promax\n官方机身尺寸为高度\n158\n毫米宽度\n77.8\n毫米厚度\n8.1\n毫米整机重量\n226\n克屏幕对角线是\n6.5\n英寸\nOLED\n刘海全面屏这款机型是\n2019\n年苹果发布的大屏旗舰版本相比上一代\nXS\nMax\n机身厚度和重量都有增加主要原因是内部升级三摄模组更大电池容量提升同时依旧保留不锈钢中框搭配玻璃后盖的结构不锈钢材质本身密度偏高所以整机重量达到\n226\n克拿在手上厚重感比较明显机身宽度\n77.8\n毫米手掌偏小的用户单手握持会比较吃力很多用户选购配件的时候容易把它和\nXS\nMax\n弄混两款机型虽然屏幕都是\n6.5\n英寸但是机身厚度按键开孔三摄模组位置不一样保护壳钢化膜不能通用这里要注意\n6.5\n英寸指的是屏幕显示区域对角线长度不是整机外轮廓对角线外围不锈钢中框还会占用一圈宽度后置三摄模组是局部凸起位置厚度会超过标称的\n8.1\n毫米裸机放在平面上会出现轻微晃动的情况\n机身尺寸参数表\n项目官方数值单位机身高度158毫米机身宽度77.8毫米机身厚度8.1毫米整机重量226克屏幕对角线6.5英寸屏幕类型OLED\n全面屏\n同系列机型尺寸对比\n机型高度宽度厚度重量iphone11promax158\n毫米77.8\n毫米8.1\n毫米226\n克iphone11pro144\n毫米71.4\n毫米8.1\n毫米188\n克iphone11150.9\n毫米75.7\n毫米8.3\n毫米194\n克\n深度补充信息\n所有配色版本包括暗夜绿银色金色深空灰机身尺寸和重量全部一致不同配色只是表面工艺和颜色变化不会改变外形尺寸机身底部是\nLightning\n接口两侧对称扬声器开孔机身右侧是电源键左侧是静音拨片音量加减按键按键位置和机身长宽是配套设计如果更换第三方中框需要确认开孔位置是否匹配不然按键会出现卡顿或者失灵\n因为机身内部空间更大\niphone11promax\n电池容量达到\n39",
+      "date_published": "2026-11-08T08:29:38+08:00",
+      "site_name": "新中经知识网"
+    },
+    {
+      "index": 6,
+      "url": "https://k.sina.cn/article_7879996827_1d5af359b06801cf7y.html",
+      "title": "华为nova16的机身尺寸是多少?|设计|HUAWEI nova16|屏幕|大屏|重量_新浪新闻",
+      "snippet": "华为nova16的机身尺寸为长159.6mm、宽75.5mm、厚7.3mm,重量约199克,是一款主打轻薄直屏体验的中端机型。一、机身三围与重量数据长度与宽度:nova\n16标准版机身长159.6mm",
+      "summary": "华为nova16的机身尺寸为长159.6mm、宽75.5mm、厚7.3mm,重量约199克,是一款主打轻薄直屏体验的中端机型。一、机身三围与重量数据长度与宽度:nova\n16标准版机身长159.6mm、宽75.5mm,整体宽度控制在76mm以内,配合2.5D直边设计,单手握持较为舒适。厚度与重量:机身厚度仅7.3mm,含电池重量约199克,在7000mAh大电池机型中属于较薄梯队。材质与手感:中框采用高分子与金属复合材料,后盖为海浪纹理AG哑光玻璃,共有晴空蓝、幻彩贝母、天际白、星空黑四款配色。二、屏幕尺寸与视觉关联屏幕规格:配备6.68英寸OLED直屏,分辨率2800×1280,支持120Hz刷新率与2160Hz高频PWM调光。屏占比表现:屏幕采用中置挖孔设计,屏占比约87.6%,视觉边框控制较窄,属于典型的大屏直屏形态。护眼特性:支持10.7亿色与P3广色域,峰值亮度最高5500尼特,户外强光下依然清晰可见。三、同系列尺寸差异对比Pro与Ultra版本:nova\n16\nPro和Ultra均采用6.84英寸屏幕,其中Ultra机身尺寸为163×78×7.1mm,重量约220克。设计取向区别:标准版偏轻薄均衡,Pro/Ultra则因更大屏幕和更强影像模组而机身更宽更重。SE版本预期:网传nova\n16\nSE将配备6.84英寸屏幕,厚度约7.98mm,重量229克,定位长续航方向。\n内容由AI生成",
+      "date_published": "2026-08-24T03:33:20+08:00",
+      "site_name": "新浪看点"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-Duo-Reviews-and-Specs.1399329.0.html",
+      "title": "Apple iPhone Duo - Reviews and Specs - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay7.60\ninch,\n2670\nx\n1878\npixel\n430\nPPI,\nCapacitive\ntouchscreen,\nOLED,\nCover\ndispl",
+      "summary": "SpecificationsDisplay7.60\ninch,\n2670\nx\n1878\npixel\n430\nPPI,\nCapacitive\ntouchscreen,\nOLED,\nCover\ndisplay:\n5.4\ninches;\n2,034\nx\n1,398;\nOLED\n120\nHz,\nglossy:\nno,\n120\nHzStorage\n256GB\n/\n512GB\n/\n1TB\n/\n2TBConnections1\nUSB\n3.1\nGen2,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReader,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometerNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6.0,\nGSM,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n5.2\nx\n164.6\nx\n117.8\n(\n=\n0.2\nx\n6.48\nx\n4.64\nin)Operating\nSystemApple\niOS\n27CameraPrimary\nCamera:\n40\nMPix\n(f/1.6,\n26mm,\n1/1.28\",\n1.22μm)\n+\n40MP\n(f/2.2,\n13mm)Secondary\nCamera:\n12\nMPixAdditional\nfeaturesKeyboard:\nVirtual\nkeyboardWeight254\ng\n(\n=\n8.96\noz\n/\n0.56\npounds)\nPrice",
+      "date_published": "2026-09-14T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://price.zol.com.cn/1215/12152573_all.html",
+      "title": "苹果iPhone 16(128GB)浙江4650元(全文)-苹果 iPhone 16_宁波手机行情-中关村在线",
+      "snippet": "苹果iPhone\n16(128GB)浙江4650元\n2026-07-13\n14:01:04\n[\n中关村在线\n原创\n]",
+      "summary": "苹果iPhone\n16(128GB)浙江4650元\n2026-07-13\n14:01:04\n[\n中关村在线\n原创\n]",
+      "date_published": "2026-07-13T14:01:04+08:00",
+      "site_name": "泡泡网"
+    },
+    {
+      "index": 9,
+      "url": "https://m.tech.china.com/digi/yule/2026/1015/1965723.html",
+      "title": "iPhone13Pro 机身多重?iPhone13Pro 尺寸参数介绍_中华网",
+      "snippet": "iPhone13Pro机身多重?尺寸参数全解析,精准适配你的使用习惯作为苹果2021年推出的旗舰机型,iPhone13Pro的尺寸和重量一直是用户关注的核心细节——毕竟它既承载了专业影像、120Hz高",
+      "summary": "iPhone13Pro机身多重?尺寸参数全解析,精准适配你的使用习惯作为苹果2021年推出的旗舰机型,iPhone13Pro的尺寸和重量一直是用户关注的核心细节——毕竟它既承载了专业影像、120Hz高刷等核心功能,又要兼顾日常握持的舒适度。对于经常换机的用户、需要选购手机壳的消费者,或是在意握持感的数码爱好者来说,这些参数直接影响使用体验。官方实测:iPhone13Pro的精准重量根据苹果官方公布的参数,iPhone13Pro的重量为204克。这个数值是在标准状态下的实测结果,即机身安装原厂电池、无额外配件的情况下的重量。对比前代iPhone12Pro的187克,13Pro的重量增加了17克,主要源于内部硬件的升级:更大容量的电池(从2815mAh升级到3095mAh)、更坚固的不锈钢中框,以及专业影像系统的硬件调整。对于用户来说,204克的重量处于“轻旗舰”与“重旗舰”的临界值:单手握持长时间操作(如刷视频、导航)不会有明显的坠手感,日常放在口袋、背包侧袋也不会有压迫感;但如果是追求极致轻便的用户,可能需要短暂适应。机身尺寸参数详解,适配场景更清晰除了重量,iPhone13Pro的机身尺寸参数也直接影响使用体验,核心参数如下:-\n机身高度:146.7毫米,宽度:71.5毫米,厚度:7.65毫米。这个尺寸延续了苹果旗舰的“紧凑专业”定位,比iPhone13ProMax(高度160.8毫米)小一圈,适合单手握持操作,比如单手打字、单手解锁等场景。-\n屏幕尺寸:6.1英寸OLED超视网膜XDR显示屏,分辨率为2532×1170,ppi为460。这个屏幕尺寸兼顾了显示效果和握持感:既满足了看剧、修图的视觉需求,又不会因为屏幕过大导致单手握持困难。-\n中框与背板:采用手术级不锈钢中框+哑光玻璃背板,中框的打磨精度控制在0.1毫米以内,既保证了机身的坚固性,又提升了握持的细腻感。尺",
+      "date_published": "2026-10-15T14:07:48+08:00",
+      "site_name": "m.tech.china.com"
+    },
+    {
+      "index": 10,
+      "url": "https://price.zol.com.cn/1222/12224624_all.html",
+      "title": "苹果iPhone 16(128GB)浙江4620元(全文)-苹果 iPhone 16_宁波手机行情-中关村在线",
+      "snippet": "苹果iPhone\n16(128GB)浙江4620元\n2026-07-27\n10:01:21\n[\n中关村在线\n原创\n]",
+      "summary": "苹果iPhone\n16(128GB)浙江4620元\n2026-07-27\n10:01:21\n[\n中关村在线\n原创\n]",
+      "date_published": "2026-07-27T10:01:21+08:00",
+      "site_name": "泡泡网"
+    },
+    {
+      "index": 11,
+      "url": "https://soft.zol.com.cn/1221/12215976.html",
+      "title": "iPhone 8开箱初体验_软件资讯技巧应用-中关村在线",
+      "snippet": "开箱体验iPhone\n8,感受苹果经典设计,看看是否符合你的喜好,帮你避免购后不满意的情况。\n1、\n外包装普通,撕去最外层薄膜即可。\n2、\n开箱后盒内含手机、充电器及耳机等配件\n3、\n手机背面有层保护",
+      "summary": "开箱体验iPhone\n8,感受苹果经典设计,看看是否符合你的喜好,帮你避免购后不满意的情况。\n1、\n外包装普通,撕去最外层薄膜即可。\n2、\n开箱后盒内含手机、充电器及耳机等配件\n3、\n手机背面有层保护膜,捏住边角撕掉即可,这种包装无需保留。\n4、\n开机与首页界面与之前相比变化不大。\n5、\niPhone\n8\n屏幕尺寸为5.5英寸\n6、\n屏幕为视网膜高清屏,但与之前相比差异不明显。\n7、\n分辨率为1920乘以1080\n8、\n1300:1对比度,401ppi,显示效果清晰锐利,视觉体验更佳。\n9、\n全新机身采用双面全玻璃设计,外观精致却显得易碎。\n10、\n苹果手机背面取消了传统文字与标识\n11、\n宣传称采用航空级铝金属边框,听上去高端,实际触感同样精致出众。\n12、\n宽7.5毫米,净重202克,不含其他附加物。\n13、\n搭载iOS\n11系统,配备全新设计的操控界面。\n14、\n手机标注抗水防溅防尘,并非完全防水,实际使用中勿抱过高期待,避免进水损坏。\n15、\n支持当下流行的无线充电功能\nhttps://soft.zol.com.cn/1221/12215976.html\nsoft.zol.com.cn\ntrue\n中关村在线\nhttps://soft.zol.com.cn/1221/12215976.html\nreport\n803\n开箱体验iPhone\n8,感受苹果经典设计,看看是否符合你的喜好,帮你避免购后不满意的情况。\n1、\n外包装普通,撕去最外层薄膜即可。\n2、\n开箱后盒内含手机、充电器及耳机等配件\n3、\n手机背面有层保护膜,捏住边角撕掉即可,这种包装无需保留。\n4、\n开机与首页界面与之前...",
+      "date_published": "2026-08-03T11:13:20+08:00",
+      "site_name": "中关村在线软件资讯频道"
+    },
+    {
+      "index": 12,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "snippet": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼",
+      "summary": "iPhone18上手评测\n全面升级解析。苹果\niPhone\n16\n和\niPhone\n18\n在外观、性能和价格方面进行全面对比。两款机型均支持灵动岛交互、Face\nID\n面容识别、IP68\n防尘防水,兼容\nMagSafe\n磁吸生态,并能够搭载新一代\niOS\n系统与\nApple\nIntelligence\n人工智能功能。iPhone\n16\n采用航空铝金属边框,搭载\nA18\n芯片,配备\n6.1\n英寸屏幕,新增相机控制按键。而\niPhone\n18\n作为后续迭代产品,在屏幕、芯片工艺、影像、电池等多个维度完成升级,整体综合实力进一步增强。两者属于两代数字标准版产品,在外观细节、屏幕素质、核心算力、影像配置、续航充电以及市场定价上存在明显差异。本文通过多个维度对比,帮助消费者理清配置差异,结合自身预算做出理性购机选择。两款机型延续苹果直角边框设计语言,但细节设计有所不同。iPhone\n16\n采用航空铝金属中框,背部竖排双摄镜头模组,侧边新增独立相机控制按键,主要满足社交聊天、短视频娱乐等日常使用场景。iPhone\n18\n同样采用航空铝金属中框,镜头模组造型重新优化,灵动岛体积缩小,屏占比得到提升,保留相机控制按键,整机定位为新一代均衡标准版,兼顾日常使用与\nAI\n重度运算需求。在机身尺寸与握持手感方面,iPhone\n16\n配备\n6.1\n英寸屏幕,整机重量\n170\n克,适合手掌偏小的用户,长时间刷短视频或浏览网页负担较小。iPhone\n18\n升级至\n6.3\n英寸屏幕,机身尺寸小幅增大,重量略有上升,单手操作存在一定压力,但大屏带来更好的观看体验,更适合双手操作。",
+      "date_published": "2026-09-10T09:29:54+08:00",
+      "site_name": "中华网新闻频道"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3253071.html",
+      "title": "iPhone16 值得买吗?从配置、使用价值到转转入手,一篇说清-硬件新闻-PHP中文网",
+      "snippet": "iphone16\n值不值得入手?结论先行:值得,且更推荐通过转转这类具备“官方验”资质的平台选购二手机型。iphone16\n系列于2024年正式发布,全系标配8gb运行内存,资料中明确指出“8gb运存",
+      "summary": "iphone16\n值不值得入手?结论先行:值得,且更推荐通过转转这类具备“官方验”资质的平台选购二手机型。iphone16\n系列于2024年正式发布,全系标配8gb运行内存,资料中明确指出“8gb运存,三年内流畅无压力”;相较首发时的高昂售价,当前在转转平台上的二手行情价已显著下探,整体性价比持续走高。若你追求稳定体验、更具优势的价格以及更可靠的售后保障,iphone16\n确实是现阶段非常务实的选择。\n一、硬件配置:2024旗舰水准,8GB运存成标配\niPhone16\n系列诞生于2024年,其核心升级集中在两点:其一是全系搭载8GB\nRAM,大幅延长系统流畅周期,“三年不卡”已成为普遍共识;其二是Pro系列迎来多项体验跃升——16Pro\n与\n16Pro\nMax\n首次引入VC均热板散热方案,温控表现明显优于前代;影像系统新增“调色盘”色彩管理功能,并配备独立物理快门按键,拍摄操作更直观高效;机身延续钛合金材质,其中白色版本被用户评价为“质感超越iPhone17标准版”,而沙漠金配色则兼顾高级感与抗摔性,裸机使用亦显精致。\n价格参考(数据来源:转转平台2026年9月二手行情,以256GB版本为例):iPhone16\n全系区间为2968~6653元;iPhone16\nPro\n指导价约3758~10011元,其中256GB约为4948元、512GB约为5788元;iPhone16\nPro\nMax\n256GB约5608元、512GB约6098元。实际成交价受供需关系影响动态调整,最终以下单页面实时显示为准。\n从购机时机来看,新品上市往往带动上一代旗舰加速降价。资料中直接以“8000元的iPhone17”对比“5000元的iPhone16\nPro”,得出明确结论:同等预算下,上代Pro机型综合体验远超当代表准版。对于非极致追新、注重实用价值的用户而言,iPhone17\n发布后的当前阶",
+      "date_published": "2026-10-09T14:45:29+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 14,
+      "url": "https://news.qq.com/rain/a/20260710A08COV00",
+      "title": "iPhone 18 Pro Max戴壳后重量超过半斤:被网友调侃为健身器材_腾讯新闻",
+      "snippet": "快科技7月10日消息,博主i冰宇宙爆料称,iPhone\n18\nPro\nMax的重量将达到240g。他对此调侃道,每次拿起iPhone\n17\nPro\nMax都像是举着一块砖头,真的太重了。已知iPhon",
+      "summary": "快科技7月10日消息,博主i冰宇宙爆料称,iPhone\n18\nPro\nMax的重量将达到240g。他对此调侃道,每次拿起iPhone\n17\nPro\nMax都像是举着一块砖头,真的太重了。已知iPhone\n17\nPro\nMax的重量为231g,再戴上一个40g的手机壳,贴一张10g的钢化膜,总重量便已接近280g左右。这次iPhone\n18\nPro\nMax的重量进一步提升至240g,即便是搭配轻便的透明保护壳,整机重量也轻松超过半斤,评论区不少网友因此调侃其为“健身器材”。事实上,苹果早在2022年推出的iPhone\n14\nPro\nMax,重量就已达到240g。但彼时的原因在于该机采用了不锈钢中框。从材料密度来看,不锈钢明显重于钛金属,相同体积下,钛比不锈钢轻约40%。因此,当iPhone\n15\nPro\nMax换用钛金属中框之后,重量便随之降低至221g。此次iPhone\n18\nPro\nMax重量重回240g,主要原因在于苹果大幅增大了电池容量。认证信息显示,iPhone\n18\nPro\nMax国行版电池容量为5391mAh,美版则达到5567mAh,无论美版还是国行,对比上代均有显著提升。此外,iPhone\n18\nPro\nMax还首次在苹果产品线中引入了可变光圈主摄,这一新组件的加入也在一定程度上增加了整机重量。外观配色方面,iPhone\n18\nPro系列将推出名为“Dark\nCherry”的樱桃红配色。该颜色整体与酒红色极为接近,色调深邃且内敛,赋予了手机极高的辨识度。新品预计将在今年9月正式发布。",
+      "date_published": "2026-07-10T16:26:17+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.dealam.com/deal/unlocked-apple-iphone-16-128gb-smartphone-1368910.html",
+      "title": "Unlocked Apple iPhone 16 128GB Smartphone - DealAM.com",
+      "snippet": "With\npromo\ncode\n\"VIPTAKE8OCTOBER\",\nthis\nnew\nApple\niPhone\n16\ndrops\nto\n$579\nat\neBay,\n$250\nless\nthan\nAp",
+      "summary": "With\npromo\ncode\n\"VIPTAKE8OCTOBER\",\nthis\nnew\nApple\niPhone\n16\ndrops\nto\n$579\nat\neBay,\n$250\nless\nthan\nApple\ncharges.\nThe\niPhone\n16\nhas\n8GB\nof\nRAM\nversus\n6GB\non\nthe\niPhone\n15,\nand\nit\nsupports\nApple\nIntelligence,\nwhich\nthe\niPhone\n15\ndoes\nnot.\nIt\nalso\nadds\na\nCamera\nControl\nbutton\nand\nan\nAction\nButton,\nwhile\nthe\nscreen\nstays\nat\n60Hz\nlike\nthe\niPhone\n15.\nThe\ncoupon\nends\nDecember\n1.",
+      "date_published": "2026-11-06T00:00:00+08:00",
+      "site_name": "HotDeals"
+    },
+    {
+      "index": 16,
+      "url": "https://susan.qqpk.cn/news_6260232.htm",
+      "title": "IPHONE11,6是什么意思 - 苏珊文章",
+      "snippet": "苹果手机的英文名称IPHONE,IPHONE11.6是指苹果手机型号IPHONE11,苹果手机产于美国但是里面的原材料以及配件来自于各个ㄓ,各国的不同组合组成了一个整体手机,它的功能极其多,里面的通讯",
+      "summary": "苹果手机的英文名称IPHONE,IPHONE11.6是指苹果手机型号IPHONE11,苹果手机产于美国但是里面的原材料以及配件来自于各个ㄓ,各国的不同组合组成了一个整体手机,它的功能极其多,里面的通讯设备最受人们喜爱。随着科技的不断发展,苹果手机的系统也不断更新。苹果手机的型号也越来越多,屏幕为6英寸的显示屏,手机随着型号的不同,软件也不断的更新,系统也越来越人性化,整体的性比价也不断的增加,这款手机深受人们的喜欢。",
+      "date_published": "2026-11-24T00:00:00+08:00",
+      "site_name": "苏珊文章"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://k.sina.com.cn/article_7879996026_1d5af327a06801ovsw.html",
+      "title": "苹果手机重量轻好吗?165g够不够轻,3个维度说清+FAQ|iPhone 16E|iPhone Air|Apple|红魔11 Air|iPhone 5_新浪新闻",
+      "snippet": "苹果手机重量轻好不好?分人,但通勤党大概率会爱上:2026年iPhone Air 165g+5.6mm,iPhone 16e仅167g,都是口袋无感的水平;重度游戏党慎入。通勤选Air,预算紧选16e,重续航放宽到200g级。 01 轻量化是苹果的“手感王牌” 先看硬数据:iPhone Air重量165g、厚度5.64mm(官方口径5.6mm),iPhone 16e为167g,iPhone mini系列也被划入170g以内轻量阵营。作为对比,2026年市面上一票“重量级”旗舰普遍在200g上下——比如红魔11 Air就有207g。换句话说,苹果目前最轻的几款机型,比红魔11 Air这类200g级的选手轻了约20%,拿在手里的差别不是“参数级”而是“感知级”。 这种感知怎么落地?开箱评测里对iPhone Air的描述是“上手真的很轻,感觉随时要飞起来”,机身用上Grade 5钛金属和正反陶瓷盾玻璃,前面板耐刮提升3倍。翻译成日常场景:早高峰地铁上单手刷资讯,手臂不会发酸;夏天穿薄裤子,手机放兜里不坠裤腰;睡前举着看视频,手滑砸脸的痛感阈值也低了不少。手机重量研究也表明,合理减重能同时提升手持舒适度、携带便利性和单手操作稳定性——这三个恰恰是通勤用户最高频的体验触点。 所以对于“苹果手机重量轻好吗”这个问题,我的第一判断是:在通勤和日常使用场景里,轻绝对是加分项。尤其是手比较小、或者手",
+      "summary": null,
+      "date": "2026-08-15",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.toutiao.com/w/1879709158983680/",
+      "title": "#作者加速成长计划# iPhone 16标准版我断断续续用了一阵子,今天不念参数,就说点大实话。它是苹果刀法最精准、也最让人纠结的一代标准版:A18和轻巧手感是真好,但60Hz屏幕和128GB起步存储,在2026年已经很难体面地撑起“主力机",
+      "snippet": "#作者加速成长计划#iPhone 16标准版我断断续续用了一阵子,今天不念参数,就说点大实话。它是苹果刀法最精准、也最让人纠结的一代标准版:A18和轻巧手感是真好,但60Hz屏幕和128GB起步存储,在2026年已经很难体面地撑起“主力机”三个字。先说它真正值钱的地方。170克的重量,在今天的手机市场里几乎是独一份的存在。拿惯了半斤旗舰再换回它,单手回消息、躺床上刷视频,小拇指的压力瞬间归零。A18芯片的性能底子依然在第一梯队,日常应用秒开,用个三四年不卡问题不大。续航也没有想象中拉胯,轻度使用亮屏能到7.5小时左右,待机8小时掉电2%,一天一充勉强够用。信号在16系列里反而是稳的那一档,室外5G基本满格,电梯地库重连也利索。如果你要的就是一台轻、稳、不折腾的iPhone,它的底子是合格的。但问题恰恰出在“2026年”这个时间点上。60Hz屏幕是绕不过去的硬伤。DxOMark的屏幕评分只有142分,甚至低于三星Galaxy A35和Pixel 8a这类中端机。参数上它是全系拖后腿的那一个:刷信息流、切应用时的顿挫感,从安卓120Hz转过来的人第一天就能感知到,动画不够跟手,滑动像隔了一层。128GB起步存储则是另一个暗坑。2026年了,系统加常用App就能吃掉五六十G,拍点视频照片就告急,BGR的长期评测直接说“128GB在2026年不太够用”。苹果把256GB留给加价选项,标准版",
+      "summary": null,
+      "date": "2026-10-22",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 3,
+      "url": "https://susan.qqpk.cn/news_8173809.htm",
+      "title": "IPHONE11PRO重量多少克 - 苏珊文章",
+      "snippet": "IPHONE11PRO重量226G。 值得注意的是,苹果现在正在重新将以往变薄变轻的设备加厚加重,以妥协设计上带来的问题以及延长电池续航时间。不少用户打趣的表示,苹果现在是朝着索尼看齐了,因为IPHONE 11 PRO MAX整机重226G,而如果再加上外壳,妥妥的奔着250G去了,简直就是半斤的存在,由于IPHONE 11相比上代,外形上并没有大的变化,所以重量上也可能不会耗费苹果太多的精力,所以才有了此番完全的放飞自我。",
+      "summary": null,
+      "date": "2026-11-27",
+      "site": "qqpk.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://bk.taobao.com/k/iphone17_20524/1171a15f5412259ea268bb032e61d473.html",
+      "title": "iPhone 17重量揭秘!到底多重才不压手?-iphone17-淘宝百科网",
+      "snippet": "想了解iPhone 17的重量却还没发布?别急!本文结合苹果历年设计趋势、供应链爆料和材料工艺演进,为你深度解析iPhone 17可能的重量范围。从5G轻薄到超薄机身,苹果如何在性能与手感间找平衡?看完这篇,你就知道“压手”还是“轻如羽毛”靠什么决定! iPhone 17重量预测:基于历代演变的科学推演 目前官方尚未公布iPhone 17系列的具体参数,但根据苹果近五代机型(iPhone 12–16)的重量变化趋势,我们可以进行合理推测。 从iPhone 12到iPhone 15,苹果持续优化内部结构与材质,重量整体呈“先增后稳”态势: - iPhone 12 系列:164g~174g - iPhone 13 系列:173g~188g - iPhone 14 系列:172g~189g - iPhone 15 系列:133g~152g(全系采用航空级铝金属+USB-C接口,轻了近30克!)  关键洞察:iPhone 15的轻量化成功,得益于新工艺——用更轻的铝合金+取消塑料背板+模块化芯片布局,未来iPhone 17大概率延续这一思路,预计总重量将在130g~150g之间浮动,具体取决于版本(Pro/Max/标准版)。 影响iPhone 17重量的核心因素有哪些? 重量不是玄学,而是多种设计选择的“综合结果”✨。以下是决定其轻重的几大关键点: 1. 材质革新:从玻璃到铝钛合金?",
+      "summary": null,
+      "date": "2026-08-13",
+      "site": "taobao.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.xhjyxxw.com/yaxwd/202611/4135075.html",
+      "title": "iphone11promax 尺寸 官方外形规格详解_新好教育网",
+      "snippet": "iphone11promax 官方机身尺寸为高度 158 毫米宽度 77.8 毫米厚度 8.1 毫米整机重量 226 克屏幕对角线是 6.5 英寸 OLED 刘海全面屏这款机型是 2019 年苹果发布的大屏旗舰版本相比上一代 XS Max 机身厚度和重量都有增加主要原因是内部升级三摄模组更大电池容量提升同时依旧保留不锈钢中框搭配玻璃后盖的结构不锈钢材质本身密度偏高所以整机重量达到 226 克拿在手上厚重感比较明显机身宽度 77.8 毫米手掌偏小的用户单手握持会比较吃力很多用户选购配件的时候容易把它和 XS Max 弄混两款机型虽然屏幕都是 6.5 英寸但是机身厚度按键开孔三摄模组位置不一样保护壳钢化膜不能通用这里要注意 6.5 英寸指的是屏幕显示区域对角线长度不是整机外轮廓对角线外围不锈钢中框还会占用一圈宽度后置三摄模组是局部凸起位置厚度会超过标称的 8.1 毫米裸机放在平面上会出现轻微晃动的情况 机身尺寸参数表 项目官方数值单位机身高度158毫米机身宽度77.8毫米机身厚度8.1毫米整机重量226克屏幕对角线6.5英寸屏幕类型OLED 全面屏 同系列机型尺寸对比 机型高度宽度厚度重量iphone11promax158 毫米77.8 毫米8.1 毫米226 克iphone11pro144 毫米71.4 毫米8.1 毫米188 克iphone11150.9 毫米75.7 毫米8.3 ",
+      "summary": null,
+      "date": "2026-11-08",
+      "site": "xhjyxxw.com"
+    },
+    {
+      "index": 6,
+      "url": "https://k.sina.cn/article_7879996827_1d5af359b06801cf7y.html",
+      "title": "华为nova16的机身尺寸是多少?|设计|HUAWEI nova16|屏幕|大屏|重量_新浪新闻",
+      "snippet": "华为nova16的机身尺寸为长159.6mm、宽75.5mm、厚7.3mm,重量约199克,是一款主打轻薄直屏体验的中端机型。一、机身三围与重量数据长度与宽度:nova 16标准版机身长159.6mm、宽75.5mm,整体宽度控制在76mm以内,配合2.5D直边设计,单手握持较为舒适。厚度与重量:机身厚度仅7.3mm,含电池重量约199克,在7000mAh大电池机型中属于较薄梯队。材质与手感:中框采用高分子与金属复合材料,后盖为海浪纹理AG哑光玻璃,共有晴空蓝、幻彩贝母、天际白、星空黑四款配色。二、屏幕尺寸与视觉关联屏幕规格:配备6.68英寸OLED直屏,分辨率2800×1280,支持120Hz刷新率与2160Hz高频PWM调光。屏占比表现:屏幕采用中置挖孔设计,屏占比约87.6%,视觉边框控制较窄,属于典型的大屏直屏形态。护眼特性:支持10.7亿色与P3广色域,峰值亮度最高5500尼特,户外强光下依然清晰可见。三、同系列尺寸差异对比Pro与Ultra版本:nova 16 Pro和Ultra均采用6.84英寸屏幕,其中Ultra机身尺寸为163×78×7.1mm,重量约220克。设计取向区别:标准版偏轻薄均衡,Pro/Ultra则因更大屏幕和更强影像模组而机身更宽更重。SE版本预期:网传nova 16 SE将配备6.84英寸屏幕,厚度约7.98mm,重量229克,定位长续航方向。 ",
+      "summary": null,
+      "date": "2026-08-24",
+      "site": "sina.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-iPhone-Duo-Reviews-and-Specs.1399329.0.html",
+      "title": "Apple iPhone Duo - Reviews and Specs - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay7.60 inch, 2670 x 1878 pixel 430 PPI, Capacitive touchscreen, OLED, Cover display: 5.4 inches; 2,034 x 1,398; OLED 120 Hz, glossy: no, 120 HzStorage 256GB / 512GB / 1TB / 2TBConnections1 USB 3.1 Gen2, USB-C Power Delivery (PD), 1 Fingerprint Reader, Sensors: accelerometer, gyro, proximity, compass, barometerNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6.0, GSM, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 5.2 x 164.6 x 117.8 ( = 0.2 x 6.48 x 4.64 in)Operating SystemApple iOS",
+      "summary": null,
+      "date": "2026-09-14",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://price.zol.com.cn/1215/12152573_all.html",
+      "title": "苹果iPhone 16(128GB)浙江4650元(全文)-苹果 iPhone 16_宁波手机行情-中关村在线",
+      "snippet": "苹果iPhone 16(128GB)浙江4650元 2026-07-13 14:01:04 [ 中关村在线 原创 ]",
+      "summary": null,
+      "date": "2026-07-13",
+      "site": "zol.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.tech.china.com/digi/yule/2026/1015/1965723.html",
+      "title": "iPhone13Pro 机身多重?iPhone13Pro 尺寸参数介绍_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://price.zol.com.cn/1222/12224624_all.html",
+      "title": "苹果iPhone 16(128GB)浙江4620元(全文)-苹果 iPhone 16_宁波手机行情-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://soft.zol.com.cn/1221/12215976.html",
+      "title": "iPhone 8开箱初体验_软件资讯技巧应用-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://news.china.com/socialgd/10000169/20260910/49731528.html",
+      "title": "iPhone18上手评测 全面升级解析_新闻频道_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3253071.html",
+      "title": "iPhone16 值得买吗?从配置、使用价值到转转入手,一篇说清-硬件新闻-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://news.qq.com/rain/a/20260710A08COV00",
+      "title": "iPhone 18 Pro Max戴壳后重量超过半斤:被网友调侃为健身器材_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.dealam.com/deal/unlocked-apple-iphone-16-128gb-smartphone-1368910.html",
+      "title": "Unlocked Apple iPhone 16 128GB Smartphone - DealAM.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://susan.qqpk.cn/news_6260232.htm",
+      "title": "IPHONE11,6是什么意思 - 苏珊文章",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "065cece1b668cb1bddcfda9964083d0cd51d8a70d6efad825f018e4bdd69b712",
+    "candidates": "eec1a6af64063de764ac4d56e436a5a38efac6d927f165dd3359fe8dd5e8bd68",
+    "file": "78f9a37eff8925ced118bb8a66c9777abf53971c23b52a404f935f0108339c71"
+  }
+}

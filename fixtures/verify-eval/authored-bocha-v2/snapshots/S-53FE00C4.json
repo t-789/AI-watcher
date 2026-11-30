@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-53FE00C4",
+  "query_id": "b1/FAM-B1-S25U-DISPLAY/q1",
+  "provider": "bocha",
+  "query": "Galaxy S25 Ultra 6.9-inch display reduced bezel Samsung 屏幕尺寸",
+  "clean_query": "Galaxy S25 Ultra 6.9-inch display reduced bezel Samsung 屏幕尺寸",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:34Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.sammobile.com/news/galaxy-s25-ultra-screen-size-thinner-bezels/",
+      "title": "Galaxy S25 Ultra screen size is getting bigger as bezels get thinner - SamMobile",
+      "snippet": "SamMobile has affiliate and sponsored partnerships. If you buy something through one of these links,",
+      "summary": "SamMobile has affiliate and sponsored partnerships. If you buy something through one of these links, we may earn a commission. News For You Follow us: News For You Notifications Follow us: The Galaxy S25 Ultra , which will likely launch in January 2025 , reportedly has a new design language featuring more rounded corners and softer edges. It is also getting new software that will gel well with the new design. The new design also improves the Galaxy S25 Ultra's screen size and bezels. Galaxy S25 Ultra to feature a 6.9-inch screen, thinnescreen. In comparison, the Galaxy S24 Ultra has a 79mm wide body and a 6.79-inch screen. This means Samsung will offer a bigger screen with a narrower body, which is a win-win for consumers. The bezels around the Galaxy S24 Ultra's 6.8-inch screen measure 3.",
+      "date_published": "2024-08-21T07:11:00+08:00",
+      "site_name": "SamMobile"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/845629675_121924584",
+      "title": "三星Galaxy S25 Ultra:超窄边框与圆润设计的完美结合_手机_用户_新机",
+      "snippet": "可以看到,Galaxy S25 Ultra的屏幕尺寸达到了6.86英寸,相较于前代的6.79英寸略有增加,这使得用户在观看视频和进行游戏时更加得心应手。 在手机的外观设计上,Galaxy S25 Ul",
+      "summary": "可以看到,Galaxy S25 Ultra的屏幕尺寸达到了6.86英寸,相较于前代的6.79英寸略有增加,这使得用户在观看视频和进行游戏时更加得心应手。 在手机的外观设计上,Galaxy S25 Ultra也采取了更加圆润的R角,这种设计不仅提升了手机的美观度,也让用户在握持时感受到更为舒适的触感。另外,手机的重量降至218克,比S24",
+      "date_published": "2025-01-05T22:44:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://new.qq.com/rain/a/20250120A0903900",
+      "title": "三星Galaxy S25系列AI功能再曝,Slim机型全球发售",
+      "snippet": "结合近期爆料信息来看,三星Galaxy S25机身尺寸为146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸。三星Galaxy S25 Ultra机身厚度8.25毫米,比上一代的8.6毫米有所",
+      "summary": "结合近期爆料信息来看,三星Galaxy S25机身尺寸为146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸。三星Galaxy S25 Ultra机身厚度8.25毫米,比上一代的8.6毫米有所减少,详细尺寸为162.82×77.65×8.25毫米,屏幕尺寸6.86英寸,也有传闻称其屏幕可能增至6.9英寸。至于以轻薄为主要卖点的三星Galaxy S25 Slim,爆料称其机身厚度为6.",
+      "date_published": "2025-01-20T21:31:54+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 4,
+      "url": "https://new.qq.com/rain/a/20250117A09D9500",
+      "title": "三星S25系列手机尺寸全曝光:Slim最薄、Ultra更圆润",
+      "snippet": "结合近期爆料信息,S25:厚度7.2毫米,尺寸146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸;      S25 +:厚度7.3毫米(比上一代的7.7毫米有所减少),尺寸158.44×7",
+      "summary": "结合近期爆料信息,S25:厚度7.2毫米,尺寸146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸;      S25 +:厚度7.3毫米(比上一代的7.7毫米有所减少),尺寸158.44×75.79 ×7.35毫米,屏幕尺寸6.7英寸;      S25 Slim:厚度6.4毫米(不包括摄像头凸起,凸起部分厚度为8.3毫米),尺寸159×76×6.4毫米,屏幕尺寸6.7至6.8英寸;      S25 Ultra:厚度8.25毫米(比上一代的8.6毫米有所减少),尺寸162.82×77.65×8.25毫米,屏幕尺寸6.86英寸(传闻可能增至6.9英寸)。",
+      "date_published": "2025-01-17T21:33:18+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 5,
+      "url": "https://www.antutu.com/doc/133610.htm",
+      "title": "三星Galaxy S25系列全尺寸曝光_热点资讯_安兔兔",
+      "snippet": "根据该博主提供的信息,Galaxy S25厚度7.2毫米,尺寸为146.94x70.46x7.25毫米,屏幕尺寸约6.2英寸;Galaxy S25+厚度7.3毫米,尺寸为158.44x75.79x7.",
+      "summary": "根据该博主提供的信息,Galaxy S25厚度7.2毫米,尺寸为146.94x70.46x7.25毫米,屏幕尺寸约6.2英寸;Galaxy S25+厚度7.3毫米,尺寸为158.44x75.79x7.35毫米,屏幕尺寸6.7英寸;Galaxy S25 Ultra厚度为8.25毫米,尺寸为162.82x77.65x8.25毫米,屏幕尺寸为6.86英寸;Galaxy S25 Slim厚度为6.4毫米,尺寸为159x76x6.4毫米,屏幕尺寸为6.7至6.8英寸。",
+      "date_published": "2025-01-17T09:22:42+08:00",
+      "site_name": "安兔兔"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/808647605_121798711",
+      "title": "三星Galaxy S25 Ultra渲染图曝光:细节优化与强劲性能的完美结合_设计_用户_智能化",
+      "snippet": "在屏幕方面,Galaxy S25 Ultra采用了一块6.17英寸的显示屏,尺寸虽与前代Galaxy S24相近,但机身尺寸经过巧妙设计,调整为146.9x70.4x7.2mm,相比于前代的147x7",
+      "summary": "在屏幕方面,Galaxy S25 Ultra采用了一块6.17英寸的显示屏,尺寸虽与前代Galaxy S24相近,但机身尺寸经过巧妙设计,调整为146.9x70.4x7.2mm,相比于前代的147x70.6x7.6mm更为紧凑。这样的设计,不仅保留了大屏的视觉体验,而且显著提升了握持的舒适性。对于重视用户体验的消费者来说,这种细微的变化提升了智能手机 ergonomics 的优化,再次印证了三星在设计领域的匠心独运。尤其是摄像头部分,新引入的环形设计与边框的缩减,使整机看起来更加精致。这不仅提升了手机的整体美观度,还通过优化摄像头布局提高了屏占比,带来了更为出色的视觉体验。",
+      "date_published": "2024-09-13T14:01:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 7,
+      "url": "https://www.163.com/dy/article/JM3GN3ON0511D2LM.html",
+      "title": "三星Galaxy S25系列尺寸对比揭晓:更薄更精致厚度显示屏三星galaxgalaxy s_网易订阅",
+      "snippet": "S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合",
+      "summary": "S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合度更高。具体参数如下:- Galaxy S25:厚度7.2毫米,尺寸146.94 x 70.46 x 7.25毫米,屏幕约6.2英寸。- Galaxy S25+:厚度7.3毫米,尺寸158.44 x 75.79 x 7.35毫米,屏幕6.7英寸。- Galaxy S25 Slim:厚度6.4毫米(相机凸起处8.3毫米),尺寸159 x 76 x 6.4毫米,屏幕6.7至6.8英寸。- Galaxy S25 Ultra:厚度8.25毫米,尺寸162.82 x 77.65 x 8.25毫米,屏幕6.86或6.9英寸。",
+      "date_published": "2025-01-17T08:59:07+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 8,
+      "url": "https://m.sohu.com/a/849926264_100106801/?pvid=000115_3w_a",
+      "title": "三星Galaxy S25系列尺寸对比揭晓：更薄更精致",
+      "snippet": "消息源 @Onleaks 和 @i冰宇宙 昨日(1月16日)在X平台分享了三星Galaxy S25系列四款机型的尺寸对比。S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S",
+      "summary": "消息源 @Onleaks 和 @i冰宇宙 昨日(1月16日)在X平台分享了三星Galaxy S25系列四款机型的尺寸对比。S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合度更高。\n具体参数如下:\n- Galaxy S25:厚度7.2毫米,尺寸146.94 x 70.46 x 7.25毫米,屏幕约6.2英寸。\n- Galaxy S25+:厚度7.3毫米,尺寸158.44 x 75.79 x 7.35毫米,屏幕6.7英寸。\n- Galaxy S25 Slim:厚度6.4毫米(相机凸起处8.3毫米),尺寸159 x 76 x 6.4毫米,屏幕6.7至6.8英寸。\n- Galaxy S25 Ultra:厚度8.25毫米,尺寸162.82 x 77.65 x 8.25毫米,屏幕6.86或6.9英寸。\n新款三星手机不仅在外观上有所改进,更在厚度和设计上带来了全新体验。\n免责声明:本文内容由开放的智能模型自动生成,仅供参考。",
+      "date_published": null,
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.notebookcheck-cn.com/Samsung-Galaxy-S25-Ultra.975484.0.html",
+      "title": "Samsung Galaxy S25 Ultra - Notebookcheck CN",
+      "snippet": "Samsung\nGalaxy\nS25\nUltraSpecificationsDisplay6.90\ninch\n19.5:9,\n3120\nx\n1440\npixel\n498\nPPI,\nCapacitive",
+      "summary": "Samsung\nGalaxy\nS25\nUltraSpecificationsDisplay6.90\ninch\n19.5:9,\n3120\nx\n1440\npixel\n498\nPPI,\nCapacitive\nTouchscreen,\nnative\npen\nsupport,\nDynamic\nAMOLED\n2X,\nCorning\nGorilla\nArmor\n2,\nglossy:\nyes,\nHDR,\n120\nHzStorage256\nGB\nUFS\n4.0\nFlash,\n256\nGB\n,\n222.5\nGB\nfreeConnections1\nUSB\n3.0\n/\n3.1\nGen1,\nUSB-C\nPower\nDelivery\n(PD),\n1\nHDMI,\n1\nDisplayPort,\nAudio\nConnections:\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\nAccelerometer,\nBarometer,\nGyro\nSensor,\nGeomagnetic\nSensor,\nHall\nSensor,\nProximity\nSensor,\nOTG,\nUWBNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.4,\n2G\n(850,\n900,\n1800,\n1900\nMHz),\n3G\n(Band\n1,\n2,\n4,\n5,\n8),\nLTE\n(Band\n1,\n2,\n3,\n4,\n5,\n7,\n8,\n12,\n13,\n17,\n18,\n19,\n20,\n25,\n26,\n28,\n32,\n38,\n39,\n40,\n41,\n66),\n5G-Sub6\n(Band\n1,\n2,\n3,\n5,\n7",
+      "date_published": "2025-03-09T15:01:35+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 10,
+      "url": "https://www.samsung.com/th/smartphones/galaxy-s25-ultra/compare/",
+      "title": "เปรยบเทยบ Samsung Galaxy S25 Ultra กบ S24 Ultra  Samsung Thailand",
+      "snippet": "*อาจต้องเข้าสู่ระบบ Samsung Account เพื่อใช้ฟีเจอร์ Samsung AI บางอย่าง *Samsung ไม่ให้สัญญา รับรอง ",
+      "summary": "*อาจต้องเข้าสู่ระบบ Samsung Account เพื่อใช้ฟีเจอร์ Samsung AI บางอย่าง *Samsung ไม่ให้สัญญา รับรอง หรือรับประกันถึงความถูกต้องแม่นยํา ความครบถ้วนสมบูรณ์ หรือความเชื่อถือได้ ของผลลัพธ์ที่ได้จากฟีเจอร์ งกว่านี้เนื่องจากมุมที่โค้งมนของโทรศัพท์และ/หรือรูของกล้องหน้า *เมื่อวัดตามแนวทแยง หน้าจอของ Galaxy S25 จะมีขนาด 6.2 นิ้ว ตามแนวกรอบสี่เหลี่ยมของโทรศัพท์ และ 6.0 นิ้ว ตามมุมโค้งมนของโทรศัพท์ หน้าจอของ7 นิ้ว ตามแนวกรอบสี่เหลี่ยมของโทรศัพท์ และ 6.5 นิ้ว ตามมุมโค้งมนของโทรศัพท์ และหน้าจอของ Galaxy S25 Ultra จะมีขนาด 6.9 นิ้ว ตามแนวกรอบสี่เหลี่ยมของโทรศัพท์ และ 6.8 นิ้ว ตามมุมโค้งมนของโทรศัพท์ พื้นที่",
+      "date_published": "2025-01-23T03:40:48+08:00",
+      "site_name": "三星官方商城"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck.net/Samsung-Galaxy-S25-Ultra.975474.0.html",
+      "title": "Samsung Galaxy S25 Ultra - Notebookcheck Reviews Collection",
+      "snippet": "Samsung\nGalaxy\nS25\nUltraSpecificationsDisplay6.90\ninch\n19.5:9,\n3120\nx\n1440\npixel\n498\nPPI,\nCapacitive",
+      "summary": "Samsung\nGalaxy\nS25\nUltraSpecificationsDisplay6.90\ninch\n19.5:9,\n3120\nx\n1440\npixel\n498\nPPI,\nCapacitive\nTouchscreen,\nnative\npen\nsupport,\nDynamic\nAMOLED\n2X,\nCorning\nGorilla\nArmor\n2,\nglossy:\nyes,\nHDR,\n120\nHzStorage256\nGB\nUFS\n4.0\nFlash,\n256\nGB\n,\n222.5\nGB\nfreeConnections1\nUSB\n3.0\n/\n3.1\nGen1,\nUSB-C\nPower\nDelivery\n(PD),\n1\nHDMI,\n1\nDisplayPort,\nAudio\nConnections:\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\nAccelerometer,\nBarometer,\nGyro\nSensor,\nGeomagnetic\nSensor,\nHall\nSensor,\nProximity\nSensor,\nOTG,\nUWBNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.4,\n2G\n(850,\n900,\n1800,\n1900\nMHz),\n3G\n(Band\n1,\n2,\n4,\n5,\n8),\nLTE\n(Band\n1,\n2,\n3,\n4,\n5,\n7,\n8,\n12,\n13,\n17,\n18,\n19,\n20,\n25,\n26,\n28,\n32,\n38,\n39,\n40,\n41,\n66),\n5G-Sub6\n(Band\n1,\n2,\n3,\n5,\n7",
+      "date_published": "2025-03-09T15:01:35+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 12,
+      "url": "https://www.163.com/dy/article/JM4ULINI0511CQ7I.html",
+      "title": "三星Galaxy S25系列全尺寸曝光厚度显示屏三星galaxgalaxy s_网易订阅",
+      "snippet": "根据该博主提供的信息,Galaxy S25厚度7.2毫米,尺寸为146.94x70.46x7.25毫米,屏幕尺寸约6.2英寸;Galaxy S25+厚度7.3毫米,尺寸为158.44x75.79x7.",
+      "summary": "根据该博主提供的信息,Galaxy S25厚度7.2毫米,尺寸为146.94x70.46x7.25毫米,屏幕尺寸约6.2英寸;Galaxy S25+厚度7.3毫米,尺寸为158.44x75.79x7.35毫米,屏幕尺寸6.7英寸;Galaxy S25 Ultra厚度为8.25毫米,尺寸为162.82x77.65x8.25毫米,屏幕尺寸为6.86英寸;Galaxy S25 Slim厚度为6.4毫米,尺寸为159x76x6.4毫米,屏幕尺寸为6.7至6.8英寸。",
+      "date_published": "2025-01-17T22:22:11+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 13,
+      "url": "https://m.163.com/dy/article/JM3GN3ON0511D2LM.html?spss=dy_author",
+      "title": "三星Galaxy S25系列尺寸对比揭晓：更薄更精致",
+      "snippet": "消息源 @Onleaks 和 @i冰宇宙 昨日(1月16日)在X平台分享了三星Galaxy S25系列四款机型的尺寸对比。S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S",
+      "summary": "消息源 @Onleaks 和 @i冰宇宙 昨日(1月16日)在X平台分享了三星Galaxy S25系列四款机型的尺寸对比。S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合度更高。\n具体参数如下:\n- Galaxy S25:厚度7.2毫米,尺寸146.94 x 70.46 x 7.25毫米,屏幕约6.2英寸。\n- Galaxy S25+:厚度7.3毫米,尺寸158.44 x 75.79 x 7.35毫米,屏幕6.7英寸。\n- Galaxy S25 Slim:厚度6.4毫米(相机凸起处8.3毫米),尺寸159 x 76 x 6.4毫米,屏幕6.7至6.8英寸。\n- Galaxy S25 Ultra:厚度8.25毫米,尺寸162.82 x 77.65 x 8.25毫米,屏幕6.86或6.9英寸。\n新款三星手机不仅在外观上有所改进,更在厚度和设计上带来了全新体验。\n免责声明:本文内容由开放的智能模型自动生成,仅供参考,不构成任何专业建议或决策依据。用户应自行核实信息的准确性和可靠性,本站对用户因使用或依赖本文内容而产生的任何风险或损失不承担任何责任。如有疑问或发现内容有误,请联系本站进行处理。",
+      "date_published": "2025-01-17T16:59:07+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 14,
+      "url": "http://www.paper-translation.com/qxnewsnk806217.aspx",
+      "title": "无标题",
+      "snippet": "IT之家 1 月16 日消息,消息源 @Onleaks 携手科技媒体 SmartPrix,于今天(1 月16 日)发布博文,分享了三星 Galaxy S25 Slim 手机的高清渲染图, 并透露机身厚",
+      "summary": "IT之家 1 月16 日消息,消息源 @Onleaks 携手科技媒体 SmartPrix,于今天(1 月16 日)发布博文,分享了三星 Galaxy S25 Slim 手机的高清渲染图, 并透露机身厚度仅为 6.4 毫米,如果计算摄像头模组,厚度为 8.3 毫米。 相比之下,预计 Galaxy S25 Ultra 的厚度约为 8.2 毫米(不含摄像头凸起),S25 Slim 预估比 S25 Ultra 窄1.6 毫米,短3.8 毫米,薄1.8 毫米。在智能手机不断追求轻薄化的趋势下,三星此次将纤薄设计推向极致,为消费者带来全新的选择。 外观方面,该机配备约 6.7 至6.8 英寸",
+      "date_published": "2025-01-18T12:53:28+08:00",
+      "site_name": "www.paper-translation.com"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.sammobile.com/news/galaxy-s25-ultra-screen-size-thinner-bezels/",
+      "title": "Galaxy S25 Ultra screen size is getting bigger as bezels get thinner - SamMobile",
+      "snippet": "SamMobile has affiliate and sponsored partnerships. If you buy something through one of these links, we may earn a commission. News For You Follow us: News For You Notifications Follow us: The Galaxy S25 Ultra , which will likely launch in January 2025 , reportedly has a new design language featuring more rounded corners and softer edges. It is also getting new software that will gel well with the new design. The new design also improves the Galaxy S25 Ultra's screen size and bezels. Galaxy S25 Ultra to feature a 6.9-inch screen, thinnescreen. In comparison, the Galaxy S24 Ultra has a 79mm wid",
+      "summary": null,
+      "date": "2024-08-21",
+      "site": "sammobile.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/845629675_121924584",
+      "title": "三星Galaxy S25 Ultra:超窄边框与圆润设计的完美结合_手机_用户_新机",
+      "snippet": "可以看到,Galaxy S25 Ultra的屏幕尺寸达到了6.86英寸,相较于前代的6.79英寸略有增加,这使得用户在观看视频和进行游戏时更加得心应手。 在手机的外观设计上,Galaxy S25 Ultra也采取了更加圆润的R角,这种设计不仅提升了手机的美观度,也让用户在握持时感受到更为舒适的触感。另外,手机的重量降至218克,比S24",
+      "summary": null,
+      "date": "2025-01-05",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://new.qq.com/rain/a/20250120A0903900",
+      "title": "三星Galaxy S25系列AI功能再曝,Slim机型全球发售",
+      "snippet": "结合近期爆料信息来看,三星Galaxy S25机身尺寸为146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸。三星Galaxy S25 Ultra机身厚度8.25毫米,比上一代的8.6毫米有所减少,详细尺寸为162.82×77.65×8.25毫米,屏幕尺寸6.86英寸,也有传闻称其屏幕可能增至6.9英寸。至于以轻薄为主要卖点的三星Galaxy S25 Slim,爆料称其机身厚度为6.",
+      "summary": null,
+      "date": "2025-01-20",
+      "site": "qq.com"
+    },
+    {
+      "index": 4,
+      "url": "https://new.qq.com/rain/a/20250117A09D9500",
+      "title": "三星S25系列手机尺寸全曝光:Slim最薄、Ultra更圆润",
+      "snippet": "结合近期爆料信息,S25:厚度7.2毫米,尺寸146.94×70.46×7.25毫米,屏幕尺寸约6.2英寸; S25 +:厚度7.3毫米(比上一代的7.7毫米有所减少),尺寸158.44×75.79 ×7.35毫米,屏幕尺寸6.7英寸; S25 Slim:厚度6.4毫米(不包括摄像头凸起,凸起部分厚度为8.3毫米),尺寸159×76×6.4毫米,屏幕尺寸6.7至6.8英寸; S25 Ultra:厚度8.25毫米(比上一代的8.6毫米有所减少),尺寸162.82×77.65×8.25毫米,屏幕尺寸6.86英寸(传闻可能增至6.9英寸)。",
+      "summary": null,
+      "date": "2025-01-17",
+      "site": "qq.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.antutu.com/doc/133610.htm",
+      "title": "三星Galaxy S25系列全尺寸曝光_热点资讯_安兔兔",
+      "snippet": "根据该博主提供的信息,Galaxy S25厚度7.2毫米,尺寸为146.94x70.46x7.25毫米,屏幕尺寸约6.2英寸;Galaxy S25+厚度7.3毫米,尺寸为158.44x75.79x7.35毫米,屏幕尺寸6.7英寸;Galaxy S25 Ultra厚度为8.25毫米,尺寸为162.82x77.65x8.25毫米,屏幕尺寸为6.86英寸;Galaxy S25 Slim厚度为6.4毫米,尺寸为159x76x6.4毫米,屏幕尺寸为6.7至6.8英寸。",
+      "summary": null,
+      "date": "2025-01-17",
+      "site": "antutu.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sohu.com/a/808647605_121798711",
+      "title": "三星Galaxy S25 Ultra渲染图曝光:细节优化与强劲性能的完美结合_设计_用户_智能化",
+      "snippet": "在屏幕方面,Galaxy S25 Ultra采用了一块6.17英寸的显示屏,尺寸虽与前代Galaxy S24相近,但机身尺寸经过巧妙设计,调整为146.9x70.4x7.2mm,相比于前代的147x70.6x7.6mm更为紧凑。这样的设计,不仅保留了大屏的视觉体验,而且显著提升了握持的舒适性。对于重视用户体验的消费者来说,这种细微的变化提升了智能手机 ergonomics 的优化,再次印证了三星在设计领域的匠心独运。尤其是摄像头部分,新引入的环形设计与边框的缩减,使整机看起来更加精致。这不仅提升了手机的整体美观度,还通过优化摄像头布局提高了屏占比,带来了更为出色的视觉体验。",
+      "summary": null,
+      "date": "2024-09-13",
+      "site": "sohu.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.163.com/dy/article/JM3GN3ON0511D2LM.html",
+      "title": "三星Galaxy S25系列尺寸对比揭晓:更薄更精致厚度显示屏三星galaxgalaxy s_网易订阅",
+      "snippet": "S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合度更高。具体参数如下:- Galaxy S25:厚度7.2毫米,尺寸146.94 x 70.46 x 7.25毫米,屏幕约6.2英寸。- Galaxy S25+:厚度7.3毫米,尺寸158.44 x 75.79 x 7.35毫米,屏幕6.7英寸。- Galaxy S25 Slim:厚度6.4毫米(相机凸起处8.3毫米),尺寸159 x 76 x 6.4毫米,屏幕6.7至6.8英寸。- Galaxy S25 Ultra:厚度8.25毫米,尺寸162.82 x 77.65 x 8.25毫米,屏幕6.86或6.9英寸。",
+      "summary": null,
+      "date": "2025-01-17",
+      "site": "163.com"
+    },
+    {
+      "index": 8,
+      "url": "https://m.sohu.com/a/849926264_100106801/?pvid=000115_3w_a",
+      "title": "三星Galaxy S25系列尺寸对比揭晓：更薄更精致",
+      "snippet": "消息源 @Onleaks 和 @i冰宇宙 昨日(1月16日)在X平台分享了三星Galaxy S25系列四款机型的尺寸对比。S25和S25 Plus外观与前代相似,但摄像头环更厚,手感和背板有所变化。S25 Slim厚度比S25 Ultra减少1毫米,更具流线型设计。而S25 Ultra则采用圆润曲线和平坦显示屏,边框融合度更高。 具体参数如下: - Galaxy S25:厚度7.2毫米,尺寸146.94 x 70.46 x 7.25毫米,屏幕约6.2英寸。 - Galaxy S25+:厚度7.3毫米,尺寸158.44 x 75.79 x 7.35毫米,屏幕6.7英寸。 - Galaxy S25 Slim:厚度6.4毫米(相机凸起处8.3毫米),尺寸159 x 76 x 6.4毫米,屏幕6.7至6.8英寸。 - Galaxy S25 Ultra:厚度8.25毫米,尺寸162.82 x 77.65 x 8.25毫米,屏幕6.86或6.9英寸。 新款三星手机不仅在外观上有所改进,更在厚度和设计上带来了全新体验。 免责声明:本文内容由开放的智能模型自动生成,仅供参考。",
+      "summary": null,
+      "date": null,
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.notebookcheck-cn.com/Samsung-Galaxy-S25-Ultra.975484.0.html",
+      "title": "Samsung Galaxy S25 Ultra - Notebookcheck CN",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.samsung.com/th/smartphones/galaxy-s25-ultra/compare/",
+      "title": "เปรยบเทยบ Samsung Galaxy S25 Ultra กบ S24 Ultra  Samsung Thailand",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.notebookcheck.net/Samsung-Galaxy-S25-Ultra.975474.0.html",
+      "title": "Samsung Galaxy S25 Ultra - Notebookcheck Reviews Collection",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.163.com/dy/article/JM4ULINI0511CQ7I.html",
+      "title": "三星Galaxy S25系列全尺寸曝光厚度显示屏三星galaxgalaxy s_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://m.163.com/dy/article/JM3GN3ON0511D2LM.html?spss=dy_author",
+      "title": "三星Galaxy S25系列尺寸对比揭晓：更薄更精致",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "http://www.paper-translation.com/qxnewsnk806217.aspx",
+      "title": "无标题",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "dc82a1792d614023d7fc20f0222e7cb0f5263f562176827f9220a89cce23e34f",
+    "candidates": "705336f53716fef11a55b4547434fea61ce4efb17fbb327154e743d2cb7586db",
+    "file": "c5013f126e17031a60738344d05b251a5655591f149156106201bd7983c7a6e7"
+  }
+}

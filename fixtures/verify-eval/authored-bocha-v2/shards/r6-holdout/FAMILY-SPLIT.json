@@ -1,0 +1,38 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T04:51:03Z",
+  "policy": "2026-11-29a",
+  "status": "stage-b-written",
+  "note": "Batch r6-holdout 返工片：3 段（natural）× 2 条 body_fills_gap 断言，其中 3 条 expected_truth=false 且 auto_open_target=true；家族不新增，cases 与既有登记取并集（保留 BATCH3EA、R2EDU242）。",
+  "families": [
+    {
+      "family_id": "FAM-B3-LAUNCH-MASS",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "BATCH3EA",
+        "R6SHA242",
+        "R6SHB242"
+      ]
+    },
+    {
+      "family_id": "FAM-R2-EDU-FUND-2023",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "R2EDU242",
+        "R6SHC242"
+      ]
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

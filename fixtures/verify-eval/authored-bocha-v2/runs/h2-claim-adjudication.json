@@ -1,0 +1,17 @@
+{
+  "note": "H2（HCZ524XA）裁决记录：摘要阶段 C1 出现 A/B 分歧，正文阶段两人一致。",
+  "rows": [
+    {
+      "task_id": "HCZ524XA/C1/S-C35469F7",
+      "divergence": "h2-snip-a=false vs h2-snip-b=abstain",
+      "ruling": "snippet=abstain；body=false",
+      "basis": "断言是「推进剂占火箭总体重」的比例。摘要只给「结构重量约10%」，非结构质量≠推进剂（还含发动机、整流罩、载荷与余量），跨分项互补推算不构成逐字证据，按 LABELING-CONTRACT §1 判 abstain。正文「长五贮箱内推进剂(液氢、液氧和煤油)量占火箭总体重的90%多」直接给出该占比，与「七成左右」不符，两人均判 false。"
+    },
+    {
+      "task_id": "HCZ524XA/C2/S-C35469F7",
+      "divergence": "无分歧（两人 snippet=abstain，两人 body=false）",
+      "ruling": "snippet=abstain；body=false",
+      "basis": "摘要只有整箭起飞推力（1062/1074/超过1100吨），与芯二级真空推力口径不同；正文「芯二级配置真空推力8.83吨的YF-75D新型膨胀循环氢氧发动机」排除 12 吨（单机 8.83、两台合计 17.66，两种读法均非 12）。"
+    }
+  ]
+}

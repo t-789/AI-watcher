@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-E54F41CC",
+  "query_id": "b4-dev/Q-18",
+  "provider": "bocha",
+  "query": "Android 版本 API 级别 对照 Android 16 36 Android 14 34 Android 13 33",
+  "clean_query": "Android 版本 API 级别 对照 Android 16 36 Android 14 34 Android 13 33",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:44Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://m.blog.csdn.net/impish0/article/details/133932933",
+      "title": "安卓版本api代号 Android 系统版本与Sdk版本对应表(更新时间:2023.02.14)",
+      "snippet": "Android 14 SDK API level 34\nAndroid 13 SDK API level 33\nAndroid 12L SDK API level 32\nAndroid 12 SDK ",
+      "summary": "Android 14 SDK API level 34\nAndroid 13 SDK API level 33\nAndroid 12L SDK API level 32\nAndroid 12 SDK API level 31\nAndroid 11 SDK API level 30\nAndroid 10 SDK API level 29\nAndroid 9 SDK API level 28\nAndroid 8.1 SDK API level 27\nAndroid 8.0 SDK API level 26\nAndroid 7.1.1 SDK API level 25\nAndroid 7.0 SDK API level 24\nAndroid 6.0 SDK API level 23\nAndroid 5.1 SDK API level 22\nAndroid 5.0 SDK API level 21\nAndroid 4.4w SDK API level 20\nAndroid 4.4 SDK API level 19\nAndroid 4.3 SDK API level 18\nAndroid 4.2 SDK API level 17\nAndroid 4.1 SDK API level 16\nAndroid 4.0.3 SDK API level 15\nAndroid 4.0 SDK API level 14\nAndroid 3.2 SDK API level 13\nAndroid 3.1 SDK API level 12\nAndroid 3.0 SDK API level 11\nAndroid 2.3.3 SDK API level 10\nAndroid 2.3 SDK API level 9\nAndroid 2.2 SDK API level 8\nAndroid 2.1 SDK API",
+      "date_published": "2023-10-20T03:13:44+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://www.juziyu.cn/2363.html",
+      "title": "Android版本和API级别对应表参考-桔子雨工作室",
+      "snippet": "Android版本和API级别对应表参考 安卓平台版本 API 级别 一些备注 Android 14 34 Android 13 33 Android 12 32 Android 12 31 Andr",
+      "summary": "Android版本和API级别对应表参考 安卓平台版本 API 级别 一些备注 Android 14 34 Android 13 33 Android 12 32 Android 12 31 Android 11 30 Android 10 29 Android 9 28 从此版本开始默认只允许使用HTTPS类型的网络请求,HTTP类型的网络请求因为有安全隐患默认不再支持。 Android 8.1 27 Android 8 26 API 级别 26 或更高,当应用本身未在前台运行时,系统会对运行后台服务施加限制。在诸如此类的大多数情况下,您的应用应改为使用计划作业。 Android 7.1 25 Android 7.0 24 Android 6.0 23 Android 5.1 22 Android 5.0 21 Android 4.4W 20 Android 4.4 19 Android 4.3 18 Android 4.2、4.2.2 17 Android 4.1、4.1.1 16 Android 4.0.3、4.0.4 15 Android 4.0、4.0.1、4.0.2 14 Android 3.2 13 Android 3.1.x 12 Android 3.0.x 11 Android 2.3.3、2.3.4 10 Android 2.3、2.3.1、2.3.2 9 Android 2.2.x 8 Android 2.1.x 7 Android 2.0.1 6 Android 2.0 5 Android 1.6 4 Android 1.5 3 Android 1.1 2 Android 1.0 1",
+      "date_published": "2022-12-12T22:25:01+08:00",
+      "site_name": "www.juziyu.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/lsq126yx/article/details/136659391",
+      "title": "安卓系统版本和安卓SDK对应关系",
+      "snippet": "Android 14 SDK         API level 34  Android 13 SDK         API level 33  Android 12L SDK        API",
+      "summary": "Android 14 SDK         API level 34  Android 13 SDK         API level 33  Android 12L SDK        API level 32  Android 12 SDK         API level 31  Android 11 SDK         API level 30  Android 10 SDK         API level 29  Android 9 SDK          API level 28  Android 8.1 SDK        API level 27  Android 8.0 SDK        API level 26  Android 7.1.1 SDK      API level 25  Android 7.0 SDK        API level 24  Android 6.0 SDK        API level 23  Android 5.1 SDK        API level 22  Android 5.0 SDK        API level 21  Android 4.4w SDK       API level 20  Android 4.4 SDK        API level 19  Android 4.3 SDK        API level 18  Android 4.2 SDK        API level 17  Android 4.1 SDK        API level 16  Android 4.0.3 SDK      API level 15  Android 4.0 SDK        API level 14  Android 3.2 SDK",
+      "date_published": "2024-04-12T22:37:13+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://www.kdun.com/ask/682511.html",
+      "title": "android43对应api_SDK &amp; API对应关系 - 酷盾",
+      "snippet": "Android 4.3与API Level对应关系 Android操作系统的每个版本都与一个特定的API级别相对应,这个级别代表了系统所支持的API功能集,开发者可以通过这些API来访问特定版本的An",
+      "summary": "Android 4.3与API Level对应关系 Android操作系统的每个版本都与一个特定的API级别相对应,这个级别代表了系统所支持的API功能集,开发者可以通过这些API来访问特定版本的Android系统提供的功能和服务,了解不同Android版本与其API级别的对应关系对于开发兼容性良好的应用非常重要。 Android 4.3 API Level Android 4.",
+      "date_published": "2024-06-11T23:50:00+08:00",
+      "site_name": "酷盾"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/An0217313/article/details/125214557",
+      "title": "Android版本与API Level (SDK版本) 对应关系_android版本和api level对应关系-CSDN博客",
+      "snippet": "Android版本与API\nLevel\n(SDK版本)\n对应关系\n平台版本API\n级别VERSION_CODEAndroid\n1232S_V2Android\n1231SAndroid\n1130RAnd",
+      "summary": "Android版本与API\nLevel\n(SDK版本)\n对应关系\n平台版本API\n级别VERSION_CODEAndroid\n1232S_V2Android\n1231SAndroid\n1130RAndroid\n1029QAndroid\n928PieAndroid\n8.127OreoAndroid\n826OreoAndroid\n7.125NougatAndroid\n7.024NougatAndroid\n6.023MarshmallowAndroid\n5.122LOLLIPOP_MR1Android\n5.021LOLLIPOPAndroid\n4.4W20KITKAT_WATCHAndroid\n4.419KITKATAndroid\n4.318JELLY_BEAN_MR2Android\n4.2、4.2.217JELLY_BEAN_MR1Android\n4.1、4.1.116JELLY_BEANAndroid\n4.0.3、4.0.415ICE_CREAM_SANDWICH_MR1Android\n4.0、4.0.1、4.0.214ICE_CREAM_SANDWICHAndroid\n3.213HONEYCOMB_MR2Android\n3.1.x12HONEYCOMB_MR1Android\n3.0.x11HONEYCOMBAndroid\n2.3.3、2.3.410GINGERBREAD_MR1Android\n2.3、2.3.1、2.3.29GINGERBREADAndroid\n2.2.x8FROYOAndroid\n2.1.x7ECLAIR_MR1Android\n2.0.16ECLAIR_0_1Android\n2.05ECLAIRAndroid\n1.64DONUTAndroid\n1.53CUPCAKEAndroid\n1.12BASE_1_1Android\n1.01BASE",
+      "date_published": "2022-06-10T08:07:13+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://yjtzfywh.blog.csdn.net/article/details/149498784",
+      "title": "Android 版本与 API 级别对照速查表_安卓api等级对照表-CSDN博客",
+      "snippet": "很多开发者第一次打开\nAndroid\nStudio\n的「Project\nStructure」时,都会被\ncompileSdkVersion、minSdkVersion、targetSdkVersion",
+      "summary": "很多开发者第一次打开\nAndroid\nStudio\n的「Project\nStructure」时,都会被\ncompileSdkVersion、minSdkVersion、targetSdkVersion\n三个输入框搞得头大。\n更可怕的是,Google\n官方文档里一会儿说「Android\n14」,一会儿又说「API\n34」,到底谁对应谁?\n本文将用「一张表\n+\n一张图」彻底解决这个世纪难题,并告诉你:\n每个\nAndroid\n版本到底对应哪个\nAPI\nLevel如何根据\nGoogle\nPlay\n政策\n选择最合适的值常见踩坑与排查清单\n一、速查表:Android\n版本\n↔\nAPI\nLevel(2025\n最新)\nAndroid\n市场名称内部代号API\nLevelVERSION_CODE发布年份备注Android\n16Baklava36BAKLAVA2025开发者预览版Android\n15Vanilla\nIce\nCream35VANILLA_ICE_CREAM2024正式版Android\n14Upside\nDown\nCake34UPSIDE_DOWN_CAKE2023当前主流Android\n13Tiramisu33TIRAMISU2022Android\n12L\n/\n12.1S_V232S_V22022大屏优化Android\n12Snow\nCone31S2021Android\n11Red\nVelvet\nCake30R2020Android\n10Quince\nTart29Q2019Android\n9Pie28P2018Android\n8.1Oreo\nMR127O_MR12017Android\n8.0Oreo26O2017Android\n7.1Nougat\nMR125N_MR12016Android\n7.0Nougat24N2016Android\n6.0Marshmallow23M2015",
+      "date_published": "2025-07-21T10:08:57+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.csdn.net/weixin_31302909/article/details/117491520",
+      "title": "android版本sdk api对应,Android API Level与sdk版本对照表-CSDN博客",
+      "snippet": "API等级1:\nAndroid\n1.0API等级2:\nAndroid\n1.1\nPetit\nFour\n花式小蛋糕API等级3:\nAndroid\n1.5\nCupcake\n纸杯蛋糕API等级4:\nAndro",
+      "summary": "API等级1:\nAndroid\n1.0API等级2:\nAndroid\n1.1\nPetit\nFour\n花式小蛋糕API等级3:\nAndroid\n1.5\nCupcake\n纸杯蛋糕API等级4:\nAndroid\n1.6\nDonut\n甜甜圈API等级5:\nAndroid\n2.0\nÉclair\n松饼API等级6:\nAndroid\n2.0.1\nÉclair\n松饼API等级7:\nAndroid\n2.1\nÉclair\n松饼API等级8:\nAndroid\n2.2\n-\n2.2.3\nFroyo\n冻酸奶API等级9:\nAndroid\n2.3\n-\n2.3.2\nGingerbread\n姜饼API等级10:Android\n2.3.3-2.3.7\nGingerbread\n姜饼API等级11:Android\n3.0\nHoneycomb\n蜂巢API等级12:Android\n3.1\nHoneycomb\n蜂巢API等级13:Android\n3.2\nHoneycomb\n蜂巢API等级14:Android\n4.0\n-\n4.0.2\nIce\nCream\nSandwich\n冰激凌三明治API等级15:Android\n4.0.3\n-\n4.0.4\nIce\nCream\nSandwich\n冰激凌三明治API等级16:Android\n4.1\nJelly\nBean\n糖豆API等级17:Android\n4.2\nJelly\nBean\n糖豆API等级18:Android\n4.3\nJelly\nBean\n糖豆API等级19:Android\n4.4\nKitKat\n奇巧巧克力棒",
+      "date_published": "2021-05-26T05:59:54+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 8,
+      "url": "https://shuaici.blog.csdn.net/article/details/105812278",
+      "title": "Android 各版本与 SDK API Level 对应关系(更新至 Android 16)_android api level-CSDN博客",
+      "snippet": "目录\n一、什么是\nAPI\nLevel?\n二、Android\n系统版本与\nSDK\nAPI\nLevel\n对应表(更新至\nAndroid\n16)\n三、Android\nStudio查看SDK版本\n五、开发中与",
+      "summary": "目录\n一、什么是\nAPI\nLevel?\n二、Android\n系统版本与\nSDK\nAPI\nLevel\n对应表(更新至\nAndroid\n16)\n三、Android\nStudio查看SDK版本\n五、开发中与\nAPI\nLevel\n相关的配置\n六、Android\n16\n新特性概览(预览版)\n五、总结\n相关推荐\n一、什么是\nAPI\nLevel?\nAPI\nLevel\n是\nAndroid\n系统为开发者定义的一个\nSDK\n版本号。每个\nAndroid\n系统版本都对应唯一一个\nAPI\nLevel,用于标识该版本包含的功能集。例如,Android\n5.0(Lollipop)对应的是\nAPI\nLevel\n21。\n开发者通过在\nbuild.gradle\n中配置\nminSdkVersion、targetSdkVersion、compileSdkVersion\n来控制兼容性和编译环境。\n二、Android\n系统版本与\nSDK\nAPI\nLevel\n对应表(更新至\nAndroid\n16)\nAndroid\n版本版本号API\nLevel发布日期代号Android\n1616362025\n年\nQ3BaklavaAndroid\n1515352024\n年\nQ3VanillaAndroid\n1414342023\n年\n10\n月UpsideDownCakeAndroid\n1313332022\n年\n8\n月TiramisuAndroid\n12L12L322022\n年\n3\n月Snow\nCone\nv2Android\n1212312021\n年\n10\n月Snow\nConeAndroid\n1111302020\n年\n9\n月Red\nVelvet\nCakeAndroid\n1010292019\n年\n9\n月QAndroid\n99282018\n年\n8\n月PieAndroid\n8.18.1272017\n年\n12\n月Oreo\nMR1Android\n8.",
+      "date_published": "2025-08-12T18:07:51+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 9,
+      "url": "https://chenmeng.blog.csdn.net/article/details/50561107",
+      "title": "Android 常用参考文档_android 参考资料-CSDN博客",
+      "snippet": "本文记录安卓开发过程中常用的参考数据。\n1.\nAPI\nLevel\n与系统版本号对应关系\n系统版本号API\nLevel版本代号发布时间Android\n1130RAndroid\n10.029QAndroi",
+      "summary": "本文记录安卓开发过程中常用的参考数据。\n1.\nAPI\nLevel\n与系统版本号对应关系\n系统版本号API\nLevel版本代号发布时间Android\n1130RAndroid\n10.029QAndroid\n9.028PAndroid\n8.127OAndroid\n8.026O2016.08Android\n7.024-25N2016.08Android\n6.023M2015.10Android\n5.122Lollipop_mr1Android\n5.021LollipopAndroid\n4.4w20KITKAT_WATCHAndroid\n4.419KITKATAndroid\n4.318JELLY_BEAN_MR2Android\n4.2,\n4.317JELLY_BEAN_MR1Android\n4.1,\n4.1.116JELLY_BEANAndroid\n4.0.3,\n4.0.415ICE_CREAM_SANDWITCH_MR1Android\n4.0,\n4.0.1,\n4.0.214ICE_CREAM_SANDWITCHAndroid\n3.213HONEYCOMB_MR2Android\n3.1.X12HONEYCOMB_MR1Android\n3.0.X11HONEYCOMBAndroid\n2.3.3,\n2.3.410GINGERBREAD_MR1Android\n2.3,\n2.3.1,\n2.3.29GINGERBREADAndroid\n2.2.X8FROYOAndroid\n2.1.X7ECLAIR_MR1Android\n2.0.16ECLAIR_0_1Android\n2.05ECLAIRAndroid\n1.64DONUTAndroid\n1.53CUPCAKEAndroid\n1.12BASE_1_1Android\n1.01BASE2008.09\n戳我查看官方文档\n2.\ndp和px换算关系对照",
+      "date_published": "2016-01-22T12:44:06+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://www.cnblogs.com/mdsec/p/19075102",
+      "title": "所有 Android API 级别及其对应的系统版本名称和发布年份 - 移动安全老小兵 - 博客园",
+      "snippet": "所有\nAndroid\nAPI\n级别及其对应的系统版本名称和发布年份。\nAPI\n级别\n版本名称\n版本号\n发布年份\n1\nBase\n1.0\n2008\n2\nBase\n1.1\n2009\n3\nCupcake\n1.",
+      "summary": "所有\nAndroid\nAPI\n级别及其对应的系统版本名称和发布年份。\nAPI\n级别\n版本名称\n版本号\n发布年份\n1\nBase\n1.0\n2008\n2\nBase\n1.1\n2009\n3\nCupcake\n1.5\n2009\n4\nDonut\n1.6\n2009\n5\nEclair\n2.0\n2009\n6\nEclair",
+      "date_published": "2025-09-05T11:31:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cnblogs.com/shichq/p/19078753",
+      "title": "Android 系统版本与 SDK API Level 对应表(更新至 Android 16) - 骑着母猪去打猎 - 博客园",
+      "snippet": "API\nLevel\nAPI\nLevel\n是\nAndroid\n系统为开发者定义的一个\nSDK\n版本号。每个\nAndroid\n系统版本都对应唯一一个\nAPI\nLevel,用于标识该版本包含的功能集。例如,",
+      "summary": "API\nLevel\nAPI\nLevel\n是\nAndroid\n系统为开发者定义的一个\nSDK\n版本号。每个\nAndroid\n系统版本都对应唯一一个\nAPI\nLevel,用于标识该版本包含的功能集。例如,Android\n5.0(Lollipop)对应的是\nAPI\nLevel\n21。\n开发者通过在\nbui\nposted\non\n2025-09-07\n21:57\n骑着母猪去打猎\n阅读(0)\n评论()\n收藏\n举报",
+      "date_published": "2025-09-07T21:57:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 12,
+      "url": "https://testerhome.com/topics/9631",
+      "title": "Android API 兼容性指南 · 测试之家",
+      "snippet": "Android\nAPI\nLevels\n在本文中\nAPI\n的级别是什么?\n在\nAndroid\n中使用\nAPI\n级别\n开发者需要考虑的内容\n应用程序的向前兼容性\n应用程序的向后兼容性\n平台版本和\nAPI\n",
+      "summary": "Android\nAPI\nLevels\n在本文中\nAPI\n的级别是什么?\n在\nAndroid\n中使用\nAPI\n级别\n开发者需要考虑的内容\n应用程序的向前兼容性\n应用程序的向后兼容性\n平台版本和\nAPI\n级别的选择\n声明最低\nAPI\n级别\n针对高版本的\nAPI\n级别测试\n使用临时的\nAPI\n级别\n通过\nAPI\n级别进行文档内容过滤\n参见\nmanifest\nelement\n当你开发你的\nAndroid\n应用程序时,了解该平台\nAPI\n变更管理的基本方法和概念是很有帮助的。同样的,知道\nAPI\n级别标识以及该标识如何保障你的应用与实际硬件设备相兼容对于开发及后续的发布、维护都是有益的。\n本节内容告诉你\nAPI\n级别的知识,以及它如何影响你开发和使用的应用。\n关于如何使用\n“以\nAPI\n级别进行过滤”\n来使用\nAPI\n参考手册,从本文末尾的文档过滤\n(Filtering\nthe\ndocumentation)\n中可以得到更多信息。\nAPI\n级别是什么?(What\nis\nAPI\nLevel?)\nAPI\n级别是一个整数值,它唯一标识了一个具体版本的\nAndroid\n平台,及其框架的\nAPI\n的版本。\nAndroid\n平台提供了一套框架\nAPI,使得应用程序可以与系统底层进行交互。该框架\nAPI\n由以下模块组成:\n一组核心的包和类\n清单\n(manifest)\n文件的\nXML\n元素和属性声明\n资源文件的\nXML\n元素和属性声明及访问形式\n各类意图\n(Intents)\n应用程序可以请求的各类授权,以及系统中包含的授权执行\n每个\nAndroid\n平台的后续版本会包括它提供的更新的\nAndroid\n应用程序框架的\nAPI。\n该框架的\nAPI\n的更新设计,使高版本的\nAPI\n与早期版本兼容。也就是说,在新版本\nAPI\n中大多数都是新增功能,和引进新的或替代的功能。作为\nAPI\n的部分升级,老的替换的",
+      "date_published": "2026-10-23T23:33:46+08:00",
+      "site_name": "测试之家"
+    },
+    {
+      "index": 13,
+      "url": "https://eolink.csdn.net/64228894986c660f3cf9329c.html",
+      "title": "Android API版本对照表及各个版本特性简单描述_a老李a-Eolink 开发者社区",
+      "snippet": "对照表:\nAPI等级2:\nAndroid\n1.1\nPetit\nFour\n花式小蛋糕\nAPI等级3:\nAndroid\n1.5\nCupcake\n纸杯蛋糕\nAPI等级4:\nAndroid\n1.6\nDonut",
+      "summary": "对照表:\nAPI等级2:\nAndroid\n1.1\nPetit\nFour\n花式小蛋糕\nAPI等级3:\nAndroid\n1.5\nCupcake\n纸杯蛋糕\nAPI等级4:\nAndroid\n1.6\nDonut\n甜甜圈\nAPI等级5:\nAndroid\n2.0\nÉclair\n松饼\nAPI等级6:\nAndroid\n2.0.1\nÉclair\n松饼\nAPI等级7:\nAndroid\n2.1\nÉclair\n松饼\nAPI等级8:\nAndroid\n2.2\n-\n2.2.3\nFroyo\n冻酸奶\nAPI等级9:\nAndroid\n2.3\n-\n2.3.2\nGingerbread\n姜饼\nAPI等级10:\nAndroid\n2.3.3-2.3.7\nGingerbread\n姜饼\nAPI等级11:\nAndroid\n3.0\nHoneycomb\n蜂巢\nAPI等级12:\nAndroid\n3.1\nHoneycomb\n蜂巢\nAPI等级13:\nAndroid\n3.2\nHoneycomb\n蜂巢\nAPI等级14:\nAndroid\n4.0\n-\n4.0.2\nIce\nCream\nSandwich\n冰激凌三明治\nAPI等级15:\nAndroid\n4.0.3\n-\n4.0.4\nIce\nCream\nSandwich\n冰激凌三明治\nAPI等级16:\nAndroid\n4.1\nJelly\nBean\n糖豆\nAPI等级17:\nAndroid\n4.2\nJelly\nBean\n糖豆\nAPI等级18:\nAndroid\n4.3\nJelly\nBean\n糖豆\nAPI等级19:\nAndroid\n4.4\nKitKat\n奇巧巧克力棒\nAPI等级20:Andrroid\n4.4W.2\nAPI等级21:Android\n5.0.1\nL\nLollipop棒棒糖\nAPI等级22:Android\n5.1.1\nL\nLollipop棒棒糖\nAPI等级23:Android\n6.0\nM\nMarshm",
+      "date_published": "2018-05-11T10:06:41+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://wenku.csdn.net/answer/5frpnz3i33",
+      "title": "Android SDK 版本33是Android多少 - CSDN文库",
+      "snippet": "<think>首先,用户的问题是:“Android\nSDK\n版本33是Android多少”。我需要用中文回答这个问题。\nAndroid\nSDK\n版本33对应的是Android操作系统的版本。SDK版本",
+      "summary": "<think>首先,用户的问题是:“Android\nSDK\n版本33是Android多少”。我需要用中文回答这个问题。\nAndroid\nSDK\n版本33对应的是Android操作系统的版本。SDK版本号通常与Android\nAPI级别相关。API级别33对应的是Android\n13。\n回想一下:\n-\nAndroid\n11\n是\nAPI\n30\n-\nAndroid\n12\n是\nAPI\n31\n-\nAndroid\n12L\n是\nAPI\n32\n-\nAndroid\n13\n是\nAPI\n33\n是的,SDK版本33(即API级别33)是Android\n13。\n所以,我的回答应该是:Android\nSDK\n版本33对应的是Android\n13。\n现在,根据指令,我必须在回答完问题后,提出3-5个相关问题。这些相关问题必须以“§§相关问题§§”开头,并且不能换行分散。也就是说,第一行必须是“§§相关问题§§”,然后紧接着列出问题,每个问题用数字序号,如1.、2.、3.等。\n相关问题应该基于用户的问题和我的回答。用户问的是SDK版本33对应哪个Android版本,所以我应该提一些相关的问题,比如:\n1.\nAndroid\n13有哪些新特性?\n2.\n如何升级到Android\nSDK\n33?\n3.\nSDK版本和API级别的区别是什么?\n4.\n其他SDK版本对应的Android版本是什么?\n5.\n如何检查设备的Android版本?\n我需要确保有3-5个问题。让我们列出5个来保险:\n1.\nAndroid\n13的主要新特性是什么?\n2.\n如何安装和配置Android\nSDK\n33?\n3.\nSDK版本33与之前的版本有什么兼容性问题?\n4.\n哪些设备支持Android\n13?\n5.\nAPI级别33在开发中需要注意什么?\n这些问题应该与主题相关。\n现在,结构化我的回答:\n-\n先直接回答问题。\n-\n然后输出“§§相关问题",
+      "date_published": "2025-08-08T07:00:27+08:00",
+      "site_name": "CSDN文库"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://m.blog.csdn.net/impish0/article/details/133932933",
+      "title": "安卓版本api代号 Android 系统版本与Sdk版本对应表(更新时间:2023.02.14)",
+      "snippet": "Android 14 SDK API level 34 Android 13 SDK API level 33 Android 12L SDK API level 32 Android 12 SDK API level 31 Android 11 SDK API level 30 Android 10 SDK API level 29 Android 9 SDK API level 28 Android 8.1 SDK API level 27 Android 8.0 SDK API level 26 Android 7.1.1 SDK API level 25 Android 7.0 SDK API level 24 Android 6.0 SDK API level 23 Android 5.1 SDK API level 22 Android 5.0 SDK API level 21 Android 4.4w SDK API level 20 Android 4.4 SDK API level 19 Android 4.3 SDK API level 18 Android 4.2 SDK API level 17 Android 4.1 SDK API level 16 Android 4.0.3 SDK API level 15 Android 4.0 SDK API le",
+      "summary": null,
+      "date": "2023-10-20",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://www.juziyu.cn/2363.html",
+      "title": "Android版本和API级别对应表参考-桔子雨工作室",
+      "snippet": "Android版本和API级别对应表参考 安卓平台版本 API 级别 一些备注 Android 14 34 Android 13 33 Android 12 32 Android 12 31 Android 11 30 Android 10 29 Android 9 28 从此版本开始默认只允许使用HTTPS类型的网络请求,HTTP类型的网络请求因为有安全隐患默认不再支持。 Android 8.1 27 Android 8 26 API 级别 26 或更高,当应用本身未在前台运行时,系统会对运行后台服务施加限制。在诸如此类的大多数情况下,您的应用应改为使用计划作业。 Android 7.1 25 Android 7.0 24 Android 6.0 23 Android 5.1 22 Android 5.0 21 Android 4.4W 20 Android 4.4 19 Android 4.3 18 Android 4.2、4.2.2 17 Android 4.1、4.1.1 16 Android 4.0.3、4.0.4 15 Android 4.0、4.0.1、4.0.2 14 Android 3.2 13 Android 3.1.x 12 Android 3.0.x 11 Android 2.3.3、2.3.4 10 Android 2.3、2.3.1、2.3.2 9 An",
+      "summary": null,
+      "date": "2022-12-12",
+      "site": "juziyu.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://m.blog.csdn.net/lsq126yx/article/details/136659391",
+      "title": "安卓系统版本和安卓SDK对应关系",
+      "snippet": "Android 14 SDK API level 34 Android 13 SDK API level 33 Android 12L SDK API level 32 Android 12 SDK API level 31 Android 11 SDK API level 30 Android 10 SDK API level 29 Android 9 SDK API level 28 Android 8.1 SDK API level 27 Android 8.0 SDK API level 26 Android 7.1.1 SDK API level 25 Android 7.0 SDK API level 24 Android 6.0 SDK API level 23 Android 5.1 SDK API level 22 Android 5.0 SDK API level 21 Android 4.4w SDK API level 20 Android 4.4 SDK API level 19 Android 4.3 SDK API level 18 Android 4.2 SDK API level 17 Android 4.1 SDK API level 16 Android 4.0.3 SDK API level 15 Android 4.0 SDK API le",
+      "summary": null,
+      "date": "2024-04-12",
+      "site": "csdn.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.kdun.com/ask/682511.html",
+      "title": "android43对应api_SDK &amp; API对应关系 - 酷盾",
+      "snippet": "Android 4.3与API Level对应关系 Android操作系统的每个版本都与一个特定的API级别相对应,这个级别代表了系统所支持的API功能集,开发者可以通过这些API来访问特定版本的Android系统提供的功能和服务,了解不同Android版本与其API级别的对应关系对于开发兼容性良好的应用非常重要。 Android 4.3 API Level Android 4.",
+      "summary": null,
+      "date": "2024-06-11",
+      "site": "kdun.com"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/An0217313/article/details/125214557",
+      "title": "Android版本与API Level (SDK版本) 对应关系_android版本和api level对应关系-CSDN博客",
+      "snippet": "Android版本与API Level (SDK版本) 对应关系 平台版本API 级别VERSION_CODEAndroid 1232S_V2Android 1231SAndroid 1130RAndroid 1029QAndroid 928PieAndroid 8.127OreoAndroid 826OreoAndroid 7.125NougatAndroid 7.024NougatAndroid 6.023MarshmallowAndroid 5.122LOLLIPOP_MR1Android 5.021LOLLIPOPAndroid 4.4W20KITKAT_WATCHAndroid 4.419KITKATAndroid 4.318JELLY_BEAN_MR2Android 4.2、4.2.217JELLY_BEAN_MR1Android 4.1、4.1.116JELLY_BEANAndroid 4.0.3、4.0.415ICE_CREAM_SANDWICH_MR1Android 4.0、4.0.1、4.0.214ICE_CREAM_SANDWICHAndroid 3.213HONEYCOMB_MR2Android 3.1.x12HONEYCOMB_MR1Android 3.0.x11HONEYCOMBAndroid 2.3.3、2.3.410GINGERBREAD_MR1An",
+      "summary": null,
+      "date": "2022-06-10",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://yjtzfywh.blog.csdn.net/article/details/149498784",
+      "title": "Android 版本与 API 级别对照速查表_安卓api等级对照表-CSDN博客",
+      "snippet": "很多开发者第一次打开 Android Studio 的「Project Structure」时,都会被 compileSdkVersion、minSdkVersion、targetSdkVersion 三个输入框搞得头大。 更可怕的是,Google 官方文档里一会儿说「Android 14」,一会儿又说「API 34」,到底谁对应谁? 本文将用「一张表 + 一张图」彻底解决这个世纪难题,并告诉你: 每个 Android 版本到底对应哪个 API Level如何根据 Google Play 政策 选择最合适的值常见踩坑与排查清单 一、速查表:Android 版本 ↔ API Level(2025 最新) Android 市场名称内部代号API LevelVERSION_CODE发布年份备注Android 16Baklava36BAKLAVA2025开发者预览版Android 15Vanilla Ice Cream35VANILLA_ICE_CREAM2024正式版Android 14Upside Down Cake34UPSIDE_DOWN_CAKE2023当前主流Android 13Tiramisu33TIRAMISU2022Android 12L / 12.1S_V232S_V22022大屏优化Android 12Snow Cone31S2021Android 11Red Vel",
+      "summary": null,
+      "date": "2025-07-21",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.csdn.net/weixin_31302909/article/details/117491520",
+      "title": "android版本sdk api对应,Android API Level与sdk版本对照表-CSDN博客",
+      "snippet": "API等级1: Android 1.0API等级2: Android 1.1 Petit Four 花式小蛋糕API等级3: Android 1.5 Cupcake 纸杯蛋糕API等级4: Android 1.6 Donut 甜甜圈API等级5: Android 2.0 Éclair 松饼API等级6: Android 2.0.1 Éclair 松饼API等级7: Android 2.1 Éclair 松饼API等级8: Android 2.2 - 2.2.3 Froyo 冻酸奶API等级9: Android 2.3 - 2.3.2 Gingerbread 姜饼API等级10:Android 2.3.3-2.3.7 Gingerbread 姜饼API等级11:Android 3.0 Honeycomb 蜂巢API等级12:Android 3.1 Honeycomb 蜂巢API等级13:Android 3.2 Honeycomb 蜂巢API等级14:Android 4.0 - 4.0.2 Ice Cream Sandwich 冰激凌三明治API等级15:Android 4.0.3 - 4.0.4 Ice Cream Sandwich 冰激凌三明治API等级16:Android 4.1 Jelly Bean 糖豆API等级17:Android 4.2 Jelly Bean 糖豆API等",
+      "summary": null,
+      "date": "2021-05-26",
+      "site": "csdn.net"
+    },
+    {
+      "index": 8,
+      "url": "https://shuaici.blog.csdn.net/article/details/105812278",
+      "title": "Android 各版本与 SDK API Level 对应关系(更新至 Android 16)_android api level-CSDN博客",
+      "snippet": "目录 一、什么是 API Level? 二、Android 系统版本与 SDK API Level 对应表(更新至 Android 16) 三、Android Studio查看SDK版本 五、开发中与 API Level 相关的配置 六、Android 16 新特性概览(预览版) 五、总结 相关推荐 一、什么是 API Level? API Level 是 Android 系统为开发者定义的一个 SDK 版本号。每个 Android 系统版本都对应唯一一个 API Level,用于标识该版本包含的功能集。例如,Android 5.0(Lollipop)对应的是 API Level 21。 开发者通过在 build.gradle 中配置 minSdkVersion、targetSdkVersion、compileSdkVersion 来控制兼容性和编译环境。 二、Android 系统版本与 SDK API Level 对应表(更新至 Android 16) Android 版本版本号API Level发布日期代号Android 1616362025 年 Q3BaklavaAndroid 1515352024 年 Q3VanillaAndroid 1414342023 年 10 月UpsideDownCakeAndroid 1313332022 年 8 月TiramisuAndroid",
+      "summary": null,
+      "date": "2025-08-12",
+      "site": "csdn.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://chenmeng.blog.csdn.net/article/details/50561107",
+      "title": "Android 常用参考文档_android 参考资料-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.cnblogs.com/mdsec/p/19075102",
+      "title": "所有 Android API 级别及其对应的系统版本名称和发布年份 - 移动安全老小兵 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.cnblogs.com/shichq/p/19078753",
+      "title": "Android 系统版本与 SDK API Level 对应表(更新至 Android 16) - 骑着母猪去打猎 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://testerhome.com/topics/9631",
+      "title": "Android API 兼容性指南 · 测试之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://eolink.csdn.net/64228894986c660f3cf9329c.html",
+      "title": "Android API版本对照表及各个版本特性简单描述_a老李a-Eolink 开发者社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://wenku.csdn.net/answer/5frpnz3i33",
+      "title": "Android SDK 版本33是Android多少 - CSDN文库",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "74418900573cf072370eb973b96201dffb54907cf5774301436794cc1def26f8",
+    "candidates": "d96342fb8e3bd79b7bda82bc9e31e0d3611a226a7bc27775395118385f95e9a8",
+    "file": "dfda1b13c5042e2949d64da16fe03ee2a8962fa3418c8331eb65ec806bb08579"
+  }
+}

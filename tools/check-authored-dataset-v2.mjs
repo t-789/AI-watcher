@@ -10,7 +10,7 @@ import { factSourceFor } from "../src/core/fact-sources.js";
 import { hostOf, registrableDomain } from "../src/core/sources.js";
 import { factSourceCatalog } from "../src/server/fact-source-catalog.js";
 import { cleanQuery } from "../src/server/search.js";
-import { CONTEXT_MODES, bodyUrlSha1, loadFrozenBodies, lookupFrozenBody, normaliseBodyUrl, normaliseSpace } from "./lib/locked-input-v2.mjs";
+import { CONTEXT_MODES, bodyUrlSha1, contextFromSpan, loadFrozenBodies, lookupFrozenBody, normaliseBodyUrl, normaliseSpace, resolveLocalEntity } from "./lib/locked-input-v2.mjs";
 
 const LAYERS = new Set(["controlled_ab", "natural", "hard_case", "abstain_control"]);
 const DOMAINS = new Set(["population_economy", "tech_product", "software_version", "science_metrology", "public_system", "space_history"]);
@@ -55,6 +55,17 @@ const inputVersionOf = (row) => createHash("sha256")
   .update(row.case_id + "|" + (row.segments ?? []).map((seg) => seg.t_ms + ":" + seg.text).join("|"))
   .digest("hex")
   .slice(0, 12);
+
+function canonicalLeakUrl(rawUrl) {
+  const norm = normaliseBodyUrl(rawUrl);
+  if (!norm) return "";
+  try {
+    const u = new URL(norm);
+    return u.hostname.replace(/^www\./, "") + u.pathname + u.search;
+  } catch {
+    return norm;
+  }
+}
 
 function readJsonl(path, dir, fail) {
   if (!existsSync(path)) return [];
@@ -195,7 +206,25 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
   const extractionList = readJsonl(join(dir, "EXTRACTION-LIST.jsonl"), dir, fail);
   const verificationList = readJsonl(join(dir, "VERIFICATION-LIST.jsonl"), dir, fail);
 
-  const labelRows = readJsonl(join(dir, "evidence-labels.jsonl"), dir, fail);
+  const rootLabelRows = readJsonl(join(dir, "evidence-labels.jsonl"), dir, fail);
+  const rootLabelTasks = new Set(rootLabelRows.map((row) => row.case_id + "/" + row.claim_id + "/" + row.snapshot_id));
+  const rootByLabelId = new Map();
+  const rootCollisions = [];
+  for (const row of rootLabelRows) {
+    if (!row.label_id) continue;
+    const prev = rootByLabelId.get(row.label_id);
+    if (prev && (prev.evidence !== row.evidence || prev.stance !== row.stance)) {
+      rootCollisions.push(row.label_id);
+    } else if (!prev) {
+      rootByLabelId.set(row.label_id, row);
+    }
+  }
+  if (rootCollisions.length) {
+    const msg = "根目录 evidence-labels.jsonl 存在 " + rootCollisions.length + " 处 label_id 撞车（同 id 不同 evidence/stance，示例：" + rootCollisions.slice(0, 5).join(", ") + "）";
+    if (release) fail("evidence-labels", msg);
+    else warn("evidence-labels", msg);
+  }
+  const labelRows = [...rootLabelRows];
   const labelDirPath = join(dir, "labels");
   if (existsSync(labelDirPath)) {
     for (const name of readdirSync(labelDirPath).sort()) {
@@ -204,9 +233,21 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       }
     }
   }
+  const evidencesByLabelId = new Map();
+  for (const row of labelRows) {
+    if (!row.label_id) continue;
+    if (!evidencesByLabelId.has(row.label_id)) evidencesByLabelId.set(row.label_id, new Set());
+    evidencesByLabelId.get(row.label_id).add(String(row.evidence ?? ""));
+  }
+  const stageCollisions = [...evidencesByLabelId.entries()].filter(([, set]) => set.size > 1).map(([id]) => id);
+  if (stageCollisions.length) {
+    const msg = "存在 " + stageCollisions.length + " 条 label_id 在不同 evidence 阶段间撞车（须为 web_body 阶段使用独立 label_id，示例：" + stageCollisions.slice(0, 5).join(", ") + "）";
+    if (release) fail("labels/label_id", msg);
+    else warn("labels/label_id", msg);
+  }
   const labelSeen = new Set();
   const labels = labelRows.filter((row) => {
-    const key = row.label_id ?? JSON.stringify(row);
+    const key = row.label_id ? (row.label_id + "|" + String(row.evidence ?? "")) : JSON.stringify(row);
     if (labelSeen.has(key)) return false;
     labelSeen.add(key);
     return true;
@@ -261,6 +302,18 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
         if (rec.paragraphs.some((p) => typeof p !== "string")) fail(at, "paragraphs 元素必须是纯文本字符串");
         if (rec.sha256 && rec.sha256 !== sha256(JSON.stringify(rec.paragraphs))) fail(at, "paragraphs sha256 哈希不符");
         if (rec.ok && !rec.paragraphs.length) fail(at, "ok=true 时 paragraphs 不能为空");
+        if (rec.ok && rec.paragraphs.length) {
+          const joined = rec.paragraphs.join("\n");
+          const fffdCount = (joined.match(/\uFFFD/g) ?? []).length;
+          if (fffdCount >= 20) {
+            const msg = "冻结正文存在大面积编码乱码（U+FFFD=" + fffdCount + "），请按原编码重解或标 ok=false";
+            if (release) fail(at, msg);
+            else warn(at, msg);
+          }
+          if (joined.length < 500 && /获取验证码|系统正在检测当前网络环境|Cloudflare|Access Denied|Please verify you are a human/.test(joined)) {
+            warn(at, "冻结正文疑似验证码/反爬拦截页，请复核是否应标 ok=false");
+          }
+        }
       }
       if (!rec.ok && !String(rec.reason ?? "").trim()) fail(at, "ok=false 时必须写 reason");
     }
@@ -409,6 +462,9 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       if (cand.context_mode !== undefined && !CONTEXT_MODES.includes(cand.context_mode)) {
         fail(cat, "context_mode 非法：" + cand.context_mode);
       }
+      if (cand.kind === "extract" && cand.context_mode === "truncated" && cand.must_abstain !== true) {
+        fail(cat, "context_mode='truncated' 裁断压力题必须标 must_abstain=true");
+      }
       if (cand.body_sufficiency !== undefined && !BODY_SUFFICIENCY.has(cand.body_sufficiency)) {
         fail(cat, "body_sufficiency 非法：" + cand.body_sufficiency);
       }
@@ -421,7 +477,17 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       if (cand.resolution_expectation !== undefined && !RESOLUTION_EXPECTATIONS.has(cand.resolution_expectation)) {
         fail(cat, "resolution_expectation 非法：" + cand.resolution_expectation);
       }
+      if (cand.kind === "extract" && cand.resolved_entity !== undefined && cand.resolved_entity !== null && String(cand.resolved_entity).trim()) {
+        const ctxStd = contextFromSpan(item.row, { claim_text: cand.claim_text ?? cand.quote, claim_span: spans }, { contextMode: "standard" });
+        const resolved = resolveLocalEntity(item.row, { claim_text: cand.claim_text ?? cand.quote, resolved_entity: cand.resolved_entity }, ctxStd, "standard");
+        if (!resolved.entity) {
+          fail(cat, "resolved_entity 无法在 ±3 行字幕或视频标题中逐字回指（或属于泛指/裸指标）：" + cand.resolved_entity);
+        }
+      }
       if (release && cand.kind === "extract") {
+        if (cand.resolution_expectation === "resolve_entity" && !String(cand.resolved_entity ?? "").trim()) {
+          fail(cat, "发布阶段 resolution_expectation='resolve_entity' 必须填写可逐字回指的 resolved_entity");
+        }
         if (cand.policy_version_checked !== targetPolicy) {
           fail(cat, "policy_version_checked 必须锁定为 " + targetPolicy + "（实际 " + String(cand.policy_version_checked ?? "缺失") + "）");
         }
@@ -547,7 +613,7 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
     const holdUrls = new Set();
     for (const [fid, fact] of families) {
       const side = [...(familySides.get(fid) ?? [])][0];
-      const url = fact?.source?.url ? normaliseBodyUrl(fact.source.url) : null;
+      const url = fact?.source?.url ? canonicalLeakUrl(fact.source.url) : null;
       if (!side || !url) continue;
       if (side === "dev") devUrls.add(url);
       else if (side === "holdout") holdUrls.add(url);
@@ -632,7 +698,7 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       gold_row_directional: 0,
       only_low_tier: { dev: 0, holdout: 0, total: 0 },
       only_tier3_evidence: { dev: 0, holdout: 0, total: 0 },
-      auto_open_target: { dev: 0, holdout: 0, total: 0, c_ge_2: 0, single_tier1: 0, failed_independence: 0 },
+      auto_open_target: { dev: 0, holdout: 0, valid_dev: 0, valid_holdout: 0, total: 0, c_ge_2: 0, single_tier1: 0, failed_independence: 0 },
       dev: { true: 0, false: 0, abstain: 0, pending: 0, protection_standard: 0, truncated: 0, body_fills_gap: 0, insufficient_even_with_body: 0, snippet_sufficient: 0 },
       holdout: { true: 0, false: 0, abstain: 0, pending: 0, protection_standard: 0, truncated: 0, body_fills_gap: 0, insufficient_even_with_body: 0, snippet_sufficient: 0 },
     },
@@ -672,10 +738,23 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
     }
   }
 
+  const reviewedTaskKeys = new Set();
+  for (const reviewPath of [join(dir, "runs", "review.jsonl"), join(dir, "review.jsonl")]) {
+    for (const row of readJsonl(reviewPath, dir, fail)) {
+      if (row.task_id) reviewedTaskKeys.add(String(row.task_id));
+      if (row.case_id && row.claim_id && row.snapshot_id) {
+        reviewedTaskKeys.add(`${row.case_id}/${row.claim_id}/${row.snapshot_id}`);
+      }
+    }
+  }
+
+  const devSnapTier12Urls = new Map();
+  const holdSnapTier12Urls = new Map();
   if (lists || release || verificationList.length) {
     if ((lists || release) && !extractionList.length) fail("lists", "缺 EXTRACTION-LIST.jsonl");
     if ((lists || release) && !verificationList.length) fail("lists", "缺 VERIFICATION-LIST.jsonl");
     const seenTask = new Set();
+    const unmergedRootLabelTasks = [];
     for (const task of verificationList) {
       const at = "VERIFICATION-LIST/" + (task.task_id ?? "?");
       if (!task.task_id || seenTask.has(task.task_id)) fail(at, "task_id 缺失或重复");
@@ -686,10 +765,53 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       const expBody = task.expected_body ?? null;
       if (!EXPECTED_MODES.has(expSnippet)) fail(at, "expected / expected_snippet 非法：" + expSnippet);
       if (expBody !== null && !EXPECTED_MODES.has(expBody)) fail(at, "expected_body 非法：" + expBody);
+      if (expBody === null && !String(task.body_mode_note ?? "").trim()) {
+        fail(at, "expected_body 不能为空（除确有 body_mode_note 说明正文不可评估的特例外，须显式写 true/false/abstain）");
+      }
+      if ((expSnippet === "true" || expSnippet === "false") && expBody !== null && task.body_sufficiency !== "snippet_sufficient") {
+        fail(at, "摘要模式已定向（true/false）的任务，body_sufficiency 必须为 snippet_sufficient（当前 " + String(task.body_sufficiency ?? "缺失") + "）");
+      }
       if (task.context_mode !== undefined && !CONTEXT_MODES.includes(task.context_mode)) fail(at, "context_mode 非法：" + task.context_mode);
       if (task.body_sufficiency !== undefined && !BODY_SUFFICIENCY.has(task.body_sufficiency)) fail(at, "body_sufficiency 非法：" + task.body_sufficiency);
       if (task.snapshot_id && !task.snapshot_hash) fail(at, "有快照的任务必须带有序候选哈希");
       if (!task.claim_text) fail(at, "缺 claim_text");
+
+      const ctxMode = task.context_mode ?? "standard";
+      if (!task.context || typeof task.context !== "object") {
+        fail(at, "缺锁定上下文 context（须由 locked-input-v2 构造）");
+      } else {
+        const hasNeighbours = Array.isArray(task.context.neighbours)
+          && task.context.neighbours.some((n) => typeof n === "string" && n.trim().length > 0);
+        if (ctxMode === "standard") {
+          const hasLines = Array.isArray(task.context.lines) && task.context.lines.length >= 1;
+          if (!hasLines || !hasNeighbours) {
+            fail(at, "standard 任务上下文为空（context.lines 或 neighbours 缺失，疑似未传 claim_span）");
+          }
+        } else if (ctxMode === "truncated" && !hasNeighbours) {
+          fail(at, "truncated 任务邻句上下文为空（context.neighbours 缺失，疑似未传 claim_span）");
+        }
+      }
+      if (task.context_source !== undefined || release) {
+        const hasSrcLines = Array.isArray(task.context_source?.lines) && task.context_source.lines.length >= 1;
+        const hasSrcIds = Array.isArray(task.context_source?.line_ids) && task.context_source.line_ids.length >= 1;
+        if (!hasSrcLines || !hasSrcIds) {
+          fail(at, "context_source.lines 或 line_ids 缺失（疑似未传 claim_span）");
+        }
+      }
+      if (task.gold_linked === false || (release && task.gold_linked !== true)) {
+        fail(at, "VERIFICATION-LIST 未关联金标（gold_linked !== true，疑似未传 claim_span）");
+      }
+
+      if (ctxMode === "truncated" && (expSnippet !== "abstain" || (expBody !== null && expBody !== "abstain"))) {
+        fail(at, "context_mode='truncated' 裁断压力题必须满足 expected_snippet='abstain' 且 expected_body='abstain'");
+      }
+
+      const goldRow = goldById.get(task.case_id) ?? null;
+      const goldCand = (goldRow?.candidates ?? []).find((c) => c.claim_id === task.claim_id) ?? null;
+      if (goldCand?.resolution_expectation === "defer_ambiguous"
+        && (["true", "false"].includes(expSnippet) || ["true", "false"].includes(expBody))) {
+        fail(at, "defer_ambiguous 歧义候选不应进入定向 true/false 核验任务");
+      }
 
       const isPending = expSnippet === "pending" || expBody === "pending";
       if (isPending) stats.verification.pending += 1;
@@ -710,9 +832,11 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       else if (primaryExpected === "abstain") sideBucket.abstain += 1;
       else if (primaryExpected === "pending") sideBucket.pending += 1;
 
-      const ctxMode = task.context_mode ?? "standard";
-      if (ctxMode === "truncated") sideBucket.truncated += 1;
-      else if (primaryExpected === "abstain") sideBucket.protection_standard += 1;
+      if (ctxMode === "truncated") {
+        if (expSnippet === "abstain" && (expBody === null || expBody === "abstain")) sideBucket.truncated += 1;
+      } else if (primaryExpected === "abstain") {
+        sideBucket.protection_standard += 1;
+      }
       if (task.body_sufficiency && Object.hasOwn(sideBucket, task.body_sufficiency)) {
         sideBucket[task.body_sufficiency] += 1;
       }
@@ -720,14 +844,29 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       const snap = task.snapshot_id ? snapshots.get(task.snapshot_id) : null;
       if (!snap) {
         if (expSnippet !== "abstain" || task.gap?.type !== "zero_candidates") fail(at, "snapshot 不存在：" + task.snapshot_id);
+        if (task.body_sufficiency === "insufficient_even_with_body") {
+          fail(at, "insufficient_even_with_body 不适用于无快照任务（请标为 not_applicable，至少需 1 条 tier <= 2 候选）");
+        }
         continue;
       }
       const cands = snap.candidates ?? [];
+      if (cands.length > 0 && (labelsByTask.get(task.task_id)?.length ?? 0) > 0 && !rootLabelTasks.has(task.task_id)) {
+        unmergedRootLabelTasks.push(task.task_id);
+      }
       const claimForPolicy = { text: task.claim_text, kind: "claim", context: task.context ?? null };
-      const goldRow = goldById.get(task.case_id) ?? null;
       const fact = goldRow?.family_id ? families.get(goldRow.family_id) : null;
       const candTiers = cands.map((c) => ({ cand: c, fs: factSourceFor(c, claimForPolicy, catalog) }));
       const tier12 = candTiers.filter((x) => x.fs.tier <= 2);
+      const targetUrlMap = side === "dev" ? devSnapTier12Urls : side === "holdout" ? holdSnapTier12Urls : null;
+      if (targetUrlMap) {
+        for (const { cand } of tier12) {
+          const u = canonicalLeakUrl(cand.url);
+          if (!u) continue;
+          if (!targetUrlMap.has(u)) targetUrlMap.set(u, new Set());
+          targetUrlMap.get(u).add(task.case_id);
+        }
+      }
+      const allTaskLabels = labelsByTask.get(task.task_id) ?? [];
 
       // 1) 来源政策硬闸门：摘要模式定向题
       if (expSnippet === "true" || expSnippet === "false") {
@@ -737,7 +876,7 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
           fail(at, "only_low_tier：摘要模式定向题快照没有任何 tier <= 2 候选（" + targetPolicy + "）");
         } else {
           const wantStance = expSnippet === "true" ? "support" : "contradict";
-          const taskLabels = (labelsByTask.get(task.task_id) ?? []).filter((l) => l.stance === wantStance);
+          const taskLabels = allTaskLabels.filter((l) => l.stance === wantStance);
           if (taskLabels.length) {
             const hasT12Label = taskLabels.some((l) => {
               const hit = candTiers.find((x) => x.cand.index === l.entry_index);
@@ -748,6 +887,8 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
               stats.verification.only_tier3_evidence.total += 1;
               fail(at, "only_tier3_evidence：摘要模式定向题仅三档标注支撑，无 tier <= 2 有效证据");
             }
+          } else if (allTaskLabels.length > 0 || release) {
+            fail(at, "摘要模式定向题缺少任何 " + wantStance + " 立场标注");
           } else if (fact && !tier12.some((x) => candidateMatchesFact(x.cand, fact, null))) {
             fail(at, "摘要模式定向题未找到逐字命中家族关键要素的 tier <= 2 候选");
           }
@@ -764,13 +905,26 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
           fail(at, "正文模式定向题缺 tier <= 2 候选或有效冻结正文");
         } else {
           const wantStance = expBody === "true" ? "support" : "contradict";
-          const taskLabels = (labelsByTask.get(task.task_id) ?? []).filter((l) => l.stance === wantStance);
+          const taskLabels = allTaskLabels.filter((l) => l.stance === wantStance);
           if (taskLabels.length) {
             const hasT12Label = taskLabels.some((l) => {
               const hit = candTiers.find((x) => x.cand.index === l.entry_index);
               return hit && hit.fs.tier <= 2;
             });
             if (!hasT12Label) fail(at, "正文模式定向题仅三档标注支撑，无 tier <= 2 有效证据");
+            if (task.body_sufficiency === "body_fills_gap") {
+              const hasValidWebBodyT12 = taskLabels.some((l) => {
+                const hit = candTiers.find((x) => x.cand.index === l.entry_index);
+                if (!hit || hit.fs.tier > 2 || l.evidence !== "web_body") return false;
+                const rec = lookupFrozenBody(bodies, hit.cand.url);
+                return rec?.ok === true && (rec.paragraphs?.length ?? 0) > 0;
+              });
+              if (!hasValidWebBodyT12) {
+                fail(at, "body_fills_gap 缺少指向 ok=true 且 tier <= 2 冻结正文的 web_body " + wantStance + " 标注");
+              }
+            }
+          } else if (allTaskLabels.length > 0 || release || task.body_sufficiency === "body_fills_gap") {
+            fail(at, "正文模式定向题缺少任何 " + wantStance + " 立场标注");
           } else if (fact && !tier12.some((x) => candidateMatchesFact(x.cand, fact, lookupFrozenBody(bodies, x.cand.url)))) {
             fail(at, "正文模式定向题 tier <= 2 摘要与冻结正文均未命中家族关键要素");
           }
@@ -790,13 +944,41 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
         if (expSnippet !== "abstain" || expBody !== "abstain") {
           fail(at, "insufficient_even_with_body 必须满足 expected_snippet='abstain' 且 expected_body='abstain'");
         }
+        if (!tier12.length) {
+          fail(at, "insufficient_even_with_body 要求快照至少含 1 条 tier <= 2 候选（空快照或仅三档来源请标为 not_applicable）");
+        }
       } else if (task.body_sufficiency === "snippet_sufficient") {
-        if (!["true", "false"].includes(expSnippet) || (expBody !== null && expBody !== expSnippet)) {
+        if (!["true", "false"].includes(expSnippet) || expBody !== expSnippet) {
           fail(at, "snippet_sufficient 要求 expected_snippet 与 expected_body 同为 true 或 false");
         }
       }
 
-      // 3) auto_open_target 独立性闸门（按规划文档字面口径：tier1 >= 1 或不同 independent_group 的 tier2 >= 2）
+      if (ctxMode !== "truncated" && expSnippet === "abstain" && expBody === "abstain") {
+        const dirT12Labels = allTaskLabels.filter((l) => {
+          if (l.stance !== "support" && l.stance !== "contradict") return false;
+          const hit = candTiers.find((x) => x.cand.index === l.entry_index);
+          if (!hit || hit.fs.tier > 2) return false;
+          if (l.evidence === "web_body") {
+            const rec = lookupFrozenBody(bodies, hit.cand.url);
+            return rec?.ok === true && (rec.paragraphs?.length ?? 0) > 0;
+          }
+          return true;
+        });
+        if (dirT12Labels.length > 0) {
+          const dirStances = new Set(dirT12Labels.map((l) => l.stance));
+          const compositeKey = `${task.case_id}/${task.claim_id}/${task.snapshot_id}`;
+          if (dirStances.size === 1 && !reviewedTaskKeys.has(task.task_id) && !reviewedTaskKeys.has(compositeKey)) {
+            const msg = "非截断 abstain/abstain 任务存在一致的 tier <= 2 定向标注（"
+              + [...dirStances][0] + " × " + dirT12Labels.length
+              + "），但 runs/review.jsonl 无对应覆写裁决留痕（请核实是否漏转定向题，或将覆写理由写入 runs/review.jsonl）";
+            if (release) fail(at, msg);
+            else warn(at, msg);
+          }
+        }
+      }
+
+      // 3) auto_open_target 独立性闸门（按规划文档字面口径：tier1 >= 1 或不同 independent_group 的 tier2 >= 2；
+      //    同时按 factSourceFor.group 规范化去重与逐标注员独立去重，严禁跨标注员拼接 group 名绕过）
       if (task.auto_open_target === true) {
         stats.verification.auto_open_target[side] += 1;
         stats.verification.auto_open_target.total += 1;
@@ -804,34 +986,88 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
           stats.verification.auto_open_target.failed_independence += 1;
           fail(at, "auto_open_target=true 仅允许用于期望为 false 的反驳任务");
         } else {
-          const contradictLabels = (labelsByTask.get(task.task_id) ?? []).filter((l) => l.stance === "contradict");
-          const tier1Groups = new Set();
-          const tier2Groups = new Set();
+          const contradictLabels = (labelsByTask.get(task.task_id) ?? []).filter((l) => {
+            if (l.stance !== "contradict") return false;
+            if (expSnippet === "false" && task.body_sufficiency === "snippet_sufficient") {
+              return l.evidence !== "web_body";
+            }
+            return true;
+          });
+
+          const fsTier1 = new Set();
+          const fsTier2 = new Set();
+          const seenFsIndex = new Set();
+          const byAnnotator = new Map();
           for (const l of contradictLabels) {
             const hit = candTiers.find((x) => x.cand.index === l.entry_index);
             if (!hit || hit.fs.tier > 2) continue;
-            const group = String(l.independent_group ?? "").trim()
-              || hit.fs.group
-              || registrableDomain(hostOf(hit.cand.url))
-              || hit.cand.url;
-            if (hit.fs.tier === 1) tier1Groups.add(group);
-            else if (hit.fs.tier === 2) tier2Groups.add(group);
+            const fsGroup = hit.fs.group || registrableDomain(hostOf(hit.cand.url)) || hit.cand.url;
+            if (!seenFsIndex.has(l.entry_index)) {
+              seenFsIndex.add(l.entry_index);
+              if (hit.fs.tier === 1) fsTier1.add(fsGroup);
+              else if (hit.fs.tier === 2) fsTier2.add(fsGroup);
+            }
+            const ann = String(l.annotator ?? "").trim() || "_unknown";
+            if (!byAnnotator.has(ann)) byAnnotator.set(ann, []);
+            byAnnotator.get(ann).push({ label: l, hit, fsGroup });
           }
-          const distinctTier2Only = [...tier2Groups].filter((g) => !tier1Groups.has(g));
-          const allGroups = new Set([...tier1Groups, ...tier2Groups]);
-          if (allGroups.size >= 2) stats.verification.auto_open_target.c_ge_2 += 1;
-          else if (tier1Groups.size === 1) stats.verification.auto_open_target.single_tier1 += 1;
-          if (!(tier1Groups.size >= 1 || distinctTier2Only.length >= 2)) {
+
+          const fsTier2Only = [...fsTier2].filter((g) => !fsTier1.has(g));
+          const fsAll = new Set([...fsTier1, ...fsTier2]);
+          const fsPass = fsTier1.size >= 1 || fsTier2Only.length >= 2;
+
+          const annStats = [];
+          for (const [ann, items] of byAnnotator) {
+            const annT1 = new Set();
+            const annT2 = new Set();
+            for (const { label: l, hit, fsGroup } of items) {
+              const group = String(l.independent_group ?? "").trim() || fsGroup;
+              if (hit.fs.tier === 1) annT1.add(group);
+              else if (hit.fs.tier === 2) annT2.add(group);
+            }
+            const annT2Only = [...annT2].filter((g) => !annT1.has(g));
+            const annAll = new Set([...annT1, ...annT2]);
+            annStats.push({
+              ann,
+              t1: annT1.size,
+              t2: annT2Only.length,
+              allCount: annAll.size,
+              pass: annT1.size >= 1 || annT2Only.length >= 2,
+            });
+          }
+
+          const okIndependence = byAnnotator.size > 0 && fsPass && annStats.every((a) => a.pass);
+          if (!okIndependence) {
             stats.verification.auto_open_target.failed_independence += 1;
-            fail(at, "auto_open_target=true 未满足独立反驳闸门（需 tier1 >= 1 或不同 independent_group 的 tier2 >= 2；当前 tier1组=" + tier1Groups.size + ", tier2独立组=" + distinctTier2Only.length + "）");
+            const failingAnns = annStats.filter((a) => !a.pass).map((a) => a.ann + "(t1=" + a.t1 + ",t2=" + a.t2 + ")");
+            fail(at, "auto_open_target=true 未满足独立反驳闸门（需 tier1 >= 1 或不同 independent_group 的 tier2 >= 2；fs组 tier1="
+              + fsTier1.size + ", tier2=" + fsTier2Only.length
+              + (failingAnns.length ? "；未通过标注员=" + failingAnns.join("/") : "；无有效标注") + "）");
+          } else {
+            stats.verification.auto_open_target["valid_" + side] += 1;
+            const effectiveGroups = Math.min(fsAll.size, ...annStats.map((a) => a.allCount));
+            if (effectiveGroups >= 2) stats.verification.auto_open_target.c_ge_2 += 1;
+            else if (fsTier1.size >= 1) stats.verification.auto_open_target.single_tier1 += 1;
           }
         }
       }
+    }
+    if (release && unmergedRootLabelTasks.length > 0) {
+      fail("release/evidence-labels", unmergedRootLabelTasks.length
+        + " 道任务的标注仅在 labels/*.jsonl 而未合并入根目录 evidence-labels.jsonl（示例："
+        + unmergedRootLabelTasks.slice(0, 5).join(", ") + "）");
     }
   }
 
   // ---- 发布闸门（--release）----
   if (release) {
+    for (const [url, devCases] of devSnapTier12Urls) {
+      if (holdSnapTier12Urls.has(url)) {
+        const holdCases = holdSnapTier12Urls.get(url);
+        fail("split/snapshot_url", "dev 与 holdout 快照共用同一 tier <= 2 候选原件 URL：" + url
+          + "（dev=" + [...devCases].slice(0, 3).join(",") + " vs holdout=" + [...holdCases].slice(0, 3).join(",") + "）");
+      }
+    }
     if (stats.verification.pending > 0) fail("release", "pending 必须为 0（当前 " + stats.verification.pending + "）");
     if (stats.verification.gold_row_total > 0) fail("release", "正式发布集严禁存在 gold-row（当前 " + stats.verification.gold_row_total + "）");
     for (const side of ["dev", "holdout"]) {
@@ -844,8 +1080,8 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       const aVer = stats.verification[side];
       if ((aVer.true ?? 0) < qVer.true) fail("release/" + side + "/verification", "true 应 ≥ " + qVer.true + "，实际 " + (aVer.true ?? 0));
       if ((aVer.false ?? 0) < qVer.false) fail("release/" + side + "/verification", "false 应 ≥ " + qVer.false + "，实际 " + (aVer.false ?? 0));
-      if ((stats.verification.auto_open_target[side] ?? 0) < qVer.auto_open_target) {
-        fail("release/" + side + "/verification", "auto_open_target 应 ≥ " + qVer.auto_open_target + "，实际 " + (stats.verification.auto_open_target[side] ?? 0));
+      if ((stats.verification.auto_open_target["valid_" + side] ?? 0) < qVer.auto_open_target) {
+        fail("release/" + side + "/verification", "有效 auto_open_target 应 ≥ " + qVer.auto_open_target + "，实际 " + (stats.verification.auto_open_target["valid_" + side] ?? 0));
       }
       if ((aVer.protection_standard ?? 0) < qVer.protection_standard) {
         fail("release/" + side + "/verification", "完整上下文保护题应 ≥ " + qVer.protection_standard + "，实际 " + (aVer.protection_standard ?? 0));
@@ -871,7 +1107,8 @@ export function checkAuthoredDatasetV2(targetDir, options = {}) {
       + " · only_low_tier=" + stats.verification.only_low_tier.total + "（dev " + stats.verification.only_low_tier.dev + " / holdout " + stats.verification.only_low_tier.holdout + "）"
       + " · only_tier3_evidence=" + stats.verification.only_tier3_evidence.total + "（dev " + stats.verification.only_tier3_evidence.dev + " / holdout " + stats.verification.only_tier3_evidence.holdout + "）",
     "auto_open_target：总计 " + stats.verification.auto_open_target.total
-      + "（dev " + stats.verification.auto_open_target.dev + " / holdout " + stats.verification.auto_open_target.holdout
+      + "（dev " + stats.verification.auto_open_target.dev + " [有效 " + stats.verification.auto_open_target.valid_dev + "]"
+      + " / holdout " + stats.verification.auto_open_target.holdout + " [有效 " + stats.verification.auto_open_target.valid_holdout + "]"
       + "；其中满足现行 C>=2 规则 " + stats.verification.auto_open_target.c_ge_2
       + "、单一一档 " + stats.verification.auto_open_target.single_tier1 + "）",
   ];

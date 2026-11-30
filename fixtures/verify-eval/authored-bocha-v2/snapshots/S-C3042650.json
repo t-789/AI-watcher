@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-C3042650",
+  "query_id": "b5-dev/Q-44",
+  "provider": "bocha",
+  "query": "Windows 11 LTSC 2024 支持 2029 2034 IoT 企业版",
+  "clean_query": "Windows 11 LTSC 2024 支持 2029 2034 IoT 企业版",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T09:54:02Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lingdu6666/article/details/145386737",
+      "title": "微软正式发布:Windows 11 IoT 企业版 LTSC 2024 !不挑硬件、速度快,10年支持,强烈推荐安装_windows 11 enterprise ltsc 2024-CSDN博客",
+      "snippet": "微软正式发布:Windows\n11\nIoT\n企业版\nLTSC\n2024\n!不挑硬件、速度快,10年支持,强烈推荐安装\n最新推荐文章于\n2026-02-26\n01:05:44\n发布",
+      "summary": "微软正式发布:Windows\n11\nIoT\n企业版\nLTSC\n2024\n!不挑硬件、速度快,10年支持,强烈推荐安装\n最新推荐文章于\n2026-02-26\n01:05:44\n发布",
+      "date_published": "2025-01-28T12:15:44+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://bbs.pcbeta.com/viewthread-2016770-1-1.html",
+      "title": "Windows 11 LTSC 2024 & IoT LTSC 2024 MVS （26100.1742）",
+      "snippet": "Windows 11 企业版 LTSC 2024((Final, GA) MVS(26100.1742)\n 1、英文\nhttps://myvs.download.prss.microsoft.com/",
+      "summary": "Windows 11 企业版 LTSC 2024((Final, GA) MVS(26100.1742)\n 1、英文\nhttps://myvs.download.prss.microsoft.com/dbazure/en-us_windows_11_enterprise_ltsc_2024_x64_dvd_965cfb00.iso?t=01cf967c-b01c-463f-aacf-e55044ee6f2e&P1=1727829473&P2=601&P3=2&P4=mm618etprRU83CFsMynz6HxCIFtBbQSOKJH7JrzkSqML%2b2AuRDIzd8efR0mEbVeA11XOrhnYljaaNWthBSP60jx%2fPD54qRHoP%2bpgs1pKeOWnD5REAeJYX6LtIILxuToe%2fZhvpkaBNRnivilcatAaoScBjNX1jiurrJHDTnwmzG0Lmn5pgU67VdlsYjHaEGNfYjUT2S%2fLHV%2b8GeFguX0xsu15IXrQES6AmPjUud7JHvvrzOU05CYgWPz%2bGgKrRSqDlScwqb%2bhGnWT92m4YcXxXsteaJHsUsZ0%2fY7ZHsjPaB1qoiLgGtKZo1dx0VkaG8pC1%2b8YfTVeoIMNivdknVpXQg%3d%3d&su=1\n复制代码\n2、简体中文\nhttps://myvs.download.prss.microsoft.com/dbazure/zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso?t=f7d3fe20-ec99-449c-8173-649d349d6957&P1=1727829697&P2=601&P3=2&P4=LDq",
+      "date_published": "2024-10-02T07:32:00+08:00",
+      "site_name": "PCEBTA社区"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sysgeek.cn/windows-11-iot-enterprise-ltsc-2024-features/",
+      "title": "Windows 11 IoT Enterprise LTSC 2024 发布:赋能边缘计算创新 - 系统极客",
+      "snippet": "Windows 11 IoT Enterprise LTSC 2024 正式发布!它是微软在物联网(IoT)领域持续创新的结晶,致力于为设备制造商提供更智能、安全、灵活的边缘计算平台。 Windows",
+      "summary": "Windows 11 IoT Enterprise LTSC 2024 正式发布!它是微软在物联网(IoT)领域持续创新的结晶,致力于为设备制造商提供更智能、安全、灵活的边缘计算平台。 Windows 11 IoT Enterprise LTSC 2024 不仅继承了先前版本的优秀功能,更融入了众多创新功能。它将为专用设备带来突破性的体验,并延续 LTSC",
+      "date_published": "2024-05-27T17:30:48+08:00",
+      "site_name": "系统极客"
+    },
+    {
+      "index": 4,
+      "url": "https://www.vgover.com/news/124756",
+      "title": "你升级了吗? Windows 11 IoT Enterprise LTSC 24H2 上手体验_电玩帮",
+      "snippet": "微软与2024年10月1日发布 Windows 11 2024 更新(24H2)及LTSC 版本。 LTSC     LTSC(Long Time Service Channel,长期服务通道)(原名",
+      "summary": "微软与2024年10月1日发布 Windows 11 2024 更新(24H2)及LTSC 版本。 LTSC     LTSC(Long Time Service Channel,长期服务通道)(原名 LTSB(Long Time Service Branch,长期服务分支)) 每2至3年发布 ,与企业版类似,但不能接受功能性更新以及无法使用某些功能(如Microsoft Store,前身为Windows Store),不过会给予公司用户更多控制更新进程的权力。     简而言之就是官方精简版,主要供政企使用。更新少,仅提供安全与维护更新。支持周期长。      Windows 11 IoT 企业版 LTSC 2024: 2034‐10‐10 维护终止      Windows 11 企业版 LTSC 2024: 2029 维护终止     Windows 10   IOT 企业版 LTSC 2021: 2032-01-13 维护终止 安装     目前只有 US 英文版本镜像,安装后可以手动安装中文语言包。     首次进入系统无强制联网登录微软账户, 允许使用本地账户登录。     Enterprise LTSC 2024 提供中文镜像,安装后可以自由在 IOT 与非IOT 版本中转换。 激活     支持数字激活。 应用     与2021 版本基本保持一致,无Microsoft Store,去除大部分预装软件。     如果需要 Microsoft Store 可以通过命令 wsreset -i 安装。 界面     与Windows 11 保持一致。 性能 / 游戏     系统流畅度不如 Windows 10。资源管理器比 Windows 10 卡。任务管理器比 Windows 10 卡。     包含 AMD CPU 性能提升的更新。     游戏性能",
+      "date_published": "2024-10-08T01:17:59+08:00",
+      "site_name": "电玩帮"
+    },
+    {
+      "index": 5,
+      "url": "https://m.ddooo.com/softdown/139071.htm",
+      "title": "Windows 11 IoT 企业版 LTSC 2024 24H2 26100.1742 64位简体中文版",
+      "snippet": "软件大小:4.79G 软件语言:简体中文 软件类型:国外软件 软件授权:商业软件 更新时间: 2025/02/26 软件类别:操作系统 应用平台: Windows11\n9.2分\nWindows 11 ",
+      "summary": "软件大小:4.79G 软件语言:简体中文 软件类型:国外软件 软件授权:商业软件 更新时间: 2025/02/26 软件类别:操作系统 应用平台: Windows11\n9.2分\nWindows 11 IoT 企业版 LTSC 2024 是微软官方针对企业用户而开发的一款桌面操作系统,一般又称为Windows 11 IoT LTSC 2024,Windows 11 Enterprise LTSC 24H2 ,属于长期服务版 (LTSC),提供长期支持至2034年,大约每三年发布一次,每个版本都包含上一次 LTSC 版本以来发布的所有新功能和支持,这些功能和支持都包括在 Windows 功能更新中。Windows IoT 企业版 LTSC专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相同的操作系统版本执行关键业务功能的设备。 这些设备通常用于以下行业,其中包括但不限于银行、医疗保健、酒店、制造业和零售行业。 \n 与win11其他版本相比,Windows 11 IoT LTSC 2024同样属于是完整版本的 Windows 11,可以为IoT解决方案提供企业可管理性和安全性。但不会获得新增加功能,只提供安全累积更新,支持控制升级选项。相当于就是官方Win11精简版,稳定流畅,对电脑硬件配置要求较低,可以用数字权利永久激活。同时LTSC版本无应用商店、无微软小娜,无OneDriver、Windows更新提供高级设置可选安装更新方式,快下载体验吧。 \n 为什么客户选择Windows IoT 企业版? \n 客户选择使用 Windows IoT 企业版进行开发主要有以下三点原因: \n1、高效\n 利用现有知识来构建和管理 Windows IoT 企业版设备,并提供强大的工具和技术来快速解锁数据并推动数字转型。 \n2、受信任",
+      "date_published": "2025-02-26T08:00:00+08:00",
+      "site_name": "多多软件站"
+    },
+    {
+      "index": 6,
+      "url": "https://www.423down.com/16471.html",
+      "title": "Windows IoT 企业版 LTSC 2024 官方正式版 - 423Down",
+      "snippet": "微软原版ISO镜像Window 11 企业版 2024 长期服务方案(LTSC) 正式版发布!系统版本24H2,初始内部版26100.1742,LTSC版堪称官方Win11精简版,相对普通企业版来说,",
+      "summary": "微软原版ISO镜像Window 11 企业版 2024 长期服务方案(LTSC) 正式版发布!系统版本24H2,初始内部版26100.1742,LTSC版堪称官方Win11精简版,相对普通企业版来说,不会获得新增加功能,只提供安全累积更新,支持控制升级选项。本页面挖掘来源微软VLSC订阅中心的原版ISO镜像,资源已经过严格检索。 新版变化 Windows 11 - 版本信息 | Microsoft Docshttps://learn.microsoft.com/zh-cn/windows/release-health/windows11-release-informationWindows IoT 企业版 LTSC 2024 中的新增功能 https://learn.microsoft.com/zh-cn/windows/iot/iot-enterprise/whats-new/windows-11-iot-enterprise-ltsc-2024 2024年10月Windows 11 企业版 LTSC 24H2 官方正式版ISO镜像发布 Microsoft Windows 11 Enterprise LTSC 2024 version 24H2 RTM Win11企业版2024长期服务版 (Windows 11 IoT Enterprise LTSC 2024) 提供长期支持至2034年 它相当于就是官方Win11精简版,稳定流畅,对电脑硬件配置要求较低,可以用数字权利永久激活。 LTSC版本无应用商店、无微软小娜,无OneDriver、Windows更新提供高级设置可选安装更新方式。 下载地址 Microsoft Windows 11 企业版 LTSC 2024 官方简体中文正式版(微软原版ISO镜像) ::Microsoft Windows 11 Enterprise",
+      "date_published": "2024-10-09T05:00:54+08:00",
+      "site_name": "www.423down.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.landiannews.com/archives/104068.html",
+      "title": "微软推出Windows 11 IoT Enterprise LTSC 2024正式版 提供10年的安全支持",
+      "snippet": "基于 Windows 11 的首个 LTSC 长期支持版现在已经推出,不过并不是适用于企业的普通版本,而是适用于物联网设备的 Windows 11 IoT 企业长期支持版。\n今天新推出的版本即 Win",
+      "summary": "基于 Windows 11 的首个 LTSC 长期支持版现在已经推出,不过并不是适用于企业的普通版本,而是适用于物联网设备的 Windows 11 IoT 企业长期支持版。\n今天新推出的版本即 Windows 11 IoT Enterprise LTSC 2024,作为长期服务频道版本,该版本提供长达 10 年的安全更新支持,也就是支持周期到 2034 年结束。\n物联网版主要是面向物联网设备制造商提供的,这些制造商可以在自己的物联网设备里使用 Windows 11 IoT 版,这样设备发布后无需进行大型版本更新,而 10 年的支持周期通常也可以满足设备运行的需要。\n作为新版本 Windows 11 IoT Enterprise LTSC 2024 也有一些自己的特点:\n包括任务栏溢出菜单和文件资源管理器的选项卡模式,这个可以简化任务并最大程度地提升工作效率。\n此版本还添加了系统级的实时字幕和语音访问来提高可使用性 (属于辅助功能),盲文显示器可以在多个屏幕阅读器之间无缝切换、Narrator 朗读功能支持新的盲文输入和输出语言等。\n该版本还支持其他设备以无线方式连接和投影到物联网设备中,如果设备使用的是 Arm 芯片,则新包含的 x86 模拟器可以在 Arm 设备上运行 x86 软件。\n作为面向物联网设备的版本,Windows 11 IoT Enterprise LTSC 2024 不会像普通 Windows 11 系统那样提供大量的新功能,不过微软精挑细选了一些合适的功能放在物联网设备上,让 OEM 和开发者们发挥更多创意。\n此次更新微软还增强了物联网系统的安全性,包括一款全新的 Windows 安全应用,让用户可以快速访问病毒防护、防火墙和网络安全等功能。\n同时微软还会 IoT 版的每月累积更新进行优化, 这种新技术让每月累积更新体积更小 、需要消耗的带宽和网络流量更低",
+      "date_published": "2024-05-23T18:05:00+08:00",
+      "site_name": "www.landiannews.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.mydigit.cn/thread-477094-1-1.html",
+      "title": "Windows 11 LTSC 2024来啦 - 电脑软硬派 数码之家",
+      "snippet": "Windows 10/11 企业版 LTSC(长期服务频道)版本旨在提供更长的更新支持(10 年),并且缺少大多数应用商店 (UWP) 应用程序。 Windows 10 GAC(正式发布频道)(即家庭",
+      "summary": "Windows 10/11 企业版 LTSC(长期服务频道)版本旨在提供更长的更新支持(10 年),并且缺少大多数应用商店 (UWP) 应用程序。 Windows 10 GAC(正式发布频道)(即家庭版、专业版)将于 2025 年10 月14 日终止支持。因此,如果您的硬件不支持 Windows 11,那么您可能需要使用 Windows 10 IoT Enterprise LTSC 2021,因为它支持到 2032 年1月13 日或 Windows 11 24H2 IoT 版本(LTSC/GAC 均),因为它们不需要 TPM / 安全启动 / UEFI / 4GB RAM。 Microsoft 为Windows LTSC 版本提供评估 ISO 公共链接,但顾名思义,这些 ISO 用于评估目的,激活时间不能超过 90 天。 Microsoft 在MVS、M365 Admin Center 和OEM 门户上提供完整版的 Windows LTSC,但对于它们,您需要支付高额订阅费。因此,我们需要在第三方上托管文件。您可以在此处查看如何确保文件是真实的。 下载链接 Windows 11 IoT 企业版 LTSC 2024 内部版本 - 26100.1742 这些 ISO 包含以下版本。 Windows 11 企业版 LTSC Windows 11 IoT 企业版 LTSC Windows 11 IoT 企业版订阅 LTSC",
+      "date_published": "2024-10-16T09:12:44+08:00",
+      "site_name": "www.mydigit.cn"
+    },
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/lingdu6666/article/details/145386737",
+      "title": "微软正式发布：Windows 11 IoT 企业版 LTSC 2024 ！不挑硬件、速度快，10年支持，强烈推荐安装",
+      "snippet": "估计很多用户在选择 Windows 11 LTSC 2024 长期服务版,最看重的是它的清爽、稳定和性能!但是Widows 11 LTSC 有两个版本,分别是:Windows 11 企业版 LTSC ",
+      "summary": "估计很多用户在选择 Windows 11 LTSC 2024 长期服务版,最看重的是它的清爽、稳定和性能!但是Widows 11 LTSC 有两个版本,分别是:Windows 11 企业版 LTSC 和 Windows 11  IoT  物联版 LTSC;\n那么这两个版本该如何选择呢?如果你希望能通过数字激活且不需要 TPM ,那么建议选择官方的 Windows 11 IoT 物联版 LTSC ,因为它可以通过  数字许可证 (HWID)  激活成功,可以长期使用,支持长达10年的更新,并且没有任何硬件限制!下方的对比图已经非常明显,如果要选择首选IoT 物联版 \nWindows 11 IoT 企业版 LTSC 专为固定功能专用设备而设计,提供 10 年支持 生命周期 ,包括整整 10 年的质量更新。它是 Windows 的完整版本,提供与 Windows 11 Enterprise 相同的企业可管理性和安全性功能。它具有全球 Windows 生态系统的所有优势,包括能够使用与企业 PC 和笔记本电脑相同的熟悉的开发和管理工具。此版本不包含 Windows 应用商店和内置消费者应用程序等消费者功能。\nloT LTSC下载:主链接: zh-cn_windows_11_iot_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso官方版下载丨最新版下载丨绿色版下载丨APP下载-123云盘\n备用链接 :\nzh-cn_windows_11_iot_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso官方版下载丨最新版下载丨绿色版下载丨APP下载-123云盘\nLTSC中文版: 26100.1.240406-1435.ge_release_CLIENT_ENTERPRISES_OEM_x64FRE.iso - CloudPlus",
+      "date_published": "2025-01-28T20:15:44+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "http://m.sd173.com/soft/12992.html",
+      "title": "Windows 11 IoT 企业版 LTSC 2024 官方正式版ISO镜像",
+      "snippet": "软件标签: Windows 11   \n Windows IoT 企业版 LTSC 专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相",
+      "summary": "软件标签: Windows 11   \n Windows IoT 企业版 LTSC 专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相同的操作系统版本执行关键业务功能的设备。 这些设备通常用于以下行业,其中包括但不限于银行、医疗保健、酒店、制造业和零售行业。\n 我们在设计 Windows IoT 企业版 LTSC 时考虑到了这些用例。 我们在 10 年内支持每个 Windows IoT 企业版 LTSC 版本,并确保特性和功能在该 10 年的生命周期内不会改变。\n 微软原版ISO镜像Window 11 企业版 2024 长期服务方案(LTSC) 正式版发布!系统版本24H2,初始内部版26100.1742,LTSC版堪称官方Win11精简版,相对普通企业版来说,不会获得新增加功能,只提供安全累积更新,支持控制升级选项。本页面挖掘来源微软VLSC订阅中心的原版ISO镜像,资源已经过严格检索。\n 随着每个新的 Windows 版本都带来了令人兴奋的新功能 - Windows 11 IoT 企业版 LTSC 2024 没有什么不同。 本文简要概述了此版本中对设备制造商和 IT 专业人员感兴趣的重要更新。\n 硬件要求 系统会更新系统要求,以便为设备制造商提供更大的灵活性。 有关详细信息,请参阅 Windows IoT 企业版的最低硬件要求\n [23H2] 受限用户体验(以前是多应用展台模式)支持创建受控用户体验,同时保持 Windows 11 桌面的熟悉外观。 非常适合需要访问多个应用的共享设备,管理员可以配置特选体验,以限制干扰和潜在的篡改点,同时将体验集中在设备的专用用途周围。\n 可移动包 Windows IoT 企业版 LTSC 的可移动包支持从 20 扩展到 36 个可移动包。 有关详细信息,请参阅 可移动包",
+      "date_published": "2025-01-18T08:00:00+08:00",
+      "site_name": "m.sd173.com"
+    },
+    {
+      "index": 11,
+      "url": "https://www.pxecn.net/windows/iso/125.html",
+      "title": "Windows11 2024LTSC 官方简体中文正式版（2024年10月发布）",
+      "snippet": "Windows 11 企业版 LTSC/ Windows 11 IoT 企业版 LTSC/ Windows 11 IoT 企业版订阅 LTSC\n64位版本:\nWindows 11 IoT Enterp",
+      "summary": "Windows 11 企业版 LTSC/ Windows 11 IoT 企业版 LTSC/ Windows 11 IoT 企业版订阅 LTSC\n64位版本:\nWindows 11 IoT Enterprise 2024 LTSC (x64) - DVD (Chinese-Simplified) \n文件名称:\nzh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso(4.92G)\nSHA-256:\n-\n下载地址:\nhttps://drive.massgrave.dev/zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso\ned2k://|file|zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso|5287520256|D6E4FE0BA5FD8A2F22FC9C0326481791|/\nmagnet:?xt=urn:btih:b84e74c1dbcc88a02c5b24a6f84383f353a2e1dd&dn=zh-cn_windows_11_enterprise_ltsc_2024_x64_dvd_cff9cd2d.iso&xl=5287520256",
+      "date_published": "2025-02-03T08:00:00+08:00",
+      "site_name": "www.pxecn.net"
+    },
+    {
+      "index": 12,
+      "url": "http://www.ddooo.com/softdown/139071.htm",
+      "title": "Windows 11 IoT LTSC 2024下载-Windows 11 IoT 企业版 LTSC 2024下载 24H2 26100.1742 64位简体中文版 - 多多软件站",
+      "snippet": "软件大小:4.79G 软件语言:简体中文 软件类型:国外软件 软件授权:商业软件 更新时间: 2025/02/26 软件类别:操作系统 应用平台: Windows11 Windows 11 IoT",
+      "summary": "软件大小:4.79G 软件语言:简体中文 软件类型:国外软件 软件授权:商业软件 更新时间: 2025/02/26 软件类别:操作系统 应用平台: Windows11 Windows 11 IoT 企业版 LTSC 2024 是微软官方针对企业用户而开发的一款桌面操作系统,一般又称为Windows 11 IoT LTSC 2024,Windows 11 Enterprise LTSC 24H2 ,属于长期服务版 (LTSC),提供长期支持至2034年,大约每三年发布一次,每个版本都包含上一次 LTSC 版本以来发布的所有新功能和支持,这些功能和支持都包括在 Windows 功能更新中。Windows IoT 企业版 LTSC专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相同的操作系统版本执行关键业务功能的设备。 这些设备通常用于以下行业,其中包括但不限于银行、医疗保健、酒店、制造业和零售行业。 与win11其他版本相比,Windows 11 IoT LTSC 2024同样属于是完整版本的 Windows 11,可以为IoT解决方案提供企业可管理性和安全性。但不会获得新增加功能,只提供安全累积更新,支持控制升级选项。相当于就是官方Win11精简版,稳定流畅,对电脑硬件配置要求较低,可以用数字权利永久激活。同时LTSC版本无应用商店、无微软小娜,无OneDriver、Windows更新提供高级设置可选安装更新方式,快下载体验吧。 为什么客户选择Windows IoT 企业版? 客户选择使用 Windows IoT 企业版进行开发主要有以下三点原因: 1、高效 利用现有知识来构建和管理 Windows IoT 企业版设备,并提供强大的工具和技术来快速解锁数据并推动数字转型。 2、受信任 Windows IoT",
+      "date_published": "2025-02-26T21:06:50+08:00",
+      "site_name": "多多软件站"
+    },
+    {
+      "index": 13,
+      "url": "https://bbs.ihei5.com/thread-2157697-1-1.html",
+      "title": "Windows 11 IoT 物联版下载_电脑软硬件_爱黑武论坛",
+      "snippet": "立即注册,加入爱黑武论坛的大家庭!爱黑武,爱上搞机生活! 您需要 才可以下载或查看,没有账号?注册x 概述 Windows IoT 企业版 LTSC 专为特殊设备和用例而设计,在这些情况下,功能和功能",
+      "summary": "立即注册,加入爱黑武论坛的大家庭!爱黑武,爱上搞机生活! 您需要 才可以下载或查看,没有账号?注册x 概述 Windows IoT 企业版 LTSC 专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相同的操作系统版本执行关键业务功能的设备。 这些设备通常用于以下行业,其中包括但不限于银行、医疗保健、酒店、制造业和零售行业。 我们在设计 Windows IoT 企业版 LTSC 时考虑到了这些用例。 我们对每个 Windows IoT 企业版 LTSC 版本的支持为 10 年,并且确保特性和功能在该 10 年的生命周期内不会更改。 本文简要概述了 Windows IoT 企业版 LTSC 2024 中的设备制造商和 IT 专业人员所关心的重要更新。 生命周期 Windows 11 IoT 企业版 LTSC 2024 于2024 年5月22 日首次提供给 OEM 设备制造商。 Windows 11 IoT 企业版 LTSC 2024 中的功能类似于 Windows 11 版本 24H2。 Windows 11 IoT 企业版 LTSC 2024 适用于特殊用途固定功能设备。 Windows 11 IoT 企业版 LTSC 2024 继续提供为期 10 年的支持生命周期,其中包括每月通过 Windows 更新分发的质量更新。 从一个版本的 Windows IoT 企业版 LTSC 升级到下一个版本需要新的许可证。 如果设备预安装了早期版本的 Windows IoT 企业版 LTSC,请联系设备制造商,了解他们是否为设备提供升级。 Windows 11 IoT 企业版 LTSC 2024 遵循固定生命周期策略。 官网下载: 【点击下载】 还是觉得win10好。",
+      "date_published": "2025-01-20T08:43:00+08:00",
+      "site_name": "爱黑武"
+    },
+    {
+      "index": 14,
+      "url": "https://cloud.tencent.com/developer/news/1467496",
+      "title": "适用于企业级用户,微软发布Windows 11 IoT企业级LTSC 2024版-腾讯云开发者社区-腾讯云",
+      "snippet": "数码爱好者朋友都知道,为了适用于不同的领域,微软推出的Windows操作系统的版本众多。 常见的包括旗舰版、专业版、标准版、家庭版和教育版等等,还有适用于ARM架构处理器的特殊版本,此外,还有物联网版",
+      "summary": "数码爱好者朋友都知道,为了适用于不同的领域,微软推出的Windows操作系统的版本众多。 常见的包括旗舰版、专业版、标准版、家庭版和教育版等等,还有适用于ARM架构处理器的特殊版本,此外,还有物联网版,也就是“IoT”( Internet of Thing)版。 5月22日,微软正式发布了Windows 11 IoT企业级LTSC 2024版,该版本主要适用于功能和特性在设备生命周期内基本保持不变的专用设备和应用场景,例如各种需要法规认证的设备,或者在几年内使用相同操作系统版本执行关键业务功能的设备。 这类设备通常适用于银行、医疗保健、酒店、制造和零售等企业用户,具体设备包括但不限于ATM取款机、销售点终端、数字标牌、自助服务终端和工业自动化系统等等。 这类设备往往不需要、也不会拥有较高的性能,够用能用即可,因此微软为Windows 11 IoT企业LTSC 2024版降低了硬件需求,具体硬件需求如下: 一、处理器为双核以上,运行频率在1 GHz以上;二、内存在2GB以上,推荐4GB以上;三、对硬盘的类型没有要求,可以采用机械硬盘,容量在16GB以上,但推荐采用固态硬盘,容量在64GB以上。 四、TPM和安全启动(Secure Boot)功能可选,没有强制要求,但推荐采用支持这两项功能的硬件;五、对DirectX版本没有严格要求,但推荐采用支持DirectX12的硬件;六、对设备的显示屏大小没有严格要求,但推荐使用9英寸、720P以上的屏幕。 虽然这类用户不看重性能,但是却非常看重安全性和后续务支持,对此微软表示,该公司将为Windows 11 IoT 企业级LTSC 2024版提供长10年的支持生命周期。 其中包括每个月通过Windows更新分发的质量更新,并且强调保证,主要特征和功能在生命周期内不会发生更改。 对于现有的Windows 10 IoT企业级LTSC版用户,",
+      "date_published": "2024-05-30T14:53:40+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 15,
+      "url": "https://m.sohu.com/a/780881015_114760/?pvid=000115_3w_a",
+      "title": "微软发布 Win11 IoT 企业 LTSC 2024 更新：优化 UI、增强安全",
+      "snippet": "IT之家 5 月 23 日消息,微软公司今天发布新闻稿,面向使用和开发物联网产品的公司和设备制造商, 推出 Windows 11 IoT Enterprise LTSC 2024 更新。\n扩展可移动软",
+      "summary": "IT之家 5 月 23 日消息,微软公司今天发布新闻稿,面向使用和开发物联网产品的公司和设备制造商, 推出 Windows 11 IoT Enterprise LTSC 2024 更新。\n扩展可移动软件包数量至 36 个 \n微软在博文中表示:\n我们通过更新物联网硬件要求,为设备制造商带来了更大的灵活性,支持更多的设备类型,让我们能够点亮更广阔的市场。\nWindows 11 IoT Enterprise LTSC 2024 将可移动软件包的数量扩展到 36 个,进一步增强了设备制造商定制操作系统的能力,从而为资源有限的设备创建完美的平台。\nWindows 11 IoT Enterprise LTSC 2024 其中一项值得关注的新功能,就是支持其它设备无线连接和投屏到该系统上。针对使用 Arm 处理器的设备,该系统还支持运行 X86 应用程序。\n优化用户界面 \n新版操作系统进一步优化用户界面,IT之家附上微软官方内容如下:\nWindows 11 IoT Enterprise LTSC 2024 带来了任务栏溢出菜单和文件资源管理器选项卡等新组件,以简化任务并最大限度地提高工作效率。\n它还通过引入全系统实时字幕和语音访问功能提高了可访问性。此外,盲文显示现在可以在多个屏幕阅读器上无缝运行,讲述人支持新的盲文输入和输出语言,简化了终端用户体验。\n提高安全 \n微软表示,它还增强了 Windows 11 IoT Enterprise LTSC 2024 的安全性。其中包括一个新的 Windows 安全应用程序,可快速访问病毒防护、防火墙和网络安全功能等。\n系统还采用了 Windows 11 的月度更新方法,这种方法的更新量较小,而且只下载不同的源文件。",
+      "date_published": "2024-05-23T17:03:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.toutiao.com/article/7459248247127769610/",
+      "title": "新丝滑!微軟正式發布:Windows 11 IoT 長期服務版 LTSC 2024! - 今日头条",
+      "snippet": "2025-01-13 12:15 · 前出塞作文网 在科技日新月异的当下,微软又为我们带来了一项重磅更新——Windows 11 IoT 长期服务版 LTSC 2024。那么,这究竟是一个",
+      "summary": "2025-01-13 12:15 · 前出塞作文网 在科技日新月异的当下,微软又为我们带来了一项重磅更新——Windows 11 IoT 长期服务版 LTSC 2024。那么,这究竟是一个怎样的版本呢?它又将为我们的生活和工作带来哪些改变呢?接下来,就让我们一起深入了解一下。 一、Windows 11 IoT LTSC 2024 的定义 Windows 11 IoT 长期服务版 LTSC(Long - Term Servicing Channel)2024 是微软针对物联网(IoT)设备推出的一个特殊版本。它与普通版的 Windows 11 不同,主要面向企业、工业领域以及对系统稳定性有极高要求的用户群体。该版本在系统更新策略、功能优化等方面都有其独特之处,旨在为物联网设备提供长期、稳定且可靠的操作系统支持。 二、从更新策略看 LTSC 2024 的优势 (一)更新周期稳定 与普通版 Windows 11 不断推送功能更新不同,Windows 11 IoT LTSC 2024 采用了长期服务通道的更新模式。这意味着它在发布后的几年内,不会频繁进行大规模的功能更新。例如,普通版 Windows 11 可能每隔几个月就会有新的功能更新,而LTSC 2024 在整个生命周期内,主要以安全更新和关键修复为主。这种稳定的更新策略,对于一些需要长期稳定运行的物联网设备来说至关重要。比如在工业生产线上,设备一旦安装并调试好,就不希望频繁因系统更新而出现兼容性问题或需要重新配置,从而影响生产进度。 (二)兼容性更有保障 由于更新相对较少,Windows 11 IoT LTSC 2024 在兼容性方面表现更佳。它能够更好地支持各种老旧的硬件设备以及特定的工业软件。以一些老旧的工业传感器为例,这些设备可能由于技术限制,无法很好地适配频繁更新的操作系统。而LTSC 2024 就可以很",
+      "date_published": "2025-01-13T12:15:00+08:00",
+      "site_name": "今日头条"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/lingdu6666/article/details/145386737",
+      "title": "微软正式发布:Windows 11 IoT 企业版 LTSC 2024 !不挑硬件、速度快,10年支持,强烈推荐安装_windows 11 enterprise ltsc 2024-CSDN博客",
+      "snippet": "微软正式发布:Windows 11 IoT 企业版 LTSC 2024 !不挑硬件、速度快,10年支持,强烈推荐安装 最新推荐文章于 2026-02-26 01:05:44 发布",
+      "summary": null,
+      "date": "2025-01-28",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://bbs.pcbeta.com/viewthread-2016770-1-1.html",
+      "title": "Windows 11 LTSC 2024 & IoT LTSC 2024 MVS （26100.1742）",
+      "snippet": "Windows 11 企业版 LTSC 2024((Final, GA) MVS(26100.1742) 1、英文 https://myvs.download.prss.microsoft.com/dbazure/en-us_windows_11_enterprise_ltsc_2024_x64_dvd_965cfb00.iso?t=01cf967c-b01c-463f-aacf-e55044ee6f2e&P1=1727829473&P2=601&P3=2&P4=mm618etprRU83CFsMynz6HxCIFtBbQSOKJH7JrzkSqML%2b2AuRDIzd8efR0mEbVeA11XOrhnYljaaNWthBSP60jx%2fPD54qRHoP%2bpgs1pKeOWnD5REAeJYX6LtIILxuToe%2fZhvpkaBNRnivilcatAaoScBjNX1jiurrJHDTnwmzG0Lmn5pgU67VdlsYjHaEGNfYjUT2S%2fLHV%2b8GeFguX0xsu15IXrQES6AmPjUud7JHvvrzOU05CYgWPz%2bGgKrRSqDlScwqb%2bhGnWT92m4YcXxXsteaJHsUsZ0%2fY7ZHsjPaB1qoiLgGtKZo1dx0VkaG8pC1%2b8YfTVeoIMNivdknVpXQg%3d%",
+      "summary": null,
+      "date": "2024-10-02",
+      "site": "pcbeta.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sysgeek.cn/windows-11-iot-enterprise-ltsc-2024-features/",
+      "title": "Windows 11 IoT Enterprise LTSC 2024 发布:赋能边缘计算创新 - 系统极客",
+      "snippet": "Windows 11 IoT Enterprise LTSC 2024 正式发布!它是微软在物联网(IoT)领域持续创新的结晶,致力于为设备制造商提供更智能、安全、灵活的边缘计算平台。 Windows 11 IoT Enterprise LTSC 2024 不仅继承了先前版本的优秀功能,更融入了众多创新功能。它将为专用设备带来突破性的体验,并延续 LTSC",
+      "summary": null,
+      "date": "2024-05-27",
+      "site": "sysgeek.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.vgover.com/news/124756",
+      "title": "你升级了吗? Windows 11 IoT Enterprise LTSC 24H2 上手体验_电玩帮",
+      "snippet": "微软与2024年10月1日发布 Windows 11 2024 更新(24H2)及LTSC 版本。 LTSC LTSC(Long Time Service Channel,长期服务通道)(原名 LTSB(Long Time Service Branch,长期服务分支)) 每2至3年发布 ,与企业版类似,但不能接受功能性更新以及无法使用某些功能(如Microsoft Store,前身为Windows Store),不过会给予公司用户更多控制更新进程的权力。 简而言之就是官方精简版,主要供政企使用。更新少,仅提供安全与维护更新。支持周期长。 Windows 11 IoT 企业版 LTSC 2024: 2034‐10‐10 维护终止 Windows 11 企业版 LTSC 2024: 2029 维护终止 Windows 10 IOT 企业版 LTSC 2021: 2032-01-13 维护终止 安装 目前只有 US 英文版本镜像,安装后可以手动安装中文语言包。 首次进入系统无强制联网登录微软账户, 允许使用本地账户登录。 Enterprise LTSC 2024 提供中文镜像,安装后可以自由在 IOT 与非IOT 版本中转换。 激活 支持数字激活。 应用 与2021 版本基本保持一致,无Microsoft Store,去除大部分预装软件。 如果需要 Microsoft Store 可以通",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "vgover.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.ddooo.com/softdown/139071.htm",
+      "title": "Windows 11 IoT 企业版 LTSC 2024 24H2 26100.1742 64位简体中文版",
+      "snippet": "软件大小:4.79G 软件语言:简体中文 软件类型:国外软件 软件授权:商业软件 更新时间: 2025/02/26 软件类别:操作系统 应用平台: Windows11 9.2分 Windows 11 IoT 企业版 LTSC 2024 是微软官方针对企业用户而开发的一款桌面操作系统,一般又称为Windows 11 IoT LTSC 2024,Windows 11 Enterprise LTSC 24H2 ,属于长期服务版 (LTSC),提供长期支持至2034年,大约每三年发布一次,每个版本都包含上一次 LTSC 版本以来发布的所有新功能和支持,这些功能和支持都包括在 Windows 功能更新中。Windows IoT 企业版 LTSC专为特殊设备和用例而设计,在这些情况下,功能和功能在设备生存期保持不变。 例如,需要法规认证的设备,或者几年内使用相同的操作系统版本执行关键业务功能的设备。 这些设备通常用于以下行业,其中包括但不限于银行、医疗保健、酒店、制造业和零售行业。 与win11其他版本相比,Windows 11 IoT LTSC 2024同样属于是完整版本的 Windows 11,可以为IoT解决方案提供企业可管理性和安全性。但不会获得新增加功能,只提供安全累积更新,支持控制升级选项。相当于就是官方Win11精简版,稳定流畅,对电脑硬件配置要求较低,可以用数字权利永久激活。同",
+      "summary": null,
+      "date": "2025-02-26",
+      "site": "ddooo.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.423down.com/16471.html",
+      "title": "Windows IoT 企业版 LTSC 2024 官方正式版 - 423Down",
+      "snippet": "微软原版ISO镜像Window 11 企业版 2024 长期服务方案(LTSC) 正式版发布!系统版本24H2,初始内部版26100.1742,LTSC版堪称官方Win11精简版,相对普通企业版来说,不会获得新增加功能,只提供安全累积更新,支持控制升级选项。本页面挖掘来源微软VLSC订阅中心的原版ISO镜像,资源已经过严格检索。 新版变化 Windows 11 - 版本信息 | Microsoft Docshttps://learn.microsoft.com/zh-cn/windows/release-health/windows11-release-informationWindows IoT 企业版 LTSC 2024 中的新增功能 https://learn.microsoft.com/zh-cn/windows/iot/iot-enterprise/whats-new/windows-11-iot-enterprise-ltsc-2024 2024年10月Windows 11 企业版 LTSC 24H2 官方正式版ISO镜像发布 Microsoft Windows 11 Enterprise LTSC 2024 version 24H2 RTM Win11企业版2024长期服务版 (Windows 11 IoT Enterprise LTSC 2024) 提供长期支持至2",
+      "summary": null,
+      "date": "2024-10-09",
+      "site": "423down.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.landiannews.com/archives/104068.html",
+      "title": "微软推出Windows 11 IoT Enterprise LTSC 2024正式版 提供10年的安全支持",
+      "snippet": "基于 Windows 11 的首个 LTSC 长期支持版现在已经推出,不过并不是适用于企业的普通版本,而是适用于物联网设备的 Windows 11 IoT 企业长期支持版。 今天新推出的版本即 Windows 11 IoT Enterprise LTSC 2024,作为长期服务频道版本,该版本提供长达 10 年的安全更新支持,也就是支持周期到 2034 年结束。 物联网版主要是面向物联网设备制造商提供的,这些制造商可以在自己的物联网设备里使用 Windows 11 IoT 版,这样设备发布后无需进行大型版本更新,而 10 年的支持周期通常也可以满足设备运行的需要。 作为新版本 Windows 11 IoT Enterprise LTSC 2024 也有一些自己的特点: 包括任务栏溢出菜单和文件资源管理器的选项卡模式,这个可以简化任务并最大程度地提升工作效率。 此版本还添加了系统级的实时字幕和语音访问来提高可使用性 (属于辅助功能),盲文显示器可以在多个屏幕阅读器之间无缝切换、Narrator 朗读功能支持新的盲文输入和输出语言等。 该版本还支持其他设备以无线方式连接和投影到物联网设备中,如果设备使用的是 Arm 芯片,则新包含的 x86 模拟器可以在 Arm 设备上运行 x86 软件。 作为面向物联网设备的版本,Windows 11 IoT Enterprise LTSC 2024",
+      "summary": null,
+      "date": "2024-05-23",
+      "site": "landiannews.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.mydigit.cn/thread-477094-1-1.html",
+      "title": "Windows 11 LTSC 2024来啦 - 电脑软硬派 数码之家",
+      "snippet": "Windows 10/11 企业版 LTSC(长期服务频道)版本旨在提供更长的更新支持(10 年),并且缺少大多数应用商店 (UWP) 应用程序。 Windows 10 GAC(正式发布频道)(即家庭版、专业版)将于 2025 年10 月14 日终止支持。因此,如果您的硬件不支持 Windows 11,那么您可能需要使用 Windows 10 IoT Enterprise LTSC 2021,因为它支持到 2032 年1月13 日或 Windows 11 24H2 IoT 版本(LTSC/GAC 均),因为它们不需要 TPM / 安全启动 / UEFI / 4GB RAM。 Microsoft 为Windows LTSC 版本提供评估 ISO 公共链接,但顾名思义,这些 ISO 用于评估目的,激活时间不能超过 90 天。 Microsoft 在MVS、M365 Admin Center 和OEM 门户上提供完整版的 Windows LTSC,但对于它们,您需要支付高额订阅费。因此,我们需要在第三方上托管文件。您可以在此处查看如何确保文件是真实的。 下载链接 Windows 11 IoT 企业版 LTSC 2024 内部版本 - 26100.1742 这些 ISO 包含以下版本。 Windows 11 企业版 LTSC Windows 11 IoT 企业版 LTSC Windows ",
+      "summary": null,
+      "date": "2024-10-16",
+      "site": "mydigit.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.blog.csdn.net/lingdu6666/article/details/145386737",
+      "title": "微软正式发布：Windows 11 IoT 企业版 LTSC 2024 ！不挑硬件、速度快，10年支持，强烈推荐安装",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://m.sd173.com/soft/12992.html",
+      "title": "Windows 11 IoT 企业版 LTSC 2024 官方正式版ISO镜像",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.pxecn.net/windows/iso/125.html",
+      "title": "Windows11 2024LTSC 官方简体中文正式版（2024年10月发布）",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://www.ddooo.com/softdown/139071.htm",
+      "title": "Windows 11 IoT LTSC 2024下载-Windows 11 IoT 企业版 LTSC 2024下载 24H2 26100.1742 64位简体中文版 - 多多软件站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://bbs.ihei5.com/thread-2157697-1-1.html",
+      "title": "Windows 11 IoT 物联版下载_电脑软硬件_爱黑武论坛",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://cloud.tencent.com/developer/news/1467496",
+      "title": "适用于企业级用户,微软发布Windows 11 IoT企业级LTSC 2024版-腾讯云开发者社区-腾讯云",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.sohu.com/a/780881015_114760/?pvid=000115_3w_a",
+      "title": "微软发布 Win11 IoT 企业 LTSC 2024 更新：优化 UI、增强安全",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.toutiao.com/article/7459248247127769610/",
+      "title": "新丝滑!微軟正式發布:Windows 11 IoT 長期服務版 LTSC 2024! - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "03efb3b547dfc22c1e97dc547523a33d6dce76c40715b12f61c04f6e7f11c208",
+    "candidates": "433abae02a6ae44dee970de2a0005a6c7409711b14d9657eb4881cab09e56a13",
+    "file": "2922cb3389f67f6070a5fcf2ebcffb1a3bbfaa42712729d5d21665371102d51c"
+  }
+}

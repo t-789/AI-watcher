@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-F8EFA7CC",
+  "query_id": "b6-dev/Q-35",
+  "provider": "bocha",
+  "query": "MacBook Air M4 13.6英寸 2560x1664 500尼特 屏幕",
+  "clean_query": "MacBook Air M4 13.6英寸 2560x1664 500尼特 屏幕",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:09Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpe",
+      "summary": "Products,\nservices,\nand\nOS\nfunctions\nmay\nnot\nbe\navailable\nin\nthis\ncountry.\nMacBook\nAir\nTechnical\nSpecifications\nSky\nBlue,\nSilver,\nStarlight,\nMidnight\n13.6-inch\n(diagonal)\nLED-backlit\ndisplay\nwith\nIPS\ntechnology;\n2560-by-1664\nnative\nresolution\nat\n224\npixels\nper\ninch\n500\nnits\nbrightness\nSupport\nfor\n1\nbillion\ncolors\nWide\ncolor\n(P3)\nTrue\nTone\ntechnology\n16GB\nunified\nmemory\n24GB\nor\n32GB\n16GB\nunified\nmemory\n24GB\nor\n32GB\nUp\nto\n18\nhours\nvideo\nstreaming\nUp\nto\n15\nhours\nwireless\nweb\nBuilt-in\n53.8‐watt‐hour\nlithium‐polymer\nbattery\n30W\nUSB-C\nPower\nAdapter\n(included\nwith\nM4\nwith\n8‐core\nGPU)\n35W\nDual\nUSB-C\nPort\nPower\nAdapter\n(included\nwith\nM4\nwith\n10‐core\nGPU;\nconfigurable\nwith\nM4\nwith\n8‐core\nGPU)\nUSB-C\nto\nMagSafe\n3\nCable\nFast-charge\ncapable\nwith\n70W\nUSB-C\nPower\nAdapter\n256GB\nSSD\n512GB,\n1TB,\nor\n2TB\nChar",
+      "date_published": "2025-12-20T02:51:02+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MW123CH/A",
+      "title": "13 英寸 MacBook Air - 午夜色 - Apple (中国大陆)",
+      "snippet": "定制你的\n13\n英寸\nMacBook\nAir\n-\n午‍夜色\nApple\nM4\n芯片\n(10\n核中央处理器、8\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n256GB\n固态硬盘\n13.6",
+      "summary": "定制你的\n13\n英寸\nMacBook\nAir\n-\n午‍夜色\nApple\nM4\n芯片\n(10\n核中央处理器、8\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n256GB\n固态硬盘\n13.6\n英寸\nLiquid\n视网膜显示屏,支持原彩显示2\n1200\n万像素\nCenter\nStage\n摄像头\nMagSafe\n3\n充电端口\n两个雷雳\n4\n端口\n30W\nUSB‐C\n电源适配器\n带有触控\nID\n的背光妙控键盘\n-\n中文\n(拼音)\nRMB\n7,999",
+      "date_published": "2025-10-28T09:03:43+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 3,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MW133CH/A",
+      "title": "13 英寸 MacBook Air - 午夜色 - Apple (中国大陆)",
+      "snippet": "定制你的\n13\n英寸\nMacBook\nAir\n-\n午‍夜色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n13.",
+      "summary": "定制你的\n13\n英寸\nMacBook\nAir\n-\n午‍夜色\nApple\nM4\n芯片\n(10\n核中央处理器、10\n核图形处理器和\n16\n核神经网络引擎)\n16GB\n统一内存\n512GB\n固态硬盘\n13.6\n英寸\nLiquid\n视网膜显示屏,支持原彩显示2\n1200\n万像素\nCenter\nStage\n摄像头\nMagSafe\n3\n充电端口\n两个雷雳\n4\n端口\n35W\n双\nUSB‐C\n端口小型电源适配器\n带有触控\nID\n的背光妙控键盘\n-\n中文\n(拼音)\nRMB\n9,499",
+      "date_published": "2025-10-28T09:01:20+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 4,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络",
+      "summary": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术)1; 初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 16GB 统一内存 可选配: 24GB 或32GB 16GB 16GB 统一内存 可选配: 24GB 或32GB 24GB 24GB 统一内存 可选配: 32GB 最长可达 18 小时的流媒体视频播放 最长可达 15 小时",
+      "date_published": "2024-05-05T21:58:54+08:00",
+      "site_name": "Apple"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M4.984399.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck CN",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyes\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:\n90%,\ndisplay:\n82%\nmobility:\n85%,\nworkmanship:\n87%,\nergonomy:\n93%,\nemissions:\n-\n%\nReviews\nf",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 6,
+      "url": "https://support.apple.com/zh-cn/122209",
+      "title": "MacBook Air(13 英寸,M4,2025 年) - 技术规格 - 官方 Apple 支持 (中国)",
+      "snippet": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形处理器、 10 核图形处理器 硬件加速光",
+      "summary": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形处理器、 10 核图形处理器 硬件加速光线追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术) 1 ;初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 统一内存 可选配: 24GB 或32GB 电池和电源 2 最长可达 18 小时的流媒体视频播放 最长可达 15 小时的无线上网 内置 53.8 瓦时锂聚合物电池 30W USB-C 电源适配器 (随附于 8 核图形处理器的 M4 机型) 35W 双USB-C 端口小型电源适配器 (随附于 10 核图形处理器的 M4 机型;8 核图形处理器的 M4 机型可选配) USB-C 转MagSafe 3 连接线 可快速充电 (使用 70W USB-C 电源适配器) 存储容量 3 256GB 固态硬盘 可选配: 512GB、1TB 或2TB 充电和外设扩展 MagSafe 3 充电端口 3.5 毫米耳机插孔 两个雷雳 4 (USB-C) 端口,均可支持: 充电 DisplayPort 雷雳 4 (速率最高可达 40Gb/s) USB 4 (速率最高可达 40Gb/s) 显示器支持 同时支持初始分辨率下的内置显示屏 (可显示 10 亿色彩) 以及: 多达两台分辨率",
+      "date_published": "2025-04-16T01:24:32+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,",
+      "summary": "Apple\nMacBook\nAir\n13\nM4SpecificationsProcessorApple\nM4\n10-Core\n10c/10t,\n4\nx\n4.5\nGHz\nApple\nM4\nP-Core,\n6\nx\n2.9\nGHz\nApple\nM4\nE-CoreDisplay13.60\ninch\n20:13,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzConnections2\nThunderbolt,\nUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReaderNetworking802.11\na/b/g/n/ac/ax\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/),\nBluetooth\n5.3Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215\n(\n=\n0.44\nx\n11.97\nx\n8.46\nin)Battery53.8\nWh\nSilicon-CarbonCameraPrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\nStereo,\nKeyboard:\nChiclet,\nKeyboard\nLight:\nyesWeight1.24\nkg\n(\n=\n43.74\noz\n/\n2.73\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nApple\nMacBook\nAir\n13\nM4\nAverage\nScore:\n90.83%\n-\nvery\ngoodAverage\nof\n35\nscores\n(from\n80\nreviews)\nprice:\n90%,\nperformance:\n91%,\nfeatures:",
+      "date_published": "2025-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://support.apple.com/zh-cn/122210",
+      "title": "MacBook Air（15 英寸，M4，2025 年） - 技术规格",
+      "snippet": "推出年份:2025 年\n外观\n天蓝色\n银色\n星光色\n午夜色\n芯片\nApple M4 芯片\n10 核中央处理器,具有 4 个性能核心和 6 个能效核心\n10 核图形处理器\n硬件加速光线追踪\n16 核神经",
+      "summary": "推出年份:2025 年\n外观\n天蓝色\n银色\n星光色\n午夜色\n芯片\nApple M4 芯片\n10 核中央处理器,具有 4 个性能核心和 6 个能效核心\n10 核图形处理器\n硬件加速光线追踪\n16 核神经网络引擎\n120GB/s 内存带宽\n媒体处理引擎\n支持 H.264、HEVC、ProRes 和 ProRes RAW 硬件加速\n视频解码引擎\n视频编码引擎\nProRes 编解码引擎\nAV1 解码\n显示屏\nLiquid 视网膜显示屏\n15.3 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术) 1 ; 初始分辨率 2880 x 1864 (224 ppi)\n500 尼特亮度\n色彩\n支持 10 亿色彩\n广色域 (P3)\n原彩显示技术\n内存\n16GB 统一内存\n可选配:\n24GB 或 32GB\n电池和电源 2\n最长可达 18 小时的流媒体视频播放\n最长可达 15 小时的无线上网\n内置 66.5 瓦时锂聚合物电池\n35W 双 USB-C 端口小型电源适配器\nUSB-C 转 MagSafe 3 连接线\n可快速充电 (使用 70W USB-C 电源适配器)\n存储容量 3\n256GB 固态硬盘\n可选配:\n512GB、1TB 或 2TB\n充电和外设扩展\nMagSafe 3 充电端口\n3.5 毫米耳机插孔\n两个雷雳 4 (USB-C) 端口,均可支持:\n充电\nDisplayPort\n雷雳 4 (速率最高可达 40Gb/s)\nUSB 4 (速率最高可达 40Gb/s)\n显示器支持\n同时支持初始分辨率下的内置显示屏 (可显示 10 亿色彩) 以及:\n多达两台分辨率最高达 6K (60Hz) 的外接显示器\n雷雳 4 数字视频输出\n支持通过 USB‑C 进行原生 DisplayPort 1.4 输出\n视频播放\n支持的格式包括 HEVC、H.264、AV1 和 ProRes\nHDR 支持包括杜比",
+      "date_published": "2025-01-24T06:56:02+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "snippet": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "summary": "苹果MacBook\nAir\n13\n2025款(M4/16GB/512GB/10核集显)\nM4芯片,13.6英寸,1200万摄像头\n全部类型\n全部颜色",
+      "date_published": "2025-10-29T22:12:03+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 10,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4",
+      "summary": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。\n[1]\n媒体处理能力\n媒体处理引擎支持H.264、HEVC、ProRes和ProRes\nRAW硬件加速,并支持AV1解码。\n[1]\n内存与存储\n标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。\n[1]\n显示屏\n配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880\nx\n1864(224\nppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。\n[1]\n连接与接口\n接口包括两个雷雳4\n端口,最高速率40Gb/s,支持充电、DisplayPort和USB\n4;一个MagSafe\n3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。\n[1]\n无线与网络\n无线连接支持Wi-Fi\n6E\n(802.11ax)\n和蓝牙5.3。\n[1]\n摄像头与音频\n配备12MP\nCenter\nStage摄像头,支持1080p高清视频拍摄和桌上视角功能。音频系统采用六扬声器设计,带振动抵消低音单元,支持空间音频和杜比全景声;并配备三麦克风阵列,支持波束成形。\n[1]\n电池与续航\n内置66.5瓦时锂聚合物电池,在播放流媒体视频时续航最长可达18小时,无线上网时最长可达15小时。标配35W双USB-C端口小型电源适配器和USB-C转MagSafe\n3连接线,支持使用70W\nUSB-C电源适配器",
+      "date_published": "2026-03-05T09:08:02+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 11,
+      "url": "https://new.qq.com/rain/a/20250305A0AMGJ00",
+      "title": "苹果发布配备 M4 芯片的 2025 款 MacBook Air",
+      "snippet": "IT之家 3 月 5 日消息,苹果发布配备 M4 芯片 13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元",
+      "summary": "IT之家 3 月 5 日消息,苹果发布配备 M4 芯片 13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元。IT之家注意到,“天蓝色”是苹果为 MacBook Air 新增的一种蓝色金属质感外观,与现有的午夜色、星光色和银色一同构成产品配色系列。苹果公司表示,这种颜色在光线反射时会产生动态渐变效果,呈现出一种美丽而独特的视觉体验。所有 MacBook Air 新机型均配备与机身颜色相匹配的 MagSafe 磁吸充电线。新款 MacBook Air 配备了 1200 万像素的“居中舞台(Center Stage)”摄像头,能够自动追踪用户在视频通话中的动作,确保其始终处于画面中央。此外,该机型还支持“桌上视角”功能,可同时显示用户本人及其桌面的俯视图。M4 芯片搭载 10 核中央处理器和最高达 10 核的图形处理器,且支持选配最高达 32GB 的统一内存,助力新款 MacBook Air 在 M1 机型基础上提速高可达 2 倍。而与 MacBook Air 的 Intel 顶配机型相比,M4 机型可实现最高可达 23 倍的速度提升。此外,新款 MacBook Air 提供长达 18 小时的电池续航。M4 芯片搭载的神经网络引擎与 M1 机型相比也可实现最高可达 3 倍的速度提升,加快基于 AI 的任务,让自动优化照片和去除视频背景噪点等任务大幅提速。新款 MacBook Air 现在还可支持最多两台 6K 外接显示器,加上内置显示器,可满足用户多屏显示的需求。据苹果介绍,搭载 M4 芯片的 MacBook Air 还具备以下使其深受欢迎的诸多实用功能和特性:可靠耐用:13 英寸和 15 英寸 MacBook Air 采用坚固的铝金属一体成型机身,专为经久耐用而打造。两款机型的厚度均小",
+      "date_published": "2025-03-05T22:30:14+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7478331222981116452/",
+      "title": "苹果发布配备M4芯片的2025款MacBook Air - 今日头条",
+      "snippet": "月5日消息,苹果发布配备 M4 芯片 13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元。 IT之家注意到",
+      "summary": "月5日消息,苹果发布配备 M4 芯片 13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元。 IT之家注意到,“天蓝色”是苹果为 MacBook Air 新增的一种蓝色金属质感外观,与现有的午夜色、星光色和银色一同构成产品配色系列。苹果公司表示,这种颜色在光线反射时会产生动态渐变效果,呈现出一种美丽而独特的视觉体验。所有 MacBook Air 新机型均配备与机身颜色相匹配的 MagSafe 磁吸充电线。 新款 MacBook Air 配备了 1200 万像素的“居中舞台(Center Stage)”摄像头,能够自动追踪用户在视频通话中的动作,确保其始终处于画面中央。此外,该机型还支持“桌上视角”功能,可同时显示用户本人及其桌面的俯视图。 M4 芯片搭载 10 核中央处理器和最高达 10 核的图形处理器,且支持选配最高达 32GB 的统一内存,助力新款 MacBook Air 在M1 机型基础上提速高可达 2 倍。而与 MacBook Air 的Intel 顶配机型相比,M4 机型可实现最高可达 23 倍的速度提升。此外,新款 MacBook Air 提供长达 18 小时的电池续航。M4 芯片搭载的神经网络引擎与 M1 机型相比也可实现最高可达 3 倍的速度提升,加快基于 AI 的任务,让自动优化照片和去除视频背景噪点等任务大幅提速。 新款 MacBook Air 现在还可支持最多两台 6K 外接显示器,加上内置显示器,可满足用户多屏显示的需求。 据苹果介绍,搭载 M4 芯片的 MacBook Air 还具备以下使其深受欢迎的诸多实用功能和特性: 可靠耐用 :13 英寸和 15 英寸 MacBook Air 采用坚固的铝金属一体成型机身,专为经久耐用而打造。两款机型的厚度均小于 0.",
+      "date_published": "2025-03-05T22:24:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 13,
+      "url": "https://www.163.com/dy/article/JPU08K9T0511B8LM.html",
+      "title": "苹果发布配备 M4 芯片的 2025 款MacBook Air外接麦克风显示器苹果公司macbook air_网易订阅",
+      "snippet": "IT之家 3 月5日消息,苹果发布配备 M4 芯片13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元。IT",
+      "summary": "IT之家 3 月5日消息,苹果发布配备 M4 芯片13 英寸和 15 英寸 MacBook Air 新机型,并新增“天蓝色”配色,国行售价 7999 元起(点此查看),较上一代下调 1000 元。IT之家注意到,“天蓝色”是苹果为 MacBook Air 新增的一种蓝色金属质感外观,与现有的午夜色、星光色和银色一同构成产品配色系列。苹果公司表示,这种颜色在光线反射时会产生动态渐变效果,呈现出一种美丽而独特的视觉体验。所有 MacBook Air 新机型均配备与机身颜色相匹配的 MagSafe 磁吸充电线。新款 MacBook Air 配备了 1200 万像素的“居中舞台(Center Stage)”摄像头,能够自动追踪用户在视频通话中的动作,确保其始终处于画面中央。此外,该机型还支持“桌上视角”功能,可同时显示用户本人及其桌面的俯视图。M4 芯片搭载 10 核中央处理器和最高达 10 核的图形处理器,且支持选配最高达 32GB 的统一内存,助力新款 MacBook Air 在M1 机型基础上提速高可达 2 倍。而与 MacBook Air 的Intel 顶配机型相比,M4 机型可实现最高可达 23 倍的速度提升。此外,新款 MacBook Air 提供长达 18 小时的电池续航。M4 芯片搭载的神经网络引擎与 M1 机型相比也可实现最高可达 3 倍的速度提升,加快基于 AI 的任务,让自动优化照片和去除视频背景噪点等任务大幅提速。新款 MacBook Air 现在还可支持最多两台 6K 外接显示器,加上内置显示器,可满足用户多屏显示的需求。据苹果介绍,搭载 M4 芯片的 MacBook Air 还具备以下使其深受欢迎的诸多实用功能和特性:可靠耐用:13 英寸和 15 英寸 MacBook Air 采用坚固的铝金属一体成型机身,专为经久耐用而打造。两款机型的厚度均小于 0.5",
+      "date_published": "2025-03-05T22:38:10+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 14,
+      "url": "https://www.163.com/dy/article/JPVIU4AU0532I50T.html",
+      "title": "苹果的MacBook Air M4来了,它终于可以一次支持3个屏幕显示器苹果公司笔记本电脑macbook air_网易订阅",
+      "snippet": "M4 MacBook Air的外观与去年的型号非常相似,但它现在采用了最新的苹果芯片,起价也更低。超薄MacBook将与越来越多的优秀轻量级笔记本电脑一起,再次展开12轮竞争。周三,苹果公司揭开了新款",
+      "summary": "M4 MacBook Air的外观与去年的型号非常相似,但它现在采用了最新的苹果芯片,起价也更低。超薄MacBook将与越来越多的优秀轻量级笔记本电脑一起,再次展开12轮竞争。周三,苹果公司揭开了新款M4 MacBook Air机型的红盖头。 尽管大新闻是MacBook Air现在支持完整的M4芯片及其10核图形处理器,但我们对1000美元的起价和可爱的“天蓝”颜色感到更兴奋,而不是普通的灰色MacBook。然而,新芯片还有一些额外的好处。主要的新功能是能够使用带有两个外部显示器的MacBook Air,并继续使用MacBook自己的屏幕。它支持两个分辨率高达6K、刷新率为60Hz的USB-C显示器。而M3 MacBook Air支持两个外部显示器,而且你必须关闭盖子。至于屏幕和端口,这是你对MacBook Air的期望。它包括通常的MagSafe 3充电端口和两个Thunderbolt 4 USB-C端口。虽然MacBook Pro升级到了Thunderbolt 5,但在苹果更薄的设计上,你将无法获得同样的吞吐量。它具有相同的Liquid Retina IPS LCD面板,据称峰值亮度为500尼特。M4 MacBook Air的RAM容量为16GB(自苹果开始推广其Apple Intelligence更新以来,这已成为标准配置),你可以选择配备8核或10核GPU的版本。配备更好GPU的13英寸版本起价为1200美元,但配备功能较弱的M4的基本型号售价为1000美元,这是去年M2 MacBook Air的价格。15英寸MacBook Air M4起价1200美元。周三开始接受预订,这款笔记本电脑预计将于3月12日发货。苹果公司从2024年开始在iPad Pro上推出M4芯片,至今已有10个多月的时间。然后,在11月,这家科技巨头为我们带来了配备M4的MacBook Pro以",
+      "date_published": "2025-03-06T13:24:09+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 15,
+      "url": "https://m.suning.com/prdCom/0070173894-12413412105_0071367029-12405164471_0-0_0-0.html",
+      "title": "AppleMacBook Ai...",
+      "snippet": "商品对比\n高亮不同项 隐藏相同项\n2023 新品 Apple MacBook Air 15英寸 M2芯片(8核中央处理器 10核图形处理器) 8G 256G 笔记本电脑 轻薄本 星光色\n左移 右移\n华",
+      "summary": "商品对比\n高亮不同项 隐藏相同项\n2023 新品 Apple MacBook Air 15英寸 M2芯片(8核中央处理器 10核图形处理器) 8G 256G 笔记本电脑 轻薄本 星光色\n左移 右移\n华硕天选4 锐龙版 15.6英寸高性能电竞游戏本 笔记本电脑(新R9-7940H 16G 512G RTX4060 2.5K 165Hz P3广色域)青\n左移 右移\n易购价\n暂无报价\n暂无报价\n服务\n7天无理由退货\n分期付款\n7天无理由退货\n分期付款\n评价\n共有0条评论\n共有873条评论\n满意度\n100% 100%\n店铺信息\n店铺名称\nFD海外专营店 淼灵电脑专营店\n商家满意度\n商品评分: 5.00 分\n100.00%\n服务态度: 5.00 分\n100.00%\n物流速度: 5.00 分\n100.00%\n商品评分: 5.00 分\n100.00%\n服务态度: 5.00 分\n100.00%\n物流速度: 5.00 分\n100.00%\n主体\n品牌\nApple\n华硕(ASUS)\n系列\nMacBook Air 15英寸\n天选4\n型号\nMacBook Air 15英寸\n天选4\n产品定位\n轻薄便携,性价比机,游戏高端,超轻薄本\n旗舰商务,学生用机,创意设计,影音娱乐,性价比机,游戏高端,家庭办公\n操作系统\nmacOS\nWindows 11\n处理器\nCPU平台\n其它\nAMD\nCPU型号\nApple M2\nR9-7940H\n内存\n内存容量\n8GB\n16GB\n内存类型\nLPDDR4\nDDR5\n插槽数量\n无\n2个\n最大支持内存\n无\n64GB\n硬盘\n硬盘容量\n256GB\n512GB\n硬盘类型\n固态硬盘\n固态硬盘\n显卡\n显卡类型\n集成显卡\n独立显卡\n显存容量\n共享系统内存\n8GB\n显卡型号\nM2\nRTX4060\n光驱\n光驱类型\n无光驱\n无光驱\n显示屏\n屏幕尺寸\n15.3英寸\n15.6英寸\n屏幕比例\n16:10",
+      "date_published": "2025-02-14T22:38:45+08:00",
+      "site_name": "苏宁易购"
+    },
+    {
+      "index": 16,
+      "url": "https://comment.zol.com.cn/13/9566804_0_0_1.html",
+      "title": "【笔记本文章评论】苹果2025款MacBook Air 13英寸M4笔记本电脑星光色-ZOL中关村在线",
+      "snippet": "苹果2025款MacBook Air 13英寸M4笔记本电脑,搭载强大的M4芯片,拥有10+10核性能,配备24GB内存和512GB存储空间,性能卓越,运行流畅。13英寸的屏幕设...",
+      "summary": "苹果2025款MacBook Air 13英寸M4笔记本电脑,搭载强大的M4芯片,拥有10+10核性能,配备24GB内存和512GB存储空间,性能卓越,运行流畅。13英寸的屏幕设...",
+      "date_published": "2025-04-07T18:34:51+08:00",
+      "site_name": "天极网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.apple.com/am/macbook-air/specs/",
+      "title": "MacBook Air 13- and 15-inch with M4 Chip - Tech Specs - Apple (AM)",
+      "snippet": "Products, services, and OS functions may not be available in this country. MacBook Air Technical Specifications Sky Blue, Silver, Starlight, Midnight 13.6-inch (diagonal) LED-backlit display with IPS technology; 2560-by-1664 native resolution at 224 pixels per inch 500 nits brightness Support for 1 billion colors Wide color (P3) True Tone technology 16GB unified memory 24GB or 32GB 16GB unified memory 24GB or 32GB Up to 18 hours video streaming Up to 15 hours wireless web Built-in 53.8‐watt‐hour lithium‐polymer battery 30W USB-C Power Adapter (included with M4 with 8‐core GPU) 35W Dual USB-C P",
+      "summary": null,
+      "date": "2025-12-20",
+      "site": "apple.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MW123CH/A",
+      "title": "13 英寸 MacBook Air - 午夜色 - Apple (中国大陆)",
+      "snippet": "定制你的 13 英寸 MacBook Air - 午‍夜色 Apple M4 芯片 (10 核中央处理器、8 核图形处理器和 16 核神经网络引擎) 16GB 统一内存 256GB 固态硬盘 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示2 1200 万像素 Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 30W USB‐C 电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音) RMB 7,999",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.apple.com.cn/shop/buy-mac/macbook-air/MW133CH/A",
+      "title": "13 英寸 MacBook Air - 午夜色 - Apple (中国大陆)",
+      "snippet": "定制你的 13 英寸 MacBook Air - 午‍夜色 Apple M4 芯片 (10 核中央处理器、10 核图形处理器和 16 核神经网络引擎) 16GB 统一内存 512GB 固态硬盘 13.6 英寸 Liquid 视网膜显示屏,支持原彩显示2 1200 万像素 Center Stage 摄像头 MagSafe 3 充电端口 两个雷雳 4 端口 35W 双 USB‐C 端口小型电源适配器 带有触控 ID 的背光妙控键盘 - 中文 (拼音) RMB 9,499",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "http://www.apple.com/cn/macbook-air/specs/",
+      "title": "MacBook Air 13 英寸和 15 英寸 (M4 芯片) - 技术规格 - Apple (中国大陆)",
+      "snippet": "外观 天蓝色 、 银色 、 星光色 、 午夜色 价格 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形 处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线 追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件 加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏",
+      "summary": null,
+      "date": "2024-05-05",
+      "site": "apple.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M4.984399.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck CN",
+      "snippet": "Apple MacBook Air 13 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-CoreDisplay13.60 inch 20:13, 2560 x 1664 pixel 225 PPI, IPS, glossy: yes, 60 HzConnections2 Thunderbolt, USB-C Power Delivery (PD), 1 Fingerprint ReaderNetworking802.11 a/b/g/n/ac/ax (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/), Bluetooth 5.3Sizeheight x width x depth (in mm): 11.3 x 304.1 x 215Battery53.8 Wh Silicon-CarbonCameraPrimary Camera: 12 MPixAdditional featuresSpeakers: Stereo, Keyboard: Chiclet, Keyboard Light: yes Price comparison Apple MacBook Air 13 M4 Ave",
+      "summary": null,
+      "date": "2025-03-21",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 6,
+      "url": "https://support.apple.com/zh-cn/122209",
+      "title": "MacBook Air(13 英寸,M4,2025 年) - 技术规格 - 官方 Apple 支持 (中国)",
+      "snippet": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 8 核图形处理器、 10 核图形处理器 硬件加速光线追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和ProRes RAW 硬件加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 可选配: M4 (10 核中央处理器和 10 核图形处理器) 显示屏 Liquid 视网膜显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术) 1 ;初始分辨率 2560 x 1664 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 统一内存 可选配: 24GB 或32GB 电池和电源 2 最长可达 18 小时的流媒体视频播放 最长可达 15 小时的无线上网 内置 53.8 瓦时锂聚合物电池 30W USB-C 电源适配器 (随附于 8 核图形处理器的 M4 机型) 35W 双USB-C 端口小型电源适配器 (随附于 10 核图形处理器的 M4 机型;8 核图形处理器的 M4 机型可选配) USB-C 转MagSafe 3 连接线 可快速充电 (使用 70W USB-C 电源适配器) 存",
+      "summary": null,
+      "date": "2025-04-16",
+      "site": "apple.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-MacBook-Air-13-M4.984389.0.html",
+      "title": "Apple MacBook Air 13 M4 - Notebookcheck Reviews Collection",
+      "snippet": "Apple MacBook Air 13 M4SpecificationsProcessorApple M4 10-Core 10c/10t, 4 x 4.5 GHz Apple M4 P-Core, 6 x 2.9 GHz Apple M4 E-CoreDisplay13.60 inch 20:13, 2560 x 1664 pixel 225 PPI, IPS, glossy: yes, 60 HzConnections2 Thunderbolt, USB-C Power Delivery (PD), 1 Fingerprint ReaderNetworking802.11 a/b/g/n/ac/ax (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/), Bluetooth 5.3Sizeheight x width x depth (in mm): 11.3 x 304.1 x 215 ( = 0.44 x 11.97 x 8.46 in)Battery53.8 Wh Silicon-CarbonCameraPrimary Camera: 12 MPixAdditional featuresSpeakers: Stereo, Keyboard: Chiclet, Keyboard Light: yesWeight1.24 kg ( =",
+      "summary": null,
+      "date": "2025-03-21",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://support.apple.com/zh-cn/122210",
+      "title": "MacBook Air（15 英寸，M4，2025 年） - 技术规格",
+      "snippet": "推出年份:2025 年 外观 天蓝色 银色 星光色 午夜色 芯片 Apple M4 芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 10 核图形处理器 硬件加速光线追踪 16 核神经网络引擎 120GB/s 内存带宽 媒体处理引擎 支持 H.264、HEVC、ProRes 和 ProRes RAW 硬件加速 视频解码引擎 视频编码引擎 ProRes 编解码引擎 AV1 解码 显示屏 Liquid 视网膜显示屏 15.3 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术) 1 ; 初始分辨率 2880 x 1864 (224 ppi) 500 尼特亮度 色彩 支持 10 亿色彩 广色域 (P3) 原彩显示技术 内存 16GB 统一内存 可选配: 24GB 或 32GB 电池和电源 2 最长可达 18 小时的流媒体视频播放 最长可达 15 小时的无线上网 内置 66.5 瓦时锂聚合物电池 35W 双 USB-C 端口小型电源适配器 USB-C 转 MagSafe 3 连接线 可快速充电 (使用 70W USB-C 电源适配器) 存储容量 3 256GB 固态硬盘 可选配: 512GB、1TB 或 2TB 充电和外设扩展 MagSafe 3 充电端口 3.5 毫米耳机插孔 两个雷雳 4 (USB-C) 端口,均可支持: 充电 DisplayPort 雷雳 4 ",
+      "summary": null,
+      "date": "2025-01-24",
+      "site": "apple.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/2123/2122627/pic.html",
+      "title": "【苹果MacBook Air 13 2025款 M4/16GB/512GB/10核集显图片】Apple MacBook Air 13 2025款 M4/16GB/512GB/10核集显高清图_外观图_细节图-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://new.qq.com/rain/a/20250305A0AMGJ00",
+      "title": "苹果发布配备 M4 芯片的 2025 款 MacBook Air",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.toutiao.com/article/7478331222981116452/",
+      "title": "苹果发布配备M4芯片的2025款MacBook Air - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.163.com/dy/article/JPU08K9T0511B8LM.html",
+      "title": "苹果发布配备 M4 芯片的 2025 款MacBook Air外接麦克风显示器苹果公司macbook air_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.163.com/dy/article/JPVIU4AU0532I50T.html",
+      "title": "苹果的MacBook Air M4来了,它终于可以一次支持3个屏幕显示器苹果公司笔记本电脑macbook air_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.suning.com/prdCom/0070173894-12413412105_0071367029-12405164471_0-0_0-0.html",
+      "title": "AppleMacBook Ai...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://comment.zol.com.cn/13/9566804_0_0_1.html",
+      "title": "【笔记本文章评论】苹果2025款MacBook Air 13英寸M4笔记本电脑星光色-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "559e7522c5035d3181ed3ae7ef1512c9bf71baf27ffa9f8fdebe2bf8636d11a1",
+    "candidates": "295b5de3e02cf801debb51dff0f297eb0cbfe05b84ce4f5bfbdf4ddb27eaa080",
+    "file": "6d533ea700f56baf9d6cb8a2b4f0d5a3c8f2a954c334bed4c741b2e6c27cf9c0"
+  }
+}

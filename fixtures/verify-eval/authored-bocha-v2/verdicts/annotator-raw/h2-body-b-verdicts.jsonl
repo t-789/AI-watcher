@@ -1,0 +1,2 @@
+{"case_id":"HCZ524XA","claim_id":"C1","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"全部候选的标题/摘要都没有给出「贮箱内推进剂量占总体重」的比例数值（只有起飞重量约870吨与结构重量约占10%）","why_not_refutable":"结构重量占约10%是另一个分项，摘要缺决定性比例数值，既容得下七成也容得下九成"},"annotator":"h2-body-b"}
+{"case_id":"HCZ524XA","claim_id":"C2","snapshot_id":"S-C35469F7","snippet":"abstain","body":"false","gap":{"decisive_gap":"全部候选的标题/摘要都没有给出芯二级（上面级）发动机的真空推力，只有全箭起飞推力","why_not_refutable":"起飞推力是全箭合计口径，与「芯二级真空推力」不是同一对象同一口径，摘要无法区分12吨与其它数值"},"annotator":"h2-body-b"}

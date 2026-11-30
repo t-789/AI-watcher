@@ -1,0 +1,250 @@
+{
+  "snapshot_id": "S-EC8CCACD",
+  "query_id": "b8-dev/Q-32",
+  "provider": "bocha",
+  "query": "What's new in Python 3.14 compression.zstd PEP 784 Emscripten PEP 776 PEP 768",
+  "clean_query": "What's new in Python 3.14 compression.zstd PEP 784 Emscripten PEP 776 PEP 768",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:34Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://ywlcsy.qdzxyy.com/ie6ilt/3490328.html",
+      "title": "Python 3.14 有什麼新功能 - Python 3.14.4 說明文件",
+      "snippet": "最近在准备一个数据处理项目的时候,我顺手把\nPython\n升级到了最新的\n3.14\n版本。原本只是想尝个鲜,结果发现这次更新确实带来了不少让人眼前一亮的改进。用下来之后,觉得有必要把实际感受和值得关注",
+      "summary": "最近在准备一个数据处理项目的时候,我顺手把\nPython\n升级到了最新的\n3.14\n版本。原本只是想尝个鲜,结果发现这次更新确实带来了不少让人眼前一亮的改进。用下来之后,觉得有必要把实际感受和值得关注的点分享出来。安装完\n3.14\n之后,第一感觉是启动速度又变快了一点。虽然单次启动提升不大,但对于那些频繁启动脚本的开发场景,比如\nCI/CD\n流水线或者本地测试脚本,累积起来还是能省下不少等待时间。我在\nMac\n上跑了一个包含上百个小模块的项目,启动时间比\n3.13\n少了差不多\n8%。语法层面最让我喜欢的是模式匹配功能的进一步完善。现在\nmatch\ncase\n在处理嵌套数据结构时更加灵活,尤其是在解析\nJSON\n或者配置文件的时候,不需要再写一堆\nif-elif\n来判断字段是否存在。以前我经常为解析复杂配置写一堆防御性代码,现在用结构模式匹配就能干净很多,代码可读性明显提升。错误提示也变得更聪明了。以前遇到\nAttributeError\n或者\nTypeError\n的时候,提示信息有时会让人一头雾水。现在\n3.14\n在很多常见错误场景下会直接给出可能的修正建议,甚至会提示你是不是拼写错了某个属性名。这种改进在教学和团队协作中特别实用,新人看报错不再那么抓瞎。性能优化方面,解释器对常见内置函数的调用做了进一步提速,特别是那些频繁使用的字符串和列表操作。在处理中等规模数据集的时候,我明显感觉到循环里的字符串拼接和列表扩展比之前流畅。官方文档里提到这次对垃圾回收机制也做了调整,在长时间运行的服务中,内存占用曲线更加平稳,不会突然出现大幅波动。值得一提的是\ntyping\n模块的增强。现在类型提示系统对泛型和协议的支持更加完善,我在重构一个机器学习相关的工具库时,发现可以用更少的代码表达复杂的类型约束。配合新版\nIDE\n的静态检查,写出来的代码在交付前就能发现不少潜在问题。另外一个让我",
+      "date_published": "2026-08-15T12:02:35+08:00",
+      "site_name": "青岛市中心医院"
+    },
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新PEP\n799:新增专用的性能分析工具包,用于统一管理\nPython\n性能分析工具\n(Profiling\nTools)PEP\n799:引入\nTachyon\n高频统计抽样性能分析器\n(High-frequency\nStatistical\nSampling\nProfiler)终端输出与报错信息支持更多彩色高亮显示类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nF",
+      "date_published": "2026-10-10T12:24:52+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 3,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡",
+      "summary": "IT之家\n10\n月\n10\n日消息,当地时间\n10\n月\n9\n日,Python\n3.15.0\n稳定版正式发布,相较于\nPython\n3.14,该版本带来了大量新特性与性能优化,汇聚了来自\n1,012\n位贡献者完成的\n5,643\n次代码提交。相比\n3.14,Python\n3.15\n的主要新特性包括:解释器层面的改进PEP\n661:新增内置哨兵类型\n(Sentinel\nBuilt-in\nType)PEP\n686:Python\n现已默认采用\nUTF-8\n编码PEP\n798:推导式\n(Comprehensions)\n支持解包操作PEP\n810:支持显式延迟导入\n(Lazy\nImports),缩短启动耗时PEP\n814:新增不可变字典内置类型\n(frozendict)PEP\n829:支持包级别的启动配置文件实验性即时编译器\n(JIT\nCompiler)\n迎来重大升级:在\nx86-64\nLinux\n平台上,相比标准解释器,几何平均性能提升了\n7%\n至\n8%;在\nAArch64\nmacOS\n平台上,相比尾调用解释器\n(Tail-calling\nInterpreter),运行速度加快了\n11%\n至\n12%优化了错误提示信息\n(Error\nMessages)标准库重大更新类型系统新增特性PEP\n728:支持为额外键值指定类型的\nTypedDict\n(TypedDict\nwith\nTyped\nExtra\nItems)PEP\n747:支持使用\nTypeForm\n注解类型本身的形式\n(Type\nForms)PEP\n800:类型系统中引入互斥基类\n(Disjoint\nBases)\n机制C\nAPI\n接口改进PEP\n782:新增用于创建\nPython\n字节对象的\nPyBytesWriter\nC\nAPIPEP\n788:在\nC\nAPI\n中增加防止对象过早终结化\n(Finalization)\n的保护机制PEP",
+      "date_published": "2026-10-10T12:05:01+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/xiaohui_hubei/article/details/162739103",
+      "title": "Python周刊2026W27 | Python 3.15b3发布、Django 6.1b1测试、Astral加入OpenAI、PEP 832虚拟环境发现-CSDN博客",
+      "snippet": "本周\nPython\n生态迎来多项重大更新:Python\n3.15\nBeta\n3\n发布,引入延迟导入、冻结字典等多项\nPEP;Django\n6.1\nBeta\n1\n开放社区测试;Astral(Ruff/u",
+      "summary": "本周\nPython\n生态迎来多项重大更新:Python\n3.15\nBeta\n3\n发布,引入延迟导入、冻结字典等多项\nPEP;Django\n6.1\nBeta\n1\n开放社区测试;Astral(Ruff/uv)团队加入\nOpenAI。此外\nPyMutex\n实现自由线程内幕、LlamaIndex\nRAG\n指南、PR-AF\n开源代码审查器等工具值得关注。\n\n头条\n库作者应避免配置\nPython\n的根日志记录器,因为这样做会覆盖应用的日志设置,导致无论应用配置了什么日志级别,库的意外日志消息都会出现。\nPEP\n832\n提出了一种标准化机制,让\nPython\n项目声明它们使用哪个虚拟环境工作流工具以及环境所在位置,解决了当前\nVS\nCode\n或\nAI\nagent\n等编辑器必须猜测或依赖无法通用的工具特定配置的缺口。\nPR-AF\n是一款开源\nPR\n审查工具,它通过生成具有运行时定制提示的并行对抗性审查\nagent,为每个拉取请求动态生成自定义审查策略,以每\n500\n行\nPR\n约\n0.80\n美元的成本提供基于证据的内联评论。\n原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。\n原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。\nPython\n3.15.0b3\n是四个\nBeta\n版本中的第三个,引入了包括\nPEP\n810(延迟导入)、PEP\n814(冻结字典)、PEP\n661(哨兵)、PEP\n799(带\nTachyon\n分析器的性能分析包)、PEP\n831(默认帧指针)和\nPEP\n686(UTF-8\n默认编码)在内的主要特性,候选发布阶段将于\n2026\n年\n8\n月\n4\n日开始。\nDjango\n6.1\nBeta\n1\n现已提供测试,最终版本计划于\n8\n月\n5\n日发布,社区测试有助于发现新特性和回归问题中的错误。\n\n文章与教程\nOpenAI\n于\n2",
+      "date_published": "2026-07-09T21:25:07+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 5,
+      "url": "https://www.php.cn/faq/3425161.html",
+      "title": "如何在Python 3.12中利用类型参数语法简化类编写-Python教程-PHP中文网",
+      "snippet": "Python\n3.12\n引入\nPEP\n695\n新语法,支持\nclass\nStack[T]:\n等简洁泛型定义,类型参数可带约束(T:\nint)和默认值(=int),__parameters__\n成为类直",
+      "summary": "Python\n3.12\n引入\nPEP\n695\n新语法,支持\nclass\nStack[T]:\n等简洁泛型定义,类型参数可带约束(T:\nint)和默认值(=int),__parameters__\n成为类直接属性,旧版兼容需回退到\nGeneric\n写法。\nPython\n3.12\n的\nTypeVar\n和\nGeneric\n写法变了\nPython\n3.12\n正式支持\nPEP\n695\n——\n类型参数语法(Type\nParameter\nSyntax),它让泛型类定义更简洁、更接近其他语言的直觉写法。以前必须写\nclass\nStack(Generic[T]):,现在可以直接用\nclass\nStack[T]:。这不是语法糖,是语义等价的新语法,且优先级更高。\n注意:旧写法仍可用,但新写法更推荐,尤其在定义多个类型参数或带约束时更清晰。\nT\n=\nTypeVar(\"T\")\n依然要\nimport,但不再需要显式继承\nGeneric[T]\n类型参数直接写在类名后方方括号里,如\nclass\nBox[T]:,不加括号会报\nSyntaxError:\nexpected\n':'\n类型参数可带约束、协变/逆变标记,例如\nclass\nMapper[K:\nstr,\nV]\n(covariant=True):\n——\n注意\nK:\nstr\n表示\nK\n必须是\nstr\n或其子类型(运行时不检查,仅静态类型检查器识别)\n带约束和默认值的类型参数怎么写\nPEP\n695\n允许在类型参数中直接声明约束(bound)和默认值(default),这比过去用\nTypeVar(\"T\",\nbound=...)\nor\nTypeVar(\"T\",\ndefault=...)\n更紧凑。\n比如想定义一个只接受数字的容器,并默认为\nint:\n立即学习“Python免费学习笔记(深入)”;\nclass\nNumberList[T:\n(int,\nfloat)\n=",
+      "date_published": "2026-11-16T05:22:30+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 6,
+      "url": "https://juejin.cn/post/7705191550574133275",
+      "title": "zipfile 中文乱码修复:把已知 GBK 旧 ZIP 解压到正确中文目录Python 3.11+ 用 metadat - 掘金",
+      "snippet": "Python\n解压\nZIP\n后,中文目录变成了\n╓╨╬──┐┬╝,文件内容却没变。如果创建方能确认旧文件名采用\nGBK,Python\n3.11+\n可以用\nmetadata_encoding='gbk'",
+      "summary": "Python\n解压\nZIP\n后,中文目录变成了\n╓╨╬──┐┬╝,文件内容却没变。如果创建方能确认旧文件名采用\nGBK,Python\n3.11+\n可以用\nmetadata_encoding='gbk'\n重新解压,无须修改\nzipfile.py。[1][2]\n这个参数指定文件名的读取编码,不会自动识别编码,也不转换文件内容。来源不明、名称已经损坏的包,不适用下面的做法。\n用新目录重新解压\n准备\nPython\n3.11\n或以上版本,以及可信的小\nZIP。保留原包和已有解压结果,输出目录必须尚不存在,父目录须已存在。\n将代码保存为\nextract_known_gbk.py。它只读原\nZIP,把结果写到新目录;输出路径或文件内容核验失败会停止。\n\"\"\"Python\n>=3.11:\n提取可信小\nZIP\n中已知\nGBK\n来源的旧文件名。\n用法:python3\nextract_known_gbk.py\n输入.zip\n全新输出目录\n前提:未设\nUTF-8\n标志的成员名称已确认是\nGBK;不是自动检测。\n正确设置\nUTF-8\n标志的成员由\nzipfile\n按\nUTF-8\n读取。\n只读原\nZIP;输出目录必须不存在,父目录必须存在;不删除、不改名旧输出。\n失败时保留\nZIP\n和可能存在的本次部分输出,换全新目录重试,不在旧目录重跑。\n不适用于恶意/未知来源、大归档、加密归档、损坏名称、多种未标志旧编码混用。\n验证内容字节与归档一致,不转换文件内容编码;中文名仍须对照来源清单确认。\n\"\"\"\nimport\nargparse\nimport\nhashlib\nfrom\npathlib\nimport\nPath\nimport\nsys\nimport\nzipfile\ndef\nmain():\nif\nsys.version_info\n<\n(3,\n11):\nraise\nSystemExit('需要\nPython\n3.",
+      "date_published": "2026-11-07T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7708996350012096553",
+      "title": "把 9.13.12 里新带的 cjx 文本压缩翻出来压了八组数据:重复中文、随机 ASCII、空串和中英混排,跟 zlib/bz2/lzma 逐组对了字节数和往返一致性 - 掘金",
+      "snippet": "起因:想给一批重复度很高的文本找个趁手的压缩方式\n最近在整理一批落地到磁盘的文本数据:活动日志里反复出现的状态词、用户标签词表、一批被模板反复生成的中文短句。这些内容有个共同点——字符种类不多,但整段",
+      "summary": "起因:想给一批重复度很高的文本找个趁手的压缩方式\n最近在整理一批落地到磁盘的文本数据:活动日志里反复出现的状态词、用户标签词表、一批被模板反复生成的中文短句。这些内容有个共同点——字符种类不多,但整段整段地重复。之前一直图省事,直接用标准库的\nzlib\n压,压完存盘;这次翻\nbool-hybrid-array\n9.13.12\n的更新记录时,注意到版本历史里写着\n9.13.12\n新增了一个叫\ncjx\n的编码模块,定位是纯文本压缩。既然版本号就摆在\nPyPI\n上,干脆在自己机器上把它拉出来跑几组对照,看看它在不同文本形态下到底压成什么样、往返能不能还原、跟标准库三个压缩器比处在什么位置。\n这篇记录的是我这台机器上、这批人造数据上的实测结果。压缩率和耗时会随文本分布、CPU、解释器版本变化,下面所有字节数、往返结论和耗时都来自我本轮在本机实际跑出来的\nstdout,不沿用历史脚本里的旧数字;标准库对照用的是同一份原始字节、同一轮进程内的结果,口径对齐。\n先把版本和环境核清楚\n动手之前先从\nPyPI\n实时核对了最新版本,再对照本机实装版本,避免拿旧版本口径写新文章。\n本轮实测环境:Python\n3.12.11,bool-hybrid-array\n9.13.12,numpy\n2.5.5。PyPI\n上当前\nlatest\n为\n9.13.12,requires_python\n标注\n>=3.8,主依赖\nnumpy>=1.19.0;numba-opt、cycy-opt、gpu-opt\n都是可选\nextra,不装不影响\ncjx\n这个模块的基础调用。\n许可证口径这里顺带记一笔,做合规评审时要对着锁定版本核对,不能拿最新版本口径套老依赖:9.12.6\n及更早版本是\nMIT;9.12.7\n是单一\nApache-2.0;9.12.8\n起为\nApache-2.0\nOR\nMulanPSL-2.0\n双许可,双",
+      "date_published": "2026-11-17T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 8,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "snippet": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳",
+      "summary": "截至目前,PHP\n官方已发布\nPHP\n7\n的\nRC5\n版本,首个正式版本预计将于\n11\n月左右推出。现阶段,PHP\n7\n的重大特性已基本定型,后续版本的迭代重点将转向\nBug\n修复与系统优化。本文将梳理备受关注的\nPHP\n7\n主要变化点,供开发者参考。\n新特性预览\n为您推荐:最新攒劲福利稳定更新~!\nZend\n引擎升级至\nZend\nEngine\n3(即\nPHP\nNG)\n引入抽象语法树(AST),优化编译流程\n支持\n64\n位整数运算\n统一变量语法规范\n原生\nTLS\n支持(利于扩展开发)\n改进\nforeach\n循环的一致性\n新增\n<=>、**、??、u{xxxx}\n等运算符\n增加返回类型声明功能\n增加标量类型声明功能\n核心错误可通过异常捕获\n增强上下文敏感的词法分析能力\n移除的一些特性\n1.\n部分旧扩展被迁移至\nPECL(例如\nmysql\n扩展)。\n2.\n移除部分\nSAPIs\n的支持。\n3.\n移除了\n<?\n和\n<?\nlanguage=\"php\"\n等短标签形式。\n4.\n废除了十六进制字符串转换功能。\n//PHP5\n\"0x10\"\n==\n\"16\"\n//PHP7\n\"0x10\"\n!=\n\"16\"\n5.\nHTTP_RAW_POST_DATA\n已被移除(建议使用\nphp://input\n替代)。\n6.\n在静态函数中,不再允许通过不兼容的\n$this\n调用非静态函数。\n$o\n=\n&\nnew\nclassName{}\n这种写法不再支持。\n7.\nphp.ini\n文件中,#\n注释符号被移除,统一使用\n;\n作为注释标识。\n一些行为的改变\n不再支持函数定义中使用同名参数。\n类型的同名构造函数不再推荐使用(目前尚未完全移除,但后续版本可能会移除)。\nString、int、float\n等关键字不能再用作类名。\nfunc_get_args()\n获取的是当前变量的值。\nfunction\ntest\n($num)\n{",
+      "date_published": "2026-11-16T15:51:22+08:00",
+      "site_name": "心愿游戏"
+    },
+    {
+      "index": 9,
+      "url": "https://www.php.cn/faq/3448625.html",
+      "title": "PHP 8.6统计解压后的下载正文,并在写入回调中限制体积-php教程-PHP中文网",
+      "snippet": "php\n8.6新增curlinfo_size_delivered及curl_getinfo()中的size_delivered字段,用来统计交给下载写入回调的正文体积,要求libcurl\n8.20.0",
+      "summary": "php\n8.6新增curlinfo_size_delivered及curl_getinfo()中的size_delivered字段,用来统计交给下载写入回调的正文体积,要求libcurl\n8.20.0或更新版本。开启自动解压后,它与压缩传输量可能不同;需要限制实际写入体积时,应在回调中累计并拒绝超限数据,不能等请求结束后只读一个统计值。\nsize_delivered统计传给写入回调的字节,不等同于压缩下载量。\n准备只监听本机的gzip响应\n保存为fixture.php,使用有zlib扩展的PHP运行。该文件只用于受控测试,不读取用户传入的文件路径或远程地址。<?php\n$body\n=\njson_encode(['message'\n=>\nstr_repeat('测试内容',\n2000)],\nJSON_UNESCAPED_UNICODE\n|\nJSON_THROW_ON_ERROR);\n$compressed\n=\ngzencode($body);\nif\n($compressed\n===\nfalse)\n{\nhttp_response_code(500);\nexit;\n}\nheader('Content-Type:\napplication/json;\ncharset=utf-8');\nheader('Content-Encoding:\ngzip');\nheader('Content-Length:\n'\n.\nstrlen($compressed));\necho\n$compressed;\nphp\n-S\n127.0.0.1:8081\nfixture.php边写入边检查解压后的上限\n另存client.php,在第二个终端用PHP\n8.6执行。示例采用固定本机地址,最多存入1MiB解压正文,不跟随跳转。<?php\nif\n(PHP_VERSION_ID\n<\n80600\n||\n!extensio",
+      "date_published": "2026-11-20T10:52:55+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ithome.com/1/029/898.htm",
+      "title": "PHP 8.6 发布:代码简化、并发升级、安全加固 - IT之家",
+      "snippet": "IT之家\n11\n月\n20\n日消息,PHP\n开发团队昨日(11\n月\n19\n日)发布\nPHP\n8.6,聚焦简化代码、优化并发处理和默认安全设置,并改善\nJSON\n编码等常用操作性能。PHP\n8.6\n最受关",
+      "summary": "IT之家\n11\n月\n20\n日消息,PHP\n开发团队昨日(11\n月\n19\n日)发布\nPHP\n8.6,聚焦简化代码、优化并发处理和默认安全设置,并改善\nJSON\n编码等常用操作性能。PHP\n8.6\n最受关注的新功能是“部分函数应用”:开发者可以先填入函数的一部分参数,把其余参数留待之后提供,生成一个可重复使用的新函数。例如,将“把空格替换成连字符”的规则预先设好,之后传入不同文本即可使用,减少重复编写包装代码的需要。另一项重点是新增\nIo\\Poll\n轮询接口,可同时监测大量网络连接等数据流,并调用各操作系统的原生机制,突破旧接口的扩展性限制,为异步框架处理高并发任务提供底层支持。PHP\n8.6\n还更新配套工具,Time\\Duration\n专门表示经过的时长,支持纳秒精度,方便管理超时和重试间隔;clamp\n()\n可将数值等限定在指定范围内;只读属性则允许直接设置默认值。安全方面,新版默认启用严格会话模式、HttpOnly\n会话\nCookie,并将\nSameSite\n策略设为\nLax。性能优化涵盖\nJSON\n编码、格式化输出和部分数组处理操作,但公告未给出统一提速比例。IT之家附上参考地址广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家包含外链的文章均包含本声明。",
+      "date_published": "2026-11-20T14:37:51+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 11,
+      "url": "https://tech.ifeng.com/c/8yCtDmITscj",
+      "title": "PHP 8.6发布:代码简化、并发升级、安全加固_凤凰网",
+      "snippet": "IT之家\n11\n月\n20\n日消息,PHP\n开发团队昨日(11\n月\n19\n日)发布\nPHP\n8.6,聚焦简化代码、优化并发处理和默认安全设置,并改善\nJSON\n编码等常用操作性能。PHP\n8.6\n最受关",
+      "summary": "IT之家\n11\n月\n20\n日消息,PHP\n开发团队昨日(11\n月\n19\n日)发布\nPHP\n8.6,聚焦简化代码、优化并发处理和默认安全设置,并改善\nJSON\n编码等常用操作性能。PHP\n8.6\n最受关注的新功能是“部分函数应用”:开发者可以先填入函数的一部分参数,把其余参数留待之后提供,生成一个可重复使用的新函数。例如,将“把空格替换成连字符”的规则预先设好,之后传入不同文本即可使用,减少重复编写包装代码的需要。另一项重点是新增\nIo\\Poll\n轮询接口,可同时监测大量网络连接等数据流,并调用各操作系统的原生机制,突破旧接口的扩展性限制,为异步框架处理高并发任务提供底层支持。PHP\n8.6\n还更新配套工具,Time\\Duration\n专门表示经过的时长,支持纳秒精度,方便管理超时和重试间隔;clamp\n可将数值等限定在指定范围内;只读属性则允许直接设置默认值。安全方面,新版默认启用严格会话模式、HttpOnly\n会话\nCookie,并将\nSameSite\n策略设为\nLax。性能优化涵盖\nJSON\n编码、格式化输出和部分数组处理操作,但公告未给出统一提速比例。IT之家附上参考地址",
+      "date_published": "2026-11-20T14:39:27+08:00",
+      "site_name": "凤凰网"
+    },
+    {
+      "index": 12,
+      "url": "https://devblogs.microsoft.com/directx/category/directstorage/",
+      "title": "DirectStorage - Category | DirectX Developer Blog",
+      "snippet": "Today\nwe’re\nreleasing\nthe\npublic\npreview\nof\nDirectStorage\n1.4\nand\nthe\ninitial\npublic\npreview\nof\nthe\n",
+      "summary": "Today\nwe’re\nreleasing\nthe\npublic\npreview\nof\nDirectStorage\n1.4\nand\nthe\ninitial\npublic\npreview\nof\nthe\nGame\nAsset\nConditioning\nLibrary.\nTogether,\nthey\nintroduce\nZstandard\n(Zstd)\ncompression\nas\nan\noption\nfor\ngame\nassets\non\nWindows.\nThis\nnew\nsupport\nmeets\nthe\nneeds\nof\nthe\ngaming\necosystem,\nbringing\nan\nopen\nstandard\nthat\nimproves\ncompression\nratios,\nenab...\nToday\nwe’re\nreleasing\nDirectStorage\n1.3,\nthis\nupdate\nincludes\na\nnew\nAPI\nand\nseveral\nrefinements\nbased\non\ndeveloper\nfeedback.\nThe\npackage\nis\nnow\navailable\nfor\ndownload\nvia\nNuGet.\nRead\non\nto\nlearn\nabout\nwhat’s\nnew\nwith\nDirectStorage\n1.3.\nEnqueueRequests\n–\nEnhanced\nI/O\nScheduling\nDirectStorage\n1.3\nadds\na\nnew\nAPI\ncalled\nEnqueueRequests.\nThis\nAPI\ngive...",
+      "date_published": "2026-11-08T02:00:18+08:00",
+      "site_name": "Microsoft Learn"
+    },
+    {
+      "index": 13,
+      "url": "https://gebidemengmianren.com/code-document/php/func-zip-entry-compressedsize.html",
+      "title": "PHP zip_entry_compressedsize() 函数详解与使用示例 | PHP 教程",
+      "snippet": "PHP\nzip_entry_compressedsize()\n函数\n❮\nPHP\nZip\n参考手册\n实例\n打开一个\nZIP\n文件存档并获取目录条目的名称和压缩大小:\n<?php\n$zip\n=\nzip_o",
+      "summary": "PHP\nzip_entry_compressedsize()\n函数\n❮\nPHP\nZip\n参考手册\n实例\n打开一个\nZIP\n文件存档并获取目录条目的名称和压缩大小:\n<?php\n$zip\n=\nzip_open(\"test.zip\");\nif\n($zip)\n{\nwhile\n($zip_entry\n=\nzip_read($zip))\n{\necho\n\"<p>\";\n//\nGet\nname\nof\ndirectory\nentry\necho\n\"Name:\n\"\n.\nzip_entry_name($zip_entry)\n.\n\"\";\n//\nGet\ncompressed\nsize\necho\n\"Compressed\nsize:\n\"\n.\nzip_entry_compressedsize($zip_entry);\necho\n\"</p>\";\n}\nzip_close($zip);\n}\n?>\n代码的输出取决于\nZIP\n存档的内容:\nName:\nziptest.txt\nCompressed\nsize:\n56\nName:\nhtmlziptest.html\nCompressed\nsize:\n101\n定义和用法\nzip_entry_compressedsize()\n函数返回\nzip\n档案项目的压缩文件尺寸。\n语法\nzip_entry_compressedsize(zip_entry)\n参数值\n参数\n描述\nzip_entry\n必需。规定要读取的\nzip\n项目资源(由\nzip_read()\n打开的\nzip\n项目)。\n技术细节\n返回值:\nThe\ncompressed\nsize\nPHP\n版本:\n4.1.0+\n❮\nPHP\nZip\n参考手册",
+      "date_published": "2026-11-14T01:55:32+08:00",
+      "site_name": "中国大学慕课答案网站"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 2,
+      "url": "https://tech.ifeng.com/c/8x6h6lcyO5N",
+      "title": "Python 3.15稳定版发布,默认采用UTF-8编码_凤凰网",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新PEP 799:新增专用的性能分析工具包,用于统一管理 Python 性能分析工具 (Profiling Tools)PEP 799:",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ifeng.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.ithome.com/1/011/316.htm",
+      "title": "Python 3.15 稳定版发布,默认采用 UTF-8 编码 - IT之家",
+      "snippet": "IT之家 10 月 10 日消息,当地时间 10 月 9 日,Python 3.15.0 稳定版正式发布,相较于 Python 3.14,该版本带来了大量新特性与性能优化,汇聚了来自 1,012 位贡献者完成的 5,643 次代码提交。相比 3.14,Python 3.15 的主要新特性包括:解释器层面的改进PEP 661:新增内置哨兵类型 (Sentinel Built-in Type)PEP 686:Python 现已默认采用 UTF-8 编码PEP 798:推导式 (Comprehensions) 支持解包操作PEP 810:支持显式延迟导入 (Lazy Imports),缩短启动耗时PEP 814:新增不可变字典内置类型 (frozendict)PEP 829:支持包级别的启动配置文件实验性即时编译器 (JIT Compiler) 迎来重大升级:在 x86-64 Linux 平台上,相比标准解释器,几何平均性能提升了 7% 至 8%;在 AArch64 macOS 平台上,相比尾调用解释器 (Tail-calling Interpreter),运行速度加快了 11% 至 12%优化了错误提示信息 (Error Messages)标准库重大更新类型系统新增特性PEP 728:支持为额外键值指定类型的 TypedDict (TypedDict with Typed Extra ",
+      "summary": null,
+      "date": "2026-10-10",
+      "site": "ithome.com"
+    },
+    {
+      "index": 4,
+      "url": "https://blog.csdn.net/xiaohui_hubei/article/details/162739103",
+      "title": "Python周刊2026W27 | Python 3.15b3发布、Django 6.1b1测试、Astral加入OpenAI、PEP 832虚拟环境发现-CSDN博客",
+      "snippet": "本周 Python 生态迎来多项重大更新:Python 3.15 Beta 3 发布,引入延迟导入、冻结字典等多项 PEP;Django 6.1 Beta 1 开放社区测试;Astral(Ruff/uv)团队加入 OpenAI。此外 PyMutex 实现自由线程内幕、LlamaIndex RAG 指南、PR-AF 开源代码审查器等工具值得关注。  头条 库作者应避免配置 Python 的根日志记录器,因为这样做会覆盖应用的日志设置,导致无论应用配置了什么日志级别,库的意外日志消息都会出现。 PEP 832 提出了一种标准化机制,让 Python 项目声明它们使用哪个虚拟环境工作流工具以及环境所在位置,解决了当前 VS Code 或 AI agent 等编辑器必须猜测或依赖无法通用的工具特定配置的缺口。 PR-AF 是一款开源 PR 审查工具,它通过生成具有运行时定制提示的并行对抗性审查 agent,为每个拉取请求动态生成自定义审查策略,以每 500 行 PR 约 0.80 美元的成本提供基于证据的内联评论。 原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。 原文内容无法访问(网站返回安全/机器人验证页面),无法获取实际文章内容。 Python 3.15.0b3 是四个 Beta 版本中的第三个,引入了包括 PEP 810(延迟导入)、PEP 814(冻结字",
+      "summary": null,
+      "date": "2026-07-09",
+      "site": "csdn.net"
+    },
+    {
+      "index": 5,
+      "url": "https://www.php.cn/faq/3425161.html",
+      "title": "如何在Python 3.12中利用类型参数语法简化类编写-Python教程-PHP中文网",
+      "snippet": "Python 3.12 引入 PEP 695 新语法,支持 class Stack[T]: 等简洁泛型定义,类型参数可带约束(T: int)和默认值(=int),__parameters__ 成为类直接属性,旧版兼容需回退到 Generic 写法。 Python 3.12 的 TypeVar 和 Generic 写法变了 Python 3.12 正式支持 PEP 695 —— 类型参数语法(Type Parameter Syntax),它让泛型类定义更简洁、更接近其他语言的直觉写法。以前必须写 class Stack(Generic[T]):,现在可以直接用 class Stack[T]:。这不是语法糖,是语义等价的新语法,且优先级更高。 注意:旧写法仍可用,但新写法更推荐,尤其在定义多个类型参数或带约束时更清晰。 T = TypeVar(\"T\") 依然要 import,但不再需要显式继承 Generic[T] 类型参数直接写在类名后方方括号里,如 class Box[T]:,不加括号会报 SyntaxError: expected ':' 类型参数可带约束、协变/逆变标记,例如 class Mapper[K: str, V] (covariant=True): —— 注意 K: str 表示 K 必须是 str 或其子类型(运行时不检查,仅静态类型检查器识别) 带约束和默认值的类",
+      "summary": null,
+      "date": "2026-11-16",
+      "site": "php.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "https://ywlcsy.qdzxyy.com/ie6ilt/3490328.html",
+      "title": "Python 3.14 有什麼新功能 - Python 3.14.4 說明文件",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://juejin.cn/post/7705191550574133275",
+      "title": "zipfile 中文乱码修复:把已知 GBK 旧 ZIP 解压到正确中文目录Python 3.11+ 用 metadat - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://juejin.cn/post/7708996350012096553",
+      "title": "把 9.13.12 里新带的 cjx 文本压缩翻出来压了八组数据:重复中文、随机 ASCII、空串和中英混排,跟 zlib/bz2/lzma 逐组对了字节数和往返一致性 - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "https://www.wishdown.com/article/1088445.html",
+      "title": "PHP 7 新特性与性能优化指南:引擎升级与语法变更 - 心愿游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.php.cn/faq/3448625.html",
+      "title": "PHP 8.6统计解压后的下载正文,并在写入回调中限制体积-php教程-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ithome.com/1/029/898.htm",
+      "title": "PHP 8.6 发布:代码简化、并发升级、安全加固 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://tech.ifeng.com/c/8yCtDmITscj",
+      "title": "PHP 8.6发布:代码简化、并发升级、安全加固_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://devblogs.microsoft.com/directx/category/directstorage/",
+      "title": "DirectStorage - Category | DirectX Developer Blog",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://gebidemengmianren.com/code-document/php/func-zip-entry-compressedsize.html",
+      "title": "PHP zip_entry_compressedsize() 函数详解与使用示例 | PHP 教程",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "06f9606e60a1c741c0464ee4b3f2a29acea624da31a6844508423e4ff9f1740b",
+    "candidates": "e33ba58cb455d668179db3eb1487d103d064b254eae625783bfce0477d63fe1a",
+    "file": "9a26111fd807f4d018d915aee3ebec06bb74eb4fdb6e7981e97c6ecc278b77a1"
+  }
+}

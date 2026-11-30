@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-0171E35E",
+  "query_id": "b1/FAM-B1-IP16P-CAMERA/q1",
+  "provider": "bocha",
+  "query": "iPhone 16 Pro 48MP Fusion camera 4K120 fps video recording Dolby Vision Apple",
+  "clean_query": "iPhone 16 Pro 48MP Fusion camera 4K120 fps video recording Dolby Vision Apple",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:34Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.sohu.com/a/807255784_121924584",
+      "title": "iPhone 16 Pro:4K 120FPS视频拍摄引领影像新时代,不容错过!_用户_技术_消费者",
+      "snippet": "新款iPhone 16 Pro能够以前所未有的120帧每秒的高速率录制4K视频,这一性能较现有的iPhone 15系列的60FPS大幅提升,让许多视频创作者对其赞叹不已。 硬件配置方面,iPhone ",
+      "summary": "新款iPhone 16 Pro能够以前所未有的120帧每秒的高速率录制4K视频,这一性能较现有的iPhone 15系列的60FPS大幅提升,让许多视频创作者对其赞叹不已。 硬件配置方面,iPhone 16 Pro将配备全新的48MP超广角传感器,实际成像能力可达约35MP。这项创新不仅提升了拍摄质量,还为用户提供更广阔的创作空间。",
+      "date_published": "2024-09-08T12:26:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/806956562_121924584",
+      "title": "苹果 iPhone 16 Pro 支持 4K/120 FPS 视频录制,不容错过的创纪录体验_用户_设备_市场",
+      "snippet": "根据9to5Mac的报导,这款新设备将实现4K/120 FPS的视频录制,这一技术进步标志着视频拍摄领域的一个重要里程碑,极有可能改变用户的拍摄体验。相比之下,现有的iPhone 15系列只能以60 ",
+      "summary": "根据9to5Mac的报导,这款新设备将实现4K/120 FPS的视频录制,这一技术进步标志着视频拍摄领域的一个重要里程碑,极有可能改变用户的拍摄体验。相比之下,现有的iPhone 15系列只能以60 FPS的速度录制4K视频,这一转变不仅提高了视频质量,也为用户提供了更多创作的可能性。 iPhone 16 Pro的主要特色之一是其更强大的摄像系统。",
+      "date_published": "2024-09-06T22:05:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-08/doc-incnmkun3500517.shtml",
+      "title": "曝iPhone 16 Pro支持120FPS 4K视频录制 具备高光抑制功能_新浪科技_新浪网",
+      "snippet": "据“可靠消息来源”透露,苹果即将推出的iPhone 16 Pro在4K视频录制方面将具备更高的性能。相较于现有iPhone 15系列只能以60 FPS的速度录制4K视频而言,iPhone 16 Pro",
+      "summary": "据“可靠消息来源”透露,苹果即将推出的iPhone 16 Pro在4K视频录制方面将具备更高的性能。相较于现有iPhone 15系列只能以60 FPS的速度录制4K视频而言,iPhone 16 Pro可以达到高达120 FPS的帧率。此外,有报道称苹果已经在测试iPhone 16 Pro上的8K视频录制功能,但目前尚不清楚是否会在最终产品中加入这项特性。 据悉,新款iPhone 16 Pro将会搭载一个全新的48MP超广角传感器。而这个超广角摄像头大约能够捕捉35MP左右的图像信息。因此,在硬件层面上,iPhone 16 Pro的主摄和超广角摄像头都可以支持8K视频录制功能。然而需要注意的是,该机型中的长焦摄像头只支持12MP分辨率的照片拍摄,并不支持8K视频录制功能。 至于其他方面,在摄影领域,iPhone原生相机将会提供暂停和恢复视频录制的功能,并且还支持消除风噪、多种新的摄影风格等功能。同时,它还可以通过机器学习来保留肤色等信息,并支持使用JPEG-XL格式进行有损和无损照片的拍摄。另外,多功能相机按钮也将在iPhone上得到应用,并且还有一种用于在Apple Vision Pro软件中以3D形式查看的空间照片拍摄模式。",
+      "date_published": "2024-09-08T02:00:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 4,
+      "url": "https://iphone.ithome.com/archiver/794/098.htm",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能",
+      "snippet": "问舟\n发表于\n2024/9/6\n22:05:49\niPhone\n16\nPro\n被曝支持\n4K\n120\nFPS\n视频录制,且苹果已测试\n8K\n录像功能\nIT之家\n9\n月\n6\n日消息,根据\n9to5Mac",
+      "summary": "问舟\n发表于\n2024/9/6\n22:05:49\niPhone\n16\nPro\n被曝支持\n4K\n120\nFPS\n视频录制,且苹果已测试\n8K\n录像功能\nIT之家\n9\n月\n6\n日消息,根据\n9to5Mac\n援引“可靠消息来源”称苹果\niPhone\n16\nPro\n将能够以高达\n120\nFPS\n的速度录制\n4K\n视频。相比之下现有\niPhone\n15\n系列只能以\n60\nFPS\n的速度录制\n4K\n视频。9to5Mac\n补充说,苹果已经测试了\niPhone\n16\nPro\n上的\n8K\n视频录制功能,但目前尚不清楚是否会启用此功能。新款\niPhone\n16\nPro\n将配备一个新的\n48MP\n超广角传感器,而\n8K\n图像约为\n35MP,所以\niPhone\n16\nPro\n上的\n48MP\n主摄和超广角在硬件层面都支持\n8K\n视频录制,但\n12MP\n长焦则不能。不过考虑到\niPhone\n17\nPro\nMax\n配备\n48MP\n长焦传感器,所以\n8K\n视频录制可能会是\nPro\nMax\n独占(IT之家注:去年\nPro\nMax\n独占的\n5\n倍光学变焦今年会下放到\nPro\n上),也可能会留给明年的\niPhone。其他方面,9to5Mac\n称\niPhone\n的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以\nJPEG-XL\n格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在\nApple\nVision\nPro\n上以\n3D\n形式查看的空间照片的新模式。",
+      "date_published": null,
+      "site_name": "IT之家"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/roll/2024-09-06/doc-incnftue4678414.shtml",
+      "title": "苹果 iPhone 16 Pro 被曝支持 4K/120 FPS 视频录制iPhone_新浪财经_新浪网",
+      "snippet": "9 月6日消息,根据 9to5Mac 援引“可靠消息来源”称苹果iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有iPhone 15 系列只能以 60 FP",
+      "summary": "9 月6日消息,根据 9to5Mac 援引“可靠消息来源”称苹果iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9to5Mac补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持8K 视频录制,但12MP 长焦则不能。不过考虑到iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac称iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。 海量资讯、精准解读,尽在新浪财经APP",
+      "date_published": "2024-09-06T22:30:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 6,
+      "url": "https://www.donews.com/news/detail/4/4530203.html",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能- DoNews",
+      "snippet": "援引“可靠消息来源”称苹果 iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有 iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9t",
+      "summary": "援引“可靠消息来源”称苹果 iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有 iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9to5Mac 补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac 称iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对其真实性负责。如涉及作品内容、版权和其它问题,请联系IT之家通知我方删除,我方将在收到通知后第一时间删除内容!本文只提供参考并不构成任何投资及应用建议。本站拥有对此声明的最终解释权。",
+      "date_published": "2024-09-06T22:05:49+08:00",
+      "site_name": "DoNews"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ithome.com/0/794/098.htm",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制，且苹果已测试 8K 录像功能",
+      "snippet": "IT之家  9 月 6 日消息,根据 9to5Mac 援引“可靠消息来源”称苹果  iPhone 16 Pro  将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有  iPhone 1",
+      "summary": "IT之家  9 月 6 日消息,根据 9to5Mac 援引“可靠消息来源”称苹果  iPhone 16 Pro  将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有  iPhone 15  系列只能以 60 FPS 的速度录制 4K 视频。\n9to5Mac 补充说,苹果已经测试了  iPhone 16  Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。\n新款  iPhone  16 Pro 将配备一个新的 48MP 超广角传感器,而 8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但 12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。\n其他方面,9to5Mac 称 iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。\n苹果 2024 秋季新品发布会专题\n广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "date_published": "2024-09-07T06:05:49+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 8,
+      "url": "https://post.smzdm.com/talk/p/a9685g3e",
+      "title": "苹果iPhone 16 Pro手机怎么样 iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能_什么值得买",
+      "snippet": "9月6日,有消息称苹果的iPhone 16 Pro将具备以高达120帧每秒(FPS)的速度录制4K视频的能力,这是一次显著的技术提升。相比之下,目前的iPhone 15系列仅支持以60FPS的速度录制",
+      "summary": "9月6日,有消息称苹果的iPhone 16 Pro将具备以高达120帧每秒(FPS)的速度录制4K视频的能力,这是一次显著的技术提升。相比之下,目前的iPhone 15系列仅支持以60FPS的速度录制4K视频。此外,据9to5Mac的报道,苹果已经对iPhone 16 Pro上的8K视频录制功能进行了测试,但目前尚不清楚这一功能是否会在最终产品中启用。 在硬件配置上,新款iPhone 16 Pro将搭载一个全新的4800万像素(MP)超广角传感器。鉴于8K图像的分辨率约为35MP,这意味着iPhone 16 Pro上的48MP主摄和超广角镜头在硬件层面上都具备了支持8K视频录制的能力。然而,12MP的长焦镜头可能不支持这一功能。考虑到iPhone 17 Pro Max将配备48MP的长焦传感器,8K视频录制功能可能会成为Pro Max的独占特性,或者可能会留给下一代的iPhone。 除了视频录制功能的提升,9to5Mac还透露,iPhone的原生相机将新增多项实用功能。首先,相机应用将支持在视频录制过程中暂停和恢复拍摄。此外,相机将具备消除视频风噪的能力,提供多种新的摄影风格,并通过机器学习技术保留肤色。相机应用还将支持以JPEG-XL格式拍摄有损和无损照片,多功能相机按钮将适配第三方应用,以及引入一种新的模式用于捕捉可以在Apple Vision Pro上以3D形式查看的空间照片。 总的来说,iPhone 16 Pro在视频录制和相机功能方面都将迎来重大升级,为用户带来更加丰富和专业的拍摄体验。",
+      "date_published": "2024-09-07T17:43:38+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 9,
+      "url": "https://www.i4.cn/news_detail_54772.html",
+      "title": "iPhone 16 Pro机型将能够以120FPS的速度录制4K视频_爱思苹果助手",
+      "snippet": "9to5Mac报道称,即将发布的iPhone 16 Pro机型将能够以120FPS的速度录制4K视频。相比之下,四款iPhone 15都能够以高达60FPS的速度进行4K视频录制。 报道补充说,苹果据",
+      "summary": "9to5Mac报道称,即将发布的iPhone 16 Pro机型将能够以120FPS的速度录制4K视频。相比之下,四款iPhone 15都能够以高达60FPS的速度进行4K视频录制。 报道补充说,苹果据称已经在iPhone 16 Pro机型上测试了8K视频录制,但目前还不清楚这一功能是否会启用。由于8K图像的像素约为3300万,有传言称,iPhone 16 Pro机型上4800万像素的主摄像头和超广角摄像头将能够录制8K视频,但1200万像素的长焦相机则不能。有传言称,iPhone 17 Pro Max明年将配备4800万像素的长焦摄像头,8K视频录制可能会在这款设备上首次亮相。 此外,报道称,iPhone的内置摄像头应用最终将允许你暂停和恢复一段单独的视频录制。 报道中提到的许多其他细节已经被其他消息来源传出,包括支持新的JPEG-XL图像格式,支持第三方应用的相机按钮,以及两款iPhone 16 Pro都支持去年在iPhone 15 Pro Max上首次亮相的5倍光学变焦功能。",
+      "date_published": "2024-09-09T07:29:07+08:00",
+      "site_name": "爱思助手官网"
+    },
+    {
+      "index": 10,
+      "url": "https://www.gamersky.com/tech/202409/1813025.shtml",
+      "title": "曝苹果已测试8K录像功能 iPhone16Pro有望搭载 _ 游民星空 GamerSky.com",
+      "snippet": "根据9to5Mac援引“可靠消息来源”称苹果iPhone 16 Pro将能够以高达120 FPS的速度录制4K视频。相比之下现有iPhone 15系列只能以60 FPS的速度录制4K视频。 9to5M",
+      "summary": "根据9to5Mac援引“可靠消息来源”称苹果iPhone 16 Pro将能够以高达120 FPS的速度录制4K视频。相比之下现有iPhone 15系列只能以60 FPS的速度录制4K视频。 9to5Mac补充说,苹果已经测试了iPhone 16 Pro上的8K视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac 称iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。",
+      "date_published": "2024-09-06T22:30:17+08:00",
+      "site_name": "游民星空"
+    },
+    {
+      "index": 11,
+      "url": "https://m.sohu.com/a/807626630_121924584/?pvid=000115_3w_a",
+      "title": "iPhone 16 Pro支持4K120 FPS视频录制，颠覆创作体验",
+      "snippet": "在2024年9月10日的“高光时刻”秋季发布会上,苹果公司发布了其最新的iPhone 16 Pro和iPhone 16 Pro Max,最引人注目的新功能便是支持4K120 FPS视频录制。这一更新标",
+      "summary": "在2024年9月10日的“高光时刻”秋季发布会上,苹果公司发布了其最新的iPhone 16 Pro和iPhone 16 Pro Max,最引人注目的新功能便是支持4K120 FPS视频录制。这一更新标志着苹果在手机视频拍摄领域的又一次重大飞跃,尤其是在视频创作者和专业用户中,提升了手机的拍摄能力。相比于iPhone 15系列只能以60 FPS的速度录制4K视频,这一全新的功能不仅实现了更高的帧率,还在画质上大幅提升,分辨率达到了3840*2160,令用户的影像作品更具清晰度和细节表现力。\niPhone 16 Pro系列在硬件配置方面也相当引人注目。该设备搭载了强大的处理器,结合升级的软件算法,确保了在高负荷的录制环境下依然能够保持流畅的性能。新机型的前置和后置摄像头均采用了更先进的传感器,不仅能够提升在低光环境下的拍摄效果,还支持更高的色彩还原度。从而为用户提供更加专业的拍摄体验。这些设备创新不仅吸引了专业视频制作者,也对普通用户具有强大的吸引力。\n在用户体验方面,iPhone 16 Pro的4K120 FPS视频录制功能显著改善了视频制作的灵活性。用户可以通过ProRes格式直接将录制的视频保存到外部存储上,并随时调整播放速度。这个新功能极大地扩展了用户的创作自由度,使其能够创造出更多时尚而富有创意的内容。与此同时,逐帧色彩分级的支持也为后期处理提供了更多的可能性,专业级的色彩校正直接通过设备完成,而不再需要昂贵的软件或者复杂的工作流程。\n在当前智能手机市场中,iPhone 16 Pro的推出具有重要意义。随着手机拍摄技术的不断进步,越来越多的用户希望通过手机实现更专业的拍摄效果。与市场上的其他产品相比,如三星Galaxy S系列和Google Pixel,iPhone 16 Pro在视频录制领域的竞争力无疑增强,特别是在视频帧率和质量方面,显得尤为突出。这不仅使苹果设备",
+      "date_published": "2024-09-10T10:39:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 12,
+      "url": "https://m.i4.cn/article/54772.html",
+      "title": "iPhone 16 Pro机型将能够以120FPS的速度录制4K视频_苹果新闻_爱思助手",
+      "snippet": "9to5Mac报道称,即将发布的iPhone\n16\nPro机型将能够以120FPS的速度录制4K视频。相比之下,四款iPhone\n15都能够以高达60FPS的速度进行4K视频录制。报道补充说,苹果据称",
+      "summary": "9to5Mac报道称,即将发布的iPhone\n16\nPro机型将能够以120FPS的速度录制4K视频。相比之下,四款iPhone\n15都能够以高达60FPS的速度进行4K视频录制。报道补充说,苹果据称已经在iPhone\n16\nPro机型上测试了8K视频录制,但目前还不清楚这一功能是否会启用。由于8K图像的像素约为3300万,有传言称,iPhone\n16\nPro机型上4800万像素的主摄像头和超广角摄像头将能够录制8K视频,但1200万像素的长焦相机则不能。有传言称,iPhone\n17\nPro\nMax明年将配备4800万像素的长焦摄像头,8K视频录制可能会在这款设备上首次亮相。此外,报道称,iPhone的内置摄像头应用最终将允许你暂停和恢复一段单独的视频录制。报道中提到的许多其他细节已经被其他消息来源传出,包括支持新的JPEG-XL图像格式,支持第三方应用的相机按钮,以及两款iPhone\n16\nPro都支持去年在iPhone\n15\nPro\nMax上首次亮相的5倍光学变焦功能。别声明:本文版权归文章作者所有,仅代表作者观点,不代表爱思助手观点和立场。本文为第三方用户上传,仅用于学习和交流,不用于商业用途,如文中的内容、图片、音频、视频等存在第三方的知识产权,请及时联系我们删除。",
+      "date_published": "2025-02-20T00:00:00+08:00",
+      "site_name": "爱思助手官网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.ithome.com/0/794/645.htm",
+      "title": "苹果 iPhone 16 Pro 系列支持录制 4K120 FPS 视频 - IT之家",
+      "snippet": "IT之家\n9\n月\n10\n日消息,苹果公司在今天召开的“高光时刻”秋季发布会上,宣布\niPhone\n16\nPro\n和\niPhone\n16\nPro\nMax\n两款机型支持录制\n4K120\nFPS\n视频,相比",
+      "summary": "IT之家\n9\n月\n10\n日消息,苹果公司在今天召开的“高光时刻”秋季发布会上,宣布\niPhone\n16\nPro\n和\niPhone\n16\nPro\nMax\n两款机型支持录制\n4K120\nFPS\n视频,相比之下现有\niPhone\n15\n系列只能以\n60\nFPS\n的速度录制\n4K\n视频。录制的视频方面分辨率将达到\n3840*2160,变得更加清晰。IT之家从报道中还获悉,录制的视频支持逐帧色彩分级,用户在\n4K120\nFPS\n下能以\nProRes\n格式直接录制到外部存储上,拍摄后可调整播放速度。广告声明:文内含有的对外跳转链接(包括不限于超链接、二维码、口令等形式),用于传递更多信息,节省甄选时间,结果仅供参考,IT之家所有文章均包含本声明。",
+      "date_published": "2024-09-10T02:39:09+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 14,
+      "url": "https://iphone.ithome.com/archiver/794/645.htm",
+      "title": "苹果 iPhone 16 Pro 系列支持录制 4K120 FPS 视频",
+      "snippet": "故渊\n发表于\n2024/9/10\n2:39:09\n苹果\niPhone\n16\nPro\n系列支持录制\n4K120\nFPS\n视频\nIT之家\n9\n月\n10\n日消息,苹果公司在今天召开的“高光时刻”秋季发布会上",
+      "summary": "故渊\n发表于\n2024/9/10\n2:39:09\n苹果\niPhone\n16\nPro\n系列支持录制\n4K120\nFPS\n视频\nIT之家\n9\n月\n10\n日消息,苹果公司在今天召开的“高光时刻”秋季发布会上,宣布\niPhone\n16\nPro\n和\niPhone\n16\nPro\nMax\n两款机型支持录制\n4K120\nFPS\n视频,相比之下现有\niPhone\n15\n系列只能以\n60\nFPS\n的速度录制\n4K\n视频。录制的视频方面分辨率将达到\n3840*2160,变得更加清晰。IT之家从报道中还获悉,录制的视频支持逐帧色彩分级,用户在\n4K120\nFPS\n下能以\nProRes\n格式直接录制到外部存储上,拍摄后可调整播放速度。",
+      "date_published": null,
+      "site_name": "IT之家"
+    },
+    {
+      "index": 15,
+      "url": "https://www.apple.com/ae/iphone/compare/",
+      "title": "iPhone - Compare Models - Apple (AE)",
+      "snippet": "4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\n60\nfps,\n100\nfps\n(Fusion),\nor\n120\nfps\n(Fus",
+      "summary": "4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\n60\nfps,\n100\nfps\n(Fusion),\nor\n120\nfps\n(Fusion)\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\n60\nfps,\n100\nfps\n(Fusion),\nor\n120\nfps\n(Fusion)\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24\nfps,\n25\nfps,\n30\nfps,\nor\n60\nfps\n4K\nDolby\nVision\nvideo\nrecording\nat\n24",
+      "date_published": "2025-08-07T22:18:20+08:00",
+      "site_name": "Apple"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.sohu.com/a/807255784_121924584",
+      "title": "iPhone 16 Pro:4K 120FPS视频拍摄引领影像新时代,不容错过!_用户_技术_消费者",
+      "snippet": "新款iPhone 16 Pro能够以前所未有的120帧每秒的高速率录制4K视频,这一性能较现有的iPhone 15系列的60FPS大幅提升,让许多视频创作者对其赞叹不已。 硬件配置方面,iPhone 16 Pro将配备全新的48MP超广角传感器,实际成像能力可达约35MP。这项创新不仅提升了拍摄质量,还为用户提供更广阔的创作空间。",
+      "summary": null,
+      "date": "2024-09-08",
+      "site": "sohu.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/806956562_121924584",
+      "title": "苹果 iPhone 16 Pro 支持 4K/120 FPS 视频录制,不容错过的创纪录体验_用户_设备_市场",
+      "snippet": "根据9to5Mac的报导,这款新设备将实现4K/120 FPS的视频录制,这一技术进步标志着视频拍摄领域的一个重要里程碑,极有可能改变用户的拍摄体验。相比之下,现有的iPhone 15系列只能以60 FPS的速度录制4K视频,这一转变不仅提高了视频质量,也为用户提供了更多创作的可能性。 iPhone 16 Pro的主要特色之一是其更强大的摄像系统。",
+      "summary": null,
+      "date": "2024-09-06",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-08/doc-incnmkun3500517.shtml",
+      "title": "曝iPhone 16 Pro支持120FPS 4K视频录制 具备高光抑制功能_新浪科技_新浪网",
+      "snippet": "据“可靠消息来源”透露,苹果即将推出的iPhone 16 Pro在4K视频录制方面将具备更高的性能。相较于现有iPhone 15系列只能以60 FPS的速度录制4K视频而言,iPhone 16 Pro可以达到高达120 FPS的帧率。此外,有报道称苹果已经在测试iPhone 16 Pro上的8K视频录制功能,但目前尚不清楚是否会在最终产品中加入这项特性。 据悉,新款iPhone 16 Pro将会搭载一个全新的48MP超广角传感器。而这个超广角摄像头大约能够捕捉35MP左右的图像信息。因此,在硬件层面上,iPhone 16 Pro的主摄和超广角摄像头都可以支持8K视频录制功能。然而需要注意的是,该机型中的长焦摄像头只支持12MP分辨率的照片拍摄,并不支持8K视频录制功能。 至于其他方面,在摄影领域,iPhone原生相机将会提供暂停和恢复视频录制的功能,并且还支持消除风噪、多种新的摄影风格等功能。同时,它还可以通过机器学习来保留肤色等信息,并支持使用JPEG-XL格式进行有损和无损照片的拍摄。另外,多功能相机按钮也将在iPhone上得到应用,并且还有一种用于在Apple Vision Pro软件中以3D形式查看的空间照片拍摄模式。",
+      "summary": null,
+      "date": "2024-09-08",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://iphone.ithome.com/archiver/794/098.htm",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能",
+      "snippet": "问舟 发表于 2024/9/6 22:05:49 iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能 IT之家 9 月 6 日消息,根据 9to5Mac 援引“可靠消息来源”称苹果 iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有 iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。9to5Mac 补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而 8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但 12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。其他方面,9to5Mac 称 iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,",
+      "summary": null,
+      "date": null,
+      "site": "ithome.com"
+    },
+    {
+      "index": 5,
+      "url": "https://finance.sina.com.cn/roll/2024-09-06/doc-incnftue4678414.shtml",
+      "title": "苹果 iPhone 16 Pro 被曝支持 4K/120 FPS 视频录制iPhone_新浪财经_新浪网",
+      "snippet": "9 月6日消息,根据 9to5Mac 援引“可靠消息来源”称苹果iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9to5Mac补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持8K 视频录制,但12MP 长焦则不能。不过考虑到iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac称iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。 海量资讯、精准解读,尽在新浪财经APP",
+      "summary": null,
+      "date": "2024-09-06",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.donews.com/news/detail/4/4530203.html",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能- DoNews",
+      "snippet": "援引“可靠消息来源”称苹果 iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有 iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9to5Mac 补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac 称iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。 本文转载自IT之家,转载目的在于传递更多信息,并不代表本站赞同其观点和对",
+      "summary": null,
+      "date": "2024-09-06",
+      "site": "donews.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.ithome.com/0/794/098.htm",
+      "title": "iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制，且苹果已测试 8K 录像功能",
+      "snippet": "IT之家 9 月 6 日消息,根据 9to5Mac 援引“可靠消息来源”称苹果 iPhone 16 Pro 将能够以高达 120 FPS 的速度录制 4K 视频。相比之下现有 iPhone 15 系列只能以 60 FPS 的速度录制 4K 视频。 9to5Mac 补充说,苹果已经测试了 iPhone 16 Pro 上的 8K 视频录制功能,但目前尚不清楚是否会启用此功能。 新款 iPhone 16 Pro 将配备一个新的 48MP 超广角传感器,而 8K 图像约为 35MP,所以 iPhone 16 Pro 上的 48MP 主摄和超广角在硬件层面都支持 8K 视频录制,但 12MP 长焦则不能。不过考虑到 iPhone 17 Pro Max 配备 48MP 长焦传感器,所以 8K 视频录制可能会是 Pro Max 独占(IT之家注:去年 Pro Max 独占的 5 倍光学变焦今年会下放到 Pro 上),也可能会留给明年的 iPhone。 其他方面,9to5Mac 称 iPhone 的原生相机将支持暂停和恢复视频录制,还支持消除视频风噪,并将提供多种新的摄影风格,还可以通过机器学习保留肤色,并将支持以 JPEG-XL 格式拍摄有损和无损照片,多功能相机按钮适配第三方应用,以及一种用于捕捉可以在 Apple Vision Pro 上以 3D 形式查看的空间照片的新模式。 苹果 2024",
+      "summary": null,
+      "date": "2024-09-07",
+      "site": "ithome.com"
+    },
+    {
+      "index": 8,
+      "url": "https://post.smzdm.com/talk/p/a9685g3e",
+      "title": "苹果iPhone 16 Pro手机怎么样 iPhone 16 Pro 被曝支持 4K 120 FPS 视频录制,且苹果已测试 8K 录像功能_什么值得买",
+      "snippet": "9月6日,有消息称苹果的iPhone 16 Pro将具备以高达120帧每秒(FPS)的速度录制4K视频的能力,这是一次显著的技术提升。相比之下,目前的iPhone 15系列仅支持以60FPS的速度录制4K视频。此外,据9to5Mac的报道,苹果已经对iPhone 16 Pro上的8K视频录制功能进行了测试,但目前尚不清楚这一功能是否会在最终产品中启用。 在硬件配置上,新款iPhone 16 Pro将搭载一个全新的4800万像素(MP)超广角传感器。鉴于8K图像的分辨率约为35MP,这意味着iPhone 16 Pro上的48MP主摄和超广角镜头在硬件层面上都具备了支持8K视频录制的能力。然而,12MP的长焦镜头可能不支持这一功能。考虑到iPhone 17 Pro Max将配备48MP的长焦传感器,8K视频录制功能可能会成为Pro Max的独占特性,或者可能会留给下一代的iPhone。 除了视频录制功能的提升,9to5Mac还透露,iPhone的原生相机将新增多项实用功能。首先,相机应用将支持在视频录制过程中暂停和恢复拍摄。此外,相机将具备消除视频风噪的能力,提供多种新的摄影风格,并通过机器学习技术保留肤色。相机应用还将支持以JPEG-XL格式拍摄有损和无损照片,多功能相机按钮将适配第三方应用,以及引入一种新的模式用于捕捉可以在Apple Vision Pro上以3D形式查看的空间照片",
+      "summary": null,
+      "date": "2024-09-07",
+      "site": "smzdm.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.i4.cn/news_detail_54772.html",
+      "title": "iPhone 16 Pro机型将能够以120FPS的速度录制4K视频_爱思苹果助手",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.gamersky.com/tech/202409/1813025.shtml",
+      "title": "曝苹果已测试8K录像功能 iPhone16Pro有望搭载 _ 游民星空 GamerSky.com",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.sohu.com/a/807626630_121924584/?pvid=000115_3w_a",
+      "title": "iPhone 16 Pro支持4K120 FPS视频录制，颠覆创作体验",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.i4.cn/article/54772.html",
+      "title": "iPhone 16 Pro机型将能够以120FPS的速度录制4K视频_苹果新闻_爱思助手",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.ithome.com/0/794/645.htm",
+      "title": "苹果 iPhone 16 Pro 系列支持录制 4K120 FPS 视频 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://iphone.ithome.com/archiver/794/645.htm",
+      "title": "苹果 iPhone 16 Pro 系列支持录制 4K120 FPS 视频",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.apple.com/ae/iphone/compare/",
+      "title": "iPhone - Compare Models - Apple (AE)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "daefc4f8956f2def57d5e6b41f0c5e199e35bf4b0dbff8d4fb8dc8d570d2146f",
+    "candidates": "14bb6670ed6fdeeef574b218e5746424b56c6930d4e3cee555d4b3568c049c9d",
+    "file": "1e2fc24318e62b392335abdafe5da4e288517ebdf2c8cfb0431f7fb86fa33ebb"
+  }
+}

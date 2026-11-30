@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-1E778592",
+  "query_id": "b6-dev/Q-39",
+  "provider": "bocha",
+  "query": "MacBook Air M4 30W适配器 70W快充 雷雳4 40Gb/s",
+  "clean_query": "MacBook Air M4 30W适配器 70W快充 雷雳4 40Gb/s",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:11Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.apple.com.cn/shop/ipad/accessories/charging-essentials?fh=4588%2B4891%2B4d0e%2B3068",
+      "title": "iPad Air (第四代)",
+      "snippet": "30W USB‑C 电源适配器\nRMB 279 \n240W USB-C 充电线 (2 米)\nRMB 229 \nUSB-C 转闪电转换器\nRMB 243 \n35W 双 USB-C 端口小型电源适配器\nR",
+      "summary": "30W USB‑C 电源适配器\nRMB 279 \n240W USB-C 充电线 (2 米)\nRMB 229 \nUSB-C 转闪电转换器\nRMB 243 \n35W 双 USB-C 端口小型电源适配器\nRMB 449 \n60W USB-C 充电线 (1 米)\nRMB 145 \nUSB-C 转闪电连接线 (2 米)\nRMB 243 \nUSB-C 转 USB 转换器\nRMB 145 \nUSB-C 数字影音多端口转换器\nRMB 499 \nmophie powerstation pro XL 移动电源\nRMB 1,498 \nApple 独家提供\nmophie 双端口 (USB-C/USB-A) 32W PD 车载充电器\nRMB 238 \nApple 独家提供\nSatechi USB-C 至 USB-C 数据与充电连接线 (1 米)\nRMB 198 \nApple 独家提供\nCalDigit 雷雳 4 (USB-C) Pro 连接线 (0.5 米)\nRMB 248 \nmophie 240W USB-C 至 USB-C 充电线 (1 米) - 黑色\nRMB 148 \nApple 独家提供\nNimble Powerknit 12 厘米 USB-C 至 USB-C 连接线旅行套装 (2 件装)\nRMB 228 \nApple 独家提供\nAnker 充电器 (70W,3 个端口)\nRMB 598 \nAll Colors\nmophie powerstation 移动电源\nRMB 438 \nApple 独家提供\nAnker 充电器 (30W,随附 USB-C 连接线)\nRMB 298 \nApple 独家提供\nSatechi Multiport Pro 多端口转换器 V2 (配备以太网端口)\nRMB 698 \nBelkin BoostCharge 双端口壁式充电器 (42W)\nRMB 288 \nApple",
+      "date_published": "2025-03-25T23:47:21+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com.cn/shop/product/mxn53ch/a",
+      "title": "70W USB-C 电源适配器 - Apple (中国大陆)",
+      "snippet": "无论是在家中、办公室还是旅行途中,这款\n70W\nUSB-C\n电源适配器都能让你快速而高效地充电。它兼容大多数\nUSB-C\n设备和充电线。Apple\n建议将它用于\n14\n英寸\nMacBook\nPro\n或",
+      "summary": "无论是在家中、办公室还是旅行途中,这款\n70W\nUSB-C\n电源适配器都能让你快速而高效地充电。它兼容大多数\nUSB-C\n设备和充电线。Apple\n建议将它用于\n14\n英寸\nMacBook\nPro\n或者\n13\n英寸或\n15\n英寸\nMacBook\nAir,并搭配\nUSB-C\n转\nMagSafe\n3\n连接线或\nUSB-C\n充电线。用这款电源适配器给\nMacBook\nAir\n(2022\n年及后续机型)\n充电,能充分发挥快充优势,约\n30\n分钟最多可充至\n50%\n电量*。",
+      "date_published": "2025-11-02T12:45:34+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 3,
+      "url": "https://nb.zol.com.cn/1139/11394950.html",
+      "title": "Apple MacBook Air M4 70W快充,低价购!_笔记本导购-中关村在线",
+      "snippet": "Apple\nMacBook\nAir\n70W快充\nM4是一款性能出色的笔记本电脑。它配备了强大的性能,能满足日常办公、学习以及娱乐等多方面需求。70W快充功能让你无需长时间等待,随时保持电量充沛,使用起",
+      "summary": "Apple\nMacBook\nAir\n70W快充\nM4是一款性能出色的笔记本电脑。它配备了强大的性能,能满足日常办公、学习以及娱乐等多方面需求。70W快充功能让你无需长时间等待,随时保持电量充沛,使用起来更加便捷。在京东平台,这款电脑目前活动售价6399元,还可享受政府补贴立减15%,PLUS会员下单1件,实付低至5411.96元,原价5581.11元,现在以更优惠的价格就能把它带回家。好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n本文属于原创文章,如若转载,请注明来源:Apple\nMacBook\nAir\nM4\n70W快充,低价购!https://nb.zol.com.cn/1139/11394950.html\nhttps://nb.zol.com.cn/1139/11394950.html\nnb.zol.com.cn\ntrue\n中关村在线\nhttps://nb.zol.com.cn/1139/11394950.html\nreport\n694\nApple\nMacBook\nAir\n70W快充\nM4是一款性能出色的笔记本电脑。它配备了强大的性能,能满足日常办公、学习以及娱乐等多方面需求。70W快充功能让你无需长时间等待,随时保持电量充沛,使用起来更加便捷。在京东平台,这款电脑目前活动售价6399元,还可享受政府补贴立减15%,...",
+      "date_published": "2026-02-28T08:08:38+08:00",
+      "site_name": "中关村在线笔记本电脑频道"
+    },
+    {
+      "index": 4,
+      "url": "https://support.apple.com/zh-cn/guide/macbook-air/apd7e765329d/mac",
+      "title": "浏览:MacBook Air - 官方 Apple 支持 (中国)",
+      "snippet": "【注】 本手册适用于当前发售的 MacBook Air 机型。如果你不确定拥有的是哪款机型或者想要查找有关其他机型的信息和文稿,请参阅 Apple 支持文章: 识别 MacBook Air 机型 。 ",
+      "summary": "【注】 本手册适用于当前发售的 MacBook Air 机型。如果你不确定拥有的是哪款机型或者想要查找有关其他机型的信息和文稿,请参阅 Apple 支持文章: 识别 MacBook Air 机型 。 13 英寸和 15 英寸 MacBook Air 机型具备以下功能: 雷雳/USB 4 端口: 给电脑充电、传输数据(雷雳 3 或USB 4 速度,高达 40 Gbit/s)、给设备(如iPad",
+      "date_published": "2024-08-22T18:51:10+08:00",
+      "site_name": "Apple Support"
+    },
+    {
+      "index": 5,
+      "url": "https://news.zol.com.cn/820/8201862.html",
+      "title": "399元!苹果上架70W USB-C电源适配器:从0%充至50%电量约30分钟_业界资讯-中关村在线",
+      "snippet": "苹果公司于本次 WWDC 2023 发布了新品 MacBook Air,同时推出了一款3999元新的USB-C 电源适配器和145元1米USB-C充电线。这款70W USB-C电源适配器兼容大多数US",
+      "summary": "苹果公司于本次 WWDC 2023 发布了新品 MacBook Air,同时推出了一款3999元新的USB-C 电源适配器和145元1米USB-C充电线。这款70W USB-C电源适配器兼容大多数USB-C设备和充电线,适用于家庭、办公室和旅行等多种场景。绿巨能(llano)苹果笔记本电脑充电器USB-C PD87W MacBook Pro电源适配器Type-C快充线套装A1707A1990A1719[经销商] 京东商城[产品售价] ¥223元进入购买据Apple官方介绍,这款适配器与配备M2芯片的13英寸或15英寸MacBook Air、13英寸MacBook Pro(2016年及后续机型)或者14英寸MacBook Pro搭配使用,可以充分发挥快充优势,在短时间内完成大量电量充电。此外,苹果还推出了一款编织设计的1米USB-C充电线,价格为145元。这款充电线可用于设备充电、同步或数据传输,也需与USB-C电源适配器搭配使用。以上配件需要单独购买,具体充电时间视设备和环境因素而异,实际结果可能有所不同。",
+      "date_published": "2023-06-06T12:13:53+08:00",
+      "site_name": "新闻中心"
+    },
+    {
+      "index": 6,
+      "url": "https://post.smzdm.com/p/awzwddqm/",
+      "title": "达到PD3.1标准,苹果旗下支持140W快充笔记本电脑汇总_笔记本电脑_什么值得买",
+      "snippet": "前言 随着笔电产品集成度的增加,功率也随之增长,为了应对这类大功率产品的充电需求,厂商们顺势推出140W充电器,但并非所有笔电产品都支持140W快充,即能够在 30 分钟内将电池电量充到最多 50%。",
+      "summary": "前言 随着笔电产品集成度的增加,功率也随之增长,为了应对这类大功率产品的充电需求,厂商们顺势推出140W充电器,但并非所有笔电产品都支持140W快充,即能够在 30 分钟内将电池电量充到最多 50%。本次充电头网汇总了支持140W快充的笔记本电脑,下面来看详细内容。 支持140W快充笔电 MacBook Air MacBook Air 尺寸为 30.41×21.50×1.13cm,重量为 1.24 千克。采用Apple M2 芯片,M2 芯片作为8 核中央处理器,具有 4个性能核心和4 个能效核心,还是8 核图形处理器、16 核神经网络引擎、支持100GB/s 内存带宽。在媒体处理方面,支持 H.264、HEVC、ProRes 和ProRes RAW 硬件加速、视频解码引擎、视频编码引擎、ProRes 编解码引擎。 MacBook Air 采用Liquid 视网膜显示屏,尺寸为13.6 英寸,初始分辨率 2560 x 1664 (224 ppi),支持十亿色彩,亮度可达到500 尼特,采用原彩显示技术,色域标准达到DCI-P3,显示屏采用采用 IPS 技术,为LED 背光显示屏。 MacBook Air 采用52.6 瓦时锂聚合物电池,根据处理器型号不同分别配备30W USB-C 电源适配器或35W 双USB-C 端口小型电源适配器。在140W USB-C 电源适配器 + USB-C 转MagSafe 3 连接线或 USB-C 充电线的组合时,MacBook Air支持140W快充。MacBook Air 配有 MagSafe 3 充电端口、3.5 毫米耳机插孔以及两个雷雳 / USB4 端口。 14 英寸 MacBook Pro 14英寸 MacBook Pro 尺寸为 31.26×22.12×1.55cm,重量为 1.60 千克。采用Apple M2 Pro或Apple",
+      "date_published": "2023-03-09T05:09:37+08:00",
+      "site_name": "什么值得买社区频道"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jd.com/compare/10052799530229-100011047050-0-0.html",
+      "title": "【Apple苹果原装MacBook Air/Pro笔记本电源适配器45W/60W充电器 适用于 45WT型MacBook Air 笔记本充电和小米小米无线充电器 通用快充版哪个好】...",
+      "snippet": "客户服务 网站导航 搜索 高亮不同项 隐藏相同项 Apple苹果原装MacBook Air/Pro笔记本电源适配器45W/60W充电器 适用于 45WT型MacBook Air 笔记本充电 评价 % ",
+      "summary": "客户服务 网站导航 搜索 高亮不同项 隐藏相同项 Apple苹果原装MacBook Air/Pro笔记本电源适配器45W/60W充电器 适用于 45WT型MacBook Air 笔记本充电 评价 % 好评度 累计评价 条 % 好评度 累计评价 条 品牌 Apple 小米 产地 中国大陆 售后服务 1年质保 包装规格 个 产品毛重 0.64kg 160.00g 主体 认证型号 A1436 型号 MD592CH/A 小米无线充电器(通用快充版) 多 品类齐全,轻松购物 快 多仓直发,极速配送 好 正品行货,精致服务 省 天天低价,畅选无忧 购物指南 特色服务",
+      "date_published": "2022-06-09T13:25:31+08:00",
+      "site_name": "京东"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/0/697/902.htm",
+      "title": "399 元,苹果上架 70W USB-C 电源适配器:从 0% 充至 50% 电量约 30 分钟 - IT之家",
+      "snippet": "IT之家\n6\n月\n6\n日消息,苹果中国商城在\nWWDC\n2023\n开幕演讲结束之后,在上架\n15\n英寸\nMacBook\nAir\n新品的同时,还推出了\n70W\n的\nUSB-C\n电源适配器,售价为\n399",
+      "summary": "IT之家\n6\n月\n6\n日消息,苹果中国商城在\nWWDC\n2023\n开幕演讲结束之后,在上架\n15\n英寸\nMacBook\nAir\n新品的同时,还推出了\n70W\n的\nUSB-C\n电源适配器,售价为\n399\n元。苹果官方对这款适配器的介绍如下:无论是在家中、办公室里还是旅行途中,这款\n70W\nUSB-C\n电源适配器都能让你快捷高效地充电。它兼容大多数\nUSB-C\n设备和充电线。Apple\n建议将这款电源适配器与配备\nM2\n芯片的\n13\n英寸或\n15\n英寸\nMacBook\nAir、13\n英寸\nMacBook\nPro\n(2016\n年及后续机型)\n或者\n14\n英寸\nMacBook\nPro\n搭配使用。用这款电源适配器给配备\nM2\n芯片的\nMacBook\nAir\n机型充电,能充分发挥快充优势,只需约\n30\n分钟即可从\n0%\n充至\n50%\n电量\n*。Apple\n于\n2023\n年\n4\n月和\n5\n月使用试生产的配备\nApple\nM2\n芯片\n(集成\n8\n核中央处理器和\n10\n核图形处理器)、8GB\nRAM\n和\n256GB\n固态硬盘的\n15\n英寸\nMacBook\nAir\n系统,搭配\nApple\n70W\nUSB-C\n电源适配器\n(型号\nA2743)\n和\nUSB-C\n转\nMagSafe\n3\n连接线\n(型号\nA2363)\n进行了此项测试。快速充电测试采用放电完全的各款\nMacBook\nAir\n机型。充电时间依设置和环境因素可能有所差异;实际结果可能有所不同。充电线需单独购买。IT之家在查询配件新品的时候,还发现了一款标记为“新款”的\nUSB-C\n充电线\n(1\n米),售价为\n145\n元。苹果官方对这款产品的描述如下:这款\n1\n米充电线采用编织设计,两端均为\nUSB-C\n接头,可用于充电,也适用于在\nUSB-C\n设备间进行同步或数据传输。将这款\nUSB-C\n充电线与兼容的\nUSB-C\n电源适配器搭配使用,即",
+      "date_published": "2023-06-06T11:54:36+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.taobao.com/list/item/720161071920.htm",
+      "title": "雷电4双typec数据线8k@60HZ高清视频线USB4全功能40Gbps快充适用苹果macbook华为手机平板tpc公对公pd100w - Taobao",
+      "snippet": "收藏宝贝 雷电4双typec数据线8k@60HZ高清视频线USB4全功能40Gbps快充适用苹果macbook华为手机平板tpc公对公pd100w 销量 |    评价 颜色分类 【编织款】USB4数",
+      "summary": "收藏宝贝 雷电4双typec数据线8k@60HZ高清视频线USB4全功能40Gbps快充适用苹果macbook华为手机平板tpc公对公pd100w 销量 |    评价 颜色分类 【编织款】USB4数据线/40Gbps传输/PD100W快充/8K投屏 长度 0.3m 0.5m 0.8m 1m 数量 商品推荐 Type-c公母延长线雷电4全功能数据线高清视频线pd100w快充40Gbps公对母适用苹果华为手机macbook平板ipadPro 品牌 : other/其他 接口类型 : Type-C 颜色分类 : 【编织款】USB4数据线/40Gbps传输/PD100W快充/8K投屏 最大输出功率 : 81W(含)-100W(含) 款式 : 直头式 分线接头数量 : 单头 长度 : 0.3m,0.5m,0.8m,1m 数据线功能 : 视频传输 更多 y**8 非常好用,实用方便, 长度:1m;颜色分类:【编织款】USB4数据线/40Gbps传输/PD100W快充/8K投屏 c**k 质量很不错,价格也合适 长度:0.3m;颜色分类:【编织款】USB4数据线/40Gbps传输/PD100W快充/8K投屏 你可能还想找",
+      "date_published": "2023-06-01T21:26:00+08:00",
+      "site_name": "淘宝"
+    },
+    {
+      "index": 10,
+      "url": "https://www.taobao.com/list/item/619665307223.htm",
+      "title": "雷电3数据线双头Type-C高速40Gbps100W充电PD高速Mac扩展坞5K60Hz - Taobao",
+      "snippet": "销量 |    评价 40Gbps传输|20V5A|100W功率|5K60Hz投屏 40Gbps传输|20V5A|100W功率|5K60Hz投屏黑黄线 10Gbps传输|20V5A|100W功率|4K",
+      "summary": "销量 |    评价 40Gbps传输|20V5A|100W功率|5K60Hz投屏 40Gbps传输|20V5A|100W功率|5K60Hz投屏黑黄线 10Gbps传输|20V5A|100W功率|4K60Hz投屏 长度 0.3m 0.5m 0.6m 0.9m 1m 1.2m 1.5m 2m 物流 雷电4数据线typec公对公雷雳四高清8k显示器快充适用华为苹果macBookpro笔记本电脑40Gbps传输线E marker芯片 颜色分类 : 40Gbps传输|20V5A|100W功率|5K60Hz投屏 40Gbps传输|20V5A|100W功率|5K60Hz投屏黑黄线 10Gbps传输|20V5A|100W功率|4K60Hz投屏 生产企业 : 深圳市鑫鸣轩电子有限公司 长度 : 0.5m 1m 1.5m 2m 0.3m 0.6m 0.9m 1.2m 数据线适用范围 : 其他 款式 : 直头式 更多 c**g 安卓手机买来接U盘用,非常好用,弯头的很方便 4546339839787|长度:0.5m;颜色分类:10Gbps传输|20V5A|100W功率|4K60Hz投屏 t**1 支持超级快充 ,还可以手机和苹果电脑对拷读取 拷贝速度非常快 满意 4546339839787|长度:0.5m;颜色分类:10Gbps传输|20V5A|100W功率|4K60Hz投屏 林**3 40GB超快传输速度,飞一般的感觉真不错 ,还可以给电脑充电 很不错 4546339839787|长度:0.5m;颜色分类:10Gbps传输|20V5A|100W功率|4K60Hz投屏 更多商品推荐 你可能还想找",
+      "date_published": "2022-06-22T09:14:49+08:00",
+      "site_name": "淘宝"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JFLRO5I505119L7G.html",
+      "title": "M4 iMac高端机型:四个USB-C端口均支持雷雳4传输速度gpuimacusb-c_网易订阅",
+      "snippet": "机型,所有四个 USB-C 端口均支持高达 40Gb/s 的雷雳4传输速度。 上一代配备四个端口的 M3 ????iMac???? 有两个雷雳3 端口和两个 USB-3 端口。8 核CPU 和8核GP",
+      "summary": "机型,所有四个 USB-C 端口均支持高达 40Gb/s 的雷雳4传输速度。 上一代配备四个端口的 M3 ????iMac???? 有两个雷雳3 端口和两个 USB-3 端口。8 核CPU 和8核GPU 型号只有两个端口,但都是雷雳4。所有 USB-C/雷雳4端口也支持 USB 4 和USB 3.1 Gen 2。8 核CPU/GPU 版本的 iMac 起售价为 10999元,而带有四个端口的",
+      "date_published": "2024-10-29T12:08:23+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 12,
+      "url": "https://item.jd.com/10036835349233.html",
+      "title": "好又齐苹果电脑充电器Macbook Air Pro笔记本配件本电源适配器45/60/85W充电线/头三四口100W氮化镓套装 【USB-C接口】30W丨1534/A1932【图片 价格...",
+      "snippet": "客户服务 网站导航 > 好又齐苹果电脑充电器Macbook Air Pro笔记本配件本电源适配器45/60/85W充电线/头三四口100W氮化镓套装 【USB-C接口】30W丨1534/A1932 好",
+      "summary": "客户服务 网站导航 > 好又齐苹果电脑充电器Macbook Air Pro笔记本配件本电源适配器45/60/85W充电线/头三四口100W氮化镓套装 【USB-C接口】30W丨1534/A1932 好又齐苹果电脑充电器Macbook Air Pro笔记本配件... 京东价 促销 展开促销 配送至 --请选择-- 支持",
+      "date_published": "2024-08-30T19:07:58+08:00",
+      "site_name": "京东"
+    },
+    {
+      "index": 13,
+      "url": "https://www.bilibili.com/read/cv24411912",
+      "title": "如何为 MacBook Air 进行快充?半小时即可充50%! - 哔哩哔哩",
+      "snippet": "M2芯片的MacBook Air和Pro一样支持快速充电,只需30分钟即可提供高达50%的电池电量。但是默认附带的充电器不支持快充,需要单独购买。此外15英寸和13英寸的快充最低要求,有些许不同。 对",
+      "summary": "M2芯片的MacBook Air和Pro一样支持快速充电,只需30分钟即可提供高达50%的电池电量。但是默认附带的充电器不支持快充,需要单独购买。此外15英寸和13英寸的快充最低要求,有些许不同。 对于15英寸的 MacBook Air : 使用USB-C电缆或USB-C转MagSafe 3电缆的 70W USB-C电源适配器或以上 配备雷雳电缆的 Apple Studio Display 或Pro Display XDR 将快速充电 85W的第三方外部显示器将为15英寸MacBook Air快速充电 13英寸MacBook Air(2022): 67W USB-C电源适配器或以上 ,使用USB-C电缆或USB-C转MagSafe 3电缆(目前官网67W适配器已经被70W适配器所代替) 配备雷雳电缆的 Apple Studio Display 或Pro Display XDR 将快速充电 带有85W的第三方外部显示器将为13英寸的Air快速充电",
+      "date_published": "2023-06-17T03:35:00+08:00",
+      "site_name": "哔哩哔哩"
+    },
+    {
+      "index": 14,
+      "url": "https://detail.1688.com/offer/749095740119.html",
+      "title": "雷电4数据线USB4快充240W电脑手机40Gb传输数据全功能适用苹果mac-阿里巴巴",
+      "snippet": "首页 全部商品 店铺动态 加工专区 工厂档案 联系方式 招牌 网站导航 offer详细描述:1 雷电4数据线USB4快充240W电脑手机40Gb传输数据全功能适用苹果mac 价格 ¥ 24.10 - ",
+      "summary": "首页 全部商品 店铺动态 加工专区 工厂档案 联系方式 招牌 网站导航 offer详细描述:1 雷电4数据线USB4快充240W电脑手机40Gb传输数据全功能适用苹果mac 价格 ¥ 24.10 - ¥ 350.00 起批量 ≥2 条 权益 查看是否享首单包邮或首单立减 24.10 元 20000 条 可售 - + 350.00 元 20000 条 可售 - + 24.10 元 20000 条 可售 - + 350.00 元 20000 条 可售 - + 买家服务 支付方式 已选 0 条 / 0.00 元 品牌 东技 接口 TYPE-C 长度 2-5m 分线接头数量 单头 型号 【冰蓝】0.3米【8K投屏+240W+40Gbps】,【冰蓝】0.5米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】0.8米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】1米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】1.2米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】1.5米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】2米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【冰蓝】3米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【星空灰】0.3米【8K投屏+240W+40Gbps】,【星空灰】0.5米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【星空灰】0.8米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【星空灰】1米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【星空灰】1.2米USB4兼容雷电3/4 【8K投屏+240W+40Gbps】,【星空灰】1.5米USB4兼容雷电3/4 【8K投屏+",
+      "date_published": "2025-01-14T22:28:26+08:00",
+      "site_name": "1688"
+    },
+    {
+      "index": 15,
+      "url": "https://m.guofenkong.com/wz/106275.html",
+      "title": "399 元,苹果上架 70W USB-C 电源适配器:从 0% 充至 50% 电量约 30 分钟_果粉控",
+      "snippet": "果粉控\n6\n月\n6\n日消息,苹果中国商城在\nWWDC\n2023\n开幕演讲结束之后,在上架\n15\n英寸\nMacBook\nAir\n新品的同时,还推出了\n70W\n的\nUSB-C\n电源适配器,售价为\n399\n",
+      "summary": "果粉控\n6\n月\n6\n日消息,苹果中国商城在\nWWDC\n2023\n开幕演讲结束之后,在上架\n15\n英寸\nMacBook\nAir\n新品的同时,还推出了\n70W\n的\nUSB-C\n电源适配器,售价为\n399\n元。苹果官方对这款适配器的介绍如下:无论是在家中、办公室里还是旅行途中,这款\n70W\nUSB-C\n电源适配器都能让你快捷高效地充电。它兼容大多数\nUSB-C\n设备和充电线。Apple\n建议将这款电源适配器与配备\nM2\n芯片的\n13\n英寸或\n15\n英寸\nMacBook\nAir、13\n英寸\nMacBook\nPro\n(2016\n年及后续机型)\n或者\n14\n英寸\nMacBook\nPro\n搭配使用。用这款电源适配器给配备\nM2\n芯片的\nMacBook\nAir\n机型充电,能充分发挥快充优势,只需约\n30\n分钟即可从\n0%\n充至\n50%\n电量\n*。Apple\n于\n2023\n年\n4\n月和\n5\n月使用试生产的配备\nApple\nM2\n芯片\n(集成\n8\n核中央处理器和\n10\n核图形处理器)、8GB\nRAM\n和\n256GB\n固态硬盘的\n15\n英寸\nMacBook\nAir\n系统,搭配\nApple\n70W\nUSB-C\n电源适配器\n(型号\nA2743)\n和\nUSB-C\n转\nMagSafe\n3\n连接线\n(型号\nA2363)\n进行了此项测试。快速充电测试采用放电完全的各款\nMacBook\nAir\n机型。充电时间依设置和环境因素可能有所差异;实际结果可能有所不同。充电线需单独购买。果粉控在查询配件新品的时候,还发现了一款标记为“新款”的\nUSB-C\n充电线\n(1\n米),售价为\n145\n元。苹果官方对这款产品的描述如下:这款\n1\n米充电线采用编织设计,两端均为\nUSB-C\n接头,可用于充电,也适用于在\nUSB-C\n设备间进行同步或数据传输。将这款\nUSB-C\n充电线与兼容的\nUSB-C\n电源适配器搭配使用,即可利",
+      "date_published": "2023-07-05T00:00:00+08:00",
+      "site_name": "苹果查询序列号"
+    },
+    {
+      "index": 16,
+      "url": "https://m.toutiao.com/article/7208126819600630310/",
+      "title": "达到PD3.1标准，苹果旗下支持140W快充笔记本电脑汇总",
+      "snippet": "前言\n随着笔电产品集成度的增加,功率也随之增长,为了应对这类大功率产品的充电需求,厂商们顺势推出140W充电器,但并非所有笔电产品都支持140W快充,即能够在 30 分钟内将电池电量充到最多 50%。",
+      "summary": "前言\n随着笔电产品集成度的增加,功率也随之增长,为了应对这类大功率产品的充电需求,厂商们顺势推出140W充电器,但并非所有笔电产品都支持140W快充,即能够在 30 分钟内将电池电量充到最多 50%。本次充电头网汇总了支持140W快充的笔记本电脑,下面来看详细内容。\n支持140W快充笔电\nMacBook Air\nMacBook Air 尺寸为 30.41×21.50×1.13cm,重量为 1.24 千克。采用Apple M2 芯片,M2 芯片作为8 核中央处理器,具有 4 个性能核心和4 个能效核心,还是8 核图形处理器、16 核神经网络引擎、支持100GB/s 内存带宽。在媒体处理方面,支持 H.264、HEVC、ProRes 和 ProRes RAW 硬件加速、视频解码引擎、视频编码引擎、ProRes 编解码引擎。\nMacBook Air 采用Liquid 视网膜显示屏,尺寸为13.6 英寸,初始分辨率 2560 x 1664 (224 ppi),支持十亿色彩,亮度可达到500 尼特,采用原彩显示技术,色域标准达到DCI-P3,显示屏采用采用 IPS 技术,为LED 背光显示屏。\nMacBook Air 采用52.6 瓦时锂聚合物电池,根据处理器型号不同分别配备30W USB-C 电源适配器或35W 双 USB-C 端口小型电源适配器。在140W USB-C 电源适配器 + USB-C 转 MagSafe 3 连接线或 USB-C 充电线的组合时,MacBook Air支持140W快充。MacBook Air 配有 MagSafe 3 充电端口、3.5 毫米耳机插孔以及两个雷雳 / USB4 端口。\n14 英寸 MacBook Pro\n14英寸 MacBook Pro 尺寸为 31.26×22.12×1.55cm,重量为 1.60 千克。采用Apple M2 Pro或A",
+      "date_published": "2023-03-09T02:56:00+08:00",
+      "site_name": "今日头条"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.apple.com.cn/shop/ipad/accessories/charging-essentials?fh=4588%2B4891%2B4d0e%2B3068",
+      "title": "iPad Air (第四代)",
+      "snippet": "30W USB‑C 电源适配器 RMB 279 240W USB-C 充电线 (2 米) RMB 229 USB-C 转闪电转换器 RMB 243 35W 双 USB-C 端口小型电源适配器 RMB 449 60W USB-C 充电线 (1 米) RMB 145 USB-C 转闪电连接线 (2 米) RMB 243 USB-C 转 USB 转换器 RMB 145 USB-C 数字影音多端口转换器 RMB 499 mophie powerstation pro XL 移动电源 RMB 1,498 Apple 独家提供 mophie 双端口 (USB-C/USB-A) 32W PD 车载充电器 RMB 238 Apple 独家提供 Satechi USB-C 至 USB-C 数据与充电连接线 (1 米) RMB 198 Apple 独家提供 CalDigit 雷雳 4 (USB-C) Pro 连接线 (0.5 米) RMB 248 mophie 240W USB-C 至 USB-C 充电线 (1 米) - 黑色 RMB 148 Apple 独家提供 Nimble Powerknit 12 厘米 USB-C 至 USB-C 连接线旅行套装 (2 件装) RMB 228 Apple 独家提供 Anker 充电器 (70W,3 个端口) RMB 598 All Colors mophie p",
+      "summary": null,
+      "date": "2025-03-25",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.apple.com.cn/shop/product/mxn53ch/a",
+      "title": "70W USB-C 电源适配器 - Apple (中国大陆)",
+      "snippet": "无论是在家中、办公室还是旅行途中,这款 70W USB-C 电源适配器都能让你快速而高效地充电。它兼容大多数 USB-C 设备和充电线。Apple 建议将它用于 14 英寸 MacBook Pro 或者 13 英寸或 15 英寸 MacBook Air,并搭配 USB-C 转 MagSafe 3 连接线或 USB-C 充电线。用这款电源适配器给 MacBook Air (2022 年及后续机型) 充电,能充分发挥快充优势,约 30 分钟最多可充至 50% 电量*。",
+      "summary": null,
+      "date": "2025-11-02",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://nb.zol.com.cn/1139/11394950.html",
+      "title": "Apple MacBook Air M4 70W快充,低价购!_笔记本导购-中关村在线",
+      "snippet": "Apple MacBook Air 70W快充 M4是一款性能出色的笔记本电脑。它配备了强大的性能,能满足日常办公、学习以及娱乐等多方面需求。70W快充功能让你无需长时间等待,随时保持电量充沛,使用起来更加便捷。在京东平台,这款电脑目前活动售价6399元,还可享受政府补贴立减15%,PLUS会员下单1件,实付低至5411.96元,原价5581.11元,现在以更优惠的价格就能把它带回家。好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。 本文属于原创文章,如若转载,请注明来源:Apple MacBook Air M4 70W快充,低价购!https://nb.zol.com.cn/1139/11394950.html https://nb.zol.com.cn/1139/11394950.html nb.zol.com.cn true 中关村在线 https://nb.zol.com.cn/1139/11394950.html report 694 Apple MacBook Air 70W快充 M4是一款性能出色的笔记本电脑。它配备了强大的性能,能满足日常办公、学习以及娱乐等多方面需求。70W快充功能让你无需长时间等待,随",
+      "summary": null,
+      "date": "2026-02-28",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://support.apple.com/zh-cn/guide/macbook-air/apd7e765329d/mac",
+      "title": "浏览:MacBook Air - 官方 Apple 支持 (中国)",
+      "snippet": "【注】 本手册适用于当前发售的 MacBook Air 机型。如果你不确定拥有的是哪款机型或者想要查找有关其他机型的信息和文稿,请参阅 Apple 支持文章: 识别 MacBook Air 机型 。 13 英寸和 15 英寸 MacBook Air 机型具备以下功能: 雷雳/USB 4 端口: 给电脑充电、传输数据(雷雳 3 或USB 4 速度,高达 40 Gbit/s)、给设备(如iPad",
+      "summary": null,
+      "date": "2024-08-22",
+      "site": "apple.com"
+    },
+    {
+      "index": 5,
+      "url": "https://news.zol.com.cn/820/8201862.html",
+      "title": "399元!苹果上架70W USB-C电源适配器:从0%充至50%电量约30分钟_业界资讯-中关村在线",
+      "snippet": "苹果公司于本次 WWDC 2023 发布了新品 MacBook Air,同时推出了一款3999元新的USB-C 电源适配器和145元1米USB-C充电线。这款70W USB-C电源适配器兼容大多数USB-C设备和充电线,适用于家庭、办公室和旅行等多种场景。绿巨能(llano)苹果笔记本电脑充电器USB-C PD87W MacBook Pro电源适配器Type-C快充线套装A1707A1990A1719[经销商] 京东商城[产品售价] ¥223元进入购买据Apple官方介绍,这款适配器与配备M2芯片的13英寸或15英寸MacBook Air、13英寸MacBook Pro(2016年及后续机型)或者14英寸MacBook Pro搭配使用,可以充分发挥快充优势,在短时间内完成大量电量充电。此外,苹果还推出了一款编织设计的1米USB-C充电线,价格为145元。这款充电线可用于设备充电、同步或数据传输,也需与USB-C电源适配器搭配使用。以上配件需要单独购买,具体充电时间视设备和环境因素而异,实际结果可能有所不同。",
+      "summary": null,
+      "date": "2023-06-06",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://post.smzdm.com/p/awzwddqm/",
+      "title": "达到PD3.1标准,苹果旗下支持140W快充笔记本电脑汇总_笔记本电脑_什么值得买",
+      "snippet": "前言 随着笔电产品集成度的增加,功率也随之增长,为了应对这类大功率产品的充电需求,厂商们顺势推出140W充电器,但并非所有笔电产品都支持140W快充,即能够在 30 分钟内将电池电量充到最多 50%。本次充电头网汇总了支持140W快充的笔记本电脑,下面来看详细内容。 支持140W快充笔电 MacBook Air MacBook Air 尺寸为 30.41×21.50×1.13cm,重量为 1.24 千克。采用Apple M2 芯片,M2 芯片作为8 核中央处理器,具有 4个性能核心和4 个能效核心,还是8 核图形处理器、16 核神经网络引擎、支持100GB/s 内存带宽。在媒体处理方面,支持 H.264、HEVC、ProRes 和ProRes RAW 硬件加速、视频解码引擎、视频编码引擎、ProRes 编解码引擎。 MacBook Air 采用Liquid 视网膜显示屏,尺寸为13.6 英寸,初始分辨率 2560 x 1664 (224 ppi),支持十亿色彩,亮度可达到500 尼特,采用原彩显示技术,色域标准达到DCI-P3,显示屏采用采用 IPS 技术,为LED 背光显示屏。 MacBook Air 采用52.6 瓦时锂聚合物电池,根据处理器型号不同分别配备30W USB-C 电源适配器或35W 双USB-C 端口小型电源适配器。在140W USB-C 电源适配器 + USB-",
+      "summary": null,
+      "date": "2023-03-09",
+      "site": "smzdm.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.jd.com/compare/10052799530229-100011047050-0-0.html",
+      "title": "【Apple苹果原装MacBook Air/Pro笔记本电源适配器45W/60W充电器 适用于 45WT型MacBook Air 笔记本充电和小米小米无线充电器 通用快充版哪个好】...",
+      "snippet": "客户服务 网站导航 搜索 高亮不同项 隐藏相同项 Apple苹果原装MacBook Air/Pro笔记本电源适配器45W/60W充电器 适用于 45WT型MacBook Air 笔记本充电 评价 % 好评度 累计评价 条 % 好评度 累计评价 条 品牌 Apple 小米 产地 中国大陆 售后服务 1年质保 包装规格 个 产品毛重 0.64kg 160.00g 主体 认证型号 A1436 型号 MD592CH/A 小米无线充电器(通用快充版) 多 品类齐全,轻松购物 快 多仓直发,极速配送 好 正品行货,精致服务 省 天天低价,畅选无忧 购物指南 特色服务",
+      "summary": null,
+      "date": "2022-06-09",
+      "site": "jd.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ithome.com/0/697/902.htm",
+      "title": "399 元,苹果上架 70W USB-C 电源适配器:从 0% 充至 50% 电量约 30 分钟 - IT之家",
+      "snippet": "IT之家 6 月 6 日消息,苹果中国商城在 WWDC 2023 开幕演讲结束之后,在上架 15 英寸 MacBook Air 新品的同时,还推出了 70W 的 USB-C 电源适配器,售价为 399 元。苹果官方对这款适配器的介绍如下:无论是在家中、办公室里还是旅行途中,这款 70W USB-C 电源适配器都能让你快捷高效地充电。它兼容大多数 USB-C 设备和充电线。Apple 建议将这款电源适配器与配备 M2 芯片的 13 英寸或 15 英寸 MacBook Air、13 英寸 MacBook Pro (2016 年及后续机型) 或者 14 英寸 MacBook Pro 搭配使用。用这款电源适配器给配备 M2 芯片的 MacBook Air 机型充电,能充分发挥快充优势,只需约 30 分钟即可从 0% 充至 50% 电量 *。Apple 于 2023 年 4 月和 5 月使用试生产的配备 Apple M2 芯片 (集成 8 核中央处理器和 10 核图形处理器)、8GB RAM 和 256GB 固态硬盘的 15 英寸 MacBook Air 系统,搭配 Apple 70W USB-C 电源适配器 (型号 A2743) 和 USB-C 转 MagSafe 3 连接线 (型号 A2363) 进行了此项测试。快速充电测试采用放电完全的各款 MacBook Air 机型。充电时间依设置",
+      "summary": null,
+      "date": "2023-06-06",
+      "site": "ithome.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.taobao.com/list/item/720161071920.htm",
+      "title": "雷电4双typec数据线8k@60HZ高清视频线USB4全功能40Gbps快充适用苹果macbook华为手机平板tpc公对公pd100w - Taobao",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.taobao.com/list/item/619665307223.htm",
+      "title": "雷电3数据线双头Type-C高速40Gbps100W充电PD高速Mac扩展坞5K60Hz - Taobao",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JFLRO5I505119L7G.html",
+      "title": "M4 iMac高端机型:四个USB-C端口均支持雷雳4传输速度gpuimacusb-c_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://item.jd.com/10036835349233.html",
+      "title": "好又齐苹果电脑充电器Macbook Air Pro笔记本配件本电源适配器45/60/85W充电线/头三四口100W氮化镓套装 【USB-C接口】30W丨1534/A1932【图片 价格...",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.bilibili.com/read/cv24411912",
+      "title": "如何为 MacBook Air 进行快充?半小时即可充50%! - 哔哩哔哩",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://detail.1688.com/offer/749095740119.html",
+      "title": "雷电4数据线USB4快充240W电脑手机40Gb传输数据全功能适用苹果mac-阿里巴巴",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.guofenkong.com/wz/106275.html",
+      "title": "399 元,苹果上架 70W USB-C 电源适配器:从 0% 充至 50% 电量约 30 分钟_果粉控",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.toutiao.com/article/7208126819600630310/",
+      "title": "达到PD3.1标准，苹果旗下支持140W快充笔记本电脑汇总",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "40eee59500cb7c841d25bd55e37c184d20d36194178ccba9d4cb6359bffa85e8",
+    "candidates": "59d55d7381b052f4a7f911a1d4760453d2f49db71a4a62a753fd821300119e4f",
+    "file": "87997999dc904f71fda2fa0c61b234131681cd89913360921a9b4f70aa503cc4"
+  }
+}

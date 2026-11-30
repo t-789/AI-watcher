@@ -1,0 +1,5730 @@
+[
+  {
+    "snapshot_id": "S-ED246F8F",
+    "query_id": "b3-dev/Q-01",
+    "clean_query": "2024年末全国发电装机容量 统计公报 万千瓦",
+    "purpose": "main_claim",
+    "case_ids": [
+      "BATCH3AA",
+      "BATCH3AB"
+    ],
+    "claim_ids": [
+      "C1",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T08:11:49Z",
+    "raw_count": 15,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B88B3257",
+    "query_id": "b3-dev/Q-02",
+    "clean_query": "2024年末并网太阳能发电装机容量 增长",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3AA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:12:09Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-7AD01C10",
+    "query_id": "b3-dev/Q-03",
+    "clean_query": "2024年全国能源消费总量 亿吨标准煤 煤炭消费占比 百分点",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3AB"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:12:10Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3432636C",
+    "query_id": "b3-dev/Q-07",
+    "clean_query": "国家免疫规划疫苗儿童免疫程序 2021年版 脊灰疫苗 剂次 调整",
+    "purpose": "main_claim",
+    "case_ids": [
+      "BATCH3CA",
+      "BATCH3CB"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:11:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D9D1DE9E",
+    "query_id": "b3-dev/Q-08",
+    "clean_query": "麻腮风疫苗 8月龄 18月龄 各接种1剂次 百白破 白破 剂次",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3CA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:00:39Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5FAECD92",
+    "query_id": "b3-dev/Q-09",
+    "clean_query": "预防接种 留观30分钟 卡介苗 一剂次 早产儿 接种",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3CB"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T08:12:11Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C35469F7",
+    "query_id": "b3-holdout/Q-02",
+    "clean_query": "长征五号 起飞质量 867 吨 全箭总长 56.97 米",
+    "purpose": "main_claim",
+    "case_ids": [
+      "BATCH3EA",
+      "HCZ524XA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:11:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DB63C3E8",
+    "query_id": "b4-dev/Q-01",
+    "clean_query": "2024年全国城镇调查失业率平均值 5.1% 统计公报",
+    "purpose": "main_claim",
+    "case_ids": [
+      "4CRAACYN",
+      "UPAQTXRG"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:13Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-391523B3",
+    "query_id": "b4-dev/Q-02",
+    "clean_query": "2024年12月 分年龄组失业率 不包含在校生 16-24岁 15.7%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "claim_ids": [
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26"
+    ],
+    "recorded_at": "2026-11-24T08:42:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-85101521",
+    "query_id": "b4-dev/Q-03",
+    "clean_query": "2024年城镇新增就业 1256万人 农民工总量 29973万人 外出农民工 17871万人",
+    "purpose": "supplementary",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16"
+    ],
+    "recorded_at": "2026-11-30T02:00:39Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-846CD4DD",
+    "query_id": "b4-dev/Q-04",
+    "clean_query": "2024年末全国城镇调查失业率 5.1% 全年各月 5.0% 5.3%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "4CRAACYN"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:00:40Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-436BA7AF",
+    "query_id": "b4-dev/Q-05",
+    "clean_query": "国家统计局 2024年12月份分年龄组失业率 不包含在校生 25-29岁 30-59岁",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-24T08:42:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-ADAF8222",
+    "query_id": "b4-dev/Q-06",
+    "clean_query": "2024年农民工总量 29973万人 外出农民工 17871万人 城镇新增就业 1256万人",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-30T02:00:40Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EDE66A42",
+    "query_id": "b4-dev/Q-07",
+    "clean_query": "2024年末全国城镇调查失业率 5.1% 各月 5.0%-5.3% 区间",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UPAQTXRG"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:00:41Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1E27618A",
+    "query_id": "b4-dev/Q-08",
+    "clean_query": "个人所得税基本减除费用 每月5000元 2018年10月1日起",
+    "purpose": "main_claim",
+    "case_ids": [
+      "MH4EAYHV",
+      "H5LUQKSD"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:14Z",
+    "raw_count": 13,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-94683662",
+    "query_id": "b4-dev/Q-09",
+    "clean_query": "个人所得税法修改决定 2018年8月31日通过 2019年1月1日实施 3500元旧标准",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:00:41Z",
+    "raw_count": 15,
+    "candidate_count": 2,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-013F1114",
+    "query_id": "b4-dev/Q-10",
+    "clean_query": "个人所得税 专项附加扣除 六项 子女教育 大病医疗 住房租金 赡养老人",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:00:42Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9B476BD5",
+    "query_id": "b4-dev/Q-11",
+    "clean_query": "个税改革 减税 3200亿元 纳税人占比44%降至15% 月收入2万元以下",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:00:42Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-76D7C2CF",
+    "query_id": "b4-dev/Q-12",
+    "clean_query": "个税 月薪15000元 缴税1870元 790元 税负减轻58% 稿酬56元 最高边际税率45%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MH4EAYHV"
+    ],
+    "claim_ids": [
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15"
+    ],
+    "recorded_at": "2026-11-24T08:42:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5AF11ECA",
+    "query_id": "b4-dev/Q-13",
+    "clean_query": "个税 3500元 旧标准 2018年8月 修法 通过与施行时间",
+    "purpose": "supplementary",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:00:43Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FFFEBF0F",
+    "query_id": "b4-dev/Q-14",
+    "clean_query": "个税专项附加扣除 六项 具体范围 子女教育 继续教育 住房贷款利息",
+    "purpose": "supplementary",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "claim_ids": [
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:00:43Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BDC00063",
+    "query_id": "b4-dev/Q-15",
+    "clean_query": "个税改革 一年减税3200亿元 纳税人占比从44%降至15%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:00:44Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6194F5F3",
+    "query_id": "b4-dev/Q-16",
+    "clean_query": "个税 月入15000元 缴税1870元 790元 减轻58% 最高边际税率45%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "H5LUQKSD"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T08:42:52Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F9D8969F",
+    "query_id": "b4-dev/Q-17",
+    "clean_query": "Android 15 API 级别 35 安卓15",
+    "purpose": "main_claim",
+    "case_ids": [
+      "3KSAVQV7",
+      "MUJT35WD"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:14Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E54F41CC",
+    "query_id": "b4-dev/Q-18",
+    "clean_query": "Android 版本 API 级别 对照 Android 16 36 Android 14 34 Android 13 33",
+    "purpose": "supplementary",
+    "case_ids": [
+      "3KSAVQV7"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:00:44Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FDD85C6D",
+    "query_id": "b4-dev/Q-19",
+    "clean_query": "Android 15 平台稳定性 2024年6月 Android 16 2025年3月 稳定版",
+    "purpose": "supplementary",
+    "case_ids": [
+      "3KSAVQV7"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:53Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-44B42AA8",
+    "query_id": "b4-dev/Q-20",
+    "clean_query": "Android 14 API 级别 33 Android 16 API 级别 36 版本对照",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MUJT35WD"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:42:53Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-372A790C",
+    "query_id": "b4-dev/Q-21",
+    "clean_query": "Android 平台稳定性 修订版 2024年6月 2025年3月 稳定版发布",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MUJT35WD"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T08:42:54Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-674F0BD8",
+    "query_id": "b4-dev/Q-22",
+    "clean_query": "疫苗储存和运输管理规范 冷藏室温度 2℃～8℃",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HRAAC4W4",
+      "CAQQGZYJ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:14Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6B4194E1",
+    "query_id": "b4-dev/Q-23",
+    "clean_query": "疫苗储存 冷冻室 ≤-15℃ 温度计 中间位置 低温冰箱",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:42:54Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BBFD704B",
+    "query_id": "b4-dev/Q-24",
+    "clean_query": "疫苗储存温度记录 每天上午下午各一次 间隔不少于6小时 保存超过有效期2年",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "claim_ids": [
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:54Z",
+    "raw_count": 16,
+    "candidate_count": 5,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1F872C90",
+    "query_id": "b4-dev/Q-25",
+    "clean_query": "疫苗运输温度记录表 温度偏差 生产企业评估 说明书温度要求",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HRAAC4W4"
+    ],
+    "claim_ids": [
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-24T08:42:55Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-367E8839",
+    "query_id": "b4-dev/Q-26",
+    "clean_query": "疫苗冷藏 冷冻室 零下15度 每天测两次 记录保存有效期后两年 销毁记录五年",
+    "purpose": "supplementary",
+    "case_ids": [
+      "CAQQGZYJ"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T08:42:55Z",
+    "raw_count": 15,
+    "candidate_count": 2,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-90AAC600",
+    "query_id": "b4-dev/Q-27",
+    "clean_query": "疫苗运输温度记录表 偏差评估 可接收条件 说明书 储存运输要求",
+    "purpose": "supplementary",
+    "case_ids": [
+      "CAQQGZYJ"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:56Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5B9E30A9",
+    "query_id": "b4-dev/Q-28",
+    "clean_query": "2024年人民币平均汇率 1美元兑7.1217元 比上年贬值1.1%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UAACQHNU",
+      "RQQX5SGM"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:15Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E4863F55",
+    "query_id": "b4-dev/Q-29",
+    "clean_query": "2024年12月31日 人民币对美元中间价 7.1884 上调5个基点",
+    "purpose": "main_claim",
+    "case_ids": [
+      "AEVY4VVH"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:16Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5C9051B8",
+    "query_id": "b4-dev/Q-30",
+    "clean_query": "2024年末国家外汇储备 32024亿美元 比上年末减少356亿美元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "4U3KZWD3"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:16Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B75B09F8",
+    "query_id": "b4-dev/Q-31",
+    "clean_query": "中国外汇交易中心 每个交易日 人民币汇率中间价 人民银行授权 7.1884",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T08:42:56Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-346C9CA6",
+    "query_id": "b4-dev/Q-32",
+    "clean_query": "2024年末国家外汇储备 32024亿美元 比上年末减少356亿美元 统计局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:57Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-025155E1",
+    "query_id": "b4-dev/Q-33",
+    "clean_query": "人民币汇率中间价 基点 外汇交易中心 公布 2024年末外汇储备 32024亿",
+    "purpose": "supplementary",
+    "case_ids": [
+      "AEVY4VVH"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:00:45Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-84950514",
+    "query_id": "b4-dev/Q-34",
+    "clean_query": "人民币对美元中间价 7.1884 基点 每个交易日公布 交易中心 外汇储备 减少356亿",
+    "purpose": "supplementary",
+    "case_ids": [
+      "RQQX5SGM"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T08:42:57Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B54AB204",
+    "query_id": "b4-dev/Q-35",
+    "clean_query": "2024年人民币平均汇率 贬值1.1% 年末中间价 7.1884 上调5个基点",
+    "purpose": "supplementary",
+    "case_ids": [
+      "4U3KZWD3"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T08:42:58Z",
+    "raw_count": 15,
+    "candidate_count": 4,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E57D638E",
+    "query_id": "b4-dev/Q-36",
+    "clean_query": "2024年人民币平均汇率 比上年贬值 1.1% 统计公报",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UAACQHNU"
+    ],
+    "claim_ids": [
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T08:42:58Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E8DE80E0",
+    "query_id": "b5-dev/Q-01",
+    "clean_query": "MacBook Air M4 13英寸 整机重量 1.24kg 官方规格",
+    "purpose": "main_claim",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:29Z",
+    "raw_count": 7,
+    "candidate_count": 7,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-235ABA33",
+    "query_id": "b5-dev/Q-02",
+    "clean_query": "MacBook Air M4 15英寸 整机重量 1.51kg 技术规格",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "claim_ids": [
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T09:53:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-628C26D5",
+    "query_id": "b5-dev/Q-03",
+    "clean_query": "MacBook Air M4 屏幕 13.6英寸 分辨率 2560x1664 2880x1864 500尼特",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T09:53:51Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4113C945",
+    "query_id": "b5-dev/Q-04",
+    "clean_query": "MacBook Air M4 芯片 十核CPU 八核GPU 16GB 内存起步",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:00:47Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E71BCAEA",
+    "query_id": "b5-dev/Q-05",
+    "clean_query": "MacBook Air M4 流媒体视频18小时 无线浏览15小时 电池容量",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SWGRCAGM"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16"
+    ],
+    "recorded_at": "2026-11-30T02:00:48Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6DD4EFAA",
+    "query_id": "b5-dev/Q-06",
+    "clean_query": "MacBook Air M4 24GB 内存 版本 整机重量 差异",
+    "purpose": "main_claim",
+    "case_ids": [
+      "8LXU2CNJ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:30Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FB016C0A",
+    "query_id": "b5-dev/Q-07",
+    "clean_query": "MacBook Air M4 重量随配置和制造工艺变化 官方说明",
+    "purpose": "supplementary",
+    "case_ids": [
+      "8LXU2CNJ"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T09:53:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8D7309EE",
+    "query_id": "b5-dev/Q-08",
+    "clean_query": "MacBook Air M4 16GB 内存 起步 屏幕 13.6英寸 续航 18小时",
+    "purpose": "supplementary",
+    "case_ids": [
+      "8LXU2CNJ"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-30T02:00:48Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0AFDE535",
+    "query_id": "b5-dev/Q-09",
+    "clean_query": "2024年 国内生产总值 1349084亿元 比上年增长5.0% 统计公报",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:30Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A4B0FF25",
+    "query_id": "b5-dev/Q-10",
+    "clean_query": "2024年 第一产业 第二产业 第三产业 增加值 91414亿元 765583亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-30T02:00:49Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0B464639",
+    "query_id": "b5-dev/Q-11",
+    "clean_query": "2024年 国内生产总值 分季度 一季度5.3% 二季度4.7% 四季度5.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:00:49Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8B529354",
+    "query_id": "b5-dev/Q-12",
+    "clean_query": "2024年 最终消费支出 拉动国内生产总值 2.2个百分点 资本形成总额 1.3",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C14",
+      "C15",
+      "C16"
+    ],
+    "recorded_at": "2026-11-24T09:53:52Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DC1CE26C",
+    "query_id": "b5-dev/Q-13",
+    "clean_query": "2024年 装备制造业 增加值 增长7.7% 占规模以上工业 34.6% 高技术制造业",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C17",
+      "C18",
+      "C19",
+      "C20"
+    ],
+    "recorded_at": "2026-11-24T09:53:52Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1C19EACC",
+    "query_id": "b5-dev/Q-14",
+    "clean_query": "2024年 新能源汽车产量 1316.8万辆 太阳能电池 6.8亿千瓦 服务机器人",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26"
+    ],
+    "recorded_at": "2026-11-24T09:53:53Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-ED0714F3",
+    "query_id": "b5-dev/Q-15",
+    "clean_query": "2024年 全国居民人均可支配收入 41314元 中位数 34707元 城镇 农村",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C27",
+      "C28",
+      "C29",
+      "C30",
+      "C31",
+      "C32",
+      "C33",
+      "C34",
+      "C35",
+      "C36"
+    ],
+    "recorded_at": "2026-11-24T09:53:53Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0856E14B",
+    "query_id": "b5-dev/Q-16",
+    "clean_query": "2024年 农村居民人均可支配收入 增速 6.6% 城镇居民 4.6%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZYMAD9S"
+    ],
+    "claim_ids": [
+      "C37"
+    ],
+    "recorded_at": "2026-11-30T02:00:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EC765944",
+    "query_id": "b5-dev/Q-17",
+    "clean_query": "2024年 分季度 国内生产总值 一季度5.3% 二季度4.7% 统计公报",
+    "purpose": "main_claim",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:31Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-49845769",
+    "query_id": "b5-dev/Q-18",
+    "clean_query": "2024年 统计公报 三次产业增加值 第一产业 第二产业 第三产业",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T09:53:54Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-29837645",
+    "query_id": "b5-dev/Q-19",
+    "clean_query": "2024年 三季度 四季度 国内生产总值 同比增长 4.6% 5.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:00:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DCCA3A50",
+    "query_id": "b5-dev/Q-20",
+    "clean_query": "2024年 最终消费支出 拉动 2.2个百分点 资本形成总额 净出口",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-24T09:53:54Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A7A5C8DD",
+    "query_id": "b5-dev/Q-21",
+    "clean_query": "2024年 装备制造业 增长7.7% 占比34.6% 高技术制造业 8.9% 16.3%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C15",
+      "C16",
+      "C17",
+      "C18"
+    ],
+    "recorded_at": "2026-11-24T09:53:55Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-23FAA34D",
+    "query_id": "b5-dev/Q-22",
+    "clean_query": "2024年 新能源汽车产量 太阳能电池 服务机器人 产量 增速 统计公报",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24"
+    ],
+    "recorded_at": "2026-11-24T09:53:55Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3F278DD6",
+    "query_id": "b5-dev/Q-23",
+    "clean_query": "2024年 居民人均可支配收入 平均数 中位数 城镇 农村 恩格尔系数",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7776HXH8"
+    ],
+    "claim_ids": [
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C29",
+      "C30",
+      "C31",
+      "C32",
+      "C33",
+      "C34"
+    ],
+    "recorded_at": "2026-11-24T09:53:56Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E2D0963D",
+    "query_id": "b5-dev/Q-29",
+    "clean_query": "2024年 一般公共预算支出 教育支出 分项 占比 财政部",
+    "purpose": "main_claim",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T09:53:32Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0A6AB08D",
+    "query_id": "b5-dev/Q-30",
+    "clean_query": "2024年 全国一般公共预算收入219702亿元 增长1.3% 税收收入",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T09:53:57Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-37FC2D17",
+    "query_id": "b5-dev/Q-31",
+    "clean_query": "2024年 全国一般公共预算支出284612亿元 28.46万亿元 增长3.6%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-24T09:53:58Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-171525BC",
+    "query_id": "b5-dev/Q-32",
+    "clean_query": "2024年末 广义货币余额313.5万亿元 狭义货币67.1万亿元 流通中货币",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TGRAMYUQ"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-24T09:53:58Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CC2225F6",
+    "query_id": "b5-dev/Q-33",
+    "clean_query": "2024年 全国一般公共预算支出284612亿元 比上年增长3.6%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:32Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-39CE449D",
+    "query_id": "b5-dev/Q-34",
+    "clean_query": "2024年 一般公共预算收入219702亿元 税收收入174972亿元 下降3.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T09:53:59Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9A15AFAD",
+    "query_id": "b5-dev/Q-35",
+    "clean_query": "2024年 一般公共预算支出 28.46万亿元 减税降费 26293亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T09:53:59Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-355CC683",
+    "query_id": "b5-dev/Q-36",
+    "clean_query": "2024年末 广义货币313.5万亿元 狭义货币67.1万亿元 流通中货币12.8万亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "WXUH9NCP"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-24T09:54:00Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5B05D415",
+    "query_id": "b5-dev/Q-37",
+    "clean_query": "Windows 11 24H2 OS build 26100 release information",
+    "purpose": "main_claim",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "claim_ids": [
+      "C1",
+      "C17"
+    ],
+    "recorded_at": "2026-11-24T09:53:33Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DFE678DE",
+    "query_id": "b5-dev/Q-38",
+    "clean_query": "Windows 11 23H2 OS build 22631 22H2 22621 21H2 22000",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T09:54:00Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5607A9DD",
+    "query_id": "b5-dev/Q-39",
+    "clean_query": "Windows 11 24H2 release date end of support 2027-10-12",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T09:54:00Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9139FE46",
+    "query_id": "b5-dev/Q-40",
+    "clean_query": "Windows 11 LTSC 2024 support end 2029-10-09 2034-10-10",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LYMMAUYT"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-24T09:54:01Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C0CE4004",
+    "query_id": "b5-dev/Q-41",
+    "clean_query": "Windows 11 24H2 内部版本号 是多少 OS build",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:33Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EB6D4891",
+    "query_id": "b5-dev/Q-42",
+    "clean_query": "Windows 11 22H2 22621 21H2 22000 内部版本号",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:00:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-38EB2C34",
+    "query_id": "b5-dev/Q-43",
+    "clean_query": "Windows 11 24H2 发布时间 2024-10-01 支持结束 2027",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "claim_ids": [
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T09:54:02Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C3042650",
+    "query_id": "b5-dev/Q-44",
+    "clean_query": "Windows 11 LTSC 2024 支持 2029 2034 IoT 企业版",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Z76SC9AG"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-24T09:54:02Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B469246C",
+    "query_id": "b5-dev/Q-45",
+    "clean_query": "2024年 空气质量达标城市 占65.5% 在监测的339个地级及以上城市",
+    "purpose": "main_claim",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:34Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BB866A3B",
+    "query_id": "b5-dev/Q-46",
+    "clean_query": "2024年 空气质量 未达标城市 34.5% 按城市个数 比例",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T09:54:03Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-37818D9D",
+    "query_id": "b5-dev/Q-47",
+    "clean_query": "2024年 国家地表水考核断面3641个 水质优良90.4% 劣Ⅴ类",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "claim_ids": [
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T09:54:03Z",
+    "raw_count": 16,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C3CE7452",
+    "query_id": "b5-dev/Q-48",
+    "clean_query": "2024年 清洁能源发电量37126亿千瓦时 增长16.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "7TCMDGSJ"
+    ],
+    "claim_ids": [
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-24T09:54:04Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-32C3457B",
+    "query_id": "b5-dev/Q-49",
+    "clean_query": "2024年 全国居民人均可支配收入 中位数 34707元 平均数 41314元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:34Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5B0E2276",
+    "query_id": "b5-dev/Q-50",
+    "clean_query": "2024年 居民人均可支配收入 中位数 增长5.1% 平均数 增长5.3%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "claim_ids": [
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:00:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9FD69780",
+    "query_id": "b5-dev/Q-51",
+    "clean_query": "2024年 城镇居民人均可支配收入54188元 农村23119元 城乡收入比值2.34",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:00:52Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-90D3CBAD",
+    "query_id": "b5-dev/Q-52",
+    "clean_query": "2024年 居民人均消费支出28227元 恩格尔系数29.8%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "LR29XNXS"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:00:52Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-037F7606",
+    "query_id": "b5-dev/Q-53",
+    "clean_query": "长江流域 国家地表水考核断面 水质优良 比例 2024年",
+    "purpose": "main_claim",
+    "case_ids": [
+      "XRAAK9M8"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T09:53:35Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CA2BC7D8",
+    "query_id": "b5-dev/Q-54",
+    "clean_query": "2024年 全国地表水考核断面 3641个 优良90.4% Ⅳ类7.8% Ⅴ类1.2%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "XRAAK9M8"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:00:53Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D920A19B",
+    "query_id": "b5-dev/Q-55",
+    "clean_query": "空气质量达标 PM2.5 年均浓度 35微克每立方米 标准 判定",
+    "purpose": "main_claim",
+    "case_ids": [
+      "GUHC3HJU"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T09:53:35Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3FB61505",
+    "query_id": "b5-dev/Q-56",
+    "clean_query": "2024年 在监测的339个地级及以上城市 空气质量达标 65.5% 未达标34.5%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "GUHC3HJU"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T09:54:04Z",
+    "raw_count": 16,
+    "candidate_count": 7,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0589D6B0",
+    "query_id": "b5-dev/Q-57",
+    "clean_query": "2024年 地表水考核断面3641个 优良90.4% Ⅳ类 Ⅴ类 劣Ⅴ类 比例",
+    "purpose": "supplementary",
+    "case_ids": [
+      "GUHC3HJU"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T09:54:05Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A3ADB4E4",
+    "query_id": "b6-dev/Q-01",
+    "clean_query": "2024年全国人口140828万人 年末 比上年末变动",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:01Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4406E7A4",
+    "query_id": "b6-dev/Q-02",
+    "clean_query": "2024年出生人口 死亡人口 自然增长率 国家统计局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:00:55Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BC7D7122",
+    "query_id": "b6-dev/Q-03",
+    "clean_query": "2024年末常住人口城镇化率 城镇常住人口 比重",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:00:55Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-238B8BE2",
+    "query_id": "b6-dev/Q-04",
+    "clean_query": "2024年末全国就业人员 城镇就业人员 比重",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-30T02:00:56Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3B317645",
+    "query_id": "b6-dev/Q-05",
+    "clean_query": "2024年城镇新增就业1256万人 比上年多增",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C15",
+      "C16"
+    ],
+    "recorded_at": "2026-11-30T02:00:56Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-75A45DDD",
+    "query_id": "b6-dev/Q-06",
+    "clean_query": "2024年末全国人口统计口径 大陆31个省区市",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UMDU9STZ"
+    ],
+    "claim_ids": [
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:00:57Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BE4D0519",
+    "query_id": "b6-dev/Q-07",
+    "clean_query": "2024年人口自然增长率 出生人口954万 死亡人口1093万",
+    "purpose": "main_claim",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:01Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CDA8FA4B",
+    "query_id": "b6-dev/Q-08",
+    "clean_query": "2024年末全国人口140828万人 城镇常住人口 城镇化率",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:00:57Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C2443433",
+    "query_id": "b6-dev/Q-09",
+    "clean_query": "2024年人口出生率6.77‰ 死亡率7.76‰ 自然增长率",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:00:58Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A4D0237F",
+    "query_id": "b6-dev/Q-10",
+    "clean_query": "2024年末0-14岁人口 15-59岁人口 注释口径",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-30T02:00:58Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4F227A5C",
+    "query_id": "b6-dev/Q-11",
+    "clean_query": "2024年末全国就业人员73439万人 城镇就业人员比重",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-30T02:00:59Z",
+    "raw_count": 16,
+    "candidate_count": 3,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-670E8CD3",
+    "query_id": "b6-dev/Q-12",
+    "clean_query": "2024年城镇调查失业率平均值 年末 5.1%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C18",
+      "C19"
+    ],
+    "recorded_at": "2026-11-30T02:00:59Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C3CF09B2",
+    "query_id": "b6-dev/Q-13",
+    "clean_query": "2024年全国居民人均消费支出28227元 服务性消费占比",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24"
+    ],
+    "recorded_at": "2026-11-30T02:01:00Z",
+    "raw_count": 16,
+    "candidate_count": 2,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-79DB8455",
+    "query_id": "b6-dev/Q-14",
+    "clean_query": "2024年研发经费36130亿元 与GDP之比2.68% 基础研究",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C29",
+      "C30"
+    ],
+    "recorded_at": "2026-11-30T02:01:00Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E1ABD816",
+    "query_id": "b6-dev/Q-15",
+    "clean_query": "2024年发明专利授权104.5万件 技术合同成交68354亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C31",
+      "C32",
+      "C33",
+      "C34"
+    ],
+    "recorded_at": "2026-11-30T02:01:01Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8BF29681",
+    "query_id": "b6-dev/Q-16",
+    "clean_query": "国家统计局统计公报 数据为初步统计数 口径",
+    "purpose": "supplementary",
+    "case_ids": [
+      "MSX9HXG7"
+    ],
+    "claim_ids": [
+      "C35"
+    ],
+    "recorded_at": "2026-11-30T02:01:01Z",
+    "raw_count": 16,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D62B557E",
+    "query_id": "b6-dev/Q-17",
+    "clean_query": "2024年研发经费36130亿元 占一般公共预算支出 比重",
+    "purpose": "main_claim",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:01Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C3CE664E",
+    "query_id": "b6-dev/Q-18",
+    "clean_query": "2024年研究与试验发展经费支出36130亿元 增长8.3%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:01:02Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6D161BE5",
+    "query_id": "b6-dev/Q-19",
+    "clean_query": "2024年基础研究经费2497亿元 占研发经费比重6.91%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:01:02Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-83DBA356",
+    "query_id": "b6-dev/Q-20",
+    "clean_query": "2024年全国一般公共预算支出284612亿元 增长3.6%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-30T02:01:03Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-902C51D9",
+    "query_id": "b6-dev/Q-21",
+    "clean_query": "2024年全国一般公共预算收入219702亿元 税收收入174972亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:01:03Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DEBA3D58",
+    "query_id": "b6-dev/Q-22",
+    "clean_query": "统计公报 财政数据来自财政部 减税降费数据来自国家税务总局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C14",
+      "C15"
+    ],
+    "recorded_at": "2026-11-30T02:01:04Z",
+    "raw_count": 12,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FC381100",
+    "query_id": "b6-dev/Q-23",
+    "clean_query": "统计公报 注释 绝对数按现价计算 增长速度按不变价格计算",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C16"
+    ],
+    "recorded_at": "2026-11-30T02:01:04Z",
+    "raw_count": 16,
+    "candidate_count": 2,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3466729A",
+    "query_id": "b6-dev/Q-24",
+    "clean_query": "2024年发明专利授权量 技术合同成交金额 增长13.5%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "6MKGPMJL"
+    ],
+    "claim_ids": [
+      "C17",
+      "C18",
+      "C19",
+      "C20"
+    ],
+    "recorded_at": "2026-11-30T02:01:05Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6AD0183E",
+    "query_id": "b6-dev/Q-25",
+    "clean_query": "2024年全国研发经费支出36130亿元 比上年增长8.3%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:02Z",
+    "raw_count": 15,
+    "candidate_count": 3,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FED2D762",
+    "query_id": "b6-dev/Q-26",
+    "clean_query": "2024年全国一般公共预算收入219702亿元 比上年增长1.3%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:01:05Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-475D2599",
+    "query_id": "b6-dev/Q-27",
+    "clean_query": "2024年税收收入174972亿元 比上年下降3.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:06Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-35E7CC2C",
+    "query_id": "b6-dev/Q-28",
+    "clean_query": "2024年财政支出284612亿元 比上年增长3.6% 决算",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:06Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-401330D5",
+    "query_id": "b6-dev/Q-29",
+    "clean_query": "2024年研发经费36130亿元 基础研究2497亿元 占比6.91%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:01:07Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A93E4A9B",
+    "query_id": "b6-dev/Q-30",
+    "clean_query": "2024年基础研究经费2497亿元 比上年增长10.5%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:01:07Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4AE4662A",
+    "query_id": "b6-dev/Q-31",
+    "clean_query": "2024年授予发明专利权104.5万件 技术合同68354亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-30T02:01:08Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D4C66FB9",
+    "query_id": "b6-dev/Q-32",
+    "clean_query": "2024年减税降费及退税金额26293亿元 科技创新 制造业",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C18"
+    ],
+    "recorded_at": "2026-11-30T02:01:08Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-88736EB4",
+    "query_id": "b6-dev/Q-33",
+    "clean_query": "统计公报 财政数据来自财政部 其他数据均来自国家统计局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C93NZJSX"
+    ],
+    "claim_ids": [
+      "C19",
+      "C20",
+      "C21"
+    ],
+    "recorded_at": "2026-11-30T02:01:09Z",
+    "raw_count": 12,
+    "candidate_count": 2,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C82E81B5",
+    "query_id": "b6-dev/Q-34",
+    "clean_query": "MacBook Air 13英寸 M4 电池 53.8瓦时 锂聚合物",
+    "purpose": "main_claim",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:02Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F8EFA7CC",
+    "query_id": "b6-dev/Q-35",
+    "clean_query": "MacBook Air M4 13.6英寸 2560x1664 500尼特 屏幕",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:09Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F814B258",
+    "query_id": "b6-dev/Q-36",
+    "clean_query": "MacBook Air M4 16GB统一内存 24GB 32GB 256GB存储",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:10Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4DA720DC",
+    "query_id": "b6-dev/Q-37",
+    "clean_query": "MacBook Air M4 芯片 十核CPU 四性能核六能效核 GPU",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:01:10Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5C2A6C7F",
+    "query_id": "b6-dev/Q-38",
+    "clean_query": "MacBook Air M4 视频流18小时 无线上网15小时 续航",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:01:11Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1E778592",
+    "query_id": "b6-dev/Q-39",
+    "clean_query": "MacBook Air M4 30W适配器 70W快充 雷雳4 40Gb/s",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-30T02:01:11Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E52C0455",
+    "query_id": "b6-dev/Q-40",
+    "clean_query": "MacBook Air M4 13英寸 重量1.24千克 厚度 摄像头",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C18",
+      "C19",
+      "C20"
+    ],
+    "recorded_at": "2026-11-30T02:01:12Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-02813C52",
+    "query_id": "b6-dev/Q-41",
+    "clean_query": "MacBook Air M4 触控ID 蓝牙5.3 键盘",
+    "purpose": "supplementary",
+    "case_ids": [
+      "2AY9US8G"
+    ],
+    "claim_ids": [
+      "C21",
+      "C22"
+    ],
+    "recorded_at": "2026-11-30T02:01:12Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-32C451AE",
+    "query_id": "b6-dev/Q-49",
+    "clean_query": "2024年新能源汽车产量1316.8万辆 年末保有量3140万辆",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:03Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A8A73D4B",
+    "query_id": "b6-dev/Q-50",
+    "clean_query": "2024年末全国民用汽车保有量35268万辆 私人汽车30989万辆",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:13Z",
+    "raw_count": 14,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B876072D",
+    "query_id": "b6-dev/Q-51",
+    "clean_query": "2024年末新能源汽车保有量3140万辆 增加1099万辆",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:01:13Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-031BCEAD",
+    "query_id": "b6-dev/Q-52",
+    "clean_query": "2024年货物运输总量578亿吨 运输周转量261948亿吨公里",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:01:14Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E0747448",
+    "query_id": "b6-dev/Q-53",
+    "clean_query": "2024年旅客运输总量171亿人次 周转量33886亿人公里",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "C14",
+      "C15"
+    ],
+    "recorded_at": "2026-11-30T02:01:14Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-133A0A0F",
+    "query_id": "b6-dev/Q-54",
+    "clean_query": "2024年快递业务量1751亿件 快递业务收入14034亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HDUPY67Y"
+    ],
+    "claim_ids": [
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-30T02:01:15Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A9A3CFCE",
+    "query_id": "b6-dev/Q-61",
+    "clean_query": "iPhone 16 工作温度 0到35摄氏度 非工作温度 -20到45",
+    "purpose": "main_claim",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:04Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C860B4C8",
+    "query_id": "b6-dev/Q-62",
+    "clean_query": "iPhone 16 技术规格 相对湿度 工作海拔 3000米 IP68",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:15Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8EF3E148",
+    "query_id": "b6-dev/Q-63",
+    "clean_query": "iPhone 16 视频播放22小时 流媒体18小时 音频80小时",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:16Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8DC28841",
+    "query_id": "b6-dev/Q-64",
+    "clean_query": "iPhone 16 重量170克 厚度7.8毫米 尺寸",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:16Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EF765CDC",
+    "query_id": "b6-dev/Q-65",
+    "clean_query": "iPhone 16 2556x1179 A18 4800万像素主摄",
+    "purpose": "supplementary",
+    "case_ids": [
+      "SKGUSQ7T"
+    ],
+    "claim_ids": [
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:01:17Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5CA9471C",
+    "query_id": "b6-dev/Q-66",
+    "clean_query": "iPhone 16 低温 零下十度 拍视频 续航 衰减",
+    "purpose": "main_claim",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:05Z",
+    "raw_count": 12,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-80ADD01E",
+    "query_id": "b6-dev/Q-67",
+    "clean_query": "iPhone 16 电池 视频播放时长 流媒体时长 音频播放时长",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:01:17Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6B9CEE22",
+    "query_id": "b6-dev/Q-68",
+    "clean_query": "iPhone 16 重量170克 厚度7.8毫米 6.1英寸 2556x1179",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:18Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-42FA6FA7",
+    "query_id": "b6-dev/Q-69",
+    "clean_query": "iPhone 16 A18 4800万像素主摄 规格",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:18Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-92388468",
+    "query_id": "b6-dev/Q-70",
+    "clean_query": "iPhone 16 工作环境温度 0到35摄氏度 官方要求",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M3NCXPTR"
+    ],
+    "claim_ids": [
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:01:19Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0EC364A5",
+    "query_id": "b6-dev/Q-80",
+    "clean_query": "国家统计局统计公报 全国数据 是否包括港澳台 注释",
+    "purpose": "main_claim",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:06Z",
+    "raw_count": 14,
+    "candidate_count": 3,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-865D0DF1",
+    "query_id": "b6-dev/Q-81",
+    "clean_query": "统计公报 数据为初步统计数 四舍五入 总计与分项不等",
+    "purpose": "supplementary",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:01:19Z",
+    "raw_count": 14,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CEA83E2B",
+    "query_id": "b6-dev/Q-82",
+    "clean_query": "统计公报 货物进出口数据来自海关总署 财政数据来自财政部",
+    "purpose": "supplementary",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "claim_ids": [
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:20Z",
+    "raw_count": 14,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6933E2B5",
+    "query_id": "b6-dev/Q-83",
+    "clean_query": "常住人口 户籍人口 区别 城镇调查失业率 口径",
+    "purpose": "supplementary",
+    "case_ids": [
+      "CUPSSJZM"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:20Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-88D3CA9E",
+    "query_id": "b6-dev/Q-84",
+    "clean_query": "2024年税收收入174972亿元 下降3.4% 减税降费 归因",
+    "purpose": "main_claim",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T10:40:07Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-073F5019",
+    "query_id": "b6-dev/Q-85",
+    "clean_query": "2024年全国税收收入174972亿元 下降3.4% 非税收入",
+    "purpose": "supplementary",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:01:21Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D4806976",
+    "query_id": "b6-dev/Q-86",
+    "clean_query": "2024年全国一般公共预算收入219702亿元 非税收入",
+    "purpose": "supplementary",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "claim_ids": [
+      "C7"
+    ],
+    "recorded_at": "2026-11-30T02:01:21Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-008979CF",
+    "query_id": "b6-dev/Q-87",
+    "clean_query": "减税降费及退税26293亿元 支持科技创新和制造业发展的主要政策",
+    "purpose": "supplementary",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "claim_ids": [
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:22Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-59FAC345",
+    "query_id": "b6-dev/Q-88",
+    "clean_query": "2024年研发经费36130亿元 增长8.3% 基础研究2497亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "D9ZX8S76"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-30T02:01:22Z",
+    "raw_count": 16,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DCE3FD9E",
+    "query_id": "b6-holdout/Q-01",
+    "clean_query": "2024年 全国居民人均可支配收入 41314元 中位数 34707元 城乡居民收入比值 2.34 五等份分组 恩格尔系数",
+    "purpose": "main_claim",
+    "case_ids": [
+      "XGUM68LC"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "F20",
+      "F21",
+      "F22",
+      "F23"
+    ],
+    "recorded_at": "2026-11-24T10:40:07Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DE1C8C85",
+    "query_id": "b6-holdout/Q-02",
+    "clean_query": "2024年 全国居民五等份收入分组 低收入组 9542元 高收入组 98809元 国家统计局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "XGUM68LC"
+    ],
+    "claim_ids": [
+      "C10",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-30T02:01:23Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8EADAF00",
+    "query_id": "b6-holdout/Q-03",
+    "clean_query": "2024年 居民人均工资性收入 占人均可支配收入 比重 分省 上海 北京 人均可支配收入",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KNCJZUX2"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "F9",
+      "C15"
+    ],
+    "recorded_at": "2026-11-24T10:40:08Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C30C1FC5",
+    "query_id": "b6-holdout/Q-04",
+    "clean_query": "2024年 全国居民人均工资性收入 元 工资性收入占比 国家统计局 居民收入和消费支出情况",
+    "purpose": "supplementary",
+    "case_ids": [
+      "KNCJZUX2"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:23Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-562F328F",
+    "query_id": "b6-holdout/Q-05",
+    "clean_query": "限制商品过度包装要求 食品和化妆品 GB 23350-2021 强制性国家标准 包装层数 三层 四层 2023年9月1日实施 第1号修改单",
+    "purpose": "main_claim",
+    "case_ids": [
+      "39YSQ7GA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "F18",
+      "F19",
+      "F20",
+      "F21"
+    ],
+    "recorded_at": "2026-11-24T10:40:08Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-89E6561F",
+    "query_id": "b6-holdout/Q-06",
+    "clean_query": "GB 23350-2021 包装空隙率 必要空间系数 k值 充气包装产品 充调机 单件 定义",
+    "purpose": "supplementary",
+    "case_ids": [
+      "39YSQ7GA"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "F19",
+      "F20"
+    ],
+    "recorded_at": "2026-11-30T02:01:24Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E671EB71",
+    "query_id": "b6-holdout/Q-07",
+    "clean_query": "限制商品过度包装要求 生鲜食用农产品 强制性国家标准 包装层数 蔬菜 水果 畜禽肉 水产品 蛋 过渡期 6个月 包装空隙率 包装成本",
+    "purpose": "main_claim",
+    "case_ids": [
+      "YHA8PDXH"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "F18",
+      "F19",
+      "F20",
+      "F21"
+    ],
+    "recorded_at": "2026-11-24T10:40:09Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9A3BEC27",
+    "query_id": "b6-holdout/Q-08",
+    "clean_query": "允许的最大外包装体积 商品必要空间系数 总质量 包装空隙率 计算 生鲜食用农产品",
+    "purpose": "supplementary",
+    "case_ids": [
+      "YHA8PDXH"
+    ],
+    "claim_ids": [
+      "C12",
+      "C13",
+      "F21"
+    ],
+    "recorded_at": "2026-11-30T02:01:24Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4C7349C6",
+    "query_id": "b6-holdout/Q-09",
+    "clean_query": "Ariane 6 Ariane 62 Ariane 64 payload capacity geostationary transfer orbit low E",
+    "purpose": "main_claim",
+    "case_ids": [
+      "NPS6T7YM"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "F18",
+      "F19",
+      "F20",
+      "F21"
+    ],
+    "recorded_at": "2026-11-24T10:40:09Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-AD9BBD61",
+    "query_id": "b6-holdout/Q-10",
+    "clean_query": "Ariane 6 three stages Vulcain 2.1 Vinci P120C boosters fairing 20 m 14 m 5.4 m d",
+    "purpose": "supplementary",
+    "case_ids": [
+      "NPS6T7YM"
+    ],
+    "claim_ids": [
+      "C7",
+      "C9",
+      "C13",
+      "F19",
+      "F20",
+      "F21"
+    ],
+    "recorded_at": "2026-11-30T02:01:25Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6884D5C4",
+    "query_id": "b6-holdout/Q-11",
+    "clean_query": "Ariane 6 first flight payload sun-synchronous orbit 580 km launch site Kourou Fr",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UZXZGT7S"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "F10",
+      "F11",
+      "C16"
+    ],
+    "recorded_at": "2026-11-24T10:40:10Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F14A6E8F",
+    "query_id": "b6-holdout/Q-12",
+    "clean_query": "Ariane 6 maiden flight 2024 orbit altitude payload mass mission profile",
+    "purpose": "supplementary",
+    "case_ids": [
+      "UZXZGT7S"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T10:40:25Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C1A0A00C",
+    "query_id": "b7-dev/Q-01",
+    "clean_query": "2024年货物进出口总额438468亿元 出口254545亿元 进口183923亿元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "9UMQJWTM"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-24T11:20:34Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-07832F98",
+    "query_id": "b7-dev/Q-02",
+    "clean_query": "2024年研究与试验发展经费支出36130亿元 与国内生产总值之比2.68%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "GCJPSLR9"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-24T11:20:34Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-900F6476",
+    "query_id": "b7-dev/Q-03",
+    "clean_query": "2024年国内生产总值1349084亿元 比上年增长5.0%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "NYST8ZRA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T11:20:35Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FBF5C6C6",
+    "query_id": "b7-dev/Q-04",
+    "clean_query": "2024年末全国就业人员73439万人 城镇就业人员47345万人",
+    "purpose": "main_claim",
+    "case_ids": [
+      "9A8GU7UC"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T11:20:35Z",
+    "raw_count": 14,
+    "candidate_count": 7,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9D06D77B",
+    "query_id": "b7-dev/Q-05",
+    "clean_query": "iPhone 16 Pro 技术规格 视频播放最长可达27小时",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HS6J7LMD"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16"
+    ],
+    "recorded_at": "2026-11-24T11:20:36Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-797590EF",
+    "query_id": "b7-dev/Q-08",
+    "clean_query": "世界卫生组织 高血压 诊断标准 140/90 mmHg",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UJPUTX23"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T11:20:37Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-73A90196",
+    "query_id": "b7-dev/Q-09",
+    "clean_query": "Windows 11 24H2 内部版本号 26100 发布信息",
+    "purpose": "main_claim",
+    "case_ids": [
+      "CST7WYAY"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T11:20:38Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-141F8F15",
+    "query_id": "b7-dev/Q-10",
+    "clean_query": "Python 3.13 支持周期 五年 维护 2029",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Y8GDL7HN"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T11:20:38Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EE2D391D",
+    "query_id": "b7-dev/Q-11",
+    "clean_query": "iPhone 16 Plus 技术规格 A18 芯片 6.7英寸 2796x1290",
+    "purpose": "main_claim",
+    "case_ids": [
+      "A6J7ZTMU"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21"
+    ],
+    "recorded_at": "2026-11-24T11:20:39Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0EF93431",
+    "query_id": "b7-dev/Q-12",
+    "clean_query": "2024年全国粮食产量70650万吨 夏粮14989万吨 秋粮52843万吨",
+    "purpose": "main_claim",
+    "case_ids": [
+      "SZST7RS9"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "recorded_at": "2026-11-24T11:20:39Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C7768430",
+    "query_id": "b7-dev/Q-13",
+    "clean_query": "2024年全国城镇调查失业率平均值5.1%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "XQ8WLRMG"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T11:20:40Z",
+    "raw_count": 14,
+    "candidate_count": 1,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2BD37CA3",
+    "query_id": "b7-dev/Q-14",
+    "clean_query": "2024年农村居民人均消费支出19280元 增长6.1%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "MPULXU9N"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T11:20:40Z",
+    "raw_count": 16,
+    "candidate_count": 3,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-70A6E7B4",
+    "query_id": "b7-dev/Q-15",
+    "clean_query": "16到24岁劳动力失业率 不含在校生 2024年 平均",
+    "purpose": "supplementary",
+    "case_ids": [
+      "XQ8WLRMG"
+    ],
+    "claim_ids": [
+      "C3",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:26Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-94119D4E",
+    "query_id": "b7-holdout/Q-01",
+    "clean_query": "嫦娥六号 月球样品 1935.3 克 交接仪式 2024年6月28日 国家航天局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "JT7ZGMA9"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T11:20:41Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-AC7D8F5E",
+    "query_id": "b7-holdout/Q-02",
+    "clean_query": "詹姆斯·韦伯空间望远镜 主镜 6.5 米 18 片 六边形子镜 第二拉格朗日点 150 万千米",
+    "purpose": "main_claim",
+    "case_ids": [
+      "SGD7X6CH"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T11:20:41Z",
+    "raw_count": 16,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F79ACD0D",
+    "query_id": "b7-holdout/Q-05",
+    "clean_query": "重大节假日免收小型客车通行费 免费通行车辆范围 7座以下 含7座 载客车辆 摩托车",
+    "purpose": "main_claim",
+    "case_ids": [
+      "6STX72XZ"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T11:20:42Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-513819BB",
+    "query_id": "b7-holdout/Q-06",
+    "clean_query": "国际单位制 秒的定义 铯 133 原子 基态 超精细能级 跃迁频率 9192631770 赫兹",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Z8WGTAKU"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T11:20:43Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8B5185E5",
+    "query_id": "b7-holdout/Q-07",
+    "clean_query": "国际单位制 千克 安培 开尔文 摩尔 新定义 2019年5月20日 普朗克常数 生效",
+    "purpose": "main_claim",
+    "case_ids": [
+      "QULXRH3Q"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-24T11:20:44Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3C54B0E9",
+    "query_id": "b8-dev/Q-01",
+    "clean_query": "2026年10月份全国居民消费价格同比上涨0.7% 国家统计局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "P7ZYRMYY"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "recorded_at": "2026-11-24T11:20:44Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8BED397C",
+    "query_id": "b8-dev/Q-02",
+    "clean_query": "国家统计局 2026年10月份居民消费价格 发布时间 11月9日",
+    "purpose": "supplementary",
+    "case_ids": [
+      "P7ZYRMYY"
+    ],
+    "claim_ids": [
+      "C14"
+    ],
+    "recorded_at": "2026-11-30T02:01:26Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-807057A3",
+    "query_id": "b8-dev/Q-03",
+    "clean_query": "2026年10月份全国居民消费价格同比上涨0.7% 食品价格下降2.9%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "DP6NH7RH"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19"
+    ],
+    "recorded_at": "2026-11-24T11:20:44Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-A35F0A7B",
+    "query_id": "b8-dev/Q-04",
+    "clean_query": "2026年10月份居民消费价格 鲜菜价格下降16.9% 影响CPI",
+    "purpose": "supplementary",
+    "case_ids": [
+      "DP6NH7RH"
+    ],
+    "claim_ids": [
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:27Z",
+    "raw_count": 14,
+    "candidate_count": 7,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-989C94F8",
+    "query_id": "b8-dev/Q-05",
+    "clean_query": "2026年1—10月份社会消费品零售总额416464亿元 同比增长1.0% 10月份46463亿元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "G7LTMMUS"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C18"
+    ],
+    "recorded_at": "2026-11-24T11:20:45Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3072B657",
+    "query_id": "b8-dev/Q-06",
+    "clean_query": "2026年1—10月份网上零售额169811亿元 汽车类零售额32653亿元 同比下降15.5%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "G7LTMMUS"
+    ],
+    "claim_ids": [
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17"
+    ],
+    "recorded_at": "2026-11-30T02:01:27Z",
+    "raw_count": 15,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BD8D7D3D",
+    "query_id": "b8-dev/Q-07",
+    "clean_query": "2026年1—10月份社会消费品零售总额416464亿元 同比增长1.0% 单月46463亿元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "C4NUHRFH"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C20"
+    ],
+    "recorded_at": "2026-11-24T11:20:45Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-29E76826",
+    "query_id": "b8-dev/Q-08",
+    "clean_query": "2026年1—10月份网上零售额169811亿元 网上服务零售额62537亿元 汽车类零售额32653亿元",
+    "purpose": "supplementary",
+    "case_ids": [
+      "C4NUHRFH"
+    ],
+    "claim_ids": [
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19"
+    ],
+    "recorded_at": "2026-11-30T02:01:28Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-658D6EC6",
+    "query_id": "b8-dev/Q-09",
+    "clean_query": "2026年10月份规模以上工业增加值增长4.8% 装备制造业 高技术制造业 17.6%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "AJLTZG8E"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C30",
+      "C31"
+    ],
+    "recorded_at": "2026-11-24T11:20:46Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DDC268A9",
+    "query_id": "b8-dev/Q-10",
+    "clean_query": "2026年1—9月份规模以上工业企业利润总额60337亿元 同比增长15.5%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "AJLTZG8E",
+      "HNDU24XA"
+    ],
+    "claim_ids": [
+      "C22",
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:01:28Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4ED59BE5",
+    "query_id": "b8-dev/Q-11",
+    "clean_query": "2026年10月份规模以上工业 出口交货值15580亿元 同比名义增长18.6%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "AJLTZG8E"
+    ],
+    "claim_ids": [
+      "C28",
+      "C29"
+    ],
+    "recorded_at": "2026-11-30T02:01:29Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5CB8B7A8",
+    "query_id": "b8-dev/Q-12",
+    "clean_query": "2026年10月份规模以上工业增加值增长4.8% 装备制造业10.6% 高技术制造业17.6%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "TB5Z6MWL"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C20"
+    ],
+    "recorded_at": "2026-11-24T11:20:46Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4986A0CA",
+    "query_id": "b8-dev/Q-13",
+    "clean_query": "2026年10月份制造业采购经理指数49.3% 企业生产经营活动预期指数53.4%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TB5Z6MWL"
+    ],
+    "claim_ids": [
+      "C17",
+      "C18",
+      "C19"
+    ],
+    "recorded_at": "2026-11-30T02:01:29Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9759241E",
+    "query_id": "b8-dev/Q-14",
+    "clean_query": "2026年10月份能源生产情况 原煤产量3.8亿吨 发电量7940亿千瓦时 风电增长33.7%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "JTXR699X"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C20"
+    ],
+    "recorded_at": "2026-11-24T11:20:47Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-ADA5FD23",
+    "query_id": "b8-dev/Q-15",
+    "clean_query": "2026年1—10月份规模以上工业发电量82904亿千瓦时 同比增长1.8%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "JTXR699X"
+    ],
+    "claim_ids": [
+      "C18",
+      "C19"
+    ],
+    "recorded_at": "2026-11-30T02:01:30Z",
+    "raw_count": 15,
+    "candidate_count": 4,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-125BEA40",
+    "query_id": "b8-dev/Q-16",
+    "clean_query": "2026年1—10月份全国城镇调查失业率平均值5.2% 与上年同期持平",
+    "purpose": "main_claim",
+    "case_ids": [
+      "YGZ42ATW"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C13"
+    ],
+    "recorded_at": "2026-11-24T11:20:47Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E11533C1",
+    "query_id": "b8-dev/Q-17",
+    "clean_query": "2026年10月份居民消费价格同比上涨0.7% 1—10月平均上涨0.9%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "YGZ42ATW"
+    ],
+    "claim_ids": [
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-30T02:01:30Z",
+    "raw_count": 15,
+    "candidate_count": 5,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-57FC5F69",
+    "query_id": "b8-dev/Q-18",
+    "clean_query": "2026年10月份16—24岁城镇青年调查失业率 全国",
+    "purpose": "main_claim",
+    "case_ids": [
+      "45ZY78BL"
+    ],
+    "claim_ids": [
+      "C1",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T11:20:48Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D954CAD5",
+    "query_id": "b8-dev/Q-19",
+    "clean_query": "2026年1—10月份全国城镇调查失业率平均值5.2% 31个大城市 外来户籍4.9%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "45ZY78BL"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-30T02:01:31Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0EF9ED88",
+    "query_id": "b8-dev/Q-20",
+    "clean_query": "国家统计局 2026年10月份国民经济运行 发布时间 11月16日",
+    "purpose": "supplementary",
+    "case_ids": [
+      "45ZY78BL"
+    ],
+    "claim_ids": [
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:31Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E2C241B3",
+    "query_id": "b8-dev/Q-21",
+    "clean_query": "2025年全国科技经费投入统计公报 高技术制造业 研发经费投入强度 3.38% 营业收入",
+    "purpose": "main_claim",
+    "case_ids": [
+      "TD77USNA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C27",
+      "C28",
+      "C36"
+    ],
+    "recorded_at": "2026-11-24T11:20:48Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-178F5A1C",
+    "query_id": "b8-dev/Q-22",
+    "clean_query": "2025年全国科技经费投入统计公报 企业 政府属研究机构 高等学校 经费所占比重",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TD77USNA"
+    ],
+    "claim_ids": [
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26"
+    ],
+    "recorded_at": "2026-11-30T02:01:32Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-90F3A14F",
+    "query_id": "b8-dev/Q-23",
+    "clean_query": "2025年国家财政科学技术支出13184.5亿元 中央财政科技支出4473.2亿元 占比",
+    "purpose": "supplementary",
+    "case_ids": [
+      "TD77USNA"
+    ],
+    "claim_ids": [
+      "C29",
+      "C30",
+      "C31",
+      "C32",
+      "C33",
+      "C34",
+      "C35"
+    ],
+    "recorded_at": "2026-11-30T02:01:32Z",
+    "raw_count": 16,
+    "candidate_count": 7,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E0AA5DC8",
+    "query_id": "b8-dev/Q-24",
+    "clean_query": "iPhone 16 技术规格 屏幕亮度 1000尼特 典型 1600尼特 HDR 峰值 2000尼特 户外",
+    "purpose": "main_claim",
+    "case_ids": [
+      "PNU2VMAJ"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "recorded_at": "2026-11-24T11:20:49Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0B774D23",
+    "query_id": "b8-dev/Q-25",
+    "clean_query": "iPhone 16 技术规格 电池 视频播放 最长22小时 流媒体18小时 音频80小时",
+    "purpose": "main_claim",
+    "case_ids": [
+      "JU5H2JQ7"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T11:20:49Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1D1871E0",
+    "query_id": "b8-dev/Q-26",
+    "clean_query": "iPhone 16 技术规格 重量170克 6.00盎司 快充 30分钟充至50%",
+    "purpose": "supplementary",
+    "case_ids": [
+      "JU5H2JQ7"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-30T02:01:33Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D06F00EC",
+    "query_id": "b8-dev/Q-29",
+    "clean_query": "AMD 锐龙9 9900X 规格 12核24线程 加速频率5.6GHz 默认TDP 120W",
+    "purpose": "main_claim",
+    "case_ids": [
+      "BZ42RSLA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T11:20:50Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F7C20B33",
+    "query_id": "b8-dev/Q-30",
+    "clean_query": "AMD 锐龙9 9950X 规格页 三级缓存64MB 最高工作温度95度 AM5 接口",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BZ42RSLA"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-30T02:01:33Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F7E40D43",
+    "query_id": "b8-dev/Q-31",
+    "clean_query": "Python 3.14 发布日期 2025年10月7日 新特性 PEP 750 模板字符串",
+    "purpose": "main_claim",
+    "case_ids": [
+      "U6N6GF49"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T11:20:51Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EC8CCACD",
+    "query_id": "b8-dev/Q-32",
+    "clean_query": "What's new in Python 3.14 compression.zstd PEP 784 Emscripten PEP 776 PEP 768",
+    "purpose": "supplementary",
+    "case_ids": [
+      "U6N6GF49"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15"
+    ],
+    "recorded_at": "2026-11-30T02:01:34Z",
+    "raw_count": 13,
+    "candidate_count": 4,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EF51D40C",
+    "query_id": "b8-dev/Q-33",
+    "clean_query": "神舟二十三号乘组 1名航天员 继续在轨驻留 一年期在轨驻留试验",
+    "purpose": "main_claim",
+    "case_ids": [
+      "4UU54VS7"
+    ],
+    "claim_ids": [
+      "C1",
+      "C4",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T11:20:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-30B0C970",
+    "query_id": "b8-dev/Q-34",
+    "clean_query": "神舟二十四号瞄准北京时间11月25日08时18分发射 载人飞船 航天员乘组确定",
+    "purpose": "supplementary",
+    "case_ids": [
+      "4UU54VS7"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:01:34Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-373F2EF7",
+    "query_id": "w1-ca/Q-04",
+    "clean_query": "2024年末全国参加基本医疗保险人数132638万人",
+    "purpose": "main_claim",
+    "case_ids": [
+      "UCQYVNTK",
+      "AG5RWG4U"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:53Z",
+    "raw_count": 16,
+    "candidate_count": 0,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DE69514C",
+    "query_id": "b3-holdout/Q-01",
+    "clean_query": "2024 年我国累计发射运载火箭 68 次 创历史新高",
+    "purpose": "main_claim",
+    "case_ids": [
+      "BATCH3EA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:11:51Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8341CFF2",
+    "query_id": "b3-holdout/Q-08",
+    "clean_query": "中国航天科技活动蓝皮书 2024年 全年发射次数 官方发布",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3EA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:09:10Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3A10D0CA",
+    "query_id": "b3-holdout/Q-09",
+    "clean_query": "长征五号 运载能力 GTO 14吨 近地轨道 25吨 参数",
+    "purpose": "supplementary",
+    "case_ids": [
+      "BATCH3EA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:09:10Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CA4BCC00",
+    "query_id": "b4-holdout/Q-01",
+    "clean_query": "地球静止轨道 赤道上空 35786 千米 同步轨道 运行周期 与地球自转周期相同",
+    "purpose": "main_claim",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "claim_ids": [
+      "C1",
+      "C7"
+    ],
+    "recorded_at": "2026-11-24T08:42:17Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-D2950041",
+    "query_id": "b4-holdout/Q-02",
+    "clean_query": "低轨 距离地面 500 到 2000 公里 中国空间站 400 公里 星链 550 公里 超低轨 300 公里",
+    "purpose": "main_claim",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T08:42:17Z",
+    "raw_count": 15,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2D014748",
+    "query_id": "b4-holdout/Q-03",
+    "clean_query": "卫星轨道 远地点 速度最低 近地点 速度最高 倾角 90 度 极轨道 半长轴 二分之三次方",
+    "purpose": "main_claim",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "claim_ids": [
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T08:42:18Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-005AECBF",
+    "query_id": "b4-holdout/Q-04",
+    "clean_query": "地球静止轨道卫星 星下点轨迹 一个点 地球同步轨道 8 字 交叉点 赤道",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HLU3X8QQ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:18Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-307FAFFD",
+    "query_id": "b4-holdout/Q-05",
+    "clean_query": "地球同步轨道 运行周期 与地球自转周期相同 静止轨道 特例 只有一条 35786 千米",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HLU3X8QQ"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T08:42:19Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B59CA068",
+    "query_id": "b4-holdout/Q-06",
+    "clean_query": "卫星轨道倾角 90 度 极轨道 0 度 赤道轨道 大于 90 度 逆行 近地点 远地点 速度",
+    "purpose": "main_claim",
+    "case_ids": [
+      "HLU3X8QQ"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:19Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-98275410",
+    "query_id": "b4-holdout/Q-07",
+    "clean_query": "GB 2760-2024 食品添加剂使用标准 2025年2月8日 正式实施",
+    "purpose": "main_claim",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T08:42:20Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C72E641D",
+    "query_id": "b4-holdout/Q-08",
+    "clean_query": "GB 2760-2024 2024年第1号 公告 成文日期 2024年2月8日 47项食品安全国家标准 6项修改单 全称",
+    "purpose": "main_claim",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T08:42:20Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-DA3CA7E6",
+    "query_id": "b4-holdout/Q-09",
+    "clean_query": "GB 2760-2014 食品添加剂使用标准 2015年5月24日 正式实施",
+    "purpose": "main_claim",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T08:42:21Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B236A2E0",
+    "query_id": "b4-holdout/Q-10",
+    "clean_query": "食品安全法 第一百五十条 食品添加剂 定义 人工合成或者天然物质 包括营养强化剂",
+    "purpose": "main_claim",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T08:42:21Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-13D59BE0",
+    "query_id": "b4-holdout/Q-11",
+    "clean_query": "GB 2760-2024 落葵红 密蒙黄 酸枣色 不再作为食品添加剂使用 脱氢乙酸 糕点 面包 七大类",
+    "purpose": "main_claim",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T08:42:22Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-06DBF3C3",
+    "query_id": "b4-holdout/Q-12",
+    "clean_query": "GB 2760-2014 废止 时间 GB 2760-2024 实施日期 2025年2月8日",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C1",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T08:42:22Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-19828DA5",
+    "query_id": "b4-holdout/Q-13",
+    "clean_query": "GB 2760-2024 2024年2月8日 发布 公告 47项 6项修改单",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T08:42:23Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-07FB2009",
+    "query_id": "b4-holdout/Q-14",
+    "clean_query": "GB 2760-2014 2014年12月24日 发布 2015年5月24日 实施",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C5"
+    ],
+    "recorded_at": "2026-11-24T08:42:23Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-BC47FA70",
+    "query_id": "b4-holdout/Q-15",
+    "clean_query": "GB 2760-2024 营养强化剂 纳入 食品添加剂 范畴 落葵红 密蒙黄 脱氢乙酸钠 糕点",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "recorded_at": "2026-11-24T08:42:24Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0A3E7320",
+    "query_id": "b4-holdout/Q-16",
+    "clean_query": "食品安全法 食品添加剂 定义 包括营养强化剂 第一百五十条 全文",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T08:42:24Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9860CFD5",
+    "query_id": "b4-holdout/Q-17",
+    "clean_query": "地球静止轨道 卫星 距离地面 三万六千公里 科普 官方",
+    "purpose": "supplementary",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:00:45Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-043CFB98",
+    "query_id": "b4-holdout/Q-18",
+    "clean_query": "星下点轨迹 8 字 地球同步轨道 倾角 不为零",
+    "purpose": "supplementary",
+    "case_ids": [
+      "HLU3X8QQ"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:00:46Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5DFF890B",
+    "query_id": "b4-holdout/Q-19",
+    "clean_query": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准 标准文本 实施日期",
+    "purpose": "supplementary",
+    "case_ids": [
+      "5SACYYTT"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:00:46Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1C2D44A6",
+    "query_id": "b4-holdout/Q-20",
+    "clean_query": "GB 2760-2014 被代替 废止 2025年2月8日 同时废止",
+    "purpose": "supplementary",
+    "case_ids": [
+      "KJTGKRP4"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:00:47Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4DA39C90",
+    "query_id": "b4-holdout/Q-21",
+    "clean_query": "低轨卫星 轨道高度 550 公里 星链 中国空间站 400 公里 超低轨 300 公里 对比",
+    "purpose": "supplementary",
+    "case_ids": [
+      "P4EVCZVA"
+    ],
+    "claim_ids": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "recorded_at": "2026-11-24T08:42:59Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8231D26D",
+    "query_id": "b5-holdout/Q-01",
+    "clean_query": "詹姆斯·韦布空间望远镜 发射日期 2021 年 12 月 25 日 第二拉格朗日点 距地球 150 万公里",
+    "purpose": "main_claim",
+    "case_ids": [
+      "XMMDYPS7"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-24T09:53:36Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-164A17E0",
+    "query_id": "b5-holdout/Q-02",
+    "clean_query": "James Webb Space Telescope launch date second Lagrange point L2 distance from Ea",
+    "purpose": "supplementary",
+    "case_ids": [
+      "XMMDYPS7"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:00:53Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8AE8A876",
+    "query_id": "b5-holdout/Q-03",
+    "clean_query": "阿波罗11号 1969 年 7 月 20 日 登月舱着陆 剩余燃料 土星五号 363 英尺 推力 7 月 24 日溅落",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Y6SXNZ8D"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+    ],
+    "recorded_at": "2026-11-24T09:53:36Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FA91DE7C",
+    "query_id": "b5-holdout/Q-04",
+    "clean_query": "Apollo 11 lunar module Eagle landing July 20 1969 three-stage Saturn V 7.5 milli",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Y6SXNZ8D"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:00:54Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-9746197E",
+    "query_id": "b5-holdout/Q-05",
+    "clean_query": "生活饮用水卫生标准 GB 5749-2022 强制性国家标准 2022 年第 3 号公告 实施日期 2023 年 4 月 1 日 代替 GB 5749-2006",
+    "purpose": "main_claim",
+    "case_ids": [
+      "7CMKUU67",
+      "T2939CZT"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15"
+    ],
+    "recorded_at": "2026-11-24T09:53:37Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-754D1F47",
+    "query_id": "b5-holdout/Q-06",
+    "clean_query": "GB 与 GB/T 的区别 强制性国家标准 推荐性国家标准 标准编号 年份 取发布年",
+    "purpose": "supplementary",
+    "case_ids": [
+      "T2939CZT"
+    ],
+    "claim_ids": [
+      "C11",
+      "C13"
+    ],
+    "recorded_at": "2026-11-30T02:00:54Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EE70C5FD",
+    "query_id": "b5-holdout/Q-07",
+    "clean_query": "第七次全国人口普查 常住人口城镇化率 63.89% 户籍人口城镇化率 45.4% 人户分离人口 流动人口 跨省流动",
+    "purpose": "main_claim",
+    "case_ids": [
+      "RAAYGYQW"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+    ],
+    "recorded_at": "2026-11-24T09:53:37Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5431AFB7",
+    "query_id": "b5-holdout/Q-08",
+    "clean_query": "2023年末 全国常住人口城镇化率 统计公报",
+    "purpose": "supplementary",
+    "case_ids": [
+      "RAAYGYQW"
+    ],
+    "claim_ids": [
+      "C1",
+      "C3"
+    ],
+    "recorded_at": "2026-11-24T09:54:05Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-08BB09F6",
+    "query_id": "b5-holdout/Q-09",
+    "clean_query": "第七次全国人口普查 全国人口 1411778724 人 1443497378 人 年平均增长率 0.53% 家庭户 2.62 人 漏登率",
+    "purpose": "main_claim",
+    "case_ids": [
+      "RHCNNAPL"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "recorded_at": "2026-11-24T09:53:38Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-FA37FB66",
+    "query_id": "b5-holdout/Q-10",
+    "clean_query": "2024年末全国人口 140828万人 比上年末减少 国家统计局",
+    "purpose": "supplementary",
+    "case_ids": [
+      "RHCNNAPL"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T09:54:06Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2693C348",
+    "query_id": "b4-holdout/FAM-B4A-MOF-REVENUE/q1",
+    "clean_query": "2026年1-10月 全国一般公共预算收入 195671亿元 同比增长4.9% 财政部 国库司",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4CAB242",
+      "Q4CAB243"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:35Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-30588694",
+    "query_id": "b4-holdout/FAM-B4A-PBC-M2/q1",
+    "clean_query": "10月末 广义货币M2 余额 359.06万亿元 同比增长7.1% 2026年10月金融统计数据报告",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4CAB244",
+      "Q4CAB245"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:36Z",
+    "raw_count": 13,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-43118660",
+    "query_id": "b4-holdout/FAM-B4A-STATS-FAI/q1",
+    "clean_query": "364824亿元 全国固定资产投资 不含农户 同比下降8.1% 2026年1—10月份 国家统计局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4CAB246",
+      "Q4CAB247"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:36Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8BD3CC9F",
+    "query_id": "b4-holdout/FAM-B4A-MACMINI-MEMORY/q1",
+    "clean_query": "Mac mini M6 16GB unified memory Configurable to 24GB or 32GB technical specifica",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4NAT242",
+      "Q4NAT243"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:37Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CEC7E847",
+    "query_id": "b4-holdout/FAM-B4A-HONOR-NITS/q1",
+    "clean_query": "荣耀Magic9 Pro Max 至臻黑钻屏 10000nits 峰值亮度 8800mAh 青海湖刀片电池",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4NAT244",
+      "Q4NAT245"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:01:38Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4E8C0938",
+    "query_id": "b4-holdout/FAM-B4A-MATEBOOK-RESOLUTION/q1",
+    "clean_query": "HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4NAT246",
+      "Q4HRD242"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:09:07Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B52E2002",
+    "query_id": "b4-holdout/FAM-B4A-SQL2025-COMPAT/q1",
+    "clean_query": "SQL Server 2025 最大关系数据库大小 50 GB 缓冲池 256 GB 规模限制 版本和支持的功能",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q4NAT247",
+      "Q4HRD243"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:14:02Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E240F0E1",
+    "query_id": "b3/FAM-B9-ESTATE-SCOPE/q1",
+    "clean_query": "2026年1—10月份 新建商品房销售面积 61358万平方米 同比下降13.7% 国家统计局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q3NAT242",
+      "Q3HRD242",
+      "Q3HRD25A"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:03:37Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F756486E",
+    "query_id": "b3/FAM-B9-FX-CENTRAL-PARITY/q1",
+    "clean_query": "2026年11月24日 银行间外汇市场人民币汇率中间价 1美元对人民币6.7111元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q3NAT243",
+      "Q3HRD243",
+      "Q3HRD25C"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:03:37Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B0F1E209",
+    "query_id": "b3/FAM-B9-EDU-FUNDING/q1",
+    "clean_query": "2024年全国教育经费总投入68899.24亿元 比上年增长6.66% 教育部 国家统计局 财政部",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q3HRD244",
+      "Q3HRD245"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:03:38Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1A9B39F5",
+    "query_id": "b3/FAM-B9-PROFIT-SCOPE/q1",
+    "clean_query": "2026年1—10月份 规模以上工业企业 利润总额67373.6亿元 同比增长16.0%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q3HRD246",
+      "Q3HRD25B"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:03:38Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E3316251",
+    "query_id": "b3/FAM-B9-IPHONE18-BATTERY/q1",
+    "clean_query": "iPhone 18 Pro 技术规格 视频播放 最长可达 34 小时 电源和电池 apple.com",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q3HRD247",
+      "Q3HRD248"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:03:39Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-740206F8",
+    "query_id": "b3/FAM-B9-KIBBLE-UNCERTAINTY/q2",
+    "clean_query": "计量发展规划（2021—2035年） 建成185项国家计量基准 6.2万余项社会公用计量标准 校准测量能力达1779项",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Q3HRD249",
+      "Q3HRD24A"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:09:06Z",
+    "raw_count": 16,
+    "candidate_count": 6,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E0F0B436",
+    "query_id": "b3/FAM-B9-PY313-FREETHREAD/q4",
+    "clean_query": "Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Q3HRD24B"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:12:57Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6DDD3324",
+    "query_id": "b1/FAM-B1-ARTEMIS1-DURATION/q1",
+    "clean_query": "NASA Artemis I mission duration 25 days 10 hours 53 minutes Dec. 11, 2022 溅落 阿耳忒",
+    "purpose": "main_claim",
+    "case_ids": [
+      "QZCAB242",
+      "QZCAB243",
+      "QZHRD242"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:03:31Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C201CA11",
+    "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q1",
+    "clean_query": "International Space Station orbiting about 250 miles above the Earth NASA 轨道高度",
+    "purpose": "supplementary",
+    "case_ids": [
+      "QZNAT242"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:03:32Z",
+    "raw_count": 15,
+    "candidate_count": 4,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-0171E35E",
+    "query_id": "b1/FAM-B1-IP16P-CAMERA/q1",
+    "clean_query": "iPhone 16 Pro 48MP Fusion camera 4K120 fps video recording Dolby Vision Apple",
+    "purpose": "main_claim",
+    "case_ids": [
+      "QZNAT244"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:03:34Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-17F253F3",
+    "query_id": "b1/FAM-B1-PY314-RELEASE/q4",
+    "clean_query": "Python 3.14.0 发布 10月7日 新特性 官方 IT之家",
+    "purpose": "supplementary",
+    "case_ids": [
+      "QZNAT243"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:09:56Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-C2F07E87",
+    "query_id": "b1/FAM-B1-S25U-DISPLAY/q2",
+    "clean_query": "三星 Galaxy S25 Ultra 6.9英寸 屏幕 200MP 主摄 5000mAh 参数",
+    "purpose": "supplementary",
+    "case_ids": [
+      "QZNAT245",
+      "QZHRD244"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:09:58Z",
+    "raw_count": 4,
+    "candidate_count": 4,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-82E50F3B",
+    "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q5",
+    "clean_query": "Windows 11 24H2 KB5051987 OS 内部版本 26100.3194 2025 年 2 月 11 日",
+    "purpose": "main_claim",
+    "case_ids": [
+      "QZHRD243"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:14:37Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-81A40823",
+    "query_id": "b2/FAM-B2-SLS-TLI/q2",
+    "clean_query": "NASA Space Launch System Block 1B 38 t 84,000 lbs Block 2 46 t 101,000 lbs",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Q2NAT245",
+      "Q2HRD245"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:02:00Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6C50F25F",
+    "query_id": "b2/FAM-B2-RYZEN-9800X3D/q1",
+    "clean_query": "AMD Ryzen 7 9800X3D L3 Cache 96 MB Default TDP 120W specifications",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2NAT247"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:02:00Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2C151E66",
+    "query_id": "b2/FAM-B2-MATE90-BATTERY/q1",
+    "clean_query": "HUAWEI Mate 90 Pro Max 规格参数 电池 6800 mAh 典型值 6615 mAh 额定容量",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2NAT243",
+      "Q2HRD243"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C6"
+    ],
+    "recorded_at": "2026-11-30T02:02:01Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-AB08C2C2",
+    "query_id": "b2/FAM-B2-WIN11-25H2-SERVICING/q1",
+    "clean_query": "Windows 11 version 25H2 Serviced for 24 months Pro 36 months Enterprise servicin",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2HRD246"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:02:02Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-13671965",
+    "query_id": "b2/FAM-B2-PY312-TOKENIZE/q3",
+    "clean_query": "Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's ne",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2NAT244",
+      "Q2HRD244"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-30T02:07:19Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-1983C64E",
+    "query_id": "b2/FAM-B2-HIGHWAY-SPEED/q4",
+    "clean_query": "中华人民共和国道路交通安全法实施条例 第八十条 车速超过每小时100公里 保持100米以上 最小距离不得少于50米",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2NAT246"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T02:07:21Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-6E995968",
+    "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q6",
+    "clean_query": "2024年农民工监测调查报告 农民工总量29973万人 本地农民工12102万人 外出农民工17871万人",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q2NAT242",
+      "Q2HRD242",
+      "Q2HRD247"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C5"
+    ],
+    "recorded_at": "2026-11-30T02:17:04Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-8825B89A",
+    "query_id": "b5-holdout/FAM-B5H-AIR-QUAL-STD/q2",
+    "clean_query": "GB 3095-2012 代替 GB 3095-1996 GB 9137-88 2016-01-01 实施 生态环境标准",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Q5NAT245",
+      "Q5HRD245"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:03:41Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E4E2B8F1",
+    "query_id": "b5-holdout/FAM-B5H-PMI-2026M11/q1",
+    "clean_query": "2026年11月中国采购经理指数运行情况 制造业PMI 49.4% 非制造业商务活动指数 49.7%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q5NAT242",
+      "Q5HRD246"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "recorded_at": "2026-11-30T02:03:41Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-36406BE3",
+    "query_id": "b5-holdout/FAM-B5H-SHIJIAN24-LAUNCH/q1",
+    "clean_query": "实践二十四号卫星 长征二号丁 太原卫星发射中心 第678次飞行 2026年11月19日",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q5NAT244",
+      "Q5HRD249"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:03:43Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2C0B5923",
+    "query_id": "b5-holdout/FAM-B5H-PURA80-DIMENSION/q1",
+    "clean_query": "HUAWEI Pura 80 规格参数 长度 157.7 mm 重量 约211克 电池 5600 mAh 额定容量 5480 mAh",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q5HRD242",
+      "Q5HRD248"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:03:43Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-CA07E5C7",
+    "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q3",
+    "clean_query": "国际单位制 新增 4 个词头 ronna quetta ronto quecto 2022年11月 国际计量大会 决议 新华社",
+    "purpose": "supplementary",
+    "case_ids": [
+      "Q5HRD243"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:10:01Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-F7CD7E76",
+    "query_id": "b5-holdout/FAM-B5H-PPI-2026M10/q1",
+    "clean_query": "2026年10月份 工业生产者出厂价格 同比上涨5.7% 环比上涨0.7% 购进价格同比上涨7.9% 国家统计局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Q5NAT243",
+      "Q5HRD247"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "recorded_at": "2026-11-30T02:10:03Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-3E2A630C",
+    "query_id": "r2/FAM-R2-WIN21H2-LASTUPD/q1",
+    "clean_query": "KB5043067 OS 内部版本 22000.3197 2024 年 9 月 10 日 Windows 11 版本 21H2 2024 年 10 月 8 日终",
+    "purpose": "main_claim",
+    "case_ids": [
+      "R2WNA242"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T03:29:57Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-B988EDBC",
+    "query_id": "r2/FAM-R2-ANDROID-QPR2B1/q1",
+    "clean_query": "Android 15 16 KB 模式 开发者选项 Pixel 9a 搭载 Android 16 或更高版本 Pixel 9 QPR2",
+    "purpose": "main_claim",
+    "case_ids": [
+      "R2ANB242"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T03:29:57Z",
+    "raw_count": 15,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-612542C8",
+    "query_id": "r2/FAM-R2-WIN-KB5037853/q1",
+    "clean_query": "KB5037853 作業系統組建 22621.3672 和 22631.3672 2024 年 5 月 29 日 預覽 Windows 11 22H2 23H2",
+    "purpose": "main_claim",
+    "case_ids": [
+      "R2WNB242"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T03:29:58Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-972DDDF6",
+    "query_id": "r2/FAM-R2-TAXCUT-2024/q1",
+    "clean_query": "2024年 支持科技创新和制造业发展的主要政策减税降费及退税达26293亿元 研发费用加计扣除8069亿元 先进制造业11094亿元 国家税务总局",
+    "purpose": "main_claim",
+    "case_ids": [
+      "R2TAX242"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-30T03:29:59Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  }
+]

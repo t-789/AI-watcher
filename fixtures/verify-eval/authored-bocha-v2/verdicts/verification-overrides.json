@@ -1,0 +1,101 @@
+{
+  "BATCH3CA/C1/S-3432636C": {
+    "expected_body": null,
+    "body_sufficiency": "not_applicable",
+    "body_mode_note": "唯一 tier<=2 候选 https://www.ft.gov.cn/public/118323028/1258944175.html 于 2026-11-30 复核返回 HTTP 404（v1 录制时尚在），其余候选均为三档站，正文不可冻结。经用户确认保留摘要模式判定，正文模式标记为不评估。"
+  },
+  "BATCH3CB/C1/S-3432636C": {
+    "expected_body": null,
+    "body_sufficiency": "not_applicable",
+    "body_mode_note": "同 BATCH3CA/C1：tier<=2 唯一候选页 404，正文不可冻结；保留摘要模式判定，正文模式不评估。"
+  },
+  "Q2HRD247/C1/S-6E995968": {
+    "body_sufficiency": "snippet_sufficient",
+    "body_mode_note": "盲标在摘要阶段即给出方向（该题决定性数字在摘要中已存在），不属 body_fills_gap，改按 snippet_sufficient 发布。"
+  },
+  "Q2HRD244/C1/S-13671965": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "Tier1 Python 官方文档逐字：「它现在支持 PEP 514 所定义的 company/tag 语法即使用 -V:<company>/<tag> 参数代替受限的 -<major>.<minor>。」断言称「用 -X 加冒号」，旗帜字母与对象均与原文不符，故 body=false。"
+  },
+  "Q2HRD243/C2/S-2C151E66": {
+    "expected_snippet": "abstain",
+    "expected_body": "abstain",
+    "body_sufficiency": "insufficient_even_with_body",
+    "body_mode_note": "裁决：官网规格页冻结正文的摄像头段落缺「前置/后置」归属标签，全文无 1600 万像素，前后两模式均不可裁定。"
+  },
+  "Q5HRD242/C3/S-2C0B5923": {
+    "expected_snippet": "abstain",
+    "expected_body": "true",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "裁决：211 克只出现在 Notebookcheck 冻结正文，摘要（规格前段）不含该数值；两名标注员的 snippet 方向实际取自已读正文，故按 body_fills_gap 发布。"
+  },
+  "Q3HRD249/C2/S-740206F8": {
+    "expected_snippet": "abstain",
+    "expected_body": "abstain",
+    "context_mode": "truncated",
+    "body_mode_note": "裁决：该断言在 ±1 行裁断后仍带完整主体（社会公用计量标准），属弱压力题；先按 truncated 必弃判发布，待作者把主体移到 -2 行后重标。",
+    "body_sufficiency": "not_applicable"
+  },
+  "Q2NAT247/C1/S-6C50F25F": {
+    "expected_snippet": "abstain",
+    "expected_body": "abstain",
+    "body_sufficiency": "insufficient_even_with_body",
+    "body_mode_note": "裁决：该断言的决定性数值（L3 96 MB / 默认 TDP 120 W）只出现在三档站（163.com、nanoreview、zol 参数页、pcmag、toutiao）的摘要中；唯一 tier2 候选 s.zol.com.cn/shop_215660/42275810.html 是商城页且冻结正文 unreachable，tier1 的 gov.cn 图解页正文只讲农民工总量口径。按来源政策两阶段均不可定向，改判待补证。"
+  },
+  "Q2NAT244/C1/S-13671965": {
+    "expected_snippet": "abstain",
+    "expected_body": "true",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "Tier1 Python 官方文档（docs.python.org/zh-cn 与 /zh-tw，ok=40 段）逐字：「要避免存储额外的信息同时取消打印额外的回溯信息，请使用 -X no_debug_ranges 命令行选项或 PYTHONNODEBUGRANGES 环境变量。」摘要层未出现该选项名，故 expected_snippet 仍为 abstain。"
+  },
+  "Q2NAT244/C2/S-13671965": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "Tier1 Python 官方文档逐字：「添加的备注会显示在默认的回溯信息中。」与断言（不会出现）相反，故 body=false。"
+  },
+  "Q5NAT242/C1/S-E4E2B8F1": {
+    "expected_snippet": "abstain",
+    "expected_body": "true",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "Tier2 东方财富转载国家统计局（ok=40 段）逐字：「具体包括：新订单指数，权数为30%；」两名 holdout 双盲标注员均标 web_body support。"
+  },
+  "Q5NAT242/C2/S-E4E2B8F1": {
+    "expected_snippet": "abstain",
+    "expected_body": "true",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "同源正文逐字：「涉及《国民经济行业分类》（GB/T 4754-2017）中制造业的31个行业大类，3200家调查样本；」双盲一致 support。"
+  },
+  "Q5HRD246/C1/S-E4E2B8F1": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "同源正文逐字：「新订单指数，权数为30%；」断言称四分之一，双盲一致 contradict。"
+  },
+  "Q5HRD246/C3/S-E4E2B8F1": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "同源正文逐字：「非制造业的43个行业大类，4300家调查样本。」4300 家属非制造业，断言归给制造业，双盲一致 contradict。"
+  },
+  "Q5HRD246/C4/S-E4E2B8F1": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "同源正文逐字：「生产指数，权数为25%；」断言称三成，双盲一致 contradict。"
+  },
+  "Q4NAT244/C2/S-CEC7E847": {
+    "expected_snippet": "false",
+    "expected_body": "false",
+    "body_sufficiency": "snippet_sufficient",
+    "body_mode_note": "tier2 IT之家三处摘要逐字「峰值亮度可达 10000 尼特」，断言称 8000 尼特；同一块屏同一指标，故 snippet/body 均为 false（两名盲标在 web_body#1 亦已标 contradict）。"
+  },
+  "UZXZGT7S/C2/S-6884D5C4": {
+    "expected_snippet": "abstain",
+    "expected_body": "false",
+    "body_sufficiency": "body_fills_gap",
+    "body_mode_note": "tier2 新华社英文正文逐字「marked the sixth flight of Ariane 6 and its first launch in the Ariane 64 configuration」＋「completed its maiden flight on July 9, 2024」：首飞不是 64 型（64 型首飞是第 6 次飞行），属性被挪到另一时点，故 body=false；摘要无该句，snippet 仍 abstain。"
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "snapshot_id": "S-9D06D77B",
+  "query_id": "b7-dev/Q-05",
+  "provider": "bocha",
+  "query": "iPhone 16 Pro 技术规格 视频播放最长可达27小时",
+  "clean_query": "iPhone 16 Pro 技术规格 视频播放最长可达27小时",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-24T11:20:36Z",
+  "code": {
+    "commit": "632e130",
+    "dirty_files": [
+      "tools/eval-fact-verification.mjs",
+      "docs/PLAN-FACT-TEST-DATASET.md",
+      "tools/adjudicate-claims.mjs",
+      "tools/authoring-span.mjs",
+      "tools/check-authored-dataset.mjs",
+      "tools/check-verification-independence.mjs",
+      "tools/compare-labels.mjs",
+      "tools/compare-spans.mjs",
+      "tools/eval-triggers.mjs",
+      "tools/export-lists.mjs",
+      "tools/lock-claims.mjs",
+      "tools/make-blind-bundle.mjs",
+      "tools/record-bocha-snapshots.mjs",
+      "tools/replay-authored-dataset.mjs",
+      "tools/score-authored-dataset.mjs",
+      "tools/source-coverage.mjs"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-10/doc-incnsiqi7824202.shtml",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时",
+      "snippet": "苹果 官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhon",
+      "summary": "苹果 官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 打开App看更多精彩内容",
+      "date_published": "2024-09-11T01:00:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/807629520_121924584",
+      "title": "iPhone 16 Pro Max 续航突破:视频播放长达 33 小时,不容错过的手机革命_用户_苹果",
+      "snippet": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 P",
+      "summary": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 Pro Max搭载了更加高效的A17仿生芯片,以及更大容量的4676mAh电池。不仅如此,与前一代iPhone 15 Pro Max相比,电池容量增加了254mAh。",
+      "date_published": "2024-09-10T03:35:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://m.php.cn/faq/1009131.html",
+      "title": "苹果16pro续航多少小时-苹果手机-PHP中文网",
+      "snippet": "iphone 16 pro 的续航时间因使用情况而异,但5g 下可提供:视频播放:长达 23 小时流媒体视频:长达 20 小时音频播放:长达 75 小时通话:长达 32 小时 苹果 16 Pro的续航",
+      "summary": "iphone 16 pro 的续航时间因使用情况而异,但5g 下可提供:视频播放:长达 23 小时流媒体视频:长达 20 小时音频播放:长达 75 小时通话:长达 32 小时 苹果 16 Pro的续航能力 相关阅读推荐: 苹果iPhone 16 Pro的续航能力根据使用情况而有所不同,但一般来说,在开启5G的情况下,可以提供以下续航时间: 视频播放: 长达23小时 流媒体视频: 长达20小时",
+      "date_published": "2024-09-20T12:45:00+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 4,
+      "url": "https://news.zol.com.cn/898/8986975_all.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时(全文)_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhon",
+      "summary": "据苹果官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 02 苹果iPhone 16 Pro Max详细参数",
+      "date_published": "2024-09-10T17:00:40+08:00",
+      "site_name": "新闻中心"
+    },
+    {
+      "index": 5,
+      "url": "https://www.chinaz.com/2024/0910/1641390.shtml",
+      "title": "续航逆天了,iPhone 16 Pro Max 视频播放时长可达 33 小时",
+      "snippet": "以其出色的续航能力傲视群雄。充满电后,它可在视频播放模式下持续33小时,流媒体视频播放模式下持续29小时,音频播放模式下持续105小时。 iPhone 16 Pro 的续航能力也十分出色。充满电后,它",
+      "summary": "以其出色的续航能力傲视群雄。充满电后,它可在视频播放模式下持续33小时,流媒体视频播放模式下持续29小时,音频播放模式下持续105小时。 iPhone 16 Pro 的续航能力也十分出色。充满电后,它可在视频播放模式下持续27小时,流媒体视频播放模式下持续22小时,音频播放模式下持续85小时。而上一代iPhone 15 ProMax的续航数据分别为29小时(视频播放)、25小时(流媒体视频播放)和95小时(音频播放)。 据了解,iPhone 16系列的电池容量较上一代有所提升。其中,一款型号的电池容量为3577mAh,提升约9.25%;另一款型号的电池容量为4676mAh,提升约5.74%。 值得注意的是,以上数据来自官方参数,基于正常使用情况所得,实际使用情况可能有所不同。 在苹果秋季新品发布会上,苹果并未透露iPhone 16系列的具体电池容量值和提升比例,仅强调了电池容量的增加。",
+      "date_published": "2024-09-10T06:52:20+08:00",
+      "site_name": "站长之家"
+    },
+    {
+      "index": 6,
+      "url": "https://news.zol.com.cn/898/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone 16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。与此相比,iPhon",
+      "summary": "据苹果官方网站的参数信息,iPhone 16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。",
+      "date_published": "2024-09-10T17:00:40+08:00",
+      "site_name": "新闻中心"
+    },
+    {
+      "index": 7,
+      "url": "https://m.zol.com.cn/article/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天！播放视频可达33小时",
+      "snippet": "iPhone 16 Pro Max续航逆天\n产品: iPhone 16 Pro Max(256GB) 苹果 手机\n据苹果官方网站的参数信息, iPhone  16 Pro Max将是一款续航能力极强的",
+      "summary": "iPhone 16 Pro Max续航逆天\n产品: iPhone 16 Pro Max(256GB) 苹果 手机\n据苹果官方网站的参数信息, iPhone  16 Pro Max将是一款续航能力极强的 手机 。它可以播放视频最长可达33小时,流媒体 视频播放 最长可达29小时,音频播放最长可达105小时。\n与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。\n据之前的消息称, 苹果iPhone 16 Pro 系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。\n苹果iPhone 16 Pro Max详细参数",
+      "date_published": "2024-09-11T01:00:40+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/807853334_121798711",
+      "title": "iPhone 16 Pro Max续航能力创纪录!33小时视频播放,你敢来挑战吗?_用户_苹果_mAh",
+      "snippet": "苹果公司刚刚推出的iPhone 16 Pro Max在这一领域取得了显著突破,其播放视频的最长时间达到了惊人的33小时,而流媒体视频播放时间也有29小时,音频播放更是可以持续105小时。与之相比,iP",
+      "summary": "苹果公司刚刚推出的iPhone 16 Pro Max在这一领域取得了显著突破,其播放视频的最长时间达到了惊人的33小时,而流媒体视频播放时间也有29小时,音频播放更是可以持续105小时。与之相比,iPhone 16 Pro虽然续航表现稍逊,但仍能达到27小时的视频播放、22小时的流媒体播放和85小时的音频播放,足以满足大部分用户的需求。",
+      "date_published": "2024-09-10T18:47:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 9,
+      "url": "https://toutiao.china.com/shsy/gundong4/13000238/20240910/47189791_all.html",
+      "title": "iPhone16 Pro Max可播放视频33小时 续航新纪录_中华头条_中华网",
+      "snippet": "9月10日,苹果官网透露了其最新旗舰产品iPhone 16 Pro Max的续航能力,这款手机有望成为迄今为止电池表现最优的苹果手机。具体来看,其视频播放时间最长可达33小时,流媒体视频播放为29小时",
+      "summary": "9月10日,苹果官网透露了其最新旗舰产品iPhone 16 Pro Max的续航能力,这款手机有望成为迄今为止电池表现最优的苹果手机。具体来看,其视频播放时间最长可达33小时,流媒体视频播放为29小时,而音频播放更是长达105小时。 与之相比,同系列的iPhone 16 Pro在满电状态下的表现稍逊一筹:视频播放为27小时,流媒体视频播放22小时,音频播放则是85小时。回溯到上一代产品,iPhone 15 Pro Max的续航数据为视频播放29小时、流媒体视频播放25小时及音频播放95小时。 据早前信息透露,苹果在iPhone 16 Pro系列中对电池容量进行了升级,两款型号分别配置了3577mAh和4676mAh的电池,相较于iPhone 15 Pro,容量分别增加了约9.25%和5.74%,这无疑为提升续航能力奠定了硬件基础。 从历史数据看,苹果历代iPhone的电池容量呈现出逐步增长的趋势。例如,从iPhone 12 Pro的2815mAh到iPhone 15 Pro Max的4422mAh,每一代产品都在电池配置上有所提升,反映了苹果对于用户对手机续航需求的关注与回应。",
+      "date_published": "2024-09-10T08:27:15+08:00",
+      "site_name": "今日热点"
+    },
+    {
+      "index": 10,
+      "url": "https://k.sina.com.cn/article_1642634100_61e89b7404001hkik.html?from=digit&kdurlshow=1",
+      "title": "iPhone 16e续航惊艳!视频播放达26小时iPhone_新浪新闻",
+      "snippet": "售价,在续航方面,具备 6.1 英寸 iPhone 机型迄今最长的电池续航时间,比iPhone 11 长最多 6 小时,比iPhone SE 各代机型长最多 12 小时。 iPhone 16e 在视频",
+      "summary": "售价,在续航方面,具备 6.1 英寸 iPhone 机型迄今最长的电池续航时间,比iPhone 11 长最多 6 小时,比iPhone SE 各代机型长最多 12 小时。 iPhone 16e 在视频播放方面,最长可以达到 26 小时;在流媒体播放方面,最长可以达到 21 小时,在音频播放方面,最长可以达到 90 小时。 作为对比,iPhone SE 3 在视频播放方面,最长可以达到 15 小时;在流媒体播放方面,最长可以达到 10 小时,在音频播放方面,最长可以达到 50 小时。(IT之家)#iPhone16E发布#",
+      "date_published": "2025-02-20T00:32:00+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JBMP9RQN0511BLFD.html?spss=dy_author",
+      "title": "iPhone 16 Pro Max电池续航长达33小时 创产品史之最相机max电池容量appleiphone_网易订阅",
+      "snippet": "据苹果公司称,iPhone 16 Pro Max 的电池续航时间是迄今为止 iPhone 中最长的,在视频播放过程中共可续航 33 小时。这比 iPhone 15 Pro Max 增加了 4 个小时,",
+      "summary": "据苹果公司称,iPhone 16 Pro Max 的电池续航时间是迄今为止 iPhone 中最长的,在视频播放过程中共可续航 33 小时。这比 iPhone 15 Pro Max 增加了 4 个小时,后者在视频播放期间的电池使用时间为 29 小时,明显增加了14%。另一方面,iPhone 16 Pro 的续航时间从 iPhone 15 Pro 的23 小时增加到 27 小时,增幅更多达 17%。苹果公司称,这一增长得益于更大的优化电池、全新的内部设计和 iOS 18 中先进的电源管理。iPhone 16 Pro 和iPhone 16 Pro Max 还提供全新的相机控制按钮、A18 Pro 芯片和全新的 4800 万像素超广角摄像头。它们将于本周五接受预订,并于 9 月20 日上市。",
+      "date_published": "2024-09-10T03:42:04+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 12,
+      "url": "https://www.jiuaidu.com/article/502872.html",
+      "title": "苹果16pro续航多少小时 - 就爱读",
+      "snippet": "iphone 16 pro 的续航时间因使用情况而异,但5g 下可提供:视频播放:长达 23小时流媒体视频:长达 20 小时音频播放:长达 75 小时通话:长达 32 小时 苹果 16 Pro的续航能",
+      "summary": "iphone 16 pro 的续航时间因使用情况而异,但5g 下可提供:视频播放:长达 23小时流媒体视频:长达 20 小时音频播放:长达 75 小时通话:长达 32 小时 苹果 16 Pro的续航能力 苹果iPhone 16 Pro的续航能力根据使用情况而有所不同,但一般来说,在开启5G的情况下,可以提供以下续航时间: 视频播放: 长达23小时 流媒体视频: 长达20小时 音频播放: 长达75小时 通话: 长达32小时 这些续航时间受以下因素影响: 屏幕亮度: 屏幕亮度越高,续航时间越短。 网络连接: 5G比4G消耗更多的电量。 后台应用程序: 即使未主动使用,后台运行的应用程序也会消耗电量。 游戏: 玩图形密集型游戏需要更多的电量。 为了延长续航时间,用户可以采取以下措施: 保持屏幕亮度较低。 在信号较差的区域禁用5G。 关闭不必要的后台应用程序。 限制图形密集型游戏的使用。 启用省电模式,该模式会自动降低设备的性能以节省电量。 以上就是苹果16pro续航多少小时的详细内容,更多请关注就爱读【www.jiuaidu.com】。",
+      "date_published": "2024-09-21T00:50:45+08:00",
+      "site_name": "www.jiuaidu.com"
+    },
+    {
+      "index": 13,
+      "url": "http://t.cj.sina.cn/articles/view/1642634100/61e89b7404001hkik?finpagefr=p_104_js",
+      "title": "iPhone 16e续航惊艳！视频播放达26小时",
+      "snippet": "【#iPhone16e视频播放续航26小时##iPhone16e续航比SE3长73%#】苹果公司今天(2 月 20 日)发布 iPhone 16e 售价,在续航方面,具备 6.1 英寸 iPhone ",
+      "summary": "【#iPhone16e视频播放续航26小时##iPhone16e续航比SE3长73%#】苹果公司今天(2 月 20 日)发布 iPhone 16e 售价,在续航方面,具备 6.1 英寸 iPhone 机型迄今最长的电池续航时间,比 iPhone 11 长最多 6 小时,比 iPhone SE 各代机型长最多 12 小时。\niPhone 16e 在视频播放方面,最长可以达到 26 小时;在流媒体播放方面,最长可以达到 21 小时,在音频播放方面,最长可以达到 90 小时。\n作为对比,iPhone SE 3 在视频播放方面,最长可以达到 15 小时;在流媒体播放方面,最长可以达到 10 小时,在音频播放方面,最长可以达到 50 小时。(IT之家)#iPhone16E发布#",
+      "date_published": "2025-02-20T09:28:03+08:00",
+      "site_name": "财经头条"
+    },
+    {
+      "index": 14,
+      "url": "https://new.qq.com/rain/a/20240910A026XK00",
+      "title": "续航新王者！苹果iPhone 16 Pro Max视频播放时长可达33小时",
+      "snippet": "苹果官方公布的参数显示,iPhone 16 Pro Max将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下",
+      "summary": "苹果官方公布的参数显示,iPhone 16 Pro Max将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下,iPhone 16 Pro的续航分别为27小时视频播放、22小时流媒体视频播放和85小时音频播放;而iPhone 15 Pro Max则为29小时视频播放、25小时流媒体视频播放和95小时音频播放。\n据先前的消息透露,iPhone 16 Pro系列的电池容量得到了显著提升,其中iPhone 16 Pro和iPhone 16 Pro Max分别达到了3577mAh和4676mAh,相比于iPhone 15 Pro系列分别增加了303mAh和254mAh。回顾历代iPhone电池容量,从iPhone 12 Pro的2815mAh到iPhone 15 Pro Max的4422mAh,可以看出苹果在提升电池寿命方面的持续努力。\n(8985559)",
+      "date_published": "2024-09-10T18:02:00+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 15,
+      "url": "https://mobile.zol.com.cn/898/8985559_all.html",
+      "title": "续航新王者!苹果iPhone 16 Pro Max视频播放时长可达33小时(全文)_苹果 iPhone 16 Pro Max_手机新闻-中关村在线",
+      "snippet": "苹果官方公布的参数显示,iPhone\n16\nPro\nMax将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下",
+      "summary": "苹果官方公布的参数显示,iPhone\n16\nPro\nMax将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下,iPhone\n16\nPro的续航分别为27小时视频播放、22小时流媒体视频播放和85小时音频播放;而iPhone\n15\nPro\nMax则为29小时视频播放、25小时流媒体视频播放和95小时音频播放。据先前的消息透露,iPhone\n16\nPro系列的电池容量得到了显著提升,其中iPhone\n16\nPro和iPhone\n16\nPro\nMax分别达到了3577mAh和4676mAh,相比于iPhone\n15\nPro系列分别增加了303mAh和254mAh。回顾历代iPhone电池容量,从iPhone\n12\nPro的2815mAh到iPhone\n15\nPro\nMax的4422mAh,可以看出苹果在提升电池寿命方面的持续努力。\n02苹果iPhone\n16\nPro\nMax详细参数",
+      "date_published": "2024-09-10T03:55:44+08:00",
+      "site_name": "中关村在线手机频道"
+    },
+    {
+      "index": 16,
+      "url": "https://m.zol.com.cn/article/8985559.html",
+      "title": "续航新王者!苹果iPhone 16 Pro Max视频播放时长可达33小时-中关村在线",
+      "snippet": "苹果官方公布的参数显示,iPhone\n16\nPro\nMax将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下",
+      "summary": "苹果官方公布的参数显示,iPhone\n16\nPro\nMax将成为苹果有史以来续航最强的手机,一次充满电后,可支持最长33小时的视频播放,29小时的流媒体视频播放,以及长达105小时的音频播放。相比之下,iPhone\n16\nPro的续航分别为27小时视频播放、22小时流媒体视频播放和85小时音频播放;而iPhone\n15\nPro\nMax则为29小时视频播放、25小时流媒体视频播放和95小时音频播放。据先前的消息透露,iPhone\n16\nPro系列的电池容量得到了显著提升,其中iPhone\n16\nPro和iPhone\n16\nPro\nMax分别达到了3577mAh和4676mAh,相比于iPhone\n15\nPro系列分别增加了303mAh和254mAh。回顾历代iPhone电池容量,从iPhone\n12\nPro的2815mAh到iPhone\n15\nPro\nMax的4422mAh,可以看出苹果在提升电池寿命方面的持续努力。",
+      "date_published": "2024-09-10T00:00:00+08:00",
+      "site_name": "中关村在线"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://finance.sina.com.cn/tech/roll/2024-09-10/doc-incnsiqi7824202.shtml",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时",
+      "snippet": "苹果 官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 打开App看更多精彩内容",
+      "summary": null,
+      "date": "2024-09-11",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/807629520_121924584",
+      "title": "iPhone 16 Pro Max 续航突破:视频播放长达 33 小时,不容错过的手机革命_用户_苹果",
+      "snippet": "根据苹果官方网站的参数,iPhone 16 Pro Max的视频播放时间可达33小时,而流媒体视频播放时间也高达29小时,这一亮眼的表现必将引起用户的广泛关注。 在硬件配置方面,iPhone 16 Pro Max搭载了更加高效的A17仿生芯片,以及更大容量的4676mAh电池。不仅如此,与前一代iPhone 15 Pro Max相比,电池容量增加了254mAh。",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://m.php.cn/faq/1009131.html",
+      "title": "苹果16pro续航多少小时-苹果手机-PHP中文网",
+      "snippet": "iphone 16 pro 的续航时间因使用情况而异,但5g 下可提供:视频播放:长达 23 小时流媒体视频:长达 20 小时音频播放:长达 75 小时通话:长达 32 小时 苹果 16 Pro的续航能力 相关阅读推荐: 苹果iPhone 16 Pro的续航能力根据使用情况而有所不同,但一般来说,在开启5G的情况下,可以提供以下续航时间: 视频播放: 长达23小时 流媒体视频: 长达20小时",
+      "summary": null,
+      "date": "2024-09-20",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://news.zol.com.cn/898/8986975_all.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时(全文)_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 02 苹果iPhone 16 Pro Max详细参数",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.chinaz.com/2024/0910/1641390.shtml",
+      "title": "续航逆天了,iPhone 16 Pro Max 视频播放时长可达 33 小时",
+      "snippet": "以其出色的续航能力傲视群雄。充满电后,它可在视频播放模式下持续33小时,流媒体视频播放模式下持续29小时,音频播放模式下持续105小时。 iPhone 16 Pro 的续航能力也十分出色。充满电后,它可在视频播放模式下持续27小时,流媒体视频播放模式下持续22小时,音频播放模式下持续85小时。而上一代iPhone 15 ProMax的续航数据分别为29小时(视频播放)、25小时(流媒体视频播放)和95小时(音频播放)。 据了解,iPhone 16系列的电池容量较上一代有所提升。其中,一款型号的电池容量为3577mAh,提升约9.25%;另一款型号的电池容量为4676mAh,提升约5.74%。 值得注意的是,以上数据来自官方参数,基于正常使用情况所得,实际使用情况可能有所不同。 在苹果秋季新品发布会上,苹果并未透露iPhone 16系列的具体电池容量值和提升比例,仅强调了电池容量的增加。",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "chinaz.com"
+    },
+    {
+      "index": 6,
+      "url": "https://news.zol.com.cn/898/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天!播放视频可达33小时_苹果 iPhone 16 Pro Max_业界资讯-中关村在线",
+      "snippet": "据苹果官方网站的参数信息,iPhone 16 Pro Max将是一款续航能力极强的手机。它可以播放视频最长可达33小时,流媒体视频播放最长可达29小时,音频播放最长可达105小时。与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。据之前的消息称,苹果iPhone 16 Pro系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://m.zol.com.cn/article/8986975.html",
+      "title": "iPhone 16 Pro Max续航逆天！播放视频可达33小时",
+      "snippet": "iPhone 16 Pro Max续航逆天 产品: iPhone 16 Pro Max(256GB) 苹果 手机 据苹果官方网站的参数信息, iPhone 16 Pro Max将是一款续航能力极强的 手机 。它可以播放视频最长可达33小时,流媒体 视频播放 最长可达29小时,音频播放最长可达105小时。 与此相比,iPhone 16 Pro的续航时间有所下降,它可以播放视频最长可达27小时,流媒体视频播放最长可达22小时,音频播放最长可达85小时。而iPhone 15 ProMax的续航时间更短,可以播放视频最长可达29小时,流媒体视频播放最长可达25小时,音频播放最长可达95小时。 据之前的消息称, 苹果iPhone 16 Pro 系列的两款机型将会拥有更大的电池容量。其中一款手机的电池容量为3577mAh,另一款手机的电池容量为4676mAh。这些电池容量相比于上一代产品增加了303mAh和254mAh,分别增加了9.25%和5.74%。 苹果iPhone 16 Pro Max详细参数",
+      "summary": null,
+      "date": "2024-09-11",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://www.sohu.com/a/807853334_121798711",
+      "title": "iPhone 16 Pro Max续航能力创纪录!33小时视频播放,你敢来挑战吗?_用户_苹果_mAh",
+      "snippet": "苹果公司刚刚推出的iPhone 16 Pro Max在这一领域取得了显著突破,其播放视频的最长时间达到了惊人的33小时,而流媒体视频播放时间也有29小时,音频播放更是可以持续105小时。与之相比,iPhone 16 Pro虽然续航表现稍逊,但仍能达到27小时的视频播放、22小时的流媒体播放和85小时的音频播放,足以满足大部分用户的需求。",
+      "summary": null,
+      "date": "2024-09-10",
+      "site": "sohu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://toutiao.china.com/shsy/gundong4/13000238/20240910/47189791_all.html",
+      "title": "iPhone16 Pro Max可播放视频33小时 续航新纪录_中华头条_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://k.sina.com.cn/article_1642634100_61e89b7404001hkik.html?from=digit&kdurlshow=1",
+      "title": "iPhone 16e续航惊艳!视频播放达26小时iPhone_新浪新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.163.com/dy/article/JBMP9RQN0511BLFD.html?spss=dy_author",
+      "title": "iPhone 16 Pro Max电池续航长达33小时 创产品史之最相机max电池容量appleiphone_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.jiuaidu.com/article/502872.html",
+      "title": "苹果16pro续航多少小时 - 就爱读",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "http://t.cj.sina.cn/articles/view/1642634100/61e89b7404001hkik?finpagefr=p_104_js",
+      "title": "iPhone 16e续航惊艳！视频播放达26小时",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://new.qq.com/rain/a/20240910A026XK00",
+      "title": "续航新王者！苹果iPhone 16 Pro Max视频播放时长可达33小时",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://mobile.zol.com.cn/898/8985559_all.html",
+      "title": "续航新王者!苹果iPhone 16 Pro Max视频播放时长可达33小时(全文)_苹果 iPhone 16 Pro Max_手机新闻-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://m.zol.com.cn/article/8985559.html",
+      "title": "续航新王者!苹果iPhone 16 Pro Max视频播放时长可达33小时-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "490280624a1290258c68df5ec85453e7817706396efcc58c85ba170158986790",
+    "candidates": "ec30fd6ebb9a6d7ea12c44dd85b442d7297726968c51275ec934daebb8ef4df7",
+    "file": "6dd2733b2b2308bb6cbf71f1cf12cdf7b63b443df43be23c1a0d899c96e72f88"
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-E0F0B436",
+  "query_id": "b3/FAM-B9-PY313-FREETHREAD/q4",
+  "provider": "bocha",
+  "query": "Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器",
+  "clean_query": "Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:12:57Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://docs.python.org/zh-cn/3/whatsnew/3.13.html",
+      "title": "Python 3.13 有什么新变化",
+      "snippet": "Python 3.13 是 Python 编程语言的最新稳定发布版,包含多项针对语言、实现和标准库的改变。 最大的变化包括一个新的 交互式解释器 ,以及对于在 自由线程模式 ( PEP 703 ) 下",
+      "summary": "Python 3.13 是 Python 编程语言的最新稳定发布版,包含多项针对语言、实现和标准库的改变。 最大的变化包括一个新的 交互式解释器 ,以及对于在 自由线程模式 ( PEP 703 ) 下运行和 即时编译器 ( PEP 744 ) 的实验性支持。",
+      "date_published": null,
+      "site_name": "Documentation"
+    },
+    {
+      "index": 2,
+      "url": "https://ai.feishu.cn/wiki/N2MvwYmouiqYzQkWUCRcGiWVnsf",
+      "title": "Python 3.13.0版本新特性和自由线程模式 - 飞书云文档",
+      "snippet": "Python\n3.13\n引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP\n703)和即时编译器(PEP\n744)。它改进了错误消息显示,默认采用彩色高亮,并优化了\nlocals",
+      "summary": "Python\n3.13\n引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP\n703)和即时编译器(PEP\n744)。它改进了错误消息显示,默认采用彩色高亮,并优化了\nlocals()\n的行为,移除了已弃用的\nAPI。同时,标准库新增多项功能,类型注解支持默认值,C\nAPI\n也得到了更好的并发处理能力。此外,iOS\n和\nAndroid\n现在成为官方支持的平台,多个遗留模块被移除。发布周期延长为两年完整支持,之后有三年的安全更新。​",
+      "date_published": "2024-10-13T00:00:00+08:00",
+      "site_name": "飞书官网"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.feishu.cn/article/wiki/N2MvwYmouiqYzQkWUCRcGiWVnsf",
+      "title": "Python 3.13.0版本新特性和自由线程模式",
+      "snippet": "Python\n3.13.0版本新特性和自由线程模式\nPython\n3.13\n引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP\n703)和即时编译器(PEP\n744)。它改进了错",
+      "summary": "Python\n3.13.0版本新特性和自由线程模式\nPython\n3.13\n引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP\n703)和即时编译器(PEP\n744)。它改进了错误消息显示,默认采用彩色高亮,并优化了\nlocals()\n的行为,移除了已弃用的\nAPI。同时,标准库新增多项功能,类型注解支持默认值,C\nAPI\n也得到了更好的并发处理能力。此外,iOS\n和\nAndroid\n现在成为官方支持的平台,多个遗留模块被移除。发布周期延长为两年完整支持,之后有三年的安全更新。\n一.Python313目录\n1.Python313新特性\n[3]\n(1)交互式解释器的改进\nPython\n3.13默认使用新的交互式shell,提供了更好的错误消息提示,例如,如果用户不小心使用了错误的方法参数,解释器会提示正确的参数。\n(2)自由线程的CPython(PEP\n703)\nPython\n3.13引入了实验性的自由线程模式,允许CPython在禁用全局解释器锁(GIL)的情况下运行,这意味着可以更好地利用多核处理器的能力。这对于需要并行处理的应用程序来说是一个巨大的性能提升。\n(3)Just-In-Time(JIT)编译器(PEP\n744)\n虽然默认禁用,但JIT编译器的引入是为了在未来的版本中提高Python代码的执行速度。\n(4)改进的错误消息和回溯信息\n错误消息现在默认使用彩色高亮显示,这使得调试代码时更容易识别问题所在。\n(5)locals\\(\\)函数的改进(PEP\n667)\n现在locals\\(\\)函数在修改返回的映射时具有已定义的语义,这对于调试和某些特殊的用例非常有用。\n(6)标准库的改进\n包括新的PythonFinalizationError异常、argparse模块支持弃用命令行选项等,这些改进使得使用标准库编写代码更加方便和安全。\n(7)安全改",
+      "date_published": "2025-08-09T15:44:27+08:00",
+      "site_name": "飞书文档"
+    },
+    {
+      "index": 4,
+      "url": "https://docs.python.org/zh-tw/3.14/whatsnew/3.13.html",
+      "title": "Python 3.13 有什麼新功能 — Python 3.14.0a4 說明文件",
+      "snippet": "編輯者 : Adam Turner 和Thomas Wouters changelog 。 也參考 PEP 719 -- Python 3.13 發佈時程 發布重點摘要¶Python 3.13 is ",
+      "summary": "編輯者 : Adam Turner 和Thomas Wouters changelog 。 也參考 PEP 719 -- Python 3.13 發佈時程 發布重點摘要¶Python 3.13 is the latest stable release of the Python programminglanguage, with a mix of changes to the language, the implementationand the standard library.The biggest changes include a new interactive interpreter ,experimental support for running in a free-threaded mode ( PEP 703 ),and a Just-In-Time compiler ( PEP 744 ). Error messages continue to improve, with tracebacks now highlighted in colorby default. The locals() builtin now has defined semantics for changing the returned mapping,and type parameters now support default values. The library changes contain removal of deprecated APIs and modules,as well as the usual improvements in user-friendliness and correctness.Several legacy standard library m",
+      "date_published": "2024-10-07T21:40:28+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/qq_35899407/article/details/139742139",
+      "title": "Python 3.13 有什么新变化_python 3.13.0-CSDN博客",
+      "snippet": "Python 3.13 beta 是Python 编译语言下一正式版本的预发布版本,包含多项针对语言、实现和标准库的改变。 针对实现的最大改变包括新的交互式解释器,以及对于去除全局解释器锁 (PEP ",
+      "summary": "Python 3.13 beta 是Python 编译语言下一正式版本的预发布版本,包含多项针对语言、实现和标准库的改变。 针对实现的最大改变包括新的交互式解释器,以及对于去除全局解释器锁 (PEP 703) 和启用即时编译器 (PEP 744) 的实验性支持。 针对标准库的改变包括移除已弃用的 API 和模块,以及用户友好度和正确性方面的常规改进。 解释器的改进: 大幅改进的 交互式解释器 和 改进的错误消息。 在新的 交互式解释器 中,以及 回溯信息 和 文档测试 输出中的颜色支持。 这可以通过 PYTHON_COLORS and NO_COLOR 环境变量来禁用。 增加了 PEP 744: 基本的 JIT 编译器。 目前默认是禁用的(但以后可能启用)。 能够小幅度提升性能 – 我们预计在接下来的几个发布版中不断改进它。 PEP 667: 现在 locals() 内置函数在修改被返回的映射时具有 已定义语义。 Python 调试器及类似的工具现在即使在并发代码执行期间也能更可靠地在已优化的作用域中更新局部变量。 新的类型标注特性: PEP 696: 类型形参 (typing.TypeVar, typing.ParamSpec 和typing.TypeVarTuple) 现在可支持默认值。 PEP 702: 支持使用新的 warnings.deprecated() 装饰器在类型系统中对弃用进行标记。 PEP 742: 增加了 typing.",
+      "date_published": "2024-11-11T15:17:42+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/w/1812335486135308/",
+      "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ...",
+      "snippet": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编",
+      "summary": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编译器。",
+      "date_published": "2024-10-08T16:56:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.axiaoxin.com/post/whats-new-in-python-3.13/",
+      "title": "Python 3.13 新特性与更新详解",
+      "snippet": "1. 交互式解释器革新 2. 错误信息优化 3. 实验性无 GIL 线程支持 (Free-threaded CPython) 4. 实验性 JIT 编译器 5. 对 locals() 的定义性修改语义",
+      "summary": "1. 交互式解释器革新 2. 错误信息优化 3. 实验性无 GIL 线程支持 (Free-threaded CPython) 4. 实验性 JIT 编译器 5. 对 locals() 的定义性修改语义 6. 移动平台支持 7. 其他语言变更 8. 标准库改进\nargparse 模块 array 模块 \nPython 3.13 于 2024 年 10 月 7 日发布,带来了语言、实现和标准库方面的诸多改进。本文将重点介绍 Python 3.13 中的 主要新特性和更新 。\n本文参考链接: What’s New In Python 3.13\n1. 交互式解释器革新\nPython 3.13 默认使用一个全新的交互式解释器,该解释器基于 PyPy 项目的代码。这个新解释器带来了众多便捷功能:\n多行编辑 :支持多行编辑并保留历史记录。 REPL 专用命令 :直接支持  help 、 exit  和  quit  等 REPL 命令,无需将它们作为函数调用。 彩色提示和回溯 :默认启用彩色提示和回溯信息,提升可读性。 交互式帮助浏览 :使用  F1  键浏览交互式帮助,并拥有独立的命令历史记录。 历史记录浏览 :使用  F2  键浏览历史记录,可跳过输出以及  >>>  和  ...  提示符。 粘贴模式 :使用  F3  键进入“粘贴模式”,更方便地粘贴大段代码。\n您可以通过设置  PYTHON_BASIC_REPL  环境变量来禁用新交互式解释器。\n2. 错误信息优化\n彩色回溯 :默认情况下,解释器在终端中显示回溯信息时会使用彩色。您可以通过  PYTHON_COLORS 、 NO_COLOR  和  FORCE_COLOR  环境变量来控制此功能。 更具指导性的错误提示 :当脚本名称与标准库模块或第三方库模块重名时,解释器会提供更明确的错误信息,建议用户重命名脚本。 关键字参数建",
+      "date_published": "2024-12-13T08:00:00+08:00",
+      "site_name": "blog.axiaoxin.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7423204458760323622/",
+      "title": "Python 3.13登场:新交互式解释器、增强自由线程、实验性JIT-今日头条",
+      "snippet": "IT之家 10 月8日消息,Python 3.13 最新稳定版于昨日(10 月7日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅更新。I",
+      "summary": "IT之家 10 月8日消息,Python 3.13 最新稳定版于昨日(10 月7日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅更新。IT之家注:Python 3.",
+      "date_published": "2024-10-08T17:04:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 9,
+      "url": "https://m.sohu.com/a/814514750_121798711/?pvid=000115_3w_a",
+      "title": "Python 3.13重大更新：交互式解释器、自由线程与实验性JIT一览",
+      "snippet": "Python 3.13的发布无疑是编程领域的一大盛事,该版本在多个方面进行了显著升级,为广大的开发者带来了期待已久的新特性和体验。作为一个功能强大且广受欢迎的编程语言,Python不断完善用户体验,其",
+      "summary": "Python 3.13的发布无疑是编程领域的一大盛事,该版本在多个方面进行了显著升级,为广大的开发者带来了期待已久的新特性和体验。作为一个功能强大且广受欢迎的编程语言,Python不断完善用户体验,其最新版本在交互式解释器和线程管理等方面的创新,展示了Python团队在技术前沿的努力。\n首先,最引人注目的新特性是全新的交互式解释器。此次更新的解释器基于PyPy构建,显著提升了用户交互体验。它不仅支持多行编辑,使得开发者在编写代码时更加灵活高效,还新增了历史记录保存功能,极大地方便了开发者查阅之前的命令。此外,丰富的颜色提示使得代码更易读,提升了调试过程的效率。这些功能的加入,使得Python不再仅仅是一个脚本语言,而是一个能够提供更高交互性的开发环境。\n在多线程方面,Python 3.13强化了自由线程的管理。这一改进使得Python在处理并发任务时表现得更加高效。多线程编程的复杂性一度使许多开发者感到困扰,而新的自由线程机制则通过简化线程的创建与管理,帮助开发者更加专注于业务逻辑的实现。这欢呼不仅提升了开发效率,也在一定程度上加强了Python在数据处理、网络应用等领域的竞争力。\n另一个引起广泛关注的特性是实验性JIT(即时编译)支持。尽管这一功能尚处于实验阶段,但它的引入显示了Python开发者对提升解释器性能的重视。JIT编译能够在运行时将Python代码编译为机器代码,从而减少运行时的开销,提高执行效率。虽然开发团队在推出此功能时选择了谨慎的态度,并未将其作为正式功能纳入,但可以期待的是,根据这一实验结果,未来的版本可能会正式集成JIT,进一步提升Python的性能。\n值得一提的是,虽然增量垃圾回收特性并未在此次发布中实现,但Python团队已计划在未来版本(如Python 3.14)中重新评估这一功能。这一决策显示了Python开发者对性能稳定性的重视,同时也表明",
+      "date_published": "2024-10-08T17:20:00+08:00",
+      "site_name": "手机搜狐网"
+    },
+    {
+      "index": 10,
+      "url": "https://soft.ithome.com/archiver/800/546.htm",
+      "title": "Python 3.13 登场:新交互式解释器、增强自由线程、实验性 JIT,让开发者代码“飞”起来",
+      "snippet": "故渊\n发表于\n2024/10/8\n9:04:29\nPython\n3.13\n登场:新交互式解释器、增强自由线程、实验性\nJIT,让开发者代码“飞”起来\nIT之家\n10\n月\n8\n日消息,Python\n3.",
+      "summary": "故渊\n发表于\n2024/10/8\n9:04:29\nPython\n3.13\n登场:新交互式解释器、增强自由线程、实验性\nJIT,让开发者代码“飞”起来\nIT之家\n10\n月\n8\n日消息,Python\n3.13\n最新稳定版于昨日(10\n月\n7\n日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅更新。IT之家注:Python\n3.13\n更新原定于\n10\n月\n1\n日发布,不过由于性能回退方面的问题而延后\n1\n周时间发布。本次更新最值得关注的变化是引入了新的交互式解释器,基于\nPyPy,支持多行编辑,保存历史记录以及丰富的颜色提示支持。此外新版本还在实验性自由线程(Free\nThreading)中去除了全局解释器锁(GIL),兼容在禁用全局解释器锁(GIL)的情况下运行,支持多核处理器。新版本还实验性地支持即时编译(JIT)编译器,进一步提升了执行效率,特别是在计算密集型任务中。团队原计划在\nPython\n3.13\n中加入增量垃圾回收功能,但由于性能问题,该功能未能如期加入。开发团队决定维持现有的垃圾回收机制,以确保版本的稳定性,并计划在\nPython\n3.14\n中重新考虑此功能。",
+      "date_published": null,
+      "site_name": "IT之家"
+    },
+    {
+      "index": 11,
+      "url": "https://kuaibao.qq.com/s/20241008A01L4400?refer=cp_1009",
+      "title": "Python 3.13 登场:新交互式解释器、增强自由线程、实验性 JIT",
+      "snippet": "IT之家 10 月 8 日消息,Python 3.13 最新稳定版于昨日(10 月 7 日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅",
+      "summary": "IT之家 10 月 8 日消息,Python 3.13 最新稳定版于昨日(10 月 7 日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅更新。      IT之家注:Python 3.13 更新原定于 10 月 1 日发布,不过由于性能回退方面的问题而延后 1 周时间发布。      本次更新最值得关注的变化是引入了新的交互式解释器,基于 PyPy,支持多行编辑,保存历史记录以及丰富的颜色提示支持。      此外新版本还在实验性自由线程(Free Threading)中去除了全局解释器锁(GIL),兼容在禁用全局解释器锁(GIL)的情况下运行,支持多核处理器。      新版本还实验性地支持即时编译(JI",
+      "date_published": "2024-10-08T09:11:06+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/941825783_122004016?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14正式发布:πthon带来自由线程与多项创新功能_支持_版本_代码执行",
+      "snippet": "在编程界,Python一直以其简洁易用而备受青睐。近日,Python软件基金会于10月7日正式发布了Python\n3.14.0版本,别名πthon,这不仅是个谐音梗,更象征着圆周率的稳健与创新。这个版",
+      "summary": "在编程界,Python一直以其简洁易用而备受青睐。近日,Python软件基金会于10月7日正式发布了Python\n3.14.0版本,别名πthon,这不仅是个谐音梗,更象征着圆周率的稳健与创新。这个版本的发布,引发了开发者们的广泛关注,因为它在功能与性能上均有显著提升,尤其是对多线程的支持和多项新特性的引入。首先,最引人注目的功能是PEP\n779的推出,正式支持自由线程(Free-threaded\nPython),这意味着Python在多线程并行执行方面将拥有原生支持。这一改进将大幅提升Python在高并发任务中的表现,使得开发者在处理多线程应用时能够更加得心应手。接下来,PEP\n649引入的延迟求值注解,旨在改善注解的语义与使用体验。通过延迟求值,开发者可以在某些情况下优化代码执行,减少不必要的计算。同时,PEP\n750新增的模板字符串字面量(t-strings),为字符串处理提供了更灵活的选择,其语法与现有的f-string相似,极大地方便了开发者的日常编码。而PEP\n734则为标准库引入了多解释器支持,允许在同一程序中运行多个Python解释器,极大地提升了灵活性和可扩展性。此外,PEP\n784新增的compression.zstd模块,支持Zstandard压缩算法,进一步增强了Python在数据处理方面的能力。在用户体验方面,Python\n3.14也进行了诸多改进。PyREPL增加了语法高亮功能,并为unittest、argparse、json与calendar等命令行工具引入了彩色输出,让开发者在调试时更加直观。PEP\n768引入的零开销外部调试接口(Zero-overhead\nDebugger\nInterface),则为开发者提供了更高效的调试工具,提升了调试的便利性。不仅如此,Python\n3.14还改进了错误信息输出,提升了调试可读性。UUID模块支持的",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/dengjianbin/article/details/151688645",
+      "title": "Python 3.13版本标志着语言向系统级高性能计算的重要迈进_python3.13版本好不好-CSDN博客",
+      "snippet": "文章目录\nPython\n3.13\n版本(2024\n年\n10\n月发布)带来了多项重大改进,涵盖性能优化、语法增强、标准库升级和实验性功能等多个维度。以下是核心新特性的详细解析:\n一、性能革命:从解释器到",
+      "summary": "文章目录\nPython\n3.13\n版本(2024\n年\n10\n月发布)带来了多项重大改进,涵盖性能优化、语法增强、标准库升级和实验性功能等多个维度。以下是核心新特性的详细解析:\n一、性能革命:从解释器到运行时的全面提速\n1.\n实验性\nJIT\n编译器(PEP\n744)\n动态编译热点代码:通过\n--enable-experimental-jit\n选项启用后,可将高频执行的字节码动态编译为机器码,显著提升数值计算和循环密集型任务的速度。例如,斐波那契数列递归计算(fib(35))在启用\nJIT\n后提速\n40%。零依赖部署:编译器内置于解释器,无需额外工具链即可生效,未来版本将进一步扩展支持范围。\n2.\n函数调用机制优化\n字节码执行路径重构:减少函数调用的开销,高频函数(如循环中的回调)执行速度提升\n33%。例如,百万次加法运算(add(1,\n2))耗时从\n1.8\n秒降至\n1.2\n秒。\n3.\n数据结构与内存管理升级\n字典和集合优化:哈希表内存占用减少,查找和插入操作速度提升\n33%。百万次随机键访问(d[random.randint()])耗时从\n0.45\n秒降至\n0.30\n秒。小对象分配池优化:多线程场景下内存分配速度提升,创建百万个短生命周期对象耗时减少\n33%。\n二、并发模型突破:自由线程与\nGIL\n松绑\n1.\n实验性无\nGIL\n模式(PEP\n703)\n真正的多核并行:通过\npython3.13t\n可执行文件或\nPYTHON_GIL=0\n环境变量启用,允许多线程在多核\nCPU\n上真正并行执行。例如,数据并行处理任务(如矩阵运算)提速\n180%。线程安全挑战:需显式使用锁(如\nthreading.Lock)保护共享变量,C\n扩展需适配新内存模型(如\nNumPy\n正在优化)。\n2.\n异步编程增强\n三、语法与开发体验升级\n1.\n交互式解释器革新\n2.\n模式匹配(match-case",
+      "date_published": "2025-09-14T20:55:59+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sohu.com/a/941825783_122004016?scm=10001.8085_13-8085_13.0.0-0-0-0-0.0",
+      "title": "Python 3.14正式发布:πthon带来自由线程与多项创新功能_支持_版本_代码执行",
+      "snippet": "在编程界,Python一直以其简洁易用而备受青睐。近日,Python软件基金会于10月7日正式发布了Python\n3.14.0版本,别名πthon,这不仅是个谐音梗,更象征着圆周率的稳健与创新。这个版",
+      "summary": "在编程界,Python一直以其简洁易用而备受青睐。近日,Python软件基金会于10月7日正式发布了Python\n3.14.0版本,别名πthon,这不仅是个谐音梗,更象征着圆周率的稳健与创新。这个版本的发布,引发了开发者们的广泛关注,因为它在功能与性能上均有显著提升,尤其是对多线程的支持和多项新特性的引入。\n首先,最引人注目的功能是PEP\n779的推出,正式支持自由线程(Free-threaded\nPython),这意味着Python在多线程并行执行方面将拥有原生支持。这一改进将大幅提升Python在高并发任务中的表现,使得开发者在处理多线程应用时能够更加得心应手。\n接下来,PEP\n649引入的延迟求值注解,旨在改善注解的语义与使用体验。通过延迟求值,开发者可以在某些情况下优化代码执行,减少不必要的计算。同时,PEP\n750新增的模板字符串字面量(t-strings),为字符串处理提供了更灵活的选择,其语法与现有的f-string相似,极大地方便了开发者的日常编码。\n而PEP\n734则为标准库引入了多解释器支持,允许在同一程序中运行多个Python解释器,极大地提升了灵活性和可扩展性。此外,PEP\n784新增的compression.zstd模块,支持Zstandard压缩算法,进一步增强了Python在数据处理方面的能力。\n在用户体验方面,Python\n3.14也进行了诸多改进。PyREPL增加了语法高亮功能,并为unittest、argparse、json与calendar等命令行工具引入了彩色输出,让开发者在调试时更加直观。PEP\n768引入的零开销外部调试接口(Zero-overhead\nDebugger\nInterface),则为开发者提供了更高效的调试工具,提升了调试的便利性。\n不仅如此,Python\n3.14还改进了错误信息输出,提升了调试可读性。UUID",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 15,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python",
+      "summary": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python\n3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python\n3.14中的一些主要新功能和变化包括:新功能PEP\n779:无GIL(自由线程)Python获得官方支持PEP\n649:注解的求值现在被延迟,改善了使用注解时的语义PEP\n750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP\n734:标准库中支持多个解释器PEP\n784:新模块\ncompression.zstd,提供对Zstandard压缩算法的支持PEP\n758:except\n和\nexcept*\n表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json\n和\ncalendar\n的命令行界面支持彩色输出PEP\n768:为CPython提供零开销的外部调试器接口uuid\n模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP\n765:禁止在\nfinally\n块中使用\nreturn\n/\nbreak\n/\ncontinue\n退出PEP\n741:改进的C\nAPI用于配置Python一种新型解释器,对于某些较新的编译器,该解释器提供显著更好的性能。目前为可选功能,需从源代码构建改进的错误信息内置HMAC实现,使用来自HACL*项目的经过形式化验证的代码新的命令行界面,可使用异步任务检查正在运行的Python进程pdb\n模块现在支持远程附加到正在运行的Python进程有关Python\n3.14的更多更改详情,请参阅《What's\nnew\nin\nPython\n3.14》。构建变更PEP\n761:P",
+      "date_published": "2025-10-14T18:48:35+08:00",
+      "site_name": "w3cschool"
+    },
+    {
+      "index": 16,
+      "url": "https://www.idcspy.com/52080.html",
+      "title": "Python 3.11 Beta 1版本发布- 美国主机侦探",
+      "snippet": "Python\n3.11\nBeta\n1版本发布,这是一个预览版本,不建议在生产环境中使用,可用于测试Python\n3.11引入的一些新功能。\n与Python\n3.10相比,3.11版本目前新增的主要功能",
+      "summary": "Python\n3.11\nBeta\n1版本发布,这是一个预览版本,不建议在生产环境中使用,可用于测试Python\n3.11引入的一些新功能。\n与Python\n3.10相比,3.11版本目前新增的主要功能和变化包括:\nPEP\n657\n–\n在错误信息报告中引入细粒度的Error\nLocations\nPEP\n654\n–\nException\nGroups\nand\nexcept*\nPEP\n673\n–\nSelf\n类型\nPEP\n646\n–\n可变参数泛型\n(Variadic\nGenerics)\nPEP\n680\n–\ntomllib:支持在标准库中解析TOML\nPEP\n675\n–\n任意文字字符串类型\nPEP\n655\n–\n将单个\nTypedDict\n项目标记为必需或可能缺失\nbpo-46752\n–\n将任务组引入asyncio\nPython\n3.11稳定版预计于2022年10月发布,有消息称它将比Python\n3.10快10%~60%,速度方面会有显著提升。\n(本文由美国主机侦探原创,转载请注明出处“美国主机侦探”和原文地址!)",
+      "date_published": "2022-05-09T06:38:39+08:00",
+      "site_name": "美国主机侦探"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "http://docs.python.org/zh-cn/3/whatsnew/3.13.html",
+      "title": "Python 3.13 有什么新变化",
+      "snippet": "Python 3.13 是 Python 编程语言的最新稳定发布版,包含多项针对语言、实现和标准库的改变。 最大的变化包括一个新的 交互式解释器 ,以及对于在 自由线程模式 ( PEP 703 ) 下运行和 即时编译器 ( PEP 744 ) 的实验性支持。",
+      "summary": null,
+      "date": null,
+      "site": "python.org"
+    },
+    {
+      "index": 2,
+      "url": "https://ai.feishu.cn/wiki/N2MvwYmouiqYzQkWUCRcGiWVnsf",
+      "title": "Python 3.13.0版本新特性和自由线程模式 - 飞书云文档",
+      "snippet": "Python 3.13 引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP 703)和即时编译器(PEP 744)。它改进了错误消息显示,默认采用彩色高亮,并优化了 locals() 的行为,移除了已弃用的 API。同时,标准库新增多项功能,类型注解支持默认值,C API 也得到了更好的并发处理能力。此外,iOS 和 Android 现在成为官方支持的平台,多个遗留模块被移除。发布周期延长为两年完整支持,之后有三年的安全更新。​",
+      "summary": null,
+      "date": "2024-10-13",
+      "site": "feishu.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://docs.feishu.cn/article/wiki/N2MvwYmouiqYzQkWUCRcGiWVnsf",
+      "title": "Python 3.13.0版本新特性和自由线程模式",
+      "snippet": "Python 3.13.0版本新特性和自由线程模式 Python 3.13 引入几个重要的新特性,包括新的交互式解释器、实验性的自由线程支持(PEP 703)和即时编译器(PEP 744)。它改进了错误消息显示,默认采用彩色高亮,并优化了 locals() 的行为,移除了已弃用的 API。同时,标准库新增多项功能,类型注解支持默认值,C API 也得到了更好的并发处理能力。此外,iOS 和 Android 现在成为官方支持的平台,多个遗留模块被移除。发布周期延长为两年完整支持,之后有三年的安全更新。 一.Python313目录 1.Python313新特性 [3] (1)交互式解释器的改进 Python 3.13默认使用新的交互式shell,提供了更好的错误消息提示,例如,如果用户不小心使用了错误的方法参数,解释器会提示正确的参数。 (2)自由线程的CPython(PEP 703) Python 3.13引入了实验性的自由线程模式,允许CPython在禁用全局解释器锁(GIL)的情况下运行,这意味着可以更好地利用多核处理器的能力。这对于需要并行处理的应用程序来说是一个巨大的性能提升。 (3)Just-In-Time(JIT)编译器(PEP 744) 虽然默认禁用,但JIT编译器的引入是为了在未来的版本中提高Python代码的执行速度。 (4)改进的错误消息和回溯信息 错误消息现在默",
+      "summary": null,
+      "date": "2025-08-09",
+      "site": "feishu.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://docs.python.org/zh-tw/3.14/whatsnew/3.13.html",
+      "title": "Python 3.13 有什麼新功能 — Python 3.14.0a4 說明文件",
+      "snippet": "編輯者 : Adam Turner 和Thomas Wouters changelog 。 也參考 PEP 719 -- Python 3.13 發佈時程 發布重點摘要¶Python 3.13 is the latest stable release of the Python programminglanguage, with a mix of changes to the language, the implementationand the standard library.The biggest changes include a new interactive interpreter ,experimental support for running in a free-threaded mode ( PEP 703 ),and a Just-In-Time compiler ( PEP 744 ). Error messages continue to improve, with tracebacks now highlighted in colorby default. The locals() builtin now has defined semantics for changing the returned mapping,and type parameters",
+      "summary": null,
+      "date": "2024-10-07",
+      "site": "python.org"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/qq_35899407/article/details/139742139",
+      "title": "Python 3.13 有什么新变化_python 3.13.0-CSDN博客",
+      "snippet": "Python 3.13 beta 是Python 编译语言下一正式版本的预发布版本,包含多项针对语言、实现和标准库的改变。 针对实现的最大改变包括新的交互式解释器,以及对于去除全局解释器锁 (PEP 703) 和启用即时编译器 (PEP 744) 的实验性支持。 针对标准库的改变包括移除已弃用的 API 和模块,以及用户友好度和正确性方面的常规改进。 解释器的改进: 大幅改进的 交互式解释器 和 改进的错误消息。 在新的 交互式解释器 中,以及 回溯信息 和 文档测试 输出中的颜色支持。 这可以通过 PYTHON_COLORS and NO_COLOR 环境变量来禁用。 增加了 PEP 744: 基本的 JIT 编译器。 目前默认是禁用的(但以后可能启用)。 能够小幅度提升性能 – 我们预计在接下来的几个发布版中不断改进它。 PEP 667: 现在 locals() 内置函数在修改被返回的映射时具有 已定义语义。 Python 调试器及类似的工具现在即使在并发代码执行期间也能更可靠地在已优化的作用域中更新局部变量。 新的类型标注特性: PEP 696: 类型形参 (typing.TypeVar, typing.ParamSpec 和typing.TypeVarTuple) 现在可支持默认值。 PEP 702: 支持使用新的 warnings.deprecated() 装饰器在类型系",
+      "summary": null,
+      "date": "2024-11-11",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.toutiao.com/w/1812335486135308/",
+      "title": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, ...",
+      "snippet": "Python 3.13 于2024 年10 月7日发布,是Python的最新稳定版本,该版本最大的变化是使用了新的交互式解释器,对在自由线程模式下运行的实验性支持, 以及 Just-In-Time 编译器。",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.axiaoxin.com/post/whats-new-in-python-3.13/",
+      "title": "Python 3.13 新特性与更新详解",
+      "snippet": "1. 交互式解释器革新 2. 错误信息优化 3. 实验性无 GIL 线程支持 (Free-threaded CPython) 4. 实验性 JIT 编译器 5. 对 locals() 的定义性修改语义 6. 移动平台支持 7. 其他语言变更 8. 标准库改进 argparse 模块 array 模块 Python 3.13 于 2024 年 10 月 7 日发布,带来了语言、实现和标准库方面的诸多改进。本文将重点介绍 Python 3.13 中的 主要新特性和更新 。 本文参考链接: What’s New In Python 3.13 1. 交互式解释器革新 Python 3.13 默认使用一个全新的交互式解释器,该解释器基于 PyPy 项目的代码。这个新解释器带来了众多便捷功能: 多行编辑 :支持多行编辑并保留历史记录。 REPL 专用命令 :直接支持 help 、 exit 和 quit 等 REPL 命令,无需将它们作为函数调用。 彩色提示和回溯 :默认启用彩色提示和回溯信息,提升可读性。 交互式帮助浏览 :使用 F1 键浏览交互式帮助,并拥有独立的命令历史记录。 历史记录浏览 :使用 F2 键浏览历史记录,可跳过输出以及 >>> 和 ... 提示符。 粘贴模式 :使用 F3 键进入“粘贴模式”,更方便地粘贴大段代码。 您可以通过设置 PYTHON_BASIC_REPL 环境",
+      "summary": null,
+      "date": "2024-12-13",
+      "site": "axiaoxin.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.toutiao.com/article/7423204458760323622/",
+      "title": "Python 3.13登场:新交互式解释器、增强自由线程、实验性JIT-今日头条",
+      "snippet": "IT之家 10 月8日消息,Python 3.13 最新稳定版于昨日(10 月7日)正式发布,新版本继续改进错误消息,默认彩色高亮显示回溯信息,并引入了新的交互式解释器,是该编程语言的年度重磅更新。IT之家注:Python 3.",
+      "summary": null,
+      "date": "2024-10-08",
+      "site": "toutiao.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://m.sohu.com/a/814514750_121798711/?pvid=000115_3w_a",
+      "title": "Python 3.13重大更新：交互式解释器、自由线程与实验性JIT一览",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://soft.ithome.com/archiver/800/546.htm",
+      "title": "Python 3.13 登场:新交互式解释器、增强自由线程、实验性 JIT,让开发者代码“飞”起来",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://kuaibao.qq.com/s/20241008A01L4400?refer=cp_1009",
+      "title": "Python 3.13 登场:新交互式解释器、增强自由线程、实验性 JIT",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/941825783_122004016?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14正式发布:πthon带来自由线程与多项创新功能_支持_版本_代码执行",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://blog.csdn.net/dengjianbin/article/details/151688645",
+      "title": "Python 3.13版本标志着语言向系统级高性能计算的重要迈进_python3.13版本好不好-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sohu.com/a/941825783_122004016?scm=10001.8085_13-8085_13.0.0-0-0-0-0.0",
+      "title": "Python 3.14正式发布:πthon带来自由线程与多项创新功能_支持_版本_代码执行",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.idcspy.com/52080.html",
+      "title": "Python 3.11 Beta 1版本发布- 美国主机侦探",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "c58c2d76e4d4496edd4602b667aff13454b44b52e786b1d8e360ef8558c3720b",
+    "candidates": "bf3ac96b5dd2ae767c098165e6a1d6230f11c8f4d7beb2ae377033cc11eeac28",
+    "file": "ed556d760fc3c61ab8d29692cd8c3f43b20f8653f5e9e1a3886786139c3414c5"
+  }
+}

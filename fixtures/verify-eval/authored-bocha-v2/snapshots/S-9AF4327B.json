@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-9AF4327B",
+  "query_id": "b1/FAM-B1-PY314-RELEASE/q2",
+  "provider": "bocha",
+  "query": "Python 3.14.0 downloads release python-3140 Python.org 正式版 发布",
+  "clean_query": "Python 3.14.0 downloads release python-3140 Python.org 正式版 发布",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:55Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.kafan.cn/news/2609.html",
+      "title": "Python 3.8.4 正式发布 - 卡饭网",
+      "snippet": "Python\n3.8.4\n正式发布\n来源:OSCHINA\n作者:xplanet\n时间:2020-07-14\n10:20:49",
+      "summary": "Python\n3.8.4\n正式发布\n来源:OSCHINA\n作者:xplanet\n时间:2020-07-14\n10:20:49",
+      "date_published": "2020-07-14T10:20:49+08:00",
+      "site_name": "卡饭网"
+    },
+    {
+      "index": 2,
+      "url": "https://3g.ali213.net/patch/251933.html",
+      "title": "《Python》v3.12.4正式版",
+      "snippet": "补丁类型: 常用软件 更新时间: 所属游戏: 网络软件\n补丁介绍\nPython 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支",
+      "summary": "补丁类型: 常用软件 更新时间: 所属游戏: 网络软件\n补丁介绍\nPython 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。\n安装步骤\n1、下载Python压缩包并解压;\n2、双击下载的文件,启动安装程序并遵循屏幕指示完成安装。\n软件特色\n1、开源免费\nPython是免费的开源软件,用户可以自由使用和修改源代码,适应个性化需求。\n2、标准库\n拥有庞大的标准库,可以帮助处理各种任务,如网页爬取、数据分析等。\n3、代码规范\n通过强制缩进来规范代码格式,提高代码可读性,易于编写和维护。\n相关问题\nPython可以用于哪些类型的开发?\n答: Python适用于Web开发、数据分析、人工智能等多种领域。\n我要报错 版本说明",
+      "date_published": "2024-08-05T18:27:00+08:00",
+      "site_name": "游侠网"
+    },
+    {
+      "index": 3,
+      "url": "https://patch.ali213.net/showpatch/251933.html",
+      "title": "Python下载-Pythonv3.12.4正式版下载_游侠网",
+      "snippet": "Python\n3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。\n安装步",
+      "summary": "Python\n3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。\n安装步骤\n1、下载Python压缩包并解压;\n2、双击下载的文件,启动安装程序并遵循屏幕指示完成安装。\n软件特色\n1、开源免费\nPython是免费的开源软件,用户可以自由使用和修改源代码,适应个性化需求。\n2、标准库\n拥有庞大的标准库,可以帮助处理各种任务,如网页爬取、数据分析等。\n3、代码规范\n通过强制缩进来规范代码格式,提高代码可读性,易于编写和维护。\n相关问题\nPython可以用于哪些类型的开发?\n答:\nPython适用于Web开发、数据分析、人工智能等多种领域。",
+      "date_published": "2024-08-05T10:27:00+08:00",
+      "site_name": "游侠补丁网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.python.org/downloads/release/python-3100/",
+      "title": "Python Release Python 3.10.0  Python.org",
+      "snippet": "This is the stable release of Python 3.10.0 Python 3.10.0 is the newest major release of the Python ",
+      "summary": "This is the stable release of Python 3.10.0 Python 3.10.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of",
+      "date_published": "2021-10-04T11:13:04+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/blog_programb/article/details/159615811",
+      "title": "Python 官方下载页面(如 python.org/downloads/)的典型选项列表_python3.13下载-CSDN博客",
+      "snippet": "Python\n官方下载页面(如\npython.org/downloads/)的典型选项列表,但其中存在明显错误:Python\n3.14.3\n和发布日期“Feb.\n3,\n2026”是虚构的,目前(截至2",
+      "summary": "Python\n官方下载页面(如\npython.org/downloads/)的典型选项列表,但其中存在明显错误:Python\n3.14.3\n和发布日期“Feb.\n3,\n2026”是虚构的,目前(截至2024年)Python\n最新稳定版为\n3.12.x,且官方从未发布过\n3.14.x\n版本,更不存在\n2026\n年发布的版本。Python\n的版本号遵循\n3.x\n主版本演进(如\n3.11\n→\n3.12\n→\n3.13),而\n3.13\n是当前已发布(2024年10月)的最新正式版;3.14\n尚未进入开发流程(CPython\n开发日程中暂无此计划),因此该信息极可能是伪造、测试页面、钓鱼链接或严重过时/错误的镜像源。\n✅\n正确做法:\n访问唯一可信官网:https://www.python.org/downloads/当前推荐下载(2024年10月):\nWindows\ninstaller\n(64-bit)\n→\n适用于绝大多数现代\nWindows\nPC(x86-64)Windows\nembeddable\npackage\n(64-bit)\n→\n适合开发者集成到应用中,无需系统安装,解压即用(无注册表修改、无\nPATH\n自动添加)\n⚠️\n警告:\n避免从非官方渠道下载安装包,以防恶意软件。“ARM64”\n仅适用于\nWindows\non\nARM\n设备(如\nSurface\nPro\nX、Copilot+\nPC),普通\nIntel/AMD\n电脑请勿选。“32-bit”(x86)已基本淘汰,仅在老旧系统中需要,不推荐新用户使用。\n验证\nPython\nWindows\n安装包的完整性和来源真实性是保障系统安全的关键步骤,可有效防止下载过程中被篡改或遭遇恶意镜像。以下是完整、可靠、跨版本通用的操作指南(以官方\npython.org\n为准):\n✅\n步骤一:获取官方可信哈希值\n访问对应版本的发布页面,例如:\nht",
+      "date_published": "2026-03-31T00:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "http://patch.ali213.net/showpatch/251933.html",
+      "title": "Python下载-Pythonv3.12.4正式版下载_游侠网",
+      "snippet": "所属游戏: 网络软件 Python 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合",
+      "summary": "所属游戏: 网络软件 Python 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。 安装步骤 1、下载Python压缩包并解压; 2、双击下载的文件,启动安装程序并遵循屏幕指示完成安装。 软件特色 1、开源免费 Python是免费的开源软件,用户可以自由使用和修改源代码,适应个性化需求。 2、标准库 拥有庞大的标准库,可以帮助处理各种任务,如网页爬取、数据分析等。 3、代码规范 通过强制缩进来规范代码格式,提高代码可读性,易于编写和维护。",
+      "date_published": "2024-08-05T10:27:00+08:00",
+      "site_name": "游侠补丁网"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.python.org/",
+      "title": "3",
+      "snippet": "Welcome! This is the official documentation for Python 3.13.3.",
+      "summary": "Welcome! This is the official documentation for Python 3.13.3.",
+      "date_published": "2025-04-15T13:07:13+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 8,
+      "url": "https://discuss.python.org/t/python-3-13-0-final-has-been-released/66972",
+      "title": "Python 3.13.0 (final) has been released - Core Development - Discussions on Python.org",
+      "snippet": "After all the shenanigans two weeks ago – everyone discovering nasty little problems in release cand",
+      "summary": "After all the shenanigans two weeks ago – everyone discovering nasty little problems in release candidate 2 – the last week was suspiciously quiet, and therefore I can finally say: Python 3.13.0 is now available Python.org Python Release Python 3.13.0 The official home of the Python Programming Language This is the stable release of Python 3.13.0 Python 3.13.0 is the newest major release of the Python programming language, and it contains many new features and optimizations compared to Python 3.12. (Compared to the last release candidate, 3.13.0rc3, 3.13.0 contains two small bug fixes and some documentation and testing changes.) Major new features of the 3.13 series, compared to 3.12 Some of the new major new features and changes in Python 3.13 are: New features A new and improved interact",
+      "date_published": "2024-10-07T17:13:00+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 9,
+      "url": "https://www.softmall.net/apps/2677/comment?type=",
+      "title": "软猫下载 - Python下载 - Python 3.12.0 官方最新版下载 - 软件下载中心",
+      "snippet": "Python 3.12.0 免费下载 版 软件 本: 3.12.0 下载量: 357 点赞量: 0 收藏量: 0 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 macosx",
+      "summary": "Python 3.12.0 免费下载 版 软件 本: 3.12.0 下载量: 357 点赞量: 0 收藏量: 0 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 macosx—64位 43.27 MB python-3-12-0.pkg 2024-10-17 21:59:19 普通下载 高速下载 windows—64位 25.28 MB python-3-12-0.exe 2025-01-08 11:55:57 普通下载 高速下载",
+      "date_published": "2025-01-08T11:55:57+08:00",
+      "site_name": "软猫下载"
+    },
+    {
+      "index": 10,
+      "url": "https://docs.python.org/zh-cn/3/",
+      "title": "Python 3.13.2 文档",
+      "snippet": "欢迎!这里是 Python 3.13.2 的官方文档。 \n文档章节:\n开始 Python 的语法和特性之旅\n库参考\n标准库与内置对象\n语言参考\n语法与语言元素\nPython 安装与使用\n各种操作系统的",
+      "summary": "欢迎!这里是 Python 3.13.2 的官方文档。 \n文档章节:\n开始 Python 的语法和特性之旅\n库参考\n标准库与内置对象\n语言参考\n语法与语言元素\nPython 安装与使用\n各种操作系统的介绍都有\nPython 指南\n深入学习特定主题\n第三方模块与 PyPI.org\n发布 Python 模块\n发布模块供大家使用\n扩展与嵌入\n面向 C/C++ 的程序员\nPython 的 C API\nC API 参考\n常见问题\n经常被问到的问题(答案也有!)\n弃用\n弃用的功能\n索引、术语与搜索:\n项目信息:",
+      "date_published": "2025-04-06T08:55:41+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 11,
+      "url": "https://m.kxdw.com/soft/53443.html",
+      "title": "Python官方版下载 v3.13.1 最新版",
+      "snippet": "版本: v3.13.1 软件大小: 25.8MB 更新日期: 2025-01-23 应用类别: 编程开发 适用环境: 语言: 简体中文 安全检测: 无插件 360通过  腾讯通过 金山通过 瑞星通过\n",
+      "summary": "版本: v3.13.1 软件大小: 25.8MB 更新日期: 2025-01-23 应用类别: 编程开发 适用环境: 语言: 简体中文 安全检测: 无插件 360通过  腾讯通过 金山通过 瑞星通过\nPython最新版本 是一款独具一格的计算机程序设计语言,该开发语言的语法简洁而清晰,具有丰富和强大的类库,它最大的亮点可以轻松的把用其他语言制作的各种模块进行联合使用,Python允许你写出非常严谨而且可读的程序,可以让开发人员快速编写代码,几乎可以在所有的操作系统中运行使用。\nPython官方版也可以是所开发人员必备工具,软件极其容易上手,同时支持最新的XML技术。三维图像处理,PyGame模块可用于编写游戏软件,支持PIL、Tkinter等图形库支持,能方便进行图形处理。\n软件特色\n【简单】\nPython是一种代表简单主义思想的语言。阅读一个良好的Python程序就感觉像是在读英语一样,尽管这个英语的要求非常严格!Python的这种伪代码本质是它最大的优点之一。它使你能够专注于解决问题而不是去搞明白语言本身。\n【易学】\n就如同你即将看到的一样,Python极其容易上手。前面已经提到了,Python有极其简单的语法。\n【免费、开源】\nPython是FLOSS(自由/开放源码软件)之一。简单地说,你可以自 由地发布这个软件的拷贝、阅读它的源代码、对它做改动、把它的一部分用于新的自由软件中。FLOSS是基于一个团体分享知识的概念。这是为什么 Python如此优秀的原因之一——它是由一群希望看到一个更加优秀的Python的人创造并经常改进着的。\n【高层语言】\n当你用Python语言编写程序的时候,你无需考虑诸如如何管理你的程序使用的内存一类的底层细节。\n【可移植性】\n由于它的开源本质,Python已经被移植在许多平台上(经过改动使它能够工 作在不同平台上)。如果你小心地避免使用依",
+      "date_published": "2024-01-05T08:00:00+08:00",
+      "site_name": "开心电玩"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xitongzhijia.net/soft/242287.html",
+      "title": "Python最新版3.11下载_Python 32/64位官方下载 - 系统之家",
+      "snippet": "大小: 52.89 MB 语言: 简体中文 授权: 免费软件 星级评价 : 软件分类: 杂类工具 2022-03-12 支持系统: WinAll、Win10、Win7、WinXP 安全检测: 360安",
+      "summary": "大小: 52.89 MB 语言: 简体中文 授权: 免费软件 星级评价 : 软件分类: 杂类工具 2022-03-12 支持系统: WinAll、Win10、Win7、WinXP 安全检测: 360安全卫士 360杀毒 电脑管家 标签 : 编程工具 Python是一款通用的计算机程序设计语言,是很多编程人员都在使用的工具,可以快速编写代码,且代码运行速度非常快。Python具有非常简捷而清晰的语法特点,几乎兼容所有的操作系统。 软件功能 Python软件是强大的,而且速度很快 Python涵盖从异步处理到压缩文件的所有内容,语言本身就是灵活的强大功能,可以处理任何 问题领域。使用三行代码构建您自己的Web服务器。使用Python强大而动态的内省功能和高级语言功能(如元类, 鸭式打字和 装饰器)构建灵活的数据驱动代码。Python可以让您快速编写所需的代码。而且,由于高度优化的字节编译器和支持库,对于大多数应用程序,Python代码的运行速度足够快。 Python软件是友好的,容易学习 Python新闻组被称为最友好的人之一。狂热的开发人员和用户社区维护一个 wiki,主办国际和地方 会议,运行开发冲刺,并对在线代码存储库做出贡献。 Python还附带了完整的文档,它们都集成到语言和单独的网页中。在线教程的目标是 经验丰富的程序员和 新手。所有这些都旨在使您快速生产。一流书籍的可用性完成了学习包。 Python核心编程软件是开放的 Python核心编程软件实现是一个开源许可证,使其免费使用和分发,即使是商业用途。在Python软件的许可通过施用的Python软件基金会。 命令行参数 -d 在解析时显示调试信息。 -O 生成优化代码 ( .pyo 文件 )。 -S 启动时不引入查找Python路径的位置。 -V 输出Python版本号。 -X 从1.6版本之后基于内建的异常(仅",
+      "date_published": "2022-03-12T17:27:08+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python",
+      "summary": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python\n3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python\n3.14中的一些主要新功能和变化包括:新功能PEP\n779:无GIL(自由线程)Python获得官方支持PEP\n649:注解的求值现在被延迟,改善了使用注解时的语义PEP\n750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP\n734:标准库中支持多个解释器PEP\n784:新模块\ncompression.zstd,提供对Zstandard压缩算法的支持PEP\n758:except\n和\nexcept*\n表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json\n和\ncalendar\n的命令行界面支持彩色输出PEP\n768:为CPython提供零开销的外部调试器接口uuid\n模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP\n765:禁止在\nfinally\n块中使用\nreturn\n/\nbreak\n/\ncontinue\n退出PEP\n741:改进的C\nAPI用于配置Python一种新型解释器,对于某些较新的编译器,该解释器提供显著更好的性能。目前为可选功能,需从源代码构建改进的错误信息内置HMAC实现,使用来自HACL*项目的经过形式化验证的代码新的命令行界面,可使用异步任务检查正在运行的Python进程pdb\n模块现在支持远程附加到正在运行的Python进程有关Python\n3.14的更多更改详情,请参阅《What's\nnew\nin\nPython\n3.14》。构建变更PEP\n761:P",
+      "date_published": "2025-10-14T18:48:35+08:00",
+      "site_name": "w3cschool"
+    },
+    {
+      "index": 14,
+      "url": "https://download.csdn.net/download/weixin_38517997/13752459",
+      "title": "Python官方的中文文档资源-CSDN文库",
+      "snippet": "97 浏览量 2020-12-22 08:46:51 上传 评论 收藏 本文档是Python3.8.1的官方中文文档,包括Python 3.8 的新变化,入门教程,标准库参考,",
+      "summary": "97 浏览量 2020-12-22 08:46:51 上传 评论 收藏 本文档是Python3.8.1的官方中文文档,包括Python 3.8 的新变化,入门教程,标准库参考,语言参考,Python/C API 接口等内容。 Python 3.10.4 官方文档(中文版)高清完整PDF 浏览:78 Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方文档,Python 3.10.4 中文 官方... Python3.10官方开发文档(中文版) 浏览:196 5星·资源好评率100% Python3.10官方开发文档(中文版)压缩包解压后,双击打开index.html文件,就能进入文档首页,然后就可以随意访问开发文档,不用再怕python官方网站访问不了了 Python由荷兰数学和计算机科学研究学会的吉多·范罗... python 3.10.0 官方参考文档 API 完整pdf中文版 浏览:29 5星·资源好评率100% python 3.10.0 官方参考文档 API 完整pdf中文版 python 3.10.0参考文档是一套python官方发布的参考使用文档完整版,包含python安装使用、API参考、常见问题、标准库参考、语言参考、入门教程等,需要的朋友可下载! ... python官方文档(中文版) 浏览:46 这个网站还包含许多免费第三方 Python 模块、程序和工具以及附加文档的发布页面或链接。 Python 解释器易于扩展,可以使用 C 或C++(或者其他可以通过 C 调用的语言)扩展新的功能和数据类型。Python 也可用于可...",
+      "date_published": "2020-12-22T07:09:53+08:00",
+      "site_name": "CSDN文库"
+    },
+    {
+      "index": 15,
+      "url": "https://www.jb51.net/softs/621742.html",
+      "title": "python3正式版下载 python v3.14.4 for Windows(python开发环境工具) 官方正式版(附安装教程) 下载-脚本之家",
+      "snippet": "Python是一种面向对象的解释型计算机程序设计语言,Python\n3.14版发布了。本平台提供最新Python\n3.14\n官方下载,另附安装教程,需要的朋友可下载试试!\n随着版本的不断更新和语言新功",
+      "summary": "Python是一种面向对象的解释型计算机程序设计语言,Python\n3.14版发布了。本平台提供最新Python\n3.14\n官方下载,另附安装教程,需要的朋友可下载试试!\n随着版本的不断更新和语言新功能的添加,越来越多被用于独立的、大型项目的开发。\n在候选版发布之前,功能可能会被修改或在极少数情况下被删除。因此不建议在生产环境中使用\nBeta\n版本。\nPython\n3.14\n64位\n官方正式版下载地址\n安装方法(参考3.6)\n运行测试:执行win+R,输入cmd\n如果之前你已经安装有Python2.7\n这时候,即使你在Python38-32目录下执行,同样是进入Python2.7.X\n我们进入资源管理器\n修改python.exe为python3.exe\n上面是修改后的截图,\n然后我们不退出cmd,继续执行python3\nPython\n语言的特点:\n简单————Python是一种代表简单主义思想的语言。阅读一个良好的Python程序就感觉像是在读英语一样,尽管这个英语的要求非常严格!Python的这种伪代码本质是它最大的优点之一。它使你能够专注于解决问题而不是去搞明白语言本身。\n易学————就如同你即将看到的一样,Python极其容易上手。前面已经提到了,Python有极其简单的语法。\n免费、开源————Python是FLOSS(自由/开放源码软件)之一。简单地说,你可以自\n由地发布这个软件的拷贝、阅读它的源代码、对它做改动、把它的一部分用于新的自由软件中。FLOSS是基于一个团体分享知识的概念。这是为什么\nPython如此优秀的原因之一——它是由一群希望看到一个更加优秀的Python的人创造并经常改进着的。\n高层语言————当你用Python语言编写程序的时候,你无需考虑诸如如何管理你的程序使用的内存一类的底层细节。\n可移植性————由于它的开源本质,Python已经被移",
+      "date_published": "2026-04-11T00:00:00+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 16,
+      "url": "http://www.ddooo.com/softdown/152651.htm",
+      "title": "Python官方版下载-python最新版本下载 v3.13.1 - 多多软件站",
+      "snippet": "软件大小:27.08M 软件语言:简体中文 软件类型:国产软件 软件授权:共享软件 2024/12/30 软件类别:编程其它 应用平台: Windows10,Windows8,Windows7 Pyt",
+      "summary": "软件大小:27.08M 软件语言:简体中文 软件类型:国产软件 软件授权:共享软件 2024/12/30 软件类别:编程其它 应用平台: Windows10,Windows8,Windows7 Python官方版 是当前最流行的编程语言之一,可应用于Web开发、数据分析、人工智能、科学计算、桌面应用、游戏开发等等多个领域。",
+      "date_published": "2024-12-30T21:44:00+08:00",
+      "site_name": "多多软件站"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.kafan.cn/news/2609.html",
+      "title": "Python 3.8.4 正式发布 - 卡饭网",
+      "snippet": "Python 3.8.4 正式发布 来源:OSCHINA 作者:xplanet 时间:2020-07-14 10:20:49",
+      "summary": null,
+      "date": "2020-07-14",
+      "site": "kafan.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://3g.ali213.net/patch/251933.html",
+      "title": "《Python》v3.12.4正式版",
+      "snippet": "补丁类型: 常用软件 更新时间: 所属游戏: 网络软件 补丁介绍 Python 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。 安装步骤 1、下载Python压缩包并解压; 2、双击下载的文件,启动安装程序并遵循屏幕指示完成安装。 软件特色 1、开源免费 Python是免费的开源软件,用户可以自由使用和修改源代码,适应个性化需求。 2、标准库 拥有庞大的标准库,可以帮助处理各种任务,如网页爬取、数据分析等。 3、代码规范 通过强制缩进来规范代码格式,提高代码可读性,易于编写和维护。 相关问题 Python可以用于哪些类型的开发? 答: Python适用于Web开发、数据分析、人工智能等多种领域。 我要报错 版本说明",
+      "summary": null,
+      "date": "2024-08-05",
+      "site": "ali213.net"
+    },
+    {
+      "index": 3,
+      "url": "https://patch.ali213.net/showpatch/251933.html",
+      "title": "Python下载-Pythonv3.12.4正式版下载_游侠网",
+      "snippet": "Python 3.12.4官方正式版是一种功能强大的编程语言,以其简洁明了的语法和强大的标准库受到广泛欢迎。开源特性使得Python支持多种操作系统,并且提供丰富的库和框架,适合各种编程需求。 安装步骤 1、下载Python压缩包并解压; 2、双击下载的文件,启动安装程序并遵循屏幕指示完成安装。 软件特色 1、开源免费 Python是免费的开源软件,用户可以自由使用和修改源代码,适应个性化需求。 2、标准库 拥有庞大的标准库,可以帮助处理各种任务,如网页爬取、数据分析等。 3、代码规范 通过强制缩进来规范代码格式,提高代码可读性,易于编写和维护。 相关问题 Python可以用于哪些类型的开发? 答: Python适用于Web开发、数据分析、人工智能等多种领域。",
+      "summary": null,
+      "date": "2024-08-05",
+      "site": "ali213.net"
+    },
+    {
+      "index": 4,
+      "url": "https://www.python.org/downloads/release/python-3100/",
+      "title": "Python Release Python 3.10.0 Python.org",
+      "snippet": "This is the stable release of Python 3.10.0 Python 3.10.0 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of",
+      "summary": null,
+      "date": "2021-10-04",
+      "site": "python.org"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/blog_programb/article/details/159615811",
+      "title": "Python 官方下载页面(如 python.org/downloads/)的典型选项列表_python3.13下载-CSDN博客",
+      "snippet": "Python 官方下载页面(如 python.org/downloads/)的典型选项列表,但其中存在明显错误:Python 3.14.3 和发布日期“Feb. 3, 2026”是虚构的,目前(截至2024年)Python 最新稳定版为 3.12.x,且官方从未发布过 3.14.x 版本,更不存在 2026 年发布的版本。Python 的版本号遵循 3.x 主版本演进(如 3.11 → 3.12 → 3.13),而 3.13 是当前已发布(2024年10月)的最新正式版;3.14 尚未进入开发流程(CPython 开发日程中暂无此计划),因此该信息极可能是伪造、测试页面、钓鱼链接或严重过时/错误的镜像源。 ✅ 正确做法: 访问唯一可信官网:https://www.python.org/downloads/当前推荐下载(2024年10月): Windows installer (64-bit) → 适用于绝大多数现代 Windows PC(x86-64)Windows embeddable package (64-bit) → 适合开发者集成到应用中,无需系统安装,解压即用(无注册表修改、无 PATH 自动添加) ⚠️ 警告: 避免从非官方渠道下载安装包,以防恶意软件。“ARM64” 仅适用于 Windows on ARM 设备(如 Surface Pro X、Copilot+ PC",
+      "summary": null,
+      "date": "2026-03-31",
+      "site": "csdn.net"
+    },
+    {
+      "index": 8,
+      "url": "https://discuss.python.org/t/python-3-13-0-final-has-been-released/66972",
+      "title": "Python 3.13.0 (final) has been released - Core Development - Discussions on Python.org",
+      "snippet": "After all the shenanigans two weeks ago – everyone discovering nasty little problems in release candidate 2 – the last week was suspiciously quiet, and therefore I can finally say: Python 3.13.0 is now available Python.org Python Release Python 3.13.0 The official home of the Python Programming Language This is the stable release of Python 3.13.0 Python 3.13.0 is the newest major release of the Python programming language, and it contains many new features and optimizations compared to Python 3.12. (Compared to the last release candidate, 3.13.0rc3, 3.13.0 contains two small bug fixes and some",
+      "summary": null,
+      "date": "2024-10-07",
+      "site": "python.org"
+    },
+    {
+      "index": 10,
+      "url": "https://docs.python.org/zh-cn/3/",
+      "title": "Python 3.13.2 文档",
+      "snippet": "欢迎!这里是 Python 3.13.2 的官方文档。 文档章节: 开始 Python 的语法和特性之旅 库参考 标准库与内置对象 语言参考 语法与语言元素 Python 安装与使用 各种操作系统的介绍都有 Python 指南 深入学习特定主题 第三方模块与 PyPI.org 发布 Python 模块 发布模块供大家使用 扩展与嵌入 面向 C/C++ 的程序员 Python 的 C API C API 参考 常见问题 经常被问到的问题(答案也有!) 弃用 弃用的功能 索引、术语与搜索: 项目信息:",
+      "summary": null,
+      "date": "2025-04-06",
+      "site": "python.org"
+    },
+    {
+      "index": 11,
+      "url": "https://m.kxdw.com/soft/53443.html",
+      "title": "Python官方版下载 v3.13.1 最新版",
+      "snippet": "版本: v3.13.1 软件大小: 25.8MB 更新日期: 2025-01-23 应用类别: 编程开发 适用环境: 语言: 简体中文 安全检测: 无插件 360通过 腾讯通过 金山通过 瑞星通过 Python最新版本 是一款独具一格的计算机程序设计语言,该开发语言的语法简洁而清晰,具有丰富和强大的类库,它最大的亮点可以轻松的把用其他语言制作的各种模块进行联合使用,Python允许你写出非常严谨而且可读的程序,可以让开发人员快速编写代码,几乎可以在所有的操作系统中运行使用。 Python官方版也可以是所开发人员必备工具,软件极其容易上手,同时支持最新的XML技术。三维图像处理,PyGame模块可用于编写游戏软件,支持PIL、Tkinter等图形库支持,能方便进行图形处理。 软件特色 【简单】 Python是一种代表简单主义思想的语言。阅读一个良好的Python程序就感觉像是在读英语一样,尽管这个英语的要求非常严格!Python的这种伪代码本质是它最大的优点之一。它使你能够专注于解决问题而不是去搞明白语言本身。 【易学】 就如同你即将看到的一样,Python极其容易上手。前面已经提到了,Python有极其简单的语法。 【免费、开源】 Python是FLOSS(自由/开放源码软件)之一。简单地说,你可以自 由地发布这个软件的拷贝、阅读它的源代码、对它做改动、把它的一部分用于新的自由软件",
+      "summary": null,
+      "date": "2024-01-05",
+      "site": "kxdw.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 6,
+      "url": "http://patch.ali213.net/showpatch/251933.html",
+      "title": "Python下载-Pythonv3.12.4正式版下载_游侠网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://docs.python.org/",
+      "title": "3",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.softmall.net/apps/2677/comment?type=",
+      "title": "软猫下载 - Python下载 - Python 3.12.0 官方最新版下载 - 软件下载中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.xitongzhijia.net/soft/242287.html",
+      "title": "Python最新版3.11下载_Python 32/64位官方下载 - 系统之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://download.csdn.net/download/weixin_38517997/13752459",
+      "title": "Python官方的中文文档资源-CSDN文库",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.jb51.net/softs/621742.html",
+      "title": "python3正式版下载 python v3.14.4 for Windows(python开发环境工具) 官方正式版(附安装教程) 下载-脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "http://www.ddooo.com/softdown/152651.htm",
+      "title": "Python官方版下载-python最新版本下载 v3.13.1 - 多多软件站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "60225b2c330447d13d55a9e917d05d5b93e8d4357d9b71cd8cf41be35b6b910a",
+    "candidates": "64c30d0f7f177a82c172e211a48770aa367c2e1ede8e1be47b042e6c0a2d26fe",
+    "file": "43368b37776520e4a5a548e12096ee28fdb481dbec200b0aec4a5f809f0ac653"
+  }
+}

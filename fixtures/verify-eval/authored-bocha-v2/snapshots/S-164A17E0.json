@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-164A17E0",
+  "query_id": "b5-holdout/Q-02",
+  "provider": "bocha",
+  "query": "James Webb Space Telescope launch date second Lagrange point L2 distance from Earth",
+  "clean_query": "James Webb Space Telescope launch date second Lagrange point L2 distance from Ea",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:53Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.discovery.com/space/the-jwst-launches-",
+      "title": "The James Webb Space Telescope Launches!  Discovery",
+      "snippet": "Finally! It was initially proposed way back in 1998 and named the James Webb Space Telescope in 2002",
+      "summary": "Finally! It was initially proposed way back in 1998 and named the James Webb Space Telescope in 2002. After a decade of delays and over 10 billion dollars past its original budget, NASA’s next great observatory finally launched from the European Space Agency’s Guiana Space Centre in South America. Now is perhaps the most nail-biting part of the mission, called infamously the “30 days of terror”. The observatory is headed for a place in space called the second Lagrange point, or L2. Named after the French polymath who originally figured it out, L2 sits just under a million miles away from the Earth, on the opposite side of the sun. It’s a gravitational balance point, where the gravity of the Earth and the Sun cancel each other out. A handy place to park an observatory, since you don’t have",
+      "date_published": "2021-12-26T04:29:56+08:00",
+      "site_name": "www.discovery.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.slashgear.com/923885/how-to-watch-the-reveal-of-james-webb-telescopes-first-images/",
+      "title": "How To Watch The Reveal Of James Webb Telescope's First Images",
+      "snippet": "How\nTo\nWatch\nThe\nReveal\nOf\nJames\nWebb\nTelescope's\nFirst\nImages\nDima\nZel/Shutterstock\nWhat\nhappens\nin",
+      "summary": "How\nTo\nWatch\nThe\nReveal\nOf\nJames\nWebb\nTelescope's\nFirst\nImages\nDima\nZel/Shutterstock\nWhat\nhappens\nin\nspace\ngenerally\ntends\nto\nstay\nin\nspace\n—\nthat\nis,\nuntil\nresearchers\nare\nable\nto\ncapture\nevidence\nof\ndistant\nanomalies\nlike\nblack\nholes\ncolliding\nin\ndeep\nspace\nor\nstars\nforming\nin\nnebulae.\nSuch\nresearch\nrequires\npowerful\ninstruments\nlike\nthe\nJames\nWebb\ntelescope,\nwhich\nnow\norbits\nthe\nsecond\nLagrange\npoint\n(L2)\nlocated\naround\n1\nmillion\nmiles\naway\nfrom\nplanet\nEarth.\nThe\ntelescope,\nwhich\ncost\nmore\nthan\n$10\nbillion\nto\nconstruct\nover\nthe\ncourse\nof\n20\nyears,\nwas\nlaunched\ninto\nspace\nback\non\nDecember\n25,\n2021,\nfinally\nreaching\nits\ndeployment\npoint\non\nJanuary\n24,\n2022.\nThe\nspace\ntelescope\nthen\nunfolded\ninto\na\nseries\nof\n18\nmirror\nsegments\nthat\ncreate\nimagery\nfrom\ninfrared\nsignals\noriginating\nin\ndeep",
+      "date_published": "2022-07-12T04:43:13+08:00",
+      "site_name": "Gizmodo"
+    },
+    {
+      "index": 3,
+      "url": "https://science.nasa.gov/mission/webb/",
+      "title": "James Webb Space Telescope",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It s",
+      "summary": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe.\nWebb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second Lagrange point or L2. \nMission Type\nAstrophysics\nPartners\nNASA/ESA/CSA\nLaunch\nDec 25, 2021\nArrival at L2\nJan 24, 2022\nKey Facts \n Fact Sheet \nFolding Design\n1.5 Million km\nWebb orbits the Sun 1.5 mil",
+      "date_published": "2025-02-18T08:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 4,
+      "url": "https://www.space.com/james-webb-space-telescope-trajectory-burn",
+      "title": "James Webb Space Telescope notches crucial maneuver to set its path  Space",
+      "snippet": "When you purchase through links on our site, we may earn an affiliate commission. Here’s how it work",
+      "summary": "When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works . An image of the James Webb Space Telescope folded before joining its rocket in late 2021. (Image credit: NASA/Chris Gunn) The James Webb Space Telescope is truly on its way. The massive observatory launched today (Dec. 25) from Europe's Spaceport in Kourou, French Guiana, at 7:20 a.m. EST (1220 GMT). Just 12.5 hours later, the spacecraft began a vital maneuver on its month-long journey to its future outpost as the observatory executed a 65-minute-long thruster burn that concluded at 8:55 p.m. EST (0155 GMT), according to a statement from NASA . The space telescope is destined to orbit a point in space known as Earth-sun Lagrange point 2 or L2, which is located nearly 1 million miles (1.5",
+      "date_published": "2021-12-28T02:14:25+08:00",
+      "site_name": "www.space.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.nature.com/articles/d41586-022-00193-5",
+      "title": "Daily briefing: Webb telescope reaches final destination",
+      "snippet": "Hello Nature readers, would you like to get this Briefing in your inbox free every day? Sign up here",
+      "summary": "Hello Nature readers, would you like to get this Briefing in your inbox free every day? Sign up here. This image of the Webb telescope was captured by cameras on board the rocket that launched it into space, just after the two separated. Credit: Arianespace, ESA, NASA, CSA, CNES ( CC BY 2.0 ) Webb space telescope reaches its new home The James Webb Space Telescope reached its destination on Monday: settling into orbit around a point called L2, or the second Lagrange point, about four times farther away from Earth than the Moon is. L2 is special for a few reasons. It’s gravitationally stable and located on the opposite side of Earth from the Sun, so the telescope will have an unobstructed view of deep space, shaded from the light of the Sun, Earth and Moon by its massive sunshield. L2 is al",
+      "date_published": "2022-01-25T08:51:14+08:00",
+      "site_name": "Nature"
+    },
+    {
+      "index": 6,
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Webb",
+      "title": "ESA - Webb",
+      "snippet": "Seeing farther The mission The James Webb Space Telescope (Webb) is the next great space science obs",
+      "summary": "Seeing farther The mission The James Webb Space Telescope (Webb) is the next great space science observatory following Hubble, designed to answer outstanding questions about the Universe and to make breakthrough discoveries in all fields of astronomy. Webb will see farther into our origins: from the formation of stars and planets, to the birth of the first galaxies in the early Universe. Webb is an international partnership between NASA, ESA and CSA. The telescope launched on an Ariane 5 from Europe's Spaceport in French Guiana. The launch Launch date: Launch location: Europe's Spaceport in French Guiana Launch vehicle: Ariane 5 Orbit: Lagrange point 2, 1.5 million km from Earth 6.5 m mirror 18 mirror segments 4 instruments 5 sunshield layers Latest All Stories Videos Images Story Science",
+      "date_published": "2021-12-25T23:19:59+08:00",
+      "site_name": "www.esa.int"
+    },
+    {
+      "index": 7,
+      "url": "https://jwst.nasa.gov/",
+      "title": "James Webb Space Telescope - NASA Science",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It s",
+      "summary": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe. Webb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second Lagrange point or L2.  So big it has to fold origami-style to fit in the rocket and will unfold like a “Transformer” in space. Webb orbits the Sun 1.5 million kilometers from the Earth. (Hubble orbit",
+      "date_published": "2025-03-16T20:38:42+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jwst.nasa.gov/",
+      "title": "James Webb Space Telescope - NASA Science",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It s",
+      "summary": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe. Webb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second Lagrange point or L2.  So big it has to fold origami-style to fit in the rocket and will unfold like a “Transformer” in space. Webb orbits the Sun 1.5 million kilometers from the Earth. (Hubble orbit",
+      "date_published": "2025-02-25T23:55:30+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 9,
+      "url": "https://www.space.com/james-webb-space-telescope-revolutionizing-astronomy",
+      "title": "8 ways the James Webb Space Telescope is already revolutionizing astronomy  Space",
+      "snippet": "When you purchase through links on our site, we may earn an affiliate commission. Here’s how it work",
+      "summary": "When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works . An artist's depiction of the James Webb Space Telescope at work. (Image credit: ESA/ATG medialab) It's been almost a year since the most ambitious — and costly — space telescope ever built was launched toward the L2 Lagrange point on the far side of the Earth from the sun. Following a nerve-shredding essfully unfold while navigating 344 potential points of failure , the $10 billion James Webb Space Telescope (Webb or JWST) has been churning out fantastic astronomical data since the summer. Even less than six months into observations, this data is transformative, and scientists have already used it to make several important and record-breaking discoveries. JWST was heralded as a revolutio",
+      "date_published": "2022-12-21T04:59:33+08:00",
+      "site_name": "www.space.com"
+    },
+    {
+      "index": 10,
+      "url": "https://link.springer.com/article/10.1007/s12045-022-1431-1",
+      "title": "James Webb Space Telescope  Resonance",
+      "snippet": "The James Webb Space Telescope, or JWST, or simply Webb, is a large, space-based observatory, design",
+      "summary": "The James Webb Space Telescope, or JWST, or simply Webb, is a large, space-based observatory, designed primarily to conduct infrared astronomy. The telescope is named after James Edwin Webb (1906–1992), who was the second administrator of NASA during 1961–1968. It is an advanced next-generation telescope that will complement and extend the discoveries of the Hubble Space Telescope. The JWST has been developed by the National Aeronautics and Space Administration (NASA) of the United States of America in collaboration with the European Space Agency (ESA) and the Canadian Space Agency (CSA). It took over 24 years to place the Webb on the launch pad. The Webb was launched on 25 December 2021 at 7:20 AM (12:20 UTC) onboard ESA’s Ariane 5 rocket from Kourou, French Guiana. https://webb.nasa.gov/",
+      "date_published": "2022-08-23T05:15:52+08:00",
+      "site_name": "ScienceDirect"
+    },
+    {
+      "index": 11,
+      "url": "https://blogs.nasa.gov/webb/2021/12/27/more-than-you-wanted-to-know-about-webbs-mid-course-corrections/",
+      "title": "More Than You Wanted to Know About Webb’s Mid-Course Corrections! – James Webb Space Telescope",
+      "snippet": "On Dec. 25, the Webb team successfully executed the first of three planned orbit corrections to get ",
+      "summary": "On Dec. 25, the Webb team successfully executed the first of three planned orbit corrections to get Webb into its halo orbit around the second Lagrange point, L2. To hear more about these important maneuvers, here is Randy Kimble, the Webb Integration, Test, and Commissioning Project Scientist, at NASA Goddard: In sending the Webb Observatory into its orbit around the Sun-Earth L2 point, the vast majority of the energy required was provided by the Ariane 5 rocket. After release of the observatory from the rocket, several small tweaks to the trajectory are planned, to ease the observatory into its operating orbit about one month after launch. Webb’s orbit is around L2—a point of gravitational balance on the other side of Earth from the Sun—but it does not reside exactly at the L2 point. Rig",
+      "date_published": "2021-12-27T00:00:00+08:00",
+      "site_name": "NASA Blogs"
+    },
+    {
+      "index": 12,
+      "url": "https://blogs.nasa.gov/webb/2021/12/29/nasa-says-webbs-excess-fuel-likely-to-extend-its-lifetime-expectations/",
+      "title": "NASA Says Webb’s Excess Fuel Likely to Extend its Lifetime Expectations – James Webb Space Telescope",
+      "snippet": "After a successful launch of NASA’s James Webb Space Telescope Dec. 25, and completion of two mid-co",
+      "summary": "After a successful launch of NASA’s James Webb Space Telescope Dec. 25, and completion of two mid-course correction maneuvers , the Webb team has analyzed its initial trajectory and determined the observatory should have enough propellant to allow support of science operations in orbit for significantly more than a 10-year science lifetime.  (The minimum baseline for the mission is five years.) The analysis shows that less propellant than originally planned for is needed to correct Webb’s  trajectory toward its final orbit around the second Lagrange point known as L2 , a point of gravitational balance on the far side of Earth away from the Sun. Consequently, Webb will have much more than the baseline estimate of propellant – though many factors could ultimately affect Webb’s duration of op",
+      "date_published": "2021-12-29T23:16:27+08:00",
+      "site_name": "NASA Blogs"
+    },
+    {
+      "index": 13,
+      "url": "https://www.shkp.org.cn/content.html?type=wx&id=364251&tag=192471",
+      "title": "为什么是L2点? - 上海科普网",
+      "snippet": "点击上方蓝字关注 北京时间1月25日凌晨,在经过近5分钟的点火变轨后,有着“人类史上最强大之空间望远镜”美誉的詹姆斯·韦布空间望远镜被成功部署在距离地球月150万公里的第二拉格朗日点(L2)附近,即将",
+      "summary": "点击上方蓝字关注 北京时间1月25日凌晨,在经过近5分钟的点火变轨后,有着“人类史上最强大之空间望远镜”美誉的詹姆斯·韦布空间望远镜被成功部署在距离地球月150万公里的第二拉格朗日点(L2)附近,即将开启属于它的新时代。 詹姆斯·韦布望远镜进入L2晕轨道示意图(来源:NASA) 为什么詹姆斯·韦布要冒着各种巨大风险千里迢迢奔赴L2点呢?这个位置究竟有什么神奇之处? 拉格朗日与三体问题",
+      "date_published": "2022-01-30T05:31:54+08:00",
+      "site_name": "上海科普网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.163.com/dy/article/GUN73K3V0511BLFD.html",
+      "title": "视频展示詹姆斯-韦伯太空望远镜在轨道上的L2位置太阳地球视场_网易订阅",
+      "snippet": "眼下,已经发射升空的詹姆斯-韦伯太空望远镜正在前往其轨道目的地。韦伯将在太空中一个被称为第二拉格朗日点(简称L2)的位置运行时执行其科学任务。L2位于离地球100万英里的地方。当韦伯在L2轨道上运行时",
+      "summary": "眼下,已经发射升空的詹姆斯-韦伯太空望远镜正在前往其轨道目的地。韦伯将在太空中一个被称为第二拉格朗日点(简称L2)的位置运行时执行其科学任务。L2位于离地球100万英里的地方。当韦伯在L2轨道上运行时,望远镜在围绕太阳运行时跟地球保持一致。L2是一个点,地球和太阳的引力影响平衡了一个跟它们一起运行的小物体的向心力。",
+      "date_published": "2022-01-27T09:34:39+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 15,
+      "url": "https://mzujuan.xkw.com/3q16128690.html",
+      "title": "The James Webb Space Telescope was launched on December 25,2021.It’s a space t-组卷网",
+      "snippet": "题型:阅读理解-单选 难度:0.65 引用次数:91 题号:16128690 分享\nThe James Webb Space Telescope was launched on December 25",
+      "summary": "题型:阅读理解-单选 难度:0.65 引用次数:91 题号:16128690 分享\nThe James Webb Space Telescope was launched on December 25, 2021. It’s a space telescope developed by NASA, the European Space Agency and the Canadian Agency. Named after James E.Webb, who created Apollo program, this telescope is a replacement for the Hubble Space Telescope, which headed to space in 1990.\nWebb is different from Hubble in some ways. It can see infrared light which makes it possible to look through clouds of gas and dust in the universe and explore the very distant galaxies.With a 6.5-meter-wide golden mirror, it can collect more than six times as much light as the Hubble mirror, so it can see tiny objects more clearly. To “see” faint galaxies in infrared light, Webb needs to be extremely cold, or it would only see its own infrared",
+      "date_published": "2022-06-12T00:58:34+08:00",
+      "site_name": "组卷网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.discovery.com/space/the-jwst-launches-",
+      "title": "The James Webb Space Telescope Launches! Discovery",
+      "snippet": "Finally! It was initially proposed way back in 1998 and named the James Webb Space Telescope in 2002. After a decade of delays and over 10 billion dollars past its original budget, NASA’s next great observatory finally launched from the European Space Agency’s Guiana Space Centre in South America. Now is perhaps the most nail-biting part of the mission, called infamously the “30 days of terror”. The observatory is headed for a place in space called the second Lagrange point, or L2. Named after the French polymath who originally figured it out, L2 sits just under a million miles away from the E",
+      "summary": null,
+      "date": "2021-12-26",
+      "site": "discovery.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.slashgear.com/923885/how-to-watch-the-reveal-of-james-webb-telescopes-first-images/",
+      "title": "How To Watch The Reveal Of James Webb Telescope's First Images",
+      "snippet": "How To Watch The Reveal Of James Webb Telescope's First Images Dima Zel/Shutterstock What happens in space generally tends to stay in space — that is, until researchers are able to capture evidence of distant anomalies like black holes colliding in deep space or stars forming in nebulae. Such research requires powerful instruments like the James Webb telescope, which now orbits the second Lagrange point (L2) located around 1 million miles away from planet Earth. The telescope, which cost more than $10 billion to construct over the course of 20 years, was launched into space back on December 25",
+      "summary": null,
+      "date": "2022-07-12",
+      "site": "slashgear.com"
+    },
+    {
+      "index": 3,
+      "url": "https://science.nasa.gov/mission/webb/",
+      "title": "James Webb Space Telescope",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe. Webb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second",
+      "summary": null,
+      "date": "2025-02-18",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 4,
+      "url": "https://www.space.com/james-webb-space-telescope-trajectory-burn",
+      "title": "James Webb Space Telescope notches crucial maneuver to set its path Space",
+      "snippet": "When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works . An image of the James Webb Space Telescope folded before joining its rocket in late 2021. (Image credit: NASA/Chris Gunn) The James Webb Space Telescope is truly on its way. The massive observatory launched today (Dec. 25) from Europe's Spaceport in Kourou, French Guiana, at 7:20 a.m. EST (1220 GMT). Just 12.5 hours later, the spacecraft began a vital maneuver on its month-long journey to its future outpost as the observatory executed a 65-minute-long thruster burn that concluded at 8:55 p.m",
+      "summary": null,
+      "date": "2021-12-28",
+      "site": "space.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.nature.com/articles/d41586-022-00193-5",
+      "title": "Daily briefing: Webb telescope reaches final destination",
+      "snippet": "Hello Nature readers, would you like to get this Briefing in your inbox free every day? Sign up here. This image of the Webb telescope was captured by cameras on board the rocket that launched it into space, just after the two separated. Credit: Arianespace, ESA, NASA, CSA, CNES ( CC BY 2.0 ) Webb space telescope reaches its new home The James Webb Space Telescope reached its destination on Monday: settling into orbit around a point called L2, or the second Lagrange point, about four times farther away from Earth than the Moon is. L2 is special for a few reasons. It’s gravitationally stable an",
+      "summary": null,
+      "date": "2022-01-25",
+      "site": "nature.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Webb",
+      "title": "ESA - Webb",
+      "snippet": "Seeing farther The mission The James Webb Space Telescope (Webb) is the next great space science observatory following Hubble, designed to answer outstanding questions about the Universe and to make breakthrough discoveries in all fields of astronomy. Webb will see farther into our origins: from the formation of stars and planets, to the birth of the first galaxies in the early Universe. Webb is an international partnership between NASA, ESA and CSA. The telescope launched on an Ariane 5 from Europe's Spaceport in French Guiana. The launch Launch date: Launch location: Europe's Spaceport in Fr",
+      "summary": null,
+      "date": "2021-12-25",
+      "site": "esa.int"
+    },
+    {
+      "index": 7,
+      "url": "https://jwst.nasa.gov/",
+      "title": "James Webb Space Telescope - NASA Science",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe. Webb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second",
+      "summary": null,
+      "date": "2025-03-16",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jwst.nasa.gov/",
+      "title": "James Webb Space Telescope - NASA Science",
+      "snippet": "Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the history of our Universe. Webb studies every phase in the history of our Universe, ranging from the first luminous glows after the Big Bang, to the formation of solar systems capable of supporting life on planets like Earth, to the evolution of our own Solar System. Webb launched on Dec. 25th 2021. It does not orbit around the Earth like the Hubble Space Telescope, it orbits the Sun 1.5 million kilometers (1 million miles) away from the Earth at what is called the second",
+      "summary": null,
+      "date": "2025-02-25",
+      "site": "nasa.gov"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.space.com/james-webb-space-telescope-revolutionizing-astronomy",
+      "title": "8 ways the James Webb Space Telescope is already revolutionizing astronomy  Space",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://link.springer.com/article/10.1007/s12045-022-1431-1",
+      "title": "James Webb Space Telescope  Resonance",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://blogs.nasa.gov/webb/2021/12/27/more-than-you-wanted-to-know-about-webbs-mid-course-corrections/",
+      "title": "More Than You Wanted to Know About Webb’s Mid-Course Corrections! – James Webb Space Telescope",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://blogs.nasa.gov/webb/2021/12/29/nasa-says-webbs-excess-fuel-likely-to-extend-its-lifetime-expectations/",
+      "title": "NASA Says Webb’s Excess Fuel Likely to Extend its Lifetime Expectations – James Webb Space Telescope",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.shkp.org.cn/content.html?type=wx&id=364251&tag=192471",
+      "title": "为什么是L2点? - 上海科普网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.163.com/dy/article/GUN73K3V0511BLFD.html",
+      "title": "视频展示詹姆斯-韦伯太空望远镜在轨道上的L2位置太阳地球视场_网易订阅",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://mzujuan.xkw.com/3q16128690.html",
+      "title": "The James Webb Space Telescope was launched on December 25,2021.It’s a space t-组卷网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "83ad7fcdea4d1a629a7019fcc05405117e20c8322c80929cf8b065d6734eb10d",
+    "candidates": "f6b53ad6910da45f91f1b3941ddac93ef3e11307b0de9895ce57dc55f8471401",
+    "file": "ef33ab4222151749d0bf2676b6a1ebadd8b983b6a056856ecfb8e8386ac8b9c4"
+  }
+}

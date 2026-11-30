@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-E52C0455",
+  "query_id": "b6-dev/Q-40",
+  "provider": "bocha",
+  "query": "MacBook Air M4 13英寸 重量1.24千克 厚度 摄像头",
+  "clean_query": "MacBook Air M4 13英寸 重量1.24千克 厚度 摄像头",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:12Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航",
+      "summary": "Apple\nMacBook\nAir\n笔记本电脑\n13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook\nAir13英寸M4\n(10+8核)\n16G\n...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "date_published": "2026-03-02T18:34:06+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 2,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4",
+      "summary": "技术规格\n播报\n编辑\nMacBook\nAir\n15\n英寸\nM4\n是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。\n[1-2]\n芯片与性能\n该机型搭载Apple\nM4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。\n[1]\n媒体处理能力\n媒体处理引擎支持H.264、HEVC、ProRes和ProRes\nRAW硬件加速,并支持AV1解码。\n[1]\n内存与存储\n标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。\n[1]\n显示屏\n配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880\nx\n1864(224\nppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。\n[1]\n连接与接口\n接口包括两个雷雳4\n端口,最高速率40Gb/s,支持充电、DisplayPort和USB\n4;一个MagSafe\n3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。\n[1]\n无线与网络\n无线连接支持Wi-Fi\n6E\n(802.11ax)\n和蓝牙5.3。\n[1]\n摄像头与音频\n配备12MP\nCenter\nStage摄像头,支持1080p高清视频拍摄和桌上视角功能。音频系统采用六扬声器设计,带振动抵消低音单元,支持空间音频和杜比全景声;并配备三麦克风阵列,支持波束成形。\n[1]\n电池与续航\n内置66.5瓦时锂聚合物电池,在播放流媒体视频时续航最长可达18小时,无线上网时最长可达15小时。标配35W双USB-C端口小型电源适配器和USB-C转MagSafe\n3连接线,支持使用70W\nUSB-C电源适配器",
+      "date_published": "2026-03-05T09:08:02+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 3,
+      "url": "https://comment.zol.com.cn/13/11257484_0_0_1.html",
+      "title": "【笔记本文章评论】MacBook Air M4 13英寸限时特惠-ZOL中关村在线",
+      "snippet": "Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片(10核CPU+10核GPU),配备16GB统一内存和512GB高速固态硬盘,银色机身轻薄便携,性能强劲续...[查看全",
+      "summary": "Apple\n2025款MacBook\nAir\n13英寸笔记本电脑搭载全新M4芯片(10核CPU+10核GPU),配备16GB统一内存和512GB高速固态硬盘,银色机身轻薄便携,性能强劲续...[查看全文]",
+      "date_published": "2026-05-15T00:00:00+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M5.1244093.0.html",
+      "title": "Apple MacBook Air 13 M5 - Notebookcheck CN",
+      "snippet": "SpecificationsProcessorApple\nM5\n10-Core\n10c/10t,\n4\nx\n4.6\nGHz\nApple\nM5\nS-Core,\n6\nx\n3.0\nGHz\nApple\nM5\nE",
+      "summary": "SpecificationsProcessorApple\nM5\n10-Core\n10c/10t,\n4\nx\n4.6\nGHz\nApple\nM5\nS-Core,\n6\nx\n3.0\nGHz\nApple\nM5\nE-Core,\n24\nW\nPL2\n/\nShort\nBurst,\n9\nW\nPL1\n/\nSustained,\nMDE44Display13.60\ninch\n16:10,\n2560\nx\n1664\npixel\n225\nPPI,\nIPS,\nglossy:\nyes,\n60\nHzStorageApple\nSSD\nAP0512Z,\n512\nGB\n,\n440\nGB\nfreeConnections2\nUSB4\n40\nGbps,\n2\nThunderbolt\n4,\nUSB-C\nPower\nDelivery\n(PD),\n2\nDisplayPort,\n1\nDocking\nStation\nPort,\nAudio\nConnections:\n3.5\nmm\nstereo,\n1\nFingerprint\nReader,\nBrightness\nSensorNetworkingWi-Fi\n7\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n11.3\nx\n304.1\nx\n215Battery53.8\nWh\nLithium-PolymerOperating\nSystemApple\nmacOS\n26\nTahoeCameraWebcam:\n12\nMP\nCenter\nStagePrimary\nCamera:\n12\nMPixAdditional\nfeaturesSpeakers:\n4\nspeaker\naudio\nsystem,\nKeybo",
+      "date_published": "2026-03-21T00:00:00+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/shop/product/g1cu1ch/a",
+      "title": "翻新 13 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 银色 - Apple (中国大陆)",
+      "snippet": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n13.6\n英寸\n(对角线)\nLED\n背光显",
+      "summary": "芯片\n10\n核中央处理器,具有\n4\n个性能核心和\n6\n个能效核心\n支持\nH.264、HEVC、ProRes\n和\nProRes\nRAW\n硬件加速\n内存\n显示屏\n13.6\n英寸\n(对角线)\nLED\n背光显示屏\n(采用\nIPS\n技术)1;\n初始分辨率\n2560\nx\n1664\n(224\nppi)\n容量\n充电和外设扩展\n显示器支持、视频支持和摄像头\n12MP\nCenter\nStage\n摄像头,支持桌上视角功能\n同时支持初始分辨率下的内置显示屏\n(可显示\n10\n亿色彩)\n以及:\n多达两台分辨率最高达\n6K\n(60Hz)\n的外接显示器\n支持通过\nUSB‐C\n进行原生\nDisplayPort\n1.4\n输出\n支持的格式包括\nHEVC、H.264、AV1\n和\nProRes\nHDR\n支持包括杜比视界、HDR10+/HDR10\n和\nHLG\n电池和电源\n可快速充电\n(使用\n70W\nUSB-C\n电源适配器)\n音频\n使用内置扬声器播放杜比全景声音乐或视频时支持空间音频功能\n支持动态头部追踪的空间音频\n(需搭配兼容的\nAirPods、AirPods\nPro\n或\nAirPods\nMax\n机型)6\n3.5\n毫米耳机插孔,具备先进的高阻抗耳机支持功能\n无线连接\n键盘和触控板\n78\n个\n(ANSI)\n或\n79\n个\n(ISO)\n按键,包括\n12\n个全尺寸功能键和\n4\n个方向键\n(呈倒\nT\n形排列)\n力度触控板可实现精准光标控制和压力感应功能;支持用力点按、加速控制、压力感应绘图和多点触控手势\n尺寸与重量\n中国能效标识:\n依据相关规定,该能效标识为本产品最新适用标识。在法定过渡期内,你收到的产品可能加贴旧版或新版标识。受标准变化影响,该产品的新旧版能效标识在能效等级、测试值等方面可能存在差异,但产品实际性能相同。",
+      "date_published": "2026-05-31T09:59:01+08:00",
+      "site_name": "Apple (中国大陆)"
+    },
+    {
+      "index": 6,
+      "url": "https://browser.geekbench.com/v6/compute/4936016",
+      "title": "MacBook Air 13\" M4 - Geekbench",
+      "snippet": "MacBook\nAir\n13\"\nM4\nMac16,12\nGeekbench\n6.5.0\nfor\nmacOS\nAArch64\nResult\nInformation\nUser\nOctopus\n赤い\nUpl",
+      "summary": "MacBook\nAir\n13\"\nM4\nMac16,12\nGeekbench\n6.5.0\nfor\nmacOS\nAArch64\nResult\nInformation\nUser\nOctopus\n赤い\nUpload\nDate\nOctober\n03\n2025\n06:12\nAM\nViews\n19\nSystem\nInformation\nSystem\nInformation\nOperating\nSystem\nmacOS\n15.7.1\n(Build\n24G231)\nModel\nMacBook\nAir\n(13-inch,\n2025)\nModel\nIDMac16,12\nMotherboard\nMac16,12\nCPU\nInformation\nName\nApple\nM4\nTopology\n1\nProcessor,\n10\nCores\nIdentifier\nApple\nM4\nBase\nFrequency\n4.41\nGHz\nCluster\n14\nCores\nCluster\n26\nCores\nL1\nInstruction\nCache128\nKB\nx\n1\nL1\nData\nCache64.0\nKB\nx\n1\nL2\nCache4.00\nMB\nx\n1\nInstruction\nSetsneon\naes\nsha1\nsha2\nneon-fp16\nneon-dotprod\ni8mm\nsme-i8i32\nsme-f32f32\nsme2\nMemory\nInformation\nSize\n16.00\nGB\nMetal\nInformation\nDevice\nNameApple\nM4\nMetal\nPerformance\nMetal\nScore\n48699\nBackground\nBlur\n20691\n85.6\nimages/sec\nFace\nDetection\n35739\n116.7\nimages/sec\nHorizon\nDetect",
+      "date_published": "2026-02-05T04:39:25+08:00",
+      "site_name": "Geekbench Browser"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-iPad-Air-13-M4-2026.1278320.0.html",
+      "title": "Apple iPad Air 13 M4 2026 - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsGraphics\nadapterApple\nM4\n9-Core\nGPUDisplay12.90\ninch\n4:3,\n2732\nx\n2048\npixel\n265\nPPI,\nc",
+      "summary": "SpecificationsGraphics\nadapterApple\nM4\n9-Core\nGPUDisplay12.90\ninch\n4:3,\n2732\nx\n2048\npixel\n265\nPPI,\ncapacitive\ntouchscreen,\nIPS,\noleophobic\ncoating,\nglossy:\nyes,\n60\nHzStorage128\nGB\nNVMe,\n128\nGB\n,\n102\nGB\nfreeConnections1\nUSB\n3.1\nGen2,\nUSB-C\nPower\nDelivery\n(PD),\nAudio\nConnections:\naudio\nvia\nUSB-C,\n1\nFingerprint\nReader,\nBrightness\nSensor,\nSensors:\ncompass,\nacceleration,\norientation,\nbarometerNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n6.0Sizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n6.1\nx\n280.6\nx\n214.9\n(\n=\n0.24\nx\n11.05\nx\n8.46\nin)Battery39.59\nWh,\n9705\nmAh\nLithium-Polymer,\n20\nWatt\nchargingOperating\nSystemApple\niPadOS\n26CameraPrimary\nCamera:\n12\nMPix\nf/1.8,\nAF,\nwide\nangleSecondary\nCamera:\n12\nMPix\nf/2.0Additional\nfeaturesSpeak",
+      "date_published": "2026-04-20T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://product.pconline.com.cn/notebook/series/447136_detail.html",
+      "title": "苹果MacBook Air 13 2026系列笔记本参数、功能、性能、详细参数_太平洋产品报价",
+      "snippet": "对\n比\n苹果\nMacBook\nAir\n13(Apple\nM5(10+8核)/16GB/512GB)\n轻薄本\nmacOS\n高色域屏幕,高分辨率屏幕,雷电接口\nApple\nM5(10+8核)\n10核中央处",
+      "summary": "对\n比\n苹果\nMacBook\nAir\n13(Apple\nM5(10+8核)/16GB/512GB)\n轻薄本\nmacOS\n高色域屏幕,高分辨率屏幕,雷电接口\nApple\nM5(10+8核)\n10核中央处理器(具有4个超级核心和6个能效核心),8核图形处理器,16核神经网络引擎\n16GB\n固态硬盘\n512GB\nSSD\n13.6英寸\n60Hz\n2560×1664\n16:10\nLCD屏\n53.8Wh\n100V-240V\n自适应交流电源供应器\n1200万像素Center\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n支持指纹识别\n内置扬声器,四扬声器系统\n802.11\na/b/g/n/ac/ax/be无线网卡(WiFi7),Apple\nN1无线网络芯片\n蓝牙6.0\n2×Thunderbolt\n4(雷电4)\n耳机/麦克风插孔,MagSafe\n3充电端口\n304.1×215×11.3mm\n1.23kg\n¥8499\n参数\n|\n图片\n|\n点评\n0位经销商报价\n对\n比\n苹果\nMacBook\nAir\n13(Apple\nM5(10+10核)/16GB/1TB)\n轻薄本\nmacOS\n高色域屏幕,高分辨率屏幕,雷电接口\nApple\nM5(10+10核)\n10核中央处理器(具有4个超级核心和6个能效核心),10核图形处理器,16核神经网络引擎\n16GB\n固态硬盘\n1TB\nSSD\n13.6英寸\n60Hz\n2560×1664\n16:10\nLCD屏\n53.8Wh\n100V-240V\n自适应交流电源供应器\n1200万像素Center\nStage摄像头,支持桌上视角功能,1080p高清视频拍摄\n支持指纹识别\n内置扬声器,四扬声器系统\n802.11\na/b/g/n/ac/ax/be无线网卡(WiFi7),Apple\nN1无线网络芯片\n蓝牙6.0\n2×Thunderbolt\n4(雷电4)\n耳机/麦克风",
+      "date_published": "2026-06-15T10:33:51+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 9,
+      "url": "https://nb.zol.com.cn/1274/12741016.html",
+      "title": "MacBook Air 13英寸M5版直降1542元_苹果 MacBook Air_笔记本导购-中关村在线",
+      "snippet": "苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+8核GPU),性能强劲又高效省电,配备16GB统一内存和512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与日常办公;超",
+      "summary": "苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+8核GPU),性能强劲又高效省电,配备16GB统一内存和512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与日常办公;超轻薄全金属机身、视网膜级Liquid\nRetina显示屏、长效续航及先进散热设计,兼顾便携性与专业表现。目前京东活动售价9999元,叠加立减49.99元及1492.35元专属优惠,下单1件实付仅需8456.66元,性价比出众,速抢入手!好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n本文属于原创文章,如若转载,请注明来源:MacBook\nAir\n13英寸M5版直降1542元https://nb.zol.com.cn/1274/12741016.html\nhttps://nb.zol.com.cn/1274/12741016.html\nnb.zol.com.cn\ntrue\n中关村在线\nhttps://nb.zol.com.cn/1274/12741016.html\nreport\n704\n苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+8核GPU),性能强劲又高效省电,配备16GB统一内存和512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与日常办公;超轻薄全金属机身、视网膜级Liquid\nRetina显示屏、长效续航及先进散热设计,兼顾便携性与专业...",
+      "date_published": "2026-11-16T13:21:06+08:00",
+      "site_name": "中关村在线笔记本电脑频道"
+    },
+    {
+      "index": 10,
+      "url": "https://bk.taobao.com/k/qitazhinengpeijian_14251/ccc0f7be2c2b96538f9da25922dcc4af.html",
+      "title": "Incase Edge 14英寸MacBook Pro保护壳值得买吗?参数与适配性解析-其他智能配件-淘宝百科网",
+      "snippet": "```html\n本文针对Incase\nEdge\n14英寸MacBook\nPro硬质保护壳,解析其233克重量、硬塑料材质及扣装式设计的实际意义。重点说明该产品在防刮擦、接口兼容性及散热方面的真实表现边",
+      "summary": "```html\n本文针对Incase\nEdge\n14英寸MacBook\nPro硬质保护壳,解析其233克重量、硬塑料材质及扣装式设计的实际意义。重点说明该产品在防刮擦、接口兼容性及散热方面的真实表现边界,帮助用户判断这款保护壳是否匹配日常通勤或高频移动办公需求。\nIncase\nEdge\n14英寸MacBook\nPro保护壳是一款以轻量化防刮为核心定位的硬质壳体,适合需要保留原机手感又担心日常磨损的用户,但不适合追求抗冲击防护的场景。\n这款保护壳能提供什么级别的防护?\nIncase\nEdge的物理结构决定了它的防护上限是表面防刮擦,而非跌落缓冲。产品采用硬塑料加合成材料的扣装式设计,完整包裹顶盖与底盖,能有效隔离桌面摩擦、背包内钥匙等硬物造成的划痕。但硬质塑料本身缺乏弹性形变能力,遇到撞击时无法吸收能量,冲击力仍会直接传导至机身。如果你的主要风险来自通勤包内的杂物摩擦,它是合适的;若经常面临跌落风险,则需另寻带缓冲结构的防护方案。\n233克重量对日常携带意味着什么?\n233克的自重相当于给14英寸MacBook\nPro增加约半杯水的负担,在硬质保护壳品类中属于较轻水平。配合2.2厘米的整体厚度增量,安装后整机仍可轻松放入多数标准笔记本隔层。这个重量对于每天背负通勤的用户几乎无感,但对于频繁单手托持开合的使用习惯,底盖增加的刚性质量可能让手腕疲劳感略微提前。真正要关注的不是绝对重量,而是你现有使用场景中是否已接近便携性容忍阈值。\n透明与黑色该如何选择?\n两种配色的功能性能完全一致,差异仅在于视觉呈现与维护成本。透明款的优势是完整展示MacBook原机颜色与Logo,适合注重原厂美学的用户;代价是使用一段时间后,壳体表面的细微划痕和灰尘会更明显,尤其在强光下。黑色款则能掩盖日常使用痕迹,视觉上更统一低调,但失去了展示原机的意义。选择前不妨自问:你更在意“始终如新”的外观一致性,还",
+      "date_published": "2026-10-08T18:06:47+08:00",
+      "site_name": "淘宝"
+    },
+    {
+      "index": 11,
+      "url": "https://nb.zol.com.cn/1267/12673994.html",
+      "title": "MacBook Air 2025款限时特惠_苹果 MacBook Air_笔记本导购-中关村在线",
+      "snippet": "苹果MacBook\nAir\n2025款13英寸轻薄本星光色,搭载全新M4芯片,拥有10核CPU+10核GPU的强悍性能与高效能核芯显卡,配备16GB统一内存和512GB高速SSD存储,2560分辨率的",
+      "summary": "苹果MacBook\nAir\n2025款13英寸轻薄本星光色,搭载全新M4芯片,拥有10核CPU+10核GPU的强悍性能与高效能核芯显卡,配备16GB统一内存和512GB高速SSD存储,2560分辨率的Liquid视网膜显示屏带来细腻清晰的视觉体验,整机轻盈便携,续航持久,是办公学习创作的理想之选。目前京东正开展限时优惠活动,叠加1件8.5折及满5000减1000元优惠券后,到手价仅需6586.65元,较原价8749元直降2162.35元,降幅达24.7%,也比降价前7436.65元再省850元,更低于上次爆料价7011.65元,性价比空前突出,喜欢的朋友抓紧入手别错过。好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n本文属于原创文章,如若转载,请注明来源:MacBook\nAir\n2025款限时特惠https://nb.zol.com.cn/1267/12673994.html\nhttps://nb.zol.com.cn/1267/12673994.html\nnb.zol.com.cn\ntrue\n中关村在线\nhttps://nb.zol.com.cn/1267/12673994.html\nreport\n820\n苹果MacBook\nAir\n2025款13英寸轻薄本星光色,搭载全新M4芯片,拥有10核CPU+10核GPU的强悍性能与高效能核芯显卡,配备16GB统一内存和512GB高速SSD存储,2560分辨率的Liquid视网膜显示屏带来细腻清晰的视觉体验,整机轻盈便携,续航持久,是办公学习创作的理想之选。目前京...",
+      "date_published": "2026-11-02T07:37:29+08:00",
+      "site_name": "中关村在线笔记本电脑频道"
+    },
+    {
+      "index": 12,
+      "url": "https://diy.zol.com.cn/1272/12725925.html",
+      "title": "MacBook Air M5版6878元_苹果 MacBook Air_游戏硬件显卡-中关村在线",
+      "snippet": "苹果13英寸MacBook\nAir搭载全新M5芯片,配备10核中央处理器和8核图形处理器,性能强劲能效出众,16GB统一内存搭配512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与编程开发等高负载场",
+      "summary": "苹果13英寸MacBook\nAir搭载全新M5芯片,配备10核中央处理器和8核图形处理器,性能强劲能效出众,16GB统一内存搭配512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与编程开发等高负载场景;超轻薄金属机身、绚丽视网膜显示屏、全天候续航及先进散热设计,兼顾便携性与专业表现。目前天猫精选活动售价9999元,叠加88VIP会员优惠、国家以旧换新补贴、教育专属补贴、淘金币抵扣及店铺关注领取的10元优惠券后,最终到手价仅6878.98元,性价比空前,学生教师及换新用户不容错过。本文属于原创文章,如若转载,请注明来源:MacBook\nAir\nM5版6878元https://diy.zol.com.cn/1272/12725925.html\nhttps://diy.zol.com.cn/1272/12725925.html\ndiy.zol.com.cn\ntrue\n中关村在线\nhttps://diy.zol.com.cn/1272/12725925.html\nreport\n567\n苹果13英寸MacBook\nAir搭载全新M5芯片,配备10核中央处理器和8核图形处理器,性能强劲能效出众,16GB统一内存搭配512GB高速固态硬盘,轻松应对多任务处理、创意剪辑与编程开发等高负载场景;超轻薄金属机身、绚丽视网膜显示屏、全天候续航及先进散热设计,兼顾便携性与专...",
+      "date_published": "2026-11-13T18:41:59+08:00",
+      "site_name": "中关村在线"
+    },
+    {
+      "index": 13,
+      "url": "https://jd.zol.com.cn/1274/12742339.html",
+      "title": "MacBook Air 13英寸M5版教育特惠_苹果 MacBook Air_家电导购-中关村在线",
+      "snippet": "苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+10核GPU),性能强劲能效出众,配备16GB统一内存与512GB高速固态硬盘,银色机身轻薄便携,续航持久,适合学习、办公",
+      "summary": "苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+10核GPU),性能强劲能效出众,配备16GB统一内存与512GB高速固态硬盘,银色机身轻薄便携,续航持久,适合学习、办公与创意工作;现京东教育优惠认证专享价9924元,叠加满5000减500元优惠券及国家补贴15%减1413.6元,下单1件实付仅8010.4元,较原价直降1913.6元,性价比超高,学生教师认证后速抢!好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。\n本文属于原创文章,如若转载,请注明来源:MacBook\nAir\n13英寸M5版教育特惠https://jd.zol.com.cn/1274/12742339.html\nhttps://jd.zol.com.cn/1274/12742339.html\njd.zol.com.cn\ntrue\n中关村在线\nhttps://jd.zol.com.cn/1274/12742339.html\nreport\n681\n苹果MacBook\nAir\n13英寸笔记本电脑搭载全新M5芯片(10核CPU+10核GPU),性能强劲能效出众,配备16GB统一内存与512GB高速固态硬盘,银色机身轻薄便携,续航持久,适合学习、办公与创意工作;现京东教育优惠认证专享价9924元,叠加满5000减500元优惠券及国家补贴15%减1413...",
+      "date_published": "2026-11-17T07:53:27+08:00",
+      "site_name": "天极网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sofmap.com/contents/?id=nw_pc_jaccs&sid=school",
+      "title": "高校生・小中学生向けおすすめパソコン|ソフマップ[sofmap]",
+      "snippet": "¥129,800(税込)1,298ポイント\niPad\nAir\n(M4)\n128GB\n○\n○\n○\niPad\nOS\n11インチ\nApple\nM4\n-\n128GB\n464g\n約10時間\n-\n¥119,800",
+      "summary": "¥129,800(税込)1,298ポイント\niPad\nAir\n(M4)\n128GB\n○\n○\n○\niPad\nOS\n11インチ\nApple\nM4\n-\n128GB\n464g\n約10時間\n-\n¥119,800(税込)1,198ポイント\nMacBook\nNeo\n256GB\n○\n○\n○\nMac\nOS\n13インチ\nA18\nPro\n8GB\n256GB\n1.23kg\n約16時間\n-\n¥54,800(税込)5,480ポイント\nChromebook\nCM30\nDetachable\n○\n○\n-\nChrome\nOS\n10.5インチ\nMediaTek\n8GB\neMMC:128GB\n988g\n約12時間\n-\n¥64,800(税込)6,480ポイント\nChromebook\nCX14\n○\n○\n-\nChrome\nOS\n14インチ\nintel\nN50\n8GB\neMMC:64GB\n約1.38kg\n約11時間\n-\n¥54,800(税込)5,480ポイント\nChromebook\nCM30\nDetachable\n○\n○\n-\nChrome\nOS\n10.5インチ\nMediaTek\nKompanio\n520\n8GB\neMMC:128GB\n988g\n約12時間\n-\n¥99,800(税込)9,980ポイント\nChromebook\nPlus\nCX34\n○\n○\n○\nChrome\nOS\n14インチ\nCore\n3\n100U\n8GB\nUFS:128GB\n約1.43kg\n約11.1時間\n-\n¥89,800(税込)8,980ポイント\naiwa\nbook\nB15\n○\n○\n-\nWin\n11\nPro\n15.6インチ\nPentium\nGold\n6500Y\n8GB\nSSD:256GB\n約1.6kg\n約2.5時間\n-\n¥174,800(税込)17,480ポイント\ndynabook\nA7\nP1A7ABBB\n○\n○\n○\nWin\n11\nHome\n15.6イン",
+      "date_published": "2026-11-11T00:00:00+08:00",
+      "site_name": "JimanFashion"
+    },
+    {
+      "index": 15,
+      "url": "https://bj.bidcenter.com.cn/diqucontent-451162372-5.html",
+      "title": "笔记本电脑-北京招标网",
+      "snippet": "基本信息:\n申购单号:CB*\n申购主题:笔记本电脑\n采购单位:北京大学\n竞价开始时间:2026-11-03\n08:12:03\n竞价截至时间:2026-11-03\n16:00:00\n币种:人民币\n成交总",
+      "summary": "基本信息:\n申购单号:CB*\n申购主题:笔记本电脑\n采购单位:北京大学\n竞价开始时间:2026-11-03\n08:12:03\n竞价截至时间:2026-11-03\n16:00:00\n币种:人民币\n成交总额:*.00\n送货时间:发布竞价结果后3天内送达\n安装要求:免费上门安装(含材料费)\n付款方式:货到验收合格后付款\n备注说明:\n收货地址:******\n采购结果:\n采购项:笔记本电脑\n品牌:苹果\n型号:mac\nair\nm4\n16GB\n1T\n15寸\n质保及售后服务:按行业标准提供服务\n成交总价:*.00\n成交供应商:华夏鼎天科技(北京)×bidcenter_qwen",
+      "date_published": "2026-11-03T00:00:00+08:00",
+      "site_name": "北京招标网"
+    },
+    {
+      "index": 16,
+      "url": "https://www.sohu.com/a/1099723483_120333371?scm=10004.45289_15-300008.0.0-0-0-0-0.1101.topic:45289:110063.0.9.a2_3X3350",
+      "title": "华硕ZenBook A14评测:ARM芯加持,轻薄续航碾压MacBook Air_Windows_Elite_游戏",
+      "snippet": "轻薄笔记本市场竞争已久,戴尔XPS\n13和MacBook\nAir长期占据主导地位。然而,华硕最新推出的ZenBook\nA14\n(2026)\n可能改变这一格局。这款Windows笔记本重仅2.18磅,续",
+      "summary": "轻薄笔记本市场竞争已久,戴尔XPS\n13和MacBook\nAir长期占据主导地位。然而,华硕最新推出的ZenBook\nA14\n(2026)\n可能改变这一格局。这款Windows笔记本重仅2.18磅,续航足以支撑两天使用,且在Geekbench跑分中超越了MacBook\nAir\nM5。\n尽管2025款存在瑕疵,2026款不仅修复了部分问题,还搭载了高通最新的基于ARM架构的Snapdragon\nX2\nElite处理器。测试机型配备16GB内存和512GB\nPCIe\n4.0\nSSD。虽然起售价为1,599美元,但在Best\nBuy等零售商处,其价格有时低至999美元,性价比显著提升。\n设计与硬件:极致轻量与独特质感\nZenBook\nA14的重量仅为2.18磅,相比最新款MacBook\nAir的2.7磅更具便携优势。在实际携带中,其轻盈感在机场通勤或手持移动时尤为明显。为解决超轻薄笔记本常见的做工妥协问题,华硕采用镁合金机身并覆盖“Ceraluminum”(铝陶瓷混合物)涂层,呈现出类似石材的光滑纹理。\n提供灰色和米色两种配色,但表面易留指纹且不易清理。耐用性方面,顶盖按压时有轻微弯曲,但键盘面板坚固,铰链轻便且屏幕晃动控制良好。接口配置丰富:左侧包含两个USB4兼容的USB-C端口、耳机插孔和HDMI\n2.1接口;右侧设有一个10Gbps\nUSB\nType-A端口。\n输入体验:键盘出色,触控板尚可\n键盘采用65%布局,键程达1.3毫米,触感清晰,长时间打字舒适。白色背光与深色键帽对比鲜明。触控板面积大且覆盖玻璃,滑动顺畅,点击反馈一致,但缺乏类似MacBook的触觉反馈。此外,Windows手势中的后退操作偶尔响应迟缓,可能存在软件漏洞。\n显示屏与摄像头:OLED色彩惊艳,缺失触控\n配备1920x1200分辨率的OLED面板,覆盖100%\nsRGB和DCI-P3色域,以及约9",
+      "date_published": "2026-11-10T17:50:00+08:00",
+      "site_name": "搜狐"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://m.zol.com.cn/article/11418881.html",
+      "title": "MacBook Air 13英寸M4星光色-中关村在线",
+      "snippet": "Apple MacBook Air 笔记本电脑 13英寸M4芯片版星光色MW0Y3CH/A,搭载全新M4芯片,性能强劲能效出众,16GB统一内存+256GB高速固态硬盘,轻薄机身仅重1.24kg,续航长达18小时,配备绚丽的Liquid视网膜显示屏与先进摄像头音频系统,兼顾生产力与便携性;当前京东活动价6189元,PLUS会员立减30.94元,叠加国家补贴再减15%,下单1件实付仅5234.36元,性价比之选不容错过。Apple/苹果AI笔记本/2025款MacBook Air13英寸M4 (10+8核) 16G ...6189元优惠直达>>好价情报来源于热心网友及商家积极的爆料推荐,商品的促销折扣与价格信息可能出现实时变动,请各位在购买前务必核实确认。如发现问题,欢迎各位通过页面上的“内容纠错”、“纠错与问题建议”或直接发表“评论”等方式进行反馈。 搜罗全网紧俏数码尖儿货抄底价,分享抢购经验,手把手教你羊毛如何薅,尽在【手慢无】。",
+      "summary": null,
+      "date": "2026-03-02",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://k.sina.com.cn/article_7857201856_1d45362c001902vi5s.html",
+      "title": "MacBook Air 15 英寸 M4|苹果M4芯片|Apple|笔记本电脑|macbook air|苹果_新浪新闻",
+      "snippet": "技术规格 播报 编辑 MacBook Air 15 英寸 M4 是苹果于2025年推出的配备M4芯片的轻薄笔记本电脑。 [1-2] 芯片与性能 该机型搭载Apple M4芯片,包含10核中央处理器(4个性能核心和6个能效核心)、10核图形处理器(支持硬件加速光线追踪)和16核神经网络引擎,内存带宽为120GB/s。 [1] 媒体处理能力 媒体处理引擎支持H.264、HEVC、ProRes和ProRes RAW硬件加速,并支持AV1解码。 [1] 内存与存储 标配16GB统一内存,可选配24GB或32GB。存储方面,标配256GB固态硬盘,可选配512GB、1TB或2TB固态硬盘。 [1] 显示屏 配备15.3英寸(对角线)Liquid视网膜显示屏,采用IPS技术,初始分辨率为2880 x 1864(224 ppi),亮度为500尼特,支持10亿色彩、广色域(P3)和原彩显示技术。 [1] 连接与接口 接口包括两个雷雳4 端口,最高速率40Gb/s,支持充电、DisplayPort和USB 4;一个MagSafe 3充电端口;以及一个3.5毫米耳机插孔,支持高阻抗耳机。同时支持内置显示屏,并可外接多达两台分辨率最高达6K(60Hz)的显示器。 [1] 无线与网络 无线连接支持Wi-Fi 6E (802.11ax) 和蓝牙5.3。 [1] 摄像头与音频 配备12MP Center St",
+      "summary": null,
+      "date": "2026-03-05",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://comment.zol.com.cn/13/11257484_0_0_1.html",
+      "title": "【笔记本文章评论】MacBook Air M4 13英寸限时特惠-ZOL中关村在线",
+      "snippet": "Apple 2025款MacBook Air 13英寸笔记本电脑搭载全新M4芯片(10核CPU+10核GPU),配备16GB统一内存和512GB高速固态硬盘,银色机身轻薄便携,性能强劲续...[查看全文]",
+      "summary": null,
+      "date": "2026-05-15",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.notebookcheck-cn.com/Apple-MacBook-Air-13-M5.1244093.0.html",
+      "title": "Apple MacBook Air 13 M5 - Notebookcheck CN",
+      "snippet": "SpecificationsProcessorApple M5 10-Core 10c/10t, 4 x 4.6 GHz Apple M5 S-Core, 6 x 3.0 GHz Apple M5 E-Core, 24 W PL2 / Short Burst, 9 W PL1 / Sustained, MDE44Display13.60 inch 16:10, 2560 x 1664 pixel 225 PPI, IPS, glossy: yes, 60 HzStorageApple SSD AP0512Z, 512 GB , 440 GB freeConnections2 USB4 40 Gbps, 2 Thunderbolt 4, USB-C Power Delivery (PD), 2 DisplayPort, 1 Docking Station Port, Audio Connections: 3.5 mm stereo, 1 Fingerprint Reader, Brightness SensorNetworkingWi-Fi 7 (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6Sizeheight x width x depth (in mm)",
+      "summary": null,
+      "date": "2026-03-21",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.apple.com.cn/shop/product/g1cu1ch/a",
+      "title": "翻新 13 英寸 MacBook Air Apple M4 芯片 (配备 10 核中央处理器和 10 核图形处理器) - 银色 - Apple (中国大陆)",
+      "snippet": "芯片 10 核中央处理器,具有 4 个性能核心和 6 个能效核心 支持 H.264、HEVC、ProRes 和 ProRes RAW 硬件加速 内存 显示屏 13.6 英寸 (对角线) LED 背光显示屏 (采用 IPS 技术)1; 初始分辨率 2560 x 1664 (224 ppi) 容量 充电和外设扩展 显示器支持、视频支持和摄像头 12MP Center Stage 摄像头,支持桌上视角功能 同时支持初始分辨率下的内置显示屏 (可显示 10 亿色彩) 以及: 多达两台分辨率最高达 6K (60Hz) 的外接显示器 支持通过 USB‐C 进行原生 DisplayPort 1.4 输出 支持的格式包括 HEVC、H.264、AV1 和 ProRes HDR 支持包括杜比视界、HDR10+/HDR10 和 HLG 电池和电源 可快速充电 (使用 70W USB-C 电源适配器) 音频 使用内置扬声器播放杜比全景声音乐或视频时支持空间音频功能 支持动态头部追踪的空间音频 (需搭配兼容的 AirPods、AirPods Pro 或 AirPods Max 机型)6 3.5 毫米耳机插孔,具备先进的高阻抗耳机支持功能 无线连接 键盘和触控板 78 个 (ANSI) 或 79 个 (ISO) 按键,包括 12 个全尺寸功能键和 4 个方向键 (呈倒 T 形排列) 力度触控板可实现精准光标",
+      "summary": null,
+      "date": "2026-05-31",
+      "site": "apple.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://browser.geekbench.com/v6/compute/4936016",
+      "title": "MacBook Air 13\" M4 - Geekbench",
+      "snippet": "MacBook Air 13\" M4 Mac16,12 Geekbench 6.5.0 for macOS AArch64 Result Information User Octopus 赤い Upload Date October 03 2025 06:12 AM Views 19 System Information System Information Operating System macOS 15.7.1 (Build 24G231) Model MacBook Air (13-inch, 2025) Model IDMac16,12 Motherboard Mac16,12 CPU Information Name Apple M4 Topology 1 Processor, 10 Cores Identifier Apple M4 Base Frequency 4.41 GHz Cluster 14 Cores Cluster 26 Cores L1 Instruction Cache128 KB x 1 L1 Data Cache64.0 KB x 1 L2 Cache4.00 MB x 1 Instruction Setsneon aes sha1 sha2 neon-fp16 neon-dotprod i8mm sme-i8i32 sme-f32f32 sme",
+      "summary": null,
+      "date": "2026-02-05",
+      "site": "geekbench.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.notebookcheck.net/Apple-iPad-Air-13-M4-2026.1278320.0.html",
+      "title": "Apple iPad Air 13 M4 2026 - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsGraphics adapterApple M4 9-Core GPUDisplay12.90 inch 4:3, 2732 x 2048 pixel 265 PPI, capacitive touchscreen, IPS, oleophobic coating, glossy: yes, 60 HzStorage128 GB NVMe, 128 GB , 102 GB freeConnections1 USB 3.1 Gen2, USB-C Power Delivery (PD), Audio Connections: audio via USB-C, 1 Fingerprint Reader, Brightness Sensor, Sensors: compass, acceleration, orientation, barometerNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 6.0Sizeheight x width x depth (in mm): 6.1 x 280.6 x 214.9 ( = 0.24 x 11.05 x 8.46 ",
+      "summary": null,
+      "date": "2026-04-20",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 8,
+      "url": "https://product.pconline.com.cn/notebook/series/447136_detail.html",
+      "title": "苹果MacBook Air 13 2026系列笔记本参数、功能、性能、详细参数_太平洋产品报价",
+      "snippet": "对 比 苹果 MacBook Air 13(Apple M5(10+8核)/16GB/512GB) 轻薄本 macOS 高色域屏幕,高分辨率屏幕,雷电接口 Apple M5(10+8核) 10核中央处理器(具有4个超级核心和6个能效核心),8核图形处理器,16核神经网络引擎 16GB 固态硬盘 512GB SSD 13.6英寸 60Hz 2560×1664 16:10 LCD屏 53.8Wh 100V-240V 自适应交流电源供应器 1200万像素Center Stage摄像头,支持桌上视角功能,1080p高清视频拍摄 支持指纹识别 内置扬声器,四扬声器系统 802.11 a/b/g/n/ac/ax/be无线网卡(WiFi7),Apple N1无线网络芯片 蓝牙6.0 2×Thunderbolt 4(雷电4) 耳机/麦克风插孔,MagSafe 3充电端口 304.1×215×11.3mm 1.23kg ¥8499 参数 | 图片 | 点评 0位经销商报价 对 比 苹果 MacBook Air 13(Apple M5(10+10核)/16GB/1TB) 轻薄本 macOS 高色域屏幕,高分辨率屏幕,雷电接口 Apple M5(10+10核) 10核中央处理器(具有4个超级核心和6个能效核心),10核图形处理器,16核神经网络引擎 16GB 固态硬盘 1TB SSD 13.6英寸 60",
+      "summary": null,
+      "date": "2026-06-15",
+      "site": "pconline.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://nb.zol.com.cn/1274/12741016.html",
+      "title": "MacBook Air 13英寸M5版直降1542元_苹果 MacBook Air_笔记本导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://bk.taobao.com/k/qitazhinengpeijian_14251/ccc0f7be2c2b96538f9da25922dcc4af.html",
+      "title": "Incase Edge 14英寸MacBook Pro保护壳值得买吗?参数与适配性解析-其他智能配件-淘宝百科网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://nb.zol.com.cn/1267/12673994.html",
+      "title": "MacBook Air 2025款限时特惠_苹果 MacBook Air_笔记本导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://diy.zol.com.cn/1272/12725925.html",
+      "title": "MacBook Air M5版6878元_苹果 MacBook Air_游戏硬件显卡-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://jd.zol.com.cn/1274/12742339.html",
+      "title": "MacBook Air 13英寸M5版教育特惠_苹果 MacBook Air_家电导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sofmap.com/contents/?id=nw_pc_jaccs&sid=school",
+      "title": "高校生・小中学生向けおすすめパソコン|ソフマップ[sofmap]",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://bj.bidcenter.com.cn/diqucontent-451162372-5.html",
+      "title": "笔记本电脑-北京招标网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.sohu.com/a/1099723483_120333371?scm=10004.45289_15-300008.0.0-0-0-0-0.1101.topic:45289:110063.0.9.a2_3X3350",
+      "title": "华硕ZenBook A14评测:ARM芯加持,轻薄续航碾压MacBook Air_Windows_Elite_游戏",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "6f8e7673e5df566e66d8312d8bc74b461effc072994308cb7a07644b845a0788",
+    "candidates": "bef6ec181c632e990f28dcb9577b49a4196e8ebc781d68efa90bfa0133751a7a",
+    "file": "bcfadb7fb2ddb0b38ad66d23c7f9c349b9242d6c77116389c63ea6c1c3047d9a"
+  }
+}

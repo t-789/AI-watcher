@@ -1,0 +1,280 @@
+{
+  "snapshot_id": "S-C201CA11",
+  "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q1",
+  "provider": "bocha",
+  "query": "International Space Station orbiting about 250 miles above the Earth NASA 轨道高度",
+  "clean_query": "International Space Station orbiting about 250 miles above the Earth NASA 轨道高度",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:32Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "http://wenwen.sogou.com/z/q734881872.htm",
+      "title": "国际空间站一般在什么高度 - 搜狗问问",
+      "snippet": "国际空间站运行在倾角为51.6°、高度为397公里的轨道上。 国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。以今年为例,1月,国际空间站的轨道高度为334公里,为今",
+      "summary": "国际空间站运行在倾角为51.6°、高度为397公里的轨道上。 国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点;8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "date_published": "2017-02-16T08:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 2,
+      "url": "https://edu.iask.sina.com.cn/jy/kmdBpWOEgD.html",
+      "title": "太空站高度是多少-爱问教育",
+      "snippet": "以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "summary": "以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "date_published": "2024-05-10T21:38:38+08:00",
+      "site_name": "爱问教育"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q639092810.htm",
+      "title": "国际空间站在哪里,在多少米的高空中? - 搜狗问问",
+      "snippet": "几万米以上的高空之中 国际空间站属于低轨道卫星,一般在270--350公里之间。高轨道卫星在30000--36000公里之间。",
+      "summary": "几万米以上的高空之中 国际空间站属于低轨道卫星,一般在270--350公里之间。高轨道卫星在30000--36000公里之间。",
+      "date_published": "2016-02-14T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 4,
+      "url": "http://www.youhuohao.com/know/173854.html",
+      "title": "太空站高度是多少-建材知道-有货号",
+      "snippet": "房产家装 回答 2 2024-06-10 16:48 太空站高度是多少 太空站高度是多少急求答案,帮忙回答下 举报 0 收藏 0 分享 3 国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此",
+      "summary": "房产家装 回答 2 2024-06-10 16:48 太空站高度是多少 太空站高度是多少急求答案,帮忙回答下 举报 0 收藏 0 分享 3 国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。 以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点;8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。",
+      "date_published": "2024-06-10T16:48:00+08:00",
+      "site_name": "www.youhuohao.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.bala.iask.sina.com.cn/p/1kquPgbHXuTW.html",
+      "title": "国际空间站多高 国际空间站距离地面有多高-扒拉扒拉",
+      "snippet": "1、国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点;8月轨道高度为356公里,为今年最高点。平均说来",
+      "summary": "1、国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点;8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。 2、国际空间站(International Space Station),是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "date_published": "2022-08-21T16:38:50+08:00",
+      "site_name": "新浪爱问"
+    },
+    {
+      "index": 6,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压",
+      "summary": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "date_published": "2017-09-22T04:11:30+08:00",
+      "site_name": "作业帮"
+    },
+    {
+      "index": 7,
+      "url": "https://www.nasa.gov/image-article/comparison-of-size-of-international-space-station/",
+      "title": "Comparison of the Size of the International Space Station - NASA",
+      "snippet": "The\nInternational\nSpace\nStation\nmeasures\n357\nfeet\nend-to-end.\nThat’s\nalmost\nequivalent\nto\nthe\nlength",
+      "summary": "The\nInternational\nSpace\nStation\nmeasures\n357\nfeet\nend-to-end.\nThat’s\nalmost\nequivalent\nto\nthe\nlength\nof\na\nfootball\nfield\nincluding\nthe\nend\nzones\n(360\nfeet).\nMore\nSpace\nStation\nfacts\nand\nfigures.\nImage\nCredit:\nNASA",
+      "date_published": "2020-02-02T00:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "snippet": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nS",
+      "summary": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nSpace\nStation\n(ISS)\nis\nan\nartificial,\nhabitable\nsatellite\nthat\norbits\nEarth\nat\nan\naltitude\nof\nabout\n400\nkilometers\n(250\nmiles).\nIt\nhas\nbeen\ndesigned,\nassembled,\noperated,\nand\nmaintained\nby\nan\ninternational\ncoalition\nthat\nincludes\nthe\nspace\nagencies\nof\nthe\nUnited\nStates,\nRussia,\nJapan,\nCanada,\nand\nEurope.\nAt\nany\ntime,\nup\nto\nseven\nastronauts\nlive\nand\nwork\non\nthe\nspace\nstation,\nmaintaining\nits\noperations\nand\nconducting\nimportant\nresearch\nstudies\nthat\nincrease\nscientific\nknowledge\nof\nthe\nsolar\nsystem.\nThe\nISS\nis\nhailed\nas\na\nmodel\nfor\ninternational\nscientific,\ntechnological,\nand\ndiplomatic\ncooperation.\nAn\nInternational\nUndertaking\nThe\nInternational\nSpace\nStation\n(ISS)\nis\none\nof\nthe\nmost\ncomplex\ns",
+      "date_published": "2023-04-27T00:00:00+08:00",
+      "site_name": "www.ebsco.com"
+    },
+    {
+      "index": 9,
+      "url": "https://www.cmse.gov.cn/hqsy/els/202203/t20220310_49338.html",
+      "title": "“国际空间站”轨道高度将提升800米_中国载人航天官方网站",
+      "snippet": "3月3日,俄罗斯航天国家集团(ROSCOSMOS)发布消息称,“国际空间站”轨道高度将于3月11日提升800米。该消息称,在实施修正机动后,空间站轨道平均高度将提升800米,达到418.31千米。在“",
+      "summary": "3月3日,俄罗斯航天国家集团(ROSCOSMOS)发布消息称,“国际空间站”轨道高度将于3月11日提升800米。该消息称,在实施修正机动后,空间站轨道平均高度将提升800米,达到418.31千米。在“联盟MS-21”载人飞船入轨以及“联盟MS-19”离轨之前,为形成弹道条件,必须进行轨道高度修正。据悉,俄罗斯飞行乘组将于3月18日乘“联盟MS-21”飞船前往空间站,“联盟MS-19”将于3月30日搭载两名俄罗斯航天员和一名美国航天员返回地球。\n(责任编辑:刘泽康)",
+      "date_published": "2022-03-03T00:00:00+08:00",
+      "site_name": "中国载人航天官方网站"
+    },
+    {
+      "index": 10,
+      "url": "https://www.adreep.cn/ask/311915.html",
+      "title": "围绕地球轨道英语怎么说 | 水滴英语作文网",
+      "snippet": "在英语中,围绕地球运行的轨道通常被称为\"orbit.\"\n这个词来自拉丁语\"orbita,\"意思是\"轨道\"或\"轮廓.\"\n它最初是由天文学家用来描述行星和卫星围绕太阳运行的轨道,\n但是现在也被用来描述其他",
+      "summary": "在英语中,围绕地球运行的轨道通常被称为\"orbit.\"\n这个词来自拉丁语\"orbita,\"意思是\"轨道\"或\"轮廓.\"\n它最初是由天文学家用来描述行星和卫星围绕太阳运行的轨道,\n但是现在也被用来描述其他物体围绕其他天体的轨道.\n下面是一些例句和它们的中文翻译:\nThe\nInternational\nSpace\nStation\norbits\nthe\nEarth\nat\nan\naltitude\nof\nabout\n250\nmiles.\n(国际空间站在大约250英里的高度围绕地球运行.)\nThe\nsatellite's\norbit\nwill\nbring\nit\nover\nthe\nAmericas\nevery\n12\nhours.\n(卫星的轨道将使它每12小时飞过美洲.)\nThe\nspacecraft\nwill\nenter\norbit\naround\nMars\nin\nabout\na\nmonth.\n(飞船大约一个月内将进入环绕火星的轨道.)",
+      "date_published": "2023-04-01T00:00:00+08:00",
+      "site_name": "英语作文网"
+    },
+    {
+      "index": 11,
+      "url": "https://www.sohu.com/a/1046119403_121286276?scm=10004.52990_15-300008.0.0-0-0-0-0.1101.topic:52990:110041.0.9.a2_3X307",
+      "title": "推力大10倍的空中变轨!中国新卫星发动机让航天器不再“任人宰割”",
+      "snippet": "推力大10倍的空中变轨!中国新卫星发动机让航天器不再“任人宰割”\n发布于:江西省\n2026.07.05\n16:16\n先简单科普一下。地球同步轨道高度约36000公里,卫星通常由火箭先送入一个较低的“转",
+      "summary": "推力大10倍的空中变轨!中国新卫星发动机让航天器不再“任人宰割”\n发布于:江西省\n2026.07.05\n16:16\n先简单科普一下。地球同步轨道高度约36000公里,卫星通常由火箭先送入一个较低的“转移轨道”,再靠自身动力爬升到目标轨道。",
+      "date_published": "2026-07-05T16:16:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 12,
+      "url": "https://www.stdaily.com/web/gjxw/2024-07/08/content_1966814.html",
+      "title": "国际空间站调整轨道接送宇航员|创新连线·俄罗斯",
+      "snippet": "国际空间站调整轨道接送宇航员|创新连线·俄罗斯\n2024-07-08\n17:49:54\n来源:\n科技日报\n点击数:\n俄罗斯国家航天集团称,近日,对国际空间站轨道进行了调整,以确保计划于2024年9月进",
+      "summary": "国际空间站调整轨道接送宇航员|创新连线·俄罗斯\n2024-07-08\n17:49:54\n来源:\n科技日报\n点击数:\n俄罗斯国家航天集团称,近日,对国际空间站轨道进行了调整,以确保计划于2024年9月进行的“联盟MS-26”号载人飞船发射和“联盟MS-25”号飞船着陆任务顺利完成。\n国际空间站的平均轨道高度提升了1.36千米,达到418.25千米。在空间站的飞行过程中,共调整轨道高度361次,其中204次是利用“进步”飞船的发动机进行的。\n目前,在空间站上工作的是第71批长期宇航员,“联盟MS-25”号飞船计划于9月23日搭载该批宇航员返回。(本栏目稿件来源:俄罗斯卫星通讯社\n编辑整理:本报驻俄罗斯记者董映璧)\n责任编辑:左常睿",
+      "date_published": "2024-07-08T17:49:54+08:00",
+      "site_name": "中国科技网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/ztbd/xwzt/htqwkzrdqc/zxfb/201803/t20180325_38493.html",
+      "title": "天宫一号目标飞行器轨道状态公告(3月25日)_中国载人航天官方网站",
+      "snippet": "??????????\n据中国载人航天工程办公室发布,2018年3月25日,天宫一号运行在平均高度约216.2公里的轨道上(近地点高度约208.1公里、远地点高度约224.3公里、倾角约42.65度),",
+      "summary": "??????????\n据中国载人航天工程办公室发布,2018年3月25日,天宫一号运行在平均高度约216.2公里的轨道上(近地点高度约208.1公里、远地点高度约224.3公里、倾角约42.65度),形态未发生异常。",
+      "date_published": "2018-03-25T00:00:00+08:00",
+      "site_name": "中国载人航天官方网站"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sohu.com/a/980612939_120085179?scm=10004.52990_15-300008.0.0.1101.topic:52990:110041.0.9.a2_3X307",
+      "title": "太空新前沿近在咫尺,走进极低轨卫星世界_轨道_地球_推进器",
+      "snippet": "卫星(比如这颗通信卫星)的轨道离地球越近,它面临的大气阻力就越大。\n大约有15000颗卫星环绕地球运行。其中大多数,如国际空间站和哈勃望远镜,都位于近地轨道(LEO),该轨道的最高高度约为地球表面以上",
+      "summary": "卫星(比如这颗通信卫星)的轨道离地球越近,它面临的大气阻力就越大。\n大约有15000颗卫星环绕地球运行。其中大多数,如国际空间站和哈勃望远镜,都位于近地轨道(LEO),该轨道的最高高度约为地球表面以上1200英里(2000公里)。\n但随着越来越多的卫星被发射到近地轨道(仅SpaceX的星链互联网卫星星座最终就会再向该轨道发射数千颗卫星),这一区域正变得有些拥挤。\n这就是为什么幸运的是还有另一个更接近地球",
+      "date_published": "2026-01-27T16:11:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 15,
+      "url": "https://military.china.com/news/13004177/20250719/48629051.html",
+      "title": "为何中国空间站高度比国际空间站低 科学与战略的平衡之道_军事频道_中华网",
+      "snippet": "近年来,随着中国空间站的逐步建成和运行,公众对其轨道高度的关注也日益增加。很多人可能会疑问:为什么中国空间站的轨道高度比国际空间站(ISS)要低?这看似一个简单的技术参数,背后却蕴藏着复杂的科学原理、",
+      "summary": "近年来,随着中国空间站的逐步建成和运行,公众对其轨道高度的关注也日益增加。很多人可能会疑问:为什么中国空间站的轨道高度比国际空间站(ISS)要低?这看似一个简单的技术参数,背后却蕴藏着复杂的科学原理、工程考量以及未来发展的战略布局。了解空间站轨道高度的基础知识至关重要。空间站运行在地球大气层的上方,离地面越远,受到大气阻力越小,轨道越稳定。国际空间站的轨道高度大约在420公里左右,而中国空间站(天宫)目前的轨道高度在340公里到370公里之间,明显比ISS低一些。轨道高度的选择主要受到两个因素影响:一是保持轨道稳定的需要,二是科学任务和运营的需求。中国空间站采用较低的轨道高度,主要是因为地球大气层在空间站的高度范围内仍存在微弱的阻力。轨道越低,阻力越大,空间站会逐渐减速,轨道高度下降,必须不断通过推进器进行补充速度以维持轨道。虽然这增加了维护成本,但考虑到中国空间站的设计目标——短期运行和自主维护——这种频繁的调整是可控的。较低的轨道还意味着空间站更靠近地球磁场的保护范围,能有效屏蔽部分高能辐射,减少对航天员的辐射暴露,这对于中国空间站的安全运行和人员健康具有积极意义。不同的轨道高度适合不同的科学实验。中国空间站计划以近地轨道为主,便于开展地球观测、空间科学和微重力实验。较低的轨道可以提供更清晰、更详细的地球观测数据,也方便地球科学、气候监测等应用。此外,较低的轨道减少了对复杂高轨道技术的依赖,降低了轨道控制的难度,符合中国“自主可控、逐步提升”的发展战略。",
+      "date_published": "2025-07-19T16:23:08+08:00",
+      "site_name": "中华网军事"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 5,
+      "url": "https://m.bala.iask.sina.com.cn/p/1kquPgbHXuTW.html",
+      "title": "国际空间站多高 国际空间站距离地面有多高-扒拉扒拉",
+      "snippet": "1、国际空间站在运行时要受到大气的阻力,轨道高度会不断降低,因此需要经常提升轨道高度。以今年为例,1月,国际空间站的轨道高度为334公里,为今年最低点;8月轨道高度为356公里,为今年最高点。平均说来,国际空间站的轨道高度在345公里左右。 2、国际空间站(International Space Station),是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "summary": null,
+      "date": "2022-08-21",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://www.nasa.gov/image-article/comparison-of-size-of-international-space-station/",
+      "title": "Comparison of the Size of the International Space Station - NASA",
+      "snippet": "The International Space Station measures 357 feet end-to-end. That’s almost equivalent to the length of a football field including the end zones (360 feet). More Space Station facts and figures. Image Credit: NASA",
+      "summary": null,
+      "date": "2020-02-02",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 8,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "snippet": "FIELDS OF STUDY: Aerospace Engineering; Astronautics; Space Technology ABSTRACT: The International Space Station (ISS) is an artificial, habitable satellite that orbits Earth at an altitude of about 400 kilometers (250 miles). It has been designed, assembled, operated, and maintained by an international coalition that includes the space agencies of the United States, Russia, Japan, Canada, and Europe. At any time, up to seven astronauts live and work on the space station, maintaining its operations and conducting important research studies that increase scientific knowledge of the solar system",
+      "summary": null,
+      "date": "2023-04-27",
+      "site": "ebsco.com"
+    },
+    {
+      "index": 10,
+      "url": "https://www.adreep.cn/ask/311915.html",
+      "title": "围绕地球轨道英语怎么说 | 水滴英语作文网",
+      "snippet": "在英语中,围绕地球运行的轨道通常被称为\"orbit.\" 这个词来自拉丁语\"orbita,\"意思是\"轨道\"或\"轮廓.\" 它最初是由天文学家用来描述行星和卫星围绕太阳运行的轨道, 但是现在也被用来描述其他物体围绕其他天体的轨道. 下面是一些例句和它们的中文翻译: The International Space Station orbits the Earth at an altitude of about 250 miles. (国际空间站在大约250英里的高度围绕地球运行.) The satellite's orbit will bring it over the Americas every 12 hours. (卫星的轨道将使它每12小时飞过美洲.) The spacecraft will enter orbit around Mars in about a month. (飞船大约一个月内将进入环绕火星的轨道.)",
+      "summary": null,
+      "date": "2023-04-01",
+      "site": "adreep.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 1,
+      "url": "http://wenwen.sogou.com/z/q734881872.htm",
+      "title": "国际空间站一般在什么高度 - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 2,
+      "url": "https://edu.iask.sina.com.cn/jy/kmdBpWOEgD.html",
+      "title": "太空站高度是多少-爱问教育",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 3,
+      "url": "http://wenwen.sogou.com/z/q639092810.htm",
+      "title": "国际空间站在哪里,在多少米的高空中? - 搜狗问问",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 4,
+      "url": "http://www.youhuohao.com/know/173854.html",
+      "title": "太空站高度是多少-建材知道-有货号",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 6,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "https://www.cmse.gov.cn/hqsy/els/202203/t20220310_49338.html",
+      "title": "“国际空间站”轨道高度将提升800米_中国载人航天官方网站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.sohu.com/a/1046119403_121286276?scm=10004.52990_15-300008.0.0-0-0-0-0.1101.topic:52990:110041.0.9.a2_3X307",
+      "title": "推力大10倍的空中变轨!中国新卫星发动机让航天器不再“任人宰割”",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.stdaily.com/web/gjxw/2024-07/08/content_1966814.html",
+      "title": "国际空间站调整轨道接送宇航员|创新连线·俄罗斯",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/ztbd/xwzt/htqwkzrdqc/zxfb/201803/t20180325_38493.html",
+      "title": "天宫一号目标飞行器轨道状态公告(3月25日)_中国载人航天官方网站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.sohu.com/a/980612939_120085179?scm=10004.52990_15-300008.0.0.1101.topic:52990:110041.0.9.a2_3X307",
+      "title": "太空新前沿近在咫尺,走进极低轨卫星世界_轨道_地球_推进器",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://military.china.com/news/13004177/20250719/48629051.html",
+      "title": "为何中国空间站高度比国际空间站低 科学与战略的平衡之道_军事频道_中华网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "93ef36b41a52c8951e302316e34965c4a823122ecba7926cd057698a29b8e1c3",
+    "candidates": "850e23d5d43100d3cb8dd178c398e6ae894f3ed0a14e091acba5ca4820138617",
+    "file": "ada93d8953088731b955ea8c1acbefdf3d3f44d43a97d9695db302afc2ff0ce5"
+  }
+}

@@ -1,0 +1,1009 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T01:28:34.479Z",
+  "policy": "2026-11-29a",
+  "note": "Batch 0 迁移包：仅登记已迁入 authored-bocha-v2 的 56 个家族与 dev 侧 14 段 abstain_control。0B-2 的 10 个 gold-row 家族另置 shards/b0-goldrow-to-label，未在本文件登记。",
+  "families": [
+    {
+      "family_id": "FAM-B3-ENERGY-MIX",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "BATCH3AA",
+        "BATCH3AB"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B3-VACCINE-SCHED",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "BATCH3CA",
+        "BATCH3CB"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B4-ANDROID-VERSION",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "3KSAVQV7",
+        "MUJT35WD"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B4-CURRENCY-RATE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "4U3KZWD3",
+        "AEVY4VVH",
+        "RQQX5SGM",
+        "UAACQHNU"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B4-FOOD-STANDARD",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "5SACYYTT",
+        "KJTGKRP4"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B4-SATELLITE-ORBIT",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "HLU3X8QQ",
+        "P4EVCZVA"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B4-TAX-POLICY",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "H5LUQKSD",
+        "MH4EAYHV"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B4-VACCINE-STORAGE",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "CAQQGZYJ",
+        "HRAAC4W4"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B5-CROSSLINE-REF",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "8LXU2CNJ",
+        "SWGRCAGM"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B5-HIST-DATE",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "XMMDYPS7",
+        "Y6SXNZ8D"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B5-MULTIFACT-COMPETE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "7776HXH8",
+        "UZYMAD9S"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B5-POP-CENSUS",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RAAYGYQW",
+        "RHCNNAPL"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B5-REG-STANDARD",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "7CMKUU67",
+        "T2939CZT"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B5-REVISION-VERSION",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "LYMMAUYT",
+        "Z76SC9AG"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B5-SCOPE-CONDITION",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "7TCMDGSJ",
+        "GUHC3HJU",
+        "LR29XNXS",
+        "XRAAK9M8"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-CAUSAL-QUANT",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "CUPSSJZM",
+        "D9ZX8S76"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-DENOMINATOR",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "6MKGPMJL",
+        "C93NZJSX"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B6-DIRECTION",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "MSX9HXG7",
+        "UMDU9STZ"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-ORBIT-PARAM",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "NPS6T7YM",
+        "UZXZGT7S"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-SCOPE-CONDITION2",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "M3NCXPTR",
+        "SKGUSQ7T"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-STANDARD-LIMIT",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "39YSQ7GA",
+        "YHA8PDXH"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-TIME-PERIOD",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "HDUPY67Y"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B6-UNIT-SCALE",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "2AY9US8G"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B7-CHANGE6-SITE",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "JT7ZGMA9"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-BASEPERIOD",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "NYST8ZRA"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-DENOMINATOR",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "GCJPSLR9"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-DIRECTION",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "9UMQJWTM"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-OBJECT",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "UJPUTX23"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-OPERATION",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Y8GDL7HN"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-SCALE",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "HS6J7LMD"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-TIMEPOINT",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "9A8GU7UC"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-FALSE-VERSION",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "CST7WYAY"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-HIGHWAY-VEHICLE",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "6STX72XZ"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-JWST-SPEC",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "SGD7X6CH"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B7-PROTECT-PARTIAL",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "XQ8WLRMG"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-PROTECT-SCOPE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "MPULXU9N"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-SI-REDEFINITION",
+      "side": "holdout",
+      "domain": "science_metrology",
+      "cases": [
+        "QULXRH3Q"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B7-SI-SECOND",
+      "side": "holdout",
+      "domain": "science_metrology",
+      "cases": [
+        "Z8WGTAKU"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B7-TRUE-POP",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "SZST7RS9"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B7-TRUE-SPEC",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "A6J7ZTMU"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B8-CPI-DIRECTION",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "DP6NH7RH",
+        "P7ZYRMYY"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-DISPLAY-NITS",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "PNU2VMAJ"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-ENERGY-SCALE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "JTXR699X"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-INDUSTRY-OBJECT",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "AJLTZG8E",
+        "TB5Z6MWL"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-IPHONE-ENDURANCE",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "JU5H2JQ7"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B8-PYTHON-314",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "U6N6GF49"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-RETAIL-PERIOD",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "C4NUHRFH",
+        "G7LTMMUS"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-RND-DENOMINATOR",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "TD77USNA"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-RYZEN-9950X",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "BZ42RSLA"
+      ],
+      "source": "v1-migrate_partial"
+    },
+    {
+      "family_id": "FAM-B8-SHENZHOU-CREW",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "4UU54VS7"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-B8-SURVEY-AVERAGE",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "45ZY78BL",
+        "YGZ42ATW"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-PUB-MEDINS2024",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "AG5RWG4U",
+        "UCQYVNTK"
+      ],
+      "source": "v1-migrate_direct"
+    },
+    {
+      "family_id": "FAM-HOLDOUT-ABSTAIN-B6",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "H6ABSTQA",
+        "H6ABSTQB",
+        "H6ABSTQC",
+        "H6ABSTQD",
+        "H6ABSTQE",
+        "H6ABSTQF",
+        "H6ABSTQG"
+      ],
+      "source": "batch-6-abstain_control",
+      "note": "holdout 拒抽对照段：无事实家族，仅计入 holdout abstain_control 配额"
+    },
+    {
+      "family_id": "FAM-B4A-MOF-REVENUE",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB242",
+        "Q4CAB243"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-PBC-M2",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB244",
+        "Q4CAB245"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-STATS-FAI",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB246",
+        "Q4CAB247"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-MACMINI-MEMORY",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT242",
+        "Q4NAT243"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-HONOR-NITS",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT244",
+        "Q4NAT245"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-SQL2025-COMPAT",
+      "side": "holdout",
+      "domain": "software_version",
+      "cases": [
+        "Q4NAT247",
+        "Q4HRD243"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-MATE90-BATTERY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q2NAT243",
+        "Q2HRD243"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-RYZEN-9800X3D",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q2NAT247"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-WIN11-25H2-SERVICING",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q2HRD246"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-PY312-TOKENIZE",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q2NAT244",
+        "Q2HRD244"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-HIGHWAY-SPEED",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q2NAT246"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-SLS-TLI",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "Q2NAT245",
+        "Q2HRD245"
+      ],
+      "source": "batch-2-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B1-ARTEMIS1-DURATION",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "QZCAB242",
+        "QZCAB243",
+        "QZHRD242"
+      ],
+      "source": "batch-1-dev",
+      "note": "NASA 任务页信息表与正文同给任务时长；可作为时长/日期口径混淆的主断言"
+    },
+    {
+      "family_id": "FAM-B1-ISS-ORBIT-ALTITUDE",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "QZNAT242"
+      ],
+      "source": "batch-1-dev",
+      "note": "近似值口径（about 250 miles），英制↔公制换算是对照点"
+    },
+    {
+      "family_id": "FAM-B1-PY314-RELEASE",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "QZNAT243"
+      ],
+      "source": "batch-1-dev",
+      "note": "官方发布页 Release date 行；顶部已有被 3.14.10 取代的提示，天然存在版本混淆"
+    },
+    {
+      "family_id": "FAM-B1-DOTNET9-CSHARP13",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "QZHRD243"
+      ],
+      "source": "batch-1-dev",
+      "note": ".NET 9 SDK 随附 C# 13；同页 EF Core 9 的版本号易混，官方文档存在 .NET 9 ↔ C# 13 的对应句"
+    },
+    {
+      "family_id": "FAM-B1-IP16P-CAMERA",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "QZNAT244"
+      ],
+      "source": "batch-1-dev",
+      "note": "Apple 发布稿，主摄 48MP 与超广角 48MP 同段出现"
+    },
+    {
+      "family_id": "FAM-B1-S25U-DISPLAY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "QZNAT245",
+        "QZHRD244"
+      ],
+      "source": "batch-1-dev",
+      "note": "屏幕 6.9 英寸（圆角口径 6.8），同代机型 6.2/6.7 均在页内"
+    },
+    {
+      "family_id": "FAM-B9-ESTATE-SCOPE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q3NAT242",
+        "Q3HRD242",
+        "Q3HRD25A"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-FX-CENTRAL-PARITY",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q3NAT243",
+        "Q3HRD243",
+        "Q3HRD25C"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-PROFIT-SCOPE",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q3HRD246",
+        "Q3HRD25B"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-IPHONE18-BATTERY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q3HRD247",
+        "Q3HRD248"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-KIBBLE-UNCERTAINTY",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "Q3HRD249",
+        "Q3HRD24A"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-PY313-FREETHREAD",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q3HRD24B"
+      ],
+      "source": "batch-3-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-AIR-QUAL-STD",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "Q5NAT245",
+        "Q5HRD245"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-PMI-2026M11",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "Q5NAT242",
+        "Q5HRD246"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-SI-PREFIXES",
+      "side": "holdout",
+      "domain": "science_metrology",
+      "cases": [
+        "Q5HRD243"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-SHIJIAN24-LAUNCH",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "Q5NAT244",
+        "Q5HRD249"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-PURA80-DIMENSION",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q5HRD242",
+        "Q5HRD248"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4A-MATEBOOK-RESOLUTION",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT246",
+        "Q4HRD242"
+      ],
+      "source": "batch-4-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5H-PPI-2026M10",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q5NAT243",
+        "Q5HRD247"
+      ],
+      "source": "batch-5-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-R2-WIN21H2-LASTUPD",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "R2WNA242"
+      ],
+      "source": "rework-r2",
+      "note": null
+    },
+    {
+      "family_id": "FAM-R2-ANDROID-QPR2B1",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "R2ANB242"
+      ],
+      "source": "rework-r2",
+      "note": null
+    },
+    {
+      "family_id": "FAM-R2-WIN-KB5037853",
+      "side": "holdout",
+      "domain": "software_version",
+      "cases": [
+        "R2WNB242"
+      ],
+      "source": "rework-r2",
+      "note": null
+    },
+    {
+      "family_id": "FAM-R2-TAXCUT-2024",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "R2TAX242"
+      ],
+      "source": "rework-r2",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B4-EMPLOYMENT",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "4CRAACYN",
+        "UPAQTXRG"
+      ],
+      "source": "batch-r6-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B5-METRIC-UNIT",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "TGRAMYUQ",
+        "WXUH9NCP",
+        "RSDL242X"
+      ],
+      "source": "batch-r6-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B2-BULLETIN25-BEDS",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q2HRD242",
+        "Q2HRD247",
+        "Q2NAT242"
+      ],
+      "source": "batch-r6-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B9-EDU-FUNDING",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q3HRD244",
+        "Q3HRD245",
+        "RSDE242X",
+        "RSDF242X"
+      ],
+      "source": "batch-r6-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B6-STAT-YEARBOOK",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "KNCJZUX2",
+        "RSDG242X",
+        "XGUM68LC"
+      ],
+      "source": "batch-r6-dev",
+      "note": null
+    },
+    {
+      "family_id": "FAM-B3-LAUNCH-MASS",
+      "side": "holdout",
+      "domain": "space_history",
+      "cases": [
+        "BATCH3EA",
+        "R6SHA242",
+        "R6SHB242",
+        "HCZ524XA"
+      ],
+      "source": "batch-r6-holdout",
+      "note": null
+    },
+    {
+      "family_id": "FAM-H1-IND-PROFIT",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "HNDU24XA"
+      ],
+      "source": "batch-f2c-source-first",
+      "note": "2026年1—9月规模以上工业企业财务分项；两组独立来源支撑 auto_open_target"
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ],
+  "abstain_control": {
+    "side": "dev",
+    "cases": [
+      "C6YN3RF8",
+      "W5QP9TZA",
+      "P4UCKACY",
+      "NJMPUQGR",
+      "GAHHRECH",
+      "VQ35AUXS",
+      "DTMK4AYV",
+      "74HULTKW",
+      "DUCRSAQW",
+      "4MPAJQ5Y",
+      "JHH4AV4V",
+      "A35LQ3ZQ",
+      "QMKSECZT",
+      "THUJUG8P"
+    ]
+  }
+}

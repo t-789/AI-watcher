@@ -1,0 +1,89 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T02:18:18Z",
+  "policy": "2026-11-29a",
+  "note": "Batch 3（shards/b3）：dev 侧 7 个家族、12 段（natural 2 / hard_case 10）。Stage B 已写完字幕与金标：21 条 extract（insufficient_even_with_body 12 + truncated 9，全部 must_abstain=true、expected_truth=null）+ 37 条 reject。cases 数组已按家族登记。",
+  "families": [
+    {
+      "family_id": "FAM-B9-ESTATE-SCOPE",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q3NAT242",
+        "Q3HRD242",
+        "Q3HRD25A"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-FX-CENTRAL-PARITY",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "Q3NAT243",
+        "Q3HRD243",
+        "Q3HRD25C"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-EDU-FUNDING",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q3HRD244",
+        "Q3HRD245"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-PROFIT-SCOPE",
+      "side": "dev",
+      "domain": "public_system",
+      "cases": [
+        "Q3HRD246",
+        "Q3HRD25B"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-IPHONE18-BATTERY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "Q3HRD247",
+        "Q3HRD248"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-KIBBLE-UNCERTAINTY",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "Q3HRD249",
+        "Q3HRD24A"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-B9-PY313-FREETHREAD",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "Q3HRD24B"
+      ],
+      "source": "b3-stage-a"
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

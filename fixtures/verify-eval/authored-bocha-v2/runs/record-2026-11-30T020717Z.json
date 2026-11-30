@@ -1,0 +1,177 @@
+{
+  "started_at": "2026-11-30T02:07:17Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 157,
+  "queries": [
+    {
+      "at": "2026-11-30T02:07:17Z",
+      "query_id": "b2/FAM-B2-SLS-TLI/q3",
+      "clean_query": "Space Launch System Block 1 can send more than 27 metric tons 59,500 pounds to t",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-665AE193",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:18Z",
+      "query_id": "b2/FAM-B2-SLS-TLI/q4",
+      "clean_query": "NASA Space Launch System rocket 8.8 million pounds thrust 27 metric tons Moon Bl",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-8B5FA2F9",
+      "raw": 14,
+      "candidates": 4
+    },
+    {
+      "at": "2026-11-30T02:07:18Z",
+      "query_id": "b2/FAM-B2-SLS-TLI/q5",
+      "clean_query": "太空发射系统 SLS Block 1 27 公吨 59500 磅 月球 运载能力 美国航天局",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-A33A9815",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:19Z",
+      "query_id": "b2/FAM-B2-PY312-TOKENIZE/q2",
+      "clean_query": "Due to the changes in PEP 701 producing tokens via the tokenize module is up to ",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-4057993F",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:19Z",
+      "query_id": "b2/FAM-B2-PY312-TOKENIZE/q3",
+      "clean_query": "Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's ne",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-13671965",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:20Z",
+      "query_id": "b2/FAM-B2-PY312-TOKENIZE/q4",
+      "clean_query": "Python 3.12 新特性 PEP 701 f-string tokenize 模块 提速 64%",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D33E8570",
+      "raw": 8,
+      "candidates": 4
+    },
+    {
+      "at": "2026-11-30T02:07:20Z",
+      "query_id": "b2/FAM-B2-HIGHWAY-SPEED/q2",
+      "clean_query": "高速公路应当标明车道的行驶速度 最高车速不得超过每小时120公里 最低车速不得低于每小时60公里",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-69EEE83C",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:21Z",
+      "query_id": "b2/FAM-B2-HIGHWAY-SPEED/q3",
+      "clean_query": "道路交通安全法实施条例 国务院令第405号 第七十八条 其他机动车不得超过每小时100公里 摩托车不得超过每小时80公里",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B8EA6A6F",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:21Z",
+      "query_id": "b2/FAM-B2-HIGHWAY-SPEED/q4",
+      "clean_query": "中华人民共和国道路交通安全法实施条例 第八十条 车速超过每小时100公里 保持100米以上 最小距离不得少于50米",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-1983C64E",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:22Z",
+      "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q2",
+      "clean_query": "医疗卫生机构床位1009万张 其中医院799万张 乡镇卫生院144万张",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-87C84A52",
+      "raw": 16,
+      "candidates": 0
+    },
+    {
+      "at": "2026-11-30T02:07:22Z",
+      "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q3",
+      "clean_query": "2025年末全国共有医疗卫生机构110.7万个 卫生技术人员1340万人 注册护士603万人",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F956C469",
+      "raw": 15,
+      "candidates": 0
+    },
+    {
+      "at": "2026-11-30T02:07:23Z",
+      "query_id": "b2/FAM-B2-BULLETIN25-BEDS/q4",
+      "clean_query": "国家统计局 2025年统计公报 全年总诊疗人次105.8亿人次 出院人次3.0亿人次 体育场地500.4万个",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5EB3CA86",
+      "raw": 14,
+      "candidates": 0
+    },
+    {
+      "at": "2026-11-30T02:07:23Z",
+      "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q2",
+      "clean_query": "The SI is made up of 7 base units that define the 22 derived units with special ",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AED57094",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:24Z",
+      "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q3",
+      "clean_query": "NIST SI units 7 base units 22 derived units with special names and symbols meter",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-B99FD610",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:07:24Z",
+      "query_id": "b2/FAM-B2-NIST-SI-DERIVED/q4",
+      "clean_query": "国际单位制 7个基本单位 22个导出单位 专门名称和符号 定义常数 NIST",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F92B0BF5",
+      "raw": 14,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:07:24Z",
+  "spent_after": 172,
+  "requests_total": 15
+}

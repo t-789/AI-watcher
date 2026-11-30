@@ -1,0 +1,309 @@
+{
+  "snapshot_id": "S-612542C8",
+  "query_id": "r2/FAM-R2-WIN-KB5037853/q1",
+  "provider": "bocha",
+  "query": "KB5037853 作業系統組建 22621.3672 和 22631.3672 2024 年 5 月 29 日 預覽 Windows 11 22H2 23H2",
+  "clean_query": "KB5037853 作業系統組建 22621.3672 和 22631.3672 2024 年 5 月 29 日 預覽 Windows 11 22H2 23H2",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T03:29:58Z",
+  "code": {
+    "commit": "63e2bf3",
+    "dirty_files": [
+      "tests/evaluation/check-authored-dataset-v2.test.js",
+      "tools/check-authored-dataset-v2.mjs",
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://support.microsoft.com/zh-hk/help/5037853",
+      "title": "2024 年5月29 日-KB5037853 (操作系统组建 22621.3672 和22631.3672) Preview - Microsoft Support",
+      "snippet": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all edition",
+      "summary": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all editions Release Date: Version: 操作系統組建 22621.3672 和22631.3672 如需 Windows 更新術語的相關信息,請參閱關於Windows",
+      "date_published": "2024-05-29T18:55:09+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 2,
+      "url": "https://support.microsoft.com/zh-cn/topic/2025-%E5%B9%B4-2-%E6%9C%88-25-%E6%97%A5-kb5052094-%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-4974-%E5%92%8C-22631-4974-%E9%A2%84%E8%A7%88%E7%89%88-148236eb-bebc-444b-88b3-5a875c82afc7",
+      "title": "2025 年 2 月 25 日 - KB5052094（OS 内部版本 22621.4974 和 22631.4974）预览版",
+      "snippet": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2",
+      "summary": "Windows 11 版本 23H2\nWindows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预览版 2024 年 10 月 8 日 - KB5044285(OS 内部版本 22621.4317 和 22631.4317) 2024 年 9 月 26 日 - KB5043145(OS 内部版本 22621.4249 和 22631.4249)预览版 2024 年 9 月 10 日 - KB5043076(OS 内部版本 22621.4169 和 22631.4169) 2024 年 8 月",
+      "date_published": "2025-03-13T08:00:00+08:00",
+      "site_name": "Microsoft 支持"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sysgeek.cn/kb5034765/",
+      "title": "KB5034765:Windows 11 累积更新发布,带来功能更新与调整 - 系统极客",
+      "snippet": "Microsoft 于2024 年2月13 日推出了 Windows 11 23H2 和22H2 的累积更新 KB5034765,此次更新会将系统版本提升至 Windows 11 Builds 226",
+      "summary": "Microsoft 于2024 年2月13 日推出了 Windows 11 23H2 和22H2 的累积更新 KB5034765,此次更新会将系统版本提升至 Windows 11 Builds 22631.3155 或22621.3155。 KB5034765 更新带来了众多改进、错误修复和性能优化,并汇集了 1 月23 日发布的预览版更新KB5034204中的所有修复和调整。",
+      "date_published": "2024-02-14T03:59:36+08:00",
+      "site_name": "系统极客"
+    },
+    {
+      "index": 4,
+      "url": "https://techsir.com/a/202210/80314.html",
+      "title": "微软 Win11 22H2 Build 22621.755(KB5018496)预览版发布(附更新内容大全) - 科技先生",
+      "snippet": "微软\nWin11\n22H2\nBuild\n22621.755(KB5018496)预览版发布(附更新内容大全)\nIT之家\n10\n月\n26\n日消息,今天微软发布了\nWindows\n11\n22H2\nBuil",
+      "summary": "微软\nWin11\n22H2\nBuild\n22621.755(KB5018496)预览版发布(附更新内容大全)\nIT之家\n10\n月\n26\n日消息,今天微软发布了\nWindows\n11\n22H2\nBuild\n22621.755(KB5018496)预览版,此为可选更新,带来了一些新功能和修复改...",
+      "date_published": "2022-10-26T00:00:00+08:00",
+      "site_name": "科技先生TechSir.Com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.xitongzhijia.net/soft/299291.html",
+      "title": "22631.4169下载-Win11 23H2 KB5043076补丁下载 - 系统之家",
+      "snippet": "Win11\n23H2\nKB5043076更新补丁\n官方版\n升级补丁\n2024-09-11\n737.11\nMB\nWin11\n23H2\nKB5043076补丁是微软发布最新九月更新补丁,版本号升级为226",
+      "summary": "Win11\n23H2\nKB5043076更新补丁\n官方版\n升级补丁\n2024-09-11\n737.11\nMB\nWin11\n23H2\nKB5043076补丁是微软发布最新九月更新补丁,版本号升级为22631.4169,此次更新不仅包含了22H2的所有内容,同时也解决了Windows\n操作系统的安全问题,本站提供最新补丁下载,如果有需要更新补丁的用户可不要错过。\n更新日志\n结束服务通知\n重要说明家庭版和专业版\nWindows\n11\n版本\n22H2\n将于\n2024\n年\n10\n月\n8\n日终止服务。\n在此之前,这些版本将仅接收安全更新。\n他们不会收到非安全的预览版更新。\n若要在\n2024\n年\n10\n月\n8\n日之后继续接收安全和非安全更新,建议更新到最新版本的\nWindows。\n备注:2024\n年\n10\n月\n8\n日之后,我们将继续支持企业版和教育版。\n重要信息\n此更新解决了\nWindows\n操作系统的安全问题。\n改进\n注意:\n若要查看已解决的问题列表,请单击或点击\nOS\n名称以展开可折叠部分。\nWindows\n11版本\n23H2\n重要:\n使用\nEKB\nKB5027397\n更新到\nWindows\n11\n版本\n23H2。\n此安全更新程序包括质量改进。\n关键更改包括:\n此版本包括\nWindows\n11\n版本\n22H2\n中的所有改进。\n此版本未记录其他问题。\nWindows\n11服务堆栈更新\n(KB5043937)\n-\n22621.4166\n和\n22631.4166\n此更新对服务堆栈进行了质量改进,服务堆栈是安装\nWindows\n更新的组件。\n服务堆栈更新\n(SSU)\n可确保你拥有强大且可靠的服务堆栈,让你的设备可以接收和安装\nMicrosoft\n更新。\n已知问题",
+      "date_published": "2024-09-11T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 6,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "snippet": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,",
+      "summary": "Windows11\n23H2\n22631.5262怎么安装?Windows11\n23H2\n22631.5262装机教程\n微软面向\nWin11\n23H2\n用户推出四月可选更新补丁\nKB5055629\n,内部版本号升至\n22631\n5262\n,开始菜单集成Phone\nLink、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控\n#教程\n2025-05-21\n09:05:32",
+      "date_published": "2025-06-06T04:06:06+08:00",
+      "site_name": "soft.china.com"
+    },
+    {
+      "index": 7,
+      "url": "https://m.xitongzhijia.net/soft/289153.html",
+      "title": "22621.1702补丁下载_KB5026372下载 - 系统之家",
+      "snippet": "Win11\n22H2\nKB5026372更新补丁\n官方版\n升级补丁\n2023-05-10\n275.04\nMB\nKB5026372更新补丁官方版是Win11\n22H2版本最新的补丁,版号为22621.1",
+      "summary": "Win11\n22H2\nKB5026372更新补丁\n官方版\n升级补丁\n2023-05-10\n275.04\nMB\nKB5026372更新补丁官方版是Win11\n22H2版本最新的补丁,版号为22621.1702,此次更新主要为用户修复出现0xc0000005错误代码的情况,并在Windows的更新页上添加了新的切换控件,以便在你的设备可用时获取最新的非安全更新和增强功能。\n更新日志\n重要信息\n新增功能!\n此更新在“设置”>Windows\n更新页上添加新的切换控件。\n当你打开它时,我们会优先考虑你的设备,以便在你的设备可用时获取最新的非安全更新和增强功能。\n对于托管设备,开关默认处于禁用状态。\n有关详细信息,请参阅在\n设备可用后立即获取\nWindows\n更新。\n此更新解决了\nWindows\n操作系统的安全问题。\n改进\n此安全更新包括作为\n2023\n年\n4\n月\n25\n日发布的更新\nKB5025305\n()\n的一部分的改进。\n安装此\nKB\n时:\n此更新会影响内核模式硬件强制实施的\nStack\nProtection\n安全功能。\n此更新将更多驱动程序添加到与它不兼容的驱动程序数据库中。\n在Windows\n安全中心\nUI\n中启用此安全功能并加载驱动程序时,设备会使用此数据库。\n此更新解决了\nWindows\n本地管理员密码解决方案\n(LAPS)\n中的争用情况。\n本地安全机构子系统服务\n(LSASS)\n可能会停止响应。\n当系统同时处理多个本地帐户操作时,将发生这种情况。\n访问冲突错误代码0xc0000005。\n如果安装了以前的更新,则只会在设备上下载并安装此包中包含的新更新。\n有关安全漏洞的详细信息,请参阅安全更新指南网站和\n2023\n年\n5\n月安全汇报。\nWindows\n11服务堆栈更新\n-\n22621.1626\n此更新对服务堆栈进行了质量改进,服务堆栈是安装\nWindows\n更新的组件。",
+      "date_published": "2023-05-10T00:00:00+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/os/win11/884983.html",
+      "title": "win11 KB5027231发布: Win11 22621.1848预览版更新内容汇总_windows11_Windows系列_操作系统_脚本之家",
+      "snippet": "微软在本月的补丁星期二活动中,面向\nWin11\n系统发布了\nKB5027231\n累积更新,用户安装后版本号升至\nBuild\n22621.1848。\nWin11\nBuild\n22621.1848\n主要包",
+      "summary": "微软在本月的补丁星期二活动中,面向\nWin11\n系统发布了\nKB5027231\n累积更新,用户安装后版本号升至\nBuild\n22621.1848。\nWin11\nBuild\n22621.1848\n主要包含了\n5\n月下旬发布的可选更新\nKB5026446\n内容,并进一步提高了系统安全性。\n附上更新主要内容如下:\n本次更新修复了影响\n32\n位应用的已知问题。这些应用在调用\nCopyFile\nAPI\n保存、复制或附加文件可能会遇到问题。\n修复了多个兼容性问题。\n修复了影响\nWindows\n内核的问题。",
+      "date_published": "2023-06-14T11:18:25+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 9,
+      "url": "https://www.jb51.net/os/win11/992240.html",
+      "title": "Win11 23H2 RP 22631.5696 预览版更新KB5062663发布:修复网络问题_windows11_Windows系列_操作系统_脚本之家",
+      "snippet": "微软7月10日宣布向Release\nPreview频道用户推送Windows\n11\n23H2的KB5062663更新,版本号提升至Build\n22631.5696,此次更新未新增功能,主要针对系统稳定",
+      "summary": "微软7月10日宣布向Release\nPreview频道用户推送Windows\n11\n23H2的KB5062663更新,版本号提升至Build\n22631.5696,此次更新未新增功能,主要针对系统稳定性及细节体验进行优化\n微软公司昨日(7\n月\n10\n日)发布博文,邀请\nRelease\nPreview\n频道的\nWindows\nInsider\n项目成员,测试适用于\nWindows\n11\n23H2\n的\nKB5062663\n更新,用户安装后版本号升至\nBuild\n22631.5696。\n我们援引博文内容,微软将开发的重心放在\nWindows\n11\n24H2\n上,因此对于\n23H2,并没有引入新的功能,主要是带来以下常规改进:\n国家和运营商设置资产\n(COSA)\n文件系统\n修复了在弹性文件系统(ReFS)中,使用备份应用程序处理大文件时,系统内存有时会完全耗尽的问题。修复了搜索共享文件夹中的\nPDF\n文件时可能返回错误消息的问题\n——\n例如\n\"没有更多文件\"\n或\n\"STATUS_NO_MORE_FILES\"。这些错误中断了对虚拟\nPDF\n打印机的输出,并干扰了备份过程。\n网络\n修复某些设备在具备活动蜂窝网络连接情况下,从休眠状态恢复后,外设可能需要更长时间才能工作的问题。\n打印机\n在使用\nIPP\n直接发现时,打印机名称现在显示得更加清晰,从而在设置过程中,让用户更容易识别打印机。\n改进稳定性\n本次更新解决了在安装\n2025\n年\n5\n月安全更新及后续更新后在极少数情况下设备出现的稳定性问题,部分设备在特定场景下变得无响应并停止反应。",
+      "date_published": "2025-07-11T08:39:45+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 10,
+      "url": "https://m.jb51.net/os/win11/978506.html",
+      "title": "Win11 RP 22631.5116 预览版发布:附KB5053657完整更新日志_windows11_Windows系列_脚本之家",
+      "snippet": "微软公司昨日(3\n月\n13\n日)发布博文,邀请\nRelease\nPreview\n频道的\nWindows\nInsider\n项目成员,测试适用于\nWindows\n11\n23H2\n的\nKB5053657\n更",
+      "summary": "微软公司昨日(3\n月\n13\n日)发布博文,邀请\nRelease\nPreview\n频道的\nWindows\nInsider\n项目成员,测试适用于\nWindows\n11\n23H2\n的\nKB5053657\n更新,用户安装后版本号升至\nBuild\n22631.5116。\n一、逐步推送\n1.1、文件管理器\n新增功能:改善文件管理器的辅助功能,在该预览版中改进文本缩放功能(设置\n>\n辅助功能\n>\n文本大小),适用于文件资源管理器、文件打开\n/\n保存对话框和复制对话框。\n1.2、设置\n新增功能:在商业设备上,设置主页启用“您的账户”卡片。\n新增功能:在设置页面顶部新增\nTop\ncards,用于显示存储,图形,RAM\n等信息。\n针对日本地区用户,修复设置顶部账号姓名错位问题。\n1.3、输入\n新增功能:新增了适用于\nXbox\n手柄的游戏手柄键盘布局,方便用户通过控制器进行导航和输入。新布局将特定按钮(如\nX、Y、LB、RB、LT\n等)映射到常见按键(如退格键、空格键、左右键和数字键),并采用垂直对齐的键盘设计。\n新增功能:在任务栏系统托盘上引入新的表情图标。\n修复在复制某些应用程序的数据后,\nCTFMON.EXE\n可能会重新启动。\n1.4、任务管理器\n新增功能:统一\nCPU\n占用算法。\n以上图源:pureinfotech\n二、常规推出\n附上本次常规改进内容如下:\n增强过滤器管理器:新增功能,优化系统通知应用程序目录变化的能力,同时减少\nI/O\n操作。\nNoto\n字体家族引入:为中文、日文和韩文提供现代字体支持,提升网页浏览的文本质量和用户体验。\n修复移动连接配置:解决\nConnected\nPC\n的物联网(IoT)访问点名称(APN)设置错误问题。\n修复打印机驱动问题:解决使用独立硬件供应商(IHV)驱动程序的打印机输出错误文本的问题。\n修复用户配置文件重定向:修复用户配置文件重定向至网络\nV",
+      "date_published": "2025-03-14T15:44:43+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 11,
+      "url": "https://m.jb51.net/os/win11/1000770.html",
+      "title": "Win11 23H2 预览版22621.5984推送:附KB5065790更新内容汇总_windows11_Windows系列_脚本之家",
+      "snippet": "微软今天面\nWin11\n23H2\n用户发布了最新的\n2025\n年\n9\n月可选更新\nKB5065790,升级后\nOS\n系统版本号将升至\nBuild\n22631.5984。\n微软表示,Win11\n22H2",
+      "summary": "微软今天面\nWin11\n23H2\n用户发布了最新的\n2025\n年\n9\n月可选更新\nKB5065790,升级后\nOS\n系统版本号将升至\nBuild\n22631.5984。\n微软表示,Win11\n22H2(企业版和教育版)从\n2025\n年\n6\n月\n26\n日开始已不再接收非安全预览更新,但每月安全更新将持续到\n2025\n年\n10\n月\n14\n日,建议升级到最新版本的\nWindows\n11。\n附\nBuild\n22631.5984\n更新内容:\n此非安全更新程序包括质量改进。以下摘要概述了\nKB\n在安装后解决的关键问题。此外,还包括可用的新功能。括号中的粗体文本指示更改的项目或区域。[身份验证]\n已修复:用户在使用移动宽带连接登录期间输入\nSIM\nPIN\n后,导致\nWindows\n登录屏幕停止响应的问题。[浏览器]\n已修复:此更新解决了在\nInternet\nExplorer\n兼容模式下运行时影响\nMicrosoft\nEdge\n的问题。由于某些同一域重定向,它停止响应。[国家\n/\n地区和操作员设置资产\n(COSA)\n]\n已修复:此更新使某些移动运营商的配置文件处于最新状态。[显示内核]\n已修复:此更新解决了在远程桌面协议\n(RDP)\n具有多个监视器的会话期间影响显示配置更改的问题。在流式处理会话期间与扩展坞断开连接时,系统可能会意外关闭。[输入]-\n修复了使用中文输入法编辑器\n(输入法)\n时某些字符无法正确显示的问题。-\n已修复:此更新解决了设置字符限制时,某些文本字段中的某些中文字符显示为空框的问题,例如连接管理器管理工具包中使用的字符。[网络\n(已知问题)\n]\n已修复:如果通过\nTCP\n/\nIP\nNetBIOS\n(NetBT)\n使用\nNetBIOS\n上的服务器消息块\n(SMB)\nv1\n协议,则此更新解决了可能无法连接到共享文件和文件夹的问题。安装更新\nKB5065431\n后可能会发生",
+      "date_published": "2025-09-24T08:34:14+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 12,
+      "url": "https://www.notebookcheck.net/Windows-11-KB5086672-out-of-band-fix-for-KB5079391-install-failures-released.1264710.0.html",
+      "title": "Windows 11 KB5086672 out-of-band fix for KB5079391 install failures released - Notebookcheck News",
+      "snippet": "Microsoft\nhas\nreleased\nKB5086672\nfor\nWindows\n11\nversions\n24H2\nand\n25H2,\nan\nout-of-band\ncumulative\nup",
+      "summary": "Microsoft\nhas\nreleased\nKB5086672\nfor\nWindows\n11\nversions\n24H2\nand\n25H2,\nan\nout-of-band\ncumulative\nupdate\ndated\nMarch\n31\nthat\nmoves\naffected\nsystems\nto\nOS\nBuilds\n26100.8117\nand\n26200.8117.\nMicrosoft\nsays\nthe\npackage\nincludes\nthe\nchanges\nfrom\nthe\nMarch\n26\noptional\npreview\nupdate\nKB5079391\nand\nadds\na\nfix\nfor\nthe\ninstallation\nproblem\nthat\naffected\nsome\ndevices\ntrying\nto\ninstall\nthat\nrelease.\nKB5086672\nreplaces\nthe\npulled\nMarch\npreview\nKB5079391\nis\nno\nlonger\nbeing\noffered\nto\nnew\ndevices\nafter\nMicrosoft\nidentified\nan\ninstallation\nissue\nfollowing\nits\nrelease.\nOn\nits\nsupport\npages,\nMicrosoft\nsays\nsome\nPCs\ntrying\nto\ninstall\nthe\npreview\ncould\nencounter\nerror\n0x80073712\nand\nsee\na\nmessage\nstating\nthat\nsome\nupdate\nfiles\nwere\nmissing\nor\nhad\nproblems.\nMicrosoft\nnow\nsays\nthat\nthe\nissue\nhas\nbeen\naddressed",
+      "date_published": "2026-04-02T09:49:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3424698.html",
+      "title": "Windows 11安装KB5132061前,需要哪些前置更新?-Windows系列-PHP中文网",
+      "snippet": "KB5132061\n是微软面向\nWindows\n11\n26H2(≥26300)、25H2(≥26200)及\n24H2\n企业/教育版(≥26100)推送的\n2026\n年\n11\n月强制性累积安全更新,修复",
+      "summary": "KB5132061\n是微软面向\nWindows\n11\n26H2(≥26300)、25H2(≥26200)及\n24H2\n企业/教育版(≥26100)推送的\n2026\n年\n11\n月强制性累积安全更新,修复\nUSB\nAudio“代码\n10”错误、AD\n打印机添加失败等问题,并新增右键菜单自定义等体验优化。\nWindows\n11\n安装\nKB5132061\n前,必须确保系统已安装特定版本的累积更新和功能更新,否则安装会失败或触发回滚;该补丁不接受跳过中间版本的“跨代”安装路径。\n确认当前系统版本是否在支持范围内\n打开「设置」→「系统」→「关于」,查看「Windows\n规格」下的「版本」和「操作系统内部版本」。KB5132061\n仅面向\nWindows\n11\n26H2(内部版本\n≥26300)、25H2(≥26200)及\n24H2\n企业/教育版(≥26100)。【家庭版或专业版的\n24H2\n用户无法接收此更新,因支持已于\n2026\n年\n10\n月终止】\n若版本号低于对应阈值(如\n26H2\n系统显示\n26300.9800),说明缺少最近的月度累积更新,需先补全。\n必须已安装的前置累积更新\nKB5132061\n是\n2026\n年\n11\n月的累积更新,它依赖于此前所有同年度的累积更新。重点检查以下三项是否已就绪:\n1\n2026\n年\n10\n月累积更新(KB5130735\n或更高编号)——未安装会导致\nKB5132061\n下载后卡在“准备安装”阶段超\n15\n分钟,最终报错\n0x80073712;\nWindows\n开机自启并隐藏到系统托盘\n让\nWindows\n桌面程序在开机时静默自启并隐藏到系统托盘。特别适用于\nFlutter、Electron\n等无视\nVBS/ProcessStartInfo\n窗口样式、难以隐藏的顽固应用。提供「VBS\n启动器\n+\nPython\nctypes/Win32\nAPI」的",
+      "date_published": "2026-11-15T12:59:26+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 14,
+      "url": "https://www.php.cn/faq/3427682.html",
+      "title": "Windows 11 KB5132061安装前如何核对SSU、适用版本与签名变化-Windows系列-PHP中文网",
+      "snippet": "windows\n11\nkb5132061部署前,应先区分功能版本、版本类别、前置更新与服务堆栈ssu,而不能只凭kb编号安装包。它于2026年11月10日发布,对应26h2、25h2及24h2企业教育",
+      "summary": "windows\n11\nkb5132061部署前,应先区分功能版本、版本类别、前置更新与服务堆栈ssu,而不能只凭kb编号安装包。它于2026年11月10日发布,对应26h2、25h2及24h2企业教育版,系统构建分别为26300.9974、26200.9974、26100.9974。更新还改变ntlm签名和powershell脚本编码验证,安装完成与业务兼容需要分别判断。\n哪些版本适用,哪些编号不能混用\n公告适用范围是26H2和25H2全部版本,以及24H2的Enterprise与Education。24H2家庭版、专业版不能仅因版本名相同就纳入此列表。系统构建、SSU版本和KB编号也不是同一字段:一个表示系统修订,一个表示更新安装基础组件,另一个标识更新公告。\nKB5132061还包含服务堆栈更新KB5132688,版本为26100.9971。它不是用来替代最终系统构建号的值,也不能据其存在就忽略安装前所要求的SSU基础版本。\n用只读命令核对SSU前置条件\n适用于准备部署此更新的Windows\n11设备。在提升权限的命令提示符中运行官方列出的只读检查命令:\nDISM\n/Online\n/Get-Packages\n|\nfindstr\n/i\n\"ServicingStack\"\n预期输出包含ServicingStack相关包的Package\nIdentity及版本信息。26H2要求已安装26100.9539或更高SSU,并先具备2026年9月22日或之后的Windows更新,例如KB5124010;24H2、25H2要求26100.4193或更高SSU,并先具备2025年6月10日或之后的更新,例如KB5060842。\n命令本身只读取包信息,不安装更新。如果没有匹配行或执行失败,不能凭空记为前置条件已满足;仍需核对设备与更新环境。公告把这些前提同时用于Windows\nUpdate",
+      "date_published": "2026-11-16T10:45:57+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 15,
+      "url": "https://juejin.cn/post/7706786308874534938",
+      "title": "Windows 11 KB5132061 更新解读:打印、音频、远程桌面与 PowerShell 签名解析 Window - 掘金",
+      "snippet": "Windows\n11\nKB5132061\n更新解读:打印、音频、远程桌面与\nPowerShell\n签名\n版本信息:微软于\n2026\n年\n11\n月\n10\n日发布\nWindows\n11\n累积安全更新\nKB",
+      "summary": "Windows\n11\nKB5132061\n更新解读:打印、音频、远程桌面与\nPowerShell\n签名\n版本信息:微软于\n2026\n年\n11\n月\n10\n日发布\nWindows\n11\n累积安全更新\nKB5132061。本文依据微软发布说明整理,重点面向桌面运维、企业部署和\nPowerShell\n脚本维护场景;文中操作为检查建议,未在你的设备上实际安装或验证。\n一、更新概览:哪些版本适用?\nWindows\n11\n版本更新后的\nOS\n内部版本本次适用范围26H226300.9974所有版本25H226200.9974所有版本24H226100.9974企业版和教育版\n注意:24H2\n不能笼统理解为所有版本都包含在本次支持范围。请先用\nwinver\n查看\nWindows\n版本与内部版本,再结合“设置\n→\n系统\n→\n关于”确认版本类型。\n该更新包含先前累积更新的改进;如果设备已经安装了相关预览更新,部分变化可能早已出现,不应全部归为\n11\n月新增功能。微软同时说明,2026\n年\n12\n月下半月不会发布非安全预览更新;正常月度维护计划于\n2027\n年\n1\n月恢复。\n二、USB\n音频:修复部分设备代码\n10\n微软表示,安装近期安全更新后,部分\nUSB\nAudio\n1.0\n设备可能无法启动,并在设备管理器显示错误代码\n10;KB5132061\n针对这一问题提供修复。\n如果设备曾受影响,更新并按提示重启后,可检查设备管理器的设备状态,再使用对应耳机、音箱或声卡播放音频。代码\n10\n也可能由其他驱动、硬件或供电问题导致,不能把所有同码故障都归因于该更新。\n微软在\n24H2\n企业版和教育版说明中还单独列出:修复某些\nAMD\n显卡的\nHDMI\n或\nDisplayPort\n音频播放问题。25H2、26H2\n本次页面没有同样明确列出该条,适用范围应以对应版本说明为准。\n三、网络打印机:修复添加时报错",
+      "date_published": "2026-11-11T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 16,
+      "url": "https://news.zol.com.cn/1275/12750058.html",
+      "title": "微软推Win11预览更新KB5132057:搜索重构、WinUI升级与交互优化_业界资讯-中关村在线",
+      "snippet": "微软于2026年11月19日向Windows\n11系统推送了编号为KB5132057的本月可选预览更新,适用于25H2与26H2两个版本。安装完成后,系统版本号将分别升至Build\n26200.100",
+      "summary": "微软于2026年11月19日向Windows\n11系统推送了编号为KB5132057的本月可选预览更新,适用于25H2与26H2两个版本。安装完成后,系统版本号将分别升至Build\n26200.10075和Build\n26300.10075。此次更新对Windows\nSearch进行了底层架构升级,将原先依赖Edge浏览器技术的WebView2渲染方式,全面替换为原生WinUI框架。这一调整显著优化了搜索功能的运行效率:实测数据显示,内存占用较旧版下降约15%至20%。通俗而言,此前搜索界面如同在系统中嵌入了一个微型网页浏览器,而如今则完全回归系统原生组件,大幅减轻资源负担。对于内存容量有限的设备,该改进有助于提升整体响应速度和多任务运行的流畅性。交互体验方面,新版搜索面板采用更紧凑的单列布局,并新增“直接操作”功能。用户在搜索框中输入特定指令后,结果页将直接呈现对应的操作控件。例如搜索“关闭蓝牙”或“调整亮度”,页面即刻显示开关按钮或滑动条,无需跳转至系统设置,大幅简化操作路径。“运行”对话框也同步完成重构,同样基于WinUI开发。新版支持系统深色模式,取消了传统的“浏览”按钮,界面风格更统一、更现代。启动速度提升约8.7%,虽为毫秒级优化,但对追求响应极致的用户而言,长期使用中累积的流畅感更为明显。该功能默认处于关闭状态,需通过“设置-系统-高级”手动启用。文件资源管理器亦获得针对性优化,尤其在“此电脑”目录下的搜索逻辑得到增强,文件检索效率进一步提高。此外,针对游戏或快速输入时频繁误触五次Shift键激活粘滞键的问题,系统弹窗现已集成一键禁用选项。用户可在提示出现时直接关闭该功能,避免因误触导致的操作中断。需要说明的是,KB5132057为预览性质的可选更新,主要面向功能验证与早期用户反馈。尽管包含多项性能改进,但其稳定性尚处于验证阶段。建议普通用户暂缓安装,待后续",
+      "date_published": "2026-11-20T12:00:49+08:00",
+      "site_name": "新闻中心"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://support.microsoft.com/zh-hk/help/5037853",
+      "title": "2024 年5月29 日-KB5037853 (操作系统组建 22621.3672 和22631.3672) Preview - Microsoft Support",
+      "snippet": "Related topics Applies To Windows 11 version 22H2, all editions Windows 11 version 23H2, all editions Release Date: Version: 操作系統組建 22621.3672 和22631.3672 如需 Windows 更新術語的相關信息,請參閱關於Windows",
+      "summary": null,
+      "date": "2024-05-29",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 2,
+      "url": "https://support.microsoft.com/zh-cn/topic/2025-%E5%B9%B4-2-%E6%9C%88-25-%E6%97%A5-kb5052094-%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%86%85%E9%83%A8%E7%89%88%E6%9C%AC-22621-4974-%E5%92%8C-22631-4974-%E9%A2%84%E8%A7%88%E7%89%88-148236eb-bebc-444b-88b3-5a875c82afc7",
+      "title": "2025 年 2 月 25 日 - KB5052094（OS 内部版本 22621.4974 和 22631.4974）预览版",
+      "snippet": "Windows 11 版本 23H2 Windows 11 版本 23H2 2025 年 3 月 11 日 - KB5053602(OS 内部版本 22621.5039 和 22631.5039) 2025 年 2 月 25 日 - KB5052094(OS 内部版本 22621.4974 和 22631.4974)预览版 2025 年 2 月 11 日 - KB5051989(OS 内部版本 22621.4890 和 22631.4890) 2025 年 1 月 29 日 - KB5050092(操作系统内部版本 22621.4830 和 22631.4830)预览 2025 年 1 月 14 日 - KB5050021(OS 内部版本 22621.4751 和 22631.4751) 2024 年 12 月 10 日 - KB5048685(OS 内部版本 22621.4602 和 22631.4602) 2024 年 11 月 21 日 - KB5046732(OS 内部版本 22621.4541 和 22631.4541)预览版 2024 年 11 月 12 日 - KB5046633(OS 内部版本 22621.4460 和 22631.4460) 2024 年 10 月 22 日 - KB5044380(OS 内部版本 22621.4391 和 22631.4391)预",
+      "summary": null,
+      "date": "2025-03-13",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sysgeek.cn/kb5034765/",
+      "title": "KB5034765:Windows 11 累积更新发布,带来功能更新与调整 - 系统极客",
+      "snippet": "Microsoft 于2024 年2月13 日推出了 Windows 11 23H2 和22H2 的累积更新 KB5034765,此次更新会将系统版本提升至 Windows 11 Builds 22631.3155 或22621.3155。 KB5034765 更新带来了众多改进、错误修复和性能优化,并汇集了 1 月23 日发布的预览版更新KB5034204中的所有修复和调整。",
+      "summary": null,
+      "date": "2024-02-14",
+      "site": "sysgeek.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://techsir.com/a/202210/80314.html",
+      "title": "微软 Win11 22H2 Build 22621.755(KB5018496)预览版发布(附更新内容大全) - 科技先生",
+      "snippet": "微软 Win11 22H2 Build 22621.755(KB5018496)预览版发布(附更新内容大全) IT之家 10 月 26 日消息,今天微软发布了 Windows 11 22H2 Build 22621.755(KB5018496)预览版,此为可选更新,带来了一些新功能和修复改...",
+      "summary": null,
+      "date": "2022-10-26",
+      "site": "techsir.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.xitongzhijia.net/soft/299291.html",
+      "title": "22631.4169下载-Win11 23H2 KB5043076补丁下载 - 系统之家",
+      "snippet": "Win11 23H2 KB5043076更新补丁 官方版 升级补丁 2024-09-11 737.11 MB Win11 23H2 KB5043076补丁是微软发布最新九月更新补丁,版本号升级为22631.4169,此次更新不仅包含了22H2的所有内容,同时也解决了Windows 操作系统的安全问题,本站提供最新补丁下载,如果有需要更新补丁的用户可不要错过。 更新日志 结束服务通知 重要说明家庭版和专业版 Windows 11 版本 22H2 将于 2024 年 10 月 8 日终止服务。 在此之前,这些版本将仅接收安全更新。 他们不会收到非安全的预览版更新。 若要在 2024 年 10 月 8 日之后继续接收安全和非安全更新,建议更新到最新版本的 Windows。 备注:2024 年 10 月 8 日之后,我们将继续支持企业版和教育版。 重要信息 此更新解决了 Windows 操作系统的安全问题。 改进 注意: 若要查看已解决的问题列表,请单击或点击 OS 名称以展开可折叠部分。 Windows 11版本 23H2 重要: 使用 EKB KB5027397 更新到 Windows 11 版本 23H2。 此安全更新程序包括质量改进。 关键更改包括: 此版本包括 Windows 11 版本 22H2 中的所有改进。 此版本未记录其他问题。 Windows 11服务堆栈更新 (KB5",
+      "summary": null,
+      "date": "2024-09-11",
+      "site": "xitongzhijia.net"
+    },
+    {
+      "index": 6,
+      "url": "https://soft.china.com/sort/list-33-0-8.html",
+      "title": "教程 - 中华网软件",
+      "snippet": "Windows11 23H2 22631.5262怎么安装?Windows11 23H2 22631.5262装机教程 微软面向 Win11 23H2 用户推出四月可选更新补丁 KB5055629 ,内部版本号升至 22631 5262 ,开始菜单集成Phone Link、文件管理器视图优化、锁屏小部件支持,同时修复USB兼容性及Xbox控 #教程 2025-05-21 09:05:32",
+      "summary": null,
+      "date": "2025-06-06",
+      "site": "china.com"
+    },
+    {
+      "index": 7,
+      "url": "https://m.xitongzhijia.net/soft/289153.html",
+      "title": "22621.1702补丁下载_KB5026372下载 - 系统之家",
+      "snippet": "Win11 22H2 KB5026372更新补丁 官方版 升级补丁 2023-05-10 275.04 MB KB5026372更新补丁官方版是Win11 22H2版本最新的补丁,版号为22621.1702,此次更新主要为用户修复出现0xc0000005错误代码的情况,并在Windows的更新页上添加了新的切换控件,以便在你的设备可用时获取最新的非安全更新和增强功能。 更新日志 重要信息 新增功能! 此更新在“设置”>Windows 更新页上添加新的切换控件。 当你打开它时,我们会优先考虑你的设备,以便在你的设备可用时获取最新的非安全更新和增强功能。 对于托管设备,开关默认处于禁用状态。 有关详细信息,请参阅在 设备可用后立即获取 Windows 更新。 此更新解决了 Windows 操作系统的安全问题。 改进 此安全更新包括作为 2023 年 4 月 25 日发布的更新 KB5025305 () 的一部分的改进。 安装此 KB 时: 此更新会影响内核模式硬件强制实施的 Stack Protection 安全功能。 此更新将更多驱动程序添加到与它不兼容的驱动程序数据库中。 在Windows 安全中心 UI 中启用此安全功能并加载驱动程序时,设备会使用此数据库。 此更新解决了 Windows 本地管理员密码解决方案 (LAPS) 中的争用情况。 本地安全机构子系统服务 (LSASS)",
+      "summary": null,
+      "date": "2023-05-10",
+      "site": "xitongzhijia.net"
+    },
+    {
+      "index": 8,
+      "url": "https://www.jb51.net/os/win11/884983.html",
+      "title": "win11 KB5027231发布: Win11 22621.1848预览版更新内容汇总_windows11_Windows系列_操作系统_脚本之家",
+      "snippet": "微软在本月的补丁星期二活动中,面向 Win11 系统发布了 KB5027231 累积更新,用户安装后版本号升至 Build 22621.1848。 Win11 Build 22621.1848 主要包含了 5 月下旬发布的可选更新 KB5026446 内容,并进一步提高了系统安全性。 附上更新主要内容如下: 本次更新修复了影响 32 位应用的已知问题。这些应用在调用 CopyFile API 保存、复制或附加文件可能会遇到问题。 修复了多个兼容性问题。 修复了影响 Windows 内核的问题。",
+      "summary": null,
+      "date": "2023-06-14",
+      "site": "jb51.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.jb51.net/os/win11/992240.html",
+      "title": "Win11 23H2 RP 22631.5696 预览版更新KB5062663发布:修复网络问题_windows11_Windows系列_操作系统_脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.jb51.net/os/win11/978506.html",
+      "title": "Win11 RP 22631.5116 预览版发布:附KB5053657完整更新日志_windows11_Windows系列_脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.jb51.net/os/win11/1000770.html",
+      "title": "Win11 23H2 预览版22621.5984推送:附KB5065790更新内容汇总_windows11_Windows系列_脚本之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.notebookcheck.net/Windows-11-KB5086672-out-of-band-fix-for-KB5079391-install-failures-released.1264710.0.html",
+      "title": "Windows 11 KB5086672 out-of-band fix for KB5079391 install failures released - Notebookcheck News",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.php.cn/faq/3424698.html",
+      "title": "Windows 11安装KB5132061前,需要哪些前置更新?-Windows系列-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.php.cn/faq/3427682.html",
+      "title": "Windows 11 KB5132061安装前如何核对SSU、适用版本与签名变化-Windows系列-PHP中文网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://juejin.cn/post/7706786308874534938",
+      "title": "Windows 11 KB5132061 更新解读:打印、音频、远程桌面与 PowerShell 签名解析 Window - 掘金",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://news.zol.com.cn/1275/12750058.html",
+      "title": "微软推Win11预览更新KB5132057:搜索重构、WinUI升级与交互优化_业界资讯-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "2db593a8c749c649f39c18b301ca3f1018acc0d75df061a1b8b5aaa840b45241",
+    "candidates": "5acdf2c9900d81cc7bc7c977d9b961e63aa02529c78ffd31fb2547e53cb0adb8",
+    "file": "78ec770fa587d33c12bfce49be33ffdff8dbfd962e151654d5960a9e47877fc0"
+  }
+}

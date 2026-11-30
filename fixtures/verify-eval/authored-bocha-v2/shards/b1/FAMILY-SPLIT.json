@@ -1,0 +1,90 @@
+{
+  "families": [
+    {
+      "family_id": "FAM-B1-ARTEMIS1-DURATION",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "QZCAB242",
+        "QZCAB243",
+        "QZHRD242"
+      ],
+      "note": "NASA 任务页信息表与正文同给任务时长；可作为时长/日期口径混淆的主断言"
+    },
+    {
+      "family_id": "FAM-B1-ISS-ORBIT-ALTITUDE",
+      "side": "dev",
+      "domain": "space_history",
+      "cases": [
+        "QZNAT242"
+      ],
+      "note": "换页：改用 nasa.gov 可召回的 ISS 尺寸图文页（357 英尺端到端），probe 确认 t1 且摘要含 357 feet"
+    },
+    {
+      "family_id": "FAM-B1-PY314-RELEASE",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "QZNAT243"
+      ],
+      "note": "换题：Python 3.15 于 2026-10-09 发布；一档原文 docs.python.org，probe 另有 IT之家/凤凰科技两家二档同日报"
+    },
+    {
+      "family_id": "FAM-B1-DOTNET9-CSHARP13",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "QZHRD243"
+      ],
+      "note": "换页：.NET 主题不可召回，改为 Windows 11 24H2 KB5051987→26100.3194（support.microsoft.com 中文 KB 页，probe 确认 t1）"
+    },
+    {
+      "family_id": "FAM-B1-IP16P-CAMERA",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "QZNAT244"
+      ],
+      "note": "Apple 发布稿，主摄 48MP 与超广角 48MP 同段出现"
+    },
+    {
+      "family_id": "FAM-B1-S25U-DISPLAY",
+      "side": "dev",
+      "domain": "tech_product",
+      "cases": [
+        "QZNAT245",
+        "QZHRD244"
+      ],
+      "note": "屏幕 6.9 英寸（圆角口径 6.8），同代机型 6.2/6.7 均在页内"
+    },
+    {
+      "family_id": "FAM-B1-SI-REVISION-FOUR",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "QZCAB244",
+        "QZCAB245"
+      ],
+      "note": "BIPM 官方页：7 个基本单位中被改定义的是 4 个"
+    },
+    {
+      "family_id": "FAM-B1-SI-AMPERE-2019",
+      "side": "dev",
+      "domain": "science_metrology",
+      "cases": [
+        "QZHRD245"
+      ],
+      "note": "NIST 安培页：2019-05-20 起基于基本电荷 e，新定义与同批另外 3 个单位同段出现"
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

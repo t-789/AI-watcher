@@ -1,0 +1,23 @@
+{
+  "url": "https://win11.ithome.com/archiver/749/752.htm",
+  "final_url": "https://win11.ithome.com/archiver/749/752.htm",
+  "url_sha1": "4e6489de0aba5c03adc2dc6450576191f19a46e2",
+  "captured_at": "2026-11-30T01:31:39Z",
+  "http_status": 200,
+  "ok": true,
+  "reason": null,
+  "published_at": null,
+  "bytes": 3874,
+  "paragraphs": [
+    "Win11之家 Archiver",
+    "故渊 发表于 2024/2/9 9:19:29",
+    "非“Windows 12”，微软明确今年更新叫“Windows 11 Version 24H2”",
+    "IT之家 2 月 9 日消息，微软今天发布的 Windows 11 Build 26052 预览版日志中，明确表示今年秋季发布的 Windows 系统为“Windows 11 Version 24H2”，而非此前猜测的“Windows 12”。",
+    "IT之家翻译微软更新日志内容如下：",
+    "自今天发布的 Windows 11 Build 26xxx 预览版开始，Canary 和 Dev 频道的 Windows Insider 项目成员打开设置-> 系统-> 关于，可以看到版本号已升至 Version 24H2。",
+    "这表示 2024 年的年度功能更新叫作 Windows 11 Version 24H2。如前所述，Windows 11 将在下半年发布年度功能更新。",
+    "此前有用户猜测，今年发布的 Windows 11 新版本将迈入锗（Germanium）时代，会整合诸多 AI 功能，并以“Windows 12”形式发布。不过，微软现已证实，情况并非如此。",
+    "查看完整版本: 非“Windows 12”，微软明确今年更新叫“Windows 11 Version 24H2”"
+  ],
+  "sha256": "4b3e96509d5ffcefbdabdf9ef7887c1ea2d20712e5df110a5b841622a49c8662"
+}

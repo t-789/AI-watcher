@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-106BC46D",
+  "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q2",
+  "provider": "bocha",
+  "query": "国际单位制 词头 ronna 10的27次方 quetta 10的30次方 ronto quecto 24个词头",
+  "clean_query": "国际单位制 词头 ronna 10的27次方 quetta 10的30次方 ronto quecto 24个词头",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:42Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://finance.sina.com.cn/jjxw/2023-05-23/doc-imyutsih7363331.shtml",
+      "title": "国际单位制新词头中文名称发布中国_新浪财经_新浪网",
+      "snippet": "2022年11月,第27届国际计量大会通过决议,引入4个SI新词头——ronna、ronto、quetta、quecto,分别表示1027、10-27、1030、10-30。这是自1991年以来,国际",
+      "summary": "2022年11月,第27届国际计量大会通过决议,引入4个SI新词头——ronna、ronto、quetta、quecto,分别表示1027、10-27、1030、10-30。这是自1991年以来,国际单位制首次新增词头。根据上述原则,最终确定新词头的中文名称为:容[那]、柔[托]、昆[它]、亏[科托],分别表示1027、10-27、1030、10-30。",
+      "date_published": "2023-05-23T12:00:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 2,
+      "url": "https://m.toutiao.com/w/1766512472645643/",
+      "title": "更新的国际单位制词冠表-今日头条",
+      "snippet": "物理国际单位制词冠又有了新的扩充,新添了四个:\n2022年11月,第27届国际计量大会通过决议,引入4个SI新词头ronna、ronto、quetta、quecto,分别表示10的27次方、10的-2",
+      "summary": "物理国际单位制词冠又有了新的扩充,新添了四个:\n2022年11月,第27届国际计量大会通过决议,引入4个SI新词头ronna、ronto、quetta、quecto,分别表示10的27次方、10的-27次方、10的30次方、10的-30次方,确定新词头的中文名称为:容[那]、柔[托]、昆[它]、亏[科托]。\n至此,物理学国际单位制词冠表更新如下:\n昆[它] Q Quetta 10^30\n容[那] R Ronna 10^27\n尧[它] Y Yotta 10^24\n泽[它] Z Zetta 10^21\n艾[克萨] E Exa 10^18\n拍[它] P Peta 10^15\n太[拉] T Tera 10^12\n吉[伽] G Giga 10^9\n兆 M Mega 10^6\n千 k kilo 10^3\n百 h hecto 10^2\n十 da ceca 10^1\n分 d deci 10^-1\n厘 c centi 10^-2\n毫 m milli 10^-3\n微 μ micro 10^-6\n纳[诺] n nano 10^-9\n皮[可] p pico 10^-12\n飞[姆托] f femto 10^-15\n阿[托] a atto 10^-18\n仄[普托] z zepto 10^-21\n幺[克托] y yocto 10^-24\n柔[托] r ronto 10^-27\n亏[科托] q quecto 10^-30",
+      "date_published": "2023-05-22T05:59:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 3,
+      "url": "https://www.cad555.com/units-convertor/si-prefixes/",
+      "title": "国际单位制词头",
+      "snippet": "国际单位制词头,英文写作:SI prefix,或Metric prefix。在一些单位符号或全称前面加上一个表示数量级的前缀,可以表示更大或更小的单位。如长度单位 m(米)可以加不同的词头拓展成 cm",
+      "summary": "国际单位制词头,英文写作:SI prefix,或Metric prefix。在一些单位符号或全称前面加上一个表示数量级的前缀,可以表示更大或更小的单位。如长度单位 m(米)可以加不同的词头拓展成 cm(厘米,centimeter),mm(毫米,millimeter),km\n (千米,kilometer)。国际单位制共有 24 个词头,下面我们来看每个词头的全称和代表的数量级见表1:\n . \n表1 国际单位制词头\n中文名称\n英文名称\n符号\n 数量级\n分 deci d 10 -1\n厘 centi c 10 -2\n豪 milli m 10 -3\n微 micro μ 10 -6\n纳 nano n 10 -9\n皮 pico p 10 -12\n飞 femto f 10 -15\n阿 atto a 10 -18\n仄 zepto z 10 -21\n幺 yocto y 10 -24\n柔[托] ronto r 10 -27\n亏[科托] quecto q 10 -30\n十 deca da 10 1\n百 hecto h 10 2\n千 kilo k 10 3\n兆 mega M 10 6\n吉 giga G 10 9\n太 tera T 10 12\n拍 peta P 10 15\n艾 exa E 10 18\n泽 zetta Z 10 21\n尧 yotta Y 10 24\n容[那] ronna R 10 27\n昆[它] quetta Q 10 30",
+      "date_published": "2025-03-16T09:24:00+08:00",
+      "site_name": "www.cad555.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.59baike.com/a/225887-46",
+      "title": "国际单位制词头",
+      "snippet": "用来与国际单位制基本单位、有专门名称的单位构成十进倍数和分数单位的词。简称SI词头。常见的SI词头的因数、名称、简称(中文名称去掉方括号中的字即为其简称和中文符号)、符号:10 24 ,尧[它],Y;",
+      "summary": "用来与国际单位制基本单位、有专门名称的单位构成十进倍数和分数单位的词。简称SI词头。常见的SI词头的因数、名称、简称(中文名称去掉方括号中的字即为其简称和中文符号)、符号:10 24 ,尧[它],Y;10 21 ,泽[它],Z;10 18 ,艾[可萨],E;10 15 ,拍[它],P;10 12 ,太[拉],T;10 9 ,吉[咖],G;10 6 ,兆,M;10 3 ,千,k;10 2 ,百,h;10 1 ,十,da;10 -1 ,分,d;10 -2 ,厘,c;10 -3 ,毫,m;10 -6 ,微,μ;10 -9 ,纳[诺],n;10 -12 ,皮[可],p;10 -15 ,飞[母托],f;10 -18 ,阿[托],a;10 -21 ,仄[普托],z;10 -24 ,幺[科托],y。",
+      "date_published": "2023-04-21T08:00:00+08:00",
+      "site_name": "www.59baike.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/article/7168271538339348992/",
+      "title": "国际单位增加4个新词头-今日头条",
+      "snippet": "国际单位制日前引入4个新的用于构成十进倍数和分数单位的词头,分别扩展了最大和最小数字的计数单位:1R:ronna,表示数字后有27个零;",
+      "summary": "国际单位制日前引入4个新的用于构成十进倍数和分数单位的词头,分别扩展了最大和最小数字的计数单位:1R:ronna,表示数字后有27个零;",
+      "date_published": "2022-11-21T09:14:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 6,
+      "url": "https://m.book118.com/html/2021/0117/8122031106003037.shtm",
+      "title": "国际单位制词头.docx",
+      "snippet": "国际单位制词头.docx\n国际单位制词头\n国际单位制(SI )词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共\n和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混",
+      "summary": "国际单位制词头.docx\n国际单位制词头\n国际单位制(SI )词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共\n和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混淆的情况下省略。( 1\n0A24表示10的24次方)\n倍数和分数\n词头\n符号\n英文\n10A24\n尧(它)\nY\nYotta\n10A21\n泽(它)\nZ\nZetta\n10A18\n艾(可萨)\nE\nExa\n10A15\n拍(它)\nP\nPeta\n10A12\n太(拉)\nT\nTera\n10A9\n吉(咖)\nG\nGiga\n10A6\n兆\nM\nMega\n10A3\n千\nk\nkilo\n10A2\n百\nh\nhecta\n10A1\n十\nda\ndeca\n10A-1\n分\nd\ndeci\n10A-2\n厘\nc\ncenti\n10A-3\n毫\nm\nmilli\n10A-6\n微\ng\nmicro\n10A-9\n纳(诺)\nn\nnano\n10A-12\n皮(可)\np\npico\n10A-15\n飞(母托)\nf\nfemto\n10A-18\n阿(托)\na\natto\n10A",
+      "date_published": "2021-01-17T08:00:00+08:00",
+      "site_name": "原创力文档"
+    },
+    {
+      "index": 7,
+      "url": "https://wuli.wiki/changed/UniPre.html",
+      "title": "国际单位制词头",
+      "snippet": "贡献者: addis; Bendancom\n预备知识  国际单位制\n   1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric p",
+      "summary": "贡献者: addis; Bendancom\n预备知识  国际单位制\n   1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric prefix) 以方便书写。如长度单位  m (米)可以加不同的词头拓展成更小的单位  cm (厘米,centimeter), mm (毫米,millimeter), km (千米,kilometer)。 \n   国际单位制共有 20 个词头,下面我们来看每个词头的全称和代表的数量级( 表 1  )。 \n 表1:词头列表\n 全称   词头   数量级   全称   词头   数量级 \n 分(deci)  d  10 1  十(deca)  da  10 1\n 厘(centi)  c  10 2  百(hecto)  h  10 2\n 毫(milli)  m  10 3  千(kilo)  k  10 3\n 微(micro) μ 10 6  兆(mega)  M  10 6\n 纳(nano)  n  10 9  吉(giga)  G  10 9\n 皮(pico)  p  10 12  太(tera)  T  10 12\n 飞(femto)  f  10 15  拍(peta)  P  10 15\n 阿(atto)  a  10 18  艾(exa)  E  10 18\n 仄(zepto)  z  10 21  泽(zetta)  Z  10 21\n 幺(yocto)  y  10 24  尧(yotta)  Y  10 24\n 柔(ronto)  r  10 27  容(ronna)  R  10 27\n 亏(quecto)  q  10 30  昆(quetta)  Q  10 30\n1.  ^  参考 Wikipedia  相关页面 。",
+      "date_published": "2025-03-24T20:55:47+08:00",
+      "site_name": "wuli.wiki"
+    },
+    {
+      "index": 8,
+      "url": "https://wuli.wiki/online/UniPre.html",
+      "title": "国际单位制词头",
+      "snippet": "贡献者: addis; Bendancom\n预备知识  国际单位制\n   1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric p",
+      "summary": "贡献者: addis; Bendancom\n预备知识  国际单位制\n   1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric prefix) 以方便书写。如长度单位  m (米)可以加不同的词头拓展成更小的单位  cm (厘米,centimeter), mm (毫米,millimeter), km (千米,kilometer)。 \n   国际单位制共有 20 个词头,下面我们来看每个词头的全称和代表的数量级( 表 1  )。 \n 表1:词头列表\n 全称   词头   数量级   全称   词头   数量级 \n 分(deci)  d  10 1  十(deca)  da  10 1\n 厘(centi)  c  10 2  百(hecto)  h  10 2\n 毫(milli)  m  10 3  千(kilo)  k  10 3\n 微(micro) μ 10 6  兆(mega)  M  10 6\n 纳(nano)  n  10 9  吉(giga)  G  10 9\n 皮(pico)  p  10 12  太(tera)  T  10 12\n 飞(femto)  f  10 15  拍(peta)  P  10 15\n 阿(atto)  a  10 18  艾(exa)  E  10 18\n 仄(zepto)  z  10 21  泽(zetta)  Z  10 21\n 幺(yocto)  y  10 24  尧(yotta)  Y  10 24\n 柔(ronto)  r  10 27  容(ronna)  R  10 27\n 亏(quecto)  q  10 30  昆(quetta)  Q  10 30\n1.  ^  参考 Wikipedia  相关页面 。\n致读者 : 小时百科一直以来坚持所有内容",
+      "date_published": "2024-12-21T18:37:41+08:00",
+      "site_name": "wuli.wiki"
+    },
+    {
+      "index": 9,
+      "url": "https://www.doc88.com/p-07239073668074.html",
+      "title": "[精品]各种单位符号的数量级 - 道客巴巴",
+      "snippet": "下载积分: 300 内容提示: 国际单位制词头 国际单位制( SI) 词头表示单位的倍数和分数。 大多数是千的倍数或分数。 根据《中华人民共和国法定计量单位》 规定, 我国使用的词头如下表。 括号内 ",
+      "summary": "下载积分: 300 内容提示: 国际单位制词头 国际单位制( SI) 词头表示单位的倍数和分数。 大多数是千的倍数或分数。 根据《中华人民共和国法定计量单位》 规定, 我国使用的词头如下表。 括号内 的字可在不致混淆的情况下省略。 ( 1 0^24 表示 1 0 的24 次方) 倍数和分数 词头 符号 英文 10^24 尧(它) Y Yotta 10^21 泽(它) Z Zetta 10^18 艾(可萨) E Exa 10^15 拍(它) P Peta 10^12 太(拉) T Tera 10^9 吉(咖) G Giga 10^6 兆MMega 10^3 千kkilo 10^2 百hhecta 10^1 十da deca 10^-1 分ddeci 10^-2 厘ccenti 10^-3 毫mmilli 10^-6 微μmicro 10^-9 纳(诺) n nano ... 文档格式:DOC | 页数:2 | 浏览次数:3 | 国际单位制词头 国际单位制( SI) 词头表示单位的倍数和分数。 大多数是千的倍数或分数。 根据《中华人民共和国法定计量单位》 规定, 我国使用的词头如下表。 括号内 的字可在不致混淆的情况下省略。 ( 1 0^24 表示 1 0 的24 次方) 倍数和分数 词头 符号 英文 10^24 尧(它) Y Yotta 10^21 泽(它) Z Zetta 10^18 艾(可萨) E Exa 10^15 拍(它) P Peta 10^12 太(拉) T Tera 10^9 吉(咖) G Giga 10^6 兆MMega 10^3 千kkilo 10^2 百hhecta 10^1 十da deca 10^-1 分ddeci 10^-2 厘ccenti 10^-3 毫mmilli 10^-6 微μmicro 10^-9 纳(诺) n nano 10^-12 皮(",
+      "date_published": "2021-03-26T09:55:41+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 10,
+      "url": "https://m.doc88.com/p-0896141892905.html",
+      "title": "国际单位制词头",
+      "snippet": "内容提示:  国际单位制词头 国际单位制( SI)词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混淆的情况下省略",
+      "summary": "内容提示:  国际单位制词头 国际单位制( SI)词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混淆的情况下省略。( 10^24 表示 10 的 24 次方) 倍数和分数 10^24 10^21 10^18 10^15 10^12 10^9 10^6 10^3 10^2 10^1 10^-1 10^-2 10^-3 10^-6 10^-9 10^-12 10^-15 10^-18 10^-21 10^-24 词头 尧(它) 泽(它) 艾(可萨) 拍(它) 太(拉) 吉(咖) 兆 千 百 十 分 厘 毫 微 纳(诺) 皮(可) 飞(母托) 阿(托) 仄(普托) 幺(科托) 符号 Y Z E P T G M k h da d c m μ n p f a z y 英文 Yotta Zetta Exa Peta Tera Gig... \n 国际单位制词头 国际单位制( SI)词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混淆的情况下省略。( 10^24 表示 10 的 24 次方) 倍数和分数 10^24 10^21 10^18 10^15 10^12 10^9 10^6 10^3 10^2 10^1 10^-1 10^-2 10^-3 10^-6 10^-9 10^-12 10^-15 10^-18 10^-21 10^-24 词头 尧(它) 泽(它) 艾(可萨) 拍(它) 太(拉) 吉(咖) 兆 千 百 十 分 厘 毫 微 纳(诺) 皮(可) 飞(母托) 阿(托) 仄(普托) 幺(科托) 符号 Y Z E P T G M k h da d c m μ n p f a z y 英文 Yotta Zetta",
+      "date_published": "2019-05-28T08:00:00+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 11,
+      "url": "https://www.toutiao.com/article/7172063213343867399/",
+      "title": "国际公制计量单位新变化 再添四个量词前缀 - 今日头条",
+      "snippet": "11月召开的国际计量大会上引进了四个全新的公制单位前缀,以便量化宇宙中更大和更小的事物。而1ronto相当于10的负27次方,即小数点后跟26个0,也可以理解为1 ronna的倒数或1 ronna分之",
+      "summary": "11月召开的国际计量大会上引进了四个全新的公制单位前缀,以便量化宇宙中更大和更小的事物。而1ronto相当于10的负27次方,即小数点后跟26个0,也可以理解为1 ronna的倒数或1 ronna分之一。",
+      "date_published": "2022-12-01T14:30:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/613952430_120415370",
+      "title": "数后30个0的单位,跟我有什么关系?_词头_数据_表述",
+      "snippet": "人人都应该了解的大数据 不久前,国际单位制引入了 ronna、quetta、ronto和quecto 4个新的词头扩展最大和最小的计数单位。 什么是词头?以生活中常见事物举例,十个的“十”、1GB的“",
+      "summary": "人人都应该了解的大数据 不久前,国际单位制引入了 ronna、quetta、ronto和quecto 4个新的词头扩展最大和最小的计数单位。 什么是词头?以生活中常见事物举例,十个的“十”、1GB的“G”、500毫升的“毫”,这些常用的计数单位都是词头, “豪”气冲天的卡塔尔世界杯,其超过2200亿美元的花费如果用标准词头表示就是0.22太(T)美元。 此次新增的4个词头中,两个以字母“a”结尾的词 ronna和quetta 是大单位,缩写为大写字母R和Q,表示数字后有 “27个0”和“30个0” ;两个以字母“o”结尾的词 ronto和quecto 是小单位,缩写为小写字母r和q,表示小数点后有 “26个0”和“29个0” 。 quetta和quecto分别取代了此前表示数字后有“24个0”的“yotta尧”和小数点后有“23个0”的“yocto幺”成为目前最大和最小的计数单 位。 引入这4个新词头后,国际单位制现共有26个词头。可能有人会有疑问,有必要增加如此巨大的计数单位吗? 还真有,因为原有的词头马上就不够用了。 国际单位制上一次增加新的词头还是1991年,彼时的互联网刚刚开通第一个网站,经过三十多年的快速发展, 到2021年全球已有217亿台有源连接设备,仅我国当年产生的数据量就达到了6.6ZB(泽字节),根据预测2025年全球当年新增数据将达到175ZB,2030年全球每年新增数据量将突破1YB(尧字节) ,这已经是此前最大的词头了,在此次增加新词头之前,ronna所表示的10 27 数量级常用非正式的bronto和hella前缀表述。 需要新词头的不止互联网领域,在科学研究中,对微观粒子的研究逐渐精确,对宇宙的探索也不断加深,在射电天文学领域,天文学家常用Jansky央(10 -26 瓦特每平方米每赫兹)计量微弱的宇宙背景辐射,但这并不是国际标准单位。 既然词",
+      "date_published": "2022-12-05T20:17:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 13,
+      "url": "https://m.renrendoc.com/paper/204789256.html",
+      "title": "国际单位制中用于构成十进倍数和分数单位的词头SI词头",
+      "snippet": "上传人:露*** IP属地:上海 上传时间:2022-03-15 格式:DOCX 页数:3 大小:11.16KB 积分:10\n第1页 / 共3页\n第2页 / 共3页\n第3页 / 共3页\n文档描述\n 国",
+      "summary": "上传人:露*** IP属地:上海 上传时间:2022-03-15 格式:DOCX 页数:3 大小:11.16KB 积分:10\n第1页 / 共3页\n第2页 / 共3页\n第3页 / 共3页\n文档描述\n 国际单位制中用于构成十进倍数和分数单位的词头(SI词头)所表示的因数词头符号词头中文名称词头英文名称注1024Y尧它yotta1021Z泽它zetta1018E艾可萨exa1015P拍它peta1012T太拉tera109G吉咖giga106M兆mega103k千kilo102h百hecto10da十deca(deka)10-1d分deci10-2c厘centi10-3m毫milli10-6微microppm (part per million)10-9n纳诺nanoppb (part per billion)10-12p皮可picoppt (part per trillion)10-15f飞母托femto10-18a阿托atto10-21z仄普托zepto10-24y么科托yocto英制公制常用单位英制公制yard yd. 码3ft.=0.914米 mFoot ft. 英尺 12 in.=30.48厘米 cmInch in. 英寸 ”25.4毫米mm1/2 Inch in. 英寸=12.70mm1/4 Inch in. 英寸=6.35 mm1/8 Inch in. 寸=3.175mm1/16 Inch in. 英寸=1.5875mm英制公制Pound ld. 磅16 oz . =454克0unce oz 盎司16 dr.=28.35克Dram dr 打兰1.771克PSI p.s.i 磅/平方英寸Pounds per square inch =0.0704kgf/cm21 kgf/cm 2=14.22 PSItorr托mm Hg毫米汞柱atm 大气压=760 mm Hg毫米汞柱",
+      "date_published": "2022-03-15T08:00:00+08:00",
+      "site_name": "人人文库"
+    },
+    {
+      "index": 14,
+      "url": "https://www.scholarmate.com/S/Nvs0vL",
+      "title": "国际单位制又添四个新前缀  科研之友",
+      "snippet": "<正>近日于法国巴黎举行的第27届国际计量大会投票通过了4个新前缀,分别扩展了最大和最小数字的计数单位,以应对科学进步和数据存储量与日俱增的需求。这是30多年来,国际单位制首次加入新前缀。最新加入国际",
+      "summary": "<正>近日于法国巴黎举行的第27届国际计量大会投票通过了4个新前缀,分别扩展了最大和最小数字的计数单位,以应对科学进步和数据存储量与日俱增的需求。这是30多年来,国际单位制首次加入新前缀。最新加入国际单位制的4个新前缀分别是ronna、quetta、ronto和quecto。其中,ronna表示数字后有27个零,quetta表示数字后有30个零;ronto和quecto则用于表示极小的数字,分别表示小数点后有26个零和29个零。 收藏 分享 被引 浏览",
+      "date_published": "2024-03-19T18:30:00+08:00",
+      "site_name": "www.scholarmate.com"
+    },
+    {
+      "index": 15,
+      "url": "https://m.thepaper.cn/newsDetail_forward_23188768?commTag=true",
+      "title": "“10的30次方”有了规范简称，国际单位制新词头中文名发布",
+      "snippet": "5月20日,在“世界计量日”中国主场纪念活动上,国际单位制新词头中文名称正式发布。\n国际单位制,简称SI,是世界普遍采用的单位制,也是我国法定计量单位的基础。词头是SI的重要组成部分,词头和SI单位组",
+      "summary": "5月20日,在“世界计量日”中国主场纪念活动上,国际单位制新词头中文名称正式发布。\n国际单位制,简称SI,是世界普遍采用的单位制,也是我国法定计量单位的基础。词头是SI的重要组成部分,词头和SI单位组合可以更简洁地表达量值。随着数据科学和数字存储等领域的快速发展,以前的SI词头已逐渐不能满足超大、超小科学数据的表达需求。2022年11月,第27届国际计量大会通过决议,引入4个SI新词头ronna、ronto、quetta、quecto,分别表示10的27次方、10的-27次方、10的30次方、10的-30次方。这是自1991年以来,国际单位制首次新增词头。\n此次新词头的中文定名经广泛征集意见、专家研讨和中文名称审定等程序,组织计量学、物理学、化学、数学、计算机、语言学、翻译学等相关学科领域30余位专家,研究确定了新词头中文命名原则:一是读音尽量接近英文发音,适当考虑首字体现数量的意义。相对应的倍数、分数词头(10的30次方与10的-30次方对应,10的27次方与10的-27次方对应)名称的首字拼音声母相同,但韵母不同,便于区分读音。二是词头首字尽量避免口语化、生活化,易认、易读,利于推广;与已定名词头的后位字保持一致;避免与现有词头用字和发音重复,避免歧义、混淆。根据上述原则,最终确定新词头的中文名称为:容[那]、柔[托]、昆[它]、亏[科托],分别表示10的27次方、10的-27次方、10的30次方、10的-30次方。引入新词头后,可以更简洁地表达很大或很小的量值,例如地球质量约为6容克,电子质量约为0.9柔克。\n新词头中文名称的发布,将为我国乃至华语世界的科学研究和工程应用提供更简洁、规范的表达方式,促进国际交流合作,助力人类探索宇宙范围、量子尺度等的自然边界。同时,新词头在数字科技等新兴领域的广泛应用,亦将进一步推动科技进步、产业转型和经济社会高质量发展。\n据悉,全国",
+      "date_published": "2023-05-23T16:06:00+08:00",
+      "site_name": "澎湃新闻"
+    },
+    {
+      "index": 16,
+      "url": "https://www.xilvlaw.com/souti/gongkao/48C7DC85.html",
+      "title": "在国际单位制中,用以表示倍数单位的词头,称为SI词头。() - 希律网问答",
+      "snippet": "“在国际单位制中,用以表示倍数单位的词头,称为SI词头。()”相关的问题 第1题 国际单位制的基本单位、辅助单位和具有专门名称的导出单位,以及国家选定的非国际单位制单位,都可以使用表示倍数和分数单位的",
+      "summary": "“在国际单位制中,用以表示倍数单位的词头,称为SI词头。()”相关的问题 第1题 国际单位制的基本单位、辅助单位和具有专门名称的导出单位,以及国家选定的非国际单位制单位,都可以使用表示倍数和分数单位的16个词头(SI词头)。() 点击查看答案 第2题 国际单位制(SI)单位是由()组成的。 A.SI单位的倍数单位 B.SI基本单位 C.SI导出单位 D.SI词头 点击查看答案 第3题",
+      "date_published": "2022-06-07T18:08:02+08:00",
+      "site_name": "界面律师事务所"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://finance.sina.com.cn/jjxw/2023-05-23/doc-imyutsih7363331.shtml",
+      "title": "国际单位制新词头中文名称发布中国_新浪财经_新浪网",
+      "snippet": "2022年11月,第27届国际计量大会通过决议,引入4个SI新词头——ronna、ronto、quetta、quecto,分别表示1027、10-27、1030、10-30。这是自1991年以来,国际单位制首次新增词头。根据上述原则,最终确定新词头的中文名称为:容[那]、柔[托]、昆[它]、亏[科托],分别表示1027、10-27、1030、10-30。",
+      "summary": null,
+      "date": "2023-05-23",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://m.toutiao.com/w/1766512472645643/",
+      "title": "更新的国际单位制词冠表-今日头条",
+      "snippet": "物理国际单位制词冠又有了新的扩充,新添了四个: 2022年11月,第27届国际计量大会通过决议,引入4个SI新词头ronna、ronto、quetta、quecto,分别表示10的27次方、10的-27次方、10的30次方、10的-30次方,确定新词头的中文名称为:容[那]、柔[托]、昆[它]、亏[科托]。 至此,物理学国际单位制词冠表更新如下: 昆[它] Q Quetta 10^30 容[那] R Ronna 10^27 尧[它] Y Yotta 10^24 泽[它] Z Zetta 10^21 艾[克萨] E Exa 10^18 拍[它] P Peta 10^15 太[拉] T Tera 10^12 吉[伽] G Giga 10^9 兆 M Mega 10^6 千 k kilo 10^3 百 h hecto 10^2 十 da ceca 10^1 分 d deci 10^-1 厘 c centi 10^-2 毫 m milli 10^-3 微 μ micro 10^-6 纳[诺] n nano 10^-9 皮[可] p pico 10^-12 飞[姆托] f femto 10^-15 阿[托] a atto 10^-18 仄[普托] z zepto 10^-21 幺[克托] y yocto 10^-24 柔[托] r ronto 10^-27 亏[科托] q quecto 10",
+      "summary": null,
+      "date": "2023-05-22",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.cad555.com/units-convertor/si-prefixes/",
+      "title": "国际单位制词头",
+      "snippet": "国际单位制词头,英文写作:SI prefix,或Metric prefix。在一些单位符号或全称前面加上一个表示数量级的前缀,可以表示更大或更小的单位。如长度单位 m(米)可以加不同的词头拓展成 cm(厘米,centimeter),mm(毫米,millimeter),km (千米,kilometer)。国际单位制共有 24 个词头,下面我们来看每个词头的全称和代表的数量级见表1: . 表1 国际单位制词头 中文名称 英文名称 符号 数量级 分 deci d 10 -1 厘 centi c 10 -2 豪 milli m 10 -3 微 micro μ 10 -6 纳 nano n 10 -9 皮 pico p 10 -12 飞 femto f 10 -15 阿 atto a 10 -18 仄 zepto z 10 -21 幺 yocto y 10 -24 柔[托] ronto r 10 -27 亏[科托] quecto q 10 -30 十 deca da 10 1 百 hecto h 10 2 千 kilo k 10 3 兆 mega M 10 6 吉 giga G 10 9 太 tera T 10 12 拍 peta P 10 15 艾 exa E 10 18 泽 zetta Z 10 21 尧 yotta Y 10 24 容[那] ronna R 10 27 昆[它] que",
+      "summary": null,
+      "date": "2025-03-16",
+      "site": "cad555.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.59baike.com/a/225887-46",
+      "title": "国际单位制词头",
+      "snippet": "用来与国际单位制基本单位、有专门名称的单位构成十进倍数和分数单位的词。简称SI词头。常见的SI词头的因数、名称、简称(中文名称去掉方括号中的字即为其简称和中文符号)、符号:10 24 ,尧[它],Y;10 21 ,泽[它],Z;10 18 ,艾[可萨],E;10 15 ,拍[它],P;10 12 ,太[拉],T;10 9 ,吉[咖],G;10 6 ,兆,M;10 3 ,千,k;10 2 ,百,h;10 1 ,十,da;10 -1 ,分,d;10 -2 ,厘,c;10 -3 ,毫,m;10 -6 ,微,μ;10 -9 ,纳[诺],n;10 -12 ,皮[可],p;10 -15 ,飞[母托],f;10 -18 ,阿[托],a;10 -21 ,仄[普托],z;10 -24 ,幺[科托],y。",
+      "summary": null,
+      "date": "2023-04-21",
+      "site": "59baike.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.toutiao.com/article/7168271538339348992/",
+      "title": "国际单位增加4个新词头-今日头条",
+      "snippet": "国际单位制日前引入4个新的用于构成十进倍数和分数单位的词头,分别扩展了最大和最小数字的计数单位:1R:ronna,表示数字后有27个零;",
+      "summary": null,
+      "date": "2022-11-21",
+      "site": "toutiao.com"
+    },
+    {
+      "index": 6,
+      "url": "https://m.book118.com/html/2021/0117/8122031106003037.shtm",
+      "title": "国际单位制词头.docx",
+      "snippet": "国际单位制词头.docx 国际单位制词头 国际单位制(SI )词头表示单位的倍数和分数。大多数是千的倍数或分数。根据《 中华人民共 和国法定计量单位 》规定,我国使用的词头如下表。括号内的字可在不致混淆的情况下省略。( 1 0A24表示10的24次方) 倍数和分数 词头 符号 英文 10A24 尧(它) Y Yotta 10A21 泽(它) Z Zetta 10A18 艾(可萨) E Exa 10A15 拍(它) P Peta 10A12 太(拉) T Tera 10A9 吉(咖) G Giga 10A6 兆 M Mega 10A3 千 k kilo 10A2 百 h hecta 10A1 十 da deca 10A-1 分 d deci 10A-2 厘 c centi 10A-3 毫 m milli 10A-6 微 g micro 10A-9 纳(诺) n nano 10A-12 皮(可) p pico 10A-15 飞(母托) f femto 10A-18 阿(托) a atto 10A",
+      "summary": null,
+      "date": "2021-01-17",
+      "site": "book118.com"
+    },
+    {
+      "index": 7,
+      "url": "https://wuli.wiki/changed/UniPre.html",
+      "title": "国际单位制词头",
+      "snippet": "贡献者: addis; Bendancom 预备知识 国际单位制 1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric prefix) 以方便书写。如长度单位 m (米)可以加不同的词头拓展成更小的单位 cm (厘米,centimeter), mm (毫米,millimeter), km (千米,kilometer)。 国际单位制共有 20 个词头,下面我们来看每个词头的全称和代表的数量级( 表 1 )。 表1:词头列表 全称 词头 数量级 全称 词头 数量级 分(deci) d 10 1 十(deca) da 10 1 厘(centi) c 10 2 百(hecto) h 10 2 毫(milli) m 10 3 千(kilo) k 10 3 微(micro) μ 10 6 兆(mega) M 10 6 纳(nano) n 10 9 吉(giga) G 10 9 皮(pico) p 10 12 太(tera) T 10 12 飞(femto) f 10 15 拍(peta) P 10 15 阿(atto) a 10 18 艾(exa) E 10 18 仄(zepto) z 10 21 泽(zetta) Z 10 21 幺(yocto) y 10 24 尧(yotta) Y 10 24 柔(ronto) r 10",
+      "summary": null,
+      "date": "2025-03-24",
+      "site": "wuli.wiki"
+    },
+    {
+      "index": 8,
+      "url": "https://wuli.wiki/online/UniPre.html",
+      "title": "国际单位制词头",
+      "snippet": "贡献者: addis; Bendancom 预备知识 国际单位制 1 在使用国际单位时,我们会在一些单位符号或全称前面加上一个表示数量级的前缀,正式的名字叫做 国际单位制词头(metric prefix) 以方便书写。如长度单位 m (米)可以加不同的词头拓展成更小的单位 cm (厘米,centimeter), mm (毫米,millimeter), km (千米,kilometer)。 国际单位制共有 20 个词头,下面我们来看每个词头的全称和代表的数量级( 表 1 )。 表1:词头列表 全称 词头 数量级 全称 词头 数量级 分(deci) d 10 1 十(deca) da 10 1 厘(centi) c 10 2 百(hecto) h 10 2 毫(milli) m 10 3 千(kilo) k 10 3 微(micro) μ 10 6 兆(mega) M 10 6 纳(nano) n 10 9 吉(giga) G 10 9 皮(pico) p 10 12 太(tera) T 10 12 飞(femto) f 10 15 拍(peta) P 10 15 阿(atto) a 10 18 艾(exa) E 10 18 仄(zepto) z 10 21 泽(zetta) Z 10 21 幺(yocto) y 10 24 尧(yotta) Y 10 24 柔(ronto) r 10",
+      "summary": null,
+      "date": "2024-12-21",
+      "site": "wuli.wiki"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.doc88.com/p-07239073668074.html",
+      "title": "[精品]各种单位符号的数量级 - 道客巴巴",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://m.doc88.com/p-0896141892905.html",
+      "title": "国际单位制词头",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.toutiao.com/article/7172063213343867399/",
+      "title": "国际公制计量单位新变化 再添四个量词前缀 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.sohu.com/a/613952430_120415370",
+      "title": "数后30个0的单位,跟我有什么关系?_词头_数据_表述",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://m.renrendoc.com/paper/204789256.html",
+      "title": "国际单位制中用于构成十进倍数和分数单位的词头SI词头",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.scholarmate.com/S/Nvs0vL",
+      "title": "国际单位制又添四个新前缀  科研之友",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.thepaper.cn/newsDetail_forward_23188768?commTag=true",
+      "title": "“10的30次方”有了规范简称，国际单位制新词头中文名发布",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.xilvlaw.com/souti/gongkao/48C7DC85.html",
+      "title": "在国际单位制中,用以表示倍数单位的词头,称为SI词头。() - 希律网问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "e38fb47cf714b8192d8ea6f956a3da0bdd3b00c6e01b7a53a927c245d1aafe19",
+    "candidates": "98583eb72292d0c93a4fce7f07c358f9ff0f83077d40087eec30694ee9c0ee1b",
+    "file": "59010a1211576adaf9954b6548f5a888c30c1cad9f5b2cdeb2d2f7674e67eddc"
+  }
+}

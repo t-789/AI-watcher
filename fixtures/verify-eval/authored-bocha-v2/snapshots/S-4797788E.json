@@ -1,0 +1,298 @@
+{
+  "snapshot_id": "S-4797788E",
+  "query_id": "b1/FAM-B1-SI-AMPERE-2019/q1",
+  "provider": "bocha",
+  "query": "Starting on May 20, 2019 the ampere is based on the elementary charge (e) NIST",
+  "clean_query": "Starting on May 20, 2019 the ampere is based on the elementary charge (e) NIST",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:36Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://opticsjournal.net/Articles/OJ4c9e2b3e8fb4b102/km",
+      "title": "Precision measurements of elementary charge and the redefinition of the ampere  Journal of Semiconductors -- 中国光学期刊网",
+      "snippet": "Precision measurements of elementary charge and the redefinition of the ampere Author Affiliations 中",
+      "summary": "Precision measurements of elementary charge and the redefinition of the ampere Author Affiliations 中国计量科学研究院, 北京 100029 知识挖掘 相关论文 2017年 本文相似领域研究进展, 知识服务 本文主要研究领域论文发表情况: 1篇 本文研究领域论文发表情况(统计图): SHEN Nai-Cheng. Precision measurements of elementary charge and the redefinition of the ampere[J]. Journal of Semiconductors, 2019, 48(4): . Full Text 相关论文 加载中... 相关资讯 加载中... 安全提示 您即将离开中国光学期刊网,请注意您的账号和财产安全。 继续访问 取消 安全提示 即将离开中国光学期刊网 您即将离开中国光学期刊网,请注意您的账号和财产安全。 继续访问 取消",
+      "date_published": "2019-12-10T00:00:00+08:00",
+      "site_name": "中国光学期刊网"
+    },
+    {
+      "index": 2,
+      "url": "https://spinningnumbers.org/a/standard-electrical-units.html",
+      "title": "Define the standard electrical units  Spinning Numbers",
+      "snippet": "Electrical units like current and voltage are precisely defined by an international standard. defini",
+      "summary": "Electrical units like current and voltage are precisely defined by an international standard. definition of the ampere changed—it is now based on the charge of the electron rather than a force measurement. Previous definition: “The ampere is that constant current which, if maintained in two straight parallel conductors of infinite length, of negligible circular cross-section, and placed 1 m apart in vacuum, would produce between these conductors a force equal to 2×10−7 newton per meter of length.” New definition: “The ampere, symbol A, is the SI unit of electric current. It is defined by taking the fixed numerical value of the elementary charge $e$ to be 1.602176634×10−19 when expressed in the unit C, which is equal to A⋅s.” The ampere used to be defined by a force, afrom the ampere. Now i",
+      "date_published": "2019-05-20T03:43:39+08:00",
+      "site_name": "spinningnumbers.org"
+    },
+    {
+      "index": 3,
+      "url": "https://opticsjournal.net/Articles/OJ4c9e2b3e8fb4b102/Abstract",
+      "title": "Precision measurements of elementary charge and the redefinition of the ampere  Journal of Semiconductors -- 中国光学期刊网",
+      "snippet": "the self-consistent set of the basic constants of electric quantities recommended in 2014 by the Com",
+      "summary": "the self-consistent set of the basic constants of electric quantities recommended in 2014 by the Committee on Data for Science and Technology (CODATA). SHEN Nai-Cheng. Precision measurements of elementary charge and the redefinition of the ampere[J]. Journal of Semiconductors, 2019, 48(4): .",
+      "date_published": "2019-12-10T00:00:00+08:00",
+      "site_name": "中国光学期刊网"
+    },
+    {
+      "index": 4,
+      "url": "https://doi.org/10.1016/j.crhy.2019.02.003",
+      "title": "The ampere and the electrical units in the quantum era",
+      "snippet": "[L'ampère et les unités électriques à l'ère quantique] 1 Laboratoire national de métrologie et d'ess",
+      "summary": "[L'ampère et les unités électriques à l'ère quantique] 1 Laboratoire national de métrologie et d'essais, 29, avenue Roger-Hennequin, 78197 Trappes, France Comptes Rendus. Physique, The new International System of Units / Le nouveau Système international d’unités, Volume 20 (2019) no. 1-2, pp. 92-128. En fixant deux constantes fondamentales de la mécanique quantique, la constante de Planck h et la charge élémentaire e , le « Système international » (SI) d'unités révisé prend explicitement en considération la mécanique quantique. Cette évolution souligne également l'importance de cette théorie, qui sous-tend les réalisations les plus exactes des unités. À partir du 20 mai 2019, les nouvelles définitions du kilogramme et de l'ampère, établies à partir des valeurs fixées de h et de e , respect",
+      "date_published": "2019-01-01T12:02:42+08:00",
+      "site_name": "Home Page"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/335309218_679916",
+      "title": "2019电费调整通知,要降价了!用电收费标准出炉......_电价",
+      "snippet": "根据国家发展改革委印发 《关于居民生活用电试行阶梯电价的指导意见的通知》, 调整后的居民用户每月用电量划分为3档,电价施行分档递增。 第一档: 电量每户每月210度及以下的用户电价不变,执行每度0.5",
+      "summary": "根据国家发展改革委印发 《关于居民生活用电试行阶梯电价的指导意见的通知》, 调整后的居民用户每月用电量划分为3档,电价施行分档递增。 第一档: 电量每户每月210度及以下的用户电价不变,执行每度0.5469元。 第二档: 电量每户每月210-400度之间的用户将在第一档电价基础上每度加价0.05元,为0.5969元。 第三档: 电量每户每月400度以上的用户将在第一档电价基础上每度加价0.3元,为0.8469元。 电费降费通知 一户一表居民用户按电网企业抄表周期正常缴纳电费:年用电量2520度及以下执行电价为每度 0.5469元, 2520-4800度 部分执行第二档电量加价标准,超过 4800度 部分执行第三档电量加价标准。 使用量控式卡表与电网企业结算的居民用户以年度购电量执行上述标准。 同时,根据国家发展改革委《关于降低一般工商业电价的通知》,自 2019年7月1日 起,一般工商业电价将继续降低,其中,销售电价电压等级不满1000伏用户每千瓦时降低3.33分,1-10千伏用户降低3.2分,35千伏及以上用户降低3.08分。 输配电价电压等级不满1000伏用户降低 3.13分 ,1-10千伏用户降低 3.01分 ,35千伏及以上用户降低 2.89分 ,各转供电单位将向非直抄用户收取的预购电电价调整到不高于每千瓦时 0.9203元。",
+      "date_published": "2019-08-21T12:28:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sec.gov/Archives/edgar/data/1004155/000009212221000006/R75.htm",
+      "title": "无标题",
+      "snippet": "REGULATORY MATTERS - APC Rate ERC (Details) - Alabama Power $ in Millions 1 Months Ended 12 Months E",
+      "summary": "REGULATORY MATTERS - APC Rate ERC (Details) - Alabama Power $ in Millions 1 Months Ended 12 Months Ended Dec. 01, 2020 USD ($) $ / KWH_Kilowatt_hour Apr. 30, 2018 $ / KWH_Kilowatt_hour Jan. 31, 2022 $ / KWH_Kilowatt_hour Oct. 31, 2020 USD ($) Dec. 31, 2019 USD ($) $ / KWH_Kilowatt_hour May 31, 2018 $ / KWH_Kilowatt_hour Dec. 31, 2020 USD ($) $ / KWH_Kilowatt_hour Aug. 07, 2020 USD ($) Feb. 28, 2019 USD ($) Dec. 31, 2018 USD ($) Schedule of Regulatory Assets and Liabilities [Line Items]                     Current billing rates under rate ECR (usd per KWH) | $ / KWH_Kilowatt_hour 1.960 0.02015     0.02160 0.02353 0.05910       Rate RSE refund liability         $ 53.0   $ 50.0   $ 78.0   Current billing rates under rate ECR, percentage decrease 1.84%       1.82%           Current billing rat",
+      "date_published": "2020-12-01T23:57:43+08:00",
+      "site_name": "www.sec.gov"
+    },
+    {
+      "index": 7,
+      "url": "https://kzm.shangxueba.com/E5F0E7D5.html",
+      "title": "根据《国家发展改革委关于完善居民阶梯电价制度的通知》(发改价格【2013】2523号)《国家发 - 上学吧试题问答中心",
+      "snippet": "A.0.5469 B.0.555 C.0.5969 如搜索结果不匹配,请联系老师获取答案 您可能会需要: 更多“根据《国家发展改革委关于完善居民阶梯电价制度的通知》(发改价...”相关的问题 第11题",
+      "summary": "A.0.5469 B.0.555 C.0.5969 如搜索结果不匹配,请联系老师获取答案 您可能会需要: 更多“根据《国家发展改革委关于完善居民阶梯电价制度的通知》(发改价...”相关的问题 第11题 根据国家发展改革委印发《关于阶段性降低企业用电成本支持企业复工复产的通知》(发改价格〔2020〕258号)的文件精神,阶段性降低企业用电成本的执行时间:期间的用电量() 谢谢您的反馈 您认为本题答案有误,我们将认真、仔细核查, 如果您知道正确答案,欢迎您来纠错 警告:系统检测到您的账号存在安全风险 为了保护您的账号安全,请在“ 上学吧 ”公众号进行验证,点击“ 官网服务 ”-“ 账号验证 ”后输入验证码“ ”完成验证,验证成功后方可继续查看答案! 微信搜一搜 上学吧 点击打开微信 警告:系统检测到您的账号存在安全风险 抱歉,您的账号因涉嫌违反上学吧购买须知被冻结。您可在“上学吧”微信公众号中的“官网服务”-“账号解封申请”申请解封,或联系客服。 微信搜一搜 上学吧 点击打开微信",
+      "date_published": "2020-01-01T17:55:43+08:00",
+      "site_name": "考证试题问答中心"
+    },
+    {
+      "index": 8,
+      "url": "http://fgw.qinghai.gov.cn/zfxxgk/sdzdgknr/fgwwj/201905/W020190530541115569161.xls",
+      "title": "2019",
+      "snippet": "\"附件1\", \"青海电网销售电价表\" \"自2019年5月1日起执行\"单位:元/千瓦时\",, \"电价类别\",,,\"电度电价(元/千瓦时)\",,,,\"基本电价\",, ,,,\"不满1千伏\",\"1-10千伏\"",
+      "summary": "\"附件1\", \"青海电网销售电价表\" \"自2019年5月1日起执行\"单位:元/千瓦时\",, \"电价类别\",,,\"电度电价(元/千瓦时)\",,,,\"基本电价\",, ,,,\"不满1千伏\",\"1-10千伏\",\"35-110千伏以下\",\"110千伏及以上\",\"最大需量(元/千瓦/月)\",,\"变压器容量(元/千伏安/月)\"  \"一、居民生活用电\" \"1、一户一表用户\" \"一档电量150度以下\",,,\"0.3771\",,,,,, \"二档电量151-230度\",,,\"0.4271\",,,,,, \"三档电量230度以上\",,,\"0.6771\",,,,,, \"2、合表用户\",,,\"0.3964\",\"0.3914\",,,,, \"二、工商业及其他用电\" \"(一)一般工商业用电\" \"1、100千伏安及以上用户用电\",,\"峰\",\"0.7337375\",\"0.7255875\",\"0.7174375\",,\"28.5\",,\"19\" ,,\"平\",\"0.4589\",\"0.4539\",\"0.4489\",,,, ,,\"谷\",\"0.1840625\",\"0.1822125\",\"0.1803625\" \"2、100千伏安以下用户用电\",,\"峰\",\"0.761025\",\"0.753525\",\"0.746025\" ,,\"平\",\"0.5149\",\"0.5099\",\"0.5049\",,,, ,,\"谷\",\"0.268775\",\"0.266275\",\"0.263775\" \"(二)大工业用电\",,\"峰\",,\"0.5842665\",\"0.5679665\",\"0.5516665\",\"28.5\",,\"19\" ,,\"平\",,\"0.3672\",\"0.3572\",\"0.3472\",,, ,,\"谷\",,\"0.1501335\",\"0.1464335\",\"0.1427335\" \"其中:电解铝、铁合金、电石、碳化硅生产用电\",,\"峰\",,\"0.57220",
+      "date_published": "2019-05-06T00:00:00+08:00",
+      "site_name": "fgw.qinghai.gov.cn"
+    },
+    {
+      "index": 9,
+      "url": "http://fgw.qinghai.gov.cn/xwzx/tzgg/201906/P020190613560428396616.xls",
+      "title": "2019",
+      "snippet": "\"附件1\", \"青海电网销售电价表\" \"自2019年7月1日起执行\"单位:元/千瓦时\",, \"电价类别\",,,\"电度电价(元/千瓦时)\",,,,\"基本电价\",, ,,,\"不满1千伏\",\"1-10千伏\"",
+      "summary": "\"附件1\", \"青海电网销售电价表\" \"自2019年7月1日起执行\"单位:元/千瓦时\",, \"电价类别\",,,\"电度电价(元/千瓦时)\",,,,\"基本电价\",, ,,,\"不满1千伏\",\"1-10千伏\",\"35-110千伏以下\",\"110千伏及以上\",\"最大需量(元/千瓦/月)\",,\"变压器容量(元/千伏安/月)\"  \"一、居民生活用电\" \"1、一户一表用户\" \"一档电量150度以下\",,,\"0.3771\",,,,,, \"二档电量151-230度\",,,\"0.4271\",,,,,, \"三档电量230度以上\",,,\"0.6771\",,,,,, \"2、合表用户\",,,\"0.3964\",\"0.3914\",,,,, \"二、工商业及其他用电\" \"(一)一般工商业用电\" \"1.100千伏安及以上用户用电\",,\"峰\",\"0.5967144\",\"0.5885644\",\"0.5804144\",,\"28.5\",,\"19\" ,,\"平\",\"0.3744\",\"0.3694\",\"0.3644\",,,, ,,\"谷\",\"0.1520856\",\"0.1502356\",\"0.1483856\" \"2.100千伏安以下用户用电\",,\"峰\",\"0.63484\",\"0.62734\",\"0.61984\" ,,\"平\",\"0.4304\",\"0.4254\",\"0.4204\",,,, ,,\"谷\",\"0.22596\",\"0.22346\",\"0.22096\" \"(二)大工业用电\",,\"峰\",,\"0.5849784\",\"0.5686784\",\"0.5523784\",\"28.5\",,\"19\" ,,\"平\",,\"0.3672\",\"0.3572\",\"0.3472\",,, ,,\"谷\",,\"0.1494216\",\"0.1457216\",\"0.1420216\" \"其中:电解铝、铁合金、电石、碳化硅生产用电\",,\"峰\",,\"0.5729164\",\"0",
+      "date_published": "2019-01-28T00:00:00+08:00",
+      "site_name": "fgw.qinghai.gov.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://lvshi.sogou.com/article/detail/8UI8YTZHKGZO.html?gf=102",
+      "title": "居民用电标准_搜狗律师",
+      "snippet": "我国居民的用电标准实行的是居民阶梯电价,第一档是基本用电,第二档是正常用电,第三档是高质量用电。第一档电量按照覆盖80%居民的用电量来确定,第二档电量按照覆盖95%的居民家庭用电来确定。第一档电价保持",
+      "summary": "我国居民的用电标准实行的是居民阶梯电价,第一档是基本用电,第二档是正常用电,第三档是高质量用电。第一档电量按照覆盖80%居民的用电量来确定,第二档电量按照覆盖95%的居民家庭用电来确定。第一档电价保持稳定,不做调整,第二档电价提价幅度不低于毎度5分钱,第三档电价要提高3毛钱。还增加了一个免费档,对城乡低保户和五保户各个地方根据情况设置10到15度免费电量。以广东省为例按照每户每月电量分档划分为夏季标准和非夏季标准。其中:(1)夏季标准(5月-10月):第一档电量为每户每月0-260度的用电量,其电价不作调整;第二档电量为每户每月261-600度的用电量,其电价每度加价0.05元;第三档电量为每户每月601度及以上的用电量,其电价每度加价0.30元;(2)非夏季标准(1-4月、11-12月):第一档电量为每户每月0-200度的用电量,其电价不作调整;第二档电量为每户每月201-400度的用电量,其电价每度加价0.05元;第三档电量为每户每月401度及以上的用电量,其电价每度加价0.30元。",
+      "date_published": "2019-08-22T12:21:30+08:00",
+      "site_name": "搜狗律师"
+    },
+    {
+      "index": 11,
+      "url": "https://www.gzxy.gov.cn/hdjl/zsk/202011/t20201107_65075707.html",
+      "title": "兴义市人民政府 - 常见问题库",
+      "snippet": "根据黔发改价格【2016】1299号规定:年度阶梯电量为:第一档电量为3000(含)千瓦时以内(电价为居民电量电价),第二档电量3000-4700(含)千瓦时(电价在第一档电量电价基础上上调 5分),",
+      "summary": "根据黔发改价格【2016】1299号规定:年度阶梯电量为:第一档电量为3000(含)千瓦时以内(电价为居民电量电价),第二档电量3000-4700(含)千瓦时(电价在第一档电量电价基础上上调 5分),第三档超过4700千瓦时以上(电价在第一 档电量电价基础上上调 0.3元)。",
+      "date_published": "2020-11-07T13:35:06+08:00",
+      "site_name": "兴义市人民政府门户网站"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/roll/2019-07-03/doc-ihytcitk9450616.shtml",
+      "title": "埃及从7月1日开始执行新阶梯电价阶梯电价_新浪财经_新浪网",
+      "snippet": "埃及《每日新闻》7月2日消息,埃及电力分销公司已于2019年7月1日开始执行2019/2020年新电价收费标准:以居民户为例,用电量在0-50度之间,按照0.3埃镑/度收费;51-100度之间,0.4",
+      "summary": "埃及《每日新闻》7月2日消息,埃及电力分销公司已于2019年7月1日开始执行2019/2020年新电价收费标准:以居民户为例,用电量在0-50度之间,按照0.3埃镑/度收费;51-100度之间,0.4埃镑/度;101-200度之间,0.5埃镑/度;201-350度之间,0.82埃镑/度;351-650度之间,1埃镑/度;651-1000度之间,1.4埃镑/度;1000度以上,1.45埃镑/度。埃电力部长Mohamed Shaker表示,按照新的阶梯电价标准,平均居民电价约为0.961埃镑/度,平均工业电价1.142埃镑/度。埃财政部2019/20财年电力补贴预算为165亿埃镑。",
+      "date_published": "2019-07-03T15:43:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 13,
+      "url": "https://www.faniuwenda.com/Audio/Index/show/id/27398.html",
+      "title": "居民用电标准_郑州王银萍律师_精彩语音问答_法妞问答",
+      "snippet": "热门城市 ABCDE FGHJ KLMNP QRSTW XYZ 行业交流律师普法音频 我国居民的用电标准实行的是居民阶梯电价,第一档是基本用电,第二档是正常用电,第三档是高质量用电。 第一档电量按照覆",
+      "summary": "热门城市 ABCDE FGHJ KLMNP QRSTW XYZ 行业交流律师普法音频 我国居民的用电标准实行的是居民阶梯电价,第一档是基本用电,第二档是正常用电,第三档是高质量用电。 第一档电量按照覆盖 80%居民的用电量来确定,第二档电量按照覆盖95%的居民家庭用电来确定。 第一档电价 保持稳定,不做调整,第二档电价提价幅度不低于毎度 5分钱,第三档电价要提高3毛钱。还增加了一个免费档,对城乡低保户和五保户 各个地方根据情况设置 10到15度免费电量。 以广东省为例按照每户每月电量分档划分为夏季标准和非夏季标准。其中: (1)夏季标准(5月-10月): 第一档电量为每户每月0-260度的用电量,其电价不作调整;第二档电量为每户每月261-600度的用电量,其电价每度加价0.05元; 第三档电量为每户每月601度及以上的用电量,其电价每度加价0.30元; (2)非夏季标准(1-4月、11-12月): 第一档电量为每户每月0-200度的用电量,其电价不作调整;第二档电量为每户每月201-400度的用电量,其电价每度加价0.05元;第三档电量为每户每月401度及以上的用电量,其电价每度加价0.30元。",
+      "date_published": "2019-04-30T20:09:19+08:00",
+      "site_name": "法妞问答"
+    },
+    {
+      "index": 14,
+      "url": "https://m.shangxueba.cn/3945394.html",
+      "title": "根据《国家发展改革委印发关于居民生活用电试行阶梯电价的指导意见的通知》规定,居民用户原则上以()为单位,执行居民阶梯电价。 - 赏学吧",
+      "snippet": "题目内容 (请给出正确答案) 根据《国家发展改革委印发关于居民生活用电试行阶梯电价的指导意见的通知》规定,居民用户原则上以()为单位,执行居民阶梯电价。 根据《国家发展改革委印发关于居民生活用电试行阶",
+      "summary": "题目内容 (请给出正确答案) 根据《国家发展改革委印发关于居民生活用电试行阶梯电价的指导意见的通知》规定,居民用户原则上以()为单位,执行居民阶梯电价。 根据《国家发展改革委印发关于居民生活用电试行阶梯电价的指导意见的通知》规定,居民用户原则上以()为单位,执行居民阶梯电价。 A.身份证 B.户口本 C.住宅 D.电能表 如搜索结果不匹配,请联系老师获取答案 您可能会需要: 警告:系统检测到您的账号存在安全风险 为了保护您的账号安全,请在“ 赏学吧 ”公众号进行验证,点击“ 官网服务 ”-“ 账号验证 ”后输入验证码“ ”完成验证,验证成功后方可继续查看答案! 微信搜一搜 赏学吧 点击打开微信 警告:系统检测到您的账号存在安全风险 抱歉,您的账号因涉嫌违反赏学吧购买须知被冻结。您可在“赏学吧”微信公众号中的“官网服务”-“账号解封申请”申请解封,或联系客服。 微信搜一搜 赏学吧 违法和不良信息举报电话:18073044791 举报/反馈/投诉邮箱:3300394001@qq.com ©2009-2025 湖南共识区块链技术有限公司 营业执照",
+      "date_published": "2020-11-10T19:31:05+08:00",
+      "site_name": "赏学吧"
+    },
+    {
+      "index": 15,
+      "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=95A47695C5314F2CE05397BE0A0AB3E0",
+      "title": "国家标准 - 全国标准信息公共服务平台",
+      "snippet": "GB/T\n19212.17-2019\n现行\n电源电压为1100V及以下的变压器、电抗器、电源装置和类似产品的安全\n第17部分:开关型电源装置和开关型电源装置用变压器的特殊要求和试验",
+      "summary": "GB/T\n19212.17-2019\n现行\n电源电压为1100V及以下的变压器、电抗器、电源装置和类似产品的安全\n第17部分:开关型电源装置和开关型电源装置用变压器的特殊要求和试验",
+      "date_published": "2019-10-18T00:00:00+08:00",
+      "site_name": "国家市场监督管理总局"
+    },
+    {
+      "index": 16,
+      "url": "https://www.daodoc.com/fanwen/qitafanwen/4422636.html",
+      "title": "基本电费收取管理办法_电费管理办法",
+      "snippet": "基本电费的计收标准 1、按容量计收:基本电费计收标准为19元/千伏安/月。 2、按需量计收:基本电费计收标准为28元/千瓦/月。 如遇国家电价政策调整,按新的电价文件执行。 六、基本电费的计算公式 基",
+      "summary": "基本电费的计收标准 1、按容量计收:基本电费计收标准为19元/千伏安/月。 2、按需量计收:基本电费计收标准为28元/千瓦/月。 如遇国家电价政策调整,按新的电价文件执行。 六、基本电费的计算公式 基本电费=变压器容量(或最大需量)×基本电价 受电变压器容量包含不通过专用变压器接用的高压电动机(千瓦视同千伏安)。 按最大需量收取基本电费的客户必须安装最大需量表,按指示的数值计算最大需量值。",
+      "date_published": "2020-02-28T08:28:21+08:00",
+      "site_name": "www.daodoc.com"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://opticsjournal.net/Articles/OJ4c9e2b3e8fb4b102/km",
+      "title": "Precision measurements of elementary charge and the redefinition of the ampere Journal of Semiconductors -- 中国光学期刊网",
+      "snippet": "Precision measurements of elementary charge and the redefinition of the ampere Author Affiliations 中国计量科学研究院, 北京 100029 知识挖掘 相关论文 2017年 本文相似领域研究进展, 知识服务 本文主要研究领域论文发表情况: 1篇 本文研究领域论文发表情况(统计图): SHEN Nai-Cheng. Precision measurements of elementary charge and the redefinition of the ampere[J]. Journal of Semiconductors, 2019, 48(4): . Full Text 相关论文 加载中... 相关资讯 加载中... 安全提示 您即将离开中国光学期刊网,请注意您的账号和财产安全。 继续访问 取消 安全提示 即将离开中国光学期刊网 您即将离开中国光学期刊网,请注意您的账号和财产安全。 继续访问 取消",
+      "summary": null,
+      "date": "2019-12-10",
+      "site": "opticsjournal.net"
+    },
+    {
+      "index": 2,
+      "url": "https://spinningnumbers.org/a/standard-electrical-units.html",
+      "title": "Define the standard electrical units Spinning Numbers",
+      "snippet": "Electrical units like current and voltage are precisely defined by an international standard. definition of the ampere changed—it is now based on the charge of the electron rather than a force measurement. Previous definition: “The ampere is that constant current which, if maintained in two straight parallel conductors of infinite length, of negligible circular cross-section, and placed 1 m apart in vacuum, would produce between these conductors a force equal to 2×10−7 newton per meter of length.” New definition: “The ampere, symbol A, is the SI unit of electric current. It is defined by takin",
+      "summary": null,
+      "date": "2019-05-20",
+      "site": "spinningnumbers.org"
+    },
+    {
+      "index": 3,
+      "url": "https://opticsjournal.net/Articles/OJ4c9e2b3e8fb4b102/Abstract",
+      "title": "Precision measurements of elementary charge and the redefinition of the ampere Journal of Semiconductors -- 中国光学期刊网",
+      "snippet": "the self-consistent set of the basic constants of electric quantities recommended in 2014 by the Committee on Data for Science and Technology (CODATA). SHEN Nai-Cheng. Precision measurements of elementary charge and the redefinition of the ampere[J]. Journal of Semiconductors, 2019, 48(4): .",
+      "summary": null,
+      "date": "2019-12-10",
+      "site": "opticsjournal.net"
+    },
+    {
+      "index": 4,
+      "url": "https://doi.org/10.1016/j.crhy.2019.02.003",
+      "title": "The ampere and the electrical units in the quantum era",
+      "snippet": "[L'ampère et les unités électriques à l'ère quantique] 1 Laboratoire national de métrologie et d'essais, 29, avenue Roger-Hennequin, 78197 Trappes, France Comptes Rendus. Physique, The new International System of Units / Le nouveau Système international d’unités, Volume 20 (2019) no. 1-2, pp. 92-128. En fixant deux constantes fondamentales de la mécanique quantique, la constante de Planck h et la charge élémentaire e , le « Système international » (SI) d'unités révisé prend explicitement en considération la mécanique quantique. Cette évolution souligne également l'importance de cette théorie, ",
+      "summary": null,
+      "date": "2019-01-01",
+      "site": "doi.org"
+    },
+    {
+      "index": 6,
+      "url": "https://www.sec.gov/Archives/edgar/data/1004155/000009212221000006/R75.htm",
+      "title": "无标题",
+      "snippet": "REGULATORY MATTERS - APC Rate ERC (Details) - Alabama Power $ in Millions 1 Months Ended 12 Months Ended Dec. 01, 2020 USD ($) $ / KWH_Kilowatt_hour Apr. 30, 2018 $ / KWH_Kilowatt_hour Jan. 31, 2022 $ / KWH_Kilowatt_hour Oct. 31, 2020 USD ($) Dec. 31, 2019 USD ($) $ / KWH_Kilowatt_hour May 31, 2018 $ / KWH_Kilowatt_hour Dec. 31, 2020 USD ($) $ / KWH_Kilowatt_hour Aug. 07, 2020 USD ($) Feb. 28, 2019 USD ($) Dec. 31, 2018 USD ($) Schedule of Regulatory Assets and Liabilities [Line Items] Current billing rates under rate ECR (usd per KWH) | $ / KWH_Kilowatt_hour 1.960 0.02015 0.02160 0.02353 0.05",
+      "summary": null,
+      "date": "2020-12-01",
+      "site": "sec.gov"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 5,
+      "url": "https://www.sohu.com/a/335309218_679916",
+      "title": "2019电费调整通知,要降价了!用电收费标准出炉......_电价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://kzm.shangxueba.com/E5F0E7D5.html",
+      "title": "根据《国家发展改革委关于完善居民阶梯电价制度的通知》(发改价格【2013】2523号)《国家发 - 上学吧试题问答中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 8,
+      "url": "http://fgw.qinghai.gov.cn/zfxxgk/sdzdgknr/fgwwj/201905/W020190530541115569161.xls",
+      "title": "2019",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 9,
+      "url": "http://fgw.qinghai.gov.cn/xwzx/tzgg/201906/P020190613560428396616.xls",
+      "title": "2019",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://lvshi.sogou.com/article/detail/8UI8YTZHKGZO.html?gf=102",
+      "title": "居民用电标准_搜狗律师",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.gzxy.gov.cn/hdjl/zsk/202011/t20201107_65075707.html",
+      "title": "兴义市人民政府 - 常见问题库",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://finance.sina.com.cn/roll/2019-07-03/doc-ihytcitk9450616.shtml",
+      "title": "埃及从7月1日开始执行新阶梯电价阶梯电价_新浪财经_新浪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.faniuwenda.com/Audio/Index/show/id/27398.html",
+      "title": "居民用电标准_郑州王银萍律师_精彩语音问答_法妞问答",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://m.shangxueba.cn/3945394.html",
+      "title": "根据《国家发展改革委印发关于居民生活用电试行阶梯电价的指导意见的通知》规定,居民用户原则上以()为单位,执行居民阶梯电价。 - 赏学吧",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=95A47695C5314F2CE05397BE0A0AB3E0",
+      "title": "国家标准 - 全国标准信息公共服务平台",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.daodoc.com/fanwen/qitafanwen/4422636.html",
+      "title": "基本电费收取管理办法_电费管理办法",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "d0a36a680375d9f7c031b68056cfb7ec096b0d65b4029b41d955752bfd29c6cd",
+    "candidates": "316e782d4e07e97192af2d78440211fb44a12874fe686d2a02460bc62c8ffa3c",
+    "file": "e8d30a8eee3a865057a52c3bae4167f200cfeb96808e07589a3a0ae2bbd8c4e1"
+  }
+}

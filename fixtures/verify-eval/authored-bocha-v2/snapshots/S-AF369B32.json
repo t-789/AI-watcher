@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-AF369B32",
+  "query_id": "b4-holdout/FAM-B4A-DOTNET-LTS/q3",
+  "provider": "bocha",
+  "query": "What's new in .NET 10 supported for three years as a long-term support (LTS) release learn.microsoft.com",
+  "clean_query": "What's new in .NET 10 supported for three years as a long-term support (LTS) rel",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:08Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/qq_41160012/article/details/151331073",
+      "title": ".NET10震撼发布:LTS版5大颠覆特性_dotnet10-CSDN博客",
+      "snippet": ".NET\n10正式发布!LTS版带来哪些颠覆性更新?\n2025年2月25日微软终于正式发布了.NET\n10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体",
+      "summary": ".NET\n10正式发布!LTS版带来哪些颠覆性更新?\n2025年2月25日微软终于正式发布了.NET\n10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体验,带你全面解析这次更新带来的重磅特性。\n一、什么是LTS?为什么.NET\n10如此重要?\n首先明确一点:.NET\n10是LTS(Long-Term\nSupport)版本!这意味着它将获得为期3年的官方支持和补丁更新,是企业级应用和重大项目的首选版本。\n如果你还在犹豫是否升级,看完本文介绍的这些颠覆性更新,你一定会迫不及待地想要尝试!\n二、五大颠覆性特性抢先看\n2.1\n性能飞跃:JIT编译器全面进化\n.NET\n10的JIT编译器进行了深度优化,带来了前所未有的性能提升:\n//\n示例:.NET\n10中方法内联优化更加激进\npublic\nclass\nPerformanceDemo\n{\n//\n这样的小方法在.NET\n10中更容易被内联优化\npublic\nint\nCalculate(int\na,\nint\nb)\n{\nreturn\nAdd(a,\nb)\n*\n2;\n}\nprivate\nint\nAdd(int\nx,\nint\ny)\n=>\nx\n+\ny;\n}\n实测数据:在基准测试中,数值计算密集型任务性能提升高达**20-40%,内存分配减少约15%**。\n2.2\n原生AOT:无需运行时,启动即巅峰\n原生AOT(Ahead-of-Time)编译不再是预览功能:\n#\n发布为原生AOT应用\ndotnet\npublish\n-p:PublishAot=true\n-p:SelfContained=true\n优势:\n2.3\nC#\n14:语法糖再进化\nC#\n14带来了更简洁优雅的语法:\n//\n1.\n主构造函数\n-\n现在可以在任何class和struct中使用\npublic\nclass\nUserService(IL",
+      "date_published": "2025-09-08T19:58:06+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 2,
+      "url": "https://www.leavescn.com/Articles/Content/3886",
+      "title": ".NET 10 LTS正式发布:AI原生时代开启,.NET开发者迎来十年级机遇",
+      "snippet": ".NET\n10\nLTS正式发布,三年长期支持为企业保驾护航\n2025年11月,微软正式发布\n.NET\n10\nLTS,这是继.NET\n8之后的又一长期支持版本。按照官方生命周期策略,.NET\n10\n将获",
+      "summary": ".NET\n10\nLTS正式发布,三年长期支持为企业保驾护航\n2025年11月,微软正式发布\n.NET\n10\nLTS,这是继.NET\n8之后的又一长期支持版本。按照官方生命周期策略,.NET\n10\n将获得\n3年支持,持续到2028年11月,期间会持续提供安全更新与性能优化,非常适合企业级生产环境部署。长期支持版本(LTS)的意义在于稳定与可持续升级。对于大型企业系统、金融平台以及高并发互联网应用来说,稳定的框架版本意味着更低的运维成本和更可控的技术演进路径。\n.NET\n10不仅延续了.NET一贯的跨平台优势,还进一步加强了在\nWindows、Linux、macOS以及容器环境中的运行性能,使其成为现代云原生应用的重要基础设施之一。\nAI原生能力加入,开发模式进入AI协作时代\n.NET\n10最引人关注的变化之一,是微软将\nAI能力深度融入开发工具链与运行时生态。在新的开发体验中,AI不仅仅是辅助工具,而是成为开发流程的一部分。例如:\nAI性能分析器可自动分析CPU和内存使用情况\nAI调试助手可定位性能瓶颈与潜在Bug\nAI优化建议可自动生成性能测试代码\nCopilot能够理解上下文并优化代码结构\n这些能力意味着开发者可以更快定位问题、优化性能,并减少大量重复性的调试工作。AI甚至能够直接分析应用运行行为并给出优化建议,大幅提升开发效率。在微服务、高并发API、云原生应用等复杂系统中,这种AI辅助开发模式将成为新的标准。\n性能全面升级:史上最快的.NET版本\n微软在.NET\n10中对运行时进行了大量底层优化,使其成为\n迄今为止性能最强的.NET版本。主要性能升级包括:\nSIMD硬件加速能力增强\n循环优化与栈分配改进\n垃圾回收(GC)效率提升\nNativeAOT编译进一步优化\n这些优化能够显著提升高负载应用的吞吐能力,同时减少内存占用。特别是在\nAI推理、数据计算、图像处理等场景",
+      "date_published": "2026-03-17T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 3,
+      "url": "https://www.leavescn.com/Articles/Content/3755",
+      "title": ".NET 10 正式版发布:十大重磅新特性一览",
+      "snippet": "随着\n.NET\n10(以下简称\n.NET\n10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web\n框架和云原生方向带来了诸多突破。下面",
+      "summary": "随着\n.NET\n10(以下简称\n.NET\n10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web\n框架和云原生方向带来了诸多突破。下面,我将从多个维度梳理\n.NET\n10\n的核心亮点,帮助你快速掌握这次更新值得关注的地方。\n.NET\n10.0正式版下载地址:https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0\n长期支持版本(LTS)定位\n.NET\n10\n是微软新一代\nLTS\n版本。LTS\n意味着开发者和团队可以依托更长的支持生命周期,用于生产环境的稳定构建。这意味着如果你正在计划中大型应用或希望规避频繁版本迁移的成本,.NET\n10\n是一个值得考虑的基底。\n运行时系统的性能提升\n.NET\n10\n在运行时层面做了大量优化,目标是“更多性能、更低延迟、更小体量”。主要包括:\nJIT\n(即时编译器)增强:更\naggressive\n的内联(inlining)、方法虚拟化消除(de-virtualization)、结构体(struct)参数的代码生成优化。\n支持更现代底层指令集(比如\nAVX\n10.2)以提升高性能场景。\nNative\nAOT(Ahead\nOf\nTime\n编译)增强,让编译成本地代码的应用体量更小、启动更快。\n更好地进行栈分配(stack\nallocation)与循环反转(loop\ninversion)优化,从而在热路径上获得显著提升。\n这些改进意味着在高频调用、大量数据处理、低延迟需求的系统中,.NET\n10\n能带来更好的运行效果。\n核心库(Libraries)与\nAPI\n扩展\n在核心库方面,.NET\n10\n引入了许多新的\nAPI,并扩展了原有模块,以下是一些重点:\n加密/安全:新增后量子(post-quantum)密码学支持,扩大了\nWin",
+      "date_published": "2025-11-13T00:00:00+08:00",
+      "site_name": "绿叶社区"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/tianqing/p/archive/2025/12/21",
+      "title": "2025 年 12月 21 日 随笔档案 - Eric zhou - 博客园",
+      "snippet": "摘要:\n首先.NET10是一个LTS版本,微软官方支持3年,所以作为最新的主力版本,可以尽快升级使用。\n今天我们详细介绍一下.NET\n10的一些新功能-JIT编译器改进\n.NET\n10\n的\nJIT\n改",
+      "summary": "摘要:\n首先.NET10是一个LTS版本,微软官方支持3年,所以作为最新的主力版本,可以尽快升级使用。\n今天我们详细介绍一下.NET\n10的一些新功能-JIT编译器改进\n.NET\n10\n的\nJIT\n改进不是让慢代码变快,而是让“设计良好的代码不再被性能惩罚”。\n对业务代码是否有“侵入性”?几乎没有\n不需要改\n阅读全文",
+      "date_published": "2025-12-21T11:26:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 5,
+      "url": "https://m.xitongzhijia.net/news/20251112/302673.html",
+      "title": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日-系统之家",
+      "snippet": "微软发布\n.NET\n10\n版本:提供\n3\n年支持,直至\n2028\n年\n11\n月\n10\n日\nlihong\n2025-11-12\n15:53:55\n系统之家\n11\n月\n12\n日最新消息,在\n.NET\nCo",
+      "summary": "微软发布\n.NET\n10\n版本:提供\n3\n年支持,直至\n2028\n年\n11\n月\n10\n日\nlihong\n2025-11-12\n15:53:55\n系统之家\n11\n月\n12\n日最新消息,在\n.NET\nConf\n2025\n大会上,微软正式发布了\n.NET\n10。作为一个长期支持(LTS)版本,.NET\n10\n将获得为期三年的官方安全补丁与服务支持,直至\n2028\n年\n11\n月\n10\n日。微软官方称其为“迄今为止最高效、最现代、最安全、最智能、性能最高的\n.NET\n版本”。\n.NET\n10:点击下载\n.NET\n是一个免费、开源、跨平台的开发人员平台,用于构建各种应用程序,如\nWeb、移动、桌面和游戏。它由微软开发,包含用于构建应用程序的工具、库和语言。C#\n是\n.NET\n的主要编程语言之一。\n系统之家援引博文介绍,微软将\n.NET\n10\n定位为一次全面的性能与可靠性升级,涵盖运行时(Runtime)、编译器、库和开发工具等多个层面。\n.NET\n10\n最引人注目的亮点在于其无需修改应用代码,即可获得的性能增益。新版本深度优化\nJIT(即时编译)和代码生成,通过改进内联、方法去虚拟化等技术,减少了高频代码路径的开销。\n同时,它增强支持新硬件指令(如\nAVX10.2)和\nArm64\n平台,并调优垃圾回收器(GC)以减少应用停顿。对于\nCPU\n密集型的云服务(如\nmicroservices、Web\nAPI),这些改进可以直接转化为更低的\nCPU\n使用率和延迟,从而有效降低云服务器成本。\n新版本极大地强化了\nAI\n在开发工作流中的作用。配套发布的\nVisual\nStudio\n2026\n预览版内置了多项\nAI\n优先功能,例如能够理解代码上下文的“自适应粘贴”、集成在右键菜单中的\nCopilot\n聊天,以及\nAI\n辅助的性能分析器。\n这些工具旨在减少开发者的心智负担,加快编码和调试速度。不过,",
+      "date_published": "2025-11-12T15:53:55+08:00",
+      "site_name": "系统之家官网"
+    },
+    {
+      "index": 6,
+      "url": "https://xie.infoq.cn/article/2590d65fd48d38cb03c8d6382",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_C#_追逐时光者_InfoQ写作社区",
+      "snippet": "前言好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。长期支持版本(LTS).NET\n10\n",
+      "summary": "前言好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。长期支持版本(LTS).NET\n10\n是一个长期支持版本(LTS)\n,将支持三年\n,直至\n2028\n年\n11\n月\n10\n日。我们强烈建议生产环境中的应用程序升级到\n.NET\n10,以便享受更长的支持周期、显著的性能提升以及众多新功能。下载\n.NET\n10\n体验.NET\n10\n应用更快,内存占用更低.NET\n10\n是迄今为止速度最快的\n.NET\n版本,在运行时、工作负载和语言层面都进行了全面优化。.NET\n10\n中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10主要改进:JIT\n编译器增强:\n改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。NativeAOT\n改进:\n生成体积更小、运行更快的提前编译应用。运行时优化:\n增强的循环反转(loop\ninversion)和栈分配(stack\nallocation)策略,带来可衡量的性能提升。硬件加速方面:支持尖端英特尔芯片的\nAVX10.2\n指令集,以及用于高级向量化的\nArm64\nSVE\n指令集,配合\nArm64\n写屏障优化可将垃圾回收(GC)暂停时间缩短\n8-20%。C#\n14\n新特性C#\n14\n引入了多项新功能与增强,旨在提升开发者的工作效率与代码质量。主要更新包括:字段支持的属性:提供了从自动实现属性过渡到编写自定义\nget\n和\nset\n访问器的更平滑路径。你可以使用上下文关键字\nfield\n来访问编译器生成的支持字段。对未绑定泛型类型的\nnameof\n支持:nameof\n表达式现在支持未绑定的泛型类型,例如\nList<>,它返回类型的名称,而无需类型参数",
+      "date_published": "2025-11-13T00:00:00+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.csdn.net/qq_37237487/article/details/154803204",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_net10-CSDN博客",
+      "snippet": "前言\n好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。\n长期支持版本(LTS)\n.NET\n",
+      "summary": "前言\n好消息,.NET\n团队于\n2025\n11\n月\n11\n日宣布\n.NET\n10\n正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的\n.NET\n版本。\n长期支持版本(LTS)\n.NET\n10\n是一个长期支持版本(LTS)\n,将支持三年\n,直至\n2028\n年\n11\n月\n10\n日。我们强烈建议生产环境中的应用程序升级到\n.NET\n10,以便享受更长的支持周期、显著的性能提升以及众多新功能。\n下载\n.NET\n10\n体验\n.NET\n10\n应用更快,内存占用更低\n.NET\n10\n是迄今为止速度最快的\n.NET\n版本,在运行时、工作负载和语言层面都进行了全面优化。\n.NET\n10\n中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10\n主要改进:\nJIT\n编译器增强:\n改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。\nNativeAOT\n改进:\n生成体积更小、运行更快的提前编译应用。\n运行时优化:\n增强的循环反转(loop\ninversion)和栈分配(stack\nallocation)策略,带来可衡量的性能提升。\n硬件加速方面:支持尖端英特尔芯片的AVX10.2指令集,以及用于高级向量化的Arm64\nSVE指令集,配合Arm64写屏障优化可将垃圾回收(GC)暂停时间缩短8-20%。\nC#\n14\n新特性\nC#\n14\n引入了多项新功能与增强,旨在提升开发者的工作效率与代码质量。主要更新包括:\n字段支持的属性:提供了从自动实现属性过渡到编写自定义\nget\n和\nset\n访问器的更平滑路径。你可以使用上下文关键字\nfield\n来访问编译器生成的支持字段。\n对未绑定泛型类型的\nnameof\n支持:nameof\n表达式现在支持未绑定的泛型类型,例如\nList<>,它返回类型的",
+      "date_published": "2025-11-14T07:30:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 8,
+      "url": "https://huangyanbin.blog.csdn.net/article/details/154739806",
+      "title": "【.NET10】正式发布!微软开启智能开发生态新纪元_net10稳定版发布-CSDN博客",
+      "snippet": "一场性能与智能的开发革命已经到来,三年长期支持为企业级应用保驾护航。\n北京时间2025年11月12日,微软在.NET\nConf\n2025在线大会上正式宣布.NET\n10发布。作为长期支持版本,.NET",
+      "summary": "一场性能与智能的开发革命已经到来,三年长期支持为企业级应用保驾护航。\n北京时间2025年11月12日,微软在.NET\nConf\n2025在线大会上正式宣布.NET\n10发布。作为长期支持版本,.NET\n10将提供三年的技术支持,直至2028年11月。\n这一具有里程碑意义的版本不仅在运行时性能、AI/ML集成、开发工具链及跨平台兼容性等方面实现了突破性升级,更标志着.NET平台向智能化与高性能计算迈出了关键一步。\n01\n性能突破:重塑开发体验的底层革新\n.NET\n10再次刷新了“史上最快.NET”的记录。通过底层运行时重构,这一版本带来了显著的性能增益,官方基准测试数据对比.NET\n9显示有多项指标大幅提升。\nJIT编译速度提升37.5%,从120ms优化至75ms,显著缩短代码编译耗时。\n垃圾回收暂停时间减少52%,从250ms降至120ms,提升了高负载场景响应能力。\n服务端启动时间缩短43.75%,从3.2s优化至1.8s,极大加速了云原生应用冷启动。\n这些优化源于多项技术创新:方法去虚拟化消除了虚方法调用开销,栈分配优化支持值类型数组直接在栈上分配,以及增加了对英特尔AVX10.2指令集的支持。\n微软性能团队称:“这是.NET运行时史上最激进的一次性能重构,通过JIT编译器与硬件的协同优化,我们实现了吞吐量与延迟的双重突破。”\n02\n语言进化:C#\n14与F#\n10的简洁之道\nC#\n14进一步简化了开发者的日常编码工作。\n扩展成员field\n关键字隐式跨度转换未绑定泛型类型和\nnameof带修饰符的简单\nlambda\n参数更多部分成员用户自定义复合赋值Null\n条件分配\n03\nAI原生:从工具集成到框架级赋能\n.NET\n10将AI/ML能力深度嵌入框架核心,成为微软AI战略的技术基石。\nML.NET框架扩展简化了预测分析、自动化决策流程,支持本地模型(如Phi-Si",
+      "date_published": "2025-11-12T15:35:26+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 9,
+      "url": "https://www.yisu.com/jc/375137.html",
+      "title": "Java10的新特性有哪些 - 开发技术 - 亿速云",
+      "snippet": "本篇文章为大家展示了Java10的新特性有哪些,内容简明扼要并且容易理解,绝对能使你眼前一亮,通过这篇文章的详细介绍希望你能有所收获。 长期支持模式 从2017年开始,Oracle&Java社区宣布将",
+      "summary": "本篇文章为大家展示了Java10的新特性有哪些,内容简明扼要并且容易理解,绝对能使你眼前一亮,通过这篇文章的详细介绍希望你能有所收获。 长期支持模式 从2017年开始,Oracle&Java社区宣布将向为期6个月的Java新节奏转变。它转向了oracle javase产品的长期支持(LTS)模型。 LTS版本的产品将提供甲骨文卓越和持续的支持,并将每3年瞄准一次。 每个Java发行版都是以一个或两个主要特性为模型的,这些特性驱动发行版。任何障碍都会推迟发布和推迟上市。Jigsaw项目是Java9的一个主要特性,它将发布日期推迟了几次,发布时间推迟了1.5年以上。6个月的cadence发布将遵循发布序列。放行列车每6个月有一个时间表。使切口上车的特征;否则它们等待下一列预定的火车。 Oracle JDK与Open JDK之比较 为了对开发人员更加友好,Oracle&Java社区现在将OpenJDK作为主要JDK来推广。这与早些时候相比是一个很大的解脱,当时JDK是适当的,并由Oracle授权,Oracle对重新分发有各种限制。不过,Oracle将继续生产JDK,但只针对长期支持版本。这是朝着更加云和容器友好的方向发展,因为开放的JDK库可以作为容器的一部分分发。 openjdk将每6个月发布一次,而Oracle JDK将每3年发布一次(LTS版本)。 将采用哪些JDK? 大型组织需要时间在不同的版本之间移动;他们会紧紧抓住版本直到他们能做到为止。行业对Java6的采用超过了Java7,然后行业逐渐转向Java8。在我看来,LTS版本将是最受企业青睐的。然而,究竟是oraclejdk的LTS版本还是openjdk还不清楚,部分原因是云计算领域正在进行大量工作。 Java9和Java10是非LTS版本。定于2018年9月发布的Java11将是LTS版本。 Java10功能 让我们",
+      "date_published": "2021-02-07T19:46:23+08:00",
+      "site_name": "亿速云"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/830345510_121798711",
+      "title": ".NET 9 发布:不会是长期维护版本的原因解析_Current_支持_的项目",
+      "snippet": "随着 .NET 9 的发布,开发者们纷纷关注一个关键问题:“.NET 9 是长期维护版本(LTS)吗?”简洁的回答是:不,它是一个标准的 Current 版本,而非 LTS。本文将深入探讨 .NET ",
+      "summary": "随着 .NET 9 的发布,开发者们纷纷关注一个关键问题:“.NET 9 是长期维护版本(LTS)吗?”简洁的回答是:不,它是一个标准的 Current 版本,而非 LTS。本文将深入探讨 .NET 版本的分类以及如何选择合适的版本,一同审视当前 .NET 生态的演变。 首先,让我们明确什么是 LTS 和Current。微软在 .NET 的版本策略中,将版本分为两类:长期支持的 LTS 版本与标准的 Current 版本。LTS 版本通常具有更高的稳定性和更长的支持周期,适合在生产环境中使用。以往,微软承诺为 LTS 版本提供三年的支持,包括安全更新和漏洞修复。而Current 版本则是一个快速迭代的产品,每年会推出一个新版本,支持时间相对较短,通常在下一个版本发布后 6 个月内结束支持。 在当前的版本策略中,微软明确规定奇数版本为 Current(如.NET 5、.NET 7 和.NET 9),偶数版本为 LTS(如.NET 6 和.NET 8)。这意味着 .NET 9 作为奇数版本,只会得到有限的支持,直到 .NET 10 发布后不久就会停止支持。因此,如果你的项目对稳定性要求高,选择 .NET 8 或等待下一个 LTS 版本是一个明智之举。 那么,Current 版本存在的意义何在?Current 版本实际上在推动 .NET 的发展过程中扮演着不可或缺的角色。它提供了一个实验新功能的平台,使开发者在正式 LTS 版本之前,就能提前体验到最新的技术,比如 .NET 7 中的性能改进特性。这种快速迭代的策略不仅让开发者可以尝试新功能,还能有效推动技术生态的发展。 使用 .NET 9 时,开发者需要注意几个事项。首先,在生产环境中,若项目要求长期稳定,最好参考 LTS 版本。如果选择了 .NET 9,则务必制定清晰的升级计划,以确保在支持周期结束前顺利迁移至下一个版本。同时",
+      "date_published": "2024-11-26T07:18:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 11,
+      "url": "https://www.zouht.com/2728.html",
+      "title": "Windows 10 LTSC 是什么,究竟值不值得装? – 颢天",
+      "snippet": "每次Windows 10更新,就是修复一些旧bug和带来更多的新bug,有时候还会给你加上一些这辈子都用不到的废物功能,非常讨人厌。并且除开更新带来的乱七八糟的玩意,Windows 10自带的东西就够",
+      "summary": "每次Windows 10更新,就是修复一些旧bug和带来更多的新bug,有时候还会给你加上一些这辈子都用不到的废物功能,非常讨人厌。并且除开更新带来的乱七八糟的玩意,Windows 10自带的东西就够臃肿了,比如从来不用的“Cortana”、我用的少的“Edge”、没啥用也不准确的“地图”、从来不用的“电影和电视”、最最最恶心的“画图3D”、闹钟、日历、便签、天气......这些臃肿的程序和后台服务无疑会浪费一定性能资源。这还不是最主要的,更烦躁的就是不停的系统更新。 为了解决这个问题,我重装了我笔记本的系统,从Windows 10 专业版,换成了Windows 10 企业版 LTSC,经过一个月的体验,来给大家分享一下这个系统的利与弊。 (另外听说Windows 10有些bug到Windows 11还没有修复,不愧是微软啊!) LTS简介 介绍 LTS即Long Term Support,长期支持版。顾名思义,最浅显的意思就是支持的时间长,例如Windows 10 LTSC的支持时限是10年(似乎最新被改为了5年),也就是说微软将为这个系统提供长达10年的安全更新和相关维护。此外,更重要的是LTS版本稳定性更高,它经过了长期和广泛的测试,一般被认为是最稳定的版本。就Windows来说,LTS版本只提供安全更新,不提供功能更新,这样也就大大降低了功能更新bug越来越多的可能。 许多企业级软件都有LTS版本,面向企业用户。因为有许多企业应用环境需要长期稳定地运行,每次宕机都会带来巨大损失,就比如我们都不希望ATM机搭载的Windows蓝屏。 优缺点概括 优点: ◈ 软件更新与安全和维护修复的时间很长 ◈ 广泛的测试 ◈ 软件更新不会带来破坏系统的变化 ◈ 你有足够的时间为下一个 LTS 版本准备系统 缺点: ◈ 不提供最新和最强的功能 ◈ 你可能会错过最新的硬件支持 ◈ 你也",
+      "date_published": "2022-04-04T20:50:12+08:00",
+      "site_name": "www.zouht.com"
+    },
+    {
+      "index": 12,
+      "url": "https://wiki.debian.org/LTS/Extended",
+      "title": "LTS/Extended - Debian Wiki",
+      "snippet": "Extended Long Term Support Extended Long Term Support (ELTS) is a commercial offering to further ext",
+      "summary": "Extended Long Term Support Extended Long Term Support (ELTS) is a commercial offering to further extend the lifetime of Debian releases to 10 years (i.e. 5 supplementary years after the 5 years offered by the LTS project). It is not an official Debian project. Debian's infrastructure and other Debian resources are not involved. The project is managed by Freexian . Their customers decide the scope of supported packages but updates and security fixes will be available for all Debian users without cost. The current ELTS releases are Debian 8 \"Jessie\", Debian 9 \"Stretch\", and Debian 10 \"Buster\". Detailed information about the service, including how to obtain updates can be found on Freexian's Extended LTS page of their website. ELTS time table Version support architecture schedule Debian 7 “Wh",
+      "date_published": "2025-01-23T12:54:31+08:00",
+      "site_name": "wiki.debian.org"
+    },
+    {
+      "index": 13,
+      "url": "https://tech.sina.com.cn/n/2018-10-22/doc-ifxeuwws6959987.shtml",
+      "title": "Win10 1809新政策 .NET Framework 3.5支持到2028年Win10_新浪科技_新浪网",
+      "snippet": "Windows 10 Version 1809(2018年10月更新)虽然因为Bug严重而暂停全员推送,但各项工作仍在继续推进,比如。NET Framework,生命周期政策就已经更新,未来可获得10",
+      "summary": "Windows 10 Version 1809(2018年10月更新)虽然因为Bug严重而暂停全员推送,但各项工作仍在继续推进,比如。NET Framework,生命周期政策就已经更新,未来可获得10年支持。 在此前的Windows 10版本中,。NET Framework一直都被视为操作系统的一部分,而现在Windows 10每年大更新两次,每次更新的支持周期只有18个月,直接导致。NET Framework也跟着失去支持,无法获得后续更新。 比如去年3月份发布的Windows 10 Version 1703(创意者更新),本月就到期终结了,它集成的。NET Framework也跟着没人管了。 Windows 10 1809、Windows Server 2019开始,。NET Framework将变成一款独立的产品,这意味着它可以获得5年的主流支持、5年的拓展支持。 换言之,Windows 10未来继续每年更新两次的同时,。NET Framework 3.5并不会受到影响,每个版本里边都能持续获得更新。 目前,微软已经向Insider内测用户重新推送Windows 10 1809,但全员推送暂无时间表。",
+      "date_published": "2018-10-22T16:37:00+08:00",
+      "site_name": "新浪科技"
+    },
+    {
+      "index": 14,
+      "url": "https://techcommunity.microsoft.com/t5/windows-it-pro-blog/the-next-windows-10-long-term-servicing-channel-ltsc-release/ba-p/2147232",
+      "title": "The next Windows 10 Long Term Servicing Channel (LTSC) release  Microsoft Community Hub",
+      "snippet": "Windows 10 introduced Windows as a service, a method of continually providing new features and capab",
+      "summary": "Windows 10 introduced Windows as a service, a method of continually providing new features and capabilities through regular feature updates. Semi-Annual Channel versions of Windows, such as version 1909, version 2004, and version 20H2, are released twice per year. In addition to Semi-Annual Channel releases of Windows 10 Enterprise, we also developed a Long Term Servicing Channel for Windows, known as Windows 10 Enterprise LTSC, and an Internet of Things (IoT) version known as Windows 10 IoT Enterprise LTSC . Each of these products was designed to have a 10-year support lifecycle, as outlined in our lifecycle documentation . What are we announcing today? Today we are announcing that the next version of Windows 10 Enterprise LTSC and Windows 10 IoT Enterprise LTSC will be released in the se",
+      "date_published": "2021-02-18T10:16:21+08:00",
+      "site_name": "SAP Community"
+    },
+    {
+      "index": 15,
+      "url": "https://www.iteye.com/news/15863?page=1",
+      "title": "Ubuntu 10.4 LTS 发布 - 操作系统 - ITeye资讯",
+      "snippet": "LTS(长期支持)版本,其桌面版本具有 3 年支持,服务器版本具有 5 年支持。 在Ubuntu 10.04 中所添加的新特性主要包括: 全新的主题:从启动画面到登录屏幕,从Metacity/GTK/",
+      "summary": "LTS(长期支持)版本,其桌面版本具有 3 年支持,服务器版本具有 5 年支持。 在Ubuntu 10.04 中所添加的新特性主要包括: 全新的主题:从启动画面到登录屏幕,从Metacity/GTK/图标主题到桌面背景...",
+      "date_published": "2025-02-12T11:53:32+08:00",
+      "site_name": "JavaEye"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://blog.csdn.net/qq_41160012/article/details/151331073",
+      "title": ".NET10震撼发布:LTS版5大颠覆特性_dotnet10-CSDN博客",
+      "snippet": ".NET 10正式发布!LTS版带来哪些颠覆性更新? 2025年2月25日微软终于正式发布了.NET 10——这个备受期待的长期支持版本(LTS)!作为一名深耕.NET领域的技术博主,我第一时间下载体验,带你全面解析这次更新带来的重磅特性。 一、什么是LTS?为什么.NET 10如此重要? 首先明确一点:.NET 10是LTS(Long-Term Support)版本!这意味着它将获得为期3年的官方支持和补丁更新,是企业级应用和重大项目的首选版本。 如果你还在犹豫是否升级,看完本文介绍的这些颠覆性更新,你一定会迫不及待地想要尝试! 二、五大颠覆性特性抢先看 2.1 性能飞跃:JIT编译器全面进化 .NET 10的JIT编译器进行了深度优化,带来了前所未有的性能提升: // 示例:.NET 10中方法内联优化更加激进 public class PerformanceDemo { // 这样的小方法在.NET 10中更容易被内联优化 public int Calculate(int a, int b) { return Add(a, b) * 2; } private int Add(int x, int y) => x + y; } 实测数据:在基准测试中,数值计算密集型任务性能提升高达**20-40%,内存分配减少约15%**。 2.2 原生AOT:无需运行时,启动即巅峰 原生AO",
+      "summary": null,
+      "date": "2025-09-08",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://www.leavescn.com/Articles/Content/3886",
+      "title": ".NET 10 LTS正式发布:AI原生时代开启,.NET开发者迎来十年级机遇",
+      "snippet": ".NET 10 LTS正式发布,三年长期支持为企业保驾护航 2025年11月,微软正式发布 .NET 10 LTS,这是继.NET 8之后的又一长期支持版本。按照官方生命周期策略,.NET 10 将获得 3年支持,持续到2028年11月,期间会持续提供安全更新与性能优化,非常适合企业级生产环境部署。长期支持版本(LTS)的意义在于稳定与可持续升级。对于大型企业系统、金融平台以及高并发互联网应用来说,稳定的框架版本意味着更低的运维成本和更可控的技术演进路径。 .NET 10不仅延续了.NET一贯的跨平台优势,还进一步加强了在 Windows、Linux、macOS以及容器环境中的运行性能,使其成为现代云原生应用的重要基础设施之一。 AI原生能力加入,开发模式进入AI协作时代 .NET 10最引人关注的变化之一,是微软将 AI能力深度融入开发工具链与运行时生态。在新的开发体验中,AI不仅仅是辅助工具,而是成为开发流程的一部分。例如: AI性能分析器可自动分析CPU和内存使用情况 AI调试助手可定位性能瓶颈与潜在Bug AI优化建议可自动生成性能测试代码 Copilot能够理解上下文并优化代码结构 这些能力意味着开发者可以更快定位问题、优化性能,并减少大量重复性的调试工作。AI甚至能够直接分析应用运行行为并给出优化建议,大幅提升开发效率。在微服务、高并发API、云原生应用等复杂系统中,这",
+      "summary": null,
+      "date": "2026-03-17",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.leavescn.com/Articles/Content/3755",
+      "title": ".NET 10 正式版发布:十大重磅新特性一览",
+      "snippet": "随着 .NET 10(以下简称 .NET 10)正式发布,这一作为长期支持(LTS)版本的平台更新,不仅在性能与稳定性上提升显著,也在开发者体验、语言特性、Web 框架和云原生方向带来了诸多突破。下面,我将从多个维度梳理 .NET 10 的核心亮点,帮助你快速掌握这次更新值得关注的地方。 .NET 10.0正式版下载地址:https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0 长期支持版本(LTS)定位 .NET 10 是微软新一代 LTS 版本。LTS 意味着开发者和团队可以依托更长的支持生命周期,用于生产环境的稳定构建。这意味着如果你正在计划中大型应用或希望规避频繁版本迁移的成本,.NET 10 是一个值得考虑的基底。 运行时系统的性能提升 .NET 10 在运行时层面做了大量优化,目标是“更多性能、更低延迟、更小体量”。主要包括: JIT (即时编译器)增强:更 aggressive 的内联(inlining)、方法虚拟化消除(de-virtualization)、结构体(struct)参数的代码生成优化。 支持更现代底层指令集(比如 AVX 10.2)以提升高性能场景。 Native AOT(Ahead Of Time 编译)增强,让编译成本地代码的应用体量更小、启动更快。 更好地进行栈分配(stack allocat",
+      "summary": null,
+      "date": "2025-11-13",
+      "site": "leavescn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://m.xitongzhijia.net/news/20251112/302673.html",
+      "title": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日-系统之家",
+      "snippet": "微软发布 .NET 10 版本:提供 3 年支持,直至 2028 年 11 月 10 日 lihong 2025-11-12 15:53:55 系统之家 11 月 12 日最新消息,在 .NET Conf 2025 大会上,微软正式发布了 .NET 10。作为一个长期支持(LTS)版本,.NET 10 将获得为期三年的官方安全补丁与服务支持,直至 2028 年 11 月 10 日。微软官方称其为“迄今为止最高效、最现代、最安全、最智能、性能最高的 .NET 版本”。 .NET 10:点击下载 .NET 是一个免费、开源、跨平台的开发人员平台,用于构建各种应用程序,如 Web、移动、桌面和游戏。它由微软开发,包含用于构建应用程序的工具、库和语言。C# 是 .NET 的主要编程语言之一。 系统之家援引博文介绍,微软将 .NET 10 定位为一次全面的性能与可靠性升级,涵盖运行时(Runtime)、编译器、库和开发工具等多个层面。 .NET 10 最引人注目的亮点在于其无需修改应用代码,即可获得的性能增益。新版本深度优化 JIT(即时编译)和代码生成,通过改进内联、方法去虚拟化等技术,减少了高频代码路径的开销。 同时,它增强支持新硬件指令(如 AVX10.2)和 Arm64 平台,并调优垃圾回收器(GC)以减少应用停顿。对于 CPU 密集型的云服务(如 microservices、Web",
+      "summary": null,
+      "date": "2025-11-12",
+      "site": "xitongzhijia.net"
+    },
+    {
+      "index": 6,
+      "url": "https://xie.infoq.cn/article/2590d65fd48d38cb03c8d6382",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_C#_追逐时光者_InfoQ写作社区",
+      "snippet": "前言好消息,.NET 团队于 2025 11 月 11 日宣布 .NET 10 正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的 .NET 版本。长期支持版本(LTS).NET 10 是一个长期支持版本(LTS) ,将支持三年 ,直至 2028 年 11 月 10 日。我们强烈建议生产环境中的应用程序升级到 .NET 10,以便享受更长的支持周期、显著的性能提升以及众多新功能。下载 .NET 10 体验.NET 10 应用更快,内存占用更低.NET 10 是迄今为止速度最快的 .NET 版本,在运行时、工作负载和语言层面都进行了全面优化。.NET 10 中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10主要改进:JIT 编译器增强: 改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。NativeAOT 改进: 生成体积更小、运行更快的提前编译应用。运行时优化: 增强的循环反转(loop inversion)和栈分配(stack allocation)策略,带来可衡量的性能提升。硬件加速方面:支持尖端英特尔芯片的 AVX10.2 指令集,以及用于高级向量化的 Arm64 SVE 指令集,配合 Arm64 写屏障优化可将垃圾回收(GC)暂停时间缩短 8-20%。",
+      "summary": null,
+      "date": "2025-11-13",
+      "site": "infoq.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://blog.csdn.net/qq_37237487/article/details/154803204",
+      "title": "好消息,.NET 10 正式发布,更智能、更安全、更高性能的统一开发平台!_net10-CSDN博客",
+      "snippet": "前言 好消息,.NET 团队于 2025 11 月 11 日宣布 .NET 10 正式发布,这是迄今为止最高效、最现代、最安全、最智能且性能最高的 .NET 版本。 长期支持版本(LTS) .NET 10 是一个长期支持版本(LTS) ,将支持三年 ,直至 2028 年 11 月 10 日。我们强烈建议生产环境中的应用程序升级到 .NET 10,以便享受更长的支持周期、显著的性能提升以及众多新功能。 下载 .NET 10 体验 .NET 10 应用更快,内存占用更低 .NET 10 是迄今为止速度最快的 .NET 版本,在运行时、工作负载和语言层面都进行了全面优化。 .NET 10 中的性能改进详细介绍:https://devblogs.microsoft.com/dotnet/announcing-dotnet-10 主要改进: JIT 编译器增强: 改进了内联、循环克隆、方法去虚拟化,以及优化了结构体参数的代码生成功能。 NativeAOT 改进: 生成体积更小、运行更快的提前编译应用。 运行时优化: 增强的循环反转(loop inversion)和栈分配(stack allocation)策略,带来可衡量的性能提升。 硬件加速方面:支持尖端英特尔芯片的AVX10.2指令集,以及用于高级向量化的Arm64 SVE指令集,配合Arm64写屏障优化可将垃圾回收(GC)暂停时间缩短8",
+      "summary": null,
+      "date": "2025-11-14",
+      "site": "csdn.net"
+    },
+    {
+      "index": 8,
+      "url": "https://huangyanbin.blog.csdn.net/article/details/154739806",
+      "title": "【.NET10】正式发布!微软开启智能开发生态新纪元_net10稳定版发布-CSDN博客",
+      "snippet": "一场性能与智能的开发革命已经到来,三年长期支持为企业级应用保驾护航。 北京时间2025年11月12日,微软在.NET Conf 2025在线大会上正式宣布.NET 10发布。作为长期支持版本,.NET 10将提供三年的技术支持,直至2028年11月。 这一具有里程碑意义的版本不仅在运行时性能、AI/ML集成、开发工具链及跨平台兼容性等方面实现了突破性升级,更标志着.NET平台向智能化与高性能计算迈出了关键一步。 01 性能突破:重塑开发体验的底层革新 .NET 10再次刷新了“史上最快.NET”的记录。通过底层运行时重构,这一版本带来了显著的性能增益,官方基准测试数据对比.NET 9显示有多项指标大幅提升。 JIT编译速度提升37.5%,从120ms优化至75ms,显著缩短代码编译耗时。 垃圾回收暂停时间减少52%,从250ms降至120ms,提升了高负载场景响应能力。 服务端启动时间缩短43.75%,从3.2s优化至1.8s,极大加速了云原生应用冷启动。 这些优化源于多项技术创新:方法去虚拟化消除了虚方法调用开销,栈分配优化支持值类型数组直接在栈上分配,以及增加了对英特尔AVX10.2指令集的支持。 微软性能团队称:“这是.NET运行时史上最激进的一次性能重构,通过JIT编译器与硬件的协同优化,我们实现了吞吐量与延迟的双重突破。” 02 语言进化:C# 14与F# 10的简洁之道",
+      "summary": null,
+      "date": "2025-11-12",
+      "site": "csdn.net"
+    },
+    {
+      "index": 9,
+      "url": "https://www.yisu.com/jc/375137.html",
+      "title": "Java10的新特性有哪些 - 开发技术 - 亿速云",
+      "snippet": "本篇文章为大家展示了Java10的新特性有哪些,内容简明扼要并且容易理解,绝对能使你眼前一亮,通过这篇文章的详细介绍希望你能有所收获。 长期支持模式 从2017年开始,Oracle&Java社区宣布将向为期6个月的Java新节奏转变。它转向了oracle javase产品的长期支持(LTS)模型。 LTS版本的产品将提供甲骨文卓越和持续的支持,并将每3年瞄准一次。 每个Java发行版都是以一个或两个主要特性为模型的,这些特性驱动发行版。任何障碍都会推迟发布和推迟上市。Jigsaw项目是Java9的一个主要特性,它将发布日期推迟了几次,发布时间推迟了1.5年以上。6个月的cadence发布将遵循发布序列。放行列车每6个月有一个时间表。使切口上车的特征;否则它们等待下一列预定的火车。 Oracle JDK与Open JDK之比较 为了对开发人员更加友好,Oracle&Java社区现在将OpenJDK作为主要JDK来推广。这与早些时候相比是一个很大的解脱,当时JDK是适当的,并由Oracle授权,Oracle对重新分发有各种限制。不过,Oracle将继续生产JDK,但只针对长期支持版本。这是朝着更加云和容器友好的方向发展,因为开放的JDK库可以作为容器的一部分分发。 openjdk将每6个月发布一次,而Oracle JDK将每3年发布一次(LTS版本)。 将采用哪些JDK? 大型组织需要",
+      "summary": null,
+      "date": "2021-02-07",
+      "site": "yisu.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/tianqing/p/archive/2025/12/21",
+      "title": "2025 年 12月 21 日 随笔档案 - Eric zhou - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.sohu.com/a/830345510_121798711",
+      "title": ".NET 9 发布:不会是长期维护版本的原因解析_Current_支持_的项目",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.zouht.com/2728.html",
+      "title": "Windows 10 LTSC 是什么,究竟值不值得装? – 颢天",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wiki.debian.org/LTS/Extended",
+      "title": "LTS/Extended - Debian Wiki",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://tech.sina.com.cn/n/2018-10-22/doc-ifxeuwws6959987.shtml",
+      "title": "Win10 1809新政策 .NET Framework 3.5支持到2028年Win10_新浪科技_新浪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://techcommunity.microsoft.com/t5/windows-it-pro-blog/the-next-windows-10-long-term-servicing-channel-ltsc-release/ba-p/2147232",
+      "title": "The next Windows 10 Long Term Servicing Channel (LTSC) release  Microsoft Community Hub",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.iteye.com/news/15863?page=1",
+      "title": "Ubuntu 10.4 LTS 发布 - 操作系统 - ITeye资讯",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "f9428885a272aee94e5b3b238a4351296ece6d31144c62ad8dbc5bcdc5a75088",
+    "candidates": "9da8e7461c537b2fe02f6513095d3cabfe7157b7fa223ecdf9d4d5964a3dc455",
+    "file": "e62de512f7dde4b853bc013295251784d9a0ed2c474ffe13bfb7957fa57bb91e"
+  }
+}

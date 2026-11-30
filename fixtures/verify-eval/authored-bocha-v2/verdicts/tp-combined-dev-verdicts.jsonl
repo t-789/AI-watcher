@@ -1,0 +1,2 @@
+{"case_id":"RSDL242X","claim_id":"C1","snapshot_id":"S-902C51D9","snippet":"abstain","body":"true","gap":null,"annotator":"tp-combined-dev-reconstructed","note":"snippet=abstain 由 tp-snip-1 与 tp-snip-2 一致给出；body=true 依据 tp-body-1 交回：正文 P「2024年，全国一般公共预算支出284612亿元，比上年增长3.6%」（new.qq×2/澎湃/搜狐四份一致）。源 verdict 文件在合并时被误清理，本行按交回记录重建。"}
+{"case_id":"RSDL242X","claim_id":"C2","snapshot_id":"S-902C51D9","snippet":"abstain","body":"false","gap":null,"annotator":"tp-combined-dev-reconstructed","note":"snippet=abstain 同上；body=false 依据 tp-body-1：正文为「政府性基金预算收入62090亿元」，断言 52090 亿元差一数位。"}

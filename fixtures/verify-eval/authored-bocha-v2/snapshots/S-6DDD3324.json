@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-6DDD3324",
+  "query_id": "b1/FAM-B1-ARTEMIS1-DURATION/q1",
+  "provider": "bocha",
+  "query": "NASA Artemis I mission duration 25 days 10 hours 53 minutes Dec. 11, 2022 溅落 阿耳忒弥斯一号",
+  "clean_query": "NASA Artemis I mission duration 25 days 10 hours 53 minutes Dec. 11, 2022 溅落 阿耳忒",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:31Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.nasa.gov/blogs/artemis/2022/12/11/artemis-i-flight-day-26-orion-splashes-down-concluding-historic-artemis-i-mission/",
+      "title": "Artemis I - Flight Day 26: Orion splashes down, concluding historic Artemis I mission - NASA",
+      "snippet": "Artemis\nI\n–\nFlight\nDay\n26:\nOrion\nsplashes\ndown,\nconcluding\nhistoric\nArtemis\nI\nmissionAt\n12:40\np.m.\nE",
+      "summary": "Artemis\nI\n–\nFlight\nDay\n26:\nOrion\nsplashes\ndown,\nconcluding\nhistoric\nArtemis\nI\nmissionAt\n12:40\np.m.\nEST,\nDec.\n11,\n2022,\nNASA’s\nOrion\nspacecraft\nfor\nthe\nArtemis\nI\nmission\nsplashed\ndown\nin\nthe\nPacific\nOcean\nafter\na\n25.5\nday\nmission\nto\nthe\nMoon.\nOrion\nwill\nbe\nrecovered\nby\nNASA’s\nLanding\nand\nRecovery\nteam,\nU.S.\nNavy\nand\nDepartment\nof\nDefense\npartners\naboard\nthe\nUSS\nPortland\nship.\nCredit:\nNASA/Kim\nShiflett\nNASA’s\nOrion\nspacecraft\nsuccessfully\ncompleted\na\nparachute-assisted\nsplashdown\nin\nthe\nPacific\nOcean\nat\n9:40\nPST,\n12:40\nEST\nas\nthe\nfinal\nmajor\nmilestone\nof\nthe\nArtemis\nI\nmission.\nEngineers\nwill\nperform\nseveral\nadditional\ntests\nwhile\nOrion\nis\nin\nthe\nwater\nand\nbefore\npowering\ndown\nthe\nspacecraft\nand\nhanding\nit\nover\nto\nthe\nrecovery\nteam\naboard\nthe\nUSS\nPortland.\nAt\nthe\ndirection\nof\nthe\nNASA\nrecover",
+      "date_published": "2022-12-11T00:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 2,
+      "url": "https://www.space.com/artemis-program.html",
+      "title": "NASA's Artemis program:Everything you need to know|Space",
+      "snippet": "Facts about NASA's Artemis program, which aims to send astronauts back to the moon and one step clos",
+      "summary": "Facts about NASA's Artemis program, which aims to send astronauts back to the moon and one step closer to Mars.\n When you purchase through links on our site, we may earn an affiliate commission.  Here’s how it works . \nArtist’s concept of a future moon landing carried out under NASA's newly named Artemis program. (Image credit: NASA)\nNASA's Artemis program is an effort to place astronauts on the lunar surface and develop an ongoing presence there. \nNASA  successfully launched Artemis 1  at 01:47 a.m. EST (0647 GMT) on November 16, from Launch Complex 39B at NASA's Kennedy Space Center in Florida. It concluded a  25.5-day lunar mission with a successful splashdown  off the coast of Mexico's Baja Peninsula at 12:40 p.m. EST on Dec. 11, 2022.\nThe program's name is derived from Artemis, the Gr",
+      "date_published": "2022-12-12T08:00:00+08:00",
+      "site_name": "www.space.com"
+    },
+    {
+      "index": 3,
+      "url": "http://www.celestrak.com/events/Artemis-I/",
+      "title": "CelesTrak: Artemis I Mission",
+      "snippet": "Introduction NASA's launch of the Artemis I mission is currently set for a window from 0604–0804 UTC",
+      "summary": "Introduction NASA's launch of the Artemis I mission is currently set for a window from 0604–0804 UTC on 2022 Nov 16 from Launch Complex 39B at the Kennedy SpaceCenter on Cape Canaveral. Launch is planned to occur at 0604 UTC[actual launch time was 43 minutes into the launch window at 0647 UTC].You can find the latest status for the mission from NASA at: https://blogs.nasa.gov/artemis/ or via their live-tracking tool at: https://www.nasa.gov/specials/trackartemis/ and more about the mission itself at: https://www.nasa.gov/specials/artemis/ https://www.nasa.gov/what-is-artemis Tracking Artemis I with BINARY SPACE's SpaceMissionsTM BINARY SPACE is partnering with CelesTrak to provide support for thoseinterested in tracking Artemis I throughout its mission via itsSpaceMissionsTM Web-Edition, u",
+      "date_published": "2022-12-12T03:27:51+08:00",
+      "site_name": "www.celestrak.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.nasa.gov/image-detail/amf-ksc-20221211-ph-rgg01-0001/",
+      "title": "Artemis I Orion Recovery - NASA",
+      "snippet": "Artemis\nI\nOrion\nRecoveryNASA’s\nOrion\nspacecraft\nfor\nthe\nArtemis\nI\nmission\nwas\nsuccessfully\nrecovered",
+      "summary": "Artemis\nI\nOrion\nRecoveryNASA’s\nOrion\nspacecraft\nfor\nthe\nArtemis\nI\nmission\nwas\nsuccessfully\nrecovered\ninside\nthe\nwell\ndeck\nof\nthe\nUSS\nPortland\non\nDec.\n11,\n2022\noff\nthe\ncoast\nof\nBaja\nCalifornia.\nAfter\nlaunching\natop\nthe\nSpace\nLaunch\nSystem\nrocket\non\nNov.\n16,\n2022\nfrom\nthe\nagency’s\nKennedy\nSpace\nCenter\nin\nFlorida,\nOrion\nspent\n25.5\ndays\nin\nspace\nbefore\nreturning\nto\nEarth,\ncompleting\nthe\nArtemis\nI\nmission.Image\nCredit:\nNASA/Regan\nGeeseman",
+      "date_published": "2023-06-15T00:00:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 5,
+      "url": "https://www.hnmdtv.com/keji/2022/0724/155371.html",
+      "title": "环球新消息丨NASA新预告片透露Artemis I潜在发射窗口期 不早于8月29日_中原网视台",
+      "snippet": "将在未来五年内推动的最具历史意义和最重要的任务之一。这是因为这是第一个正确测试专为长期留在太空的宇航员设计的航天器的任务。去我们太阳系的任何地方都需要时间。阿尔忒弥斯一号任务预计将测试航天器在延长任务",
+      "summary": "将在未来五年内推动的最具历史意义和最重要的任务之一。这是因为这是第一个正确测试专为长期留在太空的宇航员设计的航天器的任务。去我们太阳系的任何地方都需要时间。阿尔忒弥斯一号任务预计将测试航天器在延长任务期间的处理能力。 美国宇航局计划在 2030 年代执行的火星任务将导致宇航员在太空中度过六个月以上的时间。因此,证明航天器能够在长途跋涉中正常生存并让宇航员迅速返回至关重要。由于这项任务的重要性,许多人一直在等待了解 Artemis I 发射窗口的时间。现在,美国宇航局给了我们一个线索。 由于该任务至少要到 2022 年8月29 日才会发射,我们知道 NASA 可能会在 8 月底至 2022 年底之间发射。NASA 一直在努力推动今年的这项任务,并且如果他们不得不将其推迟到 2023 年,这将导致对该计划失去信心。",
+      "date_published": "2022-07-24T15:32:40+08:00",
+      "site_name": "南财多媒体"
+    },
+    {
+      "index": 6,
+      "url": "https://www.robot-china.com/news/202212/13/76453.html",
+      "title": "猎户座溅落结束历史性的NASA阿特米斯一号任务_机器人网",
+      "snippet": "在12月13日北京时间上午9:40,美国东部时间下午12:40,美国宇航局的猎户座飞船成功地在太平洋上完成了降落伞辅助下的溅落,这是阿特米斯一号任务的最后一个重要里程碑。工程师们在猎户座落水时,在关闭",
+      "summary": "在12月13日北京时间上午9:40,美国东部时间下午12:40,美国宇航局的猎户座飞船成功地在太平洋上完成了降落伞辅助下的溅落,这是阿特米斯一号任务的最后一个重要里程碑。工程师们在猎户座落水时,在关闭飞船电源并将其移交给美国海军波特兰号上的回收团队之前,又进行了几次测试。 美国东部时间2022年12月11日中午12点40分,美国宇航局用于阿特米斯一号任务的猎户座飞船在完成25.5天的登月任务后,在太平洋上溅落。猎户座将由美国宇航局的登陆和回收团队、美国海军和国防部的合作伙伴在波特兰号上进行回收。资料来源:NASA/Kim Shiflett 在NASA回收主管的指示下,海军潜水员和其他团队成员乘坐几艘充气船接近航天器。当猎户座飞船准备好被拉入船井甲板的水线时,潜水员连接了一条被称为绞盘线的电缆将航天器拉入船内,并有多达四条额外的牵引线连接在乘员舱上。随后绞盘将猎户座拉入飞船井甲板内一个特别设计的回收井中,其他线则控制飞船的运动。猎户座被安置在回收篮组件的上方,技术人员将井甲板的水排干并将其固定在篮上。 2022年12月11日,美国宇航局用于阿特米斯一号任务的猎户座航天器在下加利福尼亚海岸外的美国海军波特兰号的井甲板内成功回收。2022年11月16日,猎户座在空间发射系统火箭上发射,从该机构位于佛罗里达州的肯尼迪航天中心,在返回地球之前在太空中停留了25.5天,从而完成了Artemis I任务。资料来源:美国国家航空航天局 登上飞船后,团队将航天器带到美国海军圣地亚哥基地。他们很快将把它送回美国宇航局肯尼迪航天中心进行检查。佛罗里达州的技术人员将彻底检查猎户座,检索记录在飞船上的数据,卸下飞船上的有效载荷,以及更多工作。 阿特米斯一号是美国宇航局深空探测系统的第一次综合测试--猎户座飞船、SLS火箭和支持性地面系统,也是一系列日益复杂的月球任务中的第一次。通过Artemis任务",
+      "date_published": "2022-12-13T18:04:12+08:00",
+      "site_name": "中国机器人网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.163.com/dy/article/HD1RM1G10511BLFD.html",
+      "title": "NASA新预告片透露Artemis I潜在发射窗口期 不早于8月29日nasa美国宇航局宇航员航天器artemis_网易订阅",
+      "snippet": "美国宇航局在新预告片中,透露了其阿尔忒弥斯一号(Artemis I)月球任务的可能发射窗口期。这项备受期待的任务预估将会在 2022 年8月29 日后发射。为了庆祝即将到来的发射,NASA 制作了一个",
+      "summary": "美国宇航局在新预告片中,透露了其阿尔忒弥斯一号(Artemis I)月球任务的可能发射窗口期。这项备受期待的任务预估将会在 2022 年8月29 日后发射。为了庆祝即将到来的发射,NASA 制作了一个令人振奋的电影预告片。Artemis I 任务是 NASA 将在未来五年内推动的最具历史意义和最重要的任务之一。这是因为这是第一个正确测试专为长期留在太空的宇航员设计的航天器的任务。去我们太阳系的任何地方都需要时间。阿尔忒弥斯一号任务预计将测试航天器在延长任务期间的处理能力。美国宇航局计划在 2030 年代执行的火星任务将导致宇航员在太空中度过六个月以上的时间。因此,证明航天器能够在长途跋涉中正常生存并让宇航员迅速返回至关重要。由于这项任务的重要性,许多人一直在等待了解 Artemis I 发射窗口的时间。现在,美国宇航局给了我们一个线索。由于该任务至少要到 2022 年8月29 日才会发射,我们知道 NASA 可能会在 8 月底至 2022 年底之间发射。NASA 一直在努力推动今年的这项任务,并且如果他们不得不将其推迟到 2023 年,这将导致对该计划失去信心。",
+      "date_published": "2022-07-24T12:26:24+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 8,
+      "url": "https://www.163.com/dy/article/HMB1IAFT05325VRY.html",
+      "title": "【登月】Artemis1任务缩至25天:“像打俄罗斯方块”nasa猎户座artemis飞船sls火箭_网易订阅",
+      "snippet": "底前完成。 阿尔忒弥斯1号任务中,无人的猎户座飞船将前往月球并进入与地球最远距离为480500公里的远距离逆行轨道,在该轨道上停留5天,然后离开轨道返回地球,于12月11日在加利福尼亚州圣地亚哥海岸溅",
+      "summary": "底前完成。 阿尔忒弥斯1号任务中,无人的猎户座飞船将前往月球并进入与地球最远距离为480500公里的远距离逆行轨道,在该轨道上停留5天,然后离开轨道返回地球,于12月11日在加利福尼亚州圣地亚哥海岸溅落。 这项为期25天的任务被NASA看作一项短程任务。此前两次发射尝试中,猎户座计划的飞行时间长达42天。短周期任务仍将实现所有测试目标,只不过是在压缩的时间内完成。",
+      "date_published": "2022-11-16T22:23:40+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 9,
+      "url": "https://news.pconline.com.cn/broadcasting/2211/15609744.html",
+      "title": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏_热点播报_太平洋电脑网资讯中心",
+      "snippet": "据NASA官方消息, “阿尔忒弥斯1号”登月火箭任务预计于北京时间11月16日14时4分(美东时间11月16日凌晨1时4分),在肯尼迪航天中心LC-39B平台发射升空,发射窗口2小时。 这是一次绕月不",
+      "summary": "据NASA官方消息, “阿尔忒弥斯1号”登月火箭任务预计于北京时间11月16日14时4分(美东时间11月16日凌晨1时4分),在肯尼迪航天中心LC-39B平台发射升空,发射窗口2小时。 这是一次绕月不载人飞行测试,为阿尔忒弥斯2号载人绕月,阿尔忒弥斯3号载人登月做准备。 阿尔忒弥斯1号任务时长25天11小时36分,如果顺利发射的话,猎户座飞船预计于2022年12月11日溅落在圣地亚哥海岸,整个航程大约210万公里。 在这次之前,阿尔忒弥斯1号因为天气、燃料泄露等原因连续推迟了数次。",
+      "date_published": "2022-11-16T09:02:00+08:00",
+      "site_name": "太平洋科技资讯中心"
+    },
+    {
+      "index": 10,
+      "url": "http://www.ecns.cn/news/2022-09-04/detail-ihccsiks1361808.shtml",
+      "title": "NASA scrubs second launch for Artemis I moon mission",
+      "snippet": "LINE NASA scrubbed its second launch attempt of the Artemis I lunar mission on Saturday due to a lea",
+      "summary": "LINE NASA scrubbed its second launch attempt of the Artemis I lunar mission on Saturday due to a leak issue. Artemis I is the first integrated test of NASA's deep space exploration systems, involving the Orion spacecraft, a Space Launch System rocket and the ground systems at the agency's Kennedy Space Center in Florida. The second launch attempt was set for 2:17 p.m. Eastern Day Time (1817 GMT) on Saturday, after the first attempt initially scheduled for Aug. 29 was called off due to an engine issue. \"During tanking of the Artemis I mission on Saturday morning, a leak developed in the supply side of the 8-inch (20.3 cm) quick disconnect while attempting to transfer fuel to the rocket,\" NASA tweeted. \"Teams attempted to fix an issue related to a leak in the hardware transferring fuel into",
+      "date_published": "2022-09-04T09:44:42+08:00",
+      "site_name": "Ecns.cn"
+    },
+    {
+      "index": 11,
+      "url": "https://www.toutiao.com/article/7137198094633927202/",
+      "title": "“阿尔忒弥斯1”号首飞在即,人类重返月球进入倒计时 - 今日头条",
+      "snippet": "“阿尔忒弥斯1”号预计在美东时间8月29日8点33分发射。“阿尔忒弥斯1”号将飞行42天,往返旅程达210万千里,包括往返飞越月球背面64374千米,以及两次近距离飞越月球表面以上100千米。",
+      "summary": "“阿尔忒弥斯1”号预计在美东时间8月29日8点33分发射。“阿尔忒弥斯1”号将飞行42天,往返旅程达210万千里,包括往返飞越月球背面64374千米,以及两次近距离飞越月球表面以上100千米。",
+      "date_published": "2022-08-29T15:33:00+08:00",
+      "site_name": "今日头条"
+    },
+    {
+      "index": 12,
+      "url": "https://news.mydrivers.com/1/872/872898.htm",
+      "title": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏--快科技--科技改变未来",
+      "snippet": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏\n2022-11-16\n08:47:13\n出处:快科技\n作者:建嘉\n编辑:建嘉\n评论()\n据NASA官方消息,“阿尔忒弥斯1号”登月火箭任务",
+      "summary": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏\n2022-11-16\n08:47:13\n出处:快科技\n作者:建嘉\n编辑:建嘉\n评论()\n据NASA官方消息,“阿尔忒弥斯1号”登月火箭任务预计于北京时间11月16日14时4分(美东时间11月16日凌晨1时4分),在肯尼迪航天中心LC-39B平台发射升空,发射窗口2小时。\n这是一次绕月不载人飞行测试,为阿尔忒弥斯2号载人绕月,阿尔忒弥斯3号载人登月做准备。\n阿尔忒弥斯1号任务时长25天11小时36分,如果顺利发射的话,猎户座飞船预计于2022年12月11日溅落在圣地亚哥海岸,整个航程大约210万公里。\n在这次之前,阿尔忒弥斯1号因为天气、燃料泄露等原因连续推迟了数次。\n根据官方实时同步信息显示,目前阿尔忒弥斯1号火箭核心级液氢燃料已加注完成,液氧燃料加注进度为85%。\n目前为止,还没出现燃料泄漏的情况,这次能成功发射的概率明显增大。\n值得一提的是,在50年前的今天,NASA“阿波罗17”号也是刚刚完成湿态彩排,同样是在这个发射工位。\n【本文结束】如需转载请务必注明出处:快科技\n责任编辑:建嘉\n给作者大大一些小奖励",
+      "date_published": "2022-11-16T08:47:13+08:00",
+      "site_name": "快科技"
+    },
+    {
+      "index": 13,
+      "url": "https://sat.huijiwiki.com/wiki/Artemis_I",
+      "title": "阿尔忒弥斯1号-卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "snippet": "阿尔忒弥斯1号 Artemis I 性质 无人试验飞船 国籍 美国等 研发机构 波音公司 、 空客防务与航天公司 、 洛克希德·马丁公司 、 诺思罗普·格鲁曼 、 洛克达因公司 、Redwire Sp",
+      "summary": "阿尔忒弥斯1号 Artemis I 性质 无人试验飞船 国籍 美国等 研发机构 波音公司 、 空客防务与航天公司 、 洛克希德·马丁公司 、 诺思罗普·格鲁曼 、 洛克达因公司 、Redwire Space 长度 3.3 m(猎户座飞船);4 m(欧洲服务舱) 直径/翼展 5.03 m(猎户座飞船);4.1 m(欧洲服务舱) 首次发射时间 2022年11月16日 太空停留总时间 25天10小时53分钟[1]COSPAR或OV代号 2022-156A NORAD 54257 服役情况 已退役 轨道数据 阿尔忒弥斯1号 (Artemis I)是阿尔忒弥斯计划的首次无人试验飞行,也是太空发射系统的首次发射,同时是完整的猎户座飞船的首次飞行。[注1]2022年11月16日,搭载猎户座CM-002飞船的太空发射系统block 1在卡纳维拉尔角LC-39B发射。 此次任务的主要目标是在载人任务之前彻底测试综合系统,通过在太空发射系统上发射猎户座飞船,在深空环境中操作航天器,测试猎户座飞船的隔热罩,并在重返大气层、下降和溅落后回收乘员舱。[2]飞船搭载了仿真假人系统,进行了约16天的绕月飞行,收集测试数据。任务历经25天10小时53分钟,行程130万英里,在12月12日以第二宇宙速度再入大气层并在太平洋溅落。[1]任务经过时间 事件 高度 0小时00分钟00秒 发射 0公里 地点:肯尼迪航天中心 0小时02分钟00秒 固体助推器分离 45公里 0小时03分钟40秒 发射中止系统被分离 91公里 0小时08分钟14秒 主发动机停止发动,核心级分离 157公里 0小时16分钟14秒 部署太阳能板 484公里 0小时54分钟05秒 于近地点进行轨道抬升程序 1,791公里 1小时25分钟00秒 地月转移(TLI) 601公里 1小时53分钟00秒 临时低温推进级(ICPS)分离 3,849公里",
+      "date_published": "2022-11-16T16:53:07+08:00",
+      "site_name": "sat.huijiwiki.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ithome.com/0/639/955.htm",
+      "title": "NASA 拟于 9 月 23 日再次尝试发射阿尔忒弥斯 1 号,面临诸多挑战 - IT之家",
+      "snippet": "9\n月\n9\n日消息,当地时间周四,美国宇航局(NASA)宣布,将于\n9\n月\n23\n日或\n27\n日再次尝试发射首次重返月球无人驾驶任务\nArtemis\nI(阿尔忒弥斯\n1\n号)。然而要想顺利发射,NAS",
+      "summary": "9\n月\n9\n日消息,当地时间周四,美国宇航局(NASA)宣布,将于\n9\n月\n23\n日或\n27\n日再次尝试发射首次重返月球无人驾驶任务\nArtemis\nI(阿尔忒弥斯\n1\n号)。然而要想顺利发射,NASA\n还有许多挑战需要克服,包括修复火箭加油系统、获得太空军批准以及设法避免各种太空任务时间表冲突。NASA\n正在指示\nArtemis\n团队推进测试和发射所需的所有准备工作,包括确保燃料箱操作中使用的推进剂和气体供应充足,以及制定任务的飞行操作规划。NASA\n表示,9\n月\n23\n日的发射窗口将于美国东部时间\n6\n点\n47\n分打开,持续\n2\n小时。9\n月\n27\n日的发射窗口将于美国东部时间\n11\n点\n37\n分开启,持续\n70\n分钟。Artemis\nI\n标志着\nNASA\n巨型运载火箭“太空发射系统”(SLS)\n的首次发射,它将发射名为“猎户座”(Orion)的航天器进入远离月球的轨道。此次任务没有宇航员参加,只是作为后续任务的测试。这些任务将把宇航员送回月球。9\n月\n3\n日,由于氢气泄漏,NASA\n尝试发射任务受阻,该机构决定将火箭留在发射台上进行维修。他们将更换火箭和向火箭输送液氢燃料管路之间的密封件。将火箭保留在发射台上将使\nNASA\n团队能够在低温下测试新的密封件,模拟实际发射过程中遇到的情况。NASA\n目前的目标是\n9\n月\n17\n日进行关键的低温试验,距离\n9\n月\n23\n日第一个发射窗口只有几天时间。肯尼迪航天中心探索地面系统项目经理迈克・博尔格(Mike\nBolger)说,从成功完成测试到准备发射,他们需要大约四天的准备时间。除了迫切需要修复和测试密封件外,还有其他一些重大问题可能会影响\nNASA\n本月将\nArtemis\nI\n送入太空的目标。其中最大的一个问题涉及火箭内部名为“飞行终止系统”的系统,该系统允许火箭在发射过程中出现问题时被摧毁。在处理大型火箭或导弹时,飞行终",
+      "date_published": "2022-09-09T08:42:05+08:00",
+      "site_name": "IT之家"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.nasa.gov/blogs/artemis/2022/12/11/artemis-i-flight-day-26-orion-splashes-down-concluding-historic-artemis-i-mission/",
+      "title": "Artemis I - Flight Day 26: Orion splashes down, concluding historic Artemis I mission - NASA",
+      "snippet": "Artemis I – Flight Day 26: Orion splashes down, concluding historic Artemis I missionAt 12:40 p.m. EST, Dec. 11, 2022, NASA’s Orion spacecraft for the Artemis I mission splashed down in the Pacific Ocean after a 25.5 day mission to the Moon. Orion will be recovered by NASA’s Landing and Recovery team, U.S. Navy and Department of Defense partners aboard the USS Portland ship. Credit: NASA/Kim Shiflett NASA’s Orion spacecraft successfully completed a parachute-assisted splashdown in the Pacific Ocean at 9:40 PST, 12:40 EST as the final major milestone of the Artemis I mission. Engineers will per",
+      "summary": null,
+      "date": "2022-12-11",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 2,
+      "url": "https://www.space.com/artemis-program.html",
+      "title": "NASA's Artemis program:Everything you need to know|Space",
+      "snippet": "Facts about NASA's Artemis program, which aims to send astronauts back to the moon and one step closer to Mars. When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works . Artist’s concept of a future moon landing carried out under NASA's newly named Artemis program. (Image credit: NASA) NASA's Artemis program is an effort to place astronauts on the lunar surface and develop an ongoing presence there. NASA successfully launched Artemis 1 at 01:47 a.m. EST (0647 GMT) on November 16, from Launch Complex 39B at NASA's Kennedy Space Center in Florida. It",
+      "summary": null,
+      "date": "2022-12-12",
+      "site": "space.com"
+    },
+    {
+      "index": 3,
+      "url": "http://www.celestrak.com/events/Artemis-I/",
+      "title": "CelesTrak: Artemis I Mission",
+      "snippet": "Introduction NASA's launch of the Artemis I mission is currently set for a window from 0604–0804 UTC on 2022 Nov 16 from Launch Complex 39B at the Kennedy SpaceCenter on Cape Canaveral. Launch is planned to occur at 0604 UTC[actual launch time was 43 minutes into the launch window at 0647 UTC].You can find the latest status for the mission from NASA at: https://blogs.nasa.gov/artemis/ or via their live-tracking tool at: https://www.nasa.gov/specials/trackartemis/ and more about the mission itself at: https://www.nasa.gov/specials/artemis/ https://www.nasa.gov/what-is-artemis Tracking Artemis I",
+      "summary": null,
+      "date": "2022-12-12",
+      "site": "celestrak.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.nasa.gov/image-detail/amf-ksc-20221211-ph-rgg01-0001/",
+      "title": "Artemis I Orion Recovery - NASA",
+      "snippet": "Artemis I Orion RecoveryNASA’s Orion spacecraft for the Artemis I mission was successfully recovered inside the well deck of the USS Portland on Dec. 11, 2022 off the coast of Baja California. After launching atop the Space Launch System rocket on Nov. 16, 2022 from the agency’s Kennedy Space Center in Florida, Orion spent 25.5 days in space before returning to Earth, completing the Artemis I mission.Image Credit: NASA/Regan Geeseman",
+      "summary": null,
+      "date": "2023-06-15",
+      "site": "nasa.gov"
+    },
+    {
+      "index": 5,
+      "url": "https://www.hnmdtv.com/keji/2022/0724/155371.html",
+      "title": "环球新消息丨NASA新预告片透露Artemis I潜在发射窗口期 不早于8月29日_中原网视台",
+      "snippet": "将在未来五年内推动的最具历史意义和最重要的任务之一。这是因为这是第一个正确测试专为长期留在太空的宇航员设计的航天器的任务。去我们太阳系的任何地方都需要时间。阿尔忒弥斯一号任务预计将测试航天器在延长任务期间的处理能力。 美国宇航局计划在 2030 年代执行的火星任务将导致宇航员在太空中度过六个月以上的时间。因此,证明航天器能够在长途跋涉中正常生存并让宇航员迅速返回至关重要。由于这项任务的重要性,许多人一直在等待了解 Artemis I 发射窗口的时间。现在,美国宇航局给了我们一个线索。 由于该任务至少要到 2022 年8月29 日才会发射,我们知道 NASA 可能会在 8 月底至 2022 年底之间发射。NASA 一直在努力推动今年的这项任务,并且如果他们不得不将其推迟到 2023 年,这将导致对该计划失去信心。",
+      "summary": null,
+      "date": "2022-07-24",
+      "site": "hnmdtv.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.robot-china.com/news/202212/13/76453.html",
+      "title": "猎户座溅落结束历史性的NASA阿特米斯一号任务_机器人网",
+      "snippet": "在12月13日北京时间上午9:40,美国东部时间下午12:40,美国宇航局的猎户座飞船成功地在太平洋上完成了降落伞辅助下的溅落,这是阿特米斯一号任务的最后一个重要里程碑。工程师们在猎户座落水时,在关闭飞船电源并将其移交给美国海军波特兰号上的回收团队之前,又进行了几次测试。 美国东部时间2022年12月11日中午12点40分,美国宇航局用于阿特米斯一号任务的猎户座飞船在完成25.5天的登月任务后,在太平洋上溅落。猎户座将由美国宇航局的登陆和回收团队、美国海军和国防部的合作伙伴在波特兰号上进行回收。资料来源:NASA/Kim Shiflett 在NASA回收主管的指示下,海军潜水员和其他团队成员乘坐几艘充气船接近航天器。当猎户座飞船准备好被拉入船井甲板的水线时,潜水员连接了一条被称为绞盘线的电缆将航天器拉入船内,并有多达四条额外的牵引线连接在乘员舱上。随后绞盘将猎户座拉入飞船井甲板内一个特别设计的回收井中,其他线则控制飞船的运动。猎户座被安置在回收篮组件的上方,技术人员将井甲板的水排干并将其固定在篮上。 2022年12月11日,美国宇航局用于阿特米斯一号任务的猎户座航天器在下加利福尼亚海岸外的美国海军波特兰号的井甲板内成功回收。2022年11月16日,猎户座在空间发射系统火箭上发射,从该机构位于佛罗里达州的肯尼迪航天中心,在返回地球之前在太空中停留了25.5天,从而完成了Artemis",
+      "summary": null,
+      "date": "2022-12-13",
+      "site": "robot-china.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.163.com/dy/article/HD1RM1G10511BLFD.html",
+      "title": "NASA新预告片透露Artemis I潜在发射窗口期 不早于8月29日nasa美国宇航局宇航员航天器artemis_网易订阅",
+      "snippet": "美国宇航局在新预告片中,透露了其阿尔忒弥斯一号(Artemis I)月球任务的可能发射窗口期。这项备受期待的任务预估将会在 2022 年8月29 日后发射。为了庆祝即将到来的发射,NASA 制作了一个令人振奋的电影预告片。Artemis I 任务是 NASA 将在未来五年内推动的最具历史意义和最重要的任务之一。这是因为这是第一个正确测试专为长期留在太空的宇航员设计的航天器的任务。去我们太阳系的任何地方都需要时间。阿尔忒弥斯一号任务预计将测试航天器在延长任务期间的处理能力。美国宇航局计划在 2030 年代执行的火星任务将导致宇航员在太空中度过六个月以上的时间。因此,证明航天器能够在长途跋涉中正常生存并让宇航员迅速返回至关重要。由于这项任务的重要性,许多人一直在等待了解 Artemis I 发射窗口的时间。现在,美国宇航局给了我们一个线索。由于该任务至少要到 2022 年8月29 日才会发射,我们知道 NASA 可能会在 8 月底至 2022 年底之间发射。NASA 一直在努力推动今年的这项任务,并且如果他们不得不将其推迟到 2023 年,这将导致对该计划失去信心。",
+      "summary": null,
+      "date": "2022-07-24",
+      "site": "163.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.163.com/dy/article/HMB1IAFT05325VRY.html",
+      "title": "【登月】Artemis1任务缩至25天:“像打俄罗斯方块”nasa猎户座artemis飞船sls火箭_网易订阅",
+      "snippet": "底前完成。 阿尔忒弥斯1号任务中,无人的猎户座飞船将前往月球并进入与地球最远距离为480500公里的远距离逆行轨道,在该轨道上停留5天,然后离开轨道返回地球,于12月11日在加利福尼亚州圣地亚哥海岸溅落。 这项为期25天的任务被NASA看作一项短程任务。此前两次发射尝试中,猎户座计划的飞行时间长达42天。短周期任务仍将实现所有测试目标,只不过是在压缩的时间内完成。",
+      "summary": null,
+      "date": "2022-11-16",
+      "site": "163.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://news.pconline.com.cn/broadcasting/2211/15609744.html",
+      "title": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏_热点播报_太平洋电脑网资讯中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "http://www.ecns.cn/news/2022-09-04/detail-ihccsiks1361808.shtml",
+      "title": "NASA scrubs second launch for Artemis I moon mission",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.toutiao.com/article/7137198094633927202/",
+      "title": "“阿尔忒弥斯1”号首飞在即,人类重返月球进入倒计时 - 今日头条",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://news.mydrivers.com/1/872/872898.htm",
+      "title": "NASA今天下午发射阿尔忒弥斯1号登月火箭:这次燃料还没泄漏--快科技--科技改变未来",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://sat.huijiwiki.com/wiki/Artemis_I",
+      "title": "阿尔忒弥斯1号-卫星百科,很认真的中文航天百科 - 灰机wiki - 北京嘉闻杰诺网络科技有限公司",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.ithome.com/0/639/955.htm",
+      "title": "NASA 拟于 9 月 23 日再次尝试发射阿尔忒弥斯 1 号,面临诸多挑战 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "c80a5cab38fcf94e1a072b95fcc5b83eeed5ecc0353ddfd973d71675869206b7",
+    "candidates": "bb03ba057ff31fc26987fe3661c543e0d4a73d6a8923ae446fe9b0b617ca0256",
+    "file": "68121e17066f8c9bab9be59113466f10bdedcb181cf3878bdf55aa12ca600f08"
+  }
+}

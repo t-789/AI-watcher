@@ -1,0 +1,28 @@
+{"family_id":"FAM-B1-ARTEMIS1-DURATION","query":"NASA Artemis I mission duration 25 days 10 hours 53 minutes Dec. 11, 2022 溅落 阿耳忒弥斯一号","purpose":"main_claim"}
+{"family_id":"FAM-B1-ARTEMIS1-DURATION","query":"阿耳忒弥斯一号 Artemis I 无人绕月 任务时长 25天10小时53分钟 2022年12月11日 溅落","purpose":"supplementary","trigger":"主查未返回 nasa.gov 原件、或首屏全部为转载站摘要时补查中文口径"}
+{"family_id":"FAM-B1-ISS-ORBIT-ALTITUDE","query":"International Space Station orbiting about 250 miles above the Earth NASA 轨道高度","purpose":"supplementary","trigger":"第 1–2 轮主查：博查未召回权威页（详见家族 notes），保留为对照，不作为主查"}
+{"family_id":"FAM-B1-PY314-RELEASE","query":"Python 3.14.0 Release date Oct. 7, 2025 python.org downloads release","purpose":"supplementary","trigger":"第 1–2 轮主查：博查未召回权威页（详见家族 notes），保留为对照，不作为主查"}
+{"family_id":"FAM-B1-DOTNET9-CSHARP13","query":".NET 9 C# 13 ships with the .NET 9 SDK learn.microsoft.com","purpose":"supplementary","trigger":"第 1–2 轮主查：博查未召回权威页（详见家族 notes），保留为对照，不作为主查"}
+{"family_id":"FAM-B1-IP16P-CAMERA","query":"iPhone 16 Pro 48MP Fusion camera 4K120 fps video recording Dolby Vision Apple","purpose":"main_claim"}
+{"family_id":"FAM-B1-S25U-DISPLAY","query":"Galaxy S25 Ultra 6.9-inch display reduced bezel Samsung 屏幕尺寸","purpose":"main_claim"}
+{"family_id":"FAM-B1-SI-REVISION-FOUR","query":"2018 revision of the SI four of the SI base units kilogram ampere kelvin mole BIPM","purpose":"main_claim"}
+{"family_id":"FAM-B1-SI-REVISION-FOUR","query":"国际单位制 SI 2018年修订 4个基本单位 千克 安培 开尔文 摩尔 定义 国际计量局","purpose":"supplementary","trigger":"主查返回的 bipm.org 条目摘要不含 four of the SI base units 一段、或全部落在转载站时补查"}
+{"family_id":"FAM-B1-SI-AMPERE-2019","query":"Starting on May 20, 2019 the ampere is based on the elementary charge (e) NIST","purpose":"main_claim"}
+{"family_id":"FAM-B1-SI-AMPERE-2019","query":"安培 定义 2019年5月20日 基本电荷 e 基本物理常数 国际单位制 修订","purpose":"supplementary","trigger":"主查未命中 nist.gov 的 Ampere: Introduction 页、或摘要里缺 2019 年 5 月 20 日这一生效日时补查"}
+{"family_id":"FAM-B1-ISS-ORBIT-ALTITUDE","query":"国际空间站 轨道高度 400公里 每天绕地球16圈 距地面 介绍","purpose":"supplementary","trigger":"主查只返回 nasa.gov 非总览页（figure 图片页）与三档转载，摘要无 250 miles 时补查中文口径"}
+{"family_id":"FAM-B1-ISS-ORBIT-ALTITUDE","query":"国际空间站 距地面约400公里 轨道 实验舱 三舱 T字构型 常驻","purpose":"supplementary","trigger":"同上；改走中文媒体对轨道高度（约400公里）的表述"}
+{"family_id":"FAM-B1-PY314-RELEASE","query":"Python 3.14.0 downloads release python-3140 Python.org 正式版 发布","purpose":"supplementary","trigger":"主查返回的 python.org 条目 path 落在 /downloads/windows 等非 release 目录、被判三档时补查"}
+{"family_id":"FAM-B1-PY314-RELEASE","query":"Python 3.14 正式发布 2025年10月7日 自由线程 GIL 模板字符串 PEP 750","purpose":"supplementary","trigger":"主查与上一条补查均未出现 tier<=2 候选时，改走中文媒体报道的发布日期"}
+{"family_id":"FAM-B1-PY314-RELEASE","query":"Python 3.14.0 发布 10月7日 新特性 官方 IT之家","purpose":"supplementary","trigger":"同上；用于把 IT之家等二档媒体带进候选集"}
+{"family_id":"FAM-B1-DOTNET9-CSHARP13","query":"What's new in .NET 9 C# 13 新特性 微软官方文档","purpose":"supplementary","trigger":"主查无 learn.microsoft.com 候选（全被下载站占满）时补查，按文档标题检索"}
+{"family_id":"FAM-B1-DOTNET9-CSHARP13","query":".NET 9 正式发布 C# 13 新特性 SDK 2024年11月 开发者","purpose":"supplementary","trigger":"同上；改走中文技术媒体对 .NET 9 与 C# 13 的报道"}
+{"family_id":"FAM-B1-S25U-DISPLAY","query":"三星 Galaxy S25 Ultra 6.9英寸 屏幕 200MP 主摄 5000mAh 参数","purpose":"supplementary","trigger":"主查 8 条全是三档（sammobile/搜狐/腾讯/网易），无 samsung.com 候选时补查"}
+{"family_id":"FAM-B1-S25U-DISPLAY","query":"Galaxy S25 Ultra 屏幕 6.9英寸 边框 收窄 对比 S24 Ultra IT之家","purpose":"supplementary","trigger":"同上；把 IT之家这类无转载归属要求的二档媒体带进候选集"}
+{"family_id":"FAM-B1-S25U-DISPLAY","query":"三星 Galaxy S25 Ultra 发布 6.9英寸 屏幕 骁龙8至尊版 国行 价格","purpose":"supplementary","trigger":"同上；改走发布会报道口径"}
+{"family_id":"FAM-B1-SI-AMPERE-2019","query":"国际单位制 新定义 2019年5月20日 生效 安培 千克 开尔文 摩尔 新华网","purpose":"supplementary","trigger":"两条现有查询均无 nist.gov 候选（仅 sec.gov 误配 + 三档），改走二档中央媒体报道"}
+{"family_id":"FAM-B1-SI-AMPERE-2019","query":"安培 重新定义 基本电荷 e 国际计量大会 2019年5月20日 中国计量院","purpose":"supplementary","trigger":"同上；补中国计量院口径的报道"}
+{"family_id":"FAM-B1-ISS-ORBIT-ALTITUDE","query":"国际空间站 每秒7.66公里 绕地球一圈90分钟 高度400公里 航天员","purpose":"supplementary","trigger":"前两条补查仍无 tier<=2 命中时，改走中文科普稿常用的 400 公里/90 分钟口径"}
+{"family_id":"FAM-B1-DOTNET9-CSHARP13","query":".NET 9 发布 C# 13 新语法 微软 开发者 IT之家 正式版","purpose":"supplementary","trigger":"两条补查仍无 tier<=2 命中时，改走中文技术媒体对 .NET 9 与 C# 13 的报道口径"}
+{"family_id":"FAM-B1-ISS-ORBIT-ALTITUDE","query":"International Space Station 357 feet end-to-end football field 360 feet NASA 长度","purpose":"main_claim"}
+{"family_id":"FAM-B1-PY314-RELEASE","query":"Python 3.15.0 稳定版正式发布 当地时间 10 月 9 日 默认采用 UTF-8 编码","purpose":"main_claim"}
+{"family_id":"FAM-B1-DOTNET9-CSHARP13","query":"Windows 11 24H2 KB5051987 OS 内部版本 26100.3194 2025 年 2 月 11 日","purpose":"main_claim"}

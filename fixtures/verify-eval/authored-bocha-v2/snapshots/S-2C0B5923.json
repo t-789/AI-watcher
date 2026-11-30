@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-2C0B5923",
+  "query_id": "b5-holdout/FAM-B5H-PURA80-DIMENSION/q1",
+  "provider": "bocha",
+  "query": "HUAWEI Pura 80 规格参数 长度 157.7 mm 重量 约211克 电池 5600 mAh 额定容量 5480 mAh",
+  "clean_query": "HUAWEI Pura 80 规格参数 长度 157.7 mm 重量 约211克 电池 5600 mAh 额定容量 5480 mAh",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:43Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Huawei-Pura-80.1175036.0.html",
+      "title": "Huawei Pura 80 - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay6.60\ninch\n19.8:9,\n2760\nx\n1256\npixel\n459\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120",
+      "summary": "SpecificationsDisplay6.60\ninch\n19.8:9,\n2760\nx\n1256\npixel\n459\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120\nHzStorage\n256GB\n/\n512GB\n/\n1TBConnectionsUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReader,\nSensors:\ngyro,\nproximity,\ncompassNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.2,\nGSM,\nCDMA,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n8.2\nx\n157.7\nx\n74.4\n(\n=\n0.32\nx\n6.21\nx\n2.93\nin)Battery5170\nmAh\nLithium-PolymerOperating\nSystemHuawei\nHarmonyOSCameraPrimary\nCamera:\n50\nMPix\n(24mm)\n+\n12MP\n(5x\noptical\nzoom,\nf/3.4,\n125mm)\n+\n13MP\n(f/2.2,\n13mm)Secondary\nCamera:\n13\nMPix\nf/2.0Additional\nfeaturesKeyboard:\nOnScreenWeight211\ng\n(\n=\n7.44\noz\n/\n0.47\npounds)\n(\n=\n0\noz\n/\n0\npounds)\nPrice\ncomparison\nHuawei\nPura\n80\nAverag",
+      "date_published": "2025-12-02T10:24:45+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://product.pconline.com.cn/mobile/pk/2588619_2582259.html",
+      "title": "HUAWEI Pura 80和HUAWEI Pura X哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统\nHarmonyOS,HarmonyOS\n5.1\nCPU\n运行内存\n12GB\n电池容量\n5600mAh\n充电\n66W有线快充,50W无线快充,支持无线反向充电\n后置摄像头\n5000万像素,超聚",
+      "summary": "操作系统\nHarmonyOS,HarmonyOS\n5.1\nCPU\n运行内存\n12GB\n电池容量\n5600mAh\n充电\n66W有线快充,50W无线快充,支持无线反向充电\n后置摄像头\n5000万像素,超聚光摄像头,F1.4-F4.0\n前置摄像头\n1300万像素,F2.0\n屏幕大小\n6.6英寸\n屏幕分辨率\n2760×1256像素(FHD+)\n像素密度\n460ppi\n屏幕材质\nOLED\n网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G\n尺寸\n157.7×74.4×8.2mm\n重量\n211g\nHarmonyOS,HarmonyOS\n5.0.1\n操作系统\nCPU\n12GB,16GB\n运行内存\n4720mAh\n电池容量\n66W有线快充,40W无线快充,5W有线反向充电,7.5W无线反向充电\n充电\n5000万像素,超感知摄像头,RYYB\n传感器,F1.6\n后置摄像头\n1070\n万像素超广角摄像头,F2.2\n前置摄像头\n6.3英寸\n屏幕大小\n2120×1320像素\n屏幕分辨率\n像素密度\nOLED\n屏幕材质\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G\n网络制式\n91.7×74.3×15.1mm\n尺寸\n193.7g(素皮版),195.9(玻璃版)\n重量",
+      "date_published": "2025-11-07T02:07:42+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 3,
+      "url": "https://product.pconline.com.cn/mobile/pk/2582259_2588619.html",
+      "title": "HUAWEI Pura X和HUAWEI Pura 80哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统\nHarmonyOS,HarmonyOS\n5.0.1\nCPU\n运行内存\n12GB,16GB\n电池容量\n4720mAh\n充电\n66W有线快充,40W无线快充,5W有线反向充电,7.5W无线反向充",
+      "summary": "操作系统\nHarmonyOS,HarmonyOS\n5.0.1\nCPU\n运行内存\n12GB,16GB\n电池容量\n4720mAh\n充电\n66W有线快充,40W无线快充,5W有线反向充电,7.5W无线反向充电\n后置摄像头\n5000万像素,超感知摄像头,RYYB\n传感器,F1.6\n前置摄像头\n1070\n万像素超广角摄像头,F2.2\n屏幕大小\n6.3英寸\n屏幕分辨率\n2120×1320像素\n像素密度\n屏幕材质\nOLED\n网络制式\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G\n尺寸\n91.7×74.3×15.1mm\n重量\n193.7g(素皮版),195.9(玻璃版)\nHarmonyOS,HarmonyOS\n5.1\n操作系统\nCPU\n12GB\n运行内存\n5600mAh\n电池容量\n66W有线快充,50W无线快充,支持无线反向充电\n充电\n5000万像素,超聚光摄像头,F1.4-F4.0\n后置摄像头\n1300万像素,F2.0\n前置摄像头\n6.6英寸\n屏幕大小\n2760×1256像素(FHD+)\n屏幕分辨率\n460ppi\n像素密度\nOLED\n屏幕材质\n全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G\n网络制式\n157.7×74.4×8.2mm\n尺寸\n211g\n重量",
+      "date_published": "2025-03-20T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 4,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Pura-80.1175046.0.html",
+      "title": "Huawei Pura 80 - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.60\ninch\n19.8:9,\n2760\nx\n1256\npixel\n459\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120",
+      "summary": "SpecificationsDisplay6.60\ninch\n19.8:9,\n2760\nx\n1256\npixel\n459\nPPI,\nCapacitive,\nOLED,\nglossy:\nyes,\n120\nHzStorage\n256GB\n/\n512GB\n/\n1TBConnectionsUSB-C\nPower\nDelivery\n(PD),\n1\nFingerprint\nReader,\nSensors:\ngyro,\nproximity,\ncompassNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.2,\nGSM,\nCDMA,\nUMTS,\nLTE,\n5G,\nDual\nSIM,\nGPSSizeheight\nx\nwidth\nx\ndepth\n(in\nmm):\n8.2\nx\n157.7\nx\n74.4Battery5170\nmAh\nLithium-PolymerOperating\nSystemHuawei\nHarmonyOSCameraPrimary\nCamera:\n50\nMPix\n(24mm)\n+\n12MP\n(5x\noptical\nzoom,\nf/3.4,\n125mm)\n+\n13MP\n(f/2.2,\n13mm)Secondary\nCamera:\n13\nMPix\nf/2.0Additional\nfeaturesKeyboard:\nOnScreen\nPrice\ncomparison\nHuawei\nPura\n80\nAverage\nScore:\n90%\n-\nvery\ngoodAverage\nof\n1\nscores\n(from\n7\nreviews)\nReviews\nfor\nthe\nHuawei\nPu",
+      "date_published": "2025-12-02T10:24:46+08:00",
+      "site_name": "www.notebookcheck-cn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Huawei-Pura-80-Pro.1089839.0.html",
+      "title": "Huawei Pura 80 Pro - Notebookcheck Reviews Collection",
+      "snippet": "Huawei\nPura\n80\nProSpecificationsDisplay6.80\ninch\n20:9,\n2848\nx\n1276\npixel\n459\nPPI,\nCapacitive\nTouchsc",
+      "summary": "Huawei\nPura\n80\nProSpecificationsDisplay6.80\ninch\n20:9,\n2848\nx\n1276\npixel\n459\nPPI,\nCapacitive\nTouchscreen,\nOLED\n,\nLTPO,\nCrystal\nArmour\nKunlun\nGlas\n,\nglossy:\nyes,\nHDR,\n120\nHzStorage512\nGB\nUFS\n4.0\nFlash,\n512\nGB\n,\n454\nGB\nfreeConnections1\nUSB\n3.0\n/\n3.1\nGen1,\nUSB-C\nPower\nDelivery\n(PD),\n1\nHDMI,\n1\nDisplayPort,\n1\nInfrared,\nAudio\nConnections:\nUSB-C,\n1\nFingerprint\nReader,\nNFC,\nBrightness\nSensor,\nSensors:\naccelerometer,\ngyro,\nproximity,\ncompass,\nbarometer,\nOTG,\nIR-BlasterNetworking802.11\na/​b/​g/​n/​ac/​ax/​be\n(a/b/g/n\n=\nWi-Fi\n4/ac\n=\nWi-Fi\n5/ax\n=\nWi-Fi\n6/\nWi-Fi\n6E\n6\nGHz\nbe\n=\nWi-Fi\n7),\nBluetooth\n5.2,\n2G\n(850/​900/​1800/​1900),\n3G\n(B1/​B2/​B4/​B5/​B6/​B8/​B19),\n4G\n(B1/​B2/​B3/​B4/​B5/​B6/​B7/​B8/​B9/​B12/​B13/​B17/​B18/​B19/​B20/​B25/​B26/​B28/​B32/​B34/​B38/​B39/​B40/​B41/​B42/​B66),\nDual\nSIM,\nLTE,\nGP",
+      "date_published": "2025-08-18T00:00:00+08:00",
+      "site_name": "www.notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2588619_detail.html",
+      "title": "HUAWEI Pura 80参数_HUAWEI Pura 80参数配置详细参数_太平洋产品报价",
+      "snippet": "基本参数 发布时间 2025年 型号 P80 手机类型 5G手机,智能手机,拍照手机,快充手机 操作系统 HarmonyOS 硬件参数 CPU品牌 华为海思 扩展卡 无扩展卡功能 电池类型 不可拆卸式",
+      "summary": "基本参数 发布时间 2025年 型号 P80 手机类型 5G手机,智能手机,拍照手机,快充手机 操作系统 HarmonyOS 硬件参数 CPU品牌 华为海思 扩展卡 无扩展卡功能 电池类型 不可拆卸式电池 传感器 重力感应,距离感应,光线感应,霍尔磁感应,电子罗盘,陀螺仪,指纹识别 NFC功能 支持 摄像头 摄像头类型 前置单摄像头 闪光灯 LED闪光灯 拍摄特色 自动对焦,光学防抖(OIS) 变焦模式 支持,50倍数码变焦,5倍光学变焦 屏幕 屏幕类型 打孔屏,多点触摸,电容屏 屏幕大小 6.6英寸 屏幕材质 OLED 主屏色彩 10.7亿色 网络与连接 网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G SIM卡类型 nano SIM卡,双卡 蓝牙 支持蓝牙,支持LDAC WiFi(WLAN) 支持WiFi,2.4G/5G双频,支持2x2 MIMO 定位系统 支持GPS,GLONASS,北斗,Galileo,QZSS,NavlC,支持A-GPS 外观 手机外形 直板 键盘类型 虚拟触摸键盘 数据接口 USB Type C接口 多媒体娱乐功能 多媒体 Type-C耳机接口 MP3播放器 支持MP3播放 视频播放 支持视频播放 图形浏览 支持JPEG,PNG,GIF,BMP等格式 其它性能 Huawei Histen 音效,支持立体声 基本功能 输入法 手写输入,英文输入法,中文输入法,第三方输入法 办公功能 支持文档阅读,支持TXT,Office(word/excel/ppt),Adobe PDF 主要功能 内置天线,时钟,内置震动,通话时间提示,免提通话,待机图片,来电铃声识别,录音功能,语音拨号,飞行模式 附加功能 闹钟,日历,计算器,记事本,备忘录,世界时钟,定时器,秒表,自动开关机 产品质保信息 电话咨询 质",
+      "date_published": "2025-05-06T11:41:25+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 7,
+      "url": "https://consumer.huawei.com/en/phones/pura70/specs/",
+      "title": "HUAWEI Pura 70 Specification",
+      "snippet": "Pink, Blue, White, Black\nDimensions\nHeight\n157.6 mm\nWidth\n74.3 mm\nDepth\n7.95 mm\nWeight\nApprox. 207 g",
+      "summary": "Pink, Blue, White, Black\nDimensions\nHeight\n157.6 mm\nWidth\n74.3 mm\nDepth\n7.95 mm\nWeight\nApprox. 207 g (including the battery)\n*Product size, product weight, and related specifications are theoretical values only. Actual measurements between individual products may vary. All specifications are subject to the actual product. \nDisplay\nSize \n6.6 inches \n*With a rounded corners design on the display, the diagonal length of the exterior screen is 6.58 inches when measured according to the standard rectangle (the actual viewable area is slightly smaller).\nColour \n1.07 billion colours\nType \nLTPO OLED, 1-120 Hz adaptive high dynamic refresh rates, 1440 Hz high frequency PWM dimming,up to 300 Hz touch sampling rate\nResolution \n2760 × 1256 Pixels\n*The resolution measured as a standard rectangle, with",
+      "date_published": "2024-04-25T00:00:18+08:00",
+      "site_name": "华为商城"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2588619_price.html",
+      "title": "HUAWEI Pura 80价格_HUAWEI Pura 80多少钱|最新报价_太平洋产品报价",
+      "snippet": "HUAWEI\nPura\n80报价\n官方报价:\n¥4699\n版本选择:\n12GB+256GB12GB+512GB12GB+1TB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "summary": "HUAWEI\nPura\n80报价\n官方报价:\n¥4699\n版本选择:\n12GB+256GB12GB+512GB12GB+1TB\n30天90天180天\n京东历史最低价:\n¥0\n(\n)\n暂无该电商报价",
+      "date_published": "2026-09-30T00:02:26+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/pk/1427935_1986304-31796.html",
+      "title": "荣耀80",
+      "snippet": "到手价:\n￥1773\nHUAWEI Pura 70(12GB/1TB)\n到手价:\n￥5699\n基本参数\n国内发布时间\n产品型号\n上市日期\n使用场景\n机身材质\n机身颜色\n指纹识别\n面部识别\n外形\n长度\n",
+      "summary": "到手价:\n￥1773\nHUAWEI Pura 70(12GB/1TB)\n到手价:\n￥5699\n基本参数\n国内发布时间\n产品型号\n上市日期\n使用场景\n机身材质\n机身颜色\n指纹识别\n面部识别\n外形\n长度\n宽度\n厚度\n重量\n硬件\nCPU型号\nCPU频率\nCPU核心数\nGPU型号\nRAM容量\nRAM存储类型\nROM容量\nROM存储类型\n出厂系统内核\n操作系统\n屏幕\n屏幕尺寸\n分辨率\n屏幕材质\n触摸屏类型\n像素密度\n屏幕技术\n摄像头\n摄像头总数\n像素\n光圈\n后置拍照功能\n前置拍照功能\n前置视频拍摄\n闪光灯\n变焦倍数\n后置视频拍摄\n其他摄像头参数\n网络与连接\n网络类型\nSIM卡类型\nWLAN功能\n定位导航\n蓝牙\nNFC\n连接与共享\n机身接口\n其他网络参数\n电池与续航\n电池类型\n电池容量\n有线充电\n无线充电\n无线反向充电\n功能与服务\n感应器\n音频支持\n视频支持\n其他功能\n三防功能\n手机附件\n包装清单\n保修信息\n保修政策\n质保时间\n详细内容\n质保备注\n2022年11月23日\n荣耀80\nHUAWEI Pura 70\n2022年12月02日\n2024年04月22日\n拍照手机,智能手机,快充手机,曲屏手机,5G手机,新品手机,热门手机,自拍手机\n拍照手机,智能手机,快充手机,新品手机,热门手机,自拍手机\n塑料中框,玻璃背壳\n粉映晨辉\n亮黑色\n碧波微蓝\n墨玉青\n冰晶蓝\n羽砂黑\n雪域白\n樱玫红\n屏幕指纹识别\n屏幕指纹识别\n支持\n支持\n161.6mm\n157.6mm\n73.9mm\n74.3mm\n7.7mm\n7.95mm\n180g\n207g\n高通 骁龙782G\n2.7GHz Cortex-A78*1+2.2GHz Cortex-A78*3+1.9GHz Cortex-A55*4\n八核\nAdreno 642L\n8GB\n流畅\n12GB\n流畅\nLPDDR4X\n256GB\n5.2万张\n2.2万首\n1TB\n20.",
+      "date_published": "2022-11-23T08:00:00+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 10,
+      "url": "https://www.gsmchoice.com/zh-cn/catalogue/huawei/pura-70-ultra/",
+      "title": "Huawei Pura 70 Ultra",
+      "snippet": "技术规格\n主要特点\n6.8\" LTPO OLED  1260 x 2844 px 162.60 x 75.10 x 8.40 mm  226.00 g 50 Mpx  前置:13 Mpx Li-Po ",
+      "summary": "技术规格\n主要特点\n6.8\" LTPO OLED  1260 x 2844 px 162.60 x 75.10 x 8.40 mm  226.00 g 50 Mpx  前置:13 Mpx Li-Po 5200 mAh  无线充电 16 GB  512 GB, 1 TB  HiSilicon Kirin 9010  第 2 季 2024 \n 选定变体: \n 牌子 \nHuawei\nHuaweiSmartphones\n 模型 \nPura 70 Ultra\n 手机其他名称 \n HBP-AL00\n 发行日期 \n 第 2 季 2024 \n 手机规格 \n 触控手机 \n 防水性和防尘性 \n IP68 \n 大小 \n 162.60 x 75.10 x 8.40 mm \n Weight \n 226.00 g  Buy case\n 颜色 \n有 4 个变体可用:\n Star Black   Starbust White   Mocha Brown   Chanson Green \n Display \n 彩色 / LTPO OLED\n1,07G 颜色, 120 Hz, 触控采样率 300 Hz\n1260 x 2844 px (6.80\") 459 ppi\n最大亮度 2500 nitów [cd/m²]\n∼74.8% screen-to-body ratio \n 显示保护 \n Kunlun Glass  Buy screen protector\n 通话最长时间 \n 待机最长时间 \n 标准电池 \n Li-Po 5200 mAh  Buy powerbank\n 电池额定容量 \n 5100 mAh \n 快速充电 \n SuperCharge 为 100 W \n 包装中包含的充电器 \n 无线充电 \n 充电器功率 80 W \n 手机存储 \n有 2 个变体可用:\n 1000 GB   512 GB \n 随机存取存储",
+      "date_published": "2025-02-25T09:30:39+08:00",
+      "site_name": "GSMchoice"
+    },
+    {
+      "index": 11,
+      "url": "https://consumer-res.huawei.com/cn/phones/pura70/specs/",
+      "title": "HUAWEI Pura 70 规格参数",
+      "snippet": "HUAWEI Pura 70\n樱玫红,冰晶蓝,雪域白,羽砂黑\n尺寸与重量\n长度\n157.6 mm\n宽度\n74.3 mm\n厚度\n7.95 mm\n重量\n约 207 克(含电池)\n*实际尺寸与重量依配置、制",
+      "summary": "HUAWEI Pura 70\n樱玫红,冰晶蓝,雪域白,羽砂黑\n尺寸与重量\n长度\n157.6 mm\n宽度\n74.3 mm\n厚度\n7.95 mm\n重量\n约 207 克(含电池)\n*实际尺寸与重量依配置、制造工艺、测量方法的不同可能有所差异。\n屏幕\n尺寸 \n6.6 英寸\n*显示屏采用圆角设计,按照标准矩形测量时,屏幕的对角线长度是 6.58 英寸(实际可视区域略小)。\n色彩 \n10.7 亿色,P3 广色域\n类型 \nOLED,支持 1-120 Hz LTPO 自适应刷新率,1440 Hz 高频 PWM 调光,300 Hz 触控采样率\n分辨率 \nFHD+ 2760 × 1256 像素\n*该分辨率对应标准矩形,实际屏幕有效像素略少。\n屏幕像素密度 \n460 ppi\n玻璃类型 \n第二代昆仑玻璃\n操作系统\nHarmonyOS 4.2\n存储\n运行内存 \n12 GB RAM\n*可使用的内存容量小于此值,因为手机软件占用部分空间。\n机身内存 \n256 GB / 512 GB / 1 TB ROM\n*可使用的内存容量小于此值,因为手机软件占用部分空间。\n扩展存储 \n不支持存储卡扩展\n后置摄像头\n后置摄像头 \n5000 万像素超聚光摄像头(F1.4~F4.0 光圈,OIS 光学防抖) \n1300 万像素超广角摄像头(F2.2 光圈) \n1200 万像素潜望式长焦摄像头(F3.4 光圈,OIS 光学防抖),支持自动对焦\n*不同模式的照片和视频像素可能有差异,请以实际为准。\n后置摄像头变焦模式 \n支持 5 倍光学变焦(5 倍变焦为近似值,镜头焦段分别为 24.5 mm,13 mm,125 mm)、50 倍数字变焦\n后置摄像头对焦方式 \n自动对焦\n后置摄像头照片分辨率 \n最大可支持 8192 × 6144 像素\n*不同拍照模式的照片像素可能有差异,请以实际为准。\n后置摄像头摄像分辨率 \n最大支持 4K(3",
+      "date_published": null,
+      "site_name": "华为官方网站"
+    },
+    {
+      "index": 12,
+      "url": "http://product.cnmo.com/1628/1627353/param.shtml",
+      "title": "华为 Pura80(256GB)",
+      "snippet": "参考价格 : 即将上市 电商报价 :  -- \n运营商支持\n 全网通4G,全网通5G (运营商支持向下兼容) \n纠错\n网络模式\n 双卡双待 \n纠错\nSIM卡类型\n Nano-SIM卡+Nano-SIM",
+      "summary": "参考价格 : 即将上市 电商报价 :  -- \n运营商支持\n 全网通4G,全网通5G (运营商支持向下兼容) \n纠错\n网络模式\n 双卡双待 \n纠错\nSIM卡类型\n Nano-SIM卡+Nano-SIM卡 \n纠错\nWiFi\n 支持802.11 a/b/g/n/ac/ax无线协议 \n纠错\n蓝牙\n 支持蓝牙5.2 \n纠错\n手机类型\n 后置三摄,大容量电池,快充手机,指纹识别,支持NFC \n纠错\n机身信息\n机身结构\n 直板 \n纠错\n手机颜色\n 黑色,蓝色,白色,红色 \n纠错\n外观设计\n 157.6mm(长)×74.3mm(宽)×7.95mm(厚) \n纠错\n手机尺寸\n 157.6×74.3×7.95mm \n纠错\n手机重量\n 207g \n纠错\n电池类型\n 锂聚合物电池,4900mAh \n纠错\n快充\n 支持66W快充,50W无线快充 \n纠错\n电池更换\n 不支持 \n纠错\n屏幕信息\n屏幕尺寸\n 6.6英寸 \n纠错\n屏幕色数\n 10.7亿色数 \n纠错\n屏幕分辨率\n 2760×1256像素 \n纠错\n像素密度\n 459PPI \n纠错\n屏幕刷新率\n 120Hz \n纠错\n触控采样率\n 300Hz \n纠错\n触控方式\n 电容屏(多点触控) \n纠错\n触摸特性\n 手势操作 \n纠错\n系统与硬件\n操作系统\n HarmonyOS 4.0 \n纠错\nCPU型号\n 华为麒麟9000 \n纠错\n核心数\n 八核 \n纠错\n主频\n 3205MHz \n纠错\nCPU制程\n 5nm \n纠错\nCPU架构\n Cortex-A55,Cortex-A77 \n纠错\nNPU\n 高通第七代AI引擎 \n纠错\nGPU型号\n Mali-G78 \n纠错\n运行内存\n 12GB \n纠错\n机身容量\n 256GB \n纠错\n容量扩展\n 支持NM存储卡,最高可达256GB \n纠错\n相机拍照\n传感器类型\n CMOS \n纠错\n后置相机\n 5000+1300+1200万像素",
+      "date_published": "2025-02-17T02:14:32+08:00",
+      "site_name": "手机中国CNMO手机大全"
+    },
+    {
+      "index": 13,
+      "url": "http://www.shanzhuanglipin.com/products/product-26692.html",
+      "title": "HUAWEI Pura 70 Ultra 香颂绿 16GB512GB",
+      "snippet": "市场价: ¥ 0.00 销售价: ¥ 7800.00 库存情况: 缺货 (到货通知) 计量单位: 部 商品评分: (已有0人评论) 运行内存 16GB 屏幕特色 昆仑玻璃;LTPO屏幕;SGS认证;高",
+      "summary": "市场价: ¥ 0.00 销售价: ¥ 7800.00 库存情况: 缺货 (到货通知) 计量单位: 部 商品评分: (已有0人评论) 运行内存 16GB 屏幕特色 昆仑玻璃;LTPO屏幕;SGS认证;高频PWM调光 屏幕刷新率 120Hz 屏幕尺寸 6.8英寸 电池容量 5200mAh(typ) 充电功率 100W 无线充电 80W 系统 HarmonyOS 注:只有购买过该商品的用户才能发表评价。",
+      "date_published": "2024-04-18T14:12:57+08:00",
+      "site_name": "www.shanzhuanglipin.com"
+    },
+    {
+      "index": 14,
+      "url": "https://www.gsmchoice.com/zh-cn/catalogue/huawei/pura-70-proplus/",
+      "title": "Huawei Pura 70 Pro+",
+      "snippet": "技术规格\n主要特点\n6.8\" LTPO OLED  1260 x 2844 px 162.60 x 75.10 x 8.40 mm  220.00 g 50 Mpx  前置:13 Mpx Li-Po ",
+      "summary": "技术规格\n主要特点\n6.8\" LTPO OLED  1260 x 2844 px 162.60 x 75.10 x 8.40 mm  220.00 g 50 Mpx  前置:13 Mpx Li-Po 5050 mAh  无线充电 16 GB  512 GB, 1 TB  HiSilicon Kirin 9010  第 2 季 2024 \n总体数据\n显示变体 (6)\n 牌子 \nHuawei\nHuaweiSmartphones\n 模型 \nPura 70 Pro+\n 手机其他名称 \n HBN-AL10, HBN-AL80\n 前身 \nHuawei P60 Pro\n 发行日期 \n 第 2 季 2024 \n 手机规格 \n 触控手机 \n 防水性和防尘性 \n IP68 \n 大小 \n 162.60 x 75.10 x 8.40 mm \n Weight \n 220.00 g  Buy case\n 颜色 \n有 3 个变体可用:\n Phantom Black   Light Woven Silver   String White \n显示更多 \n Display \n 彩色 / LTPO OLED\n1,07G 颜色, 120 Hz, 触控采样率 300 Hz\n1260 x 2844 px (6.80\") 459 ppi\n最大亮度 2500 nitów [cd/m²]\n∼74.8% screen-to-body ratio \n 显示保护 \n Kunlun Glass  Buy screen protector\n 通话最长时间 \n 待机最长时间 \n 标准电池 \n Li-Po 5050 mAh  Buy powerbank\n 电池额定容量 \n 4950 mAh \n 快速充电 \n SuperCharge 为 100 W \n 包装中包含的充电器 \n 无线充电 \n 充电器功率 80 W \n 手机存储 \n有 2 个",
+      "date_published": "2024-04-01T08:00:00+08:00",
+      "site_name": "GSMchoice"
+    },
+    {
+      "index": 15,
+      "url": "https://m.vmall.com/product/10086465634396.html?cid=10000089&wi=mid:140,fid:148,cid:10000089,wi:922975144",
+      "title": "HUAWEI Pura 70 Pro",
+      "snippet": "主要参数\n电池容量\n5050mAh(典型值)\n*电池额定容量为4950mAh。\n后置摄像头\n5000万像素超聚光摄像头(F1.4~F4.0光圈,OIS光学防抖)+ 1250万像素超广角摄像头(F2.2",
+      "summary": "主要参数\n电池容量\n5050mAh(典型值)\n*电池额定容量为4950mAh。\n后置摄像头\n5000万像素超聚光摄像头(F1.4~F4.0光圈,OIS光学防抖)+ 1250万像素超广角摄像头(F2.2光圈)+ 4800万像素超聚光微距长焦摄像头(F2.1光圈,OIS光学防抖),支持自动对焦\n*不同模式的照片和视频像素可能有差异,请以实际为准。\n前置摄像头\n1300万像素超广角摄像头(F2.4光圈,自动对焦)\n*不同模式的照片和视频像素可能有差异,请以实际为准。\n屏幕尺寸\n6.8英寸\n*显示屏采用圆角设计,按照标准矩形测量时,屏幕的对角线长度是6.77英寸(实际可视区域略小)。\n机身内存(ROM)\n512GB\n*可使用的内存容量小于此值,因为手机软件占用部分空间。 *不支持存储卡扩展。\n屏幕类型\nOLED,支持1-120Hz LTPO自适应刷新率,1440Hz高频PWM调光,300Hz触控采样率\n操作系统\nHarmonyOS 4.2\n充电\n有线充电:手机支持最大超级快充100W(20V/5A),兼容20V/4.4A或11V/6A或10V/4A或10V/2.25A或4.5V/5A或5V/4.5A超级快充,兼容9V/2A快充,支持18W有线反向充电。 无线充电:支持80W华为无线超级快充,支持20W无线反向充电。\n*最大支持100W华为有线超级快充,需搭配100W华为超级快充充电套装使用。最大支持18W有线反向充电,支持对通过华为实验室测试的设备进行反向充电。 *最大支持80W华为无线超级快充,需单独购买华为超级快充立式无线充电器(Max 80W)或华为超级快充无线车充(Max 80W),并搭配特定100W华为超级快充充电套装使用。最大支持20W无线反向充电,支持对通过华为实验室测试的设备进行反向充电。 *实际充电功率会随不同场景智能变化,请以实际使用情况为准。\n玻璃材质\n玄武钢",
+      "date_published": "2025-04-01T04:11:28+08:00",
+      "site_name": "华为商城"
+    },
+    {
+      "index": 16,
+      "url": "https://consumer.huawei.com/cn/phones/pura90-plus/specs/",
+      "title": "HUAWEI Pura 90 Plus 规格参数 - 华为官网",
+      "snippet": "有线充电:手机支持最大超级快充\n100\nW(20V/5A),兼容\n20V/4.4A\n或\n11V/6A\n或\n10V/4A\n或\n10V/2.25A\n或\n4.5V/5A\n或\n5V/4.5A\n超级快充,兼容\n",
+      "summary": "有线充电:手机支持最大超级快充\n100\nW(20V/5A),兼容\n20V/4.4A\n或\n11V/6A\n或\n10V/4A\n或\n10V/2.25A\n或\n4.5V/5A\n或\n5V/4.5A\n超级快充,兼容\n9V/2A\n快充,支持\n18\nW\n有线反向充电。\n无线充电:支持\n80\nW\n华为无线超级快充,支持无线反向充电。\n*最大支持\n100\nW\n华为有线超级快充,需搭配\n100\nW\n华为超级快充充电套装使用。最大支持\n18\nW\n有线反向充电,支持对通过华为实验室测试的设备进行反向充电。\n**最大支持\n80\nW\n华为无线超级快充,需单独购买华为超级快充立式无线充电器(Max\n80\nW)或华为超级快充无线车充(Max\n80\nW),并搭配特定\n100\nW\n华为超级快充充电套装使用。\n***实际充电功率会随不同场景智能变化,请以实际使用情况为准。",
+      "date_published": "2026-11-09T03:28:52+08:00",
+      "site_name": "华为商城"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.notebookcheck.net/Huawei-Pura-80.1175036.0.html",
+      "title": "Huawei Pura 80 - Notebookcheck Reviews Collection",
+      "snippet": "SpecificationsDisplay6.60 inch 19.8:9, 2760 x 1256 pixel 459 PPI, Capacitive, OLED, glossy: yes, 120 HzStorage 256GB / 512GB / 1TBConnectionsUSB-C Power Delivery (PD), 1 Fingerprint Reader, Sensors: gyro, proximity, compassNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 5.2, GSM, CDMA, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 8.2 x 157.7 x 74.4 ( = 0.32 x 6.21 x 2.93 in)Battery5170 mAh Lithium-PolymerOperating SystemHuawei HarmonyOSCameraPrimary Camera: 50 MPix (24mm) + 12MP (5x optical zoom, f",
+      "summary": null,
+      "date": "2025-12-02",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 2,
+      "url": "https://product.pconline.com.cn/mobile/pk/2588619_2582259.html",
+      "title": "HUAWEI Pura 80和HUAWEI Pura X哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统 HarmonyOS,HarmonyOS 5.1 CPU 运行内存 12GB 电池容量 5600mAh 充电 66W有线快充,50W无线快充,支持无线反向充电 后置摄像头 5000万像素,超聚光摄像头,F1.4-F4.0 前置摄像头 1300万像素,F2.0 屏幕大小 6.6英寸 屏幕分辨率 2760×1256像素(FHD+) 像素密度 460ppi 屏幕材质 OLED 网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G 尺寸 157.7×74.4×8.2mm 重量 211g HarmonyOS,HarmonyOS 5.0.1 操作系统 CPU 12GB,16GB 运行内存 4720mAh 电池容量 66W有线快充,40W无线快充,5W有线反向充电,7.5W无线反向充电 充电 5000万像素,超感知摄像头,RYYB 传感器,F1.6 后置摄像头 1070 万像素超广角摄像头,F2.2 前置摄像头 6.3英寸 屏幕大小 2120×1320像素 屏幕分辨率 像素密度 OLED 屏幕材质 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G 网络制式 91.7×74.3×15.1mm 尺寸 193.7g(素皮版),195.9(玻璃版) 重量",
+      "summary": null,
+      "date": "2025-11-07",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://product.pconline.com.cn/mobile/pk/2582259_2588619.html",
+      "title": "HUAWEI Pura X和HUAWEI Pura 80哪个好|综合对比_太平洋产品报价",
+      "snippet": "操作系统 HarmonyOS,HarmonyOS 5.0.1 CPU 运行内存 12GB,16GB 电池容量 4720mAh 充电 66W有线快充,40W无线快充,5W有线反向充电,7.5W无线反向充电 后置摄像头 5000万像素,超感知摄像头,RYYB 传感器,F1.6 前置摄像头 1070 万像素超广角摄像头,F2.2 屏幕大小 6.3英寸 屏幕分辨率 2120×1320像素 像素密度 屏幕材质 OLED 网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G 尺寸 91.7×74.3×15.1mm 重量 193.7g(素皮版),195.9(玻璃版) HarmonyOS,HarmonyOS 5.1 操作系统 CPU 12GB 运行内存 5600mAh 电池容量 66W有线快充,50W无线快充,支持无线反向充电 充电 5000万像素,超聚光摄像头,F1.4-F4.0 后置摄像头 1300万像素,F2.0 前置摄像头 6.6英寸 屏幕大小 2760×1256像素(FHD+) 屏幕分辨率 460ppi 像素密度 OLED 屏幕材质 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G 网络制式 157.7×74.4×8.2mm 尺寸 211g 重量",
+      "summary": null,
+      "date": "2025-03-20",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.notebookcheck-cn.com/Huawei-Pura-80.1175046.0.html",
+      "title": "Huawei Pura 80 - Notebookcheck CN",
+      "snippet": "SpecificationsDisplay6.60 inch 19.8:9, 2760 x 1256 pixel 459 PPI, Capacitive, OLED, glossy: yes, 120 HzStorage 256GB / 512GB / 1TBConnectionsUSB-C Power Delivery (PD), 1 Fingerprint Reader, Sensors: gyro, proximity, compassNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 5.2, GSM, CDMA, UMTS, LTE, 5G, Dual SIM, GPSSizeheight x width x depth (in mm): 8.2 x 157.7 x 74.4Battery5170 mAh Lithium-PolymerOperating SystemHuawei HarmonyOSCameraPrimary Camera: 50 MPix (24mm) + 12MP (5x optical zoom, f/3.4, 125mm) + 13MP (f/2.2,",
+      "summary": null,
+      "date": "2025-12-02",
+      "site": "notebookcheck-cn.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.notebookcheck.net/Huawei-Pura-80-Pro.1089839.0.html",
+      "title": "Huawei Pura 80 Pro - Notebookcheck Reviews Collection",
+      "snippet": "Huawei Pura 80 ProSpecificationsDisplay6.80 inch 20:9, 2848 x 1276 pixel 459 PPI, Capacitive Touchscreen, OLED , LTPO, Crystal Armour Kunlun Glas , glossy: yes, HDR, 120 HzStorage512 GB UFS 4.0 Flash, 512 GB , 454 GB freeConnections1 USB 3.0 / 3.1 Gen1, USB-C Power Delivery (PD), 1 HDMI, 1 DisplayPort, 1 Infrared, Audio Connections: USB-C, 1 Fingerprint Reader, NFC, Brightness Sensor, Sensors: accelerometer, gyro, proximity, compass, barometer, OTG, IR-BlasterNetworking802.11 a/​b/​g/​n/​ac/​ax/​be (a/b/g/n = Wi-Fi 4/ac = Wi-Fi 5/ax = Wi-Fi 6/ Wi-Fi 6E 6 GHz be = Wi-Fi 7), Bluetooth 5.2, 2G (8",
+      "summary": null,
+      "date": "2025-08-18",
+      "site": "notebookcheck.net"
+    },
+    {
+      "index": 6,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2588619_detail.html",
+      "title": "HUAWEI Pura 80参数_HUAWEI Pura 80参数配置详细参数_太平洋产品报价",
+      "snippet": "基本参数 发布时间 2025年 型号 P80 手机类型 5G手机,智能手机,拍照手机,快充手机 操作系统 HarmonyOS 硬件参数 CPU品牌 华为海思 扩展卡 无扩展卡功能 电池类型 不可拆卸式电池 传感器 重力感应,距离感应,光线感应,霍尔磁感应,电子罗盘,陀螺仪,指纹识别 NFC功能 支持 摄像头 摄像头类型 前置单摄像头 闪光灯 LED闪光灯 拍摄特色 自动对焦,光学防抖(OIS) 变焦模式 支持,50倍数码变焦,5倍光学变焦 屏幕 屏幕类型 打孔屏,多点触摸,电容屏 屏幕大小 6.6英寸 屏幕材质 OLED 主屏色彩 10.7亿色 网络与连接 网络制式 全网通,移动5G,联通5G,电信5G,广电5G,移动4G,联通4G,电信4G,广电4G,联通3G SIM卡类型 nano SIM卡,双卡 蓝牙 支持蓝牙,支持LDAC WiFi(WLAN) 支持WiFi,2.4G/5G双频,支持2x2 MIMO 定位系统 支持GPS,GLONASS,北斗,Galileo,QZSS,NavlC,支持A-GPS 外观 手机外形 直板 键盘类型 虚拟触摸键盘 数据接口 USB Type C接口 多媒体娱乐功能 多媒体 Type-C耳机接口 MP3播放器 支持MP3播放 视频播放 支持视频播放 图形浏览 支持JPEG,PNG,GIF,BMP等格式 其它性能 Huawei Histen 音效,支",
+      "summary": null,
+      "date": "2025-05-06",
+      "site": "pconline.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://consumer.huawei.com/en/phones/pura70/specs/",
+      "title": "HUAWEI Pura 70 Specification",
+      "snippet": "Pink, Blue, White, Black Dimensions Height 157.6 mm Width 74.3 mm Depth 7.95 mm Weight Approx. 207 g (including the battery) *Product size, product weight, and related specifications are theoretical values only. Actual measurements between individual products may vary. All specifications are subject to the actual product. Display Size 6.6 inches *With a rounded corners design on the display, the diagonal length of the exterior screen is 6.58 inches when measured according to the standard rectangle (the actual viewable area is slightly smaller). Colour 1.07 billion colours Type LTPO OLED, 1-120",
+      "summary": null,
+      "date": "2024-04-25",
+      "site": "huawei.com"
+    },
+    {
+      "index": 8,
+      "url": "https://g.pconline.com.cn/product/mobile/huawei/2588619_price.html",
+      "title": "HUAWEI Pura 80价格_HUAWEI Pura 80多少钱|最新报价_太平洋产品报价",
+      "snippet": "HUAWEI Pura 80报价 官方报价: ¥4699 版本选择: 12GB+256GB12GB+512GB12GB+1TB 30天90天180天 京东历史最低价: ¥0 ( ) 暂无该电商报价",
+      "summary": null,
+      "date": "2026-09-30",
+      "site": "pconline.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://wap.zol.com.cn/pk/1427935_1986304-31796.html",
+      "title": "荣耀80",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.gsmchoice.com/zh-cn/catalogue/huawei/pura-70-ultra/",
+      "title": "Huawei Pura 70 Ultra",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://consumer-res.huawei.com/cn/phones/pura70/specs/",
+      "title": "HUAWEI Pura 70 规格参数",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://product.cnmo.com/1628/1627353/param.shtml",
+      "title": "华为 Pura80(256GB)",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "http://www.shanzhuanglipin.com/products/product-26692.html",
+      "title": "HUAWEI Pura 70 Ultra 香颂绿 16GB512GB",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.gsmchoice.com/zh-cn/catalogue/huawei/pura-70-proplus/",
+      "title": "Huawei Pura 70 Pro+",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://m.vmall.com/product/10086465634396.html?cid=10000089&wi=mid:140,fid:148,cid:10000089,wi:922975144",
+      "title": "HUAWEI Pura 70 Pro",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://consumer.huawei.com/cn/phones/pura90-plus/specs/",
+      "title": "HUAWEI Pura 90 Plus 规格参数 - 华为官网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "bec8f67b4ed84cd6b6d7d821be95ef209997248e17f349242e2079633873bd6c",
+    "candidates": "897277eb415bfd7b8584864082e85b3fe5c667c9a6ae197d5c5777708f313aac",
+    "file": "79c5efea313bebe1bf7c3b671a6aaec6b1deb04165017f006c85e5237b1236fe"
+  }
+}

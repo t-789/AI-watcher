@@ -1,0 +1,221 @@
+{
+  "started_at": "2026-11-30T02:09:54Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 183,
+  "queries": [
+    {
+      "at": "2026-11-30T02:09:54Z",
+      "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q2",
+      "clean_query": "国际空间站 轨道高度 400公里 每天绕地球16圈 距地面 介绍",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-6931F8EB",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:55Z",
+      "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q3",
+      "clean_query": "国际空间站 距地面约400公里 轨道 实验舱 三舱 T字构型 常驻",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-08C181EB",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:55Z",
+      "query_id": "b1/FAM-B1-PY314-RELEASE/q2",
+      "clean_query": "Python 3.14.0 downloads release python-3140 Python.org 正式版 发布",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-9AF4327B",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:56Z",
+      "query_id": "b1/FAM-B1-PY314-RELEASE/q3",
+      "clean_query": "Python 3.14 正式发布 2025年10月7日 自由线程 GIL 模板字符串 PEP 750",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-29DE1B75",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:56Z",
+      "query_id": "b1/FAM-B1-PY314-RELEASE/q4",
+      "clean_query": "Python 3.14.0 发布 10月7日 新特性 官方 IT之家",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-17F253F3",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:57Z",
+      "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q2",
+      "clean_query": "What's new in .NET 9 C# 13 新特性 微软官方文档",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-10F10D98",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:57Z",
+      "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q3",
+      "clean_query": ".NET 9 正式发布 C# 13 新特性 SDK 2024年11月 开发者",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-2FDEEDB3",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:58Z",
+      "query_id": "b1/FAM-B1-S25U-DISPLAY/q2",
+      "clean_query": "三星 Galaxy S25 Ultra 6.9英寸 屏幕 200MP 主摄 5000mAh 参数",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C2F07E87",
+      "raw": 4,
+      "candidates": 4
+    },
+    {
+      "at": "2026-11-30T02:09:58Z",
+      "query_id": "b1/FAM-B1-S25U-DISPLAY/q3",
+      "clean_query": "Galaxy S25 Ultra 屏幕 6.9英寸 边框 收窄 对比 S24 Ultra IT之家",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-C72A14CC",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:09:59Z",
+      "query_id": "b1/FAM-B1-S25U-DISPLAY/q4",
+      "clean_query": "三星 Galaxy S25 Ultra 发布 6.9英寸 屏幕 骁龙8至尊版 国行 价格",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-0FEC5DB1",
+      "raw": 3,
+      "candidates": 3
+    },
+    {
+      "at": "2026-11-30T02:09:59Z",
+      "query_id": "b1/FAM-B1-SI-AMPERE-2019/q3",
+      "clean_query": "国际单位制 新定义 2019年5月20日 生效 安培 千克 开尔文 摩尔 新华网",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-AE9DCD40",
+      "raw": 13,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:00Z",
+      "query_id": "b1/FAM-B1-SI-AMPERE-2019/q4",
+      "clean_query": "安培 重新定义 基本电荷 e 国际计量大会 2019年5月20日 中国计量院",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E553E428",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:00Z",
+      "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q4",
+      "clean_query": "国际空间站 每秒7.66公里 绕地球一圈90分钟 高度400公里 航天员",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E12B3D21",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:01Z",
+      "query_id": "b1/FAM-B1-DOTNET9-CSHARP13/q4",
+      "clean_query": ".NET 9 发布 C# 13 新语法 微软 开发者 IT之家 正式版",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-1A189E09",
+      "raw": 16,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:01Z",
+      "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q3",
+      "clean_query": "国际单位制 新增 4 个词头 ronna quetta ronto quecto 2022年11月 国际计量大会 决议 新华社",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-CA07E5C7",
+      "raw": 15,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:02Z",
+      "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q4",
+      "clean_query": "词头 24 个 ronna 10的27次方 quetta 10的30次方 国际计量局 央视新闻",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-0B16908D",
+      "raw": 16,
+      "candidates": 7
+    },
+    {
+      "at": "2026-11-30T02:10:02Z",
+      "query_id": "b5-holdout/FAM-B5H-SI-PREFIXES/q5",
+      "clean_query": "iso.org SI prefixes ronna quetta ronto quecto 2022 resolution BIPM 10^30 10^-30",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-D8F5A56C",
+      "raw": 16,
+      "candidates": 0
+    },
+    {
+      "at": "2026-11-30T02:10:03Z",
+      "query_id": "b5-holdout/FAM-B5H-PPI-2026M10/q1",
+      "clean_query": "2026年10月份 工业生产者出厂价格 同比上涨5.7% 环比上涨0.7% 购进价格同比上涨7.9% 国家统计局",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-F7CD7E76",
+      "raw": 14,
+      "candidates": 8
+    },
+    {
+      "at": "2026-11-30T02:10:03Z",
+      "query_id": "b5-holdout/FAM-B5H-PPI-2026M10/q2",
+      "clean_query": "2026年10月 工业生产者价格 生产资料同比上涨7.4% 采掘工业27.9% 生活资料价格下降0.1% 国家统计局",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-5CCABB0B",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:10:03Z",
+  "spent_after": 202,
+  "requests_total": 19
+}

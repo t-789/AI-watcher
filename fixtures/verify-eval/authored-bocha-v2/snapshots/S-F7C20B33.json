@@ -1,0 +1,292 @@
+{
+  "snapshot_id": "S-F7C20B33",
+  "query_id": "b8-dev/Q-30",
+  "provider": "bocha",
+  "query": "AMD 锐龙9 9950X 规格页 三级缓存64MB 最高工作温度95度 AM5 接口",
+  "clean_query": "AMD 锐龙9 9950X 规格页 三级缓存64MB 最高工作温度95度 AM5 接口",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:33Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://jiu.ftxia.com/item.htm?id=KJbN4JpIjVvJJajvf63",
+      "title": "AMD锐龙9 9950X3D处理器16核32线程144MB缓存频率至高5.7GhzCPU",
+      "snippet": "AMD\nAMD锐龙9\n9950X3D处理器16核32线程144MB缓存频率至高5.7GhzCPU\n天猫\n电脑硬件/显示器/电脑周边\nAMD\n锐龙CPU\nAMD\n锐龙9950X3D\n处理器线程144MB",
+      "summary": "AMD\nAMD锐龙9\n9950X3D处理器16核32线程144MB缓存频率至高5.7GhzCPU\n天猫\n电脑硬件/显示器/电脑周边\nAMD\n锐龙CPU\nAMD\n锐龙9950X3D\n处理器线程144MB\n缓存频率CPU\n广告声明:此商品数据来源由淘宝官方接口提供,本网站不参与交易,如有疑问请联系卖家客服,如需删除此页面请联系本站>>",
+      "date_published": "2025-10-17T03:47:16+08:00",
+      "site_name": "九块邮"
+    },
+    {
+      "index": 2,
+      "url": "https://m.blog.csdn.net/m0_50613577/article/details/141325026",
+      "title": "锐龙9 9950X 参数 r9 9950X相当于什么水平",
+      "snippet": "锐龙9 9950X采用Zen 5架构4nm制作工艺16核心32线程,基础频率4.3GHz,最高频率5.7GHz 二级缓存16MB,三级缓存64MB,热设计功耗170W。支持最大内存 192GB 内存类",
+      "summary": "锐龙9 9950X采用Zen 5架构4nm制作工艺16核心32线程,基础频率4.3GHz,最高频率5.7GHz 二级缓存16MB,三级缓存64MB,热设计功耗170W。支持最大内存 192GB 内存类型 DDR5 5600MHz集成显卡 AMD Radeon Graphics\n 锐龙9 9950X组装电脑怎么搭配更合适这些点很重要  http://www.adiannao.cn/du",
+      "date_published": "2024-08-19T08:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 3,
+      "url": "https://finance.sina.com.cn/roll/2024-08-14/doc-incirpza7428251.shtml",
+      "title": "消费级生产力首选神器 AMD 锐龙9 9950X/9900X首发评测AMD_新浪财经_新浪网",
+      "snippet": "AMD 锐龙9 9950X,16核32线程,最高频率5.7GHz,64MB L3缓存,170W TDP。 AMD 锐龙9 9900X,12核24线程,最高频率5.6GHz,64MB L3缓存,120W",
+      "summary": "AMD 锐龙9 9950X,16核32线程,最高频率5.7GHz,64MB L3缓存,170W TDP。 AMD 锐龙9 9900X,12核24线程,最高频率5.6GHz,64MB L3缓存,120W TDP。 单从规格参数来看,AMD 锐龙9 9950X和AMD 锐龙9 9900X跟自家上代没有区别,核心线程、频率以及缓存都一致,只有AMD 锐龙9 9900X的TDP降低了不少。",
+      "date_published": "2024-08-14T21:30:00+08:00",
+      "site_name": "新浪财经"
+    },
+    {
+      "index": 4,
+      "url": "https://www.ecostar-nantian.com.cn/productinfo/2770602.html",
+      "title": "AMD 锐龙 9 7950X 台式处理器-北京星链南天科技有限公司",
+      "snippet": "平台:台式机 产品家族:AMD 锐龙处理器 产品线 AMD RyzenTM 9 Processors CPU核心数量:16 线程数量:32 最大加速时钟频率:最高可达 5.7GHz 基准时钟频率:4.",
+      "summary": "平台:台式机 产品家族:AMD 锐龙处理器 产品线 AMD RyzenTM 9 Processors CPU核心数量:16 线程数量:32 最大加速时钟频率:最高可达 5.7GHz 基准时钟频率:4.5GHz 一级缓存:1MB 二级缓存:16MB 三级缓存:64MB 默认热设计功耗/TDP:170W CPU 核心的处理器工艺:TSMC 5nm FinFET 不锁频:是 封装类型:AM5 散热解决方案 (盒装产品):不包含 Recommended Cooler:Liquid cooler recommended for optimal performance 最高温度:95°C",
+      "date_published": "2024-01-05T12:23:06+08:00",
+      "site_name": "www.ecostar-nantian.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.zol.com.cn/2019/2018964/param.html",
+      "title": "【AMD Ryzen 9 9950X参数】AMD Ryzen 9 9000 CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "核心参数\n核心参数基本参数性能参数内存参数显卡参数封装规格技术参数\n核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n9\n9000系列\nCPU主频4.3GHz\n动态加速频率5.7GHz\n三级缓存",
+      "summary": "核心参数\n核心参数基本参数性能参数内存参数显卡参数封装规格技术参数\n核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n9\n9000系列\nCPU主频4.3GHz\n动态加速频率5.7GHz\n三级缓存64MB\n插槽类型Socket\nAM5\n核心数量16核心\n线程数32线程\n热设计功耗(TDP)170W\n集成显卡AMD\nRadeon\nGraphics\n基本参数\n产品型号AMD\nRyzen\n9\n9950X\n适用类型台式机\n产品定位日常办公\nCPU系列AMD\nRyzen\n9\n9000系列\n制作工艺4纳米\n核心代号Granite\nRidge\nAM5\nCPU架构Zen\n5\n包装形式盒装\n性能参数CPU天梯图\nCPU主频4.3GHz\n加速频率5.7GHz\n核心数量16核心\n线程数量32线程\n一级缓存1MB\n二级缓存16MB\n三级缓存64MB\n热设计功耗(TDP)170W\n内存参数\n支持最大内存192GB\n内存类型DDR5\n5600MHz\n最大内存通道数2\n显卡参数\n集成显卡AMD\nRadeon\nGraphics\n显卡基本频率2200MHz\n技术参数\n64位处理器是*仅供参考,请以当地实际销售产品信息为准;如发现资料有误,请投诉",
+      "date_published": "2025-10-28T19:19:53+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/J5L53S6T0553AQAV.html",
+      "title": "AMD 锐龙 9 9950X配置怎么样,它跑分曝光了?内存显卡处理器amd台式机锐龙99950x_网易订阅",
+      "snippet": "1,锐龙 9 9950X配置这个处理器采用Zen5架构,有16核心32线程,最高加速频率到5.7GHhz,基准时钟频率4.3GHz,L3告诉缓存有64MG容量默认TDP到170W,是采用4nm制程工艺",
+      "summary": "1,锐龙 9 9950X配置这个处理器采用Zen5架构,有16核心32线程,最高加速频率到5.7GHhz,基准时钟频率4.3GHz,L3告诉缓存有64MG容量默认TDP到170W,是采用4nm制程工艺。内存类型DDR5,可以扩容到192GB大小,显卡是凑数的,采用Radeon???? Graphics,2200MHz频率。2,跑分这个处理器跑分和基于 Zen 4 的Ryzen 9 7950X 处理器相比,性能最高提升了 45%。",
+      "date_published": "2024-06-26T22:55:51+08:00",
+      "site_name": "网易"
+    },
+    {
+      "index": 7,
+      "url": "https://www.xincanshu.com/cpu/AMD_Ryzen_9_9950X/index.html",
+      "title": "【AMD 锐龙 R9 9950X】性能评测_参数_跑分_视频_AMD Ryzen 9 9950X - 芯参数网",
+      "snippet": "科技攻略 核心频率: 4.30 GHz 核心数量: 16核/32线 功耗TDP: 170W 基本参数 完整参数 >> TDP 170 瓦 内核数 16 核 线程数 32 线程 工艺 4 nm 基础频率",
+      "summary": "科技攻略 核心频率: 4.30 GHz 核心数量: 16核/32线 功耗TDP: 170W 基本参数 完整参数 >> TDP 170 瓦 内核数 16 核 线程数 32 线程 工艺 4 nm 基础频率 4.30 GHz 最大频率 5.70 GHz 单核心性能 点击查看>> 多核心性能 点击查看>> 集显性能 点击查看>> R9 9950X热门比较 展开全部 R9 9950X 系列CPU R9 9950X性能分析 分享 反馈 顶部 芯参数 服务支持 获取密码 联系我们 公众号:芯参数 微信:xincanshu",
+      "date_published": "2025-02-01T23:06:03+08:00",
+      "site_name": "芯参数"
+    },
+    {
+      "index": 8,
+      "url": "https://detail.1688.com/offer/852692644741.html",
+      "title": "AMD锐龙 9000 系列 AM5 接口 CPU处理器 锐龙 9 9950X 散片CPU-阿里巴巴",
+      "snippet": "参考价 ¥ 2699.40 起批量 ≥1 个 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 品牌 AMD 型号 9950X 散片CPU CPU系列 锐龙 R5 主频",
+      "summary": "参考价 ¥ 2699.40 起批量 ≥1 个 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 品牌 AMD 型号 9950X 散片CPU CPU系列 锐龙 R5 主频 4.3GHz 二级缓存 16MB 核心数量 16核 功率 170W(W) 三级缓存容量 64MB 包装种类 原包 芯片制程 90纳米 咨询订货热线:13410403227 买家还在看",
+      "date_published": "2024-11-16T22:03:57+08:00",
+      "site_name": "1688"
+    },
+    {
+      "index": 9,
+      "url": "https://news.qq.com/rain/a/20260917A0F4VN00",
+      "title": "AMD锐龙9 9950X3D处理器 最高加速5.7GHz缓存144MB_腾讯新闻",
+      "snippet": "观点网讯:AMD锐龙9\n9950X3D是一款高性能台式机处理器,该产品定位面向游戏和创作场景。该处理器基于4nm核心制程工艺打造,配备16个\"Zen\n5\"核心和32线程,最高加速时钟频率可达5.7GH",
+      "summary": "观点网讯:AMD锐龙9\n9950X3D是一款高性能台式机处理器,该产品定位面向游戏和创作场景。该处理器基于4nm核心制程工艺打造,配备16个\"Zen\n5\"核心和32线程,最高加速时钟频率可达5.7GHz,基准时钟频率4.3GHz,总高速缓存144MB(L2+L3),热设计功耗(TDP)170W。处理器采用第二代AMD\n3D\nV-Cache技术。据AMD实验室测试,在使用9800X3D和9950X3D处理器、搭配5080及以上显卡时,以1080P中低画质运行《无畏契约》、《CS:GO》、《绝地求生》,并开启超分辨率和帧生成功能,在部分选定的游戏中可实现最高帧1000fps以上的游戏性能。面向创作场景,该处理器提供PCIe\n5.0存储支持、Wi-Fi\n6E无线连接、AMD\nEXPO技术及专用视频加速器等功能。免责声明:本文内容与数据由观点根据公开信息整理,不构成投资建议,使用前请核实。",
+      "date_published": "2026-09-17T22:44:07+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 10,
+      "url": "https://g.pconline.com.cn/product/cpu/amd/1312628_detail.html",
+      "title": "AMD 锐龙 9 5950X参数_AMD 锐龙 9 5950X参数配置|详细参数_太平洋产品报价",
+      "snippet": "支持内存频率\nDDR4\n3200MHz,DDR4\n3000MHz,DDR4\n2933MHz,DDR4\n2800MHz,DDR4\n2666MHz,DDR4\n2400MHz,DDR4\n2133MHz,DD",
+      "summary": "支持内存频率\nDDR4\n3200MHz,DDR4\n3000MHz,DDR4\n2933MHz,DDR4\n2800MHz,DDR4\n2666MHz,DDR4\n2400MHz,DDR4\n2133MHz,DDR4\n1866MHz",
+      "date_published": "2025-12-24T00:42:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 11,
+      "url": "https://jiu.ftxia.com/item.htm?id=w879R8VIQkRpYw0gTdx",
+      "title": "AMD锐龙9 9950X处理器(R9) 16核32线程加速频率至高5.7GHz盒装CPU",
+      "snippet": "AMD\nAMD锐龙9\n9950X处理器(R9)\n16核32线程加速频率至高5.7GHz盒装CPU\n天猫\n电脑硬件/显示器/电脑周边\nAMD\n锐龙CPU\nAMD\n锐龙9950X\n处理器线程加速频率5.7",
+      "summary": "AMD\nAMD锐龙9\n9950X处理器(R9)\n16核32线程加速频率至高5.7GHz盒装CPU\n天猫\n电脑硬件/显示器/电脑周边\nAMD\n锐龙CPU\nAMD\n锐龙9950X\n处理器线程加速频率5.7GHz盒装CPU\n广告声明:此商品数据来源由淘宝官方接口提供,本网站不参与交易,如有疑问请联系卖家客服,如需删除此页面请联系本站>>",
+      "date_published": "2025-10-22T08:15:23+08:00",
+      "site_name": "九块邮"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2119/2118101/param.html",
+      "title": "【AMD Ryzen 9 9950X3D参数】AMD Ryzen 9 9950X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n9\n9000系列\nCPU主频4.3GHz\n最高睿频5.7GHz\n三级缓存128MB\n插槽类型暂无数据\n核心数量16核心\n线程数32线程\n热设计功",
+      "summary": "核心参数\n适用类型台式机\nCPU系列AMD\nRyzen\n9\n9000系列\nCPU主频4.3GHz\n最高睿频5.7GHz\n三级缓存128MB\n插槽类型暂无数据\n核心数量16核心\n线程数32线程\n热设计功耗(TDP)170W\n集成显卡AMD\nRadeon\nGraphics\n基本参数\n适用类型台式机\n产品定位电竞娱乐\nCPU系列AMD\nRyzen\n9\n9000系列\n制作工艺4纳米\n核心代号Granite\nRidge\nAM5\nCPU架构Zen\n5\nPCI\nExpress版本5.0\n包装形式盒装\n发布日期2025年1月\n性能参数CPU天梯图\nCPU主频4.3GHz\n最高睿频5.7GHz\n核心数量16核心\n线程数量32线程\n一级缓存1280KB\n二级缓存16MB\n三级缓存128MB\n热设计功耗(TDP)170W\n内存参数\n支持最大内存192GB\n内存类型DDR5\n5600/3600MHz\n最大内存通道数2\nECC内存支持支持\n显卡参数\n集成显卡AMD\nRadeon\nGraphics\n显卡基本频率2200MHz\n技术参数\n其它技术AMD\nEXPO内存超频技术,AMD\nRyzen\nTechnologies*仅供参考,请以当地实际销售产品信息为准;如发现资料有误,请投诉",
+      "date_published": "2025-10-28T19:19:50+08:00",
+      "site_name": "中关村在线产品库"
+    },
+    {
+      "index": 13,
+      "url": "https://product.pconline.com.cn/cpu/amd/1312628.html",
+      "title": "AMD 锐龙 9 5950X_AMD 锐龙 9 5950X报价、参数、图片、怎么样_太平洋产品报价",
+      "snippet": "AMD\n锐龙\n9\n5950X\n全称:AMD\nRyzen\n9\n5950X\nAMD\nRyzen\n9\n5950X,采用7nm制程工艺。支持AMD\nX570平台,Socket\nAM4接口。16核32线程,3.",
+      "summary": "AMD\n锐龙\n9\n5950X\n全称:AMD\nRyzen\n9\n5950X\nAMD\nRyzen\n9\n5950X,采用7nm制程工艺。支持AMD\nX570平台,Socket\nAM4接口。16核32线程,3.4-4.9GHz,热功耗105W。支持超线程技术\n和支持Virtualization技术。[展开]",
+      "date_published": "2020-11-05T00:00:00+08:00",
+      "site_name": "太平洋电脑网"
+    },
+    {
+      "index": 14,
+      "url": "https://g.pconline.com.cn/product/cpu/amd/2503059_detail.html",
+      "title": "AMD 锐龙9 9950X3D参数_AMD 锐龙9 9950X3D参数配置|详细参数_太平洋产品报价",
+      "snippet": "上市时间\n2025年\n型号\nRyzen\n9\n9950X3D\n芯片厂方\nAMD\n核心/线程\n16/32\n生产工艺\n4nm\n接口类型\nSocket\nAM5\n频率\n4.3-5.7GHz\n二级缓存\n16MB\n",
+      "summary": "上市时间\n2025年\n型号\nRyzen\n9\n9950X3D\n芯片厂方\nAMD\n核心/线程\n16/32\n生产工艺\n4nm\n接口类型\nSocket\nAM5\n频率\n4.3-5.7GHz\n二级缓存\n16MB\n三级缓存\n128MB\n显示核心型号\nAMD\nRadeon\nGraphics\n显示核心频率\n2200MHz\n支持内存频率\nDDR5\nTDP(热功耗设计)\n170W\n客服电话\n800-830-5643电话咨询\n质保政策\n全国联保,享受三包服务\n质保时间\n盒装3年保修,散装1年保修\n详细内容\n盒装处理器\n(PIB):AMD\n对其通过\nAMD\n盒装处理器计划销售的处理器系列产品提供三年有限保修。您的供应商通常为头30至90天提供保修服务,然后由\nAMD\n为3年保修期的剩余时间提供保修服务。如要立即换货,AMD\n建议联系供应商或系统构建商,以此作为享受保修服务的初次尝试。如果您的供应商无法提供保修服务,您对供应商提供的支持不满意,或者您超过了您的供应商的保修期,您可以直接向\nAMD\n提交保修请求。\n注:以上信息仅供参考,请以实际购买地产品信息为准。",
+      "date_published": "2025-12-20T03:08:44+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 15,
+      "url": "https://pc.zol.com.cn/1096/10967118.html",
+      "title": "AMD锐龙9 9950X3D处理器钜惠_台式电脑导购-中关村在线",
+      "snippet": "AMD\n锐龙9\n9950X3D处理器是一款旗舰级高性能桌面CPU,拥有16核32线程的强大规格,专为极致多任务处理和高负载应用场景设计,适合高端游戏玩家、内容创作者及专业用户。处理器配备高达144MB",
+      "summary": "AMD\n锐龙9\n9950X3D处理器是一款旗舰级高性能桌面CPU,拥有16核32线程的强大规格,专为极致多任务处理和高负载应用场景设计,适合高端游戏玩家、内容创作者及专业用户。处理器配备高达144MB的智能缓存,显著提升游戏帧率和系统响应速度,核心频率可达5.7GHz,带来流畅无阻的使用体验。采用先进的制程工艺与3D\nV-Cache技术,在能效比和性能表现上均处于行业领先水平。目前该产品在天猫精选开启限时优惠,活动售价6469.41元,可领取满800减100元优惠券,并参与满1件打8.5折的促销活动,下单1件最终实付仅需5399元,相较原价直降超千元,性价比空前,是升级高端平台不容错过的入手良机。本文属于原创文章,如若转载,请注明来源:AMD锐龙9\n9950X3D处理器钜惠https://pc.zol.com.cn/1096/10967118.html\nhttps://pc.zol.com.cn/1096/10967118.html\npc.zol.com.cn\ntrue\n中关村在线\nhttps://pc.zol.com.cn/1096/10967118.html\nreport\n654\nAMD\n锐龙9\n9950X3D处理器是一款旗舰级高性能桌面CPU,拥有16核32线程的强大规格,专为极致多任务处理和高负载应用场景设计,适合高端游戏玩家、内容创作者及专业用户。处理器配备高达144MB的智能缓存,显著提升游戏帧率和系统响应速度,核心频率可达5.7GHz,带来流畅无阻...",
+      "date_published": "2025-12-10T10:14:05+08:00",
+      "site_name": "品牌机专区"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://jiu.ftxia.com/item.htm?id=KJbN4JpIjVvJJajvf63",
+      "title": "AMD锐龙9 9950X3D处理器16核32线程144MB缓存频率至高5.7GhzCPU",
+      "snippet": "AMD AMD锐龙9 9950X3D处理器16核32线程144MB缓存频率至高5.7GhzCPU 天猫 电脑硬件/显示器/电脑周边 AMD 锐龙CPU AMD 锐龙9950X3D 处理器线程144MB 缓存频率CPU 广告声明:此商品数据来源由淘宝官方接口提供,本网站不参与交易,如有疑问请联系卖家客服,如需删除此页面请联系本站>>",
+      "summary": null,
+      "date": "2025-10-17",
+      "site": "ftxia.com"
+    },
+    {
+      "index": 2,
+      "url": "https://m.blog.csdn.net/m0_50613577/article/details/141325026",
+      "title": "锐龙9 9950X 参数 r9 9950X相当于什么水平",
+      "snippet": "锐龙9 9950X采用Zen 5架构4nm制作工艺16核心32线程,基础频率4.3GHz,最高频率5.7GHz 二级缓存16MB,三级缓存64MB,热设计功耗170W。支持最大内存 192GB 内存类型 DDR5 5600MHz集成显卡 AMD Radeon Graphics 锐龙9 9950X组装电脑怎么搭配更合适这些点很重要 http://www.adiannao.cn/du",
+      "summary": null,
+      "date": "2024-08-19",
+      "site": "csdn.net"
+    },
+    {
+      "index": 3,
+      "url": "https://finance.sina.com.cn/roll/2024-08-14/doc-incirpza7428251.shtml",
+      "title": "消费级生产力首选神器 AMD 锐龙9 9950X/9900X首发评测AMD_新浪财经_新浪网",
+      "snippet": "AMD 锐龙9 9950X,16核32线程,最高频率5.7GHz,64MB L3缓存,170W TDP。 AMD 锐龙9 9900X,12核24线程,最高频率5.6GHz,64MB L3缓存,120W TDP。 单从规格参数来看,AMD 锐龙9 9950X和AMD 锐龙9 9900X跟自家上代没有区别,核心线程、频率以及缓存都一致,只有AMD 锐龙9 9900X的TDP降低了不少。",
+      "summary": null,
+      "date": "2024-08-14",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.ecostar-nantian.com.cn/productinfo/2770602.html",
+      "title": "AMD 锐龙 9 7950X 台式处理器-北京星链南天科技有限公司",
+      "snippet": "平台:台式机 产品家族:AMD 锐龙处理器 产品线 AMD RyzenTM 9 Processors CPU核心数量:16 线程数量:32 最大加速时钟频率:最高可达 5.7GHz 基准时钟频率:4.5GHz 一级缓存:1MB 二级缓存:16MB 三级缓存:64MB 默认热设计功耗/TDP:170W CPU 核心的处理器工艺:TSMC 5nm FinFET 不锁频:是 封装类型:AM5 散热解决方案 (盒装产品):不包含 Recommended Cooler:Liquid cooler recommended for optimal performance 最高温度:95°C",
+      "summary": null,
+      "date": "2024-01-05",
+      "site": "ecostar-nantian.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://wap.zol.com.cn/2019/2018964/param.html",
+      "title": "【AMD Ryzen 9 9950X参数】AMD Ryzen 9 9000 CPU参数_规格_性能_功能-ZOL中关村在线",
+      "snippet": "核心参数 核心参数基本参数性能参数内存参数显卡参数封装规格技术参数 核心参数 适用类型台式机 CPU系列AMD Ryzen 9 9000系列 CPU主频4.3GHz 动态加速频率5.7GHz 三级缓存64MB 插槽类型Socket AM5 核心数量16核心 线程数32线程 热设计功耗(TDP)170W 集成显卡AMD Radeon Graphics 基本参数 产品型号AMD Ryzen 9 9950X 适用类型台式机 产品定位日常办公 CPU系列AMD Ryzen 9 9000系列 制作工艺4纳米 核心代号Granite Ridge AM5 CPU架构Zen 5 包装形式盒装 性能参数CPU天梯图 CPU主频4.3GHz 加速频率5.7GHz 核心数量16核心 线程数量32线程 一级缓存1MB 二级缓存16MB 三级缓存64MB 热设计功耗(TDP)170W 内存参数 支持最大内存192GB 内存类型DDR5 5600MHz 最大内存通道数2 显卡参数 集成显卡AMD Radeon Graphics 显卡基本频率2200MHz 技术参数 64位处理器是*仅供参考,请以当地实际销售产品信息为准;如发现资料有误,请投诉",
+      "summary": null,
+      "date": "2025-10-28",
+      "site": "zol.com.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://www.163.com/dy/article/J5L53S6T0553AQAV.html",
+      "title": "AMD 锐龙 9 9950X配置怎么样,它跑分曝光了?内存显卡处理器amd台式机锐龙99950x_网易订阅",
+      "snippet": "1,锐龙 9 9950X配置这个处理器采用Zen5架构,有16核心32线程,最高加速频率到5.7GHhz,基准时钟频率4.3GHz,L3告诉缓存有64MG容量默认TDP到170W,是采用4nm制程工艺。内存类型DDR5,可以扩容到192GB大小,显卡是凑数的,采用Radeon???? Graphics,2200MHz频率。2,跑分这个处理器跑分和基于 Zen 4 的Ryzen 9 7950X 处理器相比,性能最高提升了 45%。",
+      "summary": null,
+      "date": "2024-06-26",
+      "site": "163.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.xincanshu.com/cpu/AMD_Ryzen_9_9950X/index.html",
+      "title": "【AMD 锐龙 R9 9950X】性能评测_参数_跑分_视频_AMD Ryzen 9 9950X - 芯参数网",
+      "snippet": "科技攻略 核心频率: 4.30 GHz 核心数量: 16核/32线 功耗TDP: 170W 基本参数 完整参数 >> TDP 170 瓦 内核数 16 核 线程数 32 线程 工艺 4 nm 基础频率 4.30 GHz 最大频率 5.70 GHz 单核心性能 点击查看>> 多核心性能 点击查看>> 集显性能 点击查看>> R9 9950X热门比较 展开全部 R9 9950X 系列CPU R9 9950X性能分析 分享 反馈 顶部 芯参数 服务支持 获取密码 联系我们 公众号:芯参数 微信:xincanshu",
+      "summary": null,
+      "date": "2025-02-01",
+      "site": "xincanshu.com"
+    },
+    {
+      "index": 8,
+      "url": "https://detail.1688.com/offer/852692644741.html",
+      "title": "AMD锐龙 9000 系列 AM5 接口 CPU处理器 锐龙 9 9950X 散片CPU-阿里巴巴",
+      "snippet": "参考价 ¥ 2699.40 起批量 ≥1 个 此为参考价,您可以向供应商询价以得到最新报价 权益 查看是否享首单包邮或首单立减 品牌 AMD 型号 9950X 散片CPU CPU系列 锐龙 R5 主频 4.3GHz 二级缓存 16MB 核心数量 16核 功率 170W(W) 三级缓存容量 64MB 包装种类 原包 芯片制程 90纳米 咨询订货热线:13410403227 买家还在看",
+      "summary": null,
+      "date": "2024-11-16",
+      "site": "1688.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://news.qq.com/rain/a/20260917A0F4VN00",
+      "title": "AMD锐龙9 9950X3D处理器 最高加速5.7GHz缓存144MB_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://g.pconline.com.cn/product/cpu/amd/1312628_detail.html",
+      "title": "AMD 锐龙 9 5950X参数_AMD 锐龙 9 5950X参数配置|详细参数_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://jiu.ftxia.com/item.htm?id=w879R8VIQkRpYw0gTdx",
+      "title": "AMD锐龙9 9950X处理器(R9) 16核32线程加速频率至高5.7GHz盒装CPU",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wap.zol.com.cn/2119/2118101/param.html",
+      "title": "【AMD Ryzen 9 9950X3D参数】AMD Ryzen 9 9950X3D CPU参数_规格_性能_功能-ZOL中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://product.pconline.com.cn/cpu/amd/1312628.html",
+      "title": "AMD 锐龙 9 5950X_AMD 锐龙 9 5950X报价、参数、图片、怎么样_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://g.pconline.com.cn/product/cpu/amd/2503059_detail.html",
+      "title": "AMD 锐龙9 9950X3D参数_AMD 锐龙9 9950X3D参数配置|详细参数_太平洋产品报价",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://pc.zol.com.cn/1096/10967118.html",
+      "title": "AMD锐龙9 9950X3D处理器钜惠_台式电脑导购-中关村在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "3b3aa7f7ddb7f88204fe3a2415628aad73dbf76ce04df22e5a12ee9c1f9db379",
+    "candidates": "3c413ba903f2e00f1576c00ed6c646ab86c2143674e729d1711e2487ae6b9732",
+    "file": "83422233cd98a003c1c44289ca7a4a20ad5617c1b2f1f81053cde9be9beb0450"
+  }
+}

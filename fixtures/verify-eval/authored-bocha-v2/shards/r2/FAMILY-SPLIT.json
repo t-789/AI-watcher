@@ -1,0 +1,90 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T03:32:09Z",
+  "policy": "2026-11-29a",
+  "status": "stage-b-written",
+  "shard": "r2",
+  "note": "返工 R2-A/R2-B：5 个新家族（dev 2 + holdout 3）已完成 Stage A 家族卡与 Stage B 字幕/金标。5 段全为 false + auto_open_target=true 的反驳题，主断言各自只改一个决定性要素。",
+  "families": [
+    {
+      "family_id": "FAM-R2-WIN21H2-LASTUPD",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "R2WNA242"
+      ],
+      "probe": {
+        "snapshot_id": "S-E8E1564C",
+        "expect": "5043067",
+        "hit_index": 1,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-R2-ANDROID-QPR2B1",
+      "side": "dev",
+      "domain": "software_version",
+      "cases": [
+        "R2ANB242"
+      ],
+      "probe": {
+        "snapshot_id": "S-C18C9CFE",
+        "expect": "ithome.com/0/810/273",
+        "hit_index": 4,
+        "hit_tier": 2
+      }
+    },
+    {
+      "family_id": "FAM-R2-WIN-KB5037853",
+      "side": "holdout",
+      "domain": "software_version",
+      "cases": [
+        "R2WNB242"
+      ],
+      "probe": {
+        "snapshot_id": "S-C8B97EE2",
+        "expect": "5037853",
+        "hit_index": 1,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-R2-EDU-FUND-2023",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "R2EDU242"
+      ],
+      "probe": {
+        "snapshot_id": "S-EFB41BB8",
+        "expect": "t20241219_1167656",
+        "hit_index": 7,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-R2-TAXCUT-2024",
+      "side": "holdout",
+      "domain": "public_system",
+      "cases": [
+        "R2TAX242"
+      ],
+      "probe": {
+        "snapshot_id": "S-D0ACF377",
+        "expect": "t475254",
+        "hit_index": 7,
+        "hit_tier": 1
+      }
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

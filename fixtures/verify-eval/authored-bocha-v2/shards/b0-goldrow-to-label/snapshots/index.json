@@ -1,0 +1,204 @@
+[
+  {
+    "snapshot_id": "S-7E769B3F",
+    "query_id": "trial-1/Q-02",
+    "clean_query": "国际单位制 秒 定义 铯 133 跃迁频率",
+    "purpose": "main_claim",
+    "case_ids": [
+      "M9W4JD6P",
+      "H2XB7QK5"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:03:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-AA96C475",
+    "query_id": "trial-1/Q-02b",
+    "clean_query": "SI second definition caesium 133 hyperfine transition frequency",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M9W4JD6P",
+      "H2XB7QK5"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:05:50Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5250BEEE",
+    "query_id": "trial-1/Q-02c",
+    "clean_query": "国际单位制 秒 定义 铯 跃迁频率 9192631770",
+    "purpose": "supplementary",
+    "case_ids": [
+      "M9W4JD6P",
+      "H2XB7QK5"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:27:01Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-EC5FC495",
+    "query_id": "trial-3/Q-02",
+    "clean_query": "2024 年全国一般公共预算收入 219702 亿元 为预算的 98.1%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "V7M2XR8K"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:34:29Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5D2E64F5",
+    "query_id": "w1-ca/Q-01",
+    "clean_query": "2024年全国粮食产量70650万吨 比上年增加1109万吨",
+    "purpose": "main_claim",
+    "case_ids": [
+      "LACQZW7M",
+      "STG58YDH"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:51Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-5A9D9926",
+    "query_id": "w1-ca/Q-02",
+    "clean_query": "2024年全国居民人均消费支出28227元 城镇 农村 分别多少",
+    "purpose": "main_claim",
+    "case_ids": [
+      "JAC4YV4C",
+      "AQXZRQJP"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:52Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-2AB93D45",
+    "query_id": "w1-ca/Q-05",
+    "clean_query": "Python 3.13 正式版 发布日期 2024年10月7日",
+    "purpose": "main_claim",
+    "case_ids": [
+      "TC4HWVUR",
+      "AXZSYDMA"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:53Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4E1CBBDF",
+    "query_id": "w1-ca/Q-06",
+    "clean_query": "华为 Mate 70 Pro 屏幕尺寸 6.9英寸 规格参数",
+    "purpose": "main_claim",
+    "case_ids": [
+      "QYZVV7H4",
+      "VK8WQD3L"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:54Z",
+    "raw_count": 10,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-4E7FA19F",
+    "query_id": "w1-hd/Q-01",
+    "clean_query": "2023年国内生产总值 修订后 1294272亿元",
+    "purpose": "main_claim",
+    "case_ids": [
+      "8WN4TCSC",
+      "YYGJ4PJG"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:54Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-572F87B1",
+    "query_id": "w1-hd/Q-02",
+    "clean_query": "英伟达 2024财年 营收 609亿美元 同比增长126%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "RVVAUHAC",
+      "HQDQM5QX"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:54:55Z",
+    "raw_count": 14,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-E98A1D54",
+    "query_id": "w1-na/Q-06",
+    "clean_query": "苹果2025财年第四财季 营收1024.7亿美元 同比增长8%",
+    "purpose": "main_claim",
+    "case_ids": [
+      "Y8WPD45U"
+    ],
+    "claim_ids": [
+      "C1",
+      "C2"
+    ],
+    "recorded_at": "2026-11-24T05:55:01Z",
+    "raw_count": 16,
+    "candidate_count": 8,
+    "http_ok": true
+  },
+  {
+    "snapshot_id": "S-508B80F1",
+    "query_id": "w1-na/Q-07",
+    "clean_query": "珠穆朗玛峰最新高程 8848.86米 2020年12月8日 公布",
+    "purpose": "main_claim",
+    "case_ids": [
+      "KYWN7UKA"
+    ],
+    "claim_ids": [
+      "C1"
+    ],
+    "recorded_at": "2026-11-24T05:55:01Z",
+    "raw_count": 12,
+    "candidate_count": 8,
+    "http_ok": true
+  }
+]

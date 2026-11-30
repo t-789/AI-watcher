@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-B52E2002",
+  "query_id": "b4-holdout/FAM-B4A-SQL2025-COMPAT/q1",
+  "provider": "bocha",
+  "query": "SQL Server 2025 最大关系数据库大小 50 GB 缓冲池 256 GB 规模限制 版本和支持的功能",
+  "clean_query": "SQL Server 2025 最大关系数据库大小 50 GB 缓冲池 256 GB 规模限制 版本和支持的功能",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:14:02Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/sql/sql-server/editions-and-components-of-sql-server-2025?view=fabric",
+      "title": "SQL Server 2025 预览版的版本和支持的功能",
+      "snippet": "本文内容\nSQL Server 版本 选择 SQL Server 功能 规模限制 Azure 连接服务 \n适用于:  SQL Server 2025 (17.x) 预览版\n本文详细介绍 SQL Ser",
+      "summary": "本文内容\nSQL Server 版本 选择 SQL Server 功能 规模限制 Azure 连接服务 \n适用于:  SQL Server 2025 (17.x) 预览版\n本文详细介绍 SQL Server 2025(17.x) 预览版支持的功能。\n 重要\n本文中列出的 SQL Server 2025 (17.x) 预览版的版本和支持的功能可能会更改,直到产品正式发布。\n若要了解其他版本,请参阅:\nSQL Server 2022 各个版本及其支持的功能 SQL Server 2019 各个版本及其支持的功能 版本和 SQL Server 2017 支持的功能\n若要了解 Azure SQL,请参阅 功能比较:Azure SQL 数据库和 Azure SQL 托管实例 。\n根据应用程序的需要,安装要求会有所不同。 不同版本的 SQL Server 能够满足单位和个人独特的性能、运行时以及价格要求。 安装哪些 SQL Server 组件还取决于您的具体需要。 下面各节将帮助您了解如何在 SQL Server的不同版本和可用组件中做出最佳选择。\n有关最新的发布说明和新增功能的信息,请参阅以下各项:\nSQL Server 2025 预览版发行说明 SQL Server 2025 预览版中的新增功能\n试用 SQL Server!  从评估中心下载 SQL Server 2025 。\nSQL Server 版本\n下表介绍 SQL Server的各个版本。\n展开表\n版本\n定义\n企业 作为高级产品/服务,SQL Server Enterprise Edition 提供了全面的高端数据中心功能,具有极高的性能和无限虚拟化  1 ,还具有端到端商业智能,可为任务关键工作负载和最终用户访问数据见解提供高服务级别。 \n 企业版可用于评估。 评估部署的有效期为 180 天。 有关详细信息,请参阅  S",
+      "date_published": "2025-05-20T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 2,
+      "url": "https://technet.microsoft.com/zh-cn/library/ms178067.aspx",
+      "title": "服务器内存配置选项 - SQL Server  Microsoft Learn",
+      "snippet": "SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Server 将尝试申请内存,使其达",
+      "summary": "SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Server 将尝试申请内存,使其达到“最大服务器内存(MB)”设置的限制。 在较旧版本的 SQL Server 中,内存利用率几乎未设上限,这向 SQL Server 指示所有系统内存均可供使用。 建议在所有版本的 SQL Server 中配置最大服务器内存 (MB) 来配置 SQL Server 内存利用率上限。 由于 SQL Server 2019 (15.x),Windows 服务器中的 SQL 安装程序根据安装时可用系统内存的百分比,为独立 SQL Server 实例提供“最大服务器内存(MB)”的建议。 建议 这些选项的默认设置和允许的最小值为: 选项 默认 允许的最小值 建议 最小服务器内存 (MB) 0 0 0 最大服务器内存 (MB) 2,147,483,647 兆字节 (MB) 128 MB 75% 的可用系统内存未被其他进程(包括其他实例)占用。",
+      "date_published": "2025-01-02T07:43:20+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 3,
+      "url": "https://learn.microsoft.com/zh-cn/SQL/sql-server/maximum-capacity-specifications-for-sql-server?view=sql-server-linux-ver16",
+      "title": "SQL Server 的最大容量规范",
+      "snippet": "适用范围: SQL Server\n本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅 按 SQL Server 版本划分的",
+      "summary": "适用范围: SQL Server\n本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅 按 SQL Server 版本划分的计算能力限制 。\n对于 SQL Server 2014 (12.x),请参阅  SQL Server 2014 的最大容量规范 。\n数据库引擎对象\n在 SQL Server 数据库中定义的或在 Transact-SQL 语句中引用的各种对象的最大值。\n展开表\nSQL Server 数据库引擎 对象\nSQL Server (64 位) 的最大值\n其他信息\n批大小 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认数据包大小为 4 KB。 网络数据包大小会控制此配置选项。\n包含 Transact-SQL 语句的字符串的长度(字节) 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认的数据包大小为 4 KB,由“网络数据包大小”配置选项控制。\n每个短字符串列的字节数 8,000\n每  GROUP BY 、 ORDER BY  的字节数 8,060\n每个索引键的字节数 聚集索引为 900 字节。 非聚集索引为 1,700 个字节。 对于 SQL Server 2014 (12.x) 及更早版本,所有版本对所有索引类型都支持 900 个字节。 聚集索引键的最大字节数不能超过 900。 对于非聚集索引键,最大值为 1,700 个字节。\n你可以使用可变长度列来定义键,这些列的最大大小之和可超过此限制。 但是,这些列中数据的总大小绝不能超过此限制。\n在非聚集索引中,可以包含额外的非键列,且这些非键列不",
+      "date_published": "2025-03-05T08:00:00+08:00",
+      "site_name": "AWS Training and Certification"
+    },
+    {
+      "index": 4,
+      "url": "https://msdn.microsoft.com/zh-cn/library/ie/ms143432",
+      "title": "SQL Server 的最大容量规范 - SQL Server  Microsoft Learn",
+      "snippet": "项目 17 个参与者 反馈 本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅按SQL Server 版本划分的计算能力限",
+      "summary": "项目 17 个参与者 反馈 本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅按SQL Server 版本划分的计算能力限制。 数据库引擎对象 在SQL Server 数据库中定义的或在 Transact-SQL 语句中引用的各种对象的最大值。 SQL Server 数据库引擎 对象 SQL Server (64 位) 的最大值 其他信息 批大小 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认数据包大小为 4 KB。 网络数据包大小会控制此配置选项。 包含 Transact-SQL 语句的字符串的长度(字节) 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认的数据包大小为 4 KB,由“网络数据包大小”配置选项控制。 每个短字符串列的字节数 8,000 每 GROUP BY 、 ORDER BY 的字节数 8,060 每个索引键的字节数 聚集索引为 900 字节。 非聚集索引为 1,700 个字节。 对于 SQL Server 2014 (12.x) 及更早版本,所有版本对所有索引类型都支持 900 个字节。 聚集索引键的最大字节数不能超过 900。 对于非聚集索引键,最大值为 1,700 个字节。 你可以使用可变长度列来定义键,这些列的最大大小之和可超过此限制。 但是,这些列中数据的总大小绝不能超过此限制。 在非聚集索引中,可以包含额外的非键列,且这些非键列不会算入键的大小限制。 非键列可能有助于更好地执行某些查询。 内存优化表中的每个索引键的字节数 非聚集索引为 2,500 个字节。 哈希索引没",
+      "date_published": "2025-01-02T10:50:55+08:00",
+      "site_name": "AWS培训与认证"
+    },
+    {
+      "index": 5,
+      "url": "https://www.luyouqi.com/shezhi/93532.html",
+      "title": "sharepoint server 2019容量限制是多少?存储路径与安装教程 - 路由器",
+      "snippet": "sharepoint\nserver\n2019对存储容量有严格的边界与阈值定义,单个文件最大支持10GB,而内容数据库在常规场景下建议保持在200GB以内。此系统将所有站点内容、文档以及元数据统一存储在",
+      "summary": "sharepoint\nserver\n2019对存储容量有严格的边界与阈值定义,单个文件最大支持10GB,而内容数据库在常规场景下建议保持在200GB以内。此系统将所有站点内容、文档以及元数据统一存储在后端的SQL\nserver内容数据库中,而非简单的文件系统目录。通过合理规划内容数据库的数量与硬件环境,可以有效打通企业级大规模数据存储的链路。\n一、核心容量限制与存储逻辑\nsharepoint\nserver\n2019的存储上限由多个维度组成,理解这些参数是防止后期系统运行缓慢的关键。\n文件大小限制:单个文档的默认阈值为2GB,如果需要存储大型安装包或视频,手动调整后最高可支持10GB。\n数据库容量:单个内容数据库虽然在经过性能优化和充分测试后最大可支持4TB,但为了保证备份和还原的效率,微软推荐控制在200GB。\n场规模上限:一个sharepoint场最多能挂载500个内容数据库,理论总容量可达100TB级别。\n此存储架构意味着文件并不直接存在硬盘文件夹里。由于所有数据都存放在SQL数据库中,对数据库服务器的磁盘读写速度(IOPS)要求极高,建议使用SSD存储数据库文件以提升文件访问速度。\n二、环境准备与系统要求\n在正式部署之前,必须确认服务器操作系统符合兼容性要求。sharepoint\nserver\n2019推荐安装在windows\nserver\n2016或windows\nserver\n2019标准版/数据中心版上。\n三、安装与配置流程\n安装sharepoint是一个分阶段的过程,需要依次完成组件预装和场配置。\n执行准备工具:运行安装程序中的准备工具(Prerequisite\nInstaller),它会自动下载并安装所需的\n.NET\nFramework、IIS角色以及其他必要的系统组件。\n安装主程序:输入密钥并选择安装路径,完成sharepoint\nserver\n2019",
+      "date_published": "2026-04-20T16:14:00+08:00",
+      "site_name": "路由器网"
+    },
+    {
+      "index": 6,
+      "url": "https://m.blog.csdn.net/m0_74825135/article/details/145216460",
+      "title": "了解SQL Server不同版本（如Express、Standard、Enterprise）的功能差异和适用场景。",
+      "snippet": "一、SQL Server Express版本\n(一)功能特点\n数据库大小限制 : \nSQL Server Express版本数据库的最大大小限制为10GB。这对于小型应用程序、个人项目或者初学者学习和",
+      "summary": "一、SQL Server Express版本\n(一)功能特点\n数据库大小限制 : \nSQL Server Express版本数据库的最大大小限制为10GB。这对于小型应用程序、个人项目或者初学者学习和开发简单的数据库应用是足够的。例如,一个小型的学生成绩管理系统,用于记录班级学生的成绩、课程信息等,其数据量通常不会超过这个限制。\n资源使用限制 : \n该版本使用的内存限制为1GB,处理器核心数也有限制。这使得它在资源占用方面比较节省,适合在配置较低的服务器或者个人电脑上运行。例如,在开发环境中,开发人员可以在自己的笔记本电脑上安装SQL Server Express版本来进行数据库应用的开发和测试,而不会占用过多的系统资源。\n功能精简 : \n缺少一些高级功能,如数据仓库、高级分析服务、高可用性和复杂的商业智能功能。它主要提供了基本的数据库存储和检索功能,包括创建表、视图、存储过程等基本操作,以及简单的事务处理能力。例如,它可以很好地支持一个小型网店的订单管理系统,进行订单信息的存储、查询和简单的修改操作。\n(二)适用场景\n小型应用开发与学习环境 : \n非常适合初学者学习SQL Server和数据库开发。由于其功能相对简单,易于理解和掌握,学生和新手开发人员可以使用它来练习SQL查询、数据库设计等基础知识。同时,对于小型的内部工具、部门级应用开发,如小型公司的考勤管理系统、简单的库存管理系统等,也是一个经济实惠的选择。\n独立软件和嵌入式应用 : \n许多独立软件开发商(ISV)会将SQL Server Express嵌入到他们的软件产品中,作为本地数据存储解决方案。因为这些软件通常不需要处理大量数据,并且Express版本的免费特性可以降低软件的成本。例如,一些小型的桌面应用程序,如个人财务管理软件、单机版的文档管理软件等,可以使用SQL Server Express来存储数据。",
+      "date_published": "2025-01-18T07:23:59+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "http://m.corp.dict.cn/Database+Size+Limit+in+Gb",
+      "title": "该词条未找到_海词词典",
+      "snippet": "Database Size Limit in Gb 存储容量限制 For Standard Edition, you can set the database size limit between 1",
+      "summary": "Database Size Limit in Gb 存储容量限制 For Standard Edition, you can set the database size limit between 1 and 75 GB. 在标准版中,数据库大小限制可设置在1至75 GB之间。 For Exchange Server 2003 Standard Edition, the hard-coded licensing database size limit has been increased from 16 GB to 75 GB. 对于Exchange Server 2003标准版,其硬编码许可数据库大小限制已经从16 GB增加到了75 GB。 First database size check will not take the database offline if the size limit has been exceeded. 执行第一次数据库大小检查时,如果数据库超过大小限制,系统不会使数据库脱机。 For the Enterprise Edition, there is no default configured database size limit, and no software set maximum size. 在企业版中,没有默认配置的数据库大小限制,并且没有软件设置的最大大小。 If the logical database size exceeds the maximum size limit, it will be dismounted on a regular basis. 如果数据库逻辑大小超出大小上限,则会被定期卸除。 The topic Database Size Limit Configuration and Management i",
+      "date_published": "2025-01-29T17:26:46+08:00",
+      "site_name": "海词词典"
+    },
+    {
+      "index": 8,
+      "url": "https://msdn.microsoft.com/zh-cn/library/ms178067.aspx?appId=Dev10IDEF1&l=ZH-CN&k=k(MSDNSTART)&rd=true",
+      "title": "服务器内存配置选项 - SQL Server  Microsoft Learn",
+      "snippet": "项目 19 个参与者 反馈 SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Serv",
+      "summary": "项目 19 个参与者 反馈 SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Server 将尝试申请内存,使其达到“最大服务器内存(MB)”设置的限制。 注意 列存储索引:概述 和内存中 OLTP 概述和使用方案对象有自己的内存分配器,这样就可以更轻松地监视其缓冲池使用情况。 有关详细信息,请参阅sys.dm_os_memory_clerks。 在较旧版本的 SQL Server 中,内存利用率几乎未设上限,这向 SQL Server 指示所有系统内存均可供使用。 建议在所有版本的 SQL Server 中配置最大服务器内存 (MB) 来配置 SQL Server 内存利用率上限。 由于 SQL Server 2019 (15.x),Windows 服务器中的 SQL 安装程序根据安装时可用系统内存的百分比,为独立 SQL Server 实例提供“最大服务器内存(MB)”的建议。 随时可通过“最小服务器内存(MB)”和“最大服务器内存(MB)”配置选项,为SQL Server 实例使用的 SQL Server 进程重新配置内存边界 (MB)。 注意 本指南参考了 Windows 上的 SQL Server 实例。 若要了解 Linux 中的内存配置,请参阅针对 Linux 上的 SQL Server 的性能最佳做法和配置指南以及memory.memorylimitmb 设置。 建议 这些选项的默认设置和允许的最小值为: 选项 默认 允许的最小值 建议 最小服务器内存 (MB) 0 0 0 最大服务器内存 (MB) 2,147,483,647 兆字节 (MB) 128 MB 75% 的可用系统内存未被其他进程(包括其他实例)占用。 有关更详细的建议,请参阅最大服",
+      "date_published": "2025-01-02T07:43:26+08:00",
+      "site_name": "AWS培训与认证"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/xdpcxq/article/details/155541428",
+      "title": "SQL Server 2025 新功能概览_sqlserver2025企业版序列号-CSDN博客",
+      "snippet": "简介\n本篇文章不仅仅是针对SQL\nServer\n2025新推出功能的概览,而是从一个一线用户\n/\nDBA\n的视角出发,挑出我认为最值得关注的几个变化,有些功能会结合一些我的经验进行描述。\n本文主要聚焦",
+      "summary": "简介\n本篇文章不仅仅是针对SQL\nServer\n2025新推出功能的概览,而是从一个一线用户\n/\nDBA\n的视角出发,挑出我认为最值得关注的几个变化,有些功能会结合一些我的经验进行描述。\n本文主要聚焦于SQL\nServer\n2025自身能力的变化,没有关注与Azure相关的能力。\nSQL\nServer\n2025最大的变化,要我说,肯定是Logo:-),按我的理解微软SQL\nServer不再是一个用来存数据的圆柱体,而是一个“AI-ready”的数据库了。\n图:SQL\nServer\n2025的新logo\n为了方便阅读,我将从以下几个方面展开讨论:\nAI内置能力:从原生向量类型、DiskANN\n向量索引,外部模型和服务集成功能,结合实际RAG架构示例来看SQL\nServer\n2025如何把AI/向量检索/模型调用收拢到数据库内部。\n开发体验增强:原生二进制\nJSON\n类型与相关函数、聚合操作,以及基于\nGoogle\nRE2\n的正则表达式(Regex)支持,如何改进数据建模、清洗与日志解析体验。\n内核深度优化:锁机制(消除锁升级、LAQ)、参数化查询优化(如\nOPTIMIZED_SP_EXECUTESQL、OPPO、CE\nFeedback)、列存改进以及\nTempDB\n相关增强。\n版本与规格演进:标准版资源上限的提升、Web\n版下线,以及这些变化在阿里云\nRDS\nfor\nSQL\nServer规格矩阵和一键升级路径中的体现。\n运维与分析能力提升:备份压缩算法升级、备库备份支持、直接读取\nOSS/S3上Parquet/文本数据等特性。\n版本变化\nSQL\nServer\n2025标准版资源上限再一次升级,由过去的24核128G升级到32核256G,但Web版就此下架。\n从阿里云\nRDS\nfor\nSQL\nServer的视角看,这次标准版上限提升到\n32C/256G,会直接反映到产品规格矩",
+      "date_published": "2025-12-03T21:37:25+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://blog.csdn.net/weixin_45806267/article/details/161360188",
+      "title": "SQL Server 最大服务器内存设置:不是越大越好,官方推荐这样配 2026-05-24_数据库设置里最大服务器内存什么意思-CSDN博客",
+      "snippet": "在\nSQL\nServer\n生产环境中,经常会看到数据库服务占用大量内存。很多人会误以为:服务器有多少内存,就尽量全部给\nSQL\nServer。\n这个想法不太稳。\nSQL\nServer\n确实需要大量内存",
+      "summary": "在\nSQL\nServer\n生产环境中,经常会看到数据库服务占用大量内存。很多人会误以为:服务器有多少内存,就尽量全部给\nSQL\nServer。\n这个想法不太稳。\nSQL\nServer\n确实需要大量内存来缓存数据、提升查询性能,但\nWindows\nServer、杀毒软件、备份软件、监控\nAgent、远程桌面等也需要内存。如果\nSQL\nServer\n把内存吃得太满,可能会导致系统卡顿、远程连接慢,甚至影响数据库稳定性。\n微软官方建议通过\nmax\nserver\nmemory\n(MB)\n限制\nSQL\nServer\n最大可使用内存,避免\nSQL\nServer\n给操作系统和其他程序造成内存压力。\n二、这个配置是干什么的?\n在\nSQL\nServer\nManagement\nStudio\n中进入:\n右键服务器\n→\n属性\n→\n内存\n可以看到:\n最小服务器内存(MB)\n最大服务器内存(MB)\n其中重点关注:\n最大服务器内存(MB)\n它表示:\nSQL\nServer\n实例最多可以使用多少内存\n注意,这不是修改\nWindows\n服务器总内存,而是限制\nSQL\nServer\n数据库引擎的最大内存使用范围。\n三、官方推荐怎么理解?\n微软官方文档中,min\nserver\nmemory\n(MB)\n默认值和推荐值都是\n0;max\nserver\nmemory\n(MB)\n推荐设置为:其他进程未使用的可用系统内存的\n75%。(Microsoft\nLearn)\n也就是说,最大服务器内存不是固定填多少,而是要结合服务器实际情况。\n简单理解:\n服务器总内存\n-\nWindows\n系统预留内存\n-\n杀毒、备份、监控等程序内存\n-\n其他业务程序内存\n=\nSQL\nServer\n可设置的最大内存参考值\n微软官方也提醒:max\nserver\nmemory\n(MB)\n设置太高,SQL\nServer\n可能会和系统或其他实例争抢内存;设置",
+      "date_published": "2026-05-24T00:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 11,
+      "url": "http://www.msclusters.com/",
+      "title": "Professional SQL Server Database Hosting - High Availability & Scalability",
+      "snippet": "SQL Server Hosting provides a reliable, high-performance environment for deploying, managing, and op",
+      "summary": "SQL Server Hosting provides a reliable, high-performance environment for deploying, managing, and optimizing Microsoft SQL Server databases. Designed for businesses of all sizes, our solutions offer flexibility, scalability, and full compatibility with all major SQL Server versions. Backed by enterprise-grade infraGB SSD Disk Space 100Mbps Unmetered Bandwidth Once per 4 Weeks Backup 1 Dedicated IP Windows Server 2025/2022/2019/2016 No Setup Fee 8GB RAM 4 CPU Cores 140GB SSD Disk Space 200Mbps Unmetered Bandwidth Once per 4 Weeks Backup 1 Dedicated IP  Windows Server 2025/2022/2019/2016 No Setup Fee 18GB RAM 8 CPU Cores 240GB SSD Disk Space 300Mbps Unmetered Bandwidth Once per 2 Weeks Backup 1 Dedicated IP  Windows Server 2025/2022/2019/2016 No Setup Fee 28GB RAM 10 CPU Cores 320GB SSD Di",
+      "date_published": "2025-02-18T19:19:06+08:00",
+      "site_name": "www.msclusters.com"
+    },
+    {
+      "index": 12,
+      "url": "http://www.zhujichina.cn/pdtshw/sqlshw/index.asp",
+      "title": "MSsql数据库sql50",
+      "snippet": "用户名: 密码: 数据主机系列 首页 >> 数据主机 >> MSsql数据库 型号: MSSQL数据库服务(sql50)型 现价: 550元/年 原价: 550元/年 内容: 50M SQL空间 SQ",
+      "summary": "用户名: 密码: 数据主机系列 首页 >> 数据主机 >> MSsql数据库 型号: MSSQL数据库服务(sql50)型 现价: 550元/年 原价: 550元/年 内容: 50M SQL空间 SQL Server 2000 提供了以 Web 标准为基础的扩展数据库编程功能。丰富的 XML 和Internet 标准支持允许您使用内置的存储过程以 XML 格式轻松存储和检索数据。您还可以使用 XML 更新程序容易地插入、更新和删除数据。 有了 SQL Server 2000,您可以使用 HTTP 来向数据库发送查询、对数据库中存储的文档执行全文搜索,以及通过 Web 访问和控制多维数据。 MSsql数据库sql100 型号: MSSQL数据库服务(sql100)型 现价: 920元/年 原价: 920元/年 内容: 100M SQL空间 SQL Server 2000 提供了以 Web 标准为基础的扩展数据库编程功能。丰富的 XML 和Internet 标准支持允许您使用内置的存储过程以 XML 格式轻松存储和检索数据。您还可以使用 XML 更新程序容易地插入、更新和删除数据。 有了 SQL Server 2000,您可以使用 HTTP 来向数据库发送查询、对数据库中存储的文档执行全文搜索,以及通过 Web 访问和控制多维数据。 MSsql数据库mssql2005-50m 型号: MSSQL2005数据库服务(mssql2005-50m)型 现价: 550元/年 原价: 550元/年 内容: 50M SQL2005空间 SQL Server 2005 提供了以 Web 标准为基础的扩展数据库编程功能。丰富的 XML 和Internet 标准支持允许您使用内置的存储过程以 XML 格式轻松存储和检索数据。您还可以使用 XML 更新程序容易地插入、更新和删除数据。 有了 SQL",
+      "date_published": "2025-01-08T04:51:46+08:00",
+      "site_name": "www.zhujichina.cn"
+    },
+    {
+      "index": 13,
+      "url": "https://phpkaifa.blog.csdn.net/article/details/146539686",
+      "title": "SQL Server 2022常见问题解答_sqlserver2019升级2022-CSDN博客",
+      "snippet": "以下是SQL\nServer\n2022的常见问题解答,按主题分类整理:\n一、安装与升级\nSQL\nServer\n2022的系统要求是什么?\n支持的操作系统:Windows\nServer\n2016及以上、L",
+      "summary": "以下是SQL\nServer\n2022的常见问题解答,按主题分类整理:\n一、安装与升级\nSQL\nServer\n2022的系统要求是什么?\n支持的操作系统:Windows\nServer\n2016及以上、Linux(Ubuntu\n20.04/22.04,\nRHEL\n8/9等)。\n内存:至少4GB(建议8GB+)。\n磁盘空间:6GB以上,具体取决于安装组件。\n如何从旧版本升级到SQL\nServer\n2022?\n使用SQL\nServer\nInstallation\nCenter进行就地升级,或通过备份还原迁移。\n推荐先用**Data\nMigration\nAssistant\n(DMA)**检查兼容性问题。\n升级前务必备份数据库并验证应用程序兼容性。\n二、新功能与特性\nSQL\nServer\n2022有哪些关键新功能?\nAzure\nSynapse\nLink\nfor\nSQL\nServer:实时同步数据到Azure\nSynapse\nAnalytics。\n智能查询处理(Intelligent\nQuery\nProcessing):优化复杂查询性能。\n参数敏感计划(Parameter\nSensitive\nPlan):解决参数嗅探问题。\n安全增强:Microsoft",
+      "date_published": "2025-03-26T20:00:43+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 14,
+      "url": "http://www.e36.cn/host/dblist.aspx",
+      "title": "Mysql数据库,数据库订购,数据库空间,数据库申请,sqlserver数据库 - 梦想互联",
+      "snippet": "型号 类型 容量 价格 S50 sqlserver 50M 132 S100 sqlserver 100M 246 S200 sqlserver 200M 420 S300 sqlserver 300",
+      "summary": "型号 类型 容量 价格 S50 sqlserver 50M 132 S100 sqlserver 100M 246 S200 sqlserver 200M 420 S300 sqlserver 300M 630 S500 sqlserver 500M 980 S1000 sqlserver 1000M 1750 MySQL/MySQL5 系列数据产品 型号 类型 容量 价格 M50 mysql 50M 132 M100 mysql 100M 246 M200 mysql 200M 420 M300 mysql 300M 630 M500 mysql 500M 980 M1000 mysql 1000M 1750 1.如何选择数据库服务器: 选择数据库服务器的方法: (1)*的方法是建立准确的压力测试环境 (2)推算,推算的依据: A.工业界的Benchmark(基准程序) B.考虑应用的业务规模需要的资源消耗 C.考虑系统管理(备份、恢复、问题诊断、性能分析时、软件维护)时所消耗的资源 D.考虑升级和可扩展的余地 选择数据库服务器的通用原则: ·处理器:要考虑高峰时的处理器的能力,并适当保留一些缓冲,确保在业务增长时,系统有扩展的余地。如果要保持快速的响应能力,应当为CPU保留20%至40%的富余量。 ·内存:要为运行在此服务器的所有应用软件考虑内存,所需要的内存主要依赖于用户数、应用程序类型、进程的方式、和应用程序处理的数据量决定。 ·磁盘:评估业务的实际用户的数据量,以此推算出磁盘的最小个数,不要忘记备份。 ·网络:选择合适的网卡,保证网络不是系统的瓶颈。 2.什么是 Sqlserver数据库 版本介绍 2000 2005 2008 美国Microsoft公司推出的一种关系型数据库系统。SQLServer是一个可扩展的、高性能的、为分布式客户机/服务器计算所设计的数据库",
+      "date_published": "2025-01-10T19:58:50+08:00",
+      "site_name": "www.e36.cn"
+    },
+    {
+      "index": 15,
+      "url": "https://ms.sysu.edu.cn/sql_server",
+      "title": "SQL Server 数据库",
+      "snippet": "SQL Server 数据库软件使用授权属于《微软软件许可协议服务》项目中的一部分。\n根据合同规定,网络与信息中心只提供对部署在数据中心机房的设备及服务器(托管及租用)使用,提供企业版和标准版的 SQ",
+      "summary": "SQL Server 数据库软件使用授权属于《微软软件许可协议服务》项目中的一部分。\n根据合同规定,网络与信息中心只提供对部署在数据中心机房的设备及服务器(托管及租用)使用,提供企业版和标准版的 SQL Server 数据库,包括:SQL Server 2016、SQL Server 2017、SQL Server 2019、SQL Server 2022,安装环境必须使用 Windows Server 2019 以上版本,建议使用最新的Windows Server 2022。\n有需要并符合条件的单位可通过OA向我中心申请,由我中心审批,通过后将有工作人员联系处理。",
+      "date_published": "2025-03-06T16:36:01+08:00",
+      "site_name": "中山大学"
+    },
+    {
+      "index": 16,
+      "url": "https://www.cnblogs.com/cwff/p/19453287",
+      "title": "SQL Server 2025数据库安装图文教程(附SQL Server2025数据库下载安装包) - 驰网飞飞 - 博客园",
+      "snippet": "SQL\nServer是由微软推出的关系型数据库管理系统,它提供了可靠的数据存储、数据管理和数据分析功能。SQL\nServer支持多种数据处理功能,包括事务处理、数据分析、报表生成和数据挖掘等,因此在企",
+      "summary": "SQL\nServer是由微软推出的关系型数据库管理系统,它提供了可靠的数据存储、数据管理和数据分析功能。SQL\nServer支持多种数据处理功能,包括事务处理、数据分析、报表生成和数据挖掘等,因此在企业和组织中得到广泛应用。\nSQL\nServer是由微软推出的关系型数据库管理系统,它提供了可靠的数据存储、数据管理和数据分析功能。SQL\nServer支持多种数据处理功能,包括事务处理、数据分析、报表生成和数据挖掘等,因此在企业和组织中得到广泛应用。",
+      "date_published": "2026-01-07T17:30:00+08:00",
+      "site_name": "博客园"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://learn.microsoft.com/zh-cn/sql/sql-server/editions-and-components-of-sql-server-2025?view=fabric",
+      "title": "SQL Server 2025 预览版的版本和支持的功能",
+      "snippet": "本文内容 SQL Server 版本 选择 SQL Server 功能 规模限制 Azure 连接服务 适用于: SQL Server 2025 (17.x) 预览版 本文详细介绍 SQL Server 2025(17.x) 预览版支持的功能。 重要 本文中列出的 SQL Server 2025 (17.x) 预览版的版本和支持的功能可能会更改,直到产品正式发布。 若要了解其他版本,请参阅: SQL Server 2022 各个版本及其支持的功能 SQL Server 2019 各个版本及其支持的功能 版本和 SQL Server 2017 支持的功能 若要了解 Azure SQL,请参阅 功能比较:Azure SQL 数据库和 Azure SQL 托管实例 。 根据应用程序的需要,安装要求会有所不同。 不同版本的 SQL Server 能够满足单位和个人独特的性能、运行时以及价格要求。 安装哪些 SQL Server 组件还取决于您的具体需要。 下面各节将帮助您了解如何在 SQL Server的不同版本和可用组件中做出最佳选择。 有关最新的发布说明和新增功能的信息,请参阅以下各项: SQL Server 2025 预览版发行说明 SQL Server 2025 预览版中的新增功能 试用 SQL Server! 从评估中心下载 SQL Server 2025 。 SQL Serve",
+      "summary": null,
+      "date": "2025-05-20",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 2,
+      "url": "https://technet.microsoft.com/zh-cn/library/ms178067.aspx",
+      "title": "服务器内存配置选项 - SQL Server Microsoft Learn",
+      "snippet": "SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Server 将尝试申请内存,使其达到“最大服务器内存(MB)”设置的限制。 在较旧版本的 SQL Server 中,内存利用率几乎未设上限,这向 SQL Server 指示所有系统内存均可供使用。 建议在所有版本的 SQL Server 中配置最大服务器内存 (MB) 来配置 SQL Server 内存利用率上限。 由于 SQL Server 2019 (15.x),Windows 服务器中的 SQL 安装程序根据安装时可用系统内存的百分比,为独立 SQL Server 实例提供“最大服务器内存(MB)”的建议。 建议 这些选项的默认设置和允许的最小值为: 选项 默认 允许的最小值 建议 最小服务器内存 (MB) 0 0 0 最大服务器内存 (MB) 2,147,483,647 兆字节 (MB) 128 MB 75% 的可用系统内存未被其他进程(包括其他实例)占用。",
+      "summary": null,
+      "date": "2025-01-02",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 3,
+      "url": "https://learn.microsoft.com/zh-cn/SQL/sql-server/maximum-capacity-specifications-for-sql-server?view=sql-server-linux-ver16",
+      "title": "SQL Server 的最大容量规范",
+      "snippet": "适用范围: SQL Server 本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅 按 SQL Server 版本划分的计算能力限制 。 对于 SQL Server 2014 (12.x),请参阅 SQL Server 2014 的最大容量规范 。 数据库引擎对象 在 SQL Server 数据库中定义的或在 Transact-SQL 语句中引用的各种对象的最大值。 展开表 SQL Server 数据库引擎 对象 SQL Server (64 位) 的最大值 其他信息 批大小 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认数据包大小为 4 KB。 网络数据包大小会控制此配置选项。 包含 Transact-SQL 语句的字符串的长度(字节) 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认的数据包大小为 4 KB,由“网络数据包大小”配置选项控制。 每个短字符串列的字节数 8,000 每 GROUP BY 、 ORDER BY 的字节数 8,060 每个索引键的字节数 聚集索引为 900 字节。 非聚集索引",
+      "summary": null,
+      "date": "2025-03-05",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 4,
+      "url": "https://msdn.microsoft.com/zh-cn/library/ie/ms143432",
+      "title": "SQL Server 的最大容量规范 - SQL Server Microsoft Learn",
+      "snippet": "项目 17 个参与者 反馈 本文介绍了 SQL Server 2016 (13.x) 及更高版本中定义的各种对象的大小和数量上限。 若要查看版本限制,请参阅按SQL Server 版本划分的计算能力限制。 数据库引擎对象 在SQL Server 数据库中定义的或在 Transact-SQL 语句中引用的各种对象的最大值。 SQL Server 数据库引擎 对象 SQL Server (64 位) 的最大值 其他信息 批大小 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认数据包大小为 4 KB。 网络数据包大小会控制此配置选项。 包含 Transact-SQL 语句的字符串的长度(字节) 65,536 *(网络数据包大小) 网络数据包大小指的是用于在关系数据库引擎和应用程序之间进行通信的表格格式数据流 (TDS) 数据包的大小。 默认的数据包大小为 4 KB,由“网络数据包大小”配置选项控制。 每个短字符串列的字节数 8,000 每 GROUP BY 、 ORDER BY 的字节数 8,060 每个索引键的字节数 聚集索引为 900 字节。 非聚集索引为 1,700 个字节。 对于 SQL Server 2014 (12.x) 及更早版本,所有版本对所有索引类型都支持 900 个字节",
+      "summary": null,
+      "date": "2025-01-02",
+      "site": "microsoft.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.luyouqi.com/shezhi/93532.html",
+      "title": "sharepoint server 2019容量限制是多少?存储路径与安装教程 - 路由器",
+      "snippet": "sharepoint server 2019对存储容量有严格的边界与阈值定义,单个文件最大支持10GB,而内容数据库在常规场景下建议保持在200GB以内。此系统将所有站点内容、文档以及元数据统一存储在后端的SQL server内容数据库中,而非简单的文件系统目录。通过合理规划内容数据库的数量与硬件环境,可以有效打通企业级大规模数据存储的链路。 一、核心容量限制与存储逻辑 sharepoint server 2019的存储上限由多个维度组成,理解这些参数是防止后期系统运行缓慢的关键。 文件大小限制:单个文档的默认阈值为2GB,如果需要存储大型安装包或视频,手动调整后最高可支持10GB。 数据库容量:单个内容数据库虽然在经过性能优化和充分测试后最大可支持4TB,但为了保证备份和还原的效率,微软推荐控制在200GB。 场规模上限:一个sharepoint场最多能挂载500个内容数据库,理论总容量可达100TB级别。 此存储架构意味着文件并不直接存在硬盘文件夹里。由于所有数据都存放在SQL数据库中,对数据库服务器的磁盘读写速度(IOPS)要求极高,建议使用SSD存储数据库文件以提升文件访问速度。 二、环境准备与系统要求 在正式部署之前,必须确认服务器操作系统符合兼容性要求。sharepoint server 2019推荐安装在windows server 2016或windows serv",
+      "summary": null,
+      "date": "2026-04-20",
+      "site": "luyouqi.com"
+    },
+    {
+      "index": 6,
+      "url": "https://m.blog.csdn.net/m0_74825135/article/details/145216460",
+      "title": "了解SQL Server不同版本（如Express、Standard、Enterprise）的功能差异和适用场景。",
+      "snippet": "一、SQL Server Express版本 (一)功能特点 数据库大小限制 : SQL Server Express版本数据库的最大大小限制为10GB。这对于小型应用程序、个人项目或者初学者学习和开发简单的数据库应用是足够的。例如,一个小型的学生成绩管理系统,用于记录班级学生的成绩、课程信息等,其数据量通常不会超过这个限制。 资源使用限制 : 该版本使用的内存限制为1GB,处理器核心数也有限制。这使得它在资源占用方面比较节省,适合在配置较低的服务器或者个人电脑上运行。例如,在开发环境中,开发人员可以在自己的笔记本电脑上安装SQL Server Express版本来进行数据库应用的开发和测试,而不会占用过多的系统资源。 功能精简 : 缺少一些高级功能,如数据仓库、高级分析服务、高可用性和复杂的商业智能功能。它主要提供了基本的数据库存储和检索功能,包括创建表、视图、存储过程等基本操作,以及简单的事务处理能力。例如,它可以很好地支持一个小型网店的订单管理系统,进行订单信息的存储、查询和简单的修改操作。 (二)适用场景 小型应用开发与学习环境 : 非常适合初学者学习SQL Server和数据库开发。由于其功能相对简单,易于理解和掌握,学生和新手开发人员可以使用它来练习SQL查询、数据库设计等基础知识。同时,对于小型的内部工具、部门级应用开发,如小型公司的考勤管理系统、简单的库存管理系统等",
+      "summary": null,
+      "date": "2025-01-18",
+      "site": "csdn.net"
+    },
+    {
+      "index": 7,
+      "url": "http://m.corp.dict.cn/Database+Size+Limit+in+Gb",
+      "title": "该词条未找到_海词词典",
+      "snippet": "Database Size Limit in Gb 存储容量限制 For Standard Edition, you can set the database size limit between 1 and 75 GB. 在标准版中,数据库大小限制可设置在1至75 GB之间。 For Exchange Server 2003 Standard Edition, the hard-coded licensing database size limit has been increased from 16 GB to 75 GB. 对于Exchange Server 2003标准版,其硬编码许可数据库大小限制已经从16 GB增加到了75 GB。 First database size check will not take the database offline if the size limit has been exceeded. 执行第一次数据库大小检查时,如果数据库超过大小限制,系统不会使数据库脱机。 For the Enterprise Edition, there is no default configured database size limit, and no software set maximum size. 在企业版中,没有默认配置的数据库大小限制,并且没",
+      "summary": null,
+      "date": "2025-01-29",
+      "site": "dict.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://msdn.microsoft.com/zh-cn/library/ms178067.aspx?appId=Dev10IDEF1&l=ZH-CN&k=k(MSDNSTART)&rd=true",
+      "title": "服务器内存配置选项 - SQL Server Microsoft Learn",
+      "snippet": "项目 19 个参与者 反馈 SQL Server 数据库引擎的内存利用率由一对配置设置进行限制:“最小服务器内存(MB)”和“最大服务器内存(MB)”。 随着时间的推移,在正常情况下,SQL Server 将尝试申请内存,使其达到“最大服务器内存(MB)”设置的限制。 注意 列存储索引:概述 和内存中 OLTP 概述和使用方案对象有自己的内存分配器,这样就可以更轻松地监视其缓冲池使用情况。 有关详细信息,请参阅sys.dm_os_memory_clerks。 在较旧版本的 SQL Server 中,内存利用率几乎未设上限,这向 SQL Server 指示所有系统内存均可供使用。 建议在所有版本的 SQL Server 中配置最大服务器内存 (MB) 来配置 SQL Server 内存利用率上限。 由于 SQL Server 2019 (15.x),Windows 服务器中的 SQL 安装程序根据安装时可用系统内存的百分比,为独立 SQL Server 实例提供“最大服务器内存(MB)”的建议。 随时可通过“最小服务器内存(MB)”和“最大服务器内存(MB)”配置选项,为SQL Server 实例使用的 SQL Server 进程重新配置内存边界 (MB)。 注意 本指南参考了 Windows 上的 SQL Server 实例。 若要了解 Linux 中的内存配置,请参阅针对 Lin",
+      "summary": null,
+      "date": "2025-01-02",
+      "site": "microsoft.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/xdpcxq/article/details/155541428",
+      "title": "SQL Server 2025 新功能概览_sqlserver2025企业版序列号-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://blog.csdn.net/weixin_45806267/article/details/161360188",
+      "title": "SQL Server 最大服务器内存设置:不是越大越好,官方推荐这样配 2026-05-24_数据库设置里最大服务器内存什么意思-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "http://www.msclusters.com/",
+      "title": "Professional SQL Server Database Hosting - High Availability & Scalability",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "http://www.zhujichina.cn/pdtshw/sqlshw/index.asp",
+      "title": "MSsql数据库sql50",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://phpkaifa.blog.csdn.net/article/details/146539686",
+      "title": "SQL Server 2022常见问题解答_sqlserver2019升级2022-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "http://www.e36.cn/host/dblist.aspx",
+      "title": "Mysql数据库,数据库订购,数据库空间,数据库申请,sqlserver数据库 - 梦想互联",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://ms.sysu.edu.cn/sql_server",
+      "title": "SQL Server 数据库",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.cnblogs.com/cwff/p/19453287",
+      "title": "SQL Server 2025数据库安装图文教程(附SQL Server2025数据库下载安装包) - 驰网飞飞 - 博客园",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "f29f3da5d38e4e249c361102addc62fada2cbd1ffca7fd5e63e79c069e480c70",
+    "candidates": "f24e18c0e3ae9e00d11041cb8a84aeb16fe47876758041587808e6ebb4037767",
+    "file": "e90d4ba2513a3b75df9b8bd12831cc07de508188c4064de3c500330a04aec3b8"
+  }
+}

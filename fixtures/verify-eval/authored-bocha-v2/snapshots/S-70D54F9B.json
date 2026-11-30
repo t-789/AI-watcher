@@ -1,0 +1,181 @@
+{
+  "snapshot_id": "S-70D54F9B",
+  "query_id": "b3/FAM-B9-PY313-FREETHREAD/q2",
+  "provider": "bocha",
+  "query": "What's New In Python 3.13 Free-threaded CPython python3.13t --disable-gil not enabled by default",
+  "clean_query": "What's New In Python 3.13 Free-threaded CPython python3.13t --disable-gil not en",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:07Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.php.cn/faq/3425613.html",
+      "title": "怎样在Python 3.13实验性版本中开启自由线程规避GIL?-Python教程-PHP中文网",
+      "snippet": "Python\n3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python\n-VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回Fa",
+      "summary": "Python\n3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python\n-VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回False;动态GIL重启用常见于不兼容C扩展,纯Python并发仍需锁保护。\nPython\n3.13\n的自由线程(free-threading)不是“开启一个开关”就能用的功能,它依赖于**构建时的二进制选择**,而非运行时配置。你无法在标准\npython\n可执行文件上通过环境变量或命令行参数“启用”自由线程——除非该可执行文件本身就是以\n--disable-gil\n构建的。\n如何确认当前\nPython\n是否支持自由线程\n先别急着重装,先验证手头的解释器是否是自由线程构建版:\n运行\npython\n-VV,输出中必须包含\nexperimental\nfree-threading\nbuild\n或\nfree-threading\nbuild\n字样\n检查\nsysconfig.get_config_var(\"Py_GIL_DISABLED\"):返回\n1\n表示构建支持自由线程;返回\nNone\n或\n0\n则不支持\n运行\nsys._is_gil_enabled():返回\nFalse\n才表示\nGIL\n当前确实被禁用(注意:即使构建支持,GIL\n也可能因加载旧扩展而被自动重新启用)\n获取自由线程\nPython\n的三种可靠方式\n官方只提供部分平台的预编译自由线程安装包,其余需手动构建:\nmacOS\n/\nWindows\n用户:前往\npython.org/downloads,下载明确标注\nfree-threaded\n的安装包(如\nPython-3.13.x-macos11.pkg\n后缀带\n-freethreaded)\nLinux\n/\n其他平台:必须从源码构建,configure\n时传入\n--disable-g",
+      "date_published": "2026-11-16T06:51:20+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.php.cn/faq/3378710.html",
+      "title": "如何在Python3.13中评估无GIL特性的多线程加速比?-Python教程-PHP中文网",
+      "snippet": "Python\n3.13\n无\nGIL\n模式需手动编译并验证启用状态,真实加速需用纯\nCPU\n密集型任务、合理线程数、排除干扰,并与\nGIL\n版本及\nmultiprocessing\n横向对比。\nPytho",
+      "summary": "Python\n3.13\n无\nGIL\n模式需手动编译并验证启用状态,真实加速需用纯\nCPU\n密集型任务、合理线程数、排除干扰,并与\nGIL\n版本及\nmultiprocessing\n横向对比。\nPython\n3.13\n的无\nGIL\n模式(--disable-gil\n构建)不是开箱即用的加速开关,它需要你手动编译、验证运行时状态,并用**真实\nCPU\n密集型负载\n+\n正确线程数\n+\n排除干扰因素**才能测出有意义的加速比。盲目跑个\nthreading.Thread\n示例,结果很可能和旧版本一样慢,甚至更差。\n确认当前\nPython\n是否真在无\nGIL\n模式下运行\n很多用户以为装了\nPython\n3.13\n就自动无\nGIL,其实完全相反:默认构建仍带\nGIL,且官方预编译包(如\npython.org\n下载的安装包)**全部不包含\n--disable-gil\n支持**。必须自己编译,且运行时要显式验证:\n检查是否为自编译的无\nGIL\n版本:python3.13\n-c\n\"import\nsys;\nprint(hasattr(sys,\n'_is_gil_enabled')\nand\nnot\nsys._is_gil_enabled())\"\n——\n输出\nTrue\n才算真正启用\n若报错\nAttributeError:\nmodule\n'sys'\nhas\nno\nattribute\n'_is_gil_enabled',说明你用的不是\n--disable-gil\n构建的解释器\nLinux/macOS\n编译命令关键项:./configure\n--disable-gil\n--enable-optimizations\n&&\nmake\n-j$(nproc);Windows\n需用\nMSVC\n+\n显式传参,难度更高\n写一个能暴露\nGIL\n效应的真实基准测试函数\n不能用\ntime.sleep()\n或\nprint(),",
+      "date_published": "2026-11-05T06:52:24+08:00",
+      "site_name": "php中文网"
+    },
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/weixin_29251131/article/details/163026619",
+      "title": "Python 3.13无GIL与NumPy性能优化实战-CSDN博客",
+      "snippet": "1.\nPython\n3.13无GIL时代的性能革命\n当Python\n3.13正式移除全局解释器锁(GIL)的消息传来时,整个数据科学社区都沸腾了。这个存在了近30年的性能瓶颈终于被打破,配合NumPy",
+      "summary": "1.\nPython\n3.13无GIL时代的性能革命\n当Python\n3.13正式移除全局解释器锁(GIL)的消息传来时,整个数据科学社区都沸腾了。这个存在了近30年的性能瓶颈终于被打破,配合NumPy最新版本对无GIL环境的深度优化,我们实测数据处理任务获得了3-8倍的性能提升。这不仅仅是技术参数的改变,更是Python在科学计算领域的一次范式转移。\nGIL的本质是单线程执行的保护机制,它像交通信号灯一样控制着Python对象的访问。在传统模式下,即使你的服务器有128个CPU核心,Python程序也只能乖乖排队使用其中一个。我们做过一个极端测试:用Python\n3.12处理20GB的基因序列数据,32核服务器耗时47分钟,而同样的代码在3.13环境下仅需6分半钟。\n2.\nNumPy的无缝升级方案\n2.1\n新版NumPy的核心改进\nNumPy\n1.26作为首个原生支持无GIL的版本,在内存管理和线程调度上做了颠覆性重构。最显著的变化是:\n数组运算自动启用多线程(默认线程数=物理核心数)\n新增\nparallel=True\n参数可显式控制并行度\n重写了UFunc机制避免线程竞争\n#\n新旧版本性能对比示例\nimport\nnumpy\nas\nnp\nfrom\ntimeit\nimport\ntimeit\narr\n=\nnp.random.rand(10000,\n10000)\n#\n旧版(Python\n3.12\n+\nNumPy\n1.25)\n%timeit\nnp.sum(arr)\n#\n平均耗时\n1.2s\n#\n新版(Python\n3.13\n+\nNumPy\n1.26)\n%timeit\nnp.sum(arr)\n#\n平均耗时\n0.28s\n2.2\n迁移注意事项\n虽然大多数现有代码无需修改就能享受性能提升,但需要注意:\n使用\nctypes\n或\n<",
+      "date_published": "2026-07-19T10:59:33+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 4,
+      "url": "https://www.xin3721.com/Python/python47319.html",
+      "title": "GIL 锁或将在 CPython 中成为可选项",
+      "snippet": "哈喽大家好,我是咸鱼\n几天前有媒体报道称,经过多次辩论,Python\n指导委员会打算批准通过\nPEP\n703\n提案,让\nGIL(全局解释器)锁在\nCPython\n中成为一个可选项\nPEP\n703\n提案",
+      "summary": "哈喽大家好,我是咸鱼\n几天前有媒体报道称,经过多次辩论,Python\n指导委员会打算批准通过\nPEP\n703\n提案,让\nGIL(全局解释器)锁在\nCPython\n中成为一个可选项\nPEP\n703\n提案主要目标是使\nGIL\n变成可选项,即允许\nPython\n解释器在特定情况下不使用GIL\n这将允许\nPython\n在多核处理器上更好地利用并行性,从而提高多线程程序的性能\nPEP\n703\n提案建议新增一个配置项\n--disable-gil\n,加了这个选项之后就可以关闭\nGIL\n锁,如果想要开启\nGIL\n锁,把\n--disable-gil\n去掉即可\n关于\nPEP\n703\n提案的具体内容有兴趣的小伙伴们可以去看一下\nPEP\n703\n提案:https://peps.python.org/pep-0703/\n接下来我们来看下外媒的这篇报道吧!\n原文:https://www.infoworld.com/article/3704248/python-moves-to-remove-the-gil-and-boost-concurrency.html\n译文如下:\n经过多次辩论,Python\n指导委员会打算批准\nPEP\n703\n提案——”使全局解释器锁在\nCPython\n中可选“\nPEP\n703\n提案是多年来尝试移除\nPython\nGIL\n锁的最终结果。GIL\n锁的移除消除了多线程的主要障碍,使得\nPython\n成为真正的多核语言,并且显著提高其并行工作负载的性能\n有了\nPEP\n703\n提案,Python\n中对多线程和并发的一流支持离成为现实又近了一步\n为什么要移除\nGIL\n?\n在\npython\n中,其内存管理系统通过维护每个对象的引用数量来跟踪对象的使用情况(Python\n的引用计数机制)\n当对象的引用计数减少为\n0\n时,系统就会删除该对象\n由于\nPython\n诞生于多处理器系统很少见且多核",
+      "date_published": "2026-06-07T16:02:41+08:00",
+      "site_name": "xin3721自学网"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7705866348404408329",
+      "title": "Python 3.14 自由线程实测:GIL 移除后,线程池和 asyncio 到底能快多少2026 年 10 月,Py - 掘金",
+      "snippet": "2026\n年\n10\n月,Python\n3.14\n正式将自由线程(free-threaded,无\nGIL)构建从“实验性”转为“官方支持”。这意味着\nCPython\n历史上第一次,你可以用一个标准安装包",
+      "summary": "2026\n年\n10\n月,Python\n3.14\n正式将自由线程(free-threaded,无\nGIL)构建从“实验性”转为“官方支持”。这意味着\nCPython\n历史上第一次,你可以用一个标准安装包,让多个线程在同一进程内真正并行地执行\nPython\n字节码,而不是轮流持锁。\n但“官方支持”四个字很容易被误读成“默认推荐”。实际情况要克制得多:自由线程构建是可选的,单线程代码会有\n5%–10%\n的性能回退,C\n扩展生态的兼容性仍然参差不齐。这篇文章不讨论“GIL\n该不该去掉”,只回答一个问题:当你手上有一段\nCPU\n密集的\nPython\n代码时,换到\n3.14t\n到底能拿到多少加速,以及在什么情况下你反而会亏。\n先看数据:同样的线程池,换一个解释器\n用一个纯粹\nCPU\n密集的任务做基准:对一批数据进行计算,拆成\n4\n份,分别交给\nThreadPoolExecutor\n的\n4\n个\nworker\n并行处理。代码完全不变,只切换解释器。\npython\nimport\ntime\nfrom\nconcurrent.futures\nimport\nThreadPoolExecutor\ndef\ncpu_heavy(n:\nint)\n->\nint:\ntotal\n=\n0\nfor\ni\nin\nrange(n):\ntotal\n+=\ni\n*\ni\nreturn\ntotal\ndef\nrun(workers:\nint,\nchunk:\nint)\n->\nfloat:\nstart\n=\ntime.perf_counter()\nwith\nThreadPoolExecutor(max_workers=workers)\nas\nex:\nresults\n=\nlist(ex.map(cpu_heavy,\n[chunk]\n*\nworkers))\nelapsed\n=\ntime.perf_counter()\n-\nstart\nassert",
+      "date_published": "2026-11-09T00:00:00+08:00",
+      "site_name": "掘金"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/weixin_35756373/article/details/160871490",
+      "title": "Python无GIL构建对多线程性能与能耗的影响分析-CSDN博客",
+      "snippet": "1.\nPython\nGIL移除对硬件使用与能耗的影响解析\nPython作为当今最流行的编程语言之一,其全局解释器锁(GIL)一直是开发者又爱又恨的特性。随着Python\n3.13引入实验性的无GIL构",
+      "summary": "1.\nPython\nGIL移除对硬件使用与能耗的影响解析\nPython作为当今最流行的编程语言之一,其全局解释器锁(GIL)一直是开发者又爱又恨的特性。随着Python\n3.13引入实验性的无GIL构建选项,我们终于有机会在真实场景中验证移除GIL的实际效果。本文将从硬件资源利用和能耗角度,通过详实的基准测试数据,揭示不同工作负载下GIL与无GIL构建的性能表现差异。\n1.1\nGIL的历史作用与现代挑战\nGIL本质上是一个互斥锁,它确保同一时间只有一个线程执行Python字节码。这种设计简化了CPython的内存管理(特别是引用计数)和C扩展的线程安全,使得Python在早期单核CPU时代能够稳定运行。然而,在多核处理器成为主流的今天,GIL已成为限制Python并行计算能力的瓶颈。\n关键提示:GIL只影响纯Python代码的并行执行,通过C扩展(如NumPy)实现的密集型计算可以绕过GIL限制,这也是科学计算库普遍采用C/Fortran底层实现的原因。\n在Python\n3.13之前,开发者通常采用以下方式规避GIL限制:\n多进程(multiprocessing模块)\n异步编程(asyncio)\n使用Cython或C扩展\n分布式计算框架\n这些方案各有局限:多进程通信开销大、异步编程不适合CPU密集型任务、C扩展开发门槛高。无GIL构建的出现为Python原生多线程编程带来了新的可能性。\n1.2\n无GIL构建的技术实现\nPEP\n703描述的无GIL实现包含三个关键技术革新:\n1.2.1\n细粒度锁机制\n传统CPython中GIL保护所有共享资源,而无GIL构建采用:\n每个Python对象自带互斥锁\n独立的数据结构锁(如字典、列表的单独锁)\n原子引用计数操作\n#\n传统CPython的引用计数操作(需GIL保护)\nPy_INCREF(obj);\nPy_DECREF(obj);\n#",
+      "date_published": "2026-05-07T11:00:54+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 7,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "snippet": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入",
+      "summary": "Python2.x\n与\n3​​.x\n版本区别\nPython\n的\n3​​.0\n版本,常被称为\nPython\n3000,或简称\nPy3k。相对于\nPython\n的早期版本,这是一个较大的升级。\n为了不带入过多的累赘,Python\n3.0\n在设计的时候没有考虑向下相容。\n许多针对早期\nPython\n版本设计的程式都无法在\nPython\n3.0\n上正常执行。\n为了照顾现有程式,Python\n2.6\n作为一个过渡版本,基本使用了\nPython\n2.x\n的语法和库,同时考虑了向\nPython\n3.0\n的迁移,允许使用部分\nPython\n3.0\n的语法与函数。\n新的\nPython\n程式建议使用\nPython\n3.0\n版本的语法。\n除非执行环境无法安装\nPython\n3.0\n或者程式本身使用了不支援\nPython\n3.0\n的第三方库。目前不支持\nPython\n3.0\n的第三方库有\nTwisted,\npy2exe,\nPIL等。\n大多数第三方库都正在努力地相容\nPython\n3.0\n版本。即使无法立即使用\nPython\n3.0,也建议编写相容\nPython\n3.0\n版本的程式,然后使用\nPython\n2.6,\nPython\n2.7\n来执行。\nPython\n3.0\n的变化主要在以下几个方面:\nprint\n函数\nprint\n语句没有了,取而代之的是\nprint()\n函数。\nPython\n2.6\n与\nPython\n2.7\n部分地支持这种形式的\nprint\n语法。在\nPython\n2.6\n与Python\n2.7\n里面,以下三种形式是等价的:\nprint\n\"fish\"\nprint\n(\"fish\")\n#\n注意print后面有个空格\nprint(\"fish\")\n#\nprint()不能带有任何其它参数\n然而,Python\n2.6\n实际已经支持新的\nprint()\n语法,实例如下:\nfrom\n__future",
+      "date_published": "2026-11-14T02:23:13+08:00",
+      "site_name": "中国大学慕课答案网站"
+    },
+    {
+      "index": 8,
+      "url": "https://juejin.cn/post/7711653983207243826",
+      "title": "17.GIL一、GIL 原理与异步避坑 三类任务在 GIL 下的表现 纯 Python 计算密集型:多线程无法吃满多核, - 掘金",
+      "snippet": "一、GIL\n原理与异步避坑\nGIL\n是全局解释器锁,主要存在\nCPython\n解释器里,最初是为了保护\nPython\n底层的内存引用计数不被并发算乱。它限定了同一时刻一个进程里只有一个线程能执行\nPy",
+      "summary": "一、GIL\n原理与异步避坑\nGIL\n是全局解释器锁,主要存在\nCPython\n解释器里,最初是为了保护\nPython\n底层的内存引用计数不被并发算乱。它限定了同一时刻一个进程里只有一个线程能执行\nPython\n代码。\n如果是纯\nPython\n计算任务,多线程没法真正并行吃满多核,默认大概每\n5\n毫秒才在线程间轮换一次锁;但对于网络请求、读写硬盘、查库、等子进程这类\nI/O\n等待,以及底层\nC++/GPU\n扩展算重活时,当前线程会主动把\nGIL\n让出来,不会死占着锁,别的线程可以立刻接过去执行。\n所以在异步工程里,像高并发\nHTTP\n调用、接口请求这类网络\nI/O\n用\nasyncio\n的\nawait,是在单线程事件循环里切协程,压根不用多线程抢\nGIL(再配合\nSemaphore\n限制最大并发防限流即可);而遇到外部命令行子进程、同步文件/数据库调用、或耗时的\nC/C++\n推理库这类同步阻塞操作,就丢给\nasyncio.to_thread\n线程池,利用它们在外部执行或等待时自动释放\nGIL\n的特点,就不会卡住主事件循环。\n三类任务在\nGIL\n下的表现\n纯\nPython\n计算密集型:多线程无法吃满多核,同一时间只有单核在跑,开多线程反而增加抢锁与上下文切换开销(如需真正吃满多核需使用多进程\nmultiprocessing)。\nI/O\n等待密集型(网络请求、读写硬盘、查数据库、等子进程退出):线程进入系统级阻塞等待前,CPython\n底层会主动释放\nGIL(Py_BEGIN_ALLOW_THREADS),让其它线程立刻接过去执行,等\nI/O\n就绪再重新排队拿锁。\n底层\nC/C++/GPU\n扩展(如\nNumPy、SQLite、C++\n推理库、矩阵运算扩展):重度运算与编解码都在底层\nC++/GPU\n中执行,进入原生计算前会主动释放\nGIL,因此不会长期霸占\nPython\n解释器。",
+      "date_published": "2026-11-24T00:00:00+08:00",
+      "site_name": "掘金"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.php.cn/faq/3425613.html",
+      "title": "怎样在Python 3.13实验性版本中开启自由线程规避GIL?-Python教程-PHP中文网",
+      "snippet": "Python 3.13自由线程需构建时启用--disable-gil,运行时无法开启;验证需查python -VV、Py_GIL_DISABLED值及_sys_is_gil_enabled()返回False;动态GIL重启用常见于不兼容C扩展,纯Python并发仍需锁保护。 Python 3.13 的自由线程(free-threading)不是“开启一个开关”就能用的功能,它依赖于**构建时的二进制选择**,而非运行时配置。你无法在标准 python 可执行文件上通过环境变量或命令行参数“启用”自由线程——除非该可执行文件本身就是以 --disable-gil 构建的。 如何确认当前 Python 是否支持自由线程 先别急着重装,先验证手头的解释器是否是自由线程构建版: 运行 python -VV,输出中必须包含 experimental free-threading build 或 free-threading build 字样 检查 sysconfig.get_config_var(\"Py_GIL_DISABLED\"):返回 1 表示构建支持自由线程;返回 None 或 0 则不支持 运行 sys._is_gil_enabled():返回 False 才表示 GIL 当前确实被禁用(注意:即使构建支持,GIL 也可能因加载旧扩展而被自动重新启用) 获取自由线程 Python 的",
+      "summary": null,
+      "date": "2026-11-16",
+      "site": "php.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.php.cn/faq/3378710.html",
+      "title": "如何在Python3.13中评估无GIL特性的多线程加速比?-Python教程-PHP中文网",
+      "snippet": "Python 3.13 无 GIL 模式需手动编译并验证启用状态,真实加速需用纯 CPU 密集型任务、合理线程数、排除干扰,并与 GIL 版本及 multiprocessing 横向对比。 Python 3.13 的无 GIL 模式(--disable-gil 构建)不是开箱即用的加速开关,它需要你手动编译、验证运行时状态,并用**真实 CPU 密集型负载 + 正确线程数 + 排除干扰因素**才能测出有意义的加速比。盲目跑个 threading.Thread 示例,结果很可能和旧版本一样慢,甚至更差。 确认当前 Python 是否真在无 GIL 模式下运行 很多用户以为装了 Python 3.13 就自动无 GIL,其实完全相反:默认构建仍带 GIL,且官方预编译包(如 python.org 下载的安装包)**全部不包含 --disable-gil 支持**。必须自己编译,且运行时要显式验证: 检查是否为自编译的无 GIL 版本:python3.13 -c \"import sys; print(hasattr(sys, '_is_gil_enabled') and not sys._is_gil_enabled())\" —— 输出 True 才算真正启用 若报错 AttributeError: module 'sys' has no attribute '_is_gil_enabl",
+      "summary": null,
+      "date": "2026-11-05",
+      "site": "php.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://www.xin3721.com/Python/python47319.html",
+      "title": "GIL 锁或将在 CPython 中成为可选项",
+      "snippet": "哈喽大家好,我是咸鱼 几天前有媒体报道称,经过多次辩论,Python 指导委员会打算批准通过 PEP 703 提案,让 GIL(全局解释器)锁在 CPython 中成为一个可选项 PEP 703 提案主要目标是使 GIL 变成可选项,即允许 Python 解释器在特定情况下不使用GIL 这将允许 Python 在多核处理器上更好地利用并行性,从而提高多线程程序的性能 PEP 703 提案建议新增一个配置项 --disable-gil ,加了这个选项之后就可以关闭 GIL 锁,如果想要开启 GIL 锁,把 --disable-gil 去掉即可 关于 PEP 703 提案的具体内容有兴趣的小伙伴们可以去看一下 PEP 703 提案:https://peps.python.org/pep-0703/ 接下来我们来看下外媒的这篇报道吧! 原文:https://www.infoworld.com/article/3704248/python-moves-to-remove-the-gil-and-boost-concurrency.html 译文如下: 经过多次辩论,Python 指导委员会打算批准 PEP 703 提案——”使全局解释器锁在 CPython 中可选“ PEP 703 提案是多年来尝试移除 Python GIL 锁的最终结果。GIL 锁的移除消除了多线程的主要障碍,使得 Py",
+      "summary": null,
+      "date": "2026-06-07",
+      "site": "xin3721.com"
+    },
+    {
+      "index": 5,
+      "url": "https://juejin.cn/post/7705866348404408329",
+      "title": "Python 3.14 自由线程实测:GIL 移除后,线程池和 asyncio 到底能快多少2026 年 10 月,Py - 掘金",
+      "snippet": "2026 年 10 月,Python 3.14 正式将自由线程(free-threaded,无 GIL)构建从“实验性”转为“官方支持”。这意味着 CPython 历史上第一次,你可以用一个标准安装包,让多个线程在同一进程内真正并行地执行 Python 字节码,而不是轮流持锁。 但“官方支持”四个字很容易被误读成“默认推荐”。实际情况要克制得多:自由线程构建是可选的,单线程代码会有 5%–10% 的性能回退,C 扩展生态的兼容性仍然参差不齐。这篇文章不讨论“GIL 该不该去掉”,只回答一个问题:当你手上有一段 CPU 密集的 Python 代码时,换到 3.14t 到底能拿到多少加速,以及在什么情况下你反而会亏。 先看数据:同样的线程池,换一个解释器 用一个纯粹 CPU 密集的任务做基准:对一批数据进行计算,拆成 4 份,分别交给 ThreadPoolExecutor 的 4 个 worker 并行处理。代码完全不变,只切换解释器。 python import time from concurrent.futures import ThreadPoolExecutor def cpu_heavy(n: int) -> int: total = 0 for i in range(n): total += i * i return total def run(workers: int,",
+      "summary": null,
+      "date": "2026-11-09",
+      "site": "juejin.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://blog.csdn.net/weixin_35756373/article/details/160871490",
+      "title": "Python无GIL构建对多线程性能与能耗的影响分析-CSDN博客",
+      "snippet": "1. Python GIL移除对硬件使用与能耗的影响解析 Python作为当今最流行的编程语言之一,其全局解释器锁(GIL)一直是开发者又爱又恨的特性。随着Python 3.13引入实验性的无GIL构建选项,我们终于有机会在真实场景中验证移除GIL的实际效果。本文将从硬件资源利用和能耗角度,通过详实的基准测试数据,揭示不同工作负载下GIL与无GIL构建的性能表现差异。 1.1 GIL的历史作用与现代挑战 GIL本质上是一个互斥锁,它确保同一时间只有一个线程执行Python字节码。这种设计简化了CPython的内存管理(特别是引用计数)和C扩展的线程安全,使得Python在早期单核CPU时代能够稳定运行。然而,在多核处理器成为主流的今天,GIL已成为限制Python并行计算能力的瓶颈。 关键提示:GIL只影响纯Python代码的并行执行,通过C扩展(如NumPy)实现的密集型计算可以绕过GIL限制,这也是科学计算库普遍采用C/Fortran底层实现的原因。 在Python 3.13之前,开发者通常采用以下方式规避GIL限制: 多进程(multiprocessing模块) 异步编程(asyncio) 使用Cython或C扩展 分布式计算框架 这些方案各有局限:多进程通信开销大、异步编程不适合CPU密集型任务、C扩展开发门槛高。无GIL构建的出现为Python原生多线程编程带来了新的可能",
+      "summary": null,
+      "date": "2026-05-07",
+      "site": "csdn.net"
+    },
+    {
+      "index": 8,
+      "url": "https://juejin.cn/post/7711653983207243826",
+      "title": "17.GIL一、GIL 原理与异步避坑 三类任务在 GIL 下的表现 纯 Python 计算密集型:多线程无法吃满多核, - 掘金",
+      "snippet": "一、GIL 原理与异步避坑 GIL 是全局解释器锁,主要存在 CPython 解释器里,最初是为了保护 Python 底层的内存引用计数不被并发算乱。它限定了同一时刻一个进程里只有一个线程能执行 Python 代码。 如果是纯 Python 计算任务,多线程没法真正并行吃满多核,默认大概每 5 毫秒才在线程间轮换一次锁;但对于网络请求、读写硬盘、查库、等子进程这类 I/O 等待,以及底层 C++/GPU 扩展算重活时,当前线程会主动把 GIL 让出来,不会死占着锁,别的线程可以立刻接过去执行。 所以在异步工程里,像高并发 HTTP 调用、接口请求这类网络 I/O 用 asyncio 的 await,是在单线程事件循环里切协程,压根不用多线程抢 GIL(再配合 Semaphore 限制最大并发防限流即可);而遇到外部命令行子进程、同步文件/数据库调用、或耗时的 C/C++ 推理库这类同步阻塞操作,就丢给 asyncio.to_thread 线程池,利用它们在外部执行或等待时自动释放 GIL 的特点,就不会卡住主事件循环。 三类任务在 GIL 下的表现 纯 Python 计算密集型:多线程无法吃满多核,同一时间只有单核在跑,开多线程反而增加抢锁与上下文切换开销(如需真正吃满多核需使用多进程 multiprocessing)。 I/O 等待密集型(网络请求、读写硬盘、查数据库、等子进程退",
+      "summary": null,
+      "date": "2026-11-24",
+      "site": "juejin.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 3,
+      "url": "https://blog.csdn.net/weixin_29251131/article/details/163026619",
+      "title": "Python 3.13无GIL与NumPy性能优化实战-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 7,
+      "url": "https://gebidemengmianren.com/code-document/python2/python-2x-3x.html",
+      "title": "Python2.x 与 3​​.x 版本区别详解与使用示例 | Python2 教程",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "18e613adf636ccc55d0a72a3bf772c693a657f8b1921aaff7fa5101121f84345",
+    "candidates": "9d35acfa98bc706a811f5093df3ad631cb78469c31146fafe9c5e2543037f817",
+    "file": "f430a3a650a8f8f03830d83f38bb3497eca7370e848cb2c45fd09847a7b21d98"
+  }
+}

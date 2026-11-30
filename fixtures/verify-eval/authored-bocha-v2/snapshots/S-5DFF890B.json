@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-5DFF890B",
+  "query_id": "b4-holdout/Q-19",
+  "provider": "bocha",
+  "query": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准 标准文本 实施日期",
+  "clean_query": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准 标准文本 实施日期",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:00:46Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.cqn.com.cn/zj/content/2025-01/27/content_9089533.htm",
+      "title": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)即将实施-中国质量新闻网",
+      "snippet": "《食品安全国家标准\n食品添加剂使用标准》(GB\n2760—2024)即将实施\n2025-01-27\n15:30:49\n市场监管总局网站",
+      "summary": "《食品安全国家标准\n食品添加剂使用标准》(GB\n2760—2024)即将实施\n2025-01-27\n15:30:49\n市场监管总局网站",
+      "date_published": "2025-01-27T15:30:49+08:00",
+      "site_name": "中国质量新闻网"
+    },
+    {
+      "index": 2,
+      "url": "https://www.bzxzba.com/tag/gb-2760-2024/",
+      "title": "GB 2760-2024  标准下载吧",
+      "snippet": "标准名称:GB 2760-2024 食品安全国家标准 食品添加剂使用标准 文件格式:PDF 标准大小:2.0 MB GB 2760-2024 食品安全国家标准 食品添加剂使用标准简介:GB 2760-",
+      "summary": "标准名称:GB 2760-2024 食品安全国家标准 食品添加剂使用标准 文件格式:PDF 标准大小:2.0 MB GB 2760-2024 食品安全国家标准 食品添加剂使用标准简介:GB 2760-... 选择一种方式联系我们! 联 系 我 们 微信咨询",
+      "date_published": "2025-02-08T03:28:13+08:00",
+      "site_name": "标准下载吧"
+    },
+    {
+      "index": 3,
+      "url": "http://2760.foodvip.net/index.php?m=additives&a=product&catid=178",
+      "title": "GB 2760-2024 食品添加剂使用标准",
+      "snippet": "本系统已更新至2024年第6号公告 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)将于2025年2月8日正式实施,本数据库查询结果仅供参考 ,食品添加剂使用范围和使用量的确定,请",
+      "summary": "本系统已更新至2024年第6号公告 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)将于2025年2月8日正式实施,本数据库查询结果仅供参考 ,食品添加剂使用范围和使用量的确定,请以GB",
+      "date_published": "2024-01-01T00:00:00+08:00",
+      "site_name": "2760.foodvip.net"
+    },
+    {
+      "index": 4,
+      "url": "https://k.sina.com.cn/article_5281491251_m13acd293303301hdyc.html?from=news&subch=onews",
+      "title": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)..._新浪新闻",
+      "snippet": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)... 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024),于2月8日起正式实施。",
+      "summary": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)... 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024),于2月8日起正式实施。",
+      "date_published": "2025-02-08T09:13:00+08:00",
+      "site_name": "新浪网"
+    },
+    {
+      "index": 5,
+      "url": "https://www.doc88.com/p-4651660421947.html",
+      "title": " GB2760-2014 食品安全国家标准 食品添加剂使用标准 - 道客巴巴 ",
+      "snippet": "中华人民共和国国家标准GB2760 — 2014食品安全国家标准食品添加剂使用标准2014-12-24 发布 2015-05-24 实施中 华人民共和国国家卫生和计划生育委员会发 布",
+      "summary": "中华人民共和国国家标准GB2760 — 2014食品安全国家标准食品添加剂使用标准2014-12-24 发布 2015-05-24 实施中 华人民共和国国家卫生和计划生育委员会发 布",
+      "date_published": "2019-06-18T07:28:14+08:00",
+      "site_name": "道客巴巴"
+    },
+    {
+      "index": 6,
+      "url": "https://www.freebz.net/guojia/388098.html",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准_免费标准下载网",
+      "snippet": "GB\n2760-2024标准基本信息标准名称:食品安全国家标准\n食品添加剂使用标准标准号:GB\n2760-2024标准格式:PDF标准分类:国家标准标准大小:2.48\nMBGB\n2760-2024\n食",
+      "summary": "GB\n2760-2024标准基本信息标准名称:食品安全国家标准\n食品添加剂使用标准标准号:GB\n2760-2024标准格式:PDF标准分类:国家标准标准大小:2.48\nMBGB\n2760-2024\n食品安全国家标准\n食品添加剂使用标准",
+      "date_published": "2024-03-30T00:00:00+08:00",
+      "site_name": "免费标准网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.cfaa.cn/lxweb/showSecondryPage.action?subLanmuVo.paramRoot=UTI_LAWS_STANDARD&chapter.id=237&type=",
+      "title": "法规标准",
+      "snippet": "法规标准 《 食品添加剂使用标准》(GB2760): 《食品安全国家标准 食品添加剂使用标准》 (GB2760-2024).pdf GB2760在线查询:“食品添加剂使用标准(GB2760-2024)",
+      "summary": "法规标准 《 食品添加剂使用标准》(GB2760): 《食品安全国家标准 食品添加剂使用标准》 (GB2760-2024).pdf GB2760在线查询:“食品添加剂使用标准(GB2760-2024)查询系统 ” 《 食品营养强化剂使用标准》 (GB14880) 《食品安全国家标准 营养强化剂使用标准》(GB14880-2012).pdf 标签标识标准: 《食品安全国家标准",
+      "date_published": "2024-01-01T00:00:00+08:00",
+      "site_name": "FIC食品添加剂展"
+    },
+    {
+      "index": 8,
+      "url": "http://www.cixi.gov.cn/art/2014/12/31/art_1229819937_59044306.html",
+      "title": "食品安全国家标准食品添加剂使用标准",
+      "snippet": ">  政务公开  >  政务专题  >  专题专栏  >  食品药品监管  >  食品安全计划、标准 具体详见附件内容。 GB 2760-2014 食品安全国家标准 食品添加剂使用标准.pdf",
+      "summary": ">  政务公开  >  政务专题  >  专题专栏  >  食品药品监管  >  食品安全计划、标准 具体详见附件内容。 GB 2760-2014 食品安全国家标准 食品添加剂使用标准.pdf",
+      "date_published": "2014-12-31T16:37:00+08:00",
+      "site_name": "中国政府网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.wxifc.org.cn/article/587/18.html",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准",
+      "snippet": "附件下载:\nGB2760-2024.pdf",
+      "summary": "附件下载:\nGB2760-2024.pdf",
+      "date_published": "2024-04-16T08:00:00+08:00",
+      "site_name": "www.wxifc.org.cn"
+    },
+    {
+      "index": 10,
+      "url": "https://www.yuhuan.gov.cn/art/2021/2/20/art_1229819145_59040822.html",
+      "title": "【食品安全标准】GB 2760-2014 食品安全国家标准 食品添加剂使用标准",
+      "snippet": "3171政务公开/col/col1229299636/index.html政府信息公开/col/col1229302892/index.html重点领域公开/col/col1618732/index.",
+      "summary": "3171政务公开/col/col1229299636/index.html政府信息公开/col/col1229302892/index.html重点领域公开/col/col1618732/index.html食品药品监管/col/col1618736/index.html公共服务/col/col1229819145/index.html\n【食品安全标准】GB\n2760-2014\n食品安全国家标准\n食品添加剂使用标准\n信息来源:\n市市场监管局\n发布时间:2021-02-20\n16:41\n浏览次数:\n分享:\n来源:市市场监管局\n发布时间:2021-02-20\n16:41\n分享:\n打印本页\n关闭窗口",
+      "date_published": "2024-09-04T09:05:35+08:00",
+      "site_name": "玉环市人民政府"
+    },
+    {
+      "index": 11,
+      "url": "http://wsjds.baise.gov.cn/wsxc/wsxc_36261/t18920863.shtml",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准 - 卫生宣传 - 广西百色市卫生监督所网站 - wsjds.baise.gov.cn",
+      "snippet": "GB\n2760-2024\n食品安全国家标准\n食品添加剂使用标准\n2024-09-02\n10:03\n来源:百色市卫生监督所",
+      "summary": "GB\n2760-2024\n食品安全国家标准\n食品添加剂使用标准\n2024-09-02\n10:03\n来源:百色市卫生监督所",
+      "date_published": "2024-09-02T10:03:00+08:00",
+      "site_name": "wsjds.baise.gov.cn"
+    },
+    {
+      "index": 12,
+      "url": "https://wenku.foodmate.net/mobile/index.php?moduleid=15&itemid=134959",
+      "title": "GB 2760-2024《食品添加剂使用标准》解读_食品文库_食品文库手机版",
+      "snippet": "GB\n2760-2024《食品添加剂使用标准》解读\n2025-09-26\n点击:54\n贡献者:东海钓夫\n文件类型:PDF文档\n文件大小:6.71M\n浏览次数:54\n所需书券:\n0张\n更新日期:2025",
+      "summary": "GB\n2760-2024《食品添加剂使用标准》解读\n2025-09-26\n点击:54\n贡献者:东海钓夫\n文件类型:PDF文档\n文件大小:6.71M\n浏览次数:54\n所需书券:\n0张\n更新日期:2025-09-26\n下载次数:2\n详细介绍\nGB\n2760-2024《食品添加剂使用标准》解读\n标签:\n标准\n食品添加剂\n所属分类:\n添加剂配料\n声明:本资料由网友自发上传分享,本站不对其内容进行修改。如该资料相关内容侵权,请通知我们。",
+      "date_published": "2025-09-26T00:00:00+08:00",
+      "site_name": "食品文库"
+    },
+    {
+      "index": 13,
+      "url": "https://wenku.foodmate.net/mobile/index.php?moduleid=15&itemid=136618",
+      "title": "GB 2760-2024《食品添加剂使用标准》解读_食品文库_食品文库手机版",
+      "snippet": "GB\n2760-2024《食品添加剂使用标准》解读\n2026-01-08\n点击:11\n贡献者:东海钓夫\n文件类型:PDF文档\n文件大小:6.71M\n浏览次数:11\n所需书券:\n0张\n更新日期:2026",
+      "summary": "GB\n2760-2024《食品添加剂使用标准》解读\n2026-01-08\n点击:11\n贡献者:东海钓夫\n文件类型:PDF文档\n文件大小:6.71M\n浏览次数:11\n所需书券:\n0张\n更新日期:2026-01-08\n下载次数:1\n详细介绍\nGB\n2760-2024《食品添加剂使用标准》解读\n标签:\n标准\n食品添加剂\n所属分类:\n添加剂配料\n声明:本资料由网友自发上传分享,本站不对其内容进行修改。如该资料相关内容侵权,请通知我们。",
+      "date_published": "2026-01-08T00:00:00+08:00",
+      "site_name": "食品文库"
+    },
+    {
+      "index": 14,
+      "url": "https://www.xjkc.gov.cn/zwgk/zdlyxxgk/syaq/20250304/i1148831.html",
+      "title": "《食品安全国家标准 食品添加剂使用标准》（GB2760-2024）",
+      "snippet": "《食品安全国家标准 食品添加剂使用标准》(GB2760-2024)",
+      "summary": "《食品安全国家标准 食品添加剂使用标准》(GB2760-2024)",
+      "date_published": "2025-02-10T21:04:20+08:00",
+      "site_name": "库车市人民政府"
+    },
+    {
+      "index": 15,
+      "url": "https://www.samr.gov.cn/xw/tp/art/2025/art_7e40b84cb0024e6290d13a79f6faf2fd.html",
+      "title": "《食品安全国家标准 食品添加剂使用标准》 (GB 2760—2024)即将实施",
+      "snippet": "| 分享 | 《食品安全国家标准 食品添加剂使用标准》",
+      "summary": "| 分享 | 《食品安全国家标准 食品添加剂使用标准》",
+      "date_published": "2025-01-27T12:00:00+08:00",
+      "site_name": "国家市场监督管理总局"
+    },
+    {
+      "index": 16,
+      "url": "https://bbs.foodmate.net/archiver/tid-1392302.html",
+      "title": "word版和PDF版 GB 2760-2024 《食品安全国家标准食品添加剂使用标准》实施指南 - 食品行业监管 - 食品论坛 - Powered by Discuz! Archiver",
+      "snippet": "s306011\n发表于\n2025-3-14\n17:07\nword版和PDF版\nGB\n2760-2024\n《食品安全国家标准食品添加剂使用标准》实施指南\n本帖最后由\ns306011\n于\n2025-3-1",
+      "summary": "s306011\n发表于\n2025-3-14\n17:07\nword版和PDF版\nGB\n2760-2024\n《食品安全国家标准食品添加剂使用标准》实施指南\n本帖最后由\ns306011\n于\n2025-3-17\n16:27\n编辑\nword版\n和\nPDF版GB\n2760-2024\n《食品安全国家标准食品添加剂使用标准》实施指南",
+      "date_published": "2025-03-14T17:07:00+08:00",
+      "site_name": "食品论坛"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.cqn.com.cn/zj/content/2025-01/27/content_9089533.htm",
+      "title": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)即将实施-中国质量新闻网",
+      "snippet": "《食品安全国家标准 食品添加剂使用标准》(GB 2760—2024)即将实施 2025-01-27 15:30:49 市场监管总局网站",
+      "summary": null,
+      "date": "2025-01-27",
+      "site": "cqn.com.cn"
+    },
+    {
+      "index": 2,
+      "url": "https://www.bzxzba.com/tag/gb-2760-2024/",
+      "title": "GB 2760-2024 标准下载吧",
+      "snippet": "标准名称:GB 2760-2024 食品安全国家标准 食品添加剂使用标准 文件格式:PDF 标准大小:2.0 MB GB 2760-2024 食品安全国家标准 食品添加剂使用标准简介:GB 2760-... 选择一种方式联系我们! 联 系 我 们 微信咨询",
+      "summary": null,
+      "date": "2025-02-08",
+      "site": "bzxzba.com"
+    },
+    {
+      "index": 3,
+      "url": "http://2760.foodvip.net/index.php?m=additives&a=product&catid=178",
+      "title": "GB 2760-2024 食品添加剂使用标准",
+      "snippet": "本系统已更新至2024年第6号公告 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)将于2025年2月8日正式实施,本数据库查询结果仅供参考 ,食品添加剂使用范围和使用量的确定,请以GB",
+      "summary": null,
+      "date": "2024-01-01",
+      "site": "foodvip.net"
+    },
+    {
+      "index": 4,
+      "url": "https://k.sina.com.cn/article_5281491251_m13acd293303301hdyc.html?from=news&subch=onews",
+      "title": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)..._新浪新闻",
+      "snippet": "《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024)... 《食品安全国家标准 食品添加剂使用标准》(GB 2760-2024),于2月8日起正式实施。",
+      "summary": null,
+      "date": "2025-02-08",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.doc88.com/p-4651660421947.html",
+      "title": "GB2760-2014 食品安全国家标准 食品添加剂使用标准 - 道客巴巴",
+      "snippet": "中华人民共和国国家标准GB2760 — 2014食品安全国家标准食品添加剂使用标准2014-12-24 发布 2015-05-24 实施中 华人民共和国国家卫生和计划生育委员会发 布",
+      "summary": null,
+      "date": "2019-06-18",
+      "site": "doc88.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.freebz.net/guojia/388098.html",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准_免费标准下载网",
+      "snippet": "GB 2760-2024标准基本信息标准名称:食品安全国家标准 食品添加剂使用标准标准号:GB 2760-2024标准格式:PDF标准分类:国家标准标准大小:2.48 MBGB 2760-2024 食品安全国家标准 食品添加剂使用标准",
+      "summary": null,
+      "date": "2024-03-30",
+      "site": "freebz.net"
+    },
+    {
+      "index": 7,
+      "url": "https://www.cfaa.cn/lxweb/showSecondryPage.action?subLanmuVo.paramRoot=UTI_LAWS_STANDARD&chapter.id=237&type=",
+      "title": "法规标准",
+      "snippet": "法规标准 《 食品添加剂使用标准》(GB2760): 《食品安全国家标准 食品添加剂使用标准》 (GB2760-2024).pdf GB2760在线查询:“食品添加剂使用标准(GB2760-2024)查询系统 ” 《 食品营养强化剂使用标准》 (GB14880) 《食品安全国家标准 营养强化剂使用标准》(GB14880-2012).pdf 标签标识标准: 《食品安全国家标准",
+      "summary": null,
+      "date": "2024-01-01",
+      "site": "cfaa.cn"
+    },
+    {
+      "index": 8,
+      "url": "http://www.cixi.gov.cn/art/2014/12/31/art_1229819937_59044306.html",
+      "title": "食品安全国家标准食品添加剂使用标准",
+      "snippet": "> 政务公开 > 政务专题 > 专题专栏 > 食品药品监管 > 食品安全计划、标准 具体详见附件内容。 GB 2760-2014 食品安全国家标准 食品添加剂使用标准.pdf",
+      "summary": null,
+      "date": "2014-12-31",
+      "site": "cixi.gov.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.wxifc.org.cn/article/587/18.html",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.yuhuan.gov.cn/art/2021/2/20/art_1229819145_59040822.html",
+      "title": "【食品安全标准】GB 2760-2014 食品安全国家标准 食品添加剂使用标准",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "http://wsjds.baise.gov.cn/wsxc/wsxc_36261/t18920863.shtml",
+      "title": "GB 2760-2024 食品安全国家标准 食品添加剂使用标准 - 卫生宣传 - 广西百色市卫生监督所网站 - wsjds.baise.gov.cn",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://wenku.foodmate.net/mobile/index.php?moduleid=15&itemid=134959",
+      "title": "GB 2760-2024《食品添加剂使用标准》解读_食品文库_食品文库手机版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://wenku.foodmate.net/mobile/index.php?moduleid=15&itemid=136618",
+      "title": "GB 2760-2024《食品添加剂使用标准》解读_食品文库_食品文库手机版",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.xjkc.gov.cn/zwgk/zdlyxxgk/syaq/20250304/i1148831.html",
+      "title": "《食品安全国家标准 食品添加剂使用标准》（GB2760-2024）",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.samr.gov.cn/xw/tp/art/2025/art_7e40b84cb0024e6290d13a79f6faf2fd.html",
+      "title": "《食品安全国家标准 食品添加剂使用标准》 (GB 2760—2024)即将实施",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://bbs.foodmate.net/archiver/tid-1392302.html",
+      "title": "word版和PDF版 GB 2760-2024 《食品安全国家标准食品添加剂使用标准》实施指南 - 食品行业监管 - 食品论坛 - Powered by Discuz! Archiver",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "e576034314fec08d7fa4f8ffc7f0af2eb2a16875b358421a989ddfb8d21f1dfa",
+    "candidates": "05b77cfb2449700ff989501ff50329dd9300269dc82c6001ba069b403f51c15d",
+    "file": "03f3fc3f3ac926128b13d1c017ea768d811bf55c9f57f01c7dbfbd224dc064b7"
+  }
+}

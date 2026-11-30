@@ -1,0 +1,9 @@
+{"family_id":"FAM-B4A-MOF-REVENUE","query":"2026年1-10月 全国一般公共预算收入 195671亿元 同比增长4.9% 财政部 国库司","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-MOF-REVENUE","query":"全国税收收入 162622亿元 同比增长6% 非税收入 33049亿元 一般公共预算支出 228042亿元 财政部","purpose":"supplementary","trigger":"主查未返回 mof.gov.cn 原件，或需核对收入分项 162622/33049 亿元时","side":"holdout"}
+{"family_id":"FAM-B4A-PBC-M2","query":"10月末 广义货币M2 余额 359.06万亿元 同比增长7.1% 2026年10月金融统计数据报告","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-STATS-FAI","query":"364824亿元 全国固定资产投资 不含农户 同比下降8.1% 2026年1—10月份 国家统计局","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-MACMINI-MEMORY","query":"Mac mini M6 16GB unified memory Configurable to 24GB or 32GB technical specifications","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-HONOR-NITS","query":"荣耀Magic9 Pro Max 至臻黑钻屏 10000nits 峰值亮度 8800mAh 青海湖刀片电池","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-MATEBOOK-RESOLUTION","query":"HUAWEI MateBook GT 14 分辨率 2880 × 1920 243 ppi 14.2 英寸 OLED 规格参数","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-SQL2025-COMPAT","query":"SQL Server 2025 最大关系数据库大小 50 GB 缓冲池 256 GB 规模限制 版本和支持的功能","purpose":"main_claim","side":"holdout"}
+{"family_id":"FAM-B4A-SQL2025-COMPAT","query":"SQL Server 2025 新增功能 数据库引擎版本 17 兼容性级别 170","purpose":"supplementary","trigger":"首条为 probe 命中查询（S-E2115CA1）；本条 probe 时同页亦为 t1（S-383DFC1C），用于候选不足时补召回","side":"holdout"}

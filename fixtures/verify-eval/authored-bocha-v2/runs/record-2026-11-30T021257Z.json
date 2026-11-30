@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-11-30T02:12:57Z",
+  "phase": "all",
+  "cap": 350,
+  "spent_before": 202,
+  "queries": [
+    {
+      "at": "2026-11-30T02:12:57Z",
+      "query_id": "b3/FAM-B9-PY313-FREETHREAD/q4",
+      "clean_query": "Python 3.13 有什么新变化 自由线程模式 实验性支持 PEP 703 即时编译器 PEP 744 交互式解释器",
+      "attempts": 1,
+      "ok": true,
+      "reason": null,
+      "snapshot_id": "S-E0F0B436",
+      "raw": 16,
+      "candidates": 8
+    }
+  ],
+  "stopped": null,
+  "finished_at": "2026-11-30T02:12:57Z",
+  "spent_after": 203,
+  "requests_total": 1
+}

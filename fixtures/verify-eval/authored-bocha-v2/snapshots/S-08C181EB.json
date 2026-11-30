@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-08C181EB",
+  "query_id": "b1/FAM-B1-ISS-ORBIT-ALTITUDE/q3",
+  "provider": "bocha",
+  "query": "国际空间站 距地面约400公里 轨道 实验舱 三舱 T字构型 常驻",
+  "clean_query": "国际空间站 距地面约400公里 轨道 实验舱 三舱 T字构型 常驻",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:55Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.yebaike.com/21/202112/3408461.html",
+      "title": "国际空间站距离地面多少公里 - 业百科",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式",
+      "summary": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。",
+      "date_published": "2021-12-13T08:36:38+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 2,
+      "url": "https://m.bala.iask.sina.com.cn/p/1kqQWxJ8lvC8.html",
+      "title": "国际空间站距离地面多少公里-扒拉扒拉",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式",
+      "summary": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。 主要结构: 国际空间站总体设计采用桁架挂舱式结构,即以桁架为基本结构,增压舱和其它各种服务设施挂靠在桁架上,形成桁架挂舱式空间站。其总体布局如图3所示。大体上看,国际空间站可视为由两大部分立体交叉组合而成:一部分是以俄罗斯的多功能舱为基础,通过对接舱段及节点舱,与俄罗斯服务舱、实验舱、生命保障舱、美国实验舱、日本实验舱、欧空局的哥伦布轨道设施等对接,形成空间站的核心部分;另一部分是在美国的桁架结构上,装有加拿大的遥操作机械臂服务系统和空间站舱外设备,在桁架的两端安装四对大型太阳能电池帆板。这两大部分垂直交叉构成龙骨架,不仅加强了空间站的刚度,而且有利于各分系统和科学实验设备、仪器工作性能的正常发挥,有利于航天员出舱装配与维修等。",
+      "date_published": "2022-07-08T13:03:13+08:00",
+      "site_name": "新浪爱问"
+    },
+    {
+      "index": 3,
+      "url": "https://www.qubaike.com/shenghuo/7h3omdy9.html",
+      "title": "国际空间站距离地球有多远-趣百科",
+      "snippet": "国际空间站距离地球350-359公里 。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实",
+      "summary": "国际空间站距离地球350-359公里 。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大国家航天局共同运营。",
+      "date_published": "2022-11-28T14:16:04+08:00",
+      "site_name": "趣百科"
+    },
+    {
+      "index": 4,
+      "url": "https://www.yebaike.com/21/202111/3397430.html",
+      "title": "国际空间站距离地球多远 - 业百科",
+      "snippet": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验",
+      "summary": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。",
+      "date_published": "2021-11-20T04:15:10+08:00",
+      "site_name": "百度知道"
+    },
+    {
+      "index": 5,
+      "url": "http://wenwen.sogou.com/z/q704712558.htm",
+      "title": "国际空间站距离地面有多高? - 搜狗问问",
+      "snippet": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 ",
+      "summary": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 美国和俄罗斯的国际空间站 属于远地轨道 400公里左右 343公里:飞船飞行时距地面的距离。绕地飞行的载人航天器一般都选择与之接近的近地轨道,国际空间站距地面400公里左右。这个轨道既节省了把飞船送入太空的燃料和成本,又能够得到科学实验需要的微重力高真空等空间环境,是两者之间的较优值。",
+      "date_published": "2016-12-04T00:00:00+08:00",
+      "site_name": "搜狗问答"
+    },
+    {
+      "index": 6,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压",
+      "summary": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "date_published": "2017-09-22T04:11:30+08:00",
+      "site_name": "作业帮"
+    },
+    {
+      "index": 7,
+      "url": "https://edu.iask.sina.com.cn/jy/hoX3uRLJ4D.html",
+      "title": "国际空间站距离地球多远-爱问教育",
+      "snippet": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验",
+      "summary": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。",
+      "date_published": "2024-12-06T13:09:29+08:00",
+      "site_name": "爱问教育"
+    },
+    {
+      "index": 8,
+      "url": "https://m.bala.iask.sina.com.cn/p/6go002U4jFm.html",
+      "title": "国际空间站离地球有多少公里-扒拉扒拉",
+      "snippet": "国际空间站的轨道高度近地点是319.6公里,远地点是346.9公里,也就是说距离地面是319~346公里,因为轨道要经常调整,所以只是一个大约值。空间站又称太空站、航天站,是一种在近地轨道长时间运行、",
+      "summary": "国际空间站的轨道高度近地点是319.6公里,远地点是346.9公里,也就是说距离地面是319~346公里,因为轨道要经常调整,所以只是一个大约值。空间站又称太空站、航天站,是一种在近地轨道长时间运行、可供多名航天员巡访、长期工作和生活的载人航天器。   国际空间站(International Space Station),是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "date_published": "2021-12-15T01:58:44+08:00",
+      "site_name": "新浪爱问"
+    },
+    {
+      "index": 9,
+      "url": "https://iask.sina.com.cn/b/new2Dn44IBWCij.html",
+      "title": "国际空间站几个舱室 爱问知识人",
+      "snippet": "全部 好评回答 2023-08-01 03:00:00 国际空间站由6个核心实验舱 它们是:美国1个、欧洲航天局1个、日本1个、俄罗斯3个(提供科研机柜)、1个美国居住舱(有洗手间、卧室、厨房和医务设",
+      "summary": "全部 好评回答 2023-08-01 03:00:00 国际空间站由6个核心实验舱 它们是:美国1个、欧洲航天局1个、日本1个、俄罗斯3个(提供科研机柜)、1个美国居住舱(有洗手间、卧室、厨房和医务设备)、2个结点舱和服务系统及运输系统所组成,它的总重量为430吨,主桁架长88米,4个太阳电池阵宽110米,能提供110千瓦的电源功率,其中用户使用功率为46千瓦。居住舱的容积为1200立方米,有一个大气压。空间站的运行高度平均为397千米。 全部 L*** 0 0 评论 分享 提交评论",
+      "date_published": "2023-08-01T03:00:00+08:00",
+      "site_name": "爱问知识人"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "snippet": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nS",
+      "summary": "FIELDS\nOF\nSTUDY:\nAerospace\nEngineering;\nAstronautics;\nSpace\nTechnology\nABSTRACT:\nThe\nInternational\nSpace\nStation\n(ISS)\nis\nan\nartificial,\nhabitable\nsatellite\nthat\norbits\nEarth\nat\nan\naltitude\nof\nabout\n400\nkilometers\n(250\nmiles).\nIt\nhas\nbeen\ndesigned,\nassembled,\noperated,\nand\nmaintained\nby\nan\ninternational\ncoalition\nthat\nincludes\nthe\nspace\nagencies\nof\nthe\nUnited\nStates,\nRussia,\nJapan,\nCanada,\nand\nEurope.\nAt\nany\ntime,\nup\nto\nseven\nastronauts\nlive\nand\nwork\non\nthe\nspace\nstation,\nmaintaining\nits\noperations\nand\nconducting\nimportant\nresearch\nstudies\nthat\nincrease\nscientific\nknowledge\nof\nthe\nsolar\nsystem.\nThe\nISS\nis\nhailed\nas\na\nmodel\nfor\ninternational\nscientific,\ntechnological,\nand\ndiplomatic\ncooperation.\nAn\nInternational\nUndertaking\nThe\nInternational\nSpace\nStation\n(ISS)\nis\none\nof\nthe\nmost\ncomplex\ns",
+      "date_published": "2023-04-27T00:00:00+08:00",
+      "site_name": "www.ebsco.com"
+    },
+    {
+      "index": 11,
+      "url": "https://www.mnkan.com/xinqi/c2l0b.html",
+      "title": "世界上有几个宇宙空间站(目前世界上有几个宇宙空间站)_迷你百科",
+      "snippet": "目前世界上有1个宇宙空间站,名为国际空间站(ISS)。该空间站由多个国家合作建设,于1998年11月20日发射升空,位于地球轨道上,用于科学研究和太空探索。\nISS是迄今为止人类建造的最大、最复杂的空",
+      "summary": "目前世界上有1个宇宙空间站,名为国际空间站(ISS)。该空间站由多个国家合作建设,于1998年11月20日发射升空,位于地球轨道上,用于科学研究和太空探索。\nISS是迄今为止人类建造的最大、最复杂的空间设施,重达420吨,长度达109米,宽度达73米。它每90分钟绕地球飞行一周,高度大约是400公里。该空间站上有多个实验模块,包括美国的“和谐号”、日本的“基础研究模块”和欧洲的“哥伦布模块”等,用于进行各种科学实验和技术测试。\nISS不仅是太空科学研究的平台,也是国际合作和友谊的象征。多个国家在ISS上合作研究,航天员也来自不同国家。该空间站的建设和运行也推动了太空技术的发展和创新。",
+      "date_published": "2023-04-21T19:11:29+08:00",
+      "site_name": "www.mnkan.com"
+    },
+    {
+      "index": 12,
+      "url": "https://www.leanwind.com/archives/558.html",
+      "title": "国际空间站 | 坐倚北风",
+      "snippet": "在遥遥的太空中有一个人类的暂时落脚地,也许有很多人对它不太了解,也许它已被很多人遗忘——它就是国际空间站。下面是来自《时代周刊》的关于国际空间站的数据资料。在1998年,国际空间站的第一个仓体被发射到",
+      "summary": "在遥遥的太空中有一个人类的暂时落脚地,也许有很多人对它不太了解,也许它已被很多人遗忘——它就是国际空间站。下面是来自《时代周刊》的关于国际空间站的数据资料。在1998年,国际空间站的第一个仓体被发射到太空。现在已有六个人工作在国际空间站上。它的大小相当于一个足球场,拥有舒适的工作生活空间。它的重量为419857千克,相当于320个小汽车的重量。有52台工作的计算机保持空间站的正常运转,它的电气系统所用线束连接起来有13千米长。它所使用的太阳能电池板可以将美国上议院的地板铺设三遍。空间站在海拔410千米的高度环绕地球运行,每90分钟环绕地球一圈。",
+      "date_published": "2015-07-08T00:00:00+08:00",
+      "site_name": "机械设计网"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/ztbd/xwzt/zgzrkjzmczjhdzt/zgkjz/201104/t20110423_39310.html",
+      "title": "实验舱I介绍_中国载人航天官方网站",
+      "snippet": "实验舱全长约14.4米,最大直径约4.2米,发射质量约20-22吨。空间站核心舱以组合体控制任务为主,实验舱II以应用实验任务为主,实验舱I兼有组合体控制与应用实验功能。具备独立飞行功能,与核心舱对接",
+      "summary": "实验舱全长约14.4米,最大直径约4.2米,发射质量约20-22吨。空间站核心舱以组合体控制任务为主,实验舱II以应用实验任务为主,实验舱I兼有组合体控制与应用实验功能。具备独立飞行功能,与核心舱对接后形成组合体,可开展长期在轨驻留的空间应用和新技术试验,并对核心舱平台功能予以备份和增强。图:实验舱I三维构型图",
+      "date_published": "2011-04-23T00:00:00+08:00",
+      "site_name": "中国载人航天官方网站"
+    },
+    {
+      "index": 14,
+      "url": "https://www.jkwshk.tv/zsiwd/20260109/2409024.html",
+      "title": "国际空间站是干什么的_健康卫视网",
+      "snippet": "【国际空间站是干什么的】国际空间站(International\nSpace\nStation,简称ISS)是人类在近地轨道上建造的最大、最复杂的航天器之一。它不仅是科学研究和技术试验的重要平台,也是国际",
+      "summary": "【国际空间站是干什么的】国际空间站(International\nSpace\nStation,简称ISS)是人类在近地轨道上建造的最大、最复杂的航天器之一。它不仅是科学研究和技术试验的重要平台,也是国际合作的象征。通过长期驻留太空,科学家和宇航员能够进行一系列在地球上无法完成的实验和研究。一、国际空间站的主要功能总结\n功能类别\n说明\n科学研究\n在微重力环境下进行物理、生物、医学等领域的实验,推动科学进步。\n技术开发\n测试未来深空探索所需的技术,如生命支持系统、推进技术等。\n国际合作\n多国联合参与,促进全球科技交流与和平利用外太空。\n人类居住\n提供长期载人居住环境,为未来深空任务积累经验。\n地球观测\n利用空间站上的设备对地球进行遥感监测,支持气象、环境研究等。\n二、详细内容说明国际空间站自1998年开始建设,至今已有20多年的历史。它由美国、俄罗斯、欧洲、日本和加拿大等多个国家和地区共同参与建造和运营。空间站位于距地球约400公里的低地球轨道上,以每小时27,600公里的速度绕地球运行,每天环绕地球15.5次。1.\n科学研究在失重环境中,许多物理和化学现象会表现出与地面不同的特性。例如,流体在微重力下不会分层,这有助于研究更纯净的材料制造过程。此外,生物学实验可以观察细胞在太空中的生长方式,这对癌症研究、骨质疏松治疗等具有重要意义。2.\n技术开发国际空间站是测试深空探测技术的“试验场”。比如,生命支持系统的改进、太空种植植物的实验、以及新型推进系统的测试,都为未来的火星任务提供了宝贵的数据和经验。3.\n国际合作ISS是目前唯一一个真正意义上的多国合作项目,代表了不同国家之间的科技协作。这种合作不仅促进了技术共享,也增强了各国在和平利用太空方面的共识。4.\n人类居住空间站为宇航员提供了长期居住的条件,包括生活区、工作区、实验区和运动区。宇航员通常在空间站中停留数月,他们不仅要执",
+      "date_published": "2026-01-09T22:55:29+08:00",
+      "site_name": "生物科学网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.nasa.gov/missions/station/iss-research/why-do-research-on-the-international-space-station/",
+      "title": "Why Do Research On The International Space Station? - NASA",
+      "snippet": "The\nInternational\nSpace\nStation\nis\na\nmodern\nmarvel.\nOnly\n400\nkilometers\n(250\nmiles)\nabove\nour\nheads,",
+      "summary": "The\nInternational\nSpace\nStation\nis\na\nmodern\nmarvel.\nOnly\n400\nkilometers\n(250\nmiles)\nabove\nour\nheads,\nit\nstreaks\nspectacularly\nacross\nthe\nsky\nat\n36,000\nkilometers\n(17,500\nmiles)\nper\nhour,\norbiting\nthe\nEarth\nevery\n90\nminutes.\nThe\nstation\ncarries\nan\nimpressive\narray\nof\nresearch\nfacilities\nsupporting\nhundreds\nof\nexperiments\nat\nany\ngiven\ntime\nacross\nevery\nmajor\nscience\ndiscipline.\nIt\ncan\nhost\nup\nto\neight\nvisiting\nvehicles\nand\naccommodate\n11\ncrew—all\nwhile\nproviding\nan\namazing\nview\nfeaturing\n16\nsunrises\nand\nsunsets\nper\nday.\nBut\nwhat\nis\nso\nspecial\nabout\nan\norbiting\nlab?\nWhat\nmakes\nscientists\nwilling\nto\ntackle\nthe\nsignificant\nchallenges\nof\nplanning\nand\nscheduling\nresearch,\ndesigning\nand\nbuilding\nhardware,\nand\ncommitting\nextraordinary\ntime\nand\neffort\nto\ncomplete\nexperiments?\nIt’s\nall\nabout\nlocatio",
+      "date_published": "2022-07-25T08:06:00+08:00",
+      "site_name": "NASA"
+    },
+    {
+      "index": 16,
+      "url": "https://www.nasa.gov/international-space-station/space-station-research-and-technology/",
+      "title": "Space Station Research and Technology - NASA",
+      "snippet": "Featured\nVideo\nInternational\nSpace\nStation:\nHumanity’s\nLab\nin\nSpace\nOrbiting\nmore\nthan\n200\nmiles\n(32",
+      "summary": "Featured\nVideo\nInternational\nSpace\nStation:\nHumanity’s\nLab\nin\nSpace\nOrbiting\nmore\nthan\n200\nmiles\n(320\nkm)\nabove\nEarth,\nthe\nInternational\nSpace\nStation\nis\na\npowerhouse\nof\ncutting-edge\nscience\nthat\nis\nunlocking\ndiscoveries\nnot\npossible\non\nEarth.\nWe’re\ntesting\ntechnologies\nthat\nare\ncritical\nto\nour\nreturn\nto\nthe\nMoon\nand\ncontributing\nto\nmedical\nand\nsocial\nbreakthroughs\nthat\nimprove\nlife\non\nour\nhome\nplanet.\nLearn\nMore",
+      "date_published": "2026-02-18T10:02:36+08:00",
+      "site_name": "NASA"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.yebaike.com/21/202112/3408461.html",
+      "title": "国际空间站距离地面多少公里 - 业百科",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。",
+      "summary": null,
+      "date": "2021-12-13",
+      "site": "yebaike.com"
+    },
+    {
+      "index": 2,
+      "url": "https://m.bala.iask.sina.com.cn/p/1kqQWxJ8lvC8.html",
+      "title": "国际空间站距离地面多少公里-扒拉扒拉",
+      "snippet": "国际空间站距离地面400公里左右。因运行轨道要经常调整,故只是一个大约值。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。 主要结构: 国际空间站总体设计采用桁架挂舱式结构,即以桁架为基本结构,增压舱和其它各种服务设施挂靠在桁架上,形成桁架挂舱式空间站。其总体布局如图3所示。大体上看,国际空间站可视为由两大部分立体交叉组合而成:一部分是以俄罗斯的多功能舱为基础,通过对接舱段及节点舱,与俄罗斯服务舱、实验舱、生命保障舱、美国实验舱、日本实验舱、欧空局的哥伦布轨道设施等对接,形成空间站的核心部分;另一部分是在美国的桁架结构上,装有加拿大的遥操作机械臂服务系统和空间站舱外设备,在桁架的两端安装四对大型太阳能电池帆板。这两大部分垂直交叉构成龙骨架,不仅加强了空间站的刚度,而且有利于各分系统和科学实验设备、仪器工作性能的正常发挥,有利于航天员出舱装配与维修等。",
+      "summary": null,
+      "date": "2022-07-08",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 3,
+      "url": "https://www.qubaike.com/shenghuo/7h3omdy9.html",
+      "title": "国际空间站距离地球有多远-趣百科",
+      "snippet": "国际空间站距离地球350-359公里 。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。 国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大国家航天局共同运营。",
+      "summary": null,
+      "date": "2022-11-28",
+      "site": "qubaike.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.yebaike.com/21/202111/3397430.html",
+      "title": "国际空间站距离地球多远 - 业百科",
+      "snippet": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。",
+      "summary": null,
+      "date": "2021-11-20",
+      "site": "yebaike.com"
+    },
+    {
+      "index": 5,
+      "url": "http://wenwen.sogou.com/z/q704712558.htm",
+      "title": "国际空间站距离地面有多高? - 搜狗问问",
+      "snippet": "轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人。 神六是近地轨道 343公里 美国和俄罗斯的国际空间站 属于远地轨道 400公里左右 343公里:飞船飞行时距地面的距离。绕地飞行的载人航天器一般都选择与之接近的近地轨道,国际空间站距地面400公里左右。这个轨道既节省了把飞船送入太空的燃料和成本,又能够得到科学实验需要的微重力高真空等空间环境,是两者之间的较优值。",
+      "summary": null,
+      "date": "2016-12-04",
+      "site": "sogou.com"
+    },
+    {
+      "index": 6,
+      "url": "https://www.zybang.com/question/26c9ff3cc4aeca6bbe1567f1fe0e4b0a.html",
+      "title": "国际空间站距离地面有多高?",
+      "snippet": "题目 举报 答案解析 查看更多优质解析 解答一 举报 轨道高度397km 国际空间站其设计寿命为10~15年,总质量约423吨、长108米、宽(含翼展)88米,运行轨道高度为397千米,载人舱内大气压与地表面相同,可载6人. 解析看不懂?免费查看同类题视频解析 查看解答 相似问题 二维码 回顶部",
+      "summary": null,
+      "date": "2017-09-22",
+      "site": "zybang.com"
+    },
+    {
+      "index": 7,
+      "url": "https://edu.iask.sina.com.cn/jy/hoX3uRLJ4D.html",
+      "title": "国际空间站距离地球多远-爱问教育",
+      "snippet": "国际空间站距离地球350-359公里。国际空间站是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究,提供了大量实验载荷和资源,支持人在地球轨道长期驻留。",
+      "summary": null,
+      "date": "2024-12-06",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://m.bala.iask.sina.com.cn/p/6go002U4jFm.html",
+      "title": "国际空间站离地球有多少公里-扒拉扒拉",
+      "snippet": "国际空间站的轨道高度近地点是319.6公里,远地点是346.9公里,也就是说距离地面是319~346公里,因为轨道要经常调整,所以只是一个大约值。空间站又称太空站、航天站,是一种在近地轨道长时间运行、可供多名航天员巡访、长期工作和生活的载人航天器。 国际空间站(International Space Station),是在轨运行最大的空间平台,是一个拥有现代化科研设备、可开展大规模、多学科基础和应用科学研究的空间实验室,为在微重力环境下开展科学实验研究提供了大量实验载荷和资源,支持人在地球轨道长期驻留。国际空间站项目由16个国家共同建造、运行和使用,是有史以来规模最大、耗时最长且涉及国家最多的空间国际合作项目。自1998年正式建站以来,经过十多年的建设,于2010年完成建造任务转入全面使用阶段。国际空间站主要由美国国家航空航天局、俄罗斯联邦航天局、欧洲航天局、日本宇宙航空研究开发机构、加拿大空间局共同运营。",
+      "summary": null,
+      "date": "2021-12-15",
+      "site": "sina.com.cn"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://iask.sina.com.cn/b/new2Dn44IBWCij.html",
+      "title": "国际空间站几个舱室 爱问知识人",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.ebsco.com/research-starters/science/international-space-station-iss/",
+      "title": "International Space Station (ISS) | Science | Research Starters | EBSCOhost",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://www.mnkan.com/xinqi/c2l0b.html",
+      "title": "世界上有几个宇宙空间站(目前世界上有几个宇宙空间站)_迷你百科",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.leanwind.com/archives/558.html",
+      "title": "国际空间站 | 坐倚北风",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.cmse.gov.cn/ztbd/xwzt/zgzrkjzmczjhdzt/zgkjz/201104/t20110423_39310.html",
+      "title": "实验舱I介绍_中国载人航天官方网站",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.jkwshk.tv/zsiwd/20260109/2409024.html",
+      "title": "国际空间站是干什么的_健康卫视网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.nasa.gov/missions/station/iss-research/why-do-research-on-the-international-space-station/",
+      "title": "Why Do Research On The International Space Station? - NASA",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.nasa.gov/international-space-station/space-station-research-and-technology/",
+      "title": "Space Station Research and Technology - NASA",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "242a145c584cf0ffec6a03dc255b3ecd3ff3d3c7f1db311bcb88c3c11cd2f34e",
+    "candidates": "9456662489ce0a95aa4b289106a26e854a59b510fab7f4ef54034d54fe0b989f",
+    "file": "e2a5c8e0d6963bc26176fccc863c4cc9028376f1c3f50db74354aa10000183d7"
+  }
+}

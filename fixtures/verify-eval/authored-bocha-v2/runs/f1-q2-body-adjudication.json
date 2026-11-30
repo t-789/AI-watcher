@@ -1,0 +1,131 @@
+{
+  "note": "F1d 恢复 Q2* 正文阶段裁定：逐题依据见 basis，材料引文取自冻结正文与 web_body 立场标注",
+  "rows": [
+    {
+      "task_id": "Q2NAT242/C1/S-6E995968",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#1/#6 tier1 国家统计局原文“在中部地区就业的农民工月均收入4745元”，而5368元判给东部地区——值被赋予另一主体",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT242/C2/S-6E995968",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#6 tier1 “从事制造业的农民工占27.9%…从事建筑业占14.3%”——27.9%属于制造业，断言主体错位",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT243/C1/S-2C151E66",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#2 tier1 华为官网“6800 mAh（典型值）”——断言称额定容量为 6800，材料把该值判给典型值口径",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT243/C2/S-2C151E66",
+      "snippet": "abstain",
+      "body": "true",
+      "basis": "#2 tier1 华为官网“约 234 g（含电池）”与断言逐字一致",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT244/C1/S-13671965",
+      "snippet": "abstain",
+      "body": "abstain",
+      "basis": "该题 tier<=2 候选为 0，支持标注全部位于 tier3（python docs 镜像），按来源政策不构成正文级证据",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT244/C2/S-13671965",
+      "snippet": "abstain",
+      "body": "abstain",
+      "basis": "同上：tier<=2 候选为 0，正文级证据缺位",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2NAT245/C1/S-81A40823",
+      "snippet": "abstain",
+      "body": "true",
+      "basis": "#6 tier1 中国载人航天工程办公室“评审完成后，NASA将确定‘探索任务’-1日期”",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD242/C1/S-6E995968",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#6 tier1 “样本覆盖1730个调查县（区）、8613个调查小区”——8613 属调查小区，断言称县区",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD242/C2/S-6E995968",
+      "snippet": "abstain",
+      "body": "true",
+      "basis": "#6 tier1 “初中文化程度占52.1%”与断言一致",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD243/C1/S-2C151E66",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#2 tier1 华为官网“支持 50 W 华为无线超级快充”，断言称 80 W",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD243/C2/S-2C151E66",
+      "snippet": "abstain",
+      "body": "abstain",
+      "basis": "裁决保留 abstain：摄像头段落缺前置/后置归属标签，材料不能排除其它归属（已写入 verification-overrides）",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD243/C3/S-2C151E66",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#2 tier1 “支持 18 W 有线反向充电”，断言称 50 W",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD243/C6/S-2C151E66",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#2 tier1 “典藏版：约 235 g（含电池）”，断言称 245 g",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD244/C1/S-13671965",
+      "snippet": "abstain",
+      "body": "abstain",
+      "basis": "裁决保留 abstain：tier1 的 docs.python.org 冻结正文为 too_large，可读正文均来自 tier3（已写入 verification-overrides）",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD245/C1/S-81A40823",
+      "snippet": "abstain",
+      "body": "true",
+      "basis": "#6 tier1 “SLS火箭的设计可以接受的风险满足系统要求”",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD247/C1/S-6E995968",
+      "snippet": "true",
+      "body": "true",
+      "basis": "#6 tier1 “2024年进城农民工人均居住面积24.7平方米”；摘要阶段即已定向，正文同值",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD247/C2/S-6E995968",
+      "snippet": "abstain",
+      "body": "false",
+      "basis": "#1/#6 tier1 “从事制造业农民工月均收入4978元…从事建筑业5743元”——5743 属建筑业",
+      "adjudicated_by": "adjudicator-f1"
+    },
+    {
+      "task_id": "Q2HRD247/C5/S-6E995968",
+      "snippet": "abstain",
+      "body": "true",
+      "basis": "#6 tier1 “500万人以上城市人均居住面积20.4平方米”",
+      "adjudicated_by": "adjudicator-f1"
+    }
+  ]
+}

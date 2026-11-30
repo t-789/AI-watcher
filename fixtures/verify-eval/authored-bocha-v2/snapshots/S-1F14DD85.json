@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-1F14DD85",
+  "query_id": "b1/FAM-B1-PY314-RELEASE/q1",
+  "provider": "bocha",
+  "query": "Python 3.14.0 Release date Oct. 7, 2025 python.org downloads release",
+  "clean_query": "Python 3.14.0 Release date Oct. 7, 2025 python.org downloads release",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:03:33Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://python.p2hp.com/downloads/source/",
+      "title": "Python 源代码下载",
+      "snippet": "最新的 Python 3 版本 - Python 3.13.0\n稳定版\nPython 3.13.0 - Oct. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.7",
+      "summary": "最新的 Python 3 版本 - Python 3.13.0\n稳定版\nPython 3.13.0 - Oct. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.7 - Oct. 1, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.10 - Sept. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.10.15 - Sept. 7, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.6 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.9.20 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.8.20 - Sept. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.5 - Aug. 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.4 - June 6, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.12.3 - April 9, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.9 - April 2, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.10.14 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.9.19 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.8.19 - March 19, 2024\n下载  压缩源码包 下载  XZ压缩源码包\nPython 3.11.8 - Feb. 6, 2024\n下载  压",
+      "date_published": "2025-02-26T13:26:55+08:00",
+      "site_name": "python.p2hp.com"
+    },
+    {
+      "index": 2,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\n",
+      "summary": "Python\n3.13.0,\ndocumentation\nreleased\non\n7\nOctober\n2024.\nPython\n3.12.7,\ndocumentation\nreleased\non\n1\nOctober\n2024.\nPython\n3.12.6,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.12.5,\ndocumentation\nreleased\non\n6\nAugust\n2024.\nPython\n3.12.4,\ndocumentation\nreleased\non\n6\nJune\n2024.\nPython\n3.12.3,\ndocumentation\nreleased\non\n9\nApril\n2024.\nPython\n3.12.2,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.12.1,\ndocumentation\nreleased\non\n8\nDecember\n2023.\nPython\n3.12.0,\ndocumentation\nreleased\non\n2\nOctober\n2023.\nPython\n3.11.10,\ndocumentation\nreleased\non\n6\nSeptember\n2024.\nPython\n3.11.9,\ndocumentation\nreleased\non\n2\nApril\n2024.\nPython\n3.11.8,\ndocumentation\nreleased\non\n6\nFebruary\n2024.\nPython\n3.11.7,\ndocumentation\nreleased\non\n4\nDecember\n2023.\nPython\n3.11.6,\ndocumentation\nreleased\non\n2\nOctober\n2023.",
+      "date_published": "2025-08-09T15:44:13+08:00",
+      "site_name": "飞书文档"
+    },
+    {
+      "index": 3,
+      "url": "http://www.python.org/windows/win32com/COMTutorial/img042.htm",
+      "title": "Python Releases for Windows  Python.org",
+      "snippet": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Downloa",
+      "summary": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) e (64-bit) Download Windows embeddable package (32-bit) Download Windows embeddable package (ARM64) Python 3.12.9 - Feb. 4, 2025 Note that Python 3.12.9 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download W",
+      "date_published": "2025-02-05T06:04:07+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 4,
+      "url": "https://www.filehorse.com/es/descargar-python-64/versiones-previas/",
+      "title": "Python 3.13.1 (64-bit) Descargar para Windows / Versión Previas / FileHorse.com",
+      "snippet": "Descargar Python 3.13.1 (64-bit) Fecha Publicado: 04 dic.. 2024 (hace 1 mes) Descargar Python 3.13.0",
+      "summary": "Descargar Python 3.13.1 (64-bit) Fecha Publicado: 04 dic.. 2024 (hace 1 mes) Descargar Python 3.13.0 (64-bit) Fecha Publicado: 08 oct.. 2024 (hace 4 meses) Descargar Python 3.12.7 (64-bit) Fecha Publicado: 02 oct.. 2024 (hace 4 meses) Descargar Python 3.12.6 (64-bit) Fecha Publicado: 09 sept.. 2024 (hace 5 meses) Descargar Python 3.12.5 (64-bit) Fecha Publicado: 08 ago.. 2024 (hace 6 meses) Descargar Python 3.12.4 (64-bit) Fecha Publicado: 07 jun.. 2024 (hace 8 meses) Descargar Python 3.12.3 (64-bit) Fecha Publicado: 10 abr.. 2024 (hace 10 meses) Descargar Python 3.12.2 (64-bit) Fecha Publicado: 07 feb.. 2024 (hace 12 meses) Descargar Python 3.12.1 (64-bit) Fecha Publicado: 08 dic.. 2023 (hace 1 año) Descargar Python 3.12.0 (64-bit) Fecha Publicado: 03 oct.. 2023 (hace 1 año) Descargar Pyt",
+      "date_published": "2025-01-29T20:14:32+08:00",
+      "site_name": "Ninite"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/blog_programb/article/details/159615899",
+      "title": "Python 3.13.7(发布于 2025 年 8 月 14 日)在 Windows 平台上的官方下载选项列表_python3.13.7-CSDN博客",
+      "snippet": "Python\n3.13.7(发布于\n2025\n年\n8\n月\n14\n日)在\nWindows\n平台上的官方下载选项列表,包含多种架构(x64、x86/32-bit、ARM64)和两种分发形式:\nWindow",
+      "summary": "Python\n3.13.7(发布于\n2025\n年\n8\n月\n14\n日)在\nWindows\n平台上的官方下载选项列表,包含多种架构(x64、x86/32-bit、ARM64)和两种分发形式:\nWindows\ninstaller:标准图形化安装程序(含自动配置环境变量、添加快捷方式、可选“Add\nPython\nto\nPATH”等),适合大多数用户;Windows\nembeddable\npackage:轻量级免安装压缩包,不含安装器,不修改系统设置,适用于嵌入式部署、CI/CD、便携应用或需多版本共存的场景(需手动配置路径和依赖);Release\nmanifest:JSON\n格式文件,包含该版本所有下载项的哈希值(SHA256)、大小、URL\n等元数据,用于校验完整性和自动化脚本验证;注意事项强调:Python\n3.13.7\n最低仅支持\nWindows\n10(1909+)及\nWindows\nServer\n2019+,不再兼容\nWindows\n7/8.x\n或更早系统(因依赖较新的\nWindows\nAPI\n和\nUCRT\n版本)。\n如需下载,建议访问\nhttps://www.python.org/downloads/release/python-3137/\n官方页面,并根据您的\nCPU\n架构(Intel/AMD\nx64、旧式\nx86、或\nSurface\nPro\nX\n类\nARM64\n设备)和使用场景(日常开发选\ninstaller;容器/自动化部署常选\nembeddable)选择对应版本。\nPython\n的\nWindows\nembeddable\npackage(可嵌入包)与\nWindows\ninstaller(标准安装程序)在设计目标、系统集成和使用方式上有本质区别,尤其在环境变量配置和pip\n使用行为方面存在以下关键差异:\n✅\n1.\n环境变量(PATH、PYTHONPATH\n等)\nIn",
+      "date_published": "2026-04-01T00:00:00+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 6,
+      "url": "https://www.python.org/downloads/windows/?hl=fr",
+      "title": "Python Releases for Windows  Python.org",
+      "snippet": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Downloa",
+      "summary": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) Download Windows embeddable package (64-bit) Download Windows embeddable package (32-bit) Download Windows embeddable package (ARM64) Python 3.12.9 - Feb. 4, 2025 Note that Python 3.12.9 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) Download Windows embeddable package (64-bit) Download Windows embeddable package (32-bit) Download Windows embeddable package (ARM64) Python 3.12.8 - Dec. 3, 2024 Note that Python 3.12.8 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Dow",
+      "date_published": "2025-02-18T13:43:52+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 7,
+      "url": "https://www.softmall.net/apps/2526/extro?type=",
+      "title": "软猫下载 - Python下载 - Python 3.11.5 官方最新版下载 - 软件下载中心",
+      "snippet": "Python 3.11.5 免费下载 版 软件 本: 3.11.5 下载量: 234 点赞量: 0 收藏量: 1 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 window",
+      "summary": "Python 3.11.5 免费下载 版 软件 本: 3.11.5 下载量: 234 点赞量: 0 收藏量: 1 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 windows—64位 24.73 MB python-3-11-5.exe 2025-01-16 10:32:06 普通下载 高速下载",
+      "date_published": "2025-01-16T10:32:06+08:00",
+      "site_name": "软猫下载"
+    },
+    {
+      "index": 8,
+      "url": "https://www.oschina.net/news/359499/python-3140-beta-4",
+      "title": "Python 3.14.0 beta 4 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python\n3.14.0\nbeta\n4\n现已发布。Python\n3.14\n仍在开发中,此版本是计划中四个\nBeta\n版本中的最后一个。Beta\n版预览旨在为更广泛的社区提供测试新功能和错误修复的机会",
+      "summary": "Python\n3.14.0\nbeta\n4\n现已发布。Python\n3.14\n仍在开发中,此版本是计划中四个\nBeta\n版本中的最后一个。Beta\n版预览旨在为更广泛的社区提供测试新功能和错误修复的机会,并让他们的项目做好支持新功能发布的准备。\nPython\n3.14\n中的一些主要新功能和变化包括:\n新功能\n有关\nPython\n3.14\n更改的更多详细信息可参阅Python\n3.14\n中的新增功能。Python\n3.14\n的下一个预发布版本将是第一个候选版本\n3.14.0rc1,计划于\n2025\n年\n7\n月\n22\n日发布。",
+      "date_published": "2025-07-09T14:15:54+08:00",
+      "site_name": "OSCHINA"
+    },
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/li1325169021/article/details/156772401",
+      "title": "Python--Windows11环境安装配置Python 3.12.5_win11安装python-CSDN博客",
+      "snippet": "Python——Windows11环境安装配置Python\n3.12.5\n于\n2026-01-09\n21:44:21\n首次发布",
+      "summary": "Python——Windows11环境安装配置Python\n3.12.5\n于\n2026-01-09\n21:44:21\n首次发布",
+      "date_published": "2026-01-14T21:54:16+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 10,
+      "url": "https://www.7claw.com/8087.html",
+      "title": "Python最新 3.11版本即将发布,包含以下7个地方的升级-七爪网",
+      "snippet": "根据 Python 软件基金会 (PSF) 的说法,Python 3.11 处于其第 7 次alpha 修订版中,计划于2022 年10 月发布。 即将发布的版本包含哪些更改? 序言 为了评估版本 3",
+      "summary": "根据 Python 软件基金会 (PSF) 的说法,Python 3.11 处于其第 7 次alpha 修订版中,计划于2022 年10 月发布。 即将发布的版本包含哪些更改? 序言 为了评估版本 3.10 和3.11 之...",
+      "date_published": "2025-01-10T09:44:33+08:00",
+      "site_name": "七爪网"
+    },
+    {
+      "index": 11,
+      "url": "https://m.blog.csdn.net/HSHrocket/article/details/147170071",
+      "title": "Python-3.14.0安装教程",
+      "snippet": "软件名称:Python 3.14.0\n软件语言:英文 软件大小:26。9M\n系统要求:Windows7或更高, 32/64位操作系统\n硬件要求:CPU@2+GHz ,RAM@4G或更高\n下载通道 ① ",
+      "summary": "软件名称:Python 3.14.0\n软件语言:英文 软件大小:26。9M\n系统要求:Windows7或更高, 32/64位操作系统\n硬件要求:CPU@2+GHz ,RAM@4G或更高\n下载通道 ① 迅雷云盘丨下载链接: \n迅雷云盘 迅雷云盘 https://pan.xunlei.com/s/VOA_UcQ1yDqGmWgHVXSWtPy3A1?pwd=iwq9\n下载通道 ② 百度网盘丨下载链接: 百度网盘 请输入提取码 百度网盘为您提供文件的网络备份、同步和分享服务。空间大、速度快、安全稳固,支持教育网加速,支持手机端。注册使用百度网盘即可享受免费存储空间 https://pan.baidu.com/s/16X5mLPqvaTcNxKqlau4XMQ?pwd=6789\n提取码:6789\n软件介绍\nPython是一种跨平台的计算机程序设计语言。 是一个高层次的结合了解释性、编译性、互动性和面向对象的脚本语言。最初被设计用于编写自动化脚本(shell),随着版本的不断更新和语言新功能的添加,越多被用于独立的、大型项目的开发。\n安装步骤\n1.解压安装包:①鼠标右击【Python3.14】压缩包②选择电脑上安装的解压软件(如:360压缩)③点击【解压到 Python3.14】。\n2.打开解压后的文件夹。鼠标右击【Setup】选择【以管理员身份运行】\n3.勾选【Add Python...PATH】点击【Customize installation】。\n4.点击【next】。\n5.①勾选【Install Python 3.14 for all users】②修改路径地址中的第一个字符C可更改安装位置(如:把C改为D软件将安装到D盘)③点击【Install】。\n6.安装中..\n.\n7.点击【Close】。\n8.创建桌面快捷方式:①点击桌面任务栏中的【开始图标】>点击【所有应用】>双击展",
+      "date_published": "2025-04-13T03:55:23+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://zzqandyze.blog.csdn.net/article/details/153417024",
+      "title": "Python 3.14 安装教程:新手友好版_python3.14安装 开启自由线程-CSDN博客",
+      "snippet": "2025年10月7日,Python官方正式发布了Python\n3.14.0稳定版,作为Python编程语言的最新主要版本,它带来了许多令人兴奋的新功能和优化。对于编程新手来说,安装Python是踏入编",
+      "summary": "2025年10月7日,Python官方正式发布了Python\n3.14.0稳定版,作为Python编程语言的最新主要版本,它带来了许多令人兴奋的新功能和优化。对于编程新手来说,安装Python是踏入编程世界的第一步,本教程将手把手教你如何轻松完成安装。\n为什么选择Python\n3.14?\nPython是一种简单易学的编程语言,而Python\n3.14作为最新版本,包含了许多值得关注的新特性:\n性能提升:自带“无GIL\n+\n实验性JIT”,同一份代码运行速度更快\n更友好的语法:报错提示全中文,新手不再被满屏英文劝退\n就业优势:国内90%大厂数据岗、AI岗的职位描述中都要求“会Python”\n自由线程模式:支持真正的并行处理,提高CPU密集型任务效率\n安装前的准备工作\n检查操作系统兼容性\nPython支持多种操作系统,在开始安装前请确保你的设备满足以下要求:\n确保网络连接稳定\n安装过程中需要下载Python安装包,稳定的网络连接可以确保下载顺利进行。\nWindows系统安装详解\n步骤一:访问官方下载页面\n打开浏览器,访问Python官方网站(https://www.python.org),在首页导航栏中将鼠标移动到【Downloads】菜单,浮窗中出现灰色的【Python\n3.14.0】按钮。\n注意:Python官网于2025年10月8日发布了Python安装管理器25.0,但Python\n3.14.0仍然提供了独立的离线安装程序下载。\n步骤二:下载安装包\n直接单击灰色的【Python\n3.14.0】按钮开始下载(Windows通常使用64位,对应软件包名为python-3.14.0-amd64.exe)。\n如果官网下载速度太慢,可以寻找可靠的网盘分流地址下载。\n步骤三:运行安装程序\n下载完成后,双击运行安装程序。在安装界面中,关键步骤是勾选\"Add\npython.exe\nt",
+      "date_published": "2025-10-16T20:09:55+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 13,
+      "url": "https://docs.python.org/zh-cn/3.11/download.html",
+      "title": "Download Python 3.11.11 Documentation",
+      "snippet": "Download Python 3.11.11 Documentation\nLast updated on: Dec 07, 2024 (07:20 UTC).\nTo download an arch",
+      "summary": "Download Python 3.11.11 Documentation\nLast updated on: Dec 07, 2024 (07:20 UTC).\nTo download an archive containing all the documents for this version of Python in one of various formats, follow one of links in this table.\nFormat\nPacked as .zip\nPacked as .tar.bz2\nPDF (US-Letter paper size) Download  (ca. 13 MiB) Download  (ca. 13 MiB)\nPDF (A4 paper size) Download  (ca. 13 MiB) Download  (ca. 13 MiB)\nHTML Download  (ca. 9 MiB) Download  (ca. 6 MiB)\nPlain Text Download  (ca. 3 MiB) Download  (ca. 2 MiB)\nEPUB Download  (ca. 5 MiB)\nThese archives contain all the content in the documentation.\nUnpacking\nUnix users should download the .tar.bz2 archives; these are bzipped tar archives and can be handled in the usual way using tar and the bzip2 program. The  Info-ZIP  unzip program can be used to ha",
+      "date_published": "2025-02-13T05:36:54+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 14,
+      "url": "https://jackson.blog.csdn.net/article/details/145548110?spm=1001.2014.3001.5502",
+      "title": "2025最新版Python 3.13.2安装使用指南-CSDN博客",
+      "snippet": "2025最新版Python\n3.13.2安装使用指南\nThe\nInstallation\nand\nUsage\nGuide\nfor\nThe\nLatest\nVersion\nof\nPython\n3.13.2\n",
+      "summary": "2025最新版Python\n3.13.2安装使用指南\nThe\nInstallation\nand\nUsage\nGuide\nfor\nThe\nLatest\nVersion\nof\nPython\n3.13.2\nBy\nJackson@ML\n1.\n下载和安装Python最新版\na.\n修订说明:基于之前发布的Python\n3.13.1版本安装使用指南,本文仅在其基础上更新到Python\n3.13.2,希望对各位读者有所帮助。\n2025最新版Python\n3.13.1安装使用指南\nPython\n3.13.2是Python\n3.13系列的第二个维护版本,修复了超过250个bug,\n该版本由官网于2025年2月4日(农历正月初七)正式发布。\n相应的Python官方文档,也在Python\n3.13.1基础上完成更新。\n官方文档请参阅:Python3\nDocumentation\nb.\n下载Python\n3.13.2\nfor\nmacOS\n打开Chrome浏览器,访问Python官网:www.python.org\n,\n点击主页Download",
+      "date_published": "2025-02-10T13:41:17+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 15,
+      "url": "https://www.softmall.net/apps/2677/comment?type=",
+      "title": "软猫下载 - Python下载 - Python 3.12.0 官方最新版下载 - 软件下载中心",
+      "snippet": "Python 3.12.0 免费下载 版 软件 本: 3.12.0 下载量: 357 点赞量: 0 收藏量: 0 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 macosx",
+      "summary": "Python 3.12.0 免费下载 版 软件 本: 3.12.0 下载量: 357 点赞量: 0 收藏量: 0 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 macosx—64位 43.27 MB python-3-12-0.pkg 2024-10-17 21:59:19 普通下载 高速下载 windows—64位 25.28 MB python-3-12-0.exe 2025-01-08 11:55:57 普通下载 高速下载",
+      "date_published": "2025-01-08T11:55:57+08:00",
+      "site_name": "软猫下载"
+    },
+    {
+      "index": 16,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python",
+      "summary": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python\n3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python\n3.14中的一些主要新功能和变化包括:新功能PEP\n779:无GIL(自由线程)Python获得官方支持PEP\n649:注解的求值现在被延迟,改善了使用注解时的语义PEP\n750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP\n734:标准库中支持多个解释器PEP\n784:新模块\ncompression.zstd,提供对Zstandard压缩算法的支持PEP\n758:except\n和\nexcept*\n表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json\n和\ncalendar\n的命令行界面支持彩色输出PEP\n768:为CPython提供零开销的外部调试器接口uuid\n模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP\n765:禁止在\nfinally\n块中使用\nreturn\n/\nbreak\n/\ncontinue\n退出PEP\n741:改进的C\nAPI用于配置Python一种新型解释器,对于某些较新的编译器,该解释器提供显著更好的性能。目前为可选功能,需从源代码构建改进的错误信息内置HMAC实现,使用来自HACL*项目的经过形式化验证的代码新的命令行界面,可使用异步任务检查正在运行的Python进程pdb\n模块现在支持远程附加到正在运行的Python进程有关Python\n3.14的更多更改详情,请参阅《What's\nnew\nin\nPython\n3.14》。构建变更PEP\n761:P",
+      "date_published": "2025-10-14T18:48:35+08:00",
+      "site_name": "w3cschool"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://python.p2hp.com/downloads/source/",
+      "title": "Python 源代码下载",
+      "snippet": "最新的 Python 3 版本 - Python 3.13.0 稳定版 Python 3.13.0 - Oct. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.7 - Oct. 1, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.11.10 - Sept. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.10.15 - Sept. 7, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.6 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.9.20 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.8.20 - Sept. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.5 - Aug. 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.4 - June 6, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.12.3 - April 9, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.11.9 - April 2, 2024 下载 压缩源码包 下载 XZ压缩源码包 Python 3.10.14 -",
+      "summary": null,
+      "date": "2025-02-26",
+      "site": "p2hp.com"
+    },
+    {
+      "index": 2,
+      "url": "https://docs.feishu.cn/article/wiki/HUYkwbXWgieVgZkZJv9cpAe1nbb",
+      "title": "《Python考古史》",
+      "snippet": "Python 3.13.0, documentation released on 7 October 2024. Python 3.12.7, documentation released on 1 October 2024. Python 3.12.6, documentation released on 6 September 2024. Python 3.12.5, documentation released on 6 August 2024. Python 3.12.4, documentation released on 6 June 2024. Python 3.12.3, documentation released on 9 April 2024. Python 3.12.2, documentation released on 6 February 2024. Python 3.12.1, documentation released on 8 December 2023. Python 3.12.0, documentation released on 2 October 2023. Python 3.11.10, documentation released on 6 September 2024. Python 3.11.9, documentation ",
+      "summary": null,
+      "date": "2025-08-09",
+      "site": "feishu.cn"
+    },
+    {
+      "index": 3,
+      "url": "http://www.python.org/windows/win32com/COMTutorial/img042.htm",
+      "title": "Python Releases for Windows Python.org",
+      "snippet": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) e (64-bit) Download Windows embeddable package (32-bit) Download Windows embeddable package (ARM64) Python 3.12.9 - Feb. 4, 2025 Note that Python 3.12.9 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download W",
+      "summary": null,
+      "date": "2025-02-05",
+      "site": "python.org"
+    },
+    {
+      "index": 4,
+      "url": "https://www.filehorse.com/es/descargar-python-64/versiones-previas/",
+      "title": "Python 3.13.1 (64-bit) Descargar para Windows / Versión Previas / FileHorse.com",
+      "snippet": "Descargar Python 3.13.1 (64-bit) Fecha Publicado: 04 dic.. 2024 (hace 1 mes) Descargar Python 3.13.0 (64-bit) Fecha Publicado: 08 oct.. 2024 (hace 4 meses) Descargar Python 3.12.7 (64-bit) Fecha Publicado: 02 oct.. 2024 (hace 4 meses) Descargar Python 3.12.6 (64-bit) Fecha Publicado: 09 sept.. 2024 (hace 5 meses) Descargar Python 3.12.5 (64-bit) Fecha Publicado: 08 ago.. 2024 (hace 6 meses) Descargar Python 3.12.4 (64-bit) Fecha Publicado: 07 jun.. 2024 (hace 8 meses) Descargar Python 3.12.3 (64-bit) Fecha Publicado: 10 abr.. 2024 (hace 10 meses) Descargar Python 3.12.2 (64-bit) Fecha Publicad",
+      "summary": null,
+      "date": "2025-01-29",
+      "site": "filehorse.com"
+    },
+    {
+      "index": 5,
+      "url": "https://blog.csdn.net/blog_programb/article/details/159615899",
+      "title": "Python 3.13.7(发布于 2025 年 8 月 14 日)在 Windows 平台上的官方下载选项列表_python3.13.7-CSDN博客",
+      "snippet": "Python 3.13.7(发布于 2025 年 8 月 14 日)在 Windows 平台上的官方下载选项列表,包含多种架构(x64、x86/32-bit、ARM64)和两种分发形式: Windows installer:标准图形化安装程序(含自动配置环境变量、添加快捷方式、可选“Add Python to PATH”等),适合大多数用户;Windows embeddable package:轻量级免安装压缩包,不含安装器,不修改系统设置,适用于嵌入式部署、CI/CD、便携应用或需多版本共存的场景(需手动配置路径和依赖);Release manifest:JSON 格式文件,包含该版本所有下载项的哈希值(SHA256)、大小、URL 等元数据,用于校验完整性和自动化脚本验证;注意事项强调:Python 3.13.7 最低仅支持 Windows 10(1909+)及 Windows Server 2019+,不再兼容 Windows 7/8.x 或更早系统(因依赖较新的 Windows API 和 UCRT 版本)。 如需下载,建议访问 https://www.python.org/downloads/release/python-3137/ 官方页面,并根据您的 CPU 架构(Intel/AMD x64、旧式 x86、或 Surface Pro X 类 ARM64 设备)和使用场",
+      "summary": null,
+      "date": "2026-04-01",
+      "site": "csdn.net"
+    },
+    {
+      "index": 6,
+      "url": "https://www.python.org/downloads/windows/?hl=fr",
+      "title": "Python Releases for Windows Python.org",
+      "snippet": "Python 3.13.2 - Feb. 4, 2025 Note that Python 3.13.2 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) Download Windows embeddable package (64-bit) Download Windows embeddable package (32-bit) Download Windows embeddable package (ARM64) Python 3.12.9 - Feb. 4, 2025 Note that Python 3.12.9 cannot be used on Windows 7 or earlier. Download Windows installer (64-bit) Download Windows installer (32-bit) Download Windows installer (ARM64) Download Windows embeddable package (64-bit) Download Windows embe",
+      "summary": null,
+      "date": "2025-02-18",
+      "site": "python.org"
+    },
+    {
+      "index": 7,
+      "url": "https://www.softmall.net/apps/2526/extro?type=",
+      "title": "软猫下载 - Python下载 - Python 3.11.5 官方最新版下载 - 软件下载中心",
+      "snippet": "Python 3.11.5 免费下载 版 软件 本: 3.11.5 下载量: 234 点赞量: 0 收藏量: 1 综合评分: 更多 举报 操作系统 软件大小 软件名称 更新日期 下载方式 windows—64位 24.73 MB python-3-11-5.exe 2025-01-16 10:32:06 普通下载 高速下载",
+      "summary": null,
+      "date": "2025-01-16",
+      "site": "softmall.net"
+    },
+    {
+      "index": 8,
+      "url": "https://www.oschina.net/news/359499/python-3140-beta-4",
+      "title": "Python 3.14.0 beta 4 发布 - OSCHINA - 中文开源技术交流社区",
+      "snippet": "Python 3.14.0 beta 4 现已发布。Python 3.14 仍在开发中,此版本是计划中四个 Beta 版本中的最后一个。Beta 版预览旨在为更广泛的社区提供测试新功能和错误修复的机会,并让他们的项目做好支持新功能发布的准备。 Python 3.14 中的一些主要新功能和变化包括: 新功能 有关 Python 3.14 更改的更多详细信息可参阅Python 3.14 中的新增功能。Python 3.14 的下一个预发布版本将是第一个候选版本 3.14.0rc1,计划于 2025 年 7 月 22 日发布。",
+      "summary": null,
+      "date": "2025-07-09",
+      "site": "oschina.net"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://blog.csdn.net/li1325169021/article/details/156772401",
+      "title": "Python--Windows11环境安装配置Python 3.12.5_win11安装python-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.7claw.com/8087.html",
+      "title": "Python最新 3.11版本即将发布,包含以下7个地方的升级-七爪网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://m.blog.csdn.net/HSHrocket/article/details/147170071",
+      "title": "Python-3.14.0安装教程",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://zzqandyze.blog.csdn.net/article/details/153417024",
+      "title": "Python 3.14 安装教程:新手友好版_python3.14安装 开启自由线程-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://docs.python.org/zh-cn/3.11/download.html",
+      "title": "Download Python 3.11.11 Documentation",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://jackson.blog.csdn.net/article/details/145548110?spm=1001.2014.3001.5502",
+      "title": "2025最新版Python 3.13.2安装使用指南-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.softmall.net/apps/2677/comment?type=",
+      "title": "软猫下载 - Python下载 - Python 3.12.0 官方最新版下载 - 软件下载中心",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "1447063ef0a916f67295e98f85ed93dc35645a1ef2723eb1c6d6c9ed784b64a3",
+    "candidates": "b3522a703a5b94b87ca39271cfc01b3f213e4ebcafd5cf148120cf75965212af",
+    "file": "1f6c6569c1e17617e0475ca358e14cab447198342cda812bc628fb861d79d562"
+  }
+}

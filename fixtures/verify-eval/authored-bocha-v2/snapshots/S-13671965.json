@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-13671965",
+  "query_id": "b2/FAM-B2-PY312-TOKENIZE/q3",
+  "provider": "bocha",
+  "query": "Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's new",
+  "clean_query": "Python 3.12 tokenize.tokenize generate_tokens up to 64% faster PEP 701 what's ne",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:07:19Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://download.csdn.net/download/weixin_39840588/11517749",
+      "title": "Python-Python中速度最快最完整可自定义的tokenizer_tokenizerpython资源-CSDN文库",
+      "snippet": "共6个文件 py:3个 cfg:1个 gitignore:1个 需积分: 50 169 浏览量 2019-08-10 20:34:14 上传 评论 收藏 6KB ZI",
+      "summary": "共6个文件 py:3个 cfg:1个 gitignore:1个 需积分: 50 169 浏览量 2019-08-10 20:34:14 上传 评论 收藏 6KB ZIP 举报 chopPython 中文分词工具包欢迎GitHub: Pypi:依赖Python3使用说明代码对 Python 3 兼容全自动安装: easy_install chop 或者 pip install chop / pip3 install chop接口from chop.hmm import Tokenizer as HMMTokenizerfrom chop.mmseg 资源来自pypi官网。资源全名:tokenizers-0.8.0-cp37-cp37m-manylinux1_x86_64.whl 亚诺姆 Janome是用纯Python编写的日语形态分析引擎。 常规文档: (英文) (日语)要求需要Python 3.6以上版本。安装[注意]这将消耗约500 MB的内存用于构建。 (venv) $ python setup.py install跑步(env) $ python>>> from janome.tokenizer import Tokenizer>>> 最快的速度集成出漂亮的分享界面https://github.com/huangxuan518/HXEasyCustomShareView 欢迎使用Streamlit:waving_hand:建立定制ML工具的最快方法。通过Streamlit,您可以使用看似简单的Python脚本为您的机器学习项目创建应用程序。它支持热重装,因此您的应用程序可以更新。欢迎使用Streamlit:waving_hand:建立数据应用程序的最快方法。通过Streamlit,您可以使用看似简单的Python脚本为您的机器学",
+      "date_published": "2019-08-10T21:04:35+08:00",
+      "site_name": "CSDN文库"
+    },
+    {
+      "index": 2,
+      "url": "https://shouce.jb51.net/python3.8/contents.html",
+      "title": "Python文档内容 — Python 3.8.1 文档",
+      "snippet": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling cer",
+      "summary": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling certificate verification by default for stdlib http clients PEP 476: Enabling certificate verification by default for stdlib http clients 1. 概述 1.1. 其他实现 1.2. 标注 2. 词法分析 2.1. 行结构 2.1.1. 逻辑行 2.1.2. 物理行 2.1.3. 注释 2.1.4. 编码声明 2.1.5. 显式的行拼接 2.1.6. 隐式的行拼接 2.1.7. 空白行 2.1.8. 缩进 2.1.9. 形符之间的空白 2.2. 其他形符 2.3. 标识符和关键字 2.3.1. 关键字 2.3.2. 保留的标识符类 2.4. 字面值 2.4.1. 字符串和字节串字面值 2.4.2. 字符串字面值拼接 2.4.3. 格式化字符串字面值 2.4.4. 数字字面值 2.4.5. 整型数字面值 2.4.6. 浮点数字面值 2.4.7. 虚数字面值 2.5. 运算符 2.6. 分隔符 3. 数据模型 3.1. 对象、值与类型 3.2. 标准类型层级结构 3.3. 特殊方法名称 3.3.1. 基本定制 3.3.2. 自定义属性访问 3.3.2.1. 自定义模块属性访问 3.3.2.2. 实现描述器 3.3.2.3. 发起调用描述器 3.3.2.4. __slots__ 3.3.2.4.1. 使用 __slots__ 的注意事项 3.3.3. 自定义类创建 3.3.3.1. 元类 3.3.3.2. 解析 MRO 条目 3.3.3.3. 确定适当的元类",
+      "date_published": "2019-12-21T15:59:40+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 3,
+      "url": "https://shouce.jb51.net/python3.7/contents.html",
+      "title": "Python 文档目录 — Python 3.7.6 文档",
+      "snippet": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling cer",
+      "summary": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling certificate verification by default for stdlib http clients PEP 476: Enabling certificate verification by default for stdlib http clients 1. 概述 1.1. 其他实现 1.2. 标注 2. 词法分析 2.1. 行结构 2.1.1. 逻辑行 2.1.2. 物理行 2.1.3. 注释 2.1.4. 编码声明 2.1.5. 显式的行拼接 2.1.6. 隐式的行拼接 2.1.7. 空白行 2.1.8. 缩进 2.1.9. 形符之间的空白 2.2. 其他形符 2.3. 标识符和关键字 2.3.1. 关键字 2.3.2. 保留的标识符类 2.4. 字面值 2.4.1. 字符串和字节串字面值 2.4.2. 字符串字面值拼接 2.4.3. 格式化字符串字面值 2.4.4. 数字字面值 2.4.5. 整型数字面值 2.4.6. 浮点数字面值 2.4.7. 虚数字面值 2.5. 运算符 2.6. 分隔符 3. 数据模型 3.1. 对象、值与类型 3.2. 标准类型层级结构 3.3. 特殊方法名称 3.3.1. 基本定制 3.3.2. 自定义属性访问 3.3.2.1. 自定义模块属性访问 3.3.2.2. 实现描述器 3.3.2.3. 发起调用描述器 3.3.2.4. __slots__ 3.3.2.4.1. 使用 __slots__ 的注意事项 3.3.3. 自定义类创建 3.3.3.1. 元类 3.3.3.2. 解析 MRO 条目 3.3.3.3. 确定适当的元类",
+      "date_published": "2019-12-19T05:47:02+08:00",
+      "site_name": "脚本之家"
+    },
+    {
+      "index": 4,
+      "url": "https://docs.python.org/zh-tw/3/whatsnew/3.11.html",
+      "title": "Python 3.11 有什麼新功能 — Python 3.13.1 說明文件",
+      "snippet": "編輯者 : Pablo Galindo Salgado Changelog(更動日誌) 。 發布重點摘要¶Python 3.11 比Python 3.10 快了 10-60%。我們使用了標準基準量測套",
+      "summary": "編輯者 : Pablo Galindo Salgado Changelog(更動日誌) 。 發布重點摘要¶Python 3.11 比Python 3.10 快了 10-60%。我們使用了標準基準量測套裝軟體 (benchmark suite) 測得平均加速了 1.25x。細節請見更快的 CPython。 新增語法特性: PEP 654:例外群組與 except* 新的內建功能: PEP 678:運用例外註解使其更加詳盡 新增標準函式庫模組: PEP 680 : tomllib — 在標準函式庫中支援TOML檔案的剖析 直譯器的改進: PEP 657:回溯 (traceback) 中更細緻的錯誤位置 新增型別特性: PEP 646:可變參數泛型 (variadic generics) PEP 655:標記獨立 TypedDict 項目為必要或不必要 PEP 673:Self 型別 PEP 675:任意的文本字串型別 (Arbitrary literal string type) PEP 681:資料類別轉換 (Data class transforms) 重要的棄用、移除與限制: PEP 594 : 許多標準函式庫中的遺留模組已被棄用 且將於 Python 3.13 移除 PEP 624 : Py_UNICODE 編碼器 API 已被移除 PEP 670 : 轉換為靜態行內函式的巨集 新增功能¶PEP 657:回溯 (traceback) 中更細緻的錯誤位置¶當要印出回溯,直譯器現在會指出造成錯誤的確切運算式,而非只說明是哪一行。例如: Traceback ( most recent call last ): File \"distance.py\" , line 11 , in < module > print ( manhattan_distance ( p1 , p2 ))",
+      "date_published": "2022-10-24T10:57:00+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 5,
+      "url": "https://docs.python.org/zh-cn/3.12/whatsnew/3.11.html",
+      "title": "Python 3.11 有什么新变化",
+      "snippet": "Pablo Galindo Salgado\n这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信",
+      "summary": "Pablo Galindo Salgado\n这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信息,可参阅  更新日志 。\n摘要 -- 发布重点 ¶\nPython 3.11 的速度比 Python 3.10 快 10-60%。在平均状况下,在标准基准测试(standard benchmark suite)中可见1.25倍的加速效果。更多细节请参见  更快的 CPython  一节。\n新的语法特性:\nPEP 654:异常组与 except*\n新的内置特性:\nPEP 678:可用注释丰富异常\n新的标准库模块:\nPEP 680 :  tomllib  — 标准库中对解析  TOML  的支持\n解释器的改进:\nPEP 657:回溯信息中标注更详细的错误位置\n新增  -P  命令行选项以及  PYTHONSAFEPATH  环境变量来  禁止自动将潜在的不安全路径前置  到  sys.path\n新的类型标注特性:\nPEP 646:可变参数泛型\nPEP 655:将单个 TypedDict 项标记为必填或非必填项\nPEP 673:Self 类型\nPEP 675:任意字面值字符串类型\nPEP 681:数据类变换\n重要的弃用、移除或限制:\nPEP 594 :  许多旧标准库模块已被弃用 ,并将在 Python 3.13 中移除\nPEP 624 :  Py_UNICODE 编码器 API 已被移除\nPEP 670 :  转换为静态内联函数的宏\n新的特性 ¶\nPEP 657:回溯信息中标注更详细的错误位置 ¶\n在打印回溯信息(traceback)时,解释器现在不仅会指出错误所在行,还会进一步指出引发错误的表达式在哪里。例如:\nTraceback ( most recent call last",
+      "date_published": "2022-10-24T08:00:00+08:00",
+      "site_name": "Documentation"
+    },
+    {
+      "index": 6,
+      "url": "https://cloud.tencent.com/developer/news/919497",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - 腾讯云开发者社区-腾讯云",
+      "snippet": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的",
+      "summary": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和PEP 675(任意文字字符串类型)等。 最后,Python 3.11.0 添加了对WebAssembly 的原生支持。这应该会催生更多像Pyodide这样的工具,它允许 Python 代码在浏览器的 JavaScript 环境中作为二进制文件运行。",
+      "date_published": "2022-10-30T15:47:53+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 7,
+      "url": "https://www.cnblogs.com/mmyz-sysu-panjn/p/15365696.html",
+      "title": "PEP 255解读:为什么需要生成器 - HeapOverflow - 博客园",
+      "snippet": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语",
+      "summary": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语句。注意它是语句(statement)而不是表达式(expression) 初始版本的yield没有返回值, PEP 342才将其定义为表达式 # 动机 当一个生产者函数在处理某些复杂任务时,它可能需要维持住生产完某个值时的状态(所以不能直接return给你),大多数编程语言都提供不了既易用又高效的方案,基本做法都是让消费者作为回调函数,然后每生产一个值时就去调用一下。 # Python词法解析器 tokenize 作者拿标准库中tokenize函数作为了例子。我们先去看下Python 2.0 tokenize函数(opens new window) 的文档。 The tokenize module provides a lexical scanner for Python source code, implemented in Python. 即tokenize是python实现的python代码的词法解析器。 2.0版本的api是 tokenize (readline , tokeneater ) 两个参数都是函数,调readline,读一行代码,解析出数个token, 对每个token都回调tokeneater函数 现在生成器版本的api是 tokenize (readline ) 没tokeneater了。 我们先看下生成器版本的tokenize怎么用(为什么不看非生成器版本的? 因为我没python2.0的环境) 下面的代码用tokenize对自己进行词法解析(我解析我自己) from tokenize import tokenizef = open (__file_",
+      "date_published": "2021-10-04T08:24:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 8,
+      "url": "https://github.com/AdmitHub/tiktoken-py3.7",
+      "title": "GitHub - AdmitHub/tiktoken-py3.7: Fork of OpenAI's tiktoken library with compatibility for Python 3.7",
+      "snippet": "Repository files navigation ⏳ tiktoken tiktoken is a fast BPE tokeniser for use withOpenAI's models.",
+      "summary": "Repository files navigation ⏳ tiktoken tiktoken is a fast BPE tokeniser for use withOpenAI's models. import tiktoken enc = tiktoken . get_encoding ( \"cl100k_base\" ) assert enc . decode ( enc . encode ( \"hello world\" )) == \"hello world\" # To get the tokeniser corresponding to a specific model in the OpenAI API: enc = tiktoken . encoding_for_model ( \"gpt-4\" ) The open source version of tiktoken can be installed from PyPI: pip install tiktoken The tokeniser API is documented in tiktoken/core.py . Performance tiktoken is between 3-6x faster than a comparable open source tokeniser: Performance measured on 1GB of text using the GPT-2 tokeniser, using GPT2TokenizerFast from tokenizers==0.13.2 , transformers==4.24.0 and tiktoken==0.2.0 . Getting help If you work at OpenAI, make sure to check the i",
+      "date_published": "2023-07-12T06:11:25+08:00",
+      "site_name": "GitHub"
+    },
+    {
+      "index": 9,
+      "url": "https://developer.aliyun.com/article/1447211",
+      "title": "Python 3.12 目标:还可以更快!-阿里云开发者社区",
+      "snippet": "版权 版权声明: 本文内容由阿里云实名注册用户自发贡献,版权归原作者所有,阿里云开发者社区不拥有其著作权,亦不承担相应法律责任。具体规则请查看《阿里云开发者社区用户服务协议》和《阿里云开发者社区知识产",
+      "summary": "版权 版权声明: 本文内容由阿里云实名注册用户自发贡献,版权归原作者所有,阿里云开发者社区不拥有其著作权,亦不承担相应法律责任。具体规则请查看《阿里云开发者社区用户服务协议》和《阿里云开发者社区知识产权保护指引》。如果您发现本社区中有涉嫌抄袭的内容,填写侵权投诉表单进行举报,一经查实,本社区将立刻删除涉嫌侵权内容。 简介: Python 3.12 目标:还可以更快! 本文内容可能会改动,以实际版本为准! 本文是 Faster CPython 计划在 3.12 中实现的主要内容的概要。 跟踪优化器 Python 3.11 提升速度的主要方法是用更快的与上下文相关的操作码(自适应的专门化操作码)替换个别的操作码,下一个大的改进方法是优化多个操作码的运行。 为此,现有的许多高级操作码将被替换成低级操作码,例如,用于检查版本号和引用计数的操作码。这些更简单的操作码更容易进行优化,例如,可以删除冗余的引用计数操作。 这些更底层的操作码还能让我们得到一组适合用于生成机器代码的指令(在CPython 和第三方 JIT 项目中都适用)。 为了做到这点,解释器循环(interpreter loop)将基于声明性的描述而生成。 这可减少一部分为了保持解释器循环与某些相关函数同步而产生的 bug(mark_stacks、stack_effect 等函数),同时也让我们可以对解释器循环作较大的更改试验。 多线程并行 Python 当前每个进程有一个全局解释器锁(GIL),阻碍了多线程的并行。 PEP-684: peps.python.org/pep-0684 PEP-554: peps.python.org/pep-0554 PEP-684 提出了一个方案,即保证所有的全局状态都是线程安全的,并移动到每个子解释器的全局解释器锁中使用。 PEP-554 提出了让 Python 创建子解释器的方案(目",
+      "date_published": "2024-02-29T19:44:50+08:00",
+      "site_name": "阿里云开发者社区"
+    },
+    {
+      "index": 10,
+      "url": "https://cloud.tencent.com/developer/article/2249601",
+      "title": "Python 3.11 正式版来了,比3.10 快10-60%-腾讯云开发者社区-腾讯云",
+      "snippet": "作者 | Tina 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版",
+      "summary": "作者 | Tina 10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657 通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和PEP 675(任意文字字符串类型)等。 最后,Python 3.11.0 添加了对 WebAssembly 的原生支持。这应该会催生更多像 Pyodide 这样的工具,它允许 Python 代码在浏览器的 JavaScript 环境中作为二进制文件运行。",
+      "date_published": "2023-03-29T13:50:27+08:00",
+      "site_name": "腾讯云"
+    },
+    {
+      "index": 11,
+      "url": "https://github.com/cedricrupb/code_tokenize",
+      "title": "GitHub - cedricrupb/code_tokenize: Fast tokenization and structural analysis of any programming language",
+      "snippet": "Repository files navigation Fast tokenization and structural analysis ofany programming language in ",
+      "summary": "Repository files navigation Fast tokenization and structural analysis ofany programming language in Python Programming Language Processing (PLP) brings the capabilities of modern NLP systems to the",
+      "date_published": "2022-06-28T02:19:02+08:00",
+      "site_name": "GitHub"
+    },
+    {
+      "index": 12,
+      "url": "https://m.blog.csdn.net/weixin_56659172/article/details/127790799",
+      "title": "Python 3.12 目标：还可以更快！",
+      "snippet": "Python 3.11.0 已经发布。\n据测试,3.11 相比于 3.10,将会有 10-60% 的性能提升,这个成果主要归功于“Faster CPython”项目,即“香农计划”\n3.11 版本为 ",
+      "summary": "Python 3.11.0 已经发布。\n据测试,3.11 相比于 3.10,将会有 10-60% 的性能提升,这个成果主要归功于“Faster CPython”项目,即“香农计划”\n3.11 版本为 Python 的提速开了一个激动人心的好头。接下来,3.12 还会有更多动作\n本文是 Faster CPython 计划在 3.12 中实现的主要内容的概要。\n 跟踪优化器\nPython 3.11 提升速度的主要方法是用更快的与上下文相关的操作码(自适应的专门化操作码)替换个别的操作码,下一个大的改进方法是优化多个操作码的运行。\n为此,现有的许多高级操作码将被替换成低级操作码,例如,用于检查版本号和引用计数的操作码。这些更简单的操作码更容易进行优化,例如,可以删除冗余的引用计数操作。\n这些更底层的操作码还能让我们得到一组适合用于生成机器代码的指令(在 CPython 和第三方 JIT 项目中都适用)。\n为了做到这点,解释器循环(interpreter loop)将基于声明性的描述而生成。\n这可减少一部分为了保持解释器循环与某些相关函数同步而产生的 bug(mark_stacks、stack_effect 等函数),同时也让我们可以对解释器循环作较大的更改试验。\n 多线程并行\nPython 当前每个进程有一个全局解释器锁(GIL),阻碍了多线程的并行。\nPEP-684:https://peps.python.org/pep-0684\n PEP-554:https://peps.python.org/pep-0554\nPEP-684 提出了一个方案,即保证所有的全局状态都是线程安全的,并移动到每个子解释器的全局解释器锁中使用。\nPEP-554 提出了让 Python 创建子解释器的方案(目前只是一个 C API 特性),从而实现真正的多线程并行。\n 更多专门化\n我们分析了哪些字节码",
+      "date_published": "2022-11-11T00:10:50+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 13,
+      "url": "https://www.python.org/downloads/release/python-3116/",
+      "title": "Python Release Python 3.11.6  Python.org",
+      "snippet": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of th",
+      "summary": "This is the sixth maintenance release of Python 3.11 Python 3.11.6 is the newest major release of the Python programming language, and it contains many new features and optimizations. Major new features of the 3.11 series, compared to 3.10 Some of the new major new features and changes in Python 3.11 are: General changes PEP 657 -- Include Fine-Grained Error Locations in Tracebacks PEP 654 -- Exception Groups and except* PEP 680 -- tomllib: Support for Parsing TOML in the Standard Library gh-90908 -- Introduce task groups to asyncio gh-34627 -- Atomic grouping ( (?>...) ) and possessive quantifiers ( *+m,n}+ ) are now supported in regular expressions. The Faster CPython Project is already yielding some exciting results. Python 3.11 is up to 10-60% faster than Python 3.10. On average, we me",
+      "date_published": "2023-10-02T10:13:26+08:00",
+      "site_name": "Python"
+    },
+    {
+      "index": 14,
+      "url": "https://www.infoq.cn/article/XahMWSZLXwqYo6TWKDvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - InfoQ",
+      "snippet": "10\n月\n24\n日,Python\n官方发布了最新的\n3.11\n版本。根据官方资料显示最新发布的\nPython\n3.11\n比\nPython\n3.10\n快\n10-60%,对用户更友好。这一版本历经\n17\n",
+      "summary": "10\n月\n24\n日,Python\n官方发布了最新的\n3.11\n版本。根据官方资料显示最新发布的\nPython\n3.11\n比\nPython\n3.10\n快\n10-60%,对用户更友好。这一版本历经\n17\n个月的开发,现在公开可用。\nPython\n指导委员会成员\nPablo\nGalindo\nSalgado\n在\nTwitter\n上说:“为了使\n3.11\n成为最好的\nPython\n版本,我们付出了很多努力。\n”\nPython\n3.11\n的具体改进主要表现在:更详实的\nError\nTracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持\nTOML\n配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost\n异常处理、异常组等)。\n其中,PEP\n657通过向开发人员提供更多信息,使某些\nPython\n错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP\n680\n支持在\nPython\n标准库中解析\nTOML,TOML\n用于配置文件,自从\npyproject.toml\n被作为\nPython\n打包的主要配置文件,TOML\n在\nPython\n社区中变得越来越流行。\n该版本中还有其他值得注意的\nPEP:PEP\n646\n可变参数泛型\n(Variadic\nGenerics)、PEP\n673(Self\n类型\n)、PEP\n654(Exception\nGroups\nand\nexcept*)和PEP\n675(任意文字字符串类型)等。\n最后,Python\n3.11.0\n添加了对\nWebAssembly\n的原生支持。这应该会催生更多像Pyodide这样的工具,它允许\nPython\n代码在浏览器的\nJavaScript\n环境中作为二进制文件运行。\n更多详情可查看:https://www.python.org/downloads/release/python-3110/",
+      "date_published": "2022-10-30T00:00:00+08:00",
+      "site_name": "InfoQ"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://download.csdn.net/download/weixin_39840588/11517749",
+      "title": "Python-Python中速度最快最完整可自定义的tokenizer_tokenizerpython资源-CSDN文库",
+      "snippet": "共6个文件 py:3个 cfg:1个 gitignore:1个 需积分: 50 169 浏览量 2019-08-10 20:34:14 上传 评论 收藏 6KB ZIP 举报 chopPython 中文分词工具包欢迎GitHub: Pypi:依赖Python3使用说明代码对 Python 3 兼容全自动安装: easy_install chop 或者 pip install chop / pip3 install chop接口from chop.hmm import Tokenizer as HMMTokenizerfrom chop.mmseg 资源来自pypi官网。资源全名:tokenizers-0.8.0-cp37-cp37m-manylinux1_x86_64.whl 亚诺姆 Janome是用纯Python编写的日语形态分析引擎。 常规文档: (英文) (日语)要求需要Python 3.6以上版本。安装[注意]这将消耗约500 MB的内存用于构建。 (venv) $ python setup.py install跑步(env) $ python>>> from janome.tokenizer import Tokenizer>>> 最快的速度集成出漂亮的分享界面https://github.com/huangxuan518/HXEa",
+      "summary": null,
+      "date": "2019-08-10",
+      "site": "csdn.net"
+    },
+    {
+      "index": 2,
+      "url": "https://shouce.jb51.net/python3.8/contents.html",
+      "title": "Python文档内容 — Python 3.8.1 文档",
+      "snippet": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling certificate verification by default for stdlib http clients PEP 476: Enabling certificate verification by default for stdlib http clients 1. 概述 1.1. 其他实现 1.2. 标注 2. 词法分析 2.1. 行结构 2.1.1. 逻辑行 2.1.2. 物理行 2.1.3. 注释 2.1.4. 编码声明 2.1.5. 显式的行拼接 2.1.6. 隐式的行拼接 2.1.7. 空白行 2.1.8. 缩进 2.1.9. 形符之间的空白 2.2. 其他形符 2.3. 标识符和关键字 2.3.1. 关键字 2.3.2. 保留的标识符类 2.4. 字面值 2.4.1. 字符串和字节串字面值 2.4.2. 字符串字面值拼接 2.4.3. 格式化字符串字面值 2.4.4. 数字字面值 2.4.5. 整型数字面值 2.4.6. 浮点数字面值 2.4.7. 虚数字面值 2.5. 运算符 2.6. 分隔符 3. 数据模型 3.1. 对象、值与类型 3.2. 标准类型层级结构 ",
+      "summary": null,
+      "date": "2019-12-21",
+      "site": "jb51.net"
+    },
+    {
+      "index": 3,
+      "url": "https://shouce.jb51.net/python3.7/contents.html",
+      "title": "Python 文档目录 — Python 3.7.6 文档",
+      "snippet": "导航 | PEP 471 - os.scandir() function -- a better and faster directory iterator PEP 476: Enabling certificate verification by default for stdlib http clients PEP 476: Enabling certificate verification by default for stdlib http clients 1. 概述 1.1. 其他实现 1.2. 标注 2. 词法分析 2.1. 行结构 2.1.1. 逻辑行 2.1.2. 物理行 2.1.3. 注释 2.1.4. 编码声明 2.1.5. 显式的行拼接 2.1.6. 隐式的行拼接 2.1.7. 空白行 2.1.8. 缩进 2.1.9. 形符之间的空白 2.2. 其他形符 2.3. 标识符和关键字 2.3.1. 关键字 2.3.2. 保留的标识符类 2.4. 字面值 2.4.1. 字符串和字节串字面值 2.4.2. 字符串字面值拼接 2.4.3. 格式化字符串字面值 2.4.4. 数字字面值 2.4.5. 整型数字面值 2.4.6. 浮点数字面值 2.4.7. 虚数字面值 2.5. 运算符 2.6. 分隔符 3. 数据模型 3.1. 对象、值与类型 3.2. 标准类型层级结构 ",
+      "summary": null,
+      "date": "2019-12-19",
+      "site": "jb51.net"
+    },
+    {
+      "index": 4,
+      "url": "https://docs.python.org/zh-tw/3/whatsnew/3.11.html",
+      "title": "Python 3.11 有什麼新功能 — Python 3.13.1 說明文件",
+      "snippet": "編輯者 : Pablo Galindo Salgado Changelog(更動日誌) 。 發布重點摘要¶Python 3.11 比Python 3.10 快了 10-60%。我們使用了標準基準量測套裝軟體 (benchmark suite) 測得平均加速了 1.25x。細節請見更快的 CPython。 新增語法特性: PEP 654:例外群組與 except* 新的內建功能: PEP 678:運用例外註解使其更加詳盡 新增標準函式庫模組: PEP 680 : tomllib — 在標準函式庫中支援TOML檔案的剖析 直譯器的改進: PEP 657:回溯 (traceback) 中更細緻的錯誤位置 新增型別特性: PEP 646:可變參數泛型 (variadic generics) PEP 655:標記獨立 TypedDict 項目為必要或不必要 PEP 673:Self 型別 PEP 675:任意的文本字串型別 (Arbitrary literal string type) PEP 681:資料類別轉換 (Data class transforms) 重要的棄用、移除與限制: PEP 594 : 許多標準函式庫中的遺留模組已被棄用 且將於 Python 3.13 移除 PEP 624 : Py_UNICODE 編碼器 API 已被移除 PEP 670 : 轉換為靜態行內函式的巨集",
+      "summary": null,
+      "date": "2022-10-24",
+      "site": "python.org"
+    },
+    {
+      "index": 5,
+      "url": "https://docs.python.org/zh-cn/3.12/whatsnew/3.11.html",
+      "title": "Python 3.11 有什么新变化",
+      "snippet": "Pablo Galindo Salgado 这篇文章介绍了 Python 3.11 相比 3.10 增加的新特性。 Python 3.11 发布于 2022 年 10 月 24 日。 要了解更详细的信息,可参阅 更新日志 。 摘要 -- 发布重点 ¶ Python 3.11 的速度比 Python 3.10 快 10-60%。在平均状况下,在标准基准测试(standard benchmark suite)中可见1.25倍的加速效果。更多细节请参见 更快的 CPython 一节。 新的语法特性: PEP 654:异常组与 except* 新的内置特性: PEP 678:可用注释丰富异常 新的标准库模块: PEP 680 : tomllib — 标准库中对解析 TOML 的支持 解释器的改进: PEP 657:回溯信息中标注更详细的错误位置 新增 -P 命令行选项以及 PYTHONSAFEPATH 环境变量来 禁止自动将潜在的不安全路径前置 到 sys.path 新的类型标注特性: PEP 646:可变参数泛型 PEP 655:将单个 TypedDict 项标记为必填或非必填项 PEP 673:Self 类型 PEP 675:任意字面值字符串类型 PEP 681:数据类变换 重要的弃用、移除或限制: PEP 594 : 许多旧标准库模块已被弃用 ,并将在 Python 3.13 中移除",
+      "summary": null,
+      "date": "2022-10-24",
+      "site": "python.org"
+    },
+    {
+      "index": 6,
+      "url": "https://cloud.tencent.com/developer/news/919497",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - 腾讯云开发者社区-腾讯云",
+      "snippet": "10 月24 日,Python 官方发布了最新的 3.11 版本。根据官方资料显示最新发布的 Python 3.11 比Python 3.10 快10-60%,对用户更友好。这一版本历经 17 个月的开发,现在公开可用。 Python 指导委员会成员 Pablo Galindo Salgado 在Twitter 上说:“为了使 3.11 成为最好的 Python 版本,我们付出了很多努力。 ” Python 3.11 的具体改进主要表现在:更详实的 Error Tracebacks、更快的代码执行、更好的异步任务语法、改进类型变量、支持 TOML 配置解析以及一些其他非常酷的功能(包括快速启动、Zero-Cost 异常处理、异常组等)。 其中,PEP 657通过向开发人员提供更多信息,使某些 Python 错误消息更加清晰。这使得发现和修复缺陷变得更加容易。PEP 680 支持在 Python 标准库中解析 TOML,TOML 用于配置文件,自从 pyproject.toml 被作为 Python 打包的主要配置文件,TOML 在Python 社区中变得越来越流行。 该版本中还有其他值得注意的 PEP:PEP 646 可变参数泛型 (Variadic Generics)、PEP 673(Self 类型 )、PEP 654(Exception Groups and except*)和",
+      "summary": null,
+      "date": "2022-10-30",
+      "site": "tencent.com"
+    },
+    {
+      "index": 7,
+      "url": "https://www.cnblogs.com/mmyz-sysu-panjn/p/15365696.html",
+      "title": "PEP 255解读:为什么需要生成器 - HeapOverflow - 博客园",
+      "snippet": "PEP 255 -- Simple Generators (opens new window) 在Python引入了生成器(Generator)的概念,以及与生成器一起使用的一个新语句——yield语句。注意它是语句(statement)而不是表达式(expression) 初始版本的yield没有返回值, PEP 342才将其定义为表达式 # 动机 当一个生产者函数在处理某些复杂任务时,它可能需要维持住生产完某个值时的状态(所以不能直接return给你),大多数编程语言都提供不了既易用又高效的方案,基本做法都是让消费者作为回调函数,然后每生产一个值时就去调用一下。 # Python词法解析器 tokenize 作者拿标准库中tokenize函数作为了例子。我们先去看下Python 2.0 tokenize函数(opens new window) 的文档。 The tokenize module provides a lexical scanner for Python source code, implemented in Python. 即tokenize是python实现的python代码的词法解析器。 2.0版本的api是 tokenize (readline , tokeneater ) 两个参数都是函数,调readline,读一行代码,解析出数个token, 对每个to",
+      "summary": null,
+      "date": "2021-10-04",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 8,
+      "url": "https://github.com/AdmitHub/tiktoken-py3.7",
+      "title": "GitHub - AdmitHub/tiktoken-py3.7: Fork of OpenAI's tiktoken library with compatibility for Python 3.7",
+      "snippet": "Repository files navigation ⏳ tiktoken tiktoken is a fast BPE tokeniser for use withOpenAI's models. import tiktoken enc = tiktoken . get_encoding ( \"cl100k_base\" ) assert enc . decode ( enc . encode ( \"hello world\" )) == \"hello world\" # To get the tokeniser corresponding to a specific model in the OpenAI API: enc = tiktoken . encoding_for_model ( \"gpt-4\" ) The open source version of tiktoken can be installed from PyPI: pip install tiktoken The tokeniser API is documented in tiktoken/core.py . Performance tiktoken is between 3-6x faster than a comparable open source tokeniser: Performance meas",
+      "summary": null,
+      "date": "2023-07-12",
+      "site": "github.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://developer.aliyun.com/article/1447211",
+      "title": "Python 3.12 目标:还可以更快!-阿里云开发者社区",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://cloud.tencent.com/developer/article/2249601",
+      "title": "Python 3.11 正式版来了,比3.10 快10-60%-腾讯云开发者社区-腾讯云",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://github.com/cedricrupb/code_tokenize",
+      "title": "GitHub - cedricrupb/code_tokenize: Fast tokenization and structural analysis of any programming language",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://m.blog.csdn.net/weixin_56659172/article/details/127790799",
+      "title": "Python 3.12 目标：还可以更快！",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://www.python.org/downloads/release/python-3116/",
+      "title": "Python Release Python 3.11.6  Python.org",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://www.infoq.cn/article/XahMWSZLXwqYo6TWKDvg",
+      "title": "Python 3.11正式版来了,比3.10快10-60% - InfoQ",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "b5102ac96709c8ba34d3870936e2e9316a25ab2b9ec5a2334e10bf660552f951",
+    "candidates": "d095ff0a42713951f0511bc111ac3111e59d8c2c6e1d45a372e6c8e49da9a355",
+    "file": "a2084e888f229c2df9ced3ebffd4a02e05a81cecca0bb0e28af96b8055a090ac"
+  }
+}

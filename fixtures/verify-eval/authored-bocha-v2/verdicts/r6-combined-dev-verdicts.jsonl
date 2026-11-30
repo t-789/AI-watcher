@@ -1,0 +1,8 @@
+{"case_id":"RSDC242X","claim_id":"C1","snapshot_id":"S-E2D0963D","snippet":"abstain","body":"false","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDC242X","claim_id":"C2","snapshot_id":"S-E2D0963D","snippet":"abstain","body":"true","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDE242X","claim_id":"C1","snapshot_id":"S-B0F1E209","snippet":"abstain","body":"false","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDE242X","claim_id":"C2","snapshot_id":"S-B0F1E209","snippet":"abstain","body":"true","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDF242X","claim_id":"C1","snapshot_id":"S-B0F1E209","snippet":"false","body":"false","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDF242X","claim_id":"C2","snapshot_id":"S-B0F1E209","snippet":"abstain","body":"true","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDG242X","claim_id":"C1","snapshot_id":"S-C30C1FC5","snippet":"abstain","body":"false","gap":null,"annotator":"rework-combined"}
+{"case_id":"RSDG242X","claim_id":"C2","snapshot_id":"S-C30C1FC5","snippet":"abstain","body":"true","gap":null,"annotator":"rework-combined"}

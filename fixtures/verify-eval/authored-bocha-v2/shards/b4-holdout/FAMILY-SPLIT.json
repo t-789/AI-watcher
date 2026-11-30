@@ -1,0 +1,88 @@
+{
+  "version": "2",
+  "generated_at": "2026-11-30T01:59:45Z",
+  "policy": "2026-11-29a",
+  "note": "Batch 4 Stage A：holdout 侧家族（population_economy 3 / tech_product 3 / software_version 1）。FAM-B4A-DOTNET-LTS 第 3 轮退役（6 次 probe 中 3 次针对 .NET 查询，learn.microsoft.com 均未进入候选，候选全为 t3 博客），software_version 由 2 降为 1；cases 留空待 Stage B。",
+  "families": [
+    {
+      "family_id": "FAM-B4A-MOF-REVENUE",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB242",
+        "Q4CAB243"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-PBC-M2",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB244",
+        "Q4CAB245"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-STATS-FAI",
+      "side": "holdout",
+      "domain": "population_economy",
+      "cases": [
+        "Q4CAB246",
+        "Q4CAB247"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-MATEBOOK-RESOLUTION",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT246",
+        "Q4HRD242"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-MACMINI-MEMORY",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT242",
+        "Q4NAT243"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-HONOR-NITS",
+      "side": "holdout",
+      "domain": "tech_product",
+      "cases": [
+        "Q4NAT244",
+        "Q4NAT245"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-B4A-SQL2025-COMPAT",
+      "side": "holdout",
+      "domain": "software_version",
+      "cases": [
+        "Q4NAT247",
+        "Q4HRD243"
+      ],
+      "source": "b4-holdout-stage-a"
+    },
+    {
+      "family_id": "FAM-F5-STUDENT-LOAN",
+      "side": "dev",
+      "domain": "population_economy",
+      "cases": [
+        "RSDC242X"
+      ],
+      "source": "batch-f5-rebind",
+      "note": "F5-3 从 FAM-B5-METRIC-UNIT 拆出：助学贷款分档额度与「单位量纲」不是同一命题"
+    }
+  ]
+}

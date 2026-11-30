@@ -1,0 +1,277 @@
+{
+  "snapshot_id": "S-29DE1B75",
+  "query_id": "b1/FAM-B1-PY314-RELEASE/q3",
+  "provider": "bocha",
+  "query": "Python 3.14 正式发布 2025年10月7日 自由线程 GIL 模板字符串 PEP 750",
+  "clean_query": "Python 3.14 正式发布 2025年10月7日 自由线程 GIL 模板字符串 PEP 750",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:09:56Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/bearxxr/p/19350065",
+      "title": "Python GIL 的前世今生 - 熊大如如 - 博客园",
+      "snippet": "概述\n随着\nPython\n3.14\n的发布,CPython\n开始提供实验性的自由线程构建,用户无需再手动编译源码以关闭\nGIL。这意味着社区会推出两套完全不同的\nPython\n构建模式,用以同时支持\n",
+      "summary": "概述\n随着\nPython\n3.14\n的发布,CPython\n开始提供实验性的自由线程构建,用户无需再手动编译源码以关闭\nGIL。这意味着社区会推出两套完全不同的\nPython\n构建模式,用以同时支持\nGIL\n和自由线程。\n虽然自由线程版本要完全取代传统\nGIL\n版本可能还需要许多年的时间,但这标志着",
+      "date_published": "2025-12-14T22:33:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/941825878_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14 (πthon) 稳定版发布:自由线程加持,多项性能与功能革新_代码_支持_进行",
+      "snippet": "Python\n软件基金会于\n2025\n年\n10\n月\n7\n日正式发布了\nPython\n3.14.0版本,因其版本号与圆周率(约\n3.14)接近,也被戏称为\nπthon。\n作为备受开发者期待的最新稳定版,",
+      "summary": "Python\n软件基金会于\n2025\n年\n10\n月\n7\n日正式发布了\nPython\n3.14.0版本,因其版本号与圆周率(约\n3.14)接近,也被戏称为\nπthon。\n作为备受开发者期待的最新稳定版,Python\n3.14在功能和性能上均带来了显著的改进,为\nPython开发者提供了更强大的工具和更优越的开发体验。Python\n3.14的发布标志着\nPython语言在多线程编程和性能优化方面迈出了重要一步。\n此次更新的核心亮点包括:1.\n自由线程与并行计算:PEP\n779引入了\n自由线程(Free-threaded\nPython),为多线程并行执行提供了原生支持。\n这意味着\nPython开发者可以更有效地利用多核\nCPU的计算能力,加速\nPython程序的运行速度,尤其是在处理\nI/O密集型任务时。\n这一特性对于需要处理大量数据和进行复杂计算的应用程序来说,无疑是一个巨大的福音。2.\n增强的语言特性与工具:除了\n自由线程,Python\n3.14还引入了多项增强语言特性,例如\nPEP\n649提供的延迟求值注解,改善了注解语义与使用体验;\nPEP\n750新增了\n模板字符串字面量(t-strings),允许开发者自定义字符串处理,其语法与\nf-string类似,增强了代码的表达能力。\n此外,标准库中新增了多解释器支持(PEP\n734),这为构建更复杂的应用程序提供了可能性。\n同时,PyREPL增加了语法高亮,并为\nunittest、argparse、json与\ncalendar命令行工具加入彩色输出,提升了开发者的交互体验。3.\n性能优化与安全增强:Python\n3.14在性能方面也进行了诸多优化。\n比如,PEP\n768引入了零开销外部调试接口(Zero-overhead\nDebugger\nInterface),方便开发者进行调试。\nUUID模块现支持版本\n6–8,同时版本\n3",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/941827165_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14πthon 稳定版发布:自由线程加持,性能优化再升级_处理_运行_进行",
+      "snippet": "当地时间\n2025\n年\n10\n月\n7\n日,Python\n软件基金会正式发布了备受瞩目的\nPython\n3.14.0版本,代号“πthon”,标志着\nPython\n语言在持续演进的道路上又迈出了坚实的一",
+      "summary": "当地时间\n2025\n年\n10\n月\n7\n日,Python\n软件基金会正式发布了备受瞩目的\nPython\n3.14.0版本,代号“πthon”,标志着\nPython\n语言在持续演进的道路上又迈出了坚实的一步。作为全球最受欢迎的编程语言之一,Python\n的每一次更新都备受开发者关注,而此次更新更是带来了诸多值得关注的特性和改进。自由线程:Python\n3.14\n核心升级此次\nPython\n3.14的最大亮点无疑是正式支持\n自由线程。长期以来,由于\n全局解释器锁(GIL)的限制,Python\n在多线程并发方面一直存在性能瓶颈。虽然之前的版本已经通过多进程等方式缓解了这个问题,但自由线程的引入,意味着\nPython\n在处理\nCPU\n密集型任务时,能够更充分地利用多核处理器的优势,显著提升程序的运行效率。这意味着开发者在进行诸如科学计算、图像处理等任务时,将能体验到更流畅、更快速的运行效果。\n此次更新还对\nGIL的内部实现进行了优化,进一步提升了多线程程序的性能表现。此外,\nPython\n3.14还改进了内存管理机制,减少了内存泄漏的风险,提高了程序的稳定性。性能优化与兼容性改进除了自由线程之外,Python\n3.14还包含一系列性能优化和兼容性改进。例如,针对常用的标准库进行了优化,提升了其运行速度。在\nPython\n3.14中,开发者将能够体验到更快的启动速度和更流畅的交互体验。此外,Python\n3.14还增强了对不同操作系统和硬件平台的兼容性,确保了代码的跨平台可移植性。对于开发者来说,这意味着他们能够更容易地将代码部署到不同的环境中,减少了维护成本。开发者生态与未来展望Python\n的成功离不开庞大的开发者生态。Python\n3.14的发布,也得到了社区的积极响应。许多流行的第三方库和框架,如\nNumPy、Pandas、TensorFlow等,都已开始或计划适配\nPyth",
+      "date_published": "2025-10-08T00:04:00+08:00",
+      "site_name": "搜狐"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "snippet": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"",
+      "summary": "Python\n3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍:\n语言特性改进￼￼￼\n•\n模板字符串字面量(t-strings):引入了t\"...\"语法,类似于f-strings,但返回的是一个Template对象,而不是简单的字符串。开发者可以遍",
+      "date_published": "2025-10-22T16:28:00+08:00",
+      "site_name": "博客园"
+    },
+    {
+      "index": 5,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python",
+      "summary": "Python版本发布:Python\n3.14.0发布日期:\n2025年10月7日这是Python\n3.14.0的稳定版本。Python\n3.14.0是Python编程语言的最新主要版本,与Python\n3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python\n3.14中的一些主要新功能和变化包括:新功能PEP\n779:无GIL(自由线程)Python获得官方支持PEP\n649:注解的求值现在被延迟,改善了使用注解时的语义PEP\n750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP\n734:标准库中支持多个解释器PEP\n784:新模块\ncompression.zstd,提供对Zstandard压缩算法的支持PEP\n758:except\n和\nexcept*\n表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json\n和\ncalendar\n的命令行界面支持彩色输出PEP\n768:为CPython提供零开销的外部调试器接口uuid\n模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP\n765:禁止在\nfinally\n块中使用\nreturn\n/\nbreak\n/\ncontinue\n退出PEP\n741:改进的C\nAPI用于配置Python一种新型解释器,对于某些较新的编译器,该解释器提供显著更好的性能。目前为可选功能,需从源代码构建改进的错误信息内置HMAC实现,使用来自HACL*项目的经过形式化验证的代码新的命令行界面,可使用异步任务检查正在运行的Python进程pdb\n模块现在支持远程附加到正在运行的Python进程有关Python\n3.14的更多更改详情,请参阅《What's\nnew\nin\nPython\n3.14》。构建变更PEP\n761:P",
+      "date_published": "2025-10-14T18:48:35+08:00",
+      "site_name": "w3cschool"
+    },
+    {
+      "index": 6,
+      "url": "https://soft.ithome.com/archiver/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程",
+      "snippet": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python",
+      "summary": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采",
+      "date_published": "2025-10-07T23:59:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 7,
+      "url": "https://t.cj.sina.com.cn/articles/view/1826017320/6cd6d02802001hcdi?finpagefr=p_104",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程__财经头条__新浪财经",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正",
+      "date_published": "2025-10-08T00:03:00+08:00",
+      "site_name": "财经头条"
+    },
+    {
+      "index": 8,
+      "url": "https://news.qq.com/rain/a/20251008A0058600",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_腾讯新闻",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正在",
+      "date_published": "2025-10-08T00:05:08+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.ithome.com/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 - IT之家",
+      "snippet": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπ",
+      "summary": "IT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置\nHMAC\n实现采用来自\nHACL*\n项目的形式化验证代码。新增命令行接口,可异步检查运行中的\nPython\n进程。pdb\n模块现支持远程附加到正",
+      "date_published": "2025-10-07T23:59:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 10,
+      "url": "https://news.qq.com/rain/a/20251019A03IWX00",
+      "title": "Python新版本去GIL刷屏,Karpathy 点赞敢死队,Python 之父:冷静,别神话并发_腾讯新闻",
+      "snippet": "这周,Python\n3.14\n正式发布,把悬念了多年的“去\nGIL(全局解释器锁)”写进官方发行版。此次更新并非只是一项开关,而是一整套能力同步上线:自由线程支持、并发解释器、改进的调试器支持,以及一",
+      "summary": "这周,Python\n3.14\n正式发布,把悬念了多年的“去\nGIL(全局解释器锁)”写进官方发行版。此次更新并非只是一项开关,而是一整套能力同步上线:自由线程支持、并发解释器、改进的调试器支持,以及一个可选的新解释器路径,官方预估在默认单线程构建不变的前提下还能带来约\n3%~5%\n的性能提升。Python\n中的自由线程功能可禁用全局解释器锁(GIL),目前已在\nPEP\n703\n中得到完整实现。它还配套了一个自适应解释器思路,源自\nMark\nShannon\n领衔的\nFaster\nCPython\n项目(尽管微软已在今年\n5\n月停止官方支持,相关成果已沉淀进实现)。长期以来,GIL\n既像安全网也像减速带:通过“同一时刻仅允许运行一个\nPython\n线程”来保障内存安全、避免许多棘手的并发\nBug,却也限制了\nCPU\n密集型多线程程序对多核的利用,除非借助繁琐的变通方案。如今,3.14\n提供的自由线程(no-GIL)构建移除了这道栅栏,使多线程能够真正并行,重计算场景下的性能收益尤为明显。当然,权衡也必须看见——单线程速度通常会略有回落,内存占用大约增加\n10%。这意味着开发者拥有了更清晰的选择权:需要稳妥与兼容时沿用带\nGIL\n的默认构建,需要极致并行时切换到\nno-GIL\n构建。发布之后,许多开发人员报告说与过去的版本相比,速度明显提高。开发者\nJeffrey\nEmanuel\n写道,“Python\n3.14\n终于真的发布了。终于移除了\nGIL,这意味着多线程代码会快得多,不用再忍受多进程的脑损伤和各种临时变通。uv\n已经完全支持,这太令人印象深刻了。”在他看来,这是一个“革命性、差异极大”的版本。起初,他以为自己的项目(依赖\nPyTorch/pyarrow/cvxpy\n等)还会被困在“GIL\n地狱”。转念一想,不如交给\ncodex/GPT-5:自动检索博客与\nissue,必要时",
+      "date_published": "2025-10-19T13:31:24+08:00",
+      "site_name": "腾讯网"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/fuqiang0203/article/details/156058452",
+      "title": "【技术核爆】Python 3.14 终于“杀”死了 GIL:NumPy 3.0 发布与多线程并发的终极解放_python 3.14 多线程-CSDN博客",
+      "snippet": "背景分析:\n如果说上一篇我们关注的是硬件(RTX\n5090),那么这两天软件开发领域最大的震动,莫过于\nPython\n3.14\n(代号\n“Pi”)\n的生态里程碑事件。2025年12月17日,数据科学基",
+      "summary": "背景分析:\n如果说上一篇我们关注的是硬件(RTX\n5090),那么这两天软件开发领域最大的震动,莫过于\nPython\n3.14\n(代号\n“Pi”)\n的生态里程碑事件。2025年12月17日,数据科学基石\nNumPy\n3.0\n和\nWeb\n框架\nFastAPI\n2.0\n同步宣布:全面适配\nPython\n3.14\n的\n“Free-Threading”(无\nGIL)模式,并默认开启。\n这标志着困扰\nPython\n开发者三十年的“多线程假象”彻底终结。本篇博客将深度剖析这一变革背后的技术细节——PEP\n703\n的落地与\nBiased\nReference\nCounting(偏向引用计数)机制。\n【技术核爆】Python\n3.14\n终于“杀”死了\nGIL:NumPy\n3.0\n发布与多线程并发的终极解放\n标签:\n#Python3.14\n#NoGIL\n#Multithreading\n#NumPy3\n#Performance\n01.\n历史性的一刻:当\nCPU\n的所有核心同时亮起\n昨天(12月17日),我的\nRSS\n订阅源被一条消息刷屏了:NumPy\n团队正式发布了\n3.0\n正式版,并在\nRelease\nNote\n的第一行用加粗字体写道:“Fully\ncompatible\nwith\nPython\n3.14\nFree-Threading\nmode.\nThe\nGIL\nis\ngone.”\n作为一个写了十年\nPython\n的老程序员,看到这句话时,我的心情比当年看到\nPython\n2\n停止维护还要激动。\n长久以来,我们被\nGIL(Global\nInterpreter\nLock,全局解释器锁)\n像幽灵一样缠绕。在\nPython\n3.13\n之前,无论你的服务器有多少个核,同一时刻只能有一个\nPython\n线程在执行字节码。我们被迫使用笨重的\nmultiprocessing,忍受进程间通信(IPC)的高昂开",
+      "date_published": "2025-12-18T16:33:14+08:00",
+      "site_name": "CSDN"
+    },
+    {
+      "index": 12,
+      "url": "https://www.infoq.cn/article/EfxY5LDEyr8DRjjAgllG",
+      "title": "Python新版本去GIL刷屏,Karpathy 点赞敢死队,Python 之父:冷静,别神话并发 - InfoQ",
+      "snippet": "这周,Python\n3.14\n正式发布,把悬念了多年的“去\nGIL(全局解释器锁)”写进官方发行版。此次更新并非只是一项开关,而是一整套能力同步上线,涵盖自由线程支持、使用并发解释器、经过改进的调试器",
+      "summary": "这周,Python\n3.14\n正式发布,把悬念了多年的“去\nGIL(全局解释器锁)”写进官方发行版。此次更新并非只是一项开关,而是一整套能力同步上线,涵盖自由线程支持、使用并发解释器、经过改进的调试器支持以及作为可选项的新解释器(有望将性能提升\n3%至\n5%)。\nPython\n中的自由线程功能可禁用全局解释器锁(GIL),目前已在\nPEP\n703\n中得到完整实现。它还配套了一个自适应解释器思路,源自\nMark\nShannon\n领衔的\nFaster\nCPython\n项目(尽管微软已在今年\n5\n月停止官方支持,相关成果已沉淀进实现)。\n长期以来,GIL\n既像安全网也像减速带:通过“同一时刻仅允许运行一个\nPython\n线程”来保障内存安全、避免许多棘手的并发\nBug,却也限制了\nCPU\n密集型多线程程序对多核的利用,除非借助繁琐的变通方案。如今,3.14\n提供的自由线程(no-GIL)构建移除了这道栅栏,使多线程能够真正并行,重计算场景下的性能收益尤为明显。当然,权衡也必须看见——单线程速度通常会略有回落,内存占用大约增加\n10%。这意味着开发者拥有了更清晰的选择权:需要稳妥与兼容时沿用带\nGIL\n的默认构建,需要极致并行时切换到\nno-GIL\n构建。\n发布之后,许多开发人员报告说与过去的版本相比,速度明显提高。\n在一系列基准测试中,它比去年的\nPython\n3.13\n快了约\n25%。\n去\nGIL\n条件下,时间从\n5.77\n秒缩短到了\n1.36\n秒。\n开发者\nJeffrey\nEmanuel\n写道,“Python\n3.14\n终于真的发布了。终于移除了\nGIL,这意味着多线程代码会快得多,不用再忍受多进程的脑损伤和各种临时变通。uv\n已经完全支持,这太令人印象深刻了。”在他看来,这是一个“革命性、差异极大”的版本。\n截图来源:https://x.com/doodlestein/st",
+      "date_published": "2025-10-13T00:00:00+08:00",
+      "site_name": "InfoQ"
+    },
+    {
+      "index": 13,
+      "url": "https://soft.ithome.com/archiver/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程和 Zstd 压缩",
+      "snippet": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程和\nZstd\n压缩\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7",
+      "summary": "问舟\n发表于\n2025/10/7\n23:59:59\n官方玩梗:Python\n3.14(πthon)稳定版发布,正式支持自由线程和\nZstd\n压缩\nIT之家\n10\n月\n7\n日消息,当地时间\n10\n月\n7\n日,Python\n软件基金会宣布\nPython\n3.14.0\n正式发布,也就是用户期待已久的圆周率(约\n3.14)版本,再加上谐音梗可戏称为\nπthon。这是\nPython\n编程语言的最新稳定版本,与\nPython\n3.13\n相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP\n779:正式支持自由线程(Free-threaded\nPython),为多线程并行执行提供原生支持。PEP\n649:延迟求值注解,改善注解语义与使用体验。PEP\n750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与\nf-string\n类似。PEP\n734:标准库中新增多解释器支持(Multiple\nInterpreters)。PEP\n784:新增\ncompression.zstd\n模块,支持\nZstandard\n压缩算法。PEP\n758:except\n与\nexcept*\n表达式可省略括号。PyREPL\n增加语法高亮,并为\nunittest、argparse、json\n与\ncalendar\n命令行工具加入彩色输出。PEP\n768:引入零开销外部调试接口(Zero-overhead\nDebugger\nInterface)。UUID\n模块现支持版本\n6–8,同时版本\n3–5\n的生成速度提升约\n40%。PEP\n765:禁止\nreturn、break、continue\n跳出\nfinally\n代码块。PEP\n741:改进\nC\nAPI\n配置接口,便于嵌入与扩展。新增高性能解释器类型,在部分新编译器下提供显著性能提升(需源码编译启用)。改进错误信息输出,提升调试可读性。内置",
+      "date_published": "2025-10-07T23:59:59+08:00",
+      "site_name": "IT之家"
+    },
+    {
+      "index": 14,
+      "url": "https://qyhua.blog.csdn.net/article/details/153275391",
+      "title": "解锁 Python 多线程新纪元:深入体验 3.14 的 Free-Threading 功能_python3.14开启 free thread-CSDN博客",
+      "snippet": "解锁\nPython\n多线程新纪元:深入体验\n3.14\n的\nFree-Threading\n功能\nPython\n3.14.0\n于\n2025\n年\n10\n月\n7\n日正式发布,其中最引人注目的特性之一便是对\nF",
+      "summary": "解锁\nPython\n多线程新纪元:深入体验\n3.14\n的\nFree-Threading\n功能\nPython\n3.14.0\n于\n2025\n年\n10\n月\n7\n日正式发布,其中最引人注目的特性之一便是对\nFree-Threading\n的官方支持(PEP\n779)——这意味着我们终于可以关闭\nGIL,让\nPython\n真正拥抱多核\nCPU!\n在本文中,我们将从零开始安装\nPython\n3.14.0,开启\nFree-Threading\n模式,并通过一个简单但具有代表性的性能对比实验,直观感受这一历史性变革带来的性能飞跃。无论你是\nPython\n老手还是并发编程初学者,这篇教程都将为你打开一扇通往高性能\nPython\n编程的大门。\n1.\n什么是\nFree-Threading?为何它如此重要?\n1.1\nGIL\n的历史枷锁\n自\nPython\n诞生以来,全局解释器锁(Global\nInterpreter\nLock,\nGIL)一直是其多线程模型的核心限制。GIL\n的存在确保了\nCPython\n解释器内部状态的线程安全,但代价是:即使在多核\nCPU\n上,Python\n的多线程程序也无法真正并行执行\nCPU\n密集型任务。\n这导致了长期以来的“Python\n不适合高并发计算”的误解,也让开发者不得不依赖多进程(multiprocessing)或异步\nI/O(asyncio)来绕过\nGIL。\n1.2\nFree-Threading:打破枷锁的新时代\nPython\n3.14\n引入的\nFree-Threading\n模式(源自\nPEP\n779)允许在构建\nPython\n解释器时完全移除\nGIL,从而让多个\nPython\n线程真正并行运行于多个\nCPU\n核心之上。\n\n关键点:Free-Threading\n并非默认开启,而是需要在编译时启用(或使用官方提供的支持版本),并且对\nC\n扩展模块有兼容性要求。\n1.",
+      "date_published": "2025-10-14T22:05:49+08:00",
+      "site_name": "CSDN"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.cnblogs.com/bearxxr/p/19350065",
+      "title": "Python GIL 的前世今生 - 熊大如如 - 博客园",
+      "snippet": "概述 随着 Python 3.14 的发布,CPython 开始提供实验性的自由线程构建,用户无需再手动编译源码以关闭 GIL。这意味着社区会推出两套完全不同的 Python 构建模式,用以同时支持 GIL 和自由线程。 虽然自由线程版本要完全取代传统 GIL 版本可能还需要许多年的时间,但这标志着",
+      "summary": null,
+      "date": "2025-12-14",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sohu.com/a/941825878_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14 (πthon) 稳定版发布:自由线程加持,多项性能与功能革新_代码_支持_进行",
+      "snippet": "Python 软件基金会于 2025 年 10 月 7 日正式发布了 Python 3.14.0版本,因其版本号与圆周率(约 3.14)接近,也被戏称为 πthon。 作为备受开发者期待的最新稳定版,Python 3.14在功能和性能上均带来了显著的改进,为 Python开发者提供了更强大的工具和更优越的开发体验。Python 3.14的发布标志着 Python语言在多线程编程和性能优化方面迈出了重要一步。 此次更新的核心亮点包括:1. 自由线程与并行计算:PEP 779引入了 自由线程(Free-threaded Python),为多线程并行执行提供了原生支持。 这意味着 Python开发者可以更有效地利用多核 CPU的计算能力,加速 Python程序的运行速度,尤其是在处理 I/O密集型任务时。 这一特性对于需要处理大量数据和进行复杂计算的应用程序来说,无疑是一个巨大的福音。2. 增强的语言特性与工具:除了 自由线程,Python 3.14还引入了多项增强语言特性,例如 PEP 649提供的延迟求值注解,改善了注解语义与使用体验; PEP 750新增了 模板字符串字面量(t-strings),允许开发者自定义字符串处理,其语法与 f-string类似,增强了代码的表达能力。 此外,标准库中新增了多解释器支持(PEP 734),这为构建更复杂的应用程序提供了可能性。 同时,PyR",
+      "summary": null,
+      "date": "2025-10-08",
+      "site": "sohu.com"
+    },
+    {
+      "index": 3,
+      "url": "https://www.sohu.com/a/941827165_122362510?scm=10001.8085_13-8085_13.0.0.0",
+      "title": "Python 3.14πthon 稳定版发布:自由线程加持,性能优化再升级_处理_运行_进行",
+      "snippet": "当地时间 2025 年 10 月 7 日,Python 软件基金会正式发布了备受瞩目的 Python 3.14.0版本,代号“πthon”,标志着 Python 语言在持续演进的道路上又迈出了坚实的一步。作为全球最受欢迎的编程语言之一,Python 的每一次更新都备受开发者关注,而此次更新更是带来了诸多值得关注的特性和改进。自由线程:Python 3.14 核心升级此次 Python 3.14的最大亮点无疑是正式支持 自由线程。长期以来,由于 全局解释器锁(GIL)的限制,Python 在多线程并发方面一直存在性能瓶颈。虽然之前的版本已经通过多进程等方式缓解了这个问题,但自由线程的引入,意味着 Python 在处理 CPU 密集型任务时,能够更充分地利用多核处理器的优势,显著提升程序的运行效率。这意味着开发者在进行诸如科学计算、图像处理等任务时,将能体验到更流畅、更快速的运行效果。 此次更新还对 GIL的内部实现进行了优化,进一步提升了多线程程序的性能表现。此外, Python 3.14还改进了内存管理机制,减少了内存泄漏的风险,提高了程序的稳定性。性能优化与兼容性改进除了自由线程之外,Python 3.14还包含一系列性能优化和兼容性改进。例如,针对常用的标准库进行了优化,提升了其运行速度。在 Python 3.14中,开发者将能够体验到更快的启动速度和更流畅的交互体验。此外,P",
+      "summary": null,
+      "date": "2025-10-08",
+      "site": "sohu.com"
+    },
+    {
+      "index": 4,
+      "url": "https://www.cnblogs.com/deeperthinker/p/19237299",
+      "title": "python - gamethinker - 博客园",
+      "snippet": "Python 3.14于2025年10月7日正式发布,带来了许多重要的新特性和改进￼￼￼。以下是对该版本的详细介绍: 语言特性改进￼￼￼ • 模板字符串字面量(t-strings):引入了t\"...\"语法,类似于f-strings,但返回的是一个Template对象,而不是简单的字符串。开发者可以遍",
+      "summary": null,
+      "date": "2025-10-22",
+      "site": "cnblogs.com"
+    },
+    {
+      "index": 5,
+      "url": "https://www.w3cschool.cn/tool/187146.html",
+      "title": "Python 3.14 应用软件官方版离线安装包网盘下载地址 _w3cschool",
+      "snippet": "Python版本发布:Python 3.14.0发布日期: 2025年10月7日这是Python 3.14.0的稳定版本。Python 3.14.0是Python编程语言的最新主要版本,与Python 3.13相比包含了许多新功能和优化。与3.13相比,3.14系列的主要新功能Python 3.14中的一些主要新功能和变化包括:新功能PEP 779:无GIL(自由线程)Python获得官方支持PEP 649:注解的求值现在被延迟,改善了使用注解时的语义PEP 750:模板字符串字面量(t-strings)用于自定义字符串处理,使用f-strings类似的语法PEP 734:标准库中支持多个解释器PEP 784:新模块 compression.zstd,提供对Zstandard压缩算法的支持PEP 758:except 和 except* 表达式现在可以省略括号PyREPL支持语法高亮,unittest、argparse、json 和 calendar 的命令行界面支持彩色输出PEP 768:为CPython提供零开销的外部调试器接口uuid 模块现在支持UUID版本6-8,版本3-5的生成速度提升高达40%PEP 765:禁止在 finally 块中使用 return / break / continue 退出PEP 741:改进的C API用于配置Python一种新型解释器,对于",
+      "summary": null,
+      "date": "2025-10-14",
+      "site": "w3cschool.cn"
+    },
+    {
+      "index": 6,
+      "url": "https://soft.ithome.com/archiver/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程",
+      "snippet": "问舟 发表于 2025/10/7 23:59:59 官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 IT之家 10 月 7 日消息,当地时间 10 月 7 日,Python 软件基金会宣布 Python 3.14.0 正式发布,也就是用户期待已久的圆周率(约 3.14)版本,再加上谐音梗可戏称为 πthon。这是 Python 编程语言的最新稳定版本,与 Python 3.13 相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP 779:正式支持自由线程(Free-threaded Python),为多线程并行执行提供原生支持。PEP 649:延迟求值注解,改善注解语义与使用体验。PEP 750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与 f-string 类似。PEP 734:标准库中新增多解释器支持(Multiple Interpreters)。PEP 784:新增 compression.zstd 模块,支持 Zstandard 压缩算法。PEP 758:except 与 except* 表达式可省略括号。PyREPL 增加语法高亮,并为 unittest、argparse、json 与 calendar 命令行工具加入彩色输出。PEP 768:引入零开销外部调试接口(Zero-overhead Deb",
+      "summary": null,
+      "date": "2025-10-07",
+      "site": "ithome.com"
+    },
+    {
+      "index": 7,
+      "url": "https://t.cj.sina.com.cn/articles/view/1826017320/6cd6d02802001hcdi?finpagefr=p_104",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程__财经头条__新浪财经",
+      "snippet": "IT之家 10 月 7 日消息,当地时间 10 月 7 日,Python 软件基金会宣布 Python 3.14.0 正式发布,也就是用户期待已久的圆周率(约 3.14)版本,再加上谐音梗可戏称为 πthon。这是 Python 编程语言的最新稳定版本,与 Python 3.13 相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP 779:正式支持自由线程(Free-threaded Python),为多线程并行执行提供原生支持。PEP 649:延迟求值注解,改善注解语义与使用体验。PEP 750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与 f-string 类似。PEP 734:标准库中新增多解释器支持(Multiple Interpreters)。PEP 784:新增 compression.zstd 模块,支持 Zstandard 压缩算法。PEP 758:except 与 except* 表达式可省略括号。PyREPL 增加语法高亮,并为 unittest、argparse、json 与 calendar 命令行工具加入彩色输出。PEP 768:引入零开销外部调试接口(Zero-overhead Debugger Interface)。UUID 模块现支持版本 6–8,同时版本 3–5 的生成速度提升约 40%。PEP 765:",
+      "summary": null,
+      "date": "2025-10-08",
+      "site": "sina.com.cn"
+    },
+    {
+      "index": 8,
+      "url": "https://news.qq.com/rain/a/20251008A0058600",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程_腾讯新闻",
+      "snippet": "IT之家 10 月 7 日消息,当地时间 10 月 7 日,Python 软件基金会宣布 Python 3.14.0 正式发布,也就是用户期待已久的圆周率(约 3.14)版本,再加上谐音梗可戏称为 πthon。这是 Python 编程语言的最新稳定版本,与 Python 3.13 相比在功能和性能上均有显著改进。IT之家汇总主要变动如下:PEP 779:正式支持自由线程(Free-threaded Python),为多线程并行执行提供原生支持。PEP 649:延迟求值注解,改善注解语义与使用体验。PEP 750:新增模板字符串字面量(t-strings),可用于自定义字符串处理,语法与 f-string 类似。PEP 734:标准库中新增多解释器支持(Multiple Interpreters)。PEP 784:新增 compression.zstd 模块,支持 Zstandard 压缩算法。PEP 758:except 与 except* 表达式可省略括号。PyREPL 增加语法高亮,并为 unittest、argparse、json 与 calendar 命令行工具加入彩色输出。PEP 768:引入零开销外部调试接口(Zero-overhead Debugger Interface)。UUID 模块现支持版本 6–8,同时版本 3–5 的生成速度提升约 40%。PEP 765:",
+      "summary": null,
+      "date": "2025-10-08",
+      "site": "qq.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.ithome.com/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程 - IT之家",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://news.qq.com/rain/a/20251019A03IWX00",
+      "title": "Python新版本去GIL刷屏,Karpathy 点赞敢死队,Python 之父:冷静,别神话并发_腾讯新闻",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "https://blog.csdn.net/fuqiang0203/article/details/156058452",
+      "title": "【技术核爆】Python 3.14 终于“杀”死了 GIL:NumPy 3.0 发布与多线程并发的终极解放_python 3.14 多线程-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.infoq.cn/article/EfxY5LDEyr8DRjjAgllG",
+      "title": "Python新版本去GIL刷屏,Karpathy 点赞敢死队,Python 之父:冷静,别神话并发 - InfoQ",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "https://soft.ithome.com/archiver/0/887/921.htm",
+      "title": "官方玩梗:Python 3.14(πthon)稳定版发布,正式支持自由线程和 Zstd 压缩",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://qyhua.blog.csdn.net/article/details/153275391",
+      "title": "解锁 Python 多线程新纪元:深入体验 3.14 的 Free-Threading 功能_python3.14开启 free thread-CSDN博客",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "c53ac646f7084ed2a72fe0d2f9d6db39235cdafb0ec5385633de763913c974ed",
+    "candidates": "cdcf7c1200968c5fbe0c2b65d8fb70d18a4b3809d0d159752860eebd04eff0e8",
+    "file": "e968be0ee253df6c5f0ce01fb65960f1d57774e3359d8e18da2f360635b4e52f"
+  }
+}

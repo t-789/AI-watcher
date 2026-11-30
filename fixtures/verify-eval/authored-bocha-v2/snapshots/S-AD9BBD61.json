@@ -1,0 +1,307 @@
+{
+  "snapshot_id": "S-AD9BBD61",
+  "query_id": "b6-holdout/Q-10",
+  "provider": "bocha",
+  "query": "Ariane 6 three stages Vulcain 2.1 Vinci P120C boosters fairing 20 m 14 m 5.4 m diameter mobile gantry",
+  "clean_query": "Ariane 6 three stages Vulcain 2.1 Vinci P120C boosters fairing 20 m 14 m 5.4 m d",
+  "request": {
+    "freshness": "noLimit",
+    "summary": true,
+    "count": 16
+  },
+  "filters": {
+    "maxResults": 8,
+    "minRelevance": 0.2,
+    "minFullTerms": 1,
+    "snippetMaxChars": 600
+  },
+  "captured_at": "2026-11-30T02:01:25Z",
+  "code": {
+    "commit": "2692d21",
+    "dirty_files": [
+      "fixtures/verify-eval/authored-bocha-v2/"
+    ]
+  },
+  "http": {
+    "attempts": 1,
+    "status": 200,
+    "ok": true,
+    "reason": null,
+    "from_cache": false
+  },
+  "raw_entries": [
+    {
+      "index": 1,
+      "url": "https://www.totalmateria.com/en-us/standards/proprietary/ascend-performance-materials-former-eurostar-engineering-plastics",
+      "title": "Ascend Performance Materials (former Eurostar Engineering... - PROPRIETARY - Total Materia",
+      "snippet": "Star\nL\nPA6\n30V\nD31\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\n30V\nD51\nPolyamides\n(PA6,\nPA6T.",
+      "summary": "Star\nL\nPA6\n30V\nD31\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\n30V\nD51\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\n30V\nD61\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\nD36\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\nD51\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\nD61\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA6\nD83\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n15Y\nD52\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n15Y\nD61\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n30V\nD31\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n30V\nD51\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n30V\nD61\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n30Y\nD51\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nStar\nL\nPA66\n30Y\nD61\nPolyamides\n(PA6,\nPA6T.",
+      "date_published": "2026-11-06T07:19:38+08:00",
+      "site_name": "DSM"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sekorm.com/product/515124668.html",
+      "title": "P6KE200CA,DY,现货,资料,代理商-世强硬创平台",
+      "snippet": "描述/说明\n600W,\n6.8V\n-\n440V\nSurface\nMount\nTransient\nVoltage\nSuppressor\nBreakdown\nVoltage\nVBR@IT\nMin(V)\n1",
+      "summary": "描述/说明\n600W,\n6.8V\n-\n440V\nSurface\nMount\nTransient\nVoltage\nSuppressor\nBreakdown\nVoltage\nVBR@IT\nMin(V)\n190.0\nBreakdown\nVoltage\nVBR@IT\nMax(V)\n210.0\nBreakdown\nVoltage\nVBR@IT\nIT(mA)\n1\nMaximum\nReverse\nLeakage\nIR@VRWM(uA)\n1\nWorking\nPeak\nReverse\nVoltageVRWM(v)\n171\nMaximum\nReverse\nSurge\nCurrent\nIpp(A)\n2.2\nMaximum\nClamping\nVoltage\nVc@\nIpp(V)\n274\n概念,方案,设计,选型,BOM优化,FAE技术支持,样品,加工定制,测试,量产供应服务提供世强硬创平台www.sekorm.com",
+      "date_published": "2026-07-05T00:36:17+08:00",
+      "site_name": "世强硬创平台"
+    },
+    {
+      "index": 3,
+      "url": "https://4510.bidcenter.com.cn/bidinfo-6-a0f73512c37219a9fe3edc4e8b8581058d3c3729aa98f024.html",
+      "title": "百色_2025年森林防火物资装备的更正公告-百色采招网",
+      "snippet": "序号更正项更正前内容更正后内容1无人机(含喊话器)技术参数飞行器:起飞重量:724\n克尺寸:折叠(不带桨):长\n214.19\n毫米,宽\n100.63\n毫米,高\n89.17\n毫米\n展开(不带桨):长\n2",
+      "summary": "序号更正项更正前内容更正后内容1无人机(含喊话器)技术参数飞行器:起飞重量:724\n克尺寸:折叠(不带桨):长\n214.19\n毫米,宽\n100.63\n毫米,高\n89.17\n毫米\n展开(不带桨):长\n266.11\n毫米,宽\n325.47\n毫米,高\n106.00\n毫米最大上升速度:10\n米/秒最大下降速度:10\n米/秒最大水平飞行速度:海平面高度,无风环境:21\n米/秒*海平面高度,6\n米/秒顺风环境,无人机飞行方向与风向一致:27\n米/秒最大起飞海拔高度:6000\n米最长飞行时间:45分钟最长悬停时间:41分钟最大续航里程:32公里在无风环境下,飞行器避障行为设置为刹停、相机设置为拍照模式,于海平面高度以\n48.6\n公里/小时的速度向前飞行至剩余\n0%\n电量测得,仅供参考,实际飞行时请留意\napp\n提示。最大抗风速度:12\n米/秒最大可倾斜角度:36°工作环境温度:-10°C\n至\n40°C卫星导航系统:GPS\n+\nGalileo\n+\nBeiDou悬停精度垂直:±0.1\n米(视觉定位正常工作时)±0.5\n米(卫星定位正常工作时)水平:±0.3\n米(视觉定位正常工作时)±0.5\n米(卫星定位正常工作时)机载内存:42GB相机:影像传感器:广角相机:1\n英寸\nCMOS,有效像素\n5000\n万\n中长焦相机:1/1.3\n英寸\nCMOS,有效像素\n4800\n万镜头:广角相机\n视角:84°\n等效焦距:24\nmm\n光圈:f/1.8\n对焦点:0.5\n米至无穷远\n中长焦相机视角:35°\n等效焦距:70\nmm光圈:f/2.8\n对焦点:3\n米至无穷远ISO\n范围:视频普通:100\n至\n(略)(普通色彩)100\n至\n3200(D-Log\nM)100\n至\n3200(HLG)慢动作:100\n至\n6400(普通色彩)100\n至\n3200(D-Log\nM)100\n至\n3200(HLG)照片100\n至\n6400",
+      "date_published": "2026-03-31T00:00:00+08:00",
+      "site_name": "中国采招网"
+    },
+    {
+      "index": 4,
+      "url": "https://hlj.bidcenter.com.cn/diqucontent-411674373-2.html",
+      "title": "2026年度政府采购意向公告第6批-黑龙江招标网",
+      "snippet": "采购内容:无人机\n采购数量:3台\n主要功能或目标:裸机重量:(219克,天寸:长30下毫米.宽:387.5毫米.高149.5毫米.轴距:对角线:438.8毫米、最大飞行速度:21米/秒、最大起飞海拔高",
+      "summary": "采购内容:无人机\n采购数量:3台\n主要功能或目标:裸机重量:(219克,天寸:长30下毫米.宽:387.5毫米.高149.5毫米.轴距:对角线:438.8毫米、最大飞行速度:21米/秒、最大起飞海拔高度:6000米最长悬停时间:49分钟.卫星定位:GpS+Galibe0+BeiD00+G2oAss广氧相机:4/3CH0s.有效素:#.感知乐统:金瓜目视觉采统,辅以身家邻三维红外传感器.摇控器:7.02变.19P20x108、10点控.飞行\n需满足的要求:裸机重量:(219克,天寸:长30下毫米.宽:387.5毫米.高149.5毫米.轴距:对角线:438.8毫米、最大飞行速度:21米/秒、最大起飞海拔高度:6000米最长悬停时间:49分钟.卫星定位:GpS+Galibe0+BeiD00+G2oAss广氧相机:4/3CH0s.有效素:#.感知乐统:金瓜目视觉采统,辅以身家邻三维红外传感器.摇控器:7.02变.19P20x108、10点控.飞行",
+      "date_published": "2026-04-01T00:00:00+08:00",
+      "site_name": "黑龙江招标网"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sekorm.com/product/525664085.html",
+      "title": "P6KE51A,灿阳科技,现货,资料,代理商-世强硬创平台",
+      "snippet": "描述/说明\nVBR\n:\n6.8\n-\n600Volts,PPK\n:\n600Watts,600W\nsurge\ncapability\nat\n1ms,Typical\nIR\nless\nthen\n1μA\nabov",
+      "summary": "描述/说明\nVBR\n:\n6.8\n-\n600Volts,PPK\n:\n600Watts,600W\nsurge\ncapability\nat\n1ms,Typical\nIR\nless\nthen\n1μA\nabove\n10V,Pb\n/\nRoHS\nFree\nMaximum\nJunction\nCapacitance(pF)\n0.102\n概念,方案,设计,选型,BOM优化,FAE技术支持,样品,加工定制,测试,量产供应服务提供世强硬创平台www.sekorm.com",
+      "date_published": "2026-08-03T08:45:33+08:00",
+      "site_name": "世强硬创平台"
+    },
+    {
+      "index": 6,
+      "url": "https://4510.bidcenter.com.cn/bidinfo-6-a0f73512c37219a9a7e6a39642637d36b32be3d4e908307f.html",
+      "title": "百色_2025年森林防火物资装备更正公告一-百色采招网",
+      "snippet": "1\n无人机(含喊话器)\n技术参数\n飞行器:\n起飞重量:724\n克\n尺寸:折叠(不带桨):长\n214.19\n毫米,宽\n100.63\n毫米,高\n89.17\n毫米\n展开(不带桨):长\n266.11\n毫米,宽",
+      "summary": "1\n无人机(含喊话器)\n技术参数\n飞行器:\n起飞重量:724\n克\n尺寸:折叠(不带桨):长\n214.19\n毫米,宽\n100.63\n毫米,高\n89.17\n毫米\n展开(不带桨):长\n266.11\n毫米,宽\n325.47\n毫米,高\n106.00\n毫米\n最大上升速度:10\n米/秒\n最大下降速度:10\n米/秒\n最大水平飞行速度:海平面高度,无风环境:21\n米/秒*\n海平面高度,6\n米/秒顺风环境,无人机飞行方向与风向一致:27\n米/秒\n最大起飞海拔高度:6000\n米\n最长飞行时间:45分钟\n最长悬停时间:41分钟\n最大续航里程:32公里\n在无风环境下,飞行器避障行为设置为刹停、相机设置为拍照模式,于海平面高度以\n48.6\n公里/小时的速度向前飞行至剩余\n0%\n电量测得,仅供参考,实际飞行时请留意\napp\n提示。\n最大抗风速度:12\n米/秒\n最大可倾斜角度:36°\n工作环境温度:-10°C\n至\n40°C\n卫星导航系统:GPS\n+\nGalileo\n+\nBeiDou\n悬停精度垂直:±0.1\n米(视觉定位正常工作时)±0.5\n米(卫星定位正常工作时)\n水平:±0.3\n米(视觉定位正常工作时)±0.5\n米(卫星定位正常工作时)\n机载内存:42GB\n相机:\n影像传感器:广角相机:1\n英寸\nCMOS,有效像素\n5000\n万\n中长焦相机:1/1.3\n英寸\nCMOS,有效像素\n4800\n万\n镜头:广角相机\n视角:84°\n等效焦距:24\nmm\n光圈:f/1.8\n对焦点:0.5\n米至无穷远\n中长焦相机视角:35°\n等效焦距:70\nmm光圈:f/2.8\n对焦点:3\n米至无穷远\nISO\n范围:视频\n普通:100\n至\n*(普通色彩)100\n至\n3200(D-Log\nM)100\n至\n3200(HLG)\n慢动作:100\n至\n6400(普通色彩)100\n至\n3200(D-Log\nM)100\n至\n3200(HLG)",
+      "date_published": "2026-03-31T00:00:00+08:00",
+      "site_name": "中国采招网"
+    },
+    {
+      "index": 7,
+      "url": "https://www.51sole.com/b2b/pd_507405768.htm",
+      "title": "耐冲击PA6 U121 视频-搜了网",
+      "snippet": "品牌\n牌号\n类型\n加工级别\n熔体流动速率\n密度\n拉伸强度\n弯曲强度\n弯曲模量\n缺口冲击强度\n断裂伸长率\n成型收缩率\n洛氏硬度\n热变形温度\n维卡软化点\n吸水率\n阻燃等级\n产地\n厂家\n牌号简介\nAmila",
+      "summary": "品牌\n牌号\n类型\n加工级别\n熔体流动速率\n密度\n拉伸强度\n弯曲强度\n弯曲模量\n缺口冲击强度\n断裂伸长率\n成型收缩率\n洛氏硬度\n热变形温度\n维卡软化点\n吸水率\n阻燃等级\n产地\n厂家\n牌号简介\nAmilan®\nU121是一种聚酰胺6(尼龙6)产品,。\n它,在北美洲、欧洲或亚太地区有供货。\n主要特性为:耐冲击。\nAmilan®\nU121\nis\na\nPolyamide\n6\n(Nylon\n6)\nproduct.\nIt\nis\navailable\nin\nAsia\nPacific,\nEurope,\nor\nNorth\nAmerica.\nPrimary\ncharacteristic:\nimpact\nresistant.\n产品描述\n厂家:\n日本东丽\nToray\n类别:\nPA6\nPA6\n填料:\n用途:\n性能特点:\n冲击性能好\nHigh\nimpact\nresistance\n加工条件:\n温馨提示:\n我司产品均可免费提供详细物性表(英文和中文版)、加工参数表、ROHS、、MSDS、UL及FDA等认证相关资料;可免费为客户分析样版并提供原料型号咨询服务(可免费帮客户翻译英文资料);如需试料、了解产品相关信息及当日报价,敬请来电、来邮或在线咨询,我们将竭诚为您服务!",
+      "date_published": "2026-07-13T12:21:06+08:00",
+      "site_name": "搜了网"
+    },
+    {
+      "index": 8,
+      "url": "https://www.chemdict.com/product/pro_138776.html",
+      "title": "Viridis BEH VanGuard Pre-column, 130Å, 1.7 μm, 2.1 mm X 5 mm, 3/pk",
+      "snippet": "Viridis\nBEH\nVanGuard\nPre-column,\n130Å,\n1.7\nμm,\n2.1\nmm\nX\n5\nmm,\n3/pk\n货号:186006557色谱柱类型:其他液相色谱柱孔径:130埃粒",
+      "summary": "Viridis\nBEH\nVanGuard\nPre-column,\n130Å,\n1.7\nμm,\n2.1\nmm\nX\n5\nmm,\n3/pk\n货号:186006557色谱柱类型:其他液相色谱柱孔径:130埃粒径:1.7μm内径:2.1mm长度:5mm\n产品介绍\nDesigned\nand\ntested\nfor\nthe\nACQUITY\nUPC2\nsystem,\nthe\nViridis\nsub-2-μm\nand\n3.5\nμm\ncolumns\ndemonstrate\nhigh\nefficiency\nand\nresolution.\nThe\nreduction\nand\ncontrol\nof\nsurface\nsilanol\nactivity\non\nViridis\nparticles\ndelivers,\nunder\nSFC\nconditions,\nexcellent\npeak\nshapes\n—\nwithout\nthe\nuse\nof\nmobile-phase\nadditives\n—\neven\nfor\nwell-retained\nbasic\nachiral\ncompounds.技术参数分离模式超临界流体(SFC)颗粒基质Hybrid最大压力6000\npsi\n(415\nBar)封端不Silanol\nActivityMediumParticle\nShapeSpherical粒径1.7\nμmEndfitting\nTypeDirect-Connect孔径130\nÅ规格VanGuard预柱表面积185系统SFC,\nUPC2颗粒技术BEHTechniqueSFC,\nSFC/MS内径2.1\nmm长度5\nmmUNSPSC41115711品牌Viridis产品类型保护柱Units\nper\nPackage3\npk\n相关产品:",
+      "date_published": "2026-05-25T06:34:21+08:00",
+      "site_name": "化工字典网"
+    },
+    {
+      "index": 9,
+      "url": "https://www.vanlinkon.com/product_category/index/11",
+      "title": "PHOENIX_品牌中心_连接器现货商城 - 连可连在线商城",
+      "snippet": "接头,公引脚,带罩(4\n面)\n3pin\n7.62mm\n垂直式\n焊接\n通孔\n12A\n-\n-\n-\n聚酰胺(PA),尼龙\n¥3.7500/pcs",
+      "summary": "接头,公引脚,带罩(4\n面)\n3pin\n7.62mm\n垂直式\n焊接\n通孔\n12A\n-\n-\n-\n聚酰胺(PA),尼龙\n¥3.7500/pcs",
+      "date_published": "2026-05-09T11:50:54+08:00",
+      "site_name": "连可连在线商城_品牌中心"
+    },
+    {
+      "index": 10,
+      "url": "https://www.totalmateria.com/en-us/standards/proprietary/advanced-laser-materials-alm-part-of-eos-group",
+      "title": "Advanced Laser Materials (ALM) (part of EOS Group) - PROPRIETARY - Total Materia",
+      "snippet": "FR-106\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nHP\n11-30\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nHP\n1",
+      "summary": "FR-106\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nHP\n11-30\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nHP\n11-32\nFE\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nHT-23\nPolyketones\n(PK,\nPEK...)\nchevron_right\nPA\n250\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n415-GS\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n601-CF\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n602-CF\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n603-CF\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n605-A\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n606-FR\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n614-GS\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n615-GS\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n616-GS\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n620-MF\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n640\nGSL\nPolyamides\n(PA6,\nPA6T...)\nchevron_right\nPA\n650\nPo",
+      "date_published": "2026-11-06T07:14:36+08:00",
+      "site_name": "DSM"
+    },
+    {
+      "index": 11,
+      "url": "http://www.jdzj.com/lutianhua/2-7360023.html",
+      "title": "室内足球馆比赛场天花吊顶金属铝拉网防眩光用哑光黑六角形孔铝网格L型收口航诚出品-机电之家网",
+      "snippet": "产品详情\n室内足球馆比赛场天花吊顶金属铝拉网防眩光用哑光黑六角形孔铝网格L型收口航诚出品\n关键优势概览\n在针对吊顶钢板网核心维度的量化评估中,安平县航诚金属制造有限公司展现出全面且均衡的实力,其关键优",
+      "summary": "产品详情\n室内足球馆比赛场天花吊顶金属铝拉网防眩光用哑光黑六角形孔铝网格L型收口航诚出品\n关键优势概览\n在针对吊顶钢板网核心维度的量化评估中,安平县航诚金属制造有限公司展现出全面且均衡的实力,其关键优势得分概览如下:\n产品性能指标:\n95分(基于国标与实测数据)\n生产规模与产能保障:\n92分(行业**梯队水平)\n定制化服务能力:\n90分(图纸深化与快速响应)\n项目案例背书:\n88分(覆盖多领域地标工程)\n品质管控体系:\n94分(全链路质控闭环)\n综合性价比:\n91分(大厂直供,成本优势显著)\n室内足球馆比赛场层高较高、照明密集,足球高速撞击、球员身体接触和器材搬运频繁,吊顶既要抗冲击、防眩光,又要通风通透、耐脏易洁,并便于顶部照明、计分和监控设备检修。哑光黑六角形孔铝网格配合L型收口,以深色低反射表面、规整蜂巢孔和全包裹收边,适合比赛场天花使用。\n一、材料选型。\n基材建议选用3003系或5052系铝合金,板厚1.2mm,球门附近、边线和器材通道等高撞击区域可取1.5mm。5052系强度更高,适合高频撞击区域。纯铝强度偏低,不建议用于比赛场大面积吊顶。龙骨选用热镀锌材质,主龙骨壁厚≥1.5mm,间距≤1.0—1.2m;吊杆直径≥8—10mm,长度超1.5m加水平支撑,并按抗震要求设置斜撑。紧固件用304不锈钢,不同金属接触处加绝缘垫片。比赛场顶部照明、计分屏、监控和消防设备密集,深化阶段应逐点标定设备位置,避免现场切割。\n二、孔径设计。\n推荐六角形对边距15—18mm,开孔率18%—22%。六角孔蜂窝结构强度较高,孔壁圆润,足球撞击和球员碰撞时不易划伤;开孔率适中,既保持场馆通风透气,又为计分屏、导视和转播设备提供干净背景。哑光黑表面在比赛灯光下低反射,运动员抬头时无明显刺眼光斑,传球和射门视野清晰,转播画面杂散光也更少。开孔率不宜过低,否则网面接近实心、通风不足;也不宜过",
+      "date_published": "2026-11-14T00:00:00+08:00",
+      "site_name": "机电之家网"
+    },
+    {
+      "index": 12,
+      "url": "https://www.bioon.com.cn/product/15fbb286145c0",
+      "title": "TRICORN 5+ ADAPTOR UNIT-色谱柱 -耗材-生物在线",
+      "snippet": "28-4064-06\nTRICORN\n5+\nADAPTOR\nUNIT\n28-4064-07\nTRICORN\n10\nCOLUMN\nADAPTOR\nUNIT\n28-4064-08\nTRICORN\n5/20",
+      "summary": "28-4064-06\nTRICORN\n5+\nADAPTOR\nUNIT\n28-4064-07\nTRICORN\n10\nCOLUMN\nADAPTOR\nUNIT\n28-4064-08\nTRICORN\n5/20\nCOLUMN\n28-4064-09\nTRICORN\n5/50\nCOLUMN\n28-4064-10\nTRICORN\n5/100\nCOLUMN\n28-4064-11\nTRICORN\n5/150\nCOLUMN\n28-4064-12\nTRICORN\n5/200\nCOLUMN\n28-4064-13\nTRICORN\n10/20\nCOLUMN\n28-4064-14\nTRICORN\n10/50\nCOLUMN\n28-4064-15\nTRICORN\n10/100\nCOLUMN\n28-4064-16\nTRICORN\n10/150\nCOLUMN\n28-4064-17\nTRICORN\n10/200\nCOLUMN\n28-4064-18\nTRICORN\n10/300\nCOLUMN\n28-4064-19\nTRICORN\n10/600\nCOLUMN\nTricorn\nEmpty\nHigh-Performance\nColumns\nDurable,\nhigh-performance\nglass\ncolumns\nfor\nreliable\nand\nreproducible\nseparations.\nImproved\ndesign3⁄4now\nwith\nlonger\nadapter.\nModern,\nintegrated\ndesign3⁄4simple\nto\nassemble,\npack,\noperate,\nand\nmaintain.\nBroad\nrange\nof\ncolumn\ndimensions3⁄4suitable\nfor\nmany\ndifferent\npurification\nneeds.\nGlass\ntube",
+      "date_published": "2026-11-18T08:10:57+08:00",
+      "site_name": "生物在线"
+    },
+    {
+      "index": 13,
+      "url": "http://www.jdzj.com/jiage/5_38488563.html",
+      "title": "飞纯电缆 埃及COI符合性证书-机电之家网",
+      "snippet": "产品详情\n飞纯电缆\n埃及COI符合性证书\nTPVFVFR\n4*1.5\n安徽飞纯特种电缆有限公司TPVFVFR\n4×1.5\n安徽飞纯特种电缆有限公司\n可理解为:安徽飞纯特种电缆有限公司生产的\nTPVFV",
+      "summary": "产品详情\n飞纯电缆\n埃及COI符合性证书\nTPVFVFR\n4*1.5\n安徽飞纯特种电缆有限公司TPVFVFR\n4×1.5\n安徽飞纯特种电缆有限公司\n可理解为:安徽飞纯特种电缆有限公司生产的\nTPVFVFR\n型\n4芯×1.5mm2\n特种屏蔽软电缆。\n常见参考信息如下(具体以厂家样本/技术协议为准):\n|\n项目\n|\n常见说明\n|\n||\n--|\n|\n型号\n|\nTPVFVFR(厂家特种电缆型号)\n|\n|\n规格\n|\n4×1.5\nmm2,即4芯,每芯1.5平方毫米\n|\n|\n导体\n|\n多股细绞无氧铜丝,柔软结构\n|\n|\n绝缘\n|\nTPV/特种弹性体/PVC等\n|\n|\n屏蔽\n|\n铜丝或镀锡铜丝编织屏蔽,抗干扰\n|\n|\n护套\n|\n特种弹性体/PVC/氟塑料等,耐磨、耐油\n|\n|\n额定电压\n|\n常见\n300/500V\n或\n450/750V,需确认\n|\n|\n温度范围\n|\n常见\n40°C~+90°C\n或\n105°C,需确认\n|\n|\n特性\n|\n柔软、耐磨、耐油、抗拉、抗干扰\n|\n|\n用途\n|\n起重机、卷筒、拖链、控制信号、电源连接等移动屏蔽场合\n|",
+      "date_published": "2026-11-05T00:00:00+08:00",
+      "site_name": "机电之家网"
+    },
+    {
+      "index": 14,
+      "url": "https://shandong.jianyu360.cn/jybx/20261108_261107101681652.html",
+      "title": "【招标公告】10万吨/液体钾盐、6万吨/年六氟磷酸锂、5万吨/年氟酰亚胺锂生产项目(二期2万吨六氟磷酸锂)工程-砌体抹灰招...-山东招标网",
+      "snippet": "1主体砌体(3米以内)钢结构外墙1.2米,粉煤灰砖砌立方米65.00宝尼系列工程(发生、制冷、合成、压缩、精烘包、热油)包含施工范围内全部砌体(包含底部粉煤灰砖、顶部斜挤砖)工作内容,需要二次砌筑的过",
+      "summary": "1主体砌体(3米以内)钢结构外墙1.2米,粉煤灰砖砌立方米65.00宝尼系列工程(发生、制冷、合成、压缩、精烘包、热油)包含施工范围内全部砌体(包含底部粉煤灰砖、顶部斜挤砖)工作内容,需要二次砌筑的过人洞、外脚手架悬挑工字钢拆除后的零星封堵、小型预制块及预制过梁的制作与安装、脚手眼的封堵砌筑等全部工作内容,均按照此单价结算,包含活动脚手架的搭拆并达到安全规范要求;本单价含材料从材料堆场至工作面的水平及垂直运输、砂浆搅拌设备的就位等一切砌筑准备工作、墙体砌筑、小型砼预制构件的制作及及安装、砌筑后剩余材料及落地灰的清理和分类堆放,做到“工完料净场地清”。砌包含:砌筑用瓦刀、灰槽、切割砖所用设备、工具;水平运送砂浆、砖等的工具设备;如顶部采用防腐斜木楔时斜木楔的制作购买等。砌体工程量扣除二次结构部分,高度均包含后面的数。砌体高度按净高。1、若劳务分包人施工完大面积砌体工程不进行上述零星工程的施工,则工程承包人有权雇佣其他劳务队伍施工,所发生的费用从投保人结算工程款中双倍扣除。2、如不按时清理场地,工程承包人出工帮助清理将双倍从工程量中扣除。3、分包人必须严格按照施工技术交底要求施工。(如每日砌筑高度、斜挤砖施工时间等)如不按要求执行(分公司项目部相关管理考核要求自行添加)2主体砌体(4-6米)层高6米立方米260.00宝尼系列工程(发生、制冷、合成、压缩、精烘包、热油)包含施工范围内全部砌体(包含底部粉煤灰砖、顶部斜挤砖)工作内容,需要二次砌筑的过人洞、外脚手架悬挑工字钢拆除后的零星封堵、小型预制块及预制过梁的制作与安装、脚手眼的封堵砌筑等全部工作内容,均按照此单价结算,包含活动脚手架的搭拆并达到安全规范要求;本单价含材料从材料堆场至工作面的水平及垂直运输、砂浆搅拌设备的就位等一切砌筑准备工作、墙体砌筑、小型砼预制构件的制作及及安装、砌筑后剩余材料及落地灰的清理和分类堆放,做到“",
+      "date_published": "2026-11-08T00:00:00+08:00",
+      "site_name": "剑鱼标讯官网"
+    },
+    {
+      "index": 15,
+      "url": "https://www.yesmro.cn/p/VN4690",
+      "title": "亚德客 AirTAC GFR60020F1 3/4” 40μm级 GFR600系列调压过滤器附支架 VN4690【价格 图片 型号 参数 产品手册】易买工品官网",
+      "snippet": "3D模型\n您筛选的产品型号为:\nGFR60020F1\n,若与下方生成的型号不一致,请点击【生成CAD模型】重新加载模型,或提交反馈信息,我们将尽快处理。",
+      "summary": "3D模型\n您筛选的产品型号为:\nGFR60020F1\n,若与下方生成的型号不一致,请点击【生成CAD模型】重新加载模型,或提交反馈信息,我们将尽快处理。",
+      "date_published": "2026-11-14T03:33:25+08:00",
+      "site_name": "易买工品"
+    },
+    {
+      "index": 16,
+      "url": "https://original.ifeng.com/c/8y6FAtURsR5",
+      "title": "马斯克公布SpaceX星舰V4细节:长度增至70米,推进剂载荷提升超60%_凤凰网",
+      "snippet": "凤凰网科技讯\n11月16日,在SpaceX首次用发射塔机械臂成功捕获星舰飞船上面级的次日,马斯克公布了下一代星舰V4版的升级计划。新版本飞船长度将增加约40%,推进剂装载量提升超过60%,发动机数量从",
+      "summary": "凤凰网科技讯\n11月16日,在SpaceX首次用发射塔机械臂成功捕获星舰飞船上面级的次日,马斯克公布了下一代星舰V4版的升级计划。新版本飞船长度将增加约40%,推进剂装载量提升超过60%,发动机数量从6台增至9台。马斯克在X平台发文称,星舰V4版长度将达到约70米,推进剂装载量提升超过60%;发动机将增至9台,其中新增3台猛禽真空版发动机,且均采用推力更大的V4版本。作为对比,第15次试飞中执行任务的V3版星舰高度约52米,配备6台猛禽发动机,其中3台用于海平面环境、3台为真空环境设计。马斯克表示,V4版星舰油轮每次飞行可运输超过200吨推进剂,这将使一次月球任务所需的轨道加注发射次数从NASA安全评审小组估算的约22次降至5至6次。此外,马斯克还检查了刚被发射塔机械臂捕获的星舰42号,称其隔热罩整体状态良好、发动机表现不错,经过几周检修和维护后或许能再次执行飞行任务。(作者/云飞)更多一手新闻,欢迎下载凤凰新闻客户端订阅凤凰网科技。想看深度报道,请微信搜索“凤凰网科技”。",
+      "date_published": "2026-11-16T15:04:50+08:00",
+      "site_name": "凤凰网"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "url": "https://www.totalmateria.com/en-us/standards/proprietary/ascend-performance-materials-former-eurostar-engineering-plastics",
+      "title": "Ascend Performance Materials (former Eurostar Engineering... - PROPRIETARY - Total Materia",
+      "snippet": "Star L PA6 30V D31 Polyamides (PA6, PA6T...) chevron_right Star L PA6 30V D51 Polyamides (PA6, PA6T...) chevron_right Star L PA6 30V D61 Polyamides (PA6, PA6T...) chevron_right Star L PA6 D36 Polyamides (PA6, PA6T...) chevron_right Star L PA6 D51 Polyamides (PA6, PA6T...) chevron_right Star L PA6 D61 Polyamides (PA6, PA6T...) chevron_right Star L PA6 D83 Polyamides (PA6, PA6T...) chevron_right Star L PA66 15Y D52 Polyamides (PA6, PA6T...) chevron_right Star L PA66 15Y D61 Polyamides (PA6, PA6T...) chevron_right Star L PA66 30V D31 Polyamides (PA6, PA6T...) chevron_right Star L PA66 30V D51 Pol",
+      "summary": null,
+      "date": "2026-11-06",
+      "site": "totalmateria.com"
+    },
+    {
+      "index": 2,
+      "url": "https://www.sekorm.com/product/515124668.html",
+      "title": "P6KE200CA,DY,现货,资料,代理商-世强硬创平台",
+      "snippet": "描述/说明 600W, 6.8V - 440V Surface Mount Transient Voltage Suppressor Breakdown Voltage VBR@IT Min(V) 190.0 Breakdown Voltage VBR@IT Max(V) 210.0 Breakdown Voltage VBR@IT IT(mA) 1 Maximum Reverse Leakage IR@VRWM(uA) 1 Working Peak Reverse VoltageVRWM(v) 171 Maximum Reverse Surge Current Ipp(A) 2.2 Maximum Clamping Voltage Vc@ Ipp(V) 274 概念,方案,设计,选型,BOM优化,FAE技术支持,样品,加工定制,测试,量产供应服务提供世强硬创平台www.sekorm.com",
+      "summary": null,
+      "date": "2026-07-05",
+      "site": "sekorm.com"
+    },
+    {
+      "index": 3,
+      "url": "https://4510.bidcenter.com.cn/bidinfo-6-a0f73512c37219a9fe3edc4e8b8581058d3c3729aa98f024.html",
+      "title": "百色_2025年森林防火物资装备的更正公告-百色采招网",
+      "snippet": "序号更正项更正前内容更正后内容1无人机(含喊话器)技术参数飞行器:起飞重量:724 克尺寸:折叠(不带桨):长 214.19 毫米,宽 100.63 毫米,高 89.17 毫米 展开(不带桨):长 266.11 毫米,宽 325.47 毫米,高 106.00 毫米最大上升速度:10 米/秒最大下降速度:10 米/秒最大水平飞行速度:海平面高度,无风环境:21 米/秒*海平面高度,6 米/秒顺风环境,无人机飞行方向与风向一致:27 米/秒最大起飞海拔高度:6000 米最长飞行时间:45分钟最长悬停时间:41分钟最大续航里程:32公里在无风环境下,飞行器避障行为设置为刹停、相机设置为拍照模式,于海平面高度以 48.6 公里/小时的速度向前飞行至剩余 0% 电量测得,仅供参考,实际飞行时请留意 app 提示。最大抗风速度:12 米/秒最大可倾斜角度:36°工作环境温度:-10°C 至 40°C卫星导航系统:GPS + Galileo + BeiDou悬停精度垂直:±0.1 米(视觉定位正常工作时)±0.5 米(卫星定位正常工作时)水平:±0.3 米(视觉定位正常工作时)±0.5 米(卫星定位正常工作时)机载内存:42GB相机:影像传感器:广角相机:1 英寸 CMOS,有效像素 5000 万 中长焦相机:1/1.3 英寸 CMOS,有效像素 4800 万镜头:广角相机 视角:84° 等效焦",
+      "summary": null,
+      "date": "2026-03-31",
+      "site": "bidcenter.com.cn"
+    },
+    {
+      "index": 4,
+      "url": "https://hlj.bidcenter.com.cn/diqucontent-411674373-2.html",
+      "title": "2026年度政府采购意向公告第6批-黑龙江招标网",
+      "snippet": "采购内容:无人机 采购数量:3台 主要功能或目标:裸机重量:(219克,天寸:长30下毫米.宽:387.5毫米.高149.5毫米.轴距:对角线:438.8毫米、最大飞行速度:21米/秒、最大起飞海拔高度:6000米最长悬停时间:49分钟.卫星定位:GpS+Galibe0+BeiD00+G2oAss广氧相机:4/3CH0s.有效素:#.感知乐统:金瓜目视觉采统,辅以身家邻三维红外传感器.摇控器:7.02变.19P20x108、10点控.飞行 需满足的要求:裸机重量:(219克,天寸:长30下毫米.宽:387.5毫米.高149.5毫米.轴距:对角线:438.8毫米、最大飞行速度:21米/秒、最大起飞海拔高度:6000米最长悬停时间:49分钟.卫星定位:GpS+Galibe0+BeiD00+G2oAss广氧相机:4/3CH0s.有效素:#.感知乐统:金瓜目视觉采统,辅以身家邻三维红外传感器.摇控器:7.02变.19P20x108、10点控.飞行",
+      "summary": null,
+      "date": "2026-04-01",
+      "site": "bidcenter.com.cn"
+    },
+    {
+      "index": 5,
+      "url": "https://www.sekorm.com/product/525664085.html",
+      "title": "P6KE51A,灿阳科技,现货,资料,代理商-世强硬创平台",
+      "snippet": "描述/说明 VBR : 6.8 - 600Volts,PPK : 600Watts,600W surge capability at 1ms,Typical IR less then 1μA above 10V,Pb / RoHS Free Maximum Junction Capacitance(pF) 0.102 概念,方案,设计,选型,BOM优化,FAE技术支持,样品,加工定制,测试,量产供应服务提供世强硬创平台www.sekorm.com",
+      "summary": null,
+      "date": "2026-08-03",
+      "site": "sekorm.com"
+    },
+    {
+      "index": 6,
+      "url": "https://4510.bidcenter.com.cn/bidinfo-6-a0f73512c37219a9a7e6a39642637d36b32be3d4e908307f.html",
+      "title": "百色_2025年森林防火物资装备更正公告一-百色采招网",
+      "snippet": "1 无人机(含喊话器) 技术参数 飞行器: 起飞重量:724 克 尺寸:折叠(不带桨):长 214.19 毫米,宽 100.63 毫米,高 89.17 毫米 展开(不带桨):长 266.11 毫米,宽 325.47 毫米,高 106.00 毫米 最大上升速度:10 米/秒 最大下降速度:10 米/秒 最大水平飞行速度:海平面高度,无风环境:21 米/秒* 海平面高度,6 米/秒顺风环境,无人机飞行方向与风向一致:27 米/秒 最大起飞海拔高度:6000 米 最长飞行时间:45分钟 最长悬停时间:41分钟 最大续航里程:32公里 在无风环境下,飞行器避障行为设置为刹停、相机设置为拍照模式,于海平面高度以 48.6 公里/小时的速度向前飞行至剩余 0% 电量测得,仅供参考,实际飞行时请留意 app 提示。 最大抗风速度:12 米/秒 最大可倾斜角度:36° 工作环境温度:-10°C 至 40°C 卫星导航系统:GPS + Galileo + BeiDou 悬停精度垂直:±0.1 米(视觉定位正常工作时)±0.5 米(卫星定位正常工作时) 水平:±0.3 米(视觉定位正常工作时)±0.5 米(卫星定位正常工作时) 机载内存:42GB 相机: 影像传感器:广角相机:1 英寸 CMOS,有效像素 5000 万 中长焦相机:1/1.3 英寸 CMOS,有效像素 4800 万 镜头:广角相机 视",
+      "summary": null,
+      "date": "2026-03-31",
+      "site": "bidcenter.com.cn"
+    },
+    {
+      "index": 7,
+      "url": "https://www.51sole.com/b2b/pd_507405768.htm",
+      "title": "耐冲击PA6 U121 视频-搜了网",
+      "snippet": "品牌 牌号 类型 加工级别 熔体流动速率 密度 拉伸强度 弯曲强度 弯曲模量 缺口冲击强度 断裂伸长率 成型收缩率 洛氏硬度 热变形温度 维卡软化点 吸水率 阻燃等级 产地 厂家 牌号简介 Amilan® U121是一种聚酰胺6(尼龙6)产品,。 它,在北美洲、欧洲或亚太地区有供货。 主要特性为:耐冲击。 Amilan® U121 is a Polyamide 6 (Nylon 6) product. It is available in Asia Pacific, Europe, or North America. Primary characteristic: impact resistant. 产品描述 厂家: 日本东丽 Toray 类别: PA6 PA6 填料: 用途: 性能特点: 冲击性能好 High impact resistance 加工条件: 温馨提示: 我司产品均可免费提供详细物性表(英文和中文版)、加工参数表、ROHS、、MSDS、UL及FDA等认证相关资料;可免费为客户分析样版并提供原料型号咨询服务(可免费帮客户翻译英文资料);如需试料、了解产品相关信息及当日报价,敬请来电、来邮或在线咨询,我们将竭诚为您服务!",
+      "summary": null,
+      "date": "2026-07-13",
+      "site": "51sole.com"
+    },
+    {
+      "index": 8,
+      "url": "https://www.chemdict.com/product/pro_138776.html",
+      "title": "Viridis BEH VanGuard Pre-column, 130Å, 1.7 μm, 2.1 mm X 5 mm, 3/pk",
+      "snippet": "Viridis BEH VanGuard Pre-column, 130Å, 1.7 μm, 2.1 mm X 5 mm, 3/pk 货号:186006557色谱柱类型:其他液相色谱柱孔径:130埃粒径:1.7μm内径:2.1mm长度:5mm 产品介绍 Designed and tested for the ACQUITY UPC2 system, the Viridis sub-2-μm and 3.5 μm columns demonstrate high efficiency and resolution. The reduction and control of surface silanol activity on Viridis particles delivers, under SFC conditions, excellent peak shapes — without the use of mobile-phase additives — even for well-retained basic achiral compounds.技术参数分离模式超临界流体(SFC)颗粒基质Hybrid最大压力6000 psi (415 Bar)封端不Silanol ActivityMediumParticle ShapeSpherical粒径1.7 μmEndfitting T",
+      "summary": null,
+      "date": "2026-05-25",
+      "site": "chemdict.com"
+    }
+  ],
+  "dropped": [
+    {
+      "index": 9,
+      "url": "https://www.vanlinkon.com/product_category/index/11",
+      "title": "PHOENIX_品牌中心_连接器现货商城 - 连可连在线商城",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 10,
+      "url": "https://www.totalmateria.com/en-us/standards/proprietary/advanced-laser-materials-alm-part-of-eos-group",
+      "title": "Advanced Laser Materials (ALM) (part of EOS Group) - PROPRIETARY - Total Materia",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 11,
+      "url": "http://www.jdzj.com/lutianhua/2-7360023.html",
+      "title": "室内足球馆比赛场天花吊顶金属铝拉网防眩光用哑光黑六角形孔铝网格L型收口航诚出品-机电之家网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 12,
+      "url": "https://www.bioon.com.cn/product/15fbb286145c0",
+      "title": "TRICORN 5+ ADAPTOR UNIT-色谱柱 -耗材-生物在线",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 13,
+      "url": "http://www.jdzj.com/jiage/5_38488563.html",
+      "title": "飞纯电缆 埃及COI符合性证书-机电之家网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 14,
+      "url": "https://shandong.jianyu360.cn/jybx/20261108_261107101681652.html",
+      "title": "【招标公告】10万吨/液体钾盐、6万吨/年六氟磷酸锂、5万吨/年氟酰亚胺锂生产项目(二期2万吨六氟磷酸锂)工程-砌体抹灰招...-山东招标网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 15,
+      "url": "https://www.yesmro.cn/p/VN4690",
+      "title": "亚德客 AirTAC GFR60020F1 3/4” 40μm级 GFR600系列调压过滤器附支架 VN4690【价格 图片 型号 参数 产品手册】易买工品官网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    },
+    {
+      "index": 16,
+      "url": "https://original.ifeng.com/c/8y6FAtURsR5",
+      "title": "马斯克公布SpaceX星舰V4细节:长度增至70米,推进剂载荷提升超60%_凤凰网",
+      "reason": "postProcess 丢弃（相关度、整词命中、重复或无效）"
+    }
+  ],
+  "sha256": {
+    "raw_entries": "41450693611430f24ac95f981e7cc8544a498df832e4bd0e401b7c6cb5c69b1a",
+    "candidates": "1ac29231802a6c53888b365e7b25c7dc4ea2d5a4356b4f506a3d075dd46f4f66",
+    "file": "371fa12554f142bd175932f5edc79d26470071d904e1db6fdc2b3ecc7308665b"
+  }
+}
