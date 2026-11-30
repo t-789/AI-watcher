@@ -3,6 +3,7 @@ import { automaticDecision } from "../../../../../src/features/perspectives/auto
 import { expertSources, summarizeContext, validateContext, validateEvents } from "../../../../../src/features/perspectives/events.js";
 import { NOW } from "../../../pilot-fixture.mjs";
 import { caseOf, regression } from "../../../reuse.mjs";
+import { evidenceLossCases } from "./evidence-loss.mjs";
 
 export const cases = [
   regression("PER-02-01", "BND-07 无具体事件及仅私人体验时零检索", "tests/perspectives/service.test.js",
@@ -56,4 +57,8 @@ export const cases = [
         JSON.stringify({ watchedS, chars, hasTitle, foreground }));
     }
   }),
+  ...evidenceLossCases.map((entry) => ({
+    ...entry,
+    sources: ["tests/datasets/business/PER/PER-02/evidence-loss.mjs"],
+  })),
 ];
