@@ -1,4 +1,6 @@
-import { manualCase, regression } from "../../../reuse.mjs";
+import assert from "node:assert/strict";
+import { aggregateFactVerification } from "../../../../../src/core/verify.js";
+import { caseOf, manualCase, regression } from "../../../reuse.mjs";
 
 export const cases = [
   regression("VFY-02-01", "BND-04 同源转载只计一票，独立实测可增加票数", "tests/core/fact-verification.test.js",
@@ -20,4 +22,39 @@ export const cases = [
     "tests/core/evidence-match.test.js", "嫦娥六号：两种名称对应同一任务，但着陆报道只覆盖后来的结果 → 不是整句支持"),
   manualCase("VFY-02-08", "BND-04 口播、字幕与来源对照，检查单位、漏否定词和纯音频差异",
     "tests/datasets/business/VFY/VFY-02/README.md"),
+  caseOf("VFY-02-09", "BND-04 大量转载与参考链接不能跨过两份独立反驳门槛", () => {
+    const claim = { text: "甲机在相同负载下比乙机多续航30%", kind: "number" };
+    const source = ({ id, quote, group, tier }) => ({
+      source_id: id, url: "https://example.test/evidence/" + id,
+      title: group, snippet: quote, quote, stance: "contradict", fact_source: { tier, group },
+    });
+    const copies = Array.from({ length: 24 }, (_, index) => source({
+      id: "copy-" + index, group: "甲实验室测试", tier: 2, quote: "甲机和乙机用相同负载，甲机续航比乙机长20%。",
+    }));
+    const reference = source({
+      id: "reference", group: "讨论帖", tier: 3, quote: "看过别人的跑分，感觉甲机长不了30%。",
+    });
+    const independent = source({
+      id: "independent", group: "乙实验室独立测量", tier: 2,
+      quote: "固定工作负载，甲机从满电到关机为60分钟，乙机为50分钟，增幅为20%。",
+    });
+    const onlyCopies = aggregateFactVerification({ claim, judged: [...copies, reference] });
+    assert.equal(onlyCopies.assessment, "weak_contradict");
+    assert.deepEqual(onlyCopies.assessment_counts.contradict, { tier1: 0, tier2: 1 });
+    assert.equal(onlyCopies.assessment_sources.find(({ source_id }) => source_id === "reference").fact_exclusion, "reference_only");
+    assert.equal(onlyCopies.auto_open_eligible, false);
+
+    const twoOrigins = aggregateFactVerification({ claim, judged: [independent, ...copies.toReversed(), reference] });
+    assert.equal(twoOrigins.assessment, "strong_contradict");
+    assert.deepEqual(twoOrigins.assessment_counts.contradict, { tier1: 0, tier2: 2 });
+    assert.equal(twoOrigins.assessment_sources.find(({ source_id }) => source_id === "independent").fact_vote, true);
+    assert.equal(twoOrigins.auto_open_eligible, true);
+  }),
+  regression("VFY-02-10", "BND-04 精确数值在门槛两侧及等于门槛时，按比较符与否定短语计票",
+    "tests/core/fact-verification.test.js",
+    "同指标阈值按大于、小于及含等号判断，满足关系的数值不能投反对票",
+    "统计阈值的否定按完整短语解析，歧义留待补证"),
+  regression("VFY-02-11", "BND-04 来源舍入区间跨过门槛时双向不计票，精确对照可判",
+    "tests/core/fact-verification.test.js",
+    "较粗展示值跨过阈值时两边都不能计票，已知精确计数和区间完全落在一侧时仍能判定"),
 ];

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { action, kernelGoal, recommendThroughApi, videos } from "../../../pilot-fixture.mjs";
+import { action, kernelGoal, recommendThroughApi, video, videos } from "../../../pilot-fixture.mjs";
 
 const { kernel, secondKernel, game, news, unknown } = videos;
+// 候选数超过默认返回上限，保留大量同主题但明确不满足具体需求的记录。
+const distractors = Array.from({ length: 24 }, (_, index) =>
+  video("linux-theme-" + index, "Linux 桌面壁纸与配色第 " + (index + 1) + " 辑", "只演示桌面背景和配色设置。", "tech"));
 const scenarios = [
   { id: "REC-04-01", title: "BND-01 空库", items: [], expected: [] },
   {
@@ -22,6 +25,18 @@ const scenarios = [
     id: "REC-04-06", title: "BND-01 正向对照：多个明确匹配",
     items: [kernel, secondKernel],
     expected: [kernel.content_id, secondKernel.content_id],
+  },
+  {
+    id: "REC-04-09", title: "BND-02 唯一匹配混在大量同主题干扰、未知与已看匹配中",
+    items: [...distractors, unknown, secondKernel, kernel],
+    actions: [action(secondKernel, "watch", 1)],
+    expected: [kernel.content_id],
+  },
+  {
+    id: "REC-04-10", title: "BND-09 唯一匹配点开后，同主题干扰和未知候选均不补位",
+    items: [...distractors, unknown, secondKernel, kernel],
+    actions: [action(secondKernel, "watch", 1), action(kernel, "open", 2)],
+    expected: [],
   },
 ];
 

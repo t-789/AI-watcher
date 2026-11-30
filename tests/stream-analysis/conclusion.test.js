@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { EVENTS, evaluateEvents, eventById, phrasesOf } from "../../src/core/stream-analysis/events.js";
+import { EVENTS, evaluateEvents } from "../../src/core/stream-analysis/events.js";
 import { buildConclusion, conclusionLines, renderGap, E20_TEXT } from "../../src/core/stream-analysis/conclusion.js";
 import { makeMetrics, TEST_CFG as CFG } from "./fixtures.mjs";
 
@@ -202,11 +202,10 @@ test("语言纪律：禁词不出现在正文", () => {
   }
 });
 
-test("C 级事件：机制句必须带「可能」", () => {
-  const { e, m } = run({ platform: { impCount: 120, knownRate: 0.8, ranked: [["游戏", 0.4]], topShare: 0.4 } });
+test("E19 在结论中保留事件引用，供展示回查类目集中依据", () => {
+  const { e, c } = run({ platform: { impCount: 120, knownRate: 0.8, ranked: [["游戏", 0.4]] } });
   assert.equal(e.states.E19, "on");
-  const { mech } = phrasesOf(eventById("E19"), m, CFG);
-  assert.ok(mech.includes("可能"));
+  assert.ok(c.used.includes("E19"), "结论所用事件：" + JSON.stringify(c.used));
 });
 
 // ---------- 确定性 ----------

@@ -1,4 +1,4 @@
-import { regression } from "../../../reuse.mjs";
+import { regression, script } from "../../../reuse.mjs";
 
 export const cases = [
   regression("BRW-01-01", "FUN-05 首页重复、同一 UP 连出与两侧证据可回指", "tests/stream-analysis/display.test.js",
@@ -62,4 +62,5 @@ cases.push(
     assert.equal(profile.diagnostics.platform.ctx_counts.home, 0);
     assert.ok(!profile.events.some(({ id }) => id === "E9"));
   }, { split: "holdout" }),
+  script("BRW-01-07", "FUN-05 逐事件矩阵核对成立的可达性及反例", "tests/stream-analysis/events-matrix.mjs"),
 );

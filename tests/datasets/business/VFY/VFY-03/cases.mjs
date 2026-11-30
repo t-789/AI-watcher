@@ -170,3 +170,64 @@ for (const [id, duration, threshold] of [["VFY-03-08", 100, 30], ["VFY-03-09", 3
 
 cases.push(regression("VFY-03-11", "BND-05 证据门槛的单份反驳、同源重复与两份独立反驳对照",
   "tests/core/fact-verification.test.js", "同稿转载与独立实测按原件计票：contradict"));
+
+async function withAutoRound(check) {
+  const store = createStore({ file: ":memory:" });
+  let now = start;
+  const received = [];
+  const contentId = "verify-overlap-and-cooldown";
+  const verifier = createVerifier({ store, now: () => now, ai: {
+    async extractClaims(input) { received.push(input); return { claims: [], degraded: false }; },
+  } });
+  try {
+    store.upsertItem({ content_id: contentId, title: "青岩设备运维记录", origin: "synthetic", topics: [{ t: "tech", w: 1 }],
+      value_notes: { content_type: "资讯" }, annotation: { status: "ai" } });
+    await check({ received,
+      cover(intervals) { store.setCoverage({ content_id: contentId, intervals, duration_s: 600 }); },
+      subtitle(t, text) { store.upsertSegments(contentId, [{ t, text }], { origin: "synthetic" }); },
+      advance(ms) { now += ms; },
+      async tryRound() {
+        const result = await verifier.start(contentId, { trigger: "auto" });
+        if (result.status === "running") await verifier.run(contentId, { trigger: "auto" });
+        return result;
+      },
+    });
+  } finally {
+    store.close();
+  }
+}
+
+cases.push(caseOf("VFY-03-12", "BND-05 拖动进度和重播不凑观看时长，区间并集满门槛才送核", async () => {
+  await withAutoRound(async ({ cover, tryRound, received }) => {
+    // 已播放 110 秒。即便进度已经到 560 秒，重叠的 30 秒也只能算一次。
+    cover([[540, 560], [30, 90], [0, 60]]);
+    assert.deepEqual(await tryRound(), { status: "waiting", reason: "need_watch" });
+    assert.equal(received.length, 0);
+
+    cover([[540, 570], [30, 90], [0, 60]]);
+    assert.equal((await tryRound()).status, "running");
+    assert.equal(received.length, 1);
+  });
+}));
+
+cases.push(caseOf("VFY-03-13", "BND-05 冷却和新增字幕同时到临界点，旧字幕不凑满 120 字", async () => {
+  await withAutoRound(async ({ cover, subtitle, advance, tryRound, received }) => {
+    cover([[0, 200]]);
+    subtitle(10, "首轮运维记录核对结束".repeat(14));
+    assert.equal((await tryRound()).status, "running");
+    assert.equal(received.length, 1);
+
+    subtitle(100, "新增负载记录与测试结果".repeat(12).slice(0, 119));
+    advance(59_999);
+    assert.deepEqual(await tryRound(), { status: "waiting", reason: "cooldown" });
+    advance(1);
+    assert.deepEqual(await tryRound(), { status: "waiting", reason: "need_new_text" });
+    assert.equal(received.length, 1);
+
+    subtitle(110, "完");
+    assert.equal((await tryRound()).status, "running");
+    assert.equal(received.length, 2);
+    const fresh = received[1].segments.filter(({ is_new }) => is_new);
+    assert.deepEqual(fresh.map(({ t, text }) => [t, text.length]), [[100, 119], [110, 1]]);
+  });
+}));

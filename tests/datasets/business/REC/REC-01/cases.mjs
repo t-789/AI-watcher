@@ -95,3 +95,16 @@ cases.push(caseOf("REC-01-21", "FUN-01 代表目标材料覆盖所有主画像�
   assert.deepEqual(new Set(representativeGoals.map(([, topic]) => topic)), new Set(TOPICS));
   assert.deepEqual(new Set(representativeGoals.map(([, , intentMode]) => intentMode)), new Set(INTENT_MODES));
 }, { sources: ["src/core/constants.js"] }));
+
+cases.push(caseOf("REC-01-22", "FUN-01 候选同为篮球教学，目标换任务时首选随之对调", async () => {
+  const freeThrow = video("basketball-free-throw", "篮球罚球手型练习", "逐步练习托球、抬肘和出手。", "sports");
+  const giveAndGo = video("basketball-give-and-go", "篮球二人传切跑位", "示范传球后切入、接回传球的配合。", "sports");
+  const items = [freeThrow, giveAndGo];
+  const goalTexts = ["想练篮球罚球手型", "想学篮球二人传切跑位"];
+  const firstIds = [];
+  for (const goalText of goalTexts) {
+    const profile = await recommendThroughApi({ items, goal: { goal_text: goalText, intent_mode: "skill" } });
+    firstIds.push(profile.recommendations[0]?.content_id);
+  }
+  assert.deepEqual(firstIds, [freeThrow.content_id, giveAndGo.content_id], "依次核对罚球手型、传切跑位各自的首选");
+}));

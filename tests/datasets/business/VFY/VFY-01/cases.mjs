@@ -68,8 +68,8 @@ export const cases = [
     "POST→GET：每条断言经 检索→选来源→立场→聚合 得到结论并落库；档位 4 只作相关链接，不送去判断"),
   script("VFY-01-03", "FUN-04 冻结发布清单、计分和待审标记通过校验", "tools/check-fact-eval-release.mjs",
     [], { sources: replaySources }),
-  caseOf("VFY-01-04", "FUN-04 dev 冻结材料离线回放", frozenBatch("dev", false), { split: "dev", sources: replaySources }),
-  caseOf("VFY-01-05", "FUN-04 holdout 冻结材料离线回放", frozenBatch("holdout", false), { split: "holdout", sources: replaySources }),
+  caseOf("VFY-01-04", "FUN-04 开发集离线回放核对已执行任务、待审标记和零外部调用", frozenBatch("dev", false), { split: "dev", sources: replaySources }),
+  caseOf("VFY-01-05", "FUN-04 保留集离线回放核对已执行任务、待审标记和零外部调用", frozenBatch("holdout", false), { split: "holdout", sources: replaySources }),
   caseOf("VFY-01-06", "FUN-04 dev 真实抽取与立场回放", frozenBatch("dev", true), { split: "dev", mode: "model", sources: replaySources }),
   caseOf("VFY-01-07", "FUN-04 holdout 真实抽取与立场回放", frozenBatch("holdout", true), { split: "holdout", mode: "model", sources: replaySources }),
   caseOf("VFY-01-08", "FUN-04 同一片段中的价值判断与可被反证的运营日期分别处理", () => {

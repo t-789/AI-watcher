@@ -25,3 +25,24 @@ export const cases = ["曝光", "open", "watch"].flatMap((kind, block) =>
         const allowed = movingExposure ? inside : !inside;
         assert.deepEqual(result.recommendations.map(({ content_id }) => content_id), allowed ? [kernel.content_id] : []);
       })));
+
+cases.push(caseOf("REC-05-13", "BND-03 跨上下文重复曝光遇到窗外和窗内行为，按内容去重并排除", async () => {
+  const { secondKernel, network } = videos;
+  const profile = await recommendThroughApi({
+    items: [kernel, secondKernel, network],
+    exposures: [
+      { ...exposure(kernel, 0), exposed_at: start },
+      { ...exposure(kernel, 1, "search"), exposed_at: NOW - 1 },
+      { ...exposure(secondKernel, 2), exposed_at: NOW - 1 },
+      { ...exposure(network, 3), exposed_at: NOW },
+    ],
+    actions: [
+      { ...action(kernel, "open", 0), occurred_at: start - 1 },
+      { ...action(kernel, "watch", 1), occurred_at: NOW },
+      { ...action(secondKernel, "open", 2), occurred_at: start },
+      { ...action(secondKernel, "watch", 3), occurred_at: NOW - 1 },
+    ],
+    goal: kernelGoal,
+  });
+  assert.deepEqual(profile.recommendations.map(({ content_id }) => content_id), [kernel.content_id]);
+}));

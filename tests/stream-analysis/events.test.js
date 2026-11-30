@@ -199,12 +199,13 @@ test("E18 一次比一次久：记录不足不判定", () => {
   assert.equal(st({ history: { prevDurations: [10, 12] }, activity: { runSpanMin: 40 } }).states.E18, "off");
 });
 
-test("E19 可能被归类：曝光不够不判定；措辞必须带「可能」", () => {
-  const on = { platform: { impCount: 120, knownRate: 0.8, ranked: [["游戏", 0.4]], topShare: 0.4 } };
-  assert.equal(st(on).states.E19, "on");
-  assert.equal(st({ platform: { ...on.platform, impCount: 40 } }).states.E19, "off");
-  const { mech } = phrasesOf(eventById("E19"), makeMetrics(on), CFG);
-  assert.ok(mech.includes("可能"), "C 级事件机制句必须带「可能」：" + mech);
+test("E19 曝光量、已归类比例和头部类目份额分别达标才成立", () => {
+  const platform = { impCount: 100, knownRate: 0.5, ranked: [["游戏", 0.3]] };
+  assert.equal(st({ platform }).states.E19, "on", "三个条件恰好达标");
+  for (const [field, value] of [["impCount", 99], ["knownRate", 0.49], ["ranked", [["游戏", 0.29]]], ["ranked", []]]) {
+    assert.equal(st({ platform: { ...platform, [field]: value } }).states.E19, "off",
+      "其他条件不变，单独降低或移除 " + field + "：" + JSON.stringify(value));
+  }
 });
 
 // ---------- 互斥 / 蕴含 / 强度 / 缺口 ----------

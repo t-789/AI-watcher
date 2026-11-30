@@ -12,6 +12,8 @@ export const cases = [
   regression("DAT-02-04", "BND-08 浏览分析 AI 改写失败回退且不缓存失败", "tests/stream-analysis/server.test.js",
     "AI：默认关闭；开启但无 key 仍然降级为模板段",
     "P2-2 AI 改写：模型输出含禁用短语时整段丢弃，且不写缓存"),
+  regression("DAT-02-06", "BND-08 专业视角两个消费者合用一次分析，退出一方后另一方仍完成", "tests/perspectives/service.test.js",
+    "同内容双消费者只分析一次，取消一方不取消另一方"),
 ];
 
 import assert from "node:assert/strict";

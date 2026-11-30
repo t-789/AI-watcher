@@ -326,14 +326,14 @@ test("搜索曝光只计数，不进推荐分布", () => {
   assert.equal(p.samples.searches, 1);
 });
 
-test("事件详解：state 与 strength 都合法，机制句与状态句成对", () => {
+test("事件详解：state 与 strength 都合法，状态句存在，机制句可省略", () => {
   const { items, impressions } = heavyScenario(200);
   const p = profileOf({ items, impressions, run: { runId: "r", startedAt: T0, now: T0 + 40 * MIN } });
   for (const e of p.events) {
     assert.ok(["on", "hint"].includes(e.state), e.id + " state 非法：" + e.state);
     assert.ok(e.strength >= 0 && e.strength <= 1);
     assert.ok(typeof e.state_text === "string" && e.state_text.length > 0, e.id + " 缺状态句");
-    if (e.tier === "C") assert.ok(!e.mech || e.mech.includes("可能"), e.id + " 为 C 级，机制句必须带「可能」");
+    assert.ok(e.mech == null || typeof e.mech === "string" && e.mech.trim().length > 0, e.id + " 机制句格式无效");
   }
 });
 

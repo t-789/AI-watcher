@@ -95,6 +95,28 @@
 
 [PER-01-06](../tests/datasets/business/PER/PER-01/README.md#per-01-06-公共事件的角色准确性) 与 VFY-01 共用事件与冻结资料。先逐卡核对事实和来源，再检查角色问题命中、前提与适用范围，最后单列成对区分度。人工复核优先用于语义分歧和高影响输出，另从普通通过项抽样。
 
+#### 多个条件同时触及边界
+
+| 用例 | 输入变化 | 判据 |
+| --- | --- | --- |
+| [REC-01-22](../tests/datasets/business/REC/REC-01/cases.mjs) | 同一批篮球教学，目标从罚球手型换成二人传切 | 首选随目标切换。 |
+| [REC-04-09/10](../tests/datasets/business/REC/REC-04/cases.mjs) | 同池 24 条同主题无关项、信息不足项、已看匹配项，仅改变最后一条匹配是否已点开 | 从仅返回唯一匹配变为空列表。 |
+| [REC-05-13](../tests/datasets/business/REC/REC-05/cases.mjs) | 同一视频跨首页和搜索重复曝光，另有起止点内外的点开与播放 | 窗内重复曝光只产生一个候选，窗外行为不排除，窗内行为排除。 |
+| [VFY-02-09](../tests/datasets/business/VFY/VFY-02/cases.mjs) | 同原件的 24 份材料与参考链接，再加入一份独立实测 | 反驳票从一票变为两票，自动展开资格随独立证据变化。 |
+| [VFY-03-12/13](../tests/datasets/business/VFY/VFY-03/cases.mjs) | 重叠播放区间与拖动进度，后续轮次分别跨过冷却和新增字幕边界 | 按播放区间并集送核，后续轮次要求两个条件均满足，旧字幕不算新增。 |
+| [PER-02-04](../tests/datasets/business/PER/PER-02/cases.mjs) | 同机构同日的另一事件与通用背景，逐步加入目标事件原件 | 只有相似事件时保留背景与资料不足；加入原件后只补目标事件。 |
+
+#### 专项回归与统一入口对照
+
+| 现行用例 | 专项材料与判据 |
+| --- | --- |
+| [BRW-01-07](../tests/datasets/business/BRW/BRW-01/cases.mjs) | 接入组员的[逐事件矩阵](../tests/stream-analysis/events-matrix.mjs)，核对非兜底事件可成立、显式反例有效。 |
+| [BRW-02-02/03、06/07](../tests/datasets/business/BRW/BRW-02/cases.mjs) | E9/E19 按前置条件、阈值和反例判定，状态句与机制句按当前文案边界验收。依据分别核对新类目数、头部类目与份额；E19 的旧用例保留事件和依据的回查。 |
+| [REC-04-11](../tests/datasets/business/REC/REC-04/display.mjs) | 合资格记录信息不足时核对空列表与对应文案。没有处理中的信号时，不能展示正在分析。 |
+| [VFY-02-10/11](../tests/datasets/business/VFY/VFY-02/cases.mjs) | 复用组员的数值护栏，分开核对精确比较与舍入区间。精确数值取阈值两侧和等值；舍入区间跨阈值时不投方向票。 |
+| [PER-02-05](../tests/datasets/business/PER/PER-02/cases.mjs) · [DAT-02-06](../tests/datasets/cross-module/DAT/DAT-02/cases.mjs) | 专业视角自动分析逐点查 12 秒/60 字、仅标题 20 秒和后台限制，复用双消费者共享任务的取消回归。 |
+| [TASK-01-01](../tests/datasets/user-tasks/TASK/TASK-01/README.md) | 按组员刷新验收拆成后台刷新、手动刷新、取消后数据变化、保存后读取四步，分别检查草稿、焦点、展开、滚动和目标。实页专项仍由原脚本执行。 |
+
 ### 跨模块保障
 
 | 家族 · A 编号 | 场景与判据 | 材料、复用与缺口 |
