@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createRequire } from "node:module";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { ROOT, setupE2E, startTestServer } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
 
@@ -35,18 +35,26 @@ let extensionUrl;
 try {
   // 仅测试副本增加扩展内页面，用真实 runtime 消息调用真实 background。
   writeFileSync(join(env.extensionDir, "test.html"), "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
+  const bundleExecutable = join("Contents", "MacOS", "Google Chrome for Testing");
+  const bundleRoot = resolve(chrome, "../../..");
+  let executablePath = chrome;
+  if (macCI && !bundleRoot.endsWith(".app") && resolve(bundleRoot, bundleExecutable) === resolve(chrome)) {
+    // setup-chrome@v2 的 stable 安装会把应用包内容直接放进缓存目录。通过 .app 路径启动以保留应用包结构。
+    const bundle = join(env.runDir, "Google Chrome for Testing.app");
+    symlinkSync(bundleRoot, bundle, "dir");
+    executablePath = join(bundle, bundleExecutable);
+    console.log("使用 Chrome for Testing 应用包路径：" + executablePath);
+  }
   for (const attempt of [1, 2]) {
-    const headless = attempt === 1 || !macCI;
-    const mode = headless ? "无界面" : "有界面";
     // 每次启动使用独立资料目录，避免上一进程残留的资料目录锁阻塞重试。
     const userDataDir = attempt === 1 ? env.profile : mkdtempSync(join(env.runDir, "profile-retry-"));
     try {
-      console.log(`启动 Chrome（第 ${attempt} 次，${mode}）`);
+      console.log(`启动无界面 Chrome（第 ${attempt} 次）`);
       browser = await puppeteer.launch({
-        executablePath: chrome,
+        executablePath,
         // Puppeteer 默认带 --disable-extensions，CDP 返回 id 也不代表扩展页面可用。
         enableExtensions: true,
-        headless,
+        headless: true,
         dumpio: macCI,
         userDataDir,
         protocolTimeout,
@@ -66,7 +74,7 @@ try {
       const timedOut = error instanceof puppeteer.TimeoutError
         || (error instanceof puppeteer.ProtocolError && error.message.includes("timed out"));
       if (attempt === 2 || !timedOut) throw error;
-      console.warn(`Chrome 初始化超时（${mode}），关闭后重试：${error.message}`);
+      console.warn(`Chrome 初始化超时，关闭后重试：${error.message}`);
       await browser?.close();
       browser = undefined;
     }
