@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createRequire } from "node:module";
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, setupE2E, startTestServer } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
@@ -22,53 +22,56 @@ const env = await setupE2E({ name: "isolation", defaultPort: 3792 });
 const server = await startTestServer({ port: env.port, dataDir: env.dataDir,
   env: { ...process.env, SEARCH_PROVIDER: "none", VERIFY_FETCH_BODY: "0" } });
 const serverClosed = once(server, "close");
-  // CI（尤其 macOS）上 Chrome for Testing 与 puppeteer 的协议握手偶发超时：
-  // 这类失败发生在 Network.enable，还没进入任何业务断言，重试一次通常就能过。
-  // 超时可用 E2E_PROTOCOL_TIMEOUT_MS 调整，默认 5 分钟。
-  const protocolTimeout = Number(process.env.E2E_PROTOCOL_TIMEOUT_MS || 300000);
-  async function launchBrowser() {
-    const instance = await puppeteer.launch({
-      executablePath: chrome,
-      // Puppeteer 默认带 --disable-extensions，CDP 返回 id 也不代表扩展页面可用。
-      enableExtensions: true,
-      headless: true,
-      userDataDir: env.profile,
-      protocolTimeout,
-      args: ["--enable-unsafe-extension-debugging", "--no-first-run", "--disable-background-networking",
-        "--disable-gpu", "--disable-dev-shm-usage",
-        "--host-resolver-rules=MAP *.bilibili.com ~NOTFOUND", "--no-proxy-server",
-        ...(process.env.E2E_NO_SANDBOX === "1" ? ["--no-sandbox"] : [])],
-    });
-    // 主动建一次页：把协议握手失败挡在这里重试，而不是留到后面的业务步骤。
-    const probe = await instance.newPage();
-    await probe.close();
-    return instance;
-  }
-
-  let browser;
-  try {
-    // 仅测试副本增加扩展内页面，用真实 runtime 消息调用真实 background。
-    writeFileSync(join(env.extensionDir, "test.html"), "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
-    let lastError = null;
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
-      try {
-        browser = await launchBrowser();
-        lastError = null;
-        break;
-      } catch (error) {
-        lastError = error;
-        console.log("浏览器握手失败（第 " + attempt + " 次）：" + (error && error.message));
-        try { await browser?.close(); } catch {}
-        browser = undefined;
-      }
+const macCI = process.platform === "darwin" && process.env.GITHUB_ACTIONS === "true";
+const configuredProtocolTimeout = Number(process.env.E2E_PROTOCOL_TIMEOUT_MS ?? 300000);
+// 当前 CI 为普通检查保留 5 分钟，macOS 需要在作业限时内完成两次浏览器初始化。
+const protocolTimeout = macCI
+  ? Math.min(configuredProtocolTimeout, 45000)
+  : configuredProtocolTimeout;
+let browser;
+let browserVersion;
+let extensionPage;
+let extensionUrl;
+try {
+  // 仅测试副本增加扩展内页面，用真实 runtime 消息调用真实 background。
+  writeFileSync(join(env.extensionDir, "test.html"), "<!doctype html><meta charset=utf-8><title>隔离检查</title>");
+  for (const attempt of [1, 2]) {
+    const headless = attempt === 1 || !macCI;
+    const mode = headless ? "无界面" : "有界面";
+    // 每次启动使用独立资料目录，避免上一进程残留的资料目录锁阻塞重试。
+    const userDataDir = attempt === 1 ? env.profile : mkdtempSync(join(env.runDir, "profile-retry-"));
+    try {
+      console.log(`启动 Chrome（第 ${attempt} 次，${mode}）`);
+      browser = await puppeteer.launch({
+        executablePath: chrome,
+        // Puppeteer 默认带 --disable-extensions，CDP 返回 id 也不代表扩展页面可用。
+        enableExtensions: true,
+        headless,
+        dumpio: macCI,
+        userDataDir,
+        protocolTimeout,
+        args: ["--enable-unsafe-extension-debugging", "--no-first-run", "--disable-background-networking",
+          "--disable-gpu", "--disable-dev-shm-usage",
+          "--host-resolver-rules=MAP *.bilibili.com ~NOTFOUND", "--no-proxy-server",
+          ...(process.env.E2E_NO_SANDBOX === "1" ? ["--no-sandbox"] : [])],
+      });
+      browserVersion = await browser.version();
+      console.log(`${process.platform}/${process.arch} · Node.js ${process.version} · ${browserVersion}`);
+      const cdp = await browser.target().createCDPSession();
+      const { id } = await cdp.send("Extensions.loadUnpacked", { path: env.extensionDir });
+      extensionUrl = "chrome-extension://" + id + "/test.html";
+      extensionPage = await browser.newPage();
+      break;
+    } catch (error) {
+      const timedOut = error instanceof puppeteer.TimeoutError
+        || (error instanceof puppeteer.ProtocolError && error.message.includes("timed out"));
+      if (attempt === 2 || !timedOut) throw error;
+      console.warn(`Chrome 初始化超时（${mode}），关闭后重试：${error.message}`);
+      await browser?.close();
+      browser = undefined;
     }
-    if (lastError) throw lastError;
-  const browserVersion = await browser.version();
-  console.log(`${process.platform}/${process.arch} · Node.js ${process.version} · ${browserVersion}`);
-  const cdp = await browser.target().createCDPSession();
-  const { id } = await cdp.send("Extensions.loadUnpacked", { path: env.extensionDir });
-  const extensionPage = await browser.newPage();
-  await extensionPage.goto("chrome-extension://" + id + "/test.html");
+  }
+  await extensionPage.goto(extensionUrl);
   const result = await extensionPage.evaluate(() => chrome.runtime.sendMessage({ type: "status" }));
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.data.port, env.port);
