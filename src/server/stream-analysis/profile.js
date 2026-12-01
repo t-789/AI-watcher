@@ -96,7 +96,7 @@ export function createProfileService({ store, cfg, configHash, taxonomyVersion, 
 
     profile.config_hash = configHash;
     profile.taxonomy_version = taxonomyVersion;
-    profile.ai = { enabled: !!llm?.enabled, mode: llm?.mode ?? "local" };
+    profile.ai = { enabled: !!llm?.enabled, mode: llm?.mode ?? "local", has_key: !!llm?.available };
 
     // AI 只改措辞，不改判定：conclusion.kind / used / events 一律不动
     if (llm?.enabled) {
@@ -108,7 +108,7 @@ export function createProfileService({ store, cfg, configHash, taxonomyVersion, 
             lines: joined.lines,
             source: joined.source ?? "llm",
           };
-          profile.ai = { ...profile.ai, mode: joined.degraded ? "degraded" : "live", cached: !!joined.cached };
+          profile.ai = { ...profile.ai, mode: joined.degraded ? "degraded" : "live", cached: !!joined.cached, rewritten: joined.rewritten ?? null, total: joined.total ?? null };
         } else {
           profile.ai = { ...profile.ai, mode: "degraded" };
         }

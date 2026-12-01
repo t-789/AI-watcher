@@ -20,6 +20,7 @@
 
 import { IMPLIES, gapOf, phrasesOf } from "./events.js";
 import { soften } from "./language.js";
+import { createPicker, closerKey, sharesPhrase } from "./variety.js";
 import {
   POSITIVE_FLAT,
   POSITIVE_HEAD,
@@ -208,12 +209,17 @@ function selectForMain(fired, m, cfg, maxStates) {
 }
 
 /** 全绿分支：一条负向都没成立，且样本足够（机制 D）。 */
-function buildClear(m, cfg, maxSentences) {
+function buildClear(m, cfg, maxSentences, picker = null) {
   const pos = evaluatePositive(m);
-  const lines = [POSITIVE_HEAD + "。"];
-  if (pos.length > 0) lines.push(soften(pos.map((p) => p.text).join("；")) + "。");
-  else lines.push(POSITIVE_FLAT + "。");
-  lines.push(POSITIVE_TAIL + "。");
+  const pick = (key, fallback) => picker?.clear(key) ?? fallback;
+  const lines = [pick("head", POSITIVE_HEAD) + "。"];
+  if (pos.length > 0) {
+    const texts = pos.map((p) => picker?.clear(p.id) ?? p.text);
+    lines.push(soften(texts.join("；")) + "。");
+  } else {
+    lines.push(pick("flat", POSITIVE_FLAT) + "。");
+  }
+  lines.push(pick("tail", POSITIVE_TAIL) + "。");
   return {
     kind: "clear",
     source: "template",
@@ -240,7 +246,10 @@ function dataSufficient(m) {
  * @param {object} cfg
  * @param {Array} [allDefs] 事件表（用于空态时的缺口文案）
  */
-export function buildConclusion(evaluated, m, cfg, allDefs = null) {
+export function buildConclusion(evaluated, m, cfg, allDefs = null, opts = {}) {
+  // opts.seed（运行标识）存在时启用变体池：同一 run 结果确定，换 run 换说法。
+  // 不传 seed 时输出与旧版本逐字节一致（既有测试与回放不受影响）。
+  const picker = opts && typeof opts.seed === "string" && opts.seed ? createPicker(opts.seed) : null;
   const F = cfg?.events?.conclusion ?? {};
   const maxStates = num(F.max_states_in_main, 3);
   const maxSentences = num(F.max_sentences, 4);
@@ -248,7 +257,7 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
 
   // ---------- 空态 / 全绿（两条完全不同的路，counter/13 §3.1 ③）----------
   if (fired.length === 0) {
-    if (dataSufficient(m)) return buildClear(m, cfg, maxSentences);
+    if (dataSufficient(m)) return buildClear(m, cfg, maxSentences, picker);
     const lines = [E20_TEXT + "。"];
     if (allDefs) lines.push(renderGap(m, cfg, fired, allDefs));
     return {
@@ -268,6 +277,7 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
 
   // ---------- 逐事件成句（R2：状态句不共享，按量级分档）----------
   const lines = [];
+  const parts = [];
   const usedIds = [];
   const grades = {};
   let prevFamily = null;
@@ -291,11 +301,25 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
   for (let i = 0; i < chosen.length; i += 1) {
     const f = chosen[i];
     const { mech, state, grade } = phrasesOf(f.def, m, cfg);
-    const body = mech ? joinClauses([mech, state]) : trimPeriod(state);
+    if (mech) picker?.remember(mech);
+    if (state) picker?.remember(state);
+    // 一句只换一处：优先换状态句（它承载档位），机制句保持标准说法；
+    // 只有状态句没有可用变体时，才换机制句。这样能避免两句变体撞词。
+    let mechText = picker?.mech(f.def.id) ?? mech;
+    let stateText = picker?.state(f.def.id, grade, m, mechText) ?? state;
+    // 机制句与状态句各自独立挑；撞词时先退状态句，再退机制句（宁可平淡也不重复）
+    if (mechText && stateText && sharesPhrase(mechText, stateText)) stateText = state;
+    if (mechText && stateText && sharesPhrase(mechText, stateText)) mechText = mech;
+    if (mechText) picker?.remember(mechText);
+    if (stateText) picker?.remember(stateText);
+    const body = mechText ? joinClauses([mechText, stateText]) : trimPeriod(stateText);
     if (!body) continue;
 
     const sameAsPrev = prevFamily !== null && prevFamily === f.def.family;
-    const conn = connectorFor(i, sameAsPrev, usedSame, usedCross);
+    const conn = i === 0
+      ? ""
+      : (picker?.connector(i, (sameAsPrev ? "same|" : "cross|") + i) ??
+         connectorFor(i, sameAsPrev, usedSame, usedCross));
     if (i > 0) {
       if (sameAsPrev) usedSame += 1;
       else usedCross += 1;
@@ -304,7 +328,10 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
 
     const hint = f.state === "hint" ? "大致上，" : "";
     // 软化而不是拦截：即使词表里出现了绝对说法，这句话也照发，只是语气留余地（counter/13 §11.14）
-    lines.push(conn + hint + soften(body) + "。");
+    if (conn) picker?.remember(conn);
+    const safe = hint + soften(body);
+    parts.push({ id: f.def.id, conn, text: safe });
+    lines.push(conn + safe + "。");
 
     usedIds.push(f.def.id);
     grades[f.def.id] = grade;
@@ -315,8 +342,11 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
 
   // ---------- 收束（C3）：最多一句，修饰最多一个 ----------
   const families = new Set(chosen.map((f) => f.def.family));
-  const closer = closerFor({ count: usedIds.length, families: families.size, sides, crossDay, goal: goalDir });
-  if (closer && lines.length < maxSentences) lines.push(soften(closer));
+  const closerArgs = { count: usedIds.length, families: families.size, sides, crossDay, goal: goalDir };
+  const closer = picker?.closer(closerKey(closerArgs)) ?? closerFor(closerArgs);
+  const closerText = closer ? soften(closer) : null;
+  const closerLine = closerText ? (closerText.endsWith("。") ? closerText : closerText + "。") : null;
+  if (closerLine && lines.length < maxSentences) lines.push(closerLine);
 
   // ---------- R5 容量 ----------
   const inText = new Set(usedIds);
@@ -327,6 +357,9 @@ export function buildConclusion(evaluated, m, cfg, allDefs = null) {
   const kind = n >= 4 ? "multi" : n === 3 ? "triple" : n === 2 ? "paired" : "single";
 
   return {
+    // 逐句结构：LLM 层按 id 逐句改写，再原样拼回去（句数不会变）
+    parts,
+    closer: closerLine,
     kind,
     source: "template",
     lines,

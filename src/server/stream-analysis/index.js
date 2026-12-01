@@ -192,7 +192,7 @@ export function createStreamAnalysis(opts = {}) {
       counts: stats,
       // 分区补全已移除（组员审查 P1-2）：不再调用平台接口，分类只靠页面信息 + 标题推断
       enrich: { enabled: false },
-      ai: { enabled: llm.enabled, mode: llm.mode, model: llm.model },
+      ai: { enabled: llm.enabled, mode: llm.mode, model: llm.model, has_key: llm.available },
       classes: loaded.cfg.classes,
       calibration_tier: "T0",
     });
@@ -223,7 +223,7 @@ export function createStreamAnalysis(opts = {}) {
     aiEnabled = body?.enabled === true;
     store.metaSet("ai_enabled", aiEnabled ? "1" : "0");
     // 不重建实例：开关通过 enabled() 读取，重建只会把可用性拍成旧快照。
-    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: ai?.mode === "live" } });
+    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: llm.available } });
   }
 
   function handleExport(_req, res) {

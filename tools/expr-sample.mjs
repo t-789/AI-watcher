@@ -86,6 +86,8 @@ function randomMetrics() {
 
 
 const problems = [];
+const firstLines = new Map();
+let sampled = 0;
 const firedIds = new Set();
 const gradePairs = new Set();
 const closerTexts = new Set();
@@ -95,13 +97,18 @@ const note = (kind, detail, lines) => problems.push({ kind, detail, lines });
 const kinds = {};
 const seen = new Map();
 const tupleToText = new Map();
+const textToTuple = new Map();
 const collisions = [];
 
 for (let i = 0; i < N; i += 1) {
   const m = randomMetrics();
   const e = evaluateEvents(m, CFG);
-  const c = buildConclusion(e, m, CFG, EVENTS);
+  const c = buildConclusion(e, m, CFG, EVENTS, { seed: "run-" + i });
   const lines = conclusionLines(c);
+  if (lines.length > 0) {
+    sampled += 1;
+    firstLines.set(lines[0], (firstLines.get(lines[0]) ?? 0) + 1);
+  }
   kinds[c.kind] = (kinds[c.kind] ?? 0) + 1;
   for (const f of e.fired) {
     firedIds.add(f.def.id);
@@ -146,9 +153,12 @@ for (let i = 0; i < N; i += 1) {
 
   seen.set(text, (seen.get(text) ?? 0) + 1);
   if (tuple === null) continue;
-  const prev = tupleToText.get(tuple);
-  if (prev === undefined) tupleToText.set(tuple, text);
-  else if (prev !== text) collisions.push({ tuple, a: prev, b: text });
+  // 变体池上线后，同一处境可以有不同的说法（tuple→text 是一对多，正常）。
+  // 真正要守的是反方向：同一段文字不能对应两个不同处境，否则读者无法从文字判断发生了什么。
+  const prevTuple = textToTuple.get(text);
+  if (prevTuple === undefined) textToTuple.set(text, tuple);
+  else if (prevTuple !== tuple) collisions.push({ text, a: prevTuple, b: tuple });
+  if (!tupleToText.has(tuple)) tupleToText.set(tuple, text);
 }
 
 console.log("抽样 " + N + " 组；kind 分布 " + JSON.stringify(kinds));
@@ -159,6 +169,8 @@ console.log("抽样命中事件 " + firedIds.size + "/" + judgeable.length + (ne
 
 const byKind = {};
 for (const p of problems) byKind[p.kind] = (byKind[p.kind] ?? 0) + 1;
+const topFirst = [...firstLines.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
+console.log("首句种类 " + firstLines.size + "／样本 " + sampled + "；最高频占比 " + ((topFirst[0]?.[1] ?? 0) / Math.max(1, sampled) * 100).toFixed(1) + "%；前两句合计 " + (((topFirst[0]?.[1] ?? 0) + (topFirst[1]?.[1] ?? 0)) / Math.max(1, sampled) * 100).toFixed(1) + "%");
 console.log("问题：" + JSON.stringify(byKind) + "；单射冲突：" + collisions.length);
 
 // 分支覆盖：表达层一共有多少种"可以说出来的东西"，抽样覆盖了多少

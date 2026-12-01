@@ -230,7 +230,8 @@ export function buildStreamAnalysisProfile(input) {
 
   // ---------- 事件层与两套输出 ----------
   const evaluated = evaluateEvents(ctx, cfg);
-  const conclusion = buildConclusion(evaluated, ctx, cfg, EVENTS);
+  // 带上运行标识：同一 run 内结果确定，换一次运行换一种说法（变体池见 variety.js）
+  const conclusion = buildConclusion(evaluated, ctx, cfg, EVENTS, { seed: String(run?.runId ?? "") });
   const display = buildDisplay(evaluated, ctx, cfg);
 
   const events = evaluated.fired.map((f) => {

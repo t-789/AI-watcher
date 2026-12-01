@@ -311,22 +311,36 @@
     const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
 
-    const aiOn = !!(profile.ai && profile.ai.enabled);
-    const aiBtn = h("button", "aw-btn", aiOn ? "AI 改写：开" : "AI 改写：关");
+    // 三态：没配 Key（禁用 + 指路）／可用未开／已开。
+    // 说明只放在按钮的可访问名称与提示里，不额外占版面（前端规范 §5）。
+    const ai = profile.ai ?? {};
+    const hasKey = ai.has_key === true;
+    const aiOn = !!ai.enabled;
+    const aiBtn = h(
+      "button",
+      "aw-btn",
+      !hasKey ? "AI 改写：需配置 API Key" : aiOn ? "AI 改写：开" : "AI 改写：关",
+    );
     aiBtn.type = "button";
-    aiBtn.title = "需要自己配置 DEEPSEEK_API_KEY；只改措辞，不改判定；不开也能看全部内容";
+    aiBtn.disabled = !hasKey;
+    aiBtn.title = !hasKey
+      ? "先在「用户设置」里填入 API Key；开启后只改措辞，判定与依据仍由本地计算"
+      : aiOn
+        ? "已开启：措辞由模型润色，判定与依据仍是本地结果"
+        : "开启后用模型润色措辞；不开也能看全部内容";
     aiBtn.addEventListener("click", async () => {
+      if (!hasKey) return;
       aiBtn.disabled = true;
       const res = await send({ type: "mineAi", body: { enabled: !aiOn } });
       aiBtn.disabled = false;
-      if (res && res.ok) {
-        if (res.data && res.data.ai && res.data.ai.enabled === false && res.data.has_key === false) {
-          aiBtn.title = "没有检测到 DEEPSEEK_API_KEY，已保持本地判定";
-        }
-        await refresh();
-      }
+      if (res && res.ok) await refresh();
+      else aiBtn.title = "切换失败，请稍后重试";
     });
     foot.appendChild(aiBtn);
+    if (!hasKey) {
+      // 空状态下的指引：告诉用户去哪儿、以及不开也能用（前端规范 §6 空状态）
+      foot.appendChild(h("span", null, "　在「用户设置」里填 API Key 后可用；不开也能看全部内容"));
+    }
 
     foot.appendChild(refreshButton("刷新"));
 
