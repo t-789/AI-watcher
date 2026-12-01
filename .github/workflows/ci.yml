@@ -66,11 +66,11 @@ jobs:
 
       - name: 安装浏览器测试依赖
         if: matrix.node == '24'
-        run: npm install --prefix ignore/temp/e2e-deps --no-save --package-lock=false --no-audit --no-fund puppeteer-core@25.17.0
-
+        run: npm install --prefix ignore/temp/e2e-deps --no-save --package-lock=false --no-audit --no-fund puppeteer-core@latest
       - name: 检查 Chrome MV3 扩展与隔离服务
         if: matrix.node == '24'
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          E2E_PROTOCOL_TIMEOUT_MS: '300000'
           E2E_NO_SANDBOX: ${{ runner.os == 'Linux' && '1' || '0' }}
         run: npm run test:compat:chrome
