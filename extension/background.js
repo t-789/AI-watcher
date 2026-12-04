@@ -176,6 +176,8 @@ const routes = {
   }),
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
+  verifySettingsGet: () => request("/api/verify/settings"),
+  verifySettingsSet: (msg) => request("/api/verify/settings", { method: "POST", body: JSON.stringify({ mode: msg.mode }) }),
   perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
   perspectivesSettings: (msg) => request("/api/perspectives/settings", { method: "POST", body: JSON.stringify({ auto_enabled: msg.auto_enabled }) }),
   perspectivesAuto: (msg) => request("/api/perspectives/auto", { method: "POST", body: JSON.stringify({ url: msg.url || "",

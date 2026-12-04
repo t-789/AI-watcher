@@ -4,7 +4,7 @@ import { captureSummary, diagnosticReport } from "./diagnostics.js";
 // TOPICS 是契约 §1 冻结的表（数据，不是行为模块）；store / labeler / analyze / clock 全部走 deps 注入。
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
-import { TRANSCRIPT } from "../core/constants.js";
+import { TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
 
 const MAX_WHY_CHARS = 40; // 与 ai.js 的 reasons 同口径
 
@@ -385,6 +385,39 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true });
   }
 
+  async function handleVerifySettings(req, res) {
+    const readSettings = (mode) => {
+      if (typeof deps.verifier?.getSettings === "function") return deps.verifier.getSettings(mode);
+      const validMode = VERIFY_MODES.includes(mode) ? mode : "standard";
+      const profile = VERIFY_PROFILES[validMode];
+      return {
+        mode: profile.mode,
+        profile: {
+          mode: profile.mode,
+          schedule: { ...profile.schedule },
+          popup: {
+            enabled: profile.popup.enabled,
+            auto_open_assessments: [...profile.popup.auto_open_assessments],
+            min_contradict_for_popup: profile.popup.min_contradict_for_popup,
+          },
+          ui: { ...profile.ui },
+        },
+      };
+    };
+    if (req.method === "GET") {
+      const saved = store.getConfig?.("verify_guard_mode");
+      const mode = VERIFY_MODES.includes(saved) ? saved : "standard";
+      return sendJSON(res, 200, { ok: true, ...readSettings(mode) });
+    }
+    const body = await readJSON(req);
+    const mode = typeof body.mode === "string" ? body.mode.trim() : "";
+    if (!VERIFY_MODES.includes(mode)) {
+      throw new HttpError(400, "BAD_REQUEST", "mode 必须是 light、standard 或 guardian");
+    }
+    store.setConfig?.("verify_guard_mode", mode);
+    return sendJSON(res, 200, { ok: true, ...readSettings(mode) });
+  }
+
   // 核验接口定位内容：content_id 优先；扩展只知道页面地址时传 url，按入库同一套规范化求 content_id（契约 §12.4）。
   function verifyTarget(rawId, rawUrl) {
     const id = typeof rawId === "string" ? rawId.trim() : "";
@@ -614,6 +647,8 @@ export function createApp(deps = {}) {
   add("POST", "/api/pause", handlePause);
   add("GET", "/api/verify", handleVerify);
   add("POST", "/api/verify", handleVerifyStart);
+  add("GET", "/api/verify/settings", handleVerifySettings);
+  add("POST", "/api/verify/settings", handleVerifySettings);
   add("POST", "/api/verify/feedback", handleVerifyFeedback);
   add("POST", "/api/verify/source-link", handleSourceLink);
   add("GET", "/api/perspectives", handlePerspectives);

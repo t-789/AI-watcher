@@ -160,6 +160,110 @@ export const VERIFY_PLAN = {
   },
 };
 
+export const VERIFY_MODES = Object.freeze(["light", "standard", "guardian"]);
+
+export const VERIFY_PROFILES = Object.freeze({
+  light: Object.freeze({
+    mode: "light",
+    gate: Object.freeze({
+      eligibleTopics: Object.freeze(["news", "science"]),
+      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
+      strictTypeTopics: Object.freeze([]),
+    }),
+    schedule: Object.freeze({
+      fraction: 0.25,
+      min_seconds: 60,
+      max_seconds: 180,
+      cooldown_ms: 90000,
+      min_new_chars: 180,
+      auto_daily_limit: 6,
+    }),
+    budget: Object.freeze({
+      maxClaims: 2,
+      preferredStrategy: "legacy",
+      allowBodyFetch: false,
+      maxExternalRequestsPerRound: 4,
+    }),
+    popup: Object.freeze({
+      enabled: false,
+      auto_open_assessments: Object.freeze([]),
+      min_contradict_for_popup: null,
+    }),
+    ui: Object.freeze({
+      card_style: "compact",
+      default_expand_alerts: false,
+      plain_copy: false,
+      linked_text_size: "standard",
+    }),
+  }),
+  standard: Object.freeze({
+    mode: "standard",
+    gate: Object.freeze({
+      eligibleTopics: Object.freeze(["news", "science", "tech", "study"]),
+      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
+      strictTypeTopics: Object.freeze([]),
+    }),
+    schedule: Object.freeze({
+      fraction: 0.2,
+      min_seconds: 30,
+      max_seconds: 180,
+      cooldown_ms: 60000,
+      min_new_chars: 120,
+      auto_daily_limit: 6,
+    }),
+    budget: Object.freeze({
+      maxClaims: 3,
+      preferredStrategy: null,
+      allowBodyFetch: null,
+      maxExternalRequestsPerRound: 6,
+    }),
+    popup: Object.freeze({
+      enabled: true,
+      auto_open_assessments: Object.freeze(["strong_contradict", "conflicting"]),
+      min_contradict_for_popup: 2,
+    }),
+    ui: Object.freeze({
+      card_style: "standard",
+      default_expand_alerts: false,
+      plain_copy: false,
+      linked_text_size: "standard",
+    }),
+  }),
+  guardian: Object.freeze({
+    mode: "guardian",
+    gate: Object.freeze({
+      eligibleTopics: Object.freeze(["news", "science", "tech", "study", "life"]),
+      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
+      strictTypeTopics: Object.freeze(["life"]),
+    }),
+    schedule: Object.freeze({
+      fraction: 0.12,
+      min_seconds: 20,
+      max_seconds: 90,
+      cooldown_ms: 45000,
+      min_new_chars: 80,
+      auto_daily_limit: 6,
+    }),
+    budget: Object.freeze({
+      maxClaims: 4,
+      preferredStrategy: "agent",
+      allowBodyFetch: true,
+      maxExternalRequestsPerRound: 8,
+    }),
+    popup: Object.freeze({
+      enabled: true,
+      auto_open_assessments: Object.freeze(["strong_contradict", "weak_contradict", "conflicting"]),
+      min_contradict_for_popup: 1,
+    }),
+    ui: Object.freeze({
+      card_style: "guardian",
+      default_expand_alerts: true,
+      plain_copy: true,
+      linked_text_size: "large",
+    }),
+  }),
+});
+
 // 观看时长的客观描述（ARCHITECTURE §5.4）。都是演示值，未经真实数据校准（OPEN-QUESTIONS A3）。
 export const DWELL = Object.freeze({
   shortSeconds: 10, // 播放不足这么多秒的视频单独计数

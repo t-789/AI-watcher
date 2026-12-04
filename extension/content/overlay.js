@@ -280,6 +280,13 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   const textSizes = { standard: "标准", large: "大", largest: "特大" };
   const textSizeKey = "aiwatcher_text_size";
+  const textSizeManualKey = "aiwatcher_text_size_manual";
+  const verifyModeKey = "aiwatcher_verify_mode";
+  const verifyModes = {
+    light: { label: "轻度", desc: "仅在悬浮球显示数量，不自动弹出，减少打扰。" },
+    standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。" },
+    guardian: { label: "强护航", desc: "更早开始核验、大字号与白话提示，发现可疑说法及时展开。" },
+  };
 
   function renderVerifyReminderSettings() {
     const key = "aiwatcher_verify_muted_kinds";
@@ -338,11 +345,30 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     choices.appendChild(h("legend", null, "文字大小"));
     const status = h("p", "aw-status");
     status.setAttribute("role", "status");
+
+    const modeChoices = h("fieldset", "aw-size-options");
+    modeChoices.dataset.role = "verify-mode-options";
+    modeChoices.appendChild(h("legend", null, "核验护航模式"));
+    const modeDesc = h("p", "aw-explanation");
+    modeDesc.dataset.role = "verify-mode-desc";
+    const modeStatus = h("p", "aw-status");
+    modeStatus.setAttribute("role", "status");
+
+    let textSizeManual = false;
+    let currentVerifyMode = "standard";
+    const linkedSizeFor = (mode) => (mode === "guardian" ? "large" : "standard");
+
     function apply(size) {
       const valid = Object.hasOwn(textSizes, size) ? size : "standard";
       wrap.dataset.textSize = valid;
       serviceEditor?.frame.contentWindow?.postMessage({ type: "aw-service-size", size: valid }, serviceEditor.origin);
       for (const input of choices.querySelectorAll("input")) input.checked = input.value === valid;
+    }
+    function applyVerifyMode(mode) {
+      const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
+      currentVerifyMode = valid;
+      for (const input of modeChoices.querySelectorAll("input")) input.checked = input.value === valid;
+      modeDesc.textContent = verifyModes[valid].desc;
     }
     for (const [size, name] of Object.entries(textSizes)) {
       const label = h("label");
@@ -351,26 +377,97 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       label.append(input, document.createTextNode(name));
       choices.appendChild(label);
     }
+    for (const [mode, meta] of Object.entries(verifyModes)) {
+      const label = h("label");
+      const input = h("input");
+      Object.assign(input, { type: "radio", name: "aw-verify-mode", value: mode });
+      label.append(input, document.createTextNode(meta.label));
+      modeChoices.appendChild(label);
+    }
     let changed = false;
+    let modeChanged = false;
     choices.addEventListener("change", async (event) => {
       const size = event.target.value;
       changed = true;
+      textSizeManual = true;
       apply(size);
       status.textContent = "";
       try {
-        await chrome.storage.local.set({ [textSizeKey]: size });
+        await chrome.storage.local.set({ [textSizeKey]: size, [textSizeManualKey]: true });
       } catch {
         if (wrap.dataset.textSize === size) status.textContent = "文字大小已调整，暂时无法保存。";
       }
     });
+    async function setVerifyMode(mode) {
+      const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
+      modeChanged = true;
+      applyVerifyMode(valid);
+      const storagePatch = { [verifyModeKey]: valid };
+      if (textSizeManual !== true) {
+        const linked = linkedSizeFor(valid);
+        apply(linked);
+        storagePatch[textSizeKey] = linked;
+      }
+      modeStatus.textContent = "";
+      let localOk = true;
+      try {
+        await chrome.storage.local.set(storagePatch);
+      } catch {
+        localOk = false;
+      }
+      const res = await send({ type: "verifySettingsSet", mode: valid });
+      if (res?.ok) {
+        modeStatus.textContent = localOk ? "护航模式已保存" : "护航模式已更新，本地存储写入失败";
+      } else {
+        modeStatus.textContent = localOk ? "护航模式已保存，本地服务暂未同步" : "护航模式切换失败，请重试";
+      }
+      return res;
+    }
+    applyVerifyModeSetting = setVerifyMode;
+    modeChoices.addEventListener("change", (event) => {
+      void setVerifyMode(event.target.value);
+    });
     apply("standard");
-    chrome.storage?.local?.get(textSizeKey).then((saved) => {
-      if (!changed) apply(saved[textSizeKey]);
+    applyVerifyMode("standard");
+    Promise.all([
+      chrome.storage?.local?.get(textSizeKey).catch(() => ({})),
+      chrome.storage?.local?.get(textSizeManualKey).catch(() => ({})),
+      chrome.storage?.local?.get(verifyModeKey).catch(() => ({})),
+    ]).then(async ([sizeSaved, manualSaved, modeSaved]) => {
+      if (manualSaved?.[textSizeManualKey] === true) textSizeManual = true;
+      const hasSavedMode = Object.hasOwn(verifyModes, modeSaved?.[verifyModeKey]);
+      const hasSavedSize = Object.hasOwn(textSizes, sizeSaved?.[textSizeKey]);
+      if (!modeChanged && hasSavedMode) applyVerifyMode(modeSaved[verifyModeKey]);
+      if (!changed) {
+        if (hasSavedSize) apply(sizeSaved[textSizeKey]);
+        else if (textSizeManual !== true && hasSavedMode) apply(linkedSizeFor(modeSaved[verifyModeKey]));
+      }
+      const remote = await send({ type: "verifySettingsGet" });
+      if (!remote?.ok || !Object.hasOwn(verifyModes, remote.data?.mode)) return;
+      if (modeChanged || hasSavedMode) {
+        if (remote.data.mode !== currentVerifyMode) void send({ type: "verifySettingsSet", mode: currentVerifyMode });
+        return;
+      }
+      applyVerifyMode(remote.data.mode);
+      const patch = { [verifyModeKey]: remote.data.mode };
+      if (textSizeManual !== true && !changed && !hasSavedSize) {
+        const linked = linkedSizeFor(remote.data.mode);
+        apply(linked);
+        patch[textSizeKey] = linked;
+      }
+      try { await chrome.storage?.local?.set(patch); } catch { /* 忽略同步缓存失败 */ }
     }).catch(() => {});
     chrome.storage?.onChanged?.addListener((changes, area) => {
-      if (area === "local" && changes[textSizeKey]) apply(changes[textSizeKey].newValue);
+      if (area !== "local") return;
+      if (changes[textSizeManualKey]) textSizeManual = changes[textSizeManualKey].newValue === true;
+      if (changes[textSizeKey]) apply(changes[textSizeKey].newValue);
+      if (changes[verifyModeKey]) {
+        const nextMode = changes[verifyModeKey].newValue;
+        applyVerifyMode(nextMode);
+        if (textSizeManual !== true && !changes[textSizeKey]) apply(linkedSizeFor(nextMode));
+      }
     });
-    sec.append(choices, status);
+    sec.append(choices, status, modeChoices, modeDesc, modeStatus);
     nodes.displaySlot.appendChild(sec);
   }
 
@@ -379,6 +476,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   let profileScroll = 0;
   let evidencePageScroll = 0;
   let renderVerify = null;
+  let applyVerifyModeSetting = null;
+  const verifyCloseListeners = new Set();
   let serviceEditor = null;
   let serviceEditorPending = false;
   const analysisApi = globalThis.__aiWatcherStreamAnalysis;
@@ -448,6 +547,12 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     mountVerify(render) { renderVerify = render; },
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
+    onCloseVerify(listener) {
+      if (typeof listener === "function") verifyCloseListeners.add(listener);
+    },
+    setVerifyMode(mode) {
+      return applyVerifyModeSetting ? applyVerifyModeSetting(mode) : Promise.resolve({ ok: false });
+    },
     setVerifyCount(count) {
       const badge = count ? "1" : "0";
       if (nodes.ball.dataset.verify !== badge) {
@@ -1576,6 +1681,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       if (changed) render();
       if (changed) void refreshStatus().then(() => refreshProfile());
     } else {
+      if (changed && selectedTab === "verify") {
+        for (const listener of verifyCloseListeners) {
+          try { listener(); } catch { /* 回调异常不影响收起 */ }
+        }
+      }
       closeServiceEditor();
       try { analysisApi?.stop?.(); } catch { /* 抽屉仍可关闭 */ }
       nodes.ball.focus({ preventScroll: true });

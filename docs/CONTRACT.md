@@ -172,8 +172,10 @@ recent: {
 
 | 方法和路径 | 输入与响应 |
 | --- | --- |
-| GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup` 及诊断 |
+| GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
 | POST `/api/verify` | 可传 `force` 重核。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
+| GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
+| POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
 | POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404 |
 | POST `/api/verify/source-link` | 检查来源链接的可访问状态。访问状态与事实结论分开 |
 
@@ -189,7 +191,8 @@ recent: {
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
 | `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion` |
-| `auto_open_eligible` | 证据层的资格。顶层 `popup` 还排除旧版、越门控和历史判错。扩展执行分类静音、去重和每日限额 |
+| `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
+| `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` |
 | `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
 | `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, fetched_at}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为返回条数，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 

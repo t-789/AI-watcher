@@ -22,7 +22,7 @@ const CHROME = findChrome();
 const OVERLAY = readFileSync(ROOT + "/extension/content/overlay.js", "utf8");
 // PANEL_PATH 可指定兼容统一抽屉的核验脚本做对照。
 const PANEL = readFileSync(process.env.PANEL_PATH || ROOT + "/extension/content/verify-panel.js", "utf8");
-const { VERIFY } = await import(ROOT + "/src/core/constants.js");
+const { VERIFY, VERIFY_PROFILES } = await import(ROOT + "/src/core/constants.js");
 const { ASSESSMENT_LABELS, ASSESSMENT_VERSION } = await import(ROOT + "/src/core/verify.js");
 
 const CLAIM = { text: "原生刷新率提高到了180Hz", kind: "number", t: 97.4, query: "小米电视 180Hz" };
@@ -46,19 +46,25 @@ contradicted.assessment_related = contradicted.related;
 const consistent = { ...contradicted, assessment_sources: contradicted.assessment_sources.map((source) => ({ ...source, stance: "support" })), ...assessment("strong_support", "2 份独立报道支持这句。"), verdict: "consistent", sources: contradicted.sources.map((s) => ({ ...s, stance: "support" })), text: contradicted.text.replace("检索到的来源与这句说法不一致。", "检索到的来源与这句说法一致。") };
 
 // 页面里的桩：scenario 决定服务端怎么回答；所有消息记在 window.__msgs
+let sharedStore = {};
+let sharedMode = "standard";
 function page(scenario) {
+  const initialStore = scenario.sharedStorage ? { ...sharedStore, ...(scenario.storage || {}) } : (scenario.storage || {});
+  const initialMode = scenario.sharedStorage ? sharedMode : (scenario.mode || "standard");
   return `<!doctype html><html><head><meta charset="utf-8"><title>BVtest</title></head><body><video></video>
 <script>
 window.__msgs = [];
-window.__store = ${JSON.stringify(scenario.storage || {})};
+window.__store = ${JSON.stringify(initialStore)};
+window.__guardMode = ${JSON.stringify(initialMode)};
 const S = ${JSON.stringify(scenario)};
+const PROFILES = ${JSON.stringify(VERIFY_PROFILES)};
 let profile = S.profile;
 window.__goalError = false;
 let peeks = 0;
 window.__results = S.verifications;
 window.__peeks = 0;
 window.__verifyOffline = false;
-window.__watch = 0;
+window.__watch = S.initialWatch || 0;
 window.__chars = 160;
 window.__flushed = 0;
 // 策略、进度步骤、待解析记录和「保持运行」都做成运行时可改：同一个页面里要能观察到进度文案逐级变化
@@ -70,16 +76,45 @@ window.__setStrategy = (v) => { strategy = v; };
 window.__setRound = (v) => { round = v; };
 window.__setDeferred = (v) => { deferred = v; };
 window.__setHold = (v) => { hold = v; };
+const storageListeners = [];
+window.__emitStorageChange = (changes) => {
+  for (const [k, ch] of Object.entries(changes || {})) {
+    if (ch && "newValue" in ch) {
+      if (ch.newValue === undefined) delete window.__store[k];
+      else window.__store[k] = structuredClone(ch.newValue);
+      if (k === "aiwatcher_verify_mode" && typeof ch.newValue === "string") {
+        window.__guardMode = ch.newValue;
+      }
+    }
+  }
+  for (const fn of storageListeners) {
+    try { fn(changes, "local"); } catch {}
+  }
+};
 globalThis.__aiWatcher = { getState: () => ({ paused: false }), watchSeconds: () => window.__watch,
   progress: () => ({ watched_s: window.__watch, duration_s: S.duration || null, chars: window.__chars, visibility: "visible" }),
   flushForVerify: async () => { window.__flushed++; return S.flush !== false; },
   reportIssue: async () => { window.__msgs.push({ type: "issue" }); return { ok: true, data: { queued: false } }; }
 };
 window.chrome = {
-  storage: { local: {
-    get: async (k) => (k in window.__store ? { [k]: window.__store[k] } : {}),
-    set: async (o) => { Object.assign(window.__store, o); },
-  } },
+  storage: {
+    local: {
+      get: async (k) => (k in window.__store ? { [k]: structuredClone(window.__store[k]) } : {}),
+      set: async (o) => {
+        const changes = {};
+        for (const [k, v] of Object.entries(o)) {
+          changes[k] = { oldValue: window.__store[k], newValue: structuredClone(v) };
+          window.__store[k] = structuredClone(v);
+        }
+        if (S.sharedStorage) {
+          await fetch("/__shared_store", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).catch(() => {});
+        }
+      },
+    },
+    onChanged: {
+      addListener: (fn) => { if (typeof fn === "function") storageListeners.push(fn); },
+    },
+  },
   runtime: { sendMessage: async (msg) => {
     window.__msgs.push(msg);
     if (msg.type === "status" && profile) {
@@ -92,15 +127,35 @@ window.chrome = {
       profile = { ...profile, goal: { present: true, text: goal_text, intent_mode } };
       return { ok: true, data: { goal_text, intent_mode, analysis_pending: false } };
     }
+    if (msg.type === "verifySettingsGet") {
+      if (S.sharedStorage) {
+        const res = await fetch("/__shared_mode").then((r) => r.json());
+        window.__guardMode = res.mode;
+      }
+      const p = PROFILES[window.__guardMode] || PROFILES.standard;
+      return { ok: true, status: 200, data: { mode: p.mode, profile: { mode: p.mode, schedule: p.schedule, popup: p.popup, ui: p.ui } } };
+    }
+    if (msg.type === "verifySettingsSet") {
+      window.__guardMode = msg.mode;
+      if (S.sharedStorage) {
+        await fetch("/__shared_mode", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: msg.mode }) });
+      }
+      const p = PROFILES[window.__guardMode] || PROFILES.standard;
+      return { ok: true, status: 200, data: { mode: p.mode, profile: { mode: p.mode, schedule: p.schedule, popup: p.popup, ui: p.ui } } };
+    }
     if (msg.type === "verify") {
       peeks += 1; window.__peeks = peeks;
       if (window.__verifyOffline) return { ok: false, status: 0 };
+      const activeMode = S.policy?.mode || window.__guardMode || "standard";
+      const prof = PROFILES[activeMode] || PROFILES.standard;
+      const policy = S.policy || { mode: prof.mode, auto_open_assessments: prof.popup.auto_open_assessments, min_contradict_for_popup: prof.popup.min_contradict_for_popup, ui: prof.ui };
+      const schedule = S.schedule || prof.schedule;
       const started = S.initial_done || window.__msgs.some((m) => m.type === "verifyStart");
       // 越过门控：本次 run 之前发过带 override_gate 的启动，或已存结论本身带 gate_override
       const over = window.__msgs.some((m) => m.type === "verifyStart" && m.override_gate === true)
         || (window.__results || []).some((r) => r.gate_override === true);
       const live = over && Array.isArray(S.override_results) ? S.override_results : window.__results;
-      const base = { ok: true, content_id: "c1", enabled: S.enabled !== false, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen, ...(S.transcript || {}) }, peek: true, strategy, deferred };
+      const base = { ok: true, content_id: "c1", enabled: S.enabled !== false, gate: { status: S.gate }, transcript: { subtitle_seen: S.subtitle_seen, ...(S.transcript || {}) }, peek: true, strategy, deferred, policy, schedule };
       if (!started) return { ok: true, status: 200, data: { ...base, status: "idle", verifications: [], popup: null, last_round: null } };
       const done = !hold && (S.initial_done === true || (over && S.override_immediate === true) || window.__msgs.filter((m) => m.type === "verify").length >= 3);
       if (!done) return { ok: true, status: 200, data: { ...base, status: "running", verifications: S.live_results || over ? live : [], popup: null, last_round: round } };
@@ -117,8 +172,24 @@ window.chrome = {
 }
 
 let current = null;
-const server = http.createServer((req, res) => {
-  if (!current || (!req.url.startsWith("/video/BVtest") && req.url !== "/")) {
+const server = http.createServer(async (req, res) => {
+  if (req.url === "/__shared_mode" && req.method === "GET") {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ mode: sharedMode }));
+  }
+  if (req.url === "/__shared_mode" && req.method === "POST") {
+    let raw = ""; for await (const c of req) raw += c;
+    sharedMode = JSON.parse(raw).mode || "standard";
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ mode: sharedMode }));
+  }
+  if (req.url === "/__shared_store" && req.method === "POST") {
+    let raw = ""; for await (const c of req) raw += c;
+    Object.assign(sharedStore, JSON.parse(raw));
+    res.writeHead(200);
+    return res.end("ok");
+  }
+  if (!current || (!req.url.startsWith("/video/BV") && req.url !== "/")) {
     res.writeHead(404);
     return res.end();
   }
@@ -143,10 +214,10 @@ function check(name, ok, detail) {
   console.log((ok ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : ""));
 }
 
-async function open(scenario) {
+async function open(scenario, path) {
   current = scenario;
   const p = await browser.newPage();
-  await p.goto("http://127.0.0.1:" + PORT + (scenario.home ? "/" : "/video/BVtest/"), { waitUntil: "domcontentloaded" });
+  await p.goto("http://127.0.0.1:" + PORT + (path || (scenario.home ? "/" : "/video/BVtest/")), { waitUntil: "domcontentloaded" });
   return p;
 }
 const openVerify = (p) => p.evaluate(() => {
@@ -410,7 +481,7 @@ try {
     check("浮层文本不含定性词", !banned, banned || "");
     check("legacy 结论不出现 agent 专属行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证找到"));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
-    check("自动展开计入当天次数", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
+    check("自动展开记录已提示视频", book && Array.isArray(book.shown) && book.shown.length === 1, JSON.stringify(book));
     await p.screenshot({ path: RUN + "/fact-collapsed.png" });
     const toggle = await p.$("#ai-watcher-host >>> .vp-claim [data-key=sources] > summary");
     await toggle.focus();
@@ -420,19 +491,6 @@ try {
     await p.screenshot({ path: RUN + "/fact-expanded.png" });
     await p.keyboard.press("Space");
     check("键盘空格收起来源", !(await isOpen()));
-    await p.close();
-  }
-  // 3. 当天已弹 3 次：不自动展开，但仍标红可点开
-  {
-    const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: 0, storage: { aiwatcher_verify_popups: { day: "", count: 0, shown: [] } } });
-    await p.evaluate(() => {
-      const d = new Date();
-      window.__store.aiwatcher_verify_popups = { day: d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), count: 3, shown: ["/video/other"] };
-      window.__watch = 31;
-    });
-    await sleep(17000);
-    const st = await shadowText(p);
-    check("当天已弹 3 次：保持抽屉关闭，保留角标", !st.drawerOpen && st.badge === "1");
     await p.close();
   }
   // 4. 「一致」不自动展开；没开字幕时点开能看到字幕提示
@@ -735,7 +793,7 @@ try {
         && progress.textContent.includes("本轮上限：外部检索 6 次");
     }));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
-    check("deferred 不占自动展开名额", book && book.count === 1 && book.shown.length === 1, JSON.stringify(book));
+    check("deferred 不占自动展开名额", book && Array.isArray(book.shown) && book.shown.length === 1, JSON.stringify(book));
     const bannedAgent = VERIFY.bannedWords.find((w) => st.text.replaceAll(ASSESSMENT_LABELS.strong_contradict, "").includes(w));
     check("agent 文案同样不含定性词", !bannedAgent, bannedAgent || "");
     await p.close();
@@ -880,6 +938,135 @@ try {
     await p.setViewport({ width: 320, height: 700 });
     const narrowBall = await ball.boundingBox();
     check("缩窄窗口后悬浮球仍在可见范围", narrowBall.x >= 0 && narrowBall.x + narrowBall.width <= 320);
+    await p.close();
+  }
+
+  // 自适应护航与适老化呈现验收（设计文档 §7 第 3 项）
+  {
+    sharedStore = {};
+    sharedMode = "standard";
+    const singleTier1Alert = {
+      ...assessment("strong_contradict", "1 份一手记录给出了与这句不相符的说法。", false),
+      verdict: "undetermined", reason: "conflict_unclear",
+      claim: { text: "示例市 2025 年出生人口为 12 万。", kind: "number", t: 84, query: "示例市 2025 年 出生人口" },
+      diffs: ["number"],
+      assessment_counts: { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 1, tier2: 0 } },
+      assessment_sources: [
+        {
+          title: "2025年统计公报原文", url: "https://stats.gov.cn/sj/tjgb/1", site: "stats.gov.cn", tier: 4,
+          stance: "contradict", diff: "number", quote: "2025 年该市出生人口为 8.4 万。", published_at: "2026-01-18",
+          fact_vote: true, fact_source: { tier: 1, publisher: "国家统计局", group: "NBS" },
+        },
+        {
+          title: "普通论坛讨论", url: "https://example.com/forum", site: "example.com", tier: 4,
+          stance: "irrelevant", snippet: "网友猜测内容", fact_vote: false,
+          fact_source: { tier: 3, publisher: "论坛", group: "forum" },
+        },
+      ],
+      assessment_related: [{ title: "延伸阅读", url: "https://example.com/ref", site: "example.com", tier: 4 }],
+      checked_at: Date.parse("2026-12-04T08:00:00Z"),
+    };
+    const guardianScenario = {
+      sharedStorage: true, gate: "eligible", subtitle_seen: true,
+      verifications: [singleTier1Alert, consistent], popup: 0, initial_done: true,
+    };
+    const p = await open(guardianScenario, "/video/BVguard0/");
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.waitForFunction(() => !!document.getElementById("ai-watcher-host")?.shadowRoot);
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-host").shadowRoot;
+      root.querySelector('[data-role="ball"]').click();
+      root.querySelector('[data-role="tabs"] [data-tab="settings"]').click();
+      root.querySelector('[data-role="verify-mode-options"] input[value="guardian"]').click();
+    });
+    await p.waitForFunction(() => window.__store.aiwatcher_verify_mode === "guardian"
+      && document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-wrap").dataset.textSize === "large");
+    check("强护航：切换后自动联动 large 字号并同步服务端", sharedMode === "guardian");
+
+    // 刷新页面验证持久化，并在 396px 抽屉下验收卡片层级与无溢出
+    await p.goto("http://127.0.0.1:" + PORT + "/video/BVguard1/", { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => {
+      const root = document.getElementById("ai-watcher-host")?.shadowRoot;
+      return root && !root.querySelector('[data-role="drawer"]').hidden
+        && !root.querySelector('[data-role="verifyPane"]').hidden
+        && root.querySelectorAll(".vp-claim").length === 2;
+    }, { timeout: 15000 });
+    const gLarge = await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-host").shadowRoot;
+      const claims = [...root.querySelectorAll(".vp-claim")];
+      const body = root.querySelector(".vp-body");
+      return {
+        mode: root.querySelector(".vp-card").dataset.mode,
+        textSize: root.querySelector(".aw-wrap").dataset.textSize,
+        width: Math.round(root.querySelector('[data-role="drawer"]').getBoundingClientRect().width),
+        banner: claims[0].querySelector(".vp-guardian-banner")?.textContent || "",
+        moreOpen: claims[0].querySelector('[data-key="more"]').open,
+        supportHidden: claims[1].hidden,
+        overflow: body.scrollWidth > body.clientWidth,
+        coreSources: claims[0].querySelectorAll(".vp-guardian-src").length,
+      };
+    });
+    check("强护航刷新保持模式与大字号，有出入卡片默认展开且更多详情默认折叠", gLarge.mode === "guardian"
+      && gLarge.textSize === "large" && gLarge.width === 396
+      && gLarge.banner.includes("注意：权威资料与视频说法不符") && gLarge.moreOpen === false
+      && gLarge.supportHidden === true && gLarge.coreSources === 1 && !gLarge.overflow, JSON.stringify(gLarge));
+
+    await p.evaluate(() => {
+      document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-tab")[0].click();
+    });
+    check("强护航下非警报卡片默认折叠", await p.evaluate(() => {
+      const claims = document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim");
+      return claims[1].querySelector("details.vp-guardian-fold").open === false;
+    }));
+
+    // 手动改字号为 largest 后验证 396px 无溢出，且切换模式不覆盖手动字号
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-host").shadowRoot;
+      root.querySelector('[data-role="tabs"] [data-tab="settings"]').click();
+      root.querySelector('.aw-size-options input[value="largest"]').click();
+    });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-wrap").dataset.textSize === "largest");
+    await p.evaluate(() => {
+      document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="tabs"] [data-tab="verify"]').click();
+    });
+    check("强护航在 396px + largest 字号下无横向溢出", await p.evaluate(() => {
+      const body = document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-body");
+      return body.scrollWidth <= body.clientWidth;
+    }));
+
+    // 模拟跨标签页 storage.onChanged 切换模式：手动字号不被覆盖
+    await p.evaluate(() => {
+      window.__emitStorageChange({ aiwatcher_verify_mode: { oldValue: "guardian", newValue: "light" } });
+    });
+    await waitFor(p, () => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-card").dataset.mode === "light", 8000);
+    check("跨标签页同步切换模式后保留用户手动字号", await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-host").shadowRoot;
+      return root.querySelector(".vp-card").dataset.mode === "light"
+        && root.querySelector(".aw-wrap").dataset.textSize === "largest";
+    }));
+
+    // 切回 guardian，连续访问多个不同视频验证不受每日 3 次封顶截断，且同视频不重复展开
+    await p.evaluate(() => {
+      const root = document.getElementById("ai-watcher-host").shadowRoot;
+      root.querySelector('[data-role="tabs"] [data-tab="settings"]').click();
+      root.querySelector('[data-role="verify-mode-options"] input[value="guardian"]').click();
+    });
+    await p.waitForFunction(() => window.__store.aiwatcher_verify_mode === "guardian");
+    let openedAll = true;
+    for (const vid of ["BVguard2", "BVguard3", "BVguard4"]) {
+      const pv = await open(guardianScenario, "/video/" + vid + "/");
+      const ok = await waitFor(pv, () => {
+        const root = document.getElementById("ai-watcher-host")?.shadowRoot;
+        return root && !root.querySelector('[data-role="drawer"]').hidden && !root.querySelector('[data-role="verifyPane"]').hidden;
+      }, 15000);
+      if (!ok) openedAll = false;
+      await pv.close();
+    }
+    const repeatPage = await open(guardianScenario, "/video/BVguard1/");
+    await repeatPage.waitForFunction(() => window.__peeks >= 2, { timeout: 15000 });
+    const repeatClosed = !(await shadowText(repeatPage)).drawerOpen;
+    await repeatPage.close();
+    check("连续 4 个视频均不受自然日封顶截断，且同视频不重复自动展开", openedAll && repeatClosed && (sharedStore.aiwatcher_verify_popups?.shown?.length ?? 0) >= 4);
     await p.close();
   }
 } finally {

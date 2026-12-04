@@ -82,20 +82,6 @@ export const cases = [
   regression("VFY-03-02", "BND-05 手动越门控结果不能自动展开", "tests/server/gate-override.test.js",
     "手动越过门控：跑出结论、结论与轮次都打 gate_override、永不进自动弹窗",
     "POST /api/verify：只有手动触发才接受 override_gate；自动轮次一律忽略"),
-  caseOf("VFY-03-03", "BND-05 同日第三次可展开，第四次受限，次日恢复但保留同视频去重", async () => {
-    const s = session();
-    await visit(s, "BVpopup01");
-    await visit(s, "BVpopup02");
-    await visit(s, "BVpopup03", { assessment: "conflicting", assessment_label: "来源矛盾" });
-    await visit(s, "BVpopup04");
-    assert.deepEqual(s.opened(), ["BVpopup01", "BVpopup02", "BVpopup03"]);
-    assert.equal(s.storage.get(storageKey).count, 3);
-    s.advance(24 * 60 * MIN);
-    await visit(s, "BVpopup01");
-    await visit(s, "BVpopup05");
-    assert.deepEqual(s.opened(), ["BVpopup01", "BVpopup02", "BVpopup03", "BVpopup05"]);
-    assert.equal(s.storage.get(storageKey).count, 1);
-  }),
   caseOf("VFY-03-04", "BND-05 同一扩展存储的两标签并发读取同视频只展开一次", async () => {
     const s = session();
     const a = s.open("BVpopup01");
@@ -120,19 +106,6 @@ export const cases = [
 
 cases.push(regression("VFY-03-06", "BND-05 两份独立反驳允许提醒，单份反驳保持安静", "tests/server/verify-flow.test.js",
   "严：来源里只有 1 个反驳 → undetermined，不弹窗；2 个独立有效反驳（含档位 2）→ contradicted 并弹窗"));
-
-cases.push(caseOf("VFY-03-07", "BND-05 当天已有两次提醒时，两个不同标签仅剩一个名额", async () => {
-  const s = session();
-  await visit(s, "BVpopup01");
-  await visit(s, "BVpopup02");
-  const a = s.open("BVpopup03");
-  const b = s.open("BVpopup04", { assessment: "conflicting", assessment_label: "来源矛盾" });
-  await s.tick(a, b);
-  s.advance(MIN);
-  await s.tick(a, b);
-  assert.equal(s.opened().length, 3, "当天实际展开 " + JSON.stringify(s.opened()));
-  assert.equal(s.storage.get(storageKey).count, 3);
-}));
 
 for (const [id, duration, threshold] of [["VFY-03-08", 100, 30], ["VFY-03-09", 300, 60], ["VFY-03-10", 1000, 180]]) {
   cases.push(caseOf(id, "BND-05 自动首轮在 " + duration + " 秒视频的 " + threshold + " 已播放秒门槛前后", async () => {

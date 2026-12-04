@@ -9,7 +9,10 @@ import { createFrozenPageReader, loadFrozenBodies } from "./lib/locked-input-v2.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VERIFY } from "../src/core/constants.js";
+import { VERIFY, VERIFY_MODES, VERIFY_PROFILES } from "../src/core/constants.js";
+import { ASSESSMENT_LABELS, ASSESSMENT_VERSION, pickPopup } from "../src/core/verify.js";
+import { selectFactSources } from "../src/core/fact-sources.js";
+import { factSourceCatalog } from "../src/server/fact-source-catalog.js";
 import { createAI } from "../src/server/ai.js";
 import { createStore } from "../src/server/store.js";
 import { createVerifier } from "../src/server/verifier.js";
@@ -19,6 +22,7 @@ const stringOptions = ["dir", "phase", "stage", "limit", "concurrency", "case", 
 const { values } = parseArgs({ options: {
   ...Object.fromEntries(stringOptions.map(name => [name, { type: "string" }])),
   "offline-check": { type: "boolean" }, "list-tasks": { type: "boolean" }, "fetch-body": { type: "boolean" },
+  "compare-modes": { type: "boolean" },
 } });
 const value = (name, fallback) => values[name.slice(2)] ?? fallback;
 const requestedTasks = values.tasks === undefined ? null : new Set(values.tasks.split(",").map(id => id.trim()));
@@ -98,6 +102,127 @@ if (values["list-tasks"]) {
     console.log([task.task_id, label, task.claim_text].join("\t"));
   }
   console.log("共 " + selectedTasks.length + " 道任务（未调用模型）");
+  process.exit(0);
+}
+
+if (values["compare-modes"]) {
+  const goldMap = new Map(gold.map((row) => [row.case_id, row]));
+  if (!selected.length) throw new Error("筛选结果为空，请核对划分与题号");
+  const modeRows = [];
+  for (const mode of VERIFY_MODES) {
+    const profile = VERIFY_PROFILES[mode];
+    const sched = profile.schedule;
+    const maxClaims = profile.budget.maxClaims;
+    const maxReq = profile.budget.maxExternalRequestsPerRound;
+    const perClaimReq = profile.budget.preferredStrategy === "agent" ? 2 : 1;
+    let triggerSum = 0;
+    let totalRiskClaims = 0;
+    let coveredRiskClaims = 0;
+    let autoOpenVideos = 0;
+    let requestSum = 0;
+
+    for (const input of selected) {
+      const lastSeg = input.segments?.at(-1);
+      const durationS = lastSeg ? (Math.round(lastSeg.t_ms) + 3000) / 1000 : 150;
+      const triggerS = Math.max(sched.min_seconds, Math.min(sched.max_seconds, durationS * sched.fraction));
+      triggerSum += triggerS;
+
+      const goldRow = goldMap.get(input.case_id);
+      const extractCandidates = (goldRow?.candidates ?? [])
+        .filter((c) => c.kind === "extract")
+        .sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity));
+      const caseTasks = selectedTasks.filter((t) => t.case_id === input.case_id);
+
+      const riskIndices = [];
+      extractCandidates.forEach((cand, idx) => {
+        const task = caseTasks.find((t) => t.claim_id === cand.claim_id);
+        const exp = task ? expectedForTask(task) : null;
+        if (cand.expected_truth === false || cand.must_abstain === true || exp === "false" || exp === "abstain") {
+          riskIndices.push(idx);
+        }
+      });
+      if (!riskIndices.length && extractCandidates.length && (goldRow?.expected_truth === false || goldRow?.must_abstain === true)) {
+        riskIndices.push(0);
+      }
+      totalRiskClaims += riskIndices.length;
+      coveredRiskClaims += riskIndices.filter((idx) => idx < maxClaims).length;
+
+      const covered = extractCandidates.slice(0, maxClaims);
+      const simulatedVerdicts = covered.map((cand, idx) => {
+        const task = caseTasks.find((t) => t.claim_id === cand.claim_id);
+        const exp = task ? expectedForTask(task) : null;
+        const isFalse = cand.expected_truth === false || exp === "false";
+        if (!isFalse) return null;
+        const snapId = task?.snapshot_id ?? snapshotFor(input.case_id, cand);
+        const snap = snapId ? snapshots.get(snapId) : null;
+        let tier1 = 0;
+        let tier2 = 0;
+        if (snap) {
+          const fakeResults = (snap.candidates ?? []).filter((c) => c.index !== null).map((c) => ({
+            title: c.title, url: c.url, snippet: c.snippet, site: c.site, published_at: c.date ?? null,
+          }));
+          const claimText = String(cand.claim_text || cand.quote || "");
+          const { judged } = selectFactSources(fakeResults, { text: claimText, kind: "claim" }, factSourceCatalog);
+          const groups = new Set();
+          for (const src of judged) {
+            const groupKey = src.fact_source?.group ?? src.url;
+            if (groups.has(groupKey)) continue;
+            groups.add(groupKey);
+            if (src.fact_source?.tier === 1) tier1 += 1;
+            else if (src.fact_source?.tier === 2) tier2 += 1;
+          }
+        }
+        const strong = tier1 >= 1 || tier1 + tier2 >= 2;
+        const assessment = strong ? "strong_contradict" : "weak_contradict";
+        const cCounts = { tier1: tier1 || (strong ? 0 : 0), tier2: tier2 || (strong ? 0 : 1) };
+        if (!tier1 && !tier2) cCounts.tier2 = 1;
+        return {
+          assessment_version: ASSESSMENT_VERSION,
+          assessment,
+          assessment_label: ASSESSMENT_LABELS[assessment],
+          assessment_counts: { support: { tier1: 0, tier2: 0 }, contradict: cCounts },
+          auto_open_eligible: assessment === "strong_contradict" && cCounts.tier1 + cCounts.tier2 >= 2,
+          claim: { text: cand.quote || "", t: idx * 15 },
+        };
+      });
+      if (pickPopup(simulatedVerdicts, mode) !== null) autoOpenVideos += 1;
+      requestSum += Math.min(maxReq, covered.length * perClaimReq);
+    }
+
+    const n = selected.length;
+    modeRows.push({
+      mode,
+      cases: n,
+      avg_first_trigger_s: Number((triggerSum / n).toFixed(2)),
+      risk_claims_total: totalRiskClaims,
+      risk_claims_covered: coveredRiskClaims,
+      risk_claim_coverage: totalRiskClaims ? Number((coveredRiskClaims / totalRiskClaims).toFixed(4)) : 1,
+      auto_open_videos: autoOpenVideos,
+      auto_open_video_ratio: Number((autoOpenVideos / n).toFixed(4)),
+      avg_search_requests_per_video: Number((requestSum / n).toFixed(2)),
+    });
+  }
+
+  console.log("| 模式 | 样本数 | 首轮平均触发(s) | 风险断言覆盖率 | 自动展开视频比例 | 单视频估算检索上限 |");
+  console.log("| --- | ---: | ---: | ---: | ---: | ---: |");
+  for (const r of modeRows) {
+    console.log(
+      `| ${r.mode} | ${r.cases} | ${r.avg_first_trigger_s} | ${(r.risk_claim_coverage * 100).toFixed(1)}% (${r.risk_claims_covered}/${r.risk_claims_total}) | ${(r.auto_open_video_ratio * 100).toFixed(1)}% (${r.auto_open_videos}/${r.cases}) | ${r.avg_search_requests_per_video} |`,
+    );
+  }
+  const outReport = {
+    dataset: DATASET,
+    split,
+    phase: PHASE,
+    case_count: selected.length,
+    generated_at: new Date().toISOString(),
+    modes: modeRows,
+  };
+  if (values.out) {
+    mkdirSync(dirname(OUT), { recursive: true });
+    writeFileSync(OUT, JSON.stringify(outReport, null, 2) + "\n");
+    console.log("对比报告：" + OUT);
+  }
   process.exit(0);
 }
 
