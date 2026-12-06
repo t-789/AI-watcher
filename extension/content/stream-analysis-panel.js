@@ -1,12 +1,14 @@
-// 推荐流分析面板。
+// 推荐流分析面板（「推荐观察 → 浏览分析」）。
 //
-// 设计（counter/10、counter/11）：
-//   · 上方「主要结论」：抽象事件的判定，1–4 句，不含数字、不含术语
-//   · 下方两栏「这次我看了什么 | 平台正在推荐什么」：证据，含数字，行号对齐
-//   · 折叠区：观察条件、口径说明、命中的事件明细
-//   · 结论为空态时只说「看不出」+ 还差什么，绝不编造
+// 结构与顺序（M8 / M11 / 前端规范 §7）：
+//   1. 解读：由说话层（src/server/stream-analysis/speech.js）把 SemUnit 成句，最多 NARRATIVE_MAX 句。
+//      **没有 Key / 调用失败 / 输出不合规时不出任何固定文案**，只说"需要配置 API Key"或"这次没能生成"，
+//      并把结构化依据留在下面（本轮硬规则：取消"不用大模型的说话模式"）。
+//   2. 概览三块：建议搜索 / 可以点开看看 / 目标完成度。每块单独为空就整块不显示，不用「暂无」占位。
+//   3. 依据：语义单元（claim + evidence + limits）、两栏对照数据、样本与口径、命中事件。
 //
-// 复用主模块的抽屉样式（.aw-sec/.aw-btn 等），只额外注入本面板的一小段样式。
+// 口径：解读句里不出现数字；数字只留在依据区与概览的完成度一行。
+// 样式只注入本面板自己的 CSS，复用抽屉的 .aw-sec / .aw-btn。
 
 (() => {
   const NS = (globalThis.__aiWatcherStreamAnalysis = globalThis.__aiWatcherStreamAnalysis || {});
@@ -17,33 +19,51 @@
   const REFRESH_MS = 2000;
   const STYLE_ID = "stream-analysis-panel-style";
 
+  // 配色取 docs/FRONTEND_DESIGN_SYSTEM.md §3：浅蓝 #EEF5FF / 观察结论 #E4EFFF / 冷灰正文 #F6F8FA /
+  // 深色正文 #172136 / 主蓝 #2550AA / 分隔 #B9C5D4 / 控件描边 #697B92。
   const CSS = `
 .stream-analysis-wrap { display: flex; flex-direction: column; gap: 8px; }
 .stream-analysis-meta { display: flex; flex-wrap: wrap; gap: 5px; }
-.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 12px; background: #ece6da; color: #4a4438; font-variant-numeric: tabular-nums; }
+.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 13px; background: #eef5ff; color: #172136; font-variant-numeric: tabular-nums; }
 .stream-analysis-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
 .stream-analysis-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
-.stream-analysis-summary { border: 1px solid #e6ded0; border-radius: 8px; padding: 10px 12px; background: #fbf7f0; color: #23282f; line-height: 1.75; font-size: 15px; }
-.stream-analysis-summary p { margin: 0; }
-.stream-analysis-summary p + p { margin-top: 6px; }
-.stream-analysis-summary-mark { display: block; margin-top: 6px; font-size: 12px; color: #99917f; }
-.stream-analysis-caption { font-size: 12px; color: #857c6c; font-variant-numeric: tabular-nums; }
+.stream-analysis-speech { border: 1px solid #b9c5d4; border-top: 2px solid #2550aa; border-radius: 8px; padding: 10px 12px; background: #eef5ff; color: #172136; line-height: 1.75; font-size: 15px; }
+.stream-analysis-speech p { margin: 0; }
+.stream-analysis-speech p + p { margin-top: 6px; }
+.stream-analysis-speech-mark { display: block; margin-top: 6px; font-size: 13px; color: #5d6b7d; }
+.stream-analysis-speech[data-state="hint"] { background: #f6f8fa; border-top-color: #b9c5d4; }
+.stream-analysis-speech-title { font-size: 15px; color: #172136; }
+.stream-analysis-speech-body { font-size: 13px; color: #5d6b7d; }
+.stream-analysis-speech-body + .stream-analysis-speech-body { margin-top: 4px; }
+.stream-analysis-block + .stream-analysis-block { margin-top: 10px; }
+.stream-analysis-block-head { font-size: 13px; font-weight: 600; color: #4a5768; margin: 0 0 4px; }
+.stream-analysis-list { margin: 0; padding: 0; list-style: none; }
+.stream-analysis-list li { font-size: 15px; color: #172136; padding: 2px 0; line-height: 1.6; }
+.stream-analysis-list a { color: #2550aa; text-decoration: none; border-bottom: 1px solid transparent; }
+.stream-analysis-list a:hover, .stream-analysis-list a:focus-visible { border-bottom-color: #2550aa; }
+.stream-analysis-progress { font-size: 15px; color: #172136; margin: 0; line-height: 1.65; }
+.stream-analysis-caption { font-size: 13px; color: #5d6b7d; font-variant-numeric: tabular-nums; }
 .stream-analysis-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
-.stream-analysis-col-head { font-size: 12px; color: #6d6558; border-bottom: 1px solid #ece7de; padding-bottom: 3px; }
-.stream-analysis-cell { font-size: 13px; color: #2b2f38; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.stream-analysis-col-head { font-size: 13px; color: #4a5768; border-bottom: 1px solid #d5dde8; padding-bottom: 3px; }
+.stream-analysis-cell { font-size: 13px; color: #172136; padding: 3px 0; font-variant-numeric: tabular-nums; }
 .stream-analysis-cell[data-side="empty"] { color: transparent; }
-.stream-analysis-idx { color: #b0a894; font-size: 11px; margin-right: 4px; font-variant-numeric: tabular-nums; }
-.stream-analysis-more { font-size: 12px; color: #857c6c; padding-top: 4px; }
-.stream-analysis-notes { font-size: 12px; color: #857c6c; line-height: 1.5; }
+.stream-analysis-idx { color: #8a97a8; font-size: 12px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.stream-analysis-more { font-size: 13px; color: #5d6b7d; padding-top: 4px; }
+.stream-analysis-notes { font-size: 13px; color: #5d6b7d; line-height: 1.5; }
 .stream-analysis-notes li { margin-left: 14px; }
-.stream-analysis-events { font-size: 12px; color: #4a4438; line-height: 1.6; }
+.stream-analysis-units { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.stream-analysis-unit { border-left: 2px solid #b9c5d4; padding: 0 0 0 8px; }
+.stream-analysis-unit-head { font-size: 15px; color: #172136; line-height: 1.65; }
+.stream-analysis-unit-ev { font-size: 13px; color: #4a5768; line-height: 1.55; margin-top: 2px; word-break: break-all; font-variant-numeric: tabular-nums; }
+.stream-analysis-unit-lim { font-size: 13px; color: #5d6b7d; line-height: 1.55; margin-top: 2px; }
+.stream-analysis-events { font-size: 13px; color: #172136; line-height: 1.6; }
 .stream-analysis-events li { margin-left: 14px; }
-.stream-analysis-badge { display: inline-block; border-radius: 3px; padding: 0 4px; margin-right: 4px; font-size: 11px; }
+.stream-analysis-badge { display: inline-block; border-radius: 3px; padding: 0 4px; margin-right: 4px; font-size: 12px; }
 .stream-analysis-badge[data-state="on"] { background: #d8f0dd; color: #1c6b34; }
 .stream-analysis-badge[data-state="hint"] { background: #fff2cc; color: #7a5b00; }
-.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 2px; border-top: 1px solid #ece7de; }
-.stream-analysis-empty { color: #6d6558; padding: 6px 0; }
-.stream-analysis-err { color: #9a3412; padding: 6px 0; }
+.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 6px; border-top: 1px solid #d5dde8; }
+.stream-analysis-empty { color: #4a5768; padding: 6px 0; font-size: 15px; }
+.stream-analysis-err { color: #9a3412; padding: 6px 0; font-size: 15px; }
 `;
 
   function shadowRootOf() {
@@ -122,25 +142,30 @@
 
     if (lastError) wrap.appendChild(h("div", "stream-analysis-err", "更新失败，正在显示上次结果。"));
 
-    const conclusion = lastProfile.conclusion ?? null;
-    const display = lastProfile.display ?? null;
+    const profile = lastProfile;
+    const speech = profile.speech ?? null;
+    const discourse = Array.isArray(profile.discourse) ? profile.discourse : [];
 
-    // 完全没有样本：只说等样本，不出现空的两栏
-    if (!conclusion) {
-      const empty = h("section", "aw-sec");
-      empty.appendChild(h("h2", null, "等待浏览样本"));
-      empty.appendChild(h("div", "stream-analysis-empty", "继续浏览 B 站，积累样本后即可查看分析。"));
-      wrap.appendChild(empty);
-    } else {
-      wrap.appendChild(renderConclusion(conclusion));
-      wrap.appendChild(renderData(display));
+    // 内部判定层被关掉（STREAM_ANALYSIS_INTERNAL=0）时退回旧结构：结论 + 依据。
+    if (!speech && discourse.length === 0 && profile.conclusion) {
+      wrap.appendChild(renderLegacyConclusion(profile.conclusion));
+      wrap.appendChild(renderData(profile.display));
+      wrap.appendChild(renderDetails(profile, previousDetailsOpen));
+      wrap.appendChild(renderFoot(profile));
+      container.appendChild(wrap);
+      return;
     }
 
-    const details = h("details", "aw-details");
-    details.open = previousDetailsOpen;
-    details.append(h("summary", null, "样本与口径"), renderMeta(lastProfile), renderNotes(lastProfile), renderEvents(lastProfile));
-    wrap.appendChild(details);
-    wrap.appendChild(renderFoot(lastProfile));
+    // 1. 解读（说话层）
+    wrap.appendChild(renderSpeech(speech));
+
+    // 2. 概览三块已经搬到「概览」页（overlay 里渲染），这里不再重复画一遍。
+    //    理由：同一份建议在抽屉里出现两次会让人以为是两条不同结论。
+
+    // 3. 依据
+    wrap.appendChild(renderEvidence(discourse, profile.display));
+    wrap.appendChild(renderDetails(profile, previousDetailsOpen));
+    wrap.appendChild(renderFoot(profile));
     container.appendChild(wrap);
   }
 
@@ -170,40 +195,183 @@
     return row;
   }
 
-  // 机制 B：主要结论
-  function renderConclusion(conclusion) {
+  /** 解读区：有句子就说句子，没有就说清为什么没有——**不补模板句**。 */
+  function renderSpeech(speech) {
     const sec = h("section", "aw-sec");
-    sec.appendChild(h("h2", null, "主要结论"));
-    const box = h("div", "stream-analysis-summary");
-    const lines = Array.isArray(conclusion.lines) ? conclusion.lines : [];
-    if (lines.length === 0) {
-      box.appendChild(h("p", null, "现在还看不出什么。"));
-    } else {
-      for (const line of lines) box.appendChild(h("p", null, line));
-    }
-    const src = conclusion.source === "llm" ? "AI 改写（只改措辞，判定仍由本地完成）" : "本地判定";
-    box.appendChild(h("span", "stream-analysis-summary-mark", "来源：" + src));
-    sec.appendChild(box);
-    return sec;
-  }
+    sec.dataset.block = "speech";
+    sec.appendChild(h("h2", null, "解读"));
+    const box = h("div", "stream-analysis-speech");
+    const lines = Array.isArray(speech?.lines) ? speech.lines.filter((l) => l && typeof l.text === "string" && l.text) : [];
 
-  // 机制 A：数据展示（两栏，行号对齐）
-  function renderData(display) {
-    const sec = h("section", "aw-sec");
-    const you = display?.you ?? [];
-    const it = display?.it ?? [];
-
-    if (you.length === 0 && it.length === 0) {
-      // 空态：不摆两个空栏，只说明记录得还不够
-      sec.appendChild(h("h2", null, "依据"));
-      sec.appendChild(h("div", "stream-analysis-caption", metaText(display)));
-      sec.appendChild(h("div", "stream-analysis-empty", "这次记录到的还不够，暂时给不出对照数据。"));
+    if (speech && speech.available === true && lines.length > 0) {
+      box.dataset.state = "ok";
+      for (const line of lines) box.appendChild(h("p", null, line.text));
+      box.appendChild(h("span", "stream-analysis-speech-mark", "措辞由模型生成，判定与依据由本地计算"));
+      sec.appendChild(box);
       return sec;
     }
 
+    box.dataset.state = "hint";
+    // available=true 却没有句子是异常组合（服务端要求至少一句），按"这次没生成"处理，
+    // 免得提示成"需要配置 API Key"——用户明明已经配好了。
+    const reason = speech && speech.available === true ? "failed" : (speech ? speech.reason : "internal_off");
+    const { title, body } = hintOf(reason);
+    box.appendChild(h("p", "stream-analysis-speech-title", title));
+    box.appendChild(h("p", "stream-analysis-speech-body", body));
+    sec.appendChild(box);
+    if (reason === "failed" || reason === "noncompliant") {
+      const row = h("div", "stream-analysis-foot");
+      row.appendChild(refreshButton("重试"));
+      sec.appendChild(row);
+    }
+    return sec;
+  }
+
+  function hintOf(reason) {
+    if (reason === "failed") {
+      return {
+        title: "这次没能生成解读",
+        body: "模型调用没有成功。下面的判定与依据照常显示，可以点重试再试一次。",
+      };
+    }
+    if (reason === "noncompliant") {
+      return {
+        title: "这次生成的解读没有通过校验，已丢弃",
+        body: "措辞与依据对不上时我们直接丢弃，不换成相近的说法。下面的判定与依据照常显示。",
+      };
+    }
+    if (reason === "no_units" || reason === "internal_off") {
+      return {
+        title: "这次没有可解读的内容",
+        body: "记录还不够给出一句解读。下面的依据照常显示。",
+      };
+    }
+    // no_key / no_exit：没有可用的模型配置
+    return {
+      title: "需要配置 API Key 才能生成解读",
+      body: "在「用户设置 → 服务连接」填入 API Key 后可用。下面的判定与依据不依赖模型，照常显示。",
+    };
+  }
+
+  /** 概览三块：各自为空就不显示；三块都空则整节不出现。 */
+  function renderOverview(overview) {
+    if (!overview) return null;
+    const search = Array.isArray(overview.search) ? overview.search : [];
+    const candidates = Array.isArray(overview.candidates) ? overview.candidates : [];
+    const progress = typeof overview.progress === "string" && overview.progress ? overview.progress : null;
+    if (search.length === 0 && candidates.length === 0 && !progress) return null;
+
+    const sec = h("section", "aw-sec");
+    sec.dataset.block = "overview";
+    sec.appendChild(h("h2", null, "概览"));
+
+    if (search.length > 0) {
+      const block = h("div", "stream-analysis-block");
+      block.appendChild(h("h3", "stream-analysis-block-head", "建议搜索"));
+      const ul = h("ul", "stream-analysis-list");
+      for (const item of search) {
+        const label = typeof item?.label === "string" && item.label ? item.label : (typeof item?.query === "string" ? item.query : null);
+        if (!label) continue;
+        ul.appendChild(h("li", null, label));
+      }
+      if (ul.childElementCount > 0) block.appendChild(ul);
+      if (block.childElementCount > 1) sec.appendChild(block);
+    }
+
+    if (candidates.length > 0) {
+      const block = h("div", "stream-analysis-block");
+      block.appendChild(h("h3", "stream-analysis-block-head", "可以点开看看"));
+      const ul = h("ul", "stream-analysis-list");
+      for (const item of candidates) {
+        const title = typeof item?.title === "string" && item.title ? item.title : null;
+        if (!title) continue;
+        const li = h("li");
+        if (typeof item?.url === "string" && /^https?:\/\//.test(item.url)) {
+          // 链接带标题（前端规范 §5），新标签打开，不接管平台页面
+          const a = h("a", null, title);
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          li.appendChild(a);
+        } else {
+          li.textContent = title;
+        }
+        ul.appendChild(li);
+      }
+      if (ul.childElementCount > 0) block.appendChild(ul);
+      if (block.childElementCount > 1) sec.appendChild(block);
+    }
+
+    if (progress) {
+      const block = h("div", "stream-analysis-block");
+      block.appendChild(h("h3", "stream-analysis-block-head", "目标完成度"));
+      block.appendChild(h("p", "stream-analysis-progress", progress));
+      sec.appendChild(block);
+    }
+
+    return sec.childElementCount > 1 ? sec : null;
+  }
+
+  /** 依据区：语义单元（claim / 依据 / 适用范围）+ 两栏数据。 */
+  function renderEvidence(discourse, display) {
+    const sec = h("section", "aw-sec");
+    sec.dataset.block = "evidence";
     sec.appendChild(h("h2", null, "依据"));
-    const cap = h("div", "stream-analysis-caption", metaText(display));
-    sec.appendChild(cap);
+
+    if (discourse.length > 0) {
+      const ul = h("ul", "stream-analysis-units");
+      for (const unit of discourse) {
+        const li = h("li", "stream-analysis-unit");
+        const head = h("div", "stream-analysis-unit-head");
+        const badge = h("span", "stream-analysis-badge", unit.strength === "on" ? "成立" : "有迹象");
+        badge.dataset.state = unit.strength === "on" ? "on" : "hint";
+        head.appendChild(badge);
+        head.appendChild(document.createTextNode(claimText(unit.claim)));
+        li.appendChild(head);
+        const evidence = (Array.isArray(unit.evidence) ? unit.evidence : []).filter(Boolean);
+        if (evidence.length > 0) li.appendChild(h("div", "stream-analysis-unit-ev", "依据：" + evidence.join(" · ")));
+        const limits = (Array.isArray(unit.limits) ? unit.limits : []).filter(Boolean);
+        if (limits.length > 0) li.appendChild(h("div", "stream-analysis-unit-lim", "范围：" + limits.join("；")));
+        ul.appendChild(li);
+      }
+      sec.appendChild(ul);
+    }
+
+    const data = renderData(display, discourse.length > 0);
+    if (data) {
+      if (discourse.length > 0) data.classList.add("stream-analysis-block");
+      sec.appendChild(data);
+    }
+    return sec;
+  }
+
+  /** claim → 一句中性陈述（结构化字段拼回去，不做修辞）。 */
+  function claimText(claim) {
+    if (!claim) return "";
+    const subject = typeof claim.subject === "string" ? claim.subject : "";
+    const relation = typeof claim.relation === "string" ? claim.relation : "";
+    const object = typeof claim.object === "string" ? claim.object : "";
+    if (!object) return subject + relation;
+    return subject + relation + "，" + object;
+  }
+
+  // 机制 A：数据展示（两栏，行号对齐）——数字只在这里出现。
+  function renderData(display, compact = false) {
+    const you = display?.you ?? [];
+    const it = display?.it ?? [];
+    const hasRows = you.length > 0 || it.length > 0;
+    const sec = compact ? h("div") : h("section", "aw-sec");
+
+    if (!hasRows) {
+      if (!compact) {
+        sec.appendChild(h("div", "stream-analysis-caption", metaText(display)));
+        sec.appendChild(h("div", "stream-analysis-empty", "这次记录到的还不够，暂时给不出对照数据。"));
+        return sec;
+      }
+      return null;
+    }
+
+    if (!compact) sec.appendChild(h("div", "stream-analysis-caption", metaText(display)));
 
     const grid = h("div", "stream-analysis-cols");
     grid.appendChild(h("div", "stream-analysis-col-head", "这次我看了什么"));
@@ -251,6 +419,13 @@
     const spanText = !Number.isFinite(span) || span < 1 ? "不足 1 分钟" : Math.round(span) + " 分钟";
     const known = typeof meta.known_rate === "number" ? Math.round(meta.known_rate * 100) + "%" : "—";
     return "本次曝光 " + (meta.impressions ?? 0) + " 条 · 时长 " + spanText + " · 归类率 " + known + " · 校准 " + (meta.tier ?? "T0");
+  }
+
+  function renderDetails(profile, open) {
+    const details = h("details", "aw-details");
+    details.open = open;
+    details.append(h("summary", null, "样本与口径"), renderMeta(profile), renderNotes(profile), renderEvents(profile));
+    return details;
   }
 
   function renderMeta(profile) {
@@ -307,45 +482,40 @@
     return sec;
   }
 
+  /** 旧结构（内部判定层关闭时）——只为了让回退开关仍能看清结论文本。 */
+  function renderLegacyConclusion(conclusion) {
+    const sec = h("section", "aw-sec");
+    sec.appendChild(h("h2", null, "主要结论"));
+    const box = h("div", "stream-analysis-speech");
+    box.dataset.state = "hint";
+    const lines = Array.isArray(conclusion.lines) ? conclusion.lines : [];
+    if (lines.length === 0) box.appendChild(h("p", null, "现在还看不出什么。"));
+    else for (const line of lines) box.appendChild(h("p", null, line));
+    box.appendChild(h("span", "stream-analysis-speech-mark", "内部判定层已关闭：这里显示旧的本地文案"));
+    sec.appendChild(box);
+    return sec;
+  }
+
   function renderFoot(profile) {
     const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
-
-    // 三态：没配 Key（禁用 + 指路）／可用未开／已开。
-    // 说明只放在按钮的可访问名称与提示里，不额外占版面（前端规范 §5）。
-    const ai = profile.ai ?? {};
-    const hasKey = ai.has_key === true;
-    const aiOn = !!ai.enabled;
-    const aiBtn = h(
-      "button",
-      "aw-btn",
-      !hasKey ? "AI 改写：需配置 API Key" : aiOn ? "AI 改写：开" : "AI 改写：关",
-    );
-    aiBtn.type = "button";
-    aiBtn.disabled = !hasKey;
-    aiBtn.title = !hasKey
-      ? "先在「用户设置」里填入 API Key；开启后只改措辞，判定与依据仍由本地计算"
-      : aiOn
-        ? "已开启：措辞由模型润色，判定与依据仍是本地结果"
-        : "开启后用模型润色措辞；不开也能看全部内容";
-    aiBtn.addEventListener("click", async () => {
-      if (!hasKey) return;
-      aiBtn.disabled = true;
-      const res = await send({ type: "mineAi", body: { enabled: !aiOn } });
-      aiBtn.disabled = false;
-      if (res && res.ok) await refresh();
-      else aiBtn.title = "切换失败，请稍后重试";
-    });
-    foot.appendChild(aiBtn);
-    if (!hasKey) {
-      // 空状态下的指引：告诉用户去哪儿、以及不开也能用（前端规范 §6 空状态）
-      foot.appendChild(h("span", null, "　在「用户设置」里填 API Key 后可用；不开也能看全部内容"));
-    }
-
     foot.appendChild(refreshButton("刷新"));
 
-    const mode = aiOn ? (profile.ai.mode === "live" ? "AI 在线" : "AI 降级") : "本地模式";
-    foot.appendChild(h("span", "stream-analysis-notes", mode));
+    const speech = profile.speech ?? null;
+    const ai = profile.ai ?? {};
+    // 状态文字只说"现在是什么"，不写实现术语（前端规范 §8）。
+    let state;
+    if (speech && speech.available === true) state = "解读来自模型 · 依据为本地计算";
+    else if (speech) state = "依据为本地计算";
+    else state = "本地判定";
+
+    foot.appendChild(h("span", "stream-analysis-notes", state));
+    if (speech && speech.available === true && typeof speech.model === "string" && speech.model) {
+      foot.appendChild(h("span", "stream-analysis-notes", "模型 " + speech.model));
+    }
+    if (ai.has_key !== true) {
+      foot.appendChild(h("span", "stream-analysis-notes", "未配置 API Key"));
+    }
     sec.appendChild(foot);
     return sec;
   }
@@ -371,6 +541,22 @@
 
   /** overlay 用：面板是否可用（脚本加载失败时它就不显示页签）。 */
   NS.available = true;
+
+  /**
+   * overlay 用：把「概览三块」（建议搜索 / 可以点开看看 / 目标完成度）画进指定容器。
+   * 三块现在归「概览」页，浏览分析页只留解读与依据，避免同一份建议出现两次。
+   * @param {HTMLElement} target
+   * @param {object|null} overview profile.overview
+   * @returns {boolean} 是否画出了内容
+   */
+  NS.renderOverviewInto = function renderOverviewInto(target, overview) {
+    if (!target) return false;
+    target.textContent = "";
+    const node = renderOverview(overview);
+    if (!node) return false;
+    target.appendChild(node);
+    return true;
+  };
 
   /** 供调试：手动取一次 profile。 */
   NS.snapshot = () => lastProfile;

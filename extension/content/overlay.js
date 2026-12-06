@@ -66,6 +66,9 @@
   box-shadow: 0 6px 18px #1f43a34d; font-size: 14px;
 }
 .aw-ball::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--aw-ball-ring); border-radius: 50%; pointer-events: none; }
+/* 建议只改外观：值得看 = 实心蓝环；不值得看 = 灰色虚线环。不给文字、不给提示、不加角标。 */
+.aw-ball[data-advice="good"]::before { border: 2px solid #ffffff; box-shadow: 0 0 0 2px #12327a inset; }
+.aw-ball[data-advice="bad"]::before { border: 2px dashed #aab6c8; }
 .aw-ball:hover { background: radial-gradient(circle at 30% 25%, #6198ff, #2b5dd7 60%, #1f43a3); }
 .aw-fixed[data-dragging="1"] .aw-ball, .aw-title-row[data-dragging="1"] { cursor: grabbing; }
 .aw-ball[data-state="paused"] { --aw-ball-ring: #c5d0e1; background: radial-gradient(circle at 30% 25%, #7286a3, #4b6181 60%, #364967); }
@@ -218,6 +221,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     goalDraft: "", goalMode: null, goalEditing: false, goalMessage: "", savedGoal: null,
     profileSeq: 0, profileBusy: false, profileUnavailable: false, refreshBusy: false,
     renderedFp: "", renderSeq: 0, drawing: false,
+    // 建议外观：值来自 /api/mine/profile 的 ball，约束来自每次 /api/mine/status 的 advice
+    advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
+    adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
+    streamOverview: null, streamOverviewAt: 0,
   };
 
   const host = document.createElement("div");
@@ -689,6 +696,61 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   }
 
   // ---- ball ----
+  // 建议外观（看/不看）只在：视频页 + 抽屉关着 + 球已显示够久 + 本轮没被冷却挡住。
+  // 只改外观，不写文字、不加角标。
+  function adviceWhyOff() {
+    if (!ui.online) return "offline";
+    if (ui.open) return "drawer_open";
+    if (isPaused()) return "paused";
+    if (!/\/video\/[Bb][Vv]/.test(location.pathname + location.search)) return "not_video_page";
+    return null;
+  }
+
+  function adviceAllowedAt() {
+    // 播放进度不作为判据：B 站视频页会自动播放，按进度判会把整条路挡死。
+    // 真正的把关在服务端（ball 只对"当前这条曝光"给值，且要求 visible_ms ≥ 3000）。
+    return adviceWhyOff() === null;
+  }
+
+  function setAdvice(value) {
+    const ball = nodes.ball;
+    if (value) ball.dataset.advice = value;
+    else delete ball.dataset.advice;
+    ui.advice = value || null;
+  }
+
+  async function refreshAdvice() {
+    const why = adviceWhyOff();
+    host.dataset.adviceDebug = why ?? (ui.advice ? "shown" : "ok");
+    if (why) { setAdvice(null); ui.adviceKey = null; return; }
+    const key = location.pathname;
+    if (ui.adviceKey !== key) { ui.adviceKey = key; ui.adviceSince = Date.now(); }
+    if (!ui.advicePolicy) {
+      const statusRes = await send({ type: "mineStatus" }).catch(() => null);
+      if (statusRes && statusRes.ok && statusRes.data?.advice) ui.advicePolicy = statusRes.data.advice;
+    }
+    // 球要先在页面上显示够久（BALL_MIN_VISIBLE_MS，默认 3000ms），不满足就等
+    if (Date.now() - (ui.adviceSince ?? 0) < (ui.advicePolicy?.ball_min_visible_ms ?? 3000)) return;
+    const res = await send({ type: "mineProfile" }).catch(() => null);
+    const ballValue = res && res.ok && res.data ? res.data.ball : null;
+    if (!ballValue) { setAdvice(null); return; }
+    // 冷却：同一条内容 24 小时内只给一次；一轮会话最多 N 次；两次之间至少 GAP 秒
+    const policy = ui.advicePolicy ?? {};
+    const now = Date.now();
+    const cooldownMs = (policy.cooldown_h ?? 24) * 3600000;
+    const gapMs = (policy.min_gap_s ?? 60) * 1000;
+    const shownItems = ui.adviceShownItems ?? (ui.adviceShownItems = new Map());
+    const lastAt = shownItems.get(key);
+    if (lastAt && now - lastAt < cooldownMs) { setAdvice(null); return; }
+    if (ui.adviceSessionCount >= (policy.per_session_max ?? 5)) { setAdvice(null); return; }
+    if (ui.adviceLastAt && now - ui.adviceLastAt < gapMs) { setAdvice(null); return; }
+    setAdvice(ballValue);
+    if (ui.advice !== ballValue) return;
+    ui.adviceShownItems.set(key, now);
+    ui.adviceSessionCount = (ui.adviceSessionCount ?? 0) + 1;
+    ui.adviceLastAt = now;
+  }
+
   function renderBall() {
     const online = ui.online === true;
     const cap = captureState();
@@ -1597,6 +1659,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         renderRecommendations(body);
       }
       if (!ui.goalEditing || !nodes.goalSlot.firstChild) renderGoalSlot();
+      // 概览三块（建议搜索 / 可以点开看看 / 目标完成度）归「概览」页，数据来自 mine profile 的 overview
+      const overviewHost = h("div", "aw-overview-stream");
+      overviewHost.dataset.role = "stream-overview";
+      body.appendChild(overviewHost);
+      void fillStreamOverview(overviewHost);
       nodes.dataSlot.replaceChildren();
       renderActions(nodes.dataSlot);
       renderFooter();
@@ -1671,6 +1738,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   function setOpen(open, tab = selectedTab) {
     const changed = ui.open !== open;
     ui.open = open;
+    if (open) setAdvice(null); // 抽屉一开就不给建议外观
     nodes.drawer.hidden = !open;
     nodes.launcher.dataset.open = open ? "1" : "0";
     nodes.ball.setAttribute("aria-expanded", String(open));
@@ -1879,6 +1947,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   setInterval(() => {
     refreshStatus().catch(() => {});
   }, 5000);
+  // 建议外观单独轮询：只读 mine profile 的 ball，命中冷却就什么都不做（不弹提示、不写文字）。
+  setInterval(() => {
+    refreshAdvice().catch(() => {});
+  }, 5000);
+  setTimeout(() => { refreshAdvice().catch(() => {}); }, 3500);
   setInterval(() => {
     if (!ui.open) return;
     refreshProfile().catch(() => {});
