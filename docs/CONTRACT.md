@@ -354,3 +354,25 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 **端点策略。** 只接受绝对 http(s)；远程必须 HTTPS，回环地址（`127.0.0.1`、`::1`、`localhost`、`*.localhost`）可显式用 HTTP；拒绝 URL 中的用户名、密码、查询串与片段；保留用户填写的路径前缀（含 `/v1`），后端统一拼接一次 `/chat/completions`；Bearer 认证；**不跟随重定向**，避免把 Key 带去别处。更换服务地址必须在同一次保存里录入该目的地的 Key。
 
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
+
+### 内部判定层（生成器仍为 `stream-analysis/v5`，以下全部是 v5 增量）
+
+`GET /api/mine/profile` 在**不改旧字段**的前提下多出七个字段。字段可选：旧面板读不到也不报错。`generator` **不升 v6**——升版会打破钉死 v5 的既有测试，须先由用户改测试。
+
+| 字段 | 含义 |
+| --- | --- |
+| `verdict` | 唯一裁决结果 `{state, reason, evidence, decided_by, subject, conflicts, baseline_version}`。`state` 取 `watch / skip / abstain`（没有第四种）；`reason` 取 `ok / no_goal / low_known_rate / fresh_goal / no_signals / no_content_signal / insufficient_samples / excluded / module_error:<模块名>` |
+| `discourse` | `SemUnit[]`，**不是句子**：`{id, claim:{subject,relation,object}, strength:"on"\|"hint", evidence[], limits[], banned[]}`。`id` 取 `N0 / N1 / N2 / N3 / N7 / S1–S5 / P1–P5`；禁语命中的单元整条丢弃 |
+| `overview` | `{search[], candidates[], progress}`。三块各自可为空；空即不显示，不用「暂无」占位。`search` 项为 `{kind:"category"\|"keyword", label, query}`，`candidates` 项为 `{bvid, title, url, cat_l1}`，`progress` 为 `string \| null`（只按选项口径，两个分母同时出现） |
+| `ball` | `"good" / "bad" / null`，只给外观，不含任何文字 |
+| `baseline_version` | 判定层使用的冻结基准版本，当前为 `1` |
+| `speech` | 说话层（表达层）结果，见下节 |
+| `internal` | **只进诊断、不进界面**：`known_rate / samples / window{days,fresh,from,to} / baseline_version / goal_version / text_source / withdraw / dwell / align / mismatch / options / text / text_llm / speech / discourse_main / discourse_total / errors` |
+
+规则要点：
+
+- 阈值只来自 `config/stream-analysis/baseline.json`（M0 冻结值）。缺文件、缺键或取值非法时 mine 模块**启动即不启用**，不静默补默认值、不带半套阈值运行。
+- 单个模型抛错 → 该次 `verdict.reason = "module_error:<模块>"`，`internal.errors[]` 记一条，其余新字段照常返回；整体组装失败也只降级为 `abstain`，**不返回 500**。
+- 环境变量 `STREAM_ANALYSIS_INTERNAL=0`（或 `createStreamAnalysis({internal:false})`）→ 完全跳过本层（含 `speech`），响应与加它之前逐字段一致。
+- `discourse` 中最多 `NARRATIVE_MAX` 个单元进正文，`internal.discourse_main` 列出是哪几个；其余只进依据区。
+- `verdict` 的判定对象是**当前这条**（窗口内最后一次曝光）；`discourse` / `overview` 是窗口级，`speech` 只消费 `discourse` 的前 `NARRATIVE_MAX` 个单元。

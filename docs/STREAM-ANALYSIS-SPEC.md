@@ -107,6 +107,107 @@
 
 回归时分别核对：事件单独出现与组合时不引入未成立事件语义；互斥/蕴含不丢记录；每行能追溯到 `eventId` 与 `vars`；同事件两侧 `idx` 一致；缺值不生成伪证据；重复覆盖和容量溢出计数不同；相同输入输出确定。现有用例见 [事件](../tests/stream-analysis/events.test.js)、[主结论](../tests/stream-analysis/conclusion.test.js)与[依据展示](../tests/stream-analysis/display.test.js)。这些是规则回归，不能代替真实场景的解释质量评测。
 
+## 内部判定层
+
+「浏览分析」的判定分两层：**内部判定层负责"想清楚"**（事实、特征、判断、该说什么），**表达层负责"说出来"**（措辞、句式、可选模型改写）。内部层只产出结构化数据，**不产出任何最终文案、不调用大模型**，因此它的输出可以直接回归、也可以原样交给下一阶段的表达层。
+
+| 层 | 文件 | 职责 |
+| --- | --- | --- |
+| 事实 | [`facts.js`](../src/core/stream-analysis/facts.js) | 行数据 → 窗口 / 会话 / 曝光 / 播放 / 目标 / 质量；字段名统一用 `cat_l1`（与指标层同一口径） |
+| 特征 | [`features.js`](../src/core/stream-analysis/features.js) | 三份分布（G 目标 / P 平台按条数 / U 本人按时长加权）、会话、完成度、命中率；能复用的量一律取自 `metrics.js` |
+| 模型 | `models/withdraw.js`(M2) `dwell.js`(M3) `align.js`(M1) `mismatch.js`(M5) `options.js`(M4) `glue.js`(M6) `text.js`(M10) | 一个模型一个文件，纯函数，只读事实与特征 |
+| 裁决 | [`arbitrate.js`](../src/core/stream-analysis/arbitrate.js) | M7：唯一决策顺序 S0 目标闸门 → S1 内容可用性 → S2 划走 → S3 加长观看 → S4 目标对齐 → S5 选项裁决 |
+| 话语 | [`discourse.js`](../src/core/stream-analysis/discourse.js) | M8：输出 `SemUnit[]`（结构化 claim / strength / evidence / limits / banned），**不是句子** |
+| 概览 | [`overview.js`](../src/core/stream-analysis/overview.js) | M11：建议搜索 / 可以点开看看 / 目标完成度三块，各自可空 |
+| 基准 | [`baseline.json`](../config/stream-analysis/baseline.json) + [`baseline.js`](../src/core/stream-analysis/baseline.js) | M0 冻结值，判定层唯一的阈值来源；缺键即启动失败 |
+| 总装 | [`internal.js`](../src/core/stream-analysis/internal.js) | 按固定顺序调用各模块、逐模块 try/catch、切分正文/依据 |
+
+口径与环境：
+
+1. **阈值全部来自 `baseline.json`**（M0 冻结表）。运行时不计算、不校准；改值只能升 `VERSION` 并写明改了什么。代码里出现"因为阈值未定所以不判断"视为违反冻结声明。
+2. **时间只来自 `run.now`**。`src/core/**` 不读时钟、不读文件、不联网、不写 console；同一输入两次调用逐字节相同（自验脚本跑两遍比对）。
+3. **值不值得看永不输出"值/不值"**：`align` 只给"一致 / 不一致 / 判不了"，动机缺失必须写"判不了"，不许写成"那没事"。
+4. **3–5 秒是冲突区**：两家工业口径（3 秒 / 5 秒）矛盾，冲突区只记事实、不判含义；视频本身短于 3 秒时 3 秒口径失效，M2 返回 `unknown(video_shorter_than_floor)`、M3 不判 `engaged`。
+5. **三种不一致分开算**：目标 vs 平台（按条数）、目标 vs 自己（按时长）、时间 vs 投入；不合成总分，两个分母都输出。
+6. **只在事后说**：`mismatch` 与 `align` 在 profile 组装时求值，输出标 `timing:"post_hoc"`；曝光回调里不出结论。
+7. **失败不静默**：单模型抛错 → `abstain(module_error:<模块>)` + `internal.errors[]`；组装整体失败 → 200 + 旧字段 + `abstain`，不 500、不填默认结论。
+8. **回退开关**：`STREAM_ANALYSIS_INTERNAL=0` 跳过整个内部层，响应与未加此层时逐字段一致。
+9. **目标版本史只存不判**：`goal_history` 是 append-only，用于窗口对齐与审计；不出"目标摇摆"结论（没有阈值依据）。
+
+自验脚本放在工作区 `counter/建模/_自验/`（不进仓库测试）：
+
+```
+node counter/建模/_自验/replay-check.mjs      # fixtures 两遍逐字节一致 + 摘要
+node counter/建模/_自验/edge-cases.mjs        # 无目标 / 刚设目标 / 归类低 / 3–5 秒 / 短片 / C6 空文本
+node counter/建模/_自验/contract-shape.mjs    # 新字段齐全、旧字段未删、回退开关、speech 不可用时的形状
+```
+
+## 类目识别（`cat_l1` 怎么来）
+
+浏览分析的每一句类目结论都建立在 `cat_l1` 上，所以这一层单独说明。完整方法与评测见[类目识别](CATEGORY-METHOD.md)。
+
+判定顺序在 `src/server/stream-analysis/ingest.js`，四段依次尝试，**任何一段给不出结论就不往下编**：
+
+| 顺序 | 依据 | `cat_source` |
+| --- | --- | --- |
+| 1 | 平台分区号 `tid / tid_v2` 命中 `category.json` 的 `by_tid` | `query` |
+| 2 | 分区名 `tname` 命中 `by_tname` | `tag` |
+| 3 | 关键词表 [`lexicon.json`](../config/stream-analysis/lexicon.json)：标题权重 1.0、UP 名 0.5、长词优先、两类打平不给结论 | `inferred` |
+| 4 | 静态权重表 [`text-classifier.json`](../config/stream-analysis/text-classifier.json)：字 n-gram 线性打分，第一名领先不足门槛仍算未知 | `inferred` |
+
+两条必须知道的边界：
+
+1. **真机拿不到分区号。** 扩展不上报 `tid`，视频页也没有分区面包屑；页面 JS 变量里的 `tid` 不在"已渲染文字"范围内，不采。所以 1、2 两段在真机上是兼容保留，实际生效的是 3、4 两段。
+2. **第 4 段是离线训练的静态表，运行时零模型。** 训练脚本是 `tools/category-text-train.mjs`，产物是一张权重表；阈值 `TEXT_MODEL_MARGIN_MIN / TEXT_MODEL_MIN_FEATURES / TEXT_MODEL_CONF` 冻结在 `baseline.json`。
+
+改这两张表的唯一正确方式是重跑离线流水线（`tools/category-build.mjs`），不要在运行时做在线学习或按平台反馈调参。评测口径：按分区页标签算已知率与判对率，按两位独立标注者的多数意见算真实首页分布下的一致性。
+
+## 表达层（说话层）
+
+内部层只产出 `SemUnit[]`，**用户看到的句子只有一条来源**：`speech`。本轮取消了“不用大模型的说话模式”——没有 Key、调用失败或输出不合规时**不生成任何本地模板句**，面板如实显示“需要配置 API Key 才能生成解读”，并照常渲染结构化依据。旧 `conclusion.lines`（固定模板）仍留在响应里作为旧字段，但面板不再把它当作解读。
+
+| 文件 | 职责 |
+| --- | --- |
+| [`speech.js`](../src/server/stream-analysis/speech.js) | `SemUnit[]` + 全局禁语表 + 篇幅上限（`NARRATIVE_MAX`）→ 一句一个单元。只经 `ai.rawChat`（`src/server/ai.js` 唯一出口）发请求，复用用户已保存的配置/凭据；有内存缓存（同一单元集合 + 同一端点×模型身份） |
+| [`text-llm.js`](../src/server/stream-analysis/text-llm.js) | 用户目标原文 + 选项 → 受控 JSON（13 类目权重 / 关键词 / 排除项 / 时间预算 / 期限 / 方向 / influence），逐字段校验；失败退回纯规则解析器（`core/models/text.js`），并把 `influence` 压到 `0` |
+
+成句的六条硬规则（`checkSpeechLine`，不合规**整句丢弃**，不改写、不补句）：
+
+1. 单句、8–40 字，`id` 必须对应输入里的某个单元，模型多给的 `id` 一律忽略；
+2. 禁语命中即丢：因果（导致/让你/把你/逼你/操控/上钩/成瘾/诱导/被操纵）、定性（浪费时间/你不自律/被控制/逃避/没有意义）、价值（值得/不值得/有价值/没营养）、医疗（焦虑/抑郁/改善心情/戒断反应）、红线（茧房/沉迷/上瘾），另叠加主模块 `toneViolation` 与语言纪律（`language.js`：数字、黑话、建议口吻、绝对断言、内部字段名）；
+3. **数字不许进口语**：句子里出现的数字与中文数量词必须在该单元的 `claim/evidence/limits` 里出现过，否则是模型自己编的量 → 丢弃；
+4. 实体必须在场：句子里出现的 13 类目名必须能在该单元的 `claim/evidence/limits` 里找到；
+5. 语义必须在场：`claim.relation + claim.object` 的二字片段至少命中一个，防止把 A 事说成 B 事；
+6. 强度不许被改软：`strength="on"` 的句子不许出现“可能/也许/似乎/大概/多半”。
+
+失败语义（`speech.reason`，都不抛错、不 500）：
+
+| 情形 | `reason` | 面板 |
+| --- | --- | --- |
+| 没有注入 LLM 出口 | `no_exit` | 提示“需要配置 API Key 才能生成解读” + 依据 |
+| 有出口但没有 Key | `no_key` | 同上 |
+| 请求失败 / 超时 | `failed` | “这次没能生成解读” + 重试 + 依据 |
+| 输出全不合规 | `noncompliant` | “这次生成的解读没有通过校验，已丢弃” + 依据 |
+| 没有可成句的单元 | `no_units` | “这次没有可解读的内容” |
+| 内部判定层关闭 | 字段不出现 | 面板退回旧结构 |
+
+目标文本解析的失败语义：模型不可用 → 纯规则解析器（旧行为）；模型可用但调用失败 / 输出全不合法 → 纯规则结果 + `influence=0`（等于这段文字不产生作用）；只通过一部分字段 → 保留合法字段，`influence` 按通过比例折价。三种情况都**不报错、不输出“没听懂”**，界面上没有任何关于这段文字的解释。
+
+## 本地怎么跑起来
+
+```bash
+cd 数据结构大作业/aiwatcher-repo
+npm test                                   # 1058 通过 / 0 失败（本轮结果）
+node tools/check-extension.mjs             # 18/18
+npm run prepare-extension                  # 生成 dist/extension（扩展从这里加载）
+node src/server/main.js --port 3790 --data-dir %TEMP%\ai-watcher-dev   # 自验用临时库（Windows）
+# 另一台终端/浏览器：chrome://extensions → 加载已解压的 dist/extension（默认连 3789；
+# 连 3790 要用 tools/e2e/harness.mjs 的隔离副本，它会把端口改写掉）
+node counter/建模/_自验/contract-shape.mjs # 三个自验脚本（路径见上）
+```
+
+真实使用：`npm start`（3789 + `data/`），在「用户设置 → 服务连接」配对并填入模型 Key；没有 Key 时浏览分析只剩依据区，解读区显示配置提示。真机验收用 `tools/e2e/` 的隔离方式（新 profile、3790 以上端口、临时 data-dir），绝不连 3789 或写 `data/`。本轮的真机验收脚本是工作区临时脚本 `aiwatcher-repo/ignore/temp/speech-e2e.mjs`（不进仓库），截图与报告在 `counter/建模/_验收/`。
+
 ## 已知差距与验证
 
 E15/E16 需要走查数据，当前用户界面无采集入口。E17/E18 需要跨天或多段历史。E9 的推测平台意图和 E19 的推测平台画像与已确认的产品边界有差距。界面和后续方案遵循[项目约束](../AGENTS.md)，文本和规则的产品修复另立任务。

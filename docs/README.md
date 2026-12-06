@@ -8,6 +8,7 @@
 | 查画像样本、提醒、目标和排序 | [推荐观察](RECOMMENDATION-SPEC.md) |
 | 查事实核验的触发、证据、计票和提醒 | [事实核验](VERIFY-SPEC.md) |
 | 查浏览分析的可见性、事件和两栏依据 | [浏览分析](STREAM-ANALYSIS-SPEC.md) |
+| 查视频类目怎么判、词表与权重表怎么来的、识别率多少 | [类目识别](CATEGORY-METHOD.md) |
 | 查事件补充、专业评价和自动分析 | [专业视角](PERSPECTIVES.md) |
 | 查功能与外发边界、前端规范 | [采集与合规](COMPLIANCE.md)、[前端设计](FRONTEND_DESIGN_SYSTEM.md) |
 | 准备测试环境、人工验收 | [测试环境](TESTING-QUICKSTART.md)、[人工验收](MANUAL-EVALUATION.md) |
