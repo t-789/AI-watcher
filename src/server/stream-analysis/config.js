@@ -7,9 +7,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClassifier } from "../../core/stream-analysis/category.js";
 import { createTitleInferencer } from "../../core/stream-analysis/title-infer.js";
+import { createTextModel } from "../../core/stream-analysis/text-model.js";
+import { loadBaseline } from "../../core/stream-analysis/baseline.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
+export const DEFAULT_CONFIG_DIR = join(ROOT, "config", "stream-analysis");
 export const TAXONOMY_VERSION_FALLBACK = 1;
 
 function readJSON(file) {
@@ -17,15 +20,27 @@ function readJSON(file) {
 }
 
 /**
+ * 读静态基准（M0）。与 thresholds.json 同一个 configDir：
+ * 缺文件 / JSON 坏由这里抛错，缺键 / 取值非法由 core 的 loadBaseline 抛错，
+ * 两者都会让 mine 模块不启用（启动即失败），不会带着半套阈值跑。
+ */
+export function loadBaselineConfig(dir = DEFAULT_CONFIG_DIR) {
+  return readJSON(join(dir, "baseline.json"));
+}
+
+/**
  * 装载配置。
  * @param {string} [dir] 覆盖 config 目录（测试用）
  */
-export function loadStreamAnalysisConfig(dir = join(ROOT, "config", "stream-analysis")) {
+export function loadStreamAnalysisConfig(dir = DEFAULT_CONFIG_DIR) {
   const category = readJSON(join(dir, "category.json"));
   const thresholds = readJSON(join(dir, "thresholds.json"));
   const windowCfg = readJSON(join(dir, "window.json"));
   const lexicon = readJSON(join(dir, "lexicon.json"));
   const events = readJSON(join(dir, "events.json"));
+  // 标题二段分类器的静态权重表（离线训练，运行时只查表）。门槛在 baseline.json 里冻结。
+  const textModelCfg = readJSON(join(dir, "text-classifier.json"));
+  const baseline = loadBaseline(readJSON(join(dir, "baseline.json")));
 
   const cfg = {
     ...thresholds,
@@ -44,7 +59,7 @@ export function loadStreamAnalysisConfig(dir = join(ROOT, "config", "stream-anal
   };
 
   const hash = createHash("sha1")
-    .update(JSON.stringify([category, thresholds, windowCfg, lexicon, events]))
+    .update(JSON.stringify([category, thresholds, windowCfg, lexicon, events, textModelCfg]))
     .digest("hex")
     .slice(0, 12);
 
@@ -53,6 +68,8 @@ export function loadStreamAnalysisConfig(dir = join(ROOT, "config", "stream-anal
     category,
     classifier: createClassifier(category),
     inferencer: createTitleInferencer(lexicon),
+    textModel: createTextModel(textModelCfg, baseline),
+    baseline,
     configHash: hash,
     taxonomyVersion: cfg.taxonomyVersion,
   };
@@ -66,5 +83,6 @@ export function checkStreamAnalysisConfig(loaded) {
   if (!Number.isFinite(loaded.cfg?.categoryCount)) problems.push("categoryCount 不是数字");
   if (!loaded.cfg?.gates) problems.push("缺少 gates 段");
   if (!loaded.cfg?.structure) problems.push("缺少 structure 段");
+  if (!loaded.textModel?.classes?.length) problems.push("缺少标题二段分类器的权重表");
   return problems;
 }

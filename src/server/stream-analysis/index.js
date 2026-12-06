@@ -9,10 +9,13 @@
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { createStreamAnalysisStore } from "./store.js";
-import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./config.js";
+import { loadStreamAnalysisConfig, checkStreamAnalysisConfig, loadBaselineConfig } from "./config.js";
+import { loadBaseline } from "../../core/stream-analysis/baseline.js";
 import { normalizeIngest, IngestError } from "./ingest.js";
 import { createProfileService } from "./profile.js";
 import { createLlmJoin } from "./llm-join.js";
+import { createSpeech } from "./speech.js";
+import { createTextLlm } from "./text-llm.js";
 
 const BODY_LIMIT = 1024 * 1024;
 const PREFIX = "/api/mine/";
@@ -85,6 +88,20 @@ export function createStreamAnalysis(opts = {}) {
     return null;
   }
 
+  // 静态基准（M0）：与 thresholds.json 同一 configDir。缺文件 / 缺键 / 取值非法 → 启动即失败，
+  // 绝不带着半套阈值跑（counter/18 §3）。装载失败时 mine 模块不启用，主模块不受影响。
+  let baseline = null;
+  try {
+    baseline = loadBaseline(loadBaselineConfig(opts.configDir));
+  } catch (e) {
+    log("[mine] 静态基准装载失败，mine 模块不启用：" + (e && e.message));
+    return null;
+  }
+  // 内部判定层开关（counter/18 §9）：STREAM_ANALYSIS_INTERNAL=0 → 跳过新模块，响应与现在完全一致。
+  // opts.internal 既接受布尔（测试用）也接受字符串。
+  const rawSwitch = opts.internal ?? process.env.STREAM_ANALYSIS_INTERNAL ?? "1";
+  const internalEnabled = rawSwitch !== false && String(rawSwitch) !== "0";
+
   let store;
   try {
     store = createStreamAnalysisStore(join(dataDir, "mine.db"));
@@ -126,15 +143,30 @@ export function createStreamAnalysis(opts = {}) {
     log,
   });
 
+  // 说话层（表达层）：SemUnit[] → 模型成句。与旧「结论改写」不同，它没有本地模板兜底，
+  // 不可用时如实返回 available:false（本轮硬规则）。Key 由 ai.js 那条链路读取，本模块不碰。
+  const speech = createSpeech({
+    ai,
+    timeoutMs: cfg.ai?.timeout_ms ?? 8000,
+    categories: cfg.classes ?? [],
+    log,
+  });
+  // 目标文本的模型解析：失败退回纯规则（core/models/text.js），不给用户任何文字解释。
+  const textLlm = createTextLlm({ ai, timeoutMs: cfg.ai?.timeout_ms ?? 8000, log });
+
   const buildProfile = createProfileService({
     store,
     cfg,
     configHash: loaded.configHash,
     taxonomyVersion: loaded.taxonomyVersion,
     llm,
+    textLlm,
+    speech,
     now,
     log,
     getGoal,
+    baseline,
+    internalEnabled,
   });
 
   async function handleIngest(req, res) {
@@ -156,6 +188,7 @@ export function createStreamAnalysis(opts = {}) {
       now: now(),
       classifier: loaded.classifier,
       inferencer: loaded.inferencer,
+      textModel: loaded.textModel,
       taxonomyVersion: loaded.taxonomyVersion,
     });
     const created = store.upsertItems(normalized.items, now());
@@ -192,9 +225,26 @@ export function createStreamAnalysis(opts = {}) {
       counts: stats,
       // 分区补全已移除（组员审查 P1-2）：不再调用平台接口，分类只靠页面信息 + 标题推断
       enrich: { enabled: false },
-      ai: { enabled: llm.enabled, mode: llm.mode, model: llm.model, has_key: llm.available },
+      ai: {
+        enabled: llm.enabled,
+        mode: llm.mode,
+        model: llm.model,
+        has_key: llm.available,
+        // 说话层现在是否能用（有出口 + 有 Key）。界面据 profile.speech 渲染，这里只给诊断。
+        speech: { available: speech.available, reason: speech.reason, text_llm: textLlm.available },
+      },
       classes: loaded.cfg.classes,
       calibration_tier: "T0",
+      // 静态基准版本（兼容增补）：判定层用哪一版冻结阈值，可从这里回查。
+      baseline_version: baseline?.VERSION ?? null,
+      internal_layer: internalEnabled,
+      // 建议外观（看/不看）的界面侧约束：数值来自冻结基准，扩展只读不算。
+      advice: baseline ? {
+        ball_min_visible_ms: baseline.BALL_MIN_VISIBLE_MS,
+        cooldown_h: baseline.ADVICE_COOLDOWN_H,
+        per_session_max: baseline.ADVICE_PER_SESSION_MAX,
+        min_gap_s: baseline.ADVICE_MIN_GAP_S,
+      } : null,
     });
   }
 

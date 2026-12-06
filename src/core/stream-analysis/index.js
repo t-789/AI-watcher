@@ -40,7 +40,7 @@ const GOAL_TOPIC_MAP = {
   film_tv: "影视",
   music: "音乐",
   life: "生活",
-  sports: "资讯",
+  sports: "体育",
   news: "资讯",
 };
 

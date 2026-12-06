@@ -10,6 +10,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { normalizeGoal } from "../../core/stream-analysis/facts.js";
+import { hashGoal } from "../../core/stream-analysis/models/glue.js";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS mine_items (
@@ -80,6 +82,25 @@ CREATE TABLE IF NOT EXISTS mine_meta (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+
+-- G-2 目标版本史（兼容增补，不动旧表）：append-only，只存不判。
+-- 旧库没有这张表的内容 → 视为"只有一个版本"，不报错。
+CREATE TABLE IF NOT EXISTS goal_history (
+  profile_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  effective_from INTEGER,
+  goal_text TEXT,
+  intent_mode TEXT,
+  goal_topics TEXT,
+  exclusions TEXT,
+  exploration_level REAL,
+  reduce_time INTEGER,
+  override INTEGER,
+  content_hash TEXT,
+  updated_at INTEGER,
+  source TEXT,
+  PRIMARY KEY (profile_id, version)
+);
 `;
 
 const ITEM_COLUMNS = [
@@ -131,6 +152,13 @@ export function createStreamAnalysisStore(file) {
   const updateRunSummary = db.prepare("UPDATE mine_runs SET summary = ? WHERE run_id = ?");
   const insertRun = db.prepare(
     "INSERT INTO mine_runs (run_id, started_at, ended_at, summary, config_hash, code_ver, taxonomy_version) VALUES (?,?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET ended_at = excluded.ended_at, summary = excluded.summary",
+  );
+  const selectLatestGoalHistory = db.prepare(
+    "SELECT * FROM goal_history WHERE profile_id = ? ORDER BY version DESC LIMIT 1",
+  );
+  const insertGoalHistory = db.prepare(
+    `INSERT OR IGNORE INTO goal_history (profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   );
 
   const LOOKUP = new Map(["open", "search"].map((k) => [k, true]));
@@ -258,6 +286,47 @@ export function createStreamAnalysisStore(file) {
     },
 
     /**
+     * G-2：把当前目标写成一行版本史（append-only）。
+     * 同 content_hash 不写新行（避免"重复保存"被算成一次变更）；返回 {inserted, version}。
+     * 失败由调用方 try/catch：写不进去不影响分析，只是 goal_version 标 null。
+     */
+    recordGoalHistory(row) {
+      const goal = normalizeGoal(row);
+      if (!goal) return null;
+      const profileId = goal.profile_id ?? "local-default";
+      const hash = hashGoal(goal);
+      const latest = selectLatestGoalHistory.get(profileId) ?? null;
+      if (latest && latest.content_hash === hash) return { inserted: false, version: latest.version };
+      const version = (latest?.version ?? 0) + 1;
+      insertGoalHistory.run(
+        profileId,
+        version,
+        goal.effective_from,
+        goal.text,
+        goal.intent_mode,
+        JSON.stringify(goal.topics ?? []),
+        JSON.stringify(goal.exclusions ?? []),
+        goal.exploration_level,
+        goal.reduce_time ? 1 : 0,
+        goal.override ? 1 : 0,
+        hash,
+        goal.effective_from,
+        goal.source,
+      );
+      return { inserted: true, version };
+    },
+
+    getGoalHistory(profileId = "local-default") {
+      return db
+        .prepare("SELECT * FROM goal_history WHERE profile_id = ? ORDER BY version ASC")
+        .all(profileId);
+    },
+
+    latestGoalVersion(profileId = "local-default") {
+      return selectLatestGoalHistory.get(profileId)?.version ?? null;
+    },
+
+    /**
      * 最近若干次运行（按开始时间倒序）。
      * 跨天事件（E17/E18）靠它拿到历史时长与判定快照。
      */
@@ -288,7 +357,7 @@ export function createStreamAnalysisStore(file) {
     },
 
     resetAll() {
-      db.exec("DELETE FROM mine_events; DELETE FROM mine_plays; DELETE FROM mine_runs; DELETE FROM mine_items;");
+      db.exec("DELETE FROM mine_events; DELETE FROM mine_plays; DELETE FROM mine_runs; DELETE FROM mine_items; DELETE FROM goal_history;");
     },
 
     stats() {
@@ -299,6 +368,7 @@ export function createStreamAnalysisStore(file) {
         plays: one("SELECT COUNT(*) AS n FROM mine_plays"),
         runs: one("SELECT COUNT(*) AS n FROM mine_runs"),
         unclassified: one("SELECT COUNT(*) AS n FROM mine_items WHERE cat_l1 IS NULL"),
+        goal_versions: one("SELECT COUNT(*) AS n FROM goal_history"),
       };
     },
 
@@ -312,7 +382,7 @@ export function createStreamAnalysisStore(file) {
       ).run(key, String(value));
     },
 
-    /** 导出：JSONL 三表 + 本次 run 的行。 */
+    /** 导出：JSONL 四表 + 本次 run 的行 + 目标版本史。 */
     exportRows(runId) {
       return {
         items: this.getItems(),
@@ -321,6 +391,8 @@ export function createStreamAnalysisStore(file) {
         searches: this.getEvents(runId, "search"),
         plays: this.getPlays(runId),
         runs: db.prepare("SELECT * FROM mine_runs ORDER BY started_at DESC LIMIT 50").all(),
+        // G-2：回放/审计要能读回版本史，否则旧结论对不上目标版本。
+        goal_history: db.prepare("SELECT * FROM goal_history ORDER BY profile_id ASC, version ASC").all(),
       };
     },
 

@@ -67,6 +67,11 @@ export function normalizeIngest(body, ctx) {
       const guess = ctx.inferencer.infer({ title, upName });
       if (guess.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred", cat_conf: guess.cat_conf };
     }
+    // 第四层：静态权重表（字 n-gram 线性打分）。只在前面都没结论时用，低于门槛仍算未知。
+    if (!cls.cat_l1 && ctx.textModel && title) {
+      const guess = ctx.textModel.classify({ title, upName });
+      if (guess.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred", cat_conf: guess.conf };
+    }
     items.push({
       bvid,
       url: str(raw?.url, 200),
