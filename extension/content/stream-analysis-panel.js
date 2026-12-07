@@ -551,6 +551,10 @@
    */
   NS.renderOverviewInto = function renderOverviewInto(target, overview) {
     if (!target) return false;
+    const root = (typeof target.getRootNode === "function" && target.getRootNode() instanceof ShadowRoot)
+      ? target.getRootNode()
+      : shadowRootOf();
+    if (root) ensureStyle(root);
     target.textContent = "";
     const node = renderOverview(overview);
     if (!node) return false;

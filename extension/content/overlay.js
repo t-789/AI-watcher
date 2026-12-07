@@ -224,7 +224,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     // 建议外观：值来自 /api/mine/profile 的 ball，约束来自每次 /api/mine/status 的 advice
     advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
     adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
-    streamOverview: null, streamOverviewAt: 0,
+    streamOverview: null, streamOverviewAt: 0, streamOverviewSeq: 0,
   };
 
   const host = document.createElement("div");
@@ -1168,6 +1168,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ui.goalEditing = false;
         ui.goalMessage = "";
         ui.profile = null;
+        ui.streamOverview = null;
+        ui.streamOverviewAt = 0;
+        ui.streamOverviewSeq += 1;
+        streamOverviewReq = null;
         globalThis.__aiWatcher?.setServerPaused?.(false);
       }
       await refreshProfile({ force: true });
@@ -1610,6 +1614,38 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     if (message.textContent !== text) message.textContent = text;
   }
 
+  const STREAM_OVERVIEW_TTL_MS = 10000;
+  let streamOverviewReq = null;
+
+  // 概览三块（建议搜索 / 可以点开看看 / 目标完成度）从 mine profile 的 overview 拉取，
+  // 委托 stream-analysis-panel 的 renderOverviewInto 渲染；离线或异常时静默跳过，不阻断主抽屉。
+  async function fillStreamOverview(target) {
+    if (!target || typeof analysisApi?.renderOverviewInto !== "function") return;
+    const paint = (overview) => {
+      if (!target.isConnected) return;
+      try {
+        analysisApi.renderOverviewInto(target, overview);
+      } catch { /* 概览扩展块异常不影响主抽屉 */ }
+    };
+    if (ui.streamOverview) paint(ui.streamOverview);
+    if (!ui.open || ui.online === false) return;
+    if (ui.streamOverviewAt && Date.now() - ui.streamOverviewAt < STREAM_OVERVIEW_TTL_MS) return;
+    const seq = ui.streamOverviewSeq;
+    if (!streamOverviewReq) {
+      const req = send({ type: "mineProfile" }).finally(() => {
+        if (streamOverviewReq === req) streamOverviewReq = null;
+      });
+      streamOverviewReq = req;
+    }
+    const res = await streamOverviewReq;
+    if (seq !== ui.streamOverviewSeq || !target.isConnected) return;
+    if (res && res.ok && res.data) {
+      ui.streamOverview = res.data.overview ?? null;
+      ui.streamOverviewAt = Date.now();
+      paint(ui.streamOverview);
+    }
+  }
+
   function render() {
     if (ui.drawing) return;
     ui.drawing = true;
@@ -1709,6 +1745,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   async function refreshProfile(options) {
     const force = !!(options && options.force);
+    if (force) {
+      ui.streamOverviewAt = 0;
+      ui.streamOverviewSeq += 1;
+      streamOverviewReq = null;
+    }
     if (ui.profileBusy && !force) return;
     const seq = ++ui.profileSeq;
     ui.profileBusy = true;
