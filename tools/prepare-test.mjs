@@ -2,7 +2,7 @@
 import { setupE2E, ROOT } from "./e2e/harness.mjs";
 import { join } from "node:path";
 
-const env = await setupE2E({ name: "manual" });
+const env = await setupE2E({ name: "manual", keepOnPass: true });
 const windows = process.platform === "win32";
 const quote = (value) => "'" + value.replaceAll("'", windows ? "''" : "'\\''") + "'";
 console.log("\n1. 在已配置 API 环境变量的 " + (windows ? "PowerShell" : "终端") + " 启动服务：");

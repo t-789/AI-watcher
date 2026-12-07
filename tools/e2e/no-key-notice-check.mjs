@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { ROOT, assertPortAvailable, createTestWorkspace, startTestServer, testPort } from "./harness.mjs";
+import { ROOT, assertPortAvailable, cleanupOnPass, createTestWorkspace, startTestServer, testPort } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
 
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
@@ -66,6 +66,7 @@ const LABEL = PATCH ? "patched-" : "";
 
 await assertPortAvailable(PORT);
 const env = createTestWorkspace({ name: "nokey", port: PORT });
+cleanupOnPass(env.runDir);
 console.log("验收目录（新建、未登录）：" + env.runDir + "，端口 " + PORT);
 let server = null, browser = null, serverLog = "";
 if (PATCH) {

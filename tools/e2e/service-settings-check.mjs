@@ -11,7 +11,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { ROOT, assertPortAvailable, createTestWorkspace, startTestServer, testPort } from "./harness.mjs";
+import { ROOT, assertPortAvailable, cleanupOnPass, createTestWorkspace, startTestServer, testPort } from "./harness.mjs";
 import { findChrome } from "../chrome-path.mjs";
 
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
@@ -177,6 +177,7 @@ async function exitCleanup({ browser, server }) {
 async function runVariant({ variant, port }) {
   await assertPortAvailable(port);
   const env = createTestWorkspace({ name: "service-" + variant, port });
+  cleanupOnPass(env.runDir);
   console.log("\n=== " + variant + " === 端口 " + port + "，验收目录 " + env.runDir);
   let server = null, browser = null, serverLog = "";
   const consoleErrors = [];
