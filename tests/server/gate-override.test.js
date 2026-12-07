@@ -9,8 +9,8 @@ const T0 = Date.parse("2026-11-16T08:00:00Z");
 const URL1 = "https://www.bilibili.com/video/BV1wcxi6zEsG/";
 const ID1 = contentIdFor("bilibili", canonicalizeUrl(URL1));
 
-// 「观点」类内容：门控默认不可核验
-function seed(store, type = "观点") {
+// 「娱乐」类内容：默认门控不可核验
+function seed(store, type = "娱乐") {
   store.upsertItem({ content_id: ID1, platform: "bilibili", canonical_key: canonicalizeUrl(URL1), title: "时事评论：年轻人摆烂", url: URL1, desc: "简介", comments: [], duration_s: 300,
     topics: [{ t: "news", w: 1 }], value_notes: { content_type: type }, annotation: { status: "ai", model: "m", at: 1 } });
   store.upsertSegments(ID1, [{ t: 10, t_end: 12, text: "原生刷新率提高到了180Hz" }]);
@@ -91,7 +91,7 @@ test("agent 策略下同样打 gate_override；门控判定本身不变（gate �
 
 test("POST /api/verify：只有手动触发才接受 override_gate；自动轮次一律忽略", async () => {
   const store = createFakeStore();
-  store.upsertItem({ content_id: ID1, platform: "bilibili", canonical_key: canonicalizeUrl(URL1), title: "时事评论", url: URL1, desc: "", comments: [], topics: [{ t: "news", w: 1 }], value_notes: { content_type: "观点" }, annotation: { status: "ai" } });
+  store.upsertItem({ content_id: ID1, platform: "bilibili", canonical_key: canonicalizeUrl(URL1), title: "时事评论", url: URL1, desc: "", comments: [], topics: [{ t: "news", w: 1 }], value_notes: { content_type: "娱乐" }, annotation: { status: "ai" } });
   const seen = [];
   const verifier = {
     start: async (id, options) => { seen.push(options); return { status: "running" }; },

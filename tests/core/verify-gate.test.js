@@ -8,19 +8,24 @@ const item = (topics, contentType, status = "ai") => ({
   annotation: { status },
 });
 
-test("门控：资讯/教程/评测 + 相关主题 → eligible", () => {
-  for (const type of ["资讯", "教程", "评测"]) {
+test("门控：默认（standard）放行 资讯/教程/评测/观点/vlog + 相关主题 → eligible", () => {
+  for (const type of ["资讯", "教程", "评测", "观点", "vlog"]) {
     assert.equal(gateVerification(item(["tech"], type)).status, "eligible", type);
   }
   assert.equal(gateVerification(item(["news"], "资讯")).status, "eligible");
   assert.equal(gateVerification(item(["life", "science"], "教程")).status, "eligible", "任一主题命中即可");
 });
 
-test("门控：娱乐/vlog/观点 → not_applicable，即使主题相关", () => {
-  for (const type of ["娱乐", "vlog", "观点"]) {
-    const gate = gateVerification(item(["news"], type));
-    assert.equal(gate.status, "not_applicable", type);
-    assert.match(gate.reason, new RegExp(type));
+test("门控：默认（standard）拦截 娱乐，light 拦截 观点/vlog/娱乐，guardian 全部放行", () => {
+  const stdEnt = gateVerification(item(["news"], "娱乐"));
+  assert.equal(stdEnt.status, "not_applicable");
+  assert.match(stdEnt.reason, /娱乐/);
+
+  for (const type of ["观点", "vlog", "娱乐"]) {
+    const lightGate = gateVerification(item(["news"], type), "light");
+    assert.equal(lightGate.status, "not_applicable", "light: " + type);
+    assert.match(lightGate.reason, new RegExp(type));
+    assert.equal(gateVerification(item(["news"], type), "guardian").status, "eligible", "guardian: " + type);
   }
 });
 

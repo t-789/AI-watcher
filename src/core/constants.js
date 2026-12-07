@@ -117,8 +117,8 @@ export const VERIFY = {
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
   sourcePolicyVersion: "2026-11-29a", // 发布口径、分句级缺口、预测护栏、数字绑定与中文出处/官方来源体系
+  // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
-  ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
   // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
   inputPolicyVersion: "2026-11-18a",
@@ -200,7 +200,7 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "standard",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study"]),
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
+      eligibleTypes: Object.freeze(["资讯", "教程", "评测", "观点", "vlog"]),
       strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({
@@ -233,8 +233,8 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "guardian",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study", "life"]),
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
-      strictTypeTopics: Object.freeze(["life"]),
+      eligibleTypes: null,
+      strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({
       fraction: 0.12,

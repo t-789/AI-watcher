@@ -108,21 +108,28 @@ test("判定恒定性：同一组 judged 来源在三挡下 aggregateFactVerific
   }
 });
 
-test("门控矩阵：三挡主题覆盖及 guardian 下 life 强制类型约束", () => {
+test("门控矩阵：三挡主题与内容类型梯度放行（light 严格、standard 放开观点/vlog、guardian 不限类型）", () => {
   assert.equal(gateVerification(item(["news"], "资讯"), "light").status, "eligible");
   assert.equal(gateVerification(item(["science"], "评测"), "light").status, "eligible");
+  assert.equal(gateVerification(item(["news"], "观点"), "light").status, "not_applicable");
+  assert.equal(gateVerification(item(["news"], "vlog"), "light").status, "not_applicable");
+  assert.equal(gateVerification(item(["news"], "娱乐"), "light").status, "not_applicable");
   assert.equal(gateVerification(item(["tech"], "资讯"), "light").status, "not_applicable");
   assert.equal(gateVerification(item(["study"], "教程"), "light").status, "not_applicable");
 
   assert.equal(gateVerification(item(["tech"], "资讯"), "standard").status, "eligible");
   assert.equal(gateVerification(item(["study"], "教程"), "standard").status, "eligible");
+  assert.equal(gateVerification(item(["news"], "观点"), "standard").status, "eligible");
+  assert.equal(gateVerification(item(["tech"], "vlog"), "standard").status, "eligible");
+  assert.equal(gateVerification(item(["news"], "娱乐"), "standard").status, "not_applicable");
   assert.equal(gateVerification(item(["life"], "评测"), "standard").status, "not_applicable");
 
   assert.equal(gateVerification(item(["life"], "评测"), "guardian").status, "eligible");
-  assert.equal(gateVerification(item(["life"], null), "guardian").status, "not_applicable");
-  assert.equal(gateVerification(item(["life"], "vlog"), "guardian").status, "not_applicable");
-  assert.equal(gateVerification(item(["life"], "娱乐"), "guardian").status, "not_applicable");
+  assert.equal(gateVerification(item(["life"], null), "guardian").status, "eligible");
+  assert.equal(gateVerification(item(["life"], "vlog"), "guardian").status, "eligible");
+  assert.equal(gateVerification(item(["life"], "娱乐"), "guardian").status, "eligible");
   assert.equal(gateVerification(item(["science"], null), "guardian").status, "eligible");
+  assert.equal(gateVerification(item(["game"], "资讯"), "guardian").status, "not_applicable");
 });
 
 test("自动展开矩阵：light 永不弹、standard 严守双源、guardian 放行单源一档与 weak_contradict 且继续拦截越门控/判错", () => {
