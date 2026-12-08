@@ -5,7 +5,7 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, clauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
+  bindQuote, blockingConditionMissing, claimValues, clauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
@@ -45,6 +45,9 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 25_000;
+// 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
+// 单独放宽至 45 秒；长超时耗尽后不再重复盲等第二次 45 秒。
+const VERIFY_EXTRACT_TIMEOUT_MS = 45_000;
 // 连通性自检的总期限：排队等待 + 真正发送都算在内，必须短于扩展侧 32 秒的等待，
 // 否则页面会在模型成功返回前报"离线"，用户重试一次等于再付一次钱。
 const SELF_TEST_DEADLINE_MS = 20_000;
@@ -169,11 +172,11 @@ const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价�
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
 // v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
-const CLAIM_PROMPT_VERSION = "v10"; // 缺主语裸指标/增减片段护栏与跨行主语补全提示，淘汰旧抽取缓存
+const CLAIM_PROMPT_VERSION = "v11"; // 收紧 qualifiers/entity 约束并过滤待核纯统计数值，淘汰旧抽取缓存
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // 抽取与规划各自维护版本；共享输入校验变化时同步失效。
-const PLAN_PROMPT_VERSION = "v7"; // 同步更新缺主语裸指标/增减片段规划提示与校验
+const PLAN_PROMPT_VERSION = "v8"; // 同步收紧 anchors/entity 约束，避免把待核纯统计数值写入 anchors
 const REFINE_PROMPT_VERSION = "v1";
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -191,7 +194,7 @@ const CLAIM_SYSTEM_PROMPT = [
   "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上「可核对」的都列出来，最多 8 条（服务端还会再筛掉不重要的，宁可多列）；没有可核验的陈述就输出 {\"claims\":[]}。",
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
-  '每条增加 entity（逐字摘自标题或相邻字幕的对象名称）、qualifiers（原文中的年份、型号、指标、单位、条件，字符串数组）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
+  '每条增加 entity（逐字摘自标题或相邻字幕的具体主体对象名，避免仅填「全国」这类泛地域词而把指标主体丢进 qualifiers）、qualifiers（仅填写原文中的年份、时间范围、地区、型号、版本、统计口径或测试条件，字符串数组；不要把待核验的结论数值本身，如「768.2万」「84.7万」「954万」「6.77‰」，写入 qualifiers）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
   "主语在前文省略的指标或增减短句（如「投入强度是…」「增速是…」「比上年增加…」「占比为…」），优先连同前文主语跨行摘录为完整片段；若只摘该句，entity 必须逐字回填前文最近的具体主体，不得只填「投入强度」「增速」等裸指标名，也不要拿标题里的更大范围口径顶替局部主体；前文找不到主体时标 object_state=missing。",
   '三个语用字段必须如实标注：expression 是这句话在干什么（assertion 陈述、question 提问、speculation 猜测或假设、reported 转述别人的说法）；attitude 是作者的态度（endorsed 认可、rejected 引用后否定或纠正、unknown 看不出）；object_state 是对象是否已解析（resolved 明确、ambiguous 有指代但不清楚、missing 没提对象）。问句、猜测、以及作者引用后否定的说法都不算作者主张：「有人说X，实际是Y」里的 X 标 attitude=rejected，Y 另抽一条。',
   "不要抽取画面实物身份，如‘这是一台2015款电脑’：公开资料不能核对镜头里的实物。但‘2015款电脑采用某种键盘’可核对。",
@@ -215,7 +218,7 @@ const PLAN_SYSTEM_PROMPT = [
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上可核对的都列出来，最多 8 条（服务端会再筛）；每条只包含一个核心可核对事实，不把多个测试或多个百分比捆成一句。",
   "字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   "question 是一个具体、可由外部资料回答的事实问题，不能捆绑多个独立事实。",
-  "anchors 是这句话里决定核对对象的片段：对象、年份、型号、单位、条件，必须逐字摘自标题、原句或邻近字幕，不要把画面里的实物当证据。",
+  "anchors 是这句话里决定核对对象与范围的片段：具体主体对象名（避免仅填「全国」这类泛地域词）、年份、时间范围、地区、型号、版本、统计口径或测试条件，必须逐字摘自标题、原句或邻近字幕；不要把待核验的结论数值本身（如「768.2万」「84.7万」「954万」「6.77‰」）写入 anchors，也不要把画面里的实物当证据。",
   "query 用于检索：保留对象、年份、型号和适用条件，中性表述，不超过 30 字，不要写网址、不要带引号或搜索语法。",
   "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
   "原文里出现这代/那个/它/该款等指代而无法从标题或邻近字幕确定对象时，不要猜：把原句放进 deferred，reason=ambiguous_entity；缺少年份、型号或条件时 reason=missing_condition，missing 写缺什么。",
@@ -312,6 +315,8 @@ export function createAI(options = {}) {
   const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(MAX_CONCURRENCY);
+  // 记录不支持 reasoning_effort 参数的端点×模型身份（进程内缓存，避免重复触发 400 回退）。
+  const unsupportedReasoningIdentities = new Set();
 
   // 每次真正发请求前读一次配置。读到空配置 / 无 Key / 地址非法 → null，
   // 调用方按既有方式降级（不请求、不写缓存）。返回的 Key 只属于这一次请求。
@@ -409,6 +414,16 @@ export function createAI(options = {}) {
     return chatQueue(() => sendChat(system, user, requestOptions), requestOptions);
   }
 
+  async function readErrorText(response) {
+    try {
+      if (typeof response?.text === "function") return await response.text();
+      if (typeof response?.json === "function") return JSON.stringify(await response.json());
+    } catch {
+      // 忽略错误体解析失败，按未提及参数处理
+    }
+    return "";
+  }
+
   async function sendChat(system, user, requestOptions = {}) {
     requestOptions.signal?.throwIfAborted();
     // 取得执行槽之后再读配置：排队期间用户可能刚保存过新的端点/模型/Key，
@@ -417,9 +432,13 @@ export function createAI(options = {}) {
     let config = requestOptions.signal ? await withSignal(readConfig(probe), requestOptions.signal) : await readConfig(probe);
     if (!config) throw codedError(probe.failure);
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
+    const timeoutMs = Number.isFinite(requestOptions.timeoutMs) && requestOptions.timeoutMs > 0 ? requestOptions.timeoutMs : TIMEOUT_MS;
+    const reasoningEffort = typeof requestOptions.reasoningEffort === "string" && requestOptions.reasoningEffort.trim()
+      ? requestOptions.reasoningEffort.trim() : null;
     let lastError = null;
     let usedVersion = config.version;
     let restarts = 0;
+    let reasoningFallbackUsed = false;
     for (let attempt = 0; attempt < (requestOptions.maxAttempts ?? MAX_ATTEMPTS); attempt += 1) {
       requestOptions.signal?.throwIfAborted();
       if (attempt > 0) {
@@ -443,11 +462,17 @@ export function createAI(options = {}) {
         requestOptions.used.model = config.model;
         requestOptions.used.endpoint = config.endpoint;
       }
+      const attachReasoning = Boolean(
+        reasoningEffort
+        && /^deepseek/i.test(config.model)
+        && !unsupportedReasoningIdentities.has(config.identity),
+      );
       const body = JSON.stringify({
         model: config.model,
         temperature: 0,
         response_format: { type: "json_object" },
         stream: false,
+        ...(attachReasoning ? { reasoning_effort: reasoningEffort } : {}),
         ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
         messages: [
           { role: "system", content: system },
@@ -463,7 +488,7 @@ export function createAI(options = {}) {
           body,
           // Key 不能跟着重定向走去别的主机。
           redirect: "error",
-          signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
+          signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
         });
         if (response.status >= 500) {
           lastError = new Error("upstream " + response.status);
@@ -471,6 +496,17 @@ export function createAI(options = {}) {
           continue; // 5xx 可重试
         }
         if (!response.ok) {
+          // 仅在开启 reasoning_effort 且上游 400 错误体明确提及该字段时，记录不支持并去掉参数重试一次；
+          // 其余 400（含单测空 {} 响应）保持立刻 break，不无条件重试。
+          if (response.status === 400 && attachReasoning && !reasoningFallbackUsed) {
+            const errText = await readErrorText(response);
+            if (/reasoning_effort/i.test(errText)) {
+              unsupportedReasoningIdentities.add(config.identity);
+              reasoningFallbackUsed = true;
+              attempt -= 1;
+              continue;
+            }
+          }
           lastError = new Error("upstream " + response.status);
           lastError.status = response.status;
           break; // 4xx 重试无意义
@@ -489,6 +525,8 @@ export function createAI(options = {}) {
       } catch (error) {
         if (requestOptions.signal?.aborted) throw error;
         lastError = error; // 网络/超时 → 重试
+        // 45s 长超时已耗尽时不再盲目发起第二次 45s 重试，直接交由上层如实降级
+        if (timeoutMs > TIMEOUT_MS && error?.name === "TimeoutError") break;
       }
     }
     counters.failures += 1;
@@ -678,7 +716,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "low" });
     } catch {
       parsed = null;
     }
@@ -727,7 +765,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "low" });
     } catch {
       parsed = null;
     }
@@ -762,7 +800,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "low" });
     } catch {
       parsed = null;
     }
@@ -810,7 +848,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "low" });
     } catch {
       parsed = null;
     }
@@ -852,7 +890,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used });
+      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "low" });
     } catch {
       parsed = null;
     }
@@ -1133,7 +1171,10 @@ export function validateClaims(rawClaims, sources, options = {}) {
     const allowed = [...near, sources.title, source === "desc" ? sources.desc : ""];
     const exact = (value, pool = allowed) => typeof value === "string" && value.trim() && value.length <= 80 && pool.some((s) => s.includes(value.trim()));
     const entity = exact(entry.entity) ? entry.entity.trim() : null;
-    const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : []).filter((v) => exact(v)).slice(0, 6).map((s) => s.trim());
+    const qualifiers = (Array.isArray(entry.qualifiers) ? entry.qualifiers : [])
+      .filter((v) => exact(v) && !isBareStatValue(v, text))
+      .slice(0, 6)
+      .map((s) => s.trim());
     // 语用语义（PLAN-VERIFY-IMPROVEMENTS §6）：问句、猜测、作者自己否定的引用都不是作者主张。
     // 字段缺失按"未知"处理，不默认成"作者认可"；这条规则不接受模型自报的置信度。
     const semantic = {
@@ -1196,6 +1237,17 @@ export function worthSearching(claim, sources) {
   // 无数字的机制/事件/否定陈述同样可以核对，先查哪条交给选择阶段（PLAN-VERIFY-IMPROVEMENTS §7）。
   void sources;
   return true;
+}
+
+// qualifiers 仅保留时间/地区/型号/版本/口径与测试条件：过滤待核验的纯统计数值本身，避免污染 scope.unknown。
+// 年份（2023年）、型号/版本（2025款/3.12/M5）、硬件规格（180Hz/53.8TOPs/6000mAh）与条件词（默认模式/同比）均正常放行。
+const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万|亿|‰|%|％|万人|万对|亿元|万元|个百分点)$/;
+function isBareStatValue(token, claimText = "") {
+  const text = normaliseSpace(token);
+  if (!text) return false;
+  if (BARE_STAT_VALUE_RE.test(text)) return true;
+  const compact = text.replace(/\s+/g, "");
+  return Boolean(claimText) && claimValues(claimText).some((entry) => entry.raw === compact);
 }
 
 // 去掉重复关键词后再按完整词截断，给对象、指标和条件留出检索预算。

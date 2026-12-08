@@ -8,10 +8,13 @@
   if (!pane || !drawer || pane.firstChild) return;
 
   const TICK_MS = 1000;
-  const PEEK_RETRY_MS = 10000;
-  const PEEK_RETRY_MAX = 6;
+  const PEEK_RETRY_DELAYS = [2000, 3000, 4000, 6000, 8000, 10000];
+  const PROBE_RETRY_MAX = PEEK_RETRY_DELAYS.length;
+  const PENDING_RETRY_MAX = 15;
   const POLL_MS = 5000;
+  const POLL_RUNNING_MS = 2000;
   const RUN_GIVE_UP_MS = 180000;
+  const peekDelay = (tries) => PEEK_RETRY_DELAYS[Math.min(Math.max(0, tries), PEEK_RETRY_DELAYS.length - 1)];
   const ASSESSMENT_VERSION = 1;
   const ASSESSMENTS = ["strong_contradict", "weak_contradict", "conflicting", "weak_support", "strong_support", "undetermined"];
   const ALERTS = ["strong_contradict", "weak_contradict", "conflicting"];
@@ -69,6 +72,9 @@
     transcription_uncertain: "字幕与来源存在字面差异，需要核对原音",
     same_origin: "与已采用的材料共用原件",
     origin_conflict: "同一出处的材料说法不一致，未计入",
+    release_mismatch: "统计数值仅存在小幅差异，可能属不同发布口径或修订批次，未直接计入",
+    reference_only: "仅作参考链接，不参与结论计票",
+    instance_unverified: "画面中的实物身份无法仅凭规格资料确认，未计入",
   };
   const STORE_POPUPS = "aiwatcher_verify_popups";
   const STORE_MUTED = "aiwatcher_verify_muted_kinds";
@@ -110,6 +116,7 @@
     value_mismatch: "来源里这个数值不在讲该对象的那句里",
     metric_mismatch: "来源的数字属于同一材料里的另一个指标",
     ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
+    release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
     unknown_code: "来源与这句在对象或条件上对不上",
     scope_unknown: "材料缺少这项条件/数值",
     partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -348,7 +355,9 @@
     };
     const subject = flatText(source && source.subject);
     const anchor = flatText(entity);
-    if (source && source.stance === "support" && !code) {
+    const releaseMismatch = !code && source && source.fact_exclusion === "release_mismatch";
+    const voteExcluded = Boolean(source && source.fact_vote === false);
+    if (source && source.stance === "support" && !code && !(voteExcluded && releaseMismatch)) {
       const basis = flatText(source.basis);
       let why = WHY.support;
       if (basis === "title") why = WHY.support_title;
@@ -359,7 +368,7 @@
       else if (basis === "derived_ratio") why = WHY.support_derived;
       return { ...base, kind: "support", label: SOURCE_CLASS.support, why: clip(why) };
     }
-    if (source && source.stance === "contradict" && !code) {
+    if (source && source.stance === "contradict" && !code && !(voteExcluded && releaseMismatch)) {
       const diff = flatText(source.diff);
       const why = diff === "number" ? WHY.contradict_number : diff === "time" ? WHY.contradict_time : diff === "scope" ? WHY.contradict_scope : WHY.contradict_other;
       return { ...base, kind: "contradict", label: SOURCE_CLASS.contradict, why: clip(why) };
@@ -374,8 +383,11 @@
       else if (code === "condition_mismatch") why = quoteList(mismatched) ? WHY.condition_mismatch + "（这句写的是" + quoteList(mismatched) + "）" : WHY.condition_mismatch;
       else if (code === "value_mismatch") why = WHY.value_mismatch;
       else if (code === "metric_mismatch") why = WHY.metric_mismatch;
+      else if (code === "ratio_mismatch") why = WHY.ratio_mismatch;
       return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(why) };
     }
+    // 跨阶段/修订批次的小幅统计差异：单独说明，不落入「材料缺少这项条件/数值」
+    if (releaseMismatch) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.release_mismatch) };
     // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
     if (!code && mismatched.length) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : "")) };
     if (SCOPE_CODES.includes(code)) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy(code, source, base.missing, base.notes, claimText)) };
@@ -658,8 +670,8 @@
   let v = null;
   function fresh(key) {
     return {
-      key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
-      peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
+      key, url: location.href, phase: "probe", // probe | pending | idle | running | done | none | timeout | manual | hidden
+      peekTries: 0, pendingTries: 0, pendingExhausted: false, nextPeekAt: Date.now() + 2000, startedAt: 0,
       data: null, sending: false, autoChecked: false, autoOpenedAt: 0, nextAutoAt: 0, autoRuns: 0, filter: "all",
     };
   }
@@ -764,6 +776,7 @@
     // 门控不通过时的说明：有手动结论就说清"不会再自动提示"，没有就说清"点了才查"
     const manualDone = items.some((item) => item.gate_override === true);
     const hint = {
+      pending: v.pendingExhausted ? "视频分类等待时间较长，仍在后台处理，可稍后查看。" : "已收到视频信息，正在完成内容分类，稍后自动判断是否核验。",
       running: runningHint(d),
       none: "本轮没有找到可查证的具体说法。出现新字幕后会继续核验。",
       timeout: v.failure || "本轮核验未完成，可以重试；已有结果仍保留。",
@@ -773,8 +786,9 @@
     statusHint.hidden = !hint;
     if (statusHint.textContent !== (hint || "")) statusHint.textContent = hint || "";
     subHint.hidden = subtitleHintOff || d.transcript?.subtitle_seen !== false;
+    actions.hidden = v.phase === "pending";
     primary.textContent = v.phase === "running" ? "核验中…" : v.phase === "timeout" ? "重试" : ["idle", "manual"].includes(v.phase) ? "现在核验" : "核验新内容";
-    primary.disabled = v.phase === "running";
+    primary.disabled = v.phase === "running" || v.phase === "pending";
     retry.hidden = !["done", "none"].includes(v.phase) && !(v.phase === "manual" && items.some((item) => !assessmentOf(item)));
     const progress = captureApi()?.progress?.() || {};
     const threshold = watchThreshold(d, progress.duration_s);
@@ -825,7 +839,7 @@
       cursor = node.nextSibling;
     }
     for (const [key, record] of renderedClaims) if (!keys.has(key)) { record.node.remove(); renderedClaims.delete(key); }
-    empty.hidden = counts[v.filter] > 0;
+    empty.hidden = counts[v.filter] > 0 || v.phase === "pending";
     empty.textContent = items.length ? "这一组暂无说法。" : "核验结果会显示在这里。";
     if (anchor?.isConnected && !anchor.hidden) body.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
     else body.scrollTop = scroll;
@@ -954,7 +968,10 @@
       for (const note of criteria.notes) row.appendChild(h("div", "vp-src-why vp-src-note", note));
     }
     if (source.fact_source?.origin) row.appendChild(h("div", "vp-scope", "原出处 " + source.fact_source.origin));
-    if (ASSESSMENT_EXCLUSIONS[source.fact_exclusion]) row.appendChild(h("div", "vp-scope", ASSESSMENT_EXCLUSIONS[source.fact_exclusion]));
+    const exclusionText = ASSESSMENT_EXCLUSIONS[source.fact_exclusion];
+    if (exclusionText && !(source.fact_exclusion === "release_mismatch" && !related && criteria && criteria.why === WHY.release_mismatch)) {
+      row.appendChild(h("div", "vp-scope", exclusionText));
+    }
     if (source.quote) row.appendChild(h("div", "vp-scope", "「" + source.quote + "」"));
     const tools = h("div", "vp-btns");
     // 使用来源原始标题定位；不伪造替代文章地址，不把搜索页作为证据。
@@ -1205,10 +1222,11 @@
     if (v !== current || pageKey() !== current.key || current.sending || startedAt !== current.startedAt) return;
     v.nextPeekAt = Date.now() + POLL_MS;
     if (!res || !res.ok) {
-      // 404：内容还没入库（采集稍后才上报），过一会儿再看；其余（离线等）先隐藏
-      if (res && res.status === 404 && v.peekTries < PEEK_RETRY_MAX) {
+      // 404：内容还没入库（采集稍后才上报），按阶梯退避重试；其余（离线等）转超时提示
+      if (res && res.status === 404 && v.peekTries < PROBE_RETRY_MAX) {
+        const delay = peekDelay(v.peekTries);
         v.peekTries += 1;
-        v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
+        v.nextPeekAt = Date.now() + delay;
         return;
       }
       v.phase = "timeout";
@@ -1225,17 +1243,27 @@
     v.data = d;
     const gate = d.gate && d.gate.status;
     if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
-    if (gate === "pending" && v.peekTries < PEEK_RETRY_MAX) {
-      v.peekTries += 1;
-      v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
+    if (gate === "pending") {
+      v.phase = "pending";
+      if (v.pendingTries < PENDING_RETRY_MAX) {
+        const delay = peekDelay(v.pendingTries);
+        v.pendingTries += 1;
+        v.pendingExhausted = false;
+        v.nextPeekAt = Date.now() + delay;
+      } else {
+        v.pendingExhausted = true;
+        v.nextPeekAt = Date.now() + PEEK_RETRY_DELAYS[PEEK_RETRY_DELAYS.length - 1];
+      }
       return;
     }
+    v.pendingTries = 0;
+    v.pendingExhausted = false;
     // 门控判定不变：只有"这类内容不做核验"（not_applicable）才留一个「手动核验」入口，
     // 不自作主张开跑、不自动展开；用户点了才带 override_gate 越过一次。
-    // pending 用尽重试后提示等待，手动核验只在门控有结论后开放。
+    // pending 期间保留字幕提示与进度，手动核验只在门控有结论后开放。
     if (gate === "not_applicable") {
       v.phase = d.status === "running" ? "running" : "manual";
-      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
+      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_RUNNING_MS;
       return;
     }
     if (gate !== "eligible") {
@@ -1251,12 +1279,12 @@
     }
     else if (d.status === "no_claims") v.phase = "none";
     else v.phase = "idle";
-    if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
+    if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_RUNNING_MS;
     if (v.phase === "done") await maybeAutoOpen();
   }
 
   async function startVerify(trigger = "manual", force = false) {
-    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase)) return;
+    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe", "pending"].includes(v.phase)) return;
     const current = v;
     // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
     const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
@@ -1299,12 +1327,12 @@
     else if (res.data?.status === "done") v.phase = "done";
     else if (res.data?.status === "no_claims") v.phase = "none";
     if (trigger === "auto") v.autoRuns++;
-    v.nextPeekAt = Date.now() + POLL_MS;
+    v.nextPeekAt = Date.now() + (v.phase === "running" ? POLL_RUNNING_MS : POLL_MS);
     draw();
   }
 
   function draw() {
-    const showCount = v && !["manual", "probe", "hidden"].includes(v.phase);
+    const showCount = v && !["manual", "probe", "pending", "hidden"].includes(v.phase);
     const count = showCount ? (v.data?.verifications || []).filter((item) => !item.gate_override).length : 0;
     drawer.setVerifyCount(count);
     if (drawer.isVerifyVisible()) renderCard();
