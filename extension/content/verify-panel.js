@@ -11,6 +11,13 @@
   const PEEK_RETRY_MS = 10000;
   const PEEK_RETRY_MAX = 6;
   const POLL_MS = 5000;
+  // 核验在跑时收紧到 2s：结论可能随时出来，5s 会让用户盯着空面板等。
+  const RUNNING_POLL_MS = 2000;
+  // 分类（pending）没出结果前按阶梯退避，避免每 2s 打一次服务；退到 10s 封顶。
+  const PENDING_POLL_MS = [2000, 3000, 4000, 6000, 8000, 10000];
+  const PENDING_LONG_TRIES = 15;
+  const PENDING_TEXT = "已收到视频信息，正在完成内容分类，稍后自动判断是否核验。";
+  const PENDING_LONG_TEXT = "视频分类等待时间较长，仍在后台处理，可稍后查看。";
   const RUN_GIVE_UP_MS = 180000;
   const ASSESSMENT_VERSION = 1;
   const ASSESSMENTS = ["strong_contradict", "weak_contradict", "conflicting", "weak_support", "strong_support", "undetermined"];
@@ -120,6 +127,7 @@
     evidence_conflict: "摘要与正文说法不一致，未据此判断",
     transcription: "，疑似转写差异",
     material_missing: "这条来源没有保存摘要或引文",
+    release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
     web_body: "网页正文",
     material_used: "参与判断的材料",
   };
@@ -348,6 +356,11 @@
     };
     const subject = flatText(source && source.subject);
     const anchor = flatText(entity);
+    // 发布口径造成的小幅数值差：归「对象或条件对不上」，并说清是口径差异（不落回「缺少条件/数值」）。
+    // 有显式降级码时以降级码为准。
+    if (!code && source && source.fact_exclusion === "release_mismatch") {
+      return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.release_mismatch) };
+    }
     if (source && source.stance === "support" && !code) {
       const basis = flatText(source.basis);
       let why = WHY.support;
@@ -658,8 +671,8 @@
   let v = null;
   function fresh(key) {
     return {
-      key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
-      peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
+      key, url: location.href, phase: "probe", // probe | pending | idle | running | done | none | timeout | manual | hidden
+      peekTries: 0, pendingTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
       data: null, sending: false, autoChecked: false, autoOpenedAt: 0, nextAutoAt: 0, autoRuns: 0, filter: "all",
     };
   }
@@ -735,6 +748,21 @@
       tabs.hidden = true;
       return;
     }
+    if (current.phase === "pending") {
+      // 分类没完成不等于"不能核验"：面板继续可见，把状态说清，并提前给出未开字幕提示，
+      // 但手动入口先禁用——分类都没完成，此时开跑只会白花一次检索。
+      statusHint.hidden = false;
+      const text = current.pendingTries > PENDING_LONG_TRIES ? PENDING_LONG_TEXT : PENDING_TEXT;
+      if (statusHint.textContent !== text) statusHint.textContent = text;
+      subHint.hidden = subtitleHintOff || current.data?.transcript?.subtitle_seen !== false;
+      actions.hidden = true;
+      primary.disabled = true;
+      summary.textContent = "";
+      tabs.hidden = true;
+      factsStatus.hidden = true;
+      return;
+    }
+    actions.hidden = false;
     if (renderedVideo !== v) {
       renderedVideo = v;
       renderedClaims.clear();
@@ -1225,17 +1253,19 @@
     v.data = d;
     const gate = d.gate && d.gate.status;
     if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
-    if (gate === "pending" && v.peekTries < PEEK_RETRY_MAX) {
-      v.peekTries += 1;
-      v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
+    if (gate === "pending") {
+      // 分类还没完成：不隐藏面板，只把状态说清，并按阶梯退避继续等。
+      v.phase = "pending";
+      v.pendingTries = (v.pendingTries || 0) + 1;
+      const idx = Math.min(v.pendingTries, PENDING_POLL_MS.length) - 1;
+      v.nextPeekAt = Date.now() + PENDING_POLL_MS[idx];
       return;
     }
     // 门控判定不变：只有"这类内容不做核验"（not_applicable）才留一个「手动核验」入口，
     // 不自作主张开跑、不自动展开；用户点了才带 override_gate 越过一次。
-    // pending 用尽重试后提示等待，手动核验只在门控有结论后开放。
     if (gate === "not_applicable") {
       v.phase = d.status === "running" ? "running" : "manual";
-      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
+      if (v.phase === "running") v.nextPeekAt = Date.now() + RUNNING_POLL_MS;
       return;
     }
     if (gate !== "eligible") {
@@ -1251,12 +1281,12 @@
     }
     else if (d.status === "no_claims") v.phase = "none";
     else v.phase = "idle";
-    if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
+    if (v.phase === "running") v.nextPeekAt = Date.now() + RUNNING_POLL_MS;
     if (v.phase === "done") await maybeAutoOpen();
   }
 
   async function startVerify(trigger = "manual", force = false) {
-    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase)) return;
+    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe", "pending"].includes(v.phase)) return;
     const current = v;
     // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
     const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";

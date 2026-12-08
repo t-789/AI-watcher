@@ -20,7 +20,7 @@ function resolveGatePolicy(policy) {
 
 // 返回 { status, reason }
 //   eligible        可以核验
-//   not_applicable  这类内容不做事实核验（娱乐/vlog/观点，或主题与事实无关）
+//   not_applicable  这类内容不做事实核验（该档不透的内容类型，或主题与事实无关）
 //   pending         还没打标，暂时无法判断
 export function gateVerification(item, policy) {
   const annotation = item?.annotation?.status;
@@ -31,9 +31,8 @@ export function gateVerification(item, policy) {
   if (annotation === "pending") {
     return { status: "pending", reason: "内容还没有完成打标" };
   }
-  if (contentType && VERIFY.ineligibleTypes.includes(contentType)) {
-    return { status: "not_applicable", reason: "「" + contentType + "」类内容不做事实核验" };
-  }
+  // 内容类型由档位决定（light 只放资讯/教程/评测，standard 加观点/vlog，guardian 不限）：
+  // 不再用一张全局 ineligibleTypes 一刀切，否则档位放开也没用（2026-12-08 三挡梯度）。
   const topicIds = topics.map((entry) => entry?.t).filter(Boolean);
   const matchedTopics = topicIds.filter((t) => gatePolicy.eligibleTopics.includes(t));
   if (!matchedTopics.length) {

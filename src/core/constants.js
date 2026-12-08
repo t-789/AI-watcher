@@ -200,7 +200,9 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "standard",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study"]),
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
+      // 默认档放开「观点/vlog」：这两类常以具体说法为主，值不值得核验交给门控以外的证据决定；
+      // 「娱乐」仍需用户主动越过门控（D 系列：三挡梯度，2026-12-08）。
+      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes, "观点", "vlog"]),
       strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({
@@ -233,8 +235,10 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "guardian",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study", "life"]),
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
-      strictTypeTopics: Object.freeze(["life"]),
+      // 强护航不限内容类型：观点/vlog/娱乐也放行，只有主题（game 等）与事实无关时不核验。
+      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes, "观点", "vlog", "娱乐"]),
+      // guardian 是唯一放开「生活」内容且不要求类型标注的档位（2026-12-08 三挡梯度）。
+      strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({
       fraction: 0.12,
