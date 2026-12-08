@@ -55,7 +55,8 @@ const SELF_TEST_DEADLINE_MS = 20_000;
 const DEFAULT_CACHE_IDENTITY = modelConfigIdentity({ base_url: DEFAULT_MODEL_BASE_URL, model: DEFAULT_MODEL_NAME });
 const firstText = (...values) => values.map((value) => (typeof value === "string" ? value.trim() : "")).find(Boolean) ?? null;
 const MAX_BATCH = 8;
-const MAX_CONCURRENCY = 2;
+const MAX_CONCURRENCY = 2; // 后台批量打标（label）自身并发上限，避免挤占全部请求槽
+const CHAT_QUEUE_CONCURRENCY = 5; // 共享网络队列上限：后台打标(≤2) + 专业视角(≤1) + 前台核验并发(≤2)
 const MAX_ATTEMPTS = 2; // 首次 + 1 次重试（仅网络/5xx）
 
 const CONTENT_TYPES = new Set(["评测", "教程", "资讯", "vlog", "娱乐", "观点"]);
@@ -314,7 +315,7 @@ export function createAI(options = {}) {
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
   const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
   const limiter = createLimiter(MAX_CONCURRENCY);
-  const chatQueue = createRequestQueue(MAX_CONCURRENCY);
+  const chatQueue = createRequestQueue(CHAT_QUEUE_CONCURRENCY);
   // 记录不支持 reasoning_effort 参数的端点×模型身份（进程内缓存，避免重复触发 400 回退）。
   const unsupportedReasoningIdentities = new Set();
 
@@ -716,7 +717,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "low" });
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none" });
     } catch {
       parsed = null;
     }
@@ -765,7 +766,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "low" });
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none" });
     } catch {
       parsed = null;
     }
@@ -800,7 +801,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "low" });
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none" });
     } catch {
       parsed = null;
     }
@@ -848,7 +849,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "low" });
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none" });
     } catch {
       parsed = null;
     }
@@ -890,7 +891,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "low" });
+      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "none" });
     } catch {
       parsed = null;
     }

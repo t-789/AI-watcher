@@ -106,7 +106,7 @@ test("qualifiers 过滤：剔除待核纯统计数值，放行年份/型号/硬�
   assert.notEqual(planCacheKey(statSources, "v7"), planCacheKey(statSources));
 });
 
-test("reasoning_effort：5 类核验调用对 deepseek 附带 low，非核验调用与非 deepseek 模型不附带", async () => {
+test("reasoning_effort：5 类核验调用对 deepseek 附带 none，非核验调用与非 deepseek 模型不附带", async () => {
   const sent = [];
   const fetchImpl = async (_, init) => {
     const body = JSON.parse(init.body);
@@ -144,7 +144,7 @@ test("reasoning_effort：5 类核验调用对 deepseek 附带 low，非核验调
   });
   assert.equal(sent.length, 5);
   for (const body of sent) {
-    assert.equal(body.reasoning_effort, "low", "5 类事实核验调用均应附带 reasoning_effort=low");
+    assert.equal(body.reasoning_effort, "none", "5 类事实核验调用均应附带 reasoning_effort=none");
   }
 
   // 非事实核验调用不附带 reasoning_effort
@@ -185,7 +185,7 @@ test("reasoning_effort 400 兼容回退：仅当错误体提及 reasoning_effort
   const first = await ai.extractClaims({ title: "标题A", segments: [{ t: 1, text: "2024年全国人口数据954万" }] });
   assert.equal(first.degraded, false);
   assert.equal(bodies.length, 2);
-  assert.equal(bodies[0].reasoning_effort, "low");
+  assert.equal(bodies[0].reasoning_effort, "none");
   assert.equal("reasoning_effort" in bodies[1], false);
 
   // 同一 identity 的后续请求直接不再携带 reasoning_effort
@@ -403,4 +403,33 @@ test("legacy 并发度 2 与顺序确定性 + anchorsOf 兜底过滤 + 正文补
     assert.equal(out.last_round.status, "done");
     assert.equal(maxActive, 1, "agent 策略必须保持串行");
   }
+});
+
+test("共享队列并发：后台 2 批 label 阻塞时，前台 extractClaims 仍可直接发出而不排队", async () => {
+  let releaseLabels;
+  const labelGate = new Promise((resolve) => { releaseLabels = resolve; });
+  let labelsInFlight = 0;
+  let extractCompletedWhileLabelsBlocked = false;
+  const fetchImpl = async (_, init) => {
+    const body = JSON.parse(init.body);
+    const sys = body.messages[0].content;
+    if (sys.includes("内容标注器")) {
+      labelsInFlight += 1;
+      await labelGate;
+      return okJson({ results: [] });
+    }
+    extractCompletedWhileLabelsBlocked = labelsInFlight === 2;
+    return okJson({ claims: [] });
+  };
+  const ai = createAI({ apiKey: "k", model: "deepseek-v4.1-flash", fetchImpl, perspectiveQueue: true });
+  const mkItem = (id) => ({ content_id: id, title: "测试视频 " + id, desc: "", comments: [] });
+  const l1 = ai.label([mkItem("l1")]);
+  const l2 = ai.label([mkItem("l2")]);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(labelsInFlight, 2);
+  const extracted = await ai.extractClaims({ title: "前台核验视频", segments: [{ t: 1, text: "2024年全国出生人口954万人" }] });
+  assert.equal(extracted.degraded, false);
+  assert.equal(extractCompletedWhileLabelsBlocked, true, "后台 2 批 label 占槽时，extractClaims 应直接拿到空槽完成");
+  releaseLabels();
+  await Promise.all([l1, l2]);
 });
