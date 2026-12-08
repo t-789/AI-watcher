@@ -634,3 +634,18 @@ test("备用链：取消后不再问下一家", async () => {
   assert.equal(sf.calls.length, 0);
 });
 
+test("postProcess：超长摘要截断前保留尾部显式出处到 attribution_hint，不扩大 snippet 长度", () => {
+  const filler = "全国财政收支与宏观经济运行情况数据统计分析。".repeat(35); // > 600 字
+  const out = postProcess([
+    { title: "2024年财政收支情况", url: "https://news.163.com/a/1", snippet: filler + " 来源：新华社 责任编辑：张三", engines: ["bocha"] },
+    { title: "2024年财政收支配图", url: "https://news.163.com/a/2", snippet: filler + " 图片来源：新华社", engines: ["bocha"] },
+    { title: "2024年财政收支短摘要", url: "https://news.163.com/a/3", snippet: "2024年财政收支情况 来源：新华社", engines: ["bocha"] },
+  ], "财政收支");
+
+  assert.equal(out.results.length, 3);
+  assert.equal([...out.results[0].snippet].length, 600);
+  assert.match(out.results[0].attribution_hint, /^来源：新华社/);
+  assert.equal(Object.hasOwn(out.results[1], "attribution_hint"), false);
+  assert.equal(Object.hasOwn(out.results[2], "attribution_hint"), false);
+});
+

@@ -393,7 +393,11 @@ export function postProcess(rawResults, query, limits = SEARCH) {
       dropped.duplicate += 1;
       continue;
     }
-    const snippet = cleanSnippet(r?.snippet, SEARCH.snippetMaxChars);
+    const fullSnippet = cleanSnippet(r?.snippet, Number.MAX_SAFE_INTEGER);
+    const fullChars = [...fullSnippet];
+    const snippet = fullChars.length > SEARCH.snippetMaxChars ? fullChars.slice(0, SEARCH.snippetMaxChars).join("") : fullSnippet;
+    const tailText = fullChars.length > SEARCH.snippetMaxChars ? fullChars.slice(Math.max(0, SEARCH.snippetMaxChars - 16)).join("") : "";
+    const attributionHint = extractAttributionHint(tailText);
     const hay = title + " " + snippet;
     if (relevance(query, hay) < (limits.minRelevance ?? SEARCH.minRelevance) || fullTermHits(query, hay) < (limits.minFullTerms ?? SEARCH.minFullTerms)) {
       dropped.irrelevant += 1;
@@ -404,6 +408,7 @@ export function postProcess(rawResults, query, limits = SEARCH) {
       title,
       url,
       snippet,
+      ...(attributionHint ? { attribution_hint: attributionHint } : {}),
       site: registrableDomain(host),
       published_at: normaliseDate(r?.published_at),
       engines: Array.isArray(r.engines) ? r.engines : [],
@@ -459,6 +464,16 @@ export function cleanSnippet(value, max) {
   if (css && [...text].length < 8) return ""; // 清完什么都不剩，说明整段都是样式代码
   const chars = [...text];
   return chars.length > max ? chars.slice(0, max).join("") : text;
+}
+
+// 摘要截断前从被裁掉的尾部提取显式出处短语，仅用于本地来源归档，不扩大外发给模型的 snippet 长度。
+const TAIL_ATTRIBUTION_RE = /(?<!图片|配图|插图|视频|音频|封面|图|非|无)(?:(?:本文(?:转载|转自|来源)|稿件来源|原文(?:来源|出处)?|文章来源|转载自|转自|来源|供稿|source)\s*[：:]\s*[^\s。；;）)】\]<>]{1,48}|(?:原文链接|原文地址|来源链接)\s*[：:]\s*https?:\/\/[^\s<>，。；、）)]{4,80})/iu;
+function extractAttributionHint(tailText) {
+  if (!tailText) return "";
+  const match = tailText.match(TAIL_ATTRIBUTION_RE);
+  if (!match) return "";
+  const chars = [...match[0].trim()];
+  return chars.length > 80 ? chars.slice(0, 80).join("") : chars.join("");
 }
 
 function hostOf(url) {

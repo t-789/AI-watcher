@@ -731,3 +731,48 @@ test("v2 来源名单修订：补齐一档机关/标准库/厂商/国际组织�
   assert.equal(factSourceFor(page("in.ali213.net/yjjc/202408/21927.html", "苹果m4芯片是几纳米_游侠网", "4nm"), { text: "苹果 M4 制程" }, catalog).tier, 3);
 });
 
+test("2026-12-08a 来源目录扩宽与出处识别：新增一二级域名、门户导语出处与社区隔离", () => {
+  // 1) 一档新增：同源官方子域、部委、任务子域与同行评议期刊
+  assert.equal(factSourceFor(page("www.apple.com.cn/macbookair/specs.html", "MacBook Air (M4) 技术规格", "M4 芯片规格"), { text: "MacBook Air M4 芯片规格" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("www.apple.com.cn/shop/buy-mac/macbook-air/MC6L4CH/A", "定制 MacBook Air", "购买页面"), { text: "MacBook Air M4 芯片规格" }, catalog).tier, 3);
+  assert.equal(factSourceFor(page("docs.microsoft.com/zh-cn/dotnet/whats-new", ".NET 9 新增功能", ".NET 9 正式发布"), { text: ".NET 9 新特性" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("jwst.nasa.gov/content/science/index.html", "James Webb Space Telescope", "NASA JWST"), { text: "韦伯望远镜" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("link.springer.com/article/10.1007/s00000", "The Revision of the SI", "Peer-reviewed article"), { text: "国际单位制修订" }, catalog).tier, 1);
+  assert.equal(factSourceFor(page("www.cnipa.gov.cn/art/2025/1.html", "2024年专利统计", "国家知识产权局发布"), { text: "2024年发明专利授权量" }, catalog).tier, 1);
+
+  // 2) 今日头条按 attribution:true 分流：可追溯出处进二档，无出处或含营销话术留三档
+  const ttAgency = factSourceFor(page("www.toutiao.com/article/1/", "长江流域水质为优 - 今日头条", "生态环境部今日向媒体公布了2024年全国地表水环境质量状况。"), { text: "2024年全国地表水优良断面比例" }, catalog);
+  assert.equal(ttAgency.tier, 2);
+  assert.equal(ttAgency.origin, "生态环境部");
+  const ttDateline = factSourceFor(page("www.toutiao.com/article/2/", "Debian 11 结束支持 - 今日头条", "IT之家 9 月 1 日消息，Debian 11 结束官方 LTS 支持。"), { text: "Debian 11 结束支持" }, catalog);
+  assert.equal(ttDateline.tier, 2);
+  assert.equal(ttDateline.origin, "IT之家");
+  assert.equal(factSourceFor(page("www.toutiao.com/article/3/", "温馨提示！明天截止 - 今日头条", "快去办理专项附加扣除。"), stats, catalog).tier, 3);
+  assert.equal(factSourceFor(page("www.toutiao.com/article/4/", "国家统计局公布数据", "国家统计局最新数据显示，小编提醒大家点击上方关注我们。"), stats, catalog).tier, 3);
+
+  // 3) CREDIT 粘连与中文顿号、_网易订阅不误杀、图片来源不误判
+  const gluedCredit = factSourceFor(page("www.163.com/dy/article/JNS8S1D80514RF2M.html", "最新标准今起实施！市场监管总局_网易订阅", "新标准有哪些变化一起来看看吧来源:中国政府网、市场监管总局编辑:陈美莹"), { text: "GB 2760-2024 实施日期" }, catalog);
+  assert.equal(gluedCredit.tier, 2);
+  assert.equal(gluedCredit.origin, "中国政府网");
+  assert.equal(factSourceFor(page("www.163.com/dy/article/2.html", "网传消息_网易订阅", "本文配图图片来源：新华社，内容为个人整理。"), stats, catalog).tier, 3);
+
+  // 4) 新增部委别名联动门户标题/导语识别，且导语机构引述不误伤 gov.cn 一档
+  const ifengCnipa = factSourceFor(page("finance.ifeng.com/c/1", "国家知识产权局:2024年共授权发明专利104.5万件", "最新专利统计数据公布。"), { text: "2024年发明专利授权量" }, catalog);
+  assert.equal(ifengCnipa.tier, 2);
+  assert.equal(ifengCnipa.origin, "国家知识产权局");
+  const qqLead = factSourceFor(page("new.qq.com/rain/a/1", "减税降费超2.6万亿元", "从国家税务总局获悉，2024年减税降费及退税26293亿元。"), { text: "2024年减税降费" }, catalog);
+  assert.equal(qqLead.tier, 2);
+  assert.equal(qqLead.origin, "国家税务总局");
+  assert.equal(factSourceFor(page("www.gov.cn/zhengce/jiedu/202501/a.htm", "2024年财政收入", "财政部发布2024年财政收支数据。"), { text: "2024年全国一般公共预算收入" }, catalog).tier, 1);
+
+  // 5) 社区子域严格隔离 + attribution_hint 本地出处兜底
+  assert.equal(factSourceFor(page("www.infoq.cn/article/1", "技术文章", "InfoQ 报道"), python, catalog).tier, 2);
+  assert.equal(factSourceFor(page("xie.infoq.cn/article/1", "个人专栏", "写作社区投稿"), python, catalog).tier, 3);
+  assert.equal(factSourceFor(page("www.autohome.com.cn/drive/202501/1.html", "实测续航", "汽车之家评测"), { text: "纯电续航" }, catalog).tier, 2);
+  assert.equal(factSourceFor(page("club.autohome.com.cn/bbs/thread-1.html", "车主讨论", "论坛发帖"), { text: "纯电续航" }, catalog).tier, 3);
+
+  const byHint = factSourceFor({ ...page("news.163.com/25/0117/1.html", "宏观数据解读", "正文中未截到尾部出处。"), attribution_hint: "来源：新华社" }, stats, catalog);
+  assert.equal(byHint.tier, 2);
+  assert.equal(byHint.origin, "新华社／新华网");
+});
+

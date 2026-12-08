@@ -5,7 +5,7 @@ import { hasMention, isPublisherEntity, metricKeysOf, normaliseText, sameNamedOb
 
 const USER_AREA = /(?:^|\/)(?:forum|forums|bbs|blog|community|comments?|ask|opinion|profile|user|author|wenda)(?:\/|$)/i;
 const COMPARATIVE = /行业.{0,6}(?:最佳|领先|第一)|全网.{0,6}(?:最快|最强)|实测|跑分|基准测试|负载|(?:更长|更快|优于|优胜|领先于)|领先.{0,8}%|[提升降低]+.{0,8}%|compared\s+(?:to|with)|\bbenchmark\b/i;
-const CREDIT = /(?:^|[\s（【\[(。；;])(?:本文(?:转载|转自|来源)|稿件来源|原文(?:来源|出处)?|文章来源|转载自|转自|来源|供稿|source)\s*[：:]?\s*/giu;
+const CREDIT = /(?:(?:^|[\s（【\[(。；;])(?:本文(?:转载|转自|来源)|稿件来源|原文(?:来源|出处)?|文章来源|转载自|转自|来源|供稿|source)\s*[：:]?\s*|(?<!图片|配图|插图|视频|音频|封面|图|非|无)(?:本文(?:转载|转自|来源)|稿件来源|原文(?:来源|出处)?|文章来源|转载自|转自|来源|供稿)\s*[：:]\s*)/giu;
 export function compileFactSources(tiers) {
   const rules = [];
   const publishers = new Map();
@@ -41,7 +41,7 @@ export function compileFactSources(tiers) {
 function creditedPublisher(material, aliases) {
   for (const match of material.toLowerCase().matchAll(CREDIT)) {
     const credit = material.toLowerCase().slice(match.index + match[0].length).replace(/^[《「『“]/, "");
-    const hit = aliases.find(([alias]) => credit.startsWith(alias) && /^(?:$|[\s.,，。！!：:；;）)】\]》」”／/]|\d{1,4}[月日年])/.test(credit.slice(alias.length)));
+    const hit = aliases.find(([alias]) => credit.startsWith(alias) && /^(?:$|[\s.,，、。！!：:；;）)】\]》」”／/｜|]|\d{1,4}[月日年]|(?:编辑|责编|记者)[：:])/.test(credit.slice(alias.length)));
     if (hit) return hit[1];
   }
   return null;
@@ -76,13 +76,37 @@ function reportedPublisher(material, aliases) {
   return null;
 }
 
-const NON_EDITORIAL_MARK = /小编|宝妈|点击上方|关注我们|蓝字|网易订阅|搜狐号|百家号/;
+const NON_EDITORIAL_MARK = /小编|宝妈|点击上方|关注我们|蓝字|网传|据网友|听说|爆料称/;
 function headlineAgencyPublisher(title, material, agencyAliases) {
   if (!title || NON_EDITORIAL_MARK.test(material)) return null;
   const head = title.trim().replace(/^[【\[「『“\s]+/, "").toLowerCase();
   if (!head) return null;
   const hit = agencyAliases.find(([alias]) => head.startsWith(alias) && /^\s*[：:]/.test(head.slice(alias.length)));
   return hit ? hit[1] : null;
+}
+
+// 导语/开篇权威机构引述句式（仅限一档官方机构，且限定前 180 字与无营销号话术）：
+// 覆盖「从国家税务总局获悉」「国家税务总局最新数据显示」「生态环境部今日向媒体公布了」等高频新闻导语。
+const LEAD_AGENCY_TAIL = /^(?:(?:近日|今日|今天|昨日|日前|最新|\d{1,2}\s*月\s*\d{1,2}\s*日|\d{1,2}\s*日)?\s*(?:向媒体|对外|正式|联合)?(?:发布|公布|印发|披露|通报)(?:了)?(?:的)?(?:最新)?(?:数据|消息|公报|报告|统计|公告|通知|标准)?|(?:最新|官方)?数据(?:显示|表明)|(?:发布|公布|披露)的(?:最新)?数据(?:显示|表明))/u;
+function leadAgencyPublisher(material, agencyAliases) {
+  if (!material || NON_EDITORIAL_MARK.test(material)) return null;
+  const lead = material.slice(0, 180).toLowerCase();
+  for (const [alias, name] of agencyAliases) {
+    if (alias.length < 2) continue;
+    let from = 0;
+    while (from < lead.length) {
+      const at = lead.indexOf(alias, from);
+      if (at < 0) break;
+      from = at + alias.length;
+      const before = at === 0 ? "" : lead[at - 1];
+      const after = lead.slice(at + alias.length, at + alias.length + 28);
+      if (before === "从" && /^(?:获悉|了解到)/.test(after)) return name;
+      if ((!before || /[\s【\[「『“（(：:，,。；;｜|]/.test(before)) && LEAD_AGENCY_TAIL.test(after)) {
+        return name;
+      }
+    }
+  }
+  return null;
 }
 
 const matchedHost = (host, rule) => rule.suffix ? hostMatches(host, rule.host) : host === rule.host;
@@ -120,7 +144,7 @@ export function factSourceFor(source, claim, catalog) {
   const host = hostOf(source?.url);
   const group = registrableDomain(host);
   const title = String(source?.title ?? "");
-  const material = title + " " + String(source?.snippet ?? "");
+  const material = [title, String(source?.snippet ?? ""), String(source?.attribution_hint ?? "")].filter(Boolean).join(" ");
   const context = [claim?.text, claim?.context?.entity, claim?.context?.trim, claim?.context?.title, ...(claim?.context?.qualifiers ?? [])].filter(Boolean).join(" ");
   if (!host) return sourceInfo(3, null, "", null, "无有效公开链接", null);
   const u = new URL(source.url);
@@ -136,9 +160,12 @@ export function factSourceFor(source, claim, catalog) {
       (rule.category !== "vendor" || !COMPARATIVE.test(context))) {
     return sourceInfo(1, publisher, publisher, rule.id, rule.reason, rule.scope, null);
   }
-  if (rule?.tier === 2 && (!USER_AREA.test(path) || rule.path) &&
-      (!rule.attribution || (origin && catalog.aliases.some(([, known]) => known === origin)))) {
-    return sourceInfo(2, publisher, origin ?? publisher, rule.id, rule.reason, rule.scope, fromOther);
+  if (rule?.tier === 2 && (!USER_AREA.test(path) || rule.path)) {
+    const resolvedOrigin = origin ?? (rule.attribution ? leadAgencyPublisher(material, catalog.agencyAliases ?? []) : null);
+    const resolvedFromOther = resolvedOrigin && resolvedOrigin !== publisher ? resolvedOrigin : null;
+    if (!rule.attribution || (resolvedOrigin && catalog.aliases.some(([, known]) => known === resolvedOrigin))) {
+      return sourceInfo(2, publisher, resolvedOrigin ?? publisher, rule.id, rule.reason, rule.scope, resolvedFromOther);
+    }
   }
   const agency = catalog.fallback.find((entry) => matchedHost(host, entry) && host !== entry.host);
   // 表外机构只给职责与地域经材料显式对应的原始公开记录；转发中央政策或国家标准归入二档并按原机构归组。
