@@ -10,7 +10,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { normalizeGoal } from "../../core/stream-analysis/facts.js";
+import { normalizeGoal } from "../../core/stream-analysis/goal.js";
 import { hashGoal } from "../../core/stream-analysis/models/glue.js";
 
 const SCHEMA = `

@@ -256,8 +256,8 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | POST `/api/mine/ingest` | `items` 与 `events`，各事件可带访问标识；错误和失败保留在本模块 |
-| GET `/api/mine/profile` | 当前生成器为 `stream-analysis/v5`；返回 `run`、`samples`、`situation`、`conclusion`、`display`、`events`、`notes`、`blockers` 和诊断；另含内部判定层的 v5 增量字段与新逻辑模型层字段（见下） |
-| GET `/api/mine/ball?bvid=<BV>` | 悬浮球专用：按新逻辑 D8 做条目级前瞻并给策略，不等说话层（见“悬浮球的快通道”） |
+| GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / normative / claims / strategy / advice / plan / progress / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段 |
+| GET `/api/mine/ball?bvid=<BV>` | 悬浮球专用：按新逻辑 D8 做条目级前瞻并给策略，不等表述层（见“悬浮球的快通道”） |
 | GET `/api/mine/status` | 计数、AI 状态、分类信息 |
 | POST `/api/mine/walkthrough` | 写入界面走查资料 |
 | POST `/api/mine/ai` | 设置是否启用结论改写 |
@@ -271,21 +271,13 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 | 字段 | 含义 |
 | --- | --- |
-| `verdict` | 唯一裁决结果 `{state, reason, evidence, decided_by, subject, conflicts, baseline_version}`。`state` 取 `watch / skip / abstain`（没有第四种）；`reason` 取 `ok / no_goal / low_known_rate / fresh_goal / no_signals / no_content_signal / insufficient_samples / excluded / module_error:<模块名>` |
-| `discourse` | `SemUnit[]`，**不是句子**：`{id, claim:{subject,relation,object}, strength:"on"\|"hint", evidence[], limits[], banned[]}`。`id` 取 `N0 / N1 / N2 / N3 / N7 / S1–S5 / P1–P5`；禁语命中的单元整条丢弃 |
-| `overview` | **界面已不再渲染**（新逻辑上线后概览改用 `advice` / `supply.coverage` / `normative`），字段保留仅为兼容：`{search[], candidates[], progress}`。`search` 项为 `{kind:"category"\|"keyword", label, query}`，`candidates` 项为 `{bvid, title, url, cat_l1}`，`progress` 为 `string \| null` |
-| `ball` | `"good" / "bad" / null`，只给外观，不含任何文字 |
-| `baseline_version` | 判定层使用的冻结基准版本，当前为 `1` |
-| `speech` | 说话层（表达层）结果，见下节 |
-| `internal` | **只进诊断、不进界面**：`known_rate / samples / window{days,fresh,from,to} / baseline_version / goal_version / text_source / withdraw / dwell / align / mismatch / options / text / text_llm / speech / discourse_main / discourse_total / errors` |
+| `expression` | 表述层结果：`{available, reason, readout[], evidence[], overview, model, cached, dropped[], coverage_missing[]}`，见下节 |
 
 规则要点：
 
 - 阈值只来自 `config/stream-analysis/baseline.json`（M0 冻结值）。缺文件、缺键或取值非法时 mine 模块**启动即不启用**，不静默补默认值、不带半套阈值运行。
-- 单个模型抛错 → 该次 `verdict.reason = "module_error:<模块>"`，`internal.errors[]` 记一条，其余新字段照常返回；整体组装失败也只降级为 `abstain`，**不返回 500**。
-- 环境变量 `STREAM_ANALYSIS_INTERNAL=0`（或 `createStreamAnalysis({internal:false})`）→ 完全跳过本层（含 `speech`），响应与加它之前逐字段一致。
-- `discourse` 中最多 `NARRATIVE_MAX` 个单元进正文，`internal.discourse_main` 列出是哪几个；其余只进依据区。
-- `verdict` 的判定对象是**当前这条**（窗口内最后一次曝光）；`discourse` / `overview` 是窗口级，`speech` 只消费 `discourse` 的前 `NARRATIVE_MAX` 个单元。
+- 单个模型抛错 → 只记一条日志，其余字段照常返回；整体组装失败时 `models_version=null`、`expression.reason="no_facts"`，**不返回 500**。
+- 旧判定层（`verdict / discourse / overview / ball / internal`）已随旧表述策略一起删除；用户读到的文字只来自 `expression`。
 
 ### 新逻辑模型层（`models_version = "newlogic/v1"`）
 
@@ -293,7 +285,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 | 字段 | 含义 |
 | --- | --- |
-| `models_version` | 固定字符串 `"newlogic/v1"`；缺这个字段说明模型层没跑（`STREAM_ANALYSIS_INTERNAL=0` 或组装失败），界面据此退回旧结构 |
+| `models_version` | 固定字符串 `"newlogic/v1"`；为 `null` 说明判定层组装失败（界面只显示"这次没算出结论"） |
 | `gaps` | **八条，固定顺序** `D1_direction / D2_volume / D3_horizon / D4_depth / D5_initiative / D6_consistency / D7_exclusion / D8_feasibility`。每条 `{key, state:"on"\|"off"\|"unknown", value, evidence:string[], reason}`。**没有计划时八条全 `unknown` 且 `reason="no_plan"`**；判不了的原因码见下 |
 | `forms` | `{form, evidence:string[]}[]`，`form` 取 `F1_fast_switch / F2_deep_view / F3_concentrated / F4_spread / F5_accelerating / F6_follow_supply / F7_revisit`。可同时成立多条，也可以为空数组 |
 | `supply` | 供给形态：`{n, unknown_rate, comp{类目:占比}, richness, rep_entropy, rep_run, rep_up, tempo_dur, tempo_gap, tier{}, wrap, coverage[{cat, plan_weight, supply_share, gap}], alignment, exploration, flags{usable_comp, tempo_fast, tempo_slow, tier_single, coverage_gap}}` |
@@ -308,12 +300,12 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 `gaps[].reason` 取值：`no_plan / no_plan_topics / insufficient_known / no_budget / no_horizon_or_criteria / no_pace_series / no_criteria_or_samples / plan_not_directed / no_exclude / missing_budget_horizon_criteria`。前三者要分开：**没有计划、计划里解析不出方向、归类未知太多是三件事**。
 
 - 阈值全部是 `T0`（设计决定 / 沿用冻结值），没有一条来自文献；真实数据未校准，出现“判不了”是预期输出，不是错误。
-- 这一层失败只记日志、返回 `null`：`profile` 不出现新字段，旧字段（`verdict` / `discourse` / `display` / `events`）照常返回，**不返回 500**。
-- 界面读法：浏览分析面板的「判定」区渲染 `gaps` / `forms` / `claims`；抽屉「概览」页渲染 `advice` / `supply.coverage` / `normative`。`discourse` 仍只喂说话层，**新逻辑下不再在依据区重复渲染**。
+- 这一层失败只记日志、返回 `null`：`profile.models_version=null`，其余字段按缺失处理，**不返回 500**。
+- 界面读法：浏览分析面板只渲染 `expression`（解读 / 依据），抽屉「概览」页渲染 `expression.overview`。`gaps` / `forms` / `claims` / `advice` / `supply` / `normative` 是判定层字段，只供表述层与诊断使用，不直接上屏。
 
 ### 悬浮球的快通道 `GET /api/mine/ball?bvid=`
 
-球按秒级轮询，所以它有一条自己的路径：不跑旧管线、不读历史、不组装 `discourse`/`overview`、**不等说话层**，也不写 `run.summary`。字段：
+球按秒级轮询，所以它有一条自己的路径：不跑旧管线、不读历史、不组装 `discourse`/`overview`、**不等表述层**，也不写 `run.summary`。字段：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -328,27 +320,32 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 - **不带 `bvid` 时不猜**：`prospective.state="abstain"`、`reason="no_target"`、`ball=null`。扩展每次轮询都从 `location.pathname` 取当前视频的 BV 号一起发过来。
 - 页面上的那条视频不在条目账本里（还没被采集到）时同样 `no_target`。
-- `internal:false`（`STREAM_ANALYSIS_INTERNAL=0`）时 `ball` 恒为 `null`、`prospective` 为 `null`，形状不变。
 - 冷却与次数上限在扩展侧执行（同一条内容 24 小时一次、一轮最多 5 次、间隔 ≥60 秒）；服务端只给值，不管界面。
 
-### 说话层 `speech`（只改措辞，没有本地模板兜底）
+### 表述层 `expression`（一个出口，没有 API 就不工作）
+
+判定层只产出结构化结论；用户读到的每个字都由表述层按「事实单」生成，分三块：
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
-| `available` | boolean | 这次是否真的由模型生成了句子 |
-| `reason` | string | `ok / pending / no_key / no_exit / failed / noncompliant / no_units / internal_off`。非 `ok` 时 `lines` 为空 |
-| `pending` | boolean | 只有 `reason="pending"` 时为 `true`：模型还在后台成句，下一次轮询再来取 |
-| `lines` | `{id, text}[]` | 每个单元一句话，`id` 必须等于某个 `discourse[].id`；最多 `NARRATIVE_MAX` 句 |
-| `model` | `string \| null` | 实际产出这份结果的模型名（不是默认模型的名） |
-| `cached` | boolean | 是否命中说话层缓存（同一单元集合 + 同一端点×模型身份） |
-| `rejected` | `{id, why}[]` | **只进诊断**：哪几句被哪条规则丢掉（`banned:* / new_number:* / new_entity:* / claim_lost / strength_softened / language:* / unknown_id`） |
-| `text_source` | `"llm" \| "rule"` | 目标文本是谁解析的（见下） |
+| `available` | boolean | 这次是否真的生成了可用的三块 |
+| `reason` | string | `ok / pending / no_key / no_exit / failed / noncompliant / no_facts / no_claims / internal_off` |
+| `pending` | boolean | 只有 `reason="pending"` 时为 `true`：模型还在生成，下一次轮询再来取 |
+| `readout` | `string[]` | 解读：1–3 段，**不含数字**，覆盖所有成立结论（可合并） |
+| `evidence` | `{claim_id, text}[]` | 依据：每条结论 1 句，**含精确数字**（「31 条里 22 条」），数字必须来自该结论的 stat |
+| `overview` | `{headline?, basis?, direction?, criteria?}` | 概览：方向建议 + 为什么 + 方向覆盖 + 判据达成；`headline` 只能落在 继续/换方向/搜一下/先停下 |
+| `model` | `string \| null` | 实际产出这份结果的模型名 |
+| `cached` | boolean | 是否命中缓存（事实单哈希 + 端点×模型身份） |
+| `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉 |
+| `coverage_missing` | `string[]` | 解读漏掉的结论 id（非空即整次不可用） |
 
-- **没有 Key、调用失败或输出全不合规时不生成任何固定模板句**（本轮取消“不用大模型的说话模式”）。`available:false` 时面板显示“需要配置 API Key 才能生成解读”一类提示，并照常渲染结构化依据（`discourse` / `display` / `events`）。
-- **模型调用不挡首屏**：有 Key 时成句是后台任务，本次请求最多等 300ms 蹭一次已快出结果的调用，否则回 `reason="pending"`；同一批单元的所有轮询共用同一个任务，失败后 60 秒内不重试。所以 `profile` 的响应时间不再由模型决定（实测首次 ~0.6s、之后毫秒级），面板先画框架与依据，只等解读那一块。
-- 成句只走 `src/server/ai.js` 那一个出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户已保存的凭据全由那条链路负责；说话层不读环境变量里的 Key，也不新增请求通道。
-- 逐句校验（不合规**整句丢弃**，不改写、不补句）：单句 8–40 字；全局禁语（因果 / 定性 / 价值 / 医疗）命中即丢；句子里的数字与 13 类目名必须能在该单元的 `claim/evidence/limits` 里找到；`claim` 的 relation+object 语义必须仍在；`strength="on"` 的句子不许被写成“可能 / 也许”。
-- 目标文本解析（`src/server/stream-analysis/text-llm.js`）：输出受控 JSON（13 类目权重 / 关键词 / 排除项 / 时间预算 / 期限 / 方向 / influence 0–1），逐字段校验，非法字段丢弃；关键词与排除项必须**逐字摘自用户原文**。查询顺序是「内存缓存命中 → 直接用（`text_source="llm"`）→ 未命中则用纯规则并把 `influence` 压到 `0`、同时把模型解析放后台」，模型结果就绪后下一次请求自动采用。模型不可用（无出口/无 Key）时不产出文本画像。**不报错，也不输出“没听懂”**。
+规则：
+
+- **没有 Key 就不工作**：`available:false` + `reason:"no_key"`，不生成任何模板句、不显示结构化数据；面板只显示「需要连接模型」和入口。
+- **事实单是唯一输入**（`buildFactSheet(models)`）：每条命题是完整一句话，每个 stat 是「动作 + 精确数字」；模型只能整串使用，不许换算、不许新增。
+- **校验器逐块裁决**（`expression/validate.js`）：解读不许有数字（类目名里的除外）、内部词、因果、替用户下判断；依据必须引用该结论自己的 stat、数字不许越界、`strength=on` 不许被说成「可能」；概览动作必须四选一、不许建议改计划、不许与解读矛盾。不合规**整块丢弃并重试一次**，仍不过就如实报 `noncompliant`，**不补模板句**。
+- **不挡首屏**：有 Key 时在后台生成，本次最多等 300ms，否则回 `pending`；同一张事实单只跑一次，失败 60 秒内不重试。
+- 只走 `src/server/ai.js` 唯一出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户凭据都由那条链路负责。
 
 存储兼容增补：`mine.db` 新增 `goal_history(profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)`，`CREATE TABLE IF NOT EXISTS`、append-only、同 `content_hash` 不重复写。`GET /api/mine/export` 多出 `"kind":"goal_history"` 行；`GET /api/mine/status` 多出 `baseline_version` 与 `internal_layer`。
 

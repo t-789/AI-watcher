@@ -13,8 +13,7 @@ import { loadStreamAnalysisConfig, checkStreamAnalysisConfig, loadBaselineConfig
 import { loadBaseline } from "../../core/stream-analysis/baseline.js";
 import { normalizeIngest, IngestError } from "./ingest.js";
 import { createProfileService } from "./profile.js";
-import { createLlmJoin } from "./llm-join.js";
-import { createSpeech } from "./speech.js";
+import { createExpress } from "./express.js";
 import { createTextLlm } from "./text-llm.js";
 
 const BODY_LIMIT = 1024 * 1024;
@@ -134,21 +133,12 @@ export function createStreamAnalysis(opts = {}) {
   // AI 开关：默认关闭（counter/08 §1）
   let aiEnabled = store.metaGet("ai_enabled");
   aiEnabled = aiEnabled == null ? !!cfg.ai?.enabled_default : aiEnabled === "1";
-  const llm = createLlmJoin({
-    // 传函数而不传布尔：开关由用户设置，可用性由凭据决定，两者都不能在这里拍成快照。
-    enabled: () => aiEnabled,
-    ai,
-    timeoutMs: cfg.ai?.timeout_ms ?? 8000,
-    cachePath: join(dataDir, "mine-ai-cache.jsonl"),
-    log,
-  });
 
-  // 说话层（表达层）：SemUnit[] → 模型成句。与旧「结论改写」不同，它没有本地模板兜底，
-  // 不可用时如实返回 available:false（本轮硬规则）。Key 由 ai.js 那条链路读取，本模块不碰。
-  const speech = createSpeech({
+  // 表述层（表达层）：事实单 → 解读 / 依据 / 概览。没有 Key 就不工作：
+  // 不可用时如实返回 available:false，不生成任何模板句。Key 由 ai.js 那条链路读取，本模块不碰。
+  const express = createExpress({
     ai,
-    timeoutMs: cfg.ai?.timeout_ms ?? 8000,
-    categories: cfg.classes ?? [],
+    timeoutMs: cfg.ai?.timeout_ms ?? 12000,
     log,
   });
   // 目标文本的模型解析：失败退回纯规则（core/models/text.js），不给用户任何文字解释。
@@ -159,14 +149,12 @@ export function createStreamAnalysis(opts = {}) {
     cfg,
     configHash: loaded.configHash,
     taxonomyVersion: loaded.taxonomyVersion,
-    llm,
     textLlm,
-    speech,
+    express,
     now,
     log,
     getGoal,
     baseline,
-    internalEnabled,
   });
 
   async function handleIngest(req, res) {
@@ -238,18 +226,20 @@ export function createStreamAnalysis(opts = {}) {
       // 分区补全已移除（组员审查 P1-2）：不再调用平台接口，分类只靠页面信息 + 标题推断
       enrich: { enabled: false },
       ai: {
-        enabled: llm.enabled,
-        mode: llm.mode,
-        model: llm.model,
-        has_key: llm.available,
-        // 说话层现在是否能用（有出口 + 有 Key）。界面据 profile.speech 渲染，这里只给诊断。
-        speech: { available: speech.available, reason: speech.reason, text_llm: textLlm.available },
+        // 表述层始终启用；能不能出字由凭据决定（无 Key 时 available:false，界面只提示连接）。
+        enabled: true,
+        mode: express.available ? "live" : "degraded",
+        model: express.model,
+        has_key: express.available,
+        // 兼容字段：界面据 profile.expression 渲染，这里只给诊断。
+        speech: { available: express.available, reason: express.reason, text_llm: textLlm.available },
+        expression: { available: express.available, reason: express.reason },
       },
       classes: loaded.cfg.classes,
       calibration_tier: "T0",
       // 静态基准版本（兼容增补）：判定层用哪一版冻结阈值，可从这里回查。
       baseline_version: baseline?.VERSION ?? null,
-      internal_layer: internalEnabled,
+      internal_layer: true,
       // 建议外观（看/不看）的界面侧约束：数值来自冻结基准，扩展只读不算。
       advice: baseline ? {
         ball_min_visible_ms: baseline.BALL_MIN_VISIBLE_MS,
@@ -284,8 +274,17 @@ export function createStreamAnalysis(opts = {}) {
     const body = await readJSON(req);
     aiEnabled = body?.enabled === true;
     store.metaSet("ai_enabled", aiEnabled ? "1" : "0");
-    // 不重建实例：开关通过 enabled() 读取，重建只会把可用性拍成旧快照。
-    json(res, 200, { ok: true, ai: { enabled: llm.enabled, mode: llm.mode, has_key: llm.available } });
+    // 旧的「结论改写」开关已不再驱动任何东西：表述层只看有没有 Key。
+    // 保留这个接口与字段，是为了不破坏旧客户端的调用。
+    json(res, 200, {
+      ok: true,
+      ai: {
+        enabled: true,
+        mode: express.available ? "live" : "degraded",
+        has_key: express.available,
+        rewrite_toggle: aiEnabled,
+      },
+    });
   }
 
   function handleExport(_req, res) {

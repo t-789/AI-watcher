@@ -121,7 +121,7 @@
 
 | 差距 | 现状 | 影响 |
 | --- | --- | --- |
-| 说话层仍吃旧语义单元 | `profile.discourse`（老管线）→ `speech.js` 成句；新 `claims` 还没进表达层 | 解读句与「判定」区的措辞口径暂时不一致；这是有意留到语言那一步 |
+| 表述层已改为「事实单 → 三块」 | `profile.expression`（解读 / 依据 / 概览）由 `expression/facts.js` + `server/stream-analysis/express.js` 生成；旧 `speech.js` 已删除 | 无 Key 时不工作，只提示连接；旧 `discourse` 不再上屏 |
 | 计划解析依赖模型 | 目标文本的类别/关键词由 `text-llm.js` 解析；没有 Key 时不产出文本画像 | 没有 Key 时 `plan.topics=null` → 八条差距大多“判不了（计划里没有可对照的方向）”；球的 `on_dir` 只能靠会话方向，所以多数沉默 |
 | 播放层回看不可观测 | `mine_plays` 主键 `(run, session, bvid)`，同会话二次播放互相覆盖 | `revisit` 只看曝光 entry，不看第二遍播放 |
 | D3 期限 / D8 执行不可判 | 需要跨天进度序列，一期没有 | 两条固定输出 `unknown(no_pace_series)`；C03/C08 因此暂时不会出现 |
@@ -149,3 +149,15 @@ node ignore/temp/newlogic-ball-e2e.mjs               # 19 项，隔离 Chrome + 
 `counter/建模/_验收/本阶段/`：`run-corpus.mjs` / `mutate.mjs` / `wording-gate.mjs`。
 它用"每个可达判定都有见证 + 25 个注入 bug 全部被抓 + 结构化输出冻结"来回答"这一层能不能信"，
 并给表述层留好了定位口径（结构变了是判定层，结构没变但句子不对是表述层）。见该目录的 `报告.md`。
+
+## 9. 表述层（`expression`）
+
+用户读到的每个字都由表述层生成，输入是**事实单**（`buildFactSheet(models)`，纯函数）：
+
+- `claims`：判定层保留的每条结论 → 一句完整命题 + 若干 `stat`（动作 + 精确数字，如「同一类连着出现 6 条」）；
+- `gaps_unknown`：判不了的原因（一句人话，不逐条展开）；
+- `coverage` / `normative` / `advice`：方向覆盖、判据达成、方向建议。
+
+输出三块：`readout`（解读，无数字，覆盖所有结论）、`evidence`（依据，必须用该结论自己的 stat）、`overview`（方向建议 + 为什么 + 方向覆盖 + 判据）。
+
+约束（`expression/validate.js`）：解读不许数字/内部词/因果/替用户下判断；依据数字必须来自对应 stat；`strength=on` 不许被说成「可能」；概览动作只能四选一、不许建议改计划、不许与解读矛盾。不合规整块丢弃并重试一次，仍不过就如实报 `noncompliant`。**没有 Key 就不工作**，只显示「需要连接模型」。

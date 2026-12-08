@@ -1,3 +1,5 @@
+> 历史文档：本文描述 2026-12-08 之前的旧管线（事件 → 模板结论 → 数据区）。当前界面只渲染表述层 `expression`（解读 / 依据 / 概览），见 [CONTRACT](CONTRACT.md#表述层-expression一个出口没有-api-就不工作) 与 [新逻辑](STREAM-ANALYSIS-NEW-LOGIC.md)。
+
 # 浏览分析
 
 「推荐观察 → 浏览分析」用独立的可见性采集回顾最近浏览。这里的曝光与观察代理只描述页面与指针状态。主画像 P/U/G 见[推荐观察](RECOMMENDATION-SPEC.md)，接口和字段见[契约](CONTRACT.md#浏览分析)。

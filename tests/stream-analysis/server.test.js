@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { createStreamAnalysis } from "../../src/server/stream-analysis/index.js";
 import { normalizeIngest, bvidOf } from "../../src/server/stream-analysis/ingest.js";
 import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "../../src/server/stream-analysis/config.js";
-import { checkRewrite, createLlmJoin, splitSentences } from "../../src/server/stream-analysis/llm-join.js";
 import { parsePublishTime } from "../../src/core/stream-analysis/pubdate.js";
 
 const T0 = 1794900000000;
@@ -136,29 +135,6 @@ test("同批结算保留最长可见时长和注视记录", () => {
   assert.equal(events[0].gazed, 1);
 });
 
-test("改写闸门：主结论不得出现数字、禁词、替用户下判断的句式", () => {
-  // 合格：没有数字、没有禁词、不预设用户想法
-  assert.equal(checkRewrite("它给的东西越来越集中在同一类。你已经很难停下来。"), null);
-  // 不合格：出现任何数字（结论正文本来就没有数字）
-  assert.equal(checkRewrite("这次 62% 是游戏。"), "digits");
-  assert.equal(checkRewrite("你看了 999 条。"), "digits");
-  // 不合格：禁词
-  assert.match(checkRewrite("你可能已经成瘾。"), /^tone:/);
-  // 不合格：替用户下判断
-  assert.equal(checkRewrite("不是你想看的，而是它想给的。"), "presumptive");
-  assert.equal(checkRewrite("你其实并不想看。"), "presumptive");
-  // 不合格：空 / 过长 / 句数超限
-  assert.equal(checkRewrite(""), "empty");
-  assert.equal(checkRewrite("好。".repeat(60)), "line_count");
-});
-
-test("改写闸门：切句保留句末标点", () => {
-  const lines = splitSentences("第一句。第二句？第三句！");
-  assert.deepEqual(lines, ["第一句。", "第二句？", "第三句！"]);
-});
-
-// ---------- HTTP 端到端 ----------
-
 test("端到端：上报 → profile 出句子 → 状态/导出/重置", async () => {
   const dir = tempDir("e2e");
   const mine = createStreamAnalysis({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
@@ -169,9 +145,9 @@ test("端到端：上报 → profile 出句子 → 状态/导出/重置", async 
 
     const empty = await get(base, "/api/mine/profile");
     assert.equal(empty.status, 200);
-    assert.equal(empty.json.samples.empty, true);
-    assert.equal(empty.json.conclusion.kind, "insufficient");
-    assert.equal(empty.json.conclusion.lines[0], "现在还看不出什么。");
+    assert.equal(empty.json.models_version, "newlogic/v1");
+    assert.equal(empty.json.expression.available, false);
+    assert.equal(empty.json.expression.reason, "no_claims");
 
     const res = await post(base, "/api/mine/ingest", makePayload(items));
     assert.equal(res.status, 200);
@@ -187,12 +163,13 @@ test("端到端：上报 → profile 出句子 → 状态/导出/重置", async 
 
     const p = await get(base, "/api/mine/profile");
     assert.equal(p.status, 200);
-    assert.ok(p.json.conclusion.lines.length >= 1, "主结论必须出句");
-    assert.ok(p.json.display.you.length + p.json.display.it.length >= 1, "数据区必须有行");
-    assert.equal(p.json.conclusion.source, "template", "无 key 时结论由本地模板生成");
-    assert.equal(p.json.ai.enabled, false, "默认不开 AI");
-    assert.equal(p.json.diagnostics.calibration_tier, "T0");
-    assert.ok(p.json.samples.known_rate > 0.9, "tid 都在映射表里");
+    assert.equal(p.json.models_version, "newlogic/v1");
+    assert.ok(Array.isArray(p.json.claims));
+    assert.ok(p.json.facts && typeof p.json.facts.window === "object", "事实块必须在");
+    assert.equal(p.json.expression.available, false, "没有 Key 时表述层不工作");
+    assert.ok(["no_key", "no_exit"].includes(p.json.expression.reason), "没有模型出口时如实说明");
+    assert.deepEqual(p.json.expression.readout, []);
+    assert.equal(p.json.ai.has_key, false);
 
     const st = await get(base, "/api/mine/status");
     assert.equal(st.status, 200);
@@ -209,7 +186,7 @@ test("端到端：上报 → profile 出句子 → 状态/导出/重置", async 
     const ok = await post(base, "/api/mine/reset", { confirm: true });
     assert.equal(ok.status, 200);
     const after = await get(base, "/api/mine/profile");
-    assert.equal(after.json.samples.impressions, 0);
+    assert.equal(after.json.facts.window.exposures, 0);
   } finally {
     await close();
     mine.close();
@@ -240,11 +217,12 @@ test("走查：写入界面五项后 profile 出现 structure_steps", async () =
   try {
     await post(base, "/api/mine/ingest", makePayload(makeItems(60)));
     const before = await get(base, "/api/mine/profile");
-    assert.ok(!before.json.events.some((e) => e.id === "E15"), "没走查时不应判「想关不容易」");
+    assert.equal(before.status, 200);
     await post(base, "/api/mine/walkthrough", { closeSteps: 3, entryCount: 2 });
     const after = await get(base, "/api/mine/profile");
-    assert.ok(after.json.events.some((e) => e.id === "E15"), "填了走查应判「想关不容易」");
-    assert.ok(after.json.events.some((e) => e.id === "E16"), "入口少应判「入口很少」");
+    assert.equal(after.status, 200);
+    assert.equal(after.json.models_version, "newlogic/v1");
+    assert.ok(after.json.facts && typeof after.json.facts.window === "object");
   } finally {
     await close();
     mine.close();
@@ -272,30 +250,6 @@ test("容错：坏 JSON / 未知路径 / 非法 page_context 都不 500", async 
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
-test("AI：默认关闭；开启但无 key 仍然降级为模板段", async () => {
-  const dir = tempDir("ai");
-  const mine = createStreamAnalysis({ dataDir: dir, now: () => T0 + 10 * MIN, fetchImpl: async () => ({ ok: false, status: 404 }) });
-  const { base, close } = await start(mine);
-  const saved = process.env.DEEPSEEK_API_KEY;
-  delete process.env.DEEPSEEK_API_KEY;
-  try {
-    await post(base, "/api/mine/ingest", makePayload(makeItems(40)));
-    const on = await post(base, "/api/mine/ai", { enabled: true });
-    assert.equal(on.status, 200);
-    assert.equal(on.json.ai.has_key, false);
-    const p = await get(base, "/api/mine/profile");
-    assert.equal(p.json.conclusion.source, "template", "没有 key 时结论必须还是本地模板");
-    assert.equal(p.json.ai.enabled, false, "无 key 时 llm 不启用");
-  } finally {
-    if (saved != null) process.env.DEEPSEEK_API_KEY = saved;
-    await close();
-    mine.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-// ---------- 组员审查回归（PR #2） ----------
 
 test("P1-3 曝光去重键带页面上下文：同会话同视频在首页与相关推荐各算一次", async () => {
   const dir = tempDir("ctx-key");
@@ -368,124 +322,5 @@ test("P1-1 清空数据：resetAll 会把分析库一起清掉", async () => {
     mine.close();
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("P2-2 AI 改写：模型输出含禁用短语时整段丢弃，且不写缓存", async () => {
-  const dir = tempDir("tone");
-  const cachePath = join(dir, "cache.jsonl");
-  const profile = {
-    conclusion: { kind: "single", lines: ["它给你的东西越来越集中在同一类。"] },
-  };
-
-  const fakeAi = {
-    mode: "live",
-    model: "stub",
-    rawChat: async () => ({ text: "你已经成瘾，停不下来。" }),
-  };
-  const join1 = createLlmJoin({ enabled: true, ai: fakeAi, timeoutMs: 2000, cachePath, log: () => {} });
-  assert.equal(await join1.join(profile), null, "含「成瘾」的改写必须丢弃");
-
-  // 被丢弃的结果不写缓存，所以第二次仍会重新请求
-  let called = 0;
-  const fakeAi2 = {
-    mode: "live",
-    model: "stub",
-    rawChat: async () => {
-      called += 1;
-      return { text: "你已经成瘾。" };
-    },
-  };
-  const join2 = createLlmJoin({ enabled: true, ai: fakeAi2, timeoutMs: 2000, cachePath, log: () => {} });
-  await join2.join(profile);
-  await join2.join(profile);
-  assert.equal(called, 2, "被丢弃的结果不得写缓存");
-});
-
-test("AI 改写：合格的输出会替换结论，但不改判定", async () => {
-  const fakeAi = {
-    mode: "live",
-    model: "stub",
-    rawChat: async () => ({ text: "它反复给你同一类东西。你很难停下来。" }),
-  };
-  const join = createLlmJoin({ enabled: true, ai: fakeAi, timeoutMs: 2000, log: () => {} });
-  const profile = {
-    conclusion: {
-      kind: "multi",
-      main_group: "G2",
-      used: ["E6", "E1"],
-      truncated: 1,
-      lines: ["它给你的东西越来越集中在同一类。", "你已经很难停下来。"],
-    },
-  };
-  const out = await join.join(profile);
-  assert.ok(out, "合格输出应被接受");
-  assert.equal(out.source, "llm");
-  assert.deepEqual(out.lines, ["它反复给你同一类东西。", "你很难停下来。"]);
-  // 判定字段不在改写结果里，调用方也不会动它们
-  assert.equal(profile.conclusion.main_group, "G2");
-  assert.deepEqual(profile.conclusion.used, ["E6", "E1"]);
-  assert.equal(profile.conclusion.truncated, 1);
-});
-
-test("AI 改写：空态不请求模型（没有改写价值）", async () => {
-  let called = 0;
-  const fakeAi = {
-    mode: "live",
-    model: "stub",
-    rawChat: async () => {
-      called += 1;
-      return { text: "随便写。" };
-    },
-  };
-  const join = createLlmJoin({ enabled: true, ai: fakeAi, timeoutMs: 2000, log: () => {} });
-  const out = await join.join({ conclusion: { kind: "insufficient", lines: ["现在还看不出什么。"] } });
-  assert.equal(out, null);
-  assert.equal(called, 0, "空态不应发请求");
-});
-// 审核 P2：凭据就绪之前创建的改写模块，凭据加载后必须自己恢复，不能让用户再拨一次开关。
-test("AI 改写：凭据就绪后自动恢复，不需要重新拨开关", async () => {
-  const ai = { mode: "degraded", model: "stub", rawChat: async () => ({ text: "它反复给你同一类东西。你很难停下来。" }) };
-  const join = createLlmJoin({ enabled: () => true, ai, timeoutMs: 2000, log: () => {} });
-  const profile = { conclusion: { kind: "multi", lines: ["反复出现同一类内容"] } };
-  assert.equal(join.enabled, false, "模型还没就绪时不开启");
-  assert.equal(await join.join(profile), null);
-  ai.mode = "live"; // 凭据加载完成
-  assert.equal(join.enabled, true);
-  assert.equal(join.mode, "live");
-  const out = await join.join(profile);
-  assert.equal(out?.source, "llm");
-});
-
-// 审核 P2：重试途中换了端点，改写结果不能记到调用前那份身份上。
-test("AI 改写：重试换了端点后，结果记在实际使用的端点下，切回原端点会重新请求", async (t) => {
-  const dir = tempDir("ai-join-attr");
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const state = { identity: "id-a", calls: 0 };
-  const ai = {
-    mode: "live",
-    model: "stub",
-    get cacheIdentity() { return state.identity; },
-    async refresh() {},
-    async rawChat(_system, _user, options) {
-      state.calls += 1;
-      if (state.calls === 1) {
-        // 端点 A 失败后由 B 重试成功：结果属于 B
-        state.identity = "id-b";
-        options.used.identity = "id-b";
-        return { text: "它反复给你同一类东西。" };
-      }
-      options.used.identity = "id-a";
-      return { text: "它反复给你同一类东西。你很难停下来。" };
-    },
-  };
-  const rewrite = createLlmJoin({ enabled: true, ai, timeoutMs: 2000, cachePath: join(dir, "mine-ai-cache.jsonl"), log: () => {} });
-  const profile = { conclusion: { kind: "multi", lines: ["反复出现同一类内容"] } };
-  const first = await rewrite.join(profile);
-  assert.equal(first.cached, false);
-  // 切回端点 A：必须重新请求，不能命中 B 写下的改写
-  state.identity = "id-a";
-  const second = await rewrite.join(profile);
-  assert.equal(state.calls, 2, "切回原端点后不能复用另一个端点的改写");
-  assert.equal(second.cached, false);
 });
 

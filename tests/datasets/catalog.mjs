@@ -2,7 +2,6 @@
 const sets = {
   REC: ["business", 6],
   VFY: ["business", 3],
-  BRW: ["business", 2],
   PER: ["business", 2],
   CAP: ["cross-module", 1],
   DET: ["cross-module", 1],
@@ -11,7 +10,7 @@ const sets = {
   TASK: ["user-tasks", 5],
   UI: ["user-tasks", 1],
 };
-const partitioned = new Set(["REC", "VFY", "BRW", "PER"]);
+const partitioned = new Set(["REC", "VFY", "PER"]);
 
 export const datasets = new Map(Object.entries(sets).map(([name, [group, count]]) => {
   const families = Array.from({ length: count }, (_, index) => name + "-" + String(index + 1).padStart(2, "0"));
