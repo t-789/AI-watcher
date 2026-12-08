@@ -1,0 +1,663 @@
+import { app, BrowserWindow, Menu, Notification, Tray, clipboard, ipcMain, nativeImage, nativeTheme, shell } from "electron";
+import { existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
+import { createConfigStore } from "./config-store.mjs";
+import { syncExtensionDir } from "./extension-sync.mjs";
+import { relayGetMe, relayLogin, relayLogout, relayRegister } from "./relay-client.mjs";
+import { createServerHost } from "./server-host.mjs";
+
+configureUserDataPath();
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+  process.exit(0);
+}
+
+nativeTheme.themeSource = "light";
+
+const defaults = readRuntimeDefaults();
+const paths = resolvePaths();
+const configStore = createConfigStore({
+  file: paths.configFile,
+  defaultRelayUrl: defaults.relayUrl,
+});
+
+let mainWindow = null;
+let tray = null;
+let isQuitting = false;
+let cleanExitDone = false;
+let extensionSyncState = { status: "synced", version: defaults.version, path: paths.extensionTargetDir, error: null };
+let latestQuota = null;
+let latestServerStatus = null;
+let lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+let lastCrashNotifiedAt = 0;
+
+const serverHost = createServerHost({
+  serverEntry: paths.serverEntry,
+  dataDir: paths.dataDir,
+  logFile: paths.logFile,
+  onStateChange: ({ state, error }) => {
+    if (state === "crashed" && error && Date.now() - lastCrashNotifiedAt > 10_000) {
+      lastCrashNotifiedAt = Date.now();
+      try {
+        if (Notification.isSupported()) {
+          new Notification({ title: "AI Watcher 本地服务已停止", body: error }).show();
+        }
+      } catch {}
+    }
+    updateTray();
+    broadcastState();
+  },
+});
+
+function buildAppState() {
+  const cfg = configStore.getPublicConfig();
+  const hostInfo = serverHost.getInfo();
+  const autoLaunch = app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
+  return {
+    version: defaults.version,
+    platform: process.platform,
+    paths: {
+      dataDir: paths.dataDir,
+      extensionDir: paths.extensionTargetDir,
+      logFile: paths.logFile,
+    },
+    config: cfg,
+    autoLaunch,
+    serverHost: hostInfo,
+    serverStatus: latestServerStatus,
+    quota: latestQuota,
+    extensionSync: extensionSyncState,
+  };
+}
+
+function broadcastState() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("app:state-updated", buildAppState());
+  }
+}
+
+function loadTrayIcon(alert) {
+  const filename = alert ? "trayAlert.png" : "trayTemplate.png";
+  const filePath = join(paths.assetsDir, filename);
+  if (!existsSync(filePath)) return nativeImage.createEmpty();
+  const img = nativeImage.createFromPath(filePath);
+  if (!alert && process.platform === "darwin") {
+    img.setTemplateImage(true);
+  }
+  return img;
+}
+
+function updateTray() {
+  if (!tray) return;
+  const hostInfo = serverHost.getInfo();
+  const cfg = configStore.getPublicConfig();
+  const abnormal = hostInfo.state !== "running";
+  tray.setImage(loadTrayIcon(abnormal));
+
+  let statusLabel = "AI Watcher · 运行中";
+  if (hostInfo.state === "starting") statusLabel = "AI Watcher · 启动中…";
+  else if (hostInfo.state === "port_in_use") statusLabel = "AI Watcher · 端口被占用";
+  else if (hostInfo.state === "crashed" || hostInfo.state === "stopped") statusLabel = "AI Watcher · 本地服务未运行";
+
+  let accountLabel = "仅本地分析";
+  if (cfg.mode === "relay") {
+    if (cfg.relay.loggedIn) {
+      const rem = latestQuota && Number.isFinite(latestQuota.remaining_today)
+        ? ` · 今日剩余 ${Number(latestQuota.remaining_today).toFixed(1)}`
+        : "";
+      accountLabel = `远程账号 · ${cfg.relay.username}${rem}`;
+    } else {
+      accountLabel = "远程账号 · 未登录";
+    }
+  } else if (cfg.mode === "byok") {
+    accountLabel = "自定义 API Key";
+  }
+
+  tray.setToolTip(statusLabel);
+  const menu = Menu.buildFromTemplate([
+    { label: statusLabel, enabled: false },
+    { type: "separator" },
+    { label: "打开主界面", click: () => showMainWindow() },
+    { label: "打开 B 站", click: () => { void shell.openExternal("https://www.bilibili.com"); } },
+    { type: "separator" },
+    { label: accountLabel, enabled: false },
+    { label: "重启本地服务", click: () => { void restartAndSync(); } },
+    { label: "打开扩展文件夹", click: () => { void openExtensionFolder(); } },
+    { type: "separator" },
+    { label: "退出 AI Watcher", click: () => { isQuitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(menu);
+}
+
+async function refreshServerSnapshot({ includeQuota = false } = {}) {
+  const hostInfo = serverHost.getInfo();
+  if (hostInfo.state === "running") {
+    const [st, disp] = await Promise.all([serverHost.getStatus(), serverHost.getDisplaySettings()]);
+    if (st.ok && st.data) latestServerStatus = st.data;
+    if (disp.ok && disp.data?.text_size && disp.data.text_size !== lastSyncedDisplaySize) {
+      lastSyncedDisplaySize = disp.data.text_size;
+      configStore.updateGeneral({ textSize: disp.data.text_size });
+      applyWindowMinSize(disp.data.text_size);
+    }
+  } else {
+    latestServerStatus = null;
+  }
+
+  const cfg = configStore.getPublicConfig();
+  if (includeQuota && cfg.mode === "relay" && cfg.relay.loggedIn) {
+    const token = configStore.getRelayToken();
+    const res = await relayGetMe({ relayUrl: cfg.relay.effectiveUrl, token });
+    if (res.ok && res.data) {
+      latestQuota = res.data;
+      configStore.updateRelayMeta({
+        username: res.data.username,
+        role: res.data.role,
+        model: res.data.model,
+      });
+    } else if (res.status === 401 || res.code === "user_disabled") {
+      latestQuota = null;
+      configStore.clearRelaySession({ switchToOffline: false });
+      await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    }
+  } else if (cfg.mode !== "relay" || !cfg.relay.loggedIn) {
+    latestQuota = null;
+  }
+  updateTray();
+  return buildAppState();
+}
+
+async function restartAndSync() {
+  const res = await serverHost.restart();
+  if (res.ok) {
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
+    lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+  }
+  await refreshServerSnapshot({ includeQuota: true });
+  broadcastState();
+  return buildAppState();
+}
+
+async function openExtensionFolder() {
+  extensionSyncState = syncExtensionDir({
+    sourceDir: paths.extensionSourceDir,
+    targetDir: paths.extensionTargetDir,
+    log: serverHost.pushLog,
+  });
+  mkdirSync(paths.extensionTargetDir, { recursive: true });
+  await shell.openPath(paths.extensionTargetDir);
+  broadcastState();
+  return extensionSyncState;
+}
+
+function applyWindowMinSize(textSize) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (textSize === "largest") {
+    mainWindow.setMinimumSize(700, 500);
+  } else if (textSize === "large") {
+    mainWindow.setMinimumSize(670, 480);
+  } else {
+    mainWindow.setMinimumSize(640, 460);
+  }
+}
+
+function createWindow() {
+  const cfg = configStore.getPublicConfig();
+  const bounds = cfg.windowBounds || {};
+  const minW = cfg.textSize === "largest" ? 700 : cfg.textSize === "large" ? 670 : 640;
+  const minH = cfg.textSize === "largest" ? 500 : cfg.textSize === "large" ? 480 : 460;
+  const width = Number.isFinite(bounds.width) && bounds.width >= minW ? bounds.width : 760;
+  const height = Number.isFinite(bounds.height) && bounds.height >= minH ? bounds.height : 540;
+
+  mainWindow = new BrowserWindow({
+    width,
+    height,
+    ...(Number.isFinite(bounds.x) && Number.isFinite(bounds.y) ? { x: bounds.x, y: bounds.y } : {}),
+    minWidth: minW,
+    minHeight: minH,
+    backgroundColor: "#F6F8FA",
+    title: "AI Watcher",
+    show: false,
+    ...(process.platform === "darwin"
+      ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 16 } }
+      : { autoHideMenuBar: true }),
+    webPreferences: {
+      preload: join(import.meta.dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  if (process.platform !== "darwin") {
+    mainWindow.setMenuBarVisibility(false);
+  }
+
+  mainWindow.loadFile(join(import.meta.dirname, "renderer", "index.html"));
+
+  mainWindow.once("ready-to-show", () => {
+    mainWindow?.show();
+  });
+
+  const saveBounds = () => {
+    if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
+    configStore.updateGeneral({ windowBounds: mainWindow.getBounds() });
+  };
+  mainWindow.on("moved", saveBounds);
+  mainWindow.on("resized", saveBounds);
+
+  mainWindow.on("close", (event) => {
+    const current = configStore.getPublicConfig();
+    if (!isQuitting && current.closeToTray) {
+      event.preventDefault();
+      mainWindow.hide();
+      if (process.platform === "darwin") {
+        app.dock?.hide();
+      }
+      if (!current.closeTipShown) {
+        configStore.updateGeneral({ closeTipShown: true });
+        try {
+          if (Notification.isSupported()) {
+            new Notification({
+              title: "AI Watcher 仍在托盘运行",
+              body: "扩展可以继续使用。点击托盘图标可重新打开主界面。",
+            }).show();
+          }
+        } catch {}
+      }
+    }
+  });
+}
+
+function showMainWindow() {
+  if (process.platform === "darwin") {
+    void app.dock?.show();
+  }
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function installMenu() {
+  const sendShortcut = (action) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("app:shortcut", action);
+    }
+  };
+  const template = [
+    ...(process.platform === "darwin"
+      ? [{
+          label: "AI Watcher",
+          submenu: [
+            { role: "about", label: "关于 AI Watcher" },
+            { type: "separator" },
+            { label: "关闭窗口", accelerator: "CmdOrCtrl+W", click: () => mainWindow?.close() },
+            { type: "separator" },
+            { label: "退出 AI Watcher", accelerator: "CmdOrCtrl+Q", click: () => { isQuitting = true; app.quit(); } },
+          ],
+        }]
+      : []),
+    {
+      label: "编辑",
+      submenu: [
+        { role: "undo", label: "撤销" },
+        { role: "redo", label: "重做" },
+        { type: "separator" },
+        { role: "cut", label: "剪切" },
+        { role: "copy", label: "复制" },
+        { role: "paste", label: "粘贴" },
+        { role: "selectAll", label: "全选" },
+      ],
+    },
+    {
+      label: "视图",
+      submenu: [
+        { label: "概览", accelerator: "CmdOrCtrl+1", click: () => sendShortcut({ type: "nav", page: "overview" }) },
+        { label: "服务连接", accelerator: "CmdOrCtrl+2", click: () => sendShortcut({ type: "nav", page: "connection" }) },
+        { label: "浏览器扩展", accelerator: "CmdOrCtrl+3", click: () => sendShortcut({ type: "nav", page: "extension" }) },
+        { label: "设置与诊断", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "settings" }) },
+        { type: "separator" },
+        { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
+        { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
+        ...(process.platform !== "darwin"
+          ? [
+              { type: "separator" },
+              { label: "关闭窗口", accelerator: "CmdOrCtrl+W", click: () => mainWindow?.close() },
+              { label: "退出 AI Watcher", accelerator: "CmdOrCtrl+Q", click: () => { isQuitting = true; app.quit(); } },
+            ]
+          : []),
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+function registerIpc() {
+  ipcMain.handle("app:get-state", async () => buildAppState());
+
+  ipcMain.handle("app:refresh-overview", async (_e, opts = {}) => {
+    return refreshServerSnapshot({ includeQuota: opts?.includeQuota === true });
+  });
+
+  ipcMain.handle("relay:login", async (_e, payload = {}) => {
+    const relayUrl = configStore.effectiveRelayUrl();
+    const res = await relayLogin({
+      relayUrl,
+      username: String(payload.username ?? "").trim(),
+      password: String(payload.password ?? ""),
+    });
+    if (!res.ok) return { ok: false, message: res.message, code: res.code };
+    const token = res.data.token;
+    const me = await relayGetMe({ relayUrl, token });
+    const user = res.data.user || {};
+    configStore.setRelaySession({
+      token,
+      username: me.ok ? me.data.username : user.username,
+      role: me.ok ? me.data.role : user.role,
+      expiresAt: res.data.expires_at,
+      model: me.ok ? me.data.model : "",
+    });
+    latestQuota = me.ok ? me.data : {
+      username: user.username,
+      role: user.role,
+      daily_limit: user.daily_limit,
+      used_today: user.used_today,
+      remaining_today: user.remaining_today,
+    };
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("relay:register", async (_e, payload = {}) => {
+    const relayUrl = configStore.effectiveRelayUrl();
+    const reg = await relayRegister({
+      relayUrl,
+      username: String(payload.username ?? "").trim(),
+      password: String(payload.password ?? ""),
+      inviteCode: String(payload.inviteCode ?? "").trim(),
+    });
+    if (!reg.ok) return { ok: false, message: reg.message, code: reg.code };
+    let token = reg.data?.token;
+    let expiresAt = reg.data?.expires_at;
+    let user = reg.data?.user || {};
+    if (!token) {
+      const login = await relayLogin({
+        relayUrl,
+        username: String(payload.username ?? "").trim(),
+        password: String(payload.password ?? ""),
+      });
+      if (!login.ok) return { ok: false, message: login.message };
+      token = login.data.token;
+      expiresAt = login.data.expires_at;
+      user = login.data.user || {};
+    }
+    const me = await relayGetMe({ relayUrl, token });
+    configStore.setRelaySession({
+      token,
+      username: me.ok ? me.data.username : user.username,
+      role: me.ok ? me.data.role : user.role,
+      expiresAt,
+      model: me.ok ? me.data.model : "",
+    });
+    latestQuota = me.ok ? me.data : user;
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("relay:logout", async () => {
+    const relayUrl = configStore.effectiveRelayUrl();
+    const token = configStore.getRelayToken();
+    if (relayUrl && token) {
+      await relayLogout({ relayUrl, token }).catch(() => {});
+    }
+    latestQuota = null;
+    configStore.clearRelaySession({ switchToOffline: true });
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("relay:refresh-quota", async () => {
+    const cfg = configStore.getPublicConfig();
+    if (!cfg.relay.loggedIn) return { ok: false, message: "当前未登录远程账号" };
+    const token = configStore.getRelayToken();
+    const res = await relayGetMe({ relayUrl: cfg.relay.effectiveUrl, token });
+    if (!res.ok) {
+      if (res.status === 401 || res.code === "user_disabled") {
+        latestQuota = null;
+        configStore.clearRelaySession({ switchToOffline: false });
+        await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+        broadcastState();
+      }
+      return { ok: false, message: res.message };
+    }
+    latestQuota = res.data;
+    configStore.updateRelayMeta({ username: res.data.username, role: res.data.role, model: res.data.model });
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("byok:save", async (_e, payload = {}) => {
+    try {
+      configStore.saveByok({
+        baseUrl: payload.baseUrl,
+        model: payload.model,
+        modelKey: payload.modelKey,
+        searchKey: payload.searchKey,
+        clearModelKey: payload.clearModelKey === true,
+        clearSearchKey: payload.clearSearchKey === true,
+        activate: true,
+      });
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("byok:test", async (_e, payload = {}) => {
+    const draft = configStore.resolveByokDraft(payload);
+    const res = await serverHost.testConnection(draft);
+    return res.ok ? { ok: true, result: res.data } : { ok: false, message: res.data?.error || "测试未能完成" };
+  });
+
+  ipcMain.handle("connection:test-current", async () => {
+    const res = await serverHost.testConnection({});
+    return res.ok ? { ok: true, result: res.data } : { ok: false, message: res.data?.error || "测试未能完成" };
+  });
+
+  ipcMain.handle("mode:switch", async (_e, mode) => {
+    try {
+      configStore.setMode(mode);
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const state = await refreshServerSnapshot({ includeQuota: mode === "relay" });
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("settings:text-size", async (_e, size) => {
+    const valid = size === "xlarge" ? "largest" : ["standard", "large", "largest"].includes(size) ? size : "standard";
+    lastSyncedDisplaySize = valid;
+    configStore.updateGeneral({ textSize: valid });
+    applyWindowMinSize(valid);
+    await serverHost.setDisplaySettings(valid);
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("settings:reset-data", async () => {
+    const res = await serverHost.resetData();
+    if (!res.ok) {
+      return { ok: false, message: "本地服务未响应，数据未清空。" };
+    }
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, cleared: res.data?.cleared ?? {}, state };
+  });
+
+  ipcMain.handle("settings:relay-url", async (_e, url) => {
+    const text = String(url ?? "").trim().replace(/\/+$/, "");
+    if (text) {
+      try {
+        const parsed = new URL(text);
+        const host = parsed.hostname.toLowerCase();
+        const isLoopback = host === "127.0.0.1" || host === "::1" || host === "[::1]" || host === "localhost";
+        if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
+          return { ok: false, message: "远程服务地址必须使用 HTTPS。" };
+        }
+      } catch {
+        return { ok: false, message: "远程服务地址格式不正确。" };
+      }
+    }
+    const { changed } = configStore.setRelayUrlOverride(text);
+    if (changed) {
+      latestQuota = null;
+      await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    }
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: true, changed, state };
+  });
+
+  ipcMain.handle("settings:general", async (_e, patch = {}) => {
+    configStore.updateGeneral(patch);
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("settings:auto-launch", async (_e, enabled) => {
+    if (app.isPackaged) {
+      app.setLoginItemSettings({ openAtLogin: enabled === true });
+    }
+    return { ok: true, state: buildAppState() };
+  });
+
+  ipcMain.handle("server:restart", async () => restartAndSync());
+
+  ipcMain.handle("extension:sync", async () => {
+    extensionSyncState = syncExtensionDir({
+      sourceDir: paths.extensionSourceDir,
+      targetDir: paths.extensionTargetDir,
+      log: serverHost.pushLog,
+    });
+    broadcastState();
+    return { ok: true, extensionSync: extensionSyncState };
+  });
+
+  ipcMain.handle("shell:open-path", async (_e, target) => {
+    if (target === "extension") return openExtensionFolder();
+    if (target === "data") {
+      mkdirSync(paths.dataDir, { recursive: true });
+      await shell.openPath(paths.dataDir);
+      return { ok: true };
+    }
+    if (target === "log") {
+      if (existsSync(paths.logFile)) await shell.openPath(paths.logFile);
+      else {
+        mkdirSync(join(paths.userDataDir, "logs"), { recursive: true });
+        await shell.openPath(join(paths.userDataDir, "logs"));
+      }
+      return { ok: true };
+    }
+    return { ok: false };
+  });
+
+  ipcMain.handle("shell:open-external", async (_e, url) => {
+    try {
+      const parsed = new URL(String(url ?? ""));
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        await shell.openExternal(parsed.href);
+        return { ok: true };
+      }
+    } catch {}
+    return { ok: false };
+  });
+
+  ipcMain.handle("clipboard:copy", async (_e, text) => {
+    clipboard.writeText(String(text ?? ""));
+    return { ok: true };
+  });
+
+  ipcMain.handle("logs:get", async () => ({ ok: true, lines: serverHost.getLogs() }));
+
+  ipcMain.handle("onboarding:complete", async () => {
+    configStore.updateGeneral({ firstRunCompleted: true });
+    broadcastState();
+    return { ok: true, state: buildAppState() };
+  });
+}
+
+app.on("second-instance", () => {
+  showMainWindow();
+});
+
+app.on("before-quit", (event) => {
+  isQuitting = true;
+  if (cleanExitDone) return;
+  event.preventDefault();
+  void serverHost.stop().finally(() => {
+    cleanExitDone = true;
+    app.exit(0);
+  });
+});
+
+app.on("window-all-closed", () => {
+  // 托盘常驻模式下不自动退出；仅非托盘模式才退出
+  if (!configStore.getPublicConfig().closeToTray && process.platform !== "darwin") {
+    isQuitting = true;
+    app.quit();
+  }
+});
+
+app.on("activate", () => {
+  showMainWindow();
+});
+
+app.whenReady().then(async () => {
+  installMenu();
+  registerIpc();
+
+  extensionSyncState = syncExtensionDir({
+    sourceDir: paths.extensionSourceDir,
+    targetDir: paths.extensionTargetDir,
+    log: serverHost.pushLog,
+  });
+
+  tray = new Tray(loadTrayIcon(false));
+  tray.on("click", () => {
+    if (process.platform !== "darwin") showMainWindow();
+  });
+  tray.on("double-click", () => showMainWindow());
+  updateTray();
+
+  createWindow();
+
+  const started = await serverHost.start();
+  if (started.ok) {
+    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
+    lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+  }
+  await refreshServerSnapshot({ includeQuota: true });
+  broadcastState();
+});

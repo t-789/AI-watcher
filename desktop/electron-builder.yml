@@ -1,0 +1,42 @@
+appId: com.aiwatcher.desktop
+productName: AI Watcher
+copyright: Copyright © 2026 AI Watcher
+asar: true
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - package.json
+  - runtime-defaults.json
+  - assets/**/*
+  - src/**/*
+extraResources:
+  - from: ../src
+    to: runtime/src
+  - from: ../config
+    to: runtime/config
+  - from: ../package.json
+    to: runtime/package.json
+  - from: ../dist/extension
+    to: runtime/extension
+mac:
+  icon: assets/icon.png
+  category: public.app-category.utilities
+  target:
+    - dmg
+    - zip
+  identity: null
+win:
+  icon: assets/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+artifactName: AI-Watcher-${version}-${os}-${arch}.${ext}

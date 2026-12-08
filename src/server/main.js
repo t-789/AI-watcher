@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,10 +92,25 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     console.error("[凭据] 迁移旧凭据失败，可在「用户设置 → 服务连接」重新录入：" + (error?.code ?? error?.message ?? "unknown"));
     return { migrated: [] };
   });
+  const appAdminToken = String(process.env.APP_ADMIN_TOKEN ?? "").trim();
+  const managedByApp = appAdminToken.length >= 16;
+  let runtimeOverride = { mode: "offline", model: null, search: null, account: null };
   // 不要把错误吞成 null：出口需要区分「没有配置」与「钥匙串暂时不可用/密文解不开」，
   // 否则设置页会把已锁定的配置报成"还没保存"。（ai.js / search.js 自己会 catch 并各自降级。）
-  const readModelConfig = () => credentialStore.read({ service: "model" });
-  const readSearchConfig = () => credentialStore.read({ service: "search" });
+  const readModelConfig = () => {
+    if (managedByApp) {
+      if (runtimeOverride.mode === "offline" || !runtimeOverride.model?.key) return null;
+      return { ...runtimeOverride.model };
+    }
+    return credentialStore.read({ service: "model" });
+  };
+  const readSearchConfig = () => {
+    if (managedByApp) {
+      if (runtimeOverride.mode === "offline" || !runtimeOverride.search?.key) return null;
+      return { ...runtimeOverride.search };
+    }
+    return credentialStore.read({ service: "search" });
+  };
   const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
   const ai = createAI({ resolveConfig: readModelConfig, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
   const labeler = createLabeler({
@@ -118,11 +134,37 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
   const bocha = choice === "none" ? null : makeSearch();
   const search = choice === "none" ? null : bocha;
+  const getManagedStatus = () => {
+    if (!managedByApp) return null;
+    const modelConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.model?.key);
+    const searchConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.search?.key);
+    return {
+      managed_by_app: true,
+      runtime_mode: runtimeOverride.mode,
+      account: runtimeOverride.account ? { username: runtimeOverride.account.username, role: runtimeOverride.account.role } : null,
+      available: true,
+      paired: false,
+      providers: {
+        model: {
+          configured: modelConfigured,
+          live: ai.mode === "live",
+          base_url: modelConfigured ? (runtimeOverride.model?.baseUrl ?? null) : null,
+          model: modelConfigured ? (runtimeOverride.model?.model ?? null) : null,
+        },
+        search: {
+          configured: searchConfigured,
+          live: search?.mode === "live",
+          base_url: searchConfigured ? (runtimeOverride.search?.baseUrl ?? null) : null,
+        },
+      },
+    };
+  };
   const credentials = createCredentialHandler({
     store: credentialStore,
     log: (line) => console.error("[凭据] " + line),
     // 「测试连接」走唯一 LLM 出口，用已保存的配置发一次极短请求。
     testConnection: () => ai.testConnection(),
+    getManagedStatus,
     // 保存或删除之后都要把显示用的可用状态刷新到最新（保存与删除走同一个回调）。
     onChanged: async (service) => {
       if (service === "model") await ai.refresh();
@@ -143,6 +185,14 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const verifier = createVerifier({ store, ai, search, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const credentialStatus = () => {
+    if (managedByApp) {
+      const modelConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.model?.key);
+      const searchConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.search?.key);
+      return {
+        model: describeCredentialState({ configured: modelConfigured, live: ai.mode === "live" }),
+        search: describeCredentialState({ configured: searchConfigured, live: search?.mode === "live", enabled: search !== null }),
+      };
+    }
     const configured = (service) => {
       try {
         return credentialStore.status({ service })?.configured === true;
@@ -159,6 +209,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const app = createApp({
     store,
     credentialStatus,
+    runtimeStatus: () => ({
+      managed_by_app: managedByApp,
+      runtime_mode: managedByApp ? runtimeOverride.mode : "local_credentials",
+    }),
     labeler,
     verifier,
     perspectives,
@@ -208,7 +262,156 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     streamAnalysis = null;
   }
   // 只有 /api/mine/* 走 streamAnalysis，其余原样交给主模块的 app
+  const sendInternalJson = (res, status, body) => {
+    res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    res.end(JSON.stringify(body));
+  };
+  const readInternalJson = async (req, limit = 65536) => {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > limit) throw new Error("payload_too_large");
+      chunks.push(chunk);
+    }
+    const text = Buffer.concat(chunks).toString("utf8");
+    if (!text.trim()) return {};
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid_json");
+    return parsed;
+  };
+  const isInternalAuthorized = (req, res) => {
+    if (req.headers.origin !== undefined) {
+      sendInternalJson(res, 403, { ok: false, error: { code: "forbidden", message: "禁止浏览器跨域访问" } });
+      return false;
+    }
+    if (req.method !== "POST") {
+      sendInternalJson(res, 405, { ok: false, error: { code: "method_not_allowed", message: "仅支持 POST" } });
+      return false;
+    }
+    const remote = String(req.socket?.remoteAddress ?? "");
+    if (remote && !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote)) {
+      sendInternalJson(res, 403, { ok: false, error: { code: "forbidden", message: "仅限本机访问" } });
+      return false;
+    }
+    const token = String(req.headers["x-ai-watcher-admin-token"] ?? "");
+    const expectedHash = createHash("sha256").update(appAdminToken).digest();
+    const gotHash = createHash("sha256").update(token).digest();
+    if (!token || !timingSafeEqual(expectedHash, gotHash)) {
+      sendInternalJson(res, 401, { ok: false, error: { code: "unauthorized", message: "管理令牌无效" } });
+      return false;
+    }
+    return true;
+  };
+  const handleInternalRuntimeConfig = async (req, res) => {
+    if (!isInternalAuthorized(req, res)) return;
+    let body;
+    try {
+      body = await readInternalJson(req);
+    } catch {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_request", message: "请求体格式无效" } });
+      return;
+    }
+    const mode = String(body.mode ?? "").trim();
+    if (!["relay", "byok", "offline"].includes(mode)) {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_mode", message: "mode 必须是 relay、byok 或 offline" } });
+      return;
+    }
+    const nextModel = body.model && typeof body.model === "object"
+      ? {
+          baseUrl: typeof (body.model.baseUrl ?? body.model.base_url) === "string"
+            ? (body.model.baseUrl ?? body.model.base_url).trim() : "",
+          model: typeof body.model.model === "string" ? body.model.model.trim() : "",
+          key: typeof body.model.key === "string" ? body.model.key.trim() : "",
+        }
+      : null;
+    const nextSearch = body.search && typeof body.search === "object"
+      ? {
+          baseUrl: typeof (body.search.baseUrl ?? body.search.base_url) === "string"
+            ? (body.search.baseUrl ?? body.search.base_url).trim() || null : null,
+          key: typeof body.search.key === "string" ? body.search.key.trim() : "",
+        }
+      : null;
+    const nextAccount = body.account && typeof body.account === "object" && typeof body.account.username === "string"
+      ? { username: body.account.username.trim(), role: body.account.role === "admin" ? "admin" : "user" }
+      : null;
+    runtimeOverride = {
+      mode,
+      model: mode === "offline" ? null : nextModel,
+      search: mode === "offline" ? null : nextSearch,
+      account: mode === "relay" ? nextAccount : null,
+    };
+    await ai.refresh();
+    await search?.refresh?.();
+    sendInternalJson(res, 200, {
+      ok: true,
+      managed_by_app: true,
+      runtime_mode: runtimeOverride.mode,
+      ai: { mode: ai.mode, model: ai.model },
+      search: search ? search.status() : null,
+      credentials: credentialStatus(),
+    });
+  };
+  const handleInternalTestConnection = async (req, res) => {
+    if (!isInternalAuthorized(req, res)) return;
+    let body;
+    try {
+      body = await readInternalJson(req);
+    } catch {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_request", message: "请求体格式无效" } });
+      return;
+    }
+    const modelDraft = body.model && typeof body.model === "object" ? body.model : null;
+    const searchDraft = body.search && typeof body.search === "object" ? body.search : null;
+    const testModel = async () => {
+      if (!modelDraft) return ai.testConnection();
+      const probeAi = createAI({
+        resolveConfig: async () => ({
+          baseUrl: modelDraft.baseUrl ?? modelDraft.base_url ?? "",
+          model: modelDraft.model ?? "",
+          key: modelDraft.key ?? "",
+        }),
+        cachePath: null,
+      });
+      return probeAi.testConnection();
+    };
+    const testSearch = async () => {
+      if (!searchDraft) {
+        return typeof search?.testConnection === "function"
+          ? search.testConnection()
+          : { ok: false, reason: "disabled", latency_ms: 0 };
+      }
+      const probeSearch = createSearch({
+        provider: "bocha",
+        resolveConfig: async () => ({
+          baseUrl: searchDraft.baseUrl ?? searchDraft.base_url ?? null,
+          key: searchDraft.key ?? "",
+        }),
+        cachePath: null,
+      });
+      return probeSearch.testConnection();
+    };
+    const [modelRes, searchRes] = await Promise.all([
+      testModel().catch(() => ({ ok: false, reason: "network", latency_ms: 0 })),
+      testSearch().catch(() => ({ ok: false, reason: "unreachable", latency_ms: 0 })),
+    ]);
+    sendInternalJson(res, 200, { ok: true, model: modelRes, search: searchRes });
+  };
+
   const handler = (req, res) => {
+    const cleanPath = String(req.url || "").split("?")[0].replace(/\/+$/, "");
+    if (managedByApp && cleanPath === "/api/internal/runtime-config") {
+      void handleInternalRuntimeConfig(req, res);
+      return;
+    }
+    if (managedByApp && cleanPath === "/api/internal/test-connection") {
+      void handleInternalTestConnection(req, res);
+      return;
+    }
+    if (req.headers?.["x-ai-watcher-client"] === "extension"
+      || /^chrome-extension:\/\/[a-p]{32}$/.test(String(req.headers?.origin ?? ""))) {
+      app.noteExtensionSeen?.();
+    }
     if (req.url === "/api/local-credentials") {
       void credentials(req, res);
       return;

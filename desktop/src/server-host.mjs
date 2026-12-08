@@ -1,0 +1,265 @@
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { LOCAL_PORT } from "./paths.mjs";
+
+const MAX_LOG_LINES = 200;
+
+function sanitiseLog(line) {
+  return String(line ?? "")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer ***")
+    .replace(/\b(sk|awr)_[A-Za-z0-9_-]{6,}/g, "$1_***")
+    .replace(/\bsk-[A-Za-z0-9_-]{6,}/g, "sk-***");
+}
+
+export function createServerHost({ serverEntry, dataDir, logFile, onStateChange = () => {} }) {
+  const adminToken = randomBytes(32).toString("hex");
+  const baseUrl = `http://127.0.0.1:${LOCAL_PORT}`;
+  const ring = [];
+  let child = null;
+  let state = "starting"; // starting | running | port_in_use | crashed | stopped
+  let startedAt = null;
+  let lastError = null;
+  let stopping = false;
+  let startPromise = null;
+
+  function pushLog(line) {
+    const clean = sanitiseLog(line).trimEnd();
+    if (!clean) return;
+    const stamped = `[${new Date().toISOString()}] ${clean}`;
+    ring.push(stamped);
+    if (ring.length > MAX_LOG_LINES) ring.shift();
+    try {
+      mkdirSync(dirname(logFile), { recursive: true });
+      appendFileSync(logFile, stamped + "\n", { mode: 0o600 });
+    } catch {}
+  }
+
+  function setState(nextState, err = null) {
+    state = nextState;
+    lastError = err;
+    onStateChange({ state, startedAt, error: lastError });
+  }
+
+  async function internalPost(path, body = {}) {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: "POST",
+      signal: AbortSignal.timeout(30_000),
+      headers: {
+        "content-type": "application/json",
+        "x-ai-watcher-admin-token": adminToken,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  async function localFetch(path, init = {}, timeoutMs = 4000) {
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: { "content-type": "application/json", ...(init.headers || {}) },
+      });
+      const data = await res.json().catch(() => null);
+      return { ok: res.ok, status: res.status, data };
+    } catch {
+      return { ok: false, status: 0, data: null };
+    }
+  }
+
+  async function start() {
+    if (startPromise) return startPromise;
+    startPromise = (async () => {
+      if (!existsSync(serverEntry)) {
+        const msg = "未找到本地服务入口：" + serverEntry;
+        pushLog("[host] " + msg);
+        setState("crashed", msg);
+        return { ok: false, state, error: msg };
+      }
+      mkdirSync(dataDir, { recursive: true });
+      stopping = false;
+      setState("starting", null);
+
+      const cleanEnv = {};
+      for (const [k, v] of Object.entries(process.env)) {
+        if (k === "DEEPSEEK_API_KEY" || k === "BOCHA_API_KEY" || k === "APP_ADMIN_TOKEN") continue;
+        cleanEnv[k] = v;
+      }
+      cleanEnv.ELECTRON_RUN_AS_NODE = "1";
+      cleanEnv.APP_ADMIN_TOKEN = adminToken;
+
+      const proc = spawn(process.execPath, [serverEntry, "--port", String(LOCAL_PORT), "--data-dir", dataDir], {
+        env: cleanEnv,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      child = proc;
+
+      let readyResolved = false;
+      let stdoutBuf = "";
+      let portConflict = false;
+
+      const waitReady = new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          if (!readyResolved) {
+            readyResolved = true;
+            resolve({ ok: false, reason: "timeout" });
+          }
+        }, 15_000);
+
+        proc.stdout.setEncoding("utf8").on("data", (chunk) => {
+          stdoutBuf += chunk;
+          for (const line of chunk.split("\n")) {
+            if (line.trim()) pushLog("[server:out] " + line);
+          }
+          if (!readyResolved && /^port:\s*\d+/m.test(stdoutBuf)) {
+            readyResolved = true;
+            clearTimeout(timer);
+            resolve({ ok: true });
+          }
+        });
+
+        proc.stderr.setEncoding("utf8").on("data", (chunk) => {
+          if (/EADDRINUSE/i.test(chunk)) portConflict = true;
+          for (const line of chunk.split("\n")) {
+            if (line.trim()) pushLog("[server:err] " + line);
+          }
+        });
+
+        proc.once("exit", (code, signal) => {
+          clearTimeout(timer);
+          if (child === proc) child = null;
+          if (!readyResolved) {
+            readyResolved = true;
+            resolve({ ok: false, reason: portConflict ? "port_in_use" : "exited", code, signal });
+          } else if (!stopping) {
+            const msg = `本地服务意外停止（退出码 ${code ?? signal ?? "未知"}）`;
+            pushLog("[host] " + msg);
+            startedAt = null;
+            setState("crashed", msg);
+          }
+        });
+      });
+
+      const outcome = await waitReady;
+      if (!outcome.ok) {
+        startedAt = null;
+        if (outcome.reason === "port_in_use") {
+          const msg = `${LOCAL_PORT} 端口已被其他程序占用，本地服务未启动`;
+          pushLog("[host] " + msg);
+          setState("port_in_use", msg);
+          return { ok: false, state: "port_in_use", error: msg };
+        }
+        const msg = outcome.reason === "timeout" ? "本地服务启动超时" : `本地服务启动失败（${outcome.code ?? "error"}）`;
+        pushLog("[host] " + msg);
+        setState("crashed", msg);
+        return { ok: false, state: "crashed", error: msg };
+      }
+
+      startedAt = Date.now();
+      setState("running", null);
+      pushLog(`[host] 本地服务已就绪（127.0.0.1:${LOCAL_PORT}）`);
+      return { ok: true, state: "running" };
+    })().finally(() => {
+      startPromise = null;
+    });
+    return startPromise;
+  }
+
+  async function stop() {
+    stopping = true;
+    const proc = child;
+    if (!proc) {
+      startedAt = null;
+      setState("stopped", null);
+      return;
+    }
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (child === proc) child = null;
+        startedAt = null;
+        setState("stopped", null);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        try { proc.kill("SIGKILL"); } catch {}
+        finish();
+      }, 5000);
+      proc.once("exit", finish);
+      try {
+        proc.kill("SIGTERM");
+      } catch {
+        finish();
+      }
+    });
+  }
+
+  async function restart() {
+    pushLog("[host] 正在重启本地服务…");
+    await stop();
+    return start();
+  }
+
+  async function syncRuntimeConfig(payload) {
+    if (state !== "running") return { ok: false, status: 0, error: "本地服务未运行" };
+    try {
+      return await internalPost("/api/internal/runtime-config", payload);
+    } catch (error) {
+      return { ok: false, status: 0, error: String(error?.message ?? error) };
+    }
+  }
+
+  async function testConnection(draft = {}) {
+    if (state !== "running") {
+      return { ok: false, status: 0, data: { ok: false, error: "本地服务未运行" } };
+    }
+    try {
+      return await internalPost("/api/internal/test-connection", draft);
+    } catch (error) {
+      return { ok: false, status: 0, data: { ok: false, error: String(error?.message ?? error) } };
+    }
+  }
+
+  function getStatus() {
+    return localFetch("/api/status");
+  }
+
+  function getDisplaySettings() {
+    return localFetch("/api/display-settings");
+  }
+
+  function setDisplaySettings(textSize) {
+    return localFetch("/api/display-settings", {
+      method: "POST",
+      body: JSON.stringify({ text_size: textSize }),
+    });
+  }
+
+  function resetData() {
+    return localFetch("/api/reset", {
+      method: "POST",
+      body: JSON.stringify({ confirm: true }),
+    }, 8000);
+  }
+
+  return {
+    getInfo: () => ({ state, port: LOCAL_PORT, startedAt, error: lastError }),
+    getLogs: () => [...ring],
+    pushLog,
+    start,
+    stop,
+    restart,
+    syncRuntimeConfig,
+    testConnection,
+    getStatus,
+    getDisplaySettings,
+    setDisplaySettings,
+    resetData,
+  };
+}

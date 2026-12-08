@@ -1,0 +1,629 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
+import { forwardBochaSearch, forwardChatCompletions } from "./upstream.js";
+import { renderAdminHtml } from "./admin-page.js";
+
+function sha256Buf(value) {
+  return createHash("sha256").update(String(value ?? "")).digest();
+}
+
+function sameSecret(a, b) {
+  return timingSafeEqual(sha256Buf(a), sha256Buf(b));
+}
+
+function sendJson(res, status, body, extraHeaders = {}) {
+  const payload = JSON.stringify(body);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    ...extraHeaders,
+  });
+  res.end(payload);
+}
+
+function sendError(res, status, code, message, extra = {}) {
+  sendJson(res, status, { ok: false, error: { code, message, ...extra } });
+}
+
+class PayloadTooLargeError extends Error {}
+class InvalidJsonError extends Error {}
+
+async function readJsonBody(req, maxBytes) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      req.destroy();
+      throw new PayloadTooLargeError();
+    }
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
+  if (!text.trim()) return {};
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new InvalidJsonError();
+    }
+    return parsed;
+  } catch {
+    throw new InvalidJsonError();
+  }
+}
+
+function clientIp(req) {
+  const xRealIp = typeof req.headers["x-real-ip"] === "string" ? req.headers["x-real-ip"].trim() : "";
+  if (xRealIp) return xRealIp;
+  const xff = typeof req.headers["x-forwarded-for"] === "string" ? req.headers["x-forwarded-for"].split(",")[0].trim() : "";
+  if (xff) return xff;
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function bearerToken(req) {
+  const auth = String(req.headers.authorization ?? "");
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  return m ? m[1].trim() : "";
+}
+
+function countMessagesChars(messages) {
+  let chars = 0;
+  for (const msg of messages) {
+    if (!msg || typeof msg !== "object") continue;
+    if (typeof msg.content === "string") {
+      chars += msg.content.length;
+    } else if (Array.isArray(msg.content)) {
+      for (const part of msg.content) {
+        if (typeof part?.text === "string") chars += part.text.length;
+      }
+    }
+  }
+  return chars;
+}
+
+function isValidDay(str) {
+  return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str);
+}
+
+export function createRelayApp({
+  config,
+  db,
+  rateLimiter,
+  fetchImpl = globalThis.fetch,
+  now = () => Date.now(),
+  failDelayMs = 300,
+} = {}) {
+  const delayFail = () => (failDelayMs > 0 ? new Promise((r) => setTimeout(r, failDelayMs)) : Promise.resolve());
+
+  function requireAuth(req, res) {
+    const token = bearerToken(req);
+    if (!token) {
+      sendError(res, 401, "unauthorized", "缺少访问令牌");
+      return null;
+    }
+    const session = db.verifySession(token);
+    if (!session) {
+      sendError(res, 401, "invalid_token", "登录状态已失效，请重新登录");
+      return null;
+    }
+    if (session.disabled) {
+      sendError(res, 403, "user_disabled", "该账号已被停用");
+      return null;
+    }
+    return { ...session, rawToken: token };
+  }
+
+  function requireAdmin(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return null;
+    if (session.role !== "admin") {
+      sendError(res, 403, "forbidden", "仅管理员可访问该接口");
+      return null;
+    }
+    return session;
+  }
+
+  async function handleRegister(req, res) {
+    const ip = clientIp(req);
+    const ipCheck = rateLimiter.checkInviteIp(ip);
+    if (!ipCheck.ok) {
+      sendError(res, 429, "rate_limited", "邀请码尝试次数过多，请稍后再试", { retry_after_s: ipCheck.retryAfterSeconds });
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, 16384);
+    } catch (e) {
+      sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求格式不正确");
+      return;
+    }
+    const inviteCode = String(body.invite_code ?? "").trim();
+    if (!inviteCode || !sameSecret(inviteCode, config.inviteCode)) {
+      rateLimiter.recordInviteFailure(ip);
+      await delayFail();
+      sendError(res, 403, "invalid_invite_code", "邀请码不正确");
+      return;
+    }
+    const username = String(body.username ?? "").trim();
+    if (!USERNAME_RE.test(username)) {
+      sendError(res, 400, "invalid_username", "用户名需为 3–32 位字母、数字、下划线或连字符");
+      return;
+    }
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8 || password.length > 256) {
+      sendError(res, 400, "invalid_password", "密码长度需在 8–256 位之间");
+      return;
+    }
+    if (username.toLowerCase() === config.adminUsername.toLowerCase()) {
+      sendError(res, 409, "username_taken", "该用户名已被使用");
+      return;
+    }
+    const user = db.createUser({ username, password, dailyLimitUnits: config.defaultDailyUnits });
+    if (!user) {
+      sendError(res, 409, "username_taken", "该用户名已被使用");
+      return;
+    }
+    const session = db.createSession(user.id, config.tokenTtlDays * 86400_000);
+    const limit = unitsToCredits(user.daily_limit_units);
+    sendJson(res, 201, {
+      ok: true,
+      token: session.token,
+      expires_at: session.expires_at,
+      user: {
+        username: user.username,
+        role: user.role,
+        daily_limit: limit,
+        used_today: 0,
+        remaining_today: limit,
+      },
+    });
+  }
+
+  async function handleLogin(req, res) {
+    let body;
+    try {
+      body = await readJsonBody(req, 16384);
+    } catch (e) {
+      sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求格式不正确");
+      return;
+    }
+    const username = String(body.username ?? "").trim();
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!username || !password) {
+      sendError(res, 400, "invalid_request", "请填写用户名和密码");
+      return;
+    }
+    const usernameLower = username.toLowerCase();
+    const lock = rateLimiter.checkLogin(usernameLower);
+    if (!lock.ok) {
+      sendError(res, 429, "login_locked", `连续输错密码次数过多，请 ${lock.retryAfterSeconds} 秒后再试`, {
+        retry_after_s: lock.retryAfterSeconds,
+      });
+      return;
+    }
+    const auth = db.authenticateUser(username, password);
+    if (!auth.ok) {
+      if (auth.reason === "user_disabled") {
+        sendError(res, 403, "user_disabled", "该账号已被停用");
+        return;
+      }
+      const entry = rateLimiter.recordLoginFailure(usernameLower);
+      await delayFail();
+      const extra = {};
+      if (entry.lockedUntil > now()) {
+        extra.retry_after_s = Math.max(1, Math.ceil((entry.lockedUntil - now()) / 1000));
+      }
+      sendError(res, 401, "invalid_credentials", "用户名或密码不正确", extra);
+      return;
+    }
+    rateLimiter.clearLoginFailure(usernameLower);
+    const session = db.createSession(auth.user.id, config.tokenTtlDays * 86400_000);
+    const day = dayKey(now(), config.quotaTimezone);
+    const usage = db.getUserUsage(auth.user.id, day);
+    const limitUnits = auth.user.daily_limit_units;
+    sendJson(res, 200, {
+      ok: true,
+      token: session.token,
+      expires_at: session.expires_at,
+      user: {
+        username: auth.user.username,
+        role: auth.user.role,
+        daily_limit: unitsToCredits(limitUnits),
+        used_today: unitsToCredits(usage.used_units),
+        remaining_today: unitsToCredits(Math.max(0, limitUnits - usage.used_units)),
+      },
+    });
+  }
+
+  function handleLogout(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    db.revokeSession(session.rawToken);
+    sendJson(res, 200, { ok: true });
+  }
+
+  function handleMe(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    const day = dayKey(now(), config.quotaTimezone);
+    const usage = db.getUserUsage(session.user_id, day);
+    const limitUnits = session.daily_limit_units;
+    sendJson(res, 200, {
+      ok: true,
+      username: session.username,
+      role: session.role,
+      day,
+      timezone: config.quotaTimezone,
+      daily_limit: unitsToCredits(limitUnits),
+      used_today: unitsToCredits(usage.used_units),
+      remaining_today: unitsToCredits(Math.max(0, limitUnits - usage.used_units)),
+      llm_count_today: usage.llm_count,
+      bocha_count_today: usage.bocha_count,
+      provider: config.llmProvider,
+      model: config.llmModel,
+    });
+  }
+
+  async function handleChatCompletions(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    const rpm = rateLimiter.checkUserRpm(session.user_id, "llm");
+    if (!rpm.ok) {
+      sendError(res, 429, "rate_limited", "请求过于频繁，请稍后再试", { retry_after_s: rpm.retryAfterSeconds });
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, config.maxBodyBytes);
+    } catch (e) {
+      if (e instanceof PayloadTooLargeError) {
+        sendError(res, 413, "payload_too_large", "请求体超过大小限制");
+        return;
+      }
+      sendError(res, 400, "invalid_request", "请求体必须是合法 JSON");
+      return;
+    }
+    if (!Array.isArray(body.messages) || body.messages.length === 0) {
+      sendError(res, 400, "invalid_request", "缺少 messages 数组");
+      return;
+    }
+    if (countMessagesChars(body.messages) > config.maxInputChars) {
+      sendError(res, 413, "payload_too_large", "输入内容字符数超过限制");
+      return;
+    }
+    const requestedModel = typeof body.model === "string" ? body.model.trim() : "";
+    const effectiveModel = config.llmAllowedModels.includes(requestedModel) ? requestedModel : config.llmModel;
+    const upstreamPayload = {
+      ...body,
+      model: effectiveModel,
+      stream: false,
+    };
+    if (body.max_tokens !== undefined) {
+      const mt = Number(body.max_tokens);
+      if (!Number.isFinite(mt) || mt < 1) {
+        sendError(res, 400, "invalid_request", "max_tokens 必须是正数");
+        return;
+      }
+      upstreamPayload.max_tokens = Math.min(Math.trunc(mt), config.maxTokensCap);
+    } else {
+      delete upstreamPayload.max_tokens;
+    }
+
+    const day = dayKey(now(), config.quotaTimezone);
+    const reservation = db.reserveQuota({
+      userId: session.user_id,
+      day,
+      route: "llm",
+      costUnits: config.costLlmUnits,
+      globalCapUnits: config.globalDailyCapUnits,
+      provider: config.llmProvider,
+      model: effectiveModel,
+    });
+    if (!reservation.ok) {
+      sendError(
+        res,
+        reservation.status,
+        reservation.code,
+        reservation.code === "user_disabled"
+          ? "账号已被停用"
+          : reservation.scope === "global"
+            ? "全站今日服务额度已达上限，北京时间 0 点恢复"
+            : "今日积分已用完，北京时间 0 点恢复",
+      );
+      return;
+    }
+
+    const result = await forwardChatCompletions(config, upstreamPayload, fetchImpl);
+    if (!result.ok) {
+      const status = result.timeout ? 504 : 502;
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: status, latencyMs: result.latencyMs });
+      sendError(res, status, "upstream_error", result.timeout ? "模型服务响应超时" : "无法连接模型服务");
+      return;
+    }
+    if (result.status >= 500) {
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      sendError(res, 502, "upstream_error", "模型服务暂时异常");
+      return;
+    }
+    if (result.status >= 400) {
+      db.settleQuota({
+        ledgerId: reservation.ledgerId,
+        status: "failed_charged",
+        httpStatus: result.status,
+        latencyMs: result.latencyMs,
+      });
+      res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
+      res.end(result.text);
+      return;
+    }
+    const usage = result.json?.usage ?? {};
+    db.settleQuota({
+      ledgerId: reservation.ledgerId,
+      status: "settled",
+      httpStatus: result.status,
+      latencyMs: result.latencyMs,
+      promptTokens: usage.prompt_tokens ?? 0,
+      completionTokens: usage.completion_tokens ?? 0,
+      totalTokens: usage.total_tokens ?? 0,
+    });
+    res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
+    res.end(result.text);
+  }
+
+  async function handleWebSearch(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    const rpm = rateLimiter.checkUserRpm(session.user_id, "bocha");
+    if (!rpm.ok) {
+      sendError(res, 429, "rate_limited", "检索请求过于频繁，请稍后再试", { retry_after_s: rpm.retryAfterSeconds });
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, 65536);
+    } catch (e) {
+      if (e instanceof PayloadTooLargeError) {
+        sendError(res, 413, "payload_too_large", "检索请求体过大");
+        return;
+      }
+      sendError(res, 400, "invalid_request", "请求体必须是合法 JSON");
+      return;
+    }
+    const query = typeof body.query === "string" ? body.query.trim() : "";
+    if (!query || query.length > 500) {
+      sendError(res, 400, "invalid_request", "query 必须是非空字符串且不超过 500 字");
+      return;
+    }
+    const upstreamPayload = { query };
+    if (typeof body.freshness === "string" && body.freshness) upstreamPayload.freshness = body.freshness;
+    if (typeof body.summary === "boolean") upstreamPayload.summary = body.summary;
+    if (Number.isFinite(Number(body.count))) {
+      upstreamPayload.count = Math.max(1, Math.min(50, Math.trunc(Number(body.count))));
+    }
+    if (Number.isFinite(Number(body.page))) {
+      upstreamPayload.page = Math.max(1, Math.min(20, Math.trunc(Number(body.page))));
+    }
+
+    const day = dayKey(now(), config.quotaTimezone);
+    const reservation = db.reserveQuota({
+      userId: session.user_id,
+      day,
+      route: "bocha",
+      costUnits: config.costBochaUnits,
+      globalCapUnits: config.globalDailyCapUnits,
+      provider: "bocha",
+      model: null,
+    });
+    if (!reservation.ok) {
+      sendError(
+        res,
+        reservation.status,
+        reservation.code,
+        reservation.code === "user_disabled"
+          ? "账号已被停用"
+          : reservation.scope === "global"
+            ? "全站今日检索额度已达上限，北京时间 0 点恢复"
+            : "今日积分已用完，北京时间 0 点恢复",
+      );
+      return;
+    }
+
+    const result = await forwardBochaSearch(config, upstreamPayload, fetchImpl);
+    if (!result.ok) {
+      const status = result.timeout ? 504 : 502;
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: status, latencyMs: result.latencyMs });
+      sendError(res, status, "upstream_error", result.timeout ? "检索服务响应超时" : "无法连接检索服务");
+      return;
+    }
+    const bodyCode = result.json?.code !== undefined ? Number(result.json.code) : result.status;
+    const effectiveStatus = Number.isFinite(bodyCode) && bodyCode !== 200 ? bodyCode : result.status;
+    if (effectiveStatus >= 500) {
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: effectiveStatus, latencyMs: result.latencyMs });
+      sendError(res, 502, "upstream_error", "检索服务暂时异常");
+      return;
+    }
+    if (effectiveStatus >= 400) {
+      db.settleQuota({
+        ledgerId: reservation.ledgerId,
+        status: "failed_charged",
+        httpStatus: effectiveStatus,
+        latencyMs: result.latencyMs,
+      });
+      res.writeHead(effectiveStatus, { "content-type": result.contentType, "cache-control": "no-store" });
+      res.end(result.text);
+      return;
+    }
+    db.settleQuota({
+      ledgerId: reservation.ledgerId,
+      status: "settled",
+      httpStatus: result.status,
+      latencyMs: result.latencyMs,
+    });
+    res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
+    res.end(result.text);
+  }
+
+  function handleAdminOverview(req, res, url) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const requestedDay = url.searchParams.get("date");
+    const day = isValidDay(requestedDay) ? requestedDay : dayKey(now(), config.quotaTimezone);
+    const ov = db.getAdminOverview(day, config.globalDailyCapUnits);
+    sendJson(res, 200, {
+      ok: true,
+      day: ov.day,
+      timezone: config.quotaTimezone,
+      provider: config.llmProvider,
+      model: config.llmModel,
+      used_credits: unitsToCredits(ov.used_units),
+      global_cap_credits: unitsToCredits(ov.global_cap_units),
+      remaining_credits: unitsToCredits(ov.remaining_units),
+      llm_count: ov.llm_count,
+      bocha_count: ov.bocha_count,
+      prompt_tokens: ov.prompt_tokens,
+      completion_tokens: ov.completion_tokens,
+      total_tokens: ov.total_tokens,
+      active_users: ov.active_users,
+      total_users: ov.total_users,
+    });
+  }
+
+  function handleAdminUsers(req, res, url) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const requestedDay = url.searchParams.get("date");
+    const day = isValidDay(requestedDay) ? requestedDay : dayKey(now(), config.quotaTimezone);
+    const rows = db.getAdminUsers(day);
+    sendJson(res, 200, {
+      ok: true,
+      day,
+      users: rows.map((u) => ({
+        username: u.username,
+        role: u.role,
+        disabled: Boolean(u.disabled),
+        daily_limit: unitsToCredits(u.daily_limit_units),
+        used_today: unitsToCredits(u.today_units),
+        remaining_today: unitsToCredits(Math.max(0, u.daily_limit_units - u.today_units)),
+        llm_count_today: u.today_llm,
+        bocha_count_today: u.today_bocha,
+        total_credits: unitsToCredits(u.total_units),
+        total_prompt_tokens: u.total_prompt_tokens,
+        total_completion_tokens: u.total_completion_tokens,
+        last_used_at: u.today_last_used_at || u.last_used_at || null,
+      })),
+    });
+  }
+
+  async function handleAdminPatchUser(req, res, targetUsername) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    let body;
+    try {
+      body = await readJsonBody(req, 16384);
+    } catch {
+      sendError(res, 400, "invalid_request", "请求格式不正确");
+      return;
+    }
+    const patch = {};
+    if (body.disabled !== undefined) {
+      if (typeof body.disabled !== "boolean") {
+        sendError(res, 400, "invalid_request", "disabled 必须是布尔值");
+        return;
+      }
+      patch.disabled = body.disabled;
+    }
+    if (body.daily_credits_limit !== undefined) {
+      const num = Number(body.daily_credits_limit);
+      const units = Math.round(num * 10);
+      if (!Number.isFinite(num) || num < 0 || Math.abs(num * 10 - units) > 1e-9) {
+        sendError(res, 400, "invalid_request", "daily_credits_limit 必须是非负且精确到 0.1 的数字");
+        return;
+      }
+      patch.dailyLimitUnits = units;
+    }
+    if (patch.disabled === undefined && patch.dailyLimitUnits === undefined) {
+      sendError(res, 400, "invalid_request", "缺少可更新字段");
+      return;
+    }
+    const updated = db.updateUserByUsername(targetUsername, patch);
+    if (!updated) {
+      sendError(res, 404, "user_not_found", "用户不存在");
+      return;
+    }
+    sendJson(res, 200, {
+      ok: true,
+      user: {
+        username: updated.username,
+        role: updated.role,
+        disabled: Boolean(updated.disabled),
+        daily_limit: unitsToCredits(updated.daily_limit_units),
+      },
+    });
+  }
+
+  return async function relayHandler(req, res) {
+    try {
+      const url = new URL(req.url ?? "/", "http://127.0.0.1");
+      const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+      const method = String(req.method ?? "GET").toUpperCase();
+
+      if (method === "GET" && path === "/health") {
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+      if (method === "GET" && path === "/admin") {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        res.end(renderAdminHtml());
+        return;
+      }
+      if (method === "POST" && path === "/v1/auth/register") {
+        await handleRegister(req, res);
+        return;
+      }
+      if (method === "POST" && path === "/v1/auth/login") {
+        await handleLogin(req, res);
+        return;
+      }
+      if (method === "POST" && path === "/v1/auth/logout") {
+        handleLogout(req, res);
+        return;
+      }
+      if (method === "GET" && path === "/v1/me") {
+        handleMe(req, res);
+        return;
+      }
+      if (method === "POST" && path === "/v1/chat/completions") {
+        await handleChatCompletions(req, res);
+        return;
+      }
+      if (method === "POST" && path === "/v1/web-search") {
+        await handleWebSearch(req, res);
+        return;
+      }
+      if (method === "GET" && path === "/v1/admin/overview") {
+        handleAdminOverview(req, res, url);
+        return;
+      }
+      if (method === "GET" && path === "/v1/admin/users") {
+        handleAdminUsers(req, res, url);
+        return;
+      }
+      if (method === "PATCH" && path.startsWith("/v1/admin/users/")) {
+        const username = decodeURIComponent(path.slice("/v1/admin/users/".length));
+        if (!username) {
+          sendError(res, 404, "not_found", "未找到路径");
+          return;
+        }
+        await handleAdminPatchUser(req, res, username);
+        return;
+      }
+      sendError(res, 404, "not_found", "未知接口路径");
+    } catch (error) {
+      if (!res.headersSent) {
+        sendError(res, 500, "internal_error", "中转服务内部错误");
+      } else {
+        res.end();
+      }
+    }
+  };
+}

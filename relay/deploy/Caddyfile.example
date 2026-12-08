@@ -1,0 +1,9 @@
+# 替换 api.example.com 为已解析到本机的 HTTPS 域名
+# 注意：不要对 /v1/* 配置任何 301/302 路径跳转，以免触发客户端 redirect: "error"
+
+api.example.com {
+  encode zstd gzip
+  reverse_proxy 127.0.0.1:8787 {
+    header_up X-Real-IP {remote_host}
+  }
+}

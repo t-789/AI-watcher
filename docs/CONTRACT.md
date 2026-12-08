@@ -102,13 +102,14 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 
 | 方法和路径 | 输入与响应 |
 | --- | --- |
-| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态 |
+| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态。兼容增补只读字段 `extension_last_seen_at`（ISO 时间或 `null`）、`managed_by_app`（布尔）与 `runtime_mode`（`relay \| byok \| offline \| local_credentials`） |
+| GET/POST `/api/display-settings` | 读写显示字号偏好 `text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`），持久化于 `config.display_text_size` |
 | GET `/api/profile` | `days` 限 1–30。扩展显式请求 7 天。当前直接省略参数时夹到 1 天。返回 Snapshot、建议叙述及推荐候选 |
 | POST `/api/goal` | `goal_text`、`intent_mode`，可附 `exclusions`、`defer_analysis`。返回 GoalProfile。异步模式通过 `analysis_pending` 表示后台处理 |
 | POST `/api/feedback` | `content_id`、`correction`、可选 `topics`，用于主题更正。人工更正标为 `manual` |
 | POST `/api/pause` | 传布尔 `paused`，返回采集开关状态。浏览分析遵守全局暂停 |
 | GET `/api/export` | 主库 JSONL，每行用 `type` 区分。含记录、目标、核验和诊断等支持的类型 |
-| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared` |
+| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared`；保留显示字号偏好 `display_text_size` |
 | POST `/api/issues`、GET `/api/diagnostics` | 提交问题记录、读取本机诊断汇总 |
 
 算法与样本门槛见[推荐观察](RECOMMENDATION-SPEC.md)。
@@ -352,6 +353,13 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 恢复语义：数据密钥确实丢失（读钥匙串**成功但为空**）时，重新录入 Key 会生成新的数据密钥并只重写这一行，其它服务行继续如实报 `locked`，直到各自重新录入；读钥匙串**报错**（临时故障）不生成新密钥，仍回 `credentials_unavailable`。数据密钥丢失时「沿用已保存的 Key」的保存不再成功，而是报 `credentials_locked`，避免空转成功。
 
 **端点策略。** 只接受绝对 http(s)；远程必须 HTTPS，回环地址（`127.0.0.1`、`::1`、`localhost`、`*.localhost`）可显式用 HTTP；拒绝 URL 中的用户名、密码、查询串与片段；保留用户填写的路径前缀（含 `/v1`），后端统一拼接一次 `/chat/completions`；Bearer 认证；**不跟随重定向**，避免把 Key 带去别处。更换服务地址必须在同一次保存里录入该目的地的 Key。
+
+**桌面端托管运行态（可选，需环境变量 `APP_ADMIN_TOKEN` ≥16 字符）。**
+- 未设置 `APP_ADMIN_TOKEN`（如命令行 `npm start`）时，完全走上述 `credentials.sqlite` 与配对流程，`/api/internal/*` 不注册。
+- 设置 `APP_ADMIN_TOKEN` 时，`POST /api/local-credentials` 的 `status` 返回只读托管状态 `{ managed_by_app: true, runtime_mode, account, providers }` 且不生成配对码，其余写入动作返回 `403 managed_by_app`。
+- 开放仅限本机回环、拒绝任何 `Origin` 请求头、并以 `timingSafeEqual` 校验 `X-AI-Watcher-Admin-Token` 的两个内部接口：
+  - `POST /api/internal/runtime-config`：接收 `{ mode: "relay"|"byok"|"offline", model?, search?, account? }` 写入进程内存覆盖层（不落盘、不回显、不进日志），立即触发 `ai.refresh()` 与 `search.refresh()`。
+  - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search }`。
 
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
 

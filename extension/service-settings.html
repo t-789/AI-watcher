@@ -27,6 +27,14 @@
       </form>
       <p id="pair-feedback" role="status" aria-live="polite"></p>
     </section>
+    <section id="managed" aria-labelledby="managed-title" hidden>
+      <h2 id="managed-title">服务连接状态</h2>
+      <div id="managed-details"></div>
+      <p class="hint">服务连接与账号切换由 AI Watcher 桌面端统一管理，请在桌面应用或系统托盘中修改。</p>
+      <div class="actions">
+        <button type="button" id="managed-reload" data-primary>重新读取状态</button>
+      </div>
+    </section>
     <div id="providers" hidden></div>
     <div id="session-actions" hidden>
       <div class="actions">

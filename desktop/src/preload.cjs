@@ -1,0 +1,36 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("aiWatcherDesktop", {
+  getAppState: () => ipcRenderer.invoke("app:get-state"),
+  refreshOverview: (opts) => ipcRenderer.invoke("app:refresh-overview", opts),
+  relayLogin: (payload) => ipcRenderer.invoke("relay:login", payload),
+  relayRegister: (payload) => ipcRenderer.invoke("relay:register", payload),
+  relayLogout: () => ipcRenderer.invoke("relay:logout"),
+  relayRefreshQuota: () => ipcRenderer.invoke("relay:refresh-quota"),
+  saveByok: (payload) => ipcRenderer.invoke("byok:save", payload),
+  testByok: (payload) => ipcRenderer.invoke("byok:test", payload),
+  testCurrent: () => ipcRenderer.invoke("connection:test-current"),
+  switchMode: (mode) => ipcRenderer.invoke("mode:switch", mode),
+  setTextSize: (size) => ipcRenderer.invoke("settings:text-size", size),
+  resetLocalData: () => ipcRenderer.invoke("settings:reset-data"),
+  setRelayUrlOverride: (url) => ipcRenderer.invoke("settings:relay-url", url),
+  setGeneralOptions: (patch) => ipcRenderer.invoke("settings:general", patch),
+  setAutoLaunch: (enabled) => ipcRenderer.invoke("settings:auto-launch", enabled),
+  restartLocalServer: () => ipcRenderer.invoke("server:restart"),
+  syncExtension: () => ipcRenderer.invoke("extension:sync"),
+  openPath: (target) => ipcRenderer.invoke("shell:open-path", target),
+  openExternal: (target) => ipcRenderer.invoke("shell:open-external", target),
+  copyText: (text) => ipcRenderer.invoke("clipboard:copy", text),
+  getLogs: () => ipcRenderer.invoke("logs:get"),
+  completeOnboarding: () => ipcRenderer.invoke("onboarding:complete"),
+  onStateUpdated: (listener) => {
+    const handler = (_event, data) => listener(data);
+    ipcRenderer.on("app:state-updated", handler);
+    return () => ipcRenderer.removeListener("app:state-updated", handler);
+  },
+  onShortcut: (listener) => {
+    const handler = (_event, action) => listener(action);
+    ipcRenderer.on("app:shortcut", handler);
+    return () => ipcRenderer.removeListener("app:shortcut", handler);
+  },
+});

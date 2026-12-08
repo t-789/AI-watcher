@@ -1,0 +1,72 @@
+name: Desktop Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      relay_url:
+        description: "可选：覆盖构建期 AI_WATCHER_RELAY_URL"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: mac
+            arch_flag: "--arm64"
+          - os: windows-latest
+            platform: win
+            arch_flag: "--x64"
+    runs-on: ${{ matrix.os }}
+    env:
+      AI_WATCHER_RELAY_URL: ${{ inputs.relay_url || vars.AI_WATCHER_RELAY_URL || '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14"
+
+      - name: Run root checks
+        run: npm run check
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Prepare build metadata & extension
+        working-directory: desktop
+        run: node scripts/prepare-build.mjs
+
+      - name: Build unpacked app for smoke check
+        working-directory: desktop
+        run: npx electron-builder --dir ${{ matrix.arch_flag }} --${{ matrix.platform }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Smoke test packaged runtime
+        working-directory: desktop
+        run: node scripts/smoke-packaged.mjs
+
+      - name: Build distributable installers
+        working-directory: desktop
+        run: npm run build:${{ matrix.platform }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-watcher-${{ matrix.platform }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.exe
+            desktop/dist/*.zip
+          if-no-files-found: error

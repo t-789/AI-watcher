@@ -362,6 +362,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     modeStatus.setAttribute("role", "status");
 
     let textSizeManual = false;
+    let lastServerTextSize = null;
     let currentVerifyMode = "standard";
     const linkedSizeFor = (mode) => (mode === "guardian" ? "large" : "standard");
 
@@ -397,6 +398,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       const size = event.target.value;
       changed = true;
       textSizeManual = true;
+      lastServerTextSize = size;
       apply(size);
       status.textContent = "";
       try {
@@ -404,6 +406,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       } catch {
         if (wrap.dataset.textSize === size) status.textContent = "文字大小已调整，暂时无法保存。";
       }
+      void send({ type: "displaySettingsSet", text_size: size });
     });
     async function setVerifyMode(mode) {
       const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
@@ -474,6 +477,17 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         if (textSizeManual !== true && !changes[textSizeKey]) apply(linkedSizeFor(nextMode));
       }
     });
+    syncDisplaySizeFromServer = async () => {
+      const res = await send({ type: "displaySettingsGet" });
+      const next = res?.ok ? res.data?.text_size : null;
+      if (!Object.hasOwn(textSizes, next) || next === lastServerTextSize) return;
+      lastServerTextSize = next;
+      if (wrap.dataset.textSize !== next) {
+        apply(next);
+        try { await chrome.storage?.local?.set({ [textSizeKey]: next }); } catch {}
+      }
+    };
+    void syncDisplaySizeFromServer();
     sec.append(choices, status, modeChoices, modeDesc, modeStatus);
     nodes.displaySlot.appendChild(sec);
   }
@@ -484,6 +498,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   let evidencePageScroll = 0;
   let renderVerify = null;
   let applyVerifyModeSetting = null;
+  let syncDisplaySizeFromServer = null;
   const verifyCloseListeners = new Set();
   let serviceEditor = null;
   let serviceEditorPending = false;
@@ -1261,7 +1276,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ["内容分析", st ? ai || "状态未知" : unreachable],
       ["检索服务", st ? searchStatus : unreachable],
     ]));
-    const openSettings = h("button", "aw-btn", "配置服务连接");
+    const openSettings = h("button", "aw-btn", st?.managed_by_app ? "查看连接状态" : "配置服务连接");
     openSettings.dataset.role = "open-service-settings";
     const settingsStatus = h("p", "aw-status");
     settingsStatus.setAttribute("role", "status");
@@ -1729,7 +1744,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const res = await send({ type: "status" });
     ui.online = !!(res && res.ok);
     ui.status = res && res.ok ? res.data : null;
-    if (res?.ok) globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
+    if (res?.ok) {
+      globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
+      void syncDisplaySizeFromServer?.();
+    }
     renderBallOnly();
     if (ui.open) {
       renderChips();

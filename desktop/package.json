@@ -1,0 +1,21 @@
+{
+  "name": "ai-watcher-desktop",
+  "productName": "AI Watcher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Watcher 桌面端控制壳",
+  "main": "src/main.mjs",
+  "scripts": {
+    "prepare-build": "node scripts/prepare-build.mjs",
+    "start": "electron .",
+    "smoke": "node scripts/smoke-packaged.mjs",
+    "build:dir": "node scripts/prepare-build.mjs && electron-builder --dir",
+    "build:mac": "node scripts/prepare-build.mjs && electron-builder --mac",
+    "build:win": "node scripts/prepare-build.mjs && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -18,6 +18,35 @@ const BOCHA_URL = "https://api.bocha.cn/v1/web-search";
 // 组内约定：不用 Google 系。配置漂移（SearXNG 里又被打开了）时，这里是最后一道保险。
 const BANNED_ENGINE = /^google/i;
 const BANNED_BASE_HOST = /(^|\.)google\./i;
+
+function isLoopbackHost(hostname) {
+  const host = String(hostname ?? "").toLowerCase();
+  return host === "127.0.0.1" || host === "[::1]" || host === "::1"
+    || host === "localhost" || host.endsWith(".localhost");
+}
+
+export function normaliseSearchEndpoint(value) {
+  if (value == null || String(value).trim() === "") return { ok: true, url: BOCHA_URL };
+  let url;
+  try {
+    url = new URL(String(value).trim());
+  } catch {
+    return { ok: false, reason: "bad_base_url" };
+  }
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname) {
+    return { ok: false, reason: "bad_base_url" };
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    return { ok: false, reason: "bad_base_url" };
+  }
+  if (url.protocol === "http:" && !isLoopbackHost(url.hostname)) {
+    return { ok: false, reason: "bad_base_url" };
+  }
+  if (BANNED_BASE_HOST.test(url.hostname)) {
+    return { ok: false, reason: "banned_host" };
+  }
+  return { ok: true, url: url.href };
+}
 // 常见的二级公共后缀：registrable domain 要多取一段
 
 export function createSearch(options = {}) {
@@ -47,6 +76,7 @@ export function createSearch(options = {}) {
   // 没配好就是 disabled：绝不假装核验过
   let mode = "live";
   let disabledReason = null;
+  let requestUrl = BOCHA_URL;
   if (provider === "bocha" && !apiKey && !resolveConfig) {
     mode = "disabled";
     disabledReason = "no_api_key";
@@ -142,7 +172,19 @@ export function createSearch(options = {}) {
     } catch {
       config = null; // 读取失败当成未配置：降级，不崩
     }
+    const prevKey = apiKey;
+    const prevUrl = requestUrl;
     apiKey = String(config?.key ?? "").trim();
+    const endpoint = normaliseSearchEndpoint(config?.baseUrl ?? config?.base_url ?? "");
+    if (!endpoint.ok) {
+      requestUrl = BOCHA_URL;
+      mode = "disabled";
+      disabledReason = endpoint.reason;
+      if (prevKey !== apiKey || prevUrl !== requestUrl) blocked = null;
+      return "";
+    }
+    requestUrl = endpoint.url;
+    if (prevKey !== apiKey || prevUrl !== requestUrl) blocked = null;
     mode = apiKey ? "live" : "disabled";
     disabledReason = apiKey ? null : "no_api_key";
     return apiKey;
@@ -175,8 +217,9 @@ export function createSearch(options = {}) {
     let raw;
     try {
       if (provider === "bocha") {
-        const body = await fetchJson(BOCHA_URL, {
+        const body = await fetchJson(requestUrl, {
           method: "POST",
+          redirect: "error",
           headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
           body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
         }, cancel);
@@ -258,6 +301,55 @@ export function createSearch(options = {}) {
     },
     // 只刷新显示用的可用状态（保存 Key 后立刻反映），不把 Key 留给后续请求。
     refresh: () => (resolveConfig && provider === "bocha" ? readKey() : Promise.resolve(apiKey)),
+    async testConnection() {
+      const started = now();
+      if (provider !== "bocha") return { ok: false, reason: "unsupported", latency_ms: 0 };
+      let key = apiKey;
+      let targetUrl = requestUrl;
+      if (resolveConfig) {
+        let config = null;
+        try {
+          config = await resolveConfig();
+        } catch {
+          return { ok: false, reason: "credentials_unavailable", latency_ms: Math.max(0, now() - started) };
+        }
+        key = String(config?.key ?? "").trim();
+        const endpoint = normaliseSearchEndpoint(config?.baseUrl ?? config?.base_url ?? "");
+        if (!endpoint.ok) return { ok: false, reason: endpoint.reason, latency_ms: Math.max(0, now() - started) };
+        targetUrl = endpoint.url;
+      }
+      if (!key) return { ok: false, reason: "not_configured", latency_ms: Math.max(0, now() - started) };
+      try {
+        const timeout = AbortSignal.timeout(Math.min(limits.timeoutMs, 10000));
+        const response = await fetchImpl(targetUrl, {
+          method: "POST",
+          redirect: "error",
+          signal: timeout,
+          headers: { "content-type": "application/json", authorization: "Bearer " + key },
+          body: JSON.stringify({ query: "AI Watcher", freshness: "noLimit", summary: false, count: 1 }),
+        });
+        const latency_ms = Math.max(0, now() - started);
+        if (!response.ok) {
+          const error = new Error("upstream " + response.status);
+          error.status = response.status;
+          return { ok: false, reason: failureReason(error), status: response.status, latency_ms };
+        }
+        const body = await response.json().catch(() => null);
+        if (body?.code !== undefined && Number(body.code) !== 200) {
+          const code = Number(body.code);
+          return { ok: false, reason: failureReason({ status: code }), status: code, latency_ms };
+        }
+        return { ok: true, latency_ms };
+      } catch (error) {
+        const status = Number.isInteger(error?.status) ? error.status : null;
+        return {
+          ok: false,
+          reason: failureReason(error),
+          ...(status !== null ? { status } : {}),
+          latency_ms: Math.max(0, now() - started),
+        };
+      }
+    },
     // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
     setApiKey(key) {
       if (provider !== "bocha" || !key || key === apiKey) return;

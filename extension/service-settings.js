@@ -59,6 +59,9 @@ const pairCode = document.getElementById("pair-code");
 const pairFeedback = document.getElementById("pair-feedback");
 const pairReload = document.getElementById("pair-reload");
 const pairSubmit = document.getElementById("pair-submit");
+const managedSection = document.getElementById("managed");
+const managedDetails = document.getElementById("managed-details");
+const managedReload = document.getElementById("managed-reload");
 const sessionActions = document.getElementById("session-actions");
 const unpair = document.getElementById("unpair");
 const unpairFeedback = document.getElementById("unpair-feedback");
@@ -431,6 +434,33 @@ function resetToPairing(reason) {
 }
 
 function applyStatus(data, note = "") {
+  if (data?.managed_by_app === true) {
+    pairing.hidden = true;
+    providersList.replaceChildren();
+    providersList.hidden = true;
+    sessionActions.hidden = true;
+    if (managedSection) managedSection.hidden = false;
+    const modeMap = {
+      relay: "远程账号服务",
+      byok: "自定义 API Key",
+      offline: "仅本地分析",
+    };
+    const modeLabel = modeMap[data.runtime_mode] || "桌面端托管";
+    const accountText = data.runtime_mode === "relay" && data.account?.username
+      ? "（" + data.account.username + "）" : "";
+    const modelState = data.providers?.model;
+    const searchState = data.providers?.search;
+    const modelText = modelState?.live ? "已连接" : modelState?.configured ? "已配置（暂不可用）" : "未配置";
+    const searchText = searchState?.live ? "已连接" : searchState?.configured ? "已配置（暂不可用）" : "未配置";
+    managedDetails?.replaceChildren(
+      element("p", "当前模式：" + modeLabel + accountText, "value"),
+      element("p", "模型服务：" + modelText + (modelState?.model ? "（" + modelState.model + "）" : ""), "value"),
+      element("p", "来源检索：" + searchText, "value"),
+    );
+    statusLine.textContent = note || "当前由 AI Watcher 桌面端统一管理服务连接。";
+    return;
+  }
+  if (managedSection) managedSection.hidden = true;
   const available = data?.available !== false;
   if (data?.paired === true) {
     pairing.hidden = true;
@@ -530,6 +560,7 @@ unpair.addEventListener("click", async () => {
 
 retry.addEventListener("click", load);
 pairReload.addEventListener("click", load);
+managedReload?.addEventListener("click", load);
 
 window.addEventListener("message", (event) => {
   if (event.source !== parent || parent === window || !/^https:\/\/(?:[^./]+\.)*bilibili\.com$/i.test(event.origin)) return;

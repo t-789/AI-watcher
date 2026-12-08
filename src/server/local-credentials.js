@@ -95,6 +95,7 @@ export function normalisePairingCode(value) {
 // Key 明文只在这条保存链路里出现：不写日志、不回显、不进扩展存储。
 export function createCredentialHandler({
   store, log = () => {}, now = () => Date.now(), onChanged = null, testConnection = null,
+  getManagedStatus = null,
   pairingTtlMs = 10 * 60 * 1000, sessionTtlMs = 30 * 24 * 60 * 60 * 1000,
 } = {}) {
   let pairing = null;
@@ -152,6 +153,8 @@ export function createCredentialHandler({
     const providers = {};
     for (const service of PROVIDERS) providers[service] = await providerStatus(service, session);
     return {
+      managed_by_app: false,
+      runtime_mode: "local_credentials",
       available: providers.model.available,
       paired: Boolean(session),
       session: session ? { expires_at: session.expires_at } : null,
@@ -216,6 +219,15 @@ export function createCredentialHandler({
     }
     const extensionId = origin.slice("chrome-extension://".length);
     const action = request?.action;
+    const managed = typeof getManagedStatus === "function" ? getManagedStatus() : null;
+    if (managed && managed.managed_by_app === true) {
+      if (action === "status") {
+        respond(200, managed);
+        return;
+      }
+      respond(403, { error: { code: "managed_by_app" } });
+      return;
+    }
     if (action === "status") {
       const found = await lookupSession(req, extensionId);
       // 查不了库不等于没配对：报 200+paired:false 会把用户引去终端重新配对，而会话其实还有效。

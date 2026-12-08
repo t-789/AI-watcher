@@ -12,3 +12,8 @@ npm-debug.log*
 /.agents/skills/
 /verify-design-docs/*
 /tests/datasets/results/
+desktop/node_modules/
+desktop/dist/
+desktop/runtime-defaults.json
+relay/relay-data/
+relay/.env

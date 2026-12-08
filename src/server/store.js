@@ -257,6 +257,7 @@ export function createStore(options = {}) {
 
   function reset() {
     const cleared = counts();
+    const savedTextSize = stmts.getConfig.get("display_text_size")?.value ?? null;
     db.exec("BEGIN");
     try {
       db.exec("DELETE FROM debug_records");
@@ -265,6 +266,7 @@ export function createStore(options = {}) {
       stmts.clearActions.run();
       stmts.clearGoal.run();
       stmts.clearConfig.run();
+      if (savedTextSize != null) stmts.setConfig.run("display_text_size", savedTextSize);
       stmts.clearSegments.run();
       stmts.clearCoverage.run();
       stmts.clearVisits.run();

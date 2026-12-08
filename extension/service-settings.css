@@ -31,3 +31,5 @@ button[aria-disabled="true"] { opacity: .75; cursor: wait; }
 
 /* 会话操作行：与各服务区块同宽，窄抽屉里按钮换行而不横向溢出。 */
 #session-actions { margin-top: .5rem; padding-top: .75rem; border-top: 1px solid #b9c5d4; }
+#managed-details { margin: .5rem 0; }
+#managed .actions { margin-top: .75rem; }

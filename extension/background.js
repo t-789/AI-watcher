@@ -25,7 +25,7 @@ async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
     const res = await fetch(BASE + path, {
       ...init,
       signal: ctrl.signal,
-      headers: { "content-type": "application/json", ...(init.headers || {}) },
+      headers: { "content-type": "application/json", "x-ai-watcher-client": "extension", ...(init.headers || {}) },
     });
     const type = res.headers.get("content-type") || "";
     const data = type.includes("json") ? await res.json() : await res.text();
@@ -167,6 +167,8 @@ const routes = {
     return { ok: true, status: 200, data: { paired: true } };
   },
   diagnostics: () => request("/api/diagnostics"),
+  displaySettingsGet: () => request("/api/display-settings"),
+  displaySettingsSet: (msg) => request("/api/display-settings", { method: "POST", body: JSON.stringify({ text_size: msg.text_size }) }),
   issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
   reset: () => changeCaptureState(async () => {
