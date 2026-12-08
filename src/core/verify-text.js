@@ -355,5 +355,90 @@ export function findBannedWord(text) {
   return VERIFY.bannedWords.find((w) => t.includes(w)) ?? null;
 }
 
+export const GUARDIAN_BADGE = Object.freeze({
+  strong_contradict: "与资料不符",
+  weak_contradict: "有不同说法",
+  conflicting: "各方说法不一",
+  strong_support: "有资料印证",
+  weak_support: "有报道印证",
+  undetermined: "暂未查到依据",
+});
+
+export const GUARDIAN_BANNER = Object.freeze({
+  strong_contradict: "注意：权威资料与视频说法不符",
+  weak_contradict: "留意：有公开报道说法不同",
+  conflicting: "留意：各方资料说法不一致",
+});
+
+export const GUARDIAN_REASON = Object.freeze({
+  strong_contradict_number: "视频里的数字和官方/权威资料对不上。",
+  strong_contradict_time: "视频里说的时间和公开记录对不上。",
+  strong_contradict_scope: "视频说的适用范围和原文条件对不上。",
+  strong_contradict_other: "权威资料里写的内容和视频这句不一致。",
+  weak_contradict: "已有公开报道给出了不同内容，建议先核对再相信。",
+  conflicting: "不同公开资料的说法有分歧，建议多看看，别只听一面之词。",
+  strong_support: "已有权威资料印证了这句说法。",
+  weak_support: "有公开报道提到了相同说法。",
+  undetermined_search: "暂时连不上查证服务，稍后再试。",
+  undetermined_other: "暂时没查到足够资料，先保留判断。",
+});
+
+const LEGACY_GUARDIAN_MAP = Object.freeze({
+  contradicted: "strong_contradict",
+  partially_off: "conflicting",
+  consistent: "strong_support",
+});
+
+// 强护航模式的白话结论模板：纯函数，不调用模型，全部措辞不含 VERIFY.bannedWords。
+export function renderGuardianSummary(verdict) {
+  const rawAssessment = typeof verdict?.assessment === "string" && Object.hasOwn(GUARDIAN_BADGE, verdict.assessment)
+    ? verdict.assessment
+    : (LEGACY_GUARDIAN_MAP[verdict?.verdict] ?? "undetermined");
+  let reason = GUARDIAN_REASON.undetermined_other;
+  if (rawAssessment === "strong_contradict") {
+    const diffs = new Set(Array.isArray(verdict?.diffs) ? verdict.diffs : []);
+    if (!diffs.size) {
+      const list = Array.isArray(verdict?.assessment_sources) ? verdict.assessment_sources : (Array.isArray(verdict?.sources) ? verdict.sources : []);
+      for (const s of list) {
+        if (s?.stance === "contradict" && s?.fact_vote !== false && typeof s?.diff === "string") diffs.add(s.diff);
+      }
+    }
+    if (diffs.has("number")) reason = GUARDIAN_REASON.strong_contradict_number;
+    else if (diffs.has("time")) reason = GUARDIAN_REASON.strong_contradict_time;
+    else if (diffs.has("scope")) reason = GUARDIAN_REASON.strong_contradict_scope;
+    else reason = GUARDIAN_REASON.strong_contradict_other;
+  } else if (rawAssessment === "weak_contradict") {
+    reason = GUARDIAN_REASON.weak_contradict;
+  } else if (rawAssessment === "conflicting") {
+    reason = GUARDIAN_REASON.conflicting;
+  } else if (rawAssessment === "strong_support") {
+    reason = GUARDIAN_REASON.strong_support;
+  } else if (rawAssessment === "weak_support") {
+    reason = GUARDIAN_REASON.weak_support;
+  } else {
+    const why = verdict?.assessment_reason ?? verdict?.reason;
+    reason = why === "search_unavailable" ? GUARDIAN_REASON.undetermined_search : GUARDIAN_REASON.undetermined_other;
+  }
+  return {
+    assessment: rawAssessment,
+    badge: GUARDIAN_BADGE[rawAssessment],
+    banner: GUARDIAN_BANNER[rawAssessment] ?? null,
+    reason,
+    alert: rawAssessment === "strong_contradict" || rawAssessment === "weak_contradict" || rawAssessment === "conflicting",
+  };
+}
+
 // 所有「我们自己写的」固定措辞（不含来源/断言引用），供测试遍历
-export const TEMPLATE_STRINGS = [...Object.values(HEADLINE), ...Object.values(UNDETERMINED), ...Object.values(SEARCH_DETAIL), ...Object.values(DIFF_LABEL), ...Object.values(SOURCE_CLASS), ...Object.values(SOURCE_WHY), ...Object.values(MISSING_LABEL), ...Object.values(SHORT_STANCE)];
+export const TEMPLATE_STRINGS = [
+  ...Object.values(HEADLINE),
+  ...Object.values(UNDETERMINED),
+  ...Object.values(SEARCH_DETAIL),
+  ...Object.values(DIFF_LABEL),
+  ...Object.values(SOURCE_CLASS),
+  ...Object.values(SOURCE_WHY),
+  ...Object.values(MISSING_LABEL),
+  ...Object.values(SHORT_STANCE),
+  ...Object.values(GUARDIAN_BADGE),
+  ...Object.values(GUARDIAN_BANNER),
+  ...Object.values(GUARDIAN_REASON),
+];

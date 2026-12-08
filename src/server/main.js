@@ -139,8 +139,8 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 正文补查是试验功能：默认关闭，只有显式 VERIFY_FETCH_BODY=1 才会去读第三方网页正文。
   // 读取仍走 search.js 这一个出口（DNS 校验 + 固定连接地址 + 每次跳转复核 + 体积/超时上限）。
   const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "").trim() === "1";
-  const pageReader = fetchBody ? createPageReader() : null;
-  const verifier = createVerifier({ store, ai, search, strategy, pageReader, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const pageReader = createPageReader();
+  const verifier = createVerifier({ store, ai, search, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const credentialStatus = () => {
     const configured = (service) => {
