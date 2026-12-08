@@ -25,7 +25,7 @@ async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
     const res = await fetch(BASE + path, {
       ...init,
       signal: ctrl.signal,
-      headers: { "content-type": "application/json", "x-ai-watcher-client": "extension", ...(init.headers || {}) },
+      headers: { "content-type": "application/json", ...(init.headers || {}) },
     });
     const type = res.headers.get("content-type") || "";
     const data = type.includes("json") ? await res.json() : await res.text();
@@ -167,8 +167,6 @@ const routes = {
     return { ok: true, status: 200, data: { paired: true } };
   },
   diagnostics: () => request("/api/diagnostics"),
-  displaySettingsGet: () => request("/api/display-settings"),
-  displaySettingsSet: (msg) => request("/api/display-settings", { method: "POST", body: JSON.stringify({ text_size: msg.text_size }) }),
   issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
   reset: () => changeCaptureState(async () => {
@@ -178,8 +176,6 @@ const routes = {
   }),
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
-  verifySettingsGet: () => request("/api/verify/settings"),
-  verifySettingsSet: (msg) => request("/api/verify/settings", { method: "POST", body: JSON.stringify({ mode: msg.mode }) }),
   perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
   perspectivesSettings: (msg) => request("/api/perspectives/settings", { method: "POST", body: JSON.stringify({ auto_enabled: msg.auto_enabled }) }),
   perspectivesAuto: (msg) => request("/api/perspectives/auto", { method: "POST", body: JSON.stringify({ url: msg.url || "",
@@ -213,6 +209,8 @@ const routes = {
   // ---- mine 模块（我们新增）：独立前缀 /api/mine/*，服务端另开一个库，互不影响 ----
   mineIngest: (msg) => request("/api/mine/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }, 6000),
   mineProfile: () => request("/api/mine/profile", {}, 9000),
+  // 球专用：服务端只算判定，不等说话层；超时也要短，宁可这一轮不表态也不占用后台
+  mineBall: (msg) => request("/api/mine/ball" + (msg && msg.bvid ? "?bvid=" + encodeURIComponent(msg.bvid) : ""), {}, 4000),
   mineStatus: () => request("/api/mine/status"),
   mineWalkthrough: (msg) => request("/api/mine/walkthrough", { method: "POST", body: JSON.stringify(msg.body || {}) }),
   mineAi: (msg) => request("/api/mine/ai", { method: "POST", body: JSON.stringify(msg.body || {}) }, 9000),

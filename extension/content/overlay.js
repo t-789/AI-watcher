@@ -113,6 +113,11 @@
 .aw-kv dt { color: var(--aw-secondary); }
 .aw-kv dd { color: #262c36; word-break: break-word; }
 .aw-muted { color: var(--aw-secondary); }
+/* 等接口时的骨架：先把框架立住，别让这一块是空的（概览页的三块来自 mine profile）。 */
+.aw-skel { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.aw-skel-line { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #e3ebf6 25%, #f2f6fb 37%, #e3ebf6 63%); background-size: 400% 100%; animation: awSkelShimmer 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .aw-skel-line { animation: none; } }
+@keyframes awSkelShimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 .aw-warn { color: #9a3412; }
 .aw-bar-row, .aw-diff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20px, 1fr) auto; align-items: center; gap: 8px; margin: 4px 0; }
 .aw-bar-label { color: var(--aw-ink); }
@@ -221,10 +226,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     goalDraft: "", goalMode: null, goalEditing: false, goalMessage: "", savedGoal: null,
     profileSeq: 0, profileBusy: false, profileUnavailable: false, refreshBusy: false,
     renderedFp: "", renderSeq: 0, drawing: false,
-    // 建议外观：值来自 /api/mine/profile 的 ball，约束来自每次 /api/mine/status 的 advice
+    // 建议外观：值来自 /api/mine/ball 的 ball，约束（可见时长/冷却）也由那条响应下发
     advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
     adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
-    streamOverview: null, streamOverviewAt: 0, streamOverviewSeq: 0,
+    adviceBusy: false, adviceTimer: null,
+    streamOverview: null, streamOverviewAt: 0, overviewPromise: null,
   };
 
   const host = document.createElement("div");
@@ -287,13 +293,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   const textSizes = { standard: "标准", large: "大", largest: "特大" };
   const textSizeKey = "aiwatcher_text_size";
-  const textSizeManualKey = "aiwatcher_text_size_manual";
-  const verifyModeKey = "aiwatcher_verify_mode";
-  const verifyModes = {
-    light: { label: "轻度", desc: "仅在悬浮球显示数量，不自动弹出，减少打扰。" },
-    standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。" },
-    guardian: { label: "强护航", desc: "更早开始核验、大字号与白话提示，发现可疑说法及时展开。" },
-  };
 
   function renderVerifyReminderSettings() {
     const key = "aiwatcher_verify_muted_kinds";
@@ -352,31 +351,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     choices.appendChild(h("legend", null, "文字大小"));
     const status = h("p", "aw-status");
     status.setAttribute("role", "status");
-
-    const modeChoices = h("fieldset", "aw-size-options");
-    modeChoices.dataset.role = "verify-mode-options";
-    modeChoices.appendChild(h("legend", null, "核验护航模式"));
-    const modeDesc = h("p", "aw-explanation");
-    modeDesc.dataset.role = "verify-mode-desc";
-    const modeStatus = h("p", "aw-status");
-    modeStatus.setAttribute("role", "status");
-
-    let textSizeManual = false;
-    let lastServerTextSize = null;
-    let currentVerifyMode = "standard";
-    const linkedSizeFor = (mode) => (mode === "guardian" ? "large" : "standard");
-
     function apply(size) {
       const valid = Object.hasOwn(textSizes, size) ? size : "standard";
       wrap.dataset.textSize = valid;
       serviceEditor?.frame.contentWindow?.postMessage({ type: "aw-service-size", size: valid }, serviceEditor.origin);
       for (const input of choices.querySelectorAll("input")) input.checked = input.value === valid;
-    }
-    function applyVerifyMode(mode) {
-      const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
-      currentVerifyMode = valid;
-      for (const input of modeChoices.querySelectorAll("input")) input.checked = input.value === valid;
-      modeDesc.textContent = verifyModes[valid].desc;
     }
     for (const [size, name] of Object.entries(textSizes)) {
       const label = h("label");
@@ -385,110 +364,26 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       label.append(input, document.createTextNode(name));
       choices.appendChild(label);
     }
-    for (const [mode, meta] of Object.entries(verifyModes)) {
-      const label = h("label");
-      const input = h("input");
-      Object.assign(input, { type: "radio", name: "aw-verify-mode", value: mode });
-      label.append(input, document.createTextNode(meta.label));
-      modeChoices.appendChild(label);
-    }
     let changed = false;
-    let modeChanged = false;
     choices.addEventListener("change", async (event) => {
       const size = event.target.value;
       changed = true;
-      textSizeManual = true;
-      lastServerTextSize = size;
       apply(size);
       status.textContent = "";
       try {
-        await chrome.storage.local.set({ [textSizeKey]: size, [textSizeManualKey]: true });
+        await chrome.storage.local.set({ [textSizeKey]: size });
       } catch {
         if (wrap.dataset.textSize === size) status.textContent = "文字大小已调整，暂时无法保存。";
       }
-      void send({ type: "displaySettingsSet", text_size: size });
-    });
-    async function setVerifyMode(mode) {
-      const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
-      modeChanged = true;
-      applyVerifyMode(valid);
-      const storagePatch = { [verifyModeKey]: valid };
-      if (textSizeManual !== true) {
-        const linked = linkedSizeFor(valid);
-        apply(linked);
-        storagePatch[textSizeKey] = linked;
-      }
-      modeStatus.textContent = "";
-      let localOk = true;
-      try {
-        await chrome.storage.local.set(storagePatch);
-      } catch {
-        localOk = false;
-      }
-      const res = await send({ type: "verifySettingsSet", mode: valid });
-      if (res?.ok) {
-        modeStatus.textContent = localOk ? "护航模式已保存" : "护航模式已更新，本地存储写入失败";
-      } else {
-        modeStatus.textContent = localOk ? "护航模式已保存，本地服务暂未同步" : "护航模式切换失败，请重试";
-      }
-      return res;
-    }
-    applyVerifyModeSetting = setVerifyMode;
-    modeChoices.addEventListener("change", (event) => {
-      void setVerifyMode(event.target.value);
     });
     apply("standard");
-    applyVerifyMode("standard");
-    Promise.all([
-      chrome.storage?.local?.get(textSizeKey).catch(() => ({})),
-      chrome.storage?.local?.get(textSizeManualKey).catch(() => ({})),
-      chrome.storage?.local?.get(verifyModeKey).catch(() => ({})),
-    ]).then(async ([sizeSaved, manualSaved, modeSaved]) => {
-      if (manualSaved?.[textSizeManualKey] === true) textSizeManual = true;
-      const hasSavedMode = Object.hasOwn(verifyModes, modeSaved?.[verifyModeKey]);
-      const hasSavedSize = Object.hasOwn(textSizes, sizeSaved?.[textSizeKey]);
-      if (!modeChanged && hasSavedMode) applyVerifyMode(modeSaved[verifyModeKey]);
-      if (!changed) {
-        if (hasSavedSize) apply(sizeSaved[textSizeKey]);
-        else if (textSizeManual !== true && hasSavedMode) apply(linkedSizeFor(modeSaved[verifyModeKey]));
-      }
-      const remote = await send({ type: "verifySettingsGet" });
-      if (!remote?.ok || !Object.hasOwn(verifyModes, remote.data?.mode)) return;
-      if (modeChanged || hasSavedMode) {
-        if (remote.data.mode !== currentVerifyMode) void send({ type: "verifySettingsSet", mode: currentVerifyMode });
-        return;
-      }
-      applyVerifyMode(remote.data.mode);
-      const patch = { [verifyModeKey]: remote.data.mode };
-      if (textSizeManual !== true && !changed && !hasSavedSize) {
-        const linked = linkedSizeFor(remote.data.mode);
-        apply(linked);
-        patch[textSizeKey] = linked;
-      }
-      try { await chrome.storage?.local?.set(patch); } catch { /* 忽略同步缓存失败 */ }
+    chrome.storage?.local?.get(textSizeKey).then((saved) => {
+      if (!changed) apply(saved[textSizeKey]);
     }).catch(() => {});
     chrome.storage?.onChanged?.addListener((changes, area) => {
-      if (area !== "local") return;
-      if (changes[textSizeManualKey]) textSizeManual = changes[textSizeManualKey].newValue === true;
-      if (changes[textSizeKey]) apply(changes[textSizeKey].newValue);
-      if (changes[verifyModeKey]) {
-        const nextMode = changes[verifyModeKey].newValue;
-        applyVerifyMode(nextMode);
-        if (textSizeManual !== true && !changes[textSizeKey]) apply(linkedSizeFor(nextMode));
-      }
+      if (area === "local" && changes[textSizeKey]) apply(changes[textSizeKey].newValue);
     });
-    syncDisplaySizeFromServer = async () => {
-      const res = await send({ type: "displaySettingsGet" });
-      const next = res?.ok ? res.data?.text_size : null;
-      if (!Object.hasOwn(textSizes, next) || next === lastServerTextSize) return;
-      lastServerTextSize = next;
-      if (wrap.dataset.textSize !== next) {
-        apply(next);
-        try { await chrome.storage?.local?.set({ [textSizeKey]: next }); } catch {}
-      }
-    };
-    void syncDisplaySizeFromServer();
-    sec.append(choices, status, modeChoices, modeDesc, modeStatus);
+    sec.append(choices, status);
     nodes.displaySlot.appendChild(sec);
   }
 
@@ -497,9 +392,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   let profileScroll = 0;
   let evidencePageScroll = 0;
   let renderVerify = null;
-  let applyVerifyModeSetting = null;
-  let syncDisplaySizeFromServer = null;
-  const verifyCloseListeners = new Set();
   let serviceEditor = null;
   let serviceEditorPending = false;
   const analysisApi = globalThis.__aiWatcherStreamAnalysis;
@@ -569,12 +461,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     mountVerify(render) { renderVerify = render; },
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
-    onCloseVerify(listener) {
-      if (typeof listener === "function") verifyCloseListeners.add(listener);
-    },
-    setVerifyMode(mode) {
-      return applyVerifyModeSetting ? applyVerifyModeSetting(mode) : Promise.resolve({ ok: false });
-    },
     setVerifyCount(count) {
       const badge = count ? "1" : "0";
       if (nodes.ball.dataset.verify !== badge) {
@@ -711,8 +597,13 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   }
 
   // ---- ball ----
-  // 建议外观（看/不看）只在：视频页 + 抽屉关着 + 球已显示够久 + 本轮没被冷却挡住。
-  // 只改外观，不写文字、不加角标。
+  // 建议外观（看/不看）只改环的边框，不写文字、不加角标。
+  // 只读 /api/mine/ball：服务端在那条路径上不算说话层（LLM），所以可以按秒级轮询。
+  // 页面上"这条够不够格表态"由服务端把关（只对当前这条曝光给值，且要求 visible_ms ≥ 3000）。
+  const ADVICE_ACTIVE_MS = 1200; // 视频页、还没表态：证据可能马上到
+  const ADVICE_WARMUP_MS = 400; // 球刚出现、还没到最短可见时长
+  const ADVICE_IDLE_MS = 5000; // 已经显示 / 页面不适用
+
   function adviceWhyOff() {
     if (!ui.online) return "offline";
     if (ui.open) return "drawer_open";
@@ -723,7 +614,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   function adviceAllowedAt() {
     // 播放进度不作为判据：B 站视频页会自动播放，按进度判会把整条路挡死。
-    // 真正的把关在服务端（ball 只对"当前这条曝光"给值，且要求 visible_ms ≥ 3000）。
     return adviceWhyOff() === null;
   }
 
@@ -734,36 +624,101 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     ui.advice = value || null;
   }
 
+  function adviceMinVisible() {
+    return ui.advicePolicy?.ball_min_visible_ms ?? 3000;
+  }
+
+  function advicePollDelay() {
+    if (ui.advice || adviceWhyOff()) return ADVICE_IDLE_MS;
+    const waited = Date.now() - (ui.adviceSince ?? 0);
+    return waited < adviceMinVisible() ? ADVICE_WARMUP_MS : ADVICE_ACTIVE_MS;
+  }
+
   async function refreshAdvice() {
+    if (ui.adviceBusy) return; // 上一轮还没回来：不叠加请求
     const why = adviceWhyOff();
-    host.dataset.adviceDebug = why ?? (ui.advice ? "shown" : "ok");
-    if (why) { setAdvice(null); ui.adviceKey = null; return; }
-    const key = location.pathname;
-    if (ui.adviceKey !== key) { ui.adviceKey = key; ui.adviceSince = Date.now(); }
-    if (!ui.advicePolicy) {
-      const statusRes = await send({ type: "mineStatus" }).catch(() => null);
-      if (statusRes && statusRes.ok && statusRes.data?.advice) ui.advicePolicy = statusRes.data.advice;
+    if (why) {
+      // 只清外观，不清"这一页已经待了多久"：抽屉一开一关不该让它重新等 3 秒。
+      host.dataset.adviceDebug = why;
+      setAdvice(null);
+      return;
     }
-    // 球要先在页面上显示够久（BALL_MIN_VISIBLE_MS，默认 3000ms），不满足就等
-    if (Date.now() - (ui.adviceSince ?? 0) < (ui.advicePolicy?.ball_min_visible_ms ?? 3000)) return;
-    const res = await send({ type: "mineProfile" }).catch(() => null);
-    const ballValue = res && res.ok && res.data ? res.data.ball : null;
-    if (!ballValue) { setAdvice(null); return; }
-    // 冷却：同一条内容 24 小时内只给一次；一轮会话最多 N 次；两次之间至少 GAP 秒
-    const policy = ui.advicePolicy ?? {};
-    const now = Date.now();
-    const cooldownMs = (policy.cooldown_h ?? 24) * 3600000;
-    const gapMs = (policy.min_gap_s ?? 60) * 1000;
-    const shownItems = ui.adviceShownItems ?? (ui.adviceShownItems = new Map());
-    const lastAt = shownItems.get(key);
-    if (lastAt && now - lastAt < cooldownMs) { setAdvice(null); return; }
-    if (ui.adviceSessionCount >= (policy.per_session_max ?? 5)) { setAdvice(null); return; }
-    if (ui.adviceLastAt && now - ui.adviceLastAt < gapMs) { setAdvice(null); return; }
-    setAdvice(ballValue);
-    if (ui.advice !== ballValue) return;
-    ui.adviceShownItems.set(key, now);
-    ui.adviceSessionCount = (ui.adviceSessionCount ?? 0) + 1;
-    ui.adviceLastAt = now;
+    const key = location.pathname;
+    if (ui.adviceKey !== key) {
+      ui.adviceKey = key;
+      ui.adviceSince = Date.now();
+    }
+    // 球要先在页面上显示够久（默认 3000ms），不满足就等下一拍
+    if (Date.now() - (ui.adviceSince ?? 0) < adviceMinVisible()) {
+      host.dataset.adviceDebug = "warming";
+      return;
+    }
+
+    ui.adviceBusy = true;
+    try {
+      const bvMatch = location.pathname.match(/\/video\/(BV[0-9A-Za-z]+)/i);
+      const res = await send({ type: "mineBall", bvid: bvMatch ? bvMatch[1] : null }).catch(() => null);
+      const data = res && res.ok ? res.data : null;
+      if (data?.advice) ui.advicePolicy = data.advice;
+      // 诊断用：判定三态 + 原因，写在宿主元素上，不写进界面
+      host.dataset.adviceVerdict = (data?.verdict?.state ?? "?") + "/" + (data?.verdict?.reason ?? "?");
+      if (data?.current) host.dataset.adviceVisible = String(data.current.visible_ms ?? "");
+
+      const ballValue = data?.ball ?? null;
+      if (!ballValue) {
+        // 这一页已经给过（冷却内）：保持现状，不因为"当前这张卡换了"就把环摘掉——
+        // 摘掉再戴上会闪，用户会以为结论变了。
+        if (!ui.advice) host.dataset.adviceDebug = data ? "no_ball" : "no_service";
+        return;
+      }
+
+      // 冷却：同一条内容 24 小时内只给一次；一轮会话最多 N 次；两次之间至少 GAP 秒
+      const policy = ui.advicePolicy ?? {};
+      const now = Date.now();
+      const cooldownMs = (policy.cooldown_h ?? 24) * 3600000;
+      const gapMs = (policy.min_gap_s ?? 60) * 1000;
+      const shownItems = ui.adviceShownItems ?? (ui.adviceShownItems = new Map());
+      const lastAt = shownItems.get(key);
+      if (lastAt && now - lastAt < cooldownMs) {
+        if (!ui.advice) host.dataset.adviceDebug = "cooldown";
+        return;
+      }
+      if (ui.adviceSessionCount >= (policy.per_session_max ?? 5)) {
+        if (!ui.advice) host.dataset.adviceDebug = "session_limit";
+        return;
+      }
+      if (ui.adviceLastAt && now - ui.adviceLastAt < gapMs) {
+        if (!ui.advice) host.dataset.adviceDebug = "gap";
+        return;
+      }
+      setAdvice(ballValue);
+      host.dataset.adviceDebug = "shown";
+      ui.adviceShownItems.set(key, now);
+      ui.adviceSessionCount = (ui.adviceSessionCount ?? 0) + 1;
+      ui.adviceLastAt = now;
+    } finally {
+      ui.adviceBusy = false;
+    }
+  }
+
+  // 自己调度而不是固定节拍：页面前几秒用 400ms 追，证据没到用 1.2s 追；
+  // 数据刚落库（采集器上报成功）可以立刻插一次，不必等下一拍。
+  function scheduleAdvice(delay) {
+    if (ui.adviceTimer) clearTimeout(ui.adviceTimer);
+    ui.adviceTimer = setTimeout(() => {
+      refreshAdvice()
+        .catch(() => {})
+        .finally(() => {
+          if (!ui.adviceBusy) scheduleAdvice(advicePollDelay());
+        });
+    }, Math.max(0, Number(delay) || 0));
+  }
+
+  function kickAdvice() {
+    // 已经戴着环：这一页不会再给第二次（24 小时冷却），插队没有意义，
+    // 也不去动那根 5 秒的计时器（动了就会被采集节拍一直推后，永远轮不到）。
+    if (ui.advice) return;
+    scheduleAdvice(0);
   }
 
   function renderBall() {
@@ -1183,10 +1138,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ui.goalEditing = false;
         ui.goalMessage = "";
         ui.profile = null;
-        ui.streamOverview = null;
-        ui.streamOverviewAt = 0;
-        ui.streamOverviewSeq += 1;
-        streamOverviewReq = null;
         globalThis.__aiWatcher?.setServerPaused?.(false);
       }
       await refreshProfile({ force: true });
@@ -1276,7 +1227,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ["内容分析", st ? ai || "状态未知" : unreachable],
       ["检索服务", st ? searchStatus : unreachable],
     ]));
-    const openSettings = h("button", "aw-btn", st?.managed_by_app ? "查看连接状态" : "配置服务连接");
+    const openSettings = h("button", "aw-btn", "配置服务连接");
     openSettings.dataset.role = "open-service-settings";
     const settingsStatus = h("p", "aw-status");
     settingsStatus.setAttribute("role", "status");
@@ -1629,36 +1580,51 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     if (message.textContent !== text) message.textContent = text;
   }
 
-  const STREAM_OVERVIEW_TTL_MS = 10000;
-  let streamOverviewReq = null;
+  // ---- 概览页（来自浏览分析 profile 的新逻辑字段）----
+  // 只在「概览」页出现；缓存 15 秒，避免每 2 秒轮询都打一次 mine 接口。
+  // 等接口的那一段先画骨架：框架立住，数据回来只替换内容，不整块空着。
+  function renderOverviewSkeleton(host) {
+    if (!host) return;
+    host.dataset.present = "1";
+    host.dataset.loading = "1";
+    const sec = section("概览");
+    const note = h("div", "aw-muted", "正在读取这次浏览分析的概览…");
+    note.dataset.role = "overview-loading";
+    note.setAttribute("role", "status");
+    sec.appendChild(note);
+    const lines = h("div", "aw-skel");
+    for (const width of ["78%", "62%", "69%"]) {
+      const line = h("div", "aw-skel-line");
+      line.style.width = width;
+      lines.appendChild(line);
+    }
+    sec.appendChild(lines);
+    host.replaceChildren(sec);
+  }
 
-  // 概览三块（建议搜索 / 可以点开看看 / 目标完成度）从 mine profile 的 overview 拉取，
-  // 委托 stream-analysis-panel 的 renderOverviewInto 渲染；离线或异常时静默跳过，不阻断主抽屉。
-  async function fillStreamOverview(target) {
-    if (!target || typeof analysisApi?.renderOverviewInto !== "function") return;
-    const paint = (overview) => {
-      if (!target.isConnected) return;
-      try {
-        analysisApi.renderOverviewInto(target, overview);
-      } catch { /* 概览扩展块异常不影响主抽屉 */ }
-    };
-    if (ui.streamOverview) paint(ui.streamOverview);
-    if (!ui.open || ui.online === false) return;
-    if (ui.streamOverviewAt && Date.now() - ui.streamOverviewAt < STREAM_OVERVIEW_TTL_MS) return;
-    const seq = ui.streamOverviewSeq;
-    if (!streamOverviewReq) {
-      const req = send({ type: "mineProfile" }).finally(() => {
-        if (streamOverviewReq === req) streamOverviewReq = null;
-      });
-      streamOverviewReq = req;
+  async function fillStreamOverview(host) {
+    const api = globalThis.__aiWatcherStreamAnalysis;
+    if (!host || !api || typeof api.renderOverviewInto !== "function") return;
+    // 抽屉没开就不用取：内容看不见，取回来还要占一次接口（开的时候再取，代价是骨架一闪）。
+    if (!ui.open) return;
+    const now = Date.now();
+    const stale = !ui.streamOverview || now - (ui.streamOverviewAt ?? 0) > 15000;
+    if (stale) {
+      if (!ui.streamOverview) renderOverviewSkeleton(host);
+      // 同一时间只发一个请求：后画的容器等同一个 promise，不重复打接口。
+      ui.overviewPromise = ui.overviewPromise ?? (async () => {
+        const res = await send({ type: "mineProfile" }).catch(() => null);
+        // 概览现在读的是新逻辑字段（advice / supply.coverage / normative），所以整份 profile 留着。
+        ui.streamOverview = res && res.ok && res.data ? res.data : ui.streamOverview ?? null;
+        ui.streamOverviewAt = Date.now();
+      })().finally(() => { ui.overviewPromise = null; });
+      await ui.overviewPromise;
     }
-    const res = await streamOverviewReq;
-    if (seq !== ui.streamOverviewSeq || !target.isConnected) return;
-    if (res && res.ok && res.data) {
-      ui.streamOverview = res.data.overview ?? null;
-      ui.streamOverviewAt = Date.now();
-      paint(ui.streamOverview);
-    }
+    if (!host.isConnected) return;
+    const drawn = api.renderOverviewInto(host, ui.streamOverview);
+    host.dataset.present = drawn ? "1" : "0";
+    host.dataset.loading = "0";
+    if (!drawn) host.replaceChildren();
   }
 
   function render() {
@@ -1744,10 +1710,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const res = await send({ type: "status" });
     ui.online = !!(res && res.ok);
     ui.status = res && res.ok ? res.data : null;
-    if (res?.ok) {
-      globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
-      void syncDisplaySizeFromServer?.();
-    }
+    if (res?.ok) globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
     renderBallOnly();
     if (ui.open) {
       renderChips();
@@ -1763,11 +1726,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   async function refreshProfile(options) {
     const force = !!(options && options.force);
-    if (force) {
-      ui.streamOverviewAt = 0;
-      ui.streamOverviewSeq += 1;
-      streamOverviewReq = null;
-    }
     if (ui.profileBusy && !force) return;
     const seq = ++ui.profileSeq;
     ui.profileBusy = true;
@@ -1797,7 +1755,12 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   function setOpen(open, tab = selectedTab) {
     const changed = ui.open !== open;
     ui.open = open;
-    if (open) setAdvice(null); // 抽屉一开就不给建议外观
+    if (open) {
+      setAdvice(null); // 抽屉一开就不给建议外观
+    } else {
+      // 关抽屉回到视频页：立刻按新状态再判一次，不等轮询
+      kickAdvice();
+    }
     nodes.drawer.hidden = !open;
     nodes.launcher.dataset.open = open ? "1" : "0";
     nodes.ball.setAttribute("aria-expanded", String(open));
@@ -1808,11 +1771,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       if (changed) render();
       if (changed) void refreshStatus().then(() => refreshProfile());
     } else {
-      if (changed && selectedTab === "verify") {
-        for (const listener of verifyCloseListeners) {
-          try { listener(); } catch { /* 回调异常不影响收起 */ }
-        }
-      }
       closeServiceEditor();
       try { analysisApi?.stop?.(); } catch { /* 抽屉仍可关闭 */ }
       nodes.ball.focus({ preventScroll: true });
@@ -2006,11 +1964,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
   setInterval(() => {
     refreshStatus().catch(() => {});
   }, 5000);
-  // 建议外观单独轮询：只读 mine profile 的 ball，命中冷却就什么都不做（不弹提示、不写文字）。
-  setInterval(() => {
-    refreshAdvice().catch(() => {});
-  }, 5000);
-  setTimeout(() => { refreshAdvice().catch(() => {}); }, 3500);
+  // 建议外观单独调度：只读 /api/mine/ball，命中冷却就什么都不做（不弹提示、不写文字）。
+  scheduleAdvice(600);
+  // 采集器每次上报成功后打一声招呼：数据刚落库，立刻试一次，不等下一拍。
+  globalThis.__aiWatcherMineFlushed = () => kickAdvice();
   setInterval(() => {
     if (!ui.open) return;
     refreshProfile().catch(() => {});

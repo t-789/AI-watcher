@@ -1,68 +1,23 @@
 // 抽屉内的内容核验页（口径 docs/VERIFY-SPEC.md）。
-// 仅核对当前视频，按服务端结论、护航模式与阶段更新界面。
-// 仅按服务端提醒资格与护航模式自动展开，同一视频至多一次。
+// 仅核对当前视频，按服务端结论和阶段更新界面。
+// 仅按服务端提醒资格自动展开，同一视频一次、每天最多 3 次。
 (() => {
   const shadow = document.getElementById("ai-watcher-host")?.shadowRoot;
   const pane = shadow?.querySelector('[data-role="verifyPane"]');
   const drawer = globalThis.__aiWatcherDrawer;
   if (!pane || !drawer || pane.firstChild) return;
 
+  const TRIGGER_SECONDS = 30; // 时长未知时的保守下限；已知时长按 20%，夹在 30–180 秒
+  const DAILY_POPUPS = 3;
   const TICK_MS = 1000;
-  const PEEK_RETRY_DELAYS = [2000, 3000, 4000, 6000, 8000, 10000];
-  const PROBE_RETRY_MAX = PEEK_RETRY_DELAYS.length;
-  const PENDING_RETRY_MAX = 15;
+  const PEEK_RETRY_MS = 10000;
+  const PEEK_RETRY_MAX = 6;
   const POLL_MS = 5000;
-  const POLL_RUNNING_MS = 2000;
   const RUN_GIVE_UP_MS = 180000;
-  const peekDelay = (tries) => PEEK_RETRY_DELAYS[Math.min(Math.max(0, tries), PEEK_RETRY_DELAYS.length - 1)];
   const ASSESSMENT_VERSION = 1;
   const ASSESSMENTS = ["strong_contradict", "weak_contradict", "conflicting", "weak_support", "strong_support", "undetermined"];
   const ALERTS = ["strong_contradict", "weak_contradict", "conflicting"];
   const LEGACY_ALERTS = ["contradicted", "partially_off"];
-  const DEFAULT_POLICIES = {
-    light: {
-      schedule: { fraction: 0.25, min_seconds: 60, max_seconds: 180, cooldown_ms: 90000, min_new_chars: 180, auto_daily_limit: 6 },
-      policy: { mode: "light", auto_open_assessments: [], min_contradict_for_popup: null, ui: { card_style: "compact", default_expand_alerts: false, plain_copy: false, linked_text_size: "standard" } },
-    },
-    standard: {
-      schedule: { fraction: 0.2, min_seconds: 30, max_seconds: 180, cooldown_ms: 60000, min_new_chars: 120, auto_daily_limit: 6 },
-      policy: { mode: "standard", auto_open_assessments: ["strong_contradict", "conflicting"], min_contradict_for_popup: 2, ui: { card_style: "standard", default_expand_alerts: false, plain_copy: false, linked_text_size: "standard" } },
-    },
-    guardian: {
-      schedule: { fraction: 0.12, min_seconds: 20, max_seconds: 90, cooldown_ms: 45000, min_new_chars: 80, auto_daily_limit: 6 },
-      policy: { mode: "guardian", auto_open_assessments: ["strong_contradict", "weak_contradict", "conflicting"], min_contradict_for_popup: 1, ui: { card_style: "guardian", default_expand_alerts: true, plain_copy: true, linked_text_size: "large" } },
-    },
-  };
-  const GUARDIAN_BADGE = {
-    strong_contradict: "与资料不符",
-    weak_contradict: "有不同说法",
-    conflicting: "各方说法不一",
-    strong_support: "有资料印证",
-    weak_support: "有报道印证",
-    undetermined: "暂未查到依据",
-  };
-  const GUARDIAN_BANNER = {
-    strong_contradict: "注意：权威资料与视频说法不符",
-    weak_contradict: "留意：有公开报道说法不同",
-    conflicting: "留意：各方资料说法不一致",
-  };
-  const GUARDIAN_REASON = {
-    strong_contradict_number: "视频里的数字和官方/权威资料对不上。",
-    strong_contradict_time: "视频里说的时间和公开记录对不上。",
-    strong_contradict_scope: "视频说的适用范围和原文条件对不上。",
-    strong_contradict_other: "权威资料里写的内容和视频这句不一致。",
-    weak_contradict: "已有公开报道给出了不同内容，建议先核对再相信。",
-    conflicting: "不同公开资料的说法有分歧，建议多看看，别只听一面之词。",
-    strong_support: "已有权威资料印证了这句说法。",
-    weak_support: "有公开报道提到了相同说法。",
-    undetermined_search: "暂时连不上查证服务，稍后再试。",
-    undetermined_other: "暂时没查到足够资料，先保留判断。",
-  };
-  const ADAPTIVE_CAPACITY = 20;
-  const ADAPTIVE_MIN_EVENTS = 5;
-  const ADAPTIVE_COOLDOWN_MS = 7 * 86400000;
-  const ADAPTIVE_HIGH_SET = new Set(["manual_trigger", "expand_sources", "click_source_link", "gate_override"]);
-  const ADAPTIVE_VALID_SET = new Set(["manual_trigger", "expand_sources", "click_source_link", "gate_override", "quick_dismiss_popup", "mute_kind"]);
   const ASSESSMENT_EXCLUSIONS = {
     missing_quote: "缺少可定位的引文",
     condition_mismatch: "证据与断言的对象或条件不同",
@@ -72,17 +27,10 @@
     transcription_uncertain: "字幕与来源存在字面差异，需要核对原音",
     same_origin: "与已采用的材料共用原件",
     origin_conflict: "同一出处的材料说法不一致，未计入",
-    release_mismatch: "统计数值仅存在小幅差异，可能属不同发布口径或修订批次，未直接计入",
-    reference_only: "仅作参考链接，不参与结论计票",
-    instance_unverified: "画面中的实物身份无法仅凭规格资料确认，未计入",
   };
   const STORE_POPUPS = "aiwatcher_verify_popups";
   const STORE_MUTED = "aiwatcher_verify_muted_kinds";
   const STORE_SUBHINT = "aiwatcher_verify_subhint_off";
-  const STORE_MODE = "aiwatcher_verify_mode";
-  const STORE_ADAPTIVE_EVENTS = "aiwatcher_verify_adaptive_events";
-  const STORE_ADAPTIVE_COOLDOWN = "aiwatcher_verify_adaptive_cooldown";
-  const TAB_ID = Math.random().toString(36).slice(2);
   // 来源卡的四类判据（真源 src/core/verify-text.js §2.2；措辞与判定由 tests/ext/verify-panel-criteria.test.js 对照锁定）
   const SOURCE_CLASS = {
     support: "支持这句",
@@ -116,7 +64,6 @@
     value_mismatch: "来源里这个数值不在讲该对象的那句里",
     metric_mismatch: "来源的数字属于同一材料里的另一个指标",
     ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
-    release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
     unknown_code: "来源与这句在对象或条件上对不上",
     scope_unknown: "材料缺少这项条件/数值",
     partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -222,32 +169,6 @@
 .vp-defer { border-top: 0; padding-top: 0; margin: 0 0 10px; }
 .vp-unavailable { margin: 10px 14px; }
 .vp-empty { padding: 12px 0; color: var(--aw-secondary); }
-.vp-suggest { background: #eaf1ff; border: 1px solid #a9bedc; color: var(--aw-ink); }
-.vp-suggest-text { line-height: 1.5; }
-.vp-suggest-accept { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
-.vp-card[data-mode="light"] .vp-claim { padding: 8px 0 10px; margin-bottom: 8px; }
-.vp-card[data-mode="guardian"] .vp-btn,
-.vp-card[data-mode="guardian"] .vp-tab,
-.vp-card[data-mode="guardian"] summary { min-height: 40px; display: inline-flex; align-items: center; }
-.vp-card[data-mode="guardian"] summary { display: list-item; padding-block: 8px; }
-.vp-guardian-banner { margin-top: 8px; padding: 6px 10px; border-radius: 6px; font-weight: 650; font-size: var(--aw-text); line-height: 1.45; }
-.vp-claim[data-assessment="strong_contradict"] .vp-guardian-banner { background: #8b242c; color: #fff; }
-.vp-claim[data-assessment="weak_contradict"] .vp-guardian-banner { background: #fce6e8; color: #81252d; }
-.vp-claim[data-assessment="conflicting"] .vp-guardian-banner { background: #ffedbd; color: #654300; }
-.vp-guardian-field { margin-top: 8px; font-size: var(--aw-text); line-height: 1.6; color: var(--aw-ink); overflow-wrap: anywhere; }
-.vp-guardian-sources { margin-top: 10px; padding: 8px 10px; background: #f3f6fb; border-radius: 7px; }
-.vp-guardian-sources-title { font-size: var(--aw-small); font-weight: 650; color: var(--aw-secondary); margin-bottom: 4px; }
-.vp-guardian-src { padding: 6px 0; border-top: 1px solid var(--aw-line); overflow-wrap: anywhere; }
-.vp-guardian-src:first-of-type { border-top: 0; padding-top: 2px; }
-.vp-guardian-src-meta { font-size: var(--aw-small); color: var(--aw-secondary); }
-.vp-guardian-src-quote { margin-top: 3px; font-size: var(--aw-text); color: var(--aw-ink); line-height: 1.55; }
-.vp-guardian-src a { display: inline-flex; align-items: center; min-height: 40px; color: #2550aa; font-size: var(--aw-text); font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
-.vp-guardian-src a::after { content: " ↗"; }
-.vp-guardian-fold { border-top: 0; margin-top: 0; padding-top: 0; }
-.vp-guardian-fold > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.vp-guardian-fold > summary::-webkit-details-marker { display: none; }
-.vp-guardian-fold > summary::before { content: "▸"; color: var(--aw-secondary); margin-right: 2px; }
-.vp-guardian-fold[open] > summary::before { content: "▾"; }
 @media (max-height: 500px) { .vp-head { padding-top: 9px; } .vp-body { padding-top: 8px; } }
 `;
 
@@ -355,9 +276,7 @@
     };
     const subject = flatText(source && source.subject);
     const anchor = flatText(entity);
-    const releaseMismatch = !code && source && source.fact_exclusion === "release_mismatch";
-    const voteExcluded = Boolean(source && source.fact_vote === false);
-    if (source && source.stance === "support" && !code && !(voteExcluded && releaseMismatch)) {
+    if (source && source.stance === "support" && !code) {
       const basis = flatText(source.basis);
       let why = WHY.support;
       if (basis === "title") why = WHY.support_title;
@@ -368,7 +287,7 @@
       else if (basis === "derived_ratio") why = WHY.support_derived;
       return { ...base, kind: "support", label: SOURCE_CLASS.support, why: clip(why) };
     }
-    if (source && source.stance === "contradict" && !code && !(voteExcluded && releaseMismatch)) {
+    if (source && source.stance === "contradict" && !code) {
       const diff = flatText(source.diff);
       const why = diff === "number" ? WHY.contradict_number : diff === "time" ? WHY.contradict_time : diff === "scope" ? WHY.contradict_scope : WHY.contradict_other;
       return { ...base, kind: "contradict", label: SOURCE_CLASS.contradict, why: clip(why) };
@@ -383,11 +302,8 @@
       else if (code === "condition_mismatch") why = quoteList(mismatched) ? WHY.condition_mismatch + "（这句写的是" + quoteList(mismatched) + "）" : WHY.condition_mismatch;
       else if (code === "value_mismatch") why = WHY.value_mismatch;
       else if (code === "metric_mismatch") why = WHY.metric_mismatch;
-      else if (code === "ratio_mismatch") why = WHY.ratio_mismatch;
       return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(why) };
     }
-    // 跨阶段/修订批次的小幅统计差异：单独说明，不落入「材料缺少这项条件/数值」
-    if (releaseMismatch) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.release_mismatch) };
     // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
     if (!code && mismatched.length) return { ...base, kind: "mismatch", label: SOURCE_CLASS.mismatch, why: clip(WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : "")) };
     if (SCOPE_CODES.includes(code)) return { ...base, kind: "scope_unknown", label: SOURCE_CLASS.scope_unknown, why: clip(scopeWhy(code, source, base.missing, base.notes, claimText)) };
@@ -434,6 +350,10 @@
       /* 存不下就当这次没记，不影响展示 */
     }
   }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
   function isVideoPage() {
     return /^\/video\/|^\/bangumi\/play\//.test(location.pathname);
   }
@@ -443,89 +363,6 @@
   }
   function captureApi() {
     return globalThis.__aiWatcher || null;
-  }
-
-  let currentMode = "standard";
-  let currentSuggestion = null;
-  let knownMutedKinds = new Set();
-  let adaptiveQueue = Promise.resolve();
-
-  function activePolicy(d) {
-    const mode = d?.policy?.mode;
-    if (mode && Object.hasOwn(DEFAULT_POLICIES, mode)) {
-      const base = DEFAULT_POLICIES[mode].policy;
-      return {
-        ...base,
-        ...d.policy,
-        auto_open_assessments: Array.isArray(d.policy.auto_open_assessments) ? d.policy.auto_open_assessments : base.auto_open_assessments,
-        ui: { ...base.ui, ...(d.policy.ui || {}) },
-      };
-    }
-    return DEFAULT_POLICIES[currentMode].policy;
-  }
-  function activeSchedule(d) {
-    const mode = activePolicy(d).mode;
-    const base = DEFAULT_POLICIES[mode].schedule;
-    return { ...base, ...(d?.schedule || {}) };
-  }
-  function watchThreshold(d, durationSeconds) {
-    const s = activeSchedule(d);
-    const minS = Number.isFinite(s.min_seconds) ? s.min_seconds : 30;
-    const maxS = Number.isFinite(s.max_seconds) ? s.max_seconds : 180;
-    const frac = Number.isFinite(s.fraction) ? s.fraction : 0.2;
-    return Math.max(minS, Math.min(maxS, (durationSeconds || 150) * frac));
-  }
-
-  function normaliseAdaptiveEvents(list) {
-    const valid = [];
-    for (const entry of Array.isArray(list) ? list : []) {
-      if (!entry || typeof entry !== "object") continue;
-      if (ADAPTIVE_VALID_SET.has(entry.kind) && Number.isFinite(Number(entry.at))) {
-        valid.push({ kind: entry.kind, at: Number(entry.at) });
-      }
-    }
-    return valid.length > ADAPTIVE_CAPACITY ? valid.slice(valid.length - ADAPTIVE_CAPACITY) : valid;
-  }
-  function suggestMode(events, mode, now, cooldownUntil) {
-    const valid = normaliseAdaptiveEvents(events);
-    if (valid.length < ADAPTIVE_MIN_EVENTS) return null;
-    if (Number.isFinite(cooldownUntil) && now < cooldownUntil) return null;
-    if (mode === "guardian" || mode === "standard") {
-      const consecutiveDismiss = valid.length >= 2
-        && valid[valid.length - 1].kind === "quick_dismiss_popup"
-        && valid[valid.length - 2].kind === "quick_dismiss_popup";
-      const recentMutes = valid.filter((e) => e.kind === "mute_kind" && now - e.at >= 0 && now - e.at <= ADAPTIVE_COOLDOWN_MS).length;
-      if (consecutiveDismiss || recentMutes >= 2) return { target: "light", reason: "low_disturbance" };
-    }
-    if (mode === "light" || mode === "standard") {
-      const highCount = valid.filter((e) => ADAPTIVE_HIGH_SET.has(e.kind)).length;
-      if (highCount >= 4 && highCount / valid.length >= 0.6) return { target: "guardian", reason: "high_engagement" };
-    }
-    return null;
-  }
-  async function refreshAdaptiveSuggestion() {
-    const [rawEvents, rawCooldown] = await Promise.all([
-      getLocal(STORE_ADAPTIVE_EVENTS, []),
-      getLocal(STORE_ADAPTIVE_COOLDOWN, 0),
-    ]);
-    const mode = activePolicy(v?.data).mode;
-    currentSuggestion = suggestMode(rawEvents, mode, Date.now(), Number(rawCooldown) || 0);
-    if (drawer.isVerifyVisible()) renderCard();
-  }
-  function recordAdaptiveSignal(kind) {
-    if (!ADAPTIVE_VALID_SET.has(kind)) return Promise.resolve();
-    adaptiveQueue = adaptiveQueue.catch(() => {}).then(async () => {
-      const [rawEvents, rawCooldown] = await Promise.all([
-        getLocal(STORE_ADAPTIVE_EVENTS, []),
-        getLocal(STORE_ADAPTIVE_COOLDOWN, 0),
-      ]);
-      const next = [...normaliseAdaptiveEvents(rawEvents), { kind, at: Date.now() }].slice(-ADAPTIVE_CAPACITY);
-      await setLocal(STORE_ADAPTIVE_EVENTS, next);
-      const mode = activePolicy(v?.data).mode;
-      currentSuggestion = suggestMode(next, mode, Date.now(), Number(rawCooldown) || 0);
-      if (drawer.isVerifyVisible()) renderCard();
-    });
-    return adaptiveQueue;
   }
 
   const wrap = h("div", "vp");
@@ -553,39 +390,6 @@
     filters.set(key, { button, label });
   }
   const body = h("div", "vp-body");
-  const suggestHint = h("div", "vp-hint vp-suggest");
-  suggestHint.hidden = true;
-  const suggestText = h("div", "vp-suggest-text");
-  const suggestActions = h("div", "vp-btns");
-  const suggestAccept = h("button", "vp-btn vp-suggest-accept");
-  suggestAccept.type = "button";
-  const suggestDismiss = h("button", "vp-btn", "暂不需要");
-  suggestDismiss.type = "button";
-  suggestActions.append(suggestAccept, suggestDismiss);
-  suggestHint.append(suggestText, suggestActions);
-  suggestAccept.addEventListener("click", async () => {
-    const target = currentSuggestion?.target;
-    if (!target) return;
-    currentSuggestion = null;
-    currentMode = target;
-    if (typeof drawer.setVerifyMode === "function") {
-      await drawer.setVerifyMode(target);
-    } else {
-      await setLocal(STORE_MODE, target);
-      await send({ type: "verifySettingsSet", mode: target });
-    }
-    if (v) {
-      renderedClaims.clear();
-      v.nextPeekAt = Date.now();
-    }
-    renderCard();
-  });
-  suggestDismiss.addEventListener("click", async () => {
-    currentSuggestion = null;
-    await setLocal(STORE_ADAPTIVE_COOLDOWN, Date.now() + ADAPTIVE_COOLDOWN_MS);
-    renderCard();
-  });
-
   const statusHint = h("div", "vp-hint");
   statusHint.dataset.role = "verify-status";
   statusHint.setAttribute("role", "status");
@@ -620,7 +424,7 @@
   controls.append(actions, progressDetails);
   const facts = h("div");
   facts.dataset.role = "verify-facts";
-  facts.append(suggestHint, statusHint, subHint, controls, deferBox, resultList, empty);
+  facts.append(statusHint, subHint, controls, deferBox, resultList, empty);
   const factsStatus = h("p", "vp-hint");
   factsStatus.setAttribute("role", "status");
   const perspectives = h("div");
@@ -629,39 +433,6 @@
   card.append(head, tabs, body);
   let subtitleHintOff = false;
   getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; draw(); });
-  getLocal(STORE_MODE, "standard").then((mode) => {
-    if (Object.hasOwn(DEFAULT_POLICIES, mode)) currentMode = mode;
-    void refreshAdaptiveSuggestion();
-    draw();
-  });
-  getLocal(STORE_MUTED, []).then((muted) => {
-    knownMutedKinds = new Set(Array.isArray(muted) ? muted : []);
-  });
-  chrome.storage?.onChanged?.addListener((changes, area) => {
-    if (area !== "local") return;
-    if (changes[STORE_MODE]) {
-      const next = changes[STORE_MODE].newValue;
-      currentMode = Object.hasOwn(DEFAULT_POLICIES, next) ? next : "standard";
-      if (v) {
-        renderedClaims.clear();
-        v.nextPeekAt = Date.now();
-      }
-      void refreshAdaptiveSuggestion();
-      draw();
-    }
-    if (changes[STORE_MUTED]) {
-      const nextList = Array.isArray(changes[STORE_MUTED].newValue) ? changes[STORE_MUTED].newValue : [];
-      const added = nextList.filter((kind) => !knownMutedKinds.has(kind));
-      knownMutedKinds = new Set(nextList);
-      for (let i = 0; i < added.length; i += 1) void recordAdaptiveSignal("mute_kind");
-    }
-  });
-  drawer.onCloseVerify?.(() => {
-    if (v?.autoOpenedAt && Date.now() - v.autoOpenedAt <= 3000) {
-      v.autoOpenedAt = 0;
-      void recordAdaptiveSignal("quick_dismiss_popup");
-    }
-  });
   const renderedClaims = new Map();
   let renderedVideo = null;
   let deferFp = "";
@@ -670,9 +441,9 @@
   let v = null;
   function fresh(key) {
     return {
-      key, url: location.href, phase: "probe", // probe | pending | idle | running | done | none | timeout | manual | hidden
-      peekTries: 0, pendingTries: 0, pendingExhausted: false, nextPeekAt: Date.now() + 2000, startedAt: 0,
-      data: null, sending: false, autoChecked: false, autoOpenedAt: 0, nextAutoAt: 0, autoRuns: 0, filter: "all",
+      key, url: location.href, phase: "probe", // probe | idle | running | done | none | timeout | manual | hidden
+      peekTries: 0, nextPeekAt: Date.now() + 2000, startedAt: 0,
+      data: null, sending: false, autoChecked: false, nextAutoAt: 0, autoRuns: 0, filter: "all",
     };
   }
 
@@ -690,41 +461,10 @@
 
   function popupVerification() {
     const d = v?.data;
-    if (!d || d.popup == null) return null;
+    if (d?.popup == null) return null;
     const hit = d.verifications?.[d.popup];
-    if (!hit || hit.user_disputed === true || hit.gate_override === true || hit.needs_reverification === true) return null;
-    const policy = activePolicy(d);
-    if (!Array.isArray(policy.auto_open_assessments) || !policy.auto_open_assessments.length) return null;
-    const assessment = assessmentOf(hit);
-    if (assessment) {
-      if (!policy.auto_open_assessments.includes(assessment)) return null;
-      if (assessment === "strong_contradict" && Number.isFinite(policy.min_contradict_for_popup)) {
-        const cObj = hit.assessment_counts?.contradict;
-        const cVotes = cObj ? (cObj.tier1 ?? 0) + (cObj.tier2 ?? 0) : (Number.isFinite(hit.counts?.C) ? hit.counts.C : null);
-        if (cVotes !== null) {
-          if (cVotes < policy.min_contradict_for_popup) return null;
-        } else if (policy.min_contradict_for_popup >= 2 && hit.auto_open_eligible !== true) {
-          return null;
-        }
-      }
-      return hit;
-    }
-    return LEGACY_ALERTS.includes(hit.verdict) ? hit : null;
-  }
-
-  function renderSuggestBar() {
-    if (!currentSuggestion) {
-      suggestHint.hidden = true;
-      return;
-    }
-    suggestHint.hidden = false;
-    if (currentSuggestion.target === "guardian") {
-      suggestText.textContent = "你经常主动核验或查看来源，是否切换为「强护航」模式（更早提醒、大字号与白话提示）？";
-      suggestAccept.textContent = "切换为强护航";
-    } else {
-      suggestText.textContent = "最近多次快速收起或静音核验提醒，是否切换为「轻度」模式（仅悬浮球计数、不自动弹出）？";
-      suggestAccept.textContent = "切换为轻度";
-    }
+    return hit?.auto_open_eligible === true && ["strong_contradict", "conflicting"].includes(assessmentOf(hit)) &&
+      hit.user_disputed !== true && hit.gate_override !== true ? hit : null;
   }
 
   function renderCard() {
@@ -756,27 +496,17 @@
       progressDetails.open = false;
     }
     const d = v.data || {};
-    const policy = activePolicy(d);
-    const mode = policy.mode;
-    card.dataset.mode = mode;
     const items = d.verifications || [];
     const counts = Object.fromEntries([...filters.keys()].map((key) => [key, items.filter((item) => matchesFilter(item, key)).length]));
-    if (mode === "guardian") {
-      summary.textContent = items.length ? "已核对 " + items.length + " 句 · " + counts.alerts + " 句有出入 · " + counts.pending + " 句暂未查到" : "只核对视频里明确说出的内容";
-    } else {
-      summary.textContent = items.length ? "已对照 " + items.length + " 条说法 · " + counts.pending + " 条待补证" : "只核对已接收内容中的具体说法";
-    }
+    summary.textContent = items.length ? "已对照 " + items.length + " 条说法 · " + counts.pending + " 条待补证" : "只核对已接收内容中的具体说法";
     for (const [key, entry] of filters) {
-      const label = key === "pending" && mode === "guardian" ? "暂未查到" : entry.label;
-      entry.button.textContent = label + " " + counts[key];
+      entry.button.textContent = entry.label + " " + counts[key];
       entry.button.setAttribute("aria-pressed", String(v.filter === key));
     }
     tabs.hidden = !items.length;
-    renderSuggestBar();
     // 门控不通过时的说明：有手动结论就说清"不会再自动提示"，没有就说清"点了才查"
     const manualDone = items.some((item) => item.gate_override === true);
     const hint = {
-      pending: v.pendingExhausted ? "视频分类等待时间较长，仍在后台处理，可稍后查看。" : "已收到视频信息，正在完成内容分类，稍后自动判断是否核验。",
       running: runningHint(d),
       none: "本轮没有找到可查证的具体说法。出现新字幕后会继续核验。",
       timeout: v.failure || "本轮核验未完成，可以重试；已有结果仍保留。",
@@ -786,12 +516,11 @@
     statusHint.hidden = !hint;
     if (statusHint.textContent !== (hint || "")) statusHint.textContent = hint || "";
     subHint.hidden = subtitleHintOff || d.transcript?.subtitle_seen !== false;
-    actions.hidden = v.phase === "pending";
     primary.textContent = v.phase === "running" ? "核验中…" : v.phase === "timeout" ? "重试" : ["idle", "manual"].includes(v.phase) ? "现在核验" : "核验新内容";
-    primary.disabled = v.phase === "running" || v.phase === "pending";
+    primary.disabled = v.phase === "running";
     retry.hidden = !["done", "none"].includes(v.phase) && !(v.phase === "manual" && items.some((item) => !assessmentOf(item)));
     const progress = captureApi()?.progress?.() || {};
-    const threshold = watchThreshold(d, progress.duration_s);
+    const threshold = Math.max(TRIGGER_SECONDS, Math.min(180, (progress.duration_s || 150) * (d.schedule?.fraction || 0.2)));
     // pending_chars 是"下一批多大"，pending_total_chars 是"还剩多少没处理"：两者不能混说
     const pendingBatch = d.pending_chars || 0;
     const pendingTotal = Number(d.pending_total_chars) || pendingBatch;
@@ -812,19 +541,15 @@
     for (const item of items) {
       const key = item.claim?.text || "";
       keys.add(key);
-      const fingerprint = JSON.stringify([mode, item]);
+      const fingerprint = JSON.stringify(item);
       let record = renderedClaims.get(key);
       if (!record) {
-        record = { node: renderClaim(item, mode), fingerprint };
+        record = { node: renderClaim(item), fingerprint };
         renderedClaims.set(key, record);
       } else if (record.fingerprint !== fingerprint) {
         const opened = new Set([...record.node.querySelectorAll("details[open]")].map((n) => n.dataset.key));
-        const replacement = renderClaim(item, mode);
-        for (const details of replacement.querySelectorAll("details")) {
-          details.dataset.syncing = "1";
-          details.open = opened.has(details.dataset.key);
-          queueMicrotask(() => { delete details.dataset.syncing; });
-        }
+        const replacement = renderClaim(item);
+        for (const details of replacement.querySelectorAll("details")) details.open = opened.has(details.dataset.key);
         const focusedRole = record.node.contains(focused) ? focused?.dataset.role : null;
         if (cursor === record.node) cursor = replacement;
         if (anchor === record.node) anchor = replacement;
@@ -839,7 +564,7 @@
       cursor = node.nextSibling;
     }
     for (const [key, record] of renderedClaims) if (!keys.has(key)) { record.node.remove(); renderedClaims.delete(key); }
-    empty.hidden = counts[v.filter] > 0 || v.phase === "pending";
+    empty.hidden = counts[v.filter] > 0;
     empty.textContent = items.length ? "这一组暂无说法。" : "核验结果会显示在这里。";
     if (anchor?.isConnected && !anchor.hidden) body.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
     else body.scrollTop = scroll;
@@ -932,11 +657,6 @@
     const summary = h("summary", null, label);
     summary.dataset.role = "summary-" + key;
     details.appendChild(summary);
-    if (key === "sources" || key === "more") {
-      details.addEventListener("toggle", () => {
-        if (details.open && details.dataset.syncing !== "1") void recordAdaptiveSignal("expand_sources");
-      });
-    }
     return details;
   }
 
@@ -955,11 +675,7 @@
     if (!related && criteria.paragraph) meta.appendChild(h("span", "vp-para", criteria.paragraph));
     row.appendChild(meta);
     const original = link(source.url, source.title);
-    if (original) {
-      original.dataset.role = "source-" + source.url;
-      original.addEventListener("click", () => { void recordAdaptiveSignal("click_source_link"); });
-      row.appendChild(original);
-    }
+    if (original) { original.dataset.role = "source-" + source.url; row.appendChild(original); }
     if (!related) {
       // 材料不足时不写原因，只给实际参与判断的那段材料
       const why = criteria.why || (criteria.material ? WHY.material_used + "：「" + criteria.material + "」" : WHY.material_missing);
@@ -968,10 +684,7 @@
       for (const note of criteria.notes) row.appendChild(h("div", "vp-src-why vp-src-note", note));
     }
     if (source.fact_source?.origin) row.appendChild(h("div", "vp-scope", "原出处 " + source.fact_source.origin));
-    const exclusionText = ASSESSMENT_EXCLUSIONS[source.fact_exclusion];
-    if (exclusionText && !(source.fact_exclusion === "release_mismatch" && !related && criteria && criteria.why === WHY.release_mismatch)) {
-      row.appendChild(h("div", "vp-scope", exclusionText));
-    }
+    if (ASSESSMENT_EXCLUSIONS[source.fact_exclusion]) row.appendChild(h("div", "vp-scope", ASSESSMENT_EXCLUSIONS[source.fact_exclusion]));
     if (source.quote) row.appendChild(h("div", "vp-scope", "「" + source.quote + "」"));
     const tools = h("div", "vp-btns");
     // 使用来源原始标题定位；不伪造替代文章地址，不把搜索页作为证据。
@@ -981,169 +694,12 @@
     return row;
   }
 
-  function renderGuardianSummaryLocal(item) {
-    if (item?.guardian_summary && typeof item.guardian_summary.badge === "string") return item.guardian_summary;
-    const legacyMap = { contradicted: "strong_contradict", partially_off: "conflicting", consistent: "strong_support" };
-    const key = typeof item?.assessment === "string" && Object.hasOwn(GUARDIAN_BADGE, item.assessment)
-      ? item.assessment
-      : (legacyMap[item?.verdict] || "undetermined");
-    let reason = GUARDIAN_REASON.undetermined_other;
-    if (key === "strong_contradict") {
-      const diffs = new Set(Array.isArray(item?.diffs) ? item.diffs : []);
-      if (!diffs.size) {
-        const list = Array.isArray(item?.assessment_sources) ? item.assessment_sources : (Array.isArray(item?.sources) ? item.sources : []);
-        for (const s of list) {
-          if (s?.stance === "contradict" && s?.fact_vote !== false && typeof s?.diff === "string") diffs.add(s.diff);
-        }
-      }
-      if (diffs.has("number")) reason = GUARDIAN_REASON.strong_contradict_number;
-      else if (diffs.has("time")) reason = GUARDIAN_REASON.strong_contradict_time;
-      else if (diffs.has("scope")) reason = GUARDIAN_REASON.strong_contradict_scope;
-      else reason = GUARDIAN_REASON.strong_contradict_other;
-    } else if (key === "weak_contradict") reason = GUARDIAN_REASON.weak_contradict;
-    else if (key === "conflicting") reason = GUARDIAN_REASON.conflicting;
-    else if (key === "strong_support") reason = GUARDIAN_REASON.strong_support;
-    else if (key === "weak_support") reason = GUARDIAN_REASON.weak_support;
-    else reason = (item?.assessment_reason || item?.reason) === "search_unavailable" ? GUARDIAN_REASON.undetermined_search : GUARDIAN_REASON.undetermined_other;
-    return {
-      assessment: key,
-      badge: GUARDIAN_BADGE[key],
-      banner: GUARDIAN_BANNER[key] || null,
-      reason,
-      alert: key === "strong_contradict" || key === "weak_contradict" || key === "conflicting",
-    };
-  }
-
-  function pickCoreGuardianSources(sources, summaryInfo) {
-    const list = Array.isArray(sources) ? sources : [];
-    const effective = list.filter((s) => {
-      if (!s || (s.stance !== "contradict" && s.stance !== "support")) return false;
-      if (s.fact_vote === false) return false;
-      const tier = s.fact_source?.tier;
-      return tier === 1 || tier === 2 || tier == null;
-    }).sort((a, b) => (a.fact_source?.tier ?? a.tier ?? 3) - (b.fact_source?.tier ?? b.tier ?? 3));
-    if (summaryInfo.assessment === "conflicting") {
-      const con = effective.find((s) => s.stance === "contradict");
-      const sup = effective.find((s) => s.stance === "support");
-      return [con, sup].filter(Boolean);
-    }
-    if (summaryInfo.assessment === "strong_contradict" || summaryInfo.assessment === "weak_contradict") {
-      return effective.filter((s) => s.stance === "contradict").slice(0, 2);
-    }
-    if (summaryInfo.assessment === "strong_support" || summaryInfo.assessment === "weak_support") {
-      return effective.filter((s) => s.stance === "support").slice(0, 2);
-    }
-    return [];
-  }
-
-  function renderGuardianCoreSource(source) {
-    const row = h("div", "vp-guardian-src");
-    const publisher = source.fact_source?.publisher || source.site || "";
-    const meta = "· " + publisher + (source.published_at ? " · " + source.published_at : "");
-    row.appendChild(h("div", "vp-guardian-src-meta", meta));
-    if (source.quote) row.appendChild(h("div", "vp-guardian-src-quote", "「" + source.quote + "」"));
-    const original = link(source.url, source.title || "查看原文");
-    if (original) {
-      original.dataset.role = "source-" + source.url;
-      original.addEventListener("click", () => { void recordAdaptiveSignal("click_source_link"); });
-      row.appendChild(original);
-    }
-    return row;
-  }
-
-  function buildMoreDetailsSection(item, assessment, sources, related, lines) {
-    const claim = item.claim || {};
-    const more = detailsSection("更多详情（其余来源、依据范围与核验说明）", "more");
-    const list = h("div", "vp-src");
-    const groups = groupSources(sources.map((source) => assessment && source.fact_vote === false && source.stance !== "irrelevant"
-      ? { ...source, stance: "irrelevant" } : source), claim.context?.entity, claim.text);
-    for (const group of groups) {
-      const label = assessment && group.kind === "contradict" ? "与这句不符" : group.label;
-      if (groups.length > 1) list.appendChild(h("div", "vp-src-group", label));
-      for (const entry of group.entries) list.appendChild(renderSource(entry.source, false, entry.criteria));
-    }
-    if (related.length) {
-      const relBox = detailsSection("参考链接 " + related.length + " 条", "related");
-      for (const source of related) relBox.appendChild(renderSource(source, true, null));
-      list.appendChild(relBox);
-    }
-    if (list.childNodes.length) more.appendChild(list);
-    if (claim.context?.entity) more.appendChild(h("div", "vp-scope", "对象与限定：" + [claim.context.entity, ...(claim.context.qualifiers || [])].join(" · ")));
-    const scopeLines = (assessment && item.assessment_scope) || lines.filter((line) => /^(来源较旧|依据范围|检索时间)/.test(line));
-    for (const line of scopeLines) more.appendChild(h("div", "vp-scope", line));
-    const notes = item.search_notes || null;
-    if (notes) {
-      if (notes.plan && notes.plan.question) more.appendChild(h("div", "vp-scope", "待核验的问题：" + notes.plan.question));
-      const added = Number(notes.refine?.added) || 0;
-      if (added > 0) more.appendChild(h("div", "vp-scope", "补充查证找到 " + added + " 条来源"));
-      if (GAP[notes.gap]) more.appendChild(h("div", "vp-scope", "证据缺口：" + GAP[notes.gap]));
-      if (STOP_REASON[notes.stop_reason]) more.appendChild(h("div", "vp-scope", "停止原因：" + STOP_REASON[notes.stop_reason]));
-    }
-    return more;
-  }
-
-  function renderGuardianClaim(item, assessment) {
-    const box = h("article", "vp-claim");
-    box.dataset.verdict = item.verdict || "";
-    if (assessment) box.dataset.assessment = assessment;
-    const claim = item.claim || {};
-    const lines = String(item.text || "").split("\n");
-    const sources = (assessment ? item.assessment_sources ?? item.sources : item.sources) || [];
-    const related = (assessment ? item.assessment_related ?? item.related : item.related) || [];
-    const summaryInfo = renderGuardianSummaryLocal(item);
-    const timeText = Number.isFinite(claim.t) ? "视频 " + Math.floor(claim.t / 60) + ":" + String(Math.floor(claim.t % 60)).padStart(2, "0") : null;
-    const coreSources = pickCoreGuardianSources(sources, summaryInfo);
-    const more = buildMoreDetailsSection(item, assessment, sources, related, lines);
-
-    if (summaryInfo.alert && assessment) {
-      const header = h("div", "vp-claim-head");
-      header.appendChild(h("span", "vp-badge", summaryInfo.badge));
-      if (timeText) header.appendChild(h("span", "vp-time", timeText));
-      box.appendChild(header);
-      if (summaryInfo.banner) box.appendChild(h("div", "vp-guardian-banner", summaryInfo.banner));
-      box.appendChild(h("div", "vp-guardian-field", "视频原话：「" + (claim.text || "") + "」"));
-      box.appendChild(h("div", "vp-guardian-field", "问题在哪：" + summaryInfo.reason));
-      if (coreSources.length) {
-        const coreBox = h("div", "vp-guardian-sources");
-        const boxTitle = summaryInfo.assessment === "strong_contradict" ? "权威资料怎么说：" : "公开资料怎么说：";
-        coreBox.appendChild(h("div", "vp-guardian-sources-title", boxTitle));
-        for (const s of coreSources) coreBox.appendChild(renderGuardianCoreSource(s));
-        box.appendChild(coreBox);
-      }
-      box.appendChild(more);
-      return box;
-    }
-
-    const fold = h("details", "vp-details vp-guardian-fold");
-    fold.dataset.key = "sources";
-    const foldSummary = h("summary");
-    foldSummary.dataset.role = "summary-sources";
-    foldSummary.appendChild(h("span", "vp-badge", assessment ? summaryInfo.badge : "旧结果 · 待重新核验"));
-    foldSummary.appendChild(h("span", "vp-quote", "「" + (claim.text || "") + "」"));
-    if (timeText) foldSummary.appendChild(h("span", "vp-time", timeText));
-    fold.appendChild(foldSummary);
-    fold.addEventListener("toggle", () => {
-      if (fold.open && fold.dataset.syncing !== "1") void recordAdaptiveSignal("expand_sources");
-    });
-    fold.appendChild(h("div", "vp-guardian-field", "说明：" + summaryInfo.reason));
-    if (coreSources.length) {
-      const coreBox = h("div", "vp-guardian-sources");
-      coreBox.appendChild(h("div", "vp-guardian-sources-title", "参考资料怎么说："));
-      for (const s of coreSources) coreBox.appendChild(renderGuardianCoreSource(s));
-      fold.appendChild(coreBox);
-    }
-    fold.appendChild(more);
-    box.appendChild(fold);
-    return box;
-  }
-
-  function renderClaim(item, mode = "standard") {
-    const assessment = assessmentOf(item);
-    if (mode === "guardian") return renderGuardianClaim(item, assessment);
+  function renderClaim(item) {
     const box = h("article", "vp-claim");
     box.dataset.verdict = item.verdict || "";
     const claim = item.claim || {};
     const header = h("div", "vp-claim-head");
+    const assessment = assessmentOf(item);
     if (assessment) box.dataset.assessment = assessment;
     header.append(h("div", "vp-quote", "「" + (claim.text || "") + "」"),
       h("span", "vp-badge", assessment ? item.assessment_label : "旧结果 · 待重新核验"));
@@ -1187,7 +743,7 @@
     return box;
   }
 
-  // 自动展开：遵循当前护航模式策略、同一视频至多一次、用户未静音该类、不设每日上限
+  // 自动展开：只限两档、同一视频一次、每天最多 3 次、用户没有关掉这类
   async function maybeAutoOpen() {
     if (v.autoChecked) return;
     const current = v;
@@ -1199,18 +755,15 @@
     if (Array.isArray(muted) && muted.includes(hit.claim?.kind)) return;
     const rec = await getLocal(STORE_POPUPS, null);
     if (v !== current || pageKey() !== current.key || current.phase !== "done" || popupVerification() !== hit) return;
-    const shown = Array.isArray(rec?.shown) ? rec.shown : [];
-    if (shown.includes(v.key)) return;
-    const owners = rec?.owners && typeof rec.owners === "object" ? rec.owners : {};
-    const nextOwners = Object.fromEntries([...Object.entries(owners), [v.key, TAB_ID]].slice(-20));
-    const book = { shown: [...shown, v.key].slice(-200), owners: nextOwners };
+    const day = today();
+    const book = rec && rec.day === day ? rec : { day, count: 0, shown: (rec && rec.shown) || [] };
+    if (book.shown.includes(v.key) || book.count >= DAILY_POPUPS) return;
+    book.count += 1;
+    book.shown = [...book.shown, v.key].slice(-200);
     await setLocal(STORE_POPUPS, book);
-    const confirm = await getLocal(STORE_POPUPS, null);
-    if (confirm?.owners?.[v.key] !== TAB_ID) return;
     if (v !== current || pageKey() !== current.key) return;
     v.autoChecked = true;
-    v.autoOpenedAt = Date.now();
-    v.filter = activePolicy(v.data).mode === "guardian" ? "alerts" : "all";
+    v.filter = "all";
     v.highlight = hit.claim?.text;
     drawer.openVerify();
   }
@@ -1222,11 +775,10 @@
     if (v !== current || pageKey() !== current.key || current.sending || startedAt !== current.startedAt) return;
     v.nextPeekAt = Date.now() + POLL_MS;
     if (!res || !res.ok) {
-      // 404：内容还没入库（采集稍后才上报），按阶梯退避重试；其余（离线等）转超时提示
-      if (res && res.status === 404 && v.peekTries < PROBE_RETRY_MAX) {
-        const delay = peekDelay(v.peekTries);
+      // 404：内容还没入库（采集稍后才上报），过一会儿再看；其余（离线等）先隐藏
+      if (res && res.status === 404 && v.peekTries < PEEK_RETRY_MAX) {
         v.peekTries += 1;
-        v.nextPeekAt = Date.now() + delay;
+        v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
         return;
       }
       v.phase = "timeout";
@@ -1243,27 +795,17 @@
     v.data = d;
     const gate = d.gate && d.gate.status;
     if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
-    if (gate === "pending") {
-      v.phase = "pending";
-      if (v.pendingTries < PENDING_RETRY_MAX) {
-        const delay = peekDelay(v.pendingTries);
-        v.pendingTries += 1;
-        v.pendingExhausted = false;
-        v.nextPeekAt = Date.now() + delay;
-      } else {
-        v.pendingExhausted = true;
-        v.nextPeekAt = Date.now() + PEEK_RETRY_DELAYS[PEEK_RETRY_DELAYS.length - 1];
-      }
+    if (gate === "pending" && v.peekTries < PEEK_RETRY_MAX) {
+      v.peekTries += 1;
+      v.nextPeekAt = Date.now() + PEEK_RETRY_MS;
       return;
     }
-    v.pendingTries = 0;
-    v.pendingExhausted = false;
     // 门控判定不变：只有"这类内容不做核验"（not_applicable）才留一个「手动核验」入口，
     // 不自作主张开跑、不自动展开；用户点了才带 override_gate 越过一次。
-    // pending 期间保留字幕提示与进度，手动核验只在门控有结论后开放。
+    // pending 用尽重试后提示等待，手动核验只在门控有结论后开放。
     if (gate === "not_applicable") {
       v.phase = d.status === "running" ? "running" : "manual";
-      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_RUNNING_MS;
+      if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
       return;
     }
     if (gate !== "eligible") {
@@ -1279,23 +821,19 @@
     }
     else if (d.status === "no_claims") v.phase = "none";
     else v.phase = "idle";
-    if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_RUNNING_MS;
+    if (v.phase === "running") v.nextPeekAt = Date.now() + POLL_MS;
     if (v.phase === "done") await maybeAutoOpen();
   }
 
   async function startVerify(trigger = "manual", force = false) {
-    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe", "pending"].includes(v.phase)) return;
+    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase)) return;
     const current = v;
     // 门控不通过时，只有用户在这次点击里主动开跑才越过门控；自动触发永远不带这个字段
     const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
-    if (trigger === "manual") {
-      void recordAdaptiveSignal(overrideGate ? "gate_override" : "manual_trigger");
-    }
-    const sched = activeSchedule(current.data);
     v.sending = true;
     v.flushFailed = false;
     v.startedAt = Date.now();
-    v.nextAutoAt = Date.now() + (sched.cooldown_ms || 60000);
+    v.nextAutoAt = Date.now() + (v.data?.schedule?.cooldown_ms || 60000);
     v.phase = "running";
     v.failure = "";
     draw();
@@ -1327,12 +865,12 @@
     else if (res.data?.status === "done") v.phase = "done";
     else if (res.data?.status === "no_claims") v.phase = "none";
     if (trigger === "auto") v.autoRuns++;
-    v.nextPeekAt = Date.now() + (v.phase === "running" ? POLL_RUNNING_MS : POLL_MS);
+    v.nextPeekAt = Date.now() + POLL_MS;
     draw();
   }
 
   function draw() {
-    const showCount = v && !["manual", "probe", "pending", "hidden"].includes(v.phase);
+    const showCount = v && !["manual", "probe", "hidden"].includes(v.phase);
     const count = showCount ? (v.data?.verifications || []).filter((item) => !item.gate_override).length : 0;
     drawer.setVerifyCount(count);
     if (drawer.isVerifyVisible()) renderCard();
@@ -1370,14 +908,11 @@
         draw();
       }
       const progress = api?.progress?.() || { watched_s: api?.watchSeconds?.() || 0, duration_s: null, chars: 0 };
-      const sched = activeSchedule(v.data);
-      const threshold = watchThreshold(v.data, progress.duration_s);
-      const minNewChars = Number.isFinite(sched.min_new_chars) ? sched.min_new_chars : 120;
-      const autoLimit = Number.isFinite(sched.auto_daily_limit) ? sched.auto_daily_limit : 6;
+      const threshold = Math.max(TRIGGER_SECONDS, Math.min(180, (progress.duration_s || 150) * (v.data?.schedule?.fraction || 0.2)));
       const last = v.data?.last_round;
-      const enoughNew = !last || (v.data?.pending_chars || 0) >= minNewChars || progress.chars - (last.received_chars || 0) >= minNewChars;
+      const enoughNew = !last || (v.data?.pending_chars || 0) >= (v.data?.schedule?.min_new_chars || 120) || progress.chars - (last.received_chars || 0) >= (v.data?.schedule?.min_new_chars || 120);
       if (["idle", "done", "none", "timeout"].includes(v.phase) && v.data?.gate?.status === "eligible" &&
-          progress.visibility !== "hidden" && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < autoLimit) {
+          progress.visibility !== "hidden" && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < 6) {
         await startVerify("auto");
       }
     } finally {

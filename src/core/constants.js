@@ -115,11 +115,10 @@ export const VERIFY = {
   // 2026-11-27a：预测引文护栏、同阶段修订反驳放行、邻句上下文与条件分离、口播数字与反驳单位绑定。
   // 2026-11-27c：补充长整数/千分位空格分组绑定、均值 vs 时点口径冲突与目标达成复合句证据缺口校验。
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
-  // 2026-12-08a：扩宽一级/二级来源目录（补齐部委/国际组织/学术期刊/主流媒体与同源子域，今日头条按 attribution:true 纳管），优化出处正则与截断前出处提取。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
-  sourcePolicyVersion: "2026-12-08a", // 发布口径、分句级缺口、预测护栏、数字绑定与中文出处/官方来源体系
-  // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
+  sourcePolicyVersion: "2026-11-29a", // 发布口径、分句级缺口、预测护栏、数字绑定与中文出处/官方来源体系
   eligibleTypes: ["资讯", "教程", "评测"],
+  ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
   // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
   inputPolicyVersion: "2026-11-18a",
@@ -160,110 +159,6 @@ export const VERIFY_PLAN = {
     roundDeadlineMs: 120000, // 整轮总期限；超时终止新请求并取消在途
   },
 };
-
-export const VERIFY_MODES = Object.freeze(["light", "standard", "guardian"]);
-
-export const VERIFY_PROFILES = Object.freeze({
-  light: Object.freeze({
-    mode: "light",
-    gate: Object.freeze({
-      eligibleTopics: Object.freeze(["news", "science"]),
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes]),
-      strictTypeTopics: Object.freeze([]),
-    }),
-    schedule: Object.freeze({
-      fraction: 0.25,
-      min_seconds: 60,
-      max_seconds: 180,
-      cooldown_ms: 90000,
-      min_new_chars: 180,
-      auto_daily_limit: 6,
-    }),
-    budget: Object.freeze({
-      maxClaims: 2,
-      preferredStrategy: "legacy",
-      allowBodyFetch: false,
-      maxExternalRequestsPerRound: 4,
-    }),
-    popup: Object.freeze({
-      enabled: false,
-      auto_open_assessments: Object.freeze([]),
-      min_contradict_for_popup: null,
-    }),
-    ui: Object.freeze({
-      card_style: "compact",
-      default_expand_alerts: false,
-      plain_copy: false,
-      linked_text_size: "standard",
-    }),
-  }),
-  standard: Object.freeze({
-    mode: "standard",
-    gate: Object.freeze({
-      eligibleTopics: Object.freeze(["news", "science", "tech", "study"]),
-      eligibleTypes: Object.freeze(["资讯", "教程", "评测", "观点", "vlog"]),
-      strictTypeTopics: Object.freeze([]),
-    }),
-    schedule: Object.freeze({
-      fraction: 0.2,
-      min_seconds: 30,
-      max_seconds: 180,
-      cooldown_ms: 60000,
-      min_new_chars: 120,
-      auto_daily_limit: 6,
-    }),
-    budget: Object.freeze({
-      maxClaims: 3,
-      preferredStrategy: null,
-      allowBodyFetch: null,
-      maxExternalRequestsPerRound: 6,
-    }),
-    popup: Object.freeze({
-      enabled: true,
-      auto_open_assessments: Object.freeze(["strong_contradict", "conflicting"]),
-      min_contradict_for_popup: 2,
-    }),
-    ui: Object.freeze({
-      card_style: "standard",
-      default_expand_alerts: false,
-      plain_copy: false,
-      linked_text_size: "standard",
-    }),
-  }),
-  guardian: Object.freeze({
-    mode: "guardian",
-    gate: Object.freeze({
-      eligibleTopics: Object.freeze(["news", "science", "tech", "study", "life"]),
-      eligibleTypes: null,
-      strictTypeTopics: Object.freeze([]),
-    }),
-    schedule: Object.freeze({
-      fraction: 0.12,
-      min_seconds: 20,
-      max_seconds: 90,
-      cooldown_ms: 45000,
-      min_new_chars: 80,
-      auto_daily_limit: 6,
-    }),
-    budget: Object.freeze({
-      maxClaims: 4,
-      preferredStrategy: "agent",
-      allowBodyFetch: true,
-      maxExternalRequestsPerRound: 8,
-    }),
-    popup: Object.freeze({
-      enabled: true,
-      auto_open_assessments: Object.freeze(["strong_contradict", "weak_contradict", "conflicting"]),
-      min_contradict_for_popup: 1,
-    }),
-    ui: Object.freeze({
-      card_style: "guardian",
-      default_expand_alerts: true,
-      plain_copy: true,
-      linked_text_size: "large",
-    }),
-  }),
-});
 
 // 观看时长的客观描述（ARCHITECTURE §5.4）。都是演示值，未经真实数据校准（OPEN-QUESTIONS A3）。
 export const DWELL = Object.freeze({

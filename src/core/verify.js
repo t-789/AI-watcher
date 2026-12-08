@@ -1,56 +1,34 @@
 // 核验门控：纯函数。判断一条内容"该不该被核验"，不做核验本身。
 // 输入只用已有的打标结果（topics + content_type），不引入新模型。
-import { VERIFY, VERIFY_PROFILES } from "./constants.js";
+import { VERIFY } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
 import {
   claimValues, forecastOnlyQuote, groupedIntegerMismatch, hasMention, missingExplicitDate, normaliseText, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "./claim-context.js";
 
-function resolveGatePolicy(policy) {
-  const fallback = VERIFY_PROFILES.standard.gate;
-  if (typeof policy === "string") return (VERIFY_PROFILES[policy] ?? VERIFY_PROFILES.standard).gate;
-  if (!policy || typeof policy !== "object") return fallback;
-  const base = policy.gate && typeof policy.gate === "object" ? policy.gate : policy;
-  return {
-    eligibleTopics: Array.isArray(base.eligibleTopics) ? base.eligibleTopics : fallback.eligibleTopics,
-    eligibleTypes: base.eligibleTypes === null
-      ? null
-      : (Array.isArray(base.eligibleTypes) ? base.eligibleTypes : fallback.eligibleTypes),
-    strictTypeTopics: Array.isArray(base.strictTypeTopics) ? base.strictTypeTopics : fallback.strictTypeTopics,
-  };
-}
-
 // 返回 { status, reason }
 //   eligible        可以核验
-//   not_applicable  这类内容不做事实核验（当前护航模式不允许的内容类型，或主题与事实无关）
+//   not_applicable  这类内容不做事实核验（娱乐/vlog/观点，或主题与事实无关）
 //   pending         还没打标，暂时无法判断
-export function gateVerification(item, policy) {
+export function gateVerification(item) {
   const annotation = item?.annotation?.status;
   const topics = Array.isArray(item?.topics) ? item.topics : [];
   const contentType = typeof item?.value_notes?.content_type === "string" ? item.value_notes.content_type : null;
-  const gatePolicy = resolveGatePolicy(policy);
 
   if (annotation === "pending") {
     return { status: "pending", reason: "内容还没有完成打标" };
   }
+  if (contentType && VERIFY.ineligibleTypes.includes(contentType)) {
+    return { status: "not_applicable", reason: "「" + contentType + "」类内容不做事实核验" };
+  }
   const topicIds = topics.map((entry) => entry?.t).filter(Boolean);
-  const matchedTopics = topicIds.filter((t) => gatePolicy.eligibleTopics.includes(t));
-  if (!matchedTopics.length) {
-    const standardTopics = gatePolicy.eligibleTopics.length === VERIFY.eligibleTopics.length
-      && VERIFY.eligibleTopics.every((t) => gatePolicy.eligibleTopics.includes(t));
-    const reason = !topicIds.length ? "主题未知" : standardTopics ? "主题不属于资讯/科普/科技/学习" : "主题不属于当前护航模式核验范围";
-    return { status: "not_applicable", reason };
+  const topicHit = topicIds.some((t) => VERIFY.eligibleTopics.includes(t));
+  if (!topicHit) {
+    return { status: "not_applicable", reason: topicIds.length ? "主题不属于资讯/科普/科技/学习" : "主题未知" };
   }
-  if (gatePolicy.eligibleTypes === null) {
-    return { status: "eligible", reason: contentType ? "「" + contentType + "」类且主题相关" : "按主题放行（内容类型未记录）" };
-  }
-  const onlyStrict = matchedTopics.every((t) => gatePolicy.strictTypeTopics.includes(t));
-  // content_type 缺失（旧数据未存）时通常按主题放行，但对 strictTypeTopics（如 guardian 的 life）必须有明确类型才放行。
-  if (!contentType) {
-    if (onlyStrict) return { status: "not_applicable", reason: "生活类内容缺少类型信息，不自动核验" };
-    return { status: "eligible", reason: "按主题放行（内容类型未记录）" };
-  }
-  if (gatePolicy.eligibleTypes.includes(contentType)) return { status: "eligible", reason: "「" + contentType + "」类且主题相关" };
+  // content_type 缺失（旧数据未存）时只按主题放行，并在 reason 里说明。
+  if (!contentType) return { status: "eligible", reason: "按主题放行（内容类型未记录）" };
+  if (VERIFY.eligibleTypes.includes(contentType)) return { status: "eligible", reason: "「" + contentType + "」类且主题相关" };
   return { status: "not_applicable", reason: "「" + contentType + "」类内容不做事实核验" };
 }
 
@@ -378,50 +356,17 @@ export function aggregateFactVerification(input = {}) {
 
 // 视频级：有 contradicted / partially_off 时选出应主动提示的那一条（contradicted 优先，同档取 t 最早）。没有则 null。
 const SEVERITY = { contradicted: 0, partially_off: 1 };
-const ASSESSMENT_SEVERITY = { strong_contradict: 0, conflicting: 1, weak_contradict: 2 };
-
-function resolvePopupPolicy(policy) {
-  const fallback = VERIFY_PROFILES.standard.popup;
-  if (typeof policy === "string") return (VERIFY_PROFILES[policy] ?? VERIFY_PROFILES.standard).popup;
-  if (!policy || typeof policy !== "object") return fallback;
-  const base = policy.popup && typeof policy.popup === "object" ? policy.popup : policy;
-  return {
-    enabled: base.enabled !== false,
-    auto_open_assessments: Array.isArray(base.auto_open_assessments) ? base.auto_open_assessments : fallback.auto_open_assessments,
-    min_contradict_for_popup: base.min_contradict_for_popup === null
-      ? null
-      : (Number.isFinite(base.min_contradict_for_popup) ? base.min_contradict_for_popup : fallback.min_contradict_for_popup),
-  };
-}
-
-const popupSeverity = (value, popupPolicy) => {
-  if (!value || popupPolicy.enabled === false) return undefined;
-  if (value.gate_override === true || value.user_disputed === true || value.needs_reverification === true) return undefined;
-  if (hasAssessment(value)) {
-    if (!popupPolicy.auto_open_assessments.includes(value.assessment)) return undefined;
-    if (value.assessment === "strong_contradict" && Number.isFinite(popupPolicy.min_contradict_for_popup)) {
-      const counts = value.assessment_counts?.contradict;
-      const contradictVotes = counts
-        ? (counts.tier1 ?? 0) + (counts.tier2 ?? 0)
-        : (Number.isFinite(value.counts?.C) ? value.counts.C : null);
-      if (contradictVotes !== null) {
-        if (contradictVotes < popupPolicy.min_contradict_for_popup) return undefined;
-      } else if (popupPolicy.min_contradict_for_popup >= 2 && value.auto_open_eligible !== true) {
-        return undefined;
-      }
-    }
-    return ASSESSMENT_SEVERITY[value.assessment];
-  }
+const ASSESSMENT_SEVERITY = { strong_contradict: 0, conflicting: 1 };
+const popupSeverity = (value) => {
+  if (!value) return undefined;
+  if (hasAssessment(value)) return value.auto_open_eligible === true ? ASSESSMENT_SEVERITY[value.assessment] : undefined;
   return SEVERITY[value.verdict];
 };
-
-export function pickPopup(verifications, policy) {
-  const popupPolicy = resolvePopupPolicy(policy);
-  if (popupPolicy.enabled === false) return null;
+export function pickPopup(verifications) {
   const hits = (Array.isArray(verifications) ? verifications : [])
     .map((v, index) => ({ v, index }))
-    .filter(({ v }) => popupSeverity(v, popupPolicy) !== undefined);
+    .filter(({ v }) => popupSeverity(v) !== undefined);
   if (!hits.length) return null;
-  hits.sort((a, b) => popupSeverity(a.v, popupPolicy) - popupSeverity(b.v, popupPolicy) || (a.v.claim?.t ?? Infinity) - (b.v.claim?.t ?? Infinity) || a.index - b.index);
+  hits.sort((a, b) => popupSeverity(a.v) - popupSeverity(b.v) || (a.v.claim?.t ?? Infinity) - (b.v.claim?.t ?? Infinity) || a.index - b.index);
   return hits[0].index;
 }

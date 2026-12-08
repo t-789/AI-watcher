@@ -154,7 +154,7 @@ export function createStreamAnalysis(opts = {}) {
   // 目标文本的模型解析：失败退回纯规则（core/models/text.js），不给用户任何文字解释。
   const textLlm = createTextLlm({ ai, timeoutMs: cfg.ai?.timeout_ms ?? 8000, log });
 
-  const buildProfile = createProfileService({
+  const { buildProfile, buildBallModels } = createProfileService({
     store,
     cfg,
     configHash: loaded.configHash,
@@ -210,6 +210,18 @@ export function createStreamAnalysis(opts = {}) {
   async function handleProfile(_req, res) {
     const profile = await buildProfile(runId);
     json(res, 200, profile);
+  }
+
+  // 悬浮球专用：条目级前瞻（D8）+ 策略（D9），不等说话层。球要按秒级轮询，这条路径必须快。
+  async function handleBall(req, res) {
+    let bvid = null;
+    try {
+      bvid = new URL(String(req.url ?? "/"), "http://127.0.0.1").searchParams.get("bvid");
+    } catch {
+      bvid = null;
+    }
+    const ball = await buildBallModels(runId, bvid ? String(bvid).trim() : null);
+    json(res, 200, ball);
   }
 
   function handleStatus(_req, res) {
@@ -292,6 +304,7 @@ export function createStreamAnalysis(opts = {}) {
   const ROUTES = new Map([
     ["POST /api/mine/ingest", handleIngest],
     ["GET /api/mine/profile", handleProfile],
+    ["GET /api/mine/ball", handleBall],
     ["GET /api/mine/status", handleStatus],
     ["POST /api/mine/reset", handleReset],
     ["POST /api/mine/walkthrough", handleWalkthrough],

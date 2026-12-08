@@ -434,12 +434,45 @@
     });
   }
 
+  /**
+   * 视频页自己的元信息：页面上的这个视频不一定在推荐卡里出现过（收藏/搜索/外链直接打开），
+   * 没有它账本里就没有 cat_l1，球的条目级前瞻只能 abstain。这里用同一个抽取器取标题/UP/时长，
+   * 分类仍走服务端（标题推断 / 权重表），扩展不自己判类目。
+   */
+  function queuePageItem(bvid) {
+    const mod = state.extractor;
+    if (!mod || typeof mod.extractVideoPage !== "function") return;
+    if (!bvid) return;
+    const known = state.items.get(bvid);
+    if (known && known.title) return; // 卡片那条已经在，别用更薄的页面信息覆盖它
+    let info = null;
+    try {
+      info = mod.extractVideoPage(document);
+    } catch {
+      return;
+    }
+    if (!info || !info.title) return;
+    state.items.set(bvid, {
+      bvid,
+      url: "https://www.bilibili.com/video/" + bvid + "/",
+      title: info.title,
+      up_name: info.author || null,
+      up_mid: info.author_id != null ? String(info.author_id) : null,
+      duration_s: typeof info.duration_s === "number" ? info.duration_s : null,
+      view_count: typeof info.view_count === "number" ? info.view_count : null,
+      danmaku_count: typeof info.danmaku_count === "number" ? info.danmaku_count : null,
+    });
+  }
+
   function detectOpen() {
     if (state.paused || document.hidden) return;
     syncPage();
     if (!/\/video\//.test(location.pathname)) return;
     const bvid = bvidOf(location.href);
-    if (!bvid || state.opened.has(bvid)) return;
+    if (!bvid) return;
+    // 标题有时比地址栏晚渲染：没有元信息就下一拍再试，别让这条永远缺类目。
+    if (!state.items.get(bvid)?.title) queuePageItem(bvid);
+    if (state.opened.has(bvid)) return;
     state.opened.add(bvid);
     queueEvent({ kind: "open", bvid, at: now() });
   }
@@ -500,6 +533,13 @@
       if (res?.data?.paused === true) return;
       if (res?.ok) {
         for (const bvid of items.keys()) state.sentItems.add(bvid);
+        // 数据刚落库：招呼一声，悬浮球可以立刻判一次，不用等下一次轮询。
+        // 只在这个世界（隔离环境）里的钩子，不往页面写任何东西。
+        try {
+          globalThis.__aiWatcherMineFlushed?.();
+        } catch {
+          /* 忽略 */
+        }
         return;
       }
     } catch {

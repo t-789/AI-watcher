@@ -12,7 +12,6 @@ const UNDETERMINED = {
   no_sources: "没有检索到相关来源，无法判断。",
   only_low_tier: "找到的来源尚不足以作为判断依据，可展开相关链接查看。",
   no_relevant: "检索摘要没有提供足够的对应信息，暂时无法判断。",
-  release_mismatch: "已有来源的统计数值存在小幅差异，可能属不同发布口径或修订批次，暂时无法判断。",
   conflict_unclear: "有来源给出了不同的说法，但不足以下结论。",
   single_source: "已找到 1 个独立来源支持这句说法，仍需交叉验证。",
   insufficient_support: "支持这句说法的独立来源数量不足，不足以确认。",
@@ -84,7 +83,6 @@ export const SOURCE_WHY = Object.freeze({
   value_mismatch: "来源里这个数值不在讲该对象的那句里",
   metric_mismatch: "来源的数字属于同一材料里的另一个指标",
   ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
-  release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
   unknown_code: "来源与这句在对象或条件上对不上",
   scope_unknown: "材料缺少这项条件/数值",
   partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -262,15 +260,11 @@ export function classifySource(source, options = {}) {
     missing: missing || null, notes: [...transcriptionNotes(source), ...sourceDerivedNotes(source)], material: sourceMaterial(source),
   };
   const why = (kind, text) => ({ ...base, kind, label: SOURCE_CLASS[kind], why: clipChars(text, WHY_MAX) });
-  const releaseMismatch = !code && source?.fact_exclusion === "release_mismatch";
-  const voteExcluded = source?.fact_vote === false;
-  if (source?.stance === "support" && !code && !(voteExcluded && releaseMismatch)) return why("support", supportWhy(source));
-  if (source?.stance === "contradict" && !code && !(voteExcluded && releaseMismatch)) return why("contradict", contradictWhy(source));
+  if (source?.stance === "support" && !code) return why("support", supportWhy(source));
+  if (source?.stance === "contradict" && !code) return why("contradict", contradictWhy(source));
   // 分句绑定：材料与这句不是同一件事/同一比较基期/同一组，或没覆盖到这句——只说明这条材料为什么不计票
   if (CLAUSE_CODES[code]) return why(CLAUSE_CODES[code], SOURCE_WHY[code]);
   if (MISMATCH_CODES.includes(code)) return why("mismatch", mismatchWhy(code, source, options.entity));
-  // 跨阶段/修订批次的小幅统计差异：不是「缺少这项条件/数值」，单独归入「对象或条件对不上」
-  if (releaseMismatch) return why("mismatch", SOURCE_WHY.release_mismatch);
   // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
   if (!code && mismatched.length) return why("mismatch", SOURCE_WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : ""));
   if (SCOPE_CODES.includes(code)) return why("scope_unknown", scopeWhy(code, source, missing, base.notes, options.claimText));
@@ -303,11 +297,6 @@ function headline(v) {
 export function renderAssessmentBasis(value) {
   if (value.assessment === "undetermined") {
     if (value.assessment_reason === "search_unavailable") return SEARCH_DETAIL[value.detail] ?? SEARCH_DETAIL.unreachable;
-    if (value.assessment_reason === "no_relevant"
-      && Array.isArray(value.assessment_sources)
-      && value.assessment_sources.some((s) => s?.fact_exclusion === "release_mismatch")) {
-      return UNDETERMINED.release_mismatch;
-    }
     return UNDETERMINED[value.assessment_reason] ?? UNDETERMINED.no_relevant;
   }
   const { support, contradict } = value.assessment_counts;
@@ -366,90 +355,5 @@ export function findBannedWord(text) {
   return VERIFY.bannedWords.find((w) => t.includes(w)) ?? null;
 }
 
-export const GUARDIAN_BADGE = Object.freeze({
-  strong_contradict: "与资料不符",
-  weak_contradict: "有不同说法",
-  conflicting: "各方说法不一",
-  strong_support: "有资料印证",
-  weak_support: "有报道印证",
-  undetermined: "暂未查到依据",
-});
-
-export const GUARDIAN_BANNER = Object.freeze({
-  strong_contradict: "注意：权威资料与视频说法不符",
-  weak_contradict: "留意：有公开报道说法不同",
-  conflicting: "留意：各方资料说法不一致",
-});
-
-export const GUARDIAN_REASON = Object.freeze({
-  strong_contradict_number: "视频里的数字和官方/权威资料对不上。",
-  strong_contradict_time: "视频里说的时间和公开记录对不上。",
-  strong_contradict_scope: "视频说的适用范围和原文条件对不上。",
-  strong_contradict_other: "权威资料里写的内容和视频这句不一致。",
-  weak_contradict: "已有公开报道给出了不同内容，建议先核对再相信。",
-  conflicting: "不同公开资料的说法有分歧，建议多看看，别只听一面之词。",
-  strong_support: "已有权威资料印证了这句说法。",
-  weak_support: "有公开报道提到了相同说法。",
-  undetermined_search: "暂时连不上查证服务，稍后再试。",
-  undetermined_other: "暂时没查到足够资料，先保留判断。",
-});
-
-const LEGACY_GUARDIAN_MAP = Object.freeze({
-  contradicted: "strong_contradict",
-  partially_off: "conflicting",
-  consistent: "strong_support",
-});
-
-// 强护航模式的白话结论模板：纯函数，不调用模型，全部措辞不含 VERIFY.bannedWords。
-export function renderGuardianSummary(verdict) {
-  const rawAssessment = typeof verdict?.assessment === "string" && Object.hasOwn(GUARDIAN_BADGE, verdict.assessment)
-    ? verdict.assessment
-    : (LEGACY_GUARDIAN_MAP[verdict?.verdict] ?? "undetermined");
-  let reason = GUARDIAN_REASON.undetermined_other;
-  if (rawAssessment === "strong_contradict") {
-    const diffs = new Set(Array.isArray(verdict?.diffs) ? verdict.diffs : []);
-    if (!diffs.size) {
-      const list = Array.isArray(verdict?.assessment_sources) ? verdict.assessment_sources : (Array.isArray(verdict?.sources) ? verdict.sources : []);
-      for (const s of list) {
-        if (s?.stance === "contradict" && s?.fact_vote !== false && typeof s?.diff === "string") diffs.add(s.diff);
-      }
-    }
-    if (diffs.has("number")) reason = GUARDIAN_REASON.strong_contradict_number;
-    else if (diffs.has("time")) reason = GUARDIAN_REASON.strong_contradict_time;
-    else if (diffs.has("scope")) reason = GUARDIAN_REASON.strong_contradict_scope;
-    else reason = GUARDIAN_REASON.strong_contradict_other;
-  } else if (rawAssessment === "weak_contradict") {
-    reason = GUARDIAN_REASON.weak_contradict;
-  } else if (rawAssessment === "conflicting") {
-    reason = GUARDIAN_REASON.conflicting;
-  } else if (rawAssessment === "strong_support") {
-    reason = GUARDIAN_REASON.strong_support;
-  } else if (rawAssessment === "weak_support") {
-    reason = GUARDIAN_REASON.weak_support;
-  } else {
-    const why = verdict?.assessment_reason ?? verdict?.reason;
-    reason = why === "search_unavailable" ? GUARDIAN_REASON.undetermined_search : GUARDIAN_REASON.undetermined_other;
-  }
-  return {
-    assessment: rawAssessment,
-    badge: GUARDIAN_BADGE[rawAssessment],
-    banner: GUARDIAN_BANNER[rawAssessment] ?? null,
-    reason,
-    alert: rawAssessment === "strong_contradict" || rawAssessment === "weak_contradict" || rawAssessment === "conflicting",
-  };
-}
-
 // 所有「我们自己写的」固定措辞（不含来源/断言引用），供测试遍历
-export const TEMPLATE_STRINGS = [
-  ...Object.values(HEADLINE),
-  ...Object.values(UNDETERMINED),
-  ...Object.values(SEARCH_DETAIL),
-  ...Object.values(DIFF_LABEL),
-  ...Object.values(SOURCE_CLASS),
-  ...Object.values(SOURCE_WHY),
-  ...Object.values(MISSING_LABEL),
-  ...Object.values(SHORT_STANCE),
-  ...Object.values(GUARDIAN_BADGE),
-  ...Object.values(GUARDIAN_BANNER),
-  ...Object.values(GUARDIAN_REASON),
-];
+export const TEMPLATE_STRINGS = [...Object.values(HEADLINE), ...Object.values(UNDETERMINED), ...Object.values(SEARCH_DETAIL), ...Object.values(DIFF_LABEL), ...Object.values(SOURCE_CLASS), ...Object.values(SOURCE_WHY), ...Object.values(MISSING_LABEL), ...Object.values(SHORT_STANCE)];
