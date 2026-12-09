@@ -105,6 +105,7 @@
     support_cjk_number: "数字写法不同但数值相同",
     support_policy: "来源用的是更完整的政策名称",
     support_derived: "同比比例由来源的两个数值算得一致",
+    support_event: "同篇来源锚定同一事件，引文印证对应行为与结果",
     compare_base: "尚缺比较基数",
     contradict_number: "来源写的数字与这句不同",
     contradict_time: "来源写的是另一个时间",
@@ -370,6 +371,7 @@
       else if (basis === "cjk_number") why = WHY.support_cjk_number;
       else if (basis === "policy_specifier") why = WHY.support_policy;
       else if (basis === "derived_ratio") why = WHY.support_derived;
+      else if (basis === "event_anchored") why = WHY.support_event;
       return { ...base, kind: "support", label: SOURCE_CLASS.support, why: clip(why) };
     }
     if (source && source.stance === "contradict" && !code) {

@@ -11,6 +11,7 @@ import {
   sameIdentity,
   scopeAnchors,
   scopeMatch,
+  scopeReport,
   siblingMentions,
   clauseGaps,
   bindStatistic,
@@ -445,5 +446,64 @@ test("targetAttainmentUnbacked / bindQuote：目标达成复合句缺预算/目�
   });
   assert.equal(partialRes.ok, true);
   assert.equal(partialRes.partial, true);
+});
+
+test("bindStatistic：不跨句号借指标、兼容「出生954万人」并跳过同句插队的比率指标", () => {
+  const birthClaim = "全年新出生人口是954万 比上一年增加了52万";
+  // 1) 跨句号：前句有「全国人口」，本句写「出生954万人」不得误判 metric_mismatch
+  assert.equal(
+    bindStatistic({
+      text: "2024年末全国人口140828万人。我国2024年出生954万人，比上年增加52万人。",
+      claimText: birthClaim,
+      subject: "出生人口",
+      stance: "support",
+    }).ok,
+    true,
+  );
+  // 2) 同句逗号相连：前有「全国人口」，后写「全年出生954万人」归属「出生人口」
+  assert.equal(
+    bindStatistic({
+      text: "2024年末全国人口140828万人，全年出生954万人，比上年增加52万人。",
+      claimText: birthClaim,
+      subject: "出生人口",
+      stance: "support",
+    }).ok,
+    true,
+  );
+  // 3) 同句比率指标插队：「人口出生率为6.77‰」插在 954万 与 52万 之间，不得把 52万 判成出生率
+  assert.equal(
+    bindStatistic({
+      text: "全年出生人口954万人，人口出生率为6.77‰，比上年增加52万人。",
+      claimText: birthClaim,
+      subject: "出生人口",
+      stance: "support",
+    }).ok,
+    true,
+  );
+  // 4) 反例：数值确实属于另一同量纲指标「死亡人口」，仍必须报 metric_mismatch
+  const wrongMetric = bindStatistic({
+    text: "2024年死亡人口954万人，比上年增加52万人。",
+    claimText: birthClaim,
+    subject: "出生人口",
+    stance: "support",
+  });
+  assert.equal(wrongMetric.ok, false);
+  assert.equal(wrongMetric.reason, "metric_mismatch");
+});
+
+test("scopeReport / scopeMatch：指标计数词（「结婚登记对数」）与同量纲单位写法（「结婚登记数768万对」）等价匹配", () => {
+  const anchor = [{ kind: "condition", quote: "结婚登记对数" }];
+  const report = scopeReport("2023年全国结婚登记数为768.0万对，同比增加84.5万对", anchor, { context: "去年结婚登记数768万对，同比增加84.5万对" });
+  assert.deepEqual(report.matched, ["结婚登记对数"]);
+  assert.deepEqual(report.unknown, []);
+
+  assert.deepEqual(scopeMatch("去年结婚登记数768万对，同比增加84.5万对", anchor).matched, ["结婚登记对数"]);
+  assert.deepEqual(scopeReport("我国2024年出生954万人", [{ kind: "condition", quote: "全年出生人数" }]).matched, ["全年出生人数"]);
+
+  // 反例：单位不同（「万人」vs「对数」）或指标不同（「离婚登记」vs「结婚登记」）不得误判命中
+  const wrongUnit = scopeReport("2023年全国结婚登记人数1536万人", anchor);
+  assert.deepEqual(wrongUnit.matched, []);
+  assert.equal(wrongUnit.unknown.length, 1);
+  assert.deepEqual(scopeReport("2023年全国离婚登记259万对", anchor).unknown, ["结婚登记对数"]);
 });
 

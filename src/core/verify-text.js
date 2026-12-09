@@ -71,6 +71,7 @@ export const SOURCE_WHY = Object.freeze({
   support_cjk_number: "数字写法不同但数值相同",
   support_policy: "来源用的是更完整的政策名称",
   support_derived: "同比比例由来源的两个数值算得一致",
+  support_event: "同篇来源锚定同一事件，引文印证对应行为与结果",
   compare_base: "尚缺比较基数",
   contradict_number: "来源写的数字与这句不同",
   contradict_time: "来源写的是另一个时间",
@@ -149,6 +150,7 @@ function supportWhy(source) {
   if (basis === "cjk_number") return SOURCE_WHY.support_cjk_number;
   if (basis === "policy_specifier") return SOURCE_WHY.support_policy;
   if (basis === "derived_ratio") return SOURCE_WHY.support_derived;
+  if (basis === "event_anchored") return SOURCE_WHY.support_event;
   return SOURCE_WHY.support;
 }
 

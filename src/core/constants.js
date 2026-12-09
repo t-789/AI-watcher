@@ -116,7 +116,8 @@ export const VERIFY = {
   // 2026-11-27c：补充长整数/千分位空格分组绑定、均值 vs 时点口径冲突与目标达成复合句证据缺口校验。
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
-  sourcePolicyVersion: "2026-11-29a", // 发布口径、分句级缺口、预测护栏、数字绑定与中文出处/官方来源体系
+  sourcePolicyVersion: "2026-12-08b", // 发布口径、分句级缺口、预测护栏、数字绑定、事件多角色锚定与中文出处/官方来源体系
+  // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
   ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],

@@ -5,7 +5,7 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, claimValues, clauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
+  bindQuote, blockingConditionMissing, claimValues, clauseGaps, eventOutcomeUnbacked, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
@@ -252,7 +252,8 @@ const REFINE_SYSTEM_PROMPT = [
 // v22：校验语义增加三类分句绑定（事件日期、增长比较基期、分组披露），旧立场缓存不再复用。
 // v24：空格/千分位长整数校验、均值vs时点口径冲突、目标达成评估缺证降级，旧立场缓存不再复用。
 // v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
-const STANCE_PROMPT_VERSION = "v25"; // 同口径、发布版本、测试项目、实例指代、分句绑定与预测护栏
+// v26：事件类多角色锚定、官媒评论/锐评引述事实指引、编号定语与待核数值区分、处置结果覆盖守卫。
+const STANCE_PROMPT_VERSION = "v26"; // 同口径、发布版本、测试项目、实例指代、分句绑定、事件多角色与预测护栏
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -288,6 +289,8 @@ const STANCE_SYSTEM_PROMPT = [
   "support 和 contradict 还必须给 subject：这段引文在讲哪个对象（型号/版本/年份），逐字取引自文。引文里同时出现多个型号时，选真正被这句话描述的那一个；分不清是谁的数据，判 irrelevant。",
   "subject 只写对象名，数量修饰属于指标：例如「42余万条设备记录」的 subject 写「设备记录」。数量是否一致仍需比较；不得省略型号、尺寸、年份或版本来冒充同一对象。",
   "字幕中的案件名可能漏掉人名的叠字。只有同一金额及多项具体案情相符时才能识别为同案，subject 仍逐字复制来源人名，quote 必须包含金额和关键事实；不能仅凭相似名字判断。原始断言不可改写。",
+  "事件类断言（如特定车次、航班、案件、公共事件）中，若来源标题或摘要已明确指向同一事件，而直接引文以当事人或处置方为主语（如「砸窗男子」「涉事乘客」「警方」），仍可结合来源上下文判断 support/contradict；subject 逐字取自引文中的事件标识或当事人，quote 必须覆盖断言中的关键行为及处置结果（若有）。",
+  "官方媒体的评论或锐评若明确转述了官方通报或具体事实，可依据其转述的事实部分正常判断立场；纯观点评价不作为事实依据。",
   "subject 与断言的核对对象不是同一个型号/版本/年份时（哪怕同一系列、数字就写在同一句里），一律判 irrelevant——不能把另一款的参数当成这款的反驳或支持。",
   "diff 只在 contradict 时填：数字不同 number、时间不同 time、范围或条件不同 scope、其他 other；其余一律 null。",
   "missing 只用来指出「这条来源还缺哪一类证据」：数字 number、日期 date、适用范围或条件 condition、指标 metric；不缺就填 null。它不改变 stance，也不能用来替来源补内容。",
@@ -771,7 +774,7 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model: displayModel, cached: false, degraded: true };
-    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors, claimText: claim.text ?? "" });
+    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors, claimText: claim.text ?? "", claimKind: payload.kind });
     const value = { stances };
     remember(baseKey, config, used, value);
     return { stances, model: used.model ?? displayModel, cached: false, degraded: false };
@@ -1591,6 +1594,12 @@ export function validateStances(rawStances, sources, options = {}) {
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
+      if (stance === "support" && eventOutcomeUnbacked(claimText, quote)) {
+        return {
+          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+        };
+      }
     }
 
     if (!subjectValid && (requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
@@ -1599,7 +1608,7 @@ export function validateStances(rawStances, sources, options = {}) {
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null });
+      bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。
