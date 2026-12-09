@@ -13,14 +13,16 @@ function resolveGatePolicy(policy) {
   const base = policy.gate && typeof policy.gate === "object" ? policy.gate : policy;
   return {
     eligibleTopics: Array.isArray(base.eligibleTopics) ? base.eligibleTopics : fallback.eligibleTopics,
-    eligibleTypes: Array.isArray(base.eligibleTypes) ? base.eligibleTypes : fallback.eligibleTypes,
+    eligibleTypes: base.eligibleTypes === null
+      ? null
+      : (Array.isArray(base.eligibleTypes) ? base.eligibleTypes : fallback.eligibleTypes),
     strictTypeTopics: Array.isArray(base.strictTypeTopics) ? base.strictTypeTopics : fallback.strictTypeTopics,
   };
 }
 
 // 返回 { status, reason }
 //   eligible        可以核验
-//   not_applicable  这类内容不做事实核验（该档不透的内容类型，或主题与事实无关）
+//   not_applicable  这类内容不做事实核验（当前护航模式不允许的内容类型，或主题与事实无关）
 //   pending         还没打标，暂时无法判断
 export function gateVerification(item, policy) {
   const annotation = item?.annotation?.status;
@@ -31,8 +33,6 @@ export function gateVerification(item, policy) {
   if (annotation === "pending") {
     return { status: "pending", reason: "内容还没有完成打标" };
   }
-  // 内容类型由档位决定（light 只放资讯/教程/评测，standard 加观点/vlog，guardian 不限）：
-  // 不再用一张全局 ineligibleTypes 一刀切，否则档位放开也没用（2026-12-08 三挡梯度）。
   const topicIds = topics.map((entry) => entry?.t).filter(Boolean);
   const matchedTopics = topicIds.filter((t) => gatePolicy.eligibleTopics.includes(t));
   if (!matchedTopics.length) {
@@ -40,6 +40,9 @@ export function gateVerification(item, policy) {
       && VERIFY.eligibleTopics.every((t) => gatePolicy.eligibleTopics.includes(t));
     const reason = !topicIds.length ? "主题未知" : standardTopics ? "主题不属于资讯/科普/科技/学习" : "主题不属于当前护航模式核验范围";
     return { status: "not_applicable", reason };
+  }
+  if (gatePolicy.eligibleTypes === null) {
+    return { status: "eligible", reason: contentType ? "「" + contentType + "」类且主题相关" : "按主题放行（内容类型未记录）" };
   }
   const onlyStrict = matchedTopics.every((t) => gatePolicy.strictTypeTopics.includes(t));
   // content_type 缺失（旧数据未存）时通常按主题放行，但对 strictTypeTopics（如 guardian 的 life）必须有明确类型才放行。

@@ -31,7 +31,7 @@ let cleanExitDone = false;
 let extensionSyncState = { status: "synced", version: defaults.version, path: paths.extensionTargetDir, error: null };
 let latestQuota = null;
 let latestServerStatus = null;
-let lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+let lastSyncedDisplaySize = "standard";
 let lastCrashNotifiedAt = 0;
 
 const serverHost = createServerHost({
@@ -160,7 +160,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
     } else if (res.status === 401 || res.code === "user_disabled") {
       latestQuota = null;
       configStore.clearRelaySession({ switchToOffline: false });
-      await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+      await syncRuntimeToServer();
     }
   } else if (cfg.mode !== "relay" || !cfg.relay.loggedIn) {
     latestQuota = null;
@@ -169,10 +169,19 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
   return buildAppState();
 }
 
+async function syncRuntimeToServer() {
+  const res = await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+  if (!res?.ok) {
+    const detail = res?.data?.error?.message || res?.error || `HTTP ${res?.status ?? 0}`;
+    serverHost.pushLog(`[host] 同步运行态配置失败：${detail}`);
+  }
+  return res;
+}
+
 async function restartAndSync() {
   const res = await serverHost.restart();
   if (res.ok) {
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    await syncRuntimeToServer();
     await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
     lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
   }
@@ -371,9 +380,12 @@ function registerIpc() {
       used_today: user.used_today,
       remaining_today: user.remaining_today,
     };
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
+    if (!syncRes?.ok) {
+      return { ok: false, message: "登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
+    }
     return { ok: true, state };
   });
 
@@ -409,9 +421,12 @@ function registerIpc() {
       model: me.ok ? me.data.model : "",
     });
     latestQuota = me.ok ? me.data : user;
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
+    if (!syncRes?.ok) {
+      return { ok: false, message: "注册登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
+    }
     return { ok: true, state };
   });
 
@@ -423,7 +438,7 @@ function registerIpc() {
     }
     latestQuota = null;
     configStore.clearRelaySession({ switchToOffline: true });
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     return { ok: true, state };
@@ -438,7 +453,7 @@ function registerIpc() {
       if (res.status === 401 || res.code === "user_disabled") {
         latestQuota = null;
         configStore.clearRelaySession({ switchToOffline: false });
-        await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+        await syncRuntimeToServer();
         broadcastState();
       }
       return { ok: false, message: res.message };
@@ -464,9 +479,12 @@ function registerIpc() {
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
     }
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
+    if (!syncRes?.ok) {
+      return { ok: false, message: "配置已保存，但未能同步到本地服务，请重启本地服务后重试。", state };
+    }
     return { ok: true, state };
   });
 
@@ -487,9 +505,12 @@ function registerIpc() {
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
     }
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: mode === "relay" });
     broadcastState();
+    if (!syncRes?.ok) {
+      return { ok: false, message: "模式已保存，但未能同步到本地服务，请重启本地服务后重试。", state };
+    }
     return { ok: true, state };
   });
 
@@ -531,7 +552,7 @@ function registerIpc() {
     const { changed } = configStore.setRelayUrlOverride(text);
     if (changed) {
       latestQuota = null;
-      await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+      await syncRuntimeToServer();
     }
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
@@ -634,6 +655,7 @@ app.on("activate", () => {
 });
 
 app.whenReady().then(async () => {
+  lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
   installMenu();
   registerIpc();
 
@@ -654,7 +676,7 @@ app.whenReady().then(async () => {
 
   const started = await serverHost.start();
   if (started.ok) {
-    await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
+    await syncRuntimeToServer();
     await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
     lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
   }

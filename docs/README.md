@@ -16,6 +16,7 @@
 | 验证操作系统、Node.js 与 Chrome 扩展 | [系统兼容性测试](SYSTEM-COMPATIBILITY.md) |
 | 测试规划与提交 | [A 需求与验收](TEST-A.md)、[B 测试集与场景](TEST-B.md)、[C 脚本与留存](TEST-C.md)、[D 分工与提交](TEST-D.md) |
 | 回放和评分冻结事实核验数据 | [事实核验 v1 测评](FACT-EVAL-V1.md) |
+| 规划远程中转站、桌面端分流与上线 | [改造与上线计划](PLAN-RELAY-AND-DESKTOP-RELEASE.md)、[桌面打包指南](DESKTOP-PACKAGING-GUIDE.md)、[桌面端 UI 推荐](DESKTOP-UI-DESIGN.md) |
 | 接手未完成事项或追溯旧设计与验证 | [交接](HANDOVER.md)、[迁移与历史索引](archive/README.md) |
 
 [项目指令](../AGENTS.md)记录已确认的产品边界和开发约束。发现规范与实现不同时，在对应模块说明当前行为、依据与待处理差距。

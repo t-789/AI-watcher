@@ -19,6 +19,8 @@ import { segmentKey, windowSegments, transcriptSummary } from "../core/transcrip
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
 // 这些"不确定"原因曾用于补问另一家服务商。当前在线只有博查，单服务商不会触发该分支。
 const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"]);
+// 历史缓存/旧数据中可能混入 qualifiers 的纯统计数值：anchorsOf 跳过，避免把待核数值送入 scopeAnchors。
+const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万|亿|‰|%|％|万人|万对|亿元|万元|个百分点)$/;
 
 export function createVerifier(deps = {}) {
   const store = deps.store;
@@ -253,13 +255,14 @@ export function createVerifier(deps = {}) {
     // 发布/预测方（「联合国发布了…」）不是核对对象：把它当身份锚点会让"它预测的中国数据"
     // 全被记成对象对不上（11/21 复核：图 2）。
     if (claim?.context?.entity && !isPublisherEntity(claim.context.entity, claim.text)) push("entity", claim.context.entity);
-    // legacy 断言的限定（年份/型号/单位/条件）也进比对：只保留硬锚点会让"另一个年份"完全看不见。
-    // 但历史缓存里混进过"768.2万""84.7万"这类纯统计数值——它们不是核对对象，当锚点会让
-    // 正确来源被判成"对象对不上"（审核 2026-12-08：anchorsOf 兜底必须过滤纯数值）。
-    const pureStat = (text) => !/[\p{Script=Han}A-Za-z]/.test(text.replace(/[万亿千百]/g, ""));
+    // legacy 断言的限定（年份/型号/单位/条件）也进比对：只保留硬锚点会让"另一个年份"完全看不见；
+    // 对历史缓存里可能混入 qualifiers 的纯统计数值做兜底过滤，避免污染 scope.unknown。
+    const statRaws = new Set(claimValues(claim?.text ?? "").map((entry) => entry.raw));
     for (const qualifier of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) {
       const text = typeof qualifier === "string" ? qualifier.trim() : "";
-      if (!text || pureStat(text)) continue;
+      if (!text) continue;
+      const compact = text.replace(/\s+/g, "");
+      if (BARE_STAT_VALUE_RE.test(text) || statRaws.has(compact)) continue;
       push(/^(?:19|20)\d{2}$/.test(text) ? "year" : "condition", text);
     }
     for (const anchor of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
@@ -908,21 +911,64 @@ export function createVerifier(deps = {}) {
       if (base.gate.status !== "eligible" && base.gate_override !== true) round.status = base.gate.status;
       else if (base.degraded) { round.status = "failed"; round.errors.push(activeStrategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
-        // legacy（无正文补查）最多并行 2 条：每条要等一次检索 + 一次立场判断，串行会让 3 条候选取两三倍时间；
-        // 正文补查与 agent 仍严格串行（补查是逐页读、agent 有计划与预算状态机，并发会打乱顺序与预算）。
-        const parallel = activeStrategy === "agent" || pageReader ? 1 : 2;
-        const outcomes = new Array(base.claims.length).fill(null);
-        let cursor = 0;
-        const takeNext = () => (cursor < base.claims.length ? cursor++ : -1);
-        const worker = async () => {
-          for (let index = takeNext(); index >= 0; index = takeNext()) {
-            const claim = base.claims[index];
-            if (!options.force && fresh(claim.verification, activeStrategy)) { round.reused++; outcomes[index] = claim.verification; continue; }
+        const useLegacyParallel = activeStrategy === "legacy" && !bodyEnabled;
+        if (useLegacyParallel) {
+          // legacy 无正文补查路径：未命中缓存的断言采用有界并发度 2 流水线执行，
+          // 让前一条的立场判断与下一条的检索/立场判断重叠，结果仍按原下标顺序确定性汇总。
+          const outcomes = new Array(base.claims.length);
+          const toRun = [];
+          for (const [index, claim] of base.claims.entries()) {
+            if (!options.force && fresh(claim.verification, activeStrategy)) {
+              outcomes[index] = { kind: "reused", verdict: claim.verification };
+            } else {
+              toRun.push({ index, claim });
+            }
+          }
+          const CONCURRENCY = 2;
+          let cursor = 0;
+          const worker = async () => {
+            while (cursor < toRun.length) {
+              const current = toRun[cursor];
+              cursor += 1;
+              try {
+                const verdict = await verifyClaim(
+                  contentId,
+                  current.claim,
+                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: limits },
+                  budget,
+                  current.index,
+                  controller.signal,
+                  null,
+                );
+                outcomes[current.index] = { kind: "checked", verdict };
+              } catch {
+                outcomes[current.index] = { kind: "error" };
+              }
+            }
+          };
+          const workerCount = Math.min(CONCURRENCY, toRun.length);
+          if (workerCount > 0) await Promise.all(Array.from({ length: workerCount }, () => worker()));
+          for (const outcome of outcomes) {
+            if (!outcome) continue;
+            if (outcome.kind === "reused") {
+              round.reused++;
+              round.results.push(outcome.verdict);
+            } else if (outcome.kind === "checked") {
+              round.checked++;
+              round.results.push(outcome.verdict);
+              if (TRANSIENT.has(outcome.verdict.assessment_reason ?? outcome.verdict.reason)) round.errors.push(outcome.verdict.assessment_reason ?? outcome.verdict.reason);
+            } else if (outcome.kind === "error") {
+              round.errors.push("claim_failed");
+            }
+          }
+        } else {
+          for (const [index, claim] of base.claims.entries()) {
+            if (!options.force && fresh(claim.verification, activeStrategy)) { round.reused++; round.results.push(claim.verification); continue; }
             // 总期限到了就不再发起新请求：未跑完的断言如实记为未完成，不当作核验成功
             if (budget && now() >= budget.deadline_at) {
               round.deadline_exceeded = true;
               if (!round.errors.includes("deadline")) round.errors.push("deadline");
-              return;
+              break;
             }
             // 同一条步骤对象可能被写两次（发起时 ok:null、完成时补结果）：按对象身份就地更新，不重复记
             const written = new Map();
@@ -939,7 +985,7 @@ export function createVerifier(deps = {}) {
             try {
               const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: limits }, budget, index, controller.signal, onStep);
               round.checked++;
-              outcomes[index] = verdict;
+              round.results.push(verdict);
               if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason)) round.errors.push(verdict.assessment_reason ?? verdict.reason);
               const trace = verdict.search_notes;
               if (trace?.strategy === "agent") {
@@ -949,10 +995,7 @@ export function createVerifier(deps = {}) {
               round.errors.push("claim_failed");
             }
           }
-        };
-        await Promise.all(Array.from({ length: Math.max(1, Math.min(parallel, base.claims.length)) }, worker));
-        // 结果按断言原顺序落库：并发完成先后不影响展示与回放
-        round.results.push(...outcomes.filter(Boolean));
+        }
         round.status = round.errors.length ? "failed" : base.claims.length ? "done" : "no_claims";
         releasePending(contentId, round.results);
         // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；

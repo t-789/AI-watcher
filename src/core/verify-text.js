@@ -12,6 +12,7 @@ const UNDETERMINED = {
   no_sources: "没有检索到相关来源，无法判断。",
   only_low_tier: "找到的来源尚不足以作为判断依据，可展开相关链接查看。",
   no_relevant: "检索摘要没有提供足够的对应信息，暂时无法判断。",
+  release_mismatch: "已有来源的统计数值存在小幅差异，可能属不同发布口径或修订批次，暂时无法判断。",
   conflict_unclear: "有来源给出了不同的说法，但不足以下结论。",
   single_source: "已找到 1 个独立来源支持这句说法，仍需交叉验证。",
   insufficient_support: "支持这句说法的独立来源数量不足，不足以确认。",
@@ -84,6 +85,7 @@ export const SOURCE_WHY = Object.freeze({
   value_mismatch: "来源里这个数值不在讲该对象的那句里",
   metric_mismatch: "来源的数字属于同一材料里的另一个指标",
   ratio_mismatch: "来源的两个数值算出来的比例与这句不同",
+  release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
   unknown_code: "来源与这句在对象或条件上对不上",
   scope_unknown: "材料缺少这项条件/数值",
   partial_coverage: "来源讲的是后来的结果，未覆盖这句里的当时状态",
@@ -94,8 +96,6 @@ export const SOURCE_WHY = Object.freeze({
   evidence_conflict: "摘要与正文说法不一致，未据此判断",
   transcription: "，疑似转写差异",
   material_missing: "这条来源没有保存摘要或引文",
-  // 同一统计项、不同发布口径造成的小幅数值差（如 768.2 万 vs 768.0 万）：不计票，但要说清"差在哪"
-  release_mismatch: "材料与这句数值仅存在小幅差异，可能属不同发布批次",
   web_body: "网页正文",
   material_used: "参与判断的材料",
 });
@@ -264,14 +264,15 @@ export function classifySource(source, options = {}) {
     missing: missing || null, notes: [...transcriptionNotes(source), ...sourceDerivedNotes(source)], material: sourceMaterial(source),
   };
   const why = (kind, text) => ({ ...base, kind, label: SOURCE_CLASS[kind], why: clipChars(text, WHY_MAX) });
-  // 发布口径造成的小幅数值差：既不是「支持」也不是「有出入」，归四类里的「对象或条件对不上」，
-  // 并明确说这是口径差异（不能落回「材料缺少这项条件/数值」）。有显式降级码时以降级码为准。
-  if (!code && source?.fact_exclusion === "release_mismatch") return why("mismatch", SOURCE_WHY.release_mismatch);
-  if (source?.stance === "support" && !code) return why("support", supportWhy(source));
-  if (source?.stance === "contradict" && !code) return why("contradict", contradictWhy(source));
+  const releaseMismatch = !code && source?.fact_exclusion === "release_mismatch";
+  const voteExcluded = source?.fact_vote === false;
+  if (source?.stance === "support" && !code && !(voteExcluded && releaseMismatch)) return why("support", supportWhy(source));
+  if (source?.stance === "contradict" && !code && !(voteExcluded && releaseMismatch)) return why("contradict", contradictWhy(source));
   // 分句绑定：材料与这句不是同一件事/同一比较基期/同一组，或没覆盖到这句——只说明这条材料为什么不计票
   if (CLAUSE_CODES[code]) return why(CLAUSE_CODES[code], SOURCE_WHY[code]);
   if (MISMATCH_CODES.includes(code)) return why("mismatch", mismatchWhy(code, source, options.entity));
+  // 跨阶段/修订批次的小幅统计差异：不是「缺少这项条件/数值」，单独归入「对象或条件对不上」
+  if (releaseMismatch) return why("mismatch", SOURCE_WHY.release_mismatch);
   // 没有降级码、但 scope 明确记了另一年份：同样是「条件对不上」，不塞进「材料不足」
   if (!code && mismatched.length) return why("mismatch", SOURCE_WHY.condition_mismatch + (quoteList(mismatched) ? "（这句写的是" + quoteList(mismatched) + "）" : ""));
   if (SCOPE_CODES.includes(code)) return why("scope_unknown", scopeWhy(code, source, missing, base.notes, options.claimText));
@@ -304,11 +305,10 @@ function headline(v) {
 export function renderAssessmentBasis(value) {
   if (value.assessment === "undetermined") {
     if (value.assessment_reason === "search_unavailable") return SEARCH_DETAIL[value.detail] ?? SEARCH_DETAIL.unreachable;
-    // no_relevant 里要区分"根本没有可对上的材料"与"材料数值只差一点（不同发布口径/修订批次）"：
-    // 后者不是没找到，不能再用通用缺证文案。
-    const sources = Array.isArray(value.assessment_sources) ? value.assessment_sources : [];
-    if (value.assessment_reason === "no_relevant" && sources.some((source) => source && source.fact_exclusion === "release_mismatch")) {
-      return "已有来源的统计数值存在小幅差异，可能属不同发布口径或修订批次，暂时无法判断。";
+    if (value.assessment_reason === "no_relevant"
+      && Array.isArray(value.assessment_sources)
+      && value.assessment_sources.some((s) => s?.fact_exclusion === "release_mismatch")) {
+      return UNDETERMINED.release_mismatch;
     }
     return UNDETERMINED[value.assessment_reason] ?? UNDETERMINED.no_relevant;
   }

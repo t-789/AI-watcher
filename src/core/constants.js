@@ -115,11 +115,11 @@ export const VERIFY = {
   // 2026-11-27a：预测引文护栏、同阶段修订反驳放行、邻句上下文与条件分离、口播数字与反驳单位绑定。
   // 2026-11-27c：补充长整数/千分位空格分组绑定、均值 vs 时点口径冲突与目标达成复合句证据缺口校验。
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
+  // 2026-12-08a：扩宽一级/二级来源目录（补齐部委/国际组织/学术期刊/主流媒体与同源子域，今日头条按 attribution:true 纳管），优化出处正则与截断前出处提取。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
   sourcePolicyVersion: "2026-12-08b", // 发布口径、分句级缺口、预测护栏、数字绑定、事件多角色锚定与中文出处/官方来源体系
   // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
-  ineligibleTypes: ["观点", "娱乐", "vlog"],
   eligibleTopics: ["news", "science", "tech", "study"],
   // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
   inputPolicyVersion: "2026-11-18a",
@@ -201,9 +201,7 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "standard",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study"]),
-      // 默认档放开「观点/vlog」：这两类常以具体说法为主，值不值得核验交给门控以外的证据决定；
-      // 「娱乐」仍需用户主动越过门控（D 系列：三挡梯度，2026-12-08）。
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes, "观点", "vlog"]),
+      eligibleTypes: Object.freeze(["资讯", "教程", "评测", "观点", "vlog"]),
       strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({
@@ -236,9 +234,7 @@ export const VERIFY_PROFILES = Object.freeze({
     mode: "guardian",
     gate: Object.freeze({
       eligibleTopics: Object.freeze(["news", "science", "tech", "study", "life"]),
-      // 强护航不限内容类型：观点/vlog/娱乐也放行，只有主题（game 等）与事实无关时不核验。
-      eligibleTypes: Object.freeze([...VERIFY.eligibleTypes, "观点", "vlog", "娱乐"]),
-      // guardian 是唯一放开「生活」内容且不要求类型标注的档位（2026-12-08 三挡梯度）。
+      eligibleTypes: null,
       strictTypeTopics: Object.freeze([]),
     }),
     schedule: Object.freeze({

@@ -52,8 +52,13 @@ export function createApp(deps = {}) {
   // 同一 session+page_context+url 视为同一次访问，曝光 id 因此稳定 → 重复上报自动去重。
   const visits = new Map();
   const state = { paused: readPaused(store) };
+  let extensionLastSeenAt = null;
   let goalAnalysis = null;
   let goalAttempt = 0;
+
+  function noteExtensionSeen() {
+    extensionLastSeenAt = new Date(clock.now()).toISOString();
+  }
 
   function visitSeqFor(sessionId, pageContext, rawUrl, explicit) {
     if (Number.isInteger(explicit) && explicit > 0) return explicit;
@@ -85,6 +90,7 @@ export function createApp(deps = {}) {
     const summary = safeStats(store);
     const ai = safeLabelerStatus(labeler);
     const now = clock.now();
+    const runtime = typeof deps.runtimeStatus === "function" ? deps.runtimeStatus() : null;
     sendJSON(res, 200, {
       ok: true,
       version,
@@ -115,6 +121,9 @@ export function createApp(deps = {}) {
       paused: state.paused,
       // 检索状态与当日额度：只看不改。provider=null 表示没配检索。
       search: typeof deps.search?.status === "function" ? deps.search.status() : null,
+      extension_last_seen_at: extensionLastSeenAt,
+      managed_by_app: runtime?.managed_by_app === true,
+      runtime_mode: runtime?.runtime_mode ?? "local_credentials",
     });
   }
 
@@ -622,6 +631,23 @@ export function createApp(deps = {}) {
     res.end(text);
   }
 
+  async function handleDisplaySettings(req, res) {
+    const normalizeSize = (value) => {
+      if (value === "xlarge") return "largest";
+      return value === "standard" || value === "large" || value === "largest" ? value : null;
+    };
+    if (req.method === "GET") {
+      const saved = typeof store.getConfig === "function" ? store.getConfig("display_text_size") : null;
+      sendJSON(res, 200, { ok: true, text_size: normalizeSize(saved) ?? "standard" });
+      return;
+    }
+    const body = await readJSON(req);
+    const nextSize = normalizeSize(body?.text_size);
+    if (!nextSize) throw new HttpError(400, "BAD_REQUEST", "text_size 必须是 standard、large 或 largest");
+    if (typeof store.setConfig === "function") store.setConfig("display_text_size", nextSize);
+    sendJSON(res, 200, { ok: true, text_size: nextSize });
+  }
+
   async function handleReset(req, res) {
     const body = await readJSON(req);
     if (body.confirm !== true) throw new HttpError(400, "CONFIRM_REQUIRED", "需要 {confirm:true} 才清空数据");
@@ -660,6 +686,8 @@ export function createApp(deps = {}) {
   add("GET", "/api/export", handleExport);
   add("POST", "/api/issues", handleIssue);
   add("GET", "/api/diagnostics", handleDiagnostics);
+  add("GET", "/api/display-settings", handleDisplaySettings);
+  add("POST", "/api/display-settings", handleDisplaySettings);
   add("POST", "/api/reset", handleReset);
 
   async function dispatch(req, res) {
@@ -741,13 +769,19 @@ export function createApp(deps = {}) {
     return out;
   }
 
-  return function handler(req, res) {
+  function handler(req, res) {
     res.setHeader("access-control-allow-origin", "*");
     res.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
-    res.setHeader("access-control-allow-headers", "content-type");
+    res.setHeader("access-control-allow-headers", "content-type, x-ai-watcher-client");
     res.setHeader("access-control-max-age", "600");
+    if (req.headers?.["x-ai-watcher-client"] === "extension"
+      || /^chrome-extension:\/\/[a-p]{32}$/.test(String(req.headers?.origin ?? ""))) {
+      noteExtensionSeen();
+    }
     dispatch(req, res).catch((error) => fail(res, error));
-  };
+  }
+  handler.noteExtensionSeen = noteExtensionSeen;
+  return handler;
 }
 
 export function canonicalizeUrl(rawUrl) {

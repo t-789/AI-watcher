@@ -982,10 +982,12 @@ export function createAI(options = {}) {
           return { ok: false, reason, ...seen(), latency_ms: now() - started };
         }
         // 读取与实际发送之间用户可能改了配置：回执必须以真正发出去的那一份为准。
+        // 附带 reasoningEffort="none" 并放宽 maxTokens：思考型模型（如 DeepSeek/Qwen 思考态）在 max_tokens=32 时
+        // 会把额度全消耗在 reasoning_content 里导致 content 为空、误报 unexpected_output；非思考模型仍只吐几个 token。
         const parsed = await callChat(PING_SYSTEM_PROMPT, JSON.stringify({ task: "ping" }),
-          { used, signal: controller.signal, maxTokens: 32, maxAttempts: 1 });
+          { used, signal: controller.signal, maxTokens: 1024, maxAttempts: 1, reasoningEffort: "none" });
         const answer = typeof parsed?.ok === "string" ? parsed.ok.trim().toUpperCase() : "";
-        return answer === "OK"
+        return parsed?.ok === true || answer === "OK"
           ? { ok: true, ...seen(), latency_ms: now() - started }
           : { ok: false, reason: "unexpected_output", ...seen(), latency_ms: now() - started };
       } catch (error) {
@@ -1809,7 +1811,8 @@ function settle(item, value, source, cached, model = null) {
 function parseJsonObject(text) {
   if (typeof text !== "string") return null;
   const fence = "```";
-  let trimmed = text.trim();
+  // 部分 OpenAI 兼容网关会把思考过程以 <think>...</think> 内联在 content 前部，先剥离以免其中的花括号干扰 JSON 截取。
+  let trimmed = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   if (trimmed.startsWith(fence)) {
     trimmed = trimmed.slice(fence.length);
     const end = trimmed.lastIndexOf(fence);
