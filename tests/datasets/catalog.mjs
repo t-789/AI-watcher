@@ -10,7 +10,7 @@ const sets = {
   OUT: ["cross-module", 2],
   DSK: ["cross-module", 1],
   RLY: ["cross-module", 1],
-  STB: ["cross-module", 3],
+  STB: ["cross-module", 5],
   TASK: ["user-tasks", 5],
   UI: ["user-tasks", 1],
 };

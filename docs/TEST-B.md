@@ -44,7 +44,9 @@
 │   └── STB 上线前稳定性集
 │       ├── STB-01（本地混合并发）
 │       ├── STB-02（缓存一致性）
-│       └── STB-03（中转额度竞争）
+│       ├── STB-03（中转额度竞争）
+│       ├── STB-04（启动、重启与发布链路）
+│       └── STB-05（预发布持续负载）
 └── 用户任务测试集
     ├── TASK 用户操作与理解集
     │   ├── TASK-01（目标保存与推荐）
@@ -140,6 +142,8 @@
 | **STB-01（本地混合并发）** · ENG-07 | 重复启动只跑一轮，结果按视频归属，`peek=1` 新增模型和检索均为零；双消费者分次取消，核验继续完成，专业视角满载释放后恢复。 | [组合用例](../tests/datasets/cross-module/STB/STB-01/cases.mjs)结合[核验并发与轮询](../tests/server/verify-flow.test.js)、[专业视角队列](../tests/perspectives/integration.test.js)及 DAT-02-07。 |
 | **STB-02（缓存一致性）** · BND-11 | 同键冷检索三路只外发一次，热命中和重开读盘不外发，到期重算。新目标或模型先完成，旧回应返回后新画像继续命中。检索失败和画像降级后均可恢复。 | [组合用例](../tests/datasets/cross-module/STB/STB-02/cases.mjs)结合[检索](../tests/server/search.test.js)、[叙述缓存](../tests/server/narrative-cache.test.js)及[模型配置](../tests/server/model-config.test.js)。 |
 | **STB-03（中转额度竞争）** · ENG-06 | 三个合成账号竞争个人与全站的最后额度。核对先预扣再转发、拒绝不上游、实际超时和 5xx 跨日退款及账本一致性。 | [组合用例](../tests/datasets/cross-module/STB/STB-03/cases.mjs)补充 [RLY-01 的中转回归](../tests/server/relay-acceptance.test.js)。 |
+| **STB-04（启动、重启与发布链路）** · ENG-05／ENG-06 | 正式中转进程使用模拟上游验证自检退出、重启存续和配置切换。预发布补 HTTPS、进程恢复、备份恢复和最终安装包的真实 B 站链路。 | [离线用例](../tests/datasets/cross-module/STB/STB-04/cases.mjs)及[预发布任务卡](../tests/datasets/cross-module/STB/STB-04/README.md)。关联 DAT-01、DAT-02、DSK-01。 |
+| **STB-05（预发布持续负载）** · ENG-06／ENG-07 | 对候选部署跑常态与峰值混合负载，同时核对受控上游故障、恢复与逐笔账本。 | [持续负载任务卡](../tests/datasets/cross-module/STB/STB-05/README.md)。发版负责人按候选规模确定负载及性能门槛。 |
 
 ### 用户任务
 
@@ -158,7 +162,7 @@ TASK 记录用户的操作、指认和复述，UI 由组内按清单检查。合
 
 | 测试线 | A 需求 → B 主家族 |
 | --- | --- |
-| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01，ENG-05 → DSK-01，ENG-06 → RLY-01／STB-03，ENG-07 → STB-01 |
+| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01，ENG-05 → DSK-01／STB-04，ENG-06 → RLY-01／STB-03／STB-04／STB-05，ENG-07 → STB-01／STB-05 |
 | 功能 | FUN-01 → REC-01，FUN-02 → REC-02，FUN-03 → REC-03，FUN-07 → REC-06 |
 | 功能 | FUN-04 → VFY-01，FUN-05 → BRW-01，FUN-06 → PER-01 |
 | 边界 | BND-01／BND-02／BND-09 → REC-04，BND-03 → REC-05 |

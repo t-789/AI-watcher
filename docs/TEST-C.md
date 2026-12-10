@@ -4,16 +4,18 @@
 
 ## C1 统一入口
 
-`npm run test:dataset` 是统一入口，登记 30 个场景家族。顶层负责选用例及分发，家族脚本负责执行与判定。
+`npm run test:dataset` 是统一入口，登记 32 个场景家族。顶层负责选用例及分发，家族脚本负责执行与判定。
 
 | 用途 | 命令示例 |
 | --- | --- |
 | 校验需求、家族和任务卡 | `npm run test:dataset -- --check-catalog` |
 | 跑离线场景并输出逐例记录 | `npm run test:dataset -- --ci --set BRW` |
 | 跑全部上线前离线稳定性场景 | `npm run test:dataset -- --ci --set STB` |
-| 单独运行稳定性场景家族 | `npm run test:dataset -- --ci --set STB-01`（同样支持 `STB-02`、`STB-03`） |
+| 单独运行稳定性场景家族 | `npm run test:dataset -- --ci --set STB-01`（同样支持 `STB-02` 至 `STB-04`） |
 | 按编号复测稳定性用例 | `npm run test:dataset -- --ci --case STB-02-03` |
 | 查看稳定性用例和划分 | `npm run test:dataset -- --set STB --list` |
+| 打开预发布部署与安装任务卡 | `npm run test:dataset -- --set STB-04 --manual` |
+| 打开持续负载任务卡 | `npm run test:dataset -- --set STB-05 --manual` |
 | 跑全部已接入的离线试测 | `npm run test:dataset` |
 | 跑推荐集的离线用例 | `npm run test:dataset -- --set REC` |
 | 跑推荐集的真实模型用例 | `npm run test:dataset -- --set REC --mode model` |
@@ -28,8 +30,7 @@
 
 REC、VFY、PER 有已接入的家族隔离样例。BRW 当前采用仓库内固定开发对照。CAP、DET、DAT、OUT、DSK、RLY、STB、TASK 和 UI 无语义划分。
 
-
-在 Node.js 22 和 24 下分别执行目录校验和 STB 离线用例。
+在 Node.js 22 和 24 下分别执行目录校验与 STB。STB-01～03 直接调用正式 HTTP 请求处理器。STB-04 的离线用例启动正式中转进程和模拟上游，双方用系统分配的回环端口。各组使用隔离测试数据，使用 `--ci` 时仅在终端输出结果。STB-04 的预发布任务及 STB-05 按人工任务卡执行。退出码及失败记录按 C2 和 D4 核对。
 
 事实核验回放复用[现有脚本](../tools/replay-authored-dataset.mjs)。项目通用检查用 `npm run check`。浏览器和人工走查按[测试环境](TESTING-QUICKSTART.md)及[人工验收](MANUAL-EVALUATION.md)运行和记录。
 
