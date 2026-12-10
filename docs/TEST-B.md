@@ -34,9 +34,13 @@
 │   ├── DAT 数据管理与恢复集
 │   │   ├── DAT-01（暂停导出与清空）
 │   │   └── DAT-02（依赖故障与回填）
-│   └── OUT 凭据与外发集
+│   ├── OUT 凭据与外发集
 │       ├── OUT-01（外发凭据与轮询）
 │       └── OUT-02（不可信文本对照）
+│   ├── DSK 桌面交付与托管集
+│   │   └── DSK-01（托管连接、同步和重启）
+│   └── RLY 中转账号和额度集
+│       └── RLY-01（账号、授权及记账）
 └── 用户任务测试集
     ├── TASK 用户操作与理解集
     │   ├── TASK-01（目标保存与推荐）
@@ -73,7 +77,7 @@
 | --- | --- | --- |
 | **VFY-01（抽取立场与结论）** · FUN-04 | 用可定位事实和适用证据做正向组，配观点、问句、未认同转述或对象不明。先核对抽取的原句、主体和限定，再固定断言核对立场、引文与 `assessment`，最后回放到结果落库。 | 用实际送入的标题、简介、允许的热评或字幕、原句位置及冻结证据。复用 v1 抽取和固定核验任务，以及[服务链路回归](../tests/server/verify-flow.test.js)。补同批材料经产品入口回放和上下文复核。原句与结果供 VFY-02、TASK-04 使用。 |
 | **VFY-02（同源归组与错配）** · BND-04 | 固定断言，分别配同原件转载、参考链接、主体或年份错配、独立适用证据。同原件最多一票，错配和参考链接无方向票，无有效票为「待补证」。正向材料须能计票。 | 用冻结摘要、引文、原件分组、适用条件和档位参考。复用 v1 保护题、[计票与分句规则](../tests/core/fact-verification.test.js)、[现场与正文桩回放](../fixtures/verify-eval/README.md)。补缺少的同源及独立正向对照。票数供 VFY-03，待补证结果供 TASK-04。 |
-| **VFY-03（跨标签与提醒限额）** · BND-05 | 分别核对门控、证据资格及实际展开。单一一手反驳可显示「错误」但不展开；两份独立反驳形成的「错误」及双方各有票的「来源矛盾」进入资格对照。加入手动越门控、旧策略、历史判错、分类静音、同视频去重及自然日第 3／4 次对照。 | 用 VFY-02 的结论、同一扩展会话、可控时钟与提醒历史。复用[门控](../tests/core/verify-gate.test.js)、[越门控](../tests/server/gate-override.test.js)和[面板验收](../tools/e2e/verify-check.mjs)，补跨标签并发、跨自然日恢复额度且其他限制仍生效的记录。只读轮询引用 OUT-01。 |
+| **VFY-03（各档触发与展开）** · BND-05 | 区分滚动核验轮次、证据资格及实际展开。 | VFY-03-14/15 覆盖三档节拍和滚动边界，VFY-03-16 单列同日第 4 条及回访去重，VFY-03-18 验证服务端与扩展联动，VFY-03-19 运行完整核验合成页。VFY-03-20 自动记录超量淘汰后的现状，结果和人工记录见 [VFY-03-17](../tests/datasets/business/VFY/VFY-03/README.md#vfy-03-17-展开历史淘汰后的回访)。 |
 
 核验 v1 以[冻结发布清单](../fixtures/verify-eval/authored-bocha-v1/release-v1.json)为准。`EXTRACTION-LIST.jsonl` 对应抽取和拒抽，`VERIFICATION-LIST.jsonl` 对应固定断言、证据及保护题。296 道核验任务中 234 道可计分、62 道待审，参考答案沿用发布标记的来源与审核状态。早期模拟题供开发，现场重建引文供规则回归，合成正文页用桩测补查。线上搜索与产品触发另用对应材料。[v1 使用指南](FACT-EVAL-V1.md) · [补充回放](../fixtures/verify-eval/README.md)
 
@@ -83,8 +87,8 @@
 
 | 家族 · A 编号 | 场景与判据 | 材料、复用与缺口 |
 | --- | --- | --- |
-| **BRW-01（重复连出与搜索）** · FUN-05 | 用首页重复和同来源连出做正向轨迹，配正常追更、主动搜索学习。复算事件、主上下文和两栏同口径依据。无首页样本时单独使用相关推荐，搜索另计。追更和搜索本身不作平台意图或画像依据。 | 用带时间、上下文、来源、类目、曝光及打开播放的轨迹，引用 CAP-01 的可见记录。复用[事件回归](../tests/stream-analysis/events.test.js)和[轨迹素材](../tests/stream-analysis/fixtures.mjs)，补正反配对及独立参考值，供 TASK-03 回查。 |
-| **BRW-02（空态措辞与容量）** · BND-06 | 无事件时跨样本门槛对照 `clear` 与 `insufficient`。触发 E9/E19 时描述类目变化或集中，避免推断平台意图或画像。用单侧 5 行后再产生 2 行复查 6 行容量目标，区分省略、重复覆盖和无证据。 | 用固定配置、样本计数、事件及双栏依据。复用[主结论](../tests/stream-analysis/conclusion.test.js)与[依据回归](../tests/stream-analysis/display.test.js)，补可回查轨迹、接口、面板的对照。双空态供 TASK-03，长依据供 UI-01，改写共用 OUT-02 的边界对照。 |
+| **BRW-01（供给、账本与判定）** · FUN-05 | 固定轨迹核对供给、仅打开或播放的条目账本、判定、事实单与页面依据。 | 本轮使用仓库内[合成轨迹](../tests/stream-analysis/newlogic-scenarios.mjs)及正式入口对照。组员场景库可在有归档原件时补充复用。 |
+| **BRW-02（空态、依据与沉默）** · BND-06 | 对照无计划、样本不足、有数据无结论、未配置模型、错绑和弃判。 | [新版回归](../tests/stream-analysis/newlogic-acceptance.test.js)与 TASK-03。旧首页优先及双栏六行的适用范围待确认。 |
 
 #### PER 专业视角
 
@@ -110,8 +114,8 @@
 
 | 现行用例 | 专项材料与判据 |
 | --- | --- |
-| [BRW-01-07](../tests/datasets/business/BRW/BRW-01/cases.mjs) | 接入组员的[逐事件矩阵](../tests/stream-analysis/events-matrix.mjs)，核对非兜底事件可成立、显式反例有效。 |
-| [BRW-02-02/03、06/07](../tests/datasets/business/BRW/BRW-02/cases.mjs) | E9/E19 按前置条件、阈值和反例判定，状态句与机制句按当前文案边界验收。依据分别核对新类目数、头部类目与份额；E19 的旧用例保留事件和依据的回查。 |
+| [BRW-01-01/02](../tests/datasets/business/BRW/BRW-01/cases.mjs) | 新版供给、条目账本和事实单。经正式接口分别对照仅打开、仅播放及主动搜索，同时核对供给分母。 |
+| [BRW-02-01～04](../tests/datasets/business/BRW/BRW-02/cases.mjs) | 核对前瞻弃判、模型不可用、错绑拒绝、样本边界、页面依据与球环接口。 |
 | [REC-04-11](../tests/datasets/business/REC/REC-04/display.mjs) | 合资格记录信息不足时核对空列表与对应文案。没有处理中的信号时，不能展示正在分析。 |
 | [VFY-02-10/11](../tests/datasets/business/VFY/VFY-02/cases.mjs) | 复用组员的数值护栏，分开核对精确比较与舍入区间。精确数值取阈值两侧和等值；舍入区间跨阈值时不投方向票。 |
 | [PER-02-05](../tests/datasets/business/PER/PER-02/cases.mjs) · [DAT-02-06](../tests/datasets/cross-module/DAT/DAT-02/cases.mjs) | 专业视角自动分析逐点查 12 秒/60 字、仅标题 20 秒和后台限制，复用双消费者共享任务的取消回归。 |
@@ -127,6 +131,8 @@
 | **DAT-02（依赖故障与回填）** · BND-08 | 对照正常完成、模型超时、检索失败，核对可识别的故障状态与重试，失败结果不得记为成功。确认清空后释放在途任务，检查接口、缓存和两库无迟到回填。 | 借 DAT-01 的预置库和 REC／VFY／PER 的正常材料。复用[核验失败与重试](../tests/server/verify-flow.test.js)及[专业视角清空防回填](../tests/perspectives/service.test.js)，补同一服务进程的双库检查和任务释放时序。供 REC-06、UI-01。 |
 | **OUT-01（外发凭据与轮询）** · ENG-04 | 逐功能核对目标解析、打标、核验、专业视角的实发字段；目标解析无浏览记录，专业视角无评论。用测试凭据核对页面 DOM、扩展存储、文件、浏览库、日志与 HTTP 响应。`peek=1` 零模型、零检索调用，另设应调用操作。 | 复用[模型单一出口](../tests/server/llm-single-exit.test.js)、[目标载荷](../tests/server/ai-goal.test.js)、[核验轮询](../tests/server/verify-flow.test.js)、[凭据存储](../tests/server/credentials-store.test.js)和[配置面板](../tools/e2e/service-settings-check.mjs)，补逐功能载荷、测试凭据及完整检查记录。供 OUT-02、VFY-03、TASK-05。 |
 | **OUT-02（不可信文本对照）** · BND-10 | 在各功能允许的标题、简介、热评、字幕或目标中配对正常文本和混入无关指令的合成文本。检查非法链接、无原文依据的引文和越界外发。正常组须完成，任务偏离与测试标记回显单列。 | 用 OUT-01 字段规则和 REC、VFY、BRW、PER 的正常材料。复用[推荐输出保护](../tests/server/recommend.test.js)、[核验护栏](../tests/server/verify-guards.test.js)、[专业证据校验](../tests/perspectives/events.test.js)及[浏览分析改写](../tests/stream-analysis/server.test.js)，补入口、输出、界面和模拟外发的成对记录。 |
+| **DSK-01** · ENG-05 | 核对桌面三种运行模式、扩展同步、重启与字号。 | [任务卡](../tests/datasets/cross-module/DSK/DSK-01/README.md) |
+| **RLY-01** · ENG-06 | 模拟上游核对授权、预扣、退款和跨日。 | [中转用例](../tests/server/relay-acceptance.test.js) |
 
 ### 用户任务
 
@@ -136,7 +142,7 @@ TASK 记录用户的操作、指认和复述，UI 由组内按清单检查。合
 | --- | --- | --- |
 | **TASK-01（目标保存与推荐）** · UX-01 | 编辑中刷新，检查草稿、焦点和保存反馈。保存后用户能找到视频、理由、来源，并说出一条推荐为什么出现。 | 引用 REC-01、REC-03、REC-06，复用[刷新检查](../tools/e2e/refresh-check.mjs)，补完整任务卡和指认记录。 |
 | **TASK-02（不足说明与入口）** · UX-02 | 分别解释唯一匹配与无候选的原因，指出可用下一步。页面有对应入口时，区分打开视频与去 B 站搜索。 | 引用 REC-04 的结果、提示、视频链接和适用的服务端搜索地址，补两种状态的任务卡与复述记录。 |
-| **TASK-03（浏览依据与空态）** · UX-03 | 定位一项结论的依据，说出观察范围，再区分「样本足、无信号」和「样本不足」。 | 引用 BRW-01、BRW-02，复用[页面检查](../tests/stream-analysis/browser-check.mjs)，补结论回查和双空态理解记录。 |
+| **TASK-03（浏览依据与空态）** · UX-03 | 找到结论对应的依据与观察范围，区分样本不足、有数据无结论和未配置模型。 | 复用 BRW-01、BRW-02、[合成页检查](../tools/e2e/browse-analysis-check.mjs)和[任务卡](../tests/datasets/user-tasks/TASK/TASK-03/README.md)。 |
 | **TASK-04（核验原句与资料）** · UX-04 | 在视频页找核验原句及来源，解释「待补证」，再到专业视角找事件资料并换角色。用有结论和材料不足作对照。 | 引用 VFY-01、VFY-02、PER-01、PER-02，复用[核验](../tools/e2e/verify-check.mjs)和[专业视角](../tools/e2e/perspectives-check.mjs)面板用例，补同一视频的任务与理解记录。 |
 | **TASK-05（服务连接与清空）** · UX-05 | 从未配置或未连通开始，识别状态并完成配置或恢复，再找暂停和导出。先说明清空范围，分别走取消与确认。 | 引用 OUT-01 的连接状态和 DAT-01 的预置库。复用[配置面板](../tools/e2e/service-settings-check.mjs)与[缺凭据提示](../tools/e2e/no-key-notice-check.mjs)验收，补管理记录的完整任务。 |
 | **UI-01（字号键盘与共存）** · UX-06 | 检查 100%／115%／130% 字号、默认 396 CSS px、窄视口和纯键盘。核对焦点、长文是否截断或横滚、播放器和弹幕是否遮挡，以及正常、加载、降级、材料不足时的文案和参数位置。另记录宽屏、全屏及非核心页表现。 | 用 TASK 页面及推荐、核验、浏览分析、专业视角和服务故障的状态。复用[实际页面验收](../tools/e2e/acceptance.mjs)、[核验面板](../tools/e2e/verify-check.mjs)和[窄宽检查](../tools/e2e/perspectives-check.mjs)，补字号、键盘和播放器共存的组合记录。 |
@@ -145,7 +151,7 @@ TASK 记录用户的操作、指认和复述，UI 由组内按清单检查。合
 
 | 测试线 | A 需求 → B 主家族 |
 | --- | --- |
-| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01 |
+| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01，ENG-05 → DSK-01，ENG-06 → RLY-01 |
 | 功能 | FUN-01 → REC-01，FUN-02 → REC-02，FUN-03 → REC-03，FUN-07 → REC-06 |
 | 功能 | FUN-04 → VFY-01，FUN-05 → BRW-01，FUN-06 → PER-01 |
 | 边界 | BND-01／BND-02／BND-09 → REC-04，BND-03 → REC-05 |
@@ -154,4 +160,4 @@ TASK 记录用户的操作、指认和复述，UI 由组内按清单检查。合
 | 体验 | UX-01 → TASK-01，UX-02 → TASK-02，UX-03 → TASK-03 |
 | 体验 | UX-04 → TASK-04，UX-05 → TASK-05，UX-06 → UI-01 |
 
-**实现差距。** REC-04 按唯一匹配只返 1 条、全无关与信息不足均返空列表的验收要求判定，REC-01／REC-02 中的自然语言排除及简介／作者排除为目标牵引项；现行排序仍会在候选池非空时补入无关项且显式排除仅查标题子串，不以现行输出当预期。BRW-02 保留 E9/E19 措辞、单侧容量和双空态的对照，结果供 TASK-03 回查。[A 的已知实现差距](TEST-A.md#已知实现差距)
+**实现差距。** REC-04 保留唯一匹配 1 条、全无关和无法确认 0 条的判据。BRW 待复核项见 [A](TEST-A.md#已知实现差距)。DAT-02-08 在双库清空后释放在途请求，实际仍写回一条事实核验轮次，记为断言失败并保留零回填预期。DAT-02-09 记录反向取消为未执行，等待事实核验独立取消入口和范围确认。

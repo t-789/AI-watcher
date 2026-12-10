@@ -141,8 +141,10 @@ export function createReportStore({ root = ROOT, actor, directory } = {}) {
   async function save(metadata, results, { keep = false } = {}) {
     const failures = results.filter(({ status }) => status === "FAIL");
     const blocked = results.filter(({ status }) => status === "BLOCKED");
+    const incomplete = results.filter(({ status }) => status === "ENTRY_ERROR" || status === "NOT_RUN");
     const passed = results.filter(({ status }) => status === "PASS").length;
-    if (failures.length === 0 && (blocked.length > 0 || passed === 0)) return null;
+    if (failures.length === 0 && !results.every(({ status }) => status === "PASS")) return null;
+    if (results.length === 0) return null;
 
     return withLock(lockPath, () => {
       const rows = readRows(summaryPath);
@@ -161,6 +163,10 @@ export function createReportStore({ root = ROOT, actor, directory } = {}) {
         detail: relative ? actor + ":" + relative : null,
         kept: Boolean(relative && keep),
       };
+      for (const [status, key] of [["ENTRY_ERROR", "entry_errors"], ["NOT_RUN", "not_run"]]) {
+        const count = incomplete.filter((entry) => entry.status === status).length;
+        if (count) row.counts[key] = count;
+      }
       const detailPath = relative ? join(reportDir, relative) : null;
       if (detailPath) {
         mkdirSync(dirname(detailPath), { recursive: true });
@@ -172,6 +178,7 @@ export function createReportStore({ root = ROOT, actor, directory } = {}) {
           failures: failures.map((entry) => caseDetail(entry, metadata.mode)),
           blocked: blocked.map(({ id, title, error }) => ({ case_id: id, criterion: title, reason: error?.message ?? null })),
         };
+        if (incomplete.length) detail.incomplete = incomplete.map((entry) => ({ ...caseDetail(entry, metadata.mode), status: entry.status }));
         writeFileSync(detailPath, JSON.stringify(detail, null, 2) + "\n", { flag: "wx" });
       }
       try {

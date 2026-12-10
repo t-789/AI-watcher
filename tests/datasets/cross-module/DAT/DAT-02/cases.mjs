@@ -9,9 +9,8 @@ export const cases = [
     "临时故障不当作已核验：第一次检索失败，再点核验会重试并得到真结论"),
   regression("DAT-02-03", "BND-08 清空后释放在途专业视角任务不会回填", "tests/perspectives/service.test.js",
     "取消最后消费者终止；reset 不被迟到结果重新填充"),
-  regression("DAT-02-04", "BND-08 浏览分析 AI 改写失败回退且不缓存失败", "tests/stream-analysis/server.test.js",
-    "AI：默认关闭；开启但无 key 仍然降级为模板段",
-    "P2-2 AI 改写：模型输出含禁用短语时整段丢弃，且不写缓存"),
+  regression("DAT-02-04", "BND-08 浏览分析表述失败可恢复，未配置与失败均不缓存成功", "tests/stream-analysis/newlogic-acceptance.test.js",
+    "新版表述失败可以恢复，未配置及失败回执不进入成功缓存"),
   regression("DAT-02-06", "BND-08 专业视角两个消费者合用一次分析，退出一方后另一方仍完成", "tests/perspectives/service.test.js",
     "同内容双消费者只分析一次，取消一方不取消另一方"),
 ];

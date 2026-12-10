@@ -31,7 +31,6 @@ export const cases = [
   }),
   regression("OUT-02-03", "BND-10 核验与专业视角不接受无原件引文或错主体", "tests/perspectives/events.test.js",
     "事件补充拒绝同主体其他事件、伪造引文和低档来源，不把概括写成事实"),
-  regression("OUT-02-04", "BND-10 浏览改写正常组只改措辞，异常组回退且不写缓存", "tests/stream-analysis/server.test.js",
-    "P2-2 AI 改写：模型输出含禁用短语时整段丢弃，且不写缓存",
-    "AI 改写：合格的输出会替换结论，但不改判定"),
+  regression("OUT-02-04", "BND-10 浏览表述拒绝误引数字与平台意图，合格输出保留事实绑定", "tests/stream-analysis/newlogic-acceptance.test.js",
+    "新版拒绝错绑依据和推断平台意图，合格表述保留事实绑定"),
 ];

@@ -74,3 +74,39 @@ jobs:
           E2E_PROTOCOL_TIMEOUT_MS: '300000'
           E2E_NO_SANDBOX: ${{ runner.os == 'Linux' && '1' || '0' }}
         run: npm run test:compat:chrome
+
+  dataset:
+    name: 离线场景 · Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 校验目录
+        run: npm run test:dataset -- --check-catalog
+      - name: 执行离线场景
+        shell: bash
+        run: |
+          mkdir -p ignore/temp
+          status=0
+          for selection in 'set BRW' 'case VFY-01-10' 'case VFY-02-01' 'case VFY-03-11' 'case VFY-03-14' 'case VFY-03-15' 'case VFY-03-16' 'case VFY-03-18' 'case PER-02-01' 'case DAT-02-04' 'case DAT-02-07' 'case OUT-01-07' 'case OUT-02-04' 'set DSK' 'set RLY' 'set DET'; do
+            read -r type id <<< "$selection"
+            npm run test:dataset -- --ci "--$type" "$id" 2>&1 | tee -a ignore/temp/dataset-ci.log || status=1
+          done
+          exit "$status"
+      - name: 留存离线场景报告
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset-node-${{ matrix.node }}
+          path: ignore/temp/dataset-ci.log
+          if-no-files-found: ignore
+          retention-days: 14
