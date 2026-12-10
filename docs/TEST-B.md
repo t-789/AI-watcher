@@ -39,8 +39,12 @@
 │       └── OUT-02（不可信文本对照）
 │   ├── DSK 桌面交付与托管集
 │   │   └── DSK-01（托管连接、同步和重启）
-│   └── RLY 中转账号和额度集
-│       └── RLY-01（账号、授权及记账）
+│   ├── RLY 中转账号和额度集
+│   │   └── RLY-01（账号、授权及记账）
+│   └── STB 上线前稳定性集
+│       ├── STB-01（本地混合并发）
+│       ├── STB-02（缓存一致性）
+│       └── STB-03（中转额度竞争）
 └── 用户任务测试集
     ├── TASK 用户操作与理解集
     │   ├── TASK-01（目标保存与推荐）
@@ -133,6 +137,9 @@
 | **OUT-02（不可信文本对照）** · BND-10 | 在各功能允许的标题、简介、热评、字幕或目标中配对正常文本和混入无关指令的合成文本。检查非法链接、无原文依据的引文和越界外发。正常组须完成，任务偏离与测试标记回显单列。 | 用 OUT-01 字段规则和 REC、VFY、BRW、PER 的正常材料。复用[推荐输出保护](../tests/server/recommend.test.js)、[核验护栏](../tests/server/verify-guards.test.js)、[专业证据校验](../tests/perspectives/events.test.js)及[浏览分析改写](../tests/stream-analysis/server.test.js)，补入口、输出、界面和模拟外发的成对记录。 |
 | **DSK-01** · ENG-05 | 核对桌面三种运行模式、扩展同步、重启与字号。 | [任务卡](../tests/datasets/cross-module/DSK/DSK-01/README.md) |
 | **RLY-01** · ENG-06 | 模拟上游核对授权、预扣、退款和跨日。 | [中转用例](../tests/server/relay-acceptance.test.js) |
+| **STB-01（本地混合并发）** · ENG-07 | 重复启动只跑一轮，结果按视频归属，`peek=1` 新增模型和检索均为零；双消费者分次取消，核验继续完成，专业视角满载释放后恢复。 | [组合用例](../tests/datasets/cross-module/STB/STB-01/cases.mjs)结合[核验并发与轮询](../tests/server/verify-flow.test.js)、[专业视角队列](../tests/perspectives/integration.test.js)及 DAT-02-07。 |
+| **STB-02（缓存一致性）** · BND-11 | 同键冷检索三路只外发一次，热命中和重开读盘不外发，到期重算。新目标或模型先完成，旧回应返回后新画像继续命中。检索失败和画像降级后均可恢复。 | [组合用例](../tests/datasets/cross-module/STB/STB-02/cases.mjs)结合[检索](../tests/server/search.test.js)、[叙述缓存](../tests/server/narrative-cache.test.js)及[模型配置](../tests/server/model-config.test.js)。 |
+| **STB-03（中转额度竞争）** · ENG-06 | 三个合成账号竞争个人与全站的最后额度。核对先预扣再转发、拒绝不上游、实际超时和 5xx 跨日退款及账本一致性。 | [组合用例](../tests/datasets/cross-module/STB/STB-03/cases.mjs)补充 [RLY-01 的中转回归](../tests/server/relay-acceptance.test.js)。 |
 
 ### 用户任务
 
@@ -151,12 +158,12 @@ TASK 记录用户的操作、指认和复述，UI 由组内按清单检查。合
 
 | 测试线 | A 需求 → B 主家族 |
 | --- | --- |
-| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01，ENG-05 → DSK-01，ENG-06 → RLY-01 |
+| 工程 | ENG-01 → CAP-01，ENG-02 → DET-01，ENG-03 → DAT-01，ENG-04 → OUT-01，ENG-05 → DSK-01，ENG-06 → RLY-01／STB-03，ENG-07 → STB-01 |
 | 功能 | FUN-01 → REC-01，FUN-02 → REC-02，FUN-03 → REC-03，FUN-07 → REC-06 |
 | 功能 | FUN-04 → VFY-01，FUN-05 → BRW-01，FUN-06 → PER-01 |
 | 边界 | BND-01／BND-02／BND-09 → REC-04，BND-03 → REC-05 |
 | 边界 | BND-04 → VFY-02，BND-05 → VFY-03，BND-06 → BRW-02，BND-07 → PER-02 |
-| 边界 | BND-08 → DAT-02，BND-10 → OUT-02 |
+| 边界 | BND-08 → DAT-02，BND-10 → OUT-02，BND-11 → STB-02 |
 | 体验 | UX-01 → TASK-01，UX-02 → TASK-02，UX-03 → TASK-03 |
 | 体验 | UX-04 → TASK-04，UX-05 → TASK-05，UX-06 → UI-01 |
 

@@ -4,12 +4,16 @@
 
 ## C1 统一入口
 
-`npm run test:dataset` 是统一入口，登记 27 个场景家族。顶层负责选用例及分发，家族脚本负责执行与判定。
+`npm run test:dataset` 是统一入口，登记 30 个场景家族。顶层负责选用例及分发，家族脚本负责执行与判定。
 
 | 用途 | 命令示例 |
 | --- | --- |
 | 校验需求、家族和任务卡 | `npm run test:dataset -- --check-catalog` |
 | 跑离线场景并输出逐例记录 | `npm run test:dataset -- --ci --set BRW` |
+| 跑全部上线前离线稳定性场景 | `npm run test:dataset -- --ci --set STB` |
+| 单独运行稳定性场景家族 | `npm run test:dataset -- --ci --set STB-01`（同样支持 `STB-02`、`STB-03`） |
+| 按编号复测稳定性用例 | `npm run test:dataset -- --ci --case STB-02-03` |
+| 查看稳定性用例和划分 | `npm run test:dataset -- --set STB --list` |
 | 跑全部已接入的离线试测 | `npm run test:dataset` |
 | 跑推荐集的离线用例 | `npm run test:dataset -- --set REC` |
 | 跑推荐集的真实模型用例 | `npm run test:dataset -- --set REC --mode model` |
@@ -22,8 +26,10 @@
 
 离线开发用例为默认值，裁判、真实模型回放和真人任务单列。`--list` 显示每条用例的模式和划分。`--manual` 展示任务卡路径，适用时启动 TASK-02 预览，真人判断按任务卡登记。当前 `--mode model` 接入 REC 语义裁判和 VFY 冻结回放，需要显式配置模型凭据；REC 还需 18 条人工盲评审定结果。离线检查不调用真实模型或博查。
 
-REC、VFY、PER 有已接入的家族隔离样例。BRW 当前采用仓库内固定开发对照。CAP、DET、DAT、OUT、DSK、RLY、TASK 和 UI 无语义划分。
+REC、VFY、PER 有已接入的家族隔离样例。BRW 当前采用仓库内固定开发对照。CAP、DET、DAT、OUT、DSK、RLY、STB、TASK 和 UI 无语义划分。
 
+
+在 Node.js 22 和 24 下分别执行目录校验和 STB 离线用例。
 
 事实核验回放复用[现有脚本](../tools/replay-authored-dataset.mjs)。项目通用检查用 `npm run check`。浏览器和人工走查按[测试环境](TESTING-QUICKSTART.md)及[人工验收](MANUAL-EVALUATION.md)运行和记录。
 

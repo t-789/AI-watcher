@@ -10,7 +10,7 @@ const help = `用法
   npm run test:dataset -- --set 测试集 [--case ID] --manual
 
 默认运行全部离线开发用例。测试集包括 ${[...datasets.keys()].join("、")}。
---set 也可指定场景家族，例如 RLY-01
+--set 也可指定场景家族，例如 STB-01
 --mode offline|model   离线检查或显式运行真实模型
 --split dev|holdout    选择语义划分，未划分的测试集沿用全部
 --list                 列出用例、模式与划分
