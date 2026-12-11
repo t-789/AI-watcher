@@ -99,6 +99,7 @@ export function htmlToParagraphs(html, options = {}) {
 const ANCHOR_WEIGHT = 3;
 const NUMBER_WEIGHT = 4;
 const METRIC_WEIGHT = 2;
+const KEYWORD_WEIGHT = 3;
 
 export function locateParagraphs(paragraphs, options = {}) {
   const list = Array.isArray(paragraphs) ? paragraphs : [];
@@ -106,12 +107,15 @@ export function locateParagraphs(paragraphs, options = {}) {
   const anchors = uniqueNeedles(options?.anchors);
   const numbers = uniqueNeedles(options?.numbers).map(normaliseNumberText).filter(Boolean);
   const metric = typeof options?.metric === "string" ? options.metric.trim() : "";
+  const keywords = uniqueNeedles(options?.keywords);
+  const excludeNorm = typeof options?.excludeText === "string" ? compactAlnumCjk(options.excludeText) : "";
 
   const scored = [];
   for (let position = 0; position < list.length; position += 1) {
     const raw = list[position];
     const text = typeof raw === "string" ? raw : String(raw?.text ?? "");
     if (!text) continue;
+    const covered = Boolean(excludeNorm) && isCoveredBySnippet(text, excludeNorm);
     const hay = text.toLowerCase();
     const hayNumber = normaliseNumberText(hay);
     const reasons = [];
@@ -132,7 +136,18 @@ export function locateParagraphs(paragraphs, options = {}) {
       score += METRIC_WEIGHT;
       reasons.push("metric:" + metric);
     }
+    for (const needle of keywords) {
+      if (hay.includes(needle.toLowerCase())) {
+        score += KEYWORD_WEIGHT;
+        reasons.push("keyword:" + needle);
+      }
+    }
     if (!score) continue;
+    if (covered) {
+      // 已被原摘要高度覆盖的段落做软降权而非硬丢弃：单页无新段时仍可回退使用，多页对比时优先选真正新增正文。
+      score = Math.max(1, Math.floor(score * 0.25));
+      reasons.push("covered_by_snippet");
+    }
     const index = Number.isInteger(raw?.index) ? raw.index : position;
     scored.push({ index, position, score, reasons });
   }
@@ -170,7 +185,7 @@ function normaliseNumberText(value) {
     .replace(/[,\s]/g, "");
 }
 
-// 纯数字必须整段命中：hay 里的"1"不能靠"2024"里的 1 蒙到分数，"52"也不能算进"521"
+// 纯数字必须整段命中：hay 里的"1"不能靠"2024"里的 1 蒙到分数，"52"也不能算进"521"，"12"也不能算进"12.2"或"0.12"
 function containsNumber(hay, needle) {
   if (!needle) return false;
   if (!/^[0-9]+$/.test(needle)) return hay.includes(needle);
@@ -180,9 +195,30 @@ function containsNumber(hay, needle) {
     if (at < 0) return false;
     const before = hay[at - 1] ?? "";
     const after = hay[at + needle.length] ?? "";
-    if (!/[0-9]/.test(before) && !/[0-9]/.test(after)) return true;
+    const prevDot = before === "." && /[0-9]/.test(hay[at - 2] ?? "");
+    const nextDot = after === "." && /[0-9]/.test(hay[at + needle.length + 1] ?? "");
+    if (!/[0-9]/.test(before) && !/[0-9]/.test(after) && !prevDot && !nextDot) return true;
     from = at + 1;
   }
+}
+
+function compactAlnumCjk(value) {
+  return String(value ?? "").toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g, "");
+}
+
+// 正文补查旨在找摘要之外的新增证据：若整段文字已高度被原摘要覆盖（直接包含或 bigram 重合度 ≥ 0.78），跳过该段以免浪费模型复判机会。
+function isCoveredBySnippet(paragraphText, excludeNorm) {
+  const p = compactAlnumCjk(paragraphText);
+  if (p.length < 10) return false;
+  if (excludeNorm.includes(p)) return true;
+  if (p.length >= 24 && excludeNorm.includes(p.slice(0, Math.min(p.length, 40))) && excludeNorm.includes(p.slice(-20))) return true;
+  if (excludeNorm.length < 10) return false;
+  const exBigrams = new Set();
+  for (let i = 0; i < excludeNorm.length - 1; i += 1) exBigrams.add(excludeNorm.slice(i, i + 2));
+  let hit = 0;
+  const total = p.length - 1;
+  for (let i = 0; i < total; i += 1) if (exBigrams.has(p.slice(i, i + 2))) hit += 1;
+  return total > 0 && (hit / total) >= 0.78;
 }
 
 function cleanText(value) {

@@ -390,6 +390,16 @@ export function selectFactSources(results, claim, catalog, options = {}) {
   const judged = [];
   const related = [];
   // 先保留可送判的代表，参考链接跳过已有代表的转载。
+  // 同一 tier 1 官方站点的不同独立文档（URL 不同且低相似度）不破坏选源 1 组 1 代表契约，
+  // 而是记录到 alternates，供摘要层无法判定时进入正文补查择优使用。
+  const alternates = [];
+  const normalizedDoc = (item) => normaliseText((item.title ?? "") + " " + (item.snippet ?? "")).replace(/[\p{P}\p{S}\s]/gu, "").toLowerCase();
+  const isDistinctTier1Doc = (kept, source) => {
+    if (kept.fact_source?.tier !== 1 || source.fact_source?.tier !== 1) return false;
+    if (!kept.fact_source?.group || kept.fact_source.group !== source.fact_source?.group) return false;
+    if (kept.url === source.url) return false;
+    return similarity(normalizedDoc(kept), normalizedDoc(source)) < 0.35;
+  };
   for (const { coverage, ...source } of [...ranked.filter((r) => r.fact_source.tier < 3), ...ranked.filter((r) => r.fact_source.tier === 3)]) {
     const low = source.fact_source.tier === 3;
     const list = low ? related : judged;
@@ -399,9 +409,12 @@ export function selectFactSources(results, claim, catalog, options = {}) {
     if (reason) {
       dropped[reason] += 1;
       omitted.push({ url: source.url, fact_source: source.fact_source, reason, representative_url: same?.url ?? null });
+      if (!low && reason === "same_site" && same && isDistinctTier1Doc(same, source)) {
+        alternates.push({ ...source, representative_url: same.url });
+      }
     } else list.push(source);
   }
-  return { judged: judged.map((source, i) => ({ ...source, source_id: "s" + (i + 1) })), related, dropped, omitted };
+  return { judged: judged.map((source, i) => ({ ...source, source_id: "s" + (i + 1) })), related, dropped, omitted, alternates };
 }
 
 // 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前

@@ -5,7 +5,7 @@ import { promptFor } from "../features/perspectives/prompts.js";
 import { createRequestQueue } from "../features/perspectives/queue.js";
 import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferred, validateRefine } from "../core/verify-plan.js";
 import {
-  bindQuote, blockingConditionMissing, claimValues, clauseGaps, eventOutcomeUnbacked, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
+  bindQuote, blockingConditionMissing, claimContextAnchorsSubject, claimValues, clauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "../core/claim-context.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
@@ -253,7 +253,8 @@ const REFINE_SYSTEM_PROMPT = [
 // v24：空格/千分位长整数校验、均值vs时点口径冲突、目标达成评估缺证降级，旧立场缓存不再复用。
 // v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
 // v26：事件类多角色锚定、官媒评论/锐评引述事实指引、编号定语与待核数值区分、处置结果覆盖守卫。
-const STANCE_PROMPT_VERSION = "v26"; // 同口径、发布版本、测试项目、实例指代、分句绑定、事件多角色与预测护栏
+// v27：裁断上下文无主语裸断言守卫、增减方向反转识别、正文补查主题相关性与定位优化。
+const STANCE_PROMPT_VERSION = "v27"; // 同口径、发布版本、测试项目、实例指代、分句绑定、事件多角色、裸断言守卫与预测护栏
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -273,6 +274,7 @@ const STANCE_SYSTEM_PROMPT = [
   "只根据给出的 title、snippet（以及可选 paragraph）判断，不要用你自己的知识去判断断言的对错。",
   "paragraph 是这条来源网页正文里被选出来的一段：title 与 snippet 都没有你要的事实时才用它；quote 仍必须逐字取自 title、snippet 或 paragraph 之一。",
   "context 是断言出现处的原文和对象限定。先结合 context 明确对象/年份/型号/条件；存在歧义判 irrelevant。标题只是视频主题，不能据此覆盖邻近字幕中明确的旧型号。支持和反驳都必须符合全部限定，不能把不同型号/年份的事实当成支持。",
+  "当断言只是裸时间、裸序数或裸同比/环比变动（如「二零二二年十一月」「比上个月上升了0.1个百分点」「同比是5.7%」「第六百七十八次」），且 context 中既无标题也无明确指出具体对象/指标的邻句时，存在主体歧义，必须判 irrelevant；不得借用来源中的主语反推断言所指的对象。",
   "support：来源明确印证了断言里的全部关键事实（对象、数字、时间）。数值相同、只是写法不同也算一致（如「一千万」与「1000 万」）。",
   "只印证了断言的一部分（例如断言是「从 165Hz 提高到 180Hz」，来源只确认了 165Hz）不算 support，判 irrelevant。",
   "contradict：来源针对**同一对象、同一指标**明确给出了与断言不相容的内容（数字、时间、范围或条件不同）。仅仅没提到、话题相关、语气不同，都不是 contradict。",
@@ -779,7 +781,13 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model: displayModel, cached: false, degraded: true };
-    const stances = validateStances(parsed.stances, payload.sources, { anchors: input?.anchors, claimText: claim.text ?? "", claimKind: payload.kind });
+    const stances = validateStances(parsed.stances, payload.sources, {
+      anchors: input?.anchors,
+      claimText: claim.text ?? "",
+      claimKind: payload.kind,
+      claimContext: claim.context ?? null,
+      claimQuery: typeof claim.query === "string" ? claim.query : "",
+    });
     const value = { stances };
     remember(baseKey, config, used, value);
     return { stances, model: used.model ?? displayModel, cached: false, degraded: false };
@@ -1483,16 +1491,32 @@ const SOFT_DOWNGRADES = new Set(["condition_mismatch", "value_mismatch", "metric
 // 模型自报的"还缺哪类证据"：只认四个枚举值，且只在该来源与本题确实相关时才采信。
 // 它只用于决定"值不值得补查正文"，绝不参与档位计算。
 const MISSING = new Set(["number", "date", "condition", "metric"]);
-function sourceOnTopic(hay, anchors, claimText) {
+function sourceOnTopic(hay, anchors, claimText, claimContext = null, claimQuery = "") {
   const text = hay.filter(Boolean).join(" ");
+  if (!text) return false;
+  const sourceTitle = hay[0] ?? "";
   const targets = normaliseAnchors(anchors).map((anchor) => splitRegion(anchor.quote).rest).filter(Boolean);
   targets.push(...metricKeysOf("", claimText));
-  return targets.some((target) => hasMention(text, target));
+  if (targets.some((target) => hasMention(text, target))) return true;
+  // 裁断上下文的裸无主语断言不借用外部查询词判定相关，避免误触正文补查或误打相关标记。
+  if (isBareUnanchoredClaim(claimText) && !claimContext?.title && !claimContext?.entity) return false;
+  const terms = extractTopicTerms({ claimText, claimContext, claimQuery });
+  if (!terms.length) return false;
+  let cjkHits = 0;
+  for (const term of terms) {
+    if (!hasMention(text, term)) continue;
+    if (/[A-Za-z0-9]/.test(term) || term.length >= 3) return true;
+    // 2 字主题词直接命中来源标题（如标题「“数”说长五」命中「长五」）视为强主题相关。
+    if (sourceTitle && hasMention(sourceTitle, term)) return true;
+    cjkHits += 1;
+    if (cjkHits >= 2) return true;
+  }
+  return false;
 }
-function takeMissing(entry, hay, anchors, claimText) {
+function takeMissing(entry, hay, anchors, claimText, claimContext = null, claimQuery = "") {
   const value = typeof entry?.missing === "string" ? entry.missing.trim() : "";
   if (!MISSING.has(value)) return null;
-  return sourceOnTopic(hay, anchors, claimText) ? value : null;
+  return sourceOnTopic(hay, anchors, claimText, claimContext, claimQuery) ? value : null;
 }
 
 // 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：
@@ -1507,6 +1531,8 @@ export function validateStances(rawStances, sources, options = {}) {
   // 前者是地域条件，后者是指标——分项绑定在 bindQuote/scopeReport 里做。
   const identity = identityAnchors(anchors).map((anchor) => splitRegion(anchor.quote).rest).filter(Boolean);
   const claimText = options.claimText ?? "";
+  const claimContext = options.claimContext ?? null;
+  const claimQuery = typeof options.claimQuery === "string" ? options.claimQuery : "";
   const byId = new Map();
   for (const entry of Array.isArray(rawStances) ? rawStances.slice(0, MAX_STANCE_SOURCES * 2) : []) {
     if (!entry || typeof entry !== "object") continue;
@@ -1522,12 +1548,12 @@ export function validateStances(rawStances, sources, options = {}) {
     const hay = [normaliseSpace(source.title), normaliseSpace(source.snippet), bodyText];
     // 模型只说"无关"时，仍记录它指出的缺口与本题相关性：界面上「缺少对应证据」与
     // 「当前材料不足」是两件事，不能靠猜。
-    const missingTaken = takeMissing(entry, hay, anchors, claimText);
+    const missingTaken = takeMissing(entry, hay, anchors, claimText, claimContext, claimQuery);
     const idle = { ...none, ...(missingTaken ? { missing: missingTaken } : {}) };
     if (!entry) return idle;
     const stance = typeof entry.stance === "string" ? entry.stance.trim() : "";
     if (!STANCES.has(stance) || stance === "irrelevant") {
-      const topic = sourceOnTopic(hay, anchors, claimText);
+      const topic = sourceOnTopic(hay, anchors, claimText, claimContext, claimQuery);
       const scope = scopeReport(hay.filter(Boolean).join(" "), anchors);
       const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
         ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
@@ -1557,6 +1583,11 @@ export function validateStances(rawStances, sources, options = {}) {
     // 条件明确冲突（来源写了另一个年份）不计票：这不是"缺条件"，是"讲的是另一个时点"
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+    // 裁断上下文或无主语裸断言（裸年月/裸序数/裸相对增减）：不得仅凭来源主语反推断言对象而升级。
+    if (!identity.length && claimContext && isBareUnanchoredClaim(claimText)
+      && !claimContextAnchorsSubject(claimText, claimContext, subjectValid ? subject : "")) {
+      return { ...none, subject: null, downgraded: "subject_unanchored", ...scopeField };
+    }
     // 分句绑定（事件日期 / 比较基期 / 分组披露）必须独立于主体字段：模型省略 subject、
     // 题目也没有身份锚点时，Object 归属这一层本来就不执行，但缺口校验不能一起跳过，
     // 否则「不给主体」就能绕开三类检查（审核 P1）。

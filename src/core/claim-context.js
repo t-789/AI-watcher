@@ -906,7 +906,9 @@ export function bindStatistic({ text, claimText, evidence = "", materials = [], 
     if (subject && hasMention(available, subject)) {
       if (stance === "contradict") {
         if (diff === "number") {
-          const rival = values.map((value) => numericRival({ quote: normaliseText(text), value, claimText, anchors, keys: [] })).find(Boolean);
+          const hayText = normaliseText(text);
+          const rival = values.map((value) => numericRival({ quote: hayText, value, claimText, anchors, keys: [] })).find(Boolean)
+            || values.some((value) => polarityConflict({ quote: hayText, value, claimText }));
           return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
         }
         const present = !threshold && values.every((value) => valueOccurrences(available, value).length > 0);
@@ -931,7 +933,8 @@ export function bindStatistic({ text, claimText, evidence = "", materials = [], 
   // 否则"来源写着 954 万、模型却判反驳"这种误判会直接进聚合（11/21 复核 P1）。
   if (stance === "contradict") {
     if (diff === "number") {
-      const rival = values.map((value) => numericRival({ quote: hay, value, claimText, anchors, keys })).find(Boolean);
+      const rival = values.map((value) => numericRival({ quote: hay, value, claimText, anchors, keys })).find(Boolean)
+        || values.some((value) => polarityConflict({ quote: hay, value, claimText }));
       return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
     }
     const present = !threshold && values.every((value) => valueOccurrences(pool, value).length > 0);
@@ -1727,4 +1730,231 @@ export function targetAttainmentUnbacked(claimText, quoteText) {
   if (!claim || !quote) return false;
   if (!TARGET_ATTAINMENT_CLAIM_RE.test(claim)) return false;
   return !TARGET_ATTAINMENT_EVIDENCE_RE.test(quote);
+}
+
+// 4) 增减方向极性冲突校验：金额/绝对值相同但增长/下降方向相反（如“同比下降4.9%” vs “同比增长4.9%”），构成有效数值反驳。
+const POS_POLARITY_RE = /(?:增长|上涨|上升|增加|提高|扩张|上扬|扩大|多增)(?:了|约)?$/;
+const NEG_POLARITY_RE = /(?:下降|下跌|减少|降低|回落|萎缩|收窄|负增长|少增)(?:了|约)?$/;
+
+function polarityBefore(text, index) {
+  const { start } = clauseBounds(text, index);
+  const before = text.slice(Math.max(start, index - 14), index).replace(/[\s:：为是约大约近超过不足达]+$/g, "");
+  if (!before) return null;
+  if (NEG_POLARITY_RE.test(before)) return "neg";
+  if (POS_POLARITY_RE.test(before)) return "pos";
+  return null;
+}
+
+export function polarityConflict({ quote, value, claimText = "" } = {}) {
+  const claim = normaliseText(claimText);
+  const hay = normaliseText(quote);
+  if (!claim || !hay || !value) return false;
+  const claimOccs = valueOccurrences(claim, value);
+  if (!claimOccs.length) return false;
+  const quoteOccs = valueOccurrences(hay, value);
+  if (!quoteOccs.length) return false;
+  for (const cOcc of claimOccs) {
+    const cPol = polarityBefore(claim, cOcc.index);
+    if (!cPol) continue;
+    for (const qOcc of quoteOccs) {
+      const qPol = polarityBefore(hay, qOcc.index);
+      if (qPol && qPol !== cPol) return true;
+    }
+  }
+  return false;
+}
+
+// 5) 裁断上下文/无主语裸短句守卫：裸年月、裸序数或裸同比/环比变动句若未能在上下文中锚定到来源主语，禁止仅凭来源主语反推升级。
+const BARE_TIME_ONLY_RE = /^(?:在|于)?(?:(?:19|20)\d{2}|[零〇一二三四五六七八九]{4})年(?:(?:1[0-2]|0?[1-9]|[一二三四五六七八九十]{1,2})月)?(?:(?:[0-3]?\d|[一二三四五六七八九十]{1,3})[日号])?(?:左右|前后|底|初|中旬|上旬|下旬)?$/;
+const BARE_ORDINAL_ONLY_RE = /^第(?:\d+|[零〇一二两三四五六七八九十百千万]+)(?:次|届|回|轮|发|批|个|位|名|项|套|代|期)$/;
+const BARE_CHANGE_PREFIX_RE = /^(?:同比|环比|比上(?:个?月|年|一年|上年|季度|同期)|较上(?:个?月|年|上年|同期)|增速|增幅|涨幅|降幅|跌幅|增长|下降|上升|回落|提高|降低|增加|减少)/;
+const BARE_CHANGE_STRIP_RE = /(?:同比|环比|比上(?:个?月|年|一年|上年|季度|同期)|较上(?:个?月|年|上年|同期)|增速|增幅|涨幅|降幅|跌幅|增长|上涨|上升|增加|提高|下降|下跌|减少|降低|回落|持平|了|是|为|达|达到|约|大约|约为|近|超|超过|不足|不到|百分之|千分之|个百分点|百分点|%|％|‰|\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百千万亿点]+|万|亿|元|家|台|次|吨|天|年|月|日)/g;
+
+export function isBareUnanchoredClaim(claimText) {
+  const text = normaliseText(claimText).replace(/[\s，,。！？!?;；:：“”"'（）()]+/g, "");
+  if (!text) return false;
+  if (BARE_TIME_ONLY_RE.test(text)) return true;
+  if (BARE_ORDINAL_ONLY_RE.test(text)) return true;
+  if (BARE_CHANGE_PREFIX_RE.test(text)) {
+    const rest = text.replace(BARE_CHANGE_STRIP_RE, "");
+    if (rest.length < 2) return true;
+  }
+  return false;
+}
+
+const GENERIC_SUBJECT_NOISE_RE = /^(?:全国|中国|我国|国家|本月|上月|当月|今年|去年|上年|全年|全月|此次|本次|这次|该次|目前|当前|整体|总体|全部|全部的|各类|这个|那个|这些|那些)$/;
+const GENERIC_ENTITY_HEAD_RE = /(?:指数|指标|数据|价格|词头|任务|飞行|发射|卫星|新闻|报道|公告|情况|水平|比例|比率|增速|增幅|涨幅|降幅|变动|变化|标准|规定|产品|机型|设备|型号|版本|系统|系列|活动|项目)$/;
+
+function stripSubjectDecorators(subject) {
+  let s = normaliseText(subject)
+    .replace(/^(?:(?:19|20)\d{2}年?(?:\d{1,2}月份?)?|(?:1[0-2]|0?[1-9])月份?|第\d+届|全国|中国|我国|此次|本次|这次|该)/g, "")
+    .replace(/[（(][^）)]*[）)]/g, "")
+    .replace(/[\s，,。；;：:]+/g, "")
+    .trim();
+  return s;
+}
+
+export function claimContextAnchorsSubject(claimText, claimContext, subject) {
+  if (!claimContext || typeof claimContext !== "object") return true;
+  if (typeof claimContext.entity === "string" && claimContext.entity.trim()) return true;
+  const sub = normaliseText(subject);
+  if (!sub) return false;
+  const title = normaliseText(claimContext.title ?? "");
+  const neighbours = [
+    ...(Array.isArray(claimContext.neighbours) ? claimContext.neighbours : []),
+    ...(Array.isArray(claimContext.qualifiers) ? claimContext.qualifiers : []),
+  ].map((line) => normaliseText(line)).filter(Boolean);
+  const pool = [normaliseText(claimText), title, ...neighbours].filter(Boolean).join(" ");
+  if (!pool) return false;
+  const core = stripSubjectDecorators(sub);
+  if (core.length >= 2 && hasMention(pool, core)) return true;
+  if (sub.length >= 2 && hasMention(pool, sub)) return true;
+  // 提取 subject 中的专有区分词（拉丁型号/缩写或去掉泛词尾后的实词），当标题缺失（裁断上下文）时要求完整主体词命中。
+  const latin = (sub.match(/[A-Za-z][A-Za-z0-9._-]{1,}/g) ?? []).filter((w) => !/^(?:pmi|gdp|cpi|ppi|si)$/i.test(w) || hasMention(pool, w));
+  if (latin.length && latin.some((w) => hasMention(pool, w))) return true;
+  const head = core.replace(GENERIC_ENTITY_HEAD_RE, "").trim();
+  if (title && head.length >= 2 && !GENERIC_SUBJECT_NOISE_RE.test(head) && hasMention(title, head)) return true;
+  if (head.length >= 3 && !GENERIC_SUBJECT_NOISE_RE.test(head) && hasMention(pool, head)) return true;
+  return false;
+}
+
+// 6) 正文段落定位与主题词抽取：支持口播中文数字转换与实词提取，解决假断言数字不匹配和无锚点时定位失败。
+const CHENG_RE = /([一二两三四五六七八九])成(?:半|多|左右)?/g;
+const FRACTION_RE = /([一二两三四五六七八九十]+)分之([一二两三四五六七八九十]+)/g;
+const CJK_BIG_NUM_RE = /([零〇一二两三四五六七八九十百千万点]{2,})(?=\s*(?:万|亿|元|家|台|次|吨|天|年|月|日|米|千米|公里|克|千克|公斤|层|项|人|个|倍|%|％|$|[^零〇一二两三四五六七八九十百千万点]))/g;
+
+function parseCjkWithWan(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  if (s.includes("万")) {
+    const parts = s.split("万");
+    if (parts.length !== 2) return null;
+    const high = parts[0] ? parseCjkNumber(parts[0]) : null;
+    if (high === null) return null;
+    const low = parts[1] ? parseCjkInt(parts[1]) : 0;
+    if (low === null) return null;
+    const total = Number(high) * 10000 + low;
+    return Number.isFinite(total) ? String(total) : null;
+  }
+  return parseCjkNumber(s);
+}
+
+export function extractLocatorNumbers(claimText) {
+  const text = normaliseText(claimText);
+  if (!text) return [];
+  const out = [];
+  const seen = new Set();
+  const push = (val) => {
+    const s = String(val ?? "").replace(/,/g, "").trim();
+    if (!s || seen.has(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  for (const v of claimValues(text)) push(v.number);
+  for (const m of text.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []) push(m);
+  for (const m of text.matchAll(SPOKEN_PCT_RE)) {
+    const n = parseCjkNumber(m[1]);
+    if (n !== null) push(n);
+  }
+  for (const m of text.matchAll(CHENG_RE)) {
+    const d = CJK_DIGITS[m[1]];
+    if (Number.isFinite(d)) push(String(d * 10));
+  }
+  for (const m of text.matchAll(FRACTION_RE)) {
+    const den = parseCjkInt(m[1]);
+    const num = parseCjkInt(m[2]);
+    if (den && num !== null) {
+      const pct = (num / den) * 100;
+      if (Number.isInteger(pct)) push(String(pct));
+    }
+  }
+  for (const m of text.matchAll(CJK_BIG_NUM_RE)) {
+    const n = parseCjkWithWan(m[1]);
+    if (n !== null && Number(n) >= 10) push(n);
+  }
+  return out.slice(0, 8);
+}
+
+const LOCATOR_STOP_RE = /^(?:这个|那个|这些|那些|什么|怎么|到底|其实|已经|还是|就是|都是|不是|没有|可以|需要|因为|所以|但是|而且|如果|其中|这里|这边|那边|里面|下面|上面|中间|间隔|左右|大约|超过|不足|不到|以上|以下|阶段|时候|瞬间|比例|部分|目前|现在|当年|今年|去年|全国|我国|中国|一个|两个|三个|几个|各类|每个|所有|全部|多少|怎么分|到底怎么|怎么讲|到底在忙|在忙什么|两个细节|细节参数|别只看)$/;
+const LOCATOR_SPLIT_RE = /[\s，,。！？!?;；:：“”"'（）()【】《》—\-/]+|(?:的是|里的|中的|下面|上面|这边|里面|之间|左右|大约|约为|超过|不足|不到|以上|以下|中间隔了|间隔了|生产出来的|那一瞬间的|的量占|各类|每个|各个|占|里|中|的|是|为|了|在|从|到|与|和|及|或|配|用|有|把|被|向|对|比|较|约|近|超|多|少|各|每)/g;
+
+export function extractLocatorKeywords(claimText) {
+  const text = normaliseText(claimText);
+  if (!text) return [];
+  const out = [];
+  const seen = new Set();
+  const push = (w) => {
+    const s = String(w ?? "").trim();
+    if (!s || seen.has(s) || LOCATOR_STOP_RE.test(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  // 1) 英文/数字技术词与单位缩写（如 ppi, PMI, SQL, GB, YF-75D）
+  for (const m of text.match(/[A-Za-z][A-Za-z0-9._-]{1,}/g) ?? []) push(m);
+  // 2) 已知统计指标词
+  for (const m of metricKeysOf("", text)) push(m);
+  // 3) 按虚词与标点切分出的中文实词短语（剥离纯数字/数量短语）
+  const stripped = text
+    .replace(/百分之[零〇一二两三四五六七八九十百点]+/g, " ")
+    .replace(/[一二两三四五六七八九]成(?:半|多|左右)?/g, " ")
+    .replace(/[一二两三四五六七八九十]+分之[一二两三四五六七八九十]+/g, " ")
+    .replace(/\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万亿元|亿元|万元|万|亿|吨|台|家|天|次|层|年|月|日|%|％|‰|ppi|PPI|GB|TB|GHz|Hz|mAh|Wh|km|kg|m)?/g, " ")
+    .replace(/[零〇一二两三四五六七八九十百千万点]{2,}(?:万亿元|亿元|万元|万|亿|吨|台|家|天|次|层|年|月|日|个百分点)?/g, " ")
+    .replace(/第[零〇一二两三四五六七八九十百千万\d]+(?:次|届|层|级)?/g, " ");
+  for (const chunk of stripped.split(LOCATOR_SPLIT_RE)) {
+    const clean = chunk.replace(/^[一二两三四五六七八九十]+(?:个|台|家|条|项|款|颗|片|层|类|种)/, "").trim();
+    if (clean.length < 2) continue;
+    if (/^[零〇一二两三四五六七八九十百千万点\d]+$/.test(clean)) continue;
+    if (clean.length <= 6) {
+      push(clean);
+      // 4~6 字复合短语补拆前/后 2~3 字实词（如“遥二失利”→“遥二”，“火箭总体重”→“总体重”，“所有者权益”→“所有者权益”）
+      if (clean.length >= 4 && !/^(?:所有者权益|采购经理指数|营业收入|资产负债率|资产总计|新订单指数)$/.test(clean)) {
+        const subTail = clean.match(/(?:发动机|助推器|推进剂|单机|样本|权数|权重|推力|体重|失利|发射|成功|指数|企业|制造业)$/);
+        if (subTail && subTail[0] !== clean) {
+          const pre = clean.slice(0, clean.length - subTail[0].length);
+          if (pre.length >= 2) push(pre);
+          push(subTail[0]);
+        }
+      }
+    } else {
+      push(clean);
+      const tailMatch = clean.match(/(?:发动机|助推器|推进剂|采购经理指数|利润率|负债率|所有者权益|资产总计|真空推力|地面推力|起飞推力|像素密度|营业收入|单机|样本|权数|权重|指数)$/);
+      if (tailMatch && tailMatch[0] !== clean) {
+        const prefix = clean.slice(0, clean.length - tailMatch[0].length);
+        if (prefix.length >= 2) push(prefix);
+        push(tailMatch[0]);
+      } else {
+        push(clean.slice(0, 4));
+        push(clean.slice(-4));
+      }
+    }
+  }
+  return out.slice(0, 12);
+}
+
+export function extractTopicTerms({ claimText = "", claimContext = null, claimQuery = "" } = {}) {
+  const out = [];
+  const seen = new Set();
+  const push = (w) => {
+    const s = String(w ?? "").trim();
+    if (!s || s.length < 2 || seen.has(s) || LOCATOR_STOP_RE.test(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  const title = typeof claimContext?.title === "string" ? claimContext.title : "";
+  const neighbours = Array.isArray(claimContext?.neighbours) ? claimContext.neighbours.slice(0, 2) : [];
+  for (const src of [title, claimQuery, claimText, ...neighbours]) {
+    for (const w of extractLocatorKeywords(src)) {
+      push(w);
+      // 标题/查询里的长实词块（如“长五遥三复飞那三年”）补拆前缀 2 字实体简称（“长五”）与核心词
+      if (w.length >= 5 && /^[\u3400-\u9fff]+$/.test(w)) {
+        push(w.slice(0, 2));
+        push(w.slice(0, 4));
+      }
+      // 常见中文序号实体简称（如“长征五号”→“长五”）：仅匹配“X征Y号”类固定缩略不引入泛词
+      const abbr = w.match(/^([\u3400-\u9fff])征([一二三四五六七八九十\d]+)号$/);
+      if (abbr) push(abbr[1] + abbr[2]);
+    }
+  }
+  return out.slice(0, 20);
 }
