@@ -255,5 +255,6 @@
   {"host":"zqrb.cn","publisher":"证券日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["证券日报","证券日报网"],"suffix":true},
   {"host":"zsnews.cn","publisher":"中山日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中山日报"]},
   {"host":"zsrbapp.zsnews.cn","publisher":"中山日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中山日报"]},
-  {"host":"zt.cnnb.com.cn","publisher":"中国宁波网","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中国宁波网"]}
+  {"host":"zt.cnnb.com.cn","publisher":"中国宁波网","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中国宁波网"]},
+  {"host":"zybang.com","publisher":"作业帮","scope":"人工维护的学科题库与解析","reason":"有专人维护的学科知识与题库解析，引用精确参数时仍需核对口径与精度","aliases":["作业帮"],"suffix":true}
 ]
