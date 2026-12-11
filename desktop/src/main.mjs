@@ -19,9 +19,11 @@ nativeTheme.themeSource = "light";
 
 const defaults = readRuntimeDefaults();
 const paths = resolvePaths();
+let serverHost = null;
 const configStore = createConfigStore({
   file: paths.configFile,
   defaultRelayUrl: defaults.relayUrl,
+  log: (msg) => serverHost?.pushLog?.(msg),
 });
 
 let mainWindow = null;
@@ -34,7 +36,7 @@ let latestServerStatus = null;
 let lastSyncedDisplaySize = "standard";
 let lastCrashNotifiedAt = 0;
 
-const serverHost = createServerHost({
+serverHost = createServerHost({
   serverEntry: paths.serverEntry,
   dataDir: paths.dataDir,
   logFile: paths.logFile,
@@ -55,7 +57,8 @@ const serverHost = createServerHost({
 function buildAppState() {
   const cfg = configStore.getPublicConfig();
   const hostInfo = serverHost.getInfo();
-  const autoLaunch = app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
+  const autoLaunchSupported = process.platform !== "linux";
+  const autoLaunch = autoLaunchSupported && app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
   return {
     version: defaults.version,
     platform: process.platform,
@@ -66,6 +69,7 @@ function buildAppState() {
     },
     config: cfg,
     autoLaunch,
+    autoLaunchSupported,
     serverHost: hostInfo,
     serverStatus: latestServerStatus,
     quota: latestQuota,
@@ -197,7 +201,8 @@ async function openExtensionFolder() {
     log: serverHost.pushLog,
   });
   mkdirSync(paths.extensionTargetDir, { recursive: true });
-  await shell.openPath(paths.extensionTargetDir);
+  // 直接在父目录中高亮选中 extension 文件夹，便于用户一步拖入 chrome://extensions
+  shell.showItemInFolder(paths.extensionTargetDir);
   broadcastState();
   return extensionSyncState;
 }
@@ -229,6 +234,7 @@ function createWindow() {
     minHeight: minH,
     backgroundColor: "#F6F8FA",
     title: "AI Watcher",
+    icon: join(paths.assetsDir, "icon.png"),
     show: false,
     ...(process.platform === "darwin"
       ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 16 } }
@@ -246,6 +252,25 @@ function createWindow() {
   }
 
   mainWindow.loadFile(join(import.meta.dirname, "renderer", "index.html"));
+
+  // 输入框与文本选区支持右键剪切/复制/粘贴/全选（Windows/Linux 粘贴 API Key 高频路径）
+  mainWindow.webContents.on("context-menu", (_event, params) => {
+    const items = [];
+    if (params.isEditable) {
+      items.push(
+        { role: "cut", label: "剪切", enabled: params.editFlags.canCut },
+        { role: "copy", label: "复制", enabled: params.editFlags.canCopy },
+        { role: "paste", label: "粘贴", enabled: params.editFlags.canPaste },
+        { type: "separator" },
+        { role: "selectAll", label: "全选", enabled: params.editFlags.canSelectAll },
+      );
+    } else if (params.selectionText) {
+      items.push({ role: "copy", label: "复制" });
+    }
+    if (items.length) {
+      Menu.buildFromTemplate(items).popup({ window: mainWindow });
+    }
+  });
 
   mainWindow.once("ready-to-show", () => {
     mainWindow?.show();
@@ -479,6 +504,10 @@ function registerIpc() {
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
     }
+    const runtimePayload = configStore.getRuntimePayload();
+    serverHost.pushLog(
+      `[byok:save] baseUrl=${runtimePayload.model?.baseUrl || "(none)"} model=${runtimePayload.model?.model || "(none)"} hasModelKey=${Boolean(runtimePayload.model?.key)} hasSearchKey=${Boolean(runtimePayload.search?.key)}`,
+    );
     const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
@@ -490,8 +519,19 @@ function registerIpc() {
 
   ipcMain.handle("byok:test", async (_e, payload = {}) => {
     const draft = configStore.resolveByokDraft(payload);
+    serverHost.pushLog(
+      `[byok:test] baseUrl=${draft.model.baseUrl} model=${draft.model.model} hasModelKey=${Boolean(draft.model.key)} keyLen=${draft.model.key.length} hasSearchKey=${Boolean(draft.search.key)}`,
+    );
     const res = await serverHost.testConnection(draft);
-    return res.ok ? { ok: true, result: res.data } : { ok: false, message: res.data?.error || "测试未能完成" };
+    if (res.ok) {
+      const m = res.data?.model;
+      const s = res.data?.search;
+      serverHost.pushLog(
+        `[byok:test] result model=${m?.ok ? "ok" : m?.reason || "err"}(${m?.status ?? "-"}) search=${s?.ok ? "ok" : s?.reason || "err"}(${s?.status ?? "-"})`,
+      );
+      return { ok: true, result: res.data };
+    }
+    return { ok: false, message: res.data?.error || "测试未能完成" };
   });
 
   ipcMain.handle("connection:test-current", async () => {
@@ -567,7 +607,7 @@ function registerIpc() {
   });
 
   ipcMain.handle("settings:auto-launch", async (_e, enabled) => {
-    if (app.isPackaged) {
+    if (process.platform !== "linux" && app.isPackaged) {
       app.setLoginItemSettings({ openAtLogin: enabled === true });
     }
     return { ok: true, state: buildAppState() };

@@ -59,7 +59,7 @@ function fakeServer() {
       return { ok: true, new_items: 0, ai_pending: 0, accepted: { exposures: 0, actions: 0 } };
     }
     if (url.startsWith("/api/status")) {
-      return { ok: true, version: 1, port: PORT, data_mode: "real", window: { days: 7 }, counts: { items: 0, exposures: 0, actions: 0 }, ai: { mode: "degraded", cached: 0, pending: 0, model: "deepseek-chat" }, paused: false };
+      return { ok: true, version: 1, port: PORT, data_mode: "real", window: { days: 7 }, counts: { items: 0, exposures: 0, actions: 0 }, ai: { mode: "degraded", cached: 0, pending: 0, model: "deepseek-flash" }, paused: false };
     }
     if (url.startsWith("/api/profile")) {
       return { data_mode: "real", window: { days: 7, exposure_count: 0 }, exposure: { available: false }, behavior: { available: false }, alerts: [], notes: [] };

@@ -3,7 +3,7 @@
 // 会话凭证由 background 注入请求头；API Key 明文只出现在这一层的输入框与单次保存请求里，
 // 不写扩展存储、不渲染进任何文本节点、不写日志。
 const DEFAULT_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_MODEL_NAME = "deepseek-chat";
+const DEFAULT_MODEL_NAME = "deepseek-flash";
 const SERVICE_LABELS = { model: "内容分析 · 模型服务", search: "来源检索 · 博查" };
 const ERROR_TEXT = {
   invalid_pairing_code: "配对码不正确或已过期。请查看启动本地服务的终端里最新打印的配对码后重试。",
@@ -36,6 +36,7 @@ const DELETE_ERROR_TEXT = {
 // 「测试连接」的诊断结论：服务端把它放在 200 响应体的 reason 里，冷却则是 429 的 too_many_tests。
 const TEST_REASON_TEXT = {
   not_configured: "还没有保存模型配置，先保存再测试。",
+  bad_base_url: "API 基址格式不正确，请填写完整的 https:// 地址。",
   auth_failed: "服务端拒绝了这把 Key（401/403），请检查 Key。",
   endpoint_not_found: "这个地址没有 /chat/completions 接口，请检查 API 基址。",
   request_rejected: "请求被拒绝（4xx），请检查基址与模型名。",

@@ -112,7 +112,7 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   const llmApiKey = String(env.LLM_API_KEY ?? "").trim();
   if (!llmApiKey) throw new Error("LLM_API_KEY 缺失或为空，拒绝启动");
 
-  const llmModel = String(env.LLM_MODEL ?? "deepseek-chat").trim() || "deepseek-chat";
+  const llmModel = String(env.LLM_MODEL ?? "deepseek-flash").trim() || "deepseek-flash";
   const allowedRaw = String(env.LLM_ALLOWED_MODELS ?? "").trim();
   const allowedSet = new Set(
     (allowedRaw ? allowedRaw.split(",") : [llmModel])

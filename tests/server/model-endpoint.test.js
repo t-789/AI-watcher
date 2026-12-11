@@ -19,7 +19,7 @@ const chatCount = (url) => url.split("/chat/completions").length - 1;
 
 test("默认常量仍指向 DeepSeek，默认地址可直接规范化", () => {
   assert.equal(DEFAULT_MODEL_BASE_URL, "https://api.deepseek.com");
-  assert.equal(DEFAULT_MODEL_NAME, "deepseek-chat");
+  assert.equal(DEFAULT_MODEL_NAME, "deepseek-flash");
   assert.deepEqual(normaliseModelBaseUrl(DEFAULT_MODEL_BASE_URL),
     { ok: true, base_url: "https://api.deepseek.com", chat_url: "https://api.deepseek.com/chat/completions", host: "api.deepseek.com", loopback: false });
 });

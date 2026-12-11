@@ -192,10 +192,10 @@ test("降级：无 key 时 reasons 为空且不写缓存（第二次仍会重算
   const store = createFakeStore();
   let asked = 0;
   const ai = {
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     narrative: async () => {
       asked += 1;
-      return { narrative: "", suggestions: [], reasons: [], model: "deepseek-chat", cached: false, degraded: true };
+      return { narrative: "", suggestions: [], reasons: [], model: "deepseek-flash", cached: false, degraded: true };
     },
   };
   const labeler = createLabeler({ store, ai, clock: { now: () => NOW } });

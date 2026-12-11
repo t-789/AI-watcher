@@ -339,8 +339,8 @@ async function runVariant({ variant, port }) {
         model: document.getElementById("model-name").value,
         key: document.getElementById("model-key").value,
       }));
-      record(variant, "模型区预填基址 https://api.deepseek.com 与模型 deepseek-chat",
-        prefill.baseUrl === "https://api.deepseek.com" && prefill.model === "deepseek-chat" ? "PASS" : "FAIL", JSON.stringify(prefill));
+      record(variant, "模型区预填基址 https://api.deepseek.com 与模型 deepseek-flash",
+        prefill.baseUrl === "https://api.deepseek.com" && prefill.model === "deepseek-flash" ? "PASS" : "FAIL", JSON.stringify(prefill));
 
       await frameClick(page, frame, "#model-key");
       await page.keyboard.press("Tab");
@@ -390,7 +390,7 @@ async function runVariant({ variant, port }) {
 
       if (configured) {
         record(variant, "保存后显示「已配置」与基址/模型名",
-          savedState.indicator === "已配置" && savedState.meta.join("|").includes("https://api.deepseek.com") && savedState.meta.join("|").includes("deepseek-chat") ? "PASS" : "FAIL",
+          savedState.indicator === "已配置" && savedState.meta.join("|").includes("https://api.deepseek.com") && savedState.meta.join("|").includes("deepseek-flash") ? "PASS" : "FAIL",
           savedState.meta.join(" | "));
         record(variant, "保存后输入框已清空 Key", savedState.keyLeft === "" ? "PASS" : "FAIL", "剩余长度 " + String(savedState.keyLeft ?? "").length);
       } else {
@@ -400,7 +400,7 @@ async function runVariant({ variant, port }) {
           ? "本机凭据库不可用：数据密钥必须交给系统钥匙串，本会话写钥匙串被拒（security: SecItemCreate UNIX[Operation not permitted]）。产品按设计不回退明文，因此「已配置」在本环境不可达。"
           : "保存既没成功也没给出预期提示：" + JSON.stringify(savedState));
         const direct = await postJson(port, "/api/local-credentials",
-          { action: "save", provider: "model", key: FAKE_KEY, base_url: "https://api.deepseek.com", model: "deepseek-chat" },
+          { action: "save", provider: "model", key: FAKE_KEY, base_url: "https://api.deepseek.com", model: "deepseek-flash" },
           credentialHeaders(extensionId, sessionToken));
         record(variant, "独立复现：直接调 save 接口", "INFO", "HTTP " + direct.status + " · " + direct.text.slice(0, 140));
       }
@@ -437,7 +437,7 @@ async function runVariant({ variant, port }) {
       const statusText = "HTTP " + statusResponse.status + " · " + JSON.stringify({ configured: model.configured, base_url: model.base_url, model: model.model });
       if (configured) {
         record(variant, "status 接口：providers.model.configured=true 且 base_url/model 等于填入值",
-          statusResponse.status === 200 && model.configured === true && model.base_url === "https://api.deepseek.com" && model.model === "deepseek-chat" ? "PASS" : "FAIL",
+          statusResponse.status === 200 && model.configured === true && model.base_url === "https://api.deepseek.com" && model.model === "deepseek-flash" ? "PASS" : "FAIL",
           statusText);
       } else {
         record(variant, "status 接口：providers.model.configured=true", "BLOCKED", "保存未生效，服务端如实返回未配置 —— " + statusText);

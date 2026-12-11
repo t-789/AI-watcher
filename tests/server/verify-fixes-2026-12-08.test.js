@@ -172,7 +172,7 @@ test("reasoning_effort 400 兼容回退：仅当错误体提及 reasoning_effort
   const bodies = [];
   const ai = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async (_, init) => {
       const body = JSON.parse(init.body);
       bodies.push(body);
@@ -198,7 +198,7 @@ test("reasoning_effort 400 兼容回退：仅当错误体提及 reasoning_effort
   let plain400Calls = 0;
   const aiPlain = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async () => {
       plain400Calls += 1;
       return { ok: false, status: 400, json: async () => ({}) };
@@ -216,7 +216,7 @@ test("分级超时：45s 长超时调用遇 TimeoutError 不重复盲等，遇 5
   let extractTimeoutCalls = 0;
   const aiExtractTimeout = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async () => { extractTimeoutCalls += 1; throw timeoutErr(); },
   });
   const r1 = await aiExtractTimeout.extractClaims({ title: "长超时1", segments: [{ t: 1, text: "2024年全国人口数据954万" }] });
@@ -227,7 +227,7 @@ test("分级超时：45s 长超时调用遇 TimeoutError 不重复盲等，遇 5
   let planTimeoutCalls = 0;
   const aiPlanTimeout = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async () => { planTimeoutCalls += 1; throw timeoutErr(); },
   });
   const r2 = await aiPlanTimeout.planVerification({ title: "长超时2", segments: [{ t: 1, text: "2024年全国人口数据954万" }] });
@@ -238,7 +238,7 @@ test("分级超时：45s 长超时调用遇 TimeoutError 不重复盲等，遇 5
   let extract500Calls = 0;
   const aiExtract500 = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async () => {
       extract500Calls += 1;
       if (extract500Calls === 1) return { ok: false, status: 500, json: async () => ({}) };
@@ -253,7 +253,7 @@ test("分级超时：45s 长超时调用遇 TimeoutError 不重复盲等，遇 5
   let stanceTimeoutCalls = 0;
   const aiStanceTimeout = createAI({
     apiKey: "k",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     fetchImpl: async () => {
       stanceTimeoutCalls += 1;
       if (stanceTimeoutCalls === 1) throw timeoutErr();
@@ -339,7 +339,7 @@ test("legacy 并发度 2 与顺序确定性 + anchorsOf 兜底过滤 + 正文补
           queueMicrotask(() => gates.get("q0")?.());
         }
         active -= 1;
-        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-chat" };
+        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-flash" };
       },
     };
     const verifier = createVerifier({ store, ai, search: makeSearch() });
@@ -367,7 +367,7 @@ test("legacy 并发度 2 与顺序确定性 + anchorsOf 兜底过滤 + 正文补
         maxActive = Math.max(maxActive, active);
         await new Promise((r) => setTimeout(r, 5));
         active -= 1;
-        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-chat" };
+        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-flash" };
       },
     };
     const verifier = createVerifier({
@@ -394,7 +394,7 @@ test("legacy 并发度 2 与顺序确定性 + anchorsOf 兜底过滤 + 正文补
         maxActive = Math.max(maxActive, active);
         await new Promise((r) => setTimeout(r, 5));
         active -= 1;
-        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-chat" };
+        return { stances: sources.map((s) => ({ source_id: s.source_id, stance: "irrelevant", quote: null, diff: null })), degraded: false, model: "deepseek-flash" };
       },
       refineSearchPlan: async () => ({ action: "stop", query: "", reason: "model_stop", degraded: false }),
     };

@@ -3,32 +3,65 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname } from "node:path";
 
 const DEFAULT_MODEL_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_MODEL_NAME = "deepseek-chat";
+const DEFAULT_MODEL_NAME = "deepseek-flash";
+const LEGACY_DEFAULT_MODEL_NAME = "deepseek-chat";
 
-function encryptValue(plain) {
-  const text = String(plain ?? "").trim();
-  if (!text) return null;
-  if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error("当前系统安全凭据存储不可用，无法安全保存密钥");
-  }
-  return safeStorage.encryptString(text).toString("base64");
-}
-
-function decryptValue(cipherB64) {
-  if (typeof cipherB64 !== "string" || !cipherB64) return "";
-  if (!safeStorage.isEncryptionAvailable()) return "";
-  try {
-    return safeStorage.decryptString(Buffer.from(cipherB64, "base64"));
-  } catch {
-    return "";
-  }
+function cleanSecretInput(plain) {
+  return String(plain ?? "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
 }
 
 function normaliseUrl(raw) {
-  return String(raw ?? "").trim().replace(/\/+$/, "");
+  return String(raw ?? "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim().replace(/\/+$/, "");
 }
 
-export function createConfigStore({ file, defaultRelayUrl = "" }) {
+function unavailableEncryptionMessage() {
+  if (process.platform === "linux") {
+    return "当前 Linux 桌面未检测到可用的系统密钥环（如 GNOME Keyring 或 KWallet），无法安全保存密钥。请先启用系统密钥环服务后重试。";
+  }
+  return "当前系统安全凭据存储不可用，无法安全保存密钥。";
+}
+
+export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }) {
+  function encryptValue(plain) {
+    const text = cleanSecretInput(plain);
+    if (!text) return null;
+    if (!safeStorage.isEncryptionAvailable()) {
+      throw new Error(unavailableEncryptionMessage());
+    }
+    let encrypted;
+    try {
+      encrypted = safeStorage.encryptString(text);
+    } catch (error) {
+      log(`[config-store] safeStorage.encryptString 失败：${error?.message ?? error}`);
+      throw new Error("本机安全凭据加密失败，请检查系统凭据/钥匙串服务后重试。");
+    }
+    // 立刻做往返解密自检，避免静默写入无法解开的密文导致后续误报"未填写密钥"
+    try {
+      const verified = safeStorage.decryptString(encrypted);
+      if (verified !== text) {
+        log("[config-store] safeStorage 往返校验不一致");
+        throw new Error("本机安全凭据校验失败，未能保存密钥。");
+      }
+    } catch (error) {
+      log(`[config-store] safeStorage 往返解密失败：${error?.message ?? error}`);
+      throw new Error("本机安全凭据无法解密刚写入的密钥，请检查系统凭据服务状态。");
+    }
+    return encrypted.toString("base64");
+  }
+
+  function decryptValue(cipherB64, label = "secret") {
+    if (typeof cipherB64 !== "string" || !cipherB64) return "";
+    if (!safeStorage.isEncryptionAvailable()) {
+      log(`[config-store] 解密 ${label} 跳过：safeStorage 不可用`);
+      return "";
+    }
+    try {
+      return safeStorage.decryptString(Buffer.from(cipherB64, "base64"));
+    } catch (error) {
+      log(`[config-store] 解密 ${label} 失败：${error?.message ?? error}`);
+      return "";
+    }
+  }
   let data = {
     mode: "offline",
     firstRunCompleted: false,
@@ -74,10 +107,16 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
         };
       }
       if (raw.byok && typeof raw.byok === "object") {
+        const savedModelKeyEnc = typeof raw.byok.modelKeyEnc === "string" ? raw.byok.modelKeyEnc : null;
+        const rawModel = typeof raw.byok.model === "string" ? raw.byok.model.trim() : "";
+        // 尚未保存过模型 Key 的旧配置，如果停留在已弃用的默认 deepseek-chat，自动迁到新默认 deepseek-flash
+        const migratedModel = !rawModel || (!savedModelKeyEnc && rawModel === LEGACY_DEFAULT_MODEL_NAME)
+          ? DEFAULT_MODEL_NAME
+          : rawModel;
         data.byok = {
           baseUrl: normaliseUrl(raw.byok.baseUrl) || DEFAULT_MODEL_BASE_URL,
-          model: typeof raw.byok.model === "string" && raw.byok.model.trim() ? raw.byok.model.trim() : DEFAULT_MODEL_NAME,
-          modelKeyEnc: typeof raw.byok.modelKeyEnc === "string" ? raw.byok.modelKeyEnc : null,
+          model: migratedModel,
+          modelKeyEnc: savedModelKeyEnc,
           searchKeyEnc: typeof raw.byok.searchKeyEnc === "string" ? raw.byok.searchKeyEnc : null,
         };
       }
@@ -100,11 +139,13 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
   function getRelayToken() {
     if (!data.relay.tokenEnc) return "";
     if (Number.isFinite(data.relay.expiresAt) && data.relay.expiresAt <= Date.now()) return "";
-    return decryptValue(data.relay.tokenEnc);
+    return decryptValue(data.relay.tokenEnc, "relay.token");
   }
 
   function getPublicConfig() {
     const relayToken = getRelayToken();
+    const modelKeyPlain = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
+    const searchKeyPlain = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
     return {
       mode: data.mode,
       firstRunCompleted: data.firstRunCompleted,
@@ -126,8 +167,10 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
       byok: {
         baseUrl: data.byok.baseUrl,
         model: data.byok.model,
-        hasModelKey: Boolean(decryptValue(data.byok.modelKeyEnc)),
-        hasSearchKey: Boolean(decryptValue(data.byok.searchKeyEnc)),
+        hasModelKey: Boolean(modelKeyPlain),
+        hasSearchKey: Boolean(searchKeyPlain),
+        modelKeyLocked: Boolean(data.byok.modelKeyEnc) && !modelKeyPlain,
+        searchKeyLocked: Boolean(data.byok.searchKeyEnc) && !searchKeyPlain,
       },
     };
   }
@@ -157,8 +200,8 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
       };
     }
     if (data.mode === "byok") {
-      const modelKey = decryptValue(data.byok.modelKeyEnc);
-      const searchKey = decryptValue(data.byok.searchKeyEnc);
+      const modelKey = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
+      const searchKey = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
       return {
         mode: "byok",
         model: modelKey
@@ -197,19 +240,21 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
   function saveByok({ baseUrl, model, modelKey, searchKey, clearModelKey = false, clearSearchKey = false, activate = true }) {
     const nextBaseUrl = normaliseUrl(baseUrl) || DEFAULT_MODEL_BASE_URL;
     const nextModel = String(model ?? "").trim() || DEFAULT_MODEL_NAME;
+    const cleanedModelKey = cleanSecretInput(modelKey);
+    const cleanedSearchKey = cleanSecretInput(searchKey);
     const baseChanged = normaliseUrl(data.byok.baseUrl) !== nextBaseUrl;
     if (clearModelKey) {
       data.byok.modelKeyEnc = null;
-    } else if (typeof modelKey === "string" && modelKey.trim()) {
-      data.byok.modelKeyEnc = encryptValue(modelKey.trim());
+    } else if (cleanedModelKey) {
+      data.byok.modelKeyEnc = encryptValue(cleanedModelKey);
     } else if (baseChanged && data.byok.modelKeyEnc) {
       throw new Error("更换模型接口地址后，必须重新填写该地址对应的 API Key");
     }
 
     if (clearSearchKey) {
       data.byok.searchKeyEnc = null;
-    } else if (typeof searchKey === "string" && searchKey.trim()) {
-      data.byok.searchKeyEnc = encryptValue(searchKey.trim());
+    } else if (cleanedSearchKey) {
+      data.byok.searchKeyEnc = encryptValue(cleanedSearchKey);
     }
 
     data.byok.baseUrl = nextBaseUrl;
@@ -224,12 +269,14 @@ export function createConfigStore({ file, defaultRelayUrl = "" }) {
   function resolveByokDraft({ baseUrl, model, modelKey, searchKey } = {}) {
     const nextBaseUrl = normaliseUrl(baseUrl) || data.byok.baseUrl || DEFAULT_MODEL_BASE_URL;
     const nextModel = String(model ?? "").trim() || data.byok.model || DEFAULT_MODEL_NAME;
-    const resolvedModelKey = typeof modelKey === "string" && modelKey.trim()
-      ? modelKey.trim()
-      : (normaliseUrl(data.byok.baseUrl) === nextBaseUrl ? decryptValue(data.byok.modelKeyEnc) : "");
-    const resolvedSearchKey = typeof searchKey === "string" && searchKey.trim()
-      ? searchKey.trim()
-      : decryptValue(data.byok.searchKeyEnc);
+    const cleanedModelKey = cleanSecretInput(modelKey);
+    const cleanedSearchKey = cleanSecretInput(searchKey);
+    const resolvedModelKey = cleanedModelKey
+      ? cleanedModelKey
+      : (normaliseUrl(data.byok.baseUrl) === nextBaseUrl ? decryptValue(data.byok.modelKeyEnc, "byok.modelKey") : "");
+    const resolvedSearchKey = cleanedSearchKey
+      ? cleanedSearchKey
+      : decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
     return {
       model: { baseUrl: nextBaseUrl, model: nextModel, key: resolvedModelKey },
       search: { baseUrl: null, key: resolvedSearchKey },

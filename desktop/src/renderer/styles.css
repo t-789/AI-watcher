@@ -526,6 +526,15 @@ button:disabled {
   margin-top: 6px;
 }
 
+.locate-tips {
+  background: var(--bg-content);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+}
+
 /* 表格（仅本地分析功能对照） */
 .cap-table {
   width: 100%;

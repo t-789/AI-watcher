@@ -70,7 +70,7 @@ test("item 往返：JSON 字段与 desc 不被破坏，重复观测只补全不�
   assert.equal(item.view_count, 5000, "更新的数值要写进去");
   assert.deepEqual(item.annotation, { status: "pending", model: null, at: null });
 
-  store.upsertItem({ ...item, topics: [{ t: "tech", w: 1 }], value_notes: { evidence: "strong" }, annotation: { status: "ai", model: "deepseek-chat", at: 1 } });
+  store.upsertItem({ ...item, topics: [{ t: "tech", w: 1 }], value_notes: { evidence: "strong" }, annotation: { status: "ai", model: "deepseek-flash", at: 1 } });
   const labelled = store.getItem("cid-1");
   assert.deepEqual(labelled.topics, [{ t: "tech", w: 1 }]);
   assert.deepEqual(labelled.value_notes, { evidence: "strong" });

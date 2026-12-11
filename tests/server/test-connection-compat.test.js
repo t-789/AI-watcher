@@ -17,7 +17,7 @@ test("testConnection：对 DeepSeek 附带 reasoning_effort=none 且预留足够
       version: 1,
       key: "sk-test",
       baseUrl: "https://api.deepseek.com",
-      model: "deepseek-chat",
+      model: "deepseek-flash",
     }),
     fetchImpl: async (_url, init) => {
       const body = JSON.parse(init.body);

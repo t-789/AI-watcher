@@ -75,7 +75,7 @@ test("状态不需要会话也不回显密钥；保存需要配对会话", async
   assert.match(pair.body.token, /^session-/);
   assert.doesNotMatch(pair.text, /secret/);
 
-  const save = { action: "save", provider: "model", key: "sk-synthetic-secret", base_url: "https://api.deepseek.com", model: "deepseek-chat" };
+  const save = { action: "save", provider: "model", key: "sk-synthetic-secret", base_url: "https://api.deepseek.com", model: "deepseek-flash" };
   const anonymous = await invoke(handler, save);
   assert.equal(anonymous.status, 401);
   assert.equal(anonymous.body.error.code, "session_invalid");
@@ -109,7 +109,7 @@ test("配对码一次性：用过之后不能再用，过期之后也不能用",
 test("换服务地址必须同一次录入新 Key，旧凭据不得发往新服务", async () => {
   const { store, handler, pair } = await paired();
   const token = { "x-ai-watcher-session": pair.body.token };
-  const first = { action: "save", provider: "model", key: "sk-old", base_url: "https://api.deepseek.com", model: "deepseek-chat" };
+  const first = { action: "save", provider: "model", key: "sk-old", base_url: "https://api.deepseek.com", model: "deepseek-flash" };
   assert.equal((await invoke(handler, first, token)).status, 200);
 
   const moveWithoutKey = { action: "save", provider: "model", base_url: "https://api.example.com/v1", model: "other-model" };
@@ -174,7 +174,7 @@ test("保存时旧密文解不开回 409 credentials_locked，与「凭据库不
   const { store, handler, pair } = await paired();
   const token = { "x-ai-watcher-session": pair.body.token };
   store.write = async () => { const error = new Error("密钥不可用"); error.code = "credentials_locked"; throw error; };
-  const locked = await invoke(handler, { action: "save", provider: "model", key: "sk-new", base_url: "https://api.deepseek.com", model: "deepseek-chat" }, token);
+  const locked = await invoke(handler, { action: "save", provider: "model", key: "sk-new", base_url: "https://api.deepseek.com", model: "deepseek-flash" }, token);
   assert.equal(locked.status, 409);
   assert.equal(locked.body.error.code, "credentials_locked");
   store.write = async () => { const error = new Error("磁盘只读"); error.code = "credentials_unavailable"; throw error; };
@@ -250,7 +250,7 @@ test("测试连接：模型出口抛错时收敛成 network，不把异常抛给
 test("删除 Key：需要会话、只删指定服务，删完状态回到未配置", async () => {
   const { store, handler, pair } = await paired();
   const token = { "x-ai-watcher-session": pair.body.token };
-  assert.equal((await invoke(handler, { action: "save", provider: "model", key: "sk-del", base_url: "https://api.deepseek.com", model: "deepseek-chat" }, token)).status, 200);
+  assert.equal((await invoke(handler, { action: "save", provider: "model", key: "sk-del", base_url: "https://api.deepseek.com", model: "deepseek-flash" }, token)).status, 200);
   assert.equal((await invoke(handler, { action: "save", provider: "search", key: "bocha-del" }, token)).status, 200);
 
   assert.equal((await invoke(handler, { action: "clear", provider: "model" })).status, 401, "删除需要会话");
@@ -295,7 +295,7 @@ test("钥匙串不可用时仍可删：状态里 deletable 为真、editable 为
   const handler = createCredentialHandler({ store, log: (line) => logs.push(line) });
   await invoke(handler, { action: "status" });
   const token = { "x-ai-watcher-session": (await invoke(handler, { action: "pair", code: codeOf(logs.at(-1)) })).body.token };
-  await invoke(handler, { action: "save", provider: "model", key: "sk-x", base_url: "https://api.deepseek.com", model: "deepseek-chat" }, token);
+  await invoke(handler, { action: "save", provider: "model", key: "sk-x", base_url: "https://api.deepseek.com", model: "deepseek-flash" }, token);
   const state = await invoke(handler, { action: "status" }, token);
   assert.equal(state.body.providers.model.configured, true);
   assert.equal(state.body.providers.model.editable, false, "写入需要钥匙串，不可用时为 false");

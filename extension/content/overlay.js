@@ -687,6 +687,15 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
 
   function openCredentialSettings() {
     switchTab("settings");
+    if (ui.status?.managed_by_app === true) {
+      const help = nodes.apiSlot?.querySelector('[data-role="service-help"]');
+      if (help) {
+        help.open = true;
+        help.querySelector("summary")?.focus?.();
+        help.scrollIntoView?.({ block: "nearest" });
+        return;
+      }
+    }
     const entry = nodes.apiSlot?.querySelector('[data-role="open-service-settings"]');
     entry?.focus?.();
   }
@@ -696,11 +705,18 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const note = nodes.clientNotice;
     if (!note) return;
     const { model, search } = credentialState();
-    const text = model === "locked" ? "模型 Key 已保存，但本机密钥不可用，需要重新录入。"
-      : model === "missing" ? "还没配置模型 Key：标注与叙述暂用关键词分析。"
-        : search === "locked" ? "检索 Key 已保存，但本机密钥不可用，需要重新录入。"
-          : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」。"
-            : "";
+    const managed = ui.status?.managed_by_app === true;
+    const text = managed
+      ? (model === "locked" ? "模型服务凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
+        : model === "missing" ? "还没配置模型服务：标注与叙述暂用基础分类，请回到 AI Watcher 桌面端「服务连接」配置。"
+          : search === "locked" ? "来源检索凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
+            : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」，请回到 AI Watcher 桌面端「服务连接」配置。"
+              : "")
+      : (model === "locked" ? "模型 Key 已保存，但本机密钥不可用，需要重新录入。"
+        : model === "missing" ? "还没配置模型 Key：标注与叙述暂用关键词分析。"
+          : search === "locked" ? "检索 Key 已保存，但本机密钥不可用，需要重新录入。"
+            : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」。"
+              : "");
     if (!text) {
       if (!note.hidden) note.replaceChildren();
       note.hidden = true;
@@ -708,12 +724,13 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       return;
     }
     note.hidden = false;
-    if (note.dataset.text === text) return;
-    const button = h("button", "aw-note-btn", "去配置");
+    const cacheKey = (managed ? "app:" : "cli:") + text;
+    if (note.dataset.text === cacheKey) return;
+    const button = h("button", "aw-note-btn", managed ? "查看说明" : "去配置");
     button.type = "button";
     button.addEventListener("click", openCredentialSettings);
     note.replaceChildren(h("span", "aw-note-text", text), button);
-    note.dataset.text = text;
+    note.dataset.text = cacheKey;
   }
 
   // ---- ball ----
@@ -1347,7 +1364,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         ["内容分析", st ? ai || "状态未知" : unreachable],
       ["检索服务", st ? searchStatus : unreachable],
     ]));
-    const openSettings = h("button", "aw-btn", st?.managed_by_app ? "查看连接状态" : "配置服务连接");
+    const managed = st?.managed_by_app === true;
+    const openSettings = h("button", "aw-btn", managed ? "查看连接状态" : "配置服务连接");
     openSettings.dataset.role = "open-service-settings";
     const settingsStatus = h("p", "aw-status");
     settingsStatus.setAttribute("role", "status");
@@ -1357,7 +1375,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       if (!event.isTrusted || serviceEditor || serviceEditorPending) return;
       serviceEditorPending = true;
       openSettings.setAttribute("aria-disabled", "true");
-      settingsStatus.textContent = "正在打开服务连接…";
+      settingsStatus.textContent = managed ? "正在读取连接状态…" : "正在打开服务连接…";
       const response = await send({ type: "openServiceSettings" });
       serviceEditorPending = false;
       openSettings.removeAttribute("aria-disabled");
@@ -1369,13 +1387,13 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
         settingsStatus.textContent = "";
         return;
       }
-      settingsStatus.textContent = "正在加载配置表单…";
+      settingsStatus.textContent = managed ? "正在加载连接状态…" : "正在加载配置表单…";
       const frame = h("iframe", "aw-service-frame");
-      frame.title = "配置服务连接";
+      frame.title = managed ? "服务连接状态" : "配置服务连接";
       frame.src = response.url;
       // Chrome 扩展 URL 在 Chromium 上可以有非标准的 URL.origin 序列化。
       const origin = "chrome-extension://" + new URL(response.url).host;
-      const close = h("button", "aw-btn", "收起配置");
+      const close = h("button", "aw-btn", managed ? "收起状态" : "收起配置");
       close.type = "button";
       close.addEventListener("click", () => closeServiceEditor({ restoreFocus: true }));
       serviceEditor = { frame, trigger: openSettings, close, origin, status: settingsStatus };
@@ -1389,7 +1407,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
       settingsStatus.after(close, frame);
       setTimeout(() => {
         if (serviceEditor?.frame === frame && settingsStatus.textContent) {
-          settingsStatus.textContent = "配置表单未能加载，请收起后重试。";
+          settingsStatus.textContent = managed ? "连接状态未能加载，请收起后重试。" : "配置表单未能加载，请收起后重试。";
         }
       }, 4500);
       close.focus();
@@ -1398,10 +1416,17 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     const help = h("details", "aw-details");
     help.dataset.role = "service-help";
     help.open = nodes.apiSlot.querySelector("details")?.open ?? false;
-    help.append(h("summary", null, "查看配置说明"),
-      h("p", "aw-foot", "检索服务：" + (names || "未配置")),
-      h("p", "aw-api-help aw-foot", "点上方「配置服务连接」打开设置页：内容分析可填 API 基址、模型名称和 API Key，来源检索只填博查的 API Key。Key 由本机服务保存，不写入扩展存储；保存后从下一次调用生效，无需重启。"),
-      h("p", "aw-api-help aw-foot", "首次连接需要一次性配对码，它只出现在启动本地服务的终端里。"));
+    if (managed) {
+      help.append(h("summary", null, "查看配置说明"),
+        h("p", "aw-foot", "检索服务：" + (names || "未配置")),
+        h("p", "aw-api-help aw-foot", "服务连接、远程账号登录与 API Key 由 AI Watcher 桌面端统一管理，扩展内不直接修改。请回到 AI Watcher 桌面应用（窗口关闭时可点击系统托盘或菜单栏中的 AI Watcher 图标打开），在左侧「服务连接」中修改；保存后无需重启扩展。"),
+        h("p", "aw-api-help aw-foot", "点上方「查看连接状态」可核对当前模式、模型名称与来源检索状态。"));
+    } else {
+      help.append(h("summary", null, "查看配置说明"),
+        h("p", "aw-foot", "检索服务：" + (names || "未配置")),
+        h("p", "aw-api-help aw-foot", "点上方「配置服务连接」打开设置页：内容分析可填 API 基址、模型名称和 API Key，来源检索只填博查的 API Key。Key 由本机服务保存，不写入扩展存储；保存后从下一次调用生效，无需重启。"),
+        h("p", "aw-api-help aw-foot", "首次连接需要一次性配对码，它只出现在启动本地服务的终端里。"));
+    }
     sec.appendChild(help);
     if (!sec.isEqualNode(nodes.apiSlot.firstChild) && !nodes.apiSlot.contains(shadow.activeElement)) {
       nodes.apiSlot.replaceChildren(sec);

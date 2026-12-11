@@ -89,7 +89,7 @@ flowchart LR
 | `LLM_PROVIDER` | **是** | `deepseek` | 当前上游提供商标识（如 `deepseek`、`qwen`、`zhipu`、`openai`、`custom`），用于日志归属与预设基址回退 |
 | `LLM_BASE_URL` | 条件必填 | 按 `LLM_PROVIDER` 预设 | OpenAI 兼容基址（如 `https://api.deepseek.com/v1`）；`custom` 时必填 |
 | `LLM_API_KEY` | **是** | 无 | 上游 LLM 真实 API Key，绝不打印或返回客户端 |
-| `LLM_MODEL` | **是** | `deepseek-chat` | 上游强制使用的模型名（同时作为默认白名单） |
+| `LLM_MODEL` | **是** | `deepseek-flash` | 上游强制使用的模型名（同时作为默认白名单） |
 | `LLM_ALLOWED_MODELS` | 否 | 与 `LLM_MODEL` 相同 | 逗号分隔的允许模型白名单；未在名单内一律覆写或拒绝 |
 | `LLM_TIMEOUT_MS` | 否 | `25000` | 单次上游 LLM 请求超时 |
 | `LLM_STARTUP_CHECK_TIMEOUT_MS` | 否 | `15000` | 启动连通性自检超时 |
@@ -251,7 +251,7 @@ sequenceDiagram
        ```json
        {
          "mode": "relay | byok | offline",
-         "model": { "baseUrl": "https://relay.example.com/v1", "model": "deepseek-chat", "key": "<token-or-key>" },
+         "model": { "baseUrl": "https://relay.example.com/v1", "model": "deepseek-flash", "key": "<token-or-key>" },
          "search": { "baseUrl": "https://relay.example.com/v1/web-search", "key": "<token-or-key>" },
          "account": { "username": "alice", "role": "user" }
        }
@@ -293,7 +293,7 @@ sequenceDiagram
 2. **统一配置分流与加密持久化**：
    - 使用 Electron 内置 `safeStorage`（底层走 macOS Keychain / Windows DPAPI）加密保存两套配置状态，配置文件落在系统用户数据目录（与业务库同级、不进入安装目录）：
      - **模式 A（远程账号服务）**：支持在桌面端注册（账号 + 密码 + 邀请码）、登录、登出；显示用户名、今日已用/剩余积分（调 `GET /v1/me`）；如果是管理员账号，额外提供「打开消耗管理页」快捷入口（用系统浏览器打开 `https://<域名>/admin`）。
-     - **模式 B（自定义 API Key · BYOK）**：填写模型基址（默认 `https://api.deepseek.com`）、模型名（默认 `deepseek-chat`）、模型 Key 与博查 Key，支持一键「测试连接」。
+     - **模式 B（自定义 API Key · BYOK）**：填写模型基址（默认 `https://api.deepseek.com`）、模型名（默认 `deepseek-flash`）、模型 Key 与博查 Key，支持一键「测试连接」。
      - **离线模式**：未登录且未填 Key 时，正常启动本地服务，仅用本地关键词与统计能力。
    - 每次启动就绪或配置变更时，通过 `POST http://127.0.0.1:3789/api/internal/runtime-config` 热同步给本地服务。
 3. **系统托盘 + 极简控制窗**（对齐 [前端设计规范](FRONTEND_DESIGN_SYSTEM.md) 配色 `#EEF5FF` / `#F6F8FA` / `#172136` / `#2550AA`）：

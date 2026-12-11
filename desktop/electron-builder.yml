@@ -39,4 +39,16 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
+linux:
+  icon: assets/icon.png
+  category: Utility
+  executableName: ai-watcher
+  maintainer: AI Watcher <noreply@ai-watcher.local>
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
 artifactName: AI-Watcher-${version}-${os}-${arch}.${ext}

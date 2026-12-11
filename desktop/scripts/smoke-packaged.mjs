@@ -13,28 +13,45 @@ function assert(cond, msg) {
 }
 
 function findPackagedTarget() {
-  if (!existsSync(DIST_DIR)) throw new Error("找不到 desktop/dist，请先执行 build:dir 或 build:mac / build:win");
+  if (!existsSync(DIST_DIR)) throw new Error("找不到 desktop/dist，请先执行 build:dir 或 build:mac / build:win / build:linux");
   const entries = readdirSync(DIST_DIR, { withFileTypes: true });
   // macOS: dist/mac-arm64/AI Watcher.app 或 dist/mac/AI Watcher.app
+  // Windows: dist/win-unpacked/AI Watcher.exe
+  // Linux: dist/linux-unpacked/ai-watcher (或 ai-watcher-desktop)
+  const candidates = [];
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     const appDir = join(DIST_DIR, entry.name, "AI Watcher.app");
     if (existsSync(appDir)) {
-      return {
+      candidates.push({
         platform: "darwin",
         execPath: join(appDir, "Contents", "MacOS", "AI Watcher"),
         runtimeRoot: join(appDir, "Contents", "Resources", "runtime"),
-      };
+      });
     }
     const winExe = join(DIST_DIR, entry.name, "AI Watcher.exe");
     if (existsSync(winExe)) {
-      return {
+      candidates.push({
         platform: "win32",
         execPath: winExe,
         runtimeRoot: join(DIST_DIR, entry.name, "resources", "runtime"),
-      };
+      });
+    }
+    for (const linuxBinName of ["ai-watcher", "ai-watcher-desktop"]) {
+      const linuxBin = join(DIST_DIR, entry.name, linuxBinName);
+      const linuxRuntime = join(DIST_DIR, entry.name, "resources", "runtime");
+      if (existsSync(linuxBin) && existsSync(linuxRuntime)) {
+        candidates.push({
+          platform: "linux",
+          execPath: linuxBin,
+          runtimeRoot: linuxRuntime,
+        });
+        break;
+      }
     }
   }
+  const preferred = candidates.find((item) => item.platform === process.platform) ?? candidates[0];
+  if (preferred) return preferred;
   throw new Error("未在 desktop/dist 中找到已解压的 AI Watcher 应用目录");
 }
 

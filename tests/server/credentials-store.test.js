@@ -59,12 +59,12 @@ test("首次保存后关闭重开仍能读回同一份配置", async (t) => {
   const ctx = setup(t);
   assert.equal(ctx.store.available(), true);
   assert.equal(await ctx.store.read({ service: "model" }), null);
-  assert.deepEqual(await ctx.store.write({ userId: USER, service: "model", key: "sk-first", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" }), { version: 1 });
+  assert.deepEqual(await ctx.store.write({ userId: USER, service: "model", key: "sk-first", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash" }), { version: 1 });
 
   const stored = await ctx.store.read({ service: "model" });
-  assert.deepEqual(stored, { key: "sk-first", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", version: 1 });
+  assert.deepEqual(stored, { key: "sk-first", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", version: 1 });
   const status = ctx.store.status({ service: "model" });
-  assert.deepEqual(status, { configured: true, version: 1, baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", updated_at: ctx.clock.value });
+  assert.deepEqual(status, { configured: true, version: 1, baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", updated_at: ctx.clock.value });
   assert.equal("key" in status, false);
 
   ctx.store.close();
@@ -139,7 +139,7 @@ test("密文被改动后解密失败抛 CredentialError，且不回显任何明�
 
 test("空 Key 沿用已保存的 Key；换服务地址必须同一次录入新 Key", async (t) => {
   const ctx = setup(t);
-  await ctx.store.write({ service: "model", key: "sk-old", baseUrl: DEFAULT_MODEL_BASE_URL, model: "deepseek-chat" });
+  await ctx.store.write({ service: "model", key: "sk-old", baseUrl: DEFAULT_MODEL_BASE_URL, model: "deepseek-flash" });
   assert.deepEqual(await ctx.store.write({ service: "model", key: "", baseUrl: DEFAULT_MODEL_BASE_URL, model: "deepseek-reasoner" }), { version: 2 });
   assert.deepEqual(await ctx.store.read({ service: "model" }), { key: "sk-old", baseUrl: DEFAULT_MODEL_BASE_URL, model: "deepseek-reasoner", version: 2 });
 

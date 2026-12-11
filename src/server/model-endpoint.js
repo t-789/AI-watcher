@@ -2,7 +2,7 @@
 // 保证"用户填写的地址"与"实际发出的地址"以及缓存身份三者一致。
 
 export const DEFAULT_MODEL_BASE_URL = "https://api.deepseek.com";
-export const DEFAULT_MODEL_NAME = "deepseek-chat";
+export const DEFAULT_MODEL_NAME = "deepseek-flash";
 
 // 唯一出口回归（tests/server/llm-single-exit.test.js）只允许 ai.js 出现该路径的字面量，
 // 这里按段拼接：语义不变，也不去动那条既有约束。

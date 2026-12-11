@@ -36,7 +36,7 @@ test("无 key → ai.mode=degraded，关键词兜底打标，不发任何请求�
   const ai = createAI({ apiKey: "", cachePath: join(dir, "ai-cache.jsonl"), fetchImpl: async () => { calls += 1; throw new Error("不该发请求"); } });
 
   assert.equal(ai.mode, "degraded");
-  assert.equal(ai.model, "deepseek-chat");
+  assert.equal(ai.model, "deepseek-flash");
   const labels = await ai.label(ITEMS);
   assert.equal(calls, 0);
   assert.equal(ai.stats().requests, 0);
@@ -72,7 +72,7 @@ test("打标请求参数照契约 §6：model/temperature/response_format，且�
   assert.equal(fetchImpl.calls.length, 1, "两条内容应合成一次批量请求");
   const call = fetchImpl.calls[0];
   assert.equal(call.url, "https://api.deepseek.com/chat/completions");
-  assert.equal(call.body.model, "deepseek-chat");
+  assert.equal(call.body.model, "deepseek-flash");
   assert.equal(call.body.temperature, 0);
   assert.deepEqual(call.body.response_format, { type: "json_object" });
   assert.equal(call.init.method, "POST");
@@ -211,7 +211,7 @@ test("叙述输出校验：evidence_ids 只能来自传入证据，非法枚举/
 
   assert.equal(result.degraded, false);
   assert.equal(result.cached, false);
-  assert.equal(result.model, "deepseek-chat");
+  assert.equal(result.model, "deepseek-flash");
   assert.ok(result.narrative.length > 0);
   assert.ok(result.suggestions.length <= 3);
   const allowed = new Set(evidence.map((entry) => entry.content_id));
@@ -280,7 +280,7 @@ test("无 key 时叙述降级：不请求、narrative 为空、degraded=true", a
   const ai = createAI({ apiKey: "", cachePath: join(dir, "n.jsonl"), fetchImpl: async () => { throw new Error("不该发请求"); } });
   const result = await ai.narrative({ evidence: [{ content_id: "c1" }], summary: {} });
   // reasons 是合并请求后新增的字段：降级时为空数组，形状变化是有意的
-  assert.deepEqual(result, { narrative: "", suggestions: [], reasons: [], model: "deepseek-chat", cached: false, degraded: true });
+  assert.deepEqual(result, { narrative: "", suggestions: [], reasons: [], model: "deepseek-flash", cached: false, degraded: true });
 });
 
 test("labeler：enqueue → labelNow 写回 items（topics + annotation），status 报 cache_hits/requests", async (t) => {

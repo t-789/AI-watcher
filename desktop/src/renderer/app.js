@@ -21,7 +21,7 @@ const state = {
   busy: false,
   byokEditingModelKey: false,
   byokEditingSearchKey: false,
-  byokDraft: { baseUrl: "https://api.deepseek.com", model: "deepseek-chat", modelKey: "", searchKey: "" },
+  byokDraft: { baseUrl: "https://api.deepseek.com", model: "deepseek-flash", modelKey: "", searchKey: "" },
   byokTestResult: null,
   authDraft: { username: "", password: "", confirmPassword: "", inviteCode: "" },
   showPassword: false,
@@ -634,17 +634,68 @@ function renderRelayConnectionSection() {
   return el("section", { className: "panel" }, [loginForm]);
 }
 
+function normaliseUrlClient(raw) {
+  return String(raw ?? "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim().replace(/\/+$/, "");
+}
+
+function getShowFolderLabel(platform) {
+  if (platform === "darwin") return "在访达中显示";
+  if (platform === "win32") return "在资源管理器中显示";
+  return "在文件管理器中显示";
+}
+
+function getLocateFolderGuide(platform) {
+  if (platform === "darwin") {
+    return {
+      title: "如何快速定位该文件夹（macOS）",
+      dragTip: "方法一（最快）：点上方「在访达中显示」，访达会自动选中 extension 文件夹，直接把它拖进 chrome://extensions 页面即可。",
+      pickerTip: "方法二（点「加载已解压的扩展程序」选择）：先点上方「复制路径」，在弹出的访达选目录窗口中按 Command (⌘) + Shift + G 唤出「前往文件夹」，粘贴路径并回车，再点「选择」。",
+      hiddenNote: "提示：~/Library 目录在 macOS 中默认隐藏，用 ⌘ + Shift + G 可直接直达，无需手动翻找。",
+      onboardingShort: "在弹出的选目录窗口中，可按 ⌘ + Shift + G 粘贴路径回车直达。",
+    };
+  }
+  if (platform === "win32") {
+    return {
+      title: "如何快速定位该文件夹（Windows）",
+      dragTip: "方法一（最快）：点上方「在资源管理器中显示」，窗口会自动选中 extension 文件夹，直接把它拖进 chrome://extensions 页面即可。",
+      pickerTip: "方法二（点「加载已解压的扩展程序」选择）：先点上方「复制路径」，在弹出的选择文件夹窗口中点击顶部地址栏（或按 Alt + D / Ctrl + L），粘贴路径并按回车，再点「选择文件夹」。",
+      hiddenNote: "提示：AppData 目录在 Windows 中默认隐藏，直接粘贴路径到地址栏回车即可直达。",
+      onboardingShort: "在弹出的选目录窗口中，点击顶部地址栏粘贴路径回车即可直达。",
+    };
+  }
+  return {
+    title: "如何快速定位该文件夹（Linux）",
+    dragTip: "方法一（拖拽）：点上方「在文件管理器中显示」，在打开的窗口中把 extension 文件夹拖进 chrome://extensions 页面即可。",
+    pickerTip: "方法二（点「加载已解压的扩展程序」选择）：先点上方「复制路径」，在弹出的文件选择窗口中按 Ctrl + L 聚焦地址栏，粘贴路径并按回车，再点「打开 / 选择」。",
+    hiddenNote: "提示：~/.config 目录默认隐藏，按 Ctrl + L 粘贴路径回车，或按 Ctrl + H 显示隐藏文件夹即可定位。",
+    onboardingShort: "在弹出的文件选择窗口中，按 Ctrl + L 粘贴路径回车即可直达。",
+  };
+}
+
+function syncByokDraftFromDom() {
+  const urlInput = document.getElementById("byok-url");
+  const modelInput = document.getElementById("byok-model");
+  const modelKeyInput = document.getElementById("byok-model-key");
+  const searchKeyInput = document.getElementById("byok-search-key");
+  if (urlInput) state.byokDraft.baseUrl = urlInput.value;
+  if (modelInput) state.byokDraft.model = modelInput.value;
+  if (modelKeyInput) state.byokDraft.modelKey = modelKeyInput.value;
+  if (searchKeyInput) state.byokDraft.searchKey = searchKeyInput.value;
+}
+
 function formatTestItem(label, res) {
   if (!res) return `${label} 未测试`;
   if (res.ok) return `${label} 已连接${Number.isFinite(res.latency_ms) ? `（${res.latency_ms} ms）` : ""}`;
   const statusHint = res.status ? `（${res.status}）` : "";
   const map = {
     not_configured: "未填写密钥",
+    credentials_locked: "已保存的密钥无法解密，请点击「更换」重新填写",
+    credentials_unavailable: "本机安全凭据存储暂不可用，请检查系统钥匙串/凭据服务",
     auth_failed: `密钥无效${statusHint}，请检查 Key 是否正确或账户余额`,
     quota_exhausted: `账户余额不足${statusHint}`,
     rate_limited: `请求过于频繁${statusHint}`,
     endpoint_not_found: `未找到对话接口${statusHint}，请检查接口地址`,
-    bad_base_url: "接口地址格式不合法",
+    bad_base_url: "接口地址格式不合法（需以 https:// 开头）",
     timeout: "连接超时，请检查网络",
     network: "无法连接到接口地址，请检查网络",
     unreachable: "无法连接到检索服务，请检查网络",
@@ -652,14 +703,17 @@ function formatTestItem(label, res) {
     upstream_error: `服务商返回异常${statusHint}`,
     request_rejected: `请求被拒绝${statusHint}，请检查地址与模型名`,
   };
-  return `${label} ${map[res.reason] || "连接未通过"}`;
+  return `${label} ${map[res.reason] || `连接未通过${res.reason ? `（${res.reason}${statusHint ? " " + statusHint : ""}）` : statusHint}`}`;
 }
 
 function renderByokSection() {
   const byok = state.app.config.byok;
   const previousMode = state.app.config.mode;
+  const baseChangedFromSaved = Boolean(byok.hasModelKey)
+    && normaliseUrlClient(state.byokDraft.baseUrl) !== normaliseUrlClient(byok.baseUrl);
+  const needModelKeyInput = !byok.hasModelKey || state.byokEditingModelKey || baseChangedFromSaved;
 
-  const modelKeyBlock = (!byok.hasModelKey || state.byokEditingModelKey)
+  const modelKeyBlock = needModelKeyInput
     ? el("div", { className: "field" }, [
         el("label", { for: "byok-model-key", text: "模型 API Key" }),
         el("div", { className: "input-row" }, [
@@ -671,18 +725,26 @@ function renderByokSection() {
             placeholder: "输入 OpenAI 兼容服务商的 API Key",
             value: state.byokDraft.modelKey,
             onInput: (e) => { state.byokDraft.modelKey = e.target.value; },
+            onChange: (e) => { state.byokDraft.modelKey = e.target.value; },
           }),
           el("button", {
             type: "button", className: "btn", "aria-label": state.showModelKey ? "隐藏模型 API Key" : "显示模型 API Key",
             text: state.showModelKey ? "隐藏" : "显示",
-            onClick: () => { state.showModelKey = !state.showModelKey; render(); },
+            onClick: () => { syncByokDraftFromDom(); state.showModelKey = !state.showModelKey; render(); },
           }),
-          byok.hasModelKey ? el("button", {
+          byok.hasModelKey && !baseChangedFromSaved ? el("button", {
             type: "button", className: "btn", text: "取消",
             onClick: () => { state.byokEditingModelKey = false; state.byokDraft.modelKey = ""; render(); },
           }) : null,
         ]),
-        el("p", { className: "field-hint", text: "仅保存在本机系统钥匙串中，不回显明文。" }),
+        el("p", {
+          className: "field-hint",
+          text: baseChangedFromSaved
+            ? "已修改接口地址，请填写新接口地址对应的 API Key。"
+            : byok.modelKeyLocked
+              ? "之前保存的密钥无法在当前系统凭据环境中解密，请重新填写并保存。"
+              : "仅保存在本机系统安全凭据存储中，不回显明文。",
+        }),
       ])
     : el("div", { className: "field" }, [
         el("label", { text: "模型 API Key" }),
@@ -690,7 +752,7 @@ function renderByokSection() {
           el("input", { type: "text", readonly: true, value: "已保存 ••••••••", "aria-label": "模型 API Key 已保存" }),
           el("button", {
             type: "button", className: "btn", text: "更换",
-            onClick: () => { state.byokEditingModelKey = true; state.byokDraft.modelKey = ""; render(); },
+            onClick: () => { syncByokDraftFromDom(); state.byokEditingModelKey = true; state.byokDraft.modelKey = ""; render(); },
           }),
         ]),
       ]);
@@ -707,11 +769,12 @@ function renderByokSection() {
             placeholder: byok.hasSearchKey ? "输入新的博查 API Key" : "未设置（可选，不填则无法在线核验来源）",
             value: state.byokDraft.searchKey,
             onInput: (e) => { state.byokDraft.searchKey = e.target.value; },
+            onChange: (e) => { state.byokDraft.searchKey = e.target.value; },
           }),
           el("button", {
             type: "button", className: "btn", "aria-label": state.showSearchKey ? "隐藏博查 API Key" : "显示博查 API Key",
             text: state.showSearchKey ? "隐藏" : "显示",
-            onClick: () => { state.showSearchKey = !state.showSearchKey; render(); },
+            onClick: () => { syncByokDraftFromDom(); state.showSearchKey = !state.showSearchKey; render(); },
           }),
           byok.hasSearchKey ? el("button", {
             type: "button", className: "btn", text: "取消",
@@ -725,7 +788,7 @@ function renderByokSection() {
           el("input", { type: "text", readonly: true, value: "已保存 ••••••••", "aria-label": "博查 API Key 已保存" }),
           el("button", {
             type: "button", className: "btn", text: "更换",
-            onClick: () => { state.byokEditingSearchKey = true; state.byokDraft.searchKey = ""; render(); },
+            onClick: () => { syncByokDraftFromDom(); state.byokEditingSearchKey = true; state.byokDraft.searchKey = ""; render(); },
           }),
         ]),
       ]);
@@ -736,7 +799,24 @@ function renderByokSection() {
       el("label", { for: "byok-url", text: "接口地址" }),
       el("input", {
         id: "byok-url", type: "url", autocomplete: "off", spellcheck: false, value: state.byokDraft.baseUrl,
-        onInput: (e) => { state.byokDraft.baseUrl = e.target.value; },
+        onInput: (e) => {
+          const prevChanged = Boolean(byok.hasModelKey)
+            && normaliseUrlClient(state.byokDraft.baseUrl) !== normaliseUrlClient(byok.baseUrl);
+          state.byokDraft.baseUrl = e.target.value;
+          const nextChanged = Boolean(byok.hasModelKey)
+            && normaliseUrlClient(state.byokDraft.baseUrl) !== normaliseUrlClient(byok.baseUrl);
+          if (prevChanged !== nextChanged && !state.byokEditingModelKey) {
+            const start = e.target.selectionStart;
+            const end = e.target.selectionEnd;
+            render();
+            const restored = document.getElementById("byok-url");
+            restored?.focus();
+            if (restored && Number.isInteger(start) && Number.isInteger(end)) {
+              try { restored.setSelectionRange(start, end); } catch {}
+            }
+          }
+        },
+        onChange: (e) => { state.byokDraft.baseUrl = e.target.value; },
       }),
     ]),
     el("div", { className: "field" }, [
@@ -744,6 +824,7 @@ function renderByokSection() {
       el("input", {
         id: "byok-model", type: "text", autocomplete: "off", spellcheck: false, value: state.byokDraft.model,
         onInput: (e) => { state.byokDraft.model = e.target.value; },
+        onChange: (e) => { state.byokDraft.model = e.target.value; },
       }),
     ]),
     modelKeyBlock,
@@ -755,42 +836,50 @@ function renderByokSection() {
         className: "btn",
         disabled: state.busy,
         text: state.busy ? "正在测试…" : "测试连接",
-        onClick: () => void runAction("正在测试连接…", async () => {
-          const res = await api.testByok(state.byokDraft);
-          if (res.ok) state.byokTestResult = res.result;
-          else setNotice("err", res.message || "测试未能完成");
-          return res;
-        }),
+        onClick: () => {
+          syncByokDraftFromDom();
+          const snapshot = { ...state.byokDraft };
+          void runAction("正在测试连接…", async () => {
+            const res = await api.testByok(snapshot);
+            if (res.ok) state.byokTestResult = res.result;
+            else setNotice("err", res.message || "测试未能完成");
+            return res;
+          });
+        },
       }),
       el("button", {
         type: "button",
         className: "btn btn-primary",
         disabled: state.busy,
         text: "保存并应用",
-        onClick: () => void runAction("正在保存并应用…", async () => {
-          const res = await api.saveByok(state.byokDraft);
-          if (!res.ok) {
-            setNotice("err", res.message || "保存失败");
-            return res;
-          }
-          state.byokDraft.modelKey = "";
-          state.byokDraft.searchKey = "";
-          state.byokEditingModelKey = false;
-          state.byokEditingSearchKey = false;
-          const probe = await api.testCurrent();
-          if (probe.ok) {
-            state.byokTestResult = probe.result;
-            const modelOk = probe.result?.model?.ok;
-            if (!modelOk) {
-              setNotice("warn", "配置已保存并应用，但模型连接测试未通过，可点击右侧按钮恢复之前的模式。");
-            } else {
-              setNotice("ok", "已保存并切换到自定义 API Key 模式。");
+        onClick: () => {
+          syncByokDraftFromDom();
+          const snapshot = { ...state.byokDraft };
+          void runAction("正在保存并应用…", async () => {
+            const res = await api.saveByok(snapshot);
+            if (!res.ok) {
+              setNotice("err", res.message || "保存失败");
+              return res;
             }
-          } else {
-            setNotice("ok", "已保存并应用自定义 API Key 配置。");
-          }
-          return res;
-        }),
+            state.byokDraft.modelKey = "";
+            state.byokDraft.searchKey = "";
+            state.byokEditingModelKey = false;
+            state.byokEditingSearchKey = false;
+            const probe = await api.testCurrent();
+            if (probe.ok) {
+              state.byokTestResult = probe.result;
+              const modelOk = probe.result?.model?.ok;
+              if (!modelOk) {
+                setNotice("warn", "配置已保存并应用，但模型连接测试未通过，可点击右侧按钮恢复之前的模式。");
+              } else {
+                setNotice("ok", "已保存并切换到自定义 API Key 模式。");
+              }
+            } else {
+              setNotice("ok", "已保存并应用自定义 API Key 配置。");
+            }
+            return res;
+          });
+        },
       }),
       previousMode !== "byok" && state.notice?.tone === "warn" ? el("button", {
         type: "button",
@@ -904,8 +993,8 @@ function renderExtensionPage() {
   const appState = state.app;
   const sync = appState.extensionSync || {};
   const extDir = appState.paths?.extensionDir || "";
-  const isMac = appState.platform === "darwin";
-  const showFolderLabel = isMac ? "在访达中显示" : "在资源管理器中显示";
+  const showFolderLabel = getShowFolderLabel(appState.platform);
+  const locateGuide = getLocateFolderGuide(appState.platform);
   const st = appState.serverStatus;
   const extSeen = st?.extension_last_seen_at;
 
@@ -951,6 +1040,15 @@ function renderExtensionPage() {
     ]),
 
     el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: locateGuide.title }),
+      el("div", { className: "locate-tips" }, [
+        el("p", { style: "margin:0 0 6px", text: locateGuide.dragTip }),
+        el("p", { style: "margin:0 0 6px", text: locateGuide.pickerTip }),
+        el("p", { className: "field-hint", style: "margin:0", text: locateGuide.hiddenNote }),
+      ]),
+    ]),
+
+    el("section", { className: "panel" }, [
       el("ol", { className: "steps-list" }, [
         el("li", { className: "step-item" }, [
           el("span", { className: "step-num", text: "1" }),
@@ -972,7 +1070,7 @@ function renderExtensionPage() {
         ]),
         el("li", { className: "step-item" }, [
           el("span", { className: "step-num", text: "3" }),
-          el("div", { text: "把上面的扩展文件夹拖进页面，或点「加载已解压的扩展程序」后选择该文件夹" }),
+          el("div", { text: "把上面的扩展文件夹拖进页面，或点「加载已解压的扩展程序」后按上方定位方法选择该文件夹" }),
         ]),
       ]),
       makeGuideDiagrams(),
@@ -993,8 +1091,8 @@ function renderSettingsPage() {
   const appState = state.app;
   const cfg = appState.config;
   const host = appState.serverHost || {};
-  const isMac = appState.platform === "darwin";
-  const showFolderLabel = isMac ? "在访达中显示" : "在资源管理器中显示";
+  const showFolderLabel = getShowFolderLabel(appState.platform);
+  const autoLaunchSupported = appState.autoLaunchSupported !== false && appState.platform !== "linux";
 
   const sizeGroup = el("div", { className: "segmented", role: "radiogroup", "aria-label": "文字大小" },
     Object.entries(TEXT_SIZE_LABELS).map(([sizeKey, sizeLabel]) =>
@@ -1159,14 +1257,20 @@ function renderSettingsPage() {
 
     el("section", { className: "panel" }, [
       el("h2", { className: "panel-title", text: "通用" }),
-      el("label", { className: "check-row" }, [
-        el("input", {
-          type: "checkbox",
-          checked: appState.autoLaunch ? "checked" : undefined,
-          onChange: (e) => void runAction("", () => api.setAutoLaunch(e.target.checked)),
-        }),
-        el("span", { text: "登录系统时自动启动" }),
-      ]),
+      autoLaunchSupported
+        ? el("label", { className: "check-row" }, [
+            el("input", {
+              type: "checkbox",
+              checked: appState.autoLaunch ? "checked" : undefined,
+              onChange: (e) => void runAction("", () => api.setAutoLaunch(e.target.checked)),
+            }),
+            el("span", { text: "登录系统时自动启动" }),
+          ])
+        : el("p", {
+            className: "field-hint",
+            style: "margin:0 0 8px",
+            text: "Linux 桌面端暂不支持在应用内配置开机自启，可在系统的「启动应用程序」中手动添加。",
+          }),
       el("label", { className: "check-row" }, [
         el("input", {
           type: "checkbox",
@@ -1238,13 +1342,17 @@ function renderOnboarding() {
   }
 
   const extDir = state.app?.paths?.extensionDir || "";
+  const locateGuide = getLocateFolderGuide(state.app?.platform);
+  const showFolderLabel = getShowFolderLabel(state.app?.platform);
   obBody.replaceChildren(
     el("h3", { id: "ob-title", text: "将扩展加载到 Chrome / Edge" }),
-    el("p", { text: "1. 在浏览器打开 chrome://extensions 并开启「开发者模式」；2. 拖入下方扩展目录，或选择「加载已解压的扩展程序」。" }),
+    el("p", { text: "1. 在浏览器打开 chrome://extensions 并开启「开发者模式」；2. 拖入下方扩展文件夹，或点「加载已解压的扩展程序」选择该目录。" }),
+    el("p", { className: "field-hint", style: "margin:0 0 8px", text: locateGuide.onboardingShort }),
     el("div", { className: "mono-path", text: extDir }),
     el("div", { className: "btn-row", style: "justify-content:space-between" }, [
       el("div", { className: "btn-row", style: "margin:0" }, [
-        el("button", { type: "button", className: "btn", text: "打开扩展目录", onClick: () => void api.openPath("extension") }),
+        el("button", { type: "button", className: "btn", text: showFolderLabel, onClick: () => void api.openPath("extension") }),
+        el("button", { type: "button", className: "btn", text: "复制路径", onClick: () => void copyWithToast(extDir, "已复制扩展文件夹路径。") }),
         el("button", { type: "button", className: "btn", text: "复制 chrome://extensions", onClick: () => void copyWithToast("chrome://extensions", "已复制 chrome://extensions") }),
       ]),
       el("button", {
@@ -1392,7 +1500,7 @@ async function init() {
   state.app = appState;
   state.connTab = appState.config?.mode || "offline";
   state.byokDraft.baseUrl = appState.config?.byok?.baseUrl || "https://api.deepseek.com";
-  state.byokDraft.model = appState.config?.byok?.model || "deepseek-chat";
+  state.byokDraft.model = appState.config?.byok?.model || "deepseek-flash";
   state.relayOverrideDraft = appState.config?.relay?.urlOverride || appState.config?.relay?.defaultUrl || "";
   applyRootAttributes(appState);
   if (!appState.config?.firstRunCompleted) {

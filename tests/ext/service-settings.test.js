@@ -140,7 +140,7 @@ test("配对成功把会话交后台持久化，只含 token/expires_at/userId�
   const providers = h.nodes.get("providers");
   const model = findSection(providers, "model");
   assert.equal(findById(model, "model-base-url").value, "https://api.deepseek.com");
-  assert.equal(findById(model, "model-name").value, "deepseek-chat");
+  assert.equal(findById(model, "model-name").value, "deepseek-flash");
   assert.equal(findById(model, "model-key").value, "");
   const search = findSection(providers, "search");
   assert.equal(findById(search, "search-key").value, "");
@@ -152,7 +152,7 @@ test("配对成功把会话交后台持久化，只含 token/expires_at/userId�
 
 test("保存 Key：请求体带 Key，成功后输入框清空，Key 不进 DOM 文本也不进任何会话消息", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState(),
   };
   const h = setup(async (message) => {
@@ -168,7 +168,7 @@ test("保存 Key：请求体带 Key，成功后输入框清空，Key 不进 DOM 
   const model = findSection(h.nodes.get("providers"), "model");
   assert.match(textOf(model), /已配置/);
   assert.match(textOf(model), /API 基址：https:\/\/api\.deepseek\.com/);
-  assert.match(textOf(model), /模型名称：deepseek-chat/);
+  assert.match(textOf(model), /模型名称：deepseek-flash/);
 
   const edit = model.children[0].children[1];
   assert.equal(edit.textContent, "更换");
@@ -184,7 +184,7 @@ test("保存 Key：请求体带 Key，成功后输入框清空，Key 不进 DOM 
   const save = h.sent.find((message) => message.body?.action === "save");
   assert.deepEqual(save.body, {
     action: "save", provider: "model",
-    base_url: "https://api.deepseek.com", model: "deepseek-chat", key: "sk-abc123456",
+    base_url: "https://api.deepseek.com", model: "deepseek-flash", key: "sk-abc123456",
   });
   assert.equal(findById(model, "model-key").value, "", "保存成功后 Key 输入框必须清空");
   assert.equal(textOf(h.nodes.get("providers")).includes("sk-abc123456"), false, "Key 不能渲染进 DOM");
@@ -194,7 +194,7 @@ test("保存 Key：请求体带 Key，成功后输入框清空，Key 不进 DOM 
 });
 
 test("错误码映射到可见文案；会话过期回到配对区并说明原因", async () => {
-  const configured = { model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }), search: providerState() };
+  const configured = { model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }), search: providerState() };
   let failure = { ok: false, status: 400, error: { code: "invalid_url" } };
   const h = setup(async (message) => {
     if (message.body?.action === "save") return failure;
@@ -248,7 +248,7 @@ test("页面不碰扩展存储，也不在 HTML 里预置 Key", () => {
 });
 
 test("数据密钥丢失（locked）：状态写明本机密钥不可用，主按钮改为「重新录入」", async () => {
-  const lockedModel = providerState({ configured: true, saved: true, locked: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" });
+  const lockedModel = providerState({ configured: true, saved: true, locked: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" });
   const lockedSearch = providerState({ configured: true, saved: true, locked: true });
   const providers = { model: lockedModel, search: lockedSearch };
   const h = setup(async (message) => {
@@ -270,7 +270,7 @@ test("数据密钥丢失（locked）：状态写明本机密钥不可用，主�
   edit.fire("click");
   assert.equal(model.children[1].hidden, false);
   assert.equal(findById(model, "model-base-url").value, "https://api.deepseek.com");
-  assert.equal(findById(model, "model-name").value, "deepseek-chat");
+  assert.equal(findById(model, "model-name").value, "deepseek-flash");
   assert.equal(findById(model, "model-key").value, "");
   assert.equal(textOf(h.nodes.get("providers")).includes("sk-"), false);
 
@@ -284,7 +284,7 @@ test("数据密钥丢失（locked）：状态写明本机密钥不可用，主�
 
 test("未锁定（locked:false 或缺该字段）时保持现有「已配置 / 更换」表现", async () => {
   const providers = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true, locked: false }),
   };
   const h = setup(async () => ({ ok: true, status: 200, data: status(true, providers) }));
@@ -304,7 +304,7 @@ test("未锁定（locked:false 或缺该字段）时保持现有「已配置 / �
 
 test("退出配对：作废会话后清本地凭证、回配对区，并说明已保存的 Key 不会删除", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true }),
   };
   let unpairResponse = { ok: true, status: 200, data: status(false) };
@@ -354,7 +354,7 @@ test("退出配对：作废会话后清本地凭证、回配对区，并说明�
 
 test("测试连接：未配置时不显示；点击只测已保存配置，过程中禁用其它提交，成功给出型号与耗时", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState(),
   };
   let during = null;
@@ -369,7 +369,7 @@ test("测试连接：未配置时不显示；点击只测已保存配置，过�
         test: findById(model, "model-test").attributes.get("aria-disabled"),
         edit: model.children[0].children[1].attributes.get("aria-disabled"),
       };
-      return { ok: true, status: 200, data: { ok: true, model: "deepseek-chat", endpoint: "https://api.deepseek.com/chat/completions", latency_ms: 123 } };
+      return { ok: true, status: 200, data: { ok: true, model: "deepseek-flash", endpoint: "https://api.deepseek.com/chat/completions", latency_ms: 123 } };
     }
     return { ok: true, status: 200, data: status(true, configured) };
   });
@@ -404,7 +404,7 @@ test("测试连接：未配置时不显示；点击只测已保存配置，过�
 
   assert.equal(findById(model, "model-test").attributes.get("aria-disabled"), undefined, "测试结束后应恢复按钮");
   assert.equal(buttonByText(model, "保存").attributes.get("aria-disabled"), undefined);
-  assert.equal(textOf(model.children[2]), "连接正常（deepseek-chat，123 ms）");
+  assert.equal(textOf(model.children[2]), "连接正常（deepseek-flash，123 ms）");
   assert.equal(textOf(h.nodes.get("providers")).includes("sk-draft-should-not-leak"), false, "Key 不能出现在 DOM");
   assert.equal(textOf(h.nodes.get("providers")).includes("sk-abc"), false);
 
@@ -418,13 +418,13 @@ test("测试连接：未配置时不显示；点击只测已保存配置，过�
 
 test("测试连接失败：按 reason 给文案，冷却给 429 文案，会话失效回配对区", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState(),
   };
   const cases = [
-    [{ ok: true, status: 200, data: { ok: false, reason: "auth_failed", model: "deepseek-chat", endpoint: "https://api.deepseek.com/chat/completions", latency_ms: 42, status: 401 } },
+    [{ ok: true, status: 200, data: { ok: false, reason: "auth_failed", model: "deepseek-flash", endpoint: "https://api.deepseek.com/chat/completions", latency_ms: 42, status: 401 } },
       /服务端拒绝了这把 Key（401\/403），请检查 Key/],
-    [{ ok: true, status: 200, data: { ok: false, reason: "timeout", model: "deepseek-chat", endpoint: "https://api.deepseek.com/chat/completions" } },
+    [{ ok: true, status: 200, data: { ok: false, reason: "timeout", model: "deepseek-flash", endpoint: "https://api.deepseek.com/chat/completions" } },
       /请求超时，请检查网络或服务地址/],
     [{ ok: false, status: 429, error: { code: "too_many_tests" } }, /刚测试过，请几秒后再试/],
     [{ ok: true, status: 200, data: { ok: false, reason: "unexpected_output", model: "x", endpoint: "https://api.deepseek.com" } },
@@ -456,7 +456,7 @@ test("测试连接失败：按 reason 给文案，冷却给 429 文案，会话�
 
 test("删除入口：两个服务区在「已配置」时各有一个「删除」，未配置时不出现，确认区默认收起", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true }),
   };
   const h = setup(async () => ({ ok: true, status: 200, data: status(true, configured) }));
@@ -494,7 +494,7 @@ test("删除入口：两个服务区在「已配置」时各有一个「删除�
 
 test("点「删除」展开行内二次确认：文案按服务区分，取消后收起、焦点回到删除按钮、不发请求", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true, locked: true }),
   };
   const h = setup(async () => ({ ok: true, status: 200, data: status(true, configured) }));
@@ -533,7 +533,7 @@ test("点「删除」展开行内二次确认：文案按服务区分，取消�
 
 test("确认删除：只发 {action:\"clear\", provider}，用返回的 status 重新渲染，另一项服务不受影响", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true }),
   };
   const afterClear = { model: providerState(), search: configured.search };
@@ -602,7 +602,7 @@ test("确认删除：只发 {action:\"clear\", provider}，用返回的 status �
 
 test("删除遇 503：提示稍后重试，原配置显示保持不变", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState(),
   };
   const h = setup(async (message) => (message.body?.action === "clear"
@@ -617,7 +617,7 @@ test("删除遇 503：提示稍后重试，原配置显示保持不变", async (
   assert.match(textOf(model.children[2]), /本机凭据库暂时不可用，未能删除。稍后点「删除」重试/);
   assert.match(textOf(model), /已配置/);
   assert.match(textOf(model), /API 基址：https:\/\/api\.deepseek\.com/, "503 时基址保持不变");
-  assert.match(textOf(model), /模型名称：deepseek-chat/);
+  assert.match(textOf(model), /模型名称：deepseek-flash/);
   assert.equal(model.children[0].children[1].textContent, "更换");
   assert.equal(buttonByText(model, "删除").hidden, false, "删除失败后入口仍在");
   assert.equal(h.nodes.get("pairing").hidden, true);
@@ -626,7 +626,7 @@ test("删除遇 503：提示稍后重试，原配置显示保持不变", async (
 
 test("删除遇 401：清本地会话并回到配对区", async () => {
   const configured = {
-    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-chat" }),
+    model: providerState({ configured: true, saved: true, base_url: "https://api.deepseek.com", model: "deepseek-flash" }),
     search: providerState({ configured: true, saved: true }),
   };
   const h = setup(async (message) => {

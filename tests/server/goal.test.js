@@ -109,7 +109,7 @@ test("goal 进入 /api/profile 的 analyze 输入", async (t) => {
 
 test("目标结构化优先走模型：source=ai 且主题按权重降序归一", async (t) => {
   const app = await harness({
-    structureGoal: async () => ({ topics: [{ t: "game", w: 0.2 }, { t: "news", w: 0.2 }, { t: "bogus", w: 0.9 }], model: "deepseek-chat", degraded: false }),
+    structureGoal: async () => ({ topics: [{ t: "game", w: 0.2 }, { t: "news", w: 0.2 }, { t: "bogus", w: 0.9 }], model: "deepseek-flash", degraded: false }),
     parseGoal: () => ({ goal_topics: [{ t: "study", w: 1 }] }),
   });
   t.after(() => app.close());
@@ -125,8 +125,8 @@ test("目标结构化优先走模型：source=ai 且主题按权重降序归一"
 test("模型失败/返回空主题 → 退回关键词兜底：source=keyword，不 500", async (t) => {
   const cases = [
     { name: "抛错", structureGoal: async () => { throw new Error("boom"); } },
-    { name: "空主题", structureGoal: async () => ({ topics: [], model: "deepseek-chat", degraded: true }) },
-    { name: "全非法", structureGoal: async () => ({ topics: [{ t: "bogus", w: 1 }], model: "deepseek-chat", degraded: false }) },
+    { name: "空主题", structureGoal: async () => ({ topics: [], model: "deepseek-flash", degraded: true }) },
+    { name: "全非法", structureGoal: async () => ({ topics: [{ t: "bogus", w: 1 }], model: "deepseek-flash", degraded: false }) },
   ];
   for (const item of cases) {
     const app = await harness({ structureGoal: item.structureGoal, parseGoal: () => ({ goal_topics: [{ t: "study", w: 0.6 }, { t: "science", w: 0.4 }] }) });
@@ -152,7 +152,7 @@ test("整数 0 与 negative 权重被丢弃；body 显式 goal_topics 且无解�
 
 test("「放松」兜底：AI 与关键词两条路径都会补上放松组，source 语义不变", async (t) => {
   const cases = [
-    ["ai", { structureGoal: async () => ({ topics: [{ t: "news", w: 0.4 }, { t: "science", w: 0.35 }, { t: "tech", w: 0.25 }], model: "deepseek-chat", degraded: false }) }],
+    ["ai", { structureGoal: async () => ({ topics: [{ t: "news", w: 0.4 }, { t: "science", w: 0.35 }, { t: "tech", w: 0.25 }], model: "deepseek-flash", degraded: false }) }],
     ["keyword", { parseGoal: () => ({ goal_topics: [{ t: "news", w: 0.5 }, { t: "science", w: 0.5 }] }) }],
   ];
   for (const [name, deps] of cases) {

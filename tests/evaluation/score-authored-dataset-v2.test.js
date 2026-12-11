@@ -75,7 +75,7 @@ test("score-authored-dataset：Recall@8、deferred_accuracy、双模式、auto_o
   const makeReport = (bodyFetch) => ({
     dataset: "authored-bocha-v2",
     split: "dev",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     policy: "2026-11-29a",
     offline_check: false,
     body_fetch: bodyFetch,
@@ -154,7 +154,7 @@ test("score-authored-dataset：--allow-cross-version-extract 控制跨版本配�
   const extractReport = {
     dataset: "authored-bocha-v2",
     split: "dev",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     policy: "2026-11-27c",
     claim_prompt_version: "v10",
     offline_check: false,
@@ -167,7 +167,7 @@ test("score-authored-dataset：--allow-cross-version-extract 控制跨版本配�
   const judgeReport = {
     dataset: "authored-bocha-v2",
     split: "dev",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     policy: "2026-11-29a",
     stance_prompt_version: "v25",
     offline_check: false,

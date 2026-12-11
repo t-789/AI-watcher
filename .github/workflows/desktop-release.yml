@@ -23,6 +23,9 @@ jobs:
           - os: windows-latest
             platform: win
             arch_flag: "--x64"
+          - os: ubuntu-latest
+            platform: linux
+            arch_flag: "--x64"
     runs-on: ${{ matrix.os }}
     env:
       AI_WATCHER_RELAY_URL: ${{ inputs.relay_url || vars.AI_WATCHER_RELAY_URL || '' }}
@@ -69,4 +72,6 @@ jobs:
             desktop/dist/*.dmg
             desktop/dist/*.exe
             desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
           if-no-files-found: error

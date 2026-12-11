@@ -346,7 +346,12 @@ export function createAI(options = {}) {
     // 显示状态如实反映最近一次读取，包括读不到 Key 与地址非法。
     displayModel = modelName;
     displayEndpoint = endpoint.ok ? endpoint.base_url : requested;
-    if (!key || !endpoint.ok || !endpoint.chat_url.endsWith(CHAT_COMPLETIONS_PATH)) {
+    if (!key) {
+      displayMode = "degraded";
+      return null;
+    }
+    if (!endpoint.ok || !endpoint.chat_url.endsWith(CHAT_COMPLETIONS_PATH)) {
+      if (probe && !probe.failure) probe.failure = "bad_base_url";
       displayMode = "degraded";
       return null;
     }
@@ -976,8 +981,8 @@ export function createAI(options = {}) {
         probe.model = config?.model ?? displayModel;
         probe.endpoint = config?.endpoint ?? displayEndpoint;
         if (!config) {
-          // 已保存但解不开时不能说"还没配置"：页面会同时显示「已配置，但本机密钥不可用」和「还没有保存」。
-          const reason = ["credentials_locked", "credentials_unavailable"].includes(probe.failure)
+          // 已保存但解不开或接口地址格式不合法时不能误报成"还没配置"
+          const reason = ["credentials_locked", "credentials_unavailable", "bad_base_url"].includes(probe.failure)
             ? probe.failure : "not_configured";
           return { ok: false, reason, ...seen(), latency_ms: now() - started };
         }
@@ -994,7 +999,7 @@ export function createAI(options = {}) {
         const status = Number.isInteger(error?.status) ? error.status : null;
         const reason = controller.signal.aborted || error?.name === "TimeoutError"
           ? "timeout"
-          : ["credentials_locked", "credentials_unavailable", "not_configured"].includes(error?.code) ? error.code
+          : ["credentials_locked", "credentials_unavailable", "bad_base_url", "not_configured"].includes(error?.code) ? error.code
             : status === 401 || status === 403 ? "auth_failed"
               : status === 404 ? "endpoint_not_found"
                 : status !== null && status >= 500 ? "upstream_error"
