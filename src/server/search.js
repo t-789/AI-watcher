@@ -11,6 +11,7 @@ import { dirname } from "node:path";
 import { registrableDomain } from "../core/sources.js";
 import { FETCH, SEARCH } from "../core/constants.js";
 import { htmlToParagraphs } from "../core/page-text.js";
+import { beijingDayKey, MAX_SEARCH_DAILY_BUDGET } from "./usage-store.js";
 
 export { registrableDomain };
 
@@ -94,6 +95,7 @@ export function createSearch(options = {}) {
   }
 
   const counters = { requests: 0, cache_hits: 0, failures: 0, budget_blocked: 0 };
+  const onUsage = typeof options.onUsage === "function" ? options.onUsage : null;
   const cache = new Map(); // key -> { at, results }
   const usage = new Map(); // "YYYY-MM-DD" -> 次数
   loadState(cachePath, cache, usage);
@@ -103,8 +105,25 @@ export function createSearch(options = {}) {
   let tail = Promise.resolve(); // 串行队列
   let lastRequestAt = 0;
 
-  const dayKey = () => new Date(now()).toISOString().slice(0, 10);
+  const dayKey = () => beijingDayKey(now());
   const usedToday = () => usage.get(dayKey()) ?? 0;
+
+  function emitUsage(feature, { requests = 0, cache_hits = 0 } = {}) {
+    if (!onUsage) return;
+    try {
+      onUsage({
+        kind: "search",
+        feature: typeof feature === "string" && feature ? feature : "other",
+        provider,
+        model: "",
+        requests,
+        cache_hits,
+        at: now(),
+      });
+    } catch {
+      // 记账异常不影响检索主路径
+    }
+  }
 
   function activeEngines() {
     const t = now();
@@ -193,7 +212,7 @@ export function createSearch(options = {}) {
 
   // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封。
   // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
-  async function runLive(query, cancel, timeoutMs) {
+  async function runLive(query, cancel, timeoutMs, feature = "other") {
     if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason, requests: 0 }; // 熔断中：不再请求
     // dailyBudget = 0 表示这一档不限额（研发/评测期用 SEARCH_DAILY_BUDGET=0 打开）：
     // 仍然会记账，只是不再拦截。生产默认值仍在 constants.js 里。
@@ -215,6 +234,7 @@ export function createSearch(options = {}) {
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
     appendLine(cachePath, { u: dayKey() });
+    emitUsage(feature, { requests: 1, cache_hits: 0 });
     let raw;
     try {
       if (provider === "bocha") {
@@ -252,6 +272,7 @@ export function createSearch(options = {}) {
   async function search(rawQuery, options = {}) {
     const cancel = options?.signal ?? null;
     const timeoutMs = Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : null;
+    const feature = typeof options?.feature === "string" && options.feature ? options.feature : "other";
     const query = cleanQuery(rawQuery);
     if (!query) return { provider, mode, query, results: [], ok: false, notes: { reason: "bad_query", requests: 0 } };
     // 每次检索前读一次配置：用户刚换了 Key，下一次检索就该用新的。
@@ -264,6 +285,7 @@ export function createSearch(options = {}) {
     const maxCacheAge = Number.isFinite(options.maxCacheAgeMs) ? Math.max(0, Math.min(limits.cacheTtlMs, options.maxCacheAgeMs)) : limits.cacheTtlMs;
     if (hit && now() - hit.at >= 0 && now() - hit.at < maxCacheAge) {
       counters.cache_hits += 1;
+      emitUsage(feature, { requests: 0, cache_hits: 1 });
       return { ...base, ok: true, results: hit.results, notes: { from_cache: true, fetched_at: hit.at, requests: 0, cache_hits: 1 } };
     }
     // 独占取消的消费者不加入核验的共享在途请求；持久检索缓存仍复用。
@@ -271,7 +293,7 @@ export function createSearch(options = {}) {
     if (inflight.has(inflightKey)) return inflight.get(inflightKey);
 
     const job = (async () => {
-      const run = tail.then(() => runLive(query, cancel, timeoutMs));
+      const run = tail.then(() => runLive(query, cancel, timeoutMs, feature));
       tail = run.then(() => {}, () => {});
       const live = await run;
       if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
@@ -360,6 +382,13 @@ export function createSearch(options = {}) {
       disabledReason = null;
       blocked = null;
     },
+    setDailyBudget(limit) {
+      if (!Number.isInteger(limit) || limit < 0 || limit > MAX_SEARCH_DAILY_BUDGET) {
+        throw new RangeError("dailyBudget must be an integer between 0 and " + MAX_SEARCH_DAILY_BUDGET);
+      }
+      limits.dailyBudget = limit;
+      return { day: dayKey(), used: usedToday(), limit: limits.dailyBudget, unlimited: limits.dailyBudget === 0 };
+    },
     search,
     status: () => ({
       provider,
@@ -413,7 +442,7 @@ export function createSearchChain(providers) {
         attempts.push({ provider: p.provider, ok: false, reason: "cancelled", results: 0, requests: 0 });
         break;
       }
-      const out = await p.search(query, { signal: cancel, maxCacheAgeMs: options.maxCacheAgeMs, isolationKey: options.isolationKey, timeoutMs: options.timeoutMs });
+      const out = await p.search(query, { signal: cancel, maxCacheAgeMs: options.maxCacheAgeMs, isolationKey: options.isolationKey, timeoutMs: options.timeoutMs, feature: options.feature });
       const used = Number.isFinite(out.notes?.requests) ? out.notes.requests : out.notes?.from_cache ? 0 : 1;
       spent += used;
       attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true, requests: used });
@@ -434,6 +463,10 @@ export function createSearchChain(providers) {
     providerNames: list.map((p) => p.provider),
     get mode() {
       return list.some((p) => p.mode === "live") ? "live" : "disabled";
+    },
+    setDailyBudget(limit) {
+      const target = list.find((p) => p.provider === "bocha") ?? list[0];
+      return target.setDailyBudget(limit);
     },
     search,
     status: () => {
@@ -687,7 +720,7 @@ export function createSourceLinkChecker(options = {}) {
     const hit = cache.get(url);
     if (hit && now() - hit.checked_at < (hit.state === "reachable" ? 3600000 : 300000)) return { ...hit, cached: true };
     if (inflight.has(url)) return inflight.get(url);
-    const today = new Date(now()).toISOString().slice(0, 10);
+    const today = beijingDayKey(now());
     if (today !== day) { day = today; used = 0; }
     if (used >= (options.dailyBudget ?? 100)) return { state: "budget_exhausted", http_status: null };
     used++;

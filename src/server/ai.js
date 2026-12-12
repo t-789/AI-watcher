@@ -319,10 +319,30 @@ export function createAI(options = {}) {
   let readFailure = null;
   const counters = { requests: 0, cache_hits: 0, failures: 0, labeled: 0, narratives: 0, claims: 0, stances: 0, plans: 0, refines: 0, selections: 0 };
   const usage = { http_attempts: 0, metered_responses: 0, prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 0, completion_tokens: 0 };
+  const onUsage = typeof options.onUsage === "function" ? options.onUsage : null;
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(CHAT_QUEUE_CONCURRENCY);
   // 记录不支持 reasoning_effort 参数的端点×模型身份（进程内缓存，避免重复触发 400 回退）。
   const unsupportedReasoningIdentities = new Set();
+
+  function providerLabel(endpointUrl) {
+    try {
+      const host = new URL(String(endpointUrl ?? "")).hostname.toLowerCase();
+      if (host === "api.deepseek.com" || host.endsWith(".deepseek.com")) return "deepseek";
+    } catch {
+      // ignore
+    }
+    return "custom";
+  }
+
+  function emitUsage(entry) {
+    if (!onUsage) return;
+    try {
+      onUsage({ kind: "llm", at: now(), ...entry });
+    } catch {
+      // 记账异常不影响模型主链路
+    }
+  }
 
   // 每次真正发请求前读一次配置。读到空配置 / 无 Key / 地址非法 → null，
   // 调用方按既有方式降级（不请求、不写缓存）。返回的 Key 只属于这一次请求。
@@ -443,6 +463,7 @@ export function createAI(options = {}) {
     let config = requestOptions.signal ? await withSignal(readConfig(probe), requestOptions.signal) : await readConfig(probe);
     if (!config) throw codedError(probe.failure);
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
+    const feature = typeof requestOptions.feature === "string" && requestOptions.feature ? requestOptions.feature : "other";
     const timeoutMs = Number.isFinite(requestOptions.timeoutMs) && requestOptions.timeoutMs > 0 ? requestOptions.timeoutMs : TIMEOUT_MS;
     const reasoningEffort = typeof requestOptions.reasoningEffort === "string" && requestOptions.reasoningEffort.trim()
       ? requestOptions.reasoningEffort.trim() : null;
@@ -450,6 +471,9 @@ export function createAI(options = {}) {
     let usedVersion = config.version;
     let restarts = 0;
     let reasoningFallbackUsed = false;
+    let sentHttp = false;
+    let lastProvider = providerLabel(config.endpoint);
+    let lastModel = config.model;
     for (let attempt = 0; attempt < (requestOptions.maxAttempts ?? MAX_ATTEMPTS); attempt += 1) {
       requestOptions.signal?.throwIfAborted();
       if (attempt > 0) {
@@ -493,6 +517,9 @@ export function createAI(options = {}) {
       try {
         requestOptions.onRequest?.();
         usage.http_attempts += 1;
+        sentHttp = true;
+        lastProvider = providerLabel(config.endpoint);
+        lastModel = config.model;
         const response = await fetchImpl(config.chatUrl, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + config.key },
@@ -524,21 +551,57 @@ export function createAI(options = {}) {
         }
         const payload = await response.json();
         // 即使模型正文无法解析，服务商已经报告的用量也应计入。
-        const { prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens } = payload?.usage ?? {};
-        if ([prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens].every((n) => Number.isSafeInteger(n) && n >= 0)) {
+        const metered = extractTokenUsage(payload?.usage);
+        if (metered) {
           usage.metered_responses += 1;
-          usage.prompt_cache_hit_tokens += prompt_cache_hit_tokens;
-          usage.prompt_cache_miss_tokens += prompt_cache_miss_tokens;
-          usage.completion_tokens += completion_tokens;
+          usage.prompt_cache_hit_tokens += metered.prompt_cache_hit_tokens;
+          usage.prompt_cache_miss_tokens += metered.prompt_cache_miss_tokens;
+          usage.completion_tokens += metered.completion_tokens;
         }
+        emitUsage({
+          feature,
+          provider: lastProvider,
+          model: lastModel,
+          requests: 1,
+          cache_hits: 0,
+          prompt_cache_hit_tokens: metered?.prompt_cache_hit_tokens ?? 0,
+          prompt_cache_miss_tokens: metered?.prompt_cache_miss_tokens ?? 0,
+          completion_tokens: metered?.completion_tokens ?? 0,
+        });
         const content = payload?.choices?.[0]?.message?.content ?? "";
         return parseJsonObject(content);
       } catch (error) {
-        if (requestOptions.signal?.aborted) throw error;
+        if (requestOptions.signal?.aborted) {
+          if (sentHttp) {
+            emitUsage({
+              feature,
+              provider: lastProvider,
+              model: lastModel,
+              requests: 1,
+              cache_hits: 0,
+              prompt_cache_hit_tokens: 0,
+              prompt_cache_miss_tokens: 0,
+              completion_tokens: 0,
+            });
+          }
+          throw error;
+        }
         lastError = error; // 网络/超时 → 重试
         // 45s 长超时已耗尽时不再盲目发起第二次 45s 重试，直接交由上层如实降级
         if (timeoutMs > TIMEOUT_MS && error?.name === "TimeoutError") break;
       }
+    }
+    if (sentHttp) {
+      emitUsage({
+        feature,
+        provider: lastProvider,
+        model: lastModel,
+        requests: 1,
+        cache_hits: 0,
+        prompt_cache_hit_tokens: 0,
+        prompt_cache_miss_tokens: 0,
+        completion_tokens: 0,
+      });
     }
     counters.failures += 1;
     throw lastError ?? new Error("request failed");
@@ -558,7 +621,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "label" });
     } catch {
       parsed = null;
     }
@@ -586,6 +649,7 @@ export function createAI(options = {}) {
       const stored = lookupCache(baseKey, identity);
       if (stored.value) {
         counters.cache_hits += 1;
+        emitUsage({ feature: "label", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: stored.model ?? displayModel, requests: 0, cache_hits: 1 });
         // 缓存命中要报这份结果当初是哪个模型产出的，不能写成默认模型。
         settled.set(item.content_id, settle(item, stored.value, "cache", true, stored.model));
       } else {
@@ -619,7 +683,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "narrative" });
     } catch {
       parsed = null;
     }
@@ -642,7 +706,7 @@ export function createAI(options = {}) {
         "grade 只能是 match（主要需求明确满足）、partial（满足一部分且仍有用）、" +
         "irrelevant（明确不符合主要需求或排除条件）、unknown（材料不足以判断）。" +
         "原因须基于给出的标题和简介，不能补写视频未提供的内容。",
-        JSON.stringify({ goal, title, description }), { used, maxAttempts: 1, maxTokens: 240 },
+        JSON.stringify({ goal, title, description }), { used, maxAttempts: 1, maxTokens: 240, feature: "other" },
       );
       const reason = clipText(answer?.reason, 180);
       if (!["match", "partial", "irrelevant", "unknown"].includes(answer?.grade) || !reason) {
@@ -685,7 +749,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload), { used });
+      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "narrative" });
     } catch {
       parsed = null;
     }
@@ -714,6 +778,7 @@ export function createAI(options = {}) {
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
+      emitUsage({ feature: "verify", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: displayModel, requests: 0, cache_hits: 1 });
       return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], accepted_keys: sources.accepted_keys, model: displayModel, cached: true, degraded: false, truncated: sources.truncated };
     }
     if (!config) return empty;
@@ -727,7 +792,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none" });
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -755,6 +820,7 @@ export function createAI(options = {}) {
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.stances)) {
       counters.cache_hits += 1;
+      emitUsage({ feature: "verify", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: displayModel, requests: 0, cache_hits: 1 });
       return { stances: hit.stances, model: displayModel, cached: true, degraded: false };
     }
     if (!config) return { stances: [], model: displayModel, cached: false, degraded: true };
@@ -776,7 +842,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none" });
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -804,6 +870,7 @@ export function createAI(options = {}) {
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.claims)) {
       counters.cache_hits += 1;
+      emitUsage({ feature: "verify", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: displayModel, requests: 0, cache_hits: 1 });
       return { claims: hit.claims, deferred: Array.isArray(hit.deferred) ? hit.deferred : [], plan_version: hit.plan_version ?? PLAN_VERSION, accepted_keys: sources.accepted_keys, model: displayModel, cached: true, degraded: false, truncated: sources.truncated };
     }
     if (!config) return empty;
@@ -817,7 +884,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none" });
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -843,6 +910,7 @@ export function createAI(options = {}) {
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && typeof hit.action === "string") {
       counters.cache_hits += 1;
+      emitUsage({ feature: "verify", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: displayModel, requests: 0, cache_hits: 1 });
       return { ...hit, model: displayModel, cached: true, degraded: false };
     }
     if (!config) return refused;
@@ -865,7 +933,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none" });
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -900,6 +968,7 @@ export function createAI(options = {}) {
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.picked)) {
       counters.cache_hits += 1;
+      emitUsage({ feature: "verify", provider: providerLabel(config?.endpoint ?? displayEndpoint), model: displayModel, requests: 0, cache_hits: 1 });
       return { ...hit, model: displayModel, cached: true, degraded: false };
     }
     if (!config) return { picked: [], skipped_known: [], reasons: {}, model: displayModel, cached: false, degraded: true };
@@ -907,7 +976,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "none" });
+      parsed = await callChat(SELECT_SYSTEM_PROMPT, JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -948,7 +1017,7 @@ export function createAI(options = {}) {
     const used = {};
     try {
       const value = await callChat(system, JSON.stringify(input), { used, signal: requestOptions.signal,
-        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "review" ? 1400 : 2400 });
+        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "review" ? 1400 : 2400, feature: "perspectives" });
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
@@ -998,7 +1067,7 @@ export function createAI(options = {}) {
         // 附带 reasoningEffort="none" 并放宽 maxTokens：思考型模型（如 DeepSeek/Qwen 思考态）在 max_tokens=32 时
         // 会把额度全消耗在 reasoning_content 里导致 content 为空、误报 unexpected_output；非思考模型仍只吐几个 token。
         const parsed = await callChat(PING_SYSTEM_PROMPT, JSON.stringify({ task: "ping" }),
-          { used, signal: controller.signal, maxTokens: 1024, maxAttempts: 1, reasoningEffort: "none" });
+          { used, signal: controller.signal, maxTokens: 1024, maxAttempts: 1, reasoningEffort: "none", feature: "other" });
         const answer = typeof parsed?.ok === "string" ? parsed.ok.trim().toUpperCase() : "";
         return parsed?.ok === true || answer === "OK"
           ? { ok: true, ...seen(), latency_ms: now() - started }
@@ -1947,6 +2016,27 @@ export function clipText(value, max) {
   if (!trimmed) return null;
   const chars = [...trimmed];
   return chars.length > max ? chars.slice(0, max).join("") : trimmed;
+}
+
+function extractTokenUsage(rawUsage) {
+  if (!rawUsage || typeof rawUsage !== "object") return null;
+  const hit = rawUsage.prompt_cache_hit_tokens;
+  const miss = rawUsage.prompt_cache_miss_tokens;
+  const comp = rawUsage.completion_tokens;
+  if ([hit, miss, comp].every((n) => Number.isSafeInteger(n) && n >= 0)) {
+    return { prompt_cache_hit_tokens: hit, prompt_cache_miss_tokens: miss, completion_tokens: comp };
+  }
+  const prompt = rawUsage.prompt_tokens;
+  if ([prompt, comp].every((n) => Number.isSafeInteger(n) && n >= 0)) {
+    const cached = rawUsage.prompt_tokens_details?.cached_tokens;
+    const cachedTokens = Number.isSafeInteger(cached) && cached >= 0 && cached <= prompt ? cached : 0;
+    return {
+      prompt_cache_hit_tokens: cachedTokens,
+      prompt_cache_miss_tokens: prompt - cachedTokens,
+      completion_tokens: comp,
+    };
+  }
+  return null;
 }
 
 function sha1(text) {

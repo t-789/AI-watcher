@@ -763,7 +763,7 @@ export function createVerifier(deps = {}) {
 
   // legacy：检索 → 评估 →（结论不确定且还有没问过的服务商时）补问一次、合并重判 → 文案 → 落库
   async function verifyClaimLegacy(contentId, claim, ctx, signal = null) {
-    const searchOpts = {};
+    const searchOpts = { feature: "verify" };
     if (Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0) searchOpts.timeoutMs = ctx.searchTimeoutMs;
     if (signal) searchOpts.signal = signal;
     const found = search ? await search.search(claim.query, searchOpts) : { ok: false, notes: { reason: "disabled" } };
@@ -846,6 +846,7 @@ export function createVerifier(deps = {}) {
       const found = await search.search(query, {
         maxRequests: Math.max(1, left),
         signal,
+        feature: "verify",
         ...(Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0 ? { timeoutMs: ctx.searchTimeoutMs } : {}),
       });
       searchRuns.push(searchRun(step, query, found));

@@ -12,6 +12,18 @@ const MODE_LABELS = {
   offline: "仅本地分析",
 };
 
+const USAGE_FEATURE_LABELS = {
+  verify: "事实核验",
+  label: "内容打标",
+  perspectives: "专业视角",
+  narrative: "推荐观察",
+  stream_analysis: "浏览分析",
+  other: "其他",
+};
+
+const DEFAULT_SEARCH_DAILY_BUDGET = 1000;
+const MAX_SEARCH_DAILY_BUDGET = 100000;
+
 const state = {
   app: null,
   page: "overview",
@@ -33,6 +45,14 @@ const state = {
   relayOverrideOpen: false,
   relayOverrideDraft: "",
   onboardingStep: 0, // 0=未显示, 1|2|3
+  usage: null,
+  usageDays: 7,
+  usageLoading: false,
+  usageError: "",
+  budgetDraft: "",
+  budgetError: "",
+  budgetSaveState: "idle", // idle | saving | saved | error
+  budgetSaveMessage: "",
 };
 
 const mount = document.getElementById("page-mount");
@@ -73,6 +93,24 @@ function el(tag, attrs = {}, children = []) {
 
 function fmtCredits(n) {
   return Number(n || 0).toFixed(1);
+}
+
+function fmtInt(n) {
+  const num = Number(n || 0);
+  return Number.isFinite(num) ? Math.trunc(num).toLocaleString("zh-CN") : "0";
+}
+
+function fmtCompactTokens(n) {
+  const num = Number(n || 0);
+  if (!Number.isFinite(num) || num <= 0) return "0";
+  if (num >= 10_000) return `${(num / 10_000).toFixed(1)} 万`;
+  return fmtInt(num);
+}
+
+function setProgressWidth(node, pct) {
+  const safe = Math.max(0, Math.min(100, Number(pct) || 0));
+  node.style.width = `${safe}%`;
+  return node;
 }
 
 function fmtRelativeTime(iso) {
@@ -311,7 +349,7 @@ function renderOverviewPage() {
         el("span", { className: "quota-num", text: quota ? `已用 ${fmtCredits(used)} / ${fmtCredits(limit)}` : "正在读取…" }),
       ]),
       el("div", { className: "quota-track", role: "progressbar", "aria-valuenow": ratio, "aria-valuemin": 0, "aria-valuemax": 100 }, [
-        el("div", { className: `quota-fill ${low ? "warn" : ""}`, style: `width:${ratio}%` }),
+        setProgressWidth(el("div", { className: `quota-fill ${low ? "warn" : ""}` }), ratio),
       ]),
       el("p", {
         className: `quota-note ${low ? "warn" : ""}`,
@@ -319,6 +357,39 @@ function renderOverviewPage() {
           ? "额度即将用完。额度用完后核验和专业视角暂停，推荐观察的本地统计不受影响（北京时间 0 点重置）。"
           : "北京时间 0 点重置。用于内容核验、专业视角与视频标注。",
       }),
+    ]));
+  }
+
+  // 今日用量摘要（按北京时间统计，点击查看详情进入「用量与额度」）
+  if (host.state === "running" && appState.usage) {
+    const u = appState.usage;
+    const todayTokens = Number(u.today?.llm?.total_tokens || 0);
+    const budget = u.budget || {};
+    const searchUsed = Number(budget.used ?? u.today?.search?.requests ?? 0);
+    const searchLimit = Number(budget.limit ?? DEFAULT_SEARCH_DAILY_BUDGET);
+    const unlimited = budget.unlimited === true || searchLimit === 0;
+    const searchRatio = !unlimited && searchLimit > 0 ? searchUsed / searchLimit : 0;
+    const searchTone = !unlimited && searchLimit > 0 ? (searchRatio >= 1 ? "err" : searchRatio >= 0.8 ? "warn" : "") : "";
+    const searchText = unlimited ? `${fmtInt(searchUsed)} 次（不限）` : `${fmtInt(searchUsed)} / ${fmtInt(searchLimit)} 次`;
+
+    nodes.push(el("section", { className: "panel" }, [
+      el("div", { className: "overview-usage-row" }, [
+        el("div", {}, [
+          el("div", { className: "overview-usage-title", text: `今日用量（北京时间 ${u.today?.day || ""}）` }),
+          el("div", { className: "overview-usage-stats" }, [
+            "模型 ",
+            el("strong", { text: `${fmtCompactTokens(todayTokens)} Token` }),
+            " · 博查检索 ",
+            el("strong", { className: searchTone, text: searchText }),
+          ]),
+        ]),
+        el("button", {
+          type: "button",
+          className: "btn-text",
+          text: "查看详情",
+          onClick: () => switchPage("usage"),
+        }),
+      ]),
     ]));
   }
 
@@ -989,6 +1060,503 @@ function makeGuideDiagrams() {
   ]);
 }
 
+function currentUsageData() {
+  return state.usage || state.app?.usage || null;
+}
+
+function currentSearchLimit() {
+  const u = currentUsageData();
+  const limit = u?.budget?.limit ?? state.app?.serverStatus?.search?.budget?.limit;
+  return Number.isInteger(limit) ? limit : DEFAULT_SEARCH_DAILY_BUDGET;
+}
+
+function syncBudgetDraftFromData() {
+  const active = document.activeElement;
+  if (active && active.id === "usage-bocha-budget") return;
+  state.budgetDraft = String(currentSearchLimit());
+  state.budgetError = "";
+}
+
+function validateBudgetInput(rawText) {
+  const trimmed = String(rawText ?? "").trim();
+  if (!trimmed) {
+    return { ok: false, empty: true, message: "请输入 0 到 100000 的整数（0 表示不设限制）" };
+  }
+  if (/^-/.test(trimmed)) {
+    return { ok: false, empty: false, message: "次数不能小于 0（0 表示不设限制）" };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return { ok: false, empty: false, message: "请输入 0 到 100000 之间的整数（0 表示不设限制）" };
+  }
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num) || num < 0) {
+    return { ok: false, empty: false, message: "次数不能小于 0（0 表示不设限制）" };
+  }
+  if (num > MAX_SEARCH_DAILY_BUDGET) {
+    return { ok: false, empty: false, message: `上限不能超过 ${fmtInt(MAX_SEARCH_DAILY_BUDGET)} 次` };
+  }
+  return { ok: true, value: num };
+}
+
+let budgetSaveTimer = null;
+let budgetSaveSeq = 0;
+
+function updateBudgetFeedbackDom() {
+  const input = document.getElementById("usage-bocha-budget");
+  const feedback = document.getElementById("usage-budget-feedback");
+  if (input) {
+    input.classList.toggle("invalid", Boolean(state.budgetError));
+    input.setAttribute("aria-invalid", state.budgetError ? "true" : "false");
+  }
+  if (feedback) {
+    let cls = "budget-feedback";
+    let text = "";
+    if (state.budgetError) {
+      cls += " err";
+      text = state.budgetError;
+    } else if (state.budgetSaveState === "saving") {
+      text = "正在保存并生效…";
+    } else if (state.budgetSaveState === "saved" && state.budgetSaveMessage) {
+      cls += " ok";
+      text = state.budgetSaveMessage;
+    } else if (state.budgetSaveState === "error" && state.budgetSaveMessage) {
+      cls += " err";
+      text = state.budgetSaveMessage;
+    } else {
+      const limit = currentSearchLimit();
+      text = limit === 0 ? "当前：不设限制" : `当前：每日 ${fmtInt(limit)} 次`;
+    }
+    feedback.className = cls;
+    feedback.textContent = text;
+  }
+}
+
+async function commitSearchBudget(nextLimit, { forceRenderAll = false } = {}) {
+  const seq = ++budgetSaveSeq;
+  state.budgetError = "";
+  state.budgetSaveState = "saving";
+  state.budgetSaveMessage = "正在保存并生效…";
+  updateBudgetFeedbackDom();
+
+  const res = await api.setSearchDailyBudget(nextLimit);
+  if (seq !== budgetSaveSeq) return;
+
+  if (!res?.ok) {
+    state.budgetSaveState = "error";
+    state.budgetSaveMessage = res?.message || "保存失败，请确认本地服务正在运行。";
+    updateBudgetFeedbackDom();
+    return;
+  }
+
+  if (res.state) {
+    state.app = res.state;
+    applyRootAttributes(res.state);
+  }
+  if (state.usage) {
+    state.usage = {
+      ...state.usage,
+      budget: res.data?.budget || { ...(state.usage.budget || {}), limit: nextLimit, unlimited: nextLimit === 0 },
+      settings: { search_daily_budget: nextLimit },
+    };
+  }
+  // 如果当前选择了 1 天或 30 天视图，顺便在后台刷新一次匹配当前天数的用量数据
+  if (state.usageDays !== 7) {
+    const refreshed = await api.getUsage(state.usageDays);
+    if (seq === budgetSaveSeq && refreshed?.ok && refreshed.usage) {
+      state.usage = refreshed.usage;
+    }
+  }
+  if (seq !== budgetSaveSeq) return;
+
+  state.budgetDraft = String(nextLimit);
+  state.budgetSaveState = "saved";
+  state.budgetSaveMessage = nextLimit === 0 ? "已设为不限制（即时生效）" : `已设为每日 ${fmtInt(nextLimit)} 次（即时生效）`;
+
+  const active = document.activeElement;
+  if (!forceRenderAll && active && active.id === "usage-bocha-budget") {
+    const sectionNode = document.getElementById("usage-stats-panel");
+    if (sectionNode) {
+      const nextPanel = buildUsageStatsPanel();
+      sectionNode.replaceWith(nextPanel);
+    }
+    updateBudgetFeedbackDom();
+    return;
+  }
+  render();
+}
+
+async function loadUsageData(days = state.usageDays, { silent = false } = {}) {
+  if (!silent) {
+    state.usageLoading = true;
+    state.usageError = "";
+    render();
+  }
+  const res = await api.getUsage(days);
+  state.usageLoading = false;
+  if (res?.ok && res.usage) {
+    state.usage = res.usage;
+    state.usageError = "";
+    if (days === 7 && state.app) state.app.usage = res.usage;
+    syncBudgetDraftFromData();
+  } else {
+    state.usageError = res?.message || "无法获取本机用量数据。";
+  }
+  const active = document.activeElement;
+  if (active && active.id === "usage-bocha-budget") {
+    const sectionNode = document.getElementById("usage-stats-panel");
+    if (sectionNode) sectionNode.replaceWith(buildUsageStatsPanel());
+    updateBudgetFeedbackDom();
+    return;
+  }
+  render();
+}
+
+function buildUsageStatsPanel() {
+  const u = currentUsageData();
+  const days = state.usageDays || 7;
+  const rangeOptions = [
+    [1, "今日"],
+    [7, "近 7 天"],
+    [30, "近 30 天"],
+  ];
+
+  const rangeGroup = el("div", {
+    className: "usage-range-group",
+    role: "radiogroup",
+    "aria-label": "统计时间范围",
+  }, rangeOptions.map(([d, label]) => el("button", {
+    type: "button",
+    className: "usage-range-btn",
+    role: "radio",
+    "aria-checked": String(days === d),
+    text: label,
+    onClick: () => {
+      if (state.usageDays === d) return;
+      state.usageDays = d;
+      void loadUsageData(d);
+    },
+  })));
+
+  const header = el("div", { className: "usage-section-head" }, [
+    el("h2", { className: "panel-title", text: "用量" }),
+    el("div", { className: "usage-toolbar" }, [
+      rangeGroup,
+      el("button", {
+        type: "button",
+        className: "btn-text",
+        disabled: state.usageLoading,
+        text: state.usageLoading ? "刷新中…" : "刷新",
+        onClick: () => void loadUsageData(state.usageDays),
+      }),
+    ]),
+  ]);
+
+  if (!u) {
+    return el("section", { id: "usage-stats-panel", className: "panel" }, [
+      header,
+      el("p", {
+        className: "field-hint",
+        text: state.usageError || (state.usageLoading ? "正在读取本机用量统计…" : "暂无用量统计。"),
+      }),
+    ]);
+  }
+
+  const todayLlm = u.today?.llm || {};
+  const todaySearch = u.today?.search || {};
+  const budget = u.budget || {};
+  const searchUsed = Number(budget.used ?? todaySearch.requests ?? 0);
+  const searchLimit = Number(budget.limit ?? DEFAULT_SEARCH_DAILY_BUDGET);
+  const unlimited = budget.unlimited === true || searchLimit === 0;
+  const searchRatio = !unlimited && searchLimit > 0 ? searchUsed / searchLimit : 0;
+  const searchPct = !unlimited && searchLimit > 0 ? Math.min(100, Math.round(searchRatio * 100)) : 0;
+  const searchTone = !unlimited && searchLimit > 0 ? (searchRatio >= 1 ? "err" : searchRatio >= 0.8 ? "warn" : "") : "";
+
+  const tokenCard = el("div", { className: "metric-card" }, [
+    el("div", { className: "metric-label" }, [
+      el("span", { text: `今日模型 Token（${u.today?.day || ""}）` }),
+    ]),
+    el("div", { className: "metric-value", text: fmtInt(todayLlm.total_tokens || 0) }),
+    el("div", {
+      className: "metric-sub",
+      text: `输入 ${fmtInt(todayLlm.prompt_cache_miss_tokens || 0)} · 缓存命中 ${fmtInt(todayLlm.prompt_cache_hit_tokens || 0)} · 输出 ${fmtInt(todayLlm.completion_tokens || 0)}`,
+    }),
+    el("div", {
+      className: "metric-sub",
+      text: `外部请求 ${fmtInt(todayLlm.requests || 0)} 次 · 本地缓存命中 ${fmtInt(todayLlm.cache_hits || 0)} 次`,
+    }),
+  ]);
+
+  let bochaNotice = "本地缓存命中不计入每日检索额度。";
+  if (!unlimited && searchRatio >= 1) {
+    bochaNotice = "今日检索额度已用完，可在下方调高上限或明日北京时间 0 点恢复，推荐观察本地统计不受影响。";
+  } else if (!unlimited && searchRatio >= 0.8) {
+    bochaNotice = "今日检索用量已达上限的 80%，接近上限后将暂停联网检索。";
+  }
+
+  const bochaChildren = [
+    el("div", { className: "metric-label" }, [
+      el("span", { text: `今日博查检索（${budget.day || u.today?.day || ""}）` }),
+    ]),
+    el("div", {
+      className: "metric-value",
+      text: unlimited ? `${fmtInt(searchUsed)} 次 · 不设限制` : `${fmtInt(searchUsed)} / ${fmtInt(searchLimit)} 次`,
+    }),
+  ];
+  if (!unlimited && searchLimit > 0) {
+    bochaChildren.push(
+      el("div", {
+        className: "quota-track usage-bocha-track",
+        role: "progressbar",
+        "aria-valuenow": searchPct,
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+      }, [
+        setProgressWidth(el("div", { className: `quota-fill ${searchTone}` }), searchPct),
+      ]),
+    );
+  }
+  bochaChildren.push(
+    el("div", {
+      className: "metric-sub",
+      text: `本地缓存命中 ${fmtInt(todaySearch.cache_hits || 0)} 次（不计额度）`,
+    }),
+    el("p", { className: `quota-note ${searchTone}`, text: bochaNotice }),
+  );
+
+  const bochaCard = el("div", { className: `metric-card ${searchTone}` }, bochaChildren);
+
+  const cardsGrid = el("div", { className: "usage-cards-grid" }, [tokenCard, bochaCard]);
+
+  // 分模块占比
+  const featureRows = Array.isArray(u.by_feature) ? u.by_feature : [];
+  const totalRangeTokens = Number(u.totals?.llm?.total_tokens || 0);
+  const totalRangeSearch = Number(u.totals?.search?.requests || 0);
+  const rangeLabel = days === 1 ? "今日" : `近 ${days} 天`;
+
+  const featureBlock = [el("h3", { className: "usage-subhead", text: `${rangeLabel}分模块占比` })];
+  if (!featureRows.length) {
+    featureBlock.push(el("p", {
+      className: "field-hint",
+      text: `${rangeLabel}暂无模型或检索调用记录。`,
+    }));
+  } else {
+    featureBlock.push(el("div", { className: "usage-breakdown-list" }, featureRows.map((row) => {
+      const tokens = Number(row.llm?.total_tokens || 0);
+      const searches = Number(row.search?.requests || 0);
+      const share = totalRangeTokens > 0
+        ? Math.round((tokens / totalRangeTokens) * 100)
+        : totalRangeSearch > 0
+          ? Math.round((searches / totalRangeSearch) * 100)
+          : 0;
+      const parts = [];
+      if (tokens > 0 || row.llm?.requests > 0) parts.push(`${fmtInt(tokens)} Token`);
+      if (searches > 0) parts.push(`${fmtInt(searches)} 次检索`);
+      if (!parts.length && (row.llm?.cache_hits > 0 || row.search?.cache_hits > 0)) {
+        parts.push(`缓存命中 ${fmtInt((row.llm?.cache_hits || 0) + (row.search?.cache_hits || 0))} 次`);
+      }
+      return el("div", { className: "usage-breakdown-item" }, [
+        el("div", { className: "usage-breakdown-row" }, [
+          el("span", { className: "usage-breakdown-name", text: USAGE_FEATURE_LABELS[row.feature] || row.feature }),
+          el("span", { className: "usage-breakdown-nums", text: `${share}% · ${parts.join(" · ")}` }),
+        ]),
+        el("div", { className: "usage-bar-track" }, [
+          setProgressWidth(el("div", { className: "usage-bar-fill" }), share),
+        ]),
+      ]);
+    })));
+  }
+
+  // 按日趋势（days > 1 时展示）
+  const trendBlock = [];
+  const dailyRows = Array.isArray(u.daily) ? [...u.daily].reverse() : [];
+  if (days > 1 && dailyRows.length) {
+    trendBlock.push(el("h3", { className: "usage-subhead", text: `${rangeLabel}按日明细（北京时间）` }));
+    trendBlock.push(el("div", { className: "usage-daily-wrap" }, [
+      el("table", { className: "usage-daily-table" }, [
+        el("thead", {}, [
+          el("tr", {}, [
+            el("th", { text: "日期" }),
+            el("th", { className: "num", text: "模型 Token" }),
+            el("th", { className: "num", text: "LLM 请求" }),
+            el("th", { className: "num", text: "博查检索" }),
+          ]),
+        ]),
+        el("tbody", {}, dailyRows.map((d) => el("tr", {}, [
+          el("td", { text: d.day }),
+          el("td", { className: "num", text: fmtInt(d.llm?.total_tokens || 0) }),
+          el("td", { className: "num", text: fmtInt(d.llm?.requests || 0) }),
+          el("td", { className: "num", text: fmtInt(d.search?.requests || 0) }),
+        ]))),
+      ]),
+    ]));
+  }
+
+  return el("section", { id: "usage-stats-panel", className: "panel" }, [
+    header,
+    cardsGrid,
+    ...featureBlock,
+    ...trendBlock,
+    el("p", {
+      className: "field-hint usage-footnote",
+      text: "统计按北京时间（UTC+8）每日 00:00 切分，仅记录请求次数与 Token 数值；清空浏览数据不会清空用量记录。由于自定义端点未统一提供单价，此处不估算费用金额。",
+    }),
+  ]);
+}
+
+function buildUsageBudgetPanel() {
+  const limit = currentSearchLimit();
+  const draftVal = state.budgetDraft === "" && state.budgetError === "" ? String(limit) : state.budgetDraft;
+
+  const inputNode = el("input", {
+    id: "usage-bocha-budget",
+    className: `budget-input${state.budgetError ? " invalid" : ""}`,
+    type: "number",
+    min: "0",
+    max: String(MAX_SEARCH_DAILY_BUDGET),
+    step: "1",
+    inputmode: "numeric",
+    value: draftVal,
+    "aria-describedby": "usage-budget-desc",
+    "aria-invalid": state.budgetError ? "true" : "false",
+    onInput: (e) => {
+      state.budgetDraft = e.target.value;
+      clearTimeout(budgetSaveTimer);
+      const check = validateBudgetInput(e.target.value);
+      if (!check.ok) {
+        state.budgetError = check.message;
+        state.budgetSaveState = "idle";
+        state.budgetSaveMessage = "";
+        updateBudgetFeedbackDom();
+        return;
+      }
+      state.budgetError = "";
+      if (check.value === currentSearchLimit()) {
+        state.budgetSaveState = "idle";
+        state.budgetSaveMessage = "";
+        updateBudgetFeedbackDom();
+        return;
+      }
+      state.budgetSaveState = "saving";
+      state.budgetSaveMessage = "即将生效…";
+      updateBudgetFeedbackDom();
+      budgetSaveTimer = setTimeout(() => {
+        void commitSearchBudget(check.value);
+      }, 300);
+    },
+    onChange: (e) => {
+      clearTimeout(budgetSaveTimer);
+      const check = validateBudgetInput(e.target.value);
+      if (!check.ok) {
+        state.budgetError = check.message;
+        updateBudgetFeedbackDom();
+        return;
+      }
+      if (check.value !== currentSearchLimit()) {
+        void commitSearchBudget(check.value);
+      }
+    },
+    onBlur: (e) => {
+      clearTimeout(budgetSaveTimer);
+      const trimmed = String(e.target.value ?? "").trim();
+      if (!trimmed) {
+        state.budgetDraft = String(currentSearchLimit());
+        state.budgetError = "";
+        state.budgetSaveState = "idle";
+        state.budgetSaveMessage = "";
+        render();
+        return;
+      }
+      const check = validateBudgetInput(trimmed);
+      if (check.ok && check.value !== currentSearchLimit()) {
+        void commitSearchBudget(check.value, { forceRenderAll: true });
+      }
+    },
+    onKeydown: (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(budgetSaveTimer);
+        const check = validateBudgetInput(e.target.value);
+        if (!check.ok) {
+          state.budgetError = check.message;
+          updateBudgetFeedbackDom();
+          return;
+        }
+        void commitSearchBudget(check.value);
+      }
+    },
+  });
+
+  let feedbackCls = "budget-feedback";
+  let feedbackText = limit === 0 ? "当前：不设限制" : `当前：每日 ${fmtInt(limit)} 次`;
+  if (state.budgetError) {
+    feedbackCls += " err";
+    feedbackText = state.budgetError;
+  } else if (state.budgetSaveState === "saving") {
+    feedbackText = "正在保存并生效…";
+  } else if (state.budgetSaveState === "saved" && state.budgetSaveMessage) {
+    feedbackCls += " ok";
+    feedbackText = state.budgetSaveMessage;
+  } else if (state.budgetSaveState === "error" && state.budgetSaveMessage) {
+    feedbackCls += " err";
+    feedbackText = state.budgetSaveMessage;
+  }
+
+  return el("section", { id: "usage-budget-panel", className: "panel" }, [
+    el("h2", { className: "panel-title", text: "每日额度上限设置" }),
+    el("div", { className: "field usage-budget-field" }, [
+      el("label", { for: "usage-bocha-budget", text: "博查每日检索上限" }),
+      el("div", { className: "budget-control-row" }, [
+        inputNode,
+        el("span", { className: "budget-unit", text: "次 / 日" }),
+        limit !== DEFAULT_SEARCH_DAILY_BUDGET ? el("button", {
+          type: "button",
+          className: "btn-text",
+          text: `恢复默认 (${DEFAULT_SEARCH_DAILY_BUDGET})`,
+          onClick: () => {
+            clearTimeout(budgetSaveTimer);
+            state.budgetDraft = String(DEFAULT_SEARCH_DAILY_BUDGET);
+            void commitSearchBudget(DEFAULT_SEARCH_DAILY_BUDGET, { forceRenderAll: true });
+          },
+        }) : null,
+        el("span", { id: "usage-budget-feedback", className: feedbackCls, role: "status", text: feedbackText }),
+      ]),
+    ]),
+    el("p", {
+      id: "usage-budget-desc",
+      className: "field-hint usage-budget-desc",
+      text: "说明：博查每日检索上限默认 1000 次，按北京时间每日 00:00 重置，调整方块中的数字后即时生效。次数不能小于 0，等于 0 表示不设限制；达到上限后将暂停联网检索，推荐观察的本地统计不受影响。",
+    }),
+  ]);
+}
+
+function renderUsagePage() {
+  const appState = state.app;
+  const host = appState.serverHost || {};
+  const nodes = [
+    renderNotice(),
+    el("h1", { className: "page-title", text: "用量与额度" }),
+    el("p", { className: "page-desc", text: "统计本机服务发出的模型 Token 与博查联网检索次数，按北京时间每日 0 点切分。" }),
+  ];
+
+  if (host.state !== "running") {
+    nodes.push(el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "本地服务未运行" }),
+      el("p", { className: "field-hint usage-offline-hint", text: "本地服务启动后即可查看用量统计并调整博查每日检索上限。" }),
+      el("button", {
+        type: "button",
+        className: "btn btn-primary",
+        disabled: state.busy,
+        text: "重启本地服务",
+        onClick: () => void runAction("正在重启本地服务…", () => api.restartLocalServer()),
+      }),
+    ]));
+    return nodes;
+  }
+
+  nodes.push(buildUsageStatsPanel(), buildUsageBudgetPanel());
+  return nodes;
+}
+
 function renderExtensionPage() {
   const appState = state.app;
   const sync = appState.extensionSync || {};
@@ -1447,6 +2015,11 @@ function switchPage(nextPage) {
         render();
       }
     });
+  } else if (nextPage === "usage") {
+    state.budgetSaveState = "idle";
+    state.budgetSaveMessage = "";
+    syncBudgetDraftFromData();
+    void loadUsageData(state.usageDays, { silent: Boolean(currentUsageData()) });
   }
   render();
 }
@@ -1461,6 +2034,7 @@ function render() {
   if (state.page === "overview") nodes = renderOverviewPage();
   else if (state.page === "connection") nodes = renderConnectionPage();
   else if (state.page === "extension") nodes = renderExtensionPage();
+  else if (state.page === "usage") nodes = renderUsagePage();
   else if (state.page === "settings") nodes = renderSettingsPage();
   mount.replaceChildren(...nodes.filter(Boolean));
 }
@@ -1483,16 +2057,20 @@ api.onShortcut((action) => {
   }
 });
 
-// 概览页可见时每 12 秒轮询本地服务状态（不打中转站）
+// 概览页 / 用量页可见时每 12 秒轮询本地服务状态（不打中转站）
 setInterval(() => {
-  if (document.hidden || state.page !== "overview" || state.busy) return;
-  void api.refreshOverview({ includeQuota: false }).then((next) => {
-    if (next) {
-      state.app = next;
-      applyRootAttributes(next);
-      render();
-    }
-  });
+  if (document.hidden || state.busy) return;
+  if (state.page === "overview") {
+    void api.refreshOverview({ includeQuota: false }).then((next) => {
+      if (next) {
+        state.app = next;
+        applyRootAttributes(next);
+        render();
+      }
+    });
+  } else if (state.page === "usage") {
+    void loadUsageData(state.usageDays, { silent: true });
+  }
 }, 12_000);
 
 async function init() {

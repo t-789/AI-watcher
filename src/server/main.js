@@ -15,6 +15,7 @@ import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
 import { createCredentialStore } from "./credentials-store.js";
 import { describeCredentialState } from "./credential-status.js";
+import { createUsageStore, parseSearchDailyBudget } from "./usage-store.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -79,6 +80,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     mode: clockMode,
     latest: clockMode === "dataset" ? latestTimestamp(store.getItems(), store.getExposures(), store.getActions()) : null,
   });
+  const usageStore = createUsageStore({ file: join(dir, "usage.db"), now: () => clock.now() });
   // 凭据库：与浏览数据分开的 credentials.sqlite；Key 每次调用前按需解密，不在启动时缓存。
   // 旧版 Windows 注册表里的 Key 只在首次迁移时读一次，之后不再走那条通道。
   const credentialStore = createCredentialStore({ dataDir: dir });
@@ -112,7 +114,12 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     return credentialStore.read({ service: "search" });
   };
   const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
-  const ai = createAI({ resolveConfig: readModelConfig, cachePath: join(dir, "ai-cache.jsonl"), perspectiveQueue: perspectivesMode !== "0" });
+  const ai = createAI({
+    resolveConfig: readModelConfig,
+    cachePath: join(dir, "ai-cache.jsonl"),
+    perspectiveQueue: perspectivesMode !== "0",
+    onUsage: (entry) => usageStore.record(entry),
+  });
   const labeler = createLabeler({
     store,
     ai,
@@ -120,14 +127,17 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   });
   // 检索：只使用博查 API。SEARCH_PROVIDER=auto（默认）|bocha|none。
   //   历史 searxng 值作为兼容别名走博查，不再启动本地 SearXNG 或发往该服务。
-  // SEARCH_DAILY_BUDGET：覆盖每日检索额度；0 = 不限（仍记账）。留空用 constants.js 的默认值。
-  const dailyBudgetRaw = String(process.env.SEARCH_DAILY_BUDGET ?? "").trim();
-  const dailyBudget = /^\d+$/.test(dailyBudgetRaw) ? Number(dailyBudgetRaw) : undefined;
+  // 每日检索上限优先级：用户保存的配置 > SEARCH_DAILY_BUDGET 环境变量 > constants.js 默认值（1000）。
+  const savedDailyBudget = parseSearchDailyBudget(store.getConfig("search_daily_budget"));
+  const envDailyBudget = parseSearchDailyBudget(process.env.SEARCH_DAILY_BUDGET);
+  const dailyBudget = savedDailyBudget ?? envDailyBudget ?? undefined;
+  const searchBudgetSource = savedDailyBudget !== null ? "user" : envDailyBudget !== null ? "env" : "default";
   const makeSearch = () =>
     createSearch({
       provider: "bocha",
       resolveConfig: readSearchConfig,
       cachePath: join(dir, "search-cache-bocha.jsonl"),
+      onUsage: (entry) => usageStore.record(entry),
       ...(dailyBudget === undefined ? {} : { dailyBudget }),
     });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
@@ -218,6 +228,8 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     perspectives,
     perspectivesAutomatic: perspectivesMode === "1",
     search,
+    usageStore,
+    searchBudgetSource,
     sourceLinks: createSourceLinkChecker(),
     analyze,
     clock,
@@ -446,6 +458,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const shutdown = () => {
     server.close(() => {
       if (streamAnalysis) streamAnalysis.close();
+      usageStore.close();
       credentialStore.close();
       store.close();
       process.exit(0);

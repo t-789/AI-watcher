@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("aiWatcherDesktop", {
   getAppState: () => ipcRenderer.invoke("app:get-state"),
   refreshOverview: (opts) => ipcRenderer.invoke("app:refresh-overview", opts),
+  getUsage: (days) => ipcRenderer.invoke("usage:get", days),
+  setSearchDailyBudget: (limit) => ipcRenderer.invoke("usage:set-budget", limit),
   relayLogin: (payload) => ipcRenderer.invoke("relay:login", payload),
   relayRegister: (payload) => ipcRenderer.invoke("relay:register", payload),
   relayLogout: () => ipcRenderer.invoke("relay:logout"),

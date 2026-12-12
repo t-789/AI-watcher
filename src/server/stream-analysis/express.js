@@ -112,7 +112,7 @@ export function createExpress({ ai = null, timeoutMs = 12000, log = () => {} } =
     const payload = payloadOf(sheet);
     const user = JSON.stringify(payload) + (feedback ? "\n\n上一次输出有这些问题，请改正后重新输出完整 JSON：\n- " + feedback.join("\n- ") : "");
     const used = {};
-    const parsed = await withTimeout(ai.rawChat(SYSTEM_PROMPT, user, { used }), timeoutMs);
+    const parsed = await withTimeout(ai.rawChat(SYSTEM_PROMPT, user, { used, feature: "stream_analysis" }), timeoutMs);
     return { parsed, model: used.model ?? ai.model ?? null };
   }
 

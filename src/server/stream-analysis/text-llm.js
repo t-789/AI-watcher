@@ -182,7 +182,7 @@ export function createTextLlm({ ai = null, timeoutMs = 8000, log = () => {} } = 
     let raw = null;
     const used = {};
     try {
-      raw = await withTimeout(ai.rawChat(SYSTEM_PROMPT, JSON.stringify(payload), { used }), timeoutMs);
+      raw = await withTimeout(ai.rawChat(SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "stream_analysis" }), timeoutMs);
     } catch (error) {
       log("[mine] 目标文本模型解析失败，退回纯规则：" + (error && error.message ? error.message : String(error)));
       return { available: true, reason: "failed", parsed: null, dropped: [], model: used.model ?? ai.model ?? null };

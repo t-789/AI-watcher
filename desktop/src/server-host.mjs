@@ -241,6 +241,18 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
     });
   }
 
+  function getUsage(days = 7) {
+    const d = Number.isInteger(days) && days >= 1 && days <= 90 ? days : 7;
+    return localFetch(`/api/usage?days=${d}`);
+  }
+
+  function setUsageSettings(payload) {
+    return localFetch("/api/usage/settings", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
   function resetData() {
     return localFetch("/api/reset", {
       method: "POST",
@@ -260,6 +272,8 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
     getStatus,
     getDisplaySettings,
     setDisplaySettings,
+    getUsage,
+    setUsageSettings,
     resetData,
   };
 }

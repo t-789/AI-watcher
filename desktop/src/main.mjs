@@ -33,6 +33,7 @@ let cleanExitDone = false;
 let extensionSyncState = { status: "synced", version: defaults.version, path: paths.extensionTargetDir, error: null };
 let latestQuota = null;
 let latestServerStatus = null;
+let latestUsage = null;
 let lastSyncedDisplaySize = "standard";
 let lastCrashNotifiedAt = 0;
 
@@ -72,6 +73,7 @@ function buildAppState() {
     autoLaunchSupported,
     serverHost: hostInfo,
     serverStatus: latestServerStatus,
+    usage: latestUsage,
     quota: latestQuota,
     extensionSync: extensionSyncState,
   };
@@ -139,8 +141,13 @@ function updateTray() {
 async function refreshServerSnapshot({ includeQuota = false } = {}) {
   const hostInfo = serverHost.getInfo();
   if (hostInfo.state === "running") {
-    const [st, disp] = await Promise.all([serverHost.getStatus(), serverHost.getDisplaySettings()]);
+    const [st, disp, usg] = await Promise.all([
+      serverHost.getStatus(),
+      serverHost.getDisplaySettings(),
+      serverHost.getUsage(7),
+    ]);
     if (st.ok && st.data) latestServerStatus = st.data;
+    if (usg.ok && usg.data) latestUsage = usg.data;
     if (disp.ok && disp.data?.text_size && disp.data.text_size !== lastSyncedDisplaySize) {
       lastSyncedDisplaySize = disp.data.text_size;
       configStore.updateGeneral({ textSize: disp.data.text_size });
@@ -148,6 +155,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
     }
   } else {
     latestServerStatus = null;
+    latestUsage = null;
   }
 
   const cfg = configStore.getPublicConfig();
@@ -356,7 +364,8 @@ function installMenu() {
         { label: "概览", accelerator: "CmdOrCtrl+1", click: () => sendShortcut({ type: "nav", page: "overview" }) },
         { label: "服务连接", accelerator: "CmdOrCtrl+2", click: () => sendShortcut({ type: "nav", page: "connection" }) },
         { label: "浏览器扩展", accelerator: "CmdOrCtrl+3", click: () => sendShortcut({ type: "nav", page: "extension" }) },
-        { label: "设置与诊断", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "settings" }) },
+        { label: "用量与额度", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "usage" }) },
+        { label: "设置与诊断", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "settings" }) },
         { type: "separator" },
         { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
         { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
@@ -378,6 +387,32 @@ function registerIpc() {
 
   ipcMain.handle("app:refresh-overview", async (_e, opts = {}) => {
     return refreshServerSnapshot({ includeQuota: opts?.includeQuota === true });
+  });
+
+  ipcMain.handle("usage:get", async (_e, days = 7) => {
+    const d = Number.isInteger(days) && days >= 1 && days <= 90 ? days : 7;
+    const res = await serverHost.getUsage(d);
+    if (!res.ok || !res.data) {
+      return { ok: false, message: "本地服务未响应，无法获取用量统计。" };
+    }
+    if (d === 7) latestUsage = res.data;
+    return { ok: true, usage: res.data };
+  });
+
+  ipcMain.handle("usage:set-budget", async (_e, limit) => {
+    const res = await serverHost.setUsageSettings({ search_daily_budget: limit });
+    if (!res.ok || !res.data?.ok) {
+      return {
+        ok: false,
+        message: res.data?.error?.message || "保存每日检索上限失败，请确认本地服务正在运行。",
+      };
+    }
+    const [st, usg] = await Promise.all([serverHost.getStatus(), serverHost.getUsage(7)]);
+    if (st.ok && st.data) latestServerStatus = st.data;
+    if (usg.ok && usg.data) latestUsage = usg.data;
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, data: res.data, state };
   });
 
   ipcMain.handle("relay:login", async (_e, payload = {}) => {

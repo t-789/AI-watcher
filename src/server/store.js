@@ -258,6 +258,7 @@ export function createStore(options = {}) {
   function reset() {
     const cleared = counts();
     const savedTextSize = stmts.getConfig.get("display_text_size")?.value ?? null;
+    const savedSearchDailyBudget = stmts.getConfig.get("search_daily_budget")?.value ?? null;
     db.exec("BEGIN");
     try {
       db.exec("DELETE FROM debug_records");
@@ -267,6 +268,7 @@ export function createStore(options = {}) {
       stmts.clearGoal.run();
       stmts.clearConfig.run();
       if (savedTextSize != null) stmts.setConfig.run("display_text_size", savedTextSize);
+      if (savedSearchDailyBudget != null) stmts.setConfig.run("search_daily_budget", savedSearchDailyBudget);
       stmts.clearSegments.run();
       stmts.clearCoverage.run();
       stmts.clearVisits.run();

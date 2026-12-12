@@ -238,7 +238,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       }
       const remaining = config.maxRequests - r.requests.search;
       if (remaining <= 0) { complete = false; continue; }
-      const out = await abortable(search.search(query, { signal, maxRequests: remaining, maxCacheAgeMs: config.cacheMs, isolationKey: r.run_id }), signal);
+      const out = await abortable(search.search(query, { signal, maxRequests: remaining, maxCacheAgeMs: config.cacheMs, isolationKey: r.run_id, feature: "perspectives" }), signal);
       signal.throwIfAborted();
       r.requests.search += out.notes?.requests ?? (out.notes?.from_cache ? 0 : 1);
       const fetchedAt = out.notes?.fetched_at;

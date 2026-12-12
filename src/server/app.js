@@ -4,7 +4,14 @@ import { captureSummary, diagnosticReport } from "./diagnostics.js";
 // TOPICS 是契约 §1 冻结的表（数据，不是行为模块）；store / labeler / analyze / clock 全部走 deps 注入。
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
-import { TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
+import { SEARCH, TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
+import {
+  beijingDayKey,
+  MAX_SEARCH_DAILY_BUDGET,
+  parseSearchDailyBudget,
+  recentBeijingDays,
+  USAGE_TIMEZONE,
+} from "./usage-store.js";
 
 const MAX_WHY_CHARS = 40; // 与 ai.js 的 reasons 同口径
 
@@ -649,6 +656,96 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true, text_size: nextSize });
   }
 
+  function buildBudgetSnapshot(todayDay) {
+    const saved = parseSearchDailyBudget(typeof store.getConfig === "function" ? store.getConfig("search_daily_budget") : null);
+    const searchStatus = typeof deps.search?.status === "function" ? deps.search.status() : null;
+    const source = saved !== null ? "user" : (deps.searchBudgetSource === "env" ? "env" : "default");
+    const limit = Number.isInteger(searchStatus?.budget?.limit)
+      ? searchStatus.budget.limit
+      : (saved ?? SEARCH.dailyBudget.bocha);
+    return {
+      day: searchStatus?.budget?.day ?? todayDay,
+      used: Number(searchStatus?.budget?.used ?? 0),
+      limit,
+      unlimited: limit === 0,
+      source,
+      provider: searchStatus?.provider ?? "bocha",
+      mode: searchStatus?.mode ?? "disabled",
+      budget_blocked: Number(searchStatus?.budget_blocked ?? 0),
+    };
+  }
+
+  function emptyUsageReport(days, nowMs) {
+    const dayList = recentBeijingDays(days, nowMs);
+    const emptyDay = (day) => ({
+      ...(day ? { day } : {}),
+      llm: {
+        requests: 0,
+        cache_hits: 0,
+        prompt_cache_hit_tokens: 0,
+        prompt_cache_miss_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+      },
+      search: { requests: 0, cache_hits: 0 },
+    });
+    return {
+      timezone: USAGE_TIMEZONE,
+      days,
+      today: emptyDay(dayList[dayList.length - 1]),
+      totals: emptyDay(null),
+      daily: dayList.map((d) => emptyDay(d)),
+      by_feature: [],
+      by_feature_today: [],
+    };
+  }
+
+  async function handleUsage(req, res, url) {
+    const rawDays = url.searchParams.get("days");
+    let days = 7;
+    if (rawDays !== null && rawDays !== "") {
+      if (!/^\d+$/.test(rawDays.trim())) {
+        throw new HttpError(400, "BAD_REQUEST", "days 必须是 1 到 90 之间的整数");
+      }
+      const parsed = Number(rawDays.trim());
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 90) {
+        throw new HttpError(400, "BAD_REQUEST", "days 必须是 1 到 90 之间的整数");
+      }
+      days = parsed;
+    }
+    const nowMs = clock.now();
+    const report = typeof deps.usageStore?.query === "function"
+      ? deps.usageStore.query({ days, nowMs })
+      : emptyUsageReport(days, nowMs);
+    const budget = buildBudgetSnapshot(report.today?.day ?? beijingDayKey(nowMs));
+    sendJSON(res, 200, {
+      ok: true,
+      ...report,
+      budget,
+      settings: { search_daily_budget: budget.limit },
+    });
+  }
+
+  async function handleUsageSettings(req, res) {
+    const body = await readJSON(req);
+    const raw = body?.search_daily_budget;
+    if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 0 || raw > MAX_SEARCH_DAILY_BUDGET) {
+      throw new HttpError(
+        400,
+        "BAD_REQUEST",
+        "search_daily_budget 必须是 0 到 " + MAX_SEARCH_DAILY_BUDGET + " 之间的整数（0 表示不设限制）",
+      );
+    }
+    if (typeof store.setConfig === "function") store.setConfig("search_daily_budget", String(raw));
+    if (typeof deps.search?.setDailyBudget === "function") deps.search.setDailyBudget(raw);
+    const budget = buildBudgetSnapshot(beijingDayKey(clock.now()));
+    sendJSON(res, 200, {
+      ok: true,
+      settings: { search_daily_budget: raw },
+      budget,
+    });
+  }
+
   async function handleReset(req, res) {
     const body = await readJSON(req);
     if (body.confirm !== true) throw new HttpError(400, "CONFIRM_REQUIRED", "需要 {confirm:true} 才清空数据");
@@ -689,6 +786,8 @@ export function createApp(deps = {}) {
   add("GET", "/api/diagnostics", handleDiagnostics);
   add("GET", "/api/display-settings", handleDisplaySettings);
   add("POST", "/api/display-settings", handleDisplaySettings);
+  add("GET", "/api/usage", handleUsage);
+  add("POST", "/api/usage/settings", handleUsageSettings);
   add("POST", "/api/reset", handleReset);
 
   async function dispatch(req, res) {

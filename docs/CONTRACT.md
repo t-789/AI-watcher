@@ -447,3 +447,14 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
   - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search }`。
 
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
+
+## 本机用量与检索额度
+
+**账本隔离与日切口径。** 本地服务在同数据目录下维护独立 SQLite 文件 `usage.db`（WAL），建表 `usage_daily(day, kind, feature, provider, model, requests, cache_hits, prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens, updated_at)`，主键为 `(day, kind, feature, provider, model)`。`kind` 取 `llm | search`；`feature` 取 `label | verify | perspectives | narrative | stream_analysis | other`。仅存请求次数与 Token 数值聚合，不记录视频标题、URL、查询词或密钥。日切时区统一为北京时间 `Asia/Shanghai`（`search.js` 的每日计数与配额闸门同步使用北京时间日切）。`POST /api/reset` 不清空 `usage.db`，并保留 `config.search_daily_budget`。
+
+**博查每日检索上限。** 用户的每日上限设置持久化于主库 `config.search_daily_budget`（合法值：`0` 表示不设限制，或 `1 ~ 100000` 的整数；不能小于 `0`）。启动时优先级为：`config.search_daily_budget` > `SEARCH_DAILY_BUDGET` 环境变量 > 默认值 `1000`。通过 `search.setDailyBudget(limit)` 热更新，修改后即时生效且无需重启服务。
+
+| 方法和路径 | 请求 | 响应 |
+| --- | --- | --- |
+| `GET /api/usage` | 查询参数 `days?`（`1 ~ 90` 整数，默认 `7`；非法返回 `400 BAD_REQUEST`） | `{ ok:true, timezone:"Asia/Shanghai", days, today, totals, daily, by_feature, by_feature_today, budget:{day, used, limit, unlimited, source, provider, mode, budget_blocked}, settings:{search_daily_budget} }` |
+| `POST /api/usage/settings` | `{ search_daily_budget: number }`（`0 ~ 100000` 整数，负数/小数/字符串/超限返回 `400 BAD_REQUEST`） | 持久化并热更新检索上限，返回 `{ ok:true, settings:{search_daily_budget}, budget }` |
