@@ -35,6 +35,10 @@ export function createVerifier(deps = {}) {
   // 核验策略（docs/PLAN-AGENT-SEARCH.md §5）：研发阶段默认 legacy，显式 VERIFY_SEARCH_STRATEGY=agent 才启用；
   // 各护航挡位可通过 preferredStrategy / maxClaims / allowBodyFetch 覆盖当前轮次策略。
   const baseStrategy = deps.strategy === "agent" ? "agent" : "legacy";
+  const retrySearchTimeoutMs = Number.isFinite(deps.retrySearchTimeoutMs) && deps.retrySearchTimeoutMs > 0 ? deps.retrySearchTimeoutMs : 15000;
+  const retryDeadlineBaseMs = Number.isFinite(deps.retryDeadlineBaseMs) && deps.retryDeadlineBaseMs > 0 ? deps.retryDeadlineBaseMs : 120000;
+  const retryDeadlinePerClaimMs = Number.isFinite(deps.retryDeadlinePerClaimMs) && deps.retryDeadlinePerClaimMs >= 0 ? deps.retryDeadlinePerClaimMs : 30000;
+  const retryDeadlineMaxMs = Number.isFinite(deps.retryDeadlineMaxMs) && deps.retryDeadlineMaxMs > 0 ? deps.retryDeadlineMaxMs : 600000;
   const explicitSchedule = deps.schedule ?? {};
   const bounded = (raw, fallback, min, max) => (raw !== null && raw !== undefined && raw !== "" && Number.isFinite(Number(raw)))
     ? Math.max(min, Math.min(max, Number(raw)))
@@ -423,7 +427,7 @@ export function createVerifier(deps = {}) {
     } else {
       out = await ai.extractClaims(input);
     }
-    return await narrowClaim(contentId, item, out, { profile, activeStrategy });
+    return await narrowClaim(contentId, item, out, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true });
   }
 
   // 抽出来的是候选（≤8），再花一次调用挑值得核的 ≤maxClaims 条。选择失败就保留原候选前 maxClaims 条，
@@ -464,6 +468,41 @@ export function createVerifier(deps = {}) {
     }
     const staleKeys = new Set(staleClaims.map(claimKey));
     const priority = (claim) => staleKeys.has(claimKey(claim)) ? 0 : pendingKeys.has(claimKey(claim)) ? 1 : 2;
+    if (options.unlimitedClaims === true) {
+      const retryMerged = [];
+      const seenKeys = new Set();
+      const pushClaim = (claim) => {
+        if (!claim?.text) return;
+        const k = claimKey(claim);
+        if (seenKeys.has(k) || verified.has(claimIdentity(claim))) return;
+        seenKeys.add(k);
+        retryMerged.push(claim);
+      };
+      for (const verdict of stored) {
+        if (!fresh(verdict, activeStrategy) && verdict?.claim?.text) pushClaim(verdict.claim);
+      }
+      for (const claim of restored) pushClaim(claim);
+      for (const claim of unverified) pushClaim(claim);
+      const sortedRetry = [...retryMerged].sort((a, b) => priority(a) - priority(b));
+      return {
+        ...out,
+        claims: sortedRetry,
+        deferred: Array.isArray(out?.deferred) ? out.deferred : [],
+        selection: {
+          degraded: false,
+          unlimited: true,
+          candidate_count: sortedRetry.length,
+          extracted: all.length,
+          restored: restored.length,
+          revalidation: staleClaims.length,
+          sent_to_selector: 0,
+          overflow: 0,
+          skipped_verified: all.length - unverified.length,
+          picked: sortedRetry.map((_, index) => index),
+          pending_budget: [],
+        },
+      };
+    }
     const ordered = [...merged].sort((a, b) => priority(a) - priority(b));
     // 选择器一轮只看得到 candidateClaims 条：合并（尤其是待办恢复）后的尾部必须有去向，不能静默消失（审核 N05）
     const candidates = ordered.slice(0, VERIFY.candidateClaims);
@@ -577,7 +616,7 @@ export function createVerifier(deps = {}) {
     const base = { strategy: activeStrategy, policy: policySnapshot(profile), schedule: sched, gate, gate_override: override, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search), status, verifications: [], popup: null };
     if (gate.status !== "eligible" && !override) return base;
 
-    const extracted = await extract(contentId, item, segments, { profile, activeStrategy });
+    const extracted = await extract(contentId, item, segments, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true });
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const claims = extracted.claims.map((claim) => {
@@ -694,7 +733,7 @@ export function createVerifier(deps = {}) {
   async function verifyClaim(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null, onStep = null) {
     const activeStrategy = ctx?.activeStrategy ?? strategyFor(currentProfile());
     if (activeStrategy === "agent") return verifyClaimAgent(contentId, claim, ctx, budget, claimIndex, signal, onStep);
-    return verifyClaimLegacy(contentId, claim, ctx);
+    return verifyClaimLegacy(contentId, claim, ctx, signal);
   }
 
   function persistVerdict(contentId, claim, verdict) {
@@ -723,8 +762,11 @@ export function createVerifier(deps = {}) {
   }
 
   // legacy：检索 → 评估 →（结论不确定且还有没问过的服务商时）补问一次、合并重判 → 文案 → 落库
-  async function verifyClaimLegacy(contentId, claim, ctx) {
-    const found = search ? await search.search(claim.query) : { ok: false, notes: { reason: "disabled" } };
+  async function verifyClaimLegacy(contentId, claim, ctx, signal = null) {
+    const searchOpts = {};
+    if (Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0) searchOpts.timeoutMs = ctx.searchTimeoutMs;
+    if (signal) searchOpts.signal = signal;
+    const found = search ? await search.search(claim.query, searchOpts) : { ok: false, notes: { reason: "disabled" } };
     const searchRuns = search ? [searchRun("search", claim.query, found)] : [];
     const t = now();
     const ledger = ctx.bodyLedger ?? null;
@@ -738,7 +780,7 @@ export function createVerifier(deps = {}) {
       const asked = (found.notes?.attempts ?? [{ provider: found.provider }]).map((a) => a.provider);
       const remaining = search.providerNames.filter((name) => !asked.includes(name));
       if (remaining.length) {
-        const alt = await search.search(claim.query, { only: remaining });
+        const alt = await search.search(claim.query, { ...searchOpts, only: remaining });
         searchRuns.push(searchRun("escalation", claim.query, alt));
         if (alt.ok && alt.results.length > 0) {
           const merged = { ...found, results: mergeSearchResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
@@ -801,7 +843,11 @@ export function createVerifier(deps = {}) {
         scratch.limits.maxExternalRequestsPerClaim - (scratch.per_claim[claimIndex] ?? 0),
       );
       const entry = record({ step, query, ok: null, requests: 0, from_cache: false, reason: null, at_ms: now() - startedAt });
-      const found = await search.search(query, { maxRequests: Math.max(1, left), signal });
+      const found = await search.search(query, {
+        maxRequests: Math.max(1, left),
+        signal,
+        ...(Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0 ? { timeoutMs: ctx.searchTimeoutMs } : {}),
+      });
       searchRuns.push(searchRun(step, query, found));
       const used = Number.isFinite(found.notes?.requests) ? found.notes.requests : found.notes?.from_cache ? 0 : 1;
       if (used) budgetSpend(scratch, { kind: "search", claimIndex, count: used });
@@ -902,15 +948,17 @@ export function createVerifier(deps = {}) {
   const strategyOf = (stored) => (stored?.strategy === "agent" ? "agent" : "legacy");
   const fresh = (stored, activeStrategy = strategyFor(currentProfile())) => Boolean(stored) && strategyOf(stored) === activeStrategy && isCurrent(stored) && !TRANSIENT.has(stored.assessment_reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
 
-  // 完整流程：已存且未过期的断言直接复用（force 忽略）；其余顺序跑（检索本身就是串行 + 限速的）
+  // 完整流程：已存且未过期的断言直接复用（force 忽略）；retryFailed 仅重试失败/未完成项；其余顺序跑（检索本身就是串行 + 限速的）
   async function runPipeline(contentId, options) {
     const profile = currentProfile();
     const activeStrategy = strategyFor(profile);
     const limits = planLimitsFor(profile);
+    const retryFailed = options.retryFailed === true && !options.force;
     const snapshot = inputSnapshot(contentId, true);
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
       trigger: options.trigger === "auto" ? "auto" : "manual", status: "running", strategy: activeStrategy,
       guard_mode: profile.mode,
+      ...(retryFailed ? { retry_failed: true } : {}),
       input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
       input_policy_version: VERIFY.inputPolicyVersion,
       sent_input_keys: snapshot.sent_input_keys, fresh_input_keys: snapshot.fresh_input_keys,
@@ -929,38 +977,153 @@ export function createVerifier(deps = {}) {
     const bodyEnabled = bodyFetchEnabledFor(profile);
     const ledger = bodyEnabled ? bodyLedger() : null;
     saveRound(round);
-    const budget = activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
+    let activeLimits = limits;
+    let budget = !retryFailed && activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
     const controller = new AbortController();
-    const timer = budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
+    let timer = !retryFailed && budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
     if (timer && typeof timer.unref === "function") timer.unref();
     try {
-      const base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy });
-      round.gate_override = base.gate_override === true;
-      round.coverage = base.coverage;
-      round.basis = base.basis;
-      round.claim_count = base.claims.length;
-      round.selection = base.selection ?? null;
-      round.extract_cached = base.cached === true;
-      round.extract_truncated = base.truncated === true;
-      round.extract_dropped = base.dropped ?? null;
-      round.extract_raw_count = Number.isFinite(base.raw_count) ? base.raw_count : null;
-      // 待解析记录有界累计：新输入排前面，同一句只留一条，超过上限就丢最旧的
-      round.deferred = mergeDeferred(
-        roundsFor(contentId).filter((r) => r.id !== round.id).flatMap((r) => r.deferred ?? []),
-        base.deferred ?? [],
-      );
-      if (round.deferred.length) saveRound(round); // 先落一次：歧义样本在轮次运行中就该看得见
+      let base = null;
+      let retryClaims = null;
+      let freshStored = [];
+      let didExtract = false;
+      if (retryFailed) {
+        const item = store.getItem(contentId);
+        if (!item) {
+          round.status = "not_found";
+          return { ...peek(contentId), status: round.status };
+        }
+        const gate = gateVerification(item, profile);
+        const override = options.overrideGate === true && gate.status !== "eligible";
+        round.gate_override = override;
+        const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+        const freshIdentities = new Set();
+        const failedStored = [];
+        for (const verdict of stored) {
+          if (!verdict?.claim?.text) continue;
+          if (fresh(verdict, activeStrategy)) {
+            freshStored.push(verdict);
+            freshIdentities.add(claimIdentity(verdict.claim));
+          } else if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason) || !isCurrent(verdict)) {
+            failedStored.push(verdict);
+          }
+        }
+        const pendingEntries = pendingFor(contentId).filter((entry) => entry?.claim?.text && !freshIdentities.has(claimIdentity(entry.claim)));
+        const prevRounds = roundsFor(contentId).filter((r) => r.id !== round.id);
+        const prevRound = prevRounds.at(-1) ?? null;
+        if (gate.status !== "eligible" && !override) {
+          round.status = gate.status;
+          base = { gate, gate_override: false, claims: [], degraded: false };
+        } else {
+          const prevFatalError = Array.isArray(prevRound?.errors) && prevRound.errors.some((e) => !TRANSIENT.has(e));
+          const sameInputAsPrev = Boolean(prevRound?.input_version) && prevRound.input_version === snapshot.input_version;
+          const needReextract = !prevRound
+            || prevRound.status === "interrupted"
+            || prevRound.deadline_exceeded === true
+            || prevFatalError
+            || !sameInputAsPrev
+            || (failedStored.length === 0 && pendingEntries.length === 0 && freshStored.length === 0);
+          if (needReextract) {
+            didExtract = true;
+            base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy, unlimitedClaims: true });
+            round.gate_override = base.gate_override === true;
+            round.coverage = base.coverage;
+            round.basis = base.basis;
+            round.selection = base.selection ?? null;
+            round.extract_cached = base.cached === true;
+            round.extract_truncated = base.truncated === true;
+            round.extract_dropped = base.dropped ?? null;
+            round.extract_raw_count = Number.isFinite(base.raw_count) ? base.raw_count : null;
+            round.deferred = mergeDeferred(
+              prevRounds.flatMap((r) => r.deferred ?? []),
+              base.deferred ?? [],
+            );
+            if (round.deferred.length) saveRound(round);
+            const seenRetry = new Set();
+            retryClaims = [];
+            for (const claim of Array.isArray(base.claims) ? base.claims : []) {
+              const id = claimIdentity(claim);
+              if (!claim?.text || freshIdentities.has(id) || seenRetry.has(id)) continue;
+              seenRetry.add(id);
+              retryClaims.push(claim);
+            }
+          } else {
+            const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
+            const duration = cov?.duration_s ?? item.duration_s ?? null;
+            const intervals = cov?.intervals ?? [];
+            const segments = snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
+            const covRatio = coverageRatio(intervals, duration);
+            const coverage = {
+              ratio: covRatio,
+              watched_s: watchedSeconds(intervals),
+              duration_s: duration,
+              gaps: gaps(intervals, duration),
+            };
+            const basis = segments.length === 0 ? "metadata_only" : covRatio != null && covRatio < 0.9 ? "partial_transcript" : "transcript";
+            round.coverage = coverage;
+            round.basis = basis;
+            round.deferred = Array.isArray(prevRound?.deferred) ? prevRound.deferred : [];
+            const seenRetry = new Set();
+            retryClaims = [];
+            for (const entry of [...failedStored.map((v) => v.claim), ...pendingEntries.map((p) => p.claim)]) {
+              const id = claimIdentity(entry);
+              if (!entry?.text || freshIdentities.has(id) || seenRetry.has(id)) continue;
+              seenRetry.add(id);
+              retryClaims.push(entry);
+            }
+            base = { gate, gate_override: override, coverage, basis, claims: retryClaims, degraded: false, sameInputAsPrev };
+          }
+          round.claim_count = freshStored.length + retryClaims.length;
+          const retryDeadlineMs = Math.min(retryDeadlineMaxMs, retryDeadlineBaseMs + retryClaims.length * retryDeadlinePerClaimMs);
+          activeLimits = {
+            ...limits,
+            maxExternalRequestsPerRound: Infinity,
+            maxModelCallsPerRound: Infinity,
+            roundDeadlineMs: retryDeadlineMs,
+          };
+          if (activeStrategy === "agent") budget = createBudget({ startedAt: now(), limits: activeLimits });
+          timer = setTimeout(() => controller.abort(), Math.max(1000, retryDeadlineMs));
+          if (timer && typeof timer.unref === "function") timer.unref();
+        }
+      } else {
+        base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy });
+        round.gate_override = base.gate_override === true;
+        round.coverage = base.coverage;
+        round.basis = base.basis;
+        round.claim_count = base.claims.length;
+        round.selection = base.selection ?? null;
+        round.extract_cached = base.cached === true;
+        round.extract_truncated = base.truncated === true;
+        round.extract_dropped = base.dropped ?? null;
+        round.extract_raw_count = Number.isFinite(base.raw_count) ? base.raw_count : null;
+        // 待解析记录有界累计：新输入排前面，同一句只留一条，超过上限就丢最旧的
+        round.deferred = mergeDeferred(
+          roundsFor(contentId).filter((r) => r.id !== round.id).flatMap((r) => r.deferred ?? []),
+          base.deferred ?? [],
+        );
+        if (round.deferred.length) saveRound(round); // 先落一次：歧义样本在轮次运行中就该看得见
+      }
+
       if (base.gate.status !== "eligible" && base.gate_override !== true) round.status = base.gate.status;
       else if (base.degraded) { round.status = "failed"; round.errors.push(activeStrategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
+        const claimQueue = retryFailed ? retryClaims : base.claims;
+        if (retryFailed && freshStored.length) {
+          for (const reusedVerdict of freshStored) {
+            round.reused++;
+            round.results.push(reusedVerdict);
+          }
+        }
+        const searchTimeoutMs = retryFailed ? retrySearchTimeoutMs : null;
+        const deadlineAt = retryFailed ? now() + activeLimits.roundDeadlineMs : null;
         const useLegacyParallel = activeStrategy === "legacy" && !bodyEnabled;
         if (useLegacyParallel) {
           // legacy 无正文补查路径：未命中缓存的断言采用有界并发度 2 流水线执行，
           // 让前一条的立场判断与下一条的检索/立场判断重叠，结果仍按原下标顺序确定性汇总。
-          const outcomes = new Array(base.claims.length);
+          const outcomes = new Array(claimQueue.length);
           const toRun = [];
-          for (const [index, claim] of base.claims.entries()) {
-            if (!options.force && fresh(claim.verification, activeStrategy)) {
+          for (const [index, claim] of claimQueue.entries()) {
+            if (!retryFailed && !options.force && fresh(claim.verification, activeStrategy)) {
               outcomes[index] = { kind: "reused", verdict: claim.verification };
             } else {
               toRun.push({ index, claim });
@@ -970,13 +1133,18 @@ export function createVerifier(deps = {}) {
           let cursor = 0;
           const worker = async () => {
             while (cursor < toRun.length) {
+              if (controller.signal.aborted || (deadlineAt !== null && now() >= deadlineAt)) {
+                round.deadline_exceeded = true;
+                if (!round.errors.includes("deadline")) round.errors.push("deadline");
+                break;
+              }
               const current = toRun[cursor];
               cursor += 1;
               try {
                 const verdict = await verifyClaim(
                   contentId,
                   current.claim,
-                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: limits },
+                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs },
                   budget,
                   current.index,
                   controller.signal,
@@ -1004,10 +1172,10 @@ export function createVerifier(deps = {}) {
             }
           }
         } else {
-          for (const [index, claim] of base.claims.entries()) {
-            if (!options.force && fresh(claim.verification, activeStrategy)) { round.reused++; round.results.push(claim.verification); continue; }
+          for (const [index, claim] of claimQueue.entries()) {
+            if (!retryFailed && !options.force && fresh(claim.verification, activeStrategy)) { round.reused++; round.results.push(claim.verification); continue; }
             // 总期限到了就不再发起新请求：未跑完的断言如实记为未完成，不当作核验成功
-            if (budget && now() >= budget.deadline_at) {
+            if ((budget && now() >= budget.deadline_at) || (deadlineAt !== null && now() >= deadlineAt) || controller.signal.aborted) {
               round.deadline_exceeded = true;
               if (!round.errors.includes("deadline")) round.errors.push("deadline");
               break;
@@ -1025,7 +1193,7 @@ export function createVerifier(deps = {}) {
               saveRound(round);
             };
             try {
-              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: limits }, budget, index, controller.signal, onStep);
+              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs }, budget, index, controller.signal, onStep);
               round.checked++;
               round.results.push(verdict);
               if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason)) round.errors.push(verdict.assessment_reason ?? verdict.reason);
@@ -1038,11 +1206,11 @@ export function createVerifier(deps = {}) {
             }
           }
         }
-        round.status = round.errors.length ? "failed" : base.claims.length ? "done" : "no_claims";
+        round.status = round.errors.length ? "failed" : round.claim_count ? "done" : "no_claims";
         releasePending(contentId, round.results);
         // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；
         // 模型失败/取消/未送出的片段不推进，未排上检索的候选仍留在 deferred 里（pending_budget）。
-        if (["done", "no_claims"].includes(round.status) && !base.degraded) {
+        if ((!retryFailed || didExtract || base.sameInputAsPrev) && ["done", "no_claims"].includes(round.status) && !base.degraded) {
           const accepted = new Set(Array.isArray(base.accepted_keys) ? base.accepted_keys : snapshot.fresh_input_keys);
           const confirmed = snapshot.fresh_input_keys.filter((key) => accepted.has(key));
           round.processed_input_keys = confirmed;
@@ -1058,8 +1226,14 @@ export function createVerifier(deps = {}) {
       round.errors.push("pipeline_failed");
     } finally {
       if (timer) clearTimeout(timer);
-      round.requests = budgetSummary(budget);
-      round.plan_limits = budget ? { ...budget.limits } : null;
+      const cleanLimits = (obj) => obj ? {
+        ...obj,
+        maxExternalRequestsPerRound: Number.isFinite(obj.maxExternalRequestsPerRound) ? obj.maxExternalRequestsPerRound : null,
+        maxModelCallsPerRound: Number.isFinite(obj.maxModelCallsPerRound) ? obj.maxModelCallsPerRound : null,
+      } : null;
+      const summary = budgetSummary(budget);
+      round.requests = summary ? { ...summary, limits: cleanLimits(summary.limits) } : null;
+      round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed ? cleanLimits(activeLimits) : null);
       // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
       round.body_fetch = ledger
         ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }
@@ -1095,7 +1269,8 @@ export function createVerifier(deps = {}) {
       if (last && now() - last.at < sched.cooldown_ms) return { status: "waiting", reason: "cooldown" };
       if (last && inputSnapshot(contentId).new_chars < sched.min_new_chars) return { status: "waiting", reason: "need_new_text" };
     }
-    if (!options.force && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && (last.status === "no_claims" || (store.getVerifications?.(contentId) ?? []).every((v) => fresh(v, activeStrategy)))) return { status: last.status };
+    const retryFailed = options.retryFailed === true && !options.force && options.trigger !== "auto";
+    if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && (last.status === "no_claims" || (store.getVerifications?.(contentId) ?? []).every((v) => fresh(v, activeStrategy)))) return { status: last.status };
     run(contentId, options).catch(() => log("[verifier] run failed"));
     return { status: "running" };
   }

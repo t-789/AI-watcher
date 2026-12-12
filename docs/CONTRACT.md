@@ -174,7 +174,7 @@ recent: {
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
-| POST `/api/verify` | 可传 `force` 重核。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
+| POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
 | POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404 |

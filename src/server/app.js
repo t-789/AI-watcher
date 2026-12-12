@@ -336,7 +336,8 @@ export function createApp(deps = {}) {
     // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md）。只接受手动触发，自动轮次永远走门控。
     const trigger = body.trigger === "auto" ? "auto" : "manual";
     const overrideGate = body.override_gate === true && trigger === "manual";
-    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate });
+    const retryFailed = body.retry_failed === true && trigger === "manual";
+    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate, retryFailed });
     sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
   }
 

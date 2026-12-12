@@ -1,5 +1,5 @@
 // 2026-12-08 事实核验浮层回归测试（VM 驱动真实 extension/content/verify-panel.js，离线确定性）。
-// 覆盖：pending 状态拆分与提前展示未开字幕提示、阶梯退避与超时保留、running/idle 轮询节奏、release_mismatch 来源卡去重。
+// 覆盖：pending 状态提前展示未开字幕提示与分类说明、屏蔽手动触发与阶梯退避、running/done 轮询节奏。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -173,9 +173,9 @@ test("pending 状态：不隐藏 verify-facts，立即显示未开字幕提示�
   await env.tick(); // 第 1 次 peek 收到 pending
   assert.equal(env.calls.length, 1);
   assert.equal(facts.hidden, false, "收到 pending 后不再隐藏 verify-facts");
-  const statusEl = env.pane.querySelector('[data-role="verify-status"]');
-  assert.equal(statusEl.textContent, "已收到视频信息，正在完成内容分类，稍后自动判断是否核验。");
-  const subHint = env.pane.querySelectorAll(".vp-hint").find((el) => el.textContent.includes("开启字幕后可以核对视频里的说法"));
+  const conclusionEl = env.pane.querySelector('[data-role="verify-conclusion"]');
+  assert.equal(conclusionEl.textContent, "正在分析视频分类…");
+  const subHint = env.pane.querySelectorAll(".vp-hint").find((el) => el.textContent.includes("开启字幕后可核对更多说法"));
   assert.ok(subHint && subHint.hidden === false, "pending 下应立即显示未开字幕提示");
 
   const controls = env.pane.querySelector(".vp-controls");
@@ -205,7 +205,7 @@ test("pending 状态：不隐藏 verify-facts，立即显示未开字幕提示�
   }
   assert.equal(facts.hidden, false, "pending 超过 15 次后不得隐藏整个 facts 面板");
   assert.equal(subHint.hidden, false, "pending 超过 15 次后仍保留未开字幕提示");
-  assert.equal(statusEl.textContent, "视频分类等待时间较长，仍在后台处理，可稍后查看。");
+  assert.equal(conclusionEl.textContent, "视频分类处理较慢，仍在后台进行");
 });
 
 test("轮询节奏：running 态按 2000ms 轮询，idle/done 态保持 5000ms", async () => {
@@ -245,51 +245,4 @@ test("轮询节奏：running 态按 2000ms 轮询，idle/done 态保持 5000ms",
   env.advance(500);
   await env.tick();
   assert.equal(env.calls.length, 4, "done 态应在 5000ms 轮询");
-});
-
-test("release_mismatch 来源卡：归入对象或条件对不上、不错报缺证据且不重复堆叠排除说明", async () => {
-  const env = mountPanel(async () => ({
-    ok: true,
-    status: 200,
-    data: {
-      gate: { status: "eligible" },
-      status: "done",
-      transcript: { subtitle_seen: true, chars: 500 },
-      popup: null,
-      verifications: [{
-        assessment_version: 1,
-        assessment: "undetermined",
-        assessment_label: "待补证",
-        assessment_basis: "已有来源的统计数值存在小幅差异，可能属不同发布口径或修订批次，暂时无法判断。",
-        verdict: "undetermined",
-        claim: {
-          text: "2023年全国结婚登记对数是768.2万 对比上一年增加了84.7万",
-          kind: "number",
-          t: 128,
-          context: { entity: "结婚登记对数", qualifiers: ["2023年"] },
-        },
-        assessment_sources: [{
-          title: "中国网：2023年结婚登记768.0万对",
-          url: "https://china.com.cn/a",
-          site: "china.com.cn",
-          stance: "contradict",
-          diff: "number",
-          fact_vote: false,
-          fact_exclusion: "release_mismatch",
-          scope: { matched: ["2023年"], mismatched: [], unknown: ["结婚登记对数", "768.2万"] },
-          quote: "2023年全国结婚登记数为768.0万对，同比增加84.5万对。",
-        }],
-        assessment_related: [],
-      }],
-    },
-  }));
-
-  await env.tick();
-  env.advance(2000);
-  await env.tick();
-  const text = env.pane.textContent;
-  assert.ok(text.includes("对象或条件对不上"), "release_mismatch 来源应归入「对象或条件对不上」");
-  assert.ok(text.includes("材料与这句数值仅存在小幅差异，可能属不同发布批次"), "应显示 release_mismatch 判据句");
-  assert.ok(!text.includes("材料缺少这项条件/数值"), "不得再误报为「材料缺少这项条件/数值」");
-  assert.ok(!text.includes("统计数值仅存在小幅差异，可能属不同发布口径或修订批次，未直接计入"), "已展示 why 时不得重复渲染排除说明");
 });

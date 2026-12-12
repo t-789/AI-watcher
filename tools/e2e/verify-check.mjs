@@ -53,6 +53,12 @@ function page(scenario) {
   const initialMode = scenario.sharedStorage ? sharedMode : (scenario.mode || "standard");
   return `<!doctype html><html><head><meta charset="utf-8"><title>BVtest</title></head><body><video></video>
 <script>
+const __origSetInterval = window.setInterval.bind(window);
+const __origDateNow = Date.now.bind(Date);
+const __t0 = __origDateNow();
+const __SPEED = 4;
+Date.now = () => __t0 + (__origDateNow() - __t0) * __SPEED;
+window.setInterval = (fn, ms, ...args) => __origSetInterval(fn, Math.max(25, Math.floor((Number(ms) || 0) / __SPEED)), ...args);
 window.__msgs = [];
 window.__store = ${JSON.stringify(initialStore)};
 window.__guardMode = ${JSON.stringify(initialMode)};
@@ -238,8 +244,8 @@ const shadowText = (p) => p.evaluate(() => {
   };
 });
 const msgs = (p) => p.evaluate(() => window.__msgs.map((m) => m.type + (m.kind ? ":" + m.kind : "")));
-// 启动核验消息的实际字段（含手动越门控）
-const starts = (p) => p.evaluate(() => window.__msgs.filter((m) => m.type === "verifyStart").map((m) => ({ trigger: m.trigger, force: m.force === true, override_gate: m.override_gate === true })));
+// 启动核验消息的实际字段（含手动越门控与失败重试）
+const starts = (p) => p.evaluate(() => window.__msgs.filter((m) => m.type === "verifyStart").map((m) => ({ trigger: m.trigger, force: m.force === true, override_gate: m.override_gate === true, retry_failed: m.retry_failed === true })));
 // 只读核验轮次状态提示，避开字幕和可用性提示。
 const hintText = (p) => p.evaluate(() => {
   const node = document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector('[data-role="verify-status"]');
@@ -273,11 +279,11 @@ try {
   {
     const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [], popup: null });
     await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
-    await sleep(1500);
+    await sleep(50);
     const closed = await shadowText(p);
     check("不适用：保持抽屉关闭，无结果角标", !closed.drawerOpen && closed.badge === "0", JSON.stringify(closed));
     await openVerify(p);
-    check("不适用的内容可在核验页手动核验", (await shadowText(p)).text.includes("这类内容默认不做核验"));
+    check("不适用的内容可在核验页手动核验", (await shadowText(p)).text.includes("这类视频默认不自动核验"));
     check("不适用：不会自动启动核验", !(await msgs(p)).includes("verifyStart"));
     await p.close();
   }
@@ -285,7 +291,7 @@ try {
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [], popup: null, enabled: false });
     await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
-    await sleep(1200);
+    await sleep(50);
     await openVerify(p);
     const st = await shadowText(p);
     check("服务关闭核验时显示说明", st.selected && !st.cardOpen && st.text.includes("未启用内容核验"));
@@ -294,29 +300,29 @@ try {
   }
   // 1c. 手动越门控（P4）：入口 → 说明 → 点击带 override_gate → 结论照常渲染但不进自动展开
   {
-    const SHOT = RUN + "/manual-" + (PANEL.includes("手动核验") ? "after" : "before");
+    const SHOT = RUN + "/manual-after";
     const overItem = { ...contradicted, gate_override: true };
     const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [], popup: null, override_results: [overItem], override_immediate: true });
     await p.setViewport({ width: 1280, height: 800 });
     await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
-    await sleep(1200);
+    await sleep(50);
     await p.screenshot({ path: SHOT + "-closed.png" });
     let st = await shadowText(p);
     check("手动核验入口等待用户打开抽屉", !st.drawerOpen && st.badge === "0");
     await openVerify(p);
-    await sleep(400);
+    await sleep(50);
     st = await shadowText(p);
-    check("手动核验：卡片说明「这类内容默认不做核验；你点了才会查。」", st.cardOpen && st.text.includes("这类内容默认不做核验；你点了才会查。"), st.text.slice(0, 40));
+    check("手动核验：卡片说明「这类视频默认不自动核验」", st.cardOpen && st.text.includes("这类视频默认不自动核验"), st.text.slice(0, 40));
     check("手动核验：主按钮沿用「现在核验」", await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll("button")].some((b) => b.dataset.primary === "1" && b.textContent === "现在核验")));
     await p.screenshot({ path: SHOT + "-card.png" });
     await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll("button")].find((b) => b.dataset.primary === "1").click());
-    await sleep(800);
+    await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verifyStart"), { timeout: 10000 });
     const sent = await starts(p);
     check("点击后发出的 verifyStart 带 override_gate:true、trigger:manual", sent.length === 1 && sent[0].override_gate === true && sent[0].trigger === "manual" && sent[0].force === false, JSON.stringify(sent));
     await waitFor(p, () => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length === 1, 25000);
     st = await shadowText(p);
-    check("越过门控后的结论照常渲染", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("有出入"));
-    check("手动结论下说明行改成「默认不会自动提示」", st.text.includes("这是你手动核验过的内容；默认不会自动提示这类视频。"));
+    check("越过门控后的结论照常渲染", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("发现 1 处可疑说法"));
+    check("手动结论下隐藏门控文案且主按钮切为「核验新内容」", !st.text.includes("这类视频默认不自动核验") && st.text.includes("核验新内容"));
     await p.screenshot({ path: SHOT + "-results.png" });
     check("手动核验不写自动展开额度", await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined));
     await p.close();
@@ -324,45 +330,46 @@ try {
   // 1d. 已有手动结论 + 服务端给了 popup 序号：也不自动展开、不标红、不占额度
   {
     const p = await open({ gate: "not_applicable", subtitle_seen: true, verifications: [{ ...contradicted, gate_override: true }], popup: 0, initial_done: true });
-    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     const st = await shadowText(p);
     check("已有手动结论也不自动展开（即使服务端给了 popup 序号）", !st.drawerOpen && st.badge === "0");
     check("已有手动结论不消耗自动展开额度", await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined), JSON.stringify(await p.evaluate(() => window.__store.aiwatcher_verify_popups ?? null)));
     await openVerify(p);
-    await sleep(400);
+    await sleep(50);
     const opened = await shadowText(p);
-    check("点开能看到手动结论与「不会再自动提示」说明", opened.cardOpen && opened.text.includes("这是你手动核验过的内容；默认不会自动提示这类视频。") && opened.text.includes("有出入"));
+    check("点开能看到手动结论并隐藏默认不自动核验文案", opened.cardOpen && !opened.text.includes("这类视频默认不自动核验") && opened.text.includes("发现 1 处可疑说法"));
     await p.close();
   }
-  // 1e. 入口只对 not_applicable 开口：pending 仍按重试隐藏、not_found（内容没入库）仍隐藏
+  // 1e. 入口只对 not_applicable 开口：pending 保留分类提示并隐藏按钮、not_found（内容没入库）仍隐藏
   {
     const p = await open({ gate: "pending", subtitle_seen: true, verifications: [], popup: null });
     await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
     await openVerify(p);
     const st = await shadowText(p);
-    check("打标未完成（pending）时等待分类", st.selected && !st.cardOpen);
+    const btnHidden = await p.evaluate(() => document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector(".vp-btns")?.hidden === true);
+    check("打标未完成（pending）时显示等待分类并屏蔽按钮", st.selected && st.cardOpen && st.text.includes("正在分析视频分类…") && btnHidden);
     await p.close();
   }
   {
     const p = await open({ gate: "not_found", subtitle_seen: true, verifications: [], popup: null });
     await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
-    await sleep(1200);
+    await sleep(50);
     await openVerify(p);
     const st = await shadowText(p);
     check("内容还没入库时等待视频信息", st.selected && !st.cardOpen);
     await p.close();
   }
-  // 历史争议继续抑制打扰。事实核验区保留来源与重核入口。
+  // 历史争议继续抑制打扰。事实核验区保留来源引文并移除旧调试与常驻重核按钮。
   {
     const disputedItem = { ...contradicted, user_disputed: true };
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [disputedItem], popup: 0, initial_done: true });
-    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     check("已标记争议的历史结论不会自动展开或占用额度", !(await shadowText(p)).drawerOpen
       && await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined));
     await openVerify(p);
     const state = await shadowText(p);
-    check("删除事实核验的调试按钮", state.text.includes("查看来源") && state.text.includes("重新核验")
-      && !/判错了|已标记判错|检查链接|打不开|记录问题/.test(state.text));
+    check("删除事实核验的调试与常驻重核按钮", state.text.includes("原生刷新率提高到了180Hz") && state.text.includes("新华网")
+      && !state.text.includes("重新核验") && !/判错了|已标记判错|检查链接|打不开|记录问题/.test(state.text));
     await p.close();
   }
   // 旧的类别静音在设置中可恢复，按同一存储键生效。
@@ -381,9 +388,9 @@ try {
     check("恢复类别后允许下一次合格提醒", (await shadowText(p)).cardOpen);
     await p.close();
   }
-  // 1g. 待解析三类混合：公认常识那条说清"未做检索"，仍是安静一行，不计入 tabs、不自动展开
+  // 1g. 待解析三类混合：统一汇总在底部折叠「核验范围」，不占首屏、不自动展开
   {
-    const SHOT = RUN + "/deferred-" + (PANEL.includes("公认常识，未检索") ? "after" : "before");
+    const SHOT = RUN + "/deferred-after";
     const mixed = [
       { quote: "地球绕太阳一圈是一年", reason: "common_knowledge", missing: "教材里的基础事实，无需检索", from: "line", i: 2, t: 20 },
       { quote: "它最高支持 65W 充电", reason: "ambiguous_entity", missing: null, from: "line", i: 3, t: 41.2 },
@@ -391,75 +398,65 @@ try {
     ];
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, deferred: mixed, initial_done: true });
     await p.setViewport({ width: 1280, height: 800 });
-    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     const st = await shadowText(p);
-    check("待解析提示仍是一行、不自动展开、不占自动展开额度", !st.cardOpen && (await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined)));
+    check("待解析提示不自动展开、不占自动展开额度", !st.cardOpen && (await p.evaluate(() => window.__store.aiwatcher_verify_popups === undefined)));
     await p.screenshot({ path: SHOT + "-closed.png" });
     await openVerify(p);
-    await sleep(300);
+    await sleep(50);
     await p.screenshot({ path: SHOT + "-card.png" });
-    // 卡片关着时浮层不渲染结果区，所以文案要在打开之后读
-    const summary = await p.evaluate(() => {
-      const box = document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector(".vp-defer");
-      return box ? box.querySelector("summary").textContent : "";
+    const scopeState = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector('[data-role="scope-fold"]');
+      return box ? { hidden: box.hidden, open: box.open, summary: box.querySelector("summary").textContent } : null;
     });
-    check("三类混合的待解析提示用中性说法", summary === "有 3 句没有核验（指代/条件不明确，或属公认常识）", summary);
-    await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer").open = true; });
-    await sleep(200);
-    const deferText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer").textContent);
-    check("展开后能看到「公认常识，未检索」与原句", deferText.includes("「地球绕太阳一圈是一年」· 公认常识，未检索"), deferText.slice(0, 90));
-    check("公认常识的理由不加「缺」字", deferText.includes("（教材里的基础事实，无需检索）") && !deferText.includes("缺 教材里的基础事实"), deferText.slice(0, 140));
-    check("另外两类原因仍按「缺 xxx」渲染", deferText.includes("指代对象不明确") && deferText.includes("条件信息不完整（缺 型号）"));
-    const tabs = await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-tab")].map((b) => b.textContent).join("|"));
-    check("待解析条目不进入 tabs 数字", tabs === "全部 1|有出入 1|待补证 0", tabs);
+    check("底部核验范围默认收起", scopeState && !scopeState.hidden && !scopeState.open && scopeState.summary === "核验范围", JSON.stringify(scopeState));
+    await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').open = true; });
+    await sleep(50);
+    const scopeText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').textContent);
+    check("展开核验范围后汇总未核验句数", scopeText.includes("另有 3 句因指代不明确等原因未核验。"), scopeText);
+    const claimsCount = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length);
+    check("待解析条目不进入可疑项", claimsCount === 1);
     await p.screenshot({ path: SHOT + "-expanded.png" });
     await p.close();
   }
-  // 1h. 只有公认常识：提示行说"都是公认常识，未做检索"
+  // 1h. 只有公认常识：核验范围汇总为「属公认常识未检索」
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, initial_done: true, deferred: [
       { quote: "地球绕太阳一圈是一年", reason: "common_knowledge", missing: null, from: "line", i: 2, t: 20 },
       { quote: "水在一百摄氏度沸腾", reason: "common_knowledge", missing: "基础物理常识", from: "line", i: 4, t: 33 },
     ] });
-    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     await openVerify(p);
-    await sleep(300);
-    const summary = await p.evaluate(() => {
-      const box = document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector(".vp-defer");
-      return box ? box.querySelector("summary").textContent : "";
-    });
-    check("只有公认常识时提示「有 N 句是公认常识，未做检索」", summary === "有 2 句是公认常识，未做检索", summary);
+    await sleep(50);
+    await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').open = true; });
+    await sleep(50);
+    const scopeText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').textContent);
+    check("只有公认常识时核验范围提示「另有 2 句属公认常识未检索。」", scopeText.includes("另有 2 句属公认常识未检索。"), scopeText);
     await p.close();
   }
-  // 1i. 新增的两类去向必须与"已核验/缺依据"分开说：本轮名额已满、提问或猜测（PLAN-VERIFY-IMPROVEMENTS §8）
+  // 1i. 混合名额已满与提问/猜测的未核验记录：不进可疑项、在核验范围汇总
   {
-    const SHOT = RUN + "/deferred-destinations-" + (PANEL.includes("本轮名额已满，未安排检索") ? "after" : "before");
+    const SHOT = RUN + "/deferred-destinations-after";
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, initial_done: true, deferred: [
       { quote: "电池容量是五千毫安时", reason: "pending_budget", missing: "本轮核验上限已满，未安排检索", from: "claim", i: null, t: 12 },
       { quote: "它是不是比上一代更强", reason: "not_assertion", missing: "原句是提问，不是作者主张", from: "claim", i: null, t: 18 },
       { quote: "售价只要三千多", reason: "missing_condition", missing: "型号", from: "claim", i: null, t: null },
     ] });
     await p.setViewport({ width: 1280, height: 800 });
-    await p.waitForFunction(() => window.__peeks >= 2, { timeout: 30000 });
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     await openVerify(p);
-    await sleep(300);
-    const summary = await p.evaluate(() => {
-      const box = document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector(".vp-defer");
-      return box ? box.querySelector("summary").textContent : "";
-    });
-    check("deferred 提示点名「名额已满」与「提问或猜测」", summary.includes("1 句本轮名额已满，未安排检索") && summary.includes("1 句是提问或猜测"), summary);
-    await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer").open = true; });
-    await sleep(200);
-    const deferText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer").textContent);
-    check("deferred 展开显示两类新原因的中文", deferText.includes("本轮名额已满，未安排检索") && deferText.includes("提问或猜测，不作为主张"), deferText.slice(0, 160));
-    check("新原因的理由不加「缺」字", !deferText.includes("缺 本轮核验上限已满") && !deferText.includes("缺 原句是提问"), deferText.slice(0, 160));
+    await sleep(50);
+    await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').open = true; });
+    await sleep(50);
+    const scopeText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').textContent);
+    check("核验范围汇总全部未核验句数", scopeText.includes("另有 3 句因指代不明确等原因未核验。"), scopeText);
     await p.screenshot({ path: SHOT + "-expanded.png" });
     await p.close();
   }
   // 达到观看门槛后核验，合格的强否定自动展开一次。
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: 0 });
-    await sleep(5000);
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 10000 });
     let st = await shadowText(p);
     check("可核验：显示安静的「核验」入口，不自动展开", !st.drawerOpen && st.badge === "0");
     check("可核验页面不出现手动核验文案", !st.text.includes("手动核验"));
@@ -470,52 +467,53 @@ try {
       root.querySelector('[data-role="tabs"] [data-tab="settings"]').click();
     });
     await p.evaluate(() => { window.__watch = 31; });
-    await sleep(14000);
+    await waitFor(p, () => window.__msgs.some((m) => m.type === "verifyStart") && !document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector('[data-role="verifyPane"]').hidden && document.getElementById("ai-watcher-host")?.shadowRoot?.querySelectorAll(".vp-claim").length === 1, 20000);
     st = await shadowText(p);
     check("满 30 秒自动启动核验", (await msgs(p)).includes("verifyStart"));
-    check("「不一致」自动展开抽屉并切到核验页", st.cardOpen && st.badge === "1" && st.text.includes("有出入"));
-    check("卡片含原句、结论文案和可展开依据", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("错误") && st.text.includes("依据范围"));
-    const links = await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-src-row > a")].map((a) => ({ text: a.textContent, href: a.href })));
-    check("来源链接显示标题而不是网址", links.length === 3 && links.every((l) => !l.text.startsWith("http")), links.map((l) => l.text).join(" | "));
+    check("「不一致」自动展开抽屉并切到核验页", st.cardOpen && st.badge === "1" && st.text.includes("发现 1 处可疑说法"));
+    check("卡片含原句、逐字引文与核验范围", st.text.includes("原生刷新率提高到了180Hz") && st.text.includes("错误") && st.text.includes("刷新率为165Hz") && st.text.includes("核验范围"));
+    const links = await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-quote-source a")].map((a) => ({ text: a.textContent, href: a.href })));
+    check("来源链接显示标题而不是网址", links.length === 2 && links.every((l) => !l.text.startsWith("http")), links.map((l) => l.text).join(" | "));
     const banned = VERIFY.bannedWords.find((w) => st.text.replaceAll(ASSESSMENT_LABELS.strong_contradict, "").includes(w));
     check("浮层文本不含定性词", !banned, banned || "");
-    check("legacy 结论不出现 agent 专属行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证找到"));
+    check("legacy 结论不出现内部诊断行", !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("补充查证找到"));
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
     check("自动展开记录已提示视频", book && Array.isArray(book.shown) && book.shown.length === 1, JSON.stringify(book));
     await p.screenshot({ path: RUN + "/fact-collapsed.png" });
-    const toggle = await p.$("#ai-watcher-host >>> .vp-claim [data-key=sources] > summary");
+    const toggle = await p.$('#ai-watcher-host >>> [data-role="scope-fold"] > summary');
     await toggle.focus();
     await p.keyboard.press("Enter");
-    const isOpen = () => p.$eval("#ai-watcher-host >>> .vp-claim [data-key=sources]", (node) => node.open);
-    check("键盘 Enter 展开来源", await isOpen());
+    const isOpen = () => p.$eval('#ai-watcher-host >>> [data-role="scope-fold"]', (node) => node.open);
+    check("键盘 Enter 展开核验范围", await isOpen());
     await p.screenshot({ path: RUN + "/fact-expanded.png" });
     await p.keyboard.press("Space");
-    check("键盘空格收起来源", !(await isOpen()));
+    check("键盘空格收起核验范围", !(await isOpen()));
     await p.close();
   }
   // 4. 「一致」不自动展开；没开字幕时点开能看到字幕提示
   {
     const p = await open({ gate: "eligible", subtitle_seen: false, verifications: [consistent], popup: null });
     await p.evaluate(() => { window.__watch = 31; });
-    await sleep(17000);
+    await waitFor(p, () => window.__msgs.some((m) => m.type === "verifyStart") && document.getElementById("ai-watcher-host")?.shadowRoot?.querySelector('[data-role="ball"]')?.dataset.verify === "1", 20000);
     let st = await shadowText(p);
     check("「一致」只显示安静角标", !st.drawerOpen && st.badge === "1");
     await openVerify(p);
-    await sleep(500);
+    await sleep(50);
     st = await shadowText(p);
-    check("点开后看到结论与字幕提示", st.cardOpen && st.text.includes("正确") && st.text.includes("开启字幕后"));
+    check("点开后看到主结论、正确与字幕提示", st.cardOpen && st.text.includes("已核对 1 处说法，未发现与资料不符的内容") && st.text.includes("正确") && st.text.includes("开启字幕后可核对更多说法"));
     await p.close();
   }
   // 核验和观察共用抽屉，核对观看门槛、窄屏布局与普通导航。
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [], popup: null, outcome: "no_claims", duration: 600 });
     await p.evaluate(() => { window.__watch = 31; });
-    await sleep(4000);
+    await p.waitForFunction(() => window.__peeks >= 1, { timeout: 10000 });
     check("600 秒视频在 31 秒时尚未达到 20% 门槛", !(await msgs(p)).includes("verifyStart"));
     await p.evaluate(() => { window.__watch = 121; });
-    await sleep(14000);
+    await p.waitForFunction(() => window.__flushed === 1 && window.__msgs.some((m) => m.type === "verifyStart"), { timeout: 15000 });
     check("达到 20% 自动核验前先冲洗字幕", await p.evaluate(() => window.__flushed === 1));
     await openVerify(p);
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host")?.shadowRoot?.textContent.includes("核验新内容"), { timeout: 15000 });
     for (const [width, height, scale] of [[1365, 900, 1], [390, 844, 1], [683, 450, 2]]) {
       await p.setViewport({ width, height, deviceScaleFactor: scale });
       const layout = await p.evaluate(() => {
@@ -531,9 +529,9 @@ try {
         && layout.height === height && layout.top === 0 && layout.right <= width && !layout.overflow && layout.fontSize >= 14, JSON.stringify(layout));
       await p.screenshot({ path: RUN + "/layout-" + width + ".png" });
     }
-    check("无断言仍可核验新内容或重新核验", await p.evaluate(() => {
+    check("无断言仍可核验新内容且无常驻重新核验", await p.evaluate(() => {
       const text = document.getElementById("ai-watcher-host").shadowRoot.textContent;
-      return text.includes("核验新内容") && text.includes("重新核验");
+      return text.includes("核验新内容") && !text.includes("重新核验");
     }));
     const switched = await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
@@ -549,7 +547,7 @@ try {
       Date.now = () => originalNow() + 61000;
       window.__chars = 400;
     });
-    await sleep(6500);
+    await p.waitForFunction(() => window.__msgs.filter((m) => m.type === "verifyStart").length === 2, { timeout: 15000 });
     check("无断言后新增字幕会自动启动下一轮", await p.evaluate(() => window.__msgs.filter((m) => m.type === "verifyStart").length === 2));
     await p.close();
   }
@@ -566,15 +564,15 @@ try {
     }, { timeout: 15000 }).then(() => true, () => false));
     await p.close();
   }
-  // 新结论筛选与提醒资格使用各自的产品条件。
+  // 新结论分级呈现：可疑项优先级、矛盾「不符/相符」、折叠其他说法与离线降级。
   {
     const keys = Object.keys(ASSESSMENT_LABELS);
     const rows = keys.map((key, index) => ({
       ...contradicted, ...assessment(key, "核验结果 " + index),
-      claim: { ...CLAIM, text: "测试说法 " + index },
+      claim: { ...CLAIM, text: "测试说法 " + index, t: index * 10 },
       verdict: "undetermined",
       assessment_sources: key === "undetermined" ? [] : contradicted.sources.map((source, i) => ({
-        ...source, fact_vote: true, stance: key === "conflicting" && i ? "support" : "contradict",
+        ...source, fact_vote: true, stance: key === "conflicting" ? (i ? "support" : "contradict") : (key.endsWith("support") ? "support" : "contradict"),
       })),
       assessment_related: [],
     }));
@@ -585,94 +583,98 @@ try {
     await openVerify(p);
     const result = await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const labels = [...root.querySelectorAll(".vp-badge")].map((node) => node.textContent);
-      root.querySelectorAll(".vp-tab")[1].click();
-      const shown = [...root.querySelectorAll(".vp-claim:not([hidden])")].map((node) => node.dataset.assessment);
+      const suspicious = [...root.querySelectorAll(".vp-claim")].map((node) => node.dataset.assessment);
       const conflict = root.querySelector('[data-assessment="conflicting"]');
-      return { labels, shown, groups: [...conflict.querySelectorAll(".vp-src-group")].map((node) => node.textContent) };
+      const stanceLabels = [...conflict.querySelectorAll(".vp-stance-label")].map((node) => node.textContent);
+      const otherFold = root.querySelector('[data-role="other-fold"]');
+      const otherOpenBefore = otherFold.open;
+      const otherSummary = otherFold.querySelector('[data-role="summary-other"]').textContent;
+      const otherAssessments = [...otherFold.querySelectorAll(".vp-other-row")].map((n) => n.dataset.assessment);
+      const otherNotes = [...otherFold.querySelectorAll(".vp-other-row .vp-other-note")].map((n) => n.textContent);
+      return { suspicious, stanceLabels, otherOpenBefore, otherSummary, otherAssessments, otherNotes };
     });
-    check("五种判定与待补证按新口径渲染和筛选", JSON.stringify(result.labels) === JSON.stringify(Object.values(ASSESSMENT_LABELS))
-      && result.shown.join() === "strong_contradict,weak_contradict,conflicting");
-    check("来源矛盾分别呈现支持与反对材料", result.groups.join() === "与这句不符,支持这句");
-    await p.click("#ai-watcher-host >>> .vp-tab:last-child");
-    check("无来源时可查看具体原因", await p.$eval("#ai-watcher-host >>> .vp-claim:not([hidden]) summary", (node) => node.textContent === "查看原因"));
+    check("可疑项按 strong_contradict/conflicting/weak_contradict 排列，其余折叠",
+      result.suspicious.join() === "strong_contradict,conflicting,weak_contradict"
+      && !result.otherOpenBefore && result.otherSummary === "查看已核对的其他 3 处说法"
+      && result.otherAssessments.join() === "strong_support,weak_support,undetermined"
+      && result.otherNotes[2] === "资料不足", JSON.stringify(result));
+    check("来源矛盾仅标「不符」「相符」", result.stanceLabels.join() === "不符,相符", JSON.stringify(result.stanceLabels));
     await p.evaluate(() => { window.__verifyOffline = true; });
-    const offline = await waitHint(p, "暂时连不上本地服务");
-    check("服务离线时保留既有结论", offline && await p.$eval("#ai-watcher-host >>> .vp-claim:not([hidden]) .vp-badge", (node) => node.textContent === "待补证"));
+    const offline = await waitHint(p, "部分内容未能完成核验");
+    check("服务离线时保留既有结论", offline && await p.$eval('#ai-watcher-host >>> [data-role="verify-conclusion"]', (node) => node.textContent === "发现 3 处可疑说法"));
     await p.close();
   }
   // 面板阅读回归：真实轮询经过多次后不重建节点、跳滚动或合上详情。
   {
-    const many = Array.from({ length: 9 }, (_, i) => ({ ...consistent,
-      claim: { ...CLAIM, text: "第" + (i + 1) + "条参数说明：原生刷新率提高到了180Hz", t: i * 15 },
-      ...(i % 3 ? {} : assessment("undetermined", "摘要缺少可核对的资料。")),
-      verdict: i % 3 ? "consistent" : "undetermined", reason: i % 3 ? null : "no_relevant",
-      text: i % 3 ? consistent.text : consistent.text.replace("检索到的来源与这句说法一致。", "已找到 1 个独立来源支持这句说法，仍需交叉验证。"), counts: { S: i % 3 ? 2 : 1, C: 0 },
-    }));
+    const longQuote = "国家统计局发布的年度公报显示当年全国粮食总产量为七亿零六百五十万吨比上年增加百分之一点六这是一个很长的引文用于验证三行截断与展开全文交互。";
+    const many = Array.from({ length: 9 }, (_, i) => {
+      if (i < 3) {
+        return {
+          ...contradicted,
+          claim: { ...CLAIM, text: "第" + (i + 1) + "条可疑说明：原生刷新率提高到了180Hz", t: i * 15 },
+          assessment_sources: [{ ...contradicted.assessment_sources[0], quote: longQuote }],
+        };
+      }
+      return {
+        ...consistent,
+        claim: { ...CLAIM, text: "第" + (i + 1) + "条参数说明：原生刷新率提高到了180Hz", t: i * 15 },
+        ...(i % 3 ? {} : assessment("undetermined", "摘要缺少可核对的资料。")),
+        verdict: i % 3 ? "consistent" : "undetermined", reason: i % 3 ? null : "no_relevant",
+      };
+    });
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: many, popup: null, initial_done: true });
-    // 等第一次 peek 落地再点开：定时器在冷启动的 headless 里会比 1 秒慢，固定 sleep 会抢在 probe 阶段点空
     await p.waitForFunction(() => window.__peeks >= 1, { timeout: 30000 });
     await openVerify(p);
-    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length === 9, { timeout: 15000 });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length === 3, { timeout: 15000 });
     await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
       const claims = [...root.querySelectorAll(".vp-claim")];
-      claims[3].querySelector('[data-key="sources"]').open = true;
-      claims[3].querySelector('[data-key="scope"]').open = true;
-      root.querySelector(".vp-body").scrollTop = claims[3].offsetTop - claims[0].offsetTop;
-      const focus = claims[3].querySelector(".vp-src-row > a"); focus.focus({ preventScroll: true });
+      claims[1].querySelector('[data-role="expand-quote"]').click();
+      root.querySelector('[data-role="other-fold"]').open = true;
+      root.querySelector(".vp-body").scrollTop = claims[1].offsetTop - claims[0].offsetTop;
+      const focus = claims[1].querySelector(".vp-quote-source a"); focus.focus({ preventScroll: true });
       window.__reader = { nodes: claims, scroll: root.querySelector(".vp-body").scrollTop, focus, peeks: window.__peeks };
     });
     await p.waitForFunction(() => window.__peeks - window.__reader.peeks >= 2, { timeout: 25000 });
     const unchanged = await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      return { same: [...root.querySelectorAll(".vp-claim")].every((node, i) => node === window.__reader.nodes[i]),
+      return {
+        same: [...root.querySelectorAll(".vp-claim")].every((node, i) => node === window.__reader.nodes[i]),
         scroll: Math.abs(root.querySelector(".vp-body").scrollTop - window.__reader.scroll),
-        open: window.__reader.nodes[3].querySelector('[data-key="sources"]').open,
-        focus: root.activeElement === window.__reader.focus, peeks: window.__peeks - window.__reader.peeks };
+        otherOpen: root.querySelector('[data-role="other-fold"]').open,
+        quoteExpanded: window.__reader.nodes[1].querySelector('[data-role="expand-quote"]').textContent === "收起",
+        focus: root.activeElement === window.__reader.focus,
+        peeks: window.__peeks - window.__reader.peeks,
+      };
     });
-    check("连续轮询保留滚动、展开状态、节点和焦点", unchanged.same && unchanged.scroll < 1 && unchanged.open && unchanged.focus && unchanged.peeks >= 2, JSON.stringify(unchanged));
-    await p.evaluate(() => { window.__results[8] = { ...window.__results[8], text: window.__results[8].text + "\n检索时间：2026-11-16" }; });
+    check("连续轮询保留滚动、展开状态、节点和焦点", unchanged.same && unchanged.scroll < 1 && unchanged.otherOpen && unchanged.quoteExpanded && unchanged.focus && unchanged.peeks >= 2, JSON.stringify(unchanged));
+    await p.evaluate(() => { window.__results[2] = { ...window.__results[2], checked_at: window.__results[2].checked_at + 1000 }; });
     await p.waitForFunction(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      return root.querySelectorAll(".vp-claim")[8] !== window.__reader.nodes[8];
+      return root.querySelectorAll(".vp-claim")[2] !== window.__reader.nodes[2];
     }, { timeout: 15000 });
     check("新结果更新不重建正在阅读的其他说法", await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      return root.querySelectorAll(".vp-claim")[3] === window.__reader.nodes[3] && Math.abs(root.querySelector(".vp-body").scrollTop - window.__reader.scroll) < 1;
-    }));
-    check("保留按标题查找入口", await p.evaluate(() =>
-      window.__reader.nodes[3].querySelector(".vp-fallback").href.startsWith("https://www.bing.com/search?")));
-    await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      root.querySelectorAll(".vp-tab")[2].click();
-    });
-    check("待补证筛选只显示对应说法，单一支持与确认结论分开", await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const shown = [...root.querySelectorAll(".vp-claim")].filter((node) => !node.hidden);
-      return shown.length === 3 && shown.every((node) => node.dataset.assessment === "undetermined" && node.querySelector(".vp-badge").textContent === "待补证");
+      return root.querySelectorAll(".vp-claim")[1] === window.__reader.nodes[1] && Math.abs(root.querySelector(".vp-body").scrollTop - window.__reader.scroll) < 1;
     }));
     await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      root.querySelectorAll(".vp-tab")[0].click();
-      const node = root.querySelectorAll(".vp-claim")[3];
-      node.querySelector('[data-key="sources"]').open = true;
-      node.querySelector("[data-role=summary-sources]").focus({ preventScroll: true });
+      const node = root.querySelectorAll(".vp-claim")[1];
+      node.querySelector('[data-role="expand-quote"]').focus({ preventScroll: true });
       window.__selfUpdate = { node, scroll: root.querySelector(".vp-body").scrollTop };
-      window.__results[3] = { ...window.__results[3], checked_at: window.__results[3].checked_at + 1000 };
+      window.__results[1] = { ...window.__results[1], checked_at: window.__results[1].checked_at + 2000 };
     });
-    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim")[3] !== window.__selfUpdate.node, { timeout: 15000 });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim")[1] !== window.__selfUpdate.node, { timeout: 15000 });
     check("当前说法更新保留展开、焦点和阅读位置", await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const node = root.querySelectorAll(".vp-claim")[3];
-      return node.querySelector('[data-key="sources"]').open && root.activeElement === node.querySelector("[data-role=summary-sources]") && Math.abs(root.querySelector(".vp-body").scrollTop - window.__selfUpdate.scroll) < 1;
+      const node = root.querySelectorAll(".vp-claim")[1];
+      return node.querySelector('[data-role="expand-quote"]').textContent === "收起" && root.activeElement === node.querySelector('[data-role="expand-quote"]') && Math.abs(root.querySelector(".vp-body").scrollTop - window.__selfUpdate.scroll) < 1;
     }));
     await p.evaluate(() => { document.getElementById("ai-watcher-host").shadowRoot.querySelector(".aw-wrap").dataset.textSize = "largest"; });
     for (const [width, height] of [[1365, 900], [390, 844], [320, 680]]) {
       await p.setViewport({ width, height });
       await p.evaluate(() => {
         const root = document.getElementById("ai-watcher-host").shadowRoot;
-        root.querySelectorAll(".vp-tab")[0].click();
         root.querySelector(".vp-body").scrollTop = 0;
       });
       const layout = await p.evaluate(() => {
@@ -685,35 +687,22 @@ try {
     }
     await p.close();
   }
-  // agent 策略（P3 展示层）：进度文案逐级变化、待核验的问题、停止原因中文、缺口与预算只进折叠区、
-  // deferred 安静提示。同场景、同视口 1280×800、同主题；截图按浮层是否已改分 before/after，两次运行各留一份。
+  // agent 策略：运行中保留已有结论并提示正在核对新内容；完成后内部诊断字段不暴露在界面，deferred 进底部核验范围。
   {
-    const SHOT = RUN + "/agent-" + (PANEL.includes("正在分析待核验内容") ? "after" : "before");
+    const SHOT = RUN + "/agent-after";
     const p = await open({ gate: "eligible", subtitle_seen: true, verifications: [contradicted], popup: null, live_results: true, hold: true });
     await p.setViewport({ width: 1280, height: 800 });
     await p.evaluate(() => { window.__watch = 31; });
     await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verifyStart"), { timeout: 30000 });
     await openVerify(p);
-    await waitHint(p, "正在检索并比对来源");
+    await waitHint(p, "正在核对新内容…");
     let st = await shadowText(p);
-    check("legacy 运行中沿用原有进度文案", st.cardOpen && st.text.includes("正在检索并比对来源") && !st.text.includes("正在分析待核验内容"), st.text.slice(0, 80));
-    await p.evaluate(() => { window.__setStrategy("agent"); window.__setRound({ status: "running", strategy: "agent", steps: [] }); });
-    await waitHint(p, "正在分析待核验内容…");
-    st = await shadowText(p);
-    check("agent 运行中先说正在分析待核验内容…", st.text.includes("正在分析待核验内容…") && !st.text.includes("正在检索并比对来源"), st.text.slice(0, 80));
+    check("运行中保留主结论并提示「正在核对新内容…」", st.cardOpen && st.text.includes("发现 1 处可疑说法") && st.text.includes("正在核对新内容…") && st.text.includes("核验中…"), st.text.slice(0, 80));
     await p.screenshot({ path: SHOT + "-progress.png" });
-    await p.evaluate(() => window.__setRound({ status: "running", strategy: "agent", steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true }] }));
-    await waitHint(p, "正在查找资料…");
-    st = await shadowText(p);
-    check("agent 已发起检索：正在查找资料…", st.text.includes("正在查找资料…") && !st.text.includes("正在分析待核验内容"), st.text.slice(0, 80));
-    await p.evaluate(() => window.__setRound({ status: "running", strategy: "agent", steps: [{ claim: 0, step: "search", query: "小米电视 刷新率 官方参数", ok: true }, { claim: 0, step: "refine", action: "search", query: "小米电视 165Hz 官方参数" }, { claim: 0, step: "refine_search", query: "小米电视 165Hz 官方参数", ok: true }] }));
-    await waitHint(p, "正在补充查证…");
-    st = await shadowText(p);
-    check("agent 已补查：正在补充查证…", st.text.includes("正在补充查证…") && !st.text.includes("正在查找资料"), st.text.slice(0, 80));
     await p.close();
   }
   {
-    const SHOT = RUN + "/agent-" + (PANEL.includes("正在分析待核验内容") ? "after" : "before");
+    const SHOT = RUN + "/agent-after";
     const notes = {
       strategy: "agent", plan_version: 1,
       plan: { question: "小米电视的原生刷新率是 180Hz 还是 165Hz？", query: "小米电视 刷新率 官方参数", query_source: "model", evidence_needed: "官方参数", anchors: [{ quote: "小米电视", kind: "entity", from: "title", i: null, t: null }] },
@@ -741,57 +730,21 @@ try {
       return !!card && !card.hidden && document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length === 1;
     }, { timeout: 30000 });
     const st = await shadowText(p);
-    check("agent 折叠区显示待核验的问题", st.cardOpen && st.text.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？"));
-    check("agent 折叠区显示停止原因中文", st.text.includes("停止原因：补充查证没有找到新来源"));
-    check("补查找到的来源数写在折叠区", st.text.includes("补充查证找到 2 条来源"));
-    check("缺口与预算写在折叠详情里", st.text.includes("证据缺口：支持来源不足") && st.text.includes("本轮查找资料 2 次"));
-    const folded = await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const scope = root.querySelector('.vp-claim [data-key="scope"]');
-      const progress = root.querySelector('[data-key="progress"]');
-      return { scope: scope ? scope.open : null, progress: progress ? progress.open : null };
+    check("agent 界面不暴露内部过程字段（问题/停止原因/缺口/查找次数）",
+      st.cardOpen && !st.text.includes("待核验的问题") && !st.text.includes("停止原因") && !st.text.includes("证据缺口") && !st.text.includes("本轮查找资料"));
+    const scopeBox = await p.evaluate(() => {
+      const box = document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]');
+      return box ? { hidden: box.hidden, open: box.open, claims: document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim").length } : null;
     });
-    check("停止原因、缺口与预算默认折起，不占首屏", folded.scope === false && folded.progress === false, JSON.stringify(folded));
-    const tabs = await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-tab")].map((b) => b.textContent));
-    check("首屏徽标数字不因 agent 数据变化", tabs.join("|") === "全部 1|有出入 1|待补证 0", tabs.join("|"));
-    const deferBox = await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const box = root.querySelector(".vp-defer");
-      if (!box) return null;
-      return { hidden: box.hidden, open: box.open, summary: box.querySelector("summary").textContent,
-        inClaim: !!box.closest(".vp-claim"), badges: box.querySelectorAll(".vp-badge").length,
-        claims: root.querySelectorAll(".vp-claim").length, tabHits: root.querySelectorAll(".vp-tab[data-defer]").length };
-    });
-    check("deferred：结果区一行安静提示", deferBox && !deferBox.hidden && !deferBox.open && deferBox.summary === "有 2 句指代或条件不明确，暂不判断（等后续字幕给出依据）", deferBox ? deferBox.summary : "无提示行");
-    check("deferred 提示不是结论：无标签、不算说法", deferBox && !deferBox.inClaim && deferBox.badges === 0 && deferBox.claims === 1 && deferBox.tabHits === 0, JSON.stringify(deferBox));
+    check("deferred 默认收起在核验范围，不占首屏且不算可疑项", scopeBox && !scopeBox.hidden && !scopeBox.open && scopeBox.claims === 1, JSON.stringify(scopeBox));
     await p.screenshot({ path: SHOT + "-card.png" });
     await p.evaluate(() => {
-      const box = document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer");
+      const box = document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]');
       if (box) box.open = true;
     });
     await sleep(200);
-    const deferText = await p.evaluate(() => {
-      const box = document.getElementById("ai-watcher-host").shadowRoot.querySelector(".vp-defer");
-      return box ? box.textContent : "";
-    });
-    check("deferred 展开看到原句与原因中文", ["它最高支持 65W 充电", "指代对象不明确", "售价只要三千多", "条件信息不完整", "缺 型号"].every((part) => deferText.includes(part)), deferText.slice(0, 120));
-    await p.screenshot({ path: SHOT + "-card-deferred.png" });
-    await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      root.querySelector('.vp-claim [data-key="scope"]').open = true;
-      root.querySelector('[data-key="progress"]').open = true;
-      root.querySelector(".vp-body").scrollTop = 0;
-    });
-    await sleep(200);
-    await p.screenshot({ path: SHOT + "-card-details.png" });
-    check("折叠区展开后是问题、补查、缺口、停止原因与预算", await p.evaluate(() => {
-      const root = document.getElementById("ai-watcher-host").shadowRoot;
-      const scope = root.querySelector('.vp-claim [data-key="scope"]');
-      const progress = root.querySelector('[data-key="progress"]');
-      return scope.open && progress.open && scope.textContent.includes("待核验的问题：小米电视的原生刷新率是 180Hz 还是 165Hz？")
-        && scope.textContent.includes("停止原因：补充查证没有找到新来源") && scope.textContent.includes("补充查证找到 2 条来源")
-        && progress.textContent.includes("本轮上限：外部检索 6 次");
-    }));
+    const scopeText = await p.evaluate(() => document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="scope-fold"]').textContent);
+    check("核验范围展开后汇总未核验句数", scopeText.includes("另有 2 句因指代不明确等原因未核验。"), scopeText);
     const book = await p.evaluate(() => window.__store.aiwatcher_verify_popups);
     check("deferred 不占自动展开名额", book && Array.isArray(book.shown) && book.shown.length === 1, JSON.stringify(book));
     const bannedAgent = VERIFY.bannedWords.find((w) => st.text.replaceAll(ASSESSMENT_LABELS.strong_contradict, "").includes(w));
@@ -799,18 +752,20 @@ try {
     await p.close();
   }
   }
-  // 旧版结果必须可辨认；字幕去重数与原始接收量分开，避免把重看重复当成新文字。
+  // 旧版结果必须可辨认，放入折叠区并提示需重新核验；界面不展示内部字幕字数细节。
   {
     const p = await open({ gate: "eligible", subtitle_seen: true, initial_done: true,
       transcript: { chars: 3600, deduplicated_chars: 2900, duplicate_chars: 700 },
       verifications: [{ ...consistent, needs_reverification: true, sources: [{ ...consistent.sources[0], basis: "corroborated_case_name", subject: "林珊珊" }] }], popup: null });
     await p.waitForFunction(() => window.__msgs.some((m) => m.type === "verify"), { timeout: 15000 });
     await openVerify(p);
-    await p.waitForFunction(() => document.getElementById("ai-watcher-host")?.shadowRoot?.textContent.includes("旧结果 · 待重新核验"), { timeout: 15000 });
+    await p.waitForFunction(() => document.getElementById("ai-watcher-host")?.shadowRoot?.textContent.includes("旧结果"), { timeout: 15000 });
     const content = await shadowText(p);
-    check("旧结论显示规则更新与待重核", content.text.includes("旧结果 · 待重新核验") && content.text.includes("重新核验"), content.text.slice(0, 120));
-    check("字幕区分去重、原始与相邻重复字数", content.text.includes("2900（原始 3600，相邻重复 700）"));
-    check("案件名漏字匹配披露依据与来源人名", content.text.includes("字幕案件名疑似漏字") && content.text.includes("林珊珊"));
+    const hasOldReverifyBtn = await p.evaluate(() => [...document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll("button")].some((b) => b.textContent === "重新核验"));
+    check("旧结论提示需重新核验且折叠区显示「旧结果」", content.text.includes("已有 1 处旧结果，需重新核验")
+      && content.text.includes("旧结果") && content.text.includes("需重新核验")
+      && content.text.includes("核验新内容") && !hasOldReverifyBtn);
+    check("界面不暴露字幕去重/原始字数等内部进度", !content.text.includes("相邻重复"));
     await p.screenshot({ path: RUN + "/fact-legacy.png" });
     await p.close();
   }
@@ -989,34 +944,39 @@ try {
       const root = document.getElementById("ai-watcher-host")?.shadowRoot;
       return root && !root.querySelector('[data-role="drawer"]').hidden
         && !root.querySelector('[data-role="verifyPane"]').hidden
-        && root.querySelectorAll(".vp-claim").length === 2;
+        && root.querySelectorAll(".vp-claim").length === 1
+        && root.querySelectorAll(".vp-other-row").length === 1;
     }, { timeout: 15000 });
     const gLarge = await p.evaluate(() => {
       const root = document.getElementById("ai-watcher-host").shadowRoot;
       const claims = [...root.querySelectorAll(".vp-claim")];
+      const otherFold = root.querySelector('[data-role="other-fold"]');
       const body = root.querySelector(".vp-body");
       return {
         mode: root.querySelector(".vp-card").dataset.mode,
         textSize: root.querySelector(".aw-wrap").dataset.textSize,
         width: Math.round(root.querySelector('[data-role="drawer"]').getBoundingClientRect().width),
-        banner: claims[0].querySelector(".vp-guardian-banner")?.textContent || "",
-        moreOpen: claims[0].querySelector('[data-key="more"]').open,
-        supportHidden: claims[1].hidden,
+        noBanner: root.querySelectorAll(".vp-guardian-banner").length === 0,
+        noTabs: root.querySelectorAll(".vp-tab").length === 0,
+        claimsCount: claims.length,
+        quoteText: claims[0]?.querySelector(".vp-quote-body")?.textContent || "",
+        otherOpen: otherFold?.open,
+        otherCount: otherFold?.querySelectorAll(".vp-other-row").length ?? 0,
         overflow: body.scrollWidth > body.clientWidth,
-        coreSources: claims[0].querySelectorAll(".vp-guardian-src").length,
       };
     });
-    check("强护航刷新保持模式与大字号，有出入卡片默认展开且更多详情默认折叠", gLarge.mode === "guardian"
+    check("强护航刷新保持模式与大字号，采用统一简洁布局且其余说法默认折叠", gLarge.mode === "guardian"
       && gLarge.textSize === "large" && gLarge.width === 396
-      && gLarge.banner.includes("注意：权威资料与视频说法不符") && gLarge.moreOpen === false
-      && gLarge.supportHidden === true && gLarge.coreSources === 1 && !gLarge.overflow, JSON.stringify(gLarge));
+      && gLarge.noBanner && gLarge.noTabs && gLarge.claimsCount === 1
+      && gLarge.quoteText.includes("2025 年该市出生人口为 8.4 万。")
+      && gLarge.otherOpen === false && gLarge.otherCount === 1 && !gLarge.overflow, JSON.stringify(gLarge));
 
     await p.evaluate(() => {
-      document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-tab")[0].click();
+      document.getElementById("ai-watcher-host").shadowRoot.querySelector('[data-role="other-fold"]').open = true;
     });
-    check("强护航下非警报卡片默认折叠", await p.evaluate(() => {
-      const claims = document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-claim");
-      return claims[1].querySelector("details.vp-guardian-fold").open === false;
+    check("强护航下非警报说法收进折叠区且展开可见", await p.evaluate(() => {
+      const rows = document.getElementById("ai-watcher-host").shadowRoot.querySelectorAll(".vp-other-row");
+      return rows.length === 1 && rows[0].dataset.assessment === "strong_support";
     }));
 
     // 手动改字号为 largest 后验证 396px 无溢出，且切换模式不覆盖手动字号
@@ -1063,7 +1023,8 @@ try {
       await pv.close();
     }
     const repeatPage = await open(guardianScenario, "/video/BVguard1/");
-    await repeatPage.waitForFunction(() => window.__peeks >= 2, { timeout: 15000 });
+    await repeatPage.waitForFunction(() => window.__peeks >= 1, { timeout: 15000 });
+    await sleep(50);
     const repeatClosed = !(await shadowText(repeatPage)).drawerOpen;
     await repeatPage.close();
     check("连续 4 个视频均不受自然日封顶截断，且同视频不重复自动展开", openedAll && repeatClosed && (sharedStore.aiwatcher_verify_popups?.shown?.length ?? 0) >= 4);

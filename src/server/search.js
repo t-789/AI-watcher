@@ -137,8 +137,9 @@ export function createSearch(options = {}) {
   }
 
   // 调用方给的取消信号与单请求超时同时生效：期限到了先取消在途请求，别等它自己超时。
-  async function fetchJson(url, init, cancel) {
-    const timeout = AbortSignal.timeout(limits.timeoutMs);
+  async function fetchJson(url, init, cancel, timeoutMs) {
+    const effectiveTimeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : limits.timeoutMs;
+    const timeout = AbortSignal.timeout(effectiveTimeout);
     const response = await fetchImpl(url, { ...init, signal: cancel ? AbortSignal.any([cancel, timeout]) : timeout });
     if (!response.ok) {
       const error = new Error("upstream " + response.status);
@@ -192,7 +193,7 @@ export function createSearch(options = {}) {
 
   // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封。
   // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
-  async function runLive(query, cancel) {
+  async function runLive(query, cancel, timeoutMs) {
     if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason, requests: 0 }; // 熔断中：不再请求
     // dailyBudget = 0 表示这一档不限额（研发/评测期用 SEARCH_DAILY_BUDGET=0 打开）：
     // 仍然会记账，只是不再拦截。生产默认值仍在 constants.js 里。
@@ -222,7 +223,7 @@ export function createSearch(options = {}) {
           redirect: "error",
           headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
           body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
-        }, cancel);
+        }, cancel, timeoutMs);
         // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
         if (body?.code !== undefined && Number(body.code) !== 200) {
           const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
@@ -234,7 +235,7 @@ export function createSearch(options = {}) {
         const params = new URLSearchParams({ q: query, format: "json", language: "zh-CN" });
         // 永远显式传白名单：即使 SearXNG 那边的配置漂移（又开了 Google），也只会用我们允许的引擎
         params.set("engines", useEngines.join(","));
-        raw = parseSearxng(await fetchJson(baseUrl + "/search?" + params, { method: "GET" }, cancel));
+        raw = parseSearxng(await fetchJson(baseUrl + "/search?" + params, { method: "GET" }, cancel, timeoutMs));
       }
     } catch (error) {
       counters.failures += 1;
@@ -250,6 +251,7 @@ export function createSearch(options = {}) {
   // notes.requests = 本次真正发出的外部请求数（缓存命中、熔断、额度用完都是 0），核验据此计预算。
   async function search(rawQuery, options = {}) {
     const cancel = options?.signal ?? null;
+    const timeoutMs = Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : null;
     const query = cleanQuery(rawQuery);
     if (!query) return { provider, mode, query, results: [], ok: false, notes: { reason: "bad_query", requests: 0 } };
     // 每次检索前读一次配置：用户刚换了 Key，下一次检索就该用新的。
@@ -269,7 +271,7 @@ export function createSearch(options = {}) {
     if (inflight.has(inflightKey)) return inflight.get(inflightKey);
 
     const job = (async () => {
-      const run = tail.then(() => runLive(query, cancel));
+      const run = tail.then(() => runLive(query, cancel, timeoutMs));
       tail = run.then(() => {}, () => {});
       const live = await run;
       if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
@@ -411,7 +413,7 @@ export function createSearchChain(providers) {
         attempts.push({ provider: p.provider, ok: false, reason: "cancelled", results: 0, requests: 0 });
         break;
       }
-      const out = await p.search(query, { signal: cancel, maxCacheAgeMs: options.maxCacheAgeMs, isolationKey: options.isolationKey });
+      const out = await p.search(query, { signal: cancel, maxCacheAgeMs: options.maxCacheAgeMs, isolationKey: options.isolationKey, timeoutMs: options.timeoutMs });
       const used = Number.isFinite(out.notes?.requests) ? out.notes.requests : out.notes?.from_cache ? 0 : 1;
       spent += used;
       attempts.push({ provider: p.provider, ok: out.ok, reason: out.ok ? null : out.notes?.reason ?? "unreachable", results: out.results?.length ?? 0, from_cache: out.notes?.from_cache === true, requests: used });

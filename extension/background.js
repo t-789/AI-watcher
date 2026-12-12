@@ -195,6 +195,7 @@ const routes = {
   verifyStart: (msg) => {
     const body = { url: msg.url || "", force: msg.force === true, trigger: msg.trigger === "auto" ? "auto" : "manual" };
     if (body.trigger === "manual" && msg.override_gate === true) body.override_gate = true;
+    if (body.trigger === "manual" && msg.retry_failed === true) body.retry_failed = true;
     return request("/api/verify", { method: "POST", body: JSON.stringify(body) }, 15000);
   },
   sourceLink: (msg) => request("/api/verify/source-link", { method: "POST", body: JSON.stringify({ url: msg.url || "", source_url: msg.source_url || "" }) }, 9000),
