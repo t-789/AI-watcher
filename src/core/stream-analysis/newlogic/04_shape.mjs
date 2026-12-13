@@ -13,8 +13,8 @@ const median = (xs) => {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 };
 
-/** 供给形态（D5）。 */
-export function supplyOf({ impressions = [], opens = [], items = [], plan = null, classes = 13, walkthrough = null } = {}) {
+/** 供给形态（D5）。只看"推了什么"，不需要用户计划。 */
+export function supplyOf({ impressions = [], opens = [], items = [], classes = 13, walkthrough = null } = {}) {
   const itemByBvid = new Map((items ?? []).map((i) => [i.bvid, i]));
   const rows = [...impressions].sort((a, b) => a.at - b.at);
   const cats = rows.map((r) => itemByBvid.get(r.bvid)?.cat_l1 ?? null);
@@ -59,21 +59,9 @@ export function supplyOf({ impressions = [], opens = [], items = [], plan = null
   const tier = new Map([...ctx.entries()].map(([k, n]) => [k, round4(n / rows.length)]).sort((a, b) => b[1] - a[1]));
   const tierMax = Math.max(0, ...tier.values());
 
-  // 覆盖缺口 + 对齐/探索
-  let coverage = [];
-  let alignment = null, exploration = null;
-  if (plan?.present && plan.topics) {
-    // D5 §2 的硬条件：窗口内总条数 ≥ N_MIN 才判覆盖缺口，否则"判不了"（不出结论）。
-    if (rows.length >= th("N_MIN")) {
-      coverage = Object.entries(plan.topics)
-        .filter(([, w]) => w >= th("W_PLAN"))
-        .map(([c, w]) => ({ cat: c, plan_weight: round4(w), supply_share: round4(compShare.get(c) ?? 0) }))
-        .map((x) => ({ ...x, gap: x.plan_weight >= th("W_PLAN") && x.supply_share < th("S_MIN") }))
-        .sort((a, b) => a.cat.localeCompare(b.cat));
-    }
-    alignment = round4(Object.entries(plan.topics).reduce((s, [c]) => s + (compShare.get(c) ?? 0), 0));
-    exploration = alignment == null ? null : round4(1 - alignment);
-  }
+  // 2026-12-12 删除覆盖缺口 / 对齐 / 探索三个量：它们全部以"计划方向"为前提，
+  // 方向支柱与目标侧输入都已被拆除（见 counter/建模/16_、19_ 两份台账）。
+  // 供给这一层只描述"推了什么"：构成、richness、连续段、同作者、节奏、层级。
 
   return {
     n: rows.length,
@@ -84,13 +72,14 @@ export function supplyOf({ impressions = [], opens = [], items = [], plan = null
     tempo_dur: tempoDur, tempo_gap: tempoGap,
     tier: Object.fromEntries(tier),
     wrap: walkthrough ?? null,
-    coverage, alignment, exploration,
     flags: {
-      usable_comp: rows.length > 0 && (1 - total / Math.max(1, rows.length)) <= 0.3,
+      // D5/§3 的"最少样本 20 条呈现"：样本不够时构成不可用，也就不该据此说"集中/分散"。
+      // 之前只判未分类率，导致 1 条曝光也能判出「类型集中」（2026-12-09 L1 跑测发现）。
+      usable_comp: rows.length >= th("N_MIN") && (1 - total / Math.max(1, rows.length)) <= 0.3,
       tempo_fast: tempoDur != null && tempoDur < th("TEMPO_FAST_S"),
       tempo_slow: tempoDur != null && tempoDur > th("TEMPO_SLOW_S"),
       tier_single: tierMax >= th("TIER_MAX"),
-      coverage_gap: coverage.some((x) => x.gap),
+      // coverage_gap 随覆盖缺口一起删除（原含义："用户想看的方向在供给里几乎没出现"）。
     },
   };
 }

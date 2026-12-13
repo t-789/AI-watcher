@@ -213,7 +213,8 @@ const routes = {
   },
   // ---- mine 模块（我们新增）：独立前缀 /api/mine/*，服务端另开一个库，互不影响 ----
   mineIngest: (msg) => request("/api/mine/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }, 6000),
-  mineProfile: () => request("/api/mine/profile", {}, 9000),
+  // fresh=1：用户主动要一次新结论（打开面板 / 点刷新）。不带就允许服务端复用上一次结果。
+  mineProfile: (msg) => request("/api/mine/profile" + (msg && msg.fresh ? "?fresh=1" : ""), {}, 9000),
   // 球专用：服务端只算判定，不等说话层；超时也要短，宁可这一轮不表态也不占用后台
   mineBall: (msg) => request("/api/mine/ball" + (msg && msg.bvid ? "?bvid=" + encodeURIComponent(msg.bvid) : ""), {}, 4000),
   mineStatus: () => request("/api/mine/status"),

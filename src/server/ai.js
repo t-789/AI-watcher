@@ -120,6 +120,11 @@ const SELECT_SYSTEM_PROMPT = [
   "只能从 candidates 里挑，不得新增；不要改写句子；不要判断真假。",
 ].join("\n");
 
+// 目标框里这些写法等于"没有目标"：只有一个否定词或"随便"时，不能当成用户想看的方向。
+const NO_GOAL_TEXT = /^(?:无|没有|没|暂无|暂时没有|还没有|还没想好|都行|随便|无所谓|不知道|未填写|none|null|无目标)$/i;
+// 没有目标时"替用户安一个方向"的说法：出现就整句叙述作废（退回本地模板）。
+const GOAL_ATTRIBUTION = /目标|你的方向|你想看的方向|说明你想|看来你想/;
+
 const NARRATIVE_SYSTEM_PROMPT = [
   "你是推荐内容观察助手，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"summary":统计摘要,"evidence":[{"content_id":证据 id,"title":标题,"at":时间}],"goal":"用户目标原文","candidates":[{"content_id":候选 id,"title":标题,"page_context":"home|video_related|search","basis":{"goal_match":0到1,"fills_gap":0到1,"source_diversity":0到1,"novelty":0到1}}]}',
@@ -129,6 +134,9 @@ const NARRATIVE_SYSTEM_PROMPT = [
   "每条建议必须说明它针对哪个主题(topic)；说不清主题、也没有重复曝光依据的，就整条不要给。",
   "evidence_ids 必须是与该 topic 同主题的内容；如果窗口里根本没有这个主题的内容，把 evidence_ids 留空即可，服务端会改成一个搜索链接。",
   "有用户目标(goal)时，建议优先依据目标：先说与目标相关的，再说分布现象；没有目标时只依据分布。",
+  "输入里的 has_goal 是服务端判定的：true 才说明用户真的写了想看什么。**has_goal 为 false 时**：",
+  "  不许说用户想做什么、不许写「你的目标是…」「浏览目标偏向…」「说明你想看…」这类句子；",
+  "  「推荐偏向音乐和游戏」只能写成**平台推了什么**（「推给你的多是音乐和游戏」），不是用户的目标或方向。",
   "只描述统计现象，不做心理诊断，不夸大平台因果。",
   "narrative 用一两句自然中文写用户能理解的观察结论。先说推荐里出现了什么现象，再说它与近期浏览或目标有什么关系。只用输入支持的事实。",
   "narrative 不写统计术语、字段名、比率、分数、具体样本数。如输入有重复提醒，可写「最近的推荐里多次出现相同的视频」。原始数据由统计依据单独展示。样本不足或没有明确发现时直接说明。",
@@ -738,7 +746,9 @@ export function createAI(options = {}) {
         title: clipText(entry.title, 80) ?? "",
         at: Number.isFinite(entry.at) ? entry.at : null,
       })),
-      goal: clipText(input?.goal, 200) ?? "",
+      // 只写个「无 / 没有 / 都行」不算目标：原文照旧显示，但模型不能拿它当方向去补。
+      goal: (() => { const t = clipText(input?.goal, 200) ?? ""; return NO_GOAL_TEXT.test(t) ? "" : t; })(),
+      has_goal: (() => { const t = clipText(input?.goal, 200) ?? ""; return t.length > 0 && !NO_GOAL_TEXT.test(t); })(),
       candidates: candidates.map((entry) => ({
         content_id: entry.content_id,
         title: clipText(entry.title, 60) ?? "",
@@ -755,6 +765,13 @@ export function createAI(options = {}) {
     }
     if (!parsed) return empty;
     const validated = validateNarrative(parsed, allowed);
+    // 没有目标时，叙述里出现「目标」就是替用户安了一个方向 → 整句作废（上层退回本地模板）
+    {
+      const t = clipText(input?.goal, 200) ?? "";
+      if ((t.length === 0 || NO_GOAL_TEXT.test(t)) && GOAL_ATTRIBUTION.test(String(validated.narrative ?? ""))) {
+        validated.narrative = "";
+      }
+    }
     const reasons = validateReasons(parsed?.reasons, candidateIds);
     // 三项互相独立：任何一项不合法只影响它自己，不连坐另外两项。
     if (!validated.narrative && validated.suggestions.length === 0 && reasons.length === 0) return empty;

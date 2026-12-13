@@ -552,6 +552,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     nodes.verifyPane.hidden = id !== "verify";
     updateNav(tabs, id);
     updateNav(observationTabs, observationView);
+    // 切回概览：这块上次可能因为"看不见"没有取数，这时补一次（取过就不再取）
+    if (ui.open && id === "profile" && observationView === "profile") {
+      const overviewHost = nodes.body.querySelector('[data-role="stream-overview"]');
+      if (overviewHost && overviewHost.dataset.present !== "1") void fillStreamOverview(overviewHost);
+    }
     try {
       if (showingAnalysis) analysisApi.render(nodes.analysisPane);
       else analysisApi?.stop?.();
@@ -1752,8 +1757,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     if (!host || !api || typeof api.renderOverviewInto !== "function") return;
     // 抽屉没开就不用取：内容看不见，取回来还要占一次接口（开的时候再取，代价是骨架一闪）。
     if (!ui.open) return;
-    const now = Date.now();
-    const stale = !ui.streamOverview || now - (ui.streamOverviewAt ?? 0) > 15000;
+    // 看不见就不取（用户在看「浏览分析」或设置页时不占这一次接口）
+    if (selectedTab !== "profile" || observationView !== "profile") return;
+    // 一个打开周期只取一次：原来按 15 秒判旧，抽屉开着就反复打 /api/mine/profile
+    const stale = !ui.streamOverview;
     if (stale) {
       if (!ui.streamOverview) renderOverviewSkeleton(host);
       // 同一时间只发一个请求：后画的容器等同一个 promise，不重复打接口。
@@ -1905,6 +1912,12 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-hove
     ui.open = open;
     if (open) {
       setAdvice(null); // 抽屉一开就不给建议外观
+      // 只有"真的从关到开"才算新的一轮
+      if (changed) {
+        ui.streamOverview = null;
+        ui.streamOverviewAt = 0;
+        try { analysisApi?.newSession?.(); } catch { /* 面板没加载也不影响打开 */ }
+      }
     } else {
       // 关抽屉回到视频页：立刻按新状态再判一次，不等轮询
       kickAdvice();

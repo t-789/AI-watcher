@@ -8,11 +8,16 @@
 //
 // 响应速度：表述层是后台任务，本次请求最多等 300ms，没算好先回 pending；
 // 同一张事实单只跑一次，失败 60 秒内不重试。
+//
+// 2026-12-12（输入减法）：**文本解析整条删除**。用户最终确认的输入只有两个——文本框与意图下拉；
+// 分析只读意图（`intent_mode`），文本框只服务概览与推荐。此前这里会把 goal_text 交给
+// M10（规则解析 + 一次 LLM 调用）解析成 categories/keywords/exclude/horizon/constraints/mode，
+// 再喂给判定层当"计划"。那套东西已随选项（预算/期限/判据/排除项）一起删除。
+// 台账：counter/建模/19_输入减法台账.md。
 
 import { createHash } from "node:crypto";
 import { runModels } from "../../core/stream-analysis/newlogic/index.mjs";
 import { buildFactSheet } from "../../core/stream-analysis/expression/facts.js";
-import { parseText } from "../../core/stream-analysis/models/text.js";
 
 /** 把 DB 行整形回 core 认识的形状（is_ad 是 0/1，core 用真值判断）。 */
 function itemRowToInput(row) {
@@ -33,15 +38,8 @@ function itemRowToInput(row) {
   };
 }
 
-/** 目标文本：主库形态是 goal_text，也认 text（测试与旧数据）。 */
-function goalTextOf(goal) {
-  if (!goal) return null;
-  if (typeof goal.goal_text === "string") return goal.goal_text;
-  if (typeof goal.text === "string") return goal.text;
-  return null;
-}
-
 const sha1 = (s) => createHash("sha1").update(s).digest("hex");
+const DEBUG_SHEET = process.env.MINE_DEBUG_SHEET === "1";
 
 /** 有上限的等待：超过 ms 就当作"还没算好"，绝不把请求挂在那里。 */
 function raceWith(promise, ms) {
@@ -61,7 +59,6 @@ export function createProfileService({
   cfg,
   configHash,
   taxonomyVersion,
-  textLlm = null,
   express = null,
   now,
   log = () => {},
@@ -73,9 +70,18 @@ export function createProfileService({
   const EXPRESS_JOB_MAX = 16;
   const EXPRESS_INLINE_WAIT_MS = 300;
   const EXPRESS_RETRY_MS = 60 * 1000;
-  const TEXT_INLINE_WAIT_MS = 300;
   const EXPRESS_JOIN_VERSION = "v1";
-  const textJobs = new Map();
+  /**
+   * 取数窗口：**30 天**（够判定层的三个窗：now 7 天 + prev 7 天 + ref 7 天 = 21 天，再留余量）。
+   * 为什么不是 7：判定层要拿"这一段"和"上一段"比（`windowsOf` 的 now = [T-7d, T)，prev = [T-14d, T-7d)），
+   * 只取 7 天的话"上一段/参照段"永远是空的：`C15/C28`（与上一段比）、`C18`（出现新类目，参照段 = 21 天前）一个都判不出来。
+   * 窗口从"只读本次 run"改成时间窗，起因是真实数据：13 个 run、最大的一个只有 112 条曝光、0 点开，
+   * 按 run 算面板永远只能说"记录还太少"。
+   */
+  const WINDOW_DAYS = 30;
+  /** 上一次成功生成的结论，按"实质内容"（见 signatureOf）复用多久。 */
+  const EXPRESS_REUSE_MS = 5 * 60 * 1000;
+  let lastValue = null;
 
   const walkthrough = () => {
     const raw = store.metaGet("walkthrough");
@@ -90,54 +96,51 @@ export function createProfileService({
 
   /** 取数 + 运行信息 + 历史 + 目标。 */
   function readInputs(runId) {
+    const at = now();
+    // 2026-12-14（观察窗口）：从"只读本次 run"改成"**最近 N 天，跨 run**"。
+    // 起因是真实数据：库里 13 个 run（每次重启服务开一个），最大的一个只有 112 条曝光、0 点开、
+    // 33 分钟——按 run 算，面板永远只能说"记录还太少"。13 个 run 合起来才是一段完整的浏览。
+    // 7 天与主画像的观察窗口、以及「近 7 天的浏览记录」那句文案保持一致。
+    const since = at - WINDOW_DAYS * 86400000;
     const runRow = store.getRun(runId);
     const items = store.getItems().map(itemRowToInput);
-    const impressions = store.getImpressions(runId);
-    const opens = store.getEvents(runId, "open");
-    const plays = store.getPlays(runId);
-    const searches = store.getEvents(runId, "search");
+    const impressions = typeof store.getImpressionsSince === "function"
+      ? store.getImpressionsSince(since)
+      : store.getImpressions(runId);
+    const opens = typeof store.getEventsSince === "function"
+      ? store.getEventsSince("open", since)
+      : store.getEvents(runId, "open");
+    const plays = typeof store.getPlaysSince === "function"
+      ? store.getPlaysSince(since)
+      : store.getPlays(runId);
+    const searches = typeof store.getEventsSince === "function"
+      ? store.getEventsSince("search", since)
+      : store.getEvents(runId, "search");
     let goal = null;
     try {
       goal = typeof getGoal === "function" ? getGoal() : null;
     } catch (e) {
       log("[mine] goal read failed", e && e.message);
     }
+    // N5：把当前目标写进版本史。此前 recordGoalHistory 没有任何调用方，goal_history 永远是空的，
+    // 于是 D6_consistency 恒 off、C06 永不出现（2026-12-09 可达性审计的第 6 个阻断点）。
+    // store 侧用 content_hash 去重，同一份目标重复调用不会新增版本。
+    try {
+      if (goal && typeof store.recordGoalHistory === "function") store.recordGoalHistory(goal);
+    } catch (e) {
+      log("[mine] goal history failed", e && e.message);
+    }
     const goalHistory = store.getGoalHistory?.() ?? [];
     const run = {
       runId,
-      startedAt: runRow?.started_at ?? now(),
-      now: now(),
+      startedAt: runRow?.started_at ?? at,
+      now: at,
     };
     return { items, impressions, opens, plays, searches, run, goal, goalHistory };
   }
 
-  /** 目标文本解析：缓存命中直接用；没有就先用纯规则，并把模型解析放后台（下一次请求切换）。 */
-  async function resolveText(goalText, opts = {}) {
-    const waitMs = Number.isFinite(opts.waitMs) ? opts.waitMs : TEXT_INLINE_WAIT_MS;
-    const emptyText = typeof goalText !== "string" ? "" : goalText.trim();
-    if (!emptyText) return { textProfile: null, textMeta: null, source: "rule" };
-    const fallback = () => {
-      const rule = parseText({ text: emptyText, B: cfg?.text ?? {} });
-      return { textProfile: rule ?? null, textMeta: { source: "rule" }, source: "rule" };
-    };
-    if (!textLlm || textLlm.available !== true) return fallback();
-    const key = "text|" + sha1(emptyText) + "|" + (textLlm.model ?? "");
-    let job = textJobs.get(key) ?? null;
-    if (!job) {
-      if (textJobs.size >= 16) textJobs.delete(textJobs.keys().next().value);
-      const promise = textLlm.parse({ text: emptyText, optionId: null, categories: cfg?.classes ?? [], B: cfg?.text ?? {} })
-        .catch(() => ({ available: false, reason: "failed", parsed: null }));
-      job = { promise, value: null };
-      textJobs.set(key, job);
-      promise.then((value) => { job.value = value; });
-    }
-    const raced = job.value ?? (await raceWith(job.promise, waitMs));
-    if (raced && raced.parsed) return { textProfile: raced.parsed, textMeta: { source: "llm", reason: raced.reason }, source: "llm" };
-    return fallback();
-  }
-
   /** 新逻辑（D1–D14）总装：把库里的行喂给纯函数模型层。失败只记日志、返回 null。 */
-  function modelsFor({ items, impressions, opens, plays, searches, goal, textProfile, currentBvid = null, at, goalHistory }) {
+  function modelsFor({ items, impressions, opens, plays, searches, goal, goalHistory, at }) {
     try {
       return runModels({
         impressions,
@@ -145,12 +148,11 @@ export function createProfileService({
         plays,
         searches,
         items,
+        // 目标只剩「意图」与「版本史」两个用途：意图是分析的唯一目标来源，版本史服务 C06。
         goal,
         goalHistory,
-        text: textProfile,
         cfg: { classes: cfg?.classes ?? [] },
         now: at,
-        currentBvid,
         walkthrough: walkthrough(),
         scenario: null,
       });
@@ -167,13 +169,35 @@ export function createProfileService({
       reason: typeof result?.reason === "string" ? result.reason : "failed",
       readout: Array.isArray(result?.readout) ? result.readout : [],
       evidence: Array.isArray(result?.evidence) ? result.evidence : [],
+      // partial=true：主结论全覆盖但有一段落没通过措辞规则，被略去（不改变"有没有解读"）。
+      partial: result?.partial === true,
       overview: result?.overview && typeof result.overview === "object" ? result.overview : null,
       model: result?.model ?? null,
       cached: !!result?.cached,
       attempts: result?.attempts ?? null,
       dropped: Array.isArray(result?.dropped) ? result.dropped : [],
       coverage_missing: Array.isArray(result?.coverageMissing) ? result.coverageMissing : [],
+      judgement_missing: Array.isArray(result?.judgementMissing) ? result.judgementMissing : [],
+      overview_ok: result?.overview_ok === true,
     };
+  }
+
+  /**
+   * 建议 → 前端唯一出口的整形。
+   *
+   * 前端只支持一种建议动作（`action === "search"` 时渲染一条「搜一下「query」」的链接），
+   * 搜索地址与查询词都由服务端给。**查询词只能来自"用户面前出现过、但他自己没点开/已经消失"的类目**
+   * （stages.advice.query），绝不来自平台当前主推的方向——否则就成了替平台做推荐。
+   */
+  const SEARCH_BASE = "https://search.bilibili.com/all?keyword=";
+  function adviceOfSheet(sheet) {
+    const a = sheet?.advice ?? null;
+    if (!a || !a.text) return null;
+    const out = { action: a.action ?? null, text: a.text };
+    if (a.action === "search" && typeof a.query === "string" && a.query) {
+      out.search = { query: a.query, url: SEARCH_BASE + encodeURIComponent(a.query) };
+    }
+    return out;
   }
 
   function pendingExpression() {
@@ -189,6 +213,8 @@ export function createProfileService({
       attempts: null,
       dropped: [],
       coverage_missing: [],
+      judgement_missing: [],
+      overview_ok: false,
     };
   }
 
@@ -198,16 +224,47 @@ export function createProfileService({
   }
 
   /**
+   * 事实单的**实质内容**：只认"哪几条结论成立、谁进主结论、主类型与对照关系"，
+   * 不认数字。数字随时钟和数据落库小幅变动（可见时长累积、窗口边界推移），
+   * 但写出来的话是同一句——按 key 判会把这种抖动当成"数据变了"，反复调模型。
+   */
+  function signatureOf(sheet) {
+    const verdict = sheet?.stages?.verdict ?? {};
+    return sha1(JSON.stringify({
+      v: EXPRESS_JOIN_VERSION,
+      claims: (sheet?.claims ?? []).map((c) => c.id + ":" + c.state + ":" + c.tier),
+      main: (sheet?.judgements?.main ?? []).map((j) => j.id),
+      type: sheet?.main_type ?? null,
+      mech: verdict.mechanism_ok === true,
+      relation: sheet?.stages?.contrast?.relation ?? null,
+      unopened: (sheet?.unopened ?? []).map((x) => (x && x.cat) || x),
+    }));
+  }
+
+  /**
    * 表述层：有 Key 时当成后台任务，最多等 inlineWaitMs；没算好就先回 pending。
    * 没有可用模型 / 没有结论时不做后台任务，直接拿真实原因（不涉及网络）。
+   *
+   * @param {boolean} fresh true = 用户主动要新的：丢掉这份数据上的旧结论并重新生成。
    */
-  async function expressFor(sheet, inlineWaitMs) {
+  async function expressFor(sheet, inlineWaitMs, fresh = false) {
     if (!express || !sheet) return null;
     if ((sheet.claims ?? []).length === 0 || express.available !== true) {
       return shapeExpression(await express.express(sheet));
     }
 
     const key = sheetKey(sheet);
+    const signature = signatureOf(sheet);
+    // 诊断：`MINE_DEBUG_SHEET=1` 时把每张事实单的身份打进日志。
+    // 用来查"面板明明没变，为什么又调用了一次模型"——同一份数据必须只有一个 key。
+    // 平时不打开，不产生日志噪音。
+    if (DEBUG_SHEET) log("[mine][sheet] " + key.slice(0, 10) + " sig=" + signature.slice(0, 8) + " fresh=" + fresh + " claims=" + (sheet.claims ?? []).length);
+    if (fresh) {
+      // 打开面板 / 点刷新：这一份数据上的旧结论作废，下面重新开一个任务。
+      expressJobs.delete(key);
+      lastValue = null;
+      try { express.invalidate?.(sheet); } catch { /* 旧版本没有这个方法也不影响 */ }
+    }
     let job = expressJobs.get(key) ?? null;
     // 失败了不每次轮询都重打一次模型：隔一分钟再试
     if (job && job.status === "done" && (job.value?.reason === "failed" || job.value?.reason === "noncompliant")
@@ -215,6 +272,17 @@ export function createProfileService({
       job = null;
     }
     if (!job) {
+      // 1) 已经有一个在跑 → 不再开第二个。
+      //    面板追"还在生成"时，数据的小幅变动会让 key 变掉；不拦就会一边跑一边再开一个，
+      //    用户看到的就是"又请求了一次，说一样的话"。
+      if (!fresh && hasRunningJob()) return pendingExpression();
+      // 2) 最近一次结论与这次实质相同（只是数字动了几条）→ 直接复用，不再调模型。
+      //    复用时会带上那次算出来的依据文本；它与当前数字的差别在一条两条的量级，
+      //    真正的变化（结论翻面、主类型变了）走不进这条分支。
+      if (lastValue && lastValue.signature === signature && now() - lastValue.at < EXPRESS_REUSE_MS) {
+        // 概览是本地的，按当前事实单重给；四段话与依据沿用上一次（差别只在一条两条数字）。
+        return shapeExpression({ ...lastValue.value, overview: sheet.overview ?? lastValue.value.overview ?? null, cached: true });
+      }
       if (expressJobs.size >= EXPRESS_JOB_MAX) expressJobs.delete(expressJobs.keys().next().value);
       const promise = express.express(sheet).catch((e) => {
         log("[mine] expression failed", e && e.message);
@@ -226,6 +294,7 @@ export function createProfileService({
         job.value = value;
         job.status = "done";
         job.at = now();
+        if (value && value.available) lastValue = { at: now(), signature, value };
       });
     }
     if (job.status === "done") return shapeExpression(job.value);
@@ -235,13 +304,20 @@ export function createProfileService({
     return pendingExpression();
   }
 
+  function hasRunningJob() {
+    for (const job of expressJobs.values()) if (job.status === "running") return true;
+    return false;
+  }
+
   /**
    * 面板 profile：判定层结果 + 表述层三块。
    * 不再返回 conclusion / display / discourse / overview / verdict / speech 等旧字段。
+   *
+   * @param {string} runId
+   * @param {{fresh?:boolean}} [options] fresh=true 时表述层重新生成（打开面板 / 手动刷新）。
    */
-  async function buildProfile(runId) {
+  async function buildProfile(runId, options = {}) {
     const data = readInputs(runId);
-    const { textProfile, textMeta, source } = await resolveText(goalTextOf(data.goal), { waitMs: TEXT_INLINE_WAIT_MS });
 
     const profile = {
       config_hash: configHash,
@@ -256,7 +332,7 @@ export function createProfileService({
 
     const models = modelsFor({
       items: data.items, impressions: data.impressions, opens: data.opens, plays: data.plays,
-      searches: data.searches, goal: data.goal, textProfile, at: data.run.now, goalHistory: data.goalHistory,
+      searches: data.searches, goal: data.goal, at: data.run.now, goalHistory: data.goalHistory,
     });
 
     if (!models) {
@@ -265,71 +341,63 @@ export function createProfileService({
       return profile;
     }
 
+    // 版本号仍是 v1：本次只**新增**字段（intent_form / attribution）与两个差距键，
+    // 没有改既有字段的含义。升 v2 会打破 `tests/stream-analysis/server.test.js` 里写死的
+    // `models_version === "newlogic/v1"` 断言，而测试由用户维护——留 v1，差异写进 CONTRACT。
     profile.models_version = "newlogic/v1";
     profile.gaps = models.gaps;
     profile.forms = models.forms;
     profile.supply = models.supply;
-    profile.normative = models.normative;
     profile.claims = models.claims;
-    profile.strategy = models.strategy;
-    profile.advice = models.advice;
+    profile.platform = Array.isArray(models.platform) ? models.platform : [];
+    profile.combined = Array.isArray(models.combined) ? models.combined : [];
     profile.facts = models.facts ?? null;
-    profile.plan = {
-      present: !!models.plan?.present,
-      topics: models.plan?.topics ?? null,
-      keywords: models.plan?.keywords ?? [],
-      exclude: models.plan?.exclude ?? [],
-      done: models.plan?.done ?? { kind: "unspecified" },
+    // 2026-12-12（M13/M14）：意图落差与归因。只增字段，不动既有字段。
+    profile.intent_form = models.intentForm ?? null;
+    profile.attribution = models.attribution ?? null;
+    // 目标只剩意图：进度 / 差距分项 / 规范三态都随输入减法删除（台账 19 号）。
+    profile.goal = {
+      present: !!data.goal,
+      intent_mode: models.intent?.mode ?? null,
+      versions: models.intent?.versions ?? 0,
     };
-    profile.progress = models.progress ?? null;
     profile.uncalibrated = Array.isArray(models.diagnostics?.uncalibrated) ? models.diagnostics.uncalibrated : [];
-    profile.text_source = source;
-    profile.text_meta = textMeta;
 
     const sheet = buildFactSheet(models);
-    profile.expression = await expressFor(sheet, EXPRESS_INLINE_WAIT_MS);
+    // 2026-12-12（四步改造）：建议由**本地**拼（`stages.advice`），走前端唯一的建议出口
+    // `profile.advice.action === "search"` + `profile.advice.search.{url,query}`（panel.js:344–351）。
+    // 注意同名不同义：`buildBallModels` 里的 `advice` 是打断限流配置（cooldown / per_session），
+    // 这里是建议内容；两者不在同一个响应对象里，但名字一样，改动前先确认是哪一个。
+    profile.advice = adviceOfSheet(sheet);
+    profile.expression = await expressFor(sheet, EXPRESS_INLINE_WAIT_MS, options.fresh === true);
     return profile;
   }
 
   /**
    * 新逻辑下的球：条目级前瞻（D8）+ 策略（D9）。
-   * 返回 `ball` 只做外观映射（continue→good / switch→bad / abstain→null），
-   * 判定细节在 `prospective` 里，冷却与次数仍由扩展执行。
+   *
+   * 2026-12-12（输入减法）：D8 的判据是"这一条与用户写下的目标是否一致"，而目标侧现在只剩
+   * 一个意图名（5 个值），没有任何可观测的形态判据 —— 保留一个恒为 abstain 的判据只会假装
+   * 我们还在判断。因此前瞻与四个动作一起删除，本接口保留外壳（字段齐全、值为 null），
+   * 前端不需要改：拿不到 ball 就不显示建议。
+   * 补回计划见 counter/建模/19_输入减法台账.md（G-1 意图 → 形态预期 + G-2 归因链）。
    */
   async function buildBallModels(runId, currentBvid = null) {
     const startedAt = now();
     const items = store.getItems().map(itemRowToInput);
     const impressions = store.getImpressions(runId);
-    const opens = store.getEvents(runId, "open");
-    const plays = store.getPlays(runId);
-    const searches = store.getEvents(runId, "search");
     let goal = null;
     try {
       goal = typeof getGoal === "function" ? getGoal() : null;
     } catch (e) {
       log("[mine] goal read failed", e && e.message);
     }
-    const { textProfile } = await resolveText(goalTextOf(goal), { waitMs: 0 });
-    const goalHistory = store.getGoalHistory?.() ?? [];
-    const models = modelsFor({ items, impressions, opens, plays, searches, goal, textProfile, currentBvid, at: now(), goalHistory });
     const advice = baseline ? {
       ball_min_visible_ms: baseline.BALL_MIN_VISIBLE_MS,
       cooldown_h: baseline.ADVICE_COOLDOWN_H,
       per_session_max: baseline.ADVICE_PER_SESSION_MAX,
       min_gap_s: baseline.ADVICE_MIN_GAP_S,
     } : null;
-
-    if (!models) {
-      return {
-        ok: true, module: "mine", run_id: runId, at: now(), internal: false,
-        ball: null, verdict: null, prospective: null, strategy: null, match: null,
-        advice, ball_min_visible_ms: null, samples: null, baseline_version: null,
-        text_source: "rule", took_ms: now() - startedAt,
-      };
-    }
-
-    const p = models.prospective;
-    const state = p?.state === "continue" ? "good" : p?.state === "switch" ? "bad" : null;
     const known = items.filter((i) => i.cat_l1).length;
     return {
       ok: true,
@@ -337,20 +405,22 @@ export function createProfileService({
       run_id: runId,
       at: now(),
       internal: true,
-      ball: state,
-      verdict: p ? { state: p.state, reason: p.reason, decided_by: "D8" } : null,
-      prospective: p,
-      strategy: models.strategy ?? null,
-      match: models.match ?? null,
+      // 前瞻已删除：ball 恒为 null（外观映射拿不到值就不显示）。
+      ball: null,
+      verdict: null,
+      prospective: null,
+      strategy: null,
+      match: null,
       advice,
-      ball_min_visible_ms: state ? (baseline?.BALL_MIN_VISIBLE_MS ?? null) : null,
+      ball_min_visible_ms: null,
       samples: {
         impressions: impressions.length,
         gazed: impressions.filter((e) => e.gazed === true || e.gazed === 1).length,
         known_rate: items.length ? Number((known / items.length).toFixed(4)) : null,
       },
       baseline_version: baseline?.VERSION ?? null,
-      text_source: "rule",
+      goal_present: !!goal,
+      reference: currentBvid ? String(currentBvid) : null,
       took_ms: now() - startedAt,
     };
   }

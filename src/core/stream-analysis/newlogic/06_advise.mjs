@@ -1,60 +1,41 @@
-// 06_advise —— D7 派生结论 + D8 条目级前瞻 + D9 动作与策略
+// 06_advise —— D7 派生结论（只留下不需要"用户计划"的那几条）
 //
-// 派生结论必须带来源与规则；前瞻必须自产（不得由会话结论映射）；策略只出四个动作。
+// 2026-12-12（输入减法）之后这里只剩四条：
+//   C06 目标一致性、C09 供给重复、C10 供给集中、C11 推送节奏。
+// 它们全部由"这段时间推了什么 + 用户改过几次目标"决定，不读文本框、不读预算/期限/判据。
+//
+// 删掉的：C02 预算不符、C03 期限不够、C04 判据要求深度、C05 主动性（这四条要一个计划）、
+// C08 可行性（要预算+期限+判据）、C13/C14 判据达成/不一致（要判据），
+// 以及此前的 C01 方向偏离 / C07 排除项失效 / C12 想看的没出现 / C24 错位 / C25 趋近 /
+// C26 方向一致 / C27 计划松动。台账：counter/建模/19_输入减法台账.md。
+//
+// D8 条目级前瞻与 D9 四个动作一并删除：它们的判据是"这一条与用户写下的目标是否一致"，
+// 目标侧只剩一个意图名，没有可观测判据；留一个恒为 abstain 的判据只是假装还在判断。
 
 import { th } from "./00_baseline.mjs";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
-/** 派生结论（D7 的 C01–C12）。每条都带 inputs / rule / limits / counter。 */
-export function deriveClaims({ forms = [], gaps = [], supply = null, normative = null } = {}) {
+/** 派生结论（D7 的剩余子集）。每条都带 inputs / rule / limits / counter。 */
+export function deriveClaims({ forms = [], gaps = [], supply = null } = {}) {
   const out = [];
   const g = new Map(gaps.map((x) => [x.key, x]));
   const push = (id, kind, inputs, rule, claim, strength, limits, counter) =>
-    out.push({ id, kind, inputs, rule, claim, strength, limits, counter });
+    // 2026-12-12（表述层四步改造）：补 `state` —— 平台线 7 条一直有 on/off/unknown，
+    // 但这四条只有"存在即成立"，表述层无法区分"没成立"与"没算过"。
+    out.push({ id, state: "on", kind, inputs, rule, claim, strength, limits, counter });
 
-  if (g.get("D1_direction")?.state === "on") {
-    push("C01", "discrepancy", ["D1_direction"], "threshold",
-      { subject: "你写下的方向", relation: "与这段时间实际投入的构成不一致", object: null }, "on",
-      ["类目未知比例低于 40% 时才算"], ["若多数条目为未知类目则撤回"]);
-  }
-  if (g.get("D2_volume")?.state === "on") {
-    push("C02", "discrepancy", ["D2_volume"], "threshold",
-      { subject: "这段时间的投入", relation: "与你写的预算不一致", object: null }, "on",
-      ["只在计划里有时间预算时成立"], ["若预算不是用户自己写的则撤回"]);
-  }
-  if (g.get("D3_horizon")?.state === "on") {
-    push("C03", "discrepancy", ["D3_horizon"], "threshold",
-      { subject: "按现在的节奏", relation: "剩下的时间不足以完成你写的判据", object: null }, "hint",
-      ["需要期限与判据都在"], ["若节奏数据不足则撤回"]);
-  }
-  if (g.get("D4_depth")?.state === "on") {
-    push("C04", "discrepancy", ["D4_depth"], "threshold",
-      { subject: "你的判据", relation: "要求的是完整投入，这段时间多是快速切换", object: null }, "hint",
-      ["只看完成比例与停留中位数"], ["若判据未写深度要求则撤回"]);
-  }
-  if (g.get("D5_initiative")?.state === "on") {
-    push("C05", "discrepancy", ["D5_initiative"], "threshold",
-      { subject: "这次浏览", relation: "几乎没有主动搜索或定向打开", object: null }, "hint",
-      ["只在计划里有关键词时成立"], ["若有搜索事件则撤回"]);
-  }
   if (g.get("D6_consistency")?.state === "on") {
+    // 2026-12-12（DR-N14）：D6 已关闭，这段永远不会触发。留着是为了"D6 重新启用时 C06 自动回来"，
+    // **不是死代码**——它记录的是 C06 与 D6 的绑定关系。
     push("C06", "discrepancy", ["D6_consistency"], "all",
-      { subject: "这周的计划", relation: "改过不止一次", object: null }, "on",
-      ["只陈述版本数"], ["若版本来自系统而非用户修改则撤回"]);
+      { subject: "你设定的目标", relation: "在这段时间里改过不止一次", object: null }, "on",
+      ["只陈述改过几次，不评价改得对不对"], ["若版本来自系统而非用户修改则撤回"]);
   }
-  if (g.get("D7_exclusion")?.state === "on") {
-    push("C07", "discrepancy", ["D7_exclusion"], "all",
-      { subject: "你说了不想看的内容", relation: "这段时间仍然出现了", object: null }, "on",
-      ["只说出现，不说你看没看"], ["若排除项不是用户写的则撤回"]);
-  }
-  if (g.get("D8_feasibility")?.state === "on") {
-    push("C08", "discrepancy", ["D8_feasibility"], "all",
-      { subject: "按这个期限和预算", relation: "即使节奏更好也很难达成你写的判据", object: null }, "hint",
-      ["需要期限、预算、判据三样齐全"], ["若期限或预算不是用户写的则撤回"]);
-  }
+
   // C09 供给重复：连续同类段过长，或同一位 UP 占比过高（D5 §2 的 rep_run / rep_up）。
-  if (supply) {
+  // D5 §3 要求"最少样本 20 条呈现"才谈构成与重复，样本不够就不出供给类结论。
+  if (supply && supply.n >= th("N_MIN")) {
     const runLong = isNum(supply.rep_run) && supply.rep_run >= th("REP_RUN_MIN");
     const upHeavy = isNum(supply.rep_up) && supply.rep_up >= th("REP_UP_SHARE");
     if (runLong || upHeavy) {
@@ -63,12 +44,8 @@ export function deriveClaims({ forms = [], gaps = [], supply = null, normative =
         ["同时报未被归类的比例", "连续段与同作者占比分开看"], ["若未归类比例过高则撤回"]);
     }
   }
-  if (supply?.flags?.coverage_gap) {
-    push("C12", "pattern", ["coverage"], "all",
-      { subject: "你想看的方向", relation: "这段时间几乎没有出现", object: null }, "on",
-      ["只在计划权重够高时成立"], ["若供给总量不足则撤回"]);
-  }
-  // C10 供给集中 / C11 节奏：都用 D5 的判定式，不解释原因。
+
+  // C10 供给集中 / C11 节奏：都用供给层的判定式，不解释原因。
   for (const f of forms) {
     if (f.form === "F3_concentrated") {
       push("C10", "pattern", ["supply"], "threshold",
@@ -76,95 +53,51 @@ export function deriveClaims({ forms = [], gaps = [], supply = null, normative =
         ["同时报未被归类的比例"], ["若未归类比例过高则撤回"]);
     }
   }
-  if (supply?.flags?.tempo_fast) {
+  if (supply?.n >= th("N_MIN") && supply?.flags?.tempo_fast) {
     push("C11", "pattern", ["supply"], "threshold",
       { subject: "这段时间的推送", relation: "时长偏短、或两次接受之间挨得很近", object: null }, "hint",
       ["只报中位数与间隔，不解释原因"], ["若供给条数不足 20 则撤回"]);
-  } else if (supply?.flags?.tempo_slow) {
+  } else if (supply?.n >= th("N_MIN") && supply?.flags?.tempo_slow) {
     push("C11", "pattern", ["supply"], "threshold",
       { subject: "这段时间的推送", relation: "时长偏长", object: null }, "hint",
       ["只报中位数与间隔，不解释原因"], ["若供给条数不足 20 则撤回"]);
   }
-  if (normative?.state === "achieved") push("C13", "normative", ["normative"], "all",
-    { subject: "按你写的判据", relation: "这段时间算达成", object: null }, "on",
-    ["判据必须由用户写"], ["若判据与可观测不对应则撤回"]);
-  if (normative?.state === "deviated") push("C14", "normative", ["normative"], "all",
-    { subject: "按你写的判据", relation: "这段时间与判据不一致", object: null }, "hint",
-    ["只说与判据不一致"], ["若差距来自不可行则撤回"]);
   return out;
 }
 
-/* ---------------- D8 条目级前瞻 ---------------- */
-
 /**
- * @param {{ledger:object, session:object, plan:object, match:object, progress:object}} input
- * @returns {{state:"continue"|"switch"|"abstain", reason:string, evidence:string[]}}
+ * C29 意图落差：由 D9 的 `on` 派生（M12/M13）。
+ *
+ * **强度恒为 `hint`**：五条意图判据没有一条是直接测量，全是代理（完成率 / 时效 / 相对趋势 / 重复与注意力）。
+ * 说"有迹象"是准确，说"确定"是越界。
+ *
+ * @param {object|null} d9 09_intent 的返回
+ * @returns {Array} 0 或 1 条
  */
-export function prospectiveOf({ ledger, session, plan, match, progress } = {}) {
-  if (!plan?.present) return { state: "abstain", reason: "no_plan", evidence: [] };
-  if (!ledger) return { state: "abstain", reason: "no_ledger", evidence: [] };
-  const basicReady = (ledger.n_qualified >= 1 || (session?.accepts ?? 0) >= 1) && !!ledger.cat_l1;
-  if (!basicReady) return { state: "abstain", reason: "insufficient", evidence: ["n_qualified=" + ledger.n_qualified] };
-
-  const playS = isNum(ledger.plays[0]?.play_seconds) ? ledger.plays[0].play_seconds : 0;
-  const progressRatio = isNum(ledger.plays[0]?.progress_ratio) ? ledger.plays[0].progress_ratio : null;
-  const playingNow = ledger.opens.length > 0;
-  const budgetOver = progress?.remain != null && progress.remain <= 0;
-
-  if (match?.excluded) return { state: "switch", reason: "excluded", evidence: ["cat_in_exclude"] };
-  if (budgetOver && !match?.on_dir) return { state: "switch", reason: "budget_over", evidence: ["remain_min<=0"] };
-  if ((ledger.responses.strong_reject >= 1) && playingNow && playS < th("REOPEN_S")) {
-    return { state: "switch", reason: "reopen_after_reject", evidence: ["strong_reject>=1"] };
-  }
-  if (match?.on_dir && (playS >= th("CONTINUE_S") || (progressRatio != null && progressRatio >= th("CONTINUE_P")))) {
-    return { state: "continue", reason: "on_dir_and_invested", evidence: ["on_dir", "play_s=" + playS] };
-  }
-  return { state: "abstain", reason: "evidence_thin", evidence: [] };
-}
-
-/* ---------------- D9 动作与策略 ---------------- */
-
-/**
- * 从判断到动作（四选一或沉默）。
- * @param {{normative:object, prospective:object, gaps:Array, supply:object, plan:object, progress:object}} input
- * @returns {{action:"continue"|"switch"|"search"|"close"|null, scope:string|null, basis:string[]}}
- */
-export function strategyOf({ normative, prospective, gaps = [], supply = null, plan = null, progress = null } = {}) {
-  const g = new Map(gaps.map((x) => [x.key, x]));
-  if (progress?.budget != null && progress.remain != null && progress.remain <= 0) {
-    return { action: "close", scope: "session", basis: ["D2_volume"] };
-  }
-  if (prospective?.state === "switch") return { action: "close", scope: "item", basis: [prospective.reason] };
-  if (prospective?.state === "continue") return { action: "continue", scope: "item", basis: [prospective.reason] };
-  if (normative?.state === "deviated" && g.get("D1_direction")?.state === "on") {
-    return { action: "switch", scope: "direction", basis: ["D1_direction", "normative"] };
-  }
-  if (supply?.flags?.coverage_gap && plan?.keywords?.length) {
-    return { action: "search", scope: "direction", basis: ["coverage", "keywords"] };
-  }
-  return { action: null, scope: null, basis: [] };
-}
-
-/* ---------------- N15 → 界面用的建议 ---------------- */
-
-const SEARCH_BASE = "https://search.bilibili.com/all?keyword=";
-
-/**
- * 把策略摊平成界面能直接摆的字段：**只搬字段 + 拼搜索地址，不写措辞**。
- * 固定文案、三态文字、原因短句都在界面层；这里只保证"动作 / 范围 / 依据 / 方向 / 搜索词"齐全。
- * @returns {{action:string|null, scope:string|null, basis:string[], cats:string[], search:{query:string,url:string}|null}}
- */
-export function adviceOf({ strategy = null, supply = null } = {}) {
-  const coverage = Array.isArray(supply?.coverage) ? supply.coverage : [];
-  const cats = coverage.filter((x) => x && x.gap === true && typeof x.cat === "string").map((x) => x.cat);
-  const action = strategy && ["continue", "switch", "search", "close"].includes(strategy.action) ? strategy.action : null;
-  if (!action) return { action: null, scope: null, basis: [], cats, search: null };
-  const query = action === "search" ? cats[0] ?? null : null;
-  return {
-    action,
-    scope: typeof strategy.scope === "string" ? strategy.scope : null,
-    basis: Array.isArray(strategy.basis) ? strategy.basis.filter((x) => typeof x === "string").slice(0, 4) : [],
-    cats,
-    search: query ? { query, url: SEARCH_BASE + encodeURIComponent(query) } : null,
-  };
+export function intentClaimOf(d9 = null) {
+  if (!d9 || d9.state !== "on" || !d9.reason) return [];
+  const subject = "你选的目标";
+  const relation = {
+    // 2026-12-12：命题改成**事件式**。原句"而你看得并没有更快"把度量（前后半段停留）翻成形容词，
+    // 模型会照抄成"越看越走得开"这类谁都听不懂的话（表述层真机第一批实测）。
+    // 现在只说动作：翻得快不快，是用户自己能核对的事。
+    repeat_without_fatigue: "这段时间推荐里同一类反复出现，你也没有越翻越快",
+    stale_content: "这段时间点开的内容偏旧",
+    low_completion: "这段时间点开的内容，看完的比例比你平时低",
+    no_decrease: "这段时间的投入比上一段多",
+  }[d9.reason] ?? "这段时间的形态与你选的目标不太一样";
+  return [{
+    id: "C29",
+    state: "on",
+    kind: "discrepancy",
+    inputs: ["D9_intent_form"],
+    rule: "threshold",
+    claim: { subject, relation, object: null },
+    strength: "hint",
+    limits: [
+      "只看这一段时间的形态，不解释原因",
+      "判据是可观测的代理，不是对你的测量",
+    ],
+    counter: ["若这段时间里目标改过，则撤回", "若样本或归类不足，则撤回"],
+  }];
 }

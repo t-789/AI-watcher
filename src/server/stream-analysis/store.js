@@ -269,16 +269,37 @@ export function createStreamAnalysisStore(file) {
       ).all(runId);
     },
 
+    // 2026-12-14（观察窗口改为"最近 N 天"）：按时间取，不按 run 取。
+    // 起因是真实数据：用户的库里有 13 个 run（每次重启服务开一个），最大的一个只有 112 条曝光、0 点开，
+    // 于是面板永远只能说"记录还太少"。13 个 run 合起来才是一段完整的浏览。
+    getImpressionsSince(since) {
+      return db.prepare(
+        "SELECT event_id, bvid, session_id, page_context, at, visible_ms, visible_ratio, gazed, focused, rank, entry_index FROM mine_events WHERE kind = 'impression' AND at >= ? ORDER BY at ASC",
+      ).all(since);
+    },
+
     getEvents(runId, kind) {
       return db.prepare(
         "SELECT event_id, bvid, session_id, page_context, at, keyword FROM mine_events WHERE run_id = ? AND kind = ? ORDER BY at ASC",
       ).all(runId, kind);
     },
 
+    getEventsSince(kind, since) {
+      return db.prepare(
+        "SELECT event_id, bvid, session_id, page_context, at, keyword FROM mine_events WHERE kind = ? AND at >= ? ORDER BY at ASC",
+      ).all(kind, since);
+    },
+
     getPlays(runId) {
       return db.prepare(
         "SELECT bvid, session_id, at, play_seconds, progress_ratio FROM mine_plays WHERE run_id = ? ORDER BY at ASC",
       ).all(runId);
+    },
+
+    getPlaysSince(since) {
+      return db.prepare(
+        "SELECT bvid, session_id, at, play_seconds, progress_ratio FROM mine_plays WHERE at >= ? ORDER BY at ASC",
+      ).all(since);
     },
 
     getRun(runId) {
@@ -353,6 +374,18 @@ export function createStreamAnalysisStore(file) {
       const a = db.prepare("DELETE FROM mine_events WHERE run_id = ?").run(runId);
       const b = db.prepare("DELETE FROM mine_plays WHERE run_id = ?").run(runId);
       const c = db.prepare("DELETE FROM mine_runs WHERE run_id = ?").run(runId);
+      return { events: a.changes ?? 0, plays: b.changes ?? 0, runs: c.changes ?? 0 };
+    },
+
+    /**
+     * 清掉**所有**事件与播放，内容元数据与目标版本史保留。
+     * 2026-12-14：观察窗口改成"最近 N 天跨 run"之后，用户点"清空"期望的是"面板上没东西了"，
+     * 而只清当前 run 会留下别的 run 的几百条曝光——清完还看得见数据，那是骗人。所以清全部。
+     */
+    resetAllObservations() {
+      const a = db.prepare("DELETE FROM mine_events").run();
+      const b = db.prepare("DELETE FROM mine_plays").run();
+      const c = db.prepare("DELETE FROM mine_runs").run();
       return { events: a.changes ?? 0, plays: b.changes ?? 0, runs: c.changes ?? 0 };
     },
 

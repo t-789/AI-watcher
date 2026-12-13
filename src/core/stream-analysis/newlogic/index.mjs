@@ -2,15 +2,26 @@
 //
 // 纯函数：输入是数据库行与用户声明，输出是模型层结果；不做 I/O、不读时钟（now 传入）。
 // 这个文件**不接入插件**：它只证明"模型可以按链跑通"，接入由后续实现批次完成。
+//
+// 2026-12-12（输入减法）之后的总装形状：
+//   事件 → 账本 → 会话 → 供给形态 → 行为形态 → D6 一致性 → 派生结论 C06/C09/C10/C11
+//   平台线 S1–S7 → C15–C21；合成线 J1 → C22；时间比较 → C28
+// 目标侧（计划解析、八条差距、规范三态、前瞻、四个动作）已整块删除；
+// 记录在 counter/建模/19_输入减法台账.md，补回顺序也在那份文档里。
 
 import { uncalibrated, th } from "./00_baseline.mjs";
 import { scenarioOf } from "./01_events.mjs";
 import { buildLedgers, mergeSessions } from "./02_ledger.mjs";
-import { normalizePlan, conflictOf, progressOf, matchItem, upCountsOf } from "./03_plan.mjs";
 import { supplyOf, formsOf } from "./04_shape.mjs";
-import { gapsOf, normativeOf } from "./05_judge.mjs";
-import { deriveClaims, prospectiveOf, strategyOf, adviceOf } from "./06_advise.mjs";
+import { gapsOf } from "./05_judge.mjs";
+import { deriveClaims, intentClaimOf } from "./06_advise.mjs";
 import { validateClaim } from "./07_learn.mjs";
+import { intentFormOf, isProceduralTitle } from "./09_intent.mjs";
+import { attributeOf } from "./10_attribution.mjs";
+import {
+  windowsOf, distOf, acceptedOf, acceptedIn, userTrendsOf,
+  s1Narrowing, s2SourceConcentration, s3Heat, s4Exploration, s5Persistence, s6Fit, s7Reinforcement, synthesisOf,
+} from "./08_platform.mjs";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const round4 = (v) => (isNum(v) ? Number(v.toFixed(4)) : null);
@@ -39,76 +50,91 @@ function govern(claims, { scope = "时段", grade = "B", temporality = "已发�
 /**
  * 总装。
  * @param {object} input
- *   impressions/opens/plays/searches/items/goal/goalHistory/cfg/now/currentBvid/scenario/walkthrough
+ *   impressions/opens/plays/searches/items/goal/goalHistory/cfg/now/walkthrough
  */
 export function runModels(input = {}) {
   const {
     impressions = [], opens = [], plays = [], searches = [], items = [],
-    goal = null, goalHistory = [], cfg = {}, now, currentBvid = null, scenario = null, walkthrough = null,
+    goal = null, goalHistory = [], cfg = {}, now, walkthrough = null,
   } = input;
 
   // N1–N4：事件 → 账本；访问级会话按活动间隔并成浏览会话（D1 §1.3）
   const ledgers = buildLedgers({ impressions, opens, plays, items, now });
   const sessions = mergeSessions(ledgers.sessions);
-  // N5/N7：计划与预算（text 由调用方（M10）给；没有就按无方向处理）
-  const plan = normalizePlan({ goal, text: input.text ?? null });
-  const progress = progressOf({ plan, ledgers: ledgers.items, sessions, now });
+  // 目标只剩两个用途：意图名（分析的唯一目标来源）与版本史（只用来判"窗内改过目标"）。
+  const versions = new Set((goalHistory ?? []).map((g) => g.version).filter(isNum)).size;
+  const intent = {
+    present: !!goal,
+    mode: typeof goal?.intent_mode === "string" ? goal.intent_mode : null,
+    versions,
+    // 用户写下的原话：**只给概览引用**（M15 块②），分析层一个字都不读它。
+    text: typeof goal?.goal_text === "string" ? goal.goal_text.slice(0, 200) : null,
+  };
+  // 窗内是否改过目标：历史里落在本窗内、且内容版本不止一个 → 一窗两意图，意图判据不可用（M13 §4.3 step 4）
+  const goalChangedInWindow = (() => {
+    if (!isNum(now) || !Array.isArray(goalHistory) || goalHistory.length === 0) return false;
+    const W = th("CMP_WINDOW_DAYS") * 86400000;
+    const inWin = goalHistory.filter((g) => isNum(g?.effective_from) && g.effective_from >= now - W && g.effective_from <= now);
+    return new Set(inWin.map((g) => g.version).filter(isNum)).size >= 2;
+  })();
   // N20：场景
-  const scene = scenarioOf({ ...(scenario ?? {}), at: now });
-  // N6/N8/N9：供给
+  const scene = scenarioOf({ at: now });
+  // N6/N8/N9：供给（不需要计划）
   const classes = Array.isArray(cfg.classes) ? cfg.classes.length : 13;
-  const supply = supplyOf({ impressions, opens, items, plan, classes, walkthrough });
+  const supply = supplyOf({ impressions, opens, items, classes, walkthrough });
   // N11：形态（取最后一个"有合格曝光"的会话——视频页那次访问可能只有 open/play，没有曝光）
   const lastSession = sessions[sessions.length - 1] ?? null;
   const sessionForForms = [...sessions].reverse().find((s) => (s.qualified ?? 0) > 0) ?? lastSession;
   const forms = formsOf({ session: sessionForForms, ledgers: ledgers.items, supply });
-  // N10：差距
-  const upCounts = upCountsOf(ledgers.items);
-  const gaps = gapsOf({ plan, ledgers: ledgers.items, sessions, supply, searches, goalHistory, progress });
-  // N12：规范（达成必须按用户自己写的判据算，见 D6 §2）
-  const known = [...ledgers.items.values()].filter((l) => l.cat_l1).length;
-  const sampleStats = { samples: ledgers.stats.exposures, known_rate: ledgers.items.size ? known / ledgers.items.size : 0 };
-  const normative = normativeOf({ plan, gaps, sampleStats, ledgers: ledgers.items, progress });
+  // N10：差距（D6 已按 DR-N14 关闭；D9 意图落差见下）
+  const gapsPlan = gapsOf({ hasGoal: intent.present, versions });
+  // N12：派生 + 治理
+  const itemMap = new Map(items.map((it) => [it.bvid, it]));
+  const wins = windowsOf(impressions, now);
+  const accepted = acceptedOf({ plays, now, itemMap });
+  // 只有成立的（on）才进结论清单：off/unknown 是"这条不成立/判不了"，不能当成结论上屏。
+  const trends = userTrendsOf({ wins, itemMap, plays, now }).filter((c) => c.state === "on");
+  // 基础派生（不含意图落差）：relax 的判据要用 C09，所以先把基础结论算出来
+  const baseClaims = deriveClaims({ forms, gaps: gapsPlan, supply });
+  // N16 事实块（D9 与表述层都读它；先算，避免"结论用一套数字、事实用另一套"）
+  const facts = factsOf({ ledgers, sessions, supply, items, searches, versions, impressions, playRows: plays, now });
+  // M12/M13：意图落差（减法之后唯一一条与"用户说了什么"有关的判据）
+  const intentForm = intentFormOf({ goal, goalChangedInWindow, facts, claims: baseClaims, forms });
+  const gaps = [...gapsPlan, intentForm];
+  // M14：归因（只在 D9=on 时给两侧事实；并列，不因果）
+  const attribution = attributeOf({ d9: intentForm, claims: baseClaims, forms, facts });
+  const { kept: claims, dropped } = govern(
+    [...baseClaims, ...intentClaimOf(intentForm), ...trends],
+    { scope: "时段", grade: "B" },
+  );
 
-  // N13：派生 + 治理
-  const { kept: claims, dropped } = govern(deriveClaims({ forms, gaps, supply, normative }), { scope: "时段", grade: "B" });
-
-  // N14：条目级前瞻（只在给定 currentBvid 时）
-  let prospective = null, match = null, itemClaim = null;
-  if (currentBvid && ledgers.items.has(currentBvid)) {
-    const ledger = ledgers.items.get(currentBvid);
-    const session = lastSession;
-    match = matchItem(ledger, plan, session, upCounts, now);
-    prospective = prospectiveOf({ ledger, session, plan, match, progress });
-    if (prospective.state !== "abstain") {
-      const g = { temporality: "当下", scope: "条目", grade: "B", value: null, visible: true, counter: ["若该条被重新归类或用户改计划则撤回"] };
-      const claim = {
-        id: "P1", kind: "prospective", inputs: ["ledger", "match"],
-        rule: "d8", strength: prospective.state === "switch" ? "on" : "hint",
-        claim: { subject: "这一条", relation: prospective.state === "continue" ? "与你写的方向一致且已在投入" : "不该继续", object: null },
-        limits: ["只看当前会话与账本"], ...g,
-      };
-      itemClaim = validateClaim(claim).ok ? claim : null;
-    }
-  }
-
-  // N15：策略。换方向 / 搜一下 / 关掉都不依赖"当前是哪一条"，所以没有 currentBvid 也要算；
-  // 条目级的那两个动作（继续 / 换掉）仍然只在 D8 给出 continue/switch 时出现。
-  const strategy = strategyOf({ normative, prospective, gaps, supply, plan, progress });
+  // N13b：平台线（S1–S7 → C15–C21）与合成线（J1 → C22）。
+  // 只读同一批事件按时间切窗的结果。
+  const s1 = s1Narrowing({ wins, itemMap });
+  const s2 = s2SourceConcentration({ wins, itemMap });
+  const s3 = s3Heat({ wins, accepted, itemMap, now });
+  const s4 = s4Exploration({ wins, itemMap });
+  const s5 = s5Persistence({ impressions, itemMap, now });
+  const s6 = s6Fit({ wins, accepted, itemMap });
+  const hasRepeat = claims.some((c) => c.id === "C09");
+  const s7 = s7Reinforcement({ s1, s4, s6, hasRepeat });
+  const platform = [s1, s2, s3, s4, s5, s6, s7];
+  const combined = synthesisOf({ s1, s3, s4, s6, claims, opens, searches, impressions, itemMap, wins, now });
 
   return {
-    plan, progress, scenario: scene, supply, forms, gaps, normative,
-    claims, droppedClaims: dropped, prospective, match, strategy, itemClaim,
-    advice: adviceOf({ strategy, supply }),
+    intent, intentForm, attribution,
+    supply, forms, gaps,
+    claims, droppedClaims: dropped,
+    platform, combined,
     // 事实块：给表述层的精确数字（与判定同一次计算，保证数字与结论不打架）。
     // 只放"可核对的原值"，不在这里拼任何句子。
-    facts: factsOf({ ledgers, sessions, supply, plan, progress, items, searches, goalHistory, normative }),
+    facts,
     session: lastSession,
     diagnostics: {
       uncalibrated: uncalibrated(),
       unobserved_rate: ledgers.stats.unobserved_rate,
-      conflict: conflictOf(plan),
-      samples: sampleStats,
+      samples: { samples: ledgers.stats.exposures, items: items.length },
+      intent,
       note: "模型层输出；未接入插件、未写库",
     },
   };
@@ -118,7 +144,7 @@ export function runModels(input = {}) {
  * 事实块（N16 表述层的唯一数字来源）。
  * 纯函数：只读本次计算中间量，不读时钟、不联网。
  */
-function factsOf({ ledgers, sessions = [], supply = null, plan = null, progress = null, items = [], searches = [], goalHistory = [], normative = null }) {
+function factsOf({ ledgers, sessions = [], supply = null, items = [], searches = [], versions = 0, impressions = [], playRows = [], now = null }) {
   const list = [...ledgers.items.values()];
   const known = list.filter((l) => l.cat_l1).length;
   const accepted = list.filter((l) => l.opens.length > 0);
@@ -140,23 +166,7 @@ function factsOf({ ledgers, sessions = [], supply = null, plan = null, progress 
 
   const searchesN = (searches ?? []).length;
   const directedOpens = accepted.filter((l) => l.exposures.some((e) => e.page_context === "search")).length;
-  const versions = new Set((goalHistory ?? []).map((g) => g.version).filter(isNum)).size;
 
-  const exclude = Array.isArray(plan?.exclude) ? plan.exclude : [];
-  const excludeHits = exclude.length ? list.filter((l) => l.cat_l1 && exclude.includes(l.cat_l1)) : [];
-  const excludeOpened = excludeHits.filter((l) => l.opens.length > 0);
-
-  const coverage = (supply?.coverage ?? []).map((c) => ({
-    cat: c.cat,
-    plan_weight: c.plan_weight,
-    n: catCount.get(c.cat) ?? 0,
-    share: c.supply_share,
-    gap: c.gap === true,
-  }));
-
-  const acceptedInTopic = plan?.topics
-    ? accepted.filter((l) => l.cat_l1 && isNum(plan.topics[l.cat_l1]) && plan.topics[l.cat_l1] >= th("W_PLAN")).length
-    : null;
   const completeRatio = accepted.length ? round4(completed.length / accepted.length) : null;
   const usedMin = (() => {
     let used = 0;
@@ -183,6 +193,83 @@ function factsOf({ ledgers, sessions = [], supply = null, plan = null, progress 
   const starts = list.flatMap((l) => l.exposures.map((e) => e.at)).filter(isNum);
   const spanDays = starts.length ? round4((Math.max(...starts) - Math.min(...starts)) / 86400000) : null;
 
+  // ---- M12 要求的派生量（2026-12-12）：夜间占比 / 活跃天数与连续天数 / 点开条目的新旧 / 程序性内容 ----
+  const NIGHT_START = Array.isArray(th("DAYPART_BOUNDS")) ? th("DAYPART_BOUNDS")[0] : 6;
+  const dayKey = (ts) => {
+    const d = new Date(ts);
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  };
+  const impAts = impressions.map((r) => r?.at).filter(isNum);
+  const nightShare = impAts.length
+    ? round4(impAts.filter((t) => new Date(t).getHours() < NIGHT_START).length / impAts.length)
+    : null;
+  const dayKeys = [...new Set(impAts.map(dayKey))].sort();
+  const activeDays = dayKeys.length;
+  let maxStreak = 0;
+  if (dayKeys.length) {
+    const toDayNum = (k) => {
+      const [y, m, d] = k.split("-").map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    };
+    let run = 1;
+    maxStreak = 1;
+    for (let i = 1; i < dayKeys.length; i += 1) {
+      run = toDayNum(dayKeys[i]) - toDayNum(dayKeys[i - 1]) === 1 ? run + 1 : 1;
+      if (run > maxStreak) maxStreak = run;
+    }
+  }
+  // 点开条目的新旧（learn_event 的时效判据）
+  const itemBy = new Map((items ?? []).map((it) => [it.bvid, it]));
+  const acceptedItems = accepted.map((l) => itemBy.get(l.bvid)).filter(Boolean);
+  const ages = isNum(now)
+    ? acceptedItems.map((it) => (isNum(it.pubdate_ts) ? (now - it.pubdate_ts) / 86400000 : null)).filter(isNum)
+    : [];
+  const ageMissing = accepted.length ? round4(1 - ages.length / accepted.length) : null;
+  // 2026-12-12（表述层四步）：点开内容的类目清单 —— "你面前出现过、但你一条没点开的那几类"要用它做差集。
+  // 只统计已知类目；未知类目在别处已用 unknown_rate 披露，不在这里重复。
+  const acceptedCatCounts = new Map();
+  for (const it of acceptedItems) {
+    const cat = it?.cat_l1;
+    if (typeof cat === "string" && cat) acceptedCatCounts.set(cat, (acceptedCatCounts.get(cat) ?? 0) + 1);
+  }
+  // 程序性内容（M12 §5.4 的闸门；词表在 09_intent.mjs，未校准）
+  const procedural = acceptedItems.filter((it) => isProceduralTitle(it.title));
+  const proceduralBvids = new Set(procedural.map((it) => it.bvid));
+  const proceduralDone = [...proceduralBvids].filter((bvid) => {
+    const lg = ledgers.items.get(bvid);
+    return !!lg && lg.plays.some((p) => isNum(p.progress_ratio) && p.progress_ratio >= 0.98);
+  }).length;
+  const proceduralRatio = proceduralBvids.size ? round4(proceduralDone / proceduralBvids.size) : null;
+  // 窗间比较（cure 的判据；两窗等长、不重叠，由 windowsOf 保证）
+  const trend = (() => {
+    if (!isNum(now) || impressions.length === 0) return null;
+    const W = th("CMP_WINDOW_DAYS") * 86400000;
+    const lo = now - 2 * W;
+    const mid = now - W;
+    const sumOf = (from, to) => {
+      const playS = playRows
+        .filter((p) => isNum(p?.at) && p.at >= from && p.at < to && isNum(p.play_seconds))
+        .reduce((s, p) => s + p.play_seconds, 0);
+      const visS = impressions
+        .filter((r) => isNum(r?.at) && r.at >= from && r.at < to)
+        .reduce((s, r) => s + (Number(r.visible_ms) || 0) / 1000, 0);
+      const acc = new Set(playRows.filter((p) => isNum(p?.at) && p.at >= from && p.at < to && p.bvid).map((p) => p.bvid)).size;
+      const sess = new Set(impressions.filter((r) => isNum(r?.at) && r.at >= from && r.at < to && r.session_id).map((r) => r.session_id)).size;
+      return { used_min: round4((playS + visS) / 60), accepted: acc, sessions: sess };
+    };
+    const cur = sumOf(mid, now);
+    const prev = sumOf(lo, mid);
+    return {
+      used_min_now: cur.used_min,
+      used_min_prev: prev.used_min,
+      accepted_now: cur.accepted,
+      accepted_prev: prev.accepted,
+      sessions_now: cur.sessions,
+      sessions_prev: prev.sessions,
+      comparable: true, // 两窗由 windowsOf 固定等长、不重叠
+    };
+  })();
+
   return {
     window: {
       exposures: supply?.n ?? 0,
@@ -191,18 +278,29 @@ function factsOf({ ledgers, sessions = [], supply = null, plan = null, progress 
       items: list.length,
       sessions: sessions.length,
       span_days: spanDays,
+      night_share: nightShare,
+      active_days: activeDays,
+      max_streak: maxStreak,
     },
     behavior: {
       accepted: accepted.length,
       plays: plays.length,
       completed: completed.length,
       complete_ratio: completeRatio,
+      // 已投入分钟与搜索次数：不是"对照预算/计划"，只是这段时间的可观测投入。
+      used_min: usedMin,
       med_dwell_s: dwells.length ? round4(medianOf(dwells) / 1000) : null,
       med_play_s: plays.length ? round4(medianOf(plays.map((p) => p.play_seconds))) : null,
       revisits: list.filter((l) => l.revisit).length,
       searches: searchesN,
       directed_opens: directedOpens,
       feed_share: accepted.length ? round4(acceptedFeed / accepted.length) : null,
+      // M12 §4.4 的时效判据 / §5.4 的程序性门槛
+      accepted_age_days_median: ages.length ? round4(medianOf(ages)) : null,
+      accepted_age_missing_rate: ageMissing,
+      accepted_cats: [...acceptedCatCounts.entries()].map(([cat, n]) => ({ cat, n })).sort((a, b) => b.n - a.n),
+      procedural_accepted: proceduralBvids.size,
+      procedural_complete_ratio: proceduralRatio,
     },
     supply: {
       n: supply?.n ?? 0,
@@ -215,42 +313,15 @@ function factsOf({ ledgers, sessions = [], supply = null, plan = null, progress 
       tempo_gap_s: supply?.tempo_gap ?? null,
       unknown_rate: supply?.unknown_rate ?? null,
     },
-    plan: {
-      present: plan?.present === true,
-      topics: plan?.topics ? Object.entries(plan.topics).map(([cat, w]) => ({ cat, w })) : null,
-      keywords: Array.isArray(plan?.keywords) ? [...plan.keywords] : [],
-      exclude,
-      budget_min: plan?.budget?.minutes_per_day ?? null,
-      horizon_days: plan?.horizon_days ?? null,
-      done: plan?.done ?? { kind: "unspecified", text: null },
-    },
-    progress: {
-      budget_min: progress?.budget ?? null,
-      used_min: progress?.used_min_today ?? usedMin,
-      remain_min: progress?.remain ?? null,
-    },
-    coverage,
-    counts: {
-      versions,
-      exclude_hits: excludeHits.length,
-      exclude_opened: excludeOpened.length,
-      accepted_in_topic: acceptedInTopic,
-    },
-    normative: {
-      state: normative?.state ?? "unknown",
-      reason: normative?.reason ?? null,
-      used_min: usedMin,
-      target_min: plan?.done?.kind === "minutes" ? plan.done.n : null,
-      target_n: plan?.done?.kind === "count" ? plan.done.n : null,
-      accepted_in_topic: acceptedInTopic,
-      complete_ratio: completeRatio,
-    },
+    // 目标侧只剩版本数：预算 / 期限 / 判据 / 排除项 / 关键词 / 方向全部随输入减法删除。
+    counts: { versions },
+    // 窗间比较（本窗 vs 上一窗）：cure 的判据；两窗固定等长、不重叠。
+    trend,
     last_session: last ? {
       accepts: last.accepts ?? 0,
       strong_reject: last.strong_reject ?? 0,
       weak_reject: last.weak_reject ?? 0,
       span_min: last.span_min ?? null,
-      direction: last.direction ?? null,
       accept_rate: last.qualified ? round4(last.accepts / last.qualified) : null,
       med_dwell_first_half_s: halfDwell.first,
       med_dwell_second_half_s: halfDwell.second,
