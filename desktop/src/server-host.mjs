@@ -260,6 +260,38 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
     }, 8000);
   }
 
+  async function syncAsrStatus(asrStatus) {
+    if (state !== "running") return { ok: false, status: 0, error: "本地服务未运行" };
+    try {
+      return await internalPost("/api/internal/asr-sync", asrStatus || {});
+    } catch (error) {
+      return { ok: false, status: 0, error: String(error?.message ?? error) };
+    }
+  }
+
+  function ingestAsrSegments({ sessionId, url, segments, durationS = null }) {
+    if (state !== "running") return Promise.resolve({ ok: false, status: 0, data: null });
+    return localFetch("/api/ingest", {
+      method: "POST",
+      body: JSON.stringify({
+        session_id: sessionId,
+        page_context: "video_related",
+        url,
+        observed_at: Date.now(),
+        cards: [],
+        actions: [],
+        transcript: {
+          url,
+          segments,
+          watched: [],
+          duration_s: durationS,
+          subtitle_seen: false,
+          source: "asr",
+        },
+      }),
+    });
+  }
+
   return {
     getInfo: () => ({ state, port: LOCAL_PORT, startedAt, error: lastError }),
     getLogs: () => [...ring],
@@ -275,5 +307,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
     getUsage,
     setUsageSettings,
     resetData,
+    syncAsrStatus,
+    ingestAsrSegments,
   };
 }

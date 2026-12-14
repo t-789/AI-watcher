@@ -50,16 +50,19 @@ function formatRelayError(status, body, action) {
   if (status === 0) {
     return `${action}失败：无法连接到远程服务，请检查网络连接或服务地址。`;
   }
+  if (status >= 500) {
+    return `${action}失败（HTTP ${status}）：${body?.error?.message || "远程服务暂时不可用，请稍后重试。"}`;
+  }
   return `${action}失败（HTTP ${status}）：${body?.error?.message || "请稍后重试。"}`;
 }
 
-async function callRelay(baseUrl, path, { method = "GET", token = "", body = null, action = "请求" } = {}) {
+async function callRelay(baseUrl, path, { method = "GET", token = "", body = null, action = "请求", fetchImpl = globalThis.fetch } = {}) {
   const checked = validateRelayBaseUrl(baseUrl);
   if (!checked.ok) return { ok: false, status: 0, code: "bad_relay_url", message: checked.message };
   const headers = { "content-type": "application/json" };
   if (token) headers.authorization = `Bearer ${token}`;
   try {
-    const res = await fetch(`${checked.baseUrl}${path}`, {
+    const res = await fetchImpl(`${checked.baseUrl}${path}`, {
       method,
       redirect: "error",
       signal: AbortSignal.timeout(15000),
@@ -89,35 +92,39 @@ async function callRelay(baseUrl, path, { method = "GET", token = "", body = nul
   }
 }
 
-export function relayLogin({ relayUrl, username, password }) {
+export function relayLogin({ relayUrl, username, password, fetchImpl } = {}) {
   return callRelay(relayUrl, "/v1/auth/login", {
     method: "POST",
     body: { username, password },
     action: "登录",
+    fetchImpl,
   });
 }
 
-export function relayRegister({ relayUrl, username, password, inviteCode }) {
+export function relayRegister({ relayUrl, username, password, inviteCode, fetchImpl } = {}) {
   return callRelay(relayUrl, "/v1/auth/register", {
     method: "POST",
     body: { username, password, invite_code: inviteCode },
     action: "注册",
+    fetchImpl,
   });
 }
 
-export function relayLogout({ relayUrl, token }) {
+export function relayLogout({ relayUrl, token, fetchImpl } = {}) {
   return callRelay(relayUrl, "/v1/auth/logout", {
     method: "POST",
     token,
     body: {},
     action: "退出登录",
+    fetchImpl,
   });
 }
 
-export function relayGetMe({ relayUrl, token }) {
+export function relayGetMe({ relayUrl, token, fetchImpl } = {}) {
   return callRelay(relayUrl, "/v1/me", {
     method: "GET",
     token,
     action: "刷新额度",
+    fetchImpl,
   });
 }

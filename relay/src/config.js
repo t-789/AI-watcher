@@ -157,6 +157,8 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   const userRpmLlm = parsePositiveInt(env.RELAY_USER_RPM_LLM, 30, "RELAY_USER_RPM_LLM", { min: 1, max: 600 });
   const userRpmBocha = parsePositiveInt(env.RELAY_USER_RPM_BOCHA, 15, "RELAY_USER_RPM_BOCHA", { min: 1, max: 600 });
   const tokenTtlDays = parsePositiveInt(env.RELAY_TOKEN_TTL_DAYS, 30, "RELAY_TOKEN_TTL_DAYS", { min: 1, max: 365 });
+  const rawAsrDir = String(env.RELAY_ASR_DIR ?? "").trim();
+  const asrDir = rawAsrDir ? resolve(baseDir, rawAsrDir) : "";
 
   return {
     port,
@@ -188,5 +190,6 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     userRpmLlm,
     userRpmBocha,
     tokenTtlDays,
+    asrDir,
   };
 }

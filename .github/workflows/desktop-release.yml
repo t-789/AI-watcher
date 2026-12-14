@@ -28,7 +28,7 @@ jobs:
             arch_flag: "--x64"
     runs-on: ${{ matrix.os }}
     env:
-      AI_WATCHER_RELAY_URL: ${{ inputs.relay_url || vars.AI_WATCHER_RELAY_URL || '' }}
+      AI_WATCHER_RELAY_URL: ${{ inputs.relay_url || vars.AI_WATCHER_RELAY_URL || 'https://aiwatcher.wubingchen.com' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +43,10 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install
+
+      - name: Setup MSVC for Windows native audio helper
+        if: matrix.platform == 'win'
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Prepare build metadata & extension
         working-directory: desktop

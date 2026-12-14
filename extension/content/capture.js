@@ -312,21 +312,71 @@
     };
   }
 
+  // ---- 播放状态上报（本地可选语音增强门控信使，只报状态，不取音频）----
+  const PLAYBACK_HEARTBEAT_MS = 1500;
+  let lastPlaybackReportAt = 0;
+  let lastPlaybackSig = "";
+
+  function bvidOf(href) {
+    const m = String(href || "").match(/\/video\/(BV[0-9A-Za-z]{10})/i);
+    return m ? "BV" + m[1].slice(2) : null;
+  }
+
+  function reportPlaybackState(force = false, explicitPaused = null) {
+    if (state.paused || state.stopping) return;
+    const isVideo = state.pageContext === "video_related";
+    if (!isVideo && !force) return;
+    const video = isVideo ? activeVideo() : null;
+    const bvid = isVideo ? bvidOf(location.href) : null;
+    const visible = document.visibilityState === "visible";
+    const paused = explicitPaused !== null ? explicitPaused : (!video || video.paused === true || !visible || !isVideo);
+    const muted = video ? video.muted === true || video.volume === 0 : false;
+    const playbackRate = video && Number.isFinite(video.playbackRate) && video.playbackRate > 0 ? video.playbackRate : 1;
+    const currentTime = video && Number.isFinite(video.currentTime) ? Math.round(video.currentTime * 10) / 10 : null;
+    const durationS = video && Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : null;
+    const hasCcSubtitle = state.tr?.subtitleSeen === true;
+    const sig = [bvid || "", paused, muted, playbackRate, visible, hasCcSubtitle].join("|");
+    const now = Date.now();
+    if (!force && sig === lastPlaybackSig && now - lastPlaybackReportAt < PLAYBACK_HEARTBEAT_MS) return;
+    lastPlaybackSig = sig;
+    lastPlaybackReportAt = now;
+    void chrome.runtime.sendMessage({
+      type: "playbackState",
+      body: {
+        session_id: state.sessionId,
+        url: location.href,
+        bvid,
+        title: fallbackVideoTitle(),
+        current_time: currentTime,
+        duration_s: durationS,
+        playback_rate: playbackRate,
+        paused,
+        muted,
+        visible,
+        has_cc_subtitle: hasCcSubtitle,
+        at: now,
+      },
+    }).catch(() => {});
+  }
+
   // 观看时长按"可见播放的前进量"累计：拖动进度条造成的跳变不计入，且不超过视频时长。
   function tickWatch() {
     if (state.paused || state.stopping || document.visibilityState === "hidden" || state.pageContext !== "video_related") {
       if (state.tr) { closeInterval(state.tr); state.tr.lastT = null; }
       if (state.watch) state.watch.lastT = null;
+      reportPlaybackState(false, true);
       return;
     }
     const video = activeVideo();
     const now = Date.now();
     if (!video) {
       state.watch = null;
+      reportPlaybackState(false, true);
       return;
     }
     const key = canonicalOf(location.href);
     trackTranscript(video, key, now);
+    reportPlaybackState(false);
     let w = state.watch;
     if (!w || w.key !== key) {
       state.watch = { key, seconds: 0, lastT: video.currentTime, lastAt: now, video };
@@ -388,6 +438,7 @@
       state.pageSent = null;
       state.actionsSent.clear();
       state.watch = null;
+      reportPlaybackState(true, true);
       emit();
     }
     if (tails.length && await send(tails[0])) tails.shift();
@@ -459,6 +510,12 @@
   }, SCAN_MS);
   // 播放进度变化不产生 DOM 变更，所以 watch 必须自己按节拍采样。
   setInterval(tickWatch, WATCH_SAMPLE_MS);
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") reportPlaybackState(true, true);
+      else if (state.pageContext === "video_related") reportPlaybackState(true);
+    });
+  }
 
   const PAUSE_KEY = "aiwatcher_paused";
   let localPaused = false;
@@ -473,6 +530,12 @@
       state.tr = null;
       state.pendingActions.length = 0;
       tails.length = 0;
+      if (state.extractor) {
+        void chrome.runtime.sendMessage({
+          type: "playbackState",
+          body: { session_id: state.sessionId, url: location.href, paused: true, visible: false, at: Date.now() },
+        }).catch(() => {});
+      }
     }
     emit();
     if (!paused) scan();

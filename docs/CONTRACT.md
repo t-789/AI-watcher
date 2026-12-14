@@ -510,3 +510,17 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 | --- | --- | --- |
 | `GET /api/usage` | 查询参数 `days?`（`1 ~ 90` 整数，默认 `7`；非法返回 `400 BAD_REQUEST`） | `{ ok:true, timezone:"Asia/Shanghai", days, today, totals, daily, by_feature, by_feature_today, budget:{day, used, limit, unlimited, source, provider, mode, budget_blocked}, settings:{search_daily_budget} }` |
 | `POST /api/usage/settings` | `{ search_daily_budget: number }`（`0 ~ 100000` 整数，负数/小数/字符串/超限返回 `400 BAD_REQUEST`） | 持久化并热更新检索上限，返回 `{ ok:true, settings:{search_daily_budget}, budget }` |
+
+## 本地语音增强（可选）
+
+**数据库兼容增补。** `transcript_segments` 新增 `source TEXT DEFAULT 'cc'`（旧库打开时自动 `ALTER TABLE` 迁移）。`upsertSegments` 按 `seg.source ?? meta.source` 写入 `"cc"` 或 `"asr"`；同 `(content_id, t_ms)` 发生冲突时，**官方 `"cc"` 永不被 `"asr"` 覆盖**，而 `"cc"` 可覆盖同时间戳 `"asr"`。`rowToSegment` 增补 `source: "cc" | "asr"`；`/api/ingest` 的 `transcript` 返回对象仍保持 `{ stored, segments, watched_s }`。`source: "asr"` 上报时带 `subtitle_seen: false`，不把 `watch_coverage.subtitle_seen` 置为 `true`。
+
+**内存播放状态与状态同步（不落库）。**
+- `POST /api/playback-state`：扩展仅在 B 站视频页心跳或状态突变时上报 `{ tab_id, tab_active, session_id, url, bvid, title, current_time, duration_s, playback_rate, paused, muted, visible, has_cc_subtitle, audible_tabs, at }`，仅保存在本地服务内存中（TTL 6000ms，全局暂停或重置时清空），不写入 SQLite。
+- `POST /api/internal/asr-sync`（仅桌面端托管模式 `APP_ADMIN_TOKEN`，本机回环 + 拒绝 `Origin`）：桌面端上报 `{ installed, enabled, running, state, reason, bvid, segments_count }`，返回 `{ ok:true, paused, playback_state, asr }`。
+- `GET /api/status`：桌面端托管模式下兼容增补 `asr: { installed, enabled, running, state, reason, bvid, segments_count, updated_at }`（非托管命令行模式下省略）。
+- `GET /api/verify`（含 `?peek=1`）：`transcript` 对象兼容增补 `has_asr: boolean`、`asr_segments: number`、`cc_segments: number`。
+
+**Relay 开源增强包静态分发（可选）。** 当服务端配置 `RELAY_ASR_DIR` 时，开放以下公开只读接口（未配置时返回 `404 asr_assets_disabled`）：
+- `GET / HEAD /v1/assets/asr/manifest.json`：返回开源组件清单及各平台归档的 `version / filename / format / size_bytes / sha256`。
+- `GET / HEAD /v1/assets/asr/<filename>`：支持 `Accept-Ranges: bytes` 与单段 `Range` `206 Partial Content` 断点续传（非法 Range 返回 `416`，越界/非法文件名返回 `400/403/404`）。

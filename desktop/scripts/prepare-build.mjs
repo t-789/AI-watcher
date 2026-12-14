@@ -28,8 +28,12 @@ execFileSync(process.execPath, [join(REPO_ROOT, "tools", "check-extension.mjs")]
   stdio: "inherit",
 });
 
-// 3. 写入构建期默认配置（零硬编码）
-const relayUrl = String(process.env.AI_WATCHER_RELAY_URL ?? "").trim().replace(/\/+$/, "");
+// 3. 写入构建期默认配置（优先使用环境变量，未传时回退至默认正式地址）
+const DEFAULT_RELAY_URL = "https://aiwatcher.wubingchen.com";
+const rawRelayUrl = process.env.AI_WATCHER_RELAY_URL === undefined
+  ? DEFAULT_RELAY_URL
+  : process.env.AI_WATCHER_RELAY_URL;
+const relayUrl = String(rawRelayUrl).trim().replace(/\/+$/, "");
 const defaults = {
   version,
   relayUrl,
@@ -39,6 +43,12 @@ writeFileSync(join(DESKTOP_ROOT, "runtime-defaults.json"), JSON.stringify(defaul
 
 // 4. 生成/更新图标资源
 execFileSync(process.execPath, [join(HERE, "generate-icons.mjs")], {
+  cwd: DESKTOP_ROOT,
+  stdio: "inherit",
+});
+
+// 5. 编译当前平台原生进程音频采集器（缺失编译器时不阻断其他打包流程）
+execFileSync(process.execPath, [join(HERE, "build-native-audio.mjs")], {
   cwd: DESKTOP_ROOT,
   stdio: "inherit",
 });

@@ -607,9 +607,13 @@ export function createVerifier(deps = {}) {
       duration_s: duration,
       gaps: skipped, // null = 时长未知，无法判断跳过了哪里
     };
+    const asrCount = segments.filter((s) => s?.source === "asr").length;
     const transcript = {
       ...transcriptSummary(segments),
       subtitle_seen: cov?.subtitle_seen === true,
+      has_asr: asrCount > 0,
+      asr_segments: asrCount,
+      cc_segments: segments.length - asrCount,
     };
     const status = running.has(contentId) ? "running" : "idle";
     const override = options.overrideGate === true && gate.status !== "eligible";
@@ -670,12 +674,19 @@ export function createVerifier(deps = {}) {
     // 界面不能因此退回"没有可核验的说法"——那是最后一轮的结论，不是这条内容的结论。
     if (status === "no_claims" && verifications.length) status = "done";
     const snapshot = inputSnapshot(contentId);
+    const asrCount = segments.filter((s) => s?.source === "asr").length;
     return {
       strategy: activeStrategy,
       policy: policySnapshot(profile),
       gate,
       coverage: { ratio: coverageRatio(intervals, duration), watched_s: watchedSeconds(intervals), duration_s: duration },
-      transcript: { ...transcriptSummary(segments), subtitle_seen: cov?.subtitle_seen === true },
+      transcript: {
+        ...transcriptSummary(segments),
+        subtitle_seen: cov?.subtitle_seen === true,
+        has_asr: asrCount > 0,
+        asr_segments: asrCount,
+        cc_segments: segments.length - asrCount,
+      },
       status,
       verifications,
       popup: popupIndexOf(verifications, profile),

@@ -110,6 +110,25 @@ const routes = {
     if (await isPaused()) return { ok: true, data: { paused: true } };
     return request("/api/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) });
   },
+  async playbackState(msg, sender) {
+    if (await isPaused()) return { ok: true, data: { paused: true } };
+    let audibleTabs = 1;
+    try {
+      if (chrome.tabs?.query) {
+        const audible = await chrome.tabs.query({ audible: true });
+        if (Array.isArray(audible)) audibleTabs = audible.length;
+      }
+    } catch {
+      audibleTabs = 1;
+    }
+    const payload = {
+      ...(msg.body && typeof msg.body === "object" ? msg.body : {}),
+      tab_id: Number.isInteger(sender?.tab?.id) ? sender.tab.id : null,
+      tab_active: sender?.tab?.active !== false,
+      audible_tabs: audibleTabs,
+    };
+    return request("/api/playback-state", { method: "POST", body: JSON.stringify(payload) });
+  },
   async status() {
     const res = await request("/api/status");
     if (res.ok) res.data = { ...res.data, server_paused: res.data.paused, paused: res.data.paused || await isPaused() };

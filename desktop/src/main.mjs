@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Notification, Tray, clipboard, ipcMain, nativeImage, nativeTheme, shell } from "electron";
+import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, shell } from "electron";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
@@ -6,6 +6,8 @@ import { createConfigStore } from "./config-store.mjs";
 import { syncExtensionDir } from "./extension-sync.mjs";
 import { relayGetMe, relayLogin, relayLogout, relayRegister } from "./relay-client.mjs";
 import { createServerHost } from "./server-host.mjs";
+import { createAsrBundleManager } from "./asr/bundle-manager.mjs";
+import { createAsrController } from "./asr/controller.mjs";
 
 configureUserDataPath();
 
@@ -55,6 +57,22 @@ serverHost = createServerHost({
   },
 });
 
+const asrBundleManager = createAsrBundleManager({
+  asrDir: paths.asrDir,
+  log: (msg) => serverHost?.pushLog?.(msg),
+});
+
+const asrController = createAsrController({
+  bundleManager: asrBundleManager,
+  configStore,
+  serverHost,
+  nativeAudioDir: paths.nativeAudioDir,
+  log: (msg) => serverHost?.pushLog?.(msg),
+  onStateChange: () => {
+    broadcastState();
+  },
+});
+
 function buildAppState() {
   const cfg = configStore.getPublicConfig();
   const hostInfo = serverHost.getInfo();
@@ -76,6 +94,7 @@ function buildAppState() {
     usage: latestUsage,
     quota: latestQuota,
     extensionSync: extensionSyncState,
+    asr: asrController.getState(),
   };
 }
 
@@ -365,7 +384,8 @@ function installMenu() {
         { label: "服务连接", accelerator: "CmdOrCtrl+2", click: () => sendShortcut({ type: "nav", page: "connection" }) },
         { label: "浏览器扩展", accelerator: "CmdOrCtrl+3", click: () => sendShortcut({ type: "nav", page: "extension" }) },
         { label: "用量与额度", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "usage" }) },
-        { label: "设置与诊断", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "settings" }) },
+        { label: "语音增强", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "asr" }) },
+        { label: "设置与诊断", accelerator: "CmdOrCtrl+6", click: () => sendShortcut({ type: "nav", page: "settings" }) },
         { type: "separator" },
         { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
         { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
@@ -426,13 +446,20 @@ function registerIpc() {
     const token = res.data.token;
     const me = await relayGetMe({ relayUrl, token });
     const user = res.data.user || {};
-    configStore.setRelaySession({
-      token,
-      username: me.ok ? me.data.username : user.username,
-      role: me.ok ? me.data.role : user.role,
-      expiresAt: res.data.expires_at,
-      model: me.ok ? me.data.model : "",
-    });
+    const finalUsername = me.ok ? me.data.username : user.username;
+    const finalRole = me.ok ? me.data.role : user.role;
+    const finalModel = me.ok ? me.data.model : "";
+    try {
+      configStore.setRelaySession({
+        token,
+        username: finalUsername,
+        role: finalRole,
+        expiresAt: res.data.expires_at,
+        model: finalModel,
+      });
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
     latestQuota = me.ok ? me.data : {
       username: user.username,
       role: user.role,
@@ -440,11 +467,12 @@ function registerIpc() {
       used_today: user.used_today,
       remaining_today: user.remaining_today,
     };
+    serverHost.pushLog(`[relay:login] 登录成功 user=${finalUsername} role=${finalRole} url=${relayUrl}`);
     const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     if (!syncRes?.ok) {
-      return { ok: false, message: "登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
+      return { ok: false, partialSuccess: true, message: "登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
     }
     return { ok: true, state };
   });
@@ -473,19 +501,27 @@ function registerIpc() {
       user = login.data.user || {};
     }
     const me = await relayGetMe({ relayUrl, token });
-    configStore.setRelaySession({
-      token,
-      username: me.ok ? me.data.username : user.username,
-      role: me.ok ? me.data.role : user.role,
-      expiresAt,
-      model: me.ok ? me.data.model : "",
-    });
+    const finalUsername = me.ok ? me.data.username : user.username;
+    const finalRole = me.ok ? me.data.role : user.role;
+    const finalModel = me.ok ? me.data.model : "";
+    try {
+      configStore.setRelaySession({
+        token,
+        username: finalUsername,
+        role: finalRole,
+        expiresAt,
+        model: finalModel,
+      });
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
     latestQuota = me.ok ? me.data : user;
+    serverHost.pushLog(`[relay:register] 注册并登录成功 user=${finalUsername} url=${relayUrl}`);
     const syncRes = await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     if (!syncRes?.ok) {
-      return { ok: false, message: "注册登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
+      return { ok: false, partialSuccess: true, message: "注册登录成功，但未能同步到本地服务，请重启本地服务后重试。", state };
     }
     return { ok: true, state };
   });
@@ -701,6 +737,90 @@ function registerIpc() {
     broadcastState();
     return { ok: true, state: buildAppState() };
   });
+
+  ipcMain.handle("asr:check-manifest", async () => {
+    try {
+      const manifest = await asrController.checkManifest();
+      return { ok: true, manifest };
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
+  });
+
+  ipcMain.handle("asr:download", async () => {
+    try {
+      const info = await asrController.startDownload();
+      return { ok: true, info, state: buildAppState() };
+    } catch (error) {
+      const aborted = error?.name === "AbortError";
+      return {
+        ok: false,
+        aborted,
+        message: aborted ? "已取消下载" : String(error?.message ?? error),
+        state: buildAppState(),
+      };
+    }
+  });
+
+  ipcMain.handle("asr:cancel-download", async () => {
+    const cancelled = asrController.cancelDownload();
+    return { ok: true, cancelled, state: buildAppState() };
+  });
+
+  ipcMain.handle("asr:pick-and-import", async () => {
+    const picked = await dialog.showOpenDialog(mainWindow, {
+      title: "选择开源语音增强包归档",
+      properties: ["openFile"],
+      filters: [
+        { name: "增强包归档", extensions: ["tar.gz", "gz", "tgz", "zip"] },
+      ],
+    });
+    if (picked.canceled || !picked.filePaths?.length) {
+      return { ok: false, canceled: true };
+    }
+    try {
+      const info = await asrController.importLocalArchive(picked.filePaths[0]);
+      return { ok: true, info, state: buildAppState() };
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error), state: buildAppState() };
+    }
+  });
+
+  ipcMain.handle("asr:uninstall", async () => {
+    const res = await asrController.uninstall();
+    return { ok: true, ...res, state: buildAppState() };
+  });
+
+  ipcMain.handle("asr:set-enabled", async (_e, enabled) => {
+    await asrController.setEnabled(enabled === true);
+    return { ok: true, state: buildAppState() };
+  });
+
+  ipcMain.handle("asr:set-mirror-url", async (_e, url) => {
+    const text = String(url ?? "").trim().replace(/\/+$/, "");
+    if (text) {
+      try {
+        const parsed = new URL(text);
+        const host = parsed.hostname.toLowerCase();
+        const isLoopback = host === "127.0.0.1" || host === "::1" || host === "[::1]" || host === "localhost";
+        if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
+          return { ok: false, message: "增强包镜像地址必须使用 HTTPS（本机测试允许 HTTP）。" };
+        }
+      } catch {
+        return { ok: false, message: "增强包镜像地址格式不正确。" };
+      }
+    }
+    await asrController.setMirrorUrl(text);
+    return { ok: true, state: buildAppState() };
+  });
+
+  ipcMain.handle("asr:open-permission-settings", async () => {
+    if (process.platform === "darwin") {
+      await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
+      return { ok: true };
+    }
+    return { ok: false };
+  });
 }
 
 app.on("second-instance", () => {
@@ -711,10 +831,13 @@ app.on("before-quit", (event) => {
   isQuitting = true;
   if (cleanExitDone) return;
   event.preventDefault();
-  void serverHost.stop().finally(() => {
-    cleanExitDone = true;
-    app.exit(0);
-  });
+  void asrController.stop()
+    .catch(() => {})
+    .then(() => serverHost.stop())
+    .finally(() => {
+      cleanExitDone = true;
+      app.exit(0);
+    });
 });
 
 app.on("window-all-closed", () => {
@@ -754,6 +877,7 @@ app.whenReady().then(async () => {
     await syncRuntimeToServer();
     await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
     lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+    asrController.startPolling();
   }
   await refreshServerSnapshot({ includeQuota: true });
   broadcastState();

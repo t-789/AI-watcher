@@ -19,6 +19,8 @@ extraResources:
     to: runtime/package.json
   - from: ../dist/extension
     to: runtime/extension
+  - from: native/bin
+    to: runtime/native-audio
 mac:
   icon: assets/icon.png
   category: public.app-category.utilities

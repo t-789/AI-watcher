@@ -35,6 +35,7 @@ const state = {
   byokEditingSearchKey: false,
   byokDraft: { baseUrl: "https://api.deepseek.com", model: "deepseek-flash", modelKey: "", searchKey: "" },
   byokTestResult: null,
+  relayTestResult: null,
   authDraft: { username: "", password: "", confirmPassword: "", inviteCode: "" },
   showPassword: false,
   showModelKey: false,
@@ -53,6 +54,10 @@ const state = {
   budgetError: "",
   budgetSaveState: "idle", // idle | saving | saved | error
   budgetSaveMessage: "",
+  asrMirrorOpen: false,
+  asrMirrorDraft: "",
+  asrChecking: false,
+  asrManifestInfo: null,
 };
 
 const mount = document.getElementById("page-mount");
@@ -189,7 +194,10 @@ function deriveOverviewConclusion(appState) {
       tone: "",
       headline: "尚未连接 AI 服务，目前只使用本地分析",
       actionLabel: "设置连接",
-      action: () => switchPage("connection"),
+      action: () => {
+        if (cfg.relay?.effectiveUrl) state.connTab = "relay";
+        switchPage("connection");
+      },
     };
   }
   if (cfg.mode === "relay" && !cfg.relay?.loggedIn) {
@@ -220,7 +228,10 @@ function deriveOverviewConclusion(appState) {
       tone: "warn",
       headline: "模型服务暂不可用，事实核验和专业视角暂停，推荐观察照常",
       actionLabel: "测试连接",
-      action: () => switchPage("connection"),
+      action: () => {
+        state.connTab = cfg.mode || "relay";
+        switchPage("connection");
+      },
     };
   }
   if (!searchLive) {
@@ -228,7 +239,10 @@ function deriveOverviewConclusion(appState) {
       tone: "warn",
       headline: "来源检索暂不可用，事实核验会显示「待补证」",
       actionLabel: "测试连接",
-      action: () => switchPage("connection"),
+      action: () => {
+        state.connTab = cfg.mode || "relay";
+        switchPage("connection");
+      },
     };
   }
   if (!st?.extension_last_seen_at) {
@@ -324,6 +338,25 @@ function renderOverviewPage() {
       ? ["ok", "已连接", fmtRelativeTime(extSeen)]
       : ["muted", "尚未连接", "打开 B 站网页后自动连接"];
 
+  const asr = appState.asr || {};
+  let asrBadge;
+  if (asr.downloading) {
+    const pct = asr.downloadProgress?.percent ?? 0;
+    asrBadge = ["warn", "下载中", `${pct}%`];
+  } else if (!asr.installed) {
+    asrBadge = ["muted", "未安装", "仅使用页面字幕（可选下载）"];
+  } else if (!asr.enabled) {
+    asrBadge = ["muted", "已关闭", "可在「语音增强」开启"];
+  } else if (asr.state === "running") {
+    asrBadge = ["ok", "转写中", asr.currentVideo?.bvid || "本机离线运行"];
+  } else if (asr.state === "permission_needed" || asr.state === "paused_high_speed" || asr.state === "paused_multi_audible") {
+    asrBadge = ["warn", "已暂停", asr.reason || ""];
+  } else if (asr.state === "skipped_has_cc") {
+    asrBadge = ["ok", "已就绪", "当前视频已有官方字幕"];
+  } else {
+    asrBadge = ["ok", "已就绪", asr.reason || "等待无字幕视频"];
+  }
+
   nodes.push(el("section", { className: "panel" }, [
     el("div", { className: "status-rows" }, [
       statusRow("本地服务", ...localBadge),
@@ -332,6 +365,12 @@ function renderOverviewPage() {
       statusRow("浏览器扩展", ...extBadge, !extSeen && host.state === "running"
         ? el("button", { type: "button", className: "btn-text", text: "去加载", onClick: () => switchPage("extension") })
         : null),
+      statusRow("本地语音转写", ...asrBadge, el("button", {
+        type: "button",
+        className: "btn-text",
+        text: asr.installed ? "管理" : "去配置",
+        onClick: () => switchPage("asr"),
+      })),
     ]),
   ]));
 
@@ -452,6 +491,7 @@ function renderSegmentedModes() {
         state.byokEditingModelKey = false;
         state.byokEditingSearchKey = false;
         state.byokTestResult = null;
+        state.relayTestResult = null;
         state.connTab = value;
         setNotice(null, "");
         render();
@@ -470,6 +510,21 @@ function renderSegmentedModes() {
   return group;
 }
 
+function syncAuthDraftFromDom() {
+  const loginUser = document.getElementById("login-user");
+  const loginPass = document.getElementById("login-pass");
+  const regUser = document.getElementById("reg-user");
+  const regPass = document.getElementById("reg-pass");
+  const regPass2 = document.getElementById("reg-pass2");
+  const regInvite = document.getElementById("reg-invite");
+  if (loginUser) state.authDraft.username = loginUser.value;
+  if (loginPass) state.authDraft.password = loginPass.value;
+  if (regUser) state.authDraft.username = regUser.value;
+  if (regPass) state.authDraft.password = regPass.value;
+  if (regPass2) state.authDraft.confirmPassword = regPass2.value;
+  if (regInvite) state.authDraft.inviteCode = regInvite.value;
+}
+
 function renderRelayConnectionSection() {
   const cfg = state.app.config;
   const quota = state.app.quota;
@@ -477,15 +532,25 @@ function renderRelayConnectionSection() {
   if (cfg.relay?.loggedIn) {
     const used = quota ? fmtCredits(quota.used_today) : "—";
     const limit = quota ? fmtCredits(quota.daily_limit) : "—";
+    const activeModel = quota?.model || cfg.relay.model || "";
     const items = [
       el("h2", { className: "panel-title", text: "远程账号服务 · 已登录" }),
       el("div", { className: "kv-line" }, [el("span", { className: "kv-k", text: "账号" }), el("span", { className: "kv-v", text: cfg.relay.username })]),
-      el("div", { className: "kv-line" }, [el("span", { className: "kv-k", text: "今日积分" }), el("span", { className: "kv-v", text: quota ? `已用 ${used} / ${limit}` : "点击右侧刷新额度" })]),
+      el("div", { className: "kv-line" }, [el("span", { className: "kv-k", text: "今日积分" }), el("span", { className: "kv-v", text: quota ? `已用 ${used} / ${limit}` : "点击下方刷新额度" })]),
+      quota && (Number.isFinite(quota.llm_count_today) || Number.isFinite(quota.bocha_count_today))
+        ? el("div", { className: "kv-line" }, [
+            el("span", { className: "kv-k", text: "今日调用" }),
+            el("span", { className: "kv-v", text: `模型 ${fmtInt(quota.llm_count_today || 0)} 次 · 来源检索 ${fmtInt(quota.bocha_count_today || 0)} 次` }),
+          ])
+        : null,
+      activeModel
+        ? el("div", { className: "kv-line" }, [el("span", { className: "kv-k", text: "当前模型" }), el("span", { className: "kv-v", text: activeModel })])
+        : null,
       el("div", { className: "kv-line" }, [
         el("span", { className: "kv-k", text: "服务地址" }),
         el("span", { className: "kv-v", text: (cfg.relay.effectiveUrl || "尚未配置") + "（可在「设置与诊断」中修改）" }),
       ]),
-    ];
+    ].filter(Boolean);
 
     const btnRow = [
       el("button", {
@@ -494,6 +559,7 @@ function renderRelayConnectionSection() {
         disabled: state.busy,
         text: "退出登录",
         onClick: () => void runAction("正在退出登录", async () => {
+          state.relayTestResult = null;
           const res = await api.relayLogout();
           if (res.ok) setNotice("ok", "已退出远程账号，已切换为仅本地分析。");
           return res;
@@ -513,13 +579,36 @@ function renderRelayConnectionSection() {
       }),
     ];
 
-    if (cfg.mode !== "relay") {
+    if (cfg.mode === "relay") {
+      btnRow.unshift(el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: state.busy ? "正在测试…" : "测试连接",
+        onClick: () => void runAction("正在测试远程服务连接…", async () => {
+          const probe = await api.testCurrent();
+          if (probe.ok) {
+            state.relayTestResult = probe.result;
+            const refreshed = await api.relayRefreshQuota().catch(() => null);
+            const modelOk = probe.result?.model?.ok;
+            const searchOk = probe.result?.search?.ok;
+            if (modelOk && searchOk) setNotice("ok", "模型服务与来源检索均已通过连接测试。");
+            else if (modelOk) setNotice("warn", "模型服务已连接，但来源检索测试未通过。");
+            else setNotice("warn", "远程连接测试未通过，请查看下方逐项结果。");
+            return refreshed?.state ? refreshed : probe;
+          }
+          setNotice("err", probe.message || "测试未能完成");
+          return probe;
+        }),
+      }));
+    } else {
       btnRow.unshift(el("button", {
         type: "button",
         className: "btn btn-primary",
         disabled: state.busy,
         text: "保存并应用",
         onClick: () => void runAction("正在应用远程账号模式", async () => {
+          state.relayTestResult = null;
           const res = await api.switchMode("relay");
           if (res.ok) setNotice("ok", "已切换为「远程账号服务」。");
           return res;
@@ -537,6 +626,13 @@ function renderRelayConnectionSection() {
     }
 
     items.push(el("div", { className: "btn-row" }, btnRow));
+    if (state.relayTestResult) {
+      items.push(el("p", {
+        className: "field-hint",
+        style: "margin-top:10px",
+        text: "测试结果：" + formatTestItem("模型服务", state.relayTestResult.model) + " · " + formatTestItem("来源检索", state.relayTestResult.search),
+      }));
+    }
     return el("section", { className: "panel" }, items);
   }
 
@@ -556,11 +652,26 @@ function renderRelayConnectionSection() {
     ]);
   }
 
+  const relayEndpointNote = el("p", { className: "field-hint", style: "margin-top:12px" }, [
+    `当前服务地址：${cfg.relay.effectiveUrl} `,
+    el("button", {
+      type: "button",
+      className: "btn-text",
+      text: "修改",
+      onClick: () => {
+        state.relayOverrideOpen = true;
+        state.relayOverrideDraft = cfg.relay?.urlOverride || cfg.relay?.defaultUrl || "";
+        switchPage("settings");
+      },
+    }),
+  ]);
+
   if (state.authView === "register") {
     const form = el("form", {
       novalidate: true,
       onSubmit: (e) => {
         e.preventDefault();
+        syncAuthDraftFromDom();
         const u = state.authDraft.username.trim();
         const p = state.authDraft.password;
         const cp = state.authDraft.confirmPassword;
@@ -570,8 +681,8 @@ function renderRelayConnectionSection() {
           render();
           return;
         }
-        if (p.length < 8) {
-          setNotice("err", "密码至少需要 8 位。");
+        if (p.length < 8 || p.length > 256) {
+          setNotice("err", "密码长度需在 8–256 位之间。");
           render();
           return;
         }
@@ -587,13 +698,16 @@ function renderRelayConnectionSection() {
         }
         void runAction("正在注册并登录…", async () => {
           const res = await api.relayRegister({ username: u, password: p, inviteCode: inv });
-          if (res.ok) {
+          if (res.ok || res.partialSuccess) {
             state.authDraft.password = "";
             state.authDraft.confirmPassword = "";
             state.authDraft.inviteCode = "";
+            state.relayTestResult = null;
+          }
+          if (res.ok) {
             setNotice("ok", "注册并登录成功，已启用远程账号服务。");
           } else {
-            setNotice("err", res.message);
+            setNotice(res.partialSuccess ? "warn" : "err", res.message || "注册失败，请稍后重试。");
           }
           return res;
         });
@@ -605,6 +719,7 @@ function renderRelayConnectionSection() {
         el("input", {
           id: "reg-user", type: "text", autocomplete: "username", value: state.authDraft.username,
           onInput: (e) => { state.authDraft.username = e.target.value; },
+          onChange: (e) => { state.authDraft.username = e.target.value; },
         }),
         el("p", { className: "field-hint", text: "3–32 位字母、数字、下划线或连字符" }),
       ]),
@@ -614,11 +729,12 @@ function renderRelayConnectionSection() {
           el("input", {
             id: "reg-pass", type: state.showPassword ? "text" : "password", autocomplete: "new-password", value: state.authDraft.password,
             onInput: (e) => { state.authDraft.password = e.target.value; },
+            onChange: (e) => { state.authDraft.password = e.target.value; },
           }),
           el("button", {
             type: "button", className: "btn", "aria-label": state.showPassword ? "隐藏密码" : "显示密码",
             text: state.showPassword ? "隐藏" : "显示",
-            onClick: () => { state.showPassword = !state.showPassword; render(); },
+            onClick: () => { syncAuthDraftFromDom(); state.showPassword = !state.showPassword; render(); },
           }),
         ]),
         el("p", { className: "field-hint", text: "至少 8 位" }),
@@ -628,6 +744,7 @@ function renderRelayConnectionSection() {
         el("input", {
           id: "reg-pass2", type: state.showPassword ? "text" : "password", autocomplete: "new-password", value: state.authDraft.confirmPassword,
           onInput: (e) => { state.authDraft.confirmPassword = e.target.value; },
+          onChange: (e) => { state.authDraft.confirmPassword = e.target.value; },
         }),
       ]),
       el("div", { className: "field" }, [
@@ -635,6 +752,7 @@ function renderRelayConnectionSection() {
         el("input", {
           id: "reg-invite", type: "text", autocomplete: "off", spellcheck: false, value: state.authDraft.inviteCode,
           onInput: (e) => { state.authDraft.inviteCode = e.target.value; },
+          onChange: (e) => { state.authDraft.inviteCode = e.target.value; },
         }),
         el("p", { className: "field-hint", text: "由项目组提供" }),
       ]),
@@ -642,9 +760,10 @@ function renderRelayConnectionSection() {
         el("button", { type: "submit", className: "btn btn-primary", disabled: state.busy, text: state.busy ? "正在注册…" : "注册并登录" }),
         el("button", {
           type: "button", className: "btn-text", text: "已有账号？返回登录",
-          onClick: () => { state.authView = "login"; setNotice(null, ""); render(); },
+          onClick: () => { syncAuthDraftFromDom(); state.authView = "login"; setNotice(null, ""); render(); },
         }),
       ]),
+      relayEndpointNote,
     ]);
     return el("section", { className: "panel" }, [form]);
   }
@@ -653,6 +772,7 @@ function renderRelayConnectionSection() {
     novalidate: true,
     onSubmit: (e) => {
       e.preventDefault();
+      syncAuthDraftFromDom();
       const u = state.authDraft.username.trim();
       const p = state.authDraft.password;
       if (!u || !p) {
@@ -662,11 +782,14 @@ function renderRelayConnectionSection() {
       }
       void runAction("正在登录…", async () => {
         const res = await api.relayLogin({ username: u, password: p });
-        if (res.ok) {
+        if (res.ok || res.partialSuccess) {
           state.authDraft.password = "";
+          state.relayTestResult = null;
+        }
+        if (res.ok) {
           setNotice("ok", "登录成功，已启用远程账号服务。");
         } else {
-          setNotice("err", res.message);
+          setNotice(res.partialSuccess ? "warn" : "err", res.message || "登录失败，请稍后重试。");
         }
         return res;
       });
@@ -678,6 +801,7 @@ function renderRelayConnectionSection() {
       el("input", {
         id: "login-user", type: "text", autocomplete: "username", value: state.authDraft.username,
         onInput: (e) => { state.authDraft.username = e.target.value; },
+        onChange: (e) => { state.authDraft.username = e.target.value; },
       }),
     ]),
     el("div", { className: "field" }, [
@@ -686,11 +810,12 @@ function renderRelayConnectionSection() {
         el("input", {
           id: "login-pass", type: state.showPassword ? "text" : "password", autocomplete: "current-password", value: state.authDraft.password,
           onInput: (e) => { state.authDraft.password = e.target.value; },
+          onChange: (e) => { state.authDraft.password = e.target.value; },
         }),
         el("button", {
           type: "button", className: "btn", "aria-label": state.showPassword ? "隐藏密码" : "显示密码",
           text: state.showPassword ? "隐藏" : "显示",
-          onClick: () => { state.showPassword = !state.showPassword; render(); },
+          onClick: () => { syncAuthDraftFromDom(); state.showPassword = !state.showPassword; render(); },
         }),
       ]),
     ]),
@@ -698,9 +823,10 @@ function renderRelayConnectionSection() {
       el("button", { type: "submit", className: "btn btn-primary", disabled: state.busy, text: state.busy ? "正在登录…" : "登录" }),
       el("button", {
         type: "button", className: "btn-text", text: "还没有账号？使用邀请码注册",
-        onClick: () => { state.authView = "register"; setNotice(null, ""); render(); },
+        onClick: () => { syncAuthDraftFromDom(); state.authView = "register"; setNotice(null, ""); render(); },
       }),
     ]),
+    relayEndpointNote,
   ]);
   return el("section", { className: "panel" }, [loginForm]);
 }
@@ -1557,6 +1683,332 @@ function renderUsagePage() {
   return nodes;
 }
 
+function fmtBytes(bytes) {
+  const n = Number(bytes || 0);
+  if (!Number.isFinite(n) || n <= 0) return "0 B";
+  if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${Math.round(n)} B`;
+}
+
+function asrStateDisplay(asr) {
+  if (!asr?.installed) return ["muted", "未安装", "尚未下载增强包"];
+  if (!asr.enabled) return ["muted", "已关闭", "已关闭，当前仅使用视频自带 CC 字幕"];
+  if (asr.state === "running") {
+    return ["ok", "正在本机转写", asr.currentVideo?.title ? `${asr.currentVideo.bvid} · ${asr.currentVideo.title}` : (asr.currentVideo?.bvid || "运行中")];
+  }
+  if (asr.state === "permission_needed") return ["warn", "需要系统权限", asr.reason || "请授予系统音频录制权限"];
+  if (asr.state === "paused_high_speed") return ["warn", "高倍速已暂停", asr.reason || "倍速大于 1.5x 时自动暂停以保障识别准确度"];
+  if (asr.state === "paused_multi_audible") return ["warn", "多标签页已暂停", asr.reason || "检测到多个发声标签页，已暂停避免串音"];
+  if (asr.state === "paused_global") return ["warn", "全局已暂停", "AI Watcher 处于暂停采集状态"];
+  if (asr.state === "skipped_has_cc") return ["ok", "已跳过（有官方字幕）", "当前视频已检测到 CC 字幕，自动跳过语音转写"];
+  if (asr.state === "unsupported") return ["err", "当前系统不支持", asr.reason || "当前系统暂不支持进程音频回环"];
+  return ["ok", "待命中", asr.reason || "等待无字幕 B 站视频播放"];
+}
+
+function openUninstallAsrDialog() {
+  lastFocusBeforeModal = document.activeElement;
+  confirmTitle.textContent = "卸载本地语音增强包";
+  confirmDesc.textContent = "将删除本机已下载的语音模型与推理引擎文件，释放磁盘空间，后续可随时重新下载。已生成的核验记录不受影响。";
+  confirmOk.textContent = "确认卸载";
+  confirmOk.dataset.action = "uninstall-asr";
+  confirmBackdrop.hidden = false;
+  confirmCancel.focus();
+}
+
+function renderAsrPage() {
+  const appState = state.app;
+  const asr = appState.asr || {};
+  const nodes = [];
+  nodes.push(renderNotice());
+  nodes.push(el("h1", { className: "page-title", text: "本地语音增强（可选）" }));
+  nodes.push(el("p", {
+    className: "page-desc",
+    text: "为没有 CC 字幕的 B 站视频提供本机离线语音转写，补充事实核验与专业视角素材。",
+  }));
+
+  nodes.push(el("section", { className: "summary-banner" }, [
+    el("h2", { className: "summary-headline", text: "完全本机内存流式处理，不落盘、不上传音频" }),
+    el("p", {
+      className: "summary-sub",
+      text: "服务器仅托管开源模型包供按需下载。转写时只捕获浏览器进程输出音频并在内存实时识别，转写完毕立即丢弃音频缓冲。",
+    }),
+  ]));
+
+  // 状态与开关卡片
+  const [tone, badgeLabel, badgeMeta] = asrStateDisplay(asr);
+  const statusItems = [
+    el("div", { className: "status-rows", style: "margin-bottom:10px" }, [
+      statusRow("运行状态", tone, badgeLabel, badgeMeta),
+    ]),
+  ];
+
+  if (asr.installed) {
+    statusItems.push(el("div", { className: "asr-toggle-row" }, [
+      el("div", {}, [
+        el("div", { style: "font-weight:600", text: "自动为无字幕 B 站视频开启本地转写" }),
+        el("div", {
+          className: "field-hint",
+          text: "已有 CC 字幕自动跳过；多个发声标签页或倍速 > 1.5x 时自动暂停。关闭后立即停止进程。",
+        }),
+      ]),
+      el("button", {
+        type: "button",
+        className: asr.enabled ? "btn" : "btn btn-primary",
+        disabled: state.busy,
+        text: asr.enabled ? "关闭语音增强" : "开启语音增强",
+        onClick: () => void runAction(asr.enabled ? "正在关闭语音增强…" : "正在开启语音增强…", async () => {
+          const res = await api.asrSetEnabled(!asr.enabled);
+          if (res.ok) setNotice("ok", !asr.enabled ? "已开启本地语音转写。" : "已关闭本地语音转写，完整回退为页面字幕模式。");
+          return res;
+        }),
+      }),
+    ]));
+
+    if (asr.segmentsCount > 0) {
+      statusItems.push(el("p", {
+        className: "field-hint",
+        style: "margin-top:8px",
+        text: `本次运行已本地转写 ${fmtInt(asr.segmentsCount)} 句语音文本。`,
+      }));
+    }
+
+    if (asr.state === "permission_needed" && appState.platform === "darwin") {
+      statusItems.push(el("div", { className: "notice warn", style: "margin-top:10px" }, [
+        "macOS 需要「屏幕与系统音频录制」权限才能捕获浏览器音频。请在系统设置中勾选 AI Watcher（或开发终端）后重试。",
+        el("div", { className: "btn-row", style: "margin-top:8px" }, [
+          el("button", {
+            type: "button",
+            className: "btn",
+            text: "打开系统音频权限设置",
+            onClick: () => void api.asrOpenPermissionSettings(),
+          }),
+        ]),
+      ]));
+    }
+  } else {
+    statusItems.push(el("p", {
+      className: "field-hint",
+      style: "margin:0",
+      text: "尚未下载增强包。下载安装后即可随时开关，未安装时不占用任何内存与 CPU。",
+    }));
+  }
+
+  if (asr.lastError) {
+    statusItems.push(el("div", { className: "notice err", style: "margin-top:10px", text: `最近错误：${asr.lastError}` }));
+  }
+
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "语音转写开关与实时状态" }),
+    ...statusItems,
+  ]));
+
+  // 增强包下载与管理卡片
+  const pkgBody = [];
+  if (asr.downloading) {
+    const prog = asr.downloadProgress || {};
+    const pct = Number(prog.percent || 0);
+    const speedText = prog.bytesPerSec > 0 ? ` · ${fmtBytes(prog.bytesPerSec)}/s` : "";
+    const phaseText = prog.phase === "verifying"
+      ? "正在校验 SHA-256 哈希…"
+      : prog.phase === "extracting"
+        ? "正在解压开源组件…"
+        : `正在下载 ${fmtBytes(prog.receivedBytes)} / ${fmtBytes(prog.totalBytes)}${speedText}`;
+    pkgBody.push(
+      el("div", { className: "quota-head" }, [
+        el("span", { style: "font-weight:600", text: phaseText }),
+        el("span", { className: "quota-num", text: `${pct}%` }),
+      ]),
+      el("div", { className: "quota-track", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, [
+        setProgressWidth(el("div", { className: "quota-fill" }), pct),
+      ]),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn",
+          text: "取消下载（保留断点）",
+          onClick: () => void api.asrCancelDownload().then((res) => {
+            if (res?.state) state.app = res.state;
+            setNotice("info", "已暂停下载，保留已下载断点。");
+            render();
+          }),
+        }),
+      ]),
+    );
+  } else if (asr.installed) {
+    pkgBody.push(
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "增强包版本" }),
+        el("span", { className: "kv-v", text: `v${asr.version || "1.0.0"} · ${asr.platformKey || ""}` }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "开源组件" }),
+        el("span", { className: "kv-v", text: asr.modelName || "SenseVoice-Small (int8) + Silero-VAD" }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "占用空间" }),
+        el("span", { className: "kv-v", text: fmtBytes(asr.sizeBytes) }),
+      ]),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-danger",
+          disabled: state.busy,
+          text: "卸载模型包…",
+          onClick: () => openUninstallAsrDialog(),
+        }),
+        el("button", {
+          type: "button",
+          className: "btn",
+          disabled: state.busy,
+          text: "从本地归档覆盖更新…",
+          onClick: () => void runAction("正在导入增强包…", async () => {
+            const res = await api.asrPickAndImport();
+            if (res.canceled) return res;
+            if (res.ok) setNotice("ok", "已安装本地语音增强包并自动启用。");
+            else setNotice("err", res.message || "导入增强包失败");
+            return res;
+          }),
+        }),
+      ]),
+    );
+  } else {
+    pkgBody.push(
+      el("p", { style: "margin:0 0 8px", text: "包含以下开源组件（约 230 MB，仅下载一次，支持断点续传与 SHA-256 校验）：" }),
+      el("ul", { className: "asr-spec-list" }, [
+        el("li", { text: "推理引擎：sherpa-onnx（Apache-2.0，纯 CPU 实时识别）" }),
+        el("li", { text: "语音识别模型：SenseVoice-Small int8（Apache-2.0，支持中文与中英混读）" }),
+        el("li", { text: "人声端点检测：Silero-VAD（MIT，过滤纯音乐与静音停顿）" }),
+      ]),
+      el("p", {
+        className: "field-hint",
+        style: "margin:10px 0 0",
+        text: asr.effectiveMirrorUrl
+          ? `下载源：${asr.effectiveMirrorUrl}`
+          : "当前未配置远程服务器地址，可在下方填写镜像地址或导入本地归档文件。",
+      }),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          disabled: state.busy || !asr.effectiveMirrorUrl,
+          text: "下载并启用增强包",
+          onClick: () => {
+            void runAction("正在下载语音增强包…", async () => {
+              const res = await api.asrDownload();
+              if (res?.ok) setNotice("ok", "语音增强包安装完成，已自动开启本地语音转写。");
+              else if (res?.aborted) setNotice("info", "已取消下载。");
+              else setNotice("err", res?.message || "下载增强包失败");
+              return res;
+            });
+          },
+        }),
+        el("button", {
+          type: "button",
+          className: "btn",
+          disabled: state.busy,
+          text: "导入本地归档文件…",
+          onClick: () => void runAction("正在导入增强包…", async () => {
+            const res = await api.asrPickAndImport();
+            if (res.canceled) return res;
+            if (res.ok) setNotice("ok", "已安装本地语音增强包并自动启用。");
+            else setNotice("err", res.message || "导入增强包失败");
+            return res;
+          }),
+        }),
+        el("button", {
+          type: "button",
+          className: "btn-text",
+          disabled: state.busy || state.asrChecking || !asr.effectiveMirrorUrl,
+          text: state.asrChecking ? "检查中…" : "检查服务器版本",
+          onClick: async () => {
+            state.asrChecking = true;
+            render();
+            try {
+              const res = await api.asrCheckManifest();
+              if (res.ok && res.manifest?.bundle) {
+                const b = res.manifest.bundle;
+                setNotice("ok", `服务器当前版本 v${b.version}（${fmtBytes(b.size_bytes)}，SHA-256 ${String(b.sha256 || "").slice(0, 10)}…）`);
+              } else {
+                setNotice("warn", res.message || `服务器暂未提供 ${asr.platformKey || "当前平台"} 的增强包`);
+              }
+            } finally {
+              state.asrChecking = false;
+              render();
+            }
+          },
+        }),
+      ]),
+    );
+  }
+
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "增强包下载与管理" }),
+    ...pkgBody,
+  ]));
+
+  // 高级：镜像地址覆盖
+  const mirrorDetails = el("details", { open: state.asrMirrorOpen || undefined }, [
+    el("summary", {
+      text: "增强包镜像地址（高级 / 自建服务器）",
+      onClick: (e) => {
+        e.preventDefault();
+        state.asrMirrorOpen = !state.asrMirrorOpen;
+        if (state.asrMirrorOpen && !state.asrMirrorDraft) {
+          state.asrMirrorDraft = asr.mirrorUrlOverride || asr.effectiveMirrorUrl || "";
+        }
+        render();
+      },
+    }),
+    el("div", { style: "margin-top:10px" }, [
+      el("div", { className: "field" }, [
+        el("label", { for: "asr-mirror-input", text: "增强包服务器基础 URL" }),
+        el("input", {
+          id: "asr-mirror-input",
+          type: "url",
+          placeholder: appState.config?.relay?.effectiveUrl || "https://aiwatcher.wubingchen.com",
+          value: state.asrMirrorDraft,
+          onInput: (e) => { state.asrMirrorDraft = e.target.value; },
+          onChange: (e) => { state.asrMirrorDraft = e.target.value; },
+        }),
+        el("p", { className: "field-hint", text: "留空则默认沿用「远程服务地址」。仅用于下载静态模型压缩包，不上传音频。" }),
+      ]),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          disabled: state.busy,
+          text: "保存地址",
+          onClick: () => void runAction("正在保存镜像地址…", async () => {
+            const inputEl = document.getElementById("asr-mirror-input");
+            if (inputEl) state.asrMirrorDraft = inputEl.value;
+            const res = await api.asrSetMirrorUrl(state.asrMirrorDraft);
+            if (!res.ok) setNotice("err", res.message || "保存失败");
+            else setNotice("ok", "已保存增强包镜像地址。");
+            return res;
+          }),
+        }),
+        el("button", {
+          type: "button",
+          className: "btn",
+          disabled: state.busy,
+          text: "恢复随远程服务",
+          onClick: () => void runAction("正在恢复默认下载源…", async () => {
+            state.asrMirrorDraft = "";
+            const res = await api.asrSetMirrorUrl("");
+            if (res.ok) setNotice("ok", "已恢复默认增强包下载源。");
+            return res;
+          }),
+        }),
+      ]),
+    ]),
+  ]);
+
+  nodes.push(el("section", { className: "panel" }, [mirrorDetails]));
+  return nodes;
+}
+
 function renderExtensionPage() {
   const appState = state.app;
   const sync = appState.extensionSync || {};
@@ -1699,9 +2151,10 @@ function renderSettingsPage() {
         el("input", {
           id: "relay-override-input",
           type: "url",
-          placeholder: cfg.relay?.defaultUrl || "https://api.example.com",
+          placeholder: cfg.relay?.defaultUrl || "https://aiwatcher.wubingchen.com",
           value: state.relayOverrideDraft,
           onInput: (e) => { state.relayOverrideDraft = e.target.value; },
+          onChange: (e) => { state.relayOverrideDraft = e.target.value; },
         }),
         el("p", { className: "field-hint", text: "修改后需要重新登录，以防访问令牌被发往新地址。" }),
       ]),
@@ -1712,6 +2165,9 @@ function renderSettingsPage() {
           disabled: state.busy,
           text: "应用地址",
           onClick: () => void runAction("正在更新服务地址…", async () => {
+            const inputEl = document.getElementById("relay-override-input");
+            if (inputEl) state.relayOverrideDraft = inputEl.value;
+            state.relayTestResult = null;
             const res = await api.setRelayUrlOverride(state.relayOverrideDraft);
             if (!res.ok) setNotice("err", res.message || "地址更新失败");
             else setNotice("ok", res.changed ? "已更新远程服务地址，请重新登录。" : "远程服务地址未变化。");
@@ -1725,6 +2181,7 @@ function renderSettingsPage() {
           text: "恢复默认",
           onClick: () => void runAction("正在恢复默认地址…", async () => {
             state.relayOverrideDraft = cfg.relay?.defaultUrl || "";
+            state.relayTestResult = null;
             const res = await api.setRelayUrlOverride("");
             if (res.ok) setNotice("ok", "已恢复默认远程服务地址。");
             return res;
@@ -1942,6 +2399,8 @@ function openConfirmDialog() {
   lastFocusBeforeModal = document.activeElement;
   confirmTitle.textContent = "清空本机数据";
   confirmDesc.textContent = "清空本机所有浏览记录、目标和浏览分析数据？此操作不可撤销，不影响账号和 API Key 设置。";
+  confirmOk.textContent = "确认清空";
+  confirmOk.dataset.action = "reset-data";
   confirmBackdrop.hidden = false;
   confirmCancel.focus();
 }
@@ -1958,7 +2417,17 @@ confirmBackdrop.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeConfirmDialog();
 });
 confirmOk.addEventListener("click", async () => {
+  const action = confirmOk.dataset.action || "reset-data";
   closeConfirmDialog();
+  if (action === "uninstall-asr") {
+    await runAction("正在卸载语音增强包…", async () => {
+      const res = await api.asrUninstall();
+      if (res.ok) setNotice("ok", `已卸载语音增强包，释放 ${fmtBytes(res.freedBytes)} 空间。`);
+      else setNotice("err", res.message || "卸载失败");
+      return res;
+    });
+    return;
+  }
   await runAction("正在清空数据…", async () => {
     const res = await api.resetLocalData();
     if (res.ok) setNotice("ok", "已清空本机浏览记录、目标和浏览分析数据。");
@@ -1987,6 +2456,8 @@ async function runAction(_label, fn) {
   try {
     const res = await fn();
     if (res?.state) state.app = res.state;
+  } catch (error) {
+    setNotice("err", String(error?.message ?? error) || "操作未能完成，请稍后重试。");
   } finally {
     state.busy = false;
     if (state.app) applyRootAttributes(state.app);
@@ -2001,6 +2472,7 @@ function switchPage(nextPage) {
     state.byokEditingModelKey = false;
     state.byokEditingSearchKey = false;
     state.byokTestResult = null;
+    state.relayTestResult = null;
     setNotice(null, "");
   }
   state.page = nextPage;
@@ -2035,6 +2507,7 @@ function render() {
   else if (state.page === "connection") nodes = renderConnectionPage();
   else if (state.page === "extension") nodes = renderExtensionPage();
   else if (state.page === "usage") nodes = renderUsagePage();
+  else if (state.page === "asr") nodes = renderAsrPage();
   else if (state.page === "settings") nodes = renderSettingsPage();
   mount.replaceChildren(...nodes.filter(Boolean));
 }
@@ -2076,7 +2549,8 @@ setInterval(() => {
 async function init() {
   const appState = await api.getAppState();
   state.app = appState;
-  state.connTab = appState.config?.mode || "offline";
+  const savedMode = appState.config?.mode || "offline";
+  state.connTab = savedMode === "offline" && appState.config?.relay?.effectiveUrl ? "relay" : savedMode;
   state.byokDraft.baseUrl = appState.config?.byok?.baseUrl || "https://api.deepseek.com";
   state.byokDraft.model = appState.config?.byok?.model || "deepseek-flash";
   state.relayOverrideDraft = appState.config?.relay?.urlOverride || appState.config?.relay?.defaultUrl || "";

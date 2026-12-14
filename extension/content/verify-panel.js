@@ -82,12 +82,11 @@
 .vp-btn:hover:not(:disabled) { background: var(--aw-hover); }
 .vp-btn:disabled { opacity: .6; cursor: default; }
 .vp-btn:focus-visible, .vp-expand-btn:focus-visible, .vp-other-claim:focus-visible, .vp-subhint-dismiss:focus-visible, .vp summary:focus-visible, .vp a:focus-visible { outline: 2px solid var(--aw-accent); outline-offset: 2px; }
-.vp-btn[data-primary="1"] { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
-.vp-btn[data-primary="1"]:hover:not(:disabled) { filter: brightness(1.06); }
+.vp-btn[data-primary="1"], .vp-btn.vp-suggest-accept { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
+.vp-btn[data-primary="1"]:hover:not(:disabled), .vp-btn.vp-suggest-accept:hover:not(:disabled) { color: #fff; background: #1e438f; border-color: #1e438f; }
 .vp-suggest { background: var(--aw-blue-panel); border-color: var(--aw-blue-line); }
 .vp-suggest-text { line-height: 1.5; }
 .vp-suggest .vp-btns { margin-top: 8px; }
-.vp-suggest-accept { color: #fff; background: var(--aw-accent); border-color: var(--aw-accent); }
 .vp-results { margin-top: 4px; }
 .vp-claim { border-bottom: 1px solid var(--aw-line); padding: 14px 0; }
 .vp-claim:last-child { border-bottom: 0; }
@@ -372,7 +371,11 @@
   });
   subHint.appendChild(dismiss);
 
-  top.append(conclusion, statusHint, controls, suggestHint, subHint);
+  const asrHint = h("div", "vp-hint");
+  asrHint.dataset.role = "asr-status-hint";
+  asrHint.hidden = true;
+
+  top.append(conclusion, statusHint, controls, suggestHint, subHint, asrHint);
 
   const suspiciousList = h("div", "vp-results");
   suspiciousList.dataset.role = "suspicious-list";
@@ -405,6 +408,7 @@
   card.appendChild(body);
 
   let subtitleHintOff = false;
+  let asrStatus = null;
   getLocal(STORE_SUBHINT, false).then((value) => { subtitleHintOff = value === true; draw(); });
   getLocal(STORE_MODE, "standard").then((mode) => {
     if (Object.hasOwn(DEFAULT_POLICIES, mode)) currentMode = mode;
@@ -764,14 +768,19 @@
       || (Number.isFinite(d.last_round?.finished_at) ? d.last_round.finished_at : 0)
       || (Number.isFinite(d.last_round?.at) ? d.last_round.at : 0);
     const dateStr = formatDateYmd(checkedTs);
-    const fp = JSON.stringify([usedWebBody, ratio != null ? Math.round(ratio * 100) : null, dateStr, deferred.length, deferred.map((x) => x?.reason)]);
+    const hasAsr = d.transcript?.has_asr === true;
+    const hasCc = Number(d.transcript?.cc_segments ?? 0) > 0;
+    const fp = JSON.stringify([usedWebBody, ratio != null ? Math.round(ratio * 100) : null, dateStr, deferred.length, deferred.map((x) => x?.reason), hasAsr, hasCc]);
     if (fp === scopeFp) return;
     scopeFp = fp;
 
     const covPart = Number.isFinite(ratio) && ratio < 0.9 ? "（当前仅观看约 " + Math.round(ratio * 100) + "%）" : "";
     const basisPart = usedWebBody ? "标题、摘要及网页正文" : "标题与摘要";
+    const textSourcePart = hasAsr
+      ? (hasCc ? "已显示字幕及本地语音转写内容" : "本地语音转写内容")
+      : "已显示字幕";
     const lines = [
-      "只核对标题、简介、热评和已显示字幕中的具体说法" + covPart + "；依据是检索到的公开来源" + basisPart + "，不代表全部信息。",
+      "只核对标题、简介、热评和" + textSourcePart + "中的具体说法" + covPart + "；依据是检索到的公开来源" + basisPart + "，不代表全部信息。",
     ];
     if (dateStr) lines.push("最近核验日期：" + dateStr + "。");
     const defText = deferredScopeSentence(deferred);
@@ -911,7 +920,19 @@
     if (statusHint.textContent !== extraHint) statusHint.textContent = extraHint;
 
     const noSubtitlesYet = d.transcript?.subtitle_seen === false && !(d.transcript?.chars > 0);
-    subHint.hidden = subtitleHintOff || !noSubtitlesYet;
+    let asrHintText = "";
+    if (asrStatus?.running === true && d.transcript?.subtitle_seen === false) {
+      asrHintText = "正在本机离线转写视频语音…";
+    } else if (asrStatus?.state === "paused_multi_audible") {
+      asrHintText = "检测到其他标签页发声，已暂停本地语音转写";
+    } else if (asrStatus?.state === "paused_high_speed") {
+      asrHintText = "倍速高于 1.5x，已暂停本地语音转写";
+    } else if (asrStatus?.state === "permission_needed") {
+      asrHintText = "请在 AI Watcher 桌面端授予系统音频录制权限以启用语音转写";
+    }
+    asrHint.hidden = !asrHintText;
+    if (asrHint.textContent !== asrHintText) asrHint.textContent = asrHintText;
+    subHint.hidden = subtitleHintOff || !noSubtitlesYet || asrStatus?.running === true;
 
     const onlyRetry = (v.phase === "timeout" && !hasResults)
       || (!suspicious.length && !hasSupport && hasServiceFailureItem && v.phase !== "running" && v.phase !== "pending");
@@ -1029,6 +1050,9 @@
       return;
     }
     v.data = d;
+    if (d.asr !== undefined) {
+      asrStatus = d.asr || null;
+    }
     const gate = d.gate && d.gate.status;
     if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
     if (gate === "pending") {

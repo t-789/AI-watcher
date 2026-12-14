@@ -1,4 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { createReadStream, realpathSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
 import { forwardBochaSearch, forwardChatCompletions } from "./upstream.js";
 import { renderAdminHtml } from "./admin-page.js";
@@ -561,6 +563,93 @@ export function createRelayApp({
     });
   }
 
+  function handleAsrAsset(req, res, method, filename) {
+    if (!config.asrDir) {
+      sendError(res, 404, "asr_assets_disabled", "未启用语音增强包分发");
+      return;
+    }
+    if (!filename || !/^[a-zA-Z0-9._-]+$/.test(filename) || filename.includes("..")) {
+      sendError(res, 400, "invalid_asset_name", "文件名格式无效");
+      return;
+    }
+    let rootReal;
+    let fileReal;
+    let st;
+    try {
+      rootReal = realpathSync(config.asrDir);
+      fileReal = realpathSync(join(rootReal, filename));
+      if (fileReal !== rootReal && !fileReal.startsWith(rootReal + "/") && !fileReal.startsWith(rootReal + "\\")) {
+        sendError(res, 403, "forbidden", "禁止越界访问");
+        return;
+      }
+      st = statSync(fileReal);
+      if (!st.isFile()) {
+        sendError(res, 404, "asset_not_found", "增强包文件不存在");
+        return;
+      }
+    } catch {
+      sendError(res, 404, "asset_not_found", "增强包文件不存在");
+      return;
+    }
+
+    const isManifest = filename === "manifest.json";
+    const contentType = isManifest
+      ? "application/json; charset=utf-8"
+      : filename.endsWith(".tar.gz")
+        ? "application/gzip"
+        : filename.endsWith(".zip")
+          ? "application/zip"
+          : "application/octet-stream";
+    const cacheControl = isManifest ? "public, max-age=60" : "public, max-age=3600";
+    const etag = `"${st.size}-${Math.trunc(st.mtimeMs)}"`;
+
+    const rangeHeader = typeof req.headers.range === "string" ? req.headers.range.trim() : "";
+    if (rangeHeader && !isManifest && st.size > 0) {
+      const m = rangeHeader.match(/^bytes=(\d*)-(\d*)$/i);
+      if (!m || (!m[1] && !m[2])) {
+        res.writeHead(416, { "content-range": `bytes */${st.size}` });
+        res.end();
+        return;
+      }
+      let start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2]));
+      let end = m[2] && m[1] ? Number(m[2]) : st.size - 1;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= st.size || end < start) {
+        res.writeHead(416, { "content-range": `bytes */${st.size}` });
+        res.end();
+        return;
+      }
+      end = Math.min(end, st.size - 1);
+      const len = end - start + 1;
+      res.writeHead(206, {
+        "content-type": contentType,
+        "content-length": String(len),
+        "content-range": `bytes ${start}-${end}/${st.size}`,
+        "accept-ranges": "bytes",
+        "cache-control": cacheControl,
+        etag,
+      });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
+      createReadStream(fileReal, { start, end }).pipe(res);
+      return;
+    }
+
+    res.writeHead(200, {
+      "content-type": contentType,
+      "content-length": String(st.size),
+      "accept-ranges": "bytes",
+      "cache-control": cacheControl,
+      etag,
+    });
+    if (method === "HEAD") {
+      res.end();
+      return;
+    }
+    createReadStream(fileReal).pipe(res);
+  }
+
   return async function relayHandler(req, res) {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -615,6 +704,11 @@ export function createRelayApp({
           return;
         }
         await handleAdminPatchUser(req, res, username);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path.startsWith("/v1/assets/asr/")) {
+        const filename = decodeURIComponent(path.slice("/v1/assets/asr/".length));
+        handleAsrAsset(req, res, method, filename);
         return;
       }
       sendError(res, 404, "not_found", "未知接口路径");

@@ -63,6 +63,7 @@ export function renderAdminHtml() {
     .field { margin-bottom: 12px; }
     button { cursor: pointer; }
     button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover:not(:disabled) { background: #1e438f; border-color: #1e438f; color: #fff; }
     button.danger { border-color: var(--err); color: var(--err); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -104,7 +105,7 @@ export function renderAdminHtml() {
   <main>
     <section id="login-view" class="card login-card">
       <h2>管理员登录</h2>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 12px">凭证仅保存在当前页面内存中，关闭或刷新后需重新登录。</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px">登录状态保存在当前浏览器中，刷新页面无需重登；使用完毕请点击右上角「退出登录」。</p>
       <form id="login-form">
         <div class="field">
           <label for="username">管理员账号</label>
@@ -158,12 +159,29 @@ export function renderAdminHtml() {
     </section>
   </main>
   <script>
+    const TOKEN_STORAGE_KEY = "aiwatcher_relay_admin_token";
     let adminToken = "";
+    function readStoredToken() {
+      try { return localStorage.getItem(TOKEN_STORAGE_KEY) || ""; } catch { return ""; }
+    }
+    function writeStoredToken(token) {
+      adminToken = token || "";
+      try {
+        if (adminToken) localStorage.setItem(TOKEN_STORAGE_KEY, adminToken);
+        else localStorage.removeItem(TOKEN_STORAGE_KEY);
+      } catch {}
+    }
+    function clearStoredToken() {
+      writeStoredToken("");
+    }
+
+    adminToken = readStoredToken();
     const loginView = document.getElementById("login-view");
     const dashView = document.getElementById("dash-view");
     const headerActions = document.getElementById("header-actions");
     const adminName = document.getElementById("admin-name");
     const loginForm = document.getElementById("login-form");
+    const loginBtn = document.getElementById("login-btn");
     const loginMsg = document.getElementById("login-msg");
     const dashMsg = document.getElementById("dash-msg");
     const dayPicker = document.getElementById("day-picker");
@@ -179,25 +197,44 @@ export function renderAdminHtml() {
     async function api(path, init = {}) {
       const headers = { "content-type": "application/json", ...(init.headers || {}) };
       if (adminToken) headers.authorization = "Bearer " + adminToken;
-      const res = await fetch(path, { ...init, headers });
-      const data = await res.json().catch(() => ({}));
-      return { ok: res.ok, status: res.status, data };
+      try {
+        const res = await fetch(path, { ...init, headers });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      } catch {
+        return { ok: false, status: 0, data: { error: { code: "network_error", message: "网络连接失败，请稍后重试" } } };
+      }
+    }
+    function clearDashboardData() {
+      overviewGrid.replaceChildren();
+      usersBody.replaceChildren();
+      providerLine.textContent = "";
+      dashMsg.textContent = "";
+      dashMsg.className = "status";
     }
     function setSignedIn(username) {
-      loginView.hidden = !username;
-      dashView.hidden = !username;
-      headerActions.hidden = !username;
-      adminName.textContent = username ? "已登录：" + username : "";
+      const signedIn = Boolean(username);
+      loginView.hidden = signedIn;
+      dashView.hidden = !signedIn;
+      headerActions.hidden = !signedIn;
+      adminName.textContent = signedIn ? "已登录：" + username : "";
+      if (signedIn) {
+        loginMsg.textContent = "";
+        loginMsg.className = "status";
+      }
     }
     async function loadDashboard() {
       dashMsg.textContent = "正在加载…";
       dashMsg.className = "status";
       const q = dayPicker.value ? "?date=" + encodeURIComponent(dayPicker.value) : "";
       const [ov, us] = await Promise.all([api("/v1/admin/overview" + q), api("/v1/admin/users" + q)]);
-      if (ov.status === 401 || us.status === 401) {
-        adminToken = "";
+      if (ov.status === 401 || us.status === 401 || ov.status === 403 || us.status === 403) {
+        clearStoredToken();
+        clearDashboardData();
         setSignedIn("");
-        loginMsg.textContent = "登录状态已失效，请重新登录。";
+        loginMsg.textContent = (ov.status === 403 || us.status === 403)
+          ? "当前账号没有管理员权限，请重新登录。"
+          : "登录状态已失效，请重新登录。";
         loginMsg.className = "status err";
         return;
       }
@@ -284,33 +321,71 @@ export function renderAdminHtml() {
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      loginBtn.disabled = true;
       loginMsg.textContent = "正在登录…";
       loginMsg.className = "status";
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value;
-      const res = await api("/v1/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
-      if (!res.ok) {
-        loginMsg.textContent = res.data?.error?.message || "登录失败";
-        loginMsg.className = "status err";
-        return;
+      try {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const res = await api("/v1/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
+        if (!res.ok) {
+          loginMsg.textContent = res.data?.error?.message || "登录失败";
+          loginMsg.className = "status err";
+          return;
+        }
+        if (res.data?.user?.role !== "admin") {
+          if (res.data?.token) {
+            await fetch("/v1/auth/logout", {
+              method: "POST",
+              headers: { "content-type": "application/json", authorization: "Bearer " + res.data.token },
+              body: "{}",
+            }).catch(() => {});
+          }
+          loginMsg.textContent = "该账号不是管理员，无法进入管理台。";
+          loginMsg.className = "status err";
+          return;
+        }
+        writeStoredToken(res.data.token);
+        document.getElementById("password").value = "";
+        setSignedIn(res.data.user.username);
+        await loadDashboard();
+      } finally {
+        loginBtn.disabled = false;
       }
-      if (res.data?.user?.role !== "admin") {
-        loginMsg.textContent = "该账号不是管理员，无法进入管理台。";
-        loginMsg.className = "status err";
-        return;
-      }
-      adminToken = res.data.token;
-      document.getElementById("password").value = "";
-      setSignedIn(res.data.user.username);
-      await loadDashboard();
     });
     document.getElementById("refresh-btn").addEventListener("click", () => { void loadDashboard(); });
     dayPicker.addEventListener("change", () => { void loadDashboard(); });
     document.getElementById("logout-btn").addEventListener("click", async () => {
       await api("/v1/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
-      adminToken = "";
+      clearStoredToken();
+      clearDashboardData();
       setSignedIn("");
+      loginMsg.textContent = "已退出登录。";
+      loginMsg.className = "status";
     });
+
+    async function restoreSession() {
+      if (!adminToken) return;
+      loginView.hidden = true;
+      const me = await api("/v1/me");
+      if (me.ok && me.data?.role === "admin" && me.data?.username) {
+        setSignedIn(me.data.username);
+        await loadDashboard();
+        return;
+      }
+      if (me.status === 401 || me.status === 403 || (me.ok && me.data?.role !== "admin")) {
+        clearStoredToken();
+        clearDashboardData();
+        setSignedIn("");
+        loginMsg.textContent = me.ok ? "当前账号没有管理员权限，请重新登录。" : "登录状态已失效，请重新登录。";
+        loginMsg.className = "status err";
+        return;
+      }
+      setSignedIn("");
+      loginMsg.textContent = me.data?.error?.message || "恢复登录状态失败，请刷新重试或重新登录。";
+      loginMsg.className = "status err";
+    }
+    void restoreSession();
   </script>
 </body>
 </html>`;

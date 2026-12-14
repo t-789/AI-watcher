@@ -83,6 +83,10 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       modelKeyEnc: null,
       searchKeyEnc: null,
     },
+    asr: {
+      enabled: false,
+      mirrorUrlOverride: "",
+    },
   };
 
   function load() {
@@ -118,6 +122,12 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
           model: migratedModel,
           modelKeyEnc: savedModelKeyEnc,
           searchKeyEnc: typeof raw.byok.searchKeyEnc === "string" ? raw.byok.searchKeyEnc : null,
+        };
+      }
+      if (raw.asr && typeof raw.asr === "object") {
+        data.asr = {
+          enabled: raw.asr.enabled === true,
+          mirrorUrlOverride: normaliseUrl(raw.asr.mirrorUrlOverride),
         };
       }
     } catch {
@@ -171,6 +181,11 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
         hasSearchKey: Boolean(searchKeyPlain),
         modelKeyLocked: Boolean(data.byok.modelKeyEnc) && !modelKeyPlain,
         searchKeyLocked: Boolean(data.byok.searchKeyEnc) && !searchKeyPlain,
+      },
+      asr: {
+        enabled: data.asr.enabled === true,
+        mirrorUrlOverride: data.asr.mirrorUrlOverride,
+        effectiveMirrorUrl: data.asr.mirrorUrlOverride || effectiveRelayUrl(),
       },
     };
   }
@@ -332,6 +347,14 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     if (dirty) persist();
   }
 
+  function updateAsr(patch = {}) {
+    if (typeof patch.enabled === "boolean") data.asr.enabled = patch.enabled;
+    if (typeof patch.mirrorUrlOverride === "string") {
+      data.asr.mirrorUrlOverride = normaliseUrl(patch.mirrorUrlOverride);
+    }
+    persist();
+  }
+
   load();
 
   return {
@@ -347,5 +370,6 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     setRelayUrlOverride,
     updateGeneral,
     updateRelayMeta,
+    updateAsr,
   };
 }

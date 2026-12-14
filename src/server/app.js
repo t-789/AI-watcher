@@ -59,6 +59,8 @@ export function createApp(deps = {}) {
   // 同一 session+page_context+url 视为同一次访问，曝光 id 因此稳定 → 重复上报自动去重。
   const visits = new Map();
   const state = { paused: readPaused(store) };
+  let playbackState = null;
+  const PLAYBACK_STATE_TTL_MS = 6000;
   let extensionLastSeenAt = null;
   let goalAnalysis = null;
   let goalAttempt = 0;
@@ -98,6 +100,7 @@ export function createApp(deps = {}) {
     const ai = safeLabelerStatus(labeler);
     const now = clock.now();
     const runtime = typeof deps.runtimeStatus === "function" ? deps.runtimeStatus() : null;
+    const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
     sendJSON(res, 200, {
       ok: true,
       version,
@@ -131,6 +134,7 @@ export function createApp(deps = {}) {
       extension_last_seen_at: extensionLastSeenAt,
       managed_by_app: runtime?.managed_by_app === true,
       runtime_mode: runtime?.runtime_mode ?? "local_credentials",
+      ...(asr && typeof asr === "object" ? { asr } : {}),
     });
   }
 
@@ -253,6 +257,7 @@ export function createApp(deps = {}) {
     const result = { stored: false, segments: 0, watched_s: 0 };
     if (!contentId || typeof store.upsertSegments !== "function" || !store.getItem(contentId)) return result;
 
+    const defaultSource = raw.source === "asr" ? "asr" : "cc";
     const segments = [];
     for (const seg of (Array.isArray(raw.segments) ? raw.segments : []).slice(0, TRANSCRIPT.maxSegmentsPerIngest)) {
       if (!seg || typeof seg !== "object") continue;
@@ -260,9 +265,10 @@ export function createApp(deps = {}) {
       const t = Number(seg.t);
       if (!text || !Number.isFinite(t) || t < 0) continue;
       const tEnd = Number(seg.t_end);
-      segments.push({ t, t_end: Number.isFinite(tEnd) && tEnd >= t ? tEnd : t, text });
+      const segSource = seg.source === "asr" ? "asr" : seg.source === "cc" ? "cc" : defaultSource;
+      segments.push({ t, t_end: Number.isFinite(tEnd) && tEnd >= t ? tEnd : t, text, source: segSource });
     }
-    result.segments = store.upsertSegments(contentId, segments, { observed_at: meta.at, origin: meta.origin, maxPerContent: TRANSCRIPT.maxSegmentsPerContent });
+    result.segments = store.upsertSegments(contentId, segments, { observed_at: meta.at, origin: meta.origin, source: defaultSource, maxPerContent: TRANSCRIPT.maxSegmentsPerContent });
 
     const previous = store.getCoverage(contentId);
     const duration = finiteOrNull(raw.duration_s) > 0 ? finiteOrNull(raw.duration_s) : previous?.duration_s ?? null;
@@ -454,7 +460,8 @@ export function createApp(deps = {}) {
     // peek=1：只读已存结论，不调模型、不检索（契约 §12.4）
     const peek = url.searchParams.get("peek") === "1" && typeof deps.verifier.peek === "function";
     const result = peek ? deps.verifier.peek(contentId) : await deps.verifier.verify(contentId);
-    sendJSON(res, 200, { ok: true, content_id: contentId, enabled: true, ...result });
+    const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
+    sendJSON(res, 200, { ok: true, content_id: contentId, enabled: true, ...result, ...(asr && typeof asr === "object" ? { asr } : {}) });
   }
 
   async function handleProfile(req, res, url) {
@@ -624,11 +631,50 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true });
   }
 
+  async function handlePlaybackState(req, res) {
+    const body = await readJSON(req);
+    if (state.paused) {
+      playbackState = null;
+      return sendJSON(res, 200, { ok: true, paused: true });
+    }
+    const rawUrl = typeof body.url === "string" ? body.url.trim() : "";
+    const canonical = rawUrl ? canonicalizeUrl(rawUrl) : "";
+    const bvidMatch = String(body.bvid ?? canonical).match(/BV[0-9A-Za-z]{10}/i);
+    const bvid = bvidMatch ? "BV" + bvidMatch[0].slice(2) : null;
+    const rawRate = finiteOrNull(body.playback_rate);
+    const rawTime = finiteOrNull(body.current_time);
+    const rawDur = finiteOrNull(body.duration_s);
+    const rawAudible = finiteOrNull(body.audible_tabs);
+    playbackState = {
+      tab_id: Number.isInteger(body.tab_id) ? body.tab_id : null,
+      session_id: clip(body.session_id, 100),
+      url: rawUrl ? rawUrl.slice(0, 500) : null,
+      canonical_key: canonical || null,
+      bvid,
+      title: clip(body.title, 200),
+      current_time: rawTime !== null && rawTime >= 0 ? rawTime : null,
+      duration_s: rawDur !== null && rawDur > 0 ? rawDur : null,
+      playback_rate: rawRate !== null && rawRate > 0 ? rawRate : 1,
+      paused: body.paused === true,
+      muted: body.muted === true,
+      visible: body.visible !== false,
+      has_cc_subtitle: body.has_cc_subtitle === true,
+      audible_tabs: rawAudible !== null && rawAudible >= 0 ? Math.trunc(rawAudible) : 1,
+      tab_active: body.tab_active !== false,
+      at: finiteOrNull(body.at) ?? clock.now(),
+      received_at: clock.now(),
+    };
+    sendJSON(res, 200, { ok: true });
+  }
+
   async function handlePause(req, res) {
     const body = await readJSON(req);
     if (typeof body.paused !== "boolean") throw new HttpError(400, "BAD_REQUEST", "paused 必须是布尔值");
     state.paused = body.paused;
-    if (state.paused) deps.perspectives?.reset();
+    if (state.paused) {
+      playbackState = null;
+      deps.perspectives?.reset();
+    }
     persistPaused(store, state.paused);
     sendJSON(res, 200, { ok: true, paused: state.paused });
   }
@@ -754,6 +800,7 @@ export function createApp(deps = {}) {
     goalAnalysis = null;
     goalAttempt++;
     state.paused = false;
+    playbackState = null;
     visits.clear();
     sendJSON(res, 200, { ok: true, cleared });
   }
@@ -765,6 +812,7 @@ export function createApp(deps = {}) {
   };
   add("GET", "/api/status", handleStatus);
   add("POST", "/api/ingest", handleIngest);
+  add("POST", "/api/playback-state", handlePlaybackState);
   add("GET", "/api/profile", handleProfile);
   add("POST", "/api/goal", handleGoal);
   add("POST", "/api/feedback", handleFeedback);
@@ -881,6 +929,12 @@ export function createApp(deps = {}) {
     dispatch(req, res).catch((error) => fail(res, error));
   }
   handler.noteExtensionSeen = noteExtensionSeen;
+  handler.isPaused = () => state.paused;
+  handler.getPlaybackState = () => {
+    if (!playbackState || state.paused) return null;
+    if (clock.now() - playbackState.received_at > PLAYBACK_STATE_TTL_MS) return null;
+    return { ...playbackState };
+  };
   return handler;
 }
 

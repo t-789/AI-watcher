@@ -18,3 +18,14 @@
 2. 将 `relay/` 目录拷贝到 `/opt/ai-watcher-relay`，将 `.env` 放到 `/etc/ai-watcher-relay/relay.env` 并设置 `chmod 600`。
 3. 启用 `deploy/ai-watcher-relay.service`（systemd）与 `deploy/Caddyfile.example`（Caddy 自动申请 HTTPS 证书）。
 4. 在安全组仅开放 `22` / `80` / `443`，不对外暴露 `8787`。
+
+## 托管开源本地语音增强包（可选）
+
+如果希望桌面端通过中转站按需下载开源离线语音模型（`sherpa-onnx` + `SenseVoice-Small int8` + `Silero-VAD`，全部运行在用户本机内存，服务器不接收任何音频）：
+
+1. 在本地或 CI 运行打包脚本生成各平台归档与 `manifest.json`（默认走 `hf-mirror.com` 与 `registry.npmmirror.com` 直下纯 int8 模型，约 230 MB，支持断点续传；可用 `--hf-mirror` / `--npm-registry` 覆盖）：
+   ```bash
+   node tools/asr/build-bundle.mjs --platform all --out-dir dist/asr-bundles
+   ```
+2. 将 `dist/asr-bundles/` 同步到服务器的 `/var/lib/ai-watcher-relay/asr-bundles/`。
+3. 在 `/etc/ai-watcher-relay/relay.env` 中配置 `RELAY_ASR_DIR=/var/lib/ai-watcher-relay/asr-bundles` 并重启服务，即自动开放 `GET /v1/assets/asr/manifest.json` 与支持 `Range` 断点续传的静态归档下载。

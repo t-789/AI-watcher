@@ -1,9 +1,21 @@
-# 本地语音识别（ASR）可选增强方案（组内讨论稿）
+# 本地语音识别（ASR）可选增强方案
 
-状态：**讨论稿（2026-12-12）**，供组内评审讨论，**尚未确认范围、尚未立项或编码**。
+状态：**已落地实现（2026-12-14）**，默认未安装、默认关闭，按需从服务器下载开源增强包并在本机内存中离线转写。
 
 > [!IMPORTANT]
-> 本方案涉及调整 [合规与风险说明](COMPLIANCE.md#2-我们做什么不做什么) 及 [AGENTS.md](../AGENTS.md) 中「不读音视频流」的既有边界。按 [COMPLIANCE.md §4 第 5 条](COMPLIANCE.md#4-使用纪律降低风险必须遵守) 约定，必须先经组内充分讨论并明确合规边界后，才决定是否纳入后续里程碑。
+> 本功能已同步更新 [合规与风险说明 §4ter](COMPLIANCE.md#4ter-本地语音识别可选增强2026-12-14-新增默认关闭)、[接口契约](CONTRACT.md#本地语音增强可选) 与 [AGENTS.md](../AGENTS.md)。严守「仅本机内存流式处理、不落盘、不上传音频、服务器仅托管开源安装包」红线。
+
+### 已确认决策与代码落地索引
+
+1. **服务器角色**：`relay/` 仅通过 `RELAY_ASR_DIR`（`/v1/assets/asr/*`）托管开源增强包（`sherpa-onnx` + `SenseVoice-Small int8` + `Silero-VAD`），支持断点续传与 SHA-256 校验；构建脚本见 `tools/asr/build-bundle.mjs`。
+2. **触发范围**：开启总开关后，自动为所有无 CC 字幕的 B 站前台正在播放视频进行转写；检测到 CC 字幕自动跳过。
+3. **倍速与核验策略**：倍速 `> 1.5x` 或多个标签页发声时自动暂停并轻提示；ASR 来源结论与 CC 字幕沿用相同弹窗策略，并在「核验范围」中如实披露包含本地语音转写内容。
+4. **双端原生采集与调度**：
+   - macOS（14.2+ Core Audio Process Tap）：`desktop/native/macos/audio-tap.swift`
+   - Windows（10 20348+ / 11 WASAPI Process Loopback）：`desktop/native/windows/audio-tap.cpp`
+   - 编译与打包：`desktop/scripts/build-native-audio.mjs`、`desktop/scripts/prepare-build.mjs`、`desktop/electron-builder.yml`、`.github/workflows/desktop-release.yml`
+   - 桌面端门控、下载器、推理进程与界面：`desktop/src/asr/{gate,bundle-manager,worker,controller}.mjs`、`desktop/src/renderer/app.js`
+   - 本地服务与扩展联动：`src/server/{store,app,main,verifier}.js`、`extension/{background.js,content/capture.js,content/verify-panel.js}`
 
 ---
 

@@ -216,6 +216,16 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       search: describeCredentialState({ configured: configured("search"), live: search?.mode === "live", enabled: search !== null }),
     };
   };
+  let asrStatusState = {
+    installed: false,
+    enabled: false,
+    running: false,
+    state: "not_installed",
+    reason: null,
+    bvid: null,
+    segments_count: 0,
+    updated_at: null,
+  };
   const app = createApp({
     store,
     credentialStatus,
@@ -223,6 +233,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       managed_by_app: managedByApp,
       runtime_mode: managedByApp ? runtimeOverride.mode : "local_credentials",
     }),
+    asrStatus: () => (managedByApp ? { ...asrStatusState } : null),
     labeler,
     verifier,
     perspectives,
@@ -409,6 +420,40 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     ]);
     sendInternalJson(res, 200, { ok: true, model: modelRes, search: searchRes });
   };
+  const handleInternalAsrSync = async (req, res) => {
+    if (!isInternalAuthorized(req, res)) return;
+    let body;
+    try {
+      body = await readInternalJson(req);
+    } catch {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_request", message: "请求体格式无效" } });
+      return;
+    }
+    const ALLOWED_ASR_STATES = new Set([
+      "not_installed", "disabled", "idle", "running", "skipped_has_cc",
+      "paused_global", "paused_multi_audible", "paused_high_speed",
+      "permission_needed", "unsupported", "error",
+    ]);
+    const nextState = typeof body.state === "string" && ALLOWED_ASR_STATES.has(body.state)
+      ? body.state
+      : asrStatusState.state;
+    asrStatusState = {
+      installed: body.installed === true,
+      enabled: body.enabled === true,
+      running: body.running === true,
+      state: nextState,
+      reason: typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 200) : null,
+      bvid: typeof body.bvid === "string" && /^BV[0-9A-Za-z]{10}$/i.test(body.bvid.trim()) ? "BV" + body.bvid.trim().slice(2) : null,
+      segments_count: Number.isInteger(body.segments_count) && body.segments_count >= 0 ? body.segments_count : asrStatusState.segments_count,
+      updated_at: clock.now(),
+    };
+    sendInternalJson(res, 200, {
+      ok: true,
+      paused: app.isPaused?.() === true,
+      playback_state: app.getPlaybackState?.() ?? null,
+      asr: { ...asrStatusState },
+    });
+  };
 
   const handler = (req, res) => {
     const cleanPath = String(req.url || "").split("?")[0].replace(/\/+$/, "");
@@ -418,6 +463,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     }
     if (managedByApp && cleanPath === "/api/internal/test-connection") {
       void handleInternalTestConnection(req, res);
+      return;
+    }
+    if (managedByApp && cleanPath === "/api/internal/asr-sync") {
+      void handleInternalAsrSync(req, res);
       return;
     }
     if (req.headers?.["x-ai-watcher-client"] === "extension"

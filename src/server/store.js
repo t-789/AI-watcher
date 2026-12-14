@@ -42,7 +42,7 @@ const SCHEMA = [
   // 契约 §11：屏幕上显示过的字幕句 + 用户真的播放过的区间。不计曝光、不计行为。
   "CREATE TABLE IF NOT EXISTS transcript_segments (",
   "  content_id TEXT NOT NULL, t_ms INTEGER NOT NULL, t_end_ms INTEGER, text TEXT,",
-  "  observed_at INTEGER, origin TEXT, PRIMARY KEY (content_id, t_ms)",
+  "  observed_at INTEGER, origin TEXT, source TEXT DEFAULT 'cc', PRIMARY KEY (content_id, t_ms)",
   ");",
   "CREATE TABLE IF NOT EXISTS watch_coverage (",
   "  content_id TEXT PRIMARY KEY, intervals TEXT, duration_s REAL, subtitle_seen INTEGER, updated_at INTEGER",
@@ -82,6 +82,10 @@ export function createStore(options = {}) {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA busy_timeout = 2000");
   db.exec(SCHEMA);
+  const segCols = db.prepare("PRAGMA table_info(transcript_segments)").all();
+  if (!segCols.some((c) => c?.name === "source")) {
+    db.exec("ALTER TABLE transcript_segments ADD COLUMN source TEXT DEFAULT 'cc'");
+  }
   const perspectives = createPerspectiveStorage(db);
 
   const stmts = {
@@ -147,8 +151,12 @@ export function createStore(options = {}) {
     ),
     allVisits: db.prepare("SELECT * FROM watch_visits ORDER BY first_at ASC, session_id ASC, content_id ASC"),
     upsertSegment: db.prepare(
-      "INSERT INTO transcript_segments (content_id,t_ms,t_end_ms,text,observed_at,origin) VALUES (?,?,?,?,?,?)" +
-      " ON CONFLICT(content_id,t_ms) DO UPDATE SET t_end_ms=MAX(COALESCE(transcript_segments.t_end_ms,0), excluded.t_end_ms), text=excluded.text, observed_at=excluded.observed_at",
+      "INSERT INTO transcript_segments (content_id,t_ms,t_end_ms,text,observed_at,origin,source) VALUES (?,?,?,?,?,?,?)" +
+      " ON CONFLICT(content_id,t_ms) DO UPDATE SET" +
+      " t_end_ms=CASE WHEN transcript_segments.source = 'cc' AND excluded.source = 'asr' THEN transcript_segments.t_end_ms ELSE MAX(COALESCE(transcript_segments.t_end_ms,0), excluded.t_end_ms) END," +
+      " text=CASE WHEN transcript_segments.source = 'cc' AND excluded.source = 'asr' THEN transcript_segments.text ELSE excluded.text END," +
+      " observed_at=CASE WHEN transcript_segments.source = 'cc' AND excluded.source = 'asr' THEN transcript_segments.observed_at ELSE excluded.observed_at END," +
+      " source=CASE WHEN transcript_segments.source = 'cc' AND excluded.source = 'asr' THEN 'cc' ELSE excluded.source END",
     ),
     segmentExists: db.prepare("SELECT 1 AS x FROM transcript_segments WHERE content_id = ? AND t_ms = ?"),
     countSegments: db.prepare("SELECT COUNT(*) AS n FROM transcript_segments WHERE content_id = ?"),
@@ -302,7 +310,8 @@ export function createStore(options = {}) {
         const tMs = Math.round(t * 1000);
         const exists = stmts.segmentExists.get(contentId, tMs);
         if (!exists && have >= cap) continue;
-        stmts.upsertSegment.run(contentId, tMs, Math.round(tEnd * 1000), text, numOrNull(meta.observed_at), textOrNull(meta.origin));
+        const segSource = (seg?.source ?? meta.source) === "asr" ? "asr" : "cc";
+        stmts.upsertSegment.run(contentId, tMs, Math.round(tEnd * 1000), text, numOrNull(meta.observed_at), textOrNull(meta.origin), segSource);
         if (!exists) have += 1;
         stored += 1;
       }
@@ -592,6 +601,7 @@ function rowToSegment(row) {
     text: row.text ?? "",
     observed_at: row.observed_at,
     origin: row.origin ?? "real",
+    source: row.source === "asr" ? "asr" : "cc",
   };
 }
 
