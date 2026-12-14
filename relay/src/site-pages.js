@@ -1,6 +1,8 @@
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2550AA"/><circle cx="32" cy="32" r="18" fill="none" stroke="#E9F1FF" stroke-width="5.5"/><circle cx="32" cy="32" r="7.5" fill="#FFFFFF"/></svg>`;
 const FAVICON_DATA_URI = `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}`;
 
+const PHOTO_CREDIT_HTML = `<a class="credit-link" href="https://www.rawpixel.com/image/3305635/free-photo-image-ocean-water-sea" target="_blank" rel="noopener noreferrer">背景摄影：“Calm, blue sea covered soft” · Rawpixel / Wikimedia Commons (CC0)</a>`;
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -19,16 +21,7 @@ function safeJsonForScript(obj) {
     .replace(/\u2029/g, "\\u2029");
 }
 
-function formatBytes(bytes) {
-  const n = Number(bytes);
-  if (!Number.isFinite(n) || n <= 0) return "";
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
-
-function brandLogoSvg(size = 28) {
+function brandLogoSvg(size = 26) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
     <rect width="64" height="64" rx="16" fill="#2550AA"/>
     <circle cx="32" cy="32" r="18" stroke="#E9F1FF" stroke-width="5.5"/>
@@ -36,103 +29,157 @@ function brandLogoSvg(size = 28) {
   </svg>`;
 }
 
-function platformIconSvg(os) {
+function platformIconSvg(os, size = 36) {
   if (os === "macos") {
-    return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 12.46c-.022-2.18 1.78-3.23 1.86-3.28-1.015-1.485-2.593-1.682-3.153-1.706-1.337-.136-2.615.79-3.293.79-.68 0-1.725-.77-2.838-.75-1.458.022-2.805.85-3.556 2.157-1.52 2.637-.388 6.54 1.09 8.678.723 1.046 1.584 2.222 2.715 2.18 1.09-.044 1.503-.705 2.82-.705 1.318 0 1.69.705 2.84.682 1.174-.02 1.916-1.066 2.633-2.115.833-1.217 1.176-2.397 1.196-2.458-.026-.012-2.292-.88-2.314-3.483zM14.2 6.02c.6-.728 1.006-1.74.895-2.75-.865.035-1.912.576-2.532 1.304-.556.642-1.043 1.672-.912 2.66.966.075 1.95-.49 2.55-1.214z"/></svg>`;
   }
   if (os === "windows") {
-    return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.95 4.4v7.05H3V5.55zm8.95-1.3L21 3v8.45h-9.05V4.25zM3 12.55h7.95v7.05L3 18.45v-5.9zm8.95 0H21V21l-9.05-1.25v-7.2z"/></svg>`;
   }
-  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 9.5 10.5 12l-3 2.5"/><path d="M12.5 14.5h4"/></svg>`;
+}
+
+function featureIconSvg(kind) {
+  const attrs = `width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+  if (kind === "recommend") {
+    return `<svg ${attrs}><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+  }
+  if (kind === "observe") {
+    return `<svg ${attrs}><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+  }
+  if (kind === "verify") {
+    return `<svg ${attrs}><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.7 7.5 9.5 4.3-.8 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>`;
+  }
+  return `<svg ${attrs}><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>`;
 }
 
 const SHARED_STYLES = `
+@font-face {
+  font-family: "AIWatcherDisplay";
+  src: url("/assets/display-serif.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  --bg: #F8FBFF;
-  --bg-subtle: #F2F6FC;
-  --surface: #FFFFFF;
-  --tint: #EEF5FF;
-  --tint-strong: #E2EEFF;
-  --ink: #0F1A2E;
-  --ink-body: #1E2C43;
-  --ink-muted: #52647C;
+  --ink: #0B1220;
+  --ink-body: #1E2E46;
+  --ink-muted: #455975;
   --blue: #2550AA;
-  --blue-hover: #1B3E88;
-  --blue-soft: rgba(37, 80, 170, 0.10);
-  --line: rgba(23, 33, 54, 0.10);
-  --line-strong: rgba(37, 80, 170, 0.22);
-  --ok: #1F7A4D;
-  --ok-bg: #E7F6EE;
+  --blue-hover: #1C408B;
   --warn: #8A5300;
-  --warn-bg: #FEF4E4;
-  --warn-line: rgba(138, 83, 0, 0.22);
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 2px 10px rgba(15, 26, 46, 0.04);
-  --shadow-md: 0 12px 32px rgba(37, 80, 170, 0.08);
-  --shadow-btn: 0 8px 22px rgba(37, 80, 170, 0.24);
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-hover: rgba(255, 255, 255, 0.74);
+  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.74);
+  --glass-line: rgba(15, 28, 54, 0.10);
+  --glass-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(15, 28, 54, 0.05);
+  --float-shadow: 0 24px 48px -14px rgba(10, 24, 52, 0.28), 0 8px 18px -6px rgba(10, 24, 52, 0.14), 0 0 0 1px rgba(15, 28, 54, 0.06);
+  --float-shadow-hover: 0 32px 60px -14px rgba(10, 24, 52, 0.34), 0 12px 24px -6px rgba(10, 24, 52, 0.18), 0 0 0 1px rgba(37, 80, 170, 0.14);
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --font-display: "AIWatcherDisplay", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "STSong", Georgia, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
-
 [hidden] { display: none !important; }
 
-html, body {
+::selection {
+  background: rgba(37, 80, 170, 0.20);
+  color: var(--ink);
+}
+
+html {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--bg);
+  background: #B9CBE0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100svh;
+  background: transparent;
   color: var(--ink-body);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
   color: var(--blue);
   text-decoration: none;
+  text-underline-offset: 3px;
 }
 
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
-  outline: 2.5px solid var(--blue);
+  outline: 2px solid var(--blue);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 全屏极简雾海背景 */
 .site-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(62% 48% at 50% -6%, rgba(37, 80, 170, 0.11) 0%, rgba(228, 239, 255, 0.42) 45%, rgba(248, 251, 255, 0) 100%),
-    linear-gradient(180deg, #F4F8FF 0%, #FAFCFF 42%, #F8FBFF 100%);
+  background-color: #B9CBE0;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(244, 248, 254, 0.34) 0%,
+      rgba(236, 243, 252, 0.10) 34%,
+      rgba(18, 38, 72, 0.04) 68%,
+      rgba(10, 22, 46, 0.28) 100%
+    ),
+    url("/assets/calm-sea.webp");
+  background-size: cover;
+  background-position: center 62%;
+  background-repeat: no-repeat;
 }
 
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* 融入画布的无边框悬浮顶栏 */
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
-  height: 64px;
-  background: rgba(248, 251, 255, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  z-index: 30;
+  padding: 16px 24px 0;
+  pointer-events: none;
 }
 
 .topbar-inner {
   max-width: 1080px;
-  height: 100%;
   margin: 0 auto;
-  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -140,461 +187,539 @@ summary:focus-visible {
 }
 
 .brand {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 12px;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 650;
   font-size: 16px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .brand:hover {
+  background: rgba(255, 255, 255, 0.42);
   color: var(--blue);
 }
 
 .nav-links {
-  display: flex;
+  pointer-events: auto;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  box-shadow: var(--glass-bevel), 0 8px 20px -6px rgba(10, 24, 52, 0.14);
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 7px 14px;
-  border-radius: 999px;
+  padding: 6px 16px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--ink-muted);
-  transition: color 0.16s ease, background-color 0.16s ease;
+  color: var(--ink-body);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .nav-link:hover {
   color: var(--ink);
-  background: rgba(37, 80, 170, 0.06);
+  background: rgba(255, 255, 255, 0.46);
 }
 
 .nav-link[aria-current="page"] {
   color: var(--blue);
-  background: var(--tint);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 2px 8px rgba(10, 24, 52, 0.10);
   font-weight: 600;
 }
 
-.container {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.container-narrow {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* 按钮 */
+/* 按钮体系 */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 13px 28px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: linear-gradient(180deg, #2D5EC0 0%, #2550AA 100%);
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--blue);
   color: #FFFFFF;
-  font-size: 15px;
+  font-family: inherit;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow: var(--shadow-btn);
+  letter-spacing: 0.005em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 32px -8px rgba(20, 48, 110, 0.42), 0 4px 10px rgba(20, 48, 110, 0.20);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  transition: background-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #2653AF 0%, #1B3E88 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(37, 80, 170, 0.30);
+  background: var(--blue-hover);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 22px 38px -8px rgba(20, 48, 110, 0.48), 0 6px 14px rgba(20, 48, 110, 0.24);
 }
 
 .btn-primary:active {
   transform: translateY(0);
 }
 
-.btn-secondary {
+.btn-glass {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--blue);
-  font-size: 14px;
-  font-weight: 500;
+  padding: 13px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--glass-bevel), 0 14px 28px -8px rgba(10, 24, 52, 0.20);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 550;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease;
 }
 
-.btn-secondary:hover {
-  background: var(--tint);
-  border-color: var(--blue);
+.btn-glass:hover {
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.94);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-bevel), 0 20px 36px -8px rgba(10, 24, 52, 0.26);
 }
 
 .btn-disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 11px 22px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--bg-subtle);
+  padding: 13px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   cursor: not-allowed;
 }
 
-/* 首页 Hero */
-.hero-page {
-  min-height: calc(100svh - 64px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-rings {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  width: min(760px, 128vw);
-  height: min(760px, 128vw);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.65;
-}
-
-.hero-center {
-  position: relative;
-  z-index: 1;
+/* 首页：舒展比例 */
+.stage-main {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 48px 24px 36px;
+}
+
+.hero-stack {
+  width: 100%;
+  max-width: 820px;
   text-align: center;
-  padding: 56px 24px 36px;
-}
-
-.hero-badge {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(37, 80, 170, 0.16);
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 28px;
-}
-
-.hero-badge-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--blue);
-  box-shadow: 0 0 0 3px rgba(37, 80, 170, 0.18);
 }
 
 .hero-title {
   margin: 0;
-  max-width: 780px;
   color: var(--ink);
-  font-size: clamp(32px, 5.2vw, 54px);
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.4vw, 60px);
+  font-weight: 600;
   line-height: 1.24;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.015em;
   text-wrap: balance;
 }
 
-.hero-title-accent {
-  color: var(--blue);
-}
-
 .hero-sub {
-  margin: 20px 0 0;
-  max-width: 640px;
-  font-size: clamp(15px, 1.8vw, 17px);
-  color: var(--ink-muted);
+  margin: 22px 0 0;
+  max-width: 580px;
+  font-size: clamp(16px, 1.9vw, 18.5px);
+  color: var(--ink-body);
   font-weight: 400;
   text-wrap: balance;
 }
 
-.hero-action {
-  margin-top: 52px;
+.hero-actions {
+  margin-top: 40px;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 14px;
 }
 
-.hero-cta {
-  padding: 15px 36px;
-  font-size: 16px;
-}
-
-.hero-cta-arrow {
-  display: inline-block;
-  transition: transform 0.18s ease;
-}
-
-.hero-cta:hover .hero-cta-arrow {
-  transform: translateX(3px);
-}
-
-.hero-platforms-hint {
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-/* 通用页面标题与卡片 */
-.page-main {
-  padding: 44px 0 72px;
-}
-
-.page-header {
-  margin-bottom: 28px;
-}
-
-.page-kicker {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--blue);
+.hero-hint {
+  margin-top: 22px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 1px 4px rgba(10, 22, 46, 0.35);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
 }
 
-.page-title-row {
+/* 下载页：一屏呈现 + 强悬浮感三平台卡片 + 严格单行指引 */
+.download-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 20px 24px 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 12px;
+  justify-content: center;
+  gap: 32px;
 }
 
-.page-title {
-  margin: 0;
-  font-size: clamp(26px, 3.4vw, 34px);
-  font-weight: 750;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.page-desc {
-  margin: 10px 0 0;
-  color: var(--ink-muted);
-  font-size: 15.5px;
+.detect-hero {
+  width: 100%;
   max-width: 720px;
-  text-wrap: pretty;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.version-pill {
+.status-line {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
+  gap: 8px;
+  padding: 6px 15px;
   border-radius: 999px;
-  background: var(--tint);
-  border: 1px solid var(--line-strong);
-  color: var(--blue);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow: var(--glass-bevel), 0 8px 20px -6px rgba(10, 24, 52, 0.14);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 550;
+  color: var(--ink-body);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 18px;
 }
 
-/* 下载页：自动识别推荐区 */
-.detect-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  padding: 28px 30px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 36px;
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--blue);
+  flex-shrink: 0;
 }
 
-.detect-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #2550AA 0%, #4A7CE0 100%);
-}
-
-.detect-card[data-state="unsupported"] {
-  border-color: var(--warn-line);
-  box-shadow: var(--shadow-sm);
-}
-
-.detect-card[data-state="unsupported"]::before {
+.detect-hero[data-state="unsupported"] .status-dot {
   background: var(--warn);
 }
 
-.detect-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--tint);
-  color: var(--blue);
-}
-
-.status-badge[data-tone="ok"] {
-  background: var(--ok-bg);
-  color: var(--ok);
-}
-
-.status-badge[data-tone="warn"] {
-  background: var(--warn-bg);
+.detect-hero[data-state="unsupported"] .status-line {
   color: var(--warn);
 }
 
-.detect-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.detect-info h2 {
-  margin: 0 0 6px;
-  font-size: 22px;
+.detect-title {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 54px);
   font-weight: 700;
   color: var(--ink);
+  letter-spacing: -0.028em;
+  line-height: 1.15;
 }
 
-.detect-info p {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 14.5px;
-  max-width: 560px;
+.detect-desc {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--ink-body);
+  max-width: 520px;
+  text-wrap: pretty;
 }
 
 .detect-actions {
+  margin-top: 28px;
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
 }
 
 .detect-meta {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 16px;
   font-size: 13px;
-  color: var(--ink-muted);
+  color: rgba(11, 18, 32, 0.80);
+  font-variant-numeric: tabular-nums;
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 6px 14px;
 }
 
-.detect-meta code {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--ink-body);
+.inline-copy {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--blue);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(37, 80, 170, 0.36);
+  text-underline-offset: 3px;
 }
 
-/* 下载页：全部系统列表 */
-.section-head {
+.inline-copy:hover {
+  color: var(--blue-hover);
+  text-decoration-color: currentColor;
+}
+
+/* 三枚大比例悬浮磨砂玻璃平台卡片 */
+.platforms-section {
+  width: 100%;
+  max-width: 820px;
+  scroll-margin-top: 84px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 18px;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 
-.section-title {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.section-note {
-  font-size: 13.5px;
-  color: var(--ink-muted);
-}
-
-.platform-grid {
+.platform-dock {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 36px;
+  gap: 22px;
 }
 
 .platform-card {
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 22px;
+  position: relative;
+  appearance: none;
+  padding: 32px 22px 26px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  box-shadow: var(--glass-bevel), var(--float-shadow);
+  color: var(--ink);
+  font-family: inherit;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.platform-card:hover {
+  transform: translateY(-6px);
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--glass-bevel), var(--float-shadow-hover);
+}
+
+.platform-card:active {
+  transform: translateY(-2px);
 }
 
 .platform-card[data-current="true"] {
-  border-color: var(--blue);
-  box-shadow: 0 8px 24px rgba(37, 80, 170, 0.10);
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--glass-bevel), 0 26px 52px -12px rgba(18, 44, 98, 0.34), 0 0 0 1.5px rgba(37, 80, 170, 0.32);
 }
 
-.platform-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+.platform-card-icon {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  transition: color 0.18s ease, transform 0.2s ease;
 }
 
-.platform-id {
+.platform-card:hover .platform-card-icon,
+.platform-card[data-current="true"] .platform-card-icon {
+  color: var(--blue);
+}
+
+.platform-card:hover .platform-card-icon {
+  transform: scale(1.06);
+}
+
+.platform-card-name {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.platform-card-arch {
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+.current-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(37, 80, 170, 0.10);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.current-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--blue);
+}
+
+.dock-hint {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(10, 22, 46, 0.42);
+}
+
+/* 单行悬浮磨砂安装指引条（桌面端不折行） */
+.guide-strip {
+  width: 100%;
+  max-width: 860px;
+  padding: 13px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  box-shadow: var(--glass-bevel), 0 20px 42px -12px rgba(10, 24, 52, 0.24), 0 0 0 1px rgba(15, 28, 54, 0.05);
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  font-size: 13.5px;
+  color: var(--ink-body);
 }
 
-.platform-icon {
+.guide-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.guide-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.guide-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(37, 80, 170, 0.13);
+  color: var(--blue);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.guide-sep {
+  color: rgba(15, 28, 54, 0.28);
+  user-select: none;
+}
+
+.guide-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.guide-utils {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* 面向用户的极简磨砂玻璃弹窗 */
+dialog.glass-modal {
+  margin: auto;
+  padding: 0;
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 22px;
+  background: rgba(248, 251, 255, 0.88);
+  backdrop-filter: blur(34px) saturate(185%);
+  -webkit-backdrop-filter: blur(34px) saturate(185%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.96), 0 32px 72px -12px rgba(8, 18, 38, 0.38), 0 0 0 1px rgba(15, 28, 54, 0.08);
+  color: var(--ink-body);
+}
+
+dialog.glass-modal::backdrop {
+  background: rgba(10, 22, 46, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-inner {
+  padding: 24px 26px 22px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-icon {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--tint);
+  border-radius: 12px;
+  background: rgba(37, 80, 170, 0.10);
   color: var(--blue);
   display: inline-flex;
   align-items: center;
@@ -602,339 +727,403 @@ summary:focus-visible {
   flex-shrink: 0;
 }
 
-.platform-name {
+.modal-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.modal-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
-.platform-arch {
+.modal-sub {
+  margin: 3px 0 0;
   font-size: 13px;
   color: var(--ink-muted);
 }
 
-.current-chip {
+.modal-close {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 0;
+  background: rgba(15, 28, 54, 0.05);
+  color: var(--ink-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--tint-strong);
-  color: var(--blue);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.platform-req {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-muted);
+.modal-close:hover {
+  background: rgba(15, 28, 54, 0.11);
+  color: var(--ink);
 }
 
-.file-list {
+.modal-files {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex: 1;
 }
 
-.file-item {
+.modal-file-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  border: 1px solid rgba(23, 33, 54, 0.06);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 28, 54, 0.07);
+  box-shadow: 0 2px 6px rgba(10, 24, 52, 0.04);
 }
 
-.file-meta {
+.modal-file-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.file-label {
-  font-size: 13.5px;
+.modal-file-name {
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.file-sub {
-  font-size: 12px;
+.modal-file-meta {
+  font-size: 12.5px;
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
-.file-dl {
+.modal-dl-btn {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
   font-weight: 600;
   background: var(--blue);
   color: #FFFFFF;
-  transition: background-color 0.15s ease;
+  box-shadow: 0 4px 12px rgba(37, 80, 170, 0.24);
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.file-dl:hover {
+.modal-dl-btn:hover {
   background: var(--blue-hover);
+  transform: translateY(-1px);
 }
 
-.file-dl.secondary {
-  background: var(--surface);
+.modal-dl-btn.secondary {
+  background: #FFFFFF;
   color: var(--blue);
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(37, 80, 170, 0.24);
+  box-shadow: none;
 }
 
-.file-dl.secondary:hover {
-  background: var(--tint);
+.modal-dl-btn.secondary:hover {
+  background: rgba(37, 80, 170, 0.06);
 }
 
-.empty-platform {
-  padding: 16px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  color: var(--ink-muted);
-  font-size: 13.5px;
+.modal-empty {
+  padding: 22px 12px;
   text-align: center;
-}
-
-/* 指引区 */
-.guide-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.guide-step {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-}
-
-.step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
-.guide-step h3 {
-  margin: 0 0 6px;
-  font-size: 15.5px;
-  color: var(--ink);
-}
-
-.guide-step p {
-  margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--ink-muted);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
 }
 
-.tips-details {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 20px;
+.modal-details {
+  margin-top: 16px;
+  border-top: 1px solid var(--glass-line);
+  padding-top: 12px;
 }
 
-.tips-details summary {
+.modal-details summary {
   cursor: pointer;
-  font-weight: 600;
-  font-size: 14.5px;
-  color: var(--ink);
   list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.tips-details summary::-webkit-details-marker { display: none; }
-
-.tips-details summary::after {
-  content: "展开";
   font-size: 13px;
   font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.modal-details summary::-webkit-details-marker { display: none; }
+
+.modal-details summary::after {
+  content: "展开";
+  font-size: 12.5px;
   color: var(--blue);
 }
 
-.tips-details[open] summary::after {
+.modal-details[open] summary::after {
   content: "收起";
 }
 
-.tips-body {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
+.modal-details-body {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
   color: var(--ink-muted);
-  display: grid;
+}
+
+.modal-hash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.tips-body code {
+.modal-hash-row code {
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  background: var(--bg-subtle);
-  color: var(--ink);
-  padding: 2px 6px;
-  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink-body);
 }
 
-/* About 页 */
-.feature-grid {
+.modal-tip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 28, 54, 0.045);
+  color: var(--ink-body);
+  line-height: 1.55;
+}
+
+.modal-cmd-row {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid var(--glass-line);
+}
+
+.modal-cmd-row code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* 关于页：一屏布局，开放式大标题 + 4 枚悬浮浅色磨砂卡 + 底部深海烟熏玻璃边界卡 */
+.about-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 18px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.about-hero {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.about-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.4vw, 46px);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.015em;
+  line-height: 1.24;
+}
+
+.about-lead {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--ink-body);
+  text-wrap: balance;
+}
+
+.about-bento {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin: 28px 0 36px;
+  gap: 16px;
 }
 
-.feature-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+.about-card {
+  padding: 20px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  box-shadow: var(--glass-bevel), var(--float-shadow);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.22s ease;
 }
 
-.feature-tag {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--tint);
+.about-card:hover {
+  transform: translateY(-4px);
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-bevel), var(--float-shadow-hover);
+}
+
+.about-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.about-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(37, 80, 170, 0.11);
   color: var(--blue);
-  font-size: 12.5px;
-  font-weight: 600;
-  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.feature-card h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
+.about-card h2 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 650;
   color: var(--ink);
 }
 
-.feature-card p {
+.about-card p {
   margin: 0;
   font-size: 14.5px;
-  color: var(--ink-muted);
+  color: var(--ink-body);
+  line-height: 1.65;
 }
 
-.principle-box {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 24px 26px 24px 32px;
-  margin-bottom: 32px;
+/* 底部深海烟熏玻璃：明暗材质对撞 */
+.about-dark-glass {
+  padding: 22px 28px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(11, 24, 48, 0.56);
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 26px 52px -14px rgba(6, 14, 32, 0.44);
+  color: rgba(240, 246, 255, 0.90);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 32px;
 }
 
-.principle-box::before {
-  content: "";
-  position: absolute;
-  left: 12px;
-  top: 20px;
-  bottom: 20px;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--blue);
-}
-
-.principle-box h2 {
+.about-dark-glass h2 {
   margin: 0 0 14px;
-  font-size: 18px;
-  color: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+  color: #FFFFFF;
 }
 
 .principle-list {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 10px;
-  color: var(--ink-body);
-  font-size: 14.5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  font-size: 13.5px;
+  color: rgba(226, 236, 252, 0.86);
 }
 
 .principle-list strong {
-  color: var(--ink);
+  color: #FFFFFF;
+  font-weight: 600;
 }
 
-.about-cta {
+.about-dark-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.about-dark-cta .btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 26px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgba(6, 14, 32, 0.28);
+  white-space: nowrap;
+  transition: transform 0.18s ease, background-color 0.16s ease;
+}
+
+.about-dark-cta .btn-light:hover {
+  transform: translateY(-2px);
+  background: #F1F6FF;
+}
+
+/* 极简页脚与摄影引用小字 */
+.site-footer {
+  margin-top: auto;
+  padding: 16px 24px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 22px 26px;
-  border-radius: var(--radius);
-  background: var(--tint);
-  border: 1px solid var(--line-strong);
+  gap: 8px 16px;
+  max-width: 1080px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 1px 3px rgba(10, 20, 42, 0.48);
 }
 
-.about-cta h3 {
-  margin: 0 0 4px;
-  font-size: 17px;
-  color: var(--ink);
+.credit-link {
+  color: rgba(255, 255, 255, 0.88);
+  transition: color 0.15s ease;
 }
 
-.about-cta p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-muted);
+.credit-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
 }
 
-/* 页脚 */
-.site-footer {
-  position: relative;
-  z-index: 1;
-  border-top: 1px solid var(--line);
-  padding: 20px 24px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-@media (max-width: 900px) {
-  .platform-grid,
-  .guide-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 680px) {
-  .topbar-inner { padding: 0 16px; }
-  .container, .container-narrow { padding: 0 16px; }
-  .feature-grid { grid-template-columns: minmax(0, 1fr); }
-  .detect-card { padding: 22px 18px; }
-  .hero-center { padding: 40px 18px 28px; }
-  .hero-action { margin-top: 40px; }
+@media (max-width: 780px) {
+  .topbar { padding: 12px 16px 0; }
+  .download-stage { padding: 20px 16px 20px; gap: 26px; }
+  .platform-dock { gap: 12px; }
+  .platform-card { padding: 22px 12px 18px; }
+  .guide-strip { padding: 14px 16px; flex-wrap: wrap; }
+  .guide-steps { flex-wrap: wrap; white-space: normal; }
+  .about-stage { padding: 20px 16px 28px; gap: 18px; }
+  .about-bento { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .about-card { padding: 22px 20px; }
+  .about-dark-glass { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
+  .principle-list { grid-template-columns: minmax(0, 1fr); }
+  .about-dark-cta { align-items: stretch; }
+  .site-footer { padding: 14px 16px 18px; justify-content: center; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -945,7 +1134,7 @@ summary:focus-visible {
 }
 `;
 
-function renderLayout({ title, description, activePath, bodyHtml, extraScript = "", fullHero = false }) {
+function renderLayout({ title, description, activePath, bodyHtml, extraScript = "" }) {
   const isDownload = activePath === "/download";
   const isAbout = activePath === "/about";
   return `<!doctype html>
@@ -963,17 +1152,20 @@ function renderLayout({ title, description, activePath, bodyHtml, extraScript = 
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/"${activePath === "/" ? ' aria-current="page"' : ""}>
-        ${brandLogoSvg(28)}
+        ${brandLogoSvg(26)}
         <span>AI Watcher</span>
       </a>
       <nav class="nav-links" aria-label="主导航">
-        <a class="nav-link" href="/download"${isDownload ? ' aria-current="page"' : ""}>Download</a>
-        <a class="nav-link" href="/about"${isAbout ? ' aria-current="page"' : ""}>About Us</a>
+        <a class="nav-link" href="/download"${isDownload ? ' aria-current="page"' : ""}>下载</a>
+        <a class="nav-link" href="/about"${isAbout ? ' aria-current="page"' : ""}>关于</a>
       </nav>
     </div>
   </header>
   ${bodyHtml}
-  ${fullHero ? "" : `<footer class="site-footer">AI Watcher · 面向 B 站网页版的桌面端与 Chrome 扩展</footer>`}
+  <footer class="site-footer">
+    <span>AI Watcher · 本地服务与 Chrome 扩展</span>
+    ${PHOTO_CREDIT_HTML}
+  </footer>
   ${extraScript}
 </body>
 </html>`;
@@ -981,28 +1173,16 @@ function renderLayout({ title, description, activePath, bodyHtml, extraScript = 
 
 export function renderHomeHtml() {
   const bodyHtml = `
-  <main class="hero-page">
-    <svg class="hero-rings" viewBox="0 0 800 800" fill="none" aria-hidden="true">
-      <circle cx="400" cy="400" r="145" stroke="rgba(37,80,170,0.09)" stroke-width="1.2"/>
-      <circle cx="400" cy="400" r="245" stroke="rgba(37,80,170,0.065)" stroke-width="1.2"/>
-      <circle cx="400" cy="400" r="355" stroke="rgba(37,80,170,0.045)" stroke-width="1.2"/>
-    </svg>
-    <section class="hero-center">
-      <div class="hero-badge">
-        <span class="hero-badge-dot" aria-hidden="true"></span>
-        <span>B 站网页版桌面端与扩展</span>
-      </div>
-      <h1 class="hero-title">按你的想法刷 B 站，<br><span class="hero-title-accent">看得明白、选得清醒</span></h1>
+  <main class="stage-main">
+    <section class="hero-stack">
+      <h1 class="hero-title">按你的想法刷 B 站，<br>看得明白、选得清醒</h1>
       <p class="hero-sub">写下想看的内容，按需推荐未看视频，并在视频页核对具体事实说法。</p>
-      <div class="hero-action">
-        <a class="btn-primary hero-cta" href="/download">
-          <span>下载 AI Watcher</span>
-          <span class="hero-cta-arrow" aria-hidden="true">→</span>
-        </a>
-        <span class="hero-platforms-hint">支持 macOS (Apple Silicon) · Windows (64-bit) · Linux (x64)</span>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/download">下载 AI Watcher</a>
+        <a class="btn-glass" href="/about">了解设计理念</a>
       </div>
+      <div class="hero-hint">支持 macOS · Windows · Linux</div>
     </section>
-    <footer class="site-footer">AI Watcher · 本地托管服务 + Chrome 扩展，记录存于本机</footer>
   </main>`;
 
   return renderLayout({
@@ -1010,46 +1190,46 @@ export function renderHomeHtml() {
     description: "AI Watcher 是面向 B 站网页版的桌面端与 Chrome 扩展，根据你的需求推荐未看视频、观察浏览记录并核对视频中的具体事实说法。",
     activePath: "/",
     bodyHtml,
-    fullHero: true,
   });
 }
 
-function renderPlatformCardHtml(platform) {
-  const fileItems = platform.files.length > 0
-    ? `<ul class="file-list">
-        ${platform.files.map((file) => {
-          const sizeText = formatBytes(file.size_bytes);
-          const subText = [file.filename, sizeText].filter(Boolean).join(" · ");
-          const cls = file.primary ? "file-dl" : "file-dl secondary";
-          return `<li class="file-item">
-            <div class="file-meta">
-              <span class="file-label" title="${escapeHtml(file.label)}">${escapeHtml(file.label)}</span>
-              <span class="file-sub" title="${escapeHtml(subText)}">${escapeHtml(subText)}</span>
-            </div>
-            <a class="${cls}" href="${escapeHtml(file.url)}" download="${escapeHtml(file.filename)}">下载</a>
-          </li>`;
-        }).join("")}
-      </ul>`
-    : `<div class="empty-platform">该平台安装包暂未上传</div>`;
+function shortArchLabel(platform) {
+  if (platform.id === "darwin-arm64") return "Apple Silicon";
+  return "64 位 x64";
+}
 
-  return `<article class="platform-card" data-platform-id="${escapeHtml(platform.id)}" data-current="false">
-    <div class="platform-head">
-      <div class="platform-id">
-        <span class="platform-icon">${platformIconSvg(platform.os)}</span>
-        <div>
-          <h3 class="platform-name">${escapeHtml(platform.name)}</h3>
-          <div class="platform-arch">${escapeHtml(platform.archLabel)}</div>
-        </div>
-      </div>
-      <span class="current-chip" hidden>当前系统</span>
-    </div>
-    <p class="platform-req">${escapeHtml(platform.requirement)}</p>
-    ${fileItems}
-  </article>`;
+function renderPlatformTileHtml(platform) {
+  return `<button type="button" class="platform-card" data-platform-id="${escapeHtml(platform.id)}" data-current="false" aria-haspopup="dialog" aria-label="选择 ${escapeHtml(platform.name)} 安装包">
+    <span class="current-chip" hidden>当前</span>
+    <span class="platform-card-icon">${platformIconSvg(platform.os, 36)}</span>
+    <span class="platform-card-name">${escapeHtml(platform.name)}</span>
+    <span class="platform-card-arch">${escapeHtml(shortArchLabel(platform))}</span>
+  </button>`;
 }
 
 const DOWNLOAD_CLIENT_SCRIPT = `<script>
 (function () {
+  var SECURITY_TIPS = {
+    "darwin-arm64": {
+      text: "首次打开若提示「无法验证开发者」，在终端运行后重试：",
+      cmd: 'xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"'
+    },
+    "win32-x64": {
+      text: "若 Windows 弹出 SmartScreen 提示，点击「更多信息」→「仍要运行」即可安装。",
+      cmd: ""
+    },
+    "linux-x64": {
+      text: "下载 AppImage 后赋予执行权限即可直接运行：",
+      cmd: "chmod +x AI-Watcher-*.AppImage"
+    }
+  };
+
+  var FRIENDLY_SUB = {
+    "darwin-arm64": "macOS 12 及以上 · Apple Silicon",
+    "win32-x64": "Windows 10 / 11 · 64 位",
+    "linux-x64": "Ubuntu 及主流 64 位桌面系统"
+  };
+
   function readManifest() {
     var el = document.getElementById("release-manifest");
     if (!el) return { has_downloads: false, platforms: [] };
@@ -1067,6 +1247,42 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
     if (n < 1073741824) return (n / 1048576).toFixed(1) + " MB";
     return (n / 1073741824).toFixed(2) + " GB";
+  }
+
+  function friendlyFormatName(file) {
+    var fmt = String((file && file.format) || "").toLowerCase();
+    if (fmt === "dmg") return "DMG 安装镜像";
+    if (fmt === "exe") return "标准安装程序";
+    if (fmt === "appimage") return "AppImage 免安装版";
+    if (fmt === "deb") return "DEB 安装包（Ubuntu / Debian）";
+    if (fmt === "zip") return "ZIP 便携压缩包";
+    return String((file && file.label) || "安装包").replace(/（推荐）|\\(推荐\\)/g, "").trim();
+  }
+
+  function copyText(text, btn, defaultLabel) {
+    if (!text) return;
+    var done = function () {
+      if (!btn) return;
+      btn.textContent = "已复制";
+      if (typeof setTimeout === "function") {
+        setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
+      }
+    };
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(done, function () {});
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      if (document.body && typeof document.body.appendChild === "function") {
+        document.body.appendChild(ta);
+        if (typeof ta.select === "function") ta.select();
+        if (typeof document.execCommand === "function") document.execCommand("copy");
+        if (typeof document.body.removeChild === "function") document.body.removeChild(ta);
+        done();
+      }
+    } catch (e) {}
   }
 
   function probeWebglRenderer() {
@@ -1114,47 +1330,45 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
         supported: false,
         platformId: "",
         osLabel: "移动设备",
-        reason: "AI Watcher 桌面端目前面向电脑与桌面 Chrome 浏览器，暂不支持手机或平板系统。",
+        reason: "桌面端面向电脑与桌面 Chrome，暂不支持手机或平板。",
       };
     }
 
     var pLow = (highPlatform || platform).toLowerCase();
 
-    // Windows
     if (pLow.indexOf("win") !== -1 || /Windows/i.test(ua)) {
       if (arch === "arm" || /ARM64|Windows.*ARM/i.test(ua)) {
         return {
           supported: false,
           platformId: "",
           osLabel: "Windows (ARM64)",
-          reason: "当前安装包仅支持 Windows 64 位 (x64)，暂不支持 Windows ARM64 设备。",
+          reason: "暂仅支持 Windows 64 位 (x64)，暂不支持 ARM64 设备。",
         };
       }
-      var isWin64 = bitness === "64" || arch === "x86" && bitness !== "32" || /WOW64|Win64|x64|x86_64|amd64/i.test(ua);
+      var isWin64 = bitness === "64" || (arch === "x86" && bitness !== "32") || /WOW64|Win64|x64|x86_64|amd64/i.test(ua);
       if (bitness === "32" || (!isWin64 && /Win32/i.test(platform) && !/WOW64|Win64|x64/i.test(ua))) {
         return {
           supported: false,
           platformId: "",
           osLabel: "Windows (32-bit)",
-          reason: "当前安装包仅支持 Windows 64 位 (x64)，暂不支持 32 位系统。",
+          reason: "暂仅支持 Windows 64 位 (x64)，暂不支持 32 位系统。",
         };
       }
       return {
         supported: true,
         platformId: "win32-x64",
         osLabel: "Windows (64-bit)",
-        note: "已为你匹配 Windows 64 位安装程序，下方也可选择便携压缩包。",
+        note: "内置本地服务与 Chrome 扩展。",
       };
     }
 
-    // macOS
     if (pLow.indexOf("mac") !== -1 || /Macintosh|Mac OS X/i.test(ua)) {
       if (arch === "arm") {
         return {
           supported: true,
           platformId: "darwin-arm64",
           osLabel: "macOS (Apple Silicon)",
-          note: "已为你匹配 Apple Silicon 芯片版本。",
+          note: "内置本地服务与 Chrome 扩展。",
         };
       }
       if (arch === "x86") {
@@ -1162,7 +1376,7 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
           supported: false,
           platformId: "",
           osLabel: "macOS (Intel)",
-          reason: "当前预编译安装包仅支持 Apple Silicon (M 系列芯片) Mac，暂不支持 Intel 芯片。",
+          reason: "暂仅支持 Apple Silicon (M 系列芯片)，暂不支持 Intel Mac。",
         };
       }
       var renderer = probeWebglRenderer();
@@ -1171,33 +1385,32 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
           supported: false,
           platformId: "",
           osLabel: "macOS (Intel)",
-          reason: "当前预编译安装包仅支持 Apple Silicon (M 系列芯片) Mac，暂不支持 Intel 芯片。",
+          reason: "暂仅支持 Apple Silicon (M 系列芯片)，暂不支持 Intel Mac。",
         };
       }
-      if (/Apple\s*M\d|Apple GPU/i.test(renderer)) {
+      if (/Apple\\s*M\\d|Apple GPU/i.test(renderer)) {
         return {
           supported: true,
           platformId: "darwin-arm64",
           osLabel: "macOS (Apple Silicon)",
-          note: "已为你匹配 Apple Silicon 芯片版本。",
+          note: "内置本地服务与 Chrome 扩展。",
         };
       }
       return {
         supported: true,
         platformId: "darwin-arm64",
         osLabel: "macOS (Apple Silicon)",
-        note: "检测到 macOS。当前安装包仅适用于 Apple Silicon (M 系列芯片)，若使用 Intel Mac 暂不支持。",
+        note: "仅适用于 Apple Silicon (M 系列芯片)。",
       };
     }
 
-    // Linux
     if (pLow.indexOf("linux") !== -1 || /Linux|X11/i.test(ua)) {
       if (arch === "arm" || /aarch64|arm64|armv7|armv8/i.test(ua + " " + platform)) {
         return {
           supported: false,
           platformId: "",
           osLabel: "Linux (ARM)",
-          reason: "当前安装包仅支持 Linux x64 (x86_64) 架构，暂不支持 ARM 设备。",
+          reason: "暂仅支持 Linux 64 位 (x64)，暂不支持 ARM 设备。",
         };
       }
       if (bitness === "32" || (/i[3-6]86/i.test(platform) && !/x86_64|amd64/i.test(ua + " " + platform))) {
@@ -1205,14 +1418,14 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
           supported: false,
           platformId: "",
           osLabel: "Linux (32-bit)",
-          reason: "当前安装包仅支持 Linux 64 位 (x64)，暂不支持 32 位系统。",
+          reason: "暂仅支持 Linux 64 位 (x64)，暂不支持 32 位系统。",
         };
       }
       return {
         supported: true,
         platformId: "linux-x64",
         osLabel: "Linux (x64)",
-        note: "已为你匹配 Linux x64 版本，支持 AppImage 免安装与 DEB 包。",
+        note: "内置本地服务与 Chrome 扩展。",
       };
     }
 
@@ -1220,8 +1433,153 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
       supported: false,
       platformId: "",
       osLabel: "当前系统",
-      reason: "未能识别你的操作系统或当前平台不在支持列表中，请在下方查看全部支持的桌面系统。",
+      reason: "未识别当前平台，可点击下方系统图标查看全部安装包。",
     };
+  }
+
+  function findPlatform(manifest, platformId) {
+    var platforms = Array.isArray(manifest.platforms) ? manifest.platforms : [];
+    for (var i = 0; i < platforms.length; i += 1) {
+      if (platforms[i] && platforms[i].id === platformId) return platforms[i];
+    }
+    return null;
+  }
+
+  function openPlatformModal(manifest, platformId, openDetails) {
+    var modal = document.getElementById("platform-modal");
+    var titleEl = document.getElementById("modal-title");
+    var subEl = document.getElementById("modal-sub");
+    var iconEl = document.getElementById("modal-icon");
+    var filesEl = document.getElementById("modal-files");
+    var extraEl = document.getElementById("modal-extra");
+    if (!modal || !titleEl || !subEl || !filesEl || !extraEl) return;
+
+    var platform = findPlatform(manifest, platformId);
+    if (!platform) return;
+
+    titleEl.textContent = platform.name + (platform.version ? "  v" + platform.version : "");
+    subEl.textContent = FRIENDLY_SUB[platformId] || platform.requirement || "";
+
+    if (iconEl && typeof document.querySelector === "function") {
+      var tileIcon = document.querySelector('.platform-card[data-platform-id="' + platformId + '"] .platform-card-icon');
+      if (tileIcon && tileIcon.innerHTML) iconEl.innerHTML = tileIcon.innerHTML;
+    }
+
+    filesEl.replaceChildren();
+    extraEl.replaceChildren();
+
+    var files = Array.isArray(platform.files) ? platform.files : [];
+    if (files.length === 0) {
+      var empty = document.createElement("li");
+      empty.className = "modal-empty";
+      empty.textContent = "该平台安装包暂未上传";
+      filesEl.appendChild(empty);
+    } else {
+      for (var i = 0; i < files.length; i += 1) {
+        var f = files[i];
+        var li = document.createElement("li");
+        li.className = "modal-file-row";
+        li.title = f.filename || "";
+
+        var info = document.createElement("div");
+        info.className = "modal-file-info";
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "modal-file-name";
+        nameSpan.textContent = friendlyFormatName(f);
+        var metaSpan = document.createElement("span");
+        metaSpan.className = "modal-file-meta";
+        var sz = formatBytes(f.size_bytes);
+        metaSpan.textContent = (f.primary ? "推荐" : "备选") + (sz ? " · " + sz : "");
+        info.appendChild(nameSpan);
+        info.appendChild(metaSpan);
+
+        var dl = document.createElement("a");
+        dl.className = f.primary ? "modal-dl-btn" : "modal-dl-btn secondary";
+        dl.href = f.url;
+        dl.setAttribute("download", f.filename);
+        dl.setAttribute("aria-label", "下载 " + platform.name + " " + friendlyFormatName(f));
+        dl.textContent = "下载";
+
+        li.appendChild(info);
+        li.appendChild(dl);
+        filesEl.appendChild(li);
+      }
+    }
+
+    var primary = files[0];
+    var tip = SECURITY_TIPS[platformId];
+    if ((primary && primary.sha256) || tip) {
+      var details = document.createElement("details");
+      details.className = "modal-details";
+      if (openDetails) details.setAttribute("open", "");
+
+      var summary = document.createElement("summary");
+      summary.textContent = "安全提示与校验信息";
+      details.appendChild(summary);
+
+      var body = document.createElement("div");
+      body.className = "modal-details-body";
+
+      if (tip) {
+        var tipBox = document.createElement("div");
+        tipBox.className = "modal-tip";
+        var tipText = document.createElement("div");
+        tipText.textContent = tip.text;
+        tipBox.appendChild(tipText);
+        if (tip.cmd) {
+          var cmdRow = document.createElement("div");
+          cmdRow.className = "modal-cmd-row";
+          var cmdCode = document.createElement("code");
+          cmdCode.textContent = tip.cmd;
+          var cmdCopy = document.createElement("button");
+          cmdCopy.type = "button";
+          cmdCopy.className = "inline-copy";
+          cmdCopy.textContent = "复制";
+          if (typeof cmdCopy.addEventListener === "function") {
+            (function (cmd, btn) {
+              btn.addEventListener("click", function () { copyText(cmd, btn, "复制"); });
+            })(tip.cmd, cmdCopy);
+          }
+          cmdRow.appendChild(cmdCode);
+          cmdRow.appendChild(cmdCopy);
+          tipBox.appendChild(cmdRow);
+        }
+        body.appendChild(tipBox);
+      }
+
+      if (primary && primary.sha256) {
+        var hashRow = document.createElement("div");
+        hashRow.className = "modal-hash-row";
+        var left = document.createElement("span");
+        left.textContent = "SHA-256：";
+        var code = document.createElement("code");
+        code.textContent = primary.sha256.slice(0, 16) + "…";
+        code.title = primary.sha256;
+        left.appendChild(code);
+
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "inline-copy";
+        copyBtn.textContent = "复制";
+        if (typeof copyBtn.addEventListener === "function") {
+          (function (sha, btn) {
+            btn.addEventListener("click", function () { copyText(sha, btn, "复制"); });
+          })(primary.sha256, copyBtn);
+        }
+        hashRow.appendChild(left);
+        hashRow.appendChild(copyBtn);
+        body.appendChild(hashRow);
+      }
+
+      details.appendChild(body);
+      extraEl.appendChild(details);
+    }
+
+    if (typeof modal.showModal === "function") {
+      modal.showModal();
+    } else {
+      modal.setAttribute("open", "");
+    }
   }
 
   function renderDetected(manifest, result) {
@@ -1255,25 +1613,18 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
       title.textContent = result.osLabel + " 暂不支持";
       desc.textContent = result.reason;
       var jump = document.createElement("a");
-      jump.className = "btn-secondary";
+      jump.className = "btn-glass";
       jump.href = "#all-platforms";
-      jump.textContent = "查看全部支持系统";
+      jump.textContent = "选择其他系统";
       actions.appendChild(jump);
       return;
     }
 
-    var platforms = Array.isArray(manifest.platforms) ? manifest.platforms : [];
-    var matched = null;
-    for (var j = 0; j < platforms.length; j += 1) {
-      if (platforms[j] && platforms[j].id === result.platformId) {
-        matched = platforms[j];
-        break;
-      }
-    }
-
+    var matched = findPlatform(manifest, result.platformId);
     box.setAttribute("data-state", "supported");
     badge.setAttribute("data-tone", "ok");
-    badge.textContent = "已自动识别你的系统";
+    var verTag = (matched && matched.version) || manifest.version || "";
+    badge.textContent = verTag ? "v" + verTag + " · 已识别当前系统" : "已识别当前系统";
     title.textContent = matched ? matched.shortLabel : result.osLabel;
     desc.textContent = result.note || "";
 
@@ -1290,127 +1641,164 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     primaryBtn.className = "btn-primary";
     primaryBtn.href = primaryFile.url;
     primaryBtn.setAttribute("download", primaryFile.filename);
-    var sizeSuffix = primaryFile.size_bytes ? " (" + formatBytes(primaryFile.size_bytes) + ")" : "";
-    primaryBtn.textContent = "下载 " + primaryFile.label + sizeSuffix;
+    primaryBtn.textContent = "下载 " + matched.name + " 版";
     actions.appendChild(primaryBtn);
 
-    for (var k = 1; k < matched.files.length; k += 1) {
-      var extraFile = matched.files[k];
-      var secBtn = document.createElement("a");
-      secBtn.className = "btn-secondary";
-      secBtn.href = extraFile.url;
-      secBtn.setAttribute("download", extraFile.filename);
-      secBtn.textContent = extraFile.label;
-      actions.appendChild(secBtn);
+    if (matched.files.length > 1) {
+      var moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn-glass";
+      moreBtn.textContent = "其他格式";
+      if (typeof moreBtn.addEventListener === "function") {
+        moreBtn.addEventListener("click", function () { openPlatformModal(manifest, matched.id, false); });
+      }
+      actions.appendChild(moreBtn);
     }
 
-    var fileMeta = document.createElement("span");
-    var fileLabel = document.createElement("code");
-    fileLabel.textContent = primaryFile.filename;
-    fileMeta.textContent = "文件名：";
-    fileMeta.appendChild(fileLabel);
-    meta.appendChild(fileMeta);
-
-    if (matched.version) {
-      var verSpan = document.createElement("span");
-      verSpan.textContent = "版本：v" + matched.version;
-      meta.appendChild(verSpan);
+    var parts = [friendlyFormatName(primaryFile), formatBytes(primaryFile.size_bytes)].filter(Boolean);
+    if (parts.length > 0) {
+      var infoSpan = document.createElement("span");
+      infoSpan.textContent = parts.join(" · ");
+      meta.appendChild(infoSpan);
     }
     if (primaryFile.sha256) {
-      var hashSpan = document.createElement("span");
-      var hashCode = document.createElement("code");
-      hashCode.textContent = primaryFile.sha256.slice(0, 16) + "…";
-      hashSpan.textContent = "SHA-256：";
-      hashSpan.appendChild(hashCode);
-      meta.appendChild(hashSpan);
+      var hashWrap = document.createElement("span");
+      var copyHashBtn = document.createElement("button");
+      copyHashBtn.type = "button";
+      copyHashBtn.className = "inline-copy";
+      copyHashBtn.title = primaryFile.sha256;
+      copyHashBtn.textContent = "复制校验码";
+      if (typeof copyHashBtn.addEventListener === "function") {
+        copyHashBtn.addEventListener("click", function () {
+          copyText(primaryFile.sha256, copyHashBtn, "复制校验码");
+        });
+      }
+      hashWrap.appendChild(copyHashBtn);
+      meta.appendChild(hashWrap);
     }
     meta.hidden = false;
   }
 
   var manifest = readManifest();
+  var currentDetectedId = "darwin-arm64";
+
+  var cards = typeof document.querySelectorAll === "function" ? document.querySelectorAll(".platform-card") : [];
+  for (var idx = 0; idx < cards.length; idx += 1) {
+    (function (card) {
+      if (typeof card.addEventListener === "function") {
+        card.addEventListener("click", function () {
+          var pid = card.getAttribute("data-platform-id");
+          if (pid) openPlatformModal(manifest, pid, false);
+        });
+      }
+    })(cards[idx]);
+  }
+
+  var modal = document.getElementById("platform-modal");
+  var closeBtn = document.getElementById("modal-close-btn");
+  if (closeBtn && typeof closeBtn.addEventListener === "function" && modal) {
+    closeBtn.addEventListener("click", function () {
+      if (typeof modal.close === "function") modal.close();
+      else modal.removeAttribute("open");
+    });
+  }
+  if (modal && typeof modal.addEventListener === "function") {
+    modal.addEventListener("click", function (ev) {
+      if (ev.target === modal) {
+        if (typeof modal.close === "function") modal.close();
+        else modal.removeAttribute("open");
+      }
+    });
+  }
+
+  var copyExtBtn = document.getElementById("copy-ext-url");
+  if (copyExtBtn && typeof copyExtBtn.addEventListener === "function") {
+    copyExtBtn.addEventListener("click", function () {
+      copyText("chrome://extensions", copyExtBtn, "复制地址");
+    });
+  }
+
+  var openTipBtn = document.getElementById("open-security-tip");
+  if (openTipBtn && typeof openTipBtn.addEventListener === "function") {
+    openTipBtn.addEventListener("click", function () {
+      openPlatformModal(manifest, currentDetectedId, true);
+    });
+  }
+
   detectSystem(typeof navigator !== "undefined" ? navigator : {}).then(function (result) {
+    if (result && result.supported && result.platformId) {
+      currentDetectedId = result.platformId;
+    }
     renderDetected(manifest, result);
+  }, function () {
+    renderDetected(manifest, {
+      supported: false,
+      platformId: "",
+      osLabel: "当前系统",
+      reason: "请点击下方系统图标选择对应安装包。",
+    });
   });
 })();
 </script>`;
 
 export function renderDownloadHtml(manifest) {
-  const versionBadge = manifest.version
-    ? `<span class="version-pill">v${escapeHtml(manifest.version)}${manifest.released_at ? ` · ${escapeHtml(manifest.released_at)}` : ""}</span>`
-    : "";
-
-  const platformsHtml = (manifest.platforms || []).map(renderPlatformCardHtml).join("");
+  const platformsHtml = (manifest.platforms || []).map(renderPlatformTileHtml).join("");
+  const emptyMarker = manifest.has_downloads ? "" : `<span class="sr-only">该平台安装包暂未上传</span>`;
 
   const bodyHtml = `
-  <main class="page-main">
-    <div class="container">
-      <div class="page-header">
-        <span class="page-kicker">Download</span>
-        <div class="page-title-row">
-          <h1 class="page-title">下载 AI Watcher 桌面端</h1>
-          ${versionBadge}
-        </div>
-        <p class="page-desc">桌面端内置本地服务与 Chrome 扩展，安装后可登录远程账号或使用自有 API Key。</p>
+  <main class="download-stage">
+    <section class="detect-hero" id="detected-box" data-state="detecting">
+      <div class="status-line">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="detected-badge" aria-live="polite">正在识别系统…</span>
       </div>
+      <h1 class="detect-title" id="detected-title">下载 AI Watcher</h1>
+      <p class="detect-desc" id="detected-desc">内置本地服务与 Chrome 扩展。</p>
+      <div class="detect-actions" id="detected-actions">
+        <a class="btn-glass" href="#all-platforms">选择系统</a>
+      </div>
+      <div class="detect-meta" id="detected-meta" hidden></div>
+      <noscript><p class="detect-desc">请启用 JavaScript 或在下方选择对应系统下载。</p></noscript>
+    </section>
 
-      <section class="detect-card" id="detected-box" data-state="detecting" aria-live="polite">
-        <div class="detect-top">
-          <span class="status-badge" id="detected-badge">正在识别当前系统…</span>
-        </div>
-        <div class="detect-body">
-          <div class="detect-info">
-            <h2 id="detected-title">自动匹配适用版本</h2>
-            <p id="detected-desc">正在读取你的操作系统与芯片架构，也可以直接在下方选择对应平台下载。</p>
-          </div>
-          <div class="detect-actions" id="detected-actions">
-            <a class="btn-secondary" href="#all-platforms">查看全部系统</a>
-          </div>
-        </div>
-        <div class="detect-meta" id="detected-meta" hidden></div>
-      </section>
+    <section class="platforms-section" id="all-platforms" aria-label="选择系统平台">
+      <div class="platform-dock">
+        ${platformsHtml}
+      </div>
+      <span class="dock-hint">点击系统图标选择格式与查看安全提示</span>
+      ${emptyMarker}
+    </section>
 
-      <section id="all-platforms" aria-labelledby="all-platforms-heading">
-        <div class="section-head">
-          <h2 class="section-title" id="all-platforms-heading">全部支持系统</h2>
-          <span class="section-note">配合桌面版 Chrome 浏览器使用</span>
-        </div>
-        <div class="platform-grid">
-          ${platformsHtml}
-        </div>
-      </section>
+    <aside class="guide-strip" aria-label="安装步骤">
+      <ol class="guide-steps">
+        <li><span class="guide-num">1</span><span>打开桌面端</span></li>
+        <li class="guide-sep" aria-hidden="true">→</li>
+        <li><span class="guide-num">2</span><span>登录或填 Key</span></li>
+        <li class="guide-sep" aria-hidden="true">→</li>
+        <li><span class="guide-num">3</span><span>进入 <code class="guide-code">chrome://extensions</code> 拖入扩展文件夹</span></li>
+      </ol>
+      <div class="guide-utils">
+        <button type="button" class="inline-copy" id="copy-ext-url">复制地址</button>
+        <button type="button" class="inline-copy" id="open-security-tip">安全提示</button>
+      </div>
+    </aside>
 
-      <section aria-labelledby="install-guide-heading">
-        <div class="section-head">
-          <h2 class="section-title" id="install-guide-heading">三步开始使用</h2>
+    <dialog class="glass-modal" id="platform-modal" aria-labelledby="modal-title">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <div class="modal-title-group">
+            <span class="modal-icon" id="modal-icon" aria-hidden="true"></span>
+            <div>
+              <h2 class="modal-title" id="modal-title">选择安装包</h2>
+              <p class="modal-sub" id="modal-sub"></p>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="modal-close-btn" aria-label="关闭弹窗">×</button>
         </div>
-        <div class="guide-grid">
-          <div class="guide-step">
-            <span class="step-num">1</span>
-            <h3>安装并启动桌面端</h3>
-            <p>下载对应系统的安装包并打开，桌面端会自动托管本地分析服务并常驻托盘。</p>
-          </div>
-          <div class="guide-step">
-            <span class="step-num">2</span>
-            <h3>登录账号或填写 Key</h3>
-            <p>在桌面端使用邀请码注册登录，或随时切换为自定义 API Key（BYOK）与离线模式。</p>
-          </div>
-          <div class="guide-step">
-            <span class="step-num">3</span>
-            <h3>加载内置 Chrome 扩展</h3>
-            <p>在桌面端点击「打开扩展安装目录」，在 Chrome 扩展管理页开启开发者模式并拖入即可。</p>
-          </div>
-        </div>
-
-        <details class="tips-details">
-          <summary>首次打开时遇到系统安全提示怎么办？</summary>
-          <div class="tips-body">
-            <div><strong>macOS</strong>：由于课程项目安装包未接入苹果开发者公证，若系统提示「无法验证开发者」或「已损坏」，请在终端执行 <code>xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"</code>，或在「系统设置 → 隐私与安全性」中点击「仍要打开」。</div>
-            <div><strong>Windows</strong>：若 Microsoft Defender SmartScreen 弹出保护提示，点击「更多信息」后再点击「仍要运行」即可继续安装。</div>
-            <div><strong>Linux</strong>：下载 <code>.AppImage</code> 后执行 <code>chmod +x AI-Watcher-*.AppImage</code> 即可直接运行；Debian / Ubuntu 用户可使用 <code>.deb</code> 安装包。</div>
-          </div>
-        </details>
-      </section>
-    </div>
+        <ul class="modal-files" id="modal-files"></ul>
+        <div id="modal-extra"></div>
+      </div>
+    </dialog>
   </main>`;
 
   const extraScript = `<script type="application/json" id="release-manifest">${safeJsonForScript(manifest)}</script>\n${DOWNLOAD_CLIENT_SCRIPT}`;
@@ -1426,62 +1814,64 @@ export function renderDownloadHtml(manifest) {
 
 export function renderAboutHtml() {
   const bodyHtml = `
-  <main class="page-main">
-    <div class="container-narrow">
-      <div class="page-header">
-        <span class="page-kicker">About Us</span>
-        <h1 class="page-title">关于 AI Watcher</h1>
-        <p class="page-desc">AI Watcher 是一款面向 B 站网页版的 Chrome 扩展与本地桌面端工具。它围绕你写下的观看需求提供未看视频推荐，帮助你回顾推荐与浏览记录，并在视频页按需核对具体事实说法与补充背景资料。</p>
-      </div>
+  <main class="about-stage">
+    <section class="about-hero">
+      <h1 class="about-title">把观看的主动权，交还给你</h1>
+      <p class="about-lead">AI Watcher 是面向 B 站网页版的本地桌面端与 Chrome 扩展，帮你按需选片、看清推荐结构，并核对视频中的具体事实说法。</p>
+    </section>
 
-      <section class="feature-grid" aria-label="核心功能">
-        <article class="feature-card">
-          <span class="feature-tag">核心功能 · 01</span>
+    <section class="about-bento" aria-label="核心功能">
+      <article class="about-card">
+        <div class="about-card-head">
+          <span class="about-icon">${featureIconSvg("recommend")}</span>
           <h2>按需求推荐未看视频</h2>
-          <p>写下此刻想看的内容，从观察窗口内已经出现、但尚未点开或播放的视频中筛出候选并说明推荐理由；候选不足时如实说明，不强行拼凑。</p>
-        </article>
-
-        <article class="feature-card">
-          <span class="feature-tag">核心功能 · 02</span>
-          <h2>推荐与浏览观察</h2>
-          <p>对照已记录的推荐曝光、主动观看行为与你设定的目标，呈现可观察的内容分布与重复现象；所有结论保留时间窗口、样本量与统计依据。</p>
-        </article>
-
-        <article class="feature-card">
-          <span class="feature-tag">核心功能 · 03</span>
-          <h2>视频页事实核验</h2>
-          <p>针对视频中出现的具体事实说法，检索公开资料并对照来源立场与逐字引文，区分支持、反驳与证据不足；默认安静，仅在证据充分时触发提醒。</p>
-        </article>
-
-        <article class="feature-card">
-          <span class="feature-tag">核心功能 · 04</span>
-          <h2>专业视角与事件补充</h2>
-          <p>在视频页按需补充当前片段未提及的事件背景资料与有出处的公开观点，提供多角度参考，帮助你独立判断。</p>
-        </article>
-      </section>
-
-      <section class="principle-box" aria-labelledby="principles-heading">
-        <h2 id="principles-heading">设计边界与隐私说明</h2>
-        <ul class="principle-list">
-          <li><strong>辅助判断，不代替操作</strong>：不代替你在 B 站执行点赞、关注或屏蔽等账号写操作，也不对用户做心理诊断或推断平台内部画像。</li>
-          <li><strong>默认安静，证据优先</strong>：样本或公开资料不足时明确说明「暂无法判断」，不补编结论。</li>
-          <li><strong>记录留在本地</strong>：浏览与观察数据存储在你本机的桌面端数据库中；扩展仅读取 B 站网页已渲染文字与已显示的字幕句子。</li>
-          <li><strong>自由切换服务模式</strong>：既可以通过远程登录服务开箱即用，也能随时切换自有 API Key（BYOK）或在离线模式下保留基础统计功能。</li>
-        </ul>
-      </section>
-
-      <section class="about-cta">
-        <div>
-          <h3>准备开始使用？</h3>
-          <p>下载对应系统的桌面端安装包，内置扩展可一键加载到 Chrome。</p>
         </div>
-        <a class="btn-primary" href="/download">前往下载页 →</a>
-      </section>
-    </div>
+        <p>写下此刻想看的内容，从观察窗口内已出现但尚未点开的视频中按需筛出候选并说明理由，候选不足时如实说明。</p>
+      </article>
+
+      <article class="about-card">
+        <div class="about-card-head">
+          <span class="about-icon">${featureIconSvg("observe")}</span>
+          <h2>推荐与浏览观察</h2>
+        </div>
+        <p>对照已记录的推荐曝光、主动行为与用户目标，呈现可观察的内容分布，每条结论都保留时间窗口、样本量与依据。</p>
+      </article>
+
+      <article class="about-card">
+        <div class="about-card-head">
+          <span class="about-icon">${featureIconSvg("verify")}</span>
+          <h2>视频页事实核验</h2>
+        </div>
+        <p>针对视频中的具体事实说法检索公开资料，对照来源立场与逐字引文；默认安静，只在证据充分时触发提醒。</p>
+      </article>
+
+      <article class="about-card">
+        <div class="about-card-head">
+          <span class="about-icon">${featureIconSvg("perspective")}</span>
+          <h2>专业视角与事件补充</h2>
+        </div>
+        <p>在视频页按需补充当前片段未提及的事件背景与有出处的公开观点，提供多角度参考，帮助你独立判断。</p>
+      </article>
+    </section>
+
+    <section class="about-dark-glass" aria-labelledby="principles-heading">
+      <div>
+        <h2 id="principles-heading">克制的设计边界</h2>
+        <ul class="principle-list">
+          <li><strong>辅助判断，不代替操作</strong>：不执行点赞、关注或屏蔽，不做心理诊断，不推断平台画像。</li>
+          <li><strong>默认安静，证据优先</strong>：样本或公开资料不足时明确提示暂无法判断，不补编结论。</li>
+          <li><strong>记录留在本地</strong>：浏览与观察数据存于本机数据库，仅读取页面已渲染文字与已显示字幕。</li>
+          <li><strong>自由切换模式</strong>：支持远程账号开箱即用，也可随时切换自有 API Key 或离线模式。</li>
+        </ul>
+      </div>
+      <div class="about-dark-cta">
+        <a class="btn-light" href="/download">前往下载 →</a>
+      </div>
+    </section>
   </main>`;
 
   return renderLayout({
-    title: "About Us — AI Watcher",
+    title: "关于 — AI Watcher",
     description: "了解 AI Watcher 的核心功能：面向 B 站网页版的按需推荐、浏览观察、事实核验与专业视角补充。",
     activePath: "/about",
     bodyHtml,

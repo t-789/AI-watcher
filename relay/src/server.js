@@ -1,11 +1,61 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createReadStream, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
 import { forwardBochaSearch, forwardChatCompletions } from "./upstream.js";
 import { renderAdminHtml } from "./admin-page.js";
 import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
 import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
+
+const SITE_ASSETS_DIR = fileURLToPath(new URL("./assets", import.meta.url));
+const SAFE_SITE_ASSET_RE = /^[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|jpeg|png|svg|woff2)$/i;
+const SITE_ASSET_MIME = {
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  svg: "image/svg+xml",
+  woff2: "font/woff2",
+};
+
+function serveSiteAsset(res, method, filename) {
+  if (!SAFE_SITE_ASSET_RE.test(filename)) {
+    sendError(res, 404, "not_found", "未找到静态资源");
+    return;
+  }
+  let rootReal;
+  let fileReal;
+  let st;
+  try {
+    rootReal = realpathSync(SITE_ASSETS_DIR);
+    fileReal = realpathSync(join(rootReal, filename));
+    if (!fileReal.startsWith(rootReal + "/") && !fileReal.startsWith(rootReal + "\\")) {
+      sendError(res, 403, "forbidden", "禁止越界访问");
+      return;
+    }
+    st = statSync(fileReal);
+    if (!st.isFile()) {
+      sendError(res, 404, "not_found", "未找到静态资源");
+      return;
+    }
+  } catch {
+    sendError(res, 404, "not_found", "未找到静态资源");
+    return;
+  }
+  const ext = filename.slice(filename.lastIndexOf(".") + 1).toLowerCase();
+  res.writeHead(200, {
+    "content-type": SITE_ASSET_MIME[ext] || "application/octet-stream",
+    "content-length": String(st.size),
+    "cache-control": "public, max-age=86400",
+    "x-content-type-options": "nosniff",
+  });
+  if (method === "HEAD") {
+    res.end();
+    return;
+  }
+  createReadStream(fileReal).pipe(res);
+}
 
 function sha256Buf(value) {
   return createHash("sha256").update(String(value ?? "")).digest();
@@ -693,6 +743,11 @@ export function createRelayApp({
           "x-content-type-options": "nosniff",
         });
         res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path.startsWith("/assets/")) {
+        const assetName = path.slice("/assets/".length);
+        serveSiteAsset(res, method, assetName);
         return;
       }
       if ((method === "GET" || method === "HEAD") && path.startsWith("/downloads/")) {
