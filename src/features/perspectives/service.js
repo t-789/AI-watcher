@@ -28,11 +28,21 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
   function snapshot(id) {
     const item = store.getItem(id);
     if (!item) throw new Error("not_found");
-    const window = makePassages(store.getSegments(id));
+    const segments = store.getSegments(id) ?? [];
+    const window = makePassages(segments);
     const input = { title: short(item.title, 120), desc: short(item.desc, 300), ...window };
+    const asrSegments = segments.filter((s) => s?.source === "asr").length;
+    const ccSegments = segments.length - asrSegments;
+    const transcript = {
+      segments: segments.length,
+      chars: segments.reduce((sum, s) => sum + (typeof s?.text === "string" ? s.text.length : 0), 0),
+      has_asr: asrSegments > 0,
+      asr_segments: asrSegments,
+      cc_segments: ccSegments,
+    };
     const topics = headlineTopics(short(item.title, 240));
     const eventOptions = topics.length > 1 ? topics.map((title) => ({ id: HEADLINE_ID + hash(title).slice(0, 20), title })) : [];
-    return { item, input, eventOptions, input_hash: hash([POLICY_VERSION, VERIFY.sourcePolicyVersion, input, eventOptions]) };
+    return { item, input, transcript, eventOptions, input_hash: hash([POLICY_VERSION, VERIFY.sourcePolicyVersion, input, eventOptions]) };
   }
   function save(r, epoch) {
     if (generation !== epoch) return;
@@ -42,6 +52,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
   function peek(id) {
     const snap = snapshot(id), role = chooseRoles(snap.item.topics, [], snap.input.title)[0];
     const extra = { roles: roleList(), recommended_role: role, auto_policy: { first_watch_s: AUTO.firstWatchS },
+      transcript: snap.transcript,
       fallback: buildFallback(snap.input, role, watchedSeconds(store.getCoverage(id)?.intervals || []), snap.eventOptions) };
     const current = running.get(id)?.record ?? store.getPerspectiveRuns(id)[0];
     if (!current) return { status: "idle", assessment: null, ...extra };
@@ -108,7 +119,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         if (hit?.core_status === "done" && now() - hit.checked_at >= 0 && now() - hit.checked_at < (hit.eligibility !== "eligible"
           || hit.coverage?.search_complete === false || ["insufficient_evidence", "insufficient_context"].includes(hit.assessment) ? 120000 : config.cacheMs)) {
           if (options.with_expert && canExpert(hit) && hit.expert_status === "idle") return start(id, { ...options, scope: "experts", run_id: hit.run_id });
-          return { ...clone(hit), cached: true };
+          return { ...clone(hit), transcript: snap.transcript, cached: true };
         }
       }
       r = { run_id: randomUUID(), content_id: id, input_hash: snap.input_hash, policy_version: POLICY_VERSION,
@@ -119,7 +130,14 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         related_picks: [], reason_codes: [], thresholds_used: THRESHOLDS, role_ids: roles, role_versions: roleVersions,
         source_policy_version: VERIFY.sourcePolicyVersion, model: ai.model ?? null,
         requested_event_id: options.event_id ?? null,
-        evidence_basis: "search_snippet", observed: snap.input, checked_at: null, result_version: 0,
+        evidence_basis: "search_snippet",
+        observed: {
+          ...snap.input,
+          has_asr: snap.transcript.has_asr,
+          asr_segments: snap.transcript.asr_segments,
+          cc_segments: snap.transcript.cc_segments,
+        },
+        checked_at: null, result_version: 0,
         requests: { model: 0, model_calls: 0, search: 0 }, created_at: now(), updated_at: now() };
     }
     r.status = "running"; r.stage = experts ? "experts" : "precheck"; r.reason_codes = []; r.trigger = options.trigger === "auto" ? "auto" : "manual";
@@ -206,7 +224,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     }
     const history = store.getPerspectiveRuns(r.content_id).filter((v) => v.run_id !== r.run_id && v.policy_version === POLICY_VERSION
       && v.core_status === "done" && v.event);
-    if (headline) r.observed = { title: headline.title, desc: "", passages: [], gaps: false, truncated: false };
+    if (headline) r.observed = { title: headline.title, desc: "", passages: [], gaps: false, truncated: false, has_asr: false, asr_segments: 0, cc_segments: 0 };
     const roundup = !headline && snap.eventOptions.length > 0;
     const titleQuery = !roundup && (!job.event_id || headline) ? titleSearchQuery(r.observed.title) : "";
     const results = [], fetched = new Map();
@@ -260,8 +278,15 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       ? lookup(titleQuery, { preview: true }).catch(() => null) : null;
     const recentEvents = (roundup || headline ? [] : history[0]?.events || []).filter((e) => e.action)
       .map(({ entity, action, kind, qualifiers }) => ({ entity, action, kind, qualifiers }));
-    const extractInput = roundup ? { ...r.observed, passages: r.observed.passages.slice(-1), roundup: true }
-      : recentEvents.length ? { ...r.observed, recent_events: recentEvents } : r.observed;
+    const modelObserved = {
+      title: r.observed.title,
+      desc: r.observed.desc,
+      passages: r.observed.passages,
+      gaps: r.observed.gaps,
+      truncated: r.observed.truncated,
+    };
+    const extractInput = roundup ? { ...modelObserved, passages: modelObserved.passages.slice(-1), roundup: true }
+      : recentEvents.length ? { ...modelObserved, recent_events: recentEvents } : modelObserved;
     let raw;
     try {
       if (ai.mode === "degraded") throw new Error("model_disabled");

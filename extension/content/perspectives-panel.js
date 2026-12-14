@@ -127,6 +127,12 @@
   const usefulCore = () => data?.expert_available ?? (data?.core_status === "done" && data.context?.some((c) => c.status !== "general_context"));
   const firstWatchS = () => data?.auto_policy?.first_watch_s ?? 3;
   const roleId = () => selectedRole || data?.role_ids?.[0] || data?.recommended_role || data?.roles?.[0]?.id || "research_methods";
+  function currentVideoUrl() {
+    if (!/^\/video\//.test(location.pathname)) return "";
+    const rawP = (new URLSearchParams(location.search || "").get("p") || "").trim();
+    const part = /^\d+$/.test(rawP) ? Number(rawP) : 1;
+    return location.origin + location.pathname + (part >= 2 ? "?p=" + part : "");
+  }
   function accept(value) {
     enabled = value.enabled !== false;
     if (value.automatic) automatic = value.automatic;
@@ -209,6 +215,12 @@
   function render() {
     if (!page) { slot.replaceChildren(); return; }
     const view = data?.previous_result && !data.context?.length ? { ...data, ...data.previous_result } : data;
+    const asr = data?.asr || null;
+    const tr = data?.transcript || null;
+    const trHasAsr = tr?.has_asr === true;
+    const trHasCc = (tr?.cc_segments ?? 0) > 0;
+    const viewHasAsr = view?.observed?.has_asr === true || (Boolean(view?.observed?.passages?.length) && trHasAsr && view?.observed?.has_asr !== false);
+    const viewHasCc = view?.observed?.cc_segments != null ? view.observed.cc_segments > 0 : trHasCc;
     const progress = globalThis.__aiWatcher?.progress?.() || {};
     const role = data?.roles?.find((r) => r.id === roleId());
     const fallback = data?.fallback;
@@ -230,7 +242,8 @@
     if (data?.previous_result && !data.context?.length) section.append(node("p", "保留上次有出处的资料，当前片段仍在整理。", "ps-note"));
     const eventName = (e) => e.entity + (e.action && !e.entity.includes(e.action) ? " · " + e.action : "");
     if (view?.event) section.append(node("p", (view.context?.some((c) => c.status !== "general_context") ? "当前事件：" : "初步识别：") + eventName(view.event)));
-    const autoLabels = { waiting_playback: "正在观察当前视频，积累线索后自动补充。", waiting_material: "正在接收片段；打开字幕能帮助定位事件。",
+    const autoLabels = { waiting_playback: "正在观察当前视频，积累线索后自动补充。",
+      waiting_material: asr?.running === true && !trHasCc ? "正在通过本地语音转写接收片段…" : "正在接收片段；打开字幕能帮助定位事件。",
       waiting_new_material: "等待新的事件线索，收到足够片段后会自动更新。", cooldown: "已保留当前资料，新的片段会在稍后自动整理。",
       daily_limit: "本视频今天的自动分析已达上限，仍可手动更新。", model_disabled: "分析服务尚未配置，可先查看视频线索。", search_disabled: "检索暂不可用，可先查看视频线索。" };
     const phase = running() && data.expert_status !== "running" && data.core_status !== "done"
@@ -241,12 +254,28 @@
       || (autoEnabled ? autoLabels[automatic?.state] || "正在接收事件线索，观看后将自动补充。" : "选择专业视角后，可分析当前视频涉及的事件。"));
     const status = node("p", summary, "ps-result");
     status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); section.append(status);
+    let asrHintText = "";
+    if (asr?.running === true && !trHasCc) asrHintText = "正在本机离线转写视频语音…";
+    else if (asr?.state === "paused_multi_audible") asrHintText = "检测到其他标签页发声，已暂停本地语音转写";
+    else if (asr?.state === "paused_high_speed") asrHintText = "倍速高于 1.5x，已暂停本地语音转写";
+    else if (asr?.state === "permission_needed") asrHintText = "请在 AI Watcher 桌面端授予系统音频录制权限以启用语音转写";
+    if (asrHintText) {
+      const asrNote = node("p", asrHintText, "ps-note");
+      asrNote.dataset.role = "asr-status-hint";
+      section.append(asrNote);
+    }
     if (view?.event) {
       const ps = view.observed?.passages || [];
       const stamp = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
       const range = ps.length ? `（${stamp(ps[0].t_ms)}–${stamp(ps.at(-1).end_ms)}${view.observed.gaps ? "，含缺口" : ""}）` : "";
-      section.append(node("p", view.stale ? "当前保留上次对照范围 · 可更新资料" : view.event.input_basis === "metadata_only"
-        ? "本轮仅依据标题或简介定位，未对照字幕；事件细节以外部依据为限。" : `据已观察片段定位${range} · 可随时更新`, "ps-note"));
+      const scopeBasisText = view.stale
+        ? "当前保留上次对照范围 · 可更新资料"
+        : view.event.input_basis === "metadata_only"
+          ? "本轮仅依据标题或简介定位，未对照字幕；事件细节以外部依据为限。"
+          : viewHasAsr
+            ? (viewHasCc ? `据已观察片段（含本地语音转写）定位${range} · 可随时更新` : `据本地语音转写片段定位${range} · 可随时更新`)
+            : `据已观察片段定位${range} · 可随时更新`;
+      section.append(node("p", scopeBasisText, "ps-note"));
       if (view.context?.length) section.append(node("p", "以下是来源提供的信息，不代表已还原全部经过；当事方说法仍需核实。", "ps-note"));
       if (view.coverage?.search_complete === false) section.append(node("p", "本轮部分检索未完成，已保留可用资料。", "ps-note"));
     }
@@ -294,8 +323,15 @@
         waiting.append(node("p", "标题线索 · 未核实", "ps-note"), topics);
       } else waiting.append(node("p", fallback?.title || document.title || "当前视频", "ps-result"));
       if (fallback?.excerpt) waiting.append(node("blockquote", fallback.excerpt));
-      waiting.append(node("p", `已观察 ${Math.floor(progress.watched_s || fallback?.watched_s || 0)} 秒 · 收到 ${progress.chars || fallback?.chars || 0} 字线索`, "ps-note"));
-      waiting.append(node("p", fallback?.excerpt ? "视频片段仅作为定位线索，尚未核实。" : "尚未收到字幕。打开字幕可补充线索，也可依据标题尝试定位事件。", "ps-note"));
+      const collectedChars = Math.max(progress.chars || 0, fallback?.chars || 0, tr?.chars || 0);
+      const sourceNote = trHasAsr ? (trHasCc ? "（含本地语音转写）" : "（来自本地语音转写）") : "";
+      waiting.append(node("p", `已观察 ${Math.floor(progress.watched_s || fallback?.watched_s || 0)} 秒 · 收到 ${collectedChars} 字线索${sourceNote}`, "ps-note"));
+      const clueHint = fallback?.excerpt
+        ? (trHasAsr ? "视频片段（含本地语音转写）仅作为定位线索，尚未核实。" : "视频片段仅作为定位线索，尚未核实。")
+        : (asr?.running === true
+          ? "正在本机离线转写视频语音，收集片段后可作为定位线索（尚未核实），也可依据标题尝试定位事件。"
+          : "尚未收到字幕。打开字幕可补充线索，也可依据标题尝试定位事件。");
+      waiting.append(node("p", clueHint, "ps-note"));
       section.append(details("已收集的视频线索", "collected", waiting));
     }
     if (view?.next_action === "verify") section.append(node("p", "可在上方核对这条说法。", "ps-note"));
@@ -333,7 +369,12 @@
     }
     if (view?.event || view?.evidence?.length) {
       const info = node("div");
-      for (const a of view.event?.anchors || []) info.append(node("p", a.from === "passage" ? "已观察字幕" : a.from === "title" ? "视频标题" : "视频简介", "ps-note"), node("blockquote", a.quote));
+      for (const a of view.event?.anchors || []) {
+        const anchorSource = a.from === "passage"
+          ? (viewHasAsr ? (viewHasCc ? "已观察字幕 / 本地语音转写" : "本地语音转写") : "已观察字幕")
+          : a.from === "title" ? "视频标题" : "视频简介";
+        info.append(node("p", anchorSource, "ps-note"), node("blockquote", a.quote));
+      }
       if (view.events?.length > 1) {
         const select = node("select"); select.setAttribute("aria-label", "选择事件或议题"); select.dataset.focusKey = "events";
         for (const e of view.events) { const opt = node("option", eventName(e)); opt.value = e.id; select.append(opt); }
@@ -342,7 +383,10 @@
       }
       if (!context.length) for (const s of (view.evidence || []).slice(0, 3)) info.append(source(s.source_id));
       const ranges = (view.observed?.passages || []).map((p) => `${Math.floor(p.t_ms / 1000)}–${Math.floor(p.end_ms / 1000)}秒`).join("、");
-      info.append(node("p", `观察范围：${ranges || "无字幕"}。依据仅为公开搜索标题与摘要；${view.checked_at ? new Date(view.checked_at).toLocaleString() : "尚未完成"}。`, "ps-note"));
+      const rangeText = ranges
+        ? (viewHasAsr ? `${ranges}（${viewHasCc ? "含已显示字幕与本地语音转写" : "来自本地语音转写"}）` : ranges)
+        : (asr?.running === true ? "正在转写语音，本轮尚未收到字幕或转写片段" : "无字幕");
+      info.append(node("p", `观察范围：${rangeText}。依据仅为公开搜索标题与摘要；${view.checked_at ? new Date(view.checked_at).toLocaleString() : "尚未完成"}。`, "ps-note"));
       section.append(details("识别依据与范围", "evidence", info));
     }
     if (view?.claim_assessment?.assessment === "limited_scope" && !view.stale) {
@@ -445,7 +489,7 @@
     } finally { active = false; }
   }
   setInterval(() => {
-    const next = /^\/video\//.test(location.pathname) ? location.origin + location.pathname : "";
+    const next = currentVideoUrl();
     if (next !== page) {
       if (running()) cancel(page, data.run_id, currentConsumer);
       page = next; pageSeq += 1; currentConsumer = consumer + "-" + pageSeq;
@@ -461,7 +505,12 @@
       viewDeadline = 0; nextPoll = Date.now() + 5000; nextAuto = Date.now() + 120000; render();
     }
     const progress = globalThis.__aiWatcher?.progress?.();
-    const progressKey = Math.floor((progress?.watched_s || 0) / 2) + ":" + (progress?.chars || 0);
+    const progressKey = [
+      Math.floor((progress?.watched_s || 0) / 2),
+      progress?.chars || 0,
+      data?.transcript?.chars || 0,
+      data?.asr?.state || "",
+    ].join(":");
     if (!data?.event && drawerOpen() && progressKey !== lastProgress) { lastProgress = progressKey; render(); }
     if (Date.now() >= nextPoll) poll();
     if (Date.now() >= nextAuto) autoTick();

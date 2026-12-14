@@ -362,14 +362,16 @@ export function createApp(deps = {}) {
     if (!store.getItem(id)) throw new HttpError(404, "NOT_FOUND", "请稍等当前视频采集完成后再试");
     const savedAuto = store.getConfig?.("perspectives_auto_enabled");
     const autoEnabled = savedAuto == null ? deps.perspectivesAutomatic === true : savedAuto === "true";
-    if (req.method === "GET") return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: autoEnabled, ...deps.perspectives.peek(id), paused: state.paused });
+    const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
+    const withAsr = (payload) => (asr && typeof asr === "object" ? { ...payload, asr } : payload);
+    if (req.method === "GET") return sendJSON(res, 200, withAsr({ ok: true, enabled: true, auto_enabled: autoEnabled, ...deps.perspectives.peek(id), paused: state.paused }));
     const consumerId = typeof body.consumer_id === "string" && /^[\w-]{1,100}$/.test(body.consumer_id) ? body.consumer_id : "manual";
     if (url.pathname.endsWith("/cancel")) return sendJSON(res, 200, { ok: true, ...deps.perspectives.cancel(id, body.run_id, consumerId) });
     if (url.pathname.endsWith("/feedback")) {
       if (!deps.perspectives.feedback(id, body)) throw new HttpError(400, "BAD_REQUEST", "反馈对象或类型无效");
       return sendJSON(res, 200, { ok: true });
     }
-    if (state.paused) return sendJSON(res, 200, { ok: true, enabled: true, ...deps.perspectives.peek(id), paused: true, summary: "已暂停，恢复后可分析。" });
+    if (state.paused) return sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...deps.perspectives.peek(id), paused: true, summary: "已暂停，恢复后可分析。" }));
     if (body.scope != null && !["core", "experts"].includes(body.scope)) throw new HttpError(400, "BAD_REQUEST", "分析范围无效");
     const roles = body.role_ids;
     if (roles != null && (!Array.isArray(roles) || roles.length > 1 || roles.some((r) => !deps.perspectives.roleList().some((v) => v.id === r)))) {
@@ -377,16 +379,16 @@ export function createApp(deps = {}) {
     }
     try {
       if (url.pathname.endsWith("/auto")) {
-        if (!autoEnabled) return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: false, ...deps.perspectives.peek(id) });
+        if (!autoEnabled) return sendJSON(res, 200, withAsr({ ok: true, enabled: true, auto_enabled: false, ...deps.perspectives.peek(id) }));
         if (body.role_id != null && !deps.perspectives.roleList().some((v) => v.id === body.role_id)) throw new HttpError(400, "BAD_REQUEST", "专业视角选择无效");
-        return sendJSON(res, 200, { ok: true, enabled: true, ...deps.perspectives.auto(id,
-          { foreground: body.foreground === true, watched_s: body.watched_s }, { consumer_id: consumerId, role_id: body.role_id }) });
+        return sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...deps.perspectives.auto(id,
+          { foreground: body.foreground === true, watched_s: body.watched_s }, { consumer_id: consumerId, role_id: body.role_id }) }));
       }
       const result = deps.perspectives.start(id, { scope: body.scope, run_id: body.run_id, role_ids: roles, consumer_id: consumerId,
         with_expert: body.with_expert === true,
         event_id: typeof body.event_id === "string" ? body.event_id : undefined,
         claim_id: typeof body.claim_id === "string" ? body.claim_id : undefined, force: body.force === true });
-      sendJSON(res, 200, { ok: true, enabled: true, ...result, roles: deps.perspectives.roleList() });
+      sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...result, roles: deps.perspectives.roleList() }));
     } catch (error) {
       if (error.message === "core_required") throw new HttpError(409, "CORE_REQUIRED", "请先更新事件补充资料，再查看专业视角");
       if (error.message === "busy") throw new HttpError(429, "BUSY", "正在处理其他分析，请稍后再试");

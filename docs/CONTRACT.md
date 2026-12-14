@@ -521,6 +521,7 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 - `POST /api/internal/asr-sync`（仅桌面端托管模式 `APP_ADMIN_TOKEN`，本机回环 + 拒绝 `Origin`）：桌面端上报 `{ installed, enabled, running, state, reason, bvid, segments_count }`，返回 `{ ok:true, paused, playback_state, asr }`。
 - `GET /api/status`：桌面端托管模式下兼容增补 `asr: { installed, enabled, running, state, reason, bvid, segments_count, updated_at }`（非托管命令行模式下省略）。
 - `GET /api/verify`（含 `?peek=1`）：`transcript` 对象兼容增补 `has_asr: boolean`、`asr_segments: number`、`cc_segments: number`。
+- `GET /api/perspectives` 与 `POST /api/perspectives`（含 `/auto`）：兼容增补 `transcript: { segments, chars, has_asr, asr_segments, cc_segments }`、`observed.has_asr`（及 `asr_segments`、`cc_segments`），桌面端托管模式下并附带 `asr` 运行态。
 
 **Relay 开源增强包静态分发（可选）。** 当服务端配置 `RELAY_ASR_DIR` 时，开放以下公开只读接口（未配置时返回 `404 asr_assets_disabled`）：
 - `GET / HEAD /v1/assets/asr/manifest.json`：返回开源组件清单及各平台归档的 `version / filename / format / size_bytes / sha256`。
