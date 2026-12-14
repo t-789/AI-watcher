@@ -500,6 +500,10 @@
    */
   NS.renderOverviewInto = function renderOverviewInto(target, profile) {
     if (!target) return false;
+    const root = (typeof target.getRootNode === "function" && target.getRootNode() instanceof ShadowRoot)
+      ? target.getRootNode()
+      : shadowRootOf();
+    if (root) ensureStyle(root);
     target.textContent = "";
     const node = renderOverview(profile);
     if (!node) return false;
