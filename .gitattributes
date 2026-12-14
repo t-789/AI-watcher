@@ -1,0 +1,3 @@
+# 固定数据样本与跨平台脚本保持 LF，避免 Windows autocrlf 破坏逐字节确定性校验
+*.jsonl text eol=lf
+*.sh text eol=lf

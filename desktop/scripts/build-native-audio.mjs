@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,10 +72,12 @@ function buildWindows() {
     return;
   }
   mkdirSync(outDir, { recursive: true });
+  const objPath = join(outDir, "audio-tap.obj");
   execFileSync(
     "cl.exe",
     [
       "/nologo",
+      "/utf-8",
       "/O2",
       "/EHsc",
       "/std:c++17",
@@ -83,7 +85,7 @@ function buildWindows() {
       "/D_UNICODE",
       src,
       `/Fe:${outBin}`,
-      `/Fo:${join(outDir, "audio-tap.obj")}`,
+      `/Fo:${objPath}`,
       "/link",
       "ole32.lib",
       "mmdevapi.lib",
@@ -91,6 +93,9 @@ function buildWindows() {
     ],
     { stdio: "inherit" },
   );
+  if (existsSync(objPath)) {
+    rmSync(objPath, { force: true });
+  }
   console.log(`[native-audio] 已编译 Windows 采集器: ${outBin}`);
 }
 

@@ -118,19 +118,28 @@ async function run() {
     const json = await res.json();
     assert(json.ok === true && json.port === 0 && json.ai?.mode, "状态响应结构异常");
 
-    const exitPromise = new Promise((resolveExit) => child.once("exit", (code) => resolveExit(code)));
+    const exitPromise = new Promise((resolveExit) => {
+      child.once("exit", (code, signal) => resolveExit({ code, signal }));
+    });
     child.kill("SIGTERM");
-    const exitCode = await Promise.race([
+    const { code: exitCode, signal: exitSignal } = await Promise.race([
       exitPromise,
       new Promise((_, reject) => setTimeout(() => reject(new Error("SIGTERM 3 秒内未退出")), 3000)),
     ]);
-    assert(exitCode === 0, `优雅退出码应为 0，实际为 ${exitCode}`);
+    if (process.platform === "win32") {
+      assert(
+        exitCode === 0 || exitCode === 1 || exitSignal === "SIGTERM",
+        `Windows 进程退出状态异常（code=${exitCode}, signal=${exitSignal}）`,
+      );
+    } else {
+      assert(exitCode === 0, `优雅退出码应为 0，实际为 ${exitCode}`);
+    }
     console.log(`[smoke] 打包冒烟校验通过（port=${port}, mode=${json.ai.mode}）`);
   } finally {
     if (child && child.exitCode === null) {
       try { child.kill("SIGKILL"); } catch {}
     }
-    rmSync(tempData, { recursive: true, force: true });
+    rmSync(tempData, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
 

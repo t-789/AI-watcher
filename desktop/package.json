@@ -5,6 +5,11 @@
   "private": true,
   "type": "module",
   "description": "AI Watcher 桌面端控制壳",
+  "homepage": "https://github.com/t-789/AI-watcher",
+  "author": {
+    "name": "AI Watcher",
+    "email": "noreply@ai-watcher.local"
+  },
   "main": "src/main.mjs",
   "scripts": {
     "prepare-build": "node scripts/prepare-build.mjs",
