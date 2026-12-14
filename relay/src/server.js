@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
 import { forwardBochaSearch, forwardChatCompletions } from "./upstream.js";
 import { renderAdminHtml } from "./admin-page.js";
+import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
+import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
 
 function sha256Buf(value) {
   return createHash("sha256").update(String(value ?? "")).digest();
@@ -658,6 +660,50 @@ export function createRelayApp({
 
       if (method === "GET" && path === "/health") {
         sendJson(res, 200, { ok: true });
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path === "/") {
+        const html = renderHomeHtml();
+        res.writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "content-length": String(Buffer.byteLength(html)),
+          "cache-control": "public, max-age=60",
+          "x-content-type-options": "nosniff",
+        });
+        res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path === "/download") {
+        const html = renderDownloadHtml(loadReleasesManifest(config.downloadsDir));
+        res.writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "content-length": String(Buffer.byteLength(html)),
+          "cache-control": "no-cache",
+          "x-content-type-options": "nosniff",
+        });
+        res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path === "/about") {
+        const html = renderAboutHtml();
+        res.writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "content-length": String(Buffer.byteLength(html)),
+          "cache-control": "public, max-age=60",
+          "x-content-type-options": "nosniff",
+        });
+        res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path.startsWith("/downloads/")) {
+        let filename = "";
+        try {
+          filename = decodeURIComponent(path.slice("/downloads/".length));
+        } catch {
+          sendError(res, 400, "invalid_asset_name", "文件名编码无效");
+          return;
+        }
+        serveDownloadFile(req, res, method, config.downloadsDir, filename);
         return;
       }
       if (method === "GET" && path === "/admin") {

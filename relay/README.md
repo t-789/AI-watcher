@@ -29,3 +29,17 @@
    ```
 2. 将 `dist/asr-bundles/` 同步到服务器的 `/var/lib/ai-watcher-relay/asr-bundles/`。
 3. 在 `/etc/ai-watcher-relay/relay.env` 中配置 `RELAY_ASR_DIR=/var/lib/ai-watcher-relay/asr-bundles` 并重启服务，即自动开放 `GET /v1/assets/asr/manifest.json` 与支持 `Range` 断点续传的静态归档下载。
+
+## 官网与桌面端安装包托管
+
+中转站内置官网前端页面：
+
+- `GET /`：项目首页（品牌介绍与下载入口）
+- `GET /download`：桌面端下载页（自动识别访客系统并推荐对应安装包，下方列出全部支持系统）
+- `GET /about`：项目与插件功能介绍页
+
+配置桌面端安装包分发：
+
+1. 将桌面端构建产物（支持 `macOS Apple Silicon` `.dmg`/`.zip`、`Windows x64` `.exe`/`.zip`、`Linux x64` `.AppImage`/`.deb`）上传至服务器目录，例如 `/var/lib/ai-watcher-relay/downloads/`。
+2. 可选在该目录放置 `manifest.json`（指定版本号、发布日期、展示顺序与 `sha256`）；若未提供 `manifest.json`，服务会自动扫描目录中符合 `AI-Watcher-<version>-(mac-arm64|win-x64|linux-x64).<ext>` 命名的最新版本文件。
+3. 在 `/etc/ai-watcher-relay/relay.env` 中配置 `RELAY_DOWNLOADS_DIR=/var/lib/ai-watcher-relay/downloads` 并重启服务，即开放 `GET /downloads/manifest.json` 与支持 `Range` 断点续传的 `GET /downloads/<filename>`。
