@@ -1,14 +1,14 @@
 // 推荐流分析面板（「推荐观察 → 浏览分析」）。
 //
 // 结构与顺序：
-//   1. 解读：由说话层（src/server/stream-analysis/speech.js）把 SemUnit 成句，最多 NARRATIVE_MAX 句。
+//   1. 解读：表述层（src/server/stream-analysis/express.js + core/stream-analysis/expression/）
+//      把事实单写成四段话（你实际做的 / 平台那边 / 对照 / 结论）。
 //      **没有 Key / 调用失败 / 输出不合规时不出任何固定文案**，只说"需要配置 API Key"或"这次没能生成"，
-//      并把结构化依据留在下面（本轮硬规则：取消"不用大模型的说话模式"）。
-//   2. 判定：新逻辑（D1–D14）的结构化产出——八种差距、行为形态、派生结论。
-//      这三块**只摆字段**（名称 / 三态 / 依据 / 撤回条件），不生成句子；措辞那一步还没动。
-//   3. 依据：两栏对照数据（这次我看了什么 / 平台正在推荐什么）、样本与口径、命中事件。
+//      并把依据留在下面。
+//   2. 依据：表述层给出的、支撑上面每条结论的事实（含精确数字，由本地计算）。
 //
-// 口径：解读句里不出现数字；数字只留在判定与依据区（带字段名，便于核对）。
+// 口径：解读里不出现数字；数字只留在依据区。
+// 取数：打开抽屉时取一次，之后不自动刷新（见下方 PENDING_POLL_* 的说明）。
 // 样式只注入本面板自己的 CSS，复用抽屉的 .aw-sec / .aw-btn。
 
 (() => {
@@ -17,7 +17,14 @@
   NS.__panelLoaded = true;
 
   const HOST_ID = "ai-watcher-host";
-  const REFRESH_MS = 2000;
+  // 取数策略（2026-12-14 改）：**打开期间不自己刷新**。
+  // 原来是 2 秒一取：数据每落一点（新曝光、可见时长累积）事实单就换一次身份，表述层就再调一次模型，
+  // 于是面板开着不动也在反复请求，写出来的话几乎一样。现在的口径是——
+  //   ① 打开时取一次（这次取的是"新结论"）；
+  //   ② 只有解读还在生成时追取，且最多 PENDING_POLL_MAX 次就停；
+  //   ③ 其余一律等用户自己点「刷新」，或关掉抽屉再打开。
+  const PENDING_POLL_MS = 1500;
+  const PENDING_POLL_MAX = 12;
   const STYLE_ID = "stream-analysis-panel-style";
 
   // 配色取 docs/FRONTEND_DESIGN_SYSTEM.md §3：浅蓝 #EEF5FF / 观察结论 #E4EFFF / 冷灰正文 #F6F8FA /
@@ -109,10 +116,14 @@
   // ---------- 状态 ----------
 
   let lastProfile = null;
-  let timer = null;
-  let container = null;
   let lastError = null;
   let refreshing = false;
+  let container = null;
+  /** 本次打开是否已经取过：取过就不再自动取，切页签回来只重画。 */
+  let loaded = false;
+  /** 只给"解读还在生成"用的追取计时器。 */
+  let pollTimer = null;
+  let pollLeft = 0;
 
   function send(msg) {
     return new Promise((resolve) => {
@@ -127,11 +138,17 @@
     });
   }
 
-  async function refresh() {
-    if (refreshing) return;
+  /**
+   * 取一次 profile。
+   * @param {boolean} fresh true = 让服务端丢掉这一份事实单的旧结论、重新生成（打开与手动刷新走这条）；
+   *                        false = 能复用就复用（只在追"还在生成"的时候用）。
+   * @returns {Promise<object|null>} 本次拿到的 profile（拿不到就是上一次的）
+   */
+  async function refresh(fresh = false) {
+    if (refreshing) return lastProfile;
     refreshing = true;
     try {
-      const res = await send({ type: "mineProfile" });
+      const res = await send(fresh ? { type: "mineProfile", fresh: true } : { type: "mineProfile" });
       if (res && res.ok && res.data) {
         lastProfile = res.data;
         lastError = null;
@@ -139,14 +156,44 @@
         lastError = (res && res.error && res.error.message) || "本地服务未响应";
       }
       renderInto();
+      return lastProfile;
     } finally {
       refreshing = false;
     }
   }
 
-  /** 解读还在生成时取快一点（服务端已经把慢的模型调用挪到后台）。 */
-  function refreshDelay() {
-    return lastProfile?.expression?.reason === "pending" ? 1000 : REFRESH_MS;
+  function stopPoll() {
+    if (pollTimer) clearTimeout(pollTimer);
+    pollTimer = null;
+    pollLeft = 0;
+  }
+
+  /** 解读还在生成时的追取：最多 PENDING_POLL_MAX 次，拿到结果或面板收起来就停。 */
+  function startPoll() {
+    if (pollTimer || pollLeft > 0) return;
+    pollLeft = PENDING_POLL_MAX;
+    const tick = async () => {
+      pollTimer = null;
+      if (!container || pollLeft <= 0) return;
+      pollLeft -= 1;
+      const profile = await refresh(false);
+      if (!container) return;
+      if (!profile || profile.expression?.reason !== "pending" || pollLeft <= 0) return;
+      pollTimer = setTimeout(tick, PENDING_POLL_MS);
+    };
+    pollTimer = setTimeout(tick, PENDING_POLL_MS);
+  }
+
+  /**
+   * 取一次。`fresh` 由调用方决定：打开面板与点「刷新」是真取新的，追 pending 是复用。
+   * **不再有固定节拍**：这里只发一次请求，之后要么等用户动手，要么等生成结束。
+   */
+  async function load(fresh) {
+    stopPoll();
+    // **先记"取过了"**再等结果：请求还在路上时如果又画了一次，不该再发一次。
+    loaded = true;
+    const profile = await refresh(fresh === true);
+    if (profile && profile.expression && profile.expression.reason === "pending") startPoll();
   }
 
   // ---------- 渲染 ----------
@@ -229,7 +276,8 @@
       button.disabled = true;
       button.textContent = "读取中…";
       try {
-        await refresh();
+        // 用户主动点：这是"看得见的一次请求"，取新的结论。
+        await load(true);
       } finally {
         button.disabled = false;
         button.textContent = label;
@@ -413,26 +461,30 @@
 
   // ---------- 对外接口（overlay.js 调用） ----------
 
+  /**
+   * 画进容器。**只在本次打开还没取过的时候发一次请求**：
+   * 切页签切回来只重画，不会因为来回点就反复要新结论。
+   */
   NS.render = function render(target) {
     container = target || null;
-    // 先立骨架：不用等第一次接口回来就有框架
+    // 先画（有上一次的就先给上一次的，没有就立骨架），再去取
     renderInto();
-    refresh().catch(() => {}).finally(() => schedule());
+    if (!loaded) void load(true);
   };
 
-  /** 自己调度而不是固定节拍：解读还在生成时 1 秒一取，其余 2 秒。 */
-  function schedule() {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (!container) return;
-      if (container.hidden) { schedule(); return; }
-      refresh().catch(() => {}).finally(() => schedule());
-    }, refreshDelay());
-  }
+  /**
+   * 抽屉打开时调用：本次打开算新的一轮。
+   * 保留上一次的内容继续显示，只是允许再取一次新结论——不用先白一下。
+   */
+  NS.newSession = function newSession() {
+    stopPoll();
+    loaded = false;
+    lastError = null;
+  };
 
+  /** 抽屉收起 / 切到别的页签：停掉计时器，不留在页面上空转。 */
   NS.stop = function stop() {
-    if (timer) clearTimeout(timer);
-    timer = null;
+    stopPoll();
     container = null;
   };
 
@@ -448,10 +500,6 @@
    */
   NS.renderOverviewInto = function renderOverviewInto(target, profile) {
     if (!target) return false;
-    const root = (typeof target.getRootNode === "function" && target.getRootNode() instanceof ShadowRoot)
-      ? target.getRootNode()
-      : shadowRootOf();
-    if (root) ensureStyle(root);
     target.textContent = "";
     const node = renderOverview(profile);
     if (!node) return false;

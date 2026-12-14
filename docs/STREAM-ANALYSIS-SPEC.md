@@ -12,6 +12,11 @@
 - 去重键包含运行、会话、页面上下文、访问序号、视频及进入视口的序号。刷新或重试使用各事件原访问。旧客户端可省略访问序号。
 - 平台侧默认按首页计算。首页没有可用样本时单独用相关推荐，搜索独立计数。对照分布使用同一上下文，观察侧按对应可见时长加权。主上下文、分母、推断和未知类别须可回查。
 - [分类配置](../config/stream-analysis/category.json)、[窗口配置](../config/stream-analysis/window.json)与[阈值](../config/stream-analysis/thresholds.json)分别定义分类、窗口和演示门槛。运行跨度来自观测时间，默认决策窗口最多 30 条曝光、跨度最多 10 分钟。当前阈值为 T0 演示值。
+- **观察窗口（2026-12-14 改）**：`GET /api/mine/profile` 读的是**最近 30 天、跨 run** 的观测，不再是"本次运行"。
+  原因是 run 在**每次启动服务**时新建，真实库里 13 个 run 各自只有几十到一百多条曝光，按 run 算面板永远只能说"记录还太少"。
+  取 30 天是为了让判定层的三个窗（now 7 天 / prev 7 天 / ref 7 天 = 21 天）都有数据，再留余量。`POST /api/mine/reset` 因此清掉**全部**观测（内容元数据与目标版本史保留），
+  否则清完还能看到别的 run 的数据。回归见 `tests/stream-analysis/window.test.js`。
+
 
 ## 事件与依据
 
@@ -173,7 +178,7 @@ node counter/建模/_自验/contract-shape.mjs    # 新字段齐全、旧字段�
 | 文件 | 职责 |
 | --- | --- |
 | [`speech.js`](../src/server/stream-analysis/speech.js) | `SemUnit[]` + 全局禁语表 + 篇幅上限（`NARRATIVE_MAX`）→ 一句一个单元。只经 `ai.rawChat`（`src/server/ai.js` 唯一出口）发请求，复用用户已保存的配置/凭据；有内存缓存（同一单元集合 + 同一端点×模型身份） |
-| [`text-llm.js`](../src/server/stream-analysis/text-llm.js) | 用户目标原文 + 选项 → 受控 JSON（13 类目权重 / 关键词 / 排除项 / 时间预算 / 期限 / 方向 / influence），逐字段校验；失败退回纯规则解析器（`core/models/text.js`），并把 `influence` 压到 `0` |
+| ~~`text-llm.js`~~ | **已删除（2026-12-12 输入减法）**：分析不再读文本框，`models/text.js` 与 `text-llm.js` 一并移除；目标只剩 `intent_mode` 一个名字。台账 `数据结构大作业/counter/建模/19_输入减法台账.md` |
 
 成句的六条硬规则（`checkSpeechLine`，不合规**整句丢弃**，不改写、不补句）：
 

@@ -102,14 +102,13 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 
 | 方法和路径 | 输入与响应 |
 | --- | --- |
-| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态。兼容增补只读字段 `extension_last_seen_at`（ISO 时间或 `null`）、`managed_by_app`（布尔）与 `runtime_mode`（`relay \| byok \| offline \| local_credentials`） |
-| GET/POST `/api/display-settings` | 读写显示字号偏好 `text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`），持久化于 `config.display_text_size` |
+| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态 |
 | GET `/api/profile` | `days` 限 1–30。扩展显式请求 7 天。当前直接省略参数时夹到 1 天。返回 Snapshot、建议叙述及推荐候选 |
-| POST `/api/goal` | `goal_text`、`intent_mode`，可附 `exclusions`、`defer_analysis`。返回 GoalProfile。异步模式通过 `analysis_pending` 表示后台处理 |
+| POST `/api/goal` | **只有两个用户输入**：`goal_text`（必填，非空，最长 200 字）与 `intent_mode`（`relax / learn_event / skill / exam / cure`，非法值回落到 `relax`）。可附 `exclusions`（推荐线用来排候选）、`goal_topics`（推荐线的主题权重）、`exploration_level`、`defer_analysis`。返回 GoalProfile；异步模式通过 `analysis_pending` 表示后台处理。**2026-12-12（输入减法）起不再接受** `budget_min` / `horizon_days` / `done_kind` / `done_n` / `done_text` / `categories`：这些选项在界面上从来没有生产者，`goal_text` 也因此恢复为必填。`goal` 表的 `done_text` / `goal_opts` 两列同步停用（旧库不迁移，只停止引用）。清单见 `数据结构大作业/counter/建模/19_输入减法台账.md` |
 | POST `/api/feedback` | `content_id`、`correction`、可选 `topics`，用于主题更正。人工更正标为 `manual` |
 | POST `/api/pause` | 传布尔 `paused`，返回采集开关状态。浏览分析遵守全局暂停 |
 | GET `/api/export` | 主库 JSONL，每行用 `type` 区分。含记录、目标、核验和诊断等支持的类型 |
-| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared`；保留显示字号偏好 `display_text_size` |
+| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared` |
 | POST `/api/issues`、GET `/api/diagnostics` | 提交问题记录、读取本机诊断汇总 |
 
 算法与样本门槛见[推荐观察](RECOMMENDATION-SPEC.md)。
@@ -146,13 +145,14 @@ export function parseGoalText(text, intentMode): GoalProfile  // 无 AI 的关�
   behavior_cmp: { D: number|null, by_topic: [{t, u, p, diff}] } | null,
   goal_cmp:     { D: number|null, by_topic: [{t, g, p, diff}] } | null,
   trend: { prev_entropy: number|null, entropy_delta: number|null, prev_top_source_share: number|null } | null,
-  alerts: [{ rule_id, severity: "info"|"warn", title, detail, evidence: [{exposure_id, content_id, title, url, at}], suggestion, thresholds_used }],
+  alerts: [{ rule_id, severity: "info"|"warn", title, brief, detail, evidence: [{exposure_id, content_id, title, url, at}], suggestion, thresholds_used }],
   notes: string[]   // 例如 "样本量不足，仅展示基础统计"；界面必须原样显示
 }
 ```
 规则（严格照实现，界面按 `alerts` 渲染）：
 `output_concentration` / `goal_gap` / `behavior_gap` / `repeat_heavy` / `source_concentration` / `narrowing`。
 门槛不满足 → 该规则不触发，并在 `notes` 里写明缺什么。**没有证据就不要出结论。**
+`brief`（2026-12-13 新增，兼容增补）是一句人话，供建议卡的"为什么"使用；`detail` 是可展开的依据，保留数字、不用口径词（熵/门槛/D=/窗口），阈值看 `thresholds_used`。
 
 ### 近期记录
 
@@ -173,10 +173,8 @@ recent: {
 
 | 方法和路径 | 输入与响应 |
 | --- | --- |
-| GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
-| POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
-| GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
-| POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
+| GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup` 及诊断 |
+| POST `/api/verify` | 可传 `force` 重核。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
 | POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404 |
 | POST `/api/verify/source-link` | 检查来源链接的可访问状态。访问状态与事实结论分开 |
 
@@ -192,8 +190,7 @@ recent: {
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
 | `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion` |
-| `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
-| `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` |
+| `auto_open_eligible` | 证据层的资格。顶层 `popup` 还排除旧版、越门控和历史判错。扩展执行分类静音、去重和每日限额 |
 | `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
 | `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, fetched_at}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为返回条数，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 
@@ -260,7 +257,9 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | POST `/api/mine/ingest` | `items` 与 `events`，各事件可带访问标识；错误和失败保留在本模块 |
-| GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / normative / claims / strategy / advice / plan / progress / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段 |
+| GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / claims / platform / combined / goal / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段。`plan / progress / normative / strategy / advice` 已于 2026-12-12 输入减法中删除 |
+| GET `/api/mine/profile?fresh=1` | 同上，但**作废这一份事实单已经算好的解读**并重新生成（2026-12-14 增补）。不带 `fresh` 时服务端可以复用上一次结果：同一批数据（结论集合没变，只是数字动了几条）不会重复调用模型。前端只在"用户主动要一次新结论"时带它——打开抽屉后第一次进「浏览分析」、以及面板上的「刷新」 |
+| — | **观察窗口（2026-12-14 改）**：读最近 **30 天、跨 run** 的观测（原来只读 `run_id` 当前那条；30 天是为了覆盖判定层的三个窗：now 7 + prev 7 + ref 7）。`POST /api/mine/reset` 相应清掉**全部**观测（items 与 goal_history 保留），否则清完还会看到别的 run 的数据 |
 | GET `/api/mine/ball?bvid=<BV>` | 悬浮球专用：按新逻辑 D8 做条目级前瞻并给策略，不等表述层（见“悬浮球的快通道”） |
 | GET `/api/mine/status` | 计数、AI 状态、分类信息 |
 | POST `/api/mine/walkthrough` | 写入界面走查资料 |
@@ -285,69 +284,116 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 ### 新逻辑模型层（`models_version = "newlogic/v1"`）
 
-代码在 `src/core/stream-analysis/newlogic/`（纯函数，10 个文件；规格副本在 `数据结构大作业/counter/建模/代码级/`，两份逐字节一致），由 `src/server/stream-analysis/profile.js` 的 `modelsFor()` 装配。链路 N1–N20 与卡片 D1–D14 见[新逻辑说明](STREAM-ANALYSIS-NEW-LOGIC.md)。
+代码在 `src/core/stream-analysis/newlogic/`（纯函数，**10 个 `.mjs`**；`03_plan.mjs` 已随 2026-12-12 输入减法删除；规格副本在 `数据结构大作业/counter/建模/代码级/`，两份逐字节一致），由 `src/server/stream-analysis/profile.js` 的 `modelsFor()` 装配。链路 N1–N20 与卡片 D1–D14 / D15 / S1–S7 / J 见[新逻辑说明](STREAM-ANALYSIS-NEW-LOGIC.md)。
 
 | 字段 | 含义 |
 | --- | --- |
 | `models_version` | 固定字符串 `"newlogic/v1"`；为 `null` 说明判定层组装失败（界面只显示"这次没算出结论"） |
-| `gaps` | **八条，固定顺序** `D1_direction / D2_volume / D3_horizon / D4_depth / D5_initiative / D6_consistency / D7_exclusion / D8_feasibility`。每条 `{key, state:"on"\|"off"\|"unknown", value, evidence:string[], reason}`。**没有计划时八条全 `unknown` 且 `reason="no_plan"`**；判不了的原因码见下 |
+| `gaps` | **两条**：`D6_consistency`（**恒 `unknown(threshold_uncalibrated)`**，DR-N14：M6 §4.3 要求 `k` 由 P90 校准后才开）与 `D9_intent_form`（意图落差，见下）。每条 `{key, state:"on"\|"off"\|"unknown", value, evidence:string[], reason}`；`D9` 另有 `reason_text`（人话）与 `intent` |
+| `intent_form` | **2026-12-12 新增**（M12/M13）：`{key:"D9_intent_form", state, reason, reason_text, value:null, evidence[], basis[], intent}`。`value` 恒 `null`——它是形态判定，不是分数。`on` 只表示"这条形态判据触发了"，**不表示"没达成目标"**（达成要判据，已删） |
+| `attribution` | **2026-12-12 新增**（M14）：`{state:"on"\|"off"\|"unknown", platform:[{id,name}], user:[{id,kind}], reason}`。只在 `D9=on` 时给两侧事实，每侧 ≤2 条，**只并列不因果**；`state:"off"` 表示没有落差可归因 |
 | `forms` | `{form, evidence:string[]}[]`，`form` 取 `F1_fast_switch / F2_deep_view / F3_concentrated / F4_spread / F5_accelerating / F6_follow_supply / F7_revisit`。可同时成立多条，也可以为空数组 |
-| `supply` | 供给形态：`{n, unknown_rate, comp{类目:占比}, richness, rep_entropy, rep_run, rep_up, tempo_dur, tempo_gap, tier{}, wrap, coverage[{cat, plan_weight, supply_share, gap}], alignment, exploration, flags{usable_comp, tempo_fast, tempo_slow, tier_single, coverage_gap}}` |
-| `normative` | 规范三态：`{state:"achieved"\|"deviated"\|"unknown", reason, basis:string[]}`。**没有第四态**；判据只能来自用户写下的 `done_text` |
-| `claims` | 派生结论（已过治理四栏）：`{id:"C01"…"C14", kind:"discrepancy"\|"pattern"\|"normative", inputs:string[], rule:"threshold"\|"all", claim:{subject,relation,object}, strength:"on"\|"hint", limits:string[], counter:string[], temporality, scope, grade, value, visible}`。缺任何一栏的结论在服务端就被丢掉，不会出现在响应里 |
-| `strategy` | 策略 `{action:"continue"\|"switch"\|"search"\|"close"\|null, scope:"item"\|"session"\|"direction"\|null, basis:string[]}`。`action=null` 表示不表态；**动作空间只有这四个 + 沉默**，没有“改计划” |
-| `advice` | 给「概览」页直接摆的摊平结果：`{action, scope, basis[], cats:string[], search:{query,url}\|null}`。`cats` 是计划权重大、供给里几乎没出现的方向；`search.url` 由服务端拼（扩展不硬编码搜索地址） |
-| `plan` | 计划摘要 `{present, topics, keywords[], exclude[], done{kind:"count"\|"minutes"\|"finish"\|"unspecified", n?, text?}}`。**缺失成分一律 `null`，不补默认值** |
-| `progress` | 预算消耗 `{used_min_today, budget, remain}`；没有预算时三个值都是 `null` |
-| `uncalibrated` | 还没用真实数据校准的阈值名数组（全部 `tier="T0"`）。界面据此说明“阈值未校准”，避免读者以为这些数字已经验证过 |
+| `supply` | 供给形态：`{n, unknown_rate, comp{类目:占比}, richness, rep_entropy, rep_run, rep_up, tempo_dur, tempo_gap, tier{}, wrap, flags{usable_comp, tempo_fast, tempo_slow, tier_single}}`。`coverage` / `alignment` / `exploration` / `flags.coverage_gap` 已删除 |
+| `claims` | 派生结论（已过治理四栏）：`{id, kind:"discrepancy"\|"pattern"\|"trend", inputs:string[], rule:"threshold"\|"all", claim:{subject,relation,object}, strength:"on"\|"hint", limits:string[], counter:string[], temporality, scope, grade, value, visible}`。缺任何一栏的结论在服务端就被丢掉，不会出现在响应里。**现在还产得出的**：`C09`–`C11`、`C15`–`C21`（平台线，走 `platform` 字段）、`C22`、`C28`、**`C29 意图落差`**（`strength` 恒 `hint`） |
+| `platform` | **平台线**：`{id:"C15"…"C21", name, state:"on"\|"off"\|"unknown", value, evidence:string[], reason, strength:"hint"}[]`。C15 供给收窄 / C16 来源单一 / C17 热度为主 / C18 出现新类目 / C19 模式持续 / C20 偏好贴合 / C21 自我强化（复合）。只描述可观测供给结构，不含平台意图或画像 |
+| `combined` | **合成线**：`{id:"C22", name, state, value, evidence, reason, strength:"hint"}[]`。C22 顺流。C23 逆流（依赖用户关键词）与 C24/C25 已删除 |
+| `goal` | 目标摘要 `{present:boolean, intent_mode:string\|null, versions:number}`。**这是"用户说了什么"在判定层的全部可见形态**：意图名 + 改过几次。计划 / 预算 / 期限 / 判据 / 排除项 / 关键词都不再存在 |
+| `uncalibrated` | 还没用真实数据校准的阈值名数组（全部 `tier="T0"`，现在 44 条）。界面据此说明“阈值未校准”，避免读者以为这些数字已经验证过 |
 
-`gaps[].reason` 取值：`no_plan / no_plan_topics / insufficient_known / no_budget / no_horizon_or_criteria / no_pace_series / no_criteria_or_samples / plan_not_directed / no_exclude / missing_budget_horizon_criteria`。前三者要分开：**没有计划、计划里解析不出方向、归类未知太多是三件事**。
+**已停用字段（2026-12-12 输入减法）**：`plan`、`progress`、`normative`、`strategy` 不再返回。
+它们分别依赖"用户会写下计划 / 会给预算 / 会给判据 / 会有可对照的方向"，而界面上从来只有
+「文本框 + 意图下拉」两个控件。完整清单与误伤记录见 `数据结构大作业/counter/建模/19_输入减法台账.md`。
+
+**`advice` 回来了，但含义变了（2026-12-12 表述层四步改造）**：
+`/api/mine/profile` 的 `advice` 现在是**建议内容** —— `{action: "search"|null, text, search?: {query, url}}`，
+由本地按事实单拼（`stages.advice`），**不经模型**，且 `action="search"` 时前端才渲染那条「搜一下「query」」的链接
+（`extension/content/stream-analysis-panel.js:344–351`，查询词只能来自"用户面前出现过、他自己没点开/已经消失"的类目）。
+注意**同名不同义**：球那条路径（`buildBallModels`）里的 `advice` 仍然是打断限流配置
+（`ball_min_visible_ms / cooldown_h / per_session_max / min_gap_s`）。改这个键之前先确认是哪一条路径。
+
+`gaps[].reason` 取值：`threshold_uncalibrated`（D6）、`no_goal` / `few_samples` / `low_known` / `goal_changed` /
+`no_session` / `no_accept` / `few_accepts` / `intent_disabled` / `intent_unknown` / `missing_field:<名>` / `no_pubdate` /
+`no_procedural_content` / `no_base` / `windows_not_comparable` / `intent_stale`（D9，人话在 `09_intent.mjs` 的 `INTENT_REASON_TEXT`）。
+`D9` 的 `off` 也会带原因码（`no_repeat` / `attention_dropping` / `completion_ok` / `recency_ok` / `decreasing` / `directed_present`），
+供审计用，**不上屏**。
+
+> **`models_version` 仍是 `newlogic/v1`**：本次只新增字段与两个差距键，没有改既有字段含义。
+> 升 v2 会打破 `tests/stream-analysis/server.test.js` 里写死的 `models_version === "newlogic/v1"`（测试由用户维护）。
 
 - 阈值全部是 `T0`（设计决定 / 沿用冻结值），没有一条来自文献；真实数据未校准，出现“判不了”是预期输出，不是错误。
 - 这一层失败只记日志、返回 `null`：`profile.models_version=null`，其余字段按缺失处理，**不返回 500**。
-- 界面读法：浏览分析面板只渲染 `expression`（解读 / 依据），抽屉「概览」页渲染 `expression.overview`。`gaps` / `forms` / `claims` / `advice` / `supply` / `normative` 是判定层字段，只供表述层与诊断使用，不直接上屏。
+- 界面读法：浏览分析面板只渲染 `expression`（解读 / 依据），抽屉「概览」页渲染 `expression.overview`。`gaps` / `forms` / `claims` / `platform` / `combined` / `supply` 是判定层字段，只供表述层与诊断使用，不直接上屏。
+- **2026-12-12（输入减法）之后的概览**：`expression.overview` 恒为 `null`（原三块来源全部随目标侧输入删除），
+  面板显示「这次没有可以给的方向建议。」。复建计划见 `20_减法后剩余工作计划.md` 的 W2。
+
+### 分类口径（唯一真源，2026-12-12 统一）
+
+分类只有一个真源：`src/core/taxonomy.js`。
+
+| 层 | 内容 | 用在哪 |
+|---|---|---|
+| **规范类目**（13） | 动画 · 游戏 · 知识 · 科技 · 生活 · 美食 · 影视 · 音乐 · 舞蹈 · 时尚 · 资讯 · 体育 · 其他 | 浏览分析的 `cat_l1`（`config/stream-analysis/category.json` 与 `lexicon.json`）、目标解析的关键词表（`CATEGORY_KEYWORDS`）、打标提示词（模型按类目分类） |
+| **主题**（10） | tech · science · game · anime · film_tv · music · study · life · sports · news | 主画像分布、悬浮球、推荐匹配——**是类目的投影**，不是第二套分类 |
+
+投影规则：`CATEGORY_TO_THEME` + `THEME_SPLIT`（知识按 0.5/0.5 分给 science 与 study；"其他"不投影）。打标结果先落 `categories`（类目），再由 `projectToThemes` 投影成 `topics`（主题），接口字段不变；`probe-taxonomy` 对账 `category.json` / `lexicon.json` / `constants` / `ai.js` 四处，任何一处漂移都会红（`models/text.js` 已在 2026-12-12 输入减法中删除，对账项改为"确认该文件不存在"）。
 
 ### 悬浮球的快通道 `GET /api/mine/ball?bvid=`
+
 
 球按秒级轮询，所以它有一条自己的路径：不跑旧管线、不读历史、不组装 `discourse`/`overview`、**不等表述层**，也不写 `run.summary`。字段：
 
 | 字段 | 含义 |
 | --- | --- |
-| `ball` | `"good" / "bad" / null`，**只是外观映射**：`prospective.state="continue"` → `"good"`，`"switch"` → `"bad"`，其余（含 `abstain`）→ `null`。不含任何文字 |
-| `prospective` | D8 条目级前瞻 `{state:"continue"\|"switch"\|"abstain", reason, evidence:string[]}`。`reason` 取 `no_plan / no_ledger / no_target / insufficient / excluded / budget_over / reopen_after_reject / on_dir_and_invested / evidence_thin` |
-| `strategy` | 同 `profile.strategy`（换方向 / 搜一下 / 关掉不依赖当前条目，所以带不带 `bvid` 都会算） |
-| `match` | D12 条目匹配 `{on_dir, dir_weight, excluded, duration_fit, up_repeat, is_ad, age_days}`；没有 `bvid` 或条目不在账本里时为 `null` |
-| `verdict` | **兼容字段**：`{state, reason, decided_by}`，`decided_by` 恒为 `"D8"`，`state` 就是 `prospective.state` |
+| `ball` | 恒为 `null`（2026-12-12 输入减法：条目级前瞻已删除）。保留键名是为了让前端"读到 null 就不显示"，不至于读 `undefined` 抛错 |
+| `prospective` | 恒为 `null`（同上）。D8 的判据是"这一条与用户写下的目标是否一致"，目标侧只剩一个意图名 |
+| `strategy` | 恒为 `null`（同上）。四个动作（继续 / 换方向 / 搜一下 / 关掉）的依据全部依赖已删除的判据 |
+| `match` | 恒为 `null`（D12 条目—计划匹配随计划一起删除） |
+| `verdict` | 恒为 `null`（D8 的兼容投影） |
 | `current` | 已不再返回（`bvid` 由扩展从页面地址取）。诊断信息看 `samples` |
-| `advice` | 界面侧约束 `{ball_min_visible_ms, cooldown_h, per_session_max, min_gap_s}`，数值来自冻结基准，扩展只读不算 |
-| `samples` / `ball_min_visible_ms` / `baseline_version` / `text_source` / `took_ms` / `internal` | 诊断：样本、门槛值、基准版本、目标文本来源、本次耗时（毫秒）、内部层是否启用 |
+| `advice` | 界面侧约束 `{ball_min_visible_ms, cooldown_h, per_session_max, min_gap_s}`，数值来自冻结基准，扩展只读不算。**这个 `advice` 是界面策略，与被删除的 `profile.advice`（建议动作）不是一回事** |
+| `samples` / `ball_min_visible_ms` / `baseline_version` / `goal_present` / `reference` / `took_ms` / `internal` | 诊断：样本、门槛值、基准版本、有没有目标、查询用的 bvid、本次耗时（毫秒）、内部层是否启用 |
 
-- **不带 `bvid` 时不猜**：`prospective.state="abstain"`、`reason="no_target"`、`ball=null`。扩展每次轮询都从 `location.pathname` 取当前视频的 BV 号一起发过来。
-- 页面上的那条视频不在条目账本里（还没被采集到）时同样 `no_target`。
+- **球现在是沉默的**：没有 `ball` 值，扩展不显示建议（`overlay.js` 的 `no_ball` 分支），悬浮球本身仍可点开抽屉。
+  恢复条件与顺序见 `20_减法后剩余工作计划.md` W1/W3。
+- 冷却与次数上限在扩展侧执行（同一条内容 24 小时一次、一轮最多 5 次、间隔 ≥60 秒）；服务端只给值，不管界面。
 - 冷却与次数上限在扩展侧执行（同一条内容 24 小时一次、一轮最多 5 次、间隔 ≥60 秒）；服务端只给值，不管界面。
 
 ### 表述层 `expression`（一个出口，没有 API 就不工作）
 
-判定层只产出结构化结论；用户读到的每个字都由表述层按「事实单」生成，分三块：
+判定层只产出结构化结论；用户读到的每个字都由表述层按「事实单」生成。
+**2026-12-12（表述层四步改造，定稿见 `counter/调优/12_表述定稿_五步与示例.md`）**：
+
+- 解读从"每条主结论一段、段首报名字"改成**固定四步**：① 你实际做的 → ② 平台那边 → ③ 对照 → ④ 结论（命名 + 机制 + 收口）。`readout` 仍是 `string[]`，**四段**。
+- 概览改成 **⑤ 建议 + 一句理由**，**零数字**；`direction` / `criteria` 永不产出（前端标题写死为「你想看的方向」「按你写的判据」）。
+- 建议走**本地**拼的 `profile.advice`（见下一节），不经模型。
+- 事实单新增 `base`（基础事实，每份都在）、`stages`（四步事实组）、`main_type`（主类型：`mismatch/optional/skim/vanish/aligned`）、`unopened`（出现过但一条没点开的类目）、`advice`。
+- **名字覆盖已废**：解读不再要求出现结论名（那会逼出术语标题段）；完整性改由"每条主结论一条依据 + 四步结构齐全"两件事保证。
+- `models_version` **仍是 `newlogic/v1`**：只增字段与改表述，未改既有字段含义；升版会打破 `tests/stream-analysis/server.test.js` 里写死的断言，而测试由用户维护。
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
-| `available` | boolean | 这次是否真的生成了可用的三块 |
+| `available` | boolean | 这次是否真的生成了可用的**解读** |
 | `reason` | string | `ok / pending / no_key / no_exit / failed / noncompliant / no_facts / no_claims / internal_off` |
 | `pending` | boolean | 只有 `reason="pending"` 时为 `true`：模型还在生成，下一次轮询再来取 |
-| `readout` | `string[]` | 解读：1–3 段，**不含数字**，覆盖所有成立结论（可合并） |
-| `evidence` | `{claim_id, text}[]` | 依据：每条结论 1 句，**含精确数字**（「31 条里 22 条」），数字必须来自该结论的 stat |
-| `overview` | `{headline?, basis?, direction?, criteria?}` | 概览：方向建议 + 为什么 + 方向覆盖 + 判据达成；`headline` 只能落在 继续/换方向/搜一下/先停下 |
+| `readout` | `string[]` | 解读：**正好四段**（①你实际做的 ②平台那边 ③对照 ④结论），**不含数字、不含口径词**；③ 只讲关系不下判断，④ 含命名 + 机制 + 收口；类目最多三个且 ④ 里不出现 |
+| `evidence` | `{claim_id, text}[]` | 依据：每**条主结论 1 句**（支撑结论最多 2 句），**含精确数字**，数字必须来自该结论的 stat |
+| `overview` | `{headline?, basis?}` | 概览：**⑤ 建议 + 一句理由**，**零数字**，本地组装不经模型；`direction` / `criteria` 永不产出；建议本身另见 `profile.advice` |
 | `model` | `string \| null` | 实际产出这份结果的模型名 |
 | `cached` | boolean | 是否命中缓存（事实单哈希 + 端点×模型身份） |
+| `partial` | boolean | `true` 表示**有一段没通过措辞规则被略去**，但主结论全部点名、每条主结论都有依据（`reason="ok_partial"`）；`available` 仍为 `true`。少的是措辞不合规的那一段，不是结论 |
 | `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉 |
-| `coverage_missing` | `string[]` | 解读漏掉的结论 id（非空即整次不可用） |
+| `coverage_missing` | `string[]` | 解读漏掉的**主结论** id（非空即不可用） |
+| `judgement_missing` | `string[]` | 与 `coverage_missing` 同源：主结论的名字没出现在解读里 |
+| `overview_ok` | boolean | 概览是否组装出来了（与解读可用性独立） |
 
 规则：
 
 - **没有 Key 就不工作**：`available:false` + `reason:"no_key"`，不生成任何模板句、不显示结构化数据；面板只显示「需要连接模型」和入口。
-- **事实单是唯一输入**（`buildFactSheet(models)`）：每条命题是完整一句话，每个 stat 是「动作 + 精确数字」；模型只能整串使用，不许换算、不许新增。
-- **校验器逐块裁决**（`expression/validate.js`）：解读不许有数字（类目名里的除外）、内部词、因果、替用户下判断；依据必须引用该结论自己的 stat、数字不许越界、`strength=on` 不许被说成「可能」；概览动作必须四选一、不许建议改计划、不许与解读矛盾。不合规**整块丢弃并重试一次**，仍不过就如实报 `noncompliant`，**不补模板句**。
+- **事实单是唯一输入**（`buildFactSheet(models)`）：每条结论带 `name / judgement（结论名 + 一句断言）/ fact / tier(main|support)`，每个 stat 是「动作 + 精确数字」；模型只能整串使用，不许换算、不许新增。
+- **判断优先**（D15）：解读第一段必须是判断（主结论名 + 断言），不是先摆现象最后才下判断；名字要原样出现，不许换成同义词。
+- **概览不经模型**：建议是"建议"，不是分析。动作短语、原因短语、缺口方向与判据都在本地拼，既不会和解读打架，也不额外花钱。
+- **校验器逐块裁决**（`expression/validate.js`）：解读不许有数字（类目名里的除外）、内部词、因果、替用户下判断、口径词（占比/条数/集中度/重合度/阈值/中位数）；`no_lead_conclusion`（第一段没有主结论名）直接判废；依据必须引用该结论自己的 stat、数字不许越界、`strength=on` 不许被说成「可能」；概览动作必须四选一、不许建议改计划。不合规**带逐段反馈重试**（解读 4 次，反馈里写明第几段、错在哪、原句是什么），仍不过就如实报 `noncompliant`，**不补模板句**；唯一的例外是 `partial`——四轮后仍有一段不合规、但主结论全覆盖且依据齐全时，交出去并置 `partial:true`。
+
 - **不挡首屏**：有 Key 时在后台生成，本次最多等 300ms，否则回 `pending`；同一张事实单只跑一次，失败 60 秒内不重试。
 - 只走 `src/server/ai.js` 唯一出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户凭据都由那条链路负责。
 
@@ -439,22 +485,4 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 
 **端点策略。** 只接受绝对 http(s)；远程必须 HTTPS，回环地址（`127.0.0.1`、`::1`、`localhost`、`*.localhost`）可显式用 HTTP；拒绝 URL 中的用户名、密码、查询串与片段；保留用户填写的路径前缀（含 `/v1`），后端统一拼接一次 `/chat/completions`；Bearer 认证；**不跟随重定向**，避免把 Key 带去别处。更换服务地址必须在同一次保存里录入该目的地的 Key。
 
-**桌面端托管运行态（可选，需环境变量 `APP_ADMIN_TOKEN` ≥16 字符）。**
-- 未设置 `APP_ADMIN_TOKEN`（如命令行 `npm start`）时，完全走上述 `credentials.sqlite` 与配对流程，`/api/internal/*` 不注册。
-- 设置 `APP_ADMIN_TOKEN` 时，`POST /api/local-credentials` 的 `status` 返回只读托管状态 `{ managed_by_app: true, runtime_mode, account, providers }` 且不生成配对码，其余写入动作返回 `403 managed_by_app`。
-- 开放仅限本机回环、拒绝任何 `Origin` 请求头、并以 `timingSafeEqual` 校验 `X-AI-Watcher-Admin-Token` 的两个内部接口：
-  - `POST /api/internal/runtime-config`：接收 `{ mode: "relay"|"byok"|"offline", model?, search?, account? }` 写入进程内存覆盖层（不落盘、不回显、不进日志），立即触发 `ai.refresh()` 与 `search.refresh()`。
-  - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search }`。
-
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
-
-## 本机用量与检索额度
-
-**账本隔离与日切口径。** 本地服务在同数据目录下维护独立 SQLite 文件 `usage.db`（WAL），建表 `usage_daily(day, kind, feature, provider, model, requests, cache_hits, prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens, updated_at)`，主键为 `(day, kind, feature, provider, model)`。`kind` 取 `llm | search`；`feature` 取 `label | verify | perspectives | narrative | stream_analysis | other`。仅存请求次数与 Token 数值聚合，不记录视频标题、URL、查询词或密钥。日切时区统一为北京时间 `Asia/Shanghai`（`search.js` 的每日计数与配额闸门同步使用北京时间日切）。`POST /api/reset` 不清空 `usage.db`，并保留 `config.search_daily_budget`。
-
-**博查每日检索上限。** 用户的每日上限设置持久化于主库 `config.search_daily_budget`（合法值：`0` 表示不设限制，或 `1 ~ 100000` 的整数；不能小于 `0`）。启动时优先级为：`config.search_daily_budget` > `SEARCH_DAILY_BUDGET` 环境变量 > 默认值 `1000`。通过 `search.setDailyBudget(limit)` 热更新，修改后即时生效且无需重启服务。
-
-| 方法和路径 | 请求 | 响应 |
-| --- | --- | --- |
-| `GET /api/usage` | 查询参数 `days?`（`1 ~ 90` 整数，默认 `7`；非法返回 `400 BAD_REQUEST`） | `{ ok:true, timezone:"Asia/Shanghai", days, today, totals, daily, by_feature, by_feature_today, budget:{day, used, limit, unlimited, source, provider, mode, budget_blocked}, settings:{search_daily_budget} }` |
-| `POST /api/usage/settings` | `{ search_daily_budget: number }`（`0 ~ 100000` 整数，负数/小数/字符串/超限返回 `400 BAD_REQUEST`） | 持久化并热更新检索上限，返回 `{ ok:true, settings:{search_daily_budget}, budget }` |

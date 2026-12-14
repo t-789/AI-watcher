@@ -1,64 +1,12 @@
-// 07_learn —— D13 采纳与有效性 + D10 结论治理
+// 07_learn —— D10 结论治理
 //
-// 采纳只做观察级；unobserved 不进分母；治理四栏填不满就拒绝输出。
-
-import { th } from "./00_baseline.mjs";
+// 本文件**不做建议的采纳与有效性统计**。
+// 2026-12-11 定：建议是开环的——给出后即结束，不记录用户是否照做、不算采纳率、不做前后差异。
+// 因此 D13（采纳与有效性）、`logAdvice`、`adoptionOf`、`adoptionRate`、`observationalEffect`
+// 与 `00_baseline` 的 ADOPT_* / SESSION_END_S 全部移除；将来也不以"建议被采纳"作为任何输入。
+// 阅读口径见 docs/STREAM-ANALYSIS-NEW-LOGIC.md §开环。
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
-
-/** 建议记录（字段与 D13 §1 一致）。 */
-export function logAdvice({ at, session_id = null, scope, action, target = null, basis = [], shown = true }) {
-  if (!["item", "session", "direction"].includes(scope)) throw new Error("bad scope: " + scope);
-  if (!["continue", "switch", "search", "close"].includes(action)) throw new Error("bad action: " + action);
-  if (!Array.isArray(basis) || basis.length === 0) throw new Error("advice needs basis");
-  return { at, session_id, scope, action, target, basis, shown: !!shown };
-}
-
-/** 单条建议是否被采纳。events: 建议之后的所有事件（open/play/search/pause）。 */
-export function adoptionOf({ advice, events = [], now }) {
-  if (!advice) return { state: "unobserved", evidence: [] };
-  const end = advice.at + th("ADOPT_WINDOW_S") * 1000;
-  const win = events.filter((e) => isNum(e.at) && e.at >= advice.at && e.at <= end);
-  if (win.length === 0) return { state: "unobserved", evidence: ["no_events_in_window"] };
-  const near = (bvid) => win.some((e) => e.bvid === bvid);
-  switch (advice.action) {
-    case "continue": {
-      const played = win.filter((e) => e.kind === "play" && e.bvid === advice.target);
-      const enough = played.some((e) => (e.play_seconds ?? 0) >= th("ADOPT_CONTINUE_S"));
-      return enough ? { state: "adopted", evidence: ["play>=30s"] } : { state: "not_adopted", evidence: ["no_enough_play"] };
-    }
-    case "switch": {
-      const opened = win.filter((e) => e.kind === "open" && e.bvid !== advice.target);
-      return opened.length > 0 ? { state: "adopted", evidence: ["opened_other"] } : { state: "not_adopted", evidence: ["no_other_open"] };
-    }
-    case "search": {
-      const searched = win.filter((e) => e.kind === "search");
-      return searched.length > 0 ? { state: "adopted", evidence: ["search_event"] } : { state: "not_adopted", evidence: ["no_search"] };
-    }
-    case "close": {
-      const ended = !win.some((e) => e.kind === "open" || e.kind === "play");
-      return ended ? { state: "adopted", evidence: ["session_idle"] } : { state: "not_adopted", evidence: ["still_active"] };
-    }
-    default:
-      return { state: "unobserved", evidence: ["unknown_action"] };
-  }
-  void near;
-}
-
-/** 采纳率：unobserved 不进分母；样本不足返回 null。 */
-export function adoptionRate(records = []) {
-  const adopted = records.filter((r) => r.state === "adopted").length;
-  const notAdopted = records.filter((r) => r.state === "not_adopted").length;
-  const denom = adopted + notAdopted;
-  if (denom < th("ADOPT_MIN_SAMPLE")) return { rate: null, denom, note: "few_samples" };
-  return { rate: Number((adopted / denom).toFixed(4)), denom, note: null };
-}
-
-/** 观察级差异：只报差值，不报因果。 */
-export function observationalEffect({ before = null, after = null } = {}) {
-  if (!isNum(before) || !isNum(after)) return { diff: null, note: "missing" };
-  return { diff: Number((after - before).toFixed(4)), note: "observational_not_causal" };
-}
 
 /* ---------------- D10 治理 ---------------- */
 

@@ -14,7 +14,6 @@ import { loadBaseline } from "../../core/stream-analysis/baseline.js";
 import { normalizeIngest, IngestError } from "./ingest.js";
 import { createProfileService } from "./profile.js";
 import { createExpress } from "./express.js";
-import { createTextLlm } from "./text-llm.js";
 
 const BODY_LIMIT = 1024 * 1024;
 const PREFIX = "/api/mine/";
@@ -141,15 +140,16 @@ export function createStreamAnalysis(opts = {}) {
     timeoutMs: cfg.ai?.timeout_ms ?? 12000,
     log,
   });
-  // 目标文本的模型解析：失败退回纯规则（core/models/text.js），不给用户任何文字解释。
-  const textLlm = createTextLlm({ ai, timeoutMs: cfg.ai?.timeout_ms ?? 8000, log });
+  // 2026-12-12（输入减法）：目标文本的模型解析（M10 / text-llm）整条删除。
+  // 用户裁定分析的数据来源是"刷视频的大致目标"（指意图下拉），不是文本框里的字面内容；
+  // 文本框只服务概览与推荐，因此分析侧不再有、也不需要任何文本解析器。
+  // 台账：counter/建模/19_输入减法台账.md。
 
   const { buildProfile, buildBallModels } = createProfileService({
     store,
     cfg,
     configHash: loaded.configHash,
     taxonomyVersion: loaded.taxonomyVersion,
-    textLlm,
     express,
     now,
     log,
@@ -195,8 +195,16 @@ export function createStreamAnalysis(opts = {}) {
     });
   }
 
-  async function handleProfile(_req, res) {
-    const profile = await buildProfile(runId);
+  async function handleProfile(req, res) {
+    // `?fresh=1`：用户主动要一次新结论（打开「浏览分析」/ 点刷新）。
+    // 不带就允许复用上一次的结果——同一份数据被反复请求时，不重复调模型。
+    let fresh = false;
+    try {
+      fresh = new URL(String(req.url ?? "/"), "http://127.0.0.1").searchParams.get("fresh") === "1";
+    } catch {
+      fresh = false;
+    }
+    const profile = await buildProfile(runId, { fresh });
     json(res, 200, profile);
   }
 
@@ -232,7 +240,8 @@ export function createStreamAnalysis(opts = {}) {
         model: express.model,
         has_key: express.available,
         // 兼容字段：界面据 profile.expression 渲染，这里只给诊断。
-        speech: { available: express.available, reason: express.reason, text_llm: textLlm.available },
+        // text_llm 随 M10 文本框解析一并删除（输入减法）。
+        speech: { available: express.available, reason: express.reason },
         expression: { available: express.available, reason: express.reason },
       },
       classes: loaded.cfg.classes,
@@ -256,7 +265,9 @@ export function createStreamAnalysis(opts = {}) {
       json(res, 400, { ok: false, error: { code: "CONFIRM_REQUIRED", message: "需要 {\"confirm\":true}" } });
       return;
     }
-    const cleared = store.resetRun(runId);
+    // 2026-12-14：观察窗口改成"最近 N 天跨 run"，所以"清空"要清掉所有 run 的观测，
+    // 否则清完面板还能看到别的 run 的曝光（等于没清）。内容元数据与目标版本史保留。
+    const cleared = store.resetAllObservations();
     json(res, 200, { ok: true, cleared });
   }
 
