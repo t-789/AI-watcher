@@ -320,6 +320,10 @@
   retryBtn.dataset.role = "verify-retry";
   retryBtn.hidden = true;
   retryBtn.addEventListener("click", () => {
+    if (retryBtn.dataset.action === "cancel") {
+      void cancelVerify();
+      return;
+    }
     void startVerify("manual", { retryFailed: true });
   });
   actions.append(primary, retryBtn);
@@ -936,16 +940,26 @@
 
     const onlyRetry = (v.phase === "timeout" && !hasResults)
       || (!suspicious.length && !hasSupport && hasServiceFailureItem && v.phase !== "running" && v.phase !== "pending");
-    actions.hidden = v.phase === "pending";
-    if (v.phase === "pending") {
+    const allowPendingManual = v.phase === "pending" && v.pendingExhausted;
+    actions.hidden = v.phase === "pending" && !allowPendingManual;
+    if (v.phase === "pending" && !allowPendingManual) {
       primary.disabled = true;
+      retryBtn.hidden = true;
+    } else if (v.phase === "pending" && allowPendingManual) {
+      primary.hidden = false;
+      primary.disabled = false;
+      primary.textContent = "现在核验";
+      primary.dataset.action = "start";
       retryBtn.hidden = true;
     } else if (v.phase === "running") {
       primary.hidden = false;
       primary.disabled = true;
       primary.textContent = "核验中…";
       primary.dataset.action = "start";
-      retryBtn.hidden = true;
+      retryBtn.hidden = false;
+      retryBtn.disabled = Boolean(v.sending);
+      retryBtn.textContent = v.sending ? "正在取消…" : "取消核验";
+      retryBtn.dataset.action = "cancel";
     } else if (onlyRetry) {
       primary.hidden = false;
       primary.disabled = false;
@@ -957,6 +971,9 @@
       primary.disabled = false;
       primary.dataset.action = "start";
       primary.textContent = (v.phase === "idle" || (v.phase === "manual" && !hasResults)) ? "现在核验" : "核验新内容";
+      retryBtn.disabled = false;
+      retryBtn.textContent = "重试";
+      retryBtn.dataset.action = "retry";
       retryBtn.hidden = !needsRetry;
     }
 
@@ -1082,6 +1099,10 @@
     }
     if (d.status === "running") v.phase = "running";
     else if (d.status === "done") v.phase = "done";
+    else if (d.status === "cancelled") {
+      v.phase = (d.verifications && d.verifications.length) ? "done" : "idle";
+      v.failure = "";
+    }
     else if (["failed", "interrupted"].includes(d.status)) {
       v.phase = "timeout";
       v.failure = "本轮核验已中断，可以重试；已有结果仍保留。";
@@ -1092,12 +1113,33 @@
     if (v.phase === "done") await maybeAutoOpen();
   }
 
+  async function cancelVerify() {
+    if (!v || pageKey() !== v.key || v.sending || v.phase !== "running") return;
+    const current = v;
+    v.sending = true;
+    retryBtn.disabled = true;
+    retryBtn.textContent = "正在取消…";
+    const res = await send({ type: "verifyCancel", url: current.url });
+    if (v !== current || pageKey() !== current.key) return;
+    v.sending = false;
+    if (res?.ok) {
+      v.startedAt = 0;
+      v.failure = "";
+      const hasResults = (v.data?.verifications || []).length > 0;
+      v.phase = v.data?.gate?.status === "not_applicable" ? "manual" : hasResults ? "done" : "idle";
+      v.nextPeekAt = Date.now();
+    } else {
+      v.failure = "取消核验失败，请重试。";
+    }
+    draw();
+  }
+
   async function startVerify(trigger = "manual", opts = {}) {
     const force = typeof opts === "boolean" ? opts : opts?.force === true;
     const retryFailed = typeof opts === "object" && opts?.retryFailed === true && trigger === "manual";
-    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe", "pending"].includes(v.phase)) return;
+    if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase) || (v.phase === "pending" && !v.pendingExhausted)) return;
     const current = v;
-    const overrideGate = (current.phase === "manual" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
+    const overrideGate = (current.phase === "manual" || current.phase === "pending" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
     if (trigger === "manual") {
       void recordAdaptiveSignal(overrideGate ? "gate_override" : "manual_trigger");
     }

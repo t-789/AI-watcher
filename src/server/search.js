@@ -498,6 +498,20 @@ function parseBocha(body) {
   return { results, unresponsive: [] };
 }
 
+const SEARCH_TRACKING_PARAM = /^(utm(?:_|$)|spm|vd_source$|from$|from_source$|share_|fbclid$|gclid$|msclkid$|ref$|source$|track)/i;
+
+function dedupUrlKey(parsed, host) {
+  const pairs = [];
+  for (const [k, v] of parsed.searchParams) {
+    if (!v || SEARCH_TRACKING_PARAM.test(k)) continue;
+    pairs.push([k, v]);
+  }
+  pairs.sort((a, b) => (a[0] === b[0] ? (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0) : a[0] < b[0] ? -1 : 1));
+  const qs = pairs.map(([k, v]) => k + "=" + v).join("&");
+  const pathname = parsed.pathname.replace(/\/+$/, "");
+  return qs ? `${host}${pathname}?${qs}` : `${host}${pathname}`;
+}
+
 // ---- 确定性后处理：Google 保险 → 去重 → 清洗 → 相关度过滤 → 截断 ----
 export function postProcess(rawResults, query, limits = SEARCH) {
   const dropped = { google: 0, duplicate: 0, irrelevant: 0, invalid: 0 };
@@ -506,7 +520,15 @@ export function postProcess(rawResults, query, limits = SEARCH) {
   for (const r of Array.isArray(rawResults) ? rawResults : []) {
     const url = typeof r?.url === "string" ? r.url.trim() : "";
     const title = cleanText(r?.title, 120);
-    const host = hostOf(url);
+    let parsed = null;
+    try {
+      parsed = url ? new URL(url) : null;
+    } catch {
+      parsed = null;
+    }
+    const validScheme = parsed && (parsed.protocol === "http:" || parsed.protocol === "https:");
+    const hasCredentials = Boolean(parsed && (parsed.username || parsed.password));
+    const host = validScheme && !hasCredentials ? parsed.hostname.toLowerCase() : "";
     if (!url || !host || !title) {
       dropped.invalid += 1;
       continue;
@@ -515,7 +537,7 @@ export function postProcess(rawResults, query, limits = SEARCH) {
       dropped.google += 1;
       continue;
     }
-    const urlKey = host + new URL(url).pathname.replace(/\/+$/, "");
+    const urlKey = dedupUrlKey(parsed, host);
     if (seen.has(urlKey)) {
       dropped.duplicate += 1;
       continue;
@@ -606,6 +628,7 @@ function extractAttributionHint(tailText) {
 function hostOf(url) {
   try {
     const u = new URL(url);
+    if (u.username || u.password) return "";
     return u.protocol === "http:" || u.protocol === "https:" ? u.hostname.toLowerCase() : "";
   } catch {
     return "";

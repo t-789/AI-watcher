@@ -245,12 +245,23 @@ function deriveOverviewConclusion(appState) {
       },
     };
   }
-  if (!st?.extension_last_seen_at) {
+  const extSeen = st?.extension_last_seen_at;
+  const extActive = extSeen && (Date.now() - Number(extSeen) <= 5 * 60 * 1000);
+  if (!extSeen) {
     return {
       tone: "",
       headline: "服务已就绪，还需要在浏览器中加载扩展",
       actionLabel: "查看加载步骤",
       action: () => switchPage("extension"),
+    };
+  }
+  if (!extActive) {
+    return {
+      tone: "",
+      headline: "本地服务运行中，浏览器扩展近期无活动",
+      sub: `上次收到扩展请求：${fmtRelativeTime(extSeen)}，打开或刷新 B 站页面后会自动恢复连接`,
+      actionLabel: "打开 B 站",
+      action: () => void api.openExternal("https://www.bilibili.com"),
     };
   }
   return {
@@ -332,11 +343,14 @@ function renderOverviewPage() {
   else searchBadge = ["warn", "未启用", cfg.mode === "byok" && !cfg.byok?.hasSearchKey ? "未填写博查 Key" : "不可用"];
 
   const extSeen = st?.extension_last_seen_at;
+  const extActive = extSeen && (Date.now() - Number(extSeen) <= 5 * 60 * 1000);
   const extBadge = host.state !== "running"
     ? ["muted", "等待本地服务", ""]
-    : extSeen
+    : extActive
       ? ["ok", "已连接", fmtRelativeTime(extSeen)]
-      : ["muted", "尚未连接", "打开 B 站网页后自动连接"];
+      : extSeen
+        ? ["muted", "近期活跃", `${fmtRelativeTime(extSeen)} · 打开 B 站页自动恢复`]
+        : ["muted", "尚未连接", "打开 B 站网页后自动连接"];
 
   const asr = appState.asr || {};
   let asrBadge;
@@ -2100,7 +2114,14 @@ function renderExtensionPage() {
     el("section", { className: "panel" }, [
       el("div", { className: "kv-line" }, [
         el("span", { className: "kv-k", text: "连接状态" }),
-        el("span", { className: "kv-v", text: extSeen ? `已连接 · ${fmtRelativeTime(extSeen)}` : "尚未连接（打开 B 站网页后自动连接）" }),
+        el("span", {
+          className: "kv-v",
+          text: extSeen
+            ? (Date.now() - Number(extSeen) <= 5 * 60 * 1000
+              ? `已连接 · ${fmtRelativeTime(extSeen)}`
+              : `近期活跃（${fmtRelativeTime(extSeen)}）· 打开或刷新 B 站页面自动恢复`)
+            : "尚未连接（打开 B 站网页后自动连接）",
+        }),
       ]),
       el("p", { className: "field-hint", style: "margin:4px 0 0", text: "应用升级后，在浏览器扩展页点一次「重新加载」即可使用新版。" }),
     ]),

@@ -1,7 +1,7 @@
 import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, shell } from "electron";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
+import { LOCAL_PORT, configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
 import { createConfigStore } from "./config-store.mjs";
 import { syncExtensionDir } from "./extension-sync.mjs";
 import { relayGetMe, relayLogin, relayLogout, relayRegister } from "./relay-client.mjs";
@@ -43,6 +43,7 @@ serverHost = createServerHost({
   serverEntry: paths.serverEntry,
   dataDir: paths.dataDir,
   logFile: paths.logFile,
+  port: LOCAL_PORT,
   onStateChange: ({ state, error }) => {
     if (state === "crashed" && error && Date.now() - lastCrashNotifiedAt > 10_000) {
       lastCrashNotifiedAt = Date.now();
@@ -54,6 +55,11 @@ serverHost = createServerHost({
     }
     updateTray();
     broadcastState();
+  },
+  onAutoRecovered: async () => {
+    await syncRuntimeConfigToServer();
+    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
+    await refreshServerState();
   },
 });
 

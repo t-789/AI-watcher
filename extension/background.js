@@ -155,9 +155,9 @@ const routes = {
     }
     const headers = { "x-ai-watcher-settings": "1" };
     if (session) headers["x-ai-watcher-session"] = session.token;
-    // 「测试连接」背后是一次真实模型请求：后端允许 25 秒，排队还会更久。
+    // 「测试连接」背后是一次真实模型请求：后端允许 45 秒，排队还会更久。
     // 超时按动作区分，否则页面会在模型成功返回前就报"离线"，用户重试一次等于再付一次钱。
-    const timeout = msg.body?.action === "test" ? 32000 : 12000;
+    const timeout = msg.body?.action === "test" ? 50000 : 12000;
     const res = await request("/api/local-credentials", {
       method: "POST", headers, body: JSON.stringify(msg.body || {}),
     }, timeout);
@@ -216,6 +216,7 @@ const routes = {
     if (body.trigger === "manual" && msg.retry_failed === true) body.retry_failed = true;
     return request("/api/verify", { method: "POST", body: JSON.stringify(body) }, 15000);
   },
+  verifyCancel: (msg) => request("/api/verify/cancel", { method: "POST", body: JSON.stringify({ url: msg.url || "" }) }),
   sourceLink: (msg) => request("/api/verify/source-link", { method: "POST", body: JSON.stringify({ url: msg.url || "", source_url: msg.source_url || "" }) }, 9000),
   verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
   pause: (msg) => changeCaptureState(async () => {

@@ -53,7 +53,7 @@ POST /api/ingest
   } | null
 }
 ```
-服务端负责：`content_id = sha1(platform + canonical_key)`、曝光去重（`exposure_id = sha1(session_id|content_id|page_context|visit_seq)`，同一页面会话内同一内容只计一次曝光；新会话/新加载再增加 → 这样重复曝光率才有意义）。
+服务端负责：`content_id = sha1(platform + canonical_key)`、曝光去重（`exposure_id = sha1(session_id|content_id|page_context|visit_seq)`，同一页面会话内同一内容只计一次曝光；新会话/新加载再增加 → 这样重复曝光率才有意义）。对于 B 站多分 P 视频，曝光、推荐候选与 open/watch 行为继续按 BV 归并；字幕、观看覆盖、事实核验进度/结论与事件补充按 `canonicalizePartUrl` 隔离（无参数与 `p=1` 归并，`p>=2` 保留 `?p=<n>`，剔除追踪参数）。
 
 ### 字幕与观看区间
 ```js
@@ -176,6 +176,7 @@ recent: {
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
 | POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
+| POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
 | POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404 |

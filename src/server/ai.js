@@ -44,11 +44,11 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 地址不再硬编码：由 model-endpoint.js 的 normaliseModelBaseUrl 按用户配置拼出；
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
-const TIMEOUT_MS = 25_000;
+const TIMEOUT_MS = 45_000;
 const PERSPECTIVE_DEADLINE_MS = 5_000;
 const PERSPECTIVE_MAX_TOKENS = { extract: 750, assess: 1150, experts: 560, review: 180 };
 // 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
-// 单独放宽至 45 秒；长超时耗尽后不再重复盲等第二次 45 秒。
+// 与常规请求统一采用 45 秒超时；45 秒超时耗尽后不再重复盲等第二次 45 秒。
 const VERIFY_EXTRACT_TIMEOUT_MS = 45_000;
 // 连通性自检的总期限：排队等待 + 真正发送都算在内，必须短于扩展侧 32 秒的等待，
 // 否则页面会在模型成功返回前报"离线"，用户重试一次等于再付一次钱。
@@ -600,8 +600,8 @@ export function createAI(options = {}) {
           throw error;
         }
         lastError = error; // 网络/超时 → 重试
-        // 45s 长超时已耗尽时不再盲目发起第二次 45s 重试，直接交由上层如实降级
-        if (timeoutMs > TIMEOUT_MS && error?.name === "TimeoutError") break;
+        // 45s 长超时（extractClaims / planVerification）已耗尽时不再盲目发起第二次 45s 重试，直接交由上层如实降级
+        if (requestOptions.noTimeoutRetry === true && error?.name === "TimeoutError") break;
       }
     }
     if (sentHttp) {
@@ -814,7 +814,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -906,7 +906,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(PLAN_SYSTEM_PROMPT, JSON.stringify(payload), { used, timeoutMs: VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }

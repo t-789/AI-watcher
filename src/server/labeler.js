@@ -33,9 +33,11 @@ export function createLabeler(options = {}) {
   const queued = new Map();
   const inflight = new Map();
   let draining = false;
+  let resetGen = 0;
+  let narrativeSeq = 0;
 
   // 叙述缓存：同一份数据连续请求不应重复付钱，指纹由数据本身决定。
-  const narrativeCache = { key: null, value: null, at: null, lastCached: false };
+  const narrativeCache = { key: null, value: null, at: null, lastCached: false, seq: 0 };
 
   // 当前打标提示词版本；标注里记的不是它，就说明规则更新过、这条要重标。
   const promptVersion = typeof ai.labelPromptVersion === "string" ? ai.labelPromptVersion : null;
@@ -58,15 +60,18 @@ export function createLabeler(options = {}) {
     draining = true;
     try {
       while (queued.size) {
+        const gen = resetGen;
         const batch = [...queued.values()].slice(0, batchSize);
         for (const item of batch) {
           queued.delete(item.content_id);
           inflight.set(item.content_id, item);
         }
         try {
-          await applyLabels(batch);
+          await applyLabels(batch, gen);
         } finally {
-          for (const item of batch) inflight.delete(item.content_id);
+          for (const item of batch) {
+            if (inflight.get(item.content_id) === item) inflight.delete(item.content_id);
+          }
         }
       }
     } catch (error) {
@@ -76,8 +81,8 @@ export function createLabeler(options = {}) {
     }
   }
 
-  async function applyLabels(items) {
-    if (!items.length) return [];
+  async function applyLabels(items, genAtStart = resetGen) {
+    if (!items.length || genAtStart !== resetGen) return [];
     let labels;
     try {
       labels = await ai.label(items);
@@ -86,8 +91,10 @@ export function createLabeler(options = {}) {
       log("[labeler] label failed:", error?.message ?? error);
       return [];
     }
+    if (genAtStart !== resetGen) return [];
     const byId = new Map((Array.isArray(labels) ? labels : []).map((label) => [label.content_id, label]));
     for (const item of items) {
+      if (genAtStart !== resetGen) break;
       const label = byId.get(item.content_id);
       if (!label) continue;
       const fromModel = label.source === "ai" || label.source === "cache";
@@ -127,12 +134,17 @@ export function createLabeler(options = {}) {
       narrativeCache.lastCached = true;
       return { ...narrativeCache.value, narrative_cached: true, narrative_at: narrativeCache.at };
     }
+    const seq = ++narrativeSeq;
+    const genAtStart = resetGen;
     const evidence = collectEvidence(snapshot);
     const summary = summarise(snapshot, goal);
+    const goalText = typeof goal?.goal_text === "string"
+      ? goal.goal_text
+      : (typeof goal?.text === "string" ? goal.text : "");
     let result = null;
     try {
       // 叙述 / 建议 / 推荐理由一次请求产出：候选由确定性排序先给出，AI 只能为它们写理由。
-      result = await ai.narrative({ evidence, summary, goal: goal?.text ?? "", candidates });
+      result = await ai.narrative({ evidence, summary, goal: goalText, candidates });
     } catch (error) {
       log("[labeler] narrative failed:", error?.message ?? error);
       result = null;
@@ -152,15 +164,31 @@ export function createLabeler(options = {}) {
     };
     // 降级/模板叙述不写缓存：等 AI 可用时必须重算，否则用户永远看到模板句。
     // 归属按**真正产出这份结果**的配置身份：重试途中换过端点/模型时，不能记到调用前那份身份上，
-    // 否则切回原模型会命中另一个模型的叙述。
-    if (!value.degraded) {
+    // 否则切回原模型会命中另一个模型的叙述；同时只允许较新的请求写入单槽缓存，防止迟到回执挤掉新结果。
+    let narrativeAt = narrativeCache.at;
+    if (!value.degraded && genAtStart === resetGen && seq >= narrativeCache.seq) {
       const identity = typeof result?.identity === "string" ? result.identity : ai.cacheIdentity ?? "";
       narrativeCache.key = narrativeKey(snapshot, goal, candidates) + "|" + identity;
       narrativeCache.value = value;
       narrativeCache.at = clock.now();
       narrativeCache.lastCached = false;
+      narrativeCache.seq = seq;
+      narrativeAt = narrativeCache.at;
+    } else if (!value.degraded) {
+      narrativeAt = clock.now();
     }
-    return { ...value, narrative_cached: false, narrative_at: narrativeCache.at };
+    return { ...value, narrative_cached: false, narrative_at: narrativeAt };
+  }
+
+  function reset() {
+    resetGen += 1;
+    queued.clear();
+    inflight.clear();
+    narrativeCache.key = null;
+    narrativeCache.value = null;
+    narrativeCache.at = null;
+    narrativeCache.lastCached = false;
+    narrativeCache.seq = 0;
   }
 
   // 内容 → 主题集合：判断"这条证据是不是该建议讲的那个主题"
@@ -299,6 +327,7 @@ export function createLabeler(options = {}) {
     status,
     labelNow,
     narrative,
+    reset,
     pendingCount: () => queued.size + inflight.size,
     queuedCount: () => queued.size,
     inflightCount: () => inflight.size,

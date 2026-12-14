@@ -2,8 +2,8 @@ import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { LOCAL_PORT } from "./paths.mjs";
 
+const DEFAULT_LOCAL_PORT = 3789;
 const MAX_LOG_LINES = 200;
 
 function sanitiseLog(line) {
@@ -13,9 +13,21 @@ function sanitiseLog(line) {
     .replace(/\bsk-[A-Za-z0-9_-]{6,}/g, "sk-***");
 }
 
-export function createServerHost({ serverEntry, dataDir, logFile, onStateChange = () => {} }) {
+export function createServerHost({
+  serverEntry,
+  dataDir,
+  logFile,
+  port = DEFAULT_LOCAL_PORT,
+  onStateChange = () => {},
+  autoRestart = true,
+  maxAutoRestarts = 3,
+  autoRestartWindowMs = 60_000,
+  autoRestartDelayBaseMs = 1500,
+  onAutoRecovered = () => {},
+}) {
+  const localPort = Number.isInteger(port) && port > 0 ? port : DEFAULT_LOCAL_PORT;
   const adminToken = randomBytes(32).toString("hex");
-  const baseUrl = `http://127.0.0.1:${LOCAL_PORT}`;
+  const baseUrl = `http://127.0.0.1:${localPort}`;
   const ring = [];
   let child = null;
   let state = "starting"; // starting | running | port_in_use | crashed | stopped
@@ -23,6 +35,15 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
   let lastError = null;
   let stopping = false;
   let startPromise = null;
+  let crashTimestamps = [];
+  let autoRestartTimer = null;
+
+  function clearAutoRestart() {
+    if (autoRestartTimer) {
+      clearTimeout(autoRestartTimer);
+      autoRestartTimer = null;
+    }
+  }
 
   function pushLog(line) {
     const clean = sanitiseLog(line).trimEnd();
@@ -91,7 +112,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
       cleanEnv.ELECTRON_RUN_AS_NODE = "1";
       cleanEnv.APP_ADMIN_TOKEN = adminToken;
 
-      const proc = spawn(process.execPath, [serverEntry, "--port", String(LOCAL_PORT), "--data-dir", dataDir], {
+      const proc = spawn(process.execPath, [serverEntry, "--port", String(localPort), "--data-dir", dataDir], {
         env: cleanEnv,
         stdio: ["ignore", "pipe", "pipe"],
       });
@@ -139,6 +160,28 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
             pushLog("[host] " + msg);
             startedAt = null;
             setState("crashed", msg);
+            const nowMs = Date.now();
+            crashTimestamps = crashTimestamps.filter((ts) => nowMs - ts <= autoRestartWindowMs);
+            if (autoRestart && crashTimestamps.length < maxAutoRestarts) {
+              crashTimestamps.push(nowMs);
+              const attempt = crashTimestamps.length;
+              const delayMs = Math.max(50, autoRestartDelayBaseMs * attempt);
+              pushLog(`[host] 将在 ${delayMs}ms 后自动尝试恢复本地服务（第 ${attempt}/${maxAutoRestarts} 次）`);
+              clearAutoRestart();
+              autoRestartTimer = setTimeout(() => {
+                autoRestartTimer = null;
+                if (stopping || state === "running" || state === "starting") return;
+                void start().then((res) => {
+                  if (res?.ok) {
+                    pushLog("[host] 本地服务已自动恢复");
+                    try { void onAutoRecovered(); } catch {}
+                  }
+                }).catch(() => {});
+              }, delayMs);
+              autoRestartTimer.unref?.();
+            } else if (autoRestart && crashTimestamps.length >= maxAutoRestarts) {
+              pushLog(`[host] 本地服务在 ${Math.round(autoRestartWindowMs / 1000)} 秒内已连续停止 ${maxAutoRestarts} 次，停止自动恢复，请检查日志后手动重启`);
+            }
           }
         });
       });
@@ -147,7 +190,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
       if (!outcome.ok) {
         startedAt = null;
         if (outcome.reason === "port_in_use") {
-          const msg = `${LOCAL_PORT} 端口已被其他程序占用，本地服务未启动`;
+          const msg = `${localPort} 端口已被其他程序占用，本地服务未启动`;
           pushLog("[host] " + msg);
           setState("port_in_use", msg);
           return { ok: false, state: "port_in_use", error: msg };
@@ -160,7 +203,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
 
       startedAt = Date.now();
       setState("running", null);
-      pushLog(`[host] 本地服务已就绪（127.0.0.1:${LOCAL_PORT}）`);
+      pushLog(`[host] 本地服务已就绪（127.0.0.1:${localPort}）`);
       return { ok: true, state: "running" };
     })().finally(() => {
       startPromise = null;
@@ -170,6 +213,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
 
   async function stop() {
     stopping = true;
+    clearAutoRestart();
     const proc = child;
     if (!proc) {
       startedAt = null;
@@ -202,6 +246,8 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
 
   async function restart() {
     pushLog("[host] 正在重启本地服务…");
+    clearAutoRestart();
+    crashTimestamps = [];
     await stop();
     return start();
   }
@@ -293,7 +339,7 @@ export function createServerHost({ serverEntry, dataDir, logFile, onStateChange 
   }
 
   return {
-    getInfo: () => ({ state, port: LOCAL_PORT, startedAt, error: lastError }),
+    getInfo: () => ({ state, port: localPort, startedAt, error: lastError }),
     getLogs: () => [...ring],
     pushLog,
     start,

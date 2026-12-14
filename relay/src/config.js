@@ -121,7 +121,7 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   );
   allowedSet.add(llmModel);
 
-  const llmTimeoutMs = parsePositiveInt(env.LLM_TIMEOUT_MS, 25000, "LLM_TIMEOUT_MS", { min: 1000, max: 120000 });
+  const llmTimeoutMs = parsePositiveInt(env.LLM_TIMEOUT_MS, 45000, "LLM_TIMEOUT_MS", { min: 1000, max: 120000 });
   const llmStartupCheckTimeoutMs = parsePositiveInt(
     env.LLM_STARTUP_CHECK_TIMEOUT_MS,
     15000,

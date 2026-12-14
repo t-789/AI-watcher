@@ -177,8 +177,14 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     getManagedStatus,
     // 保存或删除之后都要把显示用的可用状态刷新到最新（保存与删除走同一个回调）。
     onChanged: async (service) => {
-      if (service === "model") await ai.refresh();
-      else await search?.refresh?.();
+      if (service === "model") {
+        await ai.refresh();
+        if (ai.mode === "live" && typeof store.getItems === "function" && !app?.isPaused?.()) {
+          labeler.enqueue(store.getItems());
+        }
+      } else {
+        await search?.refresh?.();
+      }
     },
   });
   // 显示用的可用状态先读一次（不代表后续请求复用这份 Key）：后面的模块创建时就能看到
@@ -366,6 +372,9 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     };
     await ai.refresh();
     await search?.refresh?.();
+    if (ai.mode === "live" && !app.isPaused?.()) {
+      labeler.enqueue(store.getItems());
+    }
     sendInternalJson(res, 200, {
       ok: true,
       managed_by_app: true,
@@ -496,6 +505,10 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     server.once("error", onError);
     server.listen(listenPort, "127.0.0.1", onReady);
   });
+
+  if (!app.isPaused?.() && (!managedByApp || ai.mode === "live")) {
+    labeler.enqueue(store.getItems());
+  }
 
   // 启动日志只到这五个字段为止：端口 / data 目录 / ai.mode / 模型名 / 时钟基准。key 一个字符都不打。
   console.log("port: " + server.address().port);

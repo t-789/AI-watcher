@@ -311,11 +311,9 @@ function withTimeout(promise, ms) {
  * @param {{ai:object, timeoutMs?:number, log?:(...args:any[])=>void}} opts
  */
 /** 单次表述调用的外层超时。
- *  **它必须长于 `ai.js` 自己的单次 HTTP 超时（25s）**，否则外层先炸：一次稍慢的正常返回会被判成
- * "解读生成失败"，而且 `readoutPass` 对 `failed` 不重试——用户什么都看不到。
- * 2026-12-12 真机 L1.5 第二批：F07 就是这样挂的（12015ms 撞上默认 12000ms，六轮一次都没跑）。
- * 当时配置里写的是 8000ms，比 25s 短得多，等于把模型层的超时与重试全废掉。取 30s。 */
-export function createExpress({ ai = null, timeoutMs = 30000, log = () => {} } = {}) {
+ *  **它必须不短于 `ai.js` 自己的单次 HTTP 超时（45s）**，否则外层先炸：一次稍慢的正常返回会被判成
+ * "解读生成失败"，而且 `readoutPass` 对 `failed` 不重试——用户什么都看不到。 */
+export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } = {}) {
   const hasExit = !!(ai && typeof ai.rawChat === "function");
   const isLive = () => hasExit && ai.mode === "live";
   const cache = new Map();

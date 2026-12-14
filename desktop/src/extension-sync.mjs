@@ -1,5 +1,34 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
+
+function computeDirFingerprint(rootDir) {
+  const hash = createHash("sha256");
+  const files = [];
+  const walk = (dir, prefix = "") => {
+    const entries = readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.name === ".DS_Store") continue;
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full, rel);
+      else if (entry.isFile() || entry.isSymbolicLink()) files.push({ rel, full });
+    }
+  };
+  try {
+    walk(rootDir);
+  } catch {
+    return null;
+  }
+  files.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  for (const file of files) {
+    hash.update(file.rel);
+    hash.update("\0");
+    hash.update(readFileSync(file.full));
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
 
 function readManifestVersion(dir) {
   const file = join(dir, "manifest.json");
@@ -29,7 +58,9 @@ export function syncExtensionDir({ sourceDir, targetDir, log = () => {} }) {
 
   const targetVersion = readManifestVersion(targetDir);
   const targetExtractOk = existsSync(join(targetDir, "extract.js"));
-  if (targetVersion === sourceVersion && targetExtractOk) {
+  const sourceFingerprint = computeDirFingerprint(sourceDir);
+  const targetFingerprint = targetExtractOk ? computeDirFingerprint(targetDir) : null;
+  if (targetVersion === sourceVersion && targetExtractOk && sourceFingerprint && targetFingerprint === sourceFingerprint) {
     return {
       status: "synced",
       version: targetVersion,

@@ -72,6 +72,9 @@ export function createVerifier(deps = {}) {
     ...(deps.planBudgets ?? {}),
   });
   const running = new Map(); // content_id -> Promise（同一内容并发只跑一次）
+  const activeRuns = new Map(); // content_id -> { controller, gen, cancelled, round }
+  let resetGen = 0;
+  const isRunStopped = (runCtx) => Boolean(runCtx && (runCtx.gen !== resetGen || runCtx.cancelled));
 
   // ---- 正文补查（docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 4 步）----
   // 试验开关：deps.pageReader 为空就是关闭；guardian 在预算内开启，light 强制关闭，standard 按 defaultEnabled 决定。
@@ -261,7 +264,8 @@ export function createVerifier(deps = {}) {
 
   const memoryRounds = new Map();
   const roundsFor = (id) => store.getDebug?.("verify_round", id) ?? memoryRounds.get(id) ?? [];
-  function saveRound(round) {
+  function saveRound(round, runCtx = null) {
+    if (runCtx && runCtx.gen !== resetGen) return;
     if (store.putDebug) store.putDebug(round);
     else {
       const rows = memoryRounds.get(round.content_id) ?? [];
@@ -391,20 +395,20 @@ export function createVerifier(deps = {}) {
   }
 
   // 核完才释放：本轮真的跑出结论的候选从待办里移除（失败/取消/未生效的继续留着，下一轮还能补）
-  function releasePending(contentId, verified) {
-    if (!store.putVerifyProgress) return;
+  function releasePending(contentId, verified, runCtx = null) {
+    if (!store.putVerifyProgress || isRunStopped(runCtx)) return;
     const claims = (Array.isArray(verified) ? verified : [])
       // 检索/判断不可用是临时故障，不是"处理完了"：留着待办，下一轮还能补（审核 N04）
       .filter((verdict) => verdict && !TRANSIENT.has(verdict.assessment_reason ?? verdict.reason))
       .map((verdict) => verdict.claim)
       .filter((claim) => claim && typeof claim.text === "string");
     if (!claims.length) return;
-    syncPending(contentId, { handled: claims, pending: [] });
+    syncPending(contentId, { handled: claims, pending: [] }, runCtx);
   }
 
   // 待办与本次安排的同步：明确处置的候选从待办里移除，没排上的登记进去（有界、按 key 去重、7 天后不再追溯）。
-  function syncPending(contentId, { handled = [], pending = [] } = {}) {
-    if (!store.putVerifyProgress) return;
+  function syncPending(contentId, { handled = [], pending = [] } = {}, runCtx = null) {
+    if (!store.putVerifyProgress || isRunStopped(runCtx)) return;
     const handledKeys = new Set(handled.map((claim) => claimKey(claim)));
     const stillPending = pendingFor(contentId).filter((entry) => !handledKeys.has(entry.key));
     const fresh = pending.map((claim) => ({ key: claimKey(claim), quote: claim.text, reason: "pending_budget", at: now(), policy_version: VERIFY.inputPolicyVersion, claim: claimSnapshot(claim) }));
@@ -427,7 +431,7 @@ export function createVerifier(deps = {}) {
     } else {
       out = await ai.extractClaims(input);
     }
-    return await narrowClaim(contentId, item, out, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true });
+    return await narrowClaim(contentId, item, out, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
   }
 
   // 抽出来的是候选（≤8），再花一次调用挑值得核的 ≤maxClaims 条。选择失败就保留原候选前 maxClaims 条，
@@ -513,7 +517,7 @@ export function createVerifier(deps = {}) {
     const fallbackSelection = (degraded) => {
       const picked = candidates.slice(0, maxClaims);
       const pendingList = [...candidates.slice(maxClaims), ...overflow];
-      syncPending(contentId, { handled: [], pending: pendingList });
+      syncPending(contentId, { handled: [], pending: pendingList }, options.runCtx ?? null);
       const deferred = pendingList.map((claim) => ({ quote: claim.text, reason: "pending_budget", missing: "按候选顺序回退，本轮上限已满，未安排检索", from: "claim", i: null, t: claim.t ?? null }));
       return {
         ...out, claims: picked,
@@ -566,7 +570,7 @@ export function createVerifier(deps = {}) {
     // 待办落库：本轮没排上的登记进去（同 key 覆盖），本轮已排上的从待办里移除；容量与淘汰由存储层执行。
     const overflowDeferred = overflow.map((claim) => ({ quote: claim.text, reason: "pending_budget", missing: "本轮候选上限已满，未送选择器", from: "claim", i: null, t: claim.t ?? null }));
     // 进入选择结果不算完成：只有按常识明确处置的（known）此刻移除，被选中的等真的核出结论后再释放
-    syncPending(contentId, { handled: known, pending: [...candidates.filter((_, index) => pendingIndices.has(index)), ...overflow] });
+    syncPending(contentId, { handled: known, pending: [...candidates.filter((_, index) => pendingIndices.has(index)), ...overflow] }, options.runCtx ?? null);
     return {
       ...out,
       claims,
@@ -620,7 +624,7 @@ export function createVerifier(deps = {}) {
     const base = { strategy: activeStrategy, policy: policySnapshot(profile), schedule: sched, gate, gate_override: override, coverage, transcript, claims: [], basis: "metadata_only", degraded: false, search: searchStatus(search), status, verifications: [], popup: null };
     if (gate.status !== "eligible" && !override) return base;
 
-    const extracted = await extract(contentId, item, segments, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true });
+    const extracted = await extract(contentId, item, segments, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
     const claims = extracted.claims.map((claim) => {
@@ -747,7 +751,8 @@ export function createVerifier(deps = {}) {
     return verifyClaimLegacy(contentId, claim, ctx, signal);
   }
 
-  function persistVerdict(contentId, claim, verdict) {
+  function persistVerdict(contentId, claim, verdict, runCtx = null) {
+    if (isRunStopped(runCtx)) return verdict;
     store.upsertVerification({
       content_id: contentId,
       claim_text: claim.text,
@@ -815,7 +820,7 @@ export function createVerifier(deps = {}) {
     verdict.search_provider = provider;
     verdict.search_notes = { ...notes, escalation, search_runs: searchRuns };
     if (ctx.gateOverride) verdict.gate_override = true;
-    return persistVerdict(contentId, claim, verdict);
+    return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
   }
 
   // agent：计划查询 → 检索 → 判断聚合 →（未定且预算允许）模型提一次改写 → 合并去重 → 重新判断 → 落库。
@@ -951,7 +956,7 @@ export function createVerifier(deps = {}) {
       escalation: null, // agent 不再叠加旧的"无感补问另一家"链：兜底与补查共用同一份预算
     };
     if (ctx.gateOverride) verdict.gate_override = true;
-    return persistVerdict(contentId, claim, verdict);
+    return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
   }
 
   // 运行时故障（检索/判断不可用）是临时的，不能当作"已核验"缓存住，下次点核验要重试
@@ -988,10 +993,12 @@ export function createVerifier(deps = {}) {
     };
     const bodyEnabled = bodyFetchEnabledFor(profile);
     const ledger = bodyEnabled ? bodyLedger() : null;
-    saveRound(round);
     let activeLimits = limits;
     let budget = !retryFailed && activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
     const controller = new AbortController();
+    const runCtx = { controller, gen: resetGen, cancelled: false, round };
+    activeRuns.set(contentId, runCtx);
+    saveRound(round, runCtx);
     let timer = !retryFailed && budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
     if (timer && typeof timer.unref === "function") timer.unref();
     try {
@@ -1037,7 +1044,8 @@ export function createVerifier(deps = {}) {
             || (failedStored.length === 0 && pendingEntries.length === 0 && freshStored.length === 0);
           if (needReextract) {
             didExtract = true;
-            base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy, unlimitedClaims: true });
+            base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy, unlimitedClaims: true, runCtx });
+            if (isRunStopped(runCtx)) return { status: runCtx.cancelled ? "cancelled" : "reset" };
             round.gate_override = base.gate_override === true;
             round.coverage = base.coverage;
             round.basis = base.basis;
@@ -1050,7 +1058,7 @@ export function createVerifier(deps = {}) {
               prevRounds.flatMap((r) => r.deferred ?? []),
               base.deferred ?? [],
             );
-            if (round.deferred.length) saveRound(round);
+            if (round.deferred.length) saveRound(round, runCtx);
             const seenRetry = new Set();
             retryClaims = [];
             for (const claim of Array.isArray(base.claims) ? base.claims : []) {
@@ -1098,7 +1106,8 @@ export function createVerifier(deps = {}) {
           if (timer && typeof timer.unref === "function") timer.unref();
         }
       } else {
-        base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy });
+        base = await verify(contentId, snapshot, { overrideGate: options.overrideGate === true, profile, activeStrategy, runCtx });
+        if (isRunStopped(runCtx)) return { status: runCtx.cancelled ? "cancelled" : "reset" };
         round.gate_override = base.gate_override === true;
         round.coverage = base.coverage;
         round.basis = base.basis;
@@ -1113,7 +1122,7 @@ export function createVerifier(deps = {}) {
           roundsFor(contentId).filter((r) => r.id !== round.id).flatMap((r) => r.deferred ?? []),
           base.deferred ?? [],
         );
-        if (round.deferred.length) saveRound(round); // 先落一次：歧义样本在轮次运行中就该看得见
+        if (round.deferred.length) saveRound(round, runCtx); // 先落一次：歧义样本在轮次运行中就该看得见
       }
 
       if (base.gate.status !== "eligible" && base.gate_override !== true) round.status = base.gate.status;
@@ -1145,6 +1154,7 @@ export function createVerifier(deps = {}) {
           let cursor = 0;
           const worker = async () => {
             while (cursor < toRun.length) {
+              if (isRunStopped(runCtx)) break;
               if (controller.signal.aborted || (deadlineAt !== null && now() >= deadlineAt)) {
                 round.deadline_exceeded = true;
                 if (!round.errors.includes("deadline")) round.errors.push("deadline");
@@ -1156,15 +1166,15 @@ export function createVerifier(deps = {}) {
                 const verdict = await verifyClaim(
                   contentId,
                   current.claim,
-                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs },
+                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, runCtx },
                   budget,
                   current.index,
                   controller.signal,
                   null,
                 );
-                outcomes[current.index] = { kind: "checked", verdict };
+                if (!isRunStopped(runCtx)) outcomes[current.index] = { kind: "checked", verdict };
               } catch {
-                outcomes[current.index] = { kind: "error" };
+                if (!isRunStopped(runCtx)) outcomes[current.index] = { kind: "error" };
               }
             }
           };
@@ -1185,6 +1195,7 @@ export function createVerifier(deps = {}) {
           }
         } else {
           for (const [index, claim] of claimQueue.entries()) {
+            if (isRunStopped(runCtx)) break;
             if (!retryFailed && !options.force && fresh(claim.verification, activeStrategy)) { round.reused++; round.results.push(claim.verification); continue; }
             // 总期限到了就不再发起新请求：未跑完的断言如实记为未完成，不当作核验成功
             if ((budget && now() >= budget.deadline_at) || (deadlineAt !== null && now() >= deadlineAt) || controller.signal.aborted) {
@@ -1195,6 +1206,7 @@ export function createVerifier(deps = {}) {
             // 同一条步骤对象可能被写两次（发起时 ok:null、完成时补结果）：按对象身份就地更新，不重复记
             const written = new Map();
             const onStep = (step) => {
+              if (isRunStopped(runCtx)) return;
               const existing = written.get(step);
               if (existing) Object.assign(existing, step);
               else {
@@ -1202,10 +1214,11 @@ export function createVerifier(deps = {}) {
                 written.set(step, entry);
                 round.steps.push(entry);
               }
-              saveRound(round);
+              saveRound(round, runCtx);
             };
             try {
-              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs }, budget, index, controller.signal, onStep);
+              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, runCtx }, budget, index, controller.signal, onStep);
+              if (isRunStopped(runCtx)) break;
               round.checked++;
               round.results.push(verdict);
               if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason)) round.errors.push(verdict.assessment_reason ?? verdict.reason);
@@ -1214,55 +1227,92 @@ export function createVerifier(deps = {}) {
                 round.gaps.push({ claim: index, gap: trace.gap ?? null, stop_reason: trace.stop_reason ?? null, queries: [...new Set((trace.steps ?? []).filter((s) => s.query).map((s) => s.query))] });
               }
             } catch {
-              round.errors.push("claim_failed");
+              if (!isRunStopped(runCtx)) round.errors.push("claim_failed");
             }
           }
         }
-        round.status = round.errors.length ? "failed" : round.claim_count ? "done" : "no_claims";
-        releasePending(contentId, round.results);
-        // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；
-        // 模型失败/取消/未送出的片段不推进，未排上检索的候选仍留在 deferred 里（pending_budget）。
-        if ((!retryFailed || didExtract || base.sameInputAsPrev) && ["done", "no_claims"].includes(round.status) && !base.degraded) {
-          const accepted = new Set(Array.isArray(base.accepted_keys) ? base.accepted_keys : snapshot.fresh_input_keys);
-          const confirmed = snapshot.fresh_input_keys.filter((key) => accepted.has(key));
-          round.processed_input_keys = confirmed;
-          if (confirmed.length && store.putVerifyProgress) {
-            store.putVerifyProgress(contentId, { processed_keys: confirmed, policy_version: VERIFY.inputPolicyVersion, at: now() });
+        if (!isRunStopped(runCtx)) {
+          round.status = round.errors.length ? "failed" : round.claim_count ? "done" : "no_claims";
+          releasePending(contentId, round.results, runCtx);
+          // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；
+          // 模型失败/取消/未送出的片段不推进，未排上检索的候选仍留在 deferred 里（pending_budget）。
+          if ((!retryFailed || didExtract || base.sameInputAsPrev) && ["done", "no_claims"].includes(round.status) && !base.degraded) {
+            const accepted = new Set(Array.isArray(base.accepted_keys) ? base.accepted_keys : snapshot.fresh_input_keys);
+            const confirmed = snapshot.fresh_input_keys.filter((key) => accepted.has(key));
+            round.processed_input_keys = confirmed;
+            if (confirmed.length && store.putVerifyProgress) {
+              store.putVerifyProgress(contentId, { processed_keys: confirmed, policy_version: VERIFY.inputPolicyVersion, at: now() });
+            }
+          } else {
+            round.processed_input_keys = [];
           }
-        } else {
-          round.processed_input_keys = [];
         }
       }
     } catch {
-      round.status = "failed";
-      round.errors.push("pipeline_failed");
+      if (!isRunStopped(runCtx)) {
+        round.status = "failed";
+        round.errors.push("pipeline_failed");
+      }
     } finally {
       if (timer) clearTimeout(timer);
+      if (activeRuns.get(contentId) === runCtx) activeRuns.delete(contentId);
       const cleanLimits = (obj) => obj ? {
         ...obj,
         maxExternalRequestsPerRound: Number.isFinite(obj.maxExternalRequestsPerRound) ? obj.maxExternalRequestsPerRound : null,
         maxModelCallsPerRound: Number.isFinite(obj.maxModelCallsPerRound) ? obj.maxModelCallsPerRound : null,
       } : null;
-      const summary = budgetSummary(budget);
-      round.requests = summary ? { ...summary, limits: cleanLimits(summary.limits) } : null;
-      round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed ? cleanLimits(activeLimits) : null);
-      // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
-      round.body_fetch = ledger
-        ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }
-        : { enabled: false };
-      round.finished_at = now();
-      round.elapsed_ms = Math.max(0, round.finished_at - round.at);
-      round.search = searchStatus(search);
-      saveRound(round);
+      if (runCtx.gen === resetGen) {
+        if (runCtx.cancelled) round.status = "cancelled";
+        const summary = budgetSummary(budget);
+        round.requests = summary ? { ...summary, limits: cleanLimits(summary.limits) } : null;
+        round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed ? cleanLimits(activeLimits) : null);
+        // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
+        round.body_fetch = ledger
+          ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }
+          : { enabled: false };
+        round.finished_at = now();
+        round.elapsed_ms = Math.max(0, round.finished_at - round.at);
+        round.search = searchStatus(search);
+        saveRound(round, runCtx);
+      }
     }
+    if (runCtx.gen !== resetGen) return { status: "reset", verifications: [], rounds: 0 };
     return { ...peek(contentId), status: round.status };
   }
 
   function run(contentId, options = {}) {
     if (running.has(contentId)) return running.get(contentId);
-    const job = runPipeline(contentId, options).finally(() => running.delete(contentId));
+    const job = runPipeline(contentId, options).finally(() => {
+      if (running.get(contentId) === job) running.delete(contentId);
+    });
     running.set(contentId, job);
     return job;
+  }
+
+  function cancel(contentId) {
+    const entry = activeRuns.get(contentId);
+    if (!entry) {
+      return { content_id: contentId, cancelled: false, status: peek(contentId)?.status ?? "idle" };
+    }
+    entry.cancelled = true;
+    try { entry.controller.abort(new Error("cancelled")); } catch {}
+    activeRuns.delete(contentId);
+    running.delete(contentId);
+    entry.round.status = "cancelled";
+    entry.round.finished_at = now();
+    entry.round.elapsed_ms = Math.max(0, entry.round.finished_at - entry.round.at);
+    saveRound(entry.round, entry);
+    return { content_id: contentId, cancelled: true, status: "cancelled" };
+  }
+
+  function reset() {
+    resetGen += 1;
+    for (const entry of activeRuns.values()) {
+      try { entry.controller.abort(new Error("reset")); } catch {}
+    }
+    activeRuns.clear();
+    running.clear();
+    memoryRounds.clear();
   }
 
   async function start(contentId, options = {}) {
@@ -1287,7 +1337,7 @@ export function createVerifier(deps = {}) {
     return { status: "running" };
   }
 
-  return { verify, peek, run, start, isRunning: (contentId) => running.has(contentId), getSettings };
+  return { verify, peek, run, start, cancel, reset, isRunning: (contentId) => running.has(contentId), getSettings };
 }
 
 function searchStatus(search) {

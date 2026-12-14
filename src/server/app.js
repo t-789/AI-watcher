@@ -152,7 +152,10 @@ export function createApp(deps = {}) {
 
     const accepted = { exposures: 0, actions: 0 };
     const deduped = { exposures: 0, actions: 0 };
-    const fresh = [];
+    const freshById = new Map();
+    const pushFresh = (item) => {
+      if (item && item.content_id && !freshById.has(item.content_id)) freshById.set(item.content_id, item);
+    };
     let newItemCount = 0;
 
     const cards = Array.isArray(body.cards) ? body.cards : [];
@@ -162,7 +165,10 @@ export function createApp(deps = {}) {
       const { content_id, created } = store.ensureItemForObservation(observation);
       if (created) {
         newItemCount += 1;
-        fresh.push(observation);
+        pushFresh(observation);
+      } else {
+        const existing = store.getItem(content_id);
+        if (existing && (existing.annotation?.status ?? "pending") === "pending") pushFresh(existing);
       }
       const exposure = {
         exposure_id: exposureIdFor(sessionId, content_id, pageContext, visitSeq),
@@ -182,10 +188,23 @@ export function createApp(deps = {}) {
     if (body.page && typeof body.page === "object") {
       const observation = observationFor(body.page, { origin, at: observedAt });
       if (observation) {
-        const { created } = store.ensureItemForObservation(observation);
+        const { content_id, created } = store.ensureItemForObservation(observation);
         if (created) {
           newItemCount += 1;
-          fresh.push(observation);
+          pushFresh(observation);
+        } else {
+          const existing = store.getItem(content_id);
+          if (existing && (existing.annotation?.status ?? "pending") === "pending") pushFresh(existing);
+        }
+        const pageRawUrl = (typeof body.url === "string" && canonicalizeUrl(body.url) === observation.canonical_key)
+          ? body.url
+          : (typeof body.page.url === "string" ? body.page.url : "");
+        const partKey = canonicalizePartUrl(pageRawUrl);
+        if (partKey && partKey !== observation.canonical_key) {
+          const partId = contentIdFor(PLATFORM, partKey);
+          const partRes = ensurePartItemFromBv(partId, partKey, pageRawUrl, content_id, observation);
+          if (partRes.created) newItemCount += 1;
+          if (partRes.item && (partRes.item.annotation?.status ?? "pending") === "pending") pushFresh(partRes.item);
         }
       }
     }
@@ -204,7 +223,10 @@ export function createApp(deps = {}) {
           const { created } = store.ensureItemForObservation(observation);
           if (created) {
             newItemCount += 1;
-            fresh.push(observation);
+            pushFresh(observation);
+          } else {
+            const existing = store.getItem(observation.content_id);
+            if (existing && (existing.annotation?.status ?? "pending") === "pending") pushFresh(existing);
           }
           contentId = observation.content_id;
         }
@@ -229,13 +251,13 @@ export function createApp(deps = {}) {
     const transcriptResult = body.transcript && typeof body.transcript === "object" ? ingestTranscript(body.transcript, { origin, at: observedAt, sessionId }) : null;
 
     if (body.capture && store.putDebug) {
-      const key = canonicalizeUrl(body.transcript?.url || body.page?.url || body.url || "");
+      const key = canonicalizePartUrl(body.transcript?.url || body.page?.url || body.url || "");
       store.putDebug({ id: randomUUID(), kind: "capture", content_id: key ? contentIdFor(PLATFORM, key) : null,
         at: clock.now(), capture: captureSummary(body.capture), accepted, transcript: transcriptResult });
     }
     let aiPending = safeLabelerStatus(labeler).pending ?? 0;
-    if (!state.paused && fresh.length) {
-      const result = labeler.enqueue(fresh);
+    if (!state.paused && freshById.size) {
+      const result = labeler.enqueue([...freshById.values()]);
       aiPending = typeof result === "number" ? result : safeLabelerStatus(labeler).pending ?? 0;
     }
 
@@ -249,13 +271,45 @@ export function createApp(deps = {}) {
     });
   }
 
+  function ensurePartItemFromBv(partId, partKey, rawUrl, bvId, fallbackObs = null) {
+    const existing = store.getItem(partId);
+    if (existing) return { item: existing, created: false };
+    const bvItem = store.getItem(bvId);
+    const base = bvItem ?? fallbackObs;
+    if (!base) return { item: null, created: false };
+    const hasAi = bvItem?.annotation?.status === "ai";
+    const partItem = {
+      ...base,
+      content_id: partId,
+      canonical_key: partKey,
+      url: rawUrl || base.url,
+      topics: hasAi ? (bvItem.topics ?? []) : [],
+      facets: hasAi ? (bvItem.facets ?? []) : [],
+      value_notes: hasAi ? (bvItem.value_notes ?? null) : null,
+      annotation: hasAi ? { ...bvItem.annotation } : { status: "pending", model: null, at: null },
+    };
+    const saved = store.upsertItem(partItem);
+    return { item: saved, created: true };
+  }
+
   // 契约 §11：字幕句 + 观看区间。只挂到已经在库里的内容上（页面上报会先建 item），
   // 不为字幕单独造内容、不计曝光、不计行为。非法条目丢弃，不修补。
   function ingestTranscript(raw, meta) {
-    const key = canonicalizeUrl(typeof raw.url === "string" ? raw.url : "");
-    const contentId = key ? contentIdFor(PLATFORM, key) : null;
+    const rawUrl = typeof raw.url === "string" ? raw.url : "";
+    const bvKey = canonicalizeUrl(rawUrl);
+    const partKey = canonicalizePartUrl(rawUrl);
+    const contentId = partKey ? contentIdFor(PLATFORM, partKey) : null;
     const result = { stored: false, segments: 0, watched_s: 0 };
-    if (!contentId || typeof store.upsertSegments !== "function" || !store.getItem(contentId)) return result;
+    if (!contentId || typeof store.upsertSegments !== "function") return result;
+    if (!store.getItem(contentId)) {
+      if (!bvKey || partKey === bvKey) return result;
+      const bvId = contentIdFor(PLATFORM, bvKey);
+      const derived = ensurePartItemFromBv(contentId, partKey, rawUrl, bvId);
+      if (!derived.item) return result;
+      if (!state.paused && (derived.item.annotation?.status ?? "pending") === "pending") {
+        labeler.enqueue([derived.item]);
+      }
+    }
 
     const defaultSource = raw.source === "asr" ? "asr" : "cc";
     const segments = [];
@@ -304,7 +358,7 @@ export function createApp(deps = {}) {
       store.setConfig("perspectives_auto_enabled", String(body.auto_enabled));
       return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: body.auto_enabled });
     }
-    const id = verifyTarget(body.content_id, body.url);
+    const id = verifyTarget(body.content_id, body.url, { derivePart: true });
     if (!store.getItem(id)) throw new HttpError(404, "NOT_FOUND", "请稍等当前视频采集完成后再试");
     const savedAuto = store.getConfig?.("perspectives_auto_enabled");
     const autoEnabled = savedAuto == null ? deps.perspectivesAutomatic === true : savedAuto === "true";
@@ -343,7 +397,7 @@ export function createApp(deps = {}) {
   // 核验：POST 启动后台流程（检索 + 立场判断 + 聚合 + 落库），GET 读取阶段 1 结果与已存结论（不触发检索）。
   async function handleVerifyStart(req, res) {
     const body = await readJSON(req);
-    const contentId = verifyTarget(body.content_id, body.url);
+    const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
     // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md）。只接受手动触发，自动轮次永远走门控。
@@ -354,9 +408,20 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
   }
 
+  async function handleVerifyCancel(req, res) {
+    const body = await readJSON(req);
+    const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
+    if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
+    if (!deps.verifier || typeof deps.verifier.cancel !== "function") {
+      return sendJSON(res, 200, { ok: true, enabled: false, content_id: contentId, cancelled: false });
+    }
+    const out = deps.verifier.cancel(contentId);
+    sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
+  }
+
   async function handleSourceLink(req, res) {
     const body = await readJSON(req);
-    const contentId = verifyTarget(body.content_id, body.url);
+    const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
     const sourceUrl = typeof body.source_url === "string" ? body.source_url : "";
     const known = (store.getVerifications?.(contentId) ?? []).some((v) => [...(v?.sources ?? []), ...(v?.related ?? [])].some((s) => s.url === sourceUrl));
     if (!known) throw new HttpError(404, "NOT_FOUND", "来源不在这条内容的核验结果中");
@@ -395,7 +460,7 @@ export function createApp(deps = {}) {
   // 用户对弹出结论的反馈：wrong=判错了 / mute=不再提示这类。用来统计误报率（VERIFY-SPEC §9）。
   async function handleVerifyFeedback(req, res) {
     const body = await readJSON(req);
-    const contentId = verifyTarget(body.content_id, body.url);
+    const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
     const claimText = requireString(body.claim_text, "claim_text");
     const kind = String(body.kind ?? "");
     if (kind !== "wrong" && kind !== "mute") throw new HttpError(400, "BAD_REQUEST", "kind 必须是 wrong 或 mute");
@@ -441,18 +506,30 @@ export function createApp(deps = {}) {
     return sendJSON(res, 200, { ok: true, ...readSettings(mode) });
   }
 
-  // 核验接口定位内容：content_id 优先；扩展只知道页面地址时传 url，按入库同一套规范化求 content_id（契约 §12.4）。
-  function verifyTarget(rawId, rawUrl) {
+  // 核验接口定位内容：content_id 优先；扩展只知道页面地址时传 url，按分集规范化求 content_id（契约 §12.4）。
+  function verifyTarget(rawId, rawUrl, options = {}) {
     const id = typeof rawId === "string" ? rawId.trim() : "";
     if (id) return id;
-    const key = typeof rawUrl === "string" ? canonicalizeUrl(rawUrl) : "";
-    if (!key) throw new HttpError(400, "BAD_REQUEST", "需要 content_id 或 url");
-    return contentIdFor(PLATFORM, key);
+    const urlStr = typeof rawUrl === "string" ? rawUrl.trim() : "";
+    const partKey = urlStr ? canonicalizePartUrl(urlStr) : "";
+    if (!partKey) throw new HttpError(400, "BAD_REQUEST", "需要 content_id 或 url");
+    const partId = contentIdFor(PLATFORM, partKey);
+    if (options.derivePart && !store.getItem(partId)) {
+      const bvKey = canonicalizeUrl(urlStr);
+      if (bvKey && partKey !== bvKey) {
+        const bvId = contentIdFor(PLATFORM, bvKey);
+        const derived = ensurePartItemFromBv(partId, partKey, urlStr, bvId);
+        if (derived.item && !state.paused && (derived.item.annotation?.status ?? "pending") === "pending") {
+          labeler.enqueue([derived.item]);
+        }
+      }
+    }
+    return partId;
   }
 
   // 内容核验。verifier 由 deps 注入，没注入就如实报告未启用。
   async function handleVerify(req, res, url) {
-    const contentId = verifyTarget(url.searchParams.get("content_id"), url.searchParams.get("url"));
+    const contentId = verifyTarget(url.searchParams.get("content_id"), url.searchParams.get("url"), { derivePart: true });
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.verify !== "function") {
       return sendJSON(res, 200, { ok: true, content_id: contentId, enabled: false, reason: "核验模块未启用" });
@@ -639,6 +716,7 @@ export function createApp(deps = {}) {
     }
     const rawUrl = typeof body.url === "string" ? body.url.trim() : "";
     const canonical = rawUrl ? canonicalizeUrl(rawUrl) : "";
+    const partKey = rawUrl ? canonicalizePartUrl(rawUrl) : "";
     const bvidMatch = String(body.bvid ?? canonical).match(/BV[0-9A-Za-z]{10}/i);
     const bvid = bvidMatch ? "BV" + bvidMatch[0].slice(2) : null;
     const rawRate = finiteOrNull(body.playback_rate);
@@ -650,6 +728,7 @@ export function createApp(deps = {}) {
       session_id: clip(body.session_id, 100),
       url: rawUrl ? rawUrl.slice(0, 500) : null,
       canonical_key: canonical || null,
+      part_key: partKey || null,
       bvid,
       title: clip(body.title, 200),
       current_time: rawTime !== null && rawTime >= 0 ? rawTime : null,
@@ -795,7 +874,9 @@ export function createApp(deps = {}) {
   async function handleReset(req, res) {
     const body = await readJSON(req);
     if (body.confirm !== true) throw new HttpError(400, "CONFIRM_REQUIRED", "需要 {confirm:true} 才清空数据");
-    deps.perspectives?.reset();
+    deps.perspectives?.reset?.();
+    deps.verifier?.reset?.();
+    labeler.reset?.();
     const cleared = store.reset();
     goalAnalysis = null;
     goalAttempt++;
@@ -819,6 +900,7 @@ export function createApp(deps = {}) {
   add("POST", "/api/pause", handlePause);
   add("GET", "/api/verify", handleVerify);
   add("POST", "/api/verify", handleVerifyStart);
+  add("POST", "/api/verify/cancel", handleVerifyCancel);
   add("GET", "/api/verify/settings", handleVerifySettings);
   add("POST", "/api/verify/settings", handleVerifySettings);
   add("POST", "/api/verify/feedback", handleVerifyFeedback);
@@ -955,6 +1037,27 @@ export function canonicalizeUrl(rawUrl) {
   const path = normalizePath(url.pathname);
   const query = filteredQuery(url.searchParams);
   return query ? host + path + "?" + query : host + path;
+}
+
+export function canonicalizePartUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return "";
+  const text = rawUrl.trim();
+  if (!text) return "";
+  let url;
+  try {
+    url = new URL(text, "https://bilibili.com");
+  } catch {
+    return canonicalizeUrl(text);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return canonicalizeUrl(text);
+  const host = normalizeHost(url.hostname);
+  const videoId = bilibiliVideoId(url, host);
+  if (videoId) {
+    const rawP = (url.searchParams.get("p") ?? "").trim();
+    const part = /^\d+$/.test(rawP) ? Number(rawP) : 1;
+    return part >= 2 ? host + "/video/" + videoId + "?p=" + part : host + "/video/" + videoId;
+  }
+  return canonicalizeUrl(text);
 }
 
 export function contentIdFor(platform, canonicalKey) {

@@ -126,6 +126,18 @@
     }
   }
 
+  function partKeyOf(url) {
+    const base = canonicalOf(url);
+    if (!base) return "";
+    try {
+      const p = (new URL(url, location.href).searchParams.get("p") || "").trim();
+      const part = /^\d+$/.test(p) ? Number(p) : 1;
+      return part >= 2 ? base + "?p=" + part : base;
+    } catch {
+      return base;
+    }
+  }
+
   function queueAction(action) {
     if (!action || !action.action_type) return false;
     const key = action.action_type + "|" + (action.url ? canonicalOf(action.url) : action.title || "");
@@ -276,7 +288,7 @@
       || state.pageContext !== "video_related" || location.href !== state.href) return;
     const video = activeVideo();
     if (!video) return;
-    const key = canonicalOf(location.href);
+    const key = partKeyOf(location.href);
     if (!state.tr || state.tr.key !== key) state.tr = newTranscript(key);
     recordSubtitle(video, state.tr);
   }
@@ -335,7 +347,7 @@
     const currentTime = video && Number.isFinite(video.currentTime) ? Math.round(video.currentTime * 10) / 10 : null;
     const durationS = video && Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : null;
     const hasCcSubtitle = state.tr?.subtitleSeen === true;
-    const sig = [bvid || "", paused, muted, playbackRate, visible, hasCcSubtitle].join("|");
+    const sig = [bvid || "", partKeyOf(location.href) || "", paused, muted, playbackRate, visible, hasCcSubtitle].join("|");
     const now = Date.now();
     if (!force && sig === lastPlaybackSig && now - lastPlaybackReportAt < PLAYBACK_HEARTBEAT_MS) return;
     lastPlaybackSig = sig;
@@ -375,7 +387,7 @@
       return;
     }
     const key = canonicalOf(location.href);
-    trackTranscript(video, key, now);
+    trackTranscript(video, partKeyOf(location.href), now);
     reportPlaybackState(false);
     let w = state.watch;
     if (!w || w.key !== key) {

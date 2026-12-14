@@ -65,7 +65,7 @@
   },
   "ai": {
     "enabled_default": false,
-    "timeout_ms": 8000,
+    "timeout_ms": 45000,
     "max_chars": 120
   },
   "format": {
