@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { registrableDomain } from "../../server/search.js";
 import { VERIFY } from "../../core/constants.js";
-import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards, short } from "./core.js";
+import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards, short, titleSearchQuery, rankReferences } from "./core.js";
 import { LIMITS, THRESHOLDS, POLICY_VERSION, FEEDBACK, AUTO } from "./config.js";
-import { ROLES, chooseRoles } from "./roles.js";
+import { ROLES, chooseRoles, preliminaryNotes } from "./roles.js";
 import { rankRelated } from "./related.js";
 import { validateEvents, eventsFromClaims, knownVideoFacts, alreadyInVideo, validateContext, summarizeContext,
   expertSources, viewpointQuery, validateViewpoints } from "./events.js";
@@ -57,7 +57,8 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       if (previous) r.previous_result = { event: previous.event, context: previous.context, evidence: previous.evidence,
         observed: previous.observed, coverage: previous.coverage, stale: true, claim: previous.claim, viewpoints: previous.viewpoints,
         viewpoint_status: previous.viewpoint_status,
-        expert_cache: previous.expert_cache, expert_cards: previous.expert_cards, run_id: previous.run_id, checked_at: previous.checked_at };
+        expert_cache: previous.expert_cache, expert_cards: previous.expert_cards, references: previous.references,
+        run_id: previous.run_id, checked_at: previous.checked_at };
     }
     const displayed = r.previous_result ?? r;
     if (displayed.stale) {
@@ -68,9 +69,17 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       displayed.viewpoints = displayed.viewpoints?.filter((v) => !alreadyInVideo(v.quote, snap.input.passages));
       if (changed && displayed === r && r.core_status === "done") r.summary = summarizeContext(r.context).summary;
     }
-    return { ...r, ...extra };
+    const cited = expertSources(displayed, { excerptsOnly: true });
+    const references = r.references ?? [];
+    return { ...r, ...extra, expert_available: canExpert(r), expert_notes: (cited.length || references.length) ? preliminaryNotes : null };
   }
-  function canExpert(r) { return r?.core_status === "done" && r.context?.some((c) => c.status !== "general_context") && expertSources(r).length > 0; }
+  function referenceSources(r) {
+    return (r.references ?? []).filter((s) => s.from_title && s.tier <= 3).slice(0, 2);
+  }
+  function canExpert(r) {
+    return Boolean(r?.checked_at != null && ai.mode !== "degraded"
+      && (expertSources(r, { excerptsOnly: true }).length || referenceSources(r).length));
+  }
   function roleList() { return Object.entries(ROLES).map(([id, r]) => ({ id, title: r.title, version: r.version, questions: readingQuestions(id) })); }
   function start(id, options = {}) {
     const consumer = options.consumer_id ?? "manual";
@@ -106,7 +115,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         status: "running", core_status: "running", expert_status: "idle", eligibility: "unknown", assessment: null,
         stage: "precheck", summary: "正在识别事件与议题…", event: null, events: [], context: [], coverage: null, open_questions: [],
         claim: null, claims: [], angles: [], video_facts: [], viewpoints: [], viewpoint_status: "not_applicable",
-        evidence: [], expert_cards: [], expert_cache: {},
+        evidence: [], references: [], expert_cards: [], expert_cache: {},
         related_picks: [], reason_codes: [], thresholds_used: THRESHOLDS, role_ids: roles, role_versions: roleVersions,
         source_policy_version: VERIFY.sourcePolicyVersion, model: ai.model ?? null,
         requested_event_id: options.event_id ?? null,
@@ -128,7 +137,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         await execute(job, snap, true);
       }
     }).catch((e) => {
-      const known = ["model_disabled", "model_unavailable", "search_disabled", "invalid_extraction", "invalid_assessment"];
+      const known = ["model_disabled", "model_unavailable", "model_timeout", "search_disabled", "invalid_extraction", "invalid_assessment"];
       const reason = ctrl.signal.aborted ? ctrl.signal.reason?.message === "deadline" ? "deadline" : "cancelled" : known.includes(e?.message) ? e.message : "unavailable";
       r.reason_codes = [reason];
       r.status = reason === "cancelled" ? "cancelled" : r.core_status === "done" ? "partial" : "degraded";
@@ -137,7 +146,11 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         r.summary = r.context.length ? "已保留部分补充资料，分析暂未完成。" : reason === "deadline" ? "补充资料暂未整理完成，可以稍后再试。" : reason === "model_disabled" ? "分析服务尚未配置，暂时无法联网分析。" : reason === "search_disabled" ? "检索服务尚未启用，暂时无法查找依据。" : reason === "cancelled" ? "分析已取消。" : "暂时无法完成分析，可以稍后再试。";
         if (r.stage === "extract" && reason !== "cancelled") r.summary = reason === "deadline"
           ? "事件识别超时，尚未开始检索。" : "分析服务未能定位事件，尚未开始检索。";
-        if (r.event && !r.context.length && reason !== "cancelled") r.summary = SEARCH_UNAVAILABLE[reason]
+        if (reason === "model_timeout") {
+          r.summary = r.references.length ? "模型响应超时，已保留相关资料。" : "模型响应超时，可稍后重试。";
+          if (r.references.length) r.checked_at = now();
+        } else if (r.references.length && reason !== "cancelled") r.summary = "已找到相关资料，事件对照暂未完成。";
+        else if (r.event && !r.context.length && reason !== "cancelled") r.summary = SEARCH_UNAVAILABLE[reason]
           || "已初步识别主题，外部资料尚未整理完成。";
       }
       else r.expert_status = "degraded";
@@ -153,7 +166,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       signal.throwIfAborted(); r.requests.model_calls = (r.requests.model_calls ?? 0) + 1;
       const out = await abortable(ai.perspective(stage, input, { signal, roles: r.role_ids, onRequest: () => { r.requests.model += 1; } }), signal);
       signal.throwIfAborted();
-      if (out.degraded || !out.value) throw new Error("model_unavailable");
+      if (out.degraded || !out.value) throw new Error(out.reason === "model_timeout" ? "model_timeout" : "model_unavailable");
       return out.value;
     }
     const finish = (status = "done") => {
@@ -162,13 +175,17 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     };
     if (experts) {
       step("experts");
-      const pack = { event: r.event, context: r.context, coverage: r.coverage, claim: r.claim, sources: expertSources(r, { excerptsOnly: true }) };
+      const matched = expertSources(r, { excerptsOnly: true });
+      const pack = { event: r.event, context: r.context, coverage: r.coverage, claim: r.claim,
+        topic: r.observed.title, reference_scope: matched.length ? "matched_event" : "title_only",
+        sources: matched.length ? matched : referenceSources(r),
+        references: (r.references ?? []).slice(0, 2).map(({ title, snippet, site }) => ({ title, snippet, site })) };
       const raw = await model("experts", { ...pack, roles: r.role_ids });
       const cards = validateCards(raw, r.role_ids, pack.sources).filter((c) => c.evaluation);
       if (cards.length) {
         step("review");
         const reviewed = await model("review", { ...pack, cards });
-        r.expert_cards = reviewedCards(cards, reviewed);
+        r.expert_cards = reviewedCards(cards, reviewed).map((card) => ({ ...card, reference_scope: pack.reference_scope }));
         r.expert_cache ??= {};
         for (const card of r.expert_cards) r.expert_cache[card.role_id] = { card, version: ROLES[card.role_id].version, checked_at: now() };
       }
@@ -187,28 +204,88 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       r.eligibility = "needs_context"; r.assessment = "insufficient_context";
       r.summary = "还没有可定位事件的材料，打开字幕并继续观看后可再试。"; r.core_status = "done"; r.checked_at = now(); return finish();
     }
-    if (ai.mode === "degraded") throw new Error("model_disabled");
-    if (typeof ai.perspective !== "function") throw new Error("model_unavailable");
-    step("extract");
     const history = store.getPerspectiveRuns(r.content_id).filter((v) => v.run_id !== r.run_id && v.policy_version === POLICY_VERSION
       && v.core_status === "done" && v.event);
     if (headline) r.observed = { title: headline.title, desc: "", passages: [], gaps: false, truncated: false };
     const roundup = !headline && snap.eventOptions.length > 0;
+    const titleQuery = !roundup && (!job.event_id || headline) ? titleSearchQuery(r.observed.title) : "";
+    const results = [], fetched = new Map();
+    let referenceTopic = titleQuery;
+    async function lookup(query, { preview = false } = {}) {
+      signal.throwIfAborted();
+      if (fetched.has(query)) return fetched.get(query);
+      const hit = search.mode !== "disabled" && searchSnapshots.get(query);
+      const age = hit ? now() - hit.at : Infinity;
+      let response;
+      if (hit && age >= 0 && age < (hit.results.length ? config.cacheMs : 120000)) {
+        response = { results: hit.results };
+      } else {
+        const remaining = config.maxRequests - r.requests.search;
+        if (remaining <= 0) return { reason: "round_search_limit" };
+        const lookupSignal = preview ? AbortSignal.any([signal, AbortSignal.timeout(config.titleSearchMs)]) : signal;
+        let out;
+        try {
+          out = await abortable(search.search(query, { signal: lookupSignal, maxRequests: preview ? 1 : remaining,
+            maxCacheAgeMs: config.cacheMs, isolationKey: r.run_id, feature: "perspectives" }), lookupSignal);
+        } catch (error) {
+          if (!preview || signal.aborted) throw error;
+          // 请求可能已发出但未返回计数，仍占用一个检索名额。
+          r.requests.search += 1;
+          return { reason: "title_search_unavailable" };
+        }
+        signal.throwIfAborted();
+        r.requests.search += out.notes?.requests ?? (out.notes?.from_cache ? 0 : 1);
+        const fetchedAt = out.notes?.fetched_at;
+        if (!out.ok || !Number.isFinite(fetchedAt) || now() < fetchedAt || now() - fetchedAt >= config.cacheMs) {
+          response = { reason: out.notes?.reason ?? "stale_evidence" };
+        } else {
+          response = { results: out.results };
+          searchSnapshots.delete(query);
+          searchSnapshots.set(query, { at: fetchedAt, results: out.results });
+          if (searchSnapshots.size > config.maxSearchSnapshots) searchSnapshots.delete(searchSnapshots.keys().next().value);
+        }
+      }
+      fetched.set(query, response);
+      if (response.results) {
+        results.push(...response.results.map((item) => ({ ...item, from_title: preview })));
+        const titleUrls = new Set(results.filter((item) => item.from_title).map((item) => item.url));
+        r.references = rankReferences(results, referenceTopic).map((item) => ({ ...item, from_title: titleUrls.has(item.url),
+          source_id: "ref-" + hash(item.url).slice(0, 16) }));
+        save(r, epoch);
+      }
+      return response;
+    }
+    step("extract");
+    const preview = titleQuery && search && search.mode !== "disabled"
+      ? lookup(titleQuery, { preview: true }).catch(() => null) : null;
     const recentEvents = (roundup || headline ? [] : history[0]?.events || []).filter((e) => e.action)
       .map(({ entity, action, kind, qualifiers }) => ({ entity, action, kind, qualifiers }));
     const extractInput = roundup ? { ...r.observed, passages: r.observed.passages.slice(-1), roundup: true }
       : recentEvents.length ? { ...r.observed, recent_events: recentEvents } : r.observed;
-    const raw = await model("extract", extractInput);
-    if (!Array.isArray(raw.events) && !Array.isArray(raw.claims)) throw new Error("invalid_extraction");
+    let raw;
+    try {
+      if (ai.mode === "degraded") throw new Error("model_disabled");
+      if (typeof ai.perspective !== "function") throw new Error("model_unavailable");
+      raw = await model("extract", extractInput);
+    } catch (error) {
+      await preview;
+      throw error;
+    }
+    if (!Array.isArray(raw.events) && !Array.isArray(raw.claims)) {
+      await preview;
+      throw new Error("invalid_extraction");
+    }
     r.claims = validateClaims(raw, extractInput.passages);
     const extracted = validateEvents(raw, extractInput);
     r.events = extracted.length || Array.isArray(raw.video_facts) ? extracted : eventsFromClaims(r.claims, extractInput);
     r.event = r.events.find((e) => !job.event_id || headline || e.id === job.event_id) ?? null;
     if (!r.event) {
+      await preview;
       const none = !roundup && !job.event_id && !raw.events?.length && !raw.claims?.length && ["no_event", "no_claim"].includes(raw.reason);
       r.eligibility = none ? "not_applicable" : "needs_context"; r.assessment = none ? null : "insufficient_context";
       if (!none) r.reason_codes = [headline ? "headline_unresolved" : roundup ? "roundup_unresolved" : "event_unresolved"];
-      r.summary = none ? "当前材料没有需要补充的具体事件或议题。"
+      r.summary = r.references.length ? "已找到标题相关资料，暂未定位到可对照的具体事件。"
+        : none ? "当前材料没有需要补充的具体事件或议题。"
         : headline ? "这条标题未能定位到具体事件，暂未开始检索。"
           : roundup ? "还没定位到当前片段的事件，可从标题中选一条分析。" : "暂未定位到具体事件，尚未开始检索。";
       r.core_status = "done"; r.checked_at = now(); return finish();
@@ -223,39 +300,28 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     r.next_action = c?.type === "factual" ? "verify" : null;
     r.eligibility = "eligible"; step("search");
     if (!search) throw new Error("search_disabled");
-    const results = []; let complete = true;
+    await preview;
+    // 标题来源先用于浏览，事件对照只使用事件定向查询的结果。
+    referenceTopic = event.entity + " " + event.action;
+    const eventResults = [];
+    let complete = true;
     const viewQuery = viewpointQuery(event, c);
     if (viewQuery) r.viewpoint_status = "unavailable";
-    for (const query of [...event.queries.slice(0, 2), ...(viewQuery ? [viewQuery] : [])]) {
+    const eventQueries = new Set([event.queries[0], ...(viewQuery ? [viewQuery] : []), ...event.queries.slice(1, 2)].filter(Boolean));
+    if (r.requests.search >= 1 && viewQuery && event.queries[1] !== viewQuery) eventQueries.delete(event.queries[1]);
+    for (const query of eventQueries) {
       signal.throwIfAborted();
-      const isViewQuery = query === viewQuery;
-      const hit = search.mode !== "disabled" && searchSnapshots.get(query);
-      const age = hit ? now() - hit.at : Infinity;
-      if (hit && age >= 0 && age < (hit.results.length ? config.cacheMs : 120000)) {
-        if (isViewQuery) r.viewpoint_status = "complete";
-        results.push(...hit.results);
-        continue;
-      }
-      const remaining = config.maxRequests - r.requests.search;
-      if (remaining <= 0) { complete = false; continue; }
-      const out = await abortable(search.search(query, { signal, maxRequests: remaining, maxCacheAgeMs: config.cacheMs, isolationKey: r.run_id, feature: "perspectives" }), signal);
-      signal.throwIfAborted();
-      r.requests.search += out.notes?.requests ?? (out.notes?.from_cache ? 0 : 1);
-      const fetchedAt = out.notes?.fetched_at;
-      if (!out.ok || !Number.isFinite(fetchedAt) || now() < fetchedAt || now() - fetchedAt >= config.cacheMs) {
+      const out = await lookup(query);
+      if (!out.results) {
         complete = false;
-        const reason = out.notes?.reason ?? "stale_evidence";
-        r.reason_codes.push(reason);
-        if (Object.hasOwn(SEARCH_UNAVAILABLE, reason)) break;
+        r.reason_codes.push(out.reason);
+        if (Object.hasOwn(SEARCH_UNAVAILABLE, out.reason)) break;
         continue;
       }
-      if (isViewQuery) r.viewpoint_status = "complete";
-      searchSnapshots.delete(query);
-      searchSnapshots.set(query, { at: fetchedAt, results: out.results });
-      if (searchSnapshots.size > config.maxSearchSnapshots) searchSnapshots.delete(searchSnapshots.keys().next().value);
-      results.push(...out.results);
+      if (query === viewQuery) r.viewpoint_status = "complete";
+      eventResults.push(...out.results);
     }
-    r.evidence = selectSources(results, { quote: event.anchors.map((a) => a.quote).join("\n"), entity: event.entity }, registrableDomain);
+    r.evidence = selectSources(eventResults, { quote: event.anchors.map((a) => a.quote).join("\n"), entity: event.entity }, registrableDomain);
     if (!r.evidence.length) {
       Object.assign(r, summarizeContext([], { complete }));
       if (!complete) r.summary = SEARCH_UNAVAILABLE[r.reason_codes.at(-1)] || "已初步识别主题，但联网检索未完成。";
@@ -289,7 +355,9 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       if (options.consumer_id) running.get(id).consumers.add(options.consumer_id);
       return { ...peek(id), automatic: decision };
     }
-    if (ai.mode === "degraded") return { ...peek(id), automatic: { ...decision, state: "model_disabled" } };
+    if (ai.mode === "degraded" && (!search || search.mode === "disabled" || snap.eventOptions.length || !titleSearchQuery(snap.input.title))) {
+      return { ...peek(id), automatic: { ...decision, state: "model_disabled" } };
+    }
     if (decision.state !== "ready") return { ...peek(id), automatic: decision };
     const record = start(id, { trigger: "auto", with_expert: true, role_ids: options.role_id ? [options.role_id] : undefined, consumer_id: options.consumer_id });
     if (!record.cached) store.putPerspectiveAuto({ content_id: id, input_hash: snap.input_hash, title_hash: observation.titleHash,

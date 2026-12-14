@@ -61,3 +61,14 @@ export function chooseRoles(topics = [], requested = [], text = "") {
   if (/就业|工资|失业|通胀|投资|成本/.test(text) && !ts.has("tech")) return ["economics", "society_stakeholders"];
   return ts.has("tech") ? ["engineering", "economics"] : ts.has("science") ? ["research_methods", "engineering"] : ts.has("news") ? ["law_policy", "society_stakeholders"] : ["research_methods", "media_literacy"];
 }
+
+export const preliminaryNotes = Object.freeze({
+  research_methods: "先看来源是否交代比较范围和方法。仅凭摘要，结论应限于它明确覆盖的对象。",
+  engineering: "先按来源提到的使用条件看待方案。可行性还要结合具体环境和实测表现。",
+  economics: "评价应落到具体承担者。摘要里的收益或效率，只有结合成本和替代方案才可比较。",
+  law_policy: "先按摘要能支持的程序阶段理解。判断权利义务还需要适用规则、法域和时点。",
+  society_stakeholders: "先区分资料直接提到的相关方和仍缺材料的群体。已有说法的适用范围限于可归属的对象。",
+  ethics: "先区分资料里能看到的利益和风险。对取舍的评价取决于谁受影响，以及优先考虑什么价值。",
+  media_literacy: "把有出处的叙述作为线索。判断一项说法时，优先对照原始出处并区分报道与转述。",
+  public_health: "先把摘要所述结果限于它涉及的人群和结局。推广前还要核对研究条件和证据类型。",
+});

@@ -10,6 +10,10 @@ export function automaticDecision({ previous = {}, observation, inputHash, watch
   if (watchedS < policy.firstWatchS) return { ...result, state: "waiting_playback" };
   if (observation.chars < policy.firstChars && !(observation.hasTitle && watchedS >= policy.metadataWatchS)) return result;
   if (!result.remaining) return { ...result, state: "daily_limit" };
+  if (["cancelled", "interrupted"].includes(latest?.status) && latest.core_status !== "done") {
+    const next = (attempts.at(-1) ?? 0) + policy.contextRetryMs;
+    return now < next ? { ...result, state: "cooldown", next_at: next } : { ...result, state: "ready" };
+  }
   const known = new Set(previous.keys || []);
   const novel = observation.keys.filter((s) => !known.has(s.key)).reduce((sum, s) => sum + s.chars, 0);
   const unconfigured = latest?.reason_codes?.some((code) => code === "search_disabled" || code === "no_api_key");

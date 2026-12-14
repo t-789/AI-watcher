@@ -95,7 +95,12 @@ test("旧进程 running 记录不伪装为仍在执行", (t) => {
 test("新模型方法仅走原出口、默认不重试、无 key 不请求", async () => {
   let requests = 0;
   const ai = createAI({ apiKey: "test", fetchImpl: async (_url, init) => {
-    requests += 1; const body = JSON.parse(init.body); assert.equal(body.response_format.type, "json_object"); assert.equal(body.max_tokens, 1400);
+    requests += 1;
+    const body = JSON.parse(init.body);
+    assert.equal(body.response_format.type, "json_object");
+    assert.equal(body.max_tokens, 750);
+    assert.deepEqual(body.thinking, { type: "disabled" });
+    assert.equal(Object.hasOwn(body, "reasoning_effort"), false);
     return { ok: false, status: 503 };
   } });
   assert.equal((await ai.perspective("extract", { passages: [] })).degraded, true); assert.equal(requests, 1);
@@ -103,6 +108,19 @@ test("新模型方法仅走原出口、默认不重试、无 key 不请求", asy
   assert.equal((await off.perspective("extract", {})).degraded, true);
   const ctrl = new AbortController(); ctrl.abort(new Error("stop"));
   await assert.rejects(ai.perspective("extract", {}, { signal: ctrl.signal }), /stop/); assert.equal(requests, 1);
+});
+test("多视角模型期限包括在途等待和排队，超时不会重试", async () => {
+  let requests = 0;
+  let requestSignal;
+  const ai = createAI({ apiKey: "test", perspectiveDeadlineMs: 30, fetchImpl: async (_url, init) => {
+    requests += 1;
+    requestSignal = init.signal;
+    return new Promise(() => {});
+  } });
+  const results = await Promise.all([ai.perspective("extract", {}), ai.perspective("assess", {})]);
+  assert.deepEqual(results.map((result) => result.reason), ["model_timeout", "model_timeout"]);
+  assert.equal(requestSignal.aborted, true);
+  assert.equal(requests, 1);
 });
 test("队列保留核验槽、排队可取消、在途未结束不释放名额", async () => {
   const queue = createRequestQueue(2), order = []; let release;

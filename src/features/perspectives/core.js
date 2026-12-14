@@ -1,6 +1,6 @@
 // 所有语义模型输出均在此校验；纯函数，无时钟与 I/O。
 import { DIMENSIONS, LIMITS, THRESHOLDS } from "./config.js";
-import { similarity, tierFor } from "../../core/sources.js";
+import { registrableDomain, similarity, tierFor } from "../../core/sources.js";
 import { VENDOR_SITES } from "../../core/constants.js";
 import { safeUrl } from "./related.js";
 export const short = (s, n = 100) => typeof s === "string" ? s.trim().slice(0, n) : "";
@@ -59,6 +59,31 @@ export function selectSources(results, claim, domainOf) {
     if (out.length === LIMITS.maxSources) break;
   }
   return out;
+}
+
+export function titleSearchQuery(title) {
+  const query = short(title, 100).replace(/https?:\/\/\S+|www\.\S+|\bBV\w{8,}|[@＠][\p{L}\p{N}_-]+/giu, " ")
+    .replace(/\s+/g, " ").trim();
+  return (query.match(/\p{L}/gu)?.length || 0) >= 6 ? query : "";
+}
+
+export function rankReferences(results, topic) {
+  const ranked = results.filter((result) => safeUrl(result?.url) && typeof result.title === "string" && typeof result.snippet === "string")
+    .map((result, rank) => {
+      const title = short(result.title, 200), snippet = short(result.snippet, 300);
+      return { title, snippet, url: result.url, published_at: result.published_at ?? null,
+        site: registrableDomain(new URL(result.url).hostname), tier: tierFor(result, { query: topic }),
+        score: 2 * similarity(topic, title) + similarity(topic, snippet), rank };
+    }).filter((r) => r.title && r.snippet)
+    .sort((a, b) => b.score - a.score || a.rank - b.rank);
+  const unique = [];
+  for (const item of ranked) {
+    if (unique.some((other) => other.site === item.site || similarity(other.title, item.title) >= 0.75
+      || similarity(other.snippet, item.snippet) >= 0.6)) continue;
+    unique.push(item);
+    if (unique.length === LIMITS.maxSources) break;
+  }
+  return unique.map(({ score, rank, ...item }) => item);
 }
 export function validateRelations(raw, claim, sources) {
   const seen = new Set();

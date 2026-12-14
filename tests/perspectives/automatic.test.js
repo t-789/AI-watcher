@@ -33,6 +33,9 @@ test("自动门槛区分前台、观看时长、材料、冷却和相同输入",
   assert.equal(decide({ previous, now: NOW + 20000, latest: { eligibility: "needs_context" } }).state, "ready");
   assert.equal(decide({ previous, now: NOW + 60000, latest: { core_status: "degraded" } }).state, "cooldown");
   assert.equal(decide({ previous: { ...previous, input_hash: "input" }, now: NOW + 120000, latest: { core_status: "degraded" } }).state, "ready", "无新字幕的暂时故障也能有界自动恢复");
+  const interrupted = { previous: { ...previous, input_hash: "input" }, latest: { status: "cancelled", core_status: "degraded" } };
+  assert.equal(decide(interrupted).state, "cooldown");
+  assert.equal(decide({ ...interrupted, now: NOW + AUTO.contextRetryMs }).state, "ready");
 });
 test("自动次数是滚动24小时限额，过期输入也可重新准备资料", () => {
   assert.equal(decide({ previous: { attempts: Array(6).fill(NOW - 1000) } }).state, "daily_limit");

@@ -12,11 +12,70 @@
     .aw-persp h2{font-size:var(--aw-heading);margin:0 0 8px}.aw-persp h3{font-size:inherit;margin:16px 0 8px}.aw-persp p{margin:8px 0}.aw-persp blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid #d4d9e2;color:#4b5360}
     .aw-persp .ps-note{font-size:var(--aw-small);color:var(--aw-secondary)}.aw-persp .ps-result{font-weight:600}.aw-persp .ps-warn{color:#805315}
     .aw-persp button,.aw-persp summary,.aw-persp select{font:inherit;min-height:40px;cursor:pointer}.aw-persp button{border:0;border-radius:8px;padding:7px 12px;background:#eef2fa;color:#294e9d;margin:4px 8px 4px 0}
-    .aw-persp button.ps-primary{background:var(--aw-accent);color:white}.aw-persp button:disabled{opacity:.55;cursor:default}
-    .aw-persp :focus-visible{outline:2px solid #2b5dd7;outline-offset:2px}.aw-persp details{margin:8px 0}.aw-persp summary{display:list-item;padding:6px 0;color:#384b73}
+    .aw-persp button:disabled{opacity:.55;cursor:default}
+    .aw-persp :focus-visible{outline:2px solid #2b5dd7;outline-offset:2px}.aw-persp details{margin:8px 0}.aw-persp summary{display:list-item;box-sizing:border-box;padding:9px 8px;color:var(--aw-accent);border-top:1px solid var(--aw-line)}
+    .aw-persp details>div{padding:0 8px 8px}.aw-persp .ps-reference{padding:8px 0;border-bottom:1px solid var(--aw-line)}
+    .aw-persp .ps-reference p{margin:4px 0}.aw-persp .ps-reference a{font-weight:600}
     .aw-persp a{color:#294e9d;text-decoration:underline;display:block;padding:4px 0}.aw-persp .ps-card{border-top:1px solid var(--aw-line);padding-top:8px}
     .aw-persp select{max-width:100%;border:1px solid var(--aw-control-line);border-radius:6px;background:white;color:#252a33;padding:4px}
     .aw-persp [hidden]{display:none!important}.aw-persp .ps-facts,.aw-persp .ps-topics{padding-left:20px}.aw-persp .ps-topics{margin:4px 0 8px}.aw-persp .ps-topics li{margin:4px 0}.aw-persp .ps-actions{display:flex;flex-wrap:wrap;align-items:center}
+    .aw-persp .ps-heading-row,.aw-persp .ps-expert-heading {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px;
+    }
+    .aw-persp .ps-heading-row h2,.aw-persp .ps-expert-heading h3 { margin:0; }
+    .aw-persp button.ps-command {
+      margin:0; min-height:36px; padding:4px 10px; font-size:var(--aw-small);
+      background:var(--aw-surface); color:var(--aw-ink); border:1px solid var(--aw-control-line); border-radius:6px;
+    }
+    .aw-persp button.ps-command:hover:not(:disabled) { background:var(--aw-hover); }
+    .aw-persp .ps-experts { margin-top:16px; padding:12px 0; border-top:1px solid var(--aw-line); }
+    .aw-persp .ps-expert-heading { margin-bottom:8px; }
+    .aw-persp .ps-experts select {
+      display:block; width:100%; min-height:40px; padding:6px 10px;
+      background:var(--aw-surface); color:var(--aw-ink);
+    }
+    .aw-persp .ps-disclosure > summary {
+      display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
+      list-style:none; color:var(--aw-ink); font-weight:600; padding:8px 0;
+    }
+    .aw-persp .ps-disclosure > summary::before { content:none; }
+    .aw-persp .ps-disclosure > summary::-webkit-details-marker { display:none; }
+    .aw-persp .ps-disclosure > summary::after {
+      content:""; width:8px; height:8px; margin:0 4px 4px; border:solid currentColor;
+      border-width:0 1.5px 1.5px 0; transform:rotate(45deg); color:var(--aw-secondary);
+    }
+    .aw-persp .ps-disclosure[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
+    .aw-persp .ps-disclosure > summary:hover { background:var(--aw-hover); }
+    .aw-persp .ps-fold-label { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+    .aw-persp .ps-fold-label .ps-note { font-weight:400; }
+    .aw-persp .ps-expert-output {
+      margin:8px 0 0; border:1px solid var(--aw-line); border-radius:6px; background:var(--aw-surface);
+    }
+    .aw-persp .ps-expert-output > summary { border:0; border-radius:5px; padding:8px 10px; }
+    .aw-persp .ps-expert-output[open] > summary { border-radius:5px 5px 0 0; }
+    .aw-persp .ps-expert-output > div { border-top:1px solid var(--aw-line); padding:0 10px 8px; }
+    .aw-persp .ps-experts > .ps-note { margin-bottom:0; }
+    .aw-persp .ps-experts > .ps-command { margin-top:8px; }
+    .aw-persp .ps-related { margin:0; }
+    .aw-persp .ps-settings { border-top:1px solid var(--aw-line); padding-top:4px; }
+    .aw-persp button.ps-switch {
+      display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:4px 2px;
+      font-size:var(--aw-small); background:transparent; color:var(--aw-ink);
+    }
+    .aw-persp .ps-switch:hover { background:var(--aw-hover); }
+    .aw-persp .ps-switch[aria-disabled="true"] { opacity:.65; cursor:default; }
+    .aw-persp .ps-switch-track {
+      display:block; position:relative; flex:0 0 32px; height:18px; border:1px solid var(--aw-control-line);
+      border-radius:10px; background:var(--aw-surface); color:var(--aw-control-line);
+    }
+    .aw-persp .ps-switch-track::before {
+      content:""; position:absolute; inset:2px auto auto 2px; width:12px; height:12px;
+      background:currentColor; border-radius:50%;
+    }
+    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track {
+      background:#28634e; border-color:#28634e; color:#fff;
+    }
+    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track::before { left:16px; }
     @media(prefers-reduced-motion:reduce){.aw-persp *{animation:none;transition:none}}
   `;
   shadow.append(style);
@@ -32,18 +91,29 @@
     catch { return { ok: false, error: { message: "本地服务暂时不可用。" } }; }
   };
   const drawerOpen = () => !shadow.querySelector('[data-role="drawer"]')?.hidden && !document.hidden;
-  function button(text, action, primary = false, key = text) {
-    const b = node("button", text, primary ? "ps-primary" : ""); b.type = "button"; b.dataset.focusKey = key;
+  function button(text, action, key = text, className) {
+    const b = node("button", text, className); b.type = "button"; b.dataset.focusKey = key;
     b.disabled = busy; b.addEventListener("click", action); return b;
   }
-  function details(title, key, body) {
-    const d = node("details"); d.dataset.key = key; d.open = openDetails.has(key);
-    d.append(node("summary", title), body);
-    d.addEventListener("toggle", () => { if (d.open) openDetails.add(key); else openDetails.delete(key); });
+  function details(title, key, body, className, stage) {
+    const d = node("details", null, className); d.dataset.key = key; d.open = openDetails.has(key);
+    const summary = node("summary"); summary.dataset.focusKey = "fold-" + key;
+    if (stage) {
+      const label = node("span", null, "ps-fold-label");
+      label.append(node("span", title), node("span", stage, "ps-note"));
+      summary.append(label);
+    } else summary.textContent = title;
+    d.append(summary, body);
     return d;
   }
   function source(sourceId, quote) {
-    const box = node("div"), s = (data?.previous_result && !data.context?.length ? data.previous_result.evidence : data?.evidence)?.find((s) => s.source_id === sourceId);
+    const displayed = data?.previous_result && !data.context?.length ? data.previous_result : data;
+    const s = (displayed?.evidence ?? []).find((s) => s.source_id === sourceId)
+      ?? (displayed?.references ?? []).find((s) => s.source_id === sourceId);
+    return sourceLink(s, quote);
+  }
+  function sourceLink(s, quote) {
+    const box = node("div");
     if (!s) return box;
     try {
       const u = new URL(s.url);
@@ -54,7 +124,7 @@
     if (quote) box.append(node("blockquote", quote));
     return box;
   }
-  const usefulCore = () => data?.core_status === "done" && data.context?.some((c) => c.status !== "general_context");
+  const usefulCore = () => data?.expert_available ?? (data?.core_status === "done" && data.context?.some((c) => c.status !== "general_context"));
   const firstWatchS = () => data?.auto_policy?.first_watch_s ?? 3;
   const roleId = () => selectedRole || data?.role_ids?.[0] || data?.recommended_role || data?.roles?.[0]?.id || "research_methods";
   function accept(value) {
@@ -76,12 +146,7 @@
     if (scope === "core" && !eventId?.startsWith("headline:")) {
       const flushed = await globalThis.__aiWatcher?.flushForVerify?.().catch(() => false);
       if (url !== page || seq !== requestSeq) return;
-      if (flushed === false) {
-        busy = false;
-        error = "暂未收到最新视频片段，请稍后重试。";
-        render();
-        return;
-      }
+      if (flushed === false) error = "最新片段尚未上传，本轮使用现有资料。";
     }
     const res = await send({ type: "perspectivesStart", url, scope, run_id: data?.run_id, role_ids: roles || [roleId()],
       event_id: eventId, consumer_id: lease, with_expert: scope === "core", force: force || scope === "core" && Boolean(data?.run_id) });
@@ -129,7 +194,7 @@
       if (!flushed) { error = "片段尚未上传完成，稍后会自动再检查。"; render(); return; }
       const res = await send({ type: "perspectivesAuto", url, foreground: true, watched_s: api.progress?.().watched_s || 0,
         role_id: selectedRole || undefined, consumer_id: lease });
-      if (url !== page || seq !== requestSeq || document.hidden || api.getState?.().paused) {
+      if (url !== page || seq !== requestSeq || api.getState?.().paused) {
         if (res.ok && res.data.run_id && ["running", "queued"].includes(res.data.status)) cancel(url, res.data.run_id, lease);
         return;
       }
@@ -152,7 +217,9 @@
     // 状态更新前保留用户实际展开状态，避免轮询将其折叠。
     for (const d of slot.querySelectorAll("details[data-key]")) { if (d.open) openDetails.add(d.dataset.key); else openDetails.delete(d.dataset.key); }
     const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角");
-    section.append(node("h2", "多视角 · 事件补充"));
+    const heading = node("div", null, "ps-heading-row");
+    heading.append(node("h2", "多视角 · 事件补充"));
+    section.append(heading);
     if (enabled !== true) {
       const status = node("p", enabled === false ? "本地服务已停用专业视角。" : error || "正在等待当前视频信息。", "ps-note");
       status.setAttribute("role", "status");
@@ -165,9 +232,12 @@
     if (view?.event) section.append(node("p", (view.context?.some((c) => c.status !== "general_context") ? "当前事件：" : "初步识别：") + eventName(view.event)));
     const autoLabels = { waiting_playback: "正在观察当前视频，积累线索后自动补充。", waiting_material: "正在接收片段；打开字幕能帮助定位事件。",
       waiting_new_material: "等待新的事件线索，收到足够片段后会自动更新。", cooldown: "已保留当前资料，新的片段会在稍后自动整理。",
-      daily_limit: "本视频今天的自动分析已达上限，仍可手动更新。", model_disabled: "分析服务尚未配置；下方可先查看视频线索。", search_disabled: "检索暂不可用；下方保留视频线索和阅读提示。" };
-    const phase = running() && data.core_status !== "done" ? ({ precheck: "正在准备片段…", extract: "正在识别事件与议题…", search: "正在查找背景和各方信息…", assess: "正在整理补充资料…" }[data.stage] || "正在分析…") : null;
-    const summary = busy ? "正在提交分析…" : phase || (data?.paused ? "采集已暂停，恢复后可分析。" : data?.summary
+      daily_limit: "本视频今天的自动分析已达上限，仍可手动更新。", model_disabled: "分析服务尚未配置，可先查看视频线索。", search_disabled: "检索暂不可用，可先查看视频线索。" };
+    const phase = running() && data.expert_status !== "running" && data.core_status !== "done"
+      ? ({ precheck: "正在准备片段…", extract: "正在查找相关资料并识别事件…", search: "正在查找背景和各方信息…", assess: "正在整理补充资料…" }[data.stage] || "正在分析…") : null;
+    const lastSummary = ["cancelled", "interrupted"].includes(data?.status) && data.core_status !== "done"
+      ? "上次分析中断，可重新分析。" : data?.summary;
+    const summary = busy ? "正在提交分析…" : phase || (data?.paused ? "采集已暂停，恢复后可分析。" : lastSummary
       || (autoEnabled ? autoLabels[automatic?.state] || "正在接收事件线索，观看后将自动补充。" : "选择专业视角后，可分析当前视频涉及的事件。"));
     const status = node("p", summary, "ps-result");
     status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); section.append(status);
@@ -181,21 +251,40 @@
       if (view.coverage?.search_complete === false) section.append(node("p", "本轮部分检索未完成，已保留可用资料。", "ps-note"));
     }
     if (error) section.append(node("p", error, "ps-note"));
+    const references = data?.references || [];
+    function referenceItem(ref) {
+      const item = node("article", null, "ps-reference");
+      item.append(sourceLink(ref), node("p", ref.snippet));
+      return item;
+    }
+    if (references.length) {
+      section.append(node("h3", "相关资料"), node("p", "公开搜索摘要 · 供参考", "ps-note"));
+      for (const ref of references.slice(0, 2)) section.append(referenceItem(ref));
+      if (references.length > 2) {
+        const more = node("div");
+        for (const ref of references.slice(2)) more.append(referenceItem(ref));
+        section.append(details(`更多相关资料（${references.length - 2}）`, "more-references", more));
+      }
+    }
     const headlineOptions = fallback?.event_options || [];
     const selectedHeadline = headlineOptions.find((e) => e.id === data?.requested_event_id);
+    const updateEvent = button(data?.run_id ? "更新事件资料" : "分析当前视频",
+      () => start("core", null, selectedHeadline?.id), "analyze", "ps-command");
+    updateEvent.disabled = busy || running() || !!data?.paused;
+    heading.append(updateEvent);
     if (headlineOptions.length > 1) {
       const options = node("div", null, "ps-actions");
       const select = node("select"); select.setAttribute("aria-label", "选择一条标题线索"); select.dataset.focusKey = "headline-events";
       for (const { id, title } of headlineOptions) { const opt = node("option", title); opt.value = id; select.append(opt); }
       select.value = choices.get("headline-events") || selectedHeadline?.id || headlineOptions[0].id;
       if (!select.value) select.value = headlineOptions[0].id;
-      const analyze = button("分析这件事", () => start("core", null, select.value), false, "analyze-headline");
+      const analyze = button("分析这件事", () => start("core", null, select.value), "analyze-headline");
       analyze.disabled = busy || running() || !!data?.paused;
       options.append(select, analyze);
       if (data?.event) section.append(details("合集中的其他标题线索", "headline-options", options));
       else section.append(node("p", "合集标题线索 · 未核实", "ps-note"), options);
     }
-    if (!view?.event) {
+    if (fallback || view?.event) {
       const waiting = node("div", null, "ps-fallback");
       if (headlineOptions.length) {
         if (selectedHeadline) waiting.append(node("p", `所选标题：${selectedHeadline.title}`, "ps-note"));
@@ -207,21 +296,11 @@
       if (fallback?.excerpt) waiting.append(node("blockquote", fallback.excerpt));
       waiting.append(node("p", `已观察 ${Math.floor(progress.watched_s || fallback?.watched_s || 0)} 秒 · 收到 ${progress.chars || fallback?.chars || 0} 字线索`, "ps-note"));
       waiting.append(node("p", fallback?.excerpt ? "视频片段仅作为定位线索，尚未核实。" : "尚未收到字幕。打开字幕可补充线索，也可依据标题尝试定位事件。", "ps-note"));
-      section.append(waiting);
+      section.append(details("已收集的视频线索", "collected", waiting));
     }
     if (view?.next_action === "verify") section.append(node("p", "可在上方核对这条说法。", "ps-note"));
     const statusLabels = { reported: "来源报道", party_statement: "当事方说法 · 待核实", disputed: "存在分歧 · 待核实", general_context: "通用背景 · 非事件事实" };
     const context = view?.context || [];
-    const delta = context.filter((c) => c.novelty === "new");
-    if (delta.length) {
-      section.append(node("h3", "已观察片段未提及", "ps-result"));
-      for (const c of delta.slice(0, 4)) {
-        const preview = node("div", null, "ps-context");
-        preview.append(node("p", c.label + " · " + (statusLabels[c.status] || "待核实"), "ps-note"), node("blockquote", c.text));
-        if (c.evidence?.length) preview.append(source(c.evidence[0].source_id));
-        section.append(preview);
-      }
-    }
     if (context.length) {
       const full = node("div");
       const comparisonLabels = { new: "已观察片段未提及", covered: "片段已提及", uncertain: "是否提及尚不确定", uncompared: "未对照视频" };
@@ -252,12 +331,6 @@
       if (!view.viewpoints?.length) opinions.append(node("p", view.viewpoint_status === "unavailable" ? "其他观点的检索未完成。" : "本次未找到可补充且有明确出处的其他观点。", "ps-note"));
       section.append(opinions);
     }
-    if (view?.open_questions?.length) {
-      const unknown = node("div");
-      unknown.append(node("p", "这些方面尚缺材料，未检索到不代表不存在。", "ps-note"));
-      for (const question of view.open_questions) unknown.append(node("p", question));
-      section.append(details("还需要了解什么", "unknowns", unknown));
-    }
     if (view?.event || view?.evidence?.length) {
       const info = node("div");
       for (const a of view.event?.anchors || []) info.append(node("p", a.from === "passage" ? "已观察字幕" : a.from === "title" ? "视频标题" : "视频简介", "ps-note"), node("blockquote", a.quote));
@@ -279,35 +352,31 @@
     }
     // 专业框架常驻且始终位于相关内容之前，只展示下拉框选中的一位。
     const experts = node("section", null, "ps-experts"); experts.setAttribute("aria-label", "专业视角");
-    const head = node("div", null, "ps-actions"); head.append(node("h2", "专业视角"));
+    const head = node("div", null, "ps-expert-heading");
+    head.append(node("h3", "专业视角"), node("span", "AI 生成 · 非真实专家发言", "ps-note"));
     const select = node("select"); select.setAttribute("aria-label", "选择专业视角"); select.dataset.focusKey = "roles";
     const roles = data?.roles?.length ? data.roles : [{ id: "research_methods", title: "研究方法视角" }];
     for (const r of roles) { const opt = node("option", r.title); opt.value = r.id; select.append(opt); }
     select.value = roleId();
     select.addEventListener("change", () => { selectedRole = select.value; queuedRole = true;
       attemptedExperts.delete(data?.run_id + ":" + selectedRole); render(); ensureExpert(); });
-    head.append(select); experts.append(head, node("p", "AI 按所选专业框架生成的评价，非真实专家发言。", "ps-note"));
-    const autoControls = node("div", null, "ps-actions");
-    const autoButton = button("自动分析", toggleAuto, false, "auto-analysis");
-    autoButton.disabled = false;
-    autoButton.setAttribute("aria-disabled", String(savingAuto));
-    autoButton.setAttribute("role", "switch");
-    autoButton.setAttribute("aria-checked", String(autoEnabled));
-    const autoStatus = node("span", autoSettingsError || (savingAuto ? "正在保存…" : autoEnabled ? "已开启" : "已关闭"), "ps-note");
-    autoStatus.setAttribute("role", "status");
-    autoControls.append(autoButton, autoStatus); experts.append(autoControls);
-    if (!running() && !data?.paused && (!data?.run_id || !autoEnabled)) {
-      experts.append(button(data?.run_id ? "更新事件资料" : "分析当前视频", () => start("core", null, selectedHeadline?.id), true, "analyze"));
-    }
+    experts.append(head, select);
     const cached = view?.expert_cache?.[roleId()];
-    const card = view?.expert_cards?.find((c) => c.role_id === roleId()) || (cached && role && cached.version === role.version ? cached.card : null);
+    const activeCard = data?.expert_cards?.find((c) => c.role_id === roleId());
+    const card = activeCard || view?.expert_cards?.find((c) => c.role_id === roleId()) || (cached && role && cached.version === role.version ? cached.card : null);
     if (card) {
       const content = node("div", null, "ps-card");
       if (card.focus) content.append(node("p", card.focus, "ps-result"));
       if (card.evaluation?.text) content.append(node("p", "专业评价：" + card.evaluation.text));
       for (const a of card.analysis || []) content.append(node("p", "分析：" + a.text));
       const basis = node("div");
-      for (const f of card.facts || []) { basis.append(node("p", f.text)); for (const e of f.evidence) basis.append(source(e.source_id, e.quote)); }
+      for (const f of card.facts || []) {
+        basis.append(node("p", f.text));
+        for (const e of f.evidence) {
+          const ref = (activeCard ? data : view)?.references?.find((s) => s.source_id === e.source_id);
+          basis.append(ref ? sourceLink(ref, e.quote) : source(e.source_id, e.quote));
+        }
+      }
       if (card.evaluation?.value_premises?.length) basis.append(node("p", "评价标准：" + card.evaluation.value_premises.join("；"), "ps-note"));
       if (card.evaluation?.assumptions?.length) basis.append(node("p", "适用前提：" + card.evaluation.assumptions.join("；"), "ps-note"));
       for (const a of card.analysis || []) if (a.assumptions?.length) basis.append(node("p", "分析前提：" + a.assumptions.join("；"), "ps-note"));
@@ -316,13 +385,25 @@
       for (const c of card.conditions || []) basis.append(node("p", "需核对：" + c));
       if (card.uncertainty) basis.append(node("p", card.uncertainty, "ps-note"));
       if (card.question) basis.append(node("p", "可以追问：" + card.question));
-      content.append(details("评价依据与边界", "expert-basis-" + roleId(), basis)); experts.append(content);
-    } else if (usefulCore() && (running() || busy || queuedRole || data.expert_status === "idle")) {
-      experts.append(node("p", queuedRole && running() ? "当前分析结束后，将切换到所选专业视角…" : data.stage === "review" ? "正在核对专业评价的依据…" : "正在整理所选专业评价…", "ps-note"));
+      content.append(details("评价依据与边界", "expert-basis-" + roleId(), basis));
+      experts.append(details("专业解读", "expert-output", content, "ps-disclosure ps-expert-output", card.reference_scope === "title_only" ? "基于相关资料" : null));
     } else {
-      experts.append(node("p", usefulCore() ? "本次专业评价暂未完成，事件资料仍可查看。" : "材料尚不足以评价具体事件，可先用这个框架观察：", "ps-note"));
-      for (const question of role?.questions || fallback?.questions || ["涉及哪些主体？", "背景、各方回应和后续是否有依据？"]) experts.append(node("p", question));
-      if (usefulCore()) experts.append(button("重试这个视角", () => start("experts", [roleId()], null, true)));
+      const note = data?.expert_notes?.[roleId()];
+      if (note) {
+        const content = node("div"), cited = context.find((c) => c.status !== "general_context" && c.evidence?.length);
+        if (cited) content.append(node("blockquote", cited.text), source(cited.evidence[0].source_id));
+        else if (references[0]) content.append(sourceLink(references[0], references[0].snippet));
+        content.append(node("p", note));
+        experts.append(details("专业解读", "expert-output", content, "ps-disclosure ps-expert-output", "初步"));
+      }
+      if (usefulCore() && (running() || busy || queuedRole || data.expert_status === "idle")) {
+        experts.append(node("p", data.stage === "review" ? "正在核对专业评价的依据…" : "正在整理所选专业评价…", "ps-note"));
+      } else if (usefulCore() && !data?.paused) {
+        if (data?.reason_codes?.includes("model_timeout") && data.expert_status === "degraded") {
+          experts.append(node("p", "专业解读响应超时。", "ps-note"));
+        }
+        experts.append(button("重试这个视角", () => start("experts", [roleId()], null, true), "retry-expert", "ps-command"));
+      }
     }
     section.append(experts);
     if (view?.related_picks?.length) {
@@ -331,24 +412,22 @@
         try { const u = new URL(pick.url); if (!["http:", "https:"].includes(u.protocol)) continue;
           const a = node("a", pick.title); a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer"; related.append(a); } catch { /* 丢弃坏链接 */ }
       }
-      section.append(details("相关内容", "related", related));
+      section.append(details("相关内容", "related", related, "ps-disclosure ps-related"));
     }
-    if (autoEnabled) {
-      const operations = node("div"); operations.append(button("现在更新资料", () => start("core", null, selectedHeadline?.id, true)));
-      section.append(details("手动更新", "manual", operations));
-    }
-    if (data?.run_id && !data.previous_result && !running()) {
-      const feedback = node("div");
-      for (const [kind, label] of [["wrong_quote", "事件识别有误"], ["already_explained", "视频已经说明"], ["irrelevant", "补充不相关"], ["unsupported", "来源不支持"]]) {
-        feedback.append(button(label, async () => {
-          const url = page, id = data.run_id;
-          const res = await send({ type: "perspectivesFeedback", url, run_id: id, kind });
-          if (url !== page || id !== view?.run_id) return;
-          error = res.ok ? "已记录反馈，谢谢。" : "反馈暂未保存，请稍后再试。"; render();
-        }));
-      }
-      section.append(details("反馈", "feedback", feedback));
-    }
+    const settings = node("div", null, "ps-settings");
+    const autoButton = button(null, toggleAuto, "auto-analysis", "ps-switch");
+    autoButton.disabled = false;
+    autoButton.setAttribute("role", "switch");
+    autoButton.setAttribute("aria-checked", String(autoEnabled));
+    autoButton.setAttribute("aria-disabled", String(savingAuto));
+    const track = node("span", null, "ps-switch-track");
+    track.setAttribute("aria-hidden", "true");
+    autoButton.append(track, node("span", "自动分析"));
+    settings.append(autoButton);
+    const autoStatus = node("p", autoSettingsError || (savingAuto ? "正在保存…" : ""), "ps-note");
+    autoStatus.setAttribute("role", "status");
+    if (autoStatus.textContent) settings.append(autoStatus);
+    section.append(settings);
     slot.replaceChildren(section);
     if (focus) [...slot.querySelectorAll("[data-focus-key]")].find((n) => n.dataset.focusKey === focus)?.focus({ preventScroll: true });
   }
@@ -371,11 +450,12 @@
       if (running()) cancel(page, data.run_id, currentConsumer);
       page = next; pageSeq += 1; currentConsumer = consumer + "-" + pageSeq;
       data = null; enabled = null; autoEnabled = false; error = ""; busy = false; requestSeq += 1; openDetails.clear(); attemptedExperts.clear();
+      slot.replaceChildren();
       selectedRole = ""; queuedRole = false; automatic = null; nextPoll = 0; nextAuto = 0; viewDeadline = 0; deadlinePhase = ""; expiredRun = ""; render();
     }
     if (!page || document.hidden) return;
     if (running() && viewDeadline && Date.now() >= viewDeadline) {
-      expiredRun = data.run_id; cancel();
+      expiredRun = data.run_id;
       data = { ...data, status: "degraded", expert_status: data.expert_status === "running" ? "degraded" : data.expert_status,
         summary: data.core_status === "done" ? data.summary : "分析暂未完成，有新线索后会自动再试。" };
       viewDeadline = 0; nextPoll = Date.now() + 5000; nextAuto = Date.now() + 120000; render();
@@ -388,7 +468,6 @@
     if (!active && !autoActive) ensureExpert();
   }, 500);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && running()) cancel();
     if (!document.hidden) { nextPoll = 0; nextAuto = 0; }
   });
   window.addEventListener("pagehide", () => { if (running()) cancel(); });
