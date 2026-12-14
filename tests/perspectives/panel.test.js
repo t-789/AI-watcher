@@ -28,7 +28,7 @@ class Element {
   querySelectorAll(selector) { return this.children.flatMap((c) => [...(selector.split(",").some((s) => c.matches(s)) ? [c] : []), ...c.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
 }
-function boot({ empty = false, delayAuto = false, autoEnabled = true } = {}) {
+function boot({ empty = false, delayAuto = false, autoEnabled = true, pending = false } = {}) {
   let now = 1000000, watched = 0, chars = 0, paused = false, record, flushes = 0;
   const roles = [{ id: "engineering", title: "工程与系统视角", version: "2-event", questions: ["实际使用条件是什么？"] },
     { id: "economics", title: "经济与成本视角", version: "2-event", questions: ["收益和成本由谁承担？"] }];
@@ -58,7 +58,10 @@ function boot({ empty = false, delayAuto = false, autoEnabled = true } = {}) {
         autoEnabled = msg.auto_enabled;
         return { ok: true, data: { enabled: true, auto_enabled: autoEnabled } };
       }
-      if (msg.type === "perspectivesAuto") { if (delayAuto) await new Promise((r) => { releaseAuto = r; }); record = complete(); }
+      if (msg.type === "perspectivesAuto") {
+        if (delayAuto) await new Promise((r) => { releaseAuto = r; });
+        record = pending ? { ...initial(), run_id: "r", status: "running", core_status: "running", stage: "extract" } : complete();
+      }
       if (msg.type === "perspectivesStart" && msg.scope === "core") record = complete();
       if (msg.type === "perspectivesStart" && msg.scope === "experts") {
         const id = msg.role_ids[0]; record = { ...record, expert_cards: [card(id)], role_ids: [id], expert_cache: { ...record.expert_cache, [id]: { card: card(id), version: "2-event" } } };
@@ -98,13 +101,19 @@ test("专业评价常驻于相关内容前，下拉切换只显示一位，切�
   await choose("engineering"); assert.match(h.slot.querySelector(".ps-card").textContent, /实施条件/);
   assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 1);
 });
-test("未识别事件仍有视频线索、观看进度和所选框架的问题，不伪造专家结论", async () => {
+test("已收集线索默认折叠，刷新保留展开状态，未识别事件时不显示预设问题与反馈", async () => {
   const h = boot({ empty: true }); await h.tick(); h.setProgress(15); await h.tick();
   assert.match(h.slot.querySelector(".ps-fallback").textContent, /尚未核实/);
   assert.match(h.slot.querySelector(".ps-fallback").textContent, /15 秒/);
+  const collected = () => h.slot.querySelector('details[data-key="collected"]');
+  assert.equal(collected().open, false);
+  collected().open = true;
+  await h.tick();
+  assert.equal(collected().open, true);
   assert.ok(h.slot.querySelector(".ps-experts")); assert.equal(h.slot.querySelectorAll(".ps-card").length, 0);
   const select = h.slot.querySelector("select"); select.value = "economics"; await select.trigger("change");
-  assert.match(h.slot.querySelector(".ps-experts").textContent, /收益和成本/);
+  assert.doesNotMatch(h.slot.querySelector(".ps-experts").textContent, /收益和成本/);
+  assert.equal(h.slot.querySelector('details[data-key="feedback"]'), null);
   assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 0);
 });
 test("后台与采集暂停不自动启动，关闭自动后仍可阅读并重新开启", async () => {
@@ -124,4 +133,13 @@ test("自动请求发出后切页，迟到结果不会填入下一视频", async
   const h = boot({ delayAuto: true }); await h.tick(); h.setProgress(15); await h.tick();
   h.location.pathname = "/video/BVnext/"; await h.tick(); await h.release();
   assert.equal(h.slot.textContent.includes("找到补充信息"), false);
+});
+test("同一视频切到后台时保留在途分析，切换视频仍释放旧任务", async () => {
+  const h = boot({ pending: true, delayAuto: true });
+  await h.tick(); h.setProgress(15); await h.tick(); await h.hidden(true); await h.release();
+  assert.equal(h.messages.some((m) => m.type === "perspectivesCancel"), false);
+  await h.hidden(false); await h.tick(500); await h.hidden(true);
+  assert.equal(h.messages.some((m) => m.type === "perspectivesCancel"), false);
+  h.location.pathname = "/video/BVnext/"; await h.tick();
+  assert.equal(h.messages.filter((m) => m.type === "perspectivesCancel").length, 1);
 });

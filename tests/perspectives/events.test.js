@@ -85,12 +85,50 @@ test("新闻转述、没有观点归属：先补事件，再按模板提供有�
   const core = x.service.peek("event");
   assert.equal(core.claim, null); assert.equal(core.assessment, "event_context"); assert.equal(core.context.length, 2);
   assert.equal(core.context[0].status, "party_statement"); assert.equal(core.expert_cards.length, 0);
-  assert.deepEqual(x.calls.map((c) => c.stage), ["extract", "assess"]); assert.equal(x.queries.length, 2);
+  assert.deepEqual(x.calls.map((c) => c.stage), ["extract", "assess"]); assert.equal(x.queries.length, 3);
   assert.ok(core.open_questions.length); assert.equal(core.claim_assessment, null);
   x.service.start("event", { scope: "experts", run_id: core.run_id }); await x.service.wait("event");
   const full = x.service.peek("event"); assert.equal(full.expert_cards.length, 1);
   assert.match(full.expert_cards[0].evaluation.text, /保留/); assert.ok(full.expert_cards[0].evaluation.value_premises.length);
-  assert.equal(x.queries.length, 2, "专家继续复用事件资料"); assert.equal(x.calls[2].input.event.entity, "星河公司");
+  assert.equal(x.queries.length, 3, "专家继续复用事件资料"); assert.equal(x.calls[2].input.event.entity, "星河公司");
+  assert.ok(x.calls[2].input.references.length);
+});
+test("首批标题资料先于识别发布，定向检索继续更新资料", async (t) => {
+  const x = eventSetup(t), originalModel = x.ai.perspective, originalSearch = x.search.search;
+  let release;
+  x.ai.perspective = async (stage, ...args) => {
+    if (stage === "extract") await new Promise((resolve) => { release = resolve; });
+    return originalModel(stage, ...args);
+  };
+  const mirror = { ...sourceResults[0], url: "https://example.org/repost" };
+  x.search.search = (q, opts) => q === input.title
+    ? Promise.resolve({ ok: true, results: [sourceResults[0], mirror], notes: { requests: 1, fetched_at: NOW } }) : originalSearch(q, opts);
+  x.service.start("event");
+  await new Promise(setImmediate);
+  const early = x.service.peek("event");
+  assert.equal(early.event, null);
+  assert.equal(early.references.length, 1);
+  assert.ok(early.expert_notes.law_policy);
+  assert.equal(early.evidence.length, 0);
+  release();
+  await x.service.wait("event");
+  const final = x.service.peek("event");
+  assert.ok(final.result_version > early.result_version);
+  assert.equal(final.references.length, 2);
+  assert.equal(final.requests.search, 3);
+  assert.ok(final.context.length);
+});
+test("未定位事件时使用有出处的标题资料生成限于材料的专业解读", async (t) => {
+  const x = eventSetup(t), original = x.ai.perspective;
+  x.ai.perspective = async (stage, ...args) => stage === "extract" ? { value: { events: [], claims: [] } } : original(stage, ...args);
+  x.service.start("event", { with_expert: true });
+  await x.service.wait("event");
+  const result = x.service.peek("event");
+  assert.equal(result.event, null);
+  assert.equal(result.expert_cards[0].reference_scope, "title_only");
+  const sourceId = result.expert_cards[0].facts[0].evidence[0].source_id;
+  assert.ok(result.references.some((s) => s.source_id === sourceId && s.from_title));
+  assert.equal(x.queries.length, 1);
 });
 for (const attitude of ["quoted", "ambiguous", "questioned", "rejected"]) test(attitude + "的内容仍能提供事件信息，不依赖作者认同", async (t) => {
   const x = setup(t); const original = x.ai.perspective;
@@ -122,12 +160,13 @@ test("一条检索失败仍可保留有出处的补充，并允许按需专业�
   assert.equal(core.coverage.search_complete, false); assert.equal(core.context.length, 2);
   x.service.start("event", { scope: "experts", run_id: core.run_id }); await x.service.wait("event"); assert.equal(x.service.peek("event").expert_cards.length, 1);
 });
-test("只有通用背景或错事件来源不能启动事件评价；角色评价不得指向不存在的事实", async (t) => {
+test("只有通用背景时不生成事件评价；角色评价不得指向不存在的事实", async (t) => {
   const x = eventSetup(t); const original = x.ai.perspective;
   x.ai.perspective = async (stage, pack, opts) => stage === "assess" ? { value: { context: [{ kind: "background", status: "general_context",
     evidence: [{ source_id: pack.sources[0].source_id, quote: pack.sources[0].snippet }] }] } } : original(stage, pack, opts);
-  x.service.start("event"); await x.service.wait("event"); const core = x.service.peek("event");
-  assert.equal(core.assessment, "insufficient_evidence"); assert.throws(() => x.service.start("event", { scope: "experts", run_id: core.run_id }), /core_required/);
+  x.service.start("event", { with_expert: true }); await x.service.wait("event"); const core = x.service.peek("event");
+  assert.equal(core.assessment, "insufficient_evidence");
+  assert.equal(core.expert_cards[0].reference_scope, "title_only");
   const c = { role_id: "economics", facts: [{ text: "协商中", evidence: [{ source_id: "s0", quote: sources[0].snippet }] }], evaluation: { text: "应等待安排明确", basis_fact_indices: [7] } };
   assert.equal(validateCards({ cards: [c] }, ["economics"], sources)[0].evaluation, null);
 });

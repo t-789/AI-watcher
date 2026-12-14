@@ -45,6 +45,8 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 25_000;
+const PERSPECTIVE_DEADLINE_MS = 5_000;
+const PERSPECTIVE_MAX_TOKENS = { extract: 750, assess: 1150, experts: 560, review: 180 };
 // 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
 // 单独放宽至 45 秒；长超时耗尽后不再重复盲等第二次 45 秒。
 const VERIFY_EXTRACT_TIMEOUT_MS = 45_000;
@@ -505,8 +507,10 @@ export function createAI(options = {}) {
         requestOptions.used.model = config.model;
         requestOptions.used.endpoint = config.endpoint;
       }
+      const disableThinking = requestOptions.perspective && providerLabel(config.endpoint) === "deepseek";
       const attachReasoning = Boolean(
-        reasoningEffort
+        !disableThinking
+        && reasoningEffort
         && /^deepseek/i.test(config.model)
         && !unsupportedReasoningIdentities.has(config.identity),
       );
@@ -515,6 +519,7 @@ export function createAI(options = {}) {
         temperature: 0,
         response_format: { type: "json_object" },
         stream: false,
+        ...(disableThinking ? { thinking: { type: "disabled" } } : {}),
         ...(attachReasoning ? { reasoning_effort: reasoningEffort } : {}),
         ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
         messages: [
@@ -544,7 +549,7 @@ export function createAI(options = {}) {
         if (!response.ok) {
           // 仅在开启 reasoning_effort 且上游 400 错误体明确提及该字段时，记录不支持并去掉参数重试一次；
           // 其余 400（含单测空 {} 响应）保持立刻 break，不无条件重试。
-          if (response.status === 400 && attachReasoning && !reasoningFallbackUsed) {
+          if (response.status === 400 && attachReasoning && !reasoningFallbackUsed && !requestOptions.perspective) {
             const errText = await readErrorText(response);
             if (/reasoning_effort/i.test(errText)) {
               unsupportedReasoningIdentities.add(config.identity);
@@ -1028,17 +1033,23 @@ export function createAI(options = {}) {
 
   // 只允许四个固定阶段；输入由模块白名单构造，验证和缓存由编排层负责。
   async function perspective(stage, input, requestOptions = {}) {
-    const config = await readConfig();
-    if (!config) return { value: null, degraded: true, model: displayModel };
     const system = promptFor(stage, requestOptions.roles);
+    requestOptions.signal?.throwIfAborted();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(new Error("model_timeout")), options.perspectiveDeadlineMs ?? PERSPECTIVE_DEADLINE_MS);
+    const signal = requestOptions.signal ? AbortSignal.any([controller.signal, requestOptions.signal]) : controller.signal;
     const used = {};
     try {
-      const value = await callChat(system, JSON.stringify(input), { used, signal: requestOptions.signal,
-        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: stage === "review" ? 1400 : 2400, feature: "perspectives" });
+      const value = await withSignal(callChat(system, JSON.stringify(input), { used, signal,
+        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: PERSPECTIVE_MAX_TOKENS[stage],
+        reasoningEffort: "none", feature: "perspectives" }), signal);
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
-      return { value: null, degraded: true, model: displayModel };
+      const reason = controller.signal.aborted ? "model_timeout" : "model_unavailable";
+      return { value: null, degraded: true, model: used.model ?? displayModel, reason };
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

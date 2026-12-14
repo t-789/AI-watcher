@@ -45,6 +45,8 @@ matched_entity、matched_conditions、material_effect、already_addressed 均为
 只有同对象同条件、且补充会实质改变推论时 supports_limitation。原文已承认的限制标 already_addressed。
 不同人群/版本的结果不能作为同条件反例。仅相关、转述他人未经证实的声称、摘要条件不明均不能作支持。`,
     experts: `按 roles 对 event 生成专业框架下的分析与评价，不冒充真实专家，不要求先有观点或反对作者。优先回答该角色特有的检查问题并给出有条件的明确判断，不只换措辞复述资料。
+references 是从标题及定向查询找到的相关资料，结合 context 理解议题。可引用依据仅限 sources。
+reference_scope=title_only 时，只评价 sources 可归属的说法或材料适用范围，按专业框架解释能看到什么和判断边界；不要将来源的说法当事件事实，即使 event 已初步定位也不把两者等同。
 返回 {cards:[{role_id,focus,recognizes,facts:[{text,evidence:[{source_id,quote}]}],analysis:[{text,basis_fact_indices,assumptions}],evaluation:{text,basis_fact_indices,value_premises,assumptions},tradeoff:{text,value_premises},conditions,uncertainty,question}]}。
 evaluation 是该专业框架对事件的条件性评价，必须指向本卡 facts 的下标，并公开评价标准/价值前提和适用假设；不得只堆提问逃避分析。
 按“已知依据→专业分析→评价与边界→仍需确认”组织。不把利益相关方的声称当成已证实结果；不为缺失的一方编造立场。
@@ -52,7 +54,7 @@ evaluation 是该专业框架对事件的条件性评价，必须指向本卡 fa
 每卡1–2条事实、1条分析、1条专业评价，单项≤60字；conditions最多1条，前提各最多2条，每条≤30字。整体精简。事实逐条给有效引用，推断不能藏入新事实。
 无证据不生成卡；recognizes 只写材料已经说明的部分，没有就留空；conditions 是待核对条件，不能暗藏未引用的新事实。
 具体专业检查任务：\n${roles.map((id) => ROLES[id] ? `${id}: ${ROLES[id].instructions}` : "").join("\n")}`,
-    review: `围绕 event 复核 cards 全部可见内容与给定材料，包括 facts、analysis、evaluation、价值前提、recognizes、conditions 等。
+    review: `围绕 event 和 reference_scope 复核 cards 全部可见内容与给定材料，包括 facts、analysis、evaluation、价值前提、recognizes、conditions 等。title_only 仅允许有出处的来源描述和对材料的条件性解读。
 返回 {reviews:[{role_id,valid,facts:[{index,result}]}]}。
 result=supported|unsupported|wrong_entity|wrong_condition|invalid_quote。
 valid 仅当所有文本有依据/明确为条件性推断、没有新增未引用事实、没有把别的同名事件或一般背景当成事件事实、没有把指控当定论、没有冒充专家或宣称事件全貌时为 true。
