@@ -340,3 +340,50 @@ test("下载页客户端脚本能正确识别各桌面系统并在不支持系�
   assert.equal(unknown.elements["detected-box"].getAttribute("data-state"), "unsupported");
   assert.match(unknown.elements["detected-badge"].textContent, /暂不支持/);
 });
+
+test("安装包自动扫描兼容 electron-builder 产出的 Linux linux-x86_64.AppImage 与 linux-amd64.deb", async (t) => {
+  const dir = tempDir("relay-downloads-linux-arch");
+  t.after(() => cleanup(dir));
+  const dlDir = join(dir, "downloads");
+  mkdirSync(dlDir, { recursive: true });
+
+  writeFileSync(join(dlDir, "AI-Watcher-0.1.0-mac-arm64.dmg"), "mac-dmg");
+  writeFileSync(join(dlDir, "AI-Watcher-0.1.0-win-x64.exe"), "win-exe");
+  writeFileSync(join(dlDir, "AI-Watcher-0.1.0-linux-amd64.deb"), "linux-deb");
+  writeFileSync(join(dlDir, "AI-Watcher-0.1.0-linux-x86_64.AppImage"), "linux-appimage");
+
+  const relay = createRelay(t, dir, { RELAY_DOWNLOADS_DIR: dlDir });
+  const res = await callHandler(relay, "GET", "/downloads/manifest.json");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.version, "0.1.0");
+  assert.equal(res.body.has_downloads, true);
+
+  const linux = res.body.platforms.find((p) => p.id === "linux-x64");
+  assert.equal(linux.available, true);
+  assert.equal(linux.version, "0.1.0");
+  assert.deepEqual(
+    linux.files.map((f) => ({ filename: f.filename, format: f.format, primary: f.primary })),
+    [
+      { filename: "AI-Watcher-0.1.0-linux-x86_64.AppImage", format: "AppImage", primary: true },
+      { filename: "AI-Watcher-0.1.0-linux-amd64.deb", format: "deb", primary: false },
+    ],
+  );
+
+  const page = await callHandler(relay, "GET", "/download");
+  assert.equal(page.status, 200);
+  const linux64 = await runDownloadPageScript(page.text, {
+    userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0",
+    platform: "Linux x86_64",
+  });
+  assert.equal(linux64.elements["detected-box"].getAttribute("data-state"), "supported");
+  assert.equal(
+    linux64.elements["detected-actions"].children[0].href,
+    "/downloads/AI-Watcher-0.1.0-linux-x86_64.AppImage",
+  );
+  assert.equal(linux64.elements["detected-actions"].children[1].textContent, "其他格式");
+
+  const appImageHead = await callHandler(relay, "HEAD", "/downloads/AI-Watcher-0.1.0-linux-x86_64.AppImage");
+  assert.equal(appImageHead.status, 200);
+  const debHead = await callHandler(relay, "HEAD", "/downloads/AI-Watcher-0.1.0-linux-amd64.deb");
+  assert.equal(debHead.status, 200);
+});

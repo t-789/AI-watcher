@@ -41,5 +41,5 @@
 配置桌面端安装包分发：
 
 1. 将桌面端构建产物（支持 `macOS Apple Silicon` `.dmg`/`.zip`、`Windows x64` `.exe`/`.zip`、`Linux x64` `.AppImage`/`.deb`）上传至服务器目录，例如 `/var/lib/ai-watcher-relay/downloads/`。
-2. 可选在该目录放置 `manifest.json`（指定版本号、发布日期、展示顺序与 `sha256`）；若未提供 `manifest.json`，服务会自动扫描目录中符合 `AI-Watcher-<version>-(mac-arm64|win-x64|linux-x64).<ext>` 命名的最新版本文件。
+2. 可选在该目录放置 `manifest.json`（指定版本号、发布日期、展示顺序与 `sha256`）；若未提供 `manifest.json`，服务会自动扫描目录中符合 `AI-Watcher-<version>-(mac-arm64|win-x64|linux-x64|linux-x86_64|linux-amd64).<ext>` 命名的最新版本文件。
 3. 在 `/etc/ai-watcher-relay/relay.env` 中配置 `RELAY_DOWNLOADS_DIR=/var/lib/ai-watcher-relay/downloads` 并重启服务，即开放 `GET /downloads/manifest.json` 与支持 `Range` 断点续传的 `GET /downloads/<filename>`。

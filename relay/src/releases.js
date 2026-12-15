@@ -2,7 +2,7 @@ import { createReadStream, existsSync, readdirSync, readFileSync, realpathSync, 
 import { join } from "node:path";
 
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
-const ARTIFACT_NAME_RE = /^AI-Watcher-([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?)-(mac-arm64|win-x64|linux-x64)\.(dmg|exe|zip|AppImage|deb)$/;
+const ARTIFACT_NAME_RE = /^AI-Watcher-([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?)-(mac-arm64|win-x64|linux-(?:x64|x86_64|amd64))\.(dmg|exe|zip|AppImage|deb)$/;
 
 export const SUPPORTED_PLATFORMS = Object.freeze([
   {
@@ -41,6 +41,8 @@ const PLATFORM_KEY_BY_ARTIFACT = Object.freeze({
   "mac-arm64": "darwin-arm64",
   "win-x64": "win32-x64",
   "linux-x64": "linux-x64",
+  "linux-x86_64": "linux-x64",
+  "linux-amd64": "linux-x64",
 });
 
 const EXT_METADATA = Object.freeze({
