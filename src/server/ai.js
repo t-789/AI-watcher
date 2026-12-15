@@ -189,7 +189,7 @@ const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价�
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
 // v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
-const CLAIM_PROMPT_VERSION = "v11"; // 收紧 qualifiers/entity 约束并过滤待核纯统计数值，淘汰旧抽取缓存
+const CLAIM_PROMPT_VERSION = "v13"; // 计数单位同样参与待核数值过滤
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // 抽取与规划各自维护版本；共享输入校验变化时同步失效。
@@ -270,7 +270,7 @@ const REFINE_SYSTEM_PROMPT = [
 // v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
 // v26：事件类多角色锚定、官媒评论/锐评引述事实指引、编号定语与待核数值区分、处置结果覆盖守卫。
 // v27：裁断上下文无主语裸断言守卫、增减方向反转识别、正文补查主题相关性与定位优化。
-const STANCE_PROMPT_VERSION = "v27"; // 同口径、发布版本、测试项目、实例指代、分句绑定、事件多角色、裸断言守卫与预测护栏
+const STANCE_PROMPT_VERSION = "v30"; // 明确计数单位不得借用表格序号或无关数字
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -1380,8 +1380,8 @@ export function validateClaims(rawClaims, sources, options = {}) {
       continue;
     }
     if (PRONOUN_RE.test(text) && !entity) { drop("pronoun_unresolved"); note({ quote: text, reason: "ambiguous_entity", missing: "原文没有给出指的是哪个对象" }); continue; }
-    const hasConcreteEntity = Boolean(entity) && !BARE_METRIC_ENTITY_RE.test(normaliseSpace(entity));
-    if (source === "transcript" && SUBJECTLESS_FRAGMENT_RE.test(text) && !hasConcreteEntity) {
+    const hasConcreteEntity = Boolean(entity) && !BARE_METRIC_ENTITY_RE.test(normaliseSpace(entity)) && !isBareUnanchoredClaim(entity);
+    if (source === "transcript" && (SUBJECTLESS_FRAGMENT_RE.test(text) || isBareUnanchoredClaim(text)) && !hasConcreteEntity) {
       drop("subjectless_fragment");
       note({ quote: text, reason: "ambiguous_entity", missing: "原句缺少指标归属对象，需结合前文确定主体" });
       continue;
@@ -1426,6 +1426,7 @@ function isBareStatValue(token, claimText = "") {
   const text = normaliseSpace(token);
   if (!text) return false;
   if (BARE_STAT_VALUE_RE.test(text)) return true;
+  if (/(?:Hz|mAh|英寸|尼特|毫安时|GB|TB)$/i.test(text)) return false;
   const compact = text.replace(/\s+/g, "");
   return Boolean(claimText) && claimValues(claimText).some((entry) => entry.raw === compact);
 }
@@ -1730,7 +1731,11 @@ export function validateStances(rawStances, sources, options = {}) {
     // subject 同样要逐字出自来源；断言有核对对象时，引文讲的对象必须和它对得上。
     // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
-    const subject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
+    const givenSubject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
+    // 只有地域锚点时，原句和直接引文逐字共有的唯一统计指标可独立定位。不得借来源补对象。
+    const sharedMetrics = !identity.length && /^(?:全国|我国|中国)/.test(givenSubject) && !hay.some((part) => hasMention(part, givenSubject))
+      ? metricKeysOf("", claimText).filter((key) => hasMention(quote, key) && givenSubject.slice(2) === key) : [];
+    const subject = sharedMetrics.length === 1 ? sharedMetrics[0] : givenSubject;
     const subjectValid = Boolean(subject) && hay.some((text) => hasMention(text, subject));
     // 标题提供对象、摘要提供参数：这个"标题"只能是**来源自己的标题**（hay 已含来源标题），
     // 不能用待核内容的标题替外部证据证明对象（审核 N01）。参数归属另由 bindQuote 校验。
@@ -1745,7 +1750,7 @@ export function validateStances(rawStances, sources, options = {}) {
     if (scope.mismatched.length) return { ...none, subject: subjectValid ? subject : null, downgraded: "condition_mismatch", ...scopeField };
     if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
     // 裁断上下文或无主语裸断言（裸年月/裸序数/裸相对增减）：不得仅凭来源主语反推断言对象而升级。
-    if (!identity.length && claimContext && isBareUnanchoredClaim(claimText)
+    if (!identity.some((name) => !isBareUnanchoredClaim(name)) && isBareUnanchoredClaim(claimText)
       && !claimContextAnchorsSubject(claimText, claimContext, subjectValid ? subject : "")) {
       return { ...none, subject: null, downgraded: "subject_unanchored", ...scopeField };
     }
@@ -1801,13 +1806,13 @@ export function validateStances(rawStances, sources, options = {}) {
       }
     }
 
-    if (!subjectValid && (requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
+    if (!subjectValid && (claimValues(claimText).length || requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
     let basis = null;
     let bound = null;
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      bound = bindQuote({ quote, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null });
+      bound = bindQuote({ quote, claimContext, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。

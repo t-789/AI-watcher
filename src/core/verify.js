@@ -3,7 +3,7 @@
 import { VERIFY, VERIFY_PROFILES } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
 import {
-  claimValues, forecastOnlyQuote, groupedIntegerMismatch, hasMention, missingExplicitDate, normaliseText, statisticalBasisConflict, targetAttainmentUnbacked,
+  forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, missingExplicitDate, normaliseText, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "./claim-context.js";
 
 function resolveGatePolicy(policy) {
@@ -78,6 +78,7 @@ function sourceResults(judged) {
     ...(s.missing ? { missing: s.missing } : {}),
     ...(s.relevant === true ? { relevant: true } : {}),
     ...(s.prior_stance ? { prior_stance: s.prior_stance } : {}),
+    ...(s.summary_downgraded ? { summary_downgraded: s.summary_downgraded } : {}),
     ...(s.summary_stance ? { summary_stance: s.summary_stance } : {}),
     ...(s.derived?.note ? { derived: s.derived } : {}),
     ...(s.unit_note ? { unit_note: s.unit_note } : {}),
@@ -261,12 +262,7 @@ function factExclusion(source, claim) {
   if (source.stance === "contradict" && claimDepartments.length && sourceDepartments.length &&
       !claimDepartments.some((name) => sourceDepartments.includes(name))) return "condition_mismatch";
   // 多项统计出现两项以上的小幅差异且没有发布口径信息时，单份二档报道先保留待复核。
-  const claimQuantities = claimValues(claim?.text);
-  const sourceQuantities = [...material.matchAll(/(\d+(?:\.\d+)?)\s*(万|亿|%|％|‰)/gu)
-    .map((match) => ({ value: Number(match[1]), unit: match[2] }))];
-  const closeDifferences = claimQuantities.filter((claimValue) => sourceQuantities.some((sourceValue) => sourceValue.unit === claimValue.unit &&
-    sourceValue.value !== Number(claimValue.number) && Math.abs(sourceValue.value - Number(claimValue.number)) / Math.max(1, Math.abs(Number(claimValue.number))) <= 0.02));
-  if (source.stance === "contradict" && source.fact_source?.tier === 2 && closeDifferences.length >= 2) {
+  if (source.stance === "contradict" && source.fact_source?.tier === 2 && hasMultipleSmallDifferences(claim?.text, source.quote)) {
     return "release_mismatch";
   }
   // 职位词被字幕截断时，辞任报道不能单独作为反驳。

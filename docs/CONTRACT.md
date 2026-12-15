@@ -188,6 +188,8 @@ recent: {
 
 新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
 
+自策略 `2026-12-15a` 起，来源可用 `basis="brand_model"` 记录组合型号绑定。正文证据可附 `summary_stance` 和 `summary_downgraded`，分别保留摘要原方向和降级原因。这两个历史字段不参与正文计票。当前判定使用本次的 `scope`、`downgraded` 和 `uncovered`，最终计票以 `fact_vote` 和适用时的 `fact_exclusion` 为准。抽取与立场缓存按新版本隔离，旧结论可查、可重核。
+
 | 字段 | 含义 |
 | --- | --- |
 | `assessment_version` | 当前结构版本为 `1` |

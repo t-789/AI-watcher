@@ -368,7 +368,8 @@ function parseCjkInt(run) {
     if (run === "十") return 10;
     return CJK_DIGITS[run] ?? null;
   }
-  if (!/[十百千]/.test(run)) return null;
+  if (!/[十百千]/.test(run)) return Number([...run].map((ch) => CJK_DIGITS[ch]).join(""));
+  if (!/^(?:[一二两三四五六七八九]千)?(?:[零〇]?[一二两三四五六七八九]百)?(?:[零〇]?[一二两三四五六七八九]?十)?[零〇]?[一二两三四五六七八九]?$/.test(run)) return null;
   let total = 0;
   let current = null;
   const units = { 千: 1000, 百: 100, 十: 10 };
@@ -486,10 +487,7 @@ function isIdentifierQuantity(hay, match) {
   if (!match) return false;
   const idx = match.index ?? 0;
   if (idx > 0 && /[A-Za-z]/.test(hay[idx - 1])) return true;
-  if (/^(?:条|次|件|台|辆)$/.test(match[2] ?? "")) {
-    const before = hay.slice(Math.max(0, idx - 4), idx);
-    if (/第\s*$/.test(before)) return true;
-  }
+  if (/第\s*$/.test(hay.slice(0, idx)) && /^(?:项|次|条|件|台|辆|家|个|层|座|剂次|个月|个工作日|个交易日|个星期)$/.test(match[2])) return true;
   return false;
 }
 
@@ -580,24 +578,95 @@ export function scopeMatch(text, raw) {
 
 // ---- 条件分项（地域/年份/指标/数值/单位）----
 // 计划第 2 步要求「分别绑定地域、年份、指标、数值及单位」。这里是纯登记：谁出现、谁缺席、谁疑似转写差异。
-const QUANTITY_RE = /(\d+(?:[.,][., \t]*\d+)*)\s*(万|亿|‰|%|％|人|名|位|对(?!比|照|应|于|象)|元|块|吨|公斤|千克|克|公里|千米|米|秒|分钟|小时|天|岁|台|辆|条|件|次|倍|个百分点)/g;
-const COUNT_SUFFIX = /^\s*(公斤|千克|公里|千米|分钟|小时|对(?!比|照|应|于|象)|人|名|位|个|户|元|块|吨|克|米|秒|天|岁|台|辆|条|件|次)/;
+// 保留原串和偏移，只将用于比较的数词、量纲归一。长单位优先，T 只在模型参数语境折合万亿。
+// 千克、千米、千瓦的「千」属于单位。万后仍有数位时一起读完，末尾的万、亿保留为展示量级。
+const CJK_DIGIT_RUN = "(?:[零〇一二两三四五六七八九十点]|千(?!克|米|瓦|分之)|百(?!分之))";
+const NUMBER_WORD = String.raw`(?:\d{1,3}(?: \d{3})+(?:\.\d+)?|\d+(?:[.,][., \t]*\d+)*|${CJK_DIGIT_RUN}+(?:万${CJK_DIGIT_RUN}+)?)`;
+const UNIT_ALIASES = new Map([
+  ["块", "元"], ["千米", "公里"], ["公斤", "千克"], ["mah", "毫安时"], ["wh", "瓦时"],
+  ["ghz", "吉赫兹"], ["mhz", "兆赫兹"], ["hz", "赫兹"], ["gb", "GB"], ["tb", "TB"], ["t", "万亿"],
+  ["kg", "千克"], ["km", "公里"], ["kw", "千瓦"],
+  ["day", "天"], ["hour", "小时"], ["hr", "小时"], ["minute", "分钟"], ["second", "秒"],
+  ["tonne", "吨"], ["metric ton", "吨"], ["kilogram", "千克"], ["gram", "克"],
+  ["kilometer", "公里"], ["kilometre", "公里"], ["meter", "米"], ["metre", "米"],
+  ["inch", "英寸"], ["nit", "尼特"], ["percent", "%"], ["percentage point", "个百分点"],
+  ["month", "个月"], ["个小时", "小时"], ["个基点", "基点"], ["basis point", "基点"], ["layer", "层"],
+]);
+const ENGLISH_UNIT = "(?:metric tons?|tonnes?|kilograms?|grams?|kilomet(?:er|re)s?|met(?:er|re)s?|months?|days?|hours?|hrs?|minutes?|seconds?|inch(?:es)?|nits?|percentage points?|basis points?|layers?|percent|kg|km|kw|mAh|Wh|GHz|MHz|Hz|GB|TB|T)(?![a-z0-9])";
+const QUANTITY_RE = new RegExp(
+  String.raw`(?:([负正+−-])\s*)?(?:(百分之|千分之)\s*(?:([负正+−-])\s*)?)?(` + NUMBER_WORD + String.raw`)\s*(` +
+  "万亿|亿|万|个百分点|个基点|基点|个月|个小时|个工作日|个交易日|个星期|剂次|家|个|层|座|‰|%|美元|欧元|毫安时|瓦时|英寸|尼特|吉赫兹|兆赫兹|赫兹|人|名|位|对(?!比|照|应|于|象)|元|块|吨|公斤|千克|克|公里|千米|千瓦|米|秒|分钟|小时|天|岁|台|辆|条|件|项|次|倍|" +
+  ENGLISH_UNIT + ")?", "gi");
+
+// 遇到明确的计数短语但还不能解析其单位时，保留缺口。裸数字可能是年份、型号或表格序号。
+const UNBOUND_COUNT_SUFFIX = /^(?:[余多来]\s*(?:剂次|家|个|层|座|基点)|[余多来]?(?:艘|架|枚|栋|幢|套|册|瓶|箱|袋|笔|颗|间|所|批|份|支|部(?!分)|根|盏|种|组|片|包|张|户|只))/;
+function* quantityMatches(hay, { detectUnbound = false } = {}) {
+  for (const match of hay.matchAll(QUANTITY_RE)) {
+    let [, sign, ratio, innerSign, token, suffix] = match;
+    // 连读的下一季度序号不能吃进上一项小数。
+    if (ratio && /点.+[一二三四]$/.test(token) && hay.startsWith("季度", match.index + match[0].trimEnd().length)) {
+      token = token.slice(0, -1);
+      match[0] = match[0].trimEnd().slice(0, -1);
+    }
+    const index = match.index;
+    let raw = match[0].trim();
+    if (!ratio && !suffix) {
+      if (detectUnbound && !/第\s*$/.test(hay.slice(0, index)) &&
+          (token !== "一" || /(?:有|为|共|达|仅|只|计|剩|增|减)\s*$/.test(hay.slice(0, index))) &&
+          UNBOUND_COUNT_SUFFIX.test(hay.slice(index + match[0].length))) {
+        yield Object.assign([raw, "", ""], { index });
+      }
+      continue;
+    }
+    // “前三个季度”描述报告期，“连续三个季度”仍需核对持续数量。
+    if (suffix === "个" && /^[一二三四1-4]$/.test(token) && /[前后第]\s*$/.test(hay.slice(0, index)) &&
+        /^\s*季度/.test(hay.slice(index + raw.length))) continue;
+    // “上一个月”“另一个型号”和“一个三万亿参数的模型”中的“一”不单独陈述数量。
+    if (token === "一" && /^(?:个|家|个月|个工作日|个交易日|个星期)$/.test(suffix) &&
+        (/[上下前后另同每逐]\s*$/.test(hay.slice(0, index)) ||
+         (suffix === "个" && /^\s*[\d零〇一二两三四五六七八九十百千万亿]/.test(hay.slice(index + raw.length))))) continue;
+    // 秒的定义以周期数表述频率，沿用整串数字与 Hz 引文的核对，不拆成普通个数。
+    if (suffix === "个" && /^\s*周期/.test(hay.slice(index + raw.length)) &&
+        /(?:一|1)\s*秒\s*(?:定义|是指)/.test(hay.slice(0, index))) continue;
+    if (/^t$/i.test(suffix) && !/参数|模型|[tT]\s*级/.test(clauseOf(hay, index))) continue;
+    const alias = suffix?.toLowerCase().replace(/inches$/, "inch").replace(/s$/, "");
+    const unit = ratio ? (ratio === "百分之" ? "%" : "‰") : UNIT_ALIASES.get(alias) ?? suffix;
+    // 量纲名中的「千」和定义句中的单位名称不是第二个待核数值。
+    if (/^[万亿]$/.test(hay[index - 1]) && /^(?:千米|千克)$/.test(raw)) continue;
+    if (/^[一1]/.test(raw) && /^\s*(?:定义|是指)/.test(hay.slice(index + raw.length))) continue;
+    let number = /^\d/.test(token) ? (token.includes(",") ? token : token.replaceAll(" ", "")) : parseCjkWithWan(token);
+    const half = /^(?:天|小时|分钟)$/.test(unit) && hay.slice(index + raw.length).match(/^\s*半/);
+    if (half) {
+      raw += half[0];
+      number = number && !number.includes(".") ? number + ".5" : null;
+    }
+    if ((sign && innerSign) || (sign && /[负正+−-]\s*$/.test(hay.slice(0, index)))) number = null;
+    if (number && /[负−-]/.test(sign || innerSign || "")) number = "-" + number;
+    // 非法口播或重复量纲留给缺证处理，不能退回只比较末尾的一段。
+    yield Object.assign([raw, ratio && suffix && suffix !== unit ? "" : number ?? "", unit], { index });
+  }
+}
+const COUNT_SUFFIX = /^\s*(美元|欧元|项|千瓦|公斤|千克|公里|千米|分钟|小时|对(?!比|照|应|于|象)|人|名|位|剂次|家|层|个|户|元|块|吨|克|米|秒|天|岁|台|辆|条|件|次)/;
 
 // 先匹配整个数字串，再验证千位分组，防止把逗号后的尾部识别成另一个值。
-const VALID_QUANTITY = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/;
+const VALID_QUANTITY = /^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/;
 const decimalNumber = (text) => text.replaceAll(",", "");
 const malformedQuantity = (match) => !VALID_QUANTITY.test(match[1]);
-const hasMalformedQuantity = (text) => [...text.matchAll(QUANTITY_RE)].some((match) => !isIdentifierQuantity(text, match) && malformedQuantity(match));
+function hasMalformedQuantity(text, options) {
+  if (/(?:百|千)分之(?!\s*[负正+−-]?\s*[\d零〇一二两三四五六七八九十百千])/.test(text)) return true;
+  return [...quantityMatches(text, options)].some((match) => !isIdentifierQuantity(text, match) && malformedQuantity(match));
+}
 
 function displayedUnit(unit, after) {
-  return /^(?:万|亿)$/.test(unit) ? unit + (after.match(COUNT_SUFFIX)?.[1] ?? "") : unit;
+  const suffix = after.match(COUNT_SUFFIX)?.[1] ?? "";
+  return /^(?:万亿|万|亿)$/.test(unit) ? unit + (UNIT_ALIASES.get(suffix) ?? suffix) : unit;
 }
-const METRIC_NOUN_RE = /(?:结婚|离婚)登记|国内生产总值|生产总值|高程|海拔|消费支出|可支配收入|营业收入|营收|装机容量|增加值|预算收入|预算支出|[\u4e00-\u9fff]{2,8}(?:人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价|产量|销量)/g;
+const METRIC_NOUN_RE = /净利润|利润总额|毛利润|研发经费|视频播放|电池容量|投入强度|中位数|(?:结婚|离婚)登记|国内生产总值|生产总值|高程|海拔|消费支出|可支配收入|营业收入|营收|装机容量|增加值|预算收入|预算支出|[\u4e00-\u9fff]{2,8}(?:人口|人数|率|数量|总量|产值|面积|比重|增速|增幅|规模|均价|产量|销量)/g;
 
-// 断言里带单位的数值（"954万"、"6.77‰"）：只有这类才算"统计资料"，硬件参数（mAh/Hz）与定语编号（K1373次/第23条）不入列。
+// 断言里带单位的数值（"954万"、"6.77‰"）：含口播和硬件参数，排除定语编号。
 export function claimValues(claimText) {
   const hay = normaliseText(claimText);
-  return [...hay.matchAll(QUANTITY_RE)]
+  return [...quantityMatches(hay)]
     .filter((match) => !isIdentifierQuantity(hay, match) && !malformedQuantity(match))
     .map((match) => ({ number: decimalNumber(match[1]), unit: match[2], raw: match[0].replace(/\s+/g, "") }));
 }
@@ -672,27 +741,29 @@ function roundsTo(source, displayed) {
   const places = decimalPlaces(displayed);
   const [whole, fraction = ""] = source.split(".");
   if (fraction.length <= places) return false;
-  const rounded = BigInt(whole + fraction.slice(0, places)) + (fraction[places] >= "5" ? 1n : 0n);
+  const step = source.startsWith("-") ? -1n : 1n;
+  const rounded = BigInt(whole + fraction.slice(0, places)) + (fraction[places] >= "5" ? step : 0n);
   return rounded === BigInt(displayed.replace(".", ""));
 }
 
 const OPERATORS = [
   ["ge", "至少|不低于|不少于|不小于|未低于|大于等于|≥|>="],
-  ["le", "至多|最多|不高于|不超过|不大于|(?:没有|并未|尚未|未)超过|小于等于|≤|<="],
+  ["le", "至多|最多|不高于|(?:不应|不得|不)超过|不大于|(?:没有|并未|尚未|未)超过|小于等于|≤|<="],
   ["gt", "严格大于|大于|高于|超过|>"],
   ["lt", "严格小于|小于|低于|不足|不到|<"],
 ];
 const LIMIT_PREFIX = new RegExp("(?:" + OPERATORS.map(([, words]) => "(" + words + ")").join("|") + ")\\s*$", "u");
 const AMBIGUOUS_LIMIT = /至少|至多|最多|最低|最高|门槛|阈值|超过|不足|不到|介于|区间|不低于|不高于|不少于|不超过|高于|低于|大于|小于|第\s*\d+\s*名|位列\s*第|排名|[<>≤≥]|(?:到|至)\s*\d|\d\s*[~–—-]\s*$/u;
-const APPROX_PREFIX = /(?:大约|约为|约有|约|近似于|大概)\s*$/u;
-const APPROX_SUFFIX = /^\s*(?:左右|上下)/u;
-const EXACT_COUNT_UNIT = /^(?:人|名|位|对|台|辆|条|件|次)$/u;
-const PRECISE_VALUE = /(?:精确值|未舍入(?:值|的数值)|未四舍五入(?:值|的数值))\s*(?:为|是|[:：=])?\s*$/u;
+const APPROX_PREFIX = /(?:大约|约为|约有|约|近似于|大概|\bapproximately|\babout|\baround)\s*$/iu;
+const APPROX_SUFFIX = /^\s*(?:左右|上下|(?:个?参数(?:量)?)?级(?:别)?)/u;
+const EXACT_COUNT_UNIT = /^(?:人|名|位|对|台|辆|条|件|次|家|个|层|座|剂次|个月|个工作日|个交易日|个星期)$/u;
+const PRECISE_VALUE = /(?:恰好|正好|精确(?:值)?|准确值|未舍入(?:值|的数值)|未四舍五入(?:值|的数值))\s*(?:为|是|[:：=])?\s*$/u;
 
 function quantityOf(hay, match) {
   const end = match.index + match[0].length;
   const after = hay.slice(end);
   if (isIdentifierQuantity(hay, match) || malformedQuantity(match) || /[0-9.+−-]/.test(hay[match.index - 1] ?? "") || /^[0-9万亿]/.test(after)) return null;
+  if (/^[+−-]/.test(match[0]) && /\d\s*$/.test(hay.slice(0, match.index))) return null;
   const displayed = displayedUnit(match[2], after);
   const tail = after.trimStart().slice(displayed.length - match[2].length);
   const prefix = hay.slice(0, match.index).split(/[。！？；;，,、]/u).at(-1);
@@ -700,12 +771,12 @@ function quantityOf(hay, match) {
   const suffix = tail.match(/^\s*(?:及)?(以上|以下)/u)?.[1];
   const relation = operator ? OPERATORS[operator.slice(1).findIndex(Boolean)][0]
     : suffix === "以上" ? "ge" : suffix === "以下" ? "le" : null;
-  const approximate = APPROX_PREFIX.test(prefix) || APPROX_SUFFIX.test(tail);
+  const approximate = APPROX_PREFIX.test(prefix) || APPROX_SUFFIX.test(tail) || /^\s*[多余]/.test(after);
   const operatorContext = operator ? prefix.slice(0, operator.index) : "";
   const unclearOperator = AMBIGUOUS_LIMIT.test(operatorContext) || /(?:或|不|未|没|没有|未曾|未能|不能|没能|不一定|可能不|并非|不是|未必|如果)\s*$/u.test(operatorContext);
-  const ambiguous = AMBIGUOUS_LIMIT.test(prefix) || /^\s*(?:[-~–—]\s*\d|至\s*\d|到\s*\d|之间)/u.test(tail);
+  const ambiguous = /(?:\d|[一二三四五六七八九十])\s*[-~–—至到]\s*$/.test(prefix) || AMBIGUOUS_LIMIT.test(prefix) || /^\s*(?:[-~–—]\s*\d|至\s*\d|到\s*\d|之间)/u.test(tail);
   return {
-    index: match.index, number: decimalNumber(match[1]), unit: match[2], displayed,
+    index: match.index, raw: match[0].replace(/\s+/g, ""), number: decimalNumber(match[1]), unit: match[2], displayed,
     exact: PRECISE_VALUE.test(prefix) || (!match[1].includes(".") && EXACT_COUNT_UNIT.test(displayed)),
     relation: unclearOperator || (operator && suffix) || (relation && approximate) || (!relation && ambiguous) ? "unknown" : relation ?? "point",
     approximate,
@@ -722,7 +793,7 @@ function quantityInterval(amount, places, rounded) {
     return { min: null, max: center, minOpen: true, maxOpen: amount.relation === "lt" };
   }
   const halfStep = rounded ? 10n ** BigInt(places - decimalPlaces(amount.number)) : 0n;
-  return { min: center > halfStep ? center - halfStep : 0n, max: center + halfStep, minOpen: false, maxOpen: rounded };
+  return { min: center - halfStep, max: center + halfStep, minOpen: rounded && center <= 0n, maxOpen: rounded && center >= 0n };
 }
 
 function thresholdRelation(source, claim) {
@@ -741,16 +812,42 @@ function thresholdRelation(source, claim) {
 }
 
 // 相容的低精度证据不支持精确值，也不构成反驳。有明确关系符时按边界比较。
+const MONEY_SCALE = new Map([["元", 0], ["万元", 4], ["亿元", 8], ["万亿元", 12]]);
+function sameCurrency(a, b) {
+  return MONEY_SCALE.has(a.displayed) && MONEY_SCALE.has(b.displayed);
+}
+
+// 只向更大的单位移动小数点，保留展示末位，不用浮点数做金额换算。
+function inMoneyScale(amount, scale) {
+  const shift = scale - MONEY_SCALE.get(amount.displayed);
+  if (!shift) return amount;
+  const [whole, fraction = ""] = amount.number.replace(/^-/, "").split(".");
+  const digits = whole.padStart(shift + 1, "0");
+  const sign = amount.number.startsWith("-") ? "-" : "";
+  return { ...amount, number: sign + digits.slice(0, -shift) + "." + digits.slice(-shift) + fraction };
+}
+
 function numericRelation(source, claim) {
+  const displayedDecimals = decimalPlaces(claim.number);
+  if (source.displayed !== claim.displayed && sameCurrency(source, claim)) {
+    const scale = Math.max(MONEY_SCALE.get(source.displayed), MONEY_SCALE.get(claim.displayed));
+    source = inMoneyScale(source, scale);
+    claim = inMoneyScale(claim, scale);
+  }
   if (source.relation === "unknown" || claim.relation === "unknown") return "compatible";
   if (claim.relation !== "point" || source.relation !== "point") {
     const relation = thresholdRelation(source, claim);
     return claim.relation === "point" && relation === "supports" ? "compatible" : relation;
   }
   const order = compareDecimal(source.number, claim.number);
-  const sameRoundedCount = decimalPlaces(source.number) === 0 && decimalPlaces(claim.number) === 0 && /^(?:万|亿)$/.test(claim.unit);
+  if (source.number.startsWith("-") !== claim.number.startsWith("-") && order) return "conflicts";
+  if (claim.exact && !claim.approximate) {
+    if (source.approximate) return "compatible";
+    return order ? "conflicts" : "supports";
+  }
+  const sameRoundedCount = !sameCurrency(source, claim) && decimalPlaces(source.number) === 0 && decimalPlaces(claim.number) === 0 && /^(?:万|亿)$/.test(claim.unit);
   if (!order && (!source.approximate || claim.approximate || sameRoundedCount)) return "supports";
-  if (roundsTo(source.number, claim.number) && (claim.approximate || decimalPlaces(claim.number) > 0)) {
+  if (roundsTo(source.number, claim.number) && (claim.approximate || displayedDecimals > 0)) {
     return source.approximate && !claim.approximate ? "compatible" : "supports";
   }
   if (!order || roundsTo(claim.number, source.number)) return "compatible";
@@ -760,10 +857,9 @@ function numericRelation(source, claim) {
 function valueOccurrences(text, value, claimAmount) {
   const hay = normaliseText(text);
   const out = [];
-  for (const match of hay.matchAll(QUANTITY_RE)) {
-    if (match[2] !== value.unit) continue;
+  for (const match of quantityMatches(hay)) {
     const quantity = quantityOf(hay, match);
-    if (!quantity) continue;
+    if (!quantity || (match[2] !== value.unit && !(claimAmount && sameCurrency(quantity, claimAmount)))) continue;
     const supports = claimAmount ? numericRelation(quantity, claimAmount) === "supports"
       : quantity.relation === "point" && !quantity.approximate && compareDecimal(quantity.number, value.number) === 0;
     if (supports) out.push({ index: quantity.index, unit: quantity.displayed });
@@ -773,44 +869,160 @@ function valueOccurrences(text, value, claimAmount) {
 
 function claimQuantities(text) {
   const hay = normaliseText(text);
-  return [...hay.matchAll(QUANTITY_RE)].map((match) => quantityOf(hay, match)).filter(Boolean);
+  return [...quantityMatches(hay)].map((match) => quantityOf(hay, match)).filter(Boolean);
 }
 
 export function requiresQuantityBinding(text) {
   const hay = normaliseText(text);
-  return [...hay.matchAll(QUANTITY_RE)].some((match) => !isIdentifierQuantity(hay, match) && (malformedQuantity(match) || match[1].includes(","))) ||
+  return [...quantityMatches(hay, { detectUnbound: true })].some((match) => !isIdentifierQuantity(hay, match) && (malformedQuantity(match) || match[1].includes(","))) ||
     claimQuantities(hay).some((amount) => amount.relation !== "point");
 }
 
-// 反驳的数值必须能归到原句的对象、年份、指标、单位和关系符。
-export function numericRival({ quote, value, claimText = "", anchors = [], keys = [] } = {}) {
-  const hay = normaliseText(quote);
-  const claims = claimQuantities(claimText).filter((entry) => entry.unit === value.unit);
-  const claimed = claims.filter((entry) => entry.number === value.number);
-  if (claimed.length !== 1) return null;
-  const target = claimed[0];
-  const strict = claims.some((entry) => entry.relation !== "point");
-  if (strict && (!keys.length || claims.length !== 1 || target.relation === "unknown")) return null;
-  const claimYears = new Set([...anchorYearsIn(claimText)]);
-  for (const anchor of normaliseAnchors(anchors)) for (const year of anchorYearsIn(anchor.quote)) claimYears.add(year);
-  const claimRegion = scopeAnchorsOrIdentityRegion(anchors);
-  for (const match of hay.matchAll(QUANTITY_RE)) {
-    if (match[2] !== value.unit) continue;
-    const quantity = quantityOf(hay, match);
-    if (!quantity) continue;
-    if (quantity.displayed !== target.displayed && (strict || target.displayed !== target.unit)) continue;
-    if (claims.some((entry) => numericRelation(quantity, entry) !== "conflicts")) continue;
-    const clause = clauseOf(hay, quantity.index);
-    const years = yearsIn(clause);
-    if (claimYears.size && years.size && ![...years].some((year) => claimYears.has(year))) continue;
-    const start = strict ? clauseBounds(hay, quantity.index).start : 0;
-    const near = metricBefore(hay.slice(start), quantity.index - start, { unit: value.unit });
-    if (near ? keys.length && !keys.includes(near.key) : strict) continue;
-    if (strict && [...clause.matchAll(QUANTITY_RE)].filter((part) => part[2] === value.unit).length !== 1) continue;
-    if (claimRegion && resolveRegion(claimRegion, clause, "").state === "mismatched") continue;
-    return { number: quantity.number, unit: quantity.unit, clause };
+// 每个数值单独找所属指标。只允许省略主语的增减短句沿用同句前一项，不能从别的指标借数。
+function measuredFact(hay, amount) {
+  const { start, end } = clauseBounds(hay, amount.index);
+  // 仅为查找指标去掉范围插注，保留原句、数值偏移以及括号中的独立计量。
+  const before = hay.slice(start, amount.index).replace(/\((?:[^()]|\([^()]*\))*\)/g, (note) =>
+    /包括|含(?:有|量|税)?|不计|范围|口径|指的?是|R&D/i.test(note) &&
+    !claimValues(note.replace(/\d+\s*个(?=省|市|县|区|自治区)/g, "")).length ? "" : note);
+  const prefix = before.split(/[,，、]/).at(-1).trim();
+  const after = hay.slice(amount.index, end).replace(/(?<=\d),(?=\d{3}(?!\d))/g, "").split(/[,，、]/)[0].replace(/\s+/g, "");
+  const postValue = after.slice(amount.raw.replaceAll(",", "").length);
+  const direction = polarityBefore(hay, amount.index);
+  const compactPrefix = prefix.replace(/\s+/g, "");
+  const growthType = direction ? compactPrefix.match(/(名义|实际)(?:同比|环比)?(?:增长|下降|增加|减少|上涨|上升|降低|下跌)(?:了|约)?$/)?.[1] : null;
+  const continuation = /^(?:同比|环比|相比|比|较|增|减|下降|上涨|上升|下跌|提高|降低|少了|多了|(?:扣除|扣掉|剔除)价格因素后?|名义|实际)/.test(compactPrefix);
+  const context = continuation ? before : prefix;
+  const metricContext = context.replace(/(?:扣除|扣掉|剔除)价格因素后?/g, "").replace(/\s+/g, "");
+  const near = metricBefore(metricContext, metricContext.length, { unit: amount.unit, window: metricContext.length });
+  let metric = near?.key ?? "";
+  if (/^(?:结婚|离婚)(?:登记|人数|人口|数量|对数)$/.test(metric)) metric = metric.slice(0, 2);
+  if (/研究与试验发展经费(?:投入总量)?(?:为|达到|是)?$/.test(metricContext)) metric = "研发经费";
+  if (/(?:二手房|二手住宅)(?:交易)?网签(?:成交)?面积(?:为|达到|是)?$/.test(metricContext)) metric = "二手住宅网签面积";
+  if (/^(?:营收|营业收入)$/.test(metric)) metric = "营业收入";
+  if (/^(?:高程|海拔)$/.test(metric)) metric = "高程";
+  if (/国内生产总值|GDP/i.test(context) && !metric) metric = "国内生产总值";
+  if (amount.unit === "尼特") {
+    const brightness = prefix + after;
+    metric = /峰值/.test(brightness) ? "峰值亮度" : /最小|最低/.test(brightness) ? "最低亮度" : "亮度";
   }
-  return null;
+  if (amount.unit === "吨") {
+    // 英文运载能力常在数字后写目的轨道，不能把同一句的另一组载荷借过来。
+    const orbit = postValue.match(/^(?:into|to)(?:a|the)?(lowearthorbit|geostationarytransferorbit|leo\b|gto\b)/i)?.[1];
+    if (/近地轨道/.test(prefix) || /^(?:lowearthorbit|leo)$/i.test(orbit)) metric = "近地轨道载荷";
+    if (/(?:地球)?同步转移轨道/.test(prefix) || /^(?:geostationarytransferorbit|gto)$/i.test(orbit)) metric = "同步转移轨道载荷";
+  }
+  if (metric === "增加值") {
+    const industry = metricContext.match(/(?:装备制造业|高技术制造业|工业|制造业|服务业|农业)(?=增加值)/g)?.at(-1);
+    if (industry) metric = industry + metric;
+  }
+  if (amount.unit === "小时" && /视频播放|播放视频/.test(context)) metric = /流媒体/.test(context) ? "流媒体视频播放" : "视频播放";
+  if (amount.unit === "毫安时") metric = "电池容量";
+  // “3 家分店”和“3 家供应商”的量词相同，短名词明确时还需核对计数对象。
+  const genericCount = amount.unit === "家" || amount.unit === "个";
+  const counted = genericCount && postValue.match(/^(?!(?:及?以上|及?以下|左右|上下))[\u4e00-\u9fff]{2,6}$/u)?.[0];
+  const countContext = genericCount ? compactPrefix + " " + postValue : "";
+  if (/^(?:公里|千米)$/.test(amount.displayed.replace(/^万/, ""))) {
+    if (/(?:距(?:离)?地球|到地球|地球[的]?距离)/.test(prefix)) metric = "距地球";
+    else if (/飞行|航程|行程|累计/.test(prefix) || /^(?:[\d.]+|[零〇一二两三四五六七八九十百千点]+)万?(?:公里|千米)的?飞行/.test(after)) metric = "飞行里程";
+  }
+  if (/^(?:万亿|亿|万)$/.test(amount.unit)) {
+    const label = "(?:总|全部|激活|活跃|启用)?参数";
+    const post = postValue.match(new RegExp("^个?(" + label + ")"))?.[1];
+    const pre = prefix.match(new RegExp(label, "g"))?.at(-1);
+    const parameter = post ?? pre ?? (/参数|模型/.test(before + after) && /^级/.test(postValue) ? "总参数" : null);
+    if (parameter) metric = /激活|活跃|启用/.test(parameter) ? "激活参数" : "总参数";
+  }
+  if (amount.unit === "美元") metric = prefix.match(/显存|内存|SSD|固态硬盘/gi)?.at(-1)?.toUpperCase() ?? metric;
+  const denominator = /(?:每|\/)\s*(GB|TB)/i.exec(prefix + after)?.[1]?.toUpperCase();
+  const period = before.match(/(?:[前后第][一二三四1-4]个?季度|[一二三四1-4]季度|上半年|下半年|全年)/g)?.at(-1)?.replace(/^第|个/g, "")
+    .replace(/[一二三四]/, (word) => String("一二三四".indexOf(word) + 1));
+  const year = before.replace(/(?:相比|比|较)\s*\d{4}年/g, "").match(/(?:19|20)\d{2}(?=\s*年)/g)?.at(-1);
+  const base = prefix.match(/同比|环比|(?:较|比)(上年|去年|上月|上个月|\d{4}年)/)?.[0]
+    ?.replace(/^[比较](?:上年|去年)$/, "同比").replace(/^[比较]上个?月$/, "环比").replace(/^较/, "比");
+  const basisText = continuation && !metricBefore(prefix, prefix.length) ? context.split(/[,，、]/).slice(-2).join("") : prefix;
+  const basis = MEAN_BASIS_RE.test(basisText) ? "mean" : POINT_BASIS_RE.test(basisText) ? "point" : null;
+  const hasLevel = Boolean(direction && claimQuantities(before).some((item) => !RATIO_UNITS.has(item.unit)));
+  return { ...amount, metric, counted, countContext, growthType, direction, period, year, base, basis, denominator, hasLevel, clause: hay.slice(start, end) };
+}
+
+function comparableFact(target, observed, anchors) {
+  if (target.counted && !observed.countContext.includes(target.counted)) return false;
+  if (target.denominator !== observed.denominator || (target.growthType && target.growthType !== observed.growthType)) return false;
+  if (!sameCurrency(target, observed)) {
+    if (target.unit !== observed.unit) return false;
+    if (target.displayed !== observed.displayed && [target, observed].some((q) => /元$/.test(q.displayed))) return false;
+  }
+  if (/参数$/.test(target.metric) && target.displayed !== observed.displayed) return false;
+  if (!target.metric && ["飞行里程", "距地球", "激活参数", "总参数"].includes(observed.metric)) return false;
+  if (target.metric && observed.metric !== target.metric && !(target.period && target.period === observed.period && !observed.metric && !target.metric.endsWith("轨道载荷"))) return false;
+  if (target.period && target.period !== "全年" && target.period !== observed.period) return false;
+  if (target.year && observed.year && target.year !== observed.year) return false;
+  if (target.base && observed.base && target.base !== observed.base && !/^比\d{4}年$/.test(target.base)) return false;
+  if (target.base && !observed.base && !target.period && !target.year && !target.hasLevel) return false;
+  if (target.basis && target.basis !== observed.basis) return false;
+  if (Boolean(target.direction) !== Boolean(observed.direction)) return false;
+  const region = scopeAnchorsOrIdentityRegion(anchors);
+  return !region || resolveRegion(region, observed.clause, "").state !== "mismatched";
+}
+
+function factRelation(source, target) {
+  if (source.relation === "unknown" || target.relation === "unknown") return "compatible";
+  if (source.direction && target.direction && source.direction !== target.direction) return "conflicts";
+  return numericRelation(source, target);
+}
+
+function matchingFacts(target, observations, anchors) {
+  const matches = observations.filter((item) => comparableFact(target, item, anchors));
+  if (!target.metric && new Set(matches.map((item) => item.metric)).size > 1) return [];
+  if (!target.growthType && new Set(matches.map((item) => item.growthType)).size > 1) return [];
+  if (!target.year && new Set(matches.map((item) => item.year).filter(Boolean)).size > 1) return [];
+  if (!target.period && new Set(matches.map((item) => item.period).filter(Boolean)).size > 1) return [];
+  return matches;
+}
+
+// 只统计能唯一配对的不同分项。标题、邻段和其他季度中碰巧接近的数值不算修订差异。
+export function hasMultipleSmallDifferences(claimText, quote) {
+  const claim = normaliseText(claimText);
+  const amounts = claimQuantities(claim);
+  if (amounts.length < 2) return false;
+  const hay = normaliseText(quote);
+  const observations = claimQuantities(hay).map((amount) => measuredFact(hay, amount));
+  const paired = new Set();
+  for (const amount of amounts) {
+    const target = measuredFact(claim, amount);
+    if (!target.metric || target.relation !== "point") continue;
+    const matches = matchingFacts(target, observations, []).filter((item) =>
+      item.relation === "point" && item.metric === target.metric && item.displayed === target.displayed &&
+      item.period === target.period && item.direction === target.direction && item.growthType === target.growthType);
+    if (matches.length !== 1 || paired.has(matches[0])) continue;
+    const places = Math.max(decimalPlaces(target.number), decimalPlaces(matches[0].number));
+    const value = scaledDecimal(target.number, places);
+    const observed = scaledDecimal(matches[0].number, places);
+    const delta = value > observed ? value - observed : observed - value;
+    const magnitude = value < 0n ? -value : value;
+    const one = scaledDecimal("1", places);
+    // 沿用相对偏差 ≤ 2% 和分母至少为 1 的规则，边界用十进制整数比较。
+    if (delta > 0n && delta * 100n <= 2n * (magnitude > one ? magnitude : one)) paired.add(matches[0]);
+    if (paired.size >= 2) return true;
+  }
+  return false;
+}
+
+export function numericRival({ quote, value, claimText = "", anchors = [] } = {}) {
+  const claim = normaliseText(claimText);
+  const hay = normaliseText(quote);
+  const claimed = claimQuantities(claim).filter((entry) => entry.unit === value.unit && entry.number === value.number);
+  if (claimed.length !== 1) return null;
+  const target = measuredFact(claim, claimed[0]);
+  if (target.relation !== "point" && !target.metric) return null;
+  const years = new Set(normaliseAnchors(anchors).flatMap((anchor) => [...anchorYearsIn(anchor.quote)]));
+  const matches = matchingFacts(target, claimQuantities(hay).map((item) => measuredFact(hay, item)), anchors)
+    .filter((item) => (!item.year || !years.size || years.has(item.year)) &&
+      (item.displayed === target.displayed || sameCurrency(target, item) || (target.displayed === target.unit && target.relation === "point")));
+  if (!matches.length || !matches.every((item) => factRelation(item, target) === "conflicts")) return null;
+  const { number, unit, clause } = matches[0];
+  return { number, unit, clause };
 }
 
 // 让数值/地域断言对上：区域来自身份锚点（「中国」「韩国全国」都算）。
@@ -853,7 +1065,7 @@ function derivedRatio(materials, value, claimText, keys) {
   const deltaClaim = quantities.find((item) => isComparisonDelta(claim, item));
   for (const material of materials) {
     const hay = normaliseText(material);
-    const amounts = [...hay.matchAll(QUANTITY_RE)].filter((match) => !malformedQuantity(match));
+    const amounts = [...quantityMatches(hay)].filter((match) => !malformedQuantity(match));
     const derived = [];
     for (let i = 1; i < amounts.length; i += 1) {
       const current = amounts[i - 1];
@@ -893,88 +1105,51 @@ function derivedRatio(materials, value, claimText, keys) {
 }
 
 export function bindStatistic({ text, claimText, evidence = "", materials = [], subject = "", stance = "support", diff = null, anchors = [] } = {}) {
-  if (hasMalformedQuantity(normaliseText(claimText)) || hasMalformedQuantity(normaliseText(text))) return { ok: false, reason: "scope_unknown" };
+  if (hasMalformedQuantity(normaliseText(claimText), { detectUnbound: true }) || hasMalformedQuantity(normaliseText(text))) return { ok: false, reason: "scope_unknown" };
   const values = claimValues(claimText);
   if (!values.length) return { ok: true };
   const quantities = claimQuantities(claimText);
-  const threshold = quantities.some((entry) => entry.relation !== "point");
-  // 阈值的指标从断言绑定，来源自报的指标不能扩大允许范围。
-  const keys = metricKeysOf(threshold ? "" : subject, claimText);
-  if (!keys.length) {
-    // 完整对象短语可能不是“人口/人数/率”形式，例如“活跃骚扰电话号码”或高程等词典外指标。
-    const available = normaliseText(evidence) || normaliseText(text);
-    if (subject && hasMention(available, subject)) {
-      if (stance === "contradict") {
-        if (diff === "number") {
-          const hayText = normaliseText(text);
-          const rival = values.map((value) => numericRival({ quote: hayText, value, claimText, anchors, keys: [] })).find(Boolean)
-            || values.some((value) => polarityConflict({ quote: hayText, value, claimText }));
-          return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
-        }
-        const present = !threshold && values.every((value) => valueOccurrences(available, value).length > 0);
-        return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
-      }
-      if (values.every((value) => {
-        const amount = quantities.find((entry) => entry.number === value.number && entry.unit === value.unit);
-        return valueOccurrences(available, value, amount).length > 0;
-      })) return { ok: true };
-    }
-    const unbound = requiresQuantityBinding(claimText) || requiresQuantityBinding(text);
-    return unbound ? { ok: false, reason: "scope_unknown" } : { ok: true };
-  }
+  if (quantities.length !== values.length) return { ok: false, reason: "scope_unknown" };
+  const claim = normaliseText(claimText);
   const hay = normaliseText(text);
-  const pool = normaliseText(evidence) || hay;
-  // 指标是否出现：整体命中，或至少共享前两个字（「结婚人数」与「结婚登记…万对」是同一指标族）。
-  const metricSeen = (text) => keys.some((key) => hasMention(text, key) || (key.length >= 3 && hasMention(text, key.slice(0, 2))));
-  if (!metricSeen(hay) && !metricSeen(pool) && !hasMention(pool, subject)) {
-    return { ok: false, reason: "metric_mismatch" };
+  const keys = metricKeysOf("", claim);
+  const targets = quantities.map((item) => measuredFact(claim, item));
+  const quoted = claimQuantities(hay).map((item) => measuredFact(hay, item));
+  if (stance === "contradict" && (diff === "number" || !diff || targets.some((item) => item.direction || item.metric || item.unit === "万亿"))) {
+    const rival = values.some((value) => numericRival({ quote: hay, value, claimText, anchors }));
+    return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
   }
-  // 反驳：断言里的数值本来就不该出现在材料里，但必须有**同对象、同年、同指标、同单位**的另一个数值，
-  // 否则"来源写着 954 万、模型却判反驳"这种误判会直接进聚合（11/21 复核 P1）。
-  if (stance === "contradict") {
-    if (diff === "number") {
-      const rival = values.map((value) => numericRival({ quote: hay, value, claimText, anchors, keys })).find(Boolean)
-        || values.some((value) => polarityConflict({ quote: hay, value, claimText }));
-      return rival ? { ok: true } : { ok: false, reason: "scope_unknown" };
-    }
-    const present = !threshold && values.every((value) => valueOccurrences(pool, value).length > 0);
-    return present ? { ok: true } : { ok: false, reason: "scope_unknown" };
-  }
-  const quotedAmounts = claimQuantities(hay);
   let derived = null;
   let unitNote = null;
   const uncovered = [];
-  let boundCount = 0;
-  for (const value of values) {
-    const amount = quantities.find((entry) => entry.number === value.number && entry.unit === value.unit);
-    if (amount?.relation === "point" && RATIO_UNITS.has(value.unit)) {
-      const computed = derivedRatio([hay, ...materials], value, claimText, keys);
+  let mismatch = false;
+  for (const target of targets) {
+    if (target.relation === "point" && RATIO_UNITS.has(target.unit)) {
+      const computed = derivedRatio([hay, ...materials], target, claim, keys);
       if (computed?.note) { derived = computed; continue; }
       if (computed?.conflict) return { ok: false, reason: "ratio_mismatch" };
     }
-    const quotedBound = quotedAmounts.some((entry) => entry.unit === value.unit && entry.relation !== "point");
-    const sourceText = amount?.relation === "point" && !quotedBound ? pool : hay;
-    const found = valueOccurrences(sourceText, value, amount).map((occ) => {
-      const start = amount?.relation === "point" ? 0 : clauseBounds(sourceText, occ.index).start;
-      return { ...occ, near: metricBefore(sourceText.slice(start), occ.index - start, { unit: value.unit }) };
-    }).filter((occ) => amount?.relation === "point" || (occ.near && occ.unit === amount?.displayed));
-    if (!found.length) {
-      // 主体数值已经核上、只差一个"比去年少 N"的差值：记下缺哪半句，不推翻这条支持
-      if (boundCount > 0 && isComparisonDelta(claimText, value)) { uncovered.push(value.raw); continue; }
-      return { ok: false, reason: "scope_unknown" };
+    let candidates = matchingFacts(target, quoted, anchors);
+    // 比较差可由同一来源的完整短语补足，主体数值及其他独立指标始终要求直接引文。
+    if (!candidates.length && target.direction && targets.length > 1 && evidence) {
+      const pool = normaliseText(evidence);
+      candidates = matchingFacts(target, claimQuantities(pool).map((item) => measuredFact(pool, item)), anchors);
     }
-    boundCount += 1;
-    // 至少有一处出现是归属到断言自己的指标上的：挂在别的指标名下就是"对不上"。
-    const clean = found.filter((occ) => !occ.near || keys.includes(occ.near.key));
-    if (!clean.length) return { ok: false, reason: "metric_mismatch" };
-    if (/^(?:万|亿)$/.test(value.unit)) {
-      const spoken = displayedUnit(value.unit, claimText.replace(/\s+/g, "").split(value.raw)[1] ?? "");
-      const named = clean.map((occ) => occ.unit).filter((unit) => unit !== value.unit);
-      if (named.length && !named.includes(spoken)) {
-        if (spoken !== value.unit) unitNote = "字幕单位为" + spoken + "，来源统计单位为" + named[0] + "，请对照原音";
-        else if (/人数/.test(claimText) && named[0] === value.unit + "对") unitNote ??= "来源统计单位为" + named[0];
-      }
+    const matching = candidates.filter((item) => factRelation(item, target) === "supports");
+    if (!matching.length || candidates.some((item) => factRelation(item, target) === "conflicts")) {
+      if (!candidates.length && quoted.some((q) => q.unit === target.unit && q.metric && target.metric && q.metric !== target.metric)) mismatch = true;
+      if (candidates.length && !target.direction) return { ok: false, reason: "scope_unknown" };
+      uncovered.push(target.raw);
+      continue;
     }
+    const named = matching.find((item) => item.displayed !== target.unit && !sameCurrency(item, target));
+    if (named && !matching.some((item) => item.displayed === target.displayed)) {
+      if (target.displayed !== target.unit) unitNote = "字幕单位为" + target.displayed + "，来源统计单位为" + named.displayed + "，请对照原音";
+      else if (/人数/.test(claim) && named.displayed === target.unit + "对") unitNote ??= "来源统计单位为" + named.displayed;
+    }
+  }
+  if (uncovered.length && (uncovered.length === targets.length || stance !== "support" || mismatch || uncovered.length > 1)) {
+    return { ok: false, reason: mismatch ? "metric_mismatch" : "scope_unknown" };
   }
   return { ok: true, ...(derived ? { derived } : {}), ...(uncovered.length ? { uncovered } : {}), ...(unitNote ? { unitNote } : {}) };
 }
@@ -1281,7 +1456,7 @@ function groupMaterial(quoteHay) {
     const items = match[0].split("、");
     if (items.length < 2 || items.some(hasDigits)) continue;
     const tail = quoteHay.slice(match.index + match[0].length, clauseBounds(quoteHay, match.index).end);
-    if ((tail.match(QUANTITY_RE) ?? []).length === 1) return "shared";
+    if ([...quantityMatches(tail)].length === 1) return "shared";
   }
   return "none";
 }
@@ -1490,7 +1665,53 @@ export function eventOutcomeUnbacked(claimText, quoteText) {
 //   指标：统计资料要逐项绑定地域/年份/指标/数值/单位，数值不能挂到材料里的别的指标上；
 //   时点：断言讲"正在进行/将来"，来源讲"已完成"，只算覆盖了后来的结果（partial），不是支持；
 //   条件明确冲突（另一个年份、另一个地域）不算一致。
-export function bindQuote({ quote, subject, anchors = [], claimText = "", title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null } = {}) {
+// 只组合原话或已定位上下文里明确相连的一对品牌和型号。来源必须独立给出同一组合。
+function modelBinding({ anchors, claimText, claimContext, subject, text, title, materials }) {
+  const shortCode = /^[a-z]{1,8}[- ]?\d+(?:\.\d+)?(?:\s*(?:pro(?:\s*max)?|max|plus|ultra|mini|lite))?$/i;
+  const models = normaliseAnchors(anchors).filter((a) => a.kind !== "year" && shortCode.test(a.quote));
+  const brands = identityAnchors(anchors).filter((a) => !shortCode.test(a.quote));
+  if (!models.length || brands.length !== 1) return null;
+  const compact = (value) => normaliseText(value).toLowerCase().replace(/\s+/g, "");
+  const brand = compact(brands[0].quote);
+  if (!/^[a-z\u3400-\u9fff]{2,30}$/.test(brand)) return null;
+  const context = [claimText, claimContext?.title, ...(Array.isArray(claimContext?.lines) ? claimContext.lines.map((line) => line?.text) : [])];
+  // 发布动作与型号之间只接受明确的产品修饰语，不能越过标点、厂商名或另一个型号。
+  const ownsModel = (prefix) => {
+    const stripped = compact(prefix).replace(/(?:这次|本次|此次)?(?:(?:正式|最新)?(?:推出|发布)(?:了)?的?(?:(?:\d+(?:\.\d+)?(?:t|万亿)级|开源|全新|新一代|旗舰|大模型|模型|产品|机型|手机)){0,8}|(?:采用|用|使用)?的?)$/, "");
+    return stripped.endsWith(brand) && !/[a-z0-9]/.test(stripped.at(-brand.length - 1) ?? "");
+  };
+  const paired = (value, code) => {
+    const hay = compact(value);
+    return findMentions(hay, code).some(({ index }) => ownsModel(hay.slice(0, index)))
+      || hasMention(hay, brand + code);
+  };
+  const selected = models.filter(({ quote }) => context.some((line) => paired(line, compact(quote))));
+  if (!selected.length) return null;
+  if (selected.length !== 1) return false;
+  const code = compact(selected[0].quote);
+  if (![code, brand, brand + code].includes(compact(subject))) return false;
+  const sentences = [text];
+  for (const material of materials) {
+    const hay = normaliseText(material);
+    const at = hay.indexOf(text);
+    if (at >= 0) sentences.push(clauseOf(hay, at));
+  }
+  const competing = (line) => {
+    const stripped = compact(line).replaceAll(brand + code, " " + code).replace(/\d+(?:\.\d+)?t级/g, " ");
+    const tokens = stripped.match(/[a-z]+-?\d+(?:\.\d+)?(?:promax|pro|plus|max|mini|ultra|lite)?/g) ?? [];
+    if (tokens.some((token) => token !== code) || siblingMentions(line, selected[0].quote).length) return true;
+    // 同一句可能既写了目标品牌，又把另一厂商的同名型号放在数值前。
+    return findMentions(line, selected[0].quote).some(({ index }) => {
+      const prefix = normaliseText(line).slice(0, index).trim();
+      return !ownsModel(prefix) && !/(?:^|[，,。:：；;「“(]|该款|这款|型号为)$/.test(prefix);
+    });
+  };
+  if (sentences.some(competing)) return false;
+  if (sentences.some((line) => paired(line, code))) return true;
+  return paired(title, code) && !competing(title);
+}
+
+export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null } = {}) {
   const text = normaliseText(quote);
   const subjectText = normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
@@ -1507,8 +1728,10 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
     if (rest && !identity.includes(rest)) identity.push(rest);
   }
 
-  let basis = null;
-  if (identity.length) {
+  const model = modelBinding({ anchors: raw, claimText, claimContext, subject: subjectText, text, title, materials: materials.length ? materials : [evidence] });
+  if (model === false) return { ok: false, reason: "subject_mismatch" };
+  let basis = model ? "brand_model" : null;
+  if (!model && identity.length) {
     if (identity.some((anchor) => sameNamedObject(anchor, subjectText))) {
       const numeric = identity.some((anchor) => identityKey(anchor) !== identityKey(subjectText) && objectKey(anchor) === objectKey(subjectText));
       basis = numeric ? "cjk_number" : null;
@@ -1530,8 +1753,17 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   if (forecastOnlyQuote(claimText, text)) return { ok: false, reason: "condition_mismatch" };
   if (groupedIntegerMismatch(claimText, text, stance, subjectText)) return { ok: false, reason: "value_mismatch" };
   if (statisticalBasisConflict(claimText, text)) return { ok: false, reason: "condition_mismatch" };
+  const hardware = [...specUnitsOf(claimText)].some((unit) => HARDWARE_SPEC_UNITS.has(unit)) || /视频播放|播放视频/.test(claimText);
+  const measured = claimValues(claimText).length > 0;
+  const needsObject = hardware || (measured && !hasMention(text, subjectText) && hasMention(title, subjectText));
+  if (!model && competingMentions(text, subjectText, raw).length) {
+    return { ok: false, reason: hasMention(text, subjectText) ? "ambiguous_subject" : "quote_subject_mismatch" };
+  }
   const statistic = bindStatistic({ text, claimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
-  if (!statistic.ok) return { ok: false, reason: statistic.reason };
+  if (!statistic.ok) {
+    if (hardware && !hasMention(text, subjectText) && !claimValues(text).length) return { ok: false, reason: "quote_subject_mismatch" };
+    return { ok: false, reason: statistic.reason };
+  }
   // 混合事件断言带 B 类待核数值（如「滞留3小时」「罚款500元」）时，支持票必须真能在来源里核上这些数值，绝不放水。
   if (basis === "event_anchored" && stance === "support") {
     const eventValues = claimValues(claimText);
@@ -1551,7 +1783,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
   if (clauses.reason) return { ok: false, reason: clauses.reason };
 
   let partial = false;
-  if (!claimValues(claimText).length) {
+  if (!model && (!measured || needsObject)) {
     const mentioned = findMentions(text, subjectText);
     const numbers = numbersOf(claimText, subjectText, raw);
     if (!mentioned.length) {
@@ -1573,22 +1805,18 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", title 
           const claimUnits = specUnitsOf(claimText);
           const quoteUnits = specUnitsOf(text);
           const unitMatched = !claimUnits.size || !quoteUnits.size || [...claimUnits].some((u) => quoteUnits.has(u));
-          bound = quoteNumbers.length > 0 && unitMatched;
+          bound = (quoteNumbers.length > 0 || claimValues(text).length > 0) && unitMatched;
         } else {
           const collapsedQuote = text.replace(GROUPED_INTEGER_RE, (m) => m.replace(/[ ,]+/g, ""));
-          bound = numbers.some((n) => text.includes(n) || collapsedQuote.includes(n));
+          bound = measured || numbers.some((n) => text.includes(n) || collapsedQuote.includes(n));
         }
       }
       if (!bound) return { ok: false, reason: "quote_subject_mismatch" };
       basis = basis ?? (titleHasSubject ? "title" : "clause");
-    } else if (competingMentions(text, subjectText, raw).length) {
-      return { ok: false, reason: "ambiguous_subject" };
-    } else if (numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
+    } else if (!measured && numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
       // 被采信的指标要在对象所在的证据跨度里：写在别的分句里就是归属不明
       return { ok: false, reason: "value_mismatch" };
     }
-  } else if (competingMentions(text, subjectText, raw).length) {
-    return { ok: false, reason: "ambiguous_subject" };
   }
 
   const claimState = temporalState(claimText);
@@ -1693,7 +1921,12 @@ function extractLargeIntegers(text, subject = "") {
 // 1) 长整数/空格与千分位分组整数一致性校验：不得把 9 192 631 770 与 9192631710 当作同值支持。
 export function groupedIntegerMismatch(claimText, quoteText, stance = "support", subject = "") {
   if (stance !== "support") return false;
-  const claimInts = extractLargeIntegers(claimText, subject);
+  const integers = extractLargeIntegers(claimText, subject);
+  if (!integers.length) return false;
+  const sourceAmounts = claimQuantities(quoteText);
+  const converted = claimQuantities(claimText).filter((item) => sourceAmounts.some((source) =>
+    sameCurrency(item, source) && numericRelation(source, item) === "supports"));
+  const claimInts = integers.filter((value) => !converted.some((item) => item.number.replace(/^-/, "") === value));
   if (!claimInts.length) return false;
   const quoteNorm = normaliseText(quoteText);
   const quoteInts = extractLargeIntegers(quoteNorm, subject);
@@ -1715,6 +1948,8 @@ export function statisticalBasisConflict(claimText, quoteText) {
   const quoteMean = MEAN_BASIS_RE.test(quote);
   const claimPoint = POINT_BASIS_RE.test(claim);
   const quotePoint = POINT_BASIS_RE.test(quote);
+  if (/中位数/.test(claim) && !/中位数/.test(quote)) return true;
+  if (/(?:全年平均|年均|月均|全月平均)/.test(claim) && !quoteMean) return true;
   if (claimMean && !quoteMean && quotePoint) return true;
   if (claimPoint && !quotePoint && quoteMean) return true;
   return false;
@@ -1733,35 +1968,23 @@ export function targetAttainmentUnbacked(claimText, quoteText) {
 }
 
 // 4) 增减方向极性冲突校验：金额/绝对值相同但增长/下降方向相反（如“同比下降4.9%” vs “同比增长4.9%”），构成有效数值反驳。
-const POS_POLARITY_RE = /(?:增长|上涨|上升|增加|提高|扩张|上扬|扩大|多增)(?:了|约)?$/;
-const NEG_POLARITY_RE = /(?:下降|下跌|减少|降低|回落|萎缩|收窄|负增长|少增)(?:了|约)?$/;
+const POS_POLARITY_RE = /(?:增长|上涨|上升|上调|调升|增加|提高|扩张|上扬|扩大|多增|增|多)(?:了|约)?$/;
+const NEG_POLARITY_RE = /(?:下降|下跌|下调|调降|减少|降低|回落|萎缩|收窄|负增长|少增|减|少)(?:了|约)?$/;
 
 function polarityBefore(text, index) {
   const { start } = clauseBounds(text, index);
   const before = text.slice(Math.max(start, index - 14), index).replace(/[\s:：为是约大约近超过不足达]+$/g, "");
   if (!before) return null;
+  if (/(?:至少|至多)$/.test(before)) return null;
   if (NEG_POLARITY_RE.test(before)) return "neg";
   if (POS_POLARITY_RE.test(before)) return "pos";
   return null;
 }
 
 export function polarityConflict({ quote, value, claimText = "" } = {}) {
-  const claim = normaliseText(claimText);
-  const hay = normaliseText(quote);
-  if (!claim || !hay || !value) return false;
-  const claimOccs = valueOccurrences(claim, value);
-  if (!claimOccs.length) return false;
-  const quoteOccs = valueOccurrences(hay, value);
-  if (!quoteOccs.length) return false;
-  for (const cOcc of claimOccs) {
-    const cPol = polarityBefore(claim, cOcc.index);
-    if (!cPol) continue;
-    for (const qOcc of quoteOccs) {
-      const qPol = polarityBefore(hay, qOcc.index);
-      if (qPol && qPol !== cPol) return true;
-    }
-  }
-  return false;
+  if (!value) return false;
+  const rival = numericRival({ quote, value, claimText });
+  return Boolean(rival && compareDecimal(rival.number, value.number) === 0);
 }
 
 // 5) 裁断上下文/无主语裸短句守卫：裸年月、裸序数或裸同比/环比变动句若未能在上下文中锚定到来源主语，禁止仅凭来源主语反推升级。
@@ -1773,6 +1996,8 @@ const BARE_CHANGE_STRIP_RE = /(?:同比|环比|比上(?:个?月|年|一年|上�
 export function isBareUnanchoredClaim(claimText) {
   const text = normaliseText(claimText).replace(/[\s，,。！？!?;；:：“”"'（）()]+/g, "");
   if (!text) return false;
+  if (/^(?:其|该)?(?:投入强度|研发强度|视频播放|播放视频|电池容量)(?:时长|时间|最长|可达|为|是|达|约|\d|[一二三四五六七八九十]|$)/.test(text)) return true;
+  if (/^(?:还有|有|共计|合计|共|达到|达|约为|是|为)?(?:约|近)?(?:\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百千点]+)(?:万亿|万|亿)?[余多]?(?:项|件|家|台|个|条|小时|毫安时|公里|千米)$/.test(text)) return true;
   if (BARE_TIME_ONLY_RE.test(text)) return true;
   if (BARE_ORDINAL_ONLY_RE.test(text)) return true;
   if (BARE_CHANGE_PREFIX_RE.test(text)) {
@@ -1795,12 +2020,13 @@ function stripSubjectDecorators(subject) {
 }
 
 export function claimContextAnchorsSubject(claimText, claimContext, subject) {
-  if (!claimContext || typeof claimContext !== "object") return true;
-  if (typeof claimContext.entity === "string" && claimContext.entity.trim()) return true;
+  if (!claimContext || typeof claimContext !== "object") return false;
+  if (typeof claimContext.entity === "string" && claimContext.entity.trim() && !isBareUnanchoredClaim(claimContext.entity)) return true;
   const sub = normaliseText(subject);
-  if (!sub) return false;
+  if (!sub || isBareUnanchoredClaim(sub)) return false;
   const title = normaliseText(claimContext.title ?? "");
   const neighbours = [
+    ...(Array.isArray(claimContext.lines) ? claimContext.lines.map((line) => line?.text) : []),
     ...(Array.isArray(claimContext.neighbours) ? claimContext.neighbours : []),
     ...(Array.isArray(claimContext.qualifiers) ? claimContext.qualifiers : []),
   ].map((line) => normaliseText(line)).filter(Boolean);
@@ -1829,12 +2055,13 @@ function parseCjkWithWan(raw) {
   if (s.includes("万")) {
     const parts = s.split("万");
     if (parts.length !== 2) return null;
-    const high = parts[0] ? parseCjkNumber(parts[0]) : null;
-    if (high === null) return null;
-    const low = parts[1] ? parseCjkInt(parts[1]) : 0;
-    if (low === null) return null;
-    const total = Number(high) * 10000 + low;
-    return Number.isFinite(total) ? String(total) : null;
+    const high = parseCjkInt(parts[0]);
+    const low = parseCjkNumber(parts[1]);
+    if (high === null || low === null || !Number.isSafeInteger(high)) return null;
+    const [whole, fraction] = low.split(".");
+    if (whole.length > 4) return null;
+    const integer = BigInt(high) * 10000n + BigInt(whole);
+    return String(integer) + (fraction ? "." + fraction : "");
   }
   return parseCjkNumber(s);
 }

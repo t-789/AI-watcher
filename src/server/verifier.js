@@ -189,7 +189,7 @@ export function createVerifier(deps = {}) {
   // 一条断言最多送 1 页进模型复判；若首位候选抓空（0 段）、无相关段落，或仅弱匹配（score < 6）且本轮尚有页数预算，
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
   // 同一来源的摘要判定被正文判定**替换**（不新增来源票）。
-  async function fetchBodyForClaim(claim, list, ledger, t, budget, alternates = []) {
+  async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = []) {
     const key = claim?.text ?? "";
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
     if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
@@ -284,13 +284,19 @@ export function createVerifier(deps = {}) {
       return { stances: null, note: lastNote };
     }
     const factSource = factSourceFor({ ...target, url: paragraph.url, snippet: target.snippet + " " + paragraph.clause }, claim, sourceCatalog);
-    const merged = { ...target, ...next, source_id: target.source_id, stance: next.stance, fact_source: factSource, evidence: "web_body", paragraph };
+    // 从送判前的来源重建，避免继承摘要的降级码、缺口、范围或推算结果。备用页按自己的 URL 取元数据。
+    const original = [...originals, ...alternates].find((source) => source.url === target.url);
     const prior = target.prior_stance ?? null;
+    const merged = {
+      ...original, ...next, source_id: target.source_id, fact_source: factSource, evidence: "web_body", paragraph,
+      ...(prior ? { summary_stance: prior } : {}),
+      ...(target.downgraded ? { summary_downgraded: target.downgraded } : {}),
+    };
     if (prior && prior !== next.stance) {
       // 摘要与正文说法不一致：显式记录，不据此给整句结论（同源仍只算一票）。
       lastNote = { ...trace, outcome: "evidence_conflict" };
       ledger.items.push(lastNote);
-      const conflicted = { ...merged, stance: "irrelevant", downgraded: "evidence_conflict", summary_stance: prior };
+      const conflicted = { ...merged, stance: "irrelevant", downgraded: "evidence_conflict", prior_stance: prior };
       return { stances: list.map((s) => (s.source_id === target.source_id ? conflicted : s)), note: lastNote };
     }
     ledger.changed += 1;
@@ -772,7 +778,7 @@ export function createVerifier(deps = {}) {
     // 正文补查：换了更具体的证据再判一次；同源一票（替换摘要判定，不新增来源）。
     let body = null;
     if (judged.length && judgeOk) {
-      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, alternates);
+      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates);
       if (body?.stances) withStance = body.stances;
     }
     const verdict = aggregateFactVerification({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
