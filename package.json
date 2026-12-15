@@ -1,6 +1,6 @@
 {
   "name": "ai-watcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "AI Watcher — 观察你实际刷到的B站推荐内容，对照你的目标做兴趣分析（课程功能 demo）",

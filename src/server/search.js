@@ -1058,3 +1058,94 @@ function requestHead(url, address, signal) {
     req.end();
   });
 }
+
+// ---- 中转站脱敏反馈上报出口（仅允许发往已登录的中转站白名单端点）----
+export function createRelayFeedbackSender(options = {}) {
+  const resolveTarget = typeof options.resolveTarget === "function" ? options.resolveTarget : () => null;
+  const fetchImpl = typeof options.fetchImpl === "function" ? options.fetchImpl : globalThis.fetch;
+  const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 10000;
+
+  function validateBaseUrl(raw) {
+    const text = typeof raw === "string" ? raw.trim().replace(/\/+$/, "") : "";
+    if (!text) return null;
+    try {
+      const parsed = new URL(text);
+      const host = parsed.hostname.toLowerCase();
+      const isLoopback = host === "127.0.0.1" || host === "::1" || host === "[::1]" || host === "localhost";
+      if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) return null;
+      return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    } catch {
+      return null;
+    }
+  }
+
+  function isAvailable() {
+    try {
+      const target = resolveTarget();
+      return Boolean(target && validateBaseUrl(target.baseUrl) && typeof target.token === "string" && target.token.trim());
+    } catch {
+      return false;
+    }
+  }
+
+  async function send(rawPayload = {}) {
+    let target;
+    try {
+      target = resolveTarget();
+    } catch {
+      target = null;
+    }
+    const baseUrl = validateBaseUrl(target?.baseUrl);
+    const token = typeof target?.token === "string" ? target.token.trim() : "";
+    if (!baseUrl || !token) {
+      return { ok: false, reason: "not_relay_mode", message: "当前未登录远程账号，仅在本机保存。" };
+    }
+    if (typeof fetchImpl !== "function") {
+      return { ok: false, reason: "fetch_unavailable", message: "当前环境不支持远程上报，仅在本机保存。" };
+    }
+    // 严格白名单脱敏：绝不透传浏览记录、字幕、URL 追踪参数或用户目标。
+    const rawBvid = typeof rawPayload.bvid === "string" ? rawPayload.bvid.trim() : "";
+    const bvMatch = rawBvid.match(/BV[0-9A-Za-z]{10}/i);
+    const body = {
+      bvid: bvMatch ? "BV" + bvMatch[0].slice(2) : "",
+      claim_text: typeof rawPayload.claim_text === "string" ? rawPayload.claim_text.trim().slice(0, 300) : "",
+      claim_kind: typeof rawPayload.claim_kind === "string" ? rawPayload.claim_kind.trim().slice(0, 32) : "",
+      assessment: typeof rawPayload.assessment === "string" ? rawPayload.assessment.trim().slice(0, 32) : "",
+      assessment_label: typeof rawPayload.assessment_label === "string" ? rawPayload.assessment_label.trim().slice(0, 32) : "",
+      feedback_kind: "wrong",
+      note: typeof rawPayload.note === "string" ? rawPayload.note.trim().slice(0, 300) : "",
+      app_version: typeof rawPayload.app_version === "string" ? rawPayload.app_version.trim().slice(0, 32) : "",
+    };
+    if (!body.claim_text) {
+      return { ok: false, reason: "invalid_payload", message: "缺少断言内容。" };
+    }
+    try {
+      const response = await fetchImpl(`${baseUrl}/v1/feedback/verify`, {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data?.ok !== true) {
+        const code = data?.error?.code || `http_${response.status}`;
+        const message = data?.error?.message || `远程提交失败（HTTP ${response.status}）`;
+        return { ok: false, reason: code, message };
+      }
+      return { ok: true, id: data.id ?? null, created_at: data.created_at ?? null };
+    } catch (error) {
+      const timeout = error?.name === "TimeoutError";
+      return {
+        ok: false,
+        reason: timeout ? "timeout" : "network_error",
+        message: timeout ? "远程提交超时，仅在本机保存。" : "无法连接远程服务，仅在本机保存。",
+      };
+    }
+  }
+
+  return { isAvailable, send };
+}

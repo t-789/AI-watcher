@@ -24,7 +24,7 @@ const BROWSE_REMINDER_PRESETS = [0, 20, 30, 45, 60];
 const METRIC_GUIDE_ITEMS = [
   {
     name: "推荐曝光",
-    meaning: "在观察窗口内，AI Watcher 从首页和视频页相关推荐中记录到的已渲染视频卡片总数（去重后）。",
+    meaning: "主画像统计在观察窗口内从首页顶部前 6 条推荐卡片中记录到的去重样本（搜索单列计数）；按需推荐候选会使用窗口内全部已记录且未点开的视频（含首页更多卡片与视频页相关推荐）。",
     read: "反映本地已积累的推荐样本量；样本越多，后续比例指标越稳定。",
     limit: "仅统计已渲染到页面的卡片，不代表你已经看过或注意到每一条；未打开 B 站或暂停采集时不计数。",
   },
@@ -2378,7 +2378,7 @@ function renderExtensionSettingsPage() {
         text: "尚未设置浏览目标。设置后可在 B 站抽屉的「推荐观察」查看推荐内容与目标的对照。",
       }));
     }
-    goalChildren.push(el("div", { className: "btn-row" }, [
+    const goalBtnRow = [
       el("button", {
         type: "button",
         className: goal?.present ? "btn" : "btn btn-primary",
@@ -2393,7 +2393,17 @@ function renderExtensionSettingsPage() {
           document.getElementById("ext-goal-text")?.focus();
         },
       }),
-    ]));
+    ];
+    if (goal?.present) {
+      goalBtnRow.push(el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "清除目标",
+        onClick: () => openClearGoalDialog(),
+      }));
+    }
+    goalChildren.push(el("div", { className: "btn-row" }, goalBtnRow));
   } else {
     const intentSelect = el("select", {
       id: "ext-goal-intent",
@@ -3515,6 +3525,16 @@ function renderOnboarding() {
 
 let lastFocusBeforeModal = null;
 
+function openClearGoalDialog() {
+  lastFocusBeforeModal = document.activeElement;
+  confirmTitle.textContent = "清除当前目标";
+  confirmDesc.textContent = "仅清除当前设置的浏览目标，不删除已记录的浏览历史和浏览分析数据。";
+  confirmOk.textContent = "确认清除";
+  confirmOk.dataset.action = "clear-goal";
+  confirmBackdrop.hidden = false;
+  confirmCancel.focus();
+}
+
 function openConfirmDialog() {
   lastFocusBeforeModal = document.activeElement;
   confirmTitle.textContent = "清空本机数据";
@@ -3539,6 +3559,20 @@ confirmBackdrop.addEventListener("keydown", (e) => {
 confirmOk.addEventListener("click", async () => {
   const action = confirmOk.dataset.action || "reset-data";
   closeConfirmDialog();
+  if (action === "clear-goal") {
+    await runAction("正在清除目标…", async () => {
+      const res = await api.clearGoal();
+      if (res.ok) {
+        state.goalEditing = false;
+        state.goalDraft = "";
+        setSectionNotice("ext-goal", "ok", "已清除当前目标，浏览记录已保留。");
+      } else {
+        setSectionNotice("ext-goal", "err", res.message || "清除目标失败，请稍后重试。");
+      }
+      return res;
+    });
+    return;
+  }
   if (action === "uninstall-asr") {
     await runAction("正在卸载语音增强包…", async () => {
       const res = await api.asrUninstall();

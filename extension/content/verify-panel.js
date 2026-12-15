@@ -207,6 +207,21 @@
 .vp-other-claim-static { color: var(--aw-ink); overflow-wrap: anywhere; }
 .vp-other-note { color: var(--aw-secondary); margin-left: auto; overflow-wrap: anywhere; font-size: var(--aw-xs); }
 .vp-scope-body { padding: 10px 12px 12px; border-top: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 5px; font-size: var(--aw-xs); line-height: 1.58; color: var(--aw-secondary); background: var(--aw-surface-subtle); }
+.vp-fb-bar { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--aw-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.vp-fb-trigger { border: 1px solid var(--aw-control-line); background: var(--aw-well); color: var(--aw-secondary); border-radius: 7px; padding: 4px 10px; font: inherit; font-size: var(--aw-xs); cursor: pointer; transition: background 120ms ease, color 120ms ease; }
+.vp-fb-trigger:hover { background: var(--aw-hover); color: var(--aw-ink); }
+.vp-fb-status { font-size: var(--aw-xs); color: var(--aw-secondary); line-height: 1.45; }
+.vp-fb-status[data-tone="ok"] { color: var(--aw-ok, var(--aw-ink)); }
+.vp-fb-status[data-tone="err"] { color: var(--aw-danger, var(--aw-ink)); }
+.vp-fb-form { margin-top: 8px; padding: 10px; border-radius: 9px; background: var(--aw-well); border: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 8px; }
+.vp-fb-preview { font-size: var(--aw-xs); color: var(--aw-secondary); line-height: 1.5; margin: 0; }
+.vp-fb-check { display: flex; align-items: flex-start; gap: 6px; font-size: var(--aw-xs); color: var(--aw-ink); line-height: 1.45; cursor: pointer; }
+.vp-fb-check input { margin-top: 2px; flex-shrink: 0; }
+.vp-fb-input { width: 100%; box-sizing: border-box; border: 1px solid var(--aw-control-line); border-radius: 7px; padding: 6px 8px; background: var(--aw-surface); color: var(--aw-ink); font: inherit; font-size: var(--aw-xs); line-height: 1.45; resize: vertical; min-height: 52px; }
+.vp-fb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vp-fb-submit { border: 0; border-radius: 7px; padding: 5px 12px; background: var(--aw-accent-btn); color: #ffffff; font: inherit; font-size: var(--aw-xs); font-weight: 600; cursor: pointer; }
+.vp-fb-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.vp-fb-cancel { border: 1px solid var(--aw-control-line); border-radius: 7px; padding: 5px 10px; background: var(--aw-surface); color: var(--aw-secondary); font: inherit; font-size: var(--aw-xs); cursor: pointer; }
 .vp-unavailable { margin: 12px 16px; color: var(--aw-secondary); font-size: var(--aw-small); }
 @media (max-height: 500px) { .vp-body { padding-top: 8px; } }
 `;
@@ -279,6 +294,63 @@
   let currentSuggestion = null;
   let knownMutedKinds = new Set();
   let adaptiveQueue = Promise.resolve();
+  const feedbackStates = new Map();
+
+  function feedbackStateOf(claimText) {
+    let st = feedbackStates.get(claimText);
+    if (!st) {
+      st = {
+        open: false,
+        note: "",
+        upload: v?.data?.feedback_upload_available === true,
+        uploadTouched: false,
+        submitting: false,
+        result: null,
+        error: "",
+      };
+      feedbackStates.set(claimText, st);
+    } else if (!st.uploadTouched) {
+      st.upload = v?.data?.feedback_upload_available === true;
+    }
+    return st;
+  }
+
+  async function submitWrongFeedback(item, st) {
+    const claimText = item?.claim?.text || "";
+    if (!claimText || st.submitting) return;
+    st.submitting = true;
+    st.error = "";
+    renderCard();
+    const canUpload = v?.data?.feedback_upload_available === true;
+    const wantUpload = canUpload && st.upload === true;
+    const res = await send({
+      type: "verifyFeedback",
+      url: v?.url || location.href,
+      claim_text: claimText,
+      kind: "wrong",
+      upload: wantUpload,
+      note: st.note || "",
+    });
+    st.submitting = false;
+    if (!res || !res.ok || res.data?.ok !== true) {
+      st.error = res?.data?.error?.message || "提交失败，请检查本地服务连接后重试。";
+      renderCard();
+      return;
+    }
+    item.user_disputed = true;
+    st.open = false;
+    if (wantUpload && res.data?.uploaded === true) {
+      st.result = { tone: "ok", text: "已标记存疑（不再自动提醒），脱敏反馈已同步给项目组。" };
+    } else if (wantUpload) {
+      st.result = {
+        tone: "info",
+        text: "已在本机标记存疑（不再自动提醒）；" + (res.data?.upload_message || "远程提交未成功。"),
+      };
+    } else {
+      st.result = { tone: "ok", text: "已在本机标记存疑，后续不再自动提醒这条。" };
+    }
+    renderCard();
+  }
 
   function activePolicy(d) {
     const mode = d?.policy?.mode;
@@ -383,6 +455,16 @@
     subFactsBtn.dataset.active = activeVerifySub === "facts" ? "1" : "0";
     subPerspBtn.dataset.active = activeVerifySub === "perspectives" ? "1" : "0";
   };
+  const showVerifyFacts = (claimText = null) => {
+    activeVerifySub = "facts";
+    syncSubnav();
+    if (typeof claimText === "string" && claimText.trim()) {
+      v.highlight = claimText.trim();
+    }
+    drawer.openVerify();
+    renderCard();
+  };
+  drawer.showVerifyFacts = showVerifyFacts;
   subFactsBtn.addEventListener("click", () => { activeVerifySub = "facts"; syncSubnav(); renderCard(); });
   subPerspBtn.addEventListener("click", () => { activeVerifySub = "perspectives"; syncSubnav(); renderCard(); });
 
@@ -566,28 +648,53 @@
       ASSESSMENTS.includes(item.assessment) && typeof item.assessment_label === "string" ? item.assessment : null;
   }
 
-  function popupVerification() {
-    const d = v?.data;
-    if (!d || d.popup == null) return null;
-    const hit = d.verifications?.[d.popup];
-    if (!hit || hit.user_disputed === true || hit.gate_override === true || hit.needs_reverification === true) return null;
-    const policy = activePolicy(d);
-    if (!Array.isArray(policy.auto_open_assessments) || !policy.auto_open_assessments.length) return null;
-    const assessment = assessmentOf(hit);
+  function isPopupEligible(hit, policy, mutedKinds = null) {
+    if (!hit || hit.user_disputed === true || hit.gate_override === true || hit.needs_reverification === true) return false;
+    if (mutedKinds && hit.claim?.kind && mutedKinds.has(hit.claim.kind)) return false;
+    if (!Array.isArray(policy.auto_open_assessments) || !policy.auto_open_assessments.length) return false;
+    const assessment = assessmentOf(hit)
+      || (hit?.assessment_version === ASSESSMENT_VERSION && ASSESSMENTS.includes(hit.assessment) ? hit.assessment : null);
     if (assessment) {
-      if (!policy.auto_open_assessments.includes(assessment)) return null;
+      if (!policy.auto_open_assessments.includes(assessment)) return false;
       if (assessment === "strong_contradict" && Number.isFinite(policy.min_contradict_for_popup)) {
         const cObj = hit.assessment_counts?.contradict;
         const cVotes = cObj ? (cObj.tier1 ?? 0) + (cObj.tier2 ?? 0) : (Number.isFinite(hit.counts?.C) ? hit.counts.C : null);
         if (cVotes !== null) {
-          if (cVotes < policy.min_contradict_for_popup) return null;
+          if (cVotes < policy.min_contradict_for_popup) return false;
         } else if (policy.min_contradict_for_popup >= 2 && hit.auto_open_eligible !== true) {
-          return null;
+          return false;
         }
       }
-      return hit;
+      return true;
     }
-    return LEGACY_ALERTS.includes(hit.verdict) ? hit : null;
+    return LEGACY_ALERTS.includes(hit.verdict);
+  }
+
+  function popupVerification(mutedKinds = null) {
+    const d = v?.data;
+    if (!d || d.popup == null) return null;
+    const list = Array.isArray(d.verifications) ? d.verifications : [];
+    const policy = activePolicy(d);
+    const primaryHit = list[d.popup];
+    if (primaryHit && isPopupEligible(primaryHit, policy, mutedKinds)) {
+      return primaryHit;
+    }
+    // 兜底：仅当服务端选中的首选断言被本地静音缓存挡掉时，顺延查找同视频内下一条符合条件的未静音断言。
+    const mutedOut = Boolean(primaryHit && mutedKinds && primaryHit.claim?.kind && mutedKinds.has(primaryHit.claim.kind));
+    if (!mutedOut) return null;
+    let best = null;
+    let bestRank = Infinity;
+    for (const item of list) {
+      if (!isPopupEligible(item, policy, mutedKinds)) continue;
+      const a = assessmentOf(item)
+        || (item?.assessment_version === ASSESSMENT_VERSION && ASSESSMENTS.includes(item.assessment) ? item.assessment : null);
+      const rank = a && Object.hasOwn(SUSPICIOUS_ORDER, a) ? SUSPICIOUS_ORDER[a] : 9;
+      if (rank < bestRank) {
+        best = item;
+        bestRank = rank;
+      }
+    }
+    return best;
   }
 
   function renderSuggestBar() {
@@ -751,6 +858,91 @@
         if (quotesWrap.childNodes.length) box.appendChild(quotesWrap);
       }
     }
+
+    const fbWrap = h("div", "vp-fb-bar");
+    const st = feedbackStateOf(claimText);
+    const uploadAvailable = v?.data?.feedback_upload_available === true;
+    if (item.user_disputed === true || st.result) {
+      const msg = st.result?.text || "已标记存疑 · 后续不再自动提醒这条";
+      const statusEl = h("span", "vp-fb-status", msg);
+      statusEl.dataset.role = "feedback-status";
+      statusEl.dataset.tone = st.result?.tone || "ok";
+      fbWrap.appendChild(statusEl);
+    } else {
+      const trigger = h("button", "vp-fb-trigger", st.open ? "收起反馈" : "判错了");
+      trigger.type = "button";
+      trigger.dataset.role = "feedback-open";
+      trigger.setAttribute("aria-expanded", String(st.open));
+      trigger.addEventListener("click", () => {
+        st.open = !st.open;
+        st.error = "";
+        renderCard();
+      });
+      fbWrap.appendChild(trigger);
+    }
+    box.appendChild(fbWrap);
+
+    if (st.open && item.user_disputed !== true) {
+      const form = h("div", "vp-fb-form");
+      form.dataset.role = "feedback-form";
+      const bvMatch = String(v?.url || location.href).match(/BV[0-9A-Za-z]{10}/i);
+      const bvidPreview = bvMatch ? "BV" + bvMatch[0].slice(2) : "当前视频";
+      form.appendChild(h(
+        "p",
+        "vp-fb-preview",
+        "提交后将把本条标为存疑且不再自动弹窗。" +
+          (uploadAvailable
+            ? "如勾选上报，仅发送脱敏字段：" + bvidPreview + "、该句断言、原结论「" + (item.assessment_label || "—") + "」及你的说明，不含浏览记录。"
+            : "当前未登录远程账号，仅在本机保存。"),
+      ));
+      const noteInput = document.createElement("textarea");
+      noteInput.className = "vp-fb-input";
+      noteInput.maxLength = 300;
+      noteInput.placeholder = "选填：说明哪里判错了（最多 300 字）";
+      noteInput.value = st.note || "";
+      noteInput.dataset.role = "feedback-note";
+      noteInput.addEventListener("input", () => { st.note = noteInput.value; });
+      form.appendChild(noteInput);
+
+      if (uploadAvailable) {
+        const checkLabel = h("label", "vp-fb-check");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = st.upload === true;
+        checkbox.dataset.role = "feedback-upload";
+        checkbox.addEventListener("change", () => {
+          st.upload = checkbox.checked;
+          st.uploadTouched = true;
+        });
+        checkLabel.append(checkbox, document.createTextNode("同时将以上脱敏信息上报给项目组，用于排查误报"));
+        form.appendChild(checkLabel);
+      }
+
+      if (st.error) {
+        const errEl = h("div", "vp-fb-status", st.error);
+        errEl.dataset.tone = "err";
+        form.appendChild(errEl);
+      }
+
+      const btnRow = h("div", "vp-fb-actions");
+      const submitBtn = h("button", "vp-fb-submit", st.submitting ? "正在提交…" : "确认提交");
+      submitBtn.type = "button";
+      submitBtn.disabled = Boolean(st.submitting);
+      submitBtn.dataset.role = "feedback-submit";
+      submitBtn.addEventListener("click", () => { void submitWrongFeedback(item, st); });
+      const cancelBtn = h("button", "vp-fb-cancel", "取消");
+      cancelBtn.type = "button";
+      cancelBtn.disabled = Boolean(st.submitting);
+      cancelBtn.dataset.role = "feedback-cancel";
+      cancelBtn.addEventListener("click", () => {
+        st.open = false;
+        st.error = "";
+        renderCard();
+      });
+      btnRow.append(submitBtn, cancelBtn);
+      form.appendChild(btnRow);
+      box.appendChild(form);
+    }
     return box;
   }
 
@@ -910,7 +1102,16 @@
     for (const { item, index } of entries) {
       const key = item.claim?.text || "";
       keys.add(key);
-      const fp = JSON.stringify([index, item]);
+      const fb = feedbackStates.get(key);
+      const fp = JSON.stringify([
+        index,
+        item,
+        Boolean(fb?.open),
+        Boolean(fb?.submitting),
+        fb?.result?.text || "",
+        fb?.error || "",
+        Boolean(v?.data?.feedback_upload_available),
+      ]);
       let record = map.get(key);
       if (!record) {
         record = { node: renderFn(item, index), fingerprint: fp };
@@ -963,6 +1164,7 @@
       renderedOthers.clear();
       expandedQuotes.clear();
       expandedOtherClaims.clear();
+      feedbackStates.clear();
       clearNode(suspiciousList);
       clearNode(otherList);
       clearNode(scopeBody);
@@ -1118,14 +1320,15 @@
   async function maybeAutoOpen() {
     if (v.autoChecked) return;
     const current = v;
-    const hit = popupVerification();
+    const rawMuted = await getLocal(STORE_MUTED, []);
+    const muted = new Set(Array.isArray(rawMuted) ? rawMuted : []);
+    if (v !== current || pageKey() !== current.key || current.phase !== "done") return;
+    const hit = popupVerification(muted);
     if (!hit) return;
     // 用户手动越过门控得到的结论永不自动展开：服务端也不会放进 popup，这里再兜一层
     if (hit.gate_override === true || v.phase === "manual") return;
-    const muted = await getLocal(STORE_MUTED, []);
-    if (Array.isArray(muted) && muted.includes(hit.claim?.kind)) return;
     const rec = await getLocal(STORE_POPUPS, null);
-    if (v !== current || pageKey() !== current.key || current.phase !== "done" || popupVerification() !== hit) return;
+    if (v !== current || pageKey() !== current.key || current.phase !== "done" || popupVerification(muted) !== hit) return;
     const shown = Array.isArray(rec?.shown) ? rec.shown : [];
     if (shown.includes(v.key)) return;
     const owners = rec?.owners && typeof rec.owners === "object" ? rec.owners : {};
@@ -1138,6 +1341,9 @@
     v.autoChecked = true;
     v.autoOpenedAt = Date.now();
     v.highlight = hit.claim?.text;
+    // 自动展开提醒必须显式切回「事实核验」子页签，避免停留在「事件与视角」导致用户看不到触发原因。
+    activeVerifySub = "facts";
+    syncSubnav();
     drawer.openVerify();
   }
 

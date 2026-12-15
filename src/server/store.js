@@ -120,6 +120,7 @@ export function createStore(options = {}) {
     clearExposures: db.prepare("DELETE FROM exposures"),
     clearActions: db.prepare("DELETE FROM actions"),
     clearGoal: db.prepare("DELETE FROM goal"),
+    deleteGoalForProfile: db.prepare("DELETE FROM goal WHERE profile_id = ?"),
     clearConfig: db.prepare("DELETE FROM config"),
     clearVerifications: db.prepare("DELETE FROM verifications"),
     clearVerifyFeedback: db.prepare("DELETE FROM verify_feedback"),
@@ -255,6 +256,11 @@ export function createStore(options = {}) {
       version: row.version ?? 0,
       source: row.source ?? "user",
     };
+  }
+
+  function clearGoal(id = profileId) {
+    const result = stmts.deleteGoalForProfile.run(id);
+    return result.changes > 0;
   }
 
   function patchItem(contentId, patch) {
@@ -576,6 +582,7 @@ export function createStore(options = {}) {
     addExposure,
     addAction,
     setGoal,
+    clearGoal,
     ensureItemForObservation,
     upsertSegments,
     getSegments,

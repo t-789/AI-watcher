@@ -1,7 +1,7 @@
 {
   "name": "ai-watcher-desktop",
   "productName": "AI Watcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "AI Watcher 桌面端控制壳",

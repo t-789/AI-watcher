@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { registrableDomain } from "../../server/search.js";
 import { VERIFY } from "../../core/constants.js";
+import { mergeTranscriptTracks } from "../../core/transcript-window.js";
 import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards, short, titleSearchQuery, rankReferences } from "./core.js";
 import { LIMITS, THRESHOLDS, POLICY_VERSION, FEEDBACK, AUTO } from "./config.js";
 import { ROLES, chooseRoles, preliminaryNotes } from "./roles.js";
@@ -28,7 +29,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
   function snapshot(id) {
     const item = store.getItem(id);
     if (!item) throw new Error("not_found");
-    const segments = store.getSegments(id) ?? [];
+    const segments = mergeTranscriptTracks(store.getSegments(id) ?? []);
     const window = makePassages(segments);
     const input = { title: short(item.title, 120), desc: short(item.desc, 300), ...window };
     const asrSegments = segments.filter((s) => s?.source === "asr").length;

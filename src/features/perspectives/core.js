@@ -2,6 +2,7 @@
 import { DIMENSIONS, LIMITS, THRESHOLDS } from "./config.js";
 import { registrableDomain, similarity, tierFor } from "../../core/sources.js";
 import { VENDOR_SITES } from "../../core/constants.js";
+import { mergeTranscriptTracks } from "../../core/transcript-window.js";
 import { safeUrl } from "./related.js";
 export const short = (s, n = 100) => typeof s === "string" ? s.trim().slice(0, n) : "";
 const list = (s) => Array.isArray(s) ? s : [];
@@ -9,15 +10,23 @@ const types = ["factual", "causal", "generalization", "recommendation", "value",
 const attitudes = ["endorsed", "quoted", "questioned", "rejected", "ambiguous"];
 export function makePassages(segments = []) {
   const out = [];
-  const normalized = segments.map((s) => ({ ...s, t_ms: s.t_ms ?? s.t * 1000, t_end_ms: s.t_end_ms ?? (s.t_end ?? s.t) * 1000 }));
+  const merged = mergeTranscriptTracks(segments);
+  const normalized = merged.map((s) => {
+    const tMs = s.t_ms != null && s.t_ms !== "" && Number.isFinite(Number(s.t_ms)) ? Number(s.t_ms) : Number(s.t) * 1000;
+    const tEndMs = s.t_end_ms != null && s.t_end_ms !== "" && Number.isFinite(Number(s.t_end_ms))
+      ? Number(s.t_end_ms)
+      : Number(s.t_end ?? s.t) * 1000;
+    return { ...s, t_ms: tMs, t_end_ms: Number.isFinite(tEndMs) ? tEndMs : tMs };
+  });
   for (const s of normalized.filter((s) => s.text && Number.isFinite(s.t_ms)).sort((a, b) => a.t_ms - b.t_ms || String(a.text).localeCompare(String(b.text)))) {
     const text = short(s.text, 1000);
     const prev = out.at(-1);
     if (prev && prev.text === text && s.t_ms - prev.end_ms <= 3000) continue;
-    if (prev && s.t_ms >= prev.end_ms && s.t_ms - prev.end_ms <= 6000 && prev.text.length + text.length < 1400) {
+    const segEnd = Math.max(s.t_ms, s.t_end_ms ?? s.t_ms);
+    if (prev && s.t_ms - prev.end_ms <= 6000 && prev.text.length + text.length < 1400) {
       prev.text += "\n" + text;
-      prev.end_ms = Math.max(s.t_ms, s.t_end_ms ?? s.t_ms);
-    } else out.push({ id: "p" + out.length, text, t_ms: s.t_ms, end_ms: Math.max(s.t_ms, s.t_end_ms ?? s.t_ms) });
+      prev.end_ms = Math.max(prev.end_ms, segEnd);
+    } else out.push({ id: "p" + out.length, text, t_ms: s.t_ms, end_ms: segEnd });
   }
   const selected = []; let chars = 0;
   for (const p of out.toReversed()) {

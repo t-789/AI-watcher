@@ -16,14 +16,14 @@ const NO_GOAL_TEXT = /^(?:无|没有|没|暂无|暂时没有|还没有|还没想
 
 // 排除从句的标记：出现这些词的分句不参与"需求词"，整句尾部作为排除词。
 const EXCLUSION_MARK = /(?:不想看|不想|不要看|不要|不看|排除|讨厌|少推|别推|别推荐|不要推|别给|别看)(.*)$/;
-const EXCLUSION_CLUE = /(?:不想看|不想|不要看|不要|不看|排除|讨厌|少推|别推|别推荐|不要推|别给|别看)/;
-const EXCLUSION_SPLIT = /[和与及、,，;；\s]+/;
+const EXCLUSION_SPLIT = /(?:或者|[和与及或、,，;；\s])+/;
 
-// 只用来去掉"意图动词/虚词"，不当作关键词；按长词优先替换。
+// 只用来去掉"意图动词/虚词/放松语气词"，不当作关键词；按长词优先替换。
 const INTENT_WORDS = [
-  "想了解", "想看看", "想看", "想学", "想练", "想找", "想刷", "只想看", "只看", "只想",
-  "想要", "希望", "打算", "准备", "顺便", "并且", "以及", "而且", "但是", "了解",
-  "看看", "一下", "推荐", "内容", "视频", "方向", "相关", "之类", "方面",
+  "打发时间", "放松一下", "想了解", "想看看", "想看", "想学", "想练", "想找", "想刷", "只想看", "只看", "只想",
+  "想要", "希望", "打算", "准备", "顺便", "并且", "以及", "而且", "但是", "不过", "只是",
+  "放松", "轻松", "休息", "解压", "消遣", "休闲", "娱乐", "摸鱼", "看点", "一点", "一些",
+  "了解", "看看", "一下", "推荐", "内容", "视频", "方向", "相关", "之类", "方面",
 ];
 
 /** 需求词命中比例达到一半（四舍五入向上）才算符合。 */
@@ -75,8 +75,12 @@ export function demandTerms(goalText) {
   const text0 = typeof goalText === "string" ? goalText : "";
   let text = "";
   for (const clause of text0.split(/[，。；;,.!?！？\n]+/)) {
-    if (EXCLUSION_CLUE.test(clause)) continue; // 排除从句不贡献需求词
-    text += " " + clause.toLowerCase();
+    // 同一分句里既有正向需求又有排除从句（如"想看 Linux 内核但不要卖课"）时，
+    // 只截断排除标记及其后的部分，保留前半句的正向需求并去掉尾随转折词。
+    const hit = clause.match(EXCLUSION_MARK);
+    const positive = hit ? clause.slice(0, hit.index).replace(/(?:但是|但|不过|却|而)+$/g, "") : clause;
+    if (!positive.trim()) continue;
+    text += " " + positive.toLowerCase();
   }
   for (const word of INTENT_WORDS) text = text.split(word).join(" ");
   const terms = new Set();
@@ -97,10 +101,14 @@ function goalTopicSet(goal) {
   return set;
 }
 
-function isRelaxGoal(goal) {
+function isRelaxBypassAllowed(goal, rawTerms) {
   if (!goal) return false;
-  if (goal.intent_mode === "relax") return true;
-  return RELAX_INTENT_RE.test(typeof goal.goal_text === "string" ? goal.goal_text : "");
+  const text = typeof goal.goal_text === "string" ? goal.goal_text : "";
+  // 用户明确在目标文本中表达放松诉求（如"放松一下""摸鱼"）时，放宽娱乐组准入；
+  // 若仅因默认下拉项为 relax、但文本写了具体内容需求（如"只看 Linux 内核入门"），
+  // 不得用 relax 放行无关的游戏/动画/影视候选。
+  if (RELAX_INTENT_RE.test(text)) return true;
+  return goal.intent_mode === "relax" && (!Array.isArray(rawTerms) || rawTerms.length === 0);
 }
 
 /**
@@ -175,14 +183,15 @@ export function classifyRecommendations(input = {}) {
 
   const goalText = typeof goal.goal_text === "string" ? goal.goal_text : "";
   const topics = goalTopicSet(goal);
-  const relax = isRelaxGoal(goal);
   const exclusions = [...new Set([...explicitExclusions(goal), ...naturalExclusions(goalText)])];
 
-  // 需求词只保留"条目库里出现过"的：语料里没人用的词不参与分母
-  // （例如"想学做饭"的候选都写"家常菜/炒制"，词面全不命中时退回主题匹配）。
-  // 注意这里要用**全部条目**而不是当前未看候选：唯一匹配项被点开后，
-  // 词表不能随之缩成"linux"这种通用词，否则同类干扰项会被误判成符合。
+  // 需求词准入：
+  //   · 只保留条目库里出现过的需求词作为可见词表（全库零命中时退回主题匹配，
+  //     例如"想学做饭"而视频都写"家常菜/炒制"）；
+  //   · 当用户表达的是具体复合需求（rawTerms >= 2）时，至少需命中 2 个需求词，
+  //     避免库内缺少具体任务词时把分母裁成单个宽泛词（如"Linux 内核调度"退化成只匹配"linux"）。
   const rawTerms = demandTerms(goalText);
+  const relax = isRelaxBypassAllowed(goal, rawTerms);
   const libraryTexts = items.map(textOf);
   const candidateTexts = candidates.map((entry) => ({ entry, text: textOf(entry.item) }));
   const terms = rawTerms.filter((term) => libraryTexts.some((text) => text.includes(term)));
@@ -208,7 +217,8 @@ export function classifyRecommendations(input = {}) {
     if (terms.length > 0) {
       let hits = 0;
       for (const term of terms) if (text.includes(term)) hits += 1;
-      const need = Math.max(1, Math.ceil(terms.length * MATCH_RATIO));
+      const minForSpecific = rawTerms.length >= 2 ? 2 : 1;
+      const need = Math.max(minForSpecific, Math.ceil(terms.length * MATCH_RATIO));
       matched = hits >= need;
     } else {
       // 没有可用的需求词 → 退回"主题是否在目标主题里"。

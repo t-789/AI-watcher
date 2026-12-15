@@ -11,7 +11,7 @@ import { createLocalLabel, LOCAL_LABEL_VERSION } from "./local-label.js";
 import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./stream-analysis/config.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
-import { createSearch, createSourceLinkChecker, createPageReader } from "./search.js";
+import { createSearch, createSourceLinkChecker, createPageReader, createRelayFeedbackSender } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
@@ -262,6 +262,26 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     segments_count: 0,
     updated_at: null,
   };
+  const readAppVersion = () => {
+    try {
+      const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+      return typeof pkg?.version === "string" ? pkg.version.trim() : "";
+    } catch {
+      return "";
+    }
+  };
+  const appVersion = readAppVersion();
+  const relayFeedback = createRelayFeedbackSender({
+    resolveTarget: () => {
+      if (!managedByApp || runtimeOverride.mode !== "relay") return null;
+      const rawUrl = typeof runtimeOverride.model?.baseUrl === "string" ? runtimeOverride.model.baseUrl.trim() : "";
+      const token = typeof runtimeOverride.model?.key === "string" ? runtimeOverride.model.key.trim() : "";
+      if (!rawUrl || !token) return null;
+      const baseUrl = rawUrl.replace(/\/+$/, "").replace(/\/v1$/i, "");
+      return baseUrl ? { baseUrl, token } : null;
+    },
+  });
+  let streamAnalysis = null;
   const app = createApp({
     store,
     credentialStatus,
@@ -275,6 +295,8 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     perspectives,
     perspectivesAutomatic: perspectivesMode === "1",
     search,
+    relayFeedback,
+    appVersion,
     usageStore,
     searchBudgetSource,
     sourceLinks: createSourceLinkChecker(),
@@ -283,6 +305,14 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     parseGoal: typeof core?.parseGoalText === "function" ? core.parseGoalText : null,
     structureGoal: typeof ai.structureGoal === "function" ? (input) => ai.structureGoal(input) : null,
     applyRelaxIntent: typeof core?.applyRelaxIntent === "function" ? core.applyRelaxIntent : null,
+    onReset: () => {
+      if (!streamAnalysis) return { ok: true };
+      const res = streamAnalysis.resetAll();
+      if (res === null) {
+        return { ok: false, message: "浏览分析数据清空失败" };
+      }
+      return { ok: true, before: res };
+    },
     port: listenPort,
     version: constants.SCHEMA_VERSION,
     profileId: constants.PROFILE_ID,
@@ -306,7 +336,6 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // ---- 推荐流分析：独立库、独立路由前缀，任何失败都不影响主模块 ----
   // 启动日志必须正好 5 行（tests/server/seed.test.js 锁住），所以成功时不打印，
   // 只有初始化失败才打一行警告（那种情况下主模块照常起，日志行数问题也就不重要了）。
-  let streamAnalysis = null;
   try {
     streamAnalysis = createStreamAnalysis({
       dataDir: dir,
@@ -534,13 +563,6 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     if (streamAnalysis && streamAnalysis.matches(req.url)) {
       streamAnalysis.handle(req, res);
       return;
-    }
-    // P1-1：「清空数据」必须同时清掉推荐流分析的数据。主模块的 /api/reset 成功后同步清，
-    // 这样两个库不会出现"一个空、一个还有"的状态。
-    if (streamAnalysis && String(req.url || "").split("?")[0].replace(/\/+$/, "") === "/api/reset") {
-      res.on("finish", () => {
-        if (res.statusCode === 200) streamAnalysis.resetAll();
-      });
     }
     app(req, res);
   };

@@ -106,10 +106,11 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 | GET/POST `/api/display-settings` | 读写界面显示偏好，支持局部更新与原子校验（非法返回 `400`），持久化于 `config` 表并由桌面端与扩展联动：`text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`）、`font_scale`（整数 `85`–`130`，默认 `100`，与 `text_size` 双向映射：`standard=100 / large=115 / largest=130`，反向 `<108 / 108–122 / >122`）、`orb_size`（悬浮球直径整数 `40`–`80` px，默认 `56`）、`theme`（`light \| dark \| system`，默认 `light`）、`browse_reminder_minutes`（连续浏览提醒整数 `0`–`240` 分钟，默认 `0` 表示关闭） |
 | GET `/api/profile` | `days` 限 1–30。扩展显式请求 7 天。当前直接省略参数时夹到 1 天。返回 Snapshot、建议叙述及推荐候选 |
 | POST `/api/goal` | **只有两个用户输入**：`goal_text`（必填，非空，最长 200 字）与 `intent_mode`（`relax / learn_event / skill / exam / cure`，非法值回落到 `relax`）。可附 `exclusions`（推荐线用来排候选）、`goal_topics`（推荐线的主题权重）、`exploration_level`、`defer_analysis`。返回 GoalProfile；异步模式通过 `analysis_pending` 表示后台处理。**2026-12-12（输入减法）起不再接受** `budget_min` / `horizon_days` / `done_kind` / `done_n` / `done_text` / `categories`：这些选项在界面上从来没有生产者，`goal_text` 也因此恢复为必填。`goal` 表的 `done_text` / `goal_opts` 两列同步停用（旧库不迁移，只停止引用）。清单见 `数据结构大作业/counter/建模/19_输入减法台账.md` |
+| DELETE `/api/goal` | 单独清除当前已保存的目标记录（不删除浏览记录与浏览分析数据），返回 `{ok:true, cleared, present:false, goal:null}` |
 | POST `/api/feedback` | `content_id`、`correction`、可选 `topics`，用于主题更正。人工更正标为 `manual` |
 | POST `/api/pause` | 传布尔 `paused`，返回采集开关状态。浏览分析遵守全局暂停 |
 | GET `/api/export` | 主库 JSONL，每行用 `type` 区分。含记录、目标、核验和诊断等支持的类型 |
-| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared`；保留显示偏好（`display_text_size`、`display_font_scale`、`display_orb_size`、`display_theme`、`display_browse_reminder_minutes`）、检索日限额与核验护航设置 |
+| POST `/api/reset` | 要求 `confirm:true`。同步清除主库记录与浏览分析数据后再返回 200 及 `cleared`；若浏览分析数据清空失败返回 500（`PARTIAL_RESET_FAILED`，含 `partial:true` 与明确失败范围说明，允许重试）。保留显示偏好（`display_text_size`、`display_font_scale`、`display_orb_size`、`display_theme`、`display_browse_reminder_minutes`）、检索日限额与核验护航设置 |
 | POST `/api/issues`、GET `/api/diagnostics` | 提交问题记录、读取本机诊断汇总 |
 
 算法与样本门槛见[推荐观察](RECOMMENDATION-SPEC.md)。
@@ -181,7 +182,7 @@ recent: {
 | POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
-| POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404 |
+| POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404。支持可选 `upload:true` 与 `note`（≤300 字）：仅当 `kind="wrong"` 且用户显式勾选上报并登录远程中转站时，向中转站 `POST /v1/feedback/verify` 发送单条脱敏白名单字段（`bvid`、`claim_text`、`claim_kind`、`assessment`、`assessment_label`、`note`、`app_version`，不含浏览记录与完整字幕），返回 `{ok:true, local_saved:true, uploaded, upload_reason?, upload_message?, upload_id?}`；管理员可通过中转站 `GET /v1/admin/feedback` 与 `/admin` 查看和导出 |
 | POST `/api/verify/source-link` | 检查来源链接的可访问状态。访问状态与事实结论分开 |
 
 ### 新旧结果字段

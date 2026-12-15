@@ -370,7 +370,21 @@
       waiting.append(node("p", clueHint, "ps-note"));
       section.append(details("已收集的视频线索", "collected", waiting));
     }
-    if (view?.next_action === "verify") section.append(node("p", "可在上方核对这条说法。", "ps-note"));
+    if (view?.next_action === "verify") {
+      const verifyRow = node("div", null, "ps-actions");
+      verifyRow.append(
+        node("p", "这条说法适合进一步核对事实来源。", "ps-note"),
+        button("查看事实核验", () => {
+          const targetClaim = view?.claim?.quote || null;
+          if (typeof globalThis.__aiWatcherDrawer?.showVerifyFacts === "function") {
+            globalThis.__aiWatcherDrawer.showVerifyFacts(targetClaim);
+          } else if (typeof globalThis.__aiWatcherDrawer?.openVerify === "function") {
+            globalThis.__aiWatcherDrawer.openVerify();
+          }
+        }),
+      );
+      section.append(verifyRow);
+    }
     if (view?.viewpoints?.length) {
       const opinions = node("section", null, "ps-viewpoints");
       const labels = { disagrees: "不同判断", conditional_support: "有条件支持", different_priority: "不同取舍" };
@@ -384,6 +398,18 @@
         opinions.append(node("p", `${v.speaker} · ${labels[v.relation] || "公开观点"}`, "ps-note"), node("blockquote", v.quote), source(v.source_id));
       }
       section.append(opinions);
+    } else if (view?.event && !view.stale) {
+      const vpHintMap = {
+        unavailable: "公开观点检索当前不可用，暂未能补充其他公开观点。",
+        complete: "已完成公开检索，暂未找到可可靠引用的不同公开观点。",
+        not_applicable: "当前视频未识别到适合对照的明确公开观点。",
+      };
+      const vpHint = vpHintMap[view.viewpoint_status];
+      if (vpHint) {
+        const emptyVp = node("section", null, "ps-viewpoints");
+        emptyVp.append(node("h3", "其他公开观点", "ps-result"), node("p", vpHint, "ps-note"));
+        section.append(emptyVp);
+      }
     }
     if (view?.event || view?.evidence?.length) {
       const info = node("div");

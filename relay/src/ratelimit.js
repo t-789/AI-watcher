@@ -77,7 +77,7 @@ export function createRateLimiter({
   }
 
   function checkUserRpm(userId, route) {
-    const limit = route === "llm" ? userRpmLlm : userRpmBocha;
+    const limit = route === "llm" ? userRpmLlm : route === "feedback" ? 10 : userRpmBocha;
     const key = `${userId}:${route}`;
     const ts = now();
     let stamps = userWindows.get(key);

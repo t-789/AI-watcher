@@ -464,19 +464,63 @@ export function createApp(deps = {}) {
   }
 
   // 用户对弹出结论的反馈：wrong=判错了 / mute=不再提示这类。用来统计误报率（VERIFY-SPEC §9）。
+  // 当用户显式勾选 upload=true 且当前处于中转站登录态时，仅把单条断言的脱敏白名单字段同步给项目组。
   async function handleVerifyFeedback(req, res) {
     const body = await readJSON(req);
     const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
     const claimText = requireString(body.claim_text, "claim_text");
     const kind = String(body.kind ?? "");
     if (kind !== "wrong" && kind !== "mute") throw new HttpError(400, "BAD_REQUEST", "kind 必须是 wrong 或 mute");
-    if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
-    const known = typeof store.getVerifications === "function" && store.getVerifications(contentId).some((v) => v?.claim?.text === claimText);
-    if (!known) throw new HttpError(404, "NOT_FOUND", "没有这条断言的核验结论");
+    const item = store.getItem(contentId);
+    if (!item) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
+    const verifications = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+    const matched = verifications.find((v) => v?.claim?.text === claimText) ?? null;
+    if (!matched) throw new HttpError(404, "NOT_FOUND", "没有这条断言的核验结论");
     store.addVerifyFeedback({ content_id: contentId, claim_text: claimText, kind, at: clock.now() });
     // 判错了的那条结论不再自动弹（口径见 VERIFY-SPEC §9）；结论本身不改写
     if (kind === "wrong" && typeof store.markVerificationDisputed === "function") store.markVerificationDisputed(contentId, claimText, clock.now());
-    sendJSON(res, 200, { ok: true });
+
+    let uploaded = false;
+    let uploadReason = null;
+    let uploadMessage = null;
+    let uploadId = null;
+    if (kind === "wrong" && body.upload === true) {
+      if (deps.relayFeedback && typeof deps.relayFeedback.send === "function") {
+        const rawUrl = String(item.url || body.url || "");
+        const bvMatch = rawUrl.match(/BV[0-9A-Za-z]{10}/i);
+        const bvid = bvMatch ? "BV" + bvMatch[0].slice(2) : "";
+        const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
+        const sendRes = await deps.relayFeedback.send({
+          bvid,
+          claim_text: claimText,
+          claim_kind: typeof matched?.claim?.kind === "string" ? matched.claim.kind : "",
+          assessment: typeof matched?.assessment === "string" ? matched.assessment : "",
+          assessment_label: typeof matched?.assessment_label === "string" ? matched.assessment_label : "",
+          feedback_kind: "wrong",
+          note,
+          app_version: typeof deps.appVersion === "string" ? deps.appVersion : "",
+        });
+        if (sendRes?.ok === true) {
+          uploaded = true;
+          uploadId = sendRes.id ?? null;
+        } else {
+          uploadReason = sendRes?.reason || "upload_failed";
+          uploadMessage = sendRes?.message || "远程提交失败，已在本机保存。";
+        }
+      } else {
+        uploadReason = "not_relay_mode";
+        uploadMessage = "当前未登录远程账号，仅在本机保存。";
+      }
+    }
+
+    sendJSON(res, 200, {
+      ok: true,
+      local_saved: true,
+      uploaded,
+      ...(uploadReason ? { upload_reason: uploadReason } : {}),
+      ...(uploadMessage ? { upload_message: uploadMessage } : {}),
+      ...(uploadId != null ? { upload_id: uploadId } : {}),
+    });
   }
 
   const VERIFY_CLAIM_KINDS = ["number", "time", "event", "causal", "quote"];
@@ -587,7 +631,17 @@ export function createApp(deps = {}) {
     const peek = url.searchParams.get("peek") === "1" && typeof deps.verifier.peek === "function";
     const result = peek ? deps.verifier.peek(contentId) : await deps.verifier.verify(contentId);
     const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
-    sendJSON(res, 200, { ok: true, content_id: contentId, enabled: true, ...result, ...(asr && typeof asr === "object" ? { asr } : {}) });
+    const feedbackUploadAvailable = typeof deps.relayFeedback?.isAvailable === "function"
+      ? Boolean(deps.relayFeedback.isAvailable())
+      : false;
+    sendJSON(res, 200, {
+      ok: true,
+      content_id: contentId,
+      enabled: true,
+      feedback_upload_available: feedbackUploadAvailable,
+      ...result,
+      ...(asr && typeof asr === "object" ? { asr } : {}),
+    });
   }
 
   async function handleProfile(req, res, url) {
@@ -595,8 +649,10 @@ export function createApp(deps = {}) {
     const now = clock.now();
     const items = store.getItems();
     // 共享库里的原始曝光保持不变（组员仍从 store.getExposures() 读全量）。
-    // 我们自己的主画像只读“首页顶部 6 条 + 搜索单列”；合成演示数据保持原固定样本。
-    const exposures = store.getExposures().filter(
+    // 主画像统计 P 只读“首页顶部 6 条 + 搜索单列”（合成演示数据保持原固定样本）；
+    // 按需推荐候选池独立使用窗口内全部已记录曝光，避免首页第 7 条之后或视频页相关推荐被采样过滤浪费。
+    const allExposures = store.getExposures();
+    const exposures = allExposures.filter(
       (exposure) => exposure.origin !== "real" || isPrimaryRecommendationExposure(exposure),
     );
     const actions = store.getActions();
@@ -618,7 +674,7 @@ export function createApp(deps = {}) {
     // 判定结果里的 eligible 集合只传给排序（不传时 rankRecommendations 保持旧行为）。
     let recommendationFit = null;
     try {
-      recommendationFit = classifyRecommendations({ items, exposures, actions, goal, now, windowDays: days });
+      recommendationFit = classifyRecommendations({ items, exposures: allExposures, actions, goal, now, windowDays: days });
     } catch {
       recommendationFit = null;
     }
@@ -626,7 +682,7 @@ export function createApp(deps = {}) {
     let candidates = [];
     try {
       candidates = await rankCandidates({
-        items, exposures, actions, goal, now, windowDays: days,
+        items, exposures: allExposures, actions, goal, now, windowDays: days,
         ...(recommendationFit && Array.isArray(recommendationFit.eligible)
           ? { eligibleIds: recommendationFit.eligible }
           : {}),
@@ -716,6 +772,28 @@ export function createApp(deps = {}) {
         ...(!pendingGoal && !topics.length ? { unmatched_hint: GOAL_UNMATCHED_HINT } : {}),
       },
     });
+  }
+
+  async function handleGoalDelete(req, res) {
+    goalAttempt++;
+    goalAnalysis = null;
+    const existed = Boolean(store.getGoal());
+    if (typeof store.clearGoal === "function") {
+      store.clearGoal(profileId);
+    } else if (typeof store.setGoal === "function") {
+      store.setGoal({
+        profile_id: profileId,
+        goal_text: "",
+        intent_mode: "relax",
+        goal_topics: [],
+        exclusions: [],
+        exploration_level: 0.5,
+        updated_at: clock.now(),
+        version: (store.getGoal()?.version ?? 0) + 1,
+        source: "cleared",
+      });
+    }
+    sendJSON(res, 200, { ok: true, cleared: existed, present: false, goal: null });
   }
 
   async function handleGoal(req, res) {
@@ -1060,6 +1138,38 @@ export function createApp(deps = {}) {
     state.paused = false;
     playbackState = null;
     visits.clear();
+    if (typeof deps.onReset === "function") {
+      try {
+        const secondary = await deps.onReset();
+        if (secondary === false || (secondary && typeof secondary === "object" && secondary.ok === false)) {
+          const detail = typeof secondary?.message === "string" && secondary.message.trim()
+            ? secondary.message.trim()
+            : "浏览分析数据清空失败";
+          sendJSON(res, 500, {
+            ok: false,
+            partial: true,
+            cleared,
+            error: {
+              code: "PARTIAL_RESET_FAILED",
+              message: "主浏览记录与目标已清空，但" + detail + "，请重试。",
+            },
+          });
+          return;
+        }
+      } catch (error) {
+        const detail = error?.message ? String(error.message) : "浏览分析数据清空失败";
+        sendJSON(res, 500, {
+          ok: false,
+          partial: true,
+          cleared,
+          error: {
+            code: "PARTIAL_RESET_FAILED",
+            message: "主浏览记录与目标已清空，但" + detail + "，请重试。",
+          },
+        });
+        return;
+      }
+    }
     sendJSON(res, 200, { ok: true, cleared });
   }
 
@@ -1074,6 +1184,7 @@ export function createApp(deps = {}) {
   add("GET", "/api/profile", handleProfile);
   add("GET", "/api/goal", handleGoalGet);
   add("POST", "/api/goal", handleGoal);
+  add("DELETE", "/api/goal", handleGoalDelete);
   add("POST", "/api/feedback", handleFeedback);
   add("POST", "/api/pause", handlePause);
   add("GET", "/api/verify", handleVerify);

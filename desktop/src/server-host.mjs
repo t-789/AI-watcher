@@ -299,6 +299,12 @@ export function createServerHost({
     }, 10_000);
   }
 
+  function clearGoal() {
+    return localFetch("/api/goal", {
+      method: "DELETE",
+    }, 10_000);
+  }
+
   function getVerifySettings() {
     return localFetch("/api/verify/settings");
   }
@@ -402,6 +408,7 @@ export function createServerHost({
     getStatus,
     getGoal,
     setGoal,
+    clearGoal,
     getVerifySettings,
     setVerifySettings,
     setPaused,

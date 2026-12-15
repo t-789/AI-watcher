@@ -7,6 +7,104 @@ import { createHash } from "node:crypto";
 // 新字幕预算 3300 字；字幕总长上限 12000 字（VERIFY.maxTranscriptChars，调用方可覆盖）。
 export const WINDOW_LIMITS = Object.freeze({ newChars: 3300, maxChars: 12000 });
 
+// 双轨字幕合并默认参数：单次 CC DOM 采样最短有效覆盖、相邻 CC 覆盖区并段间隔、ASR 被 CC 覆盖剔除阈值。
+export const TRACK_MERGE_DEFAULTS = Object.freeze({
+  minCcSpanMs: 1500,
+  ccMergeGapMs: 2000,
+  asrCoverRatio: 0.5,
+});
+
+function finiteNum(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function timeRangeMs(seg) {
+  if (!seg || typeof seg !== "object") return null;
+  const tMs = finiteNum(seg.t_ms);
+  const tSec = tMs === null ? finiteNum(seg.t) : null;
+  const startMs = tMs !== null ? Math.round(tMs) : tSec !== null ? Math.round(tSec * 1000) : null;
+  if (startMs === null) return null;
+  const tEndMs = finiteNum(seg.t_end_ms);
+  const tEndSec = tEndMs === null ? finiteNum(seg.t_end) : null;
+  const endMs = tEndMs !== null ? Math.round(tEndMs) : tEndSec !== null ? Math.round(tEndSec * 1000) : startMs;
+  return { startMs, endMs: Math.max(startMs, endMs) };
+}
+
+function usableTrack(seg) {
+  return Boolean(seg && typeof seg.text === "string" && seg.text.length > 0 && timeRangeMs(seg) !== null);
+}
+
+// 统一合并 CC 字幕与本地 ASR 语音转写双轨（纯函数，无 I/O、不读时钟）：
+// 按时间起点升序排列；时间区间已被 CC 覆盖的 ASR 段自动剔除（CC 优先），
+// 非重叠时间段的 ASR 完整保留，使“先无字幕跑 ASR、看一半开 CC”按时间轴无缝拼接给模型。
+export function mergeTranscriptTracks(segments = [], options = {}) {
+  const minCcSpanMs = finiteNum(options?.minCcSpanMs) ?? TRACK_MERGE_DEFAULTS.minCcSpanMs;
+  const ccMergeGapMs = finiteNum(options?.ccMergeGapMs) ?? TRACK_MERGE_DEFAULTS.ccMergeGapMs;
+  const asrCoverRatio = finiteNum(options?.asrCoverRatio) ?? TRACK_MERGE_DEFAULTS.asrCoverRatio;
+
+  const entries = [];
+  for (let idx = 0; idx < (Array.isArray(segments) ? segments.length : 0); idx += 1) {
+    const seg = segments[idx];
+    if (!usableTrack(seg)) continue;
+    const range = timeRangeMs(seg);
+    entries.push({
+      seg,
+      idx,
+      startMs: range.startMs,
+      endMs: range.endMs,
+      isAsr: seg.source === "asr",
+    });
+  }
+  if (!entries.length) return [];
+
+  const byTime = (a, b) => a.startMs - b.startMs
+    || (a.isAsr === b.isAsr ? 0 : a.isAsr ? 1 : -1)
+    || a.endMs - b.endMs
+    || a.idx - b.idx;
+
+  const ccEntries = entries.filter((e) => !e.isAsr);
+  const asrEntries = entries.filter((e) => e.isAsr);
+  if (!asrEntries.length || !ccEntries.length) {
+    return entries.sort(byTime).map((e) => e.seg);
+  }
+
+  // 构建合并后的 CC 覆盖区间：单次采样（t_end === t）按 minCcSpanMs 估计覆盖，相邻 CC 段在 ccMergeGapMs 内合并。
+  const rawCcSpans = ccEntries
+    .map((e) => [e.startMs, Math.max(e.endMs, e.startMs + minCcSpanMs)])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const ccSpans = [];
+  for (const [start, end] of rawCcSpans) {
+    const last = ccSpans.at(-1);
+    if (last && start <= last[1] + ccMergeGapMs) {
+      if (end > last[1]) last[1] = end;
+    } else {
+      ccSpans.push([start, end]);
+    }
+  }
+
+  const kept = [...ccEntries];
+  for (const entry of asrEntries) {
+    const dur = entry.endMs - entry.startMs;
+    let covered = false;
+    if (dur <= 0) {
+      covered = ccSpans.some(([a, b]) => entry.startMs >= a && entry.startMs <= b);
+    } else {
+      let overlap = 0;
+      for (const [a, b] of ccSpans) {
+        if (b <= entry.startMs) continue;
+        if (a >= entry.endMs) break;
+        overlap += Math.min(entry.endMs, b) - Math.max(entry.startMs, a);
+      }
+      covered = overlap / dur >= asrCoverRatio;
+    }
+    if (!covered) kept.push(entry);
+  }
+
+  return kept.sort(byTime).map((e) => e.seg);
+}
+
 // 段标识：时间戳 + 原文。同一段字幕（时间、文本都不变）在任何一层都得到同一个键。
 export function segmentKey(seg) {
   return createHash("sha1").update(JSON.stringify([seg?.t, seg?.text])).digest("hex");
@@ -39,7 +137,7 @@ export function mergeSubtitleSamples(segments = []) {
 }
 
 export function transcriptSummary(segments = []) {
-  const raw = segments.filter(usable);
+  const raw = mergeTranscriptTracks(segments).filter(usable);
   const merged = mergeSubtitleSamples(raw);
   const chars = raw.reduce((n, s) => n + s.text.length, 0);
   const uniqueChars = merged.reduce((n, s) => n + s.text.length, 0);
@@ -51,9 +149,18 @@ export function transcriptSummary(segments = []) {
 // segments 是送模型的清单（按时间升序，带 is_new 与 key）；顺序即模型看到的顺序。
 export function windowSegments({ segments = [], processedKeys = [], retryKeys = null, limits = {} } = {}) {
   const budget = { ...WINDOW_LIMITS, ...(limits ?? {}) };
-  const all = (Array.isArray(segments) ? segments : [])
+  const all = mergeTranscriptTracks(segments)
     .filter(usable)
-    .map((seg) => ({ t: Number(seg.t), text: seg.text, key: keyOf(seg) }))
+    .map((seg) => {
+      const tEnd = finiteNum(seg.t_end);
+      return {
+        t: Number(seg.t),
+        ...(tEnd !== null ? { t_end: tEnd } : {}),
+        ...(seg.source ? { source: seg.source } : {}),
+        text: seg.text,
+        key: keyOf(seg),
+      };
+    })
     .sort((a, b) => a.t - b.t);
   const processed = new Set(Array.isArray(processedKeys) ? processedKeys : []);
   let pending = all.filter((seg) => !processed.has(seg.key));
@@ -115,7 +222,14 @@ export function windowSegments({ segments = [], processedKeys = [], retryKeys = 
 
   const freshKeys = new Set(fresh.map((seg) => seg.key));
   const ordered = [...chosen.values()].sort((a, b) => a.t - b.t);
-  const sent = ordered.map((seg) => ({ t: seg.t, text: seg.text, key: seg.key, is_new: freshKeys.has(seg.key) }));
+  const sent = ordered.map((seg) => ({
+    t: seg.t,
+    ...(seg.t_end !== undefined ? { t_end: seg.t_end } : {}),
+    ...(seg.source ? { source: seg.source } : {}),
+    text: seg.text,
+    key: seg.key,
+    is_new: freshKeys.has(seg.key),
+  }));
   const sentFresh = sent.filter((seg) => seg.is_new);
   const reason = droppedPending > 0 ? "new_over_budget" : omittedContext > 0 ? "transcript_budget" : null;
   return {

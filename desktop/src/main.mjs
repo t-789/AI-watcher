@@ -751,7 +751,15 @@ function registerIpc() {
   ipcMain.handle("settings:reset-data", async () => {
     const res = await serverHost.resetData();
     if (!res.ok) {
-      return { ok: false, message: "本地服务未响应，数据未清空。" };
+      if (res.data?.partial) {
+        await refreshServerSnapshot({ includeQuota: false });
+        broadcastState();
+      }
+      return {
+        ok: false,
+        partial: Boolean(res.data?.partial),
+        message: res.data?.error?.message || "本地服务未响应，数据未清空。",
+      };
     }
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
@@ -972,6 +980,20 @@ function registerIpc() {
     const state = buildAppState();
     broadcastState();
     return { ok: true, goal: latestGoal, state };
+  });
+
+  ipcMain.handle("ext-settings:clear-goal", async () => {
+    const res = await serverHost.clearGoal();
+    if (!res.ok) {
+      return {
+        ok: false,
+        message: res.data?.error?.message || "清除目标失败，请确认本地服务正在运行。",
+      };
+    }
+    latestGoal = null;
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, goal: null, state };
   });
 
   ipcMain.handle("ext-settings:set-verify", async (_e, payload = {}) => {

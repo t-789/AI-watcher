@@ -96,6 +96,23 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_ledger_day_user ON usage_ledger(day, user_id);
+
+    CREATE TABLE IF NOT EXISTS verify_feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      username TEXT NOT NULL,
+      bvid TEXT NOT NULL DEFAULT '',
+      claim_text TEXT NOT NULL,
+      claim_kind TEXT NOT NULL DEFAULT '',
+      assessment TEXT NOT NULL DEFAULT '',
+      assessment_label TEXT NOT NULL DEFAULT '',
+      feedback_kind TEXT NOT NULL DEFAULT 'wrong',
+      note TEXT NOT NULL DEFAULT '',
+      app_version TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_verify_feedback_created ON verify_feedback(created_at DESC);
   `);
 
   const stmts = {
@@ -158,6 +175,15 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     updateUserAdmin: db.prepare(
       "UPDATE users SET disabled = ?, daily_limit_units = ?, updated_at = ? WHERE id = ?",
     ),
+    insertVerifyFeedback: db.prepare(
+      "INSERT INTO verify_feedback (user_id, username, bvid, claim_text, claim_kind, assessment, assessment_label, feedback_kind, note, app_version, created_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ),
+    listVerifyFeedback: db.prepare(
+      "SELECT id, user_id, username, bvid, claim_text, claim_kind, assessment, assessment_label, feedback_kind, note, app_version, created_at " +
+      "FROM verify_feedback ORDER BY created_at DESC, id DESC LIMIT ?",
+    ),
+    countVerifyFeedback: db.prepare("SELECT COUNT(*) AS n FROM verify_feedback"),
   };
 
   function ensureAdminUser({ username, password, dailyLimitUnits }) {
@@ -355,6 +381,44 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     return stmts.getUserById.get(user.id);
   }
 
+  function insertVerifyFeedback({
+    userId,
+    username,
+    bvid = "",
+    claimText,
+    claimKind = "",
+    assessment = "",
+    assessmentLabel = "",
+    feedbackKind = "wrong",
+    note = "",
+    appVersion = "",
+  }) {
+    const ts = now();
+    const info = stmts.insertVerifyFeedback.run(
+      userId,
+      String(username ?? ""),
+      String(bvid ?? ""),
+      String(claimText ?? ""),
+      String(claimKind ?? ""),
+      String(assessment ?? ""),
+      String(assessmentLabel ?? ""),
+      String(feedbackKind ?? "wrong"),
+      String(note ?? ""),
+      String(appVersion ?? ""),
+      ts,
+    );
+    return { id: Number(info.lastInsertRowid), created_at: ts };
+  }
+
+  function listVerifyFeedback(limit = 100) {
+    const safeLimit = Math.max(1, Math.min(500, Math.trunc(Number(limit) || 100)));
+    return stmts.listVerifyFeedback.all(safeLimit);
+  }
+
+  function countVerifyFeedback() {
+    return stmts.countVerifyFeedback.get()?.n ?? 0;
+  }
+
   function close() {
     db.close();
   }
@@ -373,6 +437,9 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     getAdminOverview,
     getAdminUsers,
     updateUserByUsername,
+    insertVerifyFeedback,
+    listVerifyFeedback,
+    countVerifyFeedback,
     close,
   };
 }

@@ -13,7 +13,7 @@ import { FETCH, SEARCH, VERIFY, VERIFY_MODES, VERIFY_PLAN, VERIFY_PROFILES } fro
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
 } from "../core/verify-plan.js";
-import { segmentKey, windowSegments, transcriptSummary } from "../core/transcript-window.js";
+import { segmentKey, windowSegments, transcriptSummary, mergeTranscriptTracks } from "../core/transcript-window.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -317,11 +317,29 @@ export function createVerifier(deps = {}) {
       memoryRounds.set(round.content_id, rows);
     }
   }
-  // 越过门控、用户标记「判错了」、以及**规则版本已过期**的结论都不参与自动弹窗（可以查看，不能自己弹）。
+  // 越过门控、用户标记「判错了」、已被用户静音该类别、以及**规则版本已过期**的结论都不参与自动弹窗（可以查看，不能自己弹）。
   // 索引必须与最终返回的数组一一对应：不能先过滤再取下标（审核 F04）。
+  const VERIFY_MUTABLE_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
+  const readMutedKinds = () => {
+    const raw = store.getConfig?.("verify_muted_kinds");
+    if (!raw) return new Set();
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.filter((k) => typeof k === "string" && VERIFY_MUTABLE_KINDS.has(k)));
+    } catch {
+      return new Set();
+    }
+  };
   const isCurrent = (value) => value?.source_policy_version === VERIFY.sourcePolicyVersion && hasAssessment(value);
-  const openable = (value) => isCurrent(value) && value.gate_override !== true && value.user_disputed !== true;
-  const popupIndexOf = (list, profile = currentProfile()) => pickPopup((Array.isArray(list) ? list : []).map((value) => (openable(value) ? value : null)), profile);
+  const openable = (value, mutedKinds = null) => isCurrent(value)
+    && value.gate_override !== true
+    && value.user_disputed !== true
+    && !(mutedKinds && value?.claim?.kind && mutedKinds.has(value.claim.kind));
+  const popupIndexOf = (list, profile = currentProfile()) => {
+    const muted = readMutedKinds();
+    return pickPopup((Array.isArray(list) ? list : []).map((value) => (openable(value, muted) ? value : null)), profile);
+  };
 
   // 结论身份：文本 + 对象/限定 + 语用语义。只按 claim.text 认领旧结论，会把"句子抽对、对象换了"当成已核过。
   function claimIdentity(claim) {
@@ -643,7 +661,7 @@ export function createVerifier(deps = {}) {
     const activeStrategy = options.activeStrategy ?? strategyFor(profile);
     const sched = scheduleFor(profile);
     const gate = gateVerification(item, profile);
-    const segments = snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
+    const segments = mergeTranscriptTracks(snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []));
     const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
@@ -710,7 +728,7 @@ export function createVerifier(deps = {}) {
     const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
-    const segments = typeof store.getSegments === "function" ? store.getSegments(contentId) : [];
+    const segments = mergeTranscriptTracks(typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
     const stored = store.getVerifications?.(contentId) ?? [];
     const verifications = stored.filter((value) => gate.status === "eligible" || (gate.status === "not_applicable" && value.gate_override === true))
       .map((value) => ({ ...value, needs_reverification: !isCurrent(value), guardian_summary: renderGuardianSummary(value) }));
@@ -1028,7 +1046,7 @@ export function createVerifier(deps = {}) {
       // 只记录本轮"新"字幕（模型看到的是全文，但诊断记录不该被全文撑大）
       input_segments: snapshot.fresh_segments.map((s) => ({ t: s.t, text: s.text })),
       transcript_chars: snapshot.transcript_chars,
-      received_chars: (store.getSegments?.(contentId) ?? []).reduce((n, s) => n + s.text.length, 0),
+      received_chars: mergeTranscriptTracks(store.getSegments?.(contentId) ?? []).reduce((n, s) => n + s.text.length, 0),
       reused: 0, checked: 0, errors: [], results: [], processed_input_keys: [],
       // agent 才有：预算、期限、逐条步骤、缺口与停止原因、待解析记录
       steps: [], gaps: [], deferred: [], requests: null, plan_limits: null, deadline_exceeded: false,
@@ -1114,7 +1132,7 @@ export function createVerifier(deps = {}) {
             const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
             const duration = cov?.duration_s ?? item.duration_s ?? null;
             const intervals = cov?.intervals ?? [];
-            const segments = snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
+            const segments = mergeTranscriptTracks(snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []));
             const covRatio = coverageRatio(intervals, duration);
             const coverage = {
               ratio: covRatio,

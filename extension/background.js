@@ -394,7 +394,16 @@ const routes = {
   },
   verifyCancel: (msg) => request("/api/verify/cancel", { method: "POST", body: JSON.stringify({ url: msg.url || "" }) }),
   sourceLink: (msg) => request("/api/verify/source-link", { method: "POST", body: JSON.stringify({ url: msg.url || "", source_url: msg.source_url || "" }) }, 9000),
-  verifyFeedback: (msg) => request("/api/verify/feedback", { method: "POST", body: JSON.stringify({ url: msg.url || "", claim_text: msg.claim_text || "", kind: msg.kind }) }),
+  verifyFeedback: (msg) => request("/api/verify/feedback", {
+    method: "POST",
+    body: JSON.stringify({
+      url: msg.url || "",
+      claim_text: msg.claim_text || "",
+      kind: msg.kind,
+      ...(msg.upload === true ? { upload: true } : {}),
+      ...(typeof msg.note === "string" && msg.note.trim() ? { note: msg.note.trim().slice(0, 300) } : {}),
+    }),
+  }, 12000),
   pause: (msg) => changeCaptureState(async () => {
     const paused = msg.paused === true;
     if (paused) await chrome.storage.local.set({ [PAUSE_KEY]: true });

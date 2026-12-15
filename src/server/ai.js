@@ -7,7 +7,7 @@ import { PLAN_VERSION, HARD_ANCHOR_KINDS, buildPlan, buildDeferred, mergeDeferre
 import {
   bindQuote, blockingConditionMissing, claimContextAnchorsSubject, claimValues, clauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, metricKeysOf, normaliseAnchors, requiresQuantityBinding, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "../core/claim-context.js";
-import { segmentKey, windowSegments, mergeSubtitleSamples } from "../core/transcript-window.js";
+import { segmentKey, windowSegments, mergeSubtitleSamples, mergeTranscriptTracks } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
@@ -1216,7 +1216,7 @@ export function prepareClaimSources(input) {
   const lines = [];
   let total = 0;
   let truncated = false;
-  const raw = (Array.isArray(input?.segments) ? input.segments : [])
+  const raw = mergeTranscriptTracks(input?.segments)
     .filter((seg) => seg && typeof seg.text === "string" && Number.isFinite(Number(seg.t)))
     .sort((a, b) => Number(a.t) - Number(b.t));
   const merged = []; // 被去重掉的原始帧：键 → 代表帧的键（代表帧处理完，它们就是等价处理，不能一直挂着）
@@ -1224,7 +1224,15 @@ export function prepareClaimSources(input) {
     const text = normaliseSpace(seg.text);
     if (!text) continue;
     const key = segmentKey({ t: Number(seg.t), text: seg.text });
-    const line = { t: Number(seg.t), text, key, ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}) };
+    const tEnd = seg.t_end != null && seg.t_end !== "" && Number.isFinite(Number(seg.t_end)) ? Number(seg.t_end) : null;
+    const line = {
+      t: Number(seg.t),
+      ...(tEnd !== null ? { t_end: tEnd } : {}),
+      ...(seg.source ? { source: seg.source } : {}),
+      text,
+      key,
+      ...(typeof seg.is_new === "boolean" ? { is_new: seg.is_new } : {}),
+    };
     // key 按**原始**字幕算：规范化只改文本，不该改这一段的身份（编排层用同一个键确认进度）
     lines.push(line);
   }
@@ -1247,7 +1255,7 @@ export function prepareClaimSources(input) {
   const acceptedInputKeys = [...keptLines.map((line) => line.key), ...merged.filter((entry) => acceptedKeys.has(entry.of)).map((entry) => entry.key)];
   lines.length = 0;
   for (const line of keptLines) {
-    const { key, ...rest } = line;
+    const { key, source: _source, ...rest } = line;
     lines.push(rest);
   }
   total = keptLines.reduce((n, line) => n + line.text.length, 0);
@@ -1270,12 +1278,15 @@ export function buildPassages(lines, maxGapSeconds = 12) {
   const out = [];
   let current = null;
   for (const line of Array.isArray(lines) ? lines : []) {
+    const tEnd = line.t_end != null && line.t_end !== "" && Number.isFinite(Number(line.t_end)) && Number(line.t_end) >= line.t
+      ? Number(line.t_end)
+      : line.t;
     if (!current || line.t - current.end > maxGapSeconds) {
-      current = { i: out.length, t: line.t, end: line.t, lines: [], is_new: false };
+      current = { i: out.length, t: line.t, end: tEnd, lines: [], is_new: false };
       out.push(current);
     }
     current.lines.push(line);
-    current.end = line.t;
+    current.end = Math.max(current.end, tEnd);
     if (line.is_new === true) current.is_new = true;
   }
   return out.map((passage) => ({ i: passage.i, t: passage.t, end: passage.end, is_new: passage.is_new, lines: passage.lines, text: passage.lines.map((line) => line.text).join(" ") }));

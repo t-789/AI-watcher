@@ -109,10 +109,17 @@ export function createAsrController({
     };
   }
 
+  function flushWorker() {
+    const proc = workerProc;
+    if (!proc || proc.exitCode !== null) return;
+    try { proc.send?.({ type: "flush" }); } catch {}
+  }
+
   function stopCaptureProc() {
     const proc = captureProc;
     if (!proc) return;
     captureProc = null;
+    try { proc.stdout?.removeAllListeners?.("data"); } catch {}
     try { proc.stdout?.unpipe?.(); } catch {}
     try { proc.kill("SIGTERM"); } catch {}
     setTimeout(() => {
@@ -168,8 +175,11 @@ export function createAsrController({
         workerReady = true;
       } else if (msg.type === "segment" && msg.url && msg.text) {
         segmentsCount += 1;
+        const segSessionId = msg.sessionId
+          || (currentVideo?.bvid && currentVideo.bvid === msg.bvid ? currentVideo.sessionId : null)
+          || `asr-${msg.bvid || "video"}`;
         void serverHost.ingestAsrSegments({
-          sessionId: currentVideo?.sessionId || `asr-${msg.bvid || "video"}`,
+          sessionId: segSessionId,
           url: msg.url,
           durationS: msg.durationS ?? null,
           segments: [{ t: msg.t, t_end: msg.t_end, text: msg.text, source: "asr" }],
@@ -235,6 +245,7 @@ export function createAsrController({
 
     if (child.stdout) {
       child.stdout.on("data", (pcmChunk) => {
+        if (captureProc !== child) return;
         const currentWorker = workerProc;
         if (currentWorker && currentWorker.exitCode === null && currentWorker.stdin && !currentWorker.stdin.destroyed) {
           currentWorker.stdin.write(pcmChunk);
@@ -288,8 +299,9 @@ export function createAsrController({
         const wallElapsed = lastSyncAt ? (now - lastSyncAt) / 1000 : 0;
         const rate = Number(playbackState.playback_rate || 1);
         const curT = Number(playbackState.current_time ?? 0);
+        const prevActiveBvid = activeBvid;
         const jumped =
-          activeBvid !== playbackState.bvid ||
+          prevActiveBvid !== playbackState.bvid ||
           (lastExpectedTime !== null && Math.abs(curT - (lastExpectedTime + wallElapsed * rate)) > 3);
 
         activeBvid = playbackState.bvid;
@@ -297,19 +309,27 @@ export function createAsrController({
         lastSyncAt = now;
 
         if (workerReady || worker) {
+          if (jumped && prevActiveBvid !== null) {
+            flushWorker();
+          }
           worker.send({
             type: jumped ? "reset" : "sync",
             url: currentVideo.url,
             bvid: playbackState.bvid,
             title: playbackState.title || "",
             durationS: playbackState.duration_s ?? null,
+            sessionId: currentVideo.sessionId,
             currentTime: curT,
             playbackRate: rate,
             wallTimeMs: now,
           });
         }
       } else {
+        const hadActiveStream = Boolean(captureProc || activeBvid);
         stopCaptureProc();
+        if (hadActiveStream) {
+          flushWorker();
+        }
         permissionWarning = false;
         activeBvid = null;
         lastExpectedTime = null;
@@ -357,7 +377,9 @@ export function createAsrController({
       downloadController.abort();
       downloadController = null;
     }
+    const hadActiveStream = Boolean(captureProc || activeBvid);
     stopCaptureProc();
+    if (hadActiveStream) flushWorker();
     stopWorkerProc();
   }
 
@@ -436,7 +458,9 @@ export function createAsrController({
   async function setEnabled(enabled) {
     configStore.updateAsr({ enabled: enabled === true });
     if (!enabled) {
+      const hadActiveStream = Boolean(captureProc || activeBvid);
       stopCaptureProc();
+      if (hadActiveStream) flushWorker();
       stopWorkerProc();
       permissionWarning = false;
     }

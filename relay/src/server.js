@@ -615,6 +615,80 @@ export function createRelayApp({
     });
   }
 
+  const ALLOWED_FEEDBACK_CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
+  const ALLOWED_FEEDBACK_ASSESSMENTS = new Set([
+    "strong_contradict", "weak_contradict", "conflicting", "weak_support", "strong_support", "undetermined",
+  ]);
+
+  async function handleSubmitVerifyFeedback(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    if (rateLimiter && typeof rateLimiter.checkUserRpm === "function") {
+      const lim = rateLimiter.checkUserRpm(session.user_id, "feedback");
+      if (!lim.ok) {
+        sendError(res, 429, "rate_limited", "提交反馈过于频繁，请稍后再试", { retry_after_s: lim.retryAfterSeconds });
+        return;
+      }
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, 16 * 1024);
+    } catch (error) {
+      if (error instanceof PayloadTooLargeError) {
+        sendError(res, 413, "payload_too_large", "请求体过大");
+      } else {
+        sendError(res, 400, "invalid_json", "请求体不是合法 JSON");
+      }
+      return;
+    }
+    const claimText = typeof body.claim_text === "string" ? body.claim_text.trim().slice(0, 300) : "";
+    if (!claimText) {
+      sendError(res, 400, "invalid_feedback", "缺少断言内容");
+      return;
+    }
+    const feedbackKind = typeof body.feedback_kind === "string" && body.feedback_kind.trim()
+      ? body.feedback_kind.trim()
+      : "wrong";
+    if (feedbackKind !== "wrong") {
+      sendError(res, 400, "invalid_feedback", "当前仅支持反馈判错（wrong）");
+      return;
+    }
+    const rawBvid = typeof body.bvid === "string" ? body.bvid.trim() : "";
+    const bvMatch = rawBvid.match(/BV[0-9A-Za-z]{10}/i);
+    const bvid = bvMatch ? "BV" + bvMatch[0].slice(2) : "";
+    const rawKind = typeof body.claim_kind === "string" ? body.claim_kind.trim() : "";
+    const claimKind = ALLOWED_FEEDBACK_CLAIM_KINDS.has(rawKind) ? rawKind : "";
+    const rawAssessment = typeof body.assessment === "string" ? body.assessment.trim() : "";
+    const assessment = ALLOWED_FEEDBACK_ASSESSMENTS.has(rawAssessment) ? rawAssessment : "";
+    const assessmentLabel = typeof body.assessment_label === "string" ? body.assessment_label.trim().slice(0, 32) : "";
+    const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
+    const appVersion = typeof body.app_version === "string" ? body.app_version.trim().slice(0, 32) : "";
+
+    const saved = db.insertVerifyFeedback({
+      userId: session.user_id,
+      username: session.username,
+      bvid,
+      claimText,
+      claimKind,
+      assessment,
+      assessmentLabel,
+      feedbackKind,
+      note,
+      appVersion,
+    });
+    sendJson(res, 200, { ok: true, id: saved.id, created_at: saved.created_at });
+  }
+
+  function handleAdminFeedback(req, res, url) {
+    const session = requireAdmin(req, res);
+    if (!session) return;
+    const rawLimit = Number(url.searchParams.get("limit") || 100);
+    const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(500, Math.trunc(rawLimit))) : 100;
+    const items = db.listVerifyFeedback(limit);
+    const total = db.countVerifyFeedback();
+    sendJson(res, 200, { ok: true, total, items });
+  }
+
   function handleAsrAsset(req, res, method, filename) {
     if (!config.asrDir) {
       sendError(res, 404, "asr_assets_disabled", "未启用语音增强包分发");
@@ -790,12 +864,20 @@ export function createRelayApp({
         await handleWebSearch(req, res);
         return;
       }
+      if (method === "POST" && path === "/v1/feedback/verify") {
+        await handleSubmitVerifyFeedback(req, res);
+        return;
+      }
       if (method === "GET" && path === "/v1/admin/overview") {
         handleAdminOverview(req, res, url);
         return;
       }
       if (method === "GET" && path === "/v1/admin/users") {
         handleAdminUsers(req, res, url);
+        return;
+      }
+      if (method === "GET" && path === "/v1/admin/feedback") {
+        handleAdminFeedback(req, res, url);
         return;
       }
       if (method === "PATCH" && path.startsWith("/v1/admin/users/")) {

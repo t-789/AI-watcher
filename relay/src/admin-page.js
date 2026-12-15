@@ -156,6 +156,33 @@ export function renderAdminHtml() {
         </div>
         <p id="dash-msg" class="status" role="status"></p>
       </div>
+
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">核验误报反馈（脱敏）</h2>
+          <div class="toolbar">
+            <span id="feedback-count" class="status" style="margin:0"></span>
+            <button type="button" id="feedback-export-btn">导出 JSON</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>用户</th>
+                <th>视频</th>
+                <th>断言内容</th>
+                <th>原结论</th>
+                <th>说明</th>
+                <th>版本</th>
+              </tr>
+            </thead>
+            <tbody id="feedback-body"></tbody>
+          </table>
+        </div>
+        <p id="feedback-msg" class="status" role="status"></p>
+      </div>
     </section>
   </main>
   <script>
@@ -188,6 +215,11 @@ export function renderAdminHtml() {
     const overviewGrid = document.getElementById("overview-grid");
     const providerLine = document.getElementById("provider-line");
     const usersBody = document.getElementById("users-body");
+    const feedbackBody = document.getElementById("feedback-body");
+    const feedbackCount = document.getElementById("feedback-count");
+    const feedbackMsg = document.getElementById("feedback-msg");
+    const feedbackExportBtn = document.getElementById("feedback-export-btn");
+    let latestFeedbackItems = [];
 
     function fmtCredits(n) { return Number(n || 0).toFixed(1); }
     function fmtTime(ts) {
@@ -208,6 +240,10 @@ export function renderAdminHtml() {
     function clearDashboardData() {
       overviewGrid.replaceChildren();
       usersBody.replaceChildren();
+      if (feedbackBody) feedbackBody.replaceChildren();
+      if (feedbackCount) feedbackCount.textContent = "";
+      if (feedbackMsg) { feedbackMsg.textContent = ""; feedbackMsg.className = "status"; }
+      latestFeedbackItems = [];
       providerLine.textContent = "";
       dashMsg.textContent = "";
       dashMsg.className = "status";
@@ -227,7 +263,11 @@ export function renderAdminHtml() {
       dashMsg.textContent = "正在加载…";
       dashMsg.className = "status";
       const q = dayPicker.value ? "?date=" + encodeURIComponent(dayPicker.value) : "";
-      const [ov, us] = await Promise.all([api("/v1/admin/overview" + q), api("/v1/admin/users" + q)]);
+      const [ov, us, fb] = await Promise.all([
+        api("/v1/admin/overview" + q),
+        api("/v1/admin/users" + q),
+        feedbackBody ? api("/v1/admin/feedback?limit=200") : Promise.resolve(null),
+      ]);
       if (ov.status === 401 || us.status === 401 || ov.status === 403 || us.status === 403) {
         clearStoredToken();
         clearDashboardData();
@@ -317,6 +357,63 @@ export function renderAdminHtml() {
       });
       usersBody.replaceChildren(...rows);
       dashMsg.textContent = "已更新（共 " + rows.length + " 个账号）。";
+      if (feedbackBody && fb) {
+        if (!fb.ok) {
+          if (feedbackMsg) {
+            feedbackMsg.textContent = fb.data?.error?.message || "读取反馈列表失败";
+            feedbackMsg.className = "status err";
+          }
+        } else {
+          const items = Array.isArray(fb.data?.items) ? fb.data.items : [];
+          latestFeedbackItems = items;
+          if (feedbackCount) feedbackCount.textContent = "累计 " + (fb.data?.total ?? items.length) + " 条";
+          if (!items.length) {
+            feedbackBody.replaceChildren();
+            if (feedbackMsg) { feedbackMsg.textContent = "暂无用户提交的误报反馈。"; feedbackMsg.className = "status"; }
+          } else {
+            const fbRows = items.map((item) => {
+              const tr = document.createElement("tr");
+              const tdTime = document.createElement("td"); tdTime.textContent = fmtTime(item.created_at);
+              const tdUser = document.createElement("td"); tdUser.textContent = item.username || "—";
+              const tdVideo = document.createElement("td");
+              if (item.bvid) {
+                const a = document.createElement("a");
+                a.href = "https://www.bilibili.com/video/" + encodeURIComponent(item.bvid);
+                a.target = "_blank";
+                a.rel = "noreferrer noopener";
+                a.textContent = item.bvid;
+                tdVideo.appendChild(a);
+              } else {
+                tdVideo.textContent = "—";
+              }
+              const tdClaim = document.createElement("td"); tdClaim.textContent = item.claim_text || "—";
+              const tdLabel = document.createElement("td");
+              const tag = document.createElement("span");
+              tag.className = "tag err";
+              tag.textContent = item.assessment_label || item.assessment || "—";
+              tdLabel.appendChild(tag);
+              const tdNote = document.createElement("td"); tdNote.textContent = item.note || "—";
+              const tdVer = document.createElement("td"); tdVer.textContent = item.app_version || "—";
+              tr.append(tdTime, tdUser, tdVideo, tdClaim, tdLabel, tdNote, tdVer);
+              return tr;
+            });
+            feedbackBody.replaceChildren(...fbRows);
+            if (feedbackMsg) { feedbackMsg.textContent = "显示最近 " + items.length + " 条脱敏反馈（仅含 BV 号、断言、结论与用户说明）。"; feedbackMsg.className = "status"; }
+          }
+        }
+      }
+    }
+
+    if (feedbackExportBtn) {
+      feedbackExportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(latestFeedbackItems, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ai-watcher-verify-feedback.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
     }
 
     loginForm.addEventListener("submit", async (e) => {

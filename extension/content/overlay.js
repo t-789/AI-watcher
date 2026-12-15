@@ -1669,7 +1669,8 @@
     // 有合法模型/模板叙述时优先显示，提醒规则作为没有叙述时的兜底。
     const modelNarrative = typeof p?.ai?.narrative === "string" ? p.ai.narrative.trim() : "";
     const conclusion = modelNarrative || observation?.[0] || (p.exposure?.available
-      ? "近期记录里暂未发现需要特别留意的推荐变化。" : "推荐记录还不够，暂时看不出分布特点。");
+      ? "近期记录里暂未发现需要特别留意的推荐变化。"
+      : "推荐记录还不够，暂时看不出分布特点。在 B 站首页多浏览几屏或点开几条视频后，这里会自动更新观察结果。");
     sec.appendChild(h("p", "aw-concl", conclusion));
     sec.appendChild(h("p", "aw-foot aw-observation-freshness"));
     const more = h("button", "aw-btn", "查看统计依据");
@@ -1713,7 +1714,8 @@
     if (typeof b.goal_match === "number" && b.goal_match >= 0.6) parts.push("与当前目标方向一致");
     if (typeof b.fills_gap === "number" && b.fills_gap >= 0.6) parts.push("近期此类主题推荐较少");
     if (typeof b.source_diversity === "number" && b.source_diversity >= 0.6) parts.push("来自较少出现的来源");
-    if (typeof b.novelty === "number" && b.novelty >= 0.6) parts.push("近期首次刷到，尚未点开");
+    if (Number(rec?.exposure_count) === 1) parts.push("近期首次刷到，尚未点开");
+    else if (typeof b.novelty === "number" && b.novelty >= 0.6) parts.push("近期较少刷到，尚未点开");
     return parts.length ? parts.slice(0, 2).join("；") : "近期推荐流中出现过，尚未点开";
   }
 
@@ -1727,7 +1729,8 @@
     if (state === "empty_unrelated") return "近期的记录与当前需求的方向不符，没有找到符合要求的视频。";
     if (state === "empty_insufficient") return "有部分记录的资料（标题、简介或分类）不足，暂时无法确认是否符合你的需求。";
     if (state === "empty_all_seen") return "这段时间刷到过的视频，你都已经点开或播放过了。";
-    if (state === "ok" || state === "no_goal" || state === "empty_no_samples") return "";
+    if (state === "empty_no_samples") return "当前窗口还没有记录到推荐视频。逛一下 B 站首页或搜索页，这里会自动筛选符合需求的候选。";
+    if (state === "ok" || state === "no_goal") return "";
     // 没有 state 字段（旧服务端或预览页）：按可得字段兜底。
     if (recs.length === 1) return "近期符合这个需求的视频不多，只找到这一条。";
     if (recs.length > 1) return "";

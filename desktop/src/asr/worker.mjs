@@ -8,10 +8,11 @@ const CHUNK_SAMPLES = 512;
 let sampleRate = DEFAULT_SAMPLE_RATE;
 let vad = null;
 let recognizer = null;
+let initialized = false;
 let mockMode = process.env.AI_WATCHER_ASR_MOCK === "1";
 
 let totalSamples = 0;
-let anchor = null; // { url, bvid, title, durationS, currentTime, playbackRate, sample }
+let anchor = null; // { url, bvid, title, durationS, sessionId, currentTime, playbackRate, sample }
 let leftover = Buffer.alloc(0);
 let pendingFloat = [];
 
@@ -65,7 +66,9 @@ function loadSherpaModule(runtimeDir) {
 function initEngine(msg) {
   sampleRate = Number.isFinite(msg.sampleRate) && msg.sampleRate >= 8000 ? msg.sampleRate : DEFAULT_SAMPLE_RATE;
   if (mockMode) {
+    initialized = true;
     send({ type: "ready", mock: true });
+    drainStdin();
     return;
   }
   const paths = msg.paths || {};
@@ -108,7 +111,9 @@ function initEngine(msg) {
   vad = typeof sherpa.Vad === "function"
     ? new sherpa.Vad(vadConfig, 60)
     : new sherpa.VoiceActivityDetector(vadConfig, 60);
+  initialized = true;
   send({ type: "ready", mock: false });
+  drainStdin();
 }
 
 function resetStream(msg) {
@@ -118,6 +123,7 @@ function resetStream(msg) {
     bvid: msg.bvid || "",
     title: msg.title || "",
     durationS: Number.isFinite(msg.durationS) ? msg.durationS : null,
+    sessionId: msg.sessionId || null,
     currentTime: Number.isFinite(msg.currentTime) ? msg.currentTime : 0,
     playbackRate: Number.isFinite(msg.playbackRate) && msg.playbackRate > 0 ? msg.playbackRate : 1,
     sample: 0,
@@ -132,6 +138,7 @@ function resetStream(msg) {
       else if (typeof vad.clear === "function") vad.clear();
     } catch {}
   }
+  drainStdin();
 }
 
 function syncAnchor(msg) {
@@ -141,6 +148,7 @@ function syncAnchor(msg) {
   }
   anchor.url = msg.url || anchor.url;
   anchor.title = msg.title || anchor.title;
+  if (msg.sessionId) anchor.sessionId = msg.sessionId;
   if (Number.isFinite(msg.durationS)) anchor.durationS = msg.durationS;
   if (Number.isFinite(msg.currentTime)) {
     anchor.currentTime = msg.currentTime;
@@ -149,6 +157,23 @@ function syncAnchor(msg) {
   if (Number.isFinite(msg.playbackRate) && msg.playbackRate > 0) {
     anchor.playbackRate = msg.playbackRate;
   }
+}
+
+function emitSegment(startSample, endSample, text) {
+  if (!text || text.length < 2 || !anchor?.url) return;
+  const t = sampleToMediaTime(startSample);
+  const tEnd = Math.max(t, sampleToMediaTime(endSample));
+  send({
+    type: "segment",
+    url: anchor.url,
+    bvid: anchor.bvid,
+    title: anchor.title,
+    durationS: anchor.durationS,
+    sessionId: anchor.sessionId || null,
+    t,
+    t_end: tEnd,
+    text,
+  });
 }
 
 function handleMockChunk(chunk, chunkStartSample) {
@@ -171,26 +196,14 @@ function handleMockChunk(chunk, chunkStartSample) {
       mockSilenceChunks = 0;
       if (anchor?.url && endSample - mockStartSample >= sampleRate * 0.2) {
         mockSeq += 1;
-        const t = sampleToMediaTime(mockStartSample);
-        const tEnd = Math.max(t, sampleToMediaTime(endSample));
-        send({
-          type: "segment",
-          url: anchor.url,
-          bvid: anchor.bvid,
-          title: anchor.title,
-          durationS: anchor.durationS,
-          t,
-          t_end: tEnd,
-          text: `模拟本地语音转写片段 ${mockSeq}`,
-        });
+        emitSegment(mockStartSample, endSample, `模拟本地语音转写片段 ${mockSeq}`);
       }
     }
   }
 }
 
-function handleRealChunk(chunk) {
+function drainVadSegments() {
   if (!vad || !recognizer) return;
-  vad.acceptWaveform(chunk);
   while (!vad.isEmpty()) {
     // Electron V8 Sandbox 禁止 N-API External Buffer，必须传 false 复制为普通 Float32Array
     const seg = vad.front(false);
@@ -214,24 +227,58 @@ function handleRealChunk(chunk) {
       if (typeof stream.free === "function") stream.free();
     }
     const text = cleanTranscriptText(rawText);
-    if (text.length >= 2 && anchor?.url) {
-      const t = sampleToMediaTime(startSample);
-      const tEnd = Math.max(t, sampleToMediaTime(endSample));
-      send({
-        type: "segment",
-        url: anchor.url,
-        bvid: anchor.bvid,
-        title: anchor.title,
-        durationS: anchor.durationS,
-        t,
-        t_end: tEnd,
-        text,
-      });
-    }
+    emitSegment(startSample, endSample, text);
   }
 }
 
-process.stdin.on("data", (buf) => {
+function handleRealChunk(chunk) {
+  if (!vad || !recognizer) return;
+  vad.acceptWaveform(chunk);
+  drainVadSegments();
+}
+
+function flushStream() {
+  drainStdin();
+  leftover = Buffer.alloc(0);
+  if (mockMode) {
+    if (pendingFloat.length > 0) {
+      const padded = new Float32Array(CHUNK_SAMPLES);
+      for (let i = 0; i < pendingFloat.length; i += 1) padded[i] = pendingFloat[i];
+      const chunkStartSample = totalSamples;
+      totalSamples += pendingFloat.length;
+      pendingFloat = [];
+      handleMockChunk(padded, chunkStartSample);
+    }
+    if (mockSpeaking) {
+      const endSample = totalSamples;
+      const startSample = mockStartSample;
+      mockSpeaking = false;
+      mockSilenceChunks = 0;
+      if (anchor?.url && endSample - startSample >= sampleRate * 0.2) {
+        mockSeq += 1;
+        emitSegment(startSample, endSample, `模拟本地语音转写片段 ${mockSeq}`);
+      }
+    }
+    return;
+  }
+  if (!vad || !recognizer) {
+    pendingFloat = [];
+    return;
+  }
+  if (pendingFloat.length > 0) {
+    const padded = new Float32Array(CHUNK_SAMPLES);
+    for (let i = 0; i < pendingFloat.length; i += 1) padded[i] = pendingFloat[i];
+    totalSamples += pendingFloat.length;
+    pendingFloat = [];
+    vad.acceptWaveform(padded);
+  }
+  if (typeof vad.flush === "function") {
+    vad.flush();
+  }
+  drainVadSegments();
+}
+
+function ingestPcmBuffer(buf) {
   if (!buf || !buf.length) return;
   const combined = leftover.length ? Buffer.concat([leftover, buf]) : buf;
   const usableBytes = combined.length - (combined.length % 4);
@@ -255,17 +302,37 @@ process.stdin.on("data", (buf) => {
       send({ type: "error", message: String(err?.message ?? err) });
     }
   }
-});
+}
+
+function drainStdin() {
+  if (!initialized || !anchor) return;
+  let buf;
+  while ((buf = process.stdin.read()) !== null) {
+    ingestPcmBuffer(buf);
+  }
+}
+
+process.stdin.on("readable", drainStdin);
 
 process.on("message", (msg) => {
   if (!msg || typeof msg !== "object") return;
   try {
     if (msg.type === "init") initEngine(msg);
     else if (msg.type === "sync") syncAnchor(msg);
-    else if (msg.type === "reset") resetStream(msg);
+    else if (msg.type === "flush") {
+      flushStream();
+      send({ type: "flushed", id: msg.id ?? null });
+    } else if (msg.type === "reset") resetStream(msg);
     else if (msg.type === "shutdown") {
+      flushStream();
       try { recognizer?.free?.(); } catch {}
       try { vad?.free?.(); } catch {}
+      if (typeof process.send === "function") {
+        try {
+          process.send({ type: "flushed", shutdown: true }, undefined, undefined, () => process.exit(0));
+          return;
+        } catch {}
+      }
       process.exit(0);
     }
   } catch (err) {
