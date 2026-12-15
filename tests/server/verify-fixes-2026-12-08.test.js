@@ -106,7 +106,7 @@ test("qualifiers 过滤：剔除待核纯统计数值，放行年份/型号/硬�
   assert.notEqual(planCacheKey(statSources, "v7"), planCacheKey(statSources));
 });
 
-test("reasoning_effort：5 类核验调用对 deepseek 附带 none，非核验调用与非 deepseek 模型不附带", async () => {
+test("reasoning_effort：5 类核验调用附带 none，非核验调用不附带", async () => {
   const sent = [];
   const fetchImpl = async (_, init) => {
     const body = JSON.parse(init.body);
@@ -152,20 +152,6 @@ test("reasoning_effort：5 类核验调用对 deepseek 附带 none，非核验�
   await ai.narrative({ summary: {}, evidence: [], goal: "", candidates: [] });
   assert.equal("reasoning_effort" in sent[5], false, "label 不应附带 reasoning_effort");
   assert.equal("reasoning_effort" in sent[6], false, "narrative 不应附带 reasoning_effort");
-
-  // 非 deepseek 模型不附带 reasoning_effort
-  const otherSent = [];
-  const otherAi = createAI({
-    apiKey: "k",
-    model: "gpt-4o-mini",
-    fetchImpl: async (_, init) => {
-      otherSent.push(JSON.parse(init.body));
-      return okJson({ claims: [] });
-    },
-  });
-  await otherAi.extractClaims({ title: "非deepseek测试", segments: [{ t: 1, text: "2024年全国人口数据954万" }] });
-  assert.equal(otherSent.length, 1);
-  assert.equal("reasoning_effort" in otherSent[0], false);
 });
 
 test("reasoning_effort 400 兼容回退：仅当错误体提及 reasoning_effort 时去掉参数重试并记住", async () => {

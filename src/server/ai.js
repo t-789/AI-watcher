@@ -332,8 +332,9 @@ export function createAI(options = {}) {
   const onUsage = typeof options.onUsage === "function" ? options.onUsage : null;
   const limiter = createLimiter(MAX_CONCURRENCY);
   const chatQueue = createRequestQueue(CHAT_QUEUE_CONCURRENCY);
-  // 记录不支持 reasoning_effort 参数的端点×模型身份（进程内缓存，避免重复触发 400 回退）。
+  // 记录不支持 reasoning_effort / thinking 参数的端点×模型身份（进程内缓存，避免重复触发 400 回退）。
   const unsupportedReasoningIdentities = new Set();
+  const unsupportedThinkingIdentities = new Set();
 
   function providerLabel(endpointUrl) {
     try {
@@ -480,6 +481,7 @@ export function createAI(options = {}) {
     let lastError = null;
     let usedVersion = config.version;
     let restarts = 0;
+    let thinkingFallbackUsed = false;
     let reasoningFallbackUsed = false;
     let sentHttp = false;
     let lastProvider = providerLabel(config.endpoint);
@@ -507,11 +509,13 @@ export function createAI(options = {}) {
         requestOptions.used.model = config.model;
         requestOptions.used.endpoint = config.endpoint;
       }
-      const disableThinking = requestOptions.perspective && providerLabel(config.endpoint) === "deepseek";
+      const disableThinking = Boolean(
+        requestOptions.perspective
+        && !unsupportedThinkingIdentities.has(config.identity),
+      );
       const attachReasoning = Boolean(
         !disableThinking
         && reasoningEffort
-        && /^deepseek/i.test(config.model)
         && !unsupportedReasoningIdentities.has(config.identity),
       );
       const body = JSON.stringify({
@@ -547,11 +551,18 @@ export function createAI(options = {}) {
           continue; // 5xx 可重试
         }
         if (!response.ok) {
-          // 仅在开启 reasoning_effort 且上游 400 错误体明确提及该字段时，记录不支持并去掉参数重试一次；
-          // 其余 400（含单测空 {} 响应）保持立刻 break，不无条件重试。
-          if (response.status === 400 && attachReasoning && !reasoningFallbackUsed && !requestOptions.perspective) {
+          // 仅在开启 thinking / reasoning_effort 且上游 400 错误体明确拒绝该字段时，
+          // 记录不支持并去掉对应参数重试一次；其余 400（含单测空 {} 响应）保持立刻 break，不无条件重试。
+          if (response.status === 400 && ((disableThinking && !thinkingFallbackUsed) || (attachReasoning && !reasoningFallbackUsed))) {
             const errText = await readErrorText(response);
-            if (/reasoning_effort/i.test(errText)) {
+            const genericUnknownField = /unknown.*(?:param|field)|unrecognized.*(?:param|field|argument)|extra_forbidden|additional properties/i.test(errText);
+            if (disableThinking && !thinkingFallbackUsed && (/\bthinking\b/i.test(errText) || genericUnknownField)) {
+              unsupportedThinkingIdentities.add(config.identity);
+              thinkingFallbackUsed = true;
+              attempt -= 1;
+              continue;
+            }
+            if (attachReasoning && !reasoningFallbackUsed && (/\breasoning_effort\b/i.test(errText) || genericUnknownField)) {
               unsupportedReasoningIdentities.add(config.identity);
               reasoningFallbackUsed = true;
               attempt -= 1;

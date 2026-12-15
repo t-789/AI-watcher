@@ -12,34 +12,62 @@ function maskError(error) {
   return `${name}: ${msg}`;
 }
 
+async function readErrorBody(res) {
+  let raw = "";
+  let parsed = null;
+  try {
+    if (typeof res?.text === "function") {
+      raw = await res.text();
+      if (raw) {
+        try {
+          parsed = JSON.parse(raw);
+        } catch {}
+      }
+    } else if (typeof res?.json === "function") {
+      parsed = await res.json();
+      raw = parsed ? JSON.stringify(parsed) : "";
+    }
+  } catch {}
+  const detail = String(parsed?.error?.message || parsed?.message || "").slice(0, 120);
+  return { raw, detail };
+}
+
 export async function checkLlmStartup(config, fetchImpl = globalThis.fetch) {
   const url = `${config.llmBaseUrl}/chat/completions`;
   const host = sanitiseHost(config.llmBaseUrl);
   const started = Date.now();
+  const signal = AbortSignal.timeout(config.llmStartupCheckTimeoutMs);
+  const sendProbe = (includeReasoningEffort) => fetchImpl(url, {
+    method: "POST",
+    redirect: "error",
+    signal,
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${config.llmApiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.llmModel,
+      messages: [{ role: "user", content: "Reply with OK" }],
+      // 启动探测关闭思考，并预留足够 max_tokens，避免不认 reasoning_effort 的思考模型将额度耗尽在思考段。
+      ...(includeReasoningEffort ? { reasoning_effort: "none" } : {}),
+      max_tokens: 256,
+      temperature: 0,
+      stream: false,
+    }),
+  });
   try {
-    const res = await fetchImpl(url, {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.timeout(config.llmStartupCheckTimeoutMs),
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${config.llmApiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.llmModel,
-        messages: [{ role: "user", content: "Reply with OK" }],
-        max_tokens: 8,
-        temperature: 0,
-        stream: false,
-      }),
-    });
+    let res = await sendProbe(true);
+    let errorInfo = null;
+    if (!res.ok && res.status === 400) {
+      errorInfo = await readErrorBody(res);
+      if (/\breasoning_effort\b|unknown.*(?:param|field)|unrecognized.*(?:param|field|argument)|extra_forbidden|additional properties/i.test(errorInfo.raw)) {
+        res = await sendProbe(false);
+        errorInfo = null;
+      }
+    }
     const latencyMs = Date.now() - started;
     if (!res.ok) {
-      let detail = "";
-      try {
-        const errJson = await res.json();
-        detail = String(errJson?.error?.message || errJson?.message || "").slice(0, 120);
-      } catch {}
+      const { detail } = errorInfo ?? await readErrorBody(res);
       return {
         ok: false,
         provider: config.llmProvider,
