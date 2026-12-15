@@ -12,13 +12,6 @@
     tech: "科技", science: "科普", game: "游戏", anime: "动画", film_tv: "影视",
     music: "音乐", study: "学习", life: "生活", sports: "体育", news: "时事",
   };
-  const INTENT_MODES = [
-    ["relax", "放松 / 消磨"],
-    ["learn_event", "了解事件"],
-    ["skill", "学技能"],
-    ["exam", "考试准备"],
-    ["cure", "戒断 / 收缩"],
-  ];
   const STYLE = `
 :host { all: initial; }
 .aw-wrap, .aw-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -234,14 +227,17 @@
 .aw-brand { display: flex; align-items: center; gap: 9px; }
 .aw-brand-mark { width: 22px; height: 22px; flex-shrink: 0; display: block; }
 .aw-title { font-size: var(--aw-title-size); line-height: 1.25; font-weight: 700; letter-spacing: -0.025em; }
-.aw-close {
+.aw-head-actions { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.aw-close, .aw-icon-btn {
   border: 0; background: transparent; cursor: pointer; color: var(--aw-muted);
   width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
   transition: background 120ms ease, color 120ms ease, transform 90ms ease;
 }
-.aw-close:hover { background: var(--aw-well); color: var(--aw-ink); }
-.aw-close:active { transform: scale(0.92); }
-.aw-close svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; }
+.aw-close:hover, .aw-icon-btn:hover:not(:disabled) { background: var(--aw-well); color: var(--aw-ink); }
+.aw-close:active, .aw-icon-btn:active:not(:disabled) { transform: scale(0.92); }
+.aw-icon-btn:disabled { opacity: 0.55; cursor: default; }
+.aw-close svg, .aw-icon-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.aw-icon-btn[data-busy="1"] svg { animation: awOrbSpin 0.9s linear infinite; }
 
 .aw-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .aw-chips:empty { display: none; }
@@ -331,18 +327,16 @@
 }
 .aw-observation > h2 { display: none; }
 .aw-focal-goal {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
   padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   font-size: var(--aw-xs);
 }
-.aw-focal-goal-left { display: flex; align-items: center; gap: 6px; min-width: 0; color: rgba(255, 255, 255, 0.85); }
+.aw-focal-goal-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 140px; color: rgba(255, 255, 255, 0.85); }
 .aw-focal-goal-text { color: #ffffff; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aw-focal-edit {
-  flex-shrink: 0; border: 0; background: rgba(255, 255, 255, 0.13); color: #e2e8f0;
-  font: inherit; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
+.aw-focal-hint {
+  flex-shrink: 0; color: rgba(203, 213, 225, 0.85);
+  font-size: 11px; font-weight: 500;
 }
-.aw-focal-edit:hover { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
 .aw-concl { font-size: calc(16px * var(--aw-scale)); font-weight: 650; line-height: 1.45; color: #ffffff; letter-spacing: -0.015em; }
 .aw-observation-freshness { margin-top: 6px; font-size: var(--aw-xs); color: rgba(203, 213, 225, 0.86); }
 .aw-observation-freshness:empty { display: none; }
@@ -545,8 +539,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
 `;
 
   const ui = {
-    open: false, status: null, profile: null, online: null, goalBusy: false, actionMsg: "",
-    goalDraft: "", goalMode: null, goalEditing: false, goalMessage: "", savedGoal: null,
+    open: false, status: null, profile: null, online: null,
     profileSeq: 0, profileBusy: false, profileUnavailable: false, refreshBusy: false,
     renderedFp: "", renderSeq: 0, drawing: false,
     // 建议外观：值来自 /api/mine/ball 的 ball，约束（可见时长/冷却）也由那条响应下发
@@ -585,7 +578,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     '<div class="aw-resize" data-role="resizeHandle" role="separator" aria-orientation="vertical" aria-label="调整抽屉宽度" aria-controls="aw-drawer" tabindex="0"></div>' +
     '<div class="aw-head">' +
     '<div class="aw-title-row" data-role="dragHandle"><div class="aw-brand"><svg class="aw-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#0b1120"/><circle cx="12" cy="12" r="6" stroke="#3b82f6" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg><h1 class="aw-title" translate="no">AI Watcher</h1></div>' +
-    '<button class="aw-close" data-role="close" type="button" aria-label="收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
+    '<div class="aw-head-actions">' +
+    '<button class="aw-icon-btn" data-role="refresh" type="button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.75v2.6h-2.6"/></svg></button>' +
+    '<button class="aw-close" data-role="close" type="button" aria-label="收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>' +
+    "</div></div>" +
     '<div class="aw-chips" data-role="chips"></div>' +
     '<p class="aw-note" data-role="clientNotice" hidden></p>' +
     '<nav class="aw-tabs" aria-label="观察窗页面" data-role="tabs"></nav>' +
@@ -595,7 +591,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     '<div class="aw-body" data-role="analysisPane" hidden></div>' +
     '<div class="aw-body aw-evidence-pane" data-role="evidencePane" hidden></div>' +
     '<div class="aw-body aw-verify-pane" data-role="verifyPane" hidden></div>' +
-    '<div class="aw-body" data-role="settingsPane" hidden><div data-role="goalSlot"></div><div data-role="verifyReminderSlot"></div><div data-role="displaySlot"></div><div data-role="apiSlot"></div><div data-role="dataSlot"></div><div data-role="feedbackSlot"></div></div>' +
     '<div class="aw-footer" data-role="footer"><span data-role="footerText"></span>' +
     '<button class="aw-evidence-top" data-role="evidence-top" type="button" aria-label="返回顶部" title="返回顶部">↑</button></div>' +
     "</aside>";
@@ -606,207 +601,98 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   const textSizeKey = "aiwatcher_text_size";
   const textSizeManualKey = "aiwatcher_text_size_manual";
   const verifyModeKey = "aiwatcher_verify_mode";
-  const verifyModes = {
-    light: { label: "轻度", desc: "仅在悬浮球显示数量，不自动弹出，减少打扰。" },
-    standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。" },
-    guardian: { label: "强护航", desc: "更早开始核验、大字号与白话提示，发现可疑说法及时展开。" },
-  };
+  const verifyMutedKey = "aiwatcher_verify_muted_kinds";
+  const verifyModes = { light: true, standard: true, guardian: true };
 
-  function renderVerifyReminderSettings() {
-    const key = "aiwatcher_verify_muted_kinds";
-    const sec = section("事实核验提醒");
-    const choices = h("fieldset", "aw-size-options");
-    choices.appendChild(h("legend", null, "允许自动展开的说法"));
-    const status = h("p", "aw-status");
-    status.setAttribute("role", "status");
-    const inputs = new Map();
-    let muted = [];
-    const apply = (value) => {
-      muted = Array.isArray(value) ? value : [];
-      for (const [kind, input] of inputs) input.checked = !muted.includes(kind);
-    };
-    for (const [kind, name] of [["number", "数字"], ["time", "时间"], ["event", "事件"], ["causal", "因果"], ["quote", "引述"]]) {
-      const label = h("label");
-      const input = h("input");
-      input.type = "checkbox";
-      input.value = kind;
-      inputs.set(kind, input);
-      label.append(input, document.createTextNode(name));
-      choices.appendChild(label);
-    }
-    choices.disabled = true;
-    choices.addEventListener("change", async ({ target }) => {
-      choices.disabled = true;
-      try {
-        const saved = (await chrome.storage.local.get(key))[key];
-        const next = new Set(Array.isArray(saved) ? saved : []);
-        if (target.checked) next.delete(target.value);
-        else next.add(target.value);
-        await chrome.storage.local.set({ [key]: [...next] });
-        apply([...next]);
-        status.textContent = "提醒设置已保存";
-      } catch {
-        apply(muted);
-        status.textContent = "提醒设置保存失败，请重试";
-      } finally {
-        choices.disabled = false;
-      }
-    });
-    chrome.storage.local.get(key).then((data) => {
-      apply(data[key]);
-      choices.disabled = false;
-    }).catch(() => { status.textContent = "暂时无法读取提醒设置"; });
-    chrome.storage.onChanged?.addListener((changes, area) => {
-      if (area === "local" && changes[key]) apply(changes[key].newValue);
-    });
-    sec.append(choices, status);
-    nodes.verifyReminderSlot.appendChild(sec);
-  }
-
-  function renderDisplaySettings() {
-    const sec = section("显示设置");
-    const choices = h("fieldset", "aw-size-options");
-    choices.appendChild(h("legend", null, "文字大小"));
-    const status = h("p", "aw-status");
-    status.setAttribute("role", "status");
-
-    const modeChoices = h("fieldset", "aw-size-options");
-    modeChoices.dataset.role = "verify-mode-options";
-    modeChoices.appendChild(h("legend", null, "核验护航模式"));
-    const modeDesc = h("p", "aw-explanation");
-    modeDesc.dataset.role = "verify-mode-desc";
-    const modeStatus = h("p", "aw-status");
-    modeStatus.setAttribute("role", "status");
-
+  // 所有设置已迁至桌面端「扩展设置 / 设置与诊断」，扩展侧只保留与本地服务的双向同步。
+  function initSettingsSync() {
     let textSizeManual = false;
     let lastServerTextSize = null;
-    let currentVerifyMode = "standard";
+    let lastServerVerifyMode = null;
+    let lastServerMutedKey = null;
     const linkedSizeFor = (mode) => (mode === "guardian" ? "large" : "standard");
 
-    function apply(size) {
+    function applyTextSize(size) {
       const valid = Object.hasOwn(textSizes, size) ? size : "standard";
       wrap.dataset.textSize = valid;
-      serviceEditor?.frame.contentWindow?.postMessage({ type: "aw-service-size", size: valid }, serviceEditor.origin);
-      for (const input of choices.querySelectorAll("input")) input.checked = input.value === valid;
     }
-    function applyVerifyMode(mode) {
-      const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
-      currentVerifyMode = valid;
-      for (const input of modeChoices.querySelectorAll("input")) input.checked = input.value === valid;
-      modeDesc.textContent = verifyModes[valid].desc;
-    }
-    for (const [size, name] of Object.entries(textSizes)) {
-      const label = h("label");
-      const input = h("input");
-      Object.assign(input, { type: "radio", name: "aw-text-size", value: size });
-      label.append(input, document.createTextNode(name));
-      choices.appendChild(label);
-    }
-    for (const [mode, meta] of Object.entries(verifyModes)) {
-      const label = h("label");
-      const input = h("input");
-      Object.assign(input, { type: "radio", name: "aw-verify-mode", value: mode });
-      label.append(input, document.createTextNode(meta.label));
-      modeChoices.appendChild(label);
-    }
-    let changed = false;
-    let modeChanged = false;
-    choices.addEventListener("change", async (event) => {
-      const size = event.target.value;
-      changed = true;
-      textSizeManual = true;
-      lastServerTextSize = size;
-      apply(size);
-      status.textContent = "";
-      try {
-        await chrome.storage.local.set({ [textSizeKey]: size, [textSizeManualKey]: true });
-      } catch {
-        if (wrap.dataset.textSize === size) status.textContent = "文字大小已调整，暂时无法保存。";
-      }
-      void send({ type: "displaySettingsSet", text_size: size });
-    });
+
     async function setVerifyMode(mode) {
       const valid = Object.hasOwn(verifyModes, mode) ? mode : "standard";
-      modeChanged = true;
-      applyVerifyMode(valid);
+      lastServerVerifyMode = valid;
       const storagePatch = { [verifyModeKey]: valid };
+      let linkedSize = null;
       if (textSizeManual !== true) {
-        const linked = linkedSizeFor(valid);
-        apply(linked);
-        storagePatch[textSizeKey] = linked;
+        linkedSize = linkedSizeFor(valid);
+        applyTextSize(linkedSize);
+        lastServerTextSize = linkedSize;
+        storagePatch[textSizeKey] = linkedSize;
       }
-      modeStatus.textContent = "";
-      let localOk = true;
       try {
-        await chrome.storage.local.set(storagePatch);
-      } catch {
-        localOk = false;
-      }
-      const res = await send({ type: "verifySettingsSet", mode: valid });
-      if (res?.ok) {
-        modeStatus.textContent = localOk ? "护航模式已保存" : "护航模式已更新，本地存储写入失败";
-      } else {
-        modeStatus.textContent = localOk ? "护航模式已保存，本地服务暂未同步" : "护航模式切换失败，请重试";
-      }
-      return res;
+        await chrome.storage?.local?.set(storagePatch);
+      } catch { /* 忽略同步缓存失败 */ }
+      if (linkedSize) void send({ type: "displaySettingsSet", text_size: linkedSize });
+      return send({ type: "verifySettingsSet", mode: valid });
     }
     applyVerifyModeSetting = setVerifyMode;
-    modeChoices.addEventListener("change", (event) => {
-      void setVerifyMode(event.target.value);
-    });
-    apply("standard");
-    applyVerifyMode("standard");
+
+    applyTextSize("standard");
     Promise.all([
       chrome.storage?.local?.get(textSizeKey).catch(() => ({})),
       chrome.storage?.local?.get(textSizeManualKey).catch(() => ({})),
       chrome.storage?.local?.get(verifyModeKey).catch(() => ({})),
-    ]).then(async ([sizeSaved, manualSaved, modeSaved]) => {
+    ]).then(([sizeSaved, manualSaved, modeSaved]) => {
       if (manualSaved?.[textSizeManualKey] === true) textSizeManual = true;
-      const hasSavedMode = Object.hasOwn(verifyModes, modeSaved?.[verifyModeKey]);
       const hasSavedSize = Object.hasOwn(textSizes, sizeSaved?.[textSizeKey]);
-      if (!modeChanged && hasSavedMode) applyVerifyMode(modeSaved[verifyModeKey]);
-      if (!changed) {
-        if (hasSavedSize) apply(sizeSaved[textSizeKey]);
-        else if (textSizeManual !== true && hasSavedMode) apply(linkedSizeFor(modeSaved[verifyModeKey]));
-      }
-      const remote = await send({ type: "verifySettingsGet" });
-      if (!remote?.ok || !Object.hasOwn(verifyModes, remote.data?.mode)) return;
-      if (modeChanged || hasSavedMode) {
-        if (remote.data.mode !== currentVerifyMode) void send({ type: "verifySettingsSet", mode: currentVerifyMode });
-        return;
-      }
-      applyVerifyMode(remote.data.mode);
-      const patch = { [verifyModeKey]: remote.data.mode };
-      if (textSizeManual !== true && !changed && !hasSavedSize) {
-        const linked = linkedSizeFor(remote.data.mode);
-        apply(linked);
-        patch[textSizeKey] = linked;
-      }
-      try { await chrome.storage?.local?.set(patch); } catch { /* 忽略同步缓存失败 */ }
+      const hasSavedMode = Object.hasOwn(verifyModes, modeSaved?.[verifyModeKey]);
+      if (hasSavedSize) applyTextSize(sizeSaved[textSizeKey]);
+      else if (textSizeManual !== true && hasSavedMode) applyTextSize(linkedSizeFor(modeSaved[verifyModeKey]));
     }).catch(() => {});
+
     chrome.storage?.onChanged?.addListener((changes, area) => {
       if (area !== "local") return;
       if (changes[textSizeManualKey]) textSizeManual = changes[textSizeManualKey].newValue === true;
-      if (changes[textSizeKey]) apply(changes[textSizeKey].newValue);
-      if (changes[verifyModeKey]) {
-        const nextMode = changes[verifyModeKey].newValue;
-        applyVerifyMode(nextMode);
-        if (textSizeManual !== true && !changes[textSizeKey]) apply(linkedSizeFor(nextMode));
+      if (changes[textSizeKey]) applyTextSize(changes[textSizeKey].newValue);
+      if (changes[verifyModeKey] && textSizeManual !== true && !changes[textSizeKey]) {
+        applyTextSize(linkedSizeFor(changes[verifyModeKey].newValue));
       }
     });
+
     syncDisplaySizeFromServer = async () => {
       const res = await send({ type: "displaySettingsGet" });
       const next = res?.ok ? res.data?.text_size : null;
       if (!Object.hasOwn(textSizes, next) || next === lastServerTextSize) return;
       lastServerTextSize = next;
       if (wrap.dataset.textSize !== next) {
-        apply(next);
-        try { await chrome.storage?.local?.set({ [textSizeKey]: next }); } catch {}
+        applyTextSize(next);
+        try { await chrome.storage?.local?.set({ [textSizeKey]: next }); } catch { /* 忽略同步缓存失败 */ }
       }
     };
+
+    syncVerifySettingsFromServer = async () => {
+      const res = await send({ type: "verifySettingsGet" });
+      if (!res?.ok || !res.data) return;
+      const patch = {};
+      const nextMode = res.data.mode;
+      if (Object.hasOwn(verifyModes, nextMode) && nextMode !== lastServerVerifyMode) {
+        lastServerVerifyMode = nextMode;
+        patch[verifyModeKey] = nextMode;
+      }
+      if (Array.isArray(res.data.muted_kinds)) {
+        const nextMuted = res.data.muted_kinds.filter((k) => typeof k === "string");
+        const fp = JSON.stringify(nextMuted);
+        if (fp !== lastServerMutedKey) {
+          lastServerMutedKey = fp;
+          patch[verifyMutedKey] = nextMuted;
+        }
+      }
+      if (Object.keys(patch).length) {
+        try { await chrome.storage?.local?.set(patch); } catch { /* 忽略同步缓存失败 */ }
+      }
+    };
+
     void syncDisplaySizeFromServer();
-    sec.append(choices, status, modeChoices, modeDesc, modeStatus);
-    nodes.displaySlot.appendChild(sec);
+    void syncVerifySettingsFromServer();
   }
 
   let selectedTab = "profile";
@@ -816,9 +702,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   let renderVerify = null;
   let applyVerifyModeSetting = null;
   let syncDisplaySizeFromServer = null;
+  let syncVerifySettingsFromServer = null;
   const verifyCloseListeners = new Set();
-  let serviceEditor = null;
-  let serviceEditorPending = false;
   const analysisApi = globalThis.__aiWatcherStreamAnalysis;
   const tabs = new Map();
   const observationTabs = new Map();
@@ -841,8 +726,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   }
 
   function switchTab(id) {
-    selectedTab = id;
-    const observing = id === "profile";
+    selectedTab = tabs.has(id) ? id : "profile";
+    const observing = selectedTab === "profile";
     const showingAnalysis = ui.open && observing && observationView === "analysis";
     nodes.observationTabs.hidden = !observing || !observationTabs.size;
     const wasHidden = nodes.profilePane.hidden;
@@ -859,13 +744,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     nodes.footer.hidden = !observing;
     nodes.footer.toggleAttribute("data-evidence", !hideEvidence);
     updateEvidenceTop();
-    nodes.settingsPane.hidden = id !== "settings";
-    if (id !== "settings") closeServiceEditor();
-    nodes.verifyPane.hidden = id !== "verify";
-    updateNav(tabs, id);
+    nodes.verifyPane.hidden = selectedTab !== "verify";
+    updateNav(tabs, selectedTab);
     updateNav(observationTabs, observationView);
     // 切回概览：这块上次可能因为"看不见"没有取数，这时补一次（取过就不再取）
-    if (ui.open && id === "profile" && observationView === "profile") {
+    if (ui.open && selectedTab === "profile" && observationView === "profile") {
       const overviewHost = nodes.body.querySelector('[data-role="stream-overview"]');
       if (overviewHost && overviewHost.dataset.present !== "1") void fillStreamOverview(overviewHost);
     }
@@ -873,12 +756,11 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       if (showingAnalysis) analysisApi.render(nodes.analysisPane);
       else analysisApi?.stop?.();
     } catch { /* 浏览分析出错时其它页面仍可用 */ }
-    if (ui.open && id === "verify") renderVerify?.();
+    if (ui.open && selectedTab === "verify") renderVerify?.();
   }
 
   tabButton(nodes.tabs, tabs, "profile", "推荐观察", () => switchTab("profile"));
   tabButton(nodes.tabs, tabs, "verify", "内容核验", () => switchTab("verify"));
-  tabButton(nodes.tabs, tabs, "settings", "用户设置", () => switchTab("settings"));
   for (const [id, label] of [["profile", "概览"], ["analysis", "浏览分析"], ["evidence", "统计依据"]]) {
     if (id === "analysis" && typeof analysisApi?.render !== "function") continue;
     tabButton(nodes.observationTabs, observationTabs, id, label, () => {
@@ -1008,38 +890,16 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   }
   const needsModelKey = () => ["missing", "locked"].includes(credentialState().model);
 
-  function openCredentialSettings() {
-    switchTab("settings");
-    if (ui.status?.managed_by_app === true) {
-      const help = nodes.apiSlot?.querySelector('[data-role="service-help"]');
-      if (help) {
-        help.open = true;
-        help.querySelector("summary")?.focus?.();
-        help.scrollIntoView?.({ block: "nearest" });
-        return;
-      }
-    }
-    const entry = nodes.apiSlot?.querySelector('[data-role="open-service-settings"]');
-    entry?.focus?.();
-  }
-
-  // 抽屉顶部常驻提示：只在确实缺配置时出现，说明影响了什么、下一步做什么。
+  // 抽屉顶部常驻提示：只在确实缺配置时出现，说明影响了什么、引导回到桌面端处理。
   function renderClientNotice() {
     const note = nodes.clientNotice;
     if (!note) return;
     const { model, search } = credentialState();
-    const managed = ui.status?.managed_by_app === true;
-    const text = managed
-      ? (model === "locked" ? "模型服务凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
-        : model === "missing" ? "还没配置模型服务：标注与叙述暂用基础分类，请回到 AI Watcher 桌面端「服务连接」配置。"
-          : search === "locked" ? "来源检索凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
-            : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」，请回到 AI Watcher 桌面端「服务连接」配置。"
-              : "")
-      : (model === "locked" ? "模型 Key 已保存，但本机密钥不可用，需要重新录入。"
-        : model === "missing" ? "还没配置模型 Key：标注与叙述暂用关键词分析。"
-          : search === "locked" ? "检索 Key 已保存，但本机密钥不可用，需要重新录入。"
-            : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」。"
-              : "");
+    const text = model === "locked" ? "模型服务凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
+      : model === "missing" ? "还没配置模型服务：标注与叙述暂用基础分类，请回到 AI Watcher 桌面端「服务连接」配置。"
+        : search === "locked" ? "来源检索凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
+          : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」，请回到 AI Watcher 桌面端「服务连接」配置。"
+            : "";
     if (!text) {
       if (!note.hidden) note.replaceChildren();
       note.hidden = true;
@@ -1047,13 +907,9 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       return;
     }
     note.hidden = false;
-    const cacheKey = (managed ? "app:" : "cli:") + text;
-    if (note.dataset.text === cacheKey) return;
-    const button = h("button", "aw-note-btn", managed ? "查看说明" : "去配置");
-    button.type = "button";
-    button.addEventListener("click", openCredentialSettings);
-    note.replaceChildren(h("span", "aw-note-text", text), button);
-    note.dataset.text = cacheKey;
+    if (note.dataset.text === text) return;
+    note.replaceChildren(h("span", "aw-note-text", text));
+    note.dataset.text = text;
   }
 
   // ---- ball ----
@@ -1266,122 +1122,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     body.appendChild(sec);
   }
 
-  // ---- 我的目标 ----
-  function renderGoalSlot() {
-    const focused = shadow.activeElement?.dataset.role === "edit-goal";
-    nodes.goalSlot.replaceChildren();
-    renderGoal(nodes.goalSlot);
-    if (focused) nodes.goalSlot.querySelector('[data-role="edit-goal"]')?.focus({ preventScroll: true });
-  }
-
-  function renderGoal(body) {
-    const sec = section("我的目标");
-    const goal = ui.savedGoal || ui.profile?.goal;
-    if (goal?.present && !ui.goalEditing) {
-      const modeName = (INTENT_MODES.find((m) => m[0] === goal.intent_mode) || [goal.intent_mode, goal.intent_mode])[1];
-      sec.appendChild(h("div", null, goal.text));
-      if (modeName) sec.appendChild(h("div", "aw-muted", modeName));
-      if (goal.unmatched_hint) sec.appendChild(h("div", "aw-muted", goal.unmatched_hint));
-    }
-    const status = h("div", "aw-status", [ui.goalMessage, goal?.analysis_pending && "正在更新目标对照…"].filter(Boolean).join(" "));
-    status.setAttribute("role", "status");
-    if (!ui.goalEditing) {
-      const edit = h("button", "aw-btn aw-goal-edit", goal?.present ? "修改目标" : "设置目标");
-      edit.type = "button";
-      edit.dataset.role = "edit-goal";
-      edit.addEventListener("click", () => {
-        ui.goalEditing = true;
-        ui.goalDraft = goal?.text || "";
-        ui.goalMode = goal?.intent_mode || "relax";
-        ui.goalMessage = "";
-        renderGoalSlot();
-        nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus();
-      });
-      sec.appendChild(edit);
-      sec.appendChild(status);
-      body.appendChild(sec);
-      return;
-    }
-    const form = h("div", "aw-field");
-    const area = h("textarea", "aw-input");
-    area.rows = 2;
-    area.id = "aw-goal-text";
-    area.name = "goal_text";
-    area.dataset.role = "goal-input";
-    area.setAttribute("aria-label", "想看什么");
-    area.placeholder = "例如：两周内搞懂注意力机制";
-    area.value = ui.goalDraft;
-    area.addEventListener("input", () => { ui.goalDraft = area.value; });
-    const row = h("div", "aw-row");
-    const sel = h("select", "aw-select");
-    sel.id = "aw-goal-intent";
-    sel.name = "intent_mode";
-    sel.setAttribute("aria-label", "浏览意图");
-    for (const [value, textValue] of INTENT_MODES) {
-      const opt = h("option", null, textValue);
-      opt.value = value;
-      sel.appendChild(opt);
-    }
-    sel.value = ui.goalMode || "relax";
-    sel.addEventListener("change", () => { ui.goalMode = sel.value; });
-    const btn = h("button", "aw-btn", "保存目标");
-    btn.dataset.role = "save-goal";
-    btn.type = "button";
-    btn.dataset.primary = "1";
-    const cancel = h("button", "aw-btn", "取消");
-    cancel.type = "button";
-    cancel.dataset.role = "cancel-goal";
-    cancel.addEventListener("click", () => {
-      ui.goalEditing = false;
-      ui.goalMessage = "";
-      renderGoalSlot();
-      nodes.goalSlot.querySelector('[data-role="edit-goal"]')?.focus();
-    });
-    for (const control of [area, sel, btn, cancel]) control.disabled = ui.goalBusy;
-    btn.addEventListener("click", async () => {
-      const text = area.value.trim();
-      if (!text) {
-        status.textContent = "请输入目标。";
-        return;
-      }
-      ui.goalBusy = true;
-      for (const control of [area, sel, btn, cancel]) control.disabled = true;
-      status.textContent = "正在保存…";
-      const res = await send({ type: "goal", body: { goal_text: text, intent_mode: ui.goalMode, defer_analysis: true } });
-      ui.goalBusy = false;
-      if (res && res.ok) {
-        const saved = res.data;
-        // 请求中途取得的旧画像不能盖掉刚保存的目标。
-        ui.profileSeq += 1;
-        ui.profileBusy = false;
-        ui.savedGoal = { present: true, text: saved.goal_text, intent_mode: saved.intent_mode,
-          analysis_pending: saved.analysis_pending };
-        ui.goalMessage = "目标已保存。";
-        ui.goalEditing = false;
-        ui.goalDraft = "";
-        renderGoalSlot();
-        nodes.goalSlot.querySelector('[data-role="edit-goal"]')?.focus({ preventScroll: true });
-        await refreshProfile({ force: true });
-      } else {
-        ui.goalMessage = res?.status === 0 ? "暂时无法确认是否保存，请检查连接后刷新。草稿已保留。"
-          : "未能保存，草稿已保留。请重试。";
-        renderGoalSlot();
-        nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus({ preventScroll: true });
-      }
-    });
-    row.appendChild(btn);
-    row.appendChild(cancel);
-    const textLabel = h("label", null, "想看什么");
-    textLabel.htmlFor = area.id;
-    const intentLabel = h("label", null, "浏览意图");
-    intentLabel.htmlFor = sel.id;
-    form.append(textLabel, area, intentLabel, sel);
-    form.appendChild(row);
-    form.appendChild(status);
-    sec.appendChild(form);
-    body.appendChild(sec);
-  }
-
   // ---- 曝光画像 ----
   const SPECTRUM_COLORS = ["#1d4ed8", "#2563eb", "#0ea5e9", "#475569", "#64748b", "#94a3b8", "#cbd5e1"];
 
@@ -1480,7 +1220,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     sec.appendChild(h("p", "aw-explanation", "主题分布差异用总变差距离 D 表示，范围是 0 到 1。0 表示两组主题占比相同，越接近 1，重合越少。"));
     const comparisons = [
       ["主动浏览", "u", p.behavior_cmp, p.behavior?.reason || "行为或主题样本不足，暂不能比较。"],
-      ["用户目标", "g", p.goal_cmp, p.goal?.present ? "目标或主题样本不足，暂不能比较。" : "设置目标后可查看对照。"],
+      ["用户目标", "g", p.goal_cmp, p.goal?.present ? "目标或主题样本不足，暂不能比较。" : "请回到 AI Watcher 桌面端「扩展设置」设置目标后查看对照。"],
     ];
     for (const [name, key, comparison, reason] of comparisons) {
       const group = h("div", "aw-comparison");
@@ -1503,7 +1243,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     if (note.startsWith("阈值为演示校准值（")) return "结论仅适用于已记录的样本，不构成心理或社会诊断。";
     if (note.startsWith("前一窗口曝光不足")) return "上一统计时段的推荐记录不足或主题识别率过低，暂时无法比较变化。";
     if (note.startsWith("未启用前一窗口")) return "本次统计仅覆盖当前时段。";
-    if (note.startsWith("未设置目标")) return "设置目标后，可以查看推荐内容与目标的对照。";
+    if (note.startsWith("未设置目标")) return "请回到 AI Watcher 桌面端「扩展设置」设置目标后查看对照。";
     if (note.startsWith("目标未匹配到已知主题")) return "暂未识别出目标对应的主题，无法与推荐内容对照。";
     return note
       .replace(/：(?:曝光画像|主题分布)不可用，.*不评估。$/, "，暂时无法分析推荐主题。")
@@ -1558,263 +1298,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     body.appendChild(sec);
   }
 
-  // ---- 操作 ----
-  function renderActions(body) {
-    const sec = section("数据管理");
-    const paused = isPaused();
-    const row = h("div", "aw-row");
-    const pauseBtn = h("button", "aw-btn", paused ? "继续采集" : "暂停采集");
-    pauseBtn.type = "button";
-    pauseBtn.dataset.role = "pause";
-    pauseBtn.addEventListener("click", async () => {
-      pauseBtn.disabled = true;
-      const next = !isPaused();
-      const res = await send({ type: "pause", paused: next });
-      pauseBtn.disabled = false;
-      const api = globalThis.__aiWatcher;
-      if (res?.ok || res?.data?.paused === true) {
-        api?.setPaused?.(next);
-        if (res.ok) api?.setServerPaused?.(next);
-        ui.status = { ...(ui.status || {}), paused: next };
-      }
-      ui.actionMsg = res?.ok ? (next ? "采集已暂停。" : "采集已恢复。")
-        : res?.data?.paused ? "浏览器已暂停采集，本地服务暂未响应。" : "未能切换采集状态，请检查本地服务。";
-      render();
-    });
-    const refreshBtn = h("button", "aw-btn", "刷新");
-    refreshBtn.type = "button";
-    refreshBtn.dataset.role = "refresh";
-    refreshBtn.addEventListener("click", async () => {
-      if (ui.refreshBusy) return;
-      ui.refreshBusy = true;
-      const goalFocused = nodes.goalSlot.contains(shadow.activeElement);
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = "刷新中…";
-      void refreshStatus();
-      const res = await refreshProfile({ force: true });
-      ui.refreshBusy = false;
-      ui.actionMsg = res?.ok ? "已刷新。" : ui.profile ? "刷新失败，正在显示上次结果。" : "刷新失败，请检查本地服务。";
-      render();
-      if (goalFocused && ui.goalEditing) nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus({ preventScroll: true });
-    });
-    refreshBtn.disabled = ui.refreshBusy;
-    if (ui.refreshBusy) refreshBtn.textContent = "刷新中…";
-    const exportBtn = h("button", "aw-btn", "导出 JSONL");
-    exportBtn.type = "button";
-    exportBtn.addEventListener("click", async () => {
-      exportBtn.disabled = true;
-      const res = await send({ type: "export" });
-      exportBtn.disabled = false;
-      if (res && res.ok) {
-        const blob = new Blob([typeof res.data === "string" ? res.data : JSON.stringify(res.data)], { type: "text/plain" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ai-watcher-" + new Date().toISOString().replace(/[:.]/g, "-") + ".jsonl";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-          ui.actionMsg = "浏览记录已导出。";
-      } else {
-          ui.actionMsg = "无法导出浏览记录，请检查本地服务后重试。";
-      }
-      render();
-    });
-    const resetBtn = h("button", "aw-btn", "清空数据");
-    resetBtn.type = "button";
-    resetBtn.dataset.danger = "1";
-    resetBtn.disabled = ui.goalBusy;
-    resetBtn.addEventListener("click", async () => {
-      if (ui.goalBusy || !window.confirm("清空本地所有曝光/行为/目标记录？此操作不可撤销。")) return;
-      resetBtn.disabled = true;
-      const res = await send({ type: "reset" });
-      resetBtn.disabled = false;
-      ui.actionMsg = res?.ok ? "浏览记录与目标已清空。" : "清空未完成，请检查本地服务后重试。";
-      if (res?.ok) {
-        ui.savedGoal = null;
-        ui.goalDraft = "";
-        ui.goalEditing = false;
-        ui.goalMessage = "";
-        ui.profile = null;
-        globalThis.__aiWatcher?.setServerPaused?.(false);
-      }
-      await refreshProfile({ force: true });
-    });
-    row.appendChild(pauseBtn);
-    row.appendChild(refreshBtn);
-    row.appendChild(resetBtn);
-    sec.appendChild(row);
-    if (ui.actionMsg) {
-      const status = h("div", "aw-status", ui.actionMsg);
-      status.setAttribute("role", "status");
-      sec.appendChild(status);
-    }
-    const adv = h("details", "aw-acc");
-    adv.dataset.foldKey = "settings-advanced";
-    adv.style.marginTop = "10px";
-    adv.style.marginBottom = "0";
-    const advSum = h("summary");
-    const advLeft = h("span", "aw-acc-left", "高级与诊断");
-    const advRight = h("span", "aw-acc-right");
-    advRight.appendChild(h("span", "aw-acc-plus", "+"));
-    advSum.append(advLeft, advRight);
-    const advBody = h("div", "aw-acc-body");
-    const advRow = h("div", "aw-row");
-    const reportBtn = h("button", "aw-btn", "导出测试报告");
-    reportBtn.type = "button";
-    reportBtn.addEventListener("click", async () => {
-      const res = await send({ type: "diagnostics" });
-      if (!res?.ok) { ui.actionMsg = "导出失败，请检查服务连接。"; render(); return; }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([res.data], { type: "text/markdown;charset=utf-8" }));
-      a.download = "ai-watcher-diagnostics.md";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    });
-    advRow.append(exportBtn, reportBtn);
-    advBody.appendChild(advRow);
-    adv.append(advSum, advBody);
-    sec.appendChild(adv);
-    body.appendChild(sec);
-  }
-
-  function renderFeedback(body) {
-    const fold = h("details", "aw-acc");
-    fold.dataset.foldKey = "settings-feedback";
-    const sum = h("summary");
-    const left = h("span", "aw-acc-left", "问题反馈");
-    const right = h("span", "aw-acc-right");
-    right.appendChild(h("span", "aw-acc-plus", "+"));
-    sum.append(left, right);
-    const inner = h("div", "aw-acc-body");
-    const issueRow = h("div", "aw-field");
-    const category = h("select", "aw-select");
-    category.setAttribute("aria-label", "问题类型");
-    for (const [value, label] of [["other", "其他问题"], ["capture", "采集/广告问题"], ["layout", "界面遮挡"], ["timing", "核验时机"], ["claim", "断言/上下文"], ["verdict", "结论/来源"]]) {
-      const option = h("option", null, label); option.value = value; category.appendChild(option);
-    }
-    const note = h("textarea", "aw-input"); note.setAttribute("aria-label", "补充说明"); note.placeholder = "补充说明（选填，不填也能记录）"; note.maxLength = 500;
-    const issueBtn = h("button", "aw-btn", "记录当前页面问题");
-    issueBtn.type = "button";
-    issueBtn.addEventListener("click", async () => {
-      issueBtn.disabled = true;
-      const submittedNote = note.value;
-      const res = await globalThis.__aiWatcher?.reportIssue?.(category.value, submittedNote);
-      issueBtn.textContent = res?.ok ? (res.data?.queued ? "已暂存，连接服务后补交" : "已记录，浏览信息已自动附上") : "记录失败，点击重试";
-      if (res?.ok && note.value === submittedNote) note.value = "";
-      issueBtn.disabled = false;
-    });
-    issueRow.append(category, note, issueBtn);
-    inner.appendChild(issueRow);
-    fold.append(sum, inner);
-    body.appendChild(fold);
-  }
-
-  function closeServiceEditor({ restoreFocus = false } = {}) {
-    if (!serviceEditor) return;
-    const { frame, trigger, close, status } = serviceEditor;
-    serviceEditor = null;
-    frame.remove();
-    close.remove();
-    trigger.hidden = false;
-    trigger.setAttribute("aria-expanded", "false");
-    status.textContent = "";
-    if (restoreFocus) trigger.focus();
-  }
-
-  window.addEventListener("message", (event) => {
-    if (!serviceEditor || event.source !== serviceEditor.frame.contentWindow || event.origin !== serviceEditor.origin) return;
-    if (event.data?.type === "aw-service-resize" && Number.isFinite(event.data.height)) {
-      serviceEditor.status.textContent = "";
-      serviceEditor.frame.style.height = Math.min(760, Math.max(150, event.data.height)) + "px";
-    } else if (event.data?.type === "aw-service-close") {
-      closeServiceEditor({ restoreFocus: true });
-    } else if (event.data?.type === "aw-service-saved") {
-      void refreshStatus();
-    }
-  });
-
-  function renderApiStatus() {
-    if (serviceEditor || serviceEditorPending) return;
-    const sec = section("服务状态");
-    const st = ui.status;
-    const ai = { live: "已配置", degraded: "当前使用基础分类", off: "未启用" }[st?.ai?.mode];
-    const providers = { bocha: "博查" };
-    const search = st?.search;
-    const names = search?.provider?.split(">").map((name) => providers[name] || name).join(" → ");
-    const searchStatus = search?.mode === "live" ? "可用" : "未启用";
-    const unreachable = ui.online === false ? "服务未连接" : "正在读取";
-    sec.appendChild(kv([
-        ["内容分析", st ? ai || "状态未知" : unreachable],
-      ["检索服务", st ? searchStatus : unreachable],
-    ]));
-    const managed = st?.managed_by_app === true;
-    const openSettings = h("button", "aw-btn", managed ? "查看连接状态" : "配置服务连接");
-    openSettings.dataset.role = "open-service-settings";
-    const settingsStatus = h("p", "aw-status");
-    settingsStatus.setAttribute("role", "status");
-    openSettings.type = "button";
-    openSettings.setAttribute("aria-expanded", "false");
-    openSettings.addEventListener("click", async (event) => {
-      if (!event.isTrusted || serviceEditor || serviceEditorPending) return;
-      serviceEditorPending = true;
-      openSettings.setAttribute("aria-disabled", "true");
-      settingsStatus.textContent = managed ? "正在读取连接状态…" : "正在打开服务连接…";
-      const response = await send({ type: "openServiceSettings" });
-      serviceEditorPending = false;
-      openSettings.removeAttribute("aria-disabled");
-      if (!response?.ok || !response.url) {
-        settingsStatus.textContent = "无法打开服务设置，请重载扩展后重试。";
-        return;
-      }
-      if (!ui.open || selectedTab !== "settings") {
-        settingsStatus.textContent = "";
-        return;
-      }
-      settingsStatus.textContent = managed ? "正在加载连接状态…" : "正在加载配置表单…";
-      const frame = h("iframe", "aw-service-frame");
-      frame.title = managed ? "服务连接状态" : "配置服务连接";
-      frame.src = response.url;
-      // Chrome 扩展 URL 在 Chromium 上可以有非标准的 URL.origin 序列化。
-      const origin = "chrome-extension://" + new URL(response.url).host;
-      const close = h("button", "aw-btn", managed ? "收起状态" : "收起配置");
-      close.type = "button";
-      close.addEventListener("click", () => closeServiceEditor({ restoreFocus: true }));
-      serviceEditor = { frame, trigger: openSettings, close, origin, status: settingsStatus };
-      frame.addEventListener("load", () => {
-        if (serviceEditor?.frame === frame) {
-          frame.contentWindow?.postMessage({ type: "aw-service-init", token: response.token, size: wrap.dataset.textSize }, origin);
-        }
-      });
-      openSettings.hidden = true;
-      openSettings.setAttribute("aria-expanded", "true");
-      settingsStatus.after(close, frame);
-      setTimeout(() => {
-        if (serviceEditor?.frame === frame && settingsStatus.textContent) {
-          settingsStatus.textContent = managed ? "连接状态未能加载，请收起后重试。" : "配置表单未能加载，请收起后重试。";
-        }
-      }, 4500);
-      close.focus();
-    });
-    sec.append(openSettings, settingsStatus);
-    const help = h("details", "aw-details");
-    help.dataset.role = "service-help";
-    help.open = nodes.apiSlot.querySelector("details")?.open ?? false;
-    if (managed) {
-      help.append(h("summary", null, "查看配置说明"),
-        h("p", "aw-foot", "检索服务：" + (names || "未配置")),
-        h("p", "aw-api-help aw-foot", "服务连接、远程账号登录与 API Key 由 AI Watcher 桌面端统一管理，扩展内不直接修改。请回到 AI Watcher 桌面应用（窗口关闭时可点击系统托盘或菜单栏中的 AI Watcher 图标打开），在左侧「服务连接」中修改；保存后无需重启扩展。"),
-        h("p", "aw-api-help aw-foot", "点上方「查看连接状态」可核对当前模式、模型名称与来源检索状态。"));
-    } else {
-      help.append(h("summary", null, "查看配置说明"),
-        h("p", "aw-foot", "检索服务：" + (names || "未配置")),
-        h("p", "aw-api-help aw-foot", "点上方「配置服务连接」打开设置页：内容分析可填 API 基址、模型名称和 API Key，来源检索只填博查的 API Key。Key 由本机服务保存，不写入扩展存储；保存后从下一次调用生效，无需重启。"),
-        h("p", "aw-api-help aw-foot", "首次连接需要一次性配对码，它只出现在启动本地服务的终端里。"));
-    }
-    sec.appendChild(help);
-    if (!sec.isEqualNode(nodes.apiSlot.firstChild) && !nodes.apiSlot.contains(shadow.activeElement)) {
-      nodes.apiSlot.replaceChildren(sec);
-    }
-  }
-
   function makeAccordion(title, foldKey, countText, openSet) {
     const fold = h("details", "aw-acc");
     fold.dataset.foldKey = foldKey;
@@ -1860,22 +1343,12 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     const p = ui.profile;
     const sec = section("观察结论");
     sec.classList.add("aw-observation");
-    const goal = ui.savedGoal || p?.goal;
+    const goal = p?.goal;
     const goalRow = h("div", "aw-focal-goal");
     const goalLeft = h("div", "aw-focal-goal-left");
     goalLeft.appendChild(h("span", "aw-focal-goal-text", goal?.present ? goal.text : "尚未设置浏览目标"));
-    const goalBtn = h("button", "aw-focal-edit", goal?.present ? "修改" : "设置目标");
-    goalBtn.type = "button";
-    goalBtn.addEventListener("click", () => {
-      switchTab("settings");
-      ui.goalEditing = true;
-      ui.goalDraft = goal?.text || "";
-      ui.goalMode = goal?.intent_mode || "relax";
-      ui.goalMessage = "";
-      renderGoalSlot();
-      nodes.goalSlot.querySelector('[data-role="goal-input"]')?.focus();
-    });
-    goalRow.append(goalLeft, goalBtn);
+    const goalHint = h("span", "aw-focal-hint", goal?.present ? "在桌面端「扩展设置」修改" : "请回到桌面端「扩展设置」设置目标");
+    goalRow.append(goalLeft, goalHint);
     sec.appendChild(goalRow);
 
     const observation = (p.alerts ?? []).map((alert) => observationByRule[alert.rule_id]).find(Boolean);
@@ -2148,10 +1621,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   function renderEmptyMessage() {
     const message = nodes.body.querySelector('[data-role="empty-message"]');
     if (!message) return;
-    const text = ui.online === false ? "启动本地服务后可以开始采集。"
-      : isPaused() ? "恢复采集后，继续浏览 B 站即可积累样本。"
+    const text = ui.online === false ? "本地服务未连接，请确认 AI Watcher 桌面端已启动。"
+      : isPaused() ? "采集已暂停，请回到 AI Watcher 桌面端「扩展设置」恢复采集。"
       : captureState()?.loadFailed ? "请刷新 B 站页面，重新加载采集模块。"
-      : ui.profileUnavailable ? "暂时无法读取数据，可在「用户设置」中刷新。"
+      : ui.profileUnavailable ? "暂时无法读取数据，可点击右上角刷新重试，或检查 AI Watcher 桌面端是否正在运行。"
       : ui.profile ? "继续浏览 B 站首页或视频推荐，收集到样本后就能看到分布。"
       : "正在读取数据…";
     if (message.textContent !== text) message.textContent = text;
@@ -2262,12 +1735,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       }
       evidencePane.replaceChildren();
       renderDetails(evidencePane, openFolds);
-      if (!ui.goalEditing || !nodes.goalSlot.firstChild) renderGoalSlot();
-      nodes.dataSlot.replaceChildren();
-      renderActions(nodes.dataSlot);
-      for (const fold of nodes.dataSlot.querySelectorAll("details.aw-acc[data-fold-key]")) {
-        if (openFolds.has(fold.dataset.foldKey)) fold.open = true;
-      }
       renderFooter();
       for (const detail of evidencePane.querySelectorAll("[data-metric]")) {
         detail.open = openMetrics.has(detail.dataset.metric);
@@ -2298,17 +1765,15 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     if (res?.ok) {
       globalThis.__aiWatcher?.setServerPaused?.(res.data.server_paused ?? res.data.paused);
       void syncDisplaySizeFromServer?.();
+      void syncVerifySettingsFromServer?.();
     }
     renderBallOnly();
     if (ui.open) {
       renderChips();
       renderFooter();
     }
-    renderApiStatus();
     renderEmptyMessage();
     renderObservationFreshness();
-    const pauseBtn = nodes.dataSlot.querySelector('[data-role="pause"]');
-    if (pauseBtn) pauseBtn.textContent = isPaused() ? "继续采集" : "暂停采集";
     return ui.online;
   }
 
@@ -2325,11 +1790,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     ui.profileUnavailable = unavailable;
     if (res?.ok) {
       ui.profile = res.data;
-      ui.savedGoal = null;
     }
     const fp = profileFingerprint(ui.profile);
     // 指纹没变、或用户正在编辑 → 完全不碰 DOM（球上的数字照常刷新）。
-    if (ui.goalEditing || isEditing() || (!force && !availabilityChanged && fp === ui.renderedFp)) {
+    if (isEditing() || (!force && !availabilityChanged && fp === ui.renderedFp)) {
       renderBall();
       renderChips();
       renderEmptyMessage();
@@ -2370,7 +1834,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
           try { listener(); } catch { /* 回调异常不影响收起 */ }
         }
       }
-      closeServiceEditor();
       try { analysisApi?.stop?.(); } catch { /* 抽屉仍可关闭 */ }
       nodes.ball.focus({ preventScroll: true });
     }
@@ -2531,14 +1994,26 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     setOpen(true);
     tabs.get(selectedTab).focus({ preventScroll: true });
   });
+  nodes.refresh.addEventListener("click", async () => {
+    if (ui.refreshBusy) return;
+    ui.refreshBusy = true;
+    nodes.refresh.disabled = true;
+    nodes.refresh.dataset.busy = "1";
+    ui.streamOverview = null;
+    ui.streamOverviewAt = 0;
+    try {
+      await refreshStatus();
+      await refreshProfile({ force: true });
+    } finally {
+      ui.refreshBusy = false;
+      nodes.refresh.disabled = false;
+      delete nodes.refresh.dataset.busy;
+    }
+  });
   nodes.close.addEventListener("click", () => setOpen(false));
   shadow.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !ui.open) return;
     event.stopPropagation();
-    if (serviceEditor) {
-      closeServiceEditor({ restoreFocus: true });
-      return;
-    }
     setOpen(false);
   });
 
@@ -2556,10 +2031,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     "aiwatcher_drawer_position", ({ right }) => wrap.style.setProperty("--drawer-right", right + "px"));
   enableDrawerResize();
 
-  renderFeedback(nodes.feedbackSlot);
-  renderDisplaySettings();
-  renderVerifyReminderSettings();
-  renderApiStatus();
+  initSettingsSync();
   renderBallOnly();
   refreshStatus()
     .then(() => {

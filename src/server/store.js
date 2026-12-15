@@ -267,6 +267,8 @@ export function createStore(options = {}) {
     const cleared = counts();
     const savedTextSize = stmts.getConfig.get("display_text_size")?.value ?? null;
     const savedSearchDailyBudget = stmts.getConfig.get("search_daily_budget")?.value ?? null;
+    const savedVerifyMode = stmts.getConfig.get("verify_guard_mode")?.value ?? null;
+    const savedVerifyMutedKinds = stmts.getConfig.get("verify_muted_kinds")?.value ?? null;
     db.exec("BEGIN");
     try {
       db.exec("DELETE FROM debug_records");
@@ -277,6 +279,8 @@ export function createStore(options = {}) {
       stmts.clearConfig.run();
       if (savedTextSize != null) stmts.setConfig.run("display_text_size", savedTextSize);
       if (savedSearchDailyBudget != null) stmts.setConfig.run("search_daily_budget", savedSearchDailyBudget);
+      if (savedVerifyMode != null) stmts.setConfig.run("verify_guard_mode", savedVerifyMode);
+      if (savedVerifyMutedKinds != null) stmts.setConfig.run("verify_muted_kinds", savedVerifyMutedKinds);
       stmts.clearSegments.run();
       stmts.clearCoverage.run();
       stmts.clearVisits.run();

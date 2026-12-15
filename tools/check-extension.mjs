@@ -140,17 +140,16 @@ test("外链一律显示视频标题，标题缺失才回退 URL", () => {
   return "link() 统一渲染 + title 优先 + 26 字截断";
 });
 
-test("统一抽屉：三个主入口、独立统计依据与固定数据披露", () => {
+test("统一抽屉：两个主入口、独立统计依据与固定数据披露", () => {
   const src = read("extension/content/overlay.js");
-  for (const fn of ["renderConclusion", "renderExposure", "renderSuggestions", "renderRecommendations", "renderGoal", "renderDetails", "renderFooter"]) {
+  for (const fn of ["renderConclusion", "renderExposure", "renderSuggestions", "renderRecommendations", "renderDetails", "renderFooter", "initSettingsSync"]) {
     assert(new RegExp("function " + fn + "\\(").test(src), "缺少 " + fn);
   }
-  for (const [tab, label] of [["profile", "推荐观察"], ["verify", "内容核验"], ["settings", "用户设置"]]) {
+  for (const [tab, label] of [["profile", "推荐观察"], ["verify", "内容核验"]]) {
     assert(src.includes('tabButton(nodes.tabs, tabs, "' + tab + '", "' + label + '"'), "缺少入口：" + label);
   }
-  for (const [fn, slot] of [["renderGoal", "goalSlot"], ["renderActions", "dataSlot"], ["renderFeedback", "feedbackSlot"]]) {
-    assert(src.includes(fn + "(nodes." + slot + ")"), "设置未挂载：" + fn);
-  }
+  assert(!src.includes('tabButton(nodes.tabs, tabs, "settings"'), "设置入口应已迁至桌面端「扩展设置」");
+  assert(!src.includes('data-role="settingsPane"') && !src.includes('data-role="feedbackSlot"'), "抽屉内不应保留旧设置页或反馈表单");
   const panel = read("extension/content/verify-panel.js");
   assert(panel.includes("verifyPane") && panel.includes("drawer.openVerify()"), "核验未挂到统一抽屉");
   const scripts = manifest.content_scripts.flatMap((entry) => entry.js || []);
@@ -163,7 +162,7 @@ test("统一抽屉：三个主入口、独立统计依据与固定数据披露",
     assert(new RegExp("\\b" + fn + "\\(inner\\)|wrapFold\\([^\\n]*\\b" + fn + "\\b").test(detailsBody), "统计子页未包含 " + fn);
   }
   assert(/data-role="footer"/.test(src), "缺少底部固定小字容器");
-  return "推荐观察 / 内容核验 / 用户设置 + 独立统计子页 + 固定底部行";
+  return "推荐观察 / 内容核验 + 独立统计子页 + 固定底部行";
 });
 
 test("分布只显示百分比、目标摘要不显示权重", () => {
@@ -178,7 +177,7 @@ test("重绘受指纹与编辑态保护（不打断用户、不白刷 DOM）", (
   const src = read("extension/content/overlay.js");
   assert(/function profileFingerprint\(p\)/.test(src), "缺少 profileFingerprint");
   assert(/function isEditing\(\)/.test(src), "缺少 isEditing 编辑态判断");
-  assert(/!availabilityChanged && fp === ui\.renderedFp/.test(src) && /ui\.goalEditing \|\| isEditing\(\)/.test(src), "refreshProfile 未保护编辑态或跳过无变化的画像");
+  assert(/!availabilityChanged && fp === ui\.renderedFp/.test(src) && /isEditing\(\)/.test(src), "refreshProfile 未保护编辑态或跳过无变化的画像");
   assert(/ui\.renderedFp = profileFingerprint\(ui\.profile\)/.test(src), "render 结束时未记录已渲染指纹");
   assert(/\}, 20000\);/.test(src), "画像轮询未放宽到 20s");
   assert(!/if \(ui\.open\) refreshProfile\(\)\.catch\(\(\) => \{\}\);\n  \}, 10000\);/.test(src), "画像轮询仍是 10s");
@@ -187,15 +186,13 @@ test("重绘受指纹与编辑态保护（不打断用户、不白刷 DOM）", (
   return "指纹 + 编辑态 + 焦点保护，保 details/scroll";
 });
 
-test("目标表单按需打开，重绘保留草稿；有手动刷新与 renderSeq", () => {
+test("抽屉保留手动刷新入口、renderSeq 观测点与桌面端设置引导", () => {
   const src = read("extension/content/overlay.js");
-  assert(/area\.value = ui\.goalDraft/.test(src), "textarea 初值未取自 ui.goalDraft");
-  assert(/ui\.goalDraft = area\.value/.test(src), "input 事件未同步草稿");
-  assert(/if \(!ui\.goalEditing\)/.test(src) && /edit\.dataset\.role = "edit-goal"/.test(src), "缺少可展开的目标编辑入口");
   assert(/host\.dataset\.renderSeq = String\(ui\.renderSeq\)/.test(src), "缺少 dataset.renderSeq 观测点");
-  assert(/refreshBtn\.dataset\.role = "refresh"/.test(src), "操作区缺少手动刷新按钮");
+  assert(/data-role="refresh"/.test(src), "抽屉头部缺少手动刷新按钮");
   assert(/refreshProfile\(\{ force: true \}\)/.test(src), "手动刷新未走 force");
-  return "按需编辑 + 草稿 + renderSeq + 手动刷新";
+  assert(/桌面端「扩展设置」/.test(src), "缺少引导用户回到桌面端「扩展设置」的文案");
+  return "头部刷新 + renderSeq + 桌面端引导";
 });
 
 test("建议的搜索链接与视频链接分开渲染，且不硬编码搜索地址", () => {

@@ -21,6 +21,28 @@ const USAGE_FEATURE_LABELS = {
   other: "其他",
 };
 
+const INTENT_MODES = [
+  ["relax", "放松 / 消磨"],
+  ["learn_event", "了解事件"],
+  ["skill", "学技能"],
+  ["exam", "考试准备"],
+  ["cure", "戒断 / 收缩"],
+];
+
+const VERIFY_MODES = {
+  light: { label: "轻度", desc: "仅在悬浮球显示数量，不自动弹出，减少打扰。" },
+  standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。" },
+  guardian: { label: "强护航", desc: "更早开始核验、大字号与白话提示，发现可疑说法及时展开。" },
+};
+
+const VERIFY_CLAIM_KINDS = [
+  ["number", "数字"],
+  ["time", "时间"],
+  ["event", "事件"],
+  ["causal", "因果"],
+  ["quote", "引述"],
+];
+
 const DEFAULT_SEARCH_DAILY_BUDGET = 1000;
 const MAX_SEARCH_DAILY_BUDGET = 100000;
 
@@ -58,6 +80,9 @@ const state = {
   asrMirrorDraft: "",
   asrChecking: false,
   asrManifestInfo: null,
+  goalEditing: false,
+  goalDraft: "",
+  goalMode: "relax",
 };
 
 const mount = document.getElementById("page-mount");
@@ -2128,6 +2153,302 @@ function renderExtensionPage() {
   ];
 }
 
+function syncGoalDraftFromDom() {
+  const textEl = document.getElementById("ext-goal-text");
+  const modeEl = document.getElementById("ext-goal-intent");
+  if (textEl) state.goalDraft = textEl.value;
+  if (modeEl) state.goalMode = modeEl.value;
+}
+
+function renderExtensionSettingsPage() {
+  const appState = state.app;
+  const host = appState.serverHost || {};
+  const ext = appState.extensionSettings || {};
+  const goal = ext.goal || null;
+  const verify = ext.verify || { mode: "standard", muted_kinds: [] };
+  const currentMode = Object.hasOwn(VERIFY_MODES, verify.mode) ? verify.mode : "standard";
+  const mutedSet = new Set(Array.isArray(verify.muted_kinds) ? verify.muted_kinds : []);
+  const paused = ext.paused === true || appState.serverStatus?.paused === true;
+
+  const nodes = [
+    renderNotice(),
+    el("h1", { className: "page-title", text: "扩展设置" }),
+    el("p", { className: "page-desc", text: "管理 B 站扩展的浏览目标、事实核验提醒与采集控制，保存后自动同步到浏览器扩展。" }),
+  ];
+
+  if (host.state !== "running") {
+    nodes.push(el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "本地服务未运行" }),
+      el("p", { className: "field-hint usage-offline-hint", text: "本地服务启动后即可管理扩展目标、护航模式与数据导出。" }),
+      el("button", {
+        type: "button",
+        className: "btn btn-primary",
+        disabled: state.busy,
+        text: "重启本地服务",
+        onClick: () => void runAction("正在重启本地服务…", () => api.restartLocalServer()),
+      }),
+    ]));
+    return nodes;
+  }
+
+  // 1. 我的目标
+  const goalChildren = [el("h2", { className: "panel-title", text: "我的目标" })];
+  if (!state.goalEditing) {
+    if (goal?.present) {
+      const modeEntry = INTENT_MODES.find(([v]) => v === goal.intent_mode);
+      goalChildren.push(el("p", { className: "ext-goal-text", text: goal.text || goal.goal_text || "" }));
+      if (modeEntry) {
+        goalChildren.push(el("span", { className: "ext-goal-mode", text: modeEntry[1] }));
+      }
+      if (goal.analysis_pending) {
+        goalChildren.push(el("p", { className: "field-hint", text: "正在更新目标对照…" }));
+      } else if (goal.unmatched_hint) {
+        goalChildren.push(el("p", { className: "field-hint", text: goal.unmatched_hint }));
+      }
+    } else {
+      goalChildren.push(el("p", {
+        className: "field-hint",
+        style: "margin:0",
+        text: "尚未设置浏览目标。设置后可在 B 站抽屉的「推荐观察」查看推荐内容与目标的对照。",
+      }));
+    }
+    goalChildren.push(el("div", { className: "btn-row" }, [
+      el("button", {
+        type: "button",
+        className: goal?.present ? "btn" : "btn btn-primary",
+        disabled: state.busy,
+        text: goal?.present ? "修改目标" : "设置目标",
+        onClick: () => {
+          state.goalEditing = true;
+          state.goalDraft = goal?.text || goal?.goal_text || "";
+          state.goalMode = goal?.intent_mode || "relax";
+          setNotice(null, "");
+          render();
+          document.getElementById("ext-goal-text")?.focus();
+        },
+      }),
+    ]));
+  } else {
+    const intentSelect = el("select", {
+      id: "ext-goal-intent",
+      name: "intent_mode",
+      disabled: state.busy,
+      onChange: (e) => { state.goalMode = e.target.value; },
+    }, INTENT_MODES.map(([val, label]) => el("option", {
+      value: val,
+      selected: state.goalMode === val ? "selected" : undefined,
+      text: label,
+    })));
+    intentSelect.value = state.goalMode || "relax";
+
+    const goalTextarea = el("textarea", {
+      id: "ext-goal-text",
+      name: "goal_text",
+      rows: "3",
+      placeholder: "例如：两周内搞懂注意力机制",
+      disabled: state.busy,
+      onInput: (e) => { state.goalDraft = e.target.value; },
+      onChange: (e) => { state.goalDraft = e.target.value; },
+    });
+    goalTextarea.value = state.goalDraft;
+
+    goalChildren.push(
+      el("div", { className: "field" }, [
+        el("label", { for: "ext-goal-text", text: "想看什么" }),
+        goalTextarea,
+      ]),
+      el("div", { className: "field" }, [
+        el("label", { for: "ext-goal-intent", text: "浏览意图" }),
+        intentSelect,
+      ]),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          disabled: state.busy,
+          text: state.busy ? "正在保存…" : "保存目标",
+          onClick: () => {
+            syncGoalDraftFromDom();
+            const text = state.goalDraft.trim();
+            if (!text) {
+              setNotice("err", "请输入目标内容。");
+              render();
+              document.getElementById("ext-goal-text")?.focus();
+              return;
+            }
+            const intent = state.goalMode || "relax";
+            void runAction("正在保存目标…", async () => {
+              const res = await api.saveGoal({ goal_text: text, intent_mode: intent });
+              if (res?.ok) {
+                state.goalEditing = false;
+                state.goalDraft = "";
+                setNotice("ok", "目标已保存并同步到扩展。");
+              } else {
+                setNotice("err", res?.message || "保存目标失败，草稿已保留。");
+              }
+              return res;
+            });
+          },
+        }),
+        el("button", {
+          type: "button",
+          className: "btn",
+          disabled: state.busy,
+          text: "取消",
+          onClick: () => {
+            state.goalEditing = false;
+            setNotice(null, "");
+            render();
+          },
+        }),
+      ]),
+    );
+  }
+  nodes.push(el("section", { className: "panel" }, goalChildren));
+
+  // 2. 核验护航模式
+  const modeEntries = Object.entries(VERIFY_MODES);
+  const modeGroup = el("div", {
+    className: "segmented",
+    role: "radiogroup",
+    "aria-label": "核验护航模式",
+    style: "margin-bottom:8px",
+  });
+  modeEntries.forEach(([modeKey, meta], idx) => {
+    const active = currentMode === modeKey;
+    modeGroup.appendChild(el("button", {
+      type: "button",
+      className: "seg-btn",
+      role: "radio",
+      "aria-checked": String(active),
+      tabindex: active ? "0" : "-1",
+      disabled: state.busy,
+      text: meta.label,
+      onClick: () => {
+        if (currentMode === modeKey) return;
+        void runAction("正在切换护航模式…", async () => {
+          const res = await api.setVerifySettings({ mode: modeKey });
+          if (res?.ok) setNotice("ok", `已切换为「${meta.label}」护航模式。`);
+          else setNotice("err", res?.message || "切换护航模式失败");
+          return res;
+        });
+      },
+      onKeydown: (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const nextIdx = e.key === "ArrowRight" ? (idx + 1) % modeEntries.length : (idx + modeEntries.length - 1) % modeEntries.length;
+        const [nextKey, nextMeta] = modeEntries[nextIdx];
+        void runAction("正在切换护航模式…", async () => {
+          const res = await api.setVerifySettings({ mode: nextKey });
+          if (res?.ok) setNotice("ok", `已切换为「${nextMeta.label}」护航模式。`);
+          else setNotice("err", res?.message || "切换护航模式失败");
+          return res;
+        });
+      },
+    }));
+  });
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "核验护航模式" }),
+    modeGroup,
+    el("p", { className: "field-hint", style: "margin:0", text: VERIFY_MODES[currentMode].desc }),
+  ]));
+
+  // 3. 事实核验提醒（允许自动展开的说法）
+  const kindChips = VERIFY_CLAIM_KINDS.map(([kindKey, kindLabel]) => {
+    const allowed = !mutedSet.has(kindKey);
+    return el("label", { className: "ext-kind-chip" }, [
+      el("input", {
+        type: "checkbox",
+        value: kindKey,
+        checked: allowed ? "checked" : undefined,
+        disabled: state.busy,
+        onChange: (e) => {
+          const nextMuted = new Set(mutedSet);
+          if (e.target.checked) nextMuted.delete(kindKey);
+          else nextMuted.add(kindKey);
+          const ordered = VERIFY_CLAIM_KINDS.map(([k]) => k).filter((k) => nextMuted.has(k));
+          void runAction("正在保存提醒设置…", async () => {
+            const res = await api.setVerifySettings({ muted_kinds: ordered });
+            if (res?.ok) setNotice("ok", "事实核验提醒设置已保存。");
+            else setNotice("err", res?.message || "保存提醒设置失败");
+            return res;
+          });
+        },
+      }),
+      el("span", { text: kindLabel }),
+    ]);
+  });
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "事实核验提醒" }),
+    el("p", { style: "margin:0 0 4px;font-weight:600", text: "允许自动展开的说法" }),
+    el("p", { className: "field-hint", style: "margin:0", text: "取消勾选后，对应类型的说法不会自动展开抽屉，仍可在「内容核验」中手动查看。" }),
+    el("div", { className: "ext-kind-grid" }, kindChips),
+  ]));
+
+  // 4. 采集控制与数据导出
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "采集控制与数据导出" }),
+    el("div", { className: "asr-toggle-row" }, [
+      el("div", {}, [
+        el("div", { className: `status-badge ${paused ? "warn" : "ok"}` }, [
+          el("span", { className: "dot", "aria-hidden": "true" }),
+          el("span", { text: paused ? "采集已暂停" : "采集中" }),
+        ]),
+        el("p", {
+          className: "field-hint",
+          text: paused ? "暂停期间不记录 B 站曝光、播放与核验采集，可随时恢复。" : "正常记录 B 站推荐与浏览数据用于本地观察分析。",
+        }),
+      ]),
+      el("button", {
+        type: "button",
+        className: paused ? "btn btn-primary" : "btn",
+        disabled: state.busy,
+        text: paused ? "继续采集" : "暂停采集",
+        onClick: () => {
+          const next = !paused;
+          void runAction(next ? "正在暂停采集…" : "正在恢复采集…", async () => {
+            const res = await api.setCapturePaused(next);
+            if (res?.ok) setNotice("ok", next ? "采集已暂停。" : "采集已恢复。");
+            else setNotice("err", res?.message || "切换采集状态失败");
+            return res;
+          });
+        },
+      }),
+    ]),
+    el("hr", { className: "ext-divider" }),
+    el("div", { className: "btn-row", style: "margin-top:0" }, [
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "导出 JSONL",
+        onClick: () => void runAction("正在导出浏览记录…", async () => {
+          const res = await api.exportJsonl();
+          if (res?.canceled) return res;
+          if (res?.ok) setNotice("ok", `浏览记录已导出至 ${res.filePath}`);
+          else setNotice("err", res?.message || "导出浏览记录失败");
+          return res;
+        }),
+      }),
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "导出测试报告",
+        onClick: () => void runAction("正在导出测试报告…", async () => {
+          const res = await api.exportDiagnostics();
+          if (res?.canceled) return res;
+          if (res?.ok) setNotice("ok", `测试报告已导出至 ${res.filePath}`);
+          else setNotice("err", res?.message || "导出测试报告失败");
+          return res;
+        }),
+      }),
+    ]),
+  ]));
+
+  return nodes;
+}
+
 function renderSettingsPage() {
   const appState = state.app;
   const cfg = appState.config;
@@ -2513,6 +2834,14 @@ function switchPage(nextPage) {
     state.budgetSaveMessage = "";
     syncBudgetDraftFromData();
     void loadUsageData(state.usageDays, { silent: Boolean(currentUsageData()) });
+  } else if (nextPage === "extension-settings") {
+    void api.getExtensionSettings().then((res) => {
+      if (res?.state) {
+        state.app = res.state;
+        applyRootAttributes(res.state);
+        if (!state.goalEditing) render();
+      }
+    });
   }
   render();
 }
@@ -2529,6 +2858,7 @@ function render() {
   else if (state.page === "extension") nodes = renderExtensionPage();
   else if (state.page === "usage") nodes = renderUsagePage();
   else if (state.page === "asr") nodes = renderAsrPage();
+  else if (state.page === "extension-settings") nodes = renderExtensionSettingsPage();
   else if (state.page === "settings") nodes = renderSettingsPage();
   mount.replaceChildren(...nodes.filter(Boolean));
 }
@@ -2537,7 +2867,8 @@ api.onStateUpdated((next) => {
   state.app = next;
   applyRootAttributes(next);
   const active = document.activeElement;
-  if (active && mount.contains(active) && active.tagName === "INPUT") return;
+  if (active && mount.contains(active) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
+  if (state.page === "extension-settings" && state.goalEditing) return;
   render();
 });
 
@@ -2564,6 +2895,14 @@ setInterval(() => {
     });
   } else if (state.page === "usage") {
     void loadUsageData(state.usageDays, { silent: true });
+  } else if (state.page === "extension-settings" && !state.goalEditing) {
+    void api.getExtensionSettings().then((res) => {
+      if (res?.state && !state.goalEditing) {
+        state.app = res.state;
+        applyRootAttributes(res.state);
+        render();
+      }
+    });
   }
 }, 12_000);
 

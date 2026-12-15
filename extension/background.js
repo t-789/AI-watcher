@@ -131,7 +131,13 @@ const routes = {
   },
   async status() {
     const res = await request("/api/status");
-    if (res.ok) res.data = { ...res.data, server_paused: res.data.paused, paused: res.data.paused || await isPaused() };
+    if (res.ok) {
+      const serverPaused = res.data.paused === true;
+      try {
+        if (chrome.storage?.local?.set) await chrome.storage.local.set({ [PAUSE_KEY]: serverPaused });
+      } catch { /* 忽略同步缓存失败 */ }
+      res.data = { ...res.data, server_paused: serverPaused, paused: serverPaused };
+    }
     return res;
   },
   profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7), {}, 35000),
@@ -198,7 +204,12 @@ const routes = {
   // 内容核验（契约 §12）：浮层只读已存结论（peek，不触发模型），启动核验与反馈按页面地址定位
   verify: (msg) => request("/api/verify?peek=1&url=" + encodeURIComponent(msg.url || "")),
   verifySettingsGet: () => request("/api/verify/settings"),
-  verifySettingsSet: (msg) => request("/api/verify/settings", { method: "POST", body: JSON.stringify({ mode: msg.mode }) }),
+  verifySettingsSet: (msg) => {
+    const body = {};
+    if (Object.hasOwn(msg || {}, "mode")) body.mode = msg.mode;
+    if (Object.hasOwn(msg || {}, "muted_kinds")) body.muted_kinds = msg.muted_kinds;
+    return request("/api/verify/settings", { method: "POST", body: JSON.stringify(body) });
+  },
   perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
   perspectivesSettings: (msg) => request("/api/perspectives/settings", { method: "POST", body: JSON.stringify({ auto_enabled: msg.auto_enabled }) }),
   perspectivesAuto: (msg) => request("/api/perspectives/auto", { method: "POST", body: JSON.stringify({ url: msg.url || "",

@@ -1,5 +1,5 @@
 import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, shell } from "electron";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LOCAL_PORT, configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
 import { createConfigStore } from "./config-store.mjs";
@@ -36,6 +36,8 @@ let extensionSyncState = { status: "synced", version: defaults.version, path: pa
 let latestQuota = null;
 let latestServerStatus = null;
 let latestUsage = null;
+let latestGoal = null;
+let latestVerifySettings = null;
 let lastSyncedDisplaySize = "standard";
 let lastCrashNotifiedAt = 0;
 
@@ -98,6 +100,11 @@ function buildAppState() {
     serverHost: hostInfo,
     serverStatus: latestServerStatus,
     usage: latestUsage,
+    extensionSettings: {
+      goal: latestGoal,
+      verify: latestVerifySettings,
+      paused: latestServerStatus?.paused === true,
+    },
     quota: latestQuota,
     extensionSync: extensionSyncState,
     asr: asrController.getState(),
@@ -166,13 +173,22 @@ function updateTray() {
 async function refreshServerSnapshot({ includeQuota = false } = {}) {
   const hostInfo = serverHost.getInfo();
   if (hostInfo.state === "running") {
-    const [st, disp, usg] = await Promise.all([
+    const [st, disp, usg, goalRes, verifyRes] = await Promise.all([
       serverHost.getStatus(),
       serverHost.getDisplaySettings(),
       serverHost.getUsage(7),
+      serverHost.getGoal(),
+      serverHost.getVerifySettings(),
     ]);
     if (st.ok && st.data) latestServerStatus = st.data;
     if (usg.ok && usg.data) latestUsage = usg.data;
+    if (goalRes.ok && goalRes.data) latestGoal = goalRes.data.goal ?? null;
+    if (verifyRes.ok && verifyRes.data) {
+      latestVerifySettings = {
+        mode: verifyRes.data.mode || "standard",
+        muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : [],
+      };
+    }
     if (disp.ok && disp.data?.text_size && disp.data.text_size !== lastSyncedDisplaySize) {
       lastSyncedDisplaySize = disp.data.text_size;
       configStore.updateGeneral({ textSize: disp.data.text_size });
@@ -181,6 +197,8 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
   } else {
     latestServerStatus = null;
     latestUsage = null;
+    latestGoal = null;
+    latestVerifySettings = null;
   }
 
   const cfg = configStore.getPublicConfig();
@@ -391,7 +409,8 @@ function installMenu() {
         { label: "浏览器扩展", accelerator: "CmdOrCtrl+3", click: () => sendShortcut({ type: "nav", page: "extension" }) },
         { label: "用量与额度", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "usage" }) },
         { label: "语音增强", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "asr" }) },
-        { label: "设置与诊断", accelerator: "CmdOrCtrl+6", click: () => sendShortcut({ type: "nav", page: "settings" }) },
+        { label: "扩展设置", accelerator: "CmdOrCtrl+6", click: () => sendShortcut({ type: "nav", page: "extension-settings" }) },
+        { label: "设置与诊断", accelerator: "CmdOrCtrl+7", click: () => sendShortcut({ type: "nav", page: "settings" }) },
         { type: "separator" },
         { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
         { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
@@ -826,6 +845,126 @@ function registerIpc() {
       return { ok: true };
     }
     return { ok: false };
+  });
+
+  ipcMain.handle("ext-settings:get", async () => {
+    const state = await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
+    return { ok: state.serverHost?.state === "running", state };
+  });
+
+  ipcMain.handle("ext-settings:save-goal", async (_e, payload = {}) => {
+    const goalText = String(payload.goal_text ?? "").trim();
+    if (!goalText) {
+      return { ok: false, message: "请输入目标内容。" };
+    }
+    const intentMode = String(payload.intent_mode ?? "relax");
+    const res = await serverHost.setGoal({
+      goal_text: goalText,
+      intent_mode: intentMode,
+      defer_analysis: true,
+    });
+    if (!res.ok || !res.data) {
+      return {
+        ok: false,
+        message: res.data?.error?.message || "保存目标失败，请确认本地服务正在运行。",
+      };
+    }
+    const goalRes = await serverHost.getGoal();
+    if (goalRes.ok && goalRes.data) {
+      latestGoal = goalRes.data.goal ?? null;
+    } else {
+      latestGoal = {
+        present: true,
+        text: res.data.goal_text || goalText,
+        goal_text: res.data.goal_text || goalText,
+        intent_mode: res.data.intent_mode || intentMode,
+        analysis_pending: Boolean(res.data.analysis_pending),
+      };
+    }
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, goal: latestGoal, state };
+  });
+
+  ipcMain.handle("ext-settings:set-verify", async (_e, payload = {}) => {
+    const body = {};
+    if (Object.hasOwn(payload, "mode")) body.mode = payload.mode;
+    if (Object.hasOwn(payload, "muted_kinds")) body.muted_kinds = payload.muted_kinds;
+    const res = await serverHost.setVerifySettings(body);
+    if (!res.ok || !res.data?.ok) {
+      return {
+        ok: false,
+        message: res.data?.error?.message || "保存核验设置失败，请确认本地服务正在运行。",
+      };
+    }
+    latestVerifySettings = {
+      mode: res.data.mode || "standard",
+      muted_kinds: Array.isArray(res.data.muted_kinds) ? res.data.muted_kinds : [],
+    };
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, verify: latestVerifySettings, state };
+  });
+
+  ipcMain.handle("ext-settings:set-paused", async (_e, paused) => {
+    const next = paused === true;
+    const res = await serverHost.setPaused(next);
+    if (!res.ok || !res.data?.ok) {
+      return {
+        ok: false,
+        message: res.data?.error?.message || "切换采集状态失败，请确认本地服务正在运行。",
+      };
+    }
+    const st = await serverHost.getStatus();
+    if (st.ok && st.data) latestServerStatus = st.data;
+    else if (latestServerStatus) latestServerStatus = { ...latestServerStatus, paused: res.data.paused === true };
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, paused: res.data.paused === true, state };
+  });
+
+  ipcMain.handle("ext-settings:export-jsonl", async () => {
+    const res = await serverHost.exportJsonl();
+    if (!res.ok) {
+      return { ok: false, message: "无法导出浏览记录，请确认本地服务正在运行。" };
+    }
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const picked = await dialog.showSaveDialog(mainWindow, {
+      title: "导出浏览记录（JSONL）",
+      defaultPath: `ai-watcher-${stamp}.jsonl`,
+      filters: [{ name: "JSONL 浏览记录", extensions: ["jsonl"] }],
+    });
+    if (picked.canceled || !picked.filePath) {
+      return { ok: false, canceled: true };
+    }
+    try {
+      writeFileSync(picked.filePath, res.text, "utf8");
+      return { ok: true, filePath: picked.filePath };
+    } catch (error) {
+      return { ok: false, message: "写入导出文件失败：" + String(error?.message ?? error) };
+    }
+  });
+
+  ipcMain.handle("ext-settings:export-diagnostics", async () => {
+    const res = await serverHost.getDiagnostics();
+    if (!res.ok) {
+      return { ok: false, message: "无法导出测试报告，请确认本地服务正在运行。" };
+    }
+    const picked = await dialog.showSaveDialog(mainWindow, {
+      title: "导出测试报告",
+      defaultPath: "ai-watcher-diagnostics.md",
+      filters: [{ name: "Markdown 报告", extensions: ["md"] }],
+    });
+    if (picked.canceled || !picked.filePath) {
+      return { ok: false, canceled: true };
+    }
+    try {
+      writeFileSync(picked.filePath, res.text, "utf8");
+      return { ok: true, filePath: picked.filePath };
+    } catch (error) {
+      return { ok: false, message: "写入报告文件失败：" + String(error?.message ?? error) };
+    }
   });
 }
 

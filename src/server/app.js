@@ -475,6 +475,10 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true });
   }
 
+  const VERIFY_CLAIM_KINDS = ["number", "time", "event", "causal", "quote"];
+  const GOAL_UNMATCHED_HINT =
+    "这个目标没能对应到我们能识别的主题，所以暂时做不了「目标 vs 曝光」的对照。可以写成想看的具体内容，比如「想了解芯片行业的新闻」；其它观察和建议照常给出。";
+
   async function handleVerifySettings(req, res) {
     const readSettings = (mode) => {
       if (typeof deps.verifier?.getSettings === "function") return deps.verifier.getSettings(mode);
@@ -494,18 +498,57 @@ export function createApp(deps = {}) {
         },
       };
     };
-    if (req.method === "GET") {
+    const readMutedKinds = () => {
+      const raw = store.getConfig?.("verify_muted_kinds");
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const set = new Set(parsed.filter((k) => typeof k === "string" && VERIFY_CLAIM_KINDS.includes(k)));
+        return VERIFY_CLAIM_KINDS.filter((k) => set.has(k));
+      } catch {
+        return [];
+      }
+    };
+    const readMode = () => {
       const saved = store.getConfig?.("verify_guard_mode");
-      const mode = VERIFY_MODES.includes(saved) ? saved : "standard";
-      return sendJSON(res, 200, { ok: true, ...readSettings(mode) });
+      return VERIFY_MODES.includes(saved) ? saved : "standard";
+    };
+    if (req.method === "GET") {
+      return sendJSON(res, 200, { ok: true, ...readSettings(readMode()), muted_kinds: readMutedKinds() });
     }
     const body = await readJSON(req);
-    const mode = typeof body.mode === "string" ? body.mode.trim() : "";
-    if (!VERIFY_MODES.includes(mode)) {
-      throw new HttpError(400, "BAD_REQUEST", "mode 必须是 light、standard 或 guardian");
+    const hasMode = Object.hasOwn(body, "mode");
+    const hasMuted = Object.hasOwn(body, "muted_kinds");
+    if (!hasMode && !hasMuted) {
+      throw new HttpError(400, "BAD_REQUEST", "需要提供 mode 或 muted_kinds");
     }
-    store.setConfig?.("verify_guard_mode", mode);
-    return sendJSON(res, 200, { ok: true, ...readSettings(mode) });
+    let finalMode = readMode();
+    if (hasMode) {
+      const mode = typeof body.mode === "string" ? body.mode.trim() : "";
+      if (!VERIFY_MODES.includes(mode)) {
+        throw new HttpError(400, "BAD_REQUEST", "mode 必须是 light、standard 或 guardian");
+      }
+      store.setConfig?.("verify_guard_mode", mode);
+      finalMode = mode;
+    }
+    let finalMuted = readMutedKinds();
+    if (hasMuted) {
+      if (!Array.isArray(body.muted_kinds)) {
+        throw new HttpError(400, "BAD_REQUEST", "muted_kinds 必须是数组");
+      }
+      const nextSet = new Set();
+      for (const rawKind of body.muted_kinds) {
+        const kind = typeof rawKind === "string" ? rawKind.trim() : "";
+        if (!VERIFY_CLAIM_KINDS.includes(kind)) {
+          throw new HttpError(400, "BAD_REQUEST", "muted_kinds 包含不支持的说法类型：" + String(rawKind));
+        }
+        nextSet.add(kind);
+      }
+      finalMuted = VERIFY_CLAIM_KINDS.filter((k) => nextSet.has(k));
+      store.setConfig?.("verify_muted_kinds", JSON.stringify(finalMuted));
+    }
+    return sendJSON(res, 200, { ok: true, ...readSettings(finalMode), muted_kinds: finalMuted });
   }
 
   // 核验接口定位内容：content_id 优先；扩展只知道页面地址时传 url，按分集规范化求 content_id（契约 §12.4）。
@@ -612,6 +655,32 @@ export function createApp(deps = {}) {
         pending: progress.pending ?? 0,
         labeled: progress.labeled ?? 0,
         unlabeled: progress.unlabeled ?? 0,
+      },
+    });
+  }
+
+  async function handleGoalGet(req, res) {
+    const goal = store.getGoal();
+    const goalText = typeof goal?.goal_text === "string" ? goal.goal_text.trim() : "";
+    if (!goal || !goalText) {
+      return sendJSON(res, 200, { ok: true, present: false, goal: null });
+    }
+    const pendingGoal = goalAnalysis !== null && goalAnalysis.version === goal.version;
+    const topics = Array.isArray(goal.goal_topics) ? goal.goal_topics : [];
+    sendJSON(res, 200, {
+      ok: true,
+      present: true,
+      goal: {
+        present: true,
+        text: goalText,
+        goal_text: goalText,
+        intent_mode: typeof goal.intent_mode === "string" ? goal.intent_mode : "relax",
+        topics,
+        updated_at: goal.updated_at ?? null,
+        version: goal.version ?? 1,
+        source: typeof goal.source === "string" ? goal.source : null,
+        ...(pendingGoal ? { analysis_pending: true } : {}),
+        ...(!pendingGoal && !topics.length ? { unmatched_hint: GOAL_UNMATCHED_HINT } : {}),
       },
     });
   }
@@ -897,6 +966,7 @@ export function createApp(deps = {}) {
   add("POST", "/api/ingest", handleIngest);
   add("POST", "/api/playback-state", handlePlaybackState);
   add("GET", "/api/profile", handleProfile);
+  add("GET", "/api/goal", handleGoalGet);
   add("POST", "/api/goal", handleGoal);
   add("POST", "/api/feedback", handleFeedback);
   add("POST", "/api/pause", handlePause);

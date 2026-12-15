@@ -33,6 +33,12 @@ contextBridge.exposeInMainWorld("aiWatcherDesktop", {
   asrSetEnabled: (enabled) => ipcRenderer.invoke("asr:set-enabled", enabled),
   asrSetMirrorUrl: (url) => ipcRenderer.invoke("asr:set-mirror-url", url),
   asrOpenPermissionSettings: () => ipcRenderer.invoke("asr:open-permission-settings"),
+  getExtensionSettings: () => ipcRenderer.invoke("ext-settings:get"),
+  saveGoal: (payload) => ipcRenderer.invoke("ext-settings:save-goal", payload),
+  setVerifySettings: (payload) => ipcRenderer.invoke("ext-settings:set-verify", payload),
+  setCapturePaused: (paused) => ipcRenderer.invoke("ext-settings:set-paused", paused),
+  exportJsonl: () => ipcRenderer.invoke("ext-settings:export-jsonl"),
+  exportDiagnostics: () => ipcRenderer.invoke("ext-settings:export-diagnostics"),
   onStateUpdated: (listener) => {
     const handler = (_event, data) => listener(data);
     ipcRenderer.on("app:state-updated", handler);

@@ -67,10 +67,10 @@ test("桌面端默认模型、各平台定位引导与 Linux 构建配置齐备"
   assert.match(releaseYml, /\*\.deb/);
 });
 
-test("扩展抽屉在桌面端托管模式下引导回到桌面应用，独立 CLI 模式文案保留", () => {
+test("扩展抽屉精简为两页签并引导回到桌面端进行服务连接与扩展设置", () => {
   const overlay = readFileSync(new URL("../../extension/content/overlay.js", import.meta.url), "utf8");
   assert.match(overlay, /请回到 AI Watcher 桌面端「服务连接」配置/);
-  assert.match(overlay, /managed \? "查看说明" : "去配置"/);
-  assert.match(overlay, /服务连接、远程账号登录与 API Key 由 AI Watcher 桌面端统一管理/);
-  assert.match(overlay, /首次连接需要一次性配对码，它只出现在启动本地服务的终端里。/);
+  assert.match(overlay, /请回到桌面端「扩展设置」设置目标/);
+  assert.doesNotMatch(overlay, /tabButton\(nodes\.tabs, tabs, "settings"/);
+  assert.doesNotMatch(overlay, /data-role="feedbackSlot"/);
 });

@@ -272,8 +272,57 @@ export function createServerHost({
     }
   }
 
+  async function localFetchText(path, timeoutMs = 15_000) {
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      const text = await res.text();
+      return { ok: res.ok, status: res.status, text };
+    } catch {
+      return { ok: false, status: 0, text: "" };
+    }
+  }
+
   function getStatus() {
     return localFetch("/api/status");
+  }
+
+  function getGoal() {
+    return localFetch("/api/goal");
+  }
+
+  function setGoal(payload) {
+    return localFetch("/api/goal", {
+      method: "POST",
+      body: JSON.stringify(payload || {}),
+    }, 10_000);
+  }
+
+  function getVerifySettings() {
+    return localFetch("/api/verify/settings");
+  }
+
+  function setVerifySettings(payload) {
+    return localFetch("/api/verify/settings", {
+      method: "POST",
+      body: JSON.stringify(payload || {}),
+    });
+  }
+
+  function setPaused(paused) {
+    return localFetch("/api/pause", {
+      method: "POST",
+      body: JSON.stringify({ paused: paused === true }),
+    });
+  }
+
+  function exportJsonl() {
+    return localFetchText("/api/export", 15_000);
+  }
+
+  function getDiagnostics() {
+    return localFetchText("/api/diagnostics", 15_000);
   }
 
   function getDisplaySettings() {
@@ -348,6 +397,13 @@ export function createServerHost({
     syncRuntimeConfig,
     testConnection,
     getStatus,
+    getGoal,
+    setGoal,
+    getVerifySettings,
+    setVerifySettings,
+    setPaused,
+    exportJsonl,
+    getDiagnostics,
     getDisplaySettings,
     setDisplaySettings,
     getUsage,

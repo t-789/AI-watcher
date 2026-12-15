@@ -940,3 +940,81 @@ summary {
 .asr-spec-list li + li {
   margin-top: 4px;
 }
+
+/* 扩展设置页 */
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.ext-goal-text {
+  margin: 0 0 4px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ext-goal-mode {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-highlight);
+  color: var(--blue);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.ext-kind-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ext-kind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ext-kind-chip:hover {
+  background: #F0F4F8;
+}
+
+.ext-kind-chip:has(input:checked) {
+  background: var(--bg-highlight);
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.ext-kind-chip input {
+  accent-color: var(--blue);
+}
+
+.ext-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
