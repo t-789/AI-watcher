@@ -472,6 +472,19 @@ export function createAI(options = {}) {
     return "";
   }
 
+  function normalizeThinkingOption(raw) {
+    if (typeof raw === "string") {
+      const trimmed = raw.trim().toLowerCase();
+      if (trimmed === "enabled" || trimmed === "disabled") return { type: trimmed };
+      return null;
+    }
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      const type = typeof raw.type === "string" ? raw.type.trim().toLowerCase() : "";
+      if (type === "enabled" || type === "disabled") return { ...raw, type };
+    }
+    return null;
+  }
+
   async function sendChat(system, user, requestOptions = {}) {
     requestOptions.signal?.throwIfAborted();
     // 取得执行槽之后再读配置：排队期间用户可能刚保存过新的端点/模型/Key，
@@ -482,8 +495,27 @@ export function createAI(options = {}) {
     counters.requests += 1; // 一次逻辑请求只计一次，重试不重复计
     const feature = typeof requestOptions.feature === "string" && requestOptions.feature ? requestOptions.feature : "other";
     const timeoutMs = Number.isFinite(requestOptions.timeoutMs) && requestOptions.timeoutMs > 0 ? requestOptions.timeoutMs : TIMEOUT_MS;
-    const reasoningEffort = typeof requestOptions.reasoningEffort === "string" && requestOptions.reasoningEffort.trim()
+    const explicitThinking = normalizeThinkingOption(requestOptions.thinking);
+    const explicitReasoning = typeof requestOptions.reasoningEffort === "string" && requestOptions.reasoningEffort.trim()
       ? requestOptions.reasoningEffort.trim() : null;
+    const explicitEnableThinking = Boolean(
+      (explicitThinking && explicitThinking.type !== "disabled")
+      || (explicitReasoning && explicitReasoning.toLowerCase() !== "none"),
+    );
+    const preferThinkingDisable = Boolean(
+      !explicitEnableThinking
+      && (requestOptions.perspective || requestOptions.disableThinking || explicitThinking?.type === "disabled" || !explicitReasoning),
+    );
+    // 全部 LLM 请求默认关闭思考模式，除非调用方显式要求开启。
+    // 显式传 reasoningEffort:"none" 的核验/测连等沿用 reasoning_effort:"none" 链路（400 自动回退）；
+    // 其余调用（含 perspective、disableThinking、label、narrative、goal 与默认 rawChat）优先发
+    // thinking:{type:"disabled"}（不附 reasoning_effort），400 不支持再依次回退 reasoning_effort:"none" 与无参。
+    const effectiveThinking = explicitEnableThinking
+      ? explicitThinking
+      : (preferThinkingDisable ? { type: "disabled" } : null);
+    const effectiveReasoning = explicitEnableThinking
+      ? explicitReasoning
+      : (explicitReasoning ?? "none");
     let lastError = null;
     let usedVersion = config.version;
     let restarts = 0;
@@ -515,18 +547,13 @@ export function createAI(options = {}) {
         requestOptions.used.model = config.model;
         requestOptions.used.endpoint = config.endpoint;
       }
-      // 事实核验、专业视角和表述层调用都带 reasoning_effort；标签、叙述这类
-      // 结构化输出也必须显式关闭思考，否则 flash 模型默认会先思考再回答，
-      // 用户看到的是"明明是分类/叙述，却走了思考模式"而且首屏更慢。
-      // 这里用调用方显式开关，避免把连通性探测等必须保留 reasoning_effort
-      // 兼容链路的调用一起改掉。
-      const disableThinking = Boolean(
-        (requestOptions.perspective || requestOptions.disableThinking)
+      const attachThinking = Boolean(
+        effectiveThinking
         && !unsupportedThinkingIdentities.has(config.identity),
       );
       const attachReasoning = Boolean(
-        !disableThinking
-        && reasoningEffort
+        !attachThinking
+        && effectiveReasoning
         && !unsupportedReasoningIdentities.has(config.identity),
       );
       const body = JSON.stringify({
@@ -534,8 +561,8 @@ export function createAI(options = {}) {
         temperature: 0,
         response_format: { type: "json_object" },
         stream: false,
-        ...(disableThinking ? { thinking: { type: "disabled" } } : {}),
-        ...(attachReasoning ? { reasoning_effort: reasoningEffort } : {}),
+        ...(attachThinking ? { thinking: effectiveThinking } : {}),
+        ...(attachReasoning ? { reasoning_effort: effectiveReasoning } : {}),
         ...(requestOptions.maxTokens ? { max_tokens: requestOptions.maxTokens } : {}),
         messages: [
           { role: "system", content: system },
@@ -564,10 +591,10 @@ export function createAI(options = {}) {
         if (!response.ok) {
           // 仅在开启 thinking / reasoning_effort 且上游 400 错误体明确拒绝该字段时，
           // 记录不支持并去掉对应参数重试一次；其余 400（含单测空 {} 响应）保持立刻 break，不无条件重试。
-          if (response.status === 400 && ((disableThinking && !thinkingFallbackUsed) || (attachReasoning && !reasoningFallbackUsed))) {
+          if (response.status === 400 && ((attachThinking && !thinkingFallbackUsed) || (attachReasoning && !reasoningFallbackUsed))) {
             const errText = await readErrorText(response);
             const genericUnknownField = /unknown.*(?:param|field)|unrecognized.*(?:param|field|argument)|extra_forbidden|additional properties/i.test(errText);
-            if (disableThinking && !thinkingFallbackUsed && (/\bthinking\b/i.test(errText) || genericUnknownField)) {
+            if (attachThinking && !thinkingFallbackUsed && (/\bthinking\b/i.test(errText) || genericUnknownField)) {
               unsupportedThinkingIdentities.add(config.identity);
               thinkingFallbackUsed = true;
               attempt -= 1;

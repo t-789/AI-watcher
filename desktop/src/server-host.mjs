@@ -329,10 +329,13 @@ export function createServerHost({
     return localFetch("/api/display-settings");
   }
 
-  function setDisplaySettings(textSize) {
+  function setDisplaySettings(input) {
+    const body = typeof input === "string"
+      ? { text_size: input }
+      : (input && typeof input === "object" ? input : {});
     return localFetch("/api/display-settings", {
       method: "POST",
-      body: JSON.stringify({ text_size: textSize }),
+      body: JSON.stringify(body),
     });
   }
 

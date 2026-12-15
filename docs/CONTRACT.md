@@ -103,13 +103,13 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态。兼容增补只读字段 `extension_last_seen_at`（ISO 时间或 `null`）、`managed_by_app`（布尔）与 `runtime_mode`（`relay \| byok \| offline \| local_credentials`） |
-| GET/POST `/api/display-settings` | 读写显示字号偏好 `text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`），持久化于 `config.display_text_size` |
+| GET/POST `/api/display-settings` | 读写界面显示偏好，支持局部更新与原子校验（非法返回 `400`），持久化于 `config` 表并由桌面端与扩展联动：`text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`）、`font_scale`（整数 `85`–`130`，默认 `100`，与 `text_size` 双向映射：`standard=100 / large=115 / largest=130`，反向 `<108 / 108–122 / >122`）、`orb_size`（悬浮球直径整数 `40`–`80` px，默认 `56`）、`theme`（`light \| dark \| system`，默认 `light`）、`browse_reminder_minutes`（连续浏览提醒整数 `0`–`240` 分钟，默认 `0` 表示关闭） |
 | GET `/api/profile` | `days` 限 1–30。扩展显式请求 7 天。当前直接省略参数时夹到 1 天。返回 Snapshot、建议叙述及推荐候选 |
 | POST `/api/goal` | **只有两个用户输入**：`goal_text`（必填，非空，最长 200 字）与 `intent_mode`（`relax / learn_event / skill / exam / cure`，非法值回落到 `relax`）。可附 `exclusions`（推荐线用来排候选）、`goal_topics`（推荐线的主题权重）、`exploration_level`、`defer_analysis`。返回 GoalProfile；异步模式通过 `analysis_pending` 表示后台处理。**2026-12-12（输入减法）起不再接受** `budget_min` / `horizon_days` / `done_kind` / `done_n` / `done_text` / `categories`：这些选项在界面上从来没有生产者，`goal_text` 也因此恢复为必填。`goal` 表的 `done_text` / `goal_opts` 两列同步停用（旧库不迁移，只停止引用）。清单见 `数据结构大作业/counter/建模/19_输入减法台账.md` |
 | POST `/api/feedback` | `content_id`、`correction`、可选 `topics`，用于主题更正。人工更正标为 `manual` |
 | POST `/api/pause` | 传布尔 `paused`，返回采集开关状态。浏览分析遵守全局暂停 |
 | GET `/api/export` | 主库 JSONL，每行用 `type` 区分。含记录、目标、核验和诊断等支持的类型 |
-| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared`；保留显示字号偏好 `display_text_size` |
+| POST `/api/reset` | 要求 `confirm:true`。清除主库记录与浏览分析数据，返回 `cleared`；保留显示偏好（`display_text_size`、`display_font_scale`、`display_orb_size`、`display_theme`、`display_browse_reminder_minutes`）、检索日限额与核验护航设置 |
 | POST `/api/issues`、GET `/api/diagnostics` | 提交问题记录、读取本机诊断汇总 |
 
 算法与样本门槛见[推荐观察](RECOMMENDATION-SPEC.md)。
@@ -168,9 +168,9 @@ recent: {
 
 `recommendations` 取计入 P 的推荐曝光卡片。各条 `origin` 供界面标识演示或参考数据。`recent.recommendations` 是已记录的推荐卡片，顶层 `recommendations` 是本工具给出的候选。近期记录只用于本地展示。
 
-顶层 `recommendations` 是本工具推荐的候选，含 `content_id/title/url/source_name/page_context/score/basis/why`。其中 `basis` 字段为 `goal_match/fills_gap/source_diversity/novelty`，模型无可用理由时 `why` 为 null。
+顶层 `recommendations` 是本工具推荐的候选，含 `content_id/title/url/source_name/page_context/score/basis/why`，并兼容增补只读展示字段 `topic_ids`（英文主题 id 数组）、`topics`（中文主题标签数组）与 `duration_s`（时长秒数或 `null`），不改变 `src/core/recommend.js` 的排序逻辑。其中 `basis` 字段为 `goal_match/fills_gap/source_diversity/novelty`，模型无可用理由时 `why` 为 null。
 
-顶层还带 `recommendation_state`（2026-12-15 增补，可选字段，老客户端忽略即可）：`{ state, eligible, irrelevant, insufficient, seen }`。`state` 取 `no_goal | unique | ok | empty_all_seen | empty_unrelated | empty_insufficient | empty_no_samples`，用于界面分别说明"只推荐这一条 / 全看过了 / 方向不符 / 资料不足"。没有目标时保持原行为（不改排序与准入）。
+顶层还带 `recommendation_state`（2026-12-15 增补，可选字段，老客户端忽略即可）：`{ state, eligible, irrelevant, insufficient, seen, search? }`。`state` 取 `no_goal | unique | ok | empty_all_seen | empty_unrelated | empty_insufficient | empty_no_samples`，用于界面分别说明"只推荐这一条 / 全看过了 / 方向不符 / 资料不足"。当有目标且候选稀缺或为空（`unique / empty_unrelated / empty_insufficient`）时，服务端可附带只读 `search: { keyword, url }` 供扩展渲染外部主动搜索入口（不硬编码搜索地址）。没有目标时保持原行为（不改排序与准入）。
 
 ## 事实核验
 

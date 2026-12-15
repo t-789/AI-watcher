@@ -26,11 +26,48 @@ export function createVerifier(deps = {}) {
   const store = deps.store;
   const ai = deps.ai;
   const search = deps.search ?? null;
+  const localLabel = typeof deps.localLabel === "function" ? deps.localLabel : null;
+  const localVersion = typeof deps.localVersion === "string" && deps.localVersion ? deps.localVersion : "local-13-v1";
   const sourceCatalog = deps.sourceCatalog ?? factSourceCatalog;
   const now = deps.now ?? (() => Date.now());
   const log = typeof deps.log === "function" ? deps.log : () => {};
   const ttlMs = deps.ttlMs ?? SEARCH.cacheTtlMs; // 已存结论的有效期，与检索缓存一致
   if (!store || !ai) throw new TypeError("createVerifier requires store and ai");
+
+  function resolveItem(contentId) {
+    const item = store.getItem(contentId);
+    if (!item) return null;
+    if ((item.annotation?.status ?? "pending") === "pending" && localLabel) {
+      try {
+        const label = localLabel(item);
+        if (label) {
+          const topics = Array.isArray(label.topics) ? label.topics : [];
+          const hasCategory = Boolean(label.cat_l1 || topics.length);
+          const valueNotes = label.content_type
+            ? { ...(item.value_notes && typeof item.value_notes === "object" ? item.value_notes : {}), content_type: label.content_type }
+            : (item.value_notes ?? null);
+          return store.upsertItem({
+            ...item,
+            topics,
+            value_notes: valueNotes,
+            annotation: {
+              status: hasCategory ? "local" : "unknown",
+              model: "local-13",
+              at: now(),
+              engine: "local",
+              label_version: localVersion,
+              category: label.cat_l1 ?? null,
+              category_source: label.cat_source ?? "unknown",
+              category_conf: typeof label.cat_conf === "number" ? label.cat_conf : 0,
+            },
+          });
+        }
+      } catch (error) {
+        log("[verifier] local label failed:", error?.message ?? error);
+      }
+    }
+    return item;
+  }
 
   // 核验策略（docs/PLAN-AGENT-SEARCH.md §5）：研发阶段默认 legacy，显式 VERIFY_SEARCH_STRATEGY=agent 才启用；
   // 各护航挡位可通过 preferredStrategy / maxClaims / allowBodyFetch 覆盖当前轮次策略。
@@ -593,7 +630,7 @@ export function createVerifier(deps = {}) {
   // options.overrideGate：用户手动越过门控（docs/VERIFY-SPEC.md）。只由手动点击触发，
   // 结论打 gate_override，永不进入自动弹窗。
   async function verify(contentId, snapshot = null, options = {}) {
-    const item = store.getItem(contentId);
+    const item = resolveItem(contentId);
     if (!item) return { gate: { status: "not_found", reason: "没有这条内容" }, claims: [] };
 
     const profile = options.profile ?? currentProfile();
@@ -661,7 +698,7 @@ export function createVerifier(deps = {}) {
     const profile = currentProfile();
     const activeStrategy = strategyFor(profile);
     const sched = scheduleFor(profile);
-    const item = store.getItem(contentId);
+    const item = resolveItem(contentId);
     if (!item) return { gate: { status: "not_found", reason: "没有这条内容" }, verifications: [], popup: null, status: "idle", strategy: activeStrategy, policy: policySnapshot(profile), schedule: sched };
     const gate = gateVerification(item, profile);
     const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
@@ -1007,7 +1044,7 @@ export function createVerifier(deps = {}) {
       let freshStored = [];
       let didExtract = false;
       if (retryFailed) {
-        const item = store.getItem(contentId);
+        const item = resolveItem(contentId);
         if (!item) {
           round.status = "not_found";
           return { ...peek(contentId), status: round.status };

@@ -46,7 +46,7 @@
 .stream-analysis-speech[data-state="hint"],
 .stream-analysis-speech[data-state="loading"] {
   background: var(--aw-surface); color: var(--aw-ink);
-  border: 1px solid rgba(11, 17, 32, 0.065); box-shadow: var(--aw-slot-shadow);
+  border: 1px solid var(--aw-card-border); box-shadow: var(--aw-slot-shadow);
 }
 .stream-analysis-speech[data-state="hint"] p,
 .stream-analysis-speech[data-state="loading"] p { color: var(--aw-ink); }
@@ -59,11 +59,11 @@
 .stream-analysis-list { margin: 0; padding: 0; list-style: none; }
 .stream-analysis-list li { font-size: var(--aw-small); color: var(--aw-ink); padding: 2px 0; line-height: 1.55; }
 .stream-analysis-list a {
-  display: inline-flex; align-items: center; gap: 5px; color: var(--aw-accent); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; color: var(--aw-accent-soft-ink); font-weight: 600;
   text-decoration: none; background: var(--aw-accent-soft); padding: 4px 10px; border-radius: 8px;
   transition: background 120ms ease;
 }
-.stream-analysis-list a:hover, .stream-analysis-list a:focus-visible { background: #dbeafe; }
+.stream-analysis-list a:hover, .stream-analysis-list a:focus-visible { background: var(--aw-accent-soft-hover); }
 .stream-analysis-progress { font-size: var(--aw-text); color: var(--aw-ink); margin: 0; line-height: 1.6; }
 .stream-analysis-caption { font-size: var(--aw-xs); color: var(--aw-secondary); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .stream-analysis-notes { font-size: var(--aw-xs); color: var(--aw-secondary); line-height: 1.5; }
@@ -73,7 +73,7 @@
 .stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stream-analysis-err { color: var(--aw-danger); padding: 6px 0; font-size: var(--aw-small); }
 .stream-analysis-sk { display: flex; flex-direction: column; gap: 8px; }
-.stream-analysis-sk-line { height: 11px; border-radius: 999px; background: linear-gradient(90deg, #e5e9f0 25%, #f3f6fb 50%, #e5e9f0 75%); background-size: 200% 100%; animation: awSkShimmerPanel 1.4s ease-in-out infinite; }
+.stream-analysis-sk-line { height: 11px; border-radius: 999px; background: linear-gradient(90deg, var(--aw-skel-a) 25%, var(--aw-skel-b) 50%, var(--aw-skel-a) 75%); background-size: 200% 100%; animation: awSkShimmerPanel 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .stream-analysis-sk-line { animation: none; } }
 @keyframes awSkShimmerPanel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 `;

@@ -228,7 +228,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 读取仍走 search.js 这一个出口（DNS 校验 + 固定连接地址 + 每次跳转复核 + 体积/超时上限）。
   const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "").trim() === "1";
   const pageReader = createPageReader();
-  const verifier = createVerifier({ store, ai, search, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const verifier = createVerifier({ store, ai, search, localLabel, localVersion: LOCAL_LABEL_VERSION, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const credentialStatus = () => {
     if (managedByApp) {

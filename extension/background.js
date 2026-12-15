@@ -9,8 +9,97 @@ const SERVICE_GRANT_PREFIX = "aiwatcher_service_grant_";
 // 扩展存储里只允许出现用户标识与会话凭证；API Key 一律不落地（契约「凭据与会话」）。
 const SERVICE_SESSION_KEY = "aiwatcher_service_session";
 const SERVICE_USER_ID = "local";
+const BROWSE_TIMER_KEY = "aiwatcher_browse_timer";
+const BROWSE_BREAK_RESET_MS = 5 * 60 * 1000;
+const BROWSE_LIMIT_FALLBACK = 0;
+
+let browseTimerMem = {
+  activeStartAt: null,
+  accumulatedMs: 0,
+  lastActiveAt: null,
+  triggeredAt: null,
+  acknowledgedUntil: 0,
+  limitMinutes: BROWSE_LIMIT_FALLBACK,
+};
+let browseTimerQueue = Promise.resolve();
+
+async function readBrowseTimer() {
+  try {
+    if (chrome.storage?.session?.get) {
+      const got = await chrome.storage.session.get(BROWSE_TIMER_KEY);
+      const saved = got?.[BROWSE_TIMER_KEY];
+      if (saved && typeof saved === "object") {
+        browseTimerMem = { ...browseTimerMem, ...saved };
+      }
+    }
+  } catch { /* 忽略 session 读取失败，回退内存态 */ }
+  return { ...browseTimerMem };
+}
+
+async function writeBrowseTimer(next) {
+  browseTimerMem = { ...browseTimerMem, ...next };
+  try {
+    if (chrome.storage?.session?.set) {
+      await chrome.storage.session.set({ [BROWSE_TIMER_KEY]: browseTimerMem });
+    }
+  } catch { /* 忽略 session 写入失败 */ }
+  return { ...browseTimerMem };
+}
+
+function runBrowseTimerOp(fn) {
+  browseTimerQueue = browseTimerQueue.catch(() => {}).then(fn);
+  return browseTimerQueue;
+}
+
+function formatBrowseReminder(st) {
+  const limitMinutes = Number.isInteger(st.limitMinutes) && st.limitMinutes >= 0 ? st.limitMinutes : 0;
+  const accumulatedMs = Number.isFinite(st.accumulatedMs) && st.accumulatedMs >= 0 ? st.accumulatedMs : 0;
+  const elapsedMinutes = Math.floor(accumulatedMs / 60000);
+  const limitMs = limitMinutes * 60000;
+  const ackUntil = Number.isFinite(st.acknowledgedUntil) ? st.acknowledgedUntil : 0;
+  const active = limitMinutes > 0 && accumulatedMs >= limitMs && accumulatedMs >= ackUntil;
+  return {
+    active,
+    elapsedMinutes,
+    limitMinutes,
+    accumulatedMs,
+    triggeredAt: active ? st.triggeredAt : null,
+  };
+}
+
+async function hasAudibleBilibiliTab() {
+  try {
+    if (!chrome.tabs?.query) return false;
+    const audible = await chrome.tabs.query({ audible: true });
+    if (!Array.isArray(audible)) return false;
+    return audible.some((tab) => {
+      const u = typeof tab?.url === "string" ? tab.url : "";
+      return !u || /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(u);
+    });
+  } catch {
+    return false;
+  }
+}
+
+async function syncBrowseLimit(minutes) {
+  if (!Number.isInteger(minutes) || minutes < 0 || minutes > 240) return;
+  await runBrowseTimerOp(async () => {
+    const st = await readBrowseTimer();
+    if (st.limitMinutes === minutes) return;
+    const next = { ...st, limitMinutes: minutes };
+    if (minutes === 0) {
+      next.triggeredAt = null;
+      next.acknowledgedUntil = 0;
+    } else if (st.accumulatedMs < minutes * 60000) {
+      next.triggeredAt = null;
+      if (st.acknowledgedUntil > minutes * 60000) next.acknowledgedUntil = 0;
+    }
+    await writeBrowseTimer(next);
+  });
+}
+
 chrome.tabs?.onRemoved?.addListener((id) => {
-  void chrome.storage.session.remove(SERVICE_GRANT_PREFIX + id).catch(() => {});
+  void chrome.storage?.session?.remove?.(SERVICE_GRANT_PREFIX + id)?.catch?.(() => {});
 });
 
 function changeCaptureState(operation) {
@@ -79,8 +168,13 @@ async function serviceSession() {
 }
 
 async function isPaused() {
-  const got = await chrome.storage.local.get(PAUSE_KEY);
-  return got[PAUSE_KEY] === true;
+  try {
+    if (!chrome.storage?.local?.get) return false;
+    const got = await chrome.storage.local.get(PAUSE_KEY);
+    return got?.[PAUSE_KEY] === true;
+  } catch {
+    return false;
+  }
 }
 
 const ISSUE_QUEUE = "aiwatcher_pending_issues";
@@ -192,8 +286,79 @@ const routes = {
     return { ok: true, status: 200, data: { paired: true } };
   },
   diagnostics: () => request("/api/diagnostics"),
-  displaySettingsGet: () => request("/api/display-settings"),
-  displaySettingsSet: (msg) => request("/api/display-settings", { method: "POST", body: JSON.stringify({ text_size: msg.text_size }) }),
+  async displaySettingsGet() {
+    const res = await request("/api/display-settings");
+    if (res.ok && Number.isInteger(res.data?.browse_reminder_minutes)) {
+      await syncBrowseLimit(res.data.browse_reminder_minutes);
+    }
+    return res;
+  },
+  async displaySettingsSet(msg) {
+    const body = {};
+    for (const key of ["text_size", "font_scale", "orb_size", "theme", "browse_reminder_minutes"]) {
+      if (msg && Object.hasOwn(msg, key) && msg[key] !== undefined) body[key] = msg[key];
+    }
+    const res = await request("/api/display-settings", { method: "POST", body: JSON.stringify(body) });
+    if (res.ok && Number.isInteger(res.data?.browse_reminder_minutes)) {
+      await syncBrowseLimit(res.data.browse_reminder_minutes);
+    }
+    return res;
+  },
+  browseReminderTick: (msg, sender) => runBrowseTimerOp(async () => {
+    const now = Date.now();
+    const paused = await isPaused();
+    const st = await readBrowseTimer();
+    if (Number.isInteger(msg?.limit_minutes) && msg.limit_minutes >= 0 && msg.limit_minutes <= 240) {
+      st.limitMinutes = msg.limit_minutes;
+      if (st.limitMinutes === 0) {
+        st.triggeredAt = null;
+        st.acknowledgedUntil = 0;
+      }
+    }
+    // 离开或失焦超过 5 分钟自动重置本次连续浏览时长
+    if (st.lastActiveAt && now - st.lastActiveAt > BROWSE_BREAK_RESET_MS) {
+      st.activeStartAt = null;
+      st.accumulatedMs = 0;
+      st.lastActiveAt = null;
+      st.triggeredAt = null;
+      st.acknowledgedUntil = 0;
+    }
+    if (paused) {
+      await writeBrowseTimer(st);
+      return { ok: true, status: 200, data: { ...formatBrowseReminder(st), active: false, paused: true } };
+    }
+    const senderIsBili = !sender?.url || /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(sender.url);
+    const tabFocused = Boolean(senderIsBili && sender?.tab?.active !== false && msg?.visible === true && msg?.focused === true);
+    const tabPlaying = Boolean(senderIsBili && (msg?.playing === true || sender?.tab?.audible === true));
+    const anyAudible = tabPlaying || await hasAudibleBilibiliTab();
+    const counting = tabFocused || anyAudible;
+    if (counting) {
+      if (st.lastActiveAt && now >= st.lastActiveAt && now - st.lastActiveAt <= BROWSE_BREAK_RESET_MS) {
+        // 单次心跳最大累加不超过 60s，防止休眠唤醒跳变
+        const delta = Math.min(60_000, now - st.lastActiveAt);
+        st.accumulatedMs = (st.accumulatedMs || 0) + delta;
+      } else if (!st.activeStartAt) {
+        st.activeStartAt = now;
+        st.accumulatedMs = 0;
+        st.triggeredAt = null;
+        st.acknowledgedUntil = 0;
+      }
+      st.lastActiveAt = now;
+      if (st.limitMinutes > 0 && st.accumulatedMs >= st.limitMinutes * 60000 && st.accumulatedMs >= (st.acknowledgedUntil || 0)) {
+        if (!st.triggeredAt) st.triggeredAt = now;
+      }
+    }
+    await writeBrowseTimer(st);
+    return { ok: true, status: 200, data: formatBrowseReminder(st) };
+  }),
+  browseReminderAck: () => runBrowseTimerOp(async () => {
+    const st = await readBrowseTimer();
+    const limitMs = Math.max(1, st.limitMinutes || 1) * 60000;
+    st.acknowledgedUntil = (st.accumulatedMs || 0) + limitMs;
+    st.triggeredAt = null;
+    await writeBrowseTimer(st);
+    return { ok: true, status: 200, data: formatBrowseReminder(st) };
+  }),
   issue: (msg) => issueQueue(msg.body),
   export: () => request("/api/export"),
   reset: () => changeCaptureState(async () => {

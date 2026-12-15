@@ -6,6 +6,69 @@ const TEXT_SIZE_LABELS = {
   largest: "特大",
 };
 
+const THEME_LABELS = {
+  light: "浅色",
+  dark: "深色",
+  system: "适应系统",
+};
+
+const FONT_SCALE_MIN = 85;
+const FONT_SCALE_MAX = 130;
+const FONT_SCALE_DEFAULT = 100;
+const ORB_SIZE_MIN = 40;
+const ORB_SIZE_MAX = 80;
+const ORB_SIZE_DEFAULT = 56;
+const BROWSE_REMINDER_MAX = 240;
+const BROWSE_REMINDER_PRESETS = [0, 20, 30, 45, 60];
+
+const METRIC_GUIDE_ITEMS = [
+  {
+    name: "推荐曝光",
+    meaning: "在观察窗口内，AI Watcher 从首页和视频页相关推荐中记录到的已渲染视频卡片总数（去重后）。",
+    read: "反映本地已积累的推荐样本量；样本越多，后续比例指标越稳定。",
+    limit: "仅统计已渲染到页面的卡片，不代表你已经看过或注意到每一条；未打开 B 站或暂停采集时不计数。",
+  },
+  {
+    name: "重复曝光率",
+    meaning: "在同一观察窗口内，重复出现过的视频占全部推荐曝光的比例。",
+    read: "比例越高，说明窗口内反复刷到同一批视频的情况越频繁。",
+    limit: "受刷新频率和停留页面影响；窗口样本较少时容易波动。",
+  },
+  {
+    name: "主题分散程度",
+    meaning: "已记录推荐内容在 10 个固定主题上的归一化分布熵（0%–100%）。",
+    read: "数值越低，说明推荐集中在少数主题；越高，说明覆盖的主题更分散。",
+    limit: "仅基于本地分类命中的内容计算，未命中分类的视频不计入主题占比。",
+  },
+  {
+    name: "单一来源占比",
+    meaning: "出现次数最多的单个 UP 主在窗口内推荐曝光中所占的比例。",
+    read: "用于观察是否存在个别来源频繁出现的情况。",
+    limit: "样本量很小时（例如仅十余条曝光）单条记录即可显著拉高该比例。",
+  },
+  {
+    name: "主题分布差异 D",
+    meaning: "推荐曝光的主题分布 P 与你已点开/播放行为的主题分布 U 之间的总变差距离（0%–100%）。",
+    read: "数值越大，说明平台呈现给你的主题构成与你近期实际点开的主题构成差异越明显。",
+    limit: "至少需要 10 条正向行为样本才计算；仅描述两端分布差异，不推断平台意图或用户画像。",
+  },
+  {
+    name: "播放时长中位数",
+    meaning: "在观察窗口内，你实际播放视频时长的中位数，用来减少极短误点或挂机长视频的干扰。",
+    read: "反映这段时间你通常在每个视频上停留的长度区间。",
+    limit: "仅在记录到有效播放区间时统计；窗口内无播放记录时显示暂无。",
+  },
+];
+
+const VERIFY_ASSESSMENT_GUIDE = [
+  ["错误", "至少有两份独立可靠来源或明确一手原件直接反驳该具体说法。"],
+  ["倾向错误", "现有可靠来源整体倾向反驳，但证据覆盖仍有限，建议结合来源进一步确认。"],
+  ["来源矛盾", "不同可靠来源对该说法给出了相互冲突的结论或数据。"],
+  ["倾向正确", "现有可靠来源整体倾向支持该说法，但未完全覆盖全部细节。"],
+  ["正确", "有一手原件或多份独立可靠来源明确支持该具体说法。"],
+  ["待补证", "未检索到足够权威的公开资料，或未开启来源检索，无法给出支持或反驳结论。"],
+];
+
 const MODE_LABELS = {
   relay: "远程账号服务",
   byok: "自定义 API Key",
@@ -52,6 +115,7 @@ const state = {
   connTab: "offline",
   authView: "login", // login | register
   notice: null, // { tone: "ok"|"warn"|"err"|"info", text: string }
+  sectionNotices: {}, // { [sectionKey]: { tone, text } }，卡片内就近提示，10 秒后自动隐藏
   busy: false,
   byokEditingModelKey: false,
   byokEditingSearchKey: false,
@@ -67,7 +131,7 @@ const state = {
   logs: [],
   relayOverrideOpen: false,
   relayOverrideDraft: "",
-  onboardingStep: 0, // 0=未显示, 1|2|3
+  onboardingStep: 0, // 0=未显示, 1|2|3|4|5
   usage: null,
   usageDays: 7,
   usageLoading: false,
@@ -76,6 +140,7 @@ const state = {
   budgetError: "",
   budgetSaveState: "idle", // idle | saving | saved | error
   budgetSaveMessage: "",
+  browseReminderDraft: "",
   asrMirrorOpen: false,
   asrMirrorDraft: "",
   asrChecking: false,
@@ -163,19 +228,115 @@ function fmtUptime(startedAt) {
   return `已运行 ${hours} 小时`;
 }
 
-function setNotice(tone, text) {
+const NOTICE_AUTO_HIDE_MS = 10_000;
+let globalNoticeTimer = null;
+const sectionNoticeTimers = new Map();
+
+function setNotice(tone, text, { autoHideMs = NOTICE_AUTO_HIDE_MS } = {}) {
+  clearTimeout(globalNoticeTimer);
+  globalNoticeTimer = null;
   state.notice = text ? { tone, text } : null;
+  if (state.notice && autoHideMs > 0) {
+    globalNoticeTimer = setTimeout(() => {
+      globalNoticeTimer = null;
+      state.notice = null;
+      document.querySelectorAll('[data-global-notice="1"]').forEach((n) => n.remove());
+    }, autoHideMs);
+  }
 }
 
 function renderNotice() {
   if (!state.notice) return null;
-  return el("div", { className: `notice ${state.notice.tone}`, role: "status", text: state.notice.text });
+  return el("div", {
+    className: `notice ${state.notice.tone}`,
+    "data-global-notice": "1",
+    role: "status",
+    text: state.notice.text,
+  });
+}
+
+function setSectionNotice(key, tone, text, { autoHideMs = NOTICE_AUTO_HIDE_MS } = {}) {
+  const prevTimer = sectionNoticeTimers.get(key);
+  if (prevTimer) {
+    clearTimeout(prevTimer);
+    sectionNoticeTimers.delete(key);
+  }
+  if (!text) {
+    delete state.sectionNotices[key];
+    return;
+  }
+  state.sectionNotices[key] = { tone, text };
+  if (autoHideMs > 0) {
+    const timer = setTimeout(() => {
+      sectionNoticeTimers.delete(key);
+      delete state.sectionNotices[key];
+      document.querySelectorAll(`[data-section-notice="${key}"]`).forEach((n) => n.remove());
+    }, autoHideMs);
+    sectionNoticeTimers.set(key, timer);
+  }
+}
+
+function clearAllSectionNotices() {
+  for (const timer of sectionNoticeTimers.values()) clearTimeout(timer);
+  sectionNoticeTimers.clear();
+  state.sectionNotices = {};
+}
+
+function renderSectionNotice(key) {
+  const n = state.sectionNotices?.[key];
+  if (!n) return null;
+  return el("div", {
+    className: `notice ${n.tone} panel-notice`,
+    "data-section-notice": key,
+    role: "status",
+    text: n.text,
+  });
+}
+
+const systemDarkMq = typeof window !== "undefined" && window.matchMedia
+  ? window.matchMedia("(prefers-color-scheme: dark)")
+  : null;
+
+function resolveTheme(themePref) {
+  if (themePref === "dark") return "dark";
+  if (themePref === "light") return "light";
+  return systemDarkMq?.matches ? "dark" : "light";
+}
+
+if (systemDarkMq?.addEventListener) {
+  systemDarkMq.addEventListener("change", () => {
+    if (state.app) applyRootAttributes(state.app);
+  });
+}
+
+function currentFontScale(appState = state.app) {
+  const n = Number(appState?.config?.fontScale);
+  if (Number.isInteger(n) && n >= FONT_SCALE_MIN && n <= FONT_SCALE_MAX) return n;
+  const sz = appState?.config?.textSize;
+  if (sz === "large") return 115;
+  if (sz === "largest" || sz === "xlarge") return 130;
+  return FONT_SCALE_DEFAULT;
+}
+
+function currentOrbSize(appState = state.app) {
+  const n = Number(appState?.config?.orbSize);
+  if (Number.isInteger(n) && n >= ORB_SIZE_MIN && n <= ORB_SIZE_MAX) return n;
+  return ORB_SIZE_DEFAULT;
+}
+
+function currentBrowseReminder(appState = state.app) {
+  const n = Number(appState?.config?.browseReminderMinutes);
+  if (Number.isInteger(n) && n >= 0 && n <= BROWSE_REMINDER_MAX) return n;
+  return 0;
 }
 
 function applyRootAttributes(appState) {
   if (!appState) return;
+  const fontScale = currentFontScale(appState);
   document.documentElement.dataset.platform = appState.platform || "";
   document.documentElement.dataset.textSize = appState.config?.textSize || "standard";
+  document.documentElement.dataset.resolvedTheme = resolveTheme(appState.config?.theme || "light");
+  document.documentElement.style.setProperty("--fs-scale", (fontScale / 100).toFixed(2));
   sidebarVersion.textContent = "v" + (appState.version || "0.1.0");
   sidebarTrayHint.textContent = appState.config?.closeToTray ? "关闭窗口后在托盘运行" : "关闭窗口时退出应用";
   const mode = appState.config?.mode || "offline";
@@ -433,7 +594,7 @@ function renderOverviewPage() {
         className: `quota-note ${low ? "warn" : ""}`,
         text: low
           ? "额度即将用完。额度用完后核验和专业视角暂停，推荐观察的本地统计不受影响（北京时间 0 点重置）。"
-          : "北京时间 0 点重置。用于内容核验、专业视角与视频标注。",
+          : "北京时间 0 点重置。用于内容核验、专业视角与推荐理由。",
       }),
     ]));
   }
@@ -1144,7 +1305,7 @@ function renderByokSection() {
 function renderOfflineSection() {
   const rows = [
     ["推荐观察的统计、提醒与候选排序", "正常（纯本地计算，不依赖模型）"],
-    ["视频主题标注", "使用本地关键词规则"],
+    ["视频主题标注", "使用本地无模型静态分类器（零费用）"],
     ["用户目标解析", "使用本地规则解析"],
     ["观察叙述、推荐理由与建议", "使用本地模板，不生成模型撰写理由"],
     ["浏览分析", "正常（不依赖模型）"],
@@ -1200,23 +1361,23 @@ function makeGuideDiagrams() {
   };
 
   const devSvg = mk("svg", { viewBox: "0 0 220 92", width: "100%", height: "92", role: "img", "aria-label": "浏览器扩展页右上角开发者模式开关示意图" }, [
-    mk("rect", { x: 1, y: 1, width: 218, height: 90, rx: 6, fill: "#FFFFFF", stroke: "#B9C5D4" }),
-    mk("rect", { x: 1, y: 1, width: 218, height: 28, rx: 6, fill: "#EEF5FF" }),
-    mk("rect", { x: 14, y: 10, width: 52, height: 10, rx: 3, fill: "#B9C5D4" }),
-    mk("rect", { x: 130, y: 9, width: 40, height: 12, rx: 3, fill: "#B9C5D4" }),
-    mk("rect", { x: 176, y: 8, width: 30, height: 14, rx: 7, fill: "#2550AA" }),
-    mk("circle", { cx: 199, cy: 15, r: 5, fill: "#FFFFFF" }),
-    mk("rect", { x: 14, y: 40, width: 92, height: 16, rx: 4, fill: "#E4EFFF", stroke: "#2550AA" }),
-    mk("rect", { x: 22, y: 46, width: 76, height: 4, rx: 2, fill: "#2550AA" }),
+    mk("rect", { x: 1, y: 1, width: 218, height: 90, rx: 6, fill: "var(--bg-card)", stroke: "var(--border)" }),
+    mk("rect", { x: 1, y: 1, width: 218, height: 28, rx: 6, fill: "var(--bg-highlight)" }),
+    mk("rect", { x: 14, y: 10, width: 52, height: 10, rx: 3, fill: "var(--border)" }),
+    mk("rect", { x: 130, y: 9, width: 40, height: 12, rx: 3, fill: "var(--border)" }),
+    mk("rect", { x: 176, y: 8, width: 30, height: 14, rx: 7, fill: "var(--blue)" }),
+    mk("circle", { cx: 199, cy: 15, r: 5, fill: "var(--bg-card)" }),
+    mk("rect", { x: 14, y: 40, width: 92, height: 16, rx: 4, fill: "var(--bg-highlight)", stroke: "var(--blue)" }),
+    mk("rect", { x: 22, y: 46, width: 76, height: 4, rx: 2, fill: "var(--blue)" }),
   ]);
 
   const dropSvg = mk("svg", { viewBox: "0 0 220 92", width: "100%", height: "92", role: "img", "aria-label": "将扩展文件夹拖入浏览器扩展页示意图" }, [
-    mk("rect", { x: 1, y: 1, width: 218, height: 90, rx: 6, fill: "#FFFFFF", stroke: "#B9C5D4" }),
-    mk("rect", { x: 14, y: 14, width: 192, height: 64, rx: 6, fill: "#EEF5FF", stroke: "#2550AA", "stroke-dasharray": "5 3" }),
-    mk("rect", { x: 64, y: 26, width: 42, height: 32, rx: 4, fill: "#FFFFFF", stroke: "#2550AA" }),
-    mk("path", { d: "M64 34 H106", stroke: "#2550AA", "stroke-width": 1.5 }),
-    mk("path", { d: "M116 42 H146 M140 36 L146 42 L140 48", stroke: "#2550AA", "stroke-width": 2, fill: "none" }),
-    mk("rect", { x: 154, y: 28, width: 32, height: 28, rx: 4, fill: "#2550AA" }),
+    mk("rect", { x: 1, y: 1, width: 218, height: 90, rx: 6, fill: "var(--bg-card)", stroke: "var(--border)" }),
+    mk("rect", { x: 14, y: 14, width: 192, height: 64, rx: 6, fill: "var(--bg-highlight)", stroke: "var(--blue)", "stroke-dasharray": "5 3" }),
+    mk("rect", { x: 64, y: 26, width: 42, height: 32, rx: 4, fill: "var(--bg-card)", stroke: "var(--blue)" }),
+    mk("path", { d: "M64 34 H106", stroke: "var(--blue)", "stroke-width": 1.5 }),
+    mk("path", { d: "M116 42 H146 M140 36 L146 42 L140 48", stroke: "var(--blue)", "stroke-width": 2, fill: "none" }),
+    mk("rect", { x: 154, y: 28, width: 32, height: 28, rx: 4, fill: "var(--blue)" }),
   ]);
 
   return el("div", { className: "diagram-grid" }, [
@@ -1799,7 +1960,7 @@ function renderAsrPage() {
         text: asr.enabled ? "关闭语音增强" : "开启语音增强",
         onClick: () => void runAction(asr.enabled ? "正在关闭语音增强…" : "正在开启语音增强…", async () => {
           const res = await api.asrSetEnabled(!asr.enabled);
-          if (res.ok) setNotice("ok", !asr.enabled ? "已开启本地语音转写。" : "已关闭本地语音转写，完整回退为页面字幕模式。");
+          if (res.ok) setSectionNotice("asr-toggle", "ok", !asr.enabled ? "已开启本地语音转写。" : "已关闭本地语音转写，完整回退为页面字幕模式。");
           return res;
         }),
       }),
@@ -1841,6 +2002,7 @@ function renderAsrPage() {
   nodes.push(el("section", { className: "panel" }, [
     el("h2", { className: "panel-title", text: "语音转写开关与实时状态" }),
     ...statusItems,
+    renderSectionNotice("asr-toggle"),
   ]));
 
   // 增强包下载与管理卡片
@@ -1869,7 +2031,7 @@ function renderAsrPage() {
           text: "取消下载（保留断点）",
           onClick: () => void api.asrCancelDownload().then((res) => {
             if (res?.state) state.app = res.state;
-            setNotice("info", "已暂停下载，保留已下载断点。");
+            setSectionNotice("asr-pkg", "info", "已暂停下载，保留已下载断点。");
             render();
           }),
         }),
@@ -1905,8 +2067,8 @@ function renderAsrPage() {
           onClick: () => void runAction("正在导入增强包…", async () => {
             const res = await api.asrPickAndImport();
             if (res.canceled) return res;
-            if (res.ok) setNotice("ok", "已安装本地语音增强包并自动启用。");
-            else setNotice("err", res.message || "导入增强包失败");
+            if (res.ok) setSectionNotice("asr-pkg", "ok", "已安装本地语音增强包并自动启用。");
+            else setSectionNotice("asr-pkg", "err", res.message || "导入增强包失败");
             return res;
           }),
         }),
@@ -1936,9 +2098,9 @@ function renderAsrPage() {
           onClick: () => {
             void runAction("正在下载语音增强包…", async () => {
               const res = await api.asrDownload();
-              if (res?.ok) setNotice("ok", "语音增强包安装完成，已自动开启本地语音转写。");
-              else if (res?.aborted) setNotice("info", "已取消下载。");
-              else setNotice("err", res?.message || "下载增强包失败");
+              if (res?.ok) setSectionNotice("asr-pkg", "ok", "语音增强包安装完成，已自动开启本地语音转写。");
+              else if (res?.aborted) setSectionNotice("asr-pkg", "info", "已取消下载。");
+              else setSectionNotice("asr-pkg", "err", res?.message || "下载增强包失败");
               return res;
             });
           },
@@ -1951,8 +2113,8 @@ function renderAsrPage() {
           onClick: () => void runAction("正在导入增强包…", async () => {
             const res = await api.asrPickAndImport();
             if (res.canceled) return res;
-            if (res.ok) setNotice("ok", "已安装本地语音增强包并自动启用。");
-            else setNotice("err", res.message || "导入增强包失败");
+            if (res.ok) setSectionNotice("asr-pkg", "ok", "已安装本地语音增强包并自动启用。");
+            else setSectionNotice("asr-pkg", "err", res.message || "导入增强包失败");
             return res;
           }),
         }),
@@ -1968,9 +2130,9 @@ function renderAsrPage() {
               const res = await api.asrCheckManifest();
               if (res.ok && res.manifest?.bundle) {
                 const b = res.manifest.bundle;
-                setNotice("ok", `服务器当前版本 v${b.version}（${fmtBytes(b.size_bytes)}，SHA-256 ${String(b.sha256 || "").slice(0, 10)}…）`);
+                setSectionNotice("asr-pkg", "ok", `服务器当前版本 v${b.version}（${fmtBytes(b.size_bytes)}，SHA-256 ${String(b.sha256 || "").slice(0, 10)}…）`);
               } else {
-                setNotice("warn", res.message || `服务器暂未提供 ${asr.platformKey || "当前平台"} 的增强包`);
+                setSectionNotice("asr-pkg", "warn", res.message || `服务器暂未提供 ${asr.platformKey || "当前平台"} 的增强包`);
               }
             } finally {
               state.asrChecking = false;
@@ -1985,6 +2147,7 @@ function renderAsrPage() {
   nodes.push(el("section", { className: "panel" }, [
     el("h2", { className: "panel-title", text: "增强包下载与管理" }),
     ...pkgBody,
+    renderSectionNotice("asr-pkg"),
   ]));
 
   // 高级：镜像地址覆盖
@@ -2023,8 +2186,8 @@ function renderAsrPage() {
             const inputEl = document.getElementById("asr-mirror-input");
             if (inputEl) state.asrMirrorDraft = inputEl.value;
             const res = await api.asrSetMirrorUrl(state.asrMirrorDraft);
-            if (!res.ok) setNotice("err", res.message || "保存失败");
-            else setNotice("ok", "已保存增强包镜像地址。");
+            if (!res.ok) setSectionNotice("asr-mirror", "err", res.message || "保存失败");
+            else setSectionNotice("asr-mirror", "ok", "已保存增强包镜像地址。");
             return res;
           }),
         }),
@@ -2036,11 +2199,12 @@ function renderAsrPage() {
           onClick: () => void runAction("正在恢复默认下载源…", async () => {
             state.asrMirrorDraft = "";
             const res = await api.asrSetMirrorUrl("");
-            if (res.ok) setNotice("ok", "已恢复默认增强包下载源。");
+            if (res.ok) setSectionNotice("asr-mirror", "ok", "已恢复默认增强包下载源。");
             return res;
           }),
         }),
       ]),
+      renderSectionNotice("asr-mirror"),
     ]),
   ]);
 
@@ -2086,7 +2250,7 @@ function renderExtensionPage() {
           type: "button",
           className: "btn",
           text: "复制路径",
-          onClick: () => void copyWithToast(extDir, "已复制扩展文件夹路径。"),
+          onClick: () => void copyWithToast(extDir, "已复制扩展文件夹路径。", "ext-folder"),
         }),
         sync.status === "error" ? el("button", {
           type: "button",
@@ -2095,6 +2259,7 @@ function renderExtensionPage() {
           onClick: () => void runAction("正在重试同步扩展…", () => api.syncExtension()),
         }) : null,
       ]),
+      renderSectionNotice("ext-folder"),
       el("p", { className: syncClass, style: "margin-top:10px", text: syncText }),
     ]),
 
@@ -2119,7 +2284,7 @@ function renderExtensionPage() {
               type: "button",
               className: "btn-text",
               text: "复制地址",
-              onClick: () => void copyWithToast("chrome://extensions", "已复制 chrome://extensions，请粘贴到浏览器地址栏打开。"),
+              onClick: () => void copyWithToast("chrome://extensions", "已复制 chrome://extensions，请粘贴到浏览器地址栏打开。", "ext-steps"),
             }),
           ]),
         ]),
@@ -2132,6 +2297,7 @@ function renderExtensionPage() {
           el("div", { text: "把上面的扩展文件夹拖进页面，或点「加载已解压的扩展程序」后按上方定位方法选择该文件夹" }),
         ]),
       ]),
+      renderSectionNotice("ext-steps"),
       makeGuideDiagrams(),
       el("p", { className: "field-hint", style: "margin-top:8px", text: "示意图仅供参考，请以浏览器实际界面为准。" }),
     ]),
@@ -2271,7 +2437,7 @@ function renderExtensionSettingsPage() {
             syncGoalDraftFromDom();
             const text = state.goalDraft.trim();
             if (!text) {
-              setNotice("err", "请输入目标内容。");
+              setSectionNotice("ext-goal", "err", "请输入目标内容。");
               render();
               document.getElementById("ext-goal-text")?.focus();
               return;
@@ -2282,9 +2448,9 @@ function renderExtensionSettingsPage() {
               if (res?.ok) {
                 state.goalEditing = false;
                 state.goalDraft = "";
-                setNotice("ok", "目标已保存并同步到扩展。");
+                setSectionNotice("ext-goal", "ok", "目标已保存并同步到扩展。");
               } else {
-                setNotice("err", res?.message || "保存目标失败，草稿已保留。");
+                setSectionNotice("ext-goal", "err", res?.message || "保存目标失败，草稿已保留。");
               }
               return res;
             });
@@ -2297,13 +2463,14 @@ function renderExtensionSettingsPage() {
           text: "取消",
           onClick: () => {
             state.goalEditing = false;
-            setNotice(null, "");
+            setSectionNotice("ext-goal", null, "");
             render();
           },
         }),
       ]),
     );
   }
+  goalChildren.push(renderSectionNotice("ext-goal"));
   nodes.push(el("section", { className: "panel" }, goalChildren));
 
   // 2. 核验护航模式
@@ -2328,8 +2495,8 @@ function renderExtensionSettingsPage() {
         if (currentMode === modeKey) return;
         void runAction("正在切换护航模式…", async () => {
           const res = await api.setVerifySettings({ mode: modeKey });
-          if (res?.ok) setNotice("ok", `已切换为「${meta.label}」护航模式。`);
-          else setNotice("err", res?.message || "切换护航模式失败");
+          if (res?.ok) setSectionNotice("ext-verify-mode", "ok", `已切换为「${meta.label}」护航模式。`);
+          else setSectionNotice("ext-verify-mode", "err", res?.message || "切换护航模式失败");
           return res;
         });
       },
@@ -2340,8 +2507,8 @@ function renderExtensionSettingsPage() {
         const [nextKey, nextMeta] = modeEntries[nextIdx];
         void runAction("正在切换护航模式…", async () => {
           const res = await api.setVerifySettings({ mode: nextKey });
-          if (res?.ok) setNotice("ok", `已切换为「${nextMeta.label}」护航模式。`);
-          else setNotice("err", res?.message || "切换护航模式失败");
+          if (res?.ok) setSectionNotice("ext-verify-mode", "ok", `已切换为「${nextMeta.label}」护航模式。`);
+          else setSectionNotice("ext-verify-mode", "err", res?.message || "切换护航模式失败");
           return res;
         });
       },
@@ -2351,6 +2518,7 @@ function renderExtensionSettingsPage() {
     el("h2", { className: "panel-title", text: "核验护航模式" }),
     modeGroup,
     el("p", { className: "field-hint", style: "margin:0", text: VERIFY_MODES[currentMode].desc }),
+    renderSectionNotice("ext-verify-mode"),
   ]));
 
   // 3. 事实核验提醒（允许自动展开的说法）
@@ -2369,8 +2537,8 @@ function renderExtensionSettingsPage() {
           const ordered = VERIFY_CLAIM_KINDS.map(([k]) => k).filter((k) => nextMuted.has(k));
           void runAction("正在保存提醒设置…", async () => {
             const res = await api.setVerifySettings({ muted_kinds: ordered });
-            if (res?.ok) setNotice("ok", "事实核验提醒设置已保存。");
-            else setNotice("err", res?.message || "保存提醒设置失败");
+            if (res?.ok) setSectionNotice("ext-verify-kinds", "ok", "事实核验提醒设置已保存。");
+            else setSectionNotice("ext-verify-kinds", "err", res?.message || "保存提醒设置失败");
             return res;
           });
         },
@@ -2383,6 +2551,89 @@ function renderExtensionSettingsPage() {
     el("p", { style: "margin:0 0 4px;font-weight:600", text: "允许自动展开的说法" }),
     el("p", { className: "field-hint", style: "margin:0", text: "取消勾选后，对应类型的说法不会自动展开抽屉，仍可在「内容核验」中手动查看。" }),
     el("div", { className: "ext-kind-grid" }, kindChips),
+    renderSectionNotice("ext-verify-kinds"),
+  ]));
+
+  // 3.5 连续浏览提醒
+  const currentReminder = currentBrowseReminder(appState);
+  const reminderDraftVal = state.browseReminderDraft === "" ? String(currentReminder) : state.browseReminderDraft;
+
+  const commitBrowseReminder = (mins) => {
+    const num = Number(mins);
+    if (!Number.isInteger(num) || num < 0 || num > BROWSE_REMINDER_MAX) {
+      setSectionNotice("ext-browse-reminder", "err", `请输入 0 到 ${BROWSE_REMINDER_MAX} 之间的整数分钟（0 表示关闭）。`);
+      render();
+      return;
+    }
+    state.browseReminderDraft = String(num);
+    void runAction("正在保存连续浏览提醒…", async () => {
+      const res = await api.setDisplaySettings({ browseReminderMinutes: num });
+      if (res?.ok) {
+        setSectionNotice("ext-browse-reminder", "ok", num === 0 ? "已关闭连续浏览提醒。" : `已设定连续浏览 B 站满 ${num} 分钟提醒。`);
+      } else {
+        setSectionNotice("ext-browse-reminder", "err", res?.message || "保存连续浏览提醒失败");
+      }
+      return res;
+    });
+  };
+
+  const reminderInput = el("input", {
+    id: "ext-browse-reminder-input",
+    className: "num-input",
+    type: "number",
+    min: "0",
+    max: String(BROWSE_REMINDER_MAX),
+    step: "1",
+    inputmode: "numeric",
+    value: reminderDraftVal,
+    disabled: state.busy,
+    "aria-label": "连续浏览提醒分钟数",
+    onInput: (e) => { state.browseReminderDraft = e.target.value; },
+    onKeydown: (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitBrowseReminder(e.target.value.trim());
+      }
+    },
+  });
+
+  nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "连续浏览提醒" }),
+    el("div", { className: "preset-pills", role: "group", "aria-label": "常用提醒时长" },
+      BROWSE_REMINDER_PRESETS.map((mins) => el("button", {
+        type: "button",
+        className: "preset-pill",
+        "aria-pressed": String(currentReminder === mins),
+        disabled: state.busy,
+        text: mins === 0 ? "关闭" : `${mins} 分钟`,
+        onClick: () => commitBrowseReminder(mins),
+      })),
+    ),
+    el("div", { className: "slider-control-row" }, [
+      el("label", { for: "ext-browse-reminder-input", className: "field-hint", style: "margin:0", text: "自定义时长：" }),
+      el("span", { className: "num-input-wrap" }, [
+        reminderInput,
+        el("span", { className: "budget-unit", text: "分钟" }),
+      ]),
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "保存",
+        onClick: () => {
+          const domVal = document.getElementById("ext-browse-reminder-input")?.value ?? state.browseReminderDraft;
+          commitBrowseReminder(String(domVal).trim());
+        },
+      }),
+    ]),
+    el("p", {
+      className: "field-hint",
+      style: "margin:8px 0 0",
+      text: currentReminder > 0
+        ? `当前设定：跨 B 站标签页连续浏览满 ${currentReminder} 分钟时，悬浮球外环会柔和闪烁并提示已浏览时长。离开 B 站或窗口失焦超过 5 分钟自动重新计时；暂停采集时不计时。`
+        : "开启后，跨 B 站标签页连续浏览满设定时长时，悬浮球外环会柔和闪烁并提示已浏览时长。离开 B 站或窗口失焦超过 5 分钟自动重新计时；暂停采集时不计时。设为 0 表示关闭。",
+    }),
+    renderSectionNotice("ext-browse-reminder"),
   ]));
 
   // 4. 采集控制与数据导出
@@ -2408,8 +2659,8 @@ function renderExtensionSettingsPage() {
           const next = !paused;
           void runAction(next ? "正在暂停采集…" : "正在恢复采集…", async () => {
             const res = await api.setCapturePaused(next);
-            if (res?.ok) setNotice("ok", next ? "采集已暂停。" : "采集已恢复。");
-            else setNotice("err", res?.message || "切换采集状态失败");
+            if (res?.ok) setSectionNotice("ext-capture", "ok", next ? "采集已暂停。" : "采集已恢复。");
+            else setSectionNotice("ext-capture", "err", res?.message || "切换采集状态失败");
             return res;
           });
         },
@@ -2425,8 +2676,8 @@ function renderExtensionSettingsPage() {
         onClick: () => void runAction("正在导出浏览记录…", async () => {
           const res = await api.exportJsonl();
           if (res?.canceled) return res;
-          if (res?.ok) setNotice("ok", `浏览记录已导出至 ${res.filePath}`);
-          else setNotice("err", res?.message || "导出浏览记录失败");
+          if (res?.ok) setSectionNotice("ext-capture", "ok", `浏览记录已导出至 ${res.filePath}`);
+          else setSectionNotice("ext-capture", "err", res?.message || "导出浏览记录失败");
           return res;
         }),
       }),
@@ -2438,12 +2689,13 @@ function renderExtensionSettingsPage() {
         onClick: () => void runAction("正在导出测试报告…", async () => {
           const res = await api.exportDiagnostics();
           if (res?.canceled) return res;
-          if (res?.ok) setNotice("ok", `测试报告已导出至 ${res.filePath}`);
-          else setNotice("err", res?.message || "导出测试报告失败");
+          if (res?.ok) setSectionNotice("ext-capture", "ok", `测试报告已导出至 ${res.filePath}`);
+          else setSectionNotice("ext-capture", "err", res?.message || "导出测试报告失败");
           return res;
         }),
       }),
     ]),
+    renderSectionNotice("ext-capture"),
   ]));
 
   return nodes;
@@ -2456,18 +2708,163 @@ function renderSettingsPage() {
   const showFolderLabel = getShowFolderLabel(appState.platform);
   const autoLaunchSupported = appState.autoLaunchSupported !== false && appState.platform !== "linux";
 
-  const sizeGroup = el("div", { className: "segmented", role: "radiogroup", "aria-label": "文字大小" },
-    Object.entries(TEXT_SIZE_LABELS).map(([sizeKey, sizeLabel]) =>
+  const currentTheme = ["light", "dark", "system"].includes(cfg.theme) ? cfg.theme : "light";
+  const fontScale = currentFontScale(appState);
+  const orbSize = currentOrbSize(appState);
+
+  const themeEntries = Object.entries(THEME_LABELS);
+  const themeGroup = el("div", { className: "segmented", role: "radiogroup", "aria-label": "外观主题" },
+    themeEntries.map(([themeKey, themeLabel], idx) =>
       el("button", {
         type: "button",
         className: "seg-btn",
         role: "radio",
-        "aria-checked": String(cfg.textSize === sizeKey),
-        text: sizeLabel,
-        onClick: () => void runAction("", () => api.setTextSize(sizeKey)),
+        "aria-checked": String(currentTheme === themeKey),
+        tabindex: currentTheme === themeKey ? "0" : "-1",
+        disabled: state.busy,
+        text: themeLabel,
+        onClick: () => {
+          if (currentTheme === themeKey) return;
+          void runAction("", () => api.setDisplaySettings({ theme: themeKey }));
+        },
+        onKeydown: (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const nextIdx = e.key === "ArrowRight" ? (idx + 1) % themeEntries.length : (idx + themeEntries.length - 1) % themeEntries.length;
+          void runAction("", () => api.setDisplaySettings({ theme: themeEntries[nextIdx][0] }));
+        },
       }),
     ),
   );
+
+  // 字体比例滑块 + 数值输入
+  const commitFontScale = (raw) => {
+    const num = Math.round(Number(raw));
+    if (!Number.isFinite(num) || num < FONT_SCALE_MIN || num > FONT_SCALE_MAX) {
+      setSectionNotice("settings-display", "err", `字体比例需为 ${FONT_SCALE_MIN}% 到 ${FONT_SCALE_MAX}% 之间的整数。`);
+      render();
+      return;
+    }
+    if (num === currentFontScale(state.app)) {
+      applyRootAttributes(state.app);
+      return;
+    }
+    void runAction("", () => api.setDisplaySettings({ fontScale: num }));
+  };
+
+  const fontScaleLabel = el("div", { className: "setting-label", text: `界面字体比例：${fontScale}%` });
+  const fontScaleRange = el("input", {
+    id: "settings-font-scale-range",
+    className: "slider-input",
+    type: "range",
+    min: String(FONT_SCALE_MIN),
+    max: String(FONT_SCALE_MAX),
+    step: "5",
+    value: String(fontScale),
+    "aria-label": "界面字体比例滑块",
+    onInput: (e) => {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v)) {
+        fontScaleLabel.textContent = `界面字体比例：${v}%`;
+        fontScaleNumber.value = String(v);
+        document.documentElement.style.setProperty("--fs-scale", (v / 100).toFixed(2));
+      }
+    },
+    onChange: (e) => commitFontScale(e.target.value),
+  });
+  const fontScaleNumber = el("input", {
+    id: "settings-font-scale-input",
+    className: "num-input",
+    type: "number",
+    min: String(FONT_SCALE_MIN),
+    max: String(FONT_SCALE_MAX),
+    step: "1",
+    inputmode: "numeric",
+    value: String(fontScale),
+    "aria-label": "界面字体比例数值",
+    onChange: (e) => commitFontScale(e.target.value),
+    onKeydown: (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitFontScale(e.target.value);
+      }
+    },
+  });
+
+  // 悬浮球大小滑块 + 数值输入 + 等比实时预览
+  const commitOrbSize = (raw) => {
+    const num = Math.round(Number(raw));
+    if (!Number.isFinite(num) || num < ORB_SIZE_MIN || num > ORB_SIZE_MAX) {
+      setSectionNotice("settings-display", "err", `悬浮球直径需为 ${ORB_SIZE_MIN} 到 ${ORB_SIZE_MAX} 像素之间的整数。`);
+      render();
+      return;
+    }
+    if (num === currentOrbSize(state.app)) return;
+    void runAction("", () => api.setDisplaySettings({ orbSize: num }));
+  };
+
+  const orbSizeLabel = el("div", { className: "setting-label", text: `扩展悬浮球大小：${orbSize} px` });
+  const previewBall = el("div", {
+    className: "orb-preview-ball",
+    "aria-hidden": "true",
+    "data-compact": orbSize < 46 ? "1" : "0",
+  }, [
+    el("span", { className: "orb-preview-count", text: "12" }),
+    el("span", { className: "orb-preview-topic", text: "科技" }),
+  ]);
+  previewBall.style.setProperty("--preview-orb-size", `${orbSize}px`);
+  const previewDescTitle = el("div", { className: "orb-preview-title", text: `等比实时预览（${orbSize} px）` });
+
+  const updateOrbPreview = (v) => {
+    orbSizeLabel.textContent = `扩展悬浮球大小：${v} px`;
+    previewDescTitle.textContent = `等比实时预览（${v} px）`;
+    previewBall.style.setProperty("--preview-orb-size", `${v}px`);
+    previewBall.dataset.compact = v < 46 ? "1" : "0";
+  };
+
+  const orbSizeRange = el("input", {
+    id: "settings-orb-size-range",
+    className: "slider-input",
+    type: "range",
+    min: String(ORB_SIZE_MIN),
+    max: String(ORB_SIZE_MAX),
+    step: "2",
+    value: String(orbSize),
+    "aria-label": "扩展悬浮球大小滑块",
+    onInput: (e) => {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v)) {
+        orbSizeNumber.value = String(v);
+        updateOrbPreview(v);
+      }
+    },
+    onChange: (e) => commitOrbSize(e.target.value),
+  });
+  const orbSizeNumber = el("input", {
+    id: "settings-orb-size-input",
+    className: "num-input",
+    type: "number",
+    min: String(ORB_SIZE_MIN),
+    max: String(ORB_SIZE_MAX),
+    step: "1",
+    inputmode: "numeric",
+    value: String(orbSize),
+    "aria-label": "扩展悬浮球大小数值",
+    onInput: (e) => {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v) && v >= ORB_SIZE_MIN && v <= ORB_SIZE_MAX) {
+        orbSizeRange.value = String(v);
+        updateOrbPreview(v);
+      }
+    },
+    onChange: (e) => commitOrbSize(e.target.value),
+    onKeydown: (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitOrbSize(e.target.value);
+      }
+    },
+  });
 
   const serverText = host.state === "running"
     ? `运行中 · 端口 ${host.port}${host.startedAt ? " · " + fmtUptime(host.startedAt) : ""}`
@@ -2511,8 +2908,8 @@ function renderSettingsPage() {
             if (inputEl) state.relayOverrideDraft = inputEl.value;
             state.relayTestResult = null;
             const res = await api.setRelayUrlOverride(state.relayOverrideDraft);
-            if (!res.ok) setNotice("err", res.message || "地址更新失败");
-            else setNotice("ok", res.changed ? "已更新远程服务地址，请重新登录。" : "远程服务地址未变化。");
+            if (!res.ok) setSectionNotice("settings-relay", "err", res.message || "地址更新失败");
+            else setSectionNotice("settings-relay", "ok", res.changed ? "已更新远程服务地址，请重新登录。" : "远程服务地址未变化。");
             return res;
           }),
         }),
@@ -2525,11 +2922,12 @@ function renderSettingsPage() {
             state.relayOverrideDraft = cfg.relay?.defaultUrl || "";
             state.relayTestResult = null;
             const res = await api.setRelayUrlOverride("");
-            if (res.ok) setNotice("ok", "已恢复默认远程服务地址。");
+            if (res.ok) setSectionNotice("settings-relay", "ok", "已恢复默认远程服务地址。");
             return res;
           }),
         }),
       ]),
+      renderSectionNotice("settings-relay"),
     ]),
   ]);
 
@@ -2565,12 +2963,61 @@ function renderSettingsPage() {
   return [
     renderNotice(),
     el("h1", { className: "page-title", text: "设置与诊断" }),
-    el("p", { className: "page-desc", text: "调整显示字号、管理本机数据与查看本地服务运行状态。" }),
+    el("p", { className: "page-desc", text: "调整主题外观、字体比例与悬浮球大小，管理本机数据与本地服务运行状态。" }),
 
     el("section", { className: "panel" }, [
-      el("h2", { className: "panel-title", text: "显示" }),
-      sizeGroup,
-      el("p", { className: "field-hint", style: "margin:0", text: "同时作用于本窗口和 B 站页面中的 AI Watcher 抽屉（快捷键 Cmd/Ctrl +/-）。" }),
+      el("h2", { className: "panel-title", text: "显示与外观" }),
+
+      el("div", { className: "setting-block" }, [
+        el("div", { className: "setting-label", text: "外观主题" }),
+        themeGroup,
+        el("p", { className: "field-hint", style: "margin:4px 0 0", text: "同时作用于桌面端窗口与 B 站页面中的扩展抽屉。" }),
+      ]),
+
+      el("div", { className: "setting-block" }, [
+        fontScaleLabel,
+        el("div", { className: "slider-control-row" }, [
+          fontScaleRange,
+          el("span", { className: "num-input-wrap" }, [
+            fontScaleNumber,
+            el("span", { className: "budget-unit", text: "%" }),
+          ]),
+          el("button", {
+            type: "button",
+            className: "btn-text",
+            disabled: state.busy || fontScale === FONT_SCALE_DEFAULT,
+            text: "恢复 100%",
+            onClick: () => commitFontScale(FONT_SCALE_DEFAULT),
+          }),
+        ]),
+        el("p", { className: "field-hint", style: "margin:6px 0 0", text: "范围 85%–130%（快捷键 Cmd/Ctrl +/- 按 5% 调整）。" }),
+      ]),
+
+      el("div", { className: "setting-block" }, [
+        orbSizeLabel,
+        el("div", { className: "slider-control-row" }, [
+          orbSizeRange,
+          el("span", { className: "num-input-wrap" }, [
+            orbSizeNumber,
+            el("span", { className: "budget-unit", text: "px" }),
+          ]),
+          el("button", {
+            type: "button",
+            className: "btn-text",
+            disabled: state.busy || orbSize === ORB_SIZE_DEFAULT,
+            text: `恢复默认 (${ORB_SIZE_DEFAULT}px)`,
+            onClick: () => commitOrbSize(ORB_SIZE_DEFAULT),
+          }),
+        ]),
+        el("div", { className: "orb-preview-row" }, [
+          el("div", { className: "orb-preview-stage" }, [previewBall]),
+          el("div", {}, [
+            previewDescTitle,
+            el("p", { className: "field-hint orb-preview-hint", text: "范围 40–80 px，小于 46 px 时自动隐藏第二行主题小字。" }),
+          ]),
+        ]),
+      ]),
+      renderSectionNotice("settings-display"),
     ]),
 
     el("section", { className: "panel" }, [
@@ -2583,6 +3030,7 @@ function renderSettingsPage() {
         text: "清空数据…",
         onClick: () => openConfirmDialog(),
       }),
+      renderSectionNotice("settings-reset"),
     ]),
 
     el("section", { className: "panel" }, [
@@ -2651,22 +3099,270 @@ function renderSettingsPage() {
   ];
 }
 
+function renderGuidePage() {
+  return [
+    renderNotice(),
+    el("h1", { className: "page-title", text: "指标说明" }),
+    el("p", { className: "page-desc", text: "了解推荐观察各项统计指标的含义与局限、事实核验结论档位及浏览分析统计口径。" }),
+
+    el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "推荐观察指标解析（6 项）" }),
+      el("p", { className: "field-hint", style: "margin:0 0 10px", text: "所有指标均基于你在 B 站页面实际记录到的样本在本机计算，不推断平台对你的标签或意图。" }),
+      ...METRIC_GUIDE_ITEMS.map((item) => el("details", { className: "guide-item", open: true }, [
+        el("summary", { text: item.name }),
+        el("dl", { className: "guide-dl" }, [
+          el("dt", { text: "含义" }),
+          el("dd", { text: item.meaning }),
+          el("dt", { text: "怎么读" }),
+          el("dd", { text: item.read }),
+          el("dt", { text: "使用限制" }),
+          el("dd", { text: item.limit }),
+        ]),
+      ])),
+    ]),
+
+    el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "事实核验结论说明" }),
+      el("p", { className: "field-hint", style: "margin:0 0 10px", text: "事实核验仅针对视频中可查证的具体事实断言（如数据、时间、事件与引述），不给视频整体打分，也不代替你做判断。" }),
+      el("table", { className: "cap-table" }, [
+        el("thead", {}, [el("tr", {}, [el("th", { text: "结论档位" }), el("th", { text: "含义与证据条件" })])]),
+        el("tbody", {}, VERIFY_ASSESSMENT_GUIDE.map(([label, desc]) => el("tr", {}, [
+          el("td", { style: "font-weight:600;white-space:nowrap", text: label }),
+          el("td", { text: desc }),
+        ]))),
+      ]),
+    ]),
+
+    el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "浏览分析口径说明" }),
+      el("dl", { className: "guide-dl", style: "margin-top:0" }, [
+        el("dt", { text: "曝光门槛" }),
+        el("dd", { text: "浏览分析单独使用视口可见比例与停留时长门槛，与主画像的 DOM 加载统计区分开；两种口径均不能等同于你已完整阅读过每张卡片。" }),
+        el("dt", { text: "类别已知率" }),
+        el("dd", { text: "使用本机 4 层无模型静态分类器识别 12 个类目，零云端 Token 消耗；未命中任何已知特征的条目归为未知或「其他」。" }),
+        el("dt", { text: "结论边界" }),
+        el("dd", { text: "事件判定与「这次我看了什么 / 平台正在推荐什么」两栏依据全部由本机代码确定性生成，只描述可观察的现象，不做心理诊断，不推断平台画像。" }),
+      ]),
+    ]),
+  ];
+}
+
+function platformDisplayName(platform) {
+  if (platform === "darwin") return "macOS";
+  if (platform === "win32") return "Windows";
+  if (platform === "linux") return "Linux";
+  return platform || "未知系统";
+}
+
+function makeAboutLogoSvg() {
+  const svgNs = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs = {}, children = []) => {
+    const n = document.createElementNS(svgNs, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    for (const c of children) n.appendChild(c);
+    return n;
+  };
+  return mk("svg", {
+    class: "about-logo",
+    viewBox: "0 0 52 52",
+    role: "img",
+    "aria-label": "AI Watcher 图标",
+  }, [
+    mk("defs", {}, [
+      mk("radialGradient", { id: "aw-about-orb", cx: "36%", cy: "28%", r: "70%" }, [
+        mk("stop", { offset: "0%", "stop-color": "#60A5FA" }),
+        mk("stop", { offset: "55%", "stop-color": "#2563EB" }),
+        mk("stop", { offset: "100%", "stop-color": "#0F172A" }),
+      ]),
+    ]),
+    mk("rect", { x: 0, y: 0, width: 52, height: 52, rx: 12, fill: "url(#aw-about-orb)" }),
+    mk("circle", { cx: 26, cy: 26, r: 14, fill: "none", stroke: "#FFFFFF", "stroke-opacity": "0.85", "stroke-width": "2.4" }),
+    mk("circle", { cx: 26, cy: 26, r: 5.5, fill: "#FFFFFF" }),
+  ]);
+}
+
+function renderAboutPage() {
+  const appState = state.app;
+  const cfg = appState.config || {};
+  const host = appState.serverHost || {};
+  const sys = appState.systemInfo || {};
+  const sync = appState.extensionSync || {};
+  const showFolderLabel = getShowFolderLabel(appState.platform);
+  const osName = platformDisplayName(sys.platform || appState.platform);
+  const osSummary = [osName, sys.arch || "", sys.osRelease ? `(${sys.osRelease})` : ""].filter(Boolean).join(" ");
+  const runtimeSummary = [
+    sys.electronVersion ? `Electron ${sys.electronVersion}` : "",
+    sys.nodeVersion ? `Node.js ${sys.nodeVersion}` : "",
+    sys.chromeVersion ? `Chromium ${sys.chromeVersion}` : "",
+  ].filter(Boolean).join(" · ") || "—";
+  const hostSummary = host.state === "running"
+    ? `运行中 · 127.0.0.1:${host.port || 3789}`
+    : host.state === "port_in_use"
+      ? `端口被占用 · 127.0.0.1:${host.port || 3789}`
+      : `未运行（${host.state || "stopped"}）`;
+  const extVer = sync.version || appState.version || "0.1.0";
+  const extSyncNote = sync.status === "updated"
+    ? "（已更新，请在浏览器扩展页重载）"
+    : sync.status === "error"
+      ? "（同步异常）"
+      : "（已同步）";
+
+  const buildSanitizedSystemInfo = () => {
+    const modeText = MODE_LABELS[cfg.mode] || "仅本地分析";
+    const themeText = THEME_LABELS[cfg.theme] || "浅色";
+    return [
+      `AI Watcher 版本：v${appState.version || "0.1.0"}`,
+      `扩展同步版本：v${extVer} ${extSyncNote}`,
+      `操作系统：${osSummary}`,
+      `运行时：${runtimeSummary}`,
+      `本地服务：${hostSummary}`,
+      `连接模式：${modeText}`,
+      `外观配置：主题 ${themeText} · 字体比例 ${currentFontScale(appState)}% · 悬浮球 ${currentOrbSize(appState)}px`,
+      `（已脱敏：不含密钥、账号名、个人目录路径与浏览记录）`,
+    ].join("\n");
+  };
+
+  return [
+    renderNotice(),
+    el("h1", { className: "page-title", text: "关于" }),
+
+    el("section", { className: "panel" }, [
+      el("div", { className: "about-hero" }, [
+        makeAboutLogoSvg(),
+        el("div", {}, [
+          el("h2", { className: "about-name" }, [
+            "AI Watcher",
+            el("span", { className: "about-ver", text: `v${appState.version || "0.1.0"}` }),
+          ]),
+          el("p", { className: "about-tagline", text: "面向 B 站网页版的本地推荐观察与事实核验助手" }),
+        ]),
+      ]),
+    ]),
+
+    el("section", { className: "panel" }, [
+      el("div", { className: "asr-toggle-row" }, [
+        el("div", {}, [
+          el("h2", { className: "panel-title", style: "margin-bottom:4px", text: "新手引导" }),
+          el("p", { className: "field-hint", style: "margin:0", text: "随时重新查看 5 步快速上手导览（服务连接说明、扩展加载步骤与核心模块介绍）。" }),
+        ]),
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "重新查看新手引导",
+          onClick: () => {
+            state.onboardingStep = 1;
+            renderOnboarding();
+          },
+        }),
+      ]),
+    ]),
+
+    el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "系统与运行环境" }),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "操作系统" }),
+        el("span", { className: "kv-v", text: osSummary }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "应用版本" }),
+        el("span", { className: "kv-v", text: `v${appState.version || "0.1.0"}` }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "扩展版本" }),
+        el("span", { className: "kv-v", text: `v${extVer} ${extSyncNote}` }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "运行时" }),
+        el("span", { className: "kv-v", text: runtimeSummary }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "本地服务" }),
+        el("span", { className: "kv-v", text: hostSummary }),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "数据目录" }),
+        el("span", { className: "kv-v" }, [
+          appState.paths?.dataDir || "",
+          " ",
+          el("button", { type: "button", className: "btn-text", text: showFolderLabel, onClick: () => void api.openPath("data") }),
+        ]),
+      ]),
+      el("div", { className: "kv-line" }, [
+        el("span", { className: "kv-k", text: "扩展目录" }),
+        el("span", { className: "kv-v" }, [
+          appState.paths?.extensionDir || "",
+          " ",
+          el("button", { type: "button", className: "btn-text", text: showFolderLabel, onClick: () => void api.openPath("extension") }),
+        ]),
+      ]),
+      el("div", { className: "btn-row" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "复制系统信息",
+          onClick: () => void copyWithToast(buildSanitizedSystemInfo(), "已复制脱敏系统信息（不含密钥、账号名、个人目录与浏览记录）。", "about-sys"),
+        }),
+      ]),
+      renderSectionNotice("about-sys"),
+    ]),
+
+    el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: "隐私边界与开源致谢" }),
+      el("ul", { className: "asr-spec-list", style: "margin-top:0" }, [
+        el("li", { text: "本机优先：浏览记录、个人目标、统计与核验历史仅保存在本机数据目录中，可随时清空。" }),
+        el("li", { text: "最小采集边界：仅读取 B 站网页已渲染文字与用户打开字幕后显示的句子，不拦截网络，不代替用户操作平台。" }),
+        el("li", { text: "无音频落盘：可选「本地语音增强」仅在内存中离线实时转写，绝不写入音频文件或上传音频数据。" }),
+        el("li", { text: "开源组件致谢：Electron、Node.js、sherpa-onnx（Apache-2.0）、SenseVoice-Small（Apache-2.0）、Silero-VAD（MIT）。" }),
+      ]),
+    ]),
+  ];
+}
+
+function makeOnboardingDots(step) {
+  return el("div", { className: "ob-dots", "aria-hidden": "true" },
+    [1, 2, 3, 4, 5].map((i) => el("span", { className: `ob-dot${i <= step ? " done" : ""}` })),
+  );
+}
+
+async function finishOnboarding(destPage = null, externalUrl = null) {
+  await api.completeOnboarding();
+  state.onboardingStep = 0;
+  renderOnboarding();
+  if (destPage) switchPage(destPage);
+  else render();
+  if (externalUrl) void api.openExternal(externalUrl);
+}
+
 function renderOnboarding() {
   if (!state.onboardingStep) {
     onboardingBackdrop.hidden = true;
     return;
   }
+  const step = Math.max(1, Math.min(5, state.onboardingStep));
   onboardingBackdrop.hidden = false;
-  obStepTag.textContent = `步骤 ${state.onboardingStep} / 3`;
+  obStepTag.textContent = `步骤 ${step} / 5`;
+  obSkip.textContent = step === 5 ? "关闭" : "跳过";
 
-  if (state.onboardingStep === 1) {
+  if (step === 1) {
     obBody.replaceChildren(
+      makeOnboardingDots(1),
       el("h3", { id: "ob-title", text: "欢迎使用 AI Watcher" }),
-      el("p", { text: "AI Watcher 在本机运行并配合浏览器扩展工作，帮助你在 B 站进行推荐观察、内容核验与浏览分析。" }),
-      el("p", { className: "field-hint", text: "数据边界说明：你的浏览记录和个人目标仅保存在本机。在远程账号模式下，发送给远程中转站的是视频内容分析与公开检索请求；中转站仅记录调用次数与积分用量，不保存请求内容。" }),
-      el("div", { className: "btn-row", style: "justify-content:flex-end" }, [
+      el("p", { text: "AI Watcher 由「桌面端应用」与「浏览器扩展」配合工作，帮助你在 B 站进行推荐观察、内容核验与浏览分析。" }),
+      el("div", { className: "ob-info-list" }, [
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "桌面端与扩展的分工" }),
+          el("p", { className: "ob-info-desc", text: "桌面端在后台运行本地分析服务，集中管理服务连接、外观主题、字号、悬浮球与数据导出；浏览器扩展在 B 站页面右侧以悬浮球和抽屉呈现观察结果。" }),
+        ]),
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "隐私与数据边界" }),
+          el("p", { className: "ob-info-desc", text: "浏览记录、个人目标与统计结果仅保存在本机。绝不上传你的账号信息或整页隐私；仅在你使用联网分析功能时发送最小必要文本。" }),
+        ]),
+      ]),
+      el("div", { className: "ob-footer ob-footer-end" }, [
         el("button", {
-          type: "button", className: "btn btn-primary", text: "下一步：选择连接方式",
+          type: "button",
+          className: "btn btn-primary",
+          text: "下一步：了解服务连接",
           onClick: () => { state.onboardingStep = 2; renderOnboarding(); },
         }),
       ]),
@@ -2674,33 +3370,37 @@ function renderOnboarding() {
     return;
   }
 
-  if (state.onboardingStep === 2) {
+  if (step === 2) {
     obBody.replaceChildren(
-      el("h3", { id: "ob-title", text: "选择 AI 服务连接方式" }),
-      el("p", { text: "你可以登录项目组提供的远程账号，也可以填写自己的模型与博查 API Key，或先仅使用本地统计功能。" }),
-      el("div", { className: "btn-row" }, [
+      makeOnboardingDots(2),
+      el("h3", { id: "ob-title", text: "服务连接与 API 配置说明" }),
+      el("p", { text: "你可以按需选择以下三种连接方式，随时在「服务连接」页切换：" }),
+      el("div", { className: "ob-info-list" }, [
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "1. 远程账号服务（开箱即用）" }),
+          el("p", { className: "ob-info-desc", text: "使用项目组提供的邀请码注册并登录，按每日积分计费，无需自行申请任何接口密钥。" }),
+        ]),
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "2. 自定义 API Key（直连自己的服务商）" }),
+          el("p", { className: "ob-info-desc", text: "· 模型接口地址 + 模型名称 + 模型 API Key：负责事实核验抽断言/判立场、专业视角、观察叙述与推荐理由。" }),
+          el("p", { className: "ob-info-desc", text: "· 博查 API Key（来源检索）：负责事实核验与专业视角的公开来源检索；未填写时核验仅提示「待补证」。" }),
+        ]),
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "3. 仅本地分析（不联网、零费用）" }),
+          el("p", { className: "ob-info-desc", text: "即使不填写任何密钥，推荐观察统计、候选筛选、浏览分析与本机无模型静态分类仍全部正常运行。" }),
+        ]),
+      ]),
+      el("div", { className: "ob-footer" }, [
         el("button", {
-          type: "button", className: "btn btn-primary", text: "远程账号服务",
-          onClick: async () => {
-            await api.completeOnboarding();
-            state.onboardingStep = 0;
-            state.connTab = "relay";
-            switchPage("connection");
-            renderOnboarding();
-          },
+          type: "button",
+          className: "btn",
+          text: "上一步",
+          onClick: () => { state.onboardingStep = 1; renderOnboarding(); },
         }),
         el("button", {
-          type: "button", className: "btn", text: "自定义 API Key",
-          onClick: async () => {
-            await api.completeOnboarding();
-            state.onboardingStep = 0;
-            state.connTab = "byok";
-            switchPage("connection");
-            renderOnboarding();
-          },
-        }),
-        el("button", {
-          type: "button", className: "btn-text", text: "先跳过，查看扩展安装",
+          type: "button",
+          className: "btn btn-primary",
+          text: "下一步：加载浏览器扩展",
           onClick: () => { state.onboardingStep = 3; renderOnboarding(); },
         }),
       ]),
@@ -2708,29 +3408,107 @@ function renderOnboarding() {
     return;
   }
 
-  const extDir = state.app?.paths?.extensionDir || "";
-  const locateGuide = getLocateFolderGuide(state.app?.platform);
-  const showFolderLabel = getShowFolderLabel(state.app?.platform);
-  obBody.replaceChildren(
-    el("h3", { id: "ob-title", text: "将扩展加载到 Chrome / Edge" }),
-    el("p", { text: "1. 在浏览器打开 chrome://extensions 并开启「开发者模式」；2. 拖入下方扩展文件夹，或点「加载已解压的扩展程序」选择该目录。" }),
-    el("p", { className: "field-hint", style: "margin:0 0 8px", text: locateGuide.onboardingShort }),
-    el("div", { className: "mono-path", text: extDir }),
-    el("div", { className: "btn-row", style: "justify-content:space-between" }, [
-      el("div", { className: "btn-row", style: "margin:0" }, [
+  if (step === 3) {
+    const extDir = state.app?.paths?.extensionDir || "";
+    const locateGuide = getLocateFolderGuide(state.app?.platform);
+    const showFolderLabel = getShowFolderLabel(state.app?.platform);
+    obBody.replaceChildren(
+      makeOnboardingDots(3),
+      el("h3", { id: "ob-title", text: "将扩展加载到 Chrome / Edge" }),
+      el("p", { style: "margin:0 0 6px", text: "1. 在浏览器打开 chrome://extensions 并开启右上角「开发者模式」；2. 拖入下方扩展文件夹，或点「加载已解压的扩展程序」选择该目录。" }),
+      el("p", { className: "field-hint", style: "margin:0 0 8px", text: locateGuide.onboardingShort }),
+      el("div", { className: "mono-path", text: extDir }),
+      el("div", { className: "btn-row", style: "margin-top:8px" }, [
         el("button", { type: "button", className: "btn", text: showFolderLabel, onClick: () => void api.openPath("extension") }),
-        el("button", { type: "button", className: "btn", text: "复制路径", onClick: () => void copyWithToast(extDir, "已复制扩展文件夹路径。") }),
-        el("button", { type: "button", className: "btn", text: "复制 chrome://extensions", onClick: () => void copyWithToast("chrome://extensions", "已复制 chrome://extensions") }),
+        el("button", { type: "button", className: "btn", text: "复制路径", onClick: () => void copyWithToast(extDir, "已复制扩展文件夹路径。", "ob-ext") }),
+        el("button", { type: "button", className: "btn", text: "复制 chrome://extensions", onClick: () => void copyWithToast("chrome://extensions", "已复制 chrome://extensions", "ob-ext") }),
       ]),
+      renderSectionNotice("ob-ext"),
+      el("div", { className: "ob-footer" }, [
+        el("button", {
+          type: "button",
+          className: "btn",
+          text: "上一步",
+          onClick: () => { state.onboardingStep = 2; renderOnboarding(); },
+        }),
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "下一步：功能导览",
+          onClick: () => { state.onboardingStep = 4; renderOnboarding(); },
+        }),
+      ]),
+    );
+    return;
+  }
+
+  if (step === 4) {
+    obBody.replaceChildren(
+      makeOnboardingDots(4),
+      el("h3", { id: "ob-title", text: "桌面端核心功能导览" }),
+      el("div", { className: "ob-info-list" }, [
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "概览与托盘常驻" }),
+          el("p", { className: "ob-info-desc", text: "一览本地服务、模型、来源检索、扩展与语音增强状态；关闭窗口时默认退至托盘保持本地服务运行。" }),
+        ]),
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "用量与额度 · 本地语音增强" }),
+          el("p", { className: "ob-info-desc", text: "按北京时间统计模型 Token 与博查每日检索次数并可自设上限；按需下载开源语音包，为无字幕视频提供纯本机离线转写。" }),
+        ]),
+        el("div", { className: "ob-info-card" }, [
+          el("div", { className: "ob-info-title", text: "扩展设置 · 显示外观 · 指标说明与关于" }),
+          el("p", { className: "ob-info-desc", text: "统一配置浏览目标、核验护航模式与连续浏览提醒；自定义深浅色主题、字体比例与悬浮球大小；在「指标说明」查阅统计口径，在「关于」页可随时重看本引导。" }),
+        ]),
+      ]),
+      el("div", { className: "ob-footer" }, [
+        el("button", {
+          type: "button",
+          className: "btn",
+          text: "上一步",
+          onClick: () => { state.onboardingStep = 3; renderOnboarding(); },
+        }),
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "下一步：准备就绪",
+          onClick: () => { state.onboardingStep = 5; renderOnboarding(); },
+        }),
+      ]),
+    );
+    return;
+  }
+
+  obBody.replaceChildren(
+    makeOnboardingDots(5),
+    el("h3", { id: "ob-title", text: "一切准备就绪" }),
+    el("p", { text: "你可以立即前往配置 AI 服务连接，或直接打开 B 站体验本地推荐观察。后续随时可在左侧「关于」页重新打开这份引导。" }),
+    el("div", { className: "ob-footer" }, [
       el("button", {
-        type: "button", className: "btn btn-primary", text: "完成引导",
-        onClick: async () => {
-          await api.completeOnboarding();
-          state.onboardingStep = 0;
-          renderOnboarding();
-          render();
-        },
+        type: "button",
+        className: "btn",
+        text: "上一步",
+        onClick: () => { state.onboardingStep = 4; renderOnboarding(); },
       }),
+      el("div", { className: "btn-row ob-actions-inline" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "前往配置服务连接",
+          onClick: () => void finishOnboarding("connection"),
+        }),
+        el("button", {
+          type: "button",
+          className: "btn",
+          text: "打开 B 站开始体验",
+          onClick: () => void finishOnboarding("overview", "https://www.bilibili.com"),
+        }),
+        el("button", {
+          type: "button",
+          className: "btn-text",
+          text: "进入概览",
+          onClick: () => void finishOnboarding("overview"),
+        }),
+      ]),
     ]),
   );
 }
@@ -2764,16 +3542,16 @@ confirmOk.addEventListener("click", async () => {
   if (action === "uninstall-asr") {
     await runAction("正在卸载语音增强包…", async () => {
       const res = await api.asrUninstall();
-      if (res.ok) setNotice("ok", `已卸载语音增强包，释放 ${fmtBytes(res.freedBytes)} 空间。`);
-      else setNotice("err", res.message || "卸载失败");
+      if (res.ok) setSectionNotice("asr-pkg", "ok", `已卸载语音增强包，释放 ${fmtBytes(res.freedBytes)} 空间。`);
+      else setSectionNotice("asr-pkg", "err", res.message || "卸载失败");
       return res;
     });
     return;
   }
   await runAction("正在清空数据…", async () => {
     const res = await api.resetLocalData();
-    if (res.ok) setNotice("ok", "已清空本机浏览记录、目标和浏览分析数据。");
-    else setNotice("err", res.message || "本地服务未响应，数据未清空。");
+    if (res.ok) setSectionNotice("settings-reset", "ok", "已清空本机浏览记录、目标和浏览分析数据。");
+    else setSectionNotice("settings-reset", "err", res.message || "本地服务未响应，数据未清空。");
     return res;
   });
 });
@@ -2785,10 +3563,16 @@ obSkip.addEventListener("click", async () => {
   render();
 });
 
-async function copyWithToast(text, message) {
+async function copyWithToast(text, message, sectionKey = null) {
   await api.copyText(text);
-  setNotice("ok", message);
-  render();
+  if (sectionKey) {
+    setSectionNotice(sectionKey, "ok", message);
+    if (sectionKey === "ob-ext") renderOnboarding();
+    else render();
+  } else {
+    setNotice("ok", message);
+    render();
+  }
 }
 
 async function runAction(_label, fn) {
@@ -2816,6 +3600,7 @@ function switchPage(nextPage) {
     state.byokTestResult = null;
     state.relayTestResult = null;
     setNotice(null, "");
+    clearAllSectionNotices();
   }
   state.page = nextPage;
   navButtons.forEach((btn) => {
@@ -2835,9 +3620,11 @@ function switchPage(nextPage) {
     syncBudgetDraftFromData();
     void loadUsageData(state.usageDays, { silent: Boolean(currentUsageData()) });
   } else if (nextPage === "extension-settings") {
+    state.browseReminderDraft = String(currentBrowseReminder(state.app));
     void api.getExtensionSettings().then((res) => {
       if (res?.state) {
         state.app = res.state;
+        state.browseReminderDraft = String(currentBrowseReminder(res.state));
         applyRootAttributes(res.state);
         if (!state.goalEditing) render();
       }
@@ -2860,6 +3647,8 @@ function render() {
   else if (state.page === "asr") nodes = renderAsrPage();
   else if (state.page === "extension-settings") nodes = renderExtensionSettingsPage();
   else if (state.page === "settings") nodes = renderSettingsPage();
+  else if (state.page === "guide") nodes = renderGuidePage();
+  else if (state.page === "about") nodes = renderAboutPage();
   mount.replaceChildren(...nodes.filter(Boolean));
 }
 
@@ -2875,10 +3664,11 @@ api.onStateUpdated((next) => {
 api.onShortcut((action) => {
   if (action?.type === "nav") switchPage(action.page);
   if (action?.type === "zoom" && state.app) {
-    const order = ["standard", "large", "largest"];
-    const cur = order.indexOf(state.app.config.textSize);
-    const nextIdx = Math.min(order.length - 1, Math.max(0, (cur < 0 ? 0 : cur) + (action.dir > 0 ? 1 : -1)));
-    void runAction("", () => api.setTextSize(order[nextIdx]));
+    const cur = currentFontScale(state.app);
+    const nextScale = Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, cur + (action.dir > 0 ? 5 : -5)));
+    if (nextScale !== cur) {
+      void runAction("", () => api.setDisplaySettings({ fontScale: nextScale }));
+    }
   }
 });
 

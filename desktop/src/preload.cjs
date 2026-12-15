@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld("aiWatcherDesktop", {
   testCurrent: () => ipcRenderer.invoke("connection:test-current"),
   switchMode: (mode) => ipcRenderer.invoke("mode:switch", mode),
   setTextSize: (size) => ipcRenderer.invoke("settings:text-size", size),
+  setDisplaySettings: (patch) => ipcRenderer.invoke("settings:display", patch),
   resetLocalData: () => ipcRenderer.invoke("settings:reset-data"),
   setRelayUrlOverride: (url) => ipcRenderer.invoke("settings:relay-url", url),
   setGeneralOptions: (patch) => ipcRenderer.invoke("settings:general", patch),

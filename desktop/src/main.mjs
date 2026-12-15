@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, shell } from "electron";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import { join } from "node:path";
 import { LOCAL_PORT, configureUserDataPath, readRuntimeDefaults, resolvePaths } from "./paths.mjs";
 import { createConfigStore } from "./config-store.mjs";
@@ -20,8 +21,6 @@ if (!gotLock) {
   process.exit(0);
 }
 
-nativeTheme.themeSource = "light";
-
 const defaults = readRuntimeDefaults();
 const paths = resolvePaths();
 let serverHost = null;
@@ -30,6 +29,31 @@ const configStore = createConfigStore({
   defaultRelayUrl: defaults.relayUrl,
   log: (msg) => serverHost?.pushLog?.(msg),
 });
+
+function applyNativeTheme(theme) {
+  nativeTheme.themeSource = ["light", "dark", "system"].includes(theme) ? theme : "light";
+}
+
+function displayPayloadFromConfig(cfg) {
+  return {
+    text_size: cfg.textSize || "standard",
+    font_scale: Number.isInteger(cfg.fontScale) ? cfg.fontScale : 100,
+    orb_size: Number.isInteger(cfg.orbSize) ? cfg.orbSize : 56,
+    theme: ["light", "dark", "system"].includes(cfg.theme) ? cfg.theme : "light",
+    browse_reminder_minutes: Number.isInteger(cfg.browseReminderMinutes) ? cfg.browseReminderMinutes : 0,
+  };
+}
+
+function displayFp(obj) {
+  return JSON.stringify([
+    obj.font_scale ?? 100,
+    obj.orb_size ?? 56,
+    obj.theme ?? "light",
+    obj.browse_reminder_minutes ?? 0,
+  ]);
+}
+
+applyNativeTheme(configStore.getPublicConfig().theme);
 
 let mainWindow = null;
 let tray = null;
@@ -41,7 +65,7 @@ let latestServerStatus = null;
 let latestUsage = null;
 let latestGoal = null;
 let latestVerifySettings = null;
-let lastSyncedDisplaySize = "standard";
+let lastSyncedDisplayFp = "";
 let lastCrashNotifiedAt = 0;
 
 serverHost = createServerHost({
@@ -62,9 +86,12 @@ serverHost = createServerHost({
     broadcastState();
   },
   onAutoRecovered: async () => {
-    await syncRuntimeConfigToServer();
-    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
-    await refreshServerState();
+    await syncRuntimeToServer();
+    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    await serverHost.setDisplaySettings(dispPayload);
+    lastSyncedDisplayFp = displayFp(dispPayload);
+    await refreshServerSnapshot({ includeQuota: false });
+    broadcastState();
   },
 });
 
@@ -92,6 +119,14 @@ function buildAppState() {
   return {
     version: defaults.version,
     platform: process.platform,
+    systemInfo: {
+      platform: process.platform,
+      arch: process.arch,
+      osRelease: os.release(),
+      electronVersion: process.versions.electron || "",
+      nodeVersion: process.versions.node || "",
+      chromeVersion: process.versions.chrome || "",
+    },
     paths: {
       dataDir: paths.dataDir,
       extensionDir: paths.extensionTargetDir,
@@ -192,10 +227,23 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
         muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : [],
       };
     }
-    if (disp.ok && disp.data?.text_size && disp.data.text_size !== lastSyncedDisplaySize) {
-      lastSyncedDisplaySize = disp.data.text_size;
-      configStore.updateGeneral({ textSize: disp.data.text_size });
-      applyWindowMinSize(disp.data.text_size);
+    if (disp.ok && disp.data) {
+      const nextFp = displayFp(disp.data);
+      if (nextFp !== lastSyncedDisplayFp) {
+        lastSyncedDisplayFp = nextFp;
+        const patch = {};
+        if (Number.isInteger(disp.data.font_scale)) patch.fontScale = disp.data.font_scale;
+        else if (disp.data.text_size) patch.textSize = disp.data.text_size;
+        if (Number.isInteger(disp.data.orb_size)) patch.orbSize = disp.data.orb_size;
+        if (["light", "dark", "system"].includes(disp.data.theme)) patch.theme = disp.data.theme;
+        if (Number.isInteger(disp.data.browse_reminder_minutes)) patch.browseReminderMinutes = disp.data.browse_reminder_minutes;
+        if (Object.keys(patch).length) {
+          configStore.updateGeneral(patch);
+          const updatedCfg = configStore.getPublicConfig();
+          applyNativeTheme(updatedCfg.theme);
+          applyWindowMinSize(updatedCfg.textSize);
+        }
+      }
     }
   } else {
     latestServerStatus = null;
@@ -240,8 +288,9 @@ async function restartAndSync() {
   const res = await serverHost.restart();
   if (res.ok) {
     await syncRuntimeToServer();
-    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
-    lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    await serverHost.setDisplaySettings(dispPayload);
+    lastSyncedDisplayFp = displayFp(dispPayload);
   }
   await refreshServerSnapshot({ includeQuota: true });
   broadcastState();
@@ -286,7 +335,7 @@ function createWindow() {
     ...(Number.isFinite(bounds.x) && Number.isFinite(bounds.y) ? { x: bounds.x, y: bounds.y } : {}),
     minWidth: minW,
     minHeight: minH,
-    backgroundColor: "#F6F8FA",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0F172A" : "#EEF1F6",
     title: "AI Watcher",
     icon: join(paths.assetsDir, "icon.png"),
     show: false,
@@ -414,6 +463,8 @@ function installMenu() {
         { label: "语音增强", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "asr" }) },
         { label: "扩展设置", accelerator: "CmdOrCtrl+6", click: () => sendShortcut({ type: "nav", page: "extension-settings" }) },
         { label: "设置与诊断", accelerator: "CmdOrCtrl+7", click: () => sendShortcut({ type: "nav", page: "settings" }) },
+        { label: "指标说明", accelerator: "CmdOrCtrl+8", click: () => sendShortcut({ type: "nav", page: "guide" }) },
+        { label: "关于", accelerator: "CmdOrCtrl+9", click: () => sendShortcut({ type: "nav", page: "about" }) },
         { type: "separator" },
         { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
         { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
@@ -653,15 +704,48 @@ function registerIpc() {
     return { ok: true, state };
   });
 
-  ipcMain.handle("settings:text-size", async (_e, size) => {
-    const valid = size === "xlarge" ? "largest" : ["standard", "large", "largest"].includes(size) ? size : "standard";
-    lastSyncedDisplaySize = valid;
-    configStore.updateGeneral({ textSize: valid });
-    applyWindowMinSize(valid);
-    await serverHost.setDisplaySettings(valid);
+  async function applyDisplaySettingsPatch(patch = {}) {
+    const generalPatch = {};
+    if (patch.fontScale != null || patch.font_scale != null) {
+      const raw = Number(patch.fontScale ?? patch.font_scale);
+      if (Number.isFinite(raw)) generalPatch.fontScale = Math.round(Math.max(85, Math.min(130, raw)));
+    } else if (patch.textSize != null || patch.text_size != null) {
+      const raw = patch.textSize ?? patch.text_size;
+      const valid = raw === "xlarge" ? "largest" : ["standard", "large", "largest"].includes(raw) ? raw : null;
+      if (valid) generalPatch.textSize = valid;
+    }
+    if (patch.orbSize != null || patch.orb_size != null) {
+      const raw = Number(patch.orbSize ?? patch.orb_size);
+      if (Number.isFinite(raw)) generalPatch.orbSize = Math.round(Math.max(40, Math.min(80, raw)));
+    }
+    if (patch.theme != null && ["light", "dark", "system"].includes(patch.theme)) {
+      generalPatch.theme = patch.theme;
+    }
+    if (patch.browseReminderMinutes != null || patch.browse_reminder_minutes != null) {
+      const raw = Number(patch.browseReminderMinutes ?? patch.browse_reminder_minutes);
+      if (Number.isFinite(raw)) generalPatch.browseReminderMinutes = Math.round(Math.max(0, Math.min(240, raw)));
+    }
+    if (Object.keys(generalPatch).length) {
+      configStore.updateGeneral(generalPatch);
+    }
+    const cfg = configStore.getPublicConfig();
+    applyNativeTheme(cfg.theme);
+    applyWindowMinSize(cfg.textSize);
+    const payload = displayPayloadFromConfig(cfg);
+    lastSyncedDisplayFp = displayFp(payload);
+    await serverHost.setDisplaySettings(payload);
     const state = buildAppState();
     broadcastState();
     return { ok: true, state };
+  }
+
+  ipcMain.handle("settings:text-size", async (_e, size) => {
+    const valid = size === "xlarge" ? "largest" : ["standard", "large", "largest"].includes(size) ? size : "standard";
+    return applyDisplaySettingsPatch({ textSize: valid });
+  });
+
+  ipcMain.handle("settings:display", async (_e, patch = {}) => {
+    return applyDisplaySettingsPatch(patch);
   });
 
   ipcMain.handle("settings:reset-data", async () => {
@@ -1001,7 +1085,8 @@ app.on("activate", () => {
 });
 
 app.whenReady().then(async () => {
-  lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+  const initialDisplay = displayPayloadFromConfig(configStore.getPublicConfig());
+  lastSyncedDisplayFp = displayFp(initialDisplay);
   installMenu();
   registerIpc();
 
@@ -1023,8 +1108,9 @@ app.whenReady().then(async () => {
   const started = await serverHost.start();
   if (started.ok) {
     await syncRuntimeToServer();
-    await serverHost.setDisplaySettings(configStore.getPublicConfig().textSize);
-    lastSyncedDisplaySize = configStore.getPublicConfig().textSize;
+    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    await serverHost.setDisplaySettings(dispPayload);
+    lastSyncedDisplayFp = displayFp(dispPayload);
     asrController.startPolling();
   }
   await refreshServerSnapshot({ includeQuota: true });

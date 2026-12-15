@@ -142,9 +142,12 @@ test("外链一律显示视频标题，标题缺失才回退 URL", () => {
 
 test("统一抽屉：两个主入口、独立统计依据与固定数据披露", () => {
   const src = read("extension/content/overlay.js");
-  for (const fn of ["renderConclusion", "renderExposure", "renderSuggestions", "renderRecommendations", "renderDetails", "renderFooter", "initSettingsSync"]) {
+  for (const fn of ["renderConclusion", "renderExposure", "renderRecommendations", "renderDetails", "renderFooter", "initSettingsSync"]) {
     assert(new RegExp("function " + fn + "\\(").test(src), "缺少 " + fn);
   }
+  assert(!/function renderSuggestions\(/.test(src), "概览页「建议」区块应已移除");
+  assert(!/function renderRecent\(/.test(src), "概览页「近期轨迹」区块应已移除");
+  assert(!/function renderMetricGuide\(/.test(src), "「指标解析」应已迁入桌面端");
   for (const [tab, label] of [["profile", "推荐观察"], ["verify", "内容核验"]]) {
     assert(src.includes('tabButton(nodes.tabs, tabs, "' + tab + '", "' + label + '"'), "缺少入口：" + label);
   }
@@ -195,15 +198,13 @@ test("抽屉保留手动刷新入口、renderSeq 观测点与桌面端设置引�
   return "头部刷新 + renderSeq + 桌面端引导";
 });
 
-test("建议的搜索链接与视频链接分开渲染，且不硬编码搜索地址", () => {
+test("延伸浏览的搜索入口与视频链接分开渲染，且不硬编码搜索地址", () => {
   const src = read("extension/content/overlay.js");
-  assert(/sug.search && sug.search.url/.test(src), "未渲染 sug.search");
-  assert(/search.dataset.role = "search-link"/.test(src), "搜索链接缺少 data-role 标记（无法与视频链接区分）");
-  assert(/去搜索：/.test(src), "搜索链接文案未标明「去搜索」");
-  assert(/\.aw-ev a\[data-role="search-link"\]\s*\{[^}]*color:\s*[^;}\s]+/.test(src), "搜索链接没有独立样式");
+  assert(/profile\?\.recommendation_state\?\.search/.test(src), "未读取服务端提供的搜索入口");
+  assert(/dataset\.role = "search-link"/.test(src), "搜索链接缺少 data-role 标记（无法与视频链接区分）");
+  assert(/去 B 站搜索：/.test(src), "搜索链接文案未标明「去 B 站搜索」");
+  assert(/\.aw-rec-search-card\s*\{/.test(src), "搜索链接没有独立样式");
   assert(!/search\.bilibili\.com/.test(src), "扩展里不该硬编码搜索地址，应由服务端给出");
-  // 建议区的证据必须经 titleMap 命中才渲染，不能拿 alert 证据兜底冒充"你看过的"
-  assert(/const map = titleMap\(p\);/.test(src), "建议区未使用 titleMap 校验证据");
   return "搜索链接独立样式 + 地址来自服务端";
 });
 

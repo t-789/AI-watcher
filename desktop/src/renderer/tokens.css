@@ -1,41 +1,75 @@
-:root {
+:root,
+:root[data-resolved-theme="light"] {
   color-scheme: light;
-  --bg-nav: #EEF5FF;
-  --bg-content: #F6F8FA;
+  --bg-nav: #F7F8FB;
+  --bg-content: #EEF1F6;
   --bg-card: #FFFFFF;
-  --bg-highlight: #E4EFFF;
-  --ink: #172136;
-  --ink-muted: #56667B;
-  --blue: #2550AA;
-  --blue-hover: #1D418C;
-  --line: #B9C5D4;
-  --border: #697B92;
-  --ok: #1F7A4D;
-  --ok-bg: #E6F4EC;
-  --warn: #A15C00;
-  --warn-bg: #FEF3E2;
-  --err: #B42318;
-  --err-bg: #FEECEB;
-  --radius: 6px;
-  --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --bg-well: #F4F6FA;
+  --bg-highlight: #EAF1FF;
+  --bg-hover: #F1F5F9;
+  --ink: #0B1120;
+  --ink-muted: #475569;
+  --blue: #2563EB;
+  --blue-hover: #1D4ED8;
+  --blue-btn: #2563EB;
+  --blue-btn-hover: #1D4ED8;
+  --line: rgba(11, 17, 32, 0.12);
+  --border: rgba(11, 17, 32, 0.22);
+  --track-bg: #DCE3EE;
+  --ok: #15803D;
+  --ok-bg: #ECFDF5;
+  --ok-border: #A7F3D0;
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --err: #B91C1C;
+  --err-bg: #FEF2F2;
+  --err-border: #FECACA;
+  --backdrop: rgba(11, 17, 32, 0.45);
+  --radius: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --fs-title: 20px;
-  --fs-heading: 17px;
-  --fs-body: 15px;
-  --fs-sub: 13px;
+  --fs-scale: 1;
+  --fs-title: calc(20px * var(--fs-scale));
+  --fs-heading: calc(17px * var(--fs-scale));
+  --fs-body: calc(15px * var(--fs-scale));
+  --fs-sub: calc(13px * var(--fs-scale));
+}
+
+:root[data-resolved-theme="dark"] {
+  color-scheme: dark;
+  --bg-nav: #111C31;
+  --bg-content: #0F172A;
+  --bg-card: #1E293B;
+  --bg-well: #0B1220;
+  --bg-highlight: rgba(59, 130, 246, 0.18);
+  --bg-hover: #263449;
+  --ink: #F1F5F9;
+  --ink-muted: #CBD5E1;
+  --blue: #60A5FA;
+  --blue-hover: #93C5FD;
+  --blue-btn: #2563EB;
+  --blue-btn-hover: #1D4ED8;
+  --line: rgba(148, 163, 184, 0.20);
+  --border: rgba(148, 163, 184, 0.34);
+  --track-bg: #334155;
+  --ok: #34D399;
+  --ok-bg: rgba(16, 185, 129, 0.16);
+  --ok-border: rgba(52, 211, 153, 0.36);
+  --warn: #FBBF24;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-border: rgba(251, 191, 36, 0.36);
+  --err: #F87171;
+  --err-bg: rgba(239, 68, 68, 0.16);
+  --err-border: rgba(248, 113, 113, 0.36);
+  --backdrop: rgba(2, 6, 23, 0.68);
 }
 
 :root[data-text-size="large"] {
-  --fs-title: 23px;
-  --fs-heading: 19.55px;
-  --fs-body: 17.25px;
-  --fs-sub: 14.95px;
+  --fs-scale: 1.15;
 }
 
 :root[data-text-size="largest"] {
-  --fs-title: 26px;
-  --fs-heading: 22.1px;
-  --fs-body: 19.5px;
-  --fs-sub: 16.9px;
+  --fs-scale: 1.3;
 }

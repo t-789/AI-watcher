@@ -6,7 +6,7 @@ import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
 import { classifyRecommendations } from "../core/recommend-fit.js";
 import { isPrimaryRecommendationExposure } from "./primary-exposure.js";
-import { SEARCH, TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
+import { SEARCH, TOPIC_LABELS, TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
 import {
   beijingDayKey,
   MAX_SEARCH_DAILY_BUDGET,
@@ -279,16 +279,16 @@ export function createApp(deps = {}) {
     const bvItem = store.getItem(bvId);
     const base = bvItem ?? fallbackObs;
     if (!base) return { item: null, created: false };
-    const hasAi = bvItem?.annotation?.status === "ai" || bvItem?.annotation?.status === "local";
+    const hasAnnotation = ["ai", "local", "manual"].includes(bvItem?.annotation?.status);
     const partItem = {
       ...base,
       content_id: partId,
       canonical_key: partKey,
       url: rawUrl || base.url,
-      topics: hasAi ? (bvItem.topics ?? []) : [],
-      facets: hasAi ? (bvItem.facets ?? []) : [],
-      value_notes: hasAi ? (bvItem.value_notes ?? null) : null,
-      annotation: hasAi ? { ...bvItem.annotation } : { status: "pending", model: null, at: null },
+      topics: hasAnnotation ? (bvItem.topics ?? []) : [],
+      facets: hasAnnotation ? (bvItem.facets ?? []) : [],
+      value_notes: hasAnnotation ? (bvItem.value_notes ?? null) : null,
+      annotation: hasAnnotation ? { ...bvItem.annotation } : { status: "pending", model: null, at: null },
     };
     const saved = store.upsertItem(partItem);
     return { item: saved, created: true };
@@ -662,9 +662,10 @@ export function createApp(deps = {}) {
       // 叙述失败不影响统计主体：保持降级 ai 字段照常返回
     }
     // 契约 §10.3：推荐列表只增字段；顺序/条目/url 仍以确定性排序为准，AI 只写 why
-    const recommendations = await attachReasons(candidates, reasons, snapshot);
+    const recommendations = await attachReasons(candidates, reasons, snapshot, items);
     // 标注进度必须随画像一起返回，界面才能区分"AI 正在标注"和"AI 标不出来"
     const progress = safeLabelerStatus(labeler);
+    const recSearch = buildGoalSearchLink(goal, recommendationFit, recommendations);
     sendJSON(res, 200, {
       ...snapshot,
       ...(pendingGoal && snapshot.goal?.present ? { goal: { ...snapshot.goal, analysis_pending: true } } : {}),
@@ -677,6 +678,7 @@ export function createApp(deps = {}) {
           irrelevant: recommendationFit.counts.irrelevant,
           insufficient: recommendationFit.counts.insufficient,
           seen: recommendationFit.counts.seen,
+          ...(recSearch ? { search: recSearch } : {}),
         }
         : null,
       ai: {
@@ -866,21 +868,94 @@ export function createApp(deps = {}) {
     res.end(text);
   }
 
-  async function handleDisplaySettings(req, res) {
-    const normalizeSize = (value) => {
-      if (value === "xlarge") return "largest";
-      return value === "standard" || value === "large" || value === "largest" ? value : null;
+  const DISPLAY_SIZE_TO_SCALE = Object.freeze({ standard: 100, large: 115, largest: 130 });
+  const DISPLAY_THEMES = new Set(["light", "dark", "system"]);
+  const normalizeDisplaySize = (value) => {
+    if (value === "xlarge") return "largest";
+    return value === "standard" || value === "large" || value === "largest" ? value : null;
+  };
+  const scaleToDisplaySize = (scale) => (scale < 108 ? "standard" : scale <= 122 ? "large" : "largest");
+  const parseStoredInt = (raw, min, max, fallback) => {
+    if (raw == null || !/^\d+$/.test(String(raw).trim())) return fallback;
+    const n = Number(String(raw).trim());
+    return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+  };
+  function readDisplaySettings() {
+    const read = (key) => (typeof store.getConfig === "function" ? store.getConfig(key) : null);
+    const savedSize = normalizeDisplaySize(read("display_text_size"));
+    const savedScaleRaw = read("display_font_scale");
+    const savedScale = parseStoredInt(savedScaleRaw, 85, 130, null);
+    const fontScale = savedScale !== null ? savedScale : (savedSize ? DISPLAY_SIZE_TO_SCALE[savedSize] : 100);
+    const textSize = savedScale !== null ? scaleToDisplaySize(fontScale) : (savedSize ?? "standard");
+    const orbSize = parseStoredInt(read("display_orb_size"), 40, 80, 56);
+    const rawTheme = read("display_theme");
+    const theme = DISPLAY_THEMES.has(rawTheme) ? rawTheme : "light";
+    const browseReminderMinutes = parseStoredInt(read("display_browse_reminder_minutes"), 0, 240, 0);
+    return {
+      text_size: textSize,
+      font_scale: fontScale,
+      orb_size: orbSize,
+      theme,
+      browse_reminder_minutes: browseReminderMinutes,
     };
+  }
+
+  async function handleDisplaySettings(req, res) {
     if (req.method === "GET") {
-      const saved = typeof store.getConfig === "function" ? store.getConfig("display_text_size") : null;
-      sendJSON(res, 200, { ok: true, text_size: normalizeSize(saved) ?? "standard" });
+      sendJSON(res, 200, { ok: true, ...readDisplaySettings() });
       return;
     }
     const body = await readJSON(req);
-    const nextSize = normalizeSize(body?.text_size);
-    if (!nextSize) throw new HttpError(400, "BAD_REQUEST", "text_size 必须是 standard、large 或 largest");
-    if (typeof store.setConfig === "function") store.setConfig("display_text_size", nextSize);
-    sendJSON(res, 200, { ok: true, text_size: nextSize });
+    const hasTextSize = Object.hasOwn(body, "text_size");
+    const hasFontScale = Object.hasOwn(body, "font_scale");
+    const hasOrbSize = Object.hasOwn(body, "orb_size");
+    const hasTheme = Object.hasOwn(body, "theme");
+    const hasBrowseReminder = Object.hasOwn(body, "browse_reminder_minutes");
+    if (!hasTextSize && !hasFontScale && !hasOrbSize && !hasTheme && !hasBrowseReminder) {
+      throw new HttpError(400, "BAD_REQUEST", "至少需要提供一项显示设置字段");
+    }
+    const updates = [];
+    let validatedSize = null;
+    if (hasTextSize) {
+      validatedSize = normalizeDisplaySize(body.text_size);
+      if (!validatedSize) throw new HttpError(400, "BAD_REQUEST", "text_size 必须是 standard、large 或 largest");
+    }
+    if (hasFontScale) {
+      const raw = body.font_scale;
+      if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 85 || raw > 130) {
+        throw new HttpError(400, "BAD_REQUEST", "font_scale 必须是 85 到 130 之间的整数");
+      }
+      updates.push(["display_font_scale", String(raw)]);
+      updates.push(["display_text_size", scaleToDisplaySize(raw)]);
+    } else if (hasTextSize && validatedSize) {
+      updates.push(["display_text_size", validatedSize]);
+      updates.push(["display_font_scale", String(DISPLAY_SIZE_TO_SCALE[validatedSize])]);
+    }
+    if (hasOrbSize) {
+      const raw = body.orb_size;
+      if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 40 || raw > 80) {
+        throw new HttpError(400, "BAD_REQUEST", "orb_size 必须是 40 到 80 之间的整数");
+      }
+      updates.push(["display_orb_size", String(raw)]);
+    }
+    if (hasTheme) {
+      const raw = typeof body.theme === "string" ? body.theme.trim() : "";
+      if (!DISPLAY_THEMES.has(raw)) {
+        throw new HttpError(400, "BAD_REQUEST", "theme 必须是 light、dark 或 system");
+      }
+      updates.push(["display_theme", raw]);
+    }
+    if (hasBrowseReminder) {
+      const raw = body.browse_reminder_minutes;
+      if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 0 || raw > 240) {
+        throw new HttpError(400, "BAD_REQUEST", "browse_reminder_minutes 必须是 0 到 240 之间的整数");
+      }
+      updates.push(["display_browse_reminder_minutes", String(raw)]);
+    }
+    if (typeof store.setConfig === "function") {
+      for (const [key, value] of updates) store.setConfig(key, value);
+    }
+    sendJSON(res, 200, { ok: true, ...readDisplaySettings() });
   }
 
   function buildBudgetSnapshot(todayDay) {
@@ -1072,7 +1147,8 @@ export function createApp(deps = {}) {
 
   // 理由来源优先级：注入实现（测试/自定义）> 合并请求里 AI 写的那份 > null。
   // 三种情况都不改变候选顺序、条目与 url，也不发额外请求。
-  async function attachReasons(list, reasons, snapshot) {
+  // 同时兼容增补只读展示元信息（topic_ids / topics 中文标签 / duration_s），不改动 recommend.js 排序。
+  async function attachReasons(list, reasons, snapshot, items = []) {
     if (list.length === 0) return [];
     let map = new Map();
     if (typeof deps.recommendWhy === "function") {
@@ -1084,7 +1160,45 @@ export function createApp(deps = {}) {
     } else if (Array.isArray(reasons) && reasons.length) {
       map = normaliseWhy({ reasons }, list);
     }
-    return list.map((entry) => ({ ...entry, why: map.get(entry.content_id) ?? null }));
+    const byId = new Map();
+    for (const item of Array.isArray(items) ? items : []) {
+      if (item && typeof item.content_id === "string") byId.set(item.content_id, item);
+    }
+    return list.map((entry) => {
+      const item = byId.get(entry.content_id) ?? null;
+      const sortedTopics = Array.isArray(item?.topics)
+        ? item.topics
+          .filter((t) => t && typeof t.t === "string" && TOPICS.includes(t.t) && Number(t.w) > 0)
+          .slice()
+          .sort((a, b) => Number(b.w) - Number(a.w) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0))
+        : [];
+      const topicIds = sortedTopics.map((t) => t.t);
+      const topicLabels = topicIds.map((t) => TOPIC_LABELS[t] ?? t);
+      const durationS = Number.isFinite(item?.duration_s) && item.duration_s > 0 ? item.duration_s : null;
+      return {
+        ...entry,
+        why: map.get(entry.content_id) ?? null,
+        topic_ids: topicIds,
+        topics: topicLabels,
+        duration_s: durationS,
+      };
+    });
+  }
+
+  function buildGoalSearchLink(goal, recommendationFit, recommendations) {
+    const state = recommendationFit?.state;
+    const scarce = state === "unique" || state === "empty_unrelated" || state === "empty_insufficient";
+    if (!scarce && (Array.isArray(recommendations) ? recommendations.length : 0) > 1) return null;
+    if (!scarce) return null;
+    const rawText = typeof goal?.goal_text === "string" ? goal.goal_text.trim() : "";
+    const topTopicId = Array.isArray(goal?.goal_topics) && goal.goal_topics[0]?.t ? goal.goal_topics[0].t : null;
+    const fallbackTopic = topTopicId ? (TOPIC_LABELS[topTopicId] ?? topTopicId) : "";
+    const keyword = clipText(rawText || fallbackTopic, 24);
+    if (!keyword) return null;
+    return {
+      keyword,
+      url: "https://search.bilibili.com/all?keyword=" + encodeURIComponent(keyword),
+    };
   }
 
   function normaliseWhy(raw, list) {

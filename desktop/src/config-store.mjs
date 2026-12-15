@@ -5,6 +5,18 @@ import { dirname } from "node:path";
 const DEFAULT_MODEL_BASE_URL = "https://api.deepseek.com";
 const DEFAULT_MODEL_NAME = "deepseek-flash";
 const LEGACY_DEFAULT_MODEL_NAME = "deepseek-chat";
+const SIZE_TO_SCALE = Object.freeze({ standard: 100, large: 115, largest: 130 });
+const VALID_THEMES = new Set(["light", "dark", "system"]);
+
+function scaleToTextSize(scale) {
+  return scale < 108 ? "standard" : scale <= 122 ? "large" : "largest";
+}
+
+function clampInt(raw, min, max, fallback) {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
 
 function cleanSecretInput(plain) {
   return String(plain ?? "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
@@ -68,6 +80,10 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     closeToTray: true,
     closeTipShown: false,
     textSize: "standard",
+    fontScale: 100,
+    orbSize: 56,
+    theme: "light",
+    browseReminderMinutes: 0,
     windowBounds: null,
     relay: {
       urlOverride: "",
@@ -98,7 +114,23 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       if (typeof raw.firstRunCompleted === "boolean") data.firstRunCompleted = raw.firstRunCompleted;
       if (typeof raw.closeToTray === "boolean") data.closeToTray = raw.closeToTray;
       if (typeof raw.closeTipShown === "boolean") data.closeTipShown = raw.closeTipShown;
-      if (["standard", "large", "largest"].includes(raw.textSize)) data.textSize = raw.textSize;
+      if (["standard", "large", "largest"].includes(raw.textSize)) {
+        data.textSize = raw.textSize;
+        data.fontScale = SIZE_TO_SCALE[raw.textSize];
+      }
+      if (Number.isFinite(Number(raw.fontScale))) {
+        data.fontScale = clampInt(raw.fontScale, 85, 130, data.fontScale);
+        data.textSize = scaleToTextSize(data.fontScale);
+      }
+      if (Number.isFinite(Number(raw.orbSize))) {
+        data.orbSize = clampInt(raw.orbSize, 40, 80, 56);
+      }
+      if (typeof raw.theme === "string" && VALID_THEMES.has(raw.theme)) {
+        data.theme = raw.theme;
+      }
+      if (Number.isFinite(Number(raw.browseReminderMinutes))) {
+        data.browseReminderMinutes = clampInt(raw.browseReminderMinutes, 0, 240, 0);
+      }
       if (raw.windowBounds && typeof raw.windowBounds === "object") data.windowBounds = raw.windowBounds;
       if (raw.relay && typeof raw.relay === "object") {
         data.relay = {
@@ -162,6 +194,10 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       closeToTray: data.closeToTray,
       closeTipShown: data.closeTipShown,
       textSize: data.textSize,
+      fontScale: data.fontScale,
+      orbSize: data.orbSize,
+      theme: data.theme,
+      browseReminderMinutes: data.browseReminderMinutes,
       windowBounds: data.windowBounds,
       encryptionAvailable: safeStorage.isEncryptionAvailable(),
       relay: {
@@ -325,7 +361,22 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     if (typeof patch.firstRunCompleted === "boolean") data.firstRunCompleted = patch.firstRunCompleted;
     if (typeof patch.closeToTray === "boolean") data.closeToTray = patch.closeToTray;
     if (typeof patch.closeTipShown === "boolean") data.closeTipShown = patch.closeTipShown;
-    if (["standard", "large", "largest"].includes(patch.textSize)) data.textSize = patch.textSize;
+    if (Number.isFinite(Number(patch.fontScale))) {
+      data.fontScale = clampInt(patch.fontScale, 85, 130, data.fontScale);
+      data.textSize = scaleToTextSize(data.fontScale);
+    } else if (["standard", "large", "largest"].includes(patch.textSize)) {
+      data.textSize = patch.textSize;
+      data.fontScale = SIZE_TO_SCALE[patch.textSize];
+    }
+    if (Number.isFinite(Number(patch.orbSize))) {
+      data.orbSize = clampInt(patch.orbSize, 40, 80, data.orbSize);
+    }
+    if (typeof patch.theme === "string" && VALID_THEMES.has(patch.theme)) {
+      data.theme = patch.theme;
+    }
+    if (Number.isFinite(Number(patch.browseReminderMinutes))) {
+      data.browseReminderMinutes = clampInt(patch.browseReminderMinutes, 0, 240, data.browseReminderMinutes);
+    }
     if (patch.windowBounds && typeof patch.windowBounds === "object") data.windowBounds = patch.windowBounds;
     persist();
   }
