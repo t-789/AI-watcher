@@ -389,7 +389,9 @@ export function createApp(deps = {}) {
         with_expert: body.with_expert === true,
         event_id: typeof body.event_id === "string" ? body.event_id : undefined,
         claim_id: typeof body.claim_id === "string" ? body.claim_id : undefined, force: body.force === true });
-      sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...result, roles: deps.perspectives.roleList() }));
+      // 新轮次立即返回与轮询一致的快照，包含只读的上轮资料。
+      const snapshot = result.status === "running" ? deps.perspectives.peek(id) : result;
+      sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...snapshot, roles: deps.perspectives.roleList() }));
     } catch (error) {
       if (error.message === "core_required") throw new HttpError(409, "CORE_REQUIRED", "请先更新事件补充资料，再查看专业视角");
       if (error.message === "busy") throw new HttpError(429, "BUSY", "正在处理其他分析，请稍后再试");

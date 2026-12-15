@@ -189,11 +189,13 @@ export function summarizeContext(context, { complete = true } = {}) {
 }
 export function expertSources(record, { excerptsOnly = false } = {}) {
   if (excerptsOnly) {
-    const evidence = (record.context || []).filter((c) => c.status !== "general_context").flatMap((c) => c.evidence);
-    return (record.evidence || []).flatMap((s) => {
-      const quotes = [...new Set(evidence.filter((e) => e.source_id === s.source_id).map((e) => e.quote))];
-      return s.tier <= 3 && quotes.length ? [{ source_id: s.source_id, title: "", snippet: quotes.join("\n"), tier: s.tier }] : [];
-    });
+    // 同一来源可能同时包含声明与后续报道；引文分别保留归属，不能跨段拼接。
+    return (record.context || []).filter(c => c.status !== "general_context").flatMap(c =>
+      c.evidence.flatMap(({ source_id, quote }) => {
+        const source = record.evidence?.find(s => s.source_id === source_id && s.tier <= 3);
+        return source ? [{ source_id, tier: source.tier, site: source.site, title: "", snippet: quote,
+          kind: c.kind, status: c.status, novelty: c.novelty, at: c.at }] : [];
+      }));
   }
   const ids = new Set((record.context || []).flatMap((c) => c.evidence.map((e) => e.source_id)));
   return (record.evidence || []).filter((s) => s.tier <= 3 && ids.has(s.source_id));

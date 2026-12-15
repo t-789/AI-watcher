@@ -45,7 +45,8 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 45_000;
-const PERSPECTIVE_DEADLINE_MS = 5_000;
+// 5 秒交互上限内预留定时器调度和清理时间。
+const PERSPECTIVE_DEADLINE_MS = 4_900;
 const PERSPECTIVE_MAX_TOKENS = { extract: 750, assess: 1150, experts: 560, review: 180 };
 // 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
 // 与常规请求统一采用 45 秒超时；45 秒超时耗尽后不再重复盲等第二次 45 秒。
@@ -1053,15 +1054,18 @@ export function createAI(options = {}) {
 
   // 只允许四个固定阶段；输入由模块白名单构造，验证和缓存由编排层负责。
   async function perspective(stage, input, requestOptions = {}) {
-    const system = promptFor(stage, requestOptions.roles);
+    const system = promptFor(stage, requestOptions.roles, input);
     requestOptions.signal?.throwIfAborted();
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(new Error("model_timeout")), options.perspectiveDeadlineMs ?? PERSPECTIVE_DEADLINE_MS);
+    const budget = Math.min(options.perspectiveDeadlineMs ?? Infinity, PERSPECTIVE_DEADLINE_MS);
+    const timeout = setTimeout(() => controller.abort(new Error("model_timeout")), budget);
+    const maxTokens = stage === "extract" && input.title && !input.passages?.length ? 400
+      : stage === "assess" && !input.claim ? 800 : PERSPECTIVE_MAX_TOKENS[stage];
     const signal = requestOptions.signal ? AbortSignal.any([controller.signal, requestOptions.signal]) : controller.signal;
     const used = {};
     try {
       const value = await withSignal(callChat(system, JSON.stringify(input), { used, signal,
-        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens: PERSPECTIVE_MAX_TOKENS[stage],
+        perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens,
         reasoningEffort: "none", feature: "perspectives" }), signal);
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {

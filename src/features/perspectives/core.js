@@ -74,7 +74,7 @@ export function rankReferences(results, topic) {
       return { title, snippet, url: result.url, published_at: result.published_at ?? null,
         site: registrableDomain(new URL(result.url).hostname), tier: tierFor(result, { query: topic }),
         score: 2 * similarity(topic, title) + similarity(topic, snippet), rank };
-    }).filter((r) => r.title && r.snippet)
+    }).filter((r) => r.title && r.snippet && r.score > 0)
     .sort((a, b) => b.score - a.score || a.rank - b.rank);
   const unique = [];
   for (const item of ranked) {
@@ -82,6 +82,16 @@ export function rankReferences(results, topic) {
       || similarity(other.snippet, item.snippet) >= 0.6)) continue;
     unique.push(item);
     if (unique.length === LIMITS.maxSources) break;
+  }
+  // 第二条在相关的候选中优先补充不同信息，避免首屏被同一篇报道的改写占满。
+  if (unique.length > 2) {
+    const first = unique[0];
+    const gain = (s) => s.score * (1 - Math.max(similarity(first.title, s.title), similarity(first.snippet, s.snippet)));
+    let second = 1;
+    for (let i = 2; i < unique.length; i++) {
+      if (unique[i].score >= unique[1].score * 0.65 && gain(unique[i]) > gain(unique[second])) second = i;
+    }
+    unique.splice(1, 0, ...unique.splice(second, 1));
   }
   return unique.map(({ score, rank, ...item }) => item);
 }
@@ -123,8 +133,10 @@ export function validateCards(raw, roles, sources) {
     seen.add(c.role_id);
     const facts = list(c.facts).slice(0, 2).map((f) => {
       const evidence = list(f?.evidence).slice(0, 3).flatMap((e) => {
-        const s = sources.find((s) => s.source_id === e?.source_id), quote = short(e?.quote, 600);
-        return s && quote.length >= 4 && (s.title.includes(quote) || s.snippet.includes(quote)) ? [{ source_id: s.source_id, quote }] : [];
+        const quote = short(e?.quote, 600);
+        const supported = quote.length >= 4 && sources.some(s => s.source_id === e?.source_id
+          && (s.title.includes(quote) || s.snippet.includes(quote)));
+        return supported ? [{ source_id: e.source_id, quote }] : [];
       });
       return { text: prose(f?.text), evidence };
     });

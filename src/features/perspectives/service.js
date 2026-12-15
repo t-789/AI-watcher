@@ -54,21 +54,32 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     const extra = { roles: roleList(), recommended_role: role, auto_policy: { first_watch_s: AUTO.firstWatchS },
       transcript: snap.transcript,
       fallback: buildFallback(snap.input, role, watchedSeconds(store.getCoverage(id)?.intervals || []), snap.eventOptions) };
-    const current = running.get(id)?.record ?? store.getPerspectiveRuns(id)[0];
+    const history = store.getPerspectiveRuns(id);
+    const current = running.get(id)?.record ?? history[0];
     if (!current) return { status: "idle", assessment: null, ...extra };
     const r = clone(current);
+    const currentCard = (card) => r.role_versions?.[card.role_id] === ROLES[card.role_id]?.version;
+    if (r.expert_cards?.length && !r.expert_cards.every(currentCard)) {
+      r.expert_cards = [];
+      r.expert_status = "idle";
+    }
     if (["running", "queued"].includes(r.status) && !running.has(id)) r.status = "interrupted";
     r.stale = r.policy_version !== POLICY_VERSION || r.input_hash !== snap.input_hash || now() - (r.checked_at ?? r.updated_at) >= config.cacheMs;
     if (r.stale && r.assessment === "limited_scope") r.summary = "这是基于此前片段的分析，可更新后查看。";
     if (!r.context?.length) {
-      const previous = store.getPerspectiveRuns(id).find((v) => v.run_id !== r.run_id && v.policy_version === POLICY_VERSION
-        && (!r.requested_event_id?.startsWith(HEADLINE_ID) || v.requested_event_id === r.requested_event_id)
-        && (!r.event || v.event?.id === r.event.id)
-        && v.core_status === "done" && v.context?.length && now() - v.checked_at < config.cacheMs);
+      // 旧资料只作展示，不进入本轮证据；合集、指定事件和普通视频不能相互回填。
+      const candidates = history.filter((v) => v.run_id !== r.run_id && v.policy_version === POLICY_VERSION
+        && v.source_policy_version === VERIFY.sourcePolicyVersion && v.observed?.title === r.observed?.title
+        && (r.requested_event_id ? v.requested_event_id === r.requested_event_id : !v.requested_event_id)
+        && (r.event ? v.event?.id === r.event.id : !snap.eventOptions.length || r.requested_event_id)
+        && v.checked_at != null && now() >= v.checked_at && now() - v.checked_at < config.cacheMs);
+      const previous = candidates.find((v) => v.core_status === "done" && v.context?.length)
+        ?? candidates.find((v) => v.references?.length && (!r.references?.length || v.expert_cards?.length));
       if (previous) r.previous_result = { event: previous.event, context: previous.context, evidence: previous.evidence,
         observed: previous.observed, coverage: previous.coverage, stale: true, claim: previous.claim, viewpoints: previous.viewpoints,
         viewpoint_status: previous.viewpoint_status,
-        expert_cache: previous.expert_cache, expert_cards: previous.expert_cards, references: previous.references,
+        expert_cache: previous.expert_cache, references: previous.references,
+        expert_cards: previous.expert_cards?.filter(card => previous.role_versions?.[card.role_id] === ROLES[card.role_id]?.version),
         run_id: previous.run_id, checked_at: previous.checked_at };
     }
     const displayed = r.previous_result ?? r;
@@ -81,14 +92,23 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       if (changed && displayed === r && r.core_status === "done") r.summary = summarizeContext(r.context).summary;
     }
     const cited = expertSources(displayed, { excerptsOnly: true });
-    const references = r.references ?? [];
-    return { ...r, ...extra, expert_available: canExpert(r), expert_notes: (cited.length || references.length) ? preliminaryNotes : null };
+    const references = r.references?.length ? r.references : displayed.references ?? [];
+    const noteSource = cited[0] ?? references.find(s => s.tier <= 3);
+    const notes = noteSource ? { ...preliminaryNotes } : null;
+    if (notes && /草案|拟议|征求意见|协商/.test(noteSource.snippet)) {
+      notes.law_policy = "这段材料涉及拟议或协商环节。仅凭这一环节不能认定规则已经生效，适用范围还要看正式文本和生效日期。";
+    }
+    if (notes && /补贴|减免|优惠/.test(noteSource.snippet)) {
+      notes.economics = "补贴或减免可能改变费用承担方。比较整体成本时，还需计入资金来源和优惠结束后的支出。";
+    }
+    return { ...r, ...extra, expert_available: canExpert(r), expert_notes: notes, note_source_id: noteSource?.source_id };
   }
   function referenceSources(r) {
     return (r.references ?? []).filter((s) => s.from_title && s.tier <= 3).slice(0, 2);
   }
   function canExpert(r) {
-    return Boolean(r?.checked_at != null && ai.mode !== "degraded"
+    return Boolean(r?.checked_at != null && r.policy_version === POLICY_VERSION && r.source_policy_version === VERIFY.sourcePolicyVersion
+      && now() >= r.checked_at && now() - r.checked_at < config.cacheMs && ai.mode !== "degraded"
       && (expertSources(r, { excerptsOnly: true }).length || referenceSources(r).length));
   }
   function roleList() { return Object.entries(ROLES).map(([id, r]) => ({ id, title: r.title, version: r.version, questions: readingQuestions(id) })); }
@@ -118,7 +138,10 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
           && (!options.claim_id || r.claim?.id === options.claim_id) && r.input_hash === snap.input_hash && r.policy_version === POLICY_VERSION);
         if (hit?.core_status === "done" && now() - hit.checked_at >= 0 && now() - hit.checked_at < (hit.eligibility !== "eligible"
           || hit.coverage?.search_complete === false || ["insufficient_evidence", "insufficient_context"].includes(hit.assessment) ? 120000 : config.cacheMs)) {
-          if (options.with_expert && canExpert(hit) && hit.expert_status === "idle") return start(id, { ...options, scope: "experts", run_id: hit.run_id });
+          if (options.with_expert && canExpert(hit) && (hit.expert_status === "idle" || hit.role_ids?.[0] !== roles[0]
+            || hit.role_versions?.[roles[0]] !== roleVersions[roles[0]])) {
+            return start(id, { ...options, scope: "experts", run_id: hit.run_id, role_ids: roles });
+          }
           return { ...clone(hit), transcript: snap.transcript, cached: true };
         }
       }
@@ -162,11 +185,10 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       if (!expertPhase) {
         r.core_status = "degraded";
         r.summary = r.context.length ? "已保留部分补充资料，分析暂未完成。" : reason === "deadline" ? "补充资料暂未整理完成，可以稍后再试。" : reason === "model_disabled" ? "分析服务尚未配置，暂时无法联网分析。" : reason === "search_disabled" ? "检索服务尚未启用，暂时无法查找依据。" : reason === "cancelled" ? "分析已取消。" : "暂时无法完成分析，可以稍后再试。";
-        if (r.stage === "extract" && reason !== "cancelled") r.summary = reason === "deadline"
-          ? "事件识别超时，尚未开始检索。" : "分析服务未能定位事件，尚未开始检索。";
+        if (r.stage === "extract" && reason !== "cancelled") r.summary = "事件识别暂未完成。";
+        if (r.references.length && reason !== "cancelled") r.checked_at = now();
         if (reason === "model_timeout") {
           r.summary = r.references.length ? "模型响应超时，已保留相关资料。" : "模型响应超时，可稍后重试。";
-          if (r.references.length) r.checked_at = now();
         } else if (r.references.length && reason !== "cancelled") r.summary = "已找到相关资料，事件对照暂未完成。";
         else if (r.event && !r.context.length && reason !== "cancelled") r.summary = SEARCH_UNAVAILABLE[reason]
           || "已初步识别主题，外部资料尚未整理完成。";
@@ -194,10 +216,16 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     if (experts) {
       step("experts");
       const matched = expertSources(r, { excerptsOnly: true });
-      const pack = { event: r.event, context: r.context, coverage: r.coverage, claim: r.claim,
-        topic: r.observed.title, reference_scope: matched.length ? "matched_event" : "title_only",
-        sources: matched.length ? matched : referenceSources(r),
-        references: (r.references ?? []).slice(0, 2).map(({ title, snippet, site }) => ({ title, snippet, site })) };
+      const event = r.event;
+      const pack = { topic: r.observed.title,
+        event: event && { entity: event.entity, action: event.action, qualifiers: event.qualifiers,
+          anchors: event.anchors, input_basis: event.input_basis },
+        passages: r.observed.passages.slice(-2).map(({ id, text }) => ({ id, text: text.slice(-240) })),
+        video_facts: (r.video_facts ?? []).slice(-4).map(({ quote, attitude }) => ({ quote, attitude })),
+        reference_scope: matched.length ? "matched_event" : "title_only",
+        sources: matched.length ? matched : referenceSources(r).map(({ source_id, title, snippet, tier, site }) =>
+          ({ source_id, title, snippet, tier, site })),
+        references: (r.references ?? []).slice(0, 2).map(({ title, site }) => ({ title, site })) };
       const raw = await model("experts", { ...pack, roles: r.role_ids });
       const cards = validateCards(raw, r.role_ids, pack.sources).filter((c) => c.evaluation);
       if (cards.length) {
@@ -246,10 +274,12 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
           out = await abortable(search.search(query, { signal: lookupSignal, maxRequests: preview ? 1 : remaining,
             maxCacheAgeMs: config.cacheMs, isolationKey: r.run_id, feature: "perspectives" }), lookupSignal);
         } catch (error) {
-          if (!preview || signal.aborted) throw error;
+          if (signal.aborted) throw error;
           // 请求可能已发出但未返回计数，仍占用一个检索名额。
           r.requests.search += 1;
-          return { reason: "title_search_unavailable" };
+          response = { reason: preview ? "title_search_unavailable" : "search_unavailable" };
+          fetched.set(query, response);
+          return response;
         }
         signal.throwIfAborted();
         r.requests.search += out.notes?.requests ?? (out.notes?.from_cache ? 0 : 1);
@@ -311,8 +341,8 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       if (!none) r.reason_codes = [headline ? "headline_unresolved" : roundup ? "roundup_unresolved" : "event_unresolved"];
       r.summary = r.references.length ? "已找到标题相关资料，暂未定位到可对照的具体事件。"
         : none ? "当前材料没有需要补充的具体事件或议题。"
-        : headline ? "这条标题未能定位到具体事件，暂未开始检索。"
-          : roundup ? "还没定位到当前片段的事件，可从标题中选一条分析。" : "暂未定位到具体事件，尚未开始检索。";
+        : headline ? "这条标题暂未定位到具体事件。"
+          : roundup ? "还没定位到当前片段的事件，可从标题中选一条分析。" : "暂未定位到具体事件。";
       r.core_status = "done"; r.checked_at = now(); return finish();
     }
     const event = r.event;
@@ -354,7 +384,9 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     }
     step("assess");
     const observed = { passages: r.observed.passages, facts: r.video_facts, truncated: r.observed.truncated, gaps: r.observed.gaps };
-    const relationRaw = await model("assess", { event, claim: c, sources: r.evidence, observed, viewpoint_requested: Boolean(viewQuery) });
+    const sources = r.evidence.map(({ source_id, site, tier, title, snippet, interested, published_at }) =>
+      ({ source_id, site, tier, title, snippet, interested, published_at }));
+    const relationRaw = await model("assess", { event, claim: c, sources, observed, viewpoint_requested: Boolean(viewQuery) });
     if (!Array.isArray(relationRaw.context)) throw new Error("invalid_assessment");
     r.context = validateContext(relationRaw, event, r.evidence, observed);
     r.viewpoints = validateViewpoints(relationRaw, event, c, r.evidence, observed);
@@ -379,6 +411,11 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     if (decision.state === "running") {
       if (options.consumer_id) running.get(id).consumers.add(options.consumer_id);
       return { ...peek(id), automatic: decision };
+    }
+    // 模型超时不靠重复提交同一快照恢复；有增量再按原退避策略判断。
+    if (decision.state === "ready" && latest?.reason_codes?.includes("model_timeout") &&
+        (latest.input_hash === snap.input_hash || now() - latest.updated_at < AUTO.failureBackoffMs)) {
+      return { ...peek(id), automatic: { ...decision, state: "waiting_new_material" } };
     }
     if (ai.mode === "degraded" && (!search || search.mode === "disabled" || snap.eventOptions.length || !titleSearchQuery(snap.input.title))) {
       return { ...peek(id), automatic: { ...decision, state: "model_disabled" } };

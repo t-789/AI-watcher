@@ -453,7 +453,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `evidence / evidence_basis / observed` | 入选来源、当前 `search_snippet` 依据及实际输入快照。`observed.passages` 的定位用 `t_ms`（毫秒） |
 | `references[]` | 每批检索后更新的相关搜索摘要，按相关度排序并去重。标题检索项标记 `from_title:true`。独立的 `source_id` 可用于引用材料范围内的专业解读 |
 | `expert_cards / expert_cache / role_ids / role_versions` | 一次最多展示一张专业卡，按角色和模板版本缓存。`reference_scope` 为 `matched_event` 或 `title_only` |
-| `expert_available / expert_notes` | 可否基于该轮材料启动专业解读，以及有外部资料时展示的按角色初步阅读提示 |
+| `expert_available / expert_notes / note_source_id` | 可否启动专业解读、按角色提供的初步提示及其出处。优先使用已匹配事件的引文，其次使用 1–3 档相关摘要；无合格材料时不提供提示 |
 | `requests / model / elapsed_ms / core_elapsed_ms` | `{model_calls,model,search}` 分别为逻辑模型调用数、实际模型请求数、实际外部检索数；耗时包括排队，核心耗时在衔接专业阶段时另存 |
 | `trigger / checked_at / created_at / updated_at` | 自动或手动触发、资料检查与轮次存储时间 |
 | `stale / cached / previous_result` | 按需返回的过期标记、缓存命中与此前可用资料。旧资料保留原范围，不冒充当前输入的结果 |
