@@ -157,9 +157,10 @@ test("统一抽屉：三个主入口、独立统计依据与固定数据披露",
   const verify = scripts.indexOf("content/verify-panel.js");
   assert(verify >= 0 && verify < scripts.indexOf("content/perspectives-panel.js"), "先挂载核验区域，再加载多视角");
   assert(panel.includes('perspectives.dataset.role = "perspectives-slot"') && !src.includes("perspectives-slot"), "多视角应挂在核验页内");
-  assert(src.includes('["evidence", "统计依据"]') && src.includes("renderDetails(evidencePane)"), "缺少独立统计依据子页");
-  for (const inner of ["renderConditions(inner)", "renderExposure(inner)", "renderExposureMetrics(inner)", "renderCompare(inner)", "renderAlerts(inner)"]) {
-    assert(src.includes(inner), "统计子页未包含 " + inner);
+  assert(src.includes('["evidence", "统计依据"]') && /renderDetails\(\s*evidencePane\b/.test(src), "缺少独立统计依据子页");
+  const detailsBody = src.match(/function renderDetails\([^)]*\)\s*\{[\s\S]*?\n  \}/)?.[0] || "";
+  for (const fn of ["renderConditions", "renderExposure", "renderExposureMetrics", "renderCompare", "renderAlerts"]) {
+    assert(new RegExp("\\b" + fn + "\\(inner\\)|wrapFold\\([^\\n]*\\b" + fn + "\\b").test(detailsBody), "统计子页未包含 " + fn);
   }
   assert(/data-role="footer"/.test(src), "缺少底部固定小字容器");
   return "推荐观察 / 内容核验 / 用户设置 + 独立统计子页 + 固定底部行";
@@ -202,7 +203,7 @@ test("建议的搜索链接与视频链接分开渲染，且不硬编码搜索�
   assert(/sug.search && sug.search.url/.test(src), "未渲染 sug.search");
   assert(/search.dataset.role = "search-link"/.test(src), "搜索链接缺少 data-role 标记（无法与视频链接区分）");
   assert(/去搜索：/.test(src), "搜索链接文案未标明「去搜索」");
-  assert(src.includes('aw-ev a[data-role="search-link"] { color: #8a4a08'), "搜索链接没有独立样式");
+  assert(/\.aw-ev a\[data-role="search-link"\]\s*\{[^}]*color:\s*[^;}\s]+/.test(src), "搜索链接没有独立样式");
   assert(!/search\.bilibili\.com/.test(src), "扩展里不该硬编码搜索地址，应由服务端给出");
   // 建议区的证据必须经 titleMap 命中才渲染，不能拿 alert 证据兜底冒充"你看过的"
   assert(/const map = titleMap\(p\);/.test(src), "建议区未使用 titleMap 校验证据");
