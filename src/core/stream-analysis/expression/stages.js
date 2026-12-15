@@ -105,7 +105,11 @@ export function mainTypeOf({ facts, d9, claims = [], unopened = [], lost = [] })
   if (skim) return "skim";
   if (lost.length > 0 && (has("C15") || has("C28"))) return "vanish";
   if (d9?.state === "off") return "aligned";
-  return has("C09") || has("C10") ? "skim" : "none";
+  // C09/C10 是供给侧的结论，只说明"它连着给同一类"，不能证明"用户点开少、
+  // 看到底少、划得快"。原来把 C09/C10 当成空点的兜底，会让看完所有点开内容的人
+  // 也被判成空点，进而出现"点开的都看完了 / 没有看完"这类自相矛盾的解读。
+  // 没有命中任何主类型时如实返回 none（无可说），不硬借供给侧结论来代替。
+  return "none";
 }
 
 /** C15 的两窗类目差：上一段有、这一段没有的那几类。
@@ -202,7 +206,8 @@ export function platformFacts({ facts, claims, unopened, lost = [] }) {
 export function mechanismOf({ facts, d9, mainType }) {
   // 对上型没有"为什么没停下来"可解释：这段没有可挑的毛病，再给机制就是没事找事
   // （矩阵自检发现：aligned 原来也会写满三环节，读起来像在解释一个不存在的问题）。
-  if (mainType === "aligned") return null;
+  // 无可说型没有成立的主类型，同样不能拿供给侧的 C09/C10 去拼一段"机制"。
+  if (mainType === "aligned" || mainType === "none") return null;
   const b = facts?.behavior ?? {};
   const sp = facts?.supply ?? {};
   const t = facts?.trend ?? {};
@@ -276,8 +281,9 @@ export function mechanismOf({ facts, d9, mainType }) {
   } else if (accepted >= 1 && intent === "exam") {
     motive = factItem("你想为考试找点能用的", "intent");
   } else if (accepted >= 1 && intent === "relax") {
-    // 只给事实那一半。"在等一条愿意看下去的"留给命名或收口（真机第一批 37/141 份把它在 ④ 里说了两遍）。
-    motive = factItem("你点开的多，看到底的少", "intent");
+    // 动机端只取"选的目标"这一事实，不拿完成度当动机：放松型也有把点开的都看完的人，
+    // 无条件写"看到底的少"会与 ① 的"多数看到了底"直接打架（真机合成场景已复现）。
+    motive = factItem("你想放松一下", "intent");
   } else if (accepted >= 3 && isNum(b.complete_ratio) && b.complete_ratio <= T.SKIM_COMPLETE) {
     motive = factItem("你点开的多，看到底的少", "base.opens.complete_ratio");
   } else if (accepted >= 1 && isNum(b.med_dwell_s) && b.med_dwell_s <= T.SKIM_DWELL_S) {
@@ -298,12 +304,29 @@ export function mechanismOf({ facts, d9, mainType }) {
  * 这正是定稿 §5.1 明令禁止的对偶装饰（"是A，而不是B"），也是 55 份解读里唯一被机器抓到的语域问题；
  * 另外 vanish 那条把内部词"窗口"漏给了用户，"它一直在推荐里出现"里的"它"会被读成平台（实际指类目）。
  */
-export function adviceOf({ mainType, unopened = [], lost = [] }) {
+export function adviceOf({ mainType, unopened = [], lost = [], hasClaims = false, behavior = {} }) {
+  const b = behavior ?? {};
+  const accepted = isNum(b.accepted) ? b.accepted : null;
+  const completed = isNum(b.completed) ? b.completed : null;
   if (mainType === "mismatch") {
-    return { action: null, query: null, text: "下次连着划了几条都没看进去，就先退出去。", reason: "这段时间没有一条让你看到底。" };
+    // 动机/对照的结论是"程序性内容没看完"，不等于"一条都没看完"。
+    // 依据句不能用"没有一条让你看到底"这样的一刀切说法（S2 合成场景 8 条点开、3 条看完时已复现）。
+    let reason = "这段时间没有一条让你看到底。";
+    if (accepted != null && completed != null && accepted > 0) {
+      if (completed === 0) reason = "这段时间没有一条让你看到底。";
+      else if (completed / accepted <= 0.5) reason = "点开的内容里，看完的还不到一半。";
+      else reason = "点开的内容里，还有一些没有看到底。";
+    }
+    return { action: null, query: null, text: "下次连着划了几条都没看进去，就先退出去。", reason };
   }
   if (mainType === "skim") {
-    return { action: null, query: null, text: "下次划到还是不想看，就直接关掉。", reason: "这段时间你点开的很少，也没有看完。" };
+    let reason = "这段时间你点开的很少，也没有看完。";
+    if (accepted != null && completed != null && accepted > 0) {
+      if (completed === 0) reason = accepted <= 3 ? "这段时间你点开的很少，也没有看完。" : "这段时间点开的内容，没有一条看到底。";
+      else if (completed / accepted <= 0.5) reason = "这段时间点开的内容，多数没有看到底。";
+      else reason = "这段时间点开的内容里，看完的还不少。";
+    }
+    return { action: null, query: null, text: "下次划到还是不想看，就直接关掉。", reason };
   }
   if (mainType === "optional" && unopened.length) {
     const cat = unopened[0].cat;
@@ -316,6 +339,10 @@ export function adviceOf({ mainType, unopened = [], lost = [] }) {
   if (mainType === "aligned") {
     // 2026-12-13（用户裁定）：对上型直接说"没有要注意的地方"，不指望面板兜底。
     return { action: null, query: null, text: "没有要注意的地方", reason: "你要的和它给的对上了。" };
+  }
+  if (hasClaims) {
+    // 已经有成立的结论，只是不够归入任何主类型：不能再说"记录太少"。
+    return { action: null, query: null, text: "这段时间看不出需要调整的地方。", reason: "还没有发现明确对不上的地方。" };
   }
   return { action: null, query: null, text: "这段时间的记录还太少，还说明不了什么。", reason: "能指认的事不够多。" };
 }
@@ -332,7 +359,7 @@ export function buildStages({ models, facts, claims = [], d9 = null }) {
   const unopened = unopenedOf(facts, lost);
   const mainType = mainTypeOf({ facts, d9, claims, unopened, lost });
   const mechanism = mechanismOf({ facts, d9, mainType });
-  const advice = adviceOf({ mainType, unopened, lost });
+  const advice = adviceOf({ mainType, unopened, lost, hasClaims: claims.length > 0, behavior: facts?.behavior ?? {} });
 
   const did = didFacts({ facts, base });
   const platform = platformFacts({ facts, claims, unopened, lost });

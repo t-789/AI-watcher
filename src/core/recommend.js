@@ -119,6 +119,12 @@ export function rankRecommendations(input = {}, k = 3) {
 
   const goalMap = goal ? normalizeDist(goal.goal_topics) : new Map();
   const isExcluded = exclusionMatcher(goal);
+  // 2026-12-15：需求匹配准入层（recommend-fit.js）给出的资格集合。
+  // 不传 eligibleIds 时完全保持原行为（排序公式、单元测试、DET 回放都不受影响）；
+  // 服务层在调用前先用 classifyRecommendations 判定资格，只把合格候选交给排序。
+  const eligibleIds = input.eligibleIds == null
+    ? null
+    : new Set((Array.isArray(input.eligibleIds) ? input.eligibleIds : []).map((id) => String(id)));
 
   // ---- 候选 ----
   const candidates = [];
@@ -126,6 +132,7 @@ export function rankRecommendations(input = {}, k = 3) {
   for (const [, stats] of seen) if (stats.total > maxTotal) maxTotal = stats.total;
 
   for (const [contentId, stats] of seen) {
+    if (eligibleIds && !eligibleIds.has(contentId)) continue;
     if (engaged.has(contentId)) continue;
     const item = byId.get(contentId);
     if (!item) continue;

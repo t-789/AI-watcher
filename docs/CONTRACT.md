@@ -170,6 +170,8 @@ recent: {
 
 顶层 `recommendations` 是本工具推荐的候选，含 `content_id/title/url/source_name/page_context/score/basis/why`。其中 `basis` 字段为 `goal_match/fills_gap/source_diversity/novelty`，模型无可用理由时 `why` 为 null。
 
+顶层还带 `recommendation_state`（2026-12-15 增补，可选字段，老客户端忽略即可）：`{ state, eligible, irrelevant, insufficient, seen }`。`state` 取 `no_goal | unique | ok | empty_all_seen | empty_unrelated | empty_insufficient | empty_no_samples`，用于界面分别说明"只推荐这一条 / 全看过了 / 方向不符 / 资料不足"。没有目标时保持原行为（不改排序与准入）。
+
 ## 事实核验
 
 | 方法和路径 | 输入与响应 |
@@ -263,13 +265,13 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | --- | --- |
 | POST `/api/mine/ingest` | `items` 与 `events`，各事件可带访问标识；错误和失败保留在本模块 |
 | GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / claims / platform / combined / goal / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段。`plan / progress / normative / strategy / advice` 已于 2026-12-12 输入减法中删除 |
-| GET `/api/mine/profile?fresh=1` | 同上，但**作废这一份事实单已经算好的解读**并重新生成（2026-12-14 增补）。不带 `fresh` 时服务端可以复用上一次结果：同一批数据（结论集合没变，只是数字动了几条）不会重复调用模型。前端只在"用户主动要一次新结论"时带它——打开抽屉后第一次进「浏览分析」、以及面板上的「刷新」 |
+| GET `/api/mine/profile?fresh=1` | 同上，但**作废这一份事实单已经算好的解读**并重新生成（2026-12-14 增补）。不带 `fresh` 时服务端可以复用上一次结果：同一批数据（结论集合没变，只是数字动了几条）不会重复调用模型。前端只在"用户主动要一次新结论"时带它——打开抽屉后第一次进「浏览分析」、以及面板上的「刷新」。**正在生成的那一个不作废**：fresh 只作废已完成的旧结论，在跑的任务继续等它的结果（2026-12-15，避免白烧一次调用） |
 | — | **观察窗口（2026-12-14 改）**：读最近 **30 天、跨 run** 的观测（原来只读 `run_id` 当前那条；30 天是为了覆盖判定层的三个窗：now 7 + prev 7 + ref 7）。`POST /api/mine/reset` 相应清掉**全部**观测（items 与 goal_history 保留），否则清完还会看到别的 run 的数据 |
 | GET `/api/mine/ball?bvid=<BV>` | 悬浮球专用：按新逻辑 D8 做条目级前瞻并给策略，不等表述层（见“悬浮球的快通道”） |
 | GET `/api/mine/status` | 计数、AI 状态、分类信息 |
 | POST `/api/mine/walkthrough` | 写入界面走查资料 |
 | POST `/api/mine/ai` | 设置是否启用结论改写 |
-| POST `/api/mine/reset`、GET `/api/mine/export` | 确认后重置本次运行或读取 JSONL。全局清空与单模块重置范围不同 |
+| POST `/api/mine/reset`、GET `/api/mine/export` | 确认后重置本次运行或读取 JSONL。全局清空与单模块重置范围不同。重置/全局清空同时清掉内存里缓存的解读与在途任务的结果，避免清空后复用旧结论（2026-12-15） |
 
 可见性、分母与事件判定见[浏览分析](STREAM-ANALYSIS-SPEC.md)。
 
@@ -356,7 +358,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `verdict` | 恒为 `null`（D8 的兼容投影） |
 | `current` | 已不再返回（`bvid` 由扩展从页面地址取）。诊断信息看 `samples` |
 | `advice` | 界面侧约束 `{ball_min_visible_ms, cooldown_h, per_session_max, min_gap_s}`，数值来自冻结基准，扩展只读不算。**这个 `advice` 是界面策略，与被删除的 `profile.advice`（建议动作）不是一回事** |
-| `samples` / `ball_min_visible_ms` / `baseline_version` / `goal_present` / `reference` / `took_ms` / `internal` | 诊断：样本、门槛值、基准版本、有没有目标、查询用的 bvid、本次耗时（毫秒）、内部层是否启用 |
+| `samples` / `ball_min_visible_ms` / `baseline_version` / `goal_present` / `reference` / `took_ms` / `internal` | 诊断：样本、门槛值、基准版本、有没有目标、查询用的 bvid、本次耗时（毫秒）、内部层是否启用。2026-12-15 起球路径不再读库，`samples` 里的数值恒为 `null` |
 
 - **球现在是沉默的**：没有 `ball` 值，扩展不显示建议（`overlay.js` 的 `no_ball` 分支），悬浮球本身仍可点开抽屉。
   恢复条件与顺序见 `20_减法后剩余工作计划.md` W1/W3。
@@ -371,8 +373,11 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 - 解读从"每条主结论一段、段首报名字"改成**固定四步**：① 你实际做的 → ② 平台那边 → ③ 对照 → ④ 结论（命名 + 机制 + 收口）。`readout` 仍是 `string[]`，**四段**。
 - 概览改成 **⑤ 建议 + 一句理由**，**零数字**；`direction` / `criteria` 永不产出（前端标题写死为「你想看的方向」「按你写的判据」）。
 - 建议走**本地**拼的 `profile.advice`（见下一节），不经模型。
-- 事实单新增 `base`（基础事实，每份都在）、`stages`（四步事实组）、`main_type`（主类型：`mismatch/optional/skim/vanish/aligned`）、`unopened`（出现过但一条没点开的类目）、`advice`。
-- **名字覆盖已废**：解读不再要求出现结论名（那会逼出术语标题段）；完整性改由"每条主结论一条依据 + 四步结构齐全"两件事保证。
+- 事实单新增 `base`（基础事实，每份都在）、`stages`（四步事实组）、`main_type`（主类型：`mismatch/optional/skim/vanish/aligned/none`）、`unopened`（出现过但一条没点开的类目）、`advice`。`none` 是"无可说"：只有当行为确实满足空点条件（点开少、看到底少或划得快）时才选 `skim`，不会因为供给侧存在 C09/C10 就补判空点；`none` 不写机制，也不能说"记录太少"（已有成立结论时）。
+- 解读请求通过 `ai.js` 传 `reasoning_effort="none"` 要求不展开思考，避免长提示词在思考态下超过 45 秒单次超时；上游不支持该参数时由 `ai.js` 自动去掉并重试。LLM 出口统一固定 `temperature: 0`；表述层不再传会被忽略的温度参数，也不存在逐轮降温表。
+- 结论契约（2026-12-15，仅生产事实单开启 `conclusion_contract: true`）：`conclusions.verdict` 把 `main_type` / `none` 子类映射成用户语言主结论，`conclusions.findings` 把 `judgements.main` 映射成必须体现的主要模型发现。解读第④段第一句必须表达主结论，四段必须用日常说法覆盖 findings；不要求内部名称原样出现。旧调用方与固定测试样本不带该标记，保持旧校验语义。
+- 推荐主画像叙述在 `summary.exposure_available=false` 时不得把"样本不够算分布"写成"主题识别不出"（`known_topic_ratio` 可能仍为 1）；这种叙述整句作废，由本地模板兜底，建议与推荐理由不受影响。
+- **名字覆盖已废**：解读不再要求出现结论名（那会逼出术语标题段）；完整性改由"每条主结论一条依据 + 四步结构齐全"保证。2026-12-15 起生产事实单额外启用**结论契约**：它检查的是主结论语义和 findings 语义，不是内部结论名，因此不会把术语标题段带回来。
 - `models_version` **仍是 `newlogic/v1`**：只增字段与改表述，未改既有字段含义；升版会打破 `tests/stream-analysis/server.test.js` 里写死的断言，而测试由用户维护。
 
 | 字段 | 类型 | 含义 |
@@ -380,27 +385,27 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `available` | boolean | 这次是否真的生成了可用的**解读** |
 | `reason` | string | `ok / pending / no_key / no_exit / failed / noncompliant / no_facts / no_claims / internal_off` |
 | `pending` | boolean | 只有 `reason="pending"` 时为 `true`：模型还在生成，下一次轮询再来取 |
-| `readout` | `string[]` | 解读：**正好四段**（①你实际做的 ②平台那边 ③对照 ④结论），**不含数字、不含口径词**；③ 只讲关系不下判断，④ 含命名 + 机制 + 收口；类目最多三个且 ④ 里不出现 |
+| `readout` | `string[]` | 解读：**正好四段**（①你实际做的 ②平台那边 ③对照 ④结论），**不含数字、不含口径词**；③ 只讲关系不下判断，④ **第一句是主结论句**，其后是机制（若有）与收口；类目最多三个且 ④ 里不出现 |
 | `evidence` | `{claim_id, text}[]` | 依据：每**条主结论 1 句**（支撑结论最多 2 句），**含精确数字**，数字必须来自该结论的 stat |
 | `overview` | `{headline?, basis?}` | 概览：**⑤ 建议 + 一句理由**，**零数字**，本地组装不经模型；`direction` / `criteria` 永不产出；建议本身另见 `profile.advice` |
 | `model` | `string \| null` | 实际产出这份结果的模型名 |
 | `cached` | boolean | 是否命中缓存（事实单哈希 + 端点×模型身份） |
 | `partial` | boolean | `true` 表示**有一段没通过措辞规则被略去**，但主结论全部点名、每条主结论都有依据（`reason="ok_partial"`）；`available` 仍为 `true`。少的是措辞不合规的那一段，不是结论 |
-| `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉 |
-| `coverage_missing` | `string[]` | 解读漏掉的**主结论** id（非空即不可用） |
-| `judgement_missing` | `string[]` | 与 `coverage_missing` 同源：主结论的名字没出现在解读里 |
+| `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉。结论契约的 `conclusion_missing` / `finding_missing:<id>` / `conclusion_contradiction` 也在其中 |
+| `coverage_missing` | `string[]` | **兼容字段，当前恒为空**（旧名字覆盖校验已废；结论契约另走 `dropped`） |
+| `judgement_missing` | `string[]` | **兼容字段，当前恒为空**（同上） |
 | `overview_ok` | boolean | 概览是否组装出来了（与解读可用性独立） |
 
 规则：
 
 - **没有 Key 就不工作**：`available:false` + `reason:"no_key"`，不生成任何模板句、不显示结构化数据；面板只显示「需要连接模型」和入口。
-- **事实单是唯一输入**（`buildFactSheet(models)`）：每条结论带 `name / judgement（结论名 + 一句断言）/ fact / tier(main|support)`，每个 stat 是「动作 + 精确数字」；模型只能整串使用，不许换算、不许新增。
-- **判断优先**（D15）：解读第一段必须是判断（主结论名 + 断言），不是先摆现象最后才下判断；名字要原样出现，不许换成同义词。
+- **事实单是唯一输入**（`buildFactSheet(models, { conclusionContract: true })` 用于生产；`buildFactSheet(models)` 保持旧结构）：每条结论带 `name / statement / judgement（结论名 + 一句断言）/ fact / tier(main|support)`，每个 stat 是「动作 + 精确数字」；模型只能整串使用，不许换算、不许新增。
+- **结论优先**（2026-12-15）：生产事实单带 `conclusions.verdict`（主类型/`none` 的用户语言主结论）与 `conclusions.findings`（`judgements.main` 的模型发现）。第④段第一句必须表达 `verdict.statement` 的状态；`findings` 必须在四段里以日常说法出现；不要求内部结论名原样出现，不恢复“名字+冒号”的标题段。
 - **概览不经模型**：建议是"建议"，不是分析。动作短语、原因短语、缺口方向与判据都在本地拼，既不会和解读打架，也不额外花钱。
-- **校验器逐块裁决**（`expression/validate.js`）：解读不许有数字（类目名里的除外）、内部词、因果、替用户下判断、口径词（占比/条数/集中度/重合度/阈值/中位数）；`no_lead_conclusion`（第一段没有主结论名）直接判废；依据必须引用该结论自己的 stat、数字不许越界、`strength=on` 不许被说成「可能」；概览动作必须四选一、不许建议改计划。不合规**带逐段反馈重试**（解读 4 次，反馈里写明第几段、错在哪、原句是什么），仍不过就如实报 `noncompliant`，**不补模板句**；唯一的例外是 `partial`——四轮后仍有一段不合规、但主结论全覆盖且依据齐全时，交出去并置 `partial:true`。
+- **校验器逐块裁决**（`expression/validate.js`）：解读不许有数字（类目名里的除外）、内部词、因果、替用户下判断、口径词（占比/条数/集中度/重合度/阈值/中位数）；结论契约不通过时记录 `conclusion_missing`、`finding_missing:<id>` 或 `conclusion_contradiction` 并重试；依据必须引用该结论自己的 stat、数字不许越界、`strength=on` 不许被说成「可能」；概览动作必须四选一、不许建议改计划。不合规**带逐段反馈重试**（解读最多 6 次，反馈里写明第几段、错在哪、原句是什么），仍不过就如实报 `noncompliant`，**不补模板句**；唯一的例外是 `partial`，但结论契约不通过不能走 `partial`。
 
 - **不挡首屏**：有 Key 时在后台生成，本次最多等 300ms，否则回 `pending`；同一张事实单只跑一次，失败 60 秒内不重试。
-- 只走 `src/server/ai.js` 唯一出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户凭据都由那条链路负责。
+- 只走 `src/server/ai.js` 唯一出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户凭据都由那条链路负责；`temperature` 由该出口固定为 0。
 
 存储兼容增补：`mine.db` 新增 `goal_history(profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)`，`CREATE TABLE IF NOT EXISTS`、append-only、同 `content_hash` 不重复写。`GET /api/mine/export` 多出 `"kind":"goal_history"` 行；`GET /api/mine/status` 多出 `baseline_version` 与 `internal_layer`。
 

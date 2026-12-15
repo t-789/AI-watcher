@@ -126,12 +126,16 @@ const SELECT_SYSTEM_PROMPT = [
 const NO_GOAL_TEXT = /^(?:无|没有|没|暂无|暂时没有|还没有|还没想好|都行|随便|无所谓|不知道|未填写|none|null|无目标)$/i;
 // 没有目标时"替用户安一个方向"的说法：出现就整句叙述作废（退回本地模板）。
 const GOAL_ATTRIBUTION = /目标|你的方向|你想看的方向|说明你想|看来你想/;
+// exposure_available=false 只表示曝光样本还不够算分布，模型却常把它误写成"主题识别不出"。
+// known_topic_ratio 可能仍然是 1，所以这是与输入相反的事实断言，出现就丢掉这句叙述。
+const TOPIC_UNRECOGNIZED = /主题[^。；\n]{0,12}(?:没能识别|识别不出|识别不了|没有识别|无法识别|不太容易识别|不容易识别)|(?:没有|缺少)[^。；\n]{0,8}主题[^。；\n]{0,4}标签/;
 
 const NARRATIVE_SYSTEM_PROMPT = [
   "你是推荐内容观察助手，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"summary":统计摘要,"evidence":[{"content_id":证据 id,"title":标题,"at":时间}],"goal":"用户目标原文","candidates":[{"content_id":候选 id,"title":标题,"page_context":"home|video_related|search","basis":{"goal_match":0到1,"fills_gap":0到1,"source_diversity":0到1,"novelty":0到1}}]}',
   '输出：{"narrative":"不超过200字","suggestions":[{"title":"不超过20字","why":"不超过60字","action":"search|watch_other_source|platform_feedback|keep","topic":"主题 id 或 null","basis":"topic|repetition|none","evidence_ids":["content_id"]}],"reasons":[{"content_id":"candidates 里的 id","why":"不超过40字"}]}',
   "reasons 只解释 candidates 里的候选为什么值得看，必须基于给出的 basis；不得新增候选、不得改变顺序、不得编造链接或标题。",
+  "reasons 的 why 必须是不超过 40 字的完整短句，写完再收住，不要在句子中间停下。",
   "建议最多 3 条。evidence_ids 只能从输入的 evidence 里选，禁止编造链接、标题或引文。",
   "每条建议必须说明它针对哪个主题(topic)；说不清主题、也没有重复曝光依据的，就整条不要给。",
   "evidence_ids 必须是与该 topic 同主题的内容；如果窗口里根本没有这个主题的内容，把 evidence_ids 留空即可，服务端会改成一个搜索链接。",
@@ -142,6 +146,7 @@ const NARRATIVE_SYSTEM_PROMPT = [
   "只描述统计现象，不做心理诊断，不夸大平台因果。",
   "narrative 用一两句自然中文写用户能理解的观察结论。先说推荐里出现了什么现象，再说它与近期浏览或目标有什么关系。只用输入支持的事实。",
   "narrative 不写统计术语、字段名、比率、分数、具体样本数。如输入有重复提醒，可写「最近的推荐里多次出现相同的视频」。原始数据由统计依据单独展示。样本不足或没有明确发现时直接说明。",
+  "summary.exposure_available 为 false 只表示曝光样本还不够计算分布，不等于主题识别不出来；此时不要写「主题没能识别」「没有主题标签」「主题不太容易识别」，可以写「推荐记录还不够，暂时看不出分布特点」。",
   "语气：客观，不评价用户的行为好坏；建议写成可选项（\"可以……\"），不用命令式。禁止出现：" + TONE_BANNED.join("、") + "。",
 ].join("\n");
 
@@ -787,6 +792,10 @@ export function createAI(options = {}) {
       if ((t.length === 0 || NO_GOAL_TEXT.test(t)) && GOAL_ATTRIBUTION.test(String(validated.narrative ?? ""))) {
         validated.narrative = "";
       }
+    }
+    // 曝光分布样本不够 ≠ 主题识别不出（known_topic_ratio 可能仍是 1）：这种断言整句作废。
+    if (input?.summary?.exposure_available === false && TOPIC_UNRECOGNIZED.test(String(validated.narrative ?? ""))) {
+      validated.narrative = "";
     }
     const reasons = validateReasons(parsed?.reasons, candidateIds);
     // 三项互相独立：任何一项不合法只影响它自己，不连坐另外两项。

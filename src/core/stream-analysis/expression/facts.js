@@ -15,6 +15,7 @@
 import { pctText, secsText, countText, minText, dayText, numberTokens } from "./format.js";
 import { buildStages } from "./stages.js";
 import { GAP_REASON_TEXT, NAME_BY_CLAIM, FORM_NAME, PLATFORM_REASON_TEXT } from "./vocab.js";
+import { buildConclusions } from "./conclusions.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const join = (list) => list.filter((x) => typeof x === "string" && x).join("、");
@@ -61,7 +62,7 @@ function topCats(facts, n = 2) {
  * @param {object} models runModels 的输出
  * @returns {{claims:Array, judgements:object, gaps_unknown:Array, platform_unknown:Array, window:object}|null}
  */
-export function buildFactSheet(models) {
+export function buildFactSheet(models, options = {}) {
   const facts = models?.facts;
   if (!facts) return null;
   const claims = Array.isArray(models.claims) ? models.claims : [];
@@ -187,7 +188,14 @@ export function buildFactSheet(models) {
     return { ...e, tier: "support" };
   });
 
-  const judgedPick = (e) => ({ id: e.id, name: e.name ?? null, judgement: e.judgement, fact: e.fact, strength: e.strength });
+  const judgedPick = (e) => ({
+    id: e.id,
+    name: e.name ?? null,
+    statement: e.proposition ?? null,
+    judgement: e.judgement,
+    fact: e.fact,
+    strength: e.strength,
+  });
   const judgements = {
     main: judgedFinal.filter((e) => e.tier === "main").map(judgedPick),
     support: judgedFinal.filter((e) => e.tier === "support").map(judgedPick),
@@ -196,6 +204,12 @@ export function buildFactSheet(models) {
   // 四步结构（2026-12-12）：主类型 + 每段的事实组 + 机制三环节 + 建议。全部见 stages.js。
   // 它只做"从已有事实里挑与排序"，不新增判断，也不改任何结论的成立与否。
   const stages = buildStages({ models, facts, claims: judgedFinal, d9 });
+  // 结论契约：生产路径显式开启。没有开启的事实单（旧调用方/固定测试样本）保持旧结构，
+  // 避免在未迁移的调用方上改变校验语义；profile.js 的正式入口开启它。
+  const conclusionContract = options?.conclusionContract === true;
+  const conclusions = conclusionContract
+    ? buildConclusions({ stages, judgements, claims: judgedFinal, gapsUnknown, intentForm: d9 })
+    : null;
 
   return {
     window: {
@@ -214,6 +228,7 @@ export function buildFactSheet(models) {
     type_label: stages.type_label,
     unopened: stages.unopened,
     advice: stages.advice,
+    ...(conclusionContract ? { conclusion_contract: true, conclusions } : {}),
     gaps_unknown: gapsUnknown,
     platform_unknown: platformUnknown,
     // 概览（M15）：本地组装，不经模型。两块都在 headline / basis 里——

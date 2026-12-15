@@ -72,11 +72,11 @@ import { validateReadout } from "../../core/stream-analysis/expression/validate.
 // v22（2026-12-14）：回到 v20 的 ④ 写法，只保留三件事——① 收口不许照抄示范（给三条按结果分岔的写法）；
 //   ② ① 不许用「这段时间」开句；③ ② 同一件事只说一遍。并把「一是…二是…三是…」重新**允许**
 //   （它是正常中文），只禁"三句互相套用"。目标：字数回到 350 以上，同时保住 v20 的成绩（相似度 0.203、套话 0%）。
-export const EXPRESS_PROMPT_VERSION = "v26";
-/** 表述层是"写作"任务：允许放宽采样，否则同一张事实单每次都写同一句（实测 Jaccard 0.77）。
- *  逐轮降温：第 1–2 轮要自然（0.7），第 3–4 轮要合规（0.5 → 0.3）。
- *  2026-12-12 实测：末尾两轮继续高温时，同一份事实单会反复踩同一条规则。 */
-const EXPRESS_TEMPERATURES = [0.7, 0.7, 0.5, 0.3, 0.3, 0.3];
+export const EXPRESS_PROMPT_VERSION = "v28";
+// 2026-12-15：v20/v21 的合格率与跨场景相似度是在 temperature=0 下取得的——ai.js 是唯一
+// LLM 出口，请求体固定 temperature: 0（从不读取调用方的 temperature）。旧的
+// EXPRESS_TEMPERATURES 逐轮降温表是死代码，已删除；表述层是正确性导向，不靠采样温度
+// 制造差异。若未来要做同场景重写多样性，必须单独做对照实验，不能重新默默打开温度。
 const MAX_ATTEMPTS = 6;
 
 const READOUT_PROMPT = [
@@ -90,15 +90,24 @@ const READOUT_PROMPT = [
   "> ② 平台那边给你的，连着好几条都是同一类；它也推过别的几类，你一条都没有点开。",
   "> ③ 它给什么，你就从那里点什么，中间没有一次是你自己挑的。",
   "> ④ 这段时间你没有在看，只是在划。造成这个现象的原因有三：一是你点开的每一条都来自平台推荐，",
-  ">   这个月你极少自己查找；二是“接下来看什么”几乎完全由平台决定，你只需要继续往下滑；",
-  ">   三是它推给你的那些，多数你点开就划走——你在等的，其实是一条你愿意看下去的内容。",
-  ">   三件事合起来：你一直在等，而它一直能给下一条。没有哪一条让你停下来，你也没有离开。",
+  ">   这个月你极少自己查找；二是它给的那些都很短，点开就是下一条；",
+  ">   三是你点开的多、看到底的少，多数点开没多久就划走了。",
+  ">   合起来看：你这一段没有自己找过。点开的也大多没有看完。你一页一页往下划，没有退出去。",
   "这段话好在：没有评价人、没有预测未来、没有一个术语；三件事都是有记录的事实，读的人自己能核对；",
   "**每一条都写完整了**（谁、做了什么、到什么程度），不是四个短句并排。",
+  "",
+  "## 主结论和模型发现（本次新增，必须）",
+  "- 输入里的 conclusions 是判定层已经判出的结论：conclusions.verdict 是主结论，conclusions.findings 是主要发现。",
+  "- 第④段第一句必须先把 conclusions.verdict.statement 所指的状态明确说出来（可以换说法，意思不能变）。",
+  "  它必须是结论，不是把①的事实再说一遍：只写“你点开了多少/看完多少/搜过没有”不算；要把这些事实归成什么状态说出来。",
+  "- mechanism_ok 为 false 时，结论句仍然必须是第④段第一句；“这一次还说不清是哪一环”只能跟在它后面，不能代替结论句。",
+  "- conclusions.findings 里的每条主要发现，都要在四段里用日常说法出现（通常在②③④），不能只写在依据里；",
+  "  不要用内部名称做标题，也不要写成“重复供给：”这种格式。",
+  "- state 为 none 时按 conclusions.verdict.statement 说明是“没有形成明确类型”还是“暂时判不了”，不能只报事实，也不能写成“没有要注意的地方”。",
   // 2026-12-14 用户指出"每份都用了完全一致的表述"。量化：148 份里 97% 用了示范的收口原句、
   // 76% 用了「你一直在等」、82% 用了「造成这个现象的原因有三」、79% 以「这段时间你」开头。
   // 原因是把这段当成了**要照抄的模板**。这里把两件事分开：标准照旧，字句必须自己写。
-  "**但这段只示范「标准」，不示范「字句」**：下面这些片段是它自带的话，**你的输出里一个字都不许出现**——",
+  "**但这段只示范「标准」，不示范「字句」**：下面这些片段是它自带的话（以及旧示范被证明会被照抄的套话），**你的输出里一个字都不许出现**——",
   "  “没有哪一条让你停下来”“你也没有离开”“你一直在等”“而它一直能给下一条”“你在等的，其实是一条你愿意看下去的内容”。",
   "  这些是**示范作者写给这一份的**，不是通用句式。照抄=不合格。",
   "",
@@ -111,7 +120,7 @@ const READOUT_PROMPT = [
   // 2026-12-14 v23 实测：① 65 字、② 60、③ 51、④ 130——四段全都短在**句数**上（一段三句最多写到 65 字）。
   // 补长度的正路是提句数（多写的还是同一批事实），但句数一多，没有连接词的并排句会撞 `no_connective`，
   // 所以句数和连接词一起要求。
-  "- ① **4 句**、② **4 句**、③ **3 句**、④ **7 句**（命名 + 三条机制各写一句完整的话 + 收口 + 一句点明）。",
+  "- ① **4 句**、② **4 句**、③ **2 句**、④ **7 句**（结论句 + 三条机制各写一句完整的话 + 收口 + 一句点明）。",
   // v24 实测：句数提到 4/4/3/7 之后中位 373 字（长度达标），但挂了 9 份——其中 3 份是因为我给的连接词清单里
   // 放了「所以」（因果词，只许在 ④ 出现）和「换句话说」（空转连接，被禁）。清单必须只放允许的词。
   "  句数上去了就必须带连接词：**同时 / 不过 / 而 / 接着 / 相比之下 / 另外**。",
@@ -127,7 +136,7 @@ const READOUT_PROMPT = [
   "  ① 只写这几件事——没点开、划得快、没自己搜；**不许再写“没有一条看到底”“点开之后就划走”**，",
   "  那是“有点开”才成立的话，写在一起读者会觉得前后打架（真机 v18 有 19 份这么写）。",
   "- **`mechanism_ok` 为 false 时，长度要求换成另一套**：这时候没有判出机制，材料本来就只有两三百字，",
-  "  写 **220–320 字**就够；④ 只写三句——命名 + 一句“这一次还说不清是哪一环”（原话说，不编原因）+ 收口。",
+  "  写 **220–320 字**就够；④ 只写三句——结论句 + 一句“这一次还说不清是哪一环”（原话说，不编原因）+ 收口。",
   "  **这种情况下去写“原因有三”就是编的**：既没有依据，也会被判废（真机 P08 / N01 / I08 就是这么挂的）。",
   "  宁可短，也不要为了凑字数补一条原因。",
   "- **材料用足**：输入里给的每条事实都要在某一处用上（哪几条结论成立、① 做了几件事、② 给了几类、③ 两边怎么对上、",
@@ -157,7 +166,7 @@ const READOUT_PROMPT = [
   "  也不要先把某个类目列进“大半是……”，下一句又说“它也推过”同一个类目——那是同一批东西说了两遍。",
   // 2026-12-14 v22 实测：去模板之后全文中位只有 300 字上下，而 ② 的材料其实最丰富（平台侧事实有 69 种组合）。
   // 补法落在"把三件事都写完"上——这是**内容**要求，不是句式要求，不会把话写成一个腔。
-  "**② 三件事都要写**：给了哪几类 / 哪一类连着几条 / 别的类有没有出现（或比上一段少了哪几类）——缺一件就是没写完。",
+  "**② 按输入写全，但不能编**：给了哪几类 / 哪一类连着几条 / 别的类有没有出现（或比上一段少了哪几类）。输入只给了一种类目、没有给别的类时，就写“别的类没有出现”或省略第三件，**绝不许写“它也推过别的类目”**；输入没有出现的类，一个字都不能补。",
   "**不许写平台意图**：不写“平台想 / 想让你 / 想留住你 / 故意”。",
   "",
   "### ③ 对照",
@@ -183,11 +192,13 @@ const READOUT_PROMPT = [
   "**不许用指代**：「这一类」「那一类」「那边」「这一条线」都不行（校验器会把它判成没点名）。要写“只给了一类”“只有一种”。",
   "",
   "### ④ 结论（三块，缺一块整份作废）",
-  "1. **命名**：把这段时间的状态说成一句话（例：“你这段时间没在看，只是在划”）。",
+  "1. **结论句**：第④段第一句必须先把 conclusions.verdict.statement 指的状态说成一句判断（例只示结构：“这段时间你没有在看，只是在划。”）。",
+  "   不能把①②的事实再念一遍；结论句必须先于机制；不能用内部名称（空点/可选项/消失/对上了/无可说）做标题。",
   "   **不许评价人**：不写“你做不到 / 你不自律 / 你在浪费时间”；不许预测（不写“会越 / 将会 / 越来越 / 将来”）；",
   "   不许写心理诊断（“以为 / 不知不觉 / 上瘾 / 失控 / 沉迷”）。",
   "2. **机制**：输入里 `stages.verdict.mechanism` 给了三个环节（supply / decision / motive）才写；",
-  "   **`mechanism_ok` 为 false 时绝对不许写机制**，直接跳到第 3 块；这一块只写一句“这一次还说不清是哪一环”，",
+  "   **`mechanism_ok` 为 false 时绝对不许写机制**，直接跳到第 3 块；结论句之后只写一句“这一次还说不清是哪一环”，",
+  "   “说不清”后面不要再接“因为/原因是”，也不要用“记录太少”来补原因；输入没有明确说样本不足时，“记录太少/分到每天不够看”同样是在编原因。",
   "   或者干脆不写——**不要用“原因有三 / 一是二是三是”去占位**，那几句会被判废（判废等于用户什么都看不到）。",
   // 2026-12-14 用户指出"每一条都用了完全一致的表述"：82% 的份套了「原因有三：一是…二是…三是…」。
   // 病根是把它写成了"首选写法"。现在改成"按这一份实情写：两句也行、三句也行，**不排比**"。
@@ -196,8 +207,8 @@ const READOUT_PROMPT = [
   "   **不要写成“原因有三：一是…二是…三是…”**：那套句式在 148 份里出现了 107 次（真机 v23 实测），读起来份份一样。",
     "   把三件事用因果词串起来（“所以”“于是”“接着”），一句接一句往下说。",
   "   **每一条都要写开**：不只写“它连着给同类”，还要写“连着给同类到什么程度、你因此不需要做什么”；",
-  "   不只写“你没找过”，还要写“所以接下来几页由谁决定”。每个环节大约 40–60 字。",
-  "   动词要与事实对上：一次都没自己搜过的人**没有在找**，写“等”；自己搜过的人写“找”。",
+  "   不只写“你没找过”，还要写“所以你没有退出去，接着往下划”。每个环节大约 40–60 字。",
+  "   动词要与事实对上：一次都没自己搜过的人**没有在找**，不要写成“在找”；自己搜过的人写“找”。",
   "   **同一件事只说一遍**：三个环节里出现的说法，③ 和 ① 都不许再说一遍。",
   "   三个环节都要写成**动作或页面结构**；不写“它在想什么”，也不写“这样下去会怎样”。",
   "   **因果词（造成 / 原因 / 导致 / 使得）只允许出现在这一块**，前三段一个都不许有。",
@@ -243,6 +254,7 @@ const READOUT_PROMPT = [
   "- stages.contrast.relation：两边的关系，只有三种——same（它给什么你就点什么）/ mixed（它还给过别的类，你一条没碰）/",
   "  opposite（你点开的多数不是它推的）/ flat（它只给了一类，你没得挑）/ narrowing（这段时间能看到的类比上一段少了）。",
   "  ③ 只按输入给的那一种说关系，不下判断、不点类目名。**只写这一种关系**：mixed 就只说“它给过别的类、你一条没碰”，",
+  "  不要用“它给什么你就点什么”来凑句（那是 same 的关系）；第二句只能写程度（例如“从头到尾只有这一处没碰”），或者让关系句独占这一段。",
   "  不要再说“两边对得上”——这两句会互相打架；same 才说“跟着走”，flat 才说“没得挑”，narrowing 才说“在收”。",
   "- stages.verdict：main_type（主类型）、mechanism（三环节，可能为 null）、mechanism_ok。",
   "- main / support：成立了的结论，每条带 stats（可引用的数字）。",
@@ -270,6 +282,7 @@ function withStats(sheet, list) {
   return (list ?? []).map((j) => ({
     id: j.id,
     name: j.name ?? null,
+    statement: j.statement ?? null,
     judgement: j.judgement ?? null,
     fact: j.fact ?? null,
     strength: j.strength ?? "hint",
@@ -289,6 +302,10 @@ export function payloadOfReadout(sheet) {
     intent: { state: sheet?.intent_form?.state ?? null, mode: sheet?.intent_form?.mode ?? null, goal_text: sheet?.intent?.text ?? null },
     main: withStats(sheet, sheet?.judgements?.main),
     support: withStats(sheet, sheet?.judgements?.support),
+    // 结论层：verdict 是必须说出的主结论，findings 是必须体现的主要模型发现。
+    // 旧调用方/固定测试样本没有 conclusion_contract，这里是 null；生产路径 profile.js 会开启。
+    conclusions: sheet?.conclusions ?? null,
+    type_label: sheet?.type_label ?? null,
     gaps: [...(sheet?.gaps_unknown ?? []).map((g) => g.text), ...(sheet?.platform_unknown ?? []).filter((p) => p.text).map((p) => p.text)],
   };
 }
@@ -334,11 +351,17 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
     }));
   }
 
-  async function callModel(system, payload, feedback, temperature = EXPRESS_TEMPERATURES[0]) {
+  async function callModel(system, payload, feedback) {
     const user = JSON.stringify(payload)
       + (feedback && feedback.length ? "\n\n上一次输出有这些问题，请改正后重新输出完整 JSON：\n- " + feedback.join("\n- ") : "");
     const used = {};
-    const parsed = await withTimeout(ai.rawChat(system, user, { used, temperature, feature: "stream_analysis" }), timeoutMs);
+    // DeepSeek 的 flash 模型默认会先走思考再输出；四段解读的提示词较长，思考态单次就能超过
+    // 45 秒外层超时，用户会看到空解读。这里和核验调用一样显式要求不展开思考（参数是否附带由
+    // ai.js 统一出口决定；上游不支持时会自动去掉并重试），重试反馈仍能快速走完。
+    // temperature 由 ai.js 唯一出口固定为 0，这里不再传一个会被忽略的参数。
+    const parsed = await withTimeout(ai.rawChat(system, user, {
+      used, feature: "stream_analysis", reasoningEffort: "none",
+    }), timeoutMs);
     return { parsed, model: used.model ?? ai.model ?? null };
   }
 
@@ -401,6 +424,15 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       if (why === "no_connective") return "一段里超过两句话却没有连接词";
       if (why.startsWith("banned")) return "出现了情绪、诊断或平台意图类词";
       if (why === "presumptive") return "替用户下了判断（「你应该」「你其实」这类）";
+      if (why === "conclusion_missing") return "第④段第一句没有说出主结论（要表达「" + (sheet?.conclusions?.verdict?.statement ?? "……") + "」的意思）。先把结论句放在第④段第一句，不要先复述事实";
+      if (why === "conclusion_contradiction") return "第④段的结论和事实单矛盾（例如事实是都看完了，却写成没看完）。以事实单为准，改结论句";
+      if (why === "platform_extra") return "第②段写了输入里没有的“别的类目/它也推过”。这次推送里只给了一类，或者输入没有给别的类；没有出现的类一个字都不能补，改成“别的类没有出现”或删掉这半句";
+      if (why === "relation_mismatch") return "第③段把关系写错了：输入里的 relation 是什么就只写什么。mixed（它给过别的类、你没碰）不许再写“它给什么你就点什么/两边对得上”；flat（只给了一类）才写“只给了一类/没得挑”；非 flat 不许写“只给了一类”";
+      if (why.startsWith("finding_missing:")) {
+        const id = why.split(":")[1];
+        const f = (sheet?.conclusions?.findings ?? []).find((x) => x.id === id);
+        return "四段里还没有用日常说法提到模型判出的主要情况「" + (f?.statement ?? id) + "」。把它放进②③④中的相应位置，不要只写在依据里";
+      }
       if (why === "no_lead_conclusion") return "第一段没有先下判断（主结论的名字必须出现在第一段）";
       if (why.startsWith("empty")) return "留了空段落";
       if (why === "advice_in_readout") return "写了我们的建议（建议只归概览）";
@@ -428,8 +460,8 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       if (why === "cross_repeat") return "第 3 段和第 4 段在说同一句话。第 3 段只留关系，把那句话留在第 4 段。";
       if (why === "dual_decor") return "这一段用了对偶装饰（“是A，而不是B”“没有…也没有…”）——那是为节奏造句。把两边分开说，或只留一边。";
       if (why === "verdict_too_short") return "第 4 段要有两句话以上：先命名、再收口（有机制时把机制放在中间）。";
-      if (why === "naming_subject_is_you") return "第 4 段的命名句读起来像在给这个人下判断。改成以“这段时间”开头，或用“的”字名词化（“你在等的，其实是…”）。";
-      if (why === "inner_mind") return "第 4 段写了心理诊断或“等下一条”这类把平台写成会主动给的说法。写成动作：“你在等一条愿意看下去的”可以，“在等下一条”不可以。";
+      if (why === "naming_subject_is_you") return "第 4 段的命名句读起来像在给这个人下判断。改成以“这段时间”开头，或用“的”字名词化（“你点开的那些，多数很快划走”）。";
+      if (why === "inner_mind") return "第 4 段写了心理诊断或“等下一条”这类把平台写成会主动给的说法。只写记录里看得见的动作（点开、划走、看到底）与页面结构（下一条就在下面），不要写谁在等什么。";
       if (why === "future_claim") return "第 4 段在预测未来（会/将会/越来越）。只说这段时间已经发生的事。";
       if (why === "mechanism_missing") return "输入给了机制三环节，但第 4 段没有写机制块。把三个环节各写一句平常的话，最后用“三件事合起来：…”收口。";
       if (why === "mechanism_not_allowed") return "输入**没有**给机制三环节（mechanism_ok=false），第 4 段不许解释原因。只写命名和收口。";
@@ -460,6 +492,10 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
         push("依据第 " + (Number(e[1]) + 1) + " 条" + whyTxt + " → 只改这一条");
         continue;
       }
+      if (where === "readout") {
+        push("四段解读里" + (whyText(why) ?? why) + " → 补进相应段落，其余段落保持原样");
+        continue;
+      }
       if (why === "missing_evidence") push("结论 " + String(where).replace(/^evidence:/, "") + " 还没有依据：每条主结论必须有一条，并把它的 stats 那句数字原样写进去");
       else if (why === "no_stat_used") push("依据里没有该结论自己 stats 的那句数字：请把 stats 原句照抄");
       else if (why.startsWith("foreign_number")) push("依据里的数字只能来自该结论自己的 stats");
@@ -486,7 +522,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
         // 重试时把"哪一段、错在哪、原句是什么"一起还给模型：只说规则它改不动（2026-12-12 实测
         // 37 份不合格里 13 份连重试都无指导，因为 `not_object` 没有对应的反馈分支）。
         const feedback = attempt === 0 ? null : feedbackReadout(last, lastParsed, sheet);
-        const r = await callModel(READOUT_PROMPT, payloadOfReadout(sheet), feedback, EXPRESS_TEMPERATURES[attempt] ?? 0.3);
+        const r = await callModel(READOUT_PROMPT, payloadOfReadout(sheet), feedback);
         parsed = r.parsed;
         model = r.model;
       } catch (error) {

@@ -108,6 +108,8 @@
   /** 只给"解读还在生成"用的追取计时器。 */
   let pollTimer = null;
   let pollLeft = 0;
+  /** 切走时还在追、切回来要接着追（内容已生成但还没拿到）。 */
+  let pendingUnfinished = false;
 
   function send(msg) {
     return new Promise((resolve) => {
@@ -152,6 +154,16 @@
     pollLeft = 0;
   }
 
+  /**
+   * 追取间隔：前几次 1.5s / 3s / 6s，之后 10s 封顶。
+   * 次数上限仍是 PENDING_POLL_MAX（12 次），但总等待窗口约 100 秒——
+   * 单次生成最长 45 秒、失败还会重试一轮，原来 12×1.5=18 秒根本等不到。
+   */
+  function pendingDelay() {
+    const done = PENDING_POLL_MAX - pollLeft;
+    return Math.min(10000, PENDING_POLL_MS * Math.pow(2, Math.min(done, 3)));
+  }
+
   /** 解读还在生成时的追取：最多 PENDING_POLL_MAX 次，拿到结果或面板收起来就停。 */
   function startPoll() {
     if (pollTimer || pollLeft > 0) return;
@@ -163,7 +175,7 @@
       const profile = await refresh(false);
       if (!container) return;
       if (!profile || profile.expression?.reason !== "pending" || pollLeft <= 0) return;
-      pollTimer = setTimeout(tick, PENDING_POLL_MS);
+      pollTimer = setTimeout(tick, pendingDelay());
     };
     pollTimer = setTimeout(tick, PENDING_POLL_MS);
   }
@@ -456,6 +468,14 @@
     // 先画（有上一次的就先给上一次的，没有就立骨架），再去取
     renderInto();
     if (!loaded) void load(true);
+    // 切走时还在追：切回来接着追同一个结果（不重发 fresh，不重复调模型）。
+    if (loaded && !refreshing && (pendingUnfinished || lastProfile?.expression?.reason === "pending")) {
+      pendingUnfinished = false;
+      if (!pollTimer) {
+        stopPoll();
+        startPoll();
+      }
+    }
   };
 
   /**
@@ -465,11 +485,13 @@
   NS.newSession = function newSession() {
     stopPoll();
     loaded = false;
+    pendingUnfinished = false;
     lastError = null;
   };
 
   /** 抽屉收起 / 切到别的页签：停掉计时器，不留在页面上空转。 */
   NS.stop = function stop() {
+    pendingUnfinished = Boolean(lastProfile && lastProfile.expression && lastProfile.expression.reason === "pending");
     stopPoll();
     container = null;
   };

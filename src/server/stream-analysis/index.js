@@ -145,7 +145,7 @@ export function createStreamAnalysis(opts = {}) {
   // 文本框只服务概览与推荐，因此分析侧不再有、也不需要任何文本解析器。
   // 台账：counter/建模/19_输入减法台账.md。
 
-  const { buildProfile, buildBallModels } = createProfileService({
+  const { buildProfile, buildBallModels, resetState: resetProfileState } = createProfileService({
     store,
     cfg,
     configHash: loaded.configHash,
@@ -156,6 +156,12 @@ export function createStreamAnalysis(opts = {}) {
     getGoal,
     baseline,
   });
+
+  /** 清空数据时同步作废内存里的表述缓存、在途任务和复用值（数据库清理由调用方做）。 */
+  function clearExpressionState() {
+    try { resetProfileState?.(); } catch { /* 旧版本没有这个函数也不影响 */ }
+    try { express._clearCache?.(); } catch { /* 同上 */ }
+  }
 
   async function handleIngest(req, res) {
     const body = await readJSON(req);
@@ -268,6 +274,8 @@ export function createStreamAnalysis(opts = {}) {
     // 2026-12-14：观察窗口改成"最近 N 天跨 run"，所以"清空"要清掉所有 run 的观测，
     // 否则清完面板还能看到别的 run 的曝光（等于没清）。内容元数据与目标版本史保留。
     const cleared = store.resetAllObservations();
+    // 清空也要清内存：否则在途任务完成、或 5 分钟内 signature 撞上，会复用清空前的结论。
+    clearExpressionState();
     json(res, 200, { ok: true, cleared });
   }
 
@@ -368,6 +376,7 @@ export function createStreamAnalysis(opts = {}) {
     try {
       const before = store.stats();
       store.resetAll();
+      clearExpressionState();
       return before;
     } catch (e) {
       log("[mine] reset 失败：" + (e && e.message));

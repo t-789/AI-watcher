@@ -82,6 +82,9 @@ export function createProfileService({
   /** 上一次成功生成的结论，按"实质内容"（见 signatureOf）复用多久。 */
   const EXPRESS_REUSE_MS = 5 * 60 * 1000;
   let lastValue = null;
+  // 清空（全局或 mine 单独重置）时递增：在途任务回来时如果这一代已经作废，
+  // 不允许它把清空前的结论写回 lastValue 被随后新采的数据复用。
+  let resetGen = 0;
 
   const walkthrough = () => {
     const raw = store.metaGet("walkthrough");
@@ -100,7 +103,7 @@ export function createProfileService({
     // 2026-12-14（观察窗口）：从"只读本次 run"改成"**最近 N 天，跨 run**"。
     // 起因是真实数据：库里 13 个 run（每次重启服务开一个），最大的一个只有 112 条曝光、0 点开、
     // 33 分钟——按 run 算，面板永远只能说"记录还太少"。13 个 run 合起来才是一段完整的浏览。
-    // 7 天与主画像的观察窗口、以及「近 7 天的浏览记录」那句文案保持一致。
+    // 与上面 WINDOW_DAYS（30 天）保持一致；主画像的「近 7 天」是另一条线，不走这里。
     const since = at - WINDOW_DAYS * 86400000;
     const runRow = store.getRun(runId);
     const items = store.getItems().map(itemRowToInput);
@@ -260,8 +263,11 @@ export function createProfileService({
     // 平时不打开，不产生日志噪音。
     if (DEBUG_SHEET) log("[mine][sheet] " + key.slice(0, 10) + " sig=" + signature.slice(0, 8) + " fresh=" + fresh + " claims=" + (sheet.claims ?? []).length);
     if (fresh) {
-      // 打开面板 / 点刷新：这一份数据上的旧结论作废，下面重新开一个任务。
-      expressJobs.delete(key);
+      // 打开面板 / 点刷新：作废这一份数据上**已经完成**的旧结论。
+      // 正在生成的那一个不作废也不丢：它本来就是按当前数据算的新结论；
+      // 把在途任务删掉会白烧一次调用，先取数的那个视图还永远等不到结果。
+      const running = expressJobs.get(key);
+      if (!running || running.status !== "running") expressJobs.delete(key);
       lastValue = null;
       try { express.invalidate?.(sheet); } catch { /* 旧版本没有这个方法也不影响 */ }
     }
@@ -284,6 +290,7 @@ export function createProfileService({
         return shapeExpression({ ...lastValue.value, overview: sheet.overview ?? lastValue.value.overview ?? null, cached: true });
       }
       if (expressJobs.size >= EXPRESS_JOB_MAX) expressJobs.delete(expressJobs.keys().next().value);
+      const jobGen = resetGen;
       const promise = express.express(sheet).catch((e) => {
         log("[mine] expression failed", e && e.message);
         return { available: false, reason: "failed", readout: [], evidence: [], overview: null, dropped: [], coverageMissing: [] };
@@ -294,7 +301,8 @@ export function createProfileService({
         job.value = value;
         job.status = "done";
         job.at = now();
-        if (value && value.available) lastValue = { at: now(), signature, value };
+        // 这一代已经被清空作废：结论照常交给还在等的请求，但不再写回复用缓存。
+        if (jobGen === resetGen && value && value.available) lastValue = { at: now(), signature, value };
       });
     }
     if (job.status === "done") return shapeExpression(job.value);
@@ -363,7 +371,7 @@ export function createProfileService({
     };
     profile.uncalibrated = Array.isArray(models.diagnostics?.uncalibrated) ? models.diagnostics.uncalibrated : [];
 
-    const sheet = buildFactSheet(models);
+    const sheet = buildFactSheet(models, { conclusionContract: true });
     // 2026-12-12（四步改造）：建议由**本地**拼（`stages.advice`），走前端唯一的建议出口
     // `profile.advice.action === "search"` + `profile.advice.search.{url,query}`（panel.js:344–351）。
     // 注意同名不同义：`buildBallModels` 里的 `advice` 是打断限流配置（cooldown / per_session），
@@ -384,8 +392,8 @@ export function createProfileService({
    */
   async function buildBallModels(runId, currentBvid = null) {
     const startedAt = now();
-    const items = store.getItems().map(itemRowToInput);
-    const impressions = store.getImpressions(runId);
+    // 2026-12-15：条目级前瞻已删除，ball 恒为 null；不再为一条恒 null 的响应做
+    // 全表 getItems() + getImpressions()（之前视频页每 1.2 秒轮询都做一次）。
     let goal = null;
     try {
       goal = typeof getGoal === "function" ? getGoal() : null;
@@ -398,7 +406,6 @@ export function createProfileService({
       per_session_max: baseline.ADVICE_PER_SESSION_MAX,
       min_gap_s: baseline.ADVICE_MIN_GAP_S,
     } : null;
-    const known = items.filter((i) => i.cat_l1).length;
     return {
       ok: true,
       module: "mine",
@@ -413,11 +420,8 @@ export function createProfileService({
       match: null,
       advice,
       ball_min_visible_ms: null,
-      samples: {
-        impressions: impressions.length,
-        gazed: impressions.filter((e) => e.gazed === true || e.gazed === 1).length,
-        known_rate: items.length ? Number((known / items.length).toFixed(4)) : null,
-      },
+      // 诊断字段保留形状；不再为它读库，值恒 null。
+      samples: { impressions: null, gazed: null, known_rate: null },
       baseline_version: baseline?.VERSION ?? null,
       goal_present: !!goal,
       reference: currentBvid ? String(currentBvid) : null,
@@ -425,5 +429,12 @@ export function createProfileService({
     };
   }
 
-  return { buildProfile, buildBallModels };
+  /** 清空数据后清掉内存状态（在途任务的结果不再写回复用缓存）。 */
+  function resetState() {
+    resetGen += 1;
+    expressJobs.clear();
+    lastValue = null;
+  }
+
+  return { buildProfile, buildBallModels, resetState };
 }

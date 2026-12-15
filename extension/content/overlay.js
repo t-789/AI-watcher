@@ -375,6 +375,7 @@
 .aw-rec-why::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--aw-accent); }
 .aw-rec-arrow { grid-column: 3; grid-row: 1 / span 3; align-self: center; color: var(--aw-muted); font-size: 13px; transition: transform 140ms var(--aw-spring), color 140ms ease; }
 .aw-rec-slot:hover .aw-rec-arrow { transform: translate(2px, -1px); color: var(--aw-accent); }
+.aw-rec-note { margin: 2px 2px 14px; line-height: 1.6; }
 
 /* Sculpted Accordion Modules */
 .aw-acc {
@@ -545,8 +546,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     // 建议外观：值来自 /api/mine/ball 的 ball，约束（可见时长/冷却）也由那条响应下发
     advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
     adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
-    adviceBusy: false, adviceTimer: null,
+    adviceBusy: false, adviceTimer: null, adviceSuppressed: false,
     streamOverview: null, streamOverviewAt: 0, overviewPromise: null,
+    // 概览：服务端刚回的 profile 里解读还在生成（pending）→ 不缓存为终态，本轮打开继续追。
+    overviewPending: false, overviewPendingTries: 0, overviewTimer: null,
   };
 
   const host = document.createElement("div");
@@ -750,7 +753,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     // 切回概览：这块上次可能因为"看不见"没有取数，这时补一次（取过就不再取）
     if (ui.open && selectedTab === "profile" && observationView === "profile") {
       const overviewHost = nodes.body.querySelector('[data-role="stream-overview"]');
-      if (overviewHost && overviewHost.dataset.present !== "1") void fillStreamOverview(overviewHost);
+      // 上次没画出来（present 不为 1），或者上次停在 pending（还要接着追）
+      if (overviewHost && (overviewHost.dataset.present !== "1" || ui.overviewPending)) void fillStreamOverview(overviewHost);
     }
     try {
       if (showingAnalysis) analysisApi.render(nodes.analysisPane);
@@ -952,6 +956,18 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
 
   async function refreshAdvice() {
     if (ui.adviceBusy) return; // 上一轮还没回来：不叠加请求
+    // 换页（新的 pathname）才重新试一次：服务端已经明确说 "球恒为 null" 的页，
+    // 不要每 1.2 秒再问一遍；换页/换视频时新的页面请求会再试。
+    const pageKey = location.pathname;
+    if (ui.adviceKey !== pageKey) {
+      ui.adviceKey = pageKey;
+      ui.adviceSince = Date.now();
+      ui.adviceSuppressed = false;
+    }
+    if (ui.adviceSuppressed) {
+      host.dataset.adviceDebug = "no_ball";
+      return;
+    }
     const why = adviceWhyOff();
     if (why) {
       // 只清外观，不清"这一页已经待了多久"：抽屉一开一关不该让它重新等 3 秒。
@@ -959,11 +975,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       setAdvice(null);
       return;
     }
-    const key = location.pathname;
-    if (ui.adviceKey !== key) {
-      ui.adviceKey = key;
-      ui.adviceSince = Date.now();
-    }
+    const key = pageKey;
     // 球要先在页面上显示够久（默认 3000ms），不满足就等下一拍
     if (Date.now() - (ui.adviceSince ?? 0) < adviceMinVisible()) {
       host.dataset.adviceDebug = "warming";
@@ -981,6 +993,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       if (data?.current) host.dataset.adviceVisible = String(data.current.visible_ms ?? "");
 
       const ballValue = data?.ball ?? null;
+      // 服务端已经回复"没有球"（ball 恒为 null）：这一页不再轮询。
+      if (data && ballValue == null) ui.adviceSuppressed = true;
       if (!ballValue) {
         // 这一页已经给过（冷却内）：保持现状，不因为"当前这张卡换了"就把环摘掉——
         // 摘掉再戴上会闪，用户会以为结论变了。
@@ -1025,7 +1039,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       refreshAdvice()
         .catch(() => {})
         .finally(() => {
-          if (!ui.adviceBusy) scheduleAdvice(advicePollDelay());
+          if (!ui.adviceBusy && !ui.adviceSuppressed) scheduleAdvice(advicePollDelay());
         });
     }, Math.max(0, Number(delay) || 0));
   }
@@ -1423,33 +1437,62 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     return parts.length ? parts.slice(0, 2).join("；") : "你的推荐流里出现过，但你没点开";
   }
 
+  /** 推荐不足 / 为空时的原因说明：新服务端给 recommendation_state；老服务端与预览页按可得字段兜底。 */
+  function recommendationNote(profile) {
+    const g = profile && profile.goal;
+    if (!g || !g.present) return "";
+    const recs = (profile && profile.recommendations) || [];
+    const state = profile?.recommendation_state?.state;
+    if (state === "unique") return "近期符合这个需求的视频不多，只找到这一条。";
+    if (state === "empty_unrelated") return "近期的记录与当前需求的方向不符，没有找到符合要求的视频。";
+    if (state === "empty_insufficient") return "有部分记录的资料（标题、简介或分类）不足，暂时无法确认是否符合你的需求。";
+    if (state === "empty_all_seen") return "这段时间刷到过的视频，你都已经点开或播放过了。";
+    if (state === "ok" || state === "no_goal" || state === "empty_no_samples") return "";
+    // 没有 state 字段（旧服务端或预览页）：按可得字段兜底。
+    if (recs.length === 1) return "近期符合这个需求的视频不多，只找到这一条。";
+    if (recs.length > 1) return "";
+    const w = profile?.window || {};
+    if (Number(w.unknown_topic_ratio) > 0 || Number(w.known_topic_ratio) < 0.5) {
+      return "有部分记录的资料（标题、简介或分类）不足，暂时无法确认是否符合你的需求。";
+    }
+    if (Number(w.unique_items) > 0 && Number(w.action_count) >= Number(w.unique_items)) {
+      return "这段时间刷到过的视频，你都已经点开或播放过了。";
+    }
+    return "近期的记录与当前需求的方向不符，没有找到符合要求的视频。";
+  }
+
   function renderRecommendations(body) {
     const recs = (ui.profile && ui.profile.recommendations) || [];
-    if (!recs.length) return;
+    const note = recommendationNote(ui.profile);
+    if (!recs.length && !note) return;
     const wrap = h("section");
     const head = h("div", "aw-group-head");
-    head.append(h("span", "aw-group-title", "延伸浏览"), h("span", "aw-group-meta", "刷到过未点开"));
+    head.appendChild(h("span", "aw-group-title", "延伸浏览"));
+    if (recs.length) head.appendChild(h("span", "aw-group-meta", "刷到过未点开"));
     wrap.appendChild(head);
-    const stack = h("div", "aw-slot-stack");
-    recs.slice(0, 3).forEach((rec, idx) => {
-      const a = link(rec.url, rec.title || rec.content_id);
-      const item = a || h("div");
-      item.className = "aw-rec-slot";
-      item.textContent = "";
-      const num = h("span", "aw-slot-num", String(idx + 1).padStart(2, "0"));
-      const title = h("span", "aw-rec-title", rec.title || rec.content_id || "—");
-      const src = rec.source_name || "未知来源";
-      const meta = h("span", "aw-rec-src", src + (rec.page_context ? " · " + (CONTEXT_LABELS[rec.page_context] || rec.page_context) : ""));
-      const why = h("span", "aw-rec-why", recWhy(rec));
-      item.append(num, title, meta, why);
-      if (a) {
-        const arrow = h("span", "aw-rec-arrow", "↗");
-        arrow.setAttribute("aria-hidden", "true");
-        item.appendChild(arrow);
-      }
-      stack.appendChild(item);
-    });
-    wrap.appendChild(stack);
+    if (recs.length) {
+      const stack = h("div", "aw-slot-stack");
+      recs.slice(0, 3).forEach((rec, idx) => {
+        const a = link(rec.url, rec.title || rec.content_id);
+        const item = a || h("div");
+        item.className = "aw-rec-slot";
+        item.textContent = "";
+        const num = h("span", "aw-slot-num", String(idx + 1).padStart(2, "0"));
+        const title = h("span", "aw-rec-title", rec.title || rec.content_id || "—");
+        const src = rec.source_name || "未知来源";
+        const meta = h("span", "aw-rec-src", src + (rec.page_context ? " · " + (CONTEXT_LABELS[rec.page_context] || rec.page_context) : ""));
+        const why = h("span", "aw-rec-why", recWhy(rec));
+        item.append(num, title, meta, why);
+        if (a) {
+          const arrow = h("span", "aw-rec-arrow", "↗");
+          arrow.setAttribute("aria-hidden", "true");
+          item.appendChild(arrow);
+        }
+        stack.appendChild(item);
+      });
+      wrap.appendChild(stack);
+    }
+    if (note) wrap.appendChild(h("div", "aw-muted aw-rec-note", note));
     body.appendChild(wrap);
   }
 
@@ -1652,6 +1695,36 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     host.replaceChildren(sec);
   }
 
+  // 概览还停在 pending 时的追取上限：每次 1.5 秒，40 次约 60 秒。
+  const OVERVIEW_PENDING_MAX = 40;
+
+  /** 手动刷新：概览与浏览分析面板里缓存的旧结论都作废。 */
+  function invalidateStreamCaches() {
+    ui.streamOverview = null;
+    ui.streamOverviewAt = 0;
+    ui.overviewPending = false;
+    ui.overviewPendingTries = 0;
+    if (ui.overviewTimer) { clearTimeout(ui.overviewTimer); ui.overviewTimer = null; }
+    try { analysisApi?.newSession?.(); } catch { /* 面板没加载也不影响 */ }
+    try {
+      if (selectedTab === "profile" && observationView === "analysis" && typeof analysisApi?.render === "function") {
+        analysisApi.render(nodes.analysisPane);
+      }
+    } catch { /* 浏览分析出错不影响其它页面 */ }
+  }
+
+  function scheduleOverviewRetry() {
+    if (ui.overviewTimer) clearTimeout(ui.overviewTimer);
+    ui.overviewTimer = null;
+    if (ui.overviewPendingTries >= OVERVIEW_PENDING_MAX) return;
+    ui.overviewTimer = setTimeout(() => {
+      ui.overviewTimer = null;
+      if (!ui.open || selectedTab !== "profile" || observationView !== "profile") return;
+      const host = nodes.body.querySelector('[data-role="stream-overview"]');
+      if (host) void fillStreamOverview(host);
+    }, 1500);
+  }
+
   async function fillStreamOverview(host) {
     const api = globalThis.__aiWatcherStreamAnalysis;
     if (!host || !api || typeof api.renderOverviewInto !== "function") return;
@@ -1666,13 +1739,25 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       // 同一时间只发一个请求：后画的容器等同一个 promise，不重复打接口。
       ui.overviewPromise = ui.overviewPromise ?? (async () => {
         const res = await send({ type: "mineProfile" }).catch(() => null);
-        // 概览现在读的是新逻辑字段（advice / supply.coverage / normative），所以整份 profile 留着。
-        ui.streamOverview = res && res.ok && res.data ? res.data : ui.streamOverview ?? null;
-        ui.streamOverviewAt = Date.now();
+        const data = res && res.ok && res.data ? res.data : null;
+        // 解读还在生成（pending）时不能把它当终态缓存：保留上一份可用的概览（没有就画骨架），
+        // 本轮打开内继续追，直到拿到非 pending 的结果或到追取上限。
+        if (data && data.expression && data.expression.reason === "pending") {
+          ui.overviewPending = true;
+          ui.overviewPendingTries += 1;
+          scheduleOverviewRetry();
+        } else if (data) {
+          ui.overviewPending = false;
+          ui.overviewPendingTries = 0;
+          ui.streamOverview = data;
+          ui.streamOverviewAt = Date.now();
+        }
       })().finally(() => { ui.overviewPromise = null; });
       await ui.overviewPromise;
     }
     if (!host.isConnected) return;
+    // pending 且还没有可显示的概览：保留骨架（追取计时器会继续），不要清空。
+    if (!ui.streamOverview && ui.overviewPending) return;
     const drawn = api.renderOverviewInto(host, ui.streamOverview);
     host.dataset.present = drawn ? "1" : "0";
     host.dataset.loading = "0";
@@ -1701,10 +1786,14 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       renderChips();
       body.textContent = "";
       const hasSamples = ui.profile?.window?.exposure_count > 0;
+      // 候选可以来自搜索曝光：那时 exposure_count（首页+视频相关）合法地为 0，
+      // 但 recommendations 里有内容，不能因为"没有推荐曝光"就把候选整块藏掉。
+      const hasRecs = (ui.profile?.recommendations ?? []).length > 0;
+      const recNote = recommendationNote(ui.profile);
       const activity = ui.profile?.recent?.activity ?? [];
       if (hasSamples) {
         renderConclusion(body);
-      } else {
+      } else if (!hasRecs && !recNote) {
         const empty = section(ui.profile ? "等待推荐样本" : "推荐观察");
         const message = h("div", "aw-muted");
         message.dataset.role = "empty-message";
@@ -1718,7 +1807,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       overviewHost.dataset.role = "stream-overview";
       body.appendChild(overviewHost);
       void fillStreamOverview(overviewHost);
-      if (hasSamples) {
+      if (hasSamples || hasRecs || recNote) {
         renderRecommendations(body);
         renderSuggestions(body);
       }
@@ -1813,6 +1902,9 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       if (changed) {
         ui.streamOverview = null;
         ui.streamOverviewAt = 0;
+        ui.overviewPending = false;
+        ui.overviewPendingTries = 0;
+        if (ui.overviewTimer) { clearTimeout(ui.overviewTimer); ui.overviewTimer = null; }
         try { analysisApi?.newSession?.(); } catch { /* 面板没加载也不影响打开 */ }
       }
     } else {
@@ -1999,8 +2091,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     ui.refreshBusy = true;
     nodes.refresh.disabled = true;
     nodes.refresh.dataset.busy = "1";
-    ui.streamOverview = null;
-    ui.streamOverviewAt = 0;
+    // 手动刷新：概览与浏览分析侧也要重新要一次新结论，不只刷主画像。
+    invalidateStreamCaches();
     try {
       await refreshStatus();
       await refreshProfile({ force: true });

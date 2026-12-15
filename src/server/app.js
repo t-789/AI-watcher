@@ -4,6 +4,7 @@ import { captureSummary, diagnosticReport } from "./diagnostics.js";
 // TOPICS 是契约 §1 冻结的表（数据，不是行为模块）；store / labeler / analyze / clock 全部走 deps 注入。
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
+import { classifyRecommendations } from "../core/recommend-fit.js";
 import { SEARCH, TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
 import {
   beijingDayKey,
@@ -606,10 +607,23 @@ export function createApp(deps = {}) {
     }
     if (!snapshot || typeof snapshot !== "object") return sendCoreUnavailable(res, new Error("empty snapshot"));
 
+    // 需求匹配（准入）：先判是否符合具体需求与排除条件，再把合格候选交给确定性排序。
+    // 判定结果里的 eligible 集合只传给排序（不传时 rankRecommendations 保持旧行为）。
+    let recommendationFit = null;
+    try {
+      recommendationFit = classifyRecommendations({ items, exposures, actions, goal, now, windowDays: days });
+    } catch {
+      recommendationFit = null;
+    }
     // 顺序很关键：候选必须由确定性排序先定下来，才能和叙述/建议塞进同一次请求。
     let candidates = [];
     try {
-      candidates = await rankCandidates({ items, exposures, actions, goal, now, windowDays: days });
+      candidates = await rankCandidates({
+        items, exposures, actions, goal, now, windowDays: days,
+        ...(recommendationFit && Array.isArray(recommendationFit.eligible)
+          ? { eligibleIds: recommendationFit.eligible }
+          : {}),
+      });
     } catch {
       candidates = [];
     }
@@ -648,6 +662,16 @@ export function createApp(deps = {}) {
       ...snapshot,
       ...(pendingGoal && snapshot.goal?.present ? { goal: { ...snapshot.goal, analysis_pending: true } } : {}),
       recommendations,
+      // 推荐少了/空了的原因（给界面说明用；老客户端读不到也不影响）。
+      recommendation_state: recommendationFit
+        ? {
+          state: recommendationFit.state,
+          eligible: recommendationFit.counts.eligible,
+          irrelevant: recommendationFit.counts.irrelevant,
+          insufficient: recommendationFit.counts.insufficient,
+          seen: recommendationFit.counts.seen,
+        }
+        : null,
       ai: {
         ...ai,
         queued: progress.queued ?? 0,

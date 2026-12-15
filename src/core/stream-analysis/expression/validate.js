@@ -14,6 +14,7 @@ import {
 } from "./vocab.js";
 import { numberTokens } from "./format.js";
 import { CATEGORIES } from "../../taxonomy.js";
+import { verdictTextOk, findingTextOk } from "./conclusions.js";
 
 const MAX_PARAS = 6;              // 只做防爆上限：四步结构是 4 段，多出来的按结构判废
 const MAX_EVIDENCE_MAIN = 1;      // 每条主结论有且只有一条依据
@@ -405,6 +406,52 @@ export function validateReadout(bundle, sheet) {
   const stageDrops = checkStages(finalReadout, sheet);
   for (const d of stageDrops) dropped.push(d);
 
+  // 结论契约：生产事实单显式开启。旧调用方与固定测试样本没有这个标记，保持原校验语义。
+  // 1) ④ 第一句必须是主结论（不是“点开多少/看完多少”的事实复述）；
+  // 2) conclusions.findings 的主要模型发现必须在四段里有人话；
+  // 3) 结论不能和 base 的完成数直接打架。
+  const contractDrops = [];
+  if (sheet?.conclusion_contract === true) {
+    const contractDrop = (entry) => { dropped.push(entry); contractDrops.push(entry); };
+    const verdict = sheet?.conclusions?.verdict ?? null;
+    if (!verdict) {
+      contractDrop({ where: "readout[3]", why: "conclusion_missing" });
+    } else {
+      const fourth = finalReadout[3] ?? rawList.map((p) => String(p ?? "")).filter(Boolean)[3] ?? "";
+      const firstSentence = splitSentences(fourth)[0] ?? "";
+      if (!verdictTextOk(verdict.state, verdict.variant, firstSentence)) {
+        contractDrop({ where: "readout[3]", why: "conclusion_missing" });
+      }
+      const allText = (finalReadout.length ? finalReadout : rawList).join("\n");
+      const findings = Array.isArray(sheet?.conclusions?.findings) ? sheet.conclusions.findings : [];
+      for (const f of findings) {
+        if (f?.id && !findingTextOk(allText, f.id)) {
+          contractDrop({ where: "readout", why: "finding_missing:" + f.id });
+        }
+      }
+      const accepted = sheet?.base?.opens?.accepted;
+      const completed = sheet?.base?.opens?.completed;
+      if (Number.isFinite(accepted) && accepted > 0 && completed === accepted
+        && /没有看完|没看完|没看到底|没有一条看到底|看到底的少|没真正看进去/.test(fourth)) {
+        contractDrop({ where: "readout[3]", why: "conclusion_contradiction" });
+      }
+      // 四步里的关系必须和 stages.contrast.relation 一致；模型不能为了写满②而编出“别的类目”。
+      const relation = sheet?.stages?.contrast?.relation ?? null;
+      const platformText = finalReadout[1] ?? "";
+      const contrastText = finalReadout[2] ?? "";
+      const otherCatMention = /别的类目|别的类|其他类|还推过/.test(platformText);
+      const otherCatNegated = /(?:没有|没|未)(?:出现|给|推|见到)|没(?:有)?别的类/.test(platformText);
+      if (relation === "flat" && (/也推过|还推过/.test(platformText) || (otherCatMention && !otherCatNegated))) {
+        contractDrop({ where: "readout[1]", why: "platform_extra" });
+      }
+      if (relation === "mixed" && /它给什么.{0,6}点|两边.{0,6}(?:对得上|一致)|没得挑|只给了一类/.test(contrastText)) {
+        contractDrop({ where: "readout[2]", why: "relation_mismatch" });
+      } else if (relation && relation !== "flat" && /只给了一类|只有一类.{0,6}没得挑|没得挑/.test(contrastText)) {
+        contractDrop({ where: "readout[2]", why: "relation_mismatch" });
+      }
+    }
+  }
+
   // ---------- 依据 ----------
   const evidence = [];
   const used = new Map(); // claim_id → 条数
@@ -447,7 +494,8 @@ export function validateReadout(bundle, sheet) {
   const mainMissingEvidence = mainList.filter((j) => !used.has(j.id)).length;
 
   const available = finalReadout.length > 0 && droppedReadout.length === 0
-    && stageDrops.length === 0 && covered.length > 0 && mainMissingEvidence === 0;
+    && stageDrops.length === 0 && contractDrops.length === 0
+    && covered.length > 0 && mainMissingEvidence === 0;
   return { available, readout: finalReadout, evidence, dropped, coverageMissing, judgementMissing, stages: sheet?.stages ?? null };
 }
 
