@@ -167,6 +167,8 @@ export function gapOf(verdict) {
   if (!verdict) return null;
   const current = hasAssessment(verdict);
   if ((current ? verdict.assessment : verdict.verdict) !== "undetermined") return null;
+  // 网页补查不能确认原话中缺失的年份数位。
+  if (current && verdict.assessment_reason === "year_uncertain") return null;
   return GAP_OF_REASON[current ? verdict.assessment_reason : verdict.reason] ?? "no_relevant";
 }
 

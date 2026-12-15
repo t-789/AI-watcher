@@ -992,7 +992,8 @@
         note.textContent = "已有来源印证";
       }
     } else {
-      note.textContent = TRANSIENT_REASONS.has(item.assessment_reason) ? "查证服务不可用" : "资料不足";
+      note.textContent = item.assessment_reason === "year_uncertain" ? "年份可能缺字，请核对原音"
+        : TRANSIENT_REASONS.has(item.assessment_reason) ? "查证服务不可用" : "资料不足";
     }
     row.appendChild(note);
     return row;

@@ -9,6 +9,7 @@ const HEADLINE = {
 };
 
 const UNDETERMINED = {
+  year_uncertain: "原句中的年份可能缺字，请对照视频原音确认。",
   no_sources: "没有检索到相关来源，无法判断。",
   only_low_tier: "找到的来源尚不足以作为判断依据，可展开相关链接查看。",
   no_relevant: "检索摘要没有提供足够的对应信息，暂时无法判断。",
@@ -430,7 +431,8 @@ export function renderGuardianSummary(verdict) {
     reason = GUARDIAN_REASON.weak_support;
   } else {
     const why = verdict?.assessment_reason ?? verdict?.reason;
-    reason = why === "search_unavailable" ? GUARDIAN_REASON.undetermined_search : GUARDIAN_REASON.undetermined_other;
+    reason = why === "year_uncertain" ? UNDETERMINED.year_uncertain
+      : why === "search_unavailable" ? GUARDIAN_REASON.undetermined_search : GUARDIAN_REASON.undetermined_other;
   }
   return {
     assessment: rawAssessment,

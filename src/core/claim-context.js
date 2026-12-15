@@ -10,7 +10,7 @@ const SUFFIX_WORDS = Object.freeze(["promax", "proplus", "pro", "max", "plus", "
 const SUFFIX_RE = new RegExp("^[\\s\\-_/·]*(?:" + SUFFIX_WORDS.join("|") + ")(?![a-z0-9])", "i");
 // 中文版本紧跟对象名；只识别短版本修饰 +「版」，不把容量、配备、内置等普通谓语当后缀。
 const CJK_SUFFIX_RE = /^[\s\-_/·]*([\u3400-\u9fff]{1,4}版)/;
-const YEAR_RE = /^(?:\d{4}|[零一二三四五六七八九十百]{4})年?$/;
+const YEAR_RE = /^(?:\d{4}|[零〇一二三四五六七八九十百]{4})\s*年?$/;
 const CLAUSE_BREAK = /[。！？；;\n]/;
 
 export function normaliseText(value) {
@@ -527,15 +527,41 @@ function numbersOf(text, subject = "", anchors = []) {
 
 // 年份必须有边界：后面跟"年"或区间分隔（2019-2024年）。裸四位数字不算年份——
 // 2000mAh、1999元 这类容量与价格不能被当成"另一个时点"（审核 N03）。
-const YEAR_TOKEN = /(?:19|20)\d{2}(?=\s*(?:年|[-–~至]))/g;
+const YEAR_TOKEN = /(?<!\d)(?:19|20)\d{2}(?=\s*(?:年|[-–~至]))/g;
+
+// 只对年份位置的逐位读法做等长转换，不改写原句、引文、型号或普通数词。
+export function normaliseYears(text) {
+  const hay = normaliseText(text);
+  if (/^(?:一九|二[零〇])[零〇一二三四五六七八九]{2}$/.test(hay)) return cjkRunToArabic(hay);
+  return hay.replace(/(?<![\d零〇一二三四五六七八九])(?:一九|二[零〇])[零〇一二三四五六七八九]{2}(?=\s*(?:年|[-–~至]))/g, cjkRunToArabic);
+}
+
+// 三位纪年可能是真实历史年份。只在现代统计语境下拦截疑似缺位的年份，
+// 不从外部报道、检索词或相邻字幕推断漏掉的数位。
+export function hasUncertainYear(text) {
+  const hay = normaliseText(text);
+  for (const match of hay.matchAll(/(?<![\d.零〇一二三四五六七八九])(?:\d{3}|[零〇一二三四五六七八九]{3})\s*年/g)) {
+    const before = hay.slice(0, match.index).trimEnd();
+    const after = hay.slice(match.index + match[0].length).trimStart();
+    if (/(?:公元|西元|纪元|前|第|过去|近|未来|连续|持续|历时|长达|已有|经历|每隔|超过|整整|约|距今|至今|寿命为)$/.test(before) ||
+        /^(?:前|后|来|间|内|之久|以上|以下|左右|多|余|的历史|的时间)/.test(after)) continue;
+    const clause = clauseOf(hay, match.index);
+    if (/(?:GDP|经济|同比|环比|增速|增长率|生产总值|人均|通胀|失业率|营收|营业收入|净利润|财政|进出口|统计局|百分之|[%‰])/i.test(clause)) return true;
+  }
+  return false;
+}
 // 来源文本里的年份：必须有"年"或区间分隔，容量/价格里的四位数字不算
 function yearsIn(text) {
-  return new Set(normaliseText(text).match(YEAR_TOKEN) ?? []);
+  return new Set(normaliseYears(text).match(YEAR_TOKEN) ?? []);
 }
 // 锚点自身可以就是裸年份（"2024"）：它来自断言里的限定，不依赖文本单位。
 // 只接受"独立成词"的四位年份（X2000、20000101 这类不算）。
 function anchorYearsIn(text) {
-  return new Set(normaliseText(text).match(/(?<![0-9])(?:19|20)\d{2}(?![0-9])/g) ?? []);
+  return new Set(normaliseYears(text).match(/(?<![0-9])(?:19|20)\d{2}(?![0-9])/g) ?? []);
+}
+
+function scopeMention(hay, token) {
+  return isYearLike(token) ? hasMention(normaliseYears(hay), normaliseYears(token)) : hasMention(hay, token);
 }
 
 // 指标计数词与单位的等价写法：如「结婚登记对数」↔「结婚登记数 768 万对」、「全年出生人数」↔「出生 954 万人」。
@@ -565,7 +591,7 @@ export function scopeMatch(text, raw) {
   const unknown = [];
   const years = yearsIn(hay);
   for (const anchor of scopeAnchors(raw)) {
-    if (hasMention(hay, anchor.quote) || scopeMetricCountMatched(hay, anchor.quote)) { matched.push(anchor.quote); continue; }
+    if (scopeMention(hay, anchor.quote) || scopeMetricCountMatched(hay, anchor.quote)) { matched.push(anchor.quote); continue; }
     const anchorYears = anchorYearsIn(anchor.quote);
     if (anchorYears.size && years.size && [...years].some((year) => !anchorYears.has(year))) {
       mismatched.push(anchor.quote);
@@ -937,8 +963,8 @@ function measuredFact(hay, amount) {
   const denominator = /(?:每|\/)\s*(GB|TB)/i.exec(prefix + after)?.[1]?.toUpperCase();
   const period = before.match(/(?:[前后第][一二三四1-4]个?季度|[一二三四1-4]季度|上半年|下半年|全年)/g)?.at(-1)?.replace(/^第|个/g, "")
     .replace(/[一二三四]/, (word) => String("一二三四".indexOf(word) + 1));
-  const year = before.replace(/(?:相比|比|较)\s*\d{4}年/g, "").match(/(?:19|20)\d{2}(?=\s*年)/g)?.at(-1);
-  const base = prefix.match(/同比|环比|(?:较|比)(上年|去年|上月|上个月|\d{4}年)/)?.[0]
+  const year = normaliseYears(before).replace(/(?:相比|比|较)\s*\d{4}\s*年/g, "").match(/(?<!\d)(?:19|20)\d{2}(?=\s*年)/g)?.at(-1);
+  const base = normaliseYears(prefix).match(/同比|环比|(?:较|比)(上年|去年|上月|上个月|\d{4}年)/)?.[0]
     ?.replace(/^[比较](?:上年|去年)$/, "同比").replace(/^[比较]上个?月$/, "环比").replace(/^较/, "比");
   const basisText = continuation && !metricBefore(prefix, prefix.length) ? context.split(/[,，、]/).slice(-2).join("") : prefix;
   const basis = MEAN_BASIS_RE.test(basisText) ? "mean" : POINT_BASIS_RE.test(basisText) ? "point" : null;
@@ -1238,7 +1264,7 @@ export function scopeReport(text, raw, options = {}) {
   const years = yearsIn(yearHay);
   for (const anchor of scopeAnchors(raw)) {
     const bucket = isYearLike(anchor.quote) ? "year" : (isValueLike(anchor.quote) ? "value" : "unit");
-    if (hasMention(hay, anchor.quote) || scopeMetricCountMatched(yearHay, anchor.quote)) components[bucket].push({ quote: anchor.quote, state: "matched" });
+    if (scopeMention(hay, anchor.quote) || scopeMetricCountMatched(yearHay, anchor.quote)) components[bucket].push({ quote: anchor.quote, state: "matched" });
     else if (isYearLike(anchor.quote) && anchorYearsIn(anchor.quote).size && years.size && [...years].some((year) => !anchorYearsIn(anchor.quote).has(year))) {
       components.year.push({ quote: anchor.quote, state: "mismatched" });
     } else {
@@ -1402,10 +1428,11 @@ function eventDateGap(claimHay, quoteHay, stance) {
 // 增长比较：断言里的「比<年份>增长 X%」要落到**同一比较基期**上。
 // 「比上年」的基期由同一句的报告期推出（2024年全年 → 2023）；发布网页日期与标题不充当报告期。
 const GROWTH_VERB = "增长|上升|提高|增加|上涨|扩大|下降|减少|下跌|降低";
+const GROWTH_VALUE = "(?:[0-9.]+\\s*[%％]|百分之[零〇一二三四五六七八九十百点]{1,8}|(?:[0-9.]+|[零〇一二三四五六七八九十百点]{1,8})\\s*个百分点)";
 const GROWTH_COMPARISON = new RegExp("(?:比|较|与|和)\\s*(?:(上年|去年|上一年|前一年|上年同期|去年同期)|(" +
-  YEAR_LITERAL + "))\\s*年?\\s*(?:相比|同期)?(?:以来)?[^，,。；;！？\\n]{0,8}?(?:" + GROWTH_VERB + ")(?:了|约)?\\s*(?:[0-9.]+\\s*[%％]|百分之[零〇一二三四五六七八九十百点]{1,8})", "g");
+  YEAR_LITERAL + "))\\s*年?\\s*(?:相比|同期)?(?:以来)?[^，,。；;！？\\n]{0,8}?(?:" + GROWTH_VERB + ")(?:了|约)?\\s*" + GROWTH_VALUE, "g");
 // 只写了增速、没写比较基期的材料（「增长5.0%」）：不能证明这句指定的基期。
-const BARE_GROWTH = new RegExp("(?:" + GROWTH_VERB + ")(?:了|约)?\\s*(?:[0-9.]+\\s*[%％]|百分之[零〇一二三四五六七八九十百点]{1,8})");
+const BARE_GROWTH = new RegExp("(?:" + GROWTH_VERB + ")(?:了|约)?\\s*" + GROWTH_VALUE);
 const REPORT_YEAR = /((?:19|20)\d{2})\s*年/g;
 
 function growthComparisons(hay) {
@@ -1422,6 +1449,26 @@ function reportYearOf(hay, index) {
   return years.length ? Number(years[years.length - 1][1]) : null;
 }
 
+// 比较基期可由同一引文中的报告期与“比上年”确定，不能再要求字面出现该年份。
+export function reportYears(text, quote) {
+  const hay = normaliseYears(text);
+  const bases = quote ? comparisonBases(dateHaystack(quote)) : [];
+  const comparisons = bases.length ? growthComparisons(hay).filter((entry) => bases.includes(entry.baseYear)) : [];
+  return [...hay.matchAll(/(?<!\d)(?:19|20)\d{2}(?=\s*年)/g)]
+    .filter((match) => !comparisons.some((entry) => entry.baseYear === Number(match[0]) &&
+      entry.index <= match.index && match.index < entry.index + entry.raw.length))
+    .map((match) => match[0]);
+}
+
+function comparisonBases(hay, comparisons = growthComparisons(hay)) {
+  return comparisons.map((entry) => {
+    if (entry.baseYear) return entry.baseYear;
+    if (!entry.relative) return null;
+    const report = reportYearOf(hay, entry.index);
+    return report ? report - 1 : null;
+  }).filter((year) => Number.isInteger(year));
+}
+
 function growthBaseGap(claimHay, claimRaw, quoteHay) {
   const claimed = growthComparisons(claimHay).find((entry) => entry.baseYear);
   if (!claimed) return null;
@@ -1429,12 +1476,7 @@ function growthBaseGap(claimHay, claimRaw, quoteHay) {
   if (!quoted.length) return BARE_GROWTH.test(quoteHay)
     ? { raw: claimRaw.slice(claimed.index, claimed.index + claimed.raw.length), quoteBase: null }
     : null;
-  const bases = quoted.map((entry) => {
-    if (entry.baseYear) return entry.baseYear;
-    if (!entry.relative) return null;
-    const report = reportYearOf(quoteHay, entry.index);
-    return report ? report - 1 : null;
-  }).filter((year) => Number.isInteger(year));
+  const bases = comparisonBases(quoteHay, quoted);
   if (bases.some((year) => year === claimed.baseYear)) return null;
   // 留痕用原句原文（中文数字不改成阿拉伯数字）。
   return { raw: claimRaw.slice(claimed.index, claimed.index + claimed.raw.length), quoteBase: bases.length ? bases[0] : null };

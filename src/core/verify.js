@@ -3,7 +3,8 @@
 import { VERIFY, VERIFY_PROFILES } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
 import {
-  forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, missingExplicitDate, normaliseText, statisticalBasisConflict, targetAttainmentUnbacked,
+  forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear,
+  missingExplicitDate, normaliseText, normaliseYears, reportYears, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "./claim-context.js";
 
 function resolveGatePolicy(policy) {
@@ -186,7 +187,6 @@ export function hasAssessment(value) {
 
 const isFactEligible = (source) => source.fact_source?.tier === 1 || source.fact_source?.tier === 2;
 const isVote = (source) => source.stance === "support" || source.stance === "contradict";
-const explicitYears = (text) => normaliseText(text).match(/(?<![0-9])(?:19|20)[0-9]{2}(?=\s*年)/g) ?? [];
 // 版本按完整分段比对，例如 3.12、3.12.1 和 3.120 是三个不同版本。
 const VERSION_TOKEN = /(?<![a-z0-9.])(?:v(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)|(\d+(?:\.\d+)+)\s*(?:版本|版|(?:起|开始)?支持|(?:中)?引入|(?:的\s*)?(?:新增功能|发行说明|更新日志|文档)))/gi;
 const NAMED_VERSION = /(?<![a-z0-9_.-])([a-z][a-z0-9_.+#-]{1,39})\s+(?:version\s+|版本\s*)?(v?)(\d+(?:\.\d+)+)(?![a-z0-9]|\.\d)/gi;
@@ -231,11 +231,12 @@ function versionExclusion(claimText, source) {
   return material.length ? "condition_mismatch" : "condition_missing";
 }
 
-function factExclusion(source, claim) {
+function factExclusion(source, claim, uncertainYear) {
   if (!isVote(source)) return null;
   if (!normaliseText(source.quote)) return "missing_quote";
   if (source.downgraded || source.scope?.mismatched?.length) return "condition_mismatch";
   if (!isFactEligible(source)) return "reference_only";
+  if (uncertainYear) return "transcription_uncertain";
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
   // 支持只覆盖了部分子句：缺证明与比较基期不同留不同的原因码。
   if (source.stance === "support" && source.uncovered?.length) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
@@ -284,9 +285,10 @@ function factExclusion(source, claim) {
   const qualifiers = [...explicitQualifiers, ...(claim?.plan?.anchors ?? [])
     .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.quote)];
   const yearText = [claim?.text, ...qualifiers].filter(Boolean).join(" ");
-  const years = new Set([...explicitYears(yearText), ...qualifiers.filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
+  const years = new Set([...reportYears(yearText, source.quote), ...qualifiers.map(normaliseYears).filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
   const conditions = qualifiers.filter((q) => q.length <= 12 && /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
-  if ([...years].some((year) => !hasMention(material, year))) return explicitYears(material).length ? "condition_mismatch" : "condition_missing";
+  const datedMaterial = normaliseYears(material);
+  if ([...years].some((year) => !hasMention(datedMaterial, year))) return reportYears(datedMaterial).length ? "condition_mismatch" : "condition_missing";
   if (source.stance === "support" && missingExplicitDate(claim?.text, material)) return "condition_missing";
   const versionMismatch = versionExclusion(yearText, source);
   if (versionMismatch) return versionMismatch;
@@ -312,13 +314,14 @@ export function aggregateFactVerification(input = {}) {
   const counts = { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } };
   const legacyCandidates = [];
   const voting = search.ok && judgeOk;
+  const uncertainYear = hasUncertainYear(claim?.text);
   for (const group of groupFactEvidence(sources)) {
     const identity = group.map((source) => source.fact_source?.group ?? source.url).sort()[0];
     const rank = (a, b) => a.fact_source?.tier - b.fact_source?.tier || (a.rank ?? 0) - (b.rank ?? 0) || a.url.localeCompare(b.url);
     const eligible = [];
     for (const source of group) {
       source.evidence_group = identity;
-      const exclusion = factExclusion(source, claim);
+      const exclusion = factExclusion(source, claim, uncertainYear);
       if (exclusion) source.fact_exclusion = exclusion;
       else if (voting && isVote(source)) eligible.push(source);
     }
@@ -352,6 +355,7 @@ export function aggregateFactVerification(input = {}) {
   let reason = null;
   if (!search.ok) reason = "search_unavailable";
   else if (!judgeOk) reason = "judge_unavailable";
+  else if (uncertainYear) reason = "year_uncertain";
   else if (!judged.some(isFactEligible)) reason = judged.length || related.length ? "only_low_tier" : "no_sources";
   else if (!S && !C) reason = "no_relevant";
   else if (S && C) assessment = "conflicting";

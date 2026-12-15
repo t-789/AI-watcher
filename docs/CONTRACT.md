@@ -195,7 +195,7 @@ recent: {
 | --- | --- |
 | `assessment_version` | 当前结构版本为 `1` |
 | `assessment` / `assessment_label` | `strong_contradict` 错误、`weak_contradict` 倾向错误、`conflicting` 来源矛盾、`weak_support` 倾向正确、`strong_support` 正确、`undetermined` 待补证 |
-| `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant`。有判定时为 null。检索故障详情沿用 `detail` |
+| `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant / year_uncertain`。有判定时为 null。检索故障详情沿用 `detail`。`year_uncertain` 表示统计断言的年份疑似缺位，保留原句并提示核对原音。原本可计票的来源标记 `fact_exclusion="transcription_uncertain"` |
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
 | `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion` |
