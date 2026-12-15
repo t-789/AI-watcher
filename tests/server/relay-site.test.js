@@ -127,8 +127,8 @@ test("官网首页、下载页与 About 页路由可用且顶栏与核心入口�
   assert.match(home.headers["content-type"], /text\/html/);
   assert.match(home.text, /href="\/download"/);
   assert.match(home.text, /href="\/about"/);
-  assert.match(home.text, />Download</);
-  assert.match(home.text, />About Us</);
+  assert.match(home.text, />下载</);
+  assert.match(home.text, />关于</);
   assert.match(home.text, /按你的想法刷 B 站/);
 
   const homeHead = await callHandler(relay, "HEAD", "/");

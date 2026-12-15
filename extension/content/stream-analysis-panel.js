@@ -27,69 +27,53 @@
   const PENDING_POLL_MAX = 12;
   const STYLE_ID = "stream-analysis-panel-style";
 
-  // 配色取 docs/FRONTEND_DESIGN_SYSTEM.md §3：浅蓝 #EEF5FF / 观察结论 #E4EFFF / 冷灰正文 #F6F8FA /
-  // 深色正文 #172136 / 主蓝 #2550AA / 分隔 #B9C5D4 / 控件描边 #697B92。
   const CSS = `
-.stream-analysis-wrap { display: flex; flex-direction: column; gap: 8px; }
-.stream-analysis-meta { display: flex; flex-wrap: wrap; gap: 5px; }
-.stream-analysis-pill { border-radius: 4px; padding: 1px 6px; font-size: 13px; background: #eef5ff; color: #172136; font-variant-numeric: tabular-nums; }
-.stream-analysis-pill[data-tone="ok"] { background: #d8f0dd; color: #1c6b34; }
-.stream-analysis-pill[data-tone="warn"] { background: #ffe1d6; color: #9a3412; }
-.stream-analysis-speech { border: 1px solid #b9c5d4; border-top: 2px solid #2550aa; border-radius: 8px; padding: 10px 12px; background: #eef5ff; color: #172136; line-height: 1.75; font-size: 15px; }
-.stream-analysis-speech p { margin: 0; }
-.stream-analysis-speech p + p { margin-top: 6px; }
-.stream-analysis-speech-mark { display: block; margin-top: 6px; font-size: 13px; color: #5d6b7d; }
-.stream-analysis-speech[data-state="hint"] { background: #f6f8fa; border-top-color: #b9c5d4; }
-.stream-analysis-speech-title { font-size: 15px; color: #172136; }
-.stream-analysis-speech-body { font-size: 13px; color: #5d6b7d; }
-.stream-analysis-speech-body + .stream-analysis-speech-body { margin-top: 4px; }
-.stream-analysis-block + .stream-analysis-block { margin-top: 10px; }
-.stream-analysis-block-head { font-size: 13px; font-weight: 600; color: #4a5768; margin: 0 0 4px; }
+.stream-analysis-wrap { display: flex; flex-direction: column; gap: 12px; }
+.stream-analysis-speech {
+  position: relative; overflow: hidden; border-radius: 14px; padding: 16px;
+  color: #ffffff; line-height: 1.68; font-size: var(--aw-text);
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(59, 130, 246, 0.34) 0%, transparent 62%),
+    radial-gradient(60% 60% at 0% 100%, rgba(14, 165, 233, 0.18) 0%, transparent 58%),
+    linear-gradient(155deg, #0b1120 0%, #111c3a 58%, #162958 100%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.stream-analysis-speech p { margin: 0; color: #ffffff; }
+.stream-analysis-speech p + p { margin-top: 8px; color: rgba(226, 232, 240, 0.94); }
+.stream-analysis-speech-mark { display: block; margin-top: 10px; font-size: var(--aw-xs); color: rgba(148, 163, 184, 0.9); }
+.stream-analysis-speech[data-state="hint"],
+.stream-analysis-speech[data-state="loading"] {
+  background: var(--aw-surface); color: var(--aw-ink);
+  border: 1px solid rgba(11, 17, 32, 0.065); box-shadow: var(--aw-slot-shadow);
+}
+.stream-analysis-speech[data-state="hint"] p,
+.stream-analysis-speech[data-state="loading"] p { color: var(--aw-ink); }
+.stream-analysis-speech[data-state="hint"] .stream-analysis-speech-body { color: var(--aw-secondary); }
+.stream-analysis-speech[data-state="loading"] .stream-analysis-speech-mark { color: var(--aw-secondary); }
+.stream-analysis-speech-title { font-size: var(--aw-text); font-weight: 650; }
+.stream-analysis-speech-body { font-size: var(--aw-small); margin-top: 4px; }
+.stream-analysis-block + .stream-analysis-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--aw-line); }
+.stream-analysis-block-head { font-size: var(--aw-xs); font-weight: 650; color: var(--aw-secondary); margin: 0 0 4px; }
 .stream-analysis-list { margin: 0; padding: 0; list-style: none; }
-.stream-analysis-list li { font-size: 15px; color: #172136; padding: 2px 0; line-height: 1.6; }
-.stream-analysis-list a { color: #2550aa; text-decoration: none; border-bottom: 1px solid transparent; }
-.stream-analysis-list a:hover, .stream-analysis-list a:focus-visible { border-bottom-color: #2550aa; }
-.stream-analysis-progress { font-size: 15px; color: #172136; margin: 0; line-height: 1.65; }
-.stream-analysis-caption { font-size: 13px; color: #5d6b7d; font-variant-numeric: tabular-nums; }
-.stream-analysis-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
-.stream-analysis-col-head { font-size: 13px; color: #4a5768; border-bottom: 1px solid #d5dde8; padding-bottom: 3px; }
-.stream-analysis-cell { font-size: 13px; color: #172136; padding: 3px 0; font-variant-numeric: tabular-nums; }
-.stream-analysis-cell[data-side="empty"] { color: transparent; }
-.stream-analysis-idx { color: #8a97a8; font-size: 12px; margin-right: 4px; font-variant-numeric: tabular-nums; }
-.stream-analysis-more { font-size: 13px; color: #5d6b7d; padding-top: 4px; }
-.stream-analysis-notes { font-size: 13px; color: #5d6b7d; line-height: 1.5; }
-.stream-analysis-notes li { margin-left: 14px; }
+.stream-analysis-list li { font-size: var(--aw-small); color: var(--aw-ink); padding: 2px 0; line-height: 1.55; }
+.stream-analysis-list a {
+  display: inline-flex; align-items: center; gap: 5px; color: var(--aw-accent); font-weight: 600;
+  text-decoration: none; background: var(--aw-accent-soft); padding: 4px 10px; border-radius: 8px;
+  transition: background 120ms ease;
+}
+.stream-analysis-list a:hover, .stream-analysis-list a:focus-visible { background: #dbeafe; }
+.stream-analysis-progress { font-size: var(--aw-text); color: var(--aw-ink); margin: 0; line-height: 1.6; }
+.stream-analysis-caption { font-size: var(--aw-xs); color: var(--aw-secondary); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.stream-analysis-notes { font-size: var(--aw-xs); color: var(--aw-secondary); line-height: 1.5; }
 .stream-analysis-units { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.stream-analysis-unit { border-left: 2px solid #b9c5d4; padding: 0 0 0 8px; }
-.stream-analysis-unit-head { font-size: 15px; color: #172136; line-height: 1.65; }
-.stream-analysis-unit-ev { font-size: 13px; color: #4a5768; line-height: 1.55; margin-top: 2px; word-break: break-all; font-variant-numeric: tabular-nums; }
-.stream-analysis-unit-lim { font-size: 13px; color: #5d6b7d; line-height: 1.55; margin-top: 2px; }
-/* 判定区：八种差距逐行对齐（名称 / 状态 / 依据），只摆字段，不写句子。 */
-.stream-analysis-gap { display: grid; grid-template-columns: 6.2em 3.6em 1fr; gap: 2px 8px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid #eef1f5; }
-.stream-analysis-gap:last-child { border-bottom: 0; }
-.stream-analysis-gap-name { font-size: 13px; color: #172136; }
-.stream-analysis-gap-state { font-size: 13px; font-variant-numeric: tabular-nums; }
-.stream-analysis-gap-state[data-state="on"] { color: #9a3412; }
-.stream-analysis-gap-state[data-state="off"] { color: #1c6b34; }
-.stream-analysis-gap-state[data-state="unknown"] { color: #5d6b7d; }
-.stream-analysis-gap-ev { font-size: 13px; color: #5d6b7d; font-variant-numeric: tabular-nums; word-break: break-all; }
-.stream-analysis-forms { display: flex; flex-wrap: wrap; gap: 5px; }
-.stream-analysis-form { border: 1px solid #b9c5d4; border-radius: 4px; padding: 1px 6px; font-size: 13px; background: #f6f8fa; color: #172136; }
-.stream-analysis-form-ev { display: block; font-size: 12px; color: #5d6b7d; font-variant-numeric: tabular-nums; }
-.stream-analysis-events { font-size: 13px; color: #172136; line-height: 1.6; }
-.stream-analysis-events li { margin-left: 14px; }
-.stream-analysis-badge { display: inline-block; border-radius: 3px; padding: 0 4px; margin-right: 4px; font-size: 12px; }
-.stream-analysis-badge[data-state="on"] { background: #d8f0dd; color: #1c6b34; }
-.stream-analysis-badge[data-state="hint"] { background: #fff2cc; color: #7a5b00; }
-.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 6px; border-top: 1px solid #d5dde8; }
-.stream-analysis-empty { color: #4a5768; padding: 6px 0; font-size: 15px; }
-.stream-analysis-err { color: #9a3412; padding: 6px 0; font-size: 15px; }
-/* 等数据/等模型时的骨架：先把「解读 / 依据」的框架立住，不做整块空白。 */
-.stream-analysis-speech[data-state="loading"] { background: #f6f8fa; border-top-color: #b9c5d4; }
+.stream-analysis-unit { padding: 8px 10px; border-radius: 8px; background: var(--aw-well); border: 1px solid var(--aw-line); }
+.stream-analysis-unit-head { font-size: var(--aw-small); color: var(--aw-ink); line-height: 1.58; font-variant-numeric: tabular-nums; }
+.stream-analysis-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stream-analysis-err { color: var(--aw-danger); padding: 6px 0; font-size: var(--aw-small); }
 .stream-analysis-sk { display: flex; flex-direction: column; gap: 8px; }
-.stream-analysis-sk-line { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #e3ebf6 25%, #f2f6fb 37%, #e3ebf6 63%); background-size: 400% 100%; animation: awSkShimmerPanel 1.4s ease-in-out infinite; }
+.stream-analysis-sk-line { height: 11px; border-radius: 999px; background: linear-gradient(90deg, #e5e9f0 25%, #f3f6fb 50%, #e5e9f0 75%); background-size: 200% 100%; animation: awSkShimmerPanel 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .stream-analysis-sk-line { animation: none; } }
-@keyframes awSkShimmerPanel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@keyframes awSkShimmerPanel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 `;
 
   function shadowRootOf() {
@@ -361,7 +345,7 @@
     const ov = expression?.overview ?? null;
     const sec = h("section", "aw-sec");
     sec.dataset.block = "overview";
-    sec.appendChild(h("h2", null, "概览"));
+    sec.appendChild(h("h2", null, "方向建议"));
 
     if (expression && expression.reason === "pending") {
       sec.appendChild(h("div", "stream-analysis-caption", "建议正在生成…"));
@@ -411,30 +395,36 @@
     return sec;
   }
 
-  /** 依据区：表述层给出的"支撑上面每条结论的事实"，数字用精确值。 */
+  /** 依据区：默认折叠的雕塑感抽屉模块，点击按需展开精确数字。 */
   function renderEvidence(expression) {
-    const sec = h("section", "aw-sec");
-    sec.dataset.block = "evidence";
-    sec.appendChild(h("h2", null, "依据"));
+    const fold = h("details", "aw-acc");
+    fold.dataset.block = "evidence";
     const items = Array.isArray(expression?.evidence) ? expression.evidence.filter((e) => e && typeof e.text === "string" && e.text) : [];
+    const sum = h("summary");
+    const left = h("span", "aw-acc-left", "计算依据");
+    const right = h("span", "aw-acc-right");
+    if (items.length) right.appendChild(h("span", "aw-acc-count", String(items.length)));
+    right.appendChild(h("span", "aw-acc-plus", "+"));
+    sum.append(left, right);
+    const body = h("div", "aw-acc-body");
     if (items.length === 0) {
       const copy = expression && expression.reason === "pending"
         ? "解读生成后，这里会列出对应的依据。"
         : "这次没有可列的依据。";
-      sec.appendChild(h("div", "stream-analysis-caption", copy));
-      return sec;
+      body.appendChild(h("div", "stream-analysis-caption", copy));
+    } else {
+      const ul = h("ul", "stream-analysis-units");
+      for (const item of items) {
+        const li = h("li", "stream-analysis-unit");
+        li.appendChild(h("div", "stream-analysis-unit-head", item.text));
+        ul.appendChild(li);
+      }
+      body.appendChild(ul);
     }
-    const ul = h("ul", "stream-analysis-units");
-    for (const item of items) {
-      const li = h("li", "stream-analysis-unit");
-      li.appendChild(h("div", "stream-analysis-unit-head", item.text));
-      ul.appendChild(li);
-    }
-    sec.appendChild(ul);
-    return sec;
+    fold.append(sum, body);
+    return fold;
   }
 
-  // 机制 A：数据展示（两栏，行号对齐）——数字只在这里出现。
   function renderFoot(profile) {
     const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
@@ -442,16 +432,12 @@
 
     const expression = profile.expression ?? null;
     const ai = profile.ai ?? {};
-    // 状态文字只说"现在是什么"，不写实现术语（前端规范 §8）。
     let state;
     if (expression && expression.reason === "pending") state = "解读正在生成 · 依据为本地计算";
-    else if (expression && expression.available === true) state = "解读来自模型 · 依据为本地计算";
+    else if (expression && expression.available === true) state = "依据为本地计算";
     else state = "依据为本地计算";
 
     foot.appendChild(h("span", "stream-analysis-notes", state));
-    if (expression && expression.available === true && typeof expression.model === "string" && expression.model) {
-      foot.appendChild(h("span", "stream-analysis-notes", "模型 " + expression.model));
-    }
     if (ai.has_key !== true) {
       foot.appendChild(h("span", "stream-analysis-notes", "未连接模型"));
     }

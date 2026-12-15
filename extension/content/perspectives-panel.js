@@ -8,74 +8,61 @@
   let currentConsumer = consumer;
   const style = document.createElement("style");
   style.textContent = `
-    .aw-persp{font:inherit;color:var(--aw-ink);border-top:1px solid var(--aw-line);padding:12px 0 16px;margin-top:16px;overflow-wrap:anywhere}
-    .aw-persp h2{font-size:var(--aw-heading);margin:0 0 8px}.aw-persp h3{font-size:inherit;margin:16px 0 8px}.aw-persp p{margin:8px 0}.aw-persp blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid #d4d9e2;color:#4b5360}
-    .aw-persp .ps-note{font-size:var(--aw-small);color:var(--aw-secondary)}.aw-persp .ps-result{font-weight:600}.aw-persp .ps-warn{color:#805315}
-    .aw-persp button,.aw-persp summary,.aw-persp select{font:inherit;min-height:40px;cursor:pointer}.aw-persp button{border:0;border-radius:8px;padding:7px 12px;background:#eef2fa;color:#294e9d;margin:4px 8px 4px 0}
+    .aw-persp{font:inherit;color:var(--aw-ink);display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+    .aw-persp h2{font-size:var(--aw-xs,11.5px);font-weight:650;margin:0;color:rgba(125,211,252,.95)}
+    .aw-persp h3{font-size:var(--aw-heading);font-weight:700;margin:0 0 8px;color:var(--aw-ink)}
+    .aw-persp p{margin:6px 0;font-size:var(--aw-small);line-height:1.6}
+    .aw-persp blockquote{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--aw-well);color:var(--aw-ink);border:1px solid var(--aw-line);font-size:var(--aw-small)}
+    .aw-persp .ps-note{font-size:var(--aw-xs,12px);color:var(--aw-secondary)}.aw-persp .ps-result{font-weight:650}.aw-persp .ps-warn{color:var(--aw-warn)}
+    .aw-persp button,.aw-persp summary,.aw-persp select{font:inherit;min-height:34px;cursor:pointer}
+    .aw-persp button{border:1px solid var(--aw-control-line);border-radius:8px;padding:5px 12px;background:#ffffff;color:var(--aw-ink);font-size:var(--aw-xs,12px);font-weight:600;margin:4px 8px 4px 0;transition:background 120ms ease,transform 90ms ease}
+    .aw-persp button:hover:not(:disabled){background:var(--aw-well)}
+    .aw-persp button:active:not(:disabled){transform:scale(0.97)}
     .aw-persp button:disabled{opacity:.55;cursor:default}
-    .aw-persp :focus-visible{outline:2px solid #2b5dd7;outline-offset:2px}.aw-persp details{margin:8px 0}.aw-persp summary{display:list-item;box-sizing:border-box;padding:9px 8px;color:var(--aw-accent);border-top:1px solid var(--aw-line)}
-    .aw-persp details>div{padding:0 8px 8px}.aw-persp .ps-reference{padding:8px 0;border-bottom:1px solid var(--aw-line)}
+    .aw-persp :focus-visible{outline:2px solid var(--aw-accent);outline-offset:2px}
+    .aw-persp .ps-hero{
+      position:relative;overflow:hidden;border-radius:14px;padding:16px;color:#ffffff;
+      background:radial-gradient(88% 76% at 100% 0%,rgba(14,165,233,.32) 0%,transparent 62%),radial-gradient(58% 58% at 0% 100%,rgba(16,185,129,.22) 0%,transparent 58%),linear-gradient(155deg,#0b141a 0%,#0f2433 58%,#123648 100%);
+      box-shadow:0 10px 26px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.15);
+    }
+    .aw-persp .ps-hero .ps-result{color:#ffffff;font-size:calc(15.5px * var(--aw-scale,1));line-height:1.45;margin:8px 0 4px}
+    .aw-persp .ps-hero p{color:rgba(226,232,240,.9)}
+    .aw-persp .ps-hero .ps-note{color:rgba(203,213,225,.85)}
+    .aw-persp .ps-hero button.ps-command{margin:0;min-height:28px;padding:3px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#ffffff;font-size:11px;font-weight:600}
+    .aw-persp .ps-hero button.ps-command:hover:not(:disabled){background:rgba(255,255,255,.24)}
+    .aw-persp details{margin:0;background:var(--aw-surface);border-radius:12px;border:1px solid rgba(11,17,32,.065);box-shadow:var(--aw-slot-shadow);overflow:hidden}
+    .aw-persp summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;padding:10px 12px;min-height:42px;color:var(--aw-ink);font-size:var(--aw-small);font-weight:600;transition:background 120ms ease}
+    .aw-persp summary:hover{background:#f9fafc}
+    .aw-persp summary::-webkit-details-marker{display:none}
+    .aw-persp summary::after{content:"+";width:22px;height:22px;border-radius:999px;background:var(--aw-well);color:var(--aw-secondary);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;transition:background 140ms ease,color 140ms ease,transform 200ms var(--aw-spring)}
+    .aw-persp details[open]>summary::after{background:var(--aw-accent);color:#ffffff;transform:rotate(45deg)}
+    .aw-persp details>div{padding:10px 12px 12px;border-top:1px solid var(--aw-line);background:#fcfdff}
+    .aw-persp .ps-reference{padding:8px 0;border-bottom:1px solid var(--aw-line)}
+    .aw-persp .ps-reference:last-child{border-bottom:0}
     .aw-persp .ps-reference p{margin:4px 0}.aw-persp .ps-reference a{font-weight:600}
-    .aw-persp a{color:#294e9d;text-decoration:underline;display:block;padding:4px 0}.aw-persp .ps-card{border-top:1px solid var(--aw-line);padding-top:8px}
-    .aw-persp select{max-width:100%;border:1px solid var(--aw-control-line);border-radius:6px;background:white;color:#252a33;padding:4px}
-    .aw-persp [hidden]{display:none!important}.aw-persp .ps-facts,.aw-persp .ps-topics{padding-left:20px}.aw-persp .ps-topics{margin:4px 0 8px}.aw-persp .ps-topics li{margin:4px 0}.aw-persp .ps-actions{display:flex;flex-wrap:wrap;align-items:center}
-    .aw-persp .ps-heading-row,.aw-persp .ps-expert-heading {
-      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px;
-    }
-    .aw-persp .ps-heading-row h2,.aw-persp .ps-expert-heading h3 { margin:0; }
-    .aw-persp button.ps-command {
-      margin:0; min-height:36px; padding:4px 10px; font-size:var(--aw-small);
-      background:var(--aw-surface); color:var(--aw-ink); border:1px solid var(--aw-control-line); border-radius:6px;
-    }
-    .aw-persp button.ps-command:hover:not(:disabled) { background:var(--aw-hover); }
-    .aw-persp .ps-experts { margin-top:16px; padding:12px 0; border-top:1px solid var(--aw-line); }
-    .aw-persp .ps-expert-heading { margin-bottom:8px; }
-    .aw-persp .ps-experts select {
-      display:block; width:100%; min-height:40px; padding:6px 10px;
-      background:var(--aw-surface); color:var(--aw-ink);
-    }
-    .aw-persp .ps-disclosure > summary {
-      display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
-      list-style:none; color:var(--aw-ink); font-weight:600; padding:8px 0;
-    }
-    .aw-persp .ps-disclosure > summary::before { content:none; }
-    .aw-persp .ps-disclosure > summary::-webkit-details-marker { display:none; }
-    .aw-persp .ps-disclosure > summary::after {
-      content:""; width:8px; height:8px; margin:0 4px 4px; border:solid currentColor;
-      border-width:0 1.5px 1.5px 0; transform:rotate(45deg); color:var(--aw-secondary);
-    }
-    .aw-persp .ps-disclosure[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
-    .aw-persp .ps-disclosure > summary:hover { background:var(--aw-hover); }
-    .aw-persp .ps-fold-label { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
-    .aw-persp .ps-fold-label .ps-note { font-weight:400; }
-    .aw-persp .ps-expert-output {
-      margin:8px 0 0; border:1px solid var(--aw-line); border-radius:6px; background:var(--aw-surface);
-    }
-    .aw-persp .ps-expert-output > summary { border:0; border-radius:5px; padding:8px 10px; }
-    .aw-persp .ps-expert-output[open] > summary { border-radius:5px 5px 0 0; }
-    .aw-persp .ps-expert-output > div { border-top:1px solid var(--aw-line); padding:0 10px 8px; }
-    .aw-persp .ps-experts > .ps-note { margin-bottom:0; }
-    .aw-persp .ps-experts > .ps-command { margin-top:8px; }
-    .aw-persp .ps-related { margin:0; }
-    .aw-persp .ps-settings { border-top:1px solid var(--aw-line); padding-top:4px; }
-    .aw-persp button.ps-switch {
-      display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:4px 2px;
-      font-size:var(--aw-small); background:transparent; color:var(--aw-ink);
-    }
-    .aw-persp .ps-switch:hover { background:var(--aw-hover); }
-    .aw-persp .ps-switch[aria-disabled="true"] { opacity:.65; cursor:default; }
-    .aw-persp .ps-switch-track {
-      display:block; position:relative; flex:0 0 32px; height:18px; border:1px solid var(--aw-control-line);
-      border-radius:10px; background:var(--aw-surface); color:var(--aw-control-line);
-    }
-    .aw-persp .ps-switch-track::before {
-      content:""; position:absolute; inset:2px auto auto 2px; width:12px; height:12px;
-      background:currentColor; border-radius:50%;
-    }
-    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track {
-      background:#28634e; border-color:#28634e; color:#fff;
-    }
-    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track::before { left:16px; }
+    .aw-persp a{color:var(--aw-accent);text-decoration:none;display:block;padding:2px 0;font-weight:600}
+    .aw-persp a:hover{text-decoration:underline}
+    .aw-persp .ps-card{padding-top:10px}
+    .aw-persp select{width:100%;max-width:100%;min-height:36px;border:1px solid var(--aw-control-line);border-radius:8px;background:var(--aw-well);color:var(--aw-ink);padding:6px 10px;box-shadow:var(--aw-well-shadow)}
+    .aw-persp [hidden]{display:none!important}.aw-persp .ps-facts,.aw-persp .ps-topics{padding-left:18px}.aw-persp .ps-topics{margin:4px 0 8px}.aw-persp .ps-topics li{margin:4px 0}.aw-persp .ps-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .aw-persp .ps-heading-row,.aw-persp .ps-expert-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+    .aw-persp .ps-heading-row h2,.aw-persp .ps-expert-heading h3{margin:0}
+    .aw-persp .ps-experts{background:var(--aw-surface);border-radius:13px;padding:14px;border:1px solid rgba(11,17,32,.065);box-shadow:var(--aw-slot-shadow)}
+    .aw-persp .ps-expert-heading{margin-bottom:8px}
+    .aw-persp .ps-fold-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+    .aw-persp .ps-fold-label .ps-note{font-weight:400}
+    .aw-persp .ps-expert-output{margin:10px 0 0;border:0;box-shadow:none;background:transparent}
+    .aw-persp .ps-expert-output>summary{padding:6px 0;min-height:34px}
+    .aw-persp .ps-expert-output>div{padding:4px 0 0;border-top:0;background:transparent}
+    .aw-persp .ps-viewpoints{background:var(--aw-surface);border-radius:13px;padding:14px;border:1px solid rgba(11,17,32,.065);box-shadow:var(--aw-slot-shadow)}
+    .aw-persp .ps-settings{background:var(--aw-surface);border-radius:12px;padding:8px 12px;border:1px solid rgba(11,17,32,.065);box-shadow:var(--aw-slot-shadow)}
+    .aw-persp button.ps-switch{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;min-height:34px;margin:0;padding:2px 0;font-size:var(--aw-small);border:0;background:transparent;color:var(--aw-ink)}
+    .aw-persp .ps-switch:hover{background:transparent}
+    .aw-persp .ps-switch[aria-disabled="true"]{opacity:.65;cursor:default}
+    .aw-persp .ps-switch-track{display:block;position:relative;flex:0 0 38px;height:22px;border:0;border-radius:999px;background:#cbd5e1;transition:background 180ms ease}
+    .aw-persp .ps-switch-track::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#ffffff;border-radius:50%;box-shadow:0 1px 3px rgba(11,17,32,.25);transition:transform 200ms var(--aw-spring)}
+    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track{background:var(--aw-accent)}
+    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track::before{transform:translateX(16px)}
     @media(prefers-reduced-motion:reduce){.aw-persp *{animation:none;transition:none}}
   `;
   shadow.append(style);
@@ -229,19 +216,21 @@
     // 状态更新前保留用户实际展开状态，避免轮询将其折叠。
     for (const d of slot.querySelectorAll("details[data-key]")) { if (d.open) openDetails.add(d.dataset.key); else openDetails.delete(d.dataset.key); }
     const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角");
+    const hero = node("div", null, "ps-hero");
     const heading = node("div", null, "ps-heading-row");
-    heading.append(node("h2", "多视角 · 事件补充"));
-    section.append(heading);
+    heading.append(node("h2", "事件补充与多视角"));
+    hero.append(heading);
+    section.append(hero);
     if (enabled !== true) {
       const status = node("p", enabled === false ? "本地服务已停用专业视角。" : error || "正在等待当前视频信息。", "ps-note");
       status.setAttribute("role", "status");
-      section.append(status);
+      hero.append(status);
       slot.replaceChildren(section);
       return;
     }
-    if (data?.previous_result && !data.context?.length) section.append(node("p", "保留上次有出处的资料，当前片段仍在整理。", "ps-note"));
+    if (data?.previous_result && !data.context?.length) hero.append(node("p", "保留上次有出处的资料，当前片段仍在整理。", "ps-note"));
     const eventName = (e) => e.entity + (e.action && !e.entity.includes(e.action) ? " · " + e.action : "");
-    if (view?.event) section.append(node("p", (view.context?.some((c) => c.status !== "general_context") ? "当前事件：" : "初步识别：") + eventName(view.event)));
+    if (view?.event) hero.append(node("p", (view.context?.some((c) => c.status !== "general_context") ? "当前事件：" : "初步识别：") + eventName(view.event)));
     const autoLabels = { waiting_playback: "正在观察当前视频，积累线索后自动补充。",
       waiting_material: asr?.running === true && !trHasCc ? "正在通过本地语音转写接收片段…" : "正在接收片段；打开字幕能帮助定位事件。",
       waiting_new_material: "等待新的事件线索，收到足够片段后会自动更新。", cooldown: "已保留当前资料，新的片段会在稍后自动整理。",
@@ -253,7 +242,7 @@
     const summary = busy ? "正在提交分析…" : phase || (data?.paused ? "采集已暂停，恢复后可分析。" : lastSummary
       || (autoEnabled ? autoLabels[automatic?.state] || "正在接收事件线索，观看后将自动补充。" : "选择专业视角后，可分析当前视频涉及的事件。"));
     const status = node("p", summary, "ps-result");
-    status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); section.append(status);
+    status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); hero.append(status);
     let asrHintText = "";
     if (asr?.running === true && !trHasCc) asrHintText = "正在本机离线转写视频语音…";
     else if (asr?.state === "paused_multi_audible") asrHintText = "检测到其他标签页发声，已暂停本地语音转写";
@@ -262,7 +251,7 @@
     if (asrHintText) {
       const asrNote = node("p", asrHintText, "ps-note");
       asrNote.dataset.role = "asr-status-hint";
-      section.append(asrNote);
+      hero.append(asrNote);
     }
     if (view?.event) {
       const ps = view.observed?.passages || [];
@@ -275,11 +264,10 @@
           : viewHasAsr
             ? (viewHasCc ? `据已观察片段（含本地语音转写）定位${range} · 可随时更新` : `据本地语音转写片段定位${range} · 可随时更新`)
             : `据已观察片段定位${range} · 可随时更新`;
-      section.append(node("p", scopeBasisText, "ps-note"));
-      if (view.context?.length) section.append(node("p", "以下是来源提供的信息，不代表已还原全部经过；当事方说法仍需核实。", "ps-note"));
-      if (view.coverage?.search_complete === false) section.append(node("p", "本轮部分检索未完成，已保留可用资料。", "ps-note"));
+      hero.append(node("p", scopeBasisText, "ps-note"));
+      if (view.coverage?.search_complete === false) hero.append(node("p", "本轮部分检索未完成，已保留可用资料。", "ps-note"));
     }
-    if (error) section.append(node("p", error, "ps-note"));
+    if (error) hero.append(node("p", error, "ps-note"));
     const references = data?.references || [];
     function referenceItem(ref) {
       const item = node("article", null, "ps-reference");
@@ -287,13 +275,10 @@
       return item;
     }
     if (references.length) {
-      section.append(node("h3", "相关资料"), node("p", "公开搜索摘要 · 供参考", "ps-note"));
-      for (const ref of references.slice(0, 2)) section.append(referenceItem(ref));
-      if (references.length > 2) {
-        const more = node("div");
-        for (const ref of references.slice(2)) more.append(referenceItem(ref));
-        section.append(details(`更多相关资料（${references.length - 2}）`, "more-references", more));
-      }
+      const refBody = node("div");
+      refBody.append(node("p", "公开搜索摘要 · 供参考", "ps-note"));
+      for (const ref of references) refBody.append(referenceItem(ref));
+      section.append(details(`相关资料（${references.length}）`, "more-references", refBody));
     }
     const headlineOptions = fallback?.event_options || [];
     const selectedHeadline = headlineOptions.find((e) => e.id === data?.requested_event_id);
@@ -430,7 +415,7 @@
       if (card.uncertainty) basis.append(node("p", card.uncertainty, "ps-note"));
       if (card.question) basis.append(node("p", "可以追问：" + card.question));
       content.append(details("评价依据与边界", "expert-basis-" + roleId(), basis));
-      experts.append(details("专业解读", "expert-output", content, "ps-disclosure ps-expert-output", card.reference_scope === "title_only" ? "基于相关资料" : null));
+      experts.append(content);
     } else {
       const note = data?.expert_notes?.[roleId()];
       if (note) {
