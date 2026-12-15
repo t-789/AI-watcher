@@ -5,6 +5,7 @@ import { captureSummary, diagnosticReport } from "./diagnostics.js";
 import { TOPICS, CONTRACT_VALUES, normaliseTopics, clipText } from "./ai.js";
 import { mergeIntervals } from "../core/coverage.js";
 import { classifyRecommendations } from "../core/recommend-fit.js";
+import { isPrimaryRecommendationExposure } from "./primary-exposure.js";
 import { SEARCH, TRANSCRIPT, VERIFY_MODES, VERIFY_PROFILES } from "../core/constants.js";
 import {
   beijingDayKey,
@@ -278,7 +279,7 @@ export function createApp(deps = {}) {
     const bvItem = store.getItem(bvId);
     const base = bvItem ?? fallbackObs;
     if (!base) return { item: null, created: false };
-    const hasAi = bvItem?.annotation?.status === "ai";
+    const hasAi = bvItem?.annotation?.status === "ai" || bvItem?.annotation?.status === "local";
     const partItem = {
       ...base,
       content_id: partId,
@@ -593,7 +594,11 @@ export function createApp(deps = {}) {
     const days = clampInt(url.searchParams.get("days"), 1, MAX_WINDOW_DAYS, windowDays);
     const now = clock.now();
     const items = store.getItems();
-    const exposures = store.getExposures();
+    // 共享库里的原始曝光保持不变（组员仍从 store.getExposures() 读全量）。
+    // 我们自己的主画像只读“首页顶部 6 条 + 搜索单列”；合成演示数据保持原固定样本。
+    const exposures = store.getExposures().filter(
+      (exposure) => exposure.origin !== "real" || isPrimaryRecommendationExposure(exposure),
+    );
     const actions = store.getActions();
     const goal = store.getGoal();
     const pendingGoal = goalAnalysis !== null && goalAnalysis.version === goal?.version;
@@ -640,7 +645,7 @@ export function createApp(deps = {}) {
     };
     let reasons = [];
     try {
-      const result = await labeler.narrative(snapshot, goal, candidates);
+      const result = await labeler.narrative(snapshot, goal, candidates, { exposures });
       if (result && typeof result === "object") {
         ai = {
           narrative: typeof result.narrative === "string" ? result.narrative : "",

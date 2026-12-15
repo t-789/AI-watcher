@@ -264,7 +264,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | POST `/api/mine/ingest` | `items` 与 `events`，各事件可带访问标识；错误和失败保留在本模块 |
-| GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / claims / platform / combined / goal / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段。`plan / progress / normative / strategy / advice` 已于 2026-12-12 输入减法中删除 |
+| GET `/api/mine/profile` | 返回判定层字段（`models_version / gaps / forms / supply / claims / platform / combined / goal / facts / uncalibrated`）与表述层 `expression`（解读 / 依据 / 概览）；不含旧管线字段。`plan / progress / normative / strategy` 已于 2026-12-12 输入减法中删除；`advice` 同日以本地“方向建议”含义回归 |
 | GET `/api/mine/profile?fresh=1` | 同上，但**作废这一份事实单已经算好的解读**并重新生成（2026-12-14 增补）。不带 `fresh` 时服务端可以复用上一次结果：同一批数据（结论集合没变，只是数字动了几条）不会重复调用模型。前端只在"用户主动要一次新结论"时带它——打开抽屉后第一次进「浏览分析」、以及面板上的「刷新」。**正在生成的那一个不作废**：fresh 只作废已完成的旧结论，在跑的任务继续等它的结果（2026-12-15，避免白烧一次调用） |
 | — | **观察窗口（2026-12-14 改）**：读最近 **30 天、跨 run** 的观测（原来只读 `run_id` 当前那条；30 天是为了覆盖判定层的三个窗：now 7 + prev 7 + ref 7）。`POST /api/mine/reset` 相应清掉**全部**观测（items 与 goal_history 保留），否则清完还会看到别的 run 的数据 |
 | GET `/api/mine/ball?bvid=<BV>` | 悬浮球专用：按新逻辑 D8 做条目级前瞻并给策略，不等表述层（见“悬浮球的快通道”） |
@@ -329,9 +329,8 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 - 阈值全部是 `T0`（设计决定 / 沿用冻结值），没有一条来自文献；真实数据未校准，出现“判不了”是预期输出，不是错误。
 - 这一层失败只记日志、返回 `null`：`profile.models_version=null`，其余字段按缺失处理，**不返回 500**。
-- 界面读法：浏览分析面板只渲染 `expression`（解读 / 依据），抽屉「概览」页渲染 `expression.overview`。`gaps` / `forms` / `claims` / `platform` / `combined` / `supply` 是判定层字段，只供表述层与诊断使用，不直接上屏。
-- **2026-12-12（输入减法）之后的概览**：`expression.overview` 恒为 `null`（原三块来源全部随目标侧输入删除），
-  面板显示「这次没有可以给的方向建议。」。复建计划见 `20_减法后剩余工作计划.md` 的 W2。
+- 界面读法：浏览分析面板渲染 `expression.readout` 与 `expression.evidence`；抽屉「概览」页渲染 `expression.overview`，并在模型还没完成时先显示同一事实单本地组装的方向建议（`profile.advice` / 待生成响应里的本地 overview）。`gaps` / `forms` / `claims` / `platform` / `combined` / `supply` 是判定层字段，只供表述层与诊断使用，不直接上屏。
+- **当前概览（2026-12-15）**：`expression.overview` 不再恒为 null，由 `stages.advice` 本地组装成 `{headline, basis}`；概览不依赖模型。解读仍在生成时，`expression.reason="pending"` 也会携带这份本地 overview，前端先显示方向建议，等完整结果再替换。没有模型 Key 时，概览仍显示；解读/依据会明确提示需要连接模型。
 
 ### 分类口径（唯一真源，2026-12-12 统一）
 
@@ -339,10 +338,10 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 
 | 层 | 内容 | 用在哪 |
 |---|---|---|
-| **规范类目**（13） | 动画 · 游戏 · 知识 · 科技 · 生活 · 美食 · 影视 · 音乐 · 舞蹈 · 时尚 · 资讯 · 体育 · 其他 | 浏览分析的 `cat_l1`（`config/stream-analysis/category.json` 与 `lexicon.json`）、目标解析的关键词表（`CATEGORY_KEYWORDS`）、打标提示词（模型按类目分类） |
+| **规范类目**（13） | 动画 · 游戏 · 知识 · 科技 · 生活 · 美食 · 影视 · 音乐 · 舞蹈 · 时尚 · 资讯 · 体育 · 其他 | 浏览分析的 `cat_l1`（`config/stream-analysis/category.json`、`lexicon.json`、静态 `text-classifier.json`）；主画像本地分类的中间结果（`items.annotation.category`）。运行时**不调用模型做分类** |
 | **主题**（10） | tech · science · game · anime · film_tv · music · study · life · sports · news | 主画像分布、悬浮球、推荐匹配——**是类目的投影**，不是第二套分类 |
 
-投影规则：`CATEGORY_TO_THEME` + `THEME_SPLIT`（知识按 0.5/0.5 分给 science 与 study；"其他"不投影）。打标结果先落 `categories`（类目），再由 `projectToThemes` 投影成 `topics`（主题），接口字段不变；`probe-taxonomy` 对账 `category.json` / `lexicon.json` / `constants` / `ai.js` 四处，任何一处漂移都会红（`models/text.js` 已在 2026-12-12 输入减法中删除，对账项改为"确认该文件不存在"）。
+投影规则：`CATEGORY_TO_THEME` + `THEME_SPLIT`（知识按 0.5/0.5 分给 science 与 study；"其他"不投影）。主画像本地分类得到 13 类后，由 `themeWeightsOf` / `projectToThemes` 投影成 `topics`；浏览分析直接使用 13 类。`probe-taxonomy` 脚本当前不存在，文档与实现不一致时以 `src/core/taxonomy.js` 和 `config/stream-analysis/category.json` 的 13 类为准。
 
 ### 悬浮球的快通道 `GET /api/mine/ball?bvid=`
 

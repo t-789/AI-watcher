@@ -475,7 +475,7 @@ export function createStore(options = {}) {
       if (stale) {
         tally.stale += 1;
         tally.pending += 1;
-      } else if (status === "ai") tally.labeled += 1;
+      } else if (status === "ai" || status === "local") tally.labeled += 1;
       else if (status === "manual") tally.manual += 1;
       else if (status === "unknown") tally.unknown += 1;
       else tally.pending += 1;

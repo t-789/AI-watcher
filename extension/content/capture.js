@@ -90,6 +90,15 @@
     return out;
   }
 
+  // 这里只影响悬浮球显示的“推荐曝光”数；原始上报仍按原样发送，组员功能不受影响。
+  function primaryCardCount(body) {
+    if (body?.page_context !== "home") return 0;
+    return (Array.isArray(body.cards) ? body.cards : []).filter((card) => {
+      const rank = Number(card?.rank);
+      return Number.isFinite(rank) && rank >= 1 && rank <= 6;
+    }).length;
+  }
+
   async function send(body) {
     if (state.paused) return true;
     try {
@@ -98,7 +107,7 @@
         if (state.paused || res.data?.paused) return true;
         state.lastError = null;
         state.lastReportAt = Date.now();
-        state.count += (body.cards || []).length;
+        state.count += primaryCardCount(body);
         state.actionsCount += (body.actions || []).length;
         emit();
         return true;

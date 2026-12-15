@@ -44,13 +44,17 @@ export function validateClaims(raw, passages) {
   });
 }
 export function selectSources(results, claim, domainOf) {
-  const sorted = results.filter((s) => safeUrl(s?.url) && s.title && s.snippet)
-    .map((s) => ({ title: short(s.title, 200), snippet: short(s.snippet, 600), url: s.url,
+  const list = Array.isArray(results) ? results : [];
+  const sorted = list.filter((s) => safeUrl(s?.url) && s.title && s.snippet)
+    .map((s, rank) => ({ title: short(s.title, 200), snippet: short(s.snippet, 600), url: s.url,
       published_at: s.published_at ?? null, site: domainOf(new URL(s.url).hostname),
       interested: Object.keys(VENDOR_SITES).some((d) => new URL(s.url).hostname === d || new URL(s.url).hostname.endsWith("." + d)),
       origin_refs: [...(s.title + s.snippet).matchAll(/《([^》]{4,80})》|\b(10\.\d{4,9}\/[^\s，。]+)/g)].map((m) => m[1] || m[2]),
-      tier: tierFor(s, { text: claim.quote, query: claim.entity }) }))
-    .sort((a, b) => a.tier - b.tier || a.url.localeCompare(b.url));
+      rank,
+      tier: tierFor(s, { text: claim.quote, query: claim.entity }),
+      // 同站只留一条时，先留真正回应这件事的那篇；只看 URL 顺序会让同站的财报挤掉召回回应。
+      relevance: similarity(s.title + s.snippet, claim.quote) }))
+    .sort((a, b) => a.tier - b.tier || b.relevance - a.relevance || a.rank - b.rank);
   const out = [];
   for (const s of sorted) {
     if (out.some((k) => k.site === s.site || s.origin_refs.some((ref) => k.origin_refs.includes(ref)) || similarity(k.title + k.snippet, s.title + s.snippet) >= 0.6)) continue;

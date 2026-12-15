@@ -5,8 +5,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { createStore } from "./store.js";
-import { createAI, CONTRACT_VALUES, TOPICS } from "./ai.js";
+import { createAI, CONTRACT_VALUES, TOPICS, keywordLabel } from "./ai.js";
 import { createLabeler } from "./labeler.js";
+import { createLocalLabel, LOCAL_LABEL_VERSION } from "./local-label.js";
+import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./stream-analysis/config.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
 import { createSearch, createSourceLinkChecker, createPageReader } from "./search.js";
@@ -120,9 +122,37 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     perspectiveQueue: perspectivesMode !== "0",
     onUsage: (entry) => usageStore.record(entry),
   });
+  // 分类不走模型：与浏览分析共用同一套 13 类本地规则，再投影成主画像的 10 主题。
+  // 配置装载失败时退回本地关键词表（仍是本地计算），绝不让 10 主题分类再外发 API。
+  let localAnalysisConfig = null;
+  let localConfigError = null;
+  try {
+    const candidate = loadStreamAnalysisConfig();
+    const problems = checkStreamAnalysisConfig(candidate);
+    if (problems.length) throw new Error(problems.join("；"));
+    localAnalysisConfig = candidate;
+  } catch (error) {
+    localConfigError = error;
+    console.error("[mine] 本地分类配置装载失败，分类退回本地关键词：" + (error?.message ?? error));
+  }
+  const localLabel = localAnalysisConfig
+    ? createLocalLabel(localAnalysisConfig)
+    : (item) => {
+      const keyword = keywordLabel(item);
+      return {
+        source: "local",
+        topics: Array.isArray(keyword.topics) ? keyword.topics : [],
+        content_type: null,
+        cat_l1: null,
+        cat_source: "keywords",
+        cat_conf: 0,
+      };
+    };
   const labeler = createLabeler({
     store,
     ai,
+    localLabel,
+    localVersion: LOCAL_LABEL_VERSION,
     log: (...parts) => console.error(...parts),
   });
   // 检索：只使用博查 API。SEARCH_PROVIDER=auto（默认）|bocha|none。
@@ -259,6 +289,20 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     windowDays: constants.WINDOW_DAYS,
   });
 
+  // 启动时接续未完成的本地分类：真实库的旧 AI 标注/旧本地标注会被本地引擎重算，
+  // 合成回放库不参与迁移（避免测试和演示数据因升级改变）。分类本身不再调用模型。
+  try {
+    const startupItems = store.getItems().filter((item) => {
+      const status = item?.annotation?.status ?? "pending";
+      if (status === "manual") return false;
+      if (status === "pending") return true;
+      return item?.origin !== "synthetic";
+    });
+    if (startupItems.length) labeler.enqueue(startupItems);
+  } catch (error) {
+    console.error("[labeler] 启动补标失败：" + (error?.message ?? error));
+  }
+
   // ---- 推荐流分析：独立库、独立路由前缀，任何失败都不影响主模块 ----
   // 启动日志必须正好 5 行（tests/server/seed.test.js 锁住），所以成功时不打印，
   // 只有初始化失败才打一行警告（那种情况下主模块照常起，日志行数问题也就不重要了）。
@@ -267,6 +311,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     streamAnalysis = createStreamAnalysis({
       dataDir: dir,
       ai,
+      ...(localAnalysisConfig ? { loadedConfig: localAnalysisConfig } : {}),
       // P1-1：暂停状态来自主模块的 store.config.paused，暂停期间推荐流分析停止写入
       isPaused: () => {
         try {

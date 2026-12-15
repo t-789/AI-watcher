@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { runModels } from "../../core/stream-analysis/newlogic/index.mjs";
 import { buildFactSheet } from "../../core/stream-analysis/expression/facts.js";
+import { isPrimaryRecommendationExposure } from "../primary-exposure.js";
 
 /** 把 DB 行整形回 core 认识的形状（is_ad 是 0/1，core 用真值判断）。 */
 function itemRowToInput(row) {
@@ -107,9 +108,12 @@ export function createProfileService({
     const since = at - WINDOW_DAYS * 86400000;
     const runRow = store.getRun(runId);
     const items = store.getItems().map(itemRowToInput);
-    const impressions = typeof store.getImpressionsSince === "function"
+    // 我们自己的浏览分析只读首页顶部 6 条曝光；视频页相关推荐不作为平台推荐曝光。
+    // 采集器仍按原样写入 mine 库，主模块和组员功能不受影响。
+    const rawImpressions = typeof store.getImpressionsSince === "function"
       ? store.getImpressionsSince(since)
       : store.getImpressions(runId);
+    const impressions = (Array.isArray(rawImpressions) ? rawImpressions : []).filter(isPrimaryRecommendationExposure);
     const opens = typeof store.getEventsSince === "function"
       ? store.getEventsSince("open", since)
       : store.getEvents(runId, "open");
@@ -203,21 +207,24 @@ export function createProfileService({
     return out;
   }
 
-  function pendingExpression() {
+  function pendingExpression(sheet = null) {
+    // 概览是本地组装的（不靠模型），所以解读还在生成时也先把「现在可以做什么」
+    // 交给前端——否则用户会对着「建议正在生成」等一整轮模型，明明本地已经有内容。
+    const overview = sheet?.overview ?? null;
     return {
       available: false,
       reason: "pending",
       pending: true,
       readout: [],
       evidence: [],
-      overview: null,
+      overview,
       model: express?.model ?? null,
       cached: false,
       attempts: null,
       dropped: [],
       coverage_missing: [],
       judgement_missing: [],
-      overview_ok: false,
+      overview_ok: !!overview,
     };
   }
 
@@ -281,7 +288,7 @@ export function createProfileService({
       // 1) 已经有一个在跑 → 不再开第二个。
       //    面板追"还在生成"时，数据的小幅变动会让 key 变掉；不拦就会一边跑一边再开一个，
       //    用户看到的就是"又请求了一次，说一样的话"。
-      if (!fresh && hasRunningJob()) return pendingExpression();
+      if (!fresh && hasRunningJob()) return pendingExpression(sheet);
       // 2) 最近一次结论与这次实质相同（只是数字动了几条）→ 直接复用，不再调模型。
       //    复用时会带上那次算出来的依据文本；它与当前数字的差别在一条两条的量级，
       //    真正的变化（结论翻面、主类型变了）走不进这条分支。
@@ -309,7 +316,7 @@ export function createProfileService({
 
     const raced = await raceWith(job.promise, inlineWaitMs);
     if (raced) return shapeExpression(raced);
-    return pendingExpression();
+    return pendingExpression(sheet);
   }
 
   function hasRunningJob() {

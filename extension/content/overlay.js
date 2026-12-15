@@ -366,7 +366,7 @@
   transition: background 150ms ease, color 150ms ease;
 }
 .aw-rec-slot:hover .aw-slot-num { background: #0b1120; color: #ffffff; }
-.aw-rec-title { font-size: var(--aw-text); font-weight: 650; color: var(--aw-ink); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.aw-rec-title { font-size: var(--aw-text); font-weight: 650; color: var(--aw-ink); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-decoration: none; }
 .aw-rec-src { grid-column: 2; font-size: var(--aw-xs); color: var(--aw-secondary); margin-top: 3px; }
 .aw-rec-why {
   grid-column: 2; margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; width: fit-content;
@@ -376,6 +376,7 @@
 .aw-rec-arrow { grid-column: 3; grid-row: 1 / span 3; align-self: center; color: var(--aw-muted); font-size: 13px; transition: transform 140ms var(--aw-spring), color 140ms ease; }
 .aw-rec-slot:hover .aw-rec-arrow { transform: translate(2px, -1px); color: var(--aw-accent); }
 .aw-rec-note { margin: 2px 2px 14px; line-height: 1.6; }
+.aw-rec-fit { margin: 0 2px 10px; line-height: 1.6; font-variant-numeric: tabular-nums; }
 
 /* Sculpted Accordion Modules */
 .aw-acc {
@@ -547,8 +548,9 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
     adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
     adviceBusy: false, adviceTimer: null, adviceSuppressed: false,
-    streamOverview: null, streamOverviewAt: 0, overviewPromise: null,
-    // 概览：服务端刚回的 profile 里解读还在生成（pending）→ 不缓存为终态，本轮打开继续追。
+    streamOverview: null, streamOverviewPendingData: null, streamOverviewAt: 0, overviewPromise: null,
+    // 概览：服务端刚回的 profile 里解读还在生成（pending）→ 不缓存为终态，本轮打开继续追；
+    // 但 pending 响应里的方向建议是本地算好的，先存一份用于立即显示。
     overviewPending: false, overviewPendingTries: 0, overviewTimer: null,
   };
 
@@ -585,6 +587,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     '<button class="aw-icon-btn" data-role="refresh" type="button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.75v2.6h-2.6"/></svg></button>' +
     '<button class="aw-close" data-role="close" type="button" aria-label="收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>' +
     "</div></div>" +
+    '<p class="aw-context" data-role="context">近 7 天的浏览记录</p>' +
     '<div class="aw-chips" data-role="chips"></div>' +
     '<p class="aw-note" data-role="clientNotice" hidden></p>' +
     '<nav class="aw-tabs" aria-label="观察窗页面" data-role="tabs"></nav>' +
@@ -899,8 +902,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     const note = nodes.clientNotice;
     if (!note) return;
     const { model, search } = credentialState();
-    const text = model === "locked" ? "模型服务凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
-      : model === "missing" ? "还没配置模型服务：标注与叙述暂用基础分类，请回到 AI Watcher 桌面端「服务连接」配置。"
+    const text = model === "locked" ? "模型服务凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置；分类仍由本地规则完成。"
+      : model === "missing" ? "还没配置模型服务：叙述与推荐理由暂用本地模板，分类仍由本地规则完成；请在桌面端「服务连接」配置。"
         : search === "locked" ? "来源检索凭据暂不可用，请回到 AI Watcher 桌面端「服务连接」重新配置。"
           : search === "missing" ? "检索未配置：内容核验多半只能给出「待补证」，请回到 AI Watcher 桌面端「服务连接」配置。"
             : "";
@@ -1084,6 +1087,14 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       : status) + mainTopic + (hasVerification ? " · 有核验结果" : "");
   }
 
+  function renderContextLine() {
+    const context = nodes.context;
+    if (!context) return;
+    const days = ui.profile?.window?.days ?? ui.status?.window?.days ?? 7;
+    const text = "近 " + days + " 天的浏览记录";
+    if (context.textContent !== text) context.textContent = text;
+  }
+
   // ---- header chips ----
   function renderChips() {
     nodes.chips.textContent = "";
@@ -1096,8 +1107,14 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
+    const agentPending = Number(p?.ai?.pending) || 0;
+    if (p?.window?.exposure_count && agentPending > 0) {
+      const c = h("span", "aw-chip", "内容标注中 · 还有 " + agentPending + " 条");
+      c.dataset.tone = "info";
+      nodes.chips.appendChild(c);
+    }
     if (p?.window?.exposure_count && p.ai?.degraded) {
-      const c = h("span", "aw-chip", "当前使用基础分类");
+      const c = h("span", "aw-chip", "叙述使用本地模板");
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
@@ -1366,7 +1383,10 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     sec.appendChild(goalRow);
 
     const observation = (p.alerts ?? []).map((alert) => observationByRule[alert.rule_id]).find(Boolean);
-    const conclusion = observation?.[0] || (p.exposure?.available
+    // 主画像的叙述是用户点开「推荐观察」最先要读的一段；此前只进指纹、不进 DOM。
+    // 有合法模型/模板叙述时优先显示，提醒规则作为没有叙述时的兜底。
+    const modelNarrative = typeof p?.ai?.narrative === "string" ? p.ai.narrative.trim() : "";
+    const conclusion = modelNarrative || observation?.[0] || (p.exposure?.available
       ? "近期记录里暂未发现需要特别留意的推荐变化。" : "推荐记录还不够，暂时看不出分布特点。");
     sec.appendChild(h("p", "aw-concl", conclusion));
     sec.appendChild(h("p", "aw-foot aw-observation-freshness"));
@@ -1470,20 +1490,37 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     head.appendChild(h("span", "aw-group-title", "延伸浏览"));
     if (recs.length) head.appendChild(h("span", "aw-group-meta", "刷到过未点开"));
     wrap.appendChild(head);
+    // 需求匹配的结果摘要（本地准入层）：界面不只是给“有/没有”，也让用户看到
+    // 符合几条、无关几条、资料不足几条、已经看过几条。数字只描述候选核对结果。
+    const fit = ui.profile?.recommendation_state;
+    if (fit && fit.state !== "no_goal") {
+      const bits = [];
+      if (Number.isFinite(fit.eligible)) bits.push("符合需求 " + fit.eligible + " 条");
+      if (Number.isFinite(fit.irrelevant)) bits.push("无关 " + fit.irrelevant + " 条");
+      if (Number.isFinite(fit.insufficient)) bits.push("资料不足 " + fit.insufficient + " 条");
+      if (Number.isFinite(fit.seen)) bits.push("已看过 " + fit.seen + " 条");
+      if (bits.length) {
+        const summary = h("div", "aw-muted aw-rec-fit", "候选核对：" + bits.join(" · "));
+        summary.dataset.role = "recommendation-fit";
+        wrap.appendChild(summary);
+      }
+    }
     if (recs.length) {
-      const stack = h("div", "aw-slot-stack");
+      // `.aw-rec` 是验收/样式沿用的推荐区容器标记：槽位在容器内，界面文字和链接
+      // 仍由 `.aw-rec-slot` 控制。
+      const stack = h("div", "aw-slot-stack aw-rec");
       recs.slice(0, 3).forEach((rec, idx) => {
-        const a = link(rec.url, rec.title || rec.content_id);
-        const item = a || h("div");
-        item.className = "aw-rec-slot";
-        item.textContent = "";
+        // 槽位本身不是链接：标题是唯一的视频链接，编号/来源/理由在槽位里，
+        // 否则读屏与验收读到的 a.innerText 会混入整张卡的所有文字。
+        const item = h("div", "aw-rec-slot");
         const num = h("span", "aw-slot-num", String(idx + 1).padStart(2, "0"));
-        const title = h("span", "aw-rec-title", rec.title || rec.content_id || "—");
+        const title = link(rec.url, rec.title || rec.content_id) || h("span", null, rec.title || rec.content_id || "—");
+        title.classList.add("aw-rec-title");
         const src = rec.source_name || "未知来源";
         const meta = h("span", "aw-rec-src", src + (rec.page_context ? " · " + (CONTEXT_LABELS[rec.page_context] || rec.page_context) : ""));
         const why = h("span", "aw-rec-why", recWhy(rec));
         item.append(num, title, meta, why);
-        if (a) {
+        if (rec.url) {
           const arrow = h("span", "aw-rec-arrow", "↗");
           arrow.setAttribute("aria-hidden", "true");
           item.appendChild(arrow);
@@ -1674,7 +1711,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   }
 
   // ---- 概览页（来自浏览分析 profile 的新逻辑字段）----
-  // 只在「概览」页出现；缓存 15 秒，避免每 2 秒轮询都打一次 mine 接口。
+  // 只在「概览」页出现；每个打开周期取一次，pending 时继续追，但先把本地方向建议显示出来。
   // 等接口的那一段先画骨架：框架立住，数据回来只替换内容，不整块空着。
   function renderOverviewSkeleton(host) {
     if (!host) return;
@@ -1701,6 +1738,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
   /** 手动刷新：概览与浏览分析面板里缓存的旧结论都作废。 */
   function invalidateStreamCaches() {
     ui.streamOverview = null;
+    ui.streamOverviewPendingData = null;
     ui.streamOverviewAt = 0;
     ui.overviewPending = false;
     ui.overviewPendingTries = 0;
@@ -1735,30 +1773,34 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     // 一个打开周期只取一次：原来按 15 秒判旧，抽屉开着就反复打 /api/mine/profile
     const stale = !ui.streamOverview;
     if (stale) {
-      if (!ui.streamOverview) renderOverviewSkeleton(host);
+      if (!ui.streamOverview && !ui.streamOverviewPendingData) renderOverviewSkeleton(host);
       // 同一时间只发一个请求：后画的容器等同一个 promise，不重复打接口。
       ui.overviewPromise = ui.overviewPromise ?? (async () => {
         const res = await send({ type: "mineProfile" }).catch(() => null);
         const data = res && res.ok && res.data ? res.data : null;
         // 解读还在生成（pending）时不能把它当终态缓存：保留上一份可用的概览（没有就画骨架），
         // 本轮打开内继续追，直到拿到非 pending 的结果或到追取上限。
+        // 但 pending 响应里的 overview 是本地组装的，先存一份并立即显示；不能因为解读没出来就把它丢掉。
         if (data && data.expression && data.expression.reason === "pending") {
           ui.overviewPending = true;
           ui.overviewPendingTries += 1;
+          if (!ui.streamOverview && !ui.streamOverviewPendingData) ui.streamOverviewPendingData = data;
           scheduleOverviewRetry();
         } else if (data) {
           ui.overviewPending = false;
           ui.overviewPendingTries = 0;
           ui.streamOverview = data;
+          ui.streamOverviewPendingData = null;
           ui.streamOverviewAt = Date.now();
         }
       })().finally(() => { ui.overviewPromise = null; });
       await ui.overviewPromise;
     }
     if (!host.isConnected) return;
-    // pending 且还没有可显示的概览：保留骨架（追取计时器会继续），不要清空。
-    if (!ui.streamOverview && ui.overviewPending) return;
-    const drawn = api.renderOverviewInto(host, ui.streamOverview);
+    // pending 且连本地概览都还没有时保留骨架（追取计时器会继续），不要清空。
+    const shown = ui.streamOverview ?? ui.streamOverviewPendingData;
+    if (!shown && ui.overviewPending) return;
+    const drawn = api.renderOverviewInto(host, shown);
     host.dataset.present = drawn ? "1" : "0";
     host.dataset.loading = "0";
     if (!drawn) host.replaceChildren();
@@ -1784,6 +1826,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       ui.renderSeq += 1;
       host.dataset.renderSeq = String(ui.renderSeq);
       renderChips();
+      renderContextLine();
       body.textContent = "";
       const hasSamples = ui.profile?.window?.exposure_count > 0;
       // 候选可以来自搜索曝光：那时 exposure_count（首页+视频相关）合法地为 0，
@@ -1791,6 +1834,12 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       const hasRecs = (ui.profile?.recommendations ?? []).length > 0;
       const recNote = recommendationNote(ui.profile);
       const activity = ui.profile?.recent?.activity ?? [];
+      // 首屏第一块必须是「方向建议 / 现在可以做什么」，它来自本地事实单，解读
+      // 还在生成时也有内容。原先旧「观察结论」在最前，会把这块挤到下面。
+      const overviewHost = h("div", "aw-overview-stream");
+      overviewHost.dataset.role = "stream-overview";
+      body.appendChild(overviewHost);
+      void fillStreamOverview(overviewHost);
       if (hasSamples) {
         renderConclusion(body);
       } else if (!hasRecs && !recNote) {
@@ -1802,11 +1851,6 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
         body.appendChild(empty);
         renderEmptyMessage();
       }
-      // 方向建议区块（来自浏览分析 profile 的 overview，与主结论紧邻）
-      const overviewHost = h("div", "aw-overview-stream");
-      overviewHost.dataset.role = "stream-overview";
-      body.appendChild(overviewHost);
-      void fillStreamOverview(overviewHost);
       if (hasSamples || hasRecs || recNote) {
         renderRecommendations(body);
         renderSuggestions(body);
@@ -1859,6 +1903,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     renderBallOnly();
     if (ui.open) {
       renderChips();
+      renderContextLine();
       renderFooter();
     }
     renderEmptyMessage();
@@ -1871,6 +1916,8 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     if (ui.profileBusy && !force) return;
     const seq = ++ui.profileSeq;
     ui.profileBusy = true;
+    const previousGoal = ui.profile ? JSON.stringify(ui.profile.goal ?? null) : null;
+    const previousHadSamples = (ui.profile?.window?.exposure_count ?? 0) > 0;
     const res = await send({ type: "profile", days: 7 });
     if (seq !== ui.profileSeq) return res;
     ui.profileBusy = false;
@@ -1878,7 +1925,15 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
     const availabilityChanged = ui.profileUnavailable !== unavailable;
     ui.profileUnavailable = unavailable;
     if (res?.ok) {
+      // 桌面端改目标或清空数据时，扩展不会收到单独事件。主画像一旦发现目标块变了
+      // 或从有样本变成空样本，就把浏览分析的旧结论一起作废，避免继续显示上一轮方向。
+      const nextGoal = JSON.stringify(res.data.goal ?? null);
+      const nextHadSamples = (res.data?.window?.exposure_count ?? 0) > 0;
+      const goalChanged = previousGoal !== null && nextGoal !== previousGoal;
+      const cleared = previousHadSamples && !nextHadSamples;
       ui.profile = res.data;
+      renderContextLine();
+      if (goalChanged || cleared) invalidateStreamCaches();
     }
     const fp = profileFingerprint(ui.profile);
     // 指纹没变、或用户正在编辑 → 完全不碰 DOM（球上的数字照常刷新）。
@@ -1901,6 +1956,7 @@ a.aw-recent-row:hover, a.aw-recent-row:focus-visible { background: var(--aw-well
       // 只有"真的从关到开"才算新的一轮
       if (changed) {
         ui.streamOverview = null;
+        ui.streamOverviewPendingData = null;
         ui.streamOverviewAt = 0;
         ui.overviewPending = false;
         ui.overviewPendingTries = 0;

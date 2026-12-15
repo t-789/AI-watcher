@@ -75,7 +75,8 @@ export function createStreamAnalysis(opts = {}) {
 
   let loaded;
   try {
-    loaded = loadStreamAnalysisConfig(opts.configDir);
+    // 主进程已经把同一份配置用于本地分类时直接复用，避免重复读 2.8MB 的权重表。
+    loaded = opts.loadedConfig ?? loadStreamAnalysisConfig(opts.configDir);
   } catch (e) {
     log("[mine] 配置装载失败，mine 模块不启用：" + (e && e.message));
     return null;
@@ -90,7 +91,7 @@ export function createStreamAnalysis(opts = {}) {
   // 绝不带着半套阈值跑（counter/18 §3）。装载失败时 mine 模块不启用，主模块不受影响。
   let baseline = null;
   try {
-    baseline = loadBaseline(loadBaselineConfig(opts.configDir));
+    baseline = loaded.baseline ?? loadBaseline(loadBaselineConfig(opts.configDir));
   } catch (e) {
     log("[mine] 静态基准装载失败，mine 模块不启用：" + (e && e.message));
     return null;

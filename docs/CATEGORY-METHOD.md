@@ -156,7 +156,7 @@ node tools/e2e/category-rate-check.mjs
 **决定（用户拍板）：加「体育」，其余不动。** 落地内容：
 
 - `category.json` v4：`classes` 12 → 13，`count` 13，`taxonomy_version` 2 → 3；`by_tname` 里「体育运动 / 运动综合 / 篮球 / 足球 / 羽毛球 / 乒乓球 / 网球 / 排球 / 田径 / 搏击 / 台球 / 极限运动」→ 体育（**赛车仍归生活**，按汽车口径）。
-- 题词映射同步：`GOAL_TOPIC_MAP` 与 `models/text.js` 里的 `sports` 从「资讯」改为「体育」——目标说"想多看体育"现在能直接对上平台供给。
+- 题词映射同步：`GOAL_TOPIC_MAP` 与已删除的旧 `models/text.js` 里的 `sports` 从「资讯」改为「体育」——目标说"想多看体育"现在能直接对上平台供给。（该旧文件已随 2026-12-12 输入减法移除。）
 - 两张表用 13 类重训：关键词表 1,712 词（体育 123 词，来自平台体育分区），权重表 13 类重训；门槛 `TEXT_MODEL_MARGIN_MIN` 由 6 调为 4（13 类下 margin 分布整体下移，`baseline.json` 升到 VERSION 3）。
 - **测试没被改，也没红**：`core.test.js` 用的是 `category.count` / `category.classes`，不是字面 12；熵校验那几行是显式传 `K=12` 测函数本身，与配置无关。`npm test` 仍 1058/0。
 

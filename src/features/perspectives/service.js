@@ -355,18 +355,33 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     r.next_action = c?.type === "factual" ? "verify" : null;
     r.eligibility = "eligible"; step("search");
     if (!search) throw new Error("search_disabled");
-    await preview;
+    const previewOutcome = await preview;
+    // 标题预览也是本轮检索的一部分；它失败时最终 coverage 不能还写成“完整”。
+    let complete = !(previewOutcome && !previewOutcome.results);
     // 标题来源先用于浏览，事件对照只使用事件定向查询的结果。
     referenceTopic = event.entity + " " + event.action;
     const eventResults = [];
-    let complete = true;
     const viewQuery = viewpointQuery(event, c);
     if (viewQuery) r.viewpoint_status = "unavailable";
     const eventQueries = new Set([event.queries[0], ...(viewQuery ? [viewQuery] : []), ...event.queries.slice(1, 2)].filter(Boolean));
     if (r.requests.search >= 1 && viewQuery && event.queries[1] !== viewQuery) eventQueries.delete(event.queries[1]);
     for (const query of eventQueries) {
-      signal.throwIfAborted();
-      const out = await lookup(query);
+      let out;
+      try {
+        signal.throwIfAborted();
+        out = await lookup(query);
+      } catch (error) {
+        if (signal.aborted) {
+          // 总期限在后续查询上到达时，前面已经返回的来源也必须留下可回看的链接，
+          // 不能等循环全部结束才写 evidence 而把第一份资料丢掉。
+          r.evidence = selectSources(eventResults, { quote: event.anchors.map((a) => a.quote).join("\n"), entity: event.entity }, registrableDomain);
+          if (r.evidence.length) {
+            Object.assign(r, summarizeContext([], { complete: false }));
+            r.checked_at = now();
+          }
+        }
+        throw error;
+      }
       if (!out.results) {
         complete = false;
         r.reason_codes.push(out.reason);

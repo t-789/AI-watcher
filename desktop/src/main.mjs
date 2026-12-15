@@ -10,6 +10,9 @@ import { createAsrBundleManager } from "./asr/bundle-manager.mjs";
 import { createAsrController } from "./asr/controller.mjs";
 
 configureUserDataPath();
+// 首次启动时 userData 目录还不存在；单实例锁在目录缺失时会直接拒绝创建锁文件。
+// Electron 不会替我们先补这一级，必须在 requestSingleInstanceLock 之前建好。
+mkdirSync(app.getPath("userData"), { recursive: true });
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {

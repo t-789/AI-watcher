@@ -41,7 +41,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 | `extension/extract.js` | 指向上述文件的符号链接；不要维护第二份抽取逻辑 |
 | `extension/content/capture.js` | 曝光、open/watch/search、屏幕字幕及播放区间采集 |
 | `extension/manifest.json` | MV3 权限、模块型 service worker、内容脚本注册和抽取模块资源声明 |
-| `extension/content/overlay.js` | Shadow DOM 悬浮球和抽屉，管理「推荐观察」「内容核验」「用户设置」及推荐观察的子视图 |
+| `extension/content/overlay.js` | Shadow DOM 悬浮球和抽屉，管理「推荐观察」「内容核验」及推荐观察的子视图；设置（目标、服务连接、核验模式、暂停采集）由桌面端管理 |
 | `extension/content/verify-panel.js` | 抽屉内的内容核验页、自动展开限额、反馈 |
 | `extension/content/stream-analysis-panel.js`、`extension/content/stream-analysis-collect.js`、`extension/content/stream-analysis-visibility.js` | 「浏览分析」呈现、独立采集与可见性计时 |
 | `extension/content/perspectives-panel.js`、`src/features/perspectives/` | 视频页「内容核验 → 专业视角」默认支持手动分析。自动分析沿用用户已保存的开关，首次选择前可用 `PERSPECTIVES_ENABLED=1` 默认开启。`PERSPECTIVES_ENABLED=0` 停用整个模块 |
@@ -52,7 +52,7 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 | `src/server/stream-analysis/`、`src/core/stream-analysis/` | 浏览分析从指标和情形出发，对 20 个事件作三值判定，输出主结论及“这次我看了什么 / 平台正在推荐什么”两栏依据。见[统计口径](docs/STREAM-ANALYSIS-SPEC.md)、[事件定义](docs/STREAM-ANALYSIS-SPEC.md#事件与依据)和[展示规范](docs/STREAM-ANALYSIS-SPEC.md#事件与依据) |
 | `src/server/ai.js` | 唯一 LLM 出口，DeepSeek；输出校验、缓存、降级 |
 | `src/server/search.js` | 唯一检索出口，在线服务只用博查，含限流、预算、缓存、熔断与正文读取 |
-| `src/server/labeler.js` | 打标队列、叙述缓存、建议证据清洗 |
+| `src/server/local-label.js`、`src/server/labeler.js` | 本地 13 类分类与 10 主题投影、本地标注队列、叙述缓存、建议证据清洗 |
 | `src/server/verifier.js` | 门控→抽断言→检索→来源选择→立场→聚合→落库 |
 | `src/core/` | 纯函数分析；ring 环形队列、heap 小根堆、画像、推荐、覆盖、来源与核验 |
 | `src/adapters/replay/generate.js` | 固定种子合成数据生成器，与目标解析解耦 |
@@ -111,15 +111,15 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 - LLM 请求只能在 `ai.js`，检索请求只能在 `search.js`；保留可注入 fetch、超时、缓存与降级。
 - 外部能力沿用单一出口、可注入 fetch、超时和降级机制。LLM 出口有 `tests/server/llm-single-exit.test.js` 回归。检索保留串行请求、最小间隔、每日额度、熔断和相关性过滤。在线检索只走博查 API，不启动或请求 SearXNG。
 - `SEARCH_PROVIDER=auto|bocha|none` 控制在线检索。默认 auto 与 bocha 都只用博查。配置见 README，现行来源规则见[核验规范](docs/VERIFY-SPEC.md)。底层 SearXNG 适配器及旧缓存仅供历史兼容测试和离线复盘，不属于产品运行路径。
-- API key 可由环境变量提供，或通过抽屉内的扩展来源隔离表单写入当前 Windows 用户的本机加密凭据。密钥字段仅允许在扩展表单与凭据保存链路处理，不进入 B 站页面 DOM、项目文件、浏览数据库、扩展存储、日志或 HTTP 响应。不得读取或打印用户 shell 配置中的密钥。
-- 发给模型的内容按功能白名单组织。打标使用标题、简介前 300 字、UP 主、时长和至多 3 条热评（每条至多 100 字）。目标文本、画像统计与候选摘要仅用于对应功能。抽断言时可增加已显示字幕，事实核验可使用公开检索标题与摘要。仅在显式启用正文补查时，才可增加所选第三方公开来源中与断言相关的段落。不得扩大为整页、音视频或账号信息。
+- API key 可由桌面端「服务连接」管理，或通过保留的扩展来源隔离表单写入当前 Windows 用户的本机加密凭据。密钥字段仅允许在桌面端/扩展表单与凭据保存链路处理，不进入 B 站页面 DOM、项目文件、浏览数据库、扩展存储、日志或 HTTP 响应。不得读取或打印用户 shell 配置中的密钥。
+- 发给模型的内容按功能白名单组织。主画像内容分类不使用模型：用标题、UP 名、简介/分区等已渲染信息走本地 13 类规则并投影成 10 主题；生成主画像叙述/建议/推荐理由时只发标题、简介前 300 字、UP 主、时长和至多 3 条热评（每条至多 100 字），以及所需目标与画像统计。抽断言时可增加已显示字幕，事实核验可使用公开检索标题与摘要。仅在显式启用正文补查时，才可增加所选第三方公开来源中与断言相关的段落。不得扩大为整页、音视频或账号信息。
 
 ### 分析口径与确定性
 
 - `src/core` 不做 I/O、不读系统时钟、不联网、不写 console；`now` 从参数传入。相同输入、目标与时间应给出确定性结果。
 - 保留手写环形队列和小根堆；这是课程的数据结构实现。不要把所有功能描述成增量 O(1)：快照还有排序、全量遍历，推荐还有贪心排序。
-- 主画像固定 10 个主题：`tech science game anime film_tv music study life sports news`。分布差异采用总变差距离 `0.5 * Σ|a-b|`。推荐曝光 P 合计 `home` 与 `video_related`，搜索曝光另计。视频页 page 只补元信息，不算推荐曝光。
-- 浏览分析使用 `config/stream-analysis/category.json` 中的 12 个类目。计算平台侧分布时每次只取一个推荐上下文，默认优先首页，没有首页样本时可取视频页相关推荐。搜索结果单列计数。
+- 主画像固定 10 个主题：`tech science game anime film_tv music study life sports news`，由本地 13 类（`config/stream-analysis/category.json`）按 `src/core/taxonomy.js` 投影得到。分布差异采用总变差距离 `0.5 * Σ|a-b|`。推荐曝光 P 合计 `home` 与 `video_related`，搜索曝光另计。视频页 page 只补元信息，不算推荐曝光。
+- 浏览分析使用 `config/stream-analysis/category.json` 中的 13 个类目（含「体育」与「其他」）。计算平台侧分布时每次只取一个推荐上下文，默认优先首页，没有首页样本时可取视频页相关推荐。搜索结果单列计数。
 - 曝光按会话、内容、页面上下文和访问序号去重；同会话同内容的正向行为取最大权重，open/watch 不重复计样本。
 - `minBehavior=10`；不足时保留不可用状态与原因，不强行产生 D(U,P)。接口通过 `thresholds_used` 保留演示校准值，推荐观察的提醒依据按前端设计规范呈现。
 - `src/core/recommend.js` 从观察窗口内已记录的曝光视频中选候选，排除同一窗口内已有 open/watch 记录的内容。排序综合目标匹配、主题覆盖缺口、来源多样性和新颖度。目标缺失时目标匹配项为零，不声称符合用户需求。候选和顺序由代码确定，模型只写理由，不能新增链接。
@@ -129,10 +129,10 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 
 ### AI 与核验
 
-- AI 负责标注、抽取、逐来源立场识别和表达；最终统计、排序、核验档位与打扰策略由代码决定。确定性聚合不意味着上游模型判断已经准确。
-- 模型输出逐字段校验；断言和引文必须来自输入原文，只能引用给定 id。非法内容丢弃或按既定规则降级，不替模型补编。
+- AI 负责目标解析、抽取、逐来源立场识别和表达；最终分类、统计、排序、核验档位与打扰策略由代码决定。确定性聚合不意味着上游模型判断已经准确。
+- 模型输出逐字段校验；断言和引文必须来自输入原文，只能引用给定 id。非法内容丢弃或按既有规则降级，不替模型补编。
 - 无 key / 断网 / 失败如实降级；降级输出不作为成功模型结果写缓存。
-- 打标按内容哈希缓存，画像叙述、建议与推荐理由合并请求并按数据指纹缓存。打标可降级为关键词规则，叙述使用本地模板。
+- 内容分类全程本地运行，不调用模型；旧 AI 标注与旧本地标注在启动时按本地版本迁移。画像叙述、建议与推荐理由合并请求并按数据指纹缓存；叙述失败时使用本地模板，成功结果不进失败缓存。
 - 事实核验使用结构化的新 `assessment`，界面显示「错误／倾向错误／来源矛盾／倾向正确／正确」，资料不足保留「待补证」。旧 `verdict` 是同批材料按原档位和计票规则计算的四档兼容投影。门控另有 `not_applicable / pending`。
 - 核验默认使用 `legacy` 检索策略。`VERIFY_SEARCH_STRATEGY=agent` 启用有预算上限的规划与补查。`VERIFY_FETCH_BODY=1` 单独控制第三方公开网页正文补查，默认关闭。
 - 事实核验来源按一手原件、可追溯报道或实测、参考链接三档处理。名单分文件维护于 `config/fact-verification/`。按原件归组，参考链接不计票，保留主体、时间、指标与引文校验。新入口见 `src/core/fact-sources.js`，聚合见 `src/core/verify.js`。
@@ -172,7 +172,7 @@ node tools/prepare-test.mjs
 node --check extension/content/overlay.js  # 修改悬浮球或抽屉后先查脚本语法
 node tools/e2e/acceptance.mjs             # 隔离 Chrome，在真实 B 站验收
 node tools/e2e/verify-check.mjs           # 本地静态页与服务桩，核验抽屉交互
-node tools/relabel.mjs --data-dir <临时数据目录>   # 打标规则改版后查旧标注条数；加 --yes 才真正重标
+node tools/relabel.mjs --data-dir <临时数据目录>   # 本地分类规则改版后查旧标注条数；加 --yes 本地重标（不调用模型）
 node src/server/main.js --port 3790 --data-dir /private/tmp/ai-watcher-dev
 node src/server/main.js --replay --data-dir /private/tmp/ai-watcher-replay
 ```

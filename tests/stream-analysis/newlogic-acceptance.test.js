@@ -35,7 +35,7 @@ test("新版供给、直接打开条目、重复判定与事实单按固定轨�
   assert.ok(fact?.stats.some(({ id, text }) => id === "C09.up" && text.includes("75%")));
 });
 
-test("正式入口下仅打开、仅播放和仅搜索均进对应账本，供给分母不变", async () => {
+test("正式入口下仅打开、仅播放和仅搜索均进对应账本，视频页相关推荐不进首页供给", async () => {
   const { now } = supplyTrace();
   const dir = tempDir("brw-entry");
   const mine = createStreamAnalysis({ dataDir: dir, now: () => now });
@@ -49,15 +49,15 @@ test("正式入口下仅打开、仅播放和仅搜索均进对应账本，供�
   const [a, b, openOnly, playOnly] = ["BVsource0001", "BVsource0002", "BVopened0001", "BVplayed0001"];
   const item = (bvid, up_mid) => ({ bvid, up_mid, tid: 36, duration_s: 300, title: "合成技术课程", url: "https://www.bilibili.com/video/" + bvid });
   const impression = (bvid, index) => ({ kind: "impression", bvid, at: now - 120_000 + index * 5000,
-    entry_index: index, visible_ms: 3500, visible_ratio: 0.75 });
+    entry_index: index, rank: index + 1, visible_ms: 3500, visible_ratio: 0.75 });
   try {
     assert.deepEqual(await ingest("home", [item(a, "up-a"), item(b, "up-b")], [impression(a, 0), impression(a, 1), impression(b, 2)]),
       { events: 3, plays: 0 });
     assert.deepEqual(await ingest("video_related", [], [impression(a, 3)]), { events: 1, plays: 0 });
     const before = (await get("profile")).body;
-    assert.equal(before.supply.n, 4);
-    assert.deepEqual(before.supply.tier, { home: 0.75, video_related: 0.25 });
-    assert.equal(before.supply.rep_up, 0.75);
+    assert.equal(before.supply.n, 3, "视频页相关推荐不计入首页推荐供给");
+    assert.deepEqual(before.supply.tier, { home: 1 });
+    assert.equal(before.supply.rep_up, 0.6667);
 
     assert.deepEqual(await ingest("video_related", [item(openOnly, "up-c"), item(playOnly, "up-d")], [
       { kind: "open", bvid: openOnly, at: now - 60_000 },

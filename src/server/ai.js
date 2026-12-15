@@ -515,8 +515,13 @@ export function createAI(options = {}) {
         requestOptions.used.model = config.model;
         requestOptions.used.endpoint = config.endpoint;
       }
+      // 事实核验、专业视角和表述层调用都带 reasoning_effort；标签、叙述这类
+      // 结构化输出也必须显式关闭思考，否则 flash 模型默认会先思考再回答，
+      // 用户看到的是"明明是分类/叙述，却走了思考模式"而且首屏更慢。
+      // 这里用调用方显式开关，避免把连通性探测等必须保留 reasoning_effort
+      // 兼容链路的调用一起改掉。
       const disableThinking = Boolean(
-        requestOptions.perspective
+        (requestOptions.perspective || requestOptions.disableThinking)
         && !unsupportedThinkingIdentities.has(config.identity),
       );
       const attachReasoning = Boolean(
@@ -651,7 +656,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "label" });
+      parsed = await callChat(LABEL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "label", disableThinking: true });
     } catch {
       parsed = null;
     }
@@ -713,7 +718,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "narrative" });
+      parsed = await callChat(GOAL_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "narrative", disableThinking: true });
     } catch {
       parsed = null;
     }
@@ -736,7 +741,7 @@ export function createAI(options = {}) {
         "grade 只能是 match（主要需求明确满足）、partial（满足一部分且仍有用）、" +
         "irrelevant（明确不符合主要需求或排除条件）、unknown（材料不足以判断）。" +
         "原因须基于给出的标题和简介，不能补写视频未提供的内容。",
-        JSON.stringify({ goal, title, description }), { used, maxAttempts: 1, maxTokens: 240, feature: "other" },
+        JSON.stringify({ goal, title, description }), { used, maxAttempts: 1, maxTokens: 240, feature: "other", disableThinking: true },
       );
       const reason = clipText(answer?.reason, 180);
       if (!["match", "partial", "irrelevant", "unknown"].includes(answer?.grade) || !reason) {
@@ -781,7 +786,15 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload), { used, feature: "narrative" });
+      parsed = await callChat(NARRATIVE_SYSTEM_PROMPT, JSON.stringify(payload), {
+        used,
+        feature: "narrative",
+        disableThinking: true,
+        // 主画像的叙述会阻塞 /api/profile；扩展侧这条请求 35s 超时。
+        // 单次 30s、不重试，避免一次慢响应把统计、候选、建议全部拖到 90s 才降级。
+        timeoutMs: 30_000,
+        maxAttempts: 1,
+      });
     } catch {
       parsed = null;
     }

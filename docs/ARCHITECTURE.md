@@ -8,9 +8,9 @@ AI Watcher 由 B 站网页中的 Chrome MV3 扩展和绑定 `127.0.0.1` 的 Node
 | 扩展通信和呈现 | MV3 后台转发本机请求，Shadow DOM 抽屉渲染结果 | [后台](../extension/background.js)、[抽屉](../extension/content/overlay.js) |
 | 本地服务 | 校验、归一化、存储、统计和任务编排 | [启动入口](../src/server/main.js)、[主路由](../src/server/app.js)、[存储](../src/server/store.js) |
 | 确定性分析 | 用传入的数据和时间计算画像、排序、观看覆盖及核验聚合。核心函数不读系统时钟、不联网 | [核心导出](../src/core/index.js) |
-| 外部能力 | 模型负责标注、抽取、逐来源判断和表达。检索由服务端统一调度。失败返回降级或不足状态 | [模型出口](../src/server/ai.js)、[检索出口](../src/server/search.js) |
+| 外部能力 | 模型负责目标解析、抽取、逐来源判断、叙述和表达；视频内容分类由本地 13 类规则完成。检索由服务端统一调度。失败返回降级或不足状态 | [模型出口](../src/server/ai.js)、[本地分类](../src/server/local-label.js)、[检索出口](../src/server/search.js) |
 
-主库 `aiwatcher.db` 储存内容、行为、目标、字幕和核验，专业视角复用主库。浏览分析使用独立的 `mine.db` 和 `/api/mine/*`，共享目标和全局暂停状态。服务凭据使用独立的加密 `credentials.sqlite`，由平台钥匙串保护。发布资料、自动化和真实记录采用隔离数据目录。[采集与外发边界](COMPLIANCE.md)
+主库 `aiwatcher.db` 储存内容、行为、目标、字幕和核验，专业视角复用主库；主画像的 10 主题由本地 13 类规则投影，不调用模型做分类。浏览分析使用独立的 `mine.db` 和 `/api/mine/*`，共享目标和全局暂停状态，并使用同一套本地 13 类规则。服务凭据使用独立的加密 `credentials.sqlite`，由平台钥匙串保护。桌面端是 Electron 控制壳：托管本地 Node 服务、管理目标/设置并同步自己的扩展副本到用户数据目录。发布资料、自动化和真实记录采用隔离数据目录。[采集与外发边界](COMPLIANCE.md)
 
 ## 分析核心与复杂度
 

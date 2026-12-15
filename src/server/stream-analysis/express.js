@@ -360,7 +360,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
     // ai.js 统一出口决定；上游不支持时会自动去掉并重试），重试反馈仍能快速走完。
     // temperature 由 ai.js 唯一出口固定为 0，这里不再传一个会被忽略的参数。
     const parsed = await withTimeout(ai.rawChat(system, user, {
-      used, feature: "stream_analysis", reasoningEffort: "none",
+      used, feature: "stream_analysis", reasoningEffort: "none", disableThinking: true,
     }), timeoutMs);
     return { parsed, model: used.model ?? ai.model ?? null };
   }

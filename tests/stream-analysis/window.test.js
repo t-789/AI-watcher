@@ -86,26 +86,26 @@ test("两个 run 的记录会合起来算，超过 30 天的旧记录不算，�
   let first = null;
   let second = null;
   try {
-    // run A：10 条曝光
+    // run A：写 10 条首页曝光，但按首页 top6 口径只有 rank 1..6 进入供给
     first = createStreamAnalysis({ dataDir: dir, now: () => T0 + 30 * MIN });
     const listA = mkItems(10, T0);
     writeBatch(first, listA, T0, "s-a");
-    assert.equal(await exposuresOf(first, T0 + 30 * MIN), 10, "第一个 run 自己应当看到 10 条");
+    assert.equal(await exposuresOf(first, T0 + 30 * MIN), 6, "第一个 run 按首页 top6 口径应当看到 6 条");
     first.close();
     first = null;
 
-    // run B：服务重启 → 新 run，再写 6 条
+    // run B：服务重启 → 新 run，再写 6 条（全部是 top6）
     second = createStreamAnalysis({ dataDir: dir, now: () => T0 + 2 * HOUR });
     const listB = mkItems(6, T0 + HOUR);
     writeBatch(second, listB, T0 + HOUR, "s-b");
 
-    // 跨 run：A 的 10 + B 的 6 = 16（按 run 算只会看到 6）
-    assert.equal(await exposuresOf(second, T0 + 2 * HOUR), 16, "应当把两个 run 的曝光合起来");
+    // 跨 run：A 的 6 + B 的 6 = 12（按 run 算只会看到 6）
+    assert.equal(await exposuresOf(second, T0 + 2 * HOUR), 12, "应当把两个 run 的首页 top6 曝光合起来");
 
     // 40 天前：不进窗口（窗口取 30 天）
     const listOld = mkItems(4, T0 - 40 * DAY);
     writeBatch(second, listOld, T0 - 40 * DAY, "s-old");
-    assert.equal(await exposuresOf(second, T0 + 2 * HOUR), 16, "40 天前的记录不该进窗口");
+    assert.equal(await exposuresOf(second, T0 + 2 * HOUR), 12, "40 天前的记录不该进窗口");
 
     // 清空：面板必须什么都看不到
     second.store.resetAllObservations();

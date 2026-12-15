@@ -24,7 +24,9 @@
   //   ② 只有解读还在生成时追取，且最多 PENDING_POLL_MAX 次就停；
   //   ③ 其余一律等用户自己点「刷新」，或关掉抽屉再打开。
   const PENDING_POLL_MS = 1500;
-  const PENDING_POLL_MAX = 12;
+  // 单次生成最长 45s、外层还有重试；12 次退避约 100s，仍可能停在「正在生成」。
+  // 20 次阶梯退避约 180s（测试守住 ≤20），并在等完后给出可重试出口。
+  const PENDING_POLL_MAX = 20;
   const STYLE_ID = "stream-analysis-panel-style";
 
   const CSS = `
@@ -110,6 +112,8 @@
   let pollLeft = 0;
   /** 切走时还在追、切回来要接着追（内容已生成但还没拿到）。 */
   let pendingUnfinished = false;
+  /** 本轮追取次数用完仍然是 pending：界面给"稍后重试"出口，而不是永远显示正在生成。 */
+  let pendingExhausted = false;
 
   function send(msg) {
     return new Promise((resolve) => {
@@ -138,6 +142,7 @@
       if (res && res.ok && res.data) {
         lastProfile = res.data;
         lastError = null;
+        if (lastProfile.expression?.reason !== "pending") pendingExhausted = false;
       } else {
         lastError = (res && res.error && res.error.message) || "本地服务未响应";
       }
@@ -167,6 +172,7 @@
   /** 解读还在生成时的追取：最多 PENDING_POLL_MAX 次，拿到结果或面板收起来就停。 */
   function startPoll() {
     if (pollTimer || pollLeft > 0) return;
+    pendingExhausted = false;
     pollLeft = PENDING_POLL_MAX;
     const tick = async () => {
       pollTimer = null;
@@ -174,6 +180,10 @@
       pollLeft -= 1;
       const profile = await refresh(false);
       if (!container) return;
+      if (profile && profile.expression?.reason === "pending" && pollLeft <= 0) {
+        pendingExhausted = true;
+        renderInto();
+      }
       if (!profile || profile.expression?.reason !== "pending" || pollLeft <= 0) return;
       pollTimer = setTimeout(tick, pendingDelay());
     };
@@ -292,6 +302,16 @@
 
     // 模型还在生成：先占住这一块，其他部分照常显示（骨架化，不整块空白）。
     if (expression && expression.reason === "pending") {
+      if (pendingExhausted) {
+        box.dataset.state = "hint";
+        box.appendChild(h("p", "stream-analysis-speech-title", "解读还在生成"));
+        box.appendChild(h("p", "stream-analysis-speech-body", "这次等得比平时久。可以先看下面的依据，或稍后点刷新再试。"));
+        sec.appendChild(box);
+        const row = h("div", "stream-analysis-foot");
+        row.appendChild(refreshButton("刷新"));
+        sec.appendChild(row);
+        return sec;
+      }
       box.dataset.state = "loading";
       box.appendChild(skLines(["94%", "86%"]));
       box.appendChild(h("span", "stream-analysis-speech-mark", "正在生成解读…"));
@@ -355,62 +375,84 @@
     if (!profile) return null;
     const expression = profile.expression ?? null;
     const ov = expression?.overview ?? null;
+    const local = profile.advice && typeof profile.advice.text === "string" ? profile.advice.text.trim() : "";
+    const pending = expression?.reason === "pending";
+    // 概览本身由本地事实单组装，不依赖模型。解读还在生成时也先把本地这条
+    // 「现在可以做什么」放出来；等解读完成后再自动换成完整结果，而不是让整块
+    // 停在「建议正在生成」。
+    const headline = typeof ov?.headline === "string" && ov.headline.trim()
+      ? ov.headline.trim()
+      : local;
+    const basis = typeof ov?.basis === "string" && ov.basis.trim() ? ov.basis.trim() : "";
     const sec = h("section", "aw-sec");
     sec.dataset.block = "overview";
     sec.appendChild(h("h2", null, "方向建议"));
 
-    if (expression && expression.reason === "pending") {
-      sec.appendChild(h("div", "stream-analysis-caption", "建议正在生成…"));
+    if (pending) {
+      if (!headline) {
+        sec.appendChild(h("div", "stream-analysis-caption", "建议正在生成…"));
+        return sec;
+      }
+      sec.appendChild(h("p", "stream-analysis-progress", headline));
+      if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
+      const note = h("div", "stream-analysis-caption", "解读还在生成，这条方向建议先按本地记录给出。");
+      note.dataset.role = "overview-pending-note";
+      note.setAttribute("role", "status");
+      sec.appendChild(note);
+      appendOverviewAction(sec, profile);
+      appendOverviewLimits(sec, profile);
       return sec;
     }
-    if (!ov) {
+
+    if (!headline) {
       sec.appendChild(h("p", "stream-analysis-progress",
         expression && (expression.reason === "no_key" || expression.reason === "no_exit")
           ? "需要连接模型才能给出方向建议。"
           : "这次没有可以给的方向建议。"));
+      appendOverviewAction(sec, profile);
+      appendOverviewLimits(sec, profile);
       return sec;
     }
-    if (ov.headline) sec.appendChild(h("p", "stream-analysis-progress", ov.headline));
-    if (ov.basis) sec.appendChild(h("div", "stream-analysis-caption", ov.basis));
-    if (ov.direction) {
-      const block = h("div", "stream-analysis-block");
-      block.appendChild(h("h3", "stream-analysis-block-head", "你想看的方向"));
-      block.appendChild(h("p", "stream-analysis-progress", ov.direction));
-      sec.appendChild(block);
-    }
-    if (ov.criteria) {
-      const block = h("div", "stream-analysis-block");
-      block.appendChild(h("h3", "stream-analysis-block-head", "按你写的判据"));
-      block.appendChild(h("p", "stream-analysis-progress", ov.criteria));
-      sec.appendChild(block);
-    }
-    // 搜索动作的入口：链接地址与查询词由服务端给，这里只负责显示（不在文字里塞 URL）。
+
+    sec.appendChild(h("p", "stream-analysis-progress", headline));
+    if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
+    appendOverviewAction(sec, profile);
+    appendOverviewLimits(sec, profile);
+    return sec;
+  }
+
+  /** 搜索动作的入口：链接地址与查询词由服务端给，这里只负责显示（不在文字里塞 URL）。 */
+  function appendOverviewAction(sec, profile) {
     const search = profile.advice?.search ?? null;
-    if (profile.advice?.action === "search" && search && typeof search.url === "string" && /^https?:\/\//.test(search.url)) {
-      const block = h("div", "stream-analysis-block");
-      const ul = h("ul", "stream-analysis-list");
-      const li = h("li");
-      const link = h("a", null, "搜一下「" + (typeof search.query === "string" && search.query ? search.query : "相关方向") + "」");
-      link.href = search.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.dataset.role = "search-link";
-      li.appendChild(link);
-      ul.appendChild(li);
-      block.appendChild(ul);
-      sec.appendChild(block);
-    }
+    if (profile.advice?.action !== "search" || !search || typeof search.url !== "string" || !/^https?:\/\//.test(search.url)) return;
+    const block = h("div", "stream-analysis-block");
+    const ul = h("ul", "stream-analysis-list");
+    const li = h("li");
+    const link = h("a", null, "搜一下「" + (typeof search.query === "string" && search.query ? search.query : "相关方向") + "」");
+    link.href = search.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.dataset.role = "search-link";
+    li.appendChild(link);
+    ul.appendChild(li);
+    block.appendChild(ul);
+    sec.appendChild(block);
+  }
+
+  function appendOverviewLimits(sec, profile) {
     // 判定阈值还没用真实数据校准：这句必须留着，别让读者以为数字已经验证过。
     if (Array.isArray(profile.uncalibrated) && profile.uncalibrated.length > 0) {
       sec.appendChild(h("div", "stream-analysis-caption", "判定用的 " + profile.uncalibrated.length + " 个阈值还没有用真实数据校准，先按设计值算。"));
     }
-    return sec;
   }
 
   /** 依据区：默认折叠的雕塑感抽屉模块，点击按需展开精确数字。 */
   function renderEvidence(expression) {
     const fold = h("details", "aw-acc");
     fold.dataset.block = "evidence";
+    // 依据是普通用户核对「这段话凭什么」的直接入口，默认展开；
+    // 读者可以先看解读，再往下核对每条结论对应的数字与事实。
+    fold.open = true;
     const items = Array.isArray(expression?.evidence) ? expression.evidence.filter((e) => e && typeof e.text === "string" && e.text) : [];
     const sum = h("summary");
     const left = h("span", "aw-acc-left", "计算依据");
@@ -445,7 +487,9 @@
     const expression = profile.expression ?? null;
     const ai = profile.ai ?? {};
     let state;
-    if (expression && expression.reason === "pending") state = "解读正在生成 · 依据为本地计算";
+    if (expression && expression.reason === "pending") state = pendingExhausted
+      ? "解读仍在生成 · 可以点刷新重试 · 依据为本地计算"
+      : "解读正在生成 · 依据为本地计算";
     else if (expression && expression.available === true) state = "依据为本地计算";
     else state = "依据为本地计算";
 
@@ -486,6 +530,7 @@
     stopPoll();
     loaded = false;
     pendingUnfinished = false;
+    pendingExhausted = false;
     lastError = null;
   };
 

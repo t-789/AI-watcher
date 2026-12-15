@@ -13,7 +13,7 @@
   "main": "src/main.mjs",
   "scripts": {
     "prepare-build": "node scripts/prepare-build.mjs",
-    "start": "electron .",
+    "start": "node scripts/start.mjs",
     "smoke": "node scripts/smoke-packaged.mjs",
     "build:dir": "node scripts/prepare-build.mjs && electron-builder --dir",
     "build:mac": "node scripts/prepare-build.mjs && electron-builder --mac",

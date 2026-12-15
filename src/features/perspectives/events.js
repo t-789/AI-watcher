@@ -69,7 +69,9 @@ export function validateEvents(raw, input) {
       queries.splice(0, queries.length, primary, secondary);
     } else if (!queries.length) queries.push(prefix + " 背景 经过", prefix + " 各方回应 后续");
     else if (queries.length === 1) queries.push(prefix + (queries[0] === prefix + " 各方回应 后续" ? " 背景 经过" : " 各方回应 后续"));
-    return [{ id: "event:" + (action ? identity : entity + ":" + anchors[0].quote), entity, action, kind: e.kind, anchors, qualifiers, queries,
+    // 事件身份不能依赖模型这一次引用里的标点。同一句在重抽时前后多一个逗号，
+    // 旧 id 就对不上 job.event_id，回选第二事件会静默掉回第一事件。
+    return [{ id: "event:" + (action ? identity : entity + ":" + normalize(anchors[0].quote)), entity, action, kind: e.kind, anchors, qualifiers, queries,
       input_basis: hasPassage ? "observed_excerpt" : "metadata_only" }];
   });
 }

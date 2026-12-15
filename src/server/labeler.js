@@ -28,6 +28,11 @@ export function createLabeler(options = {}) {
   const clock = options.clock ?? { now: () => Date.now() };
   const log = typeof options.log === "function" ? options.log : () => {};
   const batchSize = Number.isInteger(options.batchSize) ? options.batchSize : DEFAULT_BATCH;
+  // 生产注入本地 13 类分类器：分类不再调用模型；测试/旧调用方不传时保留原 AI 路径。
+  const localLabel = typeof options.localLabel === "function" ? options.localLabel : null;
+  const localVersion = typeof options.localVersion === "string" && options.localVersion
+    ? options.localVersion : "local-v1";
+  const localMode = Boolean(localLabel);
 
   // queued 与 inflight 必须分开记：只算 queued 会让"正在标注"看起来和"没有待标注"一样。
   const queued = new Map();
@@ -41,7 +46,18 @@ export function createLabeler(options = {}) {
 
   // 当前打标提示词版本；标注里记的不是它，就说明规则更新过、这条要重标。
   const promptVersion = typeof ai.labelPromptVersion === "string" ? ai.labelPromptVersion : null;
-  const isStale = (item) => Boolean(promptVersion) && item?.annotation?.status === "ai" && item.annotation.prompt_version !== promptVersion;
+  const isStale = (item) => {
+    const status = item?.annotation?.status;
+    if (localMode) {
+      // 本地引擎接管后，旧 AI 标注与旧本地标注都要重算；人工更正永远不动。
+      if (status === "manual") return false;
+      if (status === "ai") return true;
+      return status === "local" || status === "unknown"
+        ? item?.annotation?.label_version !== localVersion
+        : false;
+    }
+    return Boolean(promptVersion) && status === "ai" && item?.annotation?.prompt_version !== promptVersion;
+  };
 
   function enqueue(items) {
     for (const item of Array.isArray(items) ? items : []) {
@@ -85,7 +101,9 @@ export function createLabeler(options = {}) {
     if (!items.length || genAtStart !== resetGen) return [];
     let labels;
     try {
-      labels = await ai.label(items);
+      labels = localMode
+        ? items.map((item) => ({ ...localLabel(item), content_id: item.content_id }))
+        : await ai.label(items);
     } catch (error) {
       // 标注失败保持 pending，下一次上报再试；不写半成品标注
       log("[labeler] label failed:", error?.message ?? error);
@@ -98,6 +116,7 @@ export function createLabeler(options = {}) {
       const label = byId.get(item.content_id);
       if (!label) continue;
       const fromModel = label.source === "ai" || label.source === "cache";
+      const local = label.source === "local";
       try {
         store.upsertItem({
           ...item,
@@ -105,9 +124,17 @@ export function createLabeler(options = {}) {
           // content_type 此前打标有产出但没落库；核验门控要用，所以并进 value_notes（该字段此前只存不读）
           value_notes: label.content_type ? { ...(label.value_notes ?? {}), content_type: label.content_type } : label.value_notes ?? null,
           annotation: {
-            status: fromModel ? "ai" : "unknown",
-            model: label.model ?? ai.model ?? null,
+            status: local ? ((label.cat_l1 || (Array.isArray(label.topics) && label.topics.length)) ? "local" : "unknown")
+              : fromModel ? "ai" : "unknown",
+            model: local ? "local-13" : (label.model ?? ai.model ?? null),
             at: clock.now(),
+            ...(local ? {
+              engine: "local",
+              label_version: localVersion,
+              category: label.cat_l1 ?? null,
+              category_source: label.cat_source ?? "unknown",
+              category_conf: typeof label.cat_conf === "number" ? label.cat_conf : 0,
+            } : {}),
             // 只有模型/缓存产出的标注才记版本；关键词兜底不算"已按规则标注过"
             ...(fromModel && promptVersion ? { prompt_version: promptVersion } : {}),
           },
@@ -125,7 +152,7 @@ export function createLabeler(options = {}) {
     return applyLabels(list);
   }
 
-  async function narrative(snapshot, goal, candidates = []) {
+  async function narrative(snapshot, goal, candidates = [], options = {}) {
     // 读之前先把显示身份刷新到当前配置：命中判断要用「现在会发给谁」，而不是上一次读到的身份。
     if (typeof ai.refresh === "function") await ai.refresh();
     // 按「数据指纹 + 模型端点身份」归属：换了基址或模型，旧叙述不能冒充新模型的输出。
@@ -152,7 +179,7 @@ export function createLabeler(options = {}) {
     const modelNarrative = typeof result?.narrative === "string" ? result.narrative : "";
     const rawSuggestions = Array.isArray(result?.suggestions) && result.suggestions.length ? result.suggestions : alertSuggestions(snapshot);
     // 模型有可能会给"补充时事类内容"却挂上游戏视频当证据；主题校验一律在服务端做。
-    const suggestions = sanitiseSuggestions(rawSuggestions, snapshot);
+    const suggestions = sanitiseSuggestions(rawSuggestions, snapshot, options.exposures);
     const value = {
       narrative: modelNarrative || templateNarrative(summary),
       suggestions: suggestions.slice(0, MAX_SUGGESTIONS),
@@ -203,11 +230,12 @@ export function createLabeler(options = {}) {
   }
 
   // 窗口内每条内容被曝光的次数：basis="repetition" 只能引用真的重复出现过的条目
-  function repeatCounts(snapshot) {
+  function repeatCounts(snapshot, exposuresOverride = null) {
     const start = Number(snapshot?.window?.start);
     const end = Number(snapshot?.window?.end);
     const counts = new Map();
-    for (const exposure of safeList(() => store.getExposures())) {
+    const rows = Array.isArray(exposuresOverride) ? exposuresOverride : safeList(() => store.getExposures());
+    for (const exposure of rows) {
       const id = exposure?.content_id;
       if (!id) continue;
       const at = Number(exposure.exposed_at);
@@ -233,11 +261,11 @@ export function createLabeler(options = {}) {
   }
 
   // 建议与证据必须同主题；同主题内容不存在时改成搜索链接，而不是拉不相干的条目凑数。
-  function sanitiseSuggestions(raw, snapshot) {
+  function sanitiseSuggestions(raw, snapshot, exposuresOverride = null) {
     const rows = Array.isArray(raw) ? raw : [];
     if (!rows.length) return [];
     const topics = topicIndex();
-    const repeats = repeatCounts(snapshot);
+    const repeats = repeatCounts(snapshot, exposuresOverride);
     const out = [];
     for (const row of rows) {
       const title = clipText(row?.title, 20);
@@ -395,10 +423,12 @@ function summarise(snapshot, goal) {
     action_count: window.action_count ?? null,
     known_topic_ratio: window.known_topic_ratio ?? null,
     unknown_topic_ratio: window.unknown_topic_ratio ?? null,
-    exposure_entropy: exposure.entropy ?? null,
-    repeat_rate: exposure.repeat_rate ?? null,
-    top_source: exposure.top_source ?? null,
-    top_topics: Array.isArray(exposure.topics) ? exposure.topics.slice(0, 5) : [],
+    // 分布本身不可用时，不要把不可用的主题内容交给说话层（否则容易在只有很少样本时
+    // 仍然写出“最近推荐里某类最多”）。这里只少给内容，不改变字段、格式或说话逻辑。
+    exposure_entropy: exposure.available === true ? exposure.entropy ?? null : null,
+    repeat_rate: exposure.available === true ? exposure.repeat_rate ?? null : null,
+    top_source: exposure.available === true ? exposure.top_source ?? null : null,
+    top_topics: exposure.available === true && Array.isArray(exposure.topics) ? exposure.topics.slice(0, 5) : [],
     goal: goal ? { text: goal.goal_text, intent_mode: goal.intent_mode, topics: goal.goal_topics } : null,
     alert_rule_ids: (Array.isArray(snapshot?.alerts) ? snapshot.alerts : []).map((alert) => alert.rule_id),
   };

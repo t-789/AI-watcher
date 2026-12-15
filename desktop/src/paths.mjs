@@ -11,8 +11,9 @@ export const DEFAULT_RELAY_URL = "https://aiwatcher.wubingchen.com";
 
 export function configureUserDataPath() {
   app.setName("AI Watcher");
-  const base = app.getPath("appData");
-  app.setPath("userData", join(base, USER_DATA_DIR_NAME));
+  // 开发/隔离验收可显式指定用户数据目录；普通启动仍使用 %APPDATA%/AI-Watcher。
+  const override = String(process.env.AI_WATCHER_USER_DATA_DIR ?? "").trim();
+  app.setPath("userData", override || join(app.getPath("appData"), USER_DATA_DIR_NAME));
 }
 
 export function resolveRuntimeRoot() {
