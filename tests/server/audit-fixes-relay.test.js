@@ -245,6 +245,10 @@ test("P0-5 已收到上游 200 后客户端断开：仍结算积分", { timeout:
 
 // P0-5：上游超时 → 504 且退款（chat 与博查都走独立超时）。
 test("P0-5 上游超时返回 504 并退款", { timeout: 10000 }, async (t) => {
+  // Node 22 的 AbortSignal.timeout 定时器是 unref 的；本用例没有监听中的服务器，
+  // 需要一个 ref 的定时器撑住事件循环，直到上游超时触发。
+  const keepAlive = setTimeout(() => {}, 8000);
+  t.after(() => clearTimeout(keepAlive));
   const fetchImpl = (url, init) => new Promise((resolve, reject) => {
     const signal = init.signal;
     const onAbort = () => reject(signal.reason ?? new DOMException("Timed out", "TimeoutError"));

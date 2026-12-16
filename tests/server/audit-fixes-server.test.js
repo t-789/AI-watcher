@@ -345,6 +345,10 @@ test("P1-2：search 返回 403 quota_exhausted 后不设 1 小时熔断（下一
 
 // ---------- P1-5 ----------
 test("P1-5：模型慢响应时 narrative 在期限内降级为本地模板", async (t) => {
+  // Node 22 的 AbortSignal.timeout 定时器是 unref 的；本用例没有监听中的服务器，
+  // 需要一个 ref 的定时器撑住事件循环，直到 80ms 超时触发。
+  const keepAlive = setTimeout(() => {}, 3000);
+  t.after(() => clearTimeout(keepAlive));
   const store = createStore({ file: ":memory:" });
   t.after(() => store.close());
   const slow = createAI({
