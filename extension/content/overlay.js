@@ -1696,6 +1696,7 @@
   }
 
   // ---- 首屏：延伸浏览（recommendations 为空且无说明时整块不出现）----
+  const FIRST_RECOMMENDATION_HINT = "推荐来自你最近刷到但还没点开或播放过的视频。初次使用时，请先正常浏览一段时间。";
   function formatDuration(seconds) {
     const s = Number(seconds);
     if (!Number.isFinite(s) || s <= 0) return "";
@@ -1729,7 +1730,7 @@
     if (state === "empty_unrelated") return "近期的记录与当前需求的方向不符，没有找到符合要求的视频。";
     if (state === "empty_insufficient") return "有部分记录的资料（标题、简介或分类）不足，暂时无法确认是否符合你的需求。";
     if (state === "empty_all_seen") return "这段时间刷到过的视频，你都已经点开或播放过了。";
-    if (state === "empty_no_samples") return "当前窗口还没有记录到推荐视频。逛一下 B 站首页或搜索页，这里会自动筛选符合需求的候选。";
+    if (state === "empty_no_samples") return "暂时还没有记录到视频。" + FIRST_RECOMMENDATION_HINT;
     if (state === "ok" || state === "no_goal") return "";
     // 没有 state 字段（旧服务端或预览页）：按可得字段兜底。
     if (recs.length === 1) return "近期符合这个需求的视频不多，只找到这一条。";
@@ -1969,7 +1970,7 @@
       : isPaused() ? "采集已暂停，请回到 AI Watcher 桌面端「扩展设置」恢复采集。"
       : captureState()?.loadFailed ? "请刷新 B 站页面，重新加载采集模块。"
       : ui.profileUnavailable ? "暂时无法读取数据，可点击右上角刷新重试，或检查 AI Watcher 桌面端是否正在运行。"
-      : ui.profile ? "继续浏览 B 站首页或视频推荐，收集到样本后就能看到分布。"
+      : ui.profile ? FIRST_RECOMMENDATION_HINT
       : "正在读取数据…";
     if (message.textContent !== text) message.textContent = text;
   }

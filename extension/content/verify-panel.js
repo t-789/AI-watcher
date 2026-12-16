@@ -543,7 +543,8 @@
 
   const subHint = h("div", "vp-hint vp-subhint");
   subHint.hidden = true;
-  subHint.appendChild(document.createTextNode("开启字幕后可核对更多说法"));
+  const subHintText = h("span");
+  subHint.appendChild(subHintText);
   const dismiss = h("button", "vp-subhint-dismiss", "不再提示");
   dismiss.type = "button";
   dismiss.addEventListener("click", async () => {
@@ -1243,6 +1244,8 @@
     const onlyRetry = (v.phase === "timeout" && !hasResults)
       || (!suspicious.length && !hasSupport && hasServiceFailureItem && v.phase !== "running" && v.phase !== "pending");
     const allowPendingManual = v.phase === "pending" && v.pendingExhausted;
+    const showVerifyNow = allowPendingManual || (!onlyRetry &&
+      (v.phase === "idle" || (v.phase === "manual" && !hasResults)));
     actions.hidden = v.phase === "pending" && !allowPendingManual;
     if (v.phase === "pending" && !allowPendingManual) {
       primary.disabled = true;
@@ -1272,12 +1275,17 @@
       primary.hidden = false;
       primary.disabled = false;
       primary.dataset.action = "start";
-      primary.textContent = (v.phase === "idle" || (v.phase === "manual" && !hasResults)) ? "现在核验" : "核验新内容";
+      primary.textContent = showVerifyNow ? "现在核验" : "核验新内容";
       retryBtn.disabled = false;
       retryBtn.textContent = "重试";
       retryBtn.dataset.action = "retry";
       retryBtn.hidden = !needsRetry;
     }
+
+    const hint = showVerifyNow
+      ? "开启字幕后可核对更多说法。也可以点击「现在核验」，核对当前内容。"
+      : "开启字幕后可核对更多说法。";
+    if (subHintText.textContent !== hint) subHintText.textContent = hint;
 
     renderSuggestBar();
 

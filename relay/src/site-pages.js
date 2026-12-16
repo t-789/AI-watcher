@@ -454,6 +454,13 @@ main,
   gap: 12px;
 }
 
+.trial-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
 .detect-meta {
   margin-top: 16px;
   font-size: 13px;
@@ -677,6 +684,20 @@ main,
   flex-shrink: 0;
 }
 
+.install-steps { list-style: none; margin: 0; padding: 0; }
+.install-steps li {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--glass-line);
+}
+.install-steps li:last-child { padding-bottom: 0; }
+.install-steps svg { width: 100%; background: #e5efff; border-radius: 12px; font-size: 12px; fill: var(--ink); }
+.install-steps h3 { margin: 0 0 4px; color: var(--ink); font-size: 16px; }
+.install-steps p { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+
 /* 面向用户的极简磨砂玻璃弹窗 */
 dialog.glass-modal {
   margin: auto;
@@ -690,6 +711,8 @@ dialog.glass-modal {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.96), 0 32px 72px -12px rgba(8, 18, 38, 0.38), 0 0 0 1px rgba(15, 28, 54, 0.08);
   color: var(--ink-body);
 }
+
+dialog.install-guide { width: min(640px, calc(100vw - 32px)); }
 
 dialog.glass-modal::backdrop {
   background: rgba(10, 22, 46, 0.34);
@@ -1110,13 +1133,23 @@ dialog.glass-modal::backdrop {
   text-decoration: underline;
 }
 
+@media (max-width: 900px) {
+  .guide-strip { padding: 14px 16px; flex-wrap: wrap; }
+  .guide-steps { flex-wrap: wrap; white-space: normal; }
+}
+
+@media (max-width: 560px) {
+  .install-steps li { grid-template-columns: 1fr; gap: 10px; }
+  .install-steps svg { max-width: 210px; justify-self: center; }
+  .guide-steps { flex-direction: column; align-items: flex-start; }
+  .guide-steps .guide-sep { display: none; }
+}
+
 @media (max-width: 780px) {
   .topbar { padding: 12px 16px 0; }
   .download-stage { padding: 20px 16px 20px; gap: 26px; }
   .platform-dock { gap: 12px; }
   .platform-card { padding: 22px 12px 18px; }
-  .guide-strip { padding: 14px 16px; flex-wrap: wrap; }
-  .guide-steps { flex-wrap: wrap; white-space: normal; }
   .about-stage { padding: 20px 16px 28px; gap: 18px; }
   .about-bento { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .about-card { padding: 22px 20px; }
@@ -1718,6 +1751,15 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     });
   }
 
+  var guideBtn = document.getElementById("open-install-guide");
+  var guide = document.getElementById("install-guide");
+  if (guideBtn && guide) {
+    guideBtn.addEventListener("click", function () { guide.showModal(); });
+    guide.addEventListener("click", function (ev) {
+      if (ev.target === guide) guide.close();
+    });
+  }
+
   var openTipBtn = document.getElementById("open-security-tip");
   if (openTipBtn && typeof openTipBtn.addEventListener === "function") {
     openTipBtn.addEventListener("click", function () {
@@ -1758,6 +1800,7 @@ export function renderDownloadHtml(manifest) {
         <a class="btn-glass" href="#all-platforms">选择系统</a>
       </div>
       <div class="detect-meta" id="detected-meta" hidden></div>
+      <p class="trial-note">在桌面端用项目组的邀请码注册，无需申请 API Key。<strong>测试期间积分免费。</strong></p>
       <noscript><p class="detect-desc">请启用 JavaScript 或在下方选择对应系统下载。</p></noscript>
     </section>
 
@@ -1773,15 +1816,64 @@ export function renderDownloadHtml(manifest) {
       <ol class="guide-steps">
         <li><span class="guide-num">1</span><span>打开桌面端</span></li>
         <li class="guide-sep" aria-hidden="true">→</li>
-        <li><span class="guide-num">2</span><span>登录或填 Key</span></li>
+        <li><span class="guide-num">2</span><span>注册或登录</span></li>
         <li class="guide-sep" aria-hidden="true">→</li>
-        <li><span class="guide-num">3</span><span>进入 <code class="guide-code">chrome://extensions</code> 拖入扩展文件夹</span></li>
+        <li><span class="guide-num">3</span><span>进入 <code class="guide-code">chrome://extensions</code> 加载扩展</span></li>
       </ol>
       <div class="guide-utils">
         <button type="button" class="inline-copy" id="copy-ext-url">复制地址</button>
+        <button type="button" class="inline-copy" id="open-install-guide" aria-haspopup="dialog" aria-controls="install-guide">安装图解</button>
         <button type="button" class="inline-copy" id="open-security-tip">安全提示</button>
       </div>
     </aside>
+
+    <dialog class="glass-modal install-guide" id="install-guide" aria-labelledby="install-title">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h2 class="modal-title" id="install-title">在 Chrome 中加载扩展</h2>
+          <form method="dialog"><button class="modal-close" aria-label="关闭安装图解">×</button></form>
+        </div>
+        <ol class="install-steps">
+          <li>
+            <svg viewBox="0 0 190 100" aria-hidden="true">
+              <rect x="10" y="12" width="170" height="76" rx="7" fill="#fff"/>
+              <text x="82" y="35">开发者模式</text>
+              <rect x="148" y="24" width="24" height="13" rx="6.5" fill="#2563eb"/>
+              <circle cx="165" cy="30.5" r="5" fill="#fff"/>
+              <rect x="18" y="49" width="142" height="27" rx="13.5" fill="#eff6ff" stroke="#2563eb"/>
+              <text x="29" y="67" fill="#1749ac">加载已解压的扩展程序</text>
+            </svg>
+            <div><h3>1. 打开开发者模式</h3>
+              <p>在 Chrome 地址栏打开 <code class="guide-code">chrome://extensions</code>，开启右上角的「开发者模式」。</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 190 100" aria-hidden="true">
+              <rect x="10" y="12" width="170" height="76" rx="7" fill="#fff"/>
+              <path d="M21 26h10l4 4h11v15H21z" fill="#f5b83c"/>
+              <text x="54" y="41">扩展文件夹</text>
+              <path d="M22 64h54" stroke="#b7c6df" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 8"/>
+              <rect x="94" y="51" width="74" height="26" rx="6" fill="#2563eb"/>
+              <text x="107" y="68" fill="#fff">复制路径</text>
+            </svg>
+            <div><h3>2. 选择扩展文件夹</h3>
+              <p>在桌面端「浏览器扩展」中点「在文件中显示」。回到 Chrome，将文件夹拖入窗口</p>
+              <p class="modal-sub">或者可以复制扩展路径，在 Chrome 中点「加载已解压的扩展程序」，粘贴路径并选中该文件夹。</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 190 100" aria-hidden="true">
+              <rect x="10" y="12" width="170" height="76" rx="7" fill="#fff"/>
+              <text x="21" y="34" fill="#087aa6" font-weight="700">bilibili</text>
+              <path d="M22 57h49m7 0h48" stroke="#dce6f6" stroke-width="26"/>
+              <path d="M22 76h35m21 0h36" stroke="#c1d1e9" stroke-width="3"/>
+              <circle cx="156" cy="63" r="19" fill="#2563eb" stroke="#dbeafe" stroke-width="4"/>
+              <text x="156" y="68" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">12</text>
+            </svg>
+            <div><h3>3. 找到蓝色悬浮球</h3>
+              <p>保持桌面端运行，用刚才的 Chrome 打开或刷新 B 站。点击右侧悬浮球，查看「推荐观察」和「内容核验」。</p></div>
+          </li>
+        </ol>
+      </div>
+    </dialog>
 
     <dialog class="glass-modal" id="platform-modal" aria-labelledby="modal-title">
       <div class="modal-inner">
