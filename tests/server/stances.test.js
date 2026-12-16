@@ -87,9 +87,21 @@ function recordingFetch(payload) {
 const GOOD = { stances: [{ source_id: "s1", stance: "support", quote: "原生4K 180Hz" }, { source_id: "s2", stance: "contradict", quote: "刷新率为 144Hz", diff: "number" }, { source_id: "s3", stance: "irrelevant" }] };
 
 test("judgeStances：1 次请求拿到所有来源的立场；发给模型的只有断言与来源的标题/摘要等公开字段", async () => {
-  const fetchImpl = recordingFetch(GOOD);
+  // 两份参数材料明确指向同一型号、同一指标，避免把不同模式的刷新率当成冲突。
+  const subject = "星云电视X65";
+  const claim = { text: "星云电视X65的原生刷新率是180Hz", kind: "number", query: "星云电视X65 原生刷新率" };
+  const sources = [
+    { ...SOURCES[0], title: "星云电视X65参数公布", snippet: "星云电视X65的原生刷新率为180Hz，游戏模式下可达360Hz" },
+    { ...SOURCES[1], title: "星云电视X65评测", snippet: "星云电视X65的原生刷新率为144Hz，竞技模式下可达240Hz" },
+    SOURCES[2],
+  ];
+  const fetchImpl = recordingFetch({ stances: [
+    { source_id: "s1", stance: "support", subject, quote: "星云电视X65的原生刷新率为180Hz" },
+    { source_id: "s2", stance: "contradict", subject, quote: "星云电视X65的原生刷新率为144Hz", diff: "number" },
+    { source_id: "s3", stance: "irrelevant" },
+  ] });
   const ai = createAI({ apiKey: "k", fetchImpl });
-  const out = await ai.judgeStances({ claim: CLAIM, sources: SOURCES });
+  const out = await ai.judgeStances({ claim, sources });
   assert.equal(out.degraded, false);
   assert.deepEqual(out.stances.map((s) => s.stance), ["support", "contradict", "irrelevant"]);
   assert.equal(fetchImpl.calls.length, 1);

@@ -94,7 +94,7 @@ test("A3 validateStances：唯一对象的标题+参数摘要算同一个对象�
   const titleAssisted = validateStances(
     [{ source_id: "s1", stance: "contradict", quote: "配备10100mAh电池", subject: "荣耀WIN2", diff: "number" }],
     [{ source_id: "s1", title: "荣耀WIN2官方参数", snippet: "配备10100mAh电池 支持66W快充" }],
-    { anchors: [{ kind: "entity", quote: "荣耀WIN2" }], claimText: "荣耀WIN2的电池容量是10100mAh" },
+    { anchors: [{ kind: "entity", quote: "荣耀WIN2" }], claimText: "荣耀WIN2的电池容量是11000mAh" },
   );
   assert.deepEqual([titleAssisted[0].stance, titleAssisted[0].basis], ["contradict", "title"]);
 });
