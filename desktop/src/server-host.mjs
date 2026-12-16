@@ -411,6 +411,10 @@ export function createServerHost({
     clearGoal,
     getVerifySettings,
     setVerifySettings,
+    getPerspectiveSettings: () => localFetch("/api/perspectives/settings"),
+    setPerspectiveSettings: (auto_enabled) => localFetch("/api/perspectives/settings", {
+      method: "POST", body: JSON.stringify({ auto_enabled }),
+    }),
     setPaused,
     exportJsonl,
     getDiagnostics,

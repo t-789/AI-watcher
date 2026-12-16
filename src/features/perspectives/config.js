@@ -1,6 +1,6 @@
 ﻿// 多视角独立策略；时限是交互上限，不代表模型准确性或实测延迟。
 export const POLICY_VERSION = "perspectives-2026-12-14-progressive";
-export const LIMITS = Object.freeze({ coreMs: 20000, titleSearchMs: 5000, expertsMs: 25000, cacheMs: 86400000,
+export const LIMITS = Object.freeze({ coreMs: 30000, titleSearchMs: 5000, expertsMs: 25000, cacheMs: 86400000,
   maxRequests: 3, maxSources: 8, maxPassageChars: 3600, maxKnownFacts: 24, maxSearchSnapshots: 120,
   maxRuns: 12, maxFeedback: 1000 });
 export const THRESHOLDS = Object.freeze({ independent: 2, highTier: 1 });

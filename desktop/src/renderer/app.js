@@ -2729,6 +2729,27 @@ function renderExtensionSettingsPage() {
     renderSectionNotice("ext-verify-kinds"),
   ]));
 
+  if (ext.perspectives) nodes.push(el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: "事件与视角" }),
+    el("label", { className: "ext-kind-chip" }, [
+      el("input", {
+        type: "checkbox", checked: ext.perspectives.auto_enabled ? "checked" : undefined, disabled: state.busy,
+        onChange: (e) => {
+          const enabled = e.target.checked;
+          void runAction("正在保存自动分析设置…", async () => {
+            const res = await api.setPerspectiveSettings(enabled);
+            setSectionNotice("ext-perspectives", res?.ok ? "ok" : "err",
+              res?.ok ? "自动分析设置已保存。" : res?.message || "自动分析设置保存失败。");
+            return res;
+          });
+        },
+      }),
+      el("span", { text: "自动分析" }),
+    ]),
+    el("p", { className: "field-hint", text: "观看视频时自动检索事件资料并生成专业解读，会消耗模型和检索额度。" }),
+    renderSectionNotice("ext-perspectives"),
+  ]));
+
   // 3.5 连续浏览提醒
   const currentReminder = currentBrowseReminder(appState);
   const reminderDraftVal = state.browseReminderDraft === "" ? String(currentReminder) : state.browseReminderDraft;

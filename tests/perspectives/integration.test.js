@@ -154,3 +154,28 @@ test("独占消费者取消不影响核验同查询在途请求", async () => {
   ctrl.abort(); release();
   assert.equal((await shared).ok, true); assert.equal((await isolated).notes.reason, "cancelled"); assert.equal(requests, 1);
 });
+test("多视角设置无需视频可读，清空保留开关但不保留自动进度", async t => {
+  const x = setup(t);
+  const app = createApp({ store: x.store, perspectives: x.service, perspectivesAutomatic: true });
+  const path = "/api/perspectives/settings";
+  assert.equal((await invoke(app, "GET", path)).data.auto_enabled, true);
+  await invoke(app, "POST", path, { auto_enabled: false });
+  x.store.putPerspectiveAuto({ content_id: "c1", attempts: [NOW] });
+  await invoke(app, "POST", "/api/reset", { confirm: true });
+  assert.equal((await invoke(app, "GET", path)).data.auto_enabled, false);
+  assert.equal(x.store.getPerspectiveAuto("c1"), null);
+});
+
+test("命中旧轮次缓存时也有初步提示、转写统计及角色可用状态", async t => {
+  const x = setup(t);
+  const app = createApp({ store: x.store, perspectives: x.service });
+  const start = () => invoke(app, "POST", "/api/perspectives", { content_id: "c1" });
+  await start();
+  await x.service.wait("c1");
+  const calls = x.calls.length;
+  const { data } = await start();
+  assert.equal(data.cached, true);
+  assert.equal(data.expert_available, true);
+  assert.ok(data.transcript && data.fallback && data.expert_notes && data.note_source_id);
+  assert.equal(x.calls.length, calls);
+});

@@ -439,7 +439,8 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | GET `/api/perspectives` | 查询参数 `content_id` 或 `url` | 严格只读，不抽取、不检索。无轮次时 `status:"idle"`；返回 `roles`、`recommended_role`、`fallback`、`auto_enabled`、`paused` 及可用轮次 |
 | POST `/api/perspectives` | `{content_id\|url, scope?:"core"\|"experts", run_id?, role_ids?, event_id?, claim_id?, with_expert?, force?, consumer_id?}` | 默认 `core`，立即返回快照。`with_expert:true` 在核心完成且资料足够时衔接一张专业卡。`experts` 需有效核心 `run_id`，只评价该轮事件资料，不重新搜索 |
 | POST `/api/perspectives/auto` | `{content_id\|url, foreground, watched_s, role_id?, consumer_id?}` | 独立自动门控。观看秒数取前端值与已入库区间并集秒数的较小值；返回快照及 `automatic:{state,scheduled,remaining,next_at,watched_s,chars}`。关闭自动时返回当前快照与 `auto_enabled:false` |
-| POST `/api/perspectives/settings` | `{auto_enabled:boolean}` | 保存到当前数据目录的 `config.perspectives_auto_enabled`，立即生效。已有选择优先于启动默认值；关闭后在途任务可完成 |
+| GET `/api/perspectives/settings` | 无需视频标识 | 返回 `enabled`，模块启用时另返回 `auto_enabled`，不触发检索或分析 |
+| POST `/api/perspectives/settings` | `{auto_enabled:boolean}` | 桌面端与扩展共用 `config.perspectives_auto_enabled`，清空数据保留开关。已有选择优先于启动默认值；关闭后在途任务可完成 |
 | POST `/api/perspectives/cancel` | `{content_id\|url, run_id?, consumer_id?}` | 返回 `{ok,cancelled}`。仅释放本消费者，最后一个消费者离开才取消共享任务，重复请求不重复取消 |
 | POST `/api/perspectives/feedback` | `{content_id\|url, run_id, kind, role_id?}` | `kind` 为 `wrong_quote / already_explained / irrelevant / unsupported / less_role`；校验轮次归属及可选角色，成功返回 `{ok:true}`，不修改全局判断门槛 |
 
@@ -469,6 +470,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `claim / claims / claim_assessment / angles` | 兼容观点及可选的具体原句局限分析，与事件补充及事实核验档位分开 |
 | `evidence / evidence_basis / observed` | 入选来源、当前 `search_snippet` 依据及实际输入快照。`observed.passages` 的定位用 `t_ms`（毫秒） |
 | `references[]` | 每批检索后更新的相关搜索摘要，按相关度排序并去重。标题检索项标记 `from_title:true`。独立的 `source_id` 可用于引用材料范围内的专业解读 |
+| `overview[]` | 事件综述段落 `{text,evidence:[{source_id,quote}]}`，只发布经逐字引文验证及独立段落复核的内容；同轮角色切换复用。无通过段落时仅显示初步资料。 |
 | `expert_cards / expert_cache / role_ids / role_versions` | 一次最多展示一张专业卡，按角色和模板版本缓存。`reference_scope` 为 `matched_event` 或 `title_only` |
 | `expert_available / expert_notes / note_source_id` | 可否启动专业解读、按角色提供的初步提示及其出处。优先使用已匹配事件的引文，其次使用 1–3 档相关摘要；无合格材料时不提供提示 |
 | `requests / model / elapsed_ms / core_elapsed_ms` | `{model_calls,model,search}` 分别为逻辑模型调用数、实际模型请求数、实际外部检索数；耗时包括排队，核心耗时在衔接专业阶段时另存 |

@@ -3,7 +3,8 @@ import { performance } from "node:perf_hooks";
 import { registrableDomain } from "../../server/search.js";
 import { VERIFY } from "../../core/constants.js";
 import { mergeTranscriptTracks } from "../../core/transcript-window.js";
-import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards, short, titleSearchQuery, rankReferences } from "./core.js";
+import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards,
+  validateOverview, reviewedOverview, short, titleSearchQuery, rankReferences } from "./core.js";
 import { LIMITS, THRESHOLDS, POLICY_VERSION, FEEDBACK, AUTO } from "./config.js";
 import { ROLES, chooseRoles, preliminaryNotes } from "./roles.js";
 import { rankRelated } from "./related.js";
@@ -15,6 +16,16 @@ import { watchedSeconds } from "../../core/coverage.js";
 const hash = (s) => createHash("sha256").update(JSON.stringify(s)).digest("hex");
 const clone = (s) => structuredClone(s);
 const HEADLINE_ID = "headline:";
+const MODEL_ERRORS = {
+  model_auth_failed: "模型身份验证失败，请在桌面端检查服务连接或重新登录。",
+  model_account_disabled: "中转账号已停用，请联系管理员。",
+  model_forbidden: "当前账号没有模型访问权限，请检查服务连接。",
+  model_quota_exhausted: "模型额度或中转积分已用完，请在桌面端查看用量。",
+  model_rate_limited: "模型请求过于频繁，请稍后重试。",
+  model_disabled: "模型尚未配置，请在桌面端检查服务连接。",
+  model_timeout: "模型响应超时，可稍后重试。",
+  model_unavailable: "模型服务暂不可用，请稍后重试。",
+};
 const SEARCH_UNAVAILABLE = {
   no_api_key: "已初步识别主题。检索服务未配置，可在「服务连接」查看。",
   search_disabled: "已初步识别主题。联网检索未启用，暂不提供外部资料。",
@@ -50,13 +61,13 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     r.updated_at = now(); r.result_version += 1;
     store.putPerspectiveRun(r);
   }
-  function peek(id) {
+  function peek(id, snapshotRecord = null) {
     const snap = snapshot(id), role = chooseRoles(snap.item.topics, [], snap.input.title)[0];
     const extra = { roles: roleList(), recommended_role: role, auto_policy: { first_watch_s: AUTO.firstWatchS },
       transcript: snap.transcript,
       fallback: buildFallback(snap.input, role, watchedSeconds(store.getCoverage(id)?.intervals || []), snap.eventOptions) };
     const history = store.getPerspectiveRuns(id);
-    const current = running.get(id)?.record ?? history[0];
+    const current = snapshotRecord ?? running.get(id)?.record ?? history[0];
     if (!current) return { status: "idle", assessment: null, ...extra };
     const r = clone(current);
     const currentCard = (card) => r.role_versions?.[card.role_id] === ROLES[card.role_id]?.version;
@@ -76,7 +87,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         && v.checked_at != null && now() >= v.checked_at && now() - v.checked_at < config.cacheMs);
       const previous = candidates.find((v) => v.core_status === "done" && v.context?.length)
         ?? candidates.find((v) => v.references?.length && (!r.references?.length || v.expert_cards?.length));
-      if (previous) r.previous_result = { event: previous.event, context: previous.context, evidence: previous.evidence,
+      if (previous) r.previous_result = { event: previous.event, context: previous.context, evidence: previous.evidence, overview: previous.overview,
         observed: previous.observed, coverage: previous.coverage, stale: true, claim: previous.claim, viewpoints: previous.viewpoints,
         viewpoint_status: previous.viewpoint_status,
         expert_cache: previous.expert_cache, references: previous.references,
@@ -94,7 +105,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     }
     const cited = expertSources(displayed, { excerptsOnly: true });
     const references = r.references?.length ? r.references : displayed.references ?? [];
-    const noteSource = cited[0] ?? references.find(s => s.tier <= 3);
+    const noteSource = cited[0] ?? references.find(s => s.tier <= 3) ?? displayed.evidence?.find(s => s.tier <= 3);
     const notes = noteSource ? { ...preliminaryNotes } : null;
     if (notes && /草案|拟议|征求意见|协商/.test(noteSource.snippet)) {
       notes.law_policy = "这段材料涉及拟议或协商环节。仅凭这一环节不能认定规则已经生效，适用范围还要看正式文本和生效日期。";
@@ -102,10 +113,17 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     if (notes && /补贴|减免|优惠/.test(noteSource.snippet)) {
       notes.economics = "补贴或减免可能改变费用承担方。比较整体成本时，还需计入资金来源和优惠结束后的支出。";
     }
-    return { ...r, ...extra, expert_available: canExpert(r), expert_notes: notes, note_source_id: noteSource?.source_id };
+    const modelError = r.reason_codes?.find(code => Object.hasOwn(MODEL_ERRORS, code));
+    return { ...r, ...extra, model_notice: modelError ? MODEL_ERRORS[modelError] : null,
+      expert_available: canExpert(r), expert_notes: notes, note_source_id: noteSource?.source_id };
   }
   function referenceSources(r) {
-    return (r.references ?? []).filter((s) => s.from_title && s.tier <= 3).slice(0, 2);
+    // 同一网页只放一份摘要；事件对照过的原句另保留归属，不能将整页升级为事件证据。
+    const unique = new Map();
+    for (const source of [...(r.references ?? []), ...(r.evidence ?? [])]) {
+      if (source.tier <= 3 && !unique.has(source.url)) unique.set(source.url, source);
+    }
+    return [...unique.values()];
   }
   function canExpert(r) {
     return Boolean(r?.checked_at != null && r.policy_version === POLICY_VERSION && r.source_policy_version === VERIFY.sourcePolicyVersion
@@ -150,7 +168,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         status: "running", core_status: "running", expert_status: "idle", eligibility: "unknown", assessment: null,
         stage: "precheck", summary: "正在识别事件与议题…", event: null, events: [], context: [], coverage: null, open_questions: [],
         claim: null, claims: [], angles: [], video_facts: [], viewpoints: [], viewpoint_status: "not_applicable",
-        evidence: [], references: [], expert_cards: [], expert_cache: {},
+        evidence: [], references: [], overview: [], expert_cards: [], expert_cache: {},
         related_picks: [], reason_codes: [], thresholds_used: THRESHOLDS, role_ids: roles, role_versions: roleVersions,
         source_policy_version: VERIFY.sourcePolicyVersion, model: ai.model ?? null,
         requested_event_id: options.event_id ?? null,
@@ -179,7 +197,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         await execute(job, snap, true);
       }
     }).catch((e) => {
-      const known = ["model_disabled", "model_unavailable", "model_timeout", "search_disabled", "invalid_extraction", "invalid_assessment"];
+      const known = [...Object.keys(MODEL_ERRORS), "search_disabled", "invalid_extraction", "invalid_assessment"];
       const reason = ctrl.signal.aborted ? ctrl.signal.reason?.message === "deadline" ? "deadline" : "cancelled" : known.includes(e?.message) ? e.message : "unavailable";
       r.reason_codes = [reason];
       r.status = reason === "cancelled" ? "cancelled" : r.core_status === "done" ? "partial" : "degraded";
@@ -188,8 +206,8 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
         r.summary = r.context.length ? "已保留部分补充资料，分析暂未完成。" : reason === "deadline" ? "补充资料暂未整理完成，可以稍后再试。" : reason === "model_disabled" ? "分析服务尚未配置，暂时无法联网分析。" : reason === "search_disabled" ? "检索服务尚未启用，暂时无法查找依据。" : reason === "cancelled" ? "分析已取消。" : "暂时无法完成分析，可以稍后再试。";
         if (r.stage === "extract" && reason !== "cancelled") r.summary = "事件识别暂未完成。";
         if (r.references.length && reason !== "cancelled") r.checked_at = now();
-        if (reason === "model_timeout") {
-          r.summary = r.references.length ? "模型响应超时，已保留相关资料。" : "模型响应超时，可稍后重试。";
+        if (Object.hasOwn(MODEL_ERRORS, reason)) {
+          r.summary = MODEL_ERRORS[reason] + (r.references.length ? "已保留相关资料。" : "");
         } else if (r.references.length && reason !== "cancelled") r.summary = "已找到相关资料，事件对照暂未完成。";
         else if (r.event && !r.context.length && reason !== "cancelled") r.summary = SEARCH_UNAVAILABLE[reason]
           || "已初步识别主题，外部资料尚未整理完成。";
@@ -207,7 +225,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       signal.throwIfAborted(); r.requests.model_calls = (r.requests.model_calls ?? 0) + 1;
       const out = await abortable(ai.perspective(stage, input, { signal, roles: r.role_ids, onRequest: () => { r.requests.model += 1; } }), signal);
       signal.throwIfAborted();
-      if (out.degraded || !out.value) throw new Error(out.reason === "model_timeout" ? "model_timeout" : "model_unavailable");
+      if (out.degraded || !out.value) throw new Error(Object.hasOwn(MODEL_ERRORS, out.reason) ? out.reason : "model_unavailable");
       return out.value;
     }
     const finish = (status = "done") => {
@@ -218,21 +236,29 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       step("experts");
       const matched = expertSources(r, { excerptsOnly: true });
       const event = r.event;
-      const pack = { topic: r.observed.title,
+      const related = referenceSources(r).map(({ source_id, title, snippet, tier, site, published_at }) =>
+        ({ source_id, title, snippet, tier, site, published_at, status: "reference_only" }));
+      const pack = { topic: r.observed.title, write_overview: !r.overview?.length,
         event: event && { entity: event.entity, action: event.action, qualifiers: event.qualifiers,
           anchors: event.anchors, input_basis: event.input_basis },
-        passages: r.observed.passages.slice(-2).map(({ id, text }) => ({ id, text: text.slice(-240) })),
-        video_facts: (r.video_facts ?? []).slice(-4).map(({ quote, attitude }) => ({ quote, attitude })),
+        passages: r.observed.passages.map(({ id, text }) => ({ id, text })),
+        video_facts: (r.video_facts ?? []).filter(f => !r.observed.passages.some(p => p.text.includes(f.quote)))
+          .map(({ quote, attitude }) => ({ quote, attitude })),
         reference_scope: matched.length ? "matched_event" : "title_only",
-        sources: matched.length ? matched : referenceSources(r).map(({ source_id, title, snippet, tier, site }) =>
-          ({ source_id, title, snippet, tier, site })),
-        references: (r.references ?? []).slice(0, 2).map(({ title, site }) => ({ title, site })) };
+        sources: [...matched, ...related],
+        references: (r.references ?? []).map(({ source_id, title, site, tier }) => ({ source_id, title, site, tier })) };
       const raw = await model("experts", { ...pack, roles: r.role_ids });
       const cards = validateCards(raw, r.role_ids, pack.sources).filter((c) => c.evaluation);
-      if (cards.length) {
+      const overview = pack.write_overview ? validateOverview(raw, pack.sources) : [];
+      if (cards.length || overview.length) {
         step("review");
-        const reviewed = await model("review", { ...pack, cards });
-        r.expert_cards = reviewedCards(cards, reviewed).map((card) => ({ ...card, reference_scope: pack.reference_scope }));
+        const reviewed = await model("review", { ...pack, cards, overview });
+        if (overview.length) r.overview = reviewedOverview(overview, reviewed);
+        r.expert_cards = reviewedCards(cards, reviewed).map(card => {
+          const matchedFact = card.facts.some(f => f.evidence.some(e => matched.some(s =>
+            s.source_id === e.source_id && s.snippet.includes(e.quote))));
+          return { ...card, reference_scope: matchedFact ? "matched_event" : "title_only" };
+        });
         r.expert_cache ??= {};
         for (const card of r.expert_cards) r.expert_cache[card.role_id] = { card, version: ROLES[card.role_id].version, checked_at: now() };
       }
@@ -429,7 +455,8 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       return { ...peek(id), automatic: decision };
     }
     // 模型超时不靠重复提交同一快照恢复；有增量再按原退避策略判断。
-    if (decision.state === "ready" && latest?.reason_codes?.includes("model_timeout") &&
+    if (decision.state === "ready" && latest?.reason_codes?.some(code => Object.hasOwn(MODEL_ERRORS, code)
+        && !["model_unavailable", "model_disabled"].includes(code)) &&
         (latest.input_hash === snap.input_hash || now() - latest.updated_at < AUTO.failureBackoffMs)) {
       return { ...peek(id), automatic: { ...decision, state: "waiting_new_material" } };
     }

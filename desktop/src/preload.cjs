@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld("aiWatcherDesktop", {
   saveGoal: (payload) => ipcRenderer.invoke("ext-settings:save-goal", payload),
   clearGoal: () => ipcRenderer.invoke("ext-settings:clear-goal"),
   setVerifySettings: (payload) => ipcRenderer.invoke("ext-settings:set-verify", payload),
+  setPerspectiveSettings: (enabled) => ipcRenderer.invoke("ext-settings:set-perspectives", enabled),
   setCapturePaused: (paused) => ipcRenderer.invoke("ext-settings:set-paused", paused),
   exportJsonl: () => ipcRenderer.invoke("ext-settings:export-jsonl"),
   exportDiagnostics: () => ipcRenderer.invoke("ext-settings:export-diagnostics"),

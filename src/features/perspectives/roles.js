@@ -1,5 +1,5 @@
 // 固定专业框架；不代表真实专家或独立事实来源。
-const role = (title, instructions) => Object.freeze({ title, instructions, version: "3-synthesis" });
+const role = (title, instructions) => Object.freeze({ title, instructions, version: "4-overview" });
 export const ROLES = Object.freeze({
   research_methods: role("研究方法视角",
     "像研究设计审稿人，判断新增证据把结论从哪一步推进到哪一步。区分个案、相关和因果；从对照、样本或替代解释中选最影响结论的一项，说明它如何改变外推范围。摘要未交代不等于研究没做。"),

@@ -467,7 +467,7 @@
   const showVerifyFacts = (claimText = null) => {
     activeVerifySub = "facts";
     syncSubnav();
-    if (typeof claimText === "string" && claimText.trim()) {
+    if (v && typeof claimText === "string" && claimText.trim()) {
       v.highlight = claimText.trim();
     }
     drawer.openVerify();
@@ -475,7 +475,12 @@
   };
   drawer.showVerifyFacts = showVerifyFacts;
   subFactsBtn.addEventListener("click", () => { activeVerifySub = "facts"; syncSubnav(); renderCard(); });
-  subPerspBtn.addEventListener("click", () => { activeVerifySub = "perspectives"; syncSubnav(); renderCard(); });
+  function showPerspectives() {
+    activeVerifySub = "perspectives";
+    syncSubnav();
+    renderCard();
+  }
+  subPerspBtn.addEventListener("click", showPerspectives);
 
   const body = h("div", "vp-body");
   const factsStatus = h("p", "vp-hint");
@@ -965,6 +970,16 @@
       }
     }
 
+    if (perspectives.dataset.mounted && perspectives.querySelector(".ps-experts")) {
+      const viewEvent = h("button", "vp-btn", "查看事件与视角");
+      viewEvent.type = "button";
+      viewEvent.addEventListener("click", () => {
+        showPerspectives();
+        body.scrollTop = 0;
+        subPerspBtn.focus({ preventScroll: true });
+      });
+      box.appendChild(viewEvent);
+    }
     appendFeedback(box, item, claimText);
     return box;
   }
@@ -1386,7 +1401,9 @@
     else body.scrollTop = scroll;
 
     if (v.highlight) {
-      const node = renderedSuspicious.get(v.highlight)?.node;
+      const other = renderedOthers.get(v.highlight)?.node;
+      if (other) otherFold.open = true;
+      const node = renderedSuspicious.get(v.highlight)?.node ?? other;
       if (node && (node.getBoundingClientRect().top < body.getBoundingClientRect().top ||
           node.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom)) {
         body.scrollTop += node.getBoundingClientRect().top - body.getBoundingClientRect().top;

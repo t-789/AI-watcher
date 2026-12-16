@@ -279,6 +279,7 @@ export function createStore(options = {}) {
       "display_browse_reminder_minutes",
       "search_daily_budget",
       "verify_guard_mode",
+      "perspectives_auto_enabled",
       "verify_muted_kinds",
     ];
     const preserved = preservedKeys

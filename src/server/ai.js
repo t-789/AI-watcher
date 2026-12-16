@@ -47,8 +47,8 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 45_000;
-// 5 秒交互上限内预留定时器调度和清理时间。
-const PERSPECTIVE_DEADLINE_MS = 4_900;
+// 单次调用含排队最多 10 秒，预留定时器调度和清理时间。
+const PERSPECTIVE_DEADLINE_MS = 9_900;
 const PERSPECTIVE_MAX_TOKENS = { extract: 750, assess: 1150, experts: 560, review: 180 };
 // 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
 // 与常规请求统一采用 45 秒超时；45 秒超时耗尽后不再重复盲等第二次 45 秒。
@@ -626,6 +626,13 @@ export function createAI(options = {}) {
           }
           lastError = new Error("upstream " + response.status);
           lastError.status = response.status;
+          if (requestOptions.perspective && response.status === 403) {
+            // 中转站停用账号和耗尽积分都返回 403；不向页面转发上游错误正文。
+            try {
+              const code = JSON.parse(await readErrorText(response))?.error?.code;
+              if (code === "quota_exhausted" || code === "user_disabled") lastError.code = code;
+            } catch { /* 非结构化错误按权限不足处理 */ }
+          }
           break; // 4xx 重试无意义
         }
         const payload = await response.json();
@@ -1157,7 +1164,9 @@ export function createAI(options = {}) {
     const controller = new AbortController();
     const budget = Math.min(options.perspectiveDeadlineMs ?? Infinity, PERSPECTIVE_DEADLINE_MS);
     const timeout = setTimeout(() => controller.abort(new Error("model_timeout")), budget);
-    const maxTokens = stage === "extract" && input.title && !input.passages?.length ? 400
+    const maxTokens = stage === "experts" && input.sources?.length ? (input.write_overview ? 1500 : 950)
+      : stage === "review" && input.overview?.length ? 340
+      : stage === "extract" && input.title && !input.passages?.length ? 400
       : stage === "assess" && !input.claim ? 800 : PERSPECTIVE_MAX_TOKENS[stage];
     const signal = requestOptions.signal ? AbortSignal.any([controller.signal, requestOptions.signal]) : controller.signal;
     const used = {};
@@ -1168,7 +1177,12 @@ export function createAI(options = {}) {
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
-      const reason = controller.signal.aborted ? "model_timeout" : "model_unavailable";
+      const reason = controller.signal.aborted || error?.status === 504 ? "model_timeout"
+        : error?.status === 401 ? "model_auth_failed"
+        : error?.status === 402 || error?.code === "quota_exhausted" ? "model_quota_exhausted"
+        : error?.code === "user_disabled" ? "model_account_disabled"
+        : error?.status === 403 ? "model_forbidden"
+        : error?.status === 429 ? "model_rate_limited" : "model_unavailable";
       return { value: null, degraded: true, model: used.model ?? displayModel, reason };
     } finally {
       clearTimeout(timeout);

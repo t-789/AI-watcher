@@ -65,6 +65,7 @@ let latestServerStatus = null;
 let latestUsage = null;
 let latestGoal = null;
 let latestVerifySettings = null;
+let latestPerspectiveSettings = null;
 let lastSyncedDisplayFp = "";
 let lastCrashNotifiedAt = 0;
 let updateInfo = {
@@ -177,6 +178,7 @@ function buildAppState() {
     extensionSettings: {
       goal: latestGoal,
       verify: latestVerifySettings,
+      perspectives: latestPerspectiveSettings,
       paused: latestServerStatus?.paused === true,
     },
     quota: latestQuota,
@@ -250,13 +252,16 @@ function updateTray() {
 async function refreshServerSnapshot({ includeQuota = false } = {}) {
   const hostInfo = serverHost.getInfo();
   if (hostInfo.state === "running") {
-    const [st, disp, usg, goalRes, verifyRes] = await Promise.all([
+    const [st, disp, usg, goalRes, verifyRes, perspectiveRes] = await Promise.all([
       serverHost.getStatus(),
       serverHost.getDisplaySettings(),
       serverHost.getUsage(7),
       serverHost.getGoal(),
       serverHost.getVerifySettings(),
+      serverHost.getPerspectiveSettings(),
     ]);
+    latestPerspectiveSettings = perspectiveRes.ok && perspectiveRes.data?.enabled
+      ? { auto_enabled: perspectiveRes.data.auto_enabled === true } : null;
     if (st.ok && st.data) latestServerStatus = st.data;
     if (usg.ok && usg.data) latestUsage = usg.data;
     if (goalRes.ok && goalRes.data) latestGoal = goalRes.data.goal ?? null;
@@ -289,6 +294,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
     latestUsage = null;
     latestGoal = null;
     latestVerifySettings = null;
+    latestPerspectiveSettings = null;
   }
 
   const cfg = configStore.getPublicConfig();
@@ -1065,6 +1071,17 @@ function registerIpc() {
     const state = buildAppState();
     broadcastState();
     return { ok: true, verify: latestVerifySettings, state };
+  });
+
+  ipcMain.handle("ext-settings:set-perspectives", async (_e, enabled) => {
+    if (typeof enabled !== "boolean") return { ok: false, message: "自动分析设置无效。" };
+    const res = await serverHost.setPerspectiveSettings(enabled);
+    if (!res.ok || !res.data?.enabled || res.data.auto_enabled !== enabled) {
+      return { ok: false, message: "保存自动分析设置失败，请检查本地服务。" };
+    }
+    latestPerspectiveSettings = { auto_enabled: enabled };
+    broadcastState();
+    return { ok: true, state: buildAppState() };
   });
 
   ipcMain.handle("ext-settings:set-paused", async (_e, paused) => {

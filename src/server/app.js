@@ -355,15 +355,16 @@ export function createApp(deps = {}) {
   async function handlePerspectives(req, res, url) {
     if (!deps.perspectives) return sendJSON(res, 200, { ok: true, enabled: false });
     const body = req.method === "GET" ? Object.fromEntries(url.searchParams) : await readJSON(req);
+    const savedAuto = store.getConfig?.("perspectives_auto_enabled");
+    const autoEnabled = savedAuto == null ? deps.perspectivesAutomatic === true : savedAuto === "true";
     if (url.pathname.endsWith("/settings")) {
+      if (req.method === "GET") return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: autoEnabled });
       if (typeof body.auto_enabled !== "boolean") throw new HttpError(400, "BAD_REQUEST", "自动分析设置必须是布尔值");
       store.setConfig("perspectives_auto_enabled", String(body.auto_enabled));
       return sendJSON(res, 200, { ok: true, enabled: true, auto_enabled: body.auto_enabled });
     }
     const id = verifyTarget(body.content_id, body.url, { derivePart: true });
     if (!store.getItem(id)) throw new HttpError(404, "NOT_FOUND", "请稍等当前视频采集完成后再试");
-    const savedAuto = store.getConfig?.("perspectives_auto_enabled");
-    const autoEnabled = savedAuto == null ? deps.perspectivesAutomatic === true : savedAuto === "true";
     const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
     const withAsr = (payload) => (asr && typeof asr === "object" ? { ...payload, asr } : payload);
     if (req.method === "GET") return sendJSON(res, 200, withAsr({ ok: true, enabled: true, auto_enabled: autoEnabled, ...deps.perspectives.peek(id), paused: state.paused }));
@@ -391,8 +392,8 @@ export function createApp(deps = {}) {
         event_id: typeof body.event_id === "string" ? body.event_id : undefined,
         claim_id: typeof body.claim_id === "string" ? body.claim_id : undefined, force: body.force === true });
       // 新轮次立即返回与轮询一致的快照，包含只读的上轮资料。
-      const snapshot = result.status === "running" ? deps.perspectives.peek(id) : result;
-      sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...snapshot, roles: deps.perspectives.roleList() }));
+      const snapshot = deps.perspectives.peek(id, result);
+      sendJSON(res, 200, withAsr({ ok: true, enabled: true, ...snapshot, auto_enabled: autoEnabled, paused: state.paused }));
     } catch (error) {
       if (error.message === "core_required") throw new HttpError(409, "CORE_REQUIRED", "请先更新事件补充资料，再查看专业视角");
       if (error.message === "busy") throw new HttpError(429, "BUSY", "正在处理其他分析，请稍后再试");
@@ -1198,6 +1199,7 @@ export function createApp(deps = {}) {
   add("POST", "/api/perspectives", handlePerspectives);
   add("POST", "/api/perspectives/auto", handlePerspectives);
   add("POST", "/api/perspectives/settings", handlePerspectives);
+  add("GET", "/api/perspectives/settings", handlePerspectives);
   add("POST", "/api/perspectives/cancel", handlePerspectives);
   add("POST", "/api/perspectives/feedback", handlePerspectives);
   add("GET", "/api/export", handleExport);

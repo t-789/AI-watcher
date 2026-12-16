@@ -143,3 +143,28 @@ test("同一视频切到后台时保留在途分析，切换视频仍释放旧�
   h.location.pathname = "/video/BVnext/"; await h.tick();
   assert.equal(h.messages.filter((m) => m.type === "perspectivesCancel").length, 1);
 });
+test("自动请求在途时手动更新不取消或重复启动同一轮", async () => {
+  const h = boot({ pending: true, delayAuto: true });
+  await h.tick();
+  h.setProgress(20);
+  await h.tick();
+  await h.slot.querySelector('button[data-focus-key="analyze"]').trigger("click");
+  await h.release();
+  assert.equal(h.messages.filter(m => m.type === "perspectivesAuto").length, 1);
+  assert.equal(h.messages.some(m => ["perspectivesStart", "perspectivesCancel"].includes(m.type)), false);
+});
+test("解读默认折叠，主动切换角色时展开且无需重新检索", async () => {
+  const h = boot();
+  await h.tick();
+  h.setProgress(20);
+  await h.tick();
+  const output = () => h.slot.querySelector('details[data-key="expert-output"]');
+  assert.equal(output().open, false);
+  const select = h.slot.querySelector('select[data-focus-key="roles"]');
+  select.value = "economics";
+  await select.trigger("change");
+  await h.tick(1000);
+  assert.equal(output().open, true);
+  assert.match(output().textContent, /成本承担者/);
+  assert.deepEqual(h.messages.filter(m => m.type === "perspectivesStart").map(m => m.scope), ["experts"]);
+});

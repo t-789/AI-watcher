@@ -29,18 +29,17 @@ dimension 使用输入给定的维度。quote 是该来源 title/snippet 的逐�
 matched_entity、matched_conditions、material_effect、already_addressed 均为布尔。
 只有同对象同条件、且补充会实质改变推论时 supports_limitation。原文已承认的限制标 already_addressed。
 不同人群/版本的结果不能作为同条件反例。仅相关、转述他人未经证实的声称、摘要条件不明均不能作支持。` : ""}`,
-    experts: `你为看过片段的人写一则短评。采用以下专业视角，不扮演真人：
-${lens}
-围绕所选 event，先读锚点、passages、video_facts，辨清视频是在转述、主张还是提问。它们只说明片段说了什么，不能证实事件。topic 和 references 只用于定位。
-从 sources 选最影响本视角判断的1至2条互补依据，优先相关的新增进展、回应或影响。保留单方说法与争议；不把时间先后当因果。title_only 仅分析相关摘要能支持什么，不认定是同一事件。没有字幕不说视频遗漏了什么。
-正文共2至3句，约80至140字，先结论后解释：
-evaluation 点明本事件最重要的专业判断和适用条件。analysis 对照片段与补充材料，解释新增信息如何改变、限定或印证这个判断，以及对谁有什么影响。没有增量就指出现有依据能支持到哪一步。不复述标题，不列检查清单，不用“需综合考虑”收尾。
-只返回以下 JSON，facts 每条引用 sources 的一段连续原文；下标从0开始，引用两条时填[0,1]。无依据则 cards:[]。
-{"cards":[{"role_id":"角色id","facts":[{"text":"可归属的事实","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"evaluation":{"text":"判断，≤60字","basis_fact_indices":[0],"value_premises":["评价标准"],"assumptions":["关键前提"]},"analysis":[{"text":"对照与影响，≤80字","basis_fact_indices":[0]}]}]}`,
+    experts: `通读 event、视频片段 passages、video_facts 和全部 sources。视频只说明讲过什么；区分转述、主张与提问。references 仅为目录。只有 sources 可引用，reference_only 只能作为注明出处的相关背景，不能证实本事件。title_only 不认定材料讲的是同一事件。保留单方说法与争议，勿把报道日期当发生日期。
+${input.write_overview ? "overview：独立于角色的事件综述，约200至320字，2至3段连贯叙述。先交代事件主体、缘起和时间线，再整合关键进展、各方回应和影响，指出争议及未知。不要堆引文。每段附能支持该段的1至3条出处。" : "本轮只写专业解读，overview 返回空数组。"}
+cards：只写一个指定视角，不扮演真人。专业任务：${lens}
+正文约180至300字。evaluation 给出该视角的核心判断和适用前提；analysis 用两段对照视频与不同来源，解释关键机制、对相关方的影响、替代解释及会改变判断的条件。不要重复综述。用1到4条互补 facts 支撑，basis_fact_indices 从0开始。
+资料不足就缩短或留空；quote 为来源连续原句，勿拼接。返回 JSON：
+{"overview":[{"text":"综述段落","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"cards":[{"role_id":"角色id","facts":[{"text":"事实","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"evaluation":{"text":"判断","basis_fact_indices":[0],"value_premises":["评价标准"],"assumptions":["关键前提"]},"analysis":[{"text":"解释","basis_fact_indices":[0]}]}]}`,
     review: `围绕 event 和 reference_scope 复核 cards 全部可见内容与给定材料，包括 facts、analysis、evaluation、价值前提、recognizes、conditions 等。title_only 仅允许有出处的来源描述和对材料的条件性解读。
 按该视角核对推论：${lens}
 片段只证明视频说过什么。逐条核实引文、发言归属及适用条件；若虚构后续、混淆事件、把转述当定论或只给通用套话而无具体判断，valid=false。
-返回 {reviews:[{role_id,valid,facts:[{index,result}]}]}。
+单独逐段复核 overview 的全部事实、归属和时间，按段落下标从0返回 overview_reviews。reference_only 仅支持有明确归属的背景，不能作为事件事实；每段只能用该段引文。专业卡与综述分别判断。
+返回 {overview_reviews:[{index,valid}],reviews:[{role_id,valid,facts:[{index,result}]}]}。
 result=supported|unsupported|wrong_entity|wrong_condition|invalid_quote。
 valid 仅当所有文本有依据/明确为条件性推断、没有新增未引用事实、没有把别的同名事件或一般背景当成事件事实、没有把指控当定论、没有冒充专家或宣称事件全貌时为 true。
 每条事实都必须逐项审核，不能把有 source_id 当成受到支持；不改写卡、不增加来源。`,

@@ -138,24 +138,44 @@ export function aggregate(claim, relations, sources, { complete = true, contextG
   if (!complete || !sources.some((s) => s.tier <= 3) || !relations.length || relations.some((r) => r.relation === "unclear")) return { assessment: "insufficient_evidence", summary: "当前资料不足以支持判断。", angles: [] };
   return { assessment: "no_supported_limitation", summary: "本次未发现有证据支持的明显局限。", angles: [] };
 }
-const prose = (s) => { const t = short(s, 100); return /真相|你被误导|骗局|造谣|我是.*专家|作为.*教授/.test(t) ? "" : t; };
+const prose = (s) => {
+  const text = typeof s === "string" ? s.trim() : "";
+  return text.length > 220 || /真相|你被误导|骗局|造谣|我是.*专家|作为.*教授/.test(text) ? "" : text;
+};
+
+function citations(evidence, sources) {
+  return list(evidence).slice(0, 3).flatMap(e => {
+    const quote = short(e?.quote, 600);
+    const supported = quote.length >= 4 && sources.some(s => s.source_id === e?.source_id && !(s.tier > 3)
+      && (s.title.includes(quote) || s.snippet.includes(quote)));
+    return supported ? [{ source_id: e.source_id, quote }] : [];
+  });
+}
+
+// 综述按段落独立校验；不能用另一段的出处或专业卡的复核结果放行。
+export function validateOverview(raw, sources) {
+  return list(raw?.overview).slice(0, 4).flatMap(p => {
+    const text = prose(p?.text);
+    const evidence = citations(p?.evidence, sources);
+    return text && evidence.length && evidence.length === p.evidence.length ? [{ text, evidence }] : [];
+  });
+}
+
+export function reviewedOverview(paragraphs, raw) {
+  return paragraphs.filter((_, index) => {
+    const verdicts = list(raw?.overview_reviews).filter(v => v?.index === index);
+    return verdicts.length === 1 && verdicts[0].valid === true;
+  });
+}
 export function validateCards(raw, roles, sources) {
   const seen = new Set();
   return list(raw?.cards).flatMap((c) => {
     if (!c || !roles.includes(c.role_id) || seen.has(c.role_id)) return [];
     seen.add(c.role_id);
-    const facts = list(c.facts).slice(0, 2).map((f) => {
-      const evidence = list(f?.evidence).slice(0, 3).flatMap((e) => {
-        const quote = short(e?.quote, 600);
-        const supported = quote.length >= 4 && sources.some(s => s.source_id === e?.source_id
-          && (s.title.includes(quote) || s.snippet.includes(quote)));
-        return supported ? [{ source_id: e.source_id, quote }] : [];
-      });
-      return { text: prose(f?.text), evidence };
-    });
+    const facts = list(c.facts).map(f => ({ text: prose(f?.text), evidence: citations(f?.evidence, sources) }));
     // 不压缩事实数组索引，避免 analysis 指向删除后错位的事实。
-    if (!facts.length || facts.some((f) => !f.text || !f.evidence.length) || list(c.facts).length > 2) return [];
-    const analysis = list(c.analysis).slice(0, 2).flatMap((a) => {
+    if (!facts.length || facts.length > 4 || facts.some((f) => !f.text || !f.evidence.length)) return [];
+    const analysis = list(c.analysis).slice(0, 3).flatMap((a) => {
       const indices = list(a?.basis_fact_indices).filter((i) => Number.isInteger(i) && i >= 0 && i < facts.length);
       return prose(a?.text) && indices.length ? [{ text: prose(a.text), basis_fact_indices: indices, assumptions: list(a.assumptions).map(prose).filter(Boolean).slice(0, 3) }] : [];
     });
