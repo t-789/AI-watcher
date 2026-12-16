@@ -37,7 +37,9 @@ export function classifyItem({ impressions, opens, plays, sessionId, now }) {
   const openHere = opens.filter((o) => !sessionId || o.session_id === sessionId);
   const accept = openHere.length > 0;
   if (accept) {
-    const play = plays.find((p) => p && p.bvid === impressions[0]?.bvid);
+    // 同一会话内配对：不能拿另一个标签页/会话的播放记录来判定这次打开后的反应。
+    const play = plays.find((p) => p && p.bvid === impressions[0]?.bvid
+      && (!sessionId || p.session_id == null || p.session_id === sessionId));
     if (!play) unobserved.push("no_play_record");
     const ms = play ? Number(play.play_seconds) * 1000 : null;
     if (Number.isFinite(ms) && ms < th("PLAY_STRONG_MS")) {
@@ -47,7 +49,8 @@ export function classifyItem({ impressions, opens, plays, sessionId, now }) {
   }
   const allClosed = e1s.length > 0 && e1s.every((e) => e.closed);
   if (!allClosed) return { type: "pending", evidence: ["open_pending"], unobserved };
-  const gazed = e1s.some((e) => e.gazed === true);
+  // mine_events.gazed 在 SQLite 中是 0/1；直接比较 true 会把所有真实记录都判成 false。
+  const gazed = e1s.some((e) => e.gazed === true || e.gazed === 1);
   return { type: gazed ? "delay" : "weak_reject", evidence: ["e1_" + e1s.length + (gazed ? "_gazed" : "")], unobserved };
 }
 

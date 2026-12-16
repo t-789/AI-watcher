@@ -83,7 +83,8 @@ CREATE TABLE IF NOT EXISTS mine_meta (
   value TEXT
 );
 
--- G-2 目标版本史（兼容增补，不动旧表）：append-only，只存不判。
+-- G-2 目标版本史（兼容增补，不动旧表）：每个用户保存版本一行，只存不判。
+-- 同一保存版本下的异步主题识别完成后只更新该行，不再追加伪版本。
 -- 旧库没有这张表的内容 → 视为"只有一个版本"，不报错。
 CREATE TABLE IF NOT EXISTS goal_history (
   profile_id TEXT NOT NULL,
@@ -159,6 +160,10 @@ export function createStreamAnalysisStore(file) {
   const insertGoalHistory = db.prepare(
     `INSERT OR IGNORE INTO goal_history (profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  );
+  const updateGoalHistory = db.prepare(
+    `UPDATE goal_history SET goal_text=?, intent_mode=?, goal_topics=?, exclusions=?, exploration_level=?, reduce_time=?, override=?, content_hash=?, updated_at=?, source=?
+     WHERE profile_id=? AND version=?`,
   );
 
   const LOOKUP = new Map(["open", "search"].map((k) => [k, true]));
@@ -307,8 +312,10 @@ export function createStreamAnalysisStore(file) {
     },
 
     /**
-     * G-2：把当前目标写成一行版本史（append-only）。
+     * G-2：把当前目标写成一行版本史。
      * 同 content_hash 不写新行（避免"重复保存"被算成一次变更）；返回 {inserted, version}。
+     * 同一用户保存（updated_at 与其他用户输入都相同）的异步主题识别完成后，只更新该行的
+     * topics/source，不再制造第二个“目标版本”，否则 defer_analysis 会让 D9 误判目标在窗内改过。
      * 失败由调用方 try/catch：写不进去不影响分析，只是 goal_version 标 null。
      */
     recordGoalHistory(row) {
@@ -318,6 +325,32 @@ export function createStreamAnalysisStore(file) {
       const hash = hashGoal(goal);
       const latest = selectLatestGoalHistory.get(profileId) ?? null;
       if (latest && latest.content_hash === hash) return { inserted: false, version: latest.version };
+      const sameUserSave = Boolean(latest)
+        && Number.isFinite(goal.effective_from)
+        && Number(latest.effective_from) === goal.effective_from
+        && latest.goal_text === goal.text
+        && latest.intent_mode === goal.intent_mode
+        && latest.exclusions === JSON.stringify(goal.exclusions ?? [])
+        && Number(latest.exploration_level) === goal.exploration_level
+        && (latest.reduce_time ? 1 : 0) === (goal.reduce_time ? 1 : 0)
+        && (latest.override ? 1 : 0) === (goal.override ? 1 : 0);
+      if (sameUserSave) {
+        updateGoalHistory.run(
+          goal.text,
+          goal.intent_mode,
+          JSON.stringify(goal.topics ?? []),
+          JSON.stringify(goal.exclusions ?? []),
+          goal.exploration_level,
+          goal.reduce_time ? 1 : 0,
+          goal.override ? 1 : 0,
+          hash,
+          goal.effective_from,
+          goal.source,
+          profileId,
+          latest.version,
+        );
+        return { inserted: false, version: latest.version };
+      }
       const version = (latest?.version ?? 0) + 1;
       insertGoalHistory.run(
         profileId,

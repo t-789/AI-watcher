@@ -36,7 +36,8 @@ function govern(claims, { scope = "时段", grade = "B", temporality = "已发�
       temporality: c.kind === "normative" ? "已发生" : temporality,
       scope,
       grade,
-      value: null,
+      // C28 的 value 保存 richness_now / richness_prev，供事实单生成精确统计；不能一律清空。
+      value: c.value ?? null,
       visible: true,
       counter: c.counter ?? [],
     };
@@ -101,8 +102,6 @@ export function runModels(input = {}) {
   // M12/M13：意图落差（减法之后唯一一条与"用户说了什么"有关的判据）
   const intentForm = intentFormOf({ goal, goalChangedInWindow, facts, claims: baseClaims, forms });
   const gaps = [...gapsPlan, intentForm];
-  // M14：归因（只在 D9=on 时给两侧事实；并列，不因果）
-  const attribution = attributeOf({ d9: intentForm, claims: baseClaims, forms, facts });
   const { kept: claims, dropped } = govern(
     [...baseClaims, ...intentClaimOf(intentForm), ...trends],
     { scope: "时段", grade: "B" },
@@ -119,6 +118,14 @@ export function runModels(input = {}) {
   const hasRepeat = claims.some((c) => c.id === "C09");
   const s7 = s7Reinforcement({ s1, s4, s6, hasRepeat });
   const platform = [s1, s2, s3, s4, s5, s6, s7];
+  // M14：归因（只在 D9=on 时给两侧事实；并列，不因果）。
+  // 平台侧需要 C15–C21，必须等 platform 算完再调用；只传 baseClaims 会丢掉平台线。
+  const attribution = attributeOf({
+    d9: intentForm,
+    claims: [...baseClaims, ...platform.filter((c) => c.state === "on")],
+    forms,
+    facts,
+  });
   const combined = synthesisOf({ s1, s3, s4, s6, claims, opens, searches, impressions, itemMap, wins, now });
 
   return {

@@ -167,7 +167,7 @@ recent: {
 }
 ```
 
-`recommendations` 取计入 P 的推荐曝光卡片。各条 `origin` 供界面标识演示或参考数据。`recent.recommendations` 是已记录的推荐卡片，顶层 `recommendations` 是本工具给出的候选。近期记录只用于本地展示。
+`recommendations` 的候选池独立于主画像的 P 统计：使用观察窗口内全部已记录曝光中尚未被 `open`/`watch` 的内容（含首页第 7 条之后、视频页相关推荐与搜索曝光）。真实主画像 P 只统计首页顶部前 6 条，搜索单列，视频页相关推荐不计入。各条 `origin` 供界面标识演示或参考数据。`recent.recommendations` 是已记录的推荐卡片，顶层 `recommendations` 是本工具给出的候选。近期记录只用于本地展示。
 
 顶层 `recommendations` 是本工具推荐的候选，含 `content_id/title/url/source_name/page_context/score/basis/why`，并兼容增补只读展示字段 `topic_ids`（英文主题 id 数组）、`topics`（中文主题标签数组）与 `duration_s`（时长秒数或 `null`），不改变 `src/core/recommend.js` 的排序逻辑。其中 `basis` 字段为 `goal_match/fills_gap/source_diversity/novelty`，模型无可用理由时 `why` 为 null。
 
@@ -424,7 +424,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 - **不挡首屏**：有 Key 时在后台生成，本次最多等 300ms，否则回 `pending`；同一张事实单只跑一次，失败 60 秒内不重试。
 - 只走 `src/server/ai.js` 唯一出口（`ai.rawChat`）：代理、超时、重试、缓存身份、用户凭据都由那条链路负责；`temperature` 由该出口固定为 0。
 
-存储兼容增补：`mine.db` 新增 `goal_history(profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)`，`CREATE TABLE IF NOT EXISTS`、append-only、同 `content_hash` 不重复写。`GET /api/mine/export` 多出 `"kind":"goal_history"` 行；`GET /api/mine/status` 多出 `baseline_version` 与 `internal_layer`。
+存储兼容增补：`mine.db` 新增 `goal_history(profile_id, version, effective_from, goal_text, intent_mode, goal_topics, exclusions, exploration_level, reduce_time, override, content_hash, updated_at, source)`，`CREATE TABLE IF NOT EXISTS`、同 `content_hash` 不重复写。每个用户保存版本保留一行；同一保存版本下异步主题识别完成后只更新该行的 `goal_topics/source/content_hash`，不追加新的版本（避免 `defer_analysis` 制造伪目标变更）。`GET /api/mine/export` 多出 `"kind":"goal_history"` 行；`GET /api/mine/status` 多出 `baseline_version` 与 `internal_layer`。
 
 ## 专业视角
 

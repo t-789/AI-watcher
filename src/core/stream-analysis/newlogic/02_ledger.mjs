@@ -104,7 +104,7 @@ export function buildLedgers({ impressions = [], opens = [], plays = [], items =
       pubdate_ts: isNum(item?.pubdate_ts) ? item.pubdate_ts : null,
       exposures: rows.map((r) => ({
         at: r.at, entry: r.entry_index ?? 0, page_context: r.page_context ?? null,
-        visible_ms: round4(Number(r.visible_ms) || 0), gazed: r.gazed === true,
+        visible_ms: round4(Number(r.visible_ms) || 0), gazed: r.gazed === true || r.gazed === 1,
         e1: r.e1, e2: r.e2, closed: r.closed,
       })),
       n_exposures: rows.length,
@@ -114,7 +114,7 @@ export function buildLedgers({ impressions = [], opens = [], plays = [], items =
       first_at: rows[0]?.at ?? touchAts[0] ?? null,
       last_at: rows[rows.length - 1]?.at ?? touchAts[touchAts.length - 1] ?? null,
       opens: opensOfItem.map((o) => ({ at: o.at, session_id: o.session_id })),
-      plays: playsOfItem.map((p) => ({ at: p.at, play_seconds: p.play_seconds ?? null, progress_ratio: p.progress_ratio ?? null })),
+      plays: playsOfItem.map((p) => ({ at: p.at, session_id: p.session_id ?? null, play_seconds: p.play_seconds ?? null, progress_ratio: p.progress_ratio ?? null })),
       responses,
       revisit,
       unobserved: [...unobserved].sort(),
@@ -148,7 +148,7 @@ function buildSessions(impressions, opens, ledgers, now) {
       if (!lg.opens.some((o) => o.session_id === sid)) continue;
       accepts += 1;
       if (lg.cat_l1) acceptedCats.set(lg.cat_l1, (acceptedCats.get(lg.cat_l1) ?? 0) + 1);
-      const play = lg.plays[0];
+      const play = lg.plays.find((p) => p.session_id === sid);
       if (play && isNum(play.play_seconds) && play.play_seconds * 1000 < th("PLAY_STRONG_MS")) strong += 1;
     }
     let weak = 0, delay = 0;

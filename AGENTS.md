@@ -118,8 +118,8 @@ AI Watcher 是数据结构课程项目，使用 **B 站网页版 Chrome MV3 扩�
 
 - `src/core` 不做 I/O、不读系统时钟、不联网、不写 console；`now` 从参数传入。相同输入、目标与时间应给出确定性结果。
 - 保留手写环形队列和小根堆；这是课程的数据结构实现。不要把所有功能描述成增量 O(1)：快照还有排序、全量遍历，推荐还有贪心排序。
-- 主画像固定 10 个主题：`tech science game anime film_tv music study life sports news`，由本地 13 类（`config/stream-analysis/category.json`）按 `src/core/taxonomy.js` 投影得到。分布差异采用总变差距离 `0.5 * Σ|a-b|`。推荐曝光 P 合计 `home` 与 `video_related`，搜索曝光另计。视频页 page 只补元信息，不算推荐曝光。
-- 浏览分析使用 `config/stream-analysis/category.json` 中的 13 个类目（含「体育」与「其他」）。计算平台侧分布时每次只取一个推荐上下文，默认优先首页，没有首页样本时可取视频页相关推荐。搜索结果单列计数。
+- 主画像固定 10 个主题：`tech science game anime film_tv music study life sports news`，由本地 13 类（`config/stream-analysis/category.json`）按 `src/core/taxonomy.js` 投影得到。分布差异采用总变差距离 `0.5 * Σ|a-b|`。真实数据的推荐曝光 P 只取首页顶部前 6 条（rank 1–6），搜索曝光另计；视频页相关推荐不计入 P。视频页 page 只补元信息，不算推荐曝光。
+- 浏览分析使用 `config/stream-analysis/category.json` 中的 13 个类目（含「体育」与「其他」）。平台侧只统计首页顶部前 6 条，视频页相关推荐不作为平台推荐曝光，搜索独立计数；首页样本不足时保留“记录不足”，不改用相关推荐。搜索结果单列计数。
 - 曝光按会话、内容、页面上下文和访问序号去重；同会话同内容的正向行为取最大权重，open/watch 不重复计样本。
 - `minBehavior=10`；不足时保留不可用状态与原因，不强行产生 D(U,P)。接口通过 `thresholds_used` 保留演示校准值，推荐观察的提醒依据按前端设计规范呈现。
 - `src/core/recommend.js` 从观察窗口内已记录的曝光视频中选候选，排除同一窗口内已有 open/watch 记录的内容。排序综合目标匹配、主题覆盖缺口、来源多样性和新颖度。目标缺失时目标匹配项为零，不声称符合用户需求。候选和顺序由代码确定，模型只写理由，不能新增链接。
