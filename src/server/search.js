@@ -15,6 +15,7 @@ import { beijingDayKey, MAX_SEARCH_DAILY_BUDGET } from "./usage-store.js";
 
 export { registrableDomain };
 
+const DEEPSEEK_SEARCH_URL = "https://api.deepseek.com/v1/tools/search";
 const BOCHA_URL = "https://api.bocha.cn/v1/web-search";
 // 组内约定：不用 Google 系。配置漂移（SearXNG 里又被打开了）时，这里是最后一道保险。
 const BANNED_ENGINE = /^google/i;
@@ -48,12 +49,39 @@ export function normaliseSearchEndpoint(value) {
   }
   return { ok: true, url: url.href };
 }
-// 常见的二级公共后缀：registrable domain 要多取一段
+// 平台内容只从已渲染的页面取得，短链和重定向也遵守同一边界。
+const PLATFORM_HOST = /(?:^|\.)(?:bilibili\.(?:com|tv|cn)|b23\.tv|biliapi\.(?:com|net)|bilivideo\.(?:com|cn)|hdslb\.com)\.*$/i;
+
+// 只有核验编排可以取到补查接口，专业视角继续只使用主检索。
+export function createVerificationSearch({ primary, supplement, ...options }) {
+  const shared = { usage: new Map(), queue: { tail: Promise.resolve(), lastRequestAt: 0 } };
+  const bocha = createSearch({ ...options, ...primary, provider: "bocha", shared });
+  const deepseek = createSearch({ ...options, ...supplement, provider: "deepseek", shared });
+  return {
+    ...bocha,
+    get mode() { return bocha.mode; },
+    supplement: deepseek,
+    async refresh() { await Promise.all([bocha.refresh(), deepseek.refresh()]); },
+    setDailyBudget(limit) { deepseek.setDailyBudget(limit); return bocha.setDailyBudget(limit); },
+    status() {
+      const a = bocha.status();
+      const b = deepseek.status();
+      return { ...a, supplement: b, budget_blocked: a.budget_blocked + b.budget_blocked };
+    },
+  };
+}
 
 export function createSearch(options = {}) {
-  // 线上入口只允许博查。保留 searxng 分支供历史缓存回放和底层兼容测试使用，
+  // 博查首查，DeepSeek 仅按需补查。searxng 分支只供历史兼容，
   // 生产服务不会再创建该服务商，也不会读取 SEARXNG_URL。
-  const provider = options.provider === "searxng" ? "searxng" : "bocha";
+  const provider = ["deepseek", "searxng"].includes(options.provider) ? options.provider : "bocha";
+  const deepseek = provider === "deepseek";
+  const keyed = provider !== "searxng";
+  const defaultUrl = deepseek ? DEEPSEEK_SEARCH_URL : BOCHA_URL;
+  const endpointOf = (config) => normaliseSearchEndpoint(config?.baseUrl || config?.base_url || defaultUrl);
+  const payloadFor = (query, count, summary = true) => deepseek
+    ? { query, count, need_content: false }
+    : { query, count, summary, freshness: "noLimit" };
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const now = options.now ?? (() => Date.now());
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -65,8 +93,8 @@ export function createSearch(options = {}) {
   let apiKey = String(options.apiKey ?? "").trim();
   const limits = {
     timeoutMs: options.timeoutMs ?? SEARCH.timeoutMs,
-    minIntervalMs: options.minIntervalMs ?? SEARCH.minIntervalMs[provider],
-    dailyBudget: options.dailyBudget ?? SEARCH.dailyBudget[provider],
+    minIntervalMs: options.minIntervalMs ?? SEARCH.minIntervalMs[provider] ?? SEARCH.minIntervalMs.bocha,
+    dailyBudget: options.dailyBudget ?? SEARCH.dailyBudget[provider] ?? SEARCH.dailyBudget.bocha,
     cacheTtlMs: options.cacheTtlMs ?? SEARCH.cacheTtlMs,
     maxResults: options.maxResults ?? SEARCH.maxResults,
     minRelevance: options.minRelevance ?? SEARCH.minRelevance,
@@ -77,8 +105,8 @@ export function createSearch(options = {}) {
   // 没配好就是 disabled：绝不假装核验过
   let mode = "live";
   let disabledReason = null;
-  let requestUrl = BOCHA_URL;
-  if (provider === "bocha" && !apiKey && !resolveConfig) {
+  let requestUrl = defaultUrl;
+  if (keyed && !apiKey && !resolveConfig) {
     mode = "disabled";
     disabledReason = "no_api_key";
   }
@@ -97,13 +125,13 @@ export function createSearch(options = {}) {
   const counters = { requests: 0, cache_hits: 0, failures: 0, budget_blocked: 0 };
   const onUsage = typeof options.onUsage === "function" ? options.onUsage : null;
   const cache = new Map(); // key -> { at, results }
-  const usage = new Map(); // "YYYY-MM-DD" -> 次数
+  const usage = options.shared?.usage ?? new Map(); // "YYYY-MM-DD" -> 次数
   loadState(cachePath, cache, usage);
   const suspended = new Map(); // engine -> 解除时间戳
   let blocked = null; // 服务商级熔断 { reason, until }：密钥无效/余额不足/频率超限后一段时间内不再请求
   const inflight = new Map(); // key -> Promise（同一查询并发只发一次）
-  let tail = Promise.resolve(); // 串行队列
-  let lastRequestAt = 0;
+  // 同一服务的两家供应商共用每日额度和串行队列，各自保留密钥、熔断及缓存。
+  const queue = options.shared?.queue ?? { tail: Promise.resolve(), lastRequestAt: 0 };
 
   const dayKey = () => beijingDayKey(now());
   const usedToday = () => usage.get(dayKey()) ?? 0;
@@ -150,9 +178,9 @@ export function createSearch(options = {}) {
   }
 
   async function waitTurn() {
-    const wait = lastRequestAt + limits.minIntervalMs - now();
+    const wait = queue.lastRequestAt + limits.minIntervalMs - now();
     if (wait > 0) await sleep(wait);
-    lastRequestAt = now();
+    queue.lastRequestAt = now();
   }
 
   // 调用方给的取消信号与单请求超时同时生效：期限到了先取消在途请求，别等它自己超时。
@@ -173,10 +201,10 @@ export function createSearch(options = {}) {
   function failureReason(error) {
     if (error?.name === "AbortError") return "cancelled"; // 调用方取消了（总期限到了），不是服务故障
     if (error?.name === "TimeoutError") return "timeout";
-    if (provider !== "bocha") return "unreachable";
+    if (!keyed) return "unreachable";
     const status = Number(error?.status ?? error?.code);
     if (status === 401) return "auth_failed";
-    if (status === 403) return "quota_exhausted";
+    if (status === 403 || status === 402) return "quota_exhausted";
     if (status === 429) return "rate_limited";
     if (status >= 500 || status === 400) return "upstream_error";
     return "unreachable";
@@ -195,9 +223,9 @@ export function createSearch(options = {}) {
     const prevKey = apiKey;
     const prevUrl = requestUrl;
     apiKey = String(config?.key ?? "").trim();
-    const endpoint = normaliseSearchEndpoint(config?.baseUrl ?? config?.base_url ?? "");
+    const endpoint = endpointOf(config);
     if (!endpoint.ok) {
-      requestUrl = BOCHA_URL;
+      requestUrl = defaultUrl;
       mode = "disabled";
       disabledReason = endpoint.reason;
       if (prevKey !== apiKey || prevUrl !== requestUrl) blocked = null;
@@ -228,8 +256,8 @@ export function createSearch(options = {}) {
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     await waitTurn();
     // 真正发请求前再读一次：排队期间用户可能刚换了 Key，这一次就用新的。
-    const requestKey = provider === "bocha" ? await readKey() : apiKey;
-    if (provider === "bocha" && !requestKey) return { ok: false, reason: disabledReason ?? "no_api_key", requests: 0 };
+    const requestKey = keyed ? await readKey() : apiKey;
+    if (keyed && !requestKey) return { ok: false, reason: disabledReason ?? "no_api_key", requests: 0 };
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
@@ -237,12 +265,12 @@ export function createSearch(options = {}) {
     emitUsage(feature, { requests: 1, cache_hits: 0 });
     let raw;
     try {
-      if (provider === "bocha") {
+      if (keyed) {
         const body = await fetchJson(requestUrl, {
           method: "POST",
           redirect: "error",
           headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
-          body: JSON.stringify({ query, freshness: "noLimit", summary: true, count: limits.maxResults * 2 }),
+          body: JSON.stringify(payloadFor(query, limits.maxResults * 2)),
         }, cancel, timeoutMs);
         // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
         if (body?.code !== undefined && Number(body.code) !== 200) {
@@ -250,7 +278,7 @@ export function createSearch(options = {}) {
           error.status = Number(body.code);
           throw error;
         }
-        raw = parseBocha(body);
+        raw = deepseek ? parseDeepSeek(body) : parseBocha(body);
       } else {
         const params = new URLSearchParams({ q: query, format: "json", language: "zh-CN" });
         // 永远显式传白名单：即使 SearXNG 那边的配置漂移（又开了 Google），也只会用我们允许的引擎
@@ -276,39 +304,43 @@ export function createSearch(options = {}) {
     const query = cleanQuery(rawQuery);
     if (!query) return { provider, mode, query, results: [], ok: false, notes: { reason: "bad_query", requests: 0 } };
     // 每次检索前读一次配置：用户刚换了 Key，下一次检索就该用新的。
-    if (provider === "bocha") await readKey();
+    if (keyed) await readKey();
     const base = { provider, mode, query, results: [] };
     if (mode === "disabled") return { ...base, ok: false, notes: { reason: disabledReason, requests: 0 } };
 
+    const wide = options.includeAlternatives === true && feature === "verify";
     const key = sha1(provider + "|" + query);
     const hit = cache.get(key);
     const maxCacheAge = Number.isFinite(options.maxCacheAgeMs) ? Math.max(0, Math.min(limits.cacheTtlMs, options.maxCacheAgeMs)) : limits.cacheTtlMs;
-    if (hit && now() - hit.at >= 0 && now() - hit.at < maxCacheAge) {
+    const usable = wide ? Array.isArray(hit?.alternatives) : hit?.results.length > 0;
+    if (usable && now() - hit.at >= 0 && now() - hit.at < maxCacheAge) {
       counters.cache_hits += 1;
       emitUsage(feature, { requests: 0, cache_hits: 1 });
-      return { ...base, ok: true, results: hit.results, notes: { from_cache: true, fetched_at: hit.at, requests: 0, cache_hits: 1 } };
+      return { ...base, ok: true, results: hit.results, ...(wide ? { alternatives: hit.alternatives } : {}), notes: { from_cache: true, fetched_at: hit.at, requests: 0, cache_hits: 1, recovered: hit.recovered ?? 0, dropped: hit.dropped ?? {} } };
     }
     // 独占取消的消费者不加入核验的共享在途请求；持久检索缓存仍复用。
-    const inflightKey = options.isolationKey ? key + "|" + options.isolationKey : key;
+    const inflightKey = (wide ? key + "|wide" : key) + (options.isolationKey ? "|" + options.isolationKey : "");
     if (inflight.has(inflightKey)) return inflight.get(inflightKey);
 
     const job = (async () => {
-      const run = tail.then(() => runLive(query, cancel, timeoutMs, feature));
-      tail = run.then(() => {}, () => {});
+      const run = queue.tail.then(() => runLive(query, cancel, timeoutMs, feature));
+      queue.tail = run.then(() => {}, () => {});
       const live = await run;
       if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
       const unresponsive = noteUnresponsive(live.raw.unresponsive);
-      const processed = postProcess(live.raw.results, query, limits);
+      const processed = postProcess(live.raw.results, query, wide ? { ...limits, includeAlternatives: true } : limits);
       const fetchedAt = now();
-      if (processed.results.length) {
-        cache.set(key, { at: fetchedAt, results: processed.results });
-        appendLine(cachePath, { k: key, at: fetchedAt, results: processed.results });
+      if (processed.results.length || processed.alternatives?.length) {
+        const entry = { at: fetchedAt, ...processed };
+        cache.set(key, entry);
+        appendLine(cachePath, { k: key, ...entry });
       }
       return {
         ...base,
         ok: true,
         results: processed.results,
-        notes: { from_cache: false, fetched_at: fetchedAt, unresponsive_engines: unresponsive, dropped: processed.dropped, suspended: suspendedList(), requests: live.requests ?? 1 },
+        ...(wide ? { alternatives: processed.alternatives } : {}),
+        notes: { from_cache: false, fetched_at: fetchedAt, unresponsive_engines: unresponsive, dropped: processed.dropped, recovered: processed.recovered, suspended: suspendedList(), requests: live.requests ?? 1 },
       };
     })().finally(() => inflight.delete(inflightKey));
     inflight.set(inflightKey, job);
@@ -316,7 +348,7 @@ export function createSearch(options = {}) {
   }
 
   // 启动时读一次：status() 从服务起来那一刻起就反映真实配置（还没有过检索请求也不会谎报 live）。
-  if (resolveConfig && provider === "bocha") void readKey();
+  if (resolveConfig && keyed) void readKey();
 
   return {
     provider,
@@ -324,10 +356,10 @@ export function createSearch(options = {}) {
       return mode;
     },
     // 只刷新显示用的可用状态（保存 Key 后立刻反映），不把 Key 留给后续请求。
-    refresh: () => (resolveConfig && provider === "bocha" ? readKey() : Promise.resolve(apiKey)),
+    refresh: () => (resolveConfig && keyed ? readKey() : Promise.resolve(apiKey)),
     async testConnection() {
       const started = now();
-      if (provider !== "bocha") return { ok: false, reason: "unsupported", latency_ms: 0 };
+      if (!keyed) return { ok: false, reason: "unsupported", latency_ms: 0 };
       let key = apiKey;
       let targetUrl = requestUrl;
       if (resolveConfig) {
@@ -338,7 +370,7 @@ export function createSearch(options = {}) {
           return { ok: false, reason: "credentials_unavailable", latency_ms: Math.max(0, now() - started) };
         }
         key = String(config?.key ?? "").trim();
-        const endpoint = normaliseSearchEndpoint(config?.baseUrl ?? config?.base_url ?? "");
+        const endpoint = endpointOf(config);
         if (!endpoint.ok) return { ok: false, reason: endpoint.reason, latency_ms: Math.max(0, now() - started) };
         targetUrl = endpoint.url;
       }
@@ -350,7 +382,7 @@ export function createSearch(options = {}) {
           redirect: "error",
           signal: timeout,
           headers: { "content-type": "application/json", authorization: "Bearer " + key },
-          body: JSON.stringify({ query: "AI Watcher", freshness: "noLimit", summary: false, count: 1 }),
+          body: JSON.stringify(payloadFor("AI Watcher", 1, false)),
         });
         const latency_ms = Math.max(0, now() - started);
         if (!response.ok) {
@@ -363,6 +395,7 @@ export function createSearch(options = {}) {
           const code = Number(body.code);
           return { ok: false, reason: failureReason({ status: code }), status: code, latency_ms };
         }
+        if (deepseek && !Array.isArray(body?.results)) return { ok: false, reason: "upstream_error", latency_ms };
         return { ok: true, latency_ms };
       } catch (error) {
         const status = Number.isInteger(error?.status) ? error.status : null;
@@ -376,7 +409,7 @@ export function createSearch(options = {}) {
     },
     // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
     setApiKey(key) {
-      if (provider !== "bocha" || !key || key === apiKey) return;
+      if (!keyed || !key || key === apiKey) return;
       apiKey = key;
       mode = "live";
       disabledReason = null;
@@ -478,6 +511,14 @@ export function createSearchChain(providers) {
 }
 
 // ---- 解析各家响应 → 统一结构 ----
+function parseDeepSeek(body) {
+  if (!Array.isArray(body?.results)) throw Object.assign(new Error("检索响应格式无效"), { status: 502 });
+  const results = body.results.map((r) => ({
+    title: r?.title, url: r?.url, snippet: r?.summary || r?.snippet, published_at: r?.date, engines: ["deepseek"],
+  }));
+  return { results, unresponsive: [] };
+}
+
 function parseSearxng(body) {
   const results = [];
   for (const r of Array.isArray(body?.results) ? body.results : []) {
@@ -514,10 +555,15 @@ function dedupUrlKey(parsed, host) {
 
 // ---- 确定性后处理：Google 保险 → 去重 → 清洗 → 相关度过滤 → 截断 ----
 export function postProcess(rawResults, query, limits = SEARCH) {
+  let recovered = 0;
+  const wide = limits.includeAlternatives === true;
+  const alternatives = new Map();
+  const cap = limits.maxResults ?? SEARCH.maxResults;
   const dropped = { google: 0, duplicate: 0, irrelevant: 0, invalid: 0 };
   const seen = new Set();
   const out = [];
-  for (const r of Array.isArray(rawResults) ? rawResults : []) {
+  const rows = Array.isArray(rawResults) ? rawResults : [];
+  for (const r of wide ? rows.slice(0, 2 * cap) : rows) {
     const url = typeof r?.url === "string" ? r.url.trim() : "";
     const title = cleanText(r?.title, 120);
     let parsed = null;
@@ -548,12 +594,12 @@ export function postProcess(rawResults, query, limits = SEARCH) {
     const tailText = fullChars.length > SEARCH.snippetMaxChars ? fullChars.slice(Math.max(0, SEARCH.snippetMaxChars - 16)).join("") : "";
     const attributionHint = extractAttributionHint(tailText);
     const hay = title + " " + snippet;
-    if (relevance(query, hay) < (limits.minRelevance ?? SEARCH.minRelevance) || fullTermHits(query, hay) < (limits.minFullTerms ?? SEARCH.minFullTerms)) {
-      dropped.irrelevant += 1;
-      continue;
-    }
-    seen.add(urlKey);
-    out.push({
+    const score = relevance(query, hay);
+    const minHits = limits.minFullTerms ?? SEARCH.minFullTerms;
+    const short = fullTermHits(query, hay) < minHits;
+    const filtered = score < (limits.minRelevance ?? SEARCH.minRelevance) ||
+      (short && !(minHits === 1 && hasChinesePhrase(query, hay, score)));
+    const row = {
       title,
       url,
       snippet,
@@ -561,10 +607,38 @@ export function postProcess(rawResults, query, limits = SEARCH) {
       site: registrableDomain(host),
       published_at: normaliseDate(r?.published_at),
       engines: Array.isArray(r.engines) ? r.engines : [],
-    });
-    if (out.length >= (limits.maxResults ?? SEARCH.maxResults)) break;
+    };
+    if (filtered || out.length >= cap) {
+      if (filtered) dropped.irrelevant += 1;
+      if (wide && !alternatives.has(urlKey)) alternatives.set(urlKey, row);
+      continue;
+    }
+    alternatives.delete(urlKey);
+    if (short) recovered += 1;
+    seen.add(urlKey);
+    out.push(row);
+    if (!wide && out.length >= cap) break;
   }
-  return { results: out, dropped };
+  return { results: out, dropped, recovered, ...(wide ? { alternatives: [...alternatives.values()] } : {}) };
+}
+
+// 仅救回长中文查询中被数字、年份、标点粘连的实词。要求连续四个汉字或两段不同的三字词。
+// 只影响候选召回，年份、指标与数值仍由后续引文校验独立判定。
+function hasChinesePhrase(query, hay, score) {
+  if (score < 0.28 || !/(?:\d[\p{Script=Han}]|[\p{Script=Han}]\d|[\p{Script=Han}]{8})/u.test(query)) return false;
+  const text = hay.replace(/\s+/gu, "");
+  const pieces = new Set();
+  for (const word of String(query ?? "").match(/[\p{Script=Han}]{3,}/gu) ?? []) {
+    const term = word.replace(/^(?:年末?|全国|我国|截至|全年|其中|同比|上年)+/u, "");
+    for (let i = 0; i <= term.length - 4; i++) {
+      if (text.includes(term.slice(i, i + 4))) return true;
+    }
+    for (let i = 0; i <= term.length - 3; i++) {
+      const part = term.slice(i, i + 3);
+      if (text.includes(part)) { pieces.add(part); i += 2; }
+    }
+  }
+  return pieces.size >= 2;
 }
 
 // 查询词与文本的重合度 ∈ [0,1]。整词命中记 1；含中日韩字的词没整词命中时，按相邻两字组合命中比例给部分分（封顶 0.9）。
@@ -675,7 +749,7 @@ function loadState(path, cache, usage) {
     try {
       const rec = JSON.parse(line);
       if (typeof rec?.u === "string") usage.set(rec.u, (usage.get(rec.u) ?? 0) + 1);
-      else if (typeof rec?.k === "string" && Array.isArray(rec.results)) cache.set(rec.k, { at: rec.at, results: rec.results });
+      else if (typeof rec?.k === "string" && Array.isArray(rec.results)) cache.set(rec.k, { at: rec.at, results: rec.results, recovered: rec.recovered, dropped: rec.dropped, alternatives: rec.alternatives });
     } catch {
       // 坏行跳过：缓存是可重建的派生物
     }
@@ -719,6 +793,7 @@ export function createSourceLinkChecker(options = {}) {
     for (let redirects = 0; redirects <= 3; redirects++) {
       if (!/^https?:$/.test(url.protocol) || url.username || url.password || (url.port && !["80", "443"].includes(url.port))) return { state: "blocked", http_status: null };
       const host = url.hostname.replace(/^\[|\]$/g, "");
+      if (PLATFORM_HOST.test(host)) return { state: "blocked", http_status: null };
       const addresses = await Promise.race([
         resolve(host, { all: true }),
         new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true })),
@@ -831,6 +906,7 @@ export function createPageReader(options = {}) {
         return fail("blocked", { final_url: finalUrl() });
       }
       const host = url.hostname.replace(/^\[|\]$/g, "");
+      if (PLATFORM_HOST.test(host)) return fail("blocked", { final_url: finalUrl() });
       let addresses;
       try {
         addresses = await raceLookup(resolve, host, signal);

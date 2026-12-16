@@ -1,9 +1,10 @@
 // 核验门控：纯函数。判断一条内容"该不该被核验"，不做核验本身。
 // 输入只用已有的打标结果（topics + content_type），不引入新模型。
+import { claimEvent, matchEvent } from "./event-fact.js";
 import { VERIFY, VERIFY_PROFILES } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
 import {
-  forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear,
+  applyResolvedYears, causalCoverageGaps, compoundSubclauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear, hasUnresolvedTwoDigitYear,
   missingExplicitDate, normaliseText, normaliseYears, reportYears, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "./claim-context.js";
 
@@ -67,6 +68,7 @@ function sourceResults(judged) {
     diff: s.diff ?? null,
     published_at: s.published_at ?? null,
     ...(s.subject ? { subject: s.subject } : {}),
+    ...(s.rejected_quote ? { rejected_quote: s.rejected_quote } : {}),
     ...(s.downgraded ? { downgraded: s.downgraded } : {}),
     ...(s.basis ? { basis: s.basis } : {}),
     ...(s.scope ? { scope: s.scope } : {}),
@@ -159,7 +161,7 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     reason,
     detail,
     // 语用语义跟着结论一起落库：结论匹配、去重与缓存都不能只按 claim.text 认领旧结果
-    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.context ? { context: claim.context } : {}), ...(claim?.semantic ? { semantic: claim.semantic } : {}) },
+    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.source ? { source: claim.source } : {}), ...(claim?.plan ? { plan: claim.plan } : {}), ...(claim?.context ? { context: claim.context } : {}), ...(claim?.semantic ? { semantic: claim.semantic } : {}) },
     sources,
     related: relatedOut,
     counts,
@@ -237,9 +239,16 @@ function factExclusion(source, claim, uncertainYear) {
   if (source.downgraded || source.scope?.mismatched?.length) return "condition_mismatch";
   if (!isFactEligible(source)) return "reference_only";
   if (uncertainYear) return "transcription_uncertain";
+  const event = claimEvent(claim);
+  const binding = event && matchEvent(event, source.quote, source.stance, claim.context?.aliases, {
+    title: source.title, snippet: source.snippet, body: source.paragraph?.clause, subject: source.subject,
+  });
+  if (binding?.reason) return binding.reason;
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
   // 支持只覆盖了部分子句：缺证明与比较基期不同留不同的原因码。
   if (source.stance === "support" && source.uncovered?.length) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
+  // 复合断言子句或因果并列后果未全覆盖：不得用局部证据给整句背书。
+  if (source.stance === "support" && (compoundSubclauseGaps(claim?.text, source.quote).length || causalCoverageGaps(claim?.text, source.quote, claim?.kind).length)) return "partial_coverage";
   // 画面实例身份需要画面或同一视频的明确识别。型号资料页只能证明型号存在。
   if (source.stance === "support" && /^(?:这(?:是|是一台|是一部)|画面中(?:是|的)|该设备)/u.test(normaliseText(claim?.text))) return "instance_unverified";
   // 预测/展望材料不得证实或反驳已发生事实。
@@ -281,10 +290,12 @@ function factExclusion(source, claim, uncertainYear) {
     neighbourSet.add(line);
     neighbourSet.add(line.slice(0, 40));
   }
+  const resolvedYears = claim?.context?.resolved_years ?? null;
+  const effectiveClaimText = resolvedYears ? applyResolvedYears(claim?.text, resolvedYears) : claim?.text;
   const explicitQualifiers = (claim?.context?.qualifiers ?? []).filter((q) => typeof q === "string" && q.trim() && !neighbourSet.has(q));
   const qualifiers = [...explicitQualifiers, ...(claim?.plan?.anchors ?? [])
-    .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.quote)];
-  const yearText = [claim?.text, ...qualifiers].filter(Boolean).join(" ");
+    .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.resolved ?? a.quote)];
+  const yearText = [effectiveClaimText, ...qualifiers].filter(Boolean).join(" ");
   const years = new Set([...reportYears(yearText, source.quote), ...qualifiers.map(normaliseYears).filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
   const conditions = qualifiers.filter((q) => q.length <= 12 && /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
   const datedMaterial = normaliseYears(material);
@@ -314,7 +325,7 @@ export function aggregateFactVerification(input = {}) {
   const counts = { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } };
   const legacyCandidates = [];
   const voting = search.ok && judgeOk;
-  const uncertainYear = hasUncertainYear(claim?.text);
+  const uncertainYear = hasUncertainYear(claim?.text) || hasUnresolvedTwoDigitYear(claim);
   for (const group of groupFactEvidence(sources)) {
     const identity = group.map((source) => source.fact_source?.group ?? source.url).sort()[0];
     const rank = (a, b) => a.fact_source?.tier - b.fact_source?.tier || (a.rank ?? 0) - (b.rank ?? 0) || a.url.localeCompare(b.url);

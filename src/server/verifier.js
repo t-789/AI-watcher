@@ -1,17 +1,18 @@
 // 内容核验编排（docs/VERIFY-SPEC.md）。
 // 薄的一层：确定性的部分（门控、覆盖、来源分级与去重、档位聚合、文案）走 src/core；
 // AI 只负责抽断言与逐来源判断立场（ai.js 是唯一 LLM 出口），检索只走 search.js（唯一检索出口）。
+import { canonicalClaimKey, claimsSemanticallyEquivalent, eventIdentity, normalizeEventClaim, nearbyLines, restoreClaim, needsReferent, mergeContinuations, splitCompoundClaim, yearChecks, resolveReference, matchesFocusYear } from "../core/claim-resolution.js";
 import { createHash, randomUUID } from "node:crypto";
-import { gateVerification, aggregateFactVerification, hasAssessment, pickPopup } from "../core/verify.js";
+import { ASSESSMENT_LABELS, gateVerification, aggregateFactVerification, hasAssessment, pickPopup } from "../core/verify.js";
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
-import { factSourceFor, mergeSearchResults, selectFactSources } from "../core/fact-sources.js";
+import { factSourceFor, mergeSearchResults, selectVerificationCandidates } from "../core/fact-sources.js";
 import { factSourceCatalog } from "./fact-source-catalog.js";
 import { renderAssessmentBasis, renderEvidenceScope, renderGuardianSummary, renderVerdict } from "../core/verify-text.js";
 import { locateParagraphs } from "../core/page-text.js";
-import { claimValues, extractLocatorKeywords, extractLocatorNumbers, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
+import { claimValues, extractLocatorKeywords, extractLocatorNumbers, hasUnresolvedTwoDigitYear, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
 import { FETCH, SEARCH, VERIFY, VERIFY_MODES, VERIFY_PLAN, VERIFY_PROFILES } from "../core/constants.js";
 import {
-  PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason,
+  PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason, originalSourceQuery,
 } from "../core/verify-plan.js";
 import { segmentKey, windowSegments, transcriptSummary, mergeTranscriptTracks } from "../core/transcript-window.js";
 
@@ -69,7 +70,7 @@ export function createVerifier(deps = {}) {
     return item;
   }
 
-  // 核验策略（docs/PLAN-AGENT-SEARCH.md §5）：研发阶段默认 legacy，显式 VERIFY_SEARCH_STRATEGY=agent 才启用；
+  // 核验策略（docs/PLAN-AGENT-SEARCH.md §5）：生产入口注入 agent，未指定策略的独立回放沿用 legacy；
   // 各护航挡位可通过 preferredStrategy / maxClaims / allowBodyFetch 覆盖当前轮次策略。
   const baseStrategy = deps.strategy === "agent" ? "agent" : "legacy";
   const retrySearchTimeoutMs = Number.isFinite(deps.retrySearchTimeoutMs) && deps.retrySearchTimeoutMs > 0 ? deps.retrySearchTimeoutMs : 15000;
@@ -103,9 +104,14 @@ export function createVerifier(deps = {}) {
     if (pref === "agent") return typeof ai.planVerification === "function" ? "agent" : "legacy";
     return baseStrategy;
   };
-  const planLimitsFor = (profile) => ({
+  const planLimitsFor = (profile, manualLimit = null) => ({
     ...VERIFY_PLAN.budgets,
     maxExternalRequestsPerRound: profile.budget.maxExternalRequestsPerRound,
+    ...(manualLimit ? {
+      maxExternalRequestsPerRound: manualLimit * VERIFY_PLAN.budgets.maxExternalRequestsPerClaim,
+      maxModelCallsPerRound: 2 + manualLimit * 5,
+      roundDeadlineMs: 600000,
+    } : {}),
     ...(deps.planBudgets ?? {}),
   });
   const running = new Map(); // content_id -> Promise（同一内容并发只跑一次）
@@ -152,7 +158,7 @@ export function createVerifier(deps = {}) {
     };
   };
   function bodyLedger() {
-    return { pages: 0, attempts: 0, ok_pages: 0, changed: 0, elapsed_ms: 0, claims: new Set(), items: [] };
+    return { pages: 0, attempts: 0, ok_pages: 0, changed: 0, elapsed_ms: 0, claims: new Set(), tried: new Map(), items: [] };
   }
   // 候选：摘要判"无关"、但对象与题目相符、且不是因为对象/条件对不上。
   // 有明确 missing 的优先；一/二档权威来源若主题相关但摘要截断缺分项，也允许作为次级补查候选。
@@ -190,20 +196,22 @@ export function createVerifier(deps = {}) {
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
   // 同一来源的摘要判定被正文判定**替换**（不新增来源票）。
   async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = []) {
-    const key = claim?.text ?? "";
+    const key = claimIdentity(claim);
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
     if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
     const targets = pickBodyTargets(list, alternates);
     if (!targets.length) return null;
-    ledger.claims.add(key);
+    const tried = ledger.tried.get(key) ?? new Set();
+    ledger.tried.set(key, tried);
     let lastNote = null;
     let bestCandidate = null;
-    let claimAttempts = 0;
     const maxAttemptsForClaim = Math.max(2, bodyFetch.maxPagesPerRound + 1);
     const locator = bodyLocator(claim);
     for (const target of targets) {
-      if (ledger.pages >= bodyFetch.maxPagesPerRound || claimAttempts >= maxAttemptsForClaim) break;
-      claimAttempts += 1;
+      if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) break;
+      if (ledger.pages >= bodyFetch.maxPagesPerRound || tried.size >= maxAttemptsForClaim) break;
+      if (tried.has(target.url)) continue;
+      tried.add(target.url);
       ledger.attempts += 1;
       const started = now();
       let page = null;
@@ -214,7 +222,7 @@ export function createVerifier(deps = {}) {
       }
       const elapsed = Math.max(0, now() - started);
       ledger.elapsed_ms += elapsed;
-      const item = { claim: key.slice(0, 40), source_id: target.source_id, url: target.url, ok: page?.ok === true, reason: page?.reason ?? null, elapsed_ms: page?.elapsed_ms ?? elapsed, from_cache: page?.from_cache === true };
+      const item = { claim: claim.text.slice(0, 40), source_id: target.source_id, url: target.url, ok: page?.ok === true, reason: page?.reason ?? null, elapsed_ms: page?.elapsed_ms ?? elapsed, from_cache: page?.from_cache === true };
       if (!page?.ok) {
         ledger.pages += 1;
         lastNote = { ...item, outcome: "fetch_failed" };
@@ -223,7 +231,7 @@ export function createVerifier(deps = {}) {
       }
       ledger.ok_pages += 1;
       const paragraphs = Array.isArray(page.paragraphs) ? page.paragraphs : [];
-      // 抓到 0 段空壳页（常见于前端渲染页）不消耗有效正文页预算，允许继续尝试下一候选来源（仍受 claimAttempts 封顶）。
+      // 空壳页不消耗有效页预算，两次检索共享尝试次数上限。
       if (paragraphs.length > 0) ledger.pages += 1;
       const located = locateParagraphs(paragraphs, { ...locator, excludeText: target.snippet ?? "" });
       const first = located[0];
@@ -244,6 +252,7 @@ export function createVerifier(deps = {}) {
     if (!bestCandidate) return lastNote ? { stances: null, note: lastNote } : null;
     const { target, page, item, first, picked, text } = bestCandidate;
     if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return { stances: null, note: lastNote };
+    ledger.claims.add(key);
     budgetSpend(budget, { kind: "model" });
     let judged = null;
     try {
@@ -341,9 +350,9 @@ export function createVerifier(deps = {}) {
     return pickPopup((Array.isArray(list) ? list : []).map((value) => (openable(value, muted) ? value : null)), profile);
   };
 
-  // 结论身份：文本 + 对象/限定 + 语用语义。只按 claim.text 认领旧结论，会把"句子抽对、对象换了"当成已核过。
+  // 结论身份：规范命题 + 对象/限定 + 语用语义。只按裸 claim.text 认领旧结论，会把同义复述拆成两份，也会把换对象的句子混为一谈。
   function claimIdentity(claim) {
-    return createHash("sha1").update(JSON.stringify([
+    return createHash("sha1").update(canonicalClaimKey(claim) ?? JSON.stringify([
       claim?.text ?? "",
       claim?.context?.entity ?? null,
       Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : [],
@@ -366,19 +375,23 @@ export function createVerifier(deps = {}) {
     // 发布/预测方（「联合国发布了…」）不是核对对象：把它当身份锚点会让"它预测的中国数据"
     // 全被记成对象对不上（11/21 复核：图 2）。
     if (claim?.context?.entity && !isPublisherEntity(claim.context.entity, claim.text)) push("entity", claim.context.entity);
+    for (const alias of claim?.context?.aliases ?? []) push("entity", alias);
     // legacy 断言的限定（年份/型号/单位/条件）也进比对：只保留硬锚点会让"另一个年份"完全看不见；
     // 对历史缓存里可能混入 qualifiers 的纯统计数值做兜底过滤，避免污染 scope.unknown。
     const statRaws = new Set(claimValues(claim?.text ?? "").map((entry) => entry.raw));
+    const resolvedYears = claim?.context?.resolved_years ?? null;
     for (const qualifier of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) {
       const text = typeof qualifier === "string" ? qualifier.trim() : "";
       if (!text) continue;
       const compact = text.replace(/\s+/g, "");
       if (BARE_STAT_VALUE_RE.test(text) || statRaws.has(compact)) continue;
-      push(/^(?:19|20)\d{2}$/.test(text) ? "year" : "condition", text);
+      const resolved = resolvedYears?.[text] ?? null;
+      push(/^(?:19|20)\d{2}$/.test(text) || resolved ? "year" : "condition", text, resolved ? { resolved } : {});
     }
     for (const anchor of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
       if (HARD_ANCHOR_KINDS.includes(anchor?.kind) && anchor.quote) {
-        push(anchor.kind, anchor.quote, { from: anchor.from ?? null, t: Number.isFinite(anchor.t) ? anchor.t : null });
+        const resolved = anchor.kind === "year" ? (anchor.resolved ?? resolvedYears?.[anchor.quote] ?? null) : null;
+        push(anchor.kind, anchor.quote, { from: anchor.from ?? null, t: Number.isFinite(anchor.t) ? anchor.t : null, ...(resolved ? { resolved } : {}) });
       }
     }
     return out;
@@ -386,14 +399,7 @@ export function createVerifier(deps = {}) {
   // 候选待办：上一轮"预算没安排"的候选，有界（存储层 20 条）、按 key 去重、7 天后不再追溯。
   const PENDING_TTL_MS = 7 * 86400000;
   // 待办身份 = 断言语义身份（文本 + 对象 + 限定 + 语用），登记与恢复用同一个键（审核 F06：键必须统一）
-  const claimKey = (claim) => createHash("sha1").update(JSON.stringify([
-    claim?.text ?? "",
-    claim?.context?.entity ?? null,
-    Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : [],
-    claim?.semantic?.expression ?? null,
-    claim?.semantic?.attitude ?? null,
-    claim?.semantic?.object_state ?? null,
-  ])).digest("hex");
+  const claimKey = claimIdentity;
   // 待办里的候选快照：只留恢复与检索必需的有界字段，不存整段字幕
   const claimSnapshot = (claim) => ({
     text: claim.text,
@@ -401,17 +407,50 @@ export function createVerifier(deps = {}) {
     query: claim.query ?? null,
     t: Number.isFinite(claim.t) ? claim.t : null,
     source: claim.source ?? null,
-    ...(claim.context ? { context: { entity: claim.context.entity ?? null, qualifiers: Array.isArray(claim.context.qualifiers) ? claim.context.qualifiers : [], title: claim.context.title ?? null } } : {}),
+    ...(claim.context ? { context: {
+      ...claim.context, lines: (claim.context.lines ?? []).slice(0, 7).map(({ t, text }) => ({ t, text: text.slice(0, 180) })),
+    } } : {}),
     ...(claim.semantic ? { semantic: claim.semantic } : {}),
     ...(claim.plan ? { plan: claim.plan } : {}),
   });
+  // 历史库以原句为键，保留旧行供复盘。候选、重试和展示使用同一份去重视图。
+  function storedFor(contentId) {
+    const rows = store.getVerifications?.(contentId) ?? [];
+    // 原句不同的复述仍各自留在库里。优先当前策略、最近一次结果，界面保留媒体时间顺序。
+    const ranked = [...rows].sort((a, b) => Number(isCurrent(b)) - Number(isCurrent(a)) ||
+      (b.checked_at ?? 0) - (a.checked_at ?? 0));
+    const keep = new Set(mergeContinuations(ranked, (v) => v.claim));
+    return rows.filter((v) => keep.has(v));
+  }
+
+  function recover(verdict, contentId = null) {
+    if (!verdict?.claim?.text) return null;
+    const claim = restoreClaim(verdict.claim, verdict.search_notes?.plan);
+    if (!needsReferent(claim.text) || claim.context?.referent) return claim;
+    let lines = Array.isArray(claim.context?.lines) ? claim.context.lines : [];
+    if (!lines.length && contentId && Number.isFinite(claim.t)) {
+      const transcript = mergeTranscriptTracks(store.getSegments?.(contentId) ?? [])
+        .filter((l) => Number.isFinite(l.t) && l.text && l.t <= claim.t + 0.05)
+        .sort((a, b) => a.t - b.t);
+      if (transcript.length) {
+        const rows = [...transcript];
+        if (Math.round(rows.at(-1).t * 10) / 10 !== claim.t) rows.push({ t: claim.t, text: claim.text });
+        lines = nearbyLines(rows, rows.length - 1, true).map(({ t, text }) => ({ t, text: text.slice(0, 180) }));
+      }
+    }
+    const resolved = resolveReference({ entity: claim.context?.entity, anchors: claim.plan?.anchors }, claim.text, lines, claim.t);
+    if (!resolved) return null;
+    return restoreClaim({ ...claim, context: { ...claim.context, ...resolved, referent: true, ...(lines.length ? { lines: lines.slice(-7) } : {}) } });
+  }
+
   function pendingFor(contentId) {
     const record = store.getVerifyProgress?.(contentId);
     const list = Array.isArray(record?.pending) ? record.pending : [];
     const cutoff = now() - PENDING_TTL_MS;
     return list.filter((entry) => entry && typeof entry.key === "string"
       && (!entry.policy_version || entry.policy_version === VERIFY.inputPolicyVersion)
-      && !(Number.isFinite(entry.at) && entry.at > 0 && entry.at < cutoff));
+      && !(Number.isFinite(entry.at) && entry.at > 0 && entry.at < cutoff))
+      .map((entry) => eventIdentity(entry.claim) ? { ...entry, key: claimKey(entry.claim) } : entry);
   }
 
   // 已确认处理过的输入：以独立进度记录为准（不被调试记录淘汰影响），旧版本确认的一律不继承。
@@ -471,11 +510,44 @@ export function createVerifier(deps = {}) {
   function syncPending(contentId, { handled = [], pending = [] } = {}, runCtx = null) {
     if (!store.putVerifyProgress || isRunStopped(runCtx)) return;
     const handledKeys = new Set(handled.map((claim) => claimKey(claim)));
-    const stillPending = pendingFor(contentId).filter((entry) => !handledKeys.has(entry.key));
+    const stillPending = pendingFor(contentId).filter((entry) => !handledKeys.has(entry.key) &&
+      (!entry.claim || mergeContinuations([entry.claim, ...handled]).includes(entry.claim)));
     const fresh = pending.map((claim) => ({ key: claimKey(claim), quote: claim.text, reason: "pending_budget", at: now(), policy_version: VERIFY.inputPolicyVersion, claim: claimSnapshot(claim) }));
     // 没什么可记的、库里也没有这条内容的记录：不写空行（模型失败的一轮不该留下"进度"痕迹）
     if (!stillPending.length && !fresh.length && !store.getVerifyProgress?.(contentId)) return;
     store.putVerifyProgress(contentId, { pending: [...stillPending, ...fresh], pending_replace: true, policy_version: VERIFY.inputPolicyVersion, at: now() });
+  }
+
+  // 固定旧句和时间戳，不依赖模型再次从全文中抽到相同跨度。
+  async function resolveOldReferences(contentId, old, runCtx, limit) {
+    const resolved = new Map();
+    if (!runCtx || !ai.resolveClaimReference) return resolved;
+    const targets = old.slice(0, limit).filter((v) => !recover(v, contentId));
+    if (!targets.length) return resolved;
+    const transcript = mergeTranscriptTracks(store.getSegments?.(contentId) ?? []);
+    for (const { claim, search_notes } of targets) {
+      if (isRunStopped(runCtx) || runCtx.controller.signal.aborted) break;
+      if (!Number.isFinite(claim.t)) continue;
+      const byTime = new Map([...(claim.context?.lines ?? []), ...transcript]
+        .filter((l) => Number.isFinite(l.t) && l.text && l.t <= claim.t + 0.05).map((l) => [l.t, l]));
+      const rows = [...byTime.values()].sort((a, b) => a.t - b.t);
+      if (Math.round(rows.at(-1)?.t * 10) / 10 !== claim.t) rows.push({ t: claim.t, text: claim.text });
+      const lines = nearbyLines(rows, rows.length - 1, true).map(({ t, text }) => ({ t, text: text.slice(0, 180) }));
+      if (!budgetCheck(runCtx.budget, { kind: "model", nowMs: now() }).ok) break;
+      budgetSpend(runCtx.budget, { kind: "model" });
+      const result = await ai.resolveClaimReference({ text: claim.text, lines, signal: runCtx.controller.signal });
+      if (result?.degraded) {
+        runCtx.round.errors.push("reference_unavailable");
+        continue;
+      }
+      const ref = resolveReference(result ?? {}, claim.text, lines, lines.at(-1).t);
+      if (!ref) continue;
+      const evidence = lines.filter((line, i) => i >= lines.length - 4 || line.text.includes(ref.entity)).slice(-7);
+      const context = { ...claim.context, ...ref, referent: true, entity_source: "local", lines: evidence };
+      const recovered = restoreClaim({ ...claim, context }, search_notes?.plan);
+      resolved.set(claim.text, { ...recovered, query: recovered.plan?.query || recovered.query });
+    }
+    return resolved;
   }
 
   // 抽取 / 规划：legacy 走旧抽取；agent 走"抽断言 + 问题 + 锚点 + 首个查询"的一次调用。
@@ -483,52 +555,87 @@ export function createVerifier(deps = {}) {
   async function extract(contentId, item, segments, options = {}) {
     const profile = options.profile ?? currentProfile();
     const activeStrategy = options.activeStrategy ?? strategyFor(profile);
-    const input = { title: item.title, desc: item.desc, comments: item.comments, segments };
+    const manualLimit = options.runCtx?.manualLimit;
+    const limit = manualLimit ?? profile.budget.maxClaims;
+    const old = storedFor(contentId).filter((v) => !isCurrent(v) && v?.claim?.text);
+    const resolved = await resolveOldReferences(contentId, old, options.runCtx, limit);
+    const input = { title: item.title, desc: item.desc, comments: item.comments, segments, ...(manualLimit ? { manualLimit } : {}) };
     let out = null;
-    if (activeStrategy === "agent") {
+    const full = !options.unlimitedClaims && old.filter((v) => resolved.has(v.claim.text) || recover(v, contentId)).length >= limit;
+    if (full || isRunStopped(options.runCtx)) {
+      out = { claims: [], deferred: [], accepted_keys: [] };
+    } else if (activeStrategy === "agent") {
       if (typeof ai.planVerification !== "function") return { claims: [], deferred: [], degraded: true };
+      const budget = options.runCtx?.budget;
+      if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return { claims: [], deferred: [], degraded: true };
+      budgetSpend(budget, { kind: "model" });
+      // 旧策略已确认过这些字幕，普通增量窗口可能只剩片尾。只补回待消解的原句和已保存的相邻行。
+      const unresolved = old.filter((v) => !resolved.has(v.claim.text) &&
+        (!recover(v, contentId) || /^(?:19|20)\d{2}年?$/.test(v.claim.context?.entity)));
+      if (unresolved.length) {
+        const local = unresolved.flatMap((v) => v.claim.context?.lines ?? []).filter((l) => Number.isFinite(l.t) && l.text);
+        const byKey = new Map([...local, ...segments].map((l) => [segmentKey(l), l]));
+        input.segments = [...byKey.values()].map((l) => unresolved.some((v) =>
+          Math.round(l.t * 10) / 10 === v.claim.t) ? { ...l, is_new: true } : l);
+      }
       out = await ai.planVerification(input);
       out = { ...out, claims: Array.isArray(out.claims) ? out.claims : [], deferred: Array.isArray(out.deferred) ? out.deferred : [] };
     } else {
       out = await ai.extractClaims(input);
     }
-    return await narrowClaim(contentId, item, out, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
+    // 新内容规划故障不应拦住能够独立恢复的旧句，未送达的新字幕留给后续轮次。
+    if (out.degraded && old.some((v) => resolved.has(v.claim.text) || recover(v, contentId))) {
+      options.runCtx?.round.errors.push("extract_unavailable");
+      out = { ...out, degraded: false, accepted_keys: [] };
+    }
+    return await narrowClaim(contentId, item, out, { profile, activeStrategy, resolved, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
   }
 
-  // 抽出来的是候选（≤8），再花一次调用挑值得核的 ≤maxClaims 条。选择失败就保留原候选前 maxClaims 条，
+  // 抽出来的是候选，再花一次调用挑值得核的 ≤maxClaims 条。选择失败就保留原候选前 maxClaims 条，
   // 不因为筛选器挂了就少核（VERIFY-SPEC §4）。
   async function narrowClaim(contentId, item, out, options = {}) {
     const profile = options.profile ?? currentProfile();
     const activeStrategy = options.activeStrategy ?? strategyFor(profile);
-    const maxClaims = Number.isInteger(profile?.budget?.maxClaims) ? profile.budget.maxClaims : VERIFY.maxClaims;
+    const manualLimit = options.runCtx?.manualLimit;
+    const maxClaims = manualLimit ?? profile.budget.maxClaims ?? VERIFY.maxClaims;
     // 送的是全文，所以每轮都会重新看到已经核过的句子：优先把名额留给**还没核过**的，
     // 否则新字幕永远轮不到（旧句子每轮都被选中、又被复用）。
     // 但如果这一轮根本没有新东西可核，就照旧用旧句子——阶段 1 的展示要靠它们挂上已存结论。
-    const all = Array.isArray(out?.claims) ? out.claims : [];
+    const all = mergeContinuations((Array.isArray(out?.claims) ? out.claims : []).map((c) => normalizeEventClaim(c)));
     // 已存结论里，检索/判断暂时失败的不能算"已核过"，否则这条断言会被永久排除在候选之外（审核 N04）
-    const stored = store.getVerifications?.(contentId) ?? [];
+    const stored = storedFor(contentId);
     const verified = new Set(stored
       .filter((v) => fresh(v, activeStrategy))
       .map((v) => claimIdentity(v?.claim))
       .filter(Boolean));
-    const unverified = all.filter((claim) => !verified.has(claimIdentity(claim)));
+    const current = stored.filter((v) => fresh(v, activeStrategy)).map((v) => v.claim);
+    const unverified = all.filter((claim) => !verified.has(claimIdentity(claim)) &&
+      mergeContinuations([claim, ...current]).includes(claim));
     // 上一轮"预算没安排"的候选优先重新评估（有界、按 key 去重；过期的不再追溯）
     const pending = pendingFor(contentId);
     const pendingKeys = new Set(pending.map((entry) => entry.key));
-    const candidateList = unverified.length ? unverified : all;
+    const candidateList = unverified.length ? unverified : all.filter((claim) => mergeContinuations([claim, ...current]).includes(claim));
     // 待办候选先并进候选集（上一轮没排上、或这一轮根本没从旧字幕里再抽到它），再统一按待办优先排序
-    const restored = pending.map((entry) => entry.claim).filter((claim) => claim && typeof claim.text === "string");
-    const merged = [...candidateList];
+    const restored = pending.map((entry) => entry.claim && recover(entry, contentId)).filter((claim) => claim && typeof claim.text === "string");
+    const merged = [];
     // 规则升级后，旧输入可能已确认而不会再抽出旧句；必须把旧结论自身恢复成重核候选。
     // 下一次获准的轮次重新安排；不靠清缓存或要求用户再次看到相同字幕。
     const staleClaims = [];
     for (const verdict of stored) {
-      const claim = verdict?.claim;
-      if (isCurrent(verdict) || !claim?.text) continue;
+      if (isCurrent(verdict) || !verdict?.claim?.text) continue;
+      // 新规划可修复旧记录的缺失对象，不能再用空计划覆盖它。
+      const claim = options.resolved?.get(verdict.claim.text) ??
+        all.find((c) => c.t === verdict.claim.t && c.text === verdict.claim.text && c.plan && !verdict.claim.plan &&
+          (!needsReferent(c.text) || c.context?.referent)) ?? recover(verdict, contentId);
+      if (!claim) {
+        out = { ...out, deferred: mergeDeferred(out.deferred, [{ quote: verdict.claim.text, t: verdict.claim.t, reason: "ambiguous_entity", missing: "需从相邻字幕确认指代" }]) };
+        continue;
+      }
       staleClaims.push(claim);
       if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
     }
-    for (const claim of restored) {
+    for (const claim of [...restored, ...candidateList]) {
+      if (staleClaims.some((old) => old.text === claim.text)) continue;
       if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
     }
     const staleKeys = new Set(staleClaims.map(claimKey));
@@ -543,12 +650,13 @@ export function createVerifier(deps = {}) {
         seenKeys.add(k);
         retryMerged.push(claim);
       };
+      for (const claim of staleClaims) pushClaim(claim);
       for (const verdict of stored) {
-        if (!fresh(verdict, activeStrategy) && verdict?.claim?.text) pushClaim(verdict.claim);
+        if (isCurrent(verdict) && !fresh(verdict, activeStrategy) && verdict?.claim?.text) pushClaim(recover(verdict, contentId));
       }
       for (const claim of restored) pushClaim(claim);
       for (const claim of unverified) pushClaim(claim);
-      const sortedRetry = [...retryMerged].sort((a, b) => priority(a) - priority(b));
+      const sortedRetry = mergeContinuations(retryMerged).sort((a, b) => priority(a) - priority(b));
       return {
         ...out,
         claims: sortedRetry,
@@ -568,10 +676,11 @@ export function createVerifier(deps = {}) {
         },
       };
     }
-    const ordered = [...merged].sort((a, b) => priority(a) - priority(b));
+    const ordered = mergeContinuations(merged).sort((a, b) => priority(a) - priority(b));
     // 选择器一轮只看得到 candidateClaims 条：合并（尤其是待办恢复）后的尾部必须有去向，不能静默消失（审核 N05）
-    const candidates = ordered.slice(0, VERIFY.candidateClaims);
-    const overflow = ordered.slice(VERIFY.candidateClaims);
+    const candidateLimit = Math.max(maxClaims, VERIFY.candidateClaims);
+    const candidates = ordered.slice(0, candidateLimit);
+    const overflow = ordered.slice(candidateLimit);
     const counts = { extracted: all.length, restored: restored.length, revalidation: staleClaims.length, sent_to_selector: candidates.length, overflow: overflow.length, skipped_verified: all.length - unverified.length };
     // 没有选择器或选择失败时仍核前 maxClaims 条，但其余候选都必须进入待办；
     // 新字幕可在本轮被确认，不能依赖下轮再次抽到这些句子（审核 C03）。
@@ -588,9 +697,12 @@ export function createVerifier(deps = {}) {
     };
     // 已有结论的规则升级重核优先占本轮名额，不能再被选择器落选；其余候选完整进入待办。
     if (staleClaims.length || candidates.length <= 1 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
+    const budget = options.runCtx?.budget;
+    if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return fallbackSelection(true);
+    budgetSpend(budget, { kind: "model" });
     let selection = null;
     try {
-      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified] });
+      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified], ...(manualLimit ? { manualLimit } : {}) });
     } catch {
       selection = null;
     }
@@ -687,11 +799,11 @@ export function createVerifier(deps = {}) {
 
     const extracted = await extract(contentId, item, segments, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
-    const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+    const stored = storedFor(contentId);
     const claims = extracted.claims.map((claim) => {
-      // 认领已存结论按身份（文本 + 对象/限定 + 语用语义），不按裸文本
+      // 认领已存结论按语义等价身份（规范命题 + 对象/限定 + 语用语义），不按裸文本
       const identity = claimIdentity(claim);
-      const match = stored.find((v) => claimIdentity(v?.claim) === identity);
+      const match = stored.find((v) => claimIdentity(v?.claim) === identity || claimsSemanticallyEquivalent(v?.claim, claim));
       const verification = match ? { ...match, needs_reverification: !isCurrent(match), guardian_summary: renderGuardianSummary(match) } : null;
       return {
         ...claim,
@@ -729,7 +841,7 @@ export function createVerifier(deps = {}) {
     const duration = cov?.duration_s ?? item.duration_s ?? null;
     const intervals = cov?.intervals ?? [];
     const segments = mergeTranscriptTracks(typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
-    const stored = store.getVerifications?.(contentId) ?? [];
+    const stored = storedFor(contentId);
     const verifications = stored.filter((value) => gate.status === "eligible" || (gate.status === "not_applicable" && value.gate_override === true))
       .map((value) => ({ ...value, needs_reverification: !isCurrent(value), guardian_summary: renderGuardianSummary(value) }));
     const rounds = roundsFor(contentId);
@@ -771,7 +883,7 @@ export function createVerifier(deps = {}) {
   }
 
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
-  async function evaluate(claim, found, t, ledger = null, budget = null) {
+  async function evaluate(claim, found, t, ledger = null, budget = null, previous = []) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
@@ -779,7 +891,8 @@ export function createVerifier(deps = {}) {
       const reason = enginesDown ? "engines_unresponsive" : found.notes?.reason ?? "unreachable";
       return { verdict: aggregateFactVerification({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
     }
-    const { judged, related, dropped, omitted, alternates } = selectFactSources(found.results, claim, sourceCatalog);
+    const { judged, related, dropped, omitted, alternates, leads, extra } =
+      selectVerificationCandidates(found.results, found.alternatives, claim, sourceCatalog);
     let model = null;
     let judgeOk = !judged.length || budgetCheck(budget, { kind: "model", nowMs: now() }).ok;
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
@@ -793,16 +906,30 @@ export function createVerifier(deps = {}) {
         withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
       }
     }
+    // 重新选源可能改变编号，不能让同一原件的摘要覆盖已经核出的正文冲突。
+    for (const old of previous) {
+      if (old.downgraded !== "evidence_conflict") continue;
+      withStance = withStance.map((s) => s.url === old.url || (old.fact_source?.group && s.fact_source?.group === old.fact_source.group)
+        ? { ...old, source_id: s.source_id } : s);
+    }
     // 正文补查：换了更具体的证据再判一次；同源一票（替换摘要判定，不新增来源）。
     let body = null;
-    if (judged.length && judgeOk) {
+    const aggregate = () => aggregateFactVerification({
+      claim: claim.comparisonText ? { ...claim, text: claim.comparisonText } : claim,
+      judged: claim.context?.focus_year ? withStance.map((s) => s.quote && !matchesFocusYear(claim.context.focus_year, s.quote)
+        ? { ...s, stance: "irrelevant", downgraded: "condition_mismatch" } : s) : withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
+    let verdict = aggregate();
+    if (ledger && judged.length && judgeOk && verdict.assessment_reason === "no_relevant") {
       body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates);
-      if (body?.stances) withStance = body.stances;
+      if (body?.stances) {
+        withStance = body.stances;
+        verdict = aggregate();
+      }
     }
-    const verdict = aggregateFactVerification({ claim, judged: withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
     const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, source_selection: omitted, attempts: found.notes?.attempts ?? null, ...(body?.note ? { body: body.note } : {}) };
     // judged 带 snippet 与 stance：补查规划要看"摘要到底缺什么"，不能只看结论
-    return { verdict, model, notes, judged: withStance };
+    if (found.alternatives) notes.additional_sources = extra;
+    return { verdict, model, notes, judged: withStance, leads };
   }
 
   // 单条断言走哪条链路由策略决定；两者都落同一张结论表，但复用身份带 strategy，互不冒充。
@@ -812,8 +939,36 @@ export function createVerifier(deps = {}) {
     return verifyClaimLegacy(contentId, claim, ctx, signal);
   }
 
+  // 快照只保留当轮判定依据，不能递归嵌套历史或携带整段字幕、正文。
+  function evidenceSnapshot(value) {
+    const claim = value.claim;
+    return {
+      checked_at: value.checked_at, source_policy_version: value.source_policy_version,
+      assessment: value.assessment, assessment_reason: value.assessment_reason, search_provider: value.search_provider,
+      text: claim.text, entity: claim.context?.entity ?? null, event: claim.context?.event ?? null,
+      anchors: (claim.plan?.anchors ?? value.search_notes?.plan?.anchors ?? []).slice(0, 6),
+      sources: (value.assessment_sources ?? value.sources ?? []).slice(0, 6).map((s) => ({
+        url: s.url, title: s.title, subject: s.subject, stance: s.stance, prior_stance: s.prior_stance,
+        quote: s.quote, rejected_quote: s.rejected_quote, snippet: s.snippet?.slice(0, 200),
+        fact_vote: s.fact_vote, fact_exclusion: s.fact_exclusion, downgraded: s.downgraded, scope: s.scope,
+      })),
+    };
+  }
+
   function persistVerdict(contentId, claim, verdict, runCtx = null) {
     if (isRunStopped(runCtx)) return verdict;
+    const previous = claim.verification ?? storedFor(contentId).find((v) =>
+      v.claim?.text === claim.text || claimIdentity(v.claim) === claimIdentity(claim));
+    if (previous?.user_disputed) {
+      verdict.user_disputed = true;
+      verdict.user_disputed_at = previous.user_disputed_at;
+    }
+    if (previous?.last_downgrade) verdict.last_downgrade = previous.last_downgrade;
+    const before = previous?.assessment;
+    if (before && before !== "undetermined" && (verdict.assessment === "undetermined" ||
+        (before.startsWith("strong_") && verdict.assessment === before.replace("strong_", "weak_")))) {
+      verdict.last_downgrade = { before: evidenceSnapshot(previous), after: evidenceSnapshot(verdict) };
+    }
     store.upsertVerification({
       content_id: contentId,
       claim_text: claim.text,
@@ -834,12 +989,116 @@ export function createVerifier(deps = {}) {
   function searchRun(step, query, found) {
     return {
       step, query: found.query ?? query, provider: found.provider ?? null, ok: found.ok === true,
-      results: found.ok === true ? found.results?.length ?? 0 : 0, fetched_at: found.notes?.fetched_at ?? null,
+      results: found.ok === true ? found.results?.length ?? 0 : 0,
+      alternatives: found.alternatives?.length ?? 0,
+      recovered: found.notes?.recovered ?? 0, dropped: found.notes?.dropped ?? {},
+      reason: found.ok ? null : found.notes?.reason ?? "unreachable", fetched_at: found.notes?.fetched_at ?? null,
     };
+  }
+
+  function registerShared(ctx, claim, verdict) {
+    if (!Array.isArray(ctx?.sharedPool) || !claim?.text || !verdict) return;
+    if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason)) return;
+    ctx.sharedPool.push({ claim, verdict });
+  }
+
+  function findSharedVerdict(contentId, claim, activeStrategy, ctx) {
+    if (!claim?.text) return null;
+    if (Array.isArray(ctx?.sharedPool)) {
+      const hit = ctx.sharedPool.find((entry) => entry?.verdict
+        && !TRANSIENT.has(entry.verdict.assessment_reason ?? entry.verdict.reason)
+        && claimsSemanticallyEquivalent(entry.claim, claim));
+      if (hit) return hit.verdict;
+    }
+    if (ctx?.force === true) return null;
+    const stored = storedFor(contentId);
+    for (const v of stored) {
+      if (!fresh(v, activeStrategy)) continue;
+      if (claimsSemanticallyEquivalent(v.claim, claim)) return v;
+      if (Array.isArray(v.parts)) {
+        for (const part of v.parts) {
+          if (!part?.text || TRANSIENT.has(part.assessment_reason)) continue;
+          const partClaim = part.claim ?? {
+            text: part.text,
+            kind: claim.kind,
+            t: v.claim?.t ?? claim.t,
+            context: v.claim?.context ?? null,
+            semantic: v.claim?.semantic ?? null,
+          };
+          if (!claimsSemanticallyEquivalent(partClaim, claim)) continue;
+          const supportSources = (part.sources ?? []).filter((s) => s.stance === "support" && s.fact_vote);
+          const contradictSources = (part.sources ?? []).filter((s) => s.stance === "contradict" && s.fact_vote);
+          const countTiers = (list) => ({
+            tier1: list.filter((s) => s.fact_source?.tier === 1).length,
+            tier2: list.filter((s) => s.fact_source?.tier === 2).length,
+          });
+          return {
+            ...v,
+            claim: partClaim,
+            parts: undefined,
+            assessment: part.assessment,
+            assessment_label: part.assessment_label ?? ASSESSMENT_LABELS[part.assessment] ?? "待补证",
+            assessment_reason: part.assessment_reason ?? null,
+            assessment_sources: part.sources ?? [],
+            assessment_counts: { support: countTiers(supportSources), contradict: countTiers(contradictSources) },
+            sources: part.sources ?? [],
+            auto_open_eligible: part.assessment === "conflicting" || (part.assessment === "strong_contradict" && contradictSources.length >= 2),
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function cloneSharedVerdict(sourceVerdict, targetClaim, ctx) {
+    const cloned = {
+      ...sourceVerdict,
+      claim: {
+        text: targetClaim?.text ?? "",
+        kind: targetClaim?.kind ?? sourceVerdict.claim?.kind ?? null,
+        t: targetClaim?.t ?? sourceVerdict.claim?.t ?? null,
+        query: targetClaim?.query ?? sourceVerdict.claim?.query ?? null,
+        ...(targetClaim?.source ? { source: targetClaim.source } : {}),
+        ...(targetClaim?.plan ? { plan: targetClaim.plan } : {}),
+        ...(targetClaim?.context ? { context: targetClaim.context } : {}),
+        ...(targetClaim?.semantic ? { semantic: targetClaim.semantic } : {}),
+      },
+      search_notes: {
+        ...(sourceVerdict.search_notes ?? {}),
+        reused_from: sourceVerdict.claim?.text ?? null,
+        requests: { external: 0, cached: 0, model: 0 },
+      },
+    };
+    if (ctx?.gateOverride) cloned.gate_override = true;
+    cloned.assessment_basis = cloned.parts?.length
+      ? sourceVerdict.assessment_basis
+      : renderAssessmentBasis(cloned);
+    cloned.assessment_scope = renderEvidenceScope(cloned, ctx ?? {}, true);
+    cloned.text = cloned.parts?.length
+      ? "「" + (targetClaim?.text ?? "") + "」" + cloned.assessment_basis
+      : renderVerdict(cloned, ctx ?? {});
+    return cloned;
   }
 
   // legacy：检索 → 评估 →（结论不确定且还有没问过的服务商时）补问一次、合并重判 → 文案 → 落库
   async function verifyClaimLegacy(contentId, claim, ctx, signal = null) {
+    const shared = findSharedVerdict(contentId, claim, "legacy", ctx);
+    if (shared) {
+      const reused = cloneSharedVerdict(shared, claim, ctx);
+      return persistVerdict(contentId, claim, reused, ctx.runCtx ?? null);
+    }
+    if (hasUnresolvedTwoDigitYear(claim)) {
+      const t = now();
+      const verdict = aggregateFactVerification({ claim, judged: [], related: [], search: { ok: true }, judgeOk: true, now: t, checkedAt: t });
+      verdict.assessment_basis = renderAssessmentBasis(verdict);
+      verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+      verdict.text = renderVerdict(verdict, ctx);
+      verdict.model = null;
+      verdict.search_provider = null;
+      verdict.search_notes = { skipped: "year_uncertain" };
+      if (ctx.gateOverride) verdict.gate_override = true;
+      return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
+    }
     const searchOpts = { feature: "verify" };
     if (Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0) searchOpts.timeoutMs = ctx.searchTimeoutMs;
     if (signal) searchOpts.signal = signal;
@@ -881,6 +1140,7 @@ export function createVerifier(deps = {}) {
     verdict.search_provider = provider;
     verdict.search_notes = { ...notes, escalation, search_runs: searchRuns };
     if (ctx.gateOverride) verdict.gate_override = true;
+    registerShared(ctx, claim, verdict);
     return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
   }
 
@@ -888,6 +1148,25 @@ export function createVerifier(deps = {}) {
   // 预算、期限、重复查询、锚点丢失与"改写后不再循环"都由代码执行（src/core/verify-plan.js）。
   // onStep：一条步骤生成/更新时就交给编排层落库，peek 才能在轮次运行中看到「正在查找资料 / 正在补充查证」。
   async function verifyClaimAgent(contentId, claim, ctx, budget = null, claimIndex = 0, signal = null, onStep = null) {
+    const shared = findSharedVerdict(contentId, claim, "agent", ctx);
+    if (shared) {
+      const reused = cloneSharedVerdict(shared, claim, ctx);
+      registerShared(ctx, claim, reused);
+      return persistVerdict(contentId, claim, reused, ctx.runCtx ?? null);
+    }
+    if (hasUnresolvedTwoDigitYear(claim)) {
+      const t = now();
+      const verdict = aggregateFactVerification({ claim, judged: [], related: [], search: { ok: true }, judgeOk: true, now: t, checkedAt: t });
+      verdict.strategy = "agent";
+      verdict.assessment_basis = renderAssessmentBasis(verdict);
+      verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+      verdict.text = renderVerdict(verdict, ctx);
+      verdict.model = null;
+      verdict.search_provider = null;
+      verdict.search_notes = { strategy: "agent", plan_version: PLAN_VERSION, plan: claim.plan ?? null, skipped: "year_uncertain", steps: [], search_runs: [], requests: { external: 0, cached: 0, model: 0 } };
+      if (ctx.gateOverride) verdict.gate_override = true;
+      return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
+    }
     const startedAt = now();
     const scratch = budget ?? createBudget({ startedAt, limits: ctx?.planLimits ?? planLimitsFor(currentProfile()) });
     const plan = claim.plan ?? {};
@@ -908,47 +1187,236 @@ export function createVerifier(deps = {}) {
       return entry;
     };
 
-    async function fetchOnce(query, step) {
+    async function fetchOnce(query, step, engine = search, maxRequests = Infinity, slot = claimIndex) {
       if (!search) return { ok: false, notes: { reason: "disabled", requests: 0 }, blocked: null };
-      const check = budgetCheck(scratch, { kind: "search", claimIndex, nowMs: now() });
+      const check = budgetCheck(scratch, { kind: "search", claimIndex: slot, nowMs: now() });
       if (!check.ok) {
         record({ step, query, ok: false, requests: 0, reason: check.reason, at_ms: now() - startedAt });
         return { ok: false, notes: { reason: check.reason, requests: 0 }, blocked: check.reason };
       }
       const left = Math.min(
         scratch.limits.maxExternalRequestsPerRound - scratch.external,
-        scratch.limits.maxExternalRequestsPerClaim - (scratch.per_claim[claimIndex] ?? 0),
+        scratch.limits.maxExternalRequestsPerClaim - (scratch.per_claim[slot] ?? 0),
       );
       const entry = record({ step, query, ok: null, requests: 0, from_cache: false, reason: null, at_ms: now() - startedAt });
-      const found = await search.search(query, {
-        maxRequests: Math.max(1, left),
+      const found = await engine.search(query, {
+        maxRequests: Math.min(maxRequests, Math.max(1, left)),
+        includeAlternatives: true,
         signal,
         feature: "verify",
         ...(Number.isFinite(ctx?.searchTimeoutMs) && ctx.searchTimeoutMs > 0 ? { timeoutMs: ctx.searchTimeoutMs } : {}),
       });
       searchRuns.push(searchRun(step, query, found));
       const used = Number.isFinite(found.notes?.requests) ? found.notes.requests : found.notes?.from_cache ? 0 : 1;
-      if (used) budgetSpend(scratch, { kind: "search", claimIndex, count: used });
+      if (used) budgetSpend(scratch, { kind: "search", claimIndex: slot, count: used });
       if (found.notes?.from_cache === true) {
         cachedHits += 1;
         budgetSpend(scratch, { kind: "cache" });
       }
       if (found.provider) providers.push(found.provider);
-      Object.assign(entry, { ok: found.ok === true, requests: used, from_cache: found.notes?.from_cache === true, reason: found.ok ? null : found.notes?.reason ?? "unreachable", at_ms: now() - startedAt });
+      Object.assign(entry, { provider: found.provider ?? null, ok: found.ok === true, requests: used, from_cache: found.notes?.from_cache === true, reason: found.ok ? null : found.notes?.reason ?? "unreachable", at_ms: now() - startedAt });
       if (onStep) onStep(entry);
       return { ...found, blocked: null };
     }
 
+    // 复合断言拆成独立事实逐项核验并共享等价结果：绝不让单条子事实的支持给整句背书。
+    const subfacts = splitCompoundClaim(searchClaim);
+    if (subfacts.length >= 2) {
+      const parts = [];
+      const allSources = [];
+      const seenSourceUrls = new Set();
+      let lastModel = null;
+      const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
+        ? search.supplement : null;
+      for (const [partIdx, sub] of subfacts.entries()) {
+        if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
+        const slot = `${claimIndex}:part:${partIdx}`;
+        const hit = findSharedVerdict(contentId, sub, "agent", ctx);
+        let subVerdict = null;
+        let reused = false;
+        if (hit) {
+          subVerdict = hit;
+          reused = true;
+        } else {
+          const found = await fetchOnce(sub.query, "search", search, 1, slot);
+          if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
+          let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch);
+          subVerdict = evalRes.verdict;
+          lastModel = evalRes.model ?? lastModel;
+          const partGap = gapOf(subVerdict);
+          const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex: slot, nowMs: now() });
+          if (!partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound) {
+            budgetSpend(scratch, { kind: "refine", claimIndex: slot });
+            budgetSpend(scratch, { kind: "model" });
+            const decision = await ai.refineSearchPlan({
+              claim: sub,
+              plan: sub.plan ?? {},
+              gap: partGap,
+              missing: [...new Set((evalRes.judged ?? []).map((s) => s.missing).filter(Boolean))],
+              leads: evalRes.leads ?? [],
+              asked: [sub.query],
+              sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+            });
+            const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
+              : supplement ? originalSourceQuery(sub.query, sub) : "";
+            if (refineQuery) {
+              const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, slot);
+              if (!signal?.aborted && !isRunStopped(ctx.runCtx) && second.ok && (second.results?.length || second.alternatives?.length)) {
+                const merged = {
+                  ...second,
+                  results: mergeSearchResults(found.results, second.results),
+                  alternatives: mergeSearchResults(found.alternatives, second.alternatives),
+                  notes: { ...second.notes, attempts: [...(found.notes?.attempts ?? []), ...(second.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? startedAt, second.notes?.fetched_at ?? startedAt) },
+                };
+                const again = await evaluate(sub, merged, now(), ctx.bodyLedger, scratch, evalRes.judged);
+                if (again.verdict.assessment_reason !== "judge_unavailable") {
+                  subVerdict = again.verdict;
+                  lastModel = again.model ?? lastModel;
+                }
+              }
+            }
+          }
+          registerShared(ctx, sub, subVerdict);
+        }
+        parts.push({
+          text: sub.text,
+          claim: { text: sub.text, kind: sub.kind, t: sub.t, context: sub.context, semantic: sub.semantic },
+          query: sub.query,
+          assessment: subVerdict.assessment,
+          assessment_label: subVerdict.assessment_label,
+          assessment_reason: subVerdict.assessment_reason ?? null,
+          sources: subVerdict.assessment_sources ?? subVerdict.sources ?? [],
+          ...(reused ? { reused: true } : {}),
+        });
+        for (const s of subVerdict.assessment_sources ?? subVerdict.sources ?? []) {
+          if (s?.url && !seenSourceUrls.has(s.url)) {
+            seenSourceUrls.add(s.url);
+            allSources.push(s);
+          }
+        }
+      }
+      if (signal?.aborted || isRunStopped(ctx.runCtx)) throw new Error("核验已中止");
+      const t = now();
+      const isSup = (a) => a === "strong_support" || a === "weak_support";
+      const isCon = (a) => a === "strong_contradict" || a === "weak_contradict";
+      const anyConflicting = parts.some((p) => p.assessment === "conflicting");
+      const anySupport = parts.some((p) => isSup(p.assessment));
+      const anyContradict = parts.some((p) => isCon(p.assessment));
+      const allSupport = parts.length === subfacts.length && parts.every((p) => isSup(p.assessment));
+      const allStrongSupport = allSupport && parts.every((p) => p.assessment === "strong_support");
+      const failed = parts.find((p) => TRANSIENT.has(p.assessment_reason));
+      let assessment = "undetermined";
+      let reason = null;
+      if (anyConflicting || (anyContradict && anySupport)) assessment = "conflicting";
+      else if (anyContradict) assessment = parts.some((p) => p.assessment === "strong_contradict") ? "strong_contradict" : "weak_contradict";
+      else if (allSupport) assessment = allStrongSupport ? "strong_support" : "weak_support";
+      else reason = failed?.assessment_reason ?? (allSources.length ? "no_relevant" : "no_sources");
+
+      const baseVerdict = aggregateFactVerification({
+        claim: searchClaim,
+        judged: [],
+        related: [],
+        search: failed?.assessment_reason === "search_unavailable" ? { ok: false, reason: "unreachable" } : { ok: true },
+        judgeOk: failed?.assessment_reason !== "judge_unavailable",
+        now: t,
+        checkedAt: t,
+      });
+      const supportVotes = allSources.filter((s) => s.stance === "support" && s.fact_vote);
+      const contradictVotes = allSources.filter((s) => s.stance === "contradict" && s.fact_vote);
+      const countTiers = (list) => ({
+        tier1: list.filter((s) => s.fact_source?.tier === 1).length,
+        tier2: list.filter((s) => s.fact_source?.tier === 2).length,
+      });
+      const verdict = {
+        ...baseVerdict,
+        verdict: assessment === "strong_support" ? "consistent" : assessment === "strong_contradict" ? "contradicted" : assessment === "conflicting" ? "partially_off" : "undetermined",
+        reason: assessment === "undetermined" ? reason : null,
+        assessment,
+        assessment_label: ASSESSMENT_LABELS[assessment],
+        assessment_reason: reason,
+        assessment_sources: allSources,
+        assessment_counts: { support: countTiers(supportVotes), contradict: countTiers(contradictVotes) },
+        sources: allSources,
+        parts,
+        auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && contradictVotes.length >= 2),
+        strategy: "agent",
+        search_provider: [...new Set(providers)].join("+") || search?.provider || null,
+        model: lastModel,
+        search_notes: {
+          strategy: "agent",
+          plan_version: PLAN_VERSION,
+          plan,
+          compound_parts: parts.length,
+          steps,
+          search_runs: searchRuns,
+          requests: { external: scratch.external - externalBefore, cached: cachedHits, model: scratch.model - modelBefore },
+        },
+      };
+      verdict.assessment_basis = parts.map((p) => "「" + p.text + "」" + (TRANSIENT.has(p.assessment_reason) ? "查证服务不可用" : p.assessment_label)).join("；");
+      verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+      verdict.text = "「" + claim.text + "」" + verdict.assessment_basis;
+      if (ctx.gateOverride) verdict.gate_override = true;
+      registerShared(ctx, claim, verdict);
+      return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
+    }
+
+    // 两个并列年份各用一次首查，仍共用原句的两次检索预算。只有整句证据能给整句计票。
+    const checks = yearChecks(searchClaim);
+    if (checks.length) {
+      const parts = [];
+      let combined = { ok: true, results: [], alternatives: [] };
+      for (const part of checks) {
+        if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
+        const found = await fetchOnce(part.query, "search", search, 1);
+        if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
+        const result = await evaluate(part, found, now(), ctx.bodyLedger, scratch);
+        const v = result.verdict;
+        parts.push({ year: part.context.focus_year, query: part.query, assessment: v.assessment,
+          assessment_label: v.assessment_label, assessment_reason: v.assessment_reason, sources: v.assessment_sources });
+        combined.results = mergeSearchResults(combined.results, found.results);
+        combined.alternatives = mergeSearchResults(combined.alternatives, found.alternatives);
+      }
+      if (signal?.aborted || isRunStopped(ctx.runCtx)) throw new Error("核验已中止");
+      const failed = parts.find((p) => TRANSIENT.has(p.assessment_reason));
+      const complete = parts.length === checks.length && parts.every((p) => p.assessment !== "undetermined");
+      const t = now();
+      const whole = complete && !signal?.aborted && scratch.model + (ctx.remainingClaims ?? 0) < scratch.limits.maxModelCallsPerRound && budgetCheck(scratch, { kind: "model", nowMs: t }).ok
+        ? await evaluate(searchClaim, combined, t, null, scratch) : null;
+      const verdict = whole?.verdict ?? aggregateFactVerification({ claim: searchClaim, now: t, checkedAt: t,
+        search: failed?.assessment_reason === "search_unavailable" ? { ok: false, reason: "unreachable" } : { ok: true },
+        judgeOk: failed?.assessment_reason !== "judge_unavailable" });
+      if (!whole && !failed && parts.some((p) => p.sources.length)) verdict.assessment_reason = "no_relevant";
+      verdict.parts = parts;
+      verdict.strategy = "agent";
+      verdict.search_provider = [...new Set(providers)].join("+") || search?.provider || null;
+      verdict.model = whole?.model ?? null;
+      verdict.search_notes = { strategy: "agent", plan_version: PLAN_VERSION, plan, steps, search_runs: searchRuns,
+        requests: { external: scratch.external - externalBefore, cached: cachedHits, model: scratch.model - modelBefore } };
+      verdict.assessment_basis = parts.map((p) => p.year + " " + p.assessment_label).join("，");
+      verdict.assessment_scope = renderEvidenceScope(verdict, ctx, true);
+      verdict.text = "「" + claim.text + "」" + verdict.assessment_basis;
+      if (ctx.gateOverride) verdict.gate_override = true;
+      return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
+    }
     const first = await fetchOnce(primaryQuery, "search");
-    let { verdict, model, notes, judged } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch);
+    let { verdict, model, notes, judged, leads = [] } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch);
     let stopReason = null;
     let refine = null;
 
     const gap = gapOf(verdict);
+    const firstPass = {
+      assessment: verdict.assessment, reason: verdict.assessment_reason ?? null,
+      judged: judged?.length ?? 0, primary_sources: (judged ?? []).filter((s) => s.fact_source?.tier === 1).length,
+      body_outcome: notes?.body?.outcome ?? null,
+      additional_sources: notes?.additional_sources ?? [], lead_count: leads.length,
+    };
+    const missing = [...new Set((judged ?? []).map((s) => s.missing).filter(Boolean))];
+    const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
+      ? search.supplement : null;
     // 首次检索就没跑成（额度/期限）时，停止原因就是那个原因，不要盖成"不可补查"
     const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() });
     if (blocked) stopReason = blocked;
-    else if (scratch.model + 2 > scratch.limits.maxModelCallsPerRound) stopReason = "over_budget";
+    else if (scratch.model + 2 + (ctx.remainingClaims ?? 0) > scratch.limits.maxModelCallsPerRound) stopReason = "over_budget";
     else {
       budgetSpend(scratch, { kind: "refine", claimIndex });
       budgetSpend(scratch, { kind: "model" });
@@ -956,33 +1424,47 @@ export function createVerifier(deps = {}) {
         claim: searchClaim,
         plan,
         gap,
+        missing,
+        leads,
         asked: seen,
         sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
       });
       record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
-      if (decision.degraded === true) stopReason = "model_unavailable";
-      else if (decision.action !== "search") stopReason = decision.reason ?? "model_stop";
+      // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
+      const query = decision.action === "search" && !decision.degraded ? decision.query
+        : supplement ? originalSourceQuery(primaryQuery, searchClaim) : "";
+      if (!query) stopReason = decision.degraded ? "model_unavailable" : decision.reason ?? "model_stop";
       else {
-        seen.push(decision.query);
-        const second = await fetchOnce(decision.query, "refine_search");
-        refine = { query: decision.query, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null };
+        seen.push(query);
+        const second = await fetchOnce(query, "refine_search", supplement ?? search);
+        refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null };
         if (second.blocked) stopReason = second.blocked;
-        else if (second.ok && (second.results?.length ?? 0) > 0) {
+        else if (second.ok && (second.results?.length || second.alternatives?.length)) {
           // 补查不删除首次的任何候选：两份结果合并去重后重新判断（来源选择仍是确定性规则）
           const merged = {
             ...second,
             results: mergeSearchResults(first.results, second.results),
+            alternatives: mergeSearchResults(first.alternatives, second.alternatives),
             notes: {
               ...second.notes,
               attempts: [...(first.notes?.attempts ?? []), ...(second.notes?.attempts ?? [])],
               fetched_at: Math.min(first.notes?.fetched_at ?? startedAt, second.notes?.fetched_at ?? startedAt),
             },
           };
-          const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch);
-          refine.added = second.results.length;
-          verdict = again.verdict;
-          model = again.model ?? model;
-          notes = again.notes;
+          const before = mergeSearchResults(first.results, first.alternatives);
+          refine.added = mergeSearchResults(merged.results, merged.alternatives).length - before.length;
+          // 同一页首次字面未命中、补查进入常规候选时，允许重选但不算新增 URL。
+          const promoted = merged.results.length > mergeSearchResults(first.results, []).length;
+          if (refine.added <= 0 && !promoted) stopReason = "no_added_evidence";
+          else {
+            const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch, judged);
+            if (again.verdict.assessment_reason === "judge_unavailable") stopReason = "model_unavailable";
+            else {
+              verdict = again.verdict;
+              model = again.model ?? model;
+              notes = { ...again.notes, ...(!again.notes.body && notes?.body ? { body: notes.body } : {}) };
+            }
+          }
           record({ step: "merge", queries: [...seen], added: refine.added, at_ms: now() - startedAt });
         } else {
           // 补查失败或没有新结果：保留首次证据与结论，只记录降级原因
@@ -1009,6 +1491,8 @@ export function createVerifier(deps = {}) {
         anchors: Array.isArray(plan.anchors) ? plan.anchors : [],
       },
       gap,
+      missing,
+      first_pass: firstPass,
       steps,
       search_runs: searchRuns,
       stop_reason: stopReason,
@@ -1017,6 +1501,7 @@ export function createVerifier(deps = {}) {
       escalation: null, // agent 不再叠加旧的"无感补问另一家"链：兜底与补查共用同一份预算
     };
     if (ctx.gateOverride) verdict.gate_override = true;
+    registerShared(ctx, claim, verdict);
     return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
   }
 
@@ -1030,7 +1515,9 @@ export function createVerifier(deps = {}) {
   async function runPipeline(contentId, options) {
     const profile = currentProfile();
     const activeStrategy = strategyFor(profile);
-    const limits = planLimitsFor(profile);
+    const manualLimit = options.trigger === "manual" && !options.retryFailed && Number.isInteger(deps.manualLimit)
+      ? Math.min(20, Math.max(1, deps.manualLimit)) : null;
+    const limits = planLimitsFor(profile, manualLimit);
     const retryFailed = options.retryFailed === true && !options.force;
     const snapshot = inputSnapshot(contentId, true);
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
@@ -1057,7 +1544,7 @@ export function createVerifier(deps = {}) {
     let activeLimits = limits;
     let budget = !retryFailed && activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
     const controller = new AbortController();
-    const runCtx = { controller, gen: resetGen, cancelled: false, round };
+    const runCtx = { controller, gen: resetGen, cancelled: false, round, budget, manualLimit };
     activeRuns.set(contentId, runCtx);
     saveRound(round, runCtx);
     let timer = !retryFailed && budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
@@ -1076,7 +1563,7 @@ export function createVerifier(deps = {}) {
         const gate = gateVerification(item, profile);
         const override = options.overrideGate === true && gate.status !== "eligible";
         round.gate_override = override;
-        const stored = typeof store.getVerifications === "function" ? store.getVerifications(contentId) : [];
+        const stored = storedFor(contentId);
         const freshIdentities = new Set();
         const failedStored = [];
         for (const verdict of stored) {
@@ -1098,6 +1585,7 @@ export function createVerifier(deps = {}) {
           const prevFatalError = Array.isArray(prevRound?.errors) && prevRound.errors.some((e) => !TRANSIENT.has(e));
           const sameInputAsPrev = Boolean(prevRound?.input_version) && prevRound.input_version === snapshot.input_version;
           const needReextract = !prevRound
+            || failedStored.some((v) => !recover(v, contentId))
             || prevRound.status === "interrupted"
             || prevRound.deadline_exceeded === true
             || prevFatalError
@@ -1146,7 +1634,7 @@ export function createVerifier(deps = {}) {
             round.deferred = Array.isArray(prevRound?.deferred) ? prevRound.deferred : [];
             const seenRetry = new Set();
             retryClaims = [];
-            for (const entry of [...failedStored.map((v) => v.claim), ...pendingEntries.map((p) => p.claim)]) {
+            for (const entry of [...failedStored.map((v) => recover(v, contentId)), ...pendingEntries.map((v) => recover(v, contentId))]) {
               const id = claimIdentity(entry);
               if (!entry?.text || freshIdentities.has(id) || seenRetry.has(id)) continue;
               seenRetry.add(id);
@@ -1189,11 +1677,13 @@ export function createVerifier(deps = {}) {
       if (base.gate.status !== "eligible" && base.gate_override !== true) round.status = base.gate.status;
       else if (base.degraded) { round.status = "failed"; round.errors.push(activeStrategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
-        const claimQueue = retryFailed ? retryClaims : base.claims;
+        const claimQueue = mergeContinuations(retryFailed ? retryClaims : base.claims);
+        const sharedPool = [];
         if (retryFailed && freshStored.length) {
           for (const reusedVerdict of freshStored) {
             round.reused++;
             round.results.push(reusedVerdict);
+            if (reusedVerdict?.claim) sharedPool.push({ claim: reusedVerdict.claim, verdict: reusedVerdict });
           }
         }
         const searchTimeoutMs = retryFailed ? retrySearchTimeoutMs : null;
@@ -1227,7 +1717,7 @@ export function createVerifier(deps = {}) {
                 const verdict = await verifyClaim(
                   contentId,
                   current.claim,
-                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, runCtx },
+                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, sharedPool, force: options.force === true, runCtx },
                   budget,
                   current.index,
                   controller.signal,
@@ -1278,7 +1768,7 @@ export function createVerifier(deps = {}) {
               saveRound(round, runCtx);
             };
             try {
-              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, runCtx }, budget, index, controller.signal, onStep);
+              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, remainingClaims: claimQueue.length - index - 1, sharedPool, force: options.force === true, runCtx }, budget, index, controller.signal, onStep);
               if (isRunStopped(runCtx)) break;
               round.checked++;
               round.results.push(verdict);
@@ -1393,7 +1883,7 @@ export function createVerifier(deps = {}) {
       if (last && inputSnapshot(contentId).new_chars < sched.min_new_chars) return { status: "waiting", reason: "need_new_text" };
     }
     const retryFailed = options.retryFailed === true && !options.force && options.trigger !== "auto";
-    if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && (last.status === "no_claims" || (store.getVerifications?.(contentId) ?? []).every((v) => fresh(v, activeStrategy)))) return { status: last.status };
+    if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && !pendingFor(contentId).length && storedFor(contentId).every((v) => fresh(v, activeStrategy))) return { status: last.status };
     run(contentId, options).catch(() => log("[verifier] run failed"));
     return { status: "running" };
   }

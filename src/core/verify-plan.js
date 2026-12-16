@@ -74,8 +74,10 @@ function buildAnchors(raw, input) {
     if (!at) continue; // 锚点回不到输入：丢弃，不猜
     // 没标种类就当软锚点（condition）：宁可少拦一次改写，也不因为凭空假定"这是对象"而拒绝合法查询。
     const kind = typeof entry === "object" && ANCHOR_KINDS.includes(String(entry?.kind ?? "").trim()) ? String(entry.kind).trim() : "condition";
+    const rawResolved = typeof entry === "object" && typeof entry?.resolved === "string" ? norm(entry.resolved) : "";
+    const resolved = kind === "year" && /^(?:1\d|20)\d{2}\s*年?$/.test(rawResolved) ? rawResolved.replace(/\s*年?$/, "年") : null;
     seen.add(quote);
-    out.push({ quote, kind, from: at.from, i: at.i, t: at.t });
+    out.push({ quote, kind, from: at.from, i: at.i, t: at.t, ...(resolved ? { resolved } : {}) });
     if (out.length >= VERIFY_PLAN.maxAnchors) break;
   }
   return out;
@@ -122,8 +124,16 @@ export function hardAnchors(anchors) {
 // 改写后的查询丢了哪几个硬锚点（返回缺失的引文，空数组表示没丢）
 export function lostAnchors(query, anchors) {
   const text = key(query);
-  if (!text) return hardAnchors(anchors).map((a) => a.quote);
-  return hardAnchors(anchors).filter((a) => !text.includes(key(a.quote))).map((a) => a.quote);
+  if (!text) return hardAnchors(anchors).map((a) => (a.kind === "year" && a.resolved ? a.resolved : a.quote));
+  return hardAnchors(anchors).filter((a) => {
+    if (text.includes(key(a.quote))) return false;
+    if (a.kind === "year" && typeof a.resolved === "string") {
+      const rk = key(a.resolved);
+      const digits = rk.replace(/年$/, "");
+      if (rk && (text.includes(rk) || (digits.length === 4 && text.includes(digits)))) return false;
+    }
+    return true;
+  }).map((a) => (a.kind === "year" && a.resolved ? a.resolved : a.quote));
 }
 
 // null = 可以检索；否则返回拒绝原因码
@@ -221,12 +231,49 @@ export function refineStopReason({ gap, budget, claimIndex = 0, nowMs = 0 } = {}
   return null;
 }
 
+// 仅在检索事件日期时允许用年份找原件，并将已确认世纪的两位年份展开为四位年份。立场判断始终接收原始锚点。
+export function retrievalAnchors(anchors, kind) {
+  return (anchors ?? []).map((a) => {
+    if (a?.kind === "year" && typeof a.resolved === "string" && /^(?:1\d|20)\d{2}年?$/.test(a.resolved)) {
+      return { ...a, quote: a.resolved };
+    }
+    if (kind === "event" || kind === "time") {
+      const match = a?.kind === "year" && /^(\d{4})年\s*\d{1,2}月\s*\d{1,2}[日号]$/u.exec(a.quote);
+      if (match) return { ...a, quote: match[1] };
+    }
+    return a;
+  });
+}
+
 // 模型提出的补查动作：stop / search。search 的查询必须过 queryProblem，否则按拒绝原因改成 stop。
 export function validateRefine(raw, options = {}) {
   const entry = raw && typeof raw === "object" ? raw : {};
   if (String(entry.action ?? "").trim() !== "search") return { action: "stop", query: "", reason: "model_stop" };
   const query = normaliseQuery(entry.query);
-  const problem = queryProblem(query, options);
+  const anchors = retrievalAnchors(options.anchors, options.kind);
+  // 允许省略月日，但不能把原日期换成另一个日期。
+  const changedDate = anchors?.some((a, i) => a !== options.anchors[i] &&
+    /\d{1,2}月\s*\d{1,2}[日号]/u.test(query) && !key(query).includes(key(options.anchors[i].quote)));
+  const problem = queryProblem(query, { ...options, anchors: changedDate ? options.anchors : anchors });
   if (problem) return { action: "stop", query: "", reason: problem };
   return { action: "search", query, reason: null };
+}
+
+// 当模型无法给出安全的新词时，第二家可带原查询寻找原件，不直接复用被拒绝的模型文字。
+export function originalSourceQuery(primary, claim) {
+  if (claim?.kind === "time" || claim?.kind === "event") {
+    const anchors = retrievalAnchors(claim.plan?.anchors, claim.kind);
+    const shorter = norm(primary).replace(/(\d{4}年)\s*\d{1,2}月\s*\d{1,2}[日号]/gu, "$1");
+    if (shorter !== norm(primary)) {
+      const candidate = normaliseQuery(shorter + " 时间线");
+      if (!queryProblem(candidate, { anchors })) return candidate;
+    }
+  }
+  const text = [primary, claim?.plan?.evidence_needed].filter(Boolean).join(" ");
+  const hint = /统计|人口|同比|环比|年末|年度|增加值|增速|生产总值|收入|财政/.test(text) ? "统计公报"
+    : /规格|参数|型号|版本|芯片|处理器|屏幕|容量|电池|刷新率/i.test(text) ? "官方文档"
+      : claim?.kind === "event" || claim?.kind === "time" ? "官方公告" : "原始资料";
+  const query = norm(primary);
+  if (!query || queryProblem(query)) return "";
+  return query.includes(hint) || [...query].length + hint.length + 1 > VERIFY_PLAN.maxQueryChars ? query : query + " " + hint;
 }

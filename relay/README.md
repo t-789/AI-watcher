@@ -1,6 +1,6 @@
 # AI Watcher 远程中转站（`relay/`）
 
-零第三方依赖的 Node.js ≥22.13 ESM 服务，负责统一鉴权、邀请码注册、整数单位积分原子预扣/结算/回滚、校园网友好型限流以及上游 LLM / 博查代理。
+零第三方依赖的 Node.js ≥22.13 ESM 服务，负责统一鉴权、邀请码注册、整数单位积分原子预扣/结算/回滚、校园网友好型限流以及上游 LLM、博查和可选的 DeepSeek Search 代理。
 
 ## 快速本地启动
 
@@ -11,6 +11,14 @@
    npm start
    ```
 3. 启动时会先执行 `LLM_BASE_URL` + `LLM_MODEL` 连通性自检；失败则直接退出（退出码 1），不监听端口。
+
+## 事实核验的补充检索
+
+1. 先升级 relay，再更新桌面端。使用 DeepSeek 官方模型时，保留已有的 `LLM_API_KEY` 和 `BOCHA_API_KEY`，服务重启后搜索自动复用模型密钥。共用要求 `LLM_PROVIDER=deepseek` 且模型地址为 `https://api.deepseek.com` 或其 `/v1` 路径。其他供应商或兼容网关可单独配置 `DEEPSEEK_SEARCH_API_KEY`，独立密钥优先。已有用量表启动时增补 `deepseek_search_count`，原博查计数保持原义。
+2. 登录后刷新额度，检查 `GET /v1/me` 的 `deepseek_search_enabled` 和 `deepseek_search_count_today`。旧服务缺少能力字段时，客户端继续使用博查。旧客户端可继续用 `/v1/web-search`。
+3. 客户端在博查证据不足时调用 `POST /v1/tools/search`，沿用登录鉴权、博查用户频率上限以及个人与全站额度。仅接收非空 query（最多 128 个字符）及 count，固定向 DeepSeek 官方搜索发送 `need_content=false`。仅返回标题、网址、摘要、片段和日期。
+4. 博查默认每次 0.3 积分，补查默认每次 0.4 积分，由 `COST_DEEPSEEK_SEARCH_CREDITS` 调整。两者都先预扣。补查出错、响应格式不符或结果数组为空时退回积分，客户端本地外部请求次数照记。积分和供应商账单分别计算。
+5. 兼容之前的配置，显式设置空的 `DEEPSEEK_SEARCH_API_KEY=` 会停用补查。如果之前复制过这一空行，删掉整行并重启服务即可自动共用。停用时补查接口返回 503，客户端保留首查材料。
 
 ## 华为云部署
 

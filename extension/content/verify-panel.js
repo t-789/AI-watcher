@@ -205,6 +205,9 @@
 .vp-other-row:last-child { border-bottom: 0; }
 .vp-other-claim { background: transparent; border: 0; padding: 0; text-align: left; font: inherit; font-size: var(--aw-small); color: var(--aw-ink); cursor: pointer; overflow-wrap: anywhere; max-width: 100%; }
 .vp-other-claim-static { color: var(--aw-ink); overflow-wrap: anywhere; }
+.vp-parts { flex-basis: 100%; min-width: 0; color: var(--aw-secondary); font-size: var(--aw-small); line-height: 1.55; overflow-wrap: anywhere; }
+.vp-claim .vp-parts { padding: 6px 13px; }
+.vp-parts a { color: var(--aw-accent); }
 .vp-other-note { color: var(--aw-secondary); margin-left: auto; overflow-wrap: anywhere; font-size: var(--aw-xs); }
 .vp-scope-body { padding: 10px 12px 12px; border-top: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 5px; font-size: var(--aw-xs); line-height: 1.58; color: var(--aw-secondary); background: var(--aw-surface-subtle); }
 .vp-fb-bar { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--aw-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -801,6 +804,7 @@
     box.appendChild(head);
 
     box.appendChild(h("div", "vp-claim-text", "「" + claimText + "」"));
+    appendParts(box, item);
 
     const sources = (item.assessment_sources ?? item.sources) || [];
     const coreSources = pickCoreGuardianSources(sources, assessment);
@@ -947,6 +951,24 @@
     return box;
   }
 
+  function appendParts(container, item) {
+    if (!assessmentOf(item) || !Array.isArray(item.parts) || !item.parts.length) return;
+    const list = h("div", "vp-parts");
+    for (const part of item.parts) {
+      const label = TRANSIENT_REASONS.has(part.assessment_reason) ? "查证服务不可用" : part.assessment_label;
+      const head = part.year ? part.year : (part.text ? "「" + part.text + "」" : "分项");
+      const line = h("div", null, head + " · " + label);
+      for (const source of part.sources ?? []) {
+        if (!source.fact_vote) continue;
+        const a = link(source.url, source.title || source.site || source.url);
+        if (a) line.append(" ", a);
+        if (source.quote) line.appendChild(h("div", null, "「" + source.quote + "」"));
+      }
+      list.appendChild(line);
+    }
+    container.appendChild(list);
+  }
+
   function renderOtherClaim(item, index) {
     const assessment = assessmentOf(item);
     const claim = item.claim || {};
@@ -996,7 +1018,11 @@
       note.textContent = item.assessment_reason === "year_uncertain" ? "年份可能缺字，请核对原音"
         : TRANSIENT_REASONS.has(item.assessment_reason) ? "查证服务不可用" : "资料不足";
     }
+    if (assessment === "undetermined" && item.parts?.length) {
+      note.textContent = item.parts.every((p) => p?.year) ? "分年核验，整句待补证" : "分项核验，整句待补证";
+    }
     row.appendChild(note);
+    appendParts(row, item);
     return row;
   }
 
@@ -1092,6 +1118,8 @@
     const undeterminedItems = others.filter((it) => assessmentOf(it) === "undetermined");
     const hasServiceUnavailable = undeterminedItems.some((it) => TRANSIENT_REASONS.has(it.assessment_reason));
     const currentCount = supportCount + undeterminedItems.length;
+    if (supportCount && undeterminedItems.length) return supportCount + " 处有资料支持，" + undeterminedItems.length + " 处待补证";
+    if (supportCount && currentCount < items.length) return supportCount + " 处有资料支持，" + (items.length - currentCount) + " 处需重新核验";
     if (supportCount > 0) return "已核对 " + items.length + " 处说法，未发现与资料不符的内容";
     if (currentCount > 0 && hasServiceUnavailable) return "查证服务暂不可用，可稍后重试";
     if (currentCount > 0) return "已核对 " + items.length + " 处说法，资料不足暂无法判断";
@@ -1467,7 +1495,7 @@
     v.startedAt = Date.now();
     v.giveUpMs = retryFailed
       ? Math.min(RETRY_GIVE_UP_MAX_MS, Math.max(RUN_GIVE_UP_MS, RETRY_GIVE_UP_BASE_MS + failedCount * RETRY_GIVE_UP_PER_CLAIM_MS))
-      : RUN_GIVE_UP_MS;
+      : trigger === "manual" ? RETRY_GIVE_UP_MAX_MS + 30000 : RUN_GIVE_UP_MS;
     v.nextAutoAt = Date.now() + (sched.cooldown_ms || 60000);
     v.phase = "running";
     v.failure = "";

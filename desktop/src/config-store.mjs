@@ -1,4 +1,3 @@
-import { safeStorage } from "electron";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -33,7 +32,7 @@ function unavailableEncryptionMessage() {
   return "当前系统安全凭据存储不可用，无法安全保存密钥。";
 }
 
-export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }) {
+export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log = () => {} }) {
   function encryptValue(plain) {
     const text = cleanSecretInput(plain);
     if (!text) return null;
@@ -91,6 +90,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       role: "user",
       expiresAt: null,
       model: "",
+      deepseekSearchEnabled: false,
       tokenEnc: null,
     },
     byok: {
@@ -98,6 +98,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       model: DEFAULT_MODEL_NAME,
       modelKeyEnc: null,
       searchKeyEnc: null,
+      supplementKeyEnc: null,
     },
     asr: {
       enabled: false,
@@ -139,6 +140,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
           role: raw.relay.role === "admin" ? "admin" : "user",
           expiresAt: Number.isFinite(raw.relay.expiresAt) ? raw.relay.expiresAt : null,
           model: typeof raw.relay.model === "string" ? raw.relay.model : "",
+          deepseekSearchEnabled: raw.relay.deepseekSearchEnabled === true,
           tokenEnc: typeof raw.relay.tokenEnc === "string" ? raw.relay.tokenEnc : null,
         };
       }
@@ -153,6 +155,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
           baseUrl: normaliseUrl(raw.byok.baseUrl) || DEFAULT_MODEL_BASE_URL,
           model: migratedModel,
           modelKeyEnc: savedModelKeyEnc,
+          supplementKeyEnc: typeof raw.byok.supplementKeyEnc === "string" ? raw.byok.supplementKeyEnc : null,
           searchKeyEnc: typeof raw.byok.searchKeyEnc === "string" ? raw.byok.searchKeyEnc : null,
         };
       }
@@ -187,6 +190,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
   function getPublicConfig() {
     const relayToken = getRelayToken();
     const modelKeyPlain = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
+    const supplementKeyPlain = decryptValue(data.byok.supplementKeyEnc, "byok.supplementKey");
     const searchKeyPlain = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
     return {
       mode: data.mode,
@@ -209,12 +213,15 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
         role: data.relay.role,
         expiresAt: data.relay.expiresAt,
         model: data.relay.model,
+        deepseekSearchEnabled: data.relay.deepseekSearchEnabled,
       },
       byok: {
         baseUrl: data.byok.baseUrl,
         model: data.byok.model,
         hasModelKey: Boolean(modelKeyPlain),
         hasSearchKey: Boolean(searchKeyPlain),
+        hasSupplementKey: Boolean(supplementKeyPlain),
+        supplementKeyLocked: Boolean(data.byok.supplementKeyEnc) && !supplementKeyPlain,
         modelKeyLocked: Boolean(data.byok.modelKeyEnc) && !modelKeyPlain,
         searchKeyLocked: Boolean(data.byok.searchKeyEnc) && !searchKeyPlain,
       },
@@ -235,6 +242,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       }
       return {
         mode: "relay",
+        deepseekSearchEnabled: data.relay.deepseekSearchEnabled,
         model: {
           baseUrl: `${relayUrl}/v1`,
           model: data.relay.model || DEFAULT_MODEL_NAME,
@@ -252,12 +260,14 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     }
     if (data.mode === "byok") {
       const modelKey = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
+      const supplementKey = decryptValue(data.byok.supplementKeyEnc, "byok.supplementKey");
       const searchKey = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
       return {
         mode: "byok",
         model: modelKey
           ? { baseUrl: data.byok.baseUrl || DEFAULT_MODEL_BASE_URL, model: data.byok.model || DEFAULT_MODEL_NAME, key: modelKey }
           : null,
+        supplement: supplementKey ? { key: supplementKey } : null,
         search: searchKey ? { baseUrl: null, key: searchKey } : null,
         account: null,
       };
@@ -265,8 +275,9 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     return { mode: "offline", model: null, search: null, account: null };
   }
 
-  function setRelaySession({ token, username, role, expiresAt, model }) {
+  function setRelaySession({ token, username, role, expiresAt, model, deepseekSearchEnabled }) {
     data.relay.tokenEnc = encryptValue(token);
+    data.relay.deepseekSearchEnabled = deepseekSearchEnabled === true;
     data.relay.username = String(username ?? "");
     data.relay.role = role === "admin" ? "admin" : "user";
     data.relay.expiresAt = Number.isFinite(expiresAt) ? expiresAt : null;
@@ -282,32 +293,38 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     data.relay.role = "user";
     data.relay.expiresAt = null;
     data.relay.model = "";
+    data.relay.deepseekSearchEnabled = false;
     if (switchToOffline && data.mode === "relay") {
       data.mode = "offline";
     }
     persist();
   }
 
-  function saveByok({ baseUrl, model, modelKey, searchKey, clearModelKey = false, clearSearchKey = false, activate = true }) {
+  function saveByok({ baseUrl, model, modelKey, searchKey, supplementKey, clearSupplementKey = false, clearModelKey = false, clearSearchKey = false, activate = true }) {
     const nextBaseUrl = normaliseUrl(baseUrl) || DEFAULT_MODEL_BASE_URL;
     const nextModel = String(model ?? "").trim() || DEFAULT_MODEL_NAME;
     const cleanedModelKey = cleanSecretInput(modelKey);
     const cleanedSearchKey = cleanSecretInput(searchKey);
+    const cleanedSupplementKey = cleanSecretInput(supplementKey);
     const baseChanged = normaliseUrl(data.byok.baseUrl) !== nextBaseUrl;
+    const next = { ...data.byok };
     if (clearModelKey) {
-      data.byok.modelKeyEnc = null;
+      next.modelKeyEnc = null;
     } else if (cleanedModelKey) {
-      data.byok.modelKeyEnc = encryptValue(cleanedModelKey);
-    } else if (baseChanged && data.byok.modelKeyEnc) {
+      next.modelKeyEnc = encryptValue(cleanedModelKey);
+    } else if (baseChanged && next.modelKeyEnc) {
       throw new Error("更换模型接口地址后，必须重新填写该地址对应的 API Key");
     }
 
     if (clearSearchKey) {
-      data.byok.searchKeyEnc = null;
+      next.searchKeyEnc = null;
     } else if (cleanedSearchKey) {
-      data.byok.searchKeyEnc = encryptValue(cleanedSearchKey);
+      next.searchKeyEnc = encryptValue(cleanedSearchKey);
     }
 
+    if (clearSupplementKey) next.supplementKeyEnc = null;
+    else if (cleanedSupplementKey) next.supplementKeyEnc = encryptValue(cleanedSupplementKey);
+    data.byok = next;
     data.byok.baseUrl = nextBaseUrl;
     data.byok.model = nextModel;
     if (activate) {
@@ -317,11 +334,12 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     persist();
   }
 
-  function resolveByokDraft({ baseUrl, model, modelKey, searchKey } = {}) {
+  function resolveByokDraft({ baseUrl, model, modelKey, searchKey, supplementKey, clearSupplementKey = false } = {}) {
     const nextBaseUrl = normaliseUrl(baseUrl) || data.byok.baseUrl || DEFAULT_MODEL_BASE_URL;
     const nextModel = String(model ?? "").trim() || data.byok.model || DEFAULT_MODEL_NAME;
     const cleanedModelKey = cleanSecretInput(modelKey);
     const cleanedSearchKey = cleanSecretInput(searchKey);
+    const cleanedSupplementKey = cleanSecretInput(supplementKey);
     const resolvedModelKey = cleanedModelKey
       ? cleanedModelKey
       : (normaliseUrl(data.byok.baseUrl) === nextBaseUrl ? decryptValue(data.byok.modelKeyEnc, "byok.modelKey") : "");
@@ -331,6 +349,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     return {
       model: { baseUrl: nextBaseUrl, model: nextModel, key: resolvedModelKey },
       search: { baseUrl: null, key: resolvedSearchKey },
+      supplement: { key: clearSupplementKey ? "" : cleanedSupplementKey || decryptValue(data.byok.supplementKeyEnc, "byok.supplementKey") },
     };
   }
 
@@ -351,6 +370,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       data.relay.role = "user";
       data.relay.expiresAt = null;
       data.relay.model = "";
+      data.relay.deepseekSearchEnabled = false;
       persist();
       return { changed: true };
     }
@@ -381,8 +401,12 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
     persist();
   }
 
-  function updateRelayMeta({ username, role, model } = {}) {
+  function updateRelayMeta({ username, role, model, deepseekSearchEnabled } = {}) {
     let dirty = false;
+    if (typeof deepseekSearchEnabled === "boolean" && deepseekSearchEnabled !== data.relay.deepseekSearchEnabled) {
+      data.relay.deepseekSearchEnabled = deepseekSearchEnabled;
+      dirty = true;
+    }
     if (typeof username === "string" && username !== data.relay.username) {
       data.relay.username = username;
       dirty = true;
@@ -396,6 +420,7 @@ export function createConfigStore({ file, defaultRelayUrl = "", log = () => {} }
       dirty = true;
     }
     if (dirty) persist();
+    return dirty;
   }
 
   function updateAsr(patch = {}) {

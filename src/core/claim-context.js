@@ -1,3 +1,5 @@
+import { claimEvent, eventFact, matchEvent } from "./event-fact.js";
+
 // 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4、docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 2 步）。
 // 纯函数，无 I/O、不读时钟、无 console。只用能在原文里定位到的文字证据，判断"这段引文讲的是不是同一个对象、同一个指标"。
 // 不做开放语义理解：只接受有界归一——区域前缀、专名里的中文数字、政策名的限定词、指标词的尾部核心。
@@ -11,6 +13,7 @@ const SUFFIX_RE = new RegExp("^[\\s\\-_/·]*(?:" + SUFFIX_WORDS.join("|") + ")(?
 // 中文版本紧跟对象名；只识别短版本修饰 +「版」，不把容量、配备、内置等普通谓语当后缀。
 const CJK_SUFFIX_RE = /^[\s\-_/·]*([\u3400-\u9fff]{1,4}版)/;
 const YEAR_RE = /^(?:\d{4}|[零〇一二三四五六七八九十百]{4})\s*年?$/;
+const RESOLVED_FOUR_DIGIT_YEAR_RE = /^(?:1\d|20)\d{2}\s*年?$/;
 const CLAUSE_BREAK = /[。！？；;\n]/;
 
 export function normaliseText(value) {
@@ -57,8 +60,14 @@ export function normaliseAnchors(raw) {
     const quote = normaliseText(typeof entry === "string" ? entry : entry?.quote);
     if (!quote || seen.has(quote)) continue;
     seen.add(quote);
-    const kind = anchorRole(entry) === "scope" ? (isYearLike(quote) ? "year" : "condition") : (IDENTITY_KINDS.includes(String(entry?.kind ?? "").trim()) ? String(entry.kind).trim() : "entity");
-    out.push({ kind, quote });
+    const rawKind = entry && typeof entry === "object" ? String(entry.kind ?? "").trim() : "";
+    const resolved = entry && typeof entry === "object" && typeof entry.resolved === "string" && RESOLVED_FOUR_DIGIT_YEAR_RE.test(normaliseText(entry.resolved))
+      ? normaliseText(entry.resolved)
+      : null;
+    const kind = anchorRole(entry) === "scope"
+      ? (rawKind === "year" || isYearLike(quote) || Boolean(resolved) ? "year" : "condition")
+      : (IDENTITY_KINDS.includes(rawKind) ? rawKind : "entity");
+    out.push({ kind, quote, ...(resolved ? { resolved } : {}) });
   }
   return out;
 }
@@ -82,16 +91,17 @@ export function sameIdentity(a, b) {
 // 「全国」按中文统计口径指本国；若同一材料里出现别的国家（如「韩国统计厅…全国」），
 // 仍按"另一个地域"判冲突（scope.mismatched），不会两边都算中国。
 const REGION_ALIASES = Object.freeze({
-  中国: ["中国", "我国", "中国大陆", "全国"],
-  韩国: ["韩国", "南韩", "大韩民国"],
-  日本: ["日本"],
-  美国: ["美国", "美利坚"],
-  英国: ["英国"],
-  德国: ["德国"],
-  法国: ["法国"],
-  俄罗斯: ["俄罗斯", "俄国"],
-  印度: ["印度"],
-  欧盟: ["欧盟", "欧洲联盟"],
+  中国: ["中国", "我国", "中国大陆", "全国", "China", "Chinese"],
+  韩国: ["韩国", "南韩", "大韩民国", "South Korea", "Korean"],
+  日本: ["日本", "Japan", "Japanese"],
+  美国: ["美国", "美利坚", "United States", "U.S."],
+  英国: ["英国", "United Kingdom", "Britain"],
+  德国: ["德国", "Germany", "German"],
+  法国: ["法国", "France", "French"],
+  俄罗斯: ["俄罗斯", "俄国", "Russia", "Russian"],
+  乌克兰: ["乌克兰", "Ukraine", "Ukrainian"],
+  印度: ["印度", "India", "Indian"],
+  欧盟: ["欧盟", "欧洲联盟", "European Union", "EU"],
   台湾: ["台湾地区", "台湾"],
   香港: ["香港"],
   澳门: ["澳门"],
@@ -225,6 +235,11 @@ function extraIdentity(subject, anchor) {
   const left = objectKey(subject);
   const right = objectKey(anchor);
   if (!left || !right) return true;
+  // 年份前缀修饰统计指标，报告期由时间和数值绑定各自校验。
+  const dated = normaliseText(subject).match(/^(?:19|20)\d{2}年\s*(.+)$/);
+  if (dated && hasMention(dated[1], anchor) && /生产总值|GDP|人口|收入|产量|销量|利润/i.test(dated[1])) {
+    return extraIdentity(dated[1], anchor);
+  }
   const rest = left.includes(right) ? left.split(right).join("") : left;
   if (!rest) return false;
   // 数字只在原对象名没有数字时才算新身份：「小米电视6」相对「小米电视」是另一款，
@@ -268,7 +283,13 @@ export function hasMention(text, name) {
   if (normalizedText !== normaliseText(text) || normalizedName !== normaliseText(name)) {
     if (findMentions(normalizedText, normalizedName).length > 0) return true;
   }
-  const variants = [["月球的另一边", "月球背面"], ["另一边", "背面"], ["五星红旗", "国旗"], ["旗帜", "国旗"], ["国内生产总值", "GDP"]];
+  const variants = [
+    ["月球的另一边", "月球背面"], ["另一边", "背面"], ["五星红旗", "国旗"], ["旗帜", "国旗"], ["国内生产总值", "GDP"],
+    ["斯威夫特系统", "SWIFT"], ["斯威夫特", "SWIFT"], ["环球银行间金融通信协会", "SWIFT"],
+    ["俄罗斯", "Russia"], ["俄罗斯", "Russian"], ["乌克兰", "Ukraine"], ["乌克兰", "Ukrainian"],
+    ["欧盟", "European Union"], ["欧盟", "EU"], ["美国", "United States"], ["美国", "U.S."],
+    ["中国", "China"], ["英国", "United Kingdom"], ["德国", "Germany"], ["法国", "France"],
+  ];
   return variants.some(([left, right]) => (normalizedName.includes(left) && findMentions(normalizedText, normalizedName.replace(left, right)).length > 0) ||
     (normalizedName.includes(right) && findMentions(normalizedText, normalizedName.replace(right, left)).length > 0));
 }
@@ -550,6 +571,206 @@ export function hasUncertainYear(text) {
   }
   return false;
 }
+
+// ---- 两位数年份识别与上下文世纪解析 ----
+// 明确古代/公元/年号纪年与时长、周期、序数、年代不视为现代两位缩写年份。
+const TWO_DIGIT_YEAR_RE = /(?<![\d.零〇一二三四五六七八九十百])(\d{2}|[零〇一二三四五六七八九]{2})\s*年/g;
+const ANCIENT_OR_ERA_BEFORE = /(?:公元(?:前)?|西元(?:前)?|纪元(?:前)?|前|民国|昭和|平成|令和|大正|明治|光绪|宣统|同治|咸丰|道光|嘉庆|乾隆|雍正|康熙|顺治|万历|崇祯|永乐|洪武|贞观|开元|天宝|建武|建元|元狩|元鼎|太初|熙宁|靖康|绍兴|庆历|嘉靖|正德|成化|天启)$/;
+const DURATION_BEFORE = /(?:第|过去|近|未来|连续|持续|历时|长达|已有|已经|经历|每隔|每|超过|不到|不足|整整|约|大约|大概|距今|至今|相隔|间隔|为期|花了|耗时|打了|干了|活了|服役|统治|执政|坐牢|判刑|徒刑|已满|满|不满|时隔|多达|至少|至多|将近|将满|一共|总共|共计|累计|合计|用了|等了|过了|熬了|存续|存在了|成立了|工作了|深耕|沉淀|运行|使用|质保|保修|有效期|寿命为?|现年|享年|年仅|年满|这|那|头|最后|最近|接下来|前后|足足|近乎|大于|小于|少于|多于|逾|已达)$/;
+const DURATION_AFTER = /^(?:前(?!后|半|期|度)|后(?!半)|来|间|内|里|之久|以上|以下|左右|多|余|半|零|代|期|制|级|龄|限|时间|历史|经验|历程|工龄|教龄|党龄|军龄|房龄|车龄|树龄|保质期|的历史|的时间|的经验|的积累|的历程|周期|质保|保修|寿命|徒刑|牢|大牢|寒窗|一遇|不变|未变|如一日|老字号|老店|陈酿|年份酒|窖藏)/;
+const CONTEXT_FOUR_DIGIT_YEAR_RE = /(?<!\d)((?:1\d|20)\d{2})(?=\s*(?:年|[-–~至/.])|(?:\b|$))/g;
+const EXPLICIT_CENTURY_RE = /(?:(\d{2})|(二十一|二十|十九|十八|十七|十六))\s*世纪/g;
+const CENTURY_WORD_MAP = Object.freeze({ 二十一: 21, 二十: 20, 十九: 19, 十八: 18, 十七: 17, 十六: 16 });
+
+export function findTwoDigitYearMentions(text) {
+  const hay = normaliseText(text);
+  if (!hay) return [];
+  const out = [];
+  for (const match of hay.matchAll(TWO_DIGIT_YEAR_RE)) {
+    const raw = match[0].replace(/\s+/g, "");
+    const digits = /^\d{2}$/.test(match[1]) ? match[1] : cjkRunToArabic(match[1]);
+    if (!/^\d{2}$/.test(digits)) continue;
+    const before = hay.slice(0, match.index).trimEnd();
+    const after = hay.slice(match.index + match[0].length).trimStart();
+    if (ANCIENT_OR_ERA_BEFORE.test(before) || DURATION_BEFORE.test(before) || DURATION_AFTER.test(after)) continue;
+    out.push({ raw, digits, yy: Number(digits), index: match.index, length: match[0].length });
+  }
+  return out;
+}
+
+function extractContextYearsAndCenturies(texts) {
+  const years = [];
+  const centuries = new Set();
+  for (const raw of texts) {
+    const hay = normaliseYears(raw);
+    if (!hay) continue;
+    for (const m of hay.matchAll(CONTEXT_FOUR_DIGIT_YEAR_RE)) {
+      const y = Number(m[1]);
+      if (Number.isInteger(y) && y >= 1000 && y <= 2099) {
+        // 仅采信显式年份语境（带"年"、日期分隔、区间或括号年份），避免把容量/价格/型号四位数当参考年。
+        const after = hay.slice(m.index + m[0].length);
+        const before = hay.slice(Math.max(0, m.index - 4), m.index);
+        if (/^\s*(?:年|[-–~至/.](?:0?\d|1\d|20)\d{0,2}|[)）])/.test(after) || /[(（]\s*$/.test(before)) years.push(y);
+      }
+    }
+    for (const m of hay.matchAll(EXPLICIT_CENTURY_RE)) {
+      const ord = m[1] ? Number(m[1]) : CENTURY_WORD_MAP[m[2]];
+      if (Number.isInteger(ord) && ord >= 11 && ord <= 22) centuries.add(ord - 1);
+    }
+  }
+  return { years: [...new Set(years)], centuries };
+}
+
+function inferCenturyForTwoDigit(yy, refs, centuries) {
+  if (refs.length) {
+    const candidates = new Set();
+    for (const r of refs) {
+      const baseC = Math.floor(r / 100);
+      let bestCand = null;
+      let bestDist = Infinity;
+      for (const c of [baseC - 1, baseC, baseC + 1]) {
+        if (c < 10 || c > 21) continue;
+        const cand = c * 100 + yy;
+        const dist = Math.abs(cand - r);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestCand = cand;
+        }
+      }
+      if (bestCand !== null && bestDist <= 30) candidates.add(bestCand);
+    }
+    if (candidates.size === 1) return { status: "resolved", year: [...candidates][0] };
+    if (candidates.size > 1) return { status: "ambiguous" };
+  }
+  if (centuries.size === 1) return { status: "resolved", year: [...centuries][0] * 100 + yy };
+  if (centuries.size > 1) return { status: "ambiguous" };
+  return { status: "none" };
+}
+
+export function resolveTwoDigitYears(claimText, options = {}) {
+  const mentions = findTwoDigitYearMentions(claimText);
+  if (!mentions.length) return { mentions: [], resolved: {}, unresolved: [], ambiguous: [], source: null };
+  const textOfLines = (lines) => (Array.isArray(lines) ? lines : [])
+    .map((line) => (typeof line === "string" ? line : line?.text))
+    .filter((s) => typeof s === "string" && s.trim());
+  const allLines = Array.isArray(options.allLines) ? options.allLines : [];
+  const t = Number.isFinite(options.t) ? options.t : null;
+  const nearAllLines = t !== null
+    ? allLines.filter((line) => Number.isFinite(line?.t) && Math.abs(line.t - t) <= 300)
+    : [];
+  const layers = [
+    { name: "claim", texts: [claimText] },
+    { name: "neighbors", texts: textOfLines(options.neighbors) },
+    { name: "meta", texts: [options.title, options.desc].filter(Boolean) },
+    ...(nearAllLines.length ? [{ name: "transcript_near", texts: textOfLines(nearAllLines) }] : []),
+    ...(allLines.length ? [{ name: "transcript", texts: textOfLines(allLines) }] : []),
+  ];
+  const existing = options.existing && typeof options.existing === "object" ? options.existing : null;
+  const allowQueryFallback = options.allowQueryFallback === true;
+  const queryText = allowQueryFallback ? normaliseYears(options.query ?? "") : "";
+  const queryFourDigits = allowQueryFallback ? [...new Set(queryText.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) ?? [])] : [];
+
+  const resolved = {};
+  const unresolved = [];
+  const ambiguous = [];
+  const sourcesUsed = new Set();
+  const seenRaw = new Set();
+
+  for (const mention of mentions) {
+    if (seenRaw.has(mention.raw)) continue;
+    seenRaw.add(mention.raw);
+    let decided = null;
+    for (const layer of layers) {
+      if (!layer.texts.length) continue;
+      const { years, centuries } = extractContextYearsAndCenturies(layer.texts);
+      if (!years.length && !centuries.size) continue;
+      const out = inferCenturyForTwoDigit(mention.yy, years, centuries);
+      if (out.status === "resolved") {
+        decided = { status: "resolved", fullYear: out.year + "年", source: layer.name };
+        break;
+      }
+      if (out.status === "ambiguous") {
+        decided = { status: "ambiguous", source: layer.name };
+        break;
+      }
+    }
+    if (!decided && existing && typeof existing[mention.raw] === "string" && RESOLVED_FOUR_DIGIT_YEAR_RE.test(normaliseText(existing[mention.raw]))) {
+      const normY = normaliseText(existing[mention.raw]).replace(/年?$/, "年");
+      if (normY.endsWith(mention.digits + "年")) {
+        decided = { status: "resolved", fullYear: normY, source: "existing" };
+      }
+    }
+    if (!decided && queryFourDigits.length) {
+      const matched = queryFourDigits.filter((y) => y.endsWith(mention.digits));
+      if (matched.length === 1) {
+        decided = { status: "resolved", fullYear: matched[0] + "年", source: "query" };
+      } else if (matched.length > 1) {
+        decided = { status: "ambiguous", source: "query" };
+      }
+    }
+    if (!decided) {
+      unresolved.push(mention.raw);
+    } else if (decided.status === "ambiguous") {
+      ambiguous.push(mention.raw);
+    } else {
+      resolved[mention.raw] = decided.fullYear;
+      sourcesUsed.add(decided.source);
+    }
+  }
+  const source = sourcesUsed.size ? [...sourcesUsed][0] : null;
+  return { mentions, resolved, unresolved, ambiguous, source };
+}
+
+// 仅在纯函数比对内部将已确认世纪的两位年份替换成四位年份，绝不改写展示或存储的原句。
+export function applyResolvedYears(text, resolvedYears) {
+  const hay = normaliseText(text);
+  if (!hay || !resolvedYears || typeof resolvedYears !== "object" || !Object.keys(resolvedYears).length) return hay;
+  const mentions = findTwoDigitYearMentions(hay);
+  if (!mentions.length) return hay;
+  let out = "";
+  let cursor = 0;
+  for (const m of mentions) {
+    const replacement = resolvedYears[m.raw];
+    if (!replacement || !RESOLVED_FOUR_DIGIT_YEAR_RE.test(normaliseText(replacement))) continue;
+    const full = normaliseText(replacement).replace(/年?$/, "年");
+    out += hay.slice(cursor, m.index) + full;
+    cursor = m.index + m.length;
+  }
+  out += hay.slice(cursor);
+  return out;
+}
+
+export function hasUnresolvedTwoDigitYear(claim) {
+  const text = typeof claim === "string" ? claim : claim?.text ?? "";
+  if (!text) return false;
+  const mentions = findTwoDigitYearMentions(text);
+  if (!mentions.length) return false;
+  if (typeof claim === "string") return true;
+  const context = claim?.context ?? {};
+  const existing = { ...(context.resolved_years ?? {}) };
+  for (const a of Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []) {
+    if (a?.kind === "year" && a.quote && a.resolved && !existing[a.quote]) existing[a.quote] = a.resolved;
+  }
+  const res = resolveTwoDigitYears(text, {
+    neighbors: context.lines ?? context.neighbours ?? [],
+    title: context.title ?? "",
+    desc: context.desc ?? "",
+    existing,
+  });
+  return res.unresolved.length > 0 || res.ambiguous.length > 0;
+}
+
+function effectiveAnchorQuote(anchor, resolvedYears = null) {
+  if (!anchor) return "";
+  if (anchor.resolved && RESOLVED_FOUR_DIGIT_YEAR_RE.test(normaliseText(anchor.resolved))) return normaliseText(anchor.resolved);
+  const fromMap = resolvedYears && typeof resolvedYears === "object" ? resolvedYears[anchor.quote] : null;
+  if (fromMap && RESOLVED_FOUR_DIGIT_YEAR_RE.test(normaliseText(fromMap))) return normaliseText(fromMap);
+  return anchor.quote;
+}
+
+function isResolvedYearAnchor(anchor, resolvedYears = null) {
+  return anchor?.kind === "year" || isYearLike(effectiveAnchorQuote(anchor, resolvedYears));
+}
 // 来源文本里的年份：必须有"年"或区间分隔，容量/价格里的四位数字不算
 function yearsIn(text) {
   return new Set(normaliseYears(text).match(YEAR_TOKEN) ?? []);
@@ -584,15 +805,17 @@ function scopeMetricCountMatched(text, token) {
 
 // 条件（年份/地区/单位/口径）分三种情况：出现 = matched；来源明确写了另一年 = mismatched；
 // 没写 = unknown（不自动认定一致）。只有年份与地域有可靠的"明确冲突"判据，其余保持 unknown。
-export function scopeMatch(text, raw) {
+export function scopeMatch(text, raw, options = {}) {
   const hay = normaliseText(text);
   const matched = [];
   const mismatched = [];
   const unknown = [];
   const years = yearsIn(hay);
+  const resolvedYears = options?.resolvedYears ?? null;
   for (const anchor of scopeAnchors(raw)) {
-    if (scopeMention(hay, anchor.quote) || scopeMetricCountMatched(hay, anchor.quote)) { matched.push(anchor.quote); continue; }
-    const anchorYears = anchorYearsIn(anchor.quote);
+    const effective = effectiveAnchorQuote(anchor, resolvedYears);
+    if (scopeMention(hay, effective) || scopeMetricCountMatched(hay, effective)) { matched.push(anchor.quote); continue; }
+    const anchorYears = anchorYearsIn(effective);
     if (anchorYears.size && years.size && [...years].some((year) => !anchorYears.has(year))) {
       mismatched.push(anchor.quote);
       continue;
@@ -620,13 +843,37 @@ const UNIT_ALIASES = new Map([
 ]);
 const ENGLISH_UNIT = "(?:metric tons?|tonnes?|kilograms?|grams?|kilomet(?:er|re)s?|met(?:er|re)s?|months?|days?|hours?|hrs?|minutes?|seconds?|inch(?:es)?|nits?|percentage points?|basis points?|layers?|percent|kg|km|kw|mAh|Wh|GHz|MHz|Hz|GB|TB|T)(?![a-z0-9])";
 const QUANTITY_RE = new RegExp(
-  String.raw`(?:([负正+−-])\s*)?(?:(百分之|千分之)\s*(?:([负正+−-])\s*)?)?(` + NUMBER_WORD + String.raw`)\s*(` +
+  String.raw`(?:([负正](?:\s*的)?|[+−-])\s*)?(?:(百分之|千分之)\s*(?:([负正](?:\s*的)?|[+−-])\s*)?)?(` + NUMBER_WORD + String.raw`)\s*(` +
   "万亿|亿|万|个百分点|个基点|基点|个月|个小时|个工作日|个交易日|个星期|剂次|家|个|层|座|‰|%|美元|欧元|毫安时|瓦时|英寸|尼特|吉赫兹|兆赫兹|赫兹|人|名|位|对(?!比|照|应|于|象)|元|块|吨|公斤|千克|克|公里|千米|千瓦|米|秒|分钟|小时|天|岁|台|辆|条|件|项|次|倍|" +
   ENGLISH_UNIT + ")?", "gi");
+
+// 英文大额货币（$300 billion / 300 billion U.S. dollars / 300 billion euros）按十进制精确换算为亿美元/亿欧元（1 billion = 10 亿）。
+const EN_BILLION_CURRENCY_RE = /(?:(?:US\$|\$|USD\s*)\s*(\d+(?:\.\d+)?)\s*billion\b|(\d+(?:\.\d+)?)\s*billion\s*(?:U\.S\.\s*|US\s*)?(?:dollars?|USD)\b|(?:€|EUR\s*)\s*(\d+(?:\.\d+)?)\s*billion\b|(\d+(?:\.\d+)?)\s*billion\s*(?:euros?|EUR)\b)/gi;
+
+function shiftDecimalLeft1(numStr) {
+  const clean = String(numStr ?? "").replace(/,/g, "");
+  if (!/^\d+(?:\.\d+)?$/.test(clean)) return null;
+  const [whole, frac = ""] = clean.split(".");
+  if (!frac) return whole + "0";
+  const nextWhole = (whole + frac[0]).replace(/^0+(?=\d)/, "");
+  const nextFrac = frac.slice(1).replace(/0+$/, "");
+  return nextFrac ? nextWhole + "." + nextFrac : nextWhole;
+}
 
 // 遇到明确的计数短语但还不能解析其单位时，保留缺口。裸数字可能是年份、型号或表格序号。
 const UNBOUND_COUNT_SUFFIX = /^(?:[余多来]\s*(?:剂次|家|个|层|座|基点)|[余多来]?(?:艘|架|枚|栋|幢|套|册|瓶|箱|袋|笔|颗|间|所|批|份|支|部(?!分)|根|盏|种|组|片|包|张|户|只))/;
 function* quantityMatches(hay, { detectUnbound = false } = {}) {
+  for (const em of hay.matchAll(EN_BILLION_CURRENCY_RE)) {
+    const rawNum = em[1] ?? em[2] ?? em[3] ?? em[4];
+    const scaled = shiftDecimalLeft1(rawNum);
+    if (!scaled) continue;
+    const isEuro = Boolean(em[3] ?? em[4]);
+    const entry = Object.assign([em[0].trim(), scaled, "亿"], {
+      index: em.index,
+      displayedOverride: isEuro ? "亿欧元" : "亿美元",
+    });
+    yield entry;
+  }
   for (const match of hay.matchAll(QUANTITY_RE)) {
     let [, sign, ratio, innerSign, token, suffix] = match;
     // 连读的下一季度序号不能吃进上一项小数。
@@ -666,7 +913,7 @@ function* quantityMatches(hay, { detectUnbound = false } = {}) {
       raw += half[0];
       number = number && !number.includes(".") ? number + ".5" : null;
     }
-    if ((sign && innerSign) || (sign && /[负正+−-]\s*$/.test(hay.slice(0, index)))) number = null;
+    if ((sign && innerSign) || (sign && /(?:[负正](?:\s*的)?|[+−-])\s*$/.test(hay.slice(0, index)))) number = null;
     if (number && /[负−-]/.test(sign || innerSign || "")) number = "-" + number;
     // 非法口播或重复量纲留给缺证处理，不能退回只比较末尾的一段。
     yield Object.assign([raw, ratio && suffix && suffix !== unit ? "" : number ?? "", unit], { index });
@@ -790,8 +1037,8 @@ function quantityOf(hay, match) {
   const after = hay.slice(end);
   if (isIdentifierQuantity(hay, match) || malformedQuantity(match) || /[0-9.+−-]/.test(hay[match.index - 1] ?? "") || /^[0-9万亿]/.test(after)) return null;
   if (/^[+−-]/.test(match[0]) && /\d\s*$/.test(hay.slice(0, match.index))) return null;
-  const displayed = displayedUnit(match[2], after);
-  const tail = after.trimStart().slice(displayed.length - match[2].length);
+  const displayed = match.displayedOverride ?? displayedUnit(match[2], after);
+  const tail = match.displayedOverride ? after.trimStart() : after.trimStart().slice(displayed.length - match[2].length);
   const prefix = hay.slice(0, match.index).split(/[。！？；;，,、]/u).at(-1);
   const operator = prefix.match(LIMIT_PREFIX);
   const suffix = tail.match(/^\s*(?:及)?(以上|以下)/u)?.[1];
@@ -914,12 +1161,22 @@ function measuredFact(hay, amount) {
   const prefix = before.split(/[,，、]/).at(-1).trim();
   const after = hay.slice(amount.index, end).replace(/(?<=\d),(?=\d{3}(?!\d))/g, "").split(/[,，、]/)[0].replace(/\s+/g, "");
   const postValue = after.slice(amount.raw.replaceAll(",", "").length);
-  const direction = polarityBefore(hay, amount.index);
+  // 变化率用方向与绝对幅度比较。非增长指标（温度、利率等）仍按有符号数比较。
+  const trend = polarityBefore(hay, amount.index);
+  const rate = RATIO_UNITS.has(amount.unit) && /(?:增速|增长率|增幅|同比|环比|增率|变动率)(?:为|是|约|达到|达|有|了|:|\s)*$/.test(prefix);
+  const signed = amount.number.startsWith("-");
+  const direction = signed && trend === "pos" && RATIO_UNITS.has(amount.unit) ? "neg" : rate ? (signed ? "neg" : "pos") : trend;
+  const unclear = (direction && /(?:未|不是|并非|没有|不曾|并未|没能)\s*(?:同比|环比)?(?:负增长|下降|增长|减少|增加|增速|增长率)?(?:为|是|了|约)?\s*$/.test(prefix))
+    || (trend === "neg" && signed) || (rate && amount.relation !== "point");
+  if (unclear) amount = { ...amount, relation: "unknown" };
+  else if (signed && direction && RATIO_UNITS.has(amount.unit) && amount.relation === "point") {
+    amount = { ...amount, number: amount.number.slice(1) };
+  }
   const compactPrefix = prefix.replace(/\s+/g, "");
-  const growthType = direction ? compactPrefix.match(/(名义|实际)(?:同比|环比)?(?:增长|下降|增加|减少|上涨|上升|降低|下跌)(?:了|约)?$/)?.[1] : null;
+  const growthType = direction ? compactPrefix.match(/(名义|实际)(?:同比|环比)?(?:负增长|增长率|增速|增长|下降|增加|减少|上涨|上升|降低|下跌)(?:了|为|是|约)*$/)?.[1] : null;
   const continuation = /^(?:同比|环比|相比|比|较|增|减|下降|上涨|上升|下跌|提高|降低|少了|多了|(?:扣除|扣掉|剔除)价格因素后?|名义|实际)/.test(compactPrefix);
   const context = continuation ? before : prefix;
-  const metricContext = context.replace(/(?:扣除|扣掉|剔除)价格因素后?/g, "").replace(/\s+/g, "");
+  const metricContext = (rate ? context.replace(/(?:增长率|增速|增幅|变动率)(?:为|是|约|达到|达|有|了|:|\s)*$/, "") : context).replace(/(?:扣除|扣掉|剔除)价格因素后?/g, "").replace(/\s+/g, "");
   const near = metricBefore(metricContext, metricContext.length, { unit: amount.unit, window: metricContext.length });
   let metric = near?.key ?? "";
   if (/^(?:结婚|离婚)(?:登记|人数|人口|数量|对数)$/.test(metric)) metric = metric.slice(0, 2);
@@ -964,8 +1221,8 @@ function measuredFact(hay, amount) {
   const period = before.match(/(?:[前后第][一二三四1-4]个?季度|[一二三四1-4]季度|上半年|下半年|全年)/g)?.at(-1)?.replace(/^第|个/g, "")
     .replace(/[一二三四]/, (word) => String("一二三四".indexOf(word) + 1));
   const year = normaliseYears(before).replace(/(?:相比|比|较)\s*\d{4}\s*年/g, "").match(/(?<!\d)(?:19|20)\d{2}(?=\s*年)/g)?.at(-1);
-  const base = normaliseYears(prefix).match(/同比|环比|(?:较|比)(上年|去年|上月|上个月|\d{4}年)/)?.[0]
-    ?.replace(/^[比较](?:上年|去年)$/, "同比").replace(/^[比较]上个?月$/, "环比").replace(/^较/, "比");
+  const base = normaliseYears(prefix).match(/同比|环比|(?:较|比)(上年|上一年|去年|上月|上个月|\d{4}年)/)?.[0]
+    ?.replace(/^[比较](?:上一?年|去年)$/, "同比").replace(/^[比较]上个?月$/, "环比").replace(/^较/, "比");
   const basisText = continuation && !metricBefore(prefix, prefix.length) ? context.split(/[,，、]/).slice(-2).join("") : prefix;
   const basis = MEAN_BASIS_RE.test(basisText) ? "mean" : POINT_BASIS_RE.test(basisText) ? "point" : null;
   const hasLevel = Boolean(direction && claimQuantities(before).some((item) => !RATIO_UNITS.has(item.unit)));
@@ -984,7 +1241,12 @@ function comparableFact(target, observed, anchors) {
   if (target.metric && observed.metric !== target.metric && !(target.period && target.period === observed.period && !observed.metric && !target.metric.endsWith("轨道载荷"))) return false;
   if (target.period && target.period !== "全年" && target.period !== observed.period) return false;
   if (target.year && observed.year && target.year !== observed.year) return false;
-  if (target.base && observed.base && target.base !== observed.base && !/^比\d{4}年$/.test(target.base)) return false;
+  // 断言明确写出基期时，交给下游 growthBaseGap 标注完整的缺证子句。
+  if (target.base && observed.base && target.base !== observed.base && !/^比\d{4}年$/.test(target.base)) {
+    const year = target.year ?? observed.year;
+    const absolute = (base) => year && base === "同比" ? "比" + (Number(year) - 1) + "年" : base;
+    if (absolute(target.base) !== absolute(observed.base)) return false;
+  }
   if (target.base && !observed.base && !target.period && !target.year && !target.hasLevel) return false;
   if (target.basis && target.basis !== observed.basis) return false;
   if (Boolean(target.direction) !== Boolean(observed.direction)) return false;
@@ -1042,7 +1304,7 @@ export function numericRival({ quote, value, claimText = "", anchors = [] } = {}
   if (claimed.length !== 1) return null;
   const target = measuredFact(claim, claimed[0]);
   if (target.relation !== "point" && !target.metric) return null;
-  const years = new Set(normaliseAnchors(anchors).flatMap((anchor) => [...anchorYearsIn(anchor.quote)]));
+  const years = new Set(normaliseAnchors(anchors).flatMap((anchor) => [...anchorYearsIn(effectiveAnchorQuote(anchor))]));
   const matches = matchingFacts(target, claimQuantities(hay).map((item) => measuredFact(hay, item)), anchors)
     .filter((item) => (!item.year || !years.size || years.has(item.year)) &&
       (item.displayed === target.displayed || sameCurrency(target, item) || (target.displayed === target.unit && target.relation === "point")));
@@ -1262,13 +1524,17 @@ export function scopeReport(text, raw, options = {}) {
   const yearHay = normaliseText([hay, options.context].filter(Boolean).join(" "));
   const components = { region: [], year: [], unit: [], value: [], condition: [] };
   const years = yearsIn(yearHay);
+  const resolvedYears = options?.resolvedYears ?? null;
   for (const anchor of scopeAnchors(raw)) {
-    const bucket = isYearLike(anchor.quote) ? "year" : (isValueLike(anchor.quote) ? "value" : "unit");
-    if (scopeMention(hay, anchor.quote) || scopeMetricCountMatched(yearHay, anchor.quote)) components[bucket].push({ quote: anchor.quote, state: "matched" });
-    else if (isYearLike(anchor.quote) && anchorYearsIn(anchor.quote).size && years.size && [...years].some((year) => !anchorYearsIn(anchor.quote).has(year))) {
+    const effective = effectiveAnchorQuote(anchor, resolvedYears);
+    const isYear = isResolvedYearAnchor(anchor, resolvedYears);
+    const bucket = isYear ? "year" : (isValueLike(anchor.quote) ? "value" : "unit");
+    if (scopeMention(hay, effective) || scopeMetricCountMatched(yearHay, effective)) components[bucket].push({ quote: anchor.quote, state: "matched" });
+    else if (isYear && anchorYearsIn(effective).size && years.size && [...years].some((year) => !anchorYearsIn(effective).has(year))) {
       components.year.push({ quote: anchor.quote, state: "mismatched" });
     } else {
-      const near = transcriptionNear(hay, anchor.quote);
+      // 年份锚点不做单字近音模糊匹配，避免把 "24年" 误匹配成 "24小"、"24频"。
+      const near = isYear ? null : transcriptionNear(hay, anchor.quote);
       components[bucket].push({ quote: anchor.quote, state: near ? "suspected_transcription" : "unknown", ...(near ? { near } : {}) });
     }
   }
@@ -1700,6 +1966,172 @@ export function eventOutcomeUnbacked(claimText, quoteText) {
   return false;
 }
 
+// ---- 复合断言拆分与逐事实/因果证据覆盖校验（2026-12-16e）----
+// 绝不拆分含内部因果、转折、条件、否定、比较、总量合计或单一事件日期的句子。
+const COMPOUND_DISCOURSE_LEAD = /^(?:所以说?|因此|于是|然后|接着|其实吧?|那么|就是说?|也就是说|你看|你想|总之呢?|反正|另外|此外|换句话说)(?:[，,、\s]+|(?=[\u3400-\u9fff\dA-Za-z]))/u;
+const NON_SPLITTABLE_INTERNAL = /(?:并非|不是|没有|未曾|否认|传言|据称|如果|假如|只要|除非|虽然|尽管|即使|但是|但|却|然而|而是|因为|由于|导致|引发|造成|致使|因此|从而|否则|相比|相较|之间|合计|总计|累计|共计|一共|占了?|相当于|[?？])/u;
+const NON_SPLITTABLE_RANGE = /(?:从|自)[^，,；;。]{1,16}(?:到|至|提升到|提高到|降到|降至|升至|跌到|涨到)/u;
+const DEPENDENT_CLAUSE_START = /^(?:就|结果|随后|后来|从而|占|相当于|也就是|也就是说|并且|而且|而|让|使|当时|那时|此后|此前|如今|现在|目前|面对|随着|在这|在那)/u;
+const CLAUSE_PREDICATE_RE = /(?:(?:把|将)[^，,；;。]{1,20}(?:踢出|剔除|排除|列入|移出|纳入|提升|提高|下调|上调|降到|降至|升至|改为|变成|冻结|没收|关闭|取消|撤销|禁止|限制|封锁|驱逐)|(?:实施|冻结|剔除|踢出|排除|制裁|禁止|限制|暂停|停止|取消|撤销|关闭|开放|开启|启动|签署|签订|发布|公布|通过|批准|推出|收购|并购|合并|裁员|停产|停运|封锁|驱逐|断交|撤军|反攻|发动|发起|加息|降息|缩表|加征|征收|提高|下调|上调|资助|援助|拨款|提供|捐赠|交付|建成|投产|开业|上市|成立|获批|举办|达成|突破|超过|达到|萎缩|增长|下降|下跌|上涨|暴跌|暴涨|攀升|回落))/u;
+const PURE_TIME_CLAUSE = /^(?:在|于)?(?:(?:19|20)?\d{2}|[零〇一二三四五六七八九]{4})年?(?:(?:\d{1,2}|[一二三四五六七八九十]{1,3})月)?(?:(?:\d{1,2}|[一二三四五六七八九十]{1,3})[日号])?(?:初|底|中|前后|左右)?$/u;
+
+export function isIndependentFactClause(raw) {
+  const clause = normaliseText(raw).replace(/^[，,；;。！!\s]+|[，,；;。！!\s]+$/gu, "");
+  if ([...clause].length < 6) return false;
+  if (PURE_TIME_CLAUSE.test(clause) || DEPENDENT_CLAUSE_START.test(clause)) return false;
+  const pred = CLAUSE_PREDICATE_RE.exec(clause);
+  if (!pred) return false;
+  const rest = clause.replace(pred[0], "").replace(/[了着过地得的个位项件把将被对向给从在于]/gu, "").trim();
+  return rest.length >= 2 || claimValues(clause).length > 0 || /[A-Za-z]{2,}|[\u3400-\u9fff]{3,}/.test(pred[0]);
+}
+
+export function splitCompoundClauses(rawText) {
+  if (typeof rawText !== "string") return [];
+  const text = normaliseText(rawText).replace(/[。！!\s]+$/u, "").trim();
+  if ([...text].length < 14) return [];
+  if (eventFact(text)) return [];
+  const body = text.replace(COMPOUND_DISCOURSE_LEAD, "").trim();
+  if (NON_SPLITTABLE_INTERNAL.test(body) || NON_SPLITTABLE_RANGE.test(body)) return [];
+  const parts = text
+    .split(/[，,；;。]+|(?<=[\u3400-\u9fff\d%％])\s+(?=[\u3400-\u9fff])/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length < 2 || parts.length > 4) return [];
+  if (!parts.every(isIndependentFactClause)) return [];
+  return parts;
+}
+
+// 仅用于覆盖度核对的有限跨语种/标准同义词簇，不用于反推主体。
+const COVERAGE_CONCEPT_CLUSTERS = Object.freeze([
+  ["斯威夫特系统", "斯威夫特", "SWIFT", "环球银行间金融通信协会"],
+  ["金融", "银行", "financial", "banking"],
+  ["贸易", "进出口", "trade", "export", "import"],
+  ["制裁", "限制措施", "sanction", "sanctions"],
+  ["冻结", "查封", "没收", "限制", "freeze", "frozen", "immobilize", "immobilized"],
+  ["外汇储备", "国际储备", "海外资产", "央行资产", "央行储备", "foreign exchange reserves", "forex reserves", "central bank reserves", "central bank assets", "sovereign assets", "assets"],
+  ["踢出", "剔除", "排除", "除名", "切断", "exclude", "excluded", "remove", "removed", "ban", "banned", "cut off"],
+  ["能源", "石油", "天然气", "油气", "电力", "energy", "oil", "gas"],
+  ["粮食", "食品", "粮价", "小麦", "谷物", "food", "grain", "grains", "wheat"],
+  ["危机", "短缺", "断供", "饥荒", "crisis", "crises", "shortage", "shortages", "famine"],
+  ["衰退", "萧条", "萎缩", "recession", "depression", "contraction"],
+  ["通胀", "通货膨胀", "inflation"],
+  ["供应链", "supply chain"],
+  ["停产", "停摆", "停运", "halt", "halted", "suspend", "suspended"],
+  ["破产", "倒闭", "bankruptcy", "bankrupt"],
+]);
+
+function conceptMentioned(quoteText, term) {
+  const hay = normaliseText(quoteText);
+  const needle = normaliseText(term);
+  if (!hay || !needle) return false;
+  if (hasMention(hay, needle) || hay.toLowerCase().includes(needle.toLowerCase())) return true;
+  for (const cluster of COVERAGE_CONCEPT_CLUSTERS) {
+    if (cluster.some((item) => item.toLowerCase() === needle.toLowerCase() || (needle.length >= 2 && needle.includes(item) && item.length >= 2))) {
+      if (cluster.some((alt) => hasMention(hay, alt) || (/[\u3400-\u9fff]/.test(alt) && hay.includes(alt)))) return true;
+    }
+  }
+  return false;
+}
+
+const CLAUSE_GENERIC_STOP = /^(?:西方|俄罗斯|俄国|乌克兰|美国|欧盟|中国|日本|韩国|英国|法国|德国|史无前例|大规模|全面|彻底|正式|直接|迅速|大幅|主要|严重|实施|进行|开展|展开|宣布|出现|陷入|系统|方面|措施|问题|情况|行动|国家|地区|世界|全球)$/;
+const CONJOINED_MODIFIER_RE = /([\u4e00-\u9fff]{2,4})(?:和|与|及|、)([\u4e00-\u9fff]{2,4})([\u4e00-\u9fff]{2,4})/u;
+
+function clauseCoveredByQuote(clause, quoteText) {
+  const hay = normaliseText(quoteText);
+  if (!hay) return false;
+  // 1) 含明确音译/拉丁系统或机构专名（如斯威夫特/SWIFT）必须直接或等价命中。
+  const strongSystems = clause.match(/斯威夫特(?:系统)?|[A-Za-z]{2,}(?:[-/][A-Za-z0-9]+)*/g) ?? [];
+  if (strongSystems.length && !strongSystems.some((s) => conceptMentioned(hay, s))) return false;
+  // 2) 含「A和B+中心名词」（如「金融和贸易制裁」）时，中心名词与两个并列修饰项均须有证据覆盖。
+  const mod = CONJOINED_MODIFIER_RE.exec(clause);
+  if (mod && !CLAUSE_GENERIC_STOP.test(mod[1]) && !CLAUSE_GENERIC_STOP.test(mod[2]) && !CLAUSE_GENERIC_STOP.test(mod[3])) {
+    if (!conceptMentioned(hay, mod[3]) || !conceptMentioned(hay, mod[1]) || !conceptMentioned(hay, mod[2])) return false;
+  }
+  // 3) 含计量值时，要求数值或核心宾语/动作命中（数值自身还受 bindStatistic 严格校验）。
+  const vals = claimValues(clause);
+  if (vals.length) {
+    const qtyHit = vals.some((v) => valueOccurrences(hay, v).length > 0 || hay.includes(v.number));
+    const kw = extractLocatorKeywords(clause).filter((w) => w.length >= 2 && !CLAUSE_GENERIC_STOP.test(w));
+    const kwHit = !kw.length || kw.some((w) => conceptMentioned(hay, w));
+    return qtyHit && kwHit;
+  }
+  // 4) 一般事件子句：剥离国名和泛词后，提取核心实词，至少命中关键宾语/动作词。
+  const keywords = extractLocatorKeywords(clause).filter((w) => w.length >= 2 && !CLAUSE_GENERIC_STOP.test(w));
+  if (!keywords.length) return true;
+  const hitCount = keywords.filter((w) => conceptMentioned(hay, w)).length;
+  return hitCount >= 1;
+}
+
+// 复合断言单条引文覆盖检查：任一独立子句未被直接引文覆盖，均不得由该来源给整句背书。
+export function compoundSubclauseGaps(claimText, quoteText) {
+  const clauses = splitCompoundClauses(claimText);
+  if (clauses.length < 2) return [];
+  const hay = normaliseText(quoteText);
+  if (!hay) return clauses;
+  return clauses.filter((clause) => !clauseCoveredByQuote(clause, hay));
+}
+
+const CAUSAL_LINK_RE = /(?:直接|间接)?(?:导致|引发|造成|引起|促发|致使)(?:了)?/u;
+const QUOTE_CAUSAL_LINK_RE = /(?:导致|引发|造成|引起|促发|致使|带来|冲击|推高|加剧|恶化|源于|由于|因为|受.{0,16}影响|\b(?:caus(?:ed|es|ing)|trigger(?:ed|s|ing)?|led to|lead(?:s|ing)? to|result(?:ed|s|ing)? in|drove|driven by|spark(?:ed|s)?|fuel(?:ed|s)?|due to|reflecting|impact(?:ed|s)?|shock(?:s|ed)?)\b)/iu;
+const CONJOINED_EFFECT_RE = /([\u4e00-\u9fff]{2,6})(?:和|与|及|以及|、)([\u4e00-\u9fff]{2,6})/gu;
+const STRONG_EFFECT_STATES = ["危机", "饥荒", "断供", "崩溃", "破产", "倒闭", "衰退", "萧条", "停摆"];
+const EFFECT_NOISE = /^(?:全球|世界|全国|当年|今年|去年|严重|巨大|全面|直接|间接|持续|长期|短期|以上|以下|左右|前后|经济|社会|市场|行业|领域|方面|问题|情况|影响|变化|发生|出现|陷入|面临)$/;
+
+function effectItemCovered(item, quoteText) {
+  const hay = normaliseText(quoteText);
+  if (conceptMentioned(hay, item)) return true;
+  const state = STRONG_EFFECT_STATES.find((s) => item.endsWith(s) && item.length > s.length);
+  if (state) {
+    const domain = item.slice(0, -state.length);
+    return conceptMentioned(hay, domain) && conceptMentioned(hay, state);
+  }
+  const parts = extractLocatorKeywords(item).filter((w) => w.length >= 2 && !EFFECT_NOISE.test(w));
+  if (parts.length >= 2) return parts.every((w) => conceptMentioned(hay, w));
+  return parts.length === 1 ? conceptMentioned(hay, parts[0]) : false;
+}
+
+// 因果与并列结果覆盖检查：例如主张「直接导致能源危机和粮食危机」，
+// 仅陈述「大宗商品价格受冲击 / Commodity prices have risen」且未覆盖各并列领域或危机程度时，记未覆盖。
+export function causalCoverageGaps(claimText, quoteText, claimKind = null) {
+  const claim = normaliseText(claimText);
+  const quote = normaliseText(quoteText);
+  if (!claim || !quote) return [];
+  const link = CAUSAL_LINK_RE.exec(claim);
+  if (!link && claimKind !== "causal") return [];
+  const effect = link ? claim.slice(link.index + link[0].length).trim() : claim;
+  if (!effect) return [];
+  const uncovered = [];
+  let checkedConjoined = false;
+  for (const match of effect.matchAll(CONJOINED_EFFECT_RE)) {
+    const left = match[1].replace(/^(?:全球|世界|全国|陷入了?|引发了?|造成了?|出现了?|严重的?|巨大的?)/u, "");
+    const right = match[2].replace(/^(?:全球|世界|全国|陷入了?|引发了?|造成了?|出现了?|严重的?|巨大的?)/u, "");
+    if (left.length < 2 || right.length < 2 || EFFECT_NOISE.test(left) || EFFECT_NOISE.test(right)) continue;
+    // 只对包含实质名词/状态词的并列结果逐项检查
+    const hasState = STRONG_EFFECT_STATES.some((s) => left.endsWith(s) || right.endsWith(s));
+    const hasDomain = COVERAGE_CONCEPT_CLUSTERS.some((c) => c.some((w) => left.includes(w) || right.includes(w)));
+    if (!hasState && !hasDomain) continue;
+    checkedConjoined = true;
+    // 若仅后项带共享状态词（如「能源和粮食危机」），把共享状态词补给前项核对。
+    const sharedState = !STRONG_EFFECT_STATES.some((s) => left.endsWith(s))
+      ? STRONG_EFFECT_STATES.find((s) => right.endsWith(s))
+      : null;
+    const leftCheck = sharedState ? left + sharedState : left;
+    if (!effectItemCovered(leftCheck, quote)) uncovered.push(leftCheck);
+    if (!effectItemCovered(right, quote)) uncovered.push(right);
+  }
+  if (!checkedConjoined) {
+    for (const state of STRONG_EFFECT_STATES) {
+      if (effect.includes(state) && !conceptMentioned(quote, state)) {
+        uncovered.push(state);
+      }
+    }
+  }
+  if (/直接(?:导致|引发|造成|引起|致使)/u.test(claim) && !QUOTE_CAUSAL_LINK_RE.test(quote)) {
+    uncovered.push("直接因果关系");
+  }
+  return [...new Set(uncovered)];
+}
+
 // 引文归属（docs/PLAN-VERIFY-IMPROVEMENTS §4 + 审核 F01/F05 + 11/21 来源匹配修复）：
 //   对象：subject 与锚定对象是同一个专名（逐字 / 品牌省略 / 中文数字 / 政策限定词），
 //         或锚定对象就在引文（或来源标题）里出现且 subject 没有引入新的身份特征；
@@ -1755,12 +2187,17 @@ function modelBinding({ anchors, claimText, claimContext, subject, text, title, 
 
 export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null } = {}) {
   const text = normaliseText(quote);
-  const subjectText = normaliseText(subject);
+  const raw = Array.isArray(anchors) ? anchors : [];
+  const resolvedYears = claimContext?.resolved_years ?? null;
+  const effectiveClaimText = resolvedYears ? applyResolvedYears(claimText, resolvedYears) : claimText;
+  const event = claimEvent({ text: claimText, kind: claimKind, context: claimContext }, raw);
+  const binding = event && matchEvent(event, text, stance, claimContext?.aliases, { title, snippet: evidence, materials, subject });
+  if (binding?.reason) return { ok: false, reason: binding.reason };
+  const subjectText = binding?.subject ?? normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
   if (!subjectText) return { ok: false, reason: "quote_subject_mismatch" };
-  const raw = Array.isArray(anchors) ? anchors : [];
   // 条件的"可追溯相邻上下文"= 引文 + 来源标题（都是这条来源自己写的字），不含整段摘要。
-  const report = scopeReport(text, raw, { context: normaliseText(title), subject: subjectText });
+  const report = scopeReport(text, raw, { context: normaliseText(title), subject: subjectText, resolvedYears });
   if (report.mismatched.length) return { ok: false, reason: "condition_mismatch" };
 
   // 区域前缀从身份锚点里拆出去：地域是条件，「中国嫦娥6号」的对象是「嫦娥6号」。
@@ -1772,8 +2209,8 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
 
   const model = modelBinding({ anchors: raw, claimText, claimContext, subject: subjectText, text, title, materials: materials.length ? materials : [evidence] });
   if (model === false) return { ok: false, reason: "subject_mismatch" };
-  let basis = model ? "brand_model" : null;
-  if (!model && identity.length) {
+  let basis = model ? "brand_model" : binding ? "event_anchored" : null;
+  if (!model && !binding && identity.length) {
     if (identity.some((anchor) => sameNamedObject(anchor, subjectText))) {
       const numeric = identity.some((anchor) => identityKey(anchor) !== identityKey(subjectText) && objectKey(anchor) === objectKey(subjectText));
       basis = numeric ? "cjk_number" : null;
@@ -1798,10 +2235,10 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   const hardware = [...specUnitsOf(claimText)].some((unit) => HARDWARE_SPEC_UNITS.has(unit)) || /视频播放|播放视频/.test(claimText);
   const measured = claimValues(claimText).length > 0;
   const needsObject = hardware || (measured && !hasMention(text, subjectText) && hasMention(title, subjectText));
-  if (!model && competingMentions(text, subjectText, raw).length) {
+  if (!model && !binding && competingMentions(text, subjectText, raw).length) {
     return { ok: false, reason: hasMention(text, subjectText) ? "ambiguous_subject" : "quote_subject_mismatch" };
   }
-  const statistic = bindStatistic({ text, claimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
+  const statistic = bindStatistic({ text, claimText: effectiveClaimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
   if (!statistic.ok) {
     if (hardware && !hasMention(text, subjectText) && !claimValues(text).length) return { ok: false, reason: "quote_subject_mismatch" };
     return { ok: false, reason: statistic.reason };
@@ -1821,7 +2258,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   }
   // 三类分句绑定（事件日期/增长比较/分组披露）：整条不计票的记 reason，
   // 支持只覆盖了部分子句的记 uncovered + gap，由计票层按 partial_coverage 排除。
-  const clauses = clauseGaps({ claimText, quote: text, stance });
+  const clauses = clauseGaps({ claimText: effectiveClaimText, quote: text, stance });
   if (clauses.reason) return { ok: false, reason: clauses.reason };
 
   let partial = false;
@@ -1870,14 +2307,20 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   if (stance === "support" && targetAttainmentUnbacked(claimText, text)) partial = true;
   // 事件处置/处罚结果覆盖守卫：断言主张明确处置结果而引文未覆盖时，不算完整支持。
   if (stance === "support" && eventOutcomeUnbacked(claimText, text)) partial = true;
+  // 复合断言子句与因果并列结果覆盖守卫：引文只证明部分事实或泛称上游波动时，不得给整句投支持票。
+  const coverageGaps = stance === "support"
+    ? [...compoundSubclauseGaps(claimText, text), ...causalCoverageGaps(claimText, text, claimKind)]
+    : [];
+  if (coverageGaps.length) partial = true;
 
   if (statistic.derived) basis = basis ?? "derived_ratio";
+  const allUncovered = [...new Set([...(statistic.uncovered ?? []), ...clauses.uncovered, ...coverageGaps])];
   return {
     ok: true, reason: null,
     ...(basis ? { basis } : {}),
     ...(partial ? { partial: true } : {}),
     ...(statistic.derived ? { derived: statistic.derived } : {}),
-    ...(statistic.uncovered?.length || clauses.uncovered.length ? { uncovered: [...(statistic.uncovered ?? []), ...clauses.uncovered] } : {}),
+    ...(allUncovered.length ? { uncovered: allUncovered } : {}),
     ...(clauses.gap ? { gap: clauses.gap } : {}),
     ...(statistic.unitNote ? { unitNote: statistic.unitNote } : {}),
   };
@@ -2026,7 +2469,7 @@ function polarityBefore(text, index) {
 export function polarityConflict({ quote, value, claimText = "" } = {}) {
   if (!value) return false;
   const rival = numericRival({ quote, value, claimText });
-  return Boolean(rival && compareDecimal(rival.number, value.number) === 0);
+  return Boolean(rival && compareDecimal(rival.number.replace(/^-/, ""), value.number.replace(/^-/, "")) === 0);
 }
 
 // 5) 裁断上下文/无主语裸短句守卫：裸年月、裸序数或裸同比/环比变动句若未能在上下文中锚定到来源主语，禁止仅凭来源主语反推升级。

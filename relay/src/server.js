@@ -3,7 +3,7 @@ import { createReadStream, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
-import { forwardBochaSearch, forwardChatCompletions } from "./upstream.js";
+import { forwardBochaSearch, forwardDeepSeekSearch, forwardChatCompletions } from "./upstream.js";
 import { renderAdminHtml } from "./admin-page.js";
 import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
 import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
@@ -313,6 +313,8 @@ export function createRelayApp({
       remaining_today: unitsToCredits(Math.max(0, limitUnits - usage.used_units)),
       llm_count_today: usage.llm_count,
       bocha_count_today: usage.bocha_count,
+      deepseek_search_count_today: usage.deepseek_search_count,
+      deepseek_search_enabled: Boolean(config.deepseekSearchApiKey),
       provider: config.llmProvider,
       model: config.llmModel,
     });
@@ -424,9 +426,14 @@ export function createRelayApp({
     res.end(result.text);
   }
 
-  async function handleWebSearch(req, res) {
+  async function handleWebSearch(req, res, supplement = false) {
     const session = requireAuth(req, res);
     if (!session) return;
+    if (supplement && !config.deepseekSearchApiKey) {
+      sendError(res, 503, "search_disabled", "未启用补充检索");
+      return;
+    }
+    // 两条路径共用检索频率上限。
     const rpm = rateLimiter.checkUserRpm(session.user_id, "bocha");
     if (!rpm.ok) {
       sendError(res, 429, "rate_limited", "检索请求过于频繁，请稍后再试", { retry_after_s: rpm.retryAfterSeconds });
@@ -443,9 +450,13 @@ export function createRelayApp({
       sendError(res, 400, "invalid_request", "请求体必须是合法 JSON");
       return;
     }
-    const query = typeof body.query === "string" ? body.query.trim() : "";
+    const query = typeof body?.query === "string" ? body.query.trim() : "";
     if (!query || query.length > 500) {
       sendError(res, 400, "invalid_request", "query 必须是非空字符串且不超过 500 字");
+      return;
+    }
+    if (supplement && [...query].length > 128) {
+      sendError(res, 400, "invalid_request", "补查关键词不能超过 128 字");
       return;
     }
     const upstreamPayload = { query };
@@ -462,10 +473,10 @@ export function createRelayApp({
     const reservation = db.reserveQuota({
       userId: session.user_id,
       day,
-      route: "bocha",
-      costUnits: config.costBochaUnits,
+      route: supplement ? "deepseek_search" : "bocha",
+      costUnits: supplement ? config.costDeepseekSearchUnits : config.costBochaUnits,
       globalCapUnits: config.globalDailyCapUnits,
-      provider: "bocha",
+      provider: supplement ? "deepseek" : "bocha",
       model: null,
     });
     if (!reservation.ok) {
@@ -482,11 +493,31 @@ export function createRelayApp({
       return;
     }
 
-    const result = await forwardBochaSearch(config, upstreamPayload, fetchImpl);
+    const result = supplement
+      ? await forwardDeepSeekSearch(config, { query, count: upstreamPayload.count ?? 10, need_content: false }, fetchImpl)
+      : await forwardBochaSearch(config, upstreamPayload, fetchImpl);
     if (!result.ok) {
       const status = result.timeout ? 504 : 502;
       db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: status, latencyMs: result.latencyMs });
       sendError(res, status, "upstream_error", result.timeout ? "检索服务响应超时" : "无法连接检索服务");
+      return;
+    }
+    if (supplement) {
+      const valid = result.status === 200 && Array.isArray(result.json?.results);
+      const rows = valid ? result.json.results : [];
+      const receipt = { ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs };
+      if (!valid || !rows.length) db.refundQuota(receipt);
+      else db.settleQuota(receipt);
+      if (!valid) {
+        sendError(res, result.status === 429 ? 429 : 502, "upstream_error", "补充检索暂时不可用");
+        return;
+      }
+      // 只返回给本地选源所需的字段，避免把上游调试信息或整页内容转发给客户端。
+      const field = (value, limit) => typeof value === "string" ? value.slice(0, limit) : "";
+      sendJson(res, 200, { results: rows.slice(0, upstreamPayload.count ?? 10).map((r) => ({
+        title: field(r?.title, 500), url: field(r?.url, 4096), snippet: field(r?.snippet, 1200),
+        summary: field(r?.summary, 3000), date: field(r?.date, 50) || null,
+      })) });
       return;
     }
     const bodyCode = result.json?.code !== undefined ? Number(result.json.code) : result.status;
@@ -534,6 +565,7 @@ export function createRelayApp({
       remaining_credits: unitsToCredits(ov.remaining_units),
       llm_count: ov.llm_count,
       bocha_count: ov.bocha_count,
+      deepseek_search_count: ov.deepseek_search_count,
       prompt_tokens: ov.prompt_tokens,
       completion_tokens: ov.completion_tokens,
       total_tokens: ov.total_tokens,
@@ -560,6 +592,7 @@ export function createRelayApp({
         remaining_today: unitsToCredits(Math.max(0, u.daily_limit_units - u.today_units)),
         llm_count_today: u.today_llm,
         bocha_count_today: u.today_bocha,
+        deepseek_search_count_today: u.today_deepseek_search,
         total_credits: unitsToCredits(u.total_units),
         total_prompt_tokens: u.total_prompt_tokens,
         total_completion_tokens: u.total_completion_tokens,
@@ -860,8 +893,8 @@ export function createRelayApp({
         await handleChatCompletions(req, res);
         return;
       }
-      if (method === "POST" && path === "/v1/web-search") {
-        await handleWebSearch(req, res);
+      if (method === "POST" && (path === "/v1/web-search" || path === "/v1/tools/search")) {
+        await handleWebSearch(req, res, path === "/v1/tools/search");
         return;
       }
       if (method === "POST" && path === "/v1/feedback/verify") {

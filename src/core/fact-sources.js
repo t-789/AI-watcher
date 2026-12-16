@@ -1,4 +1,5 @@
 // 事实核验三档来源。规则与候选由调用方提供，匹配与选源均为纯函数。
+import { eventNames } from "./event-fact.js";
 import { VERIFY } from "./constants.js";
 import { hostMatches, hostOf, registrableDomain, similarity, tierFor } from "./sources.js";
 import { hasMention, isPublisherEntity, metricKeysOf, normaliseText, sameNamedObject, siblingMentions } from "./claim-context.js";
@@ -318,12 +319,19 @@ function coverageOf(source, claim) {
   const entity = claim?.context?.entity;
   const identities = unique([
     entity && !isPublisherEntity(entity, text) ? entity : null,
+    ...(claim?.context?.aliases ?? []),
+    ...(claim?.context?.event ? eventNames(claim.context.event) : []),
     ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "entity" || a.kind === "model").map((a) => a.quote),
   ]);
   const versions = text.match(VERSIONS) ?? [];
+  const resolvedYearValues = Object.values(claim?.context?.resolved_years ?? {})
+    .flatMap((y) => [y, String(y).replace(/年$/, "")]);
   const conditions = unique([
     ...(claim?.context?.qualifiers ?? []),
-    ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "year" || a.kind === "condition").map((a) => a.quote),
+    ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "year" || a.kind === "condition").flatMap((a) => (
+      a.kind === "year" && a.resolved ? [a.resolved, String(a.resolved).replace(/年$/, "")] : [a.quote]
+    )),
+    ...resolvedYearValues,
     ...(text.match(YEARS) ?? []),
     ...versions,
   ]).filter((value) => !/^\d+(?:\.\d+)?$/.test(value) || /^(?:19|20)\d{2}$/.test(value) || versions.includes(value))
@@ -415,6 +423,29 @@ export function selectFactSources(results, claim, catalog, options = {}) {
     } else list.push(source);
   }
   return { judged: judged.map((source, i) => ({ ...source, source_id: "s" + (i + 1) })), related, dropped, omitted, alternates };
+}
+
+// 宽召回只补空位，优先保留常规结果。三档线索单独交给查询规划，不能进入立场判断。
+export function selectVerificationCandidates(results, alternatives, claim, catalog) {
+  const selected = selectFactSources(results, claim, catalog);
+  const leads = [...selected.related];
+  const extra = [];
+  const limit = Math.min(VERIFY.thresholds.maxSupplementarySources, VERIFY.thresholds.maxJudgedSources - selected.judged.length);
+  if (alternatives?.length) {
+    const pool = mergeSearchResults(results, alternatives).slice(mergeSearchResults(results, []).length);
+    const more = selectFactSources(pool, claim, catalog, { thresholds: { maxJudgedSources: pool.length } });
+    for (const source of more.judged) {
+      if (extra.length >= limit) break;
+      if (selected.judged.some((s) => sameFactOrigin(s, source))) continue;
+      const candidate = { ...source, source_id: "s" + (selected.judged.length + 1) };
+      selected.judged.push(candidate);
+      extra.push(candidate.url);
+    }
+    for (const source of more.related) {
+      if (![...selected.judged, ...leads].some((s) => sameFactOrigin(s, source))) leads.push(source);
+    }
+  }
+  return { ...selected, extra, leads: leads.slice(0, 4).map(({ title, snippet }) => ({ title, snippet })) };
 }
 
 // 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前

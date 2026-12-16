@@ -117,12 +117,13 @@ export const VERIFY = {
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
   // 2026-12-08a：扩宽一级/二级来源目录（补齐部委/国际组织/学术期刊/主流媒体与同源子域，今日头条按 attribution:true 纳管），优化出处正则与截断前出处提取。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
-  sourcePolicyVersion: "2026-12-15d", // 中文年份归一与统计断言年份缺位保护
+  sourcePolicyVersion: "2026-12-16f", // 两位年份上下文世纪判断、无依据拦截与全链路四位年份对齐
   // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
   eligibleTopics: ["news", "science", "tech", "study"],
   // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
   inputPolicyVersion: "2026-11-18a",
+  manualTestLimit: 20, // 临时手动测试，设为 null 即恢复护航模式额度
   maxClaims: 3, // 每轮最终核验的断言上限
   candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）
@@ -132,6 +133,7 @@ export const VERIFY = {
     minIndependentSupport: 2, // consistent 需要的独立有效支持来源数
     minIndependentContradict: 2, // contradicted 需要的独立有效反驳来源数
     maxJudgedSources: 6, // 每条断言最多送去判断的来源数
+    maxSupplementarySources: 3, // 字面未命中和截断候选只补空位
     maxRelatedLinks: 5, // 只作相关链接展示的来源数
     similarityJaccard: 0.6, // 标题+摘要相似度达到它视为同一篇转载
     staleDays: 365, // 所有有效来源都早于此天数 → 提示来源较旧
@@ -292,7 +294,7 @@ export const SEARCH = {
   timeoutMs: 8000,
   // 博查按累计充值分档限速（docs/IDEAS.md §3）：免费档 1 QPS / 30 QPM / 1000 次每天；累计充值 ¥10 起 5 QPS / 200 QPM / 10000 次每天
   minIntervalMs: { searxng: 3000, bocha: 500 },
-  // 我们自己的成本闸门：博查约 ¥0.036/次，100 次 ≈ ¥3.6/天。可用 env SEARCH_DAILY_BUDGET 覆盖，
+  // 我们自己的成本闸门：按项目套餐估算，博查 1000 次约 ¥3.6，DeepSeek 补查按官方独立计费。可用 env SEARCH_DAILY_BUDGET 覆盖，
   // 0 = 不限（研发/评测期），负数与非数字按默认值处理。
   dailyBudget: { searxng: 500, bocha: 1000 },
   // 服务商级熔断（博查官方错误码，docs/archive/README.md 中的博查资料）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟

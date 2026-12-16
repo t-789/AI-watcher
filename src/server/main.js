@@ -1,3 +1,4 @@
+import { VERIFY } from "../core/constants.js";
 import { createServer } from "node:http";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
@@ -11,7 +12,7 @@ import { createLocalLabel, LOCAL_LABEL_VERSION } from "./local-label.js";
 import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./stream-analysis/config.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
-import { createSearch, createSourceLinkChecker, createPageReader, createRelayFeedbackSender } from "./search.js";
+import { createVerificationSearch, createSearch, createSourceLinkChecker, createPageReader, createRelayFeedbackSender } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
@@ -155,25 +156,23 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     localVersion: LOCAL_LABEL_VERSION,
     log: (...parts) => console.error(...parts),
   });
-  // 检索：只使用博查 API。SEARCH_PROVIDER=auto（默认）|bocha|none。
-  //   历史 searxng 值作为兼容别名走博查，不再启动本地 SearXNG 或发往该服务。
-  // 每日检索上限优先级：用户保存的配置 > SEARCH_DAILY_BUDGET 环境变量 > constants.js 默认值（1000）。
+  // 博查与事实核验的可选补查共用每日限额。个人搜索密钥只发 DeepSeek 官方接口。
   const savedDailyBudget = parseSearchDailyBudget(store.getConfig("search_daily_budget"));
   const envDailyBudget = parseSearchDailyBudget(process.env.SEARCH_DAILY_BUDGET);
   const dailyBudget = savedDailyBudget ?? envDailyBudget ?? undefined;
-  const searchBudgetSource = savedDailyBudget !== null ? "user" : envDailyBudget !== null ? "env" : "default";
-  const makeSearch = () =>
-    createSearch({
-      provider: "bocha",
-      resolveConfig: readSearchConfig,
-      cachePath: join(dir, "search-cache-bocha.jsonl"),
-      onUsage: (entry) => usageStore.record(entry),
-      ...(dailyBudget === undefined ? {} : { dailyBudget }),
-    });
+  const searchBudgetSource = savedDailyBudget !== null ? "user" : (envDailyBudget !== null ? "env" : "default");
+  const makeSearch = () => createVerificationSearch({
+    primary: { resolveConfig: readSearchConfig, cachePath: join(dir, "search-cache-bocha.jsonl") },
+    supplement: {
+      resolveConfig: () => managedByApp && choice === "auto" ? runtimeOverride.supplement : null,
+      cachePath: join(dir, "search-cache-deepseek.jsonl"),
+    },
+    onUsage: (entry) => usageStore.record(entry),
+    dailyBudget,
+  });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
   if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
-  const bocha = choice === "none" ? null : makeSearch();
-  const search = choice === "none" ? null : bocha;
+  const search = choice === "none" ? null : makeSearch();
   const getManagedStatus = () => {
     if (!managedByApp) return null;
     const modelConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.model?.key);
@@ -221,14 +220,11 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 真实的 ai.mode，例如浏览分析的 AI 改写不会因为凭据还没读完而停在关闭态。
   await ai.refresh();
   await search?.refresh?.();
-  // 核验策略：VERIFY_SEARCH_STRATEGY=legacy(默认)|agent。研发阶段默认 legacy；agent 只在显式启用时生效，
-  // 两类结论的复用身份不同，切回只影响新轮次，不删历史结论（docs/PLAN-AGENT-SEARCH.md §5）。
-  const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "legacy").toLowerCase() === "agent" ? "agent" : "legacy";
-  // 正文补查是试验功能：默认关闭，只有显式 VERIFY_FETCH_BODY=1 才会去读第三方网页正文。
-  // 读取仍走 search.js 这一个出口（DNS 校验 + 固定连接地址 + 每次跳转复核 + 体积/超时上限）。
-  const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "").trim() === "1";
+  // 标准模式默认按缺口补查；显式配置可单独关闭规划或正文。
+  const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "agent").toLowerCase() === "legacy" ? "legacy" : "agent";
+  const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "1").trim() === "1";
   const pageReader = createPageReader();
-  const verifier = createVerifier({ store, ai, search, localLabel, localVersion: LOCAL_LABEL_VERSION, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const verifier = createVerifier({ store, ai, search, manualLimit: VERIFY.manualTestLimit, localLabel, localVersion: LOCAL_LABEL_VERSION, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const credentialStatus = () => {
     if (managedByApp) {
@@ -438,7 +434,14 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     const nextAccount = body.account && typeof body.account === "object" && typeof body.account.username === "string"
       ? { username: body.account.username.trim(), role: body.account.role === "admin" ? "admin" : "user" }
       : null;
+    let supplement = null;
+    if (mode === "relay" && body.deepseekSearchEnabled === true && nextSearch?.key && nextSearch.baseUrl?.endsWith("/v1/web-search")) {
+      supplement = { key: nextSearch.key, baseUrl: nextSearch.baseUrl.replace(/web-search$/, "tools/search") };
+    } else if (mode === "byok" && typeof body.supplement?.key === "string") {
+      supplement = { key: body.supplement.key.trim() };
+    }
     runtimeOverride = {
+      supplement,
       mode,
       model: mode === "offline" ? null : nextModel,
       search: mode === "offline" ? null : nextSearch,
@@ -497,11 +500,16 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       });
       return probeSearch.testConnection();
     };
-    const [modelRes, searchRes] = await Promise.all([
+    const testSupplement = async () => {
+      if (!search || choice !== "auto" || !body.supplement?.key) return null;
+      return createSearch({ provider: "deepseek", apiKey: body.supplement.key }).testConnection();
+    };
+    const [modelRes, searchRes, supplementRes] = await Promise.all([
       testModel().catch(() => ({ ok: false, reason: "network", latency_ms: 0 })),
       testSearch().catch(() => ({ ok: false, reason: "unreachable", latency_ms: 0 })),
+      testSupplement().catch(() => ({ ok: false, reason: "unreachable", latency_ms: 0 })),
     ]);
-    sendInternalJson(res, 200, { ok: true, model: modelRes, search: searchRes });
+    sendInternalJson(res, 200, { ok: true, model: modelRes, search: searchRes, supplement: supplementRes });
   };
   const handleInternalAsrSync = async (req, res) => {
     if (!isInternalAuthorized(req, res)) return;

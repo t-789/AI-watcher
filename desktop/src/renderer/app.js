@@ -94,8 +94,8 @@ const INTENT_MODES = [
 
 const VERIFY_MODES = {
   light: { label: "轻度", desc: "仅在悬浮球显示数量，不自动弹出，减少打扰。" },
-  standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。" },
-  guardian: { label: "强护航", desc: "更早开始核验、大字号与白话提示，发现可疑说法及时展开。" },
+  standard: { label: "标准", desc: "发现明确有出入或来源矛盾时自动展开提醒。资料不足时会按需读取公开网页并核对相关段落。" },
+  guardian: { label: "强护航", desc: "更早开始核验，按需查阅公开网页。使用大字号与白话提示，发现可疑说法及时展开。" },
 };
 
 const VERIFY_CLAIM_KINDS = [
@@ -119,7 +119,7 @@ const state = {
   busy: false,
   byokEditingModelKey: false,
   byokEditingSearchKey: false,
-  byokDraft: { baseUrl: "https://api.deepseek.com", model: "deepseek-flash", modelKey: "", searchKey: "" },
+  byokDraft: { baseUrl: "https://api.deepseek.com", model: "deepseek-flash", modelKey: "", searchKey: "", supplementKey: "", clearSupplementKey: false },
   byokTestResult: null,
   relayTestResult: null,
   authDraft: { username: "", password: "", confirmPassword: "", inviteCode: "" },
@@ -618,7 +618,7 @@ function renderOverviewPage() {
           el("div", { className: "overview-usage-stats" }, [
             "模型 ",
             el("strong", { text: `${fmtCompactTokens(todayTokens)} Token` }),
-            " · 博查检索 ",
+            " · 联网检索 ",
             el("strong", { className: searchTone, text: searchText }),
           ]),
         ]),
@@ -688,6 +688,8 @@ function renderSegmentedModes() {
         // 切换分段时清理未保存的密钥草稿
         state.byokDraft.modelKey = "";
         state.byokDraft.searchKey = "";
+        state.byokDraft.supplementKey = "";
+        state.byokDraft.clearSupplementKey = false;
         state.byokEditingModelKey = false;
         state.byokEditingSearchKey = false;
         state.byokTestResult = null;
@@ -740,7 +742,7 @@ function renderRelayConnectionSection() {
       quota && (Number.isFinite(quota.llm_count_today) || Number.isFinite(quota.bocha_count_today))
         ? el("div", { className: "kv-line" }, [
             el("span", { className: "kv-k", text: "今日调用" }),
-            el("span", { className: "kv-v", text: `模型 ${fmtInt(quota.llm_count_today || 0)} 次 · 来源检索 ${fmtInt(quota.bocha_count_today || 0)} 次` }),
+            el("span", { className: "kv-v", text: `模型 ${fmtInt(quota.llm_count_today || 0)} 次 · 博查 ${fmtInt(quota.bocha_count_today || 0)} 次 · DeepSeek 补查 ${quota.deepseek_search_enabled ? fmtInt(quota.deepseek_search_count_today || 0) + " 次" : "未启用"}` }),
           ])
         : null,
       activeModel
@@ -1078,6 +1080,8 @@ function syncByokDraftFromDom() {
   if (modelInput) state.byokDraft.model = modelInput.value;
   if (modelKeyInput) state.byokDraft.modelKey = modelKeyInput.value;
   if (searchKeyInput) state.byokDraft.searchKey = searchKeyInput.value;
+  const supplement = document.getElementById("byok-supplement-key");
+  if (supplement) state.byokDraft.supplementKey = supplement.value;
 }
 
 function formatTestItem(label, res) {
@@ -1225,8 +1229,33 @@ function renderByokSection() {
       }),
     ]),
     modelKeyBlock,
-    el("h2", { className: "panel-title", style: "margin-top:16px", text: "来源检索（博查）" }),
+    el("h2", { className: "panel-title", style: "margin-top:16px", text: "来源检索" }),
     searchKeyBlock,
+    el("div", { className: "field" }, [
+      el("label", { for: "byok-supplement-key", text: "DeepSeek 搜索 API Key（可选）" }),
+      el("div", { className: "input-row" }, [
+        el("input", {
+          id: "byok-supplement-key", type: "password", autocomplete: "off", spellcheck: false,
+          disabled: state.byokDraft.clearSupplementKey,
+          placeholder: state.byokDraft.clearSupplementKey ? "保存后移除" : byok.hasSupplementKey ? "已保存，留空保留原密钥" : "只用于 DeepSeek 官方搜索",
+          value: state.byokDraft.supplementKey,
+          onInput: (e) => { state.byokDraft.supplementKey = e.target.value; },
+        }),
+        byok.hasSupplementKey || byok.supplementKeyLocked ? el("button", {
+          type: "button", className: "btn", text: state.byokDraft.clearSupplementKey ? "撤销移除" : "移除",
+          onClick: () => {
+            syncByokDraftFromDom();
+            state.byokDraft.clearSupplementKey = !state.byokDraft.clearSupplementKey;
+            state.byokDraft.supplementKey = "";
+            state.byokTestResult = null;
+            render();
+          },
+        }) : null,
+      ]),
+      el("p", { className: "field-hint", text: byok.supplementKeyLocked
+        ? "这把密钥无法解密，请重新填写或移除。"
+        : "事实核验先用博查，证据不足时再向 DeepSeek 补查一次。可填官方模型使用的同一把 Key。测试连接会发送一次测试搜索。" }),
+    ]),
     el("div", { className: "btn-row" }, [
       el("button", {
         type: "button",
@@ -1260,6 +1289,8 @@ function renderByokSection() {
             }
             state.byokDraft.modelKey = "";
             state.byokDraft.searchKey = "";
+            state.byokDraft.supplementKey = "";
+            state.byokDraft.clearSupplementKey = false;
             state.byokEditingModelKey = false;
             state.byokEditingSearchKey = false;
             const probe = await api.testCurrent();
@@ -1295,7 +1326,7 @@ function renderByokSection() {
     children.push(el("p", {
       className: "field-hint",
       style: "margin-top:10px",
-      text: "测试结果：" + formatTestItem("模型服务", state.byokTestResult.model) + " · " + formatTestItem("来源检索", state.byokTestResult.search),
+      text: "测试结果：" + formatTestItem("模型服务", state.byokTestResult.model) + " · " + formatTestItem("博查", state.byokTestResult.search) + (state.byokTestResult.supplement ? " · " + formatTestItem("DeepSeek 搜索", state.byokTestResult.supplement) : ""),
     }));
   }
 
@@ -1621,7 +1652,7 @@ function buildUsageStatsPanel() {
 
   const bochaChildren = [
     el("div", { className: "metric-label" }, [
-      el("span", { text: `今日博查检索（${budget.day || u.today?.day || ""}）` }),
+      el("span", { text: `今日联网检索（${budget.day || u.today?.day || ""}）` }),
     ]),
     el("div", {
       className: "metric-value",
@@ -1704,7 +1735,7 @@ function buildUsageStatsPanel() {
             el("th", { text: "日期" }),
             el("th", { className: "num", text: "模型 Token" }),
             el("th", { className: "num", text: "LLM 请求" }),
-            el("th", { className: "num", text: "博查检索" }),
+            el("th", { className: "num", text: "联网检索" }),
           ]),
         ]),
         el("tbody", {}, dailyRows.map((d) => el("tr", {}, [
@@ -1830,7 +1861,7 @@ function buildUsageBudgetPanel() {
   return el("section", { id: "usage-budget-panel", className: "panel" }, [
     el("h2", { className: "panel-title", text: "每日额度上限设置" }),
     el("div", { className: "field usage-budget-field" }, [
-      el("label", { for: "usage-bocha-budget", text: "博查每日检索上限" }),
+      el("label", { for: "usage-bocha-budget", text: "每日检索总上限" }),
       el("div", { className: "budget-control-row" }, [
         inputNode,
         el("span", { className: "budget-unit", text: "次 / 日" }),
@@ -1850,7 +1881,7 @@ function buildUsageBudgetPanel() {
     el("p", {
       id: "usage-budget-desc",
       className: "field-hint usage-budget-desc",
-      text: "说明：博查每日检索上限默认 1000 次，按北京时间每日 00:00 重置，调整方块中的数字后即时生效。次数不能小于 0，等于 0 表示不设限制；达到上限后将暂停联网检索，推荐观察的本地统计不受影响。",
+      text: "说明：博查和 DeepSeek 补查共用每日检索总上限，默认 1000 次，按北京时间每日 00:00 重置，调整方块中的数字后即时生效。次数不能小于 0，等于 0 表示不设限制；达到上限后将暂停联网检索，推荐观察的本地统计不受影响。",
     }),
   ]);
 }
@@ -1861,13 +1892,13 @@ function renderUsagePage() {
   const nodes = [
     renderNotice(),
     el("h1", { className: "page-title", text: "用量与额度" }),
-    el("p", { className: "page-desc", text: "统计本机服务发出的模型 Token 与博查联网检索次数，按北京时间每日 0 点切分。" }),
+    el("p", { className: "page-desc", text: "统计本机服务发出的模型 Token 与联网检索次数，按北京时间每日 0 点切分。" }),
   ];
 
   if (host.state !== "running") {
     nodes.push(el("section", { className: "panel" }, [
       el("h2", { className: "panel-title", text: "本地服务未运行" }),
-      el("p", { className: "field-hint usage-offline-hint", text: "本地服务启动后即可查看用量统计并调整博查每日检索上限。" }),
+      el("p", { className: "field-hint usage-offline-hint", text: "本地服务启动后即可查看用量统计并调整每日检索总上限。" }),
       el("button", {
         type: "button",
         className: "btn btn-primary",
@@ -3463,7 +3494,7 @@ function renderOnboarding() {
         ]),
         el("div", { className: "ob-info-card" }, [
           el("div", { className: "ob-info-title", text: "用量与额度 · 本地语音增强" }),
-          el("p", { className: "ob-info-desc", text: "按北京时间统计模型 Token 与博查每日检索次数并可自设上限；按需下载开源语音包，为无字幕视频提供纯本机离线转写。" }),
+          el("p", { className: "ob-info-desc", text: "按北京时间统计模型 Token 与每日检索总次数并可自设上限；按需下载开源语音包，为无字幕视频提供纯本机离线转写。" }),
         ]),
         el("div", { className: "ob-info-card" }, [
           el("div", { className: "ob-info-title", text: "扩展设置 · 显示外观 · 指标说明与关于" }),
@@ -3629,6 +3660,8 @@ function switchPage(nextPage) {
   if (state.page !== nextPage) {
     state.byokDraft.modelKey = "";
     state.byokDraft.searchKey = "";
+    state.byokDraft.supplementKey = "";
+    state.byokDraft.clearSupplementKey = false;
     state.byokEditingModelKey = false;
     state.byokEditingSearchKey = false;
     state.byokTestResult = null;

@@ -106,7 +106,7 @@ export function createServerHost({
 
       const cleanEnv = {};
       for (const [k, v] of Object.entries(process.env)) {
-        if (k === "DEEPSEEK_API_KEY" || k === "BOCHA_API_KEY" || k === "APP_ADMIN_TOKEN") continue;
+        if (k === "DEEPSEEK_API_KEY" || k === "DEEPSEEK_SEARCH_API_KEY" || k === "BOCHA_API_KEY" || k === "APP_ADMIN_TOKEN") continue;
         cleanEnv[k] = v;
       }
       cleanEnv.ELECTRON_RUN_AS_NODE = "1";

@@ -174,16 +174,25 @@ export async function forwardChatCompletions(config, payload, fetchImpl = global
   }
 }
 
-export async function forwardBochaSearch(config, payload, fetchImpl = globalThis.fetch) {
+export function forwardBochaSearch(config, payload, fetchImpl = globalThis.fetch) {
+  return forwardSearch(config.bochaBaseUrl, config.bochaApiKey, payload, config.llmTimeoutMs, fetchImpl);
+}
+
+export function forwardDeepSeekSearch(config, payload, fetchImpl = globalThis.fetch) {
+  return forwardSearch("https://api.deepseek.com/v1/tools/search", config.deepseekSearchApiKey,
+    payload, Math.min(config.llmTimeoutMs, 7500), fetchImpl);
+}
+
+async function forwardSearch(url, key, payload, timeoutMs, fetchImpl) {
   const started = Date.now();
   try {
-    const res = await fetchImpl(config.bochaBaseUrl, {
+    const res = await fetchImpl(url, {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.timeout(config.llmTimeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${config.bochaApiKey}`,
+        authorization: `Bearer ${key}`,
       },
       body: JSON.stringify(payload),
     });

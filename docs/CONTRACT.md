@@ -187,7 +187,7 @@ recent: {
 
 ### 新旧结果字段
 
-新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
+手动启动优先重核旧策略结果，测试期间普通手动批次上限为 20。旧指代无法从已采集前文定位时保留 `ambiguous_entity`。新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
 
 自策略 `2026-12-15a` 起，来源可用 `basis="brand_model"` 记录组合型号绑定。正文证据可附 `summary_stance` 和 `summary_downgraded`，分别保留摘要原方向和降级原因。这两个历史字段不参与正文计票。当前判定使用本次的 `scope`、`downgraded` 和 `uncovered`，最终计票以 `fact_vote` 和适用时的 `fact_exclusion` 为准。抽取与立场缓存按新版本隔离，旧结论可查、可重核。
 
@@ -202,9 +202,24 @@ recent: {
 | `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
 | `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` |
 | `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
-| `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, fetched_at}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为返回条数，`fetched_at` 可定位对应缓存。旧记录可缺省 |
+| `search_notes.additional_sources` | 当前轮评估中从补充候选送判的来源 URL，首查另存于 `first_pass.additional_sources`。仅记录候选，不代表有效票 |
+| `search_notes.first_pass.lead_count` | 可供补查规划的参考线索数，最多 4 条 |
+| `search_notes.first_pass` | agent 首查含按需正文的 `assessment / reason / judged / primary_sources / body_outcome`。后两项来源计数均指送判来源 |
+| `search_notes.gap / missing` | 首查缺口码和逐来源缺失项去重列表 |
+| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
+| `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, alternatives, fetched_at, recovered, dropped, reason}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为常规条数，`alternatives` 为候选池中另外保留的条数，`dropped.irrelevant` 只描述字面筛选，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 
 `verdict`、`reason`、`counts`、`sources`、`related` 和 `text` 仍提供旧四档兼容视图。只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。
+
+策略 `2026-12-16c` 兼容增补 `claim.plan`、`claim.source` 和 `claim.context.aliases / referent`。旧记录可从 `search_notes.plan` 恢复，预算待办保留至多七条邻行，每条至多 180 字。规划阶段和立场判断使用原句，按年核验时在上下文标出 `focus_year`。
+
+分年结果可带 `parts: [{year, query, assessment, assessment_label, assessment_reason, sources}]`。每项的 `sources` 沿用 `assessment_sources` 的逐来源结构，`fact_vote` 仅对该项生效。顶层字段始终指整句，两个首查按顺序写入 `search_notes.search_runs`。同起点重复续句在读取和调度时合并，保留原始库行。
+
+策略 `2026-12-16d` 兼容增补以下可选字段，保留原文和原有反馈键。旧结果仍可读，下一轮重核时重新解析。
+
+- `claim.context.event` 保存逐字 `subject`、`action`、`date` 和按原精度规范化的 `time`（年、年月或年月日）。同一事件的 `entity` 仅含主体。
+- `assessment_sources[].rejected_quote` 仅保留通过原文定位后被事件匹配排除的有界引文。此时 `quote` 为空，`prior_stance` 记录原始方向，`downgraded` 记录排除原因。
+- `last_downgrade.before / after` 是最近一次由已判定变成待补证、或同向强判定变弱的两份快照。含原句、对象、事件、锚点、策略、时间、结论、提供方及各至多六份来源的引文和计票信息。随本地结果读取和导出，后续重核保留最近一对，历史记录不参与投票、提醒和反馈上传。
 
 ### 断言语义字段
 
@@ -512,7 +527,9 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 
 **账本隔离与日切口径。** 本地服务在同数据目录下维护独立 SQLite 文件 `usage.db`（WAL），建表 `usage_daily(day, kind, feature, provider, model, requests, cache_hits, prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens, updated_at)`，主键为 `(day, kind, feature, provider, model)`。`kind` 取 `llm | search`；`feature` 取 `label | verify | perspectives | narrative | stream_analysis | other`。仅存请求次数与 Token 数值聚合，不记录视频标题、URL、查询词或密钥。日切时区统一为北京时间 `Asia/Shanghai`（`search.js` 的每日计数与配额闸门同步使用北京时间日切）。`POST /api/reset` 不清空 `usage.db`，并保留 `config.search_daily_budget`。
 
-**博查每日检索上限。** 用户的每日上限设置持久化于主库 `config.search_daily_budget`（合法值：`0` 表示不设限制，或 `1 ~ 100000` 的整数；不能小于 `0`）。启动时优先级为：`config.search_daily_budget` > `SEARCH_DAILY_BUDGET` 环境变量 > 默认值 `1000`。通过 `search.setDailyBudget(limit)` 热更新，修改后即时生效且无需重启服务。
+**检索与补查。** 本机 `/api/status` 中 `search.budget` 为两家共享额度，`search.supplement` 描述第二家的可用状态。受保护的桌面运行时配置在个人模式可传 `supplement.key`，在登录模式只传 `deepseekSearchEnabled` 和原有登录配置。个人搜索密钥通过桌面 safeStorage 保存，不扩展原配对表单服务种类。测试连接的返回值新增可空 `supplement`，各项均不返回密钥。登录端契约见 [relay 说明](../relay/README.md)。
+
+**共享每日检索上限。** 用户的每日上限设置持久化于主库 `config.search_daily_budget`（合法值：`0` 表示不设限制，或 `1 ~ 100000` 的整数；不能小于 `0`）。启动时优先级为：`config.search_daily_budget` > `SEARCH_DAILY_BUDGET` 环境变量 > 默认值 `1000`。通过 `search.setDailyBudget(limit)` 热更新，修改后即时生效且无需重启服务。
 
 | 方法和路径 | 请求 | 响应 |
 | --- | --- | --- |

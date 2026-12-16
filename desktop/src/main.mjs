@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, shell } from "electron";
+import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, nativeTheme, safeStorage, shell } from "electron";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
@@ -25,6 +25,7 @@ const defaults = readRuntimeDefaults();
 const paths = resolvePaths();
 let serverHost = null;
 const configStore = createConfigStore({
+  safeStorage,
   file: paths.configFile,
   defaultRelayUrl: defaults.relayUrl,
   log: (msg) => serverHost?.pushLog?.(msg),
@@ -258,11 +259,13 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
     const res = await relayGetMe({ relayUrl: cfg.relay.effectiveUrl, token });
     if (res.ok && res.data) {
       latestQuota = res.data;
-      configStore.updateRelayMeta({
+      const changed = configStore.updateRelayMeta({
         username: res.data.username,
         role: res.data.role,
         model: res.data.model,
+        deepseekSearchEnabled: res.data.deepseek_search_enabled === true,
       });
+      if (changed) await syncRuntimeToServer();
     } else if (res.status === 401 || res.code === "user_disabled") {
       latestQuota = null;
       configStore.clearRelaySession({ switchToOffline: false });
@@ -535,6 +538,7 @@ function registerIpc() {
         role: finalRole,
         expiresAt: res.data.expires_at,
         model: finalModel,
+        deepseekSearchEnabled: me.ok && me.data.deepseek_search_enabled === true,
       });
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
@@ -590,6 +594,7 @@ function registerIpc() {
         role: finalRole,
         expiresAt,
         model: finalModel,
+        deepseekSearchEnabled: me.ok && me.data.deepseek_search_enabled === true,
       });
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
@@ -634,7 +639,9 @@ function registerIpc() {
       return { ok: false, message: res.message };
     }
     latestQuota = res.data;
-    configStore.updateRelayMeta({ username: res.data.username, role: res.data.role, model: res.data.model });
+    const changed = configStore.updateRelayMeta({ username: res.data.username, role: res.data.role, model: res.data.model,
+      deepseekSearchEnabled: res.data.deepseek_search_enabled === true });
+    if (changed) await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     return { ok: true, state };
@@ -647,6 +654,8 @@ function registerIpc() {
         model: payload.model,
         modelKey: payload.modelKey,
         searchKey: payload.searchKey,
+        supplementKey: payload.supplementKey,
+        clearSupplementKey: payload.clearSupplementKey === true,
         clearModelKey: payload.clearModelKey === true,
         clearSearchKey: payload.clearSearchKey === true,
         activate: true,

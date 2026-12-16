@@ -137,6 +137,12 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   );
   const bochaStartupCheck = ["1", "true", "yes"].includes(String(env.BOCHA_STARTUP_CHECK ?? "0").trim().toLowerCase());
 
+  // 直连官方模型时默认共用，兼容网关的密钥不可用于官方搜索。
+  const shareOfficialKey = llmProvider === "deepseek"
+    && ["https://api.deepseek.com", PROVIDER_PRESETS.deepseek].includes(llmBaseUrl);
+  // 兼容旧部署的显式配置，留空仍表示停用。
+  const deepseekSearchApiKey = String(env.DEEPSEEK_SEARCH_API_KEY ?? (shareOfficialKey ? llmApiKey : "")).trim();
+  const costDeepseekSearchUnits = parseTenthUnits(env.COST_DEEPSEEK_SEARCH_CREDITS, 0.4, "COST_DEEPSEEK_SEARCH_CREDITS");
   const costLlmUnits = parseTenthUnits(env.COST_LLM_CREDITS, 0.1, "COST_LLM_CREDITS");
   const costBochaUnits = parseTenthUnits(env.COST_BOCHA_CREDITS, 0.3, "COST_BOCHA_CREDITS");
   const defaultDailyUnits = parseTenthUnits(env.DEFAULT_DAILY_CREDITS, 100, "DEFAULT_DAILY_CREDITS");
@@ -181,6 +187,8 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     bochaStartupCheck,
     costLlmUnits,
     costBochaUnits,
+    deepseekSearchApiKey,
+    costDeepseekSearchUnits,
     defaultDailyUnits,
     globalDailyCapUnits,
     quotaTimezone,

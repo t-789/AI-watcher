@@ -6,6 +6,9 @@
 | 理解服务分层、存储与课程数据结构 | [架构](ARCHITECTURE.md) |
 | 查接口、字段、凭据或旧客户端兼容 | [接口契约](CONTRACT.md) |
 | 查画像样本、提醒、目标和排序 | [推荐观察](RECOMMENDATION-SPEC.md) |
+| 查看博查首查、DeepSeek 补查及试用安排 | [事实核验证据获取改造与验收](PLAN-VERIFY-RETRIEVAL.md) |
+| 查看指代、重核和分年核验 | [断言上下文与分项核验](PLAN-VERIFY-CONTEXT.md) |
+| 排查事件日期、同义复述和重核降级 | [事件核验与追溯](PLAN-VERIFY-EVENTS.md) |
 | 查事实核验的触发、证据、计票和提醒 | [事实核验](VERIFY-SPEC.md) |
 | 查浏览分析的可见性、事件和两栏依据 | [浏览分析](STREAM-ANALYSIS-SPEC.md) |
 | 查浏览分析现在跑的新判断逻辑（差距 / 形态 / 转发 / 前瞻 / 策略） | [新逻辑](STREAM-ANALYSIS-NEW-LOGIC.md) |

@@ -115,6 +115,13 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     CREATE INDEX IF NOT EXISTS idx_verify_feedback_created ON verify_feedback(created_at DESC);
   `);
 
+  // 旧站点原表就地增补，博查历史计数及统计含义不变。
+  for (const table of ["daily_usage", "global_daily_usage"]) {
+    if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === "deepseek_search_count")) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN deepseek_search_count INTEGER NOT NULL DEFAULT 0`);
+    }
+  }
+
   const stmts = {
     getUserByLower: db.prepare("SELECT * FROM users WHERE username_lower = ?"),
     getUserById: db.prepare("SELECT * FROM users WHERE id = ?"),
@@ -134,12 +141,12 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     getUserDaily: db.prepare("SELECT * FROM daily_usage WHERE day = ? AND user_id = ?"),
     getGlobalDaily: db.prepare("SELECT * FROM global_daily_usage WHERE day = ?"),
     upsertUserReserve: db.prepare(
-      "INSERT INTO daily_usage (day, user_id, used_units, llm_count, bocha_count, last_used_at) VALUES (?, ?, ?, ?, ?, ?) " +
-      "ON CONFLICT(day, user_id) DO UPDATE SET used_units = used_units + excluded.used_units, llm_count = llm_count + excluded.llm_count, bocha_count = bocha_count + excluded.bocha_count, last_used_at = excluded.last_used_at",
+      "INSERT INTO daily_usage (day, user_id, used_units, llm_count, bocha_count, deepseek_search_count, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(day, user_id) DO UPDATE SET used_units = used_units + excluded.used_units, llm_count = llm_count + excluded.llm_count, bocha_count = bocha_count + excluded.bocha_count, deepseek_search_count = deepseek_search_count + excluded.deepseek_search_count, last_used_at = excluded.last_used_at",
     ),
     upsertGlobalReserve: db.prepare(
-      "INSERT INTO global_daily_usage (day, used_units, llm_count, bocha_count) VALUES (?, ?, ?, ?) " +
-      "ON CONFLICT(day) DO UPDATE SET used_units = used_units + excluded.used_units, llm_count = llm_count + excluded.llm_count, bocha_count = bocha_count + excluded.bocha_count",
+      "INSERT INTO global_daily_usage (day, used_units, llm_count, bocha_count, deepseek_search_count) VALUES (?, ?, ?, ?, ?) " +
+      "ON CONFLICT(day) DO UPDATE SET used_units = used_units + excluded.used_units, llm_count = llm_count + excluded.llm_count, bocha_count = bocha_count + excluded.bocha_count, deepseek_search_count = deepseek_search_count + excluded.deepseek_search_count",
     ),
     insertLedger: db.prepare(
       "INSERT INTO usage_ledger (day, user_id, route, cost_units, status, provider, model, created_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)",
@@ -155,16 +162,16 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
       "UPDATE global_daily_usage SET prompt_tokens = prompt_tokens + ?, completion_tokens = completion_tokens + ?, total_tokens = total_tokens + ? WHERE day = ?",
     ),
     refundUserUsage: db.prepare(
-      "UPDATE daily_usage SET used_units = MAX(0, used_units - ?), llm_count = MAX(0, llm_count - ?), bocha_count = MAX(0, bocha_count - ?) WHERE day = ? AND user_id = ?",
+      "UPDATE daily_usage SET used_units = MAX(0, used_units - ?), llm_count = MAX(0, llm_count - ?), bocha_count = MAX(0, bocha_count - ?), deepseek_search_count = MAX(0, deepseek_search_count - ?) WHERE day = ? AND user_id = ?",
     ),
     refundGlobalUsage: db.prepare(
-      "UPDATE global_daily_usage SET used_units = MAX(0, used_units - ?), llm_count = MAX(0, llm_count - ?), bocha_count = MAX(0, bocha_count - ?) WHERE day = ?",
+      "UPDATE global_daily_usage SET used_units = MAX(0, used_units - ?), llm_count = MAX(0, llm_count - ?), bocha_count = MAX(0, bocha_count - ?), deepseek_search_count = MAX(0, deepseek_search_count - ?) WHERE day = ?",
     ),
-    activeUsersCount: db.prepare("SELECT COUNT(*) AS n FROM daily_usage WHERE day = ? AND (llm_count > 0 OR bocha_count > 0)"),
+    activeUsersCount: db.prepare("SELECT COUNT(*) AS n FROM daily_usage WHERE day = ? AND (llm_count > 0 OR bocha_count > 0 OR deepseek_search_count > 0)"),
     totalUsersCount: db.prepare("SELECT COUNT(*) AS n FROM users"),
     listAdminUsers: db.prepare(
       "SELECT u.id, u.username, u.role, u.disabled, u.daily_limit_units, u.created_at, " +
-      "COALESCE(d.used_units, 0) AS today_units, COALESCE(d.llm_count, 0) AS today_llm, COALESCE(d.bocha_count, 0) AS today_bocha, " +
+      "COALESCE(d.used_units, 0) AS today_units, COALESCE(d.llm_count, 0) AS today_llm, COALESCE(d.bocha_count, 0) AS today_bocha, COALESCE(d.deepseek_search_count, 0) AS today_deepseek_search, " +
       "COALESCE(d.prompt_tokens, 0) AS today_prompt_tokens, COALESCE(d.completion_tokens, 0) AS today_completion_tokens, d.last_used_at AS today_last_used_at, " +
       "COALESCE(t.total_units, 0) AS total_units, COALESCE(t.total_prompt_tokens, 0) AS total_prompt_tokens, COALESCE(t.total_completion_tokens, 0) AS total_completion_tokens, t.last_used_at AS last_used_at " +
       "FROM users u " +
@@ -251,6 +258,7 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
       used_units: row?.used_units ?? 0,
       llm_count: row?.llm_count ?? 0,
       bocha_count: row?.bocha_count ?? 0,
+      deepseek_search_count: row?.deepseek_search_count ?? 0,
       prompt_tokens: row?.prompt_tokens ?? 0,
       completion_tokens: row?.completion_tokens ?? 0,
       total_tokens: row?.total_tokens ?? 0,
@@ -262,7 +270,8 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     const ts = now();
     const isLlm = route === "llm";
     const llmInc = isLlm ? 1 : 0;
-    const bochaInc = isLlm ? 0 : 1;
+    const deepseekInc = route === "deepseek_search" ? 1 : 0;
+    const bochaInc = isLlm || deepseekInc ? 0 : 1;
     db.exec("BEGIN IMMEDIATE");
     try {
       const user = stmts.getUserById.get(userId);
@@ -286,8 +295,8 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
         db.exec("ROLLBACK");
         return { ok: false, status: 403, code: "quota_exhausted", scope: "global" };
       }
-      stmts.upsertUserReserve.run(day, userId, costUnits, llmInc, bochaInc, ts);
-      stmts.upsertGlobalReserve.run(day, costUnits, llmInc, bochaInc);
+      stmts.upsertUserReserve.run(day, userId, costUnits, llmInc, bochaInc, deepseekInc, ts);
+      stmts.upsertGlobalReserve.run(day, costUnits, llmInc, bochaInc, deepseekInc);
       const info = stmts.insertLedger.run(day, userId, route, costUnits, provider ?? null, model ?? null, ts);
       db.exec("COMMIT");
       return {
@@ -335,8 +344,9 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
         return false;
       }
       const isLlm = row.route === "llm";
-      stmts.refundUserUsage.run(row.cost_units, isLlm ? 1 : 0, isLlm ? 0 : 1, row.day, row.user_id);
-      stmts.refundGlobalUsage.run(row.cost_units, isLlm ? 1 : 0, isLlm ? 0 : 1, row.day);
+      const isDeepseek = row.route === "deepseek_search";
+      stmts.refundUserUsage.run(row.cost_units, isLlm ? 1 : 0, isLlm || isDeepseek ? 0 : 1, isDeepseek ? 1 : 0, row.day, row.user_id);
+      stmts.refundGlobalUsage.run(row.cost_units, isLlm ? 1 : 0, isLlm || isDeepseek ? 0 : 1, isDeepseek ? 1 : 0, row.day);
       stmts.settleLedger.run("refunded", httpStatus, Math.max(0, Math.trunc(latencyMs)), 0, 0, 0, ledgerId);
       db.exec("COMMIT");
       return true;
@@ -358,6 +368,7 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
       remaining_units: Math.max(0, globalCapUnits - usedUnits),
       llm_count: globalRow?.llm_count ?? 0,
       bocha_count: globalRow?.bocha_count ?? 0,
+      deepseek_search_count: globalRow?.deepseek_search_count ?? 0,
       prompt_tokens: globalRow?.prompt_tokens ?? 0,
       completion_tokens: globalRow?.completion_tokens ?? 0,
       total_tokens: globalRow?.total_tokens ?? 0,
