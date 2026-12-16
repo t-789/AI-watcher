@@ -155,8 +155,11 @@ html, body {
   padding-top: 4px;
 }
 
+/* 内容区随窗口伸展；宽屏下居中并封顶，避免超宽布局 */
 .content-col {
-  max-width: 560px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
 }
 
 .page-title {
@@ -168,6 +171,7 @@ html, body {
 
 .page-desc {
   margin: 0 0 18px;
+  max-width: 80ch;
   font-size: var(--fs-sub);
   color: var(--ink-muted);
 }
@@ -466,6 +470,7 @@ button:disabled {
 
 .field-hint {
   margin: 4px 0 0;
+  max-width: 80ch;
   font-size: var(--fs-sub);
   color: var(--ink-muted);
 }
