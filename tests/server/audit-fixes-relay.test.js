@@ -355,7 +355,11 @@ test("P0-6 下载中断不崩溃且服务继续可用", async (t) => {
 });
 
 // P1-7：有 keep-alive 连接时 SIGTERM 在 1s 内正常退出。
-test("P1-7 relay 存在 keep-alive 空闲连接时 SIGTERM 快速退出", { timeout: 20000 }, async (t) => {
+test("P1-7 relay 存在 keep-alive 空闲连接时 SIGTERM 快速退出", {
+  timeout: 20000,
+  // Windows 没有 POSIX SIGTERM 语义（kill 会直接终止进程），优雅停机由 Linux relay/systemd 部署验证。
+  skip: process.platform === "win32" ? "Windows 无 POSIX SIGTERM" : false,
+}, async (t) => {
   const stub = createServer((req, res) => {
     req.resume();
     req.on("end", () => {
@@ -513,7 +517,12 @@ test("P1-11 备份脚本可用、每日 timer 与 StateDirectory 就位", (t) =>
   assert.match(readme, /backup\.sh/);
   assert.match(readme, /ai-watcher-relay-backup\.timer/);
 
-  const script = new URL("../../relay/deploy/backup.sh", import.meta.url).pathname;
+  const script = fileURLToPath(new URL("../../relay/deploy/backup.sh", import.meta.url));
+  // backup.sh 面向 Linux systemd 部署（bash + sqlite3）；Windows 上只校验文件内容，跳过权限位与脚本实跑。
+  if (process.platform === "win32") {
+    t.skip("backup.sh 面向 Linux 部署，Windows 仅校验文件内容");
+    return;
+  }
   assert.ok(statSync(script).mode & 0o111, "backup.sh 应可执行");
   if (spawnSync("bash", ["-c", "command -v sqlite3"]).status !== 0) {
     t.skip("本机没有 sqlite3 命令，跳过脚本实跑");

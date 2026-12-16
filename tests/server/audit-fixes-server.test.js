@@ -486,7 +486,11 @@ test("P1-4：relay 草稿与当前连接测试都会实际测一次 DeepSeek 补
   assert.equal(hits.filter((h) => h.url === "/v1/tools/search").length, before + 1);
 });
 
-test("P1-7：SIGTERM 优雅停机——空闲 keep-alive 立即关、在途请求 1 秒后强制断开并退出", { timeout: 15000 }, async (t) => {
+test("P1-7：SIGTERM 优雅停机——空闲 keep-alive 立即关、在途请求 1 秒后强制断开并退出", {
+  timeout: 15000,
+  // Windows 没有 POSIX SIGTERM 语义（kill 会直接终止进程），优雅停机由 POSIX 环境验证。
+  skip: process.platform === "win32" ? "Windows 无 POSIX SIGTERM" : false,
+}, async (t) => {
   const { child, port } = await spawnMain(t);
   // 一条尚未收完请求体的在途请求（不结束 body）
   const socket = connect(port, "127.0.0.1");
