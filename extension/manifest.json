@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "description": "把这一页看得见的内容上报到本地 127.0.0.1:3789，并在右下角显示悬浮窗画像。",
   "permissions": [
+    "tabs",
     "storage"
   ],
   "host_permissions": [

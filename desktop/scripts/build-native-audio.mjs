@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,29 +33,35 @@ function buildMacos() {
     return;
   }
   mkdirSync(outDir, { recursive: true });
-  const moduleCacheDir = join(BIN_ROOT, ".swift-module-cache");
-  mkdirSync(moduleCacheDir, { recursive: true });
-  execFileSync(
-    "swiftc",
-    [
-      "-O",
-      "-module-cache-path",
-      moduleCacheDir,
-      "-target",
-      `${arch}-apple-macos14.2`,
-      "-framework",
-      "CoreAudio",
-      "-framework",
-      "Foundation",
-      src,
-      "-o",
-      outBin,
-    ],
-    {
-      stdio: "inherit",
-      env: { ...process.env, CLANG_MODULE_CACHE_PATH: moduleCacheDir },
-    },
-  );
+  // Swift 模块缓存放到系统临时目录并在构建后清理，不进入安装包（曾占约 91MB）。
+  const moduleCacheDir = mkdtempSync(join(tmpdir(), "ai-watcher-swift-"));
+  try {
+    execFileSync(
+      "swiftc",
+      [
+        "-O",
+        "-module-cache-path",
+        moduleCacheDir,
+        "-target",
+        `${arch}-apple-macos14.2`,
+        "-framework",
+        "CoreAudio",
+        "-framework",
+        "Foundation",
+        src,
+        "-o",
+        outBin,
+      ],
+      {
+        stdio: "inherit",
+        env: { ...process.env, CLANG_MODULE_CACHE_PATH: moduleCacheDir },
+      },
+    );
+  } finally {
+    rmSync(moduleCacheDir, { recursive: true, force: true });
+  }
+  // 清理旧版本遗留在 native/bin 下的缓存，避免被打包。
+  rmSync(join(BIN_ROOT, ".swift-module-cache"), { recursive: true, force: true });
   console.log(`[native-audio] 已编译 macOS 采集器: ${outBin}`);
 }
 
@@ -65,8 +72,8 @@ function buildWindows() {
   if (!existsSync(src)) {
     throw new Error(`缺少 Windows 源码: ${src}`);
   }
-  if (!hasCommand("cl.exe", [])) {
-    const msg = "[native-audio] 未检测到 MSVC cl.exe，跳过 Windows audio-tap.exe 编译";
+  if (process.platform !== "win32" || !hasCommand("cl.exe", [])) {
+    const msg = "[native-audio] 未检测到 MSVC cl.exe（需在 Windows x64 的「x64 Native Tools Command Prompt」中构建），跳过 Windows audio-tap.exe 编译";
     if (strict) throw new Error(msg);
     console.warn(msg);
     return;

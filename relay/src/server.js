@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-import { createReadStream, realpathSync, statSync } from "node:fs";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
@@ -7,6 +7,7 @@ import { forwardBochaSearch, forwardDeepSeekSearch, forwardChatCompletions } fro
 import { renderAdminHtml } from "./admin-page.js";
 import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
 import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
+import { streamFile } from "./stream-file.js";
 
 const SITE_ASSETS_DIR = fileURLToPath(new URL("./assets", import.meta.url));
 const SAFE_SITE_ASSET_RE = /^[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|jpeg|png|svg|woff2)$/i;
@@ -54,7 +55,7 @@ function serveSiteAsset(res, method, filename) {
     res.end();
     return;
   }
-  createReadStream(fileReal).pipe(res);
+  streamFile(res, fileReal);
 }
 
 function sha256Buf(value) {
@@ -77,6 +78,33 @@ function sendJson(res, status, body, extraHeaders = {}) {
 
 function sendError(res, status, code, message, extra = {}) {
   sendJson(res, status, { ok: false, error: { code, message, ...extra } });
+}
+
+// 上游状态映射为中转站自己的错误码与提示，不透传上游响应体（可能含 Key 或内部信息）。
+function upstreamErrorForStatus(status) {
+  if (status === 429) {
+    return { status: 429, code: "upstream_rate_limited", message: "上游服务请求过于频繁，请稍后重试" };
+  }
+  if (status === 401) {
+    return { status: 502, code: "upstream_auth_error", message: "上游服务鉴权失败，请联系管理员检查上游配置" };
+  }
+  if (status === 402 || status === 403) {
+    return { status: 502, code: "upstream_quota", message: "上游服务额度不足，请稍后重试或联系管理员" };
+  }
+  if (status === 400 || status === 422) {
+    return { status: 400, code: "invalid_request", message: "请求内容不符合上游要求，请检查输入后重试" };
+  }
+  return { status: 502, code: "upstream_error", message: "上游服务拒绝了本次请求" };
+}
+
+function logUpstreamFailure({ route, provider, model = null, status = 0, category, latencyMs = 0, timeout = false, aborted = false, count = 0 }) {
+  console.warn(
+    `[relay] upstream_failure route=${route} provider=${provider} model=${model ?? "-"} status=${status || 0} category=${category} category_count=${count} timeout=${timeout ? 1 : 0} aborted=${aborted ? 1 : 0} latency_ms=${latencyMs}`,
+  );
+}
+
+function responseGone(res) {
+  return Boolean(res.destroyed || res.writableEnded || res.closed);
 }
 
 class PayloadTooLargeError extends Error {}
@@ -148,6 +176,33 @@ export function createRelayApp({
   failDelayMs = 300,
 } = {}) {
   const delayFail = () => (failDelayMs > 0 ? new Promise((r) => setTimeout(r, failDelayMs)) : Promise.resolve());
+
+  const upstreamFailureCounts = new Map();
+  function reportUpstreamFailure(entry) {
+    const key = entry.route + ":" + entry.category;
+    const count = (upstreamFailureCounts.get(key) ?? 0) + 1;
+    upstreamFailureCounts.set(key, count);
+    logUpstreamFailure({ ...entry, count });
+  }
+
+  // 客户端断开时中止尚未拿到上游响应的请求；已收到上游响应后不再中止（成本已发生，仍要结算）。
+  function watchClientAbort(res) {
+    const controller = new AbortController();
+    let responseReceived = false;
+    const onClose = () => {
+      if (!responseReceived && !res.writableEnded) controller.abort();
+    };
+    res.once?.("close", onClose);
+    return {
+      signal: controller.signal,
+      markResponse() {
+        responseReceived = true;
+      },
+      dispose() {
+        res.off?.("close", onClose);
+      },
+    };
+  }
 
   function requireAuth(req, res) {
     const token = bearerToken(req);
@@ -389,27 +444,60 @@ export function createRelayApp({
       return;
     }
 
-    const result = await forwardChatCompletions(config, upstreamPayload, fetchImpl);
+    const clientAbort = watchClientAbort(res);
+    let result;
+    try {
+      result = await forwardChatCompletions(config, upstreamPayload, fetchImpl, {
+        signal: clientAbort.signal,
+        onResponse: () => clientAbort.markResponse(),
+      });
+    } finally {
+      clientAbort.dispose();
+    }
     if (!result.ok) {
       const status = result.timeout ? 504 : 502;
-      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: status, latencyMs: result.latencyMs });
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.aborted ? 499 : status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "llm",
+        provider: config.llmProvider,
+        model: effectiveModel,
+        status: 0,
+        category: result.reason ?? "upstream_unreachable",
+        latencyMs: result.latencyMs,
+        timeout: result.timeout,
+        aborted: result.aborted,
+      });
+      if (result.aborted || responseGone(res)) return;
       sendError(res, status, "upstream_error", result.timeout ? "模型服务响应超时" : "无法连接模型服务");
       return;
     }
     if (result.status >= 500) {
       db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "llm",
+        provider: config.llmProvider,
+        model: effectiveModel,
+        status: result.status,
+        category: "upstream_5xx",
+        latencyMs: result.latencyMs,
+      });
+      if (responseGone(res)) return;
       sendError(res, 502, "upstream_error", "模型服务暂时异常");
       return;
     }
     if (result.status >= 400) {
-      db.settleQuota({
-        ledgerId: reservation.ledgerId,
-        status: "failed_charged",
-        httpStatus: result.status,
+      const mapped = upstreamErrorForStatus(result.status);
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "llm",
+        provider: config.llmProvider,
+        model: effectiveModel,
+        status: result.status,
+        category: mapped.code,
         latencyMs: result.latencyMs,
       });
-      res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
-      res.end(result.text);
+      if (responseGone(res)) return;
+      sendError(res, mapped.status, mapped.code, mapped.message);
       return;
     }
     const usage = result.json?.usage ?? {};
@@ -422,6 +510,7 @@ export function createRelayApp({
       completionTokens: usage.completion_tokens ?? 0,
       totalTokens: usage.total_tokens ?? 0,
     });
+    if (responseGone(res)) return;
     res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
     res.end(result.text);
   }
@@ -493,12 +582,32 @@ export function createRelayApp({
       return;
     }
 
-    const result = supplement
-      ? await forwardDeepSeekSearch(config, { query, count: upstreamPayload.count ?? 10, need_content: false }, fetchImpl)
-      : await forwardBochaSearch(config, upstreamPayload, fetchImpl);
+    const clientAbort = watchClientAbort(res);
+    let result;
+    try {
+      const options = {
+        signal: clientAbort.signal,
+        onResponse: () => clientAbort.markResponse(),
+      };
+      result = supplement
+        ? await forwardDeepSeekSearch(config, { query, count: upstreamPayload.count ?? 10, need_content: false }, fetchImpl, options)
+        : await forwardBochaSearch(config, upstreamPayload, fetchImpl, options);
+    } finally {
+      clientAbort.dispose();
+    }
     if (!result.ok) {
       const status = result.timeout ? 504 : 502;
-      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: status, latencyMs: result.latencyMs });
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.aborted ? 499 : status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: supplement ? "deepseek_search" : "bocha",
+        provider: supplement ? "deepseek" : "bocha",
+        status: 0,
+        category: result.reason ?? "upstream_unreachable",
+        latencyMs: result.latencyMs,
+        timeout: result.timeout,
+        aborted: result.aborted,
+      });
+      if (result.aborted || responseGone(res)) return;
       sendError(res, status, "upstream_error", result.timeout ? "检索服务响应超时" : "无法连接检索服务");
       return;
     }
@@ -509,9 +618,19 @@ export function createRelayApp({
       if (!valid || !rows.length) db.refundQuota(receipt);
       else db.settleQuota(receipt);
       if (!valid) {
-        sendError(res, result.status === 429 ? 429 : 502, "upstream_error", "补充检索暂时不可用");
+        reportUpstreamFailure({
+          route: "deepseek_search",
+          provider: "deepseek",
+          status: result.status,
+          category: "supplement_invalid",
+          latencyMs: result.latencyMs,
+        });
+        if (!responseGone(res)) {
+          sendError(res, result.status === 429 ? 429 : 502, "upstream_error", "补充检索暂时不可用");
+        }
         return;
       }
+      if (responseGone(res)) return;
       // 只返回给本地选源所需的字段，避免把上游调试信息或整页内容转发给客户端。
       const field = (value, limit) => typeof value === "string" ? value.slice(0, limit) : "";
       sendJson(res, 200, { results: rows.slice(0, upstreamPayload.count ?? 10).map((r) => ({
@@ -524,18 +643,29 @@ export function createRelayApp({
     const effectiveStatus = Number.isFinite(bodyCode) && bodyCode !== 200 ? bodyCode : result.status;
     if (effectiveStatus >= 500) {
       db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: effectiveStatus, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha",
+        provider: "bocha",
+        status: effectiveStatus,
+        category: "upstream_5xx",
+        latencyMs: result.latencyMs,
+      });
+      if (responseGone(res)) return;
       sendError(res, 502, "upstream_error", "检索服务暂时异常");
       return;
     }
     if (effectiveStatus >= 400) {
-      db.settleQuota({
-        ledgerId: reservation.ledgerId,
-        status: "failed_charged",
-        httpStatus: effectiveStatus,
+      const mapped = upstreamErrorForStatus(effectiveStatus);
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: effectiveStatus, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha",
+        provider: "bocha",
+        status: effectiveStatus,
+        category: mapped.code,
         latencyMs: result.latencyMs,
       });
-      res.writeHead(effectiveStatus, { "content-type": result.contentType, "cache-control": "no-store" });
-      res.end(result.text);
+      if (responseGone(res)) return;
+      sendError(res, mapped.status, mapped.code, mapped.message);
       return;
     }
     db.settleQuota({
@@ -544,6 +674,7 @@ export function createRelayApp({
       httpStatus: result.status,
       latencyMs: result.latencyMs,
     });
+    if (responseGone(res)) return;
     res.writeHead(result.status, { "content-type": result.contentType, "cache-control": "no-store" });
     res.end(result.text);
   }
@@ -612,6 +743,10 @@ export function createRelayApp({
       return;
     }
     const patch = {};
+    if (body.role !== undefined) {
+      sendError(res, 400, "invalid_request", "不支持修改账号角色");
+      return;
+    }
     if (body.disabled !== undefined) {
       if (typeof body.disabled !== "boolean") {
         sendError(res, 400, "invalid_request", "disabled 必须是布尔值");
@@ -632,11 +767,33 @@ export function createRelayApp({
       sendError(res, 400, "invalid_request", "缺少可更新字段");
       return;
     }
+    const target = db.getUserByUsername(targetUsername);
+    if (!target) {
+      sendError(res, 404, "user_not_found", "用户不存在");
+      return;
+    }
+    if (patch.disabled === true && target.role === "admin") {
+      if (target.username.toLowerCase() === admin.username.toLowerCase()) {
+        sendError(res, 403, "cannot_disable_self", "不能停用当前登录的管理员账号");
+        return;
+      }
+      if (db.countEnabledAdmins() <= 1) {
+        sendError(res, 403, "last_admin", "至少需要保留一个可用的管理员账号");
+        return;
+      }
+    }
     const updated = db.updateUserByUsername(targetUsername, patch);
     if (!updated) {
       sendError(res, 404, "user_not_found", "用户不存在");
       return;
     }
+    db.recordAdminAudit({
+      adminUserId: admin.user_id,
+      adminUsername: admin.username,
+      action: "update_user",
+      targetUsername: updated.username,
+      detail: `disabled=${Boolean(updated.disabled)} daily_credits_limit=${unitsToCredits(updated.daily_limit_units)}`,
+    });
     sendJson(res, 200, {
       ok: true,
       user: {
@@ -646,6 +803,47 @@ export function createRelayApp({
         daily_limit: unitsToCredits(updated.daily_limit_units),
       },
     });
+  }
+
+  function generateTemporaryPassword() {
+    return "Aw-" + randomBytes(9).toString("base64url");
+  }
+
+  function handleAdminResetPassword(req, res, targetUsername) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const target = db.getUserByUsername(targetUsername);
+    if (!target) {
+      sendError(res, 404, "user_not_found", "用户不存在");
+      return;
+    }
+    const temporaryPassword = generateTemporaryPassword();
+    // 旧会话一并吊销，重置后必须用新密码重新登录。
+    const updated = db.resetUserPasswordByUsername(target.username, temporaryPassword);
+    if (!updated) {
+      sendError(res, 404, "user_not_found", "用户不存在");
+      return;
+    }
+    db.recordAdminAudit({
+      adminUserId: admin.user_id,
+      adminUsername: admin.username,
+      action: "reset_password",
+      targetUsername: updated.username,
+      detail: "temporary_password_issued",
+    });
+    sendJson(res, 200, {
+      ok: true,
+      username: updated.username,
+      temporary_password: temporaryPassword,
+    });
+  }
+
+  function handleAdminAudit(req, res, url) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rawLimit = Number(url.searchParams.get("limit") || 100);
+    const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(500, Math.trunc(rawLimit))) : 100;
+    sendJson(res, 200, { ok: true, items: db.listAdminAudit(limit) });
   }
 
   const ALLOWED_FEEDBACK_CLAIM_KINDS = new Set(["number", "time", "event", "causal", "quote"]);
@@ -791,7 +989,7 @@ export function createRelayApp({
         res.end();
         return;
       }
-      createReadStream(fileReal, { start, end }).pipe(res);
+      streamFile(res, fileReal, { start, end });
       return;
     }
 
@@ -806,14 +1004,17 @@ export function createRelayApp({
       res.end();
       return;
     }
-    createReadStream(fileReal).pipe(res);
+    streamFile(res, fileReal);
   }
 
   return async function relayHandler(req, res) {
+    let method = String(req.method ?? "GET").toUpperCase();
+    let path = "";
+    res.on?.("error", () => {});
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
-      const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
-      const method = String(req.method ?? "GET").toUpperCase();
+      path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+      method = String(req.method ?? "GET").toUpperCase();
 
       if (method === "GET" && path === "/health") {
         sendJson(res, 200, { ok: true });
@@ -913,6 +1114,25 @@ export function createRelayApp({
         handleAdminFeedback(req, res, url);
         return;
       }
+      if (method === "GET" && path === "/v1/admin/audit") {
+        handleAdminAudit(req, res, url);
+        return;
+      }
+      if (method === "POST" && path.startsWith("/v1/admin/users/") && path.endsWith("/reset-password")) {
+        let username = "";
+        try {
+          username = decodeURIComponent(path.slice("/v1/admin/users/".length, -"/reset-password".length));
+        } catch {
+          sendError(res, 400, "invalid_username", "用户名编码无效");
+          return;
+        }
+        if (!username) {
+          sendError(res, 404, "user_not_found", "用户不存在");
+          return;
+        }
+        handleAdminResetPassword(req, res, username);
+        return;
+      }
       if (method === "PATCH" && path.startsWith("/v1/admin/users/")) {
         const username = decodeURIComponent(path.slice("/v1/admin/users/".length));
         if (!username) {
@@ -929,9 +1149,10 @@ export function createRelayApp({
       }
       sendError(res, 404, "not_found", "未知接口路径");
     } catch (error) {
+      console.error("[relay] 500", method, path, error?.stack ?? error);
       if (!res.headersSent) {
         sendError(res, 500, "internal_error", "中转服务内部错误");
-      } else {
+      } else if (!res.destroyed) {
         res.end();
       }
     }

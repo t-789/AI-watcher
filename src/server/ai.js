@@ -800,6 +800,7 @@ export function createAI(options = {}) {
   // 一次请求同时产出「画像叙述 + 行动建议 + 推荐理由」：三者永远在同一时机触发，
   // 拆成两次请求只是白烧一次 token。理由只允许为传入的候选写，顺序与条目由确定性排序决定。
   async function narrative(input) {
+    const narrativeTimeoutMs = Number.isFinite(options.narrativeTimeoutMs) && options.narrativeTimeoutMs > 0 ? options.narrativeTimeoutMs : 25_000;
     const evidence = (Array.isArray(input?.evidence) ? input.evidence : []).filter((entry) => entry && typeof entry.content_id === "string");
     const allowed = new Set(evidence.map((entry) => entry.content_id));
     const candidates = (Array.isArray(input?.candidates) ? input.candidates : [])
@@ -835,9 +836,10 @@ export function createAI(options = {}) {
         feature: "narrative",
         disableThinking: true,
         // 主画像的叙述会阻塞 /api/profile；扩展侧这条请求 35s 超时。
-        // 单次 30s、不重试，避免一次慢响应把统计、候选、建议全部拖到 90s 才降级。
-        timeoutMs: 30_000,
+        // 单次 25s、不重试，给扩展的 35s 请求留出余量，避免一次慢响应把统计、候选、建议全部拖到 90s 才降级。
+        timeoutMs: narrativeTimeoutMs,
         maxAttempts: 1,
+        noTimeoutRetry: true,
       });
     } catch {
       parsed = null;
@@ -870,10 +872,11 @@ export function createAI(options = {}) {
   // 无 key / 请求失败 → degraded，不写缓存、不冒充「没有断言」。
   // 测试批次与日常窗口的抽取、筛选缓存分别保存。
   const candidateLimit = (input) => Number.isInteger(input?.manualLimit)
-    ? Math.max(VERIFY_LIMITS.candidateClaims, Math.min(20, input.manualLimit)) : VERIFY_LIMITS.candidateClaims;
+    ? Math.max(VERIFY_LIMITS.candidateClaims, input.manualLimit) : VERIFY_LIMITS.candidateClaims;
   const batchKey = (key, input) => input?.manualLimit ? sha1([key, "manual", input.manualLimit].join("|")) : key;
 
-  async function extractClaims(input) {
+  async function extractClaims(input, requestOptions = {}) {
+    const signal = requestOptions?.signal ?? input?.signal ?? null;
     const sources = prepareClaimSources(input);
     const empty = { claims: [], deferred: [], accepted_keys: [], model: displayModel, cached: false, degraded: true, truncated: sources.truncated };
     if (!sources.hasText) return { ...empty, accepted_keys: sources.accepted_keys, degraded: false };
@@ -897,7 +900,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(CLAIM_SYSTEM_PROMPT.replace("最多 8 条", "最多 " + candidateLimit(input) + " 条"), JSON.stringify(payload), { used, timeoutMs: input?.manualLimit ? 90000 : VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(CLAIM_SYSTEM_PROMPT.replace("最多 8 条", "最多 " + candidateLimit(input) + " 条"), JSON.stringify(payload), { used, signal, timeoutMs: input?.manualLimit ? 90000 : VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -915,7 +918,8 @@ export function createAI(options = {}) {
 
   // 立场判断：每条断言 1 次请求；输入只有断言与来源的标题/摘要（公开网页内容），按内容哈希缓存。
   // 无 key / 请求失败 / 输出不是合法 JSON → degraded，不写缓存、不冒充「没有立场」。
-  async function judgeStances(input) {
+  async function judgeStances(input, requestOptions = {}) {
+    const signal = requestOptions?.signal ?? input?.signal ?? null;
     const claim = input?.claim ?? {};
     const sources = (Array.isArray(input?.sources) ? input.sources : []).filter((x) => x && typeof x.source_id === "string").slice(0, MAX_STANCE_SOURCES);
     if (!sources.length) return { stances: [], model: displayModel, cached: false, degraded: false };
@@ -946,7 +950,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(STANCE_SYSTEM_PROMPT, JSON.stringify(payload), { used, signal, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -965,7 +969,8 @@ export function createAI(options = {}) {
 
   // 搜索计划：一次逻辑调用给出断言、问题、锚点与首个查询（docs/PLAN-AGENT-SEARCH.md §3）。
   // 无 key / 请求失败 / 输出非法 → degraded：不能伪装成"没有可核验事实"，也不写缓存。
-  async function planVerification(input) {
+  async function planVerification(input, requestOptions = {}) {
+    const signal = requestOptions?.signal ?? input?.signal ?? null;
     const sources = prepareClaimSources(input);
     const empty = { claims: [], deferred: [], plan_version: PLAN_VERSION, model: displayModel, cached: false, degraded: true, truncated: sources.truncated };
     if (!sources.hasText) return { ...empty, degraded: false };
@@ -988,7 +993,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(PLAN_SYSTEM_PROMPT.replace("最多 8 条", "最多 " + candidateLimit(input) + " 条"), JSON.stringify(payload), { used, timeoutMs: input?.manualLimit ? 90000 : VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(PLAN_SYSTEM_PROMPT.replace("最多 8 条", "最多 " + candidateLimit(input) + " 条"), JSON.stringify(payload), { used, signal, timeoutMs: input?.manualLimit ? 90000 : VERIFY_EXTRACT_TIMEOUT_MS, noTimeoutRetry: true, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -1001,7 +1006,8 @@ export function createAI(options = {}) {
   }
 
   // 补查规划：首次证据不够时问一次"换查询还是停"。模型只提动作，执行与拒绝都在服务端。
-  async function refineSearchPlan(input) {
+  async function refineSearchPlan(input, requestOptions = {}) {
+    const signal = requestOptions?.signal ?? input?.signal ?? null;
     const claim = input?.claim ?? {};
     const plan = input?.plan ?? {};
     const gap = typeof input?.gap === "string" ? input.gap : "no_relevant";
@@ -1044,7 +1050,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(REFINE_SYSTEM_PROMPT, JSON.stringify(payload), { used, signal, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -1078,7 +1084,8 @@ export function createAI(options = {}) {
     }
   }
 
-  async function selectClaims(input) {
+  async function selectClaims(input, requestOptions = {}) {
+    const signal = requestOptions?.signal ?? input?.signal ?? null;
     const limit = input?.manualLimit ? candidateLimit(input) : VERIFY_LIMITS.maxClaims;
     const candidates = (Array.isArray(input?.claims) ? input.claims : []).filter((claim) => claim && typeof claim.text === "string")
       .slice(0, candidateLimit(input))
@@ -1110,7 +1117,7 @@ export function createAI(options = {}) {
     let parsed = null;
     const used = {};
     try {
-      parsed = await callChat(SELECT_SYSTEM_PROMPT.replace("最多 3 条", "最多 " + limit + " 条"), JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, reasoningEffort: "none", feature: "verify" });
+      parsed = await callChat(SELECT_SYSTEM_PROMPT.replace("最多 3 条", "最多 " + limit + " 条"), JSON.stringify({ title, candidates, ...(skip.length ? { skip } : {}) }), { used, signal, reasoningEffort: "none", feature: "verify" });
     } catch {
       parsed = null;
     }
@@ -1220,7 +1227,8 @@ export function createAI(options = {}) {
         const reason = controller.signal.aborted || error?.name === "TimeoutError"
           ? "timeout"
           : ["credentials_locked", "credentials_unavailable", "bad_base_url", "not_configured"].includes(error?.code) ? error.code
-            : status === 401 || status === 403 ? "auth_failed"
+            : status === 401 ? "auth_failed"
+              : status === 403 ? "quota_exhausted"
               : status === 404 ? "endpoint_not_found"
                 : status !== null && status >= 500 ? "upstream_error"
                   : status !== null ? "request_rejected"

@@ -137,20 +137,24 @@ export async function checkBochaStartup(config, fetchImpl = globalThis.fetch) {
   }
 }
 
-export async function forwardChatCompletions(config, payload, fetchImpl = globalThis.fetch) {
+export async function forwardChatCompletions(config, payload, fetchImpl = globalThis.fetch, options = {}) {
   const url = `${config.llmBaseUrl}/chat/completions`;
   const started = Date.now();
+  const { signal, onResponse } = options;
+  const timeoutSignal = AbortSignal.timeout(config.llmTimeoutMs);
+  const combinedSignal = signal ? AbortSignal.any([timeoutSignal, signal]) : timeoutSignal;
   try {
     const res = await fetchImpl(url, {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.timeout(config.llmTimeoutMs),
+      signal: combinedSignal,
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${config.llmApiKey}`,
       },
       body: JSON.stringify(payload),
     });
+    onResponse?.(res.status);
     const text = await res.text();
     let json = null;
     try {
@@ -165,37 +169,45 @@ export async function forwardChatCompletions(config, payload, fetchImpl = global
       latencyMs: Date.now() - started,
     };
   } catch (error) {
+    const aborted = Boolean(signal?.aborted);
+    const timeout = !aborted && (error?.name === "TimeoutError" || timeoutSignal.aborted);
     return {
       ok: false,
-      timeout: error?.name === "TimeoutError",
-      reason: error?.name === "TimeoutError" ? "upstream_timeout" : "upstream_unreachable",
+      aborted,
+      timeout,
+      reason: aborted ? "client_aborted" : timeout ? "upstream_timeout" : "upstream_unreachable",
       latencyMs: Date.now() - started,
     };
   }
 }
 
-export function forwardBochaSearch(config, payload, fetchImpl = globalThis.fetch) {
-  return forwardSearch(config.bochaBaseUrl, config.bochaApiKey, payload, config.llmTimeoutMs, fetchImpl);
+export function forwardBochaSearch(config, payload, fetchImpl = globalThis.fetch, options = {}) {
+  const timeoutMs = config.bochaTimeoutMs ?? Math.min(config.llmTimeoutMs, 7500);
+  return forwardSearch(config.bochaBaseUrl, config.bochaApiKey, payload, timeoutMs, fetchImpl, options);
 }
 
-export function forwardDeepSeekSearch(config, payload, fetchImpl = globalThis.fetch) {
+export function forwardDeepSeekSearch(config, payload, fetchImpl = globalThis.fetch, options = {}) {
   return forwardSearch("https://api.deepseek.com/v1/tools/search", config.deepseekSearchApiKey,
-    payload, Math.min(config.llmTimeoutMs, 7500), fetchImpl);
+    payload, Math.min(config.llmTimeoutMs, 7500), fetchImpl, options);
 }
 
-async function forwardSearch(url, key, payload, timeoutMs, fetchImpl) {
+async function forwardSearch(url, key, payload, timeoutMs, fetchImpl, options = {}) {
   const started = Date.now();
+  const { signal, onResponse } = options;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const combinedSignal = signal ? AbortSignal.any([timeoutSignal, signal]) : timeoutSignal;
   try {
     const res = await fetchImpl(url, {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: combinedSignal,
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${key}`,
       },
       body: JSON.stringify(payload),
     });
+    onResponse?.(res.status);
     const text = await res.text();
     let json = null;
     try {
@@ -210,10 +222,13 @@ async function forwardSearch(url, key, payload, timeoutMs, fetchImpl) {
       latencyMs: Date.now() - started,
     };
   } catch (error) {
+    const aborted = Boolean(signal?.aborted);
+    const timeout = !aborted && (error?.name === "TimeoutError" || timeoutSignal.aborted);
     return {
       ok: false,
-      timeout: error?.name === "TimeoutError",
-      reason: error?.name === "TimeoutError" ? "upstream_timeout" : "upstream_unreachable",
+      aborted,
+      timeout,
+      reason: aborted ? "client_aborted" : timeout ? "upstream_timeout" : "upstream_unreachable",
       latencyMs: Date.now() - started,
     };
   }

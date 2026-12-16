@@ -178,13 +178,35 @@
     queueAction({ action_type: "open", url: page.url || location.href, title: page.title, at: Date.now() });
   }
 
+  const PLAYER_VIDEO_SELECTORS = [
+    "#bilibili-player video, .bpx-player-container video, .bilibili-player-video video",
+    ".bpx-player-video-wrap video",
+    ".bwp-video video",
+  ];
+  let playerMissingLogged = false;
+  // 播放器类名变化时退回通用 video 选择器；完全找不到播放器时只告警一次。
+  function playerVideos() {
+    for (const selector of PLAYER_VIDEO_SELECTORS) {
+      try {
+        const found = document.querySelectorAll(selector);
+        if (found.length) return found;
+      } catch { /* 当前环境不支持该选择器时继续尝试下一个 */ }
+    }
+    try {
+      return document.querySelectorAll("video");
+    } catch {
+      return [];
+    }
+  }
   function activeVideo() {
     let best = null;
     let bestScore = -1;
-    let videos;
-    try {
-      videos = document.querySelectorAll("#bilibili-player video, .bpx-player-container video, .bilibili-player-video video");
-    } catch {
+    const videos = playerVideos();
+    if (!videos.length) {
+      if (!playerMissingLogged) {
+        playerMissingLogged = true;
+        console.warn("[ai-watcher] 未找到 B 站播放器 video 元素，字幕与播放状态采集暂不可用");
+      }
       return null;
     }
     for (const v of videos) {
@@ -334,7 +356,8 @@
   }
 
   // ---- 播放状态上报（本地可选语音增强门控信使，只报状态，不取音频）----
-  const PLAYBACK_HEARTBEAT_MS = 1500;
+  // 与桌面端 ASR controller 的 1000ms tick 对齐，避免心跳/轮询错拍导致时间戳回拉。
+  const PLAYBACK_HEARTBEAT_MS = 1000;
   let lastPlaybackReportAt = 0;
   let lastPlaybackSig = "";
 
@@ -356,7 +379,8 @@
     const currentTime = video && Number.isFinite(video.currentTime) ? Math.round(video.currentTime * 10) / 10 : null;
     const durationS = video && Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : null;
     const hasCcSubtitle = state.tr?.subtitleSeen === true;
-    const sig = [bvid || "", partKeyOf(location.href) || "", paused, muted, playbackRate, visible, hasCcSubtitle].join("|");
+    const partKey = partKeyOf(location.href);
+    const sig = [bvid || "", partKey || "", paused, muted, playbackRate, visible, hasCcSubtitle].join("|");
     const now = Date.now();
     if (!force && sig === lastPlaybackSig && now - lastPlaybackReportAt < PLAYBACK_HEARTBEAT_MS) return;
     lastPlaybackSig = sig;
@@ -367,6 +391,7 @@
         session_id: state.sessionId,
         url: location.href,
         bvid,
+        part_key: partKey,
         title: fallbackVideoTitle(),
         current_time: currentTime,
         duration_s: durationS,

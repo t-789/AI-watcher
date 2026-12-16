@@ -448,7 +448,14 @@ export function selectVerificationCandidates(results, alternatives, claim, catal
   return { ...selected, extra, leads: leads.slice(0, 4).map(({ title, snippet }) => ({ title, snippet })) };
 }
 
-// 同一 URL（忽略参数与尾斜杠）只留第一次出现的，保持主服务商的结果在前
+// 追踪参数不改变页面内容；其余查询参数（如 ?id=/aid/bvid/v/p/page）保留并规范化排序，避免独立文章被误判为同一篇。
+const TRACKING_QUERY_PARAMS = new Set([
+  "from", "spm", "vd_source", "share_source", "share_medium", "share_plat", "share_tag", "share_times",
+  "unique_k", "bbid", "buvid", "trackid", "track_id",
+]);
+const isTrackingParam = (name) => /^utm_/i.test(name) || TRACKING_QUERY_PARAMS.has(name.toLowerCase());
+
+// 同一 URL（忽略尾斜杠、www.、追踪参数，保留其余查询参数）只留第一次出现的，保持主服务商的结果在前
 export function mergeSearchResults(a, b) {
   const seen = new Set();
   const out = [];
@@ -456,7 +463,11 @@ export function mergeSearchResults(a, b) {
     let key = r?.url ?? "";
     try {
       const u = new URL(key);
-      key = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "");
+      const params = [...u.searchParams.entries()]
+        .filter(([name]) => !isTrackingParam(name))
+        .sort(([an, av], [bn, bv]) => an.localeCompare(bn) || av.localeCompare(bv));
+      const query = params.length ? "?" + new URLSearchParams(params).toString() : "";
+      key = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "") + query;
     } catch {
       // 非法 URL 交给选源函数处理
     }

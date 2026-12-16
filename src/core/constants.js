@@ -123,7 +123,7 @@ export const VERIFY = {
   eligibleTopics: ["news", "science", "tech", "study"],
   // 输入进度策略版本：进度确认规则变了就升级，旧版本确认的进度按"待重核"处理（PLAN-VERIFY-IMPROVEMENTS §5.3）
   inputPolicyVersion: "2026-11-18a",
-  manualTestLimit: 20, // 临时手动测试，设为 null 即恢复护航模式额度
+  manualTestLimit: null, // null = 按护航档位额度；手动测试批次可设正整数上限（不再写死 20）
   maxClaims: 3, // 每轮最终核验的断言上限
   candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）
@@ -156,8 +156,9 @@ export const VERIFY_PLAN = {
   maxDeferredPerRound: 3, // 单轮最多接受多少条，防模型一次性倾倒
   budgets: {
     maxExternalRequestsPerRound: 6, // 所有断言合计的真实外部检索请求（兜底、改写都算）
-    maxExternalRequestsPerClaim: 2, // 首次 + 合并后 1 次
+    maxExternalRequestsPerClaim: 2, // 首次 + 合并后 1 次（复合断言的各子项共用这一份额度）
     maxRefinesPerClaim: 1, // 每条断言最多改写 1 次，改写后不再循环
+    maxSubfactsPerClaim: 4, // 复合断言最多拆成多少个子项分别核验，防止一项吃空整轮预算
     maxModelCallsPerRound: 12, // 逻辑调用（含缓存命中）：规划 1 + 每断言判断 ≤2
     roundDeadlineMs: 120000, // 整轮总期限；超时终止新请求并取消在途
   },
@@ -297,8 +298,9 @@ export const SEARCH = {
   // 我们自己的成本闸门：按项目套餐估算，博查 1000 次约 ¥3.6，DeepSeek 补查按官方独立计费。可用 env SEARCH_DAILY_BUDGET 覆盖，
   // 0 = 不限（研发/评测期），负数与非数字按默认值处理。
   dailyBudget: { searxng: 500, bocha: 1000 },
-  // 服务商级熔断（博查官方错误码，docs/archive/README.md 中的博查资料）：密钥无效/余额不足要人处理，停用 1 小时；频率超限只停 1 分钟
-  providerBlockMs: { auth_failed: 60 * 60 * 1000, quota_exhausted: 60 * 60 * 1000, rate_limited: 60 * 1000 },
+  // 服务商级熔断（博查官方错误码，docs/archive/README.md 中的博查资料）：密钥无效停 1 小时；频率超限只停 1 分钟
+  // quota_exhausted（403/402 余额不足）不熔断：充值/过 0 点后下一次调用即可恢复，不设 1 小时封锁
+  providerBlockMs: { auth_failed: 60 * 60 * 1000, rate_limited: 60 * 1000 },
   cacheTtlMs: 3 * DAY_MS,
   maxResults: 8,
   // 博查的 snippet 只有 100 字而 summary 平均 568 字（实测 28 条）：截到 200 字会丢掉约 65% 的证据，所以放到 600

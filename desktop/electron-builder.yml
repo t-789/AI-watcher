@@ -21,9 +21,14 @@ extraResources:
     to: runtime/extension
   - from: native/bin
     to: runtime/native-audio
+    filter:
+      - "**/*"
+      - "!**/.swift-module-cache/**"
 mac:
   icon: assets/icon.png
   category: public.app-category.utilities
+  extendInfo:
+    NSAudioCaptureUsageDescription: AI Watcher 需要捕获浏览器进程的输出音频，以在本机内存中离线转写无字幕视频；音频不落盘、不上传。
   target:
     - dmg
     - zip

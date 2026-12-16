@@ -26,6 +26,7 @@ const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?
 export function createVerifier(deps = {}) {
   const store = deps.store;
   const ai = deps.ai;
+  const searchProvided = deps.search !== undefined;
   const search = deps.search ?? null;
   const localLabel = typeof deps.localLabel === "function" ? deps.localLabel : null;
   const localVersion = typeof deps.localVersion === "string" && deps.localVersion ? deps.localVersion : "local-13-v1";
@@ -114,6 +115,35 @@ export function createVerifier(deps = {}) {
     } : {}),
     ...(deps.planBudgets ?? {}),
   });
+  // 检索前置拦截：显式注入的 search 为 null 或 status() 报 disabled（未配置 Key / 离线）时，本轮不调用任何模型。
+  // 未注入 search 的历史回放/单测沿用逐条失败语义（逐条结论仍是 search_unavailable）。
+  const searchUsable = () => {
+    if (!searchProvided) return true;
+    if (!search) return false;
+    if (typeof search.status === "function") {
+      let st = null;
+      try {
+        st = search.status();
+      } catch {
+        return false;
+      }
+      if (!st || st.mode === "disabled") return false;
+      if (Array.isArray(st.providers) && st.providers.length) return st.providers.some((p) => p?.mode !== "disabled");
+      return true;
+    }
+    return search.mode !== "disabled";
+  };
+  const searchUnavailableStatus = () => ({ status: "search_unavailable", search: searchStatus(search) });
+  // 记一轮 search_unavailable（不调模型）：start 的即时响应与 peek 的最后轮次都能如实反映。
+  function noteSearchUnavailable(contentId, options, profile, activeStrategy) {
+    const t = now();
+    const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: t,
+      trigger: options.trigger === "auto" ? "auto" : "manual", status: "search_unavailable", strategy: activeStrategy, guard_mode: profile.mode,
+      errors: ["search_unavailable"], search: searchStatus(search), checked: 0, reused: 0, results: [], deferred: [], steps: [], finished_at: t, elapsed_ms: 0,
+      title: store.getItem(contentId)?.title ?? "" };
+    saveRound(round);
+    return searchUnavailableStatus();
+  }
   const running = new Map(); // content_id -> Promise（同一内容并发只跑一次）
   const activeRuns = new Map(); // content_id -> { controller, gen, cancelled, round }
   let resetGen = 0;
@@ -195,7 +225,7 @@ export function createVerifier(deps = {}) {
   // 一条断言最多送 1 页进模型复判；若首位候选抓空（0 段）、无相关段落，或仅弱匹配（score < 6）且本轮尚有页数预算，
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
   // 同一来源的摘要判定被正文判定**替换**（不新增来源票）。
-  async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = []) {
+  async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = [], signal = null) {
     const key = claimIdentity(claim);
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
     if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
@@ -216,7 +246,7 @@ export function createVerifier(deps = {}) {
       const started = now();
       let page = null;
       try {
-        page = await pageReader.read(target.url);
+        page = await pageReader.read(target.url, { signal });
       } catch {
         page = { ok: false, reason: "unreachable" };
       }
@@ -256,7 +286,7 @@ export function createVerifier(deps = {}) {
     budgetSpend(budget, { kind: "model" });
     let judged = null;
     try {
-      judged = await ai.judgeStances({ claim, sources: [{ ...target, body: text }], anchors: anchorsOf(claim) });
+      judged = await ai.judgeStances({ claim, sources: [{ ...target, body: text }], anchors: anchorsOf(claim) }, { signal });
     } catch {
       judged = null;
     }
@@ -578,10 +608,10 @@ export function createVerifier(deps = {}) {
         input.segments = [...byKey.values()].map((l) => unresolved.some((v) =>
           Math.round(l.t * 10) / 10 === v.claim.t) ? { ...l, is_new: true } : l);
       }
-      out = await ai.planVerification(input);
+      out = await ai.planVerification(input, { signal: options.runCtx?.controller?.signal ?? null });
       out = { ...out, claims: Array.isArray(out.claims) ? out.claims : [], deferred: Array.isArray(out.deferred) ? out.deferred : [] };
     } else {
-      out = await ai.extractClaims(input);
+      out = await ai.extractClaims(input, { signal: options.runCtx?.controller?.signal ?? null });
     }
     // 新内容规划故障不应拦住能够独立恢复的旧句，未送达的新字幕留给后续轮次。
     if (out.degraded && old.some((v) => resolved.has(v.claim.text) || recover(v, contentId))) {
@@ -702,7 +732,7 @@ export function createVerifier(deps = {}) {
     budgetSpend(budget, { kind: "model" });
     let selection = null;
     try {
-      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified], ...(manualLimit ? { manualLimit } : {}) });
+      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified], ...(manualLimit ? { manualLimit } : {}) }, { signal: options.runCtx?.controller?.signal ?? null });
     } catch {
       selection = null;
     }
@@ -732,10 +762,11 @@ export function createVerifier(deps = {}) {
     // 每条合法候选都要能说明去向：按常识不检索（common_knowledge）、本轮上限没排上（pending_budget）、
     // 选择器没选（unselected，只在诊断里计数）。只有前两种进 deferred 留痕。
     const knownIndices = new Set((selection.skipped_known ?? []).map((entry) => entry.i));
+    // 保留原始 claim 对象给 syncPending 按 claimKey 移除待办；展示用的 deferred 形状单独生成。
     const known = candidates
       .map((claim, index) => ({ claim, index, why: (selection.skipped_known ?? []).find((e) => e.i === index)?.why ?? null }))
-      .filter((entry) => knownIndices.has(entry.index))
-      .map((entry) => ({ quote: entry.claim.text, reason: "common_knowledge", missing: entry.why ?? "模型判断为公认常识", from: "claim", i: null, t: entry.claim.t ?? null }));
+      .filter((entry) => knownIndices.has(entry.index));
+    const knownDeferred = known.map((entry) => ({ quote: entry.claim.text, reason: "common_knowledge", missing: entry.why ?? "模型判断为公认常识", from: "claim", i: null, t: entry.claim.t ?? null }));
     const pendingBudget = candidates
       .map((claim, index) => ({ claim, index }))
       .filter((entry) => pendingIndices.has(entry.index))
@@ -743,11 +774,11 @@ export function createVerifier(deps = {}) {
     // 待办落库：本轮没排上的登记进去（同 key 覆盖），本轮已排上的从待办里移除；容量与淘汰由存储层执行。
     const overflowDeferred = overflow.map((claim) => ({ quote: claim.text, reason: "pending_budget", missing: "本轮候选上限已满，未送选择器", from: "claim", i: null, t: claim.t ?? null }));
     // 进入选择结果不算完成：只有按常识明确处置的（known）此刻移除，被选中的等真的核出结论后再释放
-    syncPending(contentId, { handled: known, pending: [...candidates.filter((_, index) => pendingIndices.has(index)), ...overflow] }, options.runCtx ?? null);
+    syncPending(contentId, { handled: known.map((entry) => entry.claim), pending: [...candidates.filter((_, index) => pendingIndices.has(index)), ...overflow] }, options.runCtx ?? null);
     return {
       ...out,
       claims,
-      deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...known, ...pendingBudget, ...overflowDeferred],
+      deferred: [...(Array.isArray(out?.deferred) ? out.deferred : []), ...knownDeferred, ...pendingBudget, ...overflowDeferred],
       selection: {
         degraded: false,
         candidate_count: candidates.length,
@@ -883,7 +914,7 @@ export function createVerifier(deps = {}) {
   }
 
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
-  async function evaluate(claim, found, t, ledger = null, budget = null, previous = []) {
+  async function evaluate(claim, found, t, ledger = null, budget = null, previous = [], signal = null) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
@@ -898,7 +929,7 @@ export function createVerifier(deps = {}) {
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
     if (judged.length && judgeOk) {
       budgetSpend(budget, { kind: "model" });
-      const out = await ai.judgeStances({ claim, sources: judged, anchors: anchorsOf(claim) });
+      const out = await ai.judgeStances({ claim, sources: judged, anchors: anchorsOf(claim) }, { signal });
       model = out.model ?? null;
       if (out.degraded) judgeOk = false;
       else {
@@ -920,7 +951,7 @@ export function createVerifier(deps = {}) {
         ? { ...s, stance: "irrelevant", downgraded: "condition_mismatch" } : s) : withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
     let verdict = aggregate();
     if (ledger && judged.length && judgeOk && verdict.assessment_reason === "no_relevant") {
-      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates);
+      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal);
       if (body?.stances) {
         withStance = body.stances;
         verdict = aggregate();
@@ -1106,7 +1137,7 @@ export function createVerifier(deps = {}) {
     const searchRuns = search ? [searchRun("search", claim.query, found)] : [];
     const t = now();
     const ledger = ctx.bodyLedger ?? null;
-    let { verdict, model, notes } = await evaluate(claim, found, t, ledger);
+    let { verdict, model, notes } = await evaluate(claim, found, t, ledger, null, [], signal);
     let provider = found.provider ?? search?.provider ?? null; // 备用链里是实际给出结果的那一家
     let escalation = null;
 
@@ -1121,7 +1152,7 @@ export function createVerifier(deps = {}) {
         if (alt.ok && alt.results.length > 0) {
           const merged = { ...found, results: mergeSearchResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
           const beforeReason = verdict.assessment_reason;
-          const second = await evaluate(claim, merged, now(), ledger);
+          const second = await evaluate(claim, merged, now(), ledger, null, [], signal);
           verdict = second.verdict;
           model = second.model ?? model;
           notes = second.notes;
@@ -1220,7 +1251,10 @@ export function createVerifier(deps = {}) {
     }
 
     // 复合断言拆成独立事实逐项核验并共享等价结果：绝不让单条子事实的支持给整句背书。
-    const subfacts = splitCompoundClaim(searchClaim);
+    // 子项总数设上限，且所有子项共用父断言的 claimIndex 预算（不再按子项各领一份额度，避免饿死后续断言）。
+    const allSubfacts = splitCompoundClaim(searchClaim);
+    const maxSubfacts = Math.max(2, Number.isInteger(VERIFY_PLAN.budgets.maxSubfactsPerClaim) ? VERIFY_PLAN.budgets.maxSubfactsPerClaim : 4);
+    const subfacts = allSubfacts.slice(0, maxSubfacts);
     if (subfacts.length >= 2) {
       const parts = [];
       const allSources = [];
@@ -1228,9 +1262,8 @@ export function createVerifier(deps = {}) {
       let lastModel = null;
       const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
         ? search.supplement : null;
-      for (const [partIdx, sub] of subfacts.entries()) {
+      for (const sub of subfacts) {
         if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
-        const slot = `${claimIndex}:part:${partIdx}`;
         const hit = findSharedVerdict(contentId, sub, "agent", ctx);
         let subVerdict = null;
         let reused = false;
@@ -1238,15 +1271,15 @@ export function createVerifier(deps = {}) {
           subVerdict = hit;
           reused = true;
         } else {
-          const found = await fetchOnce(sub.query, "search", search, 1, slot);
+          const found = await fetchOnce(sub.query, "search", search, 1, claimIndex);
           if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
-          let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch);
+          let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch, [], signal);
           subVerdict = evalRes.verdict;
           lastModel = evalRes.model ?? lastModel;
           const partGap = gapOf(subVerdict);
-          const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex: slot, nowMs: now() });
+          const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex, nowMs: now() });
           if (!partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound) {
-            budgetSpend(scratch, { kind: "refine", claimIndex: slot });
+            budgetSpend(scratch, { kind: "refine", claimIndex });
             budgetSpend(scratch, { kind: "model" });
             const decision = await ai.refineSearchPlan({
               claim: sub,
@@ -1256,11 +1289,11 @@ export function createVerifier(deps = {}) {
               leads: evalRes.leads ?? [],
               asked: [sub.query],
               sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
-            });
+            }, { signal });
             const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
               : supplement ? originalSourceQuery(sub.query, sub) : "";
             if (refineQuery) {
-              const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, slot);
+              const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, claimIndex);
               if (!signal?.aborted && !isRunStopped(ctx.runCtx) && second.ok && (second.results?.length || second.alternatives?.length)) {
                 const merged = {
                   ...second,
@@ -1268,7 +1301,7 @@ export function createVerifier(deps = {}) {
                   alternatives: mergeSearchResults(found.alternatives, second.alternatives),
                   notes: { ...second.notes, attempts: [...(found.notes?.attempts ?? []), ...(second.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? startedAt, second.notes?.fetched_at ?? startedAt) },
                 };
-                const again = await evaluate(sub, merged, now(), ctx.bodyLedger, scratch, evalRes.judged);
+                const again = await evaluate(sub, merged, now(), ctx.bodyLedger, scratch, evalRes.judged, signal);
                 if (again.verdict.assessment_reason !== "judge_unavailable") {
                   subVerdict = again.verdict;
                   lastModel = again.model ?? lastModel;
@@ -1302,7 +1335,8 @@ export function createVerifier(deps = {}) {
       const anyConflicting = parts.some((p) => p.assessment === "conflicting");
       const anySupport = parts.some((p) => isSup(p.assessment));
       const anyContradict = parts.some((p) => isCon(p.assessment));
-      const allSupport = parts.length === subfacts.length && parts.every((p) => isSup(p.assessment));
+      // 超过上限没核到的子项不能被忽略：整句“支持”必须覆盖全部子项。
+      const allSupport = parts.length === allSubfacts.length && parts.every((p) => isSup(p.assessment));
       const allStrongSupport = allSupport && parts.every((p) => p.assessment === "strong_support");
       const failed = parts.find((p) => TRANSIENT.has(p.assessment_reason));
       let assessment = "undetermined";
@@ -1321,8 +1355,18 @@ export function createVerifier(deps = {}) {
         now: t,
         checkedAt: t,
       });
-      const supportVotes = allSources.filter((s) => s.stance === "support" && s.fact_vote);
-      const contradictVotes = allSources.filter((s) => s.stance === "contradict" && s.fact_vote);
+      // 票按原件分组计（同一原件的多个 URL 只算一票）：与聚合层同一 2 源门槛，不因复合拼接放水。
+      const voteGroups = (list) => {
+        const groups = new Map();
+        for (const s of list) {
+          const key = s.fact_source?.group || s.evidence_group || s.url || "";
+          if (!groups.has(key)) groups.set(key, { stances: new Set(), first: s });
+          groups.get(key).stances.add(s.stance);
+        }
+        return [...groups.values()].filter((g) => g.stances.size === 1).map((g) => g.first);
+      };
+      const supportVotes = voteGroups(allSources.filter((s) => s.stance === "support" && s.fact_vote));
+      const contradictVotes = voteGroups(allSources.filter((s) => s.stance === "contradict" && s.fact_vote));
       const countTiers = (list) => ({
         tier1: list.filter((s) => s.fact_source?.tier === 1).length,
         tier2: list.filter((s) => s.fact_source?.tier === 2).length,
@@ -1347,6 +1391,7 @@ export function createVerifier(deps = {}) {
           plan_version: PLAN_VERSION,
           plan,
           compound_parts: parts.length,
+          ...(allSubfacts.length > subfacts.length ? { compound_truncated: allSubfacts.length - subfacts.length } : {}),
           steps,
           search_runs: searchRuns,
           requests: { external: scratch.external - externalBefore, cached: cachedHits, model: scratch.model - modelBefore },
@@ -1369,7 +1414,7 @@ export function createVerifier(deps = {}) {
         if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
         const found = await fetchOnce(part.query, "search", search, 1);
         if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
-        const result = await evaluate(part, found, now(), ctx.bodyLedger, scratch);
+        const result = await evaluate(part, found, now(), ctx.bodyLedger, scratch, [], signal);
         const v = result.verdict;
         parts.push({ year: part.context.focus_year, query: part.query, assessment: v.assessment,
           assessment_label: v.assessment_label, assessment_reason: v.assessment_reason, sources: v.assessment_sources });
@@ -1381,7 +1426,7 @@ export function createVerifier(deps = {}) {
       const complete = parts.length === checks.length && parts.every((p) => p.assessment !== "undetermined");
       const t = now();
       const whole = complete && !signal?.aborted && scratch.model + (ctx.remainingClaims ?? 0) < scratch.limits.maxModelCallsPerRound && budgetCheck(scratch, { kind: "model", nowMs: t }).ok
-        ? await evaluate(searchClaim, combined, t, null, scratch) : null;
+        ? await evaluate(searchClaim, combined, t, null, scratch, [], signal) : null;
       const verdict = whole?.verdict ?? aggregateFactVerification({ claim: searchClaim, now: t, checkedAt: t,
         search: failed?.assessment_reason === "search_unavailable" ? { ok: false, reason: "unreachable" } : { ok: true },
         judgeOk: failed?.assessment_reason !== "judge_unavailable" });
@@ -1399,7 +1444,7 @@ export function createVerifier(deps = {}) {
       return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
     }
     const first = await fetchOnce(primaryQuery, "search");
-    let { verdict, model, notes, judged, leads = [] } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch);
+    let { verdict, model, notes, judged, leads = [] } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch, [], signal);
     let stopReason = null;
     let refine = null;
 
@@ -1428,7 +1473,7 @@ export function createVerifier(deps = {}) {
         leads,
         asked: seen,
         sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
-      });
+      }, { signal });
       record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
       const query = decision.action === "search" && !decision.degraded ? decision.query
@@ -1457,7 +1502,7 @@ export function createVerifier(deps = {}) {
           const promoted = merged.results.length > mergeSearchResults(first.results, []).length;
           if (refine.added <= 0 && !promoted) stopReason = "no_added_evidence";
           else {
-            const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch, judged);
+            const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch, judged, signal);
             if (again.verdict.assessment_reason === "judge_unavailable") stopReason = "model_unavailable";
             else {
               verdict = again.verdict;
@@ -1515,8 +1560,11 @@ export function createVerifier(deps = {}) {
   async function runPipeline(contentId, options) {
     const profile = currentProfile();
     const activeStrategy = strategyFor(profile);
+    // 检索未配置/离线：不调用任何模型，本轮如实记为 search_unavailable（peek 读最后轮次即可反映）。
+    if (!searchUsable()) return noteSearchUnavailable(contentId, options, profile, activeStrategy);
+    // manualLimit 显式给正整数时才覆盖档位额度；null 表示按护航档位（light/standard/guardian）限额，不再写死 20。
     const manualLimit = options.trigger === "manual" && !options.retryFailed && Number.isInteger(deps.manualLimit)
-      ? Math.min(20, Math.max(1, deps.manualLimit)) : null;
+      ? Math.max(1, deps.manualLimit) : null;
     const limits = planLimitsFor(profile, manualLimit);
     const retryFailed = options.retryFailed === true && !options.force;
     const snapshot = inputSnapshot(contentId, true);
@@ -1869,6 +1917,7 @@ export function createVerifier(deps = {}) {
   async function start(contentId, options = {}) {
     if (running.has(contentId)) return { status: "running" };
     const profile = currentProfile();
+    if (!searchUsable()) return noteSearchUnavailable(contentId, options, profile, strategyFor(profile));
     const sched = scheduleFor(profile);
     const activeStrategy = strategyFor(profile);
     const rounds = roundsFor(contentId);

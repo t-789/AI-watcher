@@ -144,6 +144,36 @@ func findMatchingProcesses(prefixes: [String]) -> [(obj: AudioObjectID, pid: pid
     return matched
 }
 
+@available(macOS 14.2, *)
+func findUnsupportedBrowserBundles(prefixes: [String]) -> [String] {
+    let whitelist = prefixes.map { $0.lowercased() }
+    let knownOtherBrowsers = [
+        "org.mozilla.firefox",
+        "org.mozilla.firefoxdeveloperedition",
+        "com.apple.safari",
+        "com.operasoftware.opera",
+        "com.vivaldi.vivaldi",
+        "ai.zen-browser.zen",
+    ]
+    var found: [String] = []
+    for obj in listAudioProcessObjects() {
+        let bundle = readProcessBundleID(obj)
+        let lower = bundle.lowercased()
+        guard !lower.isEmpty else { continue }
+        let isWhitelisted = whitelist.contains { prefix in
+            lower == prefix || lower.hasPrefix(prefix + ".")
+        }
+        if isWhitelisted { continue }
+        let isOtherBrowser = knownOtherBrowsers.contains { name in
+            lower == name || lower.hasPrefix(name + ".")
+        } || lower.contains("browser") || lower.contains("firefox") || lower.contains("opera") || lower.contains("vivaldi")
+        if isOtherBrowser && isProcessRunningOutput(obj) {
+            found.append(bundle)
+        }
+    }
+    return found
+}
+
 // 线程安全内存环形字节队列（仅存放 16kHz mono float32 字节）
 final class PcmRingBuffer {
     private let lock = NSLock()
@@ -516,20 +546,37 @@ func main() {
 
     DispatchQueue.global(qos: .utility).async {
         var announcedWaiting = false
+        var announcedUnsupported = false
         while !shouldExit {
             let matched = findMatchingProcesses(prefixes: opts.browsers)
             if matched.isEmpty {
                 if !session.tappedPIDs.isEmpty {
                     session.stop()
                 }
-                if !announcedWaiting {
-                    announcedWaiting = true
-                    emitEvent(["event": "waiting_browser_audio"])
+                let unsupported = findUnsupportedBrowserBundles(prefixes: opts.browsers)
+                if !unsupported.isEmpty {
+                    if !announcedUnsupported {
+                        announcedUnsupported = true
+                        announcedWaiting = false
+                        emitEvent([
+                            "event": "unsupported_browser",
+                            "state": "unsupported",
+                            "reason": "当前浏览器不支持本地语音增强",
+                            "browsers": unsupported,
+                        ])
+                    }
+                } else {
+                    announcedUnsupported = false
+                    if !announcedWaiting {
+                        announcedWaiting = true
+                        emitEvent(["event": "waiting_browser_audio"])
+                    }
                 }
                 Thread.sleep(forTimeInterval: 0.5)
                 continue
             }
             announcedWaiting = false
+            announcedUnsupported = false
             let currentPIDs = Set(matched.map { $0.pid })
             if session.tappedPIDs != currentPIDs {
                 _ = session.start(processes: matched)

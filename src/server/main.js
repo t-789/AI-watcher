@@ -501,8 +501,22 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       return probeSearch.testConnection();
     };
     const testSupplement = async () => {
-      if (!search || choice !== "auto" || !body.supplement?.key) return null;
-      return createSearch({ provider: "deepseek", apiKey: body.supplement.key }).testConnection();
+      if (!search || choice !== "auto") return null;
+      const draftKey = typeof body.supplement?.key === "string" ? body.supplement.key.trim() : "";
+      if (draftKey) return createSearch({ provider: "deepseek", apiKey: draftKey }).testConnection();
+      const draftSearchKey = typeof searchDraft?.key === "string" ? searchDraft.key.trim() : "";
+      const draftSearchBase = typeof (searchDraft?.baseUrl ?? searchDraft?.base_url) === "string"
+        ? String(searchDraft.baseUrl ?? searchDraft.base_url).trim() : "";
+      // relay 草稿与 runtime-config 同一规则：deepseek_search_enabled + /v1/web-search → 共用令牌测 /v1/tools/search。
+      if (body.deepseekSearchEnabled === true && draftSearchKey && draftSearchBase.endsWith("/v1/web-search")) {
+        const baseUrl = draftSearchBase.replace(/\/web-search$/, "/tools/search");
+        return createSearch({ provider: "deepseek", resolveConfig: async () => ({ key: draftSearchKey, baseUrl }) }).testConnection();
+      }
+      // 没带草稿的“测试当前连接”：用运行时已解出的补查配置测一次（relay 共享令牌 / byok 补查 key）；解不出就 null。
+      if (!modelDraft && !searchDraft && typeof search.supplement?.testConnection === "function") {
+        return search.supplement.mode === "disabled" ? null : search.supplement.testConnection();
+      }
+      return null;
     };
     const [modelRes, searchRes, supplementRes] = await Promise.all([
       testModel().catch(() => ({ ok: false, reason: "network", latency_ms: 0 })),
@@ -592,14 +606,25 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   console.log("model: " + ai.model);
   console.log("now: " + new Date(clock.now()).toISOString() + " (" + (clock.mode === "dataset" ? "dataset, frozen" : "real") + ")");
 
+  let shuttingDown = false;
   const shutdown = () => {
-    server.close(() => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
       if (streamAnalysis) streamAnalysis.close();
       usageStore.close();
       credentialStore.close();
       store.close();
       process.exit(0);
-    });
+    };
+    server.close(finish);
+    // 空闲 keep-alive 连接立刻关掉；在途请求给 1 秒收尾，之后强制断开，避免拖满 5 秒。
+    server.closeIdleConnections?.();
+    const force = setTimeout(() => server.closeAllConnections?.(), 1000);
+    if (typeof force.unref === "function") force.unref();
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);

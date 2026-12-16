@@ -533,10 +533,10 @@ test("三种护航模式布局统一、不含旧筛选/进度条/白话提示，
   env.advance(2000);
   await env.tick();
 
-  // guardian 模式下统一简洁布局：无 guardian-banner、无筛选 tabs、无重新核验按钮、无采集进度
+  // guardian 模式下统一简洁布局：无 guardian-banner、无筛选 tabs、无采集进度；核验结果操作区保留「重新核验」
   assert.equal(env.pane.querySelectorAll(".vp-guardian-banner").length, 0);
   assert.equal(env.pane.querySelectorAll(".vp-tab").length, 0);
-  assert.ok(!env.pane.textContent.includes("重新核验"));
+  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]').textContent, "重新核验");
   assert.ok(!env.pane.textContent.includes("采集与核验进度"));
 
   // 展开折叠区与长引文后，再次轮询保留展开态

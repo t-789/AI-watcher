@@ -19,6 +19,7 @@
 3. 客户端在博查证据不足时调用 `POST /v1/tools/search`，沿用登录鉴权、博查用户频率上限以及个人与全站额度。仅接收非空 query（最多 128 个字符）及 count，固定向 DeepSeek 官方搜索发送 `need_content=false`。仅返回标题、网址、摘要、片段和日期。
 4. 博查默认每次 0.3 积分，补查默认每次 0.4 积分，由 `COST_DEEPSEEK_SEARCH_CREDITS` 调整。两者都先预扣。补查出错、响应格式不符或结果数组为空时退回积分，客户端本地外部请求次数照记。积分和供应商账单分别计算。
 5. 兼容之前的配置，显式设置空的 `DEEPSEEK_SEARCH_API_KEY=` 会停用补查。如果之前复制过这一空行，删掉整行并重启服务即可自动共用。停用时补查接口返回 503，客户端保留首查材料。
+6. 博查请求超时由 `BOCHA_TIMEOUT_MS` 控制，默认 `min(LLM_TIMEOUT_MS, 7500)` 毫秒；客户端断开时中转站会中止尚未拿到上游响应的请求并退回积分。
 
 ## 华为云部署
 
@@ -26,6 +27,18 @@
 2. 将 `relay/` 目录拷贝到 `/opt/ai-watcher-relay`，将 `.env` 放到 `/etc/ai-watcher-relay/relay.env` 并设置 `chmod 600`。
 3. 启用 `deploy/ai-watcher-relay.service`（systemd）与 `deploy/Caddyfile.example`（Caddy 自动申请 HTTPS 证书）。
 4. 在安全组仅开放 `22` / `80` / `443`，不对外暴露 `8787`。
+
+## 数据目录、日志与每日备份
+
+- systemd 单元通过 `StateDirectory=ai-watcher-relay` 创建 `/var/lib/ai-watcher-relay`（属主为服务用户），数据库、下载包与 ASR 归档都放这里；`relay.env` 中的 `RELAY_DATA_DIR` 可覆盖默认值。
+- 运行日志输出到 journald（`journalctl -u ai-watcher-relay`）：未捕获异常打 `[relay] 500 ...`，上游 4xx/5xx/超时/断连打一行 `upstream_failure ...` 分类告警；均不记录 Key 与请求正文。
+- SQLite 每日备份使用 `deploy/backup.sh`：通过 `sqlite3 <db> ".backup ..."` 生成 `/var/lib/ai-watcher-relay/backups/relay-<时间>.db`，并清理超过 7 天的旧备份。启用 systemd timer：
+  ```bash
+  sudo cp deploy/ai-watcher-relay-backup.service deploy/ai-watcher-relay-backup.timer /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now ai-watcher-relay-backup.timer
+  ```
+  手动执行：`sudo -u aiwatcher-relay RELAY_DATA_DIR=/var/lib/ai-watcher-relay /opt/ai-watcher-relay/deploy/backup.sh`。
 
 ## 托管开源本地语音增强包（可选）
 

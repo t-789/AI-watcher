@@ -10,12 +10,14 @@ Type=simple
 User=aiwatcher-relay
 Group=aiwatcher-relay
 WorkingDirectory=/opt/ai-watcher-relay
+Environment=RELAY_DATA_DIR=/var/lib/ai-watcher-relay
 EnvironmentFile=/etc/ai-watcher-relay/relay.env
 ExecStart=/usr/bin/node /opt/ai-watcher-relay/src/main.js
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=true
 PrivateTmp=true
+StateDirectory=ai-watcher-relay
 
 [Install]
 WantedBy=multi-user.target

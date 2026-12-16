@@ -411,6 +411,8 @@ test("编排层端到端：复合断言分项核验、局部证据不背书、�
     store,
     strategy: "agent",
     manualLimit: 10,
+    // P0-10 起复合断言子项共用父断言的每断言检索预算（默认 2）；这条用例要核到 3 个子项，显式放宽。
+    planBudgets: { maxExternalRequestsPerClaim: 4 },
     ai: { ...ai, planVerification: async () => ({ claims: [], deferred: [] }) },
     search,
   });

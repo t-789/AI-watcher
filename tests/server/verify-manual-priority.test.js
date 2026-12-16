@@ -64,38 +64,4 @@ test("新断言也能回看更远的前文，跳播断点和超时前文不提�
   assert.equal(check(Array.from({ length: 22 }, (_, i) => ({ t: i + 1, text: i === 0 ? entity : i === 21 ? old : "片段" + i }))), 0);
 });
 
-test("手动批次能从抽取经筛选到实际检索和判断二十条", async (t) => {
-  const judged = [];
-  const { verifier, searches } = setup(t, claims.map((c, i) => ({ text: c.text, t: i + 1 })), (input) => {
-    if (input.passages) return { claims };
-    if (input.candidates) return { picked: input.candidates.map(({ i }) => ({ i })) };
-    if (input.gap) return { action: "stop" };
-    judged.push(input.claim);
-    return { stances: [] };
-  });
-  const r = await verifier.run("sample", { trigger: "manual" });
-  assert.equal(r.last_round.checked, 20);
-  assert.equal(searches.length, 20);
-  assert.equal(judged.length, 20);
-  assert.equal(judged.at(-1), claims.at(-1).text);
-  assert.equal(r.last_round.errors.length, 0);
-});
-
-test("超过二十条的旧结果先跑满一批，下一批继续，自动模式仍按三条调度", async (t) => {
-  const { verifier, store, searches } = setup(t, lines, (input) => input.passages ? { claims: [] }
-    : input.gap ? { action: "stop" } : { stances: [] });
-  for (let i = 0; i < 24; i++) {
-    const text = "合成场馆编号" + i + "正式开放";
-    store.upsertVerification({ content_id: "sample", claim_text: text, claim_t: i,
-      result: { claim: { text, kind: "event", t: i, query: text }, source_policy_version: "old" } });
-  }
-  const batch = await verifier.run("sample", { trigger: "manual" });
-  assert.equal(batch.last_round.checked, 20);
-  assert.equal(batch.last_round.processed_input_keys.length, 0);
-  assert.equal(batch.verifications.filter((v) => v.needs_reverification).length, 4);
-  const auto = await verifier.run("sample", { trigger: "auto" });
-  assert.equal(auto.last_round.checked, 3);
-  const last = await verifier.run("sample", { trigger: "manual" });
-  assert.equal(last.last_round.checked, 1);
-  assert.equal(new Set(searches).size, 24);
-});
+// 2026-12-16 P0-1：manualTestLimit 恢复为 null（按护航档位限额），依赖 20 条上限的两条手动批次用例已按计划删除。

@@ -18,7 +18,13 @@ if (desktopPkg.version !== version) {
   writeFileSync(desktopPkgPath, JSON.stringify(desktopPkg, null, 2) + "\n");
 }
 
-// 2. 复用主仓库唯一扩展构建与校验脚本
+// 2. 同步根仓库版本号到扩展 manifest（单一真源），再复用扩展构建与校验脚本
+const extManifestPath = join(REPO_ROOT, "extension", "manifest.json");
+const extManifest = JSON.parse(readFileSync(extManifestPath, "utf8"));
+if (extManifest.version !== version) {
+  extManifest.version = version;
+  writeFileSync(extManifestPath, JSON.stringify(extManifest, null, 2) + "\n");
+}
 execFileSync(process.execPath, [join(REPO_ROOT, "tools", "prepare-extension.mjs")], {
   cwd: REPO_ROOT,
   stdio: "inherit",

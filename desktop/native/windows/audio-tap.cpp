@@ -67,6 +67,39 @@ struct ProcessEntryInfo {
     std::string exeLower;
 };
 
+static bool isKnownOtherBrowser(const std::string& exeLower) {
+    static const std::vector<std::string> others = {
+        "firefox.exe", "opera.exe", "vivaldi.exe", "360se.exe", "360chrome.exe",
+        "qqbrowser.exe", "sogouexplorer.exe", "ucbrowser.exe", "2345explorer.exe", "liebao.exe",
+    };
+    for (const auto& name : others) {
+        if (exeLower == name) return true;
+    }
+    return exeLower.find("browser") != std::string::npos;
+}
+
+static std::vector<std::string> findUnsupportedBrowsers(const std::vector<std::string>& browserNames) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return {};
+    PROCESSENTRY32W pe{};
+    pe.dwSize = sizeof(pe);
+    std::vector<std::string> found;
+    if (Process32FirstW(snap, &pe)) {
+        do {
+            std::string exe = toLowerAscii(wideToUtf8(pe.szExeFile));
+            bool whitelisted = false;
+            for (const auto& name : browserNames) {
+                if (exe == name) { whitelisted = true; break; }
+            }
+            if (!whitelisted && isKnownOtherBrowser(exe)) found.push_back(exe);
+        } while (Process32NextW(snap, &pe));
+    }
+    CloseHandle(snap);
+    std::sort(found.begin(), found.end());
+    found.erase(std::unique(found.begin(), found.end()), found.end());
+    return found;
+}
+
 static std::vector<ProcessEntryInfo> findBrowserRootProcesses(const std::vector<std::string>& browserNames) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE) return {};
@@ -194,7 +227,8 @@ static bool initProcessLoopback(DWORD targetPid, DWORD sampleRate, ComPtr<IAudio
 }
 
 int main(int argc, char* argv[]) {
-    std::vector<std::string> browsers = {"chrome.exe", "msedge.exe", "brave.exe", "arc.exe"};
+    // 与 macOS 白名单口径一致：Chrome/Canary（同为 chrome.exe）、Edge、Chromium、Brave、Arc。
+    std::vector<std::string> browsers = {"chrome.exe", "msedge.exe", "chromium.exe", "brave.exe", "arc.exe"};
     DWORD sampleRate = 16000;
     bool checkOnly = false;
 
@@ -237,17 +271,29 @@ int main(int argc, char* argv[]) {
     }
 
     bool announcedWait = false;
+    bool announcedUnsupported = false;
     while (!g_stop.load()) {
         auto roots = findBrowserRootProcesses(browsers);
         if (roots.empty()) {
-            if (!announcedWait) {
-                announcedWait = true;
-                emitJsonEvent("{\"event\":\"waiting_browser_audio\"}");
+            auto unsupported = findUnsupportedBrowsers(browsers);
+            if (!unsupported.empty()) {
+                if (!announcedUnsupported) {
+                    announcedUnsupported = true;
+                    announcedWait = false;
+                    emitJsonEvent("{\"event\":\"unsupported_browser\",\"state\":\"unsupported\",\"reason\":\"当前浏览器不支持本地语音增强\"}");
+                }
+            } else {
+                announcedUnsupported = false;
+                if (!announcedWait) {
+                    announcedWait = true;
+                    emitJsonEvent("{\"event\":\"waiting_browser_audio\"}");
+                }
             }
             Sleep(500);
             continue;
         }
         announcedWait = false;
+        announcedUnsupported = false;
         DWORD targetPid = roots[0].pid;
 
         ComPtr<IAudioClient> client;

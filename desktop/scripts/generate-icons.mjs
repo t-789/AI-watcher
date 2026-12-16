@@ -112,19 +112,21 @@ function generateAppIcon(size) {
   return encodeRgbaPng(size, size, pixels);
 }
 
-function generateTrayIcon(size, { alert = false } = {}) {
+function generateTrayIcon(size, { alert = false, white = false } = {}) {
   const pixels = Buffer.alloc(size * size * 4);
   const cx = size / 2;
   const cy = size / 2;
   const outerR = size * 0.34;
   const ringThick = Math.max(1.5, size * 0.14);
   const pupilR = size * 0.14;
+  // 模板图标用纯黑（macOS 由系统自动反色）；深色任务栏的 Windows/Linux 另用纯白版本。
+  const base = white ? 255 : 0;
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
       if (Math.abs(d - outerR) <= ringThick / 2 || d <= pupilR) {
-        setPixel(pixels, size, x, y, 23, 33, 54, 255);
+        setPixel(pixels, size, x, y, base, base, base, 255);
       }
     }
   }
@@ -152,6 +154,10 @@ export function ensureIcons() {
   writeFileSync(join(ASSETS_DIR, "trayTemplate@2x.png"), generateTrayIcon(32));
   writeFileSync(join(ASSETS_DIR, "trayAlert.png"), generateTrayIcon(16, { alert: true }));
   writeFileSync(join(ASSETS_DIR, "trayAlert@2x.png"), generateTrayIcon(32, { alert: true }));
+  writeFileSync(join(ASSETS_DIR, "trayTemplateWhite.png"), generateTrayIcon(16, { white: true }));
+  writeFileSync(join(ASSETS_DIR, "trayTemplateWhite@2x.png"), generateTrayIcon(32, { white: true }));
+  writeFileSync(join(ASSETS_DIR, "trayAlertWhite.png"), generateTrayIcon(16, { alert: true, white: true }));
+  writeFileSync(join(ASSETS_DIR, "trayAlertWhite@2x.png"), generateTrayIcon(32, { alert: true, white: true }));
 }
 
 ensureIcons();

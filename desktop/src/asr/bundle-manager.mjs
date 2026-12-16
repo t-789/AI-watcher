@@ -13,6 +13,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -256,16 +258,12 @@ export function createAsrBundleManager({
 
     if (res.body) {
       const ws = createWriteStream(partPath, { flags: append ? "a" : "w" });
-      try {
-        for await (const chunk of res.body) {
+      const counter = new Transform({
+        transform(chunk, _encoding, callback) {
           if (signal?.aborted) {
-            throw new DOMException("下载已取消", "AbortError");
+            callback(new DOMException("下载已取消", "AbortError"));
+            return;
           }
-          await new Promise((resolve, reject) => {
-            if (ws.write(chunk)) resolve();
-            else ws.once("drain", resolve);
-            ws.once("error", reject);
-          });
           receivedBytes += chunk.length;
           const now = Date.now();
           if (now - lastReportAt >= 120) {
@@ -279,10 +277,14 @@ export function createAsrBundleManager({
               bytesPerSec: Math.round((receivedBytes - existingBytes) / elapsedSec),
             });
           }
-        }
-      } finally {
-        await new Promise((resolve) => ws.end(resolve));
-      }
+          callback(null, chunk);
+        },
+      });
+      // pipeline 只挂一次 error 监听，并在流结束后关闭写流，避免每个 chunk 累积监听器。
+      const source = typeof res.body.getReader === "function"
+        ? Readable.fromWeb(res.body)
+        : Readable.from(res.body);
+      await pipeline(source, counter, ws);
     }
 
     onProgress({

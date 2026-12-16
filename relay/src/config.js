@@ -135,6 +135,13 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     String(env.BOCHA_BASE_URL ?? "").trim() || "https://api.bocha.cn/v1/web-search",
     "BOCHA_BASE_URL",
   );
+  // 独立于模型超时：客户端检索请求约 8s 放弃，中转站须在此之前结束并退款。
+  const bochaTimeoutMs = parsePositiveInt(
+    env.BOCHA_TIMEOUT_MS,
+    Math.min(llmTimeoutMs, 7500),
+    "BOCHA_TIMEOUT_MS",
+    { min: 1000, max: 60000 },
+  );
   const bochaStartupCheck = ["1", "true", "yes"].includes(String(env.BOCHA_STARTUP_CHECK ?? "0").trim().toLowerCase());
 
   // 直连官方模型时默认共用，兼容网关的密钥不可用于官方搜索。
@@ -184,6 +191,7 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     llmStartupCheckTimeoutMs,
     bochaApiKey,
     bochaBaseUrl,
+    bochaTimeoutMs,
     bochaStartupCheck,
     costLlmUnits,
     costBochaUnits,

@@ -209,6 +209,7 @@
 .vp-claim .vp-parts { padding: 6px 13px; }
 .vp-parts a { color: var(--aw-accent); }
 .vp-other-note { color: var(--aw-secondary); margin-left: auto; overflow-wrap: anywhere; font-size: var(--aw-xs); }
+.vp-other-row .vp-fb-bar, .vp-other-row .vp-fb-form { flex-basis: 100%; }
 .vp-scope-body { padding: 10px 12px 12px; border-top: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 5px; font-size: var(--aw-xs); line-height: 1.58; color: var(--aw-secondary); background: var(--aw-surface-subtle); }
 .vp-fb-bar { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--aw-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .vp-fb-trigger { border: 1px solid var(--aw-control-line); background: var(--aw-well); color: var(--aw-secondary); border-radius: 7px; padding: 4px 10px; font: inherit; font-size: var(--aw-xs); cursor: pointer; transition: background 120ms ease, color 120ms ease; }
@@ -283,8 +284,13 @@
     }
   }
   function isVideoPage() {
-    return /^\/video\/|^\/bangumi\/play\//.test(location.pathname);
+    return /^\/video\//.test(location.pathname);
   }
+  function bvidOf(url) {
+    const m = String(url || "").match(/\/video\/(BV[0-9A-Za-z]{10})/i);
+    return m ? "BV" + m[1].slice(2).toUpperCase() : null;
+  }
+  const SEARCH_UNAVAILABLE_TEXT = "未配置检索服务";
   function pageKey() {
     const p = new URLSearchParams(location.search).get("p");
     return location.pathname.replace(/\/+$/, "") + (p ? "?p=" + p : "");
@@ -507,7 +513,14 @@
     }
     void startVerify("manual", { retryFailed: true });
   });
-  actions.append(primary, retryBtn);
+  const recheckBtn = h("button", "vp-btn", "重新核验");
+  recheckBtn.type = "button";
+  recheckBtn.dataset.role = "verify-recheck";
+  recheckBtn.hidden = true;
+  recheckBtn.addEventListener("click", () => {
+    void startVerify("manual", { force: true });
+  });
+  actions.append(primary, retryBtn, recheckBtn);
   controls.appendChild(actions);
 
   const suggestHint = h("div", "vp-hint vp-suggest");
@@ -642,7 +655,7 @@
   function fresh(key) {
     return {
       key, url: location.href, phase: "probe", // probe | pending | idle | running | done | none | timeout | manual | hidden
-      peekTries: 0, pendingTries: 0, pendingExhausted: false, nextPeekAt: Date.now() + 2000, startedAt: 0,
+      peekTries: 0, pendingTries: 0, pendingExhausted: false, searchUnavailable: false, nextPeekAt: Date.now() + 2000, startedAt: 0,
       giveUpMs: RUN_GIVE_UP_MS, data: null, sending: false, autoChecked: false, autoOpenedAt: 0, nextAutoAt: 0, autoRuns: 0,
     };
   }
@@ -788,6 +801,94 @@
     return row.childNodes.length ? row : null;
   }
 
+  // 可疑项与其他卡片共用「判错了」反馈入口，复用同一份提交与结果状态。
+  function appendFeedback(node, item, claimText) {
+    const fbWrap = h("div", "vp-fb-bar");
+    const st = feedbackStateOf(claimText);
+    const uploadAvailable = v?.data?.feedback_upload_available === true;
+    if (item.user_disputed === true || st.result) {
+      const msg = st.result?.text || "已标记存疑 · 后续不再自动提醒这条";
+      const statusEl = h("span", "vp-fb-status", msg);
+      statusEl.dataset.role = "feedback-status";
+      statusEl.dataset.tone = st.result?.tone || "ok";
+      fbWrap.appendChild(statusEl);
+    } else {
+      const trigger = h("button", "vp-fb-trigger", st.open ? "收起反馈" : "判错了");
+      trigger.type = "button";
+      trigger.dataset.role = "feedback-open";
+      trigger.setAttribute("aria-expanded", String(st.open));
+      trigger.addEventListener("click", () => {
+        st.open = !st.open;
+        st.error = "";
+        renderCard();
+      });
+      fbWrap.appendChild(trigger);
+    }
+    node.appendChild(fbWrap);
+
+    if (st.open && item.user_disputed !== true) {
+      const form = h("div", "vp-fb-form");
+      form.dataset.role = "feedback-form";
+      const bvMatch = String(v?.url || location.href).match(/BV[0-9A-Za-z]{10}/i);
+      const bvidPreview = bvMatch ? "BV" + bvMatch[0].slice(2) : "当前视频";
+      form.appendChild(h(
+        "p",
+        "vp-fb-preview",
+        "提交后将把本条标为存疑且不再自动弹窗。" +
+          (uploadAvailable
+            ? "如勾选上报，仅发送脱敏字段：" + bvidPreview + "、该句断言、原结论「" + (item.assessment_label || "—") + "」及你的说明，不含浏览记录。"
+            : "当前未登录远程账号，仅在本机保存。"),
+      ));
+      const noteInput = document.createElement("textarea");
+      noteInput.className = "vp-fb-input";
+      noteInput.maxLength = 300;
+      noteInput.placeholder = "选填：说明哪里判错了（最多 300 字）";
+      noteInput.value = st.note || "";
+      noteInput.dataset.role = "feedback-note";
+      noteInput.addEventListener("input", () => { st.note = noteInput.value; });
+      form.appendChild(noteInput);
+
+      if (uploadAvailable) {
+        const checkLabel = h("label", "vp-fb-check");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = st.upload === true;
+        checkbox.dataset.role = "feedback-upload";
+        checkbox.addEventListener("change", () => {
+          st.upload = checkbox.checked;
+          st.uploadTouched = true;
+        });
+        checkLabel.append(checkbox, document.createTextNode("同时将以上脱敏信息上报给项目组，用于排查误报"));
+        form.appendChild(checkLabel);
+      }
+
+      if (st.error) {
+        const errEl = h("div", "vp-fb-status", st.error);
+        errEl.dataset.tone = "err";
+        form.appendChild(errEl);
+      }
+
+      const btnRow = h("div", "vp-fb-actions");
+      const submitBtn = h("button", "vp-fb-submit", st.submitting ? "正在提交…" : "确认提交");
+      submitBtn.type = "button";
+      submitBtn.disabled = Boolean(st.submitting);
+      submitBtn.dataset.role = "feedback-submit";
+      submitBtn.addEventListener("click", () => { void submitWrongFeedback(item, st); });
+      const cancelBtn = h("button", "vp-fb-cancel", "取消");
+      cancelBtn.type = "button";
+      cancelBtn.disabled = Boolean(st.submitting);
+      cancelBtn.dataset.role = "feedback-cancel";
+      cancelBtn.addEventListener("click", () => {
+        st.open = false;
+        st.error = "";
+        renderCard();
+      });
+      btnRow.append(submitBtn, cancelBtn);
+      form.appendChild(btnRow);
+      node.appendChild(form);
+    }
+  }
+
   function renderSuspiciousClaim(item, index) {
     const assessment = assessmentOf(item);
     const claim = item.claim || {};
@@ -864,90 +965,7 @@
       }
     }
 
-    const fbWrap = h("div", "vp-fb-bar");
-    const st = feedbackStateOf(claimText);
-    const uploadAvailable = v?.data?.feedback_upload_available === true;
-    if (item.user_disputed === true || st.result) {
-      const msg = st.result?.text || "已标记存疑 · 后续不再自动提醒这条";
-      const statusEl = h("span", "vp-fb-status", msg);
-      statusEl.dataset.role = "feedback-status";
-      statusEl.dataset.tone = st.result?.tone || "ok";
-      fbWrap.appendChild(statusEl);
-    } else {
-      const trigger = h("button", "vp-fb-trigger", st.open ? "收起反馈" : "判错了");
-      trigger.type = "button";
-      trigger.dataset.role = "feedback-open";
-      trigger.setAttribute("aria-expanded", String(st.open));
-      trigger.addEventListener("click", () => {
-        st.open = !st.open;
-        st.error = "";
-        renderCard();
-      });
-      fbWrap.appendChild(trigger);
-    }
-    box.appendChild(fbWrap);
-
-    if (st.open && item.user_disputed !== true) {
-      const form = h("div", "vp-fb-form");
-      form.dataset.role = "feedback-form";
-      const bvMatch = String(v?.url || location.href).match(/BV[0-9A-Za-z]{10}/i);
-      const bvidPreview = bvMatch ? "BV" + bvMatch[0].slice(2) : "当前视频";
-      form.appendChild(h(
-        "p",
-        "vp-fb-preview",
-        "提交后将把本条标为存疑且不再自动弹窗。" +
-          (uploadAvailable
-            ? "如勾选上报，仅发送脱敏字段：" + bvidPreview + "、该句断言、原结论「" + (item.assessment_label || "—") + "」及你的说明，不含浏览记录。"
-            : "当前未登录远程账号，仅在本机保存。"),
-      ));
-      const noteInput = document.createElement("textarea");
-      noteInput.className = "vp-fb-input";
-      noteInput.maxLength = 300;
-      noteInput.placeholder = "选填：说明哪里判错了（最多 300 字）";
-      noteInput.value = st.note || "";
-      noteInput.dataset.role = "feedback-note";
-      noteInput.addEventListener("input", () => { st.note = noteInput.value; });
-      form.appendChild(noteInput);
-
-      if (uploadAvailable) {
-        const checkLabel = h("label", "vp-fb-check");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = st.upload === true;
-        checkbox.dataset.role = "feedback-upload";
-        checkbox.addEventListener("change", () => {
-          st.upload = checkbox.checked;
-          st.uploadTouched = true;
-        });
-        checkLabel.append(checkbox, document.createTextNode("同时将以上脱敏信息上报给项目组，用于排查误报"));
-        form.appendChild(checkLabel);
-      }
-
-      if (st.error) {
-        const errEl = h("div", "vp-fb-status", st.error);
-        errEl.dataset.tone = "err";
-        form.appendChild(errEl);
-      }
-
-      const btnRow = h("div", "vp-fb-actions");
-      const submitBtn = h("button", "vp-fb-submit", st.submitting ? "正在提交…" : "确认提交");
-      submitBtn.type = "button";
-      submitBtn.disabled = Boolean(st.submitting);
-      submitBtn.dataset.role = "feedback-submit";
-      submitBtn.addEventListener("click", () => { void submitWrongFeedback(item, st); });
-      const cancelBtn = h("button", "vp-fb-cancel", "取消");
-      cancelBtn.type = "button";
-      cancelBtn.disabled = Boolean(st.submitting);
-      cancelBtn.dataset.role = "feedback-cancel";
-      cancelBtn.addEventListener("click", () => {
-        st.open = false;
-        st.error = "";
-        renderCard();
-      });
-      btnRow.append(submitBtn, cancelBtn);
-      form.appendChild(btnRow);
-      box.appendChild(form);
-    }
+    appendFeedback(box, item, claimText);
     return box;
   }
 
@@ -1023,6 +1041,7 @@
     }
     row.appendChild(note);
     appendParts(row, item);
+    if (assessment) appendFeedback(row, item, claimText);
     return row;
   }
 
@@ -1222,7 +1241,10 @@
 
     let mainConclusion = "";
     let extraHint = "";
-    if (v.phase === "pending") {
+    if (v.searchUnavailable) {
+      mainConclusion = SEARCH_UNAVAILABLE_TEXT;
+      extraHint = "在 AI Watcher 桌面端配置检索服务后，可点击「重新核验」。";
+    } else if (v.phase === "pending") {
       mainConclusion = v.pendingExhausted ? "视频分类处理较慢，仍在后台进行" : "正在分析视频分类…";
     } else if (v.phase === "running") {
       if (hasResults) {
@@ -1255,19 +1277,29 @@
     if (statusHint.textContent !== extraHint) statusHint.textContent = extraHint;
 
     const noSubtitlesYet = d.transcript?.subtitle_seen === false && !(d.transcript?.chars > 0);
+    // 跨标签页的 ASR 状态不套用到当前视频：仅 bvid 一致时才显示转写/暂停提示。
+    const currentBvid = bvidOf(v.url || location.href);
+    const asrBvid = typeof asrStatus?.bvid === "string" ? asrStatus.bvid.trim().toUpperCase() : "";
+    const asrForCurrentVideo = Boolean(currentBvid && asrBvid && asrBvid === currentBvid);
+    const asrState = asrStatus?.state;
+    const asrReason = typeof asrStatus?.reason === "string" ? asrStatus.reason.trim() : "";
     let asrHintText = "";
-    if (asrStatus?.running === true && d.transcript?.subtitle_seen === false) {
+    if (asrState === "unsupported") {
+      if (noSubtitlesYet) asrHintText = "当前浏览器不支持本地语音增强" + (asrReason ? "：" + asrReason : "");
+    } else if (asrForCurrentVideo && asrStatus?.running === true && d.transcript?.subtitle_seen === false) {
       asrHintText = "正在本机离线转写视频语音…";
-    } else if (asrStatus?.state === "paused_multi_audible") {
+    } else if (asrForCurrentVideo && asrState === "paused_multi_audible") {
       asrHintText = "检测到其他标签页发声，已暂停本地语音转写";
-    } else if (asrStatus?.state === "paused_high_speed") {
+    } else if (asrForCurrentVideo && asrState === "paused_high_speed") {
       asrHintText = "倍速高于 1.5x，已暂停本地语音转写";
-    } else if (asrStatus?.state === "permission_needed") {
+    } else if (asrForCurrentVideo && asrState === "permission_needed") {
       asrHintText = "请在 AI Watcher 桌面端授予系统音频录制权限以启用语音转写";
+    } else if (noSubtitlesYet && (asrState === "not_installed" || asrState === "disabled")) {
+      asrHintText = "无字幕时可在 AI Watcher 桌面端开启本地语音增强";
     }
     asrHint.hidden = !asrHintText;
     if (asrHint.textContent !== asrHintText) asrHint.textContent = asrHintText;
-    subHint.hidden = subtitleHintOff || !noSubtitlesYet || asrStatus?.running === true;
+    subHint.hidden = subtitleHintOff || !noSubtitlesYet || (asrForCurrentVideo && asrStatus?.running === true);
 
     const onlyRetry = (v.phase === "timeout" && !hasResults)
       || (!suspicious.length && !hasSupport && hasServiceFailureItem && v.phase !== "running" && v.phase !== "pending");
@@ -1308,6 +1340,16 @@
       retryBtn.textContent = "重试";
       retryBtn.dataset.action = "retry";
       retryBtn.hidden = !needsRetry;
+    }
+    if (v.searchUnavailable) {
+      primary.hidden = true;
+      retryBtn.hidden = true;
+      recheckBtn.hidden = false;
+      recheckBtn.disabled = Boolean(v.sending);
+    } else {
+      const canRecheck = !v.sending && hasResults && ["done", "timeout", "manual", "idle", "none"].includes(v.phase);
+      recheckBtn.hidden = !canRecheck;
+      recheckBtn.disabled = Boolean(v.sending);
     }
 
     const hint = showVerifyNow
@@ -1413,6 +1455,15 @@
     if (d.asr !== undefined) {
       asrStatus = d.asr || null;
     }
+    // 检索服务未配置：停止轮询与自动重试，等用户在桌面端配置后手动「重新核验」。
+    if (d.status === "search_unavailable") {
+      v.searchUnavailable = true;
+      v.phase = "timeout";
+      v.failure = SEARCH_UNAVAILABLE_TEXT;
+      v.nextPeekAt = Number.POSITIVE_INFINITY;
+      return;
+    }
+    v.searchUnavailable = false;
     const gate = d.gate && d.gate.status;
     if (v.flushFailed && ["eligible", "not_applicable"].includes(gate)) return;
     if (gate === "pending") {
@@ -1482,6 +1533,7 @@
     const retryFailed = typeof opts === "object" && opts?.retryFailed === true && trigger === "manual";
     if (!v || pageKey() !== v.key || v.sending || ["running", "hidden", "probe"].includes(v.phase) || (v.phase === "pending" && !v.pendingExhausted)) return;
     const current = v;
+    const phaseBeforeSend = current.phase;
     const overrideGate = (current.phase === "manual" || current.phase === "pending" || current.data?.gate?.status === "not_applicable") && trigger === "manual";
     if (trigger === "manual") {
       void recordAdaptiveSignal(overrideGate ? "gate_override" : "manual_trigger");
@@ -1499,6 +1551,7 @@
     v.nextAutoAt = Date.now() + (sched.cooldown_ms || 60000);
     v.phase = "running";
     v.failure = "";
+    v.searchUnavailable = false;
     draw();
     const api = captureApi();
     const flushed = api?.flushForVerify ? await api.flushForVerify().catch(() => false) : true;
@@ -1525,11 +1578,17 @@
         : res?.status === 0 ? "未收到启动确认。若服务仍在运行，进度会自动更新。"
         : "本地服务未能启动本轮核验，请重试。";
     }
-    else if (res.data?.status === "waiting") v.phase = "idle";
+    // 自动触发收到 waiting 时，原本已展示 done 的视频保持 done，不回退成 idle。
+    else if (res.data?.status === "waiting") v.phase = phaseBeforeSend === "done" ? "done" : "idle";
     else if (res.data?.status === "done") v.phase = "done";
     else if (res.data?.status === "no_claims") v.phase = "none";
+    else if (res.data?.status === "search_unavailable") {
+      v.phase = "timeout";
+      v.searchUnavailable = true;
+      v.failure = SEARCH_UNAVAILABLE_TEXT;
+    }
     if (trigger === "auto") v.autoRuns++;
-    v.nextPeekAt = Date.now() + (v.phase === "running" ? POLL_RUNNING_MS : POLL_MS);
+    v.nextPeekAt = v.searchUnavailable ? Number.POSITIVE_INFINITY : Date.now() + (v.phase === "running" ? POLL_RUNNING_MS : POLL_MS);
     draw();
   }
 
@@ -1578,7 +1637,7 @@
       const autoLimit = Number.isFinite(sched.auto_daily_limit) ? sched.auto_daily_limit : 6;
       const last = v.data?.last_round;
       const enoughNew = !last || (v.data?.pending_chars || 0) >= minNewChars || progress.chars - (last.received_chars || 0) >= minNewChars;
-      if (["idle", "done", "none", "timeout"].includes(v.phase) && v.data?.gate?.status === "eligible" &&
+      if (["idle", "done", "none", "timeout"].includes(v.phase) && !v.searchUnavailable && v.data?.gate?.status === "eligible" &&
           progress.visibility !== "hidden" && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < autoLimit) {
         await startVerify("auto");
       }

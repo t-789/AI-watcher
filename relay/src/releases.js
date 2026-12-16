@@ -1,5 +1,6 @@
-import { createReadStream, existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { streamFile } from "./stream-file.js";
 
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
 const ARTIFACT_NAME_RE = /^AI-Watcher-([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?)-(mac-arm64|win-x64|linux-(?:x64|x86_64|amd64))\.(dmg|exe|zip|AppImage|deb)$/;
@@ -12,7 +13,7 @@ export const SUPPORTED_PLATFORMS = Object.freeze([
     name: "macOS",
     archLabel: "Apple Silicon (M1 / M2 / M3 / M4)",
     shortLabel: "macOS (Apple Silicon)",
-    requirement: "macOS 12 及以上 · Apple Silicon 芯片",
+    requirement: "macOS 14.2 及以上 · Apple Silicon",
     preferredKinds: ["dmg", "zip"],
   },
   {
@@ -351,7 +352,7 @@ export function serveDownloadFile(req, res, method, downloadsDir, filename) {
       res.end();
       return;
     }
-    createReadStream(fileReal, { start, end }).pipe(res);
+    streamFile(res, fileReal, { start, end });
     return;
   }
 
@@ -363,5 +364,5 @@ export function serveDownloadFile(req, res, method, downloadsDir, filename) {
     res.end();
     return;
   }
-  createReadStream(fileReal).pipe(res);
+  streamFile(res, fileReal);
 }

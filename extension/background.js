@@ -74,7 +74,7 @@ async function hasAudibleBilibiliTab() {
     if (!Array.isArray(audible)) return false;
     return audible.some((tab) => {
       const u = typeof tab?.url === "string" ? tab.url : "";
-      return !u || /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(u);
+      return /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(u);
     });
   } catch {
     return false;
@@ -327,7 +327,7 @@ const routes = {
       await writeBrowseTimer(st);
       return { ok: true, status: 200, data: { ...formatBrowseReminder(st), active: false, paused: true } };
     }
-    const senderIsBili = !sender?.url || /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(sender.url);
+    const senderIsBili = /^https?:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(sender?.url || "");
     const tabFocused = Boolean(senderIsBili && sender?.tab?.active !== false && msg?.visible === true && msg?.focused === true);
     const tabPlaying = Boolean(senderIsBili && (msg?.playing === true || sender?.tab?.audible === true));
     const anyAudible = tabPlaying || await hasAudibleBilibiliTab();

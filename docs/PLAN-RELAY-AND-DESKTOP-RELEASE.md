@@ -182,9 +182,9 @@ sequenceDiagram
     else 上游网络失败 / 超时 / 5xx（确定未成功消费或服务故障）
       R->>DB: 4. 事务回滚 daily_usage -= cost，ledger 标记 refunded
       R-->>C: 502 / 504 upstream_error
-    else 上游返回 4xx（如非法输入）
-      R->>DB: 4. ledger 标记 failed_charged（或按策略不退，防探测滥用）
-      R-->>C: 透传 4xx 错误码
+    else 上游返回 4xx（非法输入、密钥失效、欠费或限流）
+      R->>DB: 4. 事务回滚 daily_usage -= cost，ledger 标记 refunded
+      R-->>C: 400/429/502 自有错误码（invalid_request / upstream_rate_limited / upstream_quota 等），不透传上游 body
     end
   end
 ```
@@ -325,7 +325,7 @@ sequenceDiagram
    - Caddy 自动申请并续期 Let's Encrypt 证书。
    - 关键配置：直接将 `https://api.yourdomain.com` 反代到 `http://127.0.0.1:8787`，透传 `X-Real-IP`，**不配置任何对 `/v1/*` 的 301/302 路径规范化跳转**（防止触发本地 `ai.js` 的 `redirect: "error"`）。
 4. **数据备份与巡检**：
-   - 每日定时任务（`cron`）对 `relay.db` 执行 SQLite 在线备份（`.backup`），保留最近 7 天。
+   - 每日定时任务（`relay/deploy/backup.sh` + `ai-watcher-relay-backup.timer`，每日 04:30）对 `relay.db` 执行 SQLite 在线备份（`.backup`），保留最近 7 天（已实现，见 [relay 说明](../relay/README.md)）。
    - 管理员每日抽查 `/admin` 面板的全站积分消耗与异常高消耗用户。
 
 ---

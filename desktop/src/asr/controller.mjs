@@ -7,6 +7,8 @@ import { evaluateAsrGate } from "./gate.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WORKER_ENTRY = join(HERE, "worker.mjs");
 const POLL_MS = 1000;
+const POLL_DISABLED_MS = 10_000;
+const POLL_NOT_INSTALLED_MS = 30_000;
 const WORKER_IDLE_TIMEOUT_MS = 30_000;
 
 export function createAsrController({
@@ -35,9 +37,10 @@ export function createAsrController({
   let workerReady = false;
   let idleSince = null;
   let permissionWarning = false;
+  let browserUnsupported = false;
   let activeBvid = null;
-  let lastExpectedTime = null;
-  let lastSyncAt = 0;
+  let activePartKey = null;
+  let lastExpectedSample = null; // { currentTime, at, rate }
 
   let downloadController = null;
   let downloadProgress = null; // { phase, receivedBytes, totalBytes, percent, bytesPerSec }
@@ -51,19 +54,41 @@ export function createAsrController({
     return existsSync(defaultTapPath) ? defaultTapPath : null;
   }
 
+  // 高频、非敏感路径使用轻量配置，不触发 safeStorage 解密。
+  function getLightConfig() {
+    if (typeof configStore.getLightConfig === "function") return configStore.getLightConfig();
+    return configStore.getPublicConfig();
+  }
+
+  function readAsrEnabled() {
+    if (typeof configStore.getAsrEnabled === "function") return configStore.getAsrEnabled() === true;
+    return getLightConfig()?.asr?.enabled === true;
+  }
+
+  function permissionWarningReason() {
+    if (platform === "win32") return "未捕获到浏览器声音，请确认正在播放音频";
+    return "未捕获到浏览器声音，请在系统设置中授予系统音频录制权限";
+  }
+
+  function partTokenOf(partKey) {
+    if (typeof partKey !== "string" || !partKey.trim()) return "";
+    const m = partKey.match(/[?&]p=(\d+)/);
+    return m ? `p${m[1]}` : "p1";
+  }
+
   function getEffectiveMirrorUrl() {
-    const cfg = configStore.getPublicConfig();
+    const cfg = getLightConfig();
     return cfg.asr?.mirrorUrlOverride || cfg.relay?.effectiveUrl || "";
   }
 
   function buildStatusPayloadForServer() {
     const info = bundleManager.getInstalledInfo();
-    const cfg = configStore.getPublicConfig();
+    const cfg = getLightConfig();
     const effectiveState = permissionWarning && gateStatus.state === "running"
       ? "permission_needed"
       : gateStatus.state;
     const effectiveReason = permissionWarning && gateStatus.state === "running"
-      ? "未捕获到浏览器声音，请在系统设置中授予系统音频录制权限"
+      ? permissionWarningReason()
       : gateStatus.reason;
     return {
       installed: info.installed,
@@ -72,22 +97,23 @@ export function createAsrController({
       state: effectiveState,
       reason: effectiveReason,
       bvid: currentVideo?.bvid ?? null,
+      part_key: currentVideo?.partKey ?? null,
       segments_count: segmentsCount,
     };
   }
 
   function getState() {
     const info = bundleManager.getInstalledInfo();
-    const cfg = configStore.getPublicConfig();
+    const cfg = getLightConfig();
     const capBin = resolveCaptureBinary();
     const effectiveState = permissionWarning && gateStatus.state === "running"
       ? "permission_needed"
       : gateStatus.state;
     const effectiveReason = permissionWarning && gateStatus.state === "running"
-      ? "未捕获到浏览器声音，请在系统设置中授予系统音频录制权限"
+      ? permissionWarningReason()
       : gateStatus.reason;
     return {
-      supported: supported && (Boolean(capBin) || !info.installed),
+      supported: supported && Boolean(capBin),
       nativeHelperAvailable: Boolean(capBin),
       platformKey,
       installed: info.installed,
@@ -116,6 +142,7 @@ export function createAsrController({
   }
 
   function stopCaptureProc() {
+    browserUnsupported = false;
     const proc = captureProc;
     if (!proc) return;
     captureProc = null;
@@ -129,13 +156,26 @@ export function createAsrController({
 
   function stopWorkerProc() {
     const proc = workerProc;
-    if (!proc) return;
+    if (!proc) return Promise.resolve();
     workerProc = null;
     workerReady = false;
     try { proc.send?.({ type: "shutdown" }); } catch {}
-    setTimeout(() => {
-      try { if (proc.exitCode === null) proc.kill("SIGKILL"); } catch {}
-    }, 1500).unref?.();
+    if (proc.exitCode !== null) return Promise.resolve();
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        try { if (proc.exitCode === null) proc.kill("SIGKILL"); } catch {}
+        finish();
+      }, 1500);
+      timer.unref?.();
+      try { proc.once?.("exit", finish); } catch { finish(); }
+    });
   }
 
   function ensureWorker(installedInfo) {
@@ -228,8 +268,13 @@ export function createAsrController({
           if (evt.event === "silence_warning") {
             permissionWarning = true;
             onStateChange(getState());
+          } else if (evt.event === "unsupported_browser") {
+            browserUnsupported = true;
+            log("[asr:tap] 当前浏览器不在本地语音增强支持列表内");
+            onStateChange(getState());
           } else if (evt.event === "audio_active" || evt.event === "started") {
             if (evt.event === "audio_active") permissionWarning = false;
+            browserUnsupported = false;
             lastError = null;
             onStateChange(getState());
           } else if (evt.event === "error") {
@@ -255,6 +300,7 @@ export function createAsrController({
     child.once("exit", () => {
       if (captureProc === child) {
         captureProc = null;
+        browserUnsupported = false;
       }
     });
     return child;
@@ -265,51 +311,96 @@ export function createAsrController({
     tickInFlight = true;
     try {
       const info = bundleManager.getInstalledInfo();
-      const cfg = configStore.getPublicConfig();
       const hasHelper = Boolean(resolveCaptureBinary());
+      const supportedNow = supported && hasHelper;
+      const enabled = readAsrEnabled();
+      const now = Date.now();
+
+      // 轻量前置判断：未安装/未启用/无采集器时不同步状态、不解密凭据，也不启动采集。
+      if (!supportedNow || !info.installed || !enabled) {
+        const hadActiveStream = Boolean(captureProc || activeBvid);
+        stopCaptureProc();
+        if (hadActiveStream) flushWorker();
+        permissionWarning = false;
+        browserUnsupported = false;
+        activeBvid = null;
+        activePartKey = null;
+        lastExpectedSample = null;
+        currentVideo = null;
+        idleSince = null;
+        const prevState = gateStatus.state;
+        gateStatus = !supportedNow
+          ? { shouldRun: false, state: "unsupported", reason: "当前平台暂不支持本地语音增强" }
+          : !info.installed
+            ? { shouldRun: false, state: "not_installed", reason: "尚未下载本地语音增强包" }
+            : { shouldRun: false, state: "disabled", reason: "本地语音转写未开启" };
+        void stopWorkerProc();
+        if (prevState !== gateStatus.state) {
+          await serverHost.syncAsrStatus(buildStatusPayloadForServer());
+          onStateChange(getState());
+        }
+        return;
+      }
+
       const syncRes = await serverHost.syncAsrStatus(buildStatusPayloadForServer());
       if (!syncRes?.ok) return;
 
       const playbackState = syncRes.data?.playback_state ?? null;
       const globalPaused = syncRes.data?.paused === true;
-      const now = Date.now();
-      const nextGate = evaluateAsrGate({
+      let nextGate = evaluateAsrGate({
         installed: info.installed,
-        enabled: cfg.asr?.enabled === true,
+        enabled: enabled === true,
         globalPaused,
         playbackState,
         now,
-        supported: supported && (hasHelper || !info.installed),
+        supported: supportedNow,
       });
+      if (browserUnsupported && nextGate.shouldRun) {
+        nextGate = { shouldRun: false, state: "unsupported", reason: "当前浏览器不支持本地语音增强" };
+      }
 
       const prevState = gateStatus.state;
       gateStatus = nextGate;
 
       if (nextGate.shouldRun && playbackState) {
         idleSince = null;
+        const partKey = typeof playbackState.part_key === "string" && playbackState.part_key
+          ? playbackState.part_key
+          : null;
+        const partToken = partTokenOf(partKey);
+        const baseSessionId = playbackState.session_id || `asr-${playbackState.bvid}`;
         currentVideo = {
           bvid: playbackState.bvid,
+          partKey,
           title: playbackState.title || "",
           url: playbackState.url || `https://www.bilibili.com/video/${playbackState.bvid}/`,
-          sessionId: playbackState.session_id || `asr-${playbackState.bvid}`,
+          sessionId: partToken ? `${baseSessionId}-${partToken}` : baseSessionId,
         };
         const worker = ensureWorker(info);
         ensureCapture(worker);
 
-        const wallElapsed = lastSyncAt ? (now - lastSyncAt) / 1000 : 0;
         const rate = Number(playbackState.playback_rate || 1);
         const curT = Number(playbackState.current_time ?? 0);
+        const playbackAt = Number.isFinite(playbackState.at)
+          ? playbackState.at
+          : Math.max(now, Number(playbackState.received_at ?? now));
+        const prevSample = lastExpectedSample;
         const prevActiveBvid = activeBvid;
+        const prevActivePartKey = activePartKey;
+        const expectedT = prevSample
+          ? prevSample.currentTime + (Math.max(0, playbackAt - prevSample.at) / 1000) * prevSample.rate
+          : curT;
         const jumped =
           prevActiveBvid !== playbackState.bvid ||
-          (lastExpectedTime !== null && Math.abs(curT - (lastExpectedTime + wallElapsed * rate)) > 3);
+          prevActivePartKey !== partKey ||
+          (prevSample !== null && Math.abs(curT - expectedT) > 3);
 
         activeBvid = playbackState.bvid;
-        lastExpectedTime = curT;
-        lastSyncAt = now;
+        activePartKey = partKey;
+        lastExpectedSample = { currentTime: curT, at: playbackAt, rate };
 
         if (workerReady || worker) {
-          if (jumped && prevActiveBvid !== null) {
+          if (jumped && (prevActiveBvid !== null || prevActivePartKey !== null)) {
             flushWorker();
           }
           worker.send({
@@ -326,23 +417,33 @@ export function createAsrController({
         }
       } else {
         const hadActiveStream = Boolean(captureProc || activeBvid);
-        stopCaptureProc();
+        // 浏览器不支持时保留采集进程继续监听；白名单浏览器出现后会发 started 清除该标记。
+        // 其它停止场景由 stopCaptureProc 一并清除该标记，后续可重新拉起采集进程。
+        if (!(browserUnsupported && nextGate.state === "unsupported")) {
+          stopCaptureProc();
+        }
         if (hadActiveStream) {
           flushWorker();
         }
         permissionWarning = false;
         activeBvid = null;
-        lastExpectedTime = null;
-        if (!playbackState || nextGate.state === "disabled" || nextGate.state === "not_installed") {
+        activePartKey = null;
+        lastExpectedSample = null;
+        if (!playbackState || nextGate.state === "disabled" || nextGate.state === "not_installed" || nextGate.state === "unsupported") {
           currentVideo = null;
         }
-        if (nextGate.state === "disabled" || nextGate.state === "not_installed" || nextGate.state === "paused_global") {
-          stopWorkerProc();
+        if (
+          nextGate.state === "disabled"
+          || nextGate.state === "not_installed"
+          || nextGate.state === "paused_global"
+          || nextGate.state === "unsupported"
+        ) {
+          void stopWorkerProc();
           idleSince = null;
         } else if (workerProc) {
           if (!idleSince) idleSince = now;
           else if (now - idleSince >= WORKER_IDLE_TIMEOUT_MS) {
-            stopWorkerProc();
+            void stopWorkerProc();
             idleSince = null;
           }
         }
@@ -357,20 +458,33 @@ export function createAsrController({
     }
   }
 
+  function nextPollDelay() {
+    const info = bundleManager.getInstalledInfo();
+    if (!info.installed) return POLL_NOT_INSTALLED_MS;
+    if (!readAsrEnabled()) return POLL_DISABLED_MS;
+    return pollIntervalMs;
+  }
+
   function startPolling() {
     if (polling) return;
     polling = true;
-    void tick();
-    pollTimer = setInterval(() => {
-      void tick();
-    }, pollIntervalMs);
-    pollTimer.unref?.();
+    const scheduleNext = () => {
+      if (!polling) return;
+      const delay = nextPollDelay();
+      pollTimer = setTimeout(async () => {
+        pollTimer = null;
+        await tick().catch(() => {});
+        scheduleNext();
+      }, delay);
+      pollTimer.unref?.();
+    };
+    void tick().catch(() => {}).finally(scheduleNext);
   }
 
   async function stop() {
     polling = false;
     if (pollTimer) {
-      clearInterval(pollTimer);
+      clearTimeout(pollTimer);
       pollTimer = null;
     }
     if (downloadController) {
@@ -380,7 +494,7 @@ export function createAsrController({
     const hadActiveStream = Boolean(captureProc || activeBvid);
     stopCaptureProc();
     if (hadActiveStream) flushWorker();
-    stopWorkerProc();
+    await stopWorkerProc();
   }
 
   async function checkManifest() {
@@ -390,6 +504,9 @@ export function createAsrController({
 
   async function startDownload() {
     if (downloadController) throw new Error("正在下载增强包，请稍候");
+    if (!(supported && Boolean(resolveCaptureBinary()))) {
+      throw new Error("当前平台暂不支持本地语音增强");
+    }
     const baseUrl = getEffectiveMirrorUrl();
     if (!baseUrl) throw new Error("尚未配置增强包下载服务器地址，请在下方填写镜像地址或先连接远程服务");
     downloadController = new AbortController();
@@ -445,8 +562,10 @@ export function createAsrController({
   async function uninstall() {
     configStore.updateAsr({ enabled: false });
     stopCaptureProc();
-    stopWorkerProc();
+    // 等待 worker 退出（最多 1.5s）再删目录，避免 Windows 上文件被占用导致 EBUSY。
+    await stopWorkerProc();
     permissionWarning = false;
+    browserUnsupported = false;
     lastError = null;
     segmentsCount = 0;
     const res = bundleManager.uninstall();
@@ -461,8 +580,9 @@ export function createAsrController({
       const hadActiveStream = Boolean(captureProc || activeBvid);
       stopCaptureProc();
       if (hadActiveStream) flushWorker();
-      stopWorkerProc();
+      await stopWorkerProc();
       permissionWarning = false;
+      browserUnsupported = false;
     }
     await tick();
     onStateChange(getState());
@@ -479,6 +599,7 @@ export function createAsrController({
     getState,
     tick,
     startPolling,
+    nextPollDelay,
     stop,
     checkManifest,
     startDownload,

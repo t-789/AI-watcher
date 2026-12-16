@@ -1,3 +1,5 @@
+import { isRecentlySeen } from "./time-format.js";
+
 const api = window.aiWatcherDesktop;
 
 const TEXT_SIZE_LABELS = {
@@ -148,7 +150,12 @@ const state = {
   goalEditing: false,
   goalDraft: "",
   goalMode: "relax",
+  byokPreviousMode: null,
+  lastRelayQuotaRefreshAt: 0,
+  lastUsageSignature: "",
 };
+
+const RELAY_QUOTA_THROTTLE_MS = 60_000;
 
 const mount = document.getElementById("page-mount");
 const navButtons = [...document.querySelectorAll(".nav-item")];
@@ -432,7 +439,7 @@ function deriveOverviewConclusion(appState) {
     };
   }
   const extSeen = st?.extension_last_seen_at;
-  const extActive = extSeen && (Date.now() - Number(extSeen) <= 5 * 60 * 1000);
+  const extActive = isRecentlySeen(extSeen);
   if (!extSeen) {
     return {
       tone: "",
@@ -529,7 +536,7 @@ function renderOverviewPage() {
   else searchBadge = ["warn", "未启用", cfg.mode === "byok" && !cfg.byok?.hasSearchKey ? "未填写博查 Key" : "不可用"];
 
   const extSeen = st?.extension_last_seen_at;
-  const extActive = extSeen && (Date.now() - Number(extSeen) <= 5 * 60 * 1000);
+  const extActive = isRecentlySeen(extSeen);
   const extBadge = host.state !== "running"
     ? ["muted", "等待本地服务", ""]
     : extActive
@@ -544,7 +551,9 @@ function renderOverviewPage() {
     const pct = asr.downloadProgress?.percent ?? 0;
     asrBadge = ["warn", "下载中", `${pct}%`];
   } else if (!asr.installed) {
-    asrBadge = ["muted", "未安装", "仅使用页面字幕（可选下载）"];
+    asrBadge = asr.supported === false
+      ? ["muted", "暂不支持", "当前平台暂不支持本地语音增强"]
+      : ["muted", "未安装", "仅使用页面字幕（可选下载）"];
   } else if (!asr.enabled) {
     asrBadge = ["muted", "已关闭", "可在「语音增强」开启"];
   } else if (asr.state === "running") {
@@ -773,6 +782,7 @@ function renderRelayConnectionSection() {
         disabled: state.busy,
         text: "刷新额度",
         onClick: () => void runAction("正在刷新额度", async () => {
+          state.lastRelayQuotaRefreshAt = Date.now();
           const res = await api.relayRefreshQuota();
           if (res.ok) setNotice("ok", "已更新今日积分额度。");
           else setNotice("err", res.message || "刷新额度失败");
@@ -832,7 +842,7 @@ function renderRelayConnectionSection() {
       items.push(el("p", {
         className: "field-hint",
         style: "margin-top:10px",
-        text: "测试结果：" + formatTestItem("模型服务", state.relayTestResult.model) + " · " + formatTestItem("来源检索", state.relayTestResult.search),
+        text: formatConnectionTestSummary(state.relayTestResult),
       }));
     }
     return el("section", { className: "panel" }, items);
@@ -908,6 +918,8 @@ function renderRelayConnectionSection() {
           }
           if (res.ok) {
             setNotice("ok", "注册并登录成功，已启用远程账号服务。");
+            state.lastRelayQuotaRefreshAt = 0;
+            setTimeout(() => maybeRefreshRelayQuota({ force: true }), 0);
           } else {
             setNotice(res.partialSuccess ? "warn" : "err", res.message || "注册失败，请稍后重试。");
           }
@@ -990,6 +1002,8 @@ function renderRelayConnectionSection() {
         }
         if (res.ok) {
           setNotice("ok", "登录成功，已启用远程账号服务。");
+          state.lastRelayQuotaRefreshAt = 0;
+          setTimeout(() => maybeRefreshRelayQuota({ force: true }), 0);
         } else {
           setNotice(res.partialSuccess ? "warn" : "err", res.message || "登录失败，请稍后重试。");
         }
@@ -1088,11 +1102,13 @@ function formatTestItem(label, res) {
   if (!res) return `${label} 未测试`;
   if (res.ok) return `${label} 已连接${Number.isFinite(res.latency_ms) ? `（${res.latency_ms} ms）` : ""}`;
   const statusHint = res.status ? `（${res.status}）` : "";
+  // 403 已由服务端映射为 quota_exhausted；旧服务端若仍报 auth_failed，也不再显示「密钥无效」。
+  const reason = res.reason === "auth_failed" && Number(res.status) === 403 ? "quota_exhausted" : res.reason;
   const map = {
     not_configured: "未填写密钥",
     credentials_locked: "已保存的密钥无法解密，请点击「更换」重新填写",
     credentials_unavailable: "本机安全凭据存储暂不可用，请检查系统钥匙串/凭据服务",
-    auth_failed: `密钥无效${statusHint}，请检查 Key 是否正确或账户余额`,
+    auth_failed: `密钥无效${statusHint}，请检查 Key 是否正确`,
     quota_exhausted: `账户余额不足${statusHint}`,
     rate_limited: `请求过于频繁${statusHint}`,
     endpoint_not_found: `未找到对话接口${statusHint}，请检查接口地址`,
@@ -1104,12 +1120,23 @@ function formatTestItem(label, res) {
     upstream_error: `服务商返回异常${statusHint}`,
     request_rejected: `请求被拒绝${statusHint}，请检查地址与模型名`,
   };
-  return `${label} ${map[res.reason] || `连接未通过${res.reason ? `（${res.reason}${statusHint ? " " + statusHint : ""}）` : statusHint}`}`;
+  return `${label} ${map[reason] || `连接未通过${reason ? `（${reason}${statusHint ? " " + statusHint : ""}）` : statusHint}`}`;
+}
+
+function formatConnectionTestSummary(result) {
+  const parts = [
+    formatTestItem("模型服务", result?.model),
+    formatTestItem("来源检索", result?.search),
+  ];
+  // 服务端返回 supplement: { ok, reason?, latency_ms?, status? } 或 null。
+  if (result && Object.hasOwn(result, "supplement")) {
+    parts.push(formatTestItem("DeepSeek 补查", result.supplement));
+  }
+  return "测试结果：" + parts.join(" · ");
 }
 
 function renderByokSection() {
   const byok = state.app.config.byok;
-  const previousMode = state.app.config.mode;
   const baseChangedFromSaved = Boolean(byok.hasModelKey)
     && normaliseUrlClient(state.byokDraft.baseUrl) !== normaliseUrlClient(byok.baseUrl);
   const needModelKeyInput = !byok.hasModelKey || state.byokEditingModelKey || baseChangedFromSaved;
@@ -1281,6 +1308,8 @@ function renderByokSection() {
         onClick: () => {
           syncByokDraftFromDom();
           const snapshot = { ...state.byokDraft };
+          // 必须在保存前记录：保存成功后 config.mode 就变成 byok 了。
+          state.byokPreviousMode = state.app.config.mode;
           void runAction("正在保存并应用…", async () => {
             const res = await api.saveByok(snapshot);
             if (!res.ok) {
@@ -1303,21 +1332,27 @@ function renderByokSection() {
                 setNotice("ok", "已保存并切换到自定义 API Key 模式。");
               }
             } else {
-              setNotice("ok", "已保存并应用自定义 API Key 配置。");
+              setNotice("warn", "配置已保存并应用，但连接测试未能完成，可点击右侧按钮恢复之前的模式。");
             }
             return res;
           });
         },
       }),
-      previousMode !== "byok" && state.notice?.tone === "warn" ? el("button", {
+      state.byokPreviousMode && state.byokPreviousMode !== "byok" && state.notice?.tone !== "ok" && state.notice ? el("button", {
         type: "button",
         className: "btn-text",
         text: "恢复之前的设置",
-        onClick: () => void runAction("正在恢复之前的设置…", async () => {
-          const res = await api.switchMode(previousMode);
-          if (res.ok) setNotice("ok", "已恢复之前的连接设置。");
-          return res;
-        }),
+        onClick: () => {
+          const restoreMode = state.byokPreviousMode;
+          void runAction("正在恢复之前的设置…", async () => {
+            const res = await api.switchMode(restoreMode);
+            if (res.ok) {
+              state.byokPreviousMode = null;
+              setNotice("ok", "已恢复之前的连接设置。");
+            }
+            return res;
+          });
+        },
       }) : null,
     ]),
   ];
@@ -1326,7 +1361,7 @@ function renderByokSection() {
     children.push(el("p", {
       className: "field-hint",
       style: "margin-top:10px",
-      text: "测试结果：" + formatTestItem("模型服务", state.byokTestResult.model) + " · " + formatTestItem("博查", state.byokTestResult.search) + (state.byokTestResult.supplement ? " · " + formatTestItem("DeepSeek 搜索", state.byokTestResult.supplement) : ""),
+      text: formatConnectionTestSummary(state.byokTestResult),
     }));
   }
 
@@ -1391,7 +1426,7 @@ function makeGuideDiagrams() {
     return n;
   };
 
-  const devSvg = mk("svg", { viewBox: "0 0 220 92", width: "100%", height: "92", role: "img", "aria-label": "浏览器扩展页右上角开发者模式开关示意图" }, [
+  const devSvg = mk("svg", { viewBox: "0 0 220 92", width: "100%", height: "92", role: "img", "aria-label": "浏览器扩展页开发者模式开关示意图" }, [
     mk("rect", { x: 1, y: 1, width: 218, height: 90, rx: 6, fill: "var(--bg-card)", stroke: "var(--border)" }),
     mk("rect", { x: 1, y: 1, width: 218, height: 28, rx: 6, fill: "var(--bg-highlight)" }),
     mk("rect", { x: 14, y: 10, width: 52, height: 10, rx: 3, fill: "var(--border)" }),
@@ -1412,9 +1447,44 @@ function makeGuideDiagrams() {
   ]);
 
   return el("div", { className: "diagram-grid" }, [
-    el("div", { className: "diagram-card" }, [devSvg, el("div", { className: "diagram-cap", text: "1. 开启右上角「开发者模式」" })]),
-    el("div", { className: "diagram-card" }, [dropSvg, el("div", { className: "diagram-cap", text: "2. 拖入或选择该扩展文件夹" })]),
+    el("div", { className: "diagram-card" }, [devSvg, el("div", { className: "diagram-cap", text: "2. 开启「开发者模式」（Chrome 右上角 / Edge 左侧边栏）" })]),
+    el("div", { className: "diagram-card" }, [dropSvg, el("div", { className: "diagram-cap", text: "3. 拖入或加载已解压的扩展程序" })]),
   ]);
+}
+
+function usageActivitySignature(usage) {
+  if (!usage) return "";
+  const today = usage.today || {};
+  return [
+    today.day || "",
+    today.llm?.requests ?? 0,
+    today.llm?.total_tokens ?? 0,
+    today.search?.requests ?? 0,
+  ].join("|");
+}
+
+function maybeRefreshRelayQuota({ force = false } = {}) {
+  const cfg = state.app?.config;
+  if (!cfg || cfg.mode !== "relay" || cfg.relay?.loggedIn !== true) return;
+  if (state.busy) return;
+  const now = Date.now();
+  if (!force && now - state.lastRelayQuotaRefreshAt < RELAY_QUOTA_THROTTLE_MS) return;
+  state.lastRelayQuotaRefreshAt = now;
+  void api.relayRefreshQuota().then((res) => {
+    if (res?.ok && res.state) {
+      state.app = res.state;
+      applyRootAttributes(res.state);
+      render();
+    }
+  }).catch(() => {});
+}
+
+function trackUsageForQuotaRefresh(usage) {
+  const signature = usageActivitySignature(usage);
+  if (!signature || signature === state.lastUsageSignature) return;
+  const hadSignature = Boolean(state.lastUsageSignature);
+  state.lastUsageSignature = signature;
+  if (hadSignature) maybeRefreshRelayQuota();
 }
 
 function currentUsageData() {
@@ -1555,6 +1625,7 @@ async function loadUsageData(days = state.usageDays, { silent = false } = {}) {
     state.usageError = "";
     if (days === 7 && state.app) state.app.usage = res.usage;
     syncBudgetDraftFromData();
+    trackUsageForQuotaRefresh(res.usage);
   } else {
     state.usageError = res?.message || "无法获取本机用量数据。";
   }
@@ -1886,6 +1957,60 @@ function buildUsageBudgetPanel() {
   ]);
 }
 
+function buildRelayQuotaPanel() {
+  const appState = state.app;
+  const cfg = appState.config || {};
+  if (cfg.mode !== "relay" || !cfg.relay?.loggedIn) return null;
+  const quota = appState.quota;
+  const used = quota ? Number(quota.used_today || 0) : 0;
+  const limit = quota ? Number(quota.daily_limit || 100) : 100;
+  const remaining = quota ? Number(quota.remaining_today ?? Math.max(0, limit - used)) : limit;
+  const ratio = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const low = limit > 0 && quota && remaining / limit < 0.1;
+  const activeModel = quota?.model || cfg.relay.model || "—";
+  const deepseekEnabled = quota ? quota.deepseek_search_enabled === true : cfg.relay.deepseekSearchEnabled === true;
+  const kv = (key, value) => el("div", { className: "kv-line" }, [
+    el("span", { className: "kv-k", text: key }),
+    el("span", { className: "kv-v", text: value }),
+  ]);
+  return el("section", { id: "usage-relay-panel", className: "panel" }, [
+    el("div", { className: "quota-head" }, [
+      el("span", { style: "font-weight:600", text: "远程账号今日额度" }),
+      el("span", {
+        className: "quota-num",
+        text: quota
+          ? `已用 ${fmtCredits(used)} / ${fmtCredits(limit)} · 剩余 ${fmtCredits(remaining)}`
+          : "正在读取…",
+      }),
+    ]),
+    el("div", { className: "quota-track", role: "progressbar", "aria-valuenow": ratio, "aria-valuemin": 0, "aria-valuemax": 100 }, [
+      setProgressWidth(el("div", { className: `quota-fill ${low ? "warn" : ""}` }), ratio),
+    ]),
+    kv("当前模型", activeModel),
+    kv("模型调用", `${fmtInt(quota?.llm_count_today || 0)} 次`),
+    kv("博查检索", `${fmtInt(quota?.bocha_count_today || 0)} 次`),
+    kv("DeepSeek 补查", deepseekEnabled ? `${fmtInt(quota?.deepseek_search_count_today || 0)} 次（已启用）` : "未启用"),
+    el("p", {
+      className: `quota-note ${low ? "warn" : ""}`,
+      text: "北京时间 0 点重置；数据来自远程账号 /v1/me，切换概览/用量页或完成核验后会节流刷新（约每分钟一次）。",
+    }),
+    el("div", { className: "btn-row" }, [
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "刷新额度",
+        onClick: () => void runAction("正在刷新额度", async () => {
+          state.lastRelayQuotaRefreshAt = Date.now();
+          const res = await api.relayRefreshQuota();
+          if (!res.ok) setNotice("err", res.message || "刷新额度失败");
+          return res;
+        }),
+      }),
+    ]),
+  ]);
+}
+
 function renderUsagePage() {
   const appState = state.app;
   const host = appState.serverHost || {};
@@ -1894,6 +2019,8 @@ function renderUsagePage() {
     el("h1", { className: "page-title", text: "用量与额度" }),
     el("p", { className: "page-desc", text: "统计本机服务发出的模型 Token 与联网检索次数，按北京时间每日 0 点切分。" }),
   ];
+  const relayQuotaPanel = buildRelayQuotaPanel();
+  if (relayQuotaPanel) nodes.push(relayQuotaPanel);
 
   if (host.state !== "running") {
     nodes.push(el("section", { className: "panel" }, [
@@ -1924,6 +2051,9 @@ function fmtBytes(bytes) {
 }
 
 function asrStateDisplay(asr) {
+  if (!asr?.installed && asr?.supported === false) {
+    return ["err", "当前平台暂不支持", "当前平台暂不支持本地语音增强"];
+  }
   if (!asr?.installed) return ["muted", "未安装", "尚未下载增强包"];
   if (!asr.enabled) return ["muted", "已关闭", "已关闭，当前仅使用视频自带 CC 字幕"];
   if (asr.state === "running") {
@@ -1958,6 +2088,10 @@ function renderAsrPage() {
     className: "page-desc",
     text: "为没有 CC 字幕的 B 站视频提供本机离线语音转写，补充事实核验与专业视角素材。",
   }));
+
+  if (asr.supported === false) {
+    nodes.push(el("div", { className: "notice warn", role: "status", text: "当前平台暂不支持本地语音增强" }));
+  }
 
   nodes.push(el("section", { className: "summary-banner" }, [
     el("h2", { className: "summary-headline", text: "完全本机内存流式处理，不落盘、不上传音频" }),
@@ -2124,7 +2258,7 @@ function renderAsrPage() {
         el("button", {
           type: "button",
           className: "btn btn-primary",
-          disabled: state.busy || !asr.effectiveMirrorUrl,
+          disabled: state.busy || !asr.effectiveMirrorUrl || asr.supported === false,
           text: "下载并启用增强包",
           onClick: () => {
             void runAction("正在下载语音增强包…", async () => {
@@ -2152,7 +2286,7 @@ function renderAsrPage() {
         el("button", {
           type: "button",
           className: "btn-text",
-          disabled: state.busy || state.asrChecking || !asr.effectiveMirrorUrl,
+          disabled: state.busy || state.asrChecking || !asr.effectiveMirrorUrl || asr.supported === false,
           text: state.asrChecking ? "检查中…" : "检查服务器版本",
           onClick: async () => {
             state.asrChecking = true;
@@ -2295,15 +2429,6 @@ function renderExtensionPage() {
     ]),
 
     el("section", { className: "panel" }, [
-      el("h2", { className: "panel-title", text: locateGuide.title }),
-      el("div", { className: "locate-tips" }, [
-        el("p", { style: "margin:0 0 6px", text: locateGuide.dragTip }),
-        el("p", { style: "margin:0 0 6px", text: locateGuide.pickerTip }),
-        el("p", { className: "field-hint", style: "margin:0", text: locateGuide.hiddenNote }),
-      ]),
-    ]),
-
-    el("section", { className: "panel" }, [
       el("ol", { className: "steps-list" }, [
         el("li", { className: "step-item" }, [
           el("span", { className: "step-num", text: "1" }),
@@ -2321,11 +2446,11 @@ function renderExtensionPage() {
         ]),
         el("li", { className: "step-item" }, [
           el("span", { className: "step-num", text: "2" }),
-          el("div", { text: "打开右上角「开发者模式」" }),
+          el("div", { text: "开启「开发者模式」（Chrome 在右上角，Edge 在左侧边栏）" }),
         ]),
         el("li", { className: "step-item" }, [
           el("span", { className: "step-num", text: "3" }),
-          el("div", { text: "把上面的扩展文件夹拖进页面，或点「加载已解压的扩展程序」后按上方定位方法选择该文件夹" }),
+          el("div", { text: "把上面的扩展文件夹拖进页面，或点「加载已解压的扩展程序」选择该文件夹" }),
         ]),
       ]),
       renderSectionNotice("ext-steps"),
@@ -2334,12 +2459,21 @@ function renderExtensionPage() {
     ]),
 
     el("section", { className: "panel" }, [
+      el("h2", { className: "panel-title", text: locateGuide.title }),
+      el("div", { className: "locate-tips" }, [
+        el("p", { style: "margin:0 0 6px", text: locateGuide.dragTip }),
+        el("p", { style: "margin:0 0 6px", text: locateGuide.pickerTip }),
+        el("p", { className: "field-hint", style: "margin:0", text: locateGuide.hiddenNote }),
+      ]),
+    ]),
+
+    el("section", { className: "panel" }, [
       el("div", { className: "kv-line" }, [
         el("span", { className: "kv-k", text: "连接状态" }),
         el("span", {
           className: "kv-v",
           text: extSeen
-            ? (Date.now() - Number(extSeen) <= 5 * 60 * 1000
+            ? (isRecentlySeen(extSeen)
               ? `已连接 · ${fmtRelativeTime(extSeen)}`
               : `近期活跃（${fmtRelativeTime(extSeen)}）· 打开或刷新 B 站页面自动恢复`)
             : "尚未连接（打开 B 站网页后自动连接）",
@@ -2915,7 +3049,7 @@ function renderSettingsPage() {
 
   const overrideDetails = el("details", { open: state.relayOverrideOpen || undefined }, [
     el("summary", {
-      text: "远程服务地址（测试联调用）",
+      text: "远程服务地址（高级）",
       onClick: (e) => {
         e.preventDefault();
         state.relayOverrideOpen = !state.relayOverrideOpen;
@@ -3180,7 +3314,7 @@ function renderGuidePage() {
         el("dt", { text: "曝光门槛" }),
         el("dd", { text: "浏览分析单独使用视口可见比例与停留时长门槛，与主画像的 DOM 加载统计区分开；两种口径均不能等同于你已完整阅读过每张卡片。" }),
         el("dt", { text: "类别已知率" }),
-        el("dd", { text: "使用本机 4 层无模型静态分类器识别 12 个类目，零云端 Token 消耗；未命中任何已知特征的条目归为未知或「其他」。" }),
+        el("dd", { text: "使用本机 4 层无模型静态分类器识别 13 个类目，零云端 Token 消耗；未命中任何已知特征的条目归为未知或「其他」。" }),
         el("dt", { text: "结论边界" }),
         el("dd", { text: "事件判定与「这次我看了什么 / 平台正在推荐什么」两栏依据全部由本机代码确定性生成，只描述可观察的现象，不做心理诊断，不推断平台画像。" }),
       ]),
@@ -3228,6 +3362,7 @@ function renderAboutPage() {
   const host = appState.serverHost || {};
   const sys = appState.systemInfo || {};
   const sync = appState.extensionSync || {};
+  const update = appState.update || {};
   const showFolderLabel = getShowFolderLabel(appState.platform);
   const osName = platformDisplayName(sys.platform || appState.platform);
   const osSummary = [osName, sys.arch || "", sys.osRelease ? `(${sys.osRelease})` : ""].filter(Boolean).join(" ");
@@ -3279,6 +3414,27 @@ function renderAboutPage() {
         ]),
       ]),
     ]),
+
+    update.available ? el("section", { className: "panel" }, [
+      el("div", { className: "notice warn", role: "status" }, [
+        `发现新版本 v${update.latestVersion || ""}（当前 v${appState.version || "0.1.0"}）`,
+        update.notes ? `：${update.notes}` : "",
+      ]),
+      el("div", { className: "btn-row", style: "margin-top:8px" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "打开下载页",
+          onClick: () => void api.openExternal(update.pageUrl || update.downloadUrl || ""),
+        }),
+        update.downloadUrl ? el("button", {
+          type: "button",
+          className: "btn",
+          text: "下载当前平台安装包",
+          onClick: () => void api.openExternal(update.downloadUrl),
+        }) : null,
+      ]),
+    ]) : null,
 
     el("section", { className: "panel" }, [
       el("div", { className: "asr-toggle-row" }, [
@@ -3456,7 +3612,7 @@ function renderOnboarding() {
     obBody.replaceChildren(
       makeOnboardingDots(3),
       el("h3", { id: "ob-title", text: "将扩展加载到 Chrome / Edge" }),
-      el("p", { style: "margin:0 0 6px", text: "1. 在浏览器打开 chrome://extensions 并开启右上角「开发者模式」；2. 拖入下方扩展文件夹，或点「加载已解压的扩展程序」选择该目录。" }),
+      el("p", { style: "margin:0 0 6px", text: "1. 在浏览器打开 chrome://extensions；2. 开启「开发者模式」（Chrome 在右上角，Edge 在左侧边栏）；3. 拖入扩展文件夹，或点「加载已解压的扩展程序」选择该目录。" }),
       el("p", { className: "field-hint", style: "margin:0 0 8px", text: locateGuide.onboardingShort }),
       el("div", { className: "mono-path", text: extDir }),
       el("div", { className: "btn-row", style: "margin-top:8px" }, [
@@ -3666,6 +3822,7 @@ function switchPage(nextPage) {
     state.byokEditingSearchKey = false;
     state.byokTestResult = null;
     state.relayTestResult = null;
+    state.byokPreviousMode = null;
     setNotice(null, "");
     clearAllSectionNotices();
   }
@@ -3673,11 +3830,15 @@ function switchPage(nextPage) {
   navButtons.forEach((btn) => {
     btn.setAttribute("aria-current", btn.dataset.nav === nextPage ? "page" : "false");
   });
+  if (nextPage === "overview" || nextPage === "usage") {
+    maybeRefreshRelayQuota();
+  }
   if (nextPage === "overview") {
     void api.refreshOverview({ includeQuota: false }).then((next) => {
       if (next) {
         state.app = next;
         applyRootAttributes(next);
+        trackUsageForQuotaRefresh(next.usage);
         render();
       }
     });
@@ -3722,6 +3883,7 @@ function render() {
 api.onStateUpdated((next) => {
   state.app = next;
   applyRootAttributes(next);
+  trackUsageForQuotaRefresh(next?.usage);
   const active = document.activeElement;
   if (active && mount.contains(active) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
   if (state.page === "extension-settings" && state.goalEditing) return;
@@ -3747,6 +3909,7 @@ setInterval(() => {
       if (next) {
         state.app = next;
         applyRootAttributes(next);
+        trackUsageForQuotaRefresh(next.usage);
         render();
       }
     });

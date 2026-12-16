@@ -1,0 +1,13 @@
+[Unit]
+Description=AI Watcher Relay SQLite Daily Backup
+After=ai-watcher-relay.service
+
+[Service]
+Type=oneshot
+User=aiwatcher-relay
+Group=aiwatcher-relay
+WorkingDirectory=/opt/ai-watcher-relay
+Environment=RELAY_DATA_DIR=/var/lib/ai-watcher-relay
+EnvironmentFile=-/etc/ai-watcher-relay/relay.env
+StateDirectory=ai-watcher-relay
+ExecStart=/opt/ai-watcher-relay/deploy/backup.sh

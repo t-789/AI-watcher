@@ -183,6 +183,28 @@ export function renderAdminHtml() {
         </div>
         <p id="feedback-msg" class="status" role="status"></p>
       </div>
+
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">管理员操作审计</h2>
+          <span id="audit-count" class="status" style="margin:0"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>管理员</th>
+                <th>操作</th>
+                <th>对象</th>
+                <th>详情</th>
+              </tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+        <p id="audit-msg" class="status" role="status"></p>
+      </div>
     </section>
   </main>
   <script>
@@ -219,6 +241,9 @@ export function renderAdminHtml() {
     const feedbackCount = document.getElementById("feedback-count");
     const feedbackMsg = document.getElementById("feedback-msg");
     const feedbackExportBtn = document.getElementById("feedback-export-btn");
+    const auditBody = document.getElementById("audit-body");
+    const auditMsg = document.getElementById("audit-msg");
+    const auditCount = document.getElementById("audit-count");
     let latestFeedbackItems = [];
 
     function fmtCredits(n) { return Number(n || 0).toFixed(1); }
@@ -243,6 +268,9 @@ export function renderAdminHtml() {
       if (feedbackBody) feedbackBody.replaceChildren();
       if (feedbackCount) feedbackCount.textContent = "";
       if (feedbackMsg) { feedbackMsg.textContent = ""; feedbackMsg.className = "status"; }
+      if (auditBody) auditBody.replaceChildren();
+      if (auditCount) auditCount.textContent = "";
+      if (auditMsg) { auditMsg.textContent = ""; auditMsg.className = "status"; }
       latestFeedbackItems = [];
       providerLine.textContent = "";
       dashMsg.textContent = "";
@@ -263,10 +291,11 @@ export function renderAdminHtml() {
       dashMsg.textContent = "正在加载…";
       dashMsg.className = "status";
       const q = dayPicker.value ? "?date=" + encodeURIComponent(dayPicker.value) : "";
-      const [ov, us, fb] = await Promise.all([
+      const [ov, us, fb, au] = await Promise.all([
         api("/v1/admin/overview" + q),
         api("/v1/admin/users" + q),
         feedbackBody ? api("/v1/admin/feedback?limit=200") : Promise.resolve(null),
+        auditBody ? api("/v1/admin/audit?limit=50") : Promise.resolve(null),
       ]);
       if (ov.status === 401 || us.status === 401 || ov.status === 403 || us.status === 403) {
         clearStoredToken();
@@ -350,7 +379,19 @@ export function renderAdminHtml() {
           if (!r.ok) { dashMsg.textContent = r.data?.error?.message || "操作失败"; dashMsg.className = "status err"; return; }
           await loadDashboard();
         });
-        wrap.append(limitInput, saveBtn, toggleBtn);
+        const resetBtn = document.createElement("button"); resetBtn.type = "button";
+        resetBtn.textContent = "重置密码";
+        resetBtn.addEventListener("click", async () => {
+          const r = await api("/v1/admin/users/" + encodeURIComponent(u.username) + "/reset-password", {
+            method: "POST", body: "{}",
+          });
+          if (!r.ok) { dashMsg.textContent = r.data?.error?.message || "重置密码失败"; dashMsg.className = "status err"; return; }
+          const temp = r.data?.temporary_password || "";
+          await loadDashboard();
+          dashMsg.textContent = "已重置 " + u.username + " 的密码，临时密码：" + temp + "（仅显示一次，请立即转告用户）";
+          dashMsg.className = "status";
+        });
+        wrap.append(limitInput, saveBtn, toggleBtn, resetBtn);
         tdOps.appendChild(wrap);
         tr.append(tdName, tdRole, tdState, tdToday, tdCalls, tdTotal, tdTok, tdTime, tdOps);
         return tr;
@@ -399,6 +440,33 @@ export function renderAdminHtml() {
             });
             feedbackBody.replaceChildren(...fbRows);
             if (feedbackMsg) { feedbackMsg.textContent = "显示最近 " + items.length + " 条脱敏反馈（仅含 BV 号、断言、结论与用户说明）。"; feedbackMsg.className = "status"; }
+          }
+        }
+      }
+      if (auditBody && au) {
+        if (!au.ok) {
+          if (auditMsg) {
+            auditMsg.textContent = au.data?.error?.message || "读取操作审计失败";
+            auditMsg.className = "status err";
+          }
+        } else {
+          const items = Array.isArray(au.data?.items) ? au.data.items : [];
+          if (auditCount) auditCount.textContent = "最近 " + items.length + " 条";
+          const actionLabels = { reset_password: "重置密码", update_user: "修改用户" };
+          const auditRows = items.map((item) => {
+            const tr = document.createElement("tr");
+            const tdTime = document.createElement("td"); tdTime.textContent = fmtTime(item.created_at);
+            const tdAdmin = document.createElement("td"); tdAdmin.textContent = item.admin_username || "—";
+            const tdAction = document.createElement("td"); tdAction.textContent = actionLabels[item.action] || item.action || "—";
+            const tdTarget = document.createElement("td"); tdTarget.textContent = item.target_username || "—";
+            const tdDetail = document.createElement("td"); tdDetail.textContent = item.detail || "—";
+            tr.append(tdTime, tdAdmin, tdAction, tdTarget, tdDetail);
+            return tr;
+          });
+          auditBody.replaceChildren(...auditRows);
+          if (auditMsg) {
+            auditMsg.textContent = items.length ? "显示最近 " + items.length + " 条管理员操作记录。" : "暂无管理员操作记录。";
+            auditMsg.className = "status";
           }
         }
       }

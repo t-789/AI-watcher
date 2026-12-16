@@ -878,7 +878,8 @@ export function createPageReader(options = {}) {
     cache.set(key, entry);
   };
 
-  async function read(rawUrl) {
+  async function read(rawUrl, options = {}) {
+    const callerSignal = options?.signal ?? null;
     const started = now();
     const elapsed = () => Math.max(0, now() - started);
     const fail = (reason, extra = {}) => ({
@@ -899,7 +900,9 @@ export function createPageReader(options = {}) {
       cacheTouch(cacheKey, hit); // 命中挪到最新（LRU），但不延长正文的有效期
       return { ...hit.result, from_cache: true, elapsed_ms: elapsed() };
     }
-    const signal = AbortSignal.timeout(limits.timeoutMs);
+    const signal = callerSignal
+      ? AbortSignal.any([AbortSignal.timeout(limits.timeoutMs), callerSignal])
+      : AbortSignal.timeout(limits.timeoutMs);
 
     for (let hop = 0; hop <= limits.maxRedirects; hop += 1) {
       if (!/^https?:$/.test(url.protocol) || url.username || url.password || (url.port && !["80", "443"].includes(url.port))) {

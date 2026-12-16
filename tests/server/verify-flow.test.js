@@ -140,10 +140,18 @@ test("检索不可用（额度耗尽/服务不可达/未启用）→ undetermine
     assert.equal(h.ai.calls.stances.length, 0);
     await h.close();
   }
+  // P1-13：未配置检索（显式 search: null）时前置拦截，不调用模型，直接返回 search_unavailable
   const none = await harness({ search: null });
   t.after(() => none.close());
-  await post(none);
-  assert.equal((await settled(none)).claims[0].verification.detail, "disabled");
+  const blockedStart = await post(none);
+  assert.equal(blockedStart.json.status, "search_unavailable");
+  assert.equal(blockedStart.json.search.mode, "disabled");
+  const peeked = (await callHttp(none.url, "GET", "/api/verify?peek=1&content_id=" + ID1)).json;
+  assert.equal(peeked.status, "search_unavailable");
+  assert.equal(peeked.last_round.status, "search_unavailable");
+  assert.equal(peeked.search.mode, "disabled");
+  assert.equal(none.ai.calls.claims, 0, "未配置检索服务时不先抽取断言");
+  assert.equal(none.ai.calls.stances.length, 0);
 });
 
 test("引擎失败 ≠ 没搜到：结果 0 条（没有被过滤丢弃）且有引擎无响应 → search_unavailable，不说「没有检索到相关来源」，且下次会重试", async (t) => {

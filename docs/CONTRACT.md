@@ -178,7 +178,7 @@ recent: {
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
-| POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用 |
+| POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
 | POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
@@ -519,7 +519,7 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 - 设置 `APP_ADMIN_TOKEN` 时，`POST /api/local-credentials` 的 `status` 返回只读托管状态 `{ managed_by_app: true, runtime_mode, account, providers }` 且不生成配对码，其余写入动作返回 `403 managed_by_app`。
 - 开放仅限本机回环、拒绝任何 `Origin` 请求头、并以 `timingSafeEqual` 校验 `X-AI-Watcher-Admin-Token` 的两个内部接口：
   - `POST /api/internal/runtime-config`：接收 `{ mode: "relay"|"byok"|"offline", model?, search?, account? }` 写入进程内存覆盖层（不落盘、不回显、不进日志），立即触发 `ai.refresh()` 与 `search.refresh()`。
-  - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search }`。
+  - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search, supplement }`。`supplement` 在 BYOK 补查草稿、relay 登录配置（`deepseekSearchEnabled`）或当前生效配置能解出补查密钥时实测 DeepSeek 补查，否则为 `null`。模型测连对 401 返回 `auth_failed`、403 返回 `quota_exhausted`。
 
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
 
@@ -527,7 +527,7 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 
 **账本隔离与日切口径。** 本地服务在同数据目录下维护独立 SQLite 文件 `usage.db`（WAL），建表 `usage_daily(day, kind, feature, provider, model, requests, cache_hits, prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens, updated_at)`，主键为 `(day, kind, feature, provider, model)`。`kind` 取 `llm | search`；`feature` 取 `label | verify | perspectives | narrative | stream_analysis | other`。仅存请求次数与 Token 数值聚合，不记录视频标题、URL、查询词或密钥。日切时区统一为北京时间 `Asia/Shanghai`（`search.js` 的每日计数与配额闸门同步使用北京时间日切）。`POST /api/reset` 不清空 `usage.db`，并保留 `config.search_daily_budget`。
 
-**检索与补查。** 本机 `/api/status` 中 `search.budget` 为两家共享额度，`search.supplement` 描述第二家的可用状态。受保护的桌面运行时配置在个人模式可传 `supplement.key`，在登录模式只传 `deepseekSearchEnabled` 和原有登录配置。个人搜索密钥通过桌面 safeStorage 保存，不扩展原配对表单服务种类。测试连接的返回值新增可空 `supplement`，各项均不返回密钥。登录端契约见 [relay 说明](../relay/README.md)。
+**检索与补查。** 本机 `/api/status` 中 `search.budget` 为两家共享额度，`search.supplement` 描述第二家的可用状态。受保护的桌面运行时配置在个人模式可传 `supplement.key`，在登录模式只传 `deepseekSearchEnabled` 和原有登录配置。个人搜索密钥通过桌面 safeStorage 保存，不扩展原配对表单服务种类。测试连接的返回值新增可空 `supplement`，各项均不返回密钥。服务商级熔断：`auth_failed` 1 小时、`rate_limited` 1 分钟；`quota_exhausted`（403/402 余额不足）不设熔断，充值或过 0 点后下一次调用即可重试。登录端契约见 [relay 说明](../relay/README.md)。
 
 **共享每日检索上限。** 用户的每日上限设置持久化于主库 `config.search_daily_budget`（合法值：`0` 表示不设限制，或 `1 ~ 100000` 的整数；不能小于 `0`）。启动时优先级为：`config.search_daily_budget` > `SEARCH_DAILY_BUDGET` 环境变量 > 默认值 `1000`。通过 `search.setDailyBudget(limit)` 热更新，修改后即时生效且无需重启服务。
 
@@ -541,7 +541,7 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 **数据库兼容增补。** `transcript_segments` 新增 `source TEXT DEFAULT 'cc'`（旧库打开时自动 `ALTER TABLE` 迁移）。`upsertSegments` 按 `seg.source ?? meta.source` 写入 `"cc"` 或 `"asr"`；同 `(content_id, t_ms)` 发生冲突时，**官方 `"cc"` 永不被 `"asr"` 覆盖**，而 `"cc"` 可覆盖同时间戳 `"asr"`。`rowToSegment` 增补 `source: "cc" | "asr"`；`/api/ingest` 的 `transcript` 返回对象仍保持 `{ stored, segments, watched_s }`。`source: "asr"` 上报时带 `subtitle_seen: false`，不把 `watch_coverage.subtitle_seen` 置为 `true`。
 
 **内存播放状态与状态同步（不落库）。**
-- `POST /api/playback-state`：扩展仅在 B 站视频页心跳或状态突变时上报 `{ tab_id, tab_active, session_id, url, bvid, title, current_time, duration_s, playback_rate, paused, muted, visible, has_cc_subtitle, audible_tabs, at }`，仅保存在本地服务内存中（TTL 6000ms，全局暂停或重置时清空），不写入 SQLite。
+- `POST /api/playback-state`：扩展仅在 B 站视频页心跳或状态突变时上报 `{ tab_id, tab_active, session_id, url, bvid, part_key, title, current_time, duration_s, playback_rate, paused, muted, visible, has_cc_subtitle, audible_tabs, at }`，仅保存在本地服务内存中（TTL 6000ms，全局暂停或重置时清空），不写入 SQLite。`part_key` 由服务端按 `url` 规范化计算（多分 P 标识），桌面端 ASR 会话与切分判断使用它。
 - `POST /api/internal/asr-sync`（仅桌面端托管模式 `APP_ADMIN_TOKEN`，本机回环 + 拒绝 `Origin`）：桌面端上报 `{ installed, enabled, running, state, reason, bvid, segments_count }`，返回 `{ ok:true, paused, playback_state, asr }`。
 - `GET /api/status`：桌面端托管模式下兼容增补 `asr: { installed, enabled, running, state, reason, bvid, segments_count, updated_at }`（非托管命令行模式下省略）。
 - `GET /api/verify`（含 `?peek=1`）：`transcript` 对象兼容增补 `has_asr: boolean`、`asr_segments: number`、`cc_segments: number`。

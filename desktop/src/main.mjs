@@ -9,6 +9,7 @@ import { relayGetMe, relayLogin, relayLogout, relayRegister } from "./relay-clie
 import { createServerHost } from "./server-host.mjs";
 import { createAsrBundleManager } from "./asr/bundle-manager.mjs";
 import { createAsrController } from "./asr/controller.mjs";
+import { checkForUpdate } from "./update-check.mjs";
 
 configureUserDataPath();
 // 首次启动时 userData 目录还不存在；单实例锁在目录缺失时会直接拒绝创建锁文件。
@@ -54,8 +55,6 @@ function displayFp(obj) {
   ]);
 }
 
-applyNativeTheme(configStore.getPublicConfig().theme);
-
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
@@ -68,6 +67,42 @@ let latestGoal = null;
 let latestVerifySettings = null;
 let lastSyncedDisplayFp = "";
 let lastCrashNotifiedAt = 0;
+let updateInfo = {
+  status: "idle",
+  available: false,
+  currentVersion: defaults.version,
+  latestVersion: "",
+  downloadUrl: "",
+  pageUrl: "",
+  notes: "",
+  checkedAt: null,
+  error: null,
+};
+
+async function refreshUpdateInfo() {
+  updateInfo = await checkForUpdate({
+    relayUrl: configStore.effectiveRelayUrl(),
+    currentVersion: defaults.version,
+    platform: process.platform,
+    arch: process.arch,
+  });
+  broadcastState();
+  return updateInfo;
+}
+
+function extractErrorMessage(error, fallback) {
+  if (typeof error === "string" && error.trim()) return error.trim();
+  if (error && typeof error === "object") {
+    if (typeof error.message === "string" && error.message.trim()) return error.message.trim();
+    if (typeof error.code === "string" && error.code.trim()) return error.code.trim();
+    try {
+      const text = JSON.stringify(error);
+      if (text && text !== "{}") return text;
+    } catch {}
+  }
+  if (error == null) return fallback;
+  return String(error);
+}
 
 serverHost = createServerHost({
   serverEntry: paths.serverEntry,
@@ -88,7 +123,7 @@ serverHost = createServerHost({
   },
   onAutoRecovered: async () => {
     await syncRuntimeToServer();
-    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    const dispPayload = displayPayloadFromConfig(configStore.getLightConfig());
     await serverHost.setDisplaySettings(dispPayload);
     lastSyncedDisplayFp = displayFp(dispPayload);
     await refreshServerSnapshot({ includeQuota: false });
@@ -147,6 +182,7 @@ function buildAppState() {
     quota: latestQuota,
     extensionSync: extensionSyncState,
     asr: asrController.getState(),
+    update: updateInfo,
   };
 }
 
@@ -157,7 +193,9 @@ function broadcastState() {
 }
 
 function loadTrayIcon(alert) {
-  const filename = alert ? "trayAlert.png" : "trayTemplate.png";
+  const darkTaskbar = process.platform !== "darwin" && nativeTheme.shouldUseDarkColors;
+  const suffix = darkTaskbar ? "White" : "";
+  const filename = alert ? `trayAlert${suffix}.png` : `trayTemplate${suffix}.png`;
   const filePath = join(paths.assetsDir, filename);
   if (!existsSync(filePath)) return nativeImage.createEmpty();
   const img = nativeImage.createFromPath(filePath);
@@ -170,7 +208,7 @@ function loadTrayIcon(alert) {
 function updateTray() {
   if (!tray) return;
   const hostInfo = serverHost.getInfo();
-  const cfg = configStore.getPublicConfig();
+  const cfg = configStore.getLightConfig();
   const abnormal = hostInfo.state !== "running";
   tray.setImage(loadTrayIcon(abnormal));
 
@@ -240,7 +278,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
         if (Number.isInteger(disp.data.browse_reminder_minutes)) patch.browseReminderMinutes = disp.data.browse_reminder_minutes;
         if (Object.keys(patch).length) {
           configStore.updateGeneral(patch);
-          const updatedCfg = configStore.getPublicConfig();
+          const updatedCfg = configStore.getLightConfig();
           applyNativeTheme(updatedCfg.theme);
           applyWindowMinSize(updatedCfg.textSize);
         }
@@ -278,6 +316,14 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
   return buildAppState();
 }
 
+async function refreshUpdateInfoSafe() {
+  try {
+    return await refreshUpdateInfo();
+  } catch {
+    return updateInfo;
+  }
+}
+
 async function syncRuntimeToServer() {
   const res = await serverHost.syncRuntimeConfig(configStore.getRuntimePayload());
   if (!res?.ok) {
@@ -301,11 +347,7 @@ async function restartAndSync() {
 }
 
 async function openExtensionFolder() {
-  extensionSyncState = syncExtensionDir({
-    sourceDir: paths.extensionSourceDir,
-    targetDir: paths.extensionTargetDir,
-    log: serverHost.pushLog,
-  });
+  // 只打开目录，不重新同步扩展：避免把「已更新，请重新加载」的状态覆盖成 synced。
   mkdirSync(paths.extensionTargetDir, { recursive: true });
   // 直接在父目录中高亮选中 extension 文件夹，便于用户一步拖入 chrome://extensions
   shell.showItemInFolder(paths.extensionTargetDir);
@@ -325,7 +367,7 @@ function applyWindowMinSize(textSize) {
 }
 
 function createWindow() {
-  const cfg = configStore.getPublicConfig();
+  const cfg = configStore.getLightConfig();
   const bounds = cfg.windowBounds || {};
   const minW = cfg.textSize === "largest" ? 700 : cfg.textSize === "large" ? 670 : 640;
   const minH = cfg.textSize === "largest" ? 500 : cfg.textSize === "large" ? 480 : 460;
@@ -390,7 +432,7 @@ function createWindow() {
   mainWindow.on("resized", saveBounds);
 
   mainWindow.on("close", (event) => {
-    const current = configStore.getPublicConfig();
+    const current = configStore.getLightConfig();
     if (!isQuitting && current.closeToTray) {
       event.preventDefault();
       mainWindow.hide();
@@ -690,12 +732,12 @@ function registerIpc() {
       );
       return { ok: true, result: res.data };
     }
-    return { ok: false, message: res.data?.error || "测试未能完成" };
+    return { ok: false, message: extractErrorMessage(res.data?.error, "测试未能完成") };
   });
 
   ipcMain.handle("connection:test-current", async () => {
     const res = await serverHost.testConnection({});
-    return res.ok ? { ok: true, result: res.data } : { ok: false, message: res.data?.error || "测试未能完成" };
+    return res.ok ? { ok: true, result: res.data } : { ok: false, message: extractErrorMessage(res.data?.error, "测试未能完成") };
   });
 
   ipcMain.handle("mode:switch", async (_e, mode) => {
@@ -737,7 +779,7 @@ function registerIpc() {
     if (Object.keys(generalPatch).length) {
       configStore.updateGeneral(generalPatch);
     }
-    const cfg = configStore.getPublicConfig();
+    const cfg = configStore.getLightConfig();
     applyNativeTheme(cfg.theme);
     applyWindowMinSize(cfg.textSize);
     const payload = displayPayloadFromConfig(cfg);
@@ -1105,7 +1147,7 @@ app.on("before-quit", (event) => {
 
 app.on("window-all-closed", () => {
   // 托盘常驻模式下不自动退出；仅非托盘模式才退出
-  if (!configStore.getPublicConfig().closeToTray && process.platform !== "darwin") {
+  if (!configStore.getLightConfig().closeToTray && process.platform !== "darwin") {
     isQuitting = true;
     app.quit();
   }
@@ -1116,7 +1158,9 @@ app.on("activate", () => {
 });
 
 app.whenReady().then(async () => {
-  const initialDisplay = displayPayloadFromConfig(configStore.getPublicConfig());
+  // 原生主题在 app ready 之后设置，避免启动早期触发钥匙串解密。
+  applyNativeTheme(configStore.getLightConfig().theme);
+  const initialDisplay = displayPayloadFromConfig(configStore.getLightConfig());
   lastSyncedDisplayFp = displayFp(initialDisplay);
   installMenu();
   registerIpc();
@@ -1132,6 +1176,7 @@ app.whenReady().then(async () => {
     if (process.platform !== "darwin") showMainWindow();
   });
   tray.on("double-click", () => showMainWindow());
+  nativeTheme.on("updated", () => updateTray());
   updateTray();
 
   createWindow();
@@ -1139,11 +1184,12 @@ app.whenReady().then(async () => {
   const started = await serverHost.start();
   if (started.ok) {
     await syncRuntimeToServer();
-    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    const dispPayload = displayPayloadFromConfig(configStore.getLightConfig());
     await serverHost.setDisplaySettings(dispPayload);
     lastSyncedDisplayFp = displayFp(dispPayload);
     asrController.startPolling();
   }
   await refreshServerSnapshot({ includeQuota: true });
   broadcastState();
+  void refreshUpdateInfoSafe();
 });

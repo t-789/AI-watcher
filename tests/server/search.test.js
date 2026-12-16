@@ -411,23 +411,44 @@ test("博查：HTTP 200 但响应体 code 非 200（官方错误体 code 是字�
   assert.equal(search.status().failures, 1);
 });
 
-test("服务商级熔断：余额不足/密钥无效后 1 小时内不再请求；频率超限只停 1 分钟；到期自动恢复", async () => {
+test("服务商级熔断：密钥无效 1 小时、频率超限 1 分钟；余额不足（403/402）不熔断，提额后下一次即可重试；换 Key 清除熔断", async () => {
+  // P1-2：quota_exhausted 不再设 1 小时封锁，也就能在过 0 点/提额后立即恢复
   let call = 0;
   const f = searxFetch(() => (++call === 1 ? httpErr(403, "money") : bochaOk(1, "q")));
-  const { search, time } = bocha(f);
+  const { search } = bocha(f);
   assert.equal((await search.search("q1")).notes.reason, "quota_exhausted");
-  const again = await search.search("q2");
-  assert.equal(again.notes.reason, "quota_exhausted", "熔断中直接返回原因");
-  assert.equal(f.calls.length, 1, "熔断期间没有再发请求");
-  assert.equal(search.status().blocked.reason, "quota_exhausted");
-  time.now += 61 * 60 * 1000;
-  assert.equal((await search.search("q3")).ok, true, "1 小时后恢复");
-  assert.equal(search.status().blocked, null);
+  assert.equal(search.status().blocked, null, "余额不足不熔断");
+  assert.equal((await search.search("q2")).ok, true, "下一次立即恢复");
+  assert.equal(f.calls.length, 2);
 
+  // auth_failed：保持 1 小时熔断
   let n = 0;
-  const f2 = searxFetch(() => (++n === 1 ? httpErr(429, "limit") : bochaOk(1, "q")));
+  const fa = searxFetch(() => (++n === 1 ? httpErr(401, "bad key") : bochaOk(1, "q")));
+  const a = bocha(fa);
+  assert.equal((await a.search.search("a1")).notes.reason, "auth_failed");
+  assert.equal(a.search.status().blocked.reason, "auth_failed");
+  const again = await a.search.search("a2");
+  assert.equal(again.notes.reason, "auth_failed", "熔断中直接返回原因");
+  assert.equal(fa.calls.length, 1, "熔断期间没有再发请求");
+  a.time.now += 61 * 60 * 1000;
+  assert.equal((await a.search.search("a3")).ok, true, "1 小时后恢复");
+  assert.equal(a.search.status().blocked, null);
+
+  // 手动重试清除：换 Key 即清空熔断
+  let n2 = 0;
+  const fb = searxFetch(() => (++n2 === 1 ? httpErr(401, "bad") : bochaOk(1, "q")));
+  const b = bocha(fb);
+  await b.search.search("b1");
+  assert.ok(b.search.status().blocked);
+  b.search.setApiKey("sk-other");
+  assert.equal((await b.search.search("b2")).ok, true, "更换 Key 后熔断清除");
+
+  // rate_limited：只停 1 分钟
+  let m = 0;
+  const f2 = searxFetch(() => (++m === 1 ? httpErr(429, "limit") : bochaOk(1, "q")));
   const r = bocha(f2);
-  await r.search.search("a");
+  assert.equal((await r.search.search("a")).notes.reason, "rate_limited");
+  assert.equal(r.search.status().blocked.reason, "rate_limited");
   r.time.now += 61 * 1000;
   assert.equal((await r.search.search("b")).ok, true, "频率超限只熔断 1 分钟");
 });

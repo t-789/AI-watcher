@@ -30,6 +30,8 @@ function fakeAI(state) {
   };
 }
 
+// P1-13 起显式传 search: LIVE_SEARCH 会在前置检查直接返回 search_unavailable；这些用例只测字幕进度，给一个可用检索桩。
+const LIVE_SEARCH = { status: () => ({ mode: "live" }), search: async () => ({ ok: false, results: [], notes: { reason: "unreachable" } }) };
 const tenSegments = () => Array.from({ length: 10 }, (_, i) => ({ t: i * 10, t_end: i * 10 + 5, text: ("第" + i + "句").padEnd(500, "字") }));
 const segLengths = (store) => (store.getSegments(ID1) ?? []).map((seg) => seg.text.length);
 
@@ -37,7 +39,7 @@ test("多批新字幕：一轮只确认送出去的那批，尾部留在 pending
   // 锁住的缺陷：轮次结束就把"收到过的全部字幕"记成已处理，没送模型的尾部永久丢进度
   const store = seed(tenSegments());
   const state = { degraded: false };
-  const verifier = createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 });
+  const verifier = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 });
   const first = await verifier.run(ID1, { force: true, trigger: "manual" });
   const round = first.last_round;
   assert.equal(round.status, "no_claims");
@@ -76,7 +78,7 @@ test("字幕总预算：恰好 12000 字全部送出；超过 12000 字只丢最
     const store = seed([...old, fresh]);
     // 上一轮已经确认了全部旧上下文：这一轮只剩一条新字幕
     store.putVerifyProgress(ID1, { processed_keys: old.map((seg) => segmentKey({ t: seg.t, text: seg.text })), policy_version: VERIFY.inputPolicyVersion, at: 1 });
-    const verifier = createVerifier({ store, ai: fakeAI({ degraded: false }), search: null, now: () => T0 });
+    const verifier = createVerifier({ store, ai: fakeAI({ degraded: false }), search: LIVE_SEARCH, now: () => T0 });
     assert.equal(verifier.peek(ID1).pending_chars, 120, count + " 条旧句的情况下下一批只有新的一条");
     const round = (await verifier.run(ID1, { trigger: "manual" })).last_round;
     assert.equal(round.transcript_chars, 12000, "送模型的总字数上限");
@@ -93,7 +95,7 @@ test("模型失败不推进进度：抽取降级的一轮不算确认，已确�
   // 锁住的缺陷：降级轮次也被当成"这批字幕已经看过"，模型恢复后这批根本不会再送
   const store = seed(tenSegments());
   const state = { degraded: false };
-  const ok = createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 });
+  const ok = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 });
   await ok.run(ID1, { force: true, trigger: "manual" });
   const confirmed = store.getVerifyProgress(ID1).processed_keys;
   assert.equal(confirmed.length, 6);
@@ -108,7 +110,7 @@ test("模型失败不推进进度：抽取降级的一轮不算确认，已确�
 
   // 全新库里第一次就失败：进度表里根本不该出现记录
   const emptyStore = seed(tenSegments());
-  const broken = createVerifier({ store: emptyStore, ai: fakeAI({ degraded: true }), search: null, now: () => T0 });
+  const broken = createVerifier({ store: emptyStore, ai: fakeAI({ degraded: true }), search: LIVE_SEARCH, now: () => T0 });
   const brokenRound = (await broken.run(ID1, { force: true, trigger: "manual" })).last_round;
   assert.equal(brokenRound.status, "failed");
   assert.equal(emptyStore.getVerifyProgress(ID1), null);
@@ -118,7 +120,7 @@ test("模型失败不推进进度：抽取降级的一轮不算确认，已确�
 test("失败后重试确认同一批：恢复后的第一轮送的就是上一轮失败的那批", async () => {
   const store = seed(tenSegments());
   const state = { degraded: true };
-  const verifier = createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 });
+  const verifier = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 });
   const failed = (await verifier.run(ID1, { force: true, trigger: "manual" })).last_round;
   state.degraded = false;
   const retry = (await verifier.run(ID1, { trigger: "manual" })).last_round;
@@ -132,8 +134,8 @@ test("失败后重试确认同一批：恢复后的第一轮送的就是上一�
 test("进程重启：新建 createVerifier 接同一 store，进度照旧（不重送已确认的字幕）", async () => {
   const store = seed(tenSegments());
   const state = { degraded: false };
-  await createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 }).run(ID1, { force: true, trigger: "manual" });
-  const restarted = createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 });
+  await createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 }).run(ID1, { force: true, trigger: "manual" });
+  const restarted = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 });
   assert.equal(restarted.peek(ID1).pending_chars, 2000);
   assert.equal(restarted.peek(ID1).pending_total_chars, 2000);
   const round = (await restarted.run(ID1, { trigger: "manual" })).last_round;
@@ -146,7 +148,7 @@ test("调试记录被淘汰后进度仍在：进度表独立于有界的 verify_
   let clock = T0;
   const store = seed(tenSegments());
   const state = { degraded: false };
-  await createVerifier({ store, ai: fakeAI(state), search: null, now: () => clock }).run(ID1, { force: true, trigger: "manual" });
+  await createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => clock }).run(ID1, { force: true, trigger: "manual" });
   assert.equal(store.getDebug("verify_round", ID1).length, 1);
   assert.equal(store.getVerifyProgress(ID1).processed_keys.length, 6);
 
@@ -155,7 +157,7 @@ test("调试记录被淘汰后进度仍在：进度表独立于有界的 verify_
   assert.equal(store.getVerifyProgress(ID1).processed_keys.length, 6, "进度记录不受影响");
 
   clock = T0 + 200000;
-  const restarted = createVerifier({ store, ai: fakeAI(state), search: null, now: () => clock });
+  const restarted = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => clock });
   assert.equal(restarted.peek(ID1).rounds, 0, "诊断里已经看不到轮次");
   assert.equal(restarted.peek(ID1).pending_chars, 2000);
   assert.equal(restarted.peek(ID1).pending_total_chars, 2000);
@@ -168,7 +170,7 @@ test("调试记录被淘汰后进度仍在：进度表独立于有界的 verify_
 test("force 重核不影响已确认进度：回放不新增键、不丢键，也不重复确认", async () => {
   const store = seed(tenSegments());
   const state = { degraded: false };
-  const verifier = createVerifier({ store, ai: fakeAI(state), search: null, now: () => T0 });
+  const verifier = createVerifier({ store, ai: fakeAI(state), search: LIVE_SEARCH, now: () => T0 });
   await verifier.run(ID1, { force: true, trigger: "manual" });
   await verifier.run(ID1, { trigger: "manual" });
   const before = store.getVerifyProgress(ID1).processed_keys;

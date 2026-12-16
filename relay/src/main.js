@@ -67,11 +67,18 @@ async function boot() {
     `[relay] listening=http://${config.host}:${address.port} provider=${config.llmProvider} model=${config.llmModel} llm_check_ms=${llmCheck.latencyMs}`,
   );
 
+  let shuttingDown = false;
   const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     server.close(() => {
       db.close();
       process.exit(0);
     });
+    // keep-alive 空闲连接应立即关闭，避免等待满 5s 才强杀。
+    server.closeIdleConnections?.();
+    // 在途请求给一个短超时，之后强制断开全部连接。
+    setTimeout(() => server.closeAllConnections?.(), 1000).unref();
     setTimeout(() => process.exit(1), 5000).unref();
   };
   process.on("SIGINT", shutdown);

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const DEFAULT_MODEL_BASE_URL = "https://api.deepseek.com";
@@ -60,20 +60,30 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     return encrypted.toString("base64");
   }
 
+  // 进程内解密结果缓存：按密文字符串命中，配置写入/外部变更时失效，避免高频调用反复访问钥匙串。
+  const secretCache = new Map();
+
   function decryptValue(cipherB64, label = "secret") {
     if (typeof cipherB64 !== "string" || !cipherB64) return "";
     if (!safeStorage.isEncryptionAvailable()) {
       log(`[config-store] 解密 ${label} 跳过：safeStorage 不可用`);
       return "";
     }
+    const cached = secretCache.get(label);
+    if (cached && cached.cipher === cipherB64) return cached.plain;
+    let plain = "";
     try {
-      return safeStorage.decryptString(Buffer.from(cipherB64, "base64"));
+      plain = safeStorage.decryptString(Buffer.from(cipherB64, "base64"));
     } catch (error) {
       log(`[config-store] 解密 ${label} 失败：${error?.message ?? error}`);
-      return "";
+      plain = "";
     }
+    secretCache.set(label, { cipher: cipherB64, plain });
+    return plain;
   }
-  let data = {
+
+  function createDefaultData() {
+    return {
     mode: "offline",
     firstRunCompleted: false,
     closeToTray: true,
@@ -104,9 +114,31 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       enabled: false,
       mirrorUrlOverride: "",
     },
-  };
+    };
+  }
+
+  let data = createDefaultData();
+  let lastFileFingerprint = "missing";
+
+  function fileFingerprint() {
+    try {
+      const st = statSync(file);
+      return `${st.mtimeMs}:${st.size}`;
+    } catch {
+      return "missing";
+    }
+  }
+
+  function reloadIfChangedExternally() {
+    const fp = fileFingerprint();
+    if (fp === lastFileFingerprint) return;
+    lastFileFingerprint = fp;
+    load();
+    secretCache.clear();
+  }
 
   function load() {
+    data = createDefaultData();
     if (!existsSync(file)) return;
     try {
       const raw = JSON.parse(readFileSync(file, "utf8"));
@@ -175,23 +207,26 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     const tmp = `${file}.tmp-${process.pid}`;
     writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", { mode: 0o600 });
     renameSync(tmp, file);
+    lastFileFingerprint = fileFingerprint();
   }
 
   function effectiveRelayUrl() {
     return data.relay.urlOverride || normaliseUrl(defaultRelayUrl);
   }
 
+  function hasLiveRelayToken() {
+    if (!data.relay.tokenEnc) return false;
+    if (Number.isFinite(data.relay.expiresAt) && data.relay.expiresAt <= Date.now()) return false;
+    return true;
+  }
+
   function getRelayToken() {
-    if (!data.relay.tokenEnc) return "";
-    if (Number.isFinite(data.relay.expiresAt) && data.relay.expiresAt <= Date.now()) return "";
+    reloadIfChangedExternally();
+    if (!hasLiveRelayToken()) return "";
     return decryptValue(data.relay.tokenEnc, "relay.token");
   }
 
-  function getPublicConfig() {
-    const relayToken = getRelayToken();
-    const modelKeyPlain = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
-    const supplementKeyPlain = decryptValue(data.byok.supplementKeyEnc, "byok.supplementKey");
-    const searchKeyPlain = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
+  function buildPublicConfig({ relayLoggedIn, modelKey, supplementKey, searchKey }) {
     return {
       mode: data.mode,
       firstRunCompleted: data.firstRunCompleted,
@@ -208,7 +243,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
         defaultUrl: normaliseUrl(defaultRelayUrl),
         urlOverride: data.relay.urlOverride,
         effectiveUrl: effectiveRelayUrl(),
-        loggedIn: Boolean(relayToken),
+        loggedIn: relayLoggedIn,
         username: data.relay.username,
         role: data.relay.role,
         expiresAt: data.relay.expiresAt,
@@ -218,12 +253,12 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       byok: {
         baseUrl: data.byok.baseUrl,
         model: data.byok.model,
-        hasModelKey: Boolean(modelKeyPlain),
-        hasSearchKey: Boolean(searchKeyPlain),
-        hasSupplementKey: Boolean(supplementKeyPlain),
-        supplementKeyLocked: Boolean(data.byok.supplementKeyEnc) && !supplementKeyPlain,
-        modelKeyLocked: Boolean(data.byok.modelKeyEnc) && !modelKeyPlain,
-        searchKeyLocked: Boolean(data.byok.searchKeyEnc) && !searchKeyPlain,
+        hasModelKey: modelKey.present,
+        hasSearchKey: searchKey.present,
+        hasSupplementKey: supplementKey.present,
+        supplementKeyLocked: supplementKey.locked,
+        modelKeyLocked: modelKey.locked,
+        searchKeyLocked: searchKey.locked,
       },
       asr: {
         enabled: data.asr.enabled === true,
@@ -233,7 +268,41 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     };
   }
 
+  function getPublicConfig({ decryptSecrets = true } = {}) {
+    reloadIfChangedExternally();
+    if (!decryptSecrets) {
+      const relayLoggedIn = hasLiveRelayToken();
+      return buildPublicConfig({
+        relayLoggedIn,
+        modelKey: { present: Boolean(data.byok.modelKeyEnc), locked: false },
+        supplementKey: { present: Boolean(data.byok.supplementKeyEnc), locked: false },
+        searchKey: { present: Boolean(data.byok.searchKeyEnc), locked: false },
+      });
+    }
+    const relayToken = getRelayToken();
+    const modelKeyPlain = decryptValue(data.byok.modelKeyEnc, "byok.modelKey");
+    const supplementKeyPlain = decryptValue(data.byok.supplementKeyEnc, "byok.supplementKey");
+    const searchKeyPlain = decryptValue(data.byok.searchKeyEnc, "byok.searchKey");
+    return buildPublicConfig({
+      relayLoggedIn: Boolean(relayToken),
+      modelKey: { present: Boolean(modelKeyPlain), locked: Boolean(data.byok.modelKeyEnc) && !modelKeyPlain },
+      supplementKey: { present: Boolean(supplementKeyPlain), locked: Boolean(data.byok.supplementKeyEnc) && !supplementKeyPlain },
+      searchKey: { present: Boolean(searchKeyPlain), locked: Boolean(data.byok.searchKeyEnc) && !searchKeyPlain },
+    });
+  }
+
+  // 供 ASR 轮询等高频、非敏感调用使用：完全不触碰 safeStorage。
+  function getLightConfig() {
+    return getPublicConfig({ decryptSecrets: false });
+  }
+
+  function getAsrEnabled() {
+    reloadIfChangedExternally();
+    return data.asr.enabled === true;
+  }
+
   function getRuntimePayload() {
+    reloadIfChangedExternally();
     if (data.mode === "relay") {
       const token = getRelayToken();
       const relayUrl = effectiveRelayUrl();
@@ -284,10 +353,12 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     if (typeof model === "string" && model.trim()) data.relay.model = model.trim();
     data.mode = "relay";
     data.firstRunCompleted = true;
+    secretCache.delete("relay.token");
     persist();
   }
 
   function clearRelaySession({ switchToOffline = true } = {}) {
+    secretCache.delete("relay.token");
     data.relay.tokenEnc = null;
     data.relay.username = "";
     data.relay.role = "user";
@@ -331,6 +402,8 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       data.mode = "byok";
       data.firstRunCompleted = true;
     }
+    // 密钥字段可能变化，清空进程内缓存，下次读取重新解密。
+    secretCache.clear();
     persist();
   }
 
@@ -371,6 +444,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       data.relay.expiresAt = null;
       data.relay.model = "";
       data.relay.deepseekSearchEnabled = false;
+      secretCache.delete("relay.token");
       persist();
       return { changed: true };
     }
@@ -432,11 +506,14 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
   }
 
   load();
+  lastFileFingerprint = fileFingerprint();
 
   return {
     effectiveRelayUrl,
     getRelayToken,
     getPublicConfig,
+    getLightConfig,
+    getAsrEnabled,
     getRuntimePayload,
     setRelaySession,
     clearRelaySession,

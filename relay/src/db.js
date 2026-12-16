@@ -113,6 +113,18 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_verify_feedback_created ON verify_feedback(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS admin_audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      admin_user_id INTEGER,
+      admin_username TEXT NOT NULL,
+      action TEXT NOT NULL,
+      target_username TEXT NOT NULL DEFAULT '',
+      detail TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_log(created_at DESC);
   `);
 
   // 旧站点原表就地增补，博查历史计数及统计含义不变。
@@ -138,6 +150,15 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
       "SELECT s.token_hash, s.user_id, s.expires_at, s.revoked, u.username, u.role, u.disabled, u.daily_limit_units FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
     ),
     revokeSession: db.prepare("UPDATE sessions SET revoked = 1 WHERE token_hash = ?"),
+    revokeUserSessions: db.prepare("UPDATE sessions SET revoked = 1 WHERE user_id = ?"),
+    updateUserPassword: db.prepare("UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?"),
+    countEnabledAdmins: db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND disabled = 0"),
+    insertAdminAudit: db.prepare(
+      "INSERT INTO admin_audit_log (admin_user_id, admin_username, action, target_username, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    ),
+    listAdminAudit: db.prepare(
+      "SELECT id, admin_user_id, admin_username, action, target_username, detail, created_at FROM admin_audit_log ORDER BY created_at DESC, id DESC LIMIT ?",
+    ),
     getUserDaily: db.prepare("SELECT * FROM daily_usage WHERE day = ? AND user_id = ?"),
     getGlobalDaily: db.prepare("SELECT * FROM global_daily_usage WHERE day = ?"),
     upsertUserReserve: db.prepare(
@@ -266,6 +287,14 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     };
   }
 
+  function getUserByUsername(username) {
+    return stmts.getUserByLower.get(String(username ?? "").trim().toLowerCase()) ?? null;
+  }
+
+  function countEnabledAdmins() {
+    return stmts.countEnabledAdmins.get()?.n ?? 0;
+  }
+
   function reserveQuota({ userId, day, route, costUnits, globalCapUnits, provider, model }) {
     const ts = now();
     const isLlm = route === "llm";
@@ -392,6 +421,40 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     return stmts.getUserById.get(user.id);
   }
 
+  function resetUserPasswordByUsername(username, newPassword) {
+    const user = stmts.getUserByLower.get(String(username ?? "").trim().toLowerCase());
+    if (!user) return null;
+    const passwordHash = hashPassword(newPassword);
+    const ts = now();
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      stmts.updateUserPassword.run(passwordHash, ts, user.id);
+      stmts.revokeUserSessions.run(user.id);
+      db.exec("COMMIT");
+    } catch (error) {
+      try { db.exec("ROLLBACK"); } catch {}
+      throw error;
+    }
+    return stmts.getUserById.get(user.id);
+  }
+
+  function recordAdminAudit({ adminUserId = null, adminUsername, action, targetUsername = "", detail = "" }) {
+    const info = stmts.insertAdminAudit.run(
+      adminUserId,
+      String(adminUsername ?? ""),
+      String(action ?? ""),
+      String(targetUsername ?? ""),
+      String(detail ?? ""),
+      now(),
+    );
+    return { id: Number(info.lastInsertRowid) };
+  }
+
+  function listAdminAudit(limit = 100) {
+    const safeLimit = Math.max(1, Math.min(500, Math.trunc(Number(limit) || 100)));
+    return stmts.listAdminAudit.all(safeLimit);
+  }
+
   function insertVerifyFeedback({
     userId,
     username,
@@ -448,6 +511,11 @@ export function createRelayDb({ file, now = () => Date.now() } = {}) {
     getAdminOverview,
     getAdminUsers,
     updateUserByUsername,
+    getUserByUsername,
+    countEnabledAdmins,
+    resetUserPasswordByUsername,
+    recordAdminAudit,
+    listAdminAudit,
     insertVerifyFeedback,
     listVerifyFeedback,
     countVerifyFeedback,

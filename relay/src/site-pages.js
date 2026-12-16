@@ -473,6 +473,75 @@ main,
   gap: 6px 14px;
 }
 
+/* 首次打开放行指引：常驻展开在下载按钮下方 */
+.release-guide {
+  width: 100%;
+  max-width: 860px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  box-shadow: var(--glass-bevel), 0 20px 42px -12px rgba(10, 24, 52, 0.24), 0 0 0 1px rgba(15, 28, 54, 0.05);
+  text-align: left;
+  color: var(--ink-body);
+}
+
+.release-guide-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.release-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 28px;
+}
+
+.release-guide-item h3 {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.release-guide-item p,
+.release-guide-item ol {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.release-guide-item ol {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.release-guide-code-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.release-guide-code-row code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-line);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  word-break: break-all;
+}
+
 .inline-copy {
   appearance: none;
   border: 0;
@@ -1242,23 +1311,8 @@ function renderPlatformTileHtml(platform) {
 
 const DOWNLOAD_CLIENT_SCRIPT = `<script>
 (function () {
-  var SECURITY_TIPS = {
-    "darwin-arm64": {
-      text: "首次打开若提示「无法验证开发者」，在终端运行后重试：",
-      cmd: 'xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"'
-    },
-    "win32-x64": {
-      text: "若 Windows 弹出 SmartScreen 提示，点击「更多信息」→「仍要运行」即可安装。",
-      cmd: ""
-    },
-    "linux-x64": {
-      text: "下载 AppImage 后赋予执行权限即可直接运行：",
-      cmd: "chmod +x AI-Watcher-*.AppImage"
-    }
-  };
-
   var FRIENDLY_SUB = {
-    "darwin-arm64": "macOS 12 及以上 · Apple Silicon",
+    "darwin-arm64": "macOS 14.2 及以上 · Apple Silicon",
     "win32-x64": "Windows 10 / 11 · 64 位",
     "linux-x64": "Ubuntu 及主流 64 位桌面系统"
   };
@@ -1478,7 +1532,7 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     return null;
   }
 
-  function openPlatformModal(manifest, platformId, openDetails) {
+  function openPlatformModal(manifest, platformId) {
     var modal = document.getElementById("platform-modal");
     var titleEl = document.getElementById("modal-title");
     var subEl = document.getElementById("modal-sub");
@@ -1540,69 +1594,38 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     }
 
     var primary = files[0];
-    var tip = SECURITY_TIPS[platformId];
-    if ((primary && primary.sha256) || tip) {
+    if (primary && primary.sha256) {
       var details = document.createElement("details");
       details.className = "modal-details";
-      if (openDetails) details.setAttribute("open", "");
 
       var summary = document.createElement("summary");
-      summary.textContent = "安全提示与校验信息";
+      summary.textContent = "SHA-256 校验信息";
       details.appendChild(summary);
 
       var body = document.createElement("div");
       body.className = "modal-details-body";
 
-      if (tip) {
-        var tipBox = document.createElement("div");
-        tipBox.className = "modal-tip";
-        var tipText = document.createElement("div");
-        tipText.textContent = tip.text;
-        tipBox.appendChild(tipText);
-        if (tip.cmd) {
-          var cmdRow = document.createElement("div");
-          cmdRow.className = "modal-cmd-row";
-          var cmdCode = document.createElement("code");
-          cmdCode.textContent = tip.cmd;
-          var cmdCopy = document.createElement("button");
-          cmdCopy.type = "button";
-          cmdCopy.className = "inline-copy";
-          cmdCopy.textContent = "复制";
-          if (typeof cmdCopy.addEventListener === "function") {
-            (function (cmd, btn) {
-              btn.addEventListener("click", function () { copyText(cmd, btn, "复制"); });
-            })(tip.cmd, cmdCopy);
-          }
-          cmdRow.appendChild(cmdCode);
-          cmdRow.appendChild(cmdCopy);
-          tipBox.appendChild(cmdRow);
-        }
-        body.appendChild(tipBox);
-      }
+      var hashRow = document.createElement("div");
+      hashRow.className = "modal-hash-row";
+      var left = document.createElement("span");
+      left.textContent = "SHA-256：";
+      var code = document.createElement("code");
+      code.textContent = primary.sha256.slice(0, 16) + "…";
+      code.title = primary.sha256;
+      left.appendChild(code);
 
-      if (primary && primary.sha256) {
-        var hashRow = document.createElement("div");
-        hashRow.className = "modal-hash-row";
-        var left = document.createElement("span");
-        left.textContent = "SHA-256：";
-        var code = document.createElement("code");
-        code.textContent = primary.sha256.slice(0, 16) + "…";
-        code.title = primary.sha256;
-        left.appendChild(code);
-
-        var copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "inline-copy";
-        copyBtn.textContent = "复制";
-        if (typeof copyBtn.addEventListener === "function") {
-          (function (sha, btn) {
-            btn.addEventListener("click", function () { copyText(sha, btn, "复制"); });
-          })(primary.sha256, copyBtn);
-        }
-        hashRow.appendChild(left);
-        hashRow.appendChild(copyBtn);
-        body.appendChild(hashRow);
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "inline-copy";
+      copyBtn.textContent = "复制";
+      if (typeof copyBtn.addEventListener === "function") {
+        (function (sha, btn) {
+          btn.addEventListener("click", function () { copyText(sha, btn, "复制"); });
+        })(primary.sha256, copyBtn);
       }
+      hashRow.appendChild(left);
+      hashRow.appendChild(copyBtn);
+      body.appendChild(hashRow);
 
       details.appendChild(body);
       extraEl.appendChild(details);
@@ -1683,7 +1706,7 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
       moreBtn.className = "btn-glass";
       moreBtn.textContent = "其他格式";
       if (typeof moreBtn.addEventListener === "function") {
-        moreBtn.addEventListener("click", function () { openPlatformModal(manifest, matched.id, false); });
+        moreBtn.addEventListener("click", function () { openPlatformModal(manifest, matched.id); });
       }
       actions.appendChild(moreBtn);
     }
@@ -1713,7 +1736,6 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
   }
 
   var manifest = readManifest();
-  var currentDetectedId = "darwin-arm64";
 
   var cards = typeof document.querySelectorAll === "function" ? document.querySelectorAll(".platform-card") : [];
   for (var idx = 0; idx < cards.length; idx += 1) {
@@ -1721,7 +1743,7 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
       if (typeof card.addEventListener === "function") {
         card.addEventListener("click", function () {
           var pid = card.getAttribute("data-platform-id");
-          if (pid) openPlatformModal(manifest, pid, false);
+          if (pid) openPlatformModal(manifest, pid);
         });
       }
     })(cards[idx]);
@@ -1760,17 +1782,14 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
     });
   }
 
-  var openTipBtn = document.getElementById("open-security-tip");
-  if (openTipBtn && typeof openTipBtn.addEventListener === "function") {
-    openTipBtn.addEventListener("click", function () {
-      openPlatformModal(manifest, currentDetectedId, true);
+  var xattrCopyBtn = document.getElementById("copy-xattr-btn");
+  if (xattrCopyBtn && typeof xattrCopyBtn.addEventListener === "function") {
+    xattrCopyBtn.addEventListener("click", function () {
+      copyText('xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"', xattrCopyBtn, "复制");
     });
   }
 
   detectSystem(typeof navigator !== "undefined" ? navigator : {}).then(function (result) {
-    if (result && result.supported && result.platformId) {
-      currentDetectedId = result.platformId;
-    }
     renderDetected(manifest, result);
   }, function () {
     renderDetected(manifest, {
@@ -1804,11 +1823,36 @@ export function renderDownloadHtml(manifest) {
       <noscript><p class="detect-desc">请启用 JavaScript 或在下方选择对应系统下载。</p></noscript>
     </section>
 
+    <section class="release-guide" aria-label="首次打开放行指引">
+      <h2 class="release-guide-title">首次打开放行指引</h2>
+      <div class="release-guide-grid">
+        <div class="release-guide-item">
+          <h3>macOS</h3>
+          <ol>
+            <li>先把「AI Watcher」拖入「应用程序」文件夹，再从「应用程序」中打开（不要在下载目录或 DMG 中直接运行）。</li>
+            <li>若提示「无法验证开发者」，或 Apple Silicon 上提示「已损坏，无法打开」，在终端运行下面的命令后再打开：</li>
+          </ol>
+          <div class="release-guide-code-row">
+            <code>xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"</code>
+            <button type="button" class="inline-copy" id="copy-xattr-btn">复制命令</button>
+          </div>
+        </div>
+        <div class="release-guide-item">
+          <h3>Windows</h3>
+          <p>若出现 SmartScreen 提示，点击「更多信息」→「仍要运行」即可继续安装。</p>
+        </div>
+        <div class="release-guide-item">
+          <h3>Linux</h3>
+          <p>下载 AppImage 后赋予执行权限即可直接运行：<code class="guide-code">chmod +x AI-Watcher-*.AppImage</code></p>
+        </div>
+      </div>
+    </section>
+
     <section class="platforms-section" id="all-platforms" aria-label="选择系统平台">
       <div class="platform-dock">
         ${platformsHtml}
       </div>
-      <span class="dock-hint">点击系统图标选择格式与查看安全提示</span>
+      <span class="dock-hint">点击系统图标选择格式与查看校验码</span>
       ${emptyMarker}
     </section>
 
@@ -1823,7 +1867,6 @@ export function renderDownloadHtml(manifest) {
       <div class="guide-utils">
         <button type="button" class="inline-copy" id="copy-ext-url">复制地址</button>
         <button type="button" class="inline-copy" id="open-install-guide" aria-haspopup="dialog" aria-controls="install-guide">安装图解</button>
-        <button type="button" class="inline-copy" id="open-security-tip">安全提示</button>
       </div>
     </aside>
 
@@ -1856,7 +1899,7 @@ export function renderDownloadHtml(manifest) {
               <text x="107" y="68" fill="#fff">复制路径</text>
             </svg>
             <div><h3>2. 选择扩展文件夹</h3>
-              <p>在桌面端「浏览器扩展」中点「在文件中显示」。回到 Chrome，将文件夹拖入窗口</p>
+              <p>在桌面端「浏览器扩展」中点「在访达/资源管理器中显示」。回到 Chrome，将文件夹拖入窗口</p>
               <p class="modal-sub">或者可以复制扩展路径，在 Chrome 中点「加载已解压的扩展程序」，粘贴路径并选中该文件夹。</p></div>
           </li>
           <li>

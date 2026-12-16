@@ -6,13 +6,15 @@
 | --- | --- | --- |
 | 产品方向 | 中期后以用户需求推荐为核心，推荐观察、内容核验和专业视角继续提供辅助判断 | 新功能先核对[项目边界](../AGENTS.md)。浏览分析 E9/E19 的平台意图和画像措辞仍待处理 |
 | 事件核验 | [16d 方案](PLAN-VERIFY-EVENTS.md)已做离线回归，覆盖抽取、直接引文、重核与去重 | 原视频复测时对照 `claim.context.event`、`assessment_sources` 和 `last_downgrade`。真实检索与模型效果待验证 |
-| 断言上下文 | [16c 修复与验证](PLAN-VERIFY-CONTEXT.md)已完成离线回归 | 重新加载扩展并重启本地服务，复测原视频的指代、分年引文和负增长。旧指代可回看 20 行、60 秒。试用后将 VERIFY.manualTestLimit 恢复为 null |
+| 断言上下文 | [16c 修复与验证](PLAN-VERIFY-CONTEXT.md)已完成离线回归 | 重新加载扩展并重启本地服务，复测原视频的指代、分年引文和负增长。旧指代可回看 20 行、60 秒。`VERIFY.manualTestLimit` 已恢复为 `null`（按护航档位限额） |
 | 事实核验 | V2 输出三档来源和六种判定，旧四档仍可读取，博查优先，证据不足时可用 DeepSeek Search 补查 | 用现有 v1 固定资料做回归。真实检索覆盖、自然场景误提醒和费用另测 |
 | 凭据 | 服务连接支持配对、保存、测试连接、退出配对与删除。系统钥匙串缺失时有明确降级 | 实机验证钥匙串与恢复路径。测试使用独立凭据和数据目录 |
 | 专业视角与浏览分析 | 专业视角支持手动及用户开启后的自动运行。浏览分析独立采集并展示事件依据 | 合成浏览器验收与真实 B 站、模型效果分别记录 |
 | 测试集 | 现行测试规划和验收用例统一在仓库管理。事实核验 v1 的历史分组见下文 | 依[测试场景](TEST-B.md)优先补双库清空、在途任务、跨标签提醒和恢复。执行和交付见[测试脚本](TEST-C.md)与[分工验收](TEST-D.md) |
 
 2026-12-16 增补了候选筛选、参考线索追溯和事件日期改写。试用时检查 2026-12-16b 的新结果，按新增来源及最终有效引文分开统计。回归见 `tests/server/verify-wide-candidates.test.js`。
+
+2026-12-16 审查问题修复（[PLAN-AUDIT-FIXES](PLAN-AUDIT-FIXES.md)）已实施：本地服务核验（manualTestLimit 恢复档位额度、syncPending、signal 透传、URL 去重、复合断言子项上限与按原件 2 源门槛、403 不熔断、test-connection 补查、narrative 25s 期限、优雅停机、`search_unavailable` 前置拦截）、扩展（番剧页不再轮询、`waiting` 不回退、`tabs` 权限、重新核验/判错了、ASR 提示校验 bvid）、桌面端（ISO 时间戳、ASR 轮询退避与解密缓存、`supported` 门禁、relay 额度面板、BYOK 恢复、更新检查、安装引导、图标与文案）、relay（上游 4xx 退款、博查超时与断连 abort、`streamFile`、备份/日志/`StateDirectory`、管理员保护与重置密码、macOS 14.2 口径）。验证：`npm test` 1212/1212 通过、`node tools/check-extension.mjs` 18/18 通过；新增回归见 `tests/server/audit-fixes-server.test.js`、`tests/server/audit-fixes-relay.test.js`、`tests/server/audit-fixes-desktop.test.js`、`tests/ext/audit-fixes-ext.test.js`。未执行：Windows `audio-tap.exe` 编译（本机 macOS 无 MSVC，脚本已支持在 Windows x64 Native Tools 构建）、electron-builder 重新打包、真实 Electron/Chrome 页面验收。文档已同步 VERIFY-SPEC、CONTRACT、PLAN-RELAY-AND-DESKTOP-RELEASE 与 README。
 
 2026-12-16 事实核验 P0/P1 已实现并部署，见[改造计划和验证记录](PLAN-VERIFY-RETRIEVAL.md)。上线顺序为配置 relay、刷新登录能力、更新客户端并核对积分。线上 relay 已包含 DeepSeek 补查路由（2026-12-16 探测 `POST /v1/tools/search` 返回 401 而非 404，远端内容与 `relay/` 一致）；云端配置 `LLM_PROVIDER=deepseek` + `LLM_API_KEY` 时按规则自动共用模型密钥启用补查，登录后核对 `GET /v1/me` 的 `deepseek_search_enabled` 应为 `true`。真人效果、费用和浏览器验收仍需跟踪。
 
