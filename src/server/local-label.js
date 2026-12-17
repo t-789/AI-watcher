@@ -6,11 +6,15 @@
 //   · 主画像和浏览分析原来各跑一套（AI 10 主题 / 本地 13 类），同一个视频两边
 //     名称和结果都可能不一样，用户会看到“两套打标”。
 // 本文件只做纯计算；配置由调用方装载后传入。
+//
+// 证据顺序（只用页面已渲染文字）：
+//   分区号/分区名 → 标题 + UP 词表 → 标题字 n-gram 模型 → 简介/标签词表回退。
+// 简介回退只在前面全判不出时启用，不能直接拼进标题（长简介会把标题模型的 margin 拉低）。
 
 import { themeWeightsOf } from "../core/taxonomy.js";
 
 /** 本地分类规则版本：后续改词表/权重/内容类型映射时递增，启动迁移据此重标。 */
-export const LOCAL_LABEL_VERSION = "local-13-v1";
+export const LOCAL_LABEL_VERSION = "local-13-v2";
 
 /** 本地内容类型：只用于事实核验门控分流，不再让模型承担分类。 */
 export function contentTypeOf(item, category) {
@@ -40,6 +44,10 @@ export function createLocalLabel(loaded) {
     const upName = typeof item?.source_name === "string"
       ? item.source_name
       : (typeof item?.up_name === "string" ? item.up_name : "");
+    const desc = typeof item?.desc === "string" ? item.desc.trim() : "";
+    const tags = Array.isArray(item?.tags)
+      ? item.tags.filter((tag) => typeof tag === "string" && tag.trim()).join(" ")
+      : "";
     let cls = null;
 
     // 1) 分区号 / 分区名（主画像目前通常拿不到，但保留这条更强证据的入口）
@@ -56,6 +64,17 @@ export function createLocalLabel(loaded) {
     if (!cls?.cat_l1 && textModel && title) {
       const guess = textModel.classify({ title, upName });
       if (guess?.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred", cat_conf: guess.conf };
+    }
+    // 4) 视频页标签/简介的高精度词表回退。只在前三层全失败时启用：
+    //    标题已知时不拿页面补充信息改判；不把长简介拼进标题字 n-gram，避免压过标题信号。
+    //    标签是页面直接给出的元信息，优先于简介。
+    if (!cls?.cat_l1 && inferencer && tags) {
+      const guess = inferencer.infer({ tags: [tags] });
+      if (guess?.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred_tags", cat_conf: guess.cat_conf };
+    }
+    if (!cls?.cat_l1 && inferencer && desc) {
+      const guess = inferencer.infer({ tags: [desc] });
+      if (guess?.cat_l1) cls = { cat_l1: guess.cat_l1, cat_source: "inferred_desc", cat_conf: guess.cat_conf };
     }
     if (!cls?.cat_l1) {
       return {

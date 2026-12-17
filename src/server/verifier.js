@@ -16,6 +16,7 @@ import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason, originalSourceQuery,
 } from "../core/verify-plan.js";
 import { segmentKey, windowSegments, transcriptSummary, mergeTranscriptTracks } from "../core/transcript-window.js";
+import { LOCAL_LABEL_VERSION } from "./local-label.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -30,7 +31,7 @@ export function createVerifier(deps = {}) {
   const searchProvided = deps.search !== undefined;
   const search = deps.search ?? null;
   const localLabel = typeof deps.localLabel === "function" ? deps.localLabel : null;
-  const localVersion = typeof deps.localVersion === "string" && deps.localVersion ? deps.localVersion : "local-13-v1";
+  const localVersion = typeof deps.localVersion === "string" && deps.localVersion ? deps.localVersion : LOCAL_LABEL_VERSION;
   const sourceCatalog = deps.sourceCatalog ?? factSourceCatalog;
   const now = deps.now ?? (() => Date.now());
   const log = typeof deps.log === "function" ? deps.log : () => {};

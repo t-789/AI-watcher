@@ -59,11 +59,15 @@ export function createLabeler(options = {}) {
     return Boolean(promptVersion) && status === "ai" && item?.annotation?.prompt_version !== promptVersion;
   };
 
-  function enqueue(items) {
+  function enqueue(items, options = {}) {
+    const force = options?.force === true;
     for (const item of Array.isArray(items) ? items : []) {
       if (!item || !item.content_id) continue;
       const status = item.annotation?.status ?? "pending";
-      if (status !== "pending" && !isStale(item)) continue;
+      if (status === "manual") continue;
+      // force 仅用于“新的页面证据到了”的 unknown 条目；不覆盖已经标出的 local/ai，
+      // 除非版本变化本来就已经让它 stale。
+      if (!(status === "pending" || (force && status === "unknown") || isStale(item))) continue;
       if (inflight.has(item.content_id)) continue;
       queued.set(item.content_id, item);
     }

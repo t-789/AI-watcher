@@ -16,7 +16,7 @@ ContentItem = {
   canonical_key,         // 去重键（同内容不同链接变体应一致）
   title, url, source_id, source_name,   // source_id = UP主 mid 或名字哈希
   duration_s, view_count, danmaku_count, published_at, fetched_at,
-  desc, comments: string[],             // 只存用户可见的简介/热评，截断（desc ≤ 800 字，comments ≤ 8 条）
+  desc, comments: string[], tags: string[], // 只存用户可见的简介/热评/视频页标签，截断（desc ≤ 800 字，comments ≤ 8 条，tags ≤ 12 个）
   topics: [{ t, w }],                   // 空数组 = 未知，不强行归类
   facets: [],                           // 事件信息维度，首版留空
   value_notes: null | Record,           // AI 的结构化价值线索
@@ -48,7 +48,7 @@ POST /api/ingest
   cards: [{ title, url, author, author_id?, duration_s?, view_count?, danmaku_count?, rank }],
   actions: [{ action_type, url?, title?, at, watch_seconds? }],
   page: {        // 仅视频页/需要时
-    title?, url, author?, author_id?, desc?, comments?: string[],
+    title?, url, author?, author_id?, desc?, tags?: string[], comments?: string[],
     duration_s?, view_count?, danmaku_count?, published_at?
   } | null
 }

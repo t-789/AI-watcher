@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 const DEFAULT_PROFILE_ID = "local-default";
-const JSON_FIELDS = ["comments", "topics", "facets", "value_notes", "annotation"];
+const JSON_FIELDS = ["comments", "tags", "topics", "facets", "value_notes", "annotation"];
 // 核验进度的存储上限：超出丢最早的，只保留末尾这么多条（PLAN-VERIFY-IMPROVEMENTS §5.2 / §8）。
 // 必须 > 每条内容的字幕上限（upsertSegments 的 maxPerContent=2000）：否则确认集合比字幕集合还小，
 // 日志/诊断淘汰后会被确定性地重新当成待处理（审核 F09）。
@@ -19,7 +19,7 @@ const SCHEMA = [
   "  title TEXT, url TEXT, source_id TEXT, source_name TEXT,",
   "  duration_s REAL, view_count INTEGER, danmaku_count INTEGER,",
   "  published_at INTEGER, fetched_at INTEGER,",
-  "  desc_text TEXT, comments TEXT, topics TEXT, facets TEXT,",
+  "  desc_text TEXT, comments TEXT, tags TEXT, topics TEXT, facets TEXT,",
   "  value_notes TEXT, origin TEXT, annotation TEXT",
   ");",
   "CREATE INDEX IF NOT EXISTS idx_items_canonical ON items (platform, canonical_key);",
@@ -70,7 +70,7 @@ const SCHEMA = [
 const ITEM_COLUMNS = [
   "content_id", "platform", "canonical_key", "title", "url", "source_id", "source_name",
   "duration_s", "view_count", "danmaku_count", "published_at", "fetched_at",
-  "desc_text", "comments", "topics", "facets", "value_notes", "origin", "annotation",
+  "desc_text", "comments", "tags", "topics", "facets", "value_notes", "origin", "annotation",
 ];
 
 export function createStore(options = {}) {
@@ -85,6 +85,10 @@ export function createStore(options = {}) {
   const segCols = db.prepare("PRAGMA table_info(transcript_segments)").all();
   if (!segCols.some((c) => c?.name === "source")) {
     db.exec("ALTER TABLE transcript_segments ADD COLUMN source TEXT DEFAULT 'cc'");
+  }
+  const itemCols = db.prepare("PRAGMA table_info(items)").all();
+  if (!itemCols.some((c) => c?.name === "tags")) {
+    db.exec("ALTER TABLE items ADD COLUMN tags TEXT DEFAULT '[]'");
   }
   const perspectives = createPerspectiveStorage(db);
 
@@ -684,6 +688,7 @@ function rowToItem(row) {
     fetched_at: row.fetched_at,
     desc: row.desc_text ?? "",
     comments: parseJson(row.comments, []),
+    tags: parseJson(row.tags, []),
     topics: parseJson(row.topics, []),
     facets: parseJson(row.facets, []),
     value_notes: parseJson(row.value_notes, null),
@@ -708,6 +713,7 @@ function withDefaults(item) {
     fetched_at: item.fetched_at ?? null,
     desc: item.desc ?? "",
     comments: Array.isArray(item.comments) ? item.comments : [],
+    tags: Array.isArray(item.tags) ? item.tags : [],
     topics: Array.isArray(item.topics) ? item.topics : [],
     facets: Array.isArray(item.facets) ? item.facets : [],
     value_notes: item.value_notes ?? null,
@@ -741,6 +747,7 @@ function mergeItem(existing, incoming) {
     fetched_at: incoming.fetched_at ?? existing.fetched_at,
     desc: nonEmpty(incoming.desc) ?? existing.desc,
     comments: Array.isArray(incoming.comments) && incoming.comments.length ? incoming.comments : existing.comments,
+    tags: Array.isArray(incoming.tags) && incoming.tags.length ? incoming.tags : existing.tags,
     topics: manual ? existing.topics : Array.isArray(incoming.topics) && incoming.topics.length ? incoming.topics : existing.topics,
     facets: Array.isArray(incoming.facets) && incoming.facets.length ? incoming.facets : existing.facets,
     value_notes: manual ? existing.value_notes : incoming.value_notes ?? existing.value_notes,
@@ -755,6 +762,8 @@ function columnValue(item, column) {
       return textOrNull(item.desc);
     case "comments":
       return JSON.stringify(Array.isArray(item.comments) ? item.comments : []);
+    case "tags":
+      return JSON.stringify(Array.isArray(item.tags) ? item.tags : []);
     case "topics":
       return JSON.stringify(Array.isArray(item.topics) ? item.topics : []);
     case "facets":

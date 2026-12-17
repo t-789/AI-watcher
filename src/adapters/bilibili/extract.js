@@ -5,7 +5,16 @@ const BILIBILI_ORIGIN = "https://www.bilibili.com";
 const VIDEO_ID = /^(BV[0-9A-Za-z]{10}|av\d+)$/i;
 const MAX_DESC = 800;
 const MAX_COMMENTS = 8;
+const MAX_TAGS = 12;
 const MAX_SUBTITLE_LINE = 200;
+// 视频页标签：2026-12 真机结构为 .video-tag-container 内的 a.tag-link；后面的只是版本兼容兜底。
+const TAG_SELECTORS = [
+  ".video-tag-container a.tag-link",
+  ".video-tag-container .tag-link",
+  ".video-tag-container a",
+  '.tag-panel a[href*="from_source=video_tag"]',
+  'a[href*="from_source=video_tag"]',
+];
 // 播放器字幕层的候选选择器（按优先级）。B 站改版后这里最先失效：失效时 extractSubtitleLine 返回 ""，
 // 采集退化为只记观看区间，不会报错。选择器以真机实测为准（见 docs/MANUAL-EVALUATION.md#字幕走查）。
 // 播放器在用户打开「字幕设置」时会临时显示的预览句，不是视频内容
@@ -210,6 +219,22 @@ function collectComments(doc) {
   return texts.slice(0, MAX_COMMENTS);
 }
 
+function collectTags(doc) {
+  const out = [];
+  const seen = new Set();
+  for (const selector of TAG_SELECTORS) {
+    for (const el of doc.querySelectorAll(selector)) {
+      const value = text(el);
+      if (!value || value.length > 40 || seen.has(value)) continue;
+      seen.add(value);
+      out.push(value);
+      if (out.length >= MAX_TAGS) return out;
+    }
+    if (out.length) break;
+  }
+  return out;
+}
+
 function relatedCards(doc) {
   const seen = new Set();
   const out = [];
@@ -238,10 +263,10 @@ function relatedCards(doc) {
 
 /**
  * 视频页 → 契约 §5 的 page 对象（外加 related 供 page_context="video_related" 的曝光用）。
- * 只读用户在页面上看得见的东西：标题、UP 主、简介、播放/弹幕数、发布时间、热评。
+ * 只读用户在页面上看得见的东西：标题、UP 主、简介、标签、播放/弹幕数、发布时间、热评。
  */
 export function extractVideoPage(doc) {
-  const empty = { title: "", url: "", author: "", desc: "", comments: [], related: [] };
+  const empty = { title: "", url: "", author: "", desc: "", tags: [], comments: [], related: [] };
   if (!doc || typeof doc.querySelectorAll !== "function") return empty;
 
   const titleEl = doc.querySelector("h1.video-title") || doc.querySelector("h1[class*='video-title']");
@@ -257,6 +282,7 @@ export function extractVideoPage(doc) {
     url: canonicalizeUrl(doc.location ? doc.location.href : ""),
     author: text(doc.querySelector(".up-name")) || text(upLink),
     desc,
+    tags: collectTags(doc),
     comments: collectComments(doc),
     related: relatedCards(doc),
   };
