@@ -2,7 +2,7 @@
 // 隔离复测：从指定数据目录只读取出给定视频的字幕，复制进临时数据目录，
 // 用真实模型与检索跑一轮手动核验，输出抽取/筛选/结论摘要。绝不写入源数据目录。
 // 用法：node tools/retest-verify-quality.mjs --bvs BV1...,BV1... [--source <aiwatcher.db>] [--out <dir>]
-// 需要环境变量 DEEPSEEK_API_KEY 与 BOCHA_API_KEY；可选 DEEPSEEK_SEARCH_KEY 开启 DeepSeek 补查（auto 等价）。
+// 需要环境变量 DEEPSEEK_API_KEY 与 BOCHA_API_KEY；DeepSeek 补查默认用同一个 DEEPSEEK_API_KEY（可用 DEEPSEEK_SEARCH_KEY 覆盖）。
 // macOS 默认 --source 为 ~/Library/Application Support/AI-Watcher/data/aiwatcher.db，其他平台请显式传入。
 import { DatabaseSync } from "node:sqlite";
 import { copyFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -24,7 +24,8 @@ const BV_LIST = String(argOf("--bvs", "")).split(",").map((s) => s.trim()).filte
 const OUT_DIR = argOf("--out", mkdtempSync(join(tmpdir(), "ai-watcher-retest-")));
 const MODEL_KEY = String(process.env.DEEPSEEK_API_KEY ?? "").trim();
 const SEARCH_KEY = String(process.env.BOCHA_API_KEY ?? "").trim();
-const SUPPLEMENT_KEY = String(process.env.DEEPSEEK_SEARCH_KEY ?? "").trim();
+// DeepSeek Search 与模型 API 共用同一个 Key；DEEPSEEK_SEARCH_KEY 可单独覆盖。
+const SUPPLEMENT_KEY = String(process.env.DEEPSEEK_SEARCH_KEY || process.env.DEEPSEEK_API_KEY || "").trim();
 if (!BV_LIST.length) throw new Error("必须用 --bvs 指定至少一个 BV 号（逗号分隔）");
 if (!MODEL_KEY) throw new Error("缺少环境变量 DEEPSEEK_API_KEY");
 if (!SEARCH_KEY) throw new Error("缺少环境变量 BOCHA_API_KEY（核验需要在线检索）");
