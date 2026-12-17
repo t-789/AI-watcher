@@ -381,7 +381,7 @@ test("折叠区展示支持、资料不足/服务不可用、旧结果，及底�
   const rows = otherFold.querySelectorAll(".vp-other-row");
   assert.deepEqual(rows.map((r) => r.querySelector(".vp-num").textContent), ["2", "3", "4", "5"]);
   assert.equal(rows[0].querySelector(".vp-other-note").querySelector("a").textContent, "统计公报全文链接");
-  assert.equal(rows[1].querySelector(".vp-other-note").textContent, "资料不足");
+  assert.equal(rows[1].querySelector(".vp-other-note").textContent, "已联网检索，摘要未覆盖该说法");
   assert.equal(rows[2].querySelector(".vp-other-note").textContent, "查证服务不可用");
   assert.equal(rows[3].querySelector(".vp-badge").textContent, "旧结果");
   assert.equal(rows[3].querySelector(".vp-other-note").textContent, "需重新核验");
@@ -548,4 +548,131 @@ test("三种护航模式布局统一、不含旧筛选/进度条/白话提示，
   await env.tick();
   assert.equal(otherFold.open, true);
   assert.equal(env.pane.querySelector('[data-role="expand-quote"]').textContent, "收起");
+});
+
+test("待补证按原因区分文案、展示参考链接并保留展开态、顶栏汇总已检索来源数", async () => {
+  const verifications = [
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "only_low_tier",
+      claim: { text: "有性生殖的定义", kind: "quote", t: 10 },
+      assessment_sources: [],
+      assessment_related: [
+        { title: "维基百科条目一", url: "https://zh.wikipedia.org/wiki/A", site: "zh.wikipedia.org" },
+        { title: "百科条目二", url: "https://www.zgbk.com/ecph/words?ID=1", site: "zgbk.com" },
+      ],
+    },
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "no_sources",
+      claim: { text: "没有任何结果的断言", kind: "quote", t: 20 },
+      assessment_sources: [],
+    },
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "no_relevant",
+      claim: { text: "摘要没覆盖的断言", kind: "quote", t: 30 },
+      assessment_sources: [{ title: "某来源", url: "https://example.com/a", fact_vote: false }],
+    },
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "no_relevant",
+      claim: { text: "空来源的断言", kind: "quote", t: 40 },
+      assessment_sources: [],
+    },
+  ];
+
+  const env = mountPanel(async () => ({
+    ok: true,
+    status: 200,
+    data: {
+      gate: { status: "eligible" },
+      status: "done",
+      transcript: { subtitle_seen: true, chars: 200 },
+      verifications,
+      popup: null,
+      policy: { mode: "standard", auto_open_assessments: [], ui: {} },
+    },
+  }));
+  await env.tick();
+  env.advance(2000);
+  await env.tick();
+
+  const fold = env.pane.querySelector('[data-role="other-fold"]');
+  const rows = fold.querySelectorAll(".vp-other-row");
+  const notes = rows.map((r) => r.querySelector(".vp-other-note").textContent);
+  assert.deepEqual(notes, [
+    "已搜到 2 条参考（权威度不足）",
+    "已联网检索，未找到相关来源",
+    "已查 1 条来源，摘要未覆盖该说法",
+    "已联网检索，摘要未覆盖该说法",
+  ]);
+  // 顶栏按 URL 去重汇总来源数（2 条参考 + 1 条送判来源）
+  assert.equal(env.pane.querySelector(".vp-conclusion").textContent,
+    "已联网核对 4 处说法（共检索 3 条来源），暂无足够权威依据");
+  // 参考链接折叠区只在有参考链接的条目下出现
+  const related = rows[0].querySelector('[data-role="related-links"]');
+  assert.ok(related);
+  assert.equal(related.querySelector(".vp-related-summary").textContent, "参考链接（未计入判定）");
+  assert.equal(rows[0].querySelectorAll(".vp-related-item").length, 2);
+  assert.ok(rows[0].querySelectorAll(".vp-related-item")[0].querySelector("a"));
+  assert.equal(rows[1].querySelector('[data-role="related-links"]'), null);
+  // 展开状态跨轮询重绘保留
+  related.open = true;
+  for (const fn of related.listeners.toggle || []) fn();
+  await env.tick();
+  env.advance(2000);
+  await env.tick();
+  const again = env.pane.querySelector('[data-role="other-fold"]').querySelectorAll(".vp-other-row")[0]
+    .querySelector('[data-role="related-links"]');
+  assert.equal(again.open, true);
+  // 点击参考链接记录自适应信号
+  again.querySelectorAll(".vp-related-item")[0].querySelector("a").click();
+  await new Promise((r) => setImmediate(r));
+  assert.ok(env.storage.aiwatcher_verify_adaptive_events?.some((entry) => entry.kind === "click_source_link"));
+});
+
+test("同音纠错在可疑卡片与折叠条目展示固定提示，且不进入禁用词", async () => {
+  const verifications = [
+    {
+      assessment_version: 1,
+      assessment: "weak_contradict",
+      assessment_label: "倾向错误",
+      homophone_correction: { original: "穆勒吉伦", corrected: "穆勒棘轮" },
+      claim: { text: "穆勒吉伦越来越容易出错", kind: "causal", t: 10 },
+      assessment_sources: [],
+    },
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "no_relevant",
+      homophone_correction: { original: "穆勒吉伦", corrected: "穆勒棘轮" },
+      claim: { text: "穆勒吉伦是一个机制", kind: "quote", t: 20 },
+      assessment_sources: [],
+    },
+  ];
+  const env = mountPanel(async () => ({
+    ok: true,
+    status: 200,
+    data: { gate: { status: "eligible" }, status: "done", transcript: { subtitle_seen: true, chars: 200 }, verifications, popup: null },
+  }));
+  await env.tick();
+  env.advance(2000);
+  await env.tick();
+  const cardHint = env.pane.querySelector(".vp-claim")?.querySelector(".vp-homophone")?.textContent ?? "";
+  const otherHint = env.pane.querySelector(".vp-other-row")?.querySelector(".vp-homophone")?.textContent ?? "";
+  assert.equal(cardHint, "字幕写「穆勒吉伦」，按近音词「穆勒棘轮」核对");
+  assert.equal(otherHint, "字幕写「穆勒吉伦」，按近音词「穆勒棘轮」核对");
+  for (const word of ["虚假", "谣言", "错误", "造谣", "不实", "骗局", "欺骗"]) {
+    assert.ok(!cardHint.includes(word) && !otherHint.includes(word), "提示含禁用词：" + word);
+  }
 });

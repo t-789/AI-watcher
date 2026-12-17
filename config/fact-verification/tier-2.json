@@ -20,6 +20,7 @@
   {"host":"bjd.com.cn","publisher":"北京日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["北京日报","北京日报客户端"],"suffix":true},
   {"host":"bjnews.com.cn","publisher":"新京报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["新京报"],"suffix":true},
   {"host":"bloomberg.com","publisher":"彭博社","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["彭博社","Bloomberg"]},
+  {"host":"britannica.com","publisher":"大英百科全书","scope":"人工编审的百科条目","reason":"有专职编辑审校的通用与学科条目；引用其数值时仍要核对与断言相同的口径与版本","encyclopedia":true,"path":"^/(?:science|topic|biography|animal|plant|technology|place|event|art|sports)/","exclude":"^/(?:quiz|quizzes|qna|questions|games|lists|money|video|videos|dictionary|search)(?:/|$)","aliases":["大英百科全书","Encyclopaedia Britannica","Britannica"]},
   {"host":"browser.geekbench.com","publisher":"Geekbench Browser","scope":"同版本、同配置的公开跑分记录","reason":"可定位到单次结果、测试版本与配置；用户提交的单次跑分需核对条件","path":"^/v[456]/(?:cpu|compute)/\\d+/?$","claim":"Geekbench|跑分|单核|多核"},
   {"host":"business.sohu.com","publisher":"搜狐","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","attribution":true,"aliases":["搜狐科技","搜狐新闻"]},
   {"host":"c.m.163.com","publisher":"网易","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","attribution":true,"aliases":["网易新闻","网易科技"]},
@@ -256,5 +257,6 @@
   {"host":"zsnews.cn","publisher":"中山日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中山日报"]},
   {"host":"zsrbapp.zsnews.cn","publisher":"中山日报","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中山日报"]},
   {"host":"zt.cnnb.com.cn","publisher":"中国宁波网","scope":"可追溯编辑部报道","reason":"可识别的新闻编辑机构，转载按原出处归组","aliases":["中国宁波网"]},
+  {"host":"zgbk.com","publisher":"中国大百科全书","scope":"人工编审的学科百科","reason":"有书面编审的学科条目；引用其数值时仍要核对与断言相同的口径与版本","encyclopedia":true,"suffix":true,"aliases":["中国大百科全书","中国大百科全书出版社"]},
   {"host":"zybang.com","publisher":"作业帮","scope":"人工维护的学科题库与解析","reason":"有专人维护的学科知识与题库解析，引用精确参数时仍需核对口径与精度","aliases":["作业帮"],"suffix":true}
 ]

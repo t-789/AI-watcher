@@ -2187,7 +2187,15 @@ function modelBinding({ anchors, claimText, claimContext, subject, text, title, 
 
 export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null } = {}) {
   const text = normaliseText(quote);
-  const raw = Array.isArray(anchors) ? anchors : [];
+  const raw = Array.isArray(anchors) ? [...anchors] : [];
+  // 受控同音通道：只把 claim.context.homophone_correction 校验过的写法当作对象别名参与绑定，
+  // 不改写原句，也不混入普通原文 aliases。
+  const homophone = claimContext?.homophone_correction;
+  if (homophone && typeof homophone.original === "string" && typeof homophone.corrected === "string" &&
+      homophone.original && homophone.corrected && homophone.original !== homophone.corrected &&
+      raw.some((anchor) => anchor?.kind === "entity" && anchor.quote === homophone.original)) {
+    raw.push({ kind: "entity", quote: homophone.corrected });
+  }
   const resolvedYears = claimContext?.resolved_years ?? null;
   const effectiveClaimText = resolvedYears ? applyResolvedYears(claimText, resolvedYears) : claimText;
   const event = claimEvent({ text: claimText, kind: claimKind, context: claimContext }, raw);

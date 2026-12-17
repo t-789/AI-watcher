@@ -121,12 +121,19 @@ export function hardAnchors(anchors) {
   return (Array.isArray(anchors) ? anchors : []).filter((a) => HARD_ANCHOR_KINDS.includes(a?.kind));
 }
 
-// 改写后的查询丢了哪几个硬锚点（返回缺失的引文，空数组表示没丢）
-export function lostAnchors(query, anchors) {
+// 改写后的查询丢了哪几个硬锚点（返回缺失的引文，空数组表示没丢）。
+// options.verifiedEntityAliases：纯代码校验通过的等价词（原中文 entity → 等价词列表），
+// 只放宽 entity 类硬锚点；model 与 year 锚点零放宽。
+export function lostAnchors(query, anchors, options = {}) {
   const text = key(query);
   if (!text) return hardAnchors(anchors).map((a) => (a.kind === "year" && a.resolved ? a.resolved : a.quote));
+  const aliases = options?.verifiedEntityAliases && typeof options.verifiedEntityAliases === "object" ? options.verifiedEntityAliases : {};
   return hardAnchors(anchors).filter((a) => {
     if (text.includes(key(a.quote))) return false;
+    if (a.kind === "entity") {
+      const list = Array.isArray(aliases[a.quote]) ? aliases[a.quote] : [];
+      if (list.some((alias) => typeof alias === "string" && alias && text.includes(key(alias)))) return false;
+    }
     if (a.kind === "year" && typeof a.resolved === "string") {
       const rk = key(a.resolved);
       const digits = rk.replace(/年$/, "");
@@ -142,7 +149,7 @@ export function queryProblem(query, options = {}) {
   if (!text) return "empty_query";
   if (URL_LIKE.test(text)) return "url_in_query"; // 模型不许把任意网址塞进检索词
   if (bannedWordIn(text)) return "banned_word";
-  if (lostAnchors(text, options.anchors).length) return "lost_anchor";
+  if (lostAnchors(text, options.anchors, options).length) return "lost_anchor";
   const target = key(text);
   for (const seen of Array.isArray(options.seenQueries) ? options.seenQueries : []) {
     if (target && target === key(seen)) return "duplicate_query";

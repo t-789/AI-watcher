@@ -133,15 +133,29 @@ function identifyOrigin(material, catalog, sourceUrl, title = "") {
   return headlineAgencyPublisher(title, material, catalog.agencyAliases ?? []);
 }
 
-function sourceInfo(tier, publisher, group, rule, reason, scope, origin) {
-  return { tier, publisher, group, rule, reason, scope, ...(origin ? { origin } : {}) };
+function sourceInfo(tier, publisher, group, rule, reason, scope, origin, extra = {}) {
+  return { tier, publisher, group, rule, reason, scope, ...(origin ? { origin } : {}), ...extra };
+}
+
+// 维基百科正文条目（非讨论/分类/文件等命名空间），仅用于非时效学科/科普断言的条件升档。
+const WIKI_NAMESPACE = /^(?:(?:Talk|User(?:\s+talk)?|Wikipedia(?:\s+talk)?|Help(?:\s+talk)?|Category(?:\s+talk)?|File(?:\s+talk)?|Template(?:\s+talk)?|Portal(?:\s+talk)?|Module(?:\s+talk)?|Special)|(?:讨论|对话|用户(?:讨论)?|维基百科(?:讨论)?|帮助(?:讨论)?|分类(?:讨论)?|文件(?:讨论)?|模板(?:讨论)?|主题(?:讨论)?|模块(?:讨论)?|特殊)):/i;
+function isEncyclopediaArticlePath(host, path) {
+  if (!hostMatches(host, "wikipedia.org")) return false;
+  if (!/^\/wiki\//.test(path)) return false;
+  let article = path.slice("/wiki/".length);
+  try {
+    article = decodeURIComponent(article);
+  } catch {
+    // 非法百分号编码保持原文判断
+  }
+  return Boolean(article) && !WIKI_NAMESPACE.test(article);
 }
 
 const LOCAL_SCOPE_MARK = /(?:全省|本省|我省|全市|本市|我市|全区|本区|我区|全县|本县|我县)/u;
 const CENTRAL_ACTION_MARK = /(?:发布|印发|通知|公告|公报|政策|标准|解读|实施|调整|公布|文件|全文)/u;
 const NATIONAL_STANDARD_RE = /\bGB(?:\/T)?\s*\d{3,5}-\d{4}\b/i;
 
-export function factSourceFor(source, claim, catalog) {
+export function factSourceFor(source, claim, catalog, options = {}) {
   const host = hostOf(source?.url);
   const group = registrableDomain(host);
   const title = String(source?.title ?? "");
@@ -165,8 +179,14 @@ export function factSourceFor(source, claim, catalog) {
     const resolvedOrigin = origin ?? (rule.attribution ? leadAgencyPublisher(material, catalog.agencyAliases ?? []) : null);
     const resolvedFromOther = resolvedOrigin && resolvedOrigin !== publisher ? resolvedOrigin : null;
     if (!rule.attribution || (resolvedOrigin && catalog.aliases.some(([, known]) => known === resolvedOrigin))) {
-      return sourceInfo(2, publisher, resolvedOrigin ?? publisher, rule.id, rule.reason, rule.scope, resolvedFromOther);
+      return sourceInfo(2, publisher, resolvedOrigin ?? publisher, rule.id, rule.reason, rule.scope, resolvedFromOther, rule.encyclopedia ? { encyclopedia: true } : {});
     }
+  }
+  // 非时效学科/科普断言：维基百科正文条目有条件提升到二档，并标记来源类别供聚合层封顶与弹窗控制。
+  if (options.timeless === true && isEncyclopediaArticlePath(host, path)) {
+    return sourceInfo(2, "维基百科", "维基百科", "2:conditional:wikipedia.org",
+      "非时效学科/科普断言，维基百科正文条目按条件升为二档", "非时效学科或科普事实的百科参考条目", null,
+      { conditional_encyclopedia: true, encyclopedia: true });
   }
   const agency = catalog.fallback.find((entry) => matchedHost(host, entry) && host !== entry.host);
   // 表外机构只给职责与地域经材料显式对应的原始公开记录；转发中央政策或国家标准归入二档并按原机构归组。
@@ -320,6 +340,7 @@ function coverageOf(source, claim) {
   const identities = unique([
     entity && !isPublisherEntity(entity, text) ? entity : null,
     ...(claim?.context?.aliases ?? []),
+    claim?.context?.homophone_correction?.corrected ?? null,
     ...(claim?.context?.event ? eventNames(claim.context.event) : []),
     ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "entity" || a.kind === "model").map((a) => a.quote),
   ]);
@@ -389,7 +410,7 @@ export function selectFactSources(results, claim, catalog, options = {}) {
     const source = {
       title: String(r.title), url: String(r.url), snippet: String(r.snippet ?? ""),
       site: String(r.site ?? registrableDomain(host)), published_at: r.published_at ?? null,
-      tier: tierFor(r, claim), fact_source: factSourceFor(r, claim, catalog), rank,
+      tier: tierFor(r, claim), fact_source: factSourceFor(r, claim, catalog, options), rank,
     };
     candidates.push({ ...source, coverage: coverageOf(source, claim) });
   });
@@ -426,14 +447,14 @@ export function selectFactSources(results, claim, catalog, options = {}) {
 }
 
 // 宽召回只补空位，优先保留常规结果。三档线索单独交给查询规划，不能进入立场判断。
-export function selectVerificationCandidates(results, alternatives, claim, catalog) {
-  const selected = selectFactSources(results, claim, catalog);
+export function selectVerificationCandidates(results, alternatives, claim, catalog, options = {}) {
+  const selected = selectFactSources(results, claim, catalog, options);
   const leads = [...selected.related];
   const extra = [];
   const limit = Math.min(VERIFY.thresholds.maxSupplementarySources, VERIFY.thresholds.maxJudgedSources - selected.judged.length);
   if (alternatives?.length) {
     const pool = mergeSearchResults(results, alternatives).slice(mergeSearchResults(results, []).length);
-    const more = selectFactSources(pool, claim, catalog, { thresholds: { maxJudgedSources: pool.length } });
+    const more = selectFactSources(pool, claim, catalog, { ...options, thresholds: { maxJudgedSources: pool.length } });
     for (const source of more.judged) {
       if (extra.length >= limit) break;
       if (selected.judged.some((s) => sameFactOrigin(s, source))) continue;
@@ -445,7 +466,83 @@ export function selectVerificationCandidates(results, alternatives, claim, catal
       if (![...selected.judged, ...leads].some((s) => sameFactOrigin(s, source))) leads.push(source);
     }
   }
-  return { ...selected, extra, leads: leads.slice(0, 4).map(({ title, snippet }) => ({ title, snippet })) };
+  const leadSources = leads.slice(0, 4);
+  return { ...selected, extra, leadSources, leads: leadSources.map(({ title, snippet }) => ({ title, snippet })) };
+}
+
+// 首轮百科参考里紧跟中文对象的学名/外文名，供英文二轮检索做逐字可回溯的别名。
+// 宁缺毋滥：只从白名单站点的标题与摘要前 150 字抽取，术语必须逐字出现在原文里。
+const LEAD_ENGLISH_SITES = ["wikipedia.org", "baike.baidu.com", "zgbk.com", "baike.sogou.com", "kepuchina.cn"];
+const LEAD_LABEL = /^(?:学名|拉丁名|英文名?|英语|外文名?|简称|又称|即|English|Latin)\s*[：:]\s*/i;
+const LEAD_CITATION = /^[A-Z][a-z]+(?:\s+et\s+al\.?)?,?\s*(?:18|19|20)\d{2}$/;
+const LEAD_LATIN = /^[\p{Script=Latin}0-9\s'’.-]+$/u;
+const LEAD_ABBREVIATION = /^[A-Z]{2,5}$/;
+
+function cleanLeadEnglishCandidate(raw) {
+  const whole = String(raw ?? "").trim().replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "");
+  if (!whole || LEAD_CITATION.test(whole)) return [];
+  const segments = whole.split(/[;；,，]/);
+  const out = [];
+  for (const segment of segments) {
+    let term = segment.trim().replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "");
+    term = term.replace(LEAD_LABEL, "").trim();
+    if (!term || term.length < 4 || term.length > 48) continue;
+    if (LEAD_CITATION.test(term) || LEAD_ABBREVIATION.test(term)) continue;
+    const chars = [...term].length;
+    if (chars < 4 || chars > 48) continue;
+    if (!LEAD_LATIN.test(term)) continue;
+    if (!/[A-Za-z]{3,}/.test(asciiFold(term))) continue;
+    out.push(term);
+  }
+  return out;
+}
+
+function asciiFold(term) {
+  return term.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+}
+
+export function extractLeadEnglishTerms(related, entity) {
+  const name = typeof entity === "string" ? entity.trim() : "";
+  if (!name) return [];
+  const terms = [];
+  const seen = new Set();
+  const push = (term) => {
+    const folded = asciiFold(term);
+    for (const value of [term, folded]) {
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      terms.push(value);
+    }
+  };
+  const list = (Array.isArray(related) ? related : []).filter((source) => {
+    const host = hostOf(source?.url);
+    return Boolean(host) && LEAD_ENGLISH_SITES.some((site) => hostMatches(host, site));
+  }).slice(0, 4);
+  for (const source of list) {
+    const text = `${String(source.title ?? "")} ${String(source.snippet ?? "")}`.replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    const excerpt = [...text].slice(0, 150).join("");
+    const found = [];
+    // 1) 紧跟在中文对象后 0–6 个字符内的括号内容
+    let from = 0;
+    while (from < excerpt.length) {
+      const at = excerpt.indexOf(name, from);
+      if (at < 0) break;
+      from = at + name.length;
+      const tail = excerpt.slice(from, from + 90);
+      const bracket = tail.match(/^[^（(]{0,6}[（(]([^（）()]{2,80})[)）]/);
+      if (bracket) found.push(...cleanLeadEnglishCandidate(bracket[1]));
+    }
+    // 2) 明确的学名/外文名标签
+    for (const match of excerpt.matchAll(/(?:学名|拉丁名|英文名?|英语|外文名?|English|Latin)\s*[：:]\s*([^，。；;,\n()（）]{2,60})/gi)) {
+      found.push(...cleanLeadEnglishCandidate(match[1]));
+    }
+    for (const term of found) {
+      if (!excerpt.includes(term)) continue; // 必须逐字回溯到首轮百科原文
+      push(term);
+    }
+  }
+  return terms;
 }
 
 // 追踪参数不改变页面内容；其余查询参数（如 ?id=/aid/bvid/v/p/page）保留并规范化排序，避免独立文章被误判为同一篇。

@@ -176,9 +176,9 @@
 .vp-expand-btn { margin-top: 4px; background: transparent; border: 0; padding: 2px 0; min-height: 28px; font: inherit; font-size: var(--aw-xs); font-weight: 600; color: var(--aw-accent); cursor: pointer; }
 .vp-expand-btn:hover { text-decoration: underline; }
 .vp-quote-source { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--aw-line); font-size: var(--aw-xs); color: var(--aw-secondary); line-height: 1.45; overflow-wrap: anywhere; }
-.vp-quote-source a, .vp-other-note a { color: var(--aw-accent); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
-.vp-quote-source a:hover, .vp-other-note a:hover { text-decoration: underline; }
-.vp-quote-source a::after, .vp-other-note a::after { content: " ↗"; }
+.vp-quote-source a, .vp-other-note a, .vp-related-item a { color: var(--aw-accent); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
+.vp-quote-source a:hover, .vp-other-note a:hover, .vp-related-item a:hover { text-decoration: underline; }
+.vp-quote-source a::after, .vp-other-note a::after, .vp-related-item a::after { content: " ↗"; }
 .vp-fallback-reason { padding: 8px 13px 12px; font-size: var(--aw-small); line-height: 1.55; color: var(--aw-secondary); }
 
 /* Sculpted Accordions */
@@ -209,6 +209,13 @@
 .vp-claim .vp-parts { padding: 6px 13px; }
 .vp-parts a { color: var(--aw-accent); }
 .vp-other-note { color: var(--aw-secondary); margin-left: auto; overflow-wrap: anywhere; font-size: var(--aw-xs); }
+.vp-homophone { flex-basis: 100%; min-width: 0; padding: 4px 13px 0; font-size: var(--aw-xs); line-height: 1.5; color: var(--aw-secondary); overflow-wrap: anywhere; }
+.vp-other-row .vp-homophone { padding: 0; }
+.vp-related { flex-basis: 100%; min-width: 0; margin-top: 2px; }
+.vp-related > summary { min-height: 28px; padding: 2px 0; background: transparent; font-size: var(--aw-xs); font-weight: 600; color: var(--aw-secondary); }
+.vp-related > summary:hover { background: transparent; text-decoration: underline; }
+.vp-related-list { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 2px 12px; border-left: 2px solid var(--aw-line); }
+.vp-related-item { font-size: var(--aw-xs); line-height: 1.5; color: var(--aw-secondary); overflow-wrap: anywhere; }
 .vp-other-row .vp-fb-bar, .vp-other-row .vp-fb-form { flex-basis: 100%; }
 .vp-scope-body { padding: 10px 12px 12px; border-top: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 5px; font-size: var(--aw-xs); line-height: 1.58; color: var(--aw-secondary); background: var(--aw-surface-subtle); }
 .vp-fb-bar { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--aw-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -653,6 +660,7 @@
   const renderedOthers = new Map();
   const expandedQuotes = new Set();
   const expandedOtherClaims = new Set();
+  const expandedRelated = new Set();
   let renderedVideo = null;
   let scopeFp = "";
 
@@ -672,6 +680,7 @@
 
   function isPopupEligible(hit, policy, mutedKinds = null) {
     if (!hit || hit.user_disputed === true || hit.gate_override === true || hit.needs_reverification === true) return false;
+    if (policy.mode === "standard" && standardPopupSuppressedBy(hit)) return false;
     if (mutedKinds && hit.claim?.kind && mutedKinds.has(hit.claim.kind)) return false;
     if (!Array.isArray(policy.auto_open_assessments) || !policy.auto_open_assessments.length) return false;
     const assessment = assessmentOf(hit)
@@ -690,6 +699,22 @@
       return true;
     }
     return LEGACY_ALERTS.includes(hit.verdict);
+  }
+
+  // 标准模式下，同音纠错通道或任一侧仅由条件百科成票的结果不主动弹窗。
+  function standardPopupSuppressedBy(hit) {
+    if (hit?.standard_popup_suppressed === true || hit?.homophone_correction != null) return true;
+    const counts = hit?.assessment_counts;
+    if (!counts) return false;
+    const conditional = { support: 0, contradict: 0 };
+    for (const source of Array.isArray(hit.assessment_sources) ? hit.assessment_sources : []) {
+      if (source?.fact_vote !== true || source?.fact_source?.conditional_encyclopedia !== true) continue;
+      if (source.stance === "support" || source.stance === "contradict") conditional[source.stance] += 1;
+    }
+    return ["support", "contradict"].some((side) => {
+      const total = (counts[side]?.tier1 ?? 0) + (counts[side]?.tier2 ?? 0);
+      return total > 0 && conditional[side] === total;
+    });
   }
 
   function popupVerification(mutedKinds = null) {
@@ -910,6 +935,7 @@
     box.appendChild(head);
 
     box.appendChild(h("div", "vp-claim-text", "「" + claimText + "」"));
+    appendHomophoneHint(box, item, claim);
     appendParts(box, item);
 
     const sources = (item.assessment_sources ?? item.sources) || [];
@@ -1030,7 +1056,6 @@
     } else {
       row.appendChild(h("span", "vp-other-claim-static", "「" + claimText + "」"));
     }
-
     const note = h("span", "vp-other-note");
     if (!assessment) {
       note.textContent = "需重新核验";
@@ -1048,16 +1073,65 @@
         note.textContent = "已有来源印证";
       }
     } else {
-      note.textContent = item.assessment_reason === "year_uncertain" ? "年份可能缺字，请核对原音"
-        : TRANSIENT_REASONS.has(item.assessment_reason) ? "查证服务不可用" : "资料不足";
+      const reason = item.assessment_reason;
+      const relatedList = item.assessment_related ?? item.related ?? [];
+      const sourceList = item.assessment_sources ?? item.sources ?? [];
+      if (reason === "year_uncertain") note.textContent = "年份可能缺字，请核对原音";
+      else if (TRANSIENT_REASONS.has(reason)) note.textContent = "查证服务不可用";
+      else if (reason === "only_low_tier") {
+        const n = relatedList.length || sourceList.length;
+        note.textContent = n > 0 ? "已搜到 " + n + " 条参考（权威度不足）" : "资料不足";
+      } else if (reason === "no_sources") note.textContent = "已联网检索，未找到相关来源";
+      else if (reason === "no_relevant") {
+        const n = sourceList.length;
+        note.textContent = n > 0 ? "已查 " + n + " 条来源，摘要未覆盖该说法" : "已联网检索，摘要未覆盖该说法";
+      } else note.textContent = "资料不足";
     }
     if (assessment === "undetermined" && item.parts?.length) {
       note.textContent = item.parts.every((p) => p?.year) ? "分年核验，整句待补证" : "分项核验，整句待补证";
     }
     row.appendChild(note);
+    appendHomophoneHint(row, item, claim);
     appendParts(row, item);
+    if (assessment === "undetermined") appendRelatedLinks(row, item, claimText);
     if (assessment) appendFeedback(row, item, claimText);
     return row;
+  }
+
+  // 未计入判定的参考链接：直接给用户可点开的公开页面，保留展开状态以抵御轮询重绘。
+  function appendRelatedLinks(row, item, claimText) {
+    const related = (item.assessment_related ?? item.related ?? []).filter((s) => s && s.url).slice(0, 3);
+    if (!related.length) return;
+    const details = h("details", "vp-related");
+    details.open = expandedRelated.has(claimText);
+    details.dataset.role = "related-links";
+    const summary = h("summary", "vp-related-summary", "参考链接（未计入判定）");
+    details.appendChild(summary);
+    details.addEventListener("toggle", () => {
+      if (details.open) expandedRelated.add(claimText);
+      else expandedRelated.delete(claimText);
+    });
+    const list = h("div", "vp-related-list");
+    for (const source of related) {
+      const a = link(source.url, source.title || source.site || source.url);
+      if (!a) continue;
+      a.addEventListener("click", () => { void recordAdaptiveSignal("click_source_link"); });
+      const item = h("div", "vp-related-item");
+      item.appendChild(a);
+      list.appendChild(item);
+    }
+    if (!list.children.length) return;
+    details.appendChild(list);
+    row.appendChild(details);
+  }
+
+  // 同音纠错固定提示：同时给出字幕原词与服务端校验后的近音词。
+  function appendHomophoneHint(container, item, claim) {
+    const correction = item?.homophone_correction ?? claim?.context?.homophone_correction;
+    const original = typeof correction?.original === "string" ? correction.original.trim() : "";
+    const corrected = typeof correction?.corrected === "string" ? correction.corrected.trim() : "";
+    if (!original || !corrected || original === corrected) return;
+    container.appendChild(h("div", "vp-homophone", "字幕写「" + original + "」，按近音词「" + corrected + "」核对"));
   }
 
   function classifyItems(items) {
@@ -1156,6 +1230,18 @@
     if (supportCount && currentCount < items.length) return supportCount + " 处有资料支持，" + (items.length - currentCount) + " 处需重新核验";
     if (supportCount > 0) return "已核对 " + items.length + " 处说法，未发现与资料不符的内容";
     if (currentCount > 0 && hasServiceUnavailable) return "查证服务暂不可用，可稍后重试";
+    if (currentCount > 0 && !suspicious.length && undeterminedItems.length === items.length) {
+      const urls = new Set();
+      for (const item of undeterminedItems) {
+        for (const source of [...(item.assessment_sources ?? item.sources ?? []), ...(item.assessment_related ?? item.related ?? [])]) {
+          if (source?.url) urls.add(source.url);
+        }
+      }
+      const totalSources = urls.size;
+      return totalSources > 0
+        ? "已联网核对 " + items.length + " 处说法（共检索 " + totalSources + " 条来源），暂无足够权威依据"
+        : "已联网核对 " + items.length + " 处说法，暂未检索到相关公开资料";
+    }
     if (currentCount > 0) return "已核对 " + items.length + " 处说法，资料不足暂无法判断";
     return "已有 " + items.length + " 处旧结果，需重新核验";
   }
@@ -1228,6 +1314,7 @@
       renderedOthers.clear();
       expandedQuotes.clear();
       expandedOtherClaims.clear();
+      expandedRelated.clear();
       feedbackStates.clear();
       clearNode(suspiciousList);
       clearNode(otherList);

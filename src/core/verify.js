@@ -101,10 +101,55 @@ function relatedResults(related) {
   }));
 }
 
-function sourcesAreStale(sources, claim, now, days) {
+function sourcesAreStale(sources, claim, now, days, timeless = false) {
   const minAge = days * 86400000;
+  if (timeless) return false;
   return VERIFY.staleKinds.includes(claim?.kind) && Number.isFinite(now) && sources.length > 0 &&
     sources.every(({ published_at }) => Number.isFinite(Date.parse(published_at)) && now - Date.parse(published_at) > minAge);
+}
+
+// 非时效学科/科普策略（docs/VERIFY-SPEC.md）：经典教材/百科能回答的断言，
+// 不受时效新闻的档位、陈旧来源和弹窗口径约束。条件全部满足才成立，宁可漏放也不放宽资讯类。
+const TIMELESS_TITLE_TIME = /快讯|新闻|突发|发布|曝光|实测|评测|测评|开箱|最新|今年|昨日|近日|本月/;
+const TIMELESS_CLAIM_TIME = /最新|今年|去年|近日|本月|刚刚|目前最新|刚刚发布/;
+const FOUR_DIGIT_YEAR = /(?<!\d)(?:19|20)\d{2}(?!\d)/g;
+
+function yearValuesOf(claim) {
+  const resolved = claim?.context?.resolved_years;
+  return [
+    claim?.text ?? "",
+    ...(Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []),
+    ...(resolved && typeof resolved === "object" ? Object.values(resolved).map((value) => String(value ?? "")) : []),
+    ...(Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []).map((anchor) => anchor?.quote ?? ""),
+  ].filter((value) => typeof value === "string");
+}
+
+// claim/videoMeta/now 都由调用方传入；不读系统时钟。now 缺失时保守返回 false。
+export function isTimelessAcademicClaim(claim, videoMeta, now) {
+  const meta = videoMeta && typeof videoMeta === "object" ? videoMeta : null;
+  if (!meta || !Number.isFinite(now) || !claim || typeof claim.text !== "string") return false;
+  const topics = (Array.isArray(meta.topics) ? meta.topics : [])
+    .filter((entry) => entry && typeof entry.t === "string")
+    .map((entry) => ({ t: entry.t, w: Number.isFinite(Number(entry.w)) ? Number(entry.w) : 0 }));
+  if (!topics.length) return false;
+  if (topics.some((entry) => entry.t === "news" && entry.w > 0)) return false;
+  const academicWeight = topics
+    .filter((entry) => entry.t === "science" || entry.t === "study")
+    .reduce((sum, entry) => sum + entry.w, 0);
+  if (academicWeight < 0.4) return false;
+  const valueNotes = meta.value_notes && typeof meta.value_notes === "object" ? meta.value_notes : null;
+  if (valueNotes?.content_type === "评测") return false;
+  if (valueNotes?.timeliness === "recent") return false;
+  const title = typeof meta.title === "string" ? meta.title : "";
+  const currentYear = new Date(now).getUTCFullYear();
+  const recent = (year) => year >= currentYear - 2 && year <= currentYear + 1;
+  if (TIMELESS_TITLE_TIME.test(title)) return false;
+  if ([...normaliseYears(title).matchAll(FOUR_DIGIT_YEAR)].some((match) => recent(Number(match[0])))) return false;
+  if (TIMELESS_CLAIM_TIME.test(claim.text)) return false;
+  if (yearValuesOf(claim).some((value) => [...normaliseYears(value).matchAll(FOUR_DIGIT_YEAR)].some((match) => recent(Number(match[0]))))) return false;
+  if ((Array.isArray(claim.plan?.anchors) ? claim.plan.anchors : []).some((anchor) => anchor?.kind === "model")) return false;
+  if (statedVersions(claim.text).length) return false;
+  return true;
 }
 
 // ---- 档位聚合（docs/VERIFY-SPEC.md）----
@@ -321,8 +366,13 @@ export function groupFactEvidence(sources) {
 
 export function aggregateFactVerification(input = {}) {
   const { claim, judged = [], related = [], search = { ok: true }, judgeOk = true } = input;
+  const timeless = input.timeless === true || isTimelessAcademicClaim(claim, input.videoMeta, input.now);
+  const homophone = claim?.context?.homophone_correction && typeof claim.context.homophone_correction === "object"
+    ? { original: String(claim.context.homophone_correction.original ?? ""), corrected: String(claim.context.homophone_correction.corrected ?? "") }
+    : null;
   const sources = judged.map((source) => ({ ...source, fact_vote: false }));
   const counts = { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } };
+  const conditionalVotes = { support: 0, contradict: 0 };
   const legacyCandidates = [];
   const voting = search.ok && judgeOk;
   const uncertainYear = hasUncertainYear(claim?.text) || hasUnresolvedTwoDigitYear(claim);
@@ -340,6 +390,7 @@ export function aggregateFactVerification(input = {}) {
     if (representative && eligible.every((source) => representative.stance === source.stance)) {
       representative.fact_vote = true;
       counts[representative.stance]["tier" + representative.fact_source.tier] += 1;
+      if (representative.fact_source?.conditional_encyclopedia === true) conditionalVotes[representative.stance] += 1;
       for (const source of eligible) if (source !== representative) source.fact_exclusion = "same_origin";
     } else if (representative) {
       for (const source of eligible) source.fact_exclusion = "origin_conflict";
@@ -362,6 +413,8 @@ export function aggregateFactVerification(input = {}) {
 
   const S = counts.support.tier1 + counts.support.tier2;
   const C = counts.contradict.tier1 + counts.contradict.tier2;
+  const capSupport = homophone !== null || (S > 0 && conditionalVotes.support === S);
+  const capContradict = homophone !== null || (C > 0 && conditionalVotes.contradict === C);
   let assessment = "undetermined";
   let reason = null;
   if (!search.ok) reason = "search_unavailable";
@@ -370,8 +423,16 @@ export function aggregateFactVerification(input = {}) {
   else if (!judged.some(isFactEligible)) reason = judged.length || related.length ? "only_low_tier" : "no_sources";
   else if (!S && !C) reason = "no_relevant";
   else if (S && C) assessment = "conflicting";
-  else if (S) assessment = counts.support.tier1 || S >= 2 ? "strong_support" : "weak_support";
-  else assessment = counts.contradict.tier1 || C >= 2 ? "strong_contradict" : "weak_contradict";
+  else if (S) assessment = !capSupport && (counts.support.tier1 || S >= 2) ? "strong_support" : "weak_support";
+  else assessment = !capContradict && (counts.contradict.tier1 || C >= 2) ? "strong_contradict" : "weak_contradict";
+  // 标准模式：条件百科参与成票或同音纠错通道得到的结果不主动弹窗；强护航沿用既有 weak_contradict 策略。
+  const soleConditional = (side) => {
+    const total = counts[side].tier1 + counts[side].tier2;
+    return total > 0 && conditionalVotes[side] === total;
+  };
+  const conditionalSole = soleConditional("support") || soleConditional("contradict");
+  // 标记与核验时模式解耦：标准模式的检查在弹窗层按当前模式执行，模式切换后不会漏拦。
+  const standardPopupSuppressed = homophone !== null || conditionalSole;
 
   return {
     ...compatibility,
@@ -382,8 +443,10 @@ export function aggregateFactVerification(input = {}) {
     assessment_label: ASSESSMENT_LABELS[assessment],
     assessment_reason: reason,
     assessment_counts: counts,
-    assessment_stale: sourcesAreStale(sources.filter((source) => source.fact_vote), claim, input.now, input.thresholds?.staleDays ?? VERIFY.thresholds.staleDays),
+    assessment_stale: sourcesAreStale(sources.filter((source) => source.fact_vote), claim, input.now, input.thresholds?.staleDays ?? VERIFY.thresholds.staleDays, timeless),
     auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && C >= 2),
+    ...(homophone ? { homophone_correction: homophone } : {}),
+    ...(standardPopupSuppressed ? { standard_popup_suppressed: true } : {}),
   };
 }
 
@@ -393,10 +456,14 @@ const ASSESSMENT_SEVERITY = { strong_contradict: 0, conflicting: 1, weak_contrad
 
 function resolvePopupPolicy(policy) {
   const fallback = VERIFY_PROFILES.standard.popup;
-  if (typeof policy === "string") return (VERIFY_PROFILES[policy] ?? VERIFY_PROFILES.standard).popup;
-  if (!policy || typeof policy !== "object") return fallback;
+  if (typeof policy === "string") {
+    const profile = VERIFY_PROFILES[policy] ?? VERIFY_PROFILES.standard;
+    return { mode: profile.mode, ...profile.popup };
+  }
+  if (!policy || typeof policy !== "object") return { mode: "standard", ...fallback };
   const base = policy.popup && typeof policy.popup === "object" ? policy.popup : policy;
   return {
+    mode: typeof policy.mode === "string" ? policy.mode : (typeof base.mode === "string" ? base.mode : null),
     enabled: base.enabled !== false,
     auto_open_assessments: Array.isArray(base.auto_open_assessments) ? base.auto_open_assessments : fallback.auto_open_assessments,
     min_contradict_for_popup: base.min_contradict_for_popup === null
@@ -405,9 +472,28 @@ function resolvePopupPolicy(policy) {
   };
 }
 
+// 标准模式下，同音纠错通道或任一侧仅由条件百科成票的结果不主动弹窗。
+// 结论上已带标准模式的抑制标记时直接用；模式切换后按现有票重新判断。
+function standardPopupSuppressedBy(value) {
+  if (value?.standard_popup_suppressed === true || value?.homophone_correction != null) return true;
+  const counts = value?.assessment_counts;
+  if (!counts) return false;
+  const conditional = { support: 0, contradict: 0 };
+  for (const source of Array.isArray(value.assessment_sources) ? value.assessment_sources : []) {
+    if (source?.fact_vote !== true || source?.fact_source?.conditional_encyclopedia !== true) continue;
+    if (source.stance === "support" || source.stance === "contradict") conditional[source.stance] += 1;
+  }
+  return ["support", "contradict"].some((side) => {
+    const total = (counts[side]?.tier1 ?? 0) + (counts[side]?.tier2 ?? 0);
+    return total > 0 && conditional[side] === total;
+  });
+}
+
 const popupSeverity = (value, popupPolicy) => {
   if (!value || popupPolicy.enabled === false) return undefined;
   if (value.gate_override === true || value.user_disputed === true || value.needs_reverification === true) return undefined;
+  // 标准模式下，条件百科参与成票或同音纠错通道得到的结果不主动弹窗（强护航沿用既有策略）。
+  if (popupPolicy.mode === "standard" && standardPopupSuppressedBy(value)) return undefined;
   if (hasAssessment(value)) {
     if (!popupPolicy.auto_open_assessments.includes(value.assessment)) return undefined;
     if (value.assessment === "strong_contradict" && Number.isFinite(popupPolicy.min_contradict_for_popup)) {

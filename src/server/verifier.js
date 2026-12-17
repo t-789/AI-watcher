@@ -3,9 +3,9 @@
 // AI 只负责抽断言与逐来源判断立场（ai.js 是唯一 LLM 出口），检索只走 search.js（唯一检索出口）。
 import { canonicalClaimKey, claimsSemanticallyEquivalent, eventIdentity, normalizeEventClaim, nearbyLines, restoreClaim, needsReferent, mergeContinuations, splitCompoundClaim, yearChecks, resolveReference, matchesFocusYear } from "../core/claim-resolution.js";
 import { createHash, randomUUID } from "node:crypto";
-import { ASSESSMENT_LABELS, gateVerification, aggregateFactVerification, hasAssessment, pickPopup } from "../core/verify.js";
+import { ASSESSMENT_LABELS, gateVerification, aggregateFactVerification, hasAssessment, isTimelessAcademicClaim, pickPopup } from "../core/verify.js";
 import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
-import { factSourceFor, mergeSearchResults, selectVerificationCandidates } from "../core/fact-sources.js";
+import { extractLeadEnglishTerms, factSourceFor, mergeSearchResults, selectVerificationCandidates } from "../core/fact-sources.js";
 import { factSourceCatalog } from "./fact-source-catalog.js";
 import { renderAssessmentBasis, renderEvidenceScope, renderGuardianSummary, renderVerdict } from "../core/verify-text.js";
 import { locateParagraphs } from "../core/page-text.js";
@@ -225,7 +225,7 @@ export function createVerifier(deps = {}) {
   // 一条断言最多送 1 页进模型复判；若首位候选抓空（0 段）、无相关段落，或仅弱匹配（score < 6）且本轮尚有页数预算，
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
   // 同一来源的摘要判定被正文判定**替换**（不新增来源票）。
-  async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = [], signal = null) {
+  async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = [], signal = null, meta = null) {
     const key = claimIdentity(claim);
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
     if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
@@ -322,7 +322,8 @@ export function createVerifier(deps = {}) {
       ledger.items.push(lastNote);
       return { stances: null, note: lastNote };
     }
-    const factSource = factSourceFor({ ...target, url: paragraph.url, snippet: target.snippet + " " + paragraph.clause }, claim, sourceCatalog);
+    const factSource = factSourceFor({ ...target, url: paragraph.url, snippet: target.snippet + " " + paragraph.clause }, claim, sourceCatalog,
+      { timeless: isTimelessAcademicClaim(claim, meta?.videoMeta ?? null, t), now: t });
     // 从送判前的来源重建，避免继承摘要的降级码、缺口、范围或推算结果。备用页按自己的 URL 取元数据。
     const original = [...originals, ...alternates].find((source) => source.url === target.url);
     const prior = target.prior_stance ?? null;
@@ -425,6 +426,28 @@ export function createVerifier(deps = {}) {
       }
     }
     return out;
+  }
+
+  // 断言的中文核对对象（用于英文学名跳板与同音兜底的对象限定）。
+  function primaryEntityOf(claim) {
+    const entity = typeof claim?.context?.entity === "string" ? claim.context.entity.trim() : "";
+    if (entity) return entity;
+    const anchor = (Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []).find((entry) => entry?.kind === "entity" && typeof entry.quote === "string");
+    return anchor?.quote?.trim() ?? "";
+  }
+
+  function firstRoundMentionsEntity(found, related, entity) {
+    if (!entity) return false;
+    const text = [
+      ...(found?.results ?? []), ...(found?.alternatives ?? []), ...(related ?? []),
+    ].map((source) => `${source?.title ?? ""} ${source?.snippet ?? ""}`).join(" ");
+    return text.includes(entity);
+  }
+
+  function relatedMentionsEntity(related, entity) {
+    if (!entity) return false;
+    return (Array.isArray(related) ? related : []).some((source) =>
+      `${source?.title ?? ""} ${source?.snippet ?? ""}`.includes(entity));
   }
   // 候选待办：上一轮"预算没安排"的候选，有界（存储层 20 条）、按 key 去重、7 天后不再追溯。
   const PENDING_TTL_MS = 7 * 86400000;
@@ -914,16 +937,19 @@ export function createVerifier(deps = {}) {
   }
 
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
-  async function evaluate(claim, found, t, ledger = null, budget = null, previous = [], signal = null) {
+  async function evaluate(claim, found, t, ledger = null, budget = null, previous = [], signal = null, meta = null) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
     const droppedTotal = Object.values(found.notes?.dropped ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const enginesDown = found.ok && (found.results?.length ?? 0) === 0 && droppedTotal === 0 && (found.notes?.unresponsive_engines?.length ?? 0) > 0;
     if (!found.ok || enginesDown) {
       const reason = enginesDown ? "engines_unresponsive" : found.notes?.reason ?? "unreachable";
-      return { verdict: aggregateFactVerification({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
+      return { verdict: aggregateFactVerification({ claim, search: { ok: false, reason: DISABLED_REASONS.has(reason) ? "disabled" : reason }, now: t, checkedAt: t, videoMeta: meta?.videoMeta ?? null, mode: meta?.mode ?? currentProfile().mode }), model: null, notes: { reason, from_cache: found.notes?.from_cache === true, attempts: found.notes?.attempts ?? null, dropped: found.notes?.dropped ?? {} } };
     }
-    const { judged, related, dropped, omitted, alternates, leads, extra } =
-      selectVerificationCandidates(found.results, found.alternatives, claim, sourceCatalog);
+    const videoMeta = meta?.videoMeta ?? null;
+    const mode = meta?.mode ?? currentProfile().mode;
+    const timeless = isTimelessAcademicClaim(claim, videoMeta, t);
+    const { judged, related, dropped, omitted, alternates, leads, leadSources, extra } =
+      selectVerificationCandidates(found.results, found.alternatives, claim, sourceCatalog, { timeless, now: t });
     let model = null;
     let judgeOk = !judged.length || budgetCheck(budget, { kind: "model", nowMs: now() }).ok;
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
@@ -948,10 +974,10 @@ export function createVerifier(deps = {}) {
     const aggregate = () => aggregateFactVerification({
       claim: claim.comparisonText ? { ...claim, text: claim.comparisonText } : claim,
       judged: claim.context?.focus_year ? withStance.map((s) => s.quote && !matchesFocusYear(claim.context.focus_year, s.quote)
-        ? { ...s, stance: "irrelevant", downgraded: "condition_mismatch" } : s) : withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t });
+        ? { ...s, stance: "irrelevant", downgraded: "condition_mismatch" } : s) : withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t, videoMeta, mode, timeless });
     let verdict = aggregate();
     if (ledger && judged.length && judgeOk && verdict.assessment_reason === "no_relevant") {
-      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal);
+      body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal, { videoMeta });
       if (body?.stances) {
         withStance = body.stances;
         verdict = aggregate();
@@ -960,7 +986,7 @@ export function createVerifier(deps = {}) {
     const notes = { from_cache: found.notes?.from_cache === true, unresponsive_engines: found.notes?.unresponsive_engines ?? [], dropped: { ...found.notes?.dropped, ...dropped }, source_selection: omitted, attempts: found.notes?.attempts ?? null, ...(body?.note ? { body: body.note } : {}) };
     // judged 带 snippet 与 stance：补查规划要看"摘要到底缺什么"，不能只看结论
     if (found.alternatives) notes.additional_sources = extra;
-    return { verdict, model, notes, judged: withStance, leads };
+    return { verdict, model, notes, judged: withStance, leads, related, leadSources };
   }
 
   // 单条断言走哪条链路由策略决定；两者都落同一张结论表，但复用身份带 strategy，互不冒充。
@@ -977,6 +1003,7 @@ export function createVerifier(deps = {}) {
       checked_at: value.checked_at, source_policy_version: value.source_policy_version,
       assessment: value.assessment, assessment_reason: value.assessment_reason, search_provider: value.search_provider,
       text: claim.text, entity: claim.context?.entity ?? null, event: claim.context?.event ?? null,
+      ...(value.homophone_correction ? { homophone_correction: value.homophone_correction } : {}),
       anchors: (claim.plan?.anchors ?? value.search_notes?.plan?.anchors ?? []).slice(0, 6),
       sources: (value.assessment_sources ?? value.sources ?? []).slice(0, 6).map((s) => ({
         url: s.url, title: s.title, subject: s.subject, stance: s.stance, prior_stance: s.prior_stance,
@@ -1074,6 +1101,8 @@ export function createVerifier(deps = {}) {
             assessment_counts: { support: countTiers(supportSources), contradict: countTiers(contradictSources) },
             sources: part.sources ?? [],
             auto_open_eligible: part.assessment === "conflicting" || (part.assessment === "strong_contradict" && contradictSources.length >= 2),
+            ...(part.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
+            ...(part.homophone_correction ? { homophone_correction: part.homophone_correction } : {}),
           };
         }
       }
@@ -1137,7 +1166,7 @@ export function createVerifier(deps = {}) {
     const searchRuns = search ? [searchRun("search", claim.query, found)] : [];
     const t = now();
     const ledger = ctx.bodyLedger ?? null;
-    let { verdict, model, notes } = await evaluate(claim, found, t, ledger, null, [], signal);
+    let { verdict, model, notes } = await evaluate(claim, found, t, ledger, null, [], signal, { videoMeta: ctx.videoMeta });
     let provider = found.provider ?? search?.provider ?? null; // 备用链里是实际给出结果的那一家
     let escalation = null;
 
@@ -1152,7 +1181,7 @@ export function createVerifier(deps = {}) {
         if (alt.ok && alt.results.length > 0) {
           const merged = { ...found, results: mergeSearchResults(found.results, alt.results), notes: { ...found.notes, attempts: [...(found.notes?.attempts ?? []), ...(alt.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? t, alt.notes?.fetched_at ?? t) } };
           const beforeReason = verdict.assessment_reason;
-          const second = await evaluate(claim, merged, now(), ledger, null, [], signal);
+          const second = await evaluate(claim, merged, now(), ledger, null, [], signal, { videoMeta: ctx.videoMeta });
           verdict = second.verdict;
           model = second.model ?? model;
           notes = second.notes;
@@ -1273,7 +1302,7 @@ export function createVerifier(deps = {}) {
         } else {
           const found = await fetchOnce(sub.query, "search", search, 1, claimIndex);
           if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
-          let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch, [], signal);
+          let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch, [], signal, { videoMeta: ctx.videoMeta });
           subVerdict = evalRes.verdict;
           lastModel = evalRes.model ?? lastModel;
           const partGap = gapOf(subVerdict);
@@ -1281,15 +1310,32 @@ export function createVerifier(deps = {}) {
           if (!partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound) {
             budgetSpend(scratch, { kind: "refine", claimIndex });
             budgetSpend(scratch, { kind: "model" });
+            const entityName = primaryEntityOf(sub);
+            const subRelated = evalRes.leadSources ?? evalRes.related ?? [];
+            const englishTerms = partGap === "low_tier_only" && entityName && isTimelessAcademicClaim(sub, ctx.videoMeta, now())
+              ? extractLeadEnglishTerms(subRelated, entityName) : [];
+            const englishRound = englishTerms.length > 0 && relatedMentionsEntity(subRelated, entityName);
+            const entityPresent = firstRoundMentionsEntity(found, subRelated, entityName);
+            const homophoneTrigger = !englishRound && Boolean(entityName) &&
+              (partGap === "no_sources" || ((partGap === "low_tier_only" || partGap === "no_relevant") && !entityPresent));
+            const claimForRefine = englishRound
+              ? { ...sub, context: { ...(sub.context ?? {}), aliases: [...new Set([...(sub.context?.aliases ?? []), ...englishTerms])] } }
+              : sub;
+            const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
             const decision = await ai.refineSearchPlan({
-              claim: sub,
+              claim: claimForRefine,
               plan: sub.plan ?? {},
               gap: partGap,
               missing: [...new Set((evalRes.judged ?? []).map((s) => s.missing).filter(Boolean))],
               leads: evalRes.leads ?? [],
               asked: [sub.query],
               sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+              ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
+              ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
             }, { signal });
+            const secondClaim = decision.action === "search" && !decision.degraded && decision.homophone_correction && typeof decision.homophone_correction === "object"
+              ? { ...sub, context: { ...(sub.context ?? {}), homophone_correction: decision.homophone_correction } }
+              : claimForRefine;
             const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
               : supplement ? originalSourceQuery(sub.query, sub) : "";
             if (refineQuery) {
@@ -1301,7 +1347,7 @@ export function createVerifier(deps = {}) {
                   alternatives: mergeSearchResults(found.alternatives, second.alternatives),
                   notes: { ...second.notes, attempts: [...(found.notes?.attempts ?? []), ...(second.notes?.attempts ?? [])], fetched_at: Math.min(found.notes?.fetched_at ?? startedAt, second.notes?.fetched_at ?? startedAt) },
                 };
-                const again = await evaluate(sub, merged, now(), ctx.bodyLedger, scratch, evalRes.judged, signal);
+                const again = await evaluate(secondClaim, merged, now(), ctx.bodyLedger, scratch, evalRes.judged, signal, { videoMeta: ctx.videoMeta });
                 if (again.verdict.assessment_reason !== "judge_unavailable") {
                   subVerdict = again.verdict;
                   lastModel = again.model ?? lastModel;
@@ -1313,12 +1359,14 @@ export function createVerifier(deps = {}) {
         }
         parts.push({
           text: sub.text,
-          claim: { text: sub.text, kind: sub.kind, t: sub.t, context: sub.context, semantic: sub.semantic },
+          claim: { text: sub.text, kind: sub.kind, t: sub.t, context: subVerdict.claim?.context ?? sub.context, semantic: sub.semantic },
           query: sub.query,
           assessment: subVerdict.assessment,
           assessment_label: subVerdict.assessment_label,
           assessment_reason: subVerdict.assessment_reason ?? null,
           sources: subVerdict.assessment_sources ?? subVerdict.sources ?? [],
+          ...(subVerdict.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
+          ...(subVerdict.homophone_correction ? { homophone_correction: subVerdict.homophone_correction } : {}),
           ...(reused ? { reused: true } : {}),
         });
         for (const s of subVerdict.assessment_sources ?? subVerdict.sources ?? []) {
@@ -1354,6 +1402,8 @@ export function createVerifier(deps = {}) {
         judgeOk: failed?.assessment_reason !== "judge_unavailable",
         now: t,
         checkedAt: t,
+        videoMeta: ctx.videoMeta ?? null,
+        mode: currentProfile().mode,
       });
       // 票按原件分组计（同一原件的多个 URL 只算一票）：与聚合层同一 2 源门槛，不因复合拼接放水。
       const voteGroups = (list) => {
@@ -1367,6 +1417,7 @@ export function createVerifier(deps = {}) {
       };
       const supportVotes = voteGroups(allSources.filter((s) => s.stance === "support" && s.fact_vote));
       const contradictVotes = voteGroups(allSources.filter((s) => s.stance === "contradict" && s.fact_vote));
+      const partHomophone = parts.find((part) => part.homophone_correction)?.homophone_correction ?? null;
       const countTiers = (list) => ({
         tier1: list.filter((s) => s.fact_source?.tier === 1).length,
         tier2: list.filter((s) => s.fact_source?.tier === 2).length,
@@ -1383,6 +1434,8 @@ export function createVerifier(deps = {}) {
         sources: allSources,
         parts,
         auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && contradictVotes.length >= 2),
+        ...(parts.some((part) => part.standard_popup_suppressed) ? { standard_popup_suppressed: true } : {}),
+        ...(partHomophone ? { homophone_correction: partHomophone } : {}),
         strategy: "agent",
         search_provider: [...new Set(providers)].join("+") || search?.provider || null,
         model: lastModel,
@@ -1414,10 +1467,12 @@ export function createVerifier(deps = {}) {
         if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
         const found = await fetchOnce(part.query, "search", search, 1);
         if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
-        const result = await evaluate(part, found, now(), ctx.bodyLedger, scratch, [], signal);
+        const result = await evaluate(part, found, now(), ctx.bodyLedger, scratch, [], signal, { videoMeta: ctx.videoMeta });
         const v = result.verdict;
         parts.push({ year: part.context.focus_year, query: part.query, assessment: v.assessment,
-          assessment_label: v.assessment_label, assessment_reason: v.assessment_reason, sources: v.assessment_sources });
+          assessment_label: v.assessment_label, assessment_reason: v.assessment_reason, sources: v.assessment_sources,
+          ...(v.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
+          ...(v.homophone_correction ? { homophone_correction: v.homophone_correction } : {}) });
         combined.results = mergeSearchResults(combined.results, found.results);
         combined.alternatives = mergeSearchResults(combined.alternatives, found.alternatives);
       }
@@ -1426,12 +1481,17 @@ export function createVerifier(deps = {}) {
       const complete = parts.length === checks.length && parts.every((p) => p.assessment !== "undetermined");
       const t = now();
       const whole = complete && !signal?.aborted && scratch.model + (ctx.remainingClaims ?? 0) < scratch.limits.maxModelCallsPerRound && budgetCheck(scratch, { kind: "model", nowMs: t }).ok
-        ? await evaluate(searchClaim, combined, t, null, scratch, [], signal) : null;
+        ? await evaluate(searchClaim, combined, t, null, scratch, [], signal, { videoMeta: ctx.videoMeta }) : null;
       const verdict = whole?.verdict ?? aggregateFactVerification({ claim: searchClaim, now: t, checkedAt: t,
         search: failed?.assessment_reason === "search_unavailable" ? { ok: false, reason: "unreachable" } : { ok: true },
-        judgeOk: failed?.assessment_reason !== "judge_unavailable" });
+        judgeOk: failed?.assessment_reason !== "judge_unavailable", videoMeta: ctx.videoMeta ?? null, mode: currentProfile().mode });
       if (!whole && !failed && parts.some((p) => p.sources.length)) verdict.assessment_reason = "no_relevant";
       verdict.parts = parts;
+      if (parts.some((part) => part.standard_popup_suppressed)) verdict.standard_popup_suppressed = true;
+      if (!verdict.homophone_correction) {
+        const partHomophone = parts.find((part) => part.homophone_correction)?.homophone_correction;
+        if (partHomophone) verdict.homophone_correction = partHomophone;
+      }
       verdict.strategy = "agent";
       verdict.search_provider = [...new Set(providers)].join("+") || search?.provider || null;
       verdict.model = whole?.model ?? null;
@@ -1444,7 +1504,7 @@ export function createVerifier(deps = {}) {
       return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
     }
     const first = await fetchOnce(primaryQuery, "search");
-    let { verdict, model, notes, judged, leads = [] } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch, [], signal);
+    let { verdict, model, notes, judged, leads = [], related: firstRelated = [], leadSources: firstLeadSources = [] } = await evaluate(searchClaim, first, now(), ctx.bodyLedger, scratch, [], signal, { videoMeta: ctx.videoMeta });
     let stopReason = null;
     let refine = null;
 
@@ -1458,6 +1518,16 @@ export function createVerifier(deps = {}) {
     const missing = [...new Set((judged ?? []).map((s) => s.missing).filter(Boolean))];
     const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
       ? search.supplement : null;
+    // 第三条与第四条策略互斥：原中文专名在首轮百科结果中命中且能抽出可回溯学名时走英文二轮；
+    // 否则只在专名零命中的缺口上启用同音兜底（复用同一个 refine 槽位）。
+    const entityName = primaryEntityOf(searchClaim);
+    const firstRoundLeads = firstLeadSources.length ? firstLeadSources : firstRelated;
+    const englishTerms = gap === "low_tier_only" && entityName && isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now())
+      ? extractLeadEnglishTerms(firstRoundLeads, entityName) : [];
+    const englishRound = englishTerms.length > 0 && relatedMentionsEntity(firstRoundLeads, entityName);
+    const entityPresent = firstRoundMentionsEntity(first, firstRoundLeads, entityName);
+    const homophoneTrigger = !englishRound && Boolean(entityName) &&
+      (gap === "no_sources" || ((gap === "low_tier_only" || gap === "no_relevant") && !entityPresent));
     // 首次检索就没跑成（额度/期限）时，停止原因就是那个原因，不要盖成"不可补查"
     const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() });
     if (blocked) stopReason = blocked;
@@ -1465,16 +1535,26 @@ export function createVerifier(deps = {}) {
     else {
       budgetSpend(scratch, { kind: "refine", claimIndex });
       budgetSpend(scratch, { kind: "model" });
+      const claimForRefine = englishRound
+        ? { ...searchClaim, context: { ...(searchClaim.context ?? {}), aliases: [...new Set([...(searchClaim.context?.aliases ?? []), ...englishTerms])] } }
+        : searchClaim;
+      const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
       const decision = await ai.refineSearchPlan({
-        claim: searchClaim,
+        claim: claimForRefine,
         plan,
         gap,
         missing,
         leads,
         asked: seen,
         sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+        ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
+        ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
       }, { signal });
       record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
+      // 同音纠错只走独立的 context.homophone_correction 通道，不改写原句，也不混入普通 aliases。
+      const secondClaim = decision.action === "search" && !decision.degraded && decision.homophone_correction && typeof decision.homophone_correction === "object"
+        ? { ...searchClaim, context: { ...(searchClaim.context ?? {}), homophone_correction: decision.homophone_correction } }
+        : claimForRefine;
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
       const query = decision.action === "search" && !decision.degraded ? decision.query
         : supplement ? originalSourceQuery(primaryQuery, searchClaim) : "";
@@ -1482,7 +1562,9 @@ export function createVerifier(deps = {}) {
       else {
         seen.push(query);
         const second = await fetchOnce(query, "refine_search", supplement ?? search);
-        refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null };
+        refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null,
+          ...(englishRound ? { aliases: englishTerms } : {}),
+          ...(decision.action === "search" && decision.homophone_correction ? { homophone_correction: decision.homophone_correction } : {}) };
         if (second.blocked) stopReason = second.blocked;
         else if (second.ok && (second.results?.length || second.alternatives?.length)) {
           // 补查不删除首次的任何候选：两份结果合并去重后重新判断（来源选择仍是确定性规则）
@@ -1502,7 +1584,7 @@ export function createVerifier(deps = {}) {
           const promoted = merged.results.length > mergeSearchResults(first.results, []).length;
           if (refine.added <= 0 && !promoted) stopReason = "no_added_evidence";
           else {
-            const again = await evaluate(searchClaim, merged, now(), ctx.bodyLedger, scratch, judged, signal);
+            const again = await evaluate(secondClaim, merged, now(), ctx.bodyLedger, scratch, judged, signal, { videoMeta: ctx.videoMeta });
             if (again.verdict.assessment_reason === "judge_unavailable") stopReason = "model_unavailable";
             else {
               verdict = again.verdict;
@@ -1727,6 +1809,8 @@ export function createVerifier(deps = {}) {
       else {
         const claimQueue = mergeContinuations(retryFailed ? retryClaims : base.claims);
         const sharedPool = [];
+        const videoItem = store.getItem(contentId);
+        const videoMeta = videoItem ? { title: videoItem.title ?? "", topics: videoItem.topics ?? [], value_notes: videoItem.value_notes ?? null } : null;
         if (retryFailed && freshStored.length) {
           for (const reusedVerdict of freshStored) {
             round.reused++;
@@ -1765,7 +1849,7 @@ export function createVerifier(deps = {}) {
                 const verdict = await verifyClaim(
                   contentId,
                   current.claim,
-                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, sharedPool, force: options.force === true, runCtx },
+                  { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, sharedPool, force: options.force === true, runCtx, videoMeta },
                   budget,
                   current.index,
                   controller.signal,
@@ -1816,7 +1900,7 @@ export function createVerifier(deps = {}) {
               saveRound(round, runCtx);
             };
             try {
-              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, remainingClaims: claimQueue.length - index - 1, sharedPool, force: options.force === true, runCtx }, budget, index, controller.signal, onStep);
+              const verdict = await verifyClaim(contentId, claim, { basis: base.basis, coverage: base.coverage, gateOverride: base.gate_override === true, bodyLedger: ledger, activeStrategy, planLimits: activeLimits, searchTimeoutMs, remainingClaims: claimQueue.length - index - 1, sharedPool, force: options.force === true, runCtx, videoMeta }, budget, index, controller.signal, onStep);
               if (isRunStopped(runCtx)) break;
               round.checked++;
               round.results.push(verdict);

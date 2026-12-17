@@ -8,10 +8,13 @@
 | [tier-2.json](tier-2.json) | 可追溯的编辑部报道、测试和明确标注来源的平台栏目 |
 | [tier-3.json](tier-3.json) | 社区、聚合、参考资料与待复核主机 |
 | [legacy-sources.json](legacy-sources.json) | 四档兼容投影与专业视角共用的原有规则 |
+| [pinyin-index.json](pinyin-index.json) | 同音纠错校验用的无声调拼音反排表（由 Unihan_Readings.txt 离线生成，GB2312 常用字，含多音字） |
 
 每行至少填写 `host`、`publisher`、`scope`、`reason`。主机填小写，省略开头的 `www.`。默认仅匹配该主机，显式设置 `suffix: true` 时允许以点号为边界匹配子域。待复核项目用 `publisher: null` 和 `pending: true` 标记。
 
 `path`、`exclude`、`title`、`claim` 是大小写不敏感的正则，分别限制栏目路径、排除栏目、来源标题与断言范围。JSON 字符串中的反斜杠要转义。具体主机优先于父域，有栏目限制的规则优先于同主机的通用规则。厂商规则用 `category: "vendor"` 标识，适用于规格及自家产品文档。表外机构回退规则用 `category: "agency_fallback"`，只有标题中的机构能与断言范围对应时可用；不含地方本级限定且明确转发中央机构通知或国家标准的表外政务页面归入二档并按原发布机构归组。多发布者栏目用 `attribution: true`，正文摘要或标题中要有可追溯到名单发布者的出处（显式转载标注、规范新闻电头或一档机构标题前缀）。已确认的改名、译名和别名可填入 `aliases`。同一出版方的镜像应使用相同的 `publisher`。
+
+`encyclopedia: true` 标记有书面编审的百科条目，聚合层据此把二档票表述为「百科参考条目」。维基百科保持三档，仅在非时效学科/科普断言下由代码按其正文路径条件升档，不在名单里单独列二档规则。
 
 历史博查缓存按不同 URL 和不同查询统计。名单覆盖其中的 382 个主机、955 个不同 URL。
 

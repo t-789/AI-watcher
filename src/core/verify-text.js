@@ -36,6 +36,14 @@ const SEARCH_DETAIL = {
 
 const DIFF_LABEL = { number: "数字不同", time: "时间不同", scope: "范围不同" };
 
+// 同音纠错固定提示：不写「错误」「虚假」等定性词，只并列字幕原词与校验后的近音词。
+export function homophoneNote(correction) {
+  const original = typeof correction?.original === "string" ? correction.original.trim() : "";
+  const corrected = typeof correction?.corrected === "string" ? correction.corrected.trim() : "";
+  if (!original || !corrected || original === corrected) return "";
+  return "字幕写「" + original + "」，按近音词「" + corrected + "」核对。";
+}
+
 // ---- 来源卡的四类判据（docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.2）----
 // 逐条来源回答：它到底支持这句、与这句有出入、对象或条件对不上，还是题目相关但缺证据。
 // 全部由已存字段（stance / downgraded / scope / subject / basis / evidence）推出：不调模型、不发请求。
@@ -319,8 +327,16 @@ export function renderAssessmentBasis(value) {
   if (positive && negative) return positive + " 份独立来源支持这句，" + negative + " 份给出了不相符的说法。";
   const votes = positive ? support : contradict;
   const parts = [];
+  const encyclopediaVotes = (Array.isArray(value.assessment_sources) ? value.assessment_sources : [])
+    .filter((source) => source?.fact_vote === true && (source.stance === "support" || source.stance === "contradict") &&
+      source.fact_source?.encyclopedia === true).length;
   if (votes.tier1) parts.push(votes.tier1 + " 份一手记录");
-  if (votes.tier2) parts.push(votes.tier2 + " 份独立报道或实测");
+  if (votes.tier2) {
+    const reportVotes = Math.max(0, votes.tier2 - encyclopediaVotes);
+    if (encyclopediaVotes >= votes.tier2) parts.push(votes.tier2 + " 份百科参考条目");
+    else if (encyclopediaVotes > 0) parts.push(reportVotes + " 份独立报道或实测和" + encyclopediaVotes + " 份百科参考条目");
+    else parts.push(votes.tier2 + " 份独立报道或实测");
+  }
   return parts.join("和") + (positive ? "支持这句。" : "给出了与这句不相符的说法。");
 }
 
@@ -328,6 +344,8 @@ export function renderAssessmentBasis(value) {
 export function renderVerdict(v, ctx = {}) {
   const lines = [];
   lines.push("视频中的这句话：「" + (v.claim?.text ?? "") + "」");
+  const homophone = homophoneNote(v.homophone_correction ?? v.claim?.context?.homophone_correction);
+  if (homophone) lines.push(homophone);
   lines.push(headline(v));
   for (const s of v.sources ?? []) {
     const date = s.published_at ? "｜" + s.published_at : "";
@@ -456,4 +474,5 @@ export const TEMPLATE_STRINGS = [
   ...Object.values(GUARDIAN_BADGE),
   ...Object.values(GUARDIAN_BANNER),
   ...Object.values(GUARDIAN_REASON),
+  homophoneNote({ original: "甲", corrected: "乙" }),
 ];

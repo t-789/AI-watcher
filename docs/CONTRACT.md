@@ -198,20 +198,24 @@ recent: {
 | `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant / year_uncertain`。有判定时为 null。检索故障详情沿用 `detail`。`year_uncertain` 表示统计断言的年份疑似缺位，保留原句并提示核对原音。原本可计票的来源标记 `fact_exclusion="transcription_uncertain"` |
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
-| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion` |
+| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
 | `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
+| `standard_popup_suppressed` | 可选布尔值。标准模式下条件百科参与成票或同音纠错通道得到的结论为 `true`，表示即使进入 `auto_open_eligible` 也不主动弹窗；强护航沿用既有策略 |
+| `homophone_correction` | 可选 `{original, corrected}`。仅当 ASR/字幕同音纠错经静态拼音表四道硬门槛校验通过时出现，原句 `claim.text` 不改写；展示为「字幕写「原词」，按近音词「纠错词」核对」 |
 | `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` |
 | `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
 | `search_notes.additional_sources` | 当前轮评估中从补充候选送判的来源 URL，首查另存于 `first_pass.additional_sources`。仅记录候选，不代表有效票 |
 | `search_notes.first_pass.lead_count` | 可供补查规划的参考线索数，最多 4 条 |
 | `search_notes.first_pass` | agent 首查含按需正文的 `assessment / reason / judged / primary_sources / body_outcome`。后两项来源计数均指送判来源 |
 | `search_notes.gap / missing` | 首查缺口码和逐来源缺失项去重列表 |
-| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
+| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数；适用时附 `aliases`（首轮百科抽出的英文学名）与 `homophone_correction`。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
 | `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, alternatives, fetched_at, recovered, dropped, reason}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为常规条数，`alternatives` 为候选池中另外保留的条数，`dropped.irrelevant` 只描述字面筛选，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 
 `verdict`、`reason`、`counts`、`sources`、`related` 和 `text` 仍提供旧四档兼容视图。只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。
 
 策略 `2026-12-16c` 兼容增补 `claim.plan`、`claim.source` 和 `claim.context.aliases / referent`。旧记录可从 `search_notes.plan` 恢复，预算待办保留至多七条邻行，每条至多 180 字。规划阶段和立场判断使用原句，按年核验时在上下文标出 `focus_year`。
+
+策略 `2026-12-17a` 兼容增补非时效学科/科普来源策略与同音兜底字段：`fact_source.encyclopedia` 标识编审制百科条目，`fact_source.conditional_encyclopedia` 标识仅因非时效学科策略才临时升到二档的维基百科正文条目；`standard_popup_suppressed` 与 `homophone_correction` 只在适用时出现。`claim.context.aliases` 可包含由首轮百科原文逐字抽取并校验的英文学名，供二轮检索使用。`search_notes.refine` 可附带 `aliases` 与 `homophone_correction` 便于复核。旧记录缺少这些字段时按原规则处理。
 
 分年结果可带 `parts: [{year, query, assessment, assessment_label, assessment_reason, sources}]`。每项的 `sources` 沿用 `assessment_sources` 的逐来源结构，`fact_vote` 仅对该项生效。顶层字段始终指整句，两个首查按顺序写入 `search_notes.search_runs`。同起点重复续句在读取和调度时合并，保留原始库行。
 
