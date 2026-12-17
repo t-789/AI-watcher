@@ -19,7 +19,7 @@ ContentItem = {
   desc, comments: string[], tags: string[], // 只存用户可见的简介/热评/视频页标签，截断（desc ≤ 800 字，comments ≤ 8 条，tags ≤ 12 个）
   topics: [{ t, w }],                   // 空数组 = 未知，不强行归类
   facets: [],                           // 事件信息维度，首版留空
-  value_notes: null | Record,           // AI 的结构化价值线索
+  value_notes: null | Record,           // AI 的结构化价值线索；含 content_type（资讯/教程/评测/观点/vlog/课程等）
   origin: "real" | "reference" | "synthetic",
   annotation: { status: "pending"|"ai"|"manual"|"unknown", model, at }
 }
@@ -49,10 +49,11 @@ POST /api/ingest
   actions: [{ action_type, url?, title?, at, watch_seconds? }],
   page: {        // 仅视频页/需要时
     title?, url, author?, author_id?, desc?, tags?: string[], comments?: string[],
-    duration_s?, view_count?, danmaku_count?, published_at?
+    duration_s?, view_count?, danmaku_count?, published_at?  // tags：视频页已渲染的标签（只读 DOM；去重、单标签 ≤24 字、最多 12 个；取不到为 []）
   } | null
 }
 ```
+视频页标签写入 `ContentItem.tags`（`string[]`，不占 `facets`；旧库启动时由 `ALTER TABLE items ADD COLUMN tags` 兼容补列，旧行默认空数组）。`value_notes.content_type` 新增可选值 `课程`（系统课程/应试同步课）。首页卡片先入库为 `unknown` 的内容，在后续视频页补入 `desc` 或 `tags` 时会重新入队本地打标（`labeler.enqueue(items, { force: true })` 只强制重标 `unknown`，不动已标好的 `local`/`ai` 与人工更正）；核验前 `resolveItem` 也会对补入简介/标签或本地规则版本过期的条目同步重标。本地标注版本为 `LOCAL_LABEL_VERSION`（当前 `local-13-v2`）。本地分类顺序：分区号/分区名 → 标题+UP 名词表 → 静态字 n-gram 模型 → 视频页标签回退（`cat_source="inferred_tags"`）→ 简介回退（`cat_source="inferred_desc"`）；标题已能判时不拿补充信息改判，也不把长简介拼进标题 n-gram。
 服务端负责：`content_id = sha1(platform + canonical_key)`、曝光去重（`exposure_id = sha1(session_id|content_id|page_context|visit_seq)`，同一页面会话内同一内容只计一次曝光；新会话/新加载再增加 → 这样重复曝光率才有意义）。对于 B 站多分 P 视频，曝光、推荐候选与 open/watch 行为继续按 BV 归并；字幕、观看覆盖、事实核验进度/结论与事件补充按 `canonicalizePartUrl` 隔离（无参数与 `p=1` 归并，`p>=2` 保留 `?p=<n>`，剔除追踪参数）。
 
 ### 字幕与观看区间
@@ -190,6 +191,8 @@ recent: {
 手动启动优先重核旧策略结果，测试期间普通手动批次上限为 20。旧指代无法从已采集前文定位时保留 `ambiguous_entity`。新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
 
 自策略 `2026-12-15a` 起，来源可用 `basis="brand_model"` 记录组合型号绑定。正文证据可附 `summary_stance` 和 `summary_downgraded`，分别保留摘要原方向和降级原因。这两个历史字段不参与正文计票。当前判定使用本次的 `scope`、`downgraded` 和 `uncovered`，最终计票以 `fact_vote` 和适用时的 `fact_exclusion` 为准。抽取与立场缓存按新版本隔离，旧结论可查、可重核。
+
+策略 `2026-12-17d` 兼容增补：三档门控的 `gate.excludedTypes`（默认 `["课程"]`）先于类型放行检查，命中时返回 `not_applicable`（`「课程」类系统教学内容默认不自动核验`），手动 `override_gate` 仍可核验；`claim.context.en_aliases` 是规划器给出的、经代码校验的纯中文科学对象英文写法（≤2 个，3–48 字符，仅拉丁字母/空格/连字符/撇号、无数字），仅用于英文学术/科研来源的选源覆盖与主体绑定，`basis="cross_lang_academic"` 标识该通道；中文非型号近义主体（如「克隆小鼠/克隆鼠」「物理奖/物理学奖」）可记 `basis="compound_award_subject"` 等受控依据，型号/尺寸/版本/年份仍严格拦截。正文补查的轮次字段 `body_fetch` 增补 `attempts` 与 `limit_attempts`（`ledger.pages` 只计有效非空页）。`policy_version` / `evidence_policy_version` 变化后的旧结论进入待重核。
 
 | 字段 | 含义 |
 | --- | --- |

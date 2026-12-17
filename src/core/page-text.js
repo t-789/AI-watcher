@@ -23,6 +23,9 @@ const BLOCK_TAGS = new Set([
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 
 const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const META_RE = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const META_ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+const ABSTRACT_META_NAMES = new Set(["citation_abstract", "dc.description"]);
 
 const NAMED_ENTITIES = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’",
@@ -46,9 +49,7 @@ export function htmlToParagraphs(html, options = {}) {
   let skip = null; // { tag, depth }：当前整块跳过区域的标签与同名嵌套深度
   let cursor = 0;
 
-  const flush = () => {
-    const text = cleanText(buffer);
-    buffer = "";
+  const pushParagraph = (text) => {
     if (!text) return;
     const chars = [...text];
     if (chars.length < minParagraphChars) return;
@@ -58,6 +59,16 @@ export function htmlToParagraphs(html, options = {}) {
     seen.add(key);
     if (paragraphs.length >= maxParagraphs) return;
     paragraphs.push({ index: paragraphs.length, text: bounded });
+  };
+
+  // 学术页摘要兜底：citation_abstract / dc.description 的 meta 摘要作为高优先候选段，
+  // 排在普通正文之前，仍受 min/maxParagraphChars 与 maxParagraphs 约束。
+  for (const abstractText of readMetaAbstracts(source)) pushParagraph(cleanText(abstractText));
+
+  const flush = () => {
+    const text = cleanText(buffer);
+    buffer = "";
+    pushParagraph(text);
   };
 
   TAG_RE.lastIndex = 0;
@@ -94,6 +105,23 @@ export function htmlToParagraphs(html, options = {}) {
   return paragraphs;
 }
 
+function readMetaAbstracts(source) {
+  const abstracts = [];
+  META_RE.lastIndex = 0;
+  for (let match = META_RE.exec(source); match; match = META_RE.exec(source)) {
+    const attrs = new Map();
+    META_ATTR_RE.lastIndex = 0;
+    for (let attr = META_ATTR_RE.exec(match[1]); attr; attr = META_ATTR_RE.exec(match[1])) {
+      attrs.set(attr[1].toLowerCase(), attr[2] ?? attr[3] ?? attr[4] ?? "");
+    }
+    const name = String(attrs.get("name") ?? "").trim().toLowerCase();
+    if (!ABSTRACT_META_NAMES.has(name)) continue;
+    const content = String(attrs.get("content") ?? "").trim();
+    if (content) abstracts.push(content);
+  }
+  return abstracts;
+}
+
 // 在已抽取的段落里定位 1–2 段：分值越高的段落越可能承载断言要求的对象/指标/数值。
 // 第二条只在"相邻段"里取（邻句补上下文），取不到就只返回一段。顺序按段落序，结果确定。
 const ANCHOR_WEIGHT = 3;
@@ -121,7 +149,7 @@ export function locateParagraphs(paragraphs, options = {}) {
     const reasons = [];
     let score = 0;
     for (const needle of anchors) {
-      if (hay.includes(needle.toLowerCase())) {
+      if (matchesNeedle(hay, needle)) {
         score += ANCHOR_WEIGHT;
         reasons.push("anchor:" + needle);
       }
@@ -137,7 +165,7 @@ export function locateParagraphs(paragraphs, options = {}) {
       reasons.push("metric:" + metric);
     }
     for (const needle of keywords) {
-      if (hay.includes(needle.toLowerCase())) {
+      if (matchesNeedle(hay, needle)) {
         score += KEYWORD_WEIGHT;
         reasons.push("keyword:" + needle);
       }
@@ -162,6 +190,28 @@ export function locateParagraphs(paragraphs, options = {}) {
   }
   chosen.sort((a, b) => a.position - b.position);
   return chosen.map(({ index, score, reasons }) => ({ index, score, reasons }));
+}
+
+// 中文/混合词沿用子串匹配；纯拉丁词按词边界匹配（大小写不敏感，允许常见屈折词尾与连字符/空格互换），
+// 短词不做无边界子串兜底，避免 rat 命中 rate、gene 命中 general 这类碎片误命中。
+function matchesNeedle(hay, needle) {
+  const lower = needle.toLowerCase().trim();
+  if (!lower) return false;
+  if (!/[a-z]/.test(lower) || /[\u3400-\u9fff]/.test(lower)) return hay.includes(lower);
+  const words = lower.split(/[\s-]+/).filter(Boolean);
+  if (!words.length) return false;
+  const pattern = words.map(escapeRegExp).join("[\\s-]+");
+  const letters = lower.replace(/[^a-z]/g, "");
+  const suffix = /[a-z]$/.test(lower) ? (letters.length >= 5 ? "(?:s|es|ed|d|ing|ly)?" : "s?") : "";
+  const left = /^[a-z]+$/.test(lower) ? "(?<![a-z])" : "(?<![a-z0-9])";
+  const boundary = new RegExp(left + pattern + suffix + "(?![a-z0-9])");
+  if (boundary.test(hay)) return true;
+  // 较长拉丁词允许子串兜底（如 diatom → diatomaceous、methylation → hypermethylation）
+  return letters.length >= 6 && hay.includes(lower);
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function uniqueNeedles(values) {

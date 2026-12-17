@@ -18,6 +18,9 @@ function resolveGatePolicy(policy) {
     eligibleTypes: base.eligibleTypes === null
       ? null
       : (Array.isArray(base.eligibleTypes) ? base.eligibleTypes : fallback.eligibleTypes),
+    excludedTypes: base.excludedTypes === null
+      ? []
+      : (Array.isArray(base.excludedTypes) ? base.excludedTypes : (fallback.excludedTypes ?? [])),
     strictTypeTopics: Array.isArray(base.strictTypeTopics) ? base.strictTypeTopics : fallback.strictTypeTopics,
   };
 }
@@ -34,6 +37,9 @@ export function gateVerification(item, policy) {
 
   if (annotation === "pending") {
     return { status: "pending", reason: "内容还没有完成打标" };
+  }
+  if (contentType && gatePolicy.excludedTypes.includes(contentType)) {
+    return { status: "not_applicable", reason: "「" + contentType + "」类系统教学内容默认不自动核验" };
   }
   const topicIds = topics.map((entry) => entry?.t).filter(Boolean);
   const matchedTopics = topicIds.filter((t) => gatePolicy.eligibleTopics.includes(t));

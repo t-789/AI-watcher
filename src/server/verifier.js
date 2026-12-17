@@ -25,6 +25,26 @@ const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"])
 // 历史缓存/旧数据中可能混入 qualifiers 的纯统计数值：anchorsOf 跳过，避免把待核数值送入 scopeAnchors。
 const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万|亿|‰|%|％|万人|万对|亿元|万元|个百分点)$/;
 
+// 英文正文定位词：从问题/检索查询/待核证据里取长度 ≥3 的拉丁实词，剔除常见停用词。
+const ENGLISH_LOCATOR_STOPWORDS = new Set([
+  "the", "and", "for", "with", "from", "that", "this", "these", "those", "was", "were", "are", "has", "have", "had",
+  "not", "but", "its", "their", "into", "about", "over", "under", "after", "before", "between", "during", "through",
+  "which", "while", "what", "when", "where", "who", "whom", "why", "how", "than", "then", "also", "only", "more", "most",
+  "such", "can", "could", "may", "might", "will", "would", "should", "does", "did", "done", "been", "being", "one", "two", "three",
+]);
+function englishLocatorWords(...values) {
+  const out = [];
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    for (const word of value.match(/[A-Za-z][A-Za-z0-9-]{2,}/g) ?? []) {
+      const lower = word.toLowerCase();
+      if (ENGLISH_LOCATOR_STOPWORDS.has(lower) || out.includes(lower)) continue;
+      out.push(lower);
+    }
+  }
+  return out;
+}
+
 export function createVerifier(deps = {}) {
   const store = deps.store;
   const ai = deps.ai;
@@ -41,7 +61,14 @@ export function createVerifier(deps = {}) {
   function resolveItem(contentId) {
     const item = store.getItem(contentId);
     if (!item) return null;
-    if ((item.annotation?.status ?? "pending") === "pending" && localLabel) {
+    if (!localLabel) return item;
+    const status = item.annotation?.status ?? "pending";
+    const stale = item.annotation?.label_version !== localVersion;
+    const hasEvidence = Boolean(item.desc) || (Array.isArray(item.tags) && item.tags.length > 0);
+    // pending：首次打标；unknown 补入简介/标签，或本地规则版本过期：在门控前同步重跑一次，不依赖异步队列。
+    const shouldLabel = status === "pending" || ((status === "local" || status === "unknown") && stale)
+      || (status === "unknown" && hasEvidence);
+    if (shouldLabel) {
       try {
         const label = localLabel(item);
         if (label) {
@@ -50,21 +77,24 @@ export function createVerifier(deps = {}) {
           const valueNotes = label.content_type
             ? { ...(item.value_notes && typeof item.value_notes === "object" ? item.value_notes : {}), content_type: label.content_type }
             : (item.value_notes ?? null);
-          return store.upsertItem({
-            ...item,
-            topics,
-            value_notes: valueNotes,
-            annotation: {
-              status: hasCategory ? "local" : "unknown",
-              model: "local-13",
-              at: now(),
-              engine: "local",
-              label_version: localVersion,
-              category: label.cat_l1 ?? null,
-              category_source: label.cat_source ?? "unknown",
-              category_conf: typeof label.cat_conf === "number" ? label.cat_conf : 0,
-            },
-          });
+          const annotation = {
+            status: hasCategory ? "local" : "unknown",
+            model: "local-13",
+            at: now(),
+            engine: "local",
+            label_version: localVersion,
+            category: label.cat_l1 ?? null,
+            category_source: label.cat_source ?? "unknown",
+            category_conf: typeof label.cat_conf === "number" ? label.cat_conf : 0,
+          };
+          // 结果没变就不重复写库：unknown 且简介/标签仍在时，每次核验都会走到这里。
+          const prev = item.annotation ?? {};
+          const sameAnnotation = prev.status === annotation.status && prev.label_version === annotation.label_version
+            && prev.category === annotation.category && prev.category_source === annotation.category_source
+            && prev.category_conf === annotation.category_conf;
+          const sameNotes = (item.value_notes?.content_type ?? null) === (valueNotes?.content_type ?? null);
+          if (sameAnnotation && sameNotes && JSON.stringify(item.topics ?? []) === JSON.stringify(topics)) return item;
+          return store.upsertItem({ ...item, topics, value_notes: valueNotes, annotation });
         }
       } catch (error) {
         log("[verifier] local label failed:", error?.message ?? error);
@@ -156,9 +186,11 @@ export function createVerifier(deps = {}) {
   const pageReader = deps.pageReader ?? null;
   const bodyFetch = {
     defaultEnabled: deps.bodyFetch?.defaultEnabled ?? Boolean(pageReader),
-    maxPagesPerRound: Number.isFinite(deps.bodyFetch?.maxPagesPerRound) ? Math.max(1, Math.min(4, deps.bodyFetch.maxPagesPerRound)) : FETCH.maxPagesPerRound,
+    maxPagesPerRound: Number.isFinite(deps.bodyFetch?.maxPagesPerRound) ? Math.max(1, Math.min(8, deps.bodyFetch.maxPagesPerRound)) : FETCH.maxPagesPerRound,
+    maxAttemptsPerRound: Number.isFinite(deps.bodyFetch?.maxAttemptsPerRound) ? Math.max(1, deps.bodyFetch.maxAttemptsPerRound) : (FETCH.maxAttemptsPerRound ?? 8),
+    maxAttemptsForClaim: Number.isFinite(deps.bodyFetch?.maxAttemptsForClaim) ? Math.max(1, deps.bodyFetch.maxAttemptsForClaim) : (FETCH.maxAttemptsForClaim ?? 3),
     maxPerClaim: 1,
-    evidencePolicyVersion: FETCH.evidencePolicyVersion ?? 1,
+    evidencePolicyVersion: FETCH.evidencePolicyVersion ?? 2,
   };
   const bodyFetchEnabledFor = (profile) => {
     if (!pageReader) return false;
@@ -220,9 +252,18 @@ export function createVerifier(deps = {}) {
   function bodyLocator(claim) {
     const anchors = (Array.isArray(claim?.plan?.anchors) ? claim.plan.anchors : []).map((a) => String(a?.quote ?? "")).filter(Boolean);
     for (const entry of Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : []) if (entry) anchors.push(String(entry));
+    // 已验证别名与规划器给出的英文学名：让英文学术论文的 Abstract / Results 段落也能被定位到。
+    for (const field of ["aliases", "en_aliases"]) {
+      const list = claim?.context?.[field];
+      if (!Array.isArray(list)) continue;
+      for (const entry of list) if (typeof entry === "string" && entry.trim()) anchors.push(entry.trim());
+    }
     const numbers = extractLocatorNumbers(claim?.text ?? "");
     const keywords = extractLocatorKeywords(claim?.text ?? "");
-    return { anchors: [...new Set(anchors)].slice(0, 8), numbers, metric: metricKeysOf("", claim?.text ?? "")[0] ?? "", keywords };
+    for (const word of englishLocatorWords(claim?.plan?.question, claim?.query, claim?.plan?.evidence_needed)) {
+      if (!keywords.includes(word)) keywords.push(word);
+    }
+    return { anchors: [...new Set(anchors)].slice(0, 12), numbers, metric: metricKeysOf("", claim?.text ?? "")[0] ?? "", keywords };
   }
   // 一条断言最多送 1 页进模型复判；若首位候选抓空（0 段）、无相关段落，或仅弱匹配（score < 6）且本轮尚有页数预算，
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
@@ -230,18 +271,18 @@ export function createVerifier(deps = {}) {
   async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = [], signal = null, meta = null) {
     const key = claimIdentity(claim);
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
-    if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound) return null;
+    if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound || ledger.attempts >= bodyFetch.maxAttemptsPerRound) return null;
     const targets = pickBodyTargets(list, alternates);
     if (!targets.length) return null;
     const tried = ledger.tried.get(key) ?? new Set();
     ledger.tried.set(key, tried);
     let lastNote = null;
     let bestCandidate = null;
-    const maxAttemptsForClaim = Math.max(2, bodyFetch.maxPagesPerRound + 1);
+    const maxAttemptsForClaim = bodyFetch.maxAttemptsForClaim;
     const locator = bodyLocator(claim);
     for (const target of targets) {
       if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) break;
-      if (ledger.pages >= bodyFetch.maxPagesPerRound || tried.size >= maxAttemptsForClaim) break;
+      if (ledger.pages >= bodyFetch.maxPagesPerRound || ledger.attempts >= bodyFetch.maxAttemptsPerRound || tried.size >= maxAttemptsForClaim) break;
       if (tried.has(target.url)) continue;
       tried.add(target.url);
       ledger.attempts += 1;
@@ -256,7 +297,7 @@ export function createVerifier(deps = {}) {
       ledger.elapsed_ms += elapsed;
       const item = { claim: claim.text.slice(0, 40), source_id: target.source_id, url: target.url, ok: page?.ok === true, reason: page?.reason ?? null, elapsed_ms: page?.elapsed_ms ?? elapsed, from_cache: page?.from_cache === true };
       if (!page?.ok) {
-        ledger.pages += 1;
+        // 失败页不占有效页预算，只记尝试次数（ledger.attempts 在读取前已累计）。
         lastNote = { ...item, outcome: "fetch_failed" };
         ledger.items.push(lastNote);
         continue;
@@ -1392,7 +1433,7 @@ export function createVerifier(deps = {}) {
               };
             }
             const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
-              : supplement ? originalSourceQuery(sub.query, sub, { topics: ctx.videoMeta?.topics }) : "";
+              : supplement ? originalSourceQuery(sub.query, sub, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(sub, ctx.videoMeta, now()), englishTerms }) : "";
             if (refineQuery) {
               const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, claimIndex);
               if (!signal?.aborted && !isRunStopped(ctx.runCtx) && second.ok && (second.results?.length || second.alternatives?.length)) {
@@ -1633,7 +1674,7 @@ export function createVerifier(deps = {}) {
       }
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
       const query = decision.action === "search" && !decision.degraded ? decision.query
-        : supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics }) : "";
+        : supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now()), englishTerms }) : "";
       if (!query) stopReason = decision.degraded ? "model_unavailable" : decision.reason ?? "model_stop";
       else {
         seen.push(query);
@@ -2099,7 +2140,7 @@ export function createVerifier(deps = {}) {
         round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed || recheckStored ? cleanLimits(activeLimits) : null);
         // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
         round.body_fetch = ledger
-          ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }
+          ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, attempts: ledger.attempts, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, limit_attempts: bodyFetch.maxAttemptsPerRound, items: ledger.items.slice(0, 12) }
           : { enabled: false };
         round.finished_at = now();
         round.elapsed_ms = Math.max(0, round.finished_at - round.at);

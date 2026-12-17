@@ -6,6 +6,7 @@ import { createStore } from "../../src/server/store.js";
 import { createVerifier } from "../../src/server/verifier.js";
 import { createAI } from "../../src/server/ai.js";
 import { contentIdFor, canonicalizeUrl } from "../../src/server/app.js";
+import { FETCH } from "../../src/core/constants.js";
 
 const T0 = Date.parse("2026-11-21T08:00:00Z");
 const URL = "https://www.bilibili.com/video/BVtestbody/";
@@ -119,7 +120,7 @@ test("开关默认关闭：不给 pageReader 就不读网页，模型也看不�
   assert.ok(source.snippet && source.snippet.length <= 200, "来源卡要能显示实际参与判断的摘要");
 });
 
-test("每轮最多读 2 页：三条都够条件也只读两页，其余如实记未补查", async () => {
+test("每轮页数预算为 4：三条都够条件时各读一页，不超过上限", async () => {
   const store = seed();
   const claims = [0, 1, 2].map((i) => ({ ...CLAIM, text: CLAIM.text + "（第" + (i + 1) + "条）", query: CLAIM.query + " " + i }));
   const { ai } = routedAI(claims, {
@@ -130,8 +131,9 @@ test("每轮最多读 2 页：三条都够条件也只读两页，其余如实�
   const verifier = createVerifier({ store, ai, search: fakeSearch(), pageReader: reader, now: () => T0 });
   const out = await verifier.run(ID, { force: true, trigger: "manual" });
   assert.equal(out.last_round.status, "done", JSON.stringify(out.last_round.errors));
-  assert.equal(reader.reads.length, 2, "每轮最多 2 页（试验预算）");
-  assert.equal(out.last_round.body_fetch.pages, 2);
+  assert.equal(reader.reads.length, 3, "三条断言各读一页");
+  assert.ok(reader.reads.length <= FETCH.maxPagesPerRound, "未超过每轮 4 页上限");
+  assert.equal(out.last_round.body_fetch.pages, 3);
   assert.equal(out.last_round.body_fetch.changed, 0, "正文也没找到对应证据时保留摘要判定");
 });
 

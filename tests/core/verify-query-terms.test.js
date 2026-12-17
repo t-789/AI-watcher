@@ -125,10 +125,11 @@ test("首轮同音替换封顶 weak_* 并抑制标准弹窗；固定提示不含
   assert.ok(queryCorrectionNote({ original: "机制", corrected: "基质", kind: "homophone", verified: false }).includes("未通过同音校验"));
 });
 
-test("补查兜底后缀按主题选择：科普用教材，不再用官方公告", () => {
+test("补查兜底后缀按主题选择：科普按语义用研究，不再用教材或官方公告", () => {
   const query = originalSourceQuery("特殊状态叶绿素a 光能 转化 电能", { kind: "event" }, { topics: [{ t: "science", w: 1 }] });
-  assert.ok(query.endsWith("教材"));
+  assert.ok(query.endsWith("研究"));
   assert.ok(!query.includes("官方公告"));
+  assert.ok(!query.includes("教材"));
   const eventQuery = originalSourceQuery("某事件 发生", { kind: "event" }, { topics: [] });
   assert.ok(eventQuery.endsWith("官方公告"));
 });

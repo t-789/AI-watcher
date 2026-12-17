@@ -2,6 +2,7 @@
 // 实测教训（docs/IDEAS.md §3.1）：引擎会被验证码/限流、结果里有噪声、摘要里有样式代码。
 // 所以这里要做：串行+最小间隔、缓存、每日额度、引擎熔断、确定性相关度过滤、摘要清洗。
 import { isIP } from "node:net";
+import { networkInterfaces as osNetworkInterfaces } from "node:os";
 import { lookup as dnsLookup } from "node:dns/promises";
 import { request as httpsRequest } from "node:https";
 import { request as httpRequest } from "node:http";
@@ -780,9 +781,111 @@ export function isPublicAddress(address) {
   return /^[23][0-9a-f]{0,3}:/i.test(address) && !/^(?:2001:(?:db8|0|2|10|20):|2002:|3fff:)/i.test(address);
 }
 
+// Fake-IP TUN 保留网段：IPv4 198.18.0.0/15（RFC 2544）、IPv6 2001:2::/48（RFC 5180）。
+// 只作为本机存在同族虚拟网卡时的专用放行通道，不改变 isPublicAddress 的默认语义。
+export function isFakeIpAddress(address) {
+  if (typeof address !== "string") return false;
+  const family = isIP(address);
+  if (family === 4) {
+    const [a, b] = address.split(".").map(Number);
+    return a === 198 && (b === 18 || b === 19);
+  }
+  if (family === 6) {
+    const hextets = ipv6Hextets(address);
+    return Boolean(hextets) && hextets[0] === 0x2001 && hextets[1] === 0x0002 && hextets[2] === 0x0000;
+  }
+  return false;
+}
+
+function ipv6Hextets(address) {
+  let text = String(address).toLowerCase();
+  const zone = text.indexOf("%");
+  if (zone >= 0) text = text.slice(0, zone);
+  // 末尾内嵌 IPv4（::ffff:127.0.0.1 等）先折算成两个 16 位分组
+  const lastColon = text.lastIndexOf(":");
+  const tail = text.slice(lastColon + 1);
+  if (tail.includes(".")) {
+    const octets = tail.split(".").map(Number);
+    if (octets.length !== 4 || octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+    text = text.slice(0, lastColon + 1) + ((octets[0] << 8) | octets[1]).toString(16) + ":" + ((octets[2] << 8) | octets[3]).toString(16);
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const rest = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - head.length - rest.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 0) return null;
+  const all = [...head, ...Array(Math.max(0, missing)).fill("0"), ...rest];
+  if (all.length !== 8) return null;
+  const nums = all.map((part) => parseInt(part, 16));
+  if (nums.some((n) => !Number.isFinite(n) || n < 0 || n > 0xffff)) return null;
+  return nums;
+}
+
+const FAKE_IP_FAMILY_TTL_MS = 5000;
+let fakeIpFamilyCache = null;
+
+// 扫描非 internal 网卡，判断本机是否存在同族 Fake-IP 虚拟网卡地址；默认实现带 5 秒 TTL 缓存，注入实现时跳过缓存。
+export function detectLocalFakeIpFamilies(networkInterfacesImpl = osNetworkInterfaces) {
+  const useCache = networkInterfacesImpl === osNetworkInterfaces;
+  if (useCache && fakeIpFamilyCache && Date.now() - fakeIpFamilyCache.at < FAKE_IP_FAMILY_TTL_MS) {
+    return { ...fakeIpFamilyCache.value };
+  }
+  const families = { ipv4: false, ipv6: false };
+  try {
+    const interfaces = networkInterfacesImpl?.() ?? {};
+    for (const entries of Object.values(interfaces)) {
+      for (const entry of Array.isArray(entries) ? entries : []) {
+        if (!entry || entry.internal === true) continue;
+        const family = isIP(entry.address);
+        if (family === 4 && isFakeIpAddress(entry.address)) families.ipv4 = true;
+        else if (family === 6 && isFakeIpAddress(entry.address)) families.ipv6 = true;
+      }
+    }
+  } catch {
+    return { ipv4: false, ipv6: false };
+  }
+  if (useCache) fakeIpFamilyCache = { at: Date.now(), value: { ...families } };
+  return families;
+}
+
+// 解析结果是否允许连接，并给出要固定连接的地址；不允许时返回 null。
+// 默认通道：全部地址都是公网地址（isPublicAddress）→ 固定连接 addresses[0]（原行为）。
+// Fake-IP TUN 专用通道（仅默认通道未通过时评估）必须同时满足：
+//   1) 本次解析出的全部地址都在 Fake-IP 保留网段，不允许混入回环/私网/其它保留地址；
+//   2) 至少有一个地址的地址族本机存在同族 Fake-IP 虚拟网卡；固定连接该地址。
+// 双栈 DNS 在只有 IPv4 Fake-IP 网卡时（Clash TUN 常见）会同时返回 IPv4 与 IPv6 的 Fake-IP，
+// 此时选 IPv4 地址固定连接；IPv6-only 解析在只有 IPv4 网卡时仍然拒绝。
+// options.networkInterfacesImpl 可注入（测试用），默认读本机 os.networkInterfaces()。
+export function pinnedResolvedAddress(addresses, options = {}) {
+  const list = Array.isArray(addresses) ? addresses.filter((entry) => entry && typeof entry.address === "string") : [];
+  if (!list.length) return null;
+  if (list.every((entry) => isPublicAddress(entry.address))) return list[0];
+  if (!list.every((entry) => isFakeIpAddress(entry.address))) return null;
+  const families = detectLocalFakeIpFamilies(options.networkInterfacesImpl);
+  return list.find((entry) => {
+    const family = isIP(entry.address);
+    return (family === 4 && families.ipv4) || (family === 6 && families.ipv6);
+  }) ?? null;
+}
+export function isAllowedResolvedAddresses(addresses, options = {}) {
+  return Boolean(pinnedResolvedAddress(addresses, options));
+}
+
+// 把连接固定到已校验地址：requestPinned 与 requestHead 共用，不再走系统 DNS。
+export function pinnedLookup(address) {
+  const target = typeof address === "string" ? { address, family: isIP(address) } : address ?? {};
+  const family = Number(target.family) || isIP(target.address);
+  return (_hostname, lookupOptions, callback) => {
+    if (lookupOptions?.all) callback(null, [{ address: target.address, family }]);
+    else callback(null, target.address, family);
+  };
+}
+
 export function createSourceLinkChecker(options = {}) {
   const now = options.now ?? (() => Date.now());
   const resolve = options.lookupImpl ?? dnsLookup;
+  const networkInterfacesImpl = options.networkInterfacesImpl;
   const timeoutMs = options.timeoutMs ?? 6000;
   const cache = new Map(), inflight = new Map();
   let day = "", used = 0;
@@ -798,10 +901,11 @@ export function createSourceLinkChecker(options = {}) {
         resolve(host, { all: true }),
         new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true })),
       ]);
-      if (!addresses.length || addresses.some((a) => !isPublicAddress(a.address))) return { state: "blocked", http_status: null };
+      const pinned = pinnedResolvedAddress(addresses, { networkInterfacesImpl });
+      if (!pinned) return { state: "blocked", http_status: null };
       const result = options.fetchImpl
         ? await options.fetchImpl(url.href, { method: "HEAD", redirect: "manual", signal })
-        : await requestHead(url, addresses[0], signal);
+        : await requestHead(url, pinned, signal);
       const status = result.status;
       if ([301, 302, 303, 307, 308].includes(status)) {
         const location = result.headers.get("location");
@@ -844,7 +948,8 @@ const PAGE_HEADERS = {
   accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
   "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
   "accept-encoding": "identity", // 自己解压等于多一条出错路径，直接要原文
-  "user-agent": "AI-Watcher/0.1 (page-read)",
+  // 常规 Mozilla/5.0 兼容写法仍保留 AI-Watcher 标识。实测 PubMed 的 203 小壳页是需 Cookie/JS 的页面（换 UA 仍为同类响应），不靠 UA 解决。
+  "user-agent": "Mozilla/5.0 (compatible; AI-Watcher/0.1; page-read)",
 };
 const REDIRECT_STATUS = [301, 302, 303, 307, 308];
 const RESTRICTED_STATUS = [401, 403, 407, 429, 451];
@@ -852,6 +957,7 @@ const RESTRICTED_STATUS = [401, 403, 407, 429, 451];
 export function createPageReader(options = {}) {
   const now = options.now ?? (() => Date.now());
   const resolve = options.lookupImpl ?? dnsLookup;
+  const networkInterfacesImpl = options.networkInterfacesImpl;
   const fetchImpl = typeof options.fetchImpl === "function" ? options.fetchImpl : null;
   const raw = options.limits ?? {};
   const limits = {
@@ -916,15 +1022,16 @@ export function createPageReader(options = {}) {
       } catch (error) {
         return fail(signal.aborted || error?.name === "TimeoutError" ? "timeout" : "unreachable", { final_url: finalUrl() });
       }
-      // 解析到任何一个非公开地址就整页放弃：不给"公共域名指向内网"留后门
-      if (!Array.isArray(addresses) || !addresses.length || addresses.some((entry) => !isPublicAddress(entry?.address))) {
+      // 默认只放行全部公网地址；Fake-IP 专用通道要求全为 Fake-IP 且本机有同族虚拟网卡
+      const pinned = pinnedResolvedAddress(addresses, { networkInterfacesImpl });
+      if (!pinned) {
         return fail("blocked", { final_url: finalUrl() });
       }
       let response;
       try {
         response = fetchImpl
           ? await fetchImpl(url.href, { method: "GET", redirect: "manual", headers: { ...PAGE_HEADERS }, signal })
-          : await requestPinned(url, addresses[0], signal);
+          : await requestPinned(url, pinned, signal);
       } catch (error) {
         return fail(signal.aborted || error?.name === "TimeoutError" ? "timeout" : "unreachable", { final_url: finalUrl() });
       }
@@ -1108,7 +1215,7 @@ function requestPinned(url, address, signal) {
       method: "GET",
       signal,
       // 连接固定到已经校验过的地址，解析结果不再参与
-      lookup: (_hostname, lookupOptions, callback) => lookupOptions?.all ? callback(null, [address]) : callback(null, address.address, address.family),
+      lookup: pinnedLookup(address),
       headers: PAGE_HEADERS,
     }, (res) => {
       resolvePromise({
@@ -1126,7 +1233,7 @@ function requestHead(url, address, signal) {
   return new Promise((resolve, reject) => {
     const transport = url.protocol === "https:" ? httpsRequest : httpRequest;
     const req = transport(url, { method: "HEAD", signal,
-      lookup: (_hostname, lookupOptions, callback) => lookupOptions.all ? callback(null, [address]) : callback(null, address.address, address.family),
+      lookup: pinnedLookup(address),
       headers: { "user-agent": "AI-Watcher/0.1 (source-link-check)", accept: "text/html" },
     }, (res) => {
       const location = res.headers.location;

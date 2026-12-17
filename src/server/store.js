@@ -732,6 +732,16 @@ function mergeItem(existing, incoming) {
     : incomingAnnotation && incomingAnnotation.status && incomingAnnotation.status !== "pending"
       ? incomingAnnotation
       : existing.annotation;
+  const incomingNotes = incoming.value_notes;
+  const existingNotes = existing.value_notes;
+  const valueNotes = manual
+    ? existingNotes
+    : incomingNotes && typeof incomingNotes === "object" && !Array.isArray(incomingNotes)
+      ? {
+          ...(existingNotes && typeof existingNotes === "object" && !Array.isArray(existingNotes) ? existingNotes : {}),
+          ...incomingNotes,
+        }
+      : incomingNotes ?? existingNotes;
   return {
     content_id: existing.content_id,
     platform: exists(existing.platform) ?? "bilibili",
@@ -750,7 +760,7 @@ function mergeItem(existing, incoming) {
     tags: Array.isArray(incoming.tags) && incoming.tags.length ? incoming.tags : existing.tags,
     topics: manual ? existing.topics : Array.isArray(incoming.topics) && incoming.topics.length ? incoming.topics : existing.topics,
     facets: Array.isArray(incoming.facets) && incoming.facets.length ? incoming.facets : existing.facets,
-    value_notes: manual ? existing.value_notes : incoming.value_notes ?? existing.value_notes,
+    value_notes: valueNotes,
     origin: existing.origin ?? incoming.origin ?? "real",
     annotation,
   };

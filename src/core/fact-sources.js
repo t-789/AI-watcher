@@ -342,6 +342,9 @@ function coverageOf(source, claim) {
   const identities = unique([
     entity && !isPublisherEntity(entity, text) ? entity : null,
     ...(claim?.context?.aliases ?? []),
+    ...(Array.isArray(claim?.context?.en_aliases)
+      ? claim.context.en_aliases.filter((value) => typeof value === "string")
+      : []),
     claim?.context?.homophone_correction?.corrected ?? null,
     ...(claim?.context?.event ? eventNames(claim.context.event) : []),
     ...(claim?.plan?.anchors ?? []).filter((a) => a.kind === "entity" || a.kind === "model").map((a) => a.quote),

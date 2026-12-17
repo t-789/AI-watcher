@@ -2291,7 +2291,185 @@ function modelBinding({ anchors, claimText, claimContext, subject, text, title, 
   return paired(title, code) && !competing(title);
 }
 
-export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null } = {}) {
+// ---- P0-2：中英跨语言学术主体通道与中文非型号近义主体（PLAN-VERIFY-POPULAR-SCIENCE-P0-P1-2026-12-17）----
+// 严格型号/数值实体：命中任一硬件特征即禁用跨语言别名与近义主体匹配，宁可漏放也不放宽数码型号、尺寸、版本与统计口径。
+const MODEL_CODE_RE = /(?<![A-Za-z0-9])[A-Za-z]{1,8}[\s-]?\d+(?:\.\d+)?(?:\s*(?:pro(?:\s*max)?|max|plus|ultra|mini|lite|se|neo|turbo|air))?(?![A-Za-z0-9])/i;
+const MODEL_SUFFIX_ONLY_RE = /(?<![A-Za-z])(?:pro\s*max|pro|max|ultra|plus|se|mini|air|lite|neo|turbo)(?![A-Za-z])/i;
+const MODEL_SIZE_RE = /\d+(?:\.\d+)?\s*(?:英寸|吋)/;
+const MODEL_VERSION_RE = /(?:\bv\d+(?:\.\d+)+|(?:版本|版号|软件|系统|固件|更新|升级|version|ver\.?|iOS|Android|Windows|macOS)\s*v?\d+(?:\.\d+)+)/i;
+const HARDWARE_SPEC_RE = /(?:mAh|毫安时|电池容量|续航|充电功率|快充|刷新率|分辨率|处理器|芯片|内存|存储空间|摄像头|像素|机身重量|厚度|帧率|跑分|安兔兔|功耗|散热|尼特|nits|GHz|MHz|fps|瓦时)/i;
+const STATISTICAL_CALIBER_RE = /(?:统计公报|公报|统计局|发布方|统计口径)[^。；;\n]{0,16}(?:口径|发布方|对比|相比|比对|差异|不一致|不同)|(?:口径|发布方)[^。；;\n]{0,16}(?:统计公报|公报|统计局)/;
+
+export function isStrictModelEntity(anchor, claimText = "") {
+  if (anchor && typeof anchor === "object" && String(anchor.kind ?? "").trim() === "model") return true;
+  const quote = typeof anchor === "string" ? anchor : anchor?.quote ?? "";
+  const hay = normaliseText([quote, typeof claimText === "string" ? claimText : ""].filter(Boolean).join(" "));
+  if (!hay) return false;
+  if (MODEL_CODE_RE.test(hay)) return true;
+  if (MODEL_SUFFIX_ONLY_RE.test(hay)) return true;
+  if (MODEL_SIZE_RE.test(hay)) return true;
+  if (MODEL_VERSION_RE.test(hay)) return true;
+  if (HARDWARE_SPEC_RE.test(hay)) return true;
+  return STATISTICAL_CALIBER_RE.test(hay);
+}
+
+// 第二层英文别名的代码侧兜底校验：与 ai.js validatedEnAliases 同口径（≤2 个、3–48 字符、仅拉丁字母/空格/连字符/撇号）。
+const EN_ALIAS_STOPWORDS = new Set([
+  "the", "and", "of", "in", "on", "for", "with", "from", "to", "a", "an", "is", "are", "was", "were",
+  "that", "this", "these", "those", "science", "study", "video", "claim",
+  "be", "been", "being", "by", "as", "at", "or", "it", "its", "about", "research",
+]);
+const EN_ALIAS_RE = /^[A-Za-z][A-Za-z' -]*$/;
+const EN_ALIAS_MODEL_WORDS = new Set(["pro", "promax", "proplus", "max", "plus", "ultra", "mini", "lite", "neo", "turbo", "air", "se"]);
+function validEnAliases(claimContext) {
+  const raw = claimContext?.en_aliases;
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const alias = normaliseText(item);
+    const size = [...alias].length;
+    if (size < 3 || size > 48 || !EN_ALIAS_RE.test(alias)) continue;
+    const words = alias.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    if (!words.some((word) => !EN_ALIAS_STOPWORDS.has(word))) continue;
+    if (words.some((word) => EN_ALIAS_MODEL_WORDS.has(word))) continue;
+    const key = alias.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(alias);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+// 拉丁字母占比阈值：title+quote 中拉丁字母 ≥ 20 个且占「拉丁字母 + 汉字」≥ 80% 才视为英文材料。
+const LATIN_LETTER_RE = /[A-Za-z]/g;
+const HAN_CHAR_RE = /\p{Script=Han}/gu;
+function isLatinDominant(title, quote) {
+  const material = [normaliseText(title), normaliseText(quote)].filter(Boolean).join(" ");
+  if (!material) return false;
+  const latin = (material.match(LATIN_LETTER_RE) ?? []).length;
+  const han = (material.match(HAN_CHAR_RE) ?? []).length;
+  return latin >= 20 && latin / (latin + han) >= 0.8;
+}
+
+function crossLangAcademicMatch({ identity, aliases, subjectText, text, title, claimText, factSource }) {
+  if (!aliases.length || !identity.length) return false;
+  if (factSource?.tier !== 1 && factSource?.science_ref !== true) return false;
+  if (!isLatinDominant(title, text)) return false;
+  if (identity.some((anchor) => isStrictModelEntity({ kind: "entity", quote: anchor }, claimText))) return false;
+  return aliases.some((alias) => {
+    const subjectAligned = sameNamedObject(alias, subjectText) || hasMention(subjectText, alias)
+      || identity.some((anchor) => sameNamedObject(anchor, alias));
+    const inSource = hasMention(text, alias) || hasMention(title, alias) || sameNamedObject(alias, subjectText);
+    return subjectAligned && inSource;
+  });
+}
+
+// 规则 A：奖项/学科标准后缀微差（物理奖↔物理学奖、生物奖↔生物学奖、医学奖↔生理学或医学奖）。
+const AWARD_SUFFIXES = Object.freeze([
+  { variant: "生理学或医学奖", canonical: "医学奖" },
+  { variant: "物理学奖", canonical: "物理奖" },
+  { variant: "生物学奖", canonical: "生物奖" },
+  { variant: "化学奖", canonical: "化学奖" },
+  { variant: "医学奖", canonical: "医学奖" },
+  { variant: "物理奖", canonical: "物理奖" },
+  { variant: "生物奖", canonical: "生物奖" },
+]);
+function awardSuffixOf(value) {
+  const text = normaliseText(value);
+  for (const entry of AWARD_SUFFIXES) {
+    if (text.endsWith(entry.variant)) return { prefix: text.slice(0, -entry.variant.length), variant: entry.variant, canonical: entry.canonical };
+  }
+  return null;
+}
+function awardSuffixMatch(anchor, subjectText, text, title) {
+  const left = awardSuffixOf(anchor);
+  const right = awardSuffixOf(subjectText);
+  if (!left || !right) return false;
+  if (left.canonical !== right.canonical || left.prefix !== right.prefix || left.variant === right.variant) return false;
+  return hasMention(text, subjectText) || hasMention(title, subjectText);
+}
+// 组合锚点拆落于同源标题+引文：锚点「搞笑诺贝尔物理奖」而 evidence 同时出现「搞笑诺贝尔奖」与「物理学奖」。
+// scope.mismatched 已在主体比对前拦截（condition_mismatch），这里只查同前缀下的其他子奖冲突。
+function compoundAwardMatch(anchor, subjectText, text, title) {
+  const split = awardSuffixOf(anchor);
+  if (!split || !split.prefix) return false;
+  const combined = normaliseText([normaliseText(title), text].filter(Boolean).join(" "));
+  if (!combined) return false;
+  const parent = split.prefix + "奖";
+  if (!hasMention(combined, parent)) return false;
+  const variants = AWARD_SUFFIXES.filter((entry) => entry.canonical === split.canonical).map((entry) => entry.variant);
+  if (!variants.some((variant) => hasMention(combined, variant))) return false;
+  const others = AWARD_SUFFIXES.filter((entry) => entry.canonical !== split.canonical).map((entry) => entry.variant);
+  if (others.some((variant) => hasMention(combined, split.prefix + variant))) return false;
+  if (subjectText && !hasMention(combined, subjectText) && !sameNamedObject(subjectText, parent)) return false;
+  return true;
+}
+
+// 规则 B：生物/科研主体同根修饰（克隆小鼠 ↔ 第58代克隆鼠 / 这些小鼠）。只收纯中文锚点与纯中文 subject。
+const BIO_STEM_PAIRS = Object.freeze([["小鼠", "鼠"]]);
+const OTHER_RODENT_RE = /(?:大|黑|白|豚)鼠/;
+function bioStemOf(anchor, subjectText) {
+  if (!/^[\u3400-\u9fff]+$/.test(anchor)) return null;
+  for (const [core, stem] of BIO_STEM_PAIRS) {
+    if (!anchor.endsWith(core)) continue;
+    const modifier = anchor.slice(0, -core.length);
+    if (!modifier) continue;
+    const hasCore = hasMention(subjectText, core)
+      || (hasMention(subjectText, stem) && !OTHER_RODENT_RE.test(subjectText));
+    if (!hasCore) continue;
+    return { modifier, core };
+  }
+  return null;
+}
+// extraIdentity 的例外：多出来的数字若已出现在 claim.text / 邻句 / 计划锚点里，不算冲突新数字（例：第58代）。
+// bindQuote 拿不到 claim.plan，只能按 claimText、claimContext.lines/neighbours/aliases 与 raw 锚点判断。
+function knownClaimText(claimText, claimContext, raw) {
+  const contextLines = [
+    ...(Array.isArray(claimContext?.lines) ? claimContext.lines : []),
+    ...(Array.isArray(claimContext?.neighbours) ? claimContext.neighbours : []),
+    ...(Array.isArray(claimContext?.aliases) ? claimContext.aliases : []),
+  ];
+  const anchorQuotes = (Array.isArray(raw) ? raw : []).map((anchor) => (typeof anchor === "string" ? anchor : anchor?.quote ?? ""));
+  return [claimText, ...contextLines, ...anchorQuotes]
+    .map((line) => normaliseText(typeof line === "string" ? line : line?.text ?? ""))
+    .filter(Boolean).join(" ");
+}
+function extraIdentityBeyondKnownNumbers(subjectText, anchor, knownText) {
+  if (!extraIdentity(subjectText, anchor)) return true;
+  const left = objectKey(subjectText);
+  const right = objectKey(anchor);
+  if (!left || !right) return false;
+  const rest = left.includes(right) ? left.split(right).join("") : left;
+  if (!rest) return false;
+  if (SUFFIX_RE.test(rest) || /[\u3400-\u9fff]版/.test(rest)) return false;
+  if (/\d/.test(right) || !/\d/.test(rest)) return false;
+  const digits = rest.match(/\d+/g) ?? [];
+  return digits.length > 0 && digits.every((run) => knownText.includes(run));
+}
+function bioNearSubjectMatch(anchor, subjectText, text, title, knownText) {
+  const stem = bioStemOf(anchor, subjectText);
+  if (!stem) return false;
+  if (/[A-Za-z]/.test(subjectText)) return false;
+  if (!extraIdentityBeyondKnownNumbers(subjectText, anchor, knownText)) return false;
+  return text.includes(stem.modifier) || normaliseText(title).includes(stem.modifier);
+}
+function nonModelSubjectMatch({ identity, subjectText, text, title, raw, claimText, claimContext }) {
+  if (!identity.length) return null;
+  if (identity.some((anchor) => isStrictModelEntity({ kind: "entity", quote: anchor }, claimText))) return null;
+  const knownText = knownClaimText(claimText, claimContext, raw);
+  for (const anchor of identity) {
+    if (awardSuffixMatch(anchor, subjectText, text, title)) return "award_suffix";
+    if (compoundAwardMatch(anchor, subjectText, text, title)) return "compound_award_subject";
+    if (bioNearSubjectMatch(anchor, subjectText, text, title, knownText)
+        && competingMentions(text, subjectText, raw).length === 0) return "near_subject_root";
+  }
+  return null;
+}
+
+export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null, factSource = null } = {}) {
   const text = normaliseText(quote);
   const raw = Array.isArray(anchors) ? [...anchors] : [];
   // 受控同音通道：只把 claim.context.homophone_correction 校验过的写法当作对象别名参与绑定，
@@ -2305,8 +2483,12 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   const resolvedYears = claimContext?.resolved_years ?? null;
   const effectiveClaimText = resolvedYears ? applyResolvedYears(claimText, resolvedYears) : claimText;
   const event = claimEvent({ text: claimText, kind: claimKind, context: claimContext }, raw);
-  const binding = event && matchEvent(event, text, stance, claimContext?.aliases, { title, snippet: evidence, materials, subject });
-  if (binding?.reason) return { ok: false, reason: binding.reason };
+  const matchedEvent = event && matchEvent(event, text, stance, claimContext?.aliases, { title, snippet: evidence, materials, subject });
+  // 事件名在来源标题+引文里根本没出现（subject_mismatch）时不算事件绑定失败：交给后面的主体身份/
+  // 近义主体/跨语言通道重新判定（如「搞笑诺贝尔物理奖」↔「搞笑诺贝尔奖·物理学奖」）；
+  // 日期或阶段明确冲突（event_date_mismatch）仍是硬拦截，绝不降级为普通主体匹配。
+  if (matchedEvent?.reason && matchedEvent.reason !== "subject_mismatch") return { ok: false, reason: matchedEvent.reason };
+  const binding = matchedEvent?.subject ? matchedEvent : null;
   const subjectText = binding?.subject ?? normaliseText(subject);
   if (!text) return { ok: false, reason: "quote_subject_mismatch" };
   if (!subjectText) return { ok: false, reason: "quote_subject_mismatch" };
@@ -2343,6 +2525,9 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
 
   const model = modelBinding({ anchors: raw, claimText, claimContext, subject: subjectText, text, title, materials: materials.length ? materials : [evidence] });
   if (model === false) return { ok: false, reason: "subject_mismatch" };
+  // 原始锚点可能标了 kind=model（即使字面不含型号特征），与身份别名中的硬件特征一并作为严格守门依据。
+  const strictModelEntity = identityAnchors(raw).some((anchor) => isStrictModelEntity(anchor, claimText))
+    || identity.some((anchor) => isStrictModelEntity({ kind: "entity", quote: anchor }, claimText));
   let basis = model ? "brand_model" : binding ? "event_anchored" : null;
   if (!model && !binding && identity.length) {
     if (identity.some((anchor) => sameNamedObject(anchor, subjectText))) {
@@ -2358,6 +2543,15 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
       basis = "corroborated_case_name";
     } else if (eventAnchoredMatch({ claimText, quoteText: text, subjectText, identity, title, evidence, materials, claimKind })) {
       basis = "event_anchored";
+    } else if (!strictModelEntity
+        && crossLangAcademicMatch({ identity, aliases: validEnAliases(claimContext), subjectText, text, title, claimText, factSource })) {
+      // 第二层：规划器英文别名命中英文原文，仅限 Tier 1 / science_ref 的英文学术来源；model/year 已在上方拦截。
+      basis = "cross_lang_academic";
+    } else if (!strictModelEntity) {
+      // 中文非型号近义主体（规则 A 奖项/学科后缀、规则 B 生物/科研同根修饰）；event 绑定与 statistic 校验仍在。
+      const near = nonModelSubjectMatch({ identity, subjectText, text, title, raw, claimText, claimContext });
+      if (near) basis = near;
+      else return { ok: false, reason: "subject_mismatch" };
     } else {
       return { ok: false, reason: "subject_mismatch" };
     }

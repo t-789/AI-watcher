@@ -18,8 +18,13 @@ export const LOCAL_LABEL_VERSION = "local-13-v2";
 
 /** 本地内容类型：只用于事实核验门控分流，不再让模型承担分类。 */
 export function contentTypeOf(item, category) {
-  const text = [item?.title, item?.desc].filter((s) => typeof s === "string").join(" ").toLowerCase();
+  const tags = Array.isArray(item?.tags)
+    ? item.tags.filter((tag) => typeof tag === "string")
+    : (Array.isArray(item?.value_notes?.tags) ? item.value_notes.tags.filter((tag) => typeof tag === "string") : []);
+  const text = [item?.title, item?.desc, tags.join(" ")].filter((s) => typeof s === "string").join(" ").toLowerCase();
   if (/评测|测评|实测|开箱|上手|对比|体验/.test(text)) return "评测";
+  // 系统课程/应试同步课：只有明确的教材、学段或分讲标识才算课程；泛知识科普不在此列。
+  if (looksLikeCourse(text, category)) return "课程";
   if (/教程|教学|入门|怎么|如何|方法|技巧|讲解|零基础|从零/.test(text)) return "教程";
   if (/观点|评论|看法|解读|时评|分析|简评/.test(text)) return "观点";
   if (category === "资讯") return "资讯";
@@ -27,6 +32,17 @@ export function contentTypeOf(item, category) {
   if (["动画", "游戏", "影视", "音乐", "舞蹈", "体育"].includes(category)) return "娱乐";
   if (["知识", "科技"].includes(category)) return "资讯";
   return "资讯";
+}
+
+const COURSE_STRONG = /系统课|同步课|网课|精讲课|基础课|冲刺课|刷题课|习题课|真题讲解|例题讲解|一轮复习|二轮复习|三轮复习|总复习|必修[1-9一二三四五六]|选修[1-9一二三四五六]|选必[1-9一二三]|人教版|鲁科版|苏教版|北师大版|沪科版/;
+const COURSE_STAGE = /(?:高[一二三]|初[一二三]|高中|初中|考研|四六级|专升本|期末|期中|高考|中考).{0,10}(?:课|讲义|精讲|复习|考点|知识点|必修|选修|题型|刷题|详解)/;
+const COURSE_NUMBERED_TITLE = /【[^】]{0,12}(?:系统课|同步课|基础课|公开课|慕课|课程|网课)[^】]{0,8}】/;
+const COURSE_LECTURE = /第\s*[0-9一二三四五六七八九十百]+\s*[讲课时节]/;
+
+function looksLikeCourse(text, category) {
+  if (COURSE_STRONG.test(text) || COURSE_STAGE.test(text)) return true;
+  if (category !== "知识" && category !== "科技") return false;
+  return COURSE_NUMBERED_TITLE.test(text) || COURSE_LECTURE.test(text);
 }
 
 /**

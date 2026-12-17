@@ -7,11 +7,15 @@ const MAX_DESC = 800;
 const MAX_COMMENTS = 8;
 const MAX_TAGS = 12;
 const MAX_SUBTITLE_LINE = 200;
+const MAX_TAG_CHARS = 24; // 单标签字数上限（规划口径 ≤24 字）；取不到就返回 []
 // 视频页标签：2026-12 真机结构为 .video-tag-container 内的 a.tag-link；后面的只是版本兼容兜底。
 const TAG_SELECTORS = [
   ".video-tag-container a.tag-link",
   ".video-tag-container .tag-link",
+  ".video-tag-container .tag-txt",
   ".video-tag-container a",
+  ".tag-panel .tag-link",
+  ".tag-panel .channel-link",
   '.tag-panel a[href*="from_source=video_tag"]',
   'a[href*="from_source=video_tag"]',
 ];
@@ -219,22 +223,6 @@ function collectComments(doc) {
   return texts.slice(0, MAX_COMMENTS);
 }
 
-function collectTags(doc) {
-  const out = [];
-  const seen = new Set();
-  for (const selector of TAG_SELECTORS) {
-    for (const el of doc.querySelectorAll(selector)) {
-      const value = text(el);
-      if (!value || value.length > 40 || seen.has(value)) continue;
-      seen.add(value);
-      out.push(value);
-      if (out.length >= MAX_TAGS) return out;
-    }
-    if (out.length) break;
-  }
-  return out;
-}
-
 function relatedCards(doc) {
   const seen = new Set();
   const out = [];
@@ -282,7 +270,7 @@ export function extractVideoPage(doc) {
     url: canonicalizeUrl(doc.location ? doc.location.href : ""),
     author: text(doc.querySelector(".up-name")) || text(upLink),
     desc,
-    tags: collectTags(doc),
+    tags: collectVideoTags(doc),
     comments: collectComments(doc),
     related: relatedCards(doc),
   };
@@ -298,6 +286,32 @@ export function extractVideoPage(doc) {
   const duration = Number.isFinite(player?.duration) && player.duration > 0 ? Math.round(player.duration) : parseDuration(text(doc.querySelector(".bpx-player-ctrl-time-duration, .bilibili-player-video-time-total")));
   if (duration != null) page.duration_s = duration;
   return page;
+}
+
+/**
+ * 视频页下方已渲染的标签区文字。只读 DOM，取不到返回 []，不抛错。
+ */
+function collectVideoTags(doc) {
+  const out = [];
+  const seen = new Set();
+  // 选择器按优先级尝试，命中一组就停止；单个选择器查询失败（DOM 改版）时继续尝试后面的兜底。
+  for (const selector of TAG_SELECTORS) {
+    let nodes;
+    try {
+      nodes = doc.querySelectorAll(selector) || [];
+    } catch {
+      continue;
+    }
+    for (const el of nodes) {
+      const tag = text(el);
+      if (!tag || [...tag].length > MAX_TAG_CHARS || seen.has(tag)) continue;
+      seen.add(tag);
+      out.push(tag);
+      if (out.length >= MAX_TAGS) return out;
+    }
+    if (out.length) break;
+  }
+  return out;
 }
 
 /**

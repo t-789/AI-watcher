@@ -76,13 +76,29 @@ function buildAnchors(raw, input) {
     // 没标种类就当软锚点（condition）：宁可少拦一次改写，也不因为凭空假定"这是对象"而拒绝合法查询。
     const kind = typeof entry === "object" && ANCHOR_KINDS.includes(String(entry?.kind ?? "").trim()) ? String(entry.kind).trim() : "condition";
     const rawResolved = typeof entry === "object" && typeof entry?.resolved === "string" ? norm(entry.resolved) : "";
-    const resolved = kind === "year" && /^(?:1\d|20)\d{2}\s*年?$/.test(rawResolved) ? rawResolved.replace(/\s*年?$/, "年") : null;
+    let resolved = kind === "year" && /^(?:1\d|20)\d{2}\s*年?$/.test(rawResolved) ? rawResolved.replace(/\s*年?$/, "年") : null;
+    let finalKind = kind;
+    // 只有明确公历年份（四位 18xx/19xx/20xx，或带明确四位 resolved）才是硬 year 锚点；
+    // "23亿年前"、"几万年前"、"300年前"、"100年"、"上世纪"等是时间条件，降级为软锚点，不阻断二轮改写。
+    if (finalKind === "year" && !resolved && !/(?:1[89]|20)\d{2}/.test(quote)) {
+      finalKind = "condition";
+    }
+    // 带描述/状语结构的过长从句不是对象名（如"人类胚胎发育的最早阶段"），降级为软条件；
+    // 机构全称（局/部/院/会/大学/公司/集团/研究所）不在此列。
+    if (finalKind === "entity" && size > 10 && ENTITY_CLAUSE_RE.test(quote) && !ORG_NAME_RE.test(quote)) {
+      finalKind = "condition";
+    }
+    if (finalKind !== "year") resolved = null;
     seen.add(quote);
-    out.push({ quote, kind, from: at.from, i: at.i, t: at.t, ...(resolved ? { resolved } : {}) });
+    out.push({ quote, kind: finalKind, from: at.from, i: at.i, t: at.t, ...(resolved ? { resolved } : {}) });
     if (out.length >= VERIFY_PLAN.maxAnchors) break;
   }
   return out;
 }
+
+// 描述性从句（不是具体对象名）与机构全称特征：用于过长 entity 锚点的降级防线。
+const ENTITY_CLAUSE_RE = /的(?:最早|早期|过程|阶段|时候|时候的|情况)/;
+const ORG_NAME_RE = /局|部|院|会|大学|公司|集团|研究所/;
 
 // 待解析记录：原文里有指代/缺条件，本轮不猜也不检索，等后续字幕给出依据。
 export function buildDeferred(raw, input) {
@@ -280,7 +296,27 @@ export function validateRefine(raw, options = {}) {
   return { action: "search", query, reason: null };
 }
 
+// 回退查询去掉明显的口语句子（如"就颁给了这四个人"）：长中文短语里含口语连接/语气词且无数字时不保留。
+const COLLOQUIAL_QUERY_RE = /[了们呢吧啊嘛]|这|那|就|还是|然后|其实/;
+function cleanFallbackPrimary(primary) {
+  return norm(primary).split(/\s+/).filter((token) => {
+    if (!token) return false;
+    if (!/[\u4e00-\u9fff]/.test(token)) return true;
+    if (/\d/.test(token)) return true;
+    if ([...token].length < 6) return true;
+    return !COLLOQUIAL_QUERY_RE.test(token);
+  }).join(" ");
+}
+
+// 科普/学术的兜底查询后缀按语义选择"原理/机制/研究"，不再一律拼"教材"或"官方公告"。
+function scienceHintOf(text) {
+  if (/原理|定理|定律|公式|方程|定义|法则/.test(text)) return "原理";
+  if (/机制|过程|通路|反应|机理|代谢|作用/.test(text)) return "机制";
+  return "研究";
+}
+
 // 当模型无法给出安全的新词时，第二家可带原查询寻找原件，不直接复用被拒绝的模型文字。
+// options.timeless / options.englishTerms：科普内容的英文二轮回退优先用简短英文学名（≤5 词）。
 export function originalSourceQuery(primary, claim, options = {}) {
   if (claim?.kind === "time" || claim?.kind === "event") {
     const anchors = retrievalAnchors(claim.plan?.anchors, claim.kind);
@@ -290,14 +326,22 @@ export function originalSourceQuery(primary, claim, options = {}) {
       if (!queryProblem(candidate, { anchors })) return candidate;
     }
   }
+  const timeless = options?.timeless === true;
+  const englishTerms = Array.isArray(options?.englishTerms)
+    ? options.englishTerms.filter((term) => typeof term === "string" && term.trim()).slice(0, 5)
+    : [];
+  if (timeless && englishTerms.length) {
+    const candidate = normaliseQuery(englishTerms.join(" ").split(/\s+/).slice(0, 5).join(" "));
+    if (candidate && !queryProblem(candidate)) return candidate;
+  }
   const text = [primary, claim?.plan?.evidence_needed].filter(Boolean).join(" ");
   const topics = Array.isArray(options?.topics) ? options.topics : [];
-  const science = topics.some((entry) => (entry?.t === "science" || entry?.t === "study") && Number(entry.w) > 0);
+  const science = timeless || topics.some((entry) => (entry?.t === "science" || entry?.t === "study") && Number(entry.w) > 0);
   const hint = /统计|人口|同比|环比|年末|年度|增加值|增速|生产总值|收入|财政/.test(text) ? "统计公报"
     : /规格|参数|型号|版本|芯片|处理器|屏幕|容量|电池|刷新率/i.test(text) ? "官方文档"
-      : science ? "教材"
+      : science ? scienceHintOf(text)
         : claim?.kind === "event" || claim?.kind === "time" ? "官方公告" : "原始资料";
-  const query = norm(primary);
+  const query = cleanFallbackPrimary(primary);
   if (!query || queryProblem(query)) return "";
   return query.includes(hint) || [...query].length + hint.length + 1 > VERIFY_PLAN.maxQueryChars ? query : query + " " + hint;
 }

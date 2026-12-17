@@ -197,7 +197,7 @@ const CLAIM_PROMPT_VERSION = "v19"; // 分数/百分比补全比较对象，避�
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // 抽取与规划各自维护版本；共享输入校验变化时同步失效。
-const PLAN_PROMPT_VERSION = "v15"; // 分数/百分比补全比较对象，查询保留原词
+const PLAN_PROMPT_VERSION = "v16"; // 新增 en_aliases 与 2–8 字核心 entity 约束，过长描述从句归为 condition
 const REFINE_PROMPT_VERSION = "v6"; // 查询词替换校验与术语归一化
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -238,7 +238,7 @@ const PLAN_SYSTEM_PROMPT = [
   EVENT_FIELDS,
   "你是事实核验的检索规划器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
-  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition|not_assertion","missing":"缺的是什么"}]}',
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"entity":"主体对象名","en_aliases":["可选；仅纯中文科学对象，与 entity 同级的顶部字段"],"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition|not_assertion","missing":"缺的是什么"}]}',
   "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。观点、预测、评价、情绪不抽，拿不准的标 is_opinion=true。",
   "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得跨段落拼接。先读懂整段再决定抽哪句。",
   "修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，question 与 query 用中性表述（例如把「12亿信徒」写成「全球吸烟人口 统计报告」），不要把比喻词放进查询。没说完的半句、单独的产品名、开场白不抽。",
@@ -250,6 +250,8 @@ const PLAN_SYSTEM_PROMPT = [
   "如一句含多个可独立核验的并列事实（例如连续并列的制裁措施、踢出系统、冻结资产等），必须按独立事实拆进该条的 parts 数组或分别输出为独立 claims，各自填写 query、question 与 anchors（含前文共享对象），绝不把多个独立事实捆成一条，也不要同时输出重叠的父子断言。",
   "question 是一个具体、可由外部资料回答的事实问题，不能捆绑多个独立事实。",
   "anchors 是这句话里决定核对对象与范围的片段：具体主体对象名（避免仅填「全国」这类泛地域词）、年份、时间范围、地区、型号、版本、统计口径或测试条件，必须逐字摘自标题、原句或邻近字幕；不要把待核验的结论数值本身（如「768.2万」「84.7万」「954万」「6.77‰」）写入 anchors，也不要把画面里的实物当证据。",
+  "anchors 中的 entity 锚点只填 2–8 字核心实体名（如「人类胚胎」「中心硅藻」），不得把带时间状语或描述结构的长从句填作 entity（如「人类胚胎发育的最早阶段」应填 kind=condition）。",
+  "仅当 entity 是纯中文学科/科学对象名（如「中心硅藻」「硫化叶菌」「大氧化事件」）时，可在该条候选断言中与 entity 同级的顶层字段加可选的 en_aliases（字符串数组，最多 2 个，每个 3–48 字符）：填该对象的英文写法，仅允许拉丁字母、空格、连字符和撇号，不得含数字、型号后缀或普通停用词（the/and/of/science/study/video/claim 等）；没有把握就不填，不要给非学术对象、型号或人名填。",
   "query 用于检索：保留对象、年份、型号和适用条件，用空格分开主体、日期、指标和条件，尽量不带待核答案。优先检索公报、原始公告、技术规格等一手资料。中性表述，不超过 30 字，不要写网址、不要带引号或搜索语法。",
   "query 尽量保留原句用词；怀疑字幕同音错字时不要直接替换，代码会校验并留痕。",
   "evidence_needed 写需要核对的是什么（如官方参数、事件日期、统计口径），不是指定结论。",
@@ -292,7 +294,7 @@ const REFINE_SYSTEM_PROMPT = [
 // v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
 // v26：事件类多角色锚定、官媒评论/锐评引述事实指引、编号定语与待核数值区分、处置结果覆盖守卫。
 // v27：裁断上下文无主语裸断言守卫、增减方向反转识别、正文补查主题相关性与定位优化。
-const STANCE_PROMPT_VERSION = "v38"; // 术语归一化与查询词替换受控别名
+const STANCE_PROMPT_VERSION = "v39"; // 跨语言学术主体（context.en_aliases）与中文非型号近义主体按同一对象核对
 // 设置页「测试连接」用的自检提示：只要求模型严格回一个标记，不携带任何用户内容。
 const PING_SYSTEM_PROMPT = [
   "你是连通性检查器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -310,6 +312,8 @@ const STANCE_SYSTEM_PROMPT = [
   "context.entity 和 aliases 给出字幕对象与明确别名；context.resolved_years 给出原文两位年份按上下文确定的完整四位年份。subject 要填写来源里实际指向该对象的名字，核对年份须严格对齐完整四位年份。增速为负、负增长与同比下降要比较方向及幅度，并核对统计口径与修订版本。",
   "context.homophone_correction 是经服务端校验的字幕同音词纠正（original→corrected），表示 corrected 与原对象指同一件事物。核对时把 corrected 当作 context.entity 的别名，来源使用 corrected 而原句使用 original 时按同一对象判断；原句和引文仍按各自原文回述，不据此改写。",
   "context.entity_aliases 是代码生成的同对象写法（大小写、的/分子/状态下等差异）；context.query_corrections 中 verified=true 的同音替换也可作为同一对象的别名。未验证的替换不作为别名，原句和引文仍按原文回述。",
+  "context.en_aliases 是代码校验过的纯中文 entity 的英文写法：英文学术/科研来源的 subject 可逐字取自引文中的英文名，按与 context.entity 同一对象核对。",
+  "中文非型号近义主体（如「克隆小鼠」与「克隆鼠」、「物理奖」与「物理学奖」）在没有型号、尺寸、版本号、年份冲突时视为同一对象；型号、版本、尺寸、年份必须严格一致；subject 仍必须逐字取自引文。",
   "若 context.focus_year 存在，只核实原句中该年的完整事件，不要求覆盖其他年份或合计次数。引文须直接包含该年和动作，意愿不等于行动，提出不等于获准或被拒。",
   "因果或并列后果断言判 support 时，直接引文必须覆盖因果关联与原句主张的全部具体后果（如并列的能源危机与粮食危机）；仅说明大宗商品价格上涨或受冲击、未直接覆盖具体后果域或危机程度的，判 irrelevant。",
   "你是来源比对器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
@@ -974,7 +978,10 @@ export function createAI(options = {}) {
       parsed = null;
     }
     if (!parsed || !Array.isArray(parsed.stances)) return { stances: [], model: displayModel, cached: false, degraded: true };
-    const stances = validateStances(parsed.stances, payload.sources, {
+    // 校验用来源带 fact_source 元信息（按 source_id 从原始来源映射，缺省 null）；发给模型的 payload 不含它。
+    const factSourceById = new Map(sources.map((x) => [x.source_id, x.fact_source ?? null]));
+    const verificationSources = payload.sources.map((x) => ({ ...x, fact_source: factSourceById.get(x.source_id) ?? null }));
+    const stances = validateStances(parsed.stances, verificationSources, {
       anchors: input?.anchors,
       claimText: claim.comparisonText ?? claim.text ?? "",
       claimKind: payload.kind,
@@ -1652,6 +1659,37 @@ export function buildClaimQuery(entity, qualifiers, rawQuery) {
 // 计划模式下这类原句会进 deferred，而不是像 legacy 那样静默丢弃。
 const PRONOUN_RE = /(这代|那代|这个|那个|该款|这款|它)/;
 
+// 规划器给出的英文别名校验（P0-2）：只接受纯中文科学对象的中性英文写法，非法项静默丢弃。
+const EN_ALIAS_STOPWORDS = new Set([
+  "the", "and", "of", "in", "on", "for", "with", "from", "to", "a", "an", "is", "are", "was", "were",
+  "that", "this", "these", "those", "science", "study", "video", "claim",
+  "be", "been", "being", "by", "as", "at", "or", "it", "its", "about", "research",
+]);
+const EN_ALIAS_RE = /^[A-Za-z][A-Za-z' -]*$/;
+const HAS_HAN_RE = /\p{Script=Han}/u;
+
+function validatedEnAliases(rawAliases, entity) {
+  const name = typeof entity === "string" ? entity : "";
+  if (!HAS_HAN_RE.test(name) || /[\d０-９]/.test(name)) return [];
+  if (!Array.isArray(rawAliases)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of rawAliases) {
+    if (typeof raw !== "string") continue;
+    const alias = raw.trim();
+    const size = [...alias].length;
+    if (size < 3 || size > 48 || !EN_ALIAS_RE.test(alias)) continue;
+    const words = alias.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    if (!words.some((word) => !EN_ALIAS_STOPWORDS.has(word))) continue;
+    const key = alias.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(alias);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
 // 计划模式下逐条回填：问题、锚点、查询来源。查询不合法时用确定性旧查询兜底并记下原因，
 // 不凭空补一个查询，也不因此丢掉这条断言。
 export function validatePlanClaims(rawClaims, sources, rawDeferred, limit = VERIFY_LIMITS.candidateClaims) {
@@ -1741,10 +1779,12 @@ export function validatePlanClaims(rawClaims, sources, rawDeferred, limit = VERI
     const queryCorrections = detectQueryTermSubstitutions(claim.text, keep ? plan.query : claim.query, {
       ...(claim.context ?? {}), anchors: plan.anchors,
     });
+    const enAliases = validatedEnAliases(rawForPlan?.en_aliases ?? rawEntry?.en_aliases, claim.context?.entity);
     const context = {
       ...(claim.context ?? {}),
       ...(Object.keys(entityAliases).length ? { entity_aliases: entityAliases } : {}),
       ...(queryCorrections.length ? { query_corrections: queryCorrections } : {}),
+      ...(enAliases.length ? { en_aliases: enAliases } : {}),
     };
     return ensureQuery(normalizeEventClaim({
       ...claim,
@@ -2014,14 +2054,17 @@ export function validateStances(rawStances, sources, options = {}) {
     // 只有地域锚点时，原句和直接引文逐字共有的唯一统计指标可独立定位。不得借来源补对象。
     const sharedMetrics = !identity.length && /^(?:全国|我国|中国)/.test(givenSubject) && !hay.some((part) => hasMention(part, givenSubject))
       ? metricKeysOf("", claimText).filter((key) => hasMention(quote, key) && givenSubject.slice(2) === key) : [];
-    const binding = event && matchEvent(event, quote, stance, claimContext?.aliases, {
+    const matchedEvent = event && matchEvent(event, quote, stance, claimContext?.aliases, {
       title: normaliseSpace(source.title),
       snippet: normaliseSpace(source.snippet),
       body: bodyText,
       subject: givenSubject,
     });
-    if (binding?.reason) return { ...none, downgraded: binding.reason, prior_stance: stance,
-      relevant: binding.reason === "event_date_mismatch", rejected_quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join("") };
+    // 事件名没在来源里出现（subject_mismatch）时不直接判死：交给 bindQuote 的主体/近义主体通道；
+    // 日期或阶段明确冲突（event_date_mismatch 等）仍是硬拦截。
+    if (matchedEvent?.reason && matchedEvent.reason !== "subject_mismatch") return { ...none, downgraded: matchedEvent.reason, prior_stance: stance,
+      relevant: matchedEvent.reason === "event_date_mismatch", rejected_quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join("") };
+    const binding = matchedEvent?.subject ? matchedEvent : null;
     // 事件主体直接取自完整匹配的引文，模型误填日期或省略 subject 都不能放宽分句检查。
     const subject = binding?.subject ?? (sharedMetrics.length === 1 ? sharedMetrics[0] : givenSubject);
     const subjectValid = Boolean(subject) && hay.some((text) => hasMention(text, subject));
@@ -2044,6 +2087,8 @@ export function validateStances(rawStances, sources, options = {}) {
       ...Object.values(claimContext?.entity_aliases && typeof claimContext.entity_aliases === "object" ? claimContext.entity_aliases : {}).flatMap((list) => Array.isArray(list) ? list : []),
       ...(Array.isArray(claimContext?.query_corrections) ? claimContext.query_corrections : [])
         .filter((entry) => entry?.kind === "homophone" && entry.verified === true).map((entry) => entry.corrected),
+      // 英文学术/科研来源可用受控英文别名核对被解析的指代主体；仍由 bindQuote 的跨语言通道守门。
+      ...((source.fact_source?.tier === 1 || source.fact_source?.science_ref === true) && Array.isArray(claimContext?.en_aliases) ? claimContext.en_aliases : []),
     ].filter(Boolean);
     if (claimContext?.referent && (!referentNames.some((name) =>
       hasMention(subject, name) && hasMention(quote, name)))) {
@@ -2123,7 +2168,7 @@ export function validateStances(rawStances, sources, options = {}) {
     if (identity.length || subjectValid) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      bound = bindQuote({ quote, claimContext, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null });
+      bound = bindQuote({ quote, claimContext, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null, factSource: source.fact_source ?? null });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。

@@ -202,8 +202,8 @@ export function createApp(deps = {}) {
         } else {
           const existing = store.getItem(content_id);
           if (existing && (existing.annotation?.status ?? "pending") === "pending") pushFresh(existing);
-          // 首页卡片先标过 unknown，随后视频页补来简介：旧状态不是 pending，但这是新的分类证据，
-          // 必须显式重标，否则简介永远只进 desc_text、进不了 topics。
+          // 首页卡片先标过 unknown，随后视频页补来简介/标签：旧状态不是 pending，但这是新的分类证据，
+          // 必须显式重标，否则简介和标签永远进不了 topics。
           else if (existing && existing.annotation?.status === "unknown" && (observation.desc || observation.tags.length)) pushRelabel(existing);
         }
         const pageRawUrl = (typeof body.url === "string" && canonicalizeUrl(body.url) === observation.canonical_key)
@@ -1418,6 +1418,7 @@ export function observationFor(raw, meta) {
   if (!canonicalKey) return null;
   const author = clip(raw.author, 80);
   const authorId = raw.author_id == null ? null : String(raw.author_id);
+  const tags = normalizeTagList(raw.tags);
   return {
     content_id: contentIdFor(PLATFORM, canonicalKey),
     platform: PLATFORM,
@@ -1436,16 +1437,28 @@ export function observationFor(raw, meta) {
       .map((comment) => clip(comment, 200))
       .filter(Boolean)
       .slice(0, MAX_COMMENTS),
-    tags: (Array.isArray(raw.tags) ? raw.tags : [])
-      .map((tag) => clip(tag, 40))
-      .filter(Boolean)
-      .slice(0, MAX_TAGS),
+    tags,
     topics: [],
     facets: [],
     value_notes: null,
     origin: meta.origin,
     annotation: { status: "pending", model: null, at: null },
   };
+}
+
+function normalizeTagList(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    const tag = entry.trim();
+    if (!tag || [...tag].length > 24 || seen.has(tag)) continue;
+    seen.add(tag);
+    out.push(tag);
+    if (out.length >= 12) break;
+  }
+  return out;
 }
 
 function normalizeHost(hostname) {
