@@ -76,7 +76,7 @@ test("observationFor：规范化 tags 写入 value_notes，facets 保持为空",
 });
 
 test("localLabel（合并后分层）：标签→简介回退只在前几层判不出时启用，标题已判时不改判", () => {
-  assert.equal(LOCAL_LABEL_VERSION, "local-13-v2");
+  assert.equal(LOCAL_LABEL_VERSION, "local-13-v3");
   const localLabel = createLocalLabel(loadStreamAnalysisConfig());
 
   const byTag = localLabel({ title: "有性生殖：自私的博弈", tags: ["科学科普"] });

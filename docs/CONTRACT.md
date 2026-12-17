@@ -53,7 +53,7 @@ POST /api/ingest
   } | null
 }
 ```
-视频页标签写入 `ContentItem.tags`（`string[]`，不占 `facets`；旧库启动时由 `ALTER TABLE items ADD COLUMN tags` 兼容补列，旧行默认空数组）。`value_notes.content_type` 新增可选值 `课程`（系统课程/应试同步课）。首页卡片先入库为 `unknown` 的内容，在后续视频页补入 `desc` 或 `tags` 时会重新入队本地打标（`labeler.enqueue(items, { force: true })` 只强制重标 `unknown`，不动已标好的 `local`/`ai` 与人工更正）；核验前 `resolveItem` 也会对补入简介/标签或本地规则版本过期的条目同步重标。本地标注版本为 `LOCAL_LABEL_VERSION`（当前 `local-13-v2`）。本地分类顺序：分区号/分区名 → 标题+UP 名词表 → 静态字 n-gram 模型 → 视频页标签回退（`cat_source="inferred_tags"`）→ 简介回退（`cat_source="inferred_desc"`）；标题已能判时不拿补充信息改判，也不把长简介拼进标题 n-gram。
+视频页标签写入 `ContentItem.tags`（`string[]`，不占 `facets`；旧库启动时由 `ALTER TABLE items ADD COLUMN tags` 兼容补列，旧行默认空数组）。`value_notes.content_type` 新增可选值 `课程`（系统课程/应试同步课）。首页卡片先入库为 `unknown` 的内容，在后续视频页补入 `desc` 或 `tags` 时会重新入队本地打标（`labeler.enqueue(items, { force: true })` 只强制重标 `unknown`，不动已标好的 `local`/`ai` 与人工更正）；核验前 `resolveItem` 也会对补入简介/标签或本地规则版本过期的条目同步重标。本地标注版本为 `LOCAL_LABEL_VERSION`（当前 `local-13-v3`）。本地分类顺序：分区号/分区名 → 标题+UP 名词表 → 静态字 n-gram 模型 → 视频页标签回退（`cat_source="inferred_tags"`）→ 简介回退（`cat_source="inferred_desc"`）；标题已能判时不拿补充信息改判，也不把长简介拼进标题 n-gram。
 服务端负责：`content_id = sha1(platform + canonical_key)`、曝光去重（`exposure_id = sha1(session_id|content_id|page_context|visit_seq)`，同一页面会话内同一内容只计一次曝光；新会话/新加载再增加 → 这样重复曝光率才有意义）。对于 B 站多分 P 视频，曝光、推荐候选与 open/watch 行为继续按 BV 归并；字幕、观看覆盖、事实核验进度/结论与事件补充按 `canonicalizePartUrl` 隔离（无参数与 `p=1` 归并，`p>=2` 保留 `?p=<n>`，剔除追踪参数）。
 
 ### 字幕与观看区间
@@ -247,11 +247,13 @@ claim.semantic = {
   expression:   "assertion" | "question" | "speculation" | "reported" | null,
   attitude:     "endorsed" | "rejected" | "unknown" | null,
   object_state: "resolved" | "ambiguous" | "missing" | null,
+  role?:        "core_claim" | "debunk" | "evidence_data" | "background",
 }
 ```
 
-- 由模型标注、服务端逐字段校验（`ai.js:806`）；非法值置 `null`，缺失字段不填成 `endorsed`。三个都为 `null` 时整个 `semantic` 字段不落库。
-- 随结论落库（`src/core/verify.js` 的 `aggregateVerdict`），并参与结论身份与选择缓存键。
+- 由模型标注、服务端逐字段校验（`ai.js` 的 `validateClaims` / `validatePlanClaims`）；非法值置 `null`，缺失字段不填成 `endorsed`。必填三项都为 `null` 且没有合法 `role` 时整个 `semantic` 字段不落库；`role` 为可选增补，非法或缺失时省略，不因此丢弃断言。
+- `role` 是论证角色（核心论点 / 核心纠偏 / 具名证据数据 / 背景），只用于筛选排序透传（`selectClaims` 候选附带 `role` 与 ≤120 字邻句 `snippet`，并计入选择缓存键），不参与结论身份与聚合。
+- `semantic` 的必填三项（`expression` / `attitude` / `object_state`）随结论落库（`src/core/verify.js` 的 `aggregateVerdict`），并参与结论身份与选择缓存键；`role` 不参与结论身份与聚合。
 - 缺 `semantic` 的旧结论按旧身份读：`claimIdentity` 以 `null` 代入，不会与新版结论互相认领。
 
 ### 核验轮次与进度
@@ -266,7 +268,7 @@ claim.semantic = {
 | `omitted_context_chars` | `number` | 因总长上限被省略的上下文字符数 |
 | `truncation_reason` | `"new_over_budget"\|"transcript_budget"\|null` | 两种截断分开披露 |
 | `input_retry` | `boolean` | 本轮是否按上一轮 `sent_input_keys` 做强制重核 |
-| `extract_dropped` | `object\|null` | 按原因分桶的丢弃计数：`not_in_source`/`too_short`/`not_assertion`/`author_rejected`/`ambiguous_object`/`generic_object`/`pronoun_unresolved`/`not_public_checkable`/`over_candidate_limit`/`over_raw_limit`/`duplicate`/`unknown_kind`/`opinion`/`boilerplate`，以及规划侧的 `ambiguous_conflict`（claim 与未解歧义同跨度被暂缓的条数） |
+| `extract_dropped` | `object\|null` | 按原因分桶的丢弃计数：`not_in_source`/`too_short`/`not_assertion`/`author_rejected`/`ambiguous_object`/`generic_object`/`anonymous_entity`/`pronoun_unresolved`/`not_public_checkable`/`over_candidate_limit`/`over_raw_limit`/`duplicate`/`unknown_kind`/`opinion`/`boilerplate`，以及规划侧的 `ambiguous_conflict`（claim 与未解歧义同跨度被暂缓的条数） |
 | `extract_raw_count` | `number\|null` | 模型本轮返回的候选条数；抽取命中缓存时为 `null` |
 | `selection.known_skipped` / `selection.pending_budget` / `selection.unselected` | `number[]` | 候选去向，三者互不重叠 |
 | `selection.extracted` / `selection.restored` / `selection.sent_to_selector` / `selection.overflow` / `selection.skipped_verified` | `number` | 本轮抽出数、从待办恢复数、实际送选择器数（≤`candidateClaims`）、溢出数、已核过跳过数；`skipped_verified` 恒非负（`verifier.js:230`） |

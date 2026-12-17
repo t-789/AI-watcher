@@ -114,16 +114,16 @@ const LABEL_PROMPT_VERSION = "v2";
 // 核验对象选择器（2026-11-16）：抽取放宽召回，再由这一次调用挑出真正值得核的 ≤3 条。
 // 起因：一次调用同时干四件事（抽断言/选 3 条/写查询/判歧义），提示词里加多少"不要抽"，
 // 模型都会挑最"具体"的那几句（日落时间、下雪），而漏掉"视频在更正一个流传说法"这类最有价值的。
-const SELECT_PROMPT_VERSION = "v3"; // v3：候选带语用语义与限定；被拒绝的常识跳过要能回到待核
+const SELECT_PROMPT_VERSION = "v4"; // v4：候选带论证角色与邻句语境；纠错价值优先、宁少不滥、教材机理进 skipped_known
 const SELECT_SYSTEM_PROMPT = [
   "你是核验对象筛选器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
-  '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null"}],"skip":["已经核验过的句子，不要重复挑"]}',
+  '输入：{"title":视频标题,"candidates":[{"i":序号,"text":"视频里的一句话","kind":"number|time|event|causal|quote","entity":"这句话提到的对象或 null","role":"core_claim|debunk|evidence_data|background|null","snippet":"紧邻这句的前后一句原文（可能为空）","qualifiers":["年份、地区、口径等限定"],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}],"skip":["已经核验过的句子，不要重复挑"]}',
   '输出：{"picked":[{"i":序号,"why":"不超过20字"}],"skipped_known":[{"i":序号,"why":"不超过20字"}]}',
-  "从 candidates 里挑出最值得花一次公开检索去核对的句子，最多 3 条；宁少不滥；一条都不值得就输出 {\"picked\":[]}。",
-  "优先级从高到低：①视频在更正或反驳一个流传说法（例如「并不是网上说的 X」「常说是 A，其实是 B」）；②具体的数量、地点、时间线与判决结果；③官方通报、文件、判决书、报纸；④对事件的因果解释。",
-  "不要挑：气氛与环境描写（天气、光线、日落、时间流逝）、场景铺垫、「一个多月以后」这类时间推进叙述、个人感受与评论、私人作息与关系、纯名词短语。",
-  "skipped_known 只放**公认常识/教科书级机理**：你用已有知识就能确定它几乎不可能错、而且查也只会查到同一套解释（例如「地下水溶解岩层矿物质所以味道苦咸」）。",
-  "下面这些**绝不能**放进 skipped_known，必须照常选进 picked 或干脆不选：带具体数字/年份/标准限值的、关于具体事件或单位的、对某个人或机构的指控、以及你自己也说不太准的。",
+  "从 candidates 里挑出最值得花一次公开检索去核对或纠错的句子，最多 3 条；宁少不滥；只挑 1 条、甚至一条都不值得就输出 {\"picked\":[]}，绝不为了凑满名额把低价值句塞进去。",
+  "优先级从高到低：①辟谣/更正流传说法的核心纠偏句（role=debunk，如「A 其实不是国标而是团标」「B 是加工杂质不是添加剂」）；②高误导风险的核心因果、危害或功效推论（role=core_claim，涉及健康、安全、消费、政策、科学的因果断定，或反直觉、颠覆常识、绝对化断言如「唯一」「100%」「彻底推翻」）；③具名机构、科学家、官方标准、调研报告的具体数据与关键事件（role=evidence_data，如具体调查数值、具名研究的结论）。",
+  "明确不选（留在 unselected，宁可本轮少选）：抒情或修辞型宏观背景句（如「而在 23 亿多年前……当时的生物恐怕也是绝望的」）；极难靠公开检索摘要证伪的全称否定句（如「尚未有任何研究从机理上证明……」）；仅作话题引入、脱离后续结论的片面前提或无关痛痒的局部细节；气氛与环境描写（天气、光线、日落、时间流逝）、场景铺垫、「一个多月以后」这类时间推进叙述、个人感受与评论、私人作息与关系、纯名词短语。",
+  "skipped_known 只放**公认常识/教科书级机理**：除自然常识外，还包括中小学与大学基础教材中的稳定概念定义与经典通用机理（例如「地下水溶解岩层矿物质所以味道苦咸」「细菌通过菌毛连接交换 DNA」「催化剂通过降低活化能加快反应速率」「反式脂肪酸含非共轭反式双键」）。",
+  "下面这些**绝不能**放进 skipped_known，必须照常选进 picked 或干脆不选：带具体研究年份、具体统计数值、标准限值的，关于具体事件或单位的，对某个人或机构的指控的，以及反直觉、存疑或你自己也说不太准的说法。",
   "只能从 candidates 里挑，不得新增；不要改写句子；不要判断真假。",
 ].join("\n");
 
@@ -184,6 +184,13 @@ const OBJECT_STATES = new Set(["resolved", "ambiguous", "missing"]);
 const enumOf = (set, value) => (typeof value === "string" && set.has(value.trim()) ? value.trim() : null);
 // 泛指对象（这款/那个/它/该设备…）：即使模型自称 object_state=resolved，也不能当成已解析的对象。
 const GENERIC_OBJECT_RE = /^(这|那|它|该|此|其|本)(款|个|台|代|些|类|种)?(设备|机型|手机|产品|机器|电脑|电视|平板|款|代|东西)?$/;
+// 匿名/打码泛指主体（传播主体、另一位主播、某地方民生类传播账号…）：公开资料无法定位到具体对象，不能占用检索名额。
+// 只整词匹配，具体专名（中国食品报融媒体、国家食品安全风险评估专家委员会、儿童零食通用要求、若山照彦）不受影响。
+const ANONYMOUS_ENTITY_NOUN = "传播主体|发布主体|平台|地方平台|账号|公共账号|营销号|媒体|官媒|自媒体|博主|主播|up主|UP主|Up主|网友|网民|用户|专家|学者|医生|人士|机构|单位|公司|企业|商家|品牌|厂家|厂商|频道|视频|科普视频|网站";
+// 指代/匿名前缀 + 0–10 字定语 + 泛指名词（如「这家有广泛影响力的传播主体」「同一单位旗下另一账号」「某营销号」「一则所谓科普视频」）。
+const ANONYMOUS_ENTITY_RE = new RegExp("^(?:(?:[这那该此其本某另]|同一|相关|有关|涉事|不少|很多|一些|部分|某些|个别|一则|一位|一个|一家)[\\u4e00-\\u9fa5A-Za-z0-9]{0,10})?(?:" + ANONYMOUS_ENTITY_NOUN + ")$");
+// 论证角色（仅用于筛选排序透传，缺失或非法置 null，不因此丢弃断言）。
+const CLAIM_ROLES = new Set(["core_claim", "debunk", "evidence_data", "background"]);
 // 裸统计/比率指标名本身不是归属对象（如把「投入强度」「增速」填进 entity，仍无法区分全口径还是子口径）。
 const BARE_METRIC_ENTITY_RE = /^(?:投入强度|研发强度|强度|增速|增幅|降幅|涨幅|跌幅|占比|比重|比例|份额|比率|渗透率|增长率|下降率|完成率|达标率|合格率)$/;
 // 缺主语的裸指标/相对变化片段：句首直接是抽象比率指标或无主语增减谓词，脱离前文主体时不得直接送核验。
@@ -193,11 +200,11 @@ const MIN_CLAIM_CHARS = 8; // 更短的基本是残句/名词，没有核对价�
 // 提示词或校验规则变了就把这个版本号加一：缓存键包含它，旧结果自动作废
 // v5（2026-11-16）：排除不可被公开资料核对的私人信息；查询不再硬拼视频主题词。
 // v8（2026-11-18）：八候选上限、可核对性放宽、语用语义字段与泛指南护栏——校验规则变了，旧缓存必须失效
-const CLAIM_PROMPT_VERSION = "v19"; // 分数/百分比补全比较对象，避免只抽裸比例
+const CLAIM_PROMPT_VERSION = "v20"; // 匿名主体拦截、无引号 ASR 引述语用、经验推论 vs 观点边界、片面前提整体抽取
 const MAX_CLAIM_QUERY_CHARS = 60;
 // 搜索计划与补查的提示词版本（docs/PLAN-AGENT-SEARCH.md §3–§4）。与 CLAIM_PROMPT_VERSION 分开：
 // 抽取与规划各自维护版本；共享输入校验变化时同步失效。
-const PLAN_PROMPT_VERSION = "v16"; // 新增 en_aliases 与 2–8 字核心 entity 约束，过长描述从句归为 condition
+const PLAN_PROMPT_VERSION = "v17"; // 同上（匿名主体/引述语用/经验推论）并新增可选 role 论证角色
 const REFINE_PROMPT_VERSION = "v6"; // 查询词替换校验与术语归一化
 const MAX_REFINE_SOURCES = 6;
 const MAX_REFINE_SNIPPET_CHARS = 200;
@@ -215,7 +222,10 @@ const CLAIM_SYSTEM_PROMPT = [
   "只要完整的、有核对价值的陈述（主语+谓语+具体数值/时间/对象）。不要抽：没说完的半句、单独的产品名/人名/专有名词、「我们之前讲过」「今天来聊聊」这类自我引用或开场白。",
   "每条只包含一个核心可核对事实；不要把多个测试、多个百分比或不同条件捆成一句。按重要性、具体性、可查证性选取，不优先数字；事件经过、时间、因果、引用同样重要，不强行凑类型。",
   "分数、百分比、倍数出现时，若分母或比较对象在同一段落内，必须一起摘入 text，或写入 context.qualifiers；不要只抽“占3/4”而丢掉“叶绿素/类胡萝卜素/总色素”。从相邻行拼接时避免重复同一短语，优先最短完整句。",
-  "作者的观点、预测、评价、情绪表达不是断言，不要抽；拿不准是不是观点的，标 is_opinion=true。",
+  "is_opinion 只用于纯主观内容：价值评判、情绪发泄、道德呼吁、个人喜好（如「令人哭笑不得」「实在太离谱了」「媒体应该担起责任」「我觉得不好吃」），不抽。基于前提导出的经验性推论、因果后果、健康危害、功效结论或普遍机制属于可核查的事实断言（如「摄入过多反式脂肪酸会让孩子变傻」「无论顺式还是反式脂肪酸在人体内 β-氧化速率没有区别」「现有工艺可以做到零反式脂肪酸」），必须抽，kind 按 causal 或 event，不能标 is_opinion=true。",
+  "语音转写（ASR）通常没有引号。当前文出现引述或批驳引导词（如「一则所谓科普视频」「某账号发布的这条视频」「这些媒体说」「还有些谣言说」「网上流传」「有人宣称」）时，紧随其后复述的整段内容（可能跨多句，直到作者切换回反驳或转折，如「这则视频实际上…」「那么存在哪些错误呢」「事实上」「其实」）都属于被引述的他人说法：expression 标 reported。若标题、简介或同段上下文表明作者正在辟谣、批驳或纠偏（标题含「辟谣/毒科普/伪科普/谣言/真相」，或上下文有「错误/照搬/扯淡/并非如此」），被复述的那组原话必须标 attitude=rejected，不得标 endorsed；只对被复述的那部分标 rejected，作者自己的纠偏结论另抽一条并标 endorsed（不要把它一起标 rejected）。",
+  "一段论述呈现「前提 A（局部事实或条文片段）→ 推论 B（导出的危害、禁令或定性结论）」结构时：若视频本身在陈述某个主张，优先抽完整的因果推论（A→B）或核心落脚结论 B，不要只把单独成立的背景前提 A 切出来做无意义确认；若视频本身在辟谣、纠偏，优先抽作者给出的核心纠偏结论（如「《儿童零食通用要求》是团体标准而非国家标准」「反式脂肪酸不是人工添加剂而是加工杂质」）以及具名权威调查、标准和数据。",
+  "视频为避免点名而使用匿名或打码代称（如「某传播主体」「这家平台」「某地方账号」「另一位主播」「某专家」「某博主」「某网友」「相关媒体」「同一单位旗下另一账号」）时，不得把这些匿名泛指词填作 entity；这类句子不要抽。例外：原句本身主张的是不依赖该匿名发布者的独立公共事实、标准或科学结论（如「《儿童零食通用要求》是团体标准」）时，以该公共标准或对象为 entity，不以匿名发布者为主体。",
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上「可核对」的都列出来，最多 8 条（服务端还会再筛掉不重要的，宁可多列）；没有可核验的陈述就输出 {\"claims\":[]}。",
   "不要判断真假，只抽取。字幕标 is_new=true 的行是本轮新内容，优先从新内容抽取；is_new=false 只提供上下文，不重复挑选旧说法。",
   '每条增加 entity（逐字摘自标题或相邻字幕的具体主体对象名，避免仅填「全国」这类泛地域词而把指标主体丢进 qualifiers）、qualifiers（仅填写原文中的年份、时间范围、地区、型号、版本、统计口径或测试条件，字符串数组；不要把待核验的结论数值本身，如「768.2万」「84.7万」「954万」「6.77‰」，写入 qualifiers）；无法可靠解析这代/那个等指代时不要抽取。query 必须保留对象、年份和适用条件。',
@@ -238,8 +248,8 @@ const PLAN_SYSTEM_PROMPT = [
   EVENT_FIELDS,
   "你是事实核验的检索规划器，只输出一个 JSON 对象，不要解释、不要 markdown 代码块。",
   '输入：{"title":标题,"desc":简介,"comments":[热评],"passages":[{"i":段落序号,"t":开始秒,"text":"按时间相邻拼好的一段字幕","is_new":true|false}]}',
-  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"entity":"主体对象名","en_aliases":["可选；仅纯中文科学对象，与 entity 同级的顶部字段"],"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing"}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition|not_assertion","missing":"缺的是什么"}]}',
-  "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。观点、预测、评价、情绪不抽，拿不准的标 is_opinion=true。",
+  '输出：{"claims":[{"text":"逐字摘自某个段落的原文片段","kind":"number|time|event|causal|quote","is_opinion":false,"entity":"主体对象名","en_aliases":["可选；仅纯中文科学对象，与 entity 同级的顶部字段"],"question":"一个具体的事实问题","query":"中性检索词","evidence_needed":"需要核对的指标或条件","anchors":[{"quote":"逐字摘自输入的片段","kind":"entity|year|model|unit|condition"}],"expression":"assertion|question|speculation|reported","attitude":"endorsed|rejected|unknown","object_state":"resolved|ambiguous|missing","role":"core_claim|debunk|evidence_data|background（可选）"}],"deferred":[{"quote":"逐字摘自输入的原句","reason":"ambiguous_entity|missing_condition|not_assertion","missing":"缺的是什么"}]}',
+  "只抽可以被外部公开资料核对对错的具体陈述：数字、时间、事件经过、因果关系、引用。is_opinion 只用于纯主观内容（价值评判、情绪发泄、道德呼吁、个人喜好），不抽；基于前提导出的经验性推论、因果后果、健康危害、功效结论或普遍机制属于可核查的事实断言（如「摄入过多反式脂肪酸会让孩子变傻」「无论顺式还是反式脂肪酸在人体内 β-氧化速率没有区别」「现有工艺可以做到零反式脂肪酸」），必须抽，kind 按 causal 或 event。",
   "输入是按时间相邻（间隔不超过 12 秒）拼好的段落，一句话常跨两三行，段落里已经有完整上下文。text 必须逐字摘自**某一个**段落（可跨该段落内的相邻行，行间用一个空格），不得改写，也不得跨段落拼接。先读懂整段再决定抽哪句。",
   "修辞与比喻不是断言——「想象你是…」「他们还会为你献上数百万条生命」这类说法不抽；若其中确有可核对的事实，question 与 query 用中性表述（例如把「12亿信徒」写成「全球吸烟人口 统计报告」），不要把比喻词放进查询。没说完的半句、单独的产品名、开场白不抽。",
   "text 必须逐字复制输入里的原文，不得改写、概括或补全；把够得上可核对的都列出来，最多 8 条（服务端会再筛）；每条只包含一个核心可核对事实，不把多个测试或多个百分比捆成一句。",
@@ -260,6 +270,11 @@ const PLAN_SYSTEM_PROMPT = [
   "主语在前文省略的指标或增减短句（如「投入强度是…」「增速是…」「比上年增加…」「占比为…」），优先连同前文主语跨行摘录，或在 anchors 中逐字标出前文最近的具体对象（kind=entity）；不要只把「投入强度」「增速」等裸指标名当对象，无法确定归属对象时放进 deferred（reason=ambiguous_entity）。",
   "只抽公开资料真能核对的东西。**不要抽**：当事人的作息与习惯（几点起床/吃饭/睡觉）、私人关系与身份推断（谁和谁不只是老乡、谁是谁的亲戚）、现场细节、没有公开记录的私人对话。说不出「哪类公开资料能核对它」就不要抽。",
   '每条同时标注语用：expression（assertion 陈述 / question 提问 / speculation 猜测假设 / reported 转述）、attitude（endorsed 认可 / rejected 引用后否定或纠正 / unknown 看不出）、object_state（resolved 明确 / ambiguous 有指代但不清楚 / missing 没提对象）。问句与猜测不建查询，放进 deferred（reason=not_assertion）。「有人说X，实际是Y」：X 标 attitude=rejected，核实的是 Y。',
+  "语音转写（ASR）通常没有引号。当前文出现引述或批驳引导词（如「一则所谓科普视频」「某账号发布的这条视频」「这些媒体说」「还有些谣言说」「网上流传」「有人宣称」）时，紧随其后复述的整段内容（可能跨多句，直到作者切换回反驳或转折，如「这则视频实际上…」「那么存在哪些错误呢」「事实上」「其实」）都属于被引述的他人说法：expression=reported。若标题、简介或同段上下文表明作者正在辟谣、批驳或纠偏（标题含「辟谣/毒科普/伪科普/谣言/真相」，或上下文有「错误/照搬/扯淡/并非如此」），被复述的那组原话必须标 attitude=rejected，不得标 endorsed，也不要为它建检索查询；只对被复述的那部分标 rejected，作者自己的纠偏结论另抽一条并标 endorsed（不要把它一起标 rejected）。",
+  '示例（引述后纠正）：「有人说“这家植物园只在春天开花”，但园方公告写着温室内全年有花」→ 两条：被引述的「这家植物园只在春天开花」标 expression=reported、attitude=rejected（不建查询）；作者的纠偏结论「园方公告写着温室内全年有花」标 expression=assertion、attitude=endorsed、role=debunk。',
+  "一段论述呈现「前提 A（局部事实或条文片段）→ 推论 B（导出的危害、禁令或定性结论）」结构时：若视频本身在陈述某个主张，优先抽完整的因果推论（A→B）或核心落脚结论 B，不要只把单独成立的背景前提 A 切出来做无意义确认；若视频本身在辟谣、纠偏，优先抽作者给出的核心纠偏结论（如「《儿童零食通用要求》是团体标准而非国家标准」「反式脂肪酸不是人工添加剂而是加工杂质」）以及具名权威调查、标准和数据。",
+  "视频为避免点名而使用匿名或打码代称（如「某传播主体」「这家平台」「某地方账号」「另一位主播」「某专家」「某博主」「某网友」「相关媒体」「同一单位旗下另一账号」）时，不得把这些匿名泛指词填作 entity，也不得为其建检索计划；把原句放进 deferred（reason=ambiguous_entity，missing 写明缺少具体机构/人名/账号名）。例外：原句本身主张的是不依赖该匿名发布者的独立公共事实、标准或科学结论（如「《儿童零食通用要求》是团体标准」）时，以该公共标准或对象为 entity，不以匿名发布者为主体。",
+  "可选 role 标论证角色（仅用于后续筛选排序，不判真假）：core_claim 视频核心论点、因果推论、危害或功效结论；debunk 针对流传说法或常见误区给出的核心纠偏陈述；evidence_data 具名机构、研究、标准、报告给出的具体数据或条款；background 仅用于引入话题或铺垫背景的局部事实。拿不准就不填。",
   "query 只放核对这条事实必需的关键词；不要把视频标题里的案件名/主题词机械拼进去，除非它本身就是要核对的对象。",
   "query 尽量保留原句用词；怀疑字幕同音错字时不要直接替换，代码会校验并留痕。",
   '示例（比喻里确有事实）：「你是一株普通的烟草 却在全世界拥有12亿信徒」→ question「全球吸烟人口大约有多少」、query「全球吸烟人口 统计报告」、evidence_needed「官方或权威统计的烟民人数」、anchors「烟草」。',
@@ -1160,6 +1175,9 @@ export function createAI(options = {}) {
         expression: claim.semantic?.expression ?? null,
         attitude: claim.semantic?.attitude ?? null,
         object_state: claim.semantic?.object_state ?? null,
+        role: claim.semantic?.role ?? null,
+        // 紧邻前后一句的短上文：筛选器据此分辨引子铺垫、片面前提与最终结论
+        snippet: claimSnippet(claim),
       }));
     if (candidates.length <= 1) return { picked: candidates.map((c) => c.i), skipped_known: [], reasons: {}, model: displayModel, cached: false, degraded: false };
     const title = clipText(input?.title, 120) ?? "";
@@ -1505,10 +1523,12 @@ export function validateClaims(rawClaims, sources, options = {}) {
       .map((s) => s.trim());
     // 语用语义（PLAN-VERIFY-IMPROVEMENTS §6）：问句、猜测、作者自己否定的引用都不是作者主张。
     // 字段缺失按"未知"处理，不默认成"作者认可"；这条规则不接受模型自报的置信度。
+    const role = enumOf(CLAIM_ROLES, entry.role);
     const semantic = {
       expression: enumOf(EXPRESSIONS, entry.expression),
       attitude: enumOf(ATTITUDES, entry.attitude),
       object_state: enumOf(OBJECT_STATES, entry.object_state),
+      ...(role ? { role } : {}),
     };
     if (semantic.expression === "question" || semantic.expression === "speculation") {
       drop("not_assertion");
@@ -1516,6 +1536,14 @@ export function validateClaims(rawClaims, sources, options = {}) {
       continue;
     }
     if (semantic.attitude === "rejected") { drop("author_rejected"); continue; }
+    // 匿名/打码泛指的主体无法用公开资料定位：拦下并记入待解析（与 deferred 打通），不占检索名额。
+    // 放在 not_assertion / author_rejected 之后：被批驳的谣言原话按方案 A 静默过滤，不污染待解析、不触发跨跨度过滤。
+    const rawEntity = normaliseSpace(typeof entry.entity === "string" ? entry.entity : "");
+    if (!resolved && ANONYMOUS_ENTITY_RE.test(entity ? normaliseSpace(entity) : rawEntity)) {
+      drop("anonymous_entity");
+      note({ quote: text, reason: "ambiguous_entity", missing: "主体是匿名或打码泛指，公开资料无法定位具体对象" });
+      continue;
+    }
     // 泛指对象：模型填"这款设备"并自称 resolved 也不算解析完成（不能只信模型自报的歧义）
     if (!resolved && exact(entry.entity) && GENERIC_OBJECT_RE.test(normaliseSpace(entry.entity))) {
       drop("generic_object");
@@ -1581,7 +1609,7 @@ export function validateClaims(rawClaims, sources, options = {}) {
     const queryQualifiers = resolvedYears ? qualifiers.map((q) => resolvedYears[q] ?? q) : qualifiers;
     const query = buildClaimQuery(entity, queryQualifiers, rawQueryText);
     if (out.length >= limit) { drop("over_candidate_limit"); continue; }
-    const hasSemantics = semantic.expression || semantic.attitude || semantic.object_state;
+    const hasSemantics = semantic.expression || semantic.attitude || semantic.object_state || semantic.role;
     out.push(normalizeEventClaim({ text, kind, source, t, query, context, ...(hasSemantics ? { semantic } : {}) }, entry.action));
   }
   return out;
@@ -1726,7 +1754,7 @@ export function validatePlanClaims(rawClaims, sources, rawDeferred, limit = VERI
       normalizedParts.push({ ...part, anchors: partAnchors });
     }
     if (!/^[。！？.\s]*$/u.test(parent.slice(end))) return [entry];
-    return normalizedParts.map((part) => ({ expression: entry.expression, attitude: entry.attitude, object_state: entry.object_state, ...part }));
+    return normalizedParts.map((part) => ({ expression: entry.expression, attitude: entry.attitude, object_state: entry.object_state, ...(entry.role === undefined ? {} : { role: entry.role }), ...part }));
   });
   const prepared = expanded.flatMap((entry) => typeof entry?.text === "string" &&
     originals.some((s) => s?.includes(normaliseSpace(entry.text))) ? independentEvents(entry) : [entry]).map((entry) => {
@@ -1850,15 +1878,37 @@ export function validateSelection(rawPicked, candidates, limit = 3) {
 // 带数字/年份/百分比的句子一律不能以"这是常识"为由跳过：那正是最该核的那类。
 const CN_NUMBER = "零〇一二三四五六七八九十百千万亿两";
 const CN_QUANTITY_RE = new RegExp("[" + CN_NUMBER + "]+(?:毫安时|毫安|瓦时|瓦|英寸|寸|分钟|小时|公斤|千克|毫升|摄氏|度|倍|元|米|克|年|月|日|天|秒|人|块|层|核|帧|赫兹)");
+// 宏观地质/演化年代的模糊大数（「23亿多年前」「约100亿年」「3.8亿多年前」「几万年前」）不是可核对的精确统计数值；
+// 必须出现显式模糊修饰（多/余/约/大约/近/几/数）才排除，精确年代（「6600万年前」「20万年前」）继续受保护。
+const VAGUE_EPOCH_RE = /(?:约|大约|近|大概|差不多)?\s*(?:\d+(?:\.\d+)?|[一二两三四五六七八九十百千]+)\s*(?:亿|万)\s*(?:多|余)\s*年(?:前)?|(?:约|大约|近|大概|差不多)\s*(?:\d+(?:\.\d+)?|[一二两三四五六七八九十百千]+)\s*(?:亿|万)\s*年(?:前)?|(?:\d+(?:\.\d+)?|[一二两三四五六七八九十百千]+)\s*(?:多|余)\s*(?:亿|万)\s*年(?:前)?|[几数]\s*(?:万|千|百|十|亿)\s*(?:多|余)?\s*年(?:前)?|[几数]\s*(?:十|百|千)\s*(?:亿|万)\s*年(?:前)?/g;
 export function hasCheckableQuantity(text) {
   const t = normaliseSpace(text);
   // 阿拉伯数字、百分比、中文数量+单位（"五千毫安时"）、"百分之…" 都算；"一般/一定/统一"不算
-  return /\d/.test(t) || /百分之/.test(t) || CN_QUANTITY_RE.test(t);
+  const exact = t.replace(VAGUE_EPOCH_RE, " ");
+  return /\d/.test(exact) || /百分之/.test(exact) || CN_QUANTITY_RE.test(exact);
+}
+
+// 选择器用的极短语境：紧邻断言前后各约 58 字（同字幕行内剩余的紧邻半句也算），总长 ≤120 字，不含断言原文。
+function claimSnippet(claim) {
+  const text = normaliseSpace(typeof claim?.text === "string" ? claim.text : "");
+  const lines = (Array.isArray(claim?.context?.lines) ? claim.context.lines : [])
+    .map((line) => normaliseSpace(typeof line?.text === "string" ? line.text : ""))
+    .filter(Boolean);
+  if (!text || !lines.length) return "";
+  const joined = normaliseSpace(lines.join(" "));
+  const at = joined.indexOf(text);
+  const beforeRaw = at >= 0 ? joined.slice(0, at).trim() : "";
+  // 断言不在这些邻行里（例如来自标题/简介）时，只把邻行原文当后文语境。
+  const afterRaw = at >= 0 ? joined.slice(at + text.length).trim() : joined;
+  const SIDE = 58;
+  const before = [...beforeRaw].slice(-SIDE).join("").trim();
+  const after = [...afterRaw].slice(0, SIDE).join("").trim();
+  return [...normaliseSpace([before, after].filter(Boolean).join(" "))].slice(0, 120).join("").trim();
 }
 
 export function selectCacheKey(title, candidates, skip = []) {
   return sha1(["select", SELECT_PROMPT_VERSION, title ?? "",
-    ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? "", (c.qualifiers ?? []).join("、"), c.expression ?? "", c.attitude ?? "", c.object_state ?? ""].join("¦")),
+    ...candidates.map((c) => [c.i, c.text, c.kind ?? "", c.entity ?? "", (c.qualifiers ?? []).join("、"), c.expression ?? "", c.attitude ?? "", c.object_state ?? "", c.role ?? "", c.snippet ?? ""].join("¦")),
     ...(Array.isArray(skip) ? skip : [])].join("|"));
 }
 

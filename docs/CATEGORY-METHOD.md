@@ -33,7 +33,7 @@
 4. **静态权重表**：新增。只在第 3 段给不出结论时用，`src/core/stream-analysis/text-model.js`。
 5. **页面标签/简介回退**：主画像本地标注在前四段都给不出结论时，先用视频页可见标签走 `title-infer.js` 的高精度词表（`cat_source="inferred_tags"`），再用 `desc`（`cat_source="inferred_desc"`）。标题已经能判时不拿页面补充信息改判，也不把长简介拼进标题字 n-gram 模型。标签只取视频页已渲染 DOM，不调用平台接口。
 
-第 4 段是什么：标题与 UP 名的中文 1–3 字 n-gram 加拉丁词，喂进一个离线训练好的多项逻辑回归；训练产物写成一张静态权重表 `config/stream-analysis/text-classifier.json`。**运行时不训练、不联网、不调模型**，只是把命中特征的权重加起来比大小，同一输入结果完全确定。主画像本地标注当前版本为 `local-13-v2`；版本变化会使旧 `local/unknown` 条目在启动时按新规则重标。
+第 4 段是什么：标题与 UP 名的中文 1–3 字 n-gram 加拉丁词，喂进一个离线训练好的多项逻辑回归；训练产物写成一张静态权重表 `config/stream-analysis/text-classifier.json`。**运行时不训练、不联网、不调模型**，只是把命中特征的权重加起来比大小，同一输入结果完全确定。主画像本地标注当前版本为 `local-13-v3`；版本变化会使旧 `local/unknown` 条目在启动时按新规则重标。
 
 判出门槛冻结在 `baseline.json`（VERSION 2）：
 

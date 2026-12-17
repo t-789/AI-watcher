@@ -97,7 +97,7 @@ test("视频页补来简介时，已标为 unknown 的条目会触发强制重�
   assert.ok(calls.some((call) => call.force && call.items.some((item) => item.content_id === contentId)),
     "页面带简介时必须把 unknown 条目交给 labeler 强制重标");
   assert.match(store.getItem(contentId).desc, /真核生物/);
-  assert.equal(LOCAL_LABEL_VERSION, "local-13-v2");
+  assert.equal(LOCAL_LABEL_VERSION, "local-13-v3");
 });
 
 test("端到端：视频页标签到达后，unknown 条目自动变为知识并投影到 science/study", async (t) => {

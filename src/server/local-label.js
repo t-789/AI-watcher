@@ -14,17 +14,18 @@
 import { themeWeightsOf } from "../core/taxonomy.js";
 
 /** 本地分类规则版本：后续改词表/权重/内容类型映射时递增，启动迁移据此重标。 */
-export const LOCAL_LABEL_VERSION = "local-13-v2";
+export const LOCAL_LABEL_VERSION = "local-13-v3";
 
 /** 本地内容类型：只用于事实核验门控分流，不再让模型承担分类。 */
 export function contentTypeOf(item, category) {
   const tags = Array.isArray(item?.tags)
     ? item.tags.filter((tag) => typeof tag === "string")
     : (Array.isArray(item?.value_notes?.tags) ? item.value_notes.tags.filter((tag) => typeof tag === "string") : []);
+  const title = typeof item?.title === "string" ? item.title.toLowerCase() : "";
   const text = [item?.title, item?.desc, tags.join(" ")].filter((s) => typeof s === "string").join(" ").toLowerCase();
   if (/评测|测评|实测|开箱|上手|对比|体验/.test(text)) return "评测";
   // 系统课程/应试同步课：只有明确的教材、学段或分讲标识才算课程；泛知识科普不在此列。
-  if (looksLikeCourse(text, category)) return "课程";
+  if (looksLikeCourse(text, category, title)) return "课程";
   if (/教程|教学|入门|怎么|如何|方法|技巧|讲解|零基础|从零/.test(text)) return "教程";
   if (/观点|评论|看法|解读|时评|分析|简评/.test(text)) return "观点";
   if (category === "资讯") return "资讯";
@@ -38,11 +39,22 @@ const COURSE_STRONG = /系统课|同步课|网课|精讲课|基础课|冲刺课|
 const COURSE_STAGE = /(?:高[一二三]|初[一二三]|高中|初中|考研|四六级|专升本|期末|期中|高考|中考).{0,10}(?:课|讲义|精讲|复习|考点|知识点|必修|选修|题型|刷题|详解)/;
 const COURSE_NUMBERED_TITLE = /【[^】]{0,12}(?:系统课|同步课|基础课|公开课|慕课|课程|网课)[^】]{0,8}】/;
 const COURSE_LECTURE = /第\s*[0-9一二三四五六七八九十百]+\s*[讲课时节]/;
+// 以下两条只在「标题」上匹配（不拼简介/标签），避免跨字段远距离凑出课程特征。
+const COURSE_SUBJECT_FORM = /(?:高等数学|高数|线性代数|概率论|大学物理|有机化学|无机化学|分析化学|物理化学|电路分析|模拟电子|数字电子|数据结构|操作系统|计算机网络|微积分).{0,8}(?:课|精讲|教学|全集|合集|复习|速成|期末|考研|习题|知识点)/;
+// 分章编号（章/单元）需同时命中学科、教材或复习词；「第N讲/课时节」仍由 COURSE_LECTURE 处理。
+const COURSE_CHAPTER_MARK = /第\s*[0-9一二三四五六七八九十百]+\s*[章单元]/;
+const COURSE_CHAPTER_CONTEXT = /高等数学|高数|线性代数|概率论|大学物理|有机化学|无机化学|分析化学|物理化学|电路分析|模拟电子|数字电子|数据结构|操作系统|计算机网络|微积分|教材|课本|讲义|必修|选修|复习|考研|期末|期中|习题|知识点|系统课|同步课|网课|慕课|课程/;
+// 泛知识科普标题（如「微积分科普合集」「为什么…」）不走新增两条课程规则。
+const COURSE_POPULAR_TITLE = /科普|揭秘|为什么|演化|博弈/;
 
-function looksLikeCourse(text, category) {
+function looksLikeCourse(text, category, title = text) {
   if (COURSE_STRONG.test(text) || COURSE_STAGE.test(text)) return true;
   if (category !== "知识" && category !== "科技") return false;
-  return COURSE_NUMBERED_TITLE.test(text) || COURSE_LECTURE.test(text);
+  if (COURSE_NUMBERED_TITLE.test(text) || COURSE_LECTURE.test(text)) return true;
+  const titleText = typeof title === "string" ? title : text;
+  if (COURSE_POPULAR_TITLE.test(titleText)) return false;
+  return COURSE_SUBJECT_FORM.test(titleText)
+    || (COURSE_CHAPTER_MARK.test(titleText) && COURSE_CHAPTER_CONTEXT.test(titleText));
 }
 
 /**
