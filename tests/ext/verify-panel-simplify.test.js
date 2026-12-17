@@ -676,3 +676,36 @@ test("同音纠错在可疑卡片与折叠条目展示固定提示，且不进�
     assert.ok(!cardHint.includes(word) && !otherHint.includes(word), "提示含禁用词：" + word);
   }
 });
+
+test("首轮查询词替换在卡片与折叠条目显示固定提示", async () => {
+  const verifications = [
+    {
+      assessment_version: 1,
+      assessment: "weak_contradict",
+      assessment_label: "倾向错误",
+      query_corrections: [{ original: "叶绿体的机制", corrected: "叶绿体基质", kind: "homophone", verified: true }],
+      claim: { text: "暗反应的场所是叶绿体的机制", kind: "event", t: 10 },
+      assessment_sources: [],
+    },
+    {
+      assessment_version: 1,
+      assessment: "undetermined",
+      assessment_label: "待补证",
+      assessment_reason: "no_relevant",
+      query_corrections: [{ original: "机制", corrected: "基质", kind: "homophone", verified: false }],
+      claim: { text: "另一句机制", kind: "event", t: 20 },
+      assessment_sources: [],
+    },
+  ];
+  const env = mountPanel(async () => ({
+    ok: true, status: 200,
+    data: { gate: { status: "eligible" }, status: "done", transcript: { subtitle_seen: true, chars: 200 }, verifications, popup: null },
+  }));
+  await env.tick();
+  env.advance(2000);
+  await env.tick();
+  const cardHint = env.pane.querySelector(".vp-claim")?.querySelector(".vp-homophone")?.textContent ?? "";
+  const otherHint = env.pane.querySelector(".vp-other-row")?.querySelector(".vp-homophone")?.textContent ?? "";
+  assert.equal(cardHint, "检索按「叶绿体基质」核对（字幕写「叶绿体的机制」）");
+  assert.equal(otherHint, "检索词把「机制」写作「基质」，未通过同音校验");
+});

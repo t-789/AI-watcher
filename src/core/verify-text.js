@@ -44,6 +44,16 @@ export function homophoneNote(correction) {
   return "字幕写「" + original + "」，按近音词「" + corrected + "」核对。";
 }
 
+export function queryCorrectionNote(correction) {
+  if (!correction || correction.kind !== "homophone") return "";
+  const original = typeof correction.original === "string" ? correction.original.trim() : "";
+  const corrected = typeof correction.corrected === "string" ? correction.corrected.trim() : "";
+  if (!original || !corrected || original === corrected) return "";
+  return correction.verified === true
+    ? "检索按「" + corrected + "」核对（字幕写「" + original + "」）。"
+    : "检索词把「" + original + "」写作「" + corrected + "」，未通过同音校验。";
+}
+
 // ---- 来源卡的四类判据（docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.2）----
 // 逐条来源回答：它到底支持这句、与这句有出入、对象或条件对不上，还是题目相关但缺证据。
 // 全部由已存字段（stance / downgraded / scope / subject / basis / evidence）推出：不调模型、不发请求。
@@ -81,6 +91,7 @@ export const SOURCE_WHY = Object.freeze({
   support_cjk_number: "数字写法不同但数值相同",
   support_policy: "来源用的是更完整的政策名称",
   support_derived: "同比比例由来源的两个数值算得一致",
+  support_ratio_equivalent: "来源用倍数/百分比表述，换算后与这句一致",
   support_event: "同篇来源锚定同一事件，引文印证对应行为与结果",
   compare_base: "尚缺比较基数",
   contradict_number: "来源写的数字与这句不同",
@@ -159,6 +170,7 @@ function supportWhy(source) {
   if (basis === "cjk_number") return SOURCE_WHY.support_cjk_number;
   if (basis === "policy_specifier") return SOURCE_WHY.support_policy;
   if (basis === "derived_ratio") return SOURCE_WHY.support_derived;
+  if (basis === "ratio_equivalent") return SOURCE_WHY.support_ratio_equivalent;
   if (basis === "event_anchored") return SOURCE_WHY.support_event;
   return SOURCE_WHY.support;
 }
@@ -327,15 +339,30 @@ export function renderAssessmentBasis(value) {
   if (positive && negative) return positive + " 份独立来源支持这句，" + negative + " 份给出了不相符的说法。";
   const votes = positive ? support : contradict;
   const parts = [];
-  const encyclopediaVotes = (Array.isArray(value.assessment_sources) ? value.assessment_sources : [])
-    .filter((source) => source?.fact_vote === true && (source.stance === "support" || source.stance === "contradict") &&
-      source.fact_source?.encyclopedia === true).length;
+  const voteSources = (Array.isArray(value.assessment_sources) ? value.assessment_sources : [])
+    .filter((source) => source?.fact_vote === true && source.stance === (positive ? "support" : "contradict"));
+  const categories = { report: 0, encyclopedia: 0, textbook: 0, science_ref: 0, course_platform: 0, answer_bank: 0 };
+  for (const source of voteSources) {
+    const factSource = source?.fact_source ?? {};
+    if (factSource.answer_bank === true) categories.answer_bank += 1;
+    else if (factSource.textbook === true) categories.textbook += 1;
+    else if (factSource.encyclopedia === true) categories.encyclopedia += 1;
+    else if (factSource.science_ref === true) categories.science_ref += 1;
+    else if (factSource.course_platform === true) categories.course_platform += 1;
+    else categories.report += 1;
+  }
+  const missingTier2 = Math.max(0, votes.tier2 - (categories.report + categories.encyclopedia + categories.textbook + categories.science_ref + categories.course_platform + categories.answer_bank));
+  categories.report += missingTier2;
   if (votes.tier1) parts.push(votes.tier1 + " 份一手记录");
   if (votes.tier2) {
-    const reportVotes = Math.max(0, votes.tier2 - encyclopediaVotes);
-    if (encyclopediaVotes >= votes.tier2) parts.push(votes.tier2 + " 份百科参考条目");
-    else if (encyclopediaVotes > 0) parts.push(reportVotes + " 份独立报道或实测和" + encyclopediaVotes + " 份百科参考条目");
-    else parts.push(votes.tier2 + " 份独立报道或实测");
+    const groups = [];
+    if (categories.report) groups.push(categories.report + " 份独立报道或实测");
+    if (categories.encyclopedia) groups.push(categories.encyclopedia + " 份百科参考条目");
+    if (categories.textbook) groups.push(categories.textbook + " 份官方教材/课程资料");
+    if (categories.science_ref) groups.push(categories.science_ref + " 份官方科研/科普机构");
+    if (categories.course_platform) groups.push(categories.course_platform + " 份在线课程平台");
+    if (categories.answer_bank) groups.push(categories.answer_bank + " 份题库解析");
+    if (groups.length) parts.push(groups.join("和"));
   }
   return parts.join("和") + (positive ? "支持这句。" : "给出了与这句不相符的说法。");
 }
@@ -346,6 +373,15 @@ export function renderVerdict(v, ctx = {}) {
   lines.push("视频中的这句话：「" + (v.claim?.text ?? "") + "」");
   const homophone = homophoneNote(v.homophone_correction ?? v.claim?.context?.homophone_correction);
   if (homophone) lines.push(homophone);
+  const seenCorrections = new Set();
+  for (const correction of Array.isArray(v.query_corrections) ? v.query_corrections : (v.claim?.context?.query_corrections ?? [])) {
+    if (correction?.kind !== "homophone") continue;
+    const key = (correction.original ?? "") + "|" + (correction.corrected ?? "");
+    if (seenCorrections.has(key)) continue;
+    seenCorrections.add(key);
+    const note = queryCorrectionNote(correction);
+    if (note) lines.push(note);
+  }
   lines.push(headline(v));
   for (const s of v.sources ?? []) {
     const date = s.published_at ? "｜" + s.published_at : "";
@@ -410,7 +446,8 @@ export const GUARDIAN_REASON = Object.freeze({
   weak_contradict: "已有公开报道给出了不同内容，建议先核对再相信。",
   conflicting: "不同公开资料的说法有分歧，建议多看看，别只听一面之词。",
   strong_support: "已有权威资料印证了这句说法。",
-  weak_support: "有公开报道提到了相同说法。",
+  weak_support: "有公开资料提到了相同说法。",
+  weak_support_answer_bank: "有题库解析提到了相同说法。",
   undetermined_search: "暂时连不上查证服务，稍后再试。",
   undetermined_other: "暂时没查到足够资料，先保留判断。",
 });
@@ -446,7 +483,10 @@ export function renderGuardianSummary(verdict) {
   } else if (rawAssessment === "strong_support") {
     reason = GUARDIAN_REASON.strong_support;
   } else if (rawAssessment === "weak_support") {
-    reason = GUARDIAN_REASON.weak_support;
+    const supportSources = (Array.isArray(verdict?.assessment_sources) ? verdict.assessment_sources : [])
+      .filter((source) => source?.fact_vote === true && source.stance === "support");
+    const answerBankOnly = supportSources.length > 0 && supportSources.every((source) => source.fact_source?.answer_bank === true);
+    reason = answerBankOnly ? GUARDIAN_REASON.weak_support_answer_bank : GUARDIAN_REASON.weak_support;
   } else {
     const why = verdict?.assessment_reason ?? verdict?.reason;
     reason = why === "year_uncertain" ? UNDETERMINED.year_uncertain
@@ -475,4 +515,6 @@ export const TEMPLATE_STRINGS = [
   ...Object.values(GUARDIAN_BANNER),
   ...Object.values(GUARDIAN_REASON),
   homophoneNote({ original: "甲", corrected: "乙" }),
+  queryCorrectionNote({ original: "机制", corrected: "基质", kind: "homophone", verified: true }),
+  queryCorrectionNote({ original: "机制", corrected: "基质", kind: "homophone", verified: false }),
 ];

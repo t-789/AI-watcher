@@ -117,8 +117,8 @@ export const VERIFY = {
   // 2026-11-29a：v2 评测前来源名单轻量修订（补齐中央机关/国家标准库/厂商官网/国际组织，清理 tier-2 冗余子域，3dmgame/ali213 归入三档）。
   // 2026-12-08a：扩宽一级/二级来源目录（补齐部委/国际组织/学术期刊/主流媒体与同源子域，今日头条按 attribution:true 纳管），优化出处正则与截断前出处提取。
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
-  // 2026-12-17a：非时效学科/科普来源策略、英文学名二轮、同音兜底与标准模式弹窗抑制。
-  sourcePolicyVersion: "2026-12-17a",
+  // 2026-12-17c：多学科教材/科研/课程平台来源分类（textbook / science_ref / course_platform）。
+  sourcePolicyVersion: "2026-12-17c",
   // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
   eligibleTopics: ["news", "science", "tech", "study"],

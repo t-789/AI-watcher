@@ -178,7 +178,7 @@ recent: {
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
-| POST `/api/verify` | 可传 `force` 重核；`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
+| POST `/api/verify` | 可传 `force` 重核；有已落库断言时只重跑这些断言，跳过抽取、筛选和新字幕确认，不再新增说法。`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
 | POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
@@ -198,7 +198,7 @@ recent: {
 | `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant / year_uncertain`。有判定时为 null。检索故障详情沿用 `detail`。`year_uncertain` 表示统计断言的年份疑似缺位，保留原句并提示核对原音。原本可计票的来源标记 `fact_exclusion="transcription_uncertain"` |
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
-| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
+| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?,answer_bank?,textbook?,science_ref?,course_platform?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
 | `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
 | `standard_popup_suppressed` | 可选布尔值。标准模式下条件百科参与成票或同音纠错通道得到的结论为 `true`，表示即使进入 `auto_open_eligible` 也不主动弹窗；强护航沿用既有策略 |
 | `homophone_correction` | 可选 `{original, corrected}`。仅当 ASR/字幕同音纠错经静态拼音表四道硬门槛校验通过时出现，原句 `claim.text` 不改写；展示为「字幕写「原词」，按近音词「纠错词」核对」 |
@@ -216,6 +216,18 @@ recent: {
 策略 `2026-12-16c` 兼容增补 `claim.plan`、`claim.source` 和 `claim.context.aliases / referent`。旧记录可从 `search_notes.plan` 恢复，预算待办保留至多七条邻行，每条至多 180 字。规划阶段和立场判断使用原句，按年核验时在上下文标出 `focus_year`。
 
 策略 `2026-12-17a` 兼容增补非时效学科/科普来源策略与同音兜底字段：`fact_source.encyclopedia` 标识编审制百科条目，`fact_source.conditional_encyclopedia` 标识仅因非时效学科策略才临时升到二档的维基百科正文条目；`standard_popup_suppressed` 与 `homophone_correction` 只在适用时出现。`claim.context.aliases` 可包含由首轮百科原文逐字抽取并校验的英文学名，供二轮检索使用。`search_notes.refine` 可附带 `aliases` 与 `homophone_correction` 便于复核。旧记录缺少这些字段时按原规则处理。
+
+策略 `2026-12-17b` 兼容增补首轮查询词替换、术语归一化、比例等价与来源分类字段：
+
+- `claim.context.entity_aliases`：`{原对象: [代码生成的等价写法]}`，仅处理大小写、`的`、末尾`分子`、`状态下` 等窄归一化；只用于检索和对象绑定，不改写 `claim.text`。
+- `claim.context.query_corrections` / `verdict.query_corrections`：`[{original, corrected, verified, kind, score}]`。`kind="homophone"` 表示同音替换；`kind="normalization"` 表示代码归一化。首轮和补查查询都记录；`verified=false` 表示未通过同音门槛，结论同样封顶。
+- `search_notes.plan.query_corrections`：本轮实际首轮查询的替换诊断副本。
+- `fact_source.answer_bank`：题库/问答答案来源。该方向的票全部来自 `answer_bank` 时结论封顶 `weak_*`；标准模式不自动弹窗。
+- `fact_source.textbook`：官方教材/课程资料。评估依据中显示为「官方教材/课程资料」，不笼统称为「独立报道或实测」。
+- `fact_source.science_ref`：官方科研机构、学会、博物馆、科普平台或官方卫生健康机构。按二档正常计票，评估依据显示为「官方科研/科普机构」。
+- `fact_source.course_platform`：高校在线课程平台（如中国大学MOOC、学堂在线）。按二档正常计票，按平台归组，评估依据显示为「在线课程平台」。
+- 支持票的 `basis="ratio_equivalent"`：来源用倍数/百分比/比例表述，在上下文明确两个组成部分和总量的条件下换算后与断言一致；只放宽支持方向。
+- `assessment_basis` 的来源类别按实际票源显示为「一手记录」「独立报道或实测」「百科参考条目」「官方教材/课程资料」「题库解析」。
 
 分年结果可带 `parts: [{year, query, assessment, assessment_label, assessment_reason, sources}]`。每项的 `sources` 沿用 `assessment_sources` 的逐来源结构，`fact_vote` 仅对该项生效。顶层字段始终指整句，两个首查按顺序写入 `search_notes.search_runs`。同起点重复续句在读取和调度时合并，保留原始库行。
 

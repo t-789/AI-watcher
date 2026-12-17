@@ -105,7 +105,7 @@ for (const mode of ["invalid", "throw", "absent"]) test(`C03 选择器 ${mode} �
   const selector = ai.selectClaims;
   fail = true;
   if (mode === "absent") delete ai.selectClaims;
-  const result = await verifier.run("c", { force: true });
+  const result = await verifier.run("c", { trigger: "manual" });
   assert.equal(result.last_round.claim_count, 3);
   const pending = store.getVerifyProgress("c").pending.map((p) => p.quote);
   assert.equal(pending.length, 10);
@@ -119,9 +119,9 @@ for (const mode of ["invalid", "throw", "absent"]) test(`C03 选择器 ${mode} �
   fail = false;
   ai.selectClaims = selector;
   const failed = createVerifier({ store, ai, search: { ...search, search: async () => ({ ok: false, results: [], notes: { reason: "unreachable" } }) }, now: () => T0 });
-  await failed.run("c", { force: true });
+  await failed.run("c", { trigger: "manual" });
   assert.equal(store.getVerifyProgress("c").pending.length, 10);
-  await verifier.run("c", { force: true });
+  await verifier.run("c", { trigger: "manual" });
   assert.equal(store.getVerifyProgress("c").pending.length, 7, "补核三条后才释放");
 });
 

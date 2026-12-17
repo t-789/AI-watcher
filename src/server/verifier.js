@@ -11,6 +11,7 @@ import { renderAssessmentBasis, renderEvidenceScope, renderGuardianSummary, rend
 import { locateParagraphs } from "../core/page-text.js";
 import { claimValues, extractLocatorKeywords, extractLocatorNumbers, hasUnresolvedTwoDigitYear, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
 import { FETCH, SEARCH, VERIFY, VERIFY_MODES, VERIFY_PLAN, VERIFY_PROFILES } from "../core/constants.js";
+import { sanitizeQueryCorrections } from "../core/science-terms.js";
 import {
   PLAN_VERSION, HARD_ANCHOR_KINDS, createBudget, budgetCheck, budgetSpend, budgetSummary, gapOf, mergeDeferred, refineStopReason, originalSourceQuery,
 } from "../core/verify-plan.js";
@@ -449,6 +450,21 @@ export function createVerifier(deps = {}) {
     return (Array.isArray(related) ? related : []).some((source) =>
       `${source?.title ?? ""} ${source?.snippet ?? ""}`.includes(entity));
   }
+
+  function mergeQueryCorrections(base, extra) {
+    const out = [];
+    const seen = new Set();
+    for (const list of [base, extra]) {
+      for (const entry of Array.isArray(list) ? list : []) {
+        if (!entry || typeof entry !== "object") continue;
+        const key = [entry.kind ?? "", entry.original ?? "", entry.corrected ?? "", entry.verified === true ? "1" : "0"].join("|");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(entry);
+      }
+    }
+    return out;
+  }
   // 候选待办：上一轮"预算没安排"的候选，有界（存储层 20 条）、按 key 去重、7 天后不再追溯。
   const PENDING_TTL_MS = 7 * 86400000;
   // 待办身份 = 断言语义身份（文本 + 对象 + 限定 + 语用），登记与恢复用同一个键（审核 F06：键必须统一）
@@ -476,10 +492,31 @@ export function createVerifier(deps = {}) {
     return rows.filter((v) => keep.has(v));
   }
 
+  // 旧记录里的查询校正可能来自更早的宽松规则（例如把功能词「一直」同音改成「抑制」）。
+  // 重核时按当前规则清理，避免新结论继续携带已经失效的纠正记录。
+  function sanitizeStoredClaim(claim) {
+    if (!claim || typeof claim !== "object") return claim;
+    let next = claim;
+    const filterCorrections = (source) => {
+      if (!Array.isArray(source?.query_corrections)) return source;
+      const kept = sanitizeQueryCorrections(source.query_corrections);
+      if (kept.length === source.query_corrections.length) return source;
+      const copy = { ...source };
+      if (kept.length) copy.query_corrections = kept;
+      else delete copy.query_corrections;
+      return copy;
+    };
+    const context = filterCorrections(claim.context);
+    if (context !== claim.context) next = { ...next, context };
+    const plan = filterCorrections(claim.plan);
+    if (plan !== claim.plan) next = { ...next, plan };
+    return next;
+  }
+
   function recover(verdict, contentId = null) {
     if (!verdict?.claim?.text) return null;
     const claim = restoreClaim(verdict.claim, verdict.search_notes?.plan);
-    if (!needsReferent(claim.text) || claim.context?.referent) return claim;
+    if (!needsReferent(claim.text) || claim.context?.referent) return sanitizeStoredClaim(claim);
     let lines = Array.isArray(claim.context?.lines) ? claim.context.lines : [];
     if (!lines.length && contentId && Number.isFinite(claim.t)) {
       const transcript = mergeTranscriptTracks(store.getSegments?.(contentId) ?? [])
@@ -493,7 +530,7 @@ export function createVerifier(deps = {}) {
     }
     const resolved = resolveReference({ entity: claim.context?.entity, anchors: claim.plan?.anchors }, claim.text, lines, claim.t);
     if (!resolved) return null;
-    return restoreClaim({ ...claim, context: { ...claim.context, ...resolved, referent: true, ...(lines.length ? { lines: lines.slice(-7) } : {}) } });
+    return sanitizeStoredClaim(restoreClaim({ ...claim, context: { ...claim.context, ...resolved, referent: true, ...(lines.length ? { lines: lines.slice(-7) } : {}) } }));
   }
 
   function pendingFor(contentId) {
@@ -1004,6 +1041,7 @@ export function createVerifier(deps = {}) {
       assessment: value.assessment, assessment_reason: value.assessment_reason, search_provider: value.search_provider,
       text: claim.text, entity: claim.context?.entity ?? null, event: claim.context?.event ?? null,
       ...(value.homophone_correction ? { homophone_correction: value.homophone_correction } : {}),
+      ...(value.query_corrections?.length ? { query_corrections: value.query_corrections } : {}),
       anchors: (claim.plan?.anchors ?? value.search_notes?.plan?.anchors ?? []).slice(0, 6),
       sources: (value.assessment_sources ?? value.sources ?? []).slice(0, 6).map((s) => ({
         url: s.url, title: s.title, subject: s.subject, stance: s.stance, prior_stance: s.prior_stance,
@@ -1103,6 +1141,7 @@ export function createVerifier(deps = {}) {
             auto_open_eligible: part.assessment === "conflicting" || (part.assessment === "strong_contradict" && contradictSources.length >= 2),
             ...(part.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
             ...(part.homophone_correction ? { homophone_correction: part.homophone_correction } : {}),
+            ...(part.query_corrections?.length ? { query_corrections: part.query_corrections } : {}),
           };
         }
       }
@@ -1113,6 +1152,8 @@ export function createVerifier(deps = {}) {
   function cloneSharedVerdict(sourceVerdict, targetClaim, ctx) {
     const cloned = {
       ...sourceVerdict,
+      ...(targetClaim?.context?.query_corrections?.length ? { query_corrections: targetClaim.context.query_corrections } : {}),
+      ...(targetClaim?.context?.homophone_correction ? { homophone_correction: targetClaim.context.homophone_correction } : {}),
       claim: {
         text: targetClaim?.text ?? "",
         kind: targetClaim?.kind ?? sourceVerdict.claim?.kind ?? null,
@@ -1333,11 +1374,24 @@ export function createVerifier(deps = {}) {
               ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
               ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
             }, { signal });
-            const secondClaim = decision.action === "search" && !decision.degraded && decision.homophone_correction && typeof decision.homophone_correction === "object"
-              ? { ...sub, context: { ...(sub.context ?? {}), homophone_correction: decision.homophone_correction } }
-              : claimForRefine;
+            const searchAccepted = decision.action === "search" && !decision.degraded;
+            const mergedCorrections = searchAccepted
+              ? mergeQueryCorrections(claimForRefine.context?.query_corrections, decision.query_corrections)
+              : claimForRefine.context?.query_corrections;
+            let secondClaim = claimForRefine;
+            if (searchAccepted) {
+              secondClaim = {
+                ...claimForRefine,
+                context: {
+                  ...(claimForRefine.context ?? {}),
+                  ...(mergedCorrections?.length ? { query_corrections: mergedCorrections } : {}),
+                  ...(decision.homophone_correction && typeof decision.homophone_correction === "object"
+                    ? { homophone_correction: decision.homophone_correction } : {}),
+                },
+              };
+            }
             const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
-              : supplement ? originalSourceQuery(sub.query, sub) : "";
+              : supplement ? originalSourceQuery(sub.query, sub, { topics: ctx.videoMeta?.topics }) : "";
             if (refineQuery) {
               const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, claimIndex);
               if (!signal?.aborted && !isRunStopped(ctx.runCtx) && second.ok && (second.results?.length || second.alternatives?.length)) {
@@ -1367,6 +1421,7 @@ export function createVerifier(deps = {}) {
           sources: subVerdict.assessment_sources ?? subVerdict.sources ?? [],
           ...(subVerdict.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
           ...(subVerdict.homophone_correction ? { homophone_correction: subVerdict.homophone_correction } : {}),
+          ...(subVerdict.query_corrections?.length ? { query_corrections: subVerdict.query_corrections } : {}),
           ...(reused ? { reused: true } : {}),
         });
         for (const s of subVerdict.assessment_sources ?? subVerdict.sources ?? []) {
@@ -1418,6 +1473,7 @@ export function createVerifier(deps = {}) {
       const supportVotes = voteGroups(allSources.filter((s) => s.stance === "support" && s.fact_vote));
       const contradictVotes = voteGroups(allSources.filter((s) => s.stance === "contradict" && s.fact_vote));
       const partHomophone = parts.find((part) => part.homophone_correction)?.homophone_correction ?? null;
+      const partQueryCorrections = parts.flatMap((part) => Array.isArray(part.query_corrections) ? part.query_corrections : []);
       const countTiers = (list) => ({
         tier1: list.filter((s) => s.fact_source?.tier === 1).length,
         tier2: list.filter((s) => s.fact_source?.tier === 2).length,
@@ -1436,6 +1492,7 @@ export function createVerifier(deps = {}) {
         auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && contradictVotes.length >= 2),
         ...(parts.some((part) => part.standard_popup_suppressed) ? { standard_popup_suppressed: true } : {}),
         ...(partHomophone ? { homophone_correction: partHomophone } : {}),
+        ...(partQueryCorrections.length ? { query_corrections: partQueryCorrections } : {}),
         strategy: "agent",
         search_provider: [...new Set(providers)].join("+") || search?.provider || null,
         model: lastModel,
@@ -1472,7 +1529,8 @@ export function createVerifier(deps = {}) {
         parts.push({ year: part.context.focus_year, query: part.query, assessment: v.assessment,
           assessment_label: v.assessment_label, assessment_reason: v.assessment_reason, sources: v.assessment_sources,
           ...(v.standard_popup_suppressed ? { standard_popup_suppressed: true } : {}),
-          ...(v.homophone_correction ? { homophone_correction: v.homophone_correction } : {}) });
+          ...(v.homophone_correction ? { homophone_correction: v.homophone_correction } : {}),
+          ...(v.query_corrections?.length ? { query_corrections: v.query_corrections } : {}) });
         combined.results = mergeSearchResults(combined.results, found.results);
         combined.alternatives = mergeSearchResults(combined.alternatives, found.alternatives);
       }
@@ -1491,6 +1549,10 @@ export function createVerifier(deps = {}) {
       if (!verdict.homophone_correction) {
         const partHomophone = parts.find((part) => part.homophone_correction)?.homophone_correction;
         if (partHomophone) verdict.homophone_correction = partHomophone;
+      }
+      if (!verdict.query_corrections?.length) {
+        const corrections = parts.flatMap((part) => Array.isArray(part.query_corrections) ? part.query_corrections : []);
+        if (corrections.length) verdict.query_corrections = corrections;
       }
       verdict.strategy = "agent";
       verdict.search_provider = [...new Set(providers)].join("+") || search?.provider || null;
@@ -1552,19 +1614,33 @@ export function createVerifier(deps = {}) {
       }, { signal });
       record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
       // 同音纠错只走独立的 context.homophone_correction 通道，不改写原句，也不混入普通 aliases。
-      const secondClaim = decision.action === "search" && !decision.degraded && decision.homophone_correction && typeof decision.homophone_correction === "object"
-        ? { ...searchClaim, context: { ...(searchClaim.context ?? {}), homophone_correction: decision.homophone_correction } }
-        : claimForRefine;
+      const searchAccepted = decision.action === "search" && !decision.degraded;
+      const mergedCorrections = searchAccepted
+        ? mergeQueryCorrections(claimForRefine.context?.query_corrections, decision.query_corrections)
+        : claimForRefine.context?.query_corrections;
+      let secondClaim = claimForRefine;
+      if (searchAccepted) {
+        secondClaim = {
+          ...claimForRefine,
+          context: {
+            ...(claimForRefine.context ?? {}),
+            ...(mergedCorrections?.length ? { query_corrections: mergedCorrections } : {}),
+            ...(decision.homophone_correction && typeof decision.homophone_correction === "object"
+              ? { homophone_correction: decision.homophone_correction } : {}),
+          },
+        };
+      }
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
       const query = decision.action === "search" && !decision.degraded ? decision.query
-        : supplement ? originalSourceQuery(primaryQuery, searchClaim) : "";
+        : supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics }) : "";
       if (!query) stopReason = decision.degraded ? "model_unavailable" : decision.reason ?? "model_stop";
       else {
         seen.push(query);
         const second = await fetchOnce(query, "refine_search", supplement ?? search);
         refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null,
           ...(englishRound ? { aliases: englishTerms } : {}),
-          ...(decision.action === "search" && decision.homophone_correction ? { homophone_correction: decision.homophone_correction } : {}) };
+          ...(decision.action === "search" && decision.homophone_correction ? { homophone_correction: decision.homophone_correction } : {}),
+          ...(decision.action === "search" && decision.query_corrections?.length ? { query_corrections: decision.query_corrections } : {}) };
         if (second.blocked) stopReason = second.blocked;
         else if (second.ok && (second.results?.length || second.alternatives?.length)) {
           // 补查不删除首次的任何候选：两份结果合并去重后重新判断（来源选择仍是确定性规则）
@@ -1616,6 +1692,8 @@ export function createVerifier(deps = {}) {
         query_source: plan.query_source ?? null,
         evidence_needed: plan.evidence_needed ?? null,
         anchors: Array.isArray(plan.anchors) ? plan.anchors : [],
+        ...((verdict.claim?.context?.query_corrections ?? claim.context?.query_corrections)?.length
+          ? { query_corrections: verdict.claim?.context?.query_corrections ?? claim.context?.query_corrections } : {}),
       },
       gap,
       missing,
@@ -1649,11 +1727,14 @@ export function createVerifier(deps = {}) {
       ? Math.max(1, deps.manualLimit) : null;
     const limits = planLimitsFor(profile, manualLimit);
     const retryFailed = options.retryFailed === true && !options.force;
+    // 手动「重新核验」只重跑当前已落库的断言，不再抽取字幕里的新说法。
+    const recheckStored = options.force === true && storedFor(contentId).some((verdict) => verdict?.claim?.text);
     const snapshot = inputSnapshot(contentId, true);
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
       trigger: options.trigger === "auto" ? "auto" : "manual", status: "running", strategy: activeStrategy,
       guard_mode: profile.mode,
       ...(retryFailed ? { retry_failed: true } : {}),
+      ...(recheckStored ? { recheck_stored: true } : {}),
       input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
       input_policy_version: VERIFY.inputPolicyVersion,
       sent_input_keys: snapshot.sent_input_keys, fresh_input_keys: snapshot.fresh_input_keys,
@@ -1672,19 +1753,85 @@ export function createVerifier(deps = {}) {
     const bodyEnabled = bodyFetchEnabledFor(profile);
     const ledger = bodyEnabled ? bodyLedger() : null;
     let activeLimits = limits;
-    let budget = !retryFailed && activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
+    let budget = !retryFailed && !recheckStored && activeStrategy === "agent" ? createBudget({ startedAt: now(), limits }) : null;
     const controller = new AbortController();
     const runCtx = { controller, gen: resetGen, cancelled: false, round, budget, manualLimit };
     activeRuns.set(contentId, runCtx);
     saveRound(round, runCtx);
-    let timer = !retryFailed && budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
+    let timer = !retryFailed && !recheckStored && budget ? setTimeout(() => controller.abort(), Math.max(1000, budget.limits.roundDeadlineMs)) : null;
     if (timer && typeof timer.unref === "function") timer.unref();
     try {
       let base = null;
       let retryClaims = null;
       let freshStored = [];
       let didExtract = false;
-      if (retryFailed) {
+      if (recheckStored) {
+        const item = resolveItem(contentId);
+        if (!item) {
+          round.status = "not_found";
+          return { ...peek(contentId), status: round.status };
+        }
+        const gate = gateVerification(item, profile);
+        const override = options.overrideGate === true && gate.status !== "eligible";
+        round.gate_override = override;
+        if (gate.status !== "eligible" && !override) {
+          round.status = gate.status;
+          base = { gate, gate_override: false, claims: [], degraded: false };
+        } else {
+          const cov = typeof store.getCoverage === "function" ? store.getCoverage(contentId) : null;
+          const duration = cov?.duration_s ?? item.duration_s ?? null;
+          const intervals = cov?.intervals ?? [];
+          const segments = mergeTranscriptTracks(snapshot?.segments ?? (typeof store.getSegments === "function" ? store.getSegments(contentId) : []));
+          const covRatio = coverageRatio(intervals, duration);
+          const coverage = {
+            ratio: covRatio,
+            watched_s: watchedSeconds(intervals),
+            duration_s: duration,
+            gaps: gaps(intervals, duration),
+          };
+          const basis = segments.length === 0 ? "metadata_only" : covRatio != null && covRatio < 0.9 ? "partial_transcript" : "transcript";
+          round.coverage = coverage;
+          round.basis = basis;
+          round.deferred = [];
+          retryClaims = [];
+          const seenRecheck = new Set();
+          for (const verdict of storedFor(contentId)) {
+            const claim = recover(verdict, contentId);
+            if (!claim?.text) continue;
+            const id = claimIdentity(claim);
+            if (seenRecheck.has(id)) continue;
+            seenRecheck.add(id);
+            retryClaims.push(claim);
+          }
+          base = { gate, gate_override: override, coverage, basis, claims: retryClaims, degraded: false };
+          round.claim_count = retryClaims.length;
+          round.selection = {
+            degraded: false,
+            candidate_count: retryClaims.length,
+            extracted: 0,
+            restored: 0,
+            revalidation: retryClaims.length,
+            sent_to_selector: 0,
+            overflow: 0,
+            skipped_verified: 0,
+            picked: retryClaims.map((_, index) => index),
+            pending_budget: [],
+          };
+          const recheckDeadlineMs = Math.min(retryDeadlineMaxMs, retryDeadlineBaseMs + retryClaims.length * retryDeadlinePerClaimMs);
+          activeLimits = {
+            ...limits,
+            maxExternalRequestsPerRound: Infinity,
+            maxModelCallsPerRound: Infinity,
+            roundDeadlineMs: recheckDeadlineMs,
+          };
+          if (activeStrategy === "agent") {
+            budget = createBudget({ startedAt: now(), limits: activeLimits });
+            runCtx.budget = budget;
+          }
+          timer = setTimeout(() => controller.abort(), Math.max(1000, recheckDeadlineMs));
+          if (timer && typeof timer.unref === "function") timer.unref();
+        }
+      } else if (retryFailed) {
         const item = resolveItem(contentId);
         if (!item) {
           round.status = "not_found";
@@ -1919,7 +2066,7 @@ export function createVerifier(deps = {}) {
           releasePending(contentId, round.results, runCtx);
           // 输入确认与"候选已核验"分开计数：抽取成功（含空断言）即确认这一批新字幕已处理；
           // 模型失败/取消/未送出的片段不推进，未排上检索的候选仍留在 deferred 里（pending_budget）。
-          if ((!retryFailed || didExtract || base.sameInputAsPrev) && ["done", "no_claims"].includes(round.status) && !base.degraded) {
+          if ((!retryFailed && !recheckStored || didExtract || base.sameInputAsPrev) && ["done", "no_claims"].includes(round.status) && !base.degraded) {
             const accepted = new Set(Array.isArray(base.accepted_keys) ? base.accepted_keys : snapshot.fresh_input_keys);
             const confirmed = snapshot.fresh_input_keys.filter((key) => accepted.has(key));
             round.processed_input_keys = confirmed;
@@ -1948,7 +2095,7 @@ export function createVerifier(deps = {}) {
         if (runCtx.cancelled) round.status = "cancelled";
         const summary = budgetSummary(budget);
         round.requests = summary ? { ...summary, limits: cleanLimits(summary.limits) } : null;
-        round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed ? cleanLimits(activeLimits) : null);
+        round.plan_limits = budget ? cleanLimits(budget.limits) : (retryFailed || recheckStored ? cleanLimits(activeLimits) : null);
         // 正文补查记账：触发原因、请求数、延迟、新增可用引文（试验期先如实记，不做结论）。
         round.body_fetch = ledger
           ? { enabled: true, policy_version: bodyFetch.evidencePolicyVersion, pages: ledger.pages, ok_pages: ledger.ok_pages, changed: ledger.changed, elapsed_ms: ledger.elapsed_ms, limit_pages: bodyFetch.maxPagesPerRound, items: ledger.items.slice(0, 12) }

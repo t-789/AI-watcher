@@ -97,13 +97,14 @@ test("P0-8：常识判定把待办从 pending 移除，下一轮不再重复送�
   assert.equal(afterFirst.pending.length, 1, "没排上的候选进入待办");
   assert.equal(afterFirst.pending[0].quote, c2.text);
 
-  await verifier.run(id, { trigger: "manual", force: true });
+  // force 现在只重跑已核验断言；继续处理待办需要普通手动轮。
+  await verifier.run(id, { trigger: "manual" });
   const afterSecond = store.getVerifyProgress(id);
   assert.deepEqual(afterSecond.pending, [], "被判为常识的待办必须从 pending 移除");
   assert.equal(selectionInputs.length, 2);
   assert.ok(selectionInputs[1].includes(c2.text), "第二轮待办被送进选择器");
 
-  await verifier.run(id, { trigger: "manual", force: true });
+  await verifier.run(id, { trigger: "manual" });
   assert.equal(planCalls, 3);
   assert.equal(selectionInputs.length, 2, "待办清掉后下一轮不再重复送审");
   assert.equal(store.getVerifyProgress(id).pending.length, 0);

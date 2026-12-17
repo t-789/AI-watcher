@@ -1,4 +1,5 @@
 import { claimEvent, eventFact, matchEvent } from "./event-fact.js";
+import { scienceTermAliases } from "./science-terms.js";
 
 // 对象身份与引文归属（docs/PLAN-VERIFY-IMPROVEMENTS-2026-11-18.md §4、docs/PLAN-VERIFY-EVIDENCE-2026-11-21.md 第 2 步）。
 // 纯函数，无 I/O、不读时钟、无 console。只用能在原文里定位到的文字证据，判断"这段引文讲的是不是同一个对象、同一个指标"。
@@ -1392,10 +1393,115 @@ function derivedRatio(materials, value, claimText, keys) {
   return null;
 }
 
-export function bindStatistic({ text, claimText, evidence = "", materials = [], subject = "", stance = "support", diff = null, anchors = [] } = {}) {
+const RATIO_FRACTION = /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/;
+
+function fractionOfText(text) {
+  const match = normaliseText(text).match(RATIO_FRACTION);
+  if (!match) return null;
+  const numerator = Number(match[1]);
+  const denominator = Number(match[2]);
+  if (!(numerator > 0) || !(denominator > 0) || numerator >= denominator) return null;
+  return { numerator, denominator, value: numerator / denominator, raw: match[0] };
+}
+
+// 只对“两个组成部分 + 总量/两大类”上下文生效的比例等价；避免把任意分数和倍数混为一谈。
+function ratioComponents(claimText, claimContext, quote) {
+  const contextText = [
+    claimText,
+    ...(Array.isArray(claimContext?.lines) ? claimContext.lines.map((line) => line?.text) : []),
+    ...(Array.isArray(claimContext?.qualifiers) ? claimContext.qualifiers : []),
+  ].filter(Boolean).join(" ");
+  if (!/(?:一共|总共|合计|总量|总色素|两大类|分为)/.test(contextText)) return null;
+  const candidates = [];
+  const add = (term) => {
+    const text = normaliseText(term);
+    if (!text || /^(?:两大类|两种|三类|多种|色素|光合色素|总量|总色素|分为|一共)$/.test(text)) return;
+    if (!candidates.includes(text)) candidates.push(text);
+  };
+  for (const match of contextText.matchAll(/(?:分别是|分为|包括|含有|还有|以及|其中)([\u4e00-\u9fffA-Za-z0-9]{2,12})/g)) add(match[1]);
+  for (const match of contextText.matchAll(/([\u4e00-\u9fffA-Za-z0-9]{2,12})\s*(?:和|与|、|及)\s*([\u4e00-\u9fffA-Za-z0-9]{2,12})/g)) {
+    add(match[1]);
+    add(match[2]);
+  }
+  const quoteText = normaliseText(quote);
+  const present = [...new Set(candidates)].filter((term) => quoteText.includes(term));
+  return present.length === 2 ? present : null;
+}
+
+function ratioEquivalent({ claimText, quote, subject = "", claimContext = null, anchors = [] }) {
+  const fraction = fractionOfText(claimText);
+  if (!fraction) return null;
+  const quoteText = normaliseText(quote);
+  const exact = quoteText.match(RATIO_FRACTION);
+  if (exact) {
+    const numerator = Number(exact[1]);
+    const denominator = Number(exact[2]);
+    if (denominator > 0 && Math.abs(numerator / denominator - fraction.value) <= 0.01) {
+      return { matched: true, kind: "fraction", value: numerator / denominator };
+    }
+  }
+  const components = ratioComponents(claimText, claimContext, quoteText);
+  if (!components) return null;
+  const subjectTerms = [
+    claimContext?.entity, subject,
+    ...(Array.isArray(anchors) ? anchors.filter((anchor) => anchor?.kind === "entity").map((anchor) => anchor.quote) : []),
+  ].map((value) => normaliseText(value)).filter(Boolean);
+  let subjectIndex = -1;
+  for (const subjectTerm of subjectTerms) {
+    const index = components.findIndex((term) => subjectTerm === term || subjectTerm.includes(term) || term.includes(subjectTerm));
+    if (index >= 0) { subjectIndex = index; break; }
+  }
+  if (subjectIndex < 0) return null;
+  const positions = components.map((term) => quoteText.indexOf(term));
+  if (positions.some((position) => position < 0)) return null;
+  const matches = (value) => Number.isFinite(value) && Math.abs(value - fraction.value) <= 0.01;
+  // N 倍：句中最先出现的组成部分是“N 倍”的主体，紧邻“倍”的组成部分是基数。
+  const multiple = quoteText.match(/(\d+(?:\.\d+)?)\s*倍/);
+  if (multiple) {
+    const factor = Number(multiple[1]);
+    const at = multiple.index ?? 0;
+    const before = positions.map((position, index) => ({ position, index })).filter((entry) => entry.position < at);
+    if (before.length >= 2 && Number.isFinite(factor) && factor > 0) {
+      before.sort((a, b) => a.position - b.position);
+      const multiplicand = before[0].index;
+      const base = before.at(-1).index;
+      if (subjectIndex === multiplicand && matches(factor / (1 + factor))) return { matched: true, kind: "multiple", value: factor / (1 + factor) };
+      if (subjectIndex === base && matches(1 / (1 + factor))) return { matched: true, kind: "multiple", value: 1 / (1 + factor) };
+    }
+  }
+  // 百分比：取离百分比最近的前置组成部分；若给的是另一部分，则用 1 - 百分比。
+  for (const match of quoteText.matchAll(/(\d+(?:\.\d+)?)\s*[%％]/g)) {
+    const percent = Number(match[1]) / 100;
+    const at = match.index ?? 0;
+    const before = positions.map((position, index) => ({ position, index })).filter((entry) => entry.position < at).sort((a, b) => b.position - a.position);
+    if (!before.length) continue;
+    const nearest = before[0].index;
+    if (subjectIndex === nearest && matches(percent)) return { matched: true, kind: "percent", value: percent };
+    if (subjectIndex !== nearest && matches(1 - percent)) return { matched: true, kind: "percent", value: 1 - percent };
+  }
+  // 比例 a:b：第一个组成部分对应 a。
+  const ratio = quoteText.match(/(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)/);
+  if (ratio) {
+    const a = Number(ratio[1]);
+    const b = Number(ratio[2]);
+    if (a > 0 && b > 0) {
+      const ordered = positions.map((position, index) => ({ position, index })).sort((x, y) => x.position - y.position);
+      const first = ordered[0].index;
+      const value = subjectIndex === first ? a / (a + b) : b / (a + b);
+      if (matches(value)) return { matched: true, kind: "ratio", value };
+    }
+  }
+  return null;
+}
+
+export function bindStatistic({ text, claimText, evidence = "", materials = [], subject = "", stance = "support", diff = null, anchors = [], claimContext = null } = {}) {
   if (hasMalformedQuantity(normaliseText(claimText), { detectUnbound: true }) || hasMalformedQuantity(normaliseText(text))) return { ok: false, reason: "scope_unknown" };
+  const ratio = stance === "support" && fractionOfText(claimText)
+    ? ratioEquivalent({ claimText, quote: text, subject, claimContext, anchors })
+    : null;
+  if (stance === "support" && fractionOfText(claimText) && !ratio) return { ok: false, reason: "scope_unknown" };
   const values = claimValues(claimText);
-  if (!values.length) return { ok: true };
+  if (!values.length) return { ok: true, ...(ratio ? { ratioEquivalent: true } : {}) };
   const quantities = claimQuantities(claimText);
   if (quantities.length !== values.length) return { ok: false, reason: "scope_unknown" };
   const claim = normaliseText(claimText);
@@ -1439,7 +1545,7 @@ export function bindStatistic({ text, claimText, evidence = "", materials = [], 
   if (uncovered.length && (uncovered.length === targets.length || stance !== "support" || mismatch || uncovered.length > 1)) {
     return { ok: false, reason: mismatch ? "metric_mismatch" : "scope_unknown" };
   }
-  return { ok: true, ...(derived ? { derived } : {}), ...(uncovered.length ? { uncovered } : {}), ...(unitNote ? { unitNote } : {}) };
+  return { ok: true, ...(ratio ? { ratioEquivalent: true } : {}), ...(derived ? { derived } : {}), ...(uncovered.length ? { uncovered } : {}), ...(unitNote ? { unitNote } : {}) };
 }
 
 // ---- 时点与状态：报道当时的进行态 vs 后来完成的结果，不是同一件事 ----
@@ -2214,6 +2320,26 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
     const { rest } = splitRegion(anchor.quote);
     if (rest && !identity.includes(rest)) identity.push(rest);
   }
+  // 受控术语归一化与已验证查询替换只进入身份比对，不加入 raw 锚点，避免污染竞品/范围判断。
+  const addIdentityAlias = (value) => {
+    const alias = normaliseText(value);
+    if (alias && !identity.includes(alias)) identity.push(alias);
+  };
+  const identityNames = [...identity];
+  const declaredAliases = claimContext?.entity_aliases && typeof claimContext.entity_aliases === "object" ? claimContext.entity_aliases : {};
+  for (const [original, list] of Object.entries(declaredAliases)) {
+    if (!identityNames.includes(normaliseText(original)) || !Array.isArray(list)) continue;
+    for (const alias of list) addIdentityAlias(alias);
+  }
+  for (const name of identityNames) {
+    if (!name) continue;
+    for (const alias of scienceTermAliases(name)) addIdentityAlias(alias);
+  }
+  if (identityNames.length) {
+    for (const correction of Array.isArray(claimContext?.query_corrections) ? claimContext.query_corrections : []) {
+      if (correction?.kind === "homophone" && correction.verified === true) addIdentityAlias(correction.corrected);
+    }
+  }
 
   const model = modelBinding({ anchors: raw, claimText, claimContext, subject: subjectText, text, title, materials: materials.length ? materials : [evidence] });
   if (model === false) return { ok: false, reason: "subject_mismatch" };
@@ -2246,7 +2372,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   if (!model && !binding && competingMentions(text, subjectText, raw).length) {
     return { ok: false, reason: hasMention(text, subjectText) ? "ambiguous_subject" : "quote_subject_mismatch" };
   }
-  const statistic = bindStatistic({ text, claimText: effectiveClaimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw });
+  const statistic = bindStatistic({ text, claimText: effectiveClaimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw, claimContext });
   if (!statistic.ok) {
     if (hardware && !hasMention(text, subjectText) && !claimValues(text).length) return { ok: false, reason: "quote_subject_mismatch" };
     return { ok: false, reason: statistic.reason };
@@ -2322,6 +2448,7 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   if (coverageGaps.length) partial = true;
 
   if (statistic.derived) basis = basis ?? "derived_ratio";
+  if (statistic.ratioEquivalent) basis = basis ?? "ratio_equivalent";
   const allUncovered = [...new Set([...(statistic.uncovered ?? []), ...clauses.uncovered, ...coverageGaps])];
   return {
     ok: true, reason: null,

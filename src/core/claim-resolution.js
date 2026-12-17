@@ -179,18 +179,24 @@ export function ensureQuery(claim) {
       queryExpanded = true;
     }
   }
-  const lost = lostAnchors(query, anchors);
-  if (!lost.length && !queryProblem(query)) {
+  const queryAliases = {};
+  for (const correction of Array.isArray(plan.query_corrections) ? plan.query_corrections : []) {
+    if (correction?.kind !== "homophone" || correction.verified !== true) continue;
+    queryAliases[correction.original] = [...new Set([...(queryAliases[correction.original] ?? []), correction.corrected])];
+  }
+  const queryOptions = Object.keys(queryAliases).length ? { verifiedEntityAliases: queryAliases } : {};
+  const lost = lostAnchors(query, anchors, queryOptions);
+  if (!lost.length && !queryProblem(query, queryOptions)) {
     const nextPlan = { ...plan, anchors, ...(queryExpanded ? { query, problem: null } : {}) };
     return { ...claim, ...(queryExpanded ? { query } : {}), context: nextContext, plan: nextPlan };
   }
   const expandedClaimText = resolvedYears ? applyResolvedYears(claim.text, resolvedYears) : claim.text;
-  const candidate = normaliseQuery([...lost, queryProblem(query) ? expandedClaimText : query].join(" "));
-  const fallback = queryProblem(candidate, { anchors }) ? normaliseQuery([
+  const candidate = normaliseQuery([...lost, queryProblem(query, queryOptions) ? expandedClaimText : query].join(" "));
+  const fallback = queryProblem(candidate, { anchors, ...queryOptions }) ? normaliseQuery([
     ...anchors.filter((a) => ["entity", "year", "model"].includes(a.kind)).map((a) => (a.kind === "year" && a.resolved ? a.resolved : a.quote)),
     expandedClaimText,
   ].join(" ")) : candidate;
-  return { ...claim, context: nextContext, plan: { ...plan, anchors, query: fallback, query_source: "fallback", problem: plan.problem || queryProblem(query, { anchors }) } };
+  return { ...claim, context: nextContext, plan: { ...plan, anchors, query: fallback, query_source: "fallback", problem: plan.problem || queryProblem(query, { anchors, ...queryOptions }) } };
 }
 
 // 仅剥离句首不改变命题真值的纯语篇衔接/口语话语标记；绝不剥离否定、条件、转折、转述或限定词。

@@ -704,16 +704,19 @@
   // 标准模式下，同音纠错通道或任一侧仅由条件百科成票的结果不主动弹窗。
   function standardPopupSuppressedBy(hit) {
     if (hit?.standard_popup_suppressed === true || hit?.homophone_correction != null) return true;
+    if (Array.isArray(hit?.query_corrections) && hit.query_corrections.some((entry) => entry?.kind === "homophone")) return true;
     const counts = hit?.assessment_counts;
     if (!counts) return false;
     const conditional = { support: 0, contradict: 0 };
+    const answerBank = { support: 0, contradict: 0 };
     for (const source of Array.isArray(hit.assessment_sources) ? hit.assessment_sources : []) {
-      if (source?.fact_vote !== true || source?.fact_source?.conditional_encyclopedia !== true) continue;
-      if (source.stance === "support" || source.stance === "contradict") conditional[source.stance] += 1;
+      if (source?.fact_vote !== true) continue;
+      if (source.fact_source?.conditional_encyclopedia === true && (source.stance === "support" || source.stance === "contradict")) conditional[source.stance] += 1;
+      if (source.fact_source?.answer_bank === true && (source.stance === "support" || source.stance === "contradict")) answerBank[source.stance] += 1;
     }
     return ["support", "contradict"].some((side) => {
       const total = (counts[side]?.tier1 ?? 0) + (counts[side]?.tier2 ?? 0);
-      return total > 0 && conditional[side] === total;
+      return total > 0 && (conditional[side] === total || answerBank[side] === total);
     });
   }
 
@@ -1130,8 +1133,23 @@
     const correction = item?.homophone_correction ?? claim?.context?.homophone_correction;
     const original = typeof correction?.original === "string" ? correction.original.trim() : "";
     const corrected = typeof correction?.corrected === "string" ? correction.corrected.trim() : "";
-    if (!original || !corrected || original === corrected) return;
-    container.appendChild(h("div", "vp-homophone", "字幕写「" + original + "」，按近音词「" + corrected + "」核对"));
+    const seen = new Set();
+    if (original && corrected && original !== corrected) {
+      seen.add(original + "|" + corrected);
+      container.appendChild(h("div", "vp-homophone", "字幕写「" + original + "」，按近音词「" + corrected + "」核对"));
+    }
+    const corrections = item?.query_corrections ?? claim?.context?.query_corrections ?? [];
+    for (const entry of Array.isArray(corrections) ? corrections : []) {
+      if (entry?.kind !== "homophone") continue;
+      const from = typeof entry.original === "string" ? entry.original.trim() : "";
+      const to = typeof entry.corrected === "string" ? entry.corrected.trim() : "";
+      if (!from || !to || from === to || seen.has(from + "|" + to)) continue;
+      seen.add(from + "|" + to);
+      const text = entry.verified === true
+        ? "检索按「" + to + "」核对（字幕写「" + from + "」）"
+        : "检索词把「" + from + "」写作「" + to + "」，未通过同音校验";
+      container.appendChild(h("div", "vp-homophone", text));
+    }
   }
 
   function classifyItems(items) {

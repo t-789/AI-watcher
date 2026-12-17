@@ -3,6 +3,7 @@
 // 这个模块决定计划是否合法、动作能不能执行、什么时候必须停。模型不执行任何动作，也不能改写断言原文。
 import { VERIFY, VERIFY_PLAN } from "./constants.js";
 import { hasAssessment } from "./verify.js";
+import { scienceTermAliases } from "./science-terms.js";
 
 export const PLAN_VERSION = VERIFY_PLAN.version;
 export const ANCHOR_KINDS = Object.freeze(["entity", "year", "model", "unit", "condition"]);
@@ -127,7 +128,13 @@ export function hardAnchors(anchors) {
 export function lostAnchors(query, anchors, options = {}) {
   const text = key(query);
   if (!text) return hardAnchors(anchors).map((a) => (a.kind === "year" && a.resolved ? a.resolved : a.quote));
-  const aliases = options?.verifiedEntityAliases && typeof options.verifiedEntityAliases === "object" ? options.verifiedEntityAliases : {};
+  const aliases = { ...(options?.verifiedEntityAliases && typeof options.verifiedEntityAliases === "object" ? options.verifiedEntityAliases : {}) };
+  if (options?.scienceAliases !== false) {
+    for (const anchor of hardAnchors(anchors)) {
+      if (anchor?.kind !== "entity" || !anchor.quote) continue;
+      aliases[anchor.quote] = [...new Set([...(aliases[anchor.quote] ?? []), ...scienceTermAliases(anchor.quote)])];
+    }
+  }
   return hardAnchors(anchors).filter((a) => {
     if (text.includes(key(a.quote))) return false;
     if (a.kind === "entity") {
@@ -149,7 +156,14 @@ export function queryProblem(query, options = {}) {
   if (!text) return "empty_query";
   if (URL_LIKE.test(text)) return "url_in_query"; // 模型不许把任意网址塞进检索词
   if (bannedWordIn(text)) return "banned_word";
-  if (lostAnchors(text, options.anchors, options).length) return "lost_anchor";
+  const aliases = { ...(options.verifiedEntityAliases && typeof options.verifiedEntityAliases === "object" ? options.verifiedEntityAliases : {}) };
+  if (options.scienceAliases !== false) {
+    for (const anchor of Array.isArray(options.anchors) ? options.anchors : []) {
+      if (anchor?.kind !== "entity" || !anchor.quote) continue;
+      aliases[anchor.quote] = [...new Set([...(aliases[anchor.quote] ?? []), ...scienceTermAliases(anchor.quote)])];
+    }
+  }
+  if (lostAnchors(text, options.anchors, { ...options, verifiedEntityAliases: aliases }).length) return "lost_anchor";
   const target = key(text);
   for (const seen of Array.isArray(options.seenQueries) ? options.seenQueries : []) {
     if (target && target === key(seen)) return "duplicate_query";
@@ -175,7 +189,7 @@ export function buildPlan(raw, input = {}) {
     evidence_needed: sanitiseText(entry.evidence_needed, VERIFY_PLAN.maxEvidenceChars),
     anchors,
     query,
-    problem: queryProblem(query, { anchors }),
+    problem: queryProblem(query, { anchors, verifiedEntityAliases: input.verifiedEntityAliases }),
   };
 }
 
@@ -267,7 +281,7 @@ export function validateRefine(raw, options = {}) {
 }
 
 // 当模型无法给出安全的新词时，第二家可带原查询寻找原件，不直接复用被拒绝的模型文字。
-export function originalSourceQuery(primary, claim) {
+export function originalSourceQuery(primary, claim, options = {}) {
   if (claim?.kind === "time" || claim?.kind === "event") {
     const anchors = retrievalAnchors(claim.plan?.anchors, claim.kind);
     const shorter = norm(primary).replace(/(\d{4}年)\s*\d{1,2}月\s*\d{1,2}[日号]/gu, "$1");
@@ -277,9 +291,12 @@ export function originalSourceQuery(primary, claim) {
     }
   }
   const text = [primary, claim?.plan?.evidence_needed].filter(Boolean).join(" ");
+  const topics = Array.isArray(options?.topics) ? options.topics : [];
+  const science = topics.some((entry) => (entry?.t === "science" || entry?.t === "study") && Number(entry.w) > 0);
   const hint = /统计|人口|同比|环比|年末|年度|增加值|增速|生产总值|收入|财政/.test(text) ? "统计公报"
     : /规格|参数|型号|版本|芯片|处理器|屏幕|容量|电池|刷新率/i.test(text) ? "官方文档"
-      : claim?.kind === "event" || claim?.kind === "time" ? "官方公告" : "原始资料";
+      : science ? "教材"
+        : claim?.kind === "event" || claim?.kind === "time" ? "官方公告" : "原始资料";
   const query = norm(primary);
   if (!query || queryProblem(query)) return "";
   return query.includes(hint) || [...query].length + hint.length + 1 > VERIFY_PLAN.maxQueryChars ? query : query + " " + hint;

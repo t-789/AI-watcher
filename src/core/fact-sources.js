@@ -179,7 +179,9 @@ export function factSourceFor(source, claim, catalog, options = {}) {
     const resolvedOrigin = origin ?? (rule.attribution ? leadAgencyPublisher(material, catalog.agencyAliases ?? []) : null);
     const resolvedFromOther = resolvedOrigin && resolvedOrigin !== publisher ? resolvedOrigin : null;
     if (!rule.attribution || (resolvedOrigin && catalog.aliases.some(([, known]) => known === resolvedOrigin))) {
-      return sourceInfo(2, publisher, resolvedOrigin ?? publisher, rule.id, rule.reason, rule.scope, resolvedFromOther, rule.encyclopedia ? { encyclopedia: true } : {});
+      return sourceInfo(2, publisher, resolvedOrigin ?? publisher, rule.id, rule.reason, rule.scope, resolvedFromOther,
+        { ...(rule.encyclopedia ? { encyclopedia: true } : {}), ...(rule.answer_bank ? { answer_bank: true } : {}), ...(rule.textbook ? { textbook: true } : {}),
+          ...(rule.science_ref ? { science_ref: true } : {}), ...(rule.course_platform ? { course_platform: true } : {}) });
     }
   }
   // 非时效学科/科普断言：维基百科正文条目有条件提升到二档，并标记来源类别供聚合层封顶与弹窗控制。

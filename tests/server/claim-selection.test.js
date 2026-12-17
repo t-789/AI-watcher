@@ -123,6 +123,74 @@ test("编排：全文重发时新句子才占名额，旧句子不重复检索",
   assert.equal(second.last_round.selection.candidate_count, 4, "剩下 3 条旧候选 + 1 条新句子参与选择");
 });
 
+test("重新核验只重跑已存断言：跳过抽取与筛选，全部已核验结论都进入本轮", async () => {
+  const h = harness({ picked: [1, 3] });
+  await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(h.store.getVerifications(ID1).length, 2);
+
+  let extracts = 0;
+  let selections = 0;
+  h.ai.extractClaims = async () => {
+    extracts += 1;
+    throw new Error("重新核验不应重新抽取");
+  };
+  h.ai.selectClaims = async () => {
+    selections += 1;
+    throw new Error("重新核验不应重新选择断言");
+  };
+  const queriesBefore = h.search.queries.length;
+  const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
+
+  assert.equal(extracts, 0);
+  assert.equal(selections, 0);
+  assert.equal(out.last_round.recheck_stored, true);
+  assert.equal(out.last_round.checked, 2);
+  assert.equal(out.last_round.selection.extracted, 0);
+  assert.equal(out.last_round.selection.revalidation, 2);
+  assert.equal(out.last_round.selection.picked.length, 2);
+  assert.equal(out.verifications.length, 2);
+  assert.equal(h.search.queries.length, queriesBefore + 2, "两条已存断言都重新检索");
+});
+
+test("重新核验不处理新字幕，也不确认新输入", async () => {
+  const h = harness({ picked: [1, 3] });
+  await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  h.store.upsertSegments(ID1, [{ t: 30, t_end: 31, text: "新出现的一句待核验说法" }]);
+  h.ai.extractClaims = async () => {
+    throw new Error("重新核验不应重新抽取新字幕");
+  };
+  const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(out.last_round.processed_input_keys.length, 0, "新字幕留待普通核验");
+  assert.equal(out.verifications.length, 2, "不新增断言");
+});
+
+test("重新核验清理旧结论里已失效的功能词同音查询纠正", async () => {
+  const h = harness({ picked: [1] });
+  await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  const [stored] = h.store.getVerifications(ID1);
+  const corrections = [{ original: "一直", corrected: "抑制", verified: true, kind: "homophone", score: 1 }];
+  h.store.upsertVerification({
+    content_id: ID1, claim_text: stored.claim.text, claim_kind: stored.claim.kind, claim_t: stored.claim.t,
+    verdict: stored.verdict, reason: stored.reason,
+    result: {
+      ...stored,
+      query_corrections: corrections,
+      claim: {
+        ...stored.claim,
+        context: { ...(stored.claim.context ?? {}), query_corrections: corrections },
+        plan: stored.claim.plan ? { ...stored.claim.plan, query_corrections: corrections } : stored.claim.plan,
+      },
+    },
+    thresholds_used: stored.thresholds_used, checked_at: stored.checked_at, model: stored.model, search_provider: stored.search_provider,
+  });
+
+  const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
+  const updated = out.verifications.find((verdict) => verdict.claim?.text === stored.claim.text);
+  assert.equal(updated?.query_corrections, undefined);
+  assert.equal(updated?.claim?.context?.query_corrections, undefined);
+  assert.equal(updated?.claim?.plan?.query_corrections, undefined);
+});
+
 test("编排：筛选器不可用时保留原候选前 3 条，不因为筛选挂掉就少核", async () => {
   const h = harness({ selectionDegraded: true });
   const out = await h.verifier.run(ID1, { force: true, trigger: "manual" });
@@ -178,4 +246,3 @@ test("编排：被判定为常识的断言不检索，但仍作为待解析留�
   assert.equal(known.missing, "教科书级机理");
   assert.equal(store.getVerifications(ID1).length, 1);
 });
-

@@ -370,9 +370,12 @@ export function aggregateFactVerification(input = {}) {
   const homophone = claim?.context?.homophone_correction && typeof claim.context.homophone_correction === "object"
     ? { original: String(claim.context.homophone_correction.original ?? ""), corrected: String(claim.context.homophone_correction.corrected ?? "") }
     : null;
+  const queryCorrections = Array.isArray(claim?.context?.query_corrections) ? claim.context.query_corrections.filter((entry) => entry && typeof entry === "object") : [];
+  const homophoneQuery = queryCorrections.some((entry) => entry.kind === "homophone");
   const sources = judged.map((source) => ({ ...source, fact_vote: false }));
   const counts = { support: { tier1: 0, tier2: 0 }, contradict: { tier1: 0, tier2: 0 } };
   const conditionalVotes = { support: 0, contradict: 0 };
+  const answerBankVotes = { support: 0, contradict: 0 };
   const legacyCandidates = [];
   const voting = search.ok && judgeOk;
   const uncertainYear = hasUncertainYear(claim?.text) || hasUnresolvedTwoDigitYear(claim);
@@ -391,6 +394,7 @@ export function aggregateFactVerification(input = {}) {
       representative.fact_vote = true;
       counts[representative.stance]["tier" + representative.fact_source.tier] += 1;
       if (representative.fact_source?.conditional_encyclopedia === true) conditionalVotes[representative.stance] += 1;
+      if (representative.fact_source?.answer_bank === true) answerBankVotes[representative.stance] += 1;
       for (const source of eligible) if (source !== representative) source.fact_exclusion = "same_origin";
     } else if (representative) {
       for (const source of eligible) source.fact_exclusion = "origin_conflict";
@@ -413,8 +417,8 @@ export function aggregateFactVerification(input = {}) {
 
   const S = counts.support.tier1 + counts.support.tier2;
   const C = counts.contradict.tier1 + counts.contradict.tier2;
-  const capSupport = homophone !== null || (S > 0 && conditionalVotes.support === S);
-  const capContradict = homophone !== null || (C > 0 && conditionalVotes.contradict === C);
+  const capSupport = homophone !== null || homophoneQuery || (S > 0 && conditionalVotes.support === S) || (S > 0 && answerBankVotes.support === S);
+  const capContradict = homophone !== null || homophoneQuery || (C > 0 && conditionalVotes.contradict === C) || (C > 0 && answerBankVotes.contradict === C);
   let assessment = "undetermined";
   let reason = null;
   if (!search.ok) reason = "search_unavailable";
@@ -431,8 +435,13 @@ export function aggregateFactVerification(input = {}) {
     return total > 0 && conditionalVotes[side] === total;
   };
   const conditionalSole = soleConditional("support") || soleConditional("contradict");
+  const soleAnswerBank = (side) => {
+    const total = counts[side].tier1 + counts[side].tier2;
+    return total > 0 && answerBankVotes[side] === total;
+  };
+  const answerBankSole = soleAnswerBank("support") || soleAnswerBank("contradict");
   // 标记与核验时模式解耦：标准模式的检查在弹窗层按当前模式执行，模式切换后不会漏拦。
-  const standardPopupSuppressed = homophone !== null || conditionalSole;
+  const standardPopupSuppressed = homophone !== null || homophoneQuery || conditionalSole || answerBankSole;
 
   return {
     ...compatibility,
@@ -446,6 +455,7 @@ export function aggregateFactVerification(input = {}) {
     assessment_stale: sourcesAreStale(sources.filter((source) => source.fact_vote), claim, input.now, input.thresholds?.staleDays ?? VERIFY.thresholds.staleDays, timeless),
     auto_open_eligible: assessment === "conflicting" || (assessment === "strong_contradict" && C >= 2),
     ...(homophone ? { homophone_correction: homophone } : {}),
+    ...(queryCorrections.length ? { query_corrections: queryCorrections } : {}),
     ...(standardPopupSuppressed ? { standard_popup_suppressed: true } : {}),
   };
 }
@@ -476,16 +486,19 @@ function resolvePopupPolicy(policy) {
 // 结论上已带标准模式的抑制标记时直接用；模式切换后按现有票重新判断。
 function standardPopupSuppressedBy(value) {
   if (value?.standard_popup_suppressed === true || value?.homophone_correction != null) return true;
+  if (Array.isArray(value?.query_corrections) && value.query_corrections.some((entry) => entry?.kind === "homophone")) return true;
   const counts = value?.assessment_counts;
   if (!counts) return false;
   const conditional = { support: 0, contradict: 0 };
+  const answerBank = { support: 0, contradict: 0 };
   for (const source of Array.isArray(value.assessment_sources) ? value.assessment_sources : []) {
-    if (source?.fact_vote !== true || source?.fact_source?.conditional_encyclopedia !== true) continue;
-    if (source.stance === "support" || source.stance === "contradict") conditional[source.stance] += 1;
+    if (source?.fact_vote !== true) continue;
+    if (source.fact_source?.conditional_encyclopedia === true && (source.stance === "support" || source.stance === "contradict")) conditional[source.stance] += 1;
+    if (source.fact_source?.answer_bank === true && (source.stance === "support" || source.stance === "contradict")) answerBank[source.stance] += 1;
   }
   return ["support", "contradict"].some((side) => {
     const total = (counts[side]?.tier1 ?? 0) + (counts[side]?.tier2 ?? 0);
-    return total > 0 && conditional[side] === total;
+    return total > 0 && (conditional[side] === total || answerBank[side] === total);
   });
 }
 
