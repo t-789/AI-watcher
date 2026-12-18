@@ -124,8 +124,10 @@ serverHost = createServerHost({
   },
   onAutoRecovered: async () => {
     await syncRuntimeToServer();
-    const dispPayload = displayPayloadFromConfig(configStore.getLightConfig());
+    const lightCfg = configStore.getLightConfig();
+    const dispPayload = displayPayloadFromConfig(lightCfg);
     await serverHost.setDisplaySettings(dispPayload);
+    await serverHost.setCareMode(lightCfg.careMode?.enabled === true);
     lastSyncedDisplayFp = displayFp(dispPayload);
     await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
@@ -343,8 +345,10 @@ async function restartAndSync() {
   const res = await serverHost.restart();
   if (res.ok) {
     await syncRuntimeToServer();
-    const dispPayload = displayPayloadFromConfig(configStore.getPublicConfig());
+    const pubCfg = configStore.getPublicConfig();
+    const dispPayload = displayPayloadFromConfig(pubCfg);
     await serverHost.setDisplaySettings(dispPayload);
+    await serverHost.setCareMode(pubCfg.careMode?.enabled === true);
     lastSyncedDisplayFp = displayFp(dispPayload);
   }
   await refreshServerSnapshot({ includeQuota: true });
@@ -805,6 +809,72 @@ function registerIpc() {
     return applyDisplaySettingsPatch(patch);
   });
 
+  ipcMain.handle("care:enter", async (_e, payload = {}) => {
+    const pin = typeof payload?.pin === "string" ? payload.pin.trim() : "";
+    const currentCfg = configStore.getLightConfig();
+    const previousPrefs = {
+      fontScale: currentCfg.fontScale,
+      orbSize: currentCfg.orbSize,
+      browseReminderMinutes: currentCfg.browseReminderMinutes,
+      verifyMode: latestVerifySettings?.mode || "standard",
+    };
+    try {
+      configStore.enterCareMode({ pin, previousPrefs });
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error) };
+    }
+    await applyDisplaySettingsPatch({
+      fontScale: 130,
+      orbSize: 72,
+      browseReminderMinutes: 30,
+    });
+    const verifyRes = await serverHost.setVerifySettings({ mode: "guardian" });
+    if (verifyRes.ok && verifyRes.data) {
+      latestVerifySettings = {
+        mode: verifyRes.data.mode || "guardian",
+        muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : (latestVerifySettings?.muted_kinds || []),
+      };
+    }
+    await serverHost.setCareMode(true);
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, state };
+  });
+
+  ipcMain.handle("care:verify-pin", async (_e, payload = {}) => {
+    const pin = typeof payload?.pin === "string" ? payload.pin.trim() : "";
+    const valid = configStore.verifyCarePin(pin);
+    return valid ? { ok: true } : { ok: false, message: "密码不正确，请重新输入" };
+  });
+
+  ipcMain.handle("care:exit", async (_e, payload = {}) => {
+    const pin = typeof payload?.pin === "string" ? payload.pin.trim() : "";
+    const res = configStore.exitCareMode({ pin });
+    if (!res.ok) return { ok: false, message: res.message || "密码不正确" };
+    const prev = res.previousPrefs || {
+      fontScale: 100,
+      orbSize: 56,
+      browseReminderMinutes: 0,
+      verifyMode: "standard",
+    };
+    await applyDisplaySettingsPatch({
+      fontScale: prev.fontScale,
+      orbSize: prev.orbSize,
+      browseReminderMinutes: prev.browseReminderMinutes,
+    });
+    const verifyRes = await serverHost.setVerifySettings({ mode: prev.verifyMode || "standard" });
+    if (verifyRes.ok && verifyRes.data) {
+      latestVerifySettings = {
+        mode: verifyRes.data.mode || prev.verifyMode || "standard",
+        muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : (latestVerifySettings?.muted_kinds || []),
+      };
+    }
+    await serverHost.setCareMode(false);
+    const state = buildAppState();
+    broadcastState();
+    return { ok: true, state };
+  });
+
   ipcMain.handle("settings:reset-data", async () => {
     const res = await serverHost.resetData();
     if (!res.ok) {
@@ -1201,8 +1271,10 @@ app.whenReady().then(async () => {
   const started = await serverHost.start();
   if (started.ok) {
     await syncRuntimeToServer();
-    const dispPayload = displayPayloadFromConfig(configStore.getLightConfig());
+    const lightCfg = configStore.getLightConfig();
+    const dispPayload = displayPayloadFromConfig(lightCfg);
     await serverHost.setDisplaySettings(dispPayload);
+    await serverHost.setCareMode(lightCfg.careMode?.enabled === true);
     lastSyncedDisplayFp = displayFp(dispPayload);
     asrController.startPolling();
   }

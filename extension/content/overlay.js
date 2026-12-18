@@ -660,6 +660,116 @@
   .aw-wrap *, .aw-wrap *::before, .aw-wrap *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .aw-ball[data-long-browse="1"]::before { animation: none !important; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.42); }
 }
+.aw-btn-lbl { display: none; }
+.aw-speak-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 16px; border-radius: 10px; margin-top: 8px;
+  border: 2px solid #1e40af; background: #ffffff; color: #1e40af;
+  font: inherit; font-size: var(--aw-text); font-weight: 700; cursor: pointer;
+}
+.aw-speak-btn[data-speaking="1"] { background: #1e40af; color: #ffffff; }
+
+/* ===== 老幼关怀版：暖白高对比、精简导航、大热区与去动效 ===== */
+.aw-wrap[data-care-mode="true"] {
+  --aw-bg: #f6f0e6;
+  --aw-chassis-top: #fbf7f0;
+  --aw-surface: #fffdf9;
+  --aw-surface-subtle: #fffdf9;
+  --aw-well: #f2eae0;
+  --aw-ink: #111111;
+  --aw-secondary: #2b2b2b;
+  --aw-muted: #333333;
+  --aw-accent: #1e40af;
+  --aw-accent-hover: #1e3a8a;
+  --aw-accent-btn: #1e40af;
+  --aw-accent-btn-hover: #1e3a8a;
+  --aw-accent-soft: #fef3c7;
+  --aw-accent-soft-ink: #92400e;
+  --aw-line: rgba(17, 17, 17, 0.24);
+  --aw-card-border: rgba(17, 17, 17, 0.34);
+  --aw-control-line: rgba(17, 17, 17, 0.38);
+  --drawer-width: 450px;
+  line-height: 1.7;
+}
+.aw-wrap[data-care-mode="true"] *,
+.aw-wrap[data-care-mode="true"] *::before,
+.aw-wrap[data-care-mode="true"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+.aw-wrap[data-care-mode="true"] .aw-ball {
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.28);
+}
+.aw-wrap[data-care-mode="true"] .aw-ball[data-long-browse="1"] {
+  outline: 4px solid #d97706;
+  outline-offset: 2px;
+}
+.aw-wrap[data-care-mode="true"] .aw-drawer {
+  width: min(max(var(--drawer-width, 450px), 450px), 100vw);
+  border-left: 2px solid var(--aw-card-border);
+}
+.aw-wrap[data-care-mode="true"] .aw-btn-lbl {
+  display: inline; margin-left: 4px; font-size: var(--aw-small); font-weight: 700;
+}
+.aw-wrap[data-care-mode="true"] .aw-icon-btn,
+.aw-wrap[data-care-mode="true"] .aw-close {
+  width: auto; min-height: 44px; padding: 6px 12px; gap: 4px;
+  border: 2px solid var(--aw-control-line); border-radius: 10px;
+  background: var(--aw-surface); color: var(--aw-ink);
+}
+.aw-wrap[data-care-mode="true"] .aw-tab {
+  min-height: 44px; padding: 8px 12px; font-size: var(--aw-heading); font-weight: 700;
+}
+.aw-wrap[data-care-mode="true"] .aw-btn,
+.aw-wrap[data-care-mode="true"] .aw-note-btn {
+  min-height: 44px; padding: 8px 16px; font-weight: 700; border-width: 2px;
+}
+.aw-wrap[data-care-mode="true"] .aw-sec,
+.aw-wrap[data-care-mode="true"] .aw-rec-slot {
+  border: 2px solid var(--aw-card-border);
+}
+.aw-wrap[data-care-mode="true"] .aw-observation {
+  background: #fffdf9; color: #111111; border: 2px solid #1e40af;
+}
+.aw-wrap[data-care-mode="true"] .aw-observation h2,
+.aw-wrap[data-care-mode="true"] .aw-observation .aw-concl,
+.aw-wrap[data-care-mode="true"] .aw-observation .aw-focal-goal-text {
+  color: #111111;
+}
+.aw-wrap[data-care-mode="true"] .aw-observation .aw-focal-goal {
+  background: #fef3c7; border: 1.5px solid #d97706;
+}
+.aw-wrap[data-care-mode="true"] [data-role="observationTabs"],
+.aw-wrap[data-care-mode="true"] [data-role="observation-evidence"],
+.aw-wrap[data-care-mode="true"] .aw-footer,
+.aw-wrap[data-care-mode="true"] .aw-context,
+.aw-wrap[data-care-mode="true"] .aw-focal-hint,
+.aw-wrap[data-care-mode="true"] .vp-subnav,
+.aw-wrap[data-care-mode="true"] .vp-scope,
+.aw-wrap[data-care-mode="true"] .vp-suggest {
+  display: none !important;
+}
+.aw-wrap[data-care-mode="true"] .vp-btn,
+.aw-wrap[data-care-mode="true"] .vp-fb-trigger {
+  min-height: 44px; padding: 8px 16px; font-weight: 700;
+}
+.aw-wrap[data-care-mode="true"] .vp-top {
+  background: #fffdf9; color: #111111; border: 2px solid #1e40af;
+}
+.aw-wrap[data-care-mode="true"] .vp-top[data-tone="danger"],
+.aw-wrap[data-care-mode="true"] .vp-top[data-tone="warn"] {
+  background: #fef2f2; border: 2px solid #dc2626;
+}
+.aw-wrap[data-care-mode="true"] .vp-top .vp-title,
+.aw-wrap[data-care-mode="true"] .vp-top .vp-conclusion,
+.aw-wrap[data-care-mode="true"] .vp-top .vp-hint {
+  color: #111111;
+}
+.aw-wrap[data-care-mode="true"] .aw-note[data-tone="browse"] {
+  padding: 12px 14px; font-size: var(--aw-text); font-weight: 700;
+  border: 2px solid #d97706; background: #fef3c7; color: #111111;
+}
 `;
 
   const ui = {
@@ -681,6 +791,7 @@
     fontScale: 100,
     theme: "light",
     browseReminderMinutes: 0,
+    careMode: false,
   };
 
   const host = document.createElement("div");
@@ -713,8 +824,8 @@
     '<div class="aw-head">' +
     '<div class="aw-title-row" data-role="dragHandle"><div class="aw-brand"><svg class="aw-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#0b1120"/><circle cx="12" cy="12" r="6" stroke="#3b82f6" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg><h1 class="aw-title" translate="no">AI Watcher</h1></div>' +
     '<div class="aw-head-actions">' +
-    '<button class="aw-icon-btn" data-role="refresh" type="button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.75v2.6h-2.6"/></svg></button>' +
-    '<button class="aw-close" data-role="close" type="button" aria-label="收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>' +
+    '<button class="aw-icon-btn" data-role="refresh" type="button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.75v2.6h-2.6"/></svg><span class="aw-btn-lbl">刷新</span></button>' +
+    '<button class="aw-close" data-role="close" type="button" aria-label="收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span class="aw-btn-lbl">关闭</span></button>' +
     "</div></div>" +
     '<p class="aw-context" data-role="context">近 7 天的浏览记录</p>' +
     '<div class="aw-chips" data-role="chips"></div>' +
@@ -741,6 +852,7 @@
   const orbSizeKey = "aiwatcher_orb_size";
   const themeKey = "aiwatcher_theme";
   const browseReminderKey = "aiwatcher_browse_reminder_minutes";
+  const careModeKey = "aiwatcher_care_mode";
   const textSizeManualKey = "aiwatcher_text_size_manual";
   const verifyModeKey = "aiwatcher_verify_mode";
   const verifyMutedKey = "aiwatcher_verify_muted_kinds";
@@ -752,6 +864,7 @@
   function initSettingsSync() {
     let textSizeManual = false;
     let lastServerDisplayFp = null;
+    let lastServerCareMode = null;
     let lastServerVerifyMode = null;
     let lastServerMutedKey = null;
     const linkedScaleFor = (mode) => (mode === "guardian" ? 115 : 100);
@@ -805,6 +918,28 @@
       }
     }
 
+    function applyCareMode(enabled) {
+      const next = enabled === true;
+      const changed = ui.careMode !== next;
+      ui.careMode = next;
+      wrap.dataset.careMode = next ? "true" : "false";
+      if (next) {
+        wrap.dataset.theme = "light";
+        if (observationView !== "profile") observationView = "profile";
+      } else {
+        wrap.dataset.theme = resolveTheme(ui.theme);
+      }
+      if (changed) {
+        syncCareTabLabels();
+        if (ui.open) {
+          switchTab(selectedTab);
+          if (selectedTab === "profile" && ui.profile) renderProfile(ui.profile);
+        }
+        renderBall();
+        renderBrowseNotice();
+      }
+    }
+
     if (systemDarkQuery) {
       const onThemeChange = () => {
         if (ui.theme === "system") wrap.dataset.theme = resolveTheme("system");
@@ -836,8 +971,9 @@
     applyOrbSize(56);
     applyTheme("light");
     applyBrowseReminderLimit(0);
+    applyCareMode(false);
     chrome.storage?.local?.get([
-      textSizeKey, fontScaleKey, orbSizeKey, themeKey, browseReminderKey, textSizeManualKey, verifyModeKey,
+      textSizeKey, fontScaleKey, orbSizeKey, themeKey, browseReminderKey, careModeKey, textSizeManualKey, verifyModeKey,
     ]).then((saved = {}) => {
       if (saved[textSizeManualKey] === true) textSizeManual = true;
       const hasScale = Number.isFinite(Number(saved[fontScaleKey])) && Number(saved[fontScaleKey]) >= 85 && Number(saved[fontScaleKey]) <= 130;
@@ -849,6 +985,7 @@
       if (saved[orbSizeKey] != null) applyOrbSize(saved[orbSizeKey]);
       if (saved[themeKey] != null) applyTheme(saved[themeKey]);
       if (saved[browseReminderKey] != null) applyBrowseReminderLimit(saved[browseReminderKey]);
+      if (saved[careModeKey] != null) applyCareMode(saved[careModeKey] === true);
     }).catch(() => {});
 
     chrome.storage?.onChanged?.addListener((changes, area) => {
@@ -859,13 +996,25 @@
       if (changes[orbSizeKey]) applyOrbSize(changes[orbSizeKey].newValue);
       if (changes[themeKey]) applyTheme(changes[themeKey].newValue);
       if (changes[browseReminderKey]) applyBrowseReminderLimit(changes[browseReminderKey].newValue);
+      if (changes[careModeKey]) applyCareMode(changes[careModeKey].newValue === true);
       if (changes[verifyModeKey] && textSizeManual !== true && !changes[textSizeKey] && !changes[fontScaleKey]) {
         applyFontScale(linkedScaleFor(changes[verifyModeKey].newValue));
       }
     });
 
     syncDisplaySizeFromServer = async () => {
-      const res = await send({ type: "displaySettingsGet" });
+      const [res, careRes] = await Promise.all([
+        send({ type: "displaySettingsGet" }),
+        send({ type: "careModeGet" }).catch(() => null),
+      ]);
+      if (careRes?.ok && typeof careRes.data?.care_mode === "boolean") {
+        const nextCare = careRes.data.care_mode === true;
+        if (nextCare !== lastServerCareMode) {
+          lastServerCareMode = nextCare;
+          applyCareMode(nextCare);
+          try { await chrome.storage?.local?.set({ [careModeKey]: nextCare }); } catch { /* 忽略同步缓存失败 */ }
+        }
+      }
       if (!res?.ok || !res.data) return;
       const d = res.data;
       const nextScale = Number.isInteger(d.font_scale) && d.font_scale >= 85 && d.font_scale <= 130
@@ -987,6 +1136,53 @@
     if (ui.open && selectedTab === "verify") renderVerify?.();
   }
 
+  function syncCareTabLabels() {
+    const profileTab = tabs.get("profile");
+    if (profileTab) profileTab.textContent = ui.careMode ? "为您推荐" : "推荐观察";
+    const verifyTab = tabs.get("verify");
+    if (verifyTab) {
+      const cnt = Number(verifyTab.dataset.count) || 0;
+      verifyTab.replaceChildren(document.createTextNode(ui.careMode ? "真假查一查" : "内容核验"));
+      if (cnt) verifyTab.appendChild(h("span", "aw-tab-pill", String(cnt)));
+    }
+  }
+
+  // 浏览器原生语音朗读（零依赖、不联网，单实例互斥切换）
+  let activeSpeakBtn = null;
+  function speakText(text, btn) {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
+    if (!synth || typeof SpeechSynthesisUtterance !== "function") return;
+    const wasSame = activeSpeakBtn === btn && synth.speaking;
+    try { synth.cancel(); } catch {}
+    if (activeSpeakBtn) {
+      activeSpeakBtn.dataset.speaking = "0";
+      activeSpeakBtn.textContent = "朗读";
+      activeSpeakBtn = null;
+    }
+    if (wasSame) return;
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "zh-CN";
+    utter.rate = 0.92;
+    const reset = () => {
+      if (activeSpeakBtn === btn) activeSpeakBtn = null;
+      if (btn) {
+        btn.dataset.speaking = "0";
+        btn.textContent = "朗读";
+      }
+    };
+    utter.onend = reset;
+    utter.onerror = reset;
+    activeSpeakBtn = btn;
+    if (btn) {
+      btn.dataset.speaking = "1";
+      btn.textContent = "停止朗读";
+    }
+    try { synth.speak(utter); } catch { reset(); }
+  }
+  globalThis.__aiWatcherSpeak = speakText;
+
   tabButton(nodes.tabs, tabs, "profile", "推荐观察", () => switchTab("profile"));
   tabButton(nodes.tabs, tabs, "verify", "内容核验", () => switchTab("verify"));
   for (const [id, label] of [["profile", "概览"], ["analysis", "浏览分析"], ["evidence", "统计依据"]]) {
@@ -1000,6 +1196,7 @@
 
   globalThis.__aiWatcherDrawer = {
     mountVerify(render) { renderVerify = render; },
+    isCareMode: () => ui.careMode === true,
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
     onCloseVerify(listener) {
@@ -1019,7 +1216,7 @@
         const key = String(count || 0);
         if (tab.dataset.count !== key) {
           tab.dataset.count = key;
-          tab.replaceChildren(document.createTextNode("内容核验"));
+          tab.replaceChildren(document.createTextNode(ui.careMode ? "真假查一查" : "内容核验"));
           if (count) tab.appendChild(h("span", "aw-tab-pill", String(count)));
         }
       }
@@ -1150,7 +1347,9 @@
       return;
     }
     note.hidden = false;
-    const text = "已连续浏览 B 站 " + info.elapsedMinutes + " 分钟，已达到你设定的 " + info.limitMinutes + " 分钟提醒。";
+    const text = ui.careMode
+      ? "您已经连续看视频 " + info.elapsedMinutes + " 分钟了，休息一下眼睛吧。"
+      : "已连续浏览 B 站 " + info.elapsedMinutes + " 分钟，已达到你设定的 " + info.limitMinutes + " 分钟提醒。";
     if (note.dataset.text === text) return;
     note.dataset.text = text;
     const btn = h("button", "aw-note-btn", "知道了");
@@ -1673,6 +1872,14 @@
       : "推荐记录还不够，暂时看不出分布特点。在 B 站首页多浏览几屏或点开几条视频后，这里会自动更新观察结果。");
     sec.appendChild(h("p", "aw-concl", conclusion));
     sec.appendChild(h("p", "aw-foot aw-observation-freshness"));
+    if (ui.careMode && typeof window.speechSynthesis === "object") {
+      const speakBtn = h("button", "aw-speak-btn", "朗读");
+      speakBtn.type = "button";
+      speakBtn.dataset.role = "care-speak-overview";
+      speakBtn.dataset.speaking = "0";
+      speakBtn.addEventListener("click", () => speakText(conclusion, speakBtn));
+      sec.appendChild(speakBtn);
+    }
     const more = h("button", "aw-btn", "查看统计依据");
     more.type = "button";
     more.dataset.role = "observation-evidence";
@@ -1772,8 +1979,8 @@
     if (!recs.length && !note && !searchFallback) return;
     const wrap = h("section");
     const head = h("div", "aw-group-head");
-    head.appendChild(h("span", "aw-group-title", "延伸浏览"));
-    if (recs.length) head.appendChild(h("span", "aw-group-meta", "刷到过未点开"));
+    head.appendChild(h("span", "aw-group-title", ui.careMode ? "为您挑的好视频" : "延伸浏览"));
+    if (recs.length) head.appendChild(h("span", "aw-group-meta", ui.careMode ? "点标题直接看" : "刷到过未点开"));
     wrap.appendChild(head);
     if (recs.length) {
       // `.aw-rec` 是验收/样式沿用的推荐区容器标记：槽位在容器内，界面文字和链接

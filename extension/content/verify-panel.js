@@ -504,6 +504,17 @@
   statusHint.dataset.role = "verify-status";
   statusHint.setAttribute("role", "status");
   statusHint.hidden = true;
+  let careSpeakText = "";
+  const careSpeakBtn = h("button", "aw-speak-btn", "朗读");
+  careSpeakBtn.type = "button";
+  careSpeakBtn.dataset.role = "care-speak-verify";
+  careSpeakBtn.dataset.speaking = "0";
+  careSpeakBtn.hidden = true;
+  careSpeakBtn.addEventListener("click", () => {
+    if (typeof globalThis.__aiWatcherSpeak === "function") {
+      globalThis.__aiWatcherSpeak(careSpeakText, careSpeakBtn);
+    }
+  });
 
   const controls = h("div", "vp-controls");
   const actions = h("div", "vp-btns");
@@ -586,7 +597,7 @@
   asrHint.dataset.role = "asr-status-hint";
   asrHint.hidden = true;
 
-  top.append(conclusion, statusHint, controls, suggestHint, subHint, asrHint);
+  top.append(conclusion, statusHint, careSpeakBtn, controls, suggestHint, subHint, asrHint);
 
   const suspiciousList = h("div", "vp-results");
   suspiciousList.dataset.role = "suspicious-list";
@@ -945,6 +956,11 @@
     const sources = (item.assessment_sources ?? item.sources) || [];
     const coreSources = pickCoreGuardianSources(sources, assessment);
     const hasAnyQuote = coreSources.some((s) => Boolean(flatText(s.quote)));
+    const careMode = drawer.isCareMode?.() === true;
+
+    if (careMode) {
+      box.appendChild(h("div", "vp-fallback-reason", fallbackSummaryReason(item)));
+    }
 
     if (coreSources.length && hasAnyQuote) {
       const quotesWrap = h("div", "vp-quotes");
@@ -987,20 +1003,36 @@
         block.appendChild(quoteBox);
         quotesWrap.appendChild(block);
       });
-      box.appendChild(quotesWrap);
+      if (careMode) {
+        const fold = h("details", "vp-related");
+        fold.appendChild(h("summary", "vp-related-summary", "查看消息来源"));
+        fold.appendChild(quotesWrap);
+        box.appendChild(fold);
+      } else {
+        box.appendChild(quotesWrap);
+      }
     } else {
-      box.appendChild(h("div", "vp-fallback-reason", fallbackSummaryReason(item)));
+      if (!careMode) box.appendChild(h("div", "vp-fallback-reason", fallbackSummaryReason(item)));
       if (coreSources.length) {
         const quotesWrap = h("div", "vp-quotes");
         for (const source of coreSources) {
           const srcLine = renderSourceLinkLine(source);
           if (srcLine) quotesWrap.appendChild(srcLine);
         }
-        if (quotesWrap.childNodes.length) box.appendChild(quotesWrap);
+        if (quotesWrap.childNodes.length) {
+          if (careMode) {
+            const fold = h("details", "vp-related");
+            fold.appendChild(h("summary", "vp-related-summary", "查看消息来源"));
+            fold.appendChild(quotesWrap);
+            box.appendChild(fold);
+          } else {
+            box.appendChild(quotesWrap);
+          }
+        }
       }
     }
 
-    if (perspectives.dataset.mounted && perspectives.querySelector(".ps-experts")) {
+    if (!careMode && perspectives.dataset.mounted && perspectives.querySelector(".ps-experts")) {
       const viewEvent = h("button", "vp-btn", "查看事件与视角");
       viewEvent.type = "button";
       viewEvent.addEventListener("click", () => {
@@ -1396,6 +1428,15 @@
     if (conclusion.textContent !== mainConclusion) conclusion.textContent = mainConclusion;
     statusHint.hidden = !extraHint;
     if (statusHint.textContent !== extraHint) statusHint.textContent = extraHint;
+    const isCare = drawer.isCareMode?.() === true;
+    if (isCare && activeVerifySub !== "facts") {
+      activeVerifySub = "facts";
+      syncSubnav();
+    }
+    top.dataset.tone = suspicious.length ? "danger" : "";
+    const firstSummary = suspicious[0] ? fallbackSummaryReason(suspicious[0]) : "";
+    careSpeakText = [mainConclusion, firstSummary].filter(Boolean).join("。");
+    careSpeakBtn.hidden = !(isCare && careSpeakText && typeof window.speechSynthesis === "object");
 
     const noSubtitlesYet = d.transcript?.subtitle_seen === false && !(d.transcript?.chars > 0);
     // 跨标签页的 ASR 状态不套用到当前视频：仅 bvid 一致时才显示转写/暂停提示。

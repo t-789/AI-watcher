@@ -304,6 +304,11 @@ const routes = {
     }
     return res;
   },
+  careModeGet: () => request("/api/care-mode"),
+  careModeSet: (msg) => request("/api/care-mode", {
+    method: "POST",
+    body: JSON.stringify({ care_mode: msg?.care_mode === true }),
+  }),
   browseReminderTick: (msg, sender) => runBrowseTimerOp(async () => {
     const now = Date.now();
     const paused = await isPaused();

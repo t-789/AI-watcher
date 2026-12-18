@@ -1051,6 +1051,26 @@ export function createApp(deps = {}) {
     sendJSON(res, 200, { ok: true, ...readDisplaySettings() });
   }
 
+  function readCareMode() {
+    const raw = typeof store.getConfig === "function" ? store.getConfig("display_care_mode") : null;
+    return raw === "1" || raw === "true";
+  }
+
+  async function handleCareMode(req, res) {
+    if (req.method === "GET") {
+      sendJSON(res, 200, { ok: true, care_mode: readCareMode() });
+      return;
+    }
+    const body = await readJSON(req);
+    if (typeof body?.care_mode !== "boolean") {
+      throw new HttpError(400, "BAD_REQUEST", "care_mode 必须是布尔值");
+    }
+    if (typeof store.setConfig === "function") {
+      store.setConfig("display_care_mode", body.care_mode ? "1" : "0");
+    }
+    sendJSON(res, 200, { ok: true, care_mode: readCareMode() });
+  }
+
   function buildBudgetSnapshot(todayDay) {
     const saved = parseSearchDailyBudget(typeof store.getConfig === "function" ? store.getConfig("search_daily_budget") : null);
     const searchStatus = typeof deps.search?.status === "function" ? deps.search.status() : null;
@@ -1221,6 +1241,8 @@ export function createApp(deps = {}) {
   add("GET", "/api/diagnostics", handleDiagnostics);
   add("GET", "/api/display-settings", handleDisplaySettings);
   add("POST", "/api/display-settings", handleDisplaySettings);
+  add("GET", "/api/care-mode", handleCareMode);
+  add("POST", "/api/care-mode", handleCareMode);
   add("GET", "/api/usage", handleUsage);
   add("POST", "/api/usage/settings", handleUsageSettings);
   add("POST", "/api/reset", handleReset);

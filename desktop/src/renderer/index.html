@@ -16,18 +16,21 @@
         <div class="brand">AI Watcher</div>
         <nav class="nav-list">
           <button type="button" class="nav-item" data-nav="overview" aria-current="page">概览</button>
-          <button type="button" class="nav-item" data-nav="connection">服务连接</button>
-          <button type="button" class="nav-item" data-nav="extension">浏览器扩展</button>
-          <button type="button" class="nav-item" data-nav="usage">用量与额度</button>
-          <button type="button" class="nav-item" data-nav="asr">语音增强</button>
-          <button type="button" class="nav-item" data-nav="extension-settings">扩展设置</button>
-          <button type="button" class="nav-item" data-nav="settings">设置与诊断</button>
-          <hr class="nav-sep">
-          <button type="button" class="nav-item" data-nav="guide">指标说明</button>
-          <button type="button" class="nav-item" data-nav="about">关于</button>
+          <button type="button" class="nav-item" data-nav="care-display" data-care-only="1">字号与提醒</button>
+          <button type="button" class="nav-item" data-nav="care-parent" data-care-only="1">家长/子女配置</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="connection">服务连接</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="extension">浏览器扩展</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="usage">用量与额度</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="asr">语音增强</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="extension-settings">扩展设置</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="settings">设置与诊断</button>
+          <hr class="nav-sep" data-std-only="1">
+          <button type="button" class="nav-item" data-std-only="1" data-nav="guide">指标说明</button>
+          <button type="button" class="nav-item" data-std-only="1" data-nav="about">关于</button>
         </nav>
       </div>
       <div class="sidebar-foot">
+        <button type="button" id="care-mode-btn" class="care-switch-btn">老幼关怀版</button>
         <span id="sidebar-version"></span>
         <span id="sidebar-tray-hint">关闭窗口后在托盘运行</span>
       </div>
@@ -53,6 +56,23 @@
       <div class="btn-row" style="justify-content:flex-end">
         <button type="button" class="btn" id="confirm-cancel">取消</button>
         <button type="button" class="btn btn-danger" id="confirm-ok">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 老幼关怀版模式切换与密码验证弹窗 -->
+  <div id="care-pin-backdrop" class="backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="care-pin-title">
+    <div class="modal care-pin-modal">
+      <h3 id="care-pin-title">进入老幼关怀版</h3>
+      <p id="care-pin-desc" class="care-pin-desc"></p>
+      <div id="care-pin-field" class="care-pin-field">
+        <label for="care-pin-input" id="care-pin-label" class="care-pin-label">数字密码（可选，4–6 位）</label>
+        <input type="password" id="care-pin-input" class="input care-pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="留空则免密切换">
+      </div>
+      <p id="care-pin-error" class="care-pin-error" hidden></p>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn" id="care-pin-cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="care-pin-ok">确认</button>
       </div>
     </div>
   </div>

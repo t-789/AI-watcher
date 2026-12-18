@@ -345,6 +345,17 @@ export function createServerHost({
     });
   }
 
+  function getCareMode() {
+    return localFetch("/api/care-mode");
+  }
+
+  function setCareMode(enabled) {
+    return localFetch("/api/care-mode", {
+      method: "POST",
+      body: JSON.stringify({ care_mode: enabled === true }),
+    });
+  }
+
   function getUsage(days = 7) {
     const d = Number.isInteger(days) && days >= 1 && days <= 90 ? days : 7;
     return localFetch(`/api/usage?days=${d}`);
@@ -420,6 +431,8 @@ export function createServerHost({
     getDiagnostics,
     getDisplaySettings,
     setDisplaySettings,
+    getCareMode,
+    setCareMode,
     getUsage,
     setUsageSettings,
     resetData,

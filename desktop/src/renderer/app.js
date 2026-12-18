@@ -153,6 +153,8 @@ const state = {
   byokPreviousMode: null,
   lastRelayQuotaRefreshAt: 0,
   lastUsageSignature: "",
+  careParentUnlocked: false,
+  careParentTab: "connection", // connection | extension | asr
 };
 
 const RELAY_QUOTA_THROTTLE_MS = 60_000;
@@ -169,6 +171,17 @@ const confirmTitle = document.getElementById("confirm-title");
 const confirmDesc = document.getElementById("confirm-desc");
 const confirmCancel = document.getElementById("confirm-cancel");
 const confirmOk = document.getElementById("confirm-ok");
+
+const careModeBtn = document.getElementById("care-mode-btn");
+const carePinBackdrop = document.getElementById("care-pin-backdrop");
+const carePinTitle = document.getElementById("care-pin-title");
+const carePinDesc = document.getElementById("care-pin-desc");
+const carePinField = document.getElementById("care-pin-field");
+const carePinLabel = document.getElementById("care-pin-label");
+const carePinInput = document.getElementById("care-pin-input");
+const carePinError = document.getElementById("care-pin-error");
+const carePinCancel = document.getElementById("care-pin-cancel");
+const carePinOk = document.getElementById("care-pin-ok");
 
 const onboardingBackdrop = document.getElementById("onboarding-backdrop");
 const obStepTag = document.getElementById("ob-step-tag");
@@ -337,15 +350,43 @@ function currentBrowseReminder(appState = state.app) {
   return 0;
 }
 
+function isCareMode(appState = state.app) {
+  return appState?.config?.careMode?.enabled === true;
+}
+
+function hasCarePin(appState = state.app) {
+  return appState?.config?.careMode?.hasPin === true;
+}
+
 function applyRootAttributes(appState) {
   if (!appState) return;
   const fontScale = currentFontScale(appState);
+  const care = isCareMode(appState);
   document.documentElement.dataset.platform = appState.platform || "";
   document.documentElement.dataset.textSize = appState.config?.textSize || "standard";
-  document.documentElement.dataset.resolvedTheme = resolveTheme(appState.config?.theme || "light");
+  document.documentElement.dataset.resolvedTheme = care ? "light" : resolveTheme(appState.config?.theme || "light");
+  document.documentElement.dataset.careMode = care ? "true" : "false";
   document.documentElement.style.setProperty("--fs-scale", (fontScale / 100).toFixed(2));
   sidebarVersion.textContent = "v" + (appState.version || "0.1.0");
   sidebarTrayHint.textContent = appState.config?.closeToTray ? "关闭窗口后在托盘运行" : "关闭窗口时退出应用";
+  const overviewBtn = navButtons.find((btn) => btn.dataset.nav === "overview");
+  if (overviewBtn) overviewBtn.textContent = care ? "首页" : "概览";
+  if (careModeBtn) {
+    careModeBtn.textContent = care ? "退出老幼关怀版" : "进入老幼关怀版";
+    careModeBtn.classList.toggle("is-active", care);
+  }
+  if (care && !["overview", "care-display", "care-parent"].includes(state.page)) {
+    state.page = "overview";
+    navButtons.forEach((btn) => {
+      btn.setAttribute("aria-current", btn.dataset.nav === "overview" ? "page" : "false");
+    });
+  } else if (!care && ["care-display", "care-parent"].includes(state.page)) {
+    state.page = "overview";
+    state.careParentUnlocked = false;
+    navButtons.forEach((btn) => {
+      btn.setAttribute("aria-current", btn.dataset.nav === "overview" ? "page" : "false");
+    });
+  }
   const mode = appState.config?.mode || "offline";
   const userSuffix = mode === "relay" && appState.config?.relay?.loggedIn
     ? " · " + appState.config.relay.username
@@ -3834,7 +3875,14 @@ async function runAction(_label, fn) {
 }
 
 function switchPage(nextPage) {
+  if (isCareMode() && nextPage === "care-parent" && hasCarePin() && !state.careParentUnlocked) {
+    openCarePinModal("parent");
+    return;
+  }
   if (state.page !== nextPage) {
+    if (state.page === "care-parent" && nextPage !== "care-parent") {
+      state.careParentUnlocked = false;
+    }
     state.byokDraft.modelKey = "";
     state.byokDraft.searchKey = "";
     state.byokDraft.supplementKey = "";
@@ -3886,18 +3934,328 @@ navButtons.forEach((btn) => {
   btn.addEventListener("click", () => switchPage(btn.dataset.nav));
 });
 
+const CARE_GOAL_PRESETS = [
+  { label: "健康科普", text: "想看正规的健康科普、养生辟谣视频，避开夸大偏方" },
+  { label: "生活窍门", text: "想看实用的家常做菜、居家生活小窍门" },
+  { label: "新闻资讯", text: "想看权威媒体发布的时事新闻和民生资讯" },
+  { label: "历史人文", text: "想看历史故事、传统文化与纪录片" },
+  { label: "防诈骗知识", text: "想看反诈防骗提醒和网络安全科普" },
+  { label: "戏曲音乐", text: "想看经典老歌、戏曲和舒缓音乐" },
+];
+
+let carePinModalKind = null; // "enter" | "exit" | "parent"
+
+function closeCarePinModal() {
+  carePinModalKind = null;
+  if (carePinBackdrop) carePinBackdrop.hidden = true;
+  if (carePinInput) carePinInput.value = "";
+  if (carePinError) {
+    carePinError.textContent = "";
+    carePinError.hidden = true;
+  }
+}
+
+function openCarePinModal(kind) {
+  if (!carePinBackdrop) return;
+  carePinModalKind = kind;
+  carePinInput.value = "";
+  carePinError.textContent = "";
+  carePinError.hidden = true;
+  if (kind === "enter") {
+    carePinTitle.textContent = "进入老幼关怀版";
+    carePinDesc.textContent = "开启后将自动启用强护航核验、130% 大字号、72px 悬浮球、30 分钟休息提醒，并精简复杂页面。可设置 4–6 位数字密码，退出或进入家长配置时需验证。";
+    carePinField.hidden = false;
+    carePinLabel.textContent = "设置退出密码（可选，4–6 位数字）";
+    carePinInput.placeholder = "留空则免密切换";
+    carePinOk.textContent = "进入关怀版";
+  } else if (kind === "exit") {
+    carePinTitle.textContent = "退出老幼关怀版";
+    carePinDesc.textContent = "退出后将恢复标准版完整界面，并还原进入关怀版前的字号、悬浮球与核验设置。";
+    const needPin = hasCarePin();
+    carePinField.hidden = !needPin;
+    carePinLabel.textContent = "请输入退出密码";
+    carePinInput.placeholder = "请输入 4–6 位数字密码";
+    carePinOk.textContent = "确认退出";
+  } else if (kind === "parent") {
+    carePinTitle.textContent = "验证家长/子女密码";
+    carePinDesc.textContent = "进入「家长/子女配置」前需要输入密码，避免误改连接与扩展设置。";
+    carePinField.hidden = false;
+    carePinLabel.textContent = "请输入密码";
+    carePinInput.placeholder = "请输入 4–6 位数字密码";
+    carePinOk.textContent = "验证并进入";
+  }
+  carePinBackdrop.hidden = false;
+  if (!carePinField.hidden) carePinInput.focus();
+  else carePinOk.focus();
+}
+
+async function submitCarePinModal() {
+  const kind = carePinModalKind;
+  if (!kind || state.busy) return;
+  const pin = carePinInput.value.trim();
+  if (kind === "enter" && pin && !/^\d{4,6}$/.test(pin)) {
+    carePinError.textContent = "密码需为 4 到 6 位数字（留空则免密切换）";
+    carePinError.hidden = false;
+    return;
+  }
+  if ((kind === "exit" || kind === "parent") && hasCarePin() && !pin) {
+    carePinError.textContent = "请输入密码";
+    carePinError.hidden = false;
+    return;
+  }
+  state.busy = true;
+  try {
+    if (kind === "enter") {
+      const res = await api.enterCareMode({ pin });
+      if (!res?.ok) {
+        carePinError.textContent = res?.message || "未能进入老幼关怀版";
+        carePinError.hidden = false;
+        return;
+      }
+      if (res.state) state.app = res.state;
+      state.careParentUnlocked = false;
+      closeCarePinModal();
+      state.page = "overview";
+      applyRootAttributes(state.app);
+      navButtons.forEach((btn) => btn.setAttribute("aria-current", btn.dataset.nav === "overview" ? "page" : "false"));
+    } else if (kind === "exit") {
+      const res = await api.exitCareMode({ pin });
+      if (!res?.ok) {
+        carePinError.textContent = res?.message || "密码不正确，请重新输入";
+        carePinError.hidden = false;
+        carePinInput.select();
+        return;
+      }
+      if (res.state) state.app = res.state;
+      state.careParentUnlocked = false;
+      closeCarePinModal();
+      state.page = "overview";
+      applyRootAttributes(state.app);
+      navButtons.forEach((btn) => btn.setAttribute("aria-current", btn.dataset.nav === "overview" ? "page" : "false"));
+    } else if (kind === "parent") {
+      const res = await api.verifyCarePin({ pin });
+      if (!res?.ok) {
+        carePinError.textContent = res?.message || "密码不正确，请重新输入";
+        carePinError.hidden = false;
+        carePinInput.select();
+        return;
+      }
+      state.careParentUnlocked = true;
+      closeCarePinModal();
+      state.page = "care-parent";
+      navButtons.forEach((btn) => btn.setAttribute("aria-current", btn.dataset.nav === "care-parent" ? "page" : "false"));
+    }
+  } finally {
+    state.busy = false;
+    render();
+  }
+}
+
+if (careModeBtn) {
+  careModeBtn.addEventListener("click", () => {
+    if (isCareMode()) openCarePinModal("exit");
+    else openCarePinModal("enter");
+  });
+}
+if (carePinCancel) carePinCancel.addEventListener("click", closeCarePinModal);
+if (carePinOk) carePinOk.addEventListener("click", () => void submitCarePinModal());
+if (carePinInput) {
+  carePinInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      void submitCarePinModal();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeCarePinModal();
+    }
+  });
+}
+
+function renderCareOverviewPage() {
+  const host = state.app?.serverHost || {};
+  const paused = state.app?.extensionSettings?.paused === true;
+  const currentGoal = state.app?.extensionSettings?.goal?.raw_text || "";
+  const running = host.state === "running";
+
+  const heroClass = !running ? "care-hero is-err" : paused ? "care-hero is-warn" : "care-hero";
+  const heroTitle = !running
+    ? "保护服务暂时未启动"
+    : paused
+      ? "当前已暂停保护"
+      : "保护已开启，正在为您守护";
+  const heroSub = !running
+    ? "请点击下方按钮重新启动，或让家人帮忙查看连接。"
+    : paused
+      ? "恢复后，看 B 站视频时会自动核对真假并提醒休息。"
+      : `强护航核验已开启${currentBrowseReminder(state.app) > 0 ? `，每看满 ${currentBrowseReminder(state.app)} 分钟会提醒休息` : ""}。`;
+
+  const heroBtn = !running
+    ? el("button", {
+      type: "button",
+      className: "btn btn-primary care-big-btn",
+      disabled: state.busy,
+      text: "重新启动保护",
+      onClick: () => void runAction("", () => api.restartLocalServer()),
+    })
+    : el("button", {
+      type: "button",
+      className: paused ? "btn btn-primary care-big-btn" : "btn care-big-btn",
+      disabled: state.busy,
+      text: paused ? "立即恢复保护" : "暂时暂停保护",
+      onClick: () => void runAction("", () => api.setCapturePaused(!paused)),
+    });
+
+  const hero = el("section", { className: heroClass }, [
+    el("h2", { className: "care-hero-title", text: heroTitle }),
+    el("p", { className: "care-hero-sub", text: heroSub }),
+    el("div", { className: "btn-row" }, [heroBtn]),
+  ]);
+
+  const goalPanelChildren = [
+    el("h2", { className: "panel-title", text: "想看什么视频？（点一下就能选）" }),
+    el("p", {
+      className: "care-hero-sub",
+      text: currentGoal ? `当前想看：${currentGoal}` : "选一个感兴趣的方向，看 B 站时助手会优先为您挑好视频。",
+    }),
+    el("div", { className: "care-pill-grid" }, CARE_GOAL_PRESETS.map((preset) => el("button", {
+      type: "button",
+      className: "care-pill",
+      "aria-pressed": String(currentGoal === preset.text),
+      disabled: state.busy,
+      text: preset.label,
+      onClick: () => void runAction("", () => api.saveGoal({ raw_text: preset.text, mode: "relax" })),
+    }))),
+  ];
+
+  if (currentGoal) {
+    goalPanelChildren.push(el("div", { className: "btn-row", style: "margin-top:14px" }, [
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "清除当前想看内容",
+        onClick: () => void runAction("", () => api.clearGoal()),
+      }),
+    ]));
+  }
+
+  return [
+    el("h1", { className: "page-title", text: "老幼关怀版" }),
+    renderNotice(),
+    hero,
+    el("section", { className: "panel" }, goalPanelChildren),
+  ];
+}
+
+function renderCareDisplayPage() {
+  const curScale = currentFontScale(state.app);
+  const curOrb = currentOrbSize(state.app);
+  const curReminder = currentBrowseReminder(state.app);
+
+  const fontChoices = [
+    { label: "大（115%）", value: 115 },
+    { label: "很大（125%）", value: 125 },
+    { label: "超大（130%）", value: 130 },
+  ];
+  const orbChoices = [
+    { label: "中（56px）", value: 56 },
+    { label: "大（68px）", value: 68 },
+    { label: "超大（72px）", value: 72 },
+  ];
+  const reminderChoices = [
+    { label: "关闭", value: 0 },
+    { label: "20 分钟", value: 20 },
+    { label: "30 分钟", value: 30 },
+    { label: "45 分钟", value: 45 },
+  ];
+
+  const makeChoicePanel = (title, desc, choices, currentVal, onPick) => el("section", { className: "panel" }, [
+    el("h2", { className: "panel-title", text: title }),
+    el("p", { className: "care-hero-sub", text: desc }),
+    el("div", { className: "care-choice-row", role: "radiogroup", "aria-label": title }, choices.map((c) => el("button", {
+      type: "button",
+      className: "care-choice-btn",
+      role: "radio",
+      "aria-checked": String(currentVal === c.value),
+      disabled: state.busy,
+      text: c.label,
+      onClick: () => onPick(c.value),
+    }))),
+  ]);
+
+  return [
+    el("h1", { className: "page-title", text: "字号与提醒" }),
+    renderNotice(),
+    makeChoicePanel(
+      "文字大小",
+      "调整本窗口和 B 站网页里助手的文字大小。",
+      fontChoices,
+      curScale,
+      (val) => void runAction("", () => api.setDisplaySettings({ fontScale: val })),
+    ),
+    makeChoicePanel(
+      "悬浮球大小",
+      "调整 B 站页面边缘助手圆球的大小，越大越容易点中。",
+      orbChoices,
+      curOrb,
+      (val) => void runAction("", () => api.setDisplaySettings({ orbSize: val })),
+    ),
+    makeChoicePanel(
+      "连续观看休息提醒",
+      "连续看视频达到设定时长后，会温和提醒休息眼睛。",
+      reminderChoices,
+      curReminder,
+      (val) => void runAction("", () => api.setDisplaySettings({ browseReminderMinutes: val })),
+    ),
+  ];
+}
+
+function renderCareParentPage() {
+  const tabs = [
+    { id: "connection", label: "服务连接" },
+    { id: "extension", label: "浏览器扩展" },
+    { id: "asr", label: "语音增强" },
+  ];
+  const tabBar = el("div", { className: "care-parent-tabs" }, tabs.map((t) => el("button", {
+    type: "button",
+    className: state.careParentTab === t.id ? "btn btn-primary" : "btn",
+    text: t.label,
+    onClick: () => {
+      state.careParentTab = t.id;
+      render();
+    },
+  })));
+  let inner = [];
+  if (state.careParentTab === "connection") inner = renderConnectionPage();
+  else if (state.careParentTab === "extension") inner = renderExtensionPage();
+  else if (state.careParentTab === "asr") inner = renderAsrPage();
+
+  return [
+    el("h1", { className: "page-title", text: "家长/子女配置" }),
+    el("p", { className: "page-desc", text: "用于家人代为配置模型连接、安装浏览器扩展或语音增强；不含清空数据等高危操作。" }),
+    tabBar,
+    ...inner,
+  ];
+}
+
 function render() {
   if (!state.app) return;
   let nodes = [];
-  if (state.page === "overview") nodes = renderOverviewPage();
-  else if (state.page === "connection") nodes = renderConnectionPage();
-  else if (state.page === "extension") nodes = renderExtensionPage();
-  else if (state.page === "usage") nodes = renderUsagePage();
-  else if (state.page === "asr") nodes = renderAsrPage();
-  else if (state.page === "extension-settings") nodes = renderExtensionSettingsPage();
-  else if (state.page === "settings") nodes = renderSettingsPage();
-  else if (state.page === "guide") nodes = renderGuidePage();
-  else if (state.page === "about") nodes = renderAboutPage();
+  if (isCareMode()) {
+    if (state.page === "care-display") nodes = renderCareDisplayPage();
+    else if (state.page === "care-parent") nodes = renderCareParentPage();
+    else nodes = renderCareOverviewPage();
+  } else {
+    if (state.page === "overview") nodes = renderOverviewPage();
+    else if (state.page === "connection") nodes = renderConnectionPage();
+    else if (state.page === "extension") nodes = renderExtensionPage();
+    else if (state.page === "usage") nodes = renderUsagePage();
+    else if (state.page === "asr") nodes = renderAsrPage();
+    else if (state.page === "extension-settings") nodes = renderExtensionSettingsPage();
+    else if (state.page === "settings") nodes = renderSettingsPage();
+    else if (state.page === "guide") nodes = renderGuidePage();
+    else if (state.page === "about") nodes = renderAboutPage();
+  }
   mount.replaceChildren(...nodes.filter(Boolean));
 }
 

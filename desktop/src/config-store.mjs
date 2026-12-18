@@ -1,3 +1,4 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -93,6 +94,12 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     orbSize: 56,
     theme: "light",
     browseReminderMinutes: 0,
+    careMode: {
+      enabled: false,
+      pinHash: null,
+      pinSalt: null,
+      previousPrefs: null,
+    },
     windowBounds: null,
     relay: {
       urlOverride: "",
@@ -163,6 +170,24 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       }
       if (Number.isFinite(Number(raw.browseReminderMinutes))) {
         data.browseReminderMinutes = clampInt(raw.browseReminderMinutes, 0, 240, 0);
+      }
+      if (raw.careMode && typeof raw.careMode === "object") {
+        const prev = raw.careMode.previousPrefs && typeof raw.careMode.previousPrefs === "object"
+          ? {
+            fontScale: clampInt(raw.careMode.previousPrefs.fontScale, 85, 130, 100),
+            orbSize: clampInt(raw.careMode.previousPrefs.orbSize, 40, 80, 56),
+            browseReminderMinutes: clampInt(raw.careMode.previousPrefs.browseReminderMinutes, 0, 240, 0),
+            verifyMode: ["light", "standard", "guardian"].includes(raw.careMode.previousPrefs.verifyMode)
+              ? raw.careMode.previousPrefs.verifyMode
+              : "standard",
+          }
+          : null;
+        data.careMode = {
+          enabled: raw.careMode.enabled === true,
+          pinHash: typeof raw.careMode.pinHash === "string" && raw.careMode.pinHash ? raw.careMode.pinHash : null,
+          pinSalt: typeof raw.careMode.pinSalt === "string" && raw.careMode.pinSalt ? raw.careMode.pinSalt : null,
+          previousPrefs: prev,
+        };
       }
       if (raw.windowBounds && typeof raw.windowBounds === "object") data.windowBounds = raw.windowBounds;
       if (raw.relay && typeof raw.relay === "object") {
@@ -237,6 +262,10 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       orbSize: data.orbSize,
       theme: data.theme,
       browseReminderMinutes: data.browseReminderMinutes,
+      careMode: {
+        enabled: data.careMode.enabled === true,
+        hasPin: Boolean(data.careMode.pinHash && data.careMode.pinSalt),
+      },
       windowBounds: data.windowBounds,
       encryptionAvailable: safeStorage.isEncryptionAvailable(),
       relay: {
@@ -505,6 +534,74 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     persist();
   }
 
+  function hashCarePin(pin, saltHex) {
+    return scryptSync(String(pin), saltHex, 32).toString("hex");
+  }
+
+  function verifyCarePin(pin) {
+    reloadIfChangedExternally();
+    if (!data.careMode.pinHash || !data.careMode.pinSalt) return true;
+    const raw = String(pin ?? "").trim();
+    if (!raw) return false;
+    try {
+      const expected = Buffer.from(data.careMode.pinHash, "hex");
+      const actual = Buffer.from(hashCarePin(raw, data.careMode.pinSalt), "hex");
+      return expected.length === actual.length && timingSafeEqual(expected, actual);
+    } catch {
+      return false;
+    }
+  }
+
+  function enterCareMode({ pin = "", previousPrefs = null } = {}) {
+    reloadIfChangedExternally();
+    const cleanedPin = String(pin ?? "").trim();
+    let pinHash = null;
+    let pinSalt = null;
+    if (cleanedPin) {
+      if (!/^\d{4,6}$/.test(cleanedPin)) {
+        throw new Error("密码需为 4 到 6 位数字（留空则免密切换）");
+      }
+      pinSalt = randomBytes(16).toString("hex");
+      pinHash = hashCarePin(cleanedPin, pinSalt);
+    }
+    const savedPrev = data.careMode.enabled && data.careMode.previousPrefs
+      ? data.careMode.previousPrefs
+      : (previousPrefs && typeof previousPrefs === "object"
+        ? {
+          fontScale: clampInt(previousPrefs.fontScale, 85, 130, data.fontScale),
+          orbSize: clampInt(previousPrefs.orbSize, 40, 80, data.orbSize),
+          browseReminderMinutes: clampInt(previousPrefs.browseReminderMinutes, 0, 240, data.browseReminderMinutes),
+          verifyMode: ["light", "standard", "guardian"].includes(previousPrefs.verifyMode)
+            ? previousPrefs.verifyMode
+            : "standard",
+        }
+        : null);
+    data.careMode = {
+      enabled: true,
+      pinHash,
+      pinSalt,
+      previousPrefs: savedPrev,
+    };
+    persist();
+    return { enabled: true, hasPin: Boolean(pinHash) };
+  }
+
+  function exitCareMode({ pin = "" } = {}) {
+    reloadIfChangedExternally();
+    if (data.careMode.pinHash && data.careMode.pinSalt && !verifyCarePin(pin)) {
+      return { ok: false, message: "密码不正确，请重新输入" };
+    }
+    const previousPrefs = data.careMode.previousPrefs || null;
+    data.careMode = {
+      enabled: false,
+      pinHash: null,
+      pinSalt: null,
+      previousPrefs: null,
+    };
+    persist();
+    return { ok: true, previousPrefs };
+  }
+
   load();
   lastFileFingerprint = fileFingerprint();
 
@@ -524,5 +621,8 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     updateGeneral,
     updateRelayMeta,
     updateAsr,
+    verifyCarePin,
+    enterCareMode,
+    exitCareMode,
   };
 }

@@ -1366,3 +1366,227 @@ summary {
   font-size: var(--fs-sub);
   color: var(--ink-muted);
 }
+
+/* ===== 老幼关怀版模式控制与高对比精简样式 ===== */
+:root:not([data-care-mode="true"]) [data-care-only="1"] {
+  display: none !important;
+}
+
+:root[data-care-mode="true"] [data-std-only="1"] {
+  display: none !important;
+}
+
+.care-switch-btn {
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--blue);
+  background: var(--bg-highlight);
+  color: var(--blue);
+  font: inherit;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.care-switch-btn:hover {
+  background: var(--blue-btn);
+  color: #FFFFFF;
+}
+
+.care-switch-btn.is-active {
+  background: #B45309;
+  border-color: #92400E;
+  color: #FFFFFF;
+  min-height: 48px;
+}
+
+.care-switch-btn.is-active:hover {
+  background: #92400E;
+}
+
+:root[data-care-mode="true"] body {
+  line-height: 1.7;
+}
+
+:root[data-care-mode="true"] *,
+:root[data-care-mode="true"] *::before,
+:root[data-care-mode="true"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[data-care-mode="true"] .sidebar {
+  width: 240px;
+  border-right: 2px solid var(--border);
+}
+
+:root[data-care-mode="true"] .nav-item {
+  min-height: 48px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+:root[data-care-mode="true"] .nav-item[aria-current="page"] {
+  border: 2px solid var(--blue);
+}
+
+:root[data-care-mode="true"] .panel {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+:root[data-care-mode="true"] .btn {
+  min-height: 46px;
+  padding: 10px 18px;
+  font-weight: 700;
+  border-width: 2px;
+  border-radius: 10px;
+}
+
+:root[data-care-mode="true"] .foot-bar {
+  display: none;
+}
+
+.care-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 12px;
+  border: 2px solid var(--ok-border);
+  background: var(--ok-bg);
+  margin-bottom: 18px;
+}
+
+.care-hero.is-warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.care-hero.is-err {
+  border-color: var(--err-border);
+  background: var(--err-bg);
+}
+
+.care-hero-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.care-hero-sub {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.care-big-btn {
+  min-height: 52px;
+  font-size: var(--fs-heading);
+  font-weight: 800;
+  padding: 12px 24px;
+}
+
+.care-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.care-pill {
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.care-pill[aria-pressed="true"] {
+  background: var(--blue-btn);
+  border-color: var(--blue-btn);
+  color: #FFFFFF;
+}
+
+.care-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.care-choice-btn {
+  flex: 1 1 120px;
+  min-height: 50px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.care-choice-btn[aria-checked="true"] {
+  background: var(--blue-btn);
+  border-color: var(--blue-btn);
+  color: #FFFFFF;
+}
+
+.care-parent-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.care-pin-desc {
+  margin: 0 0 14px;
+  font-size: var(--fs-body);
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.care-pin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.care-pin-label {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.care-pin-input {
+  min-height: 46px;
+  font-size: var(--fs-heading);
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.care-pin-error {
+  margin: 10px 0 0;
+  color: var(--err);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
