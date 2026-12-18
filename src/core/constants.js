@@ -119,7 +119,10 @@ export const VERIFY = {
   // 规则变了就不能让旧票以新外观展示：旧结论不再算 fresh，进入重核候选，也不参与自动提示。
   // 2026-12-17c：多学科教材/科研/课程平台来源分类（textbook / science_ref / course_platform）。
   // 2026-12-17d：中英跨语言学术主体绑定（en_aliases）与中文非型号近义主体软匹配。
-  sourcePolicyVersion: "2026-12-17d",
+  // 2026-12-18a：Knowledge Track 语义 Judge、双轨分流与视频结束收尾核验；旧结论进入重核。
+  // 2026-12-18b：泛化分轨（元数据不再推升 knowledge）、辟谣纠偏结论补抽、Knowledge 支持缺口护栏与 assessment 优先文案。
+  // 2026-12-18c：二轮改写优先于 query_en 兜底、正文补查跨轮放行、健康/医学科普分轨补齐、Tier 2 英文相关性与权威医学/辟谣来源补充。
+  sourcePolicyVersion: "2026-12-18c",
   // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
   eligibleTopics: ["news", "science", "tech", "study"],
@@ -130,6 +133,9 @@ export const VERIFY = {
   candidateClaims: 8, // 抽取阶段先宽松召回多少条候选，再由 selector 选 ≤maxClaims 条
   maxTranscriptChars: 12000, // 送去抽断言的字幕总长上限（送整条视频的已采集字幕；真实视频通常几千字）
   minTranscriptChars: 40, // 字幕少于这个长度，断言只能来自标题/简介
+  // 视频播放结束收尾核验（设计 §E2）：放宽新字数门槛、覆盖率兜底与 24h 一次上限。
+  endedMinNewChars: 25,
+  endedMinCoverageRatio: 0.85,
   // 档位聚合阈值（docs/VERIFY-SPEC.md，取向：严）。后期按实测调整，改这里即可，同步改 SPEC。
   thresholds: {
     minIndependentSupport: 2, // consistent 需要的独立有效支持来源数
@@ -162,6 +168,7 @@ export const VERIFY_PLAN = {
     maxRefinesPerClaim: 1, // 每条断言最多改写 1 次，改写后不再循环
     maxSubfactsPerClaim: 4, // 复合断言最多拆成多少个子项分别核验，防止一项吃空整轮预算
     maxModelCallsPerRound: 12, // 逻辑调用（含缓存命中）：规划 1 + 每断言判断 ≤2
+    maxConfirmCallsPerRound: 8, // 反驳二阶段复核独立余量：常规模型预算用尽也不静默吞掉已命中的反驳票
     roundDeadlineMs: 120000, // 整轮总期限；超时终止新请求并取消在途
   },
 };
@@ -331,5 +338,5 @@ export const FETCH = {
   maxAttemptsPerRound: 8, // 每轮正文读取尝试总次数上限（失败页也算，防失控）
   maxAttemptsForClaim: 3, // 单条断言的正文读取尝试上限（跨两次检索共享）
   cacheTtlMs: 10 * 60 * 1000, // 同一 URL 的正文在 10 分钟内复用，不再发请求
-  evidencePolicyVersion: 2, // 立场缓存键里的策略版本：正文补查预算、英文定位与学术摘要抽取规则变化后升
+  evidencePolicyVersion: 3, // 立场缓存键里的策略版本：正文补查预算、英文定位与学术摘要抽取规则变化后升
 };

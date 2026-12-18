@@ -670,6 +670,7 @@
       key, url: location.href, phase: "probe", // probe | pending | idle | running | done | none | timeout | manual | hidden
       peekTries: 0, pendingTries: 0, pendingExhausted: false, searchUnavailable: false, nextPeekAt: Date.now() + 2000, startedAt: 0,
       giveUpMs: RUN_GIVE_UP_MS, data: null, sending: false, autoChecked: false, autoOpenedAt: 0, nextAutoAt: 0, autoRuns: 0,
+      endAutoTriggered: false,
     };
   }
 
@@ -1574,6 +1575,8 @@
       return;
     }
     v.data = d;
+    // 服务端近 24h 真实自动轮次数：刷新/空转后与本地计数对齐（设计 §E1）。
+    if (Number.isFinite(d.auto_runs_24h)) v.autoRuns = Math.max(0, d.auto_runs_24h);
     if (d.asr !== undefined) {
       asrStatus = d.asr || null;
     }
@@ -1670,7 +1673,6 @@
     v.giveUpMs = retryFailed
       ? Math.min(RETRY_GIVE_UP_MAX_MS, Math.max(RUN_GIVE_UP_MS, RETRY_GIVE_UP_BASE_MS + failedCount * RETRY_GIVE_UP_PER_CLAIM_MS))
       : trigger === "manual" ? RETRY_GIVE_UP_MAX_MS + 30000 : RUN_GIVE_UP_MS;
-    v.nextAutoAt = Date.now() + (sched.cooldown_ms || 60000);
     v.phase = "running";
     v.failure = "";
     v.searchUnavailable = false;
@@ -1686,11 +1688,12 @@
       v.failure = api?.getState?.()?.paused ? "采集已暂停，恢复后可核验。"
         : "视频信息或字幕暂未送到本地服务，请检查连接后重试。";
       draw();
-      return;
+      return false;
     }
     const payload = { type: "verifyStart", url: current.url, trigger, force };
     if (overrideGate) payload.override_gate = true;
     if (retryFailed) payload.retry_failed = true;
+    if (typeof opts === "object" && opts?.ended === true) payload.ended = true;
     const res = await send(payload);
     if (v !== current || pageKey() !== current.key) return;
     v.sending = false;
@@ -1699,9 +1702,15 @@
       v.failure = res?.status === 404 ? "这条视频尚未入库，继续播放片刻后再试。"
         : res?.status === 0 ? "未收到启动确认。若服务仍在运行，进度会自动更新。"
         : "本地服务未能启动本轮核验，请重试。";
+      v.nextAutoAt = Date.now() + 5000;
     }
     // 自动触发收到 waiting 时，原本已展示 done 的视频保持 done，不回退成 idle。
-    else if (res.data?.status === "waiting") v.phase = phaseBeforeSend === "done" ? "done" : "idle";
+    else if (res.data?.status === "waiting") {
+      v.phase = phaseBeforeSend === "done" ? "done" : "idle";
+      // 按 waiting 原因短退避：cooldown 3s，need_new_text / need_watch 5s；绝不自增 autoRuns，也不把冷却再推迟一整轮。
+      const waitMs = res.data?.reason === "cooldown" ? 3000 : 5000;
+      v.nextAutoAt = Date.now() + waitMs;
+    }
     else if (res.data?.status === "done") v.phase = "done";
     else if (res.data?.status === "no_claims") v.phase = "none";
     else if (res.data?.status === "search_unavailable") {
@@ -1709,9 +1718,16 @@
       v.searchUnavailable = true;
       v.failure = SEARCH_UNAVAILABLE_TEXT;
     }
-    if (trigger === "auto") v.autoRuns++;
+    // 只有服务端确认本轮真正启动（running）才记一次自动轮次并进入冷却（设计 §E1）。
+    if (res?.ok && res.data?.status === "running") {
+      v.nextAutoAt = Date.now() + (sched.cooldown_ms || 60000);
+      if (trigger === "auto") v.autoRuns++;
+    }
     v.nextPeekAt = v.searchUnavailable ? Number.POSITIVE_INFINITY : Date.now() + (v.phase === "running" ? POLL_RUNNING_MS : POLL_MS);
     draw();
+    // 服务端确认收到请求（含 waiting/done 等已结算状态）才算本轮收尾尝试已被接收；
+    // flush 失败或网络异常返回 false，调用方不得据此锁定 endAutoTriggered。
+    return res?.ok === true;
   }
 
   function draw() {
@@ -1758,6 +1774,28 @@
       const minNewChars = Number.isFinite(sched.min_new_chars) ? sched.min_new_chars : 120;
       const autoLimit = Number.isFinite(sched.auto_daily_limit) ? sched.auto_daily_limit : 6;
       const last = v.data?.last_round;
+      const d = v.data || {};
+      // 视频播放结束收尾核验（设计 §E2）：每个视频生命周期至多自动触发 1 次。
+      if (progress.ended === true && !v.endAutoTriggered) {
+        // 正在运行中：等本轮结束后再评估是否还有未处理尾部字幕。
+        if (v.phase !== "running") {
+          const asr = d.transcript?.has_asr === true;
+          // 本地 ASR 容忍 2 秒尾段转写落库缓冲。
+          const asrBufferOk = !asr || !Number.isFinite(progress.ended_at) || now - progress.ended_at >= 2000;
+          // 待办候选、尚未冲出的本地字幕段与最新本地字数都要算尾部未处理；
+          // 不能只看上一拍 peek 的旧快照，否则会漏掉最后一两秒的 ASR 转写。
+          const pendingSegments = Number.isFinite(progress.pending_segments) ? progress.pending_segments : 0;
+          const localCharsAhead = Math.max(0, (progress.chars || 0) - (last?.received_chars || 0));
+          const tailPending = (d.pending_count || 0) > 0 || (d.pending_chars || 0) >= 25 || pendingSegments > 0 || !last || localCharsAhead >= 25;
+          if (["idle", "done", "none", "timeout"].includes(v.phase) && !v.searchUnavailable &&
+              d.gate?.status === "eligible" && progress.visibility !== "hidden" && asrBufferOk && tailPending && v.autoRuns < autoLimit) {
+            // 只在服务端确认接收后再锁定；否则下个 tick 还能在网络恢复/字幕落库后重试。
+            const accepted = await startVerify("auto", { ended: true });
+            if (accepted) v.endAutoTriggered = true;
+            return;
+          }
+        }
+      }
       const enoughNew = !last || (v.data?.pending_chars || 0) >= minNewChars || progress.chars - (last.received_chars || 0) >= minNewChars;
       if (["idle", "done", "none", "timeout"].includes(v.phase) && !v.searchUnavailable && v.data?.gate?.status === "eligible" &&
           progress.visibility !== "hidden" && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < autoLimit) {

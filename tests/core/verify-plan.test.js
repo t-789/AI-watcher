@@ -32,7 +32,7 @@ test("buildPlan：回不到输入的锚点丢弃，不猜", () => {
 test("buildPlan：查询逐条拒绝（空/网址/定性词/丢硬锚点）", () => {
   assert.equal(buildPlan({ query: "http://example.com/a" }, INPUT).problem, "url_in_query");
   assert.equal(buildPlan({ query: "  " }, INPUT).problem, "empty_query");
-  assert.equal(buildPlan({ query: "小米电视X2不实参数" }, INPUT).problem, "banned_word");
+  assert.equal(buildPlan({ query: "小米电视X2造谣参数" }, INPUT).problem, "banned_word");
   const anchors = [{ quote: "小米电视X2标准版", kind: "model", from: "line", i: 3 }];
   assert.equal(buildPlan({ query: "充电功率 官方参数", anchors }, INPUT).problem, "lost_anchor");
   assert.equal(buildPlan({ query: "小米电视X2标准版 充电功率", anchors }, INPUT).problem, null);

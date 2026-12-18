@@ -21,7 +21,7 @@ export const GAPS = Object.freeze([
 export const REFINABLE_GAPS = Object.freeze(["no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition"]);
 export const STOP_REASONS = Object.freeze([
   "model_stop", "model_unavailable", "not_refinable", "empty_query", "url_in_query", "banned_word", "lost_anchor",
-  "duplicate_query", "over_budget", "deadline", "rewrite_used", "no_added_evidence", "refine_failed",
+  "duplicate_query", "too_few_terms", "over_budget", "deadline", "rewrite_used", "no_added_evidence", "refine_failed",
 ]);
 
 const GAP_OF_REASON = Object.freeze({
@@ -46,9 +46,55 @@ export function bannedWordIn(text) {
   return VERIFY.bannedWords.find((w) => t.includes(w)) ?? null;
 }
 
+// 检索查询不是面向用户的结论文案：允许使用「谣言 / 辟谣 / 真的假的 / 不实 / 真相」
+// 这类中性核验词来找权威辟谣或原始材料；只拦会直接把偏见塞给检索器的污名化词。
+export const QUERY_BANNED_WORDS = Object.freeze(["造谣", "虚假", "骗局", "欺骗", "假新闻"]);
+export function queryBannedWordIn(text) {
+  const t = norm(text);
+  return QUERY_BANNED_WORDS.find((w) => t.includes(w)) ?? null;
+}
+
 export function normaliseQuery(value) {
   const text = norm(value).replace(/[\u0000-\u001f]/g, "");
   return text ? [...text].slice(0, VERIFY_PLAN.maxQueryChars).join("") : "";
+}
+
+// Knowledge Track 查询词校验（设计 §C2）：不要求中文原词逐字出现在查询或英文引文中，
+// 但仍不许空查询、网址、禁用词、重复查询，并要求至少 2 个有效检索词（排除纯泛词）。
+const KNOWLEDGE_QUERY_GENERIC = new Set([
+  "视频", "研究", "资料", "科学", "知识", "论文", "文章", "查询", "搜索", "答案", "结论", "信息", "内容",
+  "问题", "方法", "介绍", "科普", "什么", "为什么", "如何", "怎么", "哪些", "是否", "真的", "这个", "那个",
+  "一个", "这种", "时候", "可能", "就是", "以及", "the", "and", "for", "with", "about", "from", "that", "this",
+]);
+
+export function knowledgeQueryTerms(query) {
+  const text = norm(query);
+  if (!text) return [];
+  const raw = text.split(/[\s,，。.；;：:、/|｜+]+/u).map((token) => token.trim()).filter(Boolean);
+  const out = [];
+  const seen = new Set();
+  for (const token of raw) {
+    const key = token.toLowerCase();
+    if (seen.has(key)) continue;
+    if (KNOWLEDGE_QUERY_GENERIC.has(key)) continue;
+    if (/^[A-Za-z0-9-]+$/.test(token) ? token.length < 2 : [...token].length < 2) continue;
+    seen.add(key);
+    out.push(token);
+  }
+  return out;
+}
+
+export function validateKnowledgeQuery(query, options = {}) {
+  const text = norm(query);
+  if (!text) return "empty_query";
+  if (URL_LIKE.test(text)) return "url_in_query";
+  if (queryBannedWordIn(text)) return "banned_word";
+  const target = key(text);
+  for (const seen of Array.isArray(options.seenQueries) ? options.seenQueries : []) {
+    if (target && target === key(seen)) return "duplicate_query";
+  }
+  if (knowledgeQueryTerms(text).length < 2) return "too_few_terms";
+  return null;
 }
 
 // 这段文字出现在输入的哪一处（回填来源与时间戳，不信模型给的 from/i）
@@ -68,9 +114,18 @@ function buildAnchors(raw, input) {
   const out = [];
   const seen = new Set();
   for (const entry of Array.isArray(raw) ? raw.slice(0, VERIFY_PLAN.maxAnchors * 2) : []) {
-    const quote = norm(typeof entry === "string" ? entry : entry?.quote);
+    let quote = norm(typeof entry === "string" ? entry : entry?.quote);
+    if (!quote || [...quote].length > 80) continue;
+    // 团队/课题组尾缀归一化（设计 §C2）：避免把「英国谢菲尔德大学的研究团队」整串锁成硬锚点。
+    // 只剥「的+团队后缀」或以机构名结尾的团队后缀，避免把「国家重点实验室」这类专名剥成残词。
+    const teamSuffix = quote.match(/(?:的)?(?:研究团队|研究小组|课题组|团队|实验室|研究组)$/u);
+    if (teamSuffix) {
+      const stripped = quote.slice(0, quote.length - teamSuffix[0].length).trim();
+      const orgTail = /(?:大学|学院|研究所|研究院|科学院|研究中心|中心|公司|集团|医院|政府|局|部|委)$/u.test(stripped);
+      if (stripped && stripped !== quote && (teamSuffix[0].startsWith("的") || orgTail) && sourceOf(stripped, input)) quote = stripped;
+    }
     const size = [...quote].length;
-    if (!quote || size > 80 || seen.has(quote)) continue;
+    if (seen.has(quote)) continue;
     const at = sourceOf(quote, input);
     if (!at) continue; // 锚点回不到输入：丢弃，不猜
     // 没标种类就当软锚点（condition）：宁可少拦一次改写，也不因为凭空假定"这是对象"而拒绝合法查询。
@@ -88,6 +143,10 @@ function buildAnchors(raw, input) {
     if (finalKind === "entity" && size > 10 && ENTITY_CLAUSE_RE.test(quote) && !ORG_NAME_RE.test(quote)) {
       finalKind = "condition";
     }
+    // 通用实验器材不含具体商业型号编码时不再接受 hard model（设计 §C2），降级为条件。
+    if (finalKind === "model" && EQUIPMENT_RE.test(quote) && !EQUIPMENT_MODEL_CODE_RE.test(quote)) {
+      finalKind = "condition";
+    }
     if (finalKind !== "year") resolved = null;
     seen.add(quote);
     out.push({ quote, kind: finalKind, from: at.from, i: at.i, t: at.t, ...(resolved ? { resolved } : {}) });
@@ -99,6 +158,8 @@ function buildAnchors(raw, input) {
 // 描述性从句（不是具体对象名）与机构全称特征：用于过长 entity 锚点的降级防线。
 const ENTITY_CLAUSE_RE = /的(?:最早|早期|过程|阶段|时候|时候的|情况)/;
 const ORG_NAME_RE = /局|部|院|会|大学|公司|集团|研究所/;
+const EQUIPMENT_RE = /(?:试验机|试验台|测试机|光谱仪|显微镜|离心机|示波器|质谱仪|色谱仪|流量计|测力计|温度计|传感器|仪器|装置)/;
+const EQUIPMENT_MODEL_CODE_RE = /[A-Za-z]{1,10}[-\s]?\d{1,5}/;
 
 // 待解析记录：原文里有指代/缺条件，本轮不猜也不检索，等后续字幕给出依据。
 export function buildDeferred(raw, input) {
@@ -171,7 +232,9 @@ export function queryProblem(query, options = {}) {
   const text = norm(query);
   if (!text) return "empty_query";
   if (URL_LIKE.test(text)) return "url_in_query"; // 模型不许把任意网址塞进检索词
-  if (bannedWordIn(text)) return "banned_word";
+  if (queryBannedWordIn(text)) return "banned_word";
+  // Knowledge Track：不再强制查询逐字包含中文硬锚点（设计 §C2）。
+  if (options.track === "knowledge") return validateKnowledgeQuery(text, options);
   const aliases = { ...(options.verifiedEntityAliases && typeof options.verifiedEntityAliases === "object" ? options.verifiedEntityAliases : {}) };
   if (options.scienceAliases !== false) {
     for (const anchor of Array.isArray(options.anchors) ? options.anchors : []) {
@@ -205,7 +268,7 @@ export function buildPlan(raw, input = {}) {
     evidence_needed: sanitiseText(entry.evidence_needed, VERIFY_PLAN.maxEvidenceChars),
     anchors,
     query,
-    problem: queryProblem(query, { anchors, verifiedEntityAliases: input.verifiedEntityAliases }),
+    problem: queryProblem(query, { anchors, verifiedEntityAliases: input.verifiedEntityAliases, track: input.track }),
   };
 }
 
@@ -223,13 +286,18 @@ export function gapOf(verdict) {
 export function createBudget(options = {}) {
   const limits = { ...VERIFY_PLAN.budgets, ...(options.limits ?? {}) };
   const startedAt = Number.isFinite(options.startedAt) ? options.startedAt : 0;
-  return { limits, started_at: startedAt, deadline_at: startedAt + limits.roundDeadlineMs, external: 0, cached: 0, model: 0, per_claim: {}, refines: {} };
+  return { limits, started_at: startedAt, deadline_at: startedAt + limits.roundDeadlineMs, external: 0, cached: 0, model: 0, confirm: 0, per_claim: {}, refines: {} };
 }
 
 // kind: "search" 真实外部检索 | "cache" 缓存命中（不计外部请求）| "model" 逻辑模型调用
 export function budgetCheck(budget, { kind, claimIndex = 0, nowMs = 0 } = {}) {
   if (!budget) return { ok: true, reason: null };
   if (Number.isFinite(nowMs) && nowMs >= budget.deadline_at) return { ok: false, reason: "deadline" };
+  // 反驳二阶段复核使用独立余量：已命中的反驳票不能因为常规模型调用额度用尽而被静默吞掉。
+  if (kind === "confirm") {
+    const limit = Number.isFinite(budget.limits.maxConfirmCallsPerRound) ? budget.limits.maxConfirmCallsPerRound : 8;
+    return budget.confirm >= limit ? { ok: false, reason: "over_budget" } : { ok: true, reason: null };
+  }
   if (kind === "model") {
     return budget.model >= budget.limits.maxModelCallsPerRound ? { ok: false, reason: "over_budget" } : { ok: true, reason: null };
   }
@@ -242,7 +310,8 @@ export function budgetCheck(budget, { kind, claimIndex = 0, nowMs = 0 } = {}) {
 export function budgetSpend(budget, { kind, claimIndex = 0, count = 1 } = {}) {
   if (!budget) return budget;
   const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
-  if (kind === "model") budget.model += 1;
+  if (kind === "confirm") { budget.confirm += 1; budget.model += 1; }
+  else if (kind === "model") budget.model += 1;
   else if (kind === "refine") budget.refines[claimIndex] = (budget.refines[claimIndex] ?? 0) + 1;
   else if (kind === "cache") budget.cached += 1;
   else if (kind === "search") {
@@ -255,7 +324,7 @@ export function budgetSpend(budget, { kind, claimIndex = 0, count = 1 } = {}) {
 
 export function budgetSummary(budget) {
   if (!budget) return null;
-  return { external: budget.external, cached: budget.cached, model: budget.model, per_claim: { ...budget.per_claim }, refines: { ...budget.refines }, limits: { ...budget.limits }, started_at: budget.started_at, deadline_at: budget.deadline_at };
+  return { external: budget.external, cached: budget.cached, model: budget.model, confirm: budget.confirm ?? 0, per_claim: { ...budget.per_claim }, refines: { ...budget.refines }, limits: { ...budget.limits }, started_at: budget.started_at, deadline_at: budget.deadline_at };
 }
 
 // 该不该问模型"要不要补查"：null = 可以问；否则给出停止原因（不再花一次模型调用）
@@ -288,8 +357,9 @@ export function validateRefine(raw, options = {}) {
   if (String(entry.action ?? "").trim() !== "search") return { action: "stop", query: "", reason: "model_stop" };
   const query = normaliseQuery(entry.query);
   const anchors = retrievalAnchors(options.anchors, options.kind);
-  // 允许省略月日，但不能把原日期换成另一个日期。
-  const changedDate = anchors?.some((a, i) => a !== options.anchors[i] &&
+  // 允许省略月日，但不能把原日期换成另一个日期（Knowledge Track 无日期锚点槽位要求）。
+  const knowledge = options.track === "knowledge";
+  const changedDate = !knowledge && anchors?.some((a, i) => a !== options.anchors[i] &&
     /\d{1,2}月\s*\d{1,2}[日号]/u.test(query) && !key(query).includes(key(options.anchors[i].quote)));
   const problem = queryProblem(query, { ...options, anchors: changedDate ? options.anchors : anchors });
   if (problem) return { action: "stop", query: "", reason: problem };
@@ -318,12 +388,13 @@ function scienceHintOf(text) {
 // 当模型无法给出安全的新词时，第二家可带原查询寻找原件，不直接复用被拒绝的模型文字。
 // options.timeless / options.englishTerms：科普内容的英文二轮回退优先用简短英文学名（≤5 词）。
 export function originalSourceQuery(primary, claim, options = {}) {
+  const track = options?.track ?? claim?.track ?? null;
   if (claim?.kind === "time" || claim?.kind === "event") {
     const anchors = retrievalAnchors(claim.plan?.anchors, claim.kind);
     const shorter = norm(primary).replace(/(\d{4}年)\s*\d{1,2}月\s*\d{1,2}[日号]/gu, "$1");
     if (shorter !== norm(primary)) {
       const candidate = normaliseQuery(shorter + " 时间线");
-      if (!queryProblem(candidate, { anchors })) return candidate;
+      if (!queryProblem(candidate, { anchors, track })) return candidate;
     }
   }
   const timeless = options?.timeless === true;
@@ -332,7 +403,7 @@ export function originalSourceQuery(primary, claim, options = {}) {
     : [];
   if (timeless && englishTerms.length) {
     const candidate = normaliseQuery(englishTerms.join(" ").split(/\s+/).slice(0, 5).join(" "));
-    if (candidate && !queryProblem(candidate)) return candidate;
+    if (candidate && !queryProblem(candidate, { track })) return candidate;
   }
   const text = [primary, claim?.plan?.evidence_needed].filter(Boolean).join(" ");
   const topics = Array.isArray(options?.topics) ? options.topics : [];
@@ -342,6 +413,6 @@ export function originalSourceQuery(primary, claim, options = {}) {
       : science ? scienceHintOf(text)
         : claim?.kind === "event" || claim?.kind === "time" ? "官方公告" : "原始资料";
   const query = cleanFallbackPrimary(primary);
-  if (!query || queryProblem(query)) return "";
+  if (!query || queryProblem(query, { track })) return "";
   return query.includes(hint) || [...query].length + hint.length + 1 > VERIFY_PLAN.maxQueryChars ? query : query + " " + hint;
 }

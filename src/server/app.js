@@ -423,7 +423,9 @@ export function createApp(deps = {}) {
     const trigger = body.trigger === "auto" ? "auto" : "manual";
     const overrideGate = body.override_gate === true && trigger === "manual";
     const retryFailed = body.retry_failed === true && trigger === "manual";
-    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate, retryFailed });
+    // ended：仅自动轮次可用的视频播放结束收尾信号（设计 §E2）。
+    const ended = body.ended === true && trigger === "auto";
+    const out = await deps.verifier.start(contentId, { force: body.force === true, trigger, overrideGate, retryFailed, ended });
     sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, ...out });
   }
 

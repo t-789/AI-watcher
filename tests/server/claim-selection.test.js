@@ -46,8 +46,14 @@ test("selectClaims：按候选序号挑，第二次命中缓存；空/单候选�
   const second = await ai.selectClaims({ title: "南大碎尸案分析推演", claims: CANDIDATES });
   assert.equal(second.cached, true);
   assert.equal(fetchImpl.calls.length, 1);
-  const single = await ai.selectClaims({ title: "t", claims: [CANDIDATES[1]] });
+  // 单候选快速通道只对「明确 slot + 有具体主体」放行；无主体（entity === null）的候选仍进入筛选器（设计 §A3）。
+  const slotSingle = { text: CANDIDATES[0].text, kind: "time", context: { entity: "南京" } };
+  const single = await ai.selectClaims({ title: "t", claims: [slotSingle] });
   assert.deepEqual([single.picked, single.degraded], [[0], false]);
+  assert.equal(fetchImpl.calls.length, 1);
+  const review = createAI({ apiKey: "test", fetchImpl: recordingFetch({ picked: [], skipped_known: [] }) });
+  const rejected = await review.selectClaims({ title: "t", claims: [CANDIDATES[1]] });
+  assert.deepEqual([rejected.picked, rejected.degraded], [[], false]);
 });
 
 test("selectClaims：请求失败如实降级（调用方保留原候选，不因此少核）", async () => {

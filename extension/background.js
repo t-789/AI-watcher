@@ -390,6 +390,8 @@ const routes = {
     const body = { url: msg.url || "", force: msg.force === true, trigger: msg.trigger === "auto" ? "auto" : "manual" };
     if (body.trigger === "manual" && msg.override_gate === true) body.override_gate = true;
     if (body.trigger === "manual" && msg.retry_failed === true) body.retry_failed = true;
+    // ended：仅自动轮次转发的视频播放结束收尾信号（设计 §E2）。
+    if (body.trigger === "auto" && msg.ended === true) body.ended = true;
     return request("/api/verify", { method: "POST", body: JSON.stringify(body) }, 15000);
   },
   verifyCancel: (msg) => request("/api/verify/cancel", { method: "POST", body: JSON.stringify({ url: msg.url || "" }) }),

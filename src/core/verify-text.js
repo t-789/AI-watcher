@@ -1,12 +1,22 @@
 // 核验结论的展示文案：固定模板，由代码拼，不让模型自由发挥（docs/VERIFY-SPEC.md）。
 // 纯函数。我们自己写的措辞不得含 VERIFY.bannedWords；来源原文与断言原句只以「」引用。
 import { VERIFY } from "./constants.js";
+import { hasAssessment } from "./verify.js";
 
 const HEADLINE = {
   contradicted: "检索到的来源与这句说法不一致。",
   partially_off: "这句说法与来源部分一致，但有出入",
   consistent: "检索到的来源与这句说法一致。",
 };
+
+// 新结论文案：存在 assessment 时以它为准，不再沿用旧四档投影的“资料不足”文案。
+const ASSESSMENT_HEADLINE = Object.freeze({
+  strong_support: "已有来源支持这句说法。",
+  weak_support: "已有来源倾向于支持这句说法，但独立来源仍有限。",
+  strong_contradict: "检索到的来源与这句说法不一致。",
+  weak_contradict: "有公开来源给出了与这句说法不同或不符的内容。",
+  conflicting: "不同公开来源之间存在分歧。",
+});
 
 const UNDETERMINED = {
   year_uncertain: "原句中的年份可能缺字，请对照视频原音确认。",
@@ -382,8 +392,15 @@ export function renderVerdict(v, ctx = {}) {
     const note = queryCorrectionNote(correction);
     if (note) lines.push(note);
   }
-  lines.push(headline(v));
-  for (const s of v.sources ?? []) {
+  const current = hasAssessment(v);
+  if (current) {
+    const basis = renderAssessmentBasis(v);
+    lines.push(v.assessment === "undetermined" ? basis : (ASSESSMENT_HEADLINE[v.assessment] ?? "") + basis);
+  } else {
+    lines.push(headline(v));
+  }
+  const sourceList = current ? (v.assessment_sources ?? v.sources ?? []) : (v.sources ?? []);
+  for (const s of sourceList) {
     const date = s.published_at ? "｜" + s.published_at : "";
     const quote = s.quote ? "｜「" + s.quote + "」" : "";
     // 每条来源先写它属于哪一类（§2.2），正文补查来的额外标「网页正文」
@@ -391,11 +408,12 @@ export function renderVerdict(v, ctx = {}) {
     const body = criteria.evidenceLabel ? "｜" + criteria.evidenceLabel : "";
     lines.push("· [" + criteria.label + "] " + s.site + "｜" + s.title + "（" + s.url + "）" + date + body + quote);
   }
-  if ((v.related ?? []).length) {
+  const relatedList = current ? (v.assessment_related ?? v.related ?? []) : (v.related ?? []);
+  if (relatedList.length) {
     lines.push("相关链接（不作为判断依据）：");
-    for (const s of v.related) lines.push("· " + s.site + "｜" + s.title + "（" + s.url + "）" + (s.published_at ? "｜" + s.published_at : ""));
+    for (const s of relatedList) lines.push("· " + s.site + "｜" + s.title + "（" + s.url + "）" + (s.published_at ? "｜" + s.published_at : ""));
   }
-  lines.push(...renderEvidenceScope(v, ctx));
+  lines.push(...renderEvidenceScope(v, ctx, current));
 
   return lines.join("\n");
 }
@@ -504,6 +522,7 @@ export function renderGuardianSummary(verdict) {
 // 所有「我们自己写的」固定措辞（不含来源/断言引用），供测试遍历
 export const TEMPLATE_STRINGS = [
   ...Object.values(HEADLINE),
+  ...Object.values(ASSESSMENT_HEADLINE),
   ...Object.values(UNDETERMINED),
   ...Object.values(SEARCH_DETAIL),
   ...Object.values(DIFF_LABEL),

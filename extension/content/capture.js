@@ -247,6 +247,8 @@
       sentIdx: 0,
       lastFlush: Date.now(),
       dirty: false,
+      ended: false,
+      endedAt: null,
     };
   }
 
@@ -322,6 +324,23 @@
     const key = partKeyOf(location.href);
     if (!state.tr || state.tr.key !== key) state.tr = newTranscript(key);
     recordSubtitle(video, state.tr);
+  }
+
+  // 视频播放结束：立即断开观看区间并冲出最后 0–15 秒积压字幕（不等 TRANSCRIPT_FLUSH_MS）。
+  function markEnded() {
+    const tr = state.tr;
+    if (!tr || tr.ended || state.paused || state.stopping) return;
+    tr.ended = true;
+    tr.endedAt = Date.now();
+    closeInterval(tr);
+    tr.dirty = true;
+    dirty = true;
+    const taken = takeTranscript(true);
+    if (!taken) return;
+    void serial(async () => {
+      const ok = await send({ session_id: state.sessionId, page_context: state.pageContext, url: state.href, observed_at: Date.now(), cards: [], transcript: taken.payload });
+      if (!ok) taken.restore();
+    });
   }
 
   // force=true 用于换页前把尾巴冲出去。返回 null 表示这拍没有要报的。
@@ -405,6 +424,16 @@
     }).catch(() => {});
   }
 
+  let endedVideo = null;
+  function bindEnded(video) {
+    if (!video || endedVideo === video || typeof video.addEventListener !== "function") return;
+    endedVideo = video;
+    video.addEventListener("ended", () => {
+      if (activeVideo() !== video) return;
+      markEnded();
+    });
+  }
+
   // 观看时长按"可见播放的前进量"累计：拖动进度条造成的跳变不计入，且不超过视频时长。
   function tickWatch() {
     if (state.paused || state.stopping || document.visibilityState === "hidden" || state.pageContext !== "video_related") {
@@ -422,6 +451,10 @@
     }
     const key = canonicalOf(location.href);
     trackTranscript(video, partKeyOf(location.href), now);
+    bindEnded(video);
+    // 兜底信号：某些播放器场景 ended 事件不触发时，播到末尾且已暂停也算结束。
+    const durForEnd = Number(video.duration);
+    if (Number.isFinite(durForEnd) && durForEnd > 0 && video.currentTime >= durForEnd - 1.5 && video.paused) markEnded();
     reportPlaybackState(false);
     let w = state.watch;
     if (!w || w.key !== key) {
@@ -622,6 +655,7 @@
     for (const [a, b] of intervals) { seconds += Math.max(0, b - Math.max(a, end)); end = Math.max(end, b); }
     return { capture_version: "2026-11-18.1", watched_s: seconds, duration_s: tr?.duration_s ?? null, chars: tr?.segments.reduce((n, s) => n + s.text.length, 0) ?? 0,
       segments: tr?.segments.length ?? 0, subtitle_seen: tr?.subtitleSeen === true, pending_segments: tr ? Math.max(0, tr.segments.length - tr.sentIdx) : 0,
+      ended: Boolean(tr?.ended), ended_at: tr?.endedAt ?? null,
       visibility: document.visibilityState === "hidden" ? "hidden" : "visible", send_failures: state.sendFailures, last_error: state.lastError };
   }
   // 先确认采集/元信息，再串行冲完字幕；失败时不启动核验。

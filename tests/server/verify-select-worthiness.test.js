@@ -110,9 +110,9 @@ test("selectClaims：模糊地质大数可进 skipped_known，含精确数值的
   assert.deepEqual(out.skipped_known.map((e) => e.i), [0], "模糊地质大数可留在 skipped_known");
 });
 
-test("selectCacheKey：role 与 snippet 变化会区分缓存；SELECT_PROMPT_VERSION=v4", () => {
+test("selectCacheKey：role 与 snippet 变化会区分缓存；SELECT_PROMPT_VERSION=v5", () => {
   const src = readFileSync(new URL("../../src/server/ai.js", import.meta.url), "utf8");
-  assert.match(src, /const SELECT_PROMPT_VERSION = "v4";/);
+  assert.match(src, /const SELECT_PROMPT_VERSION = "v5";/);
   const a = [{ i: 0, text: "《儿童零食通用要求》是团体标准", kind: "quote", entity: "儿童零食通用要求", role: "debunk", snippet: "前一句 后一句" }];
   const b = [{ ...a[0], role: "background" }];
   const c = [{ ...a[0], snippet: "另一句上下文" }];

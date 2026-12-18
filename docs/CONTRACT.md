@@ -179,7 +179,7 @@ recent: {
 | 方法和路径 | 输入与响应 |
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
-| POST `/api/verify` | 可传 `force` 重核；有已落库断言时只重跑这些断言，跳过抽取、筛选和新字幕确认，不再新增说法。`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
+| POST `/api/verify` | 可传 `force` 重核；有已落库断言时只重跑这些断言，跳过抽取、筛选和新字幕确认，不再新增说法。`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。`ended`（可选布尔，2026-12-18 起；仅 `trigger="auto"` 时生效）表示视频播放结束收尾信号：绕过冷却、放宽新字数门槛至 25、覆盖率 ≥0.85 兜底 `need_watch`，同内容 24h 最多一次，无新字幕且无待办时直接返回上一轮 `status`。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
 | POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
@@ -192,6 +192,23 @@ recent: {
 
 自策略 `2026-12-15a` 起，来源可用 `basis="brand_model"` 记录组合型号绑定。正文证据可附 `summary_stance` 和 `summary_downgraded`，分别保留摘要原方向和降级原因。这两个历史字段不参与正文计票。当前判定使用本次的 `scope`、`downgraded` 和 `uncovered`，最终计票以 `fact_vote` 和适用时的 `fact_exclusion` 为准。抽取与立场缓存按新版本隔离，旧结论可查、可重核。
 
+策略 `2026-12-18a`（Knowledge Track 与视频结束收尾）兼容增补可选字段，旧记录照常可读：
+
+- `claim.track`: `"slot" | "knowledge"`（确定性分轨器 `src/core/verify-track.js` 决定，模型建议仅作参考）；`claim.proposition`: 可选规范化中文科学命题（≤80 字，仅用于检索与 Judge，不替换 `claim.text`）；`claim.plan.query_en`: 可选英文检索词（≤8 个英文实词，仅拉丁字母/数字/连字符/空格）。`POST /api/verify { trigger:"auto", ended:true }` 对应的 `verify_round` 增补 `ended?: true` 与 `tracks?: {slot, knowledge}`。
+- `assessment_sources[]` 增补 `rationale?: string`（Knowledge Track 语义 Judge 的一句中文理由，≤60 字）与 `conflict_type?: "mechanism"|"magnitude"|"ranking"|"attribution"|"consensus"`；未确认反驳票降级时沿用 `downgraded="contradict_unconfirmed"` 与 `prior_stance="contradict"`。
+- `GET /api/verify?peek=1` 增补 `auto_runs_24h: number`（近 24 小时真实自动轮次数，供扩展对齐本地计数）；`progress()` 增补 `ended` / `ended_at`。
+- Knowledge Track 的立场缓存版本独立为 `KNOWLEDGE_STANCE_PROMPT_VERSION=kv1`，不改写 slot 的 `STANCE_PROMPT_VERSION=v39` 缓存；`VERIFY.sourcePolicyVersion=2026-12-18a`，旧结论进入待重核。
+
+策略 `2026-12-18b`（错误召回优先、泛化分轨与辟谣补抽）兼容增补，不新增结构化字段：`CLAIM_PROMPT_VERSION=v22`、`PLAN_PROMPT_VERSION=v19`、`REFINE_PROMPT_VERSION=v7`、`KNOWLEDGE_STANCE_PROMPT_VERSION=kv2`、`VERIFY.sourcePolicyVersion=2026-12-18b`，旧结论进入待重核。辟谣语境下首轮 accepted=0 时，verifier 在纠偏线索窗口做至多一次定向补抽（复用规划预算与缓存，不改变普通视频调用数）。分轨器以断言文本的科学/学科证据决定 `knowledge`；视频主题、`isTimelessAcademicClaim` 与模型 `track` 建议不再单独推升，`content_type` 为 `评测` 仍强制 `slot`。Knowledge 支持票自报 `missing` 非空时降级为 `irrelevant`（`downgraded="scope_unknown"`、`prior_stance="support"`、`relevant=true`），不计票。抽取校验的最小断言长度为 7 字；正文段落定位在最高分段落之外优先补入同页含直接否定/辟谣结论的段落（仍最多 2 段）。
+
+策略 `2026-12-18c` 兼容增补：`VERIFY.sourcePolicyVersion=2026-12-18c`，`PLAN_PROMPT_VERSION=v20`、`REFINE_PROMPT_VERSION=v8`、`FETCH.evidencePolicyVersion=3`，旧结论进入待重核。新增语义如下：
+
+- `GET /api/verify?peek=1` 增补 `pending_count: number`（未处理待办候选数）；收尾调度据此与本地 `pending_segments` 判断尾部是否待处理。
+- `verify_round.requests` 增补 `confirm: number` 与 `limits.maxConfirmCallsPerRound`（独立反驳复核余量，默认 8）；反驳二阶段复核不因常规模型预算耗尽而跳过。`assessment_sources[].confirm_skipped` 可选 `"over_budget"|"deadline"`，表示独立复核余量用尽/期限已到而未能复核；该票仍按 `downgraded="contradict_unconfirmed"`、`prior_stance="contradict"` 降级。
+- `search_notes.refine.knowledge_query_en: true` 现在表示 REFINE 未给出可用改写后由规划器 `query_en` 兜底（或改写器不可用/预算不足时的兜底），该兜底占用每条断言唯一改写槽位；`requests.refines[claimIndex]` 如实计数。
+- 检索查询的禁用词口径独立于界面文案：查询允许「谣言 / 辟谣 / 真相 / 真的假的 / 不实 / 错误」，仍拦截「造谣 / 虚假 / 骗局 / 欺骗 / 假新闻」；`search_notes` 与 `verify` 诊断不新增字段。
+- 正文补查 `body_fetch` 以 `maxPerClaim=2` 放行同一断言跨首轮/二轮各 1 页（URL 去重）；`limit_attempts` 仍为每轮 8 次、每条 3 次。`scripts`/旧客户端无需解析新增字段。
+
 策略 `2026-12-17d` 兼容增补：三档门控的 `gate.excludedTypes`（默认 `["课程"]`）先于类型放行检查，命中时返回 `not_applicable`（`「课程」类系统教学内容默认不自动核验`），手动 `override_gate` 仍可核验；`claim.context.en_aliases` 是规划器给出的、经代码校验的纯中文科学对象英文写法（≤2 个，3–48 字符，仅拉丁字母/空格/连字符/撇号、无数字），仅用于英文学术/科研来源的选源覆盖与主体绑定，`basis="cross_lang_academic"` 标识该通道；中文非型号近义主体（如「克隆小鼠/克隆鼠」「物理奖/物理学奖」）可记 `basis="compound_award_subject"` 等受控依据，型号/尺寸/版本/年份仍严格拦截。正文补查的轮次字段 `body_fetch` 增补 `attempts` 与 `limit_attempts`（`ledger.pages` 只计有效非空页）。`policy_version` / `evidence_policy_version` 变化后的旧结论进入待重核。
 
 | 字段 | 含义 |
@@ -201,7 +218,7 @@ recent: {
 | `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant / year_uncertain`。有判定时为 null。检索故障详情沿用 `detail`。`year_uncertain` 表示统计断言的年份疑似缺位，保留原句并提示核对原音。原本可计票的来源标记 `fact_exclusion="transcription_uncertain"` |
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
-| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?,answer_bank?,textbook?,science_ref?,course_platform?}`。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
+| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?,answer_bank?,textbook?,science_ref?,course_platform?}`；Knowledge Track 另可附 `rationale` 与 `conflict_type`（不参与计票），独立复核余量不足时附 `confirm_skipped`（仅诊断）。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
 | `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
 | `standard_popup_suppressed` | 可选布尔值。标准模式下条件百科参与成票或同音纠错通道得到的结论为 `true`，表示即使进入 `auto_open_eligible` 也不主动弹窗；强护航沿用既有策略 |
 | `homophone_correction` | 可选 `{original, corrected}`。仅当 ASR/字幕同音纠错经静态拼音表四道硬门槛校验通过时出现，原句 `claim.text` 不改写；展示为「字幕写「原词」，按近音词「纠错词」核对」 |
@@ -211,10 +228,10 @@ recent: {
 | `search_notes.first_pass.lead_count` | 可供补查规划的参考线索数，最多 4 条 |
 | `search_notes.first_pass` | agent 首查含按需正文的 `assessment / reason / judged / primary_sources / body_outcome`。后两项来源计数均指送判来源 |
 | `search_notes.gap / missing` | 首查缺口码和逐来源缺失项去重列表 |
-| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数；适用时附 `aliases`（首轮百科抽出的英文学名）与 `homophone_correction`。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
+| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数；适用时附 `knowledge_query_en`（`query_en` 兜底）、`aliases`（首轮百科抽出的英文学名）与 `homophone_correction`。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
 | `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, alternatives, fetched_at, recovered, dropped, reason}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为常规条数，`alternatives` 为候选池中另外保留的条数，`dropped.irrelevant` 只描述字面筛选，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 
-`verdict`、`reason`、`counts`、`sources`、`related` 和 `text` 仍提供旧四档兼容视图。只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。
+`verdict`、`reason`、`counts`、`sources`、`related` 仍提供旧四档兼容视图：只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。`text` 在存在 `assessment` 时按 assessment/assessment_sources 生成，旧记录缺 assessment 时才沿用旧四档文案，避免“正确但文案说资料不足”的自相矛盾。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。
 
 策略 `2026-12-16c` 兼容增补 `claim.plan`、`claim.source` 和 `claim.context.aliases / referent`。旧记录可从 `search_notes.plan` 恢复，预算待办保留至多七条邻行，每条至多 180 字。规划阶段和立场判断使用原句，按年核验时在上下文标出 `focus_year`。
 

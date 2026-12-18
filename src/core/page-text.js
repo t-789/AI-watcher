@@ -123,11 +123,15 @@ function readMetaAbstracts(source) {
 }
 
 // 在已抽取的段落里定位 1–2 段：分值越高的段落越可能承载断言要求的对象/指标/数值。
-// 第二条只在"相邻段"里取（邻句补上下文），取不到就只返回一段。顺序按段落序，结果确定。
+// 第二条优先取同页直接给出否定/辟谣结论的非相邻段（提升错句召回）；否则在"相邻段"里取（邻句补上下文），取不到就只返回一段。顺序按段落序，结果确定。
 const ANCHOR_WEIGHT = 3;
 const NUMBER_WEIGHT = 4;
 const METRIC_WEIGHT = 2;
 const KEYWORD_WEIGHT = 3;
+// 已命中对象/关键词的段落若直接给出否定、辟谣或“不成立”结论，优先作为第二段送判，提升错句召回。
+// 英文只认明确的反驳/无效句式，不再用裸 `do not / does not / cannot`：
+// 网页的免责声明、研究局限和订阅提示常含这些词，过宽会把正文定位带到无关段落。
+const REFUTATION_CUE_RE = /(?:并不成立|不成立|没有科学依据|无科学依据|缺乏科学依据|没有证据|无证据|并不会|不会导致|不能导致|不能预防|无法预防|并非如此|并非事实|不是真的|不能作为|并不能|无法证明|没有效果|无效|不会引起|不能引起|否认|驳斥|辟谣|no evidence|does not (?:cause|prevent|increase|decrease|reduce|affect|protect|improve|lead to)|do not (?:cause|prevent|increase|decrease|reduce|affect|protect|improve)|doesn\x27t (?:cause|prevent|increase|decrease|reduce|affect|protect|improve)|don\x27t (?:cause|prevent|increase|decrease|reduce|affect|protect|improve)|cannot (?:cause|prevent|increase|decrease|reduce|prove|treat|cure)|can\x27t (?:cause|prevent|increase|decrease|reduce|prove|treat|cure)|not linked|not associated|isn\x27t linked|isn\x27t associated|ineffective|myth|debunk(?:ed|s)?)/i;
 
 export function locateParagraphs(paragraphs, options = {}) {
   const list = Array.isArray(paragraphs) ? paragraphs : [];
@@ -144,6 +148,7 @@ export function locateParagraphs(paragraphs, options = {}) {
     const text = typeof raw === "string" ? raw : String(raw?.text ?? "");
     if (!text) continue;
     const covered = Boolean(excludeNorm) && isCoveredBySnippet(text, excludeNorm);
+    const refute = REFUTATION_CUE_RE.test(text);
     const hay = text.toLowerCase();
     const hayNumber = normaliseNumberText(hay);
     const reasons = [];
@@ -177,17 +182,27 @@ export function locateParagraphs(paragraphs, options = {}) {
       reasons.push("covered_by_snippet");
     }
     const index = Number.isInteger(raw?.index) ? raw.index : position;
-    scored.push({ index, position, score, reasons });
+    scored.push({ index, position, score, reasons, refute });
   }
   if (!scored.length) return [];
   scored.sort((a, b) => b.score - a.score || a.position - b.position);
   const best = scored[0];
   const chosen = [best];
-  const neighbours = scored.filter((entry) => Math.abs(entry.position - best.position) === 1);
-  if (neighbours.length) {
-    neighbours.sort((a, b) => b.score - a.score || a.position - b.position);
-    chosen.push(neighbours[0]);
+  let second = null;
+  if (!best.refute) {
+    // 含直接否定/辟谣线索的段落优先于普通邻段，相邻与否都参与排序；
+    // 同分时近段优先，避免反驳结论正好在 best 相邻段却输给另一侧得分略高的普通邻段。
+    const refuting = scored
+      .filter((entry) => entry !== best && entry.refute)
+      .sort((a, b) => b.score - a.score || Math.abs(a.position - best.position) - Math.abs(b.position - best.position) || a.position - b.position);
+    if (refuting.length) second = refuting[0];
   }
+  if (!second) {
+    const neighbours = scored.filter((entry) => entry !== best && Math.abs(entry.position - best.position) === 1);
+    neighbours.sort((a, b) => b.score - a.score || a.position - b.position);
+    if (neighbours.length) second = neighbours[0];
+  }
+  if (second) chosen.push(second);
   chosen.sort((a, b) => a.position - b.position);
   return chosen.map(({ index, score, reasons }) => ({ index, score, reasons }));
 }

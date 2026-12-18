@@ -85,6 +85,8 @@ function sourceResults(judged) {
     ...(s.evidence ? { evidence: s.evidence } : {}),
     ...(s.paragraph ? { paragraph: s.paragraph } : {}),
     ...(s.missing ? { missing: s.missing } : {}),
+    // 反驳二阶段复核因独立余量用尽而跳过时保留诊断，不与模型未确认混为一谈。
+    ...(s.confirm_skipped ? { confirm_skipped: s.confirm_skipped } : {}),
     ...(s.relevant === true ? { relevant: true } : {}),
     ...(s.prior_stance ? { prior_stance: s.prior_stance } : {}),
     ...(s.summary_downgraded ? { summary_downgraded: s.summary_downgraded } : {}),
@@ -97,6 +99,9 @@ function sourceResults(judged) {
     ...(s.fact_vote !== undefined ? { fact_vote: s.fact_vote } : {}),
     ...(s.fact_exclusion ? { fact_exclusion: s.fact_exclusion } : {}),
     ...(s.evidence_group ? { evidence_group: s.evidence_group } : {}),
+    // Knowledge Track 语义 Judge 的逐来源说明（设计 §5.1）；旧记录可缺省。
+    ...(s.rationale ? { rationale: s.rationale } : {}),
+    ...(s.conflict_type ? { conflict_type: s.conflict_type } : {}),
   }));
 }
 
@@ -212,7 +217,7 @@ export function aggregateVerdict({ claim, judged = [], related = [], search = { 
     reason,
     detail,
     // 语用语义跟着结论一起落库：结论匹配、去重与缓存都不能只按 claim.text 认领旧结果
-    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.source ? { source: claim.source } : {}), ...(claim?.plan ? { plan: claim.plan } : {}), ...(claim?.context ? { context: claim.context } : {}), ...(claim?.semantic ? { semantic: claim.semantic } : {}) },
+    claim: { text: claim?.text ?? "", kind: claim?.kind ?? null, t: claim?.t ?? null, query: claim?.query ?? null, ...(claim?.source ? { source: claim.source } : {}), ...(claim?.plan ? { plan: claim.plan } : {}), ...(claim?.context ? { context: claim.context } : {}), ...(claim?.semantic ? { semantic: claim.semantic } : {}), ...(claim?.track ? { track: claim.track } : {}), ...(claim?.proposition ? { proposition: claim.proposition } : {}) },
     sources,
     related: relatedOut,
     counts,

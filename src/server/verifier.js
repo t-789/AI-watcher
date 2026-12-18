@@ -17,11 +17,14 @@ import {
 } from "../core/verify-plan.js";
 import { segmentKey, windowSegments, transcriptSummary, mergeTranscriptTracks } from "../core/transcript-window.js";
 import { LOCAL_LABEL_VERSION } from "./local-label.js";
+import { classifyVerificationTrack, validateQueryEn } from "../core/verify-track.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
 // 这些"不确定"原因曾用于补问另一家服务商。当前在线只有博查，单服务商不会触发该分支。
 const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"]);
+// Knowledge Track 的英文研究线索（设计 §C3）：原句/上下文含外文名、英文词或学术论文/期刊/研究团队等表述。
+const ENGLISH_RESEARCH_CLUE_RE = /[A-Za-z]{2,}|学术论文|论文|期刊|研究团队|研究小组|课题组|学者|教授|大学|实验室|研究院|研究所/;
 // 历史缓存/旧数据中可能混入 qualifiers 的纯统计数值：anchorsOf 跳过，避免把待核数值送入 scopeAnchors。
 const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万|亿|‰|%|％|万人|万对|亿元|万元|个百分点)$/;
 
@@ -32,6 +35,25 @@ const ENGLISH_LOCATOR_STOPWORDS = new Set([
   "which", "while", "what", "when", "where", "who", "whom", "why", "how", "than", "then", "also", "only", "more", "most",
   "such", "can", "could", "may", "might", "will", "would", "should", "does", "did", "done", "been", "being", "one", "two", "three",
 ]);
+// 辟谣/纠偏视频的定向补抽：标题/简介或首轮被过滤的 rejected 谣言说明作者在辟谣；
+// 若首轮没有拿到任何已认可断言，就在纠偏线索窗口上再做一次只抽作者结论的调用。
+const DEBUNK_CONTEXT_RE = /(?:辟谣|打假|纠偏|误区|别再|真相|假的|传言|谣言|毒科普|伪科普|网传|不实)/;
+const DEBUNK_CORRECTION_CUE_RE = /(?:其实|事实上|实际上|正确的是|并不是|而是|真正|记住|结论是|才不会|不会|不能|没有证据|最高效|最有效|首先|其次)/;
+function hasDebunkContext(item, out) {
+  if (DEBUNK_CONTEXT_RE.test([item?.title, item?.desc].filter(Boolean).join(" "))) return true;
+  return Number(out?.dropped?.author_rejected) > 0;
+}
+function debunkFocusSegments(segments) {
+  const list = Array.isArray(segments) ? segments : [];
+  if (!list.length) return list;
+  const keep = new Set();
+  for (let i = 0; i < list.length; i += 1) {
+    if (!DEBUNK_CORRECTION_CUE_RE.test(String(list[i]?.text ?? ""))) continue;
+    for (let j = Math.max(0, i - 2); j <= Math.min(list.length - 1, i + 3); j += 1) keep.add(j);
+  }
+  return keep.size >= 4 ? list.filter((_, index) => keep.has(index)) : list;
+}
+
 function englishLocatorWords(...values) {
   const out = [];
   for (const value of values) {
@@ -189,7 +211,8 @@ export function createVerifier(deps = {}) {
     maxPagesPerRound: Number.isFinite(deps.bodyFetch?.maxPagesPerRound) ? Math.max(1, Math.min(8, deps.bodyFetch.maxPagesPerRound)) : FETCH.maxPagesPerRound,
     maxAttemptsPerRound: Number.isFinite(deps.bodyFetch?.maxAttemptsPerRound) ? Math.max(1, deps.bodyFetch.maxAttemptsPerRound) : (FETCH.maxAttemptsPerRound ?? 8),
     maxAttemptsForClaim: Number.isFinite(deps.bodyFetch?.maxAttemptsForClaim) ? Math.max(1, deps.bodyFetch.maxAttemptsForClaim) : (FETCH.maxAttemptsForClaim ?? 3),
-    maxPerClaim: 1,
+    // 一条断言首轮和二轮各至多补查 1 页（同一条断言总计最多 2 页）；已读 URL 由 ledger.tried 去重。
+    maxPerClaim: Number.isFinite(deps.bodyFetch?.maxPerClaim) ? Math.max(1, Math.min(4, deps.bodyFetch.maxPerClaim)) : 2,
     evidencePolicyVersion: FETCH.evidencePolicyVersion ?? 2,
   };
   const bodyFetchEnabledFor = (profile) => {
@@ -222,7 +245,7 @@ export function createVerifier(deps = {}) {
     };
   };
   function bodyLedger() {
-    return { pages: 0, attempts: 0, ok_pages: 0, changed: 0, elapsed_ms: 0, claims: new Set(), tried: new Map(), items: [] };
+    return { pages: 0, attempts: 0, ok_pages: 0, changed: 0, elapsed_ms: 0, claims: new Map(), tried: new Map(), items: [] };
   }
   // 候选：摘要判"无关"、但对象与题目相符、且不是因为对象/条件对不上。
   // 有明确 missing 的优先；一/二档权威来源若主题相关但摘要截断缺分项，也允许作为次级补查候选。
@@ -260,10 +283,63 @@ export function createVerifier(deps = {}) {
     }
     const numbers = extractLocatorNumbers(claim?.text ?? "");
     const keywords = extractLocatorKeywords(claim?.text ?? "");
-    for (const word of englishLocatorWords(claim?.plan?.question, claim?.query, claim?.plan?.evidence_needed)) {
+    // Knowledge Track：英文查询词与规范化命题同步纳入正文定位词（设计 §C5.3）。
+    for (const word of englishLocatorWords(claim?.plan?.question, claim?.query, claim?.plan?.evidence_needed, claim?.plan?.query_en, claim?.proposition)) {
       if (!keywords.includes(word)) keywords.push(word);
     }
     return { anchors: [...new Set(anchors)].slice(0, 12), numbers, metric: metricKeysOf("", claim?.text ?? "")[0] ?? "", keywords };
+  }
+
+  // 立场判断分轨：Knowledge Track 用语义 Judge，其余（与缺方法时的回放/单测）沿用原 judgeStances。
+  async function judgeClaimSources(claim, sources, anchors, signal) {
+    if (claim?.track === "knowledge" && typeof ai.judgeKnowledgeStances === "function") {
+      return ai.judgeKnowledgeStances({ claim, sources, anchors }, { signal });
+    }
+    return ai.judgeStances({ claim, sources, anchors }, { signal });
+  }
+
+  // 反驳票二阶段独立核实（设计 §D2）：仅 knowledge 轨道的 Tier 1/2 contradict 候选触发；
+  // 三项未全为 true（或复核不可用）一律降级 irrelevant 并留痕，不计票、不弹窗。
+  // 复核使用独立预算余量（maxConfirmCallsPerRound）：常规模型调用额度用尽时，
+  // 已命中的反驳票仍能完成复核；只有独立余量本身用尽才记录 confirm_skipped 后降级。
+  async function confirmKnowledgeContradictions(claim, stances, budget, signal) {
+    if (claim?.track !== "knowledge" || typeof ai.confirmKnowledgeContradiction !== "function") return stances;
+    const tierOf = (s) => s?.fact_source?.tier ?? s?.tier ?? 3;
+    const targets = stances.filter((s) => s && s.stance === "contradict" && tierOf(s) <= 2);
+    if (!targets.length) return stances;
+    const downgrade = (s, extra = {}) => ({ ...s, stance: "irrelevant", downgraded: "contradict_unconfirmed", prior_stance: "contradict", ...extra });
+    const budgetState = budgetCheck(budget, { kind: "confirm", nowMs: now() });
+    if (!budgetState.ok) {
+      const ids = new Set(targets.map((s) => s.source_id));
+      return stances.map((s) => (ids.has(s?.source_id) ? downgrade(s, { confirm_skipped: budgetState.reason ?? "over_budget" }) : s));
+    }
+    budgetSpend(budget, { kind: "confirm" });
+    let checked = null;
+    try {
+      checked = await ai.confirmKnowledgeContradiction({
+        claimText: claim.text,
+        proposition: claim.proposition ?? null,
+        context: claim.context ?? null,
+        candidates: targets.map((s) => ({
+          source_id: s.source_id,
+          title: s.title,
+          snippet: s.snippet,
+          ...(typeof s.body === "string" && s.body ? { paragraph: s.body } : s.paragraph?.clause ? { paragraph: s.paragraph.clause } : {}),
+          quote: s.quote,
+          rationale: s.rationale ?? null,
+          conflict_type: s.conflict_type ?? null,
+        })),
+      }, { signal });
+    } catch {
+      checked = null;
+    }
+    const byId = new Map((checked && !checked.degraded && Array.isArray(checked.confirmations) ? checked.confirmations : [])
+      .map((entry) => [entry.source_id, entry]));
+    const ids = new Set(targets.map((s) => s.source_id));
+    return stances.map((s) => {
+      if (!ids.has(s?.source_id)) return s;
+      return byId.get(s.source_id)?.confirmed === true ? s : downgrade(s);
+    });
   }
   // 一条断言最多送 1 页进模型复判；若首位候选抓空（0 段）、无相关段落，或仅弱匹配（score < 6）且本轮尚有页数预算，
   // 则顺延读取下一候选页做纯本地段落打分，择优送 1 页进模型复判（不增加模型调用次数）。
@@ -271,7 +347,9 @@ export function createVerifier(deps = {}) {
   async function fetchBodyForClaim(claim, list, ledger, t, budget, originals, alternates = [], signal = null, meta = null) {
     const key = claimIdentity(claim);
     if (!pageReader || !ledger || !budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return null;
-    if (ledger.claims.has(key) || ledger.pages >= bodyFetch.maxPagesPerRound || ledger.attempts >= bodyFetch.maxAttemptsPerRound) return null;
+    // 不用“断言已补查过”一刀切：二轮检索可能找到完全不同的高价值辟谣页。
+    // 改为每条断言最多补查 maxPerClaim 次（默认 2：首轮/二轮各 1 次），同 URL 仍由 tried 去重。
+    if ((ledger.claims.get(key) ?? 0) >= bodyFetch.maxPerClaim || ledger.pages >= bodyFetch.maxPagesPerRound || ledger.attempts >= bodyFetch.maxAttemptsPerRound) return null;
     const targets = pickBodyTargets(list, alternates);
     if (!targets.length) return null;
     const tried = ledger.tried.get(key) ?? new Set();
@@ -325,11 +403,11 @@ export function createVerifier(deps = {}) {
     if (!bestCandidate) return lastNote ? { stances: null, note: lastNote } : null;
     const { target, page, item, first, picked, text } = bestCandidate;
     if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return { stances: null, note: lastNote };
-    ledger.claims.add(key);
+    ledger.claims.set(key, (ledger.claims.get(key) ?? 0) + 1);
     budgetSpend(budget, { kind: "model" });
     let judged = null;
     try {
-      judged = await ai.judgeStances({ claim, sources: [{ ...target, body: text }], anchors: anchorsOf(claim) }, { signal });
+      judged = await judgeClaimSources(claim, [{ ...target, body: text }], anchorsOf(claim), signal);
     } catch {
       judged = null;
     }
@@ -518,6 +596,9 @@ export function createVerifier(deps = {}) {
     query: claim.query ?? null,
     t: Number.isFinite(claim.t) ? claim.t : null,
     source: claim.source ?? null,
+    ...(claim.track ? { track: claim.track } : {}),
+    ...(claim.proposition ? { proposition: claim.proposition } : {}),
+    ...(claim.visual_scene_hint === true ? { visual_scene_hint: true } : {}),
     ...(claim.context ? { context: {
       ...claim.context, lines: (claim.context.lines ?? []).slice(0, 7).map(({ t, text }) => ({ t, text: text.slice(0, 180) })),
     } } : {}),
@@ -691,7 +772,12 @@ export function createVerifier(deps = {}) {
     const limit = manualLimit ?? profile.budget.maxClaims;
     const old = storedFor(contentId).filter((v) => !isCurrent(v) && v?.claim?.text);
     const resolved = await resolveOldReferences(contentId, old, options.runCtx, limit);
-    const input = { title: item.title, desc: item.desc, comments: item.comments, segments, ...(manualLimit ? { manualLimit } : {}) };
+    const input = {
+      title: item.title, desc: item.desc, comments: item.comments, segments,
+      videoMeta: { title: item.title ?? "", topics: Array.isArray(item.topics) ? item.topics : [], value_notes: item.value_notes ?? null },
+      now: now(),
+      ...(manualLimit ? { manualLimit } : {}),
+    };
     let out = null;
     const full = !options.unlimitedClaims && old.filter((v) => resolved.has(v.claim.text) || recover(v, contentId)).length >= limit;
     if (full || isRunStopped(options.runCtx)) {
@@ -710,8 +796,18 @@ export function createVerifier(deps = {}) {
         input.segments = [...byKey.values()].map((l) => unresolved.some((v) =>
           Math.round(l.t * 10) / 10 === v.claim.t) ? { ...l, is_new: true } : l);
       }
-      out = await ai.planVerification(input, { signal: options.runCtx?.controller?.signal ?? null });
+      const signal = options.runCtx?.controller?.signal ?? null;
+      out = await ai.planVerification(input, { signal });
       out = { ...out, claims: Array.isArray(out.claims) ? out.claims : [], deferred: Array.isArray(out.deferred) ? out.deferred : [] };
+      // 长谣言清单容易让首轮输出被 rejected 原话占满；只在 accepted=0 且确属辟谣语境时补抽一次。
+      if (!out.degraded && out.claims.length === 0 && hasDebunkContext(item, out)
+        && budgetCheck(budget, { kind: "model", nowMs: now() }).ok) {
+        const rescue = await ai.planVerification({ ...input, focus: "debunk", segments: debunkFocusSegments(input.segments) }, { signal });
+        if (rescue?.cached !== true) budgetSpend(budget, { kind: "model" });
+        if (rescue && Array.isArray(rescue.claims) && rescue.claims.length) {
+          out = { ...out, claims: rescue.claims, deferred: mergeDeferred(out.deferred ?? [], rescue.deferred ?? []) };
+        }
+      }
     } else {
       out = await ai.extractClaims(input, { signal: options.runCtx?.controller?.signal ?? null });
     }
@@ -730,10 +826,15 @@ export function createVerifier(deps = {}) {
     const activeStrategy = options.activeStrategy ?? strategyFor(profile);
     const manualLimit = options.runCtx?.manualLimit;
     const maxClaims = manualLimit ?? profile.budget.maxClaims ?? VERIFY.maxClaims;
+    // 确定性分轨（设计 §B1）：最终 track 由纯函数按断言 + 视频主题与时间决定，不信模型自报。
+    const videoMeta = { title: item?.title ?? "", topics: Array.isArray(item?.topics) ? item.topics : [], value_notes: item?.value_notes ?? null };
+    const withTrack = (claim) => (claim && typeof claim.text === "string"
+      ? { ...claim, track: classifyVerificationTrack(claim, videoMeta, now()) }
+      : claim);
     // 送的是全文，所以每轮都会重新看到已经核过的句子：优先把名额留给**还没核过**的，
     // 否则新字幕永远轮不到（旧句子每轮都被选中、又被复用）。
     // 但如果这一轮根本没有新东西可核，就照旧用旧句子——阶段 1 的展示要靠它们挂上已存结论。
-    const all = mergeContinuations((Array.isArray(out?.claims) ? out.claims : []).map((c) => normalizeEventClaim(c)));
+    const all = mergeContinuations((Array.isArray(out?.claims) ? out.claims : []).map((c) => withTrack(normalizeEventClaim(c))));
     // 已存结论里，检索/判断暂时失败的不能算"已核过"，否则这条断言会被永久排除在候选之外（审核 N04）
     const stored = storedFor(contentId);
     const verified = new Set(stored
@@ -748,7 +849,7 @@ export function createVerifier(deps = {}) {
     const pendingKeys = new Set(pending.map((entry) => entry.key));
     const candidateList = unverified.length ? unverified : all.filter((claim) => mergeContinuations([claim, ...current]).includes(claim));
     // 待办候选先并进候选集（上一轮没排上、或这一轮根本没从旧字幕里再抽到它），再统一按待办优先排序
-    const restored = pending.map((entry) => entry.claim && recover(entry, contentId)).filter((claim) => claim && typeof claim.text === "string");
+    const restored = pending.map((entry) => entry.claim && recover(entry, contentId)).filter((claim) => claim && typeof claim.text === "string").map(withTrack);
     const merged = [];
     // 规则升级后，旧输入可能已确认而不会再抽出旧句；必须把旧结论自身恢复成重核候选。
     // 下一次获准的轮次重新安排；不靠清缓存或要求用户再次看到相同字幕。
@@ -763,12 +864,13 @@ export function createVerifier(deps = {}) {
         out = { ...out, deferred: mergeDeferred(out.deferred, [{ quote: verdict.claim.text, t: verdict.claim.t, reason: "ambiguous_entity", missing: "需从相邻字幕确认指代" }]) };
         continue;
       }
-      staleClaims.push(claim);
-      if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
+      staleClaims.push(withTrack(claim));
+      if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(withTrack(claim));
     }
     for (const claim of [...restored, ...candidateList]) {
       if (staleClaims.some((old) => old.text === claim.text)) continue;
-      if (!merged.some((existing) => claimKey(existing) === claimKey(claim))) merged.push(claim);
+      const tracked = withTrack(claim);
+      if (!merged.some((existing) => claimKey(existing) === claimKey(tracked))) merged.push(tracked);
     }
     const staleKeys = new Set(staleClaims.map(claimKey));
     const priority = (claim) => staleKeys.has(claimKey(claim)) ? 0 : pendingKeys.has(claimKey(claim)) ? 1 : 2;
@@ -777,10 +879,11 @@ export function createVerifier(deps = {}) {
       const seenKeys = new Set();
       const pushClaim = (claim) => {
         if (!claim?.text) return;
-        const k = claimKey(claim);
+        const tracked = withTrack(claim);
+        const k = claimKey(tracked);
         if (seenKeys.has(k) || verified.has(claimIdentity(claim))) return;
         seenKeys.add(k);
-        retryMerged.push(claim);
+        retryMerged.push(tracked);
       };
       for (const claim of staleClaims) pushClaim(claim);
       for (const verdict of stored) {
@@ -828,7 +931,15 @@ export function createVerifier(deps = {}) {
       };
     };
     // 已有结论的规则升级重核优先占本轮名额，不能再被选择器落选；其余候选完整进入待办。
-    if (staleClaims.length || candidates.length <= 1 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
+    if (staleClaims.length || candidates.length === 0 || typeof ai.selectClaims !== "function") return fallbackSelection(false);
+    if (candidates.length === 1) {
+      // 单候选不再一律跳过质检（设计 §A3）：knowledge / 视觉线索 / background / 无具体主体的单候选
+      // 仍强制进入 selectClaims（允许返回 picked: []）；明确 slot 且有具体主体的单条资讯才走快速通道。
+      const only = candidates[0];
+      const requiresReview = only.track === "knowledge" || only.visual_scene_hint === true
+        || only.semantic?.role === "background" || !only.context?.entity;
+      if (!requiresReview) return fallbackSelection(false);
+    }
     const budget = options.runCtx?.budget;
     if (!budgetCheck(budget, { kind: "model", nowMs: now() }).ok) return fallbackSelection(true);
     budgetSpend(budget, { kind: "model" });
@@ -1008,10 +1119,14 @@ export function createVerifier(deps = {}) {
       // pending_chars 兼容旧浮层：表示"下一批多大"；pending_total_chars 才是"还剩多少没处理"
       pending_chars: snapshot.new_chars,
       pending_total_chars: snapshot.pending_total_chars,
+      // 待办候选数（上一轮未排上/未核完）：收尾调度不能只看下一批字幕字数。
+      pending_count: pendingFor(contentId).length,
       input_truncated: snapshot.truncation_reason,
       input_policy_version: VERIFY.inputPolicyVersion,
       search: searchStatus(search),
       schedule: sched,
+      // 近 24h 真实自动轮次数（设计 §E1）：前端据此对齐本地计数，避免空转/刷新后不一致。
+      auto_runs_24h: rounds.filter((round) => round && round.trigger === "auto" && Number.isFinite(round.at) && now() - round.at < 86400000).length,
     };
   }
 
@@ -1034,12 +1149,13 @@ export function createVerifier(deps = {}) {
     let withStance = judged.map((s) => ({ ...s, stance: "irrelevant", quote: null, diff: null }));
     if (judged.length && judgeOk) {
       budgetSpend(budget, { kind: "model" });
-      const out = await ai.judgeStances({ claim, sources: judged, anchors: anchorsOf(claim) }, { signal });
+      const out = await judgeClaimSources(claim, judged, anchorsOf(claim), signal);
       model = out.model ?? null;
       if (out.degraded) judgeOk = false;
       else {
         const byId = new Map(out.stances.map((s) => [s.source_id, s]));
         withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
+        withStance = await confirmKnowledgeContradictions(claim, withStance, budget, signal);
       }
     }
     // 重新选源可能改变编号，不能让同一原件的摘要覆盖已经核出的正文冲突。
@@ -1058,7 +1174,7 @@ export function createVerifier(deps = {}) {
     if (ledger && judged.length && judgeOk && verdict.assessment_reason === "no_relevant") {
       body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal, { videoMeta });
       if (body?.stances) {
-        withStance = body.stances;
+        withStance = await confirmKnowledgeContradictions(claim, body.stances, budget, signal);
         verdict = aggregate();
       }
     }
@@ -1201,6 +1317,8 @@ export function createVerifier(deps = {}) {
         kind: targetClaim?.kind ?? sourceVerdict.claim?.kind ?? null,
         t: targetClaim?.t ?? sourceVerdict.claim?.t ?? null,
         query: targetClaim?.query ?? sourceVerdict.claim?.query ?? null,
+        ...(targetClaim?.track || sourceVerdict.claim?.track ? { track: targetClaim?.track ?? sourceVerdict.claim?.track } : {}),
+        ...(targetClaim?.proposition || sourceVerdict.claim?.proposition ? { proposition: targetClaim?.proposition ?? sourceVerdict.claim?.proposition } : {}),
         ...(targetClaim?.source ? { source: targetClaim.source } : {}),
         ...(targetClaim?.plan ? { plan: targetClaim.plan } : {}),
         ...(targetClaim?.context ? { context: targetClaim.context } : {}),
@@ -1313,7 +1431,14 @@ export function createVerifier(deps = {}) {
     const startedAt = now();
     const scratch = budget ?? createBudget({ startedAt, limits: ctx?.planLimits ?? planLimitsFor(currentProfile()) });
     const plan = claim.plan ?? {};
-    const primaryQuery = (typeof plan.query === "string" && plan.query) || claim.query;
+    const planQuery = (typeof plan.query === "string" && plan.query) || claim.query;
+    // Knowledge Track 双语调度（设计 §C3）：有英文研究线索且有合法 query_en 时首查走英文；
+    // 纯中文科学命题首查中文，首轮缺口时二轮优先补英文（直达 WHO/CDC/NIH/PMC/期刊）。
+    const knowledgeQueryEn = claim.track === "knowledge" ? validateQueryEn(plan.query_en ?? claim.plan?.query_en) : null;
+    const englishResearchClue = Boolean(knowledgeQueryEn) && ENGLISH_RESEARCH_CLUE_RE.test([
+      claim.text, claim.context?.title, ...(Array.isArray(claim.context?.lines) ? claim.context.lines.map((line) => line?.text ?? "") : []),
+    ].join(" "));
+    const primaryQuery = englishResearchClue ? knowledgeQueryEn : planQuery;
     const searchClaim = { ...claim, query: primaryQuery };
     const seen = [primaryQuery];
     const steps = [];
@@ -1383,39 +1508,57 @@ export function createVerifier(deps = {}) {
           subVerdict = hit;
           reused = true;
         } else {
-          const found = await fetchOnce(sub.query, "search", search, 1, claimIndex);
+          const subPlanQuery = (typeof sub.plan?.query === "string" && sub.plan.query) || sub.query;
+          const subQueryEn = sub.track === "knowledge" ? validateQueryEn(sub.plan?.query_en) : null;
+          const subEnglishClue = Boolean(subQueryEn) && ENGLISH_RESEARCH_CLUE_RE.test([sub.text, sub.context?.title, ...(Array.isArray(sub.context?.lines) ? sub.context.lines.map((line) => line?.text ?? "") : [])].join(" "));
+          const subPrimary = subEnglishClue ? subQueryEn : subPlanQuery;
+          const subSeen = [subPrimary];
+          const found = await fetchOnce(subPrimary, "search", search, 1, claimIndex);
           if (signal?.aborted || isRunStopped(ctx.runCtx)) break;
           let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch, [], signal, { videoMeta: ctx.videoMeta });
           subVerdict = evalRes.verdict;
           lastModel = evalRes.model ?? lastModel;
           const partGap = gapOf(subVerdict);
           const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex, nowMs: now() });
-          if (!partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound) {
-            budgetSpend(scratch, { kind: "refine", claimIndex });
-            budgetSpend(scratch, { kind: "model" });
-            const entityName = primaryEntityOf(sub);
-            const subRelated = evalRes.leadSources ?? evalRes.related ?? [];
-            const englishTerms = partGap === "low_tier_only" && entityName && isTimelessAcademicClaim(sub, ctx.videoMeta, now())
-              ? extractLeadEnglishTerms(subRelated, entityName) : [];
-            const englishRound = englishTerms.length > 0 && relatedMentionsEntity(subRelated, entityName);
-            const entityPresent = firstRoundMentionsEntity(found, subRelated, entityName);
-            const homophoneTrigger = !englishRound && Boolean(entityName) &&
-              (partGap === "no_sources" || ((partGap === "low_tier_only" || partGap === "no_relevant") && !entityPresent));
-            const claimForRefine = englishRound
-              ? { ...sub, context: { ...(sub.context ?? {}), aliases: [...new Set([...(sub.context?.aliases ?? []), ...englishTerms])] } }
-              : sub;
-            const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
-            const decision = await ai.refineSearchPlan({
-              claim: claimForRefine,
-              plan: sub.plan ?? {},
-              gap: partGap,
-              missing: [...new Set((evalRes.judged ?? []).map((s) => s.missing).filter(Boolean))],
-              leads: evalRes.leads ?? [],
-              asked: [sub.query],
-              sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
-              ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
-              ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
-            }, { signal });
+          // Knowledge Track 子项二轮调度：先给 REFINE 证伪改写机会（v7）；
+          // 改写没有给出可用查询时，才用规划器给的 query_en 兜底（不额外消耗改写模型调用）。
+          const preferSubEn = !partBlocked && sub.track === "knowledge" && subQueryEn && !subSeen.includes(subQueryEn) &&
+            ["no_sources", "low_tier_only", "no_relevant"].includes(partGap) ? subQueryEn : null;
+          const subCanRefineModel = !partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound &&
+            budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+          if (!partBlocked && (preferSubEn || subCanRefineModel)) {
+            let claimForRefine = sub;
+            let decision = { action: "stop", query: "", reason: "knowledge_query_en", degraded: false };
+            let englishTerms = [];
+            let refineCalled = false;
+            if (subCanRefineModel && typeof ai.refineSearchPlan === "function") {
+              budgetSpend(scratch, { kind: "refine", claimIndex });
+              budgetSpend(scratch, { kind: "model" });
+              refineCalled = true;
+              const entityName = primaryEntityOf(sub);
+              const subRelated = evalRes.leadSources ?? evalRes.related ?? [];
+              englishTerms = partGap === "low_tier_only" && entityName && isTimelessAcademicClaim(sub, ctx.videoMeta, now())
+                ? extractLeadEnglishTerms(subRelated, entityName) : [];
+              const englishRound = englishTerms.length > 0 && relatedMentionsEntity(subRelated, entityName);
+              const entityPresent = firstRoundMentionsEntity(found, subRelated, entityName);
+              const homophoneTrigger = !englishRound && Boolean(entityName) &&
+                (partGap === "no_sources" || ((partGap === "low_tier_only" || partGap === "no_relevant") && !entityPresent));
+              claimForRefine = englishRound
+                ? { ...sub, context: { ...(sub.context ?? {}), aliases: [...new Set([...(sub.context?.aliases ?? []), ...englishTerms])] } }
+                : sub;
+              const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
+              decision = await ai.refineSearchPlan({
+                claim: claimForRefine,
+                plan: sub.plan ?? {},
+                gap: partGap,
+                missing: [...new Set((evalRes.judged ?? []).map((s) => s.missing).filter(Boolean))],
+                leads: evalRes.leads ?? [],
+                asked: subSeen,
+                sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+                ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
+                ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
+              }, { signal });
+            }
             const searchAccepted = decision.action === "search" && !decision.degraded;
             const mergedCorrections = searchAccepted
               ? mergeQueryCorrections(claimForRefine.context?.query_corrections, decision.query_corrections)
@@ -1432,9 +1575,12 @@ export function createVerifier(deps = {}) {
                 },
               };
             }
-            const refineQuery = decision.action === "search" && !decision.degraded ? decision.query
-              : supplement ? originalSourceQuery(sub.query, sub, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(sub, ctx.videoMeta, now()), englishTerms }) : "";
+            const refinedQuery = searchAccepted ? decision.query : "";
+            const useSubEn = !refinedQuery && Boolean(preferSubEn);
+            const refineQuery = refinedQuery || (useSubEn ? preferSubEn : "")
+              || (supplement && refineCalled ? originalSourceQuery(subPrimary, sub, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(sub, ctx.videoMeta, now()), englishTerms }) : "");
             if (refineQuery) {
+              if (useSubEn && !refineCalled) budgetSpend(scratch, { kind: "refine", claimIndex });
               const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, claimIndex);
               if (!signal?.aborted && !isRunStopped(ctx.runCtx) && second.ok && (second.results?.length || second.alternatives?.length)) {
                 const merged = {
@@ -1622,6 +1768,10 @@ export function createVerifier(deps = {}) {
     const missing = [...new Set((judged ?? []).map((s) => s.missing).filter(Boolean))];
     const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
       ? search.supplement : null;
+    // Knowledge Track 二轮调度：先给 REFINE 证伪改写机会（健康/医学 v7 依赖它）；
+    // 改写没有给出可用查询时，才用规划器给的 query_en 兜底，不再无脑短路改写。
+    const preferQueryEn = claim.track === "knowledge" && knowledgeQueryEn && !seen.includes(knowledgeQueryEn) &&
+      ["no_sources", "low_tier_only", "no_relevant"].includes(gap) ? knowledgeQueryEn : null;
     // 第三条与第四条策略互斥：原中文专名在首轮百科结果中命中且能抽出可回溯学名时走英文二轮；
     // 否则只在专名零命中的缺口上启用同音兜底（复用同一个 refine 槽位）。
     const entityName = primaryEntityOf(searchClaim);
@@ -1635,26 +1785,33 @@ export function createVerifier(deps = {}) {
     // 首次检索就没跑成（额度/期限）时，停止原因就是那个原因，不要盖成"不可补查"
     const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() });
     if (blocked) stopReason = blocked;
-    else if (scratch.model + 2 + (ctx.remainingClaims ?? 0) > scratch.limits.maxModelCallsPerRound) stopReason = "over_budget";
     else {
-      budgetSpend(scratch, { kind: "refine", claimIndex });
-      budgetSpend(scratch, { kind: "model" });
-      const claimForRefine = englishRound
-        ? { ...searchClaim, context: { ...(searchClaim.context ?? {}), aliases: [...new Set([...(searchClaim.context?.aliases ?? []), ...englishTerms])] } }
-        : searchClaim;
-      const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
-      const decision = await ai.refineSearchPlan({
-        claim: claimForRefine,
-        plan,
-        gap,
-        missing,
-        leads,
-        asked: seen,
-        sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
-        ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
-        ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
-      }, { signal });
-      record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
+      const canRefineModel = scratch.model + 2 + (ctx.remainingClaims ?? 0) <= scratch.limits.maxModelCallsPerRound &&
+        budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+      let claimForRefine = searchClaim;
+      let decision = { action: "stop", query: "", reason: "knowledge_query_en", degraded: false };
+      let refineCalled = false;
+      if (canRefineModel && typeof ai.refineSearchPlan === "function") {
+        budgetSpend(scratch, { kind: "refine", claimIndex });
+        budgetSpend(scratch, { kind: "model" });
+        refineCalled = true;
+        claimForRefine = englishRound
+          ? { ...searchClaim, context: { ...(searchClaim.context ?? {}), aliases: [...new Set([...(searchClaim.context?.aliases ?? []), ...englishTerms])] } }
+          : searchClaim;
+        const verifiedEntityAliases = englishRound ? { [entityName]: englishTerms } : {};
+        decision = await ai.refineSearchPlan({
+          claim: claimForRefine,
+          plan,
+          gap,
+          missing,
+          leads,
+          asked: seen,
+          sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+          ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
+          ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
+        }, { signal });
+        record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
+      }
       // 同音纠错只走独立的 context.homophone_correction 通道，不改写原句，也不混入普通 aliases。
       const searchAccepted = decision.action === "search" && !decision.degraded;
       const mergedCorrections = searchAccepted
@@ -1673,13 +1830,29 @@ export function createVerifier(deps = {}) {
         };
       }
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
-      const query = decision.action === "search" && !decision.degraded ? decision.query
-        : supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now()), englishTerms }) : "";
-      if (!query) stopReason = decision.degraded ? "model_unavailable" : decision.reason ?? "model_stop";
+      const refinedQuery = searchAccepted ? decision.query : "";
+      const useQueryEn = !refinedQuery && Boolean(preferQueryEn);
+      const query = refinedQuery
+        || (useQueryEn ? preferQueryEn : "")
+        || (supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now()), englishTerms }) : "");
+      if (!query) {
+        stopReason = !canRefineModel ? "over_budget"
+          : typeof ai.refineSearchPlan !== "function" ? "model_unavailable"
+            : decision.degraded ? "model_unavailable" : decision.reason ?? "model_stop";
+      }
       else {
+        if (useQueryEn && !refineCalled) {
+          // query_en 兜底也占用这条断言唯一的改写槽位，保证预算诊断如实计数。
+          budgetSpend(scratch, { kind: "refine", claimIndex });
+          record({ step: "refine", action: "search", query: preferQueryEn, reason: "knowledge_query_en", at_ms: now() - startedAt });
+        } else if (useQueryEn) {
+          // REFINE 没有给出可用查询，改走规划器预留的英文查询兜底。
+          record({ step: "refine", action: "search", query: preferQueryEn, reason: "knowledge_query_en_fallback", at_ms: now() - startedAt });
+        }
         seen.push(query);
         const second = await fetchOnce(query, "refine_search", supplement ?? search);
         refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null,
+          ...(useQueryEn ? { knowledge_query_en: true } : {}),
           ...(englishRound ? { aliases: englishTerms } : {}),
           ...(decision.action === "search" && decision.homophone_correction ? { homophone_correction: decision.homophone_correction } : {}),
           ...(decision.action === "search" && decision.query_corrections?.length ? { query_corrections: decision.query_corrections } : {}) };
@@ -1734,6 +1907,7 @@ export function createVerifier(deps = {}) {
         query_source: plan.query_source ?? null,
         evidence_needed: plan.evidence_needed ?? null,
         anchors: Array.isArray(plan.anchors) ? plan.anchors : [],
+        ...(plan.query_en ? { query_en: plan.query_en } : {}),
         ...((verdict.claim?.context?.query_corrections ?? claim.context?.query_corrections)?.length
           ? { query_corrections: verdict.claim?.context?.query_corrections ?? claim.context?.query_corrections } : {}),
       },
@@ -1772,9 +1946,11 @@ export function createVerifier(deps = {}) {
     // 手动「重新核验」只重跑当前已落库的断言，不再抽取字幕里的新说法。
     const recheckStored = options.force === true && storedFor(contentId).some((verdict) => verdict?.claim?.text);
     const snapshot = inputSnapshot(contentId, true);
+    const endedRound = options.trigger === "auto" && options.ended === true;
     const round = { id: randomUUID(), kind: "verify_round", content_id: contentId, at: now(),
       trigger: options.trigger === "auto" ? "auto" : "manual", status: "running", strategy: activeStrategy,
       guard_mode: profile.mode,
+      ...(endedRound ? { ended: true } : {}),
       ...(retryFailed ? { retry_failed: true } : {}),
       ...(recheckStored ? { recheck_stored: true } : {}),
       input_version: snapshot.input_version, input_keys: snapshot.input_keys, new_chars: snapshot.new_chars,
@@ -1997,6 +2173,12 @@ export function createVerifier(deps = {}) {
       else if (base.degraded) { round.status = "failed"; round.errors.push(activeStrategy === "agent" ? "plan_unavailable" : "extract_unavailable"); }
       else {
         const claimQueue = mergeContinuations(retryFailed ? retryClaims : base.claims);
+        // 轨道诊断（设计 §5.1）：本轮实际安排的断言分轨计数。
+        round.tracks = claimQueue.reduce((acc, claim) => {
+          if (claim?.track === "knowledge") acc.knowledge += 1;
+          else acc.slot += 1;
+          return acc;
+        }, { slot: 0, knowledge: 0 });
         const sharedPool = [];
         const videoItem = store.getItem(contentId);
         const videoMeta = videoItem ? { title: videoItem.title ?? "", topics: videoItem.topics ?? [], value_notes: videoItem.value_notes ?? null } : null;
@@ -2195,14 +2377,30 @@ export function createVerifier(deps = {}) {
     const activeStrategy = strategyFor(profile);
     const rounds = roundsFor(contentId);
     const last = rounds.at(-1);
+    // 视频播放结束收尾核验（设计 §E2）：仅 auto 轮次生效；绕过冷却、放宽新字数门槛、覆盖率兜底。
+    const endedRequest = options.trigger === "auto" && options.ended === true;
     if (options.trigger === "auto") {
       const coverage = store.getCoverage?.(contentId);
       const threshold = Math.max(sched.min_seconds, Math.min(sched.max_seconds, (coverage?.duration_s || 150) * sched.fraction));
-      if (watchedSeconds(coverage?.intervals ?? []) < threshold) return { status: "waiting", reason: "need_watch" };
+      const coverageOk = endedRequest && coverageRatio(coverage?.intervals ?? [], coverage?.duration_s || null) >= VERIFY.endedMinCoverageRatio;
+      if (watchedSeconds(coverage?.intervals ?? []) < threshold && !coverageOk) return { status: "waiting", reason: "need_watch" };
+      // 防滥用：同一 content_id 24 小时内最多允许 1 次 ended 收尾轮次。
+      if (endedRequest && rounds.some((r) => r?.ended === true && Number.isFinite(r.at) && now() - r.at < 86400000)) {
+        return { status: "waiting", reason: "ended_used" };
+      }
       const recent = rounds.filter((r) => r.trigger === "auto" && now() - r.at < 86400000);
       if (recent.length >= sched.auto_daily_limit) return { status: "waiting", reason: "auto_daily_limit" };
-      if (last && now() - last.at < sched.cooldown_ms) return { status: "waiting", reason: "cooldown" };
-      if (last && inputSnapshot(contentId).new_chars < sched.min_new_chars) return { status: "waiting", reason: "need_new_text" };
+      if (!endedRequest && last && now() - last.at < sched.cooldown_ms) return { status: "waiting", reason: "cooldown" };
+      if (endedRequest) {
+        const nowSnapshot = inputSnapshot(contentId);
+        const pendingCount = pendingFor(contentId).length;
+        // 没有未处理新字幕（且没有待办候选）时直接返回上一轮状态，绝不重复跑。
+        if (nowSnapshot.new_chars === 0 && !pendingCount) return { status: last?.status ?? "idle" };
+        // 有待办候选需要补核时不因尾段字数少而卡住；否则按放宽后的 endedMinNewChars 把关。
+        if (nowSnapshot.new_chars < VERIFY.endedMinNewChars && !pendingCount) return { status: "waiting", reason: "need_new_text" };
+      } else if (last && inputSnapshot(contentId).new_chars < sched.min_new_chars) {
+        return { status: "waiting", reason: "need_new_text" };
+      }
     }
     const retryFailed = options.retryFailed === true && !options.force && options.trigger !== "auto";
     if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && !pendingFor(contentId).length && storedFor(contentId).every((v) => fresh(v, activeStrategy))) return { status: last.status };

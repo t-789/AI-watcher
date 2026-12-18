@@ -1,7 +1,7 @@
 // 仅使用输入原文消解指代。模型提供候选，查询词和搜索结果均不能充当字幕依据。
 import { claimEvent, eventKey } from "./event-fact.js";
 import { applyResolvedYears, claimValues, findTwoDigitYearMentions, isBareUnanchoredClaim, isIndependentFactClause, isPublisherEntity, isYearLike, normaliseText, hasMention, resolveTwoDigitYears, sameNamedObject, splitCompoundClauses } from "./claim-context.js";
-import { buildPlan, queryProblem, normaliseQuery, lostAnchors, sourceOf } from "./verify-plan.js";
+import { buildPlan, queryProblem, normaliseQuery, lostAnchors, sourceOf, validateKnowledgeQuery } from "./verify-plan.js";
 export { isIndependentFactClause, splitCompoundClauses };
 
 const PERSONAL = /(?:^|[，,。！？；;\s]|报道|称|表示|随后|后来|当时|因为|而|但|把|将|对|向|给|了)(?:他|她|该公司|该机构|该组织|该集团|这家公司|这家机构|该行|该国|该校)(?!们|人|方|业|为)/u;
@@ -65,6 +65,7 @@ export function normalizeEventClaim(claim, action) {
   if (aliases.length) next.aliases = aliases;
   else if (context.entity !== subject) delete next.aliases;
   const query = normaliseQuery([subject, date, event.action, ...qualifiers].join(" "));
+  const track = claim?.track === "knowledge" ? "knowledge" : null;
   const out = { ...claim, context: next, query };
   if (claim.plan) {
     const anchors = [
@@ -72,7 +73,10 @@ export function normalizeEventClaim(claim, action) {
       { kind: "year", quote: date, ...sourceOf(date, { claimText: claim.text }) },
       ...(claim.plan.anchors ?? []).filter((a) => a.kind !== "entity" && (a.kind === "model" || !local(a.quote))),
     ];
-    out.plan = { ...claim.plan, anchors, query, query_source: "fallback", problem: queryProblem(query, { anchors }) };
+    // Knowledge Track：保留模型检索词（含既有 query_en），按 knowledge 规则校验，不被 slot 的锚点锁覆盖。
+    const keepQuery = track === "knowledge" && typeof claim.plan.query === "string" && claim.plan.query ? claim.plan.query : query;
+    const problem = track === "knowledge" ? validateKnowledgeQuery(keepQuery, { seenQueries: [] }) : queryProblem(query, { anchors });
+    out.plan = { ...claim.plan, anchors, query: keepQuery, query_source: track === "knowledge" ? claim.plan.query_source ?? "model" : "fallback", problem };
   }
   return out;
 }
@@ -185,6 +189,17 @@ export function ensureQuery(claim) {
     queryAliases[correction.original] = [...new Set([...(queryAliases[correction.original] ?? []), correction.corrected])];
   }
   const queryOptions = Object.keys(queryAliases).length ? { verifiedEntityAliases: queryAliases } : {};
+  if (claim?.track === "knowledge" || plan.track === "knowledge") {
+    const knowledgeProblem = validateKnowledgeQuery(query, { seenQueries: [] });
+    if (!knowledgeProblem) {
+      const nextPlan = { ...plan, anchors, ...(queryExpanded ? { query, problem: null } : {}) };
+      return { ...claim, ...(queryExpanded ? { query } : {}), context: nextContext, plan: nextPlan };
+    }
+    const expandedClaimText = resolvedYears ? applyResolvedYears(claim.text, resolvedYears) : claim.text;
+    const candidate = normaliseQuery(claim.query && claim.query !== query ? claim.query : expandedClaimText);
+    const fallback = validateKnowledgeQuery(candidate, { seenQueries: [] }) ? normaliseQuery(expandedClaimText) : candidate;
+    return { ...claim, context: nextContext, plan: { ...plan, anchors, query: fallback, query_source: "fallback", problem: plan.problem || knowledgeProblem } };
+  }
   const lost = lostAnchors(query, anchors, queryOptions);
   if (!lost.length && !queryProblem(query, queryOptions)) {
     const nextPlan = { ...plan, anchors, ...(queryExpanded ? { query, problem: null } : {}) };
