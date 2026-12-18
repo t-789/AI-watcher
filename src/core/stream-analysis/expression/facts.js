@@ -16,6 +16,8 @@ import { pctText, secsText, countText, minText, dayText, numberTokens } from "./
 import { buildStages } from "./stages.js";
 import { GAP_REASON_TEXT, NAME_BY_CLAIM, FORM_NAME, PLATFORM_REASON_TEXT } from "./vocab.js";
 import { buildConclusions } from "./conclusions.js";
+import { buildEventReport, buildEventConclusion } from "./model-events.js";
+import { buildClosingFocus } from "./closing.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const join = (list) => list.filter((x) => typeof x === "string" && x).join("、");
@@ -204,6 +206,27 @@ export function buildFactSheet(models, options = {}) {
   // 四步结构（2026-12-12）：主类型 + 每段的事实组 + 机制三环节 + 建议。全部见 stages.js。
   // 它只做"从已有事实里挑与排序"，不新增判断，也不改任何结论的成立与否。
   const stages = buildStages({ models, facts, claims: judgedFinal, d9 });
+  // 同质化修复（2026-12-18）：事件和记录事实分开投影。只有 claims/forms 里实际成立的事件
+  // 才能进 `events`；did/platform 里的“没看完 / 没搜过 / 有类没点开”只进 `conditions`。
+  // 这份报告给界面与后续核心选择使用，不塞进 READOUT_PROMPT，避免改变现有多段写法。
+  const eventReport = buildEventReport({
+    judged: judgedFinal,
+    judgements,
+    stages: { ...stages.stages, base: stages.base },
+  });
+  // 结论=实际模型事件。情况类型只作为诊断随行，不替代结论；没有事件时明确 no_event。
+  const eventConclusion = buildEventConclusion({
+    report: eventReport,
+    state: { main_type: stages.main_type, type_label: stages.type_label },
+  });
+  // 收口焦点（2026-12-18）：只决定第④段最后一句“落在哪件事上”，不改四段结构。
+  // 它是事件投影 + 记录上下文，不新增结论；没有事件时明确 no_event。
+  const closingFocus = buildClosingFocus({
+    events: eventReport.events,
+    base: stages.base,
+    intent: d9 ? { mode: d9.intent ?? null, reason: d9.reason ?? null } : null,
+    mechanismOk: stages.stages.verdict?.mechanism_ok === true,
+  });
   // 结论契约：生产路径显式开启。没有开启的事实单（旧调用方/固定测试样本）保持旧结构，
   // 避免在未迁移的调用方上改变校验语义；profile.js 的正式入口开启它。
   const conclusionContract = options?.conclusionContract === true;
@@ -228,6 +251,12 @@ export function buildFactSheet(models, options = {}) {
     type_label: stages.type_label,
     unopened: stages.unopened,
     advice: stages.advice,
+    // 事件清单与记录条件分开；不参与现有主类型/结论契约的判定，只负责把“模型事件”显式暴露出来。
+    event_report: eventReport,
+    // 对外唯一“结论”的本地结构（2026-12-18）：只来自实际成立的事件；state 仅作诊断。
+    event_conclusion: eventConclusion,
+    // 第④段最后一句的收口依据（2026-12-18）：不是结论，不另起段落。
+    closing_focus: closingFocus,
     ...(conclusionContract ? { conclusion_contract: true, conclusions } : {}),
     gaps_unknown: gapsUnknown,
     platform_unknown: platformUnknown,

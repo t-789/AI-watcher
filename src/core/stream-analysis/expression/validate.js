@@ -15,6 +15,7 @@ import {
 import { numberTokens } from "./format.js";
 import { CATEGORIES } from "../../taxonomy.js";
 import { verdictTextOk, findingTextOk } from "./conclusions.js";
+import { closingTextOk } from "./closing.js";
 
 const MAX_PARAS = 6;              // 只做防爆上限：四步结构是 4 段，多出来的按结构判废
 const MAX_EVIDENCE_MAIN = 1;      // 每条主结论有且只有一条依据
@@ -427,6 +428,15 @@ export function validateReadout(bundle, sheet) {
       for (const f of findings) {
         if (f?.id && !findingTextOk(allText, f.id)) {
           contractDrop({ where: "readout", why: "finding_missing:" + f.id });
+        }
+      }
+      // 收口焦点（2026-12-18）：④ 最后一句必须落到这次实际事件上。
+      // 只查最后一句，不要求中间句重复关键词；没有事件（no_event）时不出这道闸门。
+      const focus = sheet?.closing_focus ?? null;
+      if (focus?.kind === "event") {
+        const closing = splitSentences(fourth).at(-1) ?? "";
+        if (!closingTextOk(focus, closing)) {
+          contractDrop({ where: "readout[3]", why: "closing_missing" });
         }
       }
       const accepted = sheet?.base?.opens?.accepted;

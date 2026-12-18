@@ -21,7 +21,7 @@ const T = Object.freeze({
   UNOPENED_MIN: 3,      // 某类出现过至少几条才算"你真的可以点"
   UNOPENED_TOP: 4,      // 最多列几类
   SKIM_COMPLETE: 0.34,  // 看到底的比例低于它 → 空点
-  SKIM_DWELL_S: 5,      // 中位停留低于它 → 点开就划走
+  SKIM_DWELL_S: 5,      // 中位播放时长低于它 → 点开就划走（不是卡片曝光时长；卡片可见用 med_dwell_s）
   REP_RUN_MIN: 3,       // 连续同类至少几条才当成"连着好几条"
   OLD_DAYS: 90,         // 中位发布时长超过它 → 偏旧
   SHORT_S: 180,         // 中位时长低于它 → 每条都很短
@@ -101,7 +101,7 @@ export function mainTypeOf({ facts, d9, claims = [], unopened = [], lost = [] })
   // 空点：点开少但一条没看到底，或点开多而停留极短。门槛放到 2 条——
   // 只有一个窗口、只点开两次也可能是"点开就划走"，不该因为样本小就退回"对上了"。
   const skim = (isNum(b.accepted) && b.accepted >= 2 && isNum(b.complete_ratio) && b.complete_ratio <= T.SKIM_COMPLETE)
-    || (isNum(b.accepted) && b.accepted >= 3 && isNum(b.med_dwell_s) && b.med_dwell_s <= T.SKIM_DWELL_S);
+    || (isNum(b.accepted) && b.accepted >= 3 && isNum(b.med_play_s) && b.med_play_s <= T.SKIM_DWELL_S);
   if (skim) return "skim";
   if (lost.length > 0 && (has("C15") || has("C28"))) return "vanish";
   if (d9?.state === "off") return "aligned";
@@ -147,8 +147,8 @@ export function didFacts({ facts, base }) {
   if (isNum(b.completed) && isNum(b.accepted) && b.accepted > 0) {
     out.push(factItem(b.completed === 0 ? "没有一条看到底" : b.completed >= b.accepted * 0.6 ? "多数看到了底" : "看到底的只是少数", "base.opens.completed"));
   }
-  if (isNum(b.med_dwell_s) && b.med_dwell_s <= T.SKIM_DWELL_S && !(isNum(b.completed) && b.completed === 0)) {
-    out.push(factItem("多数是点开就划走", "base.time.med_dwell_s"));
+  if (isNum(b.med_play_s) && b.med_play_s <= T.SKIM_DWELL_S && !(isNum(b.completed) && b.completed === 0)) {
+    out.push(factItem("多数是点开就划走", "base.time.med_play_s"));
   }
   if (isNum(b.searches)) {
     if (b.searches > 0) out.push(factItem(b.searches === 1 ? "自己搜过一次" : "自己也搜过几次", "base.sources.searches"));
@@ -286,8 +286,8 @@ export function mechanismOf({ facts, d9, mainType }) {
     motive = factItem("你想放松一下", "intent");
   } else if (accepted >= 3 && isNum(b.complete_ratio) && b.complete_ratio <= T.SKIM_COMPLETE) {
     motive = factItem("你点开的多，看到底的少", "base.opens.complete_ratio");
-  } else if (accepted >= 1 && isNum(b.med_dwell_s) && b.med_dwell_s <= T.SKIM_DWELL_S) {
-    motive = factItem("点开就划走的时候居多", "base.time.med_dwell_s");
+  } else if (accepted >= 1 && isNum(b.med_play_s) && b.med_play_s <= T.SKIM_DWELL_S) {
+    motive = factItem("点开就划走的时候居多", "base.time.med_play_s");
   }
 
   if (!supply || !decision || !motive) return null;

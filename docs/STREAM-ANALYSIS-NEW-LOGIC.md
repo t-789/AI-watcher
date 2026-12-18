@@ -152,12 +152,36 @@ node ignore/temp/newlogic-ball-e2e.mjs               # 19 项，隔离 Chrome + 
 
 ## 9. 表述层（`expression`）
 
-用户读到的每个字都由表述层生成，输入是**事实单**（`buildFactSheet(models)`，纯函数）：
+用户读到的**说明**由表述层生成，输入是**事实单**（`buildFactSheet(models)`，纯函数）：
 
 - `claims`：判定层保留的每条结论 → 一句完整命题 + 若干 `stat`（动作 + 精确数字，如「同一类连着出现 6 条」）；
 - `gaps_unknown`：判不了的原因（一句人话，不逐条展开）；
 - `coverage` / `normative` / `advice`：方向覆盖、判据达成、方向建议。
 
-输出三块：`readout`（解读，无数字，覆盖所有结论）、`evidence`（依据，必须用该结论自己的 stat）、`overview`（方向建议 + 为什么 + 方向覆盖 + 判据）。
+输出三块：`readout`（说明，无数字）、`evidence`（依据，必须用该结论自己的 stat）、`overview`（方向建议 + 为什么 + 方向覆盖 + 判据）。2026-12-18 起 `readout` 在界面上标题为“说明”，不再叫“结论”；“结论”由本地模型事件对象 `profile.conclusion` 承担。
 
-约束（`expression/validate.js`）：解读不许数字/内部词/因果/替用户下判断；依据数字必须来自对应 stat；`strength=on` 不许被说成「可能」；概览动作只能四选一、不许建议改计划、不许与解读矛盾。不合规整块丢弃并重试一次，仍不过就如实报 `noncompliant`。**没有 Key 就不工作**，只显示「需要连接模型」。
+约束（`expression/validate.js`）：说明不许数字/内部词/因果/替用户下判断；依据数字必须来自对应 stat；`strength=on` 不许被说成「可能」；概览动作只能四选一、不许建议改计划、不许与说明矛盾。不合规整块丢弃并重试一次，仍不过就如实报 `noncompliant`。**没有 Key 就不工作**，只显示「需要连接模型」。
+
+### 9.1 事件与记录分层（2026-12-18）
+
+`buildFactSheet()` 除了表述层输入，还产出 `event_report`（纯本地投影，不进 `payloadOfReadout`）与 `event_conclusion`：
+
+- `events` 只来自 `claims` / `forms` 里实际成立的事件；`core_event_id` 来自 `judgements.main`。
+- `conditions` 来自 `stages.did` / `stages.platform`，每条 `is_event:false`；搜索为 0、完成数为 0、未点开类目、点开较少等记录都只能落在这里。
+- `profile.conclusion` 来自 `event_conclusion`：`kind` 只能是 `event` / `no_event`；`core_event` / `other_events` 只含实际事件；`state` 仅作情况诊断（`role:"diagnostic"`）。没有事件时是 `no_event`，不用 `optional` / `skim` 补位。
+- 面板先显示 `profile.conclusion`（标题“结论”），再显示完整的四段 `expression.readout`（标题“说明”）；④ 的状态/机制/收口不再隐藏。第④段最后一句由 `closing_focus` 的实际事件点决定（2026-12-18），旧四段的状态句与 `conclusions.verdict` 契约仍保留（P4 暂缓）。旧建议带 `basis:"main_type"`，概览明确标注按情况类型给出。
+- `closing_focus` 只进入模型载荷，不进入界面；`event_report` / `event_conclusion` 仍不进模型载荷。它由实际事件、搜索记录、意图 mode/reason 计算，`points` 是短事实点（不是成品句）；`validateReadout` 用它校验第④段最后一句，失败记 `closing_missing`。
+- 纠正一处字段语义：`med_dwell_s` 是卡片可见时长（F1/F5 用），不是点开后的播放时长；“点开就划走”和空点第二分支改用 `med_play_s`。这避免 F2「看得完整」与 `skim`「没有真正看进去」同时出现（2026-12-18，P3.5 附带）。
+- 真实取数范围写在 `profile.scope`：本机最近 30 天、跨全部运行记录、不区分 B 站账号。
+
+三条高基础率说法的归属：
+
+| 说法 | 来源 | 归属 |
+| --- | --- | --- |
+| 没有看完 | `base.opens.completed` / `F2_deep_view` 未成立；`C29.low_completion` 还要 D9 成立 | 记录、正向事件的缺席；只有 `C29` 是事件 |
+| 没有自己搜索 | `base.sources.searches`；同时是 `C22` 的条件 | 记录/条件；`C22` 成立时才是事件“顺流” |
+| 别的类一条没点开 | `unopenedOf()`；`main_type` 的 `optional` | 记录/条件；没有独立事件 ID |
+
+所以本层不把三者列为模型事件；它们仍会在 `conditions`、下方说明和依据中出现。
+
+事件的完整判据、基础率和阈值校准仍按 [新逻辑事件定义](../../counter/建模/12_模型分类学与工作逻辑.md) 与 [契约](CONTRACT.md)；基础率校准未完成，本层不修改任何阈值。

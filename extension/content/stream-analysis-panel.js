@@ -1,13 +1,13 @@
 // 推荐流分析面板（「推荐观察 → 浏览分析」）。
 //
 // 结构与顺序：
-//   1. 解读：表述层（src/server/stream-analysis/express.js + core/stream-analysis/expression/）
-//      把事实单写成四段话（你实际做的 / 平台那边 / 对照 / 结论）。
+//   0. 结论：实际成立的模型事件（claims / forms），本地生成，不依赖模型。
+//   1. 说明：表述层把事实单写成四段话（你实际做的 / 平台那边 / 对照 / 状态与机制）。
 //      **没有 Key / 调用失败 / 输出不合规时不出任何固定文案**，只说"需要配置 API Key"或"这次没能生成"，
-//      并把依据留在下面。
-//   2. 依据：表述层给出的、支撑上面每条结论的事实（含精确数字，由本地计算）。
+//      并把依据留在下面。它不再是“结论”，并明确按情况类型组织。
+//   2. 依据：支撑模型事件与说明的事实（含精确数字，由本地计算）。
 //
-// 口径：解读里不出现数字；数字只留在依据区。
+// 口径：说明里不出现数字；数字只留在依据区。
 // 取数：打开抽屉时取一次，之后不自动刷新（见下方 PENDING_POLL_* 的说明）。
 // 样式只注入本面板自己的 CSS，复用抽屉的 .aw-sec / .aw-btn。
 
@@ -21,7 +21,7 @@
   // 原来是 2 秒一取：数据每落一点（新曝光、可见时长累积）事实单就换一次身份，表述层就再调一次模型，
   // 于是面板开着不动也在反复请求，写出来的话几乎一样。现在的口径是——
   //   ① 打开时取一次（这次取的是"新结论"）；
-  //   ② 只有解读还在生成时追取，且最多 PENDING_POLL_MAX 次就停；
+  //   ② 只有说明还在生成时追取，且最多 PENDING_POLL_MAX 次就停；
   //   ③ 其余一律等用户自己点「刷新」，或关掉抽屉再打开。
   const PENDING_POLL_MS = 1500;
   // 单次生成最长 45s、外层还有重试；12 次退避约 100s，仍可能停在「正在生成」。
@@ -107,7 +107,7 @@
   let container = null;
   /** 本次打开是否已经取过：取过就不再自动取，切页签回来只重画。 */
   let loaded = false;
-  /** 只给"解读还在生成"用的追取计时器。 */
+  /** 只给"说明还在生成"用的追取计时器。 */
   let pollTimer = null;
   let pollLeft = 0;
   /** 切走时还在追、切回来要接着追（内容已生成但还没拿到）。 */
@@ -169,7 +169,7 @@
     return Math.min(10000, PENDING_POLL_MS * Math.pow(2, Math.min(done, 3)));
   }
 
-  /** 解读还在生成时的追取：最多 PENDING_POLL_MAX 次，拿到结果或面板收起来就停。 */
+  /** 说明还在生成时的追取：最多 PENDING_POLL_MAX 次，拿到结果或面板收起来就停。 */
   function startPoll() {
     if (pollTimer || pollLeft > 0) return;
     pendingExhausted = false;
@@ -216,7 +216,7 @@
   }
 
   /**
-   * 骨架：还没有 profile 的时候先把框架画出来（解读 / 依据），
+   * 骨架：还没有 profile 的时候先把框架画出来（说明 / 依据），
    * 拿到数据后再整块替换。用户看到的是"正在读取"，不是一片空白。
    */
   function renderSkeleton(note) {
@@ -225,7 +225,7 @@
 
     const speech = h("section", "aw-sec");
     speech.dataset.block = "speech";
-    speech.appendChild(h("h2", null, "解读"));
+    speech.appendChild(h("h2", null, "说明"));
     const box = h("div", "stream-analysis-speech");
     box.dataset.state = "loading";
     box.appendChild(skLines(["96%", "88%"]));
@@ -265,8 +265,18 @@
     const profile = lastProfile;
     const expression = profile.expression ?? null;
 
-    // 1. 解读（表述层：只讲结论，不含数字与依据）
-    wrap.appendChild(renderReadout(expression));
+    // 0. 结论（2026-12-18）：只放实际成立的模型事件。它和 base / stages 里的
+    //    “点开少、没看完、没搜过、有类没点开”分开——后者是记录与条件，不是模型事件。
+    //    结论是本地投影，不经过模型；下面的四段降为“说明”，不再叫结论。
+    //    数据不足/没有主结论时，连结论也不先上屏，避免和“先不判断”的提示打架。
+    const insufficient = expression && (expression.analysis_state === "insufficient" || expression.analysis_state === "no_main");
+    if (!insufficient) {
+      const conclusion = renderConclusion(profile);
+      if (conclusion) wrap.appendChild(conclusion);
+    }
+
+    // 1. 说明（四段保留：动作 / 平台 / 对照 / 情况与收口；结论仍见上方）
+    wrap.appendChild(renderReadout(expression, profile));
 
     // 2. 依据（表述层：支撑上面每条结论的事实，含精确数字）
     wrap.appendChild(renderEvidence(expression));
@@ -292,11 +302,85 @@
     return button;
   }
 
-  /** 解读区：有段落就说段落，没有就说清为什么没有——**不补模板句**。 */
-  function renderReadout(expression) {
+  function validEventList(list) {
+    return (Array.isArray(list) ? list : [])
+      .filter((e) => e && typeof e.statement === "string" && e.statement.trim());
+  }
+
+  function conclusionOf(profile) {
+    const direct = profile?.conclusion;
+    if (direct && (direct.kind || direct.core_event || Array.isArray(direct.other_events))) return direct;
+    // 兼容旧服务：上一版只有 event_report，没有 conclusion。
+    const report = profile?.event_report;
+    if (!report || !Array.isArray(report.events)) return null;
+    const events = validEventList(report.events);
+    const core = events.find((e) => e.is_core === true) ?? null;
+    return {
+      kind: events.length > 0 ? "event" : "no_event",
+      event_count: events.length,
+      core_event: core,
+      other_events: events.filter((e) => e !== core),
+      state: null,
+    };
+  }
+
+  /**
+   * 结论：只放判定层 claims / forms 里实际成立的模型事件。
+   * 情况类型、记录条件和旧四段都不在这里；它们降为下面的“说明”。
+   */
+  function renderConclusion(profile) {
+    const conclusion = conclusionOf(profile);
+    if (!conclusion) return null;
+    const core = validEventList(conclusion.core_event ? [conclusion.core_event] : [])[0] ?? null;
+    const other = validEventList(conclusion.other_events);
+    const events = core ? [core, ...other.filter((e) => e !== core)] : other;
+    const sec = h("section", "aw-sec");
+    sec.dataset.block = "conclusion";
+    sec.appendChild(h("h2", null, "结论"));
+
+    if (events.length === 0) {
+      sec.appendChild(h("p", "stream-analysis-caption", "这次没有判出独立的模型事件。下面的说明仍按情况类型组织，不等同于结论。"));
+      return sec;
+    }
+
+    const ul = h("ul", "stream-analysis-units");
+    for (const event of events) {
+      const li = h("li", "stream-analysis-unit");
+      const isCore = event === core || event.is_core === true;
+      li.dataset.role = isCore ? "core-event" : "event";
+      li.appendChild(h("div", "stream-analysis-unit-head", event.statement.trim()));
+      const fact = typeof event.fact === "string" && event.fact.trim() ? event.fact.trim() : "";
+      const meta = [isCore ? "主要事件" : "", fact].filter(Boolean).join(" · ");
+      if (meta) li.appendChild(h("div", "stream-analysis-caption", meta));
+      ul.appendChild(li);
+    }
+    sec.appendChild(ul);
+
+    const flags = profile?.event_report?.condition_flags ?? {};
+    const hasCondition = flags.no_completion === true || flags.no_search === true || flags.unopened_categories === true;
+    if (hasCondition) {
+      sec.appendChild(h("p", "stream-analysis-caption", "点开、看完、搜索、点开的类目是判断用的记录；它们不是上面的结论，仍作为下面说明的依据出现。"));
+    }
+    return sec;
+  }
+
+  /** 说明区：四段都保留（动作 / 平台 / 对照 / 情况与收口），不隐藏第④段——**不补模板句**。 */
+  function renderReadout(expression, profile = null) {
     const sec = h("section", "aw-sec");
     sec.dataset.block = "speech";
-    sec.appendChild(h("h2", null, "解读"));
+    sec.dataset.role = "explanation";
+    sec.appendChild(h("h2", null, "说明"));
+    const hasConclusion = conclusionOf(profile) !== null;
+    const noConclusion = expression && (expression.analysis_state === "insufficient" || expression.analysis_state === "no_main");
+    sec.appendChild(h(
+      "div",
+      "stream-analysis-caption",
+      noConclusion
+        ? "本次数据不足以形成事件结论，暂不显示结论。"
+        : hasConclusion
+          ? "下面是这次的四段说明：动作、平台、对照，以及这次的情况与收口；模型事件结论见上方。"
+          : "下面四段是按情况类型组织的情况说明；模型事件结论见上方。",
+    ));
     const box = h("div", "stream-analysis-speech");
     const paras = Array.isArray(expression?.readout) ? expression.readout.filter((p) => typeof p === "string" && p.trim()) : [];
 
@@ -304,8 +388,8 @@
     if (expression && expression.reason === "pending") {
       if (pendingExhausted) {
         box.dataset.state = "hint";
-        box.appendChild(h("p", "stream-analysis-speech-title", "解读还在生成"));
-        box.appendChild(h("p", "stream-analysis-speech-body", "这次等得比平时久。可以先看下面的依据，或稍后点刷新再试。"));
+        box.appendChild(h("p", "stream-analysis-speech-title", "这次没有等到说明"));
+        box.appendChild(h("p", "stream-analysis-speech-body", "可以稍后点刷新再取，或先看下面的依据。"));
         sec.appendChild(box);
         const row = h("div", "stream-analysis-foot");
         row.appendChild(refreshButton("刷新"));
@@ -314,7 +398,7 @@
       }
       box.dataset.state = "loading";
       box.appendChild(skLines(["94%", "86%"]));
-      box.appendChild(h("span", "stream-analysis-speech-mark", "正在生成解读…"));
+      box.appendChild(h("span", "stream-analysis-speech-mark", "正在生成说明…"));
       sec.appendChild(box);
       return sec;
     }
@@ -322,7 +406,21 @@
     if (expression && expression.available === true && paras.length > 0) {
       box.dataset.state = "ok";
       for (const para of paras) box.appendChild(h("p", null, para));
-      box.appendChild(h("span", "stream-analysis-speech-mark", "措辞由模型生成，结论与数字由本地计算"));
+      box.appendChild(h("span", "stream-analysis-speech-mark", "措辞由模型生成；模型事件结论见上方，说明与数字由本地计算"));
+      sec.appendChild(box);
+      return sec;
+    }
+
+    // 数据不足必须在“生成”之前说清楚：没有可用的模型任务，也没有在等模型。
+    // analysis_state 与 reason 分开，旧客户端读 reason 仍兼容。
+    if (expression && (expression.analysis_state === "insufficient" || expression.analysis_state === "no_main")) {
+      const title = expression.analysis_state === "no_main" ? "没有形成可用的说明" : "数据还不够";
+      box.dataset.state = "hint";
+      box.appendChild(h("p", "stream-analysis-speech-title", title));
+      const reasons = (Array.isArray(expression.blockers) ? expression.blockers : [])
+        .map((item) => (item && typeof item.text === "string" ? item.text.trim() : ""))
+        .filter(Boolean);
+      box.appendChild(h("p", "stream-analysis-speech-body", reasons.join(" ") || "这段时间的记录还不足以生成说明。"));
       sec.appendChild(box);
       return sec;
     }
@@ -342,28 +440,45 @@
   }
 
   function hintOf(reason) {
+    if (reason === "insufficient") {
+      return {
+        title: "数据还不够",
+        body: "这段时间的记录还不足以生成说明。下面的依据照常显示。",
+      };
+    }
+    if (reason === "no_facts") {
+      return {
+        title: "这次没有算出分析结果",
+        body: "本地判定层没有返回可用结果，下面的依据可能不完整。",
+      };
+    }
     if (reason === "failed") {
       return {
-        title: "这次没能生成解读",
+        title: "这次没能生成说明",
         body: "模型调用没有成功。下面的依据照常显示，可以点重试再试一次。",
       };
     }
     if (reason === "noncompliant") {
       return {
-        title: "这次生成的解读没有通过校验，已丢弃",
+        title: "这次生成的说明没有通过校验，已丢弃",
         body: "措辞与依据对不上时我们直接丢弃，不换成相近的说法。下面的依据照常显示。",
       };
     }
     if (reason === "no_claims") {
       return {
         title: "这次没有能立住的结论",
-        body: "记录还不够给出一句解读。下面的依据照常显示。",
+        body: "记录还不够给出一句说明。下面的依据照常显示。",
       };
     }
-    // no_key / no_exit：没有可用的模型配置
+    if (reason === "no_key" || reason === "no_exit") {
+      return {
+        title: "需要连接模型才能生成说明",
+        body: "请在 AI Watcher 桌面端「服务连接」配置模型后可用。依据与数字由本地计算。",
+      };
+    }
     return {
-      title: "需要连接模型才能生成解读",
-      body: "请在 AI Watcher 桌面端「服务连接」配置模型后可用。依据与数字由本地计算。",
+      title: "这次没有可用的说明",
+      body: "下面的依据与数字仍由本地计算。可以点重试再取一次。",
     };
   }
 
@@ -377,8 +492,20 @@
     const ov = expression?.overview ?? null;
     const local = profile.advice && typeof profile.advice.text === "string" ? profile.advice.text.trim() : "";
     const pending = expression?.reason === "pending";
-    // 概览本身由本地事实单组装，不依赖模型。解读还在生成时也先把本地这条
-    // 「现在可以做什么」放出来；等解读完成后再自动换成完整结果，而不是让整块
+    if (expression?.analysis_state === "insufficient" || expression?.analysis_state === "no_main") {
+      const title = expression.analysis_state === "no_main" ? "没有形成可用的说明" : "数据还不够";
+      sec.appendChild(h("p", "stream-analysis-progress", title));
+      const reasons = (Array.isArray(expression.blockers) ? expression.blockers : [])
+        .map((item) => (item && typeof item.text === "string" ? item.text.trim() : ""))
+        .filter(Boolean);
+      if (reasons.length) sec.appendChild(h("div", "stream-analysis-caption", reasons.join(" ")));
+      appendAdviceBasis(sec, profile);
+      appendOverviewAction(sec, profile);
+      appendOverviewLimits(sec, profile);
+      return sec;
+    }
+    // 概览本身由本地事实单组装，不依赖模型。说明还在生成时也先把本地这条
+    // 「现在可以做什么」放出来；等说明完成后再自动换成完整结果，而不是让整块
     // 停在「建议正在生成」。
     const headline = typeof ov?.headline === "string" && ov.headline.trim()
       ? ov.headline.trim()
@@ -395,7 +522,8 @@
       }
       sec.appendChild(h("p", "stream-analysis-progress", headline));
       if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
-      const note = h("div", "stream-analysis-caption", "解读还在生成，这条方向建议先按本地记录给出。");
+      appendAdviceBasis(sec, profile);
+      const note = h("div", "stream-analysis-caption", "说明还在生成，这条方向建议先按本地记录给出。");
       note.dataset.role = "overview-pending-note";
       note.setAttribute("role", "status");
       sec.appendChild(note);
@@ -416,6 +544,7 @@
 
     sec.appendChild(h("p", "stream-analysis-progress", headline));
     if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
+    appendAdviceBasis(sec, profile);
     appendOverviewAction(sec, profile);
     appendOverviewLimits(sec, profile);
     return sec;
@@ -446,12 +575,21 @@
     }
   }
 
+  /**
+   * P3：建议目前仍由 main_type 驱动。它可以是建议，但不能借“结论”的名字出现；
+   * 在事件结论成为主结论后，这里必须明确告诉读者它按什么生成。
+   */
+  function appendAdviceBasis(sec, profile) {
+    if (profile?.advice?.basis !== "main_type") return;
+    sec.appendChild(h("div", "stream-analysis-caption", "这条建议按情况类型给出，不是上方的模型事件结论。"));
+  }
+
   /** 依据区：默认折叠的雕塑感抽屉模块，点击按需展开精确数字。 */
   function renderEvidence(expression) {
     const fold = h("details", "aw-acc");
     fold.dataset.block = "evidence";
     // 依据是普通用户核对「这段话凭什么」的直接入口，默认展开；
-    // 读者可以先看解读，再往下核对每条结论对应的数字与事实。
+    // 读者可以先看说明，再往下核对模型事件与说明对应的数字与事实。
     fold.open = true;
     const items = Array.isArray(expression?.evidence) ? expression.evidence.filter((e) => e && typeof e.text === "string" && e.text) : [];
     const sum = h("summary");
@@ -463,7 +601,7 @@
     const body = h("div", "aw-acc-body");
     if (items.length === 0) {
       const copy = expression && expression.reason === "pending"
-        ? "解读生成后，这里会列出对应的依据。"
+        ? "说明生成后，这里会列出对应的依据。"
         : "这次没有可列的依据。";
       body.appendChild(h("div", "stream-analysis-caption", copy));
     } else {
@@ -488,8 +626,8 @@
     const ai = profile.ai ?? {};
     let state;
     if (expression && expression.reason === "pending") state = pendingExhausted
-      ? "解读仍在生成 · 可以点刷新重试 · 依据为本地计算"
-      : "解读正在生成 · 依据为本地计算";
+      ? "这次没有等到说明 · 可以点刷新重试 · 依据为本地计算"
+      : "说明正在生成 · 依据为本地计算";
     else if (expression && expression.available === true) state = "依据为本地计算";
     else state = "依据为本地计算";
 
@@ -498,6 +636,10 @@
       foot.appendChild(h("span", "stream-analysis-notes", "未连接模型"));
     }
     sec.appendChild(foot);
+    const scopeNote = profile?.scope?.account_note;
+    if (typeof scopeNote === "string" && scopeNote.trim()) {
+      sec.appendChild(h("div", "stream-analysis-caption", scopeNote.trim()));
+    }
     return sec;
   }
 

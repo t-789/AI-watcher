@@ -17,6 +17,7 @@
 
 import { createHash } from "node:crypto";
 import { runModels } from "../../core/stream-analysis/newlogic/index.mjs";
+import { th } from "../../core/stream-analysis/newlogic/00_baseline.mjs";
 import { buildFactSheet } from "../../core/stream-analysis/expression/facts.js";
 import { isPrimaryRecommendationExposure } from "../primary-exposure.js";
 
@@ -169,11 +170,86 @@ export function createProfileService({
     }
   }
 
+  /**
+   * 先判断“这份事实单够不够生成解读”，再决定是否启动模型。
+   *
+   * 这里只复用现有模型门槛（N_MIN / ACC_MIN），不新造阈值：
+   *   - 曝光样本不够 → 数据不足；
+   *   - 点开样本不够 → 数据不足；
+   *   - 数据够但没有任何 claim → no_claims；
+   *   - 有 claim 但没有可成句的主结论 → no_main。
+   *
+   * analysis_state 与 reason 分开：reason 保持旧客户端兼容，analysis_state 给前端明确说“哪里不够”。
+   */
+  function sufficiencyOf(sheet) {
+    const blockers = [];
+    const exposures = Number(sheet?.window?.exposures);
+    const accepted = Number(sheet?.base?.opens?.accepted);
+    const needExposures = th("N_MIN");
+    const needOpens = th("ACC_MIN");
+    if (Number.isFinite(exposures) && exposures < needExposures) {
+      blockers.push({
+        code: "few_samples",
+        text: "这段时间的推荐记录还不到 " + needExposures + " 条，先不判断。",
+        count: exposures,
+        need: needExposures,
+      });
+    }
+    if (Number.isFinite(accepted) && accepted < needOpens) {
+      blockers.push({
+        code: "few_opens",
+        text: "这段时间点开的还不到 " + needOpens + " 条，先不判断。",
+        count: accepted,
+        need: needOpens,
+      });
+    }
+    if (blockers.length) return { state: "insufficient", blockers };
+
+    const claims = Array.isArray(sheet?.claims) ? sheet.claims : [];
+    const mains = Array.isArray(sheet?.judgements?.main) ? sheet.judgements.main : [];
+    if (claims.length === 0) {
+      return {
+        state: "no_claims",
+        blockers: [{ code: "no_claims", text: "目前没有能成立的分析结论。" }],
+      };
+    }
+    if (mains.length === 0) {
+      return {
+        state: "no_main",
+        blockers: [{ code: "no_main", text: "目前没有形成可解读的主结论。" }],
+      };
+    }
+    return { state: "ok", blockers: [] };
+  }
+
+  /** 数据不足/无主结论时，不启动模型，直接给一个“可解释的不可用结果”。 */
+  function blockedExpression(sheet, sufficiency) {
+    // 空库仍沿用 no_claims（旧客户端/旧测试兼容）；有 claim 但样本不足时用 insufficient，
+    // 让新客户端能把它和“模型正在生成”明确区分开。
+    const hasClaims = Array.isArray(sheet?.claims) && sheet.claims.length > 0;
+    const reason = sufficiency.state === "insufficient" && hasClaims ? "insufficient" : "no_claims";
+    return shapeExpression({
+      available: false,
+      reason,
+      readout: [],
+      evidence: [],
+      overview: sheet?.overview ?? null,
+      model: null,
+      cached: false,
+      dropped: [],
+      coverageMissing: [],
+      judgementMissing: [],
+      attempts: null,
+      overview_ok: !!(sheet?.overview),
+    }, sufficiency);
+  }
+
   /** 表述层输出整形：字段固定，缺失一律按不可用处理。 */
-  function shapeExpression(result) {
+  function shapeExpression(result, sufficiency = null) {
     return {
       available: result?.available === true,
       reason: typeof result?.reason === "string" ? result.reason : "failed",
+      ...(sufficiency ? { analysis_state: sufficiency.state, blockers: sufficiency.blockers } : {}),
       readout: Array.isArray(result?.readout) ? result.readout : [],
       evidence: Array.isArray(result?.evidence) ? result.evidence : [],
       // partial=true：主结论全覆盖但有一段落没通过措辞规则，被略去（不改变"有没有解读"）。
@@ -200,20 +276,23 @@ export function createProfileService({
   function adviceOfSheet(sheet) {
     const a = sheet?.advice ?? null;
     if (!a || !a.text) return null;
-    const out = { action: a.action ?? null, text: a.text };
+    // 这条建议仍由 stages.adviceOf 按 main_type / 未点开 / 消失类目生成；它不是模型事件结论。
+    // 显式带 basis，界面必须把它标成“按情况类型”的建议，不能混进上方的事件结论。
+    const out = { action: a.action ?? null, text: a.text, basis: "main_type" };
     if (a.action === "search" && typeof a.query === "string" && a.query) {
       out.search = { query: a.query, url: SEARCH_BASE + encodeURIComponent(a.query) };
     }
     return out;
   }
 
-  function pendingExpression(sheet = null) {
+  function pendingExpression(sheet = null, sufficiency = null) {
     // 概览是本地组装的（不靠模型），所以解读还在生成时也先把「现在可以做什么」
     // 交给前端——否则用户会对着「建议正在生成」等一整轮模型，明明本地已经有内容。
     const overview = sheet?.overview ?? null;
     return {
       available: false,
       reason: "pending",
+      ...(sufficiency ? { analysis_state: sufficiency.state, blockers: sufficiency.blockers } : {}),
       pending: true,
       readout: [],
       evidence: [],
@@ -259,9 +338,13 @@ export function createProfileService({
    */
   async function expressFor(sheet, inlineWaitMs, fresh = false) {
     if (!express || !sheet) return null;
-    if ((sheet.claims ?? []).length === 0 || express.available !== true) {
+    // 没配模型时先走既有的 no_key/no_exit/no_claims 顺序：这不是数据不足，
+    // 用户需要知道的是“还没连接模型”，不能被“记录不够”盖掉。
+    if (express.available !== true) {
       return shapeExpression(await express.express(sheet));
     }
+    const sufficiency = sufficiencyOf(sheet);
+    if (sufficiency.state !== "ok") return blockedExpression(sheet, sufficiency);
 
     const key = sheetKey(sheet);
     const signature = signatureOf(sheet);
@@ -279,22 +362,28 @@ export function createProfileService({
       try { express.invalidate?.(sheet); } catch { /* 旧版本没有这个方法也不影响 */ }
     }
     let job = expressJobs.get(key) ?? null;
+    // 已有同实质内容的在跑任务：复用它，不让不同事实单/数字小抖的请求无限开任务，
+    // 也不让另一个 sheet 的任务把当前 sheet 挡成 pending。
+    if (!job) {
+      for (const candidate of expressJobs.values()) {
+        if (candidate.status === "running" && candidate.signature === signature) {
+          job = candidate;
+          break;
+        }
+      }
+    }
     // 失败了不每次轮询都重打一次模型：隔一分钟再试
     if (job && job.status === "done" && (job.value?.reason === "failed" || job.value?.reason === "noncompliant")
       && now() - (job.at ?? 0) > EXPRESS_RETRY_MS) {
       job = null;
     }
     if (!job) {
-      // 1) 已经有一个在跑 → 不再开第二个。
-      //    面板追"还在生成"时，数据的小幅变动会让 key 变掉；不拦就会一边跑一边再开一个，
-      //    用户看到的就是"又请求了一次，说一样的话"。
-      if (!fresh && hasRunningJob()) return pendingExpression(sheet);
-      // 2) 最近一次结论与这次实质相同（只是数字动了几条）→ 直接复用，不再调模型。
+      // 最近一次结论与这次实质相同（只是数字动了几条）→ 直接复用，不再调模型。
       //    复用时会带上那次算出来的依据文本；它与当前数字的差别在一条两条的量级，
       //    真正的变化（结论翻面、主类型变了）走不进这条分支。
       if (lastValue && lastValue.signature === signature && now() - lastValue.at < EXPRESS_REUSE_MS) {
         // 概览是本地的，按当前事实单重给；四段话与依据沿用上一次（差别只在一条两条数字）。
-        return shapeExpression({ ...lastValue.value, overview: sheet.overview ?? lastValue.value.overview ?? null, cached: true });
+        return shapeExpression({ ...lastValue.value, overview: sheet.overview ?? lastValue.value.overview ?? null, cached: true }, sufficiency);
       }
       if (expressJobs.size >= EXPRESS_JOB_MAX) expressJobs.delete(expressJobs.keys().next().value);
       const jobGen = resetGen;
@@ -302,7 +391,7 @@ export function createProfileService({
         log("[mine] expression failed", e && e.message);
         return { available: false, reason: "failed", readout: [], evidence: [], overview: null, dropped: [], coverageMissing: [] };
       });
-      job = { status: "running", promise, at: now(), value: null };
+      job = { status: "running", promise, at: now(), value: null, signature };
       expressJobs.set(key, job);
       promise.then((value) => {
         job.value = value;
@@ -312,16 +401,11 @@ export function createProfileService({
         if (jobGen === resetGen && value && value.available) lastValue = { at: now(), signature, value };
       });
     }
-    if (job.status === "done") return shapeExpression(job.value);
+    if (job.status === "done") return shapeExpression(job.value, sufficiency);
 
     const raced = await raceWith(job.promise, inlineWaitMs);
-    if (raced) return shapeExpression(raced);
-    return pendingExpression(sheet);
-  }
-
-  function hasRunningJob() {
-    for (const job of expressJobs.values()) if (job.status === "running") return true;
-    return false;
+    if (raced) return shapeExpression(raced, sufficiency);
+    return pendingExpression(sheet, sufficiency);
   }
 
   /**
@@ -337,6 +421,14 @@ export function createProfileService({
     const profile = {
       config_hash: configHash,
       taxonomy_version: taxonomyVersion,
+      // 统计范围（2026-12-18）：用户真实数据来自本机，且当前没有 B 站账号标识。
+      // 只披露范围，不新增账号采集；同一数据目录下多个账号的记录不能被此接口区分。
+      scope: {
+        window_days: WINDOW_DAYS,
+        runs: "all",
+        account: "not_separated",
+        account_note: "本机最近 30 天、跨全部运行记录合并分析；不采集 B 站账号标识，同一数据目录下的多个账号会合并。",
+      },
       ai: {
         enabled: true,
         mode: express ? (express.available ? "live" : "degraded") : "local",
@@ -352,6 +444,8 @@ export function createProfileService({
 
     if (!models) {
       profile.models_version = null;
+      profile.event_report = null;
+      profile.conclusion = null;
       profile.expression = { available: false, reason: "no_facts", readout: [], evidence: [], overview: null, dropped: [], coverage_missing: [] };
       return profile;
     }
@@ -379,6 +473,11 @@ export function createProfileService({
     profile.uncalibrated = Array.isArray(models.diagnostics?.uncalibrated) ? models.diagnostics.uncalibrated : [];
 
     const sheet = buildFactSheet(models, { conclusionContract: true });
+    // 模型事件报告（2026-12-18）：区别于 stages 里的记录条件。它是本地投影，
+    // 不经过模型，也不参与第④段结论契约；界面据此先列“实际判出的事件”。
+    profile.event_report = sheet.event_report ?? null;
+    // 结论对象只来自实际模型事件；情况类型随行但不充当结论。
+    profile.conclusion = sheet.event_conclusion ?? null;
     // 2026-12-12（四步改造）：建议由**本地**拼（`stages.advice`），走前端唯一的建议出口
     // `profile.advice.action === "search"` + `profile.advice.search.{url,query}`（panel.js:344–351）。
     // 注意同名不同义：`buildBallModels` 里的 `advice` 是打断限流配置（cooldown / per_session），
