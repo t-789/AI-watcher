@@ -83,7 +83,7 @@ for (const [stance, weak, strong] of [
       assert.equal(result.assessment, count === 1 ? weak : strong);
       assert.equal(result.assessment_label, ASSESSMENT_LABELS[result.assessment]);
       assert.equal(result.auto_open_eligible, stance === "contradict" && count === 2);
-      assert.equal(gapOf(result), null);
+      assert.equal(gapOf(result), stance === "contradict" && count === 1 ? "single_contradict" : null);
     }
   });
 }
@@ -775,4 +775,3 @@ test("2026-12-08a 来源目录扩宽与出处识别：新增一二级域名、�
   assert.equal(byHint.tier, 2);
   assert.equal(byHint.origin, "新华社／新华网");
 });
-

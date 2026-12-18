@@ -23,7 +23,7 @@
   {"host":"canon.com.cn","publisher":"佳能","scope":"佳能官方相机镜头产品规格与支持文档","reason":"负责发布对应原始记录","path":"^/(?:product|support|front)(?:/|$)","claim":"佳能|Canon|EOS|RF|EF","category":"vendor"},
   {"host":"cas.cn","publisher":"中国科学院","scope":"中国科学院发布的正式科研进展、公报与机构信息","reason":"负责发布对应原始记录","path":"^/(?:syky|yx|kxcb|xw|tzgg|gjhz|rc)(?:/|$)","aliases":["中科院","中国科学院"]},
   {"host":"catl.com","publisher":"宁德时代","scope":"宁德时代官方电池参数、公告与技术发布","reason":"负责发布对应原始记录","path":"^/(?:news|solution|research|investor)(?:/|$)","claim":"宁德时代|CATL|麒麟电池|神行电池|骁遥|钠离子","category":"vendor"},
-  {"host":"cdc.gov","publisher":"美国疾控中心","scope":"美国疾控中心发布的流行病学数据、疫苗与健康指南","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["美国疾控中心","CDC"]},
+  {"host":"cdc.gov","publisher":"美国疾控中心","scope":"美国疾控中心发布的流行病学数据、疫苗与健康指南","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["美国疾控中心","CDC"],"suffix":true},
   {"host":"cea.gov.cn","publisher":"中国地震局","scope":"中国地震局发布的地震速报、烈度标准与防震资料","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb|wszx|ask)(?:/|$)","aliases":["中国地震局","中国地震台网"]},
   {"host":"cell.com","publisher":"Cell","scope":"Cell Press 系列同行评议生命科学论文","reason":"同行评议学术期刊一手发表记录","path":"^/(?:cell|neuron|immunity|cancer-cell|molecular-cell|current-biology|joule|matter)/","aliases":["Cell","《细胞》"]},
   {"host":"census.gov","publisher":"美国人口普查局","scope":"美国人口普查局发布的人口、经济普查与贸易统计","reason":"负责发布对应原始记录","exclude":"/(?:search)(?:/|$)","aliases":["美国人口普查局"]},
@@ -60,7 +60,7 @@
   {"host":"ema.europa.eu","publisher":"欧洲药品管理局","scope":"欧洲药品管理局发布的药品审批与安全评估文件","reason":"负责发布对应原始记录","exclude":"/(?:search)(?:/|$)","aliases":["欧洲药品管理局","EMA"]},
   {"host":"esa.int","publisher":"欧洲航天局","scope":"欧空局官方任务与科学发布","reason":"负责发布对应原始记录","exclude":"/(?:search|shop)(?:/|$)","aliases":["欧洲航天局","欧空局","ESA"],"suffix":true},
   {"host":"fao.org","publisher":"联合国粮农组织","scope":"联合国粮农组织发布的粮食产量、价格指数与农业统计","reason":"负责发布对应原始记录","exclude":"/(?:search)(?:/|$)","aliases":["联合国粮农组织","FAO"]},
-  {"host":"fda.gov","publisher":"美国食品药品监督管理局","scope":"美国 FDA 发布的药品医疗器械审批、召回与安全通告","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["美国食药监局","FDA"]},
+  {"host":"fda.gov","publisher":"美国食品药品监督管理局","scope":"美国 FDA 发布的药品医疗器械审批、召回与安全通告","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["美国食药监局","FDA"],"suffix":true},
   {"host":"federalreserve.gov","publisher":"美联储","scope":"美联储发布的利率决议、货币政策报告与经济数据","reason":"负责发布对应原始记录","exclude":"/(?:search)(?:/|$)","aliases":["美联储","美国联邦储备委员会"]},
   {"host":"flk.npc.gov.cn","publisher":"全国人大","scope":"国家法律法规数据库收录的正式法律、行政法规与司法解释文本","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb|wszx|ask)(?:/|$)","aliases":["国家法律法规数据库","全国人大","全国人大常委会"]},
   {"host":"fmprc.gov.cn","publisher":"外交部","scope":"外交部发布的正式声明、条约公告与外事信息","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb|wszx|ask)(?:/|$)","aliases":["外交部"]},
@@ -126,7 +126,7 @@
   {"host":"nhc.gov.cn","publisher":"国家卫生健康委员会","scope":"国家卫健委发布的免疫规划、卫生标准与公报","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb)(?:/|$)","aliases":["国家卫健委","国家卫生健康委","国家卫生健康委员会"]},
   {"host":"nhsa.gov.cn","publisher":"国家医疗保障局","scope":"国家医保局发布的医保目录、统计公报与政策文件","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb|wszx|ask)(?:/|$)","aliases":["国家医保局","医保局","国家医疗保障局"]},
   {"host":"nia.gov.cn","publisher":"国家移民管理局","scope":"国家移民管理局发布的出入境统计数据与签证政策","reason":"负责发布对应原始记录","exclude":"/(?:hdjl|zxft|lyb|wszx|ask)(?:/|$)","aliases":["国家移民管理局","移民局"]},
-  {"host":"nih.gov","publisher":"美国国立卫生研究院","scope":"NIH 官方医学研究发布与临床健康资料","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["NIH","美国国立卫生研究院"]},
+  {"host":"nih.gov","publisher":"美国国立卫生研究院","scope":"NIH 官方医学研究发布与临床健康资料","reason":"负责发布对应原始记录","exclude":"/(?:search|blogs)(?:/|$)","aliases":["NIH","美国国立卫生研究院"],"suffix":true},
   {"host":"nikon.com.cn","publisher":"尼康","scope":"尼康官方相机镜头产品规格与支持文档","reason":"负责发布对应原始记录","path":"^/(?:sc/product|sc/support|sc/news)(?:/|$)","claim":"尼康|Nikon|NIKKOR|尼克尔|Z[56789]","category":"vendor"},
   {"host":"nim.ac.cn","publisher":"中国计量科学研究院","scope":"国家计量科学研究院发布的计量基准与国际单位制修订资料","reason":"负责发布对应原始记录","exclude":"/(?:search|login)(?:/|$)","aliases":["中国计量科学研究院","中国计量院"]},
   {"host":"nintendo.com","publisher":"任天堂","scope":"任天堂官方主机规格与支持文档","reason":"负责发布对应原始记录","path":"^/(?:us|en-[a-z]{2}|jp|hk)/(?:switch|gaming-systems|support|whatsnew)(?:/|$)","claim":"任天堂|Nintendo|Switch|Joy-Con","category":"vendor"},
@@ -203,5 +203,9 @@
   {"host":"jamanetwork.com","publisher":"JAMA Network","scope":"JAMA 系列同行评议医学研究论文","reason":"同行评议学术期刊一手发表记录","path":"^/journals/"},
   {"host":"cochranelibrary.com","publisher":"Cochrane Library","scope":"Cochrane 系统综述与循证医学证据","reason":"权威循证医学系统综述数据库","path":"^/(?:cdsr/doi|central)/"},
   {"host":"nhs.uk","publisher":"英国 NHS","scope":"英国国家医疗服务体系疾病条目、健康生活栏目与临床指南","reason":"权威临床指南与公共卫生机构一手资料","path":"^/(?:conditions|live-well|symptoms|medicines|tests|tests-and-treatments|nhs-services|health-a-to-z|contraception)/","exclude":"^/(?:bbs|forum|user|search|question|exam|shiti)(?:/|$)","aliases":["NHS","NHS UK","英国国家医疗服务体系"]},
-  {"host":"cancer.gov","publisher":"美国国家癌症研究所（NCI）","scope":"NCI 官方癌症类型、风险因素、预防与治疗资料","reason":"美国国立卫生研究院下属国家癌症研究所发布的一手癌症医学资料；引用时核对页面更新日期","exclude":"/(?:search|espanol/buscar)(?:/|$)","aliases":["NCI","美国国家癌症研究所","National Cancer Institute"]}
+  {"host":"cancer.gov","publisher":"美国国家癌症研究所（NCI）","scope":"NCI 官方癌症类型、风险因素、预防与治疗资料","reason":"美国国立卫生研究院下属国家癌症研究所发布的一手癌症医学资料；引用时核对页面更新日期","exclude":"/(?:search|espanol/buscar)(?:/|$)","aliases":["NCI","美国国家癌症研究所","National Cancer Institute"],"suffix":true},
+  {"host":"nice.org.uk","publisher":"英国国家卫生与临床优化研究所（NICE）","scope":"临床指南、质量标准与健康技术评估（guidance / standards-and-indicators）","reason":"英国官方临床指南与评估机构发布的一手建议；引用时核对指南编号与更新日期","path":"^/(?:guidance|nice-guidance|standards-and-indicators|about)/","exclude":"/(?:search)(?:/|$)","aliases":["NICE","英国国家卫生与临床优化研究所"]},
+  {"host":"ecdc.europa.eu","publisher":"欧洲疾病预防控制中心（ECDC）","scope":"传染病监测、风险评估与公共卫生指南（/en/）","reason":"欧盟官方公共卫生机构发布的一手监测数据与指南","path":"^/en/","exclude":"/(?:search)(?:/|$)","aliases":["ECDC","欧洲疾病预防控制中心"]},
+  {"host":"canada.ca","publisher":"加拿大卫生部（Health Canada）","scope":"Health Canada 官方健康与安全页面（/en/health-canada/）","reason":"加拿大联邦卫生主管部门发布的官方健康信息与指南","path":"^/en/health-canada(?:/|\\.html$)","exclude":"/(?:search)(?:/|$)","aliases":["Health Canada","加拿大卫生部"]},
+  {"host":"health.gov","suffix":true,"publisher":"美国卫生与公众服务部（ODPHP）","scope":"健康促进、营养运动与疾病预防官方指南（health-topics / our-work / resources）","reason":"美国联邦卫生部门官方健康促进与预防指南","path":"^/(?:health-topics|our-work|resources|news|about|physical-activity|nutrition)(?:/|$)","exclude":"/(?:search)(?:/|$)","aliases":["ODPHP","美国卫生与公众服务部"]}
 ]

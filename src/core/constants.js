@@ -122,7 +122,8 @@ export const VERIFY = {
   // 2026-12-18a：Knowledge Track 语义 Judge、双轨分流与视频结束收尾核验；旧结论进入重核。
   // 2026-12-18b：泛化分轨（元数据不再推升 knowledge）、辟谣纠偏结论补抽、Knowledge 支持缺口护栏与 assessment 优先文案。
   // 2026-12-18c：二轮改写优先于 query_en 兜底、正文补查跨轮放行、健康/医学科普分轨补齐、Tier 2 英文相关性与权威医学/辟谣来源补充。
-  sourcePolicyVersion: "2026-12-18c",
+  // 2026-12-18d：单源反驳二轮补第二独立源（single_contradict）、双语二轮路由/首轮防稀释、官方健康来源系统扩容。
+  sourcePolicyVersion: "2026-12-18d",
   // 全局黑名单已移除，由各护航模式 VERIFY_PROFILES[mode].gate.eligibleTypes 分层控制。
   eligibleTypes: ["资讯", "教程", "评测"],
   eligibleTopics: ["news", "science", "tech", "study"],

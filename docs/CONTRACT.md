@@ -209,6 +209,14 @@ recent: {
 - 检索查询的禁用词口径独立于界面文案：查询允许「谣言 / 辟谣 / 真相 / 真的假的 / 不实 / 错误」，仍拦截「造谣 / 虚假 / 骗局 / 欺骗 / 假新闻」；`search_notes` 与 `verify` 诊断不新增字段。
 - 正文补查 `body_fetch` 以 `maxPerClaim=2` 放行同一断言跨首轮/二轮各 1 页（URL 去重）；`limit_attempts` 仍为每轮 8 次、每条 3 次。`scripts`/旧客户端无需解析新增字段。
 
+策略 `2026-12-18d` 兼容增补：`VERIFY.sourcePolicyVersion=2026-12-18d`、`CLAIM_PROMPT_VERSION=v23`、`PLAN_PROMPT_VERSION=v22`、`REFINE_PROMPT_VERSION=v9`，旧结论进入待重核。新增语义如下：
+
+- `gapOf` 新增缺口码 `single_contradict`：标准模式下 `weak_contradict` 或只有 1 票的 `strong_contradict` 进入二轮补查；guardian 已有单源自动展开门槛时不产生该缺口。
+- `search_notes.gap` 可为 `single_contradict`；`search_notes.refine` 增补 `single_contradict?: true`（本轮是单源反驳补第二独立源）与 `mode: "refine_zh" | "refine_en" | "query_en_direct" | "query_en_fallback" | "fallback"`（本轮实际采用的中英文路由/兜底路径）。
+- REFINE 输入可选 `query_en_candidate`（不进入 HTTP 契约，已纳入 `refineCacheKey`）；中文偏方/民俗语境下模型返回纯英文改写会被拒绝并回退中文原查询+学科后缀（内部停止原因 `local_remedy_zh_required`）。
+- 来源目录扩容只改变 `fact_source` 匹配与 `sourceOnTopic` 相关性，不新增 API 字段；`tier-1.json` 为 NIH/CDC/FDA/NCI 启用子域并新增 NICE/ECDC/Health Canada/health.gov，`tier-2.json` 新增医学机构/学会/医院/省级卫健委与科学辟谣来源。
+- `single_contradict` 二轮新来源在摘要只判 `irrelevant` 且 `relevant=true`/有 `missing` 时同样触发正文补查；常规模型预算已满时不再发起这次第二次外部检索。中文偏方/民俗下仅当模型英文改写被拒绝（`local_remedy_zh_required`）才回退中文原查询+学科后缀，且会过滤已在 `seen` 中的重复查询。
+
 策略 `2026-12-17d` 兼容增补：三档门控的 `gate.excludedTypes`（默认 `["课程"]`）先于类型放行检查，命中时返回 `not_applicable`（`「课程」类系统教学内容默认不自动核验`），手动 `override_gate` 仍可核验；`claim.context.en_aliases` 是规划器给出的、经代码校验的纯中文科学对象英文写法（≤2 个，3–48 字符，仅拉丁字母/空格/连字符/撇号、无数字），仅用于英文学术/科研来源的选源覆盖与主体绑定，`basis="cross_lang_academic"` 标识该通道；中文非型号近义主体（如「克隆小鼠/克隆鼠」「物理奖/物理学奖」）可记 `basis="compound_award_subject"` 等受控依据，型号/尺寸/版本/年份仍严格拦截。正文补查的轮次字段 `body_fetch` 增补 `attempts` 与 `limit_attempts`（`ledger.pages` 只计有效非空页）。`policy_version` / `evidence_policy_version` 变化后的旧结论进入待重核。
 
 | 字段 | 含义 |
@@ -227,8 +235,8 @@ recent: {
 | `search_notes.additional_sources` | 当前轮评估中从补充候选送判的来源 URL，首查另存于 `first_pass.additional_sources`。仅记录候选，不代表有效票 |
 | `search_notes.first_pass.lead_count` | 可供补查规划的参考线索数，最多 4 条 |
 | `search_notes.first_pass` | agent 首查含按需正文的 `assessment / reason / judged / primary_sources / body_outcome`。后两项来源计数均指送判来源 |
-| `search_notes.gap / missing` | 首查缺口码和逐来源缺失项去重列表 |
-| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数；适用时附 `knowledge_query_en`（`query_en` 兜底）、`aliases`（首轮百科抽出的英文学名）与 `homophone_correction`。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
+| `search_notes.gap / missing` | 首查缺口码（含 `no_sources / no_relevant / low_tier_only / single_source / single_contradict / conflict_condition` 等）和逐来源缺失项去重列表 |
+| `search_notes.refine / stop_reason` | 补查为 null 或 `{query, provider, ok, added, reason, before_reason}`，added 为新增 URL 数；适用时附 `mode`（`refine_zh / refine_en / query_en_direct / query_en_fallback / fallback`）、`single_contradict`、`knowledge_query_en`（`query_en` 兜底）、`aliases`（首轮百科抽出的英文学名）与 `homophone_correction`。停止原因可含 `refine_failed / no_added_evidence / model_unavailable / over_budget`，正常合并可为 null |
 | `search_notes.search_runs` | 按实际执行顺序记录 `{step, query, provider, ok, results, alternatives, fetched_at, recovered, dropped, reason}`。包含首查及实际调用的补查；历史记录可包含旧备用检索，`provider` 为该次返回方，`results` 为常规条数，`alternatives` 为候选池中另外保留的条数，`dropped.irrelevant` 只描述字面筛选，`fetched_at` 可定位对应缓存。旧记录可缺省 |
 
 `verdict`、`reason`、`counts`、`sources`、`related` 仍提供旧四档兼容视图：只使用同批实际送判的材料，且只有满足旧来源档位和原计票门槛的材料能贡献兼容结论。新档位始终使用 `fact_source.tier`，兼容行继续用 `tier` 表示旧档位。`text` 在存在 `assessment` 时按 assessment/assessment_sources 生成，旧记录缺 assessment 时才沿用旧四档文案，避免“正确但文案说资料不足”的自相矛盾。两条检索路径按 `assessment` 和 `assessment_reason` 决定补查，避免兼容字段带来的额外请求。

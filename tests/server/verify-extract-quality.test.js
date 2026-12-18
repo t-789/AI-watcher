@@ -151,8 +151,8 @@ test("匿名拦截顺序：attitude=rejected 的匿名原话走 author_rejected�
   assert.equal(planned.dropped.ambiguous_conflict, undefined);
 });
 
-test("版本递增：CLAIM_PROMPT_VERSION=v22、PLAN_PROMPT_VERSION=v20", () => {
+test("版本递增：CLAIM_PROMPT_VERSION=v23、PLAN_PROMPT_VERSION=v22", () => {
   const src = readFileSync(new URL("../../src/server/ai.js", import.meta.url), "utf8");
-  assert.match(src, /const CLAIM_PROMPT_VERSION = "v22";/);
-  assert.match(src, /const PLAN_PROMPT_VERSION = "v20";/);
+  assert.match(src, /const CLAIM_PROMPT_VERSION = "v23";/);
+  assert.match(src, /const PLAN_PROMPT_VERSION = "v22";/);
 });

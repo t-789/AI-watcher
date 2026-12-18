@@ -27,6 +27,30 @@ const ESCALATE_REASONS = new Set(["no_sources", "only_low_tier", "no_relevant"])
 const ENGLISH_RESEARCH_CLUE_RE = /[A-Za-z]{2,}|学术论文|论文|期刊|研究团队|研究小组|课题组|学者|教授|大学|实验室|研究院|研究所/;
 // 历史缓存/旧数据中可能混入 qualifiers 的纯统计数值：anchorsOf 跳过，避免把待核数值送入 scopeAnchors。
 const BARE_STAT_VALUE_RE = /^(?:约|大约|约为|超过|不足|近|超|不到)?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:万|亿|‰|%|％|万人|万对|亿元|万元|个百分点)$/;
+const HAN_CHAR_RE = /[\u3400-\u9fff]/;
+// 中文偏方/民俗/本土语境：不主动切英文查询，避免把第二轮浪费在域外语料上。
+// 同时匹配「吃/喝/敷/贴… + 某物 + 治」这类典型食疗/偏方句式。
+const LOCAL_REMEDY_CONTEXT_RE = /(?:偏方|土方|祖传|秘方|食疗|药膳|穴位|经络|艾灸|拔罐|刮痧|上火|湿气|补肾|壮阳|排毒|气血|脾胃|阴虚|阳虚|寒性|热性|中药|草药|药酒|泡脚|(?:吃|喝|用|敷|贴|涂|嚼|吞|泡)[^。；，\n]{1,10}(?:能|可以|可|用来|有助于)?治)/;
+function isLocalRemedyClaim(claim) {
+  const text = [claim?.text, claim?.context?.entity, ...(Array.isArray(claim?.context?.qualifiers) ? claim.context.qualifiers : [])]
+    .filter((part) => typeof part === "string" && part).join(" ");
+  return LOCAL_REMEDY_CONTEXT_RE.test(text);
+}
+function sourceLooksChinese(source) {
+  try {
+    if (new URL(String(source?.url ?? "")).hostname.toLowerCase().endsWith(".cn")) return true;
+  } catch {
+    // 无有效 URL 时继续按文本判断
+  }
+  const text = `${source?.title ?? ""} ${source?.snippet ?? ""}`;
+  const han = (text.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  return han >= 4 && han * 2 >= latin;
+}
+function decisiveContradictSources(list) {
+  return (Array.isArray(list) ? list : []).filter((source) => source
+    && source.stance === "contradict" && (source.fact_source?.tier ?? source.tier ?? 3) <= 2);
+}
 
 // 英文正文定位词：从问题/检索查询/待核证据里取长度 ≥3 的拉丁实词，剔除常见停用词。
 const ENGLISH_LOCATOR_STOPWORDS = new Set([
@@ -142,6 +166,14 @@ export function createVerifier(deps = {}) {
     return VERIFY_MODES.includes(deps.mode) ? deps.mode : "standard";
   };
   const currentProfile = (mode = currentMode()) => VERIFY_PROFILES[mode] ?? VERIFY_PROFILES.standard;
+  // 单源反驳补查的触发门槛与当前护航档位的自动展开策略对齐。
+  const gapOptionsForRun = () => {
+    const popup = currentProfile().popup;
+    return {
+      minContradict: Number.isFinite(popup.min_contradict_for_popup) ? popup.min_contradict_for_popup : VERIFY.thresholds.minIndependentContradict,
+      autoOpensWeak: Array.isArray(popup.auto_open_assessments) && popup.auto_open_assessments.includes("weak_contradict"),
+    };
+  };
   const scheduleFor = (profile) => {
     const base = profile.schedule;
     return {
@@ -1171,7 +1203,10 @@ export function createVerifier(deps = {}) {
       judged: claim.context?.focus_year ? withStance.map((s) => s.quote && !matchesFocusYear(claim.context.focus_year, s.quote)
         ? { ...s, stance: "irrelevant", downgraded: "condition_mismatch" } : s) : withStance, related, search: { ok: true }, judgeOk, now: t, checkedAt: found.notes?.fetched_at ?? t, videoMeta, mode, timeless });
     let verdict = aggregate();
-    if (ledger && judged.length && judgeOk && verdict.assessment_reason === "no_relevant") {
+    // 单源反驳（single_contradict）二轮新来源同样需要正文补查：摘要可能只截到「网传…」，
+    // 真正的反驳结论在正文里；pickBodyTargets 只选尚未计票的 relevant 摘要候选。
+    if (ledger && judged.length && judgeOk && (verdict.assessment_reason === "no_relevant" ||
+        gapOf(verdict, gapOptionsForRun()) === "single_contradict")) {
       body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal, { videoMeta });
       if (body?.stances) {
         withStance = await confirmKnowledgeContradictions(claim, body.stances, budget, signal);
@@ -1518,20 +1553,26 @@ export function createVerifier(deps = {}) {
           let evalRes = await evaluate(sub, found, now(), ctx.bodyLedger, scratch, [], signal, { videoMeta: ctx.videoMeta });
           subVerdict = evalRes.verdict;
           lastModel = evalRes.model ?? lastModel;
-          const partGap = gapOf(subVerdict);
-          const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex, nowMs: now() });
-          // Knowledge Track 子项二轮调度：先给 REFINE 证伪改写机会（v7）；
-          // 改写没有给出可用查询时，才用规划器给的 query_en 兜底（不额外消耗改写模型调用）。
+          const partGap = gapOf(subVerdict, gapOptionsForRun());
+          const partModelBudgetOk = budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+          const partBlocked = found.blocked ?? refineStopReason({ gap: partGap, budget: scratch, claimIndex, nowMs: now() })
+            ?? (partGap === "single_contradict" && !partModelBudgetOk ? "over_budget" : null);
+          // Knowledge Track 子项二轮调度：先给 REFINE 证伪改写机会；
+          // 中文偏方/民俗不主动切英文；单源反驳且首轮来源为中文时可直接用 query_en 找第二独立源。
+          const subLocalRemedy = isLocalRemedyClaim(sub);
+          const subFirstContradict = decisiveContradictSources(evalRes.judged);
+          const subContradictChinese = subFirstContradict.some(sourceLooksChinese);
+          const subBaseGap = ["no_sources", "low_tier_only", "no_relevant"].includes(partGap);
           const preferSubEn = !partBlocked && sub.track === "knowledge" && subQueryEn && !subSeen.includes(subQueryEn) &&
-            ["no_sources", "low_tier_only", "no_relevant"].includes(partGap) ? subQueryEn : null;
-          const subCanRefineModel = !partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound &&
-            budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+            (subBaseGap ? !subLocalRemedy : (partGap === "single_contradict" && subContradictChinese && !subLocalRemedy)) ? subQueryEn : null;
+          const directSubEn = partGap === "single_contradict" && subContradictChinese && !subLocalRemedy && Boolean(preferSubEn) && partModelBudgetOk;
+          const subCanRefineModel = !partBlocked && scratch.model + 2 <= scratch.limits.maxModelCallsPerRound && partModelBudgetOk;
           if (!partBlocked && (preferSubEn || subCanRefineModel)) {
             let claimForRefine = sub;
             let decision = { action: "stop", query: "", reason: "knowledge_query_en", degraded: false };
             let englishTerms = [];
             let refineCalled = false;
-            if (subCanRefineModel && typeof ai.refineSearchPlan === "function") {
+            if (subCanRefineModel && !directSubEn && typeof ai.refineSearchPlan === "function") {
               budgetSpend(scratch, { kind: "refine", claimIndex });
               budgetSpend(scratch, { kind: "model" });
               refineCalled = true;
@@ -1555,11 +1596,18 @@ export function createVerifier(deps = {}) {
                 leads: evalRes.leads ?? [],
                 asked: subSeen,
                 sources: (Array.isArray(evalRes.judged) ? evalRes.judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+                ...(preferSubEn ? { query_en_candidate: preferSubEn } : {}),
                 ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
                 ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
               }, { signal });
             }
-            const searchAccepted = decision.action === "search" && !decision.degraded;
+            // 中文偏方/民俗语境下，模型给出的纯英文改写不执行，改用中文原查询 + 学科后缀兜底。
+            let acceptedQuery = decision.action === "search" && !decision.degraded ? decision.query : "";
+            if (acceptedQuery && subLocalRemedy && !HAN_CHAR_RE.test(acceptedQuery)) {
+              acceptedQuery = "";
+              decision = { action: "stop", query: "", reason: "local_remedy_zh_required", degraded: false };
+            }
+            const searchAccepted = Boolean(acceptedQuery);
             const mergedCorrections = searchAccepted
               ? mergeQueryCorrections(claimForRefine.context?.query_corrections, decision.query_corrections)
               : claimForRefine.context?.query_corrections;
@@ -1575,10 +1623,13 @@ export function createVerifier(deps = {}) {
                 },
               };
             }
-            const refinedQuery = searchAccepted ? decision.query : "";
+            const refinedQuery = acceptedQuery;
             const useSubEn = !refinedQuery && Boolean(preferSubEn);
-            const refineQuery = refinedQuery || (useSubEn ? preferSubEn : "")
-              || (supplement && refineCalled ? originalSourceQuery(subPrimary, sub, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(sub, ctx.videoMeta, now()), englishTerms }) : "");
+            const subFallbackCandidate = (supplement || (subLocalRemedy && refineCalled && decision.reason === "local_remedy_zh_required"))
+              ? originalSourceQuery(subPrimary, sub, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(sub, ctx.videoMeta, now()), englishTerms: subLocalRemedy ? [] : englishTerms })
+              : "";
+            const subFallbackQuery = subFallbackCandidate && !subSeen.includes(subFallbackCandidate) ? subFallbackCandidate : "";
+            const refineQuery = refinedQuery || (useSubEn ? preferSubEn : "") || subFallbackQuery;
             if (refineQuery) {
               if (useSubEn && !refineCalled) budgetSpend(scratch, { kind: "refine", claimIndex });
               const second = await fetchOnce(refineQuery, "refine_search", supplement ?? search, 1, claimIndex);
@@ -1758,7 +1809,7 @@ export function createVerifier(deps = {}) {
     let stopReason = null;
     let refine = null;
 
-    const gap = gapOf(verdict);
+    const gap = gapOf(verdict, gapOptionsForRun());
     const firstPass = {
       assessment: verdict.assessment, reason: verdict.assessment_reason ?? null,
       judged: judged?.length ?? 0, primary_sources: (judged ?? []).filter((s) => s.fact_source?.tier === 1).length,
@@ -1768,10 +1819,14 @@ export function createVerifier(deps = {}) {
     const missing = [...new Set((judged ?? []).map((s) => s.missing).filter(Boolean))];
     const supplement = search?.supplement?.mode === "live" && !search.supplement.status?.().blocked
       ? search.supplement : null;
-    // Knowledge Track 二轮调度：先给 REFINE 证伪改写机会（健康/医学 v7 依赖它）；
-    // 改写没有给出可用查询时，才用规划器给的 query_en 兜底，不再无脑短路改写。
+    const localRemedy = isLocalRemedyClaim(searchClaim);
+    const firstContradict = decisiveContradictSources(judged);
+    const firstContradictChinese = firstContradict.some(sourceLooksChinese);
+    const baseKnowledgeGap = ["no_sources", "low_tier_only", "no_relevant"].includes(gap);
+    // Knowledge Track 二轮调度：先给 REFINE 证伪改写机会；
+    // 中文偏方/民俗不主动切英文；单源反驳且首轮来源为中文时可直接用 query_en 找第二独立源。
     const preferQueryEn = claim.track === "knowledge" && knowledgeQueryEn && !seen.includes(knowledgeQueryEn) &&
-      ["no_sources", "low_tier_only", "no_relevant"].includes(gap) ? knowledgeQueryEn : null;
+      (baseKnowledgeGap ? !localRemedy : (gap === "single_contradict" && firstContradictChinese && !localRemedy)) ? knowledgeQueryEn : null;
     // 第三条与第四条策略互斥：原中文专名在首轮百科结果中命中且能抽出可回溯学名时走英文二轮；
     // 否则只在专名零命中的缺口上启用同音兜底（复用同一个 refine 槽位）。
     const entityName = primaryEntityOf(searchClaim);
@@ -1783,15 +1838,19 @@ export function createVerifier(deps = {}) {
     const homophoneTrigger = !englishRound && Boolean(entityName) &&
       (gap === "no_sources" || ((gap === "low_tier_only" || gap === "no_relevant") && !entityPresent));
     // 首次检索就没跑成（额度/期限）时，停止原因就是那个原因，不要盖成"不可补查"
-    const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() });
+    const modelBudgetOk = budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+    const blocked = first.blocked ?? refineStopReason({ gap, budget: scratch, claimIndex, nowMs: now() })
+      ?? (gap === "single_contradict" && !modelBudgetOk ? "over_budget" : null);
     if (blocked) stopReason = blocked;
     else {
       const canRefineModel = scratch.model + 2 + (ctx.remainingClaims ?? 0) <= scratch.limits.maxModelCallsPerRound &&
         budgetCheck(scratch, { kind: "model", nowMs: now() }).ok;
+      // 单源反驳且首轮来源为中文：直接用已校验 query_en 找国际权威第二源，省一次改写模型调用。
+      const directQueryEn = gap === "single_contradict" && firstContradictChinese && !localRemedy && Boolean(preferQueryEn) && modelBudgetOk;
       let claimForRefine = searchClaim;
       let decision = { action: "stop", query: "", reason: "knowledge_query_en", degraded: false };
       let refineCalled = false;
-      if (canRefineModel && typeof ai.refineSearchPlan === "function") {
+      if (canRefineModel && !directQueryEn && typeof ai.refineSearchPlan === "function") {
         budgetSpend(scratch, { kind: "refine", claimIndex });
         budgetSpend(scratch, { kind: "model" });
         refineCalled = true;
@@ -1807,13 +1866,20 @@ export function createVerifier(deps = {}) {
           leads,
           asked: seen,
           sources: (Array.isArray(judged) ? judged : []).map((s) => ({ source_id: s.source_id, stance: s.stance, title: s.title, snippet: s.snippet, site: s.site })),
+          ...(preferQueryEn ? { query_en_candidate: preferQueryEn } : {}),
           ...(Object.keys(verifiedEntityAliases).length ? { verified_entity_aliases: verifiedEntityAliases } : {}),
           ...(homophoneTrigger ? { allow_homophone_correction: true } : {}),
         }, { signal });
-        record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
       }
+      // 中文偏方/民俗语境下，模型给出的纯英文改写不执行，改用中文原查询 + 学科后缀兜底。
+      let acceptedQuery = decision.action === "search" && !decision.degraded ? decision.query : "";
+      if (acceptedQuery && localRemedy && !HAN_CHAR_RE.test(acceptedQuery)) {
+        acceptedQuery = "";
+        decision = { action: "stop", query: "", reason: "local_remedy_zh_required", degraded: false };
+      }
+      if (refineCalled) record({ step: "refine", action: decision.action ?? "stop", query: decision.query ?? "", reason: decision.reason ?? null, at_ms: now() - startedAt });
       // 同音纠错只走独立的 context.homophone_correction 通道，不改写原句，也不混入普通 aliases。
-      const searchAccepted = decision.action === "search" && !decision.degraded;
+      const searchAccepted = Boolean(acceptedQuery);
       const mergedCorrections = searchAccepted
         ? mergeQueryCorrections(claimForRefine.context?.query_corrections, decision.query_corrections)
         : claimForRefine.context?.query_corrections;
@@ -1830,11 +1896,15 @@ export function createVerifier(deps = {}) {
         };
       }
       // 两家共用一次补查机会。查询被拒绝时只使用首轮已通过的关键词，不发送被拒的改写。
-      const refinedQuery = searchAccepted ? decision.query : "";
+      const refinedQuery = acceptedQuery;
       const useQueryEn = !refinedQuery && Boolean(preferQueryEn);
+      const fallbackCandidate = (supplement || (localRemedy && refineCalled && decision.reason === "local_remedy_zh_required"))
+        ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now()), englishTerms: localRemedy ? [] : englishTerms })
+        : "";
+      const fallbackQuery = fallbackCandidate && !seen.includes(fallbackCandidate) ? fallbackCandidate : "";
       const query = refinedQuery
         || (useQueryEn ? preferQueryEn : "")
-        || (supplement ? originalSourceQuery(primaryQuery, searchClaim, { topics: ctx.videoMeta?.topics, timeless: isTimelessAcademicClaim(searchClaim, ctx.videoMeta, now()), englishTerms }) : "");
+        || fallbackQuery;
       if (!query) {
         stopReason = !canRefineModel ? "over_budget"
           : typeof ai.refineSearchPlan !== "function" ? "model_unavailable"
@@ -1851,7 +1921,11 @@ export function createVerifier(deps = {}) {
         }
         seen.push(query);
         const second = await fetchOnce(query, "refine_search", supplement ?? search);
+        const refineMode = useQueryEn ? (refineCalled ? "query_en_fallback" : "query_en_direct")
+          : refinedQuery ? (HAN_CHAR_RE.test(refinedQuery) ? "refine_zh" : "refine_en") : "fallback";
         refine = { query, provider: second.provider ?? null, ok: second.ok === true, added: 0, reason: second.ok ? null : second.notes?.reason ?? "unreachable", before_reason: verdict.assessment_reason ?? null,
+          mode: refineMode,
+          ...(gap === "single_contradict" ? { single_contradict: true } : {}),
           ...(useQueryEn ? { knowledge_query_en: true } : {}),
           ...(englishRound ? { aliases: englishTerms } : {}),
           ...(decision.action === "search" && decision.homophone_correction ? { homophone_correction: decision.homophone_correction } : {}),

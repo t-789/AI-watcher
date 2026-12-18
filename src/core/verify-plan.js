@@ -15,10 +15,10 @@ export const HARD_ANCHOR_KINDS = Object.freeze(["entity", "model", "year"]);
 export const DEFERRED_REASONS = Object.freeze(["ambiguous_entity", "missing_condition", "common_knowledge", "pending_budget", "not_assertion"]);
 // 缺口码：由判定结果的原因映射而来，模型只看到码，不看我们的内部措辞。
 export const GAPS = Object.freeze([
-  "no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition", "thin_support", "service_failure", "judge_failure",
+  "no_sources", "no_relevant", "low_tier_only", "single_source", "single_contradict", "conflict_condition", "thin_support", "service_failure", "judge_failure",
 ]);
 // 这些缺口值得再查一次；服务故障、阈值类缺口与"判断没跑成"不靠改写查询解决。
-export const REFINABLE_GAPS = Object.freeze(["no_sources", "no_relevant", "low_tier_only", "single_source", "conflict_condition"]);
+export const REFINABLE_GAPS = Object.freeze(["no_sources", "no_relevant", "low_tier_only", "single_source", "single_contradict", "conflict_condition"]);
 export const STOP_REASONS = Object.freeze([
   "model_stop", "model_unavailable", "not_refinable", "empty_query", "url_in_query", "banned_word", "lost_anchor",
   "duplicate_query", "too_few_terms", "over_budget", "deadline", "rewrite_used", "no_added_evidence", "refine_failed",
@@ -273,10 +273,23 @@ export function buildPlan(raw, input = {}) {
 }
 
 // ---- 判定结果 → 缺口码 ----
-export function gapOf(verdict) {
+// 错误召回缺口：已有单源反驳（或弱反驳），但还没达到标准模式的双独立源弹窗门槛。
+// 用 options.minContradict / autoOpensWeak 与当前护航档位的弹窗策略对齐：
+// - standard：min=2、不自动放行 weak_contradict → 单源 weak / 单票 strong 都需补查；
+// - guardian：min=1、已自动放行 weak_contradict → 已有单源错误提醒，不再额外补查。
+export function gapOf(verdict, options = {}) {
   if (!verdict) return null;
   const current = hasAssessment(verdict);
-  if ((current ? verdict.assessment : verdict.verdict) !== "undetermined") return null;
+  const assessment = current ? verdict.assessment : verdict.verdict;
+  if (current && (assessment === "weak_contradict" || assessment === "strong_contradict")) {
+    const minContradict = Number.isFinite(options?.minContradict) ? Number(options.minContradict) : VERIFY.thresholds.minIndependentContradict;
+    const counts = verdict.assessment_counts?.contradict;
+    const votes = counts ? (Number(counts.tier1) || 0) + (Number(counts.tier2) || 0) : 1;
+    const weakNeedsMore = assessment === "weak_contradict" && options?.autoOpensWeak !== true;
+    if (weakNeedsMore || votes < minContradict) return "single_contradict";
+    return null;
+  }
+  if (assessment !== "undetermined") return null;
   // 网页补查不能确认原话中缺失的年份数位。
   if (current && verdict.assessment_reason === "year_uncertain") return null;
   return GAP_OF_REASON[current ? verdict.assessment_reason : verdict.reason] ?? "no_relevant";

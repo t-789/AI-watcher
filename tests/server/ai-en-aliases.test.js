@@ -24,15 +24,15 @@ function planContext(enAliases, entry = {}) {
   return out.claims[0].context;
 }
 
-test("版本递增：PLAN_PROMPT_VERSION=v20、STANCE_PROMPT_VERSION=v39，提示词含新规则", () => {
+test("版本递增：PLAN_PROMPT_VERSION=v22、STANCE_PROMPT_VERSION=v39，提示词含新规则", () => {
   const src = readFileSync(new URL("../../src/server/ai.js", import.meta.url), "utf8");
-  assert.match(src, /const PLAN_PROMPT_VERSION = "v20";/);
+  assert.match(src, /const PLAN_PROMPT_VERSION = "v22";/);
   assert.match(src, /const STANCE_PROMPT_VERSION = "v39";/);
   assert.match(src, /2–8 字核心实体名/);
   assert.match(src, /context\.en_aliases 是代码校验过的纯中文 entity 的英文写法/);
   const sources = DIATOM_SOURCES;
-  assert.equal(planCacheKey(sources), planCacheKey(sources, "v20"));
-  assert.notEqual(planCacheKey(sources), planCacheKey(sources, "v19"));
+  assert.equal(planCacheKey(sources), planCacheKey(sources, "v22"));
+  assert.notEqual(planCacheKey(sources), planCacheKey(sources, "v21"));
 });
 
 test("validatePlanClaims：合法 en_aliases 校验后写入 context，trim 并大小写不敏感去重、最多 2 个", () => {
