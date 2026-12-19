@@ -12,7 +12,7 @@ import { createLocalLabel, LOCAL_LABEL_VERSION } from "./local-label.js";
 import { loadStreamAnalysisConfig, checkStreamAnalysisConfig } from "./stream-analysis/config.js";
 import { createVerifier } from "./verifier.js";
 import { createPerspectives } from "../features/perspectives/service.js";
-import { createVerificationSearch, createSearch, createSourceLinkChecker, createPageReader, createRelayFeedbackSender } from "./search.js";
+import { createBochaJev, createVerificationSearch, createSearch, createSourceLinkChecker, createPageReader, createRelayFeedbackSender } from "./search.js";
 import { createClock } from "./clock.js";
 import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
@@ -99,7 +99,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   });
   const appAdminToken = String(process.env.APP_ADMIN_TOKEN ?? "").trim();
   const managedByApp = appAdminToken.length >= 16;
-  let runtimeOverride = { mode: "offline", model: null, search: null, account: null };
+  let runtimeOverride = { mode: "offline", model: null, search: null, account: null, jev: null };
   // 不要把错误吞成 null：出口需要区分「没有配置」与「钥匙串暂时不可用/密文解不开」，
   // 否则设置页会把已锁定的配置报成"还没保存"。（ai.js / search.js 自己会 catch 并各自降级。）
   const readModelConfig = () => {
@@ -115,6 +115,15 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       return { ...runtimeOverride.search };
     }
     return credentialStore.read({ service: "search" });
+  };
+  // 语义兜底复用检索凭据：relay 走中转站派生的 Jev 地址，byok/本地凭据复用博查 key 直连官方 Jev。
+  const readJevConfig = () => {
+    if (managedByApp) {
+      if (runtimeOverride.mode === "offline" || !runtimeOverride.jev?.key) return null;
+      return { ...runtimeOverride.jev };
+    }
+    const cfg = credentialStore.read({ service: "search" });
+    return cfg?.key ? { key: cfg.key } : null;
   };
   const perspectivesMode = process.env.PERSPECTIVES_ENABLED;
   const ai = createAI({
@@ -173,6 +182,9 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
   if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
   const search = choice === "none" ? null : makeSearch();
+  // 语义兜底客户端：与检索共用唯一外部请求出口（search.js），失败静默降级，不阻塞核验主路径。
+  // SEARCH_PROVIDER=none 关闭在线检索时同步不创建语义兜底客户端；其余情况失败静默降级。
+  const jev = choice === "none" ? null : createBochaJev({ resolveConfig: readJevConfig, cachePath: join(dir, "jev-cache.jsonl") });
   const getManagedStatus = () => {
     if (!managedByApp) return null;
     const modelConfigured = runtimeOverride.mode !== "offline" && Boolean(runtimeOverride.model?.key);
@@ -213,6 +225,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
         }
       } else {
         await search?.refresh?.();
+        await jev?.refresh?.();
       }
     },
   });
@@ -220,11 +233,12 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
   // 真实的 ai.mode，例如浏览分析的 AI 改写不会因为凭据还没读完而停在关闭态。
   await ai.refresh();
   await search?.refresh?.();
+  await jev?.refresh?.();
   // 标准模式默认按缺口补查；显式配置可单独关闭规划或正文。
   const strategy = String(process.env.VERIFY_SEARCH_STRATEGY ?? "agent").toLowerCase() === "legacy" ? "legacy" : "agent";
   const fetchBody = String(process.env.VERIFY_FETCH_BODY ?? "1").trim() === "1";
   const pageReader = createPageReader();
-  const verifier = createVerifier({ store, ai, search, manualLimit: VERIFY.manualTestLimit, localLabel, localVersion: LOCAL_LABEL_VERSION, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
+  const verifier = createVerifier({ store, ai, search, jev, manualLimit: VERIFY.manualTestLimit, localLabel, localVersion: LOCAL_LABEL_VERSION, strategy, pageReader, bodyFetch: { defaultEnabled: fetchBody }, schedule: { fraction: process.env.VERIFY_TRIGGER_FRACTION, cooldown_ms: process.env.VERIFY_COOLDOWN_MS, min_new_chars: process.env.VERIFY_MIN_NEW_CHARS }, now: () => clock.now(), log: (...parts) => console.error(...parts) });
   const perspectives = perspectivesMode === "0" ? null : createPerspectives({ store, ai, search, now: () => clock.now() });
   const credentialStatus = () => {
     if (managedByApp) {
@@ -440,15 +454,26 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     } else if (mode === "byok" && typeof body.supplement?.key === "string") {
       supplement = { key: body.supplement.key.trim() };
     }
+    // 语义兜底配置派生（nextJev 只是本次要写入的配置，避免遮蔽外层 jev 客户端实例）：
+    // relay 需中转站声明 jevEnabled 且复用 /v1/web-search 的会话令牌；byok 复用博查 key 直连官方 Jev。
+    let nextJev = null;
+    if (mode === "relay" && body.jevEnabled === true && nextSearch?.key && nextSearch.baseUrl?.endsWith("/v1/web-search")) {
+      nextJev = { key: nextSearch.key, baseUrl: nextSearch.baseUrl.replace(/\/web-search$/, "/jev/systemone") };
+    } else if (mode === "byok" && nextSearch?.key) {
+      // 省略 baseUrl：由客户端使用 BOCHA_JEV_BASE_URL 或默认官方 Jev 地址。
+      nextJev = { key: nextSearch.key };
+    }
     runtimeOverride = {
       supplement,
       mode,
+      jev: mode === "offline" ? null : nextJev,
       model: mode === "offline" ? null : nextModel,
       search: mode === "offline" ? null : nextSearch,
       account: mode === "relay" ? nextAccount : null,
     };
     await ai.refresh();
     await search?.refresh?.();
+    await jev?.refresh?.();
     if (ai.mode === "live" && !app.isPaused?.()) {
       labeler.enqueue(store.getItems());
     }

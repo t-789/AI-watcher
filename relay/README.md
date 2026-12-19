@@ -21,6 +21,12 @@
 5. 兼容之前的配置，显式设置空的 `DEEPSEEK_SEARCH_API_KEY=` 会停用补查。如果之前复制过这一空行，删掉整行并重启服务即可自动共用。停用时补查接口返回 503，客户端保留首查材料。
 6. 博查请求超时由 `BOCHA_TIMEOUT_MS` 控制，默认 `min(LLM_TIMEOUT_MS, 7500)` 毫秒；客户端断开时中转站会中止尚未拿到上游响应的请求并退回积分。
 
+## 语义兜底（Bocha Jev）
+
+1. 默认开启 `POST /v1/jev/systemone`，复用 `BOCHA_API_KEY` 转发到 `BOCHA_JEV_BASE_URL`（默认 `https://jev.bocha.cn/v1/systemone`），超时由 `BOCHA_JEV_TIMEOUT_MS`（默认 4000 毫秒）控制；`BOCHA_JEV_ENABLED=0`（或 `false`/`no`/`off`）关闭后返回 503。
+2. 独立每用户限流 `RATE_LIMIT_JEV_RPM`（默认 60），不挤占 `/v1/web-search` 的检索频率；`COST_JEV_CREDITS` 默认 0，支持 0 及 0.1 的非负整数倍，调用仍照常记录 `jev_count` 次数与 token。
+3. `GET /v1/me` 增加 `jev_enabled` 与 `jev_count_today`；旧客户端忽略新字段。请求体上限 64 KiB 且只接受白名单结构，上游错误或非法响应会退回计数与积分，不返回上游响应体。
+
 ## 华为云部署
 
 1. 安装 Node.js ≥22.13 与 Caddy。

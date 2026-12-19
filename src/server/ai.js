@@ -10,8 +10,9 @@ import { normaliseTrack } from "../core/verify-track.js";
 import { validateHomophoneCorrection } from "../core/pinyin.js";
 import { detectQueryTermSubstitutions, entityAliasMap } from "../core/science-terms.js";
 import {
-  applyResolvedYears, bindQuote, blockingConditionMissing, causalCoverageGaps, claimContextAnchorsSubject, claimValues, clauseGaps, compoundSubclauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, metricKeysOf, normaliseAnchors, requiresQuantityBinding, resolveTwoDigitYears, scopeReport, splitRegion, statisticalBasisConflict, targetAttainmentUnbacked,
+  applyResolvedYears, bindQuote, bindStatistic, blockingConditionMissing, causalCoverageGaps, claimContextAnchorsSubject, claimValues, clauseGaps, compoundSubclauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, isStrictModelEntity, metricKeysOf, normaliseAnchors, requiresQuantityBinding, resolveTwoDigitYears, sameNamedObject, scopeReport, siblingMentions, splitRegion, stateIncompatible, statisticalBasisConflict, targetAttainmentUnbacked, temporalState,
 } from "../core/claim-context.js";
+import { versionExclusion } from "../core/verify.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples, mergeTranscriptTracks } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
 import { classifyVerificationTrack, englishQueryTerms, validateProposition, validateQueryEn } from "../core/verify-track.js";
@@ -2324,6 +2325,10 @@ export function validateStances(rawStances, sources, options = {}) {
   // 断言的核对对象（硬锚点，可带 kind）：引文讲的不是它，就不能算支持或反驳。
   // 对象与条件的比对规则在 src/core/claim-context.js（纯函数）；这里只决定降级与留痕。
   const anchors = normaliseAnchors(options.anchors);
+  // Jev 语义兜底重校验：只跳过「词面未覆盖」类覆盖守卫，数值/年份/版本/统计口径等硬校验一律保留。
+  const jevSemantic = options.jevRescue?.kind === "semantic";
+  // Jev 已确认主体一致（或主体+语义链式复核）的受控放行：只跳过主体字面名/referent 校验，硬校验全部保留。
+  const jevSubject = options.jevRescue?.kind === "subject" || options.jevRescue?.subject === true;
   // 区域前缀是条件而不是对象身份：「中国」与「2024年全年出生人口」不是两个对象，
   // 前者是地域条件，后者是指标——分项绑定在 bindQuote/scopeReport 里做。
   const identity = identityAnchors(anchors).map((anchor) => splitRegion(anchor.quote).rest).filter(Boolean);
@@ -2363,13 +2368,20 @@ export function validateStances(rawStances, sources, options = {}) {
     const matchedQuote = locateVerbatimQuote(entry.quote, hay);
     if (!matchedQuote) return idle; // 引文不是来源原文：降级，不采信
     const quote = matchedQuote.quote;
+    const givenSubject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
+    // 候选留存：给后续 Jev 兜底复核保留被降级前的原始方向、逐字引文与模型填写的来源主体。
+    const candidateInfo = () => ({
+      prior_stance: stance,
+      rejected_quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join(""),
+      ...(givenSubject ? { raw_subject: givenSubject } : {}),
+    });
     if (claimContext?.focus_year && !matchesFocusYear(claimContext.focus_year, quote)) {
       return { ...none, downgraded: "condition_mismatch" };
     }
-    if (claimContext?.focus_year && stance === "support" &&
+    if (!jevSemantic && claimContext?.focus_year && stance === "support" &&
         (/拒绝|驳回|否决|未获批准/.test(claimText) && !/拒绝|驳回|否决|未获批准|不予批准/.test(quote) ||
          /递交|提交/.test(claimText) && !/递交|提交|呈交|递上/.test(quote))) {
-      return { ...none, downgraded: "partial_coverage", prior_stance: stance, relevant: true };
+      return { ...none, downgraded: "partial_coverage", ...candidateInfo(), relevant: true };
     }
     // 证据类型：从标题/摘要里取到的记 search_snippet，只有正文段落里才有的记 web_body。
     // 两者都不改变"引文必须逐字出自该来源"这条。
@@ -2377,7 +2389,6 @@ export function validateStances(rawStances, sources, options = {}) {
     // subject 同样要逐字出自来源；断言有核对对象时，引文讲的对象必须和它对得上。
     // 真机样本：一条摘要同时写了「WIN RT2 首发 12070mAh；WIN2 内置 10100mAh」，
     // 模型把 12070 归给了 WIN2 → 误报"有出入"。这一层是纯代码校验，不增加请求。
-    const givenSubject = normaliseSpace(typeof entry.subject === "string" ? entry.subject : "");
     // 只有地域锚点时，原句和直接引文逐字共有的唯一统计指标可独立定位。不得借来源补对象。
     const sharedMetrics = !identity.length && /^(?:全国|我国|中国)/.test(givenSubject) && !hay.some((part) => hasMention(part, givenSubject))
       ? metricKeysOf("", claimText).filter((key) => hasMention(quote, key) && givenSubject.slice(2) === key) : [];
@@ -2389,8 +2400,8 @@ export function validateStances(rawStances, sources, options = {}) {
     });
     // 事件名没在来源里出现（subject_mismatch）时不直接判死：交给 bindQuote 的主体/近义主体通道；
     // 日期或阶段明确冲突（event_date_mismatch 等）仍是硬拦截。
-    if (matchedEvent?.reason && matchedEvent.reason !== "subject_mismatch") return { ...none, downgraded: matchedEvent.reason, prior_stance: stance,
-      relevant: matchedEvent.reason === "event_date_mismatch", rejected_quote: [...quote].slice(0, MAX_STANCE_QUOTE_CHARS).join("") };
+    if (matchedEvent?.reason && matchedEvent.reason !== "subject_mismatch") return { ...none, downgraded: matchedEvent.reason, ...candidateInfo(),
+      relevant: matchedEvent.reason === "event_date_mismatch" };
     const binding = matchedEvent?.subject ? matchedEvent : null;
     // 事件主体直接取自完整匹配的引文，模型误填日期或省略 subject 都不能放宽分句检查。
     const subject = binding?.subject ?? (sharedMetrics.length === 1 ? sharedMetrics[0] : givenSubject);
@@ -2417,11 +2428,11 @@ export function validateStances(rawStances, sources, options = {}) {
       // 英文学术/科研来源可用受控英文别名核对被解析的指代主体；仍由 bindQuote 的跨语言通道守门。
       ...((source.fact_source?.tier === 1 || source.fact_source?.science_ref === true) && Array.isArray(claimContext?.en_aliases) ? claimContext.en_aliases : []),
     ].filter(Boolean);
-    if (claimContext?.referent && (!referentNames.some((name) =>
+    if (!jevSubject && claimContext?.referent && (!referentNames.some((name) =>
       hasMention(subject, name) && hasMention(quote, name)))) {
-      return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+      return { ...none, subject: null, downgraded: "subject_mismatch", ...candidateInfo(), ...scopeField };
     }
-    if (identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...scopeField };
+    if (!jevSubject && identity.length && !subjectValid) return { ...none, subject: null, downgraded: "subject_mismatch", ...candidateInfo(), ...scopeField };
     // 裁断上下文或无主语裸断言（裸年月/裸序数/裸相对增减）：不得仅凭来源主语反推断言对象而升级。
     if (!identity.some((name) => !isBareUnanchoredClaim(name)) && isBareUnanchoredClaim(claimText)
       && !claimContextAnchorsSubject(claimText, claimContext, subjectValid ? subject : "")) {
@@ -2434,13 +2445,13 @@ export function validateStances(rawStances, sources, options = {}) {
       const clauses = clauseGaps({ claimText: effectiveClaimText, quote, stance });
       if (clauses.reason) {
         return {
-          ...none, subject: null, downgraded: clauses.reason, prior_stance: stance, relevant: true,
+          ...none, subject: null, downgraded: clauses.reason, ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
-      if (stance === "support" && clauses.uncovered.length) {
+      if (!jevSemantic && stance === "support" && clauses.uncovered.length) {
         return {
-          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...none, subject: null, downgraded: "partial_coverage", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}),
           ...(clauses.gap ? { gap: clauses.gap } : {}),
           ...(clauses.uncovered.length ? { uncovered: clauses.uncovered } : {}),
@@ -2449,53 +2460,59 @@ export function validateStances(rawStances, sources, options = {}) {
       }
       if (forecastOnlyQuote(claimText, quote)) {
         return {
-          ...none, subject: null, downgraded: "condition_mismatch", prior_stance: stance, relevant: true,
+          ...none, subject: null, downgraded: "condition_mismatch", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
       if (groupedIntegerMismatch(claimText, quote, stance)) {
         return {
-          ...none, subject: null, downgraded: "value_mismatch", prior_stance: stance, relevant: true,
+          ...none, subject: null, downgraded: "value_mismatch", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
       if (statisticalBasisConflict(claimText, quote)) {
         return {
-          ...none, subject: null, downgraded: "condition_mismatch", prior_stance: stance, relevant: true,
+          ...none, subject: null, downgraded: "condition_mismatch", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
-      if (stance === "support" && targetAttainmentUnbacked(claimText, quote)) {
+      if (!jevSemantic && stance === "support" && targetAttainmentUnbacked(claimText, quote)) {
         return {
-          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...none, subject: null, downgraded: "partial_coverage", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
-      if (stance === "support" && eventOutcomeUnbacked(claimText, quote)) {
+      if (!jevSemantic && stance === "support" && eventOutcomeUnbacked(claimText, quote)) {
         return {
-          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+          ...none, subject: null, downgraded: "partial_coverage", ...candidateInfo(), relevant: true,
           ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
         };
       }
-      const noSubGaps = stance === "support"
-        ? [...compoundSubclauseGaps(claimText, quote), ...causalCoverageGaps(claimText, quote, options.claimKind ?? null)]
-        : [];
-      if (noSubGaps.length) {
-        return {
-          ...none, subject: null, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
-          uncovered: [...new Set(noSubGaps)],
-          ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
-        };
+      if (!jevSemantic) {
+        const noSubGaps = stance === "support"
+          ? [...compoundSubclauseGaps(claimText, quote), ...causalCoverageGaps(claimText, quote, options.claimKind ?? null)]
+          : [];
+        if (noSubGaps.length) {
+          return {
+            ...none, subject: null, downgraded: "partial_coverage", ...candidateInfo(), relevant: true,
+            uncovered: [...new Set(noSubGaps)],
+            ...(missingTaken ? { missing: missingTaken } : {}), ...scopeField,
+          };
+        }
       }
     }
 
-    if (!subjectValid && (claimValues(claimText).length || requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
+    // 数值/量词主体绑定防线不得因语义兜底跳过；仅当 Jev 已确认主体一致时才由 bindQuote 的主体校验接手。
+    if (!jevSubject && !subjectValid && (claimValues(claimText).length || requiresQuantityBinding(claimText) || requiresQuantityBinding(quote))) return { ...none, downgraded: "scope_unknown", ...scopeField };
     let basis = null;
     let bound = null;
-    if (identity.length || subjectValid) {
+    const subjectForBinding = subjectValid || jevSubject
+      ? (subject || identity[0] || (typeof claimContext?.entity === "string" ? claimContext.entity : ""))
+      : "";
+    if (identity.length || subjectValid || jevSubject) {
       // 对象身份要落到引文的具体位置：同族另一款、多对象整段、指标写在别的分句都不采信
       // title 传来源标题：只有它才能替摘要补对象
-      bound = bindQuote({ quote, claimContext, subject: subjectValid ? subject : "", anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null, factSource: source.fact_source ?? null });
+      bound = bindQuote({ quote, claimContext, subject: subjectForBinding, anchors, claimText, title: source.title ?? "", evidence: hay.join(" "), materials: hay, stance, diff: typeof entry.diff === "string" ? entry.diff.trim() : null, claimKind: options.claimKind ?? null, factSource: source.fact_source ?? null, trustedSubject: jevSubject });
       if (!bound.ok) {
         // 对象对得上、只是条件/数值/指标没对上时，这条来源仍然与本题相关：界面上要能说
         // 「缺对应证据」而不是「当前材料不足」，正文补查也才有多看一眼的机会。
@@ -2503,6 +2520,7 @@ export function validateStances(rawStances, sources, options = {}) {
         return {
           ...none, subject: subjectValid ? subject : null, downgraded: bound.reason,
           ...(soft ? { relevant: true, prior_stance: stance } : {}),
+          ...(bound.reason === "subject_mismatch" ? candidateInfo() : {}),
           ...(missingTaken ? { missing: missingTaken } : {}),
           ...(bound.basis ? { basis: bound.basis } : {}), ...scopeField,
         };
@@ -2511,9 +2529,9 @@ export function validateStances(rawStances, sources, options = {}) {
       // 支持要比"对不上"更严：断言里的具体条件（地域/年份/数值）必须在材料里真找到，
       // 报道时点讲的是后来结果的也只算覆盖了一部分。两种都进「缺少对应证据」，不给支持票。
       if (stance === "support") {
-        if (bound.partial) {
+        if (bound.partial && !jevSemantic) {
           return {
-            ...none, subject, downgraded: "partial_coverage", prior_stance: "support", relevant: true,
+            ...none, subject, downgraded: "partial_coverage", ...candidateInfo(), relevant: true,
             ...(bound.uncovered?.length ? { uncovered: bound.uncovered } : {}),
             ...(missingTaken ? { missing: missingTaken } : {}), ...(basis ? { basis } : {}), ...scopeField,
           };
@@ -2538,6 +2556,180 @@ export function validateStances(rawStances, sources, options = {}) {
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();
     return out;
   });
+}
+
+
+// ---- Jev 语义兜底：重校验辅助（不改变未启用 Jev 时的任何判定） ----
+// 交给 Jev 复核 partial_coverage 之前，先在本地把数值/年份/版本/统计口径/地域状态等硬冲突挡住。
+export function semanticRescueConflict({ claim, source, anchors = [], quote = "", subject = "" } = {}) {
+  const claimText = typeof claim?.comparisonText === "string" && claim.comparisonText
+    ? claim.comparisonText
+    : (typeof claim?.text === "string" ? claim.text : "");
+  const claimContext = claim?.context && typeof claim.context === "object" ? claim.context : null;
+  const resolvedYears = claimContext?.resolved_years ?? null;
+  const effectiveClaimText = resolvedYears ? applyResolvedYears(claimText, resolvedYears) : claimText;
+  const title = normaliseSpace(source?.title ?? "");
+  const body = normaliseSpace(source?.body ?? source?.paragraph?.clause ?? "");
+  const quoted = normaliseSpace(quote);
+  if (!quoted) return "missing_quote";
+  const hay = [title, quoted, body].filter(Boolean).join(" ");
+  const raw = normaliseAnchors(Array.isArray(anchors) ? anchors : []);
+  const cleanSubject = normaliseSpace(subject);
+  try {
+    const scope = scopeReport(quoted, raw, {
+      context: [title, body].filter(Boolean).join(" "),
+      subject: cleanSubject,
+      resolvedYears,
+    });
+    if (scope.mismatched.length) return "condition_mismatch";
+    if (blockingConditionMissing(scope).length) return "condition_missing";
+    if (forecastOnlyQuote(effectiveClaimText, quoted)) return "forecast_only";
+    if (groupedIntegerMismatch(effectiveClaimText, quoted, "support", cleanSubject)) return "value_mismatch";
+    if (statisticalBasisConflict(effectiveClaimText, quoted)) return "condition_mismatch";
+    const clauses = clauseGaps({ claimText: effectiveClaimText, quote: quoted, stance: "support" });
+    if (clauses.reason) return clauses.reason;
+    if (clauses.gap === "base_period") return "base_period_mismatch";
+    const version = versionExclusion(effectiveClaimText, {
+      quote: quoted,
+      title,
+      paragraph: { clause: body },
+    });
+    if (version) return version;
+    if (stateIncompatible(temporalState(effectiveClaimText), temporalState(hay))) return "state_mismatch";
+    const statistic = bindStatistic({
+      text: quoted,
+      claimText: effectiveClaimText,
+      evidence: hay,
+      materials: [title, body].filter(Boolean),
+      subject: cleanSubject,
+      stance: "support",
+      anchors: raw,
+      claimContext,
+    });
+    if (!statistic.ok) return statistic.reason ?? "value_mismatch";
+    if (statistic.uncovered?.length) return "value_uncovered";
+  } catch {
+    return "check_failed";
+  }
+  return null;
+}
+
+// Jev 判定主体/语义一致后，以受控别名或语义放行重跑 validateStances 的确定性校验。
+// kind="subject"：只补入 Jev 已确认的来源主体别名，其余硬校验原样执行，可返回 partial_coverage 供接着做语义复核。
+// kind="semantic"：只跳过词面覆盖类降级；数值/年份/版本/统计口径/否定/预测等硬校验仍会拦截。
+export function revalidateStanceWithJevRescue({ claim, source, anchors = [], candidate, kind = "subject", subjectTrusted = false } = {}) {
+  if (!candidate || typeof candidate !== "object") return null;
+  const prior = candidate.prior_stance;
+  const quote = typeof candidate.rejected_quote === "string" ? candidate.rejected_quote : "";
+  if (!quote || (prior !== "support" && prior !== "contradict")) return null;
+  const claimText = typeof claim?.comparisonText === "string" && claim.comparisonText
+    ? claim.comparisonText
+    : (typeof claim?.text === "string" ? claim.text : "");
+  const baseContext = claim?.context && typeof claim.context === "object" ? { ...claim.context } : null;
+  const baseAnchors = Array.isArray(anchors) ? anchors.slice() : [];
+  const title = normaliseSpace(source?.title ?? "");
+  const snippet = normaliseSpace(source?.snippet ?? "");
+  const body = normaliseSpace(source?.body ?? source?.paragraph?.clause ?? "");
+  const hay = [title, snippet, body].filter(Boolean);
+  const retrySource = {
+    source_id: source?.source_id,
+    title,
+    snippet,
+    ...(body ? { body } : {}),
+    ...(source?.fact_source ? { fact_source: source.fact_source } : {}),
+    ...(source?.tier !== undefined ? { tier: source.tier } : {}),
+    ...(source?.url ? { url: source.url } : {}),
+  };
+  const options = {
+    anchors: baseAnchors,
+    claimText,
+    claimKind: claim?.kind ?? null,
+    claimContext: baseContext,
+    claimQuery: typeof claim?.query === "string" ? claim.query : "",
+    track: claim?.track ?? null,
+    queryEn: claim?.plan?.query_en ?? null,
+  };
+  const entityFallback = typeof baseContext?.entity === "string" && baseContext.entity.trim()
+    ? baseContext.entity.trim()
+    : (identityAnchors(normaliseAnchors(baseAnchors))[0]?.quote ?? "");
+  if (kind === "subject") {
+    const rawSubject = normaliseSpace(candidate.raw_subject ?? candidate.subject ?? "");
+    const aliasPool = [
+      rawSubject,
+      baseContext?.homophone_correction?.corrected,
+      ...(Array.isArray(baseContext?.aliases) ? baseContext.aliases : []),
+      ...Object.values(baseContext?.entity_aliases && typeof baseContext.entity_aliases === "object" ? baseContext.entity_aliases : {})
+        .flatMap((list) => (Array.isArray(list) ? list : [])),
+      ...(Array.isArray(baseContext?.query_corrections) ? baseContext.query_corrections : [])
+        .filter((entry) => entry?.kind === "homophone" && entry.verified === true)
+        .map((entry) => entry.corrected),
+    ].map((value) => normaliseSpace(value)).filter(Boolean);
+    // 代词/简称（如「她」「其」）可能不在引文或来源文本里：Jev 已确认主体一致后不再强求字面命中，
+    // 改由受控 trustedSubject 放行主体字面校验；数值/年份/版本/型号/覆盖等硬校验照常执行。
+    const subjectForBind = rawSubject || aliasPool.find((name) => hay.some((part) => hasMention(part, name))) || entityFallback;
+    if (!subjectForBind) return null;
+    // 同族不同型号/版本是硬冲突：即使 Jev 误判为同一主体，也不得放行（同时检查主体写法与引文本身）。
+    if (modelFamilyConflict(baseAnchors, rawSubject || subjectForBind, claimText, quote)) return null;
+    const patchedContext = baseContext ? { ...baseContext } : {};
+    patchedContext.aliases = [...new Set([...(Array.isArray(baseContext?.aliases) ? baseContext.aliases : []), subjectForBind])];
+    const rawEntry = { source_id: source?.source_id, stance: prior, quote, subject: subjectForBind };
+    const out = validateStances([rawEntry], [retrySource], {
+      ...options,
+      anchors: baseAnchors,
+      claimContext: patchedContext,
+      jevRescue: { kind: "subject" },
+    });
+    return Array.isArray(out) ? out[0] ?? null : null;
+  }
+  if (kind === "semantic") {
+    if (prior !== "support") return null;
+    if (candidate.gap === "base_period") return null;
+    const rawSubject = normaliseSpace(candidate.subject ?? candidate.raw_subject ?? "");
+    const subject = rawSubject || (subjectTrusted === true ? entityFallback : "");
+    const conflict = semanticRescueConflict({ claim, source: retrySource, anchors: baseAnchors, quote, subject });
+    if (conflict) return null;
+    // 链式兜底（主体已由 Jev 放行）：带入受控主体放行标记，并再次做同族型号硬拦截。
+    if (subjectTrusted === true && modelFamilyConflict(baseAnchors, normaliseSpace(candidate.raw_subject ?? candidate.subject ?? ""), claimText, quote)) return null;
+    const rawEntry = { source_id: source?.source_id, stance: prior, quote, ...(subject ? { subject } : {}) };
+    const jevRescue = subjectTrusted === true ? { kind: "semantic", subject: true } : { kind: "semantic" };
+    const out = validateStances([rawEntry], [retrySource], { ...options, jevRescue });
+    const result = Array.isArray(out) ? out[0] ?? null : null;
+    if (!result || result.stance !== "support" || result.downgraded || !result.quote) return null;
+    if (result.uncovered?.length || result.gap === "base_period") return null;
+    return result;
+  }
+  return null;
+}
+
+
+// 判断来源主体与断言身份锚点是否属于同族不同型号/版本（如 iPhone 16 与 iPhone 16 Pro、小米电视与小米电视6）。
+// 只在双方至少一方是严格型号实体时生效；普通中文专名交回 Jev 与原有主体规则处理。
+function modelFamilyConflict(anchors, subject, claimText = "", quoteText = "") {
+  const target = normaliseSpace(subject ?? "");
+  const quote = normaliseSpace(quoteText ?? "");
+  for (const anchor of identityAnchors(normaliseAnchors(anchors))) {
+    const name = normaliseSpace(anchor.quote);
+    if (!name) continue;
+    const strict = anchor.kind === "model" || isStrictModelEntity(anchor, claimText);
+    if (!strict) continue;
+    if (target && target !== name) {
+      if (!sameNamedObject(name, target)) {
+        if (siblingMentions(target, name).length || siblingMentions(name, target).length) return true;
+        const containsEither = hasMention(target, name) || hasMention(name, target);
+        if (containsEither) {
+          const longer = [...target].length >= [...name].length ? target : name;
+          const shorter = longer === target ? name : target;
+          const rest = normaliseSpace(longer.split(shorter).join(" "));
+          if (/[A-Za-z0-9]/.test(rest) || /(?:pro|max|plus|ultra|mini|lite|se|neo|turbo|air|版|型号|代)/i.test(rest)) return true;
+        } else if (!quote) {
+          return true;
+        }
+      }
+    }
+    // 引文本身出现同族另一型号（如断言 iPhone 16、引文 iPhone 16 Pro、模型只填代词「该机」）也必须拒绝。
+    if (quote && siblingMentions(quote, name).length) return true;
+  }
+  return false;
 }
 
 // Knowledge Track 的支持票轻量护栏（设计 §D1.3）：仅拦截「明确否定关系」与「同单位悬殊数值」，

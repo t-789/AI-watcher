@@ -102,6 +102,8 @@ function sourceResults(judged) {
     // Knowledge Track 语义 Judge 的逐来源说明（设计 §5.1）；旧记录可缺省。
     ...(s.rationale ? { rationale: s.rationale } : {}),
     ...(s.conflict_type ? { conflict_type: s.conflict_type } : {}),
+    // Jev 语义兜底恢复的票：保留可追溯诊断（仅命中并恢复时存在）。
+    ...(s.jev_rescue ? { jev_rescue: s.jev_rescue } : {}),
   }));
 }
 
@@ -271,7 +273,7 @@ function statedVersions(value, knownProducts = new Set()) {
   return [...versions.values()];
 }
 
-function versionExclusion(claimText, source) {
+export function versionExclusion(claimText, source) {
   const required = statedVersions(claimText);
   if (!required.length) return null;
   const products = new Set(required.map(({ product }) => product).filter(Boolean));
@@ -295,16 +297,20 @@ function factExclusion(source, claim, uncertainYear) {
   if (source.downgraded || source.scope?.mismatched?.length) return "condition_mismatch";
   if (!isFactEligible(source)) return "reference_only";
   if (uncertainYear) return "transcription_uncertain";
+  // Jev 兜底恢复的票：semantic 只跳过词面覆盖类守卫；subject 只忽略事件主体字面名，
+  // 事件日期/阶段、数值、年份、版本、统计口径与条件等硬校验全部保留。
+  const jevSemantic = source.jev_rescue?.kind === "semantic";
+  const jevSubjectTrusted = source.jev_rescue?.kind === "subject" || jevSemantic;
   const event = claimEvent(claim);
   const binding = event && matchEvent(event, source.quote, source.stance, claim.context?.aliases, {
     title: source.title, snippet: source.snippet, body: source.paragraph?.clause, subject: source.subject,
   });
-  if (binding?.reason) return binding.reason;
+  if (binding?.reason && !(jevSubjectTrusted && binding.reason === "subject_mismatch")) return binding.reason;
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
   // 支持只覆盖了部分子句：缺证明与比较基期不同留不同的原因码。
-  if (source.stance === "support" && source.uncovered?.length) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
-  // 复合断言子句或因果并列后果未全覆盖：不得用局部证据给整句背书。
-  if (source.stance === "support" && (compoundSubclauseGaps(claim?.text, source.quote).length || causalCoverageGaps(claim?.text, source.quote, claim?.kind).length)) return "partial_coverage";
+  if (source.stance === "support" && source.uncovered?.length && !jevSemantic) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
+  // 复合断言子句或因果并列后果未全覆盖：不得用局部证据给整句背书；Jev semantic 已复核词面等价语义时跳过这一词面守卫。
+  if (!jevSemantic && source.stance === "support" && (compoundSubclauseGaps(claim?.text, source.quote).length || causalCoverageGaps(claim?.text, source.quote, claim?.kind).length)) return "partial_coverage";
   // 画面实例身份需要画面或同一视频的明确识别。型号资料页只能证明型号存在。
   if (source.stance === "support" && /^(?:这(?:是|是一台|是一部)|画面中(?:是|的)|该设备)/u.test(normaliseText(claim?.text))) return "instance_unverified";
   // 预测/展望材料不得证实或反驳已发生事实。
@@ -312,7 +318,7 @@ function factExclusion(source, claim, uncertainYear) {
   // 长整数/千分位与空格分组整数不一致、均值vs时点口径冲突、目标达成类说法无佐证，均不得计为有效票。
   if (groupedIntegerMismatch(claim?.text, source.quote, source.stance, source.subject ?? "")) return "condition_mismatch";
   if (statisticalBasisConflict(claim?.text, source.quote)) return "condition_mismatch";
-  if (source.stance === "support" && targetAttainmentUnbacked(claim?.text, source.quote)) return "partial_coverage";
+  if (!jevSemantic && source.stance === "support" && targetAttainmentUnbacked(claim?.text, source.quote)) return "partial_coverage";
   const material = [source.title, source.quote, source.paragraph?.clause].filter(Boolean).join(" ");
   // 统计发布版本或修订批次未对齐时（跨阶段），单一版本的数字不能直接构成反驳；同阶段修订允许反驳。
   const primaryReleaseStage = (value) => (/修订|更正|最终核实/u.test(value) ? "revised"

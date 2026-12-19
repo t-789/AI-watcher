@@ -186,6 +186,12 @@ export function forwardBochaSearch(config, payload, fetchImpl = globalThis.fetch
   return forwardSearch(config.bochaBaseUrl, config.bochaApiKey, payload, timeoutMs, fetchImpl, options);
 }
 
+// 语义兜底与博查检索同构：复用超时、客户端取消、错误脱敏与响应解析。
+export async function forwardBochaJev(config, payload, fetchImpl = globalThis.fetch, options = {}) {
+  const timeoutMs = config.bochaJevTimeoutMs ?? Math.min(config.llmTimeoutMs, 7500);
+  return forwardSearch(config.bochaJevBaseUrl, config.bochaApiKey, payload, timeoutMs, fetchImpl, options);
+}
+
 export function forwardDeepSeekSearch(config, payload, fetchImpl = globalThis.fetch, options = {}) {
   return forwardSearch("https://api.deepseek.com/v1/tools/search", config.deepseekSearchApiKey,
     payload, Math.min(config.llmTimeoutMs, 7500), fetchImpl, options);

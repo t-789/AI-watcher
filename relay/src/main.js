@@ -52,6 +52,7 @@ async function boot() {
     inviteFailLimitPerIp: config.inviteFailLimitPerIp,
     userRpmLlm: config.userRpmLlm,
     userRpmBocha: config.userRpmBocha,
+    userRpmJev: config.rateLimitJevRpm,
   });
 
   const handler = createRelayApp({ config, db, rateLimiter });

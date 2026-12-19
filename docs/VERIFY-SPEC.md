@@ -149,6 +149,15 @@ CC 字幕与本地 ASR 都可能含同音错字，二者按同一规则处理，
 
 数值和指标识别依赖有限的词形与上下文，不能从新闻中的成本降幅推算实验中位数、设备容量或分项单价。未对齐原表、统计批次或计量口径的材料仍需复核。
 
+### Bocha Jev 语义兜底（2026-12-19，阈值 0.85）
+
+- **只兜底，不替代本地规则**：本地确定性校验先判；只有 Tier 1 / Tier 2 来源在本地规则中被主体字面匹配否决（`downgraded="subject_mismatch"`，仍保留合法逐字引文与原始方向 `support` / `contradict`），或支持票因词面未覆盖被降级为 `partial_coverage`（`gap != "base_period"`）时，才调用一次 Bocha Jev 结构化判断（`bocha-jev-v1`，单个 `noul` 问题）。阈值 `noul >= 0.85`（可注入 `jevThreshold`）。每断言每轮最多 4 次 Jev 调用。
+- **两类兜底点**：
+  - 主体对齐：`checkSameSubject` 判断断言主体与来源主体/引文是否同一（允许同音错别字、常见简称与代词指代）。通过后以受控主体放行（只跳过主体字面名与 referent 校验；代词「她」「其」等不要求在引文中出现，也不依赖模型填写的 `subject` 字面命中）重跑 `validateStances` / `bindQuote` 的全部确定性硬校验，全部通过才恢复原方向与引文，并记 `jev_rescue: { kind: "subject", score }`。若主体对齐后只剩词面覆盖缺口，则携带已确认的主体放行上下文继续做兜底点 B（链式复核）。
+  - 非数值语义等价：`checkSemanticMatch` 判断来源引文是否语义等价覆盖断言的非数值表述（如「判刑」↔「获刑」）。通过后仅跳过「词面未覆盖」类覆盖守卫重跑硬校验，通过才恢复支持票并记 `jev_rescue: { kind: "semantic", score }`。
+- **硬约束不交给 Jev 放行**：数值、年份、版本号、统计口径、单位换算、地域条件、预测/展望与同族不同型号/版本（如 iPhone 16 与 iPhone 16 Pro）仍由确定性代码拦截；前者先经 `semanticRescueConflict` 本地拦截，后者由 `modelFamilyConflict` 同时核对主体写法与引文本身（代词主体也不漏检）后拒绝恢复。`value_mismatch` / `condition_mismatch` / `base_period` / `release_mismatch` / `groupedIntegerMismatch` / `statisticalBasisConflict` 降级不进入 Jev。来源三档参考链接不送 Jev。聚合阶段 `factExclusion` 读取 `jev_rescue`：semantic 放行只跳过词面覆盖类守卫（`compoundSubclauseGaps` / `causalCoverageGaps` / `targetAttainmentUnbacked`），subject 放行只忽略事件的 `subject_mismatch`，其余硬校验与票数始终有效。
+- **隔离与降级**：发送给 Jev 的 `state` 仅含断言主体/命题、来源主体与标题、逐字引文，**不传视频标题**，避免标题自证污染。调用失败、超时（客户端 2500ms）、连续失败熔断或未配置/停用（`BOCHA_JEV_ENABLED=0`）时静默保持原规则降级，结果不变；成功结果按内容指纹缓存到 `jev-cache.jsonl`，失败结果不缓存。BYOK 复用博查 Key 直连 `https://jev.bocha.cn/v1/systemone`；登录中转站复用来自身份令牌的 `/v1/jev/systemone`，由 `/v1/me` 的 `jev_enabled` 声明能力。未启用 Jev 时判定行为与旧版本一致。
+
 ## 结论与提醒
 
 | 条件 | `assessment` | 界面文字 |

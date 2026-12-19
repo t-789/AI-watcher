@@ -2469,7 +2469,7 @@ function nonModelSubjectMatch({ identity, subjectText, text, title, raw, claimTe
   return null;
 }
 
-export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null, factSource = null } = {}) {
+export function bindQuote({ quote, subject, anchors = [], claimText = "", claimContext = null, title = "", evidence = "", materials = [], stance = "support", diff = null, claimKind = null, factSource = null, trustedSubject = false } = {}) {
   const text = normaliseText(quote);
   const raw = Array.isArray(anchors) ? [...anchors] : [];
   // 受控同音通道：只把 claim.context.homophone_correction 校验过的写法当作对象别名参与绑定，
@@ -2524,12 +2524,13 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   }
 
   const model = modelBinding({ anchors: raw, claimText, claimContext, subject: subjectText, text, title, materials: materials.length ? materials : [evidence] });
-  if (model === false) return { ok: false, reason: "subject_mismatch" };
+  // trustedSubject：Jev 已确认主体一致（含同音/简称/代词指代），只放行主体字面名校验；型号族、数值、年份、版本、条件与分句覆盖全部继续执行。
+  if (model === false && !trustedSubject) return { ok: false, reason: "subject_mismatch" };
   // 原始锚点可能标了 kind=model（即使字面不含型号特征），与身份别名中的硬件特征一并作为严格守门依据。
   const strictModelEntity = identityAnchors(raw).some((anchor) => isStrictModelEntity(anchor, claimText))
     || identity.some((anchor) => isStrictModelEntity({ kind: "entity", quote: anchor }, claimText));
   let basis = model ? "brand_model" : binding ? "event_anchored" : null;
-  if (!model && !binding && identity.length) {
+  if (!trustedSubject && !model && !binding && identity.length) {
     if (identity.some((anchor) => sameNamedObject(anchor, subjectText))) {
       const numeric = identity.some((anchor) => identityKey(anchor) !== identityKey(subjectText) && objectKey(anchor) === objectKey(subjectText));
       basis = numeric ? "cjk_number" : null;
@@ -2563,12 +2564,12 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
   const hardware = [...specUnitsOf(claimText)].some((unit) => HARDWARE_SPEC_UNITS.has(unit)) || /视频播放|播放视频/.test(claimText);
   const measured = claimValues(claimText).length > 0;
   const needsObject = hardware || (measured && !hasMention(text, subjectText) && hasMention(title, subjectText));
-  if (!model && !binding && competingMentions(text, subjectText, raw).length) {
+  if (!trustedSubject && !model && !binding && competingMentions(text, subjectText, raw).length) {
     return { ok: false, reason: hasMention(text, subjectText) ? "ambiguous_subject" : "quote_subject_mismatch" };
   }
   const statistic = bindStatistic({ text, claimText: effectiveClaimText, evidence, materials, subject: subjectText, stance, diff: typeof diff === "string" ? diff : null, anchors: raw, claimContext });
   if (!statistic.ok) {
-    if (hardware && !hasMention(text, subjectText) && !claimValues(text).length) return { ok: false, reason: "quote_subject_mismatch" };
+    if (!trustedSubject && hardware && !hasMention(text, subjectText) && !claimValues(text).length) return { ok: false, reason: "quote_subject_mismatch" };
     return { ok: false, reason: statistic.reason };
   }
   // 混合事件断言带 B 类待核数值（如「滞留3小时」「罚款500元」）时，支持票必须真能在来源里核上这些数值，绝不放水。
@@ -2594,32 +2595,35 @@ export function bindQuote({ quote, subject, anchors = [], claimText = "", claimC
     const mentioned = findMentions(text, subjectText);
     const numbers = numbersOf(claimText, subjectText, raw);
     if (!mentioned.length) {
-      // 标题或同句号句补对象：只能用来源自己的标题或包含该引文的同一句号句（且整句无竞品对象）。
-      const titleHasSubject = Boolean(normaliseText(title)) && hasMention(title, subjectText);
-      const pools = Array.isArray(materials) && materials.length ? materials : (evidence ? [evidence] : []);
-      const sentenceHasSubject = pools.some((entry) => {
-        const hay = normaliseText(entry);
-        const at = hay.indexOf(text);
-        if (at < 0) return false;
-        const sentence = clauseOf(hay, at);
-        return hasMention(sentence, subjectText) && !competingMentions(sentence, subjectText, raw).length;
-      });
-      const quoteHasConflict = competingMentions(text, subjectText, raw).length > 0;
-      let bound = false;
-      if ((titleHasSubject || sentenceHasSubject) && !quoteHasConflict) {
-        if (stance === "contradict") {
-          const quoteNumbers = numbersOf(text, subjectText, raw);
-          const claimUnits = specUnitsOf(claimText);
-          const quoteUnits = specUnitsOf(text);
-          const unitMatched = !claimUnits.size || !quoteUnits.size || [...claimUnits].some((u) => quoteUnits.has(u));
-          bound = (quoteNumbers.length > 0 || claimValues(text).length > 0) && unitMatched;
-        } else {
-          const collapsedQuote = text.replace(GROUPED_INTEGER_RE, (m) => m.replace(/[ ,]+/g, ""));
-          bound = measured || numbers.some((n) => text.includes(n) || collapsedQuote.includes(n));
+      // trustedSubject：主体一致性已由 Jev 确认（代词/简称可不在引文内），不再要求字面主体补全。
+      if (!trustedSubject) {
+        // 标题或同句号句补对象：只能用来源自己的标题或包含该引文的同一句号句（且整句无竞品对象）。
+        const titleHasSubject = Boolean(normaliseText(title)) && hasMention(title, subjectText);
+        const pools = Array.isArray(materials) && materials.length ? materials : (evidence ? [evidence] : []);
+        const sentenceHasSubject = pools.some((entry) => {
+          const hay = normaliseText(entry);
+          const at = hay.indexOf(text);
+          if (at < 0) return false;
+          const sentence = clauseOf(hay, at);
+          return hasMention(sentence, subjectText) && !competingMentions(sentence, subjectText, raw).length;
+        });
+        const quoteHasConflict = competingMentions(text, subjectText, raw).length > 0;
+        let bound = false;
+        if ((titleHasSubject || sentenceHasSubject) && !quoteHasConflict) {
+          if (stance === "contradict") {
+            const quoteNumbers = numbersOf(text, subjectText, raw);
+            const claimUnits = specUnitsOf(claimText);
+            const quoteUnits = specUnitsOf(text);
+            const unitMatched = !claimUnits.size || !quoteUnits.size || [...claimUnits].some((u) => quoteUnits.has(u));
+            bound = (quoteNumbers.length > 0 || claimValues(text).length > 0) && unitMatched;
+          } else {
+            const collapsedQuote = text.replace(GROUPED_INTEGER_RE, (m) => m.replace(/[ ,]+/g, ""));
+            bound = measured || numbers.some((n) => text.includes(n) || collapsedQuote.includes(n));
+          }
         }
+        if (!bound) return { ok: false, reason: "quote_subject_mismatch" };
+        basis = basis ?? (titleHasSubject ? "title" : "clause");
       }
-      if (!bound) return { ok: false, reason: "quote_subject_mismatch" };
-      basis = basis ?? (titleHasSubject ? "title" : "clause");
     } else if (!measured && numbers.length && numbers.some((n) => text.includes(n)) && !numbers.some((n) => clauseOf(text, mentioned[0].index).includes(n))) {
       // 被采信的指标要在对象所在的证据跨度里：写在别的分句里就是归属不明
       return { ok: false, reason: "value_mismatch" };

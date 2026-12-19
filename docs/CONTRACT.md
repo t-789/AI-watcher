@@ -219,6 +219,12 @@ recent: {
 
 策略 `2026-12-17d` 兼容增补：三档门控的 `gate.excludedTypes`（默认 `["课程"]`）先于类型放行检查，命中时返回 `not_applicable`（`「课程」类系统教学内容默认不自动核验`），手动 `override_gate` 仍可核验；`claim.context.en_aliases` 是规划器给出的、经代码校验的纯中文科学对象英文写法（≤2 个，3–48 字符，仅拉丁字母/空格/连字符/撇号、无数字），仅用于英文学术/科研来源的选源覆盖与主体绑定，`basis="cross_lang_academic"` 标识该通道；中文非型号近义主体（如「克隆小鼠/克隆鼠」「物理奖/物理学奖」）可记 `basis="compound_award_subject"` 等受控依据，型号/尺寸/版本/年份仍严格拦截。正文补查的轮次字段 `body_fetch` 增补 `attempts` 与 `limit_attempts`（`ledger.pages` 只计有效非空页）。`policy_version` / `evidence_policy_version` 变化后的旧结论进入待重核。
 
+策略补充（2026-12-19，Bocha Jev 语义兜底；不改变 `VERIFY.sourcePolicyVersion`，未启用 Jev 时判定与旧版本一致）兼容增补：
+
+- `assessment_sources[].jev_rescue?: { kind: "subject" | "semantic", score: number }`：来源经 Jev 复核、并通过本地确定性硬校验恢复计票时出现；`score` 为本次 `noul` 概率（0–1，保留三位小数）。未恢复的来源不出现该字段。聚合 `factExclusion` 据此前向校验：`subject` 放行只忽略事件的 `subject_mismatch`；`semantic` 放行跳过 `compoundSubclauseGaps` / `causalCoverageGaps` / `targetAttainmentUnbacked` 等词面覆盖守卫；数值、年份、版本、统计口径与条件校验始终保留。
+- 被降级来源的候选留痕（内部复核字段）：`prior_stance`、`rejected_quote`、`raw_subject` 可随降级记录保留；`raw_subject` 仅在 `validateStances` 返回及内部轮次诊断中使用，不进入 `assessment_sources`。
+- 每断言每轮 Jev 调用上限 4 次；阈值 `noul >= 0.85`（可注入 `jevThreshold`）；`value_mismatch` / `condition_mismatch` / `base_period` / `release_mismatch` / 同族不同型号等硬冲突不送 Jev、不恢复计票。
+
 | 字段 | 含义 |
 | --- | --- |
 | `assessment_version` | 当前结构版本为 `1` |
@@ -580,7 +586,7 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 - 未设置 `APP_ADMIN_TOKEN`（如命令行 `npm start`）时，完全走上述 `credentials.sqlite` 与配对流程，`/api/internal/*` 不注册。
 - 设置 `APP_ADMIN_TOKEN` 时，`POST /api/local-credentials` 的 `status` 返回只读托管状态 `{ managed_by_app: true, runtime_mode, account, providers }` 且不生成配对码，其余写入动作返回 `403 managed_by_app`。
 - 开放仅限本机回环、拒绝任何 `Origin` 请求头、并以 `timingSafeEqual` 校验 `X-AI-Watcher-Admin-Token` 的两个内部接口：
-  - `POST /api/internal/runtime-config`：接收 `{ mode: "relay"|"byok"|"offline", model?, search?, account? }` 写入进程内存覆盖层（不落盘、不回显、不进日志），立即触发 `ai.refresh()` 与 `search.refresh()`。
+  - `POST /api/internal/runtime-config`：接收 `{ mode: "relay"|"byok"|"offline", model?, search?, account?, deepseekSearchEnabled?, jevEnabled? }` 写入进程内存覆盖层（不落盘、不回显、不进日志），立即触发 `ai.refresh()`、`search.refresh()` 与 `jev.refresh()`。`jevEnabled: true` 且 relay 的 `search.baseUrl` 以 `/v1/web-search` 结尾时，派生 `jev` 地址为同前缀 `/v1/jev/systemone` 并复用同一会话令牌；BYOK 且 search 有 key 时复用博查 Key 直连官方 Jev；offline 关闭 Jev。
   - `POST /api/internal/test-connection`：测试当前生效配置或请求体传入的草稿 `{ model?, search? }`，返回 `{ ok: true, model, search, supplement }`。`supplement` 在 BYOK 补查草稿、relay 登录配置（`deepseekSearchEnabled`）或当前生效配置能解出补查密钥时实测 DeepSeek 补查，否则为 `null`。模型测连对 401 返回 `auth_failed`、403 返回 `quota_exhausted`。
 
 **生效与归属。** 服务和检索都在**每次实际发请求前**按用户与服务读库并按需解密，不缓存 Key；更新时地址、模型、Key、版本在同一事务提交，失败保留旧配置；已发出的请求用原配置完成，之后的重试按最新版本重建请求。模型相关缓存键并入规范化端点与模型名（`chat-completions|<base_url>|<model>`）及各自规则版本，缓存标识不含明文 Key；缺少端点身份的旧缓存只在默认真实端点与默认模型下复用。兼容服务只提供标准 token 用量时如实记录；没有对应定价时费用按未知处理。
@@ -588,6 +594,8 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 ## 本机用量与检索额度
 
 **账本隔离与日切口径。** 本地服务在同数据目录下维护独立 SQLite 文件 `usage.db`（WAL），建表 `usage_daily(day, kind, feature, provider, model, requests, cache_hits, prompt_cache_hit_tokens, prompt_cache_miss_tokens, completion_tokens, updated_at)`，主键为 `(day, kind, feature, provider, model)`。`kind` 取 `llm | search`；`feature` 取 `label | verify | perspectives | narrative | stream_analysis | other`。仅存请求次数与 Token 数值聚合，不记录视频标题、URL、查询词或密钥。日切时区统一为北京时间 `Asia/Shanghai`（`search.js` 的每日计数与配额闸门同步使用北京时间日切）。`POST /api/reset` 不清空 `usage.db`，并保留 `config.search_daily_budget`。
+
+**语义兜底（Bocha Jev）。** `createBochaJev` 与检索同属 `src/server/search.js` 唯一外部请求出口：BYOK 复用博查 Key 直连 `https://jev.bocha.cn/v1/systemone`，登录中转站经 `POST /v1/jev/systemone`（会话 Bearer 鉴权、独立 `RATE_LIMIT_JEV_RPM` 限流、`BOCHA_JEV_ENABLED=0` 可关闭；上游错误/超时/非法响应退款且不透传上游正文）。`GET /v1/me` 增补 `jev_enabled: boolean` 与 `jev_count_today: number`；旧中转站缺少字段时客户端关闭 Jev。客户端超时 2500ms、连续失败进入短冷却熔断、成功结果按内容指纹缓存到 `jev-cache.jsonl`，失败不缓存；环境变量 `BOCHA_JEV_ENABLED=0` 强制关闭。事实核验只在 Tier 1/2 来源的 `subject_mismatch` 或 `partial_coverage` 兜底点调用，参数与阈值见[核验规范](VERIFY-SPEC.md#bocha-jev-语义兜底2026-12-19阈值-085)，绝不传视频标题。
 
 **检索与补查。** 本机 `/api/status` 中 `search.budget` 为两家共享额度，`search.supplement` 描述第二家的可用状态。受保护的桌面运行时配置在个人模式可传 `supplement.key`，在登录模式只传 `deepseekSearchEnabled` 和原有登录配置。个人搜索密钥通过桌面 safeStorage 保存，不扩展原配对表单服务种类。测试连接的返回值新增可空 `supplement`，各项均不返回密钥。服务商级熔断：`auth_failed` 1 小时、`rate_limited` 1 分钟；`quota_exhausted`（403/402 余额不足）不设熔断，充值或过 0 点后下一次调用即可重试。登录端契约见 [relay 说明](../relay/README.md)。
 

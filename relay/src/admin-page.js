@@ -319,6 +319,7 @@ export function renderAdminHtml() {
         ["全站硬顶余量", fmtCredits(o.remaining_credits)],
         ["今日活跃 / 总用户", (o.active_users ?? 0) + " / " + (o.total_users ?? 0)],
         ["今日调用 (模型 / 检索)", (o.llm_count ?? 0) + " / " + ((o.bocha_count ?? 0) + (o.deepseek_search_count ?? 0))],
+        ["今日 Jev 兜底", (o.jev_count ?? 0) + " 次"],
         ["今日总 Token", (o.total_tokens ?? 0).toLocaleString()],
       ];
       overviewGrid.replaceChildren(...stats.map(([k, v]) => {
@@ -346,7 +347,7 @@ export function renderAdminHtml() {
         const tdToday = document.createElement("td"); tdToday.className = "num";
         tdToday.textContent = fmtCredits(u.used_today) + " / " + fmtCredits(u.daily_limit);
         const tdCalls = document.createElement("td"); tdCalls.className = "num";
-        tdCalls.textContent = (u.llm_count_today ?? 0) + " / " + ((u.bocha_count_today ?? 0) + (u.deepseek_search_count_today ?? 0));
+        tdCalls.textContent = (u.llm_count_today ?? 0) + " / " + ((u.bocha_count_today ?? 0) + (u.deepseek_search_count_today ?? 0)) + " · Jev " + (u.jev_count_today ?? 0);
         const tdTotal = document.createElement("td"); tdTotal.className = "num";
         tdTotal.textContent = fmtCredits(u.total_credits);
         const tdTok = document.createElement("td"); tdTok.className = "num";

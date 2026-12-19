@@ -3,7 +3,7 @@ import { realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dayKey, unitsToCredits, USERNAME_RE } from "./config.js";
-import { forwardBochaSearch, forwardDeepSeekSearch, forwardChatCompletions } from "./upstream.js";
+import { forwardBochaSearch, forwardBochaJev, forwardDeepSeekSearch, forwardChatCompletions } from "./upstream.js";
 import { renderAdminHtml } from "./admin-page.js";
 import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
 import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
@@ -165,6 +165,96 @@ function countMessagesChars(messages) {
 
 function isValidDay(str) {
   return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str);
+}
+
+const JEV_MODEL = "bocha-jev-v1";
+const JEV_QUESTION_TYPES = new Set(["noul", "choice", "score"]);
+const JEV_TOP_FIELDS = new Set(["model", "state", "questions"]);
+const JEV_QUESTION_FIELDS = new Set(["type", "instructions", "criteria"]);
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+// Jev 接口只接受白名单字段，避免中转站被当作通用上游代理滥用。
+function validateJevPayload(body) {
+  for (const key of Object.keys(body)) {
+    if (!JEV_TOP_FIELDS.has(key)) return { ok: false, message: `请求包含不支持的字段：${key}` };
+  }
+  if (body.model !== undefined && body.model !== JEV_MODEL) {
+    return { ok: false, message: `model 仅支持 ${JEV_MODEL}` };
+  }
+
+  let state;
+  if (typeof body.state === "string") {
+    state = body.state.trim();
+    if (!state) return { ok: false, message: "state 必须是非空字符串、非空对象或非空数组" };
+  } else if (Array.isArray(body.state)) {
+    if (body.state.length === 0) return { ok: false, message: "state 必须是非空字符串、非空对象或非空数组" };
+    state = body.state;
+  } else if (isPlainObject(body.state)) {
+    if (Object.keys(body.state).length === 0) return { ok: false, message: "state 必须是非空字符串、非空对象或非空数组" };
+    state = body.state;
+  } else {
+    return { ok: false, message: "state 必须是非空字符串、非空对象或非空数组" };
+  }
+
+  if (!isPlainObject(body.questions)) {
+    return { ok: false, message: "questions 必须是包含 1–8 个问题的对象" };
+  }
+  const questionKeys = Object.keys(body.questions);
+  if (questionKeys.length < 1 || questionKeys.length > 8) {
+    return { ok: false, message: "questions 必须是包含 1–8 个问题的对象" };
+  }
+  for (const qKey of questionKeys) {
+    if (!qKey.trim()) return { ok: false, message: "questions 的键必须是非空字符串" };
+    const question = body.questions[qKey];
+    if (!isPlainObject(question)) {
+      return { ok: false, message: `问题 ${qKey} 必须是对象` };
+    }
+    for (const field of Object.keys(question)) {
+      if (!JEV_QUESTION_FIELDS.has(field)) {
+        return { ok: false, message: `问题 ${qKey} 包含不支持的字段：${field}` };
+      }
+    }
+    if (!JEV_QUESTION_TYPES.has(question.type)) {
+      return { ok: false, message: `问题 ${qKey} 的 type 仅支持 noul / choice / score` };
+    }
+    if (question.instructions !== undefined && question.instructions !== null) {
+      const instructions = question.instructions;
+      if (typeof instructions === "string") {
+        if (instructions.length > 8192) {
+          return { ok: false, message: `问题 ${qKey} 的 instructions 不能超过 8192 字` };
+        }
+      } else if (!isPlainObject(instructions) && !Array.isArray(instructions)) {
+        return { ok: false, message: `问题 ${qKey} 的 instructions 必须是字符串、对象、数组或 null` };
+      }
+    }
+    const criteria = question.criteria;
+    if (question.type === "choice") {
+      if (!isPlainObject(criteria)) {
+        return { ok: false, message: `问题 ${qKey} 的 choice 必须提供对象形式的 criteria` };
+      }
+      const criteriaKeys = Object.keys(criteria);
+      if (criteriaKeys.length < 2 || criteriaKeys.length > 255) {
+        return { ok: false, message: `问题 ${qKey} 的 choice criteria 需包含 2–255 个选项` };
+      }
+    } else if (question.type === "score") {
+      if (!Array.isArray(criteria) || criteria.length < 1 || criteria.length > 10) {
+        return { ok: false, message: `问题 ${qKey} 的 score criteria 需为长度 1–10 的数组` };
+      }
+    } else if (criteria !== undefined && criteria !== null) {
+      if (!isPlainObject(criteria)) {
+        return { ok: false, message: `问题 ${qKey} 的 noul criteria 只能是省略、null 或仅含 false/true 键的对象` };
+      }
+      for (const criteriaKey of Object.keys(criteria)) {
+        if (criteriaKey !== "false" && criteriaKey !== "true") {
+          return { ok: false, message: `问题 ${qKey} 的 noul criteria 只能包含 false/true 键` };
+        }
+      }
+    }
+  }
+  return { ok: true, state, questions: body.questions };
 }
 
 export function createRelayApp({
@@ -370,6 +460,8 @@ export function createRelayApp({
       bocha_count_today: usage.bocha_count,
       deepseek_search_count_today: usage.deepseek_search_count,
       deepseek_search_enabled: Boolean(config.deepseekSearchApiKey),
+      jev_enabled: Boolean(config.bochaJevEnabled),
+      jev_count_today: usage.jev_count ?? 0,
       provider: config.llmProvider,
       model: config.llmModel,
     });
@@ -679,6 +771,157 @@ export function createRelayApp({
     res.end(result.text);
   }
 
+  async function handleJevSystemOne(req, res) {
+    const session = requireAuth(req, res);
+    if (!session) return;
+    if (!config.bochaJevEnabled) {
+      sendError(res, 503, "jev_disabled", "未启用语义兜底服务");
+      return;
+    }
+    // 语义兜底使用独立 jev 桶限流，不挤占检索与模型请求频率。
+    const rpm = rateLimiter.checkUserRpm(session.user_id, "jev");
+    if (!rpm.ok) {
+      sendError(res, 429, "rate_limited", "语义兜底请求过于频繁，请稍后再试", { retry_after_s: rpm.retryAfterSeconds });
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, 65536);
+    } catch (e) {
+      if (e instanceof PayloadTooLargeError) {
+        sendError(res, 413, "payload_too_large", "语义兜底请求体过大");
+        return;
+      }
+      sendError(res, 400, "invalid_request", "请求体必须是合法 JSON");
+      return;
+    }
+    const validated = validateJevPayload(body);
+    if (!validated.ok) {
+      sendError(res, 400, "invalid_request", validated.message);
+      return;
+    }
+    const upstreamPayload = { model: JEV_MODEL, state: validated.state, questions: validated.questions };
+
+    const day = dayKey(now(), config.quotaTimezone);
+    const reservation = db.reserveQuota({
+      userId: session.user_id,
+      day,
+      route: "bocha_jev",
+      costUnits: config.costJevUnits,
+      globalCapUnits: config.globalDailyCapUnits,
+      provider: "bocha",
+      model: JEV_MODEL,
+    });
+    if (!reservation.ok) {
+      sendError(
+        res,
+        reservation.status,
+        reservation.code,
+        reservation.code === "user_disabled"
+          ? "账号已被停用"
+          : reservation.scope === "global"
+            ? "全站今日服务额度已达上限，北京时间 0 点恢复"
+            : "今日积分已用完，北京时间 0 点恢复",
+      );
+      return;
+    }
+
+    const clientAbort = watchClientAbort(res);
+    let result;
+    try {
+      result = await forwardBochaJev(config, upstreamPayload, fetchImpl, {
+        signal: clientAbort.signal,
+        onResponse: () => clientAbort.markResponse(),
+      });
+    } finally {
+      clientAbort.dispose();
+    }
+    if (!result.ok) {
+      const status = result.timeout ? 504 : 502;
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.aborted ? 499 : status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha_jev",
+        provider: "bocha",
+        model: JEV_MODEL,
+        status: 0,
+        category: result.reason ?? "upstream_unreachable",
+        latencyMs: result.latencyMs,
+        timeout: result.timeout,
+        aborted: result.aborted,
+      });
+      if (result.aborted || responseGone(res)) return;
+      sendError(res, status, "upstream_error", result.timeout ? "语义兜底服务响应超时" : "无法连接语义兜底服务");
+      return;
+    }
+    if (result.status >= 500) {
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha_jev",
+        provider: "bocha",
+        model: JEV_MODEL,
+        status: result.status,
+        category: "upstream_5xx",
+        latencyMs: result.latencyMs,
+      });
+      if (responseGone(res)) return;
+      sendError(res, 502, "upstream_error", "语义兜底服务暂时异常");
+      return;
+    }
+    if (result.status >= 400) {
+      const mapped = upstreamErrorForStatus(result.status);
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha_jev",
+        provider: "bocha",
+        model: JEV_MODEL,
+        status: result.status,
+        category: mapped.code,
+        latencyMs: result.latencyMs,
+      });
+      if (responseGone(res)) return;
+      sendError(res, mapped.status, mapped.code, mapped.message);
+      return;
+    }
+    // 仅 200 且含 answers 对象视为有效结果；其它响应一律退款且不透传上游原文。
+    const answers = result.json?.answers;
+    if (result.status !== 200 || !isPlainObject(answers)) {
+      db.refundQuota({ ledgerId: reservation.ledgerId, httpStatus: result.status, latencyMs: result.latencyMs });
+      reportUpstreamFailure({
+        route: "bocha_jev",
+        provider: "bocha",
+        model: JEV_MODEL,
+        status: result.status,
+        category: "invalid_response",
+        latencyMs: result.latencyMs,
+      });
+      if (responseGone(res)) return;
+      sendError(res, 502, "upstream_error", "语义兜底服务返回异常");
+      return;
+    }
+    const usage = result.json?.usage ?? {};
+    const inputTokens = Math.max(0, Math.trunc(Number(usage.input_tokens) || 0));
+    const outputTokens = Math.max(0, Math.trunc(Number(usage.output_tokens) || 0));
+    db.settleQuota({
+      ledgerId: reservation.ledgerId,
+      status: "settled",
+      httpStatus: 200,
+      latencyMs: result.latencyMs,
+      promptTokens: inputTokens,
+      completionTokens: outputTokens,
+      totalTokens: inputTokens + outputTokens,
+    });
+    if (responseGone(res)) return;
+    const responseModel = typeof result.json?.model === "string" && result.json.model.trim()
+      ? result.json.model.trim()
+      : JEV_MODEL;
+    sendJson(res, 200, {
+      ok: true,
+      model: responseModel,
+      answers,
+      usage: { input_tokens: inputTokens, output_tokens: outputTokens },
+    });
+  }
+
   function handleAdminOverview(req, res, url) {
     const admin = requireAdmin(req, res);
     if (!admin) return;
@@ -697,6 +940,7 @@ export function createRelayApp({
       llm_count: ov.llm_count,
       bocha_count: ov.bocha_count,
       deepseek_search_count: ov.deepseek_search_count,
+      jev_count: ov.jev_count,
       prompt_tokens: ov.prompt_tokens,
       completion_tokens: ov.completion_tokens,
       total_tokens: ov.total_tokens,
@@ -724,6 +968,7 @@ export function createRelayApp({
         llm_count_today: u.today_llm,
         bocha_count_today: u.today_bocha,
         deepseek_search_count_today: u.today_deepseek_search,
+        jev_count_today: u.today_jev,
         total_credits: unitsToCredits(u.total_units),
         total_prompt_tokens: u.total_prompt_tokens,
         total_completion_tokens: u.total_completion_tokens,
@@ -1096,6 +1341,10 @@ export function createRelayApp({
       }
       if (method === "POST" && (path === "/v1/web-search" || path === "/v1/tools/search")) {
         await handleWebSearch(req, res, path === "/v1/tools/search");
+        return;
+      }
+      if (method === "POST" && path === "/v1/jev/systemone") {
+        await handleJevSystemOne(req, res);
         return;
       }
       if (method === "POST" && path === "/v1/feedback/verify") {

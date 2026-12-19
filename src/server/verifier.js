@@ -18,6 +18,7 @@ import {
 import { segmentKey, windowSegments, transcriptSummary, mergeTranscriptTracks } from "../core/transcript-window.js";
 import { LOCAL_LABEL_VERSION } from "./local-label.js";
 import { classifyVerificationTrack, validateQueryEn } from "../core/verify-track.js";
+import { revalidateStanceWithJevRescue, semanticRescueConflict } from "./ai.js";
 
 // search.js 里"没配好"的原因统一成 disabled；其余原样（budget_exhausted / all_engines_suspended / unreachable / timeout / bad_query）
 const DISABLED_REASONS = new Set(["no_api_key", "banned_host", "bad_base_url"]);
@@ -103,6 +104,13 @@ export function createVerifier(deps = {}) {
   const log = typeof deps.log === "function" ? deps.log : () => {};
   const ttlMs = deps.ttlMs ?? SEARCH.cacheTtlMs; // 已存结论的有效期，与检索缓存一致
   if (!store || !ai) throw new TypeError("createVerifier requires store and ai");
+  // Bocha Jev 语义兜底（可选）：仅在已启用且配置可用时调用；任何失败都静默保持原规则降级。
+  const jev = deps.jev ?? null;
+  const jevThreshold = Number.isFinite(Number(deps.jevThreshold)) ? Number(deps.jevThreshold) : 0.85;
+  const jevMaxCallsPerClaim = Number.isFinite(Number(deps.jevMaxCallsPerClaim))
+    ? Math.max(0, Math.floor(Number(deps.jevMaxCallsPerClaim)))
+    : 4;
+  const jevCallsByClaim = new WeakMap(); // 每轮传入的 claim 对象天然按轮隔离
 
   function resolveItem(contentId) {
     const item = store.getItem(contentId);
@@ -1162,6 +1170,142 @@ export function createVerifier(deps = {}) {
     };
   }
 
+  // ---- Jev 语义兜底（两个精准兜底点，只处理 Tier 1/2 来源；硬冲突一律不进入）----
+  function jevUsable() {
+    return Boolean(jev
+      && jev.enabled !== false
+      && (typeof jev.checkSameSubject === "function" || typeof jev.checkSemanticMatch === "function"));
+  }
+  function jevCallsLeft(claim) {
+    if (!claim || typeof claim !== "object") return 0;
+    return Math.max(0, jevMaxCallsPerClaim - (jevCallsByClaim.get(claim) ?? 0));
+  }
+  function spendJevCall(claim) {
+    if (!claim || typeof claim !== "object") return;
+    jevCallsByClaim.set(claim, (jevCallsByClaim.get(claim) ?? 0) + 1);
+  }
+  function jevScore(noul) {
+    const num = Number(noul);
+    return Number.isFinite(num) ? Math.round(Math.max(0, Math.min(1, num)) * 1000) / 1000 : 0;
+  }
+  function jevTierOf(source) {
+    const tier = Number(source?.fact_source?.tier ?? source?.tier);
+    return Number.isFinite(tier) ? tier : 3;
+  }
+  function jevPassed(verdict) {
+    return verdict?.ok === true && Number.isFinite(Number(verdict.noul)) && Number(verdict.noul) >= jevThreshold;
+  }
+  // 只覆盖 validateStances 产出的判定字段，保留来源本身的元信息；清掉降级痕迹。
+  function rescueCleanSource(original, clean, kind, score) {
+    const {
+      downgraded, prior_stance, rejected_quote, raw_subject, relevant, uncovered, gap, summary_downgraded, missing, scope, ...rest
+    } = original;
+    return { ...rest, ...clean, jev_rescue: { kind, score } };
+  }
+  function jevClaimEntity(claim, anchors) {
+    const entity = typeof claim?.context?.entity === "string" ? claim.context.entity.trim() : "";
+    if (entity) return entity;
+    const anchor = (Array.isArray(anchors) ? anchors : []).find((a) => a?.kind === "entity" && typeof a.quote === "string");
+    return anchor?.quote?.trim() ?? "";
+  }
+  async function applyJevRescue(claim, stances, anchors, signal) {
+    if (!Array.isArray(stances) || !stances.length || !jevUsable()) return stances;
+    const claimEntity = jevClaimEntity(claim, anchors);
+    const proposition = (typeof claim?.proposition === "string" && claim.proposition)
+      || (typeof claim?.comparisonText === "string" && claim.comparisonText)
+      || (typeof claim?.text === "string" ? claim.text : "");
+    const claimText = typeof claim?.text === "string" ? claim.text : proposition;
+    let changed = false;
+    const out = [];
+    for (const original of stances) {
+      if (!original || jevTierOf(original) > 2) { out.push(original); continue; }
+      let clean = null;
+      let rescuedKind = null;
+      let score = 0;
+      let candidate = original;
+      let subjectApproved = false;
+      // 兜底点 A：主体对齐（同音错别字 / 简称 / 代词指代等 subject_mismatch）
+      if (candidate.downgraded === "subject_mismatch"
+        && (candidate.prior_stance === "support" || candidate.prior_stance === "contradict")
+        && typeof candidate.rejected_quote === "string" && candidate.rejected_quote) {
+        if (jevCallsLeft(claim) <= 0 || typeof jev.checkSameSubject !== "function") { out.push(original); continue; }
+        let verdict = null;
+        try {
+          verdict = await jev.checkSameSubject({
+            claimEntity,
+            proposition,
+            sourceSubject: candidate.raw_subject ?? "",
+            sourceTitle: candidate.title ?? "",
+            quote: candidate.rejected_quote,
+            signal,
+          });
+        } catch {
+          verdict = null;
+        }
+        spendJevCall(claim);
+        if (!jevPassed(verdict)) { out.push(original); continue; }
+        const retried = revalidateStanceWithJevRescue({ claim, source: candidate, anchors, candidate, kind: "subject" });
+        if (retried && (retried.stance === "support" || retried.stance === "contradict") && !retried.downgraded && retried.quote) {
+          clean = retried;
+          rescuedKind = "subject";
+          score = jevScore(verdict.noul);
+        } else if (retried && retried.downgraded === "partial_coverage" && retried.prior_stance === "support" && retried.rejected_quote) {
+          // 主体对齐后只剩词面覆盖缺口：同一来源继续尝试兜底点 B，并带上已确认的主体放行上下文。
+          candidate = { ...candidate, ...retried };
+          subjectApproved = true;
+        } else {
+          out.push(original);
+          continue;
+        }
+      }
+      if (!clean) {
+        // 兜底点 B：非数值语义等价 / 谓词改写（仅 partial_coverage，且本地硬冲突检查先拦截）。
+        if (candidate.downgraded === "partial_coverage"
+          && candidate.prior_stance === "support"
+          && typeof candidate.rejected_quote === "string" && candidate.rejected_quote
+          && candidate.gap !== "base_period") {
+          if (jevCallsLeft(claim) <= 0 || typeof jev.checkSemanticMatch !== "function") { out.push(original); continue; }
+          const subject = candidate.subject ?? candidate.raw_subject ?? "";
+          const conflict = semanticRescueConflict({
+            claim,
+            source: candidate,
+            anchors,
+            quote: candidate.rejected_quote,
+            subject,
+          });
+          if (conflict) { out.push(original); continue; }
+          let verdict = null;
+          try {
+            verdict = await jev.checkSemanticMatch({
+              claimText,
+              proposition,
+              sourceTitle: candidate.title ?? "",
+              quote: candidate.rejected_quote,
+              signal,
+            });
+          } catch {
+            verdict = null;
+          }
+          spendJevCall(claim);
+          if (!jevPassed(verdict)) { out.push(original); continue; }
+          const retried = revalidateStanceWithJevRescue({ claim, source: candidate, anchors, candidate, kind: "semantic", subjectTrusted: subjectApproved });
+          if (retried && retried.stance === "support" && !retried.downgraded && retried.quote) {
+            clean = retried;
+            rescuedKind = "semantic";
+            score = jevScore(verdict.noul);
+          }
+        }
+      }
+      if (clean && rescuedKind) {
+        out.push(rescueCleanSource(original, clean, rescuedKind, score));
+        changed = true;
+      } else {
+        out.push(original);
+      }
+    }
+    return changed ? out : stances;
+  }
+
   // 一轮评估：一批检索结果 → 选来源 → 判断立场 → 聚合。返回 { verdict, model, notes }。
   async function evaluate(claim, found, t, ledger = null, budget = null, previous = [], signal = null, meta = null) {
     // 原始结果为 0 条（没有被过滤丢弃）且有引擎无响应 → 不是"没搜到"，而是"没搜成"：不能说"没有检索到相关来源"
@@ -1187,6 +1331,7 @@ export function createVerifier(deps = {}) {
       else {
         const byId = new Map(out.stances.map((s) => [s.source_id, s]));
         withStance = judged.map((s) => ({ ...s, ...(byId.get(s.source_id) ?? { stance: "irrelevant", quote: null, diff: null }) }));
+        withStance = await applyJevRescue(claim, withStance, anchorsOf(claim), signal);
         withStance = await confirmKnowledgeContradictions(claim, withStance, budget, signal);
       }
     }
@@ -1209,7 +1354,8 @@ export function createVerifier(deps = {}) {
         gapOf(verdict, gapOptionsForRun()) === "single_contradict")) {
       body = await fetchBodyForClaim(claim, withStance, ledger, t, budget, judged, alternates, signal, { videoMeta });
       if (body?.stances) {
-        withStance = await confirmKnowledgeContradictions(claim, body.stances, budget, signal);
+        const rescuedBody = await applyJevRescue(claim, body.stances, anchorsOf(claim), signal);
+        withStance = await confirmKnowledgeContradictions(claim, rescuedBody, budget, signal);
         verdict = aggregate();
       }
     }

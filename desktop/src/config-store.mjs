@@ -108,6 +108,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       expiresAt: null,
       model: "",
       deepseekSearchEnabled: false,
+      jevEnabled: false,
       tokenEnc: null,
     },
     byok: {
@@ -198,6 +199,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
           expiresAt: Number.isFinite(raw.relay.expiresAt) ? raw.relay.expiresAt : null,
           model: typeof raw.relay.model === "string" ? raw.relay.model : "",
           deepseekSearchEnabled: raw.relay.deepseekSearchEnabled === true,
+          jevEnabled: raw.relay.jevEnabled === true,
           tokenEnc: typeof raw.relay.tokenEnc === "string" ? raw.relay.tokenEnc : null,
         };
       }
@@ -278,6 +280,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
         expiresAt: data.relay.expiresAt,
         model: data.relay.model,
         deepseekSearchEnabled: data.relay.deepseekSearchEnabled,
+        jevEnabled: data.relay.jevEnabled,
       },
       byok: {
         baseUrl: data.byok.baseUrl,
@@ -341,6 +344,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       return {
         mode: "relay",
         deepseekSearchEnabled: data.relay.deepseekSearchEnabled,
+        jevEnabled: data.relay.jevEnabled,
         model: {
           baseUrl: `${relayUrl}/v1`,
           model: data.relay.model || DEFAULT_MODEL_NAME,
@@ -373,9 +377,10 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     return { mode: "offline", model: null, search: null, account: null };
   }
 
-  function setRelaySession({ token, username, role, expiresAt, model, deepseekSearchEnabled }) {
+  function setRelaySession({ token, username, role, expiresAt, model, deepseekSearchEnabled, jevEnabled }) {
     data.relay.tokenEnc = encryptValue(token);
     data.relay.deepseekSearchEnabled = deepseekSearchEnabled === true;
+    data.relay.jevEnabled = jevEnabled === true;
     data.relay.username = String(username ?? "");
     data.relay.role = role === "admin" ? "admin" : "user";
     data.relay.expiresAt = Number.isFinite(expiresAt) ? expiresAt : null;
@@ -394,6 +399,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     data.relay.expiresAt = null;
     data.relay.model = "";
     data.relay.deepseekSearchEnabled = false;
+    data.relay.jevEnabled = false;
     if (switchToOffline && data.mode === "relay") {
       data.mode = "offline";
     }
@@ -473,6 +479,7 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
       data.relay.expiresAt = null;
       data.relay.model = "";
       data.relay.deepseekSearchEnabled = false;
+      data.relay.jevEnabled = false;
       secretCache.delete("relay.token");
       persist();
       return { changed: true };
@@ -504,10 +511,14 @@ export function createConfigStore({ file, safeStorage, defaultRelayUrl = "", log
     persist();
   }
 
-  function updateRelayMeta({ username, role, model, deepseekSearchEnabled } = {}) {
+  function updateRelayMeta({ username, role, model, deepseekSearchEnabled, jevEnabled } = {}) {
     let dirty = false;
     if (typeof deepseekSearchEnabled === "boolean" && deepseekSearchEnabled !== data.relay.deepseekSearchEnabled) {
       data.relay.deepseekSearchEnabled = deepseekSearchEnabled;
+      dirty = true;
+    }
+    if (typeof jevEnabled === "boolean" && jevEnabled !== data.relay.jevEnabled) {
+      data.relay.jevEnabled = jevEnabled;
       dirty = true;
     }
     if (typeof username === "string" && username !== data.relay.username) {

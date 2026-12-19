@@ -511,6 +511,271 @@ export function createSearchChain(providers) {
   };
 }
 
+// ---- 博查 Jev 语义兜底客户端 ----
+// 与检索共用唯一外部请求出口（本文件），只发极简单 noul 问题；任何失败都返回 { ok:false, reason }，由上层静默回退。
+export const DEFAULT_JEV_URL = "https://jev.bocha.cn/v1/systemone";
+const JEV_MODEL = "bocha-jev-v1";
+const JEV_DEFAULT_TIMEOUT_MS = 2500;
+const JEV_DEFAULT_COOLDOWN_MS = 60000;
+const JEV_CIRCUIT_THRESHOLD = 2;
+const JEV_ENV_OFF = /^(0|false|no|off)$/i;
+
+// 只允许 https，或回环地址上的 http；拒绝内嵌凭据、查询串和 hash。非法地址按未配置处理。
+function normaliseJevEndpoint(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (!url.hostname) return null;
+  if (url.username || url.password || url.search || url.hash) return null;
+  if (url.protocol === "http:" && !isLoopbackHost(url.hostname)) return null;
+  return url.href;
+}
+
+// 环境变量只做强制关闭：0/false/no/off（忽略大小写与空白）停用，其余情况按配置决定。
+function jevDisabledByEnv() {
+  return JEV_ENV_OFF.test(String(process.env.BOCHA_JEV_ENABLED ?? "").trim());
+}
+
+// 等待中止信号：即使注入的 fetch 不响应 signal，也能按超时/取消结束等待。
+function rejectOnAbort(signal) {
+  return new Promise((_, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason ?? new Error("aborted"));
+      return;
+    }
+    signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted")), { once: true });
+  });
+}
+
+// 读取持久化答案缓存（JSONL：一行 { k, at, answers }），坏行跳过。
+function loadJevCache(path, cache) {
+  if (!path || !existsSync(path)) return;
+  let text = "";
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return;
+  }
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const rec = JSON.parse(line);
+      const answers = rec?.answers;
+      if (typeof rec?.k === "string" && answers && typeof answers === "object" && !Array.isArray(answers)) {
+        cache.set(rec.k, { at: rec.at, answers });
+      }
+    } catch {
+      // 坏行跳过：缓存是可重建的派生物
+    }
+  }
+}
+
+const SAME_SUBJECT_INSTRUCTIONS = [
+  "判断断言主体（claim_entity、claim_proposition）与来源（source_subject、source_title、quote）所指是否为同一主体或同一事件。",
+  "允许同音错别字（如“梁杰才”与“梁杰财”）、常见简称和代词指代（如“她”与“15岁女嫌犯”）视为同一主体。",
+  "不同人物、不同机构、同族不同型号或版本（如 iPhone 16 与 iPhone 16 Pro）、不同事件或不同日期阶段必须判为不同主体（false）。",
+  "按 0 到 1 给出相似度：同一主体或同一事件接近 1，不同主体或不同事件判为 0（false）。",
+].join("");
+
+const SEMANTIC_MATCH_INSTRUCTIONS = [
+  "判断来源引文 quote（配合 source_title）是否在语义上等价覆盖断言 claim_text / claim_proposition 中的非数值表述。",
+  "允许同义动词、近义改写与语序变化（例如“释放”与“获释”）视为等价覆盖。",
+  "若方向相反、含否定、只覆盖部分内容或主体、时间、数值、版本、条件不一致，则必须判为不等价（false）。",
+  "按 0 到 1 给出相似度：语义等价覆盖接近 1，不等价判为 0（false）。",
+].join("");
+
+function isValidNoulAnswer(entry) {
+  const raw = typeof entry === "number" ? entry : entry?.noul;
+  return typeof raw === "number" && Number.isFinite(raw) && raw >= 0 && raw <= 1;
+}
+
+export function createBochaJev(options = {}) {
+  const resolveConfig = typeof options.resolveConfig === "function" ? options.resolveConfig : null;
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const now = options.now ?? Date.now;
+  const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : JEV_DEFAULT_TIMEOUT_MS;
+  const circuitCooldownMs = Number.isFinite(options.circuitCooldownMs) && options.circuitCooldownMs > 0 ? options.circuitCooldownMs : JEV_DEFAULT_COOLDOWN_MS;
+  const cachePath = options.cachePath ?? null;
+  const model = typeof options.model === "string" && options.model.trim() ? options.model.trim() : JEV_MODEL;
+
+  let current = null; // 当前解析出的 { key, baseUrl }；null 表示未配置或地址非法
+  let refreshed = false;
+  let refreshSeq = 0;
+  let consecutiveFailures = 0;
+  let circuitUntil = 0;
+  const answersCache = new Map(); // 请求内容指纹 -> { at, answers }
+  loadJevCache(cachePath, answersCache);
+
+  const enabledNow = () => Boolean(current?.key && current?.baseUrl && !jevDisabledByEnv());
+
+  // 重新读取配置。resolveConfig 抛错、无 key 或地址非法都按未配置处理，绝不向外抛。
+  async function refresh() {
+    const seq = ++refreshSeq;
+    let raw = null;
+    if (resolveConfig) {
+      try {
+        raw = await resolveConfig();
+      } catch {
+        raw = null;
+      }
+    }
+    if (seq !== refreshSeq) return; // 后发起的刷新胜出，避免旧结果覆盖新配置
+    const key = String(raw?.key ?? "").trim();
+    if (!key) {
+      current = null;
+      refreshed = true;
+      return;
+    }
+    const rawUrl = String(raw?.baseUrl ?? "").trim()
+      || String(process.env.BOCHA_JEV_BASE_URL ?? "").trim()
+      || DEFAULT_JEV_URL;
+    const baseUrl = normaliseJevEndpoint(rawUrl);
+    current = baseUrl ? { key, baseUrl } : null;
+    refreshed = true;
+  }
+
+  function noteFailure() {
+    consecutiveFailures += 1;
+    if (consecutiveFailures >= JEV_CIRCUIT_THRESHOLD) circuitUntil = now() + circuitCooldownMs;
+  }
+
+  function noteSuccess() {
+    consecutiveFailures = 0;
+    circuitUntil = 0;
+  }
+
+  async function decide({ state, questions, signal } = {}) {
+    if (!refreshed) await refresh();
+    if (!enabledNow()) return { ok: false, reason: "disabled" };
+    if (signal?.aborted) return { ok: false, reason: "cancelled" };
+    const body = { model, state, questions };
+    const fingerprint = sha1(JSON.stringify(body));
+    const hit = answersCache.get(fingerprint);
+    if (hit) {
+      return { ok: true, answers: hit.answers, usage: { input_tokens: 0, output_tokens: 0 }, model, cached: true };
+    }
+    const t = now();
+    if (circuitUntil > 0) {
+      if (t < circuitUntil) return { ok: false, reason: "circuit_open" };
+      // 冷却结束：恢复请求并重新累计连续失败
+      consecutiveFailures = 0;
+      circuitUntil = 0;
+    }
+    if (typeof fetchImpl !== "function") return { ok: false, reason: "network" };
+
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const combined = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+    let response;
+    try {
+      const request = Promise.resolve(fetchImpl(current.baseUrl, {
+        method: "POST",
+        redirect: "error",
+        signal: combined,
+        headers: { "content-type": "application/json", authorization: "Bearer " + current.key },
+        body: JSON.stringify(body),
+      }));
+      request.catch(() => {}); // 竞速输掉后不再产生未处理的 rejection
+      response = await Promise.race([request, rejectOnAbort(combined)]);
+    } catch (error) {
+      if (signal?.aborted) return { ok: false, reason: "cancelled" };
+      noteFailure();
+      const timedOut = timeoutSignal.aborted || error?.name === "TimeoutError";
+      return { ok: false, reason: timedOut ? "timeout" : "network" };
+    }
+    if (!response?.ok) {
+      noteFailure();
+      return { ok: false, reason: "http_" + Number(response?.status ?? 0) };
+    }
+    let json;
+    try {
+      json = await response.json();
+    } catch {
+      noteFailure();
+      return { ok: false, reason: "bad_response" };
+    }
+    const answers = json?.answers;
+    if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+      noteFailure();
+      return { ok: false, reason: "bad_response" };
+    }
+    // noul 答案必须是 0..1 的有限数字：先校验再写缓存，避免偶发坏响应被永久缓存。
+    const noulQuestionKeys = Object.keys(questions ?? {}).filter((key) => questions[key]?.type === "noul");
+    if (noulQuestionKeys.some((key) => !isValidNoulAnswer(answers[key]))) {
+      noteFailure();
+      return { ok: false, reason: "bad_response" };
+    }
+    noteSuccess();
+    const usage = {
+      input_tokens: Number(json?.usage?.input_tokens ?? json?.input_tokens) || 0,
+      output_tokens: Number(json?.usage?.output_tokens ?? json?.output_tokens) || 0,
+    };
+    const responseModel = typeof json?.model === "string" && json.model.trim() ? json.model.trim() : model;
+    const at = now();
+    answersCache.set(fingerprint, { at, answers });
+    appendLine(cachePath, { k: fingerprint, at, answers });
+    return { ok: true, answers, usage, model: responseModel };
+  }
+
+  // 从 answers 里取该题的 noul：必须是 0..1 的有限数字，不在此按阈值裁剪。
+  function noulOf(result, key) {
+    if (!result?.ok) return { ok: false, reason: result?.reason ?? "network" };
+    const entry = result.answers?.[key];
+    if (!isValidNoulAnswer(entry)) return { ok: false, reason: "bad_response" };
+    return { ok: true, noul: typeof entry === "number" ? entry : entry.noul };
+  }
+
+  async function checkSameSubject({ claimEntity, proposition, sourceSubject, sourceTitle, quote, signal } = {}) {
+    // state 只带断言侧与证据侧字段，绝不混入 video_title，避免标题自证污染。
+    const state = {
+      claim_entity: claimEntity ?? "",
+      claim_proposition: proposition ?? "",
+      source_subject: sourceSubject ?? "",
+      source_title: sourceTitle ?? "",
+      quote: quote ?? "",
+    };
+    const result = await decide({
+      state,
+      questions: { same_subject: { type: "noul", instructions: SAME_SUBJECT_INSTRUCTIONS } },
+      signal,
+    });
+    return noulOf(result, "same_subject");
+  }
+
+  async function checkSemanticMatch({ claimText, proposition, sourceTitle, quote, signal } = {}) {
+    const state = {
+      claim_text: claimText ?? "",
+      claim_proposition: proposition ?? "",
+      source_title: sourceTitle ?? "",
+      quote: quote ?? "",
+    };
+    const result = await decide({
+      state,
+      questions: { semantic_match: { type: "noul", instructions: SEMANTIC_MATCH_INSTRUCTIONS } },
+      signal,
+    });
+    return noulOf(result, "semantic_match");
+  }
+
+  // 与 createSearch 一样在创建时预读一次配置，让 enabled 立刻反映真实状态；失败已在 refresh 内部吞掉。
+  void refresh();
+
+  return {
+    get enabled() {
+      return enabledNow();
+    },
+    refresh,
+    decide,
+    checkSameSubject,
+    checkSemanticMatch,
+  };
+}
+
 // ---- 解析各家响应 → 统一结构 ----
 function parseDeepSeek(body) {
   if (!Array.isArray(body?.results)) throw Object.assign(new Error("检索响应格式无效"), { status: 502 });

@@ -792,7 +792,7 @@ function renderRelayConnectionSection() {
       quota && (Number.isFinite(quota.llm_count_today) || Number.isFinite(quota.bocha_count_today))
         ? el("div", { className: "kv-line" }, [
             el("span", { className: "kv-k", text: "今日调用" }),
-            el("span", { className: "kv-v", text: `模型 ${fmtInt(quota.llm_count_today || 0)} 次 · 博查 ${fmtInt(quota.bocha_count_today || 0)} 次 · DeepSeek 补查 ${quota.deepseek_search_enabled ? fmtInt(quota.deepseek_search_count_today || 0) + " 次" : "未启用"}` }),
+            el("span", { className: "kv-v", text: `模型 ${fmtInt(quota.llm_count_today || 0)} 次 · 博查 ${fmtInt(quota.bocha_count_today || 0)} 次 · DeepSeek 补查 ${quota.deepseek_search_enabled ? fmtInt(quota.deepseek_search_count_today || 0) + " 次" : "未启用"}${quota.jev_enabled === true ? ` · 语义兜底 ${fmtInt(quota.jev_count_today || 0)} 次` : ""}` }),
           ])
         : null,
       activeModel

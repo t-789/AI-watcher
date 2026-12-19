@@ -66,6 +66,23 @@ function parseTenthUnits(raw, fallbackCredits, name) {
   return units;
 }
 
+// Jev 语义兜底按次计价，允许免费（0 积分），其余仍要求是 0.1 积分的非负整数倍。
+function parseNonNegativeTenthUnits(raw, fallbackCredits, name) {
+  const str = raw === undefined || raw === null || String(raw).trim() === ""
+    ? String(fallbackCredits)
+    : String(raw).trim();
+  const num = Number(str);
+  if (!Number.isFinite(num) || num < 0) {
+    throw new Error(`${name} 必须是非负数`);
+  }
+  const scaled = num * 10;
+  const units = Math.round(scaled);
+  if (Math.abs(scaled - units) > 1e-9 || units < 0) {
+    throw new Error(`${name} 必须是 0.1 的非负整数倍`);
+  }
+  return units;
+}
+
 export function unitsToCredits(units) {
   const num = Number(units ?? 0);
   if (!Number.isFinite(num)) return 0;
@@ -144,12 +161,23 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   );
   const bochaStartupCheck = ["1", "true", "yes"].includes(String(env.BOCHA_STARTUP_CHECK ?? "0").trim().toLowerCase());
 
+  // 博查 Jev 语义兜底：默认随配套的 BOCHA_API_KEY 自动启用，仅显式的 0/false/no/off 关闭。
+  const bochaJevEnabled = !["0", "false", "no", "off"]
+    .includes(String(env.BOCHA_JEV_ENABLED ?? "true").trim().toLowerCase());
+  const bochaJevBaseUrl = normaliseHttpEndpoint(
+    String(env.BOCHA_JEV_BASE_URL ?? "").trim() || "https://jev.bocha.cn/v1/systemone",
+    "BOCHA_JEV_BASE_URL",
+  );
+  // 与模型超时分开：客户端约 2.5s 放弃，中转站略宽并在此前完成退款。
+  const bochaJevTimeoutMs = parsePositiveInt(env.BOCHA_JEV_TIMEOUT_MS, 4000, "BOCHA_JEV_TIMEOUT_MS", { min: 1000, max: 60000 });
+
   // 直连官方模型时默认共用，兼容网关的密钥不可用于官方搜索。
   const shareOfficialKey = llmProvider === "deepseek"
     && ["https://api.deepseek.com", PROVIDER_PRESETS.deepseek].includes(llmBaseUrl);
   // 兼容旧部署的显式配置，留空仍表示停用。
   const deepseekSearchApiKey = String(env.DEEPSEEK_SEARCH_API_KEY ?? (shareOfficialKey ? llmApiKey : "")).trim();
   const costDeepseekSearchUnits = parseTenthUnits(env.COST_DEEPSEEK_SEARCH_CREDITS, 0.4, "COST_DEEPSEEK_SEARCH_CREDITS");
+  const costJevUnits = parseNonNegativeTenthUnits(env.COST_JEV_CREDITS, 0, "COST_JEV_CREDITS");
   const costLlmUnits = parseTenthUnits(env.COST_LLM_CREDITS, 0.1, "COST_LLM_CREDITS");
   const costBochaUnits = parseTenthUnits(env.COST_BOCHA_CREDITS, 0.3, "COST_BOCHA_CREDITS");
   const defaultDailyUnits = parseTenthUnits(env.DEFAULT_DAILY_CREDITS, 100, "DEFAULT_DAILY_CREDITS");
@@ -169,6 +197,8 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   const inviteFailLimitPerIp = parsePositiveInt(env.RELAY_INVITE_FAIL_LIMIT_PER_IP, 30, "RELAY_INVITE_FAIL_LIMIT_PER_IP", { min: 1, max: 1000 });
   const userRpmLlm = parsePositiveInt(env.RELAY_USER_RPM_LLM, 30, "RELAY_USER_RPM_LLM", { min: 1, max: 600 });
   const userRpmBocha = parsePositiveInt(env.RELAY_USER_RPM_BOCHA, 15, "RELAY_USER_RPM_BOCHA", { min: 1, max: 600 });
+  // 语义兜底使用独立 RPM 桶，不挤占检索频率上限。
+  const rateLimitJevRpm = parsePositiveInt(env.RATE_LIMIT_JEV_RPM, 60, "RATE_LIMIT_JEV_RPM", { min: 1, max: 600 });
   const tokenTtlDays = parsePositiveInt(env.RELAY_TOKEN_TTL_DAYS, 30, "RELAY_TOKEN_TTL_DAYS", { min: 1, max: 365 });
   const rawAsrDir = String(env.RELAY_ASR_DIR ?? "").trim();
   const asrDir = rawAsrDir ? resolve(baseDir, rawAsrDir) : "";
@@ -193,8 +223,12 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     bochaBaseUrl,
     bochaTimeoutMs,
     bochaStartupCheck,
+    bochaJevEnabled,
+    bochaJevBaseUrl,
+    bochaJevTimeoutMs,
     costLlmUnits,
     costBochaUnits,
+    costJevUnits,
     deepseekSearchApiKey,
     costDeepseekSearchUnits,
     defaultDailyUnits,
@@ -207,6 +241,7 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     inviteFailLimitPerIp,
     userRpmLlm,
     userRpmBocha,
+    rateLimitJevRpm,
     tokenTtlDays,
     asrDir,
     downloadsDir,

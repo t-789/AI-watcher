@@ -310,6 +310,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
         role: res.data.role,
         model: res.data.model,
         deepseekSearchEnabled: res.data.deepseek_search_enabled === true,
+        jevEnabled: res.data.jev_enabled === true,
       });
       if (changed) await syncRuntimeToServer();
     } else if (res.status === 401 || res.code === "user_disabled") {
@@ -591,6 +592,7 @@ function registerIpc() {
         expiresAt: res.data.expires_at,
         model: finalModel,
         deepseekSearchEnabled: me.ok && me.data.deepseek_search_enabled === true,
+        jevEnabled: me.ok && me.data.jev_enabled === true,
       });
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
@@ -647,6 +649,7 @@ function registerIpc() {
         expiresAt,
         model: finalModel,
         deepseekSearchEnabled: me.ok && me.data.deepseek_search_enabled === true,
+        jevEnabled: me.ok && me.data.jev_enabled === true,
       });
     } catch (error) {
       return { ok: false, message: String(error?.message ?? error) };
@@ -692,7 +695,7 @@ function registerIpc() {
     }
     latestQuota = res.data;
     const changed = configStore.updateRelayMeta({ username: res.data.username, role: res.data.role, model: res.data.model,
-      deepseekSearchEnabled: res.data.deepseek_search_enabled === true });
+      deepseekSearchEnabled: res.data.deepseek_search_enabled === true, jevEnabled: res.data.jev_enabled === true });
     if (changed) await syncRuntimeToServer();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();

@@ -8,6 +8,7 @@ export function createRateLimiter({
   inviteFailLimitPerIp = 30,
   userRpmLlm = 30,
   userRpmBocha = 15,
+  userRpmJev = 60,
   now = () => Date.now(),
 } = {}) {
   const loginFailures = new Map(); // usernameLower -> { count, lockedUntil }
@@ -77,7 +78,10 @@ export function createRateLimiter({
   }
 
   function checkUserRpm(userId, route) {
-    const limit = route === "llm" ? userRpmLlm : route === "feedback" ? 10 : userRpmBocha;
+    const limit = route === "llm" ? userRpmLlm
+      : route === "feedback" ? 10
+        : route === "jev" ? userRpmJev
+          : userRpmBocha;
     const key = `${userId}:${route}`;
     const ts = now();
     let stamps = userWindows.get(key);
