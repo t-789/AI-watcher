@@ -473,32 +473,114 @@ main,
   gap: 6px 14px;
 }
 
-/* 首次打开放行指引：常驻展开在下载按钮下方 */
+/* 首次使用：默认收起的磨砂玻璃折叠栏，左列 macOS、右列 Linux 与 Windows */
 .release-guide {
   width: 100%;
-  max-width: 860px;
-  padding: 16px 22px;
+  max-width: 820px;
   border-radius: 16px;
   border: 1px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.62);
   backdrop-filter: blur(26px) saturate(175%);
   -webkit-backdrop-filter: blur(26px) saturate(175%);
-  box-shadow: var(--glass-bevel), 0 20px 42px -12px rgba(10, 24, 52, 0.24), 0 0 0 1px rgba(15, 28, 54, 0.05);
+  box-shadow: var(--glass-bevel), 0 18px 38px -12px rgba(10, 24, 52, 0.22), 0 0 0 1px rgba(15, 28, 54, 0.05);
   text-align: left;
   color: var(--ink-body);
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.release-guide:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.release-guide[open] {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.release-guide-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 22px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.release-guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.release-guide-summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+.release-guide-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
 }
 
 .release-guide-title {
-  margin: 0 0 10px;
   font-size: 14px;
   font-weight: 650;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.release-guide-hint {
+  font-size: 12.5px;
+  color: rgba(11, 18, 32, 0.64);
+}
+
+.release-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--blue);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.release-guide-toggle-text::before {
+  content: "展开";
+}
+
+.release-guide[open] .release-guide-toggle-text::before {
+  content: "收起";
+}
+
+.release-guide-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.release-guide[open] .release-guide-toggle svg {
+  transform: rotate(180deg);
+}
+
+.release-guide-body {
+  padding: 16px 22px 18px;
+  border-top: 1px solid rgba(15, 28, 54, 0.08);
 }
 
 .release-guide-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+  align-items: start;
+}
+
+.release-guide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .release-guide-item h3 {
@@ -1218,6 +1300,9 @@ dialog.glass-modal::backdrop {
   .topbar { padding: 12px 16px 0; }
   .download-stage { padding: 20px 16px 20px; gap: 26px; }
   .platform-dock { gap: 12px; }
+  .release-guide-grid { grid-template-columns: 1fr; }
+  .release-guide-summary { padding: 12px 16px; }
+  .release-guide-body { padding: 14px 16px 16px; }
   .platform-card { padding: 22px 12px 18px; }
   .about-stage { padding: 20px 16px 28px; gap: 18px; }
   .about-bento { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -1785,7 +1870,14 @@ const DOWNLOAD_CLIENT_SCRIPT = `<script>
   var xattrCopyBtn = document.getElementById("copy-xattr-btn");
   if (xattrCopyBtn && typeof xattrCopyBtn.addEventListener === "function") {
     xattrCopyBtn.addEventListener("click", function () {
-      copyText('xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"', xattrCopyBtn, "复制");
+      copyText('xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"', xattrCopyBtn, "复制命令");
+    });
+  }
+
+  var chmodCopyBtn = document.getElementById("copy-chmod-btn");
+  if (chmodCopyBtn && typeof chmodCopyBtn.addEventListener === "function") {
+    chmodCopyBtn.addEventListener("click", function () {
+      copyText("chmod +x AI-Watcher-*.AppImage", chmodCopyBtn, "复制命令");
     });
   }
 
@@ -1823,30 +1915,47 @@ export function renderDownloadHtml(manifest) {
       <noscript><p class="detect-desc">请启用 JavaScript 或在下方选择对应系统下载。</p></noscript>
     </section>
 
-    <section class="release-guide" aria-label="首次打开放行指引">
-      <h2 class="release-guide-title">首次打开放行指引</h2>
-      <div class="release-guide-grid">
-        <div class="release-guide-item">
-          <h3>macOS</h3>
-          <ol>
-            <li>先把「AI Watcher」拖入「应用程序」文件夹，再从「应用程序」中打开（不要在下载目录或 DMG 中直接运行）。</li>
-            <li>若提示「无法验证开发者」，或 Apple Silicon 上提示「已损坏，无法打开」，在终端运行下面的命令后再打开：</li>
-          </ol>
-          <div class="release-guide-code-row">
-            <code>xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"</code>
-            <button type="button" class="inline-copy" id="copy-xattr-btn">复制命令</button>
+    <details class="release-guide" aria-label="首次使用">
+      <summary class="release-guide-summary">
+        <span class="release-guide-heading">
+          <span class="release-guide-title">首次使用</span>
+          <span class="release-guide-hint">macOS · Linux · Windows 常见提示处理</span>
+        </span>
+        <span class="release-guide-toggle" aria-hidden="true">
+          <span class="release-guide-toggle-text"></span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+        </span>
+      </summary>
+      <div class="release-guide-body">
+        <div class="release-guide-grid">
+          <div class="release-guide-item">
+            <h3>macOS</h3>
+            <ol>
+              <li>先把「AI Watcher」拖入「应用程序」文件夹，再从「应用程序」中打开（不要在下载目录或 DMG 中直接运行）。</li>
+              <li>若提示「无法验证开发者」，或 Apple Silicon 上提示「已损坏，无法打开」，在终端运行下面的命令后再打开：</li>
+            </ol>
+            <div class="release-guide-code-row">
+              <code>xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"</code>
+              <button type="button" class="inline-copy" id="copy-xattr-btn">复制命令</button>
+            </div>
+          </div>
+          <div class="release-guide-stack">
+            <div class="release-guide-item">
+              <h3>Linux</h3>
+              <p>下载 AppImage 后赋予执行权限即可直接运行：</p>
+              <div class="release-guide-code-row">
+                <code>chmod +x AI-Watcher-*.AppImage</code>
+                <button type="button" class="inline-copy" id="copy-chmod-btn">复制命令</button>
+              </div>
+            </div>
+            <div class="release-guide-item">
+              <h3>Windows</h3>
+              <p>若出现 SmartScreen 提示，点击「更多信息」→「仍要运行」即可继续安装。</p>
+            </div>
           </div>
         </div>
-        <div class="release-guide-item">
-          <h3>Windows</h3>
-          <p>若出现 SmartScreen 提示，点击「更多信息」→「仍要运行」即可继续安装。</p>
-        </div>
-        <div class="release-guide-item">
-          <h3>Linux</h3>
-          <p>下载 AppImage 后赋予执行权限即可直接运行：<code class="guide-code">chmod +x AI-Watcher-*.AppImage</code></p>
-        </div>
       </div>
-    </section>
+    </details>
 
     <section class="platforms-section" id="all-platforms" aria-label="选择系统平台">
       <div class="platform-dock">

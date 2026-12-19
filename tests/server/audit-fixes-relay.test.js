@@ -554,17 +554,20 @@ test("P1-11 备份脚本可用、每日 timer 与 StateDirectory 就位", (t) =>
   assert.equal(row.n, 1, "备份库应包含原始数据");
 });
 
-// P1-8 / P1-14 / P2-2：下载页放行指引常驻展开与版本口径。
-test("P1-8/P1-14/P2-2 下载页常驻放行指引与新文案", async (t) => {
+// P1-8 / P1-14 / P2-2：下载页「首次使用」可折叠指引与版本口径。
+test("P1-8/P1-14/P2-2 下载页首次使用指引与新文案", async (t) => {
   const h = setupRelay(t, { env: { RELAY_DOWNLOADS_DIR: join(tempDir("relay-copy"), "downloads") } });
   const page = await h.call("GET", "/download");
   assert.equal(page.status, 200);
   const html = page.text;
-  assert.match(html, /<section class="release-guide"/, "放行指引应常驻展开（非 details）");
-  assert.ok(!/<details[^>]*>[\s\S]*?xattr -dr com\.apple\.quarantine[\s\S]*?<\/details>/.test(html), "xattr 指引不得藏在 details 中");
+  assert.match(html, /<details class="release-guide" aria-label="首次使用">/, "首次使用指引应默认收起为 details");
+  assert.match(html, /<span class="release-guide-title">首次使用<\/span>/);
   assert.match(html, /拖入「应用程序」/);
   assert.ok(html.includes('xattr -dr com.apple.quarantine "/Applications/AI Watcher.app"'));
+  assert.ok(html.includes('id="copy-xattr-btn"'));
   assert.match(html, /已损坏，无法打开/);
+  assert.ok(html.includes("chmod +x AI-Watcher-*.AppImage"));
+  assert.ok(html.includes('id="copy-chmod-btn"'));
   assert.match(html, /更多信息」→「仍要运行/);
   assert.match(html, /macOS 14\.2 及以上 · Apple Silicon/);
   assert.ok(!html.includes("macOS 12"), "不应再出现 macOS 12");
