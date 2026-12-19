@@ -197,7 +197,7 @@ test("临时故障不当作已核验：第一次检索失败，再点核验会�
   assert.equal((await settled(h)).claims[0].verification.verdict, "consistent");
 });
 
-test("已有未过期结论 → POST 直接 done 不再检索；force 重跑；超过有效期也重跑", async (t) => {
+test("已有结论 → POST 直接 done 不再检索；force 重跑；超过有效期仍冻结不重跑", async (t) => {
   const search = fakeSearch((q) => goodResults(q));
   const h = await harness({ search });
   t.after(() => h.close());
@@ -210,9 +210,8 @@ test("已有未过期结论 → POST 直接 done 不再检索；force 重跑；�
   await settled(h);
   assert.equal(search.queries.length, 4);
   h.clock.t += 3 * 86400000 + 1000;
-  assert.equal((await post(h)).json.status, "running", "过期后重跑");
-  await settled(h);
-  assert.equal(search.queries.length, 6);
+  assert.equal((await post(h)).json.status, "done", "过期后不点重新核验不重跑");
+  assert.equal(search.queries.length, 4, "已审核完毕的断言冻结，不再重新检索");
 });
 
 test("并发：同一内容同时 POST 两次只跑一遍", async (t) => {
@@ -444,7 +443,7 @@ test("浮层用：url 代替 content_id 定位内容；peek=1 只读已存结论
   assert.equal((await callHttp(h.url, "GET", "/api/verify?peek=1&url=" + encodeURIComponent("https://www.bilibili.com/video/BVnope/"))).status, 404);
 });
 
-test("来源分级规则更新后，手动核验不会复用旧策略结论", async (t) => {
+test("来源分级规则更新后，普通核验仍冻结旧策略结论，force 才按新策略重核", async (t) => {
   const search = fakeSearch((q) => goodResults(q));
   const h = await harness({ search });
   t.after(() => h.close());
@@ -454,7 +453,10 @@ test("来源分级规则更新后，手动核验不会复用旧策略结论", as
     h.store.upsertVerification({ content_id: ID1, claim_text: old.claim.text, result: old, checked_at: old.checked_at });
   }
   const before = search.queries.length;
-  assert.equal((await post(h)).json.status, "running");
+  assert.equal((await post(h)).json.status, "done", "旧策略已完成结论冻结，普通核验不重跑");
+  assert.ok(h.store.getVerifications(ID1).every((v) => v.source_policy_version === "old-policy"));
+  assert.equal(search.queries.length, before, "普通核验不发起新检索");
+  assert.equal((await post(h, { content_id: ID1, force: true })).json.status, "running", "重新核验才按新策略重跑");
   await settled(h);
   assert.ok(search.queries.length > before);
   assert.ok(h.store.getVerifications(ID1).every((v) => v.source_policy_version !== "old-policy"));

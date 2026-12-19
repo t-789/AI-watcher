@@ -227,7 +227,7 @@ test("agent：规划不可用时轮次失败，绝不冒充『没有可核验事
   assert.equal(h.search.queries.length, 0);
 });
 
-test("策略隔离：legacy 结论不会被 agent 复用，切回 legacy 也不会复用 agent 结论", async () => {
+test("策略冻结：普通轮次沿用已完成结论不因策略切换重核，force 才按当前策略重跑", async () => {
   const store = createStore();
   seed(store);
   const clock = { t: T0 };
@@ -244,12 +244,19 @@ test("策略隔离：legacy 结论不会被 agent 复用，切回 legacy 也不�
   const agentVerifier = createVerifier({ store, ai: fakeAI(), search, now: () => clock.t, strategy: "agent" });
   const agentOut = await agentVerifier.run(ID1, { trigger: "manual" });
   assert.equal(agentOut.last_round.strategy, "agent");
-  assert.equal(agentOut.last_round.reused, 0, "legacy 结论不能当作 agent 结论复用");
-  assert.equal(agentOut.last_round.checked, 1);
+  assert.equal(agentOut.last_round.reused, 1, "已完成结论冻结，agent 普通轮次直接复用");
+  assert.equal(agentOut.last_round.checked, 0);
+  assert.equal(store.getVerifications(ID1)[0].strategy, undefined, "普通轮次不覆盖旧策略结论");
+
+  const agentForced = await agentVerifier.run(ID1, { force: true, trigger: "manual" });
+  assert.equal(agentForced.last_round.reused, 0, "重新核验按当前策略重跑");
+  assert.equal(agentForced.last_round.checked, 1);
   assert.equal(store.getVerifications(ID1)[0].strategy, "agent");
 
   const back = await legacy.run(ID1, { trigger: "manual" });
-  assert.equal(back.last_round.reused, 0, "agent 结论也不能被 legacy 复用");
+  assert.equal(back.last_round.reused, 1, "切回 legacy 的普通轮次同样冻结复用");
+  assert.equal(back.last_round.checked, 0);
+  assert.equal(store.getVerifications(ID1)[0].strategy, "agent", "不因切回 legacy 覆盖已完成结论");
 });
 
 test("运行中：步骤逐条落库，peek 能看到「正在查找资料…」而不是空白", async () => {

@@ -532,6 +532,12 @@ export function createVerifier(deps = {}) {
       return new Set();
     }
   };
+  // 运行时故障（检索/判断不可用）是临时的，不能当作“已核验”缓存住，下次点核验要重试
+  const TRANSIENT = new Set(["search_unavailable", "judge_unavailable"]);
+  // 已核验完毕的断言冻结：有评估结构且不是临时故障。之后自动轮次与普通「核验新内容」只复用、不覆盖；
+  // 只有用户点击「重新核验」（force）才重新检索与判断。
+  const settled = (value) => Boolean(value?.claim?.text) && hasAssessment(value)
+    && !TRANSIENT.has(value?.assessment_reason ?? value?.reason);
   const isCurrent = (value) => value?.source_policy_version === VERIFY.sourcePolicyVersion && hasAssessment(value);
   const openable = (value, mutedKinds = null) => isCurrent(value)
     && value.gate_override !== true
@@ -810,7 +816,8 @@ export function createVerifier(deps = {}) {
     const activeStrategy = options.activeStrategy ?? strategyFor(profile);
     const manualLimit = options.runCtx?.manualLimit;
     const limit = manualLimit ?? profile.budget.maxClaims;
-    const old = storedFor(contentId).filter((v) => !isCurrent(v) && v?.claim?.text);
+    // 已冻结的旧结论也不再自动重建/重核；只有未完成的旧记录（临时故障/旧格式）才进入恢复。
+    const old = storedFor(contentId).filter((v) => !isCurrent(v) && !settled(v) && v?.claim?.text);
     const resolved = await resolveOldReferences(contentId, old, options.runCtx, limit);
     const input = {
       title: item.title, desc: item.desc, comments: item.comments, segments,
@@ -878,10 +885,10 @@ export function createVerifier(deps = {}) {
     // 已存结论里，检索/判断暂时失败的不能算"已核过"，否则这条断言会被永久排除在候选之外（审核 N04）
     const stored = storedFor(contentId);
     const verified = new Set(stored
-      .filter((v) => fresh(v, activeStrategy))
+      .filter((v) => settled(v))
       .map((v) => claimIdentity(v?.claim))
       .filter(Boolean));
-    const current = stored.filter((v) => fresh(v, activeStrategy)).map((v) => v.claim);
+    const current = stored.filter((v) => settled(v)).map((v) => v.claim);
     const unverified = all.filter((claim) => !verified.has(claimIdentity(claim)) &&
       mergeContinuations([claim, ...current]).includes(claim));
     // 上一轮"预算没安排"的候选优先重新评估（有界、按 key 去重；过期的不再追溯）
@@ -889,13 +896,14 @@ export function createVerifier(deps = {}) {
     const pendingKeys = new Set(pending.map((entry) => entry.key));
     const candidateList = unverified.length ? unverified : all.filter((claim) => mergeContinuations([claim, ...current]).includes(claim));
     // 待办候选先并进候选集（上一轮没排上、或这一轮根本没从旧字幕里再抽到它），再统一按待办优先排序
-    const restored = pending.map((entry) => entry.claim && recover(entry, contentId)).filter((claim) => claim && typeof claim.text === "string").map(withTrack);
+    const restored = pending.map((entry) => entry.claim && recover(entry, contentId))
+      .filter((claim) => claim && typeof claim.text === "string" && !verified.has(claimIdentity(claim))).map(withTrack);
     const merged = [];
     // 规则升级后，旧输入可能已确认而不会再抽出旧句；必须把旧结论自身恢复成重核候选。
     // 下一次获准的轮次重新安排；不靠清缓存或要求用户再次看到相同字幕。
     const staleClaims = [];
     for (const verdict of stored) {
-      if (isCurrent(verdict) || !verdict?.claim?.text) continue;
+      if (isCurrent(verdict) || settled(verdict) || !verdict?.claim?.text) continue;
       // 新规划可修复旧记录的缺失对象，不能再用空计划覆盖它。
       const claim = options.resolved?.get(verdict.claim.text) ??
         all.find((c) => c.t === verdict.claim.t && c.text === verdict.claim.text && c.plan && !verdict.claim.plan &&
@@ -927,7 +935,7 @@ export function createVerifier(deps = {}) {
       };
       for (const claim of staleClaims) pushClaim(claim);
       for (const verdict of stored) {
-        if (isCurrent(verdict) && !fresh(verdict, activeStrategy) && verdict?.claim?.text) pushClaim(recover(verdict, contentId));
+        if (isCurrent(verdict) && !fresh(verdict, activeStrategy) && !settled(verdict) && verdict?.claim?.text) pushClaim(recover(verdict, contentId));
       }
       for (const claim of restored) pushClaim(claim);
       for (const claim of unverified) pushClaim(claim);
@@ -1448,7 +1456,8 @@ export function createVerifier(deps = {}) {
     if (ctx?.force === true) return null;
     const stored = storedFor(contentId);
     for (const v of stored) {
-      if (!fresh(v, activeStrategy)) continue;
+      // 已经核验完毕的结论冻结复用（不受有效期/策略版本/策略档位影响），只有 force 重核才绕过。
+      if (!settled(v)) continue;
       if (claimsSemanticallyEquivalent(v.claim, claim)) return v;
       if (Array.isArray(v.parts)) {
         for (const part of v.parts) {
@@ -1486,6 +1495,13 @@ export function createVerifier(deps = {}) {
       }
     }
     return null;
+  }
+
+  // 非 force 轮次复用已冻结结论：先看本轮已附着的旧结论，再按语义等价身份查存库，命中后不再调用模型/检索。
+  function frozenVerdictFor(contentId, claim, activeStrategy, ctx = {}) {
+    if (settled(claim?.verification)) return claim.verification;
+    const shared = findSharedVerdict(contentId, claim, activeStrategy, { ...ctx, force: false });
+    return settled(shared) ? shared : null;
   }
 
   function cloneSharedVerdict(sourceVerdict, targetClaim, ctx) {
@@ -2146,8 +2162,6 @@ export function createVerifier(deps = {}) {
     return persistVerdict(contentId, claim, verdict, ctx.runCtx ?? null);
   }
 
-  // 运行时故障（检索/判断不可用）是临时的，不能当作"已核验"缓存住，下次点核验要重试
-  const TRANSIENT = new Set(["search_unavailable", "judge_unavailable"]);
   // 复用身份带策略：agent 结论不会被 legacy 复用（反之亦然），切回只影响新轮次，不删历史结论。
   const strategyOf = (stored) => (stored?.strategy === "agent" ? "agent" : "legacy");
   const fresh = (stored, activeStrategy = strategyFor(currentProfile())) => Boolean(stored) && strategyOf(stored) === activeStrategy && isCurrent(stored) && !TRANSIENT.has(stored.assessment_reason) && Number.isFinite(stored.checked_at) && now() - stored.checked_at < ttlMs;
@@ -2283,7 +2297,7 @@ export function createVerifier(deps = {}) {
         const failedStored = [];
         for (const verdict of stored) {
           if (!verdict?.claim?.text) continue;
-          if (fresh(verdict, activeStrategy)) {
+          if (settled(verdict) || fresh(verdict, activeStrategy)) {
             freshStored.push(verdict);
             freshIdentities.add(claimIdentity(verdict.claim));
           } else if (TRANSIENT.has(verdict.assessment_reason ?? verdict.reason) || !isCurrent(verdict)) {
@@ -2418,8 +2432,9 @@ export function createVerifier(deps = {}) {
           const outcomes = new Array(claimQueue.length);
           const toRun = [];
           for (const [index, claim] of claimQueue.entries()) {
-            if (!retryFailed && !options.force && fresh(claim.verification, activeStrategy)) {
-              outcomes[index] = { kind: "reused", verdict: claim.verification };
+            const frozen = options.force === true ? null : frozenVerdictFor(contentId, claim, activeStrategy, { force: false, sharedPool });
+            if (frozen) {
+              outcomes[index] = { kind: "reused", verdict: frozen };
             } else {
               toRun.push({ index, claim });
             }
@@ -2470,7 +2485,10 @@ export function createVerifier(deps = {}) {
         } else {
           for (const [index, claim] of claimQueue.entries()) {
             if (isRunStopped(runCtx)) break;
-            if (!retryFailed && !options.force && fresh(claim.verification, activeStrategy)) { round.reused++; round.results.push(claim.verification); continue; }
+            if (options.force !== true) {
+              const frozen = frozenVerdictFor(contentId, claim, activeStrategy, { force: false, sharedPool });
+              if (frozen) { round.reused++; round.results.push(frozen); continue; }
+            }
             // 总期限到了就不再发起新请求：未跑完的断言如实记为未完成，不当作核验成功
             if ((budget && now() >= budget.deadline_at) || (deadlineAt !== null && now() >= deadlineAt) || controller.signal.aborted) {
               round.deadline_exceeded = true;
@@ -2623,7 +2641,11 @@ export function createVerifier(deps = {}) {
       }
     }
     const retryFailed = options.retryFailed === true && !options.force && options.trigger !== "auto";
-    if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status) && now() - last.at < ttlMs && !inputSnapshot(contentId).new_chars && !pendingFor(contentId).length && storedFor(contentId).every((v) => fresh(v, activeStrategy))) return { status: last.status };
+    const storedNow = storedFor(contentId);
+    if (!options.force && !retryFailed && last && ["done", "no_claims"].includes(last.status)
+      && !inputSnapshot(contentId).new_chars && !pendingFor(contentId).length
+      && storedNow.every((v) => settled(v))
+      && (storedNow.length > 0 || now() - last.at < ttlMs)) return { status: last.status };
     run(contentId, options).catch(() => log("[verifier] run failed"));
     return { status: "running" };
   }

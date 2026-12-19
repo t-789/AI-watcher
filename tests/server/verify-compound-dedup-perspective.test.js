@@ -298,7 +298,7 @@ test("编排层端到端：复合断言分项核验、局部证据不背书、�
     { t: 96.0, text: "所以战争直接导致了2022年 全球都陷入了能源危机和粮食危机" },
   ]);
 
-  // 预先在库里放入旧策略 16c 的 4 条重叠旧记录（模拟用户 App 真实重核场景）
+  // 预先在库里放入旧策略 16c 的 5 条重叠旧记录（完整冻结后需用户「重新核验」才按新策略重跑）
   const legacyClaims = [
     {
       text: "西方对俄实施了史无前例的金融和贸易制裁 把他踢出了斯威夫特系统 冻结了他3000亿美元的外汇储备",
@@ -417,7 +417,7 @@ test("编排层端到端：复合断言分项核验、局部证据不背书、�
     search,
   });
 
-  const result = await verifier.run(id, { trigger: "manual" });
+  const result = await verifier.run(id, { trigger: "manual", force: true });
   const byText = new Map(result.verifications.map((v) => [v.claim.text, v]));
 
   // 1) 三项复合断言（第 4 条）：第 1 项无证据、第 2 项正确、第 3 项倾向正确 → 整句必须是待补证，绝不背书！
