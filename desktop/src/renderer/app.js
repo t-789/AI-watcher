@@ -364,7 +364,7 @@ function applyRootAttributes(appState) {
   const care = isCareMode(appState);
   document.documentElement.dataset.platform = appState.platform || "";
   document.documentElement.dataset.textSize = appState.config?.textSize || "standard";
-  document.documentElement.dataset.resolvedTheme = care ? "light" : resolveTheme(appState.config?.theme || "light");
+  document.documentElement.dataset.resolvedTheme = resolveTheme(appState.config?.theme || "light");
   document.documentElement.dataset.careMode = care ? "true" : "false";
   document.documentElement.style.setProperty("--fs-scale", (fontScale / 100).toFixed(2));
   sidebarVersion.textContent = "v" + (appState.version || "0.1.0");
@@ -4074,7 +4074,8 @@ if (carePinInput) {
 function renderCareOverviewPage() {
   const host = state.app?.serverHost || {};
   const paused = state.app?.extensionSettings?.paused === true;
-  const currentGoal = state.app?.extensionSettings?.goal?.raw_text || "";
+  const goalObj = state.app?.extensionSettings?.goal || null;
+  const currentGoal = goalObj?.present ? (goalObj.text || goalObj.goal_text || "") : "";
   const running = host.state === "running";
 
   const heroClass = !running ? "care-hero is-err" : paused ? "care-hero is-warn" : "care-hero";
@@ -4123,7 +4124,12 @@ function renderCareOverviewPage() {
       "aria-pressed": String(currentGoal === preset.text),
       disabled: state.busy,
       text: preset.label,
-      onClick: () => void runAction("", () => api.saveGoal({ raw_text: preset.text, mode: "relax" })),
+      onClick: () => void runAction("", async () => {
+        const res = await api.saveGoal({ goal_text: preset.text, intent_mode: "relax" });
+        if (res?.ok) setNotice("ok", `已设为想看「${preset.label}」`);
+        else setNotice("err", res?.message || "保存失败，请稍后重试。");
+        return res;
+      }),
     }))),
   ];
 
@@ -4134,7 +4140,12 @@ function renderCareOverviewPage() {
         className: "btn",
         disabled: state.busy,
         text: "清除当前想看内容",
-        onClick: () => void runAction("", () => api.clearGoal()),
+        onClick: () => void runAction("", async () => {
+          const res = await api.clearGoal();
+          if (res?.ok) setNotice("ok", "已清除想看内容。");
+          else setNotice("err", res?.message || "清除失败，请稍后重试。");
+          return res;
+        }),
       }),
     ]));
   }
@@ -4151,7 +4162,13 @@ function renderCareDisplayPage() {
   const curScale = currentFontScale(state.app);
   const curOrb = currentOrbSize(state.app);
   const curReminder = currentBrowseReminder(state.app);
+  const curTheme = ["light", "dark", "system"].includes(state.app?.config?.theme) ? state.app.config.theme : "light";
 
+  const themeChoices = [
+    { label: "浅色（暖白）", value: "light" },
+    { label: "深色（护眼）", value: "dark" },
+    { label: "跟随系统", value: "system" },
+  ];
   const fontChoices = [
     { label: "大（115%）", value: 115 },
     { label: "很大（125%）", value: 125 },
@@ -4186,6 +4203,13 @@ function renderCareDisplayPage() {
   return [
     el("h1", { className: "page-title", text: "字号与提醒" }),
     renderNotice(),
+    makeChoicePanel(
+      "外观主题",
+      "可按光线环境切换浅色或深色高对比界面，桌面端与浏览器同步生效。",
+      themeChoices,
+      curTheme,
+      (val) => void runAction("", () => api.setDisplaySettings({ theme: val })),
+    ),
     makeChoicePanel(
       "文字大小",
       "调整本窗口和 B 站网页里助手的文字大小。",
