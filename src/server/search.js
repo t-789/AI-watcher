@@ -669,57 +669,68 @@ export function createBochaJev(options = {}) {
     }
     if (typeof fetchImpl !== "function") return { ok: false, reason: "network" };
 
-    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    // 不用 AbortSignal.timeout：它的计时器是 unref 的，在没有其他活动句柄的进程里
+    // （例如 Node 22 的独立单测子进程）事件循环会在超时触发前退出，挂起的请求永远等不到 timeout。
+    // 用显式计时器保持事件循环，并在请求结算后清理，避免请求结束后仍多留一个计时器。
+    const timeoutController = new AbortController();
+    const timeoutTimer = setTimeout(() => {
+      timeoutController.abort(Object.assign(new Error("timeout"), { name: "TimeoutError" }));
+    }, timeoutMs);
+    const timeoutSignal = timeoutController.signal;
     const combined = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
-    let response;
     try {
-      const request = Promise.resolve(fetchImpl(current.baseUrl, {
-        method: "POST",
-        redirect: "error",
-        signal: combined,
-        headers: { "content-type": "application/json", authorization: "Bearer " + current.key },
-        body: JSON.stringify(body),
-      }));
-      request.catch(() => {}); // 竞速输掉后不再产生未处理的 rejection
-      response = await Promise.race([request, rejectOnAbort(combined)]);
-    } catch (error) {
-      if (signal?.aborted) return { ok: false, reason: "cancelled" };
-      noteFailure();
-      const timedOut = timeoutSignal.aborted || error?.name === "TimeoutError";
-      return { ok: false, reason: timedOut ? "timeout" : "network" };
+      let response;
+      try {
+        const request = Promise.resolve(fetchImpl(current.baseUrl, {
+          method: "POST",
+          redirect: "error",
+          signal: combined,
+          headers: { "content-type": "application/json", authorization: "Bearer " + current.key },
+          body: JSON.stringify(body),
+        }));
+        request.catch(() => {}); // 竞速输掉后不再产生未处理的 rejection
+        response = await Promise.race([request, rejectOnAbort(combined)]);
+      } catch (error) {
+        if (signal?.aborted) return { ok: false, reason: "cancelled" };
+        noteFailure();
+        const timedOut = timeoutSignal.aborted || error?.name === "TimeoutError";
+        return { ok: false, reason: timedOut ? "timeout" : "network" };
+      }
+      if (!response?.ok) {
+        noteFailure();
+        return { ok: false, reason: "http_" + Number(response?.status ?? 0) };
+      }
+      let json;
+      try {
+        json = await response.json();
+      } catch {
+        noteFailure();
+        return { ok: false, reason: "bad_response" };
+      }
+      const answers = json?.answers;
+      if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+        noteFailure();
+        return { ok: false, reason: "bad_response" };
+      }
+      // noul 答案必须是 0..1 的有限数字：先校验再写缓存，避免偶发坏响应被永久缓存。
+      const noulQuestionKeys = Object.keys(questions ?? {}).filter((key) => questions[key]?.type === "noul");
+      if (noulQuestionKeys.some((key) => !isValidNoulAnswer(answers[key]))) {
+        noteFailure();
+        return { ok: false, reason: "bad_response" };
+      }
+      noteSuccess();
+      const usage = {
+        input_tokens: Number(json?.usage?.input_tokens ?? json?.input_tokens) || 0,
+        output_tokens: Number(json?.usage?.output_tokens ?? json?.output_tokens) || 0,
+      };
+      const responseModel = typeof json?.model === "string" && json.model.trim() ? json.model.trim() : model;
+      const at = now();
+      answersCache.set(fingerprint, { at, answers });
+      appendLine(cachePath, { k: fingerprint, at, answers });
+      return { ok: true, answers, usage, model: responseModel };
+    } finally {
+      clearTimeout(timeoutTimer);
     }
-    if (!response?.ok) {
-      noteFailure();
-      return { ok: false, reason: "http_" + Number(response?.status ?? 0) };
-    }
-    let json;
-    try {
-      json = await response.json();
-    } catch {
-      noteFailure();
-      return { ok: false, reason: "bad_response" };
-    }
-    const answers = json?.answers;
-    if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
-      noteFailure();
-      return { ok: false, reason: "bad_response" };
-    }
-    // noul 答案必须是 0..1 的有限数字：先校验再写缓存，避免偶发坏响应被永久缓存。
-    const noulQuestionKeys = Object.keys(questions ?? {}).filter((key) => questions[key]?.type === "noul");
-    if (noulQuestionKeys.some((key) => !isValidNoulAnswer(answers[key]))) {
-      noteFailure();
-      return { ok: false, reason: "bad_response" };
-    }
-    noteSuccess();
-    const usage = {
-      input_tokens: Number(json?.usage?.input_tokens ?? json?.input_tokens) || 0,
-      output_tokens: Number(json?.usage?.output_tokens ?? json?.output_tokens) || 0,
-    };
-    const responseModel = typeof json?.model === "string" && json.model.trim() ? json.model.trim() : model;
-    const at = now();
-    answersCache.set(fingerprint, { at, answers });
-    appendLine(cachePath, { k: fingerprint, at, answers });
-    return { ok: true, answers, usage, model: responseModel };
   }
 
   // 从 answers 里取该题的 noul：必须是 0..1 的有限数字，不在此按阈值裁剪。
