@@ -9,6 +9,7 @@
 | [tier-3.json](tier-3.json) | 社区、聚合、参考资料与待复核主机 |
 | [legacy-sources.json](legacy-sources.json) | 四档兼容投影与专业视角共用的原有规则 |
 | [pinyin-index.json](pinyin-index.json) | 同音纠错校验用的无声调拼音反排表（由 Unihan_Readings.txt 离线生成，GB2312 常用字，含多音字） |
+| [t2s-chars.json](t2s-chars.json) | 事实核验匹配副本用的 1-to-1 等长繁→简单字表（由 OpenCC `data/dictionary/TSCharacters.txt` 离线导出，Apache-2.0；仅取单字首候选并保证 UTF-16 等长，共 3002 项；只用于匹配/比较，不改写展示文本与逐字引文） |
 
 每行至少填写 `host`、`publisher`、`scope`、`reason`。主机填小写，省略开头的 `www.`。默认仅匹配该主机，显式设置 `suffix: true` 时允许以点号为边界匹配子域。待复核项目用 `publisher: null` 和 `pending: true` 标记。
 

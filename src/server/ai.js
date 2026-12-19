@@ -10,7 +10,7 @@ import { normaliseTrack } from "../core/verify-track.js";
 import { validateHomophoneCorrection } from "../core/pinyin.js";
 import { detectQueryTermSubstitutions, entityAliasMap } from "../core/science-terms.js";
 import {
-  applyResolvedYears, bindQuote, bindStatistic, blockingConditionMissing, causalCoverageGaps, claimContextAnchorsSubject, claimValues, clauseGaps, compoundSubclauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, isStrictModelEntity, metricKeysOf, normaliseAnchors, requiresQuantityBinding, resolveTwoDigitYears, sameNamedObject, scopeReport, siblingMentions, splitRegion, stateIncompatible, statisticalBasisConflict, targetAttainmentUnbacked, temporalState,
+  applyResolvedYears, bindQuote, bindStatistic, blockingConditionMissing, causalCoverageGaps, claimContextAnchorsSubject, claimValues, clauseGaps, competingMentions, compoundSubclauseGaps, eventOutcomeUnbacked, extractTopicTerms, forecastOnlyQuote, groupedIntegerMismatch, hasMention, identityAnchors, isBareUnanchoredClaim, isStrictModelEntity, metricKeysOf, normaliseAnchors, numericConflict, requiresQuantityBinding, resolveTwoDigitYears, sameNamedObject, scopeReport, siblingMentions, splitRegion, stateIncompatible, statisticalBasisConflict, targetAttainmentUnbacked, temporalState, toSimplifiedForMatch,
 } from "../core/claim-context.js";
 import { versionExclusion } from "../core/verify.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples, mergeTranscriptTracks } from "../core/transcript-window.js";
@@ -353,7 +353,7 @@ const REFINE_SYSTEM_PROMPT = [
 // v25：全/半角标点与空白的逐字引文回指；反驳场景的中文数字、子口径对照与条款先行施行日期提示。
 // v26：事件类多角色锚定、官媒评论/锐评引述事实指引、编号定语与待核数值区分、处置结果覆盖守卫。
 // v27：裁断上下文无主语裸断言守卫、增减方向反转识别、正文补查主题相关性与定位优化。
-const STANCE_PROMPT_VERSION = "v39"; // 跨语言学术主体（context.en_aliases）与中文非型号近义主体按同一对象核对
+const STANCE_PROMPT_VERSION = "v40"; // v40：数值冲突确定性反驳（numericConflict）与繁简/并列国别/欧盟机构别名归一（不改提示词）
 // Knowledge Track 语义 Judge 独立版本（设计 §D1），与 slot 轨道的 STANCE_PROMPT_VERSION 隔离，
 // 不影响 slot 轨道已有缓存命中。
 const KNOWLEDGE_STANCE_PROMPT_VERSION = "kv2";
@@ -2317,6 +2317,52 @@ function takeMissing(entry, hay, anchors, claimText, claimContext = null, claimQ
   return sourceOnTopic(hay, anchors, claimText, claimContext, claimQuery, options) ? value : null;
 }
 
+// 数值冲突升级（PLAN-VERIFY-NUMERIC-CONTRADICTION）：仅在 Tier 1/2、非 Jev 重校验、
+// 且确定性 numericConflict 同时满足同主体/同非空指标/同显式时间/同量纲时，把未成票来源重定为反驳票。
+function maybeUpgradeNumericConflict({ result, source, anchors, claimText, claimContext, options }) {
+  if (!result || options?.jevRescue) return result;
+  const tier = source?.fact_source?.tier;
+  if (tier !== 1 && tier !== 2) return result;
+  if (result.stance === "support") return result;
+  if (result.stance === "contradict" && !result.downgraded) return result;
+  const givenSubject = typeof result.subject === "string" ? result.subject : "";
+  const hit = numericConflict({ claimText, anchors, claimContext, source, subject: givenSubject });
+  if (!hit?.quote) return result;
+  if (claimContext?.focus_year && !matchesFocusYear(claimContext.focus_year, hit.quote)) return result;
+  if (forecastOnlyQuote(claimText, hit.quote)) return result;
+  if (statisticalBasisConflict(claimText, hit.quote)) return result;
+  const subjectForCheck = givenSubject || (typeof claimContext?.entity === "string" ? claimContext.entity : "");
+  if (modelFamilyConflict(anchors, subjectForCheck, claimText, hit.quote)) return result;
+  if (competingMentions(hit.quote, subjectForCheck, anchors).length) return result;
+  const title = normaliseSpace(source.title ?? "");
+  const bodyText = normaliseSpace(source.body ?? source.paragraph);
+  const resolvedYears = claimContext?.resolved_years ?? null;
+  const scope = scopeReport(hit.quote, anchors, {
+    context: [title, bodyText].filter(Boolean).join(" "),
+    subject: subjectForCheck,
+    resolvedYears,
+    claimText,
+  });
+  if (scope.mismatched.length) return result;
+  if (scope.components?.region?.some((component) => component.state !== "matched")) return result;
+  if (blockingConditionMissing(scope).length) return result;
+  const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
+    ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
+    : {};
+  const confirmedSubject = toSimplifiedForMatch(subjectForCheck || "");
+  return {
+    source_id: source.source_id,
+    stance: "contradict",
+    quote: hit.quote,
+    diff: "number",
+    basis: "numeric_conflict",
+    relevant: true,
+    ...(confirmedSubject ? { subject: confirmedSubject } : {}),
+    ...(hit.evidence === "web_body" ? { evidence: "web_body" } : {}),
+    ...scopeField,
+  };
+}
+
 // 对「每个输入来源」返回一条 {source_id, stance, quote, diff}，顺序与输入一致：
 // - source_id 不在输入里 → 丢弃；同一 source_id 只认第一条；模型没提到的来源 → irrelevant；
 // - stance 非法 → irrelevant；support/contradict 的 quote 必须是该来源标题或摘要的逐字子串，否则降级为 irrelevant；
@@ -2344,7 +2390,10 @@ export function validateStances(rawStances, sources, options = {}) {
     if (!id || byId.has(id)) continue;
     byId.set(id, entry);
   }
+  const resolvedYearsForClaim = claimContext?.resolved_years ?? null;
+  const effectiveClaimTextForClaim = resolvedYearsForClaim ? applyResolvedYears(claimText, resolvedYearsForClaim) : claimText;
   return sources.map((source) => {
+    const result = (() => {
     const entry = byId.get(source.source_id);
     const none = { source_id: source.source_id, stance: "irrelevant", quote: null, diff: null };
     const topicOptions = { ...topicBase, source };
@@ -2359,7 +2408,7 @@ export function validateStances(rawStances, sources, options = {}) {
     const stance = typeof entry.stance === "string" ? entry.stance.trim() : "";
     if (!STANCES.has(stance) || stance === "irrelevant") {
       const topic = sourceOnTopic(hay, anchors, claimText, claimContext, claimQuery, topicOptions);
-      const scope = scopeReport(hay.filter(Boolean).join(" "), anchors, { resolvedYears: claimContext?.resolved_years ?? null });
+      const scope = scopeReport(hay.filter(Boolean).join(" "), anchors, { resolvedYears: claimContext?.resolved_years ?? null, claimText: effectiveClaimTextForClaim });
       const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
         ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
         : {};
@@ -2413,7 +2462,7 @@ export function validateStances(rawStances, sources, options = {}) {
     // （可追溯的相邻上下文）。正文段落是定位到的证据跨度，地域/年份/数值本来就该在它里面。
     const resolvedYears = claimContext?.resolved_years ?? null;
     const effectiveClaimText = resolvedYears ? applyResolvedYears(claimText, resolvedYears) : claimText;
-    const scope = scopeReport(quote, anchors, { context: [normaliseSpace(source.title), bodyText].filter(Boolean).join(" "), subject, resolvedYears });
+    const scope = scopeReport(quote, anchors, { context: [normaliseSpace(source.title), bodyText].filter(Boolean).join(" "), subject, resolvedYears, claimText: effectiveClaimText });
     const scopeField = scope.matched.length || scope.mismatched.length || scope.unknown.length
       ? { scope: { matched: scope.matched, mismatched: scope.mismatched, unknown: scope.unknown, ...(scope.components ? { components: scope.components } : {}) } }
       : {};
@@ -2555,6 +2604,8 @@ export function validateStances(rawStances, sources, options = {}) {
     };
     if (stance === "contradict" && typeof entry.diff === "string" && STANCE_DIFFS.has(entry.diff.trim())) out.diff = entry.diff.trim();
     return out;
+    })();
+    return maybeUpgradeNumericConflict({ result, source, anchors, claimText: effectiveClaimTextForClaim, claimContext, options });
   });
 }
 
@@ -2580,6 +2631,7 @@ export function semanticRescueConflict({ claim, source, anchors = [], quote = ""
       context: [title, body].filter(Boolean).join(" "),
       subject: cleanSubject,
       resolvedYears,
+      claimText: effectiveClaimText,
     });
     if (scope.mismatched.length) return "condition_mismatch";
     if (blockingConditionMissing(scope).length) return "condition_missing";

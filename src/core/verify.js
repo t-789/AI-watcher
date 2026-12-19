@@ -4,7 +4,7 @@ import { claimEvent, matchEvent } from "./event-fact.js";
 import { VERIFY, VERIFY_PROFILES } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
 import {
-  applyResolvedYears, causalCoverageGaps, compoundSubclauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear, hasUnresolvedTwoDigitYear,
+  applyResolvedYears, causalCoverageGaps, comparisonBaseYears, compoundSubclauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear, hasUnresolvedTwoDigitYear,
   missingExplicitDate, normaliseText, normaliseYears, reportYears, statisticalBasisConflict, targetAttainmentUnbacked,
 } from "./claim-context.js";
 
@@ -301,11 +301,14 @@ function factExclusion(source, claim, uncertainYear) {
   // 事件日期/阶段、数值、年份、版本、统计口径与条件等硬校验全部保留。
   const jevSemantic = source.jev_rescue?.kind === "semantic";
   const jevSubjectTrusted = source.jev_rescue?.kind === "subject" || jevSemantic;
+  const numericConflictBasis = source.basis === "numeric_conflict";
   const event = claimEvent(claim);
   const binding = event && matchEvent(event, source.quote, source.stance, claim.context?.aliases, {
     title: source.title, snippet: source.snippet, body: source.paragraph?.clause, subject: source.subject,
   });
-  if (binding?.reason && !(jevSubjectTrusted && binding.reason === "subject_mismatch")) return binding.reason;
+  // 数值冲突反驳票：同一事件日期、数值不同的反驳不得被 matchEvent 的 event_date_mismatch 清掉。
+  if (binding?.reason && !(jevSubjectTrusted && binding.reason === "subject_mismatch")
+      && !(numericConflictBasis && binding.reason === "event_date_mismatch")) return binding.reason;
   if (source.unit_note?.includes("请对照原音") || Object.values(source.scope?.components ?? {}).flat().some((c) => c.state === "suspected_transcription")) return "transcription_uncertain";
   // 支持只覆盖了部分子句：缺证明与比较基期不同留不同的原因码。
   if (source.stance === "support" && source.uncovered?.length && !jevSemantic) return source.gap === "base_period" ? "base_period_mismatch" : "partial_coverage";
@@ -358,9 +361,22 @@ function factExclusion(source, claim, uncertainYear) {
   const qualifiers = [...explicitQualifiers, ...(claim?.plan?.anchors ?? [])
     .filter((a) => a.kind === "year" || a.kind === "model" || a.kind === "condition").map((a) => a.resolved ?? a.quote)];
   const yearText = [effectiveClaimText, ...qualifiers].filter(Boolean).join(" ");
-  const years = new Set([...reportYears(yearText, source.quote), ...qualifiers.map(normaliseYears).filter((q) => /^(?:19|20)\d{2}$/.test(q))]);
+  // 断言里的比较基期年份（如「比 2022 年增加 52 万」）是基期而非报告期：
+  // 它从限定项再次带入 yearText 时也不能要求来源逐字写出该年份。
+  const baseYears = new Set(comparisonBaseYears(effectiveClaimText));
+  const qualifierYears = qualifiers.flatMap((q) => {
+    const hay = normaliseYears(q);
+    const found = [...hay.matchAll(/(?<!\d)((?:19|20)\d{2})(?=\s*年)/g)].map((m) => m[1]);
+    if (/^(?:19|20)\d{2}$/.test(hay)) found.push(hay);
+    return found;
+  })
+    .filter((year) => !baseYears.has(year));
+  const years = new Set([...reportYears(effectiveClaimText, source.quote), ...qualifierYears]);
   const conditions = qualifiers.filter((q) => q.length <= 12 && /(?:负载|工况|峰值|平均|含税|统计口径|同比|环比|同等|(?:默认|极限|竞技|性能)模式)/.test(q));
-  const datedMaterial = normaliseYears(material);
+  // 数值冲突反驳票的年份覆盖可在摘要中定位被反驳数值的目标年份（仍不读取 published_at）。
+  const datedMaterial = normaliseYears(numericConflictBasis
+    ? [source.title, source.quote, source.snippet, source.paragraph?.clause].filter(Boolean).join(" ")
+    : material);
   if ([...years].some((year) => !hasMention(datedMaterial, year))) return reportYears(datedMaterial).length ? "condition_mismatch" : "condition_missing";
   if (source.stance === "support" && missingExplicitDate(claim?.text, material)) return "condition_missing";
   const versionMismatch = versionExclusion(yearText, source);

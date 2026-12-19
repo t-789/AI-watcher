@@ -46,7 +46,8 @@ test("中文和阿拉伯数字共用精度、指标和方向，其他指标不�
   assert.deepEqual(claimValues("总参数二点七四万亿")[0], { number: "2.74", unit: "万亿", raw: "二点七四万亿" });
   for (const value of ["三十五亿元", "35亿元"]) {
     const text = "营业收入为" + value;
-    assert.equal(review(text, "营业收入", "营业收入为42亿元").assessment, "undetermined");
+    // 2026-12-19 数值冲突升级：同主体、同非空指标、同量纲的明确数值冲突由确定性代码重定为反驳票。
+    assert.equal(review(text, "营业收入", "营业收入为42亿元").assessment, "strong_contradict");
     assert.equal(review(text, "营业收入", "营业收入为35亿元，净利润为12亿元", { stance: "contradict" }).assessment, "undetermined");
   }
   for (const value of ["百分之四点九", "4.9%"]) {
@@ -135,8 +136,8 @@ test("符号、万位小数、计量单位与半天保留原义，错误立场�
     const values = claimValues(spoken);
     assert.deepEqual(values.map((q) => [q.number, q.unit]), [[number, unit]], spoken);
   }
-  for (const [subject, claim, same, different] of [
-    ["净利润", "为负三亿元", "为-3亿元", "为3亿元"],
+  for (const [subject, claim, same, different, differentSupport = "undetermined"] of [
+    ["净利润", "为负三亿元", "为-3亿元", "为3亿元", "strong_contradict"],
     ["人口自然增长率", "为负千分之零点九九", "为-0.99‰", "为0.99‰"],
     ["飞船", "历时二十五天半", "历时25.5 days", "历时25天"],
     ["飞船", "历时两小时半", "历时2.5 hours", "历时2小时"],
@@ -145,7 +146,7 @@ test("符号、万位小数、计量单位与半天保留原义，错误立场�
     const check = (quote, stance) => review(subject + claim, subject, subject + quote, { stance }).assessment;
     assert.equal(check(same, "support"), "strong_support", claim);
     assert.equal(check(same, "contradict"), "undetermined", claim);
-    assert.equal(check(different, "support"), "undetermined", claim);
+    assert.equal(check(different, "support"), differentSupport, claim);
   }
   assert.equal(review("净利润为负三亿元", "净利润", "净利润下降3亿元", { stance: "contradict" }).assessment, "undetermined");
 });
@@ -159,8 +160,8 @@ test("金额跨量级按十进制比较，保留精度与币种限制", () => {
       assert.equal(check("contradict"), "undetermined", claim);
     }
   }
-  for (const amount of ["3.5万美元", "约3.5万元", "35000吨", "3.5亿元"]) {
-    assert.equal(review("净利润恰好为35000元", "净利润", "净利润为" + amount).assessment, "undetermined", amount);
+  for (const [amount, expected] of [["3.5万美元", "undetermined"], ["约3.5万元", "undetermined"], ["35000吨", "undetermined"], ["3.5亿元", "strong_contradict"]]) {
+    assert.equal(review("净利润恰好为35000元", "净利润", "净利润为" + amount).assessment, expected, amount);
   }
 });
 

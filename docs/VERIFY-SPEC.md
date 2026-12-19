@@ -151,6 +151,23 @@ CC 字幕与本地 ASR 都可能含同音错字，二者按同一规则处理，
 
 数值和指标识别依赖有限的词形与上下文，不能从新闻中的成本降幅推算实验中位数、设备容量或分项单价。未对齐原表、统计批次或计量口径的材料仍需复核。
 
+
+### 数值冲突反驳（2026-12-19，策略 2026-12-19a）
+
+仅作用于 Slot 轨道（`validateStances` → `factExclusion`）；Knowledge 轨道沿用 `validateKnowledgeStances` / `knowledgeSupportGuard`，不纳入本改动。确定性函数 `numericConflict` 在同时满足下列全部条件时把未成票或已降级的来源重定为 `contradict`（`diff="number"`、`basis="numeric_conflict"`、`relevant=true`）；任一项不满足保持原判：
+
+1. **同一主体、非竞品与动作阶段兼容**：在 1-to-1 繁→简单字匹配副本（`config/fact-verification/t2s-chars.json`，等长替换，不改写展示文本与逐字引文）上确认断言主体在来源标题或数值所在句/段命中；受控并列国别/地区仅接受相邻互换（日美↔美日）或明确并列短语（美、日 / 美国与日本 / 美方与日方等），不做字符集合等价，也不因「今日…美元…」这类散落单字匹配；欧盟机构别名（欧洲议会 / 欧洲理事会 / 欧盟理事会 / 欧盟委员会）命中「欧盟」锚点。触发 `modelFamilyConflict`、`competingMentions`、`forecastOnlyQuote`、`statisticalBasisConflict` 的来源不升级；预测/展望不得反驳已发生事实，否决/未通过不得按数值反驳「通过/批准」类断言。
+2. **非空同指标与同量纲**：`metric` 必须非空且相同（禁止空指标裸比）。新增地理距离指标（`距(?:离)?<地名>` → `距离:<地名>`，与射程、飞行里程、航程严格分离）与援助贷款金额指标（货币语境下 `援助|借款|贷款|拨款|融资|信贷` 同义归入 `援助贷款金额`，与年度预算、总预算、GDP、营收、关税、罚款等分离）。同量纲按十进制移位换算，不使用二进制浮点：人民币（元/万元/亿元/万亿元）、欧元、美元（各自独立，不跨币种）、人口计数（人/万人/亿人）、长度（米/公里/千米）；比率（%/‰/个百分点/基点）与绝对量不比较，方向不同的总量与增减量不比较。
+3. **同一时间口径（只认来源文本显式时间）**：不采信网页 `published_at` 元数据，也不以「本月/今年」推算。被比较主数值绑定断言中的目标年份（或年月），来源标题、摘要或正文须显式出现该目标年份；数值所在分句显式绑定另一年份/报告期、或断言含明确月份而来源同句写了另一月份时排除。公报发布日（完整年月日）与同比基期（如「比 2022 年增加 52 万」的 2022）不视为与报告期冲突；来源明确标注另一报告期（如《2023 年统计公报》）时，目标年份不符则排除。
+4. **明确且不相容的数值**：近似修饰含 `约/约为/约有/大约/大概/近/接近/将近` 与后缀 `左右/上下/多/余`。点值任一方带近似修饰时，按精确十进制计算相对偏差 `|source - claim| / max(|source|, |claim|)`：≤15% 视为近似相容，>15% 判冲突。带 `超过/至少/不低于/不足/至多/不超过` 等关系符时沿用开闭区间相交判断（完全不相交才冲突），同时带近似修饰时保守不冲突。双方均为精确点值时沿用十进制与末位舍入比较：舍入相容不冲突，明确不等判冲突。
+5. **多候选一致与分项排除**：与断言目标同主体、同指标、同时间口径、同量纲的全部可比候选必须全部冲突且至少 1 条；任一候选与断言一致或相容则不判反驳。候选数值前紧邻 `其中/包括/包含/占比/首期/第一批/仅用于/单项/军事部分/民用部分` 等分项修饰时排除该候选，禁止拿分项反驳总额。不根据「来源未提及」推断反驳，不做跨来源拼数。
+6. **逐字引文与证据标记**：优先从摘要、其次正文、最后标题定位冲突数值所在的最短完整句；超过 120 字时以冲突数值为中心做逐字窗口裁剪（尽量覆盖同句年份、主体与指标词），引文始终是来源原文的逐字子串且必定包含冲突数值，并保留原文繁体/字形。出自正文段落时记 `evidence="web_body"`（`fetchBodyForClaim` 据此保留），否则记 `search_snippet`。
+
+**升级门禁与返回字段**：仅在来源 `fact_source.tier` 为 1 或 2 时启用；`options.jevRescue` 生效时不触发；已有有效 `contradict`（未降级）保持原样；命中 `claimContext.focus_year` 不符、`forecastOnlyQuote`、`statisticalBasisConflict`、`modelFamilyConflict`、`competingMentions` 时不升级。升级后的来源为 `stance="contradict"`、`diff="number"`、`basis="numeric_conflict"`、`relevant=true`、逐字 `quote`（≤120 字且含冲突数值）、规范化确认的 `subject` 与必要的 `evidence`，不保留 `downgraded`、`prior_stance`、`rejected_quote`；`scope` 基于最终 `quote + title + body` 重新生成。`STANCE_PROMPT_VERSION` 升至 `v40`（仅升级确定性校验逻辑，不改模型提示词），旧立场缓存失效。
+
+**聚合层兼容**：`reportYears` 识别绝对量同比基期（「比 2022 年增加 52 万」），`scopeReport` 在来源标题/正文显式命中报告期年份且引文未绑定另一年份时视为 matched，完整日历日期不充当报告期年份锚点，断言比较基期年份不写入 `scope.mismatched`。`factExclusion` 对 `basis="numeric_conflict"`：事件同日数值冲突不被 `matchEvent` 的 `event_date_mismatch` 清票；年份覆盖可在 `title + quote + snippet + paragraph.clause` 中定位被反驳数值的目标年份（仍不读取 `published_at`）。原件归组、独立计数、Tier 1/2 资格、预测/统计口径/发布阶段/统计部门差异、Tier 2 多项 ≤2% 差异保护（`release_mismatch`）与地域校验全部保留，不新增计票通道。`VERIFY.sourcePolicyVersion` 升至 `2026-12-19a`，旧结论进入待重核（断言冻结仍生效，需「重新核验」才重跑）。
+
+
 ### Bocha Jev 语义兜底（2026-12-19，阈值 0.85）
 
 - **只兜底，不替代本地规则**：本地确定性校验先判；只有 Tier 1 / Tier 2 来源在本地规则中被主体字面匹配否决（`downgraded="subject_mismatch"`，仍保留合法逐字引文与原始方向 `support` / `contradict`），或支持票因词面未覆盖被降级为 `partial_coverage`（`gap != "base_period"`）时，才调用一次 Bocha Jev 结构化判断（`bocha-jev-v1`，单个 `noul` 问题）。阈值 `noul >= 0.85`（可注入 `jevThreshold`）。每断言每轮最多 4 次 Jev 调用。

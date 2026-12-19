@@ -227,6 +227,14 @@ recent: {
 
 **断言冻结（2026-12-19 起，不新增字段）**：`assessment_version=1` 且 `assessment_reason` 非 `search_unavailable` / `judge_unavailable` 的已存断言视为审核完毕；`POST /api/verify`（未带 `force:true`）与 `trigger=auto` 均复用该结论，不因 TTL 过期、`source_policy_version` 升级、策略档位切换或新字幕轮次重新检索/覆盖；只有 `force:true`（扩展「重新核验」）才重跑并更新。`peek` 的 `needs_reverification` 仍按 `isCurrent` 标记旧策略结论，仅作“可重新核验”提示。
 
+策略 `2026-12-19a`（数值冲突反驳，`VERIFY.sourcePolicyVersion=2026-12-19a`、`STANCE_PROMPT_VERSION=v40`，不改模型提示词）兼容增补：
+
+- `assessment_sources[].basis` 新增受控值 `"numeric_conflict"`，与 `diff:"number"` 同时出现，表示来源由确定性 `numericConflict` 判为同主体、同非空指标、同文本显式时间口径、同量纲下的明确数值冲突反驳票。该票 `stance="contradict"`、`relevant=true`，`quote` 为来源原文逐字子串（保留繁体/原字形，≤120 字且含冲突数值），不保留 `downgraded` / `prior_stance` / `rejected_quote`；仅 `fact_source.tier` 为 1 或 2 的来源可升级，`jev_rescue` 生效时不触发。
+- 该票的 `evidence` 可为 `"search_snippet"`（标题/摘要）或 `"web_body"`（仅正文段落命中，供 `fetchBodyForClaim` 保留）；`scope` 基于最终 `quote + title + body` 重新生成，`scope.components.region` 对繁简与欧盟机构别名（欧洲议会/欧洲理事会/欧盟理事会/欧盟委员会）归一后按既有地域校验执行。
+- `factExclusion` 对 `basis="numeric_conflict"`：事件同日数值冲突不被 `event_date_mismatch` 清票；年份覆盖可在 `title + quote + snippet + paragraph.clause` 中定位目标年份（仍不读取 `published_at`）。其余原件归组、Tier 1/2 资格、发布阶段/统计部门/统计口径/多项小幅差异保护（`release_mismatch`）与地域校验不变，不新增计票通道。
+- `VERIFY.sourcePolicyVersion` 升至 `2026-12-19a`，旧结论按既有规则提示待重核（断言冻结仍生效，仅 `force:true` /「重新核验」重跑）；旧记录字段保持可读。
+
+
 | 字段 | 含义 |
 | --- | --- |
 | `assessment_version` | 当前结构版本为 `1` |
