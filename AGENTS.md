@@ -180,6 +180,7 @@ node src/server/main.js --replay --data-dir /private/tmp/ai-watcher-replay
 - 正常使用由用户启动 `npm start`；默认真实库。演示命令 `npm run demo` 会 seed `data-demo/` 并使用默认端口、dataset 时钟，不作为无人检查的自验命令。人工测试使用 prepare-test 输出的服务命令和扩展路径。
 - E2E 的可选依赖 `puppeteer-core` 放在 `ignore/temp/e2e-deps`，不要为单次验收给生产项目引入依赖。
 - 功能修改跑相关单测及项目检查；采集/UI 修改额外语法检查和适当浏览器验收，先检查端口、数据目录和 profile。
+- 远程测试环境是 GitHub Actions `.github/workflows/ci.yml` 的 Node 22（当前 22.24.0）与 Node 24、Ubuntu/Windows/macOS 矩阵（跑 `npm test`、`npm run check` 等），可能与本地 Node 版本不同；涉及计时器/超时/事件循环的改动要在 Node 22 下验证（可用 `npx -y node@22.24.0 --test "tests/**/*.test.js"`），不要依赖 unref 的计时器（如 `AbortSignal.timeout`）保持进程存活。
 - 所有测试用例放在仓库。开发者和 Agent 按需求与契约实现，禁止为通过个别用例，按其编号或输入字面值写特判，或直接硬编码预期结果。测试分工见[分工与提交](docs/TEST-D.md)。
 - 测试失败须区分实现缺陷、环境权限与测试前提失效。不要把历史测试数字当作当前结果；不要把 mock/静态验收说成真实 B 站验收。
 - 新功能先在 `docs/` 单列方案。实现后同步契约和功能说明，限制记入 README「已知限制」和架构文档，进度写入交接文档。区分已实现、已验证、待校准、待决定，本文件主要保留长期规则。
