@@ -406,7 +406,7 @@
     if (expression && expression.available === true && paras.length > 0) {
       box.dataset.state = "ok";
       for (const para of paras) box.appendChild(h("p", null, para));
-      box.appendChild(h("span", "stream-analysis-speech-mark", "措辞由模型生成；模型事件结论见上方，说明与数字由本地计算"));
+      box.appendChild(h("span", "stream-analysis-speech-mark", "措辞由模型生成，数字与依据来自本地记录"));
       sec.appendChild(box);
       return sec;
     }
@@ -449,36 +449,36 @@
     if (reason === "no_facts") {
       return {
         title: "这次没有算出分析结果",
-        body: "本地判定层没有返回可用结果，下面的依据可能不完整。",
+        body: "暂时没有返回分析结果，下面的依据可能不完整。",
       };
     }
     if (reason === "failed") {
       return {
         title: "这次没能生成说明",
-        body: "模型调用没有成功。下面的依据照常显示，可以点重试再试一次。",
+        body: "模型调用没有成功，可以点重试再试一次。",
       };
     }
     if (reason === "noncompliant") {
       return {
-        title: "这次生成的说明没有通过校验，已丢弃",
-        body: "措辞与依据对不上时我们直接丢弃，不换成相近的说法。下面的依据照常显示。",
+        title: "说明暂不可用",
+        body: "请直接查看下方依据。",
       };
     }
     if (reason === "no_claims") {
       return {
         title: "这次没有能立住的结论",
-        body: "记录还不够给出一句说明。下面的依据照常显示。",
+        body: "记录还不够给出一句说明。",
       };
     }
     if (reason === "no_key" || reason === "no_exit") {
       return {
         title: "需要连接模型才能生成说明",
-        body: "请在 AI Watcher 桌面端「服务连接」配置模型后可用。依据与数字由本地计算。",
+        body: "请在桌面端「服务连接」配置模型后可用。",
       };
     }
     return {
       title: "这次没有可用的说明",
-      body: "下面的依据与数字仍由本地计算。可以点重试再取一次。",
+      body: "可以点重试再取一次。",
     };
   }
 
@@ -624,14 +624,12 @@
 
     const expression = profile.expression ?? null;
     const ai = profile.ai ?? {};
-    let state;
+    let state = "";
     if (expression && expression.reason === "pending") state = pendingExhausted
-      ? "这次没有等到说明 · 可以点刷新重试 · 依据为本地计算"
-      : "说明正在生成 · 依据为本地计算";
-    else if (expression && expression.available === true) state = "依据为本地计算";
-    else state = "依据为本地计算";
+      ? "这次没有等到说明 · 可点刷新重试"
+      : "说明正在生成";
 
-    foot.appendChild(h("span", "stream-analysis-notes", state));
+    if (state) foot.appendChild(h("span", "stream-analysis-notes", state));
     if (ai.has_key !== true) {
       foot.appendChild(h("span", "stream-analysis-notes", "未连接模型"));
     }

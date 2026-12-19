@@ -1658,7 +1658,7 @@
       nodes.chips.appendChild(c);
     }
     if (p?.window?.exposure_count && p.ai?.degraded) {
-      const c = h("span", "aw-chip", "叙述使用本地模板");
+      const c = h("span", "aw-chip", "简化叙述");
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
@@ -1897,7 +1897,7 @@
     const goalRow = h("div", "aw-focal-goal");
     const goalLeft = h("div", "aw-focal-goal-left");
     goalLeft.appendChild(h("span", "aw-focal-goal-text", goal?.present ? goal.text : "尚未设置浏览目标"));
-    const goalHint = h("span", "aw-focal-hint", goal?.present ? "在桌面端「扩展设置」修改" : "请回到桌面端「扩展设置」设置目标");
+    const goalHint = h("span", "aw-focal-hint", goal?.present ? "桌面端「扩展设置」可改" : "前往桌面端「扩展设置」");
     goalRow.append(goalLeft, goalHint);
     sec.appendChild(goalRow);
 
@@ -2090,7 +2090,6 @@
       ["单一来源占比", src ? (src.name || src.id || "未知") + " " + pct(src.share) + "（" + count(src.n) + " 次）" : "—"],
       ["内容数 / 来源数", count(e.unique_items) + " / " + count(e.source_count)],
     ]));
-    sec.appendChild(h("p", "aw-explanation", "主题分散程度使用归一化熵，越接近 1，已识别主题的占比越均匀。重复曝光率是重复出现的次数占全部推荐曝光的比例。单一来源占比表示出现最多的来源占推荐样本的比例。这些指标描述的是本观察窗口。"));
     body.appendChild(sec);
   }
 
@@ -2157,7 +2156,7 @@
       wrapFold("观看时长", "dwell", renderDwell);
       wrapFold("统计口径与提醒依据", "alerts", renderAlerts);
     }
-    inner.appendChild(h("p", "aw-guide-hint", "各项指标的含义、读法与使用限制可在桌面端「指标说明」查看。"));
+    inner.appendChild(h("p", "aw-guide-hint", "各项指标的含义、读法与使用限制可在桌面端「说明」查看。"));
     body.appendChild(inner);
   }
 
