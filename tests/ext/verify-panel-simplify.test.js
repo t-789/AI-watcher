@@ -424,7 +424,7 @@ test("主结论状态机：pending 屏蔽、manual 有结果隐藏门控、服�
   env.advance(2000);
   await env.tick();
 
-  assert.equal(env.pane.querySelector('[data-role="verify-conclusion"]').textContent, "正在分析视频分类…");
+  assert.equal(env.pane.querySelector('[data-role="verify-conclusion"]').textContent, "正在识别视频内容类型，请稍候…");
   const btns = env.pane.querySelector(".vp-btns");
   assert.equal(btns.hidden, true);
   assert.equal(btns.children[0].disabled, true);
@@ -533,10 +533,10 @@ test("三种护航模式布局统一、不含旧筛选/进度条/白话提示，
   env.advance(2000);
   await env.tick();
 
-  // guardian 模式下统一简洁布局：无 guardian-banner、无筛选 tabs、无采集进度；核验结果操作区保留「重新核验」
+  // guardian 模式下统一简洁布局：无 guardian-banner、无筛选 tabs、无采集进度；重新核验入口已合并到抽屉右上角刷新按钮
   assert.equal(env.pane.querySelectorAll(".vp-guardian-banner").length, 0);
   assert.equal(env.pane.querySelectorAll(".vp-tab").length, 0);
-  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]').textContent, "重新核验");
+  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]'), null);
   assert.ok(!env.pane.textContent.includes("采集与核验进度"));
 
   // 展开折叠区与长引文后，再次轮询保留展开态

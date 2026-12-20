@@ -420,6 +420,7 @@ export function createApp(deps = {}) {
     const contentId = verifyTarget(body.content_id, body.url, { derivePart: true });
     if (!store.getItem(contentId)) throw new HttpError(404, "NOT_FOUND", "没有这条内容");
     if (!deps.verifier || typeof deps.verifier.start !== "function") return sendJSON(res, 200, { ok: true, enabled: false, reason: "核验模块未启用" });
+    if (state.paused) return sendJSON(res, 200, { ok: true, enabled: true, content_id: contentId, status: "paused", paused: true, reason: "paused" });
     // override_gate：用户手动越过门控（docs/VERIFY-SPEC.md）。只接受手动触发，自动轮次永远走门控。
     const trigger = body.trigger === "auto" ? "auto" : "manual";
     const overrideGate = body.override_gate === true && trigger === "manual";
@@ -957,6 +958,7 @@ export function createApp(deps = {}) {
     if (state.paused) {
       playbackStates.clear();
       deps.perspectives?.reset();
+      deps.verifier?.cancelAll?.();
     }
     persistPaused(store, state.paused);
     sendJSON(res, 200, { ok: true, paused: state.paused });
@@ -1374,7 +1376,7 @@ export function createApp(deps = {}) {
 
   function handler(req, res) {
     res.setHeader("access-control-allow-origin", "*");
-    res.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
+    res.setHeader("access-control-allow-methods", "GET,POST,DELETE,OPTIONS");
     res.setHeader("access-control-allow-headers", "content-type, x-ai-watcher-client");
     res.setHeader("access-control-max-age", "600");
     if (req.headers?.["x-ai-watcher-client"] === "extension"

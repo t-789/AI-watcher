@@ -5,10 +5,6 @@ const TIMEOUT_MS = 3000;
 const PAUSE_KEY = "aiwatcher_paused";
 let offlineWarned = false;
 let captureChange = Promise.resolve();
-const SERVICE_GRANT_PREFIX = "aiwatcher_service_grant_";
-// 扩展存储里只允许出现用户标识与会话凭证；API Key 一律不落地（契约「凭据与会话」）。
-const SERVICE_SESSION_KEY = "aiwatcher_service_session";
-const SERVICE_USER_ID = "local";
 const BROWSE_TIMER_KEY = "aiwatcher_browse_timer";
 const BROWSE_BREAK_RESET_MS = 5 * 60 * 1000;
 const BROWSE_LIMIT_FALLBACK = 0;
@@ -98,10 +94,6 @@ async function syncBrowseLimit(minutes) {
   });
 }
 
-chrome.tabs?.onRemoved?.addListener((id) => {
-  void chrome.storage?.session?.remove?.(SERVICE_GRANT_PREFIX + id)?.catch?.(() => {});
-});
-
 function changeCaptureState(operation) {
   captureChange = captureChange.catch(() => {}).then(operation);
   return captureChange;
@@ -131,39 +123,6 @@ async function request(path, init = {}, timeoutMs = TIMEOUT_MS) {
     return { ok: false, status: 0, error: { code: "offline", message: "本地服务未启动或超时" } };
   } finally {
     clearTimeout(timer);
-  }
-}
-
-// 设置页的请求要同时对上「发起打开的标签页 → 该页的 iframe → 一次性授权」。
-// 这是扩展侧的校验；服务端另按 Origin 与配对会话独立校验，两边都不放行无名请求。
-async function settingsGrant(sender, token) {
-  if (!sender || sender.url !== chrome.runtime.getURL("service-settings.html") || !Number.isInteger(sender.tab?.id)
-    || !Number.isInteger(sender.frameId) || sender.frameId <= 0) return null;
-  const key = SERVICE_GRANT_PREFIX + sender.tab.id;
-  const grant = (await chrome.storage.session.get(key))[key];
-  if (!grant || grant.token !== token || grant.expires <= Date.now()
-    || (grant.frameId !== null && grant.frameId !== sender.frameId)) return null;
-  if (grant.frameId === null) {
-    await chrome.storage.session.set({ [key]: { ...grant, frameId: sender.frameId } });
-  }
-  return grant;
-}
-
-// 读配对会话凭证：过期的当作没有，页面回到配对区。
-// 读取本地会话凭证的三种结果：拿到 / 明确没有（null）/ 读失败（下面这个哨兵）。
-// 把读失败当成"没有会话"会发出不带会话头的请求，服务端回 401、页面清本地凭证，
-// 而服务端会话其实仍然有效——这是退出配对时的真实缺陷，必须分开。
-const SESSION_READ_FAILED = Symbol("session-read-failed");
-
-async function serviceSession() {
-  try {
-    const got = await chrome.storage.local.get(SERVICE_SESSION_KEY);
-    const saved = got?.[SERVICE_SESSION_KEY];
-    if (!saved || typeof saved.token !== "string" || !saved.token) return null;
-    if (Number.isFinite(saved.expires_at) && saved.expires_at <= Date.now()) return null;
-    return saved;
-  } catch {
-    return SESSION_READ_FAILED;
   }
 }
 
@@ -236,55 +195,6 @@ const routes = {
   },
   profile: (msg) => request("/api/profile?days=" + encodeURIComponent(msg.days || 7), {}, 35000),
   goal: (msg) => request("/api/goal", { method: "POST", body: JSON.stringify(msg.body || {}) }),
-  async openServiceSettings(_msg, sender) {
-    const tab = sender?.tab?.id;
-    if (!Number.isInteger(tab) || sender.frameId !== 0 || !/^https:\/\/(?:[^./]+\.)*bilibili\.com(?:\/|$)/i.test(sender.url ?? "")) {
-      return { ok: false, status: 403 };
-    }
-    const key = SERVICE_GRANT_PREFIX + tab;
-    const token = crypto.randomUUID();
-    await chrome.storage.session.set({ [key]: { token, expires: Date.now() + 15 * 60 * 1000, frameId: null } });
-    return { ok: true, url: chrome.runtime.getURL("service-settings.html"), token };
-  },
-  async serviceCredentials(msg, sender) {
-    if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
-    const session = await serviceSession();
-    // 读不到凭证就不要发请求：否则服务端按"没带会话"回 401，页面会误清本地凭证。
-    if (session === SESSION_READ_FAILED) {
-      return { ok: false, status: 0, error: { code: "session_unreadable", message: "暂时读不到本机会话凭证，请重试" } };
-    }
-    const headers = { "x-ai-watcher-settings": "1" };
-    if (session) headers["x-ai-watcher-session"] = session.token;
-    // 「测试连接」背后是一次真实模型请求：后端允许 45 秒，排队还会更久。
-    // 超时按动作区分，否则页面会在模型成功返回前就报"离线"，用户重试一次等于再付一次钱。
-    const timeout = msg.body?.action === "test" ? 50000 : 12000;
-    const res = await request("/api/local-credentials", {
-      method: "POST", headers, body: JSON.stringify(msg.body || {}),
-    }, timeout);
-    // 服务端说会话无效（过期或已撤销）时清掉本地凭证：否则界面会反复拿同一份失效凭证重试。
-    if (res?.status === 401 && session) await chrome.storage.local.remove(SERVICE_SESSION_KEY).catch(() => {});
-    return res;
-  },
-  // 配对成功后由设置页交来会话凭证：只白名单三项写入扩展存储，其余字段（含 Key）一律丢弃。
-  async serviceSession(msg, sender) {
-    if (!await settingsGrant(sender, msg.token)) return { ok: false, status: 403 };
-    // {clear:true}：只清本地会话凭证（退出配对/会话失效），不碰已保存的 Key，也不接受随带的其它字段。
-    if (msg.clear === true) {
-      try {
-        await chrome.storage.local.remove(SERVICE_SESSION_KEY);
-      } catch {
-        return { ok: false, status: 0, error: { code: "storage_error", message: "无法清除本地会话凭证" } };
-      }
-      return { ok: true, status: 200, data: { paired: false } };
-    }
-    const token = typeof msg.session?.token === "string" ? msg.session.token.trim() : "";
-    if (!token) return { ok: false, status: 400, error: { code: "invalid_session", message: "缺少会话凭证" } };
-    const expires = Number(msg.session?.expires_at);
-    await chrome.storage.local.set({
-      [SERVICE_SESSION_KEY]: { token, expires_at: Number.isFinite(expires) ? expires : null, userId: SERVICE_USER_ID },
-    });
-    return { ok: true, status: 200, data: { paired: true } };
-  },
   diagnostics: () => request("/api/diagnostics"),
   async displaySettingsGet() {
     const res = await request("/api/display-settings");
@@ -381,7 +291,6 @@ const routes = {
     return request("/api/verify/settings", { method: "POST", body: JSON.stringify(body) });
   },
   perspectives: (msg) => request("/api/perspectives?url=" + encodeURIComponent(msg.url || "")),
-  perspectivesSettings: (msg) => request("/api/perspectives/settings", { method: "POST", body: JSON.stringify({ auto_enabled: msg.auto_enabled }) }),
   perspectivesAuto: (msg) => request("/api/perspectives/auto", { method: "POST", body: JSON.stringify({ url: msg.url || "",
     foreground: msg.foreground === true, watched_s: msg.watched_s, role_id: msg.role_id, consumer_id: msg.consumer_id }) }),
   perspectivesStart: (msg) => request("/api/perspectives", { method: "POST", body: JSON.stringify({
@@ -426,8 +335,6 @@ const routes = {
   mineIngest: (msg) => request("/api/mine/ingest", { method: "POST", body: JSON.stringify(msg.body || {}) }, 6000),
   // fresh=1：用户主动要一次新结论（打开面板 / 点刷新）。不带就允许服务端复用上一次结果。
   mineProfile: (msg) => request("/api/mine/profile" + (msg && msg.fresh ? "?fresh=1" : ""), {}, 9000),
-  // 球专用：服务端只算判定，不等说话层；超时也要短，宁可这一轮不表态也不占用后台
-  mineBall: (msg) => request("/api/mine/ball" + (msg && msg.bvid ? "?bvid=" + encodeURIComponent(msg.bvid) : ""), {}, 4000),
   mineStatus: () => request("/api/mine/status"),
   mineWalkthrough: (msg) => request("/api/mine/walkthrough", { method: "POST", body: JSON.stringify(msg.body || {}) }),
   mineAi: (msg) => request("/api/mine/ai", { method: "POST", body: JSON.stringify(msg.body || {}) }, 9000),

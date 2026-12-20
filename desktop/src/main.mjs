@@ -127,8 +127,19 @@ serverHost = createServerHost({
     const lightCfg = configStore.getLightConfig();
     const dispPayload = displayPayloadFromConfig(lightCfg);
     await serverHost.setDisplaySettings(dispPayload);
-    await serverHost.setCareMode(lightCfg.careMode?.enabled === true);
+    const careEnabled = lightCfg.careMode?.enabled === true;
+    await serverHost.setCareMode(careEnabled);
+    if (careEnabled) {
+      const verifyRes = await serverHost.setVerifySettings({ mode: "guardian" });
+      if (verifyRes.ok && verifyRes.data) {
+        latestVerifySettings = {
+          mode: verifyRes.data.mode || "guardian",
+          muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : (latestVerifySettings?.muted_kinds || []),
+        };
+      }
+    }
     lastSyncedDisplayFp = displayFp(dispPayload);
+    asrController.startPolling();
     await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
   },
@@ -349,8 +360,19 @@ async function restartAndSync() {
     const pubCfg = configStore.getPublicConfig();
     const dispPayload = displayPayloadFromConfig(pubCfg);
     await serverHost.setDisplaySettings(dispPayload);
-    await serverHost.setCareMode(pubCfg.careMode?.enabled === true);
+    const careEnabled = pubCfg.careMode?.enabled === true;
+    await serverHost.setCareMode(careEnabled);
+    if (careEnabled) {
+      const verifyRes = await serverHost.setVerifySettings({ mode: "guardian" });
+      if (verifyRes.ok && verifyRes.data) {
+        latestVerifySettings = {
+          mode: verifyRes.data.mode || "guardian",
+          muted_kinds: Array.isArray(verifyRes.data.muted_kinds) ? verifyRes.data.muted_kinds : (latestVerifySettings?.muted_kinds || []),
+        };
+      }
+    }
     lastSyncedDisplayFp = displayFp(dispPayload);
+    asrController.startPolling();
   }
   await refreshServerSnapshot({ includeQuota: true });
   broadcastState();
@@ -479,11 +501,6 @@ function showMainWindow() {
 }
 
 function installMenu() {
-  const sendShortcut = (action) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("app:shortcut", action);
-    }
-  };
   const template = [
     ...(process.platform === "darwin"
       ? [{
@@ -509,30 +526,15 @@ function installMenu() {
         { role: "selectAll", label: "全选" },
       ],
     },
-    {
-      label: "视图",
-      submenu: [
-        { label: "概览", accelerator: "CmdOrCtrl+1", click: () => sendShortcut({ type: "nav", page: "overview" }) },
-        { label: "服务连接", accelerator: "CmdOrCtrl+2", click: () => sendShortcut({ type: "nav", page: "connection" }) },
-        { label: "浏览器扩展", accelerator: "CmdOrCtrl+3", click: () => sendShortcut({ type: "nav", page: "extension" }) },
-        { label: "用量与额度", accelerator: "CmdOrCtrl+4", click: () => sendShortcut({ type: "nav", page: "usage" }) },
-        { label: "语音增强", accelerator: "CmdOrCtrl+5", click: () => sendShortcut({ type: "nav", page: "asr" }) },
-        { label: "扩展设置", accelerator: "CmdOrCtrl+6", click: () => sendShortcut({ type: "nav", page: "extension-settings" }) },
-        { label: "设置与诊断", accelerator: "CmdOrCtrl+7", click: () => sendShortcut({ type: "nav", page: "settings" }) },
-        { label: "指标说明", accelerator: "CmdOrCtrl+8", click: () => sendShortcut({ type: "nav", page: "guide" }) },
-        { label: "关于", accelerator: "CmdOrCtrl+9", click: () => sendShortcut({ type: "nav", page: "about" }) },
-        { type: "separator" },
-        { label: "放大文字", accelerator: "CmdOrCtrl+=", click: () => sendShortcut({ type: "zoom", dir: 1 }) },
-        { label: "缩小文字", accelerator: "CmdOrCtrl+-", click: () => sendShortcut({ type: "zoom", dir: -1 }) },
-        ...(process.platform !== "darwin"
-          ? [
-              { type: "separator" },
-              { label: "关闭窗口", accelerator: "CmdOrCtrl+W", click: () => mainWindow?.close() },
-              { label: "退出 AI Watcher", accelerator: "CmdOrCtrl+Q", click: () => { isQuitting = true; app.quit(); } },
-            ]
-          : []),
-      ],
-    },
+    ...(process.platform !== "darwin"
+      ? [{
+          label: "窗口",
+          submenu: [
+            { label: "关闭窗口", accelerator: "CmdOrCtrl+W", click: () => mainWindow?.close() },
+            { label: "退出 AI Watcher", accelerator: "CmdOrCtrl+Q", click: () => { isQuitting = true; app.quit(); } },
+          ],
+        }]
+      : []),
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

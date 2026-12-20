@@ -516,6 +516,7 @@
       state.pageContext = contextOf(state.href);
       state.reported.clear();
       state.pageSent = null;
+      state.pageTitle = "";
       state.actionsSent.clear();
       state.watch = null;
       reportPlaybackState(true, true);

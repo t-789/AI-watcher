@@ -281,6 +281,7 @@ export function createStore(options = {}) {
       "display_orb_size",
       "display_theme",
       "display_browse_reminder_minutes",
+      "display_care_mode",
       "search_daily_budget",
       "verify_guard_mode",
       "perspectives_auto_enabled",

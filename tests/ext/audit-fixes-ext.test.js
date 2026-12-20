@@ -181,6 +181,15 @@ function mountPanel(mockReply, opts = {}) {
   };
   const calls = [];
   let verifyCount = 0;
+  let refreshVerify = null;
+  const drawer = {
+    mountVerify() {},
+    setVerifyRefreshHandler(fn) { refreshVerify = fn; },
+    refreshVerify: () => refreshVerify?.(),
+    setVerifyCount(n) { verifyCount = n; },
+    isVerifyVisible: () => opts.visible !== false,
+    openVerify() {},
+  };
   const progress = () => (opts.progress ? opts.progress() : { watched_s: 10, duration_s: 300, chars: 0, visibility: "visible" });
   vm.runInNewContext(PANEL_SRC, {
     document: {
@@ -197,12 +206,7 @@ function mountPanel(mockReply, opts = {}) {
       progress,
       flushForVerify: async () => opts.flush !== false,
     },
-    __aiWatcherDrawer: {
-      mountVerify() {},
-      setVerifyCount(n) { verifyCount = n; },
-      isVerifyVisible: () => opts.visible !== false,
-      openVerify() {},
-    },
+    __aiWatcherDrawer: drawer,
     chrome: {
       runtime: {
         sendMessage: async (msg) => {
@@ -219,7 +223,7 @@ function mountPanel(mockReply, opts = {}) {
     },
   });
   return {
-    pane, calls, storage,
+    pane, calls, storage, drawer,
     verifyCount: () => verifyCount,
     advance(ms) { now += ms; },
     async settle() { await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r)); },
@@ -307,7 +311,7 @@ test("P1-14 ASR unsupported 时提示当前浏览器不支持并附带原因", a
   assert.equal(hint.textContent, "当前浏览器不支持本地语音增强：当前浏览器不在本地语音增强支持列表");
 });
 
-test("P1-13 peek 返回 search_unavailable：显示未配置检索服务，停止轮询与自动重试", async () => {
+test("P1-13 peek 返回 search_unavailable：显示未配置检索服务，停止轮询并可通过顶栏刷新触发 force 重新核验", async () => {
   const env = mountPanel(async (msg) => {
     if (msg.type === "verifyStart") return reply({ status: "running" });
     return reply({ gate: { status: "eligible" }, status: "search_unavailable", transcript: { subtitle_seen: true, chars: 10 }, verifications: [], popup: null });
@@ -322,17 +326,15 @@ test("P1-13 peek 返回 search_unavailable：显示未配置检索服务，停�
   await env.tick();
   assert.equal(peekCount(), 1);
   assert.equal(env.calls.filter((c) => c.msg.type === "verifyStart").length, 0);
-  const recheck = env.pane.querySelector('[data-role="verify-recheck"]');
-  assert.equal(recheck.hidden, false);
-  assert.equal(recheck.textContent, "重新核验");
-  recheck.click();
+  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]'), null);
+  await env.drawer.refreshVerify();
   await env.settle(); await env.settle();
   const start = env.calls.find((c) => c.msg.type === "verifyStart");
   assert.equal(start.msg.force, true);
   assert.equal(start.msg.trigger, "manual");
 });
 
-test("P1-13 start 返回 search_unavailable：不启动轮询并保留重新核验（force）入口", async () => {
+test("P1-13 start 返回 search_unavailable：不启动轮询并保留顶栏刷新重新核验（force）入口", async () => {
   const env = mountPanel(async (msg) => {
     if (msg.type === "verifyStart") return reply({ status: "search_unavailable" });
     return reply({ ...BASE_REPLY, status: "idle", verifications: [] });
@@ -347,16 +349,15 @@ test("P1-13 start 返回 search_unavailable：不启动轮询并保留重新核�
   env.advance(600000);
   await env.tick();
   assert.equal(env.calls.filter((c) => c.msg.type === "verify").length, 1);
-  const recheck = env.pane.querySelector('[data-role="verify-recheck"]');
-  assert.equal(recheck.hidden, false);
-  recheck.click();
+  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]'), null);
+  await env.drawer.refreshVerify();
   await env.settle(); await env.settle();
   const starts = env.calls.filter((c) => c.msg.type === "verifyStart");
   assert.equal(starts.length, 2);
   assert.equal(starts[1].msg.force, true);
 });
 
-test("P1-13 核验结果操作区「重新核验」发送 force: true", async () => {
+test("P1-13 核验页右上角刷新回调发送 force: true", async () => {
   const verifications = [{
     assessment_version: 1, assessment: "weak_support", assessment_label: "倾向正确",
     claim: { text: "有来源说法", kind: "event", t: 5 }, assessment_sources: [],
@@ -366,9 +367,8 @@ test("P1-13 核验结果操作区「重新核验」发送 force: true", async ()
     return reply({ ...BASE_REPLY, verifications });
   }, { progress: () => ({ watched_s: 0, duration_s: 300, chars: 0, visibility: "visible" }) });
   await openPanel(env);
-  const recheck = env.pane.querySelector('[data-role="verify-recheck"]');
-  assert.equal(recheck.hidden, false);
-  recheck.click();
+  assert.equal(env.pane.querySelector('[data-role="verify-recheck"]'), null);
+  await env.drawer.refreshVerify();
   await env.settle(); await env.settle();
   const start = env.calls.find((c) => c.msg.type === "verifyStart");
   assert.equal(start.msg.force, true);

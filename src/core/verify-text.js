@@ -123,6 +123,7 @@ export const SOURCE_WHY = Object.freeze({
   base_period_mismatch: "材料给的是另一个比较基期的增速",
   cross_group_aggregate: "材料把几组合并成一个合计，看不出各组各自的数值",
   clause_uncovered: "材料缺少能对上这句的证据",
+  contradict_unconfirmed: "反驳线索尚待进一步确认",
   evidence_conflict: "摘要与正文说法不一致，未据此判断",
   transcription: "，疑似转写差异",
   material_missing: "这条来源没有保存摘要或引文",
@@ -135,7 +136,7 @@ export const MISSING_LABEL = Object.freeze({ number: "数值", date: "日期", c
 // evidence_conflict 说明里用到的立场简称（不做判定，只回述两条证据各自的结论）
 export const SHORT_STANCE = Object.freeze({ support: "支持", contradict: "有出入", irrelevant: "不相关" });
 // 都归「题目相关，缺少对应证据」的降级码（§2.2 定稿表）
-const SCOPE_CODES = Object.freeze(["scope_unknown", "partial_coverage", "evidence_conflict"]);
+const SCOPE_CODES = Object.freeze(["scope_unknown", "partial_coverage", "evidence_conflict", "contradict_unconfirmed"]);
 
 const WHY_MAX = 40; // 判据短句单行上限
 const MATERIAL_MAX = 40;
@@ -232,6 +233,7 @@ function compareBaseNote(claimText) {
 }
 
 function scopeWhy(code, source, missing, notes = [], claimText = "") {
+  if (code === "contradict_unconfirmed") return SOURCE_WHY.contradict_unconfirmed;
   if (code === "partial_coverage") return SOURCE_WHY.partial_coverage;
   if (code === "evidence_conflict") {
     const stance = SHORT_STANCE[flatText(source?.summary_stance) || flatText(source?.prior_stance)] ?? "";
@@ -353,6 +355,7 @@ export function renderAssessmentBasis(value) {
     .filter((source) => source?.fact_vote === true && source.stance === (positive ? "support" : "contradict"));
   const categories = { report: 0, encyclopedia: 0, textbook: 0, science_ref: 0, course_platform: 0, answer_bank: 0 };
   for (const source of voteSources) {
+    if (source?.fact_source?.tier !== 2) continue;
     const factSource = source?.fact_source ?? {};
     if (factSource.answer_bank === true) categories.answer_bank += 1;
     else if (factSource.textbook === true) categories.textbook += 1;

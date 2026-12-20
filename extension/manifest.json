@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Watcher · B站观察",
   "version": "0.2.0",
-  "description": "把这一页看得见的内容上报到本地 127.0.0.1:3789，并在右下角显示悬浮窗画像。",
+  "description": "配合 AI Watcher 桌面端使用，在 B 站按需推荐未看视频、回顾浏览记录，并在视频页核对具体事实说法。",
   "permissions": [
     "tabs",
     "storage"
@@ -32,10 +32,6 @@
     }
   ],
   "web_accessible_resources": [
-    {
-      "resources": ["service-settings.html"],
-      "matches": ["https://*.bilibili.com/*"]
-    },
     {
       "resources": [
         "extract.js"

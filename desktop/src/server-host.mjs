@@ -119,6 +119,7 @@ export function createServerHost({
       child = proc;
 
       let readyResolved = false;
+      let startAborted = false;
       let stdoutBuf = "";
       let portConflict = false;
 
@@ -126,6 +127,8 @@ export function createServerHost({
         const timer = setTimeout(() => {
           if (!readyResolved) {
             readyResolved = true;
+            startAborted = true;
+            try { proc.kill("SIGTERM"); } catch {}
             resolve({ ok: false, reason: "timeout" });
           }
         }, 15_000);
@@ -155,10 +158,14 @@ export function createServerHost({
           if (!readyResolved) {
             readyResolved = true;
             resolve({ ok: false, reason: portConflict ? "port_in_use" : "exited", code, signal });
-          } else if (!stopping) {
+          } else if (!stopping && !startAborted) {
             const msg = `本地服务意外停止（退出码 ${code ?? signal ?? "未知"}）`;
             pushLog("[host] " + msg);
             startedAt = null;
+        if (outcome.reason === "timeout") {
+          try { if (child === proc) child = null; } catch {}
+          try { proc.kill("SIGKILL"); } catch {}
+        }
             setState("crashed", msg);
             const nowMs = Date.now();
             crashTimestamps = crashTimestamps.filter((ts) => nowMs - ts <= autoRestartWindowMs);
@@ -189,6 +196,10 @@ export function createServerHost({
       const outcome = await waitReady;
       if (!outcome.ok) {
         startedAt = null;
+        if (outcome.reason === "timeout") {
+          try { if (child === proc) child = null; } catch {}
+          try { proc.kill("SIGKILL"); } catch {}
+        }
         if (outcome.reason === "port_in_use") {
           const msg = `${localPort} 端口已被其他程序占用，本地服务未启动`;
           pushLog("[host] " + msg);
@@ -228,6 +239,10 @@ export function createServerHost({
         clearTimeout(timer);
         if (child === proc) child = null;
         startedAt = null;
+        if (outcome.reason === "timeout") {
+          try { if (child === proc) child = null; } catch {}
+          try { proc.kill("SIGKILL"); } catch {}
+        }
         setState("stopped", null);
         resolve();
       };

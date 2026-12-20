@@ -2092,7 +2092,7 @@ export function renderAboutHtml() {
       <article class="about-card">
         <div class="about-card-head">
           <span class="about-icon">${featureIconSvg("perspective")}</span>
-          <h2>专业视角与事件补充</h2>
+          <h2>事件与视角</h2>
         </div>
         <p>在视频页按需补充当前片段未提及的事件背景与有出处的公开观点，提供多角度参考，帮助你独立判断。</p>
       </article>
@@ -2116,7 +2116,7 @@ export function renderAboutHtml() {
 
   return renderLayout({
     title: "关于 — AI Watcher",
-    description: "了解 AI Watcher 的核心功能：面向 B 站网页版的按需推荐、浏览观察、事实核验与专业视角补充。",
+    description: "了解 AI Watcher 的核心功能：面向 B 站网页版的按需推荐、浏览观察、事实核验与事件与视角补充。",
     activePath: "/about",
     bodyHtml,
   });

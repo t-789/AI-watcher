@@ -174,7 +174,7 @@ test("pending 状态：不隐藏 verify-facts，立即显示未开字幕提示�
   assert.equal(env.calls.length, 1);
   assert.equal(facts.hidden, false, "收到 pending 后不再隐藏 verify-facts");
   const conclusionEl = env.pane.querySelector('[data-role="verify-conclusion"]');
-  assert.equal(conclusionEl.textContent, "正在分析视频分类…");
+  assert.equal(conclusionEl.textContent, "正在识别视频内容类型，请稍候…");
   const subHint = env.pane.querySelectorAll(".vp-hint").find((el) => el.textContent.includes("开启字幕后可核对更多说法"));
   assert.ok(subHint && subHint.hidden === false, "pending 下应立即显示未开字幕提示");
 
@@ -205,7 +205,7 @@ test("pending 状态：不隐藏 verify-facts，立即显示未开字幕提示�
   }
   assert.equal(facts.hidden, false, "pending 超过 15 次后不得隐藏整个 facts 面板");
   assert.equal(subHint.hidden, false, "pending 超过 15 次后仍保留未开字幕提示");
-  assert.equal(conclusionEl.textContent, "视频分类处理较慢，仍在后台进行");
+  assert.equal(conclusionEl.textContent, "正在识别视频内容类型，请稍候…");
 });
 
 test("轮询节奏：running 态按 2000ms 轮询，idle/done 态保持 5000ms", async () => {

@@ -1364,7 +1364,9 @@ export function createAI(options = {}) {
 
   async function selectClaims(input, requestOptions = {}) {
     const signal = requestOptions?.signal ?? input?.signal ?? null;
-    const limit = input?.manualLimit ? candidateLimit(input) : VERIFY_LIMITS.maxClaims;
+    const limit = input?.manualLimit
+      ? candidateLimit(input)
+      : (Number.isInteger(input?.maxClaims) && input.maxClaims > 0 ? input.maxClaims : VERIFY_LIMITS.maxClaims);
     const candidates = (Array.isArray(input?.claims) ? input.claims : []).filter((claim) => claim && typeof claim.text === "string")
       .slice(0, candidateLimit(input))
       .map((claim, index) => ({
@@ -1392,7 +1394,8 @@ export function createAI(options = {}) {
     const title = clipText(input?.title, 120) ?? "";
     // 已经核验过的句子告诉选择器跳过，否则它会把名额花在重复内容上
     const skip = (Array.isArray(input?.skip) ? input.skip : []).filter((text) => typeof text === "string" && text).slice(0, 40);
-    const baseKey = batchKey(selectCacheKey(title, candidates, skip), input);
+    const rawKey = batchKey(selectCacheKey(title, candidates, skip), input);
+    const baseKey = (!input?.manualLimit && limit !== VERIFY_LIMITS.maxClaims) ? sha1([rawKey, "maxClaims", limit].join("|")) : rawKey;
     const config = await readConfig();
     const hit = lookupCache(baseKey, config?.identity ?? DEFAULT_CACHE_IDENTITY).value;
     if (hit && Array.isArray(hit.picked)) {

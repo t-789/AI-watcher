@@ -180,7 +180,7 @@ recent: {
 | --- | --- |
 | GET `/api/verify` | `content_id` 或 `url` 定位。默认 GET 可能抽取断言；`peek=1` 只读已有结果和进度，返回 `gate/coverage/transcript/status/verifications/popup/policy/schedule` 及诊断 |
 | POST `/api/verify` | 可传 `force` 重核；有已落库断言时只重跑这些断言，跳过抽取、筛选和新字幕确认，不再新增说法。普通请求与自动请求只复用已核验完毕的断言（见下「断言冻结」），不因 TTL、`source_policy_version` 或策略档位变化重跑/覆盖；无新字幕且已存断言均已冻结时直接返回上一轮 `status`。`retry_failed`（仅手动触发有效）仅重试临时故障或未完成的断言并放宽单轮条数、请求数与超时上限。手动请求可传 `override_gate`，自动请求遵守门槛。`ended`（可选布尔，2026-12-18 起；仅 `trigger="auto"` 时生效）表示视频播放结束收尾信号：绕过冷却、放宽新字数门槛至 25、覆盖率 ≥0.85 兜底 `need_watch`，同内容 24h 最多一次，无新字幕且无待办时直接返回上一轮 `status`。返回任务状态，在途同内容复用。检索未配置（`SEARCH_PROVIDER=none` 或无可用 provider）时直接返回 `{ status: "search_unavailable", search }` 并记一轮 `verify_round` 诊断，不调用模型 |
-| POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行专业视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
+| POST `/api/verify/cancel` | `content_id` 或 `url` 定位（含多分 P 隔离）。仅取消当前在途事实核验轮次（不影响并行事件与视角），清掉运行态并记为 `cancelled`，已落库的历史结论保留 |
 | GET `/api/verify/settings` | 读取核验护航模式（`light` / `standard` / `guardian`，默认 `standard`）及对应 `profile: { mode, schedule, popup, ui }` |
 | POST `/api/verify/settings` | 传入 `{ mode: "light" \| "standard" \| "guardian" }` 持久化至 `config.verify_guard_mode`；非法值返回 `400` |
 | POST `/api/verify/feedback` | `claim_text` 和 `kind`（`wrong` 或 `mute`）；内容或断言不存在返回 404。支持可选 `upload:true` 与 `note`（≤300 字）：仅当 `kind="wrong"` 且用户显式勾选上报并登录远程中转站时，向中转站 `POST /v1/feedback/verify` 发送单条脱敏白名单字段（`bvid`、`claim_text`、`claim_kind`、`assessment`、`assessment_label`、`note`、`app_version`，不含浏览记录与完整字幕），返回 `{ok:true, local_saved:true, uploaded, upload_reason?, upload_message?, upload_id?}`；管理员可通过中转站 `GET /v1/admin/feedback` 与 `/admin` 查看和导出 |
@@ -188,7 +188,7 @@ recent: {
 
 ### 新旧结果字段
 
-手动启动只恢复尚未完成的旧策略记录（旧格式/临时故障），已核验完毕的旧策略结论默认冻结，需点击「重新核验」才按新策略重跑；测试期间普通手动批次上限为 20。旧指代无法从已采集前文定位时保留 `ambiguous_entity`。新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
+手动启动只恢复尚未完成的旧策略记录（旧格式/临时故障），已核验完毕的旧策略结论默认冻结，需点击抽屉右上角刷新按钮（触发 `force` 重新核验）才按新策略重跑；默认按护航档位限额（`light` 2 条 / `standard` 3 条 / `guardian` 4 条），仅在显式配置正整数 `VERIFY.manualTestLimit` 时按该值覆盖。全局暂停时 `POST /api/verify` 直接返回 `{ status: "paused", paused: true }` 并取消在途核验。旧指代无法从已采集前文定位时保留 `ambiguous_entity`。新客户端优先读 `assessment`。规则见[现行判定](VERIFY-SPEC.md#结论与提醒)。当前 `source_policy_version` 由[核验常量](../src/core/constants.js)标识，不符合当前策略的记录可读取，`peek` 披露待重核状态。聚合资格和扩展端实际展开是两层检查。
 
 自策略 `2026-12-15a` 起，来源可用 `basis="brand_model"` 记录组合型号绑定。正文证据可附 `summary_stance` 和 `summary_downgraded`，分别保留摘要原方向和降级原因。这两个历史字段不参与正文计票。当前判定使用本次的 `scope`、`downgraded` 和 `uncovered`，最终计票以 `fact_vote` 和适用时的 `fact_exclusion` 为准。抽取与立场缓存按新版本隔离，旧结论可查、可重核。
 

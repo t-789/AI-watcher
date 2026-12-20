@@ -18,7 +18,7 @@ export { registrableDomain };
 
 const DEEPSEEK_SEARCH_URL = "https://api.deepseek.com/v1/tools/search";
 const BOCHA_URL = "https://api.bocha.cn/v1/web-search";
-// 组内约定：不用 Google 系。配置漂移（SearXNG 里又被打开了）时，这里是最后一道保险。
+// 组内约定：不用 Google 系。
 const BANNED_ENGINE = /^google/i;
 const BANNED_BASE_HOST = /(^|\.)google\./i;
 
@@ -73,11 +73,9 @@ export function createVerificationSearch({ primary, supplement, ...options }) {
 }
 
 export function createSearch(options = {}) {
-  // 博查首查，DeepSeek 仅按需补查。searxng 分支只供历史兼容，
-  // 生产服务不会再创建该服务商，也不会读取 SEARXNG_URL。
-  const provider = ["deepseek", "searxng"].includes(options.provider) ? options.provider : "bocha";
+  // 博查首查，DeepSeek 仅按需补查。
+  const provider = options.provider === "deepseek" ? "deepseek" : "bocha";
   const deepseek = provider === "deepseek";
-  const keyed = provider !== "searxng";
   const defaultUrl = deepseek ? DEEPSEEK_SEARCH_URL : BOCHA_URL;
   const endpointOf = (config) => normaliseSearchEndpoint(config?.baseUrl || config?.base_url || defaultUrl);
   const payloadFor = (query, count, summary = true) => deepseek
@@ -87,7 +85,6 @@ export function createSearch(options = {}) {
   const now = options.now ?? (() => Date.now());
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const cachePath = options.cachePath ?? null;
-  const baseUrl = String(options.baseUrl ?? "http://127.0.0.1:8888").replace(/\/+$/, "");
   // 产品运行时的 Key 只来自用户配置（main.js 注入的 resolveConfig），不从环境变量取；
   // options.apiKey 只是显式注入，留给工具与单测。
   const resolveConfig = typeof options.resolveConfig === "function" ? options.resolveConfig : null;
@@ -101,26 +98,14 @@ export function createSearch(options = {}) {
     minRelevance: options.minRelevance ?? SEARCH.minRelevance,
     minFullTerms: options.minFullTerms ?? SEARCH.minFullTerms,
   };
-  const engines = Array.isArray(options.engines) ? options.engines.filter((e) => !BANNED_ENGINE.test(e)) : SEARCH.engines;
 
   // 没配好就是 disabled：绝不假装核验过
   let mode = "live";
   let disabledReason = null;
   let requestUrl = defaultUrl;
-  if (keyed && !apiKey && !resolveConfig) {
+  if (!apiKey && !resolveConfig) {
     mode = "disabled";
     disabledReason = "no_api_key";
-  }
-  if (provider === "searxng") {
-    try {
-      if (BANNED_BASE_HOST.test(new URL(baseUrl).hostname)) {
-        mode = "disabled";
-        disabledReason = "banned_host";
-      }
-    } catch {
-      mode = "disabled";
-      disabledReason = "bad_base_url";
-    }
   }
 
   const counters = { requests: 0, cache_hits: 0, failures: 0, budget_blocked: 0 };
@@ -128,7 +113,6 @@ export function createSearch(options = {}) {
   const cache = new Map(); // key -> { at, results }
   const usage = options.shared?.usage ?? new Map(); // "YYYY-MM-DD" -> 次数
   loadState(cachePath, cache, usage);
-  const suspended = new Map(); // engine -> 解除时间戳
   let blocked = null; // 服务商级熔断 { reason, until }：密钥无效/余额不足/频率超限后一段时间内不再请求
   const inflight = new Map(); // key -> Promise（同一查询并发只发一次）
   // 同一服务的两家供应商共用每日额度和串行队列，各自保留密钥、熔断及缓存。
@@ -154,30 +138,6 @@ export function createSearch(options = {}) {
     }
   }
 
-  function activeEngines() {
-    const t = now();
-    return engines.filter((e) => !(suspended.get(e) > t));
-  }
-
-  function suspendedList() {
-    const t = now();
-    return [...suspended.entries()].filter(([, until]) => until > t).map(([engine, until]) => ({ engine, until }));
-  }
-
-  function noteUnresponsive(list) {
-    const out = [];
-    for (const entry of Array.isArray(list) ? list : []) {
-      const engine = String(Array.isArray(entry) ? entry[0] : entry?.engine ?? "");
-      const reason = String(Array.isArray(entry) ? entry[1] : entry?.reason ?? "");
-      if (!engine) continue;
-      out.push({ engine, reason });
-      const ms = /captcha/i.test(reason) ? SEARCH.breaker.captchaMs : /too many|429|denied|403|402/i.test(reason) ? SEARCH.breaker.rateLimitMs : 0;
-      // 已经在熔断里的不重复延长。"Suspended: CAPTCHA" 是 SearXNG 自己的暂停状态，同样按验证码处理
-      if (ms && !(suspended.get(engine) > now())) suspended.set(engine, now() + ms);
-    }
-    return out;
-  }
-
   async function waitTurn() {
     const wait = queue.lastRequestAt + limits.minIntervalMs - now();
     if (wait > 0) await sleep(wait);
@@ -198,11 +158,9 @@ export function createSearch(options = {}) {
   }
 
   // 失败原因分类。博查官方错误码（docs/archive/README.md 中的博查资料）：401 密钥无效 / 403 余额不足 / 429 频率超限 / 400、500 其它。
-  // SearXNG 的非 2xx 一律算 unreachable（它没有这种语义）。
   function failureReason(error) {
     if (error?.name === "AbortError") return "cancelled"; // 调用方取消了（总期限到了），不是服务故障
     if (error?.name === "TimeoutError") return "timeout";
-    if (!keyed) return "unreachable";
     const status = Number(error?.status ?? error?.code);
     if (status === 401) return "auth_failed";
     if (status === 403 || status === 402) return "quota_exhausted";
@@ -249,16 +207,11 @@ export function createSearch(options = {}) {
       counters.budget_blocked += 1;
       return { ok: false, reason: "budget_exhausted", requests: 0 };
     }
-    let useEngines = null;
-    if (provider === "searxng") {
-      useEngines = activeEngines();
-      if (!useEngines.length) return { ok: false, reason: "all_engines_suspended", requests: 0 };
-    }
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     await waitTurn();
     // 真正发请求前再读一次：排队期间用户可能刚换了 Key，这一次就用新的。
-    const requestKey = keyed ? await readKey() : apiKey;
-    if (keyed && !requestKey) return { ok: false, reason: disabledReason ?? "no_api_key", requests: 0 };
+    const requestKey = await readKey();
+    if (!requestKey) return { ok: false, reason: disabledReason ?? "no_api_key", requests: 0 };
     if (cancel?.aborted) return { ok: false, reason: "cancelled", requests: 0 };
     counters.requests += 1;
     usage.set(dayKey(), usedToday() + 1);
@@ -266,26 +219,19 @@ export function createSearch(options = {}) {
     emitUsage(feature, { requests: 1, cache_hits: 0 });
     let raw;
     try {
-      if (keyed) {
-        const body = await fetchJson(requestUrl, {
-          method: "POST",
-          redirect: "error",
-          headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
-          body: JSON.stringify(payloadFor(query, limits.maxResults * 2)),
-        }, cancel, timeoutMs);
-        // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
-        if (body?.code !== undefined && Number(body.code) !== 200) {
-          const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
-          error.status = Number(body.code);
-          throw error;
-        }
-        raw = deepseek ? parseDeepSeek(body) : parseBocha(body);
-      } else {
-        const params = new URLSearchParams({ q: query, format: "json", language: "zh-CN" });
-        // 永远显式传白名单：即使 SearXNG 那边的配置漂移（又开了 Google），也只会用我们允许的引擎
-        params.set("engines", useEngines.join(","));
-        raw = parseSearxng(await fetchJson(baseUrl + "/search?" + params, { method: "GET" }, cancel, timeoutMs));
+      const body = await fetchJson(requestUrl, {
+        method: "POST",
+        redirect: "error",
+        headers: { "content-type": "application/json", authorization: "Bearer " + requestKey },
+        body: JSON.stringify(payloadFor(query, limits.maxResults * 2)),
+      }, cancel, timeoutMs);
+      // 官方错误体：{code:"403",message:"..."}（code 是字符串），有时 HTTP 状态是 200
+      if (body?.code !== undefined && Number(body.code) !== 200) {
+        const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
+        error.status = Number(body.code);
+        throw error;
       }
+      raw = deepseek ? parseDeepSeek(body) : parseBocha(body);
     } catch (error) {
       counters.failures += 1;
       const reason = failureReason(error);
@@ -305,7 +251,7 @@ export function createSearch(options = {}) {
     const query = cleanQuery(rawQuery);
     if (!query) return { provider, mode, query, results: [], ok: false, notes: { reason: "bad_query", requests: 0 } };
     // 每次检索前读一次配置：用户刚换了 Key，下一次检索就该用新的。
-    if (keyed) await readKey();
+    await readKey();
     const base = { provider, mode, query, results: [] };
     if (mode === "disabled") return { ...base, ok: false, notes: { reason: disabledReason, requests: 0 } };
 
@@ -327,8 +273,7 @@ export function createSearch(options = {}) {
       const run = queue.tail.then(() => runLive(query, cancel, timeoutMs, feature));
       queue.tail = run.then(() => {}, () => {});
       const live = await run;
-      if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, suspended: suspendedList(), requests: live.requests ?? 0 } };
-      const unresponsive = noteUnresponsive(live.raw.unresponsive);
+      if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, requests: live.requests ?? 0 } };
       const processed = postProcess(live.raw.results, query, wide ? { ...limits, includeAlternatives: true } : limits);
       const fetchedAt = now();
       if (processed.results.length || processed.alternatives?.length) {
@@ -341,7 +286,7 @@ export function createSearch(options = {}) {
         ok: true,
         results: processed.results,
         ...(wide ? { alternatives: processed.alternatives } : {}),
-        notes: { from_cache: false, fetched_at: fetchedAt, unresponsive_engines: unresponsive, dropped: processed.dropped, recovered: processed.recovered, suspended: suspendedList(), requests: live.requests ?? 1 },
+        notes: { from_cache: false, fetched_at: fetchedAt, unresponsive_engines: [], dropped: processed.dropped, recovered: processed.recovered, requests: live.requests ?? 1 },
       };
     })().finally(() => inflight.delete(inflightKey));
     inflight.set(inflightKey, job);
@@ -349,7 +294,7 @@ export function createSearch(options = {}) {
   }
 
   // 启动时读一次：status() 从服务起来那一刻起就反映真实配置（还没有过检索请求也不会谎报 live）。
-  if (resolveConfig && keyed) void readKey();
+  if (resolveConfig) void readKey();
 
   return {
     provider,
@@ -357,10 +302,9 @@ export function createSearch(options = {}) {
       return mode;
     },
     // 只刷新显示用的可用状态（保存 Key 后立刻反映），不把 Key 留给后续请求。
-    refresh: () => (resolveConfig && keyed ? readKey() : Promise.resolve(apiKey)),
+    refresh: () => (resolveConfig ? readKey() : Promise.resolve(apiKey)),
     async testConnection() {
       const started = now();
-      if (!keyed) return { ok: false, reason: "unsupported", latency_ms: 0 };
       let key = apiKey;
       let targetUrl = requestUrl;
       if (resolveConfig) {
@@ -410,7 +354,7 @@ export function createSearch(options = {}) {
     },
     // 显式注入，只给工具与单测；产品路径的 Key 来自 resolveConfig。
     setApiKey(key) {
-      if (!keyed || !key || key === apiKey) return;
+      if (!key || key === apiKey) return;
       apiKey = key;
       mode = "live";
       disabledReason = null;
@@ -429,9 +373,7 @@ export function createSearch(options = {}) {
       mode,
       reason: disabledReason,
       budget: { day: dayKey(), used: usedToday(), limit: limits.dailyBudget, unlimited: limits.dailyBudget === 0 },
-      suspended: suspendedList(),
       blocked: blocked && blocked.until > now() ? { ...blocked } : null,
-      engines,
       ...counters,
       cached: cache.size,
     }),
@@ -442,7 +384,7 @@ export function createSearch(options = {}) {
 const ACTIONABLE = ["quota_exhausted", "auth_failed", "budget_exhausted", "rate_limited"];
 
 // ---- 备用链：按顺序尝试多个服务商，第一个「成功且有可用结果」的胜出 ----
-// 典型用法：博查（稳定、付费）为主，本机 SearXNG（免费、易被封）兜底。
+// 典型用法：博查为主，其他兼容服务商兜底。
 // 触发兜底的情形：主服务商失败（余额不足/限流/不可达/未配置/当日额度用完）或检索成功但过滤后 0 条（两边覆盖的内容互补）。
 // 对外接口与 createSearch 一致（provider / mode / search / status），所以 verifier 无需关心背后是几个。
 export function createSearchChain(providers) {
@@ -794,15 +736,6 @@ function parseDeepSeek(body) {
     title: r?.title, url: r?.url, snippet: r?.summary || r?.snippet, published_at: r?.date, engines: ["deepseek"],
   }));
   return { results, unresponsive: [] };
-}
-
-function parseSearxng(body) {
-  const results = [];
-  for (const r of Array.isArray(body?.results) ? body.results : []) {
-    const engineNames = Array.isArray(r.engines) && r.engines.length ? r.engines : [r.engine].filter(Boolean);
-    results.push({ title: r.title, url: r.url, snippet: r.content, published_at: r.publishedDate ?? null, engines: engineNames });
-  }
-  return { results, unresponsive: body?.unresponsive_engines ?? [] };
 }
 
 // 博查响应（原始资料见 docs/archive/README.md）：data.webPages.value[]，字段 name/url/snippet/summary/siteName/datePublished。

@@ -31,7 +31,6 @@
     .aw-persp .ps-settings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
     .aw-persp .ps-settings .ps-command{margin:0;min-height:34px;font-size:var(--aw-small);border:0;background:var(--aw-accent-btn);color:#ffffff}
     .aw-persp .ps-settings .ps-command:hover:not(:disabled){background:var(--aw-accent-btn-hover)}
-    .aw-persp .ps-settings button.ps-switch{display:flex;align-items:center;gap:8px;margin:0;padding:0;font-size:var(--aw-small);border:0;background:transparent;color:#ffffff}
     .aw-persp details{margin:0;background:var(--aw-surface);border-radius:12px;border:1px solid var(--aw-card-border);box-shadow:var(--aw-slot-shadow);overflow:hidden}
     .aw-persp summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;padding:10px 12px;min-height:44px;color:var(--aw-ink);font-size:var(--aw-small);font-weight:600;transition:background 120ms ease}
     .aw-persp summary:hover{background:var(--aw-hover)}
@@ -71,16 +70,11 @@
     .aw-persp .ps-reference .ps-snippet{color:var(--aw-secondary);line-height:1.55}
     .aw-persp .ps-experts select{font-size:var(--aw-small);font-weight:600;min-height:40px}
     .aw-persp .ps-expert-output>summary:hover{background:transparent;color:var(--aw-accent)}
-    .aw-persp .ps-switch[aria-disabled="true"]{opacity:.65;cursor:default}
-    .aw-persp .ps-switch-track{display:block;position:relative;flex:0 0 38px;height:22px;border:0;border-radius:999px;background:var(--aw-switch-track);transition:background 180ms ease}
-    .aw-persp .ps-switch-track::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#ffffff;border-radius:50%;box-shadow:0 1px 3px rgba(11,17,32,.25);transition:transform 200ms var(--aw-spring)}
-    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track{background:var(--aw-accent-btn)}
-    .aw-persp .ps-switch[aria-checked="true"] .ps-switch-track::before{transform:translateX(16px)}
     @media(prefers-reduced-motion:reduce){.aw-persp *{animation:none;transition:none}}
   `;
   shadow.append(style);
   let page = "", data = null, error = "", busy = false, active = false, enabled = null, nextPoll = 0, requestSeq = 0, firstPollUntil = 0;
-  let autoEnabled = false, savingAuto = false, autoSettingsVersion = 0, autoSettingsError = "";
+  let autoEnabled = false;
   let nextAuto = 0, autoActive = false, automatic = null, selectedRole = "", queuedRole = false, pageSeq = 0, lastProgress = "";
   let lastDataFp = "", selectInteracting = false, pendingRender = false;
   const attemptedExperts = new Set();
@@ -209,17 +203,8 @@
     await send({ type: "perspectivesCancel", url, run_id: runId, consumer_id: lease });
     if (url === page) nextPoll = 0;
   }
-  async function toggleAuto() {
-    if (savingAuto) return;
-    savingAuto = true; autoSettingsVersion += 1; autoSettingsError = ""; render();
-    const res = await send({ type: "perspectivesSettings", auto_enabled: !autoEnabled });
-    savingAuto = false;
-    if (res.ok && typeof res.data?.auto_enabled === "boolean") autoEnabled = res.data.auto_enabled;
-    else autoSettingsError = "无法确认设置已保存，请检查本地服务后重试。";
-    nextPoll = 0; nextAuto = 0; render();
-  }
   function ensureExpert() {
-    if (!usefulCore() || busy || autoActive || running() || document.hidden || (!queuedRole && (!autoEnabled || savingAuto))) return;
+    if (!usefulCore() || busy || autoActive || running() || document.hidden || (!queuedRole && !autoEnabled)) return;
     if (data?.paused || globalThis.__aiWatcher?.getState?.().paused || (!queuedRole && (globalThis.__aiWatcher?.progress?.().watched_s || 0) < firstWatchS())) return;
     const id = roleId(), key = data.run_id + ":" + id;
     const cache = data.expert_cache?.[id];
@@ -230,13 +215,13 @@
   }
   async function autoTick() {
     const api = globalThis.__aiWatcher, progress = api?.progress?.(), capture = api?.getState?.();
-    if (autoActive || busy || running() || savingAuto || !autoEnabled || document.hidden || data?.paused || capture?.paused
+    if (autoActive || busy || running() || !autoEnabled || document.hidden || data?.paused || capture?.paused
       || !api || (progress?.watched_s || 0) < firstWatchS()) return;
     autoActive = true; const url = page, seq = ++requestSeq, lease = currentConsumer;
     nextAuto = Date.now() + 2000;
     try {
       const flushed = typeof api.flushForVerify === "function" ? await api.flushForVerify() : false;
-      if (url !== page || url !== currentVideoUrl() || seq !== requestSeq || document.hidden || savingAuto || !autoEnabled) return;
+      if (url !== page || url !== currentVideoUrl() || seq !== requestSeq || document.hidden || !autoEnabled) return;
       if (!flushed) { error = "片段尚未上传完成，稍后会自动再检查。"; render(); return; }
       const res = await send({ type: "perspectivesAuto", url, foreground: true, watched_s: api.progress?.().watched_s || 0,
         role_id: selectedRole || undefined, consumer_id: lease });
@@ -284,14 +269,14 @@
     const choices = new Map([...slot.querySelectorAll("select[data-focus-key]")].map((s) => [s.dataset.focusKey, s.value]));
     // 状态更新前保留用户实际展开状态，避免轮询将其折叠。
     for (const d of slot.querySelectorAll("details[data-key]")) detailStates.set(d.dataset.key, d.open);
-    const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "多视角");
+    const section = node("section", null, "aw-persp"); section.setAttribute("aria-label", "事件与视角");
     const hero = node("div", null, "ps-hero");
     const heading = node("div", null, "ps-heading-row");
     heading.append(node("h2", "事件与视角"));
     hero.append(heading);
     section.append(hero);
     if (enabled !== true) {
-      const status = node("p", enabled === false ? "本地服务已停用专业视角。" : error || "正在等待当前视频信息。", "ps-note");
+      const status = node("p", enabled === false ? "本地服务已停用事件与视角。" : error || "正在等待当前视频信息。", "ps-note");
       status.setAttribute("role", "status");
       hero.append(status);
       slot.replaceChildren(section);
@@ -594,28 +579,17 @@
       section.append(details("相关内容", "related", related, "ps-disclosure ps-related"));
     }
     const settings = node("div", null, "ps-settings");
-    const autoButton = button(null, toggleAuto, "auto-analysis", "ps-switch");
-    autoButton.disabled = false;
-    autoButton.setAttribute("role", "switch");
-    autoButton.setAttribute("aria-checked", String(autoEnabled));
-    autoButton.setAttribute("aria-disabled", String(savingAuto));
-    const track = node("span", null, "ps-switch-track");
-    track.setAttribute("aria-hidden", "true");
-    autoButton.append(track, node("span", "自动分析"));
-    settings.append(autoButton, updateEvent);
-    const autoStatus = node("p", autoSettingsError || (savingAuto ? "正在保存…" : ""), "ps-note");
-    autoStatus.setAttribute("role", "status");
-    if (autoStatus.textContent) settings.append(autoStatus);
+    settings.append(updateEvent);
     hero.append(settings);
     slot.replaceChildren(section);
     if (focus) [...slot.querySelectorAll("[data-focus-key]")].find((n) => n.dataset.focusKey === focus)?.focus({ preventScroll: true });
   }
   async function poll() {
-    if (active || busy || savingAuto || !page || document.hidden) return;
-    active = true; const url = page, seq = requestSeq, settingsVersion = autoSettingsVersion;
+    if (active || busy || !page || document.hidden) return;
+    active = true; const url = page, seq = requestSeq;
     try {
       const res = await send({ type: "perspectives", url });
-      if (url !== page || seq !== requestSeq || settingsVersion !== autoSettingsVersion || url !== currentVideoUrl()) return;
+      if (url !== page || seq !== requestSeq || url !== currentVideoUrl()) return;
       if (res.ok) {
         const nextAutoEnabled = typeof res.data.auto_enabled === "boolean" ? res.data.auto_enabled : autoEnabled;
         const nextFp = fingerprintOf(res.data, nextAutoEnabled);
@@ -632,18 +606,30 @@
       } else { error = res.error?.message || "本地服务暂时不可用。"; lastDataFp = ""; nextPoll = Date.now() + (data ? 5000 : 1000); render(); }
     } finally { active = false; }
   }
-  setInterval(() => {
-    const next = currentVideoUrl();
-    if (next !== page) {
-      if (running()) cancel(page, data.run_id, currentConsumer);
-      page = next; pageSeq += 1; currentConsumer = consumer + "-" + pageSeq;
-      data = null; enabled = null; autoEnabled = false; error = ""; busy = false; requestSeq += 1;
-      lastDataFp = ""; selectInteracting = false; pendingRender = false;
-      detailStates.clear(); attemptedExperts.clear();
-      slot.replaceChildren();
-      selectedRole = ""; queuedRole = false; pendingStart = null; automatic = null; nextPoll = 0; nextAuto = 0; firstPollUntil = 0; render({ force: true });
+  let loopTimer = null;
+  function resetPageState(next) {
+    if (running()) cancel(page, data.run_id, currentConsumer);
+    page = next; pageSeq += 1; currentConsumer = consumer + "-" + pageSeq;
+    data = null; enabled = null; autoEnabled = false; error = ""; busy = false; requestSeq += 1;
+    lastDataFp = ""; selectInteracting = false; pendingRender = false;
+    detailStates.clear(); attemptedExperts.clear();
+    slot.replaceChildren();
+    selectedRole = ""; queuedRole = false; pendingStart = null; automatic = null; nextPoll = 0; nextAuto = 0; firstPollUntil = 0; render({ force: true });
+  }
+  function stopVideoLoop() {
+    if (loopTimer !== null) {
+      clearInterval(loopTimer);
+      loopTimer = null;
     }
-    if (!page || document.hidden) return;
+  }
+  function tickVideo() {
+    const next = currentVideoUrl();
+    if (next !== page) resetPageState(next);
+    if (!next) {
+      stopVideoLoop();
+      return;
+    }
+    if (document.hidden) return;
     const progress = globalThis.__aiWatcher?.progress?.();
     const progressKey = [
       Math.floor((progress?.watched_s || 0) / 2),
@@ -656,11 +642,44 @@
     if (pendingRender && !isSelectFocused()) render();
     if (Date.now() >= nextPoll && !autoActive) poll();
     if (!active && !autoActive) ensureExpert();
-  }, 200);
+  }
+  function syncLoopForUrl() {
+    const next = currentVideoUrl();
+    if (next !== page) resetPageState(next);
+    if (next && loopTimer === null) {
+      loopTimer = setInterval(tickVideo, 200);
+    } else if (!next && loopTimer !== null) {
+      stopVideoLoop();
+    }
+  }
+  globalThis.__aiWatcherPerspectivesRefresh = async () => {
+    if (!currentVideoUrl()) return;
+    syncLoopForUrl();
+    if (busy || running()) return;
+    if (data?.event) await start("core");
+    else await poll();
+  };
+  syncLoopForUrl();
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("popstate", syncLoopForUrl);
+  }
+  if (typeof history === "object" && history) {
+    for (const method of ["pushState", "replaceState"]) {
+      const original = history[method];
+      if (typeof original === "function") {
+        history[method] = function patchedHistory(...args) {
+          const out = original.apply(this, args);
+          syncLoopForUrl();
+          return out;
+        };
+      }
+    }
+  }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { nextPoll = 0; nextAuto = 0; if (page === currentVideoUrl()) poll(); }
+    if (!document.hidden) { syncLoopForUrl(); nextPoll = 0; nextAuto = 0; if (page && page === currentVideoUrl()) poll(); }
   });
   window.addEventListener("pagehide", () => {
+    stopVideoLoop();
     requestSeq += 1;
     if (running()) cancel();
     busy = false;

@@ -148,7 +148,7 @@ test("官网首页、下载页与 About 页路由可用且顶栏与核心入口�
   assert.match(about.text, /按需求推荐未看视频/);
   assert.match(about.text, /推荐与浏览观察/);
   assert.match(about.text, /视频页事实核验/);
-  assert.match(about.text, /专业视角与事件补充/);
+  assert.match(about.text, /事件与视角/);
 
   // 未配置 RELAY_DOWNLOADS_DIR 时下载文件接口返回 404
   const dlOff = await callHandler(relay, "GET", "/downloads/manifest.json");

@@ -305,10 +305,10 @@ function fakeChain(handlers) {
   const calls = [];
   return {
     calls,
-    provider: "bocha>searxng",
-    providerNames: ["bocha", "searxng"],
+    provider: "bocha>deepseek",
+    providerNames: ["bocha", "deepseek"],
     mode: "live",
-    status: () => ({ mode: "live", provider: "bocha>searxng", reason: null, budget: { day: "2026-11-06", used: calls.length, limit: 50 } }),
+    status: () => ({ mode: "live", provider: "bocha>deepseek", reason: null, budget: { day: "2026-11-06", used: calls.length, limit: 50 } }),
     search: async (q, options = {}) => {
       const names = options.only ?? ["bocha"];
       calls.push({ q, only: options.only ?? null });
@@ -329,26 +329,26 @@ const SEARX_FACTS = () => res([
 ]);
 const oneClaim = [{ text: "新款标称3744个控色分区", kind: "number", source: "transcript", t: 107.4, query: "小米电视 3744 控色分区" }];
 
-test("补问：博查的结果都与断言无关 → 结论 no_relevant → 补问 SearXNG，合并后重判；记录来源与补问过程", async (t) => {
-  const search = fakeChain({ bocha: BOCHA_JUNK, searxng: SEARX_FACTS });
+test("补问：博查的结果都与断言无关 → 结论 no_relevant → 补问另一家，合并后重判；记录来源与补问过程", async (t) => {
+  const search = fakeChain({ bocha: BOCHA_JUNK, deepseek: SEARX_FACTS });
   const ai = fakeAI({ claims: oneClaim, stanceFor: (c, s) => (["xinhuanet.com", "ithome.com"].includes(s.site) ? "support" : "irrelevant") });
   const h = await harness({ search, ai });
   t.after(() => h.close());
   await post(h);
   const v = (await settled(h)).claims[0].verification;
   assert.equal(v.verdict, "consistent", "补问后拿到 2 个独立支持");
-  assert.deepEqual(search.calls, [{ q: "小米电视 3744 控色分区", only: null }, { q: "小米电视 3744 控色分区", only: ["searxng"] }]);
+  assert.deepEqual(search.calls, [{ q: "小米电视 3744 控色分区", only: null }, { q: "小米电视 3744 控色分区", only: ["deepseek"] }]);
   assert.equal(ai.calls.stances.length, 2, "第一轮 + 合并后的第二轮各判断一次");
-  assert.equal(v.search_provider, "bocha+searxng");
+  assert.equal(v.search_provider, "bocha+deepseek");
   assert.deepEqual(v.search_notes.search_runs.map(({ step, provider, ok }) => [step, provider, ok]),
-    [["search", "bocha", true], ["escalation", "searxng", true]]);
-  assert.deepEqual([v.search_notes.escalation.asked, v.search_notes.escalation.added, v.search_notes.escalation.before_reason], [["searxng"], 2, "no_relevant"]);
+    [["search", "bocha", true], ["escalation", "deepseek", true]]);
+  assert.deepEqual([v.search_notes.escalation.asked, v.search_notes.escalation.added, v.search_notes.escalation.before_reason], [["deepseek"], 2, "no_relevant"]);
   assert.deepEqual(ai.calls.stances[1].ids.length, 4, "第二轮看到的是合并后的 4 个来源");
 });
 
 test("一个二档反驳结束本轮；旧客户端仍收到单方异议且不弹窗", async (t) => {
   const bochaOne = () => res([R("新华网：参数公告", "https://www.xinhuanet.com/x", "公告中列明的分区数量与视频所说的不同，数量更少一些的说明文字", "xinhuanet.com"), ...BOCHA_JUNK().results]);
-  const search = fakeChain({ bocha: bochaOne, searxng: SEARX_FACTS });
+  const search = fakeChain({ bocha: bochaOne, deepseek: SEARX_FACTS });
   const ai = fakeAI({ claims: oneClaim, stanceFor: (c, s) => (["xinhuanet.com", "ithome.com"].includes(s.site) ? "contradict" : "irrelevant") });
   const h = await harness({ search, ai });
   t.after(() => h.close());
@@ -362,7 +362,7 @@ test("一个二档反驳结束本轮；旧客户端仍收到单方异议且不�
 });
 
 test("不补问：结论已经确定（consistent / contradicted / partially_off）只检索一次", async (t) => {
-  const search = fakeChain({ bocha: SEARX_FACTS, searxng: () => { throw new Error("不应被调用"); } });
+  const search = fakeChain({ bocha: SEARX_FACTS, deepseek: () => { throw new Error("不应被调用"); } });
   const h = await harness({ search, ai: fakeAI({ claims: oneClaim, stanceFor: () => "support" }) });
   t.after(() => h.close());
   await post(h);
@@ -371,16 +371,16 @@ test("不补问：结论已经确定（consistent / contradicted / partially_off
 });
 
 test("不补问：备用链已经问过两家（主服务商失败/空 → 兜底已用过），或服务不可用（search_unavailable）", async (t) => {
-  const asked = fakeChain({ bocha: BOCHA_JUNK, searxng: SEARX_FACTS });
+  const asked = fakeChain({ bocha: BOCHA_JUNK, deepseek: SEARX_FACTS });
   const original = asked.search;
-  asked.search = async (q, o) => { const out = await original(q, o); return { ...out, notes: { ...out.notes, attempts: [{ provider: "bocha", ok: true, results: 0 }, { provider: "searxng", ok: true, results: 2 }] } }; };
+  asked.search = async (q, o) => { const out = await original(q, o); return { ...out, notes: { ...out.notes, attempts: [{ provider: "bocha", ok: true, results: 0 }, { provider: "deepseek", ok: true, results: 2 }] } }; };
   const h = await harness({ search: asked, ai: fakeAI({ claims: oneClaim, stanceFor: () => "irrelevant" }) });
   t.after(() => h.close());
   await post(h);
   assert.equal((await settled(h)).claims[0].verification.reason, "no_relevant");
   assert.equal(asked.calls.length, 1, "两家都问过了，没有可补问的");
 
-  const down = fakeChain({ bocha: (q) => ({ ok: false, query: q, results: [], notes: { reason: "quota_exhausted" } }), searxng: SEARX_FACTS });
+  const down = fakeChain({ bocha: (q) => ({ ok: false, query: q, results: [], notes: { reason: "quota_exhausted" } }), deepseek: SEARX_FACTS });
   const h2 = await harness({ search: down, ai: fakeAI({ claims: oneClaim }) });
   t.after(() => h2.close());
   await post(h2);
@@ -389,7 +389,7 @@ test("不补问：备用链已经问过两家（主服务商失败/空 → 兜�
 });
 
 test("补问失败或没有结果 → 保留原结论，记录补问情况，不多花一次判断", async (t) => {
-  const search = fakeChain({ bocha: BOCHA_JUNK, searxng: (q) => ({ ok: false, query: q, results: [], notes: { reason: "unreachable" } }) });
+  const search = fakeChain({ bocha: BOCHA_JUNK, deepseek: (q) => ({ ok: false, query: q, results: [], notes: { reason: "unreachable" } }) });
   const ai = fakeAI({ claims: oneClaim, stanceFor: () => "irrelevant" });
   const h = await harness({ search, ai });
   t.after(() => h.close());

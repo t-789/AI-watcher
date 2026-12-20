@@ -133,7 +133,7 @@ test("没有模型事件时如实说没有，不拿基础记录凑结论", async
   });
 
   const text = target.textContent;
-  assert.match(text, /这次没有判出独立的模型事件/);
+  assert.match(text, /这次暂未观察到明显变化趋势/);
   assert.doesNotMatch(text, /没有一条看到底/);
   assert.doesNotMatch(text, /一次都没有自己搜过/);
 });

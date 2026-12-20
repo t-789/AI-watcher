@@ -993,7 +993,7 @@ export function createVerifier(deps = {}) {
     budgetSpend(budget, { kind: "model" });
     let selection = null;
     try {
-      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified], ...(manualLimit ? { manualLimit } : {}) }, { signal: options.runCtx?.controller?.signal ?? null });
+      selection = await ai.selectClaims({ title: item.title, claims: candidates, skip: [...verified], maxClaims, ...(manualLimit ? { manualLimit } : {}) }, { signal: options.runCtx?.controller?.signal ?? null });
     } catch {
       selection = null;
     }
@@ -1173,8 +1173,10 @@ export function createVerifier(deps = {}) {
       input_policy_version: VERIFY.inputPolicyVersion,
       search: searchStatus(search),
       schedule: sched,
-      // 近 24h 真实自动轮次数（设计 §E1）：前端据此对齐本地计数，避免空转/刷新后不一致。
-      auto_runs_24h: rounds.filter((round) => round && round.trigger === "auto" && Number.isFinite(round.at) && now() - round.at < 86400000).length,
+      // 近 24h 真实自动轮次数（设计 §E1）：排除未实际执行的轮次，避免离线/取消误占自动配额。
+      auto_runs_24h: rounds.filter((round) => round && round.trigger === "auto"
+        && !["search_unavailable", "pending", "not_applicable", "cancelled"].includes(round.status)
+        && Number.isFinite(round.at) && now() - round.at < 86400000).length,
     };
   }
 
@@ -1568,8 +1570,7 @@ export function createVerifier(deps = {}) {
     let provider = found.provider ?? search?.provider ?? null; // 备用链里是实际给出结果的那一家
     let escalation = null;
 
-    // 两家覆盖互补（真机：「3744 控色分区」只有 SearXNG 搜得到印证页，「Cortex-X1」只有 SearXNG 搜得到维基百科）。
-    // 只有在结论**不确定**时才补问另一家：多花这些断言的一次检索与一次判断，换更完整的证据。
+    // 两家覆盖互补：只有在结论**不确定**时才补问另一家，多花这些断言的一次检索与一次判断，换更完整的证据。
     if (verdict.assessment === "undetermined" && ESCALATE_REASONS.has(verdict.assessment_reason) && Array.isArray(search?.providerNames) && found.ok) {
       const asked = (found.notes?.attempts ?? [{ provider: found.provider }]).map((a) => a.provider);
       const remaining = search.providerNames.filter((name) => !asked.includes(name));
@@ -2247,13 +2248,14 @@ export function createVerifier(deps = {}) {
           round.deferred = [];
           retryClaims = [];
           const seenRecheck = new Set();
+          const recheckMeta = { title: item?.title ?? "", topics: Array.isArray(item?.topics) ? item.topics : [], value_notes: item?.value_notes ?? null };
           for (const verdict of storedFor(contentId)) {
             const claim = recover(verdict, contentId);
             if (!claim?.text) continue;
             const id = claimIdentity(claim);
             if (seenRecheck.has(id)) continue;
             seenRecheck.add(id);
-            retryClaims.push(claim);
+            retryClaims.push({ ...claim, track: classifyVerificationTrack(claim, recheckMeta, now()) });
           }
           base = { gate, gate_override: override, coverage, basis, claims: retryClaims, degraded: false };
           round.claim_count = retryClaims.length;
@@ -2379,7 +2381,10 @@ export function createVerifier(deps = {}) {
             maxModelCallsPerRound: Infinity,
             roundDeadlineMs: retryDeadlineMs,
           };
-          if (activeStrategy === "agent") budget = createBudget({ startedAt: now(), limits: activeLimits });
+          if (activeStrategy === "agent") {
+            budget = createBudget({ startedAt: now(), limits: activeLimits });
+            runCtx.budget = budget;
+          }
           timer = setTimeout(() => controller.abort(), Math.max(1000, retryDeadlineMs));
           if (timer && typeof timer.unref === "function") timer.unref();
         }
@@ -2597,6 +2602,11 @@ export function createVerifier(deps = {}) {
     return { content_id: contentId, cancelled: true, status: "cancelled" };
   }
 
+  function cancelAll() {
+    const ids = [...activeRuns.keys()];
+    return ids.map((id) => cancel(id));
+  }
+
   function reset() {
     resetGen += 1;
     for (const entry of activeRuns.values()) {
@@ -2626,7 +2636,9 @@ export function createVerifier(deps = {}) {
       if (endedRequest && rounds.some((r) => r?.ended === true && Number.isFinite(r.at) && now() - r.at < 86400000)) {
         return { status: "waiting", reason: "ended_used" };
       }
-      const recent = rounds.filter((r) => r.trigger === "auto" && now() - r.at < 86400000);
+      const recent = rounds.filter((r) => r && r.trigger === "auto"
+        && !["search_unavailable", "pending", "not_applicable", "cancelled"].includes(r.status)
+        && Number.isFinite(r.at) && now() - r.at < 86400000);
       if (recent.length >= sched.auto_daily_limit) return { status: "waiting", reason: "auto_daily_limit" };
       if (!endedRequest && last && now() - last.at < sched.cooldown_ms) return { status: "waiting", reason: "cooldown" };
       if (endedRequest) {
@@ -2650,7 +2662,7 @@ export function createVerifier(deps = {}) {
     return { status: "running" };
   }
 
-  return { verify, peek, run, start, cancel, reset, isRunning: (contentId) => running.has(contentId), getSettings };
+  return { verify, peek, run, start, cancel, cancelAll, reset, isRunning: (contentId) => running.has(contentId), getSettings };
 }
 
 function searchStatus(search) {

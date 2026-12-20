@@ -35,7 +35,10 @@ export function createAsrController({
 
   let pollTimer = null;
   let polling = false;
+  let stopEpoch = 0;
   let tickInFlight = false;
+  let tickPending = false;
+  let scheduleNextRef = null;
   let captureProc = null;
   let workerProc = null;
   let workerReady = false;
@@ -312,8 +315,12 @@ export function createAsrController({
   }
 
   async function tick() {
-    if (tickInFlight) return;
+    if (tickInFlight) {
+      tickPending = true;
+      return;
+    }
     tickInFlight = true;
+    const epoch = stopEpoch;
     try {
       const info = bundleManager.getInstalledInfo();
       const hasHelper = Boolean(resolveCaptureBinary());
@@ -350,6 +357,14 @@ export function createAsrController({
 
       const syncRes = await serverHost.syncAsrStatus(buildStatusPayloadForServer());
       if (!syncRes?.ok) return;
+      // 挂起期间若用户停用、卸载或停止了 ASR，绝不按过期局部变量重启子进程。
+      const latestInfo = bundleManager.getInstalledInfo();
+      const latestEnabled = readAsrEnabled();
+      if (epoch !== stopEpoch || !latestInfo.installed || !latestEnabled) {
+        stopCaptureProc();
+        await stopWorkerProc();
+        return;
+      }
 
       const playbackState = syncRes.data?.playback_state ?? null;
       const globalPaused = syncRes.data?.paused === true;
@@ -466,6 +481,10 @@ export function createAsrController({
       }
     } finally {
       tickInFlight = false;
+      if (tickPending && polling) {
+        tickPending = false;
+        void tick().catch(() => {});
+      }
     }
   }
 
@@ -476,12 +495,21 @@ export function createAsrController({
     return pollIntervalMs;
   }
 
+  function reschedulePoll(delayMs = null) {
+    if (!polling || typeof scheduleNextRef !== "function") return;
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+    scheduleNextRef(delayMs);
+  }
+
   function startPolling() {
     if (polling) return;
     polling = true;
-    const scheduleNext = () => {
+    const scheduleNext = (overrideDelay = null) => {
       if (!polling) return;
-      const delay = nextPollDelay();
+      const delay = typeof overrideDelay === "number" ? overrideDelay : nextPollDelay();
       pollTimer = setTimeout(async () => {
         pollTimer = null;
         await tick().catch(() => {});
@@ -489,11 +517,13 @@ export function createAsrController({
       }, delay);
       pollTimer.unref?.();
     };
-    void tick().catch(() => {}).finally(scheduleNext);
+    scheduleNextRef = scheduleNext;
+    void tick().catch(() => {}).finally(() => scheduleNext());
   }
 
   async function stop() {
     polling = false;
+    stopEpoch += 1;
     if (pollTimer) {
       clearTimeout(pollTimer);
       pollTimer = null;
@@ -536,6 +566,7 @@ export function createAsrController({
       downloadProgress = null;
       configStore.updateAsr({ enabled: true });
       await tick();
+      reschedulePoll();
       onStateChange(getState());
       return info;
     } catch (err) {
@@ -563,9 +594,13 @@ export function createAsrController({
 
   async function importLocalArchive(archivePath) {
     lastError = null;
+    // 先停采集与推理进程，避免覆盖模型文件时触发占用错误或旧进程继续使用旧模型。
+    stopCaptureProc();
+    await stopWorkerProc();
     const info = await bundleManager.installFromArchive(archivePath);
     configStore.updateAsr({ enabled: true });
     await tick();
+    reschedulePoll();
     onStateChange(getState());
     return info;
   }
@@ -581,6 +616,7 @@ export function createAsrController({
     segmentsCount = 0;
     const res = bundleManager.uninstall();
     await tick();
+    reschedulePoll();
     onStateChange(getState());
     return res;
   }
@@ -596,6 +632,7 @@ export function createAsrController({
       browserUnsupported = false;
     }
     await tick();
+    reschedulePoll();
     onStateChange(getState());
     return getState();
   }

@@ -207,6 +207,12 @@
 .vp-other-claim-static { color: var(--aw-ink); overflow-wrap: anywhere; }
 .vp-parts { flex-basis: 100%; min-width: 0; color: var(--aw-secondary); font-size: var(--aw-small); line-height: 1.55; overflow-wrap: anywhere; }
 .vp-claim .vp-parts { padding: 6px 13px; }
+.vp-claim .vp-btn {
+  color: var(--aw-accent); background: var(--aw-well); border: 1px solid var(--aw-control-line);
+}
+.vp-claim .vp-btn:hover:not(:disabled) {
+  color: var(--aw-accent); background: var(--aw-hover);
+}
 .vp-parts a { color: var(--aw-accent); }
 .vp-other-note { color: var(--aw-secondary); margin-left: auto; overflow-wrap: anywhere; font-size: var(--aw-xs); }
 .vp-homophone { flex-basis: 100%; min-width: 0; padding: 4px 13px 0; font-size: var(--aw-xs); line-height: 1.5; color: var(--aw-secondary); overflow-wrap: anywhere; }
@@ -349,7 +355,7 @@
     });
     st.submitting = false;
     if (!res || !res.ok || res.data?.ok !== true) {
-      st.error = res?.data?.error?.message || "提交失败，请检查本地服务连接后重试。";
+      st.error = res?.error?.message || res?.data?.error?.message || "提交失败，请检查本地服务连接后重试。";
       renderCard();
       return;
     }
@@ -452,7 +458,7 @@
   const unavailable = h("p", "vp-unavailable aw-sec");
   unavailable.setAttribute("role", "status");
   card.hidden = true;
-  unavailable.textContent = "当前页面可打开视频后使用内容核验。";
+  unavailable.textContent = "打开 B 站视频后，可在这里核对视频中的具体说法。";
   wrap.append(unavailable, card);
   pane.appendChild(wrap);
 
@@ -536,14 +542,7 @@
     }
     void startVerify("manual", { retryFailed: true });
   });
-  const recheckBtn = h("button", "vp-btn", "重新核验");
-  recheckBtn.type = "button";
-  recheckBtn.dataset.role = "verify-recheck";
-  recheckBtn.hidden = true;
-  recheckBtn.addEventListener("click", () => {
-    void startVerify("manual", { force: true });
-  });
-  actions.append(primary, retryBtn, recheckBtn);
+  actions.append(primary, retryBtn);
   controls.appendChild(actions);
 
   const suggestHint = h("div", "vp-hint vp-suggest");
@@ -766,7 +765,7 @@
     }
     suggestHint.hidden = false;
     if (currentSuggestion.target === "guardian") {
-      suggestText.textContent = "你经常主动核验或查看来源，是否切换为「强护航」模式（更早提醒与大字号）？";
+      suggestText.textContent = "近期多次主动核验或查看来源，是否切换为「强护航」模式（更早提醒）？";
       suggestAccept.textContent = "切换为强护航";
     } else {
       suggestText.textContent = "最近多次快速收起或静音核验提醒，是否切换为「轻度」模式（仅悬浮球计数、不自动弹出）？";
@@ -1312,6 +1311,7 @@
         fb?.result?.text || "",
         fb?.error || "",
         Boolean(v?.data?.feedback_upload_available),
+        drawer.isCareMode?.() === true,
       ]);
       let record = map.get(key);
       if (!record) {
@@ -1339,11 +1339,12 @@
   }
 
   function renderCard() {
+    const isCare = drawer.isCareMode?.() === true;
     const hasPerspectives = location.pathname.startsWith("/video/");
-    if (!hasPerspectives) activeVerifySub = "facts";
+    if (!hasPerspectives || isCare) activeVerifySub = "facts";
     subnav.hidden = !hasPerspectives;
     syncSubnav();
-    perspectives.hidden = !hasPerspectives || activeVerifySub !== "perspectives";
+    perspectives.hidden = !hasPerspectives || isCare || activeVerifySub !== "perspectives";
     const paused = captureApi()?.getState?.()?.paused === true;
     const current = v?.key === pageKey() ? v : null;
     const message = !isVideoPage() ? "打开 B 站视频后，可在这里核对视频中的具体说法。"
@@ -1396,9 +1397,9 @@
     let extraHint = "";
     if (v.searchUnavailable) {
       mainConclusion = SEARCH_UNAVAILABLE_TEXT;
-      extraHint = "在 AI Watcher 桌面端配置检索服务后，可点击「重新核验」。";
+      extraHint = "在 AI Watcher 桌面端配置检索服务后，可点击右上角刷新重新核验。";
     } else if (v.phase === "pending") {
-      mainConclusion = v.pendingExhausted ? "视频分类处理较慢，仍在后台进行" : "正在分析视频分类…";
+      mainConclusion = "正在识别视频内容类型，请稍候…";
     } else if (v.phase === "running") {
       if (hasResults) {
         mainConclusion = buildResultHeadline(items, suspicious, others);
@@ -1412,7 +1413,7 @@
       mainConclusion = hasResults ? buildResultHeadline(items, suspicious, others) : "这类视频默认不自动核验";
     } else if (v.phase === "none") {
       mainConclusion = "暂未找到可核对的内容";
-      extraHint = "出现新字幕后会继续";
+      extraHint = "继续播放获取更多内容后会继续核验";
     } else if (v.phase === "timeout") {
       if (hasResults) {
         mainConclusion = buildResultHeadline(items, suspicious, others);
@@ -1428,11 +1429,6 @@
     if (conclusion.textContent !== mainConclusion) conclusion.textContent = mainConclusion;
     statusHint.hidden = !extraHint;
     if (statusHint.textContent !== extraHint) statusHint.textContent = extraHint;
-    const isCare = drawer.isCareMode?.() === true;
-    if (isCare && activeVerifySub !== "facts") {
-      activeVerifySub = "facts";
-      syncSubnav();
-    }
     top.dataset.tone = suspicious.length ? "danger" : "";
     const firstSummary = suspicious[0] ? fallbackSummaryReason(suspicious[0]) : "";
     careSpeakText = [mainConclusion, firstSummary].filter(Boolean).join("。");
@@ -1506,12 +1502,6 @@
     if (v.searchUnavailable) {
       primary.hidden = true;
       retryBtn.hidden = true;
-      recheckBtn.hidden = false;
-      recheckBtn.disabled = Boolean(v.sending);
-    } else {
-      const canRecheck = !v.sending && hasResults && ["done", "timeout", "manual", "idle", "none"].includes(v.phase);
-      recheckBtn.hidden = !canRecheck;
-      recheckBtn.disabled = Boolean(v.sending);
     }
 
     const hint = showVerifyNow
@@ -1654,7 +1644,7 @@
     }
     if (gate !== "eligible") {
       v.phase = "hidden";
-      v.failure = "视频分类尚未完成，请稍后再试。";
+      v.failure = "正在识别视频内容类型，请稍后再试。";
       return;
     }
     if (d.status === "running") v.phase = "running";
@@ -1779,6 +1769,15 @@
   }
 
   drawer.mountVerify(draw);
+  drawer.setVerifyRefreshHandler?.(async () => {
+    const isCare = drawer.isCareMode?.() === true;
+    if (!isCare && activeVerifySub === "perspectives" && typeof globalThis.__aiWatcherPerspectivesRefresh === "function") {
+      await globalThis.__aiWatcherPerspectivesRefresh();
+      return;
+    }
+    if (!isVideoPage() || !v || v.sending) return;
+    await startVerify("manual", { force: true });
+  });
 
   let busy = false;
   async function tick() {

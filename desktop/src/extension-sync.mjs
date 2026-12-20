@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 function computeDirFingerprint(rootDir) {
   const hash = createHash("sha256");
@@ -78,7 +78,11 @@ export function syncExtensionDir({ sourceDir, targetDir, log = () => {} }) {
   const hadExisting = existsSync(targetDir);
 
   try {
-    cpSync(sourceDir, tmpDir, { recursive: true, dereference: true });
+    cpSync(sourceDir, tmpDir, {
+      recursive: true,
+      dereference: true,
+      filter: (src) => basename(src) !== ".DS_Store",
+    });
     if (!existsSync(join(tmpDir, "manifest.json")) || !existsSync(join(tmpDir, "extract.js"))) {
       throw new Error("扩展副本完整性校验失败");
     }

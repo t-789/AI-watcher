@@ -11,6 +11,7 @@ function copyExtension(root, destination) {
   function copyDirectory(from, to) {
     mkdirSync(to, { recursive: true });
     for (const entry of readdirSync(from, { withFileTypes: true })) {
+      if (entry.name === ".DS_Store") continue;
       if (from === source && entry.name === "extract.js") continue;
       const input = join(from, entry.name);
       const output = join(to, entry.name);

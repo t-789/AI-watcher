@@ -180,7 +180,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     dailyBudget,
   });
   const choice = String(process.env.SEARCH_PROVIDER ?? "auto").toLowerCase();
-  if (!new Set(["auto", "bocha", "none", "searxng"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
+  if (!new Set(["auto", "bocha", "none"]).has(choice)) throw new Error("SEARCH_PROVIDER 仅支持 auto、bocha 或 none");
   const search = choice === "none" ? null : makeSearch();
   // 语义兜底客户端：与检索共用唯一外部请求出口（search.js），失败静默降级，不阻塞核验主路径。
   // SEARCH_PROVIDER=none 关闭在线检索时同步不创建语义兜底客户端；其余情况失败静默降级。

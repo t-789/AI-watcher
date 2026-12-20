@@ -305,14 +305,13 @@ export const VENDOR_SITES = legacySources.vendors;
 export const SOURCE_PUBLISHERS = legacySources.publishers;
 
 // ---- 外部检索（src/server/search.js，docs/PLAN-VERIFY.md 阶段 2）----
-// 线上服务只走博查。searxng 数值保留给历史缓存回放和兼容测试，不作为运行时配置。
 export const SEARCH = {
   timeoutMs: 8000,
   // 博查按累计充值分档限速（docs/IDEAS.md §3）：免费档 1 QPS / 30 QPM / 1000 次每天；累计充值 ¥10 起 5 QPS / 200 QPM / 10000 次每天
-  minIntervalMs: { searxng: 3000, bocha: 500 },
+  minIntervalMs: { bocha: 500 },
   // 我们自己的成本闸门：按项目套餐估算，博查 1000 次约 ¥3.6，DeepSeek 补查按官方独立计费。可用 env SEARCH_DAILY_BUDGET 覆盖，
   // 0 = 不限（研发/评测期），负数与非数字按默认值处理。
-  dailyBudget: { searxng: 500, bocha: 1000 },
+  dailyBudget: { bocha: 1000 },
   // 服务商级熔断（博查官方错误码，docs/archive/README.md 中的博查资料）：密钥无效停 1 小时；频率超限只停 1 分钟
   // quota_exhausted（403/402 余额不足）不熔断：充值/过 0 点后下一次调用即可恢复，不设 1 小时封锁
   providerBlockMs: { auth_failed: 60 * 60 * 1000, rate_limited: 60 * 1000 },
@@ -323,9 +322,6 @@ export const SEARCH = {
   minRelevance: 0.2, // 查询词与标题+摘要的重合度低于它的结果丢弃（真机：相关页在长查询下常只有 0.25，垃圾页 ≤0.12）
   minFullTerms: 1, // 且至少要有这么多个查询词在标题+摘要里整词命中（挡住只靠"部分字符重合"蒙混过关的词条）
   maxQueryChars: 80,
-  breaker: { captchaMs: 60 * 60 * 1000, rateLimitMs: 3 * 60 * 1000 }, // 历史 SearXNG 兼容参数
-  // SearXNG 引擎白名单。组内约定：不用 Google 系（对爬虫敏感）；搜狗(崩溃)、DuckDuckGo(一直验证码)已剔除。
-  engines: ["baidu", "bing", "360search", "brave", "wikipedia"],
 };
 
 // ---- 网页正文补查（src/server/search.js 的 createPageReader，docs/PLAN-VERIFY-EVIDENCE-IMPL.md §2.4）----

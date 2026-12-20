@@ -50,9 +50,4 @@ contextBridge.exposeInMainWorld("aiWatcherDesktop", {
     ipcRenderer.on("app:state-updated", handler);
     return () => ipcRenderer.removeListener("app:state-updated", handler);
   },
-  onShortcut: (listener) => {
-    const handler = (_event, action) => listener(action);
-    ipcRenderer.on("app:shortcut", handler);
-    return () => ipcRenderer.removeListener("app:shortcut", handler);
-  },
 });

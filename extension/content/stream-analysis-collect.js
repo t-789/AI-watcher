@@ -64,7 +64,7 @@
   const visibilityNow = () => globalThis.performance ? performance.timeOrigin + performance.now() : now();
   const log = (...args) => {
     try {
-      console.warn("[mine]", ...args);
+      console.warn("[ai-watcher]", ...args);
     } catch {
       /* 忽略 */
     }
@@ -362,7 +362,17 @@
     if (!state.sessionId) syncSession();
     for (const entry of readCards()) {
       const { el, item, index } = entry;
-      if (!item.bvid || state.observations.has(item.bvid)) continue;
+      if (!item.bvid) continue;
+      const existing = state.observations.get(item.bvid);
+      if (existing) {
+        if (existing.el && existing.el.isConnected === false && el !== existing.el) {
+          existing.el = el;
+          existing.rank = index + 1;
+          el.__streamAnalysisBvid = item.bvid;
+          try { observer.observe(el); } catch { /* 不可观测 */ }
+        }
+        continue;
+      }
       state.items.set(item.bvid, item);
       state.observations.set(item.bvid, {
         el,
@@ -424,7 +434,7 @@
     p.lastAt = ts;
     if (dur) p.duration = dur;
     if (playing) p.seconds += dT;
-    if (p.seconds < 5) return;
+    if (!playing || p.seconds < 5) return;
     queueEvent({
       kind: "play",
       bvid,
@@ -533,13 +543,6 @@
       if (res?.data?.paused === true) return;
       if (res?.ok) {
         for (const bvid of items.keys()) state.sentItems.add(bvid);
-        // 数据刚落库：招呼一声，悬浮球可以立刻判一次，不用等下一次轮询。
-        // 只在这个世界（隔离环境）里的钩子，不往页面写任何东西。
-        try {
-          globalThis.__aiWatcherMineFlushed?.();
-        } catch {
-          /* 忽略 */
-        }
         return;
       }
     } catch {
@@ -563,7 +566,10 @@
     }
     const target = event && event.target;
     if (!target || typeof target.closest !== "function") return;
-    const card = target.closest(".bili-video-card, .video-page-card-small, .feed-card");
+    let card = target.closest(".bili-video-card, .video-page-card-small, .feed-card");
+    while (card && !card.__streamAnalysisBvid && card.parentElement && typeof card.parentElement.closest === "function") {
+      card = card.parentElement.closest(".bili-video-card, .video-page-card-small, .feed-card");
+    }
     if (!card || !card.__streamAnalysisBvid) {
       state.pointerOnCard = false;
       return;

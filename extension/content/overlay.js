@@ -264,21 +264,7 @@
 }
 @keyframes awOrbSheen { 0%, 60% { left: -130%; opacity: 0; } 76% { opacity: 1; } 100% { left: 155%; opacity: 0; } }
 
-/* 建议只改外观：值得看 = 钴青流光实环；不值得看 = 精密分段刻度虚环 */
-.aw-ball[data-advice="good"]::before {
-  border: 2.5px solid #0ea5e9;
-  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
-  animation: awOrbRippleRing 520ms var(--aw-spring) 1;
-}
-.aw-ball[data-advice="bad"] {
-  background:
-    radial-gradient(60% 42% at 32% 18%, rgba(255, 255, 255, 0.25) 0%, transparent 60%),
-    radial-gradient(circle at 40% 35%, #475569 0%, #334155 56%, #0f172a 100%);
-}
-.aw-ball[data-advice="bad"]::before {
-  border: 2.2px dashed #94a3b8;
-}
-/* 连续浏览超时提醒：暖琥珀呼吸外环（与核验角标及建议环区分） */
+/* 连续浏览超时提醒：暖琥珀呼吸外环（与核验角标区分） */
 .aw-ball[data-long-browse="1"]::before {
   border: 2.5px solid #f59e0b;
   box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55);
@@ -780,13 +766,25 @@
 .aw-wrap[data-care-mode="true"] .aw-context,
 .aw-wrap[data-care-mode="true"] .aw-focal-hint,
 .aw-wrap[data-care-mode="true"] .vp-subnav,
-.aw-wrap[data-care-mode="true"] .vp-scope,
+.aw-wrap[data-care-mode="true"] .vp-scope-fold,
 .aw-wrap[data-care-mode="true"] .vp-suggest {
   display: none !important;
 }
 .aw-wrap[data-care-mode="true"] .vp-btn,
 .aw-wrap[data-care-mode="true"] .vp-fb-trigger {
   min-height: 44px; padding: 8px 16px; font-weight: 700;
+}
+.aw-wrap[data-care-mode="true"] .vp-top .vp-btn:not([data-primary="1"]) {
+  color: var(--aw-ink); background: var(--aw-surface); border: 1.5px solid var(--aw-control-line);
+}
+.aw-wrap[data-care-mode="true"] .vp-top .vp-btn:not([data-primary="1"]):hover:not(:disabled) {
+  color: var(--aw-ink); background: var(--aw-hover);
+}
+.aw-wrap[data-care-mode="true"] .vp-top .vp-subhint-dismiss {
+  color: var(--aw-accent);
+}
+.aw-wrap[data-care-mode="true"][data-theme="light"] .aw-observation-freshness {
+  color: var(--aw-secondary);
 }
 .aw-wrap[data-care-mode="true"] .vp-top {
   background: var(--aw-surface); color: var(--aw-ink); border: 2px solid var(--aw-accent);
@@ -818,10 +816,6 @@
     open: false, status: null, profile: null, online: null,
     profileSeq: 0, profileBusy: false, profileUnavailable: false, refreshBusy: false,
     renderedFp: "", renderSeq: 0, drawing: false,
-    // 建议外观：值来自 /api/mine/ball 的 ball，约束（可见时长/冷却）也由那条响应下发
-    advice: null, adviceKey: null, adviceSince: 0, advicePolicy: null,
-    adviceShownItems: null, adviceSessionCount: 0, adviceLastAt: 0,
-    adviceBusy: false, adviceTimer: null, adviceSuppressed: false,
     streamOverview: null, streamOverviewPendingData: null, streamOverviewAt: 0, overviewPromise: null,
     // 概览：服务端刚回的 profile 里解读还在生成（pending）→ 不缓存为终态，本轮打开继续追；
     // 但 pending 响应里的方向建议是本地算好的，先存一份用于立即显示。
@@ -971,7 +965,7 @@
         syncCareTabLabels();
         if (ui.open) {
           switchTab(selectedTab);
-          if (selectedTab === "profile" && ui.profile) renderProfile(ui.profile);
+          if (selectedTab === "profile" && ui.profile) render();
         }
         renderBall();
         renderBrowseNotice();
@@ -1161,6 +1155,11 @@
     nodes.verifyPane.hidden = selectedTab !== "verify";
     updateNav(tabs, selectedTab);
     updateNav(observationTabs, observationView);
+    if (nodes.refresh) {
+      const tip = selectedTab === "verify" ? "重新核验 / 刷新" : "刷新数据";
+      nodes.refresh.setAttribute("aria-label", tip);
+      nodes.refresh.setAttribute("title", tip);
+    }
     // 切回概览：这块上次可能因为"看不见"没有取数，这时补一次（取过就不再取）
     if (ui.open && selectedTab === "profile" && observationView === "profile") {
       const overviewHost = nodes.body.querySelector('[data-role="stream-overview"]');
@@ -1232,8 +1231,10 @@
   }
   switchTab("profile");
 
+  let refreshVerify = null;
   globalThis.__aiWatcherDrawer = {
     mountVerify(render) { renderVerify = render; },
+    setVerifyRefreshHandler(fn) { refreshVerify = typeof fn === "function" ? fn : null; },
     isCareMode: () => ui.careMode === true,
     isVerifyVisible: () => ui.open && selectedTab === "verify",
     openVerify: () => setOpen(true, "verify"),
@@ -1451,140 +1452,6 @@
   }
 
   // ---- ball ----
-  // 建议外观（看/不看）只改环的边框，不写文字、不加角标。
-  // 只读 /api/mine/ball：服务端在那条路径上不算说话层（LLM），所以可以按秒级轮询。
-  // 页面上"这条够不够格表态"由服务端把关（只对当前这条曝光给值，且要求 visible_ms ≥ 3000）。
-  const ADVICE_ACTIVE_MS = 1200; // 视频页、还没表态：证据可能马上到
-  const ADVICE_WARMUP_MS = 400; // 球刚出现、还没到最短可见时长
-  const ADVICE_IDLE_MS = 5000; // 已经显示 / 页面不适用
-
-  function adviceWhyOff() {
-    if (!ui.online) return "offline";
-    if (ui.open) return "drawer_open";
-    if (isPaused()) return "paused";
-    if (!/\/video\/[Bb][Vv]/.test(location.pathname + location.search)) return "not_video_page";
-    return null;
-  }
-
-  function adviceAllowedAt() {
-    // 播放进度不作为判据：B 站视频页会自动播放，按进度判会把整条路挡死。
-    return adviceWhyOff() === null;
-  }
-
-  function setAdvice(value) {
-    const ball = nodes.ball;
-    if (value) ball.dataset.advice = value;
-    else delete ball.dataset.advice;
-    ui.advice = value || null;
-  }
-
-  function adviceMinVisible() {
-    return ui.advicePolicy?.ball_min_visible_ms ?? 3000;
-  }
-
-  function advicePollDelay() {
-    if (ui.advice || adviceWhyOff()) return ADVICE_IDLE_MS;
-    const waited = Date.now() - (ui.adviceSince ?? 0);
-    return waited < adviceMinVisible() ? ADVICE_WARMUP_MS : ADVICE_ACTIVE_MS;
-  }
-
-  async function refreshAdvice() {
-    if (ui.adviceBusy) return; // 上一轮还没回来：不叠加请求
-    // 换页（新的 pathname）才重新试一次：服务端已经明确说 "球恒为 null" 的页，
-    // 不要每 1.2 秒再问一遍；换页/换视频时新的页面请求会再试。
-    const pageKey = location.pathname;
-    if (ui.adviceKey !== pageKey) {
-      ui.adviceKey = pageKey;
-      ui.adviceSince = Date.now();
-      ui.adviceSuppressed = false;
-    }
-    if (ui.adviceSuppressed) {
-      host.dataset.adviceDebug = "no_ball";
-      return;
-    }
-    const why = adviceWhyOff();
-    if (why) {
-      // 只清外观，不清"这一页已经待了多久"：抽屉一开一关不该让它重新等 3 秒。
-      host.dataset.adviceDebug = why;
-      setAdvice(null);
-      return;
-    }
-    const key = pageKey;
-    // 球要先在页面上显示够久（默认 3000ms），不满足就等下一拍
-    if (Date.now() - (ui.adviceSince ?? 0) < adviceMinVisible()) {
-      host.dataset.adviceDebug = "warming";
-      return;
-    }
-
-    ui.adviceBusy = true;
-    try {
-      const bvMatch = location.pathname.match(/\/video\/(BV[0-9A-Za-z]+)/i);
-      const res = await send({ type: "mineBall", bvid: bvMatch ? bvMatch[1] : null }).catch(() => null);
-      const data = res && res.ok ? res.data : null;
-      if (data?.advice) ui.advicePolicy = data.advice;
-      // 诊断用：判定三态 + 原因，写在宿主元素上，不写进界面
-      host.dataset.adviceVerdict = (data?.verdict?.state ?? "?") + "/" + (data?.verdict?.reason ?? "?");
-      if (data?.current) host.dataset.adviceVisible = String(data.current.visible_ms ?? "");
-
-      const ballValue = data?.ball ?? null;
-      // 服务端已经回复"没有球"（ball 恒为 null）：这一页不再轮询。
-      if (data && ballValue == null) ui.adviceSuppressed = true;
-      if (!ballValue) {
-        // 这一页已经给过（冷却内）：保持现状，不因为"当前这张卡换了"就把环摘掉——
-        // 摘掉再戴上会闪，用户会以为结论变了。
-        if (!ui.advice) host.dataset.adviceDebug = data ? "no_ball" : "no_service";
-        return;
-      }
-
-      // 冷却：同一条内容 24 小时内只给一次；一轮会话最多 N 次；两次之间至少 GAP 秒
-      const policy = ui.advicePolicy ?? {};
-      const now = Date.now();
-      const cooldownMs = (policy.cooldown_h ?? 24) * 3600000;
-      const gapMs = (policy.min_gap_s ?? 60) * 1000;
-      const shownItems = ui.adviceShownItems ?? (ui.adviceShownItems = new Map());
-      const lastAt = shownItems.get(key);
-      if (lastAt && now - lastAt < cooldownMs) {
-        if (!ui.advice) host.dataset.adviceDebug = "cooldown";
-        return;
-      }
-      if (ui.adviceSessionCount >= (policy.per_session_max ?? 5)) {
-        if (!ui.advice) host.dataset.adviceDebug = "session_limit";
-        return;
-      }
-      if (ui.adviceLastAt && now - ui.adviceLastAt < gapMs) {
-        if (!ui.advice) host.dataset.adviceDebug = "gap";
-        return;
-      }
-      setAdvice(ballValue);
-      host.dataset.adviceDebug = "shown";
-      ui.adviceShownItems.set(key, now);
-      ui.adviceSessionCount = (ui.adviceSessionCount ?? 0) + 1;
-      ui.adviceLastAt = now;
-    } finally {
-      ui.adviceBusy = false;
-    }
-  }
-
-  // 自己调度而不是固定节拍：页面前几秒用 400ms 追，证据没到用 1.2s 追；
-  // 数据刚落库（采集器上报成功）可以立刻插一次，不必等下一拍。
-  function scheduleAdvice(delay) {
-    if (ui.adviceTimer) clearTimeout(ui.adviceTimer);
-    ui.adviceTimer = setTimeout(() => {
-      refreshAdvice()
-        .catch(() => {})
-        .finally(() => {
-          if (!ui.adviceBusy && !ui.adviceSuppressed) scheduleAdvice(advicePollDelay());
-        });
-    }, Math.max(0, Number(delay) || 0));
-  }
-
-  function kickAdvice() {
-    // 已经戴着环：这一页不会再给第二次（24 小时冷却），插队没有意义，
-    // 也不去动那根 5 秒的计时器（动了就会被采集节拍一直推后，永远轮不到）。
-    if (ui.advice) return;
-    scheduleAdvice(0);
-  }
-
   function renderBall() {
     const online = ui.online === true;
     const cap = captureState();
@@ -1622,7 +1489,7 @@
       "aria-label",
       "打开 AI Watcher，" + status + mainTopic
         + (browseText ? "，" + browseText : "")
-        + (noKey ? "，未配置模型 Key" : "")
+        + (noKey ? "，未配置模型服务" : "")
         + (hasVerification ? "，有内容核验结果" : ""),
     );
     const modeTag = mode && mode !== "real" ? " · " + (DATA_LABELS[mode] || "来源未知") : "";
@@ -1658,7 +1525,7 @@
       nodes.chips.appendChild(c);
     }
     if (p?.window?.exposure_count && p.ai?.degraded) {
-      const c = h("span", "aw-chip", "简化叙述");
+      const c = h("span", "aw-chip", "本地模板");
       c.dataset.tone = "warn";
       nodes.chips.appendChild(c);
     }
@@ -1831,10 +1698,10 @@
     const alerts = (p && p.alerts) || [];
     const notes = (p?.notes || []).map(profileNoteText);
     if (alerts.length === 0) {
-      sec.appendChild(h("div", "aw-muted", "当前没有触发提醒。"));
       if (notes.length === 0) {
-        sec.appendChild(h("div", "aw-muted", p ? "当前没有可展示的提醒。" : "暂时无法读取统计数据。"));
+        sec.appendChild(h("div", "aw-muted", p ? "当前没有触发提醒。" : "暂时无法读取统计数据。"));
       } else {
+        sec.appendChild(h("div", "aw-muted", "当前没有触发提醒。"));
         const ul = h("ul", "aw-notes");
         for (const note of notes) ul.appendChild(h("li", null, note));
         sec.appendChild(ul);
@@ -2135,6 +2002,11 @@
     } else {
       renderConditions(inner);
       renderExposure(inner);
+      const firstHeading = inner.querySelector("h2");
+      if (firstHeading) {
+        firstHeading.dataset.role = "evidence-heading";
+        firstHeading.tabIndex = -1;
+      }
       const wrapFold = (title, key, renderFn, badge) => {
         const tmp = h("div");
         renderFn(tmp);
@@ -2223,8 +2095,8 @@
     if (!host) return;
     host.dataset.present = "1";
     host.dataset.loading = "1";
-    const sec = section("概览");
-    const note = h("div", "aw-muted", "正在读取这次浏览分析的概览…");
+    const sec = section("方向建议");
+    const note = h("div", "aw-muted", "正在读取近期浏览的方向建议…");
     note.dataset.role = "overview-loading";
     note.setAttribute("role", "status");
     sec.appendChild(note);
@@ -2445,7 +2317,6 @@
     const changed = ui.open !== open;
     ui.open = open;
     if (open) {
-      setAdvice(null); // 抽屉一开就不给建议外观
       void acknowledgeBrowseReminder();
       // 只有"真的从关到开"才算新的一轮
       if (changed) {
@@ -2457,9 +2328,6 @@
         if (ui.overviewTimer) { clearTimeout(ui.overviewTimer); ui.overviewTimer = null; }
         try { analysisApi?.newSession?.(); } catch { /* 面板没加载也不影响打开 */ }
       }
-    } else {
-      // 关抽屉回到视频页：立刻按新状态再判一次，不等轮询
-      kickAdvice();
     }
     nodes.drawer.hidden = !open;
     nodes.launcher.dataset.open = open ? "1" : "0";
@@ -2642,11 +2510,15 @@
     ui.refreshBusy = true;
     nodes.refresh.disabled = true;
     nodes.refresh.dataset.busy = "1";
-    // 手动刷新：概览与浏览分析侧也要重新要一次新结论，不只刷主画像。
-    invalidateStreamCaches();
     try {
-      await refreshStatus();
-      await refreshProfile({ force: true });
+      if (selectedTab === "verify" && typeof refreshVerify === "function") {
+        await refreshVerify();
+      } else {
+        // 手动刷新：概览与浏览分析侧也要重新要一次新结论，不只刷主画像。
+        invalidateStreamCaches();
+        await refreshStatus();
+        await refreshProfile({ force: true });
+      }
     } finally {
       ui.refreshBusy = false;
       nodes.refresh.disabled = false;
@@ -2690,10 +2562,6 @@
     tickBrowseReminder().catch(() => {});
   }, 5000);
   void tickBrowseReminder();
-  // 建议外观单独调度：只读 /api/mine/ball，命中冷却就什么都不做（不弹提示、不写文字）。
-  scheduleAdvice(600);
-  // 采集器每次上报成功后打一声招呼：数据刚落库，立刻试一次，不等下一拍。
-  globalThis.__aiWatcherMineFlushed = () => kickAdvice();
   setInterval(() => {
     if (!ui.open) return;
     refreshProfile().catch(() => {});

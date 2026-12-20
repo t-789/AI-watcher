@@ -168,8 +168,8 @@ test("桌面端「扩展设置」导航位置、扩展抽屉简化及多视角�
   assert.match(overlay, /请回到 AI Watcher 桌面端「扩展设置」设置目标后查看对照/);
   assert.match(overlay, /syncVerifySettingsFromServer/);
 
-  // 内容核验中的多视角自动分析开关保留不动
+  // 内容核验中已移除扩展内「自动分析」开关（统一由桌面端管理）
   const perspectives = readFileSync(new URL("../../extension/content/perspectives-panel.js", import.meta.url), "utf8");
-  assert.match(perspectives, /perspectivesSettings/);
-  assert.match(perspectives, /自动分析/);
+  assert.doesNotMatch(perspectives, /perspectivesSettings/);
+  assert.doesNotMatch(perspectives, /auto-analysis|role",\s*"switch"/);
 });

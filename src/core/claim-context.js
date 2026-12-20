@@ -1538,7 +1538,7 @@ function ncUnitDimension(displayed) {
   const base = match[2] === "千米" ? "公里" : match[2];
   if (base === "元" || base === "欧元" || base === "美元") return { family: "currency:" + base, scale, base };
   if (base === "人") return { family: "people", scale, base: "人" };
-  if (base === "公里" || base === "米") return { family: "length", scale: base === "公里" ? 3 : 0, base: "米" };
+  if (base === "公里" || base === "米") return { family: "length", scale: scale + (base === "公里" ? 3 : 0), base: "米" };
   return null;
 }
 

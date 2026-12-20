@@ -116,17 +116,12 @@ test("已收集线索默认折叠，刷新保留展开状态，未识别事件�
   assert.equal(h.slot.querySelector('details[data-key="feedback"]'), null);
   assert.equal(h.messages.filter((m) => m.type === "perspectivesStart").length, 0);
 });
-test("后台与采集暂停不自动启动，关闭自动后仍可阅读并重新开启", async () => {
+test("后台与采集暂停不自动启动，扩展内已移除自动分析开关", async () => {
   const h = boot(); h.setProgress(15); await h.hidden(true); await h.tick();
   assert.equal(h.messages.length, 0); await h.hidden(false); h.setPaused(true); await h.tick();
   assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false);
-  const toggle = () => h.slot.querySelector('button[role="switch"]');
-  h.setPaused(false); assert.equal(toggle().attributes["aria-checked"], "true");
-  await toggle().trigger("click"); await h.tick();
-  assert.equal(h.messages.some((m) => m.type === "perspectivesAuto"), false); assert.ok(h.slot.querySelector(".ps-experts"));
-  assert.equal(toggle().attributes["aria-checked"], "false");
-  await toggle().trigger("click"); await h.tick();
-  assert.equal(toggle().attributes["aria-checked"], "true");
+  assert.equal(h.slot.querySelector('button[role="switch"]'), null);
+  h.setPaused(false); await h.tick();
   assert.equal(h.messages.filter((m) => m.type === "perspectivesAuto").length, 1);
 });
 test("自动请求发出后切页，迟到结果不会填入下一视频", async () => {

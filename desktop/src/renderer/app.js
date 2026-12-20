@@ -80,7 +80,7 @@ const MODE_LABELS = {
 const USAGE_FEATURE_LABELS = {
   verify: "事实核验",
   label: "内容打标",
-  perspectives: "专业视角",
+  perspectives: "事件与视角",
   narrative: "推荐观察",
   stream_analysis: "浏览分析",
   other: "其他",
@@ -450,7 +450,7 @@ function deriveOverviewConclusion(appState) {
     return {
       tone: "warn",
       headline: "今日积分已用完，北京时间 0 点恢复",
-      sub: "额度用完后核验和专业视角暂停，推荐观察的本地统计不受影响。",
+      sub: "额度用完后核验和事件与视角暂停，推荐观察的本地统计不受影响。",
       actionLabel: "",
       action: null,
     };
@@ -460,7 +460,7 @@ function deriveOverviewConclusion(appState) {
   if (!aiLive) {
     return {
       tone: "warn",
-      headline: "模型服务暂不可用，事实核验和专业视角暂停，推荐观察照常",
+      headline: "模型服务暂不可用，事实核验和事件与视角暂停，推荐观察照常",
       actionLabel: "测试连接",
       action: () => {
         state.connTab = cfg.mode || "relay";
@@ -578,7 +578,7 @@ function renderOverviewPage() {
 
   if (state.portHelpOpen && host.state === "port_in_use") {
     nodes.push(el("div", { className: "panel" }, [
-      el("p", { style: "margin:0 0 8px", text: "可能是开发态的命令行本地服务（npm start）或其他程序正在使用 3789 端口。为避免打断现有任务，应用不会强行结束其他程序。" }),
+      el("p", { style: "margin:0 0 8px", text: "可能有其他本地服务或程序正在使用 3789 端口。为避免打断现有任务，应用不会强行结束其他程序。" }),
       el("p", { style: "margin:0", className: "field-hint", text: "请先关闭占用 3789 端口的程序，然后点击下方「重试启动」。" }),
       el("div", { className: "btn-row" }, [
         el("button", {
@@ -728,13 +728,15 @@ function renderOverviewPage() {
       onClick: () => void api.openExternal("https://www.bilibili.com"),
     }));
   }
-  actions.push(el("button", {
-    type: "button",
-    className: "btn-text",
-    disabled: state.busy,
-    text: "重启本地服务",
-    onClick: () => void runAction("正在重启本地服务", () => api.restartLocalServer()),
-  }));
+  if (conclusion.actionLabel !== "重启本地服务") {
+    actions.push(el("button", {
+      type: "button",
+      className: "btn-text",
+      disabled: state.busy,
+      text: "重启本地服务",
+      onClick: () => void runAction("正在重启本地服务", () => api.restartLocalServer()),
+    }));
+  }
 
   nodes.push(el("div", { className: "btn-row" }, actions));
   return nodes;
@@ -926,9 +928,12 @@ function renderRelayConnectionSection() {
         text: "前往填写服务地址",
         onClick: () => {
           state.relayOverrideOpen = true;
-          switchPage("settings");
+          state.relayOverrideDraft = cfg.relay?.urlOverride || cfg.relay?.defaultUrl || "";
+          if (isCareMode()) render();
+          else switchPage("settings");
         },
       }),
+      ...(isCareMode() && state.relayOverrideOpen ? [renderCareRelayOverrideBox(cfg)] : []),
     ]);
   }
 
@@ -937,14 +942,21 @@ function renderRelayConnectionSection() {
     el("button", {
       type: "button",
       className: "btn-text",
-      text: "修改",
+      text: state.relayOverrideOpen && isCareMode() ? "收起" : "修改",
       onClick: () => {
-        state.relayOverrideOpen = true;
-        state.relayOverrideDraft = cfg.relay?.urlOverride || cfg.relay?.defaultUrl || "";
-        switchPage("settings");
+        if (isCareMode()) {
+          state.relayOverrideOpen = !state.relayOverrideOpen;
+          state.relayOverrideDraft = cfg.relay?.urlOverride || cfg.relay?.defaultUrl || "";
+          render();
+        } else {
+          state.relayOverrideOpen = true;
+          state.relayOverrideDraft = cfg.relay?.urlOverride || cfg.relay?.defaultUrl || "";
+          switchPage("settings");
+        }
       },
     }),
   ]);
+  const careRelayOverrideBox = isCareMode() && state.relayOverrideOpen ? renderCareRelayOverrideBox(cfg) : null;
 
   if (state.authView === "register") {
     const form = el("form", {
@@ -986,8 +998,7 @@ function renderRelayConnectionSection() {
           }
           if (res.ok) {
             setNotice("ok", "注册并登录成功，已启用远程账号服务。");
-            state.lastRelayQuotaRefreshAt = 0;
-            setTimeout(() => maybeRefreshRelayQuota({ force: true }), 0);
+            state.lastRelayQuotaRefreshAt = Date.now();
           } else {
             setNotice(res.partialSuccess ? "warn" : "err", res.message || "注册失败，请稍后重试。");
           }
@@ -1046,6 +1057,7 @@ function renderRelayConnectionSection() {
         }),
       ]),
       relayEndpointNote,
+      careRelayOverrideBox,
     ]);
     return el("section", { className: "panel" }, [form]);
   }
@@ -1070,8 +1082,7 @@ function renderRelayConnectionSection() {
         }
         if (res.ok) {
           setNotice("ok", "登录成功，已启用远程账号服务。");
-          state.lastRelayQuotaRefreshAt = 0;
-          setTimeout(() => maybeRefreshRelayQuota({ force: true }), 0);
+          state.lastRelayQuotaRefreshAt = Date.now();
         } else {
           setNotice(res.partialSuccess ? "warn" : "err", res.message || "登录失败，请稍后重试。");
         }
@@ -1111,6 +1122,7 @@ function renderRelayConnectionSection() {
       }),
     ]),
     relayEndpointNote,
+    careRelayOverrideBox,
   ]);
   return el("section", { className: "panel" }, [loginForm]);
 }
@@ -1443,7 +1455,7 @@ const OFFLINE_CAPABILITY_ROWS = [
   ["观察叙述、推荐理由与建议", "使用本地模板，不生成模型撰写理由"],
   ["浏览分析", "正常（不依赖模型）"],
   ["事实核验", "暂停：无法抽取断言"],
-  ["专业视角", "暂停：显示分析服务尚未配置"],
+  ["事件与视角", "暂停：显示分析服务尚未配置"],
 ];
 
 function renderOfflineSection() {
@@ -3200,7 +3212,7 @@ function renderSettingsPage() {
             onClick: () => commitFontScale(FONT_SCALE_DEFAULT),
           }),
         ]),
-        el("p", { className: "field-hint", style: "margin:6px 0 0", text: "85%–130%（Cmd/Ctrl + 放大，Cmd/Ctrl - 缩小）" }),
+        el("p", { className: "field-hint", style: "margin:6px 0 0", text: "85%–130%" }),
       ]),
 
       el("div", { className: "setting-block" }, [
@@ -3320,7 +3332,7 @@ function renderGuidePage() {
         el("dt", { text: "重置时间" }),
         el("dd", { text: "今日积分与每日检索上限均按北京时间 00:00 重置。" }),
         el("dt", { text: "超额影响" }),
-        el("dd", { text: "额度用完后暂停事实核验、专业视角与推荐理由；本地统计与排序不受影响。" }),
+        el("dd", { text: "额度用完后暂停事实核验、事件与视角与推荐理由；本地统计与排序不受影响。" }),
         el("dt", { text: "检索上限" }),
         el("dd", { text: "博查与 DeepSeek 补查共用每日总上限，设为 0 表示不限。" }),
         el("dt", { text: "统计口径" }),
@@ -3364,7 +3376,7 @@ function renderGuidePage() {
         el("dt", { text: "曝光门槛" }),
         el("dd", { text: "浏览分析单独使用视口可见比例与停留时长门槛，与主画像的 DOM 加载统计区分开；两种口径均不能等同于你已完整阅读过每张卡片。" }),
         el("dt", { text: "类别已知率" }),
-        el("dd", { text: "使用本机 4 层无模型静态分类器识别 13 个类目，零云端 Token 消耗；未命中任何已知特征的条目归为未知或「其他」。" }),
+        el("dd", { text: "使用本机规则分类（不调用模型）识别 13 个类目；未命中任何已知特征的条目归为未知或「其他」。" }),
         el("dt", { text: "结论边界" }),
         el("dd", { text: "事件判定与「这次我看了什么 / 平台正在推荐什么」两栏依据全部由本机代码确定性生成，只描述可观察的现象，不做心理诊断，不推断平台画像。" }),
       ]),
@@ -3431,9 +3443,13 @@ function renderAboutPage() {
   ].filter(Boolean).join(" · ") || "—";
   const hostSummary = host.state === "running"
     ? `运行中 · 127.0.0.1:${host.port || 3789}`
-    : host.state === "port_in_use"
-      ? `端口被占用 · 127.0.0.1:${host.port || 3789}`
-      : `未运行（${host.state || "stopped"}）`;
+    : host.state === "starting"
+      ? "启动中"
+      : host.state === "port_in_use"
+        ? `端口被占用 · 127.0.0.1:${host.port || 3789}`
+        : host.state === "crashed"
+          ? "运行异常"
+          : "未运行";
   const extVer = sync.version || appState.version || "0.1.0";
   const extSyncNote = sync.status === "updated"
     ? "（已更新，请在浏览器扩展页重载）"
@@ -3468,7 +3484,7 @@ function renderAboutPage() {
             "AI Watcher",
             el("span", { className: "about-ver", text: `v${appState.version || "0.1.0"}` }),
           ]),
-          el("p", { className: "about-tagline", text: "面向 B 站网页版的本地推荐观察与事实核验助手" }),
+          el("p", { className: "about-tagline", text: "面向 B 站网页版的按需推荐、浏览观察与事实核验助手" }),
         ]),
       ]),
     ]),
@@ -3637,8 +3653,8 @@ function renderOnboarding() {
         ]),
         el("div", { className: "ob-info-card" }, [
           el("div", { className: "ob-info-title", text: "2. 自定义 API Key（直连自己的服务商）" }),
-          el("p", { className: "ob-info-desc", text: "· 模型接口地址 + 模型名称 + 模型 API Key：负责事实核验抽断言/判立场、专业视角、观察叙述与推荐理由。" }),
-          el("p", { className: "ob-info-desc", text: "· 博查 API Key（来源检索）：负责事实核验与专业视角的公开来源检索；未填写时核验仅提示「待补证」。" }),
+          el("p", { className: "ob-info-desc", text: "· 模型接口地址 + 模型名称 + 模型 API Key：负责事实核验抽断言/判立场、事件与视角、观察叙述与推荐理由。" }),
+          el("p", { className: "ob-info-desc", text: "· 博查 API Key（来源检索）：负责事实核验与事件与视角的公开来源检索；未填写时核验仅提示「待补证」。" }),
         ]),
         el("div", { className: "ob-info-card" }, [
           el("div", { className: "ob-info-title", text: "3. 仅本地分析（不联网、零费用）" }),
@@ -3711,8 +3727,8 @@ function renderOnboarding() {
           el("p", { className: "ob-info-desc", text: "按北京时间统计模型 Token 与每日检索总次数并可自设上限；按需下载开源语音包，为无字幕视频提供纯本机离线转写。" }),
         ]),
         el("div", { className: "ob-info-card" }, [
-          el("div", { className: "ob-info-title", text: "扩展设置 · 显示外观 · 指标说明与关于" }),
-          el("p", { className: "ob-info-desc", text: "统一配置浏览目标、核验护航模式与连续浏览提醒；自定义深浅色主题、字体比例与悬浮球大小；在「指标说明」查阅统计口径，在「关于」页可随时重看本引导。" }),
+          el("div", { className: "ob-info-title", text: "扩展设置 · 显示外观 · 说明与关于" }),
+          el("p", { className: "ob-info-desc", text: "统一配置浏览目标、核验护航模式与连续浏览提醒；自定义深浅色主题、字体比例与悬浮球大小；在「说明」查阅统计口径，在「关于」页可随时重看本引导。" }),
         ]),
       ]),
       el("div", { className: "ob-footer" }, [
@@ -3940,6 +3956,58 @@ const CARE_GOAL_PRESETS = [
 ];
 
 let carePinModalKind = null; // "enter" | "exit" | "parent"
+let carePinReturnFocus = null;
+
+function renderCareRelayOverrideBox(cfg) {
+  return el("div", { className: "field", style: "margin-top:12px;padding-top:12px;border-top:1px solid var(--line)" }, [
+    el("label", { for: "care-relay-override-input", text: "中转服务地址" }),
+    el("input", {
+      id: "care-relay-override-input",
+      type: "url",
+      placeholder: cfg.relay?.defaultUrl || "https://aiwatcher.wubingchen.com",
+      value: state.relayOverrideDraft,
+      onInput: (e) => { state.relayOverrideDraft = e.target.value; },
+      onChange: (e) => { state.relayOverrideDraft = e.target.value; },
+    }),
+    el("div", { className: "btn-row", style: "margin-top:8px" }, [
+      el("button", {
+        type: "button",
+        className: "btn btn-primary",
+        disabled: state.busy,
+        text: "应用地址",
+        onClick: () => void runAction("正在更新服务地址…", async () => {
+          const inputEl = document.getElementById("care-relay-override-input");
+          if (inputEl) state.relayOverrideDraft = inputEl.value;
+          state.relayTestResult = null;
+          const res = await api.setRelayUrlOverride(state.relayOverrideDraft);
+          if (!res.ok) setSectionNotice("settings-relay", "err", res.message || "地址更新失败");
+          else {
+            state.relayOverrideOpen = false;
+            setSectionNotice("settings-relay", "ok", res.changed ? "已更新远程服务地址，请重新登录。" : "远程服务地址未变化。");
+          }
+          return res;
+        }),
+      }),
+      el("button", {
+        type: "button",
+        className: "btn",
+        disabled: state.busy,
+        text: "恢复默认",
+        onClick: () => void runAction("正在恢复默认地址…", async () => {
+          state.relayOverrideDraft = cfg.relay?.defaultUrl || "";
+          state.relayTestResult = null;
+          const res = await api.setRelayUrlOverride("");
+          if (res.ok) {
+            state.relayOverrideOpen = false;
+            setSectionNotice("settings-relay", "ok", "已恢复默认远程服务地址。");
+          }
+          return res;
+        }),
+      }),
+    ]),
+    renderSectionNotice("settings-relay"),
+  ]);
+}
 
 function closeCarePinModal() {
   carePinModalKind = null;
@@ -3949,10 +4017,16 @@ function closeCarePinModal() {
     carePinError.textContent = "";
     carePinError.hidden = true;
   }
+  const restore = carePinReturnFocus;
+  carePinReturnFocus = null;
+  if (restore && typeof restore.focus === "function") {
+    try { restore.focus(); } catch {}
+  }
 }
 
 function openCarePinModal(kind) {
   if (!carePinBackdrop) return;
+  carePinReturnFocus = document.activeElement;
   carePinModalKind = kind;
   carePinInput.value = "";
   carePinError.textContent = "";
@@ -4066,46 +4140,92 @@ if (carePinInput) {
     }
   });
 }
+if (carePinBackdrop) {
+  carePinBackdrop.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !carePinBackdrop.hidden) {
+      e.preventDefault();
+      closeCarePinModal();
+    }
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && carePinBackdrop && !carePinBackdrop.hidden) {
+    e.preventDefault();
+    closeCarePinModal();
+  }
+});
 
 function renderCareOverviewPage() {
   const host = state.app?.serverHost || {};
+  const cfg = state.app?.config || {};
+  const st = state.app?.serverStatus || {};
+  const quota = state.app?.relayQuota || null;
   const paused = state.app?.extensionSettings?.paused === true;
   const goalObj = state.app?.extensionSettings?.goal || null;
   const currentGoal = goalObj?.present ? (goalObj.text || goalObj.goal_text || "") : "";
   const running = host.state === "running";
+  const starting = host.state === "starting";
+  const offlineMode = cfg.mode === "offline";
+  const relayLoggedOut = cfg.mode === "relay" && !cfg.relay?.loggedIn;
+  const relayExhausted = cfg.mode === "relay" && quota && Number(quota.remaining_today) <= 0;
+  const aiReady = st?.ai?.mode === "live";
+  const searchReady = st?.search?.mode === "live";
+  const serviceLimited = running && !paused && (offlineMode || relayLoggedOut || relayExhausted || !aiReady || !searchReady);
 
-  const heroClass = !running ? "care-hero is-err" : paused ? "care-hero is-warn" : "care-hero";
-  const heroTitle = !running
-    ? "保护服务暂时未启动"
-    : paused
-      ? "当前已暂停保护"
-      : "保护已开启，正在为您守护";
-  const heroSub = !running
-    ? "请点击下方按钮重新启动，或让家人帮忙查看连接。"
-    : paused
-      ? "恢复后，看 B 站视频时会自动核对真假并提醒休息。"
-      : `强护航核验已开启${currentBrowseReminder(state.app) > 0 ? `，每看满 ${currentBrowseReminder(state.app)} 分钟会提醒休息` : ""}。`;
+  const heroClass = !running
+    ? (starting ? "care-hero is-warn" : "care-hero is-err")
+    : (paused || serviceLimited)
+      ? "care-hero is-warn"
+      : "care-hero";
+  const heroTitle = starting
+    ? "正在启动保护服务…"
+    : !running
+      ? (host.state === "port_in_use" ? "端口被占用，保护服务未启动" : "保护服务暂时未启动")
+      : paused
+        ? "当前已暂停保护"
+        : offlineMode
+          ? "尚未连接核验服务"
+          : relayLoggedOut
+            ? "账号尚未登录，核验暂不可用"
+            : relayExhausted
+              ? "今日核验额度已用完"
+              : !aiReady
+                ? "核验服务暂不可用"
+                : !searchReady
+                  ? "来源检索暂不可用"
+                  : "保护已开启，正在为您守护";
+  const heroSub = starting
+    ? "请稍等几秒钟，服务启动后会自动开始守护。"
+    : !running
+      ? "请点击下方按钮重新启动，或让家人帮忙查看连接。"
+      : paused
+        ? "恢复后，看 B 站视频时会自动核对真假并提醒休息。"
+        : serviceLimited
+          ? "可请家人在「家长/子女配置 → 服务连接」检查账号或服务连接；恢复前仅保留基础推荐与休息提醒。"
+          : `强护航核验已开启${currentBrowseReminder(state.app) > 0 ? `，每看满 ${currentBrowseReminder(state.app)} 分钟会提醒休息` : ""}。`;
 
-  const heroBtn = !running
-    ? el("button", {
-      type: "button",
-      className: "btn btn-primary care-big-btn",
-      disabled: state.busy,
-      text: "重新启动保护",
-      onClick: () => void runAction("", () => api.restartLocalServer()),
-    })
-    : el("button", {
-      type: "button",
-      className: paused ? "btn btn-primary care-big-btn" : "btn care-big-btn",
-      disabled: state.busy,
-      text: paused ? "立即恢复保护" : "暂时暂停保护",
-      onClick: () => void runAction("", () => api.setCapturePaused(!paused)),
-    });
+  const heroBtn = starting
+    ? null
+    : !running
+      ? el("button", {
+        type: "button",
+        className: "btn btn-primary care-big-btn",
+        disabled: state.busy,
+        text: "重新启动保护",
+        onClick: () => void runAction("正在重新启动保护…", () => api.restartLocalServer()),
+      })
+      : el("button", {
+        type: "button",
+        className: paused ? "btn btn-primary care-big-btn" : "btn care-big-btn",
+        disabled: state.busy,
+        text: paused ? "立即恢复保护" : "暂时暂停保护",
+        onClick: () => void runAction(paused ? "正在恢复保护…" : "正在暂停保护…", () => api.setCapturePaused(!paused)),
+      });
 
   const hero = el("section", { className: heroClass }, [
     el("h2", { className: "care-hero-title", text: heroTitle }),
     el("p", { className: "care-hero-sub", text: heroSub }),
-    el("div", { className: "btn-row" }, [heroBtn]),
+    ...(heroBtn ? [el("div", { className: "btn-row" }, [heroBtn])] : []),
   ]);
 
   const goalPanelChildren = [
@@ -4287,17 +4407,6 @@ api.onStateUpdated((next) => {
   if (active && mount.contains(active) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
   if (state.page === "extension-settings" && state.goalEditing) return;
   render();
-});
-
-api.onShortcut((action) => {
-  if (action?.type === "nav") switchPage(action.page);
-  if (action?.type === "zoom" && state.app) {
-    const cur = currentFontScale(state.app);
-    const nextScale = Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, cur + (action.dir > 0 ? 5 : -5)));
-    if (nextScale !== cur) {
-      void runAction("", () => api.setDisplaySettings({ fontScale: nextScale }));
-    }
-  }
 });
 
 // 概览页 / 用量页可见时每 12 秒轮询本地服务状态（不打中转站）

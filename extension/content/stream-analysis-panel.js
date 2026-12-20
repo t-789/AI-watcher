@@ -336,7 +336,7 @@
     sec.appendChild(h("h2", null, "结论"));
 
     if (events.length === 0) {
-      sec.appendChild(h("p", "stream-analysis-caption", "这次没有判出独立的模型事件。下面的说明仍按情况类型组织，不等同于结论。"));
+      sec.appendChild(h("p", "stream-analysis-caption", "这次暂未观察到明显变化趋势。"));
       return sec;
     }
 
@@ -373,7 +373,7 @@
         box.appendChild(h("p", "stream-analysis-speech-body", "可以稍后点刷新再取，或先看下面的依据。"));
         sec.appendChild(box);
         const row = h("div", "stream-analysis-foot");
-        row.appendChild(refreshButton("刷新"));
+        row.appendChild(refreshButton("重试"));
         sec.appendChild(row);
         return sec;
       }
@@ -591,20 +591,19 @@
   function renderFoot(profile) {
     const sec = h("section", "aw-sec");
     const foot = h("div", "stream-analysis-foot");
-    foot.appendChild(refreshButton("刷新"));
 
     const expression = profile.expression ?? null;
     const ai = profile.ai ?? {};
     let state = "";
     if (expression && expression.reason === "pending") state = pendingExhausted
-      ? "这次没有等到说明 · 可点刷新重试"
+      ? "这次没有等到说明 · 可点击右上角刷新重试"
       : "说明正在生成";
 
     if (state) foot.appendChild(h("span", "stream-analysis-notes", state));
     if (ai.has_key !== true) {
       foot.appendChild(h("span", "stream-analysis-notes", "未连接模型"));
     }
-    sec.appendChild(foot);
+    if (state || ai.has_key !== true) sec.appendChild(foot);
     const scopeNote = profile?.scope?.account_note;
     if (typeof scopeNote === "string" && scopeNote.trim()) {
       sec.appendChild(h("div", "stream-analysis-caption", scopeNote.trim()));
