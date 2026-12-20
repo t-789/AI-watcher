@@ -282,7 +282,7 @@ const CLOSING_EVENT_ANCHOR = Object.freeze({
   F4: /分散|几类|多类|不止一类/,
   F5: /越看越(?:快|急)|后面.{0,6}(?:快|急)|越来越快/,
   F6: /来自.{0,6}推荐|推荐.{0,4}(?:递|给|推)|跟着推荐|推荐里给/,
-  F7: /同一个视频|同一条.{0,6}(?:又|再次)|换过?位置|重复出现/,
+  F7: /同一个视频|同一条.{0,6}(?:又|再次)|换过?位置|换了?位置|摆到过.{0,8}位置|不止一个位置|重复出现/,
 });
 
 const SEARCH_ANCHOR = /搜过|搜了|搜索|自己找|找过|找过东西/;
@@ -306,5 +306,13 @@ export function closingTextOk(focus, text) {
     return anchor ? anchor.test(s) : true;
   }
   const anchor = CLOSING_EVENT_ANCHOR[id];
-  return anchor ? anchor.test(s) : true;
+  if (anchor && anchor.test(s)) return true;
+  // 收口点可以是“主事件 + 一条反差”。最后一句落到反差事件上也说明它抓住了一个
+  // 实际成立的点，不应因为没重复主事件而判成通用收口；P4 的事件结论仍覆盖主事件。
+  const secondary = focus.secondary_event_id;
+  if (secondary) {
+    const secondaryAnchor = CLOSING_EVENT_ANCHOR[secondary];
+    if (secondaryAnchor && secondaryAnchor.test(s)) return true;
+  }
+  return anchor ? false : true;
 }

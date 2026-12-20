@@ -72,7 +72,9 @@ export function createProfileService({
   const EXPRESS_JOB_MAX = 16;
   const EXPRESS_INLINE_WAIT_MS = 300;
   const EXPRESS_RETRY_MS = 60 * 1000;
-  const EXPRESS_JOIN_VERSION = "v1";
+  // P4（v2）、P4.1（v3）、实测后的载荷收紧（v4）、P4.2 核心改选（v5）与 P4.3 F5 范围头（v6）
+  // 都改了生产表述；升版本避免同进程复用旧 readout。
+  const EXPRESS_JOIN_VERSION = "v6";
   /**
    * 取数窗口：**30 天**（够判定层的三个窗：now 7 天 + prev 7 天 + ref 7 天 = 21 天，再留余量）。
    * 为什么不是 7：判定层要拿"这一段"和"上一段"比（`windowsOf` 的 now = [T-7d, T)，prev = [T-14d, T-7d)），

@@ -164,7 +164,7 @@ test("桌面端「扩展设置」导航位置、扩展抽屉简化及多视角�
   assert.match(overlay, /tabButton\(nodes\.tabs, tabs, "verify", "内容核验"/);
   assert.doesNotMatch(overlay, /tabButton\(nodes\.tabs, tabs, "settings"/);
   assert.doesNotMatch(overlay, /settingsPane|feedbackSlot|renderFeedback/);
-  assert.match(overlay, /请回到桌面端「扩展设置」设置目标/);
+  assert.match(overlay, /前往桌面端「扩展设置」/);
   assert.match(overlay, /请回到 AI Watcher 桌面端「扩展设置」设置目标后查看对照/);
   assert.match(overlay, /syncVerifySettingsFromServer/);
 

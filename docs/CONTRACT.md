@@ -449,7 +449,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 判定层只产出结构化结论；用户读到的每个字都由表述层按「事实单」生成。
 **2026-12-12（表述层四步改造，定稿见 `counter/调优/12_表述定稿_五步与示例.md`）**：
 
-- 解读从"每条主结论一段、段首报名字"改成**固定四步**：① 你实际做的 → ② 平台那边 → ③ 对照 → ④ 结论（命名 + 机制 + 收口）。`readout` 仍是 `string[]`，**四段**。
+- 解读从"每条主结论一段、段首报名字"改成**固定四步**：① 你实际做的 → ② 平台那边 → ③ 对照 → ④ 结论（命名 + 机制 + 收口）。`readout` 仍是 `string[]`，**四段**。P4（2026-12-19）起，生产事实单的④改为事件结论，旧“命名 + 机制 + 收口”只保留给未迁移调用方。
 - 概览改成 **⑤ 建议 + 一句理由**，**零数字**；`direction` / `criteria` 永不产出（前端标题写死为「你想看的方向」「按你写的判据」）。
 - 建议走**本地**拼的 `profile.advice`（见下一节），不经模型。
 - 事实单新增 `base`（基础事实，每份都在）、`stages`（四步事实组）、`main_type`（主类型：`mismatch/optional/skim/vanish/aligned/none`）、`unopened`（出现过但一条没点开的类目）、`advice`。`none` 是"无可说"：只有当行为确实满足空点条件（点开少、看到底少或划得快）时才选 `skim`，不会因为供给侧存在 C09/C10 就补判空点；`none` 不写机制，也不能说"记录太少"（已有成立结论时）。
@@ -459,12 +459,12 @@ CREATE TABLE IF NOT EXISTS verify_progress (
   - `conditions`：`stages.did` / `stages.platform` 中的记录事实与条件，每条 `{text, from, is_event:false}`。**“没看完 / 没搜过 / 有类没点开”只能出现在这里**，不能因为条件成立就写进 `events`。
   - `condition_flags`：`{no_completion, no_search, unopened_categories}`，只用于界面说明这些是记录条件。它们不改变现有 98% 完成度、`N_MIN`、`ACC_MIN` 等任何阈值。
   - **结论对象**：`profile.conclusion` 由本地 `event_report` 生成，`kind: "event" | "no_event"`，带 `event_count / core_event / other_events / state`。`core_event` 与 `other_events` 只含实际事件；`state: {main_type, type_label, role:"diagnostic"}` 是情况诊断，不是结论；没有事件时为 `no_event`，不得拿 `optional` / `skim` 补位。
-  - 面板在“说明”之上先渲染 `profile.conclusion`，没有事件时如实说“没有判出独立的模型事件”；四段说明全部保留（动作 / 平台 / 对照 / 情况与收口），不隐藏第④段。`expression` 内部的旧 `conclusions.verdict` 仍负责情况状态句，P4（把第④段首句改成事件结论）仍未实施。
-  - **机制/建议依据**：旧四段中的机制仍按情况类型生成，说明区明确标注；`profile.advice` 带 `basis:"main_type"`，概览明确标注“按情况类型给出，不是上方的模型事件结论”。本轮不改建议生成规则。
+  - 面板在“说明”之上先渲染 `profile.conclusion`，没有事件时如实说“没有判出独立的模型事件”；四段说明全部保留（动作 / 平台 / 对照 / 事件结论），不隐藏第④段。P4（2026-12-19）已实施：生产事实单的第④段首句改为事件结论；旧 `conclusions.verdict` 与旧状态句只保留给未迁移调用方。
+  - **机制/建议依据**：旧的机制生成仍按情况类型；实测发现它不是事件级机制，模型会反复照抄供给原句，因此 P4 当前不把这段旧机制送进模型，④只保留事件句。`mechanism_copy` / `event_definition_lead` 保留为校验兜底；以后接入事件级机制时再按事件开启。`profile.advice` 带 `basis:"main_type"`，概览明确标注“按情况类型给出，不是上方的模型事件结论”。本轮不改建议生成规则。
   - `profile.scope` 说明取数范围：`{window_days:30, runs:"all", account:"not_separated", account_note}`。当前不采集 B 站账号标识，同一数据目录下的多个账号会合并分析。
 - 解读请求通过 `ai.js` 传 `reasoning_effort="none"` 要求不展开思考，避免长提示词在思考态下超过 45 秒单次超时；上游不支持该参数时由 `ai.js` 自动去掉并重试。LLM 出口统一固定 `temperature: 0`；表述层不再传会被忽略的温度参数，也不存在逐轮降温表。
-- 结论契约（2026-12-15，仅生产事实单开启 `conclusion_contract: true`）：**这里的 `conclusions` 是 `expression` 内部旧结构**，不是对外的事件结论；对外结论是 `profile.conclusion`。`conclusions.verdict` 仍把 `main_type` / `none` 子类映射成旧四段第一句的状态，`conclusions.findings` 把 `judgements.main` 映射成必须体现的主要模型发现。第④段第一句仍按旧契约表达主类型状态，四段必须用日常说法覆盖 findings；不要求内部名称原样出现。旧调用方与固定测试样本不带该标记，保持旧校验语义。P4（把第④段本身改成事件结论）尚未实施。
-- **收口焦点（2026-12-18，P3.5）**：`buildFactSheet()` 新增 `closing_focus`，由实际事件、少量记录上下文（是否搜过、意图 mode/reason）计算，不改四段结构。它给出 `kind`（`event` / `no_event`）、`angle`、主事件 `event_id / event_name / event_statement`、可选反差 `secondary_event_id / secondary_event_name`、`points`（收口应落到的短事实点，不是成品句）与 `reason`（仅 C29 校验用）。`payloadOfReadout` 带 `closing_focus`；`event_report` 与 `event_conclusion` 仍不进模型载荷。`validateReadout` 在结论契约下检查第④段最后一句是否落到这个点，失败记 `closing_missing`；没有事件时不检查。`search_return` 会在“搜过但点开的仍基本来自推荐”的基础上再带一个不重复状态句的事件（优先非 C29）。
+- 结论契约（2026-12-15，仅生产事实单开启 `conclusion_contract: true`）：**这里的 `conclusions` 是 `expression` 内部旧结构**，不是对外的事件结论；对外结论是 `profile.conclusion`。P4（2026-12-19）起，P4 载荷不再带 `conclusions` / `stages.verdict`，只带 `event_conclusion`（`core_event` / `other_events`，不含 `state`）；第④段第一句必须是实际事件（无核心时至少一件 other_events，无事件时明确说没有）。旧 `conclusions.verdict` 仍由未迁移调用方和固定测试样本使用，生产不送回模型。四段仍用日常说法覆盖事件；不要求内部名称原样出现。
+- **收口焦点（2026-12-18，P3.5；2026-12-19 P4 起仅保留给旧路径）**：`buildFactSheet()` 仍产出 `closing_focus`，由实际事件、少量记录上下文（是否搜过、意图 mode/reason）计算。P4 载荷不送 `closing_focus`，④不再强制单独的收口/总结句，`closing_missing` 只对未迁移调用方生效；旧路径保留 `closing_focus` 与最后一句校验。`event_report` 仍不进模型载荷；P4 的 `event_conclusion` 进入载荷（剥离 `state`）。`search_return` 由旧收口逻辑保留。P4 校验改为：④首句必须落到实际事件；旧模板/旧状态句、句内换词重复、条件复述、③→④小句搬运、`没对上` 误判、mixed 关系写成“在收”或“别的类没有出现”、评价式总结句均判废。P4.1 再增：载荷先剔除析取事件中未被本次事实支持的支；事件首句不得整条照抄带“或者”的事件定义；④不得整句照抄 `mechanism.parts`（短于 12 字或属于事件本身的短语除外）；P4 不设字数下限，④可以只有一句。P4.2 增核心选择：当前核心为 C09 且 F5 为 main 事件时改选 F5，并同步 `event_report` 核心标记。P4.3 增输出收尾：F5 核心的 `readout[3]` 在通过校验后由代码补固定范围头“最近一次翻看里，”；原事件句不改，模型已写范围时不重复加，其它核心和未迁移路径不变。
 - 推荐主画像叙述在 `summary.exposure_available=false` 时不得把"样本不够算分布"写成"主题识别不出"（`known_topic_ratio` 可能仍为 1）；这种叙述整句作废，由本地模板兜底，建议与推荐理由不受影响。
 - **名字覆盖已废**：解读不再要求出现结论名（那会逼出术语标题段）；完整性改由"每条主结论一条依据 + 四步结构齐全"保证。2026-12-15 起生产事实单额外启用**结论契约**：它检查的是主结论语义和 findings 语义，不是内部结论名，因此不会把术语标题段带回来。
 - `models_version` **仍是 `newlogic/v1`**：只增字段与改表述，未改既有字段含义；升版会打破 `tests/stream-analysis/server.test.js` 里写死的断言，而测试由用户维护。
@@ -476,13 +476,13 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `analysis_state` | string \| 缺省 | 新增（2026-12-18）：`ok / insufficient / no_claims / no_main`；由服务端根据现有样本门槛先判定，和 `reason` 分开。没有模型 Key 的路径不提供此字段，避免把“未连接模型”盖成“数据不足” |
 | `blockers` | `{code, text, count?, need?}[]` | 新增；`insufficient` 时说明差多少曝光或点开（`few_samples` / `few_opens`），`no_claims` / `no_main` 说明缺什么结论；模型可给 `no_claims` 只有旧客户端兼容用 |
 | `pending` | boolean | 只有 `reason="pending"` 时为 `true`：**当前这张事实单**确有模型任务在跑，下一次轮询再来取 |
-| `readout` | `string[]` | 说明：**正好四段**（①你实际做的 ②平台那边 ③对照 ④情况与收口），**不含数字、不含口径词**；③ 只讲关系不下判断，④ **第一句是情况状态句**，其后是机制（若有）与收口；最后一句必须落到 `closing_focus.points`；类目最多三个且 ④ 里不出现 |
+| `readout` | `string[]` | 说明：**正好四段**（①你实际做的 ②平台那边 ③对照 ④事件结论），**不含数字、不含口径词**；③ 只讲关系不下判断；P4 的④**第一句是实际事件**（无核心时至少一件 other_events；无事件时明确说没有），不再使用 optional / skim 状态句，可以只有一句，也不设字数下限，不强制单独的收口/总结句；P4 当前不把旧的情况类型机制送进模型，④只保留事件句；带“或者/或是”的事件载荷只保留本次事实支持的一支；机制原句复制与整条事件定义照抄由校验器兜底；旧调用方仍按旧状态/机制/收口校验；类目最多三个且 ④ 里不出现 |
 | `evidence` | `{claim_id, text}[]` | 依据：每**条主结论 1 句**（支撑结论最多 2 句），**含精确数字**，数字必须来自该结论的 stat |
 | `overview` | `{headline?, basis?}` | 概览：**⑤ 建议 + 一句理由**，**零数字**，本地组装不经模型；`direction` / `criteria` 永不产出；建议本身另见 `profile.advice` |
 | `model` | `string \| null` | 实际产出这份结果的模型名 |
 | `cached` | boolean | 是否命中缓存（事实单哈希 + 端点×模型身份） |
 | `partial` | boolean | `true` 表示**有一段没通过措辞规则被略去**，但主结论全部点名、每条主结论都有依据（`reason="ok_partial"`）；`available` 仍为 `true`。少的是措辞不合规的那一段，不是结论 |
-| `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉。结论契约的 `conclusion_missing` / `finding_missing:<id>` / `conclusion_contradiction` / `closing_missing` 也在其中 |
+| `dropped` | `{where, why}[]` | **只进诊断**：哪一块被哪条规则丢掉。结论契约的 `conclusion_missing` / `finding_missing:<id>` / `conclusion_contradiction` / `closing_missing` 也在其中；P4.1 的 `event_definition_lead` / `mechanism_copy:<part>` 同样在此列出 |
 | `coverage_missing` | `string[]` | **兼容字段，当前恒为空**（旧名字覆盖校验已废；结论契约另走 `dropped`） |
 | `judgement_missing` | `string[]` | **兼容字段，当前恒为空**（同上） |
 | `overview_ok` | boolean | 概览是否组装出来了（与解读可用性独立） |

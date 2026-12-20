@@ -374,8 +374,16 @@ test("桌面端服务托管：意外退出后在次数上限内自动重启并�
 
   const initial = await host.start();
   assert.equal(initial.ok, true);
-  await new Promise((r) => setTimeout(r, 700));
-  const starts = Number(readFileSync(counterFile, "utf8"));
+  let starts = 0;
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    starts = Number(readFileSync(counterFile, "utf8"));
+    if (starts >= 3 && host.getInfo().state === "crashed") break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  // 再等一个轮询间隔，确认达到上限后没有继续重启。
+  await new Promise((r) => setTimeout(r, 100));
+  starts = Number(readFileSync(counterFile, "utf8"));
   assert.equal(starts, 3, "初次启动 1 次 + 最多自动重启 2 次");
   assert.equal(recovered, 2);
   assert.equal(host.getInfo().state, "crashed");

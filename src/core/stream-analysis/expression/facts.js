@@ -219,6 +219,11 @@ export function buildFactSheet(models, options = {}) {
     report: eventReport,
     state: { main_type: stages.main_type, type_label: stages.type_label },
   });
+  // 核心在 P4.2 里可能从 C09 改到 F5；事件报告的核心标记必须跟随，不能只改结论对象。
+  if (eventConclusion.core_event?.id) {
+    eventReport.core_event_id = eventConclusion.core_event.id;
+    for (const event of eventReport.events) event.is_core = event.id === eventConclusion.core_event.id;
+  }
   // 收口焦点（2026-12-18）：只决定第④段最后一句“落在哪件事上”，不改四段结构。
   // 它是事件投影 + 记录上下文，不新增结论；没有事件时明确 no_event。
   const closingFocus = buildClosingFocus({

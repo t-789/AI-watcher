@@ -164,13 +164,13 @@ node ignore/temp/newlogic-ball-e2e.mjs               # 19 项，隔离 Chrome + 
 
 ### 9.1 事件与记录分层（2026-12-18）
 
-`buildFactSheet()` 除了表述层输入，还产出 `event_report`（纯本地投影，不进 `payloadOfReadout`）与 `event_conclusion`：
+`buildFactSheet()` 除了表述层输入，还产出 `event_report`（纯本地投影，不进 `payloadOfReadout`）与 `event_conclusion`。P4（2026-12-19）起，生产事实单的 `event_conclusion` 进入 `payloadOfReadout`（剥离 `state`），成为第④段的唯一结论来源：
 
 - `events` 只来自 `claims` / `forms` 里实际成立的事件；`core_event_id` 来自 `judgements.main`。
 - `conditions` 来自 `stages.did` / `stages.platform`，每条 `is_event:false`；搜索为 0、完成数为 0、未点开类目、点开较少等记录都只能落在这里。
 - `profile.conclusion` 来自 `event_conclusion`：`kind` 只能是 `event` / `no_event`；`core_event` / `other_events` 只含实际事件；`state` 仅作情况诊断（`role:"diagnostic"`）。没有事件时是 `no_event`，不用 `optional` / `skim` 补位。
-- 面板先显示 `profile.conclusion`（标题“结论”），再显示完整的四段 `expression.readout`（标题“说明”）；④ 的状态/机制/收口不再隐藏。第④段最后一句由 `closing_focus` 的实际事件点决定（2026-12-18），旧四段的状态句与 `conclusions.verdict` 契约仍保留（P4 暂缓）。旧建议带 `basis:"main_type"`，概览明确标注按情况类型给出。
-- `closing_focus` 只进入模型载荷，不进入界面；`event_report` / `event_conclusion` 仍不进模型载荷。它由实际事件、搜索记录、意图 mode/reason 计算，`points` 是短事实点（不是成品句）；`validateReadout` 用它校验第④段最后一句，失败记 `closing_missing`。
+- 面板先显示 `profile.conclusion`（标题“结论”），再显示完整的四段 `expression.readout`（标题“说明”）；④ 不再使用 optional / skim 状态句。P4 的④继续保留四段结构：第一句是实际事件（无核心时至少一件 other_events；无事件时明确说没有），可以只有一句，不强制单独的收口/总结句。P4.1 起不设字数下限；事件命题带“或者/或是”时，载荷只保留这次事实支持的一支；实测后 P4 不再把旧的情况类型机制送进模型，④只保留事件句，机制复制与事件定义照抄仍由校验器兜底。P4.2 起核心选择避免②/④重复：当前核心 C09 且 F5 为 main 时改选 F5，`event_report` 同步。P4.3 起，F5 核心的④首句由代码补“最近一次翻看里，”这一范围头，事件句原文不改；其它核心不变。旧 `conclusions.verdict` 与旧收口只保留给未迁移调用方。旧建议带 `basis:"main_type"`，概览明确标注按情况类型给出。
+- P4 载荷带 `event_conclusion`（剥离 `state`）与 `mechanism: { ok:false, parts:null }`（旧情况类型机制暂不启用）；不带 `conclusions`、`stages.verdict`、`closing_focus`。`event_report` 仍不进模型载荷。旧路径的 `closing_focus` 只进入旧载荷，不进入界面；`validateReadout` 在 P4 下不再检查 `closing_missing`，而是检查事件首句、旧模板句、句内/跨段重复、条件复述、mixed 关系与评价式总结句；P4.1 再检查事件定义整条照抄与机制原句复制。`closing_focus` 仍由实际事件、搜索记录、意图 mode/reason 计算，供旧路径使用。
 - 纠正一处字段语义：`med_dwell_s` 是卡片可见时长（F1/F5 用），不是点开后的播放时长；“点开就划走”和空点第二分支改用 `med_play_s`。这避免 F2「看得完整」与 `skim`「没有真正看进去」同时出现（2026-12-18，P3.5 附带）。
 - 真实取数范围写在 `profile.scope`：本机最近 30 天、跨全部运行记录、不区分 B 站账号。
 

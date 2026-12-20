@@ -111,7 +111,16 @@ export function buildEventConclusion({ report = null, state = null } = {}) {
   let found = null;
   if (state?.main_type === "mismatch") found = find("C29");
   if (!found && state?.main_type === "vanish") found = find("C15") ?? find("C28");
-  if (!found) found = events.find((e) => e?.is_core === true) ?? null;
+  if (!found) {
+    const current = events.find((e) => e?.is_core === true) ?? null;
+    // P4.2：C09 是平台供给模式，已写在②；把它当核心会让④复述②。
+    // 当前数据里 F5 是唯一既不重复②、也不重复③的 main 事件；F6 会复述③，F7 是 support。
+    // 因此只在当前核心是 C09 且 F5 是 main 事件时改选 F5；其余情况保持原核心。
+    const f5 = current?.id === "C09"
+      ? events.find((e) => e?.id === "F5" && e?.tier === "main")
+      : null;
+    found = f5 ?? current;
+  }
 
   const core = found ? { ...found, is_core: true } : null;
   const other = events

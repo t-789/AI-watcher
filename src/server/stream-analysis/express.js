@@ -77,14 +77,18 @@ import { validateReadout } from "../../core/stream-analysis/expression/validate.
 //   points 是这次真实成立的事件/记录点，④ 最后一句必须落到它上面；旧示范里的通用收口
 //   不再当标准。收口仍由模型自己写，代码不提供成品句。
 // v28 的其它规则（长度、机制、类目、因果、语域）保持原样。
-export const EXPRESS_PROMPT_VERSION = "v29";
+// v31（2026-12-19，P4.1）：P4 去掉旧字数目标，不设下限；带“或者”的事件命题只写这次事实支持的一支。
+//   实测后 P4 暂不送旧的情况类型机制（payload 的 mechanism.ok=false），④只留事件；
+//   机制原句复制与事件定义整条照抄由校验器兜底。
+export const EXPRESS_PROMPT_VERSION = "v31";
 // 2026-12-15：v20/v21 的合格率与跨场景相似度是在 temperature=0 下取得的——ai.js 是唯一
 // LLM 出口，请求体固定 temperature: 0（从不读取调用方的 temperature）。旧的
 // EXPRESS_TEMPERATURES 逐轮降温表是死代码，已删除；表述层是正确性导向，不靠采样温度
 // 制造差异。若未来要做同场景重写多样性，必须单独做对照实验，不能重新默默打开温度。
 const MAX_ATTEMPTS = 6;
 
-const READOUT_PROMPT = [
+// 旧提示词：只给未迁移调用方/fixed fixtures；生产走 P4_READOUT_PROMPT。
+const LEGACY_READOUT_PROMPT = [
   "你是中文写作助手。你要写一份这一个月的情况说明：四段，读者是普通用户，没有技术背景。",
   "你只能使用输入里给出的事实；不得新增事实、不得改动数字、不得解释数字是怎么算出来的。",
   "",
@@ -289,6 +293,84 @@ const READOUT_PROMPT = [
   "**每次都要输出完整的四段 readout（①→④），不要只输出被改的那一段**——漏段会让整份解读作废。",
 ].join("\n");
 
+// P4（2026-12-19）：结论层已经改成事件结论，旧四段仍然按“状态句 + 机制 + 收口”写，
+// 会把 optional 状态和记录条件重复成 AI 腔。生产事实单带 event_conclusion 时改用本提示词：
+// ①②③不变，④的第一句只写实际事件（核心事件；无核心时至少一件 other_events；无事件时明确说没有），
+// 机制只在 mechanism.ok=true 且能直接解释核心事件时改写一句；实测发现旧情况类型机制会反复被照抄，
+// 所以当前 P4 不把它送进来；只为以后事件级机制保留入口。不为了字数补收口、总结或旧机制。
+// 这里故意不放完整示范句和反例句：v20 的实测已经证明，提示词里只要出现一句完整人话，
+// temperature=0 的模型就会把它当模板抄；P4 只用字段、角色和判据来约束。
+export const P4_READOUT_PROMPT = [
+  "你是中文写作助手。你要写一份这段时间的情况说明：四段，读者是普通用户，没有技术背景。",
+  "你只能使用输入给出的事实；不得新增事实、不得改动数字、不得解释数字是怎么算出来的。",
+  "",
+  "## 唯一结论来源",
+  "- 输入里的 `event_conclusion` 是唯一结论。没有 `conclusions`；不要把旧状态、情况类型、诊断、机制名、记录条件当成结论。",
+  "- `event_conclusion.kind = event` 时：第④段第一句必须说出 `core_event` 这件事；",
+  "  `core_event` 为 null 时，第一句点出 `other_events` 里至少一件实际成立的事，不要硬造一个核心。",
+  "- `event_conclusion.kind = no_event` 时：第④段第一句明确说这段时间没有出现能单独说的情况；",
+  "  不得用 `optional` / `skim` 等状态、也不得用①②③的记录补一个结论。",
+  "- 用日常语言把事件说出来；不要用内部编号、字段名或事件名当小标题，不要只把字段原文贴出来。",
+  "- 事件命题里带“或者 / 或是”时，不要整条照抄；根据 `core_event.fact` 和这次证据，只写已经成立的那一支。",
+  "",
+  "## 四段各写什么",
+  "### ① 你实际做的",
+  "- 主语必须是“你”，只写动作：点开了多少（相对量）、有没有看到底、翻得快不快、有没有自己搜/自己挑。",
+  "- 不写停留秒数、注意力、完成率、占比这类度量；不要以时间词开头。",
+  "### ② 平台那边",
+  "- 主语必须是“平台”或“它”，只写可核对的事：给了哪几类、哪一类连着几条、别的类有没有出现、比上一段多了还是少了。",
+  "- 只说平台给了什么；不写平台意图。输入没有的类目一个字都不许补。",
+  "### ③ 对照",
+  "- `stages.contrast.relation` 是关系类型，必须按它说，不能换成别的类型：",
+  "  same = 它给什么你就点什么；mixed = 它还给过别的类、你一条没碰（你点的仍基本来自它）；",
+  "  opposite = 你点开的多数不是它推的；flat = 它只给了一类、你没得挑；",
+  "  narrowing = 能看到的类比上一段少了。",
+  "  mixed 不许说“在收/收窄/对得上”；只有 narrowing 才说“在收”。",
+  "- 不下判断、不给名字、不点类目名。",
+  "- 不写总结句、定义句或文章结构句。",
+  "- ③ 和 ④ 不能说同一句话。",
+  "### ④ 事件结论",
+  "- 第一句必须是事件结论（见上），不是“点开多少 / 看完多少 / 搜过没有”的记录，也不是 `optional` / `skim` 等状态。",
+  "- 第一句不要用时间词开头（不用“这段时间 / 这一段时间 / 这半个月 / 这一个月 / 这一阵”开头）；直接说事件。",
+  "- 第一句之后，只有在 `mechanism.ok = true` 且 `mechanism.parts` 能直接解释这次 `core_event` 时，才用一句自己的话解释。",
+  "  `mechanism` 只是在重复记录、说明另一件事，或者解释不了核心事件时，就不写；④只保留事件句。",
+  "  判断标准：把这句话和核心事件放在一起，能回答“这件事为什么成立”；如果只是另一条并列事实，就不写。",
+  "  不得照抄 `mechanism.parts` 的原句；只能改写，且不要逐条复述。",
+  "- ④ 不写单独的收口或总结句；结尾落在实际事件或机制解释上。④ 可以只有一句事件结论；不要为了凑字数再补总结或复述。",
+  "- `core_event` 是 C29 时，优先只用一句“你想……，可……”把目标和事件放在一起；不要再写第二句复述同一类、热度或完成度。",
+  "- 不把①②③的事实再念一遍；不写编号列举、分点总结或总结式收口；",
+  "  不写通用收口、总结腔、对偶装饰。",
+  "- ④ 不点类目名；类目只允许在 ② 出现。",
+  "",
+  "## 语域和硬规则",
+  "- 书面、平实、具体，像一份写得清楚的情况说明；不像聊天，也不像公文。",
+  "- 不用空转抽象、机械标记或每份都一样的连接句；同一个意思只说一遍。",
+  "- 不用内部词（方向 / 动作 / 形态 / 占比 / 重合度 / 等效类目数 / 停留 / 窗口 / 事件 / 成立 / 判据 / 阈值 / 权重 / 样本等）。",
+  "- 正文零数字；数量用相对量：好几类 / 大半 / 连着好几条 / 几乎没有。",
+  "- 不评价人、不诊断情绪、不推断平台意图、不预测未来、不给建议；不写心理诊断、替用户认定想法或价值判断。",
+  "- 不用评价或总结语；只写具体关系和具体事件。",
+  "- 只写记录里看得见的动作和页面事实；不写平台动机或效果。",
+  "- 不要写记录不足或类似的第五段；`readout` 只有四段，没有第五段。",
+  "",
+  "## 长度与格式",
+  "- 不设字数下限。每段只承担一个角色，能一句说清就不写第二句；④可以只有一句事件结论。",
+  "- 不为长度补收口、总结、机制或重复；宁可留白，也不拿形容词凑字数。",
+  "- 只输出一个 JSON 对象，键只能是 `readout` 和 `evidence`；`readout` 必须**正好四个字符串**，顺序固定。",
+  "  每段开头不要写“第几段”，不要写小标题；不要输出空字符串，也不要输出第 5 个字符串。",
+  "- `evidence` 必须是数组，每项必须正好是 `{\"claim_id\":\"...\",\"text\":\"...\"}` 两个键；",
+  "  不要用 `main` / `stats` / `id` / `readout_claims` 这些键。每条 main 结论一条依据，用该结论自己的 stats 原句；support 可选，最多两条。",
+  "",
+  "## 输入字段",
+  "- `base` / `stages.did` / `stages.platform` / `stages.contrast`：①②③的事实。",
+  "- `mechanism`：`ok` 和 `parts`；`ok=false` 时不许写因果；`ok=true` 时也只在它能直接解释核心事件、且给出新关系时改写一句。",
+  "- `event_conclusion`：唯一结论来源；`kind`、`core_event`、`other_events`。",
+  "- `main` / `support`：依据和 stats。",
+  "- `intent`：用户选中的目标；`mismatch` 时 ③ 或 ④ 必须说出“你想……”，但不要写成状态名。",
+  "- `type_label` 不在这里；不要写记录不足。",
+  "",
+  "每次都要输出完整的四段 readout（①→④），不要只输出被改的那一段。",
+].join("\n");
+
 // 概览（方向建议）在 2026-12-12（输入减法）后为空：它原来是"四个动作的固定说法 + 方向覆盖 + 判据"
 // 三块本地拼成的，三块全部随目标侧输入删除（台账 19 号）。面板拿不到 overview 就只显示一句
 // 「这次没有可以给的方向建议。」，不需要改前端。补回方案：G-1 意图 → 形态预期。
@@ -309,8 +391,108 @@ function withStats(sheet, list) {
   }));
 }
 
-/** 载荷：四步的事实组 + 依据。**不带 advice**——建议由本地拼，模型连提都不该提（v11）。 */
+/** 生产 P4：结论层是事件结论；旧结论对象只给未迁移调用方。 */
+function isP4Sheet(sheet) {
+  return sheet?.conclusion_contract === true && sheet?.event_conclusion != null;
+}
+
+// P4.3（2026-12-19，仅收尾）：F5 来自最近一次翻看的两个半段，①②③来自 30 天窗口。
+// ④已经由模型写成事件句，这里只补“是哪一次翻看”的范围头，不改事件句、不重跑模型；
+// 其它核心和未迁移路径保持原样。只加在通过校验的文本上，避免影响已有校验。
+const F5_CORE_SCOPE = "最近一次翻看里，";
+const F5_SCOPE_LEAD = /^(?:最近一次(?:翻看|浏览)(?:里|中|时)?|这一次(?:翻看|浏览)(?:里|中|时)?|同一次(?:翻看|浏览)(?:里|中|时)?)[，,]/;
+
+/** F5 核心的第④段补固定范围头；已经点过范围的不重复加。 */
+function applyCoreScope(checked, sheet) {
+  if (!checked || checked.available !== true || !isP4Sheet(sheet)) return checked;
+  if (sheet.event_conclusion?.core_event?.id !== "F5") return checked;
+  const readout = Array.isArray(checked.readout) ? checked.readout.slice() : [];
+  const fourth = readout[3];
+  if (typeof fourth !== "string" || !fourth.trim() || F5_SCOPE_LEAD.test(fourth.trim())) return checked;
+  readout[3] = F5_CORE_SCOPE + fourth;
+  return { ...checked, readout };
+}
+
+function textTrigrams(value) {
+  const t = String(value ?? "").replace(/[\s，。；、！？：,.!?;:'"“”‘’（）()]/g, "");
+  const set = new Set();
+  for (let i = 0; i + 3 <= t.length; i += 1) set.add(t.slice(i, i + 3));
+  return set;
+}
+
+/** 析取事件只把这次 fact 支持的那一支交给模型；找不到支持支时保留原命题，交给校验器硬拦。 */
+function supportedEventStatement(statement, fact) {
+  const branches = String(statement ?? "").split(/或者|或是/)
+    .map((s) => s.trim().replace(/[，,；;、]+$/u, ""))
+    .filter(Boolean);
+  if (branches.length < 2) return statement ?? null;
+  const factGrams = textTrigrams(fact);
+  if (!factGrams.size) return statement;
+  let best = null;
+  let bestScore = 0;
+  for (const branch of branches) {
+    const grams = textTrigrams(branch);
+    if (!grams.size) continue;
+    let overlap = 0;
+    for (const gram of grams) if (factGrams.has(gram)) overlap += 1;
+    const score = overlap / grams.size;
+    if (score > bestScore) {
+      best = branch;
+      bestScore = score;
+    }
+  }
+  return bestScore > 0 ? best : statement;
+}
+
+function p4EventForModel(event) {
+  if (!event || typeof event !== "object") return null;
+  return {
+    id: event.id ?? null,
+    name: event.name ?? null,
+    statement: supportedEventStatement(event.statement, event.fact),
+    fact: event.fact ?? null,
+    kind: event.kind ?? "pattern",
+    strength: event.strength ?? "hint",
+    tier: event.tier ?? null,
+  };
+}
+
+/** 主/支撑结论也带 statement；P4 不能在这里把未成立的析取支漏给模型。 */
+function p4WithStats(sheet, list) {
+  return withStats(sheet, list).map((entry) => ({
+    ...entry,
+    statement: supportedEventStatement(entry.statement, entry.fact),
+    judgement: supportedEventStatement(entry.judgement, entry.fact),
+  }));
+}
+
+/** 载荷：P4 只把事件结论送进模型，不再带旧状态/旧结论；旧调用方保持 v29 形状。 */
 export function payloadOfReadout(sheet) {
+  if (isP4Sheet(sheet)) {
+    const ec = sheet.event_conclusion ?? {};
+    return {
+      base: sheet?.base ?? null,
+      // ①②③的事实照旧；不再带 verdict（main_type / 状态），避免模型又把它当结论。
+      stages: {
+        did: sheet?.stages?.did ?? [],
+        platform: sheet?.stages?.platform ?? [],
+        contrast: sheet?.stages?.contrast ?? null,
+      },
+      // P4 的旧机制来自情况类型（不是事件级）；实测模型会反复照抄供给原句。
+      // 先不把这段诊断机制送进 P4 表述层，④只保留事件结论。
+      mechanism: { ok: false, parts: null },
+      intent: { state: sheet?.intent_form?.state ?? null, mode: sheet?.intent_form?.mode ?? null, goal_text: sheet?.intent?.text ?? null },
+      main: p4WithStats(sheet, sheet?.judgements?.main),
+      support: p4WithStats(sheet, sheet?.judgements?.support),
+      // P4 的唯一结论：只投实际事件，不投 state；没有事件时 kind=no_event。
+      event_conclusion: {
+        kind: ec.kind ?? "no_event",
+        event_count: ec.event_count ?? 0,
+        core_event: p4EventForModel(ec.core_event),
+        other_events: Array.isArray(ec.other_events) ? ec.other_events.map(p4EventForModel).filter(Boolean) : [],
+      },
+    };
+  }
   return {
     // 基础事实：每份都在，四段的"事实"都从这里取（stages.js 的 baseOf）。
     base: sheet?.base ?? null,
@@ -321,8 +503,7 @@ export function payloadOfReadout(sheet) {
     intent: { state: sheet?.intent_form?.state ?? null, mode: sheet?.intent_form?.mode ?? null, goal_text: sheet?.intent?.text ?? null },
     main: withStats(sheet, sheet?.judgements?.main),
     support: withStats(sheet, sheet?.judgements?.support),
-    // 结论层：verdict 是必须说出的主结论，findings 是必须体现的主要模型发现。
-    // 旧调用方/固定测试样本没有 conclusion_contract，这里是 null；生产路径 profile.js 会开启。
+    // 旧调用方/固定测试样本没有 conclusion_contract，这里是 null；生产路径已经走 P4。
     conclusions: sheet?.conclusions ?? null,
     // 收口焦点：④ 最后一句必须落到这次实际事件（或事件+记录反差）的点上。
     // 它不是新段落，也不替代 conclusions.verdict；没有事件时 kind=no_event。
@@ -443,12 +624,28 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       }
       if (why === "no_anchor") return "只下了判断却没写看到了什么：这一段必须点到具体类目（游戏/知识/生活…）或「上一段/这一段」这种对照";
       if (why === "self_repeat" || why === "repeat_paragraph") return "同一句话换词说了两遍：删掉重复的那一句，换成另一件事";
+      if (why === "clause_repeat") return "同一句话里前后两小句在说同一件事：删掉重复的部分，只留一边";
+      if (why === "template_phrase") return "用了禁止的旧模板句或旧状态句：换掉整句，用这次实际成立的事件来写";
+      if (why === "meta_summary") return "用了评价或总结句（如“最明显”“最值得注意”）：删掉这半句，直接写具体事件或关系";
+      if (why.startsWith("condition_repeat")) {
+        const core = sheet?.event_conclusion?.core_event?.id ?? null;
+        if (isP4Sheet(sheet) && core === "C29") {
+          return "第④段重复了③已经说过的条件（" + (why.split(":")[1] || "同一件事") + "）。C29 时只保留事件和“你想……”；删掉③的“点的来自推荐/没自己搜/没看到底”复述。";
+        }
+        return "第④段重复了①②③已经说过的条件（" + (why.split(":")[1] || "同一件事") + "）：④只写事件结论，不再复述条件";
+      }
+      if (why === "event_lead_missing") return "第④段第一句没有落到这次的核心事件：先把实际事件写成第一句，不要用状态句或记录开头";
+      if (why === "event_definition_lead") return "第④段第一句照抄了整条带“或者”的事件命题。只写这次事实支持的那一支，不要保留未成立的分支";
+      if (why.startsWith("mechanism_copy")) return "第④段把机制原句照抄了一遍（" + (why.split(":")[1] || "机制") + "）。机制只能用自己的话改写；如果它不能直接解释核心事件，就删掉，只留事件句";
+      if (why === "no_event_lead_missing") return "这次没有实际事件，第④段第一句要明确说没有出现能单独说的情况，不能用状态句补位";
+      if (why === "event_conclusion_missing") return "输入缺少事件结论，不能生成这一版解读";
       if (why === "no_connective") return "一段里超过两句话却没有连接词";
       if (why.startsWith("banned")) return "出现了情绪、诊断或平台意图类词";
       if (why === "presumptive") return "替用户下了判断（「你应该」「你其实」这类）";
       if (why === "conclusion_missing") return "第④段第一句没有说出主结论（要表达「" + (sheet?.conclusions?.verdict?.statement ?? "……") + "」的意思）。先把结论句放在第④段第一句，不要先复述事实";
       if (why === "conclusion_contradiction") return "第④段的结论和事实单矛盾（例如事实是都看完了，却写成没看完）。以事实单为准，改结论句";
       if (why === "platform_extra") return "第②段写了输入里没有的“别的类目/它也推过”。这次推送里只给了一类，或者输入没有给别的类；没有出现的类一个字都不能补，改成“别的类没有出现”或删掉这半句";
+      if (why === "platform_missing_other") return "这次是 mixed（它给过别的类、你一条没碰），第②段却写“别的类没有出现”。删掉这句否定；只写输入里确实出现的类目，关系留给第③段";
       if (why === "relation_mismatch") return "第③段把关系写错了：输入里的 relation 是什么就只写什么。mixed（它给过别的类、你没碰）不许再写“它给什么你就点什么/两边对得上”；flat（只给了一类）才写“只给了一类/没得挑”；非 flat 不许写“只给了一类”";
       if (why.startsWith("finding_missing:")) {
         const id = why.split(":")[1];
@@ -460,7 +657,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
         const points = Array.isArray(f?.points) ? f.points.filter(Boolean).join("；") : "";
         return "第 4 段最后一句没有落到这次的收口点"
           + (points ? "「" + points + "」" : "（这次实际成立的事件）")
-          + "。保留状态句和机制，只改最后一句，用日常说法把它写成这一份的结果；不要换成“一直顺着走”这类通用收口";
+          + "。保留前面的结论和说明，只改最后一句，用日常说法把它写成这一份的结果；不要换成通用收口";
       }
       if (why === "no_lead_conclusion") return "第一段没有先下判断（主结论的名字必须出现在第一段）";
       if (why.startsWith("empty")) return "留了空段落";
@@ -478,7 +675,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
               + "\n  这次**保留已有的几段原文**，把缺的那一段补上（①动作 / ②平台给了什么 / ③两边的关系 / ④结论），输出完整的四段数组。"
             : "");
       }
-      if (why.startsWith("steps_long")) return "readout 只能是四段，上一次给了 " + why.split(":")[1] + " 段。把多出来的那一段（通常是“这些还说不清”）并进第 4 段，或者删掉。";
+      if (why.startsWith("steps_long")) return "readout 只能是四段，上一次给了 " + why.split(":")[1] + " 段。把多出来的那一段删掉；不要另开第五段说记录不足，也不要把它塞到第4段收口之后。";
       if (why === "did_subject_not_you") return "第 1 段（你实际做的）主语必须是“你”，只写你做了什么。";
       if (why === "platform_subject_missing") return "第 2 段的每句主语必须是“平台”或“它”，不要写成“推荐里…”。";
       if (why === "platform_intent") return "第 2 段写了平台意图（想/想让你/想留住）。只写它推了什么，不写它想什么。";
@@ -486,14 +683,16 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       if (why === "option_missing") return "这次是「对不上」型，但第 3、4 段里没有出现用户选的那一项（“你想放松”“你想学会”这类）。补一句“你想……”，再说它和实际发生的对不上。";
       if (why === "false_mismatch") return "这次不是「对不上」型，第 3、4 段却写了“对不上 / 不符 / 差了一截”。那个判断这次没有成立，删掉这半句。";
       if (why === "platform_subject_leak") return "第 2 段写了用户自己的动作（“你点开的…”“点开的也跟着多了”）。这一段只说平台给了什么，用户做了什么留给第 1 段。";
-      if (why === "cross_repeat") return "第 3 段和第 4 段在说同一句话。第 3 段只留关系，把那句话留在第 4 段。";
+      if (why === "cross_repeat") return isP4Sheet(sheet)
+        ? "第④段重复了③已经说过的关系句。删掉④里的重复部分，保留③的关系；C29 时只写事件和“你想……”，④可以只有一句。"
+        : "第 3 段和第 4 段在说同一句话。第 3 段只留关系，把那句话留在第 4 段。";
       if (why === "dual_decor") return "这一段用了对偶装饰（“是A，而不是B”“没有…也没有…”）——那是为节奏造句。把两边分开说，或只留一边。";
-      if (why === "verdict_too_short") return "第 4 段要有两句话以上：先命名、再收口（有机制时把机制放在中间）。";
+      if (why === "verdict_too_short") return "第 4 段要写开：事件结论和最后收口至少各有一句，不能只留一个短句。";
       if (why === "naming_subject_is_you") return "第 4 段的命名句读起来像在给这个人下判断。改成以“这段时间”开头，或用“的”字名词化（“你点开的那些，多数很快划走”）。";
       if (why === "inner_mind") return "第 4 段写了心理诊断或“等下一条”这类把平台写成会主动给的说法。只写记录里看得见的动作（点开、划走、看到底）与页面结构（下一条就在下面），不要写谁在等什么。";
       if (why === "future_claim") return "第 4 段在预测未来（会/将会/越来越）。只说这段时间已经发生的事。";
-      if (why === "mechanism_missing") return "输入给了机制三环节，但第 4 段没有写机制块。把三个环节各写一句平常的话，最后用“三件事合起来：…”收口。";
-      if (why === "mechanism_not_allowed") return "输入**没有**给机制三环节（mechanism_ok=false），第 4 段不许解释原因。只写命名和收口。";
+      if (why === "mechanism_missing") return "输入给了机制材料，但第 4 段没有写出解释。把机制写成一句平常的话；如果机制只是在重复①②③，就不要写。";
+      if (why === "mechanism_not_allowed") return "输入没有给机制（mechanism_ok=false），第 4 段不许解释原因。只写事件结论和收口。";
       if (why.startsWith("too_many_cats")) return "整份点的类目太多了（" + why.split(":")[1] + "）。最多三个，且只在说“少了什么/没碰什么”时点。";
       if (why === "cats_in_verdict") return "第 3、4 段里出现了类目名。那两段不点类目——枚举放在第 2 段。";
       return null;
@@ -503,7 +702,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       const where = String(d.where ?? "");
       const why = String(d.why ?? "");
       if (where === "bundle") {
-        if (why === "no_readout") push("上一次没有给出 readout 数组（可能是键名写错或写成了对象）。readout 必须是字符串数组，2–3 段。");
+        if (why === "no_readout") push("上一次没有给出 readout 数组（可能是键名写错或写成了对象）。readout 必须是字符串数组，四段。");
         else push("上一次输出的不是要求的 JSON 对象（多了解释文字或不是 JSON）。请只输出一个 JSON 对象，键必须是 readout / readout_claims / evidence。");
         continue;
       }
@@ -528,7 +727,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       if (why === "missing_evidence") push("结论 " + String(where).replace(/^evidence:/, "") + " 还没有依据：每条主结论必须有一条，并把它的 stats 那句数字原样写进去");
       else if (why === "no_stat_used") push("依据里没有该结论自己 stats 的那句数字：请把 stats 原句照抄");
       else if (why.startsWith("foreign_number")) push("依据里的数字只能来自该结论自己的 stats");
-      else if (why === "unknown_claim") push("evidence 的 claim_id 只能用输入里给出的 id");
+      else if (why === "unknown_claim") push("evidence 每项必须是 {claim_id,text} 两个键（不是 {main,stats}），claim_id 只能用输入里给出的 id");
       else if (why === "duplicate_claim") push("每条主结论只写一条依据，支撑结论最多两条");
       else if (why === "strength_softened") push("这条是确定结论，不要加「可能/也许」这类软化词");
     }
@@ -551,7 +750,8 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
         // 重试时把"哪一段、错在哪、原句是什么"一起还给模型：只说规则它改不动（2026-12-12 实测
         // 37 份不合格里 13 份连重试都无指导，因为 `not_object` 没有对应的反馈分支）。
         const feedback = attempt === 0 ? null : feedbackReadout(last, lastParsed, sheet);
-        const r = await callModel(READOUT_PROMPT, payloadOfReadout(sheet), feedback);
+        const systemPrompt = isP4Sheet(sheet) ? P4_READOUT_PROMPT : LEGACY_READOUT_PROMPT;
+        const r = await callModel(systemPrompt, payloadOfReadout(sheet), feedback);
         parsed = r.parsed;
         model = r.model;
       } catch (error) {
@@ -561,7 +761,7 @@ export function createExpress({ ai = null, timeoutMs = 45000, log = () => {} } =
       const checked = validateReadout(parsed, sheet);
       last = checked;
       lastParsed = parsed;
-      if (checked.available) return { ok: true, checked, model, attempts: attempt + 1 };
+      if (checked.available) return { ok: true, checked: applyCoreScope(checked, sheet), model, attempts: attempt + 1 };
     }
     // 2026-12-12（四步改造）：**不再交 partial**。
     // 旧口径下 partial 交出去的是"少一段的解读"——三段式里少一段只是少一条结论；

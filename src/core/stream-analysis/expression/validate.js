@@ -45,8 +45,29 @@ const CONTRAST_JUDGING = /实际发生的是|不是.{0,10}而是|一句话说|�
 /** 对偶装饰（定稿 §5.1，「是A，而不是B」「没有…也没有…」）：为节奏凑出来的对仗，读着像文案。
  *  只在 ①②③ 判废——④ 的命名可以用它（定稿例 1 的命名就是「在翻，不是在挑」）。 */
 const DUAL_DECOR = /不是[^。，]{0,10}而是|而不是|没有[^。，]{0,12}也没有/;
-/** 「对不上」的判断（2026-12-13 真机 I13：空点型也写了「你想准备考试，可你点开的这些和你要准备的事对不上」）。 */
-const FALSE_MISMATCH = /对不上|不符|没达成|差了一截/;
+/** 「对不上」的判断（2026-12-13 真机 I13：空点型也写了「你想准备考试，可你点开的这些和你要准备的事对不上」）。
+ *  2026-12-19：“没对上”是同一判断的变体，旧正则漏掉，导致 optional 状态也能在④写“没对上”。 */
+const FALSE_MISMATCH = /对不上|没对上|不符|没达成|差了一截/;
+/** P4 机制信号：P4 不再要求“三件事合起来/原因有三”，只认真正的解释词；旧路径仍保留旧信号。 */
+const P4_MECHANISM_SIGNAL = /原因|造成|导致/;
+/** P4 禁止的旧模板/旧状态句。不是禁词表：只拦已经从测试输出里确认会复发的整句构件。 */
+const P4_TEMPLATE = /三件事合起来|其实还有没碰的选择|两边只有这一处没对上|它给过别的类.{0,20}(?:一直)?没(?:点开|碰)/;
+/** P4 的“无事件”首句。不能用 optional/skim 状态补位。 */
+const P4_NO_EVENT_LEAD = /没有.{0,8}(?:出现|能单独说|可以单独说|形成).{0,8}(?:情况|处境)|暂时没有.{0,8}(?:可说|可判断)|没有出现能单独说的/;
+/** P4.1：机制原句至少这么长才算“整句照抄”；短于它的多是“你想……”这类必须出现的意图短语。 */
+const P4_MECHANISM_COPY_MIN = 12;
+/** P4 不再强制收口，也不允许用评价/总结句代替事件。 */
+const P4_META = /最明显|最突出|最值得注意|最值得留意|总体来说|总的来看|总的来说|可以说/;
+/** P4 语义重复：这些条件族若已在①②③出现，④不能再来一遍；除非它本身是这次实际事件的一部分。 */
+const P4_CONDITION_FAMILIES = Object.freeze([
+  { id: "other_categories", re: /它给过别的类|推过别的类|别的类.{0,6}(?:出现|给|推)|也有别的类|还有别的类/ },
+  { id: "unopened", re: /一条都没(?:点开|碰|打开)|一直没点开|没有点开|一条都没碰/ },
+  { id: "no_search", re: /没有自己搜|没自己搜|一次都没.{0,4}搜|没有一次.{0,4}搜|也没自己找|没有自己找/ },
+  { id: "no_completion", re: /没有一条看到底|没看完|没有看完|没看到底|没有看到底|也没看到底|看到底的少|没真正看进去/ },
+  { id: "fast_skip", re: /点开没多久就划走|点开就划走|几乎没有停|划得很快|翻得很快/ },
+  { id: "follow_feed", re: /一直顺着|跟着推荐|没有自己挑|基本都来自它递|点的基本来自推荐|来自它推的|仍基本来自它/ },
+  { id: "short", re: /它给的那些都很短|点开就是下一条|都很短|偏短|时长短/ },
+]);
 /** ② 里混进用户谓语。只拦两类真正会误导读者的：
  *   · 「你点开的…」（拿用户的行为当平台的事实说）；
  *   · 「点开的也跟着多了一点」（主语省了，读起来像平台在描述用户）。
@@ -129,6 +150,98 @@ function maxSelfSimilarity(text) {
     }
   }
   return best;
+}
+
+/** 2-gram：用来抓同一句内部的换词重复（3-gram 对“同一类/连着/好几条”这种换序会漏）。 */
+function bigrams(s) {
+  const t = String(s ?? "").replace(/\s+/g, "");
+  const set = new Set();
+  for (let i = 0; i + 2 <= t.length; i += 1) set.add(t.slice(i, i + 2));
+  return set;
+}
+/** 同一句里两个分句是否在说同一件事。只在 P4 使用，避免旧路径的示范句被误伤。 */
+function clauseRepeat(text) {
+  const clauses = String(text ?? "").replace(/\s+/g, "").split(/[，,。；;！？!?\n]/).filter((s) => s.length >= 6);
+  for (let i = 0; i < clauses.length; i += 1) {
+    const A = bigrams(clauses[i]);
+    for (let k = i + 1; k < clauses.length; k += 1) {
+      const B = bigrams(clauses[k]);
+      if (!A.size || !B.size) continue;
+      let inter = 0;
+      for (const x of A) if (B.has(x)) inter += 1;
+      const jac = inter / (A.size + B.size - inter);
+      const small = Math.min(A.size, B.size);
+      const containment = small >= 6 ? inter / small : 0;
+      if (jac >= 0.35 || containment >= 0.5) return true;
+    }
+  }
+  return false;
+}
+
+/** P4 仅在生产事实单上开启（旧 fixed fixtures 没有 contract，继续走旧校验）。 */
+function isP4(sheet) {
+  return sheet?.conclusion_contract === true && sheet?.event_conclusion != null;
+}
+
+/** 只用于字面复制判定：去标点和空白，不改写实词。 */
+function compactForMatch(value) {
+  return String(value ?? "").replace(/[\s，。；、！？：,.!?;:'"“”‘’（）()【】\[\]《》<>—–-]/g, "");
+}
+
+/** 事件命题本身是“或者……”的析取时，整条照抄只是定义，不是这次成立的那一支。 */
+function eventDefinitionLead(event, text) {
+  const statement = String(event?.statement ?? "");
+  if (!/或者|或是/.test(statement)) return false;
+  const asOr = (v) => compactForMatch(v).replace(/或者|或是/g, "或");
+  const needle = asOr(statement);
+  return !!needle && asOr(text).includes(needle);
+}
+
+/** ④ 是否整句照抄了 mechanism.parts；若它不是这次事件本身的内容，就判为复制。 */
+function mechanismCopyKind(sheet, text) {
+  const parts = sheet?.stages?.verdict?.mechanism;
+  if (!parts || typeof parts !== "object") return null;
+  const ec = sheet?.event_conclusion ?? {};
+  const events = [ec.core_event, ...(Array.isArray(ec.other_events) ? ec.other_events : [])].filter(Boolean);
+  const eventText = events.map((e) => [e.name, e.statement, e.fact].filter(Boolean).join(" ")).join(" ");
+  const hay = compactForMatch(text);
+  const eventHay = compactForMatch(eventText);
+  for (const [kind, part] of Object.entries(parts)) {
+    const raw = typeof part === "string" ? part : part?.text;
+    const needle = compactForMatch(raw);
+    if (needle.length < P4_MECHANISM_COPY_MIN || !hay.includes(needle)) continue;
+    if (eventHay.includes(needle)) continue;
+    return kind;
+  }
+  return null;
+}
+
+/** 第④段第一句是否落到了实际事件上。 */
+function eventLeadTextOk(event, text) {
+  if (!event || !event.id) return false;
+  if (findingTextOk(text, event.id)) return true;
+  if (event.name && String(text ?? "").includes(event.name)) return true;
+  // C29 的命题本身就可能是“推荐里同一类反复出现，你也没有越翻越快”这类状态向事实；
+  // 首句原样说出来就是事件，不一定再补一句“对不上”。用命题包含关系兜底，避免把忠实表述判错。
+  const norm = (v) => String(v ?? "").replace(/[。！？；，,\s]/g, "");
+  const a = norm(text);
+  const b = norm(event.statement);
+  if (a && b && (a.includes(b) || b.includes(a))) return true;
+  return false;
+}
+
+/** ④是否复述了①②③已经说过的条件；若该条件本身就是这次事件的一部分，放行。 */
+function conditionRepeat(sheet, verdict, previous) {
+  const ec = sheet?.event_conclusion ?? null;
+  if (!ec) return null;
+  const events = [ec.core_event, ...(Array.isArray(ec.other_events) ? ec.other_events : [])].filter(Boolean);
+  const eventText = events.map((e) => [e.name, e.statement, e.fact].filter(Boolean).join(" ")).join(" ");
+  for (const family of P4_CONDITION_FAMILIES) {
+    if (!family.re.test(verdict)) continue;
+    if (eventText && family.re.test(eventText)) continue;
+    if (family.re.test(previous)) return family.id;
+  }
+  return null;
 }
 
 /** "清单式堆叠"的实测形态是**短句并排**（「游戏很多。知识很少。生活一条没有。」）。
@@ -216,9 +329,12 @@ export function checkStages(readout, sheet) {
   // ——三个环节用「；」分开，按「。」数只有 2 句，于是示范句自己被这条闸门判废
   // （`probe-voice` 的份级检查一直在报 `verdict_too_short`）。三个环节写成三个「；」分句
   // 本身就是"写开了"，所以这里按「。？！；」一起切，并要求每个分句 ≥8 字（防止四个短语凑数）。
-  const minVerdictSentences = sheet?.stages?.verdict?.mechanism_ok === true ? 4 : 2;
+  const p4 = isP4(sheet);
+  const mechanismOk = sheet?.stages?.verdict?.mechanism_ok === true;
+  const minVerdictSentences = p4 ? 1 : (mechanismOk ? 4 : 2);
   if (verdictClauses(verdict).length < minVerdictSentences) out.push({ where: "readout[3]", why: "verdict_too_short" });
-  if (namingReadsAsJudgement(verdict)) out.push({ where: "readout[3]", why: "naming_subject_is_you" });
+  // P4 的④首句可能是“你想看的和它给的对不上”这种事件命题；旧“你+谓语”判法会误伤。
+  if (!p4 && namingReadsAsJudgement(verdict)) out.push({ where: "readout[3]", why: "naming_subject_is_you" });
   if (INNER_MIND.test(verdict)) out.push({ where: "readout[3]", why: "inner_mind" });
   // 对不上型必须说出用户选的那一项（"你想放松…"），否则读者看不出谁跟谁对不上（真机第一批 20+ 份）。
   if (sheet?.stages?.verdict?.main_type === "mismatch") {
@@ -232,12 +348,14 @@ export function checkStages(readout, sheet) {
     }
   }
   if (FUTURE.test(verdict)) out.push({ where: "readout[3]", why: "future_claim" });
-  // 机制块：有料时必须写（可判信号：原因 / 造成 / 导致 / 三件事合起来），没料时**不许**写。
-  // 这是"平台做了什么令这件事发生"那一段的守门人——没数据就不许解释。
-  const mechanismOk = sheet?.stages?.verdict?.mechanism_ok === true;
-  const hasMechanismText = MECHANISM_SIGNAL.test(verdict);
-  if (mechanismOk && !hasMechanismText) out.push({ where: "readout[3]", why: "mechanism_missing" });
-  if (!mechanismOk && hasMechanismText) out.push({ where: "readout[3]", why: "mechanism_not_allowed" });
+  // 机制块：旧路径有料时必须写（含“三件事合起来”的旧信号）；P4 不强制，只禁止无料时硬写。
+  if (!p4) {
+    const hasMechanismText = MECHANISM_SIGNAL.test(verdict);
+    if (mechanismOk && !hasMechanismText) out.push({ where: "readout[3]", why: "mechanism_missing" });
+    if (!mechanismOk && hasMechanismText) out.push({ where: "readout[3]", why: "mechanism_not_allowed" });
+  } else if (!mechanismOk && P4_MECHANISM_SIGNAL.test(verdict)) {
+    out.push({ where: "readout[3]", why: "mechanism_not_allowed" });
+  }
 
   // 类目：**只在 ③④ 判**，② 是唯一允许枚举的地方。
   // 2026-12-13 真机第一批（M01）：原来按"整份最多三个"判，把 ② 里正常的枚举
@@ -261,9 +379,6 @@ export function checkStages(readout, sheet) {
   return out;
 }
 
-/** ③ 与 ④ 之间有没有"同一句话"。
- *  用**重合系数**（inter / min(|A|,|B|)）而不是 Jaccard：③ 那句话通常比 ④ 的句子短得多，
- *  用 Jaccard 会因为分母被 ④ 拉大而漏掉（实测 0.34）。短句被长句完整包含，才是真重复。 */
 function crossRepeat(a, b) {
   const A = splitSentences(a).filter((s) => s.length >= 8).map(trigrams);
   const B = splitSentences(b).filter((s) => s.length >= 8).map(trigrams);
@@ -273,6 +388,27 @@ function crossRepeat(a, b) {
       if (small < 6) continue;
       let inter = 0;
       for (const t of x) if (y.has(t)) inter += 1;
+      if (inter / small >= 0.7) return true;
+    }
+  }
+  return false;
+}
+
+/** P4：③和④的同一个小句（如“你点开的仍基本来自它推的”）不能原样搬过去。
+ *  旧 crossRepeat 以整句为单位；④把③的从句塞进一句更长的话时，整句 Jaccard 会掉到阈值以下。 */
+function crossClauseRepeat(a, b) {
+  const units = (v) => String(v ?? "").replace(/\s+/g, "").split(/[，,。；;！？!?\n]/).filter((s) => s.length >= 6);
+  const A = units(a);
+  const B = units(b);
+  for (const x of A) {
+    for (const y of B) {
+      if (x === y || x.includes(y) || y.includes(x)) return true;
+      const X = trigrams(x);
+      const Y = trigrams(y);
+      const small = Math.min(X.size, Y.size);
+      if (small < 6) continue;
+      let inter = 0;
+      for (const t of X) if (Y.has(t)) inter += 1;
       if (inter / small >= 0.7) return true;
     }
   }
@@ -302,6 +438,7 @@ export function validateReadout(bundle, sheet) {
   }
 
   const readout = [];
+  const p4 = isP4(sheet);
   const nameNums = nameDigits(sheet);
   const mainNames = mainList.map((j) => j.name).filter(Boolean);
   const rawList = Array.isArray(bundle.readout) ? bundle.readout : (typeof bundle.readout === "string" ? [bundle.readout] : []);
@@ -321,6 +458,10 @@ export function validateReadout(bundle, sheet) {
     if (internal) { dropped.push({ where: "readout[" + i + "]", why: "internal:" + internal }); droppedReadout.push(i); continue; }
     const banned = hitBanned(text);
     if (banned) { dropped.push({ where: "readout[" + i + "]", why: "banned:" + banned }); droppedReadout.push(i); continue; }
+    // P4：旧模板句/旧状态句不再进生产；句内换词重复也在这里拦（旧路径保留自己的宽松口径）。
+    if (p4 && i === STEP_COUNT - 1 && P4_TEMPLATE.test(text)) { dropped.push({ where: "readout[" + i + "]", why: "template_phrase" }); droppedReadout.push(i); continue; }
+    if (p4 && i === STEP_COUNT - 1 && P4_META.test(text)) { dropped.push({ where: "readout[" + i + "]", why: "meta_summary" }); droppedReadout.push(i); continue; }
+    if (p4 && clauseRepeat(text)) { dropped.push({ where: "readout[" + i + "]", why: "clause_repeat" }); droppedReadout.push(i); continue; }
     // 因果词：③ 之前一律禁；④ 的机制块允许"造成…的原因/导致"（结构性因果），
     // 但平台意图与未来预测仍然禁（用户 2026-12-12 裁定，见定稿 §3.5）。
     if (hasCausal(text) && i < STEP_COUNT - 1) { dropped.push({ where: "readout[" + i + "]", why: "causal:" + (causalWord(text) ?? "") }); droppedReadout.push(i); continue; }
@@ -414,51 +555,96 @@ export function validateReadout(bundle, sheet) {
   const contractDrops = [];
   if (sheet?.conclusion_contract === true) {
     const contractDrop = (entry) => { dropped.push(entry); contractDrops.push(entry); };
-    const verdict = sheet?.conclusions?.verdict ?? null;
-    if (!verdict) {
-      contractDrop({ where: "readout[3]", why: "conclusion_missing" });
+    const fourth = finalReadout[3] ?? rawList.map((p) => String(p ?? "")).filter(Boolean)[3] ?? "";
+    const firstSentence = splitSentences(fourth)[0] ?? "";
+
+    if (p4) {
+      // P4：④首句必须是事件本身，不是 optional/skim 状态，也不是条件清单。
+      const ec = sheet?.event_conclusion ?? null;
+      if (!ec) {
+        contractDrop({ where: "readout[3]", why: "event_conclusion_missing" });
+      } else if (ec.kind === "event") {
+        const core = ec.core_event ?? null;
+        if (core) {
+          if (!eventLeadTextOk(core, firstSentence)) contractDrop({ where: "readout[3]", why: "event_lead_missing" });
+        } else {
+          const events = Array.isArray(ec.other_events) ? ec.other_events : [];
+          if (!events.some((e) => eventLeadTextOk(e, firstSentence))) {
+            contractDrop({ where: "readout[3]", why: "event_lead_missing" });
+          }
+        }
+      } else if (ec.kind === "no_event") {
+        if (!P4_NO_EVENT_LEAD.test(firstSentence)) contractDrop({ where: "readout[3]", why: "no_event_lead_missing" });
+      } else {
+        contractDrop({ where: "readout[3]", why: "event_conclusion_missing" });
+      }
+      if (ec && ec.kind === "event") {
+        const eventCandidates = ec.core_event ? [ec.core_event] : (Array.isArray(ec.other_events) ? ec.other_events : []);
+        const leadEvent = eventCandidates.find((e) => eventLeadTextOk(e, firstSentence));
+        if (leadEvent && eventDefinitionLead(leadEvent, firstSentence)) {
+          contractDrop({ where: "readout[3]", why: "event_definition_lead" });
+        }
+        const repeat = conditionRepeat(
+          sheet,
+          fourth,
+          [finalReadout[0], finalReadout[1], finalReadout[2]].filter(Boolean).join(" "),
+        );
+        if (repeat) contractDrop({ where: "readout[3]", why: "condition_repeat:" + repeat });
+        if (crossClauseRepeat(finalReadout[2] ?? "", fourth)) {
+          contractDrop({ where: "readout[3]", why: "cross_repeat" });
+        }
+      }
+      const copied = mechanismCopyKind(sheet, fourth);
+      if (copied) contractDrop({ where: "readout[3]", why: "mechanism_copy:" + copied });
     } else {
-      const fourth = finalReadout[3] ?? rawList.map((p) => String(p ?? "")).filter(Boolean)[3] ?? "";
-      const firstSentence = splitSentences(fourth)[0] ?? "";
-      if (!verdictTextOk(verdict.state, verdict.variant, firstSentence)) {
+      const verdict = sheet?.conclusions?.verdict ?? null;
+      if (!verdict) {
         contractDrop({ where: "readout[3]", why: "conclusion_missing" });
-      }
-      const allText = (finalReadout.length ? finalReadout : rawList).join("\n");
-      const findings = Array.isArray(sheet?.conclusions?.findings) ? sheet.conclusions.findings : [];
-      for (const f of findings) {
-        if (f?.id && !findingTextOk(allText, f.id)) {
-          contractDrop({ where: "readout", why: "finding_missing:" + f.id });
+      } else {
+        if (!verdictTextOk(verdict.state, verdict.variant, firstSentence)) {
+          contractDrop({ where: "readout[3]", why: "conclusion_missing" });
+        }
+        const allText = (finalReadout.length ? finalReadout : rawList).join("\n");
+        const findings = Array.isArray(sheet?.conclusions?.findings) ? sheet.conclusions.findings : [];
+        for (const f of findings) {
+          if (f?.id && !findingTextOk(allText, f.id)) {
+            contractDrop({ where: "readout", why: "finding_missing:" + f.id });
+          }
         }
       }
-      // 收口焦点（2026-12-18）：④ 最后一句必须落到这次实际事件上。
-      // 只查最后一句，不要求中间句重复关键词；没有事件（no_event）时不出这道闸门。
-      const focus = sheet?.closing_focus ?? null;
-      if (focus?.kind === "event") {
-        const closing = splitSentences(fourth).at(-1) ?? "";
-        if (!closingTextOk(focus, closing)) {
-          contractDrop({ where: "readout[3]", why: "closing_missing" });
-        }
+    }
+
+    // 收口焦点（2026-12-18）：④ 最后一句必须落到这次实际事件上。
+    // 只查最后一句，不要求中间句重复关键词；没有事件（no_event）时不出这道闸门。
+    const focus = sheet?.closing_focus ?? null;
+    if (!p4 && focus?.kind === "event") {
+      const closing = splitSentences(fourth).at(-1) ?? "";
+      if (!closingTextOk(focus, closing)) {
+        contractDrop({ where: "readout[3]", why: "closing_missing" });
       }
-      const accepted = sheet?.base?.opens?.accepted;
-      const completed = sheet?.base?.opens?.completed;
-      if (Number.isFinite(accepted) && accepted > 0 && completed === accepted
-        && /没有看完|没看完|没看到底|没有一条看到底|看到底的少|没真正看进去/.test(fourth)) {
-        contractDrop({ where: "readout[3]", why: "conclusion_contradiction" });
-      }
-      // 四步里的关系必须和 stages.contrast.relation 一致；模型不能为了写满②而编出“别的类目”。
-      const relation = sheet?.stages?.contrast?.relation ?? null;
-      const platformText = finalReadout[1] ?? "";
-      const contrastText = finalReadout[2] ?? "";
-      const otherCatMention = /别的类目|别的类|其他类|还推过/.test(platformText);
-      const otherCatNegated = /(?:没有|没|未)(?:出现|给|推|见到)|没(?:有)?别的类/.test(platformText);
-      if (relation === "flat" && (/也推过|还推过/.test(platformText) || (otherCatMention && !otherCatNegated))) {
-        contractDrop({ where: "readout[1]", why: "platform_extra" });
-      }
-      if (relation === "mixed" && /它给什么.{0,6}点|两边.{0,6}(?:对得上|一致)|没得挑|只给了一类/.test(contrastText)) {
-        contractDrop({ where: "readout[2]", why: "relation_mismatch" });
-      } else if (relation && relation !== "flat" && /只给了一类|只有一类.{0,6}没得挑|没得挑/.test(contrastText)) {
-        contractDrop({ where: "readout[2]", why: "relation_mismatch" });
-      }
+    }
+    const accepted = sheet?.base?.opens?.accepted;
+    const completed = sheet?.base?.opens?.completed;
+    if (Number.isFinite(accepted) && accepted > 0 && completed === accepted
+      && /没有看完|没看完|没看到底|没有一条看到底|看到底的少|没真正看进去/.test(fourth)) {
+      contractDrop({ where: "readout[3]", why: "conclusion_contradiction" });
+    }
+    // 四步里的关系必须和 stages.contrast.relation 一致；模型不能为了写满②而编出“别的类目”。
+    const relation = sheet?.stages?.contrast?.relation ?? null;
+    const platformText = finalReadout[1] ?? "";
+    const contrastText = finalReadout[2] ?? "";
+    const otherCatMention = /别的类目|别的类|其他类|还推过/.test(platformText);
+    const otherCatNegated = /(?:没有|没|未)(?:出现|给|推|见到)|没(?:有)?别的类/.test(platformText);
+    if (relation === "flat" && (/也推过|还推过/.test(platformText) || (otherCatMention && !otherCatNegated))) {
+      contractDrop({ where: "readout[1]", why: "platform_extra" });
+    }
+    if (relation === "mixed" && /(?:别的类|其他类).{0,8}(?:没有|没|未).{0,4}(?:出现|给|推)|没(?:有)?别的类/.test(platformText)) {
+      contractDrop({ where: "readout[1]", why: "platform_missing_other" });
+    }
+    if (relation === "mixed" && /它给什么.{0,6}点|两边.{0,6}(?:对得上|一致)|没得挑|只给了一类|一头在收|一头没动|在收窄|收窄|能看到的类.{0,4}少/.test(contrastText)) {
+      contractDrop({ where: "readout[2]", why: "relation_mismatch" });
+    } else if (relation && relation !== "flat" && /只给了一类|只有一类.{0,6}没得挑|没得挑/.test(contrastText)) {
+      contractDrop({ where: "readout[2]", why: "relation_mismatch" });
     }
   }
 
