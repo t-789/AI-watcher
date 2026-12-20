@@ -265,20 +265,17 @@
     const profile = lastProfile;
     const expression = profile.expression ?? null;
 
-    // 0. 结论（2026-12-18）：只放实际成立的模型事件。它和 base / stages 里的
-    //    “点开少、没看完、没搜过、有类没点开”分开——后者是记录与条件，不是模型事件。
-    //    结论是本地投影，不经过模型；下面的四段降为“说明”，不再叫结论。
-    //    数据不足/没有主结论时，连结论也不先上屏，避免和“先不判断”的提示打架。
+    // 1. 说明（四段保留：动作 / 平台 / 对照 / 情况与收口）
+    wrap.appendChild(renderReadout(expression, profile));
+
+    // 2. 结论：只放实际成立的模型事件；数据不足时不先上屏。
     const insufficient = expression && (expression.analysis_state === "insufficient" || expression.analysis_state === "no_main");
     if (!insufficient) {
       const conclusion = renderConclusion(profile);
       if (conclusion) wrap.appendChild(conclusion);
     }
 
-    // 1. 说明（四段保留：动作 / 平台 / 对照 / 情况与收口；结论仍见上方）
-    wrap.appendChild(renderReadout(expression, profile));
-
-    // 2. 依据（表述层：支撑上面每条结论的事实，含精确数字）
+    // 3. 依据（表述层：支撑上面每条结论的事实，含精确数字）
     wrap.appendChild(renderEvidence(expression));
 
     wrap.appendChild(renderFoot(profile));
@@ -349,18 +346,9 @@
       const isCore = event === core || event.is_core === true;
       li.dataset.role = isCore ? "core-event" : "event";
       li.appendChild(h("div", "stream-analysis-unit-head", event.statement.trim()));
-      const fact = typeof event.fact === "string" && event.fact.trim() ? event.fact.trim() : "";
-      const meta = [isCore ? "主要事件" : "", fact].filter(Boolean).join(" · ");
-      if (meta) li.appendChild(h("div", "stream-analysis-caption", meta));
       ul.appendChild(li);
     }
     sec.appendChild(ul);
-
-    const flags = profile?.event_report?.condition_flags ?? {};
-    const hasCondition = flags.no_completion === true || flags.no_search === true || flags.unopened_categories === true;
-    if (hasCondition) {
-      sec.appendChild(h("p", "stream-analysis-caption", "点开、看完、搜索、点开的类目是判断用的记录；它们不是上面的结论，仍作为下面说明的依据出现。"));
-    }
     return sec;
   }
 
@@ -370,17 +358,10 @@
     sec.dataset.block = "speech";
     sec.dataset.role = "explanation";
     sec.appendChild(h("h2", null, "说明"));
-    const hasConclusion = conclusionOf(profile) !== null;
     const noConclusion = expression && (expression.analysis_state === "insufficient" || expression.analysis_state === "no_main");
-    sec.appendChild(h(
-      "div",
-      "stream-analysis-caption",
-      noConclusion
-        ? "本次数据不足以形成事件结论，暂不显示结论。"
-        : hasConclusion
-          ? "下面是这次的四段说明：动作、平台、对照，以及这次的情况与收口；模型事件结论见上方。"
-          : "下面四段是按情况类型组织的情况说明；模型事件结论见上方。",
-    ));
+    if (noConclusion) {
+      sec.appendChild(h("div", "stream-analysis-caption", "本次数据不足以形成事件结论，暂不显示结论。"));
+    }
     const box = h("div", "stream-analysis-speech");
     const paras = Array.isArray(expression?.readout) ? expression.readout.filter((p) => typeof p === "string" && p.trim()) : [];
 
@@ -492,6 +473,10 @@
     const ov = expression?.overview ?? null;
     const local = profile.advice && typeof profile.advice.text === "string" ? profile.advice.text.trim() : "";
     const pending = expression?.reason === "pending";
+    const sec = h("section", "aw-sec");
+    sec.dataset.block = "overview";
+    sec.appendChild(h("h2", null, "方向建议"));
+
     if (expression?.analysis_state === "insufficient" || expression?.analysis_state === "no_main") {
       const title = expression.analysis_state === "no_main" ? "没有形成可用的说明" : "数据还不够";
       sec.appendChild(h("p", "stream-analysis-progress", title));
@@ -499,21 +484,14 @@
         .map((item) => (item && typeof item.text === "string" ? item.text.trim() : ""))
         .filter(Boolean);
       if (reasons.length) sec.appendChild(h("div", "stream-analysis-caption", reasons.join(" ")));
-      appendAdviceBasis(sec, profile);
       appendOverviewAction(sec, profile);
-      appendOverviewLimits(sec, profile);
       return sec;
     }
     // 概览本身由本地事实单组装，不依赖模型。说明还在生成时也先把本地这条
-    // 「现在可以做什么」放出来；等说明完成后再自动换成完整结果，而不是让整块
-    // 停在「建议正在生成」。
+    // 「现在可以做什么」放出来；等说明完成后再自动换成完整结果。
     const headline = typeof ov?.headline === "string" && ov.headline.trim()
       ? ov.headline.trim()
       : local;
-    const basis = typeof ov?.basis === "string" && ov.basis.trim() ? ov.basis.trim() : "";
-    const sec = h("section", "aw-sec");
-    sec.dataset.block = "overview";
-    sec.appendChild(h("h2", null, "方向建议"));
 
     if (pending) {
       if (!headline) {
@@ -521,14 +499,11 @@
         return sec;
       }
       sec.appendChild(h("p", "stream-analysis-progress", headline));
-      if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
-      appendAdviceBasis(sec, profile);
       const note = h("div", "stream-analysis-caption", "说明还在生成，这条方向建议先按本地记录给出。");
       note.dataset.role = "overview-pending-note";
       note.setAttribute("role", "status");
       sec.appendChild(note);
       appendOverviewAction(sec, profile);
-      appendOverviewLimits(sec, profile);
       return sec;
     }
 
@@ -538,15 +513,11 @@
           ? "需要连接模型才能给出方向建议。"
           : "这次没有可以给的方向建议。"));
       appendOverviewAction(sec, profile);
-      appendOverviewLimits(sec, profile);
       return sec;
     }
 
     sec.appendChild(h("p", "stream-analysis-progress", headline));
-    if (basis) sec.appendChild(h("div", "stream-analysis-caption", basis));
-    appendAdviceBasis(sec, profile);
     appendOverviewAction(sec, profile);
-    appendOverviewLimits(sec, profile);
     return sec;
   }
 
