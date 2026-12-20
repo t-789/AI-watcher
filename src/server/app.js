@@ -62,7 +62,8 @@ export function createApp(deps = {}) {
   // 同一 session+page_context+url 视为同一次访问，曝光 id 因此稳定 → 重复上报自动去重。
   const visits = new Map();
   const state = { paused: readPaused(store) };
-  let playbackState = null;
+  // 播放状态按标签页隔离：后台 B 站标签页的心跳（暂停/不可见）不能覆盖正在播放的视频。
+  const playbackStates = new Map();
   const PLAYBACK_STATE_TTL_MS = 6000;
   let extensionLastSeenAt = null;
   let goalAnalysis = null;
@@ -908,7 +909,7 @@ export function createApp(deps = {}) {
   async function handlePlaybackState(req, res) {
     const body = await readJSON(req);
     if (state.paused) {
-      playbackState = null;
+      playbackStates.clear();
       return sendJSON(res, 200, { ok: true, paused: true });
     }
     const rawUrl = typeof body.url === "string" ? body.url.trim() : "";
@@ -920,7 +921,7 @@ export function createApp(deps = {}) {
     const rawTime = finiteOrNull(body.current_time);
     const rawDur = finiteOrNull(body.duration_s);
     const rawAudible = finiteOrNull(body.audible_tabs);
-    playbackState = {
+    const entry = {
       tab_id: Number.isInteger(body.tab_id) ? body.tab_id : null,
       session_id: clip(body.session_id, 100),
       url: rawUrl ? rawUrl.slice(0, 500) : null,
@@ -940,6 +941,12 @@ export function createApp(deps = {}) {
       at: finiteOrNull(body.at) ?? clock.now(),
       received_at: clock.now(),
     };
+    const key = entry.tab_id !== null ? `tab:${entry.tab_id}` : "single";
+    playbackStates.set(key, entry);
+    // 顺手清理过期项，避免长期运行积累已关闭标签页的状态。
+    for (const [staleKey, stale] of playbackStates) {
+      if (clock.now() - stale.received_at > PLAYBACK_STATE_TTL_MS) playbackStates.delete(staleKey);
+    }
     sendJSON(res, 200, { ok: true });
   }
 
@@ -948,7 +955,7 @@ export function createApp(deps = {}) {
     if (typeof body.paused !== "boolean") throw new HttpError(400, "BAD_REQUEST", "paused 必须是布尔值");
     state.paused = body.paused;
     if (state.paused) {
-      playbackState = null;
+      playbackStates.clear();
       deps.perspectives?.reset();
     }
     persistPaused(store, state.paused);
@@ -1171,7 +1178,7 @@ export function createApp(deps = {}) {
     goalAnalysis = null;
     goalAttempt++;
     state.paused = false;
-    playbackState = null;
+    playbackStates.clear();
     visits.clear();
     if (typeof deps.onReset === "function") {
       try {
@@ -1379,9 +1386,26 @@ export function createApp(deps = {}) {
   handler.noteExtensionSeen = noteExtensionSeen;
   handler.isPaused = () => state.paused;
   handler.getPlaybackState = () => {
-    if (!playbackState || state.paused) return null;
-    if (clock.now() - playbackState.received_at > PLAYBACK_STATE_TTL_MS) return null;
-    return { ...playbackState };
+    if (state.paused) return null;
+    const now = clock.now();
+    const fresh = [];
+    for (const [key, entry] of playbackStates) {
+      if (now - entry.received_at > PLAYBACK_STATE_TTL_MS) {
+        playbackStates.delete(key);
+        continue;
+      }
+      // 只认前台可见的视频页：隐藏标签页、非视频页的暂停心跳不能影响正在播放的视频。
+      if (entry.tab_active === false || entry.visible === false || !entry.bvid) continue;
+      fresh.push(entry);
+    }
+    if (!fresh.length) return null;
+    fresh.sort((a, b) => {
+      const aPlaying = a.paused === false ? 0 : 1;
+      const bPlaying = b.paused === false ? 0 : 1;
+      if (aPlaying !== bPlaying) return aPlaying - bPlaying;
+      return b.received_at - a.received_at;
+    });
+    return { ...fresh[0] };
   };
   return handler;
 }

@@ -439,7 +439,8 @@
     if (state.paused || state.stopping || document.visibilityState === "hidden" || state.pageContext !== "video_related") {
       if (state.tr) { closeInterval(state.tr); state.tr.lastT = null; }
       if (state.watch) state.watch.lastT = null;
-      reportPlaybackState(false, true);
+      // 播放心跳只由前台可见的视频页发送；隐藏标签页或首页/搜索页不周期性上报，
+      // 否则会把其他标签页正在播放的视频状态覆盖成 paused。
       return;
     }
     const video = activeVideo();
@@ -591,8 +592,9 @@
   setInterval(tickWatch, WATCH_SAMPLE_MS);
   if (typeof document.addEventListener === "function") {
     document.addEventListener("visibilitychange", () => {
+      if (state.pageContext !== "video_related") return;
       if (document.visibilityState === "hidden") reportPlaybackState(true, true);
-      else if (state.pageContext === "video_related") reportPlaybackState(true);
+      else reportPlaybackState(true);
     });
   }
 
@@ -653,10 +655,13 @@
     const intervals = tr ? [...tr.watched, ...(tr.cur ? [tr.cur] : [])].sort((a, b) => a[0] - b[0]) : [];
     let end = -1, seconds = 0;
     for (const [a, b] of intervals) { seconds += Math.max(0, b - Math.max(a, end)); end = Math.max(end, b); }
+    // 自动核验按「正在播放」节流：暂停或播完时不启动普通自动轮次。
+    const video = state.pageContext === "video_related" ? activeVideo() : null;
+    const playing = Boolean(video && video.paused !== true && video.ended !== true);
     return { capture_version: "2026-11-18.1", watched_s: seconds, duration_s: tr?.duration_s ?? null, chars: tr?.segments.reduce((n, s) => n + s.text.length, 0) ?? 0,
       segments: tr?.segments.length ?? 0, subtitle_seen: tr?.subtitleSeen === true, pending_segments: tr ? Math.max(0, tr.segments.length - tr.sentIdx) : 0,
       ended: Boolean(tr?.ended), ended_at: tr?.endedAt ?? null,
-      visibility: document.visibilityState === "hidden" ? "hidden" : "visible", send_failures: state.sendFailures, last_error: state.lastError };
+      visibility: document.visibilityState === "hidden" ? "hidden" : "visible", playing, send_failures: state.sendFailures, last_error: state.lastError };
   }
   // 先确认采集/元信息，再串行冲完字幕；失败时不启动核验。
   async function flushForVerify() {

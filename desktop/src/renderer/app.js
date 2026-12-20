@@ -1727,10 +1727,15 @@ function buildUsageStatsPanel() {
     },
   })));
 
+  const rangeLabel = days === 1 ? "今日" : `近 ${days} 天`;
+  const featureHead = el("div", { className: "usage-range-head" }, [
+    el("h3", { className: "usage-subhead", text: `${rangeLabel}分模块占比` }),
+    rangeGroup,
+  ]);
+
   const header = el("div", { className: "usage-section-head" }, [
     el("h2", { className: "panel-title", text: "用量" }),
     el("div", { className: "usage-toolbar" }, [
-      rangeGroup,
       el("button", {
         type: "button",
         className: "btn-text",
@@ -1744,6 +1749,7 @@ function buildUsageStatsPanel() {
   if (!u) {
     return el("section", { id: "usage-stats-panel", className: "panel" }, [
       header,
+      featureHead,
       el("p", {
         className: "field-hint",
         text: state.usageError || (state.usageLoading ? "正在读取本机用量统计…" : "暂无用量统计。"),
@@ -1770,13 +1776,9 @@ function buildUsageStatsPanel() {
       className: "metric-sub",
       text: `输入 ${fmtInt(todayLlm.prompt_cache_miss_tokens || 0)} · 缓存命中 ${fmtInt(todayLlm.prompt_cache_hit_tokens || 0)} · 输出 ${fmtInt(todayLlm.completion_tokens || 0)}`,
     }),
-    el("div", {
-      className: "metric-sub",
-      text: `外部请求 ${fmtInt(todayLlm.requests || 0)} 次 · 本地缓存命中 ${fmtInt(todayLlm.cache_hits || 0)} 次`,
-    }),
   ]);
 
-  let bochaNotice = "本地缓存命中不计入每日检索额度。";
+  let bochaNotice = "";
   if (!unlimited && searchRatio >= 1) {
     bochaNotice = "今日检索额度已用完，可在下方调高上限或明日北京时间 0 点恢复，推荐观察本地统计不受影响。";
   } else if (!unlimited && searchRatio >= 0.8) {
@@ -1805,13 +1807,9 @@ function buildUsageStatsPanel() {
       ]),
     );
   }
-  bochaChildren.push(
-    el("div", {
-      className: "metric-sub",
-      text: `本地缓存命中 ${fmtInt(todaySearch.cache_hits || 0)} 次（不计额度）`,
-    }),
-    el("p", { className: `quota-note ${searchTone}`, text: bochaNotice }),
-  );
+  if (bochaNotice) {
+    bochaChildren.push(el("p", { className: `quota-note ${searchTone}`, text: bochaNotice }));
+  }
 
   const bochaCard = el("div", { className: `metric-card ${searchTone}` }, bochaChildren);
 
@@ -1821,9 +1819,7 @@ function buildUsageStatsPanel() {
   const featureRows = Array.isArray(u.by_feature) ? u.by_feature : [];
   const totalRangeTokens = Number(u.totals?.llm?.total_tokens || 0);
   const totalRangeSearch = Number(u.totals?.search?.requests || 0);
-  const rangeLabel = days === 1 ? "今日" : `近 ${days} 天`;
-
-  const featureBlock = [el("h3", { className: "usage-subhead", text: `${rangeLabel}分模块占比` })];
+  const featureBlock = [featureHead];
   if (!featureRows.length) {
     featureBlock.push(el("p", {
       className: "field-hint",

@@ -1838,8 +1838,11 @@
         }
       }
       const enoughNew = !last || (v.data?.pending_chars || 0) >= minNewChars || progress.chars - (last.received_chars || 0) >= minNewChars;
+      // 普通自动轮次只在视频正在播放时启动：watched_s 是累计已播放时长，暂停后不会回落，不能单独作为触发依据。
+      // 旧版采集器不上报 playing 时按原行为放行（undefined !== false）。
+      const playbackActive = progress.playing !== false;
       if (["idle", "done", "none", "timeout"].includes(v.phase) && !v.searchUnavailable && v.data?.gate?.status === "eligible" &&
-          progress.visibility !== "hidden" && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < autoLimit) {
+          progress.visibility !== "hidden" && playbackActive && progress.watched_s >= threshold && enoughNew && now >= v.nextAutoAt && v.autoRuns < autoLimit) {
         await startVerify("auto");
       }
     } finally {

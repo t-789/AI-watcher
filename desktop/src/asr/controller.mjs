@@ -10,6 +10,9 @@ const POLL_MS = 1000;
 const POLL_DISABLED_MS = 10_000;
 const POLL_NOT_INSTALLED_MS = 30_000;
 const WORKER_IDLE_TIMEOUT_MS = 30_000;
+// 音频采集器在连续静音 4 秒后会发 silence_warning；短暂停顿很常见，
+// 必须持续静音超过宽限期才判定为权限/无声问题，避免状态和提示来回闪。
+const SILENCE_GRACE_MS = 8_000;
 
 export function createAsrController({
   bundleManager,
@@ -24,6 +27,7 @@ export function createAsrController({
   forkWorkerFn = null,
   pollIntervalMs = POLL_MS,
   extraWorkerEnv = null,
+  silenceGraceMs = SILENCE_GRACE_MS,
 } = {}) {
   const platformKey = `${platform}-${arch}`;
   const defaultTapPath = join(nativeAudioDir || "", platformKey, platform === "win32" ? "audio-tap.exe" : "audio-tap");
@@ -37,6 +41,7 @@ export function createAsrController({
   let workerReady = false;
   let idleSince = null;
   let permissionWarning = false;
+  let silenceWarnedAt = 0;
   let browserUnsupported = false;
   let activeBvid = null;
   let activePartKey = null;
@@ -266,13 +271,13 @@ export function createAsrController({
         try {
           const evt = JSON.parse(line);
           if (evt.event === "silence_warning") {
-            permissionWarning = true;
-            onStateChange(getState());
+            if (!silenceWarnedAt) silenceWarnedAt = Date.now();
           } else if (evt.event === "unsupported_browser") {
             browserUnsupported = true;
             log("[asr:tap] 当前浏览器不在本地语音增强支持列表内");
             onStateChange(getState());
           } else if (evt.event === "audio_active" || evt.event === "started") {
+            silenceWarnedAt = 0;
             if (evt.event === "audio_active") permissionWarning = false;
             browserUnsupported = false;
             lastError = null;
@@ -322,6 +327,7 @@ export function createAsrController({
         stopCaptureProc();
         if (hadActiveStream) flushWorker();
         permissionWarning = false;
+        silenceWarnedAt = 0;
         browserUnsupported = false;
         activeBvid = null;
         activePartKey = null;
@@ -360,7 +366,11 @@ export function createAsrController({
       }
 
       const prevState = gateStatus.state;
+      const permissionBefore = permissionWarning;
       gateStatus = nextGate;
+      if (nextGate.shouldRun && silenceWarnedAt && Date.now() - silenceWarnedAt >= silenceGraceMs) {
+        permissionWarning = true;
+      }
 
       if (nextGate.shouldRun && playbackState) {
         idleSince = null;
@@ -426,6 +436,7 @@ export function createAsrController({
           flushWorker();
         }
         permissionWarning = false;
+        silenceWarnedAt = 0;
         activeBvid = null;
         activePartKey = null;
         lastExpectedSample = null;
@@ -449,7 +460,7 @@ export function createAsrController({
         }
       }
 
-      if (prevState !== gateStatus.state) {
+      if (prevState !== gateStatus.state || permissionBefore !== permissionWarning) {
         await serverHost.syncAsrStatus(buildStatusPayloadForServer());
         onStateChange(getState());
       }

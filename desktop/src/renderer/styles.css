@@ -809,6 +809,19 @@ summary {
   gap: 8px;
 }
 
+.usage-range-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.usage-range-head .usage-subhead {
+  margin: 0;
+}
+
 .usage-range-group {
   display: inline-flex;
   border: 1px solid var(--border);
