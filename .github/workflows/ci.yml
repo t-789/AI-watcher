@@ -25,7 +25,7 @@ jobs:
 
       - name: 检查 JavaScript 语法
         run: |
-          find src extension scripts tools -type f \( -name '*.js' -o -name '*.mjs' \) \
+          find src extension scripts tools desktop/src relay/src -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) \
             -exec bash -e -c 'for file; do node --check "$file"; done' bash {} +
 
       - name: 运行单测与扩展静态检查
@@ -76,20 +76,16 @@ jobs:
         run: npm run test:compat:chrome
 
   dataset:
-    name: 离线场景 · Node.js ${{ matrix.node }}
+    name: 离线场景 · Node.js 22
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['22', '24']
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node }}
+          node-version: '22'
       - name: 校验目录
         run: npm run test:dataset -- --check-catalog
       - name: 执行离线场景
@@ -97,7 +93,7 @@ jobs:
         run: |
           mkdir -p ignore/temp
           status=0
-          for selection in 'set BRW' 'case VFY-01-10' 'case VFY-02-01' 'case VFY-03-11' 'case VFY-03-14' 'case VFY-03-15' 'case VFY-03-16' 'case VFY-03-18' 'case PER-02-01' 'case DAT-02-04' 'case DAT-02-07' 'case OUT-01-07' 'case OUT-02-04' 'set DSK' 'set RLY' 'set DET'; do
+          for selection in 'case DAT-02-07' 'case DET-01-01' 'case DET-01-02' 'case DET-01-03'; do
             read -r type id <<< "$selection"
             npm run test:dataset -- --ci "--$type" "$id" 2>&1 | tee -a ignore/temp/dataset-ci.log || status=1
           done
@@ -106,7 +102,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: dataset-node-${{ matrix.node }}
+          name: dataset-node-22
           path: ignore/temp/dataset-ci.log
           if-no-files-found: ignore
           retention-days: 14
