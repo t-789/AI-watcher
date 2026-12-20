@@ -787,8 +787,12 @@ try {
     });
     const sel = (role) => "#ai-watcher-host >>> [data-role=" + role + "]";
     await p.setViewport({ width: 1200, height: 800 });
-    await p.waitForFunction(() => document.getElementById("ai-watcher-host").shadowRoot
-      .querySelector('[data-role="caption"]').textContent.includes("1 次推荐曝光"));
+    await p.waitForFunction(() => {
+      const root = document.getElementById("ai-watcher-host")?.shadowRoot;
+      const b = root?.querySelector('[data-role="ball"]');
+      const c = root?.querySelector('[data-role="caption"]');
+      return b?.dataset.state === "ok" && Boolean(b?.querySelector(".aw-ball-icon")) && c?.textContent === "点击展开抽屉";
+    });
     const visibility = () => p.$eval(sel("caption"), (el) => getComputedStyle(el).visibility);
     const ball = await p.$(sel("ball"));
     check("鼠标未悬停时隐藏状态条", await visibility() === "hidden");

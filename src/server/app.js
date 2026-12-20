@@ -105,6 +105,10 @@ export function createApp(deps = {}) {
     const now = clock.now();
     const runtime = typeof deps.runtimeStatus === "function" ? deps.runtimeStatus() : null;
     const asr = typeof deps.asrStatus === "function" ? deps.asrStatus() : null;
+    const rawAvailability = typeof deps.aiAvailability === "function"
+      ? deps.aiAvailability()
+      : (deps.ai?.availability ?? null);
+    const availability = normalizeAiAvailability(rawAvailability);
     sendJSON(res, 200, {
       ok: true,
       version,
@@ -131,6 +135,7 @@ export function createApp(deps = {}) {
         unlabeled: ai.unlabeled ?? 0,
         narrative_cached: Boolean(ai.narrative_cached),
         model: ai.model ?? null,
+        availability,
       },
       paused: state.paused,
       // 检索状态与当日额度：只看不改。provider=null 表示没配检索。
@@ -1577,6 +1582,27 @@ function safeCredentialStatus(read) {
   } catch {
     return { model: "unknown", search: "unknown" };
   }
+}
+
+const VALID_AI_AVAILABILITY_STATES = new Set(["ok", "quota_exhausted", "account_disabled"]);
+const VALID_AI_AVAILABILITY_SOURCES = new Set(["none", "passive", "desktop"]);
+
+function normalizeAiAvailability(value) {
+  const state = typeof value?.state === "string" && VALID_AI_AVAILABILITY_STATES.has(value.state)
+    ? value.state
+    : "ok";
+  if (state === "ok") {
+    return { state: "ok", since: null, resets_at: null, source: "none" };
+  }
+  const source = typeof value?.source === "string" && VALID_AI_AVAILABILITY_SOURCES.has(value.source)
+    ? value.source
+    : "none";
+  return {
+    state,
+    since: Number.isFinite(value?.since) ? value.since : null,
+    resets_at: Number.isFinite(value?.resets_at) ? value.resets_at : null,
+    source,
+  };
 }
 
 function safeLabelerStatus(labeler) {

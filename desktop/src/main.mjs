@@ -124,6 +124,7 @@ serverHost = createServerHost({
   },
   onAutoRecovered: async () => {
     await syncRuntimeToServer();
+    await pushQuotaStateFromSnapshot();
     const lightCfg = configStore.getLightConfig();
     const dispPayload = displayPayloadFromConfig(lightCfg);
     await serverHost.setDisplaySettings(dispPayload);
@@ -324,6 +325,7 @@ async function refreshServerSnapshot({ includeQuota = false } = {}) {
         jevEnabled: res.data.jev_enabled === true,
       });
       if (changed) await syncRuntimeToServer();
+      await pushQuotaStateFromSnapshot();
     } else if (res.status === 401 || res.code === "user_disabled") {
       latestQuota = null;
       configStore.clearRelaySession({ switchToOffline: false });
@@ -349,6 +351,21 @@ async function syncRuntimeToServer() {
   if (!res?.ok) {
     const detail = res?.data?.error?.message || res?.error || `HTTP ${res?.status ?? 0}`;
     serverHost.pushLog(`[host] 同步运行态配置失败：${detail}`);
+  }
+  return res;
+}
+
+async function pushQuotaStateFromSnapshot() {
+  const cfg = configStore.getPublicConfig();
+  if (cfg.mode !== "relay" || !cfg.relay.loggedIn || !latestQuota) return null;
+  const rawRemaining = latestQuota.remaining_today;
+  const remaining = rawRemaining === null || rawRemaining === undefined || rawRemaining === "" ? NaN : Number(rawRemaining);
+  if (!Number.isFinite(remaining)) return null;
+  const nextState = remaining <= 0 ? "quota_exhausted" : "ok";
+  const res = await serverHost.syncQuotaState(nextState);
+  if (!res?.ok) {
+    const detail = res?.data?.error?.message || res?.error || `HTTP ${res?.status ?? 0}`;
+    serverHost.pushLog(`[host] 同步额度状态失败：${detail}`);
   }
   return res;
 }
@@ -608,6 +625,7 @@ function registerIpc() {
     };
     serverHost.pushLog(`[relay:login] 登录成功 user=${finalUsername} role=${finalRole} url=${relayUrl}`);
     const syncRes = await syncRuntimeToServer();
+    if (syncRes?.ok) await pushQuotaStateFromSnapshot();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     if (!syncRes?.ok) {
@@ -659,6 +677,7 @@ function registerIpc() {
     latestQuota = me.ok ? me.data : user;
     serverHost.pushLog(`[relay:register] 注册并登录成功 user=${finalUsername} url=${relayUrl}`);
     const syncRes = await syncRuntimeToServer();
+    if (syncRes?.ok) await pushQuotaStateFromSnapshot();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     if (!syncRes?.ok) {
@@ -699,6 +718,7 @@ function registerIpc() {
     const changed = configStore.updateRelayMeta({ username: res.data.username, role: res.data.role, model: res.data.model,
       deepseekSearchEnabled: res.data.deepseek_search_enabled === true, jevEnabled: res.data.jev_enabled === true });
     if (changed) await syncRuntimeToServer();
+    await pushQuotaStateFromSnapshot();
     const state = await refreshServerSnapshot({ includeQuota: false });
     broadcastState();
     return { ok: true, state };

@@ -103,7 +103,7 @@ DwellStats = { videos, short_count, median_watched_s, median_completion /* 时�
 
 | 方法和路径 | 输入与响应 |
 | --- | --- |
-| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态。兼容增补只读字段 `extension_last_seen_at`（ISO 时间或 `null`）、`managed_by_app`（布尔）与 `runtime_mode`（`relay \| byok \| offline \| local_credentials`） |
+| GET `/api/status` | 服务、统计窗口、数据来源、采集暂停、标注进度及模型/检索健康状态。凭据只返回 `missing`、`locked`、`configured` 或 `disabled` 等状态。兼容增补只读字段 `extension_last_seen_at`（ISO 时间或 `null`）、`managed_by_app`（布尔）、`runtime_mode`（`relay \| byok \| offline \| local_credentials`）及 `ai.availability`（`{ state, since, resets_at, source }`，详见文末「模型可用性与额度同步」） |
 | GET/POST `/api/display-settings` | 读写界面显示偏好，支持局部更新与原子校验（非法返回 `400`），持久化于 `config` 表并由桌面端与扩展联动：`text_size`（`standard \| large \| largest`，兼容写入 `xlarge` 归并为 `largest`）、`font_scale`（整数 `85`–`130`，默认 `100`，与 `text_size` 双向映射：`standard=100 / large=115 / largest=130`，反向 `<108 / 108–122 / >122`）、`orb_size`（悬浮球直径整数 `40`–`80` px，默认 `56`）、`theme`（`light \| dark \| system`，默认 `light`）、`browse_reminder_minutes`（连续浏览提醒整数 `0`–`240` 分钟，默认 `0` 表示关闭） |
 | GET `/api/profile` | `days` 限 1–30。扩展显式请求 7 天。当前直接省略参数时夹到 1 天。返回 Snapshot、建议叙述及推荐候选 |
 | POST `/api/goal` | **只有两个用户输入**：`goal_text`（必填，非空，最长 200 字）与 `intent_mode`（`relax / learn_event / skill / exam / cure`，非法值回落到 `relax`）。可附 `exclusions`（推荐线用来排候选）、`goal_topics`（推荐线的主题权重）、`exploration_level`、`defer_analysis`。返回 GoalProfile；异步模式通过 `analysis_pending` 表示后台处理。**2026-12-12（输入减法）起不再接受** `budget_min` / `horizon_days` / `done_kind` / `done_n` / `done_text` / `categories`：这些选项在界面上从来没有生产者，`goal_text` 也因此恢复为必填。`goal` 表的 `done_text` / `goal_opts` 两列同步停用（旧库不迁移，只停止引用）。清单见 `数据结构大作业/counter/建模/19_输入减法台账.md` |
@@ -630,3 +630,11 @@ GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,wat
 **Relay 开源增强包静态分发（可选）。** 当服务端配置 `RELAY_ASR_DIR` 时，开放以下公开只读接口（未配置时返回 `404 asr_assets_disabled`）：
 - `GET / HEAD /v1/assets/asr/manifest.json`：返回开源组件清单及各平台归档的 `version / filename / format / size_bytes / sha256`。
 - `GET / HEAD /v1/assets/asr/<filename>`：支持 `Accept-Ranges: bytes` 与单段 `Range` `206 Partial Content` 断点续传（非法 Range 返回 `416`，越界/非法文件名返回 `400/403/404`）。
+
+## 模型可用性与额度同步（兼容增补，2026-12-20）
+
+- `GET /api/status` 的 `ai` 对象兼容增补 `availability`：
+  `{ state: "ok" | "quota_exhausted" | "account_disabled", since: number | null, resets_at: number | null, source: "none" | "passive" | "desktop" }`。
+  - `passive`：`src/server/ai.js` 在任意模型请求收到 HTTP `402`，或 HTTP `403` 且响应 JSON `error.code` 为 `quota_exhausted` / `user_disabled` 时置位；不记录或转发上游错误正文；后续模型请求返回 2xx、跨过北京时间 `00:00` 或调用 `clearAvailability()` 时清除。
+  - `desktop`：桌面端通过受保护内部接口主动推送。
+- `POST /api/internal/quota-sync`（仅桌面端托管模式 `APP_ADMIN_TOKEN`，本机回环 + 拒绝 `Origin`）：请求体 `{ state: "ok" | "quota_exhausted" | "account_disabled" }`（不传余额、令牌或账号信息），返回 `{ ok: true, availability }`。推送 `ok` 会同时清除此前被动记录的状态；`POST /api/internal/runtime-config` 切换运行模式或账号配置时自动重置为 `ok`。

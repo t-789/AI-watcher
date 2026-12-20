@@ -3027,14 +3027,28 @@ function renderSettingsPage() {
   };
 
   const orbSizeLabel = el("div", { className: "setting-label", text: `扩展悬浮球大小：${orbSize} px` });
+  const svgNs = "http://www.w3.org/2000/svg";
+  const previewIcon = document.createElementNS(svgNs, "svg");
+  previewIcon.setAttribute("class", "orb-preview-icon");
+  previewIcon.setAttribute("viewBox", "0 0 24 24");
+  previewIcon.setAttribute("fill", "none");
+  previewIcon.setAttribute("aria-hidden", "true");
+  const outerCircle = document.createElementNS(svgNs, "circle");
+  outerCircle.setAttribute("cx", "12");
+  outerCircle.setAttribute("cy", "12");
+  outerCircle.setAttribute("r", "7.5");
+  outerCircle.setAttribute("stroke", "currentColor");
+  outerCircle.setAttribute("stroke-width", "2");
+  const innerCircle = document.createElementNS(svgNs, "circle");
+  innerCircle.setAttribute("cx", "12");
+  innerCircle.setAttribute("cy", "12");
+  innerCircle.setAttribute("r", "3.2");
+  innerCircle.setAttribute("fill", "currentColor");
+  previewIcon.append(outerCircle, innerCircle);
   const previewBall = el("div", {
     className: "orb-preview-ball",
     "aria-hidden": "true",
-    "data-compact": orbSize < 46 ? "1" : "0",
-  }, [
-    el("span", { className: "orb-preview-count", text: "12" }),
-    el("span", { className: "orb-preview-topic", text: "科技" }),
-  ]);
+  }, [previewIcon]);
   previewBall.style.setProperty("--preview-orb-size", `${orbSize}px`);
   const previewDescTitle = el("div", { className: "orb-preview-title", text: `实际大小预览（${orbSize} px）` });
 
@@ -3042,7 +3056,6 @@ function renderSettingsPage() {
     orbSizeLabel.textContent = `扩展悬浮球大小：${v} px`;
     previewDescTitle.textContent = `实际大小预览（${v} px）`;
     previewBall.style.setProperty("--preview-orb-size", `${v}px`);
-    previewBall.dataset.compact = v < 46 ? "1" : "0";
   };
 
   const orbSizeRange = el("input", {

@@ -268,6 +268,15 @@ export function createServerHost({
     }
   }
 
+  async function syncQuotaState(quotaState) {
+    if (state !== "running") return { ok: false, status: 0, error: "本地服务未运行" };
+    try {
+      return await internalPost("/api/internal/quota-sync", { state: quotaState });
+    } catch (error) {
+      return { ok: false, status: 0, error: String(error?.message ?? error) };
+    }
+  }
+
   async function testConnection(draft = {}) {
     if (state !== "running") {
       return { ok: false, status: 0, data: { ok: false, error: "本地服务未运行" } };
@@ -422,6 +431,7 @@ export function createServerHost({
     stop,
     restart,
     syncRuntimeConfig,
+    syncQuotaState,
     testConnection,
     getStatus,
     getGoal,

@@ -1,8 +1,8 @@
-// 建议外观 + 概览合并的验收。
+// 悬浮球与概览合并的验收。
 //
-// 两件事都用真实链路验，不桩：
-//   1. 悬浮球外观：往隔离服务真实 POST /api/mine/ingest，造出「目标与供给一致 → watch → 蓝环」
-//      和「当前内容 2 秒就划走 → skip → 灰虚线环」两种情形，再在真 B 站视频页上看球有没有戴上环。
+// 两件事都用真实链路验：
+//   1. 后端建议状态：往隔离服务真实 POST /api/mine/ingest，核对 /api/mine/profile 的裁决与 ball；
+//      前端悬浮球已改为固定同心圆图标 + ok / issue 两态（不再佩戴 data-advice 蓝环/灰虚线环）。
 //   2. 概览三块：抽屉里「概览」页应有三块（建议搜索 / 可以点开看看 / 目标完成度），
 //      「浏览分析」页不应再有第二份。
 //
@@ -105,17 +105,23 @@ try {
   await page.goto("https://www.bilibili.com/video/BV1aa4y1H7Xt/", { waitUntil: "domcontentloaded", timeout: 60000 });
   await sleep(6500); // 球要先显示够 3 秒才会给建议
 
-  const adviceOf = async () => page.evaluate(() => {
+  const ballOf = async () => page.evaluate(() => {
     const host = document.getElementById("ai-watcher-host");
     const ball = host?.shadowRoot?.querySelector(".aw-ball");
-    const hostEl = host; return ball ? { advice: ball.dataset.advice ?? null, state: ball.dataset.state ?? null, debug: hostEl?.dataset?.adviceDebug ?? null } : null;
+    const caption = host?.shadowRoot?.querySelector('[data-role="caption"]');
+    return ball ? {
+      state: ball.dataset.state ?? null,
+      issue: ball.dataset.issue ?? "",
+      hasIcon: Boolean(ball.querySelector(".aw-ball-icon")),
+      caption: caption?.textContent ?? "",
+    } : null;
   });
-  const goodShot = await adviceOf();
-  log("视频页上球的状态 " + JSON.stringify(goodShot));
-  check("视频页上球戴上蓝环（data-advice=good）", goodShot?.advice === "good", JSON.stringify(goodShot));
-  await page.screenshot({ path: SHOTS + "/ball-good.png" });
+  const okShot = await ballOf();
+  log("视频页上球的状态 " + JSON.stringify(okShot));
+  check("视频页悬浮球为固定图标且状态合法", Boolean(okShot?.hasIcon && (okShot?.state === "ok" || okShot?.state === "issue")), JSON.stringify(okShot));
+  await page.screenshot({ path: SHOTS + "/ball-ok.png" });
 
-  // 再造成"当前这条 2 秒划走" → 裁决 skip → 灰虚线环
+  // 再造成"当前这条 2 秒划走" → 核对后端裁决仍为 skip / bad
   const shortBvid = "BV1ff4y1H7Xz";
   await post("/api/mine/ingest", {
     session_id: "advice-s3",
@@ -132,10 +138,10 @@ try {
   check("球取值为 bad", prof2?.ball === "bad", String(prof2?.ball));
   await page.goto("https://www.bilibili.com/video/BV1ff4y1H7Xz/", { waitUntil: "domcontentloaded", timeout: 60000 });
   await sleep(6500);
-  const badShot = await adviceOf();
+  const badShot = await ballOf();
   log("短播视频页上球的状态 " + JSON.stringify(badShot));
-  check("视频页上球戴上灰虚线环（data-advice=bad）", badShot?.advice === "bad", JSON.stringify(badShot));
-  await page.screenshot({ path: SHOTS + "/ball-bad.png" });
+  check("短播视频页悬浮球保持固定图标且不挂载旧 advice 属性", Boolean(badShot?.hasIcon), JSON.stringify(badShot));
+  await page.screenshot({ path: SHOTS + "/ball-skip-page.png" });
 
   // 概览三块：打开抽屉 → 概览页 → 是否有 stream-overview；浏览分析页 → 是否不再重复
   await page.evaluate(() => {

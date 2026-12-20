@@ -18,7 +18,7 @@ import { createStreamAnalysis } from "./stream-analysis/index.js";
 import { createCredentialHandler, createLegacyWindowsCredentials } from "./local-credentials.js";
 import { createCredentialStore } from "./credentials-store.js";
 import { describeCredentialState } from "./credential-status.js";
-import { createUsageStore, parseSearchDailyBudget } from "./usage-store.js";
+import { createUsageStore, nextBeijingMidnightMs, parseSearchDailyBudget } from "./usage-store.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -292,6 +292,17 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     },
   });
   let streamAnalysis = null;
+  let desktopQuotaState = { state: "ok", since: null, resets_at: null, source: "none" };
+  const resolveAiAvailability = () => {
+    const at = clock.now();
+    if (desktopQuotaState.state !== "ok" && Number.isFinite(desktopQuotaState.resets_at) && at >= desktopQuotaState.resets_at) {
+      desktopQuotaState = { state: "ok", since: null, resets_at: null, source: "none" };
+    }
+    const passive = ai.availability ?? { state: "ok", since: null, resets_at: null, source: "none" };
+    if (desktopQuotaState.state !== "ok") return { ...desktopQuotaState };
+    if (passive.state !== "ok") return { ...passive };
+    return { state: "ok", since: null, resets_at: null, source: "none" };
+  };
   const app = createApp({
     store,
     credentialStatus,
@@ -299,6 +310,7 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       managed_by_app: managedByApp,
       runtime_mode: managedByApp ? runtimeOverride.mode : "local_credentials",
     }),
+    aiAvailability: resolveAiAvailability,
     asrStatus: () => (managedByApp ? { ...asrStatusState } : null),
     labeler,
     verifier,
@@ -471,6 +483,8 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
       search: mode === "offline" ? null : nextSearch,
       account: mode === "relay" ? nextAccount : null,
     };
+    desktopQuotaState = { state: "ok", since: null, resets_at: null, source: "none" };
+    ai.clearAvailability?.();
     await ai.refresh();
     await search?.refresh?.();
     await jev?.refresh?.();
@@ -585,10 +599,44 @@ async function runServer({ dataDir: dir, port: listenPort, clockMode }) {
     });
   };
 
+  const ALLOWED_QUOTA_STATES = new Set(["ok", "quota_exhausted", "account_disabled"]);
+  const handleInternalQuotaSync = async (req, res) => {
+    if (!isInternalAuthorized(req, res)) return;
+    let body;
+    try {
+      body = await readInternalJson(req);
+    } catch {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_request", message: "请求体格式无效" } });
+      return;
+    }
+    const nextState = typeof body?.state === "string" ? body.state.trim() : "";
+    if (!ALLOWED_QUOTA_STATES.has(nextState)) {
+      sendInternalJson(res, 400, { ok: false, error: { code: "invalid_request", message: "state 必须是 ok|quota_exhausted|account_disabled" } });
+      return;
+    }
+    const at = clock.now();
+    if (nextState === "ok") {
+      desktopQuotaState = { state: "ok", since: null, resets_at: null, source: "none" };
+      ai.clearAvailability?.();
+    } else {
+      desktopQuotaState = {
+        state: nextState,
+        since: desktopQuotaState.state === nextState && Number.isFinite(desktopQuotaState.since) ? desktopQuotaState.since : at,
+        resets_at: nextState === "quota_exhausted" ? nextBeijingMidnightMs(at) : null,
+        source: "desktop",
+      };
+    }
+    sendInternalJson(res, 200, { ok: true, availability: resolveAiAvailability() });
+  };
+
   const handler = (req, res) => {
     const cleanPath = String(req.url || "").split("?")[0].replace(/\/+$/, "");
     if (managedByApp && cleanPath === "/api/internal/runtime-config") {
       void handleInternalRuntimeConfig(req, res);
+      return;
+    }
+    if (managedByApp && cleanPath === "/api/internal/quota-sync") {
+      void handleInternalQuotaSync(req, res);
       return;
     }
     if (managedByApp && cleanPath === "/api/internal/test-connection") {

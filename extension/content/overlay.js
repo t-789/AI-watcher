@@ -12,6 +12,14 @@
     tech: "科技", science: "科普", game: "游戏", anime: "动画", film_tv: "影视",
     music: "音乐", study: "学习", life: "生活", sports: "体育", news: "时事",
   };
+  const BALL_ICON_SVG =
+    '<svg class="aw-ball-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="12" cy="12" r="3.2" fill="currentColor"/>' +
+    "</svg>";
+  const BALL_CONNECT_GRACE_MS = 3000;
+  const ballMountedAt = Date.now();
+  let connectGraceTimer = null;
   const STYLE = `
 :host { all: initial; }
 .aw-wrap, .aw-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -183,7 +191,6 @@
 }
 .aw-fixed[data-side="left"] .aw-orb-shell { flex-direction: row; }
 .aw-orb-shell:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(11, 17, 32, 0.18), 0 16px 34px rgba(37, 99, 235, 0.26), 0 0 0 1px var(--aw-blue-line);
 }
 .aw-orb-shell:active { transform: scale(0.93); transition-duration: 75ms; }
@@ -216,10 +223,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   opacity: 1;
-  padding: 6px 12px 6px 16px;
+  padding: 4px 12px 4px 16px;
 }
 .aw-fixed[data-side="left"]:not([data-dragging="1"]):not([data-open="1"]):has(.aw-ball:focus-visible) .aw-caption {
-  padding: 6px 16px 6px 12px;
+  padding: 4px 16px 4px 12px;
 }
 @media (hover: hover) {
   .aw-fixed:not([data-dragging="1"]):not([data-open="1"]) .aw-orb-shell:hover .aw-caption {
@@ -230,15 +237,15 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     opacity: 1;
-    padding: 6px 12px 6px 16px;
+    padding: 4px 12px 4px 16px;
   }
   .aw-fixed[data-side="left"]:not([data-dragging="1"]):not([data-open="1"]) .aw-orb-shell:hover .aw-caption {
-    padding: 6px 16px 6px 12px;
+    padding: 4px 16px 4px 12px;
   }
 }
 
 .aw-ball {
-  position: relative; touch-action: none; user-select: none; pointer-events: auto; cursor: pointer;
+  position: relative; align-self: flex-end; touch-action: none; user-select: none; pointer-events: auto; cursor: pointer;
   width: var(--aw-orb-size); height: var(--aw-orb-size); flex: 0 0 var(--aw-orb-size); border-radius: 50%; border: 2px solid var(--aw-orb-border);
   background:
     radial-gradient(66% 46% at 32% 18%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 48%, transparent 64%),
@@ -253,11 +260,11 @@
   content: ""; position: absolute; inset: -4px; border: 2px solid transparent; border-radius: 50%; pointer-events: none;
   transition: border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
 }
-/* Live optical sheen on online state */
-.aw-ball[data-state="online"] .aw-ball-sheen {
+/* Live optical sheen on normal state */
+.aw-ball[data-state="ok"] .aw-ball-sheen {
   position: absolute; inset: 1px; border-radius: 50%; overflow: hidden; pointer-events: none;
 }
-.aw-ball[data-state="online"] .aw-ball-sheen::after {
+.aw-ball[data-state="ok"] .aw-ball-sheen::after {
   content: ""; position: absolute; top: -40%; left: -130%; width: 72%; height: 185%;
   background: linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.28) 50%, transparent 78%);
   transform: rotate(16deg); animation: awOrbSheen 3.4s ease-in-out infinite;
@@ -275,22 +282,12 @@
   50% { border-color: #fbbf24; box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.08); }
 }
 .aw-fixed[data-dragging="1"] .aw-ball, .aw-title-row[data-dragging="1"] { cursor: grabbing; }
-.aw-ball[data-state="paused"] {
-  background:
-    radial-gradient(62% 45% at 32% 18%, rgba(255, 255, 255, 0.36) 0%, transparent 60%),
-    radial-gradient(circle at 38% 32%, #94a3b8 0%, #64748b 58%, #334155 100%);
-}
-.aw-ball[data-state="connecting"] { animation: awOrbBreathe 1.1s ease-in-out infinite; }
-.aw-ball[data-state="connecting"]::before {
-  border: 2px dotted rgba(37, 99, 235, 0.72);
-  animation: awOrbSpin 2.0s linear infinite;
-}
-.aw-ball[data-state="offline"], .aw-ball[data-state="nokey"] {
+/* 统一问题态：石板灰球体，不加动画，具体原因由悬停胶囊说明 */
+.aw-ball[data-state="issue"] {
   background:
     radial-gradient(56% 40% at 34% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
     radial-gradient(circle at 40% 35%, #64748b 0%, #475569 58%, #1e293b 100%);
 }
-.aw-ball[data-state="offline"]::before { border: 2px dashed rgba(148, 163, 184, 0.75); border-inline-color: transparent; }
 .aw-ball[data-verify="1"]::after {
   content: ""; position: absolute; top: -3px; right: -3px;
   width: clamp(10px, calc(var(--aw-orb-size) * 0.25), 18px);
@@ -301,13 +298,14 @@
   animation: aw-result-arrived 320ms var(--aw-spring) 1;
 }
 @keyframes aw-result-arrived { 0% { transform: scale(0); } 62% { transform: scale(1.3); } 100% { transform: scale(1); } }
-@keyframes awOrbSpin { to { transform: rotate(360deg); } }
-@keyframes awOrbBreathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(0.86); } }
 @keyframes awOrbRippleRing { 0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); } }
-.aw-ball-count { position: relative; z-index: 2; font-size: clamp(12px, calc(var(--aw-orb-size) * 0.30), 24px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(11, 17, 32, 0.35); }
-.aw-ball[data-value="999+"] .aw-ball-count { font-size: clamp(10px, calc(var(--aw-orb-size) * 0.24), 19px); }
-.aw-ball-topic { position: relative; z-index: 2; white-space: nowrap; font-size: clamp(9px, calc(var(--aw-orb-size) * 0.18), 13px); font-weight: 500; line-height: 1.25; opacity: 0.92; }
-.aw-ball[data-orb-compact="1"] .aw-ball-topic { display: none; }
+.aw-ball-icon {
+  position: relative; z-index: 2;
+  width: clamp(22px, calc(var(--aw-orb-size) * 0.56), 45px);
+  height: clamp(22px, calc(var(--aw-orb-size) * 0.56), 45px);
+  display: block; flex: 0 0 auto;
+  filter: drop-shadow(0 1px 2px rgba(11, 17, 32, 0.35));
+}
 
 /* ---- Sculpted Opaque Ceramic Drawer ---- */
 .aw-drawer {
@@ -851,8 +849,8 @@
   wrap.innerHTML =
     '<div class="aw-fixed" data-role="launcher" data-side="right">' +
     '<div class="aw-orb-shell">' +
-    '<button class="aw-ball" data-role="ball" type="button" aria-label="打开 AI Watcher" aria-describedby="aw-caption" aria-expanded="false" aria-controls="aw-drawer" data-offline="1"></button>' +
-    '<div class="aw-caption" data-role="caption" id="aw-caption">正在连接本地服务…</div>' +
+    '<button class="aw-ball" data-role="ball" type="button" aria-label="打开 AI Watcher" aria-describedby="aw-caption" aria-expanded="false" aria-controls="aw-drawer" data-state="ok" data-offline="1"><span class="aw-ball-sheen" aria-hidden="true"></span>' + BALL_ICON_SVG + "</button>" +
+    '<div class="aw-caption" data-role="caption" id="aw-caption">点击展开抽屉</div>' +
     "</div>" +
     "</div>" +
     '<aside class="aw-drawer" id="aw-drawer" data-role="drawer" aria-label="AI Watcher" hidden>' +
@@ -1452,50 +1450,104 @@
   }
 
   // ---- ball ----
+  function isVideoPage() {
+    return /^\/video\//.test(location.pathname);
+  }
+
+  function resolveSearchIssue() {
+    const s = ui.status?.search;
+    if (!s) return null;
+    const budget = s.budget;
+    if (budget && budget.unlimited !== true && Number.isFinite(budget.limit) && budget.limit > 0 && Number(budget.used) >= budget.limit) {
+      return { key: "search_budget_exhausted", text: "今日检索次数已用完，内容核验暂停，北京时间 0 点恢复" };
+    }
+    if (s.reason === "quota_exhausted"
+      || (Array.isArray(s.providers) && s.providers.some((p) => p?.reason === "quota_exhausted") && s.mode !== "live")) {
+      return { key: "search_quota_exhausted", text: "检索服务余额不足，内容核验暂停" };
+    }
+    if (s.reason === "budget_exhausted") {
+      return { key: "search_budget_exhausted", text: "今日检索次数已用完，内容核验暂停，北京时间 0 点恢复" };
+    }
+    return null;
+  }
+
+  function resolveBallIssue(cap, inConnectGrace) {
+    if (ui.online !== true) {
+      return inConnectGrace ? null : { key: "offline", text: "未连接本地服务，浏览暂未记录。请打开桌面端" };
+    }
+    if (cap?.loadFailed) {
+      return { key: "capture_failed", text: "暂时无法记录浏览，请刷新页面" };
+    }
+    if (isPaused()) {
+      return { key: "paused", text: "已暂停记录，可在桌面端恢复" };
+    }
+    if (needsModelKey()) {
+      return { key: "nokey", text: "未配置模型服务，推荐理由和内容核验暂不可用" };
+    }
+    const availState = ui.status?.ai?.availability?.state;
+    if (availState === "account_disabled") {
+      return { key: "account_disabled", text: "账号已停用，请联系项目组" };
+    }
+    if (availState === "quota_exhausted") {
+      return ui.status?.runtime_mode === "relay"
+        ? { key: "credits_exhausted", text: "今日积分已用完，推荐理由和内容核验已暂停，北京时间 0 点恢复" }
+        : { key: "model_quota_exhausted", text: "模型服务余额不足，推荐理由和内容核验已暂停" };
+    }
+    if (isVideoPage()) {
+      return resolveSearchIssue();
+    }
+    return null;
+  }
+
   function renderBall() {
     const online = ui.online === true;
     const cap = captureState();
     const ball = nodes.ball;
-    ball.dataset.offline = online ? "0" : "1";
-    const noKey = needsModelKey();
-    const state = ui.online === null ? "connecting" : !online ? "offline"
-      : isPaused() ? "paused" : cap?.loadFailed ? "offline" : noKey ? "nokey" : "online";
-    renderClientNotice();
-    if (ball.dataset.state !== state) ball.dataset.state = state;
-    const stateMark = { connecting: ["…", "连接中"], offline: ["–", online ? "采集异常" : "未连接"], paused: ["Ⅱ", "已暂停"] }[state];
-    const visibleCount = Number(cap?.count) || 0;
-    const countText = stateMark?.[0] ?? (visibleCount > 999 ? "999+" : String(visibleCount));
-    const topic = ui.profile?.exposure?.available ? ui.profile.exposure.topics?.[0] : null;
-    const ballText = stateMark?.[1] ?? (topic ? BALL_TOPIC_LABELS[topic.t] || "其他" : "待样本");
-    if (ball.dataset.value !== countText || ball.dataset.label !== ballText) {
-      ball.dataset.value = countText;
-      ball.dataset.label = ballText;
-      ball.replaceChildren(h("span", "aw-ball-sheen"), h("span", "aw-ball-count", countText), h("span", "aw-ball-topic", ballText));
+    const elapsed = Date.now() - ballMountedAt;
+    const inConnectGrace = !online && elapsed < BALL_CONNECT_GRACE_MS;
+    if (inConnectGrace) {
+      if (connectGraceTimer === null) {
+        connectGraceTimer = setTimeout(() => {
+          connectGraceTimer = null;
+          renderBall();
+        }, Math.max(50, BALL_CONNECT_GRACE_MS - elapsed));
+      }
+    } else if (connectGraceTimer !== null) {
+      clearTimeout(connectGraceTimer);
+      connectGraceTimer = null;
     }
-    const status = ui.online === null ? "正在连接本地服务…" : !online ? "本地服务未连接"
-      : isPaused() ? "采集已暂停" : cap?.loadFailed ? "暂时无法记录浏览，请刷新页面" : "采集中";
-    const mode = ui.profile?.data_mode ?? ui.status?.data_mode;
-    const win = ui.profile?.window ?? ui.status?.window;
-    const sampleCount = ui.profile?.window?.exposure_count ?? (mode === "empty" ? 0 : null);
+
+    const issue = resolveBallIssue(cap, inConnectGrace);
+    renderClientNotice();
+
+    ball.dataset.offline = online ? "0" : "1";
+    const state = issue ? "issue" : "ok";
+    if (ball.dataset.state !== state) ball.dataset.state = state;
+    ball.dataset.issue = issue ? issue.key : "";
+
     const hasVerification = ball.dataset.verify === "1";
     const longBrowseActive = ui.longBrowse?.active === true && !isPaused();
     if (longBrowseActive) ball.dataset.longBrowse = "1";
     else delete ball.dataset.longBrowse;
-    const mainTopic = state === "online" && topic ? " · 主要主题：" + label(topic.t) : "";
-    const browseText = longBrowseActive
-      ? "已连续浏览 B 站 " + ui.longBrowse.elapsedMinutes + " 分钟（设定 " + ui.longBrowse.limitMinutes + " 分钟）"
-      : "";
+
+    const reminders = [];
+    if (longBrowseActive) {
+      reminders.push("已连续浏览 B 站 " + ui.longBrowse.elapsedMinutes + " 分钟（设定 " + ui.longBrowse.limitMinutes + " 分钟）");
+    }
+    if (hasVerification) {
+      reminders.push("有核验结果");
+    }
+
+    const parts = [];
+    if (issue) parts.push(issue.text);
+    parts.push(...reminders);
+    const captionText = parts.length ? parts.join(" · ") : "点击展开抽屉";
+
+    if (nodes.caption.textContent !== captionText) nodes.caption.textContent = captionText;
     ball.setAttribute(
       "aria-label",
-      "打开 AI Watcher，" + status + mainTopic
-        + (browseText ? "，" + browseText : "")
-        + (noKey ? "，未配置模型服务" : "")
-        + (hasVerification ? "，有内容核验结果" : ""),
+      parts.length ? "打开 AI Watcher，" + parts.join("，") : "打开 AI Watcher",
     );
-    const modeTag = mode && mode !== "real" ? " · " + (DATA_LABELS[mode] || "来源未知") : "";
-    nodes.caption.textContent = browseText || ((online && mode
-      ? status + modeTag + " · " + count(sampleCount) + " 次推荐曝光 · 近 " + (win?.days ?? 7) + " 天"
-      : status) + mainTopic + (hasVerification ? " · 有核验结果" : ""));
   }
 
   function renderContextLine() {

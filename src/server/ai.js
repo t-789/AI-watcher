@@ -15,6 +15,7 @@ import {
 import { versionExclusion } from "../core/verify.js";
 import { segmentKey, windowSegments, mergeSubtitleSamples, mergeTranscriptTracks } from "../core/transcript-window.js";
 import { DEFAULT_MODEL_BASE_URL, DEFAULT_MODEL_NAME, modelConfigIdentity, normaliseModelBaseUrl } from "./model-endpoint.js";
+import { nextBeijingMidnightMs } from "./usage-store.js";
 import { classifyVerificationTrack, englishQueryTerms, validateProposition, validateQueryEn } from "../core/verify-track.js";
 
 // src/core/constants.js 归 TASK-CORE。并行开发期它可能还没落地：能用就用，不能用就退回
@@ -532,6 +533,29 @@ export function createAI(options = {}) {
     return { mode: displayMode, model: displayModel, endpoint: displayEndpoint };
   }
 
+  // 被动记录最近一次模型额度或账号停用失败，供 /api/status 暴露给悬浮球。
+  // 不记录上游错误正文，也不向页面泄露账号信息。
+  let availabilityState = { state: "ok", since: null, resets_at: null, source: "none" };
+  function getAvailability() {
+    if (availabilityState.state !== "ok" && Number.isFinite(availabilityState.resets_at) && now() >= availabilityState.resets_at) {
+      availabilityState = { state: "ok", since: null, resets_at: null, source: "none" };
+    }
+    return { ...availabilityState };
+  }
+  function setAvailability(nextState) {
+    if (nextState !== "quota_exhausted" && nextState !== "account_disabled") return;
+    const at = now();
+    availabilityState = {
+      state: nextState,
+      since: availabilityState.state === nextState && Number.isFinite(availabilityState.since) ? availabilityState.since : at,
+      resets_at: nextState === "quota_exhausted" ? nextBeijingMidnightMs(at) : null,
+      source: "passive",
+    };
+  }
+  function clearAvailability() {
+    availabilityState = { state: "ok", since: null, resets_at: null, source: "none" };
+  }
+
   // 配置读不出来时要带上原因：上层（例如连通性自检）据此区分"没配置"与"解不开"。
   function codedError(failure) {
     const error = new Error("no api key");
@@ -728,15 +752,25 @@ export function createAI(options = {}) {
           }
           lastError = new Error("upstream " + response.status);
           lastError.status = response.status;
-          if (requestOptions.perspective && response.status === 403) {
+          if (response.status === 402) {
+            if (requestOptions.perspective) lastError.code = "quota_exhausted";
+            setAvailability("quota_exhausted");
+          } else if (response.status === 403) {
             // 中转站停用账号和耗尽积分都返回 403；不向页面转发上游错误正文。
             try {
               const code = JSON.parse(await readErrorText(response))?.error?.code;
-              if (code === "quota_exhausted" || code === "user_disabled") lastError.code = code;
+              if (code === "quota_exhausted") {
+                if (requestOptions.perspective) lastError.code = code;
+                setAvailability("quota_exhausted");
+              } else if (code === "user_disabled") {
+                if (requestOptions.perspective) lastError.code = code;
+                setAvailability("account_disabled");
+              }
             } catch { /* 非结构化错误按权限不足处理 */ }
           }
           break; // 4xx 重试无意义
         }
+        clearAvailability();
         const payload = await response.json();
         // 即使模型正文无法解析，服务商已经报告的用量也应计入。
         const metered = extractTokenUsage(payload?.usage);
@@ -1481,6 +1515,8 @@ export function createAI(options = {}) {
     get mode() { return displayMode; },
     get model() { return displayModel; },
     get endpoint() { return displayEndpoint; },
+    get availability() { return getAvailability(); },
+    clearAvailability,
     // 模型相关缓存的归属身份：规范化端点 + 模型名，不含 Key。换地址或换模型后旧缓存不复用。
     get cacheIdentity() { return modelConfigIdentity({ base_url: displayEndpoint, model: displayModel }); },
     // 只刷新显示，不改变任何缓存，也不把 Key 留给后续请求。

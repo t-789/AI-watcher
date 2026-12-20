@@ -1,6 +1,6 @@
-// 建议外观的界面侧验收：把真实的消息通道拦一下，喂进 good / bad 两种 ball，
-// 看球有没有按规矩戴环（实心蓝环 / 灰色虚线环），以及闸门（抽屉关着、视频页、3 秒、冷却）是否生效。
-// 后端"真实数据 → ball"由 advice-ball-check.mjs 验，这一支只验界面。
+// 悬浮球界面状态验收：通过拦截 chrome.runtime.sendMessage 的 status 返回，
+// 验证正常态「点击展开抽屉」、检索次数用完仅视频页变灰、积分用完在全部页面变灰、
+// 以及悬停弹出胶囊时球体垂直位置不动。
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { findChrome } from "../chrome-path.mjs";
 const require = createRequire(ROOT + "/ignore/temp/e2e-deps/");
 const puppeteer = require("puppeteer-core");
 const CHROME = findChrome();
-const { port: PORT, cdpPort: CDP, base: BASE, dataDir: DATA, profile: PROFILE,
+const { port: PORT, cdpPort: CDP, dataDir: DATA, profile: PROFILE,
   extensionDir: EXT, shots: SHOTS, runDir: RUN } = await setupE2E({ name: "adviceui", defaultCdpPort: 9421 });
 const log = (...a) => console.log(...a);
 const results = [];
@@ -35,73 +35,93 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
 
-  // 拦消息通道：只改 mineProfile 的返回，其他消息照原样走
-  const stubBall = async (value) => {
-    await page.evaluate((ball) => {
+  const stubStatus = async (statusData) => {
+    await page.evaluate((data) => {
       const rt = chrome.runtime;
-      if (!rt.__awPatched) {
-        const original = rt.sendMessage.bind(rt);
-        rt.__awBall = null;
-        rt.sendMessage = (msg, cb) => {
-          if (msg && msg.type === "mineProfile" && rt.__awBall) {
-            const res = { ok: true, data: { ball: rt.__awBall, overview: null } };
-            if (cb) { setTimeout(() => cb(res), 0); return; }
-            return Promise.resolve(res);
-          }
-          return original(msg, cb);
-        };
-        rt.__awPatched = true;
-      }
-      rt.__awBall = ball;
-    }, value);
+      if (!rt.__origSendMessage) rt.__origSendMessage = rt.sendMessage.bind(rt);
+      rt.sendMessage = (msg, cb) => {
+        if (msg?.type === "status") {
+          const out = { ok: true, status: 200, data };
+          if (typeof cb === "function") cb(out);
+          return Promise.resolve(out);
+        }
+        return rt.__origSendMessage(msg, cb);
+      };
+    }, statusData);
   };
 
   const read = async () => page.evaluate(() => {
     const host = document.getElementById("ai-watcher-host");
     const ball = host?.shadowRoot?.querySelector(".aw-ball");
+    const caption = host?.shadowRoot?.querySelector('[data-role="caption"]');
     if (!ball) return null;
-    const ring = getComputedStyle(ball, "::before");
-    return { advice: ball.dataset.advice ?? null, debug: host.dataset.adviceDebug ?? null, border: ring.borderStyle, width: ring.borderWidth };
+    return {
+      state: ball.dataset.state ?? null,
+      issue: ball.dataset.issue ?? "",
+      hasIcon: Boolean(ball.querySelector(".aw-ball-icon")),
+      caption: caption?.textContent ?? "",
+      top: ball.getBoundingClientRect().top,
+    };
   });
+
+  const triggerRefresh = async () => {
+    await page.evaluate(() => {
+      const host = document.getElementById("ai-watcher-host");
+      host?.shadowRoot?.querySelector('[data-role="refresh"]')?.click();
+    });
+    await sleep(600);
+  };
+
+  const baseStatus = {
+    ok: true,
+    paused: false,
+    runtime_mode: "relay",
+    ai: { credentials: { model: "configured", search: "configured" }, availability: { state: "ok", since: null, resets_at: null, source: "none" } },
+    search: { mode: "live", reason: null, budget: { used: 1, limit: 10, unlimited: false }, providers: [] },
+  };
 
   await page.goto("https://www.bilibili.com/video/BV1aa4y1H7Xt/", { waitUntil: "domcontentloaded", timeout: 60000 });
-  await sleep(2500);
-  await stubBall("good");
-  await sleep(7000);
-  const good = await read();
-  log("good 状态 " + JSON.stringify(good));
-  check("视频页戴上蓝环（data-advice=good）", good?.advice === "good", JSON.stringify(good));
-  check("蓝环是实线", good?.border === "solid", String(good?.border));
-  await page.screenshot({ path: SHOTS + "/advice-good.png" });
+  await sleep(2000);
+  await stubStatus(baseStatus);
+  await triggerRefresh();
+  const normal = await read();
+  log("normal 状态 " + JSON.stringify(normal));
+  check("正常态为 ok 且展示固定图标", normal?.state === "ok" && normal?.hasIcon, JSON.stringify(normal));
+  check("正常态胶囊为「点击展开抽屉」", normal?.caption === "点击展开抽屉", JSON.stringify(normal));
 
-  // 换一条视频页（避免 24h 单条冷却），喂 bad
-  await page.goto("https://www.bilibili.com/video/BV1ff4y1H7Xz/", { waitUntil: "domcontentloaded", timeout: 60000 });
-  await sleep(2500);
-  await stubBall("bad");
-  await sleep(7000);
-  const bad = await read();
-  log("bad 状态 " + JSON.stringify(bad));
-  check("视频页戴上灰虚线环（data-advice=bad）", bad?.advice === "bad", JSON.stringify(bad));
-  check("灰环是虚线", bad?.border === "dashed", String(bad?.border));
-  await page.screenshot({ path: SHOTS + "/advice-bad.png" });
-
-  // 打开抽屉 → 建议外观必须消失
-  await page.evaluate(() => {
-    const host = document.getElementById("ai-watcher-host");
-    host?.shadowRoot?.querySelector(".aw-ball")?.click();
+  // 检索次数用完 -> 视频页变灰并提示
+  await stubStatus({
+    ...baseStatus,
+    search: { mode: "live", reason: "budget_exhausted", budget: { used: 10, limit: 10, unlimited: false }, providers: [] },
   });
-  await sleep(6500);
-  const drawer = await read();
-  log("抽屉打开后 " + JSON.stringify(drawer));
-  check("抽屉一开就不戴环", drawer?.advice === null, JSON.stringify(drawer));
-  await page.screenshot({ path: SHOTS + "/advice-drawer-open.png" });
+  await triggerRefresh();
+  const videoSearchOut = await read();
+  log("视频页检索耗尽 " + JSON.stringify(videoSearchOut));
+  check("视频页检索耗尽时变灰提示", videoSearchOut?.state === "issue" && videoSearchOut?.caption.includes("今日检索次数已用完"), JSON.stringify(videoSearchOut));
+  await page.screenshot({ path: SHOTS + "/ball-search-exhausted-video.png" });
 
-  // 首页不给建议
+  // 首页检索次数用完 -> 保持正常
   await page.goto("https://www.bilibili.com/", { waitUntil: "domcontentloaded", timeout: 60000 });
-  await sleep(6500);
-  const home = await read();
-  log("首页 " + JSON.stringify(home));
-  check("首页不戴环", home?.advice === null, JSON.stringify(home));
+  await sleep(2000);
+  await stubStatus({
+    ...baseStatus,
+    search: { mode: "live", reason: "budget_exhausted", budget: { used: 10, limit: 10, unlimited: false }, providers: [] },
+  });
+  await triggerRefresh();
+  const homeSearchOut = await read();
+  log("首页检索耗尽 " + JSON.stringify(homeSearchOut));
+  check("首页检索耗尽时保持正常态", homeSearchOut?.state === "ok" && homeSearchOut?.caption === "点击展开抽屉", JSON.stringify(homeSearchOut));
+
+  // 首页远程今日积分用完 -> 全局变灰提示
+  await stubStatus({
+    ...baseStatus,
+    ai: { ...baseStatus.ai, availability: { state: "quota_exhausted", since: Date.now(), resets_at: Date.now() + 3600_000, source: "desktop" } },
+  });
+  await triggerRefresh();
+  const homeCreditsOut = await read();
+  log("首页积分耗尽 " + JSON.stringify(homeCreditsOut));
+  check("首页积分耗尽时变灰提示", homeCreditsOut?.state === "issue" && homeCreditsOut?.caption.includes("今日积分已用完"), JSON.stringify(homeCreditsOut));
+  await page.screenshot({ path: SHOTS + "/ball-credits-exhausted-home.png" });
 
   const failed = results.filter((r) => !r.ok);
   log("\n" + (failed.length ? "FAIL " + failed.length + " 项" : "全部 " + results.length + " 项 PASS"));

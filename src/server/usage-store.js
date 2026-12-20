@@ -29,6 +29,16 @@ export function beijingDayKey(nowMs = Date.now()) {
 }
 
 /**
+ * 返回指定时间戳对应的下一个北京时间 00:00:00 的毫秒时间戳。
+ */
+export function nextBeijingMidnightMs(nowMs = Date.now()) {
+  const today = beijingDayKey(nowMs);
+  const [y, m, d] = today.split("-").map(Number);
+  // 北京时间固定 UTC+8（无夏令时），次日 00:00:00+08:00 等价于前一日 16:00:00 UTC。
+  return Date.UTC(y, m - 1, d + 1) - 8 * 3600_000;
+}
+
+/**
  * 返回截至指定北京时间自然日（含当天）的最近 days 个自然日，按升序排列。
  */
 export function recentBeijingDays(days = 7, nowMs = Date.now()) {
