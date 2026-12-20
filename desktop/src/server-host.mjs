@@ -162,10 +162,6 @@ export function createServerHost({
             const msg = `本地服务意外停止（退出码 ${code ?? signal ?? "未知"}）`;
             pushLog("[host] " + msg);
             startedAt = null;
-        if (outcome.reason === "timeout") {
-          try { if (child === proc) child = null; } catch {}
-          try { proc.kill("SIGKILL"); } catch {}
-        }
             setState("crashed", msg);
             const nowMs = Date.now();
             crashTimestamps = crashTimestamps.filter((ts) => nowMs - ts <= autoRestartWindowMs);
@@ -239,10 +235,6 @@ export function createServerHost({
         clearTimeout(timer);
         if (child === proc) child = null;
         startedAt = null;
-        if (outcome.reason === "timeout") {
-          try { if (child === proc) child = null; } catch {}
-          try { proc.kill("SIGKILL"); } catch {}
-        }
         setState("stopped", null);
         resolve();
       };
