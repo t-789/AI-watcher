@@ -152,6 +152,18 @@ export function createSearch(options = {}) {
     if (!response.ok) {
       const error = new Error("upstream " + response.status);
       error.status = response.status;
+      if (response.status === 429) {
+        let retryAfterMs = null;
+        const headerVal = typeof response.headers?.get === "function" ? response.headers.get("retry-after") : null;
+        const headerSec = headerVal != null ? Number(headerVal) : NaN;
+        if (Number.isFinite(headerSec) && headerSec > 0) retryAfterMs = Math.ceil(headerSec * 1000);
+        if (retryAfterMs === null && typeof response.json === "function") {
+          const errBody = await response.json().catch(() => null);
+          const bodySec = Number(errBody?.error?.retry_after_s ?? errBody?.retry_after_s);
+          if (Number.isFinite(bodySec) && bodySec > 0) retryAfterMs = Math.ceil(bodySec * 1000);
+        }
+        if (retryAfterMs !== null) error.retryAfterMs = retryAfterMs;
+      }
       throw error;
     }
     return response.json();
@@ -200,7 +212,14 @@ export function createSearch(options = {}) {
   // 单次实际请求（已在串行队列里）。不重试：重试只会加重被封。
   // 返回值带 requests：本次调用真的发出了几个外部请求（熔断、额度、取消都是 0），供调用方计预算。
   async function runLive(query, cancel, timeoutMs, feature = "other") {
-    if (blocked && blocked.until > now()) return { ok: false, reason: blocked.reason, requests: 0 }; // 熔断中：不再请求
+    if (blocked && blocked.until > now()) {
+      return {
+        ok: false,
+        reason: blocked.reason,
+        requests: 0,
+        ...(blocked.reason === "rate_limited" ? { retry_after_ms: Math.max(0, blocked.until - now()) } : {}),
+      }; // 熔断中：不再请求
+    }
     // dailyBudget = 0 表示这一档不限额（研发/评测期用 SEARCH_DAILY_BUDGET=0 打开）：
     // 仍然会记账，只是不再拦截。生产默认值仍在 constants.js 里。
     if (limits.dailyBudget > 0 && usedToday() >= limits.dailyBudget) {
@@ -229,6 +248,8 @@ export function createSearch(options = {}) {
       if (body?.code !== undefined && Number(body.code) !== 200) {
         const error = new Error(String(body.message ?? body.msg ?? "upstream error"));
         error.status = Number(body.code);
+        const bodySec = Number(body?.error?.retry_after_s ?? body?.retry_after_s);
+        if (Number.isFinite(bodySec) && bodySec > 0) error.retryAfterMs = Math.ceil(bodySec * 1000);
         throw error;
       }
       raw = deepseek ? parseDeepSeek(body) : parseBocha(body);
@@ -236,8 +257,16 @@ export function createSearch(options = {}) {
       counters.failures += 1;
       const reason = failureReason(error);
       const ms = SEARCH.providerBlockMs[reason];
-      if (ms && requestKey === apiKey) blocked = { reason, until: now() + ms };
-      return { ok: false, reason, requests: 1 }; // 失败的那次也真的发出去了，同样要计预算
+      const blockMs = reason === "rate_limited" && Number.isFinite(error?.retryAfterMs) && error.retryAfterMs > 0
+        ? Math.min(ms, Math.max(1000, error.retryAfterMs))
+        : ms;
+      if (blockMs && requestKey === apiKey) blocked = { reason, until: now() + blockMs };
+      return {
+        ok: false,
+        reason,
+        requests: 1,
+        ...(reason === "rate_limited" && blockMs ? { retry_after_ms: blockMs } : {}),
+      }; // 失败的那次也真的发出去了，同样要计预算
     }
     return { ok: true, raw, requests: 1 };
   }
@@ -273,7 +302,17 @@ export function createSearch(options = {}) {
       const run = queue.tail.then(() => runLive(query, cancel, timeoutMs, feature));
       queue.tail = run.then(() => {}, () => {});
       const live = await run;
-      if (!live.ok) return { ...base, ok: false, notes: { reason: live.reason, requests: live.requests ?? 0 } };
+      if (!live.ok) {
+        return {
+          ...base,
+          ok: false,
+          notes: {
+            reason: live.reason,
+            requests: live.requests ?? 0,
+            ...(Number.isFinite(live.retry_after_ms) ? { retry_after_ms: live.retry_after_ms } : {}),
+          },
+        };
+      }
       const processed = postProcess(live.raw.results, query, wide ? { ...limits, includeAlternatives: true } : limits);
       const fetchedAt = now();
       if (processed.results.length || processed.alternatives?.length) {

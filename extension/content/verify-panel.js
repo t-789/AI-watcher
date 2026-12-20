@@ -1388,8 +1388,10 @@
       return a === "strong_support" || a === "weak_support";
     });
     const hasServiceFailureItem = items.some((it) => TRANSIENT_REASONS.has(it?.assessment_reason));
+    const hasUnfinishedClaims = Array.isArray(d.last_round?.failed_claim_keys) && d.last_round.failed_claim_keys.length > 0;
     const needsRetry = v.phase === "timeout"
       || hasServiceFailureItem
+      || hasUnfinishedClaims
       || d.last_round?.status === "failed"
       || d.last_round?.deadline_exceeded === true;
 
@@ -1695,8 +1697,12 @@
       void recordAdaptiveSignal(overrideGate ? "gate_override" : "manual_trigger");
     }
     const sched = activeSchedule(current.data);
+    const failedFromRound = Array.isArray(current.data?.last_round?.failed_claim_keys)
+      ? current.data.last_round.failed_claim_keys.length : 0;
+    const failedFromVerifications = (current.data?.verifications || [])
+      .filter((it) => TRANSIENT_REASONS.has(it?.assessment_reason)).length;
     const failedCount = retryFailed
-      ? (current.data?.verifications || []).filter((it) => TRANSIENT_REASONS.has(it?.assessment_reason)).length || 1
+      ? Math.max(failedFromRound, failedFromVerifications) || 1
       : 0;
     v.sending = true;
     v.flushFailed = false;
