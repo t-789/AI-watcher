@@ -71,22 +71,22 @@ test("结论先列模型事件，旧四段降为说明，记录条件不冒充�
   });
 
   const wrap = target.children[0];
-  assert.equal(wrap.children[0].dataset.block, "conclusion");
-  assert.equal(wrap.children[1].dataset.block, "speech");
-  assert.equal(wrap.children[1].dataset.role, "explanation");
+  assert.equal(wrap.children[0].dataset.block, "speech");
+  assert.equal(wrap.children[0].dataset.role, "explanation");
+  assert.equal(wrap.children[1].dataset.block, "conclusion");
   const text = target.textContent;
   assert.match(text, /结论/);
   assert.match(text, /推荐里同一类内容连着出现/);
-  assert.match(text, /主要事件/);
+  assert.doesNotMatch(text, /主要事件/);
   assert.match(text, /推荐集中在少数几类内容上/);
-  assert.match(text, /下面是这次的四段说明/);
+  assert.doesNotMatch(text, /下面是这次的四段说明/);
 
   assert.doesNotMatch(text, /模型判到的事件/);
   assert.doesNotMatch(text, /没有一条看到底/);
   assert.doesNotMatch(text, /一次都没有自己搜过/);
   assert.doesNotMatch(text, /一条都没点开/);
 
-  assert.match(text, /点开、看完、搜索、点开的类目是判断用的记录/);
+  assert.doesNotMatch(text, /点开、看完、搜索、点开的类目是判断用的记录/);
   assert.match(text, /本机最近 30 天、跨全部运行记录合并分析/);
 });
 
@@ -157,7 +157,7 @@ test("事件结论存在时，四段仍全部保留，不再隐藏第④段", as
   });
 
   const text = target.textContent;
-  assert.match(text, /下面是这次的四段说明/);
+  assert.doesNotMatch(text, /下面是这次的四段说明/);
   assert.match(text, /第一段事实/);
   assert.match(text, /第二段平台/);
   assert.match(text, /第三段对照/);
@@ -185,15 +185,18 @@ test("没有明确核心事件时全部并列，不强行给一个主要事件",
   assert.doesNotMatch(text, /主要事件/);
 });
 
-test("按情况类型给出的建议不能冒充事件结论", async () => {
+test("概览方向建议只展示建议句，不附带理由与判据声明", async () => {
   const target = await renderOverviewProfile({
     expression: {
       available: true,
       overview: { headline: "下次刷到影视类，停一下再决定。", basis: "这一类出现过，你一直没点开。" },
     },
     advice: { action: null, text: "下次刷到影视类，停一下再决定。", basis: "main_type" },
-    uncalibrated: [],
+    uncalibrated: ["t1"],
   });
 
-  assert.match(target.textContent, /这条建议按情况类型给出，不是上方的模型事件结论/);
+  assert.match(target.textContent, /下次刷到影视类，停一下再决定。/);
+  assert.doesNotMatch(target.textContent, /这一类出现过，你一直没点开/);
+  assert.doesNotMatch(target.textContent, /这条建议按情况类型给出，不是上方的模型事件结论/);
+  assert.doesNotMatch(target.textContent, /阈值还没有用真实数据校准/);
 });

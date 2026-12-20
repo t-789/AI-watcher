@@ -1764,7 +1764,6 @@
   // ---- 对照 ----
   function diffRows(cmp, comparedName, comparedKey) {
     const box = h("div");
-    box.appendChild(h("p", "aw-explanation", "每行用平台推荐的主题占比减去" + comparedName + "的占比。正值表示该主题在平台推荐中占比更高。"));
     const rows = (cmp && cmp.by_topic) || [];
     for (const r of rows) {
       const row = h("div", "aw-diff");
@@ -1792,7 +1791,6 @@
       body.appendChild(sec);
       return;
     }
-    sec.appendChild(h("p", "aw-explanation", "主题分布差异用总变差距离 D 表示，范围是 0 到 1。0 表示两组主题占比相同，越接近 1，重合越少。"));
     const comparisons = [
       ["主动浏览", "u", p.behavior_cmp, p.behavior?.reason || "行为或主题样本不足，暂不能比较。"],
       ["用户目标", "g", p.goal_cmp, p.goal?.present ? "目标或主题样本不足，暂不能比较。" : "请回到 AI Watcher 桌面端「扩展设置」设置目标后查看对照。"],
@@ -2114,7 +2112,6 @@
       if (dw.recent) sec.appendChild(h("div", null, "最近一段连续浏览（" + clock(dw.recent.start) + "–" + clock(dw.recent.end) + "）：" + line(dw.recent)));
       sec.appendChild(h("div", null, "近 " + ((ui.profile.window && ui.profile.window.days) || 7) + " 天：" + line(dw.window)));
     }
-    sec.appendChild(h("p", "aw-explanation", "中位数是按播放时长排序后的中间值。未播放的视频不计入。间隔超过 " + count(th.gapMinutes) + " 分钟划为下一段，分段和短播放阈值用于演示校准。"));
     body.appendChild(sec);
   }
 
