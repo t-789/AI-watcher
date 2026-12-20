@@ -34,7 +34,10 @@ ${input.write_overview ? "overview：独立于角色的事件综述，约200至3
 cards：只写一个指定视角，不扮演真人。专业任务：${lens}
 正文约180至300字。evaluation 给出该视角的核心判断和适用前提；analysis 用两段对照视频与不同来源，解释关键机制、对相关方的影响、替代解释及会改变判断的条件。不要重复综述。用1到4条互补 facts 支撑，basis_fact_indices 从0开始。
 资料不足就缩短或留空；quote 为来源连续原句，勿拼接。返回 JSON：
-{"overview":[{"text":"综述段落","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"cards":[{"role_id":"角色id","facts":[{"text":"事实","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"evaluation":{"text":"判断","basis_fact_indices":[0],"value_premises":["评价标准"],"assumptions":["关键前提"]},"analysis":[{"text":"解释","basis_fact_indices":[0]}]}]}`,
+{"overview":[{"text":"综述段落","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"cards":[{"role_id":"角色id","facts":[{"text":"事实","evidence":[{"source_id":"原id","quote":"逐字引文"}]}],"evaluation":{"text":"判断","basis_fact_indices":[0],"value_premises":["评价标准"],"assumptions":["关键前提"]},"analysis":[{"text":"解释","basis_fact_indices":[0]}]}]}${input.revision?.issues?.length ? `
+这是对上一稿未通过核验问题的自动修正，请参考输入中的 revision.issues 与 revision.previous_card。
+保留已有确凿依据的内容，删除或重写未通过核验的事实与推论；每条 quote 必须逐字复制自 sources 的 title 或 snippet，单段不超过 220 字且避免「真相/造谣/骗局」等禁用词。
+若现有 sources 确实无法支撑该视角，返回 cards: []，不要硬编。` : ""}`,
     review: `围绕 event 和 reference_scope 复核 cards 全部可见内容与给定材料，包括 facts、analysis、evaluation、价值前提、recognizes、conditions 等。title_only 仅允许有出处的来源描述和对材料的条件性解读。
 按该视角核对推论：${lens}
 片段只证明视频说过什么。逐条核实引文、发言归属及适用条件；若虚构后续、混淆事件、把转述当定论或只给通用套话而无具体判断，valid=false。

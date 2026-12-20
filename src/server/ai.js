@@ -53,8 +53,8 @@ export const CONTRACT_VALUES = Object.freeze({ ...CONTRACT, TOPICS });
 // 这里留路径常量，用来核对"要发出去的地址确实是这次对话补全的地址"。
 const CHAT_COMPLETIONS_PATH = "/chat/completions";
 const TIMEOUT_MS = 45_000;
-// 单次调用含排队最多 10 秒，预留定时器调度和清理时间。
-const PERSPECTIVE_DEADLINE_MS = 9_900;
+// 单次调用含排队最多 35 秒，避免专业解读/事件综述长输出与中转链路频繁超时。
+const PERSPECTIVE_DEADLINE_MS = 35_000;
 const PERSPECTIVE_MAX_TOKENS = { extract: 750, assess: 1150, experts: 560, review: 180 };
 // 断言抽取与检索规划（extractClaims / planVerification）携带较长字幕上下文与多字段 JSON 输出，
 // 与常规请求统一采用 45 秒超时；45 秒超时耗尽后不再重复盲等第二次 45 秒。
@@ -1482,20 +1482,22 @@ export function createAI(options = {}) {
     const controller = new AbortController();
     const budget = Math.min(options.perspectiveDeadlineMs ?? Infinity, PERSPECTIVE_DEADLINE_MS);
     const timeout = setTimeout(() => controller.abort(new Error("model_timeout")), budget);
-    const maxTokens = stage === "experts" && input.sources?.length ? (input.write_overview ? 1500 : 950)
-      : stage === "review" && input.overview?.length ? 340
+    const maxTokens = stage === "experts" && input.sources?.length ? (input.write_overview ? 2800 : 1800)
+      : stage === "review" && (input.overview?.length || input.cards?.length) ? (input.overview?.length ? 800 : 600)
+      : stage === "extract" && input.passages?.length ? 1400
       : stage === "extract" && input.title && !input.passages?.length ? 400
+      : stage === "assess" && input.sources?.length ? (input.claim ? 2000 : 1600)
       : stage === "assess" && !input.claim ? 800 : PERSPECTIVE_MAX_TOKENS[stage];
     const signal = requestOptions.signal ? AbortSignal.any([controller.signal, requestOptions.signal]) : controller.signal;
     const used = {};
     try {
       const value = await withSignal(callChat(system, JSON.stringify(input), { used, signal,
         perspective: true, maxAttempts: 1, onRequest: requestOptions.onRequest, maxTokens,
-        reasoningEffort: "none", feature: "perspectives" }), signal);
+        timeoutMs: budget, reasoningEffort: "none", feature: "perspectives" }), signal);
       return { value, degraded: !value, model: used.model ?? displayModel };
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
-      const reason = controller.signal.aborted || error?.status === 504 ? "model_timeout"
+      const reason = controller.signal.aborted || error?.name === "TimeoutError" || error?.status === 504 ? "model_timeout"
         : error?.status === 401 ? "model_auth_failed"
         : error?.status === 402 || error?.code === "quota_exhausted" ? "model_quota_exhausted"
         : error?.code === "user_disabled" ? "model_account_disabled"

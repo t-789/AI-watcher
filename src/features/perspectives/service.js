@@ -4,7 +4,7 @@ import { registrableDomain } from "../../server/search.js";
 import { VERIFY } from "../../core/constants.js";
 import { mergeTranscriptTracks } from "../../core/transcript-window.js";
 import { makePassages, validateClaims, selectSources, validateRelations, aggregate, validateCards, reviewedCards,
-  validateOverview, reviewedOverview, short, titleSearchQuery, rankReferences } from "./core.js";
+  diagnoseCardFailure, validateOverview, reviewedOverview, short, titleSearchQuery, rankReferences } from "./core.js";
 import { LIMITS, THRESHOLDS, POLICY_VERSION, FEEDBACK, AUTO } from "./config.js";
 import { ROLES, chooseRoles, preliminaryNotes } from "./roles.js";
 import { rankRelated } from "./related.js";
@@ -26,6 +26,27 @@ const MODEL_ERRORS = {
   model_timeout: "模型响应超时，可稍后重试。",
   model_unavailable: "模型服务暂不可用，请稍后重试。",
 };
+const EXPERT_NOTICES = {
+  deadline: "模型分析超过时限，暂未完成该视角解读，可稍后重试。",
+  insufficient_evidence_for_role: "现有公开资料不足以支撑该视角的可靠解读，可切换其他视角或补充字幕后再试。",
+  no_verified_cards: "已生成并复核该视角解读，但可用依据未通过核验，暂保留初步解读；可切换视角或重试。",
+};
+function describeExpertFailure(record) {
+  if (record?.expert_status !== "degraded" || record.expert_cards?.length) {
+    return { expert_failure_kind: null, expert_notice: null };
+  }
+  const codes = record.reason_codes ?? [];
+  const modelCode = codes.find((code) => Object.hasOwn(MODEL_ERRORS, code));
+  if (modelCode) return { expert_failure_kind: "model_error", expert_notice: MODEL_ERRORS[modelCode] };
+  if (codes.includes("deadline")) return { expert_failure_kind: "model_error", expert_notice: EXPERT_NOTICES.deadline };
+  if (codes.includes("insufficient_evidence_for_role")) {
+    return { expert_failure_kind: "insufficient_evidence", expert_notice: EXPERT_NOTICES.insufficient_evidence_for_role };
+  }
+  if (codes.includes("no_verified_cards")) {
+    return { expert_failure_kind: "insufficient_evidence", expert_notice: EXPERT_NOTICES.no_verified_cards };
+  }
+  return { expert_failure_kind: "model_error", expert_notice: "暂未能完成该视角解读，可稍后重试。" };
+}
 const SEARCH_UNAVAILABLE = {
   no_api_key: "已初步识别主题。检索服务未配置，可在「服务连接」查看。",
   search_disabled: "已初步识别主题。联网检索未启用，暂不提供外部资料。",
@@ -61,6 +82,95 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     r.updated_at = now(); r.result_version += 1;
     store.putPerspectiveRun(r);
   }
+  const cacheKeyFor = (contentId, requestedEventId) => requestedEventId ? contentId + "|event:" + requestedEventId : contentId;
+  function filterValidRoleCache(expertCache) {
+    const out = {};
+    if (!expertCache || typeof expertCache !== "object") return out;
+    for (const [roleId, entry] of Object.entries(expertCache)) {
+      if (entry?.card && entry.version === ROLES[roleId]?.version) out[roleId] = clone(entry);
+    }
+    return out;
+  }
+  function readValidSuccessCache(contentId, requestedEventId, expectedTitle = null) {
+    const cached = store.getPerspectiveSuccessCache?.(cacheKeyFor(contentId, requestedEventId));
+    if (!cached || cached.policy_version !== POLICY_VERSION || cached.source_policy_version !== VERIFY.sourcePolicyVersion) return null;
+    if (expectedTitle && cached.observed?.title && cached.observed.title !== expectedTitle) return null;
+    const out = clone(cached);
+    out.expert_cache = filterValidRoleCache(out.expert_cache);
+    out.expert_cards = (out.expert_cards ?? []).filter((card) => Boolean(card?.role_id && out.expert_cache[card.role_id]));
+    if (out.last_role_id && !out.expert_cache[out.last_role_id]) {
+      out.last_role_id = out.expert_cards[0]?.role_id ?? Object.keys(out.expert_cache)[0] ?? null;
+    }
+    const hasUseful = Boolean(out.context?.length || out.overview?.length || out.expert_cards.length || Object.keys(out.expert_cache).length);
+    return hasUseful ? out : null;
+  }
+  function persistSuccessCache(r, epoch) {
+    if (generation !== epoch || typeof store.putPerspectiveSuccessCache !== "function") return;
+    const hasCoreSuccess = r.core_status === "done" && (Boolean(r.context?.length) || (Boolean(r.event) && Boolean(r.references?.length)));
+    const hasOverviewSuccess = Array.isArray(r.overview) && r.overview.length > 0;
+    const hasExpertSuccess = r.expert_status === "done" && Array.isArray(r.expert_cards) && r.expert_cards.length > 0;
+    if (!hasCoreSuccess && !hasOverviewSuccess && !hasExpertSuccess) return;
+    const key = cacheKeyFor(r.content_id, r.requested_event_id);
+    const rawPrev = store.getPerspectiveSuccessCache?.(key);
+    const prev = rawPrev && rawPrev.policy_version === POLICY_VERSION
+      && rawPrev.source_policy_version === VERIFY.sourcePolicyVersion
+      && (!r.observed?.title || !rawPrev.observed?.title || rawPrev.observed.title === r.observed.title)
+      ? rawPrev : null;
+    const sameEvent = !prev?.event || !r.event || prev.event.id === r.event.id;
+    const nextExpertCache = sameEvent ? filterValidRoleCache(prev?.expert_cache) : {};
+    let nextExpertCards = sameEvent
+      ? (prev?.expert_cards ?? []).filter((card) => Boolean(card?.role_id && nextExpertCache[card.role_id]))
+      : [];
+    let lastRoleId = sameEvent && prev?.last_role_id && nextExpertCache[prev.last_role_id] ? prev.last_role_id : null;
+    const nextRoleVersions = sameEvent ? { ...(prev?.role_versions ?? {}) } : {};
+    if (hasExpertSuccess) {
+      for (const card of r.expert_cards) {
+        const version = ROLES[card.role_id]?.version;
+        if (!version) continue;
+        nextExpertCache[card.role_id] = {
+          card: clone(card),
+          version,
+          checked_at: now(),
+          evidence: clone(r.evidence ?? []),
+          references: clone(r.references ?? []),
+        };
+        nextRoleVersions[card.role_id] = version;
+      }
+      nextExpertCards = clone(r.expert_cards);
+      lastRoleId = r.expert_cards[0].role_id;
+    }
+    const coreSource = hasCoreSuccess ? r : (prev ?? r);
+    const keepPrevOverview = !hasOverviewSuccess && sameEvent && Boolean(prev?.overview?.length);
+    const next = {
+      content_id: r.content_id,
+      requested_event_id: r.requested_event_id ?? null,
+      policy_version: POLICY_VERSION,
+      source_policy_version: VERIFY.sourcePolicyVersion,
+      run_id: coreSource.run_id,
+      checked_at: coreSource.checked_at ?? prev?.checked_at ?? now(),
+      cached_at: now(),
+      stale: true,
+      event: clone(coreSource.event ?? null),
+      context: clone(coreSource.context ?? []),
+      evidence: clone(coreSource.evidence ?? []),
+      references: clone(coreSource.references ?? []),
+      observed: clone(coreSource.observed ?? null),
+      coverage: clone(coreSource.coverage ?? null),
+      claim: clone(coreSource.claim ?? null),
+      viewpoints: clone(coreSource.viewpoints ?? []),
+      viewpoint_status: coreSource.viewpoint_status ?? "not_applicable",
+      summary: coreSource.summary ?? null,
+      assessment: coreSource.assessment ?? null,
+      overview: hasOverviewSuccess ? clone(r.overview) : (keepPrevOverview ? clone(prev.overview) : []),
+      overview_evidence: hasOverviewSuccess ? clone(r.evidence ?? []) : (keepPrevOverview ? clone(prev.overview_evidence ?? prev.evidence ?? []) : []),
+      overview_references: hasOverviewSuccess ? clone(r.references ?? []) : (keepPrevOverview ? clone(prev.overview_references ?? prev.references ?? []) : []),
+      expert_cache: nextExpertCache,
+      expert_cards: nextExpertCards,
+      last_role_id: lastRoleId,
+      role_versions: nextRoleVersions,
+    };
+    store.putPerspectiveSuccessCache(key, r.content_id, next, now());
+  }
   function peek(id, snapshotRecord = null) {
     const snap = snapshot(id), role = chooseRoles(snap.item.topics, [], snap.input.title)[0];
     const extra = { roles: roleList(), recommended_role: role, auto_policy: { first_watch_s: AUTO.firstWatchS },
@@ -68,7 +178,10 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       fallback: buildFallback(snap.input, role, watchedSeconds(store.getCoverage(id)?.intervals || []), snap.eventOptions) };
     const history = store.getPerspectiveRuns(id);
     const current = snapshotRecord ?? running.get(id)?.record ?? history[0];
-    if (!current) return { status: "idle", assessment: null, ...extra };
+    if (!current) {
+      const successCache = readValidSuccessCache(id, null, snap.input.title);
+      return { status: "idle", assessment: null, ...extra, cached_result: successCache };
+    }
     const r = clone(current);
     const currentCard = (card) => r.role_versions?.[card.role_id] === ROLES[card.role_id]?.version;
     if (r.expert_cards?.length && !r.expert_cards.every(currentCard)) {
@@ -114,7 +227,10 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
       notes.economics = "补贴或减免可能改变费用承担方。比较整体成本时，还需计入资金来源和优惠结束后的支出。";
     }
     const modelError = r.reason_codes?.find(code => Object.hasOwn(MODEL_ERRORS, code));
-    return { ...r, ...extra, model_notice: modelError ? MODEL_ERRORS[modelError] : null,
+    const { expert_failure_kind, expert_notice } = describeExpertFailure(r);
+    const cachedResult = readValidSuccessCache(id, r.requested_event_id, r.observed?.title);
+    return { ...r, ...extra, cached_result: cachedResult, model_notice: modelError ? MODEL_ERRORS[modelError] : null,
+      expert_failure_kind, expert_notice,
       expert_available: canExpert(r), expert_notes: notes, note_source_id: noteSource?.source_id };
   }
   function referenceSources(r) {
@@ -246,25 +362,52 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
           .map(({ quote, attitude }) => ({ quote, attitude })),
         reference_scope: matched.length ? "matched_event" : "title_only",
         sources: [...matched, ...related],
-        references: (r.references ?? []).map(({ source_id, title, site, tier }) => ({ source_id, title, site, tier })) };
-      const raw = await model("experts", { ...pack, roles: r.role_ids });
-      const cards = validateCards(raw, r.role_ids, pack.sources).filter((c) => c.evaluation);
-      const overview = pack.write_overview ? validateOverview(raw, pack.sources) : [];
-      if (cards.length || overview.length) {
+        references: (r.references ?? []).filter((s) => !(s.tier > 3)).map(({ source_id, title, site, tier }) => ({ source_id, title, site, tier })) };
+      const applyAcceptedCards = (accepted) => accepted.map(card => {
+        const matchedFact = card.facts.some(f => f.evidence.some(e => matched.some(s =>
+          s.source_id === e.source_id && s.snippet.includes(e.quote))));
+        return { ...card, reference_scope: matchedFact ? "matched_event" : "title_only" };
+      });
+      async function runExpertPass(packForPass, { revisionStage = false } = {}) {
+        if (revisionStage) step("revise");
+        const raw = await model("experts", packForPass);
+        const cards = validateCards(raw, r.role_ids, packForPass.sources).filter((c) => c.evaluation);
+        const overview = packForPass.write_overview ? validateOverview(raw, packForPass.sources) : [];
+        if (!cards.length && !overview.length) return { raw, cards, reviewed: null, acceptedCards: [] };
         step("review");
-        const reviewed = await model("review", { ...pack, cards, overview });
-        if (overview.length) r.overview = reviewedOverview(overview, reviewed);
-        r.expert_cards = reviewedCards(cards, reviewed).map(card => {
-          const matchedFact = card.facts.some(f => f.evidence.some(e => matched.some(s =>
-            s.source_id === e.source_id && s.snippet.includes(e.quote))));
-          return { ...card, reference_scope: matchedFact ? "matched_event" : "title_only" };
-        });
+        const reviewed = await model("review", { ...packForPass, cards, overview });
+        if (overview.length && !r.overview?.length) r.overview = reviewedOverview(overview, reviewed);
+        return { raw, cards, reviewed, acceptedCards: reviewedCards(cards, reviewed) };
+      }
+      const first = await runExpertPass({ ...pack, roles: r.role_ids });
+      let finalPass = first;
+      if (!first.acceptedCards.length) {
+        const diag = diagnoseCardFailure(first.raw, r.role_ids, pack.sources, first.cards, first.reviewed);
+        if (diag.hasDraft && diag.issues.length) {
+          const revisionPack = {
+            ...pack,
+            write_overview: !r.overview?.length,
+            roles: r.role_ids,
+            revision: { attempt: 1, issues: diag.issues, previous_card: diag.previousCard },
+          };
+          finalPass = await runExpertPass(revisionPack, { revisionStage: true });
+        }
+      }
+      if (finalPass.acceptedCards.length) {
+        r.expert_cards = applyAcceptedCards(finalPass.acceptedCards);
         r.expert_cache ??= {};
         for (const card of r.expert_cards) r.expert_cache[card.role_id] = { card, version: ROLES[card.role_id].version, checked_at: now() };
+        r.expert_status = "done";
+        finish("done");
+        persistSuccessCache(r, epoch);
+        return;
       }
-      r.expert_status = r.expert_cards.length ? "done" : "degraded";
-      if (!r.expert_cards.length) r.reason_codes = ["no_verified_cards"];
-      return finish(r.expert_cards.length ? "done" : "partial");
+      r.expert_status = "degraded";
+      const explicitEmpty = Array.isArray(finalPass.raw?.cards) && finalPass.raw.cards.length === 0;
+      r.reason_codes = [explicitEmpty ? "insufficient_evidence_for_role" : "no_verified_cards"];
+      finish("partial");
+      if (r.overview?.length) persistSuccessCache(r, epoch);
+      return;
     }
     r.related_picks = rankRelated(snap.item, store.getItems(), store.getExposures(), store.getActions());
     const scopedHeadline = job.event_id?.startsWith(HEADLINE_ID);
@@ -440,6 +583,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
     r.angles = r.claim_assessment?.angles ?? [];
     r.relations = relations; r.core_status = r.context.length || complete ? "done" : "degraded"; r.checked_at = now();
     finish(complete ? "done" : "partial");
+    if (r.core_status === "done") persistSuccessCache(r, epoch);
   }
   function auto(id, activity = {}, options = {}) {
     const snap = snapshot(id), latest = running.get(id)?.record ?? store.getPerspectiveRuns(id)[0];

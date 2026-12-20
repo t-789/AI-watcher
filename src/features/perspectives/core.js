@@ -167,19 +167,40 @@ export function reviewedOverview(paragraphs, raw) {
     return verdicts.length === 1 && verdicts[0].valid === true;
   });
 }
+function remapIndices(indices, indexMap) {
+  const out = [];
+  const seen = new Set();
+  for (const i of list(indices)) {
+    if (Number.isInteger(i) && indexMap.has(i)) {
+      const mapped = indexMap.get(i);
+      if (!seen.has(mapped)) { seen.add(mapped); out.push(mapped); }
+    }
+  }
+  return out;
+}
 export function validateCards(raw, roles, sources) {
   const seen = new Set();
   return list(raw?.cards).flatMap((c) => {
     if (!c || !roles.includes(c.role_id) || seen.has(c.role_id)) return [];
     seen.add(c.role_id);
-    const facts = list(c.facts).map(f => ({ text: prose(f?.text), evidence: citations(f?.evidence, sources) }));
-    // 不压缩事实数组索引，避免 analysis 指向删除后错位的事实。
-    if (!facts.length || facts.length > 4 || facts.some((f) => !f.text || !f.evidence.length)) return [];
+    const facts = [];
+    const indexMap = new Map();
+    const rawFacts = list(c.facts).slice(0, 4);
+    for (let oldIdx = 0; oldIdx < rawFacts.length; oldIdx += 1) {
+      const f = rawFacts[oldIdx];
+      const text = prose(f?.text);
+      const evidence = citations(f?.evidence, sources);
+      if (text && evidence.length) {
+        indexMap.set(oldIdx, facts.length);
+        facts.push({ text, evidence });
+      }
+    }
+    if (!facts.length) return [];
     const analysis = list(c.analysis).slice(0, 3).flatMap((a) => {
-      const indices = list(a?.basis_fact_indices).filter((i) => Number.isInteger(i) && i >= 0 && i < facts.length);
+      const indices = remapIndices(a?.basis_fact_indices, indexMap);
       return prose(a?.text) && indices.length ? [{ text: prose(a.text), basis_fact_indices: indices, assumptions: list(a.assumptions).map(prose).filter(Boolean).slice(0, 3) }] : [];
     });
-    const evaluationIndices = list(c.evaluation?.basis_fact_indices).filter((i) => Number.isInteger(i) && i >= 0 && i < facts.length);
+    const evaluationIndices = remapIndices(c.evaluation?.basis_fact_indices, indexMap);
     const evaluation = prose(c.evaluation?.text) && evaluationIndices.length ? { text: prose(c.evaluation.text), basis_fact_indices: evaluationIndices,
       value_premises: list(c.evaluation.value_premises).map(prose).filter(Boolean).slice(0, 3),
       assumptions: list(c.evaluation.assumptions).map(prose).filter(Boolean).slice(0, 3) } : null;
@@ -190,11 +211,94 @@ export function validateCards(raw, roles, sources) {
   });
 }
 export function reviewedCards(cards, raw) {
-  return cards.filter((c) => {
+  return cards.flatMap((c) => {
     const reviews = list(raw?.reviews).filter((r) => r?.role_id === c.role_id);
-    return reviews.length === 1 && reviews[0].valid === true && c.facts.every((_, i) => {
-      const verdicts = list(reviews[0].facts).filter((f) => f?.index === i);
-      return verdicts.length === 1 && verdicts[0].result === "supported";
+    if (reviews.length !== 1 || reviews[0].valid !== true) return [];
+    const factReviews = list(reviews[0].facts);
+    const verdicts = [];
+    for (let i = 0; i < c.facts.length; i += 1) {
+      const matches = factReviews.filter((f) => f?.index === i);
+      if (matches.length !== 1) return [];
+      verdicts.push(matches[0]);
+    }
+    const keptFacts = [];
+    const indexMap = new Map();
+    for (let i = 0; i < c.facts.length; i += 1) {
+      if (verdicts[i].result === "supported") {
+        indexMap.set(i, keptFacts.length);
+        keptFacts.push(c.facts[i]);
+      }
+    }
+    if (!keptFacts.length) return [];
+    if (keptFacts.length === c.facts.length) return [c];
+    const analysis = list(c.analysis).flatMap((a) => {
+      const indices = remapIndices(a?.basis_fact_indices, indexMap);
+      return indices.length ? [{ ...a, basis_fact_indices: indices }] : [];
     });
+    let evaluation = null;
+    if (c.evaluation) {
+      const evalIndices = remapIndices(c.evaluation.basis_fact_indices, indexMap);
+      if (!evalIndices.length) return [];
+      evaluation = { ...c.evaluation, basis_fact_indices: evalIndices };
+    }
+    return [{ ...c, facts: keptFacts, analysis, evaluation }];
   });
+}
+export function diagnoseCardFailure(raw, roles, sources, validatedCards = [], reviewRaw = null) {
+  const rawCards = list(raw?.cards);
+  if (!rawCards.length) return { hasDraft: false, issues: [], previousCard: null };
+  const issues = [];
+  const push = (msg) => { if (issues.length < 4 && !issues.includes(msg)) issues.push(msg); };
+  const BANNED_RE = /真相|你被误导|骗局|造谣|我是.*专家|作为.*教授/;
+  if (!validatedCards.length) {
+    const draft = rawCards[0];
+    if (!draft || typeof draft !== "object") {
+      return { hasDraft: true, issues: ["cards 首项格式不合法，请返回包含 role_id、facts、evaluation、analysis 的对象。"], previousCard: draft };
+    }
+    if (!roles.includes(draft.role_id)) {
+      push(`role_id 必须是 ${roles[0]}，不要使用其他角色 id。`);
+    }
+    const rawFacts = list(draft.facts).slice(0, 4);
+    if (!rawFacts.length) {
+      push("缺少 facts，至少需要 1 条带有逐字来源引文的事实。");
+    } else {
+      let quoteBad = false, textBad = false;
+      for (const f of rawFacts) {
+        const t = typeof f?.text === "string" ? f.text.trim() : "";
+        if (!t || t.length > 220 || BANNED_RE.test(t)) textBad = true;
+        if (!citations(f?.evidence, sources).length) quoteBad = true;
+      }
+      if (quoteBad) push("部分 facts 的 evidence 引文未逐字匹配 tier≤3 的 sources 原文或 source_id 不合法，请直接逐字复制 sources 中的 title 或 snippet。");
+      if (textBad) push("部分 facts 文本为空、超过 220 字或含禁用词（如「真相/造谣/骗局」），请改写为客观简短表述。");
+    }
+    const evalText = typeof draft.evaluation?.text === "string" ? draft.evaluation.text.trim() : "";
+    const evalIndices = list(draft.evaluation?.basis_fact_indices);
+    if (!evalText || evalText.length > 220 || BANNED_RE.test(evalText)) {
+      push("evaluation.text 为空、超过 220 字或含禁用词，请给出基于有效事实的条件性判断。");
+    } else if (!evalIndices.some((i) => Number.isInteger(i) && i >= 0 && i < rawFacts.length)) {
+      push("evaluation.basis_fact_indices 必须指向有效的 facts 下标（从 0 开始）。");
+    }
+    return { hasDraft: true, issues, previousCard: draft };
+  }
+  const card = validatedCards[0];
+  const reviews = list(reviewRaw?.reviews).filter((r) => r?.role_id === card.role_id);
+  const review = reviews.length === 1 ? reviews[0] : null;
+  if (!review) {
+    push("复核结果缺失或重复，请精简为 1 至 3 条最有把握的事实并重新组织条件性解读。");
+  } else {
+    if (review.valid !== true) {
+      push("复核判定整体解读存在未引用事实、超出材料范围或表述不当，请仅基于给定 sources 作条件性解读并注明前提。");
+    }
+    const factReviews = list(review.facts);
+    const badFacts = [];
+    let missingFact = false;
+    for (let i = 0; i < card.facts.length; i += 1) {
+      const matches = factReviews.filter((f) => f?.index === i);
+      if (matches.length !== 1) missingFact = true;
+      else if (matches[0].result !== "supported") badFacts.push(`第${i + 1}条(${matches[0].result || "unsupported"})`);
+    }
+    if (badFacts.length) push(`以下事实未通过复核：${badFacts.join("、")}；请删除或改写对应事实并确保引文逐字来自 sources。`);
+    if (missingFact) push("复核未完整覆盖全部 facts，请精简为 1 至 3 条最有把握的事实并重新组织解读。");
+  }
+  return { hasDraft: true, issues, previousCard: card };
 }

@@ -536,7 +536,7 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | --- | --- |
 | `run_id / content_id / input_hash / policy_version / source_policy_version` | 轮次身份、固定输入与策略版本 |
 | `status` | 已存轮次通常为 `running / done / partial / degraded / cancelled`；重启后无对应在途任务的 `running/queued` 在读取时标为 `interrupted` |
-| `stage / core_status / expert_status / result_version` | 阶段与核心/专业卡各自状态；持久化更新递增结果版本 |
+| `stage / core_status / expert_status / result_version` | 阶段（含专业视角自动修正阶段 `revise`）与核心/专业卡各自状态；持久化更新递增结果版本 |
 | `eligibility / assessment / summary / reason_codes` | 适用性、事件资料状态、说明与失败原因。`assessment:"event_context"` 仅表示有事件补充资料，不是事实核验档位 |
 | `event / events / requested_event_id` | 本轮所选事件、合法候选与显式选择；事件含 `id/entity/action/kind/anchors/qualifiers/queries/input_basis`。新事件身份按主体、行动、类别和限定排序生成；`input_basis` 是 `observed_excerpt/metadata_only` |
 | `context[]` | `{kind,label,text,status,evidence:[{source_id,quote}],at,novelty}`。`kind` 为 `background/timeline/stakeholders/response/impact`，`status` 为 `reported/party_statement/disputed/general_context`。`text` 是来源逐字引文；`at` 只取时间线引文中明确的发生日期，否则为 null。`novelty` 为 `new/covered/uncertain/uncompared`，旧记录无此字段，不标为新增 |
@@ -549,9 +549,10 @@ CREATE TABLE IF NOT EXISTS verify_progress (
 | `overview[]` | 事件综述段落 `{text,evidence:[{source_id,quote}]}`，只发布经逐字引文验证及独立段落复核的内容；同轮角色切换复用。无通过段落时仅显示初步资料。 |
 | `expert_cards / expert_cache / role_ids / role_versions` | 一次最多展示一张专业卡，按角色和模板版本缓存。`reference_scope` 为 `matched_event` 或 `title_only` |
 | `expert_available / expert_notes / note_source_id` | 可否启动专业解读、按角色提供的初步提示及其出处。优先使用已匹配事件的引文，其次使用 1–3 档相关摘要；无合格材料时不提供提示 |
+| `expert_failure_kind / expert_notice` | 专业视角失败（`expert_status:"degraded"` 且无卡片）时的分类（`insufficient_evidence` 或 `model_error`）与可读说明；成功或进行中为 `null` |
 | `requests / model / elapsed_ms / core_elapsed_ms` | `{model_calls,model,search}` 分别为逻辑模型调用数、实际模型请求数、实际外部检索数；耗时包括排队，核心耗时在衔接专业阶段时另存 |
 | `trigger / checked_at / created_at / updated_at` | 自动或手动触发、资料检查与轮次存储时间 |
-| `stale / cached / previous_result` | 按需返回的过期标记、缓存命中与此前可用资料。旧资料保留原范围，不冒充当前输入的结果 |
+| `stale / cached / previous_result / cached_result` | 按需返回的过期标记、缓存命中、此前可用资料，以及持久化成功缓存（仅在后续对应模块/角色真正成功后替换，刷新页面或重启后仍可展示，全局清空时同步删除）。旧资料保留原范围，不冒充当前输入的结果 |
 
 GET 的 `fallback` 为 `{title,topics,event_options,excerpt,excerpt_at,chars,watched_s,questions,basis,note}`；`topics` 最多三条来自标题的未核实线索。多条标题线索另提供最多六个 `event_options` 的 `{id,title}`，可把其 `id` 作为 `event_id` 提交；服务端用当前视频标题验证并独立分析所选标题，不将外部资料标为视频未提及。`auto_policy.first_watch_s` 是前端开始同步观看门槛用的最少媒体秒，是否分析仍由服务端判定。任务进入检索阶段即可读取初步 `event`，不必等核心完成。`roles[]` 含 `id/title/version/questions`。
 
