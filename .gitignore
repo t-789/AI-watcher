@@ -18,3 +18,5 @@ desktop/native/bin/
 desktop/runtime-defaults.json
 relay/relay-data/
 relay/.env
+midterm-pre/
+final-pre/
