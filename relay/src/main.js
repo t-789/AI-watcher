@@ -5,6 +5,7 @@ import { createRelayDb } from "./db.js";
 import { createRateLimiter } from "./ratelimit.js";
 import { checkBochaStartup, checkLlmStartup } from "./upstream.js";
 import { createRelayApp } from "./server.js";
+import { createDemoService } from "./demo-engine.js";
 
 async function boot() {
   let config;
@@ -55,7 +56,8 @@ async function boot() {
     userRpmJev: config.rateLimitJevRpm,
   });
 
-  const handler = createRelayApp({ config, db, rateLimiter });
+  const demo = config.demoEnabled ? createDemoService({ config }) : null;
+  const handler = createRelayApp({ config, db, rateLimiter, demo });
   const server = createServer(handler);
 
   await new Promise((resolve, reject) => {
@@ -72,6 +74,7 @@ async function boot() {
   const shutdown = () => {
     if (shuttingDown) return;
     shuttingDown = true;
+    demo?.close?.();
     server.close(() => {
       db.close();
       process.exit(0);

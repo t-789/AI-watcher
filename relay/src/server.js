@@ -7,6 +7,8 @@ import { forwardBochaSearch, forwardBochaJev, forwardDeepSeekSearch, forwardChat
 import { renderAdminHtml } from "./admin-page.js";
 import { loadReleasesManifest, serveDownloadFile } from "./releases.js";
 import { renderAboutHtml, renderDownloadHtml, renderHomeHtml } from "./site-pages.js";
+import { renderDemoHtml } from "./demo-page.js";
+import { createDemoService } from "./demo-engine.js";
 import { streamFile } from "./stream-file.js";
 
 const SITE_ASSETS_DIR = fileURLToPath(new URL("./assets", import.meta.url));
@@ -264,8 +266,10 @@ export function createRelayApp({
   fetchImpl = globalThis.fetch,
   now = () => Date.now(),
   failDelayMs = 300,
+  demo = null,
 } = {}) {
   const delayFail = () => (failDelayMs > 0 ? new Promise((r) => setTimeout(r, failDelayMs)) : Promise.resolve());
+  const demoService = demo ?? (config.demoEnabled !== false ? createDemoService({ config, fetchImpl, now }) : null);
 
   const upstreamFailureCounts = new Map();
   function reportUpstreamFailure(entry) {
@@ -1296,6 +1300,153 @@ export function createRelayApp({
           "x-content-type-options": "nosniff",
         });
         res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if ((method === "GET" || method === "HEAD") && path === "/demo") {
+        if (!demoService) {
+          sendError(res, 404, "demo_disabled", "在线体验未启用");
+          return;
+        }
+        const html = renderDemoHtml({
+          presets: demoService.listPresets(),
+          asrStatus: demoService.getAsrStatus(),
+          maxSeconds: config.demoAsrMaxSeconds,
+        });
+        res.writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "content-length": String(Buffer.byteLength(html)),
+          "cache-control": "no-cache",
+          "x-content-type-options": "nosniff",
+        });
+        res.end(method === "HEAD" ? undefined : html);
+        return;
+      }
+      if (path.startsWith("/api/demo/")) {
+        if (!demoService) {
+          sendError(res, 404, "demo_disabled", "在线体验未启用");
+          return;
+        }
+        if (method === "GET" && path === "/api/demo/presets") {
+          sendJson(res, 200, {
+            ok: true,
+            presets: demoService.listPresets(),
+            asr: demoService.getAsrStatus(),
+            engine_available: demoService.getEngineAvailable(),
+          });
+          return;
+        }
+        if (method === "POST" && path === "/api/demo/session") {
+          let body;
+          try {
+            body = await readJsonBody(req, 16384);
+          } catch (e) {
+            sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求格式不正确");
+            return;
+          }
+          const result = await demoService.createSession({
+            input: body.input,
+            title: body.title,
+            author: body.author,
+            desc: body.desc,
+            ip: clientIp(req),
+          });
+          if (!result.ok) {
+            sendError(res, 400, result.code ?? "invalid_input", result.message ?? "输入无效");
+            return;
+          }
+          sendJson(res, 200, result);
+          return;
+        }
+        if (method === "POST" && path === "/api/demo/asr/chunk") {
+          let body;
+          try {
+            body = await readJsonBody(req, 786432);
+          } catch (e) {
+            sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_audio", "音频切片过大或格式不正确");
+            return;
+          }
+          const result = await demoService.appendAsrChunk({
+            sessionId: body.session_id,
+            pcmBase64: body.pcm_base64,
+            sampleRate: Number.isFinite(Number(body.sample_rate)) ? Number(body.sample_rate) : 16000,
+            flush: body.flush === true,
+          });
+          if (!result.ok) {
+            sendError(res, result.status ?? 503, result.code ?? "asr_error", result.message ?? "语音识别失败");
+            return;
+          }
+          sendJson(res, 200, result);
+          return;
+        }
+        if (method === "POST" && path === "/api/demo/asr/stop") {
+          let body;
+          try {
+            body = await readJsonBody(req, 16384);
+          } catch (e) {
+            sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求格式不正确");
+            return;
+          }
+          const result = await demoService.stopAsr({ sessionId: body.session_id });
+          sendJson(res, 200, result);
+          return;
+        }
+        if (method === "POST" && path === "/api/demo/analyze") {
+          let body;
+          try {
+            body = await readJsonBody(req, 65536);
+          } catch (e) {
+            sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求体过大或格式不正确");
+            return;
+          }
+          const result = await demoService.startAnalyze({
+            sessionId: body.session_id,
+            ip: clientIp(req),
+            mode: body.mode,
+            manualText: body.manual_text,
+            title: body.title,
+            author: body.author,
+            desc: body.desc,
+            roleId: body.role_id,
+          });
+          if (!result.ok) {
+            sendError(res, result.status ?? 400, result.code ?? "demo_error", result.message ?? "分析请求未能受理");
+            return;
+          }
+          sendJson(res, 200, result);
+          return;
+        }
+        if (method === "GET" && path.startsWith("/api/demo/jobs/")) {
+          const jobId = decodeURIComponent(path.slice("/api/demo/jobs/".length));
+          const job = demoService.getJob(jobId);
+          if (!job) {
+            sendError(res, 404, "job_not_found", "分析任务不存在或已过期");
+            return;
+          }
+          sendJson(res, 200, { ok: true, job });
+          return;
+        }
+        if (method === "POST" && path.startsWith("/api/demo/jobs/") && path.endsWith("/role")) {
+          const jobId = decodeURIComponent(path.slice("/api/demo/jobs/".length, -"/role".length));
+          let body;
+          try {
+            body = await readJsonBody(req, 16384);
+          } catch (e) {
+            sendError(res, e instanceof PayloadTooLargeError ? 413 : 400, "invalid_request", "请求格式不正确");
+            return;
+          }
+          const result = await demoService.switchJobRole({
+            jobId,
+            roleId: body.role_id,
+            ip: clientIp(req),
+          });
+          if (!result.ok) {
+            sendError(res, result.status ?? 400, result.code ?? "demo_error", result.message ?? "切换视角失败");
+            return;
+          }
+          sendJson(res, 200, result);
+          return;
+        }
+        sendError(res, 404, "not_found", "未知接口路径");
         return;
       }
       if ((method === "GET" || method === "HEAD") && path.startsWith("/assets/")) {

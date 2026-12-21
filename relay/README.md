@@ -61,9 +61,38 @@
 
 中转站内置官网前端页面：
 
-- `GET /`：项目首页（品牌介绍与下载入口）
+- `GET /`：项目首页（品牌介绍、在线体验与下载入口）
+- `GET /demo`：在线体验页（支持精选示例一键体验、粘贴 B 站链接 / 短链 / BV 号 / 嵌入代码、Chrome/Edge 当前标签页听声实时转写，并复用完整核验与多视角引擎）
 - `GET /download`：桌面端下载页（自动识别访客系统并推荐对应安装包，下方列出全部支持系统）
 - `GET /about`：项目与插件功能介绍页
+
+## 在线体验站（`/demo`）部署与预置
+
+1. 使用 `relay/deploy/sync-to-server.sh` 一键同步 `relay/` 与引擎目录 `src/`、`config/`（保持 `engine/src` 与 `engine/config` 同级，确保来源目录相对路径可用）：
+   ```bash
+   chmod +x relay/deploy/sync-to-server.sh
+   ./relay/deploy/sync-to-server.sh root@你的服务器IP /opt/ai-watcher-relay
+   ```
+2. 可选在服务器独立运行目录安装 Linux x64 `sherpa-onnx-node` 并放置 `model.int8.onnx`、`tokens.txt`、`silero_vad.onnx`（不修改 `relay/package.json` 的零依赖原则）；未配置时体验站自动降级为支持预置示例与粘贴文稿。在 `/etc/ai-watcher-relay/relay.env` 中配置：
+   ```bash
+   RELAY_DEMO_ENABLED=true
+   RELAY_DEMO_ASR_RUNTIME_DIR=/var/lib/ai-watcher-relay/demo-asr-runtime
+   RELAY_DEMO_ASR_MODEL_DIR=/var/lib/ai-watcher-relay/demo-asr-models
+   RELAY_DEMO_DAILY_IP_LIMIT=5
+   RELAY_DEMO_DAILY_GLOBAL_LIMIT=100
+   RELAY_DEMO_ASR_MAX_CONCURRENT=2
+   RELAY_DEMO_ASR_MAX_SECONDS=180
+   # 可选：自定义预置文件（默认优先读取 RELAY_DATA_DIR/demo-presets.json）
+   # RELAY_DEMO_PRESETS_FILE=/var/lib/ai-watcher-relay/demo-presets.json
+   ```
+3. 从本地跑通的结果导出脱敏精选示例（仅读取标题、UP 主、简介、时长、口播分段、核验结论与视角结果，不含评论或浏览记录）：
+   ```bash
+   node tools/demo/export-presets.mjs \
+     --db /path/to/aiwatcher.db \
+     --bvids BV1SUhe6xEM2,BV1Ke1tzXEVr,BV1Ez4y1J7xu \
+     --out relay/src/demo-presets.json
+   ```
+   重启服务生效：`sudo systemctl restart ai-watcher-relay`。
 
 配置桌面端安装包分发：
 

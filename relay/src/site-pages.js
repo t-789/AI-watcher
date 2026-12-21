@@ -1321,7 +1321,10 @@ dialog.glass-modal::backdrop {
 }
 `;
 
-function renderLayout({ title, description, activePath, bodyHtml, extraScript = "" }) {
+export { escapeHtml, safeJsonForScript, renderLayout };
+
+function renderLayout({ title, description, activePath, bodyHtml, extraStyle = "", extraScript = "" }) {
+  const isDemo = activePath === "/demo";
   const isDownload = activePath === "/download";
   const isAbout = activePath === "/about";
   return `<!doctype html>
@@ -1332,7 +1335,7 @@ function renderLayout({ title, description, activePath, bodyHtml, extraScript = 
   <meta name="description" content="${escapeHtml(description)}">
   <title>${escapeHtml(title)}</title>
   <link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
-  <style>${SHARED_STYLES}</style>
+  <style>${SHARED_STYLES}${extraStyle}</style>
 </head>
 <body>
   <div class="site-bg" aria-hidden="true"></div>
@@ -1343,6 +1346,7 @@ function renderLayout({ title, description, activePath, bodyHtml, extraScript = 
         <span>AI Watcher</span>
       </a>
       <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/demo"${isDemo ? ' aria-current="page"' : ""}>在线体验</a>
         <a class="nav-link" href="/download"${isDownload ? ' aria-current="page"' : ""}>下载</a>
         <a class="nav-link" href="/about"${isAbout ? ' aria-current="page"' : ""}>关于</a>
       </nav>
@@ -1365,10 +1369,11 @@ export function renderHomeHtml() {
       <h1 class="hero-title">按你的想法刷 B 站，<br>看得明白、选得清醒</h1>
       <p class="hero-sub">写下想看的内容，按需推荐未看视频，并在视频页核对具体事实说法。</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="/download">下载 AI Watcher</a>
+        <a class="btn-primary" href="/demo">在线体验</a>
+        <a class="btn-glass" href="/download">下载 AI Watcher</a>
         <a class="btn-glass" href="/about">了解设计理念</a>
       </div>
-      <div class="hero-hint">支持 macOS · Windows · Linux</div>
+      <div class="hero-hint">支持 macOS · Windows · Linux · 也可免安装试玩</div>
     </section>
   </main>`;
 

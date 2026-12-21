@@ -205,6 +205,20 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   const rawDownloadsDir = String(env.RELAY_DOWNLOADS_DIR ?? "").trim();
   const downloadsDir = rawDownloadsDir ? resolve(baseDir, rawDownloadsDir) : "";
 
+  // 在线体验站（/demo）配置：全部可选且带默认值，避免破坏既有部署与单测。
+  const demoEnabled = !["0", "false", "no", "off"]
+    .includes(String(env.RELAY_DEMO_ENABLED ?? "true").trim().toLowerCase());
+  const demoDailyIpLimit = parsePositiveInt(env.RELAY_DEMO_DAILY_IP_LIMIT, 5, "RELAY_DEMO_DAILY_IP_LIMIT", { min: 1, max: 200 });
+  const demoDailyGlobalLimit = parsePositiveInt(env.RELAY_DEMO_DAILY_GLOBAL_LIMIT, 100, "RELAY_DEMO_DAILY_GLOBAL_LIMIT", { min: 1, max: 5000 });
+  const demoAsrMaxConcurrent = parsePositiveInt(env.RELAY_DEMO_ASR_MAX_CONCURRENT, 2, "RELAY_DEMO_ASR_MAX_CONCURRENT", { min: 1, max: 16 });
+  const demoAsrMaxSeconds = parsePositiveInt(env.RELAY_DEMO_ASR_MAX_SECONDS, 180, "RELAY_DEMO_ASR_MAX_SECONDS", { min: 30, max: 600 });
+  const rawDemoAsrRuntimeDir = String(env.RELAY_DEMO_ASR_RUNTIME_DIR ?? "").trim();
+  const demoAsrRuntimeDir = rawDemoAsrRuntimeDir ? resolve(baseDir, rawDemoAsrRuntimeDir) : "";
+  const rawDemoAsrModelDir = String(env.RELAY_DEMO_ASR_MODEL_DIR ?? "").trim();
+  const demoAsrModelDir = rawDemoAsrModelDir ? resolve(baseDir, rawDemoAsrModelDir) : "";
+  const rawDemoPresetsFile = String(env.RELAY_DEMO_PRESETS_FILE ?? "").trim();
+  const demoPresetsFile = rawDemoPresetsFile ? resolve(baseDir, rawDemoPresetsFile) : "";
+
   return {
     port,
     host,
@@ -245,5 +259,13 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     tokenTtlDays,
     asrDir,
     downloadsDir,
+    demoEnabled,
+    demoDailyIpLimit,
+    demoDailyGlobalLimit,
+    demoAsrMaxConcurrent,
+    demoAsrMaxSeconds,
+    demoAsrRuntimeDir,
+    demoAsrModelDir,
+    demoPresetsFile,
   };
 }
