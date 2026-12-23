@@ -78,6 +78,11 @@
    RELAY_DEMO_ENABLED=true
    RELAY_DEMO_ASR_RUNTIME_DIR=/var/lib/ai-watcher-relay/demo-asr-runtime
    RELAY_DEMO_ASR_MODEL_DIR=/var/lib/ai-watcher-relay/demo-asr-models
+   # 单 IP 每 60 秒分析/切换视角频率上限（1–120，教室共享 IP 推荐 20）
+   RELAY_DEMO_IP_RPM=20
+   # 同时执行分析任务上限（1–5，硬上限 5 以保护博查检索并行度；超出自动排队）
+   RELAY_DEMO_MAX_CONCURRENT_JOBS=5
+   # 教室演示可将 IP 日限额调至 100、全站日上限调至 1000、听声时长调至 600
    RELAY_DEMO_DAILY_IP_LIMIT=5
    RELAY_DEMO_DAILY_GLOBAL_LIMIT=100
    RELAY_DEMO_ASR_MAX_CONCURRENT=2

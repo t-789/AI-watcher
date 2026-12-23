@@ -6,6 +6,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dayKey } from "./config.js";
 import { buildEmbedUrl, buildVideoUrl, fetchPublicVideoMeta, resolveBilibiliInput } from "./demo-input.js";
@@ -19,8 +20,80 @@ const MAX_SESSIONS = 200;
 const MAX_JOBS = 200;
 const MAX_CACHE = 200;
 const MAX_MANUAL_TEXT_CHARS = 6000;
-const IP_RPM_LIMIT = 3;
 const MAX_SESSION_SEGMENTS = 500;
+const MAX_QUEUED_JOBS = 20;
+const ENGINE_INIT_RETRY_COOLDOWN_MS = 30_000;
+const DB_RETENTION_MS = 7 * 24 * 60 * 60_000;
+const DB_CLEANUP_INTERVAL_MS = 24 * 60 * 60_000;
+const DB_MAX_DEMO_ITEMS = 500;
+const VALID_ROLE_IDS = new Set([
+  "research_methods",
+  "engineering",
+  "economics",
+  "law_policy",
+  "society_stakeholders",
+  "ethics",
+  "media_literacy",
+  "public_health",
+]);
+const DEMO_DB_TABLES = [
+  "transcript_segments",
+  "watch_coverage",
+  "verifications",
+  "verify_feedback",
+  "verify_progress",
+  "debug_records",
+  "perspective_runs",
+  "perspective_auto",
+  "perspective_feedback",
+  "perspective_success_cache",
+  "items",
+];
+
+// 清理 demo-engine.db 中超过保留期或超出总量的历史 demo:* 记录，排除当前活跃任务引用的 content_id。
+export function pruneDemoEngineDb(dbFile, cutoffMs, activeContentIds = new Set()) {
+  if (!dbFile || dbFile === ":memory:" || !existsSync(dbFile)) return 0;
+  let db;
+  try {
+    db = new DatabaseSync(dbFile);
+    db.exec("PRAGMA busy_timeout = 2000");
+    const rows = db.prepare(
+      "SELECT content_id, fetched_at FROM items WHERE content_id LIKE 'demo:%' ORDER BY COALESCE(fetched_at, 0) DESC, content_id ASC",
+    ).all();
+    const toDelete = [];
+    for (let i = 0; i < rows.length; i += 1) {
+      const row = rows[i];
+      const cid = String(row?.content_id ?? "");
+      if (!cid || activeContentIds.has(cid)) continue;
+      const fetchedAt = Number(row?.fetched_at);
+      const expired = !Number.isFinite(fetchedAt) || fetchedAt < cutoffMs;
+      const overflow = i >= DB_MAX_DEMO_ITEMS;
+      if (expired || overflow) toDelete.push(cid);
+    }
+    if (!toDelete.length) return 0;
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const table of DEMO_DB_TABLES) {
+        try {
+          const stmt = db.prepare(`DELETE FROM ${table} WHERE content_id = ?`);
+          for (const cid of toDelete) stmt.run(cid);
+        } catch {
+          // 可选表在旧结构中可能不存在，忽略单表缺失。
+        }
+      }
+      db.exec("COMMIT");
+    } catch (err) {
+      try { db.exec("ROLLBACK"); } catch {}
+      throw err;
+    }
+    return toDelete.length;
+  } catch (err) {
+    console.warn("[demo] 清理 demo-engine.db 失败：", err?.message ?? err);
+    return 0;
+  } finally {
+    try { db?.close?.(); } catch {}
+  }
+}
 
 const ENGINE_ROOT_CANDIDATES = [
   // 服务器 rsync 部署目录：/opt/ai-watcher-relay/engine/
@@ -192,6 +265,28 @@ function sanitizeSourceItem(s) {
   };
 }
 
+function sanitizeHomophoneCorrection(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const original = typeof raw.original === "string" ? raw.original.trim() : "";
+  const corrected = typeof raw.corrected === "string" ? raw.corrected.trim() : "";
+  if (!original || !corrected || original === corrected) return null;
+  return { original, corrected };
+}
+
+function sanitizeQueryCorrections(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const entry of raw.slice(0, 8)) {
+    if (!entry || typeof entry !== "object") continue;
+    const kind = typeof entry.kind === "string" ? entry.kind : "";
+    const original = typeof entry.original === "string" ? entry.original.trim() : "";
+    const corrected = typeof entry.corrected === "string" ? entry.corrected.trim() : "";
+    if (!original || !corrected || original === corrected) continue;
+    out.push({ kind, original, corrected, verified: entry.verified === true });
+  }
+  return out;
+}
+
 function sanitizeVerification(raw) {
   if (!raw || typeof raw !== "object") return null;
   const rows = Array.isArray(raw.verifications) ? raw.verifications : [];
@@ -206,6 +301,16 @@ function sanitizeVerification(raw) {
     const assessmentReason = typeof v?.assessment_reason === "string" && v.assessment_reason
       ? v.assessment_reason
       : (typeof v?.reason === "string" && INTERNAL_REASON_RE.test(v.reason.trim()) ? v.reason.trim() : null);
+    const parts = Array.isArray(v?.parts)
+      ? v.parts.slice(0, 12).map((p) => ({
+        year: p?.year ?? null,
+        text: typeof p?.text === "string" ? p.text : null,
+        assessment: String(p?.assessment ?? "undetermined"),
+        assessment_label: String(p?.assessment_label ?? ""),
+        assessment_reason: typeof p?.assessment_reason === "string" ? p.assessment_reason : null,
+        sources: Array.isArray(p?.sources) ? p.sources.slice(0, 6).map(sanitizeSourceItem) : [],
+      }))
+      : [];
     return {
       claim_text: String(v?.claim_text ?? v?.claim?.text ?? ""),
       claim_kind: String(v?.claim_kind ?? v?.claim?.kind ?? ""),
@@ -219,15 +324,43 @@ function sanitizeVerification(raw) {
       checked_at: Number.isFinite(Number(v?.checked_at)) ? Number(v.checked_at) : null,
       evidence_scope: v?.evidence_scope ?? null,
       basis: v?.basis ?? null,
+      parts,
+      homophone_correction: sanitizeHomophoneCorrection(v?.homophone_correction ?? v?.claim?.context?.homophone_correction),
+      query_corrections: sanitizeQueryCorrections(v?.query_corrections ?? v?.claim?.context?.query_corrections),
       sources: rawSources.slice(0, 10).map(sanitizeSourceItem),
       related: rawRelated.filter((s) => s && s.url).slice(0, 5).map(sanitizeSourceItem),
     };
   });
+  const deferred = Array.isArray(raw.deferred)
+    ? raw.deferred.slice(0, 30).map((d) => ({
+      reason: typeof d?.reason === "string" ? d.reason : null,
+      text: typeof d?.text === "string" ? d.text : null,
+    }))
+    : [];
   return {
     status: raw.status ?? "idle",
     gate: raw.gate ? { status: raw.gate.status ?? "eligible", reason: raw.gate.reason ?? null } : null,
     summary: typeof raw.summary === "string" ? raw.summary : null,
+    deferred,
     verifications: sortVerifications(mapped),
+  };
+}
+
+function sanitizeObserved(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const passages = Array.isArray(raw.passages)
+    ? raw.passages.slice(0, 20).map((p) => ({
+      t_ms: Number.isFinite(Number(p?.t_ms)) ? Number(p.t_ms) : 0,
+      end_ms: Number.isFinite(Number(p?.end_ms)) ? Number(p.end_ms) : 0,
+    }))
+    : [];
+  return {
+    title: typeof raw.title === "string" ? raw.title : "",
+    gaps: Boolean(raw.gaps),
+    has_asr: Boolean(raw.has_asr),
+    asr_segments: Number.isFinite(Number(raw.asr_segments)) ? Number(raw.asr_segments) : 0,
+    cc_segments: Number.isFinite(Number(raw.cc_segments)) ? Number(raw.cc_segments) : 0,
+    passages,
   };
 }
 
@@ -236,21 +369,40 @@ function sanitizePerspectives(raw) {
   const evTitle = raw.event
     ? (String(raw.event.title ?? "").trim() || `${raw.event.entity ?? ""}${raw.event.action ?? ""}`.trim())
     : "";
+  const expertCards = Array.isArray(raw.expert_cards) ? raw.expert_cards : [];
+  const roleIds = Array.isArray(raw.role_ids) ? raw.role_ids.filter((r) => typeof r === "string" && r) : [];
+  const lastRoleId = raw.last_role_id ?? roleIds[0] ?? expertCards[0]?.role_id ?? null;
+  const claim = raw.claim && typeof raw.claim === "object"
+    ? {
+      quote: typeof raw.claim.quote === "string" ? raw.claim.quote : "",
+      t_ms: Number.isFinite(Number(raw.claim.t_ms)) ? Number(raw.claim.t_ms) : null,
+    }
+    : null;
   return {
+    run_id: typeof raw.run_id === "string" && raw.run_id ? raw.run_id : null,
     status: raw.status ?? "idle",
     core_status: raw.core_status ?? null,
     expert_status: raw.expert_status ?? null,
+    expert_failure_kind: raw.expert_failure_kind ?? null,
     expert_notice: raw.expert_notice ?? null,
     model_notice: raw.model_notice ?? null,
     summary: typeof raw.summary === "string" ? raw.summary : null,
     event: raw.event ? { id: raw.event.id ?? null, title: evTitle } : null,
     overview: Array.isArray(raw.overview) ? raw.overview : [],
     context: Array.isArray(raw.context) ? raw.context : [],
+    evidence: Array.isArray(raw.evidence) ? raw.evidence.slice(0, 16) : [],
     references: Array.isArray(raw.references) ? raw.references.slice(0, 16) : [],
+    viewpoints: Array.isArray(raw.viewpoints) ? raw.viewpoints.slice(0, 12) : [],
+    viewpoint_status: raw.viewpoint_status ?? null,
+    related_picks: Array.isArray(raw.related_picks) ? raw.related_picks.slice(0, 10) : [],
+    observed: sanitizeObserved(raw.observed),
+    checked_at: Number.isFinite(Number(raw.checked_at)) ? Number(raw.checked_at) : null,
+    claim,
     roles: Array.isArray(raw.roles) ? raw.roles : [],
+    role_ids: roleIds,
     recommended_role: raw.recommended_role ?? null,
-    last_role_id: raw.last_role_id ?? null,
-    expert_cards: Array.isArray(raw.expert_cards) ? raw.expert_cards : [],
+    last_role_id: lastRoleId,
+    expert_cards: expertCards,
     expert_cache: raw.expert_cache && typeof raw.expert_cache === "object" ? raw.expert_cache : {},
     fallback: raw.fallback ?? null,
     transcript: raw.transcript ?? null,
@@ -355,7 +507,17 @@ async function createRealEngine({ config, memoryStore = false, now }) {
     now,
     log: (...parts) => console.warn("[demo-verifier]", ...parts),
   });
-  const perspectives = createPerspectives({ store, ai, search, now });
+  const perspectives = createPerspectives({
+    store,
+    ai,
+    search,
+    now,
+    limits: { maxConcurrent: Math.max(1, Math.min(5, Number(config.demoMaxConcurrentJobs) || 5)) },
+  });
+
+  if (!memoryStore && dbFile !== ":memory:") {
+    pruneDemoEngineDb(dbFile, now() - DB_RETENTION_MS);
+  }
 
   return {
     available: true,
@@ -375,8 +537,13 @@ export function createDemoService({
   now = () => Date.now(),
   asrManager = null,
   engineOverride = null,
+  engineFactory = null,
   memoryStore = false,
 } = {}) {
+  const ipRpmLimit = Math.max(1, Number(config.demoIpRpm) || 20);
+  const maxConcurrentJobs = Math.max(1, Math.min(5, Number(config.demoMaxConcurrentJobs) || 5));
+  const dbFilePath = memoryStore ? ":memory:" : join(config.dataDir, "demo-engine.db");
+
   const presets = loadDemoPresets({ customFile: config.demoPresetsFile, dataDir: config.dataDir });
   const asr = asrManager ?? createDemoAsrManager({ config, now });
 
@@ -387,23 +554,95 @@ export function createDemoService({
   const ipRpmStamps = new Map(); // ip -> number[]
   const globalDailyCounts = new Map(); // day -> number
 
+  let activeJobCount = 0;
+  const pendingQueue = []; // { job, run }
+
   let engine = engineOverride;
   let engineInitPromise = null;
   let engineInitError = null;
+  let engineInitFailedAt = 0;
+  let lastDbCleanupAt = now();
   let closed = false;
+
+  function activeContentIds() {
+    const ids = new Set();
+    for (const c of resultCache.values()) {
+      if (c?.contentId) ids.add(c.contentId);
+    }
+    for (const j of jobs.values()) {
+      if (j?.contentId && j.status === "running") ids.add(j.contentId);
+    }
+    return ids;
+  }
+
+  function refreshQueuePositions() {
+    for (let i = 0; i < pendingQueue.length; i += 1) {
+      const item = pendingQueue[i];
+      const pos = i + 1;
+      item.job.stage = "queued";
+      item.job.queue_position = pos;
+      item.job.stage_label = `当前体验人数较多，排队中（前方 ${pos} 个任务）`;
+      item.job.updatedAt = now();
+    }
+  }
+
+  function drainQueue() {
+    while (activeJobCount < maxConcurrentJobs && pendingQueue.length > 0 && !closed) {
+      const next = pendingQueue.shift();
+      refreshQueuePositions();
+      launchJob(next.job, next.run);
+    }
+  }
+
+  function launchJob(job, runFn) {
+    activeJobCount += 1;
+    job.queue_position = 0;
+    job.updatedAt = now();
+    Promise.resolve()
+      .then(() => runFn())
+      .catch((err) => {
+        console.warn("[demo] job crashed:", err?.message ?? err);
+      })
+      .finally(() => {
+        activeJobCount = Math.max(0, activeJobCount - 1);
+        drainQueue();
+      });
+  }
+
+  function enqueueJob(job, runFn) {
+    if (activeJobCount < maxConcurrentJobs) {
+      launchJob(job, runFn);
+      return;
+    }
+    pendingQueue.push({ job, run: runFn });
+    refreshQueuePositions();
+  }
+
+  function isQueueFull() {
+    return activeJobCount >= maxConcurrentJobs && pendingQueue.length >= MAX_QUEUED_JOBS;
+  }
 
   async function ensureEngine() {
     if (closed) return null;
     if (engine) return engine;
-    if (engineInitError) return null;
+    if (engineInitError) {
+      if (now() - engineInitFailedAt < ENGINE_INIT_RETRY_COOLDOWN_MS) return null;
+      engineInitError = null;
+      engineInitFailedAt = 0;
+    }
     if (engineInitPromise) return engineInitPromise;
-    engineInitPromise = createRealEngine({ config, memoryStore, now })
+    const factory = engineFactory ?? (() => createRealEngine({ config, memoryStore, now }));
+    engineInitPromise = Promise.resolve()
+      .then(() => factory())
       .then((instance) => {
         engine = instance;
+        engineInitError = null;
+        engineInitFailedAt = 0;
         return instance;
       })
       .catch((error) => {
         engineInitError = error;
+        engineInitFailedAt = now();
         console.warn("[demo] 完整引擎未加载：", error?.message ?? error);
         return null;
       })
@@ -415,9 +654,25 @@ export function createDemoService({
 
   function pruneAll() {
     const ts = now();
+    const today = dayKey(ts, config.quotaTimezone);
+    const rpmCutoff = ts - 60_000;
     trimMap(sessions, MAX_SESSIONS, (s) => ts - s.updatedAt > SESSION_TTL_MS);
     trimMap(jobs, MAX_JOBS, (j) => ts - j.updatedAt > JOB_TTL_MS);
     trimMap(resultCache, MAX_CACHE, (c) => ts - c.cachedAt > CACHE_TTL_MS);
+    for (const key of ipDailyCounts.keys()) {
+      if (!key.startsWith(`${today}:`)) ipDailyCounts.delete(key);
+    }
+    for (const key of globalDailyCounts.keys()) {
+      if (key !== today) globalDailyCounts.delete(key);
+    }
+    for (const [ipKey, stamps] of ipRpmStamps) {
+      while (stamps.length && stamps[0] <= rpmCutoff) stamps.shift();
+      if (!stamps.length) ipRpmStamps.delete(ipKey);
+    }
+    if (!memoryStore && engine && !engineOverride && ts - lastDbCleanupAt >= DB_CLEANUP_INTERVAL_MS) {
+      lastDbCleanupAt = ts;
+      pruneDemoEngineDb(dbFilePath, ts - DB_RETENTION_MS, activeContentIds());
+    }
   }
 
   function checkAndConsumeQuota(ip) {
@@ -433,7 +688,7 @@ export function createDemoService({
     }
     const cutoff = ts - 60_000;
     while (stamps.length && stamps[0] <= cutoff) stamps.shift();
-    if (stamps.length >= IP_RPM_LIMIT) {
+    if (stamps.length >= ipRpmLimit) {
       return { ok: false, status: 429, code: "demo_rate_limited", message: "操作过于频繁，请稍后再试" };
     }
 
@@ -488,8 +743,8 @@ export function createDemoService({
 
   function getEngineAvailable() {
     if (engine) return true;
-    if (engineInitError) return false;
-    return Boolean(findEngineRoot());
+    if (engineInitError && (now() - engineInitFailedAt) < ENGINE_INIT_RETRY_COOLDOWN_MS) return false;
+    return Boolean(engineFactory || findEngineRoot());
   }
 
   async function createSession({ input, title = "", author = "", desc = "", ip = "unknown" } = {}) {
@@ -704,15 +959,19 @@ export function createDemoService({
         sessionId: session.id,
         bvid: session.bvid,
         contentId: cached.contentId,
+        cacheKey,
+        perspectiveRunId: cached.perspectiveRunId ?? cached.perspectives?.run_id ?? null,
         status: "done",
         stage: "finished",
         stage_label: "已复用最近分析结果",
+        queue_position: 0,
         cached: true,
         preset: false,
         input_summary: cached.input_summary,
         verification: cached.verification,
         perspectives: cached.perspectives,
         error: null,
+        partial_error: null,
         createdAt: ts,
         updatedAt: ts,
       };
@@ -730,6 +989,15 @@ export function createDemoService({
       };
     }
 
+    if (isQueueFull()) {
+      return {
+        ok: false,
+        status: 429,
+        code: "demo_queue_full",
+        message: "当前排队体验人数已满，请稍后再试或先浏览精选示例",
+      };
+    }
+
     const quotaCheck = checkAndConsumeQuota(ip);
     if (!quotaCheck.ok) {
       return quotaCheck;
@@ -743,31 +1011,37 @@ export function createDemoService({
       sessionId: session.id,
       bvid: session.bvid,
       contentId,
+      cacheKey,
+      perspectiveRunId: null,
       status: "running",
       stage: "preparing",
       stage_label: "正在准备视频信息与口播内容",
+      queue_position: 0,
       cached: false,
       preset: false,
       input_summary: inputSummary,
       verification: null,
       perspectives: null,
       error: null,
+      partial_error: null,
       createdAt: ts,
       updatedAt: ts,
     };
     jobs.set(jobId, job);
 
-    // 异步执行完整核验与专业视角，前端通过 /api/demo/jobs/:id 轮询进度。
-    Promise.resolve().then(async () => {
+    // 受控并发 FIFO 队列执行完整核验与专业视角，两阶段独立捕获异常以免互相清空结果。
+    enqueueJob(job, async () => {
       try {
         eng.store.upsertItem({
           content_id: contentId,
+          canonical_key: session.bvid,
           platform: "bilibili",
           title: safeTitle,
           url: session.videoUrl,
           source_name: safeAuthor,
-          desc_text: safeDesc,
+          desc: safeDesc,
           duration_s: session.duration_s ?? (Math.max(30, Math.round(session.audioSeconds)) || null),
+          fetched_at: now(),
           origin: "real",
         });
         if (segments.length) {
@@ -784,48 +1058,124 @@ export function createDemoService({
             updated_at: now(),
           });
         }
-
-        if (safeMode === "verify" || safeMode === "both") {
-          job.stage = "verifying";
-          job.stage_label = "正在抽取关键说法并检索公开资料";
-          job.updatedAt = now();
-          await eng.verifier.run(contentId, { force: true, overrideGate: true });
-          job.verification = sanitizeVerification(eng.verifier.peek(contentId));
-          job.updatedAt = now();
-        }
-
-        if (safeMode === "perspectives" || safeMode === "both") {
-          job.stage = "perspectives";
-          job.stage_label = "正在补充事件背景与专业视角";
-          job.updatedAt = now();
-          const pOpts = { scope: "full" };
-          if (roleId && typeof roleId === "string") pOpts.role_ids = [roleId];
-          eng.perspectives.start(contentId, pOpts);
-          await eng.perspectives.wait(contentId);
-          job.perspectives = sanitizePerspectives(eng.perspectives.peek(contentId));
-          job.updatedAt = now();
-        }
-
-        job.status = "done";
-        job.stage = "finished";
-        job.stage_label = "分析完成";
-        job.updatedAt = now();
-
-        resultCache.set(cacheKey, {
-          cachedAt: now(),
-          contentId,
-          input_summary: inputSummary,
-          verification: job.verification,
-          perspectives: job.perspectives,
-        });
       } catch (err) {
-        console.warn("[demo] analyze failed:", err?.message ?? err);
+        console.warn("[demo] prepare failed:", err?.message ?? err);
         job.status = "error";
         job.stage = "failed";
         job.stage_label = "分析未完成";
         job.error = "分析过程遇到临时异常，请稍后重试";
         job.updatedAt = now();
+        return;
       }
+
+      const wantVerify = safeMode === "verify" || safeMode === "both";
+      const wantPersp = safeMode === "perspectives" || safeMode === "both";
+      let verifyFailed = false;
+      let perspFailed = false;
+
+      if (wantVerify) {
+        job.stage = "verifying";
+        job.stage_label = "正在抽取关键说法并检索公开资料";
+        job.updatedAt = now();
+        try {
+          await eng.verifier.run(contentId, { force: true, overrideGate: true });
+          job.verification = sanitizeVerification(eng.verifier.peek(contentId));
+          job.updatedAt = now();
+        } catch (err) {
+          verifyFailed = true;
+          console.warn("[demo] verify failed:", err?.message ?? err);
+        }
+      }
+
+      if (wantPersp) {
+        job.stage = "perspectives";
+        job.stage_label = "正在补充事件背景与专业视角";
+        job.updatedAt = now();
+        try {
+          const pOpts = { scope: "core", with_expert: true };
+          if (roleId && VALID_ROLE_IDS.has(roleId)) pOpts.role_ids = [roleId];
+          eng.perspectives.start(contentId, pOpts);
+          await eng.perspectives.wait(contentId);
+          const rawPersp = eng.perspectives.peek(contentId);
+          job.perspectiveRunId = rawPersp?.run_id ?? null;
+          job.perspectives = sanitizePerspectives(rawPersp);
+          job.updatedAt = now();
+        } catch (err) {
+          perspFailed = true;
+          console.warn("[demo] perspectives failed:", err?.message ?? err);
+        }
+      }
+
+      const verifyOk = wantVerify && !verifyFailed;
+      const perspOk = wantPersp && !perspFailed;
+      const anyFailed = verifyFailed || perspFailed;
+      const anyOk = verifyOk || perspOk;
+
+      if (!anyOk) {
+        job.status = "error";
+        job.stage = "failed";
+        job.stage_label = "分析未完成";
+        job.error = "分析过程遇到临时异常，请稍后重试";
+        job.updatedAt = now();
+        return;
+      }
+
+      if (anyFailed) {
+        job.status = "done";
+        job.stage = "finished";
+        job.stage_label = "部分分析完成";
+        job.partial_error = verifyFailed
+          ? "事实核验遇到临时异常，已保留事件与视角结果。"
+          : "事件与视角分析遇到临时异常，已保留事实核验结果。";
+        if (perspFailed && !job.perspectives) {
+          job.perspectives = {
+            run_id: null,
+            status: "degraded",
+            core_status: "degraded",
+            expert_status: "degraded",
+            expert_failure_kind: "model_error",
+            expert_notice: "事件与视角分析遇到临时异常，可稍后重试。",
+            model_notice: "事件与视角分析遇到临时异常，可稍后重试。",
+            summary: "事件与视角分析暂未完成，事实核验结果已保留。",
+            event: null,
+            overview: [],
+            context: [],
+            evidence: [],
+            references: [],
+            viewpoints: [],
+            viewpoint_status: null,
+            related_picks: [],
+            observed: null,
+            checked_at: null,
+            claim: null,
+            roles: [],
+            role_ids: [],
+            recommended_role: null,
+            last_role_id: null,
+            expert_cards: [],
+            expert_cache: {},
+            fallback: null,
+            transcript: null,
+          };
+        }
+        job.updatedAt = now();
+        // 部分失败结果不写入 resultCache，避免污染后续命中。
+        return;
+      }
+
+      job.status = "done";
+      job.stage = "finished";
+      job.stage_label = "分析完成";
+      job.updatedAt = now();
+
+      resultCache.set(cacheKey, {
+        cachedAt: now(),
+        contentId,
+        perspectiveRunId: job.perspectiveRunId,
+        input_summary: inputSummary,
+        verification: job.verification,
+        perspectives: job.perspectives,
+      });
     });
 
     return { ok: true, job: serializeJob(job), quota: quotaSnapshot(ip) };
@@ -838,12 +1188,14 @@ export function createDemoService({
       status: job.status,
       stage: job.stage,
       stage_label: job.stage_label,
+      queue_position: job.queue_position ?? 0,
       cached: job.cached,
       preset: job.preset,
       input_summary: job.input_summary,
       verification: job.verification,
       perspectives: job.perspectives,
       error: job.error,
+      partial_error: job.partial_error ?? null,
       updated_at: job.updatedAt,
     };
   }
@@ -855,19 +1207,42 @@ export function createDemoService({
     return serializeJob(job);
   }
 
+  function mergePerspectiveCache(prevPersp, nextPersp) {
+    if (!nextPersp) return prevPersp;
+    const mergedCache = {
+      ...(prevPersp?.expert_cache && typeof prevPersp.expert_cache === "object" ? prevPersp.expert_cache : {}),
+      ...(nextPersp.expert_cache && typeof nextPersp.expert_cache === "object" ? nextPersp.expert_cache : {}),
+    };
+    return { ...nextPersp, expert_cache: mergedCache };
+  }
+
   async function switchJobRole({ jobId, roleId, ip = "unknown" } = {}) {
     pruneAll();
     const job = jobs.get(String(jobId ?? ""));
     if (!job) return { ok: false, status: 404, code: "job_not_found", message: "分析记录已过期，请重新分析" };
     const cleanRole = String(roleId ?? "").trim();
-    if (!cleanRole) return { ok: false, status: 400, code: "invalid_role", message: "请选择有效的专业视角" };
+    const knownRoles = new Set(
+      Array.isArray(job.perspectives?.roles)
+        ? job.perspectives.roles.map((r) => String(r?.id ?? "").trim()).filter(Boolean)
+        : [],
+    );
+    if (!cleanRole || (!VALID_ROLE_IDS.has(cleanRole) && !knownRoles.has(cleanRole))) {
+      return { ok: false, status: 400, code: "invalid_role", message: "请选择有效的专业视角" };
+    }
 
-    // 预置或缓存里已有该角色结果时直接返回。
+    // 预置或缓存里已有该角色结果时直接返回，且同步更新缓存中的默认角色。
     const cachedCard = job.perspectives?.expert_cache?.[cleanRole]?.card;
     if (cachedCard) {
       job.perspectives.last_role_id = cleanRole;
       job.perspectives.expert_cards = [cachedCard];
       job.updatedAt = now();
+      if (job.cacheKey && resultCache.has(job.cacheKey)) {
+        const entry = resultCache.get(job.cacheKey);
+        if (entry?.perspectives) {
+          entry.perspectives.last_role_id = cleanRole;
+          entry.perspectives.expert_cards = [cachedCard];
+        }
+      }
       return { ok: true, job: serializeJob(job), cached: true };
     }
 
@@ -880,23 +1255,56 @@ export function createDemoService({
       return { ok: false, status: 503, code: "engine_unavailable", message: "在线分析引擎暂不可用" };
     }
 
+    if (isQueueFull()) {
+      return {
+        ok: false,
+        status: 429,
+        code: "demo_queue_full",
+        message: "当前排队体验人数已满，请稍后再试或先浏览精选示例",
+      };
+    }
+
     const quotaCheck = checkAndConsumeQuota(ip);
     if (!quotaCheck.ok) return quotaCheck;
 
     job.status = "running";
     job.stage = "perspectives";
     job.stage_label = "正在切换专业视角并整理依据";
+    job.error = null;
     job.updatedAt = now();
 
-    Promise.resolve().then(async () => {
+    enqueueJob(job, async () => {
       try {
-        eng.perspectives.start(job.contentId, { scope: "expert", role_ids: [cleanRole] });
+        const prevPersp = job.perspectives;
+        const runId = job.perspectiveRunId || eng.perspectives.peek(job.contentId)?.run_id || null;
+        if (runId) {
+          try {
+            eng.perspectives.start(job.contentId, { scope: "experts", run_id: runId, role_ids: [cleanRole] });
+          } catch (startErr) {
+            if (startErr?.message === "core_required") {
+              eng.perspectives.start(job.contentId, { scope: "core", with_expert: true, role_ids: [cleanRole] });
+            } else {
+              throw startErr;
+            }
+          }
+        } else {
+          eng.perspectives.start(job.contentId, { scope: "core", with_expert: true, role_ids: [cleanRole] });
+        }
         await eng.perspectives.wait(job.contentId);
-        job.perspectives = sanitizePerspectives(eng.perspectives.peek(job.contentId));
+        const rawPersp = eng.perspectives.peek(job.contentId);
+        if (rawPersp?.run_id) job.perspectiveRunId = rawPersp.run_id;
+        const sanitized = mergePerspectiveCache(prevPersp, sanitizePerspectives(rawPersp));
+        job.perspectives = sanitized;
         job.status = "done";
         job.stage = "finished";
         job.stage_label = "分析完成";
         job.updatedAt = now();
+        if (job.cacheKey && resultCache.has(job.cacheKey)) {
+          const entry = resultCache.get(job.cacheKey);
+          entry.perspectiveRunId = job.perspectiveRunId;
+          entry.perspectives = sanitized;
+          entry.cachedAt = now();
+        }
       } catch (err) {
         console.warn("[demo] switchRole failed:", err?.message ?? err);
         job.status = "done";

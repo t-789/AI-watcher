@@ -2,7 +2,7 @@
 export const POLICY_VERSION = "perspectives-2026-12-14-progressive";
 export const LIMITS = Object.freeze({ coreMs: 90000, titleSearchMs: 5000, expertsMs: 75000, cacheMs: 86400000,
   maxRequests: 3, maxSources: 8, maxPassageChars: 3600, maxKnownFacts: 24, maxSearchSnapshots: 120,
-  maxRuns: 12, maxFeedback: 1000 });
+  maxRuns: 12, maxFeedback: 1000, maxConcurrent: 2 });
 export const THRESHOLDS = Object.freeze({ independent: 2, highTier: 1 });
 export const DIMENSIONS = Object.freeze({ scope: "适用范围", condition: "成立条件", causality: "因果依据",
   metric: "评价指标", tradeoff: "收益与成本", stakeholder: "不同群体的处境" });

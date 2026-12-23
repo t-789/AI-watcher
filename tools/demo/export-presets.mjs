@@ -253,7 +253,7 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
       ? "SELECT t_ms, t_end_ms, text, source FROM transcript_segments WHERE content_id = ? ORDER BY t_ms ASC LIMIT 400"
       : "SELECT t_ms, t_end_ms, text FROM transcript_segments WHERE content_id = ? ORDER BY t_ms ASC LIMIT 400",
   ).all(item.content_id);
-  const transcript = segRows
+  const rawTranscript = segRows
     .filter((r) => typeof r.text === "string" && r.text.trim())
     .map((r) => ({
       t: Math.max(0, Math.round((Number(r.t_ms) || 0) / 100) / 10),
@@ -261,6 +261,13 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
       text: r.text.trim().slice(0, 400),
       source: hasSource && r.source === "asr" ? "asr" : "cc",
     }));
+  // 剔除相邻完全重复的字幕句（常见于 B 站 CC 字幕滚动重发）。
+  const transcript = [];
+  for (const seg of rawTranscript) {
+    const prev = transcript.at(-1);
+    if (prev && prev.text === seg.text) continue;
+    transcript.push(seg);
+  }
 
   const verRows = db.prepare(
     "SELECT claim_text, claim_kind, claim_t, verdict, reason, result, checked_at FROM verifications WHERE content_id = ? ORDER BY checked_at DESC LIMIT 60",
@@ -281,6 +288,27 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
     const checkedAt = Number.isFinite(Number(parsed.checked_at))
       ? Number(parsed.checked_at)
       : (Number.isFinite(Number(row.checked_at)) ? Number(row.checked_at) : null);
+    const parts = Array.isArray(parsed.parts)
+      ? parsed.parts.slice(0, 12).map((p) => ({
+        year: p?.year ?? null,
+        text: typeof p?.text === "string" ? p.text : null,
+        assessment: String(p?.assessment ?? "undetermined"),
+        assessment_label: String(p?.assessment_label ?? ""),
+        assessment_reason: typeof p?.assessment_reason === "string" ? p.assessment_reason : null,
+        sources: Array.isArray(p?.sources) ? p.sources.slice(0, 6).map(sanitizeSource) : [],
+      }))
+      : [];
+    const homophoneRaw = parsed.homophone_correction ?? parsed.claim?.context?.homophone_correction;
+    const homophoneCorrection = homophoneRaw && typeof homophoneRaw.original === "string" && typeof homophoneRaw.corrected === "string"
+      && homophoneRaw.original.trim() && homophoneRaw.corrected.trim() && homophoneRaw.original.trim() !== homophoneRaw.corrected.trim()
+      ? { original: homophoneRaw.original.trim(), corrected: homophoneRaw.corrected.trim() }
+      : null;
+    const rawQueryCorrections = parsed.query_corrections ?? parsed.claim?.context?.query_corrections;
+    const queryCorrections = Array.isArray(rawQueryCorrections)
+      ? rawQueryCorrections.slice(0, 8)
+        .filter((e) => e && typeof e.original === "string" && typeof e.corrected === "string" && e.original.trim() && e.corrected.trim() && e.original.trim() !== e.corrected.trim())
+        .map((e) => ({ kind: String(e.kind ?? ""), original: e.original.trim(), corrected: e.corrected.trim(), verified: e.verified === true }))
+      : [];
     return {
       claim_text: String(row.claim_text ?? ""),
       claim_kind: String(row.claim_kind ?? ""),
@@ -292,6 +320,9 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
       reason: humanReason,
       guardian_summary: humanReason,
       checked_at: checkedAt,
+      parts,
+      homophone_correction: homophoneCorrection,
+      query_corrections: queryCorrections,
       sources,
       related,
     };
@@ -303,6 +334,22 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
   }
   verifications = sortVerifications(verifications);
   const removedCount = beforeCount - verifications.length;
+
+  let deferred = [];
+  try {
+    const roundRow = db.prepare(
+      "SELECT payload FROM debug_records WHERE kind = 'verify_round' AND content_id = ? ORDER BY at DESC LIMIT 1",
+    ).get(item.content_id);
+    const roundPayload = roundRow ? safeJson(roundRow.payload, null) : null;
+    if (Array.isArray(roundPayload?.deferred)) {
+      deferred = roundPayload.deferred.slice(0, 30).map((d) => ({
+        reason: typeof d?.reason === "string" ? d.reason : null,
+        text: typeof d?.text === "string" ? d.text : null,
+      }));
+    }
+  } catch {
+    // 旧库可能没有 debug_records 表，保持空数组
+  }
 
   const persRow = db.prepare(
     "SELECT record FROM perspective_runs WHERE content_id = ? ORDER BY updated_at DESC LIMIT 1",
@@ -317,11 +364,39 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
     status: pRec.status ?? "done",
     core_status: pRec.core_status ?? null,
     expert_status: pRec.expert_status ?? null,
+    expert_failure_kind: pRec.expert_failure_kind ?? null,
+    expert_notice: pRec.expert_notice ?? null,
     summary: typeof pRec.summary === "string" ? pRec.summary : null,
     event: pRec.event ? { id: pRec.event.id ?? null, title: buildEventTitle(pRec.event) } : null,
     overview: Array.isArray(pRec.overview) ? pRec.overview : [],
     context: Array.isArray(pRec.context) ? pRec.context : [],
+    evidence: Array.isArray(pRec.evidence) ? pRec.evidence.slice(0, 16) : [],
     references: Array.isArray(pRec.references) ? pRec.references.slice(0, 16) : [],
+    viewpoints: Array.isArray(pRec.viewpoints) ? pRec.viewpoints.slice(0, 12) : [],
+    viewpoint_status: pRec.viewpoint_status ?? null,
+    related_picks: Array.isArray(pRec.related_picks) ? pRec.related_picks.slice(0, 10) : [],
+    observed: pRec.observed && typeof pRec.observed === "object"
+      ? {
+        title: typeof pRec.observed.title === "string" ? pRec.observed.title : "",
+        gaps: Boolean(pRec.observed.gaps),
+        has_asr: Boolean(pRec.observed.has_asr),
+        asr_segments: Number.isFinite(Number(pRec.observed.asr_segments)) ? Number(pRec.observed.asr_segments) : 0,
+        cc_segments: Number.isFinite(Number(pRec.observed.cc_segments)) ? Number(pRec.observed.cc_segments) : 0,
+        passages: Array.isArray(pRec.observed.passages)
+          ? pRec.observed.passages.slice(0, 20).map((p) => ({
+            t_ms: Number.isFinite(Number(p?.t_ms)) ? Number(p.t_ms) : 0,
+            end_ms: Number.isFinite(Number(p?.end_ms)) ? Number(p.end_ms) : 0,
+          }))
+          : [],
+      }
+      : null,
+    checked_at: Number.isFinite(Number(pRec.checked_at)) ? Number(pRec.checked_at) : null,
+    claim: pRec.claim && typeof pRec.claim === "object"
+      ? {
+        quote: typeof pRec.claim.quote === "string" ? pRec.claim.quote : "",
+        t_ms: Number.isFinite(Number(pRec.claim.t_ms)) ? Number(pRec.claim.t_ms) : null,
+      }
+      : null,
     roles: cachedRoles,
     recommended_role: defaultRoleId,
     last_role_id: defaultRoleId,
@@ -346,7 +421,7 @@ function readPresetFromDb(db, bvid, idx, { dedupUndetermined = true } = {}) {
         : null,
       ready,
       transcript,
-      verification: verifications.length ? { status: "done", verifications } : null,
+      verification: verifications.length ? { status: "done", deferred, verifications } : null,
       perspectives,
     },
     stats: { bvid, beforeCount, afterCount: verifications.length, removedCount, roles: cachedRoles.length },

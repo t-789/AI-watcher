@@ -208,6 +208,9 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
   // 在线体验站（/demo）配置：全部可选且带默认值，避免破坏既有部署与单测。
   const demoEnabled = !["0", "false", "no", "off"]
     .includes(String(env.RELAY_DEMO_ENABLED ?? "true").trim().toLowerCase());
+  const demoIpRpm = parsePositiveInt(env.RELAY_DEMO_IP_RPM, 20, "RELAY_DEMO_IP_RPM", { min: 1, max: 120 });
+  // 并发硬上限锁死为 5，保护上游博查检索并行度。
+  const demoMaxConcurrentJobs = parsePositiveInt(env.RELAY_DEMO_MAX_CONCURRENT_JOBS, 5, "RELAY_DEMO_MAX_CONCURRENT_JOBS", { min: 1, max: 5 });
   const demoDailyIpLimit = parsePositiveInt(env.RELAY_DEMO_DAILY_IP_LIMIT, 5, "RELAY_DEMO_DAILY_IP_LIMIT", { min: 1, max: 200 });
   const demoDailyGlobalLimit = parsePositiveInt(env.RELAY_DEMO_DAILY_GLOBAL_LIMIT, 100, "RELAY_DEMO_DAILY_GLOBAL_LIMIT", { min: 1, max: 5000 });
   const demoAsrMaxConcurrent = parsePositiveInt(env.RELAY_DEMO_ASR_MAX_CONCURRENT, 2, "RELAY_DEMO_ASR_MAX_CONCURRENT", { min: 1, max: 16 });
@@ -260,6 +263,8 @@ export function loadConfig(env = process.env, { baseDir = process.cwd() } = {}) 
     asrDir,
     downloadsDir,
     demoEnabled,
+    demoIpRpm,
+    demoMaxConcurrentJobs,
     demoDailyIpLimit,
     demoDailyGlobalLimit,
     demoAsrMaxConcurrent,

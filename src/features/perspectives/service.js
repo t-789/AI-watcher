@@ -250,7 +250,7 @@ export function createPerspectives({ store, ai, search = null, now = Date.now, l
   function start(id, options = {}) {
     const consumer = options.consumer_id ?? "manual";
     if (running.has(id)) { running.get(id).consumers.add(consumer); return clone(running.get(id).record); }
-    if (running.size >= 2) throw new Error("busy");
+    if (running.size >= config.maxConcurrent) throw new Error("busy");
     const snap = snapshot(id), experts = options.scope === "experts";
     const roles = chooseRoles(snap.item.topics, options.role_ids, snap.input.title + " " + snap.input.passages.map((p) => p.text).join(" ")).slice(0, 1);
     const roleVersions = Object.fromEntries(roles.map((id) => [id, ROLES[id].version]));
