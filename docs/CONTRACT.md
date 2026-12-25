@@ -242,11 +242,11 @@ recent: {
 | `assessment_reason` | `search_unavailable / judge_unavailable / no_sources / only_low_tier / no_relevant / year_uncertain`。有判定时为 null。检索故障详情沿用 `detail`。`year_uncertain` 表示统计断言的年份疑似缺位，保留原句并提示核对原音。原本可计票的来源标记 `fact_exclusion="transcription_uncertain"` |
 | `assessment_counts` | `{support:{tier1,tier2},contradict:{tier1,tier2}}`，各格为独立原件票数 |
 | `assessment_basis` / `assessment_scope` | 可读的判定依据或失败原因、检索与核验范围说明 |
-| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?,answer_bank?,textbook?,science_ref?,course_platform?}`；Knowledge Track 另可附 `rationale` 与 `conflict_type`（不参与计票），独立复核余量不足时附 `confirm_skipped`（仅诊断）。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
+| `assessment_sources` / `assessment_related` | 新口径的送判列表与三档参考链接。来源增补 `fact_source:{tier,publisher,group,rule,reason,scope,origin?,encyclopedia?,conditional_encyclopedia?,answer_bank?,textbook?,science_ref?,course_platform?}`；Knowledge Track 另可附 `rationale` 与 `conflict_type`（不参与计票），独立复核余量不足时附 `confirm_skipped`（仅诊断）；反驳来源另可附逐字校验通过的 `mismatch:{claim_span?,source_span?,summary?}`（不参与计票）。送判材料保留引文、证据类型、`evidence_group`、`fact_vote` 及适用时的 `fact_exclusion`。`assessment_related` 在界面作为「参考链接（未计入判定）」直接展示（最多 3 条） |
 | `auto_open_eligible` | 证据层的资格。顶层 `popup` 还结合当前护航模式的 `policy` 排除旧版、越门控和历史判错。扩展按 `policy` 与同视频去重、分类静音决定是否自动展开（不设每日封顶） |
 | `standard_popup_suppressed` | 可选布尔值。标准模式下条件百科参与成票或同音纠错通道得到的结论为 `true`，表示即使进入 `auto_open_eligible` 也不主动弹窗；强护航沿用既有策略 |
 | `homophone_correction` | 可选 `{original, corrected}`。仅当 ASR/字幕同音纠错经静态拼音表四道硬门槛校验通过时出现，原句 `claim.text` 不改写；展示为「字幕写「原词」，按近音词「纠错词」核对」 |
-| `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` |
+| `policy` | 当前护航模式策略快照 `{ mode, auto_open_assessments, min_contradict_for_popup, ui }`；`schedule` 按同模式的观看门槛、冷却与新增字数阈值动态填充；`verifications[]` 可附带纯函数生成的 `guardian_summary` 与可疑项展示级 `highlight:{mode,diff_type,diff_label,claim_span?,source_span?,summary?,source_url,source_title,source_publisher,origin,conflict_pair?}`（供前端高亮原句冲突点与精简首屏对比槽，不参与计票） |
 | `search_notes.source_selection` | 未入选页的 URL、命中依据、原因及代表页，用于本机复审 |
 | `search_notes.additional_sources` | 当前轮评估中从补充候选送判的来源 URL，首查另存于 `first_pass.additional_sources`。仅记录候选，不代表有效票 |
 | `search_notes.first_pass.lead_count` | 可供补查规划的参考线索数，最多 4 条 |

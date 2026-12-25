@@ -13,4 +13,5 @@ export { describeDwell } from "./dwell.js";
 export { aggregateVerdict, pickPopup } from "./verify.js";
 export { selectForJudgement, tierFor, tierOfHost, similarity, hostOf } from "./sources.js";
 export { renderVerdict, renderGuardianSummary, findBannedWord } from "./verify-text.js";
+export { buildVerificationHighlight, deriveDeterministicMismatch, locateSpanInText, sanitizeMismatch } from "./verify-diff.js";
 export { recordAdaptiveEvent, suggestVerifyMode } from "./verify-adaptive.js";

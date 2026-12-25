@@ -8,6 +8,7 @@ import { coverageRatio, gaps, watchedSeconds } from "../core/coverage.js";
 import { extractLeadEnglishTerms, factSourceFor, mergeSearchResults, selectVerificationCandidates } from "../core/fact-sources.js";
 import { factSourceCatalog } from "./fact-source-catalog.js";
 import { renderAssessmentBasis, renderEvidenceScope, renderGuardianSummary, renderVerdict } from "../core/verify-text.js";
+import { buildVerificationHighlight } from "../core/verify-diff.js";
 import { locateParagraphs } from "../core/page-text.js";
 import { claimValues, extractLocatorKeywords, extractLocatorNumbers, hasUnresolvedTwoDigitYear, isPublisherEntity, metricKeysOf } from "../core/claim-context.js";
 import { FETCH, SEARCH, VERIFY, VERIFY_MODES, VERIFY_PLAN, VERIFY_PROFILES } from "../core/constants.js";
@@ -1112,11 +1113,15 @@ export function createVerifier(deps = {}) {
     const extracted = await extract(contentId, item, segments, { profile, activeStrategy, unlimitedClaims: options.unlimitedClaims === true, runCtx: options.runCtx ?? null });
     const basis = segments.length === 0 ? "metadata_only" : coverage.ratio != null && coverage.ratio < 0.9 ? "partial_transcript" : "transcript";
     const stored = storedFor(contentId);
+    const decorate = (value) => {
+      const highlight = value?.highlight ?? buildVerificationHighlight(value);
+      return { ...value, needs_reverification: !isCurrent(value), guardian_summary: renderGuardianSummary(value), ...(highlight ? { highlight } : {}) };
+    };
     const claims = extracted.claims.map((claim) => {
       // 认领已存结论按语义等价身份（规范命题 + 对象/限定 + 语用语义），不按裸文本
       const identity = claimIdentity(claim);
       const match = stored.find((v) => claimIdentity(v?.claim) === identity || claimsSemanticallyEquivalent(v?.claim, claim));
-      const verification = match ? { ...match, needs_reverification: !isCurrent(match), guardian_summary: renderGuardianSummary(match) } : null;
+      const verification = match ? decorate(match) : null;
       return {
         ...claim,
         // 断言出现在用户没看的区间里：字幕只来自屏幕上显示过的部分，所以实践中几乎恒为 false（见 VERIFY-SPEC §4）
@@ -1155,7 +1160,10 @@ export function createVerifier(deps = {}) {
     const segments = mergeTranscriptTracks(typeof store.getSegments === "function" ? store.getSegments(contentId) : []);
     const stored = storedFor(contentId);
     const verifications = stored.filter((value) => gate.status === "eligible" || (gate.status === "not_applicable" && value.gate_override === true))
-      .map((value) => ({ ...value, needs_reverification: !isCurrent(value), guardian_summary: renderGuardianSummary(value) }));
+      .map((value) => {
+        const highlight = value?.highlight ?? buildVerificationHighlight(value);
+        return { ...value, needs_reverification: !isCurrent(value), guardian_summary: renderGuardianSummary(value), ...(highlight ? { highlight } : {}) };
+      });
     const rounds = roundsFor(contentId);
     const last = rounds.at(-1) ?? null;
     let status = running.has(contentId) ? "running" : last?.status === "running" ? "interrupted" : last?.status ?? (verifications.length ? "done" : "idle");

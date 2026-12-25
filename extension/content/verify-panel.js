@@ -161,7 +161,48 @@
 .vp-other-row[data-assessment="strong_support"] .vp-badge { color: var(--aw-badge-ok-ink); background: var(--aw-badge-ok-bg); }
 .vp-other-row[data-assessment="weak_support"] .vp-badge { color: var(--aw-badge-ok-ink); background: var(--aw-badge-ok-soft-bg); }
 .vp-time { margin-left: auto; color: var(--aw-secondary); background: var(--aw-well); padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; font-size: var(--aw-xs); font-weight: 600; }
-.vp-claim-text { padding: 12px 13px 0; font-size: var(--aw-text); line-height: 1.55; font-weight: 650; color: var(--aw-ink); overflow-wrap: anywhere; }
+.vp-diff-tag { flex: 0 0 auto; font-size: var(--aw-xs); font-weight: 600; border-radius: 6px; padding: 2px 7px; color: var(--aw-secondary); background: var(--aw-well); border: 1px solid var(--aw-line); }
+.vp-claim-text { padding: 11px 13px 0; font-size: var(--aw-text); line-height: 1.58; font-weight: 650; color: var(--aw-ink); overflow-wrap: anywhere; }
+.vp-mark-claim {
+  background: var(--aw-mark-claim-bg, #fee2e2); color: var(--aw-mark-claim-ink, #991b1b);
+  padding: 0 4px; border-radius: 4px; font-weight: 700;
+  text-decoration: underline; text-decoration-style: solid; text-decoration-color: var(--aw-mark-claim-line, #ef4444); text-underline-offset: 3px;
+}
+.vp-mark-source {
+  background: var(--aw-mark-source-bg, #dcfce7); color: var(--aw-mark-source-ink, #166534);
+  padding: 0 4px; border-radius: 4px; font-weight: 650;
+  text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--aw-mark-source-line, #22c55e); text-underline-offset: 3px;
+}
+.vp-diff-box {
+  margin: 9px 13px 0; padding: 9px 11px; border-radius: 10px;
+  background: var(--aw-diff-bg, var(--aw-well)); border: 1px solid var(--aw-diff-border, var(--aw-card-border));
+  box-shadow: var(--aw-well-shadow); display: flex; flex-direction: column; gap: 6px;
+}
+.vp-diff-pair {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 7px;
+  font-size: var(--aw-small); line-height: 1.5; color: var(--aw-ink); overflow-wrap: anywhere;
+}
+.vp-diff-side { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; }
+.vp-diff-k { font-size: var(--aw-xs); font-weight: 600; color: var(--aw-muted); flex-shrink: 0; }
+.vp-diff-arrow { font-size: var(--aw-xs); font-weight: 700; color: var(--aw-muted); flex-shrink: 0; }
+.vp-diff-summary { font-size: var(--aw-small); line-height: 1.52; color: var(--aw-ink); overflow-wrap: anywhere; }
+.vp-diff-conflict { display: flex; flex-direction: column; gap: 5px; font-size: var(--aw-small); line-height: 1.48; }
+.vp-diff-conflict-row { display: flex; align-items: baseline; gap: 6px; color: var(--aw-ink); overflow-wrap: anywhere; }
+.vp-diff-pill { flex-shrink: 0; font-size: var(--aw-xs); font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+.vp-diff-pill[data-stance="contradict"] { color: var(--aw-badge-danger-ink); background: var(--aw-badge-danger-bg); }
+.vp-diff-pill[data-stance="support"] { color: var(--aw-badge-ok-ink); background: var(--aw-badge-ok-bg); }
+.vp-diff-box .vp-quote-source { margin-top: 2px; padding-top: 6px; }
+.vp-evidence-fold { margin: 8px 13px 0; border-top: 1px dashed var(--aw-line); }
+.vp-evidence-fold > summary {
+  min-height: 34px; padding: 6px 0; background: transparent;
+  font-size: var(--aw-xs); font-weight: 600; color: var(--aw-secondary);
+}
+.vp-evidence-fold > summary:hover { background: transparent; color: var(--aw-ink); }
+.vp-evidence-fold > summary::after { width: 20px; height: 20px; font-size: var(--aw-xs); }
+.vp-evidence-fold .vp-quotes { padding: 4px 0 8px; }
+.vp-claim > .vp-fb-bar { margin: 8px 13px 10px; }
+.vp-claim > .vp-fb-form { margin: 0 13px 10px; }
+.vp-claim > .vp-btn { margin: 8px 13px 0; }
 .vp-quotes { padding: 10px 13px 13px; display: flex; flex-direction: column; gap: 8px; }
 .vp-quote-block { min-width: 0; }
 .vp-stance-label { font-size: var(--aw-xs); font-weight: 700; margin-bottom: 4px; color: var(--aw-secondary); }
@@ -669,6 +710,7 @@
   const renderedSuspicious = new Map();
   const renderedOthers = new Map();
   const expandedQuotes = new Set();
+  const expandedEvidence = new Set();
   const expandedOtherClaims = new Set();
   const expandedRelated = new Set();
   let renderedVideo = null;
@@ -933,22 +975,122 @@
     }
   }
 
+  function resolveSpanRange(text, span) {
+    if (typeof text !== "string" || !text || !span) return null;
+    if (typeof span === "object") {
+      const start = span.start;
+      const end = span.end;
+      if (Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= text.length) {
+        const piece = text.slice(start, end);
+        if (!span.text || piece === span.text) return { start, end };
+      }
+      if (typeof span.text === "string" && span.text) {
+        const at = text.indexOf(span.text);
+        if (at >= 0) return { start: at, end: at + span.text.length };
+      }
+      return null;
+    }
+    if (typeof span === "string" && span) {
+      const at = text.indexOf(span);
+      if (at >= 0) return { start: at, end: at + span.length };
+    }
+    return null;
+  }
+
+  // 安全拼接高亮片段（绝不拼 HTML）：保持原句 textContent 逐字不变。
+  function fillHighlighted(el, text, span, markClass, wrapQuotes = true) {
+    const range = resolveSpanRange(text, span);
+    if (wrapQuotes) el.appendChild(document.createTextNode("「"));
+    if (!range) {
+      el.appendChild(document.createTextNode(text));
+    } else {
+      if (range.start > 0) el.appendChild(document.createTextNode(text.slice(0, range.start)));
+      const mark = h("mark", markClass, text.slice(range.start, range.end));
+      el.appendChild(mark);
+      if (range.end < text.length) el.appendChild(document.createTextNode(text.slice(range.end)));
+    }
+    if (wrapQuotes) el.appendChild(document.createTextNode("」"));
+    return el;
+  }
+
+  function highlightOf(item) {
+    const hl = item?.highlight;
+    if (!hl || typeof hl !== "object") return null;
+    const hasPair = Boolean(hl.claim_span && hl.source_span);
+    const hasSummary = typeof hl.summary === "string" && Boolean(flatText(hl.summary));
+    const hasConflict = Boolean(hl.conflict_pair && (hl.conflict_pair.contradict || hl.conflict_pair.support));
+    return (hasPair || hasSummary || hasConflict) ? hl : null;
+  }
+
+  function renderDiffBox(hl, assessment, primarySource) {
+    const box = h("div", "vp-diff-box");
+    box.dataset.role = "diff-box";
+    if (assessment === "conflicting" && hl.conflict_pair && (hl.conflict_pair.contradict || hl.conflict_pair.support)) {
+      const wrap = h("div", "vp-diff-conflict");
+      if (hl.conflict_pair.contradict) {
+        const row = h("div", "vp-diff-conflict-row");
+        const pill = h("span", "vp-diff-pill", "不符");
+        pill.dataset.stance = "contradict";
+        row.append(pill, h("span", null, hl.conflict_pair.contradict));
+        wrap.appendChild(row);
+      }
+      if (hl.conflict_pair.support) {
+        const row = h("div", "vp-diff-conflict-row");
+        const pill = h("span", "vp-diff-pill", "相符");
+        pill.dataset.stance = "support";
+        row.append(pill, h("span", null, hl.conflict_pair.support));
+        wrap.appendChild(row);
+      }
+      box.appendChild(wrap);
+    } else if (hl.mode === "span_pair" && hl.claim_span?.text && hl.source_span?.text) {
+      const pair = h("div", "vp-diff-pair");
+      pair.dataset.role = "diff-pair";
+      const left = h("span", "vp-diff-side");
+      left.append(h("span", "vp-diff-k", "视频"), h("mark", "vp-mark-claim", hl.claim_span.text));
+      const arrow = h("span", "vp-diff-arrow", "→");
+      const right = h("span", "vp-diff-side");
+      right.append(h("span", "vp-diff-k", "资料"), h("mark", "vp-mark-source", hl.source_span.text));
+      pair.append(left, arrow, right);
+      box.appendChild(pair);
+      const summary = flatText(hl.summary || "");
+      const redundant = summary && summary.includes(hl.claim_span.text) && summary.includes(hl.source_span.text);
+      if (summary && !redundant) box.appendChild(h("div", "vp-diff-summary", summary));
+    } else if (flatText(hl.summary || "")) {
+      box.appendChild(h("div", "vp-diff-summary", flatText(hl.summary)));
+    }
+    const src = primarySource || (hl.source_url ? { url: hl.source_url, title: hl.source_title, fact_source: { publisher: hl.source_publisher } } : null);
+    if (src) {
+      const srcLine = renderSourceLinkLine(src);
+      if (srcLine) box.appendChild(srcLine);
+    }
+    return box;
+  }
+
   function renderSuspiciousClaim(item, index) {
     const assessment = assessmentOf(item);
     const claim = item.claim || {};
     const claimText = claim.text || "";
+    const hl = highlightOf(item);
     const box = h("article", "vp-claim");
     box.dataset.verdict = item.verdict || "";
     if (assessment) box.dataset.assessment = assessment;
+    if (hl) box.dataset.hasHighlight = "1";
 
     const head = h("div", "vp-claim-head");
     head.appendChild(h("span", "vp-num", String(index)));
     head.appendChild(h("span", "vp-badge", item.assessment_label));
+    if (hl?.diff_label) {
+      const tag = h("span", "vp-diff-tag", hl.diff_label);
+      tag.dataset.role = "diff-label";
+      head.appendChild(tag);
+    }
     const timeText = formatVideoTime(claim.t);
     if (timeText) head.appendChild(h("span", "vp-time", timeText));
     box.appendChild(head);
 
-    box.appendChild(h("div", "vp-claim-text", "「" + claimText + "」"));
+    const claimEl = h("div", "vp-claim-text");
+    fillHighlighted(claimEl, claimText, hl?.claim_span ?? null, "vp-mark-claim", true);
+    box.appendChild(claimEl);
     appendHomophoneHint(box, item, claim);
     appendParts(box, item);
 
@@ -957,7 +1099,10 @@
     const hasAnyQuote = coreSources.some((s) => Boolean(flatText(s.quote)));
     const careMode = drawer.isCareMode?.() === true;
 
-    if (careMode) {
+    if (hl) {
+      const primarySource = (hl.source_url ? coreSources.find((s) => s.url === hl.source_url) : null) || coreSources[0] || null;
+      box.appendChild(renderDiffBox(hl, assessment, primarySource));
+    } else if (careMode) {
       box.appendChild(h("div", "vp-fallback-reason", fallbackSummaryReason(item)));
     }
 
@@ -976,7 +1121,11 @@
         const quoteBox = h("div", "vp-quote-box");
         if (quote) {
           const quoteKey = claimText + "|" + (source.url || sIdx);
-          const qBody = h("div", "vp-quote-body", "「" + quote + "」");
+          const srcSpan = source.stance === "contradict"
+            ? (source.mismatch?.source_span || (hl?.source_url && source.url === hl.source_url ? hl.source_span : null))
+            : null;
+          const qBody = h("div", "vp-quote-body");
+          fillHighlighted(qBody, quote, srcSpan, "vp-mark-source", true);
           const longQuote = [...quote].length > QUOTE_CLAMP_CHARS;
           const isOpen = expandedQuotes.has(quoteKey);
           qBody.dataset.clamped = longQuote && !isOpen ? "1" : "0";
@@ -1002,7 +1151,20 @@
         block.appendChild(quoteBox);
         quotesWrap.appendChild(block);
       });
-      if (careMode) {
+      if (hl) {
+        // 已有对比槽时把冗长原文收进默认折叠栏，显著压低首屏文字密度。
+        const fold = h("details", "vp-evidence-fold");
+        fold.dataset.role = "evidence-fold";
+        fold.open = expandedEvidence.has(claimText);
+        const label = careMode ? "查看消息来源" : "查看引文原文（" + coreSources.length + " 份依据）";
+        fold.appendChild(h("summary", "vp-evidence-summary", label));
+        fold.addEventListener("toggle", () => {
+          if (fold.open) expandedEvidence.add(claimText);
+          else expandedEvidence.delete(claimText);
+        });
+        fold.appendChild(quotesWrap);
+        box.appendChild(fold);
+      } else if (careMode) {
         const fold = h("details", "vp-related");
         fold.appendChild(h("summary", "vp-related-summary", "查看消息来源"));
         fold.appendChild(quotesWrap);
@@ -1010,7 +1172,7 @@
       } else {
         box.appendChild(quotesWrap);
       }
-    } else {
+    } else if (!hl) {
       if (!careMode) box.appendChild(h("div", "vp-fallback-reason", fallbackSummaryReason(item)));
       if (coreSources.length) {
         const quotesWrap = h("div", "vp-quotes");
@@ -1365,6 +1527,7 @@
       renderedSuspicious.clear();
       renderedOthers.clear();
       expandedQuotes.clear();
+      expandedEvidence.clear();
       expandedOtherClaims.clear();
       expandedRelated.clear();
       feedbackStates.clear();

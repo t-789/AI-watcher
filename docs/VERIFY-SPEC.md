@@ -62,6 +62,7 @@
 - **非对称反驳核实**（`ai.confirmKnowledgeContradiction`，`kc1`）：仅当 `knowledge` 断言出现至少 1 条 Tier 1/2 `contradict` 候选时触发一次独立结构化复核，逐项判定 `same_subject / substantive_conflict / quote_direct`；三项全为 true 才保留该 `contradict` 票，否则降级 `irrelevant` 并记 `downgraded="contradict_unconfirmed"`、`prior_stance="contradict"`（复核不可用同样按未确认处理）。复核使用独立预算余量 `maxConfirmCallsPerRound=8`：常规模型调用额度用尽时仍能完成复核，且每次复核计入 `requests.model` 与 `requests.confirm`；只有独立余量用尽/期限已到才跳过复核并记 `confirm_skipped="over_budget"|"deadline"` 后降级。聚合层口径不变：原件归组、单源二档封顶、标准模式 `min_contradict_for_popup=2`。
 - **契约兼容增补**：`claim.track / claim.proposition / claim.plan.query_en`、`assessment_sources[].rationale / conflict_type / confirm_skipped`、`verify_round.ended / tracks`、`peek.pending_count`、`search_notes.refine.mode / single_contradict`。`VERIFY.sourcePolicyVersion=2026-12-19a`，旧结论进入待重核。单条结论的 `text` 在存在 `assessment` 时按 assessment/assessment_sources 生成，不再采用旧四档投影的“资料不足”文案。
 - `assessment_sources[].rationale` 仅为模型对单来源判断的一句中文说明（≤60 字），**不参与计票**；结论档位仍只由 `fact_source` 计票与聚合代码决定。
+- **冲突点高亮与首屏精简（2026-12-25）**：`judgeStances` 与 `judgeKnowledgeStances` 对 `contradict` 来源可附带可选 `mismatch:{claim_span,source_span,summary}`，由纯函数 `src/core/verify-diff.js` 逐字回定位与禁用词过滤（非法静默丢弃，不参与计票）；缺失或历史旧结论对明确点状数值/年份/版本号冲突做纯代码确定性兜底。`aggregateFactVerification` 及 `verifier.peek/verify` 产出可选 `highlight`，前端据此在原句高亮冲突短语、展示一行对比槽与主来源链接，并将较长原文引用折叠至「查看引文原文（N 份依据）」以压缩首屏文字密度。
 
 ### 视频播放结束收尾核验（2026-12-18）
 

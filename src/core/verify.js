@@ -3,6 +3,7 @@
 import { claimEvent, matchEvent } from "./event-fact.js";
 import { VERIFY, VERIFY_PROFILES } from "./constants.js";
 import { sameFactOrigin } from "./fact-sources.js";
+import { buildVerificationHighlight } from "./verify-diff.js";
 import {
   applyResolvedYears, causalCoverageGaps, comparisonBaseYears, compoundSubclauseGaps, forecastOnlyQuote, groupedIntegerMismatch, hasMention, hasMultipleSmallDifferences, hasUncertainYear, hasUnresolvedTwoDigitYear,
   missingExplicitDate, normaliseText, normaliseYears, reportYears, statisticalBasisConflict, targetAttainmentUnbacked,
@@ -102,6 +103,8 @@ function sourceResults(judged) {
     // Knowledge Track 语义 Judge 的逐来源说明（设计 §5.1）；旧记录可缺省。
     ...(s.rationale ? { rationale: s.rationale } : {}),
     ...(s.conflict_type ? { conflict_type: s.conflict_type } : {}),
+    // 冲突点定位信息（PLAN-VERIFY-POST-DEFENSE-ROADMAP §2）；旧记录可缺省。
+    ...(s.mismatch ? { mismatch: s.mismatch } : {}),
     // Jev 语义兜底恢复的票：保留可追溯诊断（仅命中并恢复时存在）。
     ...(s.jev_rescue ? { jev_rescue: s.jev_rescue } : {}),
   }));
@@ -476,7 +479,7 @@ export function aggregateFactVerification(input = {}) {
   // 标记与核验时模式解耦：标准模式的检查在弹窗层按当前模式执行，模式切换后不会漏拦。
   const standardPopupSuppressed = homophone !== null || homophoneQuery || conditionalSole || answerBankSole;
 
-  return {
+  const assembled = {
     ...compatibility,
     assessment_sources: sourceResults(sources.map((source) => ({ ...source, evidence: source.evidence ?? "search_snippet" }))),
     assessment_related: relatedResults(related),
@@ -491,6 +494,8 @@ export function aggregateFactVerification(input = {}) {
     ...(queryCorrections.length ? { query_corrections: queryCorrections } : {}),
     ...(standardPopupSuppressed ? { standard_popup_suppressed: true } : {}),
   };
+  const highlight = buildVerificationHighlight(assembled);
+  return highlight ? { ...assembled, highlight } : assembled;
 }
 
 // 视频级：有 contradicted / partially_off 时选出应主动提示的那一条（contradicted 优先，同档取 t 最早）。没有则 null。
